@@ -33,6 +33,7 @@ faulthandler_timeout = 300  # dump tracebacks instead of hanging silently
 markers = [
   "differential: comparisons against Mathematica (need a Wolfram kernel)",
   "benchmark: timing runs (slow)",
+  "slow: long runs, enabled with WOLFSYMB_SLOW=1",
 ]
 
 [tool.cibuildwheel]
