@@ -178,7 +178,7 @@ def zeta(*s):
 
 
 def zeta_reduce(e, even_basis: str = "pi") -> Expr:
-    """Reduce every multiple zeta value in e to the basis (FacetIR zetaReduce).
+    """Reduce every multiple zeta value in e (an expression or a series) to the basis (FacetIR zetaReduce).
 
     Uses all double shuffle relations, Hoffman's relation and duality, weight by
     weight (up to weight 14); the result is a polynomial in pi^2 (or zeta(2) with
@@ -186,6 +186,10 @@ def zeta_reduce(e, even_basis: str = "pi") -> Expr:
     Alternating (Euler) sums such as mzv(-1) or zeta(-2, 1) are reduced up to
     weight 8 in a basis containing log(2); then every value in e uses that basis.
     """
+    if isinstance(e, _core.Series):
+        return e.map_coefficients(lambda c: _core.zeta_reduce(c, even_basis))
+    if isinstance(e, SeriesSum):
+        return SeriesSum([zeta_reduce(part, even_basis) for part in e.parts])
     return _core.zeta_reduce(_as_expr(e), even_basis)
 
 

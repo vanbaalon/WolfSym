@@ -66,7 +66,7 @@ def test_goal_large2():
 
 
 def test_goal_small2():
-    s = E.small_u(eta(u, 2), order=1)
+    s = E.small_u(eta(u, 2), order=1, even_basis="zeta")
     assert s.truncate() == p("u^-2 - zeta(2) - 2*I*zeta(3)*u")
 
 

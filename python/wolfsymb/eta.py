@@ -127,9 +127,15 @@ class EtaAlgebra:
         """Asymptotic series at u -> oo through u^-order (Euler–Maclaurin, cached per word)."""
         return series(self._e(f), self.u, oo, order)
 
-    def small_u(self, f, order=4, at=0):
-        """Laurent series at u = at (a lattice point i m gives multiple zeta values)."""
-        return series(self._e(f), self.u, at, order)
+    def small_u(self, f, order=4, at=0, reduce: bool = True, even_basis: str = "pi"):
+        """Laurent series at u = at. At a lattice point i m the coefficients are multiple
+        zeta values (alternating sums for twisted words); with reduce=True (default) they
+        are written in the Data Mine basis by zeta_reduce."""
+        s = series(self._e(f), self.u, at, order)
+        if not reduce:
+            return s
+        from .api import zeta_reduce
+        return zeta_reduce(s, even_basis)
 
     def check_numeric(self, lhs, rhs=0, points: int = 3, digits: int = 30, seed: int = 1) -> float:
         """Largest |lhs - rhs| at random complex points (relative to the size of lhs)."""

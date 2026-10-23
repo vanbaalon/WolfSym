@@ -506,6 +506,11 @@ NB_MODULE(_core, m) {
             return out;
         })
         .def("coefficient", [](const SeriesResult& s, nb::handle q) { return s.coefficient(num_from_python(q)); })
+        .def("map_coefficients", [](const SeriesResult& s, nb::callable f) {
+            SeriesResult r = s;  // same exponents and remainder; f maps each coefficient
+            for (auto& c : r.coeffs) c = nb::cast<Expr>(f(c));
+            return r;
+        })
         .def("truncate", &SeriesResult::truncate)
         .def("normal", &SeriesResult::truncate)
         .def("diff", &series_diff, Release())
