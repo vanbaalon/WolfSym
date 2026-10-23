@@ -11,6 +11,8 @@ Version 0.1, 22 October 2026. This is the contract the scalar kernel is implemen
 5. A **function head** is a declaration identified by name and arity. Re-declaring it with the same arity returns the same head; a different arity raises `DeclarationConflictError`. The built-in heads are `exp`, `log`, `sin`, `cos`, `tan`, `sinh`, `cosh`, `tanh`, `asin`, `acos`, `atan`, `asinh`, `acosh`, `atanh`, `Gamma`, `zeta` and `polygamma(n, x)`. Derivatives of heads are heads too: `Derivative[n1, …, nk][f]`.
 6. **Canonical order** depends only on node kind, names, numeric values and structure, never on addresses, hash values, hash seeds or declaration counters. Serialised output is byte-identical across processes, hash seeds, thread counts and machines.
 
+**Characteristic p.** `context(characteristic=p)` with p a word-size prime makes the polynomial layer work over F_p for expressions of that context: `expand`, `together`, `cancel`, `factor`, `gcd_poly` and `solve_linear`. An explicit `modulus=` argument takes precedence. Expression constructors still do exact arithmetic over ℚ(i), so `2 + 5` is `7`, not `0`. Reduction modulo p happens in the polynomial operations, as with Mathematica's `Modulus -> p` option.
+
 ## 2. Numbers
 
 - Numbers are exact elements of ℚ(i), stored as pairs of reduced FLINT rationals. Python floats and complex numbers are never converted and raise `ExactnessError`; FacetIR and Mathematica real literals do the same.

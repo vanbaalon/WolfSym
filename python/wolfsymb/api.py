@@ -50,7 +50,11 @@ Unknown = _UnknownType()
 
 
 def context(characteristic: int = 0, **conventions: str) -> Context:
-    """The immutable context with these settings (idempotent, catalogue 005)."""
+    """The immutable context with these settings (idempotent, catalogue 005).
+
+    ``characteristic=p`` (a word-size prime): the polynomial layer (expand, together,
+    cancel, factor, gcd_poly, solve_linear) works over F_p by default for expressions of
+    this context; constructors still do exact arithmetic over Q(i)."""
     return _core.make_context(characteristic, {k: str(v) for k, v in conventions.items()})
 
 
@@ -359,6 +363,15 @@ def diff(expr, var: Expr, n: int = 1) -> Expr:
     return _core.diff(_as_expr(expr), var, n)
 
 
+def _modulus(expr, modulus):
+    """The modulus of an operation: explicit, else the context's characteristic (None for 0)."""
+    if modulus is not None:
+        return modulus
+    ctx = expr.context if isinstance(expr, Expr) else None
+    p = ctx.characteristic if ctx is not None else 0
+    return p or None
+
+
 def expand(expr, max_terms: int | None = None, budget: Budget | None = None, modulus: int | None = None) -> Expr:
     """Bounded algebraic expansion (catalogue 015); over F_p with ``modulus=p``.
 
@@ -366,6 +379,7 @@ def expand(expr, max_terms: int | None = None, budget: Budget | None = None, mod
     input) before allocating more than the term budget.
     """
     expr = _as_expr(expr)
+    modulus = _modulus(expr, modulus)
     if modulus is not None:
         return _budgeted(_core.expand_mod, budget, expr, int(modulus))
     limit = max_terms if max_terms is not None else (budget.terms if budget and budget.terms is not None else -1)
@@ -379,6 +393,7 @@ def expand(expr, max_terms: int | None = None, budget: Budget | None = None, mod
 def together(expr, budget: Budget | None = None, modulus: int | None = None) -> Expr:
     """Canonical rational form: coprime numerator and denominator over Q(i)
     (V1 §5.6); over F_p with ``modulus=p`` (monic denominator)."""
+    modulus = _modulus(expr, modulus)
     if modulus is not None:
         return _budgeted(_core.together_mod, budget, _as_expr(expr), int(modulus))
     return _budgeted(_core.together, budget, _as_expr(expr))
@@ -398,6 +413,7 @@ def factor(expr, gaussian: bool = False, budget: Budget | None = None, modulus: 
     """Factorisation (catalogue 017): over Q for real coefficients, over Q(i)
     when a coefficient is non-real or ``gaussian=True`` (like Mathematica's
     ``Factor[e, GaussianIntegers -> True]``); over F_p with ``modulus=p``."""
+    modulus = _modulus(expr, modulus)
     if modulus is not None:
         return _budgeted(_core.factor_mod, budget, _as_expr(expr), int(modulus))
     return _budgeted(_core.factor, budget, _as_expr(expr), gaussian)
@@ -407,6 +423,7 @@ def gcd_poly(f, g, budget: Budget | None = None, modulus: int | None = None) -> 
     """Monic polynomial gcd over Q, over Q(i) for non-real coefficients, or
     over F_p with ``modulus=p`` (catalogue 026)."""
     f = _as_expr(f)
+    modulus = _modulus(f, modulus)
     if modulus is not None:
         return _budgeted(_core.gcd_mod, budget, f, _as_expr(g, f.context), int(modulus))
     return _budgeted(_core.gcd_poly, budget, f, _as_expr(g, f.context))

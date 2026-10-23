@@ -459,6 +459,8 @@ def solve_linear(equations, unknowns, method: str = "auto", modulus: int | None 
             eqs.append(parse(e))
         else:
             eqs.append(_as_expr(e))
+    if modulus is None and eqs and eqs[0].context.characteristic:
+        modulus = eqs[0].context.characteristic  # a context of characteristic p solves over F_p
     if modulus is not None:
         return LinearSolution(_core.solve_linear_mod(eqs, [_sym(u) for u in unknowns], int(modulus)))
     return LinearSolution(_core.solve_linear(eqs, [_sym(u) for u in unknowns], method))

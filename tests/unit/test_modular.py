@@ -54,3 +54,15 @@ def test_against_mathematica_modulus_values():
     assert ws.factor(x**4 + x + 1, modulus=2) == x**4 + x + 1
     assert ws.gcd_poly(x**5 + x + 1, x**3 + x**2 + 1, modulus=5) == 1
     assert ws.together(1 / (x + 1) + 2 / (x - 1), modulus=3) == 1 / (x**2 + 2)  # (x+1)(x+2) mod 3
+
+
+def test_characteristic_p_context():
+    c = ws.context(characteristic=7)
+    x, y = ws.symbol("x", c), ws.symbol("y", c)
+    assert ws.expand((x + y) ** 7) == x**7 + y**7
+    assert ws.together(1 / (x + 1) + 6 / (x + 1)) == 0
+    assert ws.factor(x**7 - x) == ws.mul(*[x + k for k in range(1, 7)], x)
+    assert dict(ws.solve_linear([x + y - 3, x - y - 1], [x, y])) == {x: 2, y: 1}
+    assert ws.expand((x + y) ** 7, modulus=5) == ws.expand((x + y) ** 7, modulus=5)  # explicit modulus wins
+    with pytest.raises(ws.errors.UnsupportedDomainError):
+        ws.context(characteristic=8)

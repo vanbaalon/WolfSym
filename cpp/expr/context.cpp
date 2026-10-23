@@ -6,6 +6,8 @@
 #include "core/hash.hpp"
 #include "expr/expr.hpp"
 
+#include <flint/ulong_extras.h>
+
 namespace wolfsymb {
 
 // ---------------------------------------------------------------- assumptions
@@ -200,8 +202,8 @@ Context::Context(ContextSettings s) : settings_(std::move(s)), shards_(new Shard
 }
 
 Context* Context::get(const ContextSettings& s) {
-    if (s.characteristic != 0)
-        throw UnsupportedDomainError("only characteristic 0 is supported in this version");
+    if (s.characteristic != 0 && (s.characteristic < 2 || !n_is_prime((ulong)s.characteristic)))
+        throw UnsupportedDomainError("the characteristic must be 0 or a word-size prime");
     static std::mutex mu;
     static std::map<std::string, Context*> registry;  // contexts are immortal
     std::lock_guard<std::mutex> lock(mu);
