@@ -188,6 +188,10 @@ Series print in FacetIR as terms in ascending powers of t followed by `O(t^end)`
   - **Basis.** It is the MZV Data Mine basis: ζ(2) (written π²/6, or `zeta(2)` with `even_basis="zeta"`), ζ(3), ζ(5), ζ(7), ζ(5,3), ζ(9), ζ(7,3), ζ(11), ζ(5,3,3), ζ(9,3), ζ(6,4,1,1), ζ(13), ζ(7,3,3) and ζ(5,5,3). Weight 14 extends it by lowest depth, then odd entries.
   - **Completeness.** The number of basis elements is checked against Zagier's dimension at every weight. Every relation used is a theorem; only completeness rests on the dimension conjecture.
   - **Check.** All 4,095 convergent words through weight 13 agree with the Data Mine tables.
+- **Euler sums.** These are alternating sums: a negative index is an alternating slot, for example `mzv(-1)` = −log 2. They are reduced up to weight 8.
+  - **Relations.** The double shuffle relations over the alphabet {0, 1, −1} (the stuffle multiplies the signs), Hoffman's relation, the doubling relations Σ_σ ζ(s; σ) = 2^(k−|s|) ζ(s), the generalised (regularised) doubling relations and the regularised double shuffle of Ihara–Kaneko–Zagier.
+  - **Dimensions.** The basis sizes follow the Broadhurst–Deligne dimensions F_(w+1) at every weight.
+  - **Basis.** It contains the MZV basis and log 2. Its alternating generators are the words found by lowest depth and fewest signs, for example ζ(2, −2) at weight 4. If any alternating sum occurs in an expression, every value in it is written in this basis. Weight 8 takes about 12 s the first time and is then cached.
 - **Prototype conventions.** The index order, the step i, the regularisation η_1(u) = i ψ(−iu) and the values at u = i agree with `QSCWeakCoupling2.m`. The package's twisted words η[{z…},{s…}] with z = ±1 are written with negative indices.
 - **Twisted words.** A negative index gives a twist −1 in that slot: η_w(u) = Σ ∏ⱼ zⱼ^(nⱼ) (u + i nⱼ)^(−|sⱼ|).
   - **Identities.** The shift relation becomes η_w(u) = Z_w η_w(u+i) + Z_{w′} u^(−|s_k|) η_{w′}(u+i), where Z is the product of the twists. The stuffle product adds the indices and multiplies the twists, and the derivative keeps the twist.

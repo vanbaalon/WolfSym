@@ -32,16 +32,24 @@ struct ZetaTerm {
     Num coeff;
 };
 
+// Level 1: MZVs; level 2: Euler sums (alternating, negative indices), with the
+// same relations at level 2 (stuffle with signs multiplying, shuffle over the
+// alphabet {0, 1, -1}, the regularisation relation) plus the doubling relations
+// sum_σ ζ(s; σ) = 2^(k - |s|) ζ(s), checked against the Broadhurst–Deligne
+// dimensions F_(w+1). MZV words are preferred as basis elements at level 2.
+//
 // The generators found so far (computes weights up to max_weight as needed).
-const std::vector<ZetaWord>& zeta_generators(int max_weight);
-// ζ(w) as a polynomial in the generators (weight <= kMaxZetaWeight).
-std::vector<ZetaTerm> zeta_reduce_word(const ZetaWord& w);
+const std::vector<ZetaWord>& zeta_generators(int max_weight, int level = 1);
+// ζ(w) as a polynomial in the generators of the level (2 if w is alternating).
+std::vector<ZetaTerm> zeta_reduce_word(const ZetaWord& w, int level = 1);
 // Every mzv(...) and zeta(s) (integer s >= 2) in e replaced by its reduction and
-// the result expanded. even_basis "pi" writes ζ(2) as pi^2/6, "zeta" keeps zeta(2).
+// the result expanded (in the Euler-sum basis if any alternating sum occurs;
+// ζ(-1) = -log 2). even_basis "pi" writes ζ(2) as pi^2/6, "zeta" keeps zeta(2).
 Expr zeta_reduce(const Expr& e, const std::string& even_basis = "pi");
 // Zagier's conjectured dimension of the weight-w space (d_0 = 1, d_1 = 0, d_2 = 1, d_w = d_{w-2} + d_{w-3}).
 long zeta_dimension(int w);
 
+constexpr int kMaxEulerWeight = 8;
 constexpr int kMaxZetaWeight = 14;  // dense elimination; a sparse path will lift this
 
 }  // namespace wolfsymb

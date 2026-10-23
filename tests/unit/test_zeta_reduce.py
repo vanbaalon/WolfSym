@@ -58,3 +58,53 @@ def test_errors():
         ws.zeta_reduce(z(1, 2))
     with pytest.raises(ws.errors.UnsupportedDomainError):
         ws.zeta_reduce(z(*([2] * 8)))  # weight 16 > 14
+
+
+# ---------------------------------------------------------------- Euler sums (negative index = alternating slot)
+
+def fib(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+
+def test_euler_sum_classics():
+    assert ws.zeta_reduce(ws.mzv(-1)) == -ws.log(2)
+    assert ws.zeta_reduce(ws.mzv(-2)) == -(pi**2) / 12
+    assert ws.zeta_reduce(z(-2, 1)) == z(3) / 8
+    assert ws.zeta_reduce(z(-1, 1)) == ws.log(2) ** 2 / 2
+
+
+def test_euler_dimensions_are_fibonacci():
+    basis = [sum(map(abs, g)) for g in ws.zeta_basis(7, alternating=True)]
+    assert [basis.count(w) for w in range(1, 8)] == [1, 1, 1, 1, 2, 2, 4]  # new generators per weight
+    def count(left, start, k):
+        if left == 0:
+            return 1
+        return sum(count(left - basis[i], i, k + 1) for i in range(start, len(basis)) if basis[i] <= left)
+    assert [count(w, 0, 0) for w in range(1, 8)] == [fib(w + 1) for w in range(1, 8)]
+
+
+def signed_words(w):
+    for k in range(1, w + 1):
+        for c in itertools.product(range(1, w + 1), repeat=k):
+            if sum(c) == w:
+                for sg in itertools.product([1, -1], repeat=k):
+                    x = tuple(a * b for a, b in zip(c, sg))
+                    if x[0] != 1:
+                        yield x
+
+
+@pytest.mark.parametrize("w", [2, 3, 4])
+def test_euler_reductions_numerically(w):
+    mp.mp.dps = 40
+    for x in signed_words(w):
+        d = ws.evaluate(ws.mzv(*x) - ws.zeta_reduce(ws.mzv(*x)), backend="arb", digits=30)
+        assert abs(mp.mpf(str(d.real))) + abs(mp.mpf(str(d.imag))) < mp.mpf(10) ** -25, x
+
+
+def test_mzvs_keep_their_basis_among_euler_sums():
+    # one alternating value switches the expression to the Euler basis; MZV parts are unchanged
+    e = z(5, 3) + ws.mzv(-1)
+    assert ws.zeta_reduce(e) == z(5, 3) - ws.log(2)

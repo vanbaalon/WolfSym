@@ -183,13 +183,16 @@ def zeta_reduce(e, even_basis: str = "pi") -> Expr:
     Uses all double shuffle relations, Hoffman's relation and duality, weight by
     weight (up to weight 14); the result is a polynomial in pi^2 (or zeta(2) with
     even_basis="zeta") and the irreducibles zeta(3), zeta(5), zeta(5, 3), ...
+    Alternating (Euler) sums such as mzv(-1) or zeta(-2, 1) are reduced up to
+    weight 8 in a basis containing log(2); then every value in e uses that basis.
     """
     return _core.zeta_reduce(_as_expr(e), even_basis)
 
 
-def zeta_basis(weight: int) -> list:
-    """The irreducible MZVs (as index tuples) of weight <= `weight` used by zeta_reduce."""
-    return [tuple(w) for w in _core.zeta_generators(weight)]
+def zeta_basis(weight: int, alternating: bool = False) -> list:
+    """The irreducible MZVs (as index tuples) of weight <= `weight` used by zeta_reduce;
+    alternating=True gives the basis of Euler sums (negative index = alternating slot)."""
+    return [tuple(w) for w in _core.zeta_generators(weight, 2 if alternating else 1)]
 
 
 def mzv(*s):

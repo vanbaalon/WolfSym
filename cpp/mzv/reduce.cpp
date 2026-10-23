@@ -19,14 +19,20 @@ namespace wolfsymb {
 
 namespace {
 
-using Bits = std::vector<char>;  // iterated-integral word: 0 = x0, 1 = x1
+// Iterated-integral words over the alphabet {0, 1, -1}: with signs σ_j (a negative
+// index is σ_j = -1) and a_j = σ_1 ... σ_j,
+//   ζ(s; σ) = (-1)^k G(0^(|s1|-1), a_1, ..., 0^(|sk|-1), a_k; 1),
+// and the G-functions multiply by the shuffle product (for MZVs: x0 = 0, x1 = 1).
+using Bits = std::vector<char>;
 using Row = std::vector<std::pair<int, long>>;
 
 Bits to_bits(const ZetaWord& w) {
     Bits b;
+    char a = 1;
     for (int s : w) {
-        b.insert(b.end(), (size_t)(s - 1), 0);
-        b.push_back(1);
+        if (s < 0) a = (char)-a;
+        b.insert(b.end(), (size_t)(std::abs(s) - 1), 0);
+        b.push_back(a);
     }
     return b;
 }
@@ -34,9 +40,14 @@ Bits to_bits(const ZetaWord& w) {
 ZetaWord from_bits(const Bits& b) {
     ZetaWord w;
     int run = 0;
+    char prev = 1;
     for (char c : b) {
         ++run;
-        if (c) { w.push_back(run); run = 0; }
+        if (c) {
+            w.push_back(c == prev ? run : -run);
+            prev = c;
+            run = 0;
+        }
     }
     return w;
 }
@@ -57,23 +68,34 @@ std::map<Bits, long> shuffle(const Bits& a, const Bits& b) {
     return out;
 }
 
-std::vector<ZetaWord> compositions(int w, bool convergent) {
+bool convergent(const ZetaWord& w) { return !w.empty() && w[0] != 1; }
+
+// Words of weight w (signed at level 2), only convergent ones if asked.
+std::vector<ZetaWord> compositions(int w, bool conv, int level) {
     std::vector<ZetaWord> out;
     ZetaWord cur;
     std::function<void(int)> rec = [&](int left) {
-        if (left == 0) { out.push_back(cur); return; }
-        for (int s = 1; s <= left; ++s) {
-            if (cur.empty() && convergent && s < 2) continue;
-            cur.push_back(s);
-            rec(left - s);
-            cur.pop_back();
+        if (left == 0) {
+            if (!conv || convergent(cur)) out.push_back(cur);
+            return;
         }
+        for (int s = 1; s <= left; ++s)
+            for (int sign : {1, -1}) {
+                if (sign < 0 && level < 2) continue;
+                cur.push_back(sign * s);
+                rec(left - s);
+                cur.pop_back();
+            }
     };
     rec(w);
     return out;
 }
 
-bool convergent(const ZetaWord& w) { return !w.empty() && w[0] >= 2; }
+bool alternating(const ZetaWord& w) {
+    for (int s : w)
+        if (s < 0) return true;
+    return false;
+}
 
 // Column order: least preferred irreducible candidates first, so that Gaussian
 // elimination (pivots on the leftmost columns) leaves the preferred ones free.
@@ -87,12 +109,15 @@ int datamine_rank(const ZetaWord& w) {
 }
 
 bool less_preferred(const ZetaWord& a, const ZetaWord& b) {
+    if (alternating(a) != alternating(b)) return alternating(a);  // MZVs stay in the basis of Euler sums
     int ra = datamine_rank(a), rb = datamine_rank(b);
     if (ra != rb) return ra < rb;  // Data Mine words last (free), others by the heuristic
     if (a.size() != b.size()) return a.size() > b.size();  // lower depth is preferred
+    auto negs = [](const ZetaWord& w) { return std::count_if(w.begin(), w.end(), [](int s) { return s < 0; }); };
+    if (negs(a) != negs(b)) return negs(a) > negs(b);
     auto odd = [](const ZetaWord& w) {
         for (int s : w)
-            if (s % 2 == 0 || s < 3) return false;
+            if (std::abs(s) % 2 == 0 || std::abs(s) < 3) return false;
         return true;
     };
     if (odd(a) != odd(b)) return !odd(a);
@@ -100,15 +125,90 @@ bool less_preferred(const ZetaWord& a, const ZetaWord& b) {
 }
 
 struct State {
-    std::mutex mu;
-    int done = 1;                                   // weights computed (weight 1 has no convergent words)
+    int level = 1;                                  // 1: MZVs, 2: Euler sums
+    int done = 0;                                   // weights computed
     std::vector<ZetaWord> gens;                     // generators in order of discovery
     std::map<ZetaWord, std::vector<ZetaTerm>> red;  // reductions of every convergent word computed
 };
 
-State& state() {
-    static State s;
-    return s;
+std::mutex& reduce_mu() {
+    static std::mutex m;
+    return m;
+}
+
+State& state(int level) {
+    static State s1, s2;
+    s2.level = 2;
+    return level == 1 ? s1 : s2;
+}
+
+long fibonacci(int n) {
+    long a = 0, b = 1;
+    for (int i = 0; i < n; ++i) { long t = a + b; a = b; b = t; }
+    return a;
+}
+
+// Stuffle regularisation: a word as a polynomial in T = ζ(1) (T = log N + γ for
+// the truncated sums) with convergent coefficients, from
+//   (1) * (1^(j-1), v) = j (1^j, v) + (words with fewer leading ones).
+using TPoly = std::map<int, std::map<ZetaWord, Num>>;
+
+TPoly reg_poly(const ZetaWord& w, std::map<ZetaWord, TPoly>& memo) {
+    if (w.empty() || w[0] != 1) return {{0, {{w, Num(1)}}}};
+    auto it = memo.find(w);
+    if (it != memo.end()) return it->second;
+    size_t j = 0;
+    while (j < w.size() && w[j] == 1) ++j;
+    ZetaWord x(w.begin() + 1, w.end());
+    TPoly px = x.empty() ? TPoly{{0, {{ZetaWord{}, Num(1)}}}} : reg_poly(x, memo);
+    TPoly out;
+    for (auto& [k, c] : px)  // T * P_x
+        for (auto& [y, v] : c) out[k + 1][y] += v;
+    for (auto& [y, n] : stuffle(ZetaWord{1}, x)) {
+        if (y == w) continue;  // its j copies are the left-hand side
+        for (auto& [k, c] : reg_poly(y, memo))
+            for (auto& [z, v] : c) out[k][z] += -(Num(n) * v);
+    }
+    for (auto& [k, c] : out)
+        for (auto& [z, v] : c) v = v / Num((long)j);
+    memo.emplace(w, out);
+    return out;
+}
+
+// Shuffle regularisation (G(1; 1) = 0): (1) ш (1^(j-1) rest) = j (1^j rest) + (fewer leading letters 1).
+std::map<ZetaWord, Num> shuffle_reg(const ZetaWord& w, std::map<ZetaWord, std::map<ZetaWord, Num>>& memo) {
+    if (w.empty() || w[0] != 1) return {{w, Num(1)}};
+    auto it = memo.find(w);
+    if (it != memo.end()) return it->second;
+    size_t j = 0;
+    while (j < w.size() && w[j] == 1) ++j;
+    ZetaWord x(w.begin() + 1, w.end());
+    std::map<ZetaWord, Num> out;
+    for (auto& [b, n] : shuffle(Bits{1}, to_bits(x))) {
+        ZetaWord y = from_bits(b);
+        if (y == w) continue;
+        for (auto& [z, v] : shuffle_reg(y, memo)) out[z] += -(Num(n) * v);
+    }
+    for (auto& [z, v] : out) v = v / Num((long)j);
+    memo.emplace(w, out);
+    return out;
+}
+
+// A row with rational coefficients, scaled to integers.
+std::map<ZetaWord, long> integer_row(const std::map<ZetaWord, Num>& r) {
+    fmpz_t l;
+    fmpz_init_set_ui(l, 1);
+    for (auto& [z, v] : r) fmpz_lcm(l, l, fmpq_denref(v.re()));
+    Num L(l);
+    fmpz_clear(l);
+    std::map<ZetaWord, long> ri;
+    for (auto& [z, v] : r) {
+        Num t = v * L;
+        if (t.is_zero()) continue;
+        if (!t.fits_si()) throw Error("InternalError", "E_INTERNAL", "zeta reduction: coefficient overflow");
+        ri[z] = t.get_si();
+    }
+    return ri;
 }
 
 std::map<ZetaWord, long> word_product(const std::vector<ZetaWord>& factors) {
@@ -124,7 +224,9 @@ std::map<ZetaWord, long> word_product(const std::vector<ZetaWord>& factors) {
 
 void compute_weight(State& S, int w) {
     // Columns: words (least preferred first), then products of lower generators.
-    std::vector<ZetaWord> words = compositions(w, true);
+    const int level = S.level;
+    std::vector<ZetaWord> words = compositions(w, true, level);
+    if (words.empty()) { return; }
     std::sort(words.begin(), words.end(), less_preferred);
     std::map<ZetaWord, int> col;
     for (size_t i = 0; i < words.size(); ++i) col[words[i]] = (int)i;
@@ -162,13 +264,27 @@ void compute_weight(State& S, int w) {
         for (auto& [x, n] : word_product(fs)) row.push_back({col.at(x), -n});
         rows.push_back(std::move(row));
     }
-    for (const ZetaWord& x : words) {  // duality
+    for (const ZetaWord& x : words) {  // duality (MZVs)
+        if (level > 1) break;
         Bits b = to_bits(x), d(b.rbegin(), b.rend());
         for (auto& c : d) c = (char)(1 - c);
         ZetaWord y = from_bits(d);
         if (x < y) emit({{x, 1}, {y, -1}});
     }
-    for (const ZetaWord& b : compositions(w - 1, true)) {  // Hoffman: st((1), b) - sh(x1, b), convergent part
+    if (level > 1)  // doubling: sum over all signs of ζ(s; σ) = 2^(k - |s|) ζ(s), for s1 >= 2
+        for (const ZetaWord& x : compositions(w, true, 1)) {
+            std::map<ZetaWord, long> r;
+            long scale = 1L << (w - (long)x.size());
+            for (long mask = 0; mask < (1L << x.size()); ++mask) {
+                ZetaWord y = x;
+                for (size_t j = 0; j < x.size(); ++j)
+                    if (mask >> j & 1) y[j] = -y[j];
+                r[y] += scale;
+            }
+            r[x] -= 1;
+            emit(r);
+        }
+    for (const ZetaWord& b : compositions(w - 1, true, level)) {  // Hoffman: st((1), b) - sh(x1, b), convergent part
         std::map<ZetaWord, long> r;
         for (auto& [x, n] : stuffle(ZetaWord{1}, b))
             if (convergent(x)) r[x] += n;
@@ -178,9 +294,9 @@ void compute_weight(State& S, int w) {
         }
         emit(r);
     }
-    for (int wa = 2; 2 * wa <= w; ++wa)  // double shuffle
-        for (const ZetaWord& a : compositions(wa, true))
-            for (const ZetaWord& b : compositions(w - wa, true)) {
+    for (int wa = level > 1 ? 1 : 2; 2 * wa <= w; ++wa)  // double shuffle
+        for (const ZetaWord& a : compositions(wa, true, level))
+            for (const ZetaWord& b : compositions(w - wa, true, level)) {
                 if (wa * 2 == w && b < a) continue;
                 check_deadline();
                 std::map<ZetaWord, long> r;
@@ -189,9 +305,49 @@ void compute_weight(State& S, int w) {
                 emit(r);
             }
 
+    if (level > 1) {
+        // Generalised doubling (regularised distribution): halving the cutoff shifts T -> T - log 2, so
+        //   sum_σ reg ζ(s; σ) = 2^(k - |s|) P_s(-log 2),  -log 2 = ζ(-1),  for s1 = 1.
+        std::map<ZetaWord, TPoly> memo;
+        for (const ZetaWord& x : compositions(w, false, 1)) {
+            if (x[0] != 1) continue;
+            std::map<ZetaWord, Num> r;
+            for (long mask = 0; mask < (1L << x.size()); ++mask) {
+                ZetaWord y = x;
+                for (size_t j = 0; j < x.size(); ++j)
+                    if (mask >> j & 1) y[j] = -y[j];
+                TPoly py = reg_poly(y, memo);  // (keep the temporary alive while iterating)
+                for (auto& [z, v] : py[0]) r[z] += v;
+            }
+            Num scale = Num(1) / Num(1L << (w - (long)x.size()));
+            for (auto& [k, c] : reg_poly(x, memo))
+                for (auto& [z, v] : c) {
+                    std::vector<ZetaWord> fs(k, ZetaWord{-1});
+                    fs.push_back(z);
+                    for (auto& [y, n] : word_product(fs)) r[y] += -(scale * v * Num(n));
+                }
+            emit(integer_row(r));
+        }
+        // Regularised double shuffle (Ihara–Kaneko–Zagier): reg_ш(w1 ш w0 - w1 * w0) = 0 for divergent w1
+        // and convergent w0 (w1 = (1) is Hoffman's relation, emitted above).
+        std::map<ZetaWord, std::map<ZetaWord, Num>> smemo;
+        for (int wa = 2; wa < w; ++wa)
+            for (const ZetaWord& a : compositions(wa, false, level)) {
+                if (a[0] != 1) continue;
+                for (const ZetaWord& b : compositions(w - wa, true, level)) {
+                    check_deadline();
+                    std::map<ZetaWord, Num> r;
+                    for (auto& [x, n] : shuffle(to_bits(a), to_bits(b)))
+                        for (auto& [z, v] : shuffle_reg(from_bits(x), smemo)) r[z] += Num(n) * v;
+                    for (auto& [x, n] : stuffle(a, b))
+                        for (auto& [z, v] : shuffle_reg(x, smemo)) r[z] += -(Num(n) * v);
+                    emit(integer_row(r));
+                }
+            }
+    }
     // Row reduction modulo primes; CRT and rational reconstruction of the
     // pivot words as combinations of the free columns.
-    const long target_free = zeta_dimension(w);
+    const long target_free = level > 1 ? fibonacci(w + 1) : zeta_dimension(w);
     std::vector<int> free_cols;
     std::vector<std::vector<fmpz>> res;  // per word column, per free column: CRT residue
     fmpz_t modulus;
@@ -315,9 +471,10 @@ void compute_weight(State& S, int w) {
 }
 
 void ensure_weight(State& S, int w) {
-    if (w > kMaxZetaWeight)
+    int cap = S.level > 1 ? kMaxEulerWeight : kMaxZetaWeight;
+    if (w > cap)
         throw UnsupportedDomainError("zeta reduction: weight " + std::to_string(w) + " is above the supported maximum " +
-                                     std::to_string(kMaxZetaWeight));
+                                     std::to_string(cap) + (S.level > 1 ? " for alternating sums" : ""));
     while (S.done < w) compute_weight(S, ++S.done);
 }
 
@@ -329,19 +486,19 @@ long zeta_dimension(int w) {
     return d[w];
 }
 
-const std::vector<ZetaWord>& zeta_generators(int max_weight) {
-    State& S = state();
-    std::lock_guard<std::mutex> lock(S.mu);
+const std::vector<ZetaWord>& zeta_generators(int max_weight, int level) {
+    if (level != 1 && level != 2) throw UnsupportedDomainError("zeta reduction: level must be 1 (MZVs) or 2 (Euler sums)");
+    std::lock_guard<std::mutex> lock(reduce_mu());
+    State& S = state(level);
     ensure_weight(S, max_weight);
     return S.gens;
 }
 
-std::vector<ZetaTerm> zeta_reduce_word(const ZetaWord& w) {
-    if (!convergent(w)) throw UnsupportedDomainError("zeta: the word must start with an index >= 2");
-    for (int s : w)
-        if (s < 1) throw UnsupportedDomainError("zeta reduction: alternating sums are not supported yet");
-    State& S = state();
-    std::lock_guard<std::mutex> lock(S.mu);
+std::vector<ZetaTerm> zeta_reduce_word(const ZetaWord& w, int level) {
+    if (!convergent(w)) throw UnsupportedDomainError("zeta: the word must not start with the index 1");
+    if (alternating(w)) level = 2;
+    std::lock_guard<std::mutex> lock(reduce_mu());
+    State& S = state(level);
     ensure_weight(S, (int)eta_weight(w));
     return S.red.at(w);
 }
@@ -350,9 +507,10 @@ Expr zeta_reduce(const Expr& e, const std::string& even_basis) {
     if (even_basis != "pi" && even_basis != "zeta")
         throw UnsupportedDomainError("zeta_reduce: even_basis must be 'pi' or 'zeta'");
     Context* ctx = e.ctx();
-    ExprMap<Expr> sub;
+    std::vector<std::pair<Expr, ZetaWord>> found;
+    int level = 1;  // a single alternating sum puts every value in the basis of Euler sums
     for (const Expr& n : postorder(e)) {
-        if (n.kind() != Kind::Call || sub.count(n)) continue;
+        if (n.kind() != Kind::Call) continue;
         auto& c = as<CallNode>(n);
         ZetaWord w;
         if (c.head->builtin == Builtin::Zeta) {
@@ -363,8 +521,17 @@ Expr zeta_reduce(const Expr& e, const std::string& even_basis) {
         } else {
             continue;
         }
-        std::vector<ZetaTerm> terms = zeta_reduce_word(w);
-        const std::vector<ZetaWord>& gens = state().gens;
+        if (alternating(w)) level = 2;
+        found.push_back({n, w});
+    }
+    ExprMap<Expr> sub;
+    for (auto& [n, w] : found) {
+        std::vector<ZetaTerm> terms = zeta_reduce_word(w, level);
+        std::vector<ZetaWord> gens;
+        {
+            std::lock_guard<std::mutex> lock(reduce_mu());
+            gens = state(level).gens;
+        }
         std::vector<Expr> parts;
         for (const ZetaTerm& t : terms) {
             std::vector<Expr> f{number(ctx, t.coeff)};
@@ -372,6 +539,8 @@ Expr zeta_reduce(const Expr& e, const std::string& even_basis) {
                 const ZetaWord& gw = gens[g];
                 if (gw == ZetaWord{2} && even_basis == "pi")
                     f.push_back(mul(number(ctx, Num(1, 6)), pow_si(constant(ctx, ConstantId::Pi), 2)));
+                else if (gw == ZetaWord{-1})  // ζ(-1) (alternating) = -log 2
+                    f.push_back(neg(call(ctx->builtin(Builtin::Log), {integer(ctx, 2)}, ctx)));
                 else
                     f.push_back(mzv_expr(ctx, gw));
             }

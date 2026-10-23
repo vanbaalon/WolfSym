@@ -389,6 +389,7 @@ void bind_algebra(nb::module_& m) {
 
     // ---------------------------------------------------------------- MZV reduction
     m.def("zeta_reduce", &zeta_reduce, nb::arg("e"), nb::arg("even_basis") = "pi", Release());
-    m.def("zeta_generators", [](int w) { return zeta_generators(w); }, Release());
+    m.def("zeta_generators", [](int w, int level) { return zeta_generators(w, level); }, nb::arg("weight"),
+          nb::arg("level") = 1, Release());
     m.def("zeta_dimension", &zeta_dimension);
 }
