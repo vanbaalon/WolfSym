@@ -86,6 +86,10 @@ def generate_garden(directory,*,families=5000,workers=8,maximum=64,seconds=3600,
     if not 1<=workers<=8 or not 30<=maximum<=200 or families<1 or not 0<seconds<=3600:
         raise ValueError("invalid garden resource envelope")
     if not available(): raise RuntimeError("garden generation requires a compatible native runtime")
+    if policy=='best_first':
+        try: version=tuple(map(int,kernel.ws._core.neural.version().split('.')))
+        except (AttributeError,ValueError): version=()
+        if version<(0,1,5):raise RuntimeError('best-first gardens require native runtime 0.1.5 or newer')
     if seed_mode not in {'legacy','coverage_v2'} or policy not in {'bfs','best_first'} or any(s not in {'b2','b3','b4'} for s in teachers):
         raise ValueError('invalid garden seed/search policy')
     if type(teacher_actions) is not int or teacher_actions<1: raise ValueError('invalid teacher action budget')

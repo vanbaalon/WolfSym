@@ -138,6 +138,14 @@ def main():
                 'Python learned action ranking; value/cost/stop frontier control pending','native baseline has different orchestration',
                 'source kernel/OS caches are shared; not cold-cache performance evidence'],
             'sources':{str(path):sha(path) for path in [Path(__file__),*sorted((Path(__file__).resolve().parents[1]/'src/wolfsymb_neural/learning').glob('*.py'))]}}
+    report['gates']={
+        'validation_loss_below_trivial_predictors':all(s['validation_ce']<min(s['uniform_ce'],s['operation_prior_ce']) for s in seeds),
+        'numpy_mlx_score_parity':all(all(s['numpy_mlx_parity'].values()) for s in seeds),
+        'all_golden_rankings_match':all(s['golden_rankings']==s['golden_ranking_matches'] for s in seeds),
+        'positive_family_clustered_interval':summary['family_clustered_normalized_delta_95pct'][0]>0,
+        'observed_median_inference_share_below_25pct':summary['median_resident_network_fraction']<=.25,
+        'frozen_ablation_completed':False,'inverse_scramble_ablation_completed':False,
+        'headline_or_production_promotion':False}
     atomic(args.output,(json.dumps(report,indent=2)+'\n').encode());db.close()
     print(json.dumps({'training':seeds,'summary':summary},indent=2))
 
