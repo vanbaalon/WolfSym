@@ -16,6 +16,7 @@
 #include "series/series.hpp"
 
 #include "eta/eta.hpp"
+#include "polylog/rules.hpp"
 
 #include "series/fast.hpp"
 
@@ -1228,6 +1229,112 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                              mul(integer(ctx, eta_twist(wp)), mul(pow_si(cn.args[0], -eta_index(w.back())), eta_call(ai, wp)))));
         }
         return compose(a, [c, w, a0](long k) { return eta_taylor_coeff(c, w, a0, k); });
+    }
+    if (h->name == "hpl" && h->arity < 0 && !h->is_derivative()) {
+        // Harmonic polylogarithm H(w; a) (a-notation letters -1, 0, 1).
+        std::vector<int> w;
+        if (!polylog_indices(cn.args, 1, w)) throw UnsupportedDomainError("series: hpl letters must be -1, 0, 1");
+        for (size_t i = 1; i < cn.args.size(); ++i)
+            if (depends(cn.args[i])) throw UnsupportedDomainError("series: hpl letters must be constants");
+        if (w.empty()) return constant(r.one());
+        const Expr& arg = cn.args[0];
+        if (w.back() == 0) {
+            // Trailing zeros: H(u, 0^r) = H(0^r) H(u) - (the other shuffles of 0^r into u), recursively,
+            // so only log(a) = H(0; a) and words without trailing zeros remain.
+            size_t r0 = 0;
+            while (r0 < w.size() && w[w.size() - 1 - r0] == 0) ++r0;
+            std::vector<int> u(w.begin(), w.end() - (long)r0);
+            Expr logs = mul(number(ctx, Num(1) / factorial((long)r0)),
+                            pow_si(call(ctx->builtin(Builtin::Log), {arg}, ctx), (long)r0));
+            if (u.empty()) return build(logs);
+            auto hpl_of = [&](const std::vector<int>& v) {
+                std::vector<Expr> a{arg};
+                for (int x : v) a.push_back(integer(ctx, x));
+                return call(h, a, ctx);
+            };
+            std::vector<Expr> parts{mul(logs, hpl_of(u))};
+            // All interleavings of r0 zeros into u, except u followed by 0^r0.
+            size_t n = u.size() + r0;
+            std::vector<char> pick(n, 0);
+            std::fill(pick.begin(), pick.begin() + (long)r0, 1);
+            std::sort(pick.begin(), pick.end());
+            do {
+                std::vector<int> v(n);
+                size_t i = 0;
+                for (size_t k = 0; k < n; ++k) v[k] = pick[k] ? 0 : u[i++];
+                if (v == w) continue;
+                parts.push_back(neg(hpl_of(v)));
+            } while (std::next_permutation(pick.begin(), pick.end()));
+            return build(add(ctx, parts));
+        }
+        NodeP a = build(arg);
+        if (infinite(a)) throw UnsupportedDomainError("series: hpl at an infinite argument is not supported yet");
+        Expr a0 = r.to_expr(regular_constant(a, "hpl"));
+        Context* c = ctx;
+        if (is_zero(a0)) {
+            // H(w; t) = sum_n c_n t^n from H(m, v; t) = int_0^t f_m H(v), f_0 = 1/s, f_(+-1) = 1/(1 -+ s).
+            auto coeffs = std::make_shared<std::vector<std::vector<Num>>>();
+            auto wc = w;
+            auto extend = [coeffs, wc](long N) {
+                auto& cs = *coeffs;  // cs[d]: series of the suffix of length d, indices 0..N
+                if (!cs.empty() && (long)cs[0].size() > N) return;
+                cs.assign(wc.size() + 1, std::vector<Num>(N + 1, Num(0)));
+                cs[0][0] = Num(1);  // the empty word
+                for (size_t d = 1; d <= wc.size(); ++d) {
+                    int m = wc[wc.size() - d];
+                    const auto& prev = cs[d - 1];
+                    auto& cur = cs[d];
+                    Num acc(0);
+                    for (long n = 1; n <= N; ++n) {
+                        // integrand coefficient of s^(n-1)
+                        if (m == 0) acc = prev[n];  // (1/s) * sum prev_n s^n
+                        else if (m == 1) acc = acc + prev[n - 1];
+                        else acc = prev[n - 1] - acc;  // sum_j (-1)^(n-1-j) prev_j
+                        cur[n] = acc / Num(n);
+                    }
+                }
+            };
+            return compose(a, [c, coeffs, extend, wc](long k) -> Expr {
+                extend(std::max(k, 8L) * 2);
+                return number(c, (*coeffs)[wc.size()][k]);
+            });
+        }
+        if (is_number(a0) && (num_of(a0) == Num(1) || num_of(a0) == Num(-1)))
+            throw UnsupportedDomainError("series: hpl at x = +-1 is not supported yet");
+        // Taylor coefficients: H^(k)(m v; x) = sum_j C(k-1, j) f_m^(k-1-j)(x) H^(j)(v; x).
+        auto memo = std::make_shared<std::map<std::pair<size_t, long>, Expr>>();
+        const Head* hh = h;
+        auto Dp = std::make_shared<std::function<Expr(size_t, long)>>();
+        *Dp = [c, hh, w, a0, memo, Dp](size_t d, long k) -> Expr {  // d = suffix length
+            auto key = std::make_pair(d, k);
+            auto it = memo->find(key);
+            if (it != memo->end()) return it->second;
+            Expr out;
+            if (d == 0) {
+                out = k == 0 ? c->one() : c->zero();
+            } else if (k == 0) {
+                std::vector<Expr> args{a0};
+                for (size_t i = w.size() - d; i < w.size(); ++i) args.push_back(integer(c, w[i]));
+                out = call(hh, args, c);
+            } else {
+                int m = w[w.size() - d];
+                std::vector<Expr> parts;
+                for (long j = 0; j <= k - 1; ++j) {
+                    long n = k - 1 - j;  // f_m^(n)(a0)
+                    Expr fn;
+                    Num nf = factorial(n);
+                    if (m == 0) fn = mul(number(c, n % 2 ? -nf : nf), pow_si(a0, -(n + 1)));
+                    else if (m == 1) fn = mul(number(c, nf), pow_si(sub(c->one(), a0), -(n + 1)));
+                    else fn = mul(number(c, n % 2 ? -nf : nf), pow_si(add(c->one(), a0), -(n + 1)));
+                    Num bin = factorial(k - 1) / (factorial(j) * factorial(k - 1 - j));
+                    parts.push_back(mul(c, {number(c, bin), fn, (*Dp)(d - 1, j)}));
+                }
+                out = add(c, parts);
+            }
+            memo->emplace(key, out);
+            return out;
+        };
+        return compose(a, [c, Dp, w](long k) { return mul((*Dp)(w.size(), k), number(c, Num(1) / factorial(k))); });
     }
     if (h->arity < 0) throw UnsupportedDomainError("series: unsupported function '" + h->name + "'");
     // User functions and derivative heads: Taylor expansion in the one

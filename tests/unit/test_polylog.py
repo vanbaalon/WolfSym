@@ -472,3 +472,21 @@ def test_certified_flags():
     assert ws.evaluate(ws.zeta(3, -1) + ws.hpl(ws.rational(1, 2), 0, 1), backend="arb", digits=30).certified
     # eta words of depth >= 2 use an estimated asymptotic tail: not certified
     assert not ws.evaluate(ws.eta(2 * ws.I + 1, 2, 3), backend="arb", digits=20).certified
+
+
+# ---------------------------------------------------------------- series of hpl heads
+
+def test_hpl_series_at_zero_and_regular_points():
+    x = ws.symbol("x")
+    assert ws.series(ws.hpl(x, 0, 1), x, 0, 4).truncate() == x + x**2 / 4 + x**3 / 9 + x**4 / 16
+    s = ws.series(ws.hpl(x, 1, 0), x, 0, 2).truncate()  # trailing zeros give log x
+    assert s == ws.expand(x * (ws.log(x) - 1) + x**2 * (ws.log(x) / 2 - ws.rational(1, 4)))
+    t = ws.series(ws.hpl(x, 0, 1), x, ws.rational(1, 2), 1).truncate()
+    assert t == ws.hpl(ws.rational(1, 2), 0, 1) + 2 * ws.log(2) * (x - ws.rational(1, 2))
+    for w in [(1, 0, -1), (-1, 0, 0, 1)]:
+        s = ws.series(ws.hpl(x, *w), x, 0, 30).truncate()
+        xx = ws.rational(1, 5)
+        d = ws.evaluate(ws.substitute(s, {x: xx}) - ws.hpl(xx, *w), backend="arb", digits=15)
+        assert abs(float(d.real)) < 1e-15
+    with pytest.raises(ws.errors.UnsupportedDomainError):
+        ws.series(ws.hpl(x, 0, 1), x, 1, 2)
