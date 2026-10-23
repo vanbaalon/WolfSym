@@ -7,6 +7,8 @@ x^2 + 2 * x * y + y^2
 """
 
 from . import errors
+from .codegen import CompiledFunction, generate_code
+from .codegen import compile as compile_expressions
 from .algebra import (
     Algebra,
     GradedSeries,

@@ -14,6 +14,7 @@
 #include "algebra/nc.hpp"
 #include "algebra/quotient.hpp"
 #include "linear/solve.hpp"
+#include "codegen/codegen.hpp"
 #include "series/series.hpp"
 
 namespace nb = nanobind;
@@ -140,6 +141,21 @@ void bind_algebra(nb::module_& m) {
                  nb::gil_scoped_release release;
                  return R.series(e, var, point, at_inf, n, branches);
              });
+
+    // ---------------------------------------------------------------- code generation
+    m.def("generate_code",
+          [](const std::vector<Expr>& outputs, const std::vector<Expr>& inputs, const std::string& target, bool complex,
+             const std::string& name) {
+              CodegenOptions o;
+              o.target = target;
+              o.complex = complex;
+              o.name = name;
+              nb::gil_scoped_release release;
+              return generate_code(outputs, inputs, o);
+          },
+          nb::arg("outputs"), nb::arg("inputs"), nb::arg("target") = "c", nb::arg("complex") = false,
+          nb::arg("name") = "ws_eval");
+    m.def("codegen_operation_count", &codegen_operation_count, Release());
 
     // ---------------------------------------------------------------- linear systems
     m.def("solve_linear",

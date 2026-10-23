@@ -124,7 +124,13 @@ A series of f at x = a (or x → +∞) is `prefactor · Σ c_k t^(k/den) + O(t^(
 - **Certification.** Every solution is checked exactly before it is returned (integer dot products for real numeric systems). The modular inconsistency verdict needs two primes of maximal rank that agree.
 - `add(*terms)` and `mul(*factors)` build large sums and products in one step; Python's `sum()` adds one term at a time, which is quadratic.
 
-### 5.7 Kernel entry point
+### 5.7 Code generation and batch evaluation
+
+`generate_code(outputs, inputs, target="c"|"cuda", complex=False)` emits a straight-line program over the expressions' shared DAG. It computes each common subexpression once, turns integer powers into multiplication chains, and uses √ for exponents ±½. The entry point is `void ws_eval(const double* in, double* out, long n)`: point k reads `in[k·nin…]` and writes `out[k·nout…]` (interleaved real and imaginary parts when `complex=True`). The CUDA target runs one thread per point.
+
+`codegen.compile(outputs, inputs, complex=False, jacobian=False)` (also `ws.compile_expressions`) compiles the C program with the system compiler and caches the library by content. It returns a callable on arrays of shape (n, nin); with `jacobian=True` it also returns the (n, nout, nin) Jacobian. Large batches are split over threads. Built-in functions map to `<math.h>` and `<complex.h>`, with `Gamma` → `tgamma` for real arguments. User functions, `zeta` and `polygamma` raise `UnsupportedDomainError`.
+
+### 5.8 Kernel entry point
 
 `run(text, dialect)` evaluates operations written in FacetIR or in Mathematica syntax. It returns an expression, a series, a limit value or a numerical ball.
 

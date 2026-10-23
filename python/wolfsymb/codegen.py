@@ -1,0 +1,115 @@
+"""Compiled batch evaluation of expressions (V1 §5.8, milestone M4).
+
+``compile(outputs, inputs)`` turns expressions into a straight-line C
+program over their shared DAG (each common subexpression computed once,
+integer powers as multiplication chains), compiles it with the system C
+compiler and returns a callable that evaluates a batch of points:
+
+    f = compile([r1, r2], [x, y], jacobian=True)
+    values, jac = f(points)          # points: array of shape (n, 2)
+
+``generate_code(..., target="cuda")`` emits the same program as a CUDA
+kernel (one thread per point) for use with nvcc or NVRTC.
+"""
+
+from __future__ import annotations
+
+import ctypes
+import hashlib
+import os
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+from . import _core
+from ._core import Expr
+
+__all__ = ["generate_code", "compile", "CompiledFunction"]
+
+
+def generate_code(outputs, inputs, target: str = "c", complex: bool = False, name: str = "ws_eval") -> str:
+    """Source code of the batch evaluator: void name(const double* in, double* out, long n)."""
+    outputs = [outputs] if isinstance(outputs, Expr) else list(outputs)
+    return _core.generate_code(outputs, list(inputs), target, complex, name)
+
+
+def _cache_dir() -> str:
+    d = os.environ.get("WOLFSYMB_CACHE") or os.path.join(tempfile.gettempdir(), "wolfsymb-codegen")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+class CompiledFunction:
+    """A compiled evaluator. Call with an array of shape (n, len(inputs))
+    (or a single point); returns an array of shape (n, len(outputs)), and the
+    Jacobian of shape (n, len(outputs), len(inputs)) when compiled with
+    ``jacobian=True``."""
+
+    def __init__(self, library: str, nin: int, nout: int, complex: bool, jacobian: bool, source: str, operations: int):
+        self._lib = ctypes.CDLL(library)
+        self._fn = self._lib.ws_eval
+        self._fn.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_long]
+        self._fn.restype = None
+        self.nin, self.nout, self.complex, self.jacobian = nin, nout, complex, jacobian
+        self.source, self.operations, self.library = source, operations, library
+
+    def __call__(self, points, threads: int | None = None):
+        import numpy as np
+
+        dtype = np.complex128 if self.complex else np.float64
+        x = np.ascontiguousarray(np.asarray(points, dtype=dtype))
+        single = x.ndim == 1
+        if single:
+            x = x.reshape(1, -1)
+        if x.shape[1] != self.nin:
+            raise ValueError(f"expected {self.nin} inputs per point, got {x.shape[1]}")
+        n = x.shape[0]
+        width = self.nout * (1 + (self.nin if self.jacobian else 0))
+        y = np.empty((n, width), dtype=dtype)
+        threads = threads or min(_core.get_threads(), 8)
+        if threads > 1 and n >= 20000:
+            # ctypes releases the GIL, so chunks run in parallel.
+            bounds = [n * i // threads for i in range(threads + 1)]
+
+            def run(i):
+                lo, hi = bounds[i], bounds[i + 1]
+                self._fn(x[lo:hi].ctypes.data, y[lo:hi].ctypes.data, hi - lo)
+
+            with ThreadPoolExecutor(threads) as pool:
+                list(pool.map(run, range(threads)))
+        else:
+            self._fn(x.ctypes.data, y.ctypes.data, n)
+        values = y[:, :self.nout]
+        if self.jacobian:
+            jac = y[:, self.nout:].reshape(n, self.nout, self.nin)
+            return (values[0], jac[0]) if single else (values, jac)
+        return values[0] if single else values
+
+    def __repr__(self):
+        return f"CompiledFunction({self.nin} inputs, {self.nout} outputs, {self.operations} operations)"
+
+
+def compile(outputs, inputs, complex: bool = False, jacobian: bool = False, flags=("-O3",)) -> CompiledFunction:
+    """Compile expressions for fast batch evaluation in double (or double complex) precision."""
+    outputs = [outputs] if isinstance(outputs, Expr) else list(outputs)
+    inputs = list(inputs)
+    allout = list(outputs)
+    if jacobian:
+        for row in _core.jacobian(outputs, inputs):
+            allout.extend(row)
+    source = _core.generate_code(allout, inputs, "c", complex, "ws_eval")
+    ops = _core.codegen_operation_count(allout, inputs) if not complex else source.count("const double _Complex t")
+    key = hashlib.sha256((source + " ".join(flags) + sys.platform).encode()).hexdigest()[:24]
+    d = _cache_dir()
+    lib = os.path.join(d, f"ws_{key}.so")
+    if not os.path.exists(lib):
+        src = os.path.join(d, f"ws_{key}.c")
+        with open(src, "w") as f:
+            f.write(source)
+        cmd = [os.environ.get("CC", "cc"), *flags, "-shared", "-fPIC", "-o", lib + ".tmp", src]
+        if sys.platform.startswith("linux"):
+            cmd.append("-lm")
+        subprocess.run(cmd, check=True, capture_output=True)
+        os.replace(lib + ".tmp", lib)
+    return CompiledFunction(lib, len(inputs), len(outputs), complex, jacobian, source, ops)
