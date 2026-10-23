@@ -9,6 +9,7 @@ import pytest
 import wolfsymb as ws
 
 from .mathematica import CASES, RESULTS, wolfram_program, wolfsymb_result
+from .integrity import load_results
 
 pytestmark = pytest.mark.differential
 
@@ -18,7 +19,7 @@ def _load():
         pytest.skip("no cases.json: run `python -m tests.differential.mathematica generate`")
     cases = json.loads(CASES.read_text())
     if RESULTS.exists():
-        results = json.loads(RESULTS.read_text())
+        results = load_results(RESULTS, CASES)
     elif shutil.which("wolframscript"):
         out = subprocess.run(["wolframscript", "-code", wolfram_program(cases)], capture_output=True, text=True,
                              check=True, timeout=600)

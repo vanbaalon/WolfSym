@@ -7,6 +7,7 @@ import pytest
 import wolfsymb as ws
 
 from .mathematica_series import CASES, RESULTS, X
+from .integrity import load_results
 
 pytestmark = pytest.mark.differential
 
@@ -15,7 +16,7 @@ def _pairs():
     if not CASES.exists() or not RESULTS.exists():
         return []
     cases = json.loads(CASES.read_text())
-    by_id = {r["id"]: r["output"] for r in json.loads(RESULTS.read_text())}
+    by_id = {r["id"]: r["output"] for r in load_results(RESULTS, CASES)}
     return [(c, by_id[c["id"]]) for c in cases if c["id"] in by_id]
 
 
