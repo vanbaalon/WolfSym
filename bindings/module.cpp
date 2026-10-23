@@ -509,6 +509,7 @@ NB_MODULE(_core, m) {
         .def("truncate", &SeriesResult::truncate)
         .def("normal", &SeriesResult::truncate)
         .def("diff", &series_diff, Release())
+        .def("inverse", &series_inverse, nb::arg("var"), Release())
         .def("to_text", [](const SeriesResult& s, const std::string& p) { return print_series(s, p); },
              nb::arg("projection") = "surface")
         .def("__add__", [](const SeriesResult& a, nb::handle b) -> nb::object {

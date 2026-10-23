@@ -59,6 +59,11 @@ SeriesResult series_inv(const SeriesResult& a);
 SeriesResult series_pow(const SeriesResult& a, long k);
 SeriesResult series_diff(const SeriesResult& a);  // d/dx
 SeriesResult series_from_expr_like(const Expr& e, const SeriesResult& like);
+// The inverse function's series (Mathematica's InverseSeries): for
+// s = b0 + b1 (x - a) + ... with b1 != 0, the series of x as a function of
+// `var` at b0, to the same relative order. Numeric coefficients use FLINT's
+// fast reversion.
+SeriesResult series_inverse(const SeriesResult& s, const Expr& var);
 
 // Multivariate expansion truncated by weight (V1 §5.3): each variable gets a
 // positive rational weight (expanded at a finite point, or at infinity where

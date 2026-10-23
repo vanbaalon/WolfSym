@@ -65,6 +65,7 @@ from .api import (
     Indeterminate,
     Series,
     SeriesSum,
+    inverse_series,
     asymptotic,
     derivatives_at,
     gradient,

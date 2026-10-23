@@ -696,6 +696,13 @@ def series(expr, x: Expr, point=0, order=6, *, terms: int | None = None) -> Seri
     return parts[0] if len(parts) == 1 else SeriesSum(parts)
 
 
+def inverse_series(s, var: Expr | None = None):
+    """Series of the inverse function (Mathematica's InverseSeries): for
+    s = b0 + b1 (x - a) + ... with b1 != 0, x as a series in ``var`` (default
+    the same variable) at b0. Numeric coefficients use FLINT's fast reversion."""
+    return s.inverse(var if var is not None else s.var)
+
+
 class SeriesSum:
     """A sum of series with different non-analytic prefactors, such as
     exp(1/x) * (1 + ...) + x^a * (2 + ...); returned by series() when the

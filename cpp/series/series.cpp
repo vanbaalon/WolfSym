@@ -20,6 +20,7 @@
 #include <algorithm>
 
 #include <flint/arith.h>
+#include <flint/fmpq_poly.h>
 #include <functional>
 #include <memory>
 #include <numeric>
@@ -1432,6 +1433,59 @@ SeriesResult series(const Expr& e, const Expr& var, const Expr& point, bool at_i
         return out;
     });
     return make_result(raw, var, point, at_infinity, end);
+}
+
+SeriesResult series_inverse(const SeriesResult& s, const Expr& var) {
+    if (s.at_infinity || s.den != 1 || !is_one(s.prefactor) || s.start < 0)
+        throw UnsupportedDomainError("inverse series: needs a Taylor series at a finite point");
+    if (var.kind() != Kind::Symbol) throw UnsupportedDomainError("inverse series: the variable must be a symbol");
+    Context* ctx = var.ctx();
+    long N = s.end;  // coefficients known below index N
+    if (N < 2) throw UnsupportedDomainError("inverse series: needs the linear term");
+    auto c = [&](long k) { return (k < s.start || k - s.start >= (long)s.coeffs.size()) ? ctx->zero() : s.coeffs[k - s.start]; };
+    Expr b0 = c(0), b1 = c(1);
+    if (is_zero(b1)) throw UnsupportedDomainError("inverse series: the linear coefficient vanishes (no inverse series)");
+    Expr a = s.point ? s.point : ctx->zero();
+    Expr u = fresh_symbol(ctx, add(var, a), "invu");
+    Expr g;
+    bool numeric = true;
+    for (long k = 1; k < N; ++k) numeric = numeric && is_number(c(k)) && num_of(c(k)).is_real();
+    if (numeric) {
+        fmpq_poly_t Q, R;
+        fmpq_poly_init(Q);
+        fmpq_poly_init(R);
+        for (long k = 1; k < N; ++k) fmpq_poly_set_coeff_fmpq(Q, k, num_of(c(k)).re());
+        fmpq_poly_revert_series(R, Q, N);
+        std::vector<Expr> terms;
+        fmpq_t q, zero;
+        fmpq_init(q);
+        fmpq_init(zero);
+        for (long k = 1; k < N; ++k) {
+            fmpq_poly_get_coeff_fmpq(q, R, k);
+            if (!fmpq_is_zero(q)) terms.push_back(mul(number(ctx, Num(q, zero)), pow_si(u, k)));
+        }
+        fmpq_clear(q);
+        fmpq_clear(zero);
+        fmpq_poly_clear(Q);
+        fmpq_poly_clear(R);
+        g = add(ctx, terms);
+    } else {
+        // Fixed point g = (u - sum_{k>=2} b_k g^k) / b1, one more order per round.
+        Num order(N - 1);
+        g = div(u, b1);
+        for (long it = 0; it < N + 2; ++it) {
+            check_deadline();
+            std::vector<Expr> rest{u};
+            for (long k = 2; k < N; ++k)
+                if (!is_zero(c(k))) rest.push_back(neg(mul(c(k), pow_si(g, k))));
+            Expr next = series(div(add(ctx, rest), b1), u, ctx->zero(), false, order).truncate();
+            if (next == g) break;
+            g = next;
+        }
+    }
+    // x = a + g(var - b0).
+    Expr shifted = substitute(g, ExprMap<Expr>{{u, sub(var, b0)}});
+    return series(add(a, shifted), var, b0, false, Num(N - 1));
 }
 
 std::vector<SeriesResult> series_parts(const Expr& e, const Expr& var, const Expr& point, bool at_infinity,

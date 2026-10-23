@@ -157,3 +157,17 @@ def test_mixed_prefactors_and_essential_singularities():
     assert ws.limit(ws.exp(1 / x) - x**-50, x, 0, direction="+") is ws.oo
     assert ws.limit(ws.exp(x) - x**100, x, ws.oo) is ws.oo
     assert str(ws.limit(x**3 - ws.exp(2 * x) * x, x, ws.oo)) == "-oo"
+
+
+def test_inverse_series():
+    x, y, a = ws.symbols("x y a")
+    s = ws.inverse_series(ws.series(ws.sin(x), x, 0, 7))
+    assert ws.expand(s.truncate() - ws.series(ws.asin(x), x, 0, 7).truncate()) == 0
+    l = ws.inverse_series(ws.series(ws.exp(x), x, 0, 4), y)
+    assert ws.expand(l.truncate() - ws.series(ws.log(y), y, 1, 4).truncate()) == 0
+    sym = ws.inverse_series(ws.series(x + a * x**2, x, 0, 4))
+    assert sym.coefficient(4) == -5 * a**3
+    w = ws.inverse_series(ws.series(x * ws.exp(x), x, 0, 30))  # Lambert W: (-n)^(n-1)/n!
+    assert w.coefficient(5) == ws.rational(625, 120) and w.coefficient(6) == ws.rational(-7776, 720)
+    with pytest.raises(ws.errors.UnsupportedDomainError):
+        ws.inverse_series(ws.series(x**2, x, 0, 4))

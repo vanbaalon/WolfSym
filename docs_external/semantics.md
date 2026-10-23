@@ -73,6 +73,7 @@ A series of f at x = a (or x → +∞) is `prefactor · Σ c_k t^(k/den) + O(t^(
   - `polygamma(m, a)` at an infinite argument uses its Bernoulli asymptotic series; elsewhere it expands through derivatives, like `zeta` and user functions.
   - `zeta` at s = 1 is 1/(s − 1) + Σ (−1)ⁿ γₙ (s − 1)ⁿ/n!, with the Stieltjes constants `stieltjesGamma(n)` (Mathematica `StieltjesGamma`, evaluated numerically by arb; `stieltjesGamma(0)` is `EulerGamma`).
 - **L0 for exp.** `exp(q log z + rest)` → z^q · exp(rest) for rational q, which is the principal power by definition.
+- **Inverse series.** `inverse_series(s, var)` (Mathematica's `InverseSeries`) gives x as a series in `var` at b0, for s = b0 + b1 (x − a) + … with b1 ≠ 0. Numeric coefficients use FLINT's fast reversion; symbolic coefficients use a fixed-point iteration.
 - **Mixed prefactors.** A sum whose terms have different non-analytic prefactors expands into a `SeriesSum`: one series per prefactor, for example `exp(1/x)*(1 + …) + x^α*(1 + …) + (x − x³/6 + …)`.
 - **Essential singularities.** `exp` of a non-analytic argument (such as exp(exp(1/x))) keeps the whole function as an exact prefactor.
 - **Limits** of sums whose terms tend to opposite infinities: a term with exponential growth (prefactor exp(P), P → +∞) beats any power. Other cases stay `Unknown`.
