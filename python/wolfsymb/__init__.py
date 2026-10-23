@@ -21,6 +21,7 @@ from .algebra import (
     commutator,
     differential_algebra,
     grassmann_algebra,
+    groebner_basis,
     lie_algebra,
     q_commuting_algebra,
     q_oscillator,

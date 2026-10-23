@@ -2,9 +2,11 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <set>
 
 #include "core/deadline.hpp"
+#include "groebner/f4.hpp"
 #include "expr/ops.hpp"
 #include "poly/poly.hpp"
 #include "poly/rational.hpp"
@@ -17,6 +19,17 @@ MonomialOrder monomial_order_from_name(const std::string& name) {
     if (name == "degrevlex") return MonomialOrder::DegRevLex;
     throw UnsupportedDomainError("unknown monomial order '" + name + "' (use lex, deglex or degrevlex)");
 }
+
+namespace {
+std::string g_engine = "auto";
+}
+
+void set_groebner_engine(const std::string& name) {
+    if (name != "auto" && name != "f4" && name != "buchberger")
+        throw UnsupportedDomainError("groebner engine must be auto, f4 or buchberger");
+    g_engine = name;
+}
+std::string groebner_engine() { return g_engine; }
 
 namespace {
 
@@ -54,6 +67,7 @@ public:
     const Space& s() const { return *space_; }
     RationalConverter& conv() { return *conv_; }
     size_t ng() const { return ng_; }
+    MonomialOrder order() const { return order_; }
 
     RF rf(const Expr& e) { return conv_->canonicalize(conv_->convert(e)); }
     MP poly(const Expr& e) {
@@ -294,7 +308,50 @@ GB make_gb(Work& w, const MP& p) {
 
 // Reduced Groebner basis over K (Buchberger with the product and chain
 // criteria, normal selection strategy).
+// F4 over Q (multi-modular) when the coefficients are rational: no parameters, no I.
+std::optional<std::vector<GB>> groebner_f4(Work& w, const std::vector<MP>& input) {
+    const Space& s = w.s();
+    if (g_engine == "buchberger" || (size_t)s.nv() != w.ng() + 1) return std::nullopt;
+    for (const MP& p : input)
+        if (s.has_I(p)) return std::nullopt;
+    const slong nv = s.nv();
+    const int ng = (int)w.ng();
+    std::vector<gb::QPoly> in;
+    std::vector<slong> e(nv);
+    fmpq_t q;
+    fmpq_init(q);
+    for (const MP& p : input) {
+        gb::QPoly f;
+        for (slong t = 0; t < p.length(); ++t) {
+            fmpq_mpoly_get_term_exp_si(e.data(), p.get(), t, s.ctx());
+            fmpq_mpoly_get_term_coeff_fmpq(q, p.get(), t, s.ctx());
+            f.push_back({std::vector<uint32_t>(e.begin(), e.begin() + ng), Num::take_real(q)});
+        }
+        if (!f.empty()) in.push_back(std::move(f));
+    }
+    fmpq_clear(q);
+    gb::Order o = w.order() == MonomialOrder::Lex ? gb::Order::Lex
+                  : w.order() == MonomialOrder::DegLex ? gb::Order::DegLex : gb::Order::DegRevLex;
+    std::vector<gb::QPoly> out = gb::groebner_q(in, ng, o);
+    std::vector<GB> G;
+    std::vector<ulong> eu(nv, 0);
+    for (const gb::QPoly& f : out) {
+        MP m(s.ctx());
+        for (const gb::Term& t : f) {
+            for (int i = 0; i < ng; ++i) eu[i] = t.exp[i];
+            fmpq_mpoly_push_term_fmpq_ui(m.get(), t.coeff.re(), eu.data(), s.ctx());
+        }
+        fmpq_mpoly_sort_terms(m.get(), s.ctx());
+        fmpq_mpoly_combine_like_terms(m.get(), s.ctx());
+        G.push_back(make_gb(w, w.primitive(m)));
+    }
+    std::sort(G.begin(), G.end(), [&](const GB& a, const GB& b) { return w.cmp(a.lm, b.lm) > 0; });
+    return G;
+}
+
 std::vector<GB> groebner(Work& w, std::vector<MP> input, bool trusted = false) {
+    if (!trusted)
+        if (auto G = groebner_f4(w, input)) return *G;
     std::vector<GB> G;
     for (MP& p : input) {
         if (trusted) {  // an externally computed basis: keep the elements as they are

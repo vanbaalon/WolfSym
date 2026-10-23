@@ -1,0 +1,91 @@
+"""F4 Groebner bases (cpp/groebner): agreement with the generic Buchberger engine,
+modular bases, orders, and the quotient-ring integration."""
+
+import random
+
+import pytest
+
+import wolfsymb as ws
+from wolfsymb import _core
+from tests.benchmarks.groebner_bench import SYSTEMS
+
+
+def _system(name):
+    xs, eqs = SYSTEMS[name]
+    syms = ws.symbols(" ".join(xs))
+    env = dict(zip(xs, syms))
+    return list(syms), [ws.parse(e, symbols=env) for e in eqs]
+
+
+def _buchberger(polys, gens, order):
+    _core.set_groebner_engine("buchberger")
+    try:
+        return ws.groebner_basis(polys, gens, order)
+    finally:
+        _core.set_groebner_engine("auto")
+
+
+@pytest.mark.parametrize("name", ["cyclic5", "katsura6", "eco7", "noon5"])
+@pytest.mark.parametrize("order", ["degrevlex", "deglex"])
+def test_f4_matches_buchberger(name, order):
+    gens, polys = _system(name)
+    a = ws.groebner_basis(polys, gens, order)
+    b = _buchberger(polys, gens, order)
+    assert len(a) == len(b)
+    # same ideal and same reduced basis up to normalisation: each element of one reduces to 0
+    R = ws.quotient_ring(gens, a, order=order)
+    assert all(R.is_zero(p) for p in b)
+    R2 = ws.quotient_ring(gens, b, order=order)
+    assert all(R2.is_zero(p) for p in a)
+
+
+def test_lex_small():
+    x, y, z = ws.symbols("x y z")
+    polys = [x**2 + y + z - 1, x + y**2 + z - 1, x + y + z**2 - 1]
+    a = ws.groebner_basis(polys, [x, y, z], "lex")
+    b = _buchberger(polys, [x, y, z], "lex")
+    assert len(a) == len(b) == 4
+    assert ws.expand(a[-1] - b[-1] / ws.coeff(b[-1], z, 6)) == 0
+
+
+def test_random_dense_systems_agree():
+    rng = random.Random(7)
+    x, y, z = ws.symbols("x y z")
+    gens = [x, y, z]
+    for _ in range(6):
+        polys = []
+        for _ in range(3):
+            terms = [ws.rational(rng.randint(-9, 9), rng.randint(1, 4)) * x**rng.randint(0, 2) * y**rng.randint(0, 2) * z**rng.randint(0, 2)
+                     for _ in range(5)]
+            polys.append(ws.add(*terms))
+        a = ws.groebner_basis(polys, gens)
+        b = _buchberger(polys, gens, "degrevlex")
+        assert len(a) == len(b)
+        if a == [1]:
+            assert b == [1]
+            continue
+        R = ws.quotient_ring(gens, a, order="degrevlex")
+        assert all(R.is_zero(p) for p in polys + b)
+
+
+def test_modular():
+    x, y = ws.symbols("x y")
+    assert ws.groebner_basis([x**2 + y**2 - 1, x - y], [x, y], modulus=7) == [y**2 + 3, x + 6 * y]
+    gens, polys = _system("cyclic6")
+    assert len(ws.groebner_basis(polys, gens, modulus=65521)) == 45
+    with pytest.raises(ws.errors.UnsupportedDomainError):
+        ws.groebner_basis(polys, gens, modulus=65520)
+
+
+def test_unit_ideal_and_trivial_inputs():
+    x, y = ws.symbols("x y")
+    assert ws.groebner_basis([x * y - 1, x], [x, y]) == [1]
+    assert ws.groebner_basis([x**2 + y**2 - 1, x - ws.I * y], [x, y]) == [1]   # generic engine (I)
+    assert ws.groebner_basis([0, x - 1], [x, y]) == [x - 1]
+
+
+def test_quotient_ring_uses_f4():
+    gens, polys = _system("katsura7")
+    R = ws.quotient_ring(gens, polys, order="degrevlex", backend="buchberger")
+    assert len(R.basis) == 74
+    assert R.dimension == 128

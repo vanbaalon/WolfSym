@@ -15,6 +15,7 @@
 
 #include "algebra/nc.hpp"
 #include "algebra/quotient.hpp"
+#include "groebner/api.hpp"
 #include "linear/solve.hpp"
 #include "codegen/codegen.hpp"
 #include "eta/eta.hpp"
@@ -111,6 +112,38 @@ struct EtaElem {
 
 void bind_algebra(nb::module_& m) {
     // ---------------------------------------------------------------- quotient rings
+    m.def("set_groebner_engine", &set_groebner_engine);
+    m.def(
+        "groebner_basis",
+        [](std::vector<Expr> polys, std::vector<Expr> gens, const std::string& order, unsigned long modulus) {
+            MonomialOrder o = monomial_order_from_name(order);
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            return groebner_basis(polys, gens, o, modulus);
+        },
+        nb::arg("polys"), nb::arg("gens"), nb::arg("order") = "degrevlex", nb::arg("modulus") = 0);
+    m.def("f4_stats", [](std::vector<Expr> polys, std::vector<Expr> gens, const std::string& order, unsigned long modulus) {
+        gb::F4Stats st;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            groebner_basis(polys, gens, monomial_order_from_name(order), modulus, &st);
+        }
+        nb::dict d;
+        d["steps"] = st.steps;
+        d["pairs"] = st.pairs;
+        d["rows"] = st.rows;
+        d["columns"] = st.columns;
+        d["zero_rows"] = st.zero_rows;
+        d["t_symbolic"] = st.t_symbolic;
+        d["t_columns"] = st.t_columns;
+        d["t_reduce"] = st.t_reduce;
+        d["t_echelon"] = st.t_echelon;
+        d["t_update"] = st.t_update;
+        d["t_final"] = st.t_final;
+        return d;
+    });
+    m.def("groebner_engine", &groebner_engine);
     nb::class_<QuotientRing>(m, "QuotientRing")
         .def("__init__",
              [](QuotientRing* self, std::vector<Expr> gens, std::vector<Expr> rels, const std::string& order) {
