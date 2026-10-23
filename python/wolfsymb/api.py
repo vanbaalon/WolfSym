@@ -166,7 +166,8 @@ _zeta1 = _builtin("zeta")
 
 def zeta(*s):
     """zeta(s): the Riemann zeta function; zeta(s1, ..., sk) with k >= 2: the
-    multiple zeta value sum_{n1 > ... > nk >= 1} prod_j n_j^(-s_j)."""
+    multiple zeta value sum_{n1 > ... > nk >= 1} prod_j n_j^(-s_j) (negative indices:
+    alternating slots, see mzv)."""
     if len(s) == 1:
         return _zeta1(s[0])
     if not s:
@@ -191,9 +192,20 @@ def zeta_basis(weight: int) -> list:
     return [tuple(w) for w in _core.zeta_generators(weight)]
 
 
+def mzv(*s):
+    """The multiple zeta value sum_{n1 > ... > nk >= 1} prod_j sigma_j^(n_j) n_j^(-|s_j|), where a
+    negative index s_j gives the alternating sign sigma_j = -1 (Euler sums): mzv(-1) = -log 2.
+    Unlike zeta(s), a single negative index is the alternating sum, not the Riemann zeta function."""
+    if not s:
+        raise TypeError("mzv needs at least one index")
+    ctx = next((a.context for a in s if isinstance(a, Expr)), None)
+    args = [_as_expr(a, ctx) for a in s]
+    return _core.function("mzv", -1, args[0].context)(*args)
+
+
 def eta(x, *s):
-    """eta(u, s1, ..., sk): the eta function sum_{n1 > ... > nk >= 0} prod_j (u + i n_j)^(-s_j)
-    (ETA-1, working convention C1); eta(u) = 1. See wolfsymb.eta for the algebra."""
+    """eta(u, s1, ..., sk): the eta function sum_{n1 > ... > nk >= 0} prod_j z_j^(n_j) (u + i n_j)^(-|s_j|)
+    with z_j = -1 for a negative index (a twisted slot); eta(u) = 1. See wolfsymb.eta for the algebra."""
     x = _as_expr(x)
     args = [x] + [_as_expr(a, x.context) for a in s]
     return _core.function("eta", -1, x.context)(*args)

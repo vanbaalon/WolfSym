@@ -218,3 +218,68 @@ def test_zeta_syntax_roundtrip():
     assert ws.zeta(3) == p("zeta(3)") and eta(u) == 1
     with pytest.raises(ws.errors.ParseError):
         ws.from_mathematica("Zeta[2, x]")
+
+
+# ---------------------------------------------------------------- twisted words (negative index = twist -1)
+
+X0 = ws.rational(1, 3) + I / 5
+
+
+def brute_twisted(w, M=200000):
+    x0 = mp.mpc(mp.mpf(1) / 3, mp.mpf(1) / 5)
+    z = [(-1 if s < 0 else 1) for s in w]
+    s = [abs(t) for t in w]
+    if len(w) == 1:
+        return sum(z[0] ** n * (x0 + 1j * n) ** -s[0] for n in range(M))
+    tot, h = 0, 0
+    for n in range(M):
+        tot += z[0] ** n * (x0 + 1j * n) ** -s[0] * h
+        h += z[1] ** n * (x0 + 1j * n) ** -s[1]
+    return tot
+
+
+@pytest.mark.parametrize("w", [(-2,), (3, -2), (-3, -1)])
+def test_twisted_against_brute_force(w):
+    assert abs(num(eta(X0, *w)) - brute_twisted(w)) < mp.mpf(10) ** -9
+
+
+@pytest.mark.parametrize("w", [c for k in (1, 2, 3) for c in itertools.product([1, 2, -1, -2], repeat=k)
+                               if sum(map(abs, c)) <= 4 and c[0] != 1])
+def test_twisted_shift_relation(w):
+    Z = -1 if sum(1 for t in w if t < 0) % 2 else 1
+    Zp = -1 if sum(1 for t in w[:-1] if t < 0) % 2 else 1
+    lhs = eta(u, *w) - Z * eta(u + I, *w) - Zp * u ** (-abs(w[-1])) * eta(u + I, *w[:-1])
+    assert E.canonical(lhs) == 0
+    r = num(ws.substitute(lhs, {u: X0}))
+    assert abs(r) < mp.mpf(10) ** -20
+
+
+@pytest.mark.parametrize("a,b", [((-2,), (3,)), ((2, -1), (-2,)), ((-3, 1), (2, -2))])
+def test_twisted_stuffle(a, b):
+    lhs = num(eta(X0, *a)) * num(eta(X0, *b))
+    rhs = sum(n * num(eta(X0, *w)) for w, n in stuffle(a, b).items())
+    assert abs(lhs - rhs) < mp.mpf(10) ** -25
+
+
+@pytest.mark.parametrize("f", ["eta(u, -2)/u^2", "u*eta(u, -2)", "u^2*eta(u, 3, -1)", "eta(u, -2, 1)/(u + I)^2",
+                               "eta(u, 2, -2)/u", "u^3*eta(u + I/2, -3)"])
+def test_twisted_sigma(f):
+    for A in (E, EQ):
+        S = A.Sigma(p(f))
+        d = S - A.shift(S, I) if A is E else A.shift(S, I) - S
+        assert A.canonical(d - p(f)) == 0
+
+
+@pytest.mark.parametrize("w", [(-1,), (-2,), (3, -1), (-2, -2), (2, -1, 1)])
+def test_twisted_large_u(w):
+    s = E.large_u(eta(u, *w), order=16)
+    x = 40 + 3 * I
+    assert abs(num(eta(x, *w), 40) - num(ws.substitute(s.truncate(), {u: x}), 40)) < mp.mpf(10) ** -18
+
+
+def test_twisted_values_and_syntax():
+    assert p("eta(I, -1)") == I * ws.mzv(-1)
+    assert abs(num(ws.mzv(-1)) + mp.log(2)) < mp.mpf(10) ** -28
+    assert str(ws.mzv(-1)) == "mzv(-1)" and p("mzv(-1)") == ws.mzv(-1) and ws.zeta(-1) != ws.mzv(-1)
+    assert ws.to_mathematica(ws.mzv(-1)) == "MZV[-1]" and ws.from_mathematica("MZV[-1]") == ws.mzv(-1)
+    assert ws.diff(eta(u, -2, 1), u) == -2 * eta(u, -3, 1) - eta(u, -2, 2)

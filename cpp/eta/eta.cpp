@@ -59,6 +59,20 @@ Num i_pow(long k) {  // i^k
     }
 }
 
+}  // namespace
+
+int eta_index(int letter) { return letter < 0 ? -letter : letter; }
+int eta_twist(const EtaWord& w) {
+    int z = 1;
+    for (int x : w)
+        if (x < 0) z = -z;
+    return z;
+}
+
+namespace {
+
+int letter(int index, int twist) { return twist < 0 ? -index : index; }
+
 void check_convergent(const EtaWord& w, const char* what) {
     if (!w.empty() && w[0] == 1)
         throw UnsupportedDomainError(std::string(what) + ": the word (1, ...) diverges (its regularised " +
@@ -69,12 +83,13 @@ void check_convergent(const EtaWord& w, const char* what) {
 
 long eta_weight(const EtaWord& w) {
     long s = 0;
-    for (int x : w) s += x;
+    for (int x : w) s += eta_index(x);
     return s;
 }
 
 std::vector<std::pair<EtaWord, long>> stuffle(const EtaWord& a, const EtaWord& b) {
-    // (a1 A) * (b1 B) = a1 (A * b) + b1 (a * B) + (a1 + b1)(A * B), memoised.
+    // (a1 A) * (b1 B) = a1 (A * b) + b1 (a * B) + (a1 + b1)(A * B), memoised;
+    // for twisted letters the indices add and the twists multiply.
     static std::map<std::pair<EtaWord, EtaWord>, std::vector<std::pair<EtaWord, long>>> cache;
     if (a.empty()) return {{b, 1}};
     if (b.empty()) return {{a, 1}};
@@ -97,7 +112,7 @@ std::vector<std::pair<EtaWord, long>> stuffle(const EtaWord& a, const EtaWord& b
     };
     prepend(a[0], stuffle(A, b));
     prepend(b[0], stuffle(a, B));
-    prepend(a[0] + b[0], stuffle(A, B));
+    prepend(letter(eta_index(a[0]) + eta_index(b[0]), (a[0] < 0) == (b[0] < 0) ? 1 : -1), stuffle(A, B));
     std::vector<std::pair<EtaWord, long>> out(acc.begin(), acc.end());
     std::lock_guard<std::mutex> lock(words_mu());
     cache.emplace(key, out);
@@ -109,8 +124,9 @@ EtaWord eta_indices(const Expr& e, size_t first) {
     EtaWord w;
     for (size_t i = first; i < c.args.size(); ++i) {
         const Expr& s = c.args[i];
-        if (!is_integer_number(s) || !num_of(s).fits_si() || num_of(s).get_si() < 1 || num_of(s).get_si() > (1 << 20))
-            throw UnsupportedDomainError("eta: the indices must be positive integers");
+        if (!is_integer_number(s) || !num_of(s).fits_si() || num_of(s).get_si() == 0 ||
+            std::labs(num_of(s).get_si()) > (1 << 20))
+            throw UnsupportedDomainError("eta: the indices must be nonzero integers (negative = twist -1)");
         w.push_back((int)num_of(s).get_si());
     }
     return w;
@@ -129,13 +145,16 @@ Expr mzv_expr(Context* ctx, const EtaWord& w) {
     check_convergent(w, "zeta");
     std::vector<Expr> a;
     for (int s : w) a.push_back(integer(ctx, s));
-    if (w.size() == 1) return call(ctx->builtin(Builtin::Zeta), a, ctx);
+    if (w.size() == 1 && w[0] > 0) return call(ctx->builtin(Builtin::Zeta), a, ctx);
     return call(ctx->function("mzv", -1), a, ctx);
 }
 
-// η_{W,s}(v) = Σ[v^-s η_W(v + i)], and on series in 1/v (Euler–Maclaurin)
-//   Σ[f] = -[(i∂)^-1 f - f/2 + sum_k B_2k/(2k)! (i∂)^(2k-1) f],
-// with (i∂)^-1 v^-m = i v^(1-m)/(m - 1) and (i∂)^j v^-m = (-i)^j m(m+1)...(m+j-1) v^(-m-j).
+// For V = (W, s) with twists Z_W, Z_V = Z_W z_s the shift relation reads
+//   G(v) - Z_V G(v + i) = f(v),  G = η_V,  f = Z_W v^-|s| η_W(v + i).
+// On series in 1/v, with D = i∂, (i∂)^-1 v^-m = i v^(1-m)/(m - 1) and
+// D^j v^-m = (-i)^j m(m+1)...(m+j-1) v^(-m-j):
+//   Z_V = 1:  G = -[(i∂)^-1 f - f/2 + sum_k B_2k/(2k)! D^(2k-1) f]  (Euler–Maclaurin);
+//   Z_V = -1: G = (1 + e^D)^-1 f = sum_k c_k D^k f  (Boole), 1/(1 + e^t) = sum_k c_k t^k.
 std::vector<Num> eta_asymptotic(const EtaWord& w, long count) {
     static std::map<EtaWord, std::vector<Num>> cache;
     if (w.empty()) {
@@ -155,8 +174,9 @@ std::vector<Num> eta_asymptotic(const EtaWord& w, long count) {
     }
     long N = std::max({count, 2 * have, 16L});
     EtaWord prefix(w.begin(), w.end() - 1);
-    long s = w.back();
-    // g = η_prefix(v), h = η_prefix(v + i), f = v^-s h; indices 0 .. N+1.
+    long s = eta_index(w.back());
+    const int zw = eta_twist(prefix), zv = eta_twist(w);
+    // g = η_prefix(v), h = η_prefix(v + i), f = Z_W v^-s h; indices 0 .. N+1.
     std::vector<Num> g = eta_asymptotic(prefix, N + 2);
     std::vector<Num> h(N + 2, Num(0));
     h[0] = g[0];
@@ -170,10 +190,32 @@ std::vector<Num> eta_asymptotic(const EtaWord& w, long count) {
         }
     }
     std::vector<Num> f(N + 2, Num(0));
-    for (long n = s; n < N + 2; ++n) f[n] = h[n - s];
-    if (!f[0].is_zero() || !f[1].is_zero()) throw UnsupportedDomainError("eta: divergent word in the large-argument expansion");
+    for (long n = s; n < N + 2; ++n) f[n] = zw < 0 ? -h[n - s] : h[n - s];
     std::vector<Num> out(N, Num(0));
     const Num I = Num::imaginary_unit();
+    if (zv < 0) {
+        std::vector<Num> c(N, Num(0)), e(N + 1, Num(0));  // c = 1/(1 + e^t) by series inversion
+        for (long k = 0; k <= N; ++k) e[k] = (k == 0 ? Num(2) : Num(1) / factorial_num(k));
+        for (long k = 0; k < N; ++k) {
+            Num acc = k == 0 ? Num(1) : Num(0);
+            for (long j = 1; j <= k; ++j) acc += -(e[j] * c[k - j]);
+            c[k] = acc / e[0];
+        }
+        for (long m = 1; m < N; ++m) {
+            if (f[m].is_zero()) continue;
+            Num rising(1);
+            for (long k = 0; m + k < N; ++k) {
+                check_deadline();
+                if (k > 0) rising *= Num(m + k - 1);
+                if (!c[k].is_zero()) out[m + k] += c[k] * rising * i_pow(-k) * f[m];
+            }
+        }
+        std::lock_guard<std::mutex> lock(words_mu());
+        auto& slot = cache[w];
+        if ((long)slot.size() < N) slot = out;
+        return std::vector<Num>(slot.begin(), slot.begin() + count);
+    }
+    if (!f[0].is_zero() || !f[1].is_zero()) throw UnsupportedDomainError("eta: divergent word in the large-argument expansion");
     for (long n = 1; n < N; ++n) out[n] = -(I * f[n + 1] / Num(n)) + f[n] / Num(2);
     for (long k = 1; 2 * k + 1 < N; ++k) {
         long j = 2 * k - 1;
@@ -194,25 +236,20 @@ std::vector<Num> eta_asymptotic(const EtaWord& w, long count) {
 Expr eta_value_at_lattice(Context* ctx, const EtaWord& w, long m) {
     if (m < 1) throw UnsupportedDomainError("eta: the word has a pole at this point");
     check_convergent(w, "eta");
-    // η_W(v + i) = sum_{j=0..k} (-1)^j v^(-S_j) η_{W[0..k-j]}(v), S_j the sum of the last j letters.
+    // η_W(x + i) = Z_W η_W(x) - z_k x^-|s_k| η_{W'}(x + i)  (twists Z_W = prod z_j);
+    // η_W(i) = Z_W i^-|W| ζ_W with alternating slots for twisted letters.
     std::map<std::pair<EtaWord, long>, Expr> memo;
     std::function<Expr(const EtaWord&, long)> val = [&](const EtaWord& W, long mm) -> Expr {
         if (W.empty()) return ctx->one();
-        if (mm == 1) return mul(number(ctx, i_pow(-eta_weight(W))), mzv_expr(ctx, W));
+        if (mm == 1) return mul(number(ctx, i_pow(-eta_weight(W)) * Num(eta_twist(W))), mzv_expr(ctx, W));
         auto key = std::make_pair(W, mm);
         auto it = memo.find(key);
         if (it != memo.end()) return it->second;
-        Num v = Num::imaginary_unit() * Num(mm - 1);
-        std::vector<Expr> parts;
-        long S = 0;
-        for (size_t j = 0; j <= W.size(); ++j) {
-            if (j > 0) S += W[W.size() - j];
-            EtaWord pre(W.begin(), W.end() - j);
-            Num c = v.pow_si(-S);
-            if (j % 2) c = -c;
-            parts.push_back(mul(number(ctx, c), val(pre, mm - 1)));
-        }
-        Expr r = add(ctx, parts);
+        Num x = Num::imaginary_unit() * Num(mm - 1);
+        EtaWord pre(W.begin(), W.end() - 1);
+        Num c = x.pow_si(-eta_index(W.back()));
+        if (W.back() > 0) c = -c;  // -z_k
+        Expr r = add(mul(integer(ctx, eta_twist(W)), val(W, mm - 1)), mul(number(ctx, c), val(pre, mm)));
         memo.emplace(key, r);
         return r;
     };
@@ -223,22 +260,22 @@ Expr eta_taylor_coeff(Context* ctx, const EtaWord& w, const Expr& a0, long n) {
     // (1/n!) d^n η_w = (-1)^n sum over compositions n = n1 + ... + nk of prod_j C(s_j + n_j - 1, n_j) η_{s + n}.
     long lattice = 0;
     if (is_number(a0) && fmpq_is_zero(num_of(a0).re()) && fmpz_is_one(fmpq_denref(num_of(a0).im())) &&
-        fmpz_fits_si(fmpq_numref(num_of(a0).im())) && (w.empty() || w[0] > 1))
+        fmpz_fits_si(fmpq_numref(num_of(a0).im())) && (w.empty() || w[0] != 1))
         lattice = fmpz_get_si(fmpq_numref(num_of(a0).im()));
     if (w.empty()) return n == 0 ? ctx->one() : ctx->zero();
     std::vector<Expr> parts;
     EtaWord cur = w;
     std::function<void(size_t, long, Num)> rec = [&](size_t j, long left, Num c) {
         if (j + 1 == w.size()) {  // the last index takes what is left
-            cur[j] = w[j] + (int)left;
-            c *= binomial(w[j] + left - 1, left);
+            cur[j] = letter(eta_index(w[j]) + (int)left, w[j]);
+            c *= binomial(eta_index(w[j]) + left - 1, left);
             Expr v = lattice >= 1 ? eta_value_at_lattice(ctx, cur, lattice) : eta_call(a0, cur);
             parts.push_back(mul(number(ctx, c), v));
             return;
         }
         for (long t = 0; t <= left; ++t) {
-            cur[j] = w[j] + (int)t;
-            rec(j + 1, left - t, c * binomial(w[j] + t - 1, t));
+            cur[j] = letter(eta_index(w[j]) + (int)t, w[j]);
+            rec(j + 1, left - t, c * binomial(eta_index(w[j]) + t - 1, t));
         }
     };
     rec(0, n, n % 2 ? Num(-1) : Num(1));
@@ -249,7 +286,7 @@ void eta_acb(acb_t out, const EtaWord& w, const acb_t u, slong prec) {
     if (w.empty()) { acb_one(out); return; }
     check_convergent(w, "evaluate eta");
     slong wp = prec + 30;
-    if (w.size() == 1) {  // η_s(u) = i^-s ζ(s, -iu)
+    if (w.size() == 1 && w[0] > 0) {  // η_s(u) = i^-s ζ(s, -iu)
         acb_t s, a, c;
         acb_init(s); acb_init(a); acb_init(c);
         acb_set_si(s, w[0]);
@@ -296,14 +333,19 @@ void eta_acb(acb_t out, const EtaWord& w, const acb_t u, slong prec) {
         acb_add_error_mag(&T[j], err);
         mag_clear(err);
     }
-    // Backwards: η_{w[0..j]}(u + i n) = η_{w[0..j]}(u + i(n+1)) + (u + i n)^-s_j η_{w[0..j-1]}(u + i(n+1)).
+    // Backwards, with Z_j the product of the first j twists:
+    //   η_{w[0..j]}(u + i n) = Z_j η_{w[0..j]}(u + i(n+1)) + Z_{j-1} (u + i n)^-|s_j| η_{w[0..j-1]}(u + i(n+1)).
+    std::vector<int> Z(k + 1, 1);
+    for (size_t j = 1; j <= k; ++j) Z[j] = w[j - 1] < 0 ? -Z[j - 1] : Z[j - 1];
     for (long n = N - 1; n >= 0; --n) {
         check_deadline();
         acb_set(x, u);
         arb_add_si(acb_imagref(x), acb_imagref(x), n, wp);
         for (size_t j = k; j >= 1; --j) {
-            acb_pow_si(p, x, -w[j - 1], wp);
+            acb_pow_si(p, x, -eta_index(w[j - 1]), wp);
             acb_mul(p, p, &T[j - 1], wp);
+            if (Z[j - 1] < 0) acb_neg(p, p);
+            if (Z[j] < 0) acb_neg(&T[j], &T[j]);
             acb_add(&T[j], &T[j], p, wp);
         }
     }
@@ -455,9 +497,9 @@ std::pair<Expr, long> EtaAlgebra::base_point(const Expr& c) const {
 }
 
 EtaAlgebra::Element EtaAlgebra::shift_word(const Expr& base, const EtaWord& w, long m) const {
-    // η_w(u + base + i m) in words at u + base:
-    //   up:   η_W(x + i) = sum_j (-1)^j x^(-S_j) η_{W[0..k-j]}(x)
-    //   down: η_W(x - i) = η_W(x) + (x - i)^(-s_k) η_{W'}(x)
+    // η_w(u + base + i m) in words at u + base (twists Z_W = prod z_j, z_k = twist of the last letter):
+    //   up:   η_W(x + i) = Z_W η_W(x) - z_k x^-|s_k| η_{W'}(x + i)
+    //   down: η_W(x - i) = Z_W η_W(x) + Z_{W'} (x - i)^-|s_k| η_{W'}(x)
     if (w.empty()) return scalar(ctx_->one());
     std::string bkey = num_of(base).to_string();
     {
@@ -466,26 +508,22 @@ EtaAlgebra::Element EtaAlgebra::shift_word(const Expr& base, const EtaWord& w, l
         if (it != shift_cache_.end()) return it->second;
     }
     Element out;
+    EtaWord pre(w.begin(), w.end() - 1);
+    const int sk = eta_index(w.back());
+    const Expr ZW = integer(ctx_, eta_twist(w)), ZWp = integer(ctx_, eta_twist(pre)), zk = integer(ctx_, w.back() < 0 ? -1 : 1);
     if (m == 0) {
         out.emplace(Mono{{base, w}}, ctx_->one());
     } else if (m > 0) {
         Expr x = wolfsymb::add(u_, wolfsymb::add(base, number(ctx_, Num::imaginary_unit() * Num(m - 1))));
         Builder b;
-        long S = 0;
-        for (size_t j = 0; j <= w.size(); ++j) {
-            if (j > 0) S += w[w.size() - j];
-            EtaWord pre(w.begin(), w.end() - j);
-            Expr c = pow_si(x, -S);
-            if (j % 2) c = neg(c);
-            b.put_all(shift_word(base, pre, m - 1), c);
-        }
+        b.put_all(shift_word(base, w, m - 1), ZW);
+        b.put_all(shift_word(base, pre, m), neg(wolfsymb::mul(zk, pow_si(x, -sk))));
         out = b.finish(ctx_);
     } else {
         Expr xm = wolfsymb::add(u_, wolfsymb::add(base, number(ctx_, Num::imaginary_unit() * Num(m))));
-        EtaWord pre(w.begin(), w.end() - 1);
         Builder b;
-        b.put_all(shift_word(base, w, m + 1), ctx_->one());
-        b.put_all(shift_word(base, pre, m + 1), pow_si(xm, -w.back()));
+        b.put_all(shift_word(base, w, m + 1), ZW);
+        b.put_all(shift_word(base, pre, m + 1), wolfsymb::mul(ZWp, pow_si(xm, -sk)));
         out = b.finish(ctx_);
     }
     std::lock_guard<std::mutex> lock(mu_);
@@ -551,8 +589,9 @@ EtaAlgebra::Element EtaAlgebra::diff(const Element& f) const {
         for (size_t i = 0; i < m.size(); ++i)
             for (size_t j = 0; j < m[i].second.size(); ++j) {
                 Mono n = m;
-                n[i].second[j] += 1;
-                out.put(n, wolfsymb::mul(integer(ctx_, -m[i].second[j]), c));
+                int x = m[i].second[j];
+                n[i].second[j] = x < 0 ? x - 1 : x + 1;  // the index grows, the twist stays
+                out.put(n, wolfsymb::mul(integer(ctx_, -eta_index(x)), c));
             }
     }
     return out.finish(ctx_);
@@ -681,6 +720,24 @@ Expr EtaAlgebra::bernoulli_sigma(const Expr& p) const {
     return wolfsymb::add(ctx_, parts);
 }
 
+Expr EtaAlgebra::euler_sigma(const Expr& p) const {
+    // The polynomial P with P(u) + P(u + i) = p: for u^k, P = i^k E_k(-iu)/2 with the
+    // Euler polynomials E_n(x) = sum_j C(n, j) E_j(0) x^(n-j), E_j(0) = -2 (2^(j+1) - 1) B_(j+1)/(j+1).
+    std::vector<Expr> cs = poly_coeffs(p, u_);
+    std::vector<Expr> parts;
+    for (size_t k = 0; k < cs.size(); ++k) {
+        if (is_zero(cs[k])) continue;
+        long n = (long)k;
+        for (long j = 0; j <= n; ++j) {
+            Num e = -(Num(2) * (Num(2).pow_si(j + 1) - Num(1)) * bernoulli(j + 1) / Num(j + 1));
+            if (e.is_zero()) continue;
+            Num c = i_pow(n) / Num(2) * binomial(n, j) * e * i_pow(-(n - j));
+            parts.push_back(wolfsymb::mul(ctx_, {number(ctx_, c), cs[k], pow_si(u_, n - j)}));
+        }
+    }
+    return wolfsymb::add(ctx_, parts);
+}
+
 EtaAlgebra::Element EtaAlgebra::sigma_rational(const Expr& r) const {
     Poles P = partial_fractions(r);
     Builder out;
@@ -694,11 +751,13 @@ EtaAlgebra::Element EtaAlgebra::sigma0(const Expr& r, const EtaWord& W) const {
     check_deadline();
     if (W.empty()) return sigma_rational(r);
     EtaWord Wp(W.begin(), W.end() - 1);
-    int sk = W.back();
-    auto pole_at_zero = [&](long j) {  // Σ[u^-j η_W(u)] = η_{W,j} + η_{W',j+s_k}
+    const int sk = eta_index(W.back()), ZW = eta_twist(W), ZWp = eta_twist(Wp);
+    // u^-j η_W(u) = Z_W u^-j η_W(u + i) + Z_W' u^-(j+s_k) η_W'(u + i) and
+    // Σ[u^-t η_X(u + i)] = Z_X η_{X,(t, Z_X)}, so Σ[u^-j η_W] = η_{W,(j,Z_W)} + η_{W',(j+s_k,Z_W')}.
+    auto pole_at_zero = [&](long j) {
         EtaWord a = W, b = Wp;
-        a.push_back((int)j);
-        b.push_back((int)j + sk);
+        a.push_back(ZW < 0 ? -(int)j : (int)j);
+        b.push_back(ZWp < 0 ? -((int)j + sk) : (int)j + sk);
         return add(eta(a, ctx_->zero()), eta(b, ctx_->zero()));
     };
     auto sigma_element = [&](const Element& f, Builder& into, const Expr& sign) {
@@ -726,9 +785,9 @@ EtaAlgebra::Element EtaAlgebra::sigma0(const Expr& r, const EtaWord& W) const {
             Element X = shift_word(ctx_->zero(), W, -m);
             Element rest;
             for (auto& [mono, q] : X) {
-                if (mono.size() == 1 && mono[0].second == W) {
-                    if (!is_one(q)) throw Error("InternalError", "E_INTERNAL", "Sigma: unexpected shift coefficient");
-                    g.put_all(pole_at_zero(j), ctx_->one());
+                if (mono.size() == 1 && mono[0].second == W) {  // coefficient Z_W^m = +-1
+                    if (!is_number(q)) throw Error("InternalError", "E_INTERNAL", "Sigma: unexpected shift coefficient");
+                    g.put_all(pole_at_zero(j), q);
                 } else {
                     rest.emplace(mono, wolfsymb::mul(q, pow_si(u_, -j)));
                 }
@@ -738,11 +797,13 @@ EtaAlgebra::Element EtaAlgebra::sigma0(const Expr& r, const EtaWord& W) const {
         }
     }
     if (!is_zero(P.poly)) {
-        // Σ[p η_W] = P η_W - Σ[P(u + i) u^-s_k η_{W'}(u + i)],  P = Σ[p].
-        Expr Pp = bernoulli_sigma(P.poly);
+        // Σ[p η_W] = P η_W - Σ[z_k P(u + i) u^-s_k η_{W'}(u + i)] with P(u) - Z_W P(u + i) = p
+        // (Bernoulli polynomials for Z_W = 1, Euler polynomials for Z_W = -1).
+        Expr Pp = ZW > 0 ? bernoulli_sigma(P.poly) : euler_sigma(P.poly);
         out.put_all(eta(W, ctx_->zero()), Pp);
         Expr Pi = substitute(Pp, ExprMap<Expr>{{u_, wolfsymb::add(u_, imaginary_unit(ctx_))}});
-        Element T = scale(wolfsymb::mul(Pi, pow_si(u_, -sk)), shift_word(ctx_->zero(), Wp, 1));
+        Element T = scale(wolfsymb::mul(integer(ctx_, ZW * ZWp), wolfsymb::mul(Pi, pow_si(u_, -sk))),
+                          shift_word(ctx_->zero(), Wp, 1));
         sigma_element(T, out, ctx_->minus_one());
     }
     return out.finish(ctx_);

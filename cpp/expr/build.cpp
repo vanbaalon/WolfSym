@@ -495,22 +495,25 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         // eta(I, s...) = I^(-|s|) zeta(s...) (ETA-1 §1; indices are positive integers).
         if (args.empty()) throw ArityError("'" + head->name + "' needs at least one argument");
         bool indices = true;
-        long weight = 0;
+        long weight = 0, twist = 1;
         for (size_t i = head->name == "eta" ? 1 : 0; i < args.size(); ++i) {
             const Expr& s = args[i];
-            if (!is_integer_number(s) || !num_of(s).fits_si() || num_of(s).get_si() < 1) { indices = false; break; }
-            weight += num_of(s).get_si();
+            if (!is_integer_number(s) || !num_of(s).fits_si() || num_of(s).get_si() == 0) { indices = false; break; }
+            long v = num_of(s).get_si();  // negative: twist -1 (alternating) in that slot
+            weight += v < 0 ? -v : v;
+            if (v < 0) twist = -twist;
         }
         if (head->name == "eta") {
             if (args.size() == 1) return ctx->one();
             // (Words starting with 1 diverge; their regularised values are not zeta values.)
             if (indices && !is_one(args[1]) && is_number(args[0]) && num_of(args[0]) == Num::imaginary_unit()) {
                 std::vector<Expr> w(args.begin() + 1, args.end());
-                Expr z = w.size() == 1 ? call(ctx->builtin(Builtin::Zeta), w, ctx) : call(ctx->function("mzv", -1), w, ctx);
-                return mul(pow_si(imaginary_unit(ctx), -weight), z);
+                bool riemann = w.size() == 1 && num_of(w[0]).is_positive_real();
+                Expr z = riemann ? call(ctx->builtin(Builtin::Zeta), w, ctx) : call(ctx->function("mzv", -1), w, ctx);
+                return mul(integer(ctx, twist), mul(pow_si(imaginary_unit(ctx), -weight), z));
             }
-        } else if (args.size() == 1) {
-            return call(ctx->builtin(Builtin::Zeta), args, ctx);
+        } else if (args.size() == 1 && !(is_number(args[0]) && num_of(args[0]).is_negative_real())) {
+            return call(ctx->builtin(Builtin::Zeta), args, ctx);  // (zeta(-s) with one index is alternating: kept)
         }
         return raw_call(ctx, head, args);
     }

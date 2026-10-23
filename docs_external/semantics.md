@@ -188,7 +188,13 @@ Series print in FacetIR as terms in ascending powers of t followed by `O(t^end)`
   - **Basis.** It is the MZV Data Mine basis: ζ(2) (written π²/6, or `zeta(2)` with `even_basis="zeta"`), ζ(3), ζ(5), ζ(7), ζ(5,3), ζ(9), ζ(7,3), ζ(11), ζ(5,3,3), ζ(9,3), ζ(6,4,1,1), ζ(13), ζ(7,3,3) and ζ(5,5,3). Weight 14 extends it by lowest depth, then odd entries.
   - **Completeness.** The number of basis elements is checked against Zagier's dimension at every weight. Every relation used is a theorem; only completeness rests on the dimension conjecture.
   - **Check.** All 4,095 convergent words through weight 13 agree with the Data Mine tables.
-- **Prototype conventions.** The index order, the step i, the regularisation η_1(u) = i ψ(−iu) and the values at u = i agree with `QSCWeakCoupling2.m`. That package's twisted words η[{z…},{s…}] (z = ±1) are not yet supported.
+- **Prototype conventions.** The index order, the step i, the regularisation η_1(u) = i ψ(−iu) and the values at u = i agree with `QSCWeakCoupling2.m`. The package's twisted words η[{z…},{s…}] with z = ±1 are written with negative indices.
+- **Twisted words.** A negative index gives a twist −1 in that slot: η_w(u) = Σ ∏ⱼ zⱼ^(nⱼ) (u + i nⱼ)^(−|sⱼ|).
+  - **Identities.** The shift relation becomes η_w(u) = Z_w η_w(u+i) + Z_{w′} u^(−|s_k|) η_{w′}(u+i), where Z is the product of the twists. The stuffle product adds the indices and multiplies the twists, and the derivative keeps the twist.
+  - **Σ.** It uses Euler polynomials when the total twist is −1. The new letter created from a pole carries the twist of the preceding word.
+  - **Large-u expansion.** It uses Boole's formula (1 + e^D)^(−1) when the total twist is −1.
+  - **Values.** η_w(i) = Z_w i^(−|w|) ζ_w, with ζ_w the alternating (Euler) sum.
+  - **Notation.** A depth-1 alternating sum is written `mzv(-s)` (`MZV[-s]` in Mathematica), so that it is not confused with the Riemann value ζ(−s).
 
 ## 6. Syntax
 

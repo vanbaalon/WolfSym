@@ -57,7 +57,8 @@ private:
         auto& c = as<CallNode>(e);
         std::vector<F::Ref> args;
         for (auto& a : c.args) args.push_back(build(a));
-        if (!c.head->is_derivative()) return F::compound(c.head->name == "mzv" ? "zeta" : c.head->name, args);
+        if (!c.head->is_derivative())  // multiple zeta values print as zeta(s1, s2, ...); depth 1 stays mzv(s)
+            return F::compound(c.head->name == "mzv" && args.size() >= 2 ? "zeta" : c.head->name, args);
         // Derivative of a user function: diff sugar when the arguments are
         // distinct symbols, otherwise (fderiv f (seq orders...) args...).
         bool distinct_symbols = true;
@@ -389,7 +390,7 @@ private:
         if (o_.operation && operation_heads().count(h)) return o_.operation(n);
         if (unsupported_heads().count(h))
             throw UnsupportedInterchangeError("FacetIR head '" + h + "' is not supported by this WolfSymb version");
-        if (h == "zeta" && n.args.size() >= 2)  // multiple zeta value
+        if ((h == "zeta" && n.args.size() >= 2) || h == "mzv")  // multiple zeta value (mzv(-1): alternating, depth 1)
             return call(ctx_->function("mzv", -1), lower_args(n), ctx_);
         Builtin b = builtin_from_native(h);
         if (b != Builtin::None) {
@@ -514,7 +515,7 @@ std::string mma_input(const F::Ref& r) {
         for (auto& o : a[1]->args) orders.push_back(o->text);
         return mma_derivative(a[0]->text, orders, mma_args(a, 2));
     }
-    if (h == "zeta" && a.size() >= 2) return "MZV[" + mma_args(a) + "]";
+    if ((h == "zeta" && a.size() >= 2) || h == "mzv") return "MZV[" + mma_args(a) + "]";
     if (const char* name = mma_builtin(h)) return std::string(name) + "[" + mma_args(a) + "]";
     return h + "[" + mma_args(a) + "]";
 }
@@ -903,7 +904,7 @@ private:
         if (op_it != operations.end()) return F::compound(op_it->second, a);
         if (h == "Plus") return F::compound("+", a);
         if (h == "NonCommutativeMultiply") return F::compound("ncmul", a);
-        if (h == "MZV") return F::compound("zeta", a);
+        if (h == "MZV") return F::compound(a.size() == 1 ? "mzv" : "zeta", a);
         if (h == "Zeta" && a.size() != 1) fail("Zeta[s, a] (Hurwitz zeta) is not supported; multiple zeta values are MZV[s1, s2, ...]");
         if (h == "Times") return F::compound("*", a);
         if (h == "Power") { need(2); return F::compound("^", a); }

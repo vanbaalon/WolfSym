@@ -143,6 +143,7 @@ from .api import (
     to_text,
     together,
     zeta,
+    mzv,
     eta,
     zeta_reduce,
     zeta_basis,

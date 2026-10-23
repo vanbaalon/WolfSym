@@ -43,7 +43,12 @@ using EtaWord = std::vector<int>;
 // ---------------------------------------------------------------- words
 
 std::vector<std::pair<EtaWord, long>> stuffle(const EtaWord& a, const EtaWord& b);
-long eta_weight(const EtaWord& w);
+// Letters are nonzero integers: |s| is the index, a negative letter carries the
+// twist -1, i.e. a factor (-1)^n in that slot:
+//   η_w(u) = sum_{n1 > ... > nk >= 0} prod_j z_j^(n_j) (u + i n_j)^(-|s_j|).
+long eta_weight(const EtaWord& w);  // sum of |s_j|
+int eta_index(int letter);
+int eta_twist(const EtaWord& w);    // product of the twists
 // Indices of an eta(...) or mzv(...) call (throws unless positive integers).
 EtaWord eta_indices(const Expr& call, size_t first);
 Expr eta_call(const Expr& arg, const EtaWord& w);  // eta(arg, w...), 1 for the empty word
@@ -104,6 +109,7 @@ private:
     Element sigma0(const Expr& r, const EtaWord& w) const;  // Σ[r(u) η_w(u)], class 0
     Element sigma_rational(const Expr& r) const;
     Expr bernoulli_sigma(const Expr& p) const;              // Σ of a polynomial in u
+    Expr euler_sigma(const Expr& p) const;                  // P with P(u) + P(u + i) = p
     struct Poles {
         Expr poly;                                           // polynomial part
         std::vector<std::pair<Expr, std::vector<Expr>>> at;  // pole a -> coefficients of (u - a)^-1, ^-2, ...

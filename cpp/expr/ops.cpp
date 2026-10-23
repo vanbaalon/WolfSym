@@ -117,8 +117,9 @@ Expr variadic_partial(const CallNode& c, size_t k, Context* ctx) {
     std::vector<Expr> parts;
     for (size_t j = 1; j < c.args.size(); ++j) {
         std::vector<Expr> a = c.args;
-        a[j] = add(a[j], ctx->one());
-        parts.push_back(mul(neg(c.args[j]), call(c.head, a, ctx)));
+        bool twisted = is_number(a[j]) && num_of(a[j]).is_negative_real();  // index |s|, twist kept
+        a[j] = twisted ? sub(a[j], ctx->one()) : add(a[j], ctx->one());
+        parts.push_back(mul(twisted ? c.args[j] : neg(c.args[j]), call(c.head, a, ctx)));
     }
     return add(ctx, parts);
 }

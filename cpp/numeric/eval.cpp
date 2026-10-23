@@ -91,6 +91,7 @@ private:
                         acb_onei(i);
                         eta_acb(r, w, i, prec_);
                         for (long k = 0; k < eta_weight(w) % 4; ++k) acb_mul_onei(r, r);
+                        if (eta_twist(w) < 0) acb_neg(r, r);  // ζ_w = Z_w i^|w| η_w(i)
                         acb_clear(i);
                     }
                     return;

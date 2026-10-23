@@ -1210,10 +1210,11 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
         Expr a0 = r.to_expr(regular_constant(a, "eta"));
         if (is_number(a0) && fmpq_is_zero(num_of(a0).re()) && fmpz_is_one(fmpq_denref(num_of(a0).im())) &&
             fmpz_sgn(fmpq_numref(num_of(a0).im())) <= 0) {
-            // eta_w(a) = eta_w(a + i) + a^(-s_k) eta_{w'}(a + i)
+            // eta_w(a) = Z_w eta_w(a + i) + Z_w' a^(-|s_k|) eta_{w'}(a + i)
             Expr ai = add(cn.args[0], imaginary_unit(ctx));
             EtaWord wp(w.begin(), w.end() - 1);
-            return build(add(eta_call(ai, w), mul(pow_si(cn.args[0], -w.back()), eta_call(ai, wp))));
+            return build(add(mul(integer(ctx, eta_twist(w)), eta_call(ai, w)),
+                             mul(integer(ctx, eta_twist(wp)), mul(pow_si(cn.args[0], -eta_index(w.back())), eta_call(ai, wp)))));
         }
         return compose(a, [c, w, a0](long k) { return eta_taylor_coeff(c, w, a0, k); });
     }
