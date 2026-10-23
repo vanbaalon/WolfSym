@@ -1,0 +1,420 @@
+#include "neural/runtime.hpp"
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <queue>
+#include <set>
+#include <stdexcept>
+
+namespace wolfsymb::neural {
+namespace {
+using Time = std::chrono::steady_clock;
+double since(Time::time_point start) { return std::chrono::duration<double>(Time::now()-start).count(); }
+struct AccumulateTime {
+    double& seconds;
+    Time::time_point started=Time::now();
+    ~AccumulateTime() { seconds+=since(started); }
+};
+long cost(const Stats& s, const std::string& measure) {
+    if (measure=="leaf_count") return s.leaf_count;
+    if (measure=="dag_size") return s.unique_nodes;
+    if (measure=="depth") return s.depth;
+    if (measure=="term_count") return s.term_count;
+    throw std::invalid_argument("unknown complexity measure");
+}
+void validate_budget(const Limits& b) {
+    if (!std::isfinite(b.seconds) || b.seconds<0 || b.max_states<0 || b.max_actions<0 || b.max_depth<0 || b.max_candidates<0
+        || b.max_nodes<1 || b.max_terms<1 || b.max_coefficient_bits<1 || b.max_power<1 || b.max_subsets<0 || b.max_subsets>64
+        || !std::isfinite(b.growth_factor) || b.growth_factor<1 || (b.catalogue!="v1" && b.catalogue!="v2"))
+        throw std::invalid_argument("invalid runtime budget");
+}
+void check_limits(const Snapshot& s, const Limits& b) {
+    if (s.nodes.size() > (size_t)b.max_nodes || s.stats.depth > 256) throw std::length_error("max_nodes or depth");
+    if (s.stats.max_coefficient_bits > b.max_coefficient_bits) throw std::length_error("max_coefficient_bits");
+    if (s.maximum_power > b.max_power) throw std::length_error("max_power");
+}
+}
+
+void Session::clear() { std::lock_guard lock(mutex_); snapshots_.clear(); validated_.clear(); operations_.clear(); bytes_=0; }
+std::map<std::string,size_t> Session::cache_info() const {
+    std::lock_guard lock(mutex_);
+    return {{"snapshots",snapshots_.size()},{"owned_nodes",validated_.size()},{"bytes_estimate",bytes_},
+            {"max_bytes",max_bytes_},{"traversals",traversals_},{"digest_calls",digest_calls_},{"hits",hits_}};
+}
+
+std::shared_ptr<Snapshot> Session::snapshot(const Expression& e, const Limits& limits) {
+    std::lock_guard lock(mutex_);
+    validate_budget(limits);
+    if (!e) throw std::invalid_argument("empty expression");
+    auto found=snapshots_.find(e);
+    if (found!=snapshots_.end()) { ++hits_; check_limits(*found->second,limits); return found->second; }
+    auto result=std::make_shared<Snapshot>(); result->expression=e;
+    ExpressionSet seen;
+    std::vector<std::pair<Expression,bool>> stack{{e,false}};
+    while (!stack.empty()) {
+        auto [node,done]=stack.back(); stack.pop_back();
+        if (seen.count(node)) continue;
+        if (done) { seen.insert(node); result->nodes.push_back(node); continue; }
+        if (seen.size()+stack.size()>2*(size_t)limits.max_nodes+512) throw std::length_error("max_nodes");
+        if (!validated_.count(node)) { KernelBridge::validate_atom(node); validated_[node]=true; bytes_+=96; }
+        auto power=KernelBridge::power(node);
+        if (power==std::numeric_limits<long>::min()) throw std::length_error("max_power");
+        result->maximum_power=std::max(result->maximum_power,std::abs(power));
+        stack.push_back({node,true});
+        auto children=KernelBridge::args(node);
+        for (auto i=children.rbegin();i!=children.rend();++i) stack.push_back({*i,false});
+    }
+    ++traversals_;
+    result->stats=KernelBridge::statistics(e);
+    result->digest=KernelBridge::digest(e); ++digest_calls_;
+    check_limits(*result,limits);
+    size_t estimate=sizeof(Snapshot)+result->nodes.size()*sizeof(Expression)+result->digest.size();
+    if (bytes_+estimate>max_bytes_) clear();
+    if (estimate>max_bytes_) return result;
+    bytes_+=estimate;
+    snapshots_[e]=result;
+    return result;
+}
+
+std::pair<std::vector<NativeAction>,bool> Session::enumerate(const Expression& expression,const Limits& b,bool root_only) {
+    std::lock_guard lock(mutex_);
+    if (b.catalogue!="v1" && b.catalogue!="v2") throw std::invalid_argument("unsupported action catalogue");
+    auto state=snapshot(expression,b);
+    std::vector<NativeAction> actions;
+    std::vector<Expression> targets;
+    for (auto i=state->nodes.rbegin();i!=state->nodes.rend();++i)
+        if (KernelBridge::actionable(*i)) targets.push_back(*i);
+    if (root_only && targets.size()>1) targets.resize(1);
+    bool complete=targets.size()<=(size_t)b.max_candidates;
+    if (!complete) targets.resize(b.max_candidates);
+    for (const auto& target:targets) {
+        auto emit=[&](const std::string& op,std::vector<int> subset={},Expression variable=Expression(),
+                      std::string inner="",std::string coefficient="") {
+            actions.push_back({expression,target,op,std::move(subset),variable,inner,coefficient});
+        };
+        for (const char* op:{"factor","cancel","together","expand"}) emit(op);
+        if (b.catalogue=="v1") continue;
+        emit("factor_content");
+        if (KernelBridge::sum(target)) {
+            auto terms=KernelBridge::args(target);
+            ExpressionMap<std::vector<int>> denominators,variables;
+            for (size_t i=0;i<terms.size();++i) {
+                auto den=KernelBridge::factor_of(KernelBridge::denominator_of(terms[i]));
+                for (const auto& factor:KernelBridge::factors(den))
+                    if (!KernelBridge::one(factor)) denominators[factor].push_back(i);
+                for (const auto& symbol:KernelBridge::symbols(terms[i])) variables[symbol].push_back(i);
+            }
+            std::set<std::vector<int>> seen;
+            long count=0; bool more=true;
+            auto propose=[&](std::vector<int> indices) {
+                std::sort(indices.begin(),indices.end()); indices.erase(std::unique(indices.begin(),indices.end()),indices.end());
+                if (indices.size()<2 || !seen.insert(indices).second) return true;
+                if (count>=b.max_subsets) { complete=false; return false; }
+                ++count; emit("merge_terms",indices,Expression(),"together"); return true;
+            };
+            for (const auto* groups:{&denominators,&variables}) {
+                if (!more) break;
+                std::set<std::vector<int>> ordered;
+                for (const auto& item:*groups) ordered.insert(item.second);
+                for (const auto& indices:ordered) if (!propose(indices)) { more=false; break; }
+            }
+            for (size_t i=0;i<terms.size() && more;++i)
+                for (size_t j=i+1;j<terms.size() && more;++j) more=propose({(int)i,(int)j});
+        }
+        for (const char* part:{"num","den"})
+            for (const char* inner:{"factor","expand","factor_content","together"}) emit(part,{},Expression(),inner);
+        auto denominator_symbols=KernelBridge::symbols(KernelBridge::denominator_of(target));
+        for (const auto& symbol:KernelBridge::symbols(target)) {
+            if (std::find(denominator_symbols.begin(),denominator_symbols.end(),symbol)!=denominator_symbols.end()) emit("apart",{},symbol);
+            else for (const char* coefficient:{"","factor","together"}) emit("collect",{},symbol,"",coefficient);
+        }
+    }
+    return {actions,complete};
+}
+
+Expression Session::apply(const Expression& e,const NativeAction& a,const Limits& b) {
+    std::lock_guard lock(mutex_);
+    if (a.source!=e) throw std::invalid_argument("stale native source");
+    auto source=snapshot(e,b);
+    if (std::find(source->nodes.begin(),source->nodes.end(),a.target)==source->nodes.end() || !KernelBridge::actionable(a.target))
+        throw std::invalid_argument("native target absent or not actionable");
+    auto target=snapshot(a.target,b);
+    std::string key=target->digest+":"+a.operation+":"+a.inner_op+":"+a.coeff_op;
+    if (a.variable) key+=":"+snapshot(a.variable,b)->digest;
+    for (int index:a.subset) key+=":"+std::to_string(index);
+    auto found=operations_.find(key);
+    Expression value;
+    if (found!=operations_.end()) value=found->second;
+    else {
+        value=KernelBridge::transform(a.target,a.operation,a.subset,a.variable,a.inner_op,a.coeff_op,b.max_terms);
+        auto output=snapshot(value,b);
+        if (output->stats.term_count>(size_t)b.max_terms && (a.operation=="expand" || a.inner_op=="expand"))
+            throw std::length_error("max_terms");
+        // Count the retained result graph as well as its owning handle. This
+        // deliberately over-counts sharing rather than under-counting outputs.
+        size_t retained=128+key.size()+output->nodes.size()*(192+(output->stats.max_coefficient_bits+7)/8);
+        if (bytes_+retained>max_bytes_) clear();
+        if (max_bytes_>=retained) { operations_[key]=value; bytes_+=retained; }
+    }
+    auto output=snapshot(value,b);
+    if (output->stats.term_count>(size_t)b.max_terms && (a.operation=="expand" || a.inner_op=="expand"))
+        throw std::length_error("max_terms");
+    return KernelBridge::replace_all(e,a.target,value);
+}
+
+NativeResult Session::search(const Expression& initial, const Limits& b, const std::string& measure, const std::string& strategy, const std::string& form) {
+    std::lock_guard lock(mutex_);
+    validate_budget(b);
+    if (strategy=="b3") return mcts(initial,b,measure,form);
+    if (strategy!="b0" && strategy!="b1" && strategy!="b2" && strategy!="b4") throw std::invalid_argument("unsupported native strategy");
+    auto started=Time::now();
+    AlgebraProfile algebra;
+    NativeResult out; out.value=initial;
+    auto origin=snapshot(initial,b);
+    out.cost_before=out.cost_after=cost(origin->stats,measure);
+    out.improvements.push_back({0,out.cost_before,origin->digest});
+    out.stop_reason=strategy=="b0" ? "baseline_complete" : "frontier_exhausted";
+    struct State { Expression expr; long depth,parent; NativeAction action; };
+    std::vector<State> states{{initial,0,-1,{}}};
+    std::map<std::string,size_t> ids{{origin->digest,0}};
+    using Item=std::pair<long,std::string>;
+    std::priority_queue<Item,std::vector<Item>,std::greater<Item>> frontier;
+    frontier.push({out.cost_before,origin->digest});
+    ExpressionMap<long> visited; visited[initial]=0;
+    size_t best=0;
+    long goal_best=-1;
+    out.initial_goal_satisfied=form.empty();
+    long goal_cost=out.cost_before;
+    auto deadline=[&] { if (since(started)>=b.seconds) throw std::runtime_error("wall_time"); };
+    ExpressionMap<bool> goal_checks;
+    auto form_check=[&](const Expression& e) {
+        if (form.empty()) return true;
+        auto found=goal_checks.find(e);
+        if (found!=goal_checks.end()) return found->second;
+        ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
+        bool satisfied=KernelBridge::form_satisfied(e,form);
+        goal_checks[e]=satisfied; // exceptions never become negative cache entries
+        return satisfied;
+    };
+    auto account=[&](Time::time_point t) {
+        out.stats.apply_call_seconds+=since(t);
+        out.stats.native_call_overrun_seconds=std::max(out.stats.native_call_overrun_seconds,std::max(0.,since(started)-b.seconds));
+    };
+    try {
+        goal_best=form_check(initial)?0:-1;
+        out.initial_goal_satisfied=goal_best>=0;
+        while (strategy!="b0" && !frontier.empty()) {
+            deadline();
+            if (out.stats.states_expanded>=b.max_states) throw std::runtime_error("max_states");
+            auto id=frontier.top().second; frontier.pop();
+            size_t index=ids.at(id); auto current=states[index];
+            if (current.depth>=b.max_depth) { if (strategy!="b4") out.stats.pruning=true; continue; }
+            auto state=snapshot(current.expr,b);
+            auto [actions,complete]=[&] {
+                ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
+                return enumerate(current.expr,b,strategy=="b1");
+            }();
+            out.stats.enumeration_complete &= complete;
+            ++out.stats.states_expanded;
+            for (const auto& action:actions) {
+                deadline();
+                if (out.stats.actions_attempted>=b.max_actions) throw std::runtime_error("max_actions");
+                ++out.stats.actions_attempted;
+                Expression child; auto op_start=Time::now();
+                try { ScopedDeadline scope(std::max(1e-9,b.seconds-since(started))); child=apply(current.expr,action,b); }
+                catch (const Error&) { ++out.stats.operation_failures; out.stats.pruning=true; account(op_start); continue; }
+                catch (const std::length_error&) { out.stats.pruning=true; account(op_start); continue; }
+                account(op_start);
+                deadline();
+                auto previous=visited.find(child);
+                if (previous!=visited.end() && previous->second<=current.depth+1) { ++out.stats.duplicate_states; continue; }
+                std::shared_ptr<Snapshot> next;
+                try { next=snapshot(child,b); }
+                catch (const std::length_error&) { out.stats.pruning=true; continue; }
+                if (next->stats.unique_nodes>origin->stats.unique_nodes*b.growth_factor) { out.stats.pruning=true; continue; }
+                {
+                    AccumulateTime timing{out.stats.checker_seconds};
+                    ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
+                    if (!KernelBridge::equal(initial,child)) throw std::logic_error("native operation failed exact equality");
+                    ++out.stats.states_checked;
+                }
+                deadline();
+                visited[child]=current.depth+1;
+                size_t new_index=states.size();
+                states.push_back({child,current.depth+1,(long)index,action});
+                ids[next->digest]=new_index;
+                long c=cost(next->stats,measure);
+                if (c<out.cost_after) { out.value=child; out.cost_after=c; best=new_index; out.improvements.push_back({since(started),c,next->digest}); }
+                if (form_check(child) && (goal_best<0 || c<goal_cost)) { goal_best=new_index; goal_cost=c; }
+                if (strategy=="b2" || strategy=="b4") frontier.push({strategy=="b4"?current.depth+1:c,next->digest});
+            }
+            if (strategy=="b1") { out.stop_reason="baseline_complete"; break; }
+        }
+    } catch (const std::logic_error&) { throw; }
+      catch (const TimeBudgetExceeded&) { out.stop_reason="budget_exhausted"; out.stats.budget_limit="wall_time"; }
+      catch (const std::runtime_error& error) { out.stop_reason="budget_exhausted"; out.stats.budget_limit=error.what(); }
+    out.best_checked=out.value;
+    out.goal_satisfied=goal_best>=0;
+    if (goal_best>=0) { best=goal_best; out.value=states[best].expr; out.cost_after=goal_cost; }
+    for (size_t i=best;states[i].parent>=0;i=states[i].parent)
+        out.trace.push_back({states[i].action,states[i].expr});
+    std::reverse(out.trace.begin(),out.trace.end());
+    out.stats.elapsed_seconds=since(started);
+    out.stats.kernel_seconds=algebra.seconds;
+    out.stats.native_call_overrun_seconds=std::max(out.stats.native_call_overrun_seconds,std::max(0.,out.stats.elapsed_seconds-b.seconds));
+    out.complete=(strategy=="b2" || strategy=="b4") && out.stop_reason=="frontier_exhausted" && out.stats.enumeration_complete && !out.stats.pruning;
+    return out;
+}
+
+NativeResult Session::mcts(const Expression& initial,const Limits& b,const std::string& measure,const std::string& form) {
+    std::lock_guard lock(mutex_);
+    validate_budget(b);
+    auto started=Time::now();
+    AlgebraProfile algebra;
+    auto origin=snapshot(initial,b);
+    NativeResult out; out.value=initial; out.cost_before=out.cost_after=cost(origin->stats,measure); out.stop_reason="frontier_exhausted";
+    out.improvements.push_back({0,out.cost_before,origin->digest});
+    struct Tree {
+        Expression value; long depth=0,parent=-1,cost=0,visits=0; double total=0;
+        NativeAction action; std::vector<NativeAction> actions; std::vector<size_t> children;
+        size_t cursor=0; bool expanded=false,closed=false;
+    };
+    Tree root; root.value=initial; root.cost=out.cost_before;
+    std::vector<Tree> tree{root};
+    ExpressionSet seen{initial};
+    size_t best=0; long best_goal=-1;
+    out.initial_goal_satisfied=form.empty();
+    auto deadline=[&] { if (since(started)>=b.seconds) throw std::runtime_error("wall_time"); };
+    ExpressionMap<bool> goal_checks;
+    auto form_check=[&](const Expression& e) {
+        if (form.empty()) return true;
+        auto found=goal_checks.find(e);
+        if (found!=goal_checks.end()) return found->second;
+        ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
+        bool satisfied=KernelBridge::form_satisfied(e,form);
+        goal_checks[e]=satisfied;
+        return satisfied;
+    };
+    auto account=[&](Time::time_point t) {
+        out.stats.apply_call_seconds+=since(t);
+        out.stats.native_call_overrun_seconds=std::max(out.stats.native_call_overrun_seconds,std::max(0.,since(started)-b.seconds));
+    };
+    try {
+        best_goal=form_check(initial)?0:-1;
+        out.initial_goal_satisfied=best_goal>=0;
+        while (!tree[0].closed) {
+            deadline(); size_t index=0; std::vector<size_t> path;
+            while (true) {
+                path.push_back(index);
+                if (tree[index].depth>=b.max_depth) { tree[index].closed=true; out.stats.pruning=true; break; }
+                if (!tree[index].expanded) {
+                    if (out.stats.states_expanded>=b.max_states) throw std::runtime_error("max_states");
+                    auto [actions,complete]=[&] {
+                        ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
+                        return enumerate(tree[index].value,b);
+                    }();
+                    tree[index].actions=std::move(actions); tree[index].expanded=true;
+                    out.stats.enumeration_complete &= complete; ++out.stats.states_expanded;
+                }
+                std::vector<size_t> children;
+                for (size_t i:tree[index].children) if (!tree[i].closed) children.push_back(i);
+                size_t widen=std::max(1L,(long)std::sqrt(tree[index].visits+1));
+                if (tree[index].cursor<tree[index].actions.size() && (children.empty() || tree[index].children.size()<widen)) {
+                    if (out.stats.actions_attempted>=b.max_actions) throw std::runtime_error("max_actions");
+                    auto action=tree[index].actions[tree[index].cursor++]; ++out.stats.actions_attempted;
+                    Expression child; auto t=Time::now();
+                    try { ScopedDeadline scope(std::max(1e-9,b.seconds-since(started))); child=apply(tree[index].value,action,b); }
+                    catch (const Error&) { account(t); ++out.stats.operation_failures; out.stats.pruning=true; break; }
+                    catch (const std::length_error&) { account(t); out.stats.pruning=true; break; }
+                    account(t);
+                    deadline();
+                    if (seen.count(child)) { ++out.stats.duplicate_states; break; }
+                    std::shared_ptr<Snapshot> s;
+                    try { s=snapshot(child,b); }
+                    catch (const std::length_error&) { out.stats.pruning=true; break; }
+                    if (s->stats.unique_nodes>origin->stats.unique_nodes*b.growth_factor) { out.stats.pruning=true; break; }
+                    {
+                        AccumulateTime timing{out.stats.checker_seconds};
+                        ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
+                        if (!KernelBridge::equal(initial,child)) throw std::logic_error("MCTS equality failure");
+                        ++out.stats.states_checked;
+                    }
+                    Tree node; node.value=child; node.cost=cost(s->stats,measure); node.depth=tree[index].depth+1;
+                    node.parent=index; node.action=action;
+                    size_t next=tree.size(); tree[index].children.push_back(next); tree.push_back(std::move(node)); seen.insert(child);
+                    if (tree[next].cost<tree[best].cost) { best=next; out.improvements.push_back({since(started),tree[next].cost,s->digest}); }
+                    if (form_check(child) && (best_goal<0 || tree[next].cost<tree[best_goal].cost)) best_goal=next;
+                    path.push_back(next); break;
+                }
+                if (children.empty()) { tree[index].closed=true; break; }
+                double prior=1./std::max(size_t(1),tree[index].actions.size());
+                size_t selected=children.front(); double highest=-1e300;
+                for (size_t child:children) {
+                    double value=tree[child].total/std::max(1L,tree[child].visits)
+                        +1.5*prior*std::sqrt(tree[index].visits+1)/(1+tree[child].visits);
+                    if (value>highest) { highest=value; selected=child; }
+                }
+                index=selected;
+            }
+            auto& leaf=tree[path.back()];
+            double reward=std::clamp(1.-(double)leaf.cost/std::max(1L,out.cost_before),-1.,1.);
+            if (!form_check(leaf.value)) reward=-1;
+            for (size_t i:path) { ++tree[i].visits; tree[i].total+=reward; }
+        }
+    } catch (const std::logic_error&) { throw; }
+      catch (const TimeBudgetExceeded&) { out.stop_reason="budget_exhausted"; out.stats.budget_limit="wall_time"; }
+      catch (const std::runtime_error& e) { out.stop_reason="budget_exhausted"; out.stats.budget_limit=e.what(); }
+    out.best_checked=tree[best].value; out.goal_satisfied=best_goal>=0;
+    size_t selected=best_goal>=0?(size_t)best_goal:best;
+    out.value=tree[selected].value; out.cost_after=tree[selected].cost;
+    for (long i=selected;tree[i].parent>=0;i=tree[i].parent) out.trace.push_back({tree[i].action,tree[i].value});
+    std::reverse(out.trace.begin(),out.trace.end());
+    out.stats.elapsed_seconds=since(started); out.stats.kernel_seconds=algebra.seconds;
+    out.stats.native_call_overrun_seconds=std::max(out.stats.native_call_overrun_seconds,std::max(0.,out.stats.elapsed_seconds-b.seconds));
+    return out;
+}
+
+NativeGraph Session::graph(const Expression& initial,const Limits& b,size_t max_nodes) {
+    std::lock_guard lock(mutex_);
+    validate_budget(b);
+    if (max_nodes<1 || max_nodes>200 || b.max_actions<0 || b.max_states<0) throw std::invalid_argument("invalid graph budget");
+    NativeGraph out; out.nodes.push_back(initial); snapshot(initial,b);
+    auto started=Time::now();
+    ExpressionMap<size_t> ids; ids[initial]=0;
+    std::vector<long> depths{0};
+    long attempts=0; bool all=true;
+    for (size_t index=0;index<out.nodes.size();++index) {
+        if (since(started)>=b.seconds) { out.timing_dependent=true; out.stop_reason="wall_time"; return out; }
+        if ((long)index>=b.max_states) { all=false; break; }
+        if (depths[index]>=b.max_depth) continue;
+        auto [actions,complete]=enumerate(out.nodes[index],b); all &= complete;
+        for (const auto& action:actions) {
+            if (since(started)>=b.seconds) { out.timing_dependent=true; out.stop_reason="wall_time"; return out; }
+            if (attempts++>=b.max_actions) { out.complete=false; return out; }
+            auto t=Time::now(); Expression next;
+            try { ScopedDeadline scope(std::max(1e-9,b.seconds-since(started))); next=apply(out.nodes[index],action,b); }
+            catch (const Error& e) { out.attempts.push_back({index,action,since(t),e.code()}); all=false; continue; }
+            catch (const std::length_error&) { out.attempts.push_back({index,action,since(t),"resource_limit"}); all=false; continue; }
+            auto seconds=since(t);
+            if (since(started)>=b.seconds) {
+                out.attempts.push_back({index,action,seconds,"wall_time_overrun"});
+                out.timing_dependent=true; out.stop_reason="wall_time"; return out;
+            }
+            if (!KernelBridge::equal(out.nodes[index],next)) throw std::logic_error("garden edge equality failure");
+            auto s=snapshot(next,b);
+            if (s->stats.unique_nodes>snapshot(initial,b)->stats.unique_nodes*b.growth_factor) {
+                out.attempts.push_back({index,action,seconds,"growth_limit"}); all=false; continue;
+            }
+            auto found=ids.find(next);
+            size_t target;
+            if (found==ids.end()) {
+                if (out.nodes.size()>=max_nodes) { out.attempts.push_back({index,action,seconds,"state_limit"}); out.complete=false; return out; }
+                target=out.nodes.size(); ids[next]=target; out.nodes.push_back(next); depths.push_back(depths[index]+1);
+            } else target=found->second;
+            out.edges.push_back({index,target,action,seconds,(long)s->stats.unique_nodes});
+            out.attempts.push_back({index,action,seconds,"exact",(long)s->stats.unique_nodes});
+        }
+    }
+    out.complete=all; return out;
+}
+}

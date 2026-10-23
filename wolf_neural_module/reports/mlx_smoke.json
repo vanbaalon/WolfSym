@@ -1,0 +1,71 @@
+{
+  "schema": "wolfsymb-neural/experimental-1",
+  "package_version": "0.1.0.dev0",
+  "python": "3.14.6",
+  "python_executable": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/.venv/bin/python",
+  "environment_scope": "current_python_environment",
+  "python_supported": true,
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "apple_silicon": true,
+  "dependencies": {
+    "wolfsymb": "0.1.0",
+    "wolfsymb-neural": "0.1.0.dev0",
+    "numpy": "2.5.4",
+    "mlx": "0.32.4",
+    "pytest": "9.1.1",
+    "setuptools": null
+  },
+  "mlx_installed": true,
+  "kernel": {
+    "version": "0.1.0",
+    "capabilities": {
+      "parse": true,
+      "serialize": true,
+      "deserialize": true,
+      "replace": true,
+      "equivalent": true,
+      "expand": true,
+      "cancel": true,
+      "together": true,
+      "factor": true,
+      "free_symbols": true,
+      "to_mathematica": true,
+      "_core.node_stats": true,
+      "Expr.to_python": true
+    },
+    "smoke_passed": true,
+    "available": true
+  },
+  "ready": true,
+  "implemented": [
+    "b0",
+    "b1",
+    "b2",
+    "trace_replay",
+    "fraction_checker"
+  ],
+  "neural_policy_available": false,
+  "deadline_enforcement": "cooperative_between_native_calls",
+  "mlx_smoke": {
+    "available": true,
+    "passed": true,
+    "mlx_version": "0.32.4",
+    "numpy_version": "2.5.4",
+    "device": {
+      "device_name": "Apple M5 Max",
+      "max_recommended_working_set_size": 115448725504,
+      "memory_size": 137438953472,
+      "architecture": "applegpu_g17s",
+      "max_buffer_length": 86586540032,
+      "resource_limit": 499000
+    },
+    "execution_device": "gpu",
+    "matrix_parity": true,
+    "gradient": true,
+    "safetensors_reload": true,
+    "active_memory_bytes": 200,
+    "peak_memory_bytes": 220,
+    "elapsed_seconds": 0.05581545899622142
+  }
+}

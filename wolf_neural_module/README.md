@@ -1,0 +1,299 @@
+# WolfSymb neural simplifier research
+
+NS-2 v2.1 governs scope and gates; NS-AUDIT-1 supplies the delivery roadmap and
+ProofGarden supplies the scalar graph data engine. See
+[execution status](reports/STATUS.md) for completed work and open gates.
+Three seeded engineering models have been trained. No model has been promoted;
+the first equal-time comparisons tie deterministic B2.
+
+## Search
+
+Python 3.12+ and WolfSymb 0.1.x are required. From the parent directory:
+
+```sh
+uv pip install --python .venv/bin/python --no-deps -e ./wolf_neural_module
+# Optional native integration; default parent builds keep it OFF.
+uv pip install --python .venv/bin/python --no-deps -e . \
+  -C cmake.define.WOLFSYMB_WITH_NEURAL=ON -C build-dir=build-neural-editable
+.venv/bin/wsn simplify '(x^2-1)/(x-1)' --backend native --json
+.venv/bin/python -m pytest -q wolf_neural_module/tests
+```
+
+The verified ON-wheel environment is also available locally at
+`wolf_neural_module/local/venv`. Its parent wheel is isolated from concurrent
+changes to the main development environment.
+
+```python
+from wolfsymb import symbols
+from wolfsymb_neural import Budget, Goal, simplify
+
+x, y = symbols('x y')
+result = simplify(1/(x+y) + 1/(x-y), backend='auto', strategy='b2',
+                  budget=Budget(catalogue='v2', max_actions=2000),
+                  goal=Goal(required_form='common_denominator_factored'))
+print(result.value, result.goal_satisfied, result.optimality)
+```
+
+`backend='auto'` uses native search when present; `python` selects the reference;
+`native` fails clearly if unavailable. The Python-free static runtime has a
+separate nanobind adapter compiled into `wolfsymb._core.neural`; it does not link
+an ML framework. Expression handles retain the existing kernel instance.
+
+B0 preserves input, B1 sweeps root operations, B2 uses best-first search, B3 uses
+uniform-prior PUCT, and B4 enumerates the configured finite catalogue/depth.
+B4 reports an optimum only when that finite graph was fully explored without
+candidate truncation or resource pruning. It does not establish global
+mathematical optimality. Existing calls retain catalogue `v1` by default.
+
+Catalogue `v2` (action contract `rational-macros/2.1`) adds content extraction, merging selected complete sum terms,
+numerator/denominator operations, collection with rational coefficients, and
+bounded partial fractions without algebraic roots. Subsets are deterministically
+proposed, deduplicated and capped at 64 per sum. Action IDs bind source, target,
+context-bearing structure, recorded domain, operation version and typed arguments.
+Replay retains legacy traces. Replacement affects all equal target occurrences.
+
+The initial domain is scalar rational functions over Q. Goals minimize
+LeafCount (other supported measures remain available), optionally subject to a
+structural coprime polynomial quotient with Q-factored numerator/denominator.
+Hard-form attainment, cost, completeness and optimality are separate fields.
+Conditions erased before the input expression was constructed cannot be recovered.
+
+Every admitted changed search state receives exact kernel equality checking;
+the returned endpoint also receives independent Fraction checks. Garden
+admission independently checks every endpoint and additionally checks a
+deterministic 5% edge sample modulo two primes. Sampling is a bug detector.
+Search results and garden graphs are not production certificates.
+
+Wall-time budgets are monotonic and cooperative. Individual native FLINT calls
+can overrun them; the allowance is never restarted. Native orchestration reserves
+25% of the allowance for independent endpoint verification and result construction.
+Verification stops before a separate finalization margin; input conditions and
+identity metadata are prepared once. This prevents a timed-out verification
+from spending the entire allowance before result assembly begins.
+An endpoint whose verification times out is discarded in favor of the original
+input; this does not launch another search. Statistics expose the native search
+allowance, verification failures, elapsed time and overruns. Native runtime 0.1.4
+reports `kernel_timing="algebra-boundary/1"`: algebra and rebuilding exclude
+metadata/cache work and exact checking. The overlapping `apply_call_seconds`
+diagnostic is not another component to add to elapsed time. Mandatory validation runs
+also for a zero search budget. Successful operations and immutable properties
+have bounded owning caches; failed resource-limited operations are not memoized.
+Hard-form checks reject structurally ineligible rational sums before algebra.
+Remaining native predicates share the search deadline and memoize completed
+checks only within that search. Budget exhaustion leaves attainment unestablished;
+it does not prove the requested form impossible. The isolated 0.1.4 wheel is
+tested separately; the frozen-corpus research environment retains its pinned
+0.1.3 kernel so mathematical re-audits remain reproducible.
+
+## Experimental trained policy
+
+The first `ns-s` engineering model has 462,517 parameters: three width-64
+bottom-up layers, two width-128 attention layers with four heads, and policy,
+value, operation-cost and stop heads. NumPy supplies inference; MLX supplies
+training. `inference` installs NumPy without MLX. Ordinary deterministic search
+imports neither learning backend.
+
+The current checkpoints are under `local/neural-ns-s-pilot-v4/seed-{0,1,2}/best`.
+These use **catalogue v1 and LeafCount only**, with 96-node / 32-action bounds.
+Unsupported inputs/goals, invalid checkpoints and non-finite scores fall back
+to B2 within the original remaining allowance. Explicit native neural requests
+fail clearly. The policy ranks actions; exact execution, checking and replay
+remain in the reference solver. Value/cost/stop-driven search is pending.
+
+```python
+from wolfsymb_neural import Budget, kernel, simplify
+from wolfsymb_neural.learning.inference import NeuralPolicy
+
+policy = NeuralPolicy('wolf_neural_module/local/neural-ns-s-pilot-v4/seed-0/best')
+result = simplify(kernel.parse('(x^2-1)/(x-1)'), strategy='neural',
+                  model=policy, backend='python',
+                  budget=Budget(seconds=1, max_candidates=8))
+print(result.value, result.check, result.stats.network_seconds)
+```
+
+The CLI accepts the same explicit selection:
+
+```sh
+wolf_neural_module/local/venv/bin/wsn simplify '(x^2-1)/(x-1)' \
+  --strategy neural --model wolf_neural_module/local/neural-ns-s-pilot-v4/seed-0/best \
+  --max-candidates 8 --json
+```
+
+Weights can remain resident; `policy.clear()` resets bounded owning score
+caches between measured problems. Checkpoint/backend loading is reported separately
+and included in a cold call's total allowance. Checkpoints contain bounded F32
+safetensors plus JSON, including optimizer, RNG, sampler and architecture state.
+They bind a versioned 0.001 score grid and action-ID tie-breaking.
+
+Reproduce the engineering pilot from the parent directory:
+
+```sh
+wolf_neural_module/local/venv/bin/python -m wolfsymb_neural.learning.training prepare \
+  wolf_neural_module/local/benchmark-coverage-v2-r2 \
+  wolf_neural_module/local/new-neural-teacher \
+  --train 96 --validation 32 --seconds 3500 \
+  --reservation-manifest wolf_neural_module/local/benchmark-candidate-v3/manifest.json
+MLX_ENABLE_TF32=0 wolf_neural_module/local/venv/bin/python \
+  -m wolfsymb_neural.learning.training train \
+  wolf_neural_module/local/new-neural-teacher \
+  wolf_neural_module/local/new-neural-run --seed 0 --epochs 20 --batch-size 8
+```
+
+Repeat training with seeds 1 and 2 in separate run directories. The same command
+resumes a run with unchanged sources/configuration. AdamW uses `3e-4`, weight
+decay `0.01`, epsilon `1e-6`, float32 and validation early stopping after three
+unimproved epochs. The MLX working-set cap is 24 GiB; jobs are capped at one hour
+and save at epochs and at most four minutes between optimizer steps.
+Full float32 requires disabling MLX's default reduced-precision matrix path;
+see [MLX numerical precision](https://ml-explore.github.io/mlx/build/html/usage/precision.html).
+
+The [pilot report](reports/neural_pilot.json) records 4,096 freshly checked
+teacher operations, three training seeds, backend/ranking parity, resume and
+equal-time checked search diagnostics. The pilot uses owned synthetic
+train/validation shards, excludes protected older test lineages, and opens no
+test shard. Historical reservation conflicts and the earlier data gates remain
+unresolved. Authored collections and downloaded notebooks were not used.
+All sixteen cold and sixteen resident comparisons tie B2; inference overhead
+still exceeds the proposed median 25% share. Multi-step garden supervision,
+subtree embedding caches, larger polynomial blocks, catalogue-v2 training and
+the common-denominator goal remain open. No independent generalization or
+stronger-simplification claim is made. Antiderivatives remain a later task;
+the encoder already supports a designated variable without name embeddings.
+
+## ProofGarden
+
+```sh
+wolf_neural_module/local/venv/bin/wsn garden generate wolf_neural_module/local/new-garden \
+  --families 100 --workers 8 --states 64 --seconds 300
+wolf_neural_module/local/venv/bin/wsn garden audit wolf_neural_module/local/new-garden
+wolf_neural_module/local/venv/bin/wsn garden label wolf_neural_module/local/new-garden
+wolf_neural_module/local/venv/bin/wsn garden export wolf_neural_module/local/new-garden \
+  --output wolf_neural_module/local/train.jsonl.gz
+```
+
+SQLite has a single writer; immutable CBOR blobs are content-addressed and
+compressed. Ordered worker commits and deterministic action budgets support
+resume across worker counts. Configuration changes are rejected on resume.
+One FLINT thread per worker and at most eight workers are used. Jobs are capped
+at one hour, terminate outstanding work at the boundary, and retain committed
+families. Wall-time-truncated graphs are separate observations, excluded from
+admitted training graphs. Quarantines block supervision/export. Export audits
+replay and regenerates synthetic seeds, preventing evaluation-only expressions
+from being relabelled as synthetic training data.
+
+Labels use best-known graph continuations, normalized terminal cost plus 0.01
+per action, and soft action probabilities at temperature 0.05. Unresolved
+continuations are masked. Unexecuted alternatives have no negative labels.
+The 100-family local garden is an engineering fixture. Difficulty factories,
+the inverse-scramble control and the full Phase C scale/review gates remain open.
+
+## Benchmarks and real inputs
+
+The [corpus acquisition plan](docs/CORPUS_ACQUISITION_PLAN.md) defines a public
+source pilot, provenance/eligibility checks, family isolation and separate
+external evaluation. Its [source catalogue](docs/CORPUS_SOURCES.json) prioritizes
+FUEL, polybench and rational regression fixtures. Public expressions are not
+admitted to training. Private extraction remains restricted to the authorized
+IntegrabilityProjects directory. No public expression has yet been admitted.
+
+The user-requested [arXiv notebook archive](local/arxiv-hep-th-notebooks/INDEX.md)
+contains **100 original `.nb` files from 84 papers** categorized hep-th, including
+cross-listed papers. Files are grouped by arXiv ID, with at most two notebooks
+per paper. Notebook bytes total 85.05 MiB; every notebook is below 5 MiB.
+The [acquisition receipt](reports/arxiv_notebooks.json) records the source,
+version, size and SHA-256 checks. No notebooks were evaluated or expressions
+extracted. The archive remains outside training and expression admission.
+
+```sh
+python3 wolf_neural_module/scripts/collect_arxiv_notebooks.py \
+  wolf_neural_module/local/arxiv-hep-th-notebooks --verify
+```
+
+The [authored supplement](docs/AUTHORED_500.md) now contains **500 checked
+candidates**: 50 individually assistant-authored seeds and 450 disclosed scripted
+variants. It meets the planned size counts and retains domain/construction
+provenance. Start with the [50-seed review sheet](docs/AUTHORED_SEED_REVIEW.md).
+Ancestry and holdout restrictions keep all records unassigned and outside
+training; the candidate count is not a count of independent families.
+The [garden/partition audit](docs/CORPUS_PARTITIONING.md) now scans all stored
+garden states and enforces whole-component reservations in a reproducible draft
+manifest. A valid partition proposal remains separate from training admission.
+
+```sh
+wolf_neural_module/local/venv/bin/wsn authored status wolf_neural_module/local/authored-500-candidate-v4
+wolf_neural_module/local/venv/bin/python wolf_neural_module/scripts/authored_checkpoint.py
+```
+
+The old 2,000 G1–G3 tasks and 20-task Mathematica comparison are engineering
+fixtures. A separate candidate registry keeps declared related constructions
+together. Its 30 templates (18 train, six validation, six test) now supply 2,000
+development and 500 frozen test inputs. All inputs regenerated with exact
+rational and exhaustive symbol-renaming isolation checks; no cross-partition
+equivalence overlap was found. Scaling uses an explicitly recorded polynomial
+coordinate map. Held-out category coverage and independent natural-swell
+construction review remain open, so Phase B has not passed. See
+[template catalogue](docs/TEMPLATE_REGISTRY.md).
+
+```sh
+wolf_neural_module/local/venv/bin/wsn bench audit-templates --samples 8
+wolf_neural_module/local/venv/bin/wsn bench build-corpus wolf_neural_module/local/new-corpus --seconds 300
+wolf_neural_module/local/venv/bin/wsn bench freeze-corpus wolf_neural_module/local/new-corpus --seconds 300
+wolf_neural_module/local/venv/bin/wsn bench verify-corpus wolf_neural_module/local/new-corpus
+```
+
+Corpus jobs use a single SQLite writer, at most eight workers, a one-hour cap,
+and a durable transaction per task. Timeout observations retry the same seed;
+they do not select replacement examples. Resume rejects changed sources,
+configuration, Python version or kernel. Freeze regenerates all inputs and
+writes immutable hashed gzip shards. `audit-corpus` requires that pinned
+environment; `verify-corpus` checks frozen bytes and recorded identities.
+The local snapshot is `local/benchmark-candidate-v3`; metadata is in
+`reports/benchmark_checkpoint.json`. Stratum smoke tables use twelve development
+inputs only and do not establish cold-cache performance or generalization.
+
+A separate coverage revision now places propagator, representation, hidden
+cancellation and natural-swell constructions in every partition. Its natural
+inputs come directly from differentiation, series extraction and elimination;
+held-out cancellation families use determinant and interpolation identities.
+See [coverage revision](docs/BENCHMARK_COVERAGE_V2.md). It preserves the original
+freeze and uses explicit `--registry v2` commands:
+
+```sh
+wolf_neural_module/local/venv/bin/wsn bench verify-corpus \
+  wolf_neural_module/local/benchmark-coverage-v2-r2 --registry v2
+wolf_neural_module/local/venv/bin/python wolf_neural_module/scripts/coverage_checkpoint.py
+wolf_neural_module/local/venv/bin/python wolf_neural_module/scripts/coverage_baselines.py
+```
+
+The coverage revision has a separate fully regenerated 2,500-input freeze.
+Its construction audit covers 270 template/size cases, with no cross-partition
+equivalence violations. This is coverage evidence; no learned model is evaluated.
+
+Mathematica preparation defaults to cold-cache observations on
+`{0.1,1,10,100,300}` seconds; warm timings are diagnostic only. Run generated
+Wolfram scripts through Wolfbook. Answers are evaluation-only.
+
+```sh
+wolf_neural_module/local/venv/bin/wsn real inventory \
+  --output wolf_neural_module/local/inventory.json
+wolf_neural_module/local/venv/bin/wsn real extract-text \
+  --output wolf_neural_module/local/text-scan --seconds 30
+```
+
+Discovery is restricted to `/Users/k0959535/Dropbox/IntegrabilityProjects`.
+Symlinks, online-only files and `.mx` are skipped. Pure-expression files are
+parsed in subprocesses with CPU/wall limits; malformed files, crashes and
+unsupported fragments are rejected. Expressions remain local and evaluation-only.
+The scanner reports shortages. Stored Wolfbook/held notebook output adapters
+are pending; notebook content is not read or executed by this scanner.
+
+## Learning gates
+
+MLX remains optional. `wsn system check --mlx --json` performs GPU/gradient/NumPy
+and safetensors smoke checks; it is not network validation. Default imports do
+not import MLX. oMLX is a separate application with its own bundled environment.
+
+`strategy='neural'` requires a compatible checkpoint. Checkpoint inference,
+ns-s training, Accelerate inference and expert-iteration experiments are not yet
+implemented. Their defaults and promotion gates remain specified by NS-2 v2.1;
+there is no automatic learned-policy dispatch or neural-benefit claim.

@@ -1,0 +1,19 @@
+{
+  "schema": "dataset-audit/1",
+  "dataset_id": "66dc2c2af2b7b3c4595c8c6996e7fa8b843eb0ec4b472a54584b1c0412d42634",
+  "passed": true,
+  "tasks": 2000,
+  "families": 1058,
+  "split_counts": {
+    "train": 1589,
+    "validation": 181,
+    "test": 230
+  },
+  "generator_counts": {
+    "g1": 706,
+    "g2": 706,
+    "g3": 588
+  },
+  "cross_split_leakage": 0,
+  "grouping_scope": "exact rational form with existing symbol names; no isomorphism claim"
+}

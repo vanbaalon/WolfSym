@@ -1,0 +1,162 @@
+{
+  "schema": "corpus-discovery/1",
+  "retrieved_at_utc": "2026-10-23T19:13:29.089922+00:00",
+  "scope": "explicit public API metadata allowlist; no expression file downloaded or executed by this inventory",
+  "expressions_admitted": 0,
+  "sources": [
+    {
+      "source": "fuel",
+      "requests": [
+        {
+          "url": "https://gitlab.com/api/v4/projects/feynmanintegrals%2Ffuel/repository/commits/main",
+          "sha256": "401c3bd1fe4124ac9986d221664439139b9f1aed147763af72f4a808261be10e"
+        },
+        {
+          "url": "https://gitlab.com/api/v4/projects/feynmanintegrals%2Ffuel/repository/tree?ref=8627acefec5be237080e94c1ea903a52c680aa32&path=benchmarks&per_page=100",
+          "sha256": "4a69823c2faf406388bb1e5e56eb60e4e9ee86b32c1a098429a032e963162967"
+        }
+      ],
+      "revision": "8627acefec5be237080e94c1ea903a52c680aa32",
+      "artifact_directory": "benchmarks",
+      "entries": [
+        {
+          "name": "example_coeffs",
+          "path": "benchmarks/example_coeffs",
+          "type": "tree"
+        },
+        {
+          "name": "Makefile",
+          "path": "benchmarks/Makefile",
+          "type": "blob"
+        },
+        {
+          "name": "README.md",
+          "path": "benchmarks/README.md",
+          "type": "blob"
+        },
+        {
+          "name": "ps_mem.py",
+          "path": "benchmarks/ps_mem.py",
+          "type": "blob"
+        },
+        {
+          "name": "test.cpp",
+          "path": "benchmarks/test.cpp",
+          "type": "blob"
+        },
+        {
+          "name": "test_all_simplifiers.sh",
+          "path": "benchmarks/test_all_simplifiers.sh",
+          "type": "blob"
+        }
+      ],
+      "status": "metadata_only"
+    },
+    {
+      "source": "tueda-polybench",
+      "requests": [
+        {
+          "url": "https://api.github.com/repos/tueda/polybench/commits/main",
+          "sha256": "956f41d4292bd9b85469e8f34cf3a07e15f2e4630e89b39a71e2586c434d3ddb"
+        },
+        {
+          "url": "https://api.github.com/repos/tueda/polybench/contents/polybench?ref=910864a14999f0861821ecd67747006843f3fc51",
+          "sha256": "02a2e62ff490d19f11865599003858ab1fc3f39f88155b6f0d0cb6d3a4421a60"
+        }
+      ],
+      "revision": "910864a14999f0861821ecd67747006843f3fc51",
+      "artifact_directory": "polybench",
+      "entries": [
+        {
+          "name": "__init__.py",
+          "path": "polybench/__init__.py",
+          "type": "file"
+        },
+        {
+          "name": "__main__.py",
+          "path": "polybench/__main__.py",
+          "type": "file"
+        },
+        {
+          "name": "main.py",
+          "path": "polybench/main.py",
+          "type": "file"
+        },
+        {
+          "name": "plot.py",
+          "path": "polybench/plot.py",
+          "type": "file"
+        },
+        {
+          "name": "poly.py",
+          "path": "polybench/poly.py",
+          "type": "file"
+        },
+        {
+          "name": "prob.py",
+          "path": "polybench/prob.py",
+          "type": "file"
+        },
+        {
+          "name": "py.typed",
+          "path": "polybench/py.typed",
+          "type": "file"
+        },
+        {
+          "name": "solver.py",
+          "path": "polybench/solver.py",
+          "type": "file"
+        },
+        {
+          "name": "solvers",
+          "path": "polybench/solvers",
+          "type": "dir"
+        },
+        {
+          "name": "util.py",
+          "path": "polybench/util.py",
+          "type": "file"
+        },
+        {
+          "name": "version.py",
+          "path": "polybench/version.py",
+          "type": "file"
+        }
+      ],
+      "status": "metadata_only"
+    },
+    {
+      "source": "simplipy-corpora",
+      "requests": [
+        {
+          "url": "https://api.github.com/repos/psaegert/simplipy/commits/main",
+          "sha256": "f97d47d95de22f1668d680cb4434f1857823097c732c4945c12be0da801d5069"
+        },
+        {
+          "url": "https://api.github.com/repos/psaegert/simplipy/contents/benchmarks/corpus?ref=441125dba2d774d1b716ef4313ffbf3b97d17afd",
+          "sha256": "249284acae9eaf789b6eb030216cbe707d292085f741ca4a3ce2b3cbf7296fa3"
+        }
+      ],
+      "revision": "441125dba2d774d1b716ef4313ffbf3b97d17afd",
+      "artifact_directory": "benchmarks/corpus",
+      "entries": [
+        {
+          "name": "convert_nv.py",
+          "path": "benchmarks/corpus/convert_nv.py",
+          "type": "file"
+        },
+        {
+          "name": "raw_skeletons.json",
+          "path": "benchmarks/corpus/raw_skeletons.json",
+          "type": "file"
+        },
+        {
+          "name": "raw_skeletons_nv.json",
+          "path": "benchmarks/corpus/raw_skeletons_nv.json",
+          "type": "file"
+        }
+      ],
+      "status": "metadata_only"
+    }
+  ]
+}

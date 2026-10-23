@@ -1,0 +1,105 @@
+{
+  "schema": "partition-checkpoint/1",
+  "created_utc": "2026-10-23T20:53:48.636202+00:00",
+  "garden_index": {
+    "id": "957a020c138173d6749f5c64f05a080a5ef57ee5a1b5b5d32b909fbde186972c",
+    "source": {
+      "files": [
+        {
+          "bytes": 696537088,
+          "name": "garden.sqlite",
+          "sha256": "80bd435a0e67e920d486c7c313dce8cfa0cfcf94e9247391c2d145029abfc7d6"
+        },
+        {
+          "bytes": 0,
+          "name": "garden.sqlite-wal",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "garden": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/garden-engineering-v1"
+    },
+    "snapshot_sha256": "f71a4628307221c3bd115e2a8cc86cfef9d2fcb76e4b08facaeaa72b222a4f71",
+    "indexed_nodes": 5111,
+    "total_nodes": 5111,
+    "families": 100,
+    "complete": true,
+    "kernel_matches_writer": false,
+    "corrupt_attempts": 0,
+    "unresolved_nodes": 0,
+    "inconsistent_family_keys": [],
+    "edge_replay_performed": false,
+    "garden_release_certified": false
+  },
+  "manifest": {
+    "path": "reports/authored_partitions_v1.json",
+    "sha256": "140c8b3523f670be37c019ffb7cb8bfb7579a90516b4ef4bced71c1ec4b9667f",
+    "id": "4a03a62fcbda9aec856acc7bb9cfb40ea3a8b0fe77dd720f44fd80295d2039d1",
+    "summary": {
+      "records": 500,
+      "components": 9,
+      "exact_frozen_overlapping_records": 0,
+      "exact_garden_overlapping_records": 0,
+      "garden_overlap_status": "complete_current_kernel_key_scan",
+      "role_capacity_records": {
+        "train": 40,
+        "validation": 40,
+        "test": 40,
+        "regression": 500,
+        "excluded": 500,
+        "unassigned": 500
+      },
+      "reason_records": {
+        "existing_train_validation_conflict": 400,
+        "no_external_reservation_found": 40,
+        "existing_test_lineage_evaluation_only": 60
+      }
+    },
+    "blockers": [
+      "historical_garden_kernel_differs:957a020c138173d6749f5c64f05a080a5ef57ee5a1b5b5d32b909fbde186972c",
+      "human_and_construction_review_not_admitted",
+      "partition_assignments_unassigned",
+      "training_admission_not_implemented"
+    ]
+  },
+  "proposal_check": {
+    "schema": "partition-proposal-check/1",
+    "base_manifest_id": "4a03a62fcbda9aec856acc7bb9cfb40ea3a8b0fe77dd720f44fd80295d2039d1",
+    "assignments_valid": true,
+    "records_by_role": {
+      "unassigned": 500
+    },
+    "training_admitted": false,
+    "release_ready": false,
+    "blockers": [
+      "historical_garden_kernel_differs:957a020c138173d6749f5c64f05a080a5ef57ee5a1b5b5d32b909fbde186972c",
+      "human_and_construction_review_not_admitted",
+      "partition_assignments_unassigned",
+      "training_admission_not_implemented"
+    ],
+    "proposal_sha256": "8454f8510a38fc51592ed2c52a4cb89ff1d5a45202b50eb34cf446c1d5604664"
+  },
+  "source_sha256": {
+    "src/wolfsymb_neural/data/garden_index.py": "ad9969cd1bf5199ac985b893318d38a593a275ec5f403331a2cfb7eeba979edc",
+    "src/wolfsymb_neural/data/partition_manifest.py": "5832756895fd9df31a3572b609baae81db0d623f7ae449db122d1debc9ca59b6",
+    "tests/test_partition_manifest.py": "8823765c179dbc42fc8761c10bcd5544acbba650eb9666dc943b4db543fcf919",
+    "scripts/partition_checkpoint.py": "7857b2f89dba51d042373be619aa91ebc6638ac94d4a5451d0a5b1c2fb994372"
+  },
+  "code_validation": {
+    "on": {
+      "summary": "454 passed in 16.10s",
+      "stdout_sha256": "e08213e186a3a26369d44cf3d6a75d14c902df416be3c8164960493ffdaf777e",
+      "scope": "combined module and archived f0c4765 parent Python tests; isolated goal14 wheel"
+    },
+    "off": {
+      "summary": "432 passed, 22 skipped in 14.70s",
+      "stdout_sha256": "080b40db7ea0d60ed2d7243fb06c9badc6b1fdd7b15e8857781b81029634fa81",
+      "scope": "combined module and archived f0c4765 parent Python tests; isolated goal14 wheel"
+    }
+  },
+  "authored_generation_sources_unchanged": true,
+  "native_runtime_sources_unchanged": true,
+  "new_native_build_or_sanitizer_claim": false,
+  "new_examples_generated": 0,
+  "training_admitted": false,
+  "passed_engineering_checks": true
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "authored-overlap/1",
+  "checked_records": 500,
+  "corpora": [
+    {
+      "corpus_id": "6430f88a33c0babce0e536d2742cccff8f8f1528e61a66f8da29707f7143121c",
+      "manifest_sha256": "b89f92a2f796a117108db203e059f11c5f701ac6078342bffa681be343c0ef1e"
+    },
+    {
+      "corpus_id": "e9bd34e86c50d798ebec8f68e63274684a95bf295660e638b32c7cee27e2c9bd",
+      "manifest_sha256": "a55cf6a326664b6b80e978288b7187b6ec4fc0a7ef2a0a992d1adef2ce7aeb92"
+    }
+  ],
+  "overlapping_records": 0,
+  "overlap": [],
+  "solver_called_on_frozen_inputs": false,
+  "ancestry_audit": "pending_even_if_no_exact_key_overlap",
+  "garden_overlap_audit": "pending",
+  "training_admitted": 0,
+  "release_gate": "not_passed"
+}

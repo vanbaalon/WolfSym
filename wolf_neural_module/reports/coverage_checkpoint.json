@@ -1,0 +1,370 @@
+{
+  "schema": "coverage-checkpoint/2",
+  "corpus_id": "e9bd34e86c50d798ebec8f68e63274684a95bf295660e638b32c7cee27e2c9bd",
+  "integrity": {
+    "corpus_id": "e9bd34e86c50d798ebec8f68e63274684a95bf295660e638b32c7cee27e2c9bd",
+    "passed": true,
+    "tasks": 2500,
+    "scope": "shard integrity and recorded identities; mathematical regeneration is in audit_corpus"
+  },
+  "kernel_at_construction": {
+    "api_sha256": "1abcd627ee96e539cb7af8623f8ebf12779a64bb8e8a70459f62f3bd7ebf0f3a",
+    "binary_sha256": "c01148bcd0071907823e3a01545cd6d132b66b8f9087d9683bc7606a6a66f2d2",
+    "version": "0.1.0"
+  },
+  "source_sha256": {
+    "../check.py": "8e9fc9a5b261a8acf11021b4b982771b2f2a34fff60280004f3af7132b0cf838",
+    "../contracts.py": "80df416e907b0b7a0f78006d9206427cf8a377f2ec88baff9cce883c64b06ab1",
+    "../kernel.py": "cbdac8da641b150929d080c5093ca6fc567748058a9824bff68ff9ecf8bdcb2f",
+    "../measures.py": "e64739627dcfaf92b63e228d6d5e81c0255a9651b09195ff5abbc42703ce93f1",
+    "../serialization.py": "6570e0721a11fdc09b7097ef8694feb241a99f9e52510eff03a006ae38c53c94",
+    "benchmark_corpus_v2.py": "12aa738b14073c7d654bffe3e97f746d3f2d40c751e684be452167bfdad75359",
+    "benchmark_v1.py": "f516f781331f902ae4cb653af5f5ce5144886b50b31decb15658f1674a3d37a3",
+    "benchmark_v2.py": "9f86ec4743b0325ef1e0a577d393bc9aeb682aaa6ae548c06eda2e8b8fa8a705",
+    "templates.py": "c8a7c25566355eba44bc65bbb2bcbaf611a652b94a72d1191c0e09cb493c9793"
+  },
+  "freeze_manifest_sha256": "a55cf6a326664b6b80e978288b7187b6ec4fc0a7ef2a0a992d1adef2ce7aeb92",
+  "audit": {
+    "schema": "benchmark-corpus-audit/2",
+    "passed": true,
+    "tasks": 2500,
+    "families": 2405,
+    "split_counts": {
+      "train": 1500,
+      "validation": 500,
+      "test": 500
+    },
+    "stratum_counts": {
+      "0": 840,
+      "1": 840,
+      "2": 820
+    },
+    "template_counts": {
+      "shared_mass": 84,
+      "mixed_mass": 84,
+      "weighted_numerators": 84,
+      "repeated_propagator": 84,
+      "coupled_channels": 84,
+      "cross_cancel": 84,
+      "disguised_zero": 83,
+      "separated_pair_cancel": 83,
+      "fraction_product_identity": 83,
+      "resolvent_identity": 83,
+      "derivative_rational": 83,
+      "mixed_derivative": 83,
+      "jacobian_entry": 83,
+      "hessian_entry": 83,
+      "nested_fraction": 83,
+      "expanded_product_chain": 83,
+      "sparse_horner_blocks": 83,
+      "monomial_content_blocks": 83,
+      "quadratic_spectral_sum": 84,
+      "multivariate_collect_blocks": 84,
+      "rank_one_determinant": 83,
+      "vandermonde_determinant": 83,
+      "series_reciprocal_quadratic": 83,
+      "series_reciprocal_cubic": 83,
+      "finite_difference_resolvent": 84,
+      "continued_fraction_coordinates": 84,
+      "lagrange_barycentric": 83,
+      "newton_interpolation": 83,
+      "gaussian_schur_entry": 83,
+      "gaussian_ldu_entry": 83
+    },
+    "cross_partition_overlap": 0,
+    "category_coverage": {
+      "test": {
+        "hidden_cancellation": 2,
+        "natural_swell": 2,
+        "propagator": 1,
+        "representation": 1
+      },
+      "train": {
+        "hidden_cancellation": 5,
+        "natural_swell": 4,
+        "propagator": 5,
+        "representation": 4
+      },
+      "validation": {
+        "hidden_cancellation": 2,
+        "natural_swell": 2,
+        "propagator": 1,
+        "representation": 1
+      }
+    },
+    "identity_digest": "55dccc36b9730d136fbc6ac19f6720541b519c05b2f937917f82bf9798d83b96",
+    "elapsed_seconds": 493.77762020903174,
+    "scope": "all stored inputs regenerated; exact Q-rational equivalence and all symbol renamings",
+    "benchmark_gate_met": false
+  },
+  "category_size_counts": [
+    {
+      "split": "test",
+      "category": "hidden_cancellation",
+      "stratum": 0,
+      "tasks": 56
+    },
+    {
+      "split": "test",
+      "category": "hidden_cancellation",
+      "stratum": 1,
+      "tasks": 56
+    },
+    {
+      "split": "test",
+      "category": "hidden_cancellation",
+      "stratum": 2,
+      "tasks": 54
+    },
+    {
+      "split": "test",
+      "category": "natural_swell",
+      "stratum": 0,
+      "tasks": 56
+    },
+    {
+      "split": "test",
+      "category": "natural_swell",
+      "stratum": 1,
+      "tasks": 56
+    },
+    {
+      "split": "test",
+      "category": "natural_swell",
+      "stratum": 2,
+      "tasks": 54
+    },
+    {
+      "split": "test",
+      "category": "propagator",
+      "stratum": 0,
+      "tasks": 28
+    },
+    {
+      "split": "test",
+      "category": "propagator",
+      "stratum": 1,
+      "tasks": 28
+    },
+    {
+      "split": "test",
+      "category": "propagator",
+      "stratum": 2,
+      "tasks": 28
+    },
+    {
+      "split": "test",
+      "category": "representation",
+      "stratum": 0,
+      "tasks": 28
+    },
+    {
+      "split": "test",
+      "category": "representation",
+      "stratum": 1,
+      "tasks": 28
+    },
+    {
+      "split": "test",
+      "category": "representation",
+      "stratum": 2,
+      "tasks": 28
+    },
+    {
+      "split": "train",
+      "category": "hidden_cancellation",
+      "stratum": 0,
+      "tasks": 140
+    },
+    {
+      "split": "train",
+      "category": "hidden_cancellation",
+      "stratum": 1,
+      "tasks": 140
+    },
+    {
+      "split": "train",
+      "category": "hidden_cancellation",
+      "stratum": 2,
+      "tasks": 136
+    },
+    {
+      "split": "train",
+      "category": "natural_swell",
+      "stratum": 0,
+      "tasks": 112
+    },
+    {
+      "split": "train",
+      "category": "natural_swell",
+      "stratum": 1,
+      "tasks": 112
+    },
+    {
+      "split": "train",
+      "category": "natural_swell",
+      "stratum": 2,
+      "tasks": 108
+    },
+    {
+      "split": "train",
+      "category": "propagator",
+      "stratum": 0,
+      "tasks": 140
+    },
+    {
+      "split": "train",
+      "category": "propagator",
+      "stratum": 1,
+      "tasks": 140
+    },
+    {
+      "split": "train",
+      "category": "propagator",
+      "stratum": 2,
+      "tasks": 140
+    },
+    {
+      "split": "train",
+      "category": "representation",
+      "stratum": 0,
+      "tasks": 112
+    },
+    {
+      "split": "train",
+      "category": "representation",
+      "stratum": 1,
+      "tasks": 112
+    },
+    {
+      "split": "train",
+      "category": "representation",
+      "stratum": 2,
+      "tasks": 108
+    },
+    {
+      "split": "validation",
+      "category": "hidden_cancellation",
+      "stratum": 0,
+      "tasks": 56
+    },
+    {
+      "split": "validation",
+      "category": "hidden_cancellation",
+      "stratum": 1,
+      "tasks": 56
+    },
+    {
+      "split": "validation",
+      "category": "hidden_cancellation",
+      "stratum": 2,
+      "tasks": 54
+    },
+    {
+      "split": "validation",
+      "category": "natural_swell",
+      "stratum": 0,
+      "tasks": 56
+    },
+    {
+      "split": "validation",
+      "category": "natural_swell",
+      "stratum": 1,
+      "tasks": 56
+    },
+    {
+      "split": "validation",
+      "category": "natural_swell",
+      "stratum": 2,
+      "tasks": 54
+    },
+    {
+      "split": "validation",
+      "category": "propagator",
+      "stratum": 0,
+      "tasks": 28
+    },
+    {
+      "split": "validation",
+      "category": "propagator",
+      "stratum": 1,
+      "tasks": 28
+    },
+    {
+      "split": "validation",
+      "category": "propagator",
+      "stratum": 2,
+      "tasks": 28
+    },
+    {
+      "split": "validation",
+      "category": "representation",
+      "stratum": 0,
+      "tasks": 28
+    },
+    {
+      "split": "validation",
+      "category": "representation",
+      "stratum": 1,
+      "tasks": 28
+    },
+    {
+      "split": "validation",
+      "category": "representation",
+      "stratum": 2,
+      "tasks": 28
+    }
+  ],
+  "natural_growth": [
+    {
+      "split": "test",
+      "operation": "tridiagonal_forward_elimination",
+      "tasks": 83,
+      "median_output_to_source_leaves": 4.695238095238095
+    },
+    {
+      "split": "test",
+      "operation": "tridiagonal_ldu_back_substitution",
+      "tasks": 83,
+      "median_output_to_source_leaves": 10.155844155844155
+    },
+    {
+      "split": "train",
+      "operation": "derivative_rational",
+      "tasks": 83,
+      "median_output_to_source_leaves": 8.268292682926829
+    },
+    {
+      "split": "train",
+      "operation": "hessian_entry",
+      "tasks": 83,
+      "median_output_to_source_leaves": 8.945454545454545
+    },
+    {
+      "split": "train",
+      "operation": "jacobian_entry",
+      "tasks": 83,
+      "median_output_to_source_leaves": 7.383561643835616
+    },
+    {
+      "split": "train",
+      "operation": "mixed_derivative",
+      "tasks": 83,
+      "median_output_to_source_leaves": 13.943396226415095
+    },
+    {
+      "split": "validation",
+      "operation": "series_coefficient",
+      "tasks": 166,
+      "median_output_to_source_leaves": 28.77777777777778
+    }
+  ],
+  "reference_checks": 915,
+  "coverage_review": "coverage_v2_review.json",
+  "scope": "construction provenance and exact/renaming family separation; original v1 freeze preserved",
+  "synthetic_only": true,
+  "extracted_research_inputs": 0,
+  "trained_models": 0,
+  "phase_B_gate_met": false,
+  "remaining": "real-input adapters/shortage audit and cold-cache Mathematica observations; no production or neural benefit claim"
+}

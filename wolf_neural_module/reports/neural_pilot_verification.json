@@ -1,0 +1,18 @@
+{
+  "schema": "neural-pilot-verification/1",
+  "report_sha256": "0ddfc4854f1fd5782850fe54b3310444cc4e233aa89a062f755e550fe362c269",
+  "source_hashes_match": true,
+  "module_tests_on": {
+    "passed": 333,
+    "skipped": 0
+  },
+  "module_tests_off": {
+    "passed": 311,
+    "skipped": 22
+  },
+  "learning_cases": 20,
+  "full_validation_backend_rankings": 96,
+  "resume_validation_examples": 32,
+  "existing_authored_generation_identities_unchanged": true,
+  "scope": "isolated 0.1.4 wheels; no new native build or concurrent-parent verification; no commits"
+}

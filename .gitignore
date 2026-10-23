@@ -1,5 +1,6 @@
 # Internal design documents: not published
 docs/
+!wolf_neural_module/docs/
 
 # Build and environment
 build/

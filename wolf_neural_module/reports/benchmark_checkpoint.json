@@ -1,0 +1,94 @@
+{
+  "schema": "benchmark-checkpoint/1",
+  "purpose": "synthetic_research_candidate",
+  "corpus_id": "6430f88a33c0babce0e536d2742cccff8f8f1528e61a66f8da29707f7143121c",
+  "integrity": {
+    "corpus_id": "6430f88a33c0babce0e536d2742cccff8f8f1528e61a66f8da29707f7143121c",
+    "passed": true,
+    "tasks": 2500,
+    "scope": "shard integrity and recorded identities; mathematical regeneration is in audit_corpus"
+  },
+  "freeze_manifest_sha256": "b89f92a2f796a117108db203e059f11c5f701ac6078342bffa681be343c0ef1e",
+  "config": {
+    "seed": 20261023,
+    "test": 500,
+    "train": 1500,
+    "validation": 500
+  },
+  "kernel_at_construction": {
+    "api_sha256": "1abcd627ee96e539cb7af8623f8ebf12779a64bb8e8a70459f62f3bd7ebf0f3a",
+    "binary_sha256": "c01148bcd0071907823e3a01545cd6d132b66b8f9087d9683bc7606a6a66f2d2",
+    "version": "0.1.0"
+  },
+  "source_sha256": {
+    "../contracts.py": "80df416e907b0b7a0f78006d9206427cf8a377f2ec88baff9cce883c64b06ab1",
+    "../kernel.py": "cbdac8da641b150929d080c5093ca6fc567748058a9824bff68ff9ecf8bdcb2f",
+    "../measures.py": "e64739627dcfaf92b63e228d6d5e81c0255a9651b09195ff5abbc42703ce93f1",
+    "../serialization.py": "6570e0721a11fdc09b7097ef8694feb241a99f9e52510eff03a006ae38c53c94",
+    "benchmark_corpus.py": "496a5d7e3b2c98cd2373badcbca420e518ebca3c5df550884fe5c4976c3c8003",
+    "benchmark_v1.py": "f516f781331f902ae4cb653af5f5ce5144886b50b31decb15658f1674a3d37a3",
+    "templates.py": "c8a7c25566355eba44bc65bbb2bcbaf611a652b94a72d1191c0e09cb493c9793"
+  },
+  "audit": {
+    "schema": "benchmark-corpus-audit/1",
+    "passed": true,
+    "tasks": 2500,
+    "families": 2420,
+    "split_counts": {
+      "train": 1500,
+      "validation": 500,
+      "test": 500
+    },
+    "stratum_counts": {
+      "0": 840,
+      "1": 840,
+      "2": 820
+    },
+    "template_counts": {
+      "cross_cancel": 84,
+      "disguised_zero": 84,
+      "separated_pair_cancel": 84,
+      "determinant_zero": 84,
+      "nested_disguised_one": 84,
+      "fraction_product_identity": 84,
+      "resolvent_identity": 83,
+      "reciprocal_relation": 83,
+      "shared_mass": 83,
+      "mixed_mass": 83,
+      "weighted_numerators": 83,
+      "repeated_propagator": 83,
+      "coupled_channels": 83,
+      "derivative_rational": 83,
+      "mixed_derivative": 83,
+      "jacobian_entry": 83,
+      "hessian_entry": 83,
+      "nested_fraction": 83,
+      "nested_horner": 84,
+      "block_collected": 84,
+      "content_monomial": 83,
+      "sparse_variable_order": 83,
+      "product_sum_switch": 83,
+      "series_parameter": 83,
+      "telescoping_chain": 84,
+      "barycentric_sum": 84,
+      "finite_difference": 83,
+      "symmetric_pair": 83,
+      "repeated_irreducible": 83,
+      "coprime_denominator_mix": 83
+    },
+    "cross_partition_overlap": 0,
+    "identity_digest": "82c580950868dea356ec07406b1f4187fb2440ad9475b23b49b5d6af8e8ef2e7",
+    "elapsed_seconds": 5.648699042038061,
+    "scope": "all stored inputs regenerated; exact Q-rational equivalence and all symbol renamings",
+    "benchmark_gate_met": false
+  },
+  "registry_sample_audit_passed": true,
+  "historical_draft_partition_violations": 16,
+  "scaling": "shared polynomial coordinate substitution; not an independent natural-swell source",
+  "held_out_coverage": "requires redesign/review of held-out cancellation and natural-swell constructions",
+  "baseline_table_scope": "12 development inputs / 120 checked and replayed observations; see stratum_engineering.json",
+  "cold_cache_mathematica_observations": 0,
+  "phase_B_gate_met": false,
+  "neural_benefit_claimed": false,
+  "full_roadmap_complete": false
+}

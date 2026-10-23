@@ -1,0 +1,42 @@
+"""Exact-kernel simplification research; no ML runtime is required."""
+
+from .contracts import Budget, Goal
+
+__version__ = "0.1.0.dev0"
+__all__ = ["Budget", "Goal", "simplify", "__version__"]
+
+
+def simplify(expr, *, goal=None, budget=None, strategy="b2", model=None, backend="auto"):
+    """Return the best checked form found by an explicitly selected search.
+
+    ``b0`` preserves the input, ``b1`` sweeps root operations, and ``b2``
+    explores subexpressions with best-first search. B3 uses PUCT and B4
+    enumerates the configured finite depth. Neural checkpoints are explicitly
+    selected engineering models; algebra and endpoint checks remain exact.
+    """
+    if strategy == "neural":
+        if model is None: raise ValueError("strategy='neural' requires a compatible checkpoint")
+        if backend not in {"auto", "python", "native"}:
+            raise ValueError("backend must be auto, python or native")
+        if backend == "native":
+            raise ValueError("native neural inference is not implemented; select auto or python")
+        from time import monotonic
+        started = monotonic()
+        from .learning.search import search
+        return search(expr, goal=goal or Goal(), budget=budget or Budget(), model=model, _started=started)
+    if model is not None:
+        raise ValueError("a checkpoint requires strategy='neural'")
+    if backend not in {"auto", "python", "native"}:
+        raise ValueError("backend must be auto, python or native")
+    from .search.native import available
+    if strategy == "b3":
+        if backend == "native" or (backend == "auto" and available()):
+            from .search.native import search
+        else:
+            from .search.mcts import search
+    elif backend == "native" or (backend == "auto" and available()):
+        from .search.native import search
+    else:
+        from .search.baselines import search
+
+    return search(expr, goal=goal or Goal(), budget=budget or Budget(), strategy=strategy)

@@ -1,0 +1,18 @@
+========================================================================
+2026-10-23T01:26:16.320Z
+-- kernel output --
+
+-- btl input (cleaned boxes) --
+TagBox[GridBox[{{"\"Wolfram version\"", "\"15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)\""}, {"\"Fixtures checked\"", "240"}, {"\"Passed\"", "240"}, {"\"All matched\"", "True"}}, GridBoxAlignment -> {"Columns" -> {{Left}}}, AutoDelete -> False, GridBoxFrame -> {"Columns" -> {{True}}, "Rows" -> {{True}}}, GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Grid"]
+-- btl output (latex) --
+\begin{array}{|c|c|}\hline\text{Wolfram version} & \text{15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)}\\\hline\text{Fixtures checked} & 240\\\hline\text{Passed} & 240\\\hline\text{All matched} & \mathrm{True}\\\hline\end{array}
+-- pageWidthEm: 80  lineBreak: no-change (fits in width)  opts: {"pageWidth":80,"pageWidthPx":0,"baseFontSizePx":16,"indentStep":2,"compact":false,"maxDelimDepth":2,"maxIterations":5,"maxRows":100} --
+========================================================================
+2026-10-23T11:26:18.462Z
+-- kernel output --
+
+-- btl input (cleaned boxes) --
+TagBox[GridBox[{{"\"Tasks\"", "20"}, {"\"Reference observations\"", "160"}, {"\"Module checks passed\"", "60"}, {"\"Unchecked returned reference results\"", "0"}, {"\"Report\"", "\"/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/benchmarks/g1-g3-smoke-v0/mathematica.json\""}}, GridBoxAlignment -> {"Columns" -> {{Left}}}, AutoDelete -> False, GridBoxFrame -> {"Columns" -> {{True}}, "Rows" -> {{True}}}, GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Grid"]
+-- btl output (latex) --
+\begin{array}{|c|c|}\hline\text{Tasks} & 20\\\hline\text{Reference observations} & 160\\\hline\text{Module checks passed} & 60\\\hline\text{Unchecked returned reference results} & 0\\\hline\text{Report} & \text{/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf\_neural\_module/benchmarks/g1-g3-smoke-v0/mathematica.json}\\\hline\end{array}
+-- pageWidthEm: 15  lineBreak: no-change (fits in width)  opts: {"pageWidth":15,"pageWidthPx":240,"baseFontSizePx":16,"indentStep":2,"compact":false,"maxDelimDepth":2,"maxIterations":5,"maxRows":100} --

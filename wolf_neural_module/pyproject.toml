@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wolfsymb-neural"
+version = "0.1.0.dev0"
+description = "Checked search over exact WolfSymb transformations"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{name = "Nikolay Gromov"}]
+dependencies = ["wolfsymb>=0.1.0,<0.2"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+inference = ["numpy==2.5.4"]
+mlx = ["numpy==2.5.4", "mlx==0.32.4; sys_platform == 'darwin' and platform_machine == 'arm64'"]
+
+[project.scripts]
+wsn = "wolfsymb_neural.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+wolfsymb_neural = ["eval/*.wl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

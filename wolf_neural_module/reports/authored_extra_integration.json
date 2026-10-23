@@ -1,0 +1,88 @@
+{
+  "schema": "authored-extra-integration/1",
+  "collection": "local/authored-extra-500-v1",
+  "audit": "reports/authored_extra_500.json",
+  "scope": "Read-only integrity and audit-count review; generation sources and data unchanged",
+  "sources": {
+    "src/wolfsymb_neural/data/authored_extra.py": "f6843684c90c469346e12f6214d4f0db3d0c11e4bce64845f8e8efcd5a107d3f",
+    "src/wolfsymb_neural/data/authored_extra_families.py": "fcb7ec57f1ecfc5cbbde5825f992cbe509ea3dbc11086bf51b5da04e4880c8fc",
+    "src/wolfsymb_neural/data/authored_extra_worker.py": "1100e0b22f8ec0c86d6032968a481adb363532cac38fa61973ca26230fd678fb",
+    "src/wolfsymb_neural/data/authored_extra_audit.py": "591a546663ce87945765f8f74ce97c8d3e43cbadd4db3c464911e58fac0fb10b"
+  },
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "1abcd627ee96e539cb7af8623f8ebf12779a64bb8e8a70459f62f3bd7ebf0f3a",
+    "binary_sha256": "c01148bcd0071907823e3a01545cd6d132b66b8f9087d9683bc7606a6a66f2d2"
+  },
+  "python": "3.14.6",
+  "artifacts": {
+    "local/authored-extra-500-v1/identity.json": "ebbb4d35a234ddbc3dbf792d203402df287e3046bfbc83eec4b2e0e99a79317b",
+    "local/authored-extra-500-v1/plan.json": "fb29b3d62f509bcff7bda707152c149883ebf578016d6dd9d9cb468a789f0474",
+    "local/authored-extra-500-v1/export/manifest.json": "07694ebade73a18d149012afff527d18bf6d1f5e5ca0714fe602e0c0408da486",
+    "local/authored-extra-500-v1/export/authored_extra_500.jsonl.gz": "0f3c4af0f8213d274a7076a508909bd7bfddf55bc50cd45d6854f47a4bd40623",
+    "reports/authored_extra_500.json": "19d454c46ddd5b191464f54cebaa2b85414d89f481e296351500f7cd3a33dfae",
+    "tests/test_authored_extra.py": "a104cc0e2fca8cc1ea03548ba440de743d63a219c588b52ccb7a66457e18b8bb"
+  },
+  "checks": {
+    "pinned_source_kernel_python_identity": true,
+    "identity_sha256": "562a9503eeb6bc2fa704fceebba0d3926c3a0b11fd4bc1fe760c78395337392f",
+    "compressed_export_sha256": "0f3c4af0f8213d274a7076a508909bd7bfddf55bc50cd45d6854f47a4bd40623",
+    "uncompressed_export_sha256": "c726095fc3fc4fbe9a78485d6c67443a1bf90c6cff6e8fc2af485b8458874119",
+    "export_checksums_match": true,
+    "all_500_row_checksums_valid": true,
+    "export_matches_slot_records": true,
+    "audit_counts_match_stored_rows": true,
+    "all_rows_unassigned_and_training_disabled": true,
+    "mathematical_check_statuses": "500 exact kernel and 500 independent eight-point passes in stored records; not a fresh mathematical regeneration"
+  },
+  "summary": {
+    "records": 500,
+    "families": 55,
+    "methods": {
+      "assistant_authored_literal": 27,
+      "procedural_instance": 473
+    },
+    "size_strata": {
+      "1000_10000": 100,
+      "100_299": 150,
+      "300_999": 150,
+      "control_under_100": 100
+    },
+    "reference_smaller": 412,
+    "normalized_identity_controls": 12,
+    "renaming_status": {
+      "computed": 299,
+      "unresolved_ResourceLimit": 3,
+      "unsupported_more_than_four_symbols": 198
+    }
+  },
+  "overlap": {
+    "exact_rational_keys": 390,
+    "records_matching_earlier_authored_exact_keys": 69,
+    "declared_ancestry_components": 26,
+    "complete_partition_components": "pending; mathematical-key and external-reservation links must be combined",
+    "garden_index_validated_with": "wolfsymb_neural.data.garden_index.load_index",
+    "garden_index_id": "957a020c138173d6749f5c64f05a080a5ef57ee5a1b5b5d32b909fbde186972c",
+    "garden_states_revalidated": 5111,
+    "garden_key_comparison_reproduced": true
+  },
+  "tests": [
+    {
+      "environment": "pinned research environment",
+      "command": "wolf_neural_module/local/venv/bin/python -m pytest -q wolf_neural_module/tests/test_authored_extra.py wolf_neural_module/tests/test_authored.py",
+      "passed": 96
+    },
+    {
+      "environment": "isolated 0.1.4 ON wheel",
+      "command": "PYTHONPATH=build-neural-wheel-inspect/goal14-on:wolf_neural_module/src wolf_neural_module/local/venv/bin/python -m pytest -q wolf_neural_module/tests/test_authored_extra.py wolf_neural_module/tests/test_authored.py wolf_neural_module/tests/test_partition_manifest.py",
+      "passed": 107
+    }
+  ],
+  "release": {
+    "split": "unassigned",
+    "training_admitted": 0,
+    "human_review": "pending",
+    "combined_partition_audit": "pending"
+  },
+  "changes": "reports/STATUS.md and this receipt only; no commits; native sources and existing data unchanged"
+}

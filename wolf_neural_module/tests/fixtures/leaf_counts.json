@@ -1,0 +1,1447 @@
+{
+  "schema": "leaf-count-fixtures/1",
+  "purpose": "evaluation_only",
+  "seed": 20261022,
+  "fixtures": [
+    {
+      "id": 0,
+      "input_core": "(+ (* 10 (^ y 2)) (* 11/6 x) z)",
+      "full_form": "Plus[Times[10, Power[y, 2]], Times[Rational[11, 6], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 1,
+      "input_core": "(^ (+ x y 4) 3)",
+      "full_form": "Power[Plus[x, y, 4], 3]",
+      "leaf_count": 6
+    },
+    {
+      "id": 2,
+      "input_core": "(+ (^ (+ x 9) -1) (^ (+ y 3) -1))",
+      "full_form": "Plus[Power[Plus[x, 9], -1], Power[Plus[y, 3], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 3,
+      "input_core": "(* (+ (^ x 6) -5) (^ (+ x 11) -1))",
+      "full_form": "Times[Plus[Power[x, 6], -5], Power[Plus[x, 11], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 4,
+      "input_core": "(+ (^ (+ x 4) -1) (^ (+ y 3) -1))",
+      "full_form": "Plus[Power[Plus[x, 4], -1], Power[Plus[y, 3], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 5,
+      "input_core": "(* (+ (^ x 6) -10) (^ (+ x 8) -1))",
+      "full_form": "Times[Plus[Power[x, 6], -10], Power[Plus[x, 8], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 6,
+      "input_core": "(* (^ (+ x 3) -1) (+ x y 6) (^ (+ y 10) -1))",
+      "full_form": "Times[Power[Plus[x, 3], -1], Plus[x, y, 6], Power[Plus[y, 10], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 7,
+      "input_core": "(* (^ (+ x 1) -1) (+ x y 1) (^ (+ y 3) -1))",
+      "full_form": "Times[Power[Plus[x, 1], -1], Plus[x, y, 1], Power[Plus[y, 3], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 8,
+      "input_core": "(* (^ (+ (^ y 3) 10) -1) (+ (^ x 2) (* 2 x) 2))",
+      "full_form": "Times[Power[Plus[Power[y, 3], 10], -1], Plus[Power[x, 2], Times[2, x], 2]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 9,
+      "input_core": "(+ (* 2 (^ x 6) (^ y 7)) (* 3 x z) 1/2)",
+      "full_form": "Plus[Times[2, Power[x, 6], Power[y, 7]], Times[3, x, z], Rational[1, 2]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 10,
+      "input_core": "(+ (* 8 (^ y 2)) (* 2/7 x) z)",
+      "full_form": "Plus[Times[8, Power[y, 2]], Times[Rational[2, 7], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 11,
+      "input_core": "(* (+ (^ x 2) -7) (^ (+ x 9) -1))",
+      "full_form": "Times[Plus[Power[x, 2], -7], Power[Plus[x, 9], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 12,
+      "input_core": "(+ (^ (+ x 6) -1) (^ (+ y 2) -1))",
+      "full_form": "Plus[Power[Plus[x, 6], -1], Power[Plus[y, 2], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 13,
+      "input_core": "(+ (^ (+ x 1) -1) (^ (+ y 2) -1))",
+      "full_form": "Plus[Power[Plus[x, 1], -1], Power[Plus[y, 2], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 14,
+      "input_core": "(^ (+ x (* 10 y) 8) 2)",
+      "full_form": "Power[Plus[x, Times[10, y], 8], 2]",
+      "leaf_count": 8
+    },
+    {
+      "id": 15,
+      "input_core": "(^ (+ x (* 6 y) 1) 5)",
+      "full_form": "Power[Plus[x, Times[6, y], 1], 5]",
+      "leaf_count": 8
+    },
+    {
+      "id": 16,
+      "input_core": "(+ (* 4 (^ y 2)) (* 8 x) z)",
+      "full_form": "Plus[Times[4, Power[y, 2]], Times[8, x], z]",
+      "leaf_count": 10
+    },
+    {
+      "id": 17,
+      "input_core": "(* (^ (+ (^ y 6) 9) -1) (+ (^ x 2) (* 5 x) 9))",
+      "full_form": "Times[Power[Plus[Power[y, 6], 9], -1], Plus[Power[x, 2], Times[5, x], 9]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 18,
+      "input_core": "(* (+ (^ x 2) -1) (^ (+ x 5) -1))",
+      "full_form": "Times[Plus[Power[x, 2], -1], Power[Plus[x, 5], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 19,
+      "input_core": "(^ (+ x y 5) 6)",
+      "full_form": "Power[Plus[x, y, 5], 6]",
+      "leaf_count": 6
+    },
+    {
+      "id": 20,
+      "input_core": "(* (^ (+ x y) 5) (+ x (* -1 z)))",
+      "full_form": "Times[Power[Plus[x, y], 5], Plus[x, Times[-1, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 21,
+      "input_core": "(+ (^ (+ x 7) -1) (^ (+ y 1) -1))",
+      "full_form": "Plus[Power[Plus[x, 7], -1], Power[Plus[y, 1], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 22,
+      "input_core": "(* (^ (+ x 11) -1) (+ x y 6) (^ (+ y 10) -1))",
+      "full_form": "Times[Power[Plus[x, 11], -1], Plus[x, y, 6], Power[Plus[y, 10], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 23,
+      "input_core": "(+ (* 5 (^ x 4) (^ y 5)) (* 11 x z) 1/5)",
+      "full_form": "Plus[Times[5, Power[x, 4], Power[y, 5]], Times[11, x, z], Rational[1, 5]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 24,
+      "input_core": "(+ (* 6 (^ y 2)) (* 9/10 x) z)",
+      "full_form": "Plus[Times[6, Power[y, 2]], Times[Rational[9, 10], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 25,
+      "input_core": "(* (^ (+ x y) 5) (+ x (* -3 z)))",
+      "full_form": "Times[Power[Plus[x, y], 5], Plus[x, Times[-3, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 26,
+      "input_core": "(^ (+ x (* 8 y) 3) 2)",
+      "full_form": "Power[Plus[x, Times[8, y], 3], 2]",
+      "leaf_count": 8
+    },
+    {
+      "id": 27,
+      "input_core": "(+ (^ (+ x 11) -1) (^ (+ y 8) -1))",
+      "full_form": "Plus[Power[Plus[x, 11], -1], Power[Plus[y, 8], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 28,
+      "input_core": "(+ (* 7 (^ y 2)) (* 1/4 x) z)",
+      "full_form": "Plus[Times[7, Power[y, 2]], Times[Rational[1, 4], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 29,
+      "input_core": "(^ (+ x (* 3 y) 8) 6)",
+      "full_form": "Power[Plus[x, Times[3, y], 8], 6]",
+      "leaf_count": 8
+    },
+    {
+      "id": 30,
+      "input_core": "(* (^ (+ (^ y 6) 9) -1) (+ (^ x 2) (* 10 x) 7))",
+      "full_form": "Times[Power[Plus[Power[y, 6], 9], -1], Plus[Power[x, 2], Times[10, x], 7]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 31,
+      "input_core": "(^ (+ x (* 2 y) 3) 4)",
+      "full_form": "Power[Plus[x, Times[2, y], 3], 4]",
+      "leaf_count": 8
+    },
+    {
+      "id": 32,
+      "input_core": "(^ (+ x (* 6 y) 2) 3)",
+      "full_form": "Power[Plus[x, Times[6, y], 2], 3]",
+      "leaf_count": 8
+    },
+    {
+      "id": 33,
+      "input_core": "(* (^ (+ x 6) -1) (+ x y 5) (^ (+ y 7) -1))",
+      "full_form": "Times[Power[Plus[x, 6], -1], Plus[x, y, 5], Power[Plus[y, 7], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 34,
+      "input_core": "(+ (* 10 (^ y 2)) (* 1/5 x) z)",
+      "full_form": "Plus[Times[10, Power[y, 2]], Times[Rational[1, 5], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 35,
+      "input_core": "(* (+ (^ x 5) -4) (^ (+ x 8) -1))",
+      "full_form": "Times[Plus[Power[x, 5], -4], Power[Plus[x, 8], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 36,
+      "input_core": "(+ (* 8 (^ y 2)) (* 1/2 x) z)",
+      "full_form": "Plus[Times[8, Power[y, 2]], Times[Rational[1, 2], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 37,
+      "input_core": "(+ (* 7 (^ x 3) (^ y 6)) (* 7 x z) 1/7)",
+      "full_form": "Plus[Times[7, Power[x, 3], Power[y, 6]], Times[7, x, z], Rational[1, 7]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 38,
+      "input_core": "(^ (+ x (* 6 y) 10) 2)",
+      "full_form": "Power[Plus[x, Times[6, y], 10], 2]",
+      "leaf_count": 8
+    },
+    {
+      "id": 39,
+      "input_core": "(+ (^ (+ x 2) -1) (^ (+ y 11) -1))",
+      "full_form": "Plus[Power[Plus[x, 2], -1], Power[Plus[y, 11], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 40,
+      "input_core": "(+ (^ y 2) (* 8/3 x) z)",
+      "full_form": "Plus[Power[y, 2], Times[Rational[8, 3], x], z]",
+      "leaf_count": 10
+    },
+    {
+      "id": 41,
+      "input_core": "(+ (* 8 (^ x 4) (^ y 7)) (* 8 x z) 1/8)",
+      "full_form": "Plus[Times[8, Power[x, 4], Power[y, 7]], Times[8, x, z], Rational[1, 8]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 42,
+      "input_core": "(+ (* 10 (^ y 2)) (* 6 x) z)",
+      "full_form": "Plus[Times[10, Power[y, 2]], Times[6, x], z]",
+      "leaf_count": 10
+    },
+    {
+      "id": 43,
+      "input_core": "(* (^ (+ x 4) -1) (+ x y 9) (^ (+ y 7) -1))",
+      "full_form": "Times[Power[Plus[x, 4], -1], Plus[x, y, 9], Power[Plus[y, 7], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 44,
+      "input_core": "(* (+ (^ x 6) -2) (^ (+ x 7) -1))",
+      "full_form": "Times[Plus[Power[x, 6], -2], Power[Plus[x, 7], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 45,
+      "input_core": "(* (^ (+ x 2) -1) (+ x y 3) (^ (+ y 2) -1))",
+      "full_form": "Times[Power[Plus[x, 2], -1], Plus[x, y, 3], Power[Plus[y, 2], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 46,
+      "input_core": "(* (^ (+ x y) 6) (+ x (* -1 z)))",
+      "full_form": "Times[Power[Plus[x, y], 6], Plus[x, Times[-1, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 47,
+      "input_core": "(+ (* 6 (^ y 2)) (* 3/10 x) z)",
+      "full_form": "Plus[Times[6, Power[y, 2]], Times[Rational[3, 10], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 48,
+      "input_core": "(* (^ (+ (^ y 6) 11) -1) (+ (^ x 2) (* 9 x) 5))",
+      "full_form": "Times[Power[Plus[Power[y, 6], 11], -1], Plus[Power[x, 2], Times[9, x], 5]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 49,
+      "input_core": "(* (^ (+ (^ y 4) 3) -1) (+ (^ x 2) (* 4 x) 5))",
+      "full_form": "Times[Power[Plus[Power[y, 4], 3], -1], Plus[Power[x, 2], Times[4, x], 5]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 50,
+      "input_core": "(+ (* 2 (^ y 2)) (* 6/11 x) z)",
+      "full_form": "Plus[Times[2, Power[y, 2]], Times[Rational[6, 11], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 51,
+      "input_core": "(* (^ (+ x 10) -1) (+ x y 7) (^ (+ y 3) -1))",
+      "full_form": "Times[Power[Plus[x, 10], -1], Plus[x, y, 7], Power[Plus[y, 3], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 52,
+      "input_core": "(+ (^ (+ x 6) -1) (^ (+ y 7) -1))",
+      "full_form": "Plus[Power[Plus[x, 6], -1], Power[Plus[y, 7], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 53,
+      "input_core": "(* (+ (^ x 2) x 4) (^ (+ (^ y 2) 11) -1))",
+      "full_form": "Times[Plus[Power[x, 2], x, 4], Power[Plus[Power[y, 2], 11], -1]]",
+      "leaf_count": 14
+    },
+    {
+      "id": 54,
+      "input_core": "(+ (* 8 (^ y 2)) (* 7/6 x) z)",
+      "full_form": "Plus[Times[8, Power[y, 2]], Times[Rational[7, 6], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 55,
+      "input_core": "(* (^ (+ x 10) -1) (+ x y 6) (^ (+ y 4) -1))",
+      "full_form": "Times[Power[Plus[x, 10], -1], Plus[x, y, 6], Power[Plus[y, 4], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 56,
+      "input_core": "(* (+ (^ x 4) -2) (^ (+ x 10) -1))",
+      "full_form": "Times[Plus[Power[x, 4], -2], Power[Plus[x, 10], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 57,
+      "input_core": "(* (^ (+ x 10) -1) (+ x y 11) (^ (+ y 11) -1))",
+      "full_form": "Times[Power[Plus[x, 10], -1], Plus[x, y, 11], Power[Plus[y, 11], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 58,
+      "input_core": "(* (+ (^ x 2) x 5) (^ (+ (^ y 2) 5) -1))",
+      "full_form": "Times[Plus[Power[x, 2], x, 5], Power[Plus[Power[y, 2], 5], -1]]",
+      "leaf_count": 14
+    },
+    {
+      "id": 59,
+      "input_core": "(+ (* 9 (^ x 5) y) (* 5 x z) 1/9)",
+      "full_form": "Plus[Times[9, Power[x, 5], y], Times[5, x, z], Rational[1, 9]]",
+      "leaf_count": 14
+    },
+    {
+      "id": 60,
+      "input_core": "(+ (* 5 (^ y 2)) (* 5 x) z)",
+      "full_form": "Plus[Times[5, Power[y, 2]], Times[5, x], z]",
+      "leaf_count": 10
+    },
+    {
+      "id": 61,
+      "input_core": "(+ (* 11 (^ y 2)) x z)",
+      "full_form": "Plus[Times[11, Power[y, 2]], x, z]",
+      "leaf_count": 8
+    },
+    {
+      "id": 62,
+      "input_core": "(* (^ (+ x y) 4) (+ x (* -3 z)))",
+      "full_form": "Times[Power[Plus[x, y], 4], Plus[x, Times[-3, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 63,
+      "input_core": "(+ (* 5 (^ y 2)) (* 2/5 x) z)",
+      "full_form": "Plus[Times[5, Power[y, 2]], Times[Rational[2, 5], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 64,
+      "input_core": "(* (+ (^ x 2) (* 9 x) 4) (^ (+ (^ y 2) 7) -1))",
+      "full_form": "Times[Plus[Power[x, 2], Times[9, x], 4], Power[Plus[Power[y, 2], 7], -1]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 65,
+      "input_core": "(* (^ (+ x 6) -1) (+ x y 2) (^ (+ y 1) -1))",
+      "full_form": "Times[Power[Plus[x, 6], -1], Plus[x, y, 2], Power[Plus[y, 1], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 66,
+      "input_core": "(* (^ (+ (^ y 4) 6) -1) (+ (^ x 2) (* 5 x) 3))",
+      "full_form": "Times[Power[Plus[Power[y, 4], 6], -1], Plus[Power[x, 2], Times[5, x], 3]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 67,
+      "input_core": "(* (^ (+ x 1) -1) (+ x y 9) (^ (+ y 6) -1))",
+      "full_form": "Times[Power[Plus[x, 1], -1], Plus[x, y, 9], Power[Plus[y, 6], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 68,
+      "input_core": "(* (^ (+ x y) 3) (+ x (* -1 z)))",
+      "full_form": "Times[Power[Plus[x, y], 3], Plus[x, Times[-1, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 69,
+      "input_core": "(* (^ (+ (^ y 3) 6) -1) (+ (^ x 2) (* 11 x) 6))",
+      "full_form": "Times[Power[Plus[Power[y, 3], 6], -1], Plus[Power[x, 2], Times[11, x], 6]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 70,
+      "input_core": "(* (^ (+ x y) 6) (+ x (* -2 z)))",
+      "full_form": "Times[Power[Plus[x, y], 6], Plus[x, Times[-2, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 71,
+      "input_core": "(^ (+ x (* 4 y) 2) 6)",
+      "full_form": "Power[Plus[x, Times[4, y], 2], 6]",
+      "leaf_count": 8
+    },
+    {
+      "id": 72,
+      "input_core": "(* (+ (^ x 2) (* 4 x) 7) (^ (+ (^ y 2) 2) -1))",
+      "full_form": "Times[Plus[Power[x, 2], Times[4, x], 7], Power[Plus[Power[y, 2], 2], -1]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 73,
+      "input_core": "(* (^ (+ x 2) -1) (+ x y 3) (^ (+ y 1) -1))",
+      "full_form": "Times[Power[Plus[x, 2], -1], Plus[x, y, 3], Power[Plus[y, 1], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 74,
+      "input_core": "(^ (+ x (* 7 y) 1) 2)",
+      "full_form": "Power[Plus[x, Times[7, y], 1], 2]",
+      "leaf_count": 8
+    },
+    {
+      "id": 75,
+      "input_core": "(+ (* 7 (^ y 2)) x z)",
+      "full_form": "Plus[Times[7, Power[y, 2]], x, z]",
+      "leaf_count": 8
+    },
+    {
+      "id": 76,
+      "input_core": "(* (^ (+ x 10) -1) (+ x y 5) (^ (+ y 4) -1))",
+      "full_form": "Times[Power[Plus[x, 10], -1], Plus[x, y, 5], Power[Plus[y, 4], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 77,
+      "input_core": "(+ (* 10 (^ x 6) (^ y 10)) (* 10 x z) 1/10)",
+      "full_form": "Plus[Times[10, Power[x, 6], Power[y, 10]], Times[10, x, z], Rational[1, 10]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 78,
+      "input_core": "(* (^ (+ x y) 5) (+ x (* -9 z)))",
+      "full_form": "Times[Power[Plus[x, y], 5], Plus[x, Times[-9, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 79,
+      "input_core": "(^ (+ x (* 8 y) 1) 2)",
+      "full_form": "Power[Plus[x, Times[8, y], 1], 2]",
+      "leaf_count": 8
+    },
+    {
+      "id": 80,
+      "input_core": "(* (+ (^ x 3) -3) (^ (+ x 2) -1))",
+      "full_form": "Times[Plus[Power[x, 3], -3], Power[Plus[x, 2], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 81,
+      "input_core": "(* (^ (+ x y) 2) (+ x (* -1 z)))",
+      "full_form": "Times[Power[Plus[x, y], 2], Plus[x, Times[-1, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 82,
+      "input_core": "(* (^ (+ (^ y 3) 10) -1) (+ (^ x 2) (* 5 x) 1))",
+      "full_form": "Times[Power[Plus[Power[y, 3], 10], -1], Plus[Power[x, 2], Times[5, x], 1]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 83,
+      "input_core": "(* (^ (+ x 2) -1) (+ x y 5) (^ (+ y 11) -1))",
+      "full_form": "Times[Power[Plus[x, 2], -1], Plus[x, y, 5], Power[Plus[y, 11], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 84,
+      "input_core": "(* (^ (+ (^ y 5) 3) -1) (+ (^ x 2) (* 3 x) 8))",
+      "full_form": "Times[Power[Plus[Power[y, 5], 3], -1], Plus[Power[x, 2], Times[3, x], 8]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 85,
+      "input_core": "(* (+ (^ x 6) -3) (^ (+ x 2) -1))",
+      "full_form": "Times[Plus[Power[x, 6], -3], Power[Plus[x, 2], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 86,
+      "input_core": "(+ (* 3 (^ x 2) (^ y 4)) (* 11 x z) 1/3)",
+      "full_form": "Plus[Times[3, Power[x, 2], Power[y, 4]], Times[11, x, z], Rational[1, 3]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 87,
+      "input_core": "(+ (* 3 (^ y 2)) (* 1/5 x) z)",
+      "full_form": "Plus[Times[3, Power[y, 2]], Times[Rational[1, 5], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 88,
+      "input_core": "(* (^ (+ x 2) -1) (+ x y 1) (^ (+ y 4) -1))",
+      "full_form": "Times[Power[Plus[x, 2], -1], Plus[x, y, 1], Power[Plus[y, 4], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 89,
+      "input_core": "(+ (* 2 (^ x 3) (^ y 3)) (* x z) 1/2)",
+      "full_form": "Plus[Times[2, Power[x, 3], Power[y, 3]], Times[x, z], Rational[1, 2]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 90,
+      "input_core": "(+ (^ (+ x 5) -1) (^ (+ y 10) -1))",
+      "full_form": "Plus[Power[Plus[x, 5], -1], Power[Plus[y, 10], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 91,
+      "input_core": "(+ (* 4 (^ y 2)) (* 4/9 x) z)",
+      "full_form": "Plus[Times[4, Power[y, 2]], Times[Rational[4, 9], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 92,
+      "input_core": "(^ (+ x (* 3 y) 5) 2)",
+      "full_form": "Power[Plus[x, Times[3, y], 5], 2]",
+      "leaf_count": 8
+    },
+    {
+      "id": 93,
+      "input_core": "(+ (^ (+ x 7) -1) (^ (+ y 5) -1))",
+      "full_form": "Plus[Power[Plus[x, 7], -1], Power[Plus[y, 5], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 94,
+      "input_core": "(+ (* 5 (^ y 2)) (* 11/6 x) z)",
+      "full_form": "Plus[Times[5, Power[y, 2]], Times[Rational[11, 6], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 95,
+      "input_core": "(+ (* 9 (^ x 2) (^ y 9)) (* x z) 1/9)",
+      "full_form": "Plus[Times[9, Power[x, 2], Power[y, 9]], Times[x, z], Rational[1, 9]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 96,
+      "input_core": "(* (^ (+ x 4) -1) (+ x y 5) (^ (+ y 9) -1))",
+      "full_form": "Times[Power[Plus[x, 4], -1], Plus[x, y, 5], Power[Plus[y, 9], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 97,
+      "input_core": "(+ (* 11 (^ y 2)) (* 8/3 x) z)",
+      "full_form": "Plus[Times[11, Power[y, 2]], Times[Rational[8, 3], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 98,
+      "input_core": "(* (+ (^ x 2) (* 5 x) 3) (^ (+ (^ y 2) 8) -1))",
+      "full_form": "Times[Plus[Power[x, 2], Times[5, x], 3], Power[Plus[Power[y, 2], 8], -1]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 99,
+      "input_core": "(* (^ (+ (^ y 4) 7) -1) (+ (^ x 2) (* 8 x) 6))",
+      "full_form": "Times[Power[Plus[Power[y, 4], 7], -1], Plus[Power[x, 2], Times[8, x], 6]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 100,
+      "input_core": "(* (+ (^ x 4) -11) (^ (+ x 11) -1))",
+      "full_form": "Times[Plus[Power[x, 4], -11], Power[Plus[x, 11], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 101,
+      "input_core": "(+ (^ (+ x 4) -1) (^ (+ y 10) -1))",
+      "full_form": "Plus[Power[Plus[x, 4], -1], Power[Plus[y, 10], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 102,
+      "input_core": "(* (+ (^ x 2) -7) (^ (+ x 7) -1))",
+      "full_form": "Times[Plus[Power[x, 2], -7], Power[Plus[x, 7], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 103,
+      "input_core": "(+ (^ (+ x 2) -1) (^ (+ y 7) -1))",
+      "full_form": "Plus[Power[Plus[x, 2], -1], Power[Plus[y, 7], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 104,
+      "input_core": "(+ (^ (+ x 5) -1) (^ (+ y 2) -1))",
+      "full_form": "Plus[Power[Plus[x, 5], -1], Power[Plus[y, 2], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 105,
+      "input_core": "(^ (+ x (* 2 y) 3) 6)",
+      "full_form": "Power[Plus[x, Times[2, y], 3], 6]",
+      "leaf_count": 8
+    },
+    {
+      "id": 106,
+      "input_core": "(* (^ (+ x y) 6) (+ x (* -10 z)))",
+      "full_form": "Times[Power[Plus[x, y], 6], Plus[x, Times[-10, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 107,
+      "input_core": "(* (^ (+ x y) 5) (+ x (* -5 z)))",
+      "full_form": "Times[Power[Plus[x, y], 5], Plus[x, Times[-5, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 108,
+      "input_core": "(^ (+ x (* 7 y) 9) 3)",
+      "full_form": "Power[Plus[x, Times[7, y], 9], 3]",
+      "leaf_count": 8
+    },
+    {
+      "id": 109,
+      "input_core": "(+ (^ (+ x 10) -1) (^ (+ y 3) -1))",
+      "full_form": "Plus[Power[Plus[x, 10], -1], Power[Plus[y, 3], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 110,
+      "input_core": "(+ (* 11 (^ x 4) (^ y 10)) (* 5 x z) 1/11)",
+      "full_form": "Plus[Times[11, Power[x, 4], Power[y, 10]], Times[5, x, z], Rational[1, 11]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 111,
+      "input_core": "(* (^ (+ x 1) -1) (+ x y 4) (^ (+ y 4) -1))",
+      "full_form": "Times[Power[Plus[x, 1], -1], Plus[x, y, 4], Power[Plus[y, 4], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 112,
+      "input_core": "(* (^ (+ x y) 6) (+ x (* -4 z)))",
+      "full_form": "Times[Power[Plus[x, y], 6], Plus[x, Times[-4, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 113,
+      "input_core": "(+ (* 7 (^ x 2) (^ y 10)) (* 7 x z) 1/7)",
+      "full_form": "Plus[Times[7, Power[x, 2], Power[y, 10]], Times[7, x, z], Rational[1, 7]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 114,
+      "input_core": "(* (^ (+ x 9) -1) (+ x y 4) (^ (+ y 7) -1))",
+      "full_form": "Times[Power[Plus[x, 9], -1], Plus[x, y, 4], Power[Plus[y, 7], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 115,
+      "input_core": "(^ (+ x (* 7 y) 4) 5)",
+      "full_form": "Power[Plus[x, Times[7, y], 4], 5]",
+      "leaf_count": 8
+    },
+    {
+      "id": 116,
+      "input_core": "(* (+ (^ x 4) -4) (^ (+ x 11) -1))",
+      "full_form": "Times[Plus[Power[x, 4], -4], Power[Plus[x, 11], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 117,
+      "input_core": "(* (^ (+ x 4) -1) (+ x y 8) (^ (+ y 9) -1))",
+      "full_form": "Times[Power[Plus[x, 4], -1], Plus[x, y, 8], Power[Plus[y, 9], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 118,
+      "input_core": "(* (^ (+ x y) 4) (+ x (* -1 z)))",
+      "full_form": "Times[Power[Plus[x, y], 4], Plus[x, Times[-1, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 119,
+      "input_core": "(+ (^ (+ x 10) -1) (^ (+ y 6) -1))",
+      "full_form": "Plus[Power[Plus[x, 10], -1], Power[Plus[y, 6], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 120,
+      "input_core": "(+ (* 10 (^ y 2)) (* 5/8 x) z)",
+      "full_form": "Plus[Times[10, Power[y, 2]], Times[Rational[5, 8], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 121,
+      "input_core": "(* (^ (+ x y) 3) (+ x (* -11 z)))",
+      "full_form": "Times[Power[Plus[x, y], 3], Plus[x, Times[-11, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 122,
+      "input_core": "(+ (* 3 (^ y 2)) (* 11/4 x) z)",
+      "full_form": "Plus[Times[3, Power[y, 2]], Times[Rational[11, 4], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 123,
+      "input_core": "(* (+ (^ x 3) -11) (^ (+ x 10) -1))",
+      "full_form": "Times[Plus[Power[x, 3], -11], Power[Plus[x, 10], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 124,
+      "input_core": "(* (+ (^ x 4) -5) (^ (+ x 10) -1))",
+      "full_form": "Times[Plus[Power[x, 4], -5], Power[Plus[x, 10], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 125,
+      "input_core": "(+ (* 2 (^ x 3) (^ y 4)) (* 10 x z) 1/2)",
+      "full_form": "Plus[Times[2, Power[x, 3], Power[y, 4]], Times[10, x, z], Rational[1, 2]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 126,
+      "input_core": "(+ (* 8 (^ y 2)) x z)",
+      "full_form": "Plus[Times[8, Power[y, 2]], x, z]",
+      "leaf_count": 8
+    },
+    {
+      "id": 127,
+      "input_core": "(* (+ (^ x 6) -9) (^ (+ x 5) -1))",
+      "full_form": "Times[Plus[Power[x, 6], -9], Power[Plus[x, 5], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 128,
+      "input_core": "(* (+ (^ x 2) x 11) (^ (+ (^ y 2) 10) -1))",
+      "full_form": "Times[Plus[Power[x, 2], x, 11], Power[Plus[Power[y, 2], 10], -1]]",
+      "leaf_count": 14
+    },
+    {
+      "id": 129,
+      "input_core": "(+ (^ (+ x 1) -1) (^ (+ y 4) -1))",
+      "full_form": "Plus[Power[Plus[x, 1], -1], Power[Plus[y, 4], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 130,
+      "input_core": "(* (+ (^ x 2) -2) (^ (+ x 10) -1))",
+      "full_form": "Times[Plus[Power[x, 2], -2], Power[Plus[x, 10], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 131,
+      "input_core": "(+ (^ (+ x 5) -1) (^ (+ y 5) -1))",
+      "full_form": "Plus[Power[Plus[x, 5], -1], Power[Plus[y, 5], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 132,
+      "input_core": "(* (+ (^ x 5) -2) (^ (+ x 10) -1))",
+      "full_form": "Times[Plus[Power[x, 5], -2], Power[Plus[x, 10], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 133,
+      "input_core": "(^ (+ x (* 5 y) 2) 6)",
+      "full_form": "Power[Plus[x, Times[5, y], 2], 6]",
+      "leaf_count": 8
+    },
+    {
+      "id": 134,
+      "input_core": "(^ (+ x (* 4 y) 1) 5)",
+      "full_form": "Power[Plus[x, Times[4, y], 1], 5]",
+      "leaf_count": 8
+    },
+    {
+      "id": 135,
+      "input_core": "(^ (+ x (* 10 y) 8) 3)",
+      "full_form": "Power[Plus[x, Times[10, y], 8], 3]",
+      "leaf_count": 8
+    },
+    {
+      "id": 136,
+      "input_core": "(* (+ (^ x 5) -8) (^ (+ x 8) -1))",
+      "full_form": "Times[Plus[Power[x, 5], -8], Power[Plus[x, 8], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 137,
+      "input_core": "(* (+ (^ x 4) -4) (^ (+ x 5) -1))",
+      "full_form": "Times[Plus[Power[x, 4], -4], Power[Plus[x, 5], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 138,
+      "input_core": "(+ (* 6 (^ y 2)) x z)",
+      "full_form": "Plus[Times[6, Power[y, 2]], x, z]",
+      "leaf_count": 8
+    },
+    {
+      "id": 139,
+      "input_core": "(* (^ (+ x y) 4) (+ x (* -2 z)))",
+      "full_form": "Times[Power[Plus[x, y], 4], Plus[x, Times[-2, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 140,
+      "input_core": "(^ (+ x (* 7 y) 7) 3)",
+      "full_form": "Power[Plus[x, Times[7, y], 7], 3]",
+      "leaf_count": 8
+    },
+    {
+      "id": 141,
+      "input_core": "(+ (^ (+ x 1) -1) (^ (+ y 8) -1))",
+      "full_form": "Plus[Power[Plus[x, 1], -1], Power[Plus[y, 8], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 142,
+      "input_core": "(+ (^ (+ x 10) -1) (^ (+ y 5) -1))",
+      "full_form": "Plus[Power[Plus[x, 10], -1], Power[Plus[y, 5], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 143,
+      "input_core": "(+ (* 4 (^ y 2)) (* 3/4 x) z)",
+      "full_form": "Plus[Times[4, Power[y, 2]], Times[Rational[3, 4], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 144,
+      "input_core": "(* (+ (^ x 3) -1) (^ (+ x 10) -1))",
+      "full_form": "Times[Plus[Power[x, 3], -1], Power[Plus[x, 10], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 145,
+      "input_core": "(+ (^ (+ x 9) -1) (^ (+ y 7) -1))",
+      "full_form": "Plus[Power[Plus[x, 9], -1], Power[Plus[y, 7], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 146,
+      "input_core": "(* (^ (+ x 8) -1) (+ x y 4) (^ (+ y 5) -1))",
+      "full_form": "Times[Power[Plus[x, 8], -1], Plus[x, y, 4], Power[Plus[y, 5], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 147,
+      "input_core": "(* (^ (+ x 1) -1) (+ x y 3) (^ (+ y 2) -1))",
+      "full_form": "Times[Power[Plus[x, 1], -1], Plus[x, y, 3], Power[Plus[y, 2], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 148,
+      "input_core": "(+ (* 10 (^ y 2)) (* 2 x) z)",
+      "full_form": "Plus[Times[10, Power[y, 2]], Times[2, x], z]",
+      "leaf_count": 10
+    },
+    {
+      "id": 149,
+      "input_core": "(* (+ (^ x 6) -7) (^ (+ x 10) -1))",
+      "full_form": "Times[Plus[Power[x, 6], -7], Power[Plus[x, 10], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 150,
+      "input_core": "(^ (+ x (* 2 y) 11) 3)",
+      "full_form": "Power[Plus[x, Times[2, y], 11], 3]",
+      "leaf_count": 8
+    },
+    {
+      "id": 151,
+      "input_core": "(+ (* (^ x 5) (^ y 2)) (* 8 x z) 1)",
+      "full_form": "Plus[Times[Power[x, 5], Power[y, 2]], Times[8, x, z], 1]",
+      "leaf_count": 13
+    },
+    {
+      "id": 152,
+      "input_core": "(+ (* 3 (^ x 2) (^ y 5)) (* 8 x z) 1/3)",
+      "full_form": "Plus[Times[3, Power[x, 2], Power[y, 5]], Times[8, x, z], Rational[1, 3]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 153,
+      "input_core": "(* (^ (+ x y) 6) (+ x (* -6 z)))",
+      "full_form": "Times[Power[Plus[x, y], 6], Plus[x, Times[-6, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 154,
+      "input_core": "(+ (^ (+ x 4) -1) (^ (+ y 8) -1))",
+      "full_form": "Plus[Power[Plus[x, 4], -1], Power[Plus[y, 8], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 155,
+      "input_core": "(^ (+ x (* 5 y) 8) 6)",
+      "full_form": "Power[Plus[x, Times[5, y], 8], 6]",
+      "leaf_count": 8
+    },
+    {
+      "id": 156,
+      "input_core": "(+ (* 4 (^ y 2)) (* 1/2 x) z)",
+      "full_form": "Plus[Times[4, Power[y, 2]], Times[Rational[1, 2], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 157,
+      "input_core": "(+ (* 2 (^ y 2)) (* 1/5 x) z)",
+      "full_form": "Plus[Times[2, Power[y, 2]], Times[Rational[1, 5], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 158,
+      "input_core": "(+ (^ (+ x 4) -1) (^ (+ y 7) -1))",
+      "full_form": "Plus[Power[Plus[x, 4], -1], Power[Plus[y, 7], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 159,
+      "input_core": "(* (^ (+ (^ y 6) 1) -1) (+ (^ x 2) (* 8 x) 1))",
+      "full_form": "Times[Power[Plus[Power[y, 6], 1], -1], Plus[Power[x, 2], Times[8, x], 1]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 160,
+      "input_core": "(+ (^ (+ x 8) -1) (^ (+ y 9) -1))",
+      "full_form": "Plus[Power[Plus[x, 8], -1], Power[Plus[y, 9], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 161,
+      "input_core": "(* (^ (+ x 3) -1) (+ x y 5) (^ (+ y 3) -1))",
+      "full_form": "Times[Power[Plus[x, 3], -1], Plus[x, y, 5], Power[Plus[y, 3], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 162,
+      "input_core": "(* (+ (^ x 3) -8) (^ (+ x 5) -1))",
+      "full_form": "Times[Plus[Power[x, 3], -8], Power[Plus[x, 5], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 163,
+      "input_core": "(* (^ (+ x y) 2) (+ x (* -3 z)))",
+      "full_form": "Times[Power[Plus[x, y], 2], Plus[x, Times[-3, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 164,
+      "input_core": "(* (+ (^ x 3) -1) (^ (+ x 11) -1))",
+      "full_form": "Times[Plus[Power[x, 3], -1], Power[Plus[x, 11], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 165,
+      "input_core": "(+ (* 5 (^ x 2) (^ y 8)) (* 11 x z) 1/5)",
+      "full_form": "Plus[Times[5, Power[x, 2], Power[y, 8]], Times[11, x, z], Rational[1, 5]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 166,
+      "input_core": "(+ (* 4 (^ x 6) y) (* 11 x z) 1/4)",
+      "full_form": "Plus[Times[4, Power[x, 6], y], Times[11, x, z], Rational[1, 4]]",
+      "leaf_count": 14
+    },
+    {
+      "id": 167,
+      "input_core": "(+ (^ (+ x 11) -1) (^ (+ y 4) -1))",
+      "full_form": "Plus[Power[Plus[x, 11], -1], Power[Plus[y, 4], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 168,
+      "input_core": "(+ (* 9 (^ y 2)) (* 11/5 x) z)",
+      "full_form": "Plus[Times[9, Power[y, 2]], Times[Rational[11, 5], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 169,
+      "input_core": "(+ (* 7 (^ x 3) (^ y 3)) (* 4 x z) 1/7)",
+      "full_form": "Plus[Times[7, Power[x, 3], Power[y, 3]], Times[4, x, z], Rational[1, 7]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 170,
+      "input_core": "(^ (+ x y 8) 2)",
+      "full_form": "Power[Plus[x, y, 8], 2]",
+      "leaf_count": 6
+    },
+    {
+      "id": 171,
+      "input_core": "(* (^ (+ x 7) -1) (+ x y 9) (^ (+ y 5) -1))",
+      "full_form": "Times[Power[Plus[x, 7], -1], Plus[x, y, 9], Power[Plus[y, 5], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 172,
+      "input_core": "(^ (+ x (* 6 y) 11) 3)",
+      "full_form": "Power[Plus[x, Times[6, y], 11], 3]",
+      "leaf_count": 8
+    },
+    {
+      "id": 173,
+      "input_core": "(+ (* 2 (^ x 5) y) (* 11 x z) 1/2)",
+      "full_form": "Plus[Times[2, Power[x, 5], y], Times[11, x, z], Rational[1, 2]]",
+      "leaf_count": 14
+    },
+    {
+      "id": 174,
+      "input_core": "(* (^ (+ (^ y 4) 2) -1) (+ (^ x 2) (* 11 x) 8))",
+      "full_form": "Times[Power[Plus[Power[y, 4], 2], -1], Plus[Power[x, 2], Times[11, x], 8]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 175,
+      "input_core": "(^ (+ x (* 2 y) 7) 3)",
+      "full_form": "Power[Plus[x, Times[2, y], 7], 3]",
+      "leaf_count": 8
+    },
+    {
+      "id": 176,
+      "input_core": "(* (^ (+ x 7) -1) (+ x y 9) (^ (+ y 3) -1))",
+      "full_form": "Times[Power[Plus[x, 7], -1], Plus[x, y, 9], Power[Plus[y, 3], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 177,
+      "input_core": "(^ (+ x y 11) 3)",
+      "full_form": "Power[Plus[x, y, 11], 3]",
+      "leaf_count": 6
+    },
+    {
+      "id": 178,
+      "input_core": "(+ (* 5 (^ x 4) (^ y 7)) (* 10 x z) 1/5)",
+      "full_form": "Plus[Times[5, Power[x, 4], Power[y, 7]], Times[10, x, z], Rational[1, 5]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 179,
+      "input_core": "(* (^ (+ (^ y 5) 8) -1) (+ (^ x 2) (* 3 x) 11))",
+      "full_form": "Times[Power[Plus[Power[y, 5], 8], -1], Plus[Power[x, 2], Times[3, x], 11]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 180,
+      "input_core": "(+ (* 2 (^ y 2)) (* 7/2 x) z)",
+      "full_form": "Plus[Times[2, Power[y, 2]], Times[Rational[7, 2], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 181,
+      "input_core": "(* (^ (+ x 10) -1) (+ x y 6) (^ (+ y 10) -1))",
+      "full_form": "Times[Power[Plus[x, 10], -1], Plus[x, y, 6], Power[Plus[y, 10], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 182,
+      "input_core": "(+ (* 7 (^ y 2)) (* 7/4 x) z)",
+      "full_form": "Plus[Times[7, Power[y, 2]], Times[Rational[7, 4], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 183,
+      "input_core": "(* (^ (+ x 2) -1) (+ x y 8) (^ (+ y 10) -1))",
+      "full_form": "Times[Power[Plus[x, 2], -1], Plus[x, y, 8], Power[Plus[y, 10], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 184,
+      "input_core": "(+ (* (^ x 6) (^ y 8)) (* 7 x z) 1)",
+      "full_form": "Plus[Times[Power[x, 6], Power[y, 8]], Times[7, x, z], 1]",
+      "leaf_count": 13
+    },
+    {
+      "id": 185,
+      "input_core": "(+ (* 6 (^ y 2)) (* 2 x) z)",
+      "full_form": "Plus[Times[6, Power[y, 2]], Times[2, x], z]",
+      "leaf_count": 10
+    },
+    {
+      "id": 186,
+      "input_core": "(* (^ (+ x 11) -1) (+ x y 9) (^ (+ y 2) -1))",
+      "full_form": "Times[Power[Plus[x, 11], -1], Plus[x, y, 9], Power[Plus[y, 2], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 187,
+      "input_core": "(* (^ (+ x 8) -1) (+ x y 4) (^ (+ y 6) -1))",
+      "full_form": "Times[Power[Plus[x, 8], -1], Plus[x, y, 4], Power[Plus[y, 6], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 188,
+      "input_core": "(+ (* 7 (^ x 6) (^ y 5)) (* 4 x z) 1/7)",
+      "full_form": "Plus[Times[7, Power[x, 6], Power[y, 5]], Times[4, x, z], Rational[1, 7]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 189,
+      "input_core": "(* (+ (^ x 2) -9) (^ (+ x 3) -1))",
+      "full_form": "Times[Plus[Power[x, 2], -9], Power[Plus[x, 3], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 190,
+      "input_core": "(^ (+ x (* 4 y) 10) 4)",
+      "full_form": "Power[Plus[x, Times[4, y], 10], 4]",
+      "leaf_count": 8
+    },
+    {
+      "id": 191,
+      "input_core": "(* (^ (+ (^ y 6) 11) -1) (+ (^ x 2) (* 2 x) 10))",
+      "full_form": "Times[Power[Plus[Power[y, 6], 11], -1], Plus[Power[x, 2], Times[2, x], 10]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 192,
+      "input_core": "(+ (* 6 (^ x 6) (^ y 11)) (* 6 x z) 1/6)",
+      "full_form": "Plus[Times[6, Power[x, 6], Power[y, 11]], Times[6, x, z], Rational[1, 6]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 193,
+      "input_core": "(+ (* 7 (^ x 3) (^ y 11)) (* 11 x z) 1/7)",
+      "full_form": "Plus[Times[7, Power[x, 3], Power[y, 11]], Times[11, x, z], Rational[1, 7]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 194,
+      "input_core": "(+ (* 4 (^ x 6) (^ y 7)) (* 9 x z) 1/4)",
+      "full_form": "Plus[Times[4, Power[x, 6], Power[y, 7]], Times[9, x, z], Rational[1, 4]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 195,
+      "input_core": "(+ (* 2 (^ y 2)) (* 2/3 x) z)",
+      "full_form": "Plus[Times[2, Power[y, 2]], Times[Rational[2, 3], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 196,
+      "input_core": "(+ (^ (+ x 7) -1) (^ (+ y 3) -1))",
+      "full_form": "Plus[Power[Plus[x, 7], -1], Power[Plus[y, 3], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 197,
+      "input_core": "(+ (^ (+ x 11) -1) (^ (+ y 2) -1))",
+      "full_form": "Plus[Power[Plus[x, 11], -1], Power[Plus[y, 2], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 198,
+      "input_core": "(* (+ (^ x 2) (* 5 x) 10) (^ (+ (^ y 2) 4) -1))",
+      "full_form": "Times[Plus[Power[x, 2], Times[5, x], 10], Power[Plus[Power[y, 2], 4], -1]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 199,
+      "input_core": "(+ (* 4 (^ y 2)) (* 3/11 x) z)",
+      "full_form": "Plus[Times[4, Power[y, 2]], Times[Rational[3, 11], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 200,
+      "input_core": "(+ (* 8 (^ x 3) (^ y 6)) (* 11 x z) 1/8)",
+      "full_form": "Plus[Times[8, Power[x, 3], Power[y, 6]], Times[11, x, z], Rational[1, 8]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 201,
+      "input_core": "(* (^ (+ x 11) -1) (+ x y 4) (^ (+ y 9) -1))",
+      "full_form": "Times[Power[Plus[x, 11], -1], Plus[x, y, 4], Power[Plus[y, 9], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 202,
+      "input_core": "(* (+ (^ x 3) -4) (^ (+ x 3) -1))",
+      "full_form": "Times[Plus[Power[x, 3], -4], Power[Plus[x, 3], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 203,
+      "input_core": "(* (^ (+ x 8) -1) (+ x y 10) (^ (+ y 4) -1))",
+      "full_form": "Times[Power[Plus[x, 8], -1], Plus[x, y, 10], Power[Plus[y, 4], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 204,
+      "input_core": "(* (+ (^ x 3) -9) (^ (+ x 1) -1))",
+      "full_form": "Times[Plus[Power[x, 3], -9], Power[Plus[x, 1], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 205,
+      "input_core": "(* (^ (+ x y) 2) (+ x (* -5 z)))",
+      "full_form": "Times[Power[Plus[x, y], 2], Plus[x, Times[-5, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 206,
+      "input_core": "(* (+ (^ x 2) -1) (^ (+ x 10) -1))",
+      "full_form": "Times[Plus[Power[x, 2], -1], Power[Plus[x, 10], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 207,
+      "input_core": "(^ (+ x (* 3 y) 1) 3)",
+      "full_form": "Power[Plus[x, Times[3, y], 1], 3]",
+      "leaf_count": 8
+    },
+    {
+      "id": 208,
+      "input_core": "(* (^ (+ x 7) -1) (+ x y 3) (^ (+ y 8) -1))",
+      "full_form": "Times[Power[Plus[x, 7], -1], Plus[x, y, 3], Power[Plus[y, 8], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 209,
+      "input_core": "(* (+ (^ x 6) -1) (^ (+ x 6) -1))",
+      "full_form": "Times[Plus[Power[x, 6], -1], Power[Plus[x, 6], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 210,
+      "input_core": "(^ (+ x (* 3 y) 8) 2)",
+      "full_form": "Power[Plus[x, Times[3, y], 8], 2]",
+      "leaf_count": 8
+    },
+    {
+      "id": 211,
+      "input_core": "(^ (+ x y 9) 3)",
+      "full_form": "Power[Plus[x, y, 9], 3]",
+      "leaf_count": 6
+    },
+    {
+      "id": 212,
+      "input_core": "(+ (^ (+ x 11) -1) (^ (+ y 3) -1))",
+      "full_form": "Plus[Power[Plus[x, 11], -1], Power[Plus[y, 3], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 213,
+      "input_core": "(^ (+ x (* 11 y) 4) 5)",
+      "full_form": "Power[Plus[x, Times[11, y], 4], 5]",
+      "leaf_count": 8
+    },
+    {
+      "id": 214,
+      "input_core": "(+ (* 4 (^ y 2)) (* 7/8 x) z)",
+      "full_form": "Plus[Times[4, Power[y, 2]], Times[Rational[7, 8], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 215,
+      "input_core": "(+ (* 4 (^ y 2)) (* 5/4 x) z)",
+      "full_form": "Plus[Times[4, Power[y, 2]], Times[Rational[5, 4], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 216,
+      "input_core": "(* (^ (+ (^ y 6) 11) -1) (+ (^ x 2) (* 4 x) 8))",
+      "full_form": "Times[Power[Plus[Power[y, 6], 11], -1], Plus[Power[x, 2], Times[4, x], 8]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 217,
+      "input_core": "(^ (+ x (* 8 y) 3) 6)",
+      "full_form": "Power[Plus[x, Times[8, y], 3], 6]",
+      "leaf_count": 8
+    },
+    {
+      "id": 218,
+      "input_core": "(* (+ (^ x 2) -5) (^ (+ x 4) -1))",
+      "full_form": "Times[Plus[Power[x, 2], -5], Power[Plus[x, 4], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 219,
+      "input_core": "(+ (* 8 (^ y 2)) (* 3/2 x) z)",
+      "full_form": "Plus[Times[8, Power[y, 2]], Times[Rational[3, 2], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 220,
+      "input_core": "(+ (^ (+ x 10) -1) (^ (+ y 1) -1))",
+      "full_form": "Plus[Power[Plus[x, 10], -1], Power[Plus[y, 1], -1]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 221,
+      "input_core": "(* (^ (+ (^ y 3) 8) -1) (+ (^ x 2) (* 3 x) 2))",
+      "full_form": "Times[Power[Plus[Power[y, 3], 8], -1], Plus[Power[x, 2], Times[3, x], 2]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 222,
+      "input_core": "(* (^ (+ x 4) -1) (+ x y 6) (^ (+ y 3) -1))",
+      "full_form": "Times[Power[Plus[x, 4], -1], Plus[x, y, 6], Power[Plus[y, 3], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 223,
+      "input_core": "(* (^ (+ x y) 3) (+ x (* -9 z)))",
+      "full_form": "Times[Power[Plus[x, y], 3], Plus[x, Times[-9, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 224,
+      "input_core": "(* (^ (+ (^ y 4) 3) -1) (+ (^ x 2) (* 10 x) 11))",
+      "full_form": "Times[Power[Plus[Power[y, 4], 3], -1], Plus[Power[x, 2], Times[10, x], 11]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 225,
+      "input_core": "(+ (* (^ x 4) y) (* 6 x z) 1)",
+      "full_form": "Plus[Times[Power[x, 4], y], Times[6, x, z], 1]",
+      "leaf_count": 11
+    },
+    {
+      "id": 226,
+      "input_core": "(+ (* 10 (^ x 6) (^ y 8)) (* 11 x z) 1/10)",
+      "full_form": "Plus[Times[10, Power[x, 6], Power[y, 8]], Times[11, x, z], Rational[1, 10]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 227,
+      "input_core": "(* (^ (+ x 9) -1) (+ x y 3) (^ (+ y 6) -1))",
+      "full_form": "Times[Power[Plus[x, 9], -1], Plus[x, y, 3], Power[Plus[y, 6], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 228,
+      "input_core": "(* (+ (^ x 2) (* 3 x) 7) (^ (+ (^ y 2) 3) -1))",
+      "full_form": "Times[Plus[Power[x, 2], Times[3, x], 7], Power[Plus[Power[y, 2], 3], -1]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 229,
+      "input_core": "(* (^ (+ x 5) -1) (+ x y 8) (^ (+ y 6) -1))",
+      "full_form": "Times[Power[Plus[x, 5], -1], Plus[x, y, 8], Power[Plus[y, 6], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 230,
+      "input_core": "(+ (* 6 (^ x 2) (^ y 8)) (* 2 x z) 1/6)",
+      "full_form": "Plus[Times[6, Power[x, 2], Power[y, 8]], Times[2, x, z], Rational[1, 6]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 231,
+      "input_core": "(+ (* 4 (^ y 2)) (* 8/7 x) z)",
+      "full_form": "Plus[Times[4, Power[y, 2]], Times[Rational[8, 7], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 232,
+      "input_core": "(* (^ (+ x y) 2) (+ x (* -6 z)))",
+      "full_form": "Times[Power[Plus[x, y], 2], Plus[x, Times[-6, z]]]",
+      "leaf_count": 11
+    },
+    {
+      "id": 233,
+      "input_core": "(+ (* 6 (^ x 4) (^ y 7)) (* 6 x z) 1/6)",
+      "full_form": "Plus[Times[6, Power[x, 4], Power[y, 7]], Times[6, x, z], Rational[1, 6]]",
+      "leaf_count": 16
+    },
+    {
+      "id": 234,
+      "input_core": "(+ (* 11 (^ y 2)) (* 1/2 x) z)",
+      "full_form": "Plus[Times[11, Power[y, 2]], Times[Rational[1, 2], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 235,
+      "input_core": "(+ (* 5 (^ y 2)) (* 5/4 x) z)",
+      "full_form": "Plus[Times[5, Power[y, 2]], Times[Rational[5, 4], x], z]",
+      "leaf_count": 12
+    },
+    {
+      "id": 236,
+      "input_core": "(* (^ (+ x 8) -1) (+ x y 8) (^ (+ y 1) -1))",
+      "full_form": "Times[Power[Plus[x, 8], -1], Plus[x, y, 8], Power[Plus[y, 1], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 237,
+      "input_core": "(* (^ (+ x 7) -1) (+ x y 8) (^ (+ y 4) -1))",
+      "full_form": "Times[Power[Plus[x, 7], -1], Plus[x, y, 8], Power[Plus[y, 4], -1]]",
+      "leaf_count": 15
+    },
+    {
+      "id": 238,
+      "input_core": "(^ (+ x (* 6 y) 7) 4)",
+      "full_form": "Power[Plus[x, Times[6, y], 7], 4]",
+      "leaf_count": 8
+    },
+    {
+      "id": 239,
+      "input_core": "(* (^ (+ x 11) -1) (+ x y 7) (^ (+ y 6) -1))",
+      "full_form": "Times[Power[Plus[x, 11], -1], Plus[x, y, 7], Power[Plus[y, 6], -1]]",
+      "leaf_count": 15
+    }
+  ]
+}

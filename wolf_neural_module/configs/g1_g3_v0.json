@@ -1,0 +1,9 @@
+{
+  "schema": "synthetic-generator-config/1",
+  "count": 2000,
+  "seed": 20261023,
+  "max_leaves": 200,
+  "generators": ["g1", "g2", "g3"],
+  "purpose": "synthetic_research",
+  "split_policy": "family_sha256_buckets_80_10_10_before_descendants"
+}

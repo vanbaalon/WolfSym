@@ -1,0 +1,123 @@
+#include <catch2/catch_test_macros.hpp>
+#include <future>
+#include "neural/runtime.hpp"
+using namespace wolfsymb::neural;
+TEST_CASE("hard-form checks reject rational sums and obey expired deadlines", "[neural]") {
+    auto c=wolfsymb::Context::default_context();
+    auto x=wolfsymb::symbol(c,"formX"), y=wolfsymb::symbol(c,"formY");
+    auto one=c->one();
+    auto sum=wolfsymb::add(wolfsymb::div(one,x),wolfsymb::div(one,y));
+    {
+        AlgebraProfile profile;
+        REQUIRE_FALSE(KernelBridge::form_satisfied(sum,"common_denominator_factored"));
+        REQUIRE(profile.seconds==0); // rejection performed no algebra
+    }
+    for (const auto& e:std::vector<Expression>{x,one,wolfsymb::add(x,y),
+             wolfsymb::sub(wolfsymb::pow_si(x,2),one),sum,
+             wolfsymb::div(wolfsymb::add(x,y),wolfsymb::mul(x,y))}) {
+        REQUIRE(KernelBridge::form_satisfied(e,"common_denominator_factored")
+                ==(e==wolfsymb::factor(wolfsymb::together(e))));
+    }
+    auto reducible=wolfsymb::sub(wolfsymb::pow_si(x,2),one);
+    for (const std::string strategy:{"b0","b1","b2","b3","b4"}) {
+        Session session; Limits b; b.seconds=0;
+        auto result=session.search(reducible,b,"leaf_count",strategy,"common_denominator_factored");
+        REQUIRE(result.value==reducible);
+        REQUIRE_FALSE(result.goal_satisfied);
+        REQUIRE_FALSE(result.complete);
+        REQUIRE(result.stats.budget_limit=="wall_time");
+        // The failure is not a cached assertion that the form is impossible.
+        b.seconds=30;
+        auto retry=session.search(reducible,b,"leaf_count",strategy,"common_denominator_factored");
+        REQUIRE(retry.goal_satisfied==(strategy!="b0"));
+    }
+}
+
+TEST_CASE("native search owns nodes and obeys action budgets", "[neural]") {
+    auto c=wolfsymb::Context::default_context();
+    auto x=wolfsymb::symbol(c,"nativeX");
+    auto e=wolfsymb::div(wolfsymb::sub(wolfsymb::pow_si(x,2),wolfsymb::integer(c,1)),wolfsymb::sub(x,wolfsymb::integer(c,1)));
+    Session session; Limits b; b.seconds=10; b.max_actions=32;
+    auto r=session.search(e,b);
+    REQUIRE(r.value==wolfsymb::add(x,wolfsymb::integer(c,1)));
+    REQUIRE(!r.trace.empty());
+    auto before=session.cache_info();
+    (void)session.search(e,b);
+    REQUIRE(session.cache_info().at("traversals")==before.at("traversals"));
+    b.seconds=0;
+    REQUIRE(session.search(e,b).value==e);
+    session.clear(); REQUIRE(session.cache_info().at("snapshots")==0);
+}
+
+TEST_CASE("native catalogue, cache eviction, retry and graph limits", "[neural]") {
+    auto c=wolfsymb::Context::default_context();
+    auto x=wolfsymb::symbol(c,"cacheX"), y=wolfsymb::symbol(c,"cacheY");
+    auto e=wolfsymb::pow_si(wolfsymb::add(x,y),4);
+    auto z=wolfsymb::symbol(c,"contentZ"), w=wolfsymb::symbol(c,"contentW");
+    auto polynomial=wolfsymb::add(x,y);
+    auto source=wolfsymb::add(c,{wolfsymb::mul(c,{wolfsymb::integer(c,2),polynomial,z}),
+                                wolfsymb::mul(c,{wolfsymb::integer(c,4),polynomial,w})});
+    auto expected=wolfsymb::mul(wolfsymb::integer(c,2),wolfsymb::add(c,{wolfsymb::mul(polynomial,z),
+                    wolfsymb::mul(c,{wolfsymb::integer(c,2),polynomial,w})}));
+    REQUIRE(KernelBridge::content_only(source)==expected);
+    REQUIRE(KernelBridge::content_only(wolfsymb::add(wolfsymb::mul(polynomial,z),wolfsymb::mul(polynomial,w)))
+            ==wolfsymb::add(wolfsymb::mul(polynomial,z),wolfsymb::mul(polynomial,w)));
+    Session session(4096); Limits b; b.seconds=30; b.catalogue="v2";
+    auto [actions,complete]=session.enumerate(e,b);
+    REQUIRE(!actions.empty());
+    NativeAction action{e,e,"expand",{},Expression(),"",""};
+    Limits tight=b; tight.max_terms=1;
+    REQUIRE_THROWS(session.apply(e,action,tight));
+    auto expanded=session.apply(e,action,b);
+    REQUIRE(KernelBridge::equal(e,expanded));
+    REQUIRE(session.cache_info().at("bytes_estimate")<=4096);
+    b.max_candidates=-1;
+    REQUIRE_THROWS_AS(session.enumerate(e,b),std::invalid_argument);
+    REQUIRE_THROWS_AS(session.search(e,b,"leaf_count","b3"),std::invalid_argument);
+    b.max_candidates=64; b.seconds=0;
+    auto graph=session.graph(e,b);
+    REQUIRE(graph.timing_dependent);
+    REQUIRE(graph.edges.empty());
+    REQUIRE_FALSE(graph.complete);
+}
+
+TEST_CASE("native shared sessions retain expressions across concurrent calls", "[neural]") {
+    auto c=wolfsymb::Context::default_context();
+    auto x=wolfsymb::symbol(c,"threadX");
+    auto e=wolfsymb::div(wolfsymb::sub(wolfsymb::pow_si(x,2),wolfsymb::integer(c,1)),wolfsymb::sub(x,wolfsymb::integer(c,1)));
+    Session session(8192); Limits b; b.seconds=30; b.max_actions=32;
+    std::vector<std::future<Expression>> futures;
+    for (int i=0;i<8;++i) futures.push_back(std::async(std::launch::async,[&] { return session.search(e,b).value; }));
+    for (auto& result:futures) REQUIRE(result.get()==wolfsymb::add(x,wolfsymb::integer(c,1)));
+    REQUIRE(session.cache_info().at("bytes_estimate")<=8192);
+}
+
+TEST_CASE("algebra accounting excludes metadata and checker and unwinds failures", "[neural]") {
+    auto c=wolfsymb::Context::default_context();
+    auto x=wolfsymb::symbol(c,"timingX");
+    auto e=wolfsymb::pow_si(wolfsymb::add(x,wolfsymb::integer(c,1)),3);
+    REQUIRE(AlgebraProfile::active==nullptr);
+    {
+        AlgebraProfile profile;
+        auto expanded=KernelBridge::transform(e,"expand",{},Expression(),"","",100);
+        REQUIRE(profile.seconds>0);
+        REQUIRE(profile.depth==0);
+        auto before=profile.seconds;
+        (void)KernelBridge::digest(e); (void)KernelBridge::statistics(e);
+        REQUIRE(KernelBridge::equal(e,expanded));
+        REQUIRE(profile.seconds==before);
+        REQUIRE_THROWS(KernelBridge::transform(e,"num",{},Expression(),"invalid","",100));
+        REQUIRE(profile.depth==0);
+        REQUIRE(profile.seconds>=before);
+        before=profile.seconds;
+        auto other=std::async(std::launch::async,[&] {
+            bool isolated=AlgebraProfile::active==nullptr;
+            Session session; Limits b; b.seconds=30; b.max_actions=16;
+            auto result=session.search(e,b,"leaf_count","b3");
+            return isolated && result.stats.kernel_seconds>0 && AlgebraProfile::active==nullptr;
+        });
+        REQUIRE(other.get());
+        REQUIRE(profile.seconds==before);
+    }
+    REQUIRE(AlgebraProfile::active==nullptr);
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "implementation-provenance/1",
+  "plan": "NS-2",
+  "date": "2026-10-22",
+  "parent_revision": null,
+  "source_sha256": {
+    "docs/NEURAL_SIMPLIFIER_PLAN_V2.md": "ee8ba23bdab97d937bd829aa2e6010f4294e576aa6065e2472691aafe397aae9",
+    "docs/IMPLEMENTATION_PLAN.md": "875361eaa118c9161c9b4d48f9ae8d9dac60124c26042bd040099133a9b89373",
+    "docs/WolfSymb_Neural_Module_Development_Plan.md": "5eb96ecfca3e507e94803a8dda9bd699a8bf3cc38ebbb198d23867eb542a3fb0",
+    "../docs/docs/README.md": "aca833f265eccb59d59872d5ae5e0badbe25cd373cb870ee1bfad583ba29c6ab",
+    "../docs/docs/v1-plan.md": "728ea94a6c0c68c5883b460dfdebb3acf0de733d9ed59008ff7139251ec82647",
+    "../docs/docs/eta-module.md": "d82e35467c4cc5572e3eeca3eeb73a35b4c142c29c0bf8664e75faa3fc519fc6",
+    "../docs/docs/plan-v4.md": "ced0eb49bd274e6fecaf0c654f5bf77e5cffd035631b8cd5ee76b3733d866d6e",
+    "../docs/docs/tl-1.md": "42e60fae2c7720819d666f5f4a125d411cbf1d896c85016170f99aad92d52668",
+    "../docs_external/semantics.md": "8097f19eadcd3264b54b0acc54dded8bb076aab642900e0d100095663affe010",
+    "../python/wolfsymb/api.py": "fd3005c90355a72c631898dc9072f4c1ae4dd47c5510fce3942bce436caeba8c",
+    "../bindings/module.cpp": "8108bce885089adf5b0e3d8bd88ef83410b04e130d17020a4c2608c97ee48202"
+  },
+  "system": {
+    "schema": "wolfsymb-neural/experimental-1",
+    "package_version": "0.1.0.dev0",
+    "python": "3.14.6",
+    "python_supported": true,
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "apple_silicon": true,
+    "dependencies": {
+      "wolfsymb": "0.1.0",
+      "wolfsymb-neural": "0.1.0.dev0",
+      "numpy": null,
+      "mlx": null,
+      "pytest": "9.1.1",
+      "setuptools": null
+    },
+    "mlx_installed": false,
+    "kernel": {
+      "version": "0.1.0",
+      "capabilities": {
+        "parse": true,
+        "serialize": true,
+        "deserialize": true,
+        "replace": true,
+        "equivalent": true,
+        "expand": true,
+        "cancel": true,
+        "together": true,
+        "factor": true,
+        "free_symbols": true,
+        "to_mathematica": true,
+        "_core.node_stats": true,
+        "Expr.to_python": true
+      },
+      "smoke_passed": true,
+      "available": true
+    },
+    "ready": true,
+    "implemented": [
+      "b0",
+      "b1",
+      "b2",
+      "trace_replay",
+      "fraction_checker"
+    ],
+    "neural_policy_available": false,
+    "deadline_enforcement": "cooperative_between_native_calls"
+  },
+  "python_executable": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/.venv/bin/python"
+}

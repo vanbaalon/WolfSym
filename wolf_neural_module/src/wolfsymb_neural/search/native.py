@@ -1,0 +1,113 @@
+"""Native search boundary; independently verify all returned endpoints in Python."""
+
+import time
+
+from .. import kernel
+from ..check import domain_conditions, verify
+from ..contracts import Action, ActionArguments, ACTION_V2, Budget, Check, Goal, SimplifyResult, Statistics, Step
+from ..errors import NeuralModuleError,ResourceLimit,VerificationError
+from ..measures import measure
+
+
+def available():
+    module=getattr(kernel.ws._core,'neural',None)
+    return module is not None and module.capabilities().get('action_version')==ACTION_V2
+
+
+def native_limits(budget):
+    limits = kernel.ws._core.neural.Limits()
+    for name in budget.__dataclass_fields__:
+        if hasattr(limits, name):
+            setattr(limits, name, getattr(budget, name))
+    return limits
+
+
+def from_raw_action(raw, budget, conditions=()):
+    from ..actions import domain_digest
+
+    if budget.catalogue == "v1":
+        return Action(kernel.digest(raw["source"]), kernel.digest(raw["target"]), raw["operation"])
+    variable = raw["variable"]
+    args = ActionArguments(tuple(raw["subset"]), kernel.digest(variable) if variable is not None else "", raw["inner_op"], raw["coeff_op"])
+    return Action(kernel.digest(raw["source"]), kernel.digest(raw["target"]), raw["operation"], ACTION_V2,
+                  args, domain_digest(raw["source"], conditions, budget))
+
+
+def search(expr, *, goal=None, budget=None, strategy="b2", session=None):
+    goal, budget = goal or Goal(), budget or Budget()
+    if not available():
+        raise NeuralModuleError("native runtime unavailable or incompatible: rebuild WolfSymb with WOLFSYMB_WITH_NEURAL=ON")
+    module = kernel.ws._core.neural
+    limits = native_limits(budget)
+    started = time.monotonic()
+    session = session if session is not None else module.Session()
+    # Prepare the identity fallback once, inside the same public allowance.
+    # Previously conditions walked the original input three times, including
+    # after verification had consumed the entire allowance.
+    initial_conditions = kernel.conditions(expr, budget)
+    source_cbor,source_digest = kernel.encode(expr),kernel.digest(expr)
+    setup_seconds = time.monotonic()-started
+    finish_reserve = min(.2*budget.seconds, max(.05*budget.seconds, 2*setup_seconds))
+    verification_end = started+budget.seconds-finish_reserve
+    # The public allowance includes independent verification and result
+    # construction. Reserve 25%; a slow non-interruptible kernel call is still
+    # reported as an overrun, and never starts a fresh allowance.
+    limits.seconds = max(0., .75*budget.seconds-(time.monotonic()-started))
+    raw = session.search(expr, limits, goal.measure, strategy, goal.required_form or "")
+    check_started = time.monotonic()
+    failure = None
+    identity = Check(True, 'true', 'exact', 'identity', 0)
+    def deadline():
+        if time.monotonic() >= verification_end:
+            raise ResourceLimit('wall_time')
+    try:
+        if raw['value'] == expr and raw['best_checked'] == expr:
+            check = identity
+        else:
+            deadline()
+            with kernel.ws.time_limit(max(1e-9, verification_end-time.monotonic())):
+                check = verify(expr, raw['value'], budget=budget, deadline=deadline)
+                if not check.accepted:
+                    raise VerificationError(f'native endpoint failed independent checking: {check.reason}')
+                if raw['best_checked'] not in (expr, raw['value']) and not verify(expr,raw['best_checked'],budget=budget,deadline=deadline).accepted:
+                    raise VerificationError('native best checked endpoint failed independent checking')
+                if raw['cost_after'] != measure(raw['value'], goal, budget, deadline=deadline):
+                    raise VerificationError('native complexity disagrees with Python reference')
+                if raw['goal_satisfied'] != kernel.form_satisfied(raw['value'],goal):
+                    raise VerificationError('native hard-form attainment disagrees with Python reference')
+                deadline()
+    except (ResourceLimit, kernel.ws.errors.TimeBudgetExceeded) as error:
+        # An inconclusive or late endpoint is not admitted. The original input
+        # is a checked identity fallback; it does not require another search.
+        failure = {'stage':'endpoint_verification','reason':type(error).__name__, 'detail':str(error)}
+        raw['value'] = raw['best_checked'] = expr
+        raw['cost_after'] = raw['cost_before']
+        raw['trace'] = []
+        initial_form = raw.get('initial_goal_satisfied')
+        raw['goal_satisfied'] = kernel.form_satisfied(expr,goal) if initial_form is None else initial_form
+        raw['stop_reason'] = 'verification_budget_exhausted' if isinstance(error,kernel.ws.errors.TimeBudgetExceeded) or str(error)=='wall_time' else 'verification_resource_limit'
+        raw['search_complete'] = False
+        raw['improvements'] = [{'seconds':0.,'cost':raw['cost_before'],'digest':source_digest}]
+        check = identity
+    checker_seconds=time.monotonic()-check_started
+    trace = tuple(Step(from_raw_action(step, budget, initial_conditions),
+                       kernel.digest(step["after"])) for step in raw["trace"])
+    conditions_by_id = {item['digest']:item for item in initial_conditions}
+    if raw['value'] != expr:
+        conditions_by_id.update((item['digest'],item) for item in kernel.conditions(raw['value'],budget))
+    conditions=tuple(conditions_by_id[key] for key in sorted(conditions_by_id))
+    best_cbor=source_cbor if raw['best_checked']==expr else kernel.encode(raw['best_checked'])
+    stats = Statistics(**raw["stats"])
+    stats.native_search_allowance_seconds = limits.seconds
+    if failure:
+        stats.failures.append(failure)
+    stats.checker_seconds += checker_seconds
+    stats.elapsed_seconds = time.monotonic() - started
+    stats.budget_overrun_seconds=max(0.,stats.elapsed_seconds-budget.seconds)
+    stats.orchestration_seconds = max(0., stats.elapsed_seconds-stats.checker_seconds-stats.kernel_seconds)
+    stats.improvements = raw["improvements"]
+    return SimplifyResult(raw["value"], trace, raw["cost_before"], raw["cost_after"], check,
+                          conditions, stats, raw["stop_reason"], goal,
+                          strategy, raw["search_complete"], source_cbor, source_digest, budget,
+                          raw["goal_satisfied"], "bounded_catalogue_depth" if strategy == "b4" and raw["search_complete"] and raw['goal_satisfied'] else "not_claimed",
+                          best_cbor)

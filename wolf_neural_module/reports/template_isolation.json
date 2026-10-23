@@ -1,0 +1,479 @@
+{
+  "draft_assignment": {
+    "schema": "template-isolation-audit/1",
+    "registry": {
+      "schema": "scalar-benchmark/1",
+      "status": "candidate_unfrozen",
+      "templates": [
+        {
+          "id": "cross_cancel",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "disguised_zero",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "separated_pair_cancel",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "determinant_zero",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "nested_disguised_one",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "fraction_product_identity",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "resolvent_identity",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "reciprocal_relation",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "shared_mass",
+          "relationship_group": "propagator_channels",
+          "split": "train"
+        },
+        {
+          "id": "mixed_mass",
+          "relationship_group": "propagator_channels",
+          "split": "train"
+        },
+        {
+          "id": "weighted_numerators",
+          "relationship_group": "propagator_channels",
+          "split": "train"
+        },
+        {
+          "id": "repeated_propagator",
+          "relationship_group": "propagator_channels",
+          "split": "train"
+        },
+        {
+          "id": "coupled_channels",
+          "relationship_group": "propagator_channels",
+          "split": "train"
+        },
+        {
+          "id": "derivative_rational",
+          "relationship_group": "derivative_entries",
+          "split": "train"
+        },
+        {
+          "id": "mixed_derivative",
+          "relationship_group": "derivative_entries",
+          "split": "train"
+        },
+        {
+          "id": "jacobian_entry",
+          "relationship_group": "derivative_entries",
+          "split": "train"
+        },
+        {
+          "id": "hessian_entry",
+          "relationship_group": "derivative_entries",
+          "split": "train"
+        },
+        {
+          "id": "nested_fraction",
+          "relationship_group": "nested_rational",
+          "split": "train"
+        },
+        {
+          "id": "nested_horner",
+          "relationship_group": "polynomial_representations",
+          "split": "validation"
+        },
+        {
+          "id": "block_collected",
+          "relationship_group": "polynomial_representations",
+          "split": "validation"
+        },
+        {
+          "id": "content_monomial",
+          "relationship_group": "polynomial_representations",
+          "split": "validation"
+        },
+        {
+          "id": "sparse_variable_order",
+          "relationship_group": "polynomial_representations",
+          "split": "validation"
+        },
+        {
+          "id": "product_sum_switch",
+          "relationship_group": "polynomial_representations",
+          "split": "validation"
+        },
+        {
+          "id": "series_parameter",
+          "relationship_group": "polynomial_representations",
+          "split": "validation"
+        },
+        {
+          "id": "telescoping_chain",
+          "relationship_group": "telescoping",
+          "split": "test"
+        },
+        {
+          "id": "barycentric_sum",
+          "relationship_group": "telescoping",
+          "split": "test"
+        },
+        {
+          "id": "finite_difference",
+          "relationship_group": "finite_difference",
+          "split": "test"
+        },
+        {
+          "id": "symmetric_pair",
+          "relationship_group": "symmetric_channels",
+          "split": "test"
+        },
+        {
+          "id": "repeated_irreducible",
+          "relationship_group": "repeated_quadratic",
+          "split": "test"
+        },
+        {
+          "id": "coprime_denominator_mix",
+          "relationship_group": "coprime_quadratics",
+          "split": "test"
+        }
+      ],
+      "size_strata": [
+        [
+          100,
+          299
+        ],
+        [
+          300,
+          999
+        ],
+        [
+          1000,
+          10000
+        ]
+      ],
+      "split_counts": {
+        "train": 18,
+        "validation": 6,
+        "test": 6
+      },
+      "relationship_policy": "declared construction kinships kept together before parameter sampling",
+      "coverage_gate": "pending: held-out cancellation and natural-swell coverage needs review",
+      "scaling": "shared polynomial coordinate substitution; not independent natural-swell evidence"
+    },
+    "samples_per_template": 8,
+    "master_seed": 20261023,
+    "checked": 240,
+    "violations": [
+      {
+        "kind": "related_templates_cross_partitions",
+        "template": "repeated_propagator"
+      },
+      {
+        "kind": "related_templates_cross_partitions",
+        "template": "coupled_channels"
+      },
+      {
+        "kind": "related_templates_cross_partitions",
+        "template": "fraction_product_identity"
+      },
+      {
+        "kind": "related_templates_cross_partitions",
+        "template": "barycentric_sum"
+      },
+      {
+        "kind": "related_templates_cross_partitions",
+        "template": "sparse_variable_order"
+      },
+      {
+        "kind": "related_templates_cross_partitions",
+        "template": "product_sum_switch"
+      },
+      {
+        "kind": "related_templates_cross_partitions",
+        "template": "hessian_entry"
+      },
+      {
+        "kind": "related_templates_cross_partitions",
+        "template": "series_parameter"
+      },
+      {
+        "kind": "related_templates_cross_partitions",
+        "template": "resolvent_identity"
+      },
+      {
+        "kind": "related_templates_cross_partitions",
+        "template": "reciprocal_relation"
+      },
+      {
+        "kind": "related_templates_cross_partitions",
+        "template": "nested_disguised_one"
+      },
+      {
+        "kind": "equivalence_family_cross_partitions",
+        "templates": [
+          "resolvent_identity",
+          "determinant_zero"
+        ],
+        "fingerprint": "c78360fe2e2747adb1c0f95729604537455eb988c8e8dfbd7e227d1cc5845b90"
+      },
+      {
+        "kind": "equivalence_family_cross_partitions",
+        "templates": [
+          "determinant_zero",
+          "reciprocal_relation"
+        ],
+        "fingerprint": "04c476a60e44af1a8dfff1b59c27ed3226fd3afe562ed016a6ffa63c537c031b"
+      },
+      {
+        "kind": "equivalence_family_cross_partitions",
+        "templates": [
+          "resolvent_identity",
+          "reciprocal_relation"
+        ],
+        "fingerprint": "6a1bacb33fea69f429054c130d62f11217d4bd33046752de5eca1378292e9535"
+      },
+      {
+        "kind": "equivalence_family_cross_partitions",
+        "templates": [
+          "determinant_zero",
+          "reciprocal_relation"
+        ],
+        "fingerprint": "ccbb2e39f7832487a5c29e9ce7b7e51bb309f726f00dfad3e94554cc8fe72fef"
+      },
+      {
+        "kind": "equivalence_family_cross_partitions",
+        "templates": [
+          "resolvent_identity",
+          "reciprocal_relation"
+        ],
+        "fingerprint": "27616d242f56612b8fac2f79c3c227a5d4542837d66a5cac4bcabb1234432396"
+      }
+    ],
+    "unresolved": [],
+    "passed": false,
+    "elapsed_seconds": 0.1695089159766212,
+    "scope": "declared kinships plus exact Q-rational equivalence under all symbol renamings on sampled small seeds",
+    "corpus_gate_met": false,
+    "source_sha256": "f516f781331f902ae4cb653af5f5ce5144886b50b31decb15658f1674a3d37a3",
+    "kernel": {
+      "version": "0.1.0",
+      "api_sha256": "1abcd627ee96e539cb7af8623f8ebf12779a64bb8e8a70459f62f3bd7ebf0f3a",
+      "binary_sha256": "c01148bcd0071907823e3a01545cd6d132b66b8f9087d9683bc7606a6a66f2d2"
+    }
+  },
+  "candidate_assignment": {
+    "schema": "template-isolation-audit/1",
+    "registry": {
+      "schema": "scalar-benchmark/1",
+      "status": "candidate_unfrozen",
+      "templates": [
+        {
+          "id": "cross_cancel",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "disguised_zero",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "separated_pair_cancel",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "determinant_zero",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "nested_disguised_one",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "fraction_product_identity",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "resolvent_identity",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "reciprocal_relation",
+          "relationship_group": "cancellation_identities",
+          "split": "train"
+        },
+        {
+          "id": "shared_mass",
+          "relationship_group": "propagator_channels",
+          "split": "train"
+        },
+        {
+          "id": "mixed_mass",
+          "relationship_group": "propagator_channels",
+          "split": "train"
+        },
+        {
+          "id": "weighted_numerators",
+          "relationship_group": "propagator_channels",
+          "split": "train"
+        },
+        {
+          "id": "repeated_propagator",
+          "relationship_group": "propagator_channels",
+          "split": "train"
+        },
+        {
+          "id": "coupled_channels",
+          "relationship_group": "propagator_channels",
+          "split": "train"
+        },
+        {
+          "id": "derivative_rational",
+          "relationship_group": "derivative_entries",
+          "split": "train"
+        },
+        {
+          "id": "mixed_derivative",
+          "relationship_group": "derivative_entries",
+          "split": "train"
+        },
+        {
+          "id": "jacobian_entry",
+          "relationship_group": "derivative_entries",
+          "split": "train"
+        },
+        {
+          "id": "hessian_entry",
+          "relationship_group": "derivative_entries",
+          "split": "train"
+        },
+        {
+          "id": "nested_fraction",
+          "relationship_group": "nested_rational",
+          "split": "train"
+        },
+        {
+          "id": "nested_horner",
+          "relationship_group": "polynomial_representations",
+          "split": "validation"
+        },
+        {
+          "id": "block_collected",
+          "relationship_group": "polynomial_representations",
+          "split": "validation"
+        },
+        {
+          "id": "content_monomial",
+          "relationship_group": "polynomial_representations",
+          "split": "validation"
+        },
+        {
+          "id": "sparse_variable_order",
+          "relationship_group": "polynomial_representations",
+          "split": "validation"
+        },
+        {
+          "id": "product_sum_switch",
+          "relationship_group": "polynomial_representations",
+          "split": "validation"
+        },
+        {
+          "id": "series_parameter",
+          "relationship_group": "polynomial_representations",
+          "split": "validation"
+        },
+        {
+          "id": "telescoping_chain",
+          "relationship_group": "telescoping",
+          "split": "test"
+        },
+        {
+          "id": "barycentric_sum",
+          "relationship_group": "telescoping",
+          "split": "test"
+        },
+        {
+          "id": "finite_difference",
+          "relationship_group": "finite_difference",
+          "split": "test"
+        },
+        {
+          "id": "symmetric_pair",
+          "relationship_group": "symmetric_channels",
+          "split": "test"
+        },
+        {
+          "id": "repeated_irreducible",
+          "relationship_group": "repeated_quadratic",
+          "split": "test"
+        },
+        {
+          "id": "coprime_denominator_mix",
+          "relationship_group": "coprime_quadratics",
+          "split": "test"
+        }
+      ],
+      "size_strata": [
+        [
+          100,
+          299
+        ],
+        [
+          300,
+          999
+        ],
+        [
+          1000,
+          10000
+        ]
+      ],
+      "split_counts": {
+        "train": 18,
+        "validation": 6,
+        "test": 6
+      },
+      "relationship_policy": "declared construction kinships kept together before parameter sampling",
+      "coverage_gate": "pending: held-out cancellation and natural-swell coverage needs review",
+      "scaling": "shared polynomial coordinate substitution; not independent natural-swell evidence"
+    },
+    "samples_per_template": 8,
+    "master_seed": 20261023,
+    "checked": 240,
+    "violations": [],
+    "unresolved": [],
+    "passed": true,
+    "elapsed_seconds": 0.16864333394914865,
+    "scope": "declared kinships plus exact Q-rational equivalence under all symbol renamings on sampled small seeds",
+    "corpus_gate_met": false,
+    "source_sha256": "f516f781331f902ae4cb653af5f5ce5144886b50b31decb15658f1674a3d37a3",
+    "kernel": {
+      "version": "0.1.0",
+      "api_sha256": "1abcd627ee96e539cb7af8623f8ebf12779a64bb8e8a70459f62f3bd7ebf0f3a",
+      "binary_sha256": "c01148bcd0071907823e3a01545cd6d132b66b8f9087d9683bc7606a6a66f2d2"
+    }
+  }
+}

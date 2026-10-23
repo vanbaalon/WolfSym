@@ -1,0 +1,42 @@
+{
+  "schema": "synthetic-dataset/1",
+  "purpose": "synthetic_research",
+  "generator_version": "scalar-generators/1",
+  "config": {
+    "count": 2000,
+    "seed": 20261023,
+    "max_leaves": 200
+  },
+  "config_digest": "526e7b5a0c67a265ea7d52974f09b34dcb9c403e81b730305b471b36b93d2717",
+  "tasks_sha256": "640bbe71e6b2b3fa2b8002a2884ee92b49188111a620f8824080ba0e90d9c5a9",
+  "families_sha256": "ddb34bfad1ce98725c782292425c5fb430d341815d9005183781e456860d5ac9",
+  "task_count": 2000,
+  "family_count": 1058,
+  "split_counts": {
+    "train": 1589,
+    "validation": 181,
+    "test": 230
+  },
+  "generator_counts": {
+    "g1": 706,
+    "g2": 706,
+    "g3": 588
+  },
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "fd3005c90355a72c631898dc9072f4c1ae4dd47c5510fce3942bce436caeba8c",
+    "binary_sha256": "399b2a8d1e4e9e8ffbfe767538926a9891ca32675830c6d64f2af5601a1f5520"
+  },
+  "source_sha256": {
+    "dataset.py": "6d1db2cb3098f71b85cdc0933128a05f65ff4f8af868d4c733a665569b6b113b",
+    "generators.py": "e727ff7b2aa78af8e4b754e7280341847300ea44bcf6a27d8f90e540a670a55d"
+  },
+  "execution": {
+    "workers": 2,
+    "elapsed_seconds": 0.8730470000300556,
+    "families_rejected_for_overlap": 1
+  },
+  "split_policy": "family_sha256_buckets_80_10_10_before_descendants",
+  "equivalence_grouping": "exact_named_canonical_rational_form",
+  "dataset_id": "66dc2c2af2b7b3c4595c8c6996e7fa8b843eb0ec4b472a54584b1c0412d42634"
+}

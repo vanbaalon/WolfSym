@@ -1,0 +1,2934 @@
+{
+  "schema": "coverage-registry-audit/2",
+  "registry": {
+    "schema": "scalar-benchmark/2",
+    "status": "development_candidate",
+    "templates": [
+      {
+        "id": "shared_mass",
+        "split": "train",
+        "category": "propagator",
+        "relationship_group": "propagator_channels"
+      },
+      {
+        "id": "mixed_mass",
+        "split": "train",
+        "category": "propagator",
+        "relationship_group": "propagator_channels"
+      },
+      {
+        "id": "weighted_numerators",
+        "split": "train",
+        "category": "propagator",
+        "relationship_group": "propagator_channels"
+      },
+      {
+        "id": "repeated_propagator",
+        "split": "train",
+        "category": "propagator",
+        "relationship_group": "propagator_channels"
+      },
+      {
+        "id": "coupled_channels",
+        "split": "train",
+        "category": "propagator",
+        "relationship_group": "propagator_channels"
+      },
+      {
+        "id": "cross_cancel",
+        "split": "train",
+        "category": "hidden_cancellation",
+        "relationship_group": "expanded_rational_identities"
+      },
+      {
+        "id": "disguised_zero",
+        "split": "train",
+        "category": "hidden_cancellation",
+        "relationship_group": "expanded_rational_identities"
+      },
+      {
+        "id": "separated_pair_cancel",
+        "split": "train",
+        "category": "hidden_cancellation",
+        "relationship_group": "expanded_rational_identities"
+      },
+      {
+        "id": "fraction_product_identity",
+        "split": "train",
+        "category": "hidden_cancellation",
+        "relationship_group": "expanded_rational_identities"
+      },
+      {
+        "id": "resolvent_identity",
+        "split": "train",
+        "category": "hidden_cancellation",
+        "relationship_group": "expanded_rational_identities"
+      },
+      {
+        "id": "derivative_rational",
+        "split": "train",
+        "category": "natural_swell",
+        "relationship_group": "rational_differentiation"
+      },
+      {
+        "id": "mixed_derivative",
+        "split": "train",
+        "category": "natural_swell",
+        "relationship_group": "rational_differentiation"
+      },
+      {
+        "id": "jacobian_entry",
+        "split": "train",
+        "category": "natural_swell",
+        "relationship_group": "rational_differentiation"
+      },
+      {
+        "id": "hessian_entry",
+        "split": "train",
+        "category": "natural_swell",
+        "relationship_group": "rational_differentiation"
+      },
+      {
+        "id": "nested_fraction",
+        "split": "train",
+        "category": "representation",
+        "relationship_group": "nested_rational"
+      },
+      {
+        "id": "expanded_product_chain",
+        "split": "train",
+        "category": "representation",
+        "relationship_group": "polynomial_products"
+      },
+      {
+        "id": "sparse_horner_blocks",
+        "split": "train",
+        "category": "representation",
+        "relationship_group": "polynomial_products"
+      },
+      {
+        "id": "monomial_content_blocks",
+        "split": "train",
+        "category": "representation",
+        "relationship_group": "polynomial_products"
+      },
+      {
+        "id": "quadratic_spectral_sum",
+        "split": "validation",
+        "category": "propagator",
+        "relationship_group": "irreducible_spectra"
+      },
+      {
+        "id": "multivariate_collect_blocks",
+        "split": "validation",
+        "category": "representation",
+        "relationship_group": "rational_coefficient_collection"
+      },
+      {
+        "id": "rank_one_determinant",
+        "split": "validation",
+        "category": "hidden_cancellation",
+        "relationship_group": "determinant_identities"
+      },
+      {
+        "id": "vandermonde_determinant",
+        "split": "validation",
+        "category": "hidden_cancellation",
+        "relationship_group": "determinant_identities"
+      },
+      {
+        "id": "series_reciprocal_quadratic",
+        "split": "validation",
+        "category": "natural_swell",
+        "relationship_group": "rational_generating_series"
+      },
+      {
+        "id": "series_reciprocal_cubic",
+        "split": "validation",
+        "category": "natural_swell",
+        "relationship_group": "rational_generating_series"
+      },
+      {
+        "id": "finite_difference_resolvent",
+        "split": "test",
+        "category": "propagator",
+        "relationship_group": "interpolation_divided_differences"
+      },
+      {
+        "id": "continued_fraction_coordinates",
+        "split": "test",
+        "category": "representation",
+        "relationship_group": "tridiagonal_elimination"
+      },
+      {
+        "id": "lagrange_barycentric",
+        "split": "test",
+        "category": "hidden_cancellation",
+        "relationship_group": "interpolation_divided_differences"
+      },
+      {
+        "id": "newton_interpolation",
+        "split": "test",
+        "category": "hidden_cancellation",
+        "relationship_group": "interpolation_divided_differences"
+      },
+      {
+        "id": "gaussian_schur_entry",
+        "split": "test",
+        "category": "natural_swell",
+        "relationship_group": "tridiagonal_elimination"
+      },
+      {
+        "id": "gaussian_ldu_entry",
+        "split": "test",
+        "category": "natural_swell",
+        "relationship_group": "tridiagonal_elimination"
+      }
+    ],
+    "split_counts": {
+      "train": 18,
+      "validation": 6,
+      "test": 6
+    },
+    "category_counts": {
+      "train": {
+        "propagator": 5,
+        "representation": 4,
+        "hidden_cancellation": 5,
+        "natural_swell": 4
+      },
+      "validation": {
+        "propagator": 1,
+        "representation": 1,
+        "hidden_cancellation": 2,
+        "natural_swell": 2
+      },
+      "test": {
+        "propagator": 1,
+        "representation": 1,
+        "hidden_cancellation": 2,
+        "natural_swell": 2
+      }
+    },
+    "size_strata": [
+      [
+        100,
+        299
+      ],
+      [
+        300,
+        999
+      ],
+      [
+        1000,
+        10000
+      ]
+    ],
+    "coverage_gate": "construction coverage present; mathematical audit and review required",
+    "natural_swell": "differentiate, coefficient extraction, or tridiagonal elimination performed after size parameters are chosen",
+    "legacy_scaling": "11 retained train templates use the disclosed v1 coordinate map; no held-out or natural-swell template does",
+    "relationship_policy": "shared construction ancestry and all renaming/parameter augmentations stay in one partition",
+    "frozen_v1_policy": "unchanged; no frozen v1 test template is reassigned to train"
+  },
+  "samples_per_template_stratum": 3,
+  "checked": 266,
+  "violations": [],
+  "unresolved": [
+    {
+      "template": "finite_difference_resolvent",
+      "stratum": 2,
+      "index": 0,
+      "reason": "TimeBudgetExceeded"
+    },
+    {
+      "template": "finite_difference_resolvent",
+      "stratum": 2,
+      "index": 1,
+      "reason": "TimeBudgetExceeded"
+    },
+    {
+      "template": "finite_difference_resolvent",
+      "stratum": 2,
+      "index": 2,
+      "reason": "TimeBudgetExceeded"
+    },
+    {
+      "template": "gaussian_schur_entry",
+      "stratum": 2,
+      "index": 2,
+      "reason": "TimeBudgetExceeded"
+    }
+  ],
+  "passed": false,
+  "scope": "seeded construction/size/category review, reference equality plus independent Fraction checks where defined, exhaustive symbol-renaming separation",
+  "elapsed_seconds": 43.52582004200667,
+  "source_sha256": "7bc37f4696f7b72f59771f2ad44352649479ee73086f9485ccb55754beada8cc",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "1abcd627ee96e539cb7af8623f8ebf12779a64bb8e8a70459f62f3bd7ebf0f3a",
+    "binary_sha256": "c01148bcd0071907823e3a01545cd6d132b66b8f9087d9683bc7606a6a66f2d2"
+  },
+  "rows": [
+    {
+      "template": "shared_mass",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 242,
+      "width": 9,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "ebd4939ca2985357dd3d68a14c570e580bacaa927e7a6122c6ece9355b598813"
+    },
+    {
+      "template": "shared_mass",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 952,
+      "width": 39,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "78f83d65736b65e38a9e97962e66f68e381bed82b5a1ef6307769c71c69eaf1b"
+    },
+    {
+      "template": "shared_mass",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 3072,
+      "width": 127,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "a5d71408c00c4d09f100a6e4073f00132bae1820d7bf757262c4abf8917cabae"
+    },
+    {
+      "template": "shared_mass",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 170,
+      "width": 5,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "f9fe5a611a85b1843af0a9b833911674a00726fef82416a7b9389d76a956d337"
+    },
+    {
+      "template": "shared_mass",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 962,
+      "width": 39,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "bfc0977a33608d05209e04c1f1c83928d8abdf0ccccb2cce944da2e0c5a41246"
+    },
+    {
+      "template": "shared_mass",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 4575,
+      "width": 192,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "bb6570d10c76e4daa9a5906200917d4da6eed68db5ee598eeb64f14c0f03c85c"
+    },
+    {
+      "template": "shared_mass",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 147,
+      "width": 4,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "d4039c95f2ab49f82dafdd92f564496b973474d46a28d029c6057eed9fe69407"
+    },
+    {
+      "template": "shared_mass",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 742,
+      "width": 31,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "32f9c7db0e0a6858052d1f32ea56f5489000c1baa4de5ed9162bba1dd14c3e71"
+    },
+    {
+      "template": "shared_mass",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 3932,
+      "width": 165,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "bcbd2ea1dfac5927cf3d27a4ed15da2ff960fc906fdd6bf2ec2aa14b2add5a30"
+    },
+    {
+      "template": "mixed_mass",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 105,
+      "width": 7,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "5db6a7cb1bf988d650066061f6b924a28c4d6bd09dbf4fee0fcd2b7e7d4e5423"
+    },
+    {
+      "template": "mixed_mass",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 657,
+      "width": 65,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "238c060c777c5350d37d9a087cd2af2e7c1cfaeb496e429bdc5ae36bbc1926b0"
+    },
+    {
+      "template": "mixed_mass",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 1807,
+      "width": 192,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "2aa749cbb8036f33cd5585644397251d483646ba3f4d8262460bd786267ed283"
+    },
+    {
+      "template": "mixed_mass",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 119,
+      "width": 8,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "f50151c74b179dda7cda4580cb872d63aab34a65268bc120101c4d6096c34d6d"
+    },
+    {
+      "template": "mixed_mass",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 605,
+      "width": 61,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "9b9409f1ca5c261ffbee7718a068739e8c04077d5fd13fecf20d59de34bb8f15"
+    },
+    {
+      "template": "mixed_mass",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 1871,
+      "width": 192,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "a27e8497c54825f129f1cc46ec3813f0e0ae8c07e1512c8e1d587502eee4b8ae"
+    },
+    {
+      "template": "mixed_mass",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 207,
+      "width": 18,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "33f880c4ad971df3447c93f010de36f15c612bc5d9ae821828bf760f5c62b352"
+    },
+    {
+      "template": "mixed_mass",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 778,
+      "width": 78,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "fbac2fb34d17ad54896c339796d305120fc25a328e87e876b60c80eb2f9cf343"
+    },
+    {
+      "template": "mixed_mass",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 1157,
+      "width": 119,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "5c41a9d335bcdc64c5debe6a41cc2722f3aa637327d4addc917e7d03afa24965"
+    },
+    {
+      "template": "weighted_numerators",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 137,
+      "width": 4,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "fd874424493531e1689776715987021d12c37615106fd644ac2e3b9a801e2ae4"
+    },
+    {
+      "template": "weighted_numerators",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 738,
+      "width": 29,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "608e4c3685894f2797cfdf42a01b21ed55ceca6568562607344b105921fce501"
+    },
+    {
+      "template": "weighted_numerators",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 4597,
+      "width": 192,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "f39d3d918a47137bdfebb7f514762cad3f7c30df6708643af653e7c7df349d70"
+    },
+    {
+      "template": "weighted_numerators",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 212,
+      "width": 7,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "92661b8f15aa4cf51fd40f08601ac5e78fc5962f9ec89201f909f6ed3e19b13d"
+    },
+    {
+      "template": "weighted_numerators",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 413,
+      "width": 16,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "fc656d89b814bb5e2a14fae3fc46a64ab8ecf5ba4a4442b05610d3a320a1a475"
+    },
+    {
+      "template": "weighted_numerators",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 1257,
+      "width": 52,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "5fae043f1155a929b00f50ba317ff54d1ee21e558ade6a194db1d1a1399e4a4b"
+    },
+    {
+      "template": "weighted_numerators",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 123,
+      "width": 4,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "548bb7393d95776afb97adb45c5e3035dd618a4a6e6dca4bef3ff411f748516b"
+    },
+    {
+      "template": "weighted_numerators",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 723,
+      "width": 28,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "0778be564494f3314ba1f0bb92af28e393cbe9a37da0c76c0eb32281d5eb31b2"
+    },
+    {
+      "template": "weighted_numerators",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 4145,
+      "width": 172,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "ed9261d865d74c759cb088e3bac3f4829bc82f40140d3ea9cf792d6f093d5a0b"
+    },
+    {
+      "template": "repeated_propagator",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 124,
+      "width": 4,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "ee27e6881b507463b71ec429168f7a63a3b8595db60f03572332a2f7200476ed"
+    },
+    {
+      "template": "repeated_propagator",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 324,
+      "width": 12,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "6b6e7e8d4f194d2600ccb85c8c99bf23f6c5125b0ba6eb6a48d01b30dbf99da5"
+    },
+    {
+      "template": "repeated_propagator",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 3824,
+      "width": 152,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "30ae37ee25f92a75b5e3a015a7e41849306010516131f2301244c1c9f18f4931"
+    },
+    {
+      "template": "repeated_propagator",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 149,
+      "width": 5,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "e858c5f7a113b97e4f7d263dd9f0369cf9821f14da1b3bc6a24dabed269e72a1"
+    },
+    {
+      "template": "repeated_propagator",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 499,
+      "width": 19,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "fd4b3c3de9b8d9c5d0cc0b0487bb5d644fc085eaf426466ec594c7d89b5c91b5"
+    },
+    {
+      "template": "repeated_propagator",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 1674,
+      "width": 66,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "3bd3adf3ab2947ef7883c2c205b10ab48aced25e89ea678aba3a57d37836202d"
+    },
+    {
+      "template": "repeated_propagator",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 124,
+      "width": 4,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "02f1f767f73e63656ab1af3253ece2084d2b9d38e8f1b750637fa55184696766"
+    },
+    {
+      "template": "repeated_propagator",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 599,
+      "width": 23,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "feb6445e76d307a811408cfb4a15b04fbe62f19cebae5237fc297eea8973b0d9"
+    },
+    {
+      "template": "repeated_propagator",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 3999,
+      "width": 159,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "680d920c3edbd50795a538ec6b68c67f7043cf4eab8e39f629534994696df2c7"
+    },
+    {
+      "template": "coupled_channels",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 179,
+      "width": 6,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "d390d798977079db436b74519eadfa321ae178f3c1806a5794a4f868de7d36fe"
+    },
+    {
+      "template": "coupled_channels",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 345,
+      "width": 12,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "b7bbccd0e2cf477adf469bd9e8b40c16bde6cfd2fccf70ce84cb053220ef13b2"
+    },
+    {
+      "template": "coupled_channels",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 1998,
+      "width": 81,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "7163eaa9afefdd95af6c5c383332b7137153e81f313ac9902c34c0366da8a37c"
+    },
+    {
+      "template": "coupled_channels",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 139,
+      "width": 4,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "c8556b2c0a6b097f57cfd817b5bc3d587a5608e641d40b1703661914fb8cf9b6"
+    },
+    {
+      "template": "coupled_channels",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 813,
+      "width": 32,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "adde4bd5302c7ad72789b60d1f5d406da6038f26d57cf02304e885f2ac3d25ee"
+    },
+    {
+      "template": "coupled_channels",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 4677,
+      "width": 192,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "478706ac874b81c3b92ce38c6f51ad3f2aa0cab534ff9122aeded78b8924babc"
+    },
+    {
+      "template": "coupled_channels",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 170,
+      "width": 5,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "cae78d35cfe4ca56bde88dc2ff65d51f675ba4695f9f6dc9c8f5dd5f845f87c1"
+    },
+    {
+      "template": "coupled_channels",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 780,
+      "width": 31,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "af3d87cc541bbfd88a221f1bf856ea9fb46f22a714f83f52bc98e2327ccb8ece"
+    },
+    {
+      "template": "coupled_channels",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 4653,
+      "width": 192,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "2a0802b8b148f53119c60c1fae10ff1a5d24de7b06ee7cf7f5371ebed3beeada"
+    },
+    {
+      "template": "cross_cancel",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 242,
+      "width": 5,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "58785c201bf601894d6be3b4025b496249566abd5bf3e9f10a5698caca58f36b"
+    },
+    {
+      "template": "cross_cancel",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 467,
+      "width": 10,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "8fa55ecb8f70b777be017dbb1913534b92c31a38424a67b1aabdae70354228be"
+    },
+    {
+      "template": "cross_cancel",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 1380,
+      "width": 31,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "65fc34002eda5edef0f6d17550637284d8143159451f94146de2559b7aeb9f6d"
+    },
+    {
+      "template": "cross_cancel",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 184,
+      "width": 3,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "0b830eb5d551e60424d19f5015b34e8167e7a8908a904e467f93ac6f8eb95ade"
+    },
+    {
+      "template": "cross_cancel",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 866,
+      "width": 21,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "504af575e47e70865c38bf1100de82011c2bdfc7539074d0b472807f048d9073"
+    },
+    {
+      "template": "cross_cancel",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 8305,
+      "width": 192,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "65b6638501bef7dbbdb3d69ea002c874b2ed96877e8c21322fb7cebac1a5d8de"
+    },
+    {
+      "template": "cross_cancel",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 274,
+      "width": 5,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "1ea944e4f2300f13c5feb1fa290d1e4383853c7dd89713b7b12429eec5f489b1"
+    },
+    {
+      "template": "cross_cancel",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 975,
+      "width": 22,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "c3446c6c8da318a8c3524218150f8aede6fb953d477c9d815e236e0dc17ff5de"
+    },
+    {
+      "template": "cross_cancel",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 2158,
+      "width": 49,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "f3c80195c475ef2355ca767e6f7e41694abd226d3a4da1016d3e45c01d36c57c"
+    },
+    {
+      "template": "disguised_zero",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 197,
+      "width": 6,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "619e6f5322d74e55065c2d5a2c1e6eeae1739b340463625b2fac0f35763ad87c"
+    },
+    {
+      "template": "disguised_zero",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 459,
+      "width": 12,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "2560b71918e08d606dea71c4e3c4948840b01e145c8a7ae063a9779ddf1f148a"
+    },
+    {
+      "template": "disguised_zero",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 5664,
+      "width": 171,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "6b669accef0d47c6219221b32a4b418c919b25d8d975553e5e6bbe6488f438d3"
+    },
+    {
+      "template": "disguised_zero",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 284,
+      "width": 7,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "1fb0c06c556873ba0324fba671e572762cd9f7dc29d58c45381160ee73f6cf12"
+    },
+    {
+      "template": "disguised_zero",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 400,
+      "width": 11,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "e4d5145120df502511c06b85b8886c727546a23cf64002567683bd5aa81aa40a"
+    },
+    {
+      "template": "disguised_zero",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 1437,
+      "width": 42,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "524996676069100723f14c88262939e59d7c38465449ccac7a2ccae4be1ddc0a"
+    },
+    {
+      "template": "disguised_zero",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 283,
+      "width": 8,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "2392a80487c364ead86eed6d207cbc4bd3b479ba88361d450b92af3d4988bd5a"
+    },
+    {
+      "template": "disguised_zero",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 925,
+      "width": 26,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "f8a539c9537ece84b8a65e18970179619288bfb4cb9517a8d96f828a7e1dd93a"
+    },
+    {
+      "template": "disguised_zero",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 1249,
+      "width": 36,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "91bd05a186ed1adde0af65618ae9a6a51613a72ec18b1f738d9cc7c0f0c0da1a"
+    },
+    {
+      "template": "separated_pair_cancel",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 277,
+      "width": 6,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "41b4e052893d52d788b0c135312126f67d13848a8eef7b6236c22667aa8db2d6"
+    },
+    {
+      "template": "separated_pair_cancel",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 989,
+      "width": 25,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "04c70814b7513e2a9ae33f9ec313d2f7b65cb2a70f1c3b4237aa9db602add609"
+    },
+    {
+      "template": "separated_pair_cancel",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 1987,
+      "width": 51,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "9039194f3a98471449470cec615c9289b9c3adeb5cc36becb91d6a88c6677a7e"
+    },
+    {
+      "template": "separated_pair_cancel",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 205,
+      "width": 4,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "cc467eeceb62e267d0b1637af5bf68505deb46f4aef8b9e9f9ba2f12a2dee2b6"
+    },
+    {
+      "template": "separated_pair_cancel",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 325,
+      "width": 7,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "cfb79211981c94fe397f4b2971542bef2aa54ea11cc4d6c4b5312522be96362e"
+    },
+    {
+      "template": "separated_pair_cancel",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 5297,
+      "width": 139,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "a54d34a92929e8eefc5c45af99d52a6a4ec83caccab4cfba8312d0e1cdae544d"
+    },
+    {
+      "template": "separated_pair_cancel",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 204,
+      "width": 4,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "c4c6ad6f9aedf1d61eb8bf2bf3ecf8642e76ecc6864e1e080155033399a09f8c"
+    },
+    {
+      "template": "separated_pair_cancel",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 591,
+      "width": 14,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "e1f56b1bf319e3dcadb8677d03d3e8aafcbeecbc77e8427567b13e16c4e0338c"
+    },
+    {
+      "template": "separated_pair_cancel",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 3407,
+      "width": 89,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "36243d073b95da9a0203b484580c5913ea0a77616a50b9b24563cee551c86d48"
+    },
+    {
+      "template": "fraction_product_identity",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 256,
+      "width": 9,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "5fe3d72a9944b37c4922fbcb92272ce006b6430a77fdfe4fd879ea56dcea4f8b"
+    },
+    {
+      "template": "fraction_product_identity",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 333,
+      "width": 15,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "36f1bd227b1b977c351152318847922a93fd6a184bb387e53f51f3d4d9dedb1a"
+    },
+    {
+      "template": "fraction_product_identity",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 4831,
+      "width": 192,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "5291ff71844992c2c5410f485b77a7f6f8d42cf47e5e7331795f2fb06ca3a899"
+    },
+    {
+      "template": "fraction_product_identity",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 131,
+      "width": 4,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "17e0d1866bde38cd494a1aa683691b8ed3d5211cdd83bcfee8bad66abedd0993"
+    },
+    {
+      "template": "fraction_product_identity",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 631,
+      "width": 24,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "51bb910d0d443792fcbacbff5cd977605dcf348e6144fdae3647d156a6f4e086"
+    },
+    {
+      "template": "fraction_product_identity",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 3506,
+      "width": 139,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "49040572eb94e588d1e403a4c0c98a86a9b29e961798d761809e0c88b2b28bf0"
+    },
+    {
+      "template": "fraction_product_identity",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 180,
+      "width": 6,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "1149655e164677596c4df7cb5657e95d631dbeabbdfb07c2b129c6f79a68a9c0"
+    },
+    {
+      "template": "fraction_product_identity",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 485,
+      "width": 23,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "396669f3c03327a518c6ea588e4289b5a3ed05f345a2b7078c40c3baef251ca1"
+    },
+    {
+      "template": "fraction_product_identity",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 4406,
+      "width": 175,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "e942ca66423e2d469640850d7bebf73ccadf039f3d04fd3967b49ac16ee0c8da"
+    },
+    {
+      "template": "resolvent_identity",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 132,
+      "width": 5,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "3f15bc2815d892614bc034716f3170b57515ff584364651fbf9b42b1239418b1"
+    },
+    {
+      "template": "resolvent_identity",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 777,
+      "width": 32,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "c8b5dadbe25343ed625e8f2893b49af0d77e2c01ac84d9685b82f72b66110729"
+    },
+    {
+      "template": "resolvent_identity",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 1162,
+      "width": 47,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "2ce6babfe3e652c569b971d00233961ca5cad3319a3fd53d96bdc749c4969f0a"
+    },
+    {
+      "template": "resolvent_identity",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 167,
+      "width": 6,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "d70fdb0b4cfa58ec1c66f38f1913a3c21413b12cd4872bfbe8261f28647c03ea"
+    },
+    {
+      "template": "resolvent_identity",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 777,
+      "width": 30,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "a5ed0cb03374386d5cd191fb6f23bc8d46c98dc28427251b88327f8076267db3"
+    },
+    {
+      "template": "resolvent_identity",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 4553,
+      "width": 192,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "e9f5d430bcc15c9caf52f924b58f28f4b69b77f407ed50e85b43c6b94aaaffcf"
+    },
+    {
+      "template": "resolvent_identity",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 187,
+      "width": 6,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "9e47f12d95f2e2482996b8ee18a4a03b7794a628be66e764ac4f5480d4b01513"
+    },
+    {
+      "template": "resolvent_identity",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 342,
+      "width": 13,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "701574902ead0e58c344b0dad7446b01eca37b9dabf646cca4e514ffb1a47736"
+    },
+    {
+      "template": "resolvent_identity",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 1037,
+      "width": 42,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "47e72b2f3711cdbde3b81adae9b20047431c11b55d5e8dcf1b165f82f75b232b"
+    },
+    {
+      "template": "derivative_rational",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 133,
+      "width": 2,
+      "operation": "derivative_rational",
+      "reference_checked": false,
+      "fingerprint": "49a776d8a81689081fddb5d80986125221e740bd5d5727bb69515a1ff1544cd5"
+    },
+    {
+      "template": "derivative_rational",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 533,
+      "width": 6,
+      "operation": "derivative_rational",
+      "reference_checked": false,
+      "fingerprint": "fa2ec1cebb2fdf1b67d06c47a2b354cc1acdbbd584072397122b6f51761a083c"
+    },
+    {
+      "template": "derivative_rational",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 1221,
+      "width": 10,
+      "operation": "derivative_rational",
+      "reference_checked": false,
+      "fingerprint": "8a6f785a4bac2fc756f1e390e1e4d7957f65c5c4473f1a50121f182d63b2b5c3"
+    },
+    {
+      "template": "derivative_rational",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 206,
+      "width": 3,
+      "operation": "derivative_rational",
+      "reference_checked": false,
+      "fingerprint": "bf387762931a286bfd6688c7c119d20e139ae7ddc376c234e2f8971d16df83f4"
+    },
+    {
+      "template": "derivative_rational",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 533,
+      "width": 6,
+      "operation": "derivative_rational",
+      "reference_checked": false,
+      "fingerprint": "9d8ad7e396daa085f7e742f7a4845aa481bf232e60c3a6529c3fc11311f438e7"
+    },
+    {
+      "template": "derivative_rational",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 5897,
+      "width": 24,
+      "operation": "derivative_rational",
+      "reference_checked": false,
+      "fingerprint": "17b667208ddbb21c3892afd34aaec3d95aa94aa2522e2389910953bb6210665f"
+    },
+    {
+      "template": "derivative_rational",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 297,
+      "width": 4,
+      "operation": "derivative_rational",
+      "reference_checked": false,
+      "fingerprint": "906418ef4d3fabf2ba7370488b2d63ffe0f994d9f250c1f0c77e8fd43b28885d"
+    },
+    {
+      "template": "derivative_rational",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 533,
+      "width": 6,
+      "operation": "derivative_rational",
+      "reference_checked": false,
+      "fingerprint": "ee4b60fffe7b3e8800378e2a2ef03fd4c8c4c10b5354e285b07a316fa578b2fb"
+    },
+    {
+      "template": "derivative_rational",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 9558,
+      "width": 31,
+      "operation": "derivative_rational",
+      "reference_checked": false,
+      "fingerprint": "19c16eab90ed085415bf082c487c34ebcc4dfb63747d10f2425b4470cafc612f"
+    },
+    {
+      "template": "mixed_derivative",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 251,
+      "width": 2,
+      "operation": "mixed_derivative",
+      "reference_checked": false,
+      "fingerprint": "c62a3dfb85cdb637a8217d8a5789a0c4df5740128319f4952d6d859a76abf200"
+    },
+    {
+      "template": "mixed_derivative",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 457,
+      "width": 3,
+      "operation": "mixed_derivative",
+      "reference_checked": false,
+      "fingerprint": "b09dd3001e92f27f047355a604df8238379de77999359a91e665f79093ba290c"
+    },
+    {
+      "template": "mixed_derivative",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 4948,
+      "width": 9,
+      "operation": "mixed_derivative",
+      "reference_checked": false,
+      "fingerprint": "5a721c902f77b226e8c8d74eb43f3dff31201b735871141c89706c870593c156"
+    },
+    {
+      "template": "mixed_derivative",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 251,
+      "width": 2,
+      "operation": "mixed_derivative",
+      "reference_checked": false,
+      "fingerprint": "b318898adb23b9475826f17cd698b1dd2ccc17ad3d1f256e60f734b858ff9780"
+    },
+    {
+      "template": "mixed_derivative",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 773,
+      "width": 4,
+      "operation": "mixed_derivative",
+      "reference_checked": false,
+      "fingerprint": "d5dbf61021d7bb8a38ed9469e5d9aa3121fb0e6a21cfc49d262a0b1f0ff0e6c5"
+    },
+    {
+      "template": "mixed_derivative",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 1843,
+      "width": 6,
+      "operation": "mixed_derivative",
+      "reference_checked": false,
+      "fingerprint": "c349e93e7a4407c62cab76864e0adf6f8daf2b92760b8639b259213fcebe0a00"
+    },
+    {
+      "template": "mixed_derivative",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 128,
+      "width": 1,
+      "operation": "mixed_derivative",
+      "reference_checked": false,
+      "fingerprint": "2119bd9e7b0662e753d215521b51306fd852acf68736acfb8af7abd0fa54ac05"
+    },
+    {
+      "template": "mixed_derivative",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 773,
+      "width": 4,
+      "operation": "mixed_derivative",
+      "reference_checked": false,
+      "fingerprint": "0a50315b440cef0c361cd01348a683de32275aa4dad6b78ba591c3518db76a00"
+    },
+    {
+      "template": "mixed_derivative",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 3677,
+      "width": 8,
+      "operation": "mixed_derivative",
+      "reference_checked": false,
+      "fingerprint": "b680a2336d175be8275d763dbf75efcac4c40076b1f45c714f923c067688d434"
+    },
+    {
+      "template": "jacobian_entry",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 135,
+      "width": 2,
+      "operation": "jacobian_entry",
+      "reference_checked": false,
+      "fingerprint": "429a17b813a32b154108f64a51a0a1441de946903140d6a80e82dbc18a0234e9"
+    },
+    {
+      "template": "jacobian_entry",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 539,
+      "width": 6,
+      "operation": "jacobian_entry",
+      "reference_checked": false,
+      "fingerprint": "03e1773b4f273b144319e39e0dfdce89d7f763215fc8cf96a86d19e99c51a42d"
+    },
+    {
+      "template": "jacobian_entry",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 1909,
+      "width": 13,
+      "operation": "jacobian_entry",
+      "reference_checked": false,
+      "fingerprint": "526cfe313c4c5f49684355d6d86f23d422dbcc56975c57e22e6d516e3e23af1a"
+    },
+    {
+      "template": "jacobian_entry",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 209,
+      "width": 3,
+      "operation": "jacobian_entry",
+      "reference_checked": false,
+      "fingerprint": "dc64d70b89578208d7be69c52fb88ac3fcd04058804720cb6ca544b684c76687"
+    },
+    {
+      "template": "jacobian_entry",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 411,
+      "width": 5,
+      "operation": "jacobian_entry",
+      "reference_checked": false,
+      "fingerprint": "a10283075e0ccbcbad4931aab7ae75bf77396c9274331723391c27bf9f74409e"
+    },
+    {
+      "template": "jacobian_entry",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 5921,
+      "width": 24,
+      "operation": "jacobian_entry",
+      "reference_checked": false,
+      "fingerprint": "96a9aca8e705127ec81aaa6afa64ed762232f24adea68c1cf20ebb8bbc8dfdb2"
+    },
+    {
+      "template": "jacobian_entry",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 209,
+      "width": 3,
+      "operation": "jacobian_entry",
+      "reference_checked": false,
+      "fingerprint": "79662986476d27c10c4d717b2af99107e39bf0312808911d555a35d0d59dc27a"
+    },
+    {
+      "template": "jacobian_entry",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 685,
+      "width": 7,
+      "operation": "jacobian_entry",
+      "reference_checked": false,
+      "fingerprint": "690f32d4a8404686f91484dd32a52172bb9a95549f5361e4b8055e1aa1471c34"
+    },
+    {
+      "template": "jacobian_entry",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 5035,
+      "width": 22,
+      "operation": "jacobian_entry",
+      "reference_checked": false,
+      "fingerprint": "7026091ac101fdad7ffdbb2e2e3fd55343fcea6c14303c1beb37cecdf4825c49"
+    },
+    {
+      "template": "hessian_entry",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 197,
+      "width": 2,
+      "operation": "hessian_entry",
+      "reference_checked": false,
+      "fingerprint": "b014d17ace010939a01baca6a13623f82e1219b10efc5bbe0b0bb7586dc3a08a"
+    },
+    {
+      "template": "hessian_entry",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 490,
+      "width": 4,
+      "operation": "hessian_entry",
+      "reference_checked": false,
+      "fingerprint": "e1d629b390c00480998747b9b34f5828b0c0cdcd8499077a2764024e2e9257ab"
+    },
+    {
+      "template": "hessian_entry",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 2402,
+      "width": 9,
+      "operation": "hessian_entry",
+      "reference_checked": false,
+      "fingerprint": "30ecfae1f66f7aad87b29ba9d301a9bcfe6004b10e37f479296e5f8928e112ef"
+    },
+    {
+      "template": "hessian_entry",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 195,
+      "width": 2,
+      "operation": "hessian_entry",
+      "reference_checked": false,
+      "fingerprint": "3b0c60878c536d6adab2953f74bb14414105a5c9e5765d91f530145e1d6e7a04"
+    },
+    {
+      "template": "hessian_entry",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 720,
+      "width": 5,
+      "operation": "hessian_entry",
+      "reference_checked": false,
+      "fingerprint": "d4d3744d82090f7daa4ae6fc494be71751f2f50e31ff2ac2527b32e090e96608"
+    },
+    {
+      "template": "hessian_entry",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 3057,
+      "width": 10,
+      "operation": "hessian_entry",
+      "reference_checked": false,
+      "fingerprint": "aea92a0983706f22a7d4094b91e168c4a71f448191f838ee7e70d43aec468726"
+    },
+    {
+      "template": "hessian_entry",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 195,
+      "width": 2,
+      "operation": "hessian_entry",
+      "reference_checked": false,
+      "fingerprint": "a43dc160c731265e10dea7ef603d0c2f491f3c10d4dc571b8bde231377776fbd"
+    },
+    {
+      "template": "hessian_entry",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 720,
+      "width": 5,
+      "operation": "hessian_entry",
+      "reference_checked": false,
+      "fingerprint": "a565a6b1e2e6e8feb6ae11427b143407b6d9449cab73facbf87f67cf5c8fdd54"
+    },
+    {
+      "template": "hessian_entry",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 4712,
+      "width": 12,
+      "operation": "hessian_entry",
+      "reference_checked": false,
+      "fingerprint": "6fce4b38d5a9054933599e5ba0b5ed98da6ee59c72b1ca914e36d628c22def1d"
+    },
+    {
+      "template": "nested_fraction",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 151,
+      "width": 14,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "5f21ee35d3d5be2775b8340b540a945193c2e7f26879008e8ec0bf68765444b4"
+    },
+    {
+      "template": "nested_fraction",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 351,
+      "width": 34,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "716b066c99cd869625d80d18ca8646db2c4eb6025d6a4368db30bc1aee6fc71a"
+    },
+    {
+      "template": "nested_fraction",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 1819,
+      "width": 192,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "d9434533e0c6c7152d6dcba5574cb805ccbbfe4e4eeda24cac2bf724b47cb5f3"
+    },
+    {
+      "template": "nested_fraction",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 227,
+      "width": 21,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "a608ff11861bb14dccd7f048646788a9d3b63854637c45d7c1686c564d40b2e1"
+    },
+    {
+      "template": "nested_fraction",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 941,
+      "width": 97,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "b9ca384bf091829dd86ee174f8f8ba0036067ade5cb40376fe1bcb1a3a2d1c9d"
+    },
+    {
+      "template": "nested_fraction",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 1843,
+      "width": 192,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "4dcc0c45a9be5c2cbefc50c82e88b7b22d4531c3e9e8923e07021390e8626519"
+    },
+    {
+      "template": "nested_fraction",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 133,
+      "width": 11,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "bd096a62a8df91639d51fcf2f1e5e8e14c88ade7e615e8df44d768878fe1d269"
+    },
+    {
+      "template": "nested_fraction",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 945,
+      "width": 99,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "5dcff2692ead8fd9cb050c4c8fee862addf395942e94f6ea28345fb034e48580"
+    },
+    {
+      "template": "nested_fraction",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 1615,
+      "width": 168,
+      "operation": "legacy_coordinate_map/1",
+      "reference_checked": false,
+      "fingerprint": "59df2da8897cf0b3aa12c7484bce10ef6017774543633207609d94fb52949801"
+    },
+    {
+      "template": "expanded_product_chain",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 187,
+      "width": 3,
+      "operation": "expand_polynomial_product",
+      "reference_checked": true,
+      "fingerprint": "d0b0743d4b96a07d2f554d3aa08a2b7d48fb6b38c5ad5fc52fdcfeb4d6002c54"
+    },
+    {
+      "template": "expanded_product_chain",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 543,
+      "width": 5,
+      "operation": "expand_polynomial_product",
+      "reference_checked": true,
+      "fingerprint": "d5feadd140ca4fef3c46a2ffbff953602325da7426c6ef7cc3499503ccb94d82"
+    },
+    {
+      "template": "expanded_product_chain",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 5767,
+      "width": 13,
+      "operation": "expand_polynomial_product",
+      "reference_checked": true,
+      "fingerprint": "22b2dea7cadc6aaf9db9315a47a4fc7dd6754c01e360abb6da50e57f63498edd"
+    },
+    {
+      "template": "expanded_product_chain",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 187,
+      "width": 3,
+      "operation": "expand_polynomial_product",
+      "reference_checked": true,
+      "fingerprint": "90680eb96cab62f6cdd6ec7cb70c4b6072272946d22dda90e58a97239212a5ff"
+    },
+    {
+      "template": "expanded_product_chain",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 825,
+      "width": 6,
+      "operation": "expand_polynomial_product",
+      "reference_checked": true,
+      "fingerprint": "e105bc1898350366e33102bc6c5ad15b01e9a1726bc6bd00d7f93a0f210c38a9"
+    },
+    {
+      "template": "expanded_product_chain",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 3715,
+      "width": 11,
+      "operation": "expand_polynomial_product",
+      "reference_checked": true,
+      "fingerprint": "0628f8acb5de957dece7eeea19b5e4d663f7567b7df9c30cddf536ff91bb7bb6"
+    },
+    {
+      "template": "expanded_product_chain",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 187,
+      "width": 3,
+      "operation": "expand_polynomial_product",
+      "reference_checked": true,
+      "fingerprint": "6a4d2f17dd87300c2520d7b5371cc8adc7fa8ad3b9900b39e914e1bdadd39397"
+    },
+    {
+      "template": "expanded_product_chain",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 543,
+      "width": 5,
+      "operation": "expand_polynomial_product",
+      "reference_checked": true,
+      "fingerprint": "2a1882e3458db1f156bc1187f0195a5a77b2ec1d8a6d5439f71336b99022aa31"
+    },
+    {
+      "template": "expanded_product_chain",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 8463,
+      "width": 15,
+      "operation": "expand_polynomial_product",
+      "reference_checked": true,
+      "fingerprint": "7545a10ca5be0c5a208c70162200bf50a32a14bcdde6ecba1ae9df4723b982d7"
+    },
+    {
+      "template": "sparse_horner_blocks",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 171,
+      "width": 9,
+      "operation": "expand_horner_blocks",
+      "reference_checked": true,
+      "fingerprint": "dbee6017f26bee4b7620a08c885079657f789be5f0676232f07fcdfdecb1ced8"
+    },
+    {
+      "template": "sparse_horner_blocks",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 732,
+      "width": 42,
+      "operation": "expand_horner_blocks",
+      "reference_checked": true,
+      "fingerprint": "eb871db7656a1f597513266c3c94b823258168491a764906981702ec0b29673e"
+    },
+    {
+      "template": "sparse_horner_blocks",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 1650,
+      "width": 96,
+      "operation": "expand_horner_blocks",
+      "reference_checked": true,
+      "fingerprint": "4cc9a42685345c6a07c6b32f331b971a179fa6b06cad88af2686a74cb6bc6491"
+    },
+    {
+      "template": "sparse_horner_blocks",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 205,
+      "width": 11,
+      "operation": "expand_horner_blocks",
+      "reference_checked": true,
+      "fingerprint": "eebdb500157598e1440717e315a789e89cad9a47dd4f279420b6f0b5de702800"
+    },
+    {
+      "template": "sparse_horner_blocks",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 341,
+      "width": 19,
+      "operation": "expand_horner_blocks",
+      "reference_checked": true,
+      "fingerprint": "9716c69307d0fac0ce5bfa28ed4990e80f9626d59cb5418862cf61f2607c1c61"
+    },
+    {
+      "template": "sparse_horner_blocks",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 1650,
+      "width": 96,
+      "operation": "expand_horner_blocks",
+      "reference_checked": true,
+      "fingerprint": "d461b2439f00987c7e9f7e012434423e5551abcea71a015cbd5f3ab6831cc7ac"
+    },
+    {
+      "template": "sparse_horner_blocks",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 120,
+      "width": 6,
+      "operation": "expand_horner_blocks",
+      "reference_checked": true,
+      "fingerprint": "fb565a59af2bbe35ee7f821847e141cb65a18367c4a7def4d1f7c5b86df2a00d"
+    },
+    {
+      "template": "sparse_horner_blocks",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 460,
+      "width": 26,
+      "operation": "expand_horner_blocks",
+      "reference_checked": true,
+      "fingerprint": "e5615099d1343c529533f0907788abaf5634c101737be39db2932bac9efdde60"
+    },
+    {
+      "template": "sparse_horner_blocks",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 1548,
+      "width": 90,
+      "operation": "expand_horner_blocks",
+      "reference_checked": true,
+      "fingerprint": "92b3f4b69d48f997ef3dd6ce9b1ed261ca82fd6298de7ef3653416cabc00d6bd"
+    },
+    {
+      "template": "monomial_content_blocks",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 153,
+      "width": 2,
+      "operation": "expand_monomial_content",
+      "reference_checked": true,
+      "fingerprint": "b61895774cabce0a2ce95da19a21e0b02199fe9bb4da6d05243fb9b1a25a510c"
+    },
+    {
+      "template": "monomial_content_blocks",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 476,
+      "width": 4,
+      "operation": "expand_monomial_content",
+      "reference_checked": true,
+      "fingerprint": "ee07fd640f2efc9e2d325cd49408fc8f1e9c96fb290017a07d09d672028e1b8e"
+    },
+    {
+      "template": "monomial_content_blocks",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 9617,
+      "width": 15,
+      "operation": "expand_monomial_content",
+      "reference_checked": true,
+      "fingerprint": "862ecf535fd787092e6d7747f4d617c207ac534c588cc391652de430b6cefb72"
+    },
+    {
+      "template": "monomial_content_blocks",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 153,
+      "width": 2,
+      "operation": "expand_monomial_content",
+      "reference_checked": true,
+      "fingerprint": "7706b250dfcc2753f71955c04673d01803857c7ef5b6019221b01243bc615e14"
+    },
+    {
+      "template": "monomial_content_blocks",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 731,
+      "width": 5,
+      "operation": "expand_monomial_content",
+      "reference_checked": true,
+      "fingerprint": "ce12a82bd879bffd2179d23a049509d5777915f4deac5d1eed6c7cfb636c16bf"
+    },
+    {
+      "template": "monomial_content_blocks",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 8051,
+      "width": 14,
+      "operation": "expand_monomial_content",
+      "reference_checked": true,
+      "fingerprint": "21d1d0f39c61866abc825365a299f6ee4586320d7c13d19179e592e83f2f8df8"
+    },
+    {
+      "template": "monomial_content_blocks",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 153,
+      "width": 2,
+      "operation": "expand_monomial_content",
+      "reference_checked": true,
+      "fingerprint": "84f8eacabc37c82be9b31d8cdb1a6a3aa4c742751be7290865f4624647be7721"
+    },
+    {
+      "template": "monomial_content_blocks",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 737,
+      "width": 5,
+      "operation": "expand_monomial_content",
+      "reference_checked": true,
+      "fingerprint": "7d5c6ba866999206a99068c19bf5f0d17cfbe978cfe37bb0a309859e29f8e079"
+    },
+    {
+      "template": "monomial_content_blocks",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 3477,
+      "width": 10,
+      "operation": "expand_monomial_content",
+      "reference_checked": true,
+      "fingerprint": "8f00be0aed0bf0cf82d658fd72f67643c2674ae8af2eca3d4d1fc2fd25eae036"
+    },
+    {
+      "template": "quadratic_spectral_sum",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 272,
+      "width": 12,
+      "operation": "irreducible_quadratic_spectral_sum",
+      "reference_checked": false,
+      "fingerprint": "12cec95864169c0a407b5475c57466e09b9e58bf73209ddcfd7821ef589df415"
+    },
+    {
+      "template": "quadratic_spectral_sum",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 463,
+      "width": 21,
+      "operation": "irreducible_quadratic_spectral_sum",
+      "reference_checked": false,
+      "fingerprint": "9c97b9f15188b968c168096495b0e8a9bcb315683fc6ae337fbb646dc70e1953"
+    },
+    {
+      "template": "quadratic_spectral_sum",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 2036,
+      "width": 96,
+      "operation": "irreducible_quadratic_spectral_sum",
+      "reference_checked": false,
+      "fingerprint": "6119ea6f259e2006da5db56853a45e7369c14f4419345a9971b532b291285cc4"
+    },
+    {
+      "template": "quadratic_spectral_sum",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 127,
+      "width": 5,
+      "operation": "irreducible_quadratic_spectral_sum",
+      "reference_checked": false,
+      "fingerprint": "7da1ae835e8313aa7a5f142047b83eade687a6960ad484e8a6a0944dd4ca1d92"
+    },
+    {
+      "template": "quadratic_spectral_sum",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 589,
+      "width": 27,
+      "operation": "irreducible_quadratic_spectral_sum",
+      "reference_checked": false,
+      "fingerprint": "51c77491c9171a2494fc988595a3a4df9f5a5e6d0d182e6e4ac8a9bb50d448a0"
+    },
+    {
+      "template": "quadratic_spectral_sum",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 2038,
+      "width": 96,
+      "operation": "irreducible_quadratic_spectral_sum",
+      "reference_checked": false,
+      "fingerprint": "89a85dae16d37ec7fe7f3bf8b0fad32bea4684c0d28fe60bf4765785d8729a7c"
+    },
+    {
+      "template": "quadratic_spectral_sum",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 295,
+      "width": 13,
+      "operation": "irreducible_quadratic_spectral_sum",
+      "reference_checked": false,
+      "fingerprint": "2e9e4cf25a5e899361be055cf22bf49cbd2a39b9e2248fc1b8b1e8b3b8ba2626"
+    },
+    {
+      "template": "quadratic_spectral_sum",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 463,
+      "width": 21,
+      "operation": "irreducible_quadratic_spectral_sum",
+      "reference_checked": false,
+      "fingerprint": "ae06a3d6df03a9fb539633f0b3e31004b035f7227e45ab07c8f90837d25a2ca2"
+    },
+    {
+      "template": "quadratic_spectral_sum",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 1639,
+      "width": 77,
+      "operation": "irreducible_quadratic_spectral_sum",
+      "reference_checked": false,
+      "fingerprint": "15cd3eda735c9eeb8f7b87d2447717d0a6075f9c062db525bbdf14b23cf727ff"
+    },
+    {
+      "template": "multivariate_collect_blocks",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 164,
+      "width": 2,
+      "operation": "expanded_rational_coefficient_blocks",
+      "reference_checked": false,
+      "fingerprint": "153be4982a6b1529f81c59a767e64728a92951f1535b6054c8be0bb7f5bf9780"
+    },
+    {
+      "template": "multivariate_collect_blocks",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 744,
+      "width": 12,
+      "operation": "expanded_rational_coefficient_blocks",
+      "reference_checked": false,
+      "fingerprint": "16dc3cd2df532e4ff9407a72b35cbf6da18169c683a3a65c0b5275e7809481f0"
+    },
+    {
+      "template": "multivariate_collect_blocks",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 1846,
+      "width": 31,
+      "operation": "expanded_rational_coefficient_blocks",
+      "reference_checked": false,
+      "fingerprint": "7cf82ccd5b2c44305c08c68139b06f7555ec71072a61bcbfd0376f1b0431250b"
+    },
+    {
+      "template": "multivariate_collect_blocks",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 218,
+      "width": 3,
+      "operation": "expanded_rational_coefficient_blocks",
+      "reference_checked": false,
+      "fingerprint": "302824a54631a05355bd0f706c79f38edf621828858d4640ce9d8ea8ce45a5e2"
+    },
+    {
+      "template": "multivariate_collect_blocks",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 628,
+      "width": 10,
+      "operation": "expanded_rational_coefficient_blocks",
+      "reference_checked": false,
+      "fingerprint": "27f49abb67ae9cdee855434bd57ae1b83312c39d945a596729659c63d83df958"
+    },
+    {
+      "template": "multivariate_collect_blocks",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 2368,
+      "width": 40,
+      "operation": "expanded_rational_coefficient_blocks",
+      "reference_checked": false,
+      "fingerprint": "a25e35742940c0e9c1069fdab90aabd4c8a3e8eacc70740593cda4bb14ce8a2c"
+    },
+    {
+      "template": "multivariate_collect_blocks",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 164,
+      "width": 2,
+      "operation": "expanded_rational_coefficient_blocks",
+      "reference_checked": false,
+      "fingerprint": "749e1723da848b750662d265b6ad680458f314b8b5dffa6c134715c5c869a3e1"
+    },
+    {
+      "template": "multivariate_collect_blocks",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 454,
+      "width": 7,
+      "operation": "expanded_rational_coefficient_blocks",
+      "reference_checked": false,
+      "fingerprint": "5ee34b0aa84c50d0235dbf867ee1a1bdf15f0affc2459a76cdbe99b19051ce1c"
+    },
+    {
+      "template": "multivariate_collect_blocks",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 1266,
+      "width": 21,
+      "operation": "expanded_rational_coefficient_blocks",
+      "reference_checked": false,
+      "fingerprint": "8cde547d0a1d4e6e1a75bdf76f1736cc1b18701bee40ca3223b535084a052e1c"
+    },
+    {
+      "template": "rank_one_determinant",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 166,
+      "width": 2,
+      "operation": "rank_one_determinant",
+      "reference_checked": true,
+      "fingerprint": "042147e1daf4b312160d0470c2e185b469ac44fc64acece03f05540c5361d303"
+    },
+    {
+      "template": "rank_one_determinant",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 829,
+      "width": 3,
+      "operation": "rank_one_determinant",
+      "reference_checked": true,
+      "fingerprint": "1e42f7ea82b4a10d7b884fd6b937d21dcf866a0b8dfda4f441b4d7d7ddd91b0b"
+    },
+    {
+      "template": "rank_one_determinant",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 4693,
+      "width": 4,
+      "operation": "rank_one_determinant",
+      "reference_checked": true,
+      "fingerprint": "c9cc6267ea8d1d68a99f94bc394e6471bd224da7ea1025c4ab76bead894579ba"
+    },
+    {
+      "template": "rank_one_determinant",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 166,
+      "width": 2,
+      "operation": "rank_one_determinant",
+      "reference_checked": true,
+      "fingerprint": "567be606d40d3c9cb0759d2a1abdd01e470dd43c45bdfa3ac0124491bbe44745"
+    },
+    {
+      "template": "rank_one_determinant",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 829,
+      "width": 3,
+      "operation": "rank_one_determinant",
+      "reference_checked": true,
+      "fingerprint": "2ff58159affe7795592734c30ab94c58f932b9dc05bf4d2be11e5381aeea83af"
+    },
+    {
+      "template": "rank_one_determinant",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 4933,
+      "width": 4,
+      "operation": "rank_one_determinant",
+      "reference_checked": true,
+      "fingerprint": "fd2acbdc84a9b3f2f91f3aa5a5fbfe76224c5c702b1fed22e7ab1a42f6cb4a85"
+    },
+    {
+      "template": "rank_one_determinant",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 150,
+      "width": 2,
+      "operation": "rank_one_determinant",
+      "reference_checked": true,
+      "fingerprint": "af65858ad0eb879b1a497c8ffa8d290e48ef0d8eb306d23f9ac4f6b51964ae94"
+    },
+    {
+      "template": "rank_one_determinant",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 829,
+      "width": 3,
+      "operation": "rank_one_determinant",
+      "reference_checked": true,
+      "fingerprint": "8d1bc13047b4dc6e3cd7eeea77a25ed67194fc7397e7d77be94068ada7b7fad5"
+    },
+    {
+      "template": "rank_one_determinant",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 4981,
+      "width": 4,
+      "operation": "rank_one_determinant",
+      "reference_checked": true,
+      "fingerprint": "5734f8f6db57d1a5eb13a395e2bac38e0fcf7903c102a8631d1b88edd2cb3166"
+    },
+    {
+      "template": "vandermonde_determinant",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 138,
+      "width": 2,
+      "operation": "vandermonde_determinant",
+      "reference_checked": true,
+      "fingerprint": "80cc7540d6cdb5a8de9997e6488b935977a682bf46cde91d75eaaa8802996e04"
+    },
+    {
+      "template": "vandermonde_determinant",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 817,
+      "width": 3,
+      "operation": "vandermonde_determinant",
+      "reference_checked": true,
+      "fingerprint": "d6a0b7dd2f0cc1635b6dacd4ca9cb3cab18086bedd9a1c7a0709cb302f15d48a"
+    },
+    {
+      "template": "vandermonde_determinant",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 5605,
+      "width": 4,
+      "operation": "vandermonde_determinant",
+      "reference_checked": true,
+      "fingerprint": "f098ec8782c37b86e6450d5371c56f6ee56f0e4bcf75c554225e52c1a54ddd6f"
+    },
+    {
+      "template": "vandermonde_determinant",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 138,
+      "width": 2,
+      "operation": "vandermonde_determinant",
+      "reference_checked": true,
+      "fingerprint": "80cc7540d6cdb5a8de9997e6488b935977a682bf46cde91d75eaaa8802996e04"
+    },
+    {
+      "template": "vandermonde_determinant",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 817,
+      "width": 3,
+      "operation": "vandermonde_determinant",
+      "reference_checked": true,
+      "fingerprint": "d6a0b7dd2f0cc1635b6dacd4ca9cb3cab18086bedd9a1c7a0709cb302f15d48a"
+    },
+    {
+      "template": "vandermonde_determinant",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 5605,
+      "width": 4,
+      "operation": "vandermonde_determinant",
+      "reference_checked": true,
+      "fingerprint": "f098ec8782c37b86e6450d5371c56f6ee56f0e4bcf75c554225e52c1a54ddd6f"
+    },
+    {
+      "template": "vandermonde_determinant",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 138,
+      "width": 2,
+      "operation": "vandermonde_determinant",
+      "reference_checked": true,
+      "fingerprint": "80cc7540d6cdb5a8de9997e6488b935977a682bf46cde91d75eaaa8802996e04"
+    },
+    {
+      "template": "vandermonde_determinant",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 817,
+      "width": 3,
+      "operation": "vandermonde_determinant",
+      "reference_checked": true,
+      "fingerprint": "d6a0b7dd2f0cc1635b6dacd4ca9cb3cab18086bedd9a1c7a0709cb302f15d48a"
+    },
+    {
+      "template": "vandermonde_determinant",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 5605,
+      "width": 4,
+      "operation": "vandermonde_determinant",
+      "reference_checked": true,
+      "fingerprint": "f098ec8782c37b86e6450d5371c56f6ee56f0e4bcf75c554225e52c1a54ddd6f"
+    },
+    {
+      "template": "series_reciprocal_quadratic",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 137,
+      "width": 3,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "2670860ca32950082abe9e4a68a606a667dd4dc9b610fa96c0874eb48b9907f9"
+    },
+    {
+      "template": "series_reciprocal_quadratic",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 869,
+      "width": 11,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "43c118794e714c8f087dfe7e23a737ad868975d8ee2e6aea977a1eb7198b2ec6"
+    },
+    {
+      "template": "series_reciprocal_quadratic",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 7283,
+      "width": 36,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "723a03e9da691125a71301b6475bf8c5689233048af353c2a2e36b0721bb64e9"
+    },
+    {
+      "template": "series_reciprocal_quadratic",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 195,
+      "width": 4,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "7acb53b1105af722e3f57023396f0f4347258de407539c2c728bb782029f257f"
+    },
+    {
+      "template": "series_reciprocal_quadratic",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 423,
+      "width": 7,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "c41d8fed6fdaaee3c9dc720233db395802b2cef450b6e69dae8735d1cdbaf8f5"
+    },
+    {
+      "template": "series_reciprocal_quadratic",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 1653,
+      "width": 16,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "292fed38d4623c4bf562c4f40f93560fa2ad0c6cbc4c94d03154625e4d6d142f"
+    },
+    {
+      "template": "series_reciprocal_quadratic",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 260,
+      "width": 5,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "6f64afa107f67692409f4ffd0f817350f40d5d212bad2d7cde8f3bef685704e4"
+    },
+    {
+      "template": "series_reciprocal_quadratic",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 338,
+      "width": 6,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "f058711a9c471db90b0eec6f48e15cb748bb02fbc55402884d8f69201a49ca9f"
+    },
+    {
+      "template": "series_reciprocal_quadratic",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 2241,
+      "width": 19,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "b48909c2df5f4d820203ef56972875c0aad4290ae22cd610ccaa5f4088ff9e64"
+    },
+    {
+      "template": "series_reciprocal_cubic",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 277,
+      "width": 5,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "591d5f636455edb97775bb79cc0be1c92058d5f67c2f0919c08f25fdc760a9e3"
+    },
+    {
+      "template": "series_reciprocal_cubic",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 539,
+      "width": 8,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "ee54f8cbf963d70e43cdf9cadcc5bf12b652bd4424d5d67bdb7eb2d5bd392d88"
+    },
+    {
+      "template": "series_reciprocal_cubic",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 1047,
+      "width": 12,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "7fdf272f8c4bde8e7954eb6c732ced47acbd18bdd7fa6e9dd248e027b525ee45"
+    },
+    {
+      "template": "series_reciprocal_cubic",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 147,
+      "width": 3,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "4edd5b5693206ff74f382736e922144641b53ffc22635ae61a290651c44d31ba"
+    },
+    {
+      "template": "series_reciprocal_cubic",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 357,
+      "width": 6,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "9df1c8037a1aaeb1926cbdb69e393f206afb65c521645e98596579a7e9a53b65"
+    },
+    {
+      "template": "series_reciprocal_cubic",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 1197,
+      "width": 13,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "67a27212f4a963ea3d03dc2512164dad52e9dcc52a67cab25812b53daa162ee7"
+    },
+    {
+      "template": "series_reciprocal_cubic",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 207,
+      "width": 4,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "6e0b46ce14570c24b75598d6ffe11c71903f0456ffb79f8810adb499a94dde37"
+    },
+    {
+      "template": "series_reciprocal_cubic",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 907,
+      "width": 11,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "d85c762a657c616e139f43a96cdb98946cb2c589c0b0d3a0a5f850974a353262"
+    },
+    {
+      "template": "series_reciprocal_cubic",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 6277,
+      "width": 33,
+      "operation": "series_coefficient",
+      "reference_checked": false,
+      "fingerprint": "81bdd567fe905e067e3dd198313251feb5c7b6889c218971214226b3e0740ef1"
+    },
+    {
+      "template": "finite_difference_resolvent",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 259,
+      "width": 23,
+      "operation": "divided_difference_resolvent",
+      "reference_checked": true,
+      "fingerprint": "00a7ef0caa11a6d71012b2f5fe8fdbe94bff7b0284c7440fc7585960d792e406"
+    },
+    {
+      "template": "finite_difference_resolvent",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 519,
+      "width": 49,
+      "operation": "divided_difference_resolvent",
+      "reference_checked": true,
+      "fingerprint": "ee93bc13f5fa4e84f056f3ba1ecd1f3bc7cbd6a7a6a373a9a65bba94cbbf1033"
+    },
+    {
+      "template": "finite_difference_resolvent",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 259,
+      "width": 23,
+      "operation": "divided_difference_resolvent",
+      "reference_checked": true,
+      "fingerprint": "bda39593354c24c0446b947bb02eb575c1cf2e892ff6d168556d87ab39445ccb"
+    },
+    {
+      "template": "finite_difference_resolvent",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 807,
+      "width": 78,
+      "operation": "divided_difference_resolvent",
+      "reference_checked": true,
+      "fingerprint": "24a232f193733b0e84536835d2e0bfb23e075dc124c73e36b1519227db6461ee"
+    },
+    {
+      "template": "finite_difference_resolvent",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 219,
+      "width": 19,
+      "operation": "divided_difference_resolvent",
+      "reference_checked": true,
+      "fingerprint": "c16493892d5364e6dc18db9d6bd029ef5decd59f2a8b643f94af0d5ebf87e169"
+    },
+    {
+      "template": "finite_difference_resolvent",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 579,
+      "width": 55,
+      "operation": "divided_difference_resolvent",
+      "reference_checked": true,
+      "fingerprint": "3af442c03cebda4fbf36b2f352bc7e0b0662d05aca4832989555466fb0ca62cb"
+    },
+    {
+      "template": "continued_fraction_coordinates",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 194,
+      "width": 3,
+      "operation": "unexpanded_continuant_quotient",
+      "reference_checked": true,
+      "fingerprint": "9d1abb82ef009eb843545e58f0f9b00fa7c26a21c6018606b979ff74cbd1b6d8"
+    },
+    {
+      "template": "continued_fraction_coordinates",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 328,
+      "width": 4,
+      "operation": "unexpanded_continuant_quotient",
+      "reference_checked": true,
+      "fingerprint": "28c36246eb1a208e9efcb6c4c73728681eb0df5cd5d28d5495bdd74fbf94b782"
+    },
+    {
+      "template": "continued_fraction_coordinates",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 3870,
+      "width": 9,
+      "operation": "unexpanded_continuant_quotient",
+      "reference_checked": true,
+      "fingerprint": "704610c08f1bfa561d2cb4b8cf0561e08b2691f31f57f47952d35ec2604f907d"
+    },
+    {
+      "template": "continued_fraction_coordinates",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 194,
+      "width": 3,
+      "operation": "unexpanded_continuant_quotient",
+      "reference_checked": true,
+      "fingerprint": "7f05e6643b64d17cdef20e6b7ac0342ebc0eb7f8dbd06fc617b3d2346cdbf7ca"
+    },
+    {
+      "template": "continued_fraction_coordinates",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 896,
+      "width": 6,
+      "operation": "unexpanded_continuant_quotient",
+      "reference_checked": true,
+      "fingerprint": "44c0fd7ed0d338b3932a0794d9936850c58a49e9b955f23bff1a0e49733b11f1"
+    },
+    {
+      "template": "continued_fraction_coordinates",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 6276,
+      "width": 10,
+      "operation": "unexpanded_continuant_quotient",
+      "reference_checked": true,
+      "fingerprint": "c6837a94012e9ede6be0b24280e383af8bfa8cd608eecd638c182f4e9fbaef94"
+    },
+    {
+      "template": "continued_fraction_coordinates",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 194,
+      "width": 3,
+      "operation": "unexpanded_continuant_quotient",
+      "reference_checked": true,
+      "fingerprint": "5fde6fb5cf87130d0fd85f9de05e6496e15d6b66ae51b2c68ca190f74da48025"
+    },
+    {
+      "template": "continued_fraction_coordinates",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 896,
+      "width": 6,
+      "operation": "unexpanded_continuant_quotient",
+      "reference_checked": true,
+      "fingerprint": "c8f16f160f55d39db1f4e2d2a52d9c2a951cce4da062de87019a8804e52c75ab"
+    },
+    {
+      "template": "continued_fraction_coordinates",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 2383,
+      "width": 8,
+      "operation": "unexpanded_continuant_quotient",
+      "reference_checked": true,
+      "fingerprint": "1fe3b00d8d3c34de8268fc99cbb636cbea69ffcdc3e119440a68ac7677e0bf3e"
+    },
+    {
+      "template": "lagrange_barycentric",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 150,
+      "width": 3,
+      "operation": "lagrange_barycentric",
+      "reference_checked": true,
+      "fingerprint": "79ba6c2cfcc97481b3fa8c2a30c8135c31cd6608a09356b4b86e2b271793428c"
+    },
+    {
+      "template": "lagrange_barycentric",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 759,
+      "width": 24,
+      "operation": "lagrange_barycentric",
+      "reference_checked": true,
+      "fingerprint": "b0dfa2f702c50d82e912e63a9ed98ea0a9d7b9df6b061f0367071a0bbae51d0f"
+    },
+    {
+      "template": "lagrange_barycentric",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 2847,
+      "width": 96,
+      "operation": "lagrange_barycentric",
+      "reference_checked": true,
+      "fingerprint": "405647602ff529398c0ec4a6d6b702e99e6f7ce1aeb210727adef28464413e6e"
+    },
+    {
+      "template": "lagrange_barycentric",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 206,
+      "width": 5,
+      "operation": "lagrange_barycentric",
+      "reference_checked": true,
+      "fingerprint": "676f389d830f594ff638c488ee39ba5c0dac85861bd38579e5b3c3243f7d41b3"
+    },
+    {
+      "template": "lagrange_barycentric",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 896,
+      "width": 31,
+      "operation": "lagrange_barycentric",
+      "reference_checked": true,
+      "fingerprint": "588d7bb820e2ac15d9ebe1305ba57817b9a9e38359546af72aefb56285cac486"
+    },
+    {
+      "template": "lagrange_barycentric",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 2354,
+      "width": 79,
+      "operation": "lagrange_barycentric",
+      "reference_checked": true,
+      "fingerprint": "a65649408d14c0412a6edde2733a3d5f9b65d0f4259cefc60156777ec4e13033"
+    },
+    {
+      "template": "lagrange_barycentric",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 121,
+      "width": 2,
+      "operation": "lagrange_barycentric",
+      "reference_checked": true,
+      "fingerprint": "c0533bb9178e10bcc944f1cc8799abd51f418aced5265e698c6c937f11d5269f"
+    },
+    {
+      "template": "lagrange_barycentric",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 527,
+      "width": 16,
+      "operation": "lagrange_barycentric",
+      "reference_checked": true,
+      "fingerprint": "9fae7db20dbb42b566e3e8651e694ffbcfd428e1f852c88cb9f77216a6a4f727"
+    },
+    {
+      "template": "lagrange_barycentric",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 2847,
+      "width": 96,
+      "operation": "lagrange_barycentric",
+      "reference_checked": true,
+      "fingerprint": "8f7b0df813ae50cbc4520bcef202c38808daa5425ca6ba1410d8c81608648e9e"
+    },
+    {
+      "template": "newton_interpolation",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 278,
+      "width": 6,
+      "operation": "newton_interpolation",
+      "reference_checked": true,
+      "fingerprint": "cd38e35581277e45cad35c91dc7a3dd600a54056e3462b2475b8c419cc1b1135"
+    },
+    {
+      "template": "newton_interpolation",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 430,
+      "width": 8,
+      "operation": "newton_interpolation",
+      "reference_checked": true,
+      "fingerprint": "29429a037fea059feb004ed34395c81b80b47ee984f463e839e8b2c63ba3feaf"
+    },
+    {
+      "template": "newton_interpolation",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 2198,
+      "width": 21,
+      "operation": "newton_interpolation",
+      "reference_checked": true,
+      "fingerprint": "9e82c5cc866acf5de398d151d42342d9155ebdaeba60427b3036349fd5947052"
+    },
+    {
+      "template": "newton_interpolation",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 214,
+      "width": 5,
+      "operation": "newton_interpolation",
+      "reference_checked": true,
+      "fingerprint": "c43de7b1fd571417c43d1c991c023af90c94a642128add728343353b7fe1e909"
+    },
+    {
+      "template": "newton_interpolation",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 950,
+      "width": 13,
+      "operation": "newton_interpolation",
+      "reference_checked": true,
+      "fingerprint": "6cf9841c76ad90122684d2650aba34d16452af298e32ea4c6f855604d143af09"
+    },
+    {
+      "template": "newton_interpolation",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 2590,
+      "width": 23,
+      "operation": "newton_interpolation",
+      "reference_checked": true,
+      "fingerprint": "af1dbdb34f660cf575f1d8f41332ce3390231044eca015d2b81692de0fcd31d3"
+    },
+    {
+      "template": "newton_interpolation",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 158,
+      "width": 4,
+      "operation": "newton_interpolation",
+      "reference_checked": true,
+      "fingerprint": "144d07bc9da49b6811c240f25cb53a9352c3959415e99eecf3eb59cfd61da846"
+    },
+    {
+      "template": "newton_interpolation",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 430,
+      "width": 8,
+      "operation": "newton_interpolation",
+      "reference_checked": true,
+      "fingerprint": "e9ca0e87140c935e1a96d7e3e0bbfd0eaf20d6aaab80be88ba7ae9ab85fc3d63"
+    },
+    {
+      "template": "newton_interpolation",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 2798,
+      "width": 24,
+      "operation": "newton_interpolation",
+      "reference_checked": true,
+      "fingerprint": "737a5ddb9a89f21089990951f6649656a31988d8d2b01159eff6dee8c43824a6"
+    },
+    {
+      "template": "gaussian_schur_entry",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 139,
+      "width": 2,
+      "operation": "tridiagonal_forward_elimination",
+      "reference_checked": true,
+      "fingerprint": "94e54b8fb35a295abe35c8fa8a140bc4ae21a167667a041e43f1313edcf425ad"
+    },
+    {
+      "template": "gaussian_schur_entry",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 614,
+      "width": 7,
+      "operation": "tridiagonal_forward_elimination",
+      "reference_checked": true,
+      "fingerprint": "26f060e77a4b9ba927a7c1c7748daadda2b40bac562590f02a15009326905984"
+    },
+    {
+      "template": "gaussian_schur_entry",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 1414,
+      "width": 12,
+      "operation": "tridiagonal_forward_elimination",
+      "reference_checked": true,
+      "fingerprint": "0a5caea5b8d0ea17cfa6520d7a6388a39510272dffaf7502b8cbac3dbfb0d851"
+    },
+    {
+      "template": "gaussian_schur_entry",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 208,
+      "width": 3,
+      "operation": "tridiagonal_forward_elimination",
+      "reference_checked": true,
+      "fingerprint": "730fc9dc475948266a6aeb7440c8eae0ec641ac5a5e79f0e65a8dba74c793643"
+    },
+    {
+      "template": "gaussian_schur_entry",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 748,
+      "width": 8,
+      "operation": "tridiagonal_forward_elimination",
+      "reference_checked": true,
+      "fingerprint": "440e06711c7e640969db342f9cfeaaaf821a4197206af8f69d1432a9adc2339b"
+    },
+    {
+      "template": "gaussian_schur_entry",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 3673,
+      "width": 21,
+      "operation": "tridiagonal_forward_elimination",
+      "reference_checked": true,
+      "fingerprint": "efe937887487e80235341a131288f0262499cf787b936ac6b593e3ea08ec35be"
+    },
+    {
+      "template": "gaussian_schur_entry",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 139,
+      "width": 2,
+      "operation": "tridiagonal_forward_elimination",
+      "reference_checked": true,
+      "fingerprint": "8930b65de7648e2c98064b6fd53b4513f4586f134e62bd289e63601b571a6ddb"
+    },
+    {
+      "template": "gaussian_schur_entry",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 895,
+      "width": 9,
+      "operation": "tridiagonal_forward_elimination",
+      "reference_checked": true,
+      "fingerprint": "d4657917ddf66e1f0d1dcf77ccb4cfe152d1d9a7483f0b99cc5c6ed4f2999d00"
+    },
+    {
+      "template": "gaussian_ldu_entry",
+      "index": 0,
+      "stratum": 0,
+      "leaf_count": 280,
+      "width": 2,
+      "operation": "tridiagonal_ldu_back_substitution",
+      "reference_checked": true,
+      "fingerprint": "13f4a8e3c0a0f04953c874c08e897b3cd8c146c7384800d37b2706c079b506a8"
+    },
+    {
+      "template": "gaussian_ldu_entry",
+      "index": 0,
+      "stratum": 1,
+      "leaf_count": 782,
+      "width": 4,
+      "operation": "tridiagonal_ldu_back_substitution",
+      "reference_checked": true,
+      "fingerprint": "19c5b1f9a676630636098a1655becfbfe73c8af8fa766d6258eb27a55d093a7f"
+    },
+    {
+      "template": "gaussian_ldu_entry",
+      "index": 0,
+      "stratum": 2,
+      "leaf_count": 9245,
+      "width": 13,
+      "operation": "tridiagonal_ldu_back_substitution",
+      "reference_checked": true,
+      "fingerprint": "5d6ecbd4194ee6e7b64b6018d5cdf8d30a720ee583615db83eda22d7ce7eccc3"
+    },
+    {
+      "template": "gaussian_ldu_entry",
+      "index": 1,
+      "stratum": 0,
+      "leaf_count": 280,
+      "width": 2,
+      "operation": "tridiagonal_ldu_back_substitution",
+      "reference_checked": true,
+      "fingerprint": "5968fea216b63bb23f7ce8a1a56b3b5a76990a6803dbf92879e20b30bf1c3739"
+    },
+    {
+      "template": "gaussian_ldu_entry",
+      "index": 1,
+      "stratum": 1,
+      "leaf_count": 490,
+      "width": 3,
+      "operation": "tridiagonal_ldu_back_substitution",
+      "reference_checked": true,
+      "fingerprint": "900329a4b2d1f476a77e3b9657dfaf9d9dc9a7d48d263e551c22edf08d3c85c3"
+    },
+    {
+      "template": "gaussian_ldu_entry",
+      "index": 1,
+      "stratum": 2,
+      "leaf_count": 9245,
+      "width": 13,
+      "operation": "tridiagonal_ldu_back_substitution",
+      "reference_checked": true,
+      "fingerprint": "0d131270cc67a6a6df7e950588a5f17f69c356474fd9372d40ee003bd089fd4e"
+    },
+    {
+      "template": "gaussian_ldu_entry",
+      "index": 2,
+      "stratum": 0,
+      "leaf_count": 280,
+      "width": 2,
+      "operation": "tridiagonal_ldu_back_substitution",
+      "reference_checked": true,
+      "fingerprint": "a434049bca9d34092ae4a5e755fff852e8ce4a899bbca5e5809f57aacbb1a258"
+    },
+    {
+      "template": "gaussian_ldu_entry",
+      "index": 2,
+      "stratum": 1,
+      "leaf_count": 782,
+      "width": 4,
+      "operation": "tridiagonal_ldu_back_substitution",
+      "reference_checked": true,
+      "fingerprint": "e1233b956090c9787d1aa4e9d5bd336b788066c7881a3a498fa2d997f99e9386"
+    },
+    {
+      "template": "gaussian_ldu_entry",
+      "index": 2,
+      "stratum": 2,
+      "leaf_count": 3927,
+      "width": 9,
+      "operation": "tridiagonal_ldu_back_substitution",
+      "reference_checked": true,
+      "fingerprint": "d21b9f4814de7d24c9a116d359e039fae4d1e877fb0de56b34fd0ba8b4e61177"
+    }
+  ],
+  "phase_B_gate_met": false
+}

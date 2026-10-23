@@ -1,0 +1,91 @@
+{
+  "schema": "garden-engineering-checkpoint/1",
+  "purpose": "engineering_fixture_only",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "e591ec07054dc832fbee4f6124ce1abe8b572a964c82e829eb6ac0e084705b64",
+    "binary_sha256": "6bf3f310c709b9d51b0ac787626c89cd636276a5ca6997af88643424db9cbab4"
+  },
+  "generation": {
+    "families": 100,
+    "nodes": 5111,
+    "edges": 141402,
+    "queries": 0,
+    "labels": 0,
+    "attempts": 141475,
+    "splits": {
+      "train": 80,
+      "validation": 20
+    },
+    "quarantined": 0,
+    "unchecked_edges": 0,
+    "schema": "garden-generation/1",
+    "elapsed_seconds": 17.992488999967463,
+    "target_families": 100,
+    "stop_reason": "target_reached",
+    "graph_budget": {
+      "seconds": 60,
+      "max_states": 64,
+      "max_actions": 2048,
+      "max_depth": 8,
+      "max_candidates": 16,
+      "max_nodes": 10000,
+      "max_terms": 10000,
+      "max_coefficient_bits": 16384,
+      "max_power": 256,
+      "growth_factor": 4.0,
+      "catalogue": "v2",
+      "max_subsets": 64
+    },
+    "max_states_per_seed": 64,
+    "worker_count": 8,
+    "new_nodes": 5111,
+    "states_per_second": 284.0627473787941
+  },
+  "audit": {
+    "families": 100,
+    "nodes": 5111,
+    "edges": 141402,
+    "queries": 10222,
+    "labels": 282804,
+    "attempts": 141475,
+    "splits": {
+      "train": 80,
+      "validation": 20
+    },
+    "quarantined": 0,
+    "unchecked_edges": 0,
+    "schema": "garden-audit/1",
+    "passed": true,
+    "edges_replayed": 141402,
+    "template_overlap": 0,
+    "synthetic_seed_regeneration": true,
+    "trust": "exact; independent sampling; no production certificate"
+  },
+  "checks": [
+    [
+      "exact_kernel",
+      "passed",
+      141402
+    ],
+    [
+      "independent_endpoint",
+      "passed",
+      5111
+    ],
+    [
+      "independent_modular",
+      "not_sampled",
+      134221
+    ],
+    [
+      "independent_modular",
+      "passed",
+      7181
+    ]
+  ],
+  "sum_per_family_unique_states": 5111,
+  "factories_reviewed": false,
+  "inverse_scramble_control": false,
+  "phase_C_scale_gate_met": false
+}

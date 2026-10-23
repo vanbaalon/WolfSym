@@ -1,0 +1,6 @@
+# Local research data and checkpoints are not publication artifacts.
+/local/
+/checkpoints/
+/runs/
+*.sqlite-wal
+*.sqlite-shm

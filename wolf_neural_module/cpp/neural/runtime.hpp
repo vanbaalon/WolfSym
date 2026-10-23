@@ -1,0 +1,80 @@
+#pragma once
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <vector>
+#include "neural/kernel_bridge.hpp"
+
+namespace wolfsymb::neural {
+struct Limits {
+    double seconds = 1, growth_factor = 4;
+    long max_states = 64, max_actions = 256, max_depth = 6, max_candidates = 64;
+    long max_nodes = 10000, max_terms = 10000, max_coefficient_bits = 16384, max_power = 256;
+    long max_subsets = 64;
+    std::string catalogue = "v1";
+};
+struct NativeAction {
+    Expression source, target;
+    std::string operation;
+    std::vector<int> subset;
+    Expression variable;
+    std::string inner_op, coeff_op;
+};
+struct NativeStep { NativeAction action; Expression result; };
+struct Snapshot {
+    Expression expression;
+    std::vector<Expression> nodes;
+    Stats stats;
+    std::string digest;
+    long maximum_power = 0;
+};
+struct NativeStats {
+    long states_expanded=0, actions_attempted=0, states_checked=0, duplicate_states=0, operation_failures=0;
+    bool enumeration_complete=true, pruning=false;
+    double elapsed_seconds=0, kernel_seconds=0, apply_call_seconds=0, checker_seconds=0, native_call_overrun_seconds=0;
+    std::string budget_limit;
+};
+struct Improvement { double seconds=0; long cost=0; std::string digest; };
+struct NativeResult {
+    Expression value;
+    std::vector<NativeStep> trace;
+    NativeStats stats;
+    long cost_before=0, cost_after=0;
+    std::string stop_reason;
+    bool complete=false;
+    bool goal_satisfied=true;
+    bool initial_goal_satisfied=true;
+    Expression best_checked;
+    std::vector<Improvement> improvements;
+};
+struct GraphEdge { size_t source=0,target=0; NativeAction action; double seconds=0; long output_nodes=0; };
+struct GraphAttempt { size_t source=0; NativeAction action; double seconds=0; std::string status; long output_nodes=-1; };
+struct NativeGraph {
+    std::vector<Expression> nodes;
+    std::vector<GraphEdge> edges;
+    std::vector<GraphAttempt> attempts;
+    bool complete=false;
+    bool timing_dependent=false;
+    std::string stop_reason="catalogue_exhausted";
+};
+
+class Session {
+public:
+    explicit Session(size_t max_bytes=256u<<20) : max_bytes_(max_bytes) {}
+    std::shared_ptr<Snapshot> snapshot(const Expression&, const Limits&);
+    NativeResult search(const Expression&, const Limits&, const std::string& measure="leaf_count", const std::string& strategy="b2", const std::string& form="");
+    NativeResult mcts(const Expression&,const Limits&,const std::string&,const std::string&);
+    std::pair<std::vector<NativeAction>,bool> enumerate(const Expression&,const Limits&,bool root_only=false);
+    Expression apply(const Expression&,const NativeAction&,const Limits&);
+    NativeGraph graph(const Expression&,const Limits&,size_t max_nodes=64);
+    void clear();
+    std::map<std::string, size_t> cache_info() const;
+private:
+    ExpressionMap<std::shared_ptr<Snapshot>> snapshots_;
+    ExpressionMap<bool> validated_;
+    std::map<std::string,Expression> operations_;
+    size_t max_bytes_, bytes_=0, traversals_=0, digest_calls_=0, hits_=0;
+    mutable std::recursive_mutex mutex_;
+};
+}

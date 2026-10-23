@@ -1,0 +1,5 @@
+# Tested on Apple Silicon, Python 3.14.
+# Optional backend only; install the local parent and module separately.
+mlx==0.32.4
+mlx-metal==0.32.4
+numpy==2.5.4

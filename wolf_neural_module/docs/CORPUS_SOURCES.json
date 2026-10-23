@@ -1,0 +1,93 @@
+{
+  "schema": "corpus-source-catalogue/1",
+  "reviewed_on": "2026-10-23",
+  "plan": "CORPUS_ACQUISITION_PLAN.md",
+  "expressions_admitted": 0,
+  "default_purpose": "evaluation_only",
+  "sources": [
+    {
+      "id": "fuel",
+      "priority": 1,
+      "url": "https://gitlab.com/feynmanintegrals/fuel",
+      "evidence": "https://arxiv.org/html/2304.13418v2",
+      "artifact_lead": "benchmarks/test.cpp and its rational-expression input files",
+      "revision": "8627acefec5be237080e94c1ea903a52c680aa32",
+      "metadata_observed": "GitLab project 51494644; benchmarks/example_coeffs directory exists",
+      "license_status": "artifact_terms_unresolved",
+      "stage": "discovery_only",
+      "training_allowed": false
+    },
+    {
+      "id": "tueda-polybench",
+      "priority": 2,
+      "url": "https://github.com/tueda/polybench",
+      "evidence": "https://github.com/tueda/polybench/blob/main/LICENSE",
+      "artifact_lead": "polybench/prob.py and polybench/poly.py problem/generator definitions",
+      "revision": "910864a14999f0861821ecd67747006843f3fc51",
+      "metadata_observed": "GitHub contents inventory confirms both paths",
+      "license_status": "repository_MIT_observed_artifact_review_pending",
+      "stage": "discovery_only",
+      "training_allowed": false
+    },
+    {
+      "id": "sympy-rational-tests",
+      "priority": 3,
+      "url": "https://github.com/sympy/sympy/blob/master/sympy/simplify/tests/test_ratsimp.py",
+      "evidence": "https://github.com/sympy/sympy/blob/master/LICENSE",
+      "artifact_lead": "static rational test expressions and original issue ancestry",
+      "metadata_observed": "repository license inspected; fixture inventory pending",
+      "license_status": "repository_BSD_terms_and_additional_notices_observed_artifact_review_pending",
+      "stage": "discovery_only",
+      "training_allowed": false
+    },
+    {
+      "id": "simplipy-corpora",
+      "priority": 4,
+      "url": "https://github.com/psaegert/simplipy",
+      "evidence": "https://github.com/psaegert/simplipy/blob/main/LICENSE",
+      "artifact_lead": "benchmarks/corpus manifests and external data notices",
+      "revision": "441125dba2d774d1b716ef4313ffbf3b97d17afd",
+      "metadata_observed": "GitHub inventory confirms raw_skeletons.json and raw_skeletons_nv.json; contents not downloaded by the inventory",
+      "license_status": "repository_MIT_observed_corpus_terms_unresolved",
+      "stage": "discovery_only",
+      "training_allowed": false
+    },
+    {
+      "id": "srbench-formulas",
+      "priority": 5,
+      "url": "https://github.com/cavalab/srbench",
+      "evidence": "https://cavalab.org/srbench/datasets/",
+      "artifact_lead": "upstream ground-truth rational formulas; numerical datasets are not exact simplification pairs",
+      "metadata_observed": "framework GPL-3.0 and dataset purpose inspected",
+      "license_status": "framework_GPL_3_0_observed_upstream_data_terms_unresolved",
+      "stage": "discovery_only",
+      "training_allowed": false
+    },
+    {
+      "id": "arxiv-hep-th-notebooks",
+      "priority": 6,
+      "url": "https://arxiv.org",
+      "evidence": "https://arxiv.org/abs/2312.17745v1",
+      "artifact_lead": "direct versioned .nb ancillary attachments to papers categorized hep-th",
+      "metadata_observed": "100 distinct-byte notebooks from 84 papers; 70 primary hep-th papers and 14 cross-listed papers; hashes and size bounds verified",
+      "revision": "per-paper arXiv versions and per-file hashes in the local manifest",
+      "manifest": "../local/arxiv-hep-th-notebooks/manifest.json",
+      "receipt": "../reports/arxiv_notebooks.json",
+      "license_status": "paper_license_links_retained_attachment_terms_review_pending",
+      "stage": "raw_archive_unevaluated",
+      "expressions_admitted": 0,
+      "training_allowed": false
+    },
+    {
+      "id": "symbolica-artifacts",
+      "priority": null,
+      "url": "https://symbolica.io/benchmarks.html",
+      "evidence": "https://github.com/symbolica-dev/symbolica/blob/main/License.md",
+      "artifact_lead": null,
+      "metadata_observed": "published license has restrictions covering AI and dataset uses",
+      "license_status": "restricted_without_suitable_permission",
+      "stage": "excluded",
+      "training_allowed": false
+    }
+  ]
+}

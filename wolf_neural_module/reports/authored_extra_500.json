@@ -1,0 +1,875 @@
+{
+ "ancestry": {
+  "ancestry_groups": 28,
+  "components_linked_to_existing_lineages": [
+   [
+    "existing:reciprocal_relation:train",
+    "existing:vandermonde_determinant:validation",
+    "family:cauchy_determinant",
+    "family:discriminant_roots",
+    "family:reciprocal_symmetric",
+    "family:resultant_product",
+    "family:schur_bialternant",
+    "family:wronskian_reciprocals",
+    "group:elimination_theory",
+    "group:reciprocal_determinants",
+    "group:symmetric_functions"
+   ],
+   [
+    "existing:rank_one_determinant:validation",
+    "existing:resolvent_identity:train",
+    "family:cayley_transform",
+    "family:matrix_powers",
+    "family:matrix_resolvent",
+    "family:rotation_composition",
+    "family:sherman_morrison",
+    "group:matrix_rational_identities"
+   ],
+   [
+    "existing:authored:p01:authored_v4",
+    "existing:propagator_channels:train",
+    "family:integer_pole_fractions",
+    "group:partial_fractions_numeric"
+   ]
+  ],
+  "components_linked_to_frozen_test_lineages": [],
+  "conservative_components": 26,
+  "construction_families": 55,
+  "policy": "same_mechanism/special_case/generalization links merge groups; shared themes are listed only",
+  "shared_theme_links_not_merged": [
+   [
+    "bilinear_transform",
+    "nested_rational",
+    "train"
+   ],
+   [
+    "cross_ratio_invariance",
+    "nested_rational",
+    "train"
+   ],
+   [
+    "dodgson_condensation",
+    "determinant_identities",
+    "validation"
+   ],
+   [
+    "eikonal_shuffle",
+    "propagator_channels",
+    "train"
+   ],
+   [
+    "elliptic_doubling",
+    "nested_rational",
+    "train"
+   ],
+   [
+    "enzyme_kinetics",
+    "nested_rational",
+    "train"
+   ],
+   [
+    "half_angle_addition",
+    "continued_fraction_coordinates",
+    "test"
+   ],
+   [
+    "implicit_derivatives",
+    "rational_differentiation",
+    "train"
+   ],
+   [
+    "incidence_theorems",
+    "determinant_zero",
+    "train"
+   ],
+   [
+    "logderiv_riccati",
+    "rational_differentiation",
+    "train"
+   ],
+   [
+    "matrix_tree",
+    "determinant_identities",
+    "validation"
+   ],
+   [
+    "multiple_angle_tangent",
+    "continued_fraction_coordinates",
+    "test"
+   ],
+   [
+    "newton_halley_iteration",
+    "nested_rational",
+    "train"
+   ],
+   [
+    "pfaffian_determinant",
+    "determinant_identities",
+    "validation"
+   ],
+   [
+    "plucker_relations",
+    "determinant_identities",
+    "validation"
+   ],
+   [
+    "poisson_brackets",
+    "rational_differentiation",
+    "train"
+   ],
+   [
+    "polynomial_composition",
+    "polynomial_representations",
+    "validation"
+   ],
+   [
+    "queue_occupancy",
+    "authored:c03",
+    "authored_v4"
+   ],
+   [
+    "reciprocal_symmetric",
+    "authored:d03",
+    "authored_v4"
+   ],
+   [
+    "resultant_product",
+    "vandermonde_determinant",
+    "validation"
+   ],
+   [
+    "schur_pfaffian",
+    "determinant_identities",
+    "validation"
+   ],
+   [
+    "schwarzian_invariance",
+    "rational_differentiation",
+    "train"
+   ],
+   [
+    "thermodynamic_identities",
+    "rational_differentiation",
+    "train"
+   ],
+   [
+    "velocity_addition",
+    "continued_fraction_coordinates",
+    "test"
+   ],
+   [
+    "wronskian_reciprocals",
+    "rational_differentiation",
+    "train"
+   ]
+  ]
+ },
+ "erased_by_normalization": [
+  "cayley_transform--31f86225ea66",
+  "poisson_brackets--165c44c1235a",
+  "thermodynamic_identities--c22c96cfec47",
+  "thermodynamic_identities--ddc3c5cf1a51",
+  "thermodynamic_identities--f7d4b5cfba4b",
+  "triangle_centers--2a4c66073640",
+  "yang_baxter--500968d0d8af",
+  "yang_baxter--63d9d798e6f7",
+  "yang_baxter--dbe68225e0cb",
+  "yang_baxter--f5ce6584d8ef"
+ ],
+ "families": 55,
+ "goal_form_status": {
+  "computed": 500
+ },
+ "methods": {
+  "assistant_authored_literal": 27,
+  "procedural_instance": 473
+ },
+ "minimum_leaf_form_differs_from_factored_quotient": 178,
+ "normalized_identity_controls": 12,
+ "overlaps": {
+  "authored": [
+   {
+    "canonical_keys_computed_for_existing_authored": 486,
+    "collection": "authored-500-candidate-v4",
+    "exact_equivalence_overlap": [
+     "cayley_menger--0500f4a45cd4",
+     "cayley_menger--462678430821",
+     "cayley_menger--85af9c9db64a",
+     "cayley_transform--402a0fad028a",
+     "cayley_transform--a7f796e769a6",
+     "cayley_transform--aa090a06f830",
+     "ceva_menelaus_routh--5abac116e45b",
+     "incidence_theorems--1a2bcf8a44c1",
+     "incidence_theorems--1f31eb8867ad",
+     "incidence_theorems--33e43586594a",
+     "incidence_theorems--49ba7d7bf8a9",
+     "incidence_theorems--58d18e951bef",
+     "incidence_theorems--77ad5b5672b7",
+     "incidence_theorems--86013ce6b4b1",
+     "incidence_theorems--ddb7b4a67148",
+     "matrix_powers--2d89dc53d72b",
+     "matrix_resolvent--0bd0bbc25d62",
+     "matrix_resolvent--1be0adc9b311",
+     "matrix_resolvent--1c44297c7212",
+     "matrix_resolvent--729f019ee9f3",
+     "matrix_resolvent--dc417bb6975a",
+     "matrix_resolvent--f6f4b5d459d5",
+     "parke_taylor_relations--025b3a29873a",
+     "parke_taylor_relations--1b27a253d87e",
+     "parke_taylor_relations--2b15e714f996",
+     "parke_taylor_relations--4e533c50db17",
+     "parke_taylor_relations--9e63c7536fb4",
+     "parke_taylor_relations--abba5c24d17d",
+     "parke_taylor_relations--c9ec193f5328",
+     "parke_taylor_relations--d39622010f23",
+     "parke_taylor_relations--d7f9949e3629",
+     "parke_taylor_relations--da3a1a8eb833",
+     "parke_taylor_relations--e06da3041927",
+     "pfaffian_determinant--4d77124b14a9",
+     "pfaffian_determinant--ca097f3f48f9",
+     "plucker_relations--09cb1532b3bb",
+     "plucker_relations--1cead55d753b",
+     "plucker_relations--281e0dc34ce9",
+     "plucker_relations--2e8dafc9b770",
+     "plucker_relations--461e22967059",
+     "plucker_relations--51c5c04dca6c",
+     "plucker_relations--5c0cb353466d",
+     "plucker_relations--b4fb172db7ca",
+     "plucker_relations--c351896dde80",
+     "poisson_brackets--02ffe92d25dc",
+     "poisson_brackets--1ace84778e6c",
+     "poisson_brackets--1c0a3cde9ed3",
+     "poisson_brackets--7eea8a09ec42",
+     "poisson_brackets--a23755e60ec6",
+     "poisson_brackets--a95c8421df2f",
+     "poisson_brackets--af7fd84f7a85",
+     "poisson_brackets--c32c81e4abe2",
+     "poisson_brackets--db171f5424ee",
+     "poisson_brackets--e14e3946844e",
+     "poisson_brackets--f30dafd13bf9",
+     "triangle_centers--15f4d363778b",
+     "triangle_centers--42e1250168ed",
+     "triangle_centers--66aed6eb4480",
+     "triangle_centers--6f6c725ddf16",
+     "triangle_centers--818bded57a0d",
+     "triangle_centers--926e913a9209",
+     "triangle_centers--afdffef40ec8",
+     "triangle_centers--dcf831cac75b",
+     "yang_baxter--396db1ed8b37",
+     "yang_baxter--39f51cbf59b9",
+     "yang_baxter--5acba26d7754",
+     "yang_baxter--abfe8aaab8f8",
+     "yang_baxter--c46cf9b77c38",
+     "yang_baxter--c8d64533171f"
+    ],
+    "records_read": 500,
+    "renaming_overlap": [
+     "cayley_menger--0500f4a45cd4",
+     "cayley_menger--462678430821",
+     "cayley_menger--85af9c9db64a",
+     "cayley_transform--402a0fad028a",
+     "cayley_transform--a7f796e769a6",
+     "cayley_transform--aa090a06f830",
+     "ceva_menelaus_routh--5abac116e45b",
+     "incidence_theorems--1a2bcf8a44c1",
+     "incidence_theorems--1f31eb8867ad",
+     "incidence_theorems--33e43586594a",
+     "incidence_theorems--49ba7d7bf8a9",
+     "incidence_theorems--58d18e951bef",
+     "incidence_theorems--77ad5b5672b7",
+     "incidence_theorems--86013ce6b4b1",
+     "incidence_theorems--ddb7b4a67148",
+     "matrix_powers--2d89dc53d72b",
+     "matrix_resolvent--0bd0bbc25d62",
+     "matrix_resolvent--1be0adc9b311",
+     "matrix_resolvent--1c44297c7212",
+     "matrix_resolvent--729f019ee9f3",
+     "matrix_resolvent--dc417bb6975a",
+     "matrix_resolvent--f6f4b5d459d5",
+     "parke_taylor_relations--025b3a29873a",
+     "parke_taylor_relations--1b27a253d87e",
+     "parke_taylor_relations--2b15e714f996",
+     "parke_taylor_relations--4e533c50db17",
+     "parke_taylor_relations--9e63c7536fb4",
+     "parke_taylor_relations--abba5c24d17d",
+     "parke_taylor_relations--c9ec193f5328",
+     "parke_taylor_relations--d39622010f23",
+     "parke_taylor_relations--d7f9949e3629",
+     "parke_taylor_relations--da3a1a8eb833",
+     "parke_taylor_relations--e06da3041927",
+     "pfaffian_determinant--4d77124b14a9",
+     "pfaffian_determinant--ca097f3f48f9",
+     "plucker_relations--09cb1532b3bb",
+     "plucker_relations--1cead55d753b",
+     "plucker_relations--281e0dc34ce9",
+     "plucker_relations--2e8dafc9b770",
+     "plucker_relations--461e22967059",
+     "plucker_relations--51c5c04dca6c",
+     "plucker_relations--5c0cb353466d",
+     "plucker_relations--b4fb172db7ca",
+     "plucker_relations--c351896dde80",
+     "poisson_brackets--02ffe92d25dc",
+     "poisson_brackets--1ace84778e6c",
+     "poisson_brackets--1c0a3cde9ed3",
+     "poisson_brackets--7eea8a09ec42",
+     "poisson_brackets--a23755e60ec6",
+     "poisson_brackets--a95c8421df2f",
+     "poisson_brackets--af7fd84f7a85",
+     "poisson_brackets--c32c81e4abe2",
+     "poisson_brackets--db171f5424ee",
+     "poisson_brackets--e14e3946844e",
+     "poisson_brackets--f30dafd13bf9",
+     "triangle_centers--15f4d363778b",
+     "triangle_centers--42e1250168ed",
+     "triangle_centers--66aed6eb4480",
+     "triangle_centers--6f6c725ddf16",
+     "triangle_centers--818bded57a0d",
+     "triangle_centers--926e913a9209",
+     "triangle_centers--afdffef40ec8",
+     "triangle_centers--dcf831cac75b",
+     "yang_baxter--396db1ed8b37",
+     "yang_baxter--39f51cbf59b9",
+     "yang_baxter--5acba26d7754",
+     "yang_baxter--abfe8aaab8f8",
+     "yang_baxter--c46cf9b77c38",
+     "yang_baxter--c8d64533171f"
+    ],
+    "structural_overlap": []
+   }
+  ],
+  "frozen_corpora": [
+   {
+    "corpus_id": "6430f88a33c0babce0e536d2742cccff8f8f1528e61a66f8da29707f7143121c",
+    "limitation": "frozen keys cover at most four symbols; records with more symbols cannot share their renaming key",
+    "renaming_overlap": [],
+    "rows_read": 2500,
+    "solver_called_on_frozen_inputs": false,
+    "structural_overlap": []
+   },
+   {
+    "corpus_id": "e9bd34e86c50d798ebec8f68e63274684a95bf295660e638b32c7cee27e2c9bd",
+    "limitation": "frozen keys cover at most four symbols; records with more symbols cannot share their renaming key",
+    "renaming_overlap": [],
+    "rows_read": 2500,
+    "solver_called_on_frozen_inputs": false,
+    "structural_overlap": []
+   }
+  ],
+  "garden_indexes": [
+   {
+    "exact_equivalence_overlap": [],
+    "garden_families": 100,
+    "index": "garden-overlap-index-v1",
+    "index_complete": true,
+    "index_id": "957a020c138173d6749f5c64f05a080a5ef57ee5a1b5b5d32b909fbde186972c",
+    "indexed_states": 5111,
+    "renaming_overlap": [],
+    "structural_overlap": []
+   }
+  ],
+  "gardens": [
+   {
+    "exact_equivalence_overlap": [],
+    "garden": "garden-engineering-v0",
+    "seed_families": 100
+   },
+   {
+    "exact_equivalence_overlap": [],
+    "garden": "garden-engineering-v1",
+    "seed_families": 100
+   }
+  ]
+ },
+ "per_family": {
+  "bilinear_transform": 8,
+  "cauchy_determinant": 8,
+  "cayley_menger": 9,
+  "cayley_transform": 8,
+  "ceva_menelaus_routh": 8,
+  "chu_vandermonde": 11,
+  "composition_algebras": 8,
+  "cross_ratio_invariance": 11,
+  "degree_elevation": 11,
+  "discriminant_roots": 8,
+  "dodgson_condensation": 9,
+  "eikonal_shuffle": 8,
+  "elliptic_doubling": 8,
+  "enzyme_kinetics": 8,
+  "half_angle_addition": 11,
+  "implicit_derivatives": 8,
+  "incidence_theorems": 8,
+  "integer_pole_fractions": 8,
+  "ising_transfer_matrix": 11,
+  "jacobi_kinetic_energy": 11,
+  "lagrange_binet_cauchy": 11,
+  "logderiv_riccati": 8,
+  "matrix_powers": 11,
+  "matrix_resolvent": 11,
+  "matrix_tree": 11,
+  "multiple_angle_tangent": 11,
+  "newton_halley_iteration": 9,
+  "parke_taylor_relations": 11,
+  "pfaff_saalschutz": 11,
+  "pfaffian_determinant": 8,
+  "plucker_relations": 9,
+  "poisson_brackets": 11,
+  "polynomial_composition": 8,
+  "q_binomial": 11,
+  "q_vandermonde": 9,
+  "queue_occupancy": 8,
+  "rank2_cluster_mutation": 8,
+  "rational_bezier": 11,
+  "reciprocal_symmetric": 11,
+  "resultant_product": 8,
+  "rotation_composition": 10,
+  "schur_bialternant": 8,
+  "schur_pfaffian": 8,
+  "schwarzian_invariance": 8,
+  "selection_recursion": 8,
+  "sequential_bayes": 8,
+  "sherman_morrison": 8,
+  "somos_recurrence": 8,
+  "stereographic": 10,
+  "thermodynamic_identities": 7,
+  "triangle_centers": 8,
+  "velocity_addition": 10,
+  "wronskian_reciprocals": 8,
+  "yablonskii_vorobev": 8,
+  "yang_baxter": 7
+ },
+ "planned": 500,
+ "quotas": {
+  "1000_10000": 100,
+  "100_299": 150,
+  "300_999": 150,
+  "control_under_100": 100
+ },
+ "records": 500,
+ "reference_roles": {
+  "closed_form_equivalent": 265,
+  "common_denominator_form": 28,
+  "composed_parameter_form": 10,
+  "expanded_required_form_larger": 12,
+  "factored_quotient_form": 21,
+  "gram_form": 10,
+  "hidden_constant": 12,
+  "hidden_zero": 63,
+  "identity_control": 3,
+  "invariant_form": 10,
+  "laurent_normal_form": 16,
+  "partial_fraction_form": 4,
+  "polynomial_endpoint": 37,
+  "single_quotient_normal_form": 9
+ },
+ "reference_smaller": 412,
+ "release": {
+  "human_review": "pending",
+  "independence": "zero key overlap does not establish independence; see ancestry components",
+  "split": "unassigned",
+  "training_admitted": 0
+ },
+ "renaming_status": {
+  "computed": 299,
+  "unresolved_ResourceLimit": 3,
+  "unsupported_more_than_four_symbols": 198
+ },
+ "schema": "authored-extra-audit/1",
+ "size_strata": {
+  "1000_10000": 100,
+  "100_299": 150,
+  "300_999": 150,
+  "control_under_100": 100
+ },
+ "verification": {
+  "attempt_status": {
+   "checked": 500
+  },
+  "attempts": 500,
+  "exact_kernel_passed": 500,
+  "independent_passed": 500,
+  "quarantined_families": [],
+  "unresolved_slots": []
+ },
+ "within_collection": {
+  "distinct_input_structures": 500,
+  "exact_equivalence_collisions": [
+   [
+    "cayley_menger--0500f4a45cd4",
+    "cayley_menger--462678430821",
+    "cayley_menger--85af9c9db64a",
+    "cayley_transform--402a0fad028a",
+    "cayley_transform--a7f796e769a6",
+    "cayley_transform--aa090a06f830",
+    "ceva_menelaus_routh--5abac116e45b",
+    "incidence_theorems--1a2bcf8a44c1",
+    "incidence_theorems--1f31eb8867ad",
+    "incidence_theorems--33e43586594a",
+    "incidence_theorems--49ba7d7bf8a9",
+    "incidence_theorems--58d18e951bef",
+    "incidence_theorems--77ad5b5672b7",
+    "incidence_theorems--86013ce6b4b1",
+    "incidence_theorems--ddb7b4a67148",
+    "matrix_powers--2d89dc53d72b",
+    "matrix_resolvent--0bd0bbc25d62",
+    "matrix_resolvent--1be0adc9b311",
+    "matrix_resolvent--1c44297c7212",
+    "matrix_resolvent--729f019ee9f3",
+    "matrix_resolvent--dc417bb6975a",
+    "matrix_resolvent--f6f4b5d459d5",
+    "parke_taylor_relations--025b3a29873a",
+    "parke_taylor_relations--1b27a253d87e",
+    "parke_taylor_relations--2b15e714f996",
+    "parke_taylor_relations--4e533c50db17",
+    "parke_taylor_relations--9e63c7536fb4",
+    "parke_taylor_relations--abba5c24d17d",
+    "parke_taylor_relations--c9ec193f5328",
+    "parke_taylor_relations--d39622010f23",
+    "parke_taylor_relations--d7f9949e3629",
+    "parke_taylor_relations--da3a1a8eb833",
+    "parke_taylor_relations--e06da3041927",
+    "pfaffian_determinant--4d77124b14a9",
+    "pfaffian_determinant--ca097f3f48f9",
+    "plucker_relations--09cb1532b3bb",
+    "plucker_relations--1cead55d753b",
+    "plucker_relations--281e0dc34ce9",
+    "plucker_relations--2e8dafc9b770",
+    "plucker_relations--461e22967059",
+    "plucker_relations--51c5c04dca6c",
+    "plucker_relations--5c0cb353466d",
+    "plucker_relations--b4fb172db7ca",
+    "plucker_relations--c351896dde80",
+    "poisson_brackets--02ffe92d25dc",
+    "poisson_brackets--1ace84778e6c",
+    "poisson_brackets--1c0a3cde9ed3",
+    "poisson_brackets--7eea8a09ec42",
+    "poisson_brackets--a23755e60ec6",
+    "poisson_brackets--a95c8421df2f",
+    "poisson_brackets--af7fd84f7a85",
+    "poisson_brackets--c32c81e4abe2",
+    "poisson_brackets--db171f5424ee",
+    "poisson_brackets--e14e3946844e",
+    "poisson_brackets--f30dafd13bf9",
+    "triangle_centers--15f4d363778b",
+    "triangle_centers--42e1250168ed",
+    "triangle_centers--66aed6eb4480",
+    "triangle_centers--6f6c725ddf16",
+    "triangle_centers--818bded57a0d",
+    "triangle_centers--926e913a9209",
+    "triangle_centers--afdffef40ec8",
+    "triangle_centers--dcf831cac75b",
+    "yang_baxter--396db1ed8b37",
+    "yang_baxter--39f51cbf59b9",
+    "yang_baxter--5acba26d7754",
+    "yang_baxter--abfe8aaab8f8",
+    "yang_baxter--c46cf9b77c38",
+    "yang_baxter--c8d64533171f"
+   ],
+   [
+    "cayley_transform--9bf509607899",
+    "cayley_transform--b413fb7ef086",
+    "cayley_transform--f2a6433a6a4e",
+    "ceva_menelaus_routh--5a1c103023cc",
+    "ceva_menelaus_routh--eb326ed3120b",
+    "stereographic--0cade644b27c"
+   ],
+   [
+    "ceva_menelaus_routh--0d63b6bb1045",
+    "ceva_menelaus_routh--a3c219457a10"
+   ],
+   [
+    "ceva_menelaus_routh--a0c39bdb4e39",
+    "ceva_menelaus_routh--c7fa200f8f78"
+   ],
+   [
+    "composition_algebras--20d10ecd3227",
+    "composition_algebras--a093c4b37dfa"
+   ],
+   [
+    "composition_algebras--9d95b2490af9",
+    "composition_algebras--a1b254895dfc"
+   ],
+   [
+    "cross_ratio_invariance--077ae903086b",
+    "cross_ratio_invariance--1d2c602a85e9",
+    "cross_ratio_invariance--aa9b7df0cc29",
+    "cross_ratio_invariance--d6924941ae69"
+   ],
+   [
+    "cross_ratio_invariance--4fcaa5bf8900",
+    "cross_ratio_invariance--b881702ebcee",
+    "cross_ratio_invariance--b9da0eb0400f",
+    "cross_ratio_invariance--bcce91043353",
+    "cross_ratio_invariance--ff693c7eb21a"
+   ],
+   [
+    "cross_ratio_invariance--5db6bbce1190",
+    "cross_ratio_invariance--994d740fa047"
+   ],
+   [
+    "degree_elevation--1191cbd8a607",
+    "degree_elevation--e263f242a7bd",
+    "degree_elevation--f06db7f1438c"
+   ],
+   [
+    "degree_elevation--29960a50b5be",
+    "degree_elevation--5286f45638ba",
+    "degree_elevation--db71a41b7b8d"
+   ],
+   [
+    "degree_elevation--81acca2cec90",
+    "degree_elevation--c2c95d7fcdd6"
+   ],
+   [
+    "discriminant_roots--11b616f01892",
+    "discriminant_roots--60447a739962"
+   ],
+   [
+    "discriminant_roots--c39625df3e91",
+    "discriminant_roots--e7f35402068a"
+   ],
+   [
+    "enzyme_kinetics--3f90f1e14a31",
+    "enzyme_kinetics--7841caf92f86"
+   ],
+   [
+    "integer_pole_fractions--2f891d2647d8",
+    "integer_pole_fractions--69d30b1381c4"
+   ],
+   [
+    "integer_pole_fractions--a9a73bce0a90",
+    "integer_pole_fractions--b954dc2ab0fb"
+   ],
+   [
+    "lagrange_binet_cauchy--75bb2326977a",
+    "lagrange_binet_cauchy--b601ce821f1a"
+   ],
+   [
+    "newton_halley_iteration--0124284c24b3",
+    "newton_halley_iteration--1ef776805de6"
+   ],
+   [
+    "newton_halley_iteration--0636ac0b83db",
+    "newton_halley_iteration--de29180a68ef"
+   ],
+   [
+    "newton_halley_iteration--3cc9d904357f",
+    "newton_halley_iteration--4fac0d9f9e83"
+   ],
+   [
+    "pfaffian_determinant--52c40f09cde3",
+    "pfaffian_determinant--b464e1b70540"
+   ],
+   [
+    "q_binomial--8863fad5d182",
+    "q_vandermonde--984526d12953"
+   ],
+   [
+    "q_vandermonde--0705489867ae",
+    "q_vandermonde--f04e7998d34d"
+   ],
+   [
+    "q_vandermonde--dbe81a904f67",
+    "q_vandermonde--e69dbbb6b4e2"
+   ],
+   [
+    "rank2_cluster_mutation--0de5fcf3c3cc",
+    "rank2_cluster_mutation--70e293dfa06a",
+    "rank2_cluster_mutation--86b3124d6263"
+   ],
+   [
+    "reciprocal_symmetric--3deb4534d4b9",
+    "reciprocal_symmetric--b41d1b39d0ea"
+   ],
+   [
+    "reciprocal_symmetric--892b3355bfea",
+    "reciprocal_symmetric--b5641a658704"
+   ],
+   [
+    "sherman_morrison--375a31c52e5c",
+    "sherman_morrison--bbf88ce8785d"
+   ],
+   [
+    "yablonskii_vorobev--2731131f4fc9",
+    "yablonskii_vorobev--61129b8bf79c"
+   ],
+   [
+    "yablonskii_vorobev--66c1934ce1ac",
+    "yablonskii_vorobev--ed14ff6df29b"
+   ]
+  ],
+  "exact_equivalence_keys": 390,
+  "note": "structural identity, exact Q-equivalence and construction ancestry are reported separately",
+  "renaming_collisions": [
+   [
+    "cayley_menger--0500f4a45cd4",
+    "cayley_menger--462678430821",
+    "cayley_menger--85af9c9db64a",
+    "cayley_transform--402a0fad028a",
+    "cayley_transform--a7f796e769a6",
+    "cayley_transform--aa090a06f830",
+    "ceva_menelaus_routh--5abac116e45b",
+    "incidence_theorems--1a2bcf8a44c1",
+    "incidence_theorems--1f31eb8867ad",
+    "incidence_theorems--33e43586594a",
+    "incidence_theorems--49ba7d7bf8a9",
+    "incidence_theorems--58d18e951bef",
+    "incidence_theorems--77ad5b5672b7",
+    "incidence_theorems--86013ce6b4b1",
+    "incidence_theorems--ddb7b4a67148",
+    "matrix_powers--2d89dc53d72b",
+    "matrix_resolvent--0bd0bbc25d62",
+    "matrix_resolvent--1be0adc9b311",
+    "matrix_resolvent--1c44297c7212",
+    "matrix_resolvent--729f019ee9f3",
+    "matrix_resolvent--dc417bb6975a",
+    "matrix_resolvent--f6f4b5d459d5",
+    "parke_taylor_relations--025b3a29873a",
+    "parke_taylor_relations--1b27a253d87e",
+    "parke_taylor_relations--2b15e714f996",
+    "parke_taylor_relations--4e533c50db17",
+    "parke_taylor_relations--9e63c7536fb4",
+    "parke_taylor_relations--abba5c24d17d",
+    "parke_taylor_relations--c9ec193f5328",
+    "parke_taylor_relations--d39622010f23",
+    "parke_taylor_relations--d7f9949e3629",
+    "parke_taylor_relations--da3a1a8eb833",
+    "parke_taylor_relations--e06da3041927",
+    "pfaffian_determinant--4d77124b14a9",
+    "pfaffian_determinant--ca097f3f48f9",
+    "plucker_relations--09cb1532b3bb",
+    "plucker_relations--1cead55d753b",
+    "plucker_relations--281e0dc34ce9",
+    "plucker_relations--2e8dafc9b770",
+    "plucker_relations--461e22967059",
+    "plucker_relations--51c5c04dca6c",
+    "plucker_relations--5c0cb353466d",
+    "plucker_relations--b4fb172db7ca",
+    "plucker_relations--c351896dde80",
+    "poisson_brackets--02ffe92d25dc",
+    "poisson_brackets--1ace84778e6c",
+    "poisson_brackets--1c0a3cde9ed3",
+    "poisson_brackets--7eea8a09ec42",
+    "poisson_brackets--a23755e60ec6",
+    "poisson_brackets--a95c8421df2f",
+    "poisson_brackets--af7fd84f7a85",
+    "poisson_brackets--c32c81e4abe2",
+    "poisson_brackets--db171f5424ee",
+    "poisson_brackets--e14e3946844e",
+    "poisson_brackets--f30dafd13bf9",
+    "triangle_centers--15f4d363778b",
+    "triangle_centers--42e1250168ed",
+    "triangle_centers--66aed6eb4480",
+    "triangle_centers--6f6c725ddf16",
+    "triangle_centers--818bded57a0d",
+    "triangle_centers--926e913a9209",
+    "triangle_centers--afdffef40ec8",
+    "triangle_centers--dcf831cac75b",
+    "yang_baxter--396db1ed8b37",
+    "yang_baxter--39f51cbf59b9",
+    "yang_baxter--5acba26d7754",
+    "yang_baxter--abfe8aaab8f8",
+    "yang_baxter--c46cf9b77c38",
+    "yang_baxter--c8d64533171f"
+   ],
+   [
+    "cayley_transform--9bf509607899",
+    "cayley_transform--b413fb7ef086",
+    "cayley_transform--f2a6433a6a4e",
+    "ceva_menelaus_routh--5a1c103023cc",
+    "ceva_menelaus_routh--eb326ed3120b",
+    "stereographic--0cade644b27c"
+   ],
+   [
+    "ceva_menelaus_routh--0d63b6bb1045",
+    "ceva_menelaus_routh--a3c219457a10"
+   ],
+   [
+    "ceva_menelaus_routh--a0c39bdb4e39",
+    "ceva_menelaus_routh--c7fa200f8f78"
+   ],
+   [
+    "ceva_menelaus_routh--bd70fb575a39",
+    "rank2_cluster_mutation--0de5fcf3c3cc",
+    "rank2_cluster_mutation--1e04bc5e52cc",
+    "rank2_cluster_mutation--70e293dfa06a",
+    "rank2_cluster_mutation--86b3124d6263",
+    "stereographic--d6e4a0d197c3"
+   ],
+   [
+    "composition_algebras--20d10ecd3227",
+    "composition_algebras--a093c4b37dfa"
+   ],
+   [
+    "cross_ratio_invariance--077ae903086b",
+    "cross_ratio_invariance--1d2c602a85e9",
+    "cross_ratio_invariance--4fcaa5bf8900",
+    "cross_ratio_invariance--5db6bbce1190",
+    "cross_ratio_invariance--994d740fa047",
+    "cross_ratio_invariance--aa9b7df0cc29",
+    "cross_ratio_invariance--b881702ebcee",
+    "cross_ratio_invariance--b9da0eb0400f",
+    "cross_ratio_invariance--bcce91043353",
+    "cross_ratio_invariance--d6924941ae69",
+    "cross_ratio_invariance--ff693c7eb21a"
+   ],
+   [
+    "discriminant_roots--11b616f01892",
+    "discriminant_roots--60447a739962"
+   ],
+   [
+    "discriminant_roots--c39625df3e91",
+    "discriminant_roots--e7f35402068a"
+   ],
+   [
+    "enzyme_kinetics--3f90f1e14a31",
+    "enzyme_kinetics--7841caf92f86"
+   ],
+   [
+    "integer_pole_fractions--2f891d2647d8",
+    "integer_pole_fractions--69d30b1381c4"
+   ],
+   [
+    "integer_pole_fractions--a9a73bce0a90",
+    "integer_pole_fractions--b954dc2ab0fb"
+   ],
+   [
+    "newton_halley_iteration--0124284c24b3",
+    "newton_halley_iteration--1ef776805de6"
+   ],
+   [
+    "newton_halley_iteration--0636ac0b83db",
+    "newton_halley_iteration--de29180a68ef"
+   ],
+   [
+    "newton_halley_iteration--3cc9d904357f",
+    "newton_halley_iteration--4fac0d9f9e83"
+   ],
+   [
+    "q_binomial--8863fad5d182",
+    "q_vandermonde--984526d12953"
+   ],
+   [
+    "q_vandermonde--0705489867ae",
+    "q_vandermonde--f04e7998d34d"
+   ],
+   [
+    "q_vandermonde--dbe81a904f67",
+    "q_vandermonde--e69dbbb6b4e2"
+   ],
+   [
+    "schur_pfaffian--0c03479b322e",
+    "schur_pfaffian--6caa42e2b8f2"
+   ],
+   [
+    "yablonskii_vorobev--2731131f4fc9",
+    "yablonskii_vorobev--61129b8bf79c"
+   ],
+   [
+    "yablonskii_vorobev--66c1934ce1ac",
+    "yablonskii_vorobev--ed14ff6df29b"
+   ]
+  ],
+  "renaming_keys": 194,
+  "structural_duplicates": []
+ }
+}

@@ -1,0 +1,99 @@
+{
+  "schema": "cache-memory-diagnostic/1",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "1abcd627ee96e539cb7af8623f8ebf12779a64bb8e8a70459f62f3bd7ebf0f3a",
+    "binary_sha256": "c01148bcd0071907823e3a01545cd6d132b66b8f9087d9683bc7606a6a66f2d2"
+  },
+  "rows": [
+    {
+      "capacity_bytes": 65536,
+      "observations": 36,
+      "cache": {
+        "bytes_estimate": 48122,
+        "digest_calls": 1031,
+        "hits": 9373,
+        "max_bytes": 65536,
+        "owned_nodes": 16,
+        "snapshots": 6,
+        "traversals": 1031
+      },
+      "after_clear": {
+        "bytes_estimate": 0,
+        "digest_calls": 1031,
+        "hits": 9373,
+        "max_bytes": 65536,
+        "owned_nodes": 0,
+        "snapshots": 0,
+        "traversals": 1031
+      },
+      "max_observed_estimate": 65136,
+      "rss_high_water_before_bytes": 30162944,
+      "rss_high_water_after_bytes": 32980992,
+      "rss_high_water_increase_bytes": 2818048,
+      "elapsed_seconds": 0.12070649990346283,
+      "owning_cache_bound_passed": true
+    },
+    {
+      "capacity_bytes": 1048576,
+      "observations": 36,
+      "cache": {
+        "bytes_estimate": 881326,
+        "digest_calls": 504,
+        "hits": 9870,
+        "max_bytes": 1048576,
+        "owned_nodes": 266,
+        "snapshots": 71,
+        "traversals": 504
+      },
+      "after_clear": {
+        "bytes_estimate": 0,
+        "digest_calls": 504,
+        "hits": 9870,
+        "max_bytes": 1048576,
+        "owned_nodes": 0,
+        "snapshots": 0,
+        "traversals": 504
+      },
+      "max_observed_estimate": 994388,
+      "rss_high_water_before_bytes": 29802496,
+      "rss_high_water_after_bytes": 32866304,
+      "rss_high_water_increase_bytes": 3063808,
+      "elapsed_seconds": 0.11860166594851762,
+      "owning_cache_bound_passed": true
+    },
+    {
+      "capacity_bytes": 8388608,
+      "observations": 36,
+      "cache": {
+        "bytes_estimate": 2032271,
+        "digest_calls": 160,
+        "hits": 8697,
+        "max_bytes": 8388608,
+        "owned_nodes": 564,
+        "snapshots": 160,
+        "traversals": 160
+      },
+      "after_clear": {
+        "bytes_estimate": 0,
+        "digest_calls": 160,
+        "hits": 8697,
+        "max_bytes": 8388608,
+        "owned_nodes": 0,
+        "snapshots": 0,
+        "traversals": 160
+      },
+      "max_observed_estimate": 2032271,
+      "rss_high_water_before_bytes": 30195712,
+      "rss_high_water_after_bytes": 33243136,
+      "rss_high_water_increase_bytes": 3047424,
+      "elapsed_seconds": 0.07086099998559803,
+      "owning_cache_bound_passed": true
+    }
+  ],
+  "scope": "fresh subprocess per capacity, same 36 searches and one FLINT thread; no model loaded",
+  "rss_scope": "process RSS high-water increase, including transient kernel/search allocations; not live cache allocation accounting",
+  "cache_scope": "owning bookkeeping estimates are bounded and clearable; RSS is a separate diagnostic",
+  "source_sha256": "1a462591bcb9aa1bc7b4b7cda3f2baa4622d213070ae08c7a763a851c848ecf4",
+  "performance_claim": false
+}

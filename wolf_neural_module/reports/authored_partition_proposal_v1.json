@@ -1,0 +1,17 @@
+{
+  "schema": "partition-proposal-check/1",
+  "base_manifest_id": "4a03a62fcbda9aec856acc7bb9cfb40ea3a8b0fe77dd720f44fd80295d2039d1",
+  "assignments_valid": true,
+  "records_by_role": {
+    "unassigned": 500
+  },
+  "training_admitted": false,
+  "release_ready": false,
+  "blockers": [
+    "historical_garden_kernel_differs:957a020c138173d6749f5c64f05a080a5ef57ee5a1b5b5d32b909fbde186972c",
+    "human_and_construction_review_not_admitted",
+    "partition_assignments_unassigned",
+    "training_admission_not_implemented"
+  ],
+  "proposal_sha256": "8454f8510a38fc51592ed2c52a4cb89ff1d5a45202b50eb34cf446c1d5604664"
+}

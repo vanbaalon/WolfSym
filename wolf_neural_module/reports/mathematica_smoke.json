@@ -1,0 +1,110 @@
+{
+  "schema": "mathematica-summary/1",
+  "purpose": "evaluation_only",
+  "suite_id": "2d1f2e6900734db4aded591ce286952a4900f7c477383013822362d3b50e68ca",
+  "tasks": 20,
+  "observations": 160,
+  "module_checks": 60,
+  "wolfram_version": "15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+  "all_returned_results_checked": true,
+  "groups": [
+    {
+      "operation": "FullSimplify",
+      "time_limit": 0.1,
+      "cache_mode": "cold",
+      "completed": 20,
+      "timeouts": 0,
+      "other_failures": 0,
+      "b2_quality_win": 0,
+      "tie": 14,
+      "b2_quality_loss": 6,
+      "median_reference_seconds": 0.0046445
+    },
+    {
+      "operation": "FullSimplify",
+      "time_limit": 0.1,
+      "cache_mode": "warm",
+      "completed": 20,
+      "timeouts": 0,
+      "other_failures": 0,
+      "b2_quality_win": 0,
+      "tie": 14,
+      "b2_quality_loss": 6,
+      "median_reference_seconds": 1.6e-05
+    },
+    {
+      "operation": "FullSimplify",
+      "time_limit": 1.0,
+      "cache_mode": "cold",
+      "completed": 20,
+      "timeouts": 0,
+      "other_failures": 0,
+      "b2_quality_win": 0,
+      "tie": 14,
+      "b2_quality_loss": 6,
+      "median_reference_seconds": 0.004535
+    },
+    {
+      "operation": "FullSimplify",
+      "time_limit": 1.0,
+      "cache_mode": "warm",
+      "completed": 20,
+      "timeouts": 0,
+      "other_failures": 0,
+      "b2_quality_win": 0,
+      "tie": 14,
+      "b2_quality_loss": 6,
+      "median_reference_seconds": 1.75e-05
+    },
+    {
+      "operation": "Simplify",
+      "time_limit": 0.1,
+      "cache_mode": "cold",
+      "completed": 20,
+      "timeouts": 0,
+      "other_failures": 0,
+      "b2_quality_win": 6,
+      "tie": 11,
+      "b2_quality_loss": 3,
+      "median_reference_seconds": 0.0010685
+    },
+    {
+      "operation": "Simplify",
+      "time_limit": 0.1,
+      "cache_mode": "warm",
+      "completed": 20,
+      "timeouts": 0,
+      "other_failures": 0,
+      "b2_quality_win": 6,
+      "tie": 11,
+      "b2_quality_loss": 3,
+      "median_reference_seconds": 1.3e-05
+    },
+    {
+      "operation": "Simplify",
+      "time_limit": 1.0,
+      "cache_mode": "cold",
+      "completed": 20,
+      "timeouts": 0,
+      "other_failures": 0,
+      "b2_quality_win": 6,
+      "tie": 11,
+      "b2_quality_loss": 3,
+      "median_reference_seconds": 0.001008
+    },
+    {
+      "operation": "Simplify",
+      "time_limit": 1.0,
+      "cache_mode": "warm",
+      "completed": 20,
+      "timeouts": 0,
+      "other_failures": 0,
+      "b2_quality_win": 6,
+      "tie": 11,
+      "b2_quality_loss": 3,
+      "median_reference_seconds": 1.2499999999999999e-05
+    }
+  ],
+  "gate_decision": "not_evaluated",
+  "comparison_scope": "engineering smoke; unequal cache regimes; no speedup or generalization claim"
+}

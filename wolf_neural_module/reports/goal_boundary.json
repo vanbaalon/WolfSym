@@ -1,0 +1,396 @@
+{
+  "schema": "goal-boundary-diagnostic/1",
+  "parent_commit": "f0c4765caa34a4770f3d6ae56cfae68e7949417b",
+  "corpus_id": "e9bd34e86c50d798ebec8f68e63274684a95bf295660e638b32c7cee27e2c9bd",
+  "task_id": "07b0c69009026ce070b583f5236ee9756433f51db2a5ed24ab76da054fc5f87a",
+  "results": {
+    "before": {
+      "runtime": "0.1.3",
+      "kernel": {
+        "version": "0.1.0",
+        "api_sha256": "8897b6ce190843239a9c67ffe46ee500a98bc6e6e796c23951683fb7ca6e1378",
+        "binary_sha256": "1c8eabc4495d424085d2851a488454c4255b373ef65f26d08d1d62a95a1fd25d"
+      },
+      "rows": [
+        {
+          "strategy": "b0",
+          "wall_seconds": 2.514982375083491,
+          "stats": {
+            "states_expanded": 0,
+            "actions_attempted": 0,
+            "states_checked": 0,
+            "duplicate_states": 0,
+            "operation_failures": 0,
+            "enumeration_complete": true,
+            "pruning": false,
+            "elapsed_seconds": 2.514638458029367,
+            "kernel_seconds": 2.511267125,
+            "apply_call_seconds": 0.0,
+            "kernel_timing": "algebra-boundary/1",
+            "checker_seconds": 1.2582982890307903e-05,
+            "orchestration_seconds": 0.0033587500464768993,
+            "network_seconds": 0.0,
+            "failures": [],
+            "improvements": [
+              {
+                "seconds": 0.0,
+                "cost": 2038,
+                "digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+              }
+            ],
+            "budget_limit": null,
+            "native_call_overrun_seconds": 2.4392471659707233,
+            "budget_overrun_seconds": 2.414638458029367,
+            "native_search_allowance_seconds": 0.0728982920292765
+          },
+          "goal_satisfied": false,
+          "checked": true,
+          "replayed": true,
+          "result_digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+        },
+        {
+          "strategy": "b1",
+          "wall_seconds": 2.5019342500017956,
+          "stats": {
+            "states_expanded": 0,
+            "actions_attempted": 0,
+            "states_checked": 0,
+            "duplicate_states": 0,
+            "operation_failures": 0,
+            "enumeration_complete": true,
+            "pruning": false,
+            "elapsed_seconds": 2.5018704590620473,
+            "kernel_seconds": 2.499871833,
+            "apply_call_seconds": 0.0,
+            "kernel_timing": "algebra-boundary/1",
+            "checker_seconds": 8.916016668081284e-06,
+            "orchestration_seconds": 0.0019897100453794003,
+            "network_seconds": 0.0,
+            "failures": [],
+            "improvements": [
+              {
+                "seconds": 0.0,
+                "cost": 2038,
+                "digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+              }
+            ],
+            "budget_limit": "wall_time",
+            "native_call_overrun_seconds": 2.4268147501069826,
+            "budget_overrun_seconds": 2.401870459062047,
+            "native_search_allowance_seconds": 0.07357174989301712
+          },
+          "goal_satisfied": false,
+          "checked": true,
+          "replayed": true,
+          "result_digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+        },
+        {
+          "strategy": "b2",
+          "wall_seconds": 2.5237990830792114,
+          "stats": {
+            "states_expanded": 0,
+            "actions_attempted": 0,
+            "states_checked": 0,
+            "duplicate_states": 0,
+            "operation_failures": 0,
+            "enumeration_complete": true,
+            "pruning": false,
+            "elapsed_seconds": 2.5237394160358235,
+            "kernel_seconds": 2.521794792,
+            "apply_call_seconds": 0.0,
+            "kernel_timing": "algebra-boundary/1",
+            "checker_seconds": 7.791910320520401e-06,
+            "orchestration_seconds": 0.0019368321255028853,
+            "network_seconds": 0.0,
+            "failures": [],
+            "improvements": [
+              {
+                "seconds": 0.0,
+                "cost": 2038,
+                "digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+              }
+            ],
+            "budget_limit": "wall_time",
+            "native_call_overrun_seconds": 2.4486850829661444,
+            "budget_overrun_seconds": 2.4237394160358234,
+            "native_search_allowance_seconds": 0.07351762503385545
+          },
+          "goal_satisfied": false,
+          "checked": true,
+          "replayed": true,
+          "result_digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+        },
+        {
+          "strategy": "b3",
+          "wall_seconds": 2.59020937490277,
+          "stats": {
+            "states_expanded": 0,
+            "actions_attempted": 0,
+            "states_checked": 0,
+            "duplicate_states": 0,
+            "operation_failures": 0,
+            "enumeration_complete": true,
+            "pruning": false,
+            "elapsed_seconds": 2.5901527090463787,
+            "kernel_seconds": 2.58832375,
+            "apply_call_seconds": 0.0,
+            "kernel_timing": "algebra-boundary/1",
+            "checker_seconds": 6.749993190169334e-06,
+            "orchestration_seconds": 0.0018222090531887503,
+            "network_seconds": 0.0,
+            "failures": [],
+            "improvements": [
+              {
+                "seconds": 0.0,
+                "cost": 2038,
+                "digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+              }
+            ],
+            "budget_limit": "wall_time",
+            "native_call_overrun_seconds": 2.515101583989717,
+            "budget_overrun_seconds": 2.4901527090463786,
+            "native_search_allowance_seconds": 0.07360916601028294
+          },
+          "goal_satisfied": false,
+          "checked": true,
+          "replayed": true,
+          "result_digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+        },
+        {
+          "strategy": "b4",
+          "wall_seconds": 2.585265542031266,
+          "stats": {
+            "states_expanded": 0,
+            "actions_attempted": 0,
+            "states_checked": 0,
+            "duplicate_states": 0,
+            "operation_failures": 0,
+            "enumeration_complete": true,
+            "pruning": false,
+            "elapsed_seconds": 2.585203167051077,
+            "kernel_seconds": 2.583095833,
+            "apply_call_seconds": 0.0,
+            "kernel_timing": "algebra-boundary/1",
+            "checker_seconds": 5.499925464391708e-06,
+            "orchestration_seconds": 0.0021018341256127115,
+            "network_seconds": 0.0,
+            "failures": [],
+            "improvements": [
+              {
+                "seconds": 0.0,
+                "cost": 2038,
+                "digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+              }
+            ],
+            "budget_limit": "wall_time",
+            "native_call_overrun_seconds": 2.5101555010886796,
+            "budget_overrun_seconds": 2.485203167051077,
+            "native_search_allowance_seconds": 0.07345520791132004
+          },
+          "goal_satisfied": false,
+          "checked": true,
+          "replayed": true,
+          "result_digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+        }
+      ]
+    },
+    "after": {
+      "runtime": "0.1.4",
+      "kernel": {
+        "version": "0.1.0",
+        "api_sha256": "8897b6ce190843239a9c67ffe46ee500a98bc6e6e796c23951683fb7ca6e1378",
+        "binary_sha256": "41ba0879fc69e44fdcf479968352e5796ae24502e90c1668daac01234a7396b8"
+      },
+      "rows": [
+        {
+          "strategy": "b0",
+          "wall_seconds": 0.0022412920370697975,
+          "stats": {
+            "states_expanded": 0,
+            "actions_attempted": 0,
+            "states_checked": 0,
+            "duplicate_states": 0,
+            "operation_failures": 0,
+            "enumeration_complete": true,
+            "pruning": false,
+            "elapsed_seconds": 0.0019657500088214874,
+            "kernel_seconds": 0.0,
+            "apply_call_seconds": 0.0,
+            "kernel_timing": "algebra-boundary/1",
+            "checker_seconds": 3.374996595084667e-06,
+            "orchestration_seconds": 0.0019623750122264028,
+            "network_seconds": 0.0,
+            "failures": [],
+            "improvements": [
+              {
+                "seconds": 0.0,
+                "cost": 2038,
+                "digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+              }
+            ],
+            "budget_limit": null,
+            "native_call_overrun_seconds": 0.0,
+            "budget_overrun_seconds": 0.0,
+            "native_search_allowance_seconds": 0.07347345903981478
+          },
+          "goal_satisfied": false,
+          "checked": true,
+          "replayed": true,
+          "result_digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+        },
+        {
+          "strategy": "b1",
+          "wall_seconds": 0.09967224998399615,
+          "stats": {
+            "states_expanded": 0,
+            "actions_attempted": 0,
+            "states_checked": 0,
+            "duplicate_states": 0,
+            "operation_failures": 0,
+            "enumeration_complete": true,
+            "pruning": false,
+            "elapsed_seconds": 0.09958699997514486,
+            "kernel_seconds": 0.097514873,
+            "apply_call_seconds": 0.0,
+            "kernel_timing": "algebra-boundary/1",
+            "checker_seconds": 7.542083039879799e-06,
+            "orchestration_seconds": 0.0020645848921049814,
+            "network_seconds": 0.0,
+            "failures": [],
+            "improvements": [
+              {
+                "seconds": 0.0,
+                "cost": 2038,
+                "digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+              }
+            ],
+            "budget_limit": "wall_time",
+            "native_call_overrun_seconds": 0.024537749998770647,
+            "budget_overrun_seconds": 0.0,
+            "native_search_allowance_seconds": 0.07360125000122936
+          },
+          "goal_satisfied": false,
+          "checked": true,
+          "replayed": true,
+          "result_digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+        },
+        {
+          "strategy": "b2",
+          "wall_seconds": 0.10250991699285805,
+          "stats": {
+            "states_expanded": 0,
+            "actions_attempted": 0,
+            "states_checked": 0,
+            "duplicate_states": 0,
+            "operation_failures": 0,
+            "enumeration_complete": true,
+            "pruning": false,
+            "elapsed_seconds": 0.102431874955073,
+            "kernel_seconds": 0.100498586,
+            "apply_call_seconds": 0.0,
+            "kernel_timing": "algebra-boundary/1",
+            "checker_seconds": 7.416936568915844e-06,
+            "orchestration_seconds": 0.0019258720185040823,
+            "network_seconds": 0.0,
+            "failures": [],
+            "improvements": [
+              {
+                "seconds": 0.0,
+                "cost": 2038,
+                "digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+              }
+            ],
+            "budget_limit": "wall_time",
+            "native_call_overrun_seconds": 0.027373416899334063,
+            "budget_overrun_seconds": 0.0024318749550729934,
+            "native_search_allowance_seconds": 0.07364779110066594
+          },
+          "goal_satisfied": false,
+          "checked": true,
+          "replayed": true,
+          "result_digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+        },
+        {
+          "strategy": "b3",
+          "wall_seconds": 0.11129004205577075,
+          "stats": {
+            "states_expanded": 0,
+            "actions_attempted": 0,
+            "states_checked": 0,
+            "duplicate_states": 0,
+            "operation_failures": 0,
+            "enumeration_complete": true,
+            "pruning": false,
+            "elapsed_seconds": 0.11121295799966902,
+            "kernel_seconds": 0.109215168,
+            "apply_call_seconds": 0.0,
+            "kernel_timing": "algebra-boundary/1",
+            "checker_seconds": 5.124951712787151e-06,
+            "orchestration_seconds": 0.001992665047956227,
+            "network_seconds": 0.0,
+            "failures": [],
+            "improvements": [
+              {
+                "seconds": 0.0,
+                "cost": 2038,
+                "digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+              }
+            ],
+            "budget_limit": "wall_time",
+            "native_call_overrun_seconds": 0.036166917046066935,
+            "budget_overrun_seconds": 0.01121295799966901,
+            "native_search_allowance_seconds": 0.07357974995393307
+          },
+          "goal_satisfied": false,
+          "checked": true,
+          "replayed": true,
+          "result_digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+        },
+        {
+          "strategy": "b4",
+          "wall_seconds": 0.10423041600733995,
+          "stats": {
+            "states_expanded": 0,
+            "actions_attempted": 0,
+            "states_checked": 0,
+            "duplicate_states": 0,
+            "operation_failures": 0,
+            "enumeration_complete": true,
+            "pruning": false,
+            "elapsed_seconds": 0.104153124964796,
+            "kernel_seconds": 0.10218153899999999,
+            "apply_call_seconds": 0.0,
+            "kernel_timing": "algebra-boundary/1",
+            "checker_seconds": 5.708076059818268e-06,
+            "orchestration_seconds": 0.0019658778887362005,
+            "network_seconds": 0.0,
+            "failures": [],
+            "improvements": [
+              {
+                "seconds": 0.0,
+                "cost": 2038,
+                "digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+              }
+            ],
+            "budget_limit": "wall_time",
+            "native_call_overrun_seconds": 0.029108166004419317,
+            "budget_overrun_seconds": 0.004153124964796001,
+            "native_search_allowance_seconds": 0.07358995899558068
+          },
+          "goal_satisfied": false,
+          "checked": true,
+          "replayed": true,
+          "result_digest": "25355ef16eae4c31407f3a080e662355d15553a497f9f1e3031ad4657886fc4e"
+        }
+      ]
+    }
+  },
+  "source_sha256": {
+    "scripts/goal_boundary_smoke.py": "95892b8af844edcf432bb24ea98d89294d158bfc2daa0f0f8816b47212ceb365",
+    "src/wolfsymb_neural/search/native.py": "3078262181f580294ea04f26376612ef97e9070a32161e975a33a7bd37f8b87b"
+  },
+  "scope": "one validation input, identical parent and Python client, fresh subprocess per runtime; no test expression solved",
+  "cold_cache_claim": false,
+  "performance_claim": false,
+  "neural_benefit_claimed": false
+}
