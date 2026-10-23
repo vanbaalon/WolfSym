@@ -1,0 +1,416 @@
+"""Reference sources: η-functions, multiple zeta values, polylogarithms, integer relations."""
+
+from build_reference import entry
+
+SETUP = "u = symbol('u')\nE = EtaAlgebra(u)\n"
+
+GUIDE = dict(
+    name="eta-zeta",
+    title="η-functions, zeta values and polylogarithms",
+    summary="""
+The special functions of weak-coupling Quantum Spectral Curve computations: the η-functions
+(nested sums with shifted arguments) and their algebra, multiple zeta values and Euler sums with
+exact reduction to a basis, harmonic and multiple polylogarithms in certified ball arithmetic, and
+integer-relation discovery with explicit trust levels.
+""",
+    sections=[
+        ("η-functions", ["eta", "EtaAlgebra", "EtaAlgebra.canonical", "EtaAlgebra.shift", "EtaAlgebra.product",
+                         "EtaAlgebra.diff", "EtaAlgebra.Sigma", "EtaAlgebra.large_u", "EtaAlgebra.small_u",
+                         "EtaAlgebra.terms", "EtaAlgebra.summary", "EtaAlgebra.check_numeric", "eta.stuffle"]),
+        ("Multiple zeta values and Euler sums", ["zeta", "mzv", "zeta_reduce", "zeta_basis"]),
+        ("Polylogarithms", ["hpl", "mpl", "polylog.mzv", "polylog.euler_sum", "polylog.mzv_batch",
+                            "polylog.mzv_method", "polylog.hpl", "polylog.hpl_batch", "polylog.G",
+                            "polylog.G_batch", "polylog.mzv_dual", "polylog.mzv_letters", "polylog.stuffle",
+                            "polylog.shuffle", "polylog.clear_cache"]),
+        ("Integer relations", ["relations.find_integer_relation", "relations.check_relation",
+                               "relations.prove_relation", "relations.identify"]),
+    ],
+    tutorial="""
+```python
+from wolfsymb import *
+u = symbol("u")
+E = EtaAlgebra(u)                                # Sigma inverts F(u + I) - F(u), as in QSCWeakCoupling2.m
+E.canonical(eta(u, 2) * eta(u, 3))               # quasi-shuffle: eta(u,2,3) + eta(u,3,2) + eta(u,5)
+E.Sigma(u**2 * eta(u, 3))                        # closed form, rational part without constant term
+E.large_u(eta(u, 2, 1), order=8)                 # asymptotic series in 1/u
+E.small_u(eta(u, 3, 2), order=2)                 # Laurent series, MZVs in the Data Mine basis
+zeta_reduce(zeta(3, 5))                          # zeta(3)*zeta(5) - pi^8/9450 - zeta(5, 3)
+from wolfsymb.relations import identify
+identify(zeta(4, 2), [zeta(3)**2, pi**6], digits=60)   # candidate by LLL, proved by zeta_reduce
+```
+""",
+)
+
+ETA_DEF = r"""
+For integer indices $s_j \ne 0$ with twists $z_j = \operatorname{sign}(s_j)$,
+
+$$\eta_{s_1,\ldots,s_k}(u) = \sum_{n_1 > n_2 > \cdots > n_k \ge 0} \prod_{j=1}^{k} \frac{z_j^{\,n_j}}{(u + i n_j)^{|s_j|}},\qquad \eta_{\varnothing}(u) = 1 .$$
+
+The sum converges unless $s_1 = 1$. Words starting with $1$ are regularised by dropping $\log N$
+from the truncated sums, so that $\eta_1(u) = i\,\psi(-iu)$, and words with leading ones are
+polynomials in $\eta_1$ (quasi-shuffle). Shift relation, with $Z_w = \prod_j z_j$ and $w'$ the word
+without its last letter:
+
+$$\eta_w(u) = Z_w\,\eta_w(u+i) + Z_{w'}\,u^{-|s_k|}\,\eta_{w'}(u+i).$$
+"""
+
+ETA_CREDITS = """
+- η-functions in weak-coupling QSC: C. Marboe, D. Volin, *Quantum spectral curve as a tool for a
+  perturbative quantum field theory*, Nucl. Phys. B 899 (2015), [arXiv:1411.4758](https://arxiv.org/abs/1411.4758);
+  N. Gromov, *Introduction to the spectrum of N = 4 SYM and the quantum spectral curve* (2017),
+  [arXiv:1708.03648](https://arxiv.org/abs/1708.03648). Conventions follow the prototype package
+  `QSCWeakCoupling2.m` (N. Gromov and collaborators).
+- Quasi-shuffle algebra: M. E. Hoffman, *Quasi-shuffle products*, J. Algebraic Combin. 11 (2000),
+  [arXiv:math/9907173](https://arxiv.org/abs/math/9907173).
+- Nested-sum algorithms: S. Moch, P. Uwer, S. Weinzierl, *Nested sums, expansion of transcendental
+  functions and multi-scale multi-loop integrals*, J. Math. Phys. 43 (2002), [arXiv:hep-ph/0110083](https://arxiv.org/abs/hep-ph/0110083).
+"""
+
+MZV_DEF = r"""
+$$\zeta(s_1,\ldots,s_k) = \sum_{n_1 > \cdots > n_k \ge 1} \prod_{j=1}^{k} \frac{\sigma_j^{\,n_j}}{n_j^{|s_j|}},\qquad \sigma_j = \operatorname{sign}(s_j),$$
+
+with weight $|s_1| + \cdots + |s_k|$ and depth $k$; negative indices give alternating (Euler)
+sums. The sum converges unless $s_1 = 1$.
+"""
+
+REDUCE_CREDITS = """
+- Relations: K. Ihara, M. Kaneko, D. Zagier, *Derivation and double shuffle relations for multiple
+  zeta values*, Compositio Math. 142 (2006), [doi:10.1112/S0010437X0500182X](https://doi.org/10.1112/S0010437X0500182X);
+  M. E. Hoffman, *Quasi-shuffle products* (2000).
+- Basis, doubling and generalised doubling relations for Euler sums, and the reference tables
+  (used as a golden test through weight 13): J. Blümlein, D. J. Broadhurst, J. A. M. Vermaseren,
+  *The Multiple Zeta Value Data Mine*, Comput. Phys. Commun. 181 (2010), [arXiv:0907.2557](https://arxiv.org/abs/0907.2557).
+- Dimensions: D. Zagier (conjecture), F. Brown, *Mixed Tate motives over Z*, Ann. Math. 175 (2012)
+  (upper bound), [arXiv:1102.1312](https://arxiv.org/abs/1102.1312); Euler sums: D. J. Broadhurst,
+  P. Deligne (Fibonacci dimensions).
+- Linear algebra: online sparse echelon form modulo 62-bit primes (FLINT), CRT and rational
+  reconstruction, exact verification over Q.
+"""
+
+POLYLOG_CREDITS = """
+- Hölder convolution: J. M. Borwein, D. M. Bradley, D. J. Broadhurst, P. Lisoněk, *Special values of
+  multiple polylogarithms*, Trans. AMS 353 (2001), [arXiv:math/9910045](https://arxiv.org/abs/math/9910045).
+- Double tails: P. Akhilesh, *Double tails of multiple zeta values*, J. Number Theory 170 (2017);
+  *Multiple zeta values and multiple Apéry-like sums*, J. Number Theory 226 (2021),
+  [arXiv:2105.12156](https://arxiv.org/abs/2105.12156).
+- Multiple polylogarithms: J. Vollinga, S. Weinzierl, *Numerical evaluation of multiple
+  polylogarithms*, Comput. Phys. Commun. 167 (2005), [arXiv:hep-ph/0410259](https://arxiv.org/abs/hep-ph/0410259).
+- Harmonic polylogarithms: E. Remiddi, J. A. M. Vermaseren, Int. J. Mod. Phys. A 15 (2000),
+  [arXiv:hep-ph/9905237](https://arxiv.org/abs/hep-ph/9905237); branch conventions as in D. Maître,
+  *HPL, a Mathematica implementation of the harmonic polylogarithms* (2006), [arXiv:hep-ph/0507152](https://arxiv.org/abs/hep-ph/0507152).
+- Ball arithmetic: FLINT/Arb, F. Johansson, *Arb: efficient arbitrary-precision midpoint-radius
+  interval arithmetic*, IEEE Trans. Comput. 66 (2017), [arXiv:1611.02831](https://arxiv.org/abs/1611.02831).
+"""
+
+ETA_REL = ["EtaAlgebra", "EtaAlgebra.Sigma", "EtaAlgebra.large_u", "EtaAlgebra.small_u", "zeta", "zeta_reduce"]
+
+ENTRIES = [
+    entry("eta", [("eta(u, s1, ..., sk)", "the η-function η_{s1,…,sk}(u); a negative index is a twisted (alternating) slot."),
+                  ("eta(u)", "is 1.")],
+          details=[
+              "`eta` builds an expression; it is not evaluated symbolically except for exact L0 rules: "
+              "`eta(u)` = 1 and `eta(I, w)` = I^(−|w|) ζ_w (with the product of the twists).",
+              "The argument can be any expression; the η-algebra (`EtaAlgebra`) requires the variable plus a Gaussian rational shift.",
+              "`diff` uses ∂η_w = −Σⱼ |sⱼ| η_{w+eⱼ} (the twist is kept).",
+              "`series` expands η at u → ∞ (exact Euler–Maclaurin / Boole coefficients, cached per word), "
+              "at the poles u = −i n (shift relation first) and elsewhere by Taylor coefficients (MZVs at u = i m).",
+              "`evaluate(..., backend=\"arb\")`: depth 1 through the Hurwitz zeta function (rigorous); deeper words by "
+              "shifting to a large argument and summing the asymptotic series (the tail is estimated: `certified` is False).",
+              "In Mathematica syntax the head is `eta[u, s1, ..., sk]`; in the prototype it is `η[{z..},{s..}][u]`.",
+          ],
+          definition=ETA_DEF,
+          setup=SETUP,
+          examples={
+              "Basic examples": ["eta(u, 2, 1)", "eta(I, 3, 2)", "diff(eta(u, 2, 1), u)",
+                                 "evaluate(eta(Fraction(1, 3) + I/5, 2, 1), backend='arb', digits=20)"],
+              "Scope": ["# A negative index is a twist -1 in that slot (alternating sums):",
+                        "eta(I, -1)", "series(eta(u, 2), u, oo, 5)", "series(eta(u, 2), u, 0, 1)",
+                        "# Divergent words are polynomials in eta(u, 1) = I psi(-I u):",
+                        "series(eta(u, 1), u, oo, 3)"],
+              "Properties and relations": ["# The shift relation holds identically:",
+                                           "E.canonical(eta(u, 2, 1) - eta(u + I, 2, 1) - eta(u + I, 2)/u)",
+                                           "# The quasi-shuffle product:",
+                                           "E.canonical(eta(u, 2) * eta(u, 3))"],
+              "Possible issues": ["# eta(u, 1, ...) has no value at u = I (the zeta value diverges); the expression stays unevaluated:",
+                                  "eta(I, 1, 2)"],
+          },
+          algorithms=ETA_CREDITS,
+          related=["EtaAlgebra", "zeta", "mzv", "eta.stuffle", "EtaAlgebra.large_u"],
+          guides=["eta-zeta"]),
+
+    entry("EtaAlgebra", [("EtaAlgebra(u)", "the algebra of rational functions of u times η-functions of u + c, with canonical forms, products, shifts, derivatives and Σ."),
+                         ("EtaAlgebra(u, convention=\"C1\")", "uses ETA-1's Σ convention (inverse of F(u) − F(u + i)).")],
+          details=[
+              "Elements are ordinary expressions; every method returns an expression in canonical form.",
+              "Canonical form: each shift c is reduced to its class base point Re c + i·frac(Im c) by the shift relation; "
+              "products within a class are linearised by the quasi-shuffle product; products across classes stay products; "
+              "coefficients are rational functions in partial-fraction form (poles at Gaussian rational points).",
+              "Conventions: `E.conventions` lists them. The default \"QSCWeakCoupling\" matches the prototype `QSCWeakCoupling2.m`.",
+          ],
+          definition=ETA_DEF,
+          setup=SETUP,
+          examples={
+              "Basic examples": ["E = EtaAlgebra(u)\nE.canonical(eta(u + 2*I, 2))", "E.conventions['sigma']"],
+              "Scope": ["E.canonical(eta(u + 3*I/2, 2) * eta(u, 3))", "E.summary(eta(u, 2) * eta(u + I/2, 3) * eta(u, 1))"],
+          },
+          algorithms=ETA_CREDITS,
+          related=["eta", "EtaAlgebra.canonical", "EtaAlgebra.Sigma", "EtaAlgebra.shift", "EtaAlgebra.product"],
+          guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.canonical", [("E.canonical(f)", "the canonical form of an expression built from rational functions of u and η-functions.")],
+          details=["Integer shifts are removed, products in one shift class are linearised (quasi-shuffle), coefficients are put in partial fractions.",
+                   "Two expressions are equal as functions exactly when their canonical forms are identical (assuming the η-words are linearly independent over rational functions)."],
+          setup=SETUP,
+          examples={"Basic examples": ["E.canonical(eta(u, 2) * eta(u, 3))", "E.canonical(eta(u + I, 2, 1))"],
+                    "Scope": ["E.canonical((eta(u, -2) + 1/u)**2)", "E.canonical(eta(u + I/2, 2) / (u + I/2 + 2*I))"]},
+          related=["EtaAlgebra", "EtaAlgebra.shift", "EtaAlgebra.product"], guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.shift", [("E.shift(f, d)", "F(u + d) in canonical form, for a Gaussian rational d.")],
+          details=["Equivalent to substituting u → u + d and taking the canonical form, but works directly on the representation."],
+          setup=SETUP,
+          examples={"Basic examples": ["E.shift(eta(u, 2), I)", "E.shift(eta(u, 2, 1), -I)"],
+                    "Properties and relations": ["E.shift(E.shift(eta(u, 3, 1) * u, 2*I), -2*I) == E.canonical(eta(u, 3, 1) * u)"]},
+          related=["EtaAlgebra.canonical", "EtaAlgebra.Sigma"], guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.product", [("E.product(f, g)", "the canonical form of f·g (quasi-shuffle within each shift class).")],
+          setup=SETUP,
+          examples={"Basic examples": ["E.product(eta(u, 2), eta(u, 3))", "E.product(eta(u, -1), eta(u, -1))"]},
+          algorithms="Memoised quasi-shuffle on word pairs (Hoffman 2000); indices add and twists multiply when letters merge.",
+          related=["eta.stuffle", "EtaAlgebra.canonical"], guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.diff", [("E.diff(f)", "the derivative dF/du in canonical form.")],
+          setup=SETUP,
+          examples={"Basic examples": ["E.diff(eta(u, 2, 1))", "E.diff(u**2 * eta(u, -2))"]},
+          related=["eta", "EtaAlgebra.canonical"], guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.Sigma", [("E.Sigma(f)", "Σ[F], the inverse of the difference operator: Σ[F](u + i) − Σ[F](u) = F(u) (default convention)."),
+                               ("EtaAlgebra(u, convention=\"C1\").Sigma(f)", "inverts F(u) − F(u + i) instead.")],
+          details=["Closed form: Bernoulli polynomials for polynomial parts (Euler polynomials when the total twist is −1), "
+                   "new η-words for poles, summation by parts for polynomial × η.",
+                   "Zero-mode: the purely rational part of the result has no constant term at u = ∞, so the result does not depend on how the input is written.",
+                   "Poles must lie on the lattice of the word's shift class; products of words from different classes are not summed."],
+          definition=r"With the default convention, $\Sigma[F](u+i) - \Sigma[F](u) = F(u)$; e.g. $\Sigma[u^{-s}] = -\eta_s(u)$ and $\Sigma[u^{-t}\eta_w(u+i)] = -Z_w\,\eta_{w,(t,Z_w)}(u)$.",
+          setup=SETUP,
+          examples={"Basic examples": ["E.Sigma(1/u**2)", "E.Sigma(u**2)", "E.Sigma(eta(u + I, 2)/u**3)"],
+                    "Scope": ["E.Sigma(u * eta(u, 2))", "E.Sigma(eta(u, -2)/u**2)", "E.Sigma(eta(u, 2)/(u + 2*I))"],
+                    "Properties and relations": ["F = u**3 * eta(u, 3, 2)\nS = E.Sigma(F)\nE.canonical(E.shift(S, I) - S - F)"],
+                    "Possible issues": ["# raises: products of words at different shift classes are not summed\nE.Sigma(eta(u, 2) * eta(u + I/2, 2))"]},
+          algorithms=ETA_CREDITS + "\n- Summation by parts and the twisted zero-mode follow the prototype `QSCWeakCoupling2.m`; results are checked against it on random inputs (tests/differential/eta_proto).",
+          related=["EtaAlgebra", "EtaAlgebra.shift", "eta"], guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.large_u", [("E.large_u(f, order=n)", "the asymptotic series of f at u → ∞ through u^(−n).")],
+          details=["η-words are expanded with exact coefficients from the Euler–Maclaurin operator (Boole's formula for total twist −1), cached per word; "
+                   "products and rational coefficients go through the lazy series engine.",
+                   "Divergent words bring log u (η₁ ~ i log u + π/2 + …)."],
+          definition=r"$\Sigma[f] = -\Big[(i\partial)^{-1} f - \tfrac12 f + \sum_{k\ge1} \frac{B_{2k}}{(2k)!}(i\partial)^{2k-1} f\Big]$ on series in $1/u$ (C1 orientation).",
+          setup=SETUP,
+          examples={"Basic examples": ["E.large_u(eta(u, 2), order=5)", "E.large_u(eta(u, 2, 1), order=6)"],
+                    "Scope": ["E.large_u(eta(u, -1), order=4)", "E.large_u(eta(u, 1, 2), order=3)",
+                              "E.large_u(eta(u, 2) * eta(u + I/2, 2) / (u + 1), order=6)"]},
+          algorithms=ETA_CREDITS,
+          related=["series", "EtaAlgebra.small_u", "eta"], guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.small_u", [("E.small_u(f, order=n)", "the Laurent series at u = 0 through u^n, with zeta values reduced to the Data Mine basis."),
+                                 ("E.small_u(f, order=n, at=a, reduce=False, even_basis=\"zeta\")", "expands at a, keeps raw MZVs, or writes ζ(2) instead of π²/6.")],
+          details=["Near a lattice point, η_w(u) = Z_w η_w(u + i) + Z_{w'} u^(−|s_k|) η_{w'}(u + i); the regular parts have Taylor coefficients in MZVs (Euler sums for twisted words)."],
+          setup=SETUP,
+          examples={"Basic examples": ["E.small_u(eta(u, 2), order=1)", "E.small_u(eta(u, 3, 2), order=1)"],
+                    "Options": ["E.small_u(eta(u, 2), order=1, even_basis='zeta')", "E.small_u(eta(u, 3, 2), order=0, reduce=False)",
+                                "E.small_u(eta(u, 2), order=1, at=-I)"],
+                    "Scope": ["E.small_u(eta(u, -2, 1), order=1)"]},
+          related=["EtaAlgebra.large_u", "zeta_reduce", "series"], guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.terms", [("E.terms(f)", "the canonical form as a list of (coefficient, [(shift, word), …]).")],
+          setup=SETUP,
+          examples={"Basic examples": ["E.terms(eta(u, 2) * eta(u + I/2, 3) + u)"]},
+          related=["EtaAlgebra.summary", "EtaAlgebra.canonical"], guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.summary", [("E.summary(f)", "a size report: terms, distinct words, maximal weight and depth, shift classes.")],
+          setup=SETUP,
+          examples={"Basic examples": ["E.summary(E.canonical(eta(u, 1, 2, 3) * eta(u, 2, 2)))"]},
+          related=["EtaAlgebra.terms"], guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.check_numeric", [("E.check_numeric(lhs, rhs=0, points=3, digits=30)", "the largest relative difference of lhs and rhs at random complex points (ball arithmetic).")],
+          details=["Numerical evidence, not a proof: deeper η-words are evaluated from asymptotic series with an estimated tail."],
+          setup=SETUP,
+          examples={"Basic examples": ["E.check_numeric(eta(u, 2) * eta(u, 3), E.canonical(eta(u, 2) * eta(u, 3)))"]},
+          related=["evaluate", "EtaAlgebra.canonical"], guides=["eta-zeta"]),
+
+    entry("eta.stuffle", [("stuffle(a, b)", "the quasi-shuffle (stuffle) product of two words, as {word: multiplicity}.")],
+          module="wolfsymb.eta",
+          details=["Same product for η-words and for multiple zeta values; negative letters are twisted and multiply when letters merge."],
+          definition=r"$(a\,w) * (b\,v) = a\,(w * b v) + b\,(a w * v) + (a \oplus b)\,(w * v)$, with $(s,z)\oplus(t,y) = (s+t, zy)$.",
+          setup="from wolfsymb.eta import stuffle\n",
+          examples={"Basic examples": ["stuffle([2], [3])", "stuffle([2, 1], [-2])"]},
+          algorithms="M. E. Hoffman, *Quasi-shuffle products* (2000), [arXiv:math/9907173](https://arxiv.org/abs/math/9907173).",
+          related=["EtaAlgebra.product", "polylog.stuffle", "polylog.shuffle"], guides=["eta-zeta"]),
+
+    entry("zeta", [("zeta(s)", "the Riemann zeta function ζ(s)."),
+                   ("zeta(s1, s2, ..., sk)", "the multiple zeta value ζ(s₁,…,s_k) (k ≥ 2); a negative index is an alternating slot.")],
+          details=["`zeta(s)` with one argument is always the Riemann function (also for negative s); a depth-1 alternating sum is `mzv(-s)`.",
+                   "Multiple zeta values are stored as the head `mzv` and printed `zeta(...)`; in Mathematica syntax they are `MZV[...]`.",
+                   "Values: `evaluate(..., backend=\"arb\")` (certified, see `polylog.mzv`); exact reduction: `zeta_reduce`."],
+          definition=MZV_DEF,
+          examples={"Basic examples": ["zeta(3)", "zeta(3, 2)", "evaluate(zeta(2, 1), backend='arb', digits=25)"],
+                    "Scope": ["zeta(-1)", "zeta(-2, 1)", "to_mathematica(zeta(5, 3))", "series(zeta(1 + symbol('e')), symbol('e'), 0, 2)"],
+                    "Properties and relations": ["zeta_reduce(zeta(2, 1))", "zeta_reduce(zeta(4))"]},
+          algorithms=POLYLOG_CREDITS,
+          related=["mzv", "zeta_reduce", "polylog.mzv", "eta"], guides=["eta-zeta"]),
+
+    entry("mzv", [("mzv(s1, ..., sk)", "the multiple zeta value or Euler sum with indices s (negative = alternating slot); depth 1 keeps the alternating meaning.")],
+          details=["`mzv(-1)` is the alternating sum Σ (−1)ⁿ/n = −log 2, unlike `zeta(-1)` (the Riemann value −1/12).",
+                   "`mzv(s)` with a single positive index is `zeta(s)`."],
+          definition=MZV_DEF,
+          examples={"Basic examples": ["mzv(-1)", "mzv(3, 2)", "evaluate(mzv(-1), backend='arb', digits=20)"],
+                    "Properties and relations": ["zeta_reduce(mzv(-1))", "zeta_reduce(mzv(-2, 1))", "zeta(-1) == mzv(-1)"]},
+          related=["zeta", "zeta_reduce", "polylog.euler_sum"], guides=["eta-zeta"]),
+
+    entry("zeta_reduce", [("zeta_reduce(e)", "rewrites every multiple zeta value in e (expression or series) in the Data Mine basis."),
+                          ("zeta_reduce(e, even_basis=\"zeta\")", "writes ζ(2) instead of π²/6.")],
+          details=["MZVs up to weight 18; Euler sums (alternating) up to weight 8. If an alternating sum occurs, every value in e uses the basis of Euler sums (which contains the MZV basis and log 2).",
+                   "Every relation used is a theorem, and each reduction is verified exactly over Q: the result is proved. Completeness (that the basis elements are independent) rests on the dimension conjecture; the basis size is checked against Zagier's (MZV) and Broadhurst–Deligne's (Euler sums) dimensions at each weight.",
+                   "Weights ≥ 10 are cached on disk (`~/.cache/wolfsymb`, or `$WOLFSYMB_CACHE_DIR`; `WOLFSYMB_NO_CACHE=1` disables)."],
+          examples={"Basic examples": ["zeta_reduce(zeta(3, 1))", "zeta_reduce(zeta(4, 2))", "zeta_reduce(zeta(3, 5))"],
+                    "Options": ["zeta_reduce(zeta(2, 2), even_basis='zeta')"],
+                    "Scope": ["zeta_reduce(zeta(3)*zeta(5) - zeta(5, 3) - zeta(3, 5))", "zeta_reduce(zeta(-2, 1) + mzv(-1)**2)",
+                              "zeta_reduce(series(eta(symbol('u'), 3, 2), symbol('u'), 0, 1))"],
+                    "Possible issues": ["# raises: divergent words have no value\nzeta_reduce(zeta(1, 2))"]},
+          algorithms=REDUCE_CREDITS,
+          related=["zeta_basis", "zeta", "mzv", "relations.prove_relation"], guides=["eta-zeta"]),
+
+    entry("zeta_basis", [("zeta_basis(w)", "the irreducible MZVs of weight ≤ w used by zeta_reduce, as index tuples."),
+                         ("zeta_basis(w, alternating=True)", "the generators of the Euler sums of weight ≤ w.")],
+          examples={"Basic examples": ["zeta_basis(13)", "zeta_basis(6, alternating=True)"]},
+          algorithms=REDUCE_CREDITS,
+          related=["zeta_reduce"], guides=["eta-zeta"]),
+
+    entry("hpl", [("hpl(x, m1, ..., mk)", "the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).")],
+          details=["L0 rules: empty word → 1; all-zero words → logᵏ x/k!; H(w; 0) = 0; H(−1; x) = log(1+x), H(1; x) = −log(1−x); at x = ±1 MZVs and Euler sums.",
+                   "Derivative: d/dx H(m, w; x) = f_m(x) H(w; x), f₀ = 1/x, f₁ = 1/(1−x), f₋₁ = 1/(1+x).",
+                   "Mathematica syntax: `HPL[{m1, ..., mk}, x]` (Maître's package)."],
+          definition=r"$H(a_1,\ldots,a_n;x) = \int_0^x f_{a_1}(t)\,H(a_2,\ldots,a_n;t)\,dt$, $f_0(t) = 1/t$, $f_1(t) = 1/(1-t)$, $f_{-1}(t) = 1/(1+t)$.",
+          setup="x = symbol('x')\n",
+          examples={"Basic examples": ["hpl(x, 0, 1)", "diff(hpl(x, 1, 0, 1), x)", "hpl(1, 0, 1)",
+                                       "evaluate(hpl(Fraction(1, 3), 0, 1), backend='arb', digits=20)"],
+                    "Scope": ["to_mathematica(hpl(x, -1, 0, 1))", "hpl(x, 0, 0)"]},
+          algorithms=POLYLOG_CREDITS,
+          related=["mpl", "polylog.hpl", "zeta"], guides=["eta-zeta"]),
+
+    entry("mpl", [("mpl(y, a1, ..., an)", "Goncharov's multiple polylogarithm G(a₁,…,a_n; y) as an expression.")],
+          details=["Letters in {0, ±1} turn into HPLs (H(1; x) = −G(1; x): every letter +1 gives a sign).",
+                   "The derivative is the full total differential (letters may be symbolic). Mathematica syntax: `G[{a1, ..., an}, y]`."],
+          definition=r"$G(a_1,\ldots,a_n;y) = \int_0^y \frac{dt}{t - a_1}\,G(a_2,\ldots,a_n;t)$, $G(;y) = 1$.",
+          setup="y = symbol('y')\n",
+          examples={"Basic examples": ["mpl(y, 1)", "mpl(y, 2, 3)", "evaluate(mpl(Fraction(1, 2), 2, 3), backend='arb', digits=20)"]},
+          algorithms=POLYLOG_CREDITS,
+          related=["hpl", "polylog.G"], guides=["eta-zeta"]),
+]
+
+# Numerical polylog functions (wolfsymb.polylog).
+PL = "from wolfsymb import polylog\n"
+ENTRIES += [
+    entry("polylog.mzv", [("polylog.mzv(s1, ..., sk, digits=30)", "the multiple zeta value (or Euler sum, negative indices) as a certified ball."),
+                          ("polylog.mzv(*s, digits=d, output=\"mpmath\", method=\"holder\"|\"akhilesh\"|\"auto\")", "chooses the output type and the evaluator.")],
+          module="wolfsymb.polylog",
+          details=["Two evaluators with proved tail bounds: Hölder convolution at p = 2 (all words, converges like 2⁻ⁿ) and Akhilesh's double tails (positive words, 4⁻ⁿ); `method=\"auto\"` picks by predicted cost.",
+                   "Values are cached per word and precision."],
+          definition=MZV_DEF, setup=PL,
+          examples={"Basic examples": ["polylog.mzv(2, 1, digits=30)", "polylog.mzv(3, 5, 3, digits=60)"],
+                    "Options": ["polylog.mzv(5, 3, digits=40, output='mpmath')", "polylog.mzv_method([(3, 5, 3)], digits=1000)"],
+                    "Scope": ["polylog.mzv(-1, digits=25)", "polylog.mzv(2, -1, digits=25)"]},
+          algorithms=POLYLOG_CREDITS, related=["polylog.mzv_batch", "polylog.euler_sum", "zeta", "polylog.mzv_method"], guides=["eta-zeta"]),
+    entry("polylog.euler_sum", [("polylog.euler_sum(s1, ..., sk, signs=(σ1, ..., σk), digits=30)", "the alternating sum ζ(s; σ), from separate signs or signed indices.")],
+          module="wolfsymb.polylog", definition=MZV_DEF, setup=PL,
+          examples={"Basic examples": ["polylog.euler_sum(2, 1, signs=(-1, 1), digits=25)", "polylog.euler_sum(-2, 1, digits=25)"]},
+          algorithms=POLYLOG_CREDITS, related=["polylog.mzv", "mzv"], guides=["eta-zeta"]),
+    entry("polylog.mzv_batch", [("polylog.mzv_batch(words, digits=30)", "many MZVs / Euler sums at once; words sharing suffixes share their sums.")],
+          module="wolfsymb.polylog", setup=PL,
+          examples={"Basic examples": ["polylog.mzv_batch([(2, 1), (3,), (2, 2)], digits=20)"]},
+          algorithms=POLYLOG_CREDITS, related=["polylog.mzv"], guides=["eta-zeta"]),
+    entry("polylog.mzv_method", [("polylog.mzv_method(words, digits=30)", "the evaluator `method=\"auto\"` chooses for a batch, with both predicted costs.")],
+          module="wolfsymb.polylog", setup=PL,
+          examples={"Basic examples": ["polylog.mzv_method([(5, 3)], digits=100)", "polylog.mzv_method([(5, 3)], digits=5000)"]},
+          related=["polylog.mzv"], guides=["eta-zeta"]),
+    entry("polylog.hpl", [("polylog.hpl(word, x, digits=30)", "H(word; x) for x anywhere in the complex plane, as a certified ball."),
+                          ("polylog.hpl(word, x, side=-1)", "takes x − i0 on the branch cuts (default x + i0, as Maître's HPL).")],
+          module="wolfsymb.polylog",
+          details=["Values of all suffixes are transported along a path from 0 by Taylor steps of ratio ≤ 1/2; x = ±1 goes through the MZV engine.",
+                   "Divergent endpoint values (e.g. H(1; 1)) raise instead of returning a number."],
+          setup=PL,
+          examples={"Basic examples": ["polylog.hpl([0, 1], Fraction(1, 2), digits=25)", "polylog.hpl([1, 0, -1], 3, digits=20)"],
+                    "Options": ["polylog.hpl([1], 3, digits=15, side=-1)"],
+                    "Possible issues": ["# raises: H(1; 1) diverges\npolylog.hpl([1], 1)"]},
+          algorithms=POLYLOG_CREDITS, related=["hpl", "polylog.hpl_batch", "polylog.G"], guides=["eta-zeta"]),
+    entry("polylog.hpl_batch", [("polylog.hpl_batch(words, x, digits=30)", "many HPLs at one argument (shared suffixes evaluated once).")],
+          module="wolfsymb.polylog", setup=PL,
+          examples={"Basic examples": ["polylog.hpl_batch([[0, 1], [1, 1], [0, 0, 1]], Fraction(1, 3), digits=15)"]},
+          algorithms=POLYLOG_CREDITS, related=["polylog.hpl"], guides=["eta-zeta"]),
+    entry("polylog.G", [("polylog.G(a, y, digits=30)", "Goncharov's G(a₁,…,a_n; y) for complex letters and argument, as a certified ball.")],
+          module="wolfsymb.polylog", setup=PL,
+          examples={"Basic examples": ["polylog.G([2, 3], Fraction(1, 2), digits=20)", "polylog.G([1, 0], 2, digits=15)"]},
+          algorithms=POLYLOG_CREDITS, related=["mpl", "polylog.G_batch", "polylog.hpl"], guides=["eta-zeta"]),
+    entry("polylog.G_batch", [("polylog.G_batch(words, y, digits=30)", "many G functions at one argument.")],
+          module="wolfsymb.polylog", setup=PL,
+          examples={"Basic examples": ["polylog.G_batch([[2], [2, 3]], Fraction(1, 2), digits=15)"]},
+          algorithms=POLYLOG_CREDITS, related=["polylog.G"], guides=["eta-zeta"]),
+    entry("polylog.mzv_dual", [("polylog.mzv_dual(s)", "the dual word: ζ(s) = ζ(dual s) (positive indices).")],
+          module="wolfsymb.polylog", setup=PL,
+          examples={"Basic examples": ["polylog.mzv_dual((3, 1))", "polylog.mzv_dual((2, 1))"]},
+          related=["polylog.mzv_letters", "zeta_reduce"], guides=["eta-zeta"]),
+    entry("polylog.mzv_letters", [("polylog.mzv_letters(s)", "the G-word of an MZV / Euler sum: ζ(s) = (−1)ᵏ G(a; 1), letters 0, ±1.")],
+          module="wolfsymb.polylog", setup=PL,
+          examples={"Basic examples": ["polylog.mzv_letters((3, 1))", "polylog.mzv_letters((2, -1))"]},
+          related=["polylog.mzv_dual", "polylog.shuffle"], guides=["eta-zeta"]),
+    entry("polylog.stuffle", [("polylog.stuffle(a, b)", "the quasi-shuffle product of two signed words.")],
+          module="wolfsymb.polylog", setup=PL,
+          examples={"Basic examples": ["polylog.stuffle((2,), (3,))"]},
+          related=["eta.stuffle", "polylog.shuffle"], guides=["eta-zeta"]),
+    entry("polylog.shuffle", [("polylog.shuffle(a, b)", "the shuffle product of two letter words (G(a) G(b) = Σ n G(w)).")],
+          module="wolfsymb.polylog", setup=PL,
+          examples={"Basic examples": ["polylog.shuffle((0, 1), (1,))"]},
+          related=["polylog.stuffle", "polylog.mzv_letters"], guides=["eta-zeta"]),
+    entry("polylog.clear_cache", [("polylog.clear_cache()", "forgets the cached MZV values.")],
+          module="wolfsymb.polylog", setup=PL,
+          examples={"Basic examples": ["polylog.clear_cache()"]},
+          related=["polylog.mzv"], guides=["eta-zeta"]),
+]
+
+REL = "from wolfsymb.relations import find_integer_relation, check_relation, prove_relation, identify\n"
+REL_CREDITS = """
+- PSLQ: H. R. P. Ferguson, D. H. Bailey, S. Arno, Math. Comp. 68 (1999); D. H. Bailey, J. M. Borwein,
+  *PSLQ: an algorithm to discover integer relations* (2009). Implementation: mpmath.
+- LLL: A. K. Lenstra, H. W. Lenstra, L. Lovász, Math. Ann. 261 (1982); implementation: FLINT `fmpz_lll`.
+- Trust levels follow the WolfSymb MZV/LLL/HPL algorithms survey (2026): a candidate is never a proof;
+  a ball excluding zero is a disproof.
+"""
+ENTRIES += [
+    entry("relations.find_integer_relation",
+          [("find_integer_relation(values, digits=100, max_coeff=10**12)", "a candidate integer relation Σ aᵢxᵢ = 0 among numerical constants (LLL)."),
+           ("find_integer_relation(values, method=\"pslq\", gaussian=True)", "uses PSLQ (real values), or allows coefficients in ℤ[i].")],
+          module="wolfsymb.relations",
+          details=["Statuses: \"candidate\" (consistent with zero when re-checked at about 1.5× the precision; not a proof), \"not_found\", \"insufficient_precision\" (precision below n × digits of max_coeff).",
+                   "A `Relation` has no truth value, to keep candidates from being used as facts."],
+          setup=REL,
+          examples={"Basic examples": ["find_integer_relation([zeta(2, 1), zeta(3)], digits=50)"],
+                    "Options": ["find_integer_relation([zeta(2, 1), zeta(3)], digits=50, method='pslq')",
+                                "find_integer_relation([parse('eta(I, 3, 2)'), zeta(3, 2)], digits=40, gaussian=True)"],
+                    "Possible issues": ["find_integer_relation([zeta(w) for w in range(2, 14)], digits=20).status"]},
+          algorithms=REL_CREDITS, related=["relations.prove_relation", "relations.check_relation", "relations.identify"], guides=["eta-zeta"]),
+    entry("relations.check_relation", [("check_relation(values, coefficients, digits=100)", "\"rejected\" if the ball of Σ aᵢxᵢ excludes zero (a proof the relation is false), else \"consistent\".")],
+          module="wolfsymb.relations", setup=REL,
+          examples={"Basic examples": ["check_relation([zeta(2, 1), zeta(3)], [1, -2])", "check_relation([zeta(2, 1), zeta(3)], [1, -1])"]},
+          algorithms=REL_CREDITS, related=["relations.find_integer_relation", "relations.prove_relation"], guides=["eta-zeta"]),
+    entry("relations.prove_relation", [("prove_relation(values, coefficients)", "tries to prove Σ aᵢxᵢ = 0 exactly (zeta_reduce, then exact expansion): \"proved\" or \"unproved\".")],
+          module="wolfsymb.relations",
+          details=["\"unproved\" is not a disproof; the exact remainder is returned in `.residual`."],
+          setup=REL,
+          examples={"Basic examples": ["prove_relation([zeta(2, 1), zeta(3)], [1, -1])", "prove_relation([pi, E], [1, -1]).status"]},
+          algorithms=REDUCE_CREDITS, related=["zeta_reduce", "relations.find_integer_relation"], guides=["eta-zeta"]),
+    entry("relations.identify", [("identify(x, basis, digits=100)", "x as a rational combination of the basis: (expression, relation, proof).")],
+          module="wolfsymb.relations", setup=REL,
+          examples={"Basic examples": ["identify(zeta(4, 2), [zeta(3)**2, pi**6], digits=60)[0]",
+                                       "identify(mzv(-2, 1), [zeta(3)], digits=40)[2].status"],
+                    "Possible issues": ["# zeta(5, 3) is irreducible: no relation is found with zeta(3) zeta(5) and pi^8",
+                                        "identify(zeta(5, 3), [zeta(3)*zeta(5), pi**8], digits=80)[1].status"]},
+          algorithms=REL_CREDITS, related=["relations.find_integer_relation", "relations.prove_relation", "zeta_reduce"], guides=["eta-zeta"]),
+]

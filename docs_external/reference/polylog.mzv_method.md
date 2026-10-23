@@ -1,0 +1,32 @@
+# polylog.mzv_method
+
+> `polylog.mzv_method(words, digits=30)`  
+> the evaluator `method="auto"` chooses for a batch, with both predicted costs.
+
+*Module:* `wolfsymb.polylog`
+
+## Examples
+
+### Basic examples
+
+```python
+polylog.mzv_method([(5, 3)], digits=100)
+```
+```text
+= {'method': 'akhilesh', 'cost_holder': 291740.625, 'cost_akhilesh': 158505.76977539062}
+```
+
+```python
+polylog.mzv_method([(5, 3)], digits=5000)
+```
+```text
+= {'method': 'holder', 'cost_holder': 182502582.5, 'cost_akhilesh': 639183052.1837305}
+```
+
+## Related functions
+
+[`polylog.mzv`](polylog.mzv.md)
+
+## Guides
+
+[η-functions, zeta values and polylogarithms](guide-eta-zeta.md)

@@ -1,0 +1,40 @@
+# polylog.hpl_batch
+
+> `polylog.hpl_batch(words, x, digits=30)`  
+> many HPLs at one argument (shared suffixes evaluated once).
+
+*Module:* `wolfsymb.polylog`
+
+## Examples
+
+### Basic examples
+
+```python
+polylog.hpl_batch([[0, 1], [1, 1], [0, 0, 1]], Fraction(1, 3), digits=15)
+```
+```text
+= [Ball(real='0.366213229977063', imag='0', radius=6.776277626069403e-21, _re=0.3662132299770635, _im=0.0, certified=True), Ball(real='0.0822009769465827', imag='0', radius=1.6940713660478393e-21, _re=0.08220097694658271, _im=0.0, certified=True), Ball(real='0.348827861154840', imag='0', radius=6.77627685614116e-21, _re=0.3488278611548401, _im=0.0, certified=True)]
+```
+
+## Algorithms and credits
+
+- Hölder convolution: J. M. Borwein, D. M. Bradley, D. J. Broadhurst, P. Lisoněk, *Special values of
+  multiple polylogarithms*, Trans. AMS 353 (2001), [arXiv:math/9910045](https://arxiv.org/abs/math/9910045).
+- Double tails: P. Akhilesh, *Double tails of multiple zeta values*, J. Number Theory 170 (2017);
+  *Multiple zeta values and multiple Apéry-like sums*, J. Number Theory 226 (2021),
+  [arXiv:2105.12156](https://arxiv.org/abs/2105.12156).
+- Multiple polylogarithms: J. Vollinga, S. Weinzierl, *Numerical evaluation of multiple
+  polylogarithms*, Comput. Phys. Commun. 167 (2005), [arXiv:hep-ph/0410259](https://arxiv.org/abs/hep-ph/0410259).
+- Harmonic polylogarithms: E. Remiddi, J. A. M. Vermaseren, Int. J. Mod. Phys. A 15 (2000),
+  [arXiv:hep-ph/9905237](https://arxiv.org/abs/hep-ph/9905237); branch conventions as in D. Maître,
+  *HPL, a Mathematica implementation of the harmonic polylogarithms* (2006), [arXiv:hep-ph/0507152](https://arxiv.org/abs/hep-ph/0507152).
+- Ball arithmetic: FLINT/Arb, F. Johansson, *Arb: efficient arbitrary-precision midpoint-radius
+  interval arithmetic*, IEEE Trans. Comput. 66 (2017), [arXiv:1611.02831](https://arxiv.org/abs/1611.02831).
+
+## Related functions
+
+[`polylog.hpl`](polylog.hpl.md)
+
+## Guides
+
+[η-functions, zeta values and polylogarithms](guide-eta-zeta.md)

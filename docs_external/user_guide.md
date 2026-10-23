@@ -1,6 +1,6 @@
 # WolfSymb user guide
 
-WolfSymb is an exact symbolic kernel for theoretical physics: C++20 on FLINT, used from Python (and from Mathematica through LibraryLink). This guide shows each capability with a short working example; the precise contract is in [semantics.md](semantics.md) and the measurements in [benchmarks.md](benchmarks.md).
+WolfSymb is an exact symbolic kernel for theoretical physics: C++20 on FLINT, used from Python (and from Mathematica through LibraryLink). This guide shows each capability with a short working example; the [function reference](reference/index.md) has one page per function (usage, details, definition, executed examples, algorithms and credits), the precise contract is in [semantics.md](semantics.md) and the measurements in [benchmarks.md](benchmarks.md).
 
 ## Installation
 

@@ -116,6 +116,11 @@ Measured against Mathematica 15 on the V1 benchmark suite of 40 tasks (Apple M5 
 
 The very large ratios are algorithmic: lazy series against Mathematica's `Series`, the explicit root against Mathematica's complex square-root series, and native rewriting against pattern rules (Mathematica has no built-in noncommutative algebra). The full table, including the tasks where the margin is small, and the method are in [docs_external/benchmarks.md](docs_external/benchmarks.md).
 
+## Documentation
+
+- [Function reference](docs_external/reference/index.md): one page per function with usage, details, definition, executed examples, algorithms and credits, related functions.
+- [User guide](docs_external/user_guide.md) and [semantics](docs_external/semantics.md) (the precise contract).
+
 ## Build
 
 Requirements: a C++20 compiler, CMake ≥ 3.24, FLINT 3 (`brew install flint`),

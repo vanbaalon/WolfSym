@@ -1,0 +1,52 @@
+# relations.identify
+
+> `identify(x, basis, digits=100)`  
+> x as a rational combination of the basis: (expression, relation, proof).
+
+*Module:* `wolfsymb.relations`
+
+## Examples
+
+### Basic examples
+
+```python
+identify(zeta(4, 2), [zeta(3)**2, pi**6], digits=60)[0]
+```
+```text
+= zeta(3)^2 - 4 * pi^6 / 2835
+```
+
+```python
+identify(mzv(-2, 1), [zeta(3)], digits=40)[2].status
+```
+```text
+= proved
+```
+
+### Possible issues
+
+zeta(5, 3) is irreducible: no relation is found with zeta(3) zeta(5) and pi^8
+
+
+```python
+identify(zeta(5, 3), [zeta(3)*zeta(5), pi**8], digits=80)[1].status
+```
+```text
+= not_found
+```
+
+## Algorithms and credits
+
+- PSLQ: H. R. P. Ferguson, D. H. Bailey, S. Arno, Math. Comp. 68 (1999); D. H. Bailey, J. M. Borwein,
+  *PSLQ: an algorithm to discover integer relations* (2009). Implementation: mpmath.
+- LLL: A. K. Lenstra, H. W. Lenstra, L. Lovász, Math. Ann. 261 (1982); implementation: FLINT `fmpz_lll`.
+- Trust levels follow the WolfSymb MZV/LLL/HPL algorithms survey (2026): a candidate is never a proof;
+  a ball excluding zero is a disproof.
+
+## Related functions
+
+[`relations.find_integer_relation`](relations.find_integer_relation.md) · [`relations.prove_relation`](relations.prove_relation.md) · [`zeta_reduce`](zeta_reduce.md)
+
+## Guides
+
+[η-functions, zeta values and polylogarithms](guide-eta-zeta.md)
