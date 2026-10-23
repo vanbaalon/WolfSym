@@ -27,7 +27,7 @@ __all__ = [
     "QuotientRing", "quotient_ring", "Algebra", "NCElement", "algebra", "commutator", "anticommutator",
     "weyl_algebra", "lie_algebra", "clifford_algebra", "grassmann_algebra", "q_commuting_algebra",
     "q_oscillator", "shift_algebra", "differential_algebra", "virasoro_algebra", "series_weighted",
-    "GradedSeries",
+    "GradedSeries", "LinearSolution", "solve_linear",
 ]
 
 
@@ -409,6 +409,53 @@ def virasoro_algebra(c="c", name: str = "L") -> Algebra:
     return algebra([f"{name}(m)"], [
         f"comm({name}(m), {name}(n)) = (m - n)*{name}(m + n) + ({cs})/12*(m^3 - m)*delta(m + n)",
     ], dialect="surface")
+
+
+# --------------------------------------------------------------------- linear systems
+
+
+class LinearSolution(dict):
+    """{unknown: value} for the pivot unknowns (values may contain the free
+    unknowns), with ``free``, ``rank``, ``consistent`` and ``method``.
+    An inconsistent system gives an empty mapping with ``consistent`` False."""
+
+    def __init__(self, raw):
+        super().__init__()
+        self.consistent = raw["consistent"]
+        self.free = list(raw["free"])
+        self.rank = raw["rank"]
+        self.method = raw["method"]
+        if self.consistent:
+            free = set(self.free)
+            for u, v in zip(raw["unknowns"], raw["values"]):
+                if u not in free:
+                    self[u] = v
+
+    def __repr__(self):
+        if not self.consistent:
+            return "LinearSolution(inconsistent)"
+        return f"LinearSolution({dict(self)!r}, free={self.free!r})"
+
+
+def solve_linear(equations, unknowns, method: str = "auto") -> LinearSolution:
+    """Exact solution of a linear system (expressions equal to zero, or
+    ``lhs == rhs`` pairs as tuples) with coefficients in Q(i)(parameters).
+
+    ``method``: ``"auto"``, ``"modular"`` (numeric coefficients: elimination
+    modulo primes, CRT and rational reconstruction), ``"interpolation"`` (one
+    parameter: modular evaluation and rational interpolation) or
+    ``"elimination"`` (exact fraction-free elimination). Every solution is
+    checked exactly before it is returned.
+    """
+    eqs = []
+    for e in equations:
+        if isinstance(e, tuple):
+            eqs.append(_as_expr(e[0]) - _as_expr(e[1]))
+        elif isinstance(e, str):
+            eqs.append(parse(e))
+        else:
+            eqs.append(_as_expr(e))
+    return LinearSolution(_core.solve_linear(eqs, [_sym(u) for u in unknowns], method))
 
 
 # --------------------------------------------------------------------- weighted series

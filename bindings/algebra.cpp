@@ -13,6 +13,7 @@
 
 #include "algebra/nc.hpp"
 #include "algebra/quotient.hpp"
+#include "linear/solve.hpp"
 #include "series/series.hpp"
 
 namespace nb = nanobind;
@@ -139,6 +140,25 @@ void bind_algebra(nb::module_& m) {
                  nb::gil_scoped_release release;
                  return R.series(e, var, point, at_inf, n, branches);
              });
+
+    // ---------------------------------------------------------------- linear systems
+    m.def("solve_linear",
+          [](const std::vector<Expr>& eqs, const std::vector<Expr>& unknowns, const std::string& method) {
+              LinearSolution r;
+              {
+                  nb::gil_scoped_release release;
+                  r = solve_linear(eqs, unknowns, method);
+              }
+              nb::dict d;
+              d["consistent"] = r.consistent;
+              d["unknowns"] = r.unknowns;
+              d["values"] = r.values;
+              d["free"] = r.free;
+              d["rank"] = r.rank;
+              d["method"] = r.method;
+              return d;
+          },
+          nb::arg("equations"), nb::arg("unknowns"), nb::arg("method") = "auto");
 
     // ---------------------------------------------------------------- weighted series
     m.def("series_weighted",

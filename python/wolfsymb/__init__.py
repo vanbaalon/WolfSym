@@ -24,11 +24,14 @@ from .algebra import (
     quotient_ring,
     series_weighted,
     shift_algebra,
+    solve_linear,
     virasoro_algebra,
     weyl_algebra,
 )
 from ._core import Context, Expr, FunctionHead
 from .api import (
+    add,
+    mul,
     apart,
     apply_action,
     apply_op,

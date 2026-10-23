@@ -111,7 +111,20 @@ A series of f at x = a (or x → +∞) is `prefactor · Σ c_k t^(k/den) + O(t^(
 
 `series_weighted(e, {x: w, ...}, order, points)` keeps the terms of total weight ≤ order. Each variable has a positive rational weight and is expanded at its point (0 by default), or at ∞ where 1/x carries the weight. The result lists the homogeneous parts by weight. It is computed through a grading variable: x → a + t^w (x − a), or x → x t^(−w) at ∞, then expanded in t.
 
-### 5.6 Kernel entry point
+### 5.6 Linear systems
+
+`solve_linear(equations, unknowns, method="auto")` solves exactly a system linear in the unknowns, with coefficients in ℚ(i)(parameters). Equations are expressions equal to zero, or `(lhs, rhs)` pairs. The result maps each pivot unknown to its value; the values may contain the free unknowns, which are listed in `free`. `rank` and `consistent` describe the system. An inconsistent system gives an empty result with `consistent == False`.
+
+- **Numeric coefficients:**
+  - Square, dense, real systems use FLINT's p-adic (Dixon) solver.
+  - Other numeric systems use sparse Gaussian elimination modulo primes p ≡ 1 (mod 4). When i occurs, both square roots of −1 are used, so the Gaussian coefficients are recovered. Pivot sets agree across primes: unlucky primes are discarded, and a larger rank wins. Results are combined by CRT and rational reconstruction.
+  - Sums of number × unknown terms are read directly from the expression, without polynomial conversion.
+- **One parameter:** evaluation at random points modulo primes, univariate rational interpolation (extended Euclid on the interpolation polynomial), then CRT and rational reconstruction.
+- **Several parameters:** exact fraction-free elimination over ℚ(i)(parameters), choosing the shortest pivot row.
+- **Certification.** Every solution is checked exactly before it is returned (integer dot products for real numeric systems). The modular inconsistency verdict needs two primes of maximal rank that agree.
+- `add(*terms)` and `mul(*factors)` build large sums and products in one step; Python's `sum()` adds one term at a time, which is quadratic.
+
+### 5.7 Kernel entry point
 
 `run(text, dialect)` evaluates operations written in FacetIR or in Mathematica syntax. It returns an expression, a series, a limit value or a numerical ball.
 

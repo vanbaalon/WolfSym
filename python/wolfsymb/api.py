@@ -101,6 +101,20 @@ def symbols(names: str, context: Context | None = None, **assumptions: bool) -> 
     return tuple(symbol(p, context, **assumptions) for p in parts)
 
 
+def add(*terms, context: Context | None = None) -> Expr:
+    """Sum of many terms in one step (Python's sum() adds one term at a time)."""
+    if len(terms) == 1 and not isinstance(terms[0], (Expr, int)):
+        terms = tuple(terms[0])
+    return _core.add_n([_as_expr(t, context) for t in terms], context)
+
+
+def mul(*factors, context: Context | None = None) -> Expr:
+    """Product of many factors in one step."""
+    if len(factors) == 1 and not isinstance(factors[0], (Expr, int)):
+        factors = tuple(factors[0])
+    return _core.mul_n([_as_expr(f, context) for f in factors], context)
+
+
 def rational(p: int, q: int = 1, context: Context | None = None) -> Expr:
     """Normalised exact fraction (catalogue 003)."""
     return _core.rational(p, q, _ctx(context))

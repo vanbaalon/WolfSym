@@ -395,6 +395,12 @@ NB_MODULE(_core, m) {
     m.def("replace", &replace);
     m.def("canonical", &canonical);
     m.def("diff", &diff, nb::arg("expr"), nb::arg("var"), nb::arg("n") = 1, Release());
+    m.def("add_n", [](const std::vector<Expr>& xs, Context* ctx) {
+        return add(ctx ? ctx : (xs.empty() ? default_ctx() : xs[0].ctx()), xs);
+    }, nb::arg("terms"), nb::arg("context").none() = nb::none(), Release());
+    m.def("mul_n", [](const std::vector<Expr>& xs, Context* ctx) {
+        return mul(ctx ? ctx : (xs.empty() ? default_ctx() : xs[0].ctx()), xs);
+    }, nb::arg("factors"), nb::arg("context").none() = nb::none(), Release());
     m.def("gradient", &gradient, nb::arg("expr"), nb::arg("vars"), Release());
     m.def("hessian", &hessian, nb::arg("expr"), nb::arg("vars"), Release());
     m.def(

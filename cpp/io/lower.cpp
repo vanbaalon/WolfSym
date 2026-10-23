@@ -309,12 +309,53 @@ private:
             if (k != "doc")
                 throw UnsupportedInterchangeError("FacetIR attribute :" + k + " is not supported yet (on '" + n.text + "')");
         const std::string& h = n.text;
-        if (h == "+") return add(ctx_, lower_args(n));
-        if (h == "*") return mul(ctx_, lower_args(n));
+        // Chains a + b - c + ... (nested binary nodes from the parsers) are
+        // flattened into one sum; building them pairwise is quadratic.
+        if (h == "+" || (h == "-" && n.args.size() == 2)) {
+            std::vector<Expr> terms;
+            std::vector<std::pair<const F::Ref*, bool>> stack;
+            auto push_children = [&](const F::Node& x, bool negate) {
+                if (x.text == "+") {
+                    for (auto it = x.args.rbegin(); it != x.args.rend(); ++it) stack.push_back({&*it, negate});
+                } else {
+                    stack.push_back({&x.args[1], !negate});
+                    stack.push_back({&x.args[0], negate});
+                }
+            };
+            push_children(n, false);
+            while (!stack.empty()) {
+                auto [x, negate] = stack.back();
+                stack.pop_back();
+                const F::Node& xn = **x;
+                bool chain = xn.is_compound() && xn.attrs.empty() &&
+                             (xn.text == "+" || (xn.text == "-" && xn.args.size() == 2));
+                if (chain) {
+                    push_children(xn, negate);
+                    continue;
+                }
+                Expr v = lower(*x);
+                terms.push_back(negate ? neg(v) : v);
+            }
+            return add(ctx_, terms);
+        }
+        if (h == "*") {
+            std::vector<Expr> factors;
+            std::vector<const F::Ref*> stack;
+            for (auto it = n.args.rbegin(); it != n.args.rend(); ++it) stack.push_back(&*it);
+            while (!stack.empty()) {
+                const F::Ref* x = stack.back();
+                stack.pop_back();
+                if ((*x)->is("*") && (*x)->attrs.empty()) {
+                    for (auto it = (*x)->args.rbegin(); it != (*x)->args.rend(); ++it) stack.push_back(&*it);
+                } else {
+                    factors.push_back(lower(*x));
+                }
+            }
+            return mul(ctx_, factors);
+        }
         if (h == "-") {
-            if (n.args.size() == 1) return neg(lower(n.args[0]));
-            arity(n, 2);
-            return sub(lower(n.args[0]), lower(n.args[1]));
+            arity(n, 1);
+            return neg(lower(n.args[0]));
         }
         if (h == "neg") { arity(n, 1); return neg(lower(n.args[0])); }
         if (h == "/") { arity(n, 2); return div(lower(n.args[0]), lower(n.args[1])); }
