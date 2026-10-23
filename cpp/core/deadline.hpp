@@ -36,6 +36,27 @@ public:
     InterruptScope(const InterruptScope&) = delete;
 };
 
+// The calling thread's cancellation state (remaining deadline, interrupt epochs), for
+// worker threads: a WorkerScope built from it makes the worker stop on the same deadline
+// and on interrupt_all() exactly like its parent.
+struct CancelToken {
+    double seconds = -1;        // remaining deadline (< 0: none)
+    uint64_t deadline_epoch = 0;
+    bool scoped = false;        // the parent is inside an InterruptScope
+    uint64_t scope_epoch = 0;
+};
+CancelToken cancel_token();
+
+class WorkerScope {
+public:
+    explicit WorkerScope(const CancelToken& token);
+    ~WorkerScope();
+    WorkerScope(const WorkerScope&) = delete;
+
+private:
+    bool scoped_;
+};
+
 // Sets a deadline for a scope and restores the previous one on exit.
 class ScopedDeadline {
 public:

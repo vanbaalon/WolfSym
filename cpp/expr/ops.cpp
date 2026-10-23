@@ -415,9 +415,11 @@ std::vector<std::vector<Expr>> jacobian(const std::vector<Expr>& fs, const std::
     std::vector<std::thread> ts;
     std::vector<std::exception_ptr> errors(workers);
     size_t chunk = (fs.size() + workers - 1) / workers;
+    CancelToken token = cancel_token();
     for (size_t w = 0; w < workers; ++w)
         ts.emplace_back([&, w] {
             try {
+                WorkerScope scope(token);
                 rows(w * chunk, std::min(fs.size(), (w + 1) * chunk));
             } catch (...) {
                 errors[w] = std::current_exception();

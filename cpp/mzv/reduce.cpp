@@ -619,12 +619,12 @@ void compute_weight(State& S, int w) {
         for (int t = 0; t < T; ++t) primes.push_back(p = n_nextprime(p, 1));
         std::vector<ModSolution> sols(T);
         std::vector<std::exception_ptr> errs(T);
-        double budget = deadline_remaining();
+        CancelToken token = cancel_token();
         std::vector<std::thread> workers;
         for (int t = 1; t < T; ++t)
             workers.emplace_back([&, t] {
                 try {
-                    if (budget > 0) set_deadline(budget);
+                    WorkerScope scope(token);
                     sols[t] = solve(primes[t], false);
                 } catch (...) {
                     errs[t] = std::current_exception();

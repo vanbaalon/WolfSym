@@ -18,11 +18,11 @@ Expr map_sum_parallel(const Expr& e, const std::function<Expr(const Expr&)>& f, 
     std::vector<Expr> parts(workers);
     std::vector<std::exception_ptr> errors(workers);
     std::vector<std::thread> ts;
-    double budget = deadline_remaining();
+    CancelToken token = cancel_token();
     for (size_t w = 0; w < workers; ++w)
         ts.emplace_back([&, w] {
             try {
-                if (budget > 0) set_deadline(budget);
+                WorkerScope scope(token);
                 std::vector<Expr> chunk;
                 if (w == 0 && !a.constant.is_zero()) chunk.push_back(number(ctx, a.constant));
                 for (size_t i = w; i < a.terms.size(); i += workers) chunk.push_back(scale(a.coeffs[i], a.terms[i]));

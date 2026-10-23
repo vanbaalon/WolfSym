@@ -330,3 +330,26 @@ def test_reserved_variadic_heads_audit_a5():
     assert ws.parse("eta(x, 2)") == ws.eta(x, 2) and ws.parse("eta(x)") == 1
     e = ws.hpl(x, 0, 1) + ws.eta(x, 2, 1)
     assert ws.deserialize(ws.serialize(e)) == e
+
+
+def test_interrupt_reaches_parallel_workers():
+    # audit A10: worker threads inherit the caller's interrupt scope and deadline
+    import threading
+    import time
+    x, y, z = ws.symbols("x y z")
+    big = ws.add(*[(x + k * y + z) ** 40 * (x - y + k) ** 20 for k in range(1, 200)])  # parallel expand path
+    out = {}
+
+    def work():
+        try:
+            ws.expand(big)
+            out["r"] = "finished"
+        except ws.errors.TimeBudgetExceeded:
+            out["r"] = "interrupted"
+
+    t = threading.Thread(target=work)
+    t.start()
+    time.sleep(0.1)
+    ws.interrupt_all()
+    t.join()
+    assert out["r"] == "interrupted"

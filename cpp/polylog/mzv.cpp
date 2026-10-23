@@ -201,8 +201,9 @@ void kernel(arb_ptr out, const std::vector<SignedWord>& words, slong P) {
     std::vector<Mpz> A(T1.size()), B(T2.size());
     if (P > 6000 && T1.size() + T2.size() > 2) {
         std::exception_ptr err;
+        CancelToken token = cancel_token();
         std::thread t([&] {
-            try { run_trie(T2, P, N, B, false); } catch (...) { err = std::current_exception(); }
+            try { WorkerScope scope(token); run_trie(T2, P, N, B, false); } catch (...) { err = std::current_exception(); }
         });
         run_trie(T1, P, N, A, true);
         t.join();

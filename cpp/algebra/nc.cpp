@@ -641,11 +641,11 @@ Terms NCAlgebra::mul(const Terms& a, const Terms& b) const {
     std::vector<Terms> results(workers);
     std::vector<std::thread> ts;
     std::vector<std::exception_ptr> errors(workers);
-    double budget = deadline_remaining();
+    CancelToken token = cancel_token();
     for (size_t w = 0; w < workers; ++w)
         ts.emplace_back([&, w] {
             try {
-                if (budget > 0) set_deadline(budget);
+                WorkerScope scope(token);
                 Terms part;
                 for (size_t i = w; i < a.size(); i += workers) part.push_back(a[i]);
                 results[w] = reduce(free_mul(part, b));

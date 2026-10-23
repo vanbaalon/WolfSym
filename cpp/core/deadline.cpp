@@ -1,5 +1,6 @@
 #include "core/deadline.hpp"
 
+#include <algorithm>
 #include <atomic>
 
 #include "core/error.hpp"
@@ -46,6 +47,30 @@ InterruptScope::InterruptScope() {
 }
 
 InterruptScope::~InterruptScope() { --t_scope_depth; }
+
+CancelToken cancel_token() {
+    CancelToken t;
+    t.seconds = t_deadline.active ? std::max(0.0, deadline_remaining()) : -1;  // 0: already expired
+    t.deadline_epoch = t_deadline.epoch;
+    t.scoped = t_scope_depth > 0;
+    t.scope_epoch = t_scope_epoch;
+    return t;
+}
+
+WorkerScope::WorkerScope(const CancelToken& token) : scoped_(token.scoped) {
+    if (token.seconds > 0) {
+        set_deadline(token.seconds);
+        t_deadline.epoch = token.deadline_epoch;  // an interrupt before the worker started still counts
+    } else if (token.seconds == 0) {
+        set_deadline(1e-9);
+    }
+    if (scoped_ && t_scope_depth++ == 0) t_scope_epoch = token.scope_epoch;
+}
+
+WorkerScope::~WorkerScope() {
+    if (scoped_) --t_scope_depth;
+    clear_deadline();
+}
 
 void check_deadline() {
     if (!t_deadline.active) {
