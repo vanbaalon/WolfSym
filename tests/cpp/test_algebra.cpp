@@ -255,3 +255,20 @@ TEST_CASE("jacobian splits rows over threads with identical results", "[jacobian
     REQUIRE(serial[3][3] == diff(fs[3], vars[3]));
     REQUIRE(serial[3][10] == S("0"));
 }
+
+TEST_CASE("large noncommutative products use worker threads with identical results", "[algebra][nc][threads]") {
+    NCAlgebra V(C(), {Fam{"L", 1}});
+    V.add_relation_text("comm(L(m), L(n)) = (m - n)*L(m + n) + c/12*(m^3 - m)*delta(m + n)");
+    Terms p = V.parse("L(-3) + L(-2) + L(-1) + L(1) + L(2) + L(3)");
+    int saved = get_threads();
+    set_threads(1);
+    Terms serial = V.pow(p, 5);
+    set_threads(4);
+    Terms parallel = V.pow(p, 5);
+    set_threads(saved);
+    REQUIRE(serial.size() == parallel.size());
+    for (size_t i = 0; i < serial.size(); ++i) {
+        REQUIRE(serial[i].first == parallel[i].first);
+        REQUIRE(V.coef_zero(V.cadd(serial[i].second, V.cneg(parallel[i].second))));
+    }
+}

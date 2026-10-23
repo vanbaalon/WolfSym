@@ -395,6 +395,8 @@ NB_MODULE(_core, m) {
     m.def("replace", &replace);
     m.def("canonical", &canonical);
     m.def("diff", &diff, nb::arg("expr"), nb::arg("var"), nb::arg("n") = 1, Release());
+    m.def("gradient", &gradient, nb::arg("expr"), nb::arg("vars"), Release());
+    m.def("hessian", &hessian, nb::arg("expr"), nb::arg("vars"), Release());
     m.def(
         "jacobian",
         [](const std::vector<Expr>& fs, const std::vector<Expr>& vars) {

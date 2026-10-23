@@ -20,7 +20,10 @@
 
 #include <map>
 #include <memory>
+#include <array>
+#include <atomic>
 #include <mutex>
+#include <shared_mutex>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -78,6 +81,9 @@ public:
     };
 
     NCAlgebra(Context* ctx, std::vector<Family> families, long characteristic = 0);
+    ~NCAlgebra();
+    NCAlgebra(const NCAlgebra&) = delete;
+    NCAlgebra& operator=(const NCAlgebra&) = delete;
 
     Context* ctx() const { return ctx_; }
     long characteristic() const { return p_; }
@@ -177,6 +183,7 @@ private:
     void rebuild_automaton();
     TElem parse_tree(const facet::Ref& r, bool allow_patterns) const;
     Terms combine(std::map<Word, Coef, std::function<bool(const Word&, const Word&)>>& m) const;
+    Terms reduce_serial(const Terms& t) const;
     Coef reduce_mod(const Num& n) const;
 
     Context* ctx_;
@@ -184,9 +191,17 @@ private:
     std::unordered_map<std::string, int> family_index_;
     long p_ = 0;
 
+    // Generators: records are created under mu_ and never move, so they are
+    // read without locking (chunks of 1024, published before their id).
+    static constexpr size_t kChunk = 1024, kChunks = 4096;
+    const GenInfo& info(uint32_t g) const { return chunks_[g / kChunk].load(std::memory_order_acquire)[g % kChunk]; }
     mutable std::mutex mu_;
-    mutable std::vector<GenInfo> gens_;
+    mutable std::array<std::atomic<GenInfo*>, kChunks> chunks_{};
+    mutable std::atomic<uint32_t> ngens_{0};
     mutable std::map<std::pair<int, std::vector<long>>, uint32_t> gen_index_;
+    mutable std::shared_mutex cache_mu_;
+    std::atomic<uint64_t> cache_generation_{0};
+    uint64_t instance_id_ = 0;  // unique per algebra (addresses can be reused)  // bumped when rules change (thread-local caches check it)
 
     std::vector<WordRule> rules_;
     std::map<std::pair<int, int>, std::vector<Exchange>> exchanges_;  // first matching wins

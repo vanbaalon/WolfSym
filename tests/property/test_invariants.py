@@ -384,3 +384,14 @@ def test_nth_derivative_matches_repeated_derivatives(e):
 def test_collect_preserves_value(e):
     for vs in ([X], [X, Y], [Y, X, Z]):
         assert ws.expand(ws.collect(e, vs)) == ws.expand(e)
+
+
+@given(expressions())
+@settings(max_examples=150)
+def test_reverse_mode_gradient_matches_forward(e):
+    g = ws.gradient(e, [X, Y, Z])
+    for gi, v in zip(g, [X, Y, Z]):
+        assert numerically_equal(gi, ws.diff(e, v))
+    h = ws.hessian(e, [X, Y])
+    assert numerically_equal(h[0][1], ws.diff(ws.diff(e, X), Y))
+    assert numerically_equal(h[1][1], ws.diff(e, Y, 2))

@@ -706,8 +706,9 @@ def limit(expr, x: Expr, point, direction: str = "both"):
 
 
 def gradient(expr, variables) -> list[Expr]:
-    """[df/dx1, ..., df/dxn], sharing subexpressions between the components."""
-    return _core.jacobian([_as_expr(expr)], list(variables))[0]
+    """[df/dx1, ..., df/dxn] by reverse mode: one pass over the DAG whatever
+    the number of variables, sharing subexpressions between the components."""
+    return list(_core.gradient(_as_expr(expr), list(variables)))
 
 
 def jacobian(exprs, variables) -> list[list[Expr]]:
@@ -716,15 +717,8 @@ def jacobian(exprs, variables) -> list[list[Expr]]:
 
 
 def hessian(expr, variables) -> list[list[Expr]]:
-    """Symmetric matrix of second derivatives."""
-    expr = _as_expr(expr)
-    g = gradient(expr, variables)
-    n = len(variables)
-    h = [[None] * n for _ in range(n)]
-    for i in range(n):
-        for j in range(i, n):
-            h[i][j] = h[j][i] = diff(g[i], variables[j])
-    return h
+    """Symmetric matrix of second derivatives (reverse mode over the gradient)."""
+    return [list(r) for r in _core.hessian(_as_expr(expr), list(variables))]
 
 
 def derivatives_at(expr, x: Expr, point, n: int) -> list[Expr]:

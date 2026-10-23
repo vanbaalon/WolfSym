@@ -264,6 +264,106 @@ private:
 
 }  // namespace
 
+std::vector<Expr> gradient(const Expr& f, const std::vector<Expr>& vars) {
+    for (const Expr& v : vars)
+        if (v.kind() != Kind::Symbol) throw UnsupportedDomainError("gradient: variables must be symbols");
+    Context* ctx = f.ctx();
+    std::vector<Expr> order = postorder(f);  // children before parents
+    // Nodes that depend on some variable: only they carry adjoints.
+    ExprSet wanted(vars.begin(), vars.end());
+    ExprMap<bool> dep;
+    for (const Expr& n : order) {
+        bool d = n.kind() == Kind::Symbol && wanted.count(n);
+        if (!d)
+            for (const Expr& k : children(n))
+                if (dep[k]) { d = true; break; }
+        dep[n] = d;
+    }
+    ExprMap<std::vector<Expr>> contrib;  // adjoint contributions, summed once per node
+    contrib[f].push_back(ctx->one());
+    ExprMap<Expr> adj;
+    for (auto it = order.rbegin(); it != order.rend(); ++it) {
+        check_deadline();
+        const Expr& n = *it;
+        auto ci = contrib.find(n);
+        if (ci == contrib.end() || !dep[n]) continue;
+        Expr a = add(ctx, ci->second);
+        contrib.erase(ci);
+        adj[n] = a;
+        if (is_zero(a)) continue;
+        auto push = [&](const Expr& c, const Expr& partial) {
+            if (dep[c]) contrib[c].push_back(mul(a, partial));
+        };
+        switch (n.kind()) {
+            case Kind::Add: {
+                auto& s = as<AddNode>(n);
+                for (size_t i = 0; i < s.terms.size(); ++i) push(s.terms[i], number(ctx, s.coeffs[i]));
+                break;
+            }
+            case Kind::Mul: {
+                auto& m = as<MulNode>(n);
+                for (size_t i = 0; i < m.factors.size(); ++i) {
+                    if (!dep[m.factors[i]]) continue;
+                    std::vector<Expr> others{number(ctx, m.coeff)};
+                    for (size_t j = 0; j < m.factors.size(); ++j)
+                        if (j != i) others.push_back(m.factors[j]);
+                    push(m.factors[i], mul(ctx, others));
+                }
+                break;
+            }
+            case Kind::Pow: {
+                auto& p = as<PowNode>(n);
+                if (dep[p.base]) push(p.base, mul(p.exp, pow(p.base, sub(p.exp, ctx->one()))));
+                if (dep[p.exp]) push(p.exp, mul(n, call(ctx->builtin(Builtin::Log), {p.base}, ctx)));
+                break;
+            }
+            case Kind::Call: {
+                auto& c = as<CallNode>(n);
+                if (c.head->arity < 0) {  // ncmul: the forward rule keeps the order
+                    for (size_t k = 0; k < c.args.size(); ++k)
+                        if (dep[c.args[k]])
+                            throw UnsupportedDomainError("gradient: noncommutative products need diff");
+                    break;
+                }
+                for (size_t k = 0; k < c.args.size(); ++k) {
+                    if (!dep[c.args[k]]) continue;
+                    Expr partial;
+                    if (c.head->builtin != Builtin::None && !c.head->is_derivative()) {
+                        partial = builtin_partial(c, k, ctx);
+                    } else {
+                        std::vector<int> orders(c.args.size(), 0);
+                        orders[k] = 1;
+                        partial = call(ctx->derivative(c.head, orders), c.args, ctx);
+                    }
+                    push(c.args[k], partial);
+                }
+                break;
+            }
+            default:
+                break;
+        }
+    }
+    std::vector<Expr> out;
+    out.reserve(vars.size());
+    for (const Expr& v : vars) {
+        auto it = adj.find(v);
+        out.push_back(it == adj.end() ? ctx->zero() : it->second);
+    }
+    return out;
+}
+
+std::vector<std::vector<Expr>> hessian(const Expr& f, const std::vector<Expr>& vars) {
+    std::vector<Expr> g = gradient(f, vars);
+    size_t n = vars.size();
+    std::vector<std::vector<Expr>> h(n, std::vector<Expr>(n));
+    for (size_t i = 0; i < n; ++i) {
+        std::vector<Expr> rest(vars.begin() + (long)i, vars.end());
+        std::vector<Expr> gi = gradient(g[i], rest);
+        for (size_t j = i; j < n; ++j) h[i][j] = h[j][i] = gi[j - i];
+    }
+    return h;
+}
+
 std::vector<std::vector<Expr>> jacobian(const std::vector<Expr>& fs, const std::vector<Expr>& vars) {
     for (const Expr& v : vars)
         if (v.kind() != Kind::Symbol) throw UnsupportedDomainError("jacobian: variables must be symbols");

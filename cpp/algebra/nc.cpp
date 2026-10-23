@@ -3,7 +3,11 @@
 #include <algorithm>
 #include <deque>
 #include <functional>
+#include <exception>
 #include <set>
+#include <thread>
+
+#include "core/threads.hpp"
 
 #include "core/deadline.hpp"
 #include "expr/ops.hpp"
@@ -73,6 +77,8 @@ bool tree_mentions(const F::Ref& r, const std::function<bool(const F::Node&)>& p
 
 NCAlgebra::NCAlgebra(Context* ctx, std::vector<Family> families, long characteristic)
     : ctx_(ctx), families_(std::move(families)), p_(characteristic) {
+    static std::atomic<uint64_t> next_id{1};
+    instance_id_ = next_id.fetch_add(1);
     if (p_ < 0 || p_ == 1) throw UnsupportedDomainError("algebra: characteristic must be 0 or a prime");
     for (size_t i = 0; i < families_.size(); ++i) {
         const auto& f = families_[i];
@@ -84,6 +90,10 @@ NCAlgebra::NCAlgebra(Context* ctx, std::vector<Family> families, long characteri
             throw UnsupportedDomainError("algebra: repeated generator '" + f.name + "'");
     }
     ac_.push_back(ACNode{});
+}
+
+NCAlgebra::~NCAlgebra() {
+    for (auto& c : chunks_) delete[] c.load();
 }
 
 int NCAlgebra::family_index(const std::string& name) const {
@@ -109,31 +119,29 @@ uint32_t NCAlgebra::gen(int family, const std::vector<long>& labels) const {
         for (long l : labels) args.push_back(integer(ctx_, l));
         atom = call(ctx_->function(f.name, f.nlabels), args, ctx_);
     }
-    uint32_t id = (uint32_t)gens_.size();
-    gens_.push_back(GenInfo{family, labels, atom});
+    uint32_t id = ngens_.load(std::memory_order_relaxed);
+    if (id >= kChunk * kChunks) throw UnsupportedDomainError("algebra: too many generators");
+    GenInfo* chunk = chunks_[id / kChunk].load(std::memory_order_relaxed);
+    if (!chunk) {
+        chunk = new GenInfo[kChunk];
+        chunks_[id / kChunk].store(chunk, std::memory_order_release);
+    }
+    chunk[id % kChunk] = GenInfo{family, labels, atom};
+    std::atomic_thread_fence(std::memory_order_release);
+    ngens_.store(id + 1, std::memory_order_release);
     gen_index_.emplace(key, id);
     return id;
 }
 
-Expr NCAlgebra::atom(uint32_t g) const {
-    std::lock_guard<std::mutex> lock(mu_);
-    return gens_.at(g).atom;
-}
+Expr NCAlgebra::atom(uint32_t g) const { return info(g).atom; }
 
-int NCAlgebra::family_of(uint32_t g) const {
-    std::lock_guard<std::mutex> lock(mu_);
-    return gens_.at(g).family;
-}
+int NCAlgebra::family_of(uint32_t g) const { return info(g).family; }
 
-std::vector<long> NCAlgebra::labels_of(uint32_t g) const {
-    std::lock_guard<std::mutex> lock(mu_);
-    return gens_.at(g).labels;
-}
+std::vector<long> NCAlgebra::labels_of(uint32_t g) const { return info(g).labels; }
 
 int NCAlgebra::compare_gen(uint32_t a, uint32_t b) const {
     if (a == b) return 0;
-    std::lock_guard<std::mutex> lock(mu_);
-    const GenInfo &x = gens_[a], &y = gens_[b];
+    const GenInfo &x = info(a), &y = info(b);
     if (x.family != y.family) return x.family < y.family ? -1 : 1;
     if (x.labels != y.labels) return x.labels < y.labels ? -1 : 1;
     return 0;
@@ -392,8 +400,9 @@ void NCAlgebra::add_relation(const Terms& rel) {
     if (lhs.empty()) throw UnsupportedDomainError("algebra: the relations imply 1 = 0");
     rules_.push_back(WordRule{lhs, std::move(rhs)});
     rebuild_automaton();
-    std::lock_guard<std::mutex> lock(mu_);
+    std::unique_lock<std::shared_mutex> lock(cache_mu_);
     exchange_cache_.clear();
+    cache_generation_.fetch_add(1, std::memory_order_acq_rel);
 }
 
 void NCAlgebra::add_exchange(int fx, std::vector<Expr> vx, int fy, std::vector<Expr> vy, Expr lambda, TElem rest) {
@@ -406,8 +415,9 @@ void NCAlgebra::add_exchange(int fx, std::vector<Expr> vx, int fy, std::vector<E
         for (const TTerm& t : rest) r2.push_back(TTerm{wolfsymb::neg(wolfsymb::mul(inv, t.coeff)), t.word});
         exchanges_[{fy, fx}].push_back(Exchange{vy, vx, inv, r2});
     }
-    std::lock_guard<std::mutex> lock(mu_);
+    std::unique_lock<std::shared_mutex> lock(cache_mu_);
     exchange_cache_.clear();
+    cache_generation_.fetch_add(1, std::memory_order_acq_rel);
 }
 
 void NCAlgebra::set_ore(int family, Expr var, Expr shift, bool derivation) {
@@ -445,10 +455,28 @@ const Terms* NCAlgebra::exchange_rhs(uint32_t x, uint32_t y) const {
     int c = compare_gen(x, y);
     if (c < 0) return nullptr;
     uint64_t key = ((uint64_t)x << 32) | y;
+    // Per-thread cache in front of the shared one: no lock on the hot path.
+    struct Local {
+        uint64_t owner = 0;
+        uint64_t generation = 0;
+        std::unordered_map<uint64_t, const Terms*> map;
+    };
+    thread_local Local local;
+    uint64_t gen_now = cache_generation_.load(std::memory_order_acquire);
+    if (local.owner != instance_id_ || local.generation != gen_now) {
+        local.owner = instance_id_;
+        local.generation = gen_now;
+        local.map.clear();
+    }
+    if (auto lit = local.map.find(key); lit != local.map.end()) return lit->second;
     {
-        std::lock_guard<std::mutex> lock(mu_);
+        std::shared_lock<std::shared_mutex> lock(cache_mu_);
         auto it = exchange_cache_.find(key);
-        if (it != exchange_cache_.end()) return it->second ? &*it->second : nullptr;
+        if (it != exchange_cache_.end()) {
+            const Terms* r = it->second ? &*it->second : nullptr;
+            local.map.emplace(key, r);
+            return r;
+        }
     }
     std::optional<Terms> result;
     int fx = family_of(x), fy = family_of(y);
@@ -496,9 +524,11 @@ const Terms* NCAlgebra::exchange_rhs(uint32_t x, uint32_t y) const {
             }
         }
     }
-    std::lock_guard<std::mutex> lock(mu_);
+    std::unique_lock<std::shared_mutex> lock(cache_mu_);
     auto [pos, inserted] = exchange_cache_.emplace(key, std::move(result));
-    return pos->second ? &*pos->second : nullptr;
+    const Terms* r = pos->second ? &*pos->second : nullptr;
+    local.map.emplace(key, r);
+    return r;
 }
 
 std::optional<NCAlgebra::Match> NCAlgebra::find_match(const Word& w) const {
@@ -559,7 +589,9 @@ Terms NCAlgebra::rewrite(const Word& w, const Coef& c, const Match& m) const {
     return out;
 }
 
-Terms NCAlgebra::reduce(Terms t) const {
+Terms NCAlgebra::reduce(Terms t) const { return reduce_serial(t); }
+
+Terms NCAlgebra::reduce_serial(const Terms& t) const {
     WordMap pending([this](const Word& a, const Word& b) { return compare_words(a, b) > 0; });
     for (auto& [w, c] : t) {
         auto [pos, inserted] = pending.emplace(w, c);
@@ -589,7 +621,36 @@ Terms NCAlgebra::reduce(Terms t) const {
 
 // ---------------------------------------------------------------- arithmetic
 
-Terms NCAlgebra::mul(const Terms& a, const Terms& b) const { return reduce(free_mul(a, b)); }
+Terms NCAlgebra::mul(const Terms& a, const Terms& b) const {
+    // Large products: reduce(a_i * b) for chunks of a in parallel, then merge.
+    size_t workers = std::min<size_t>((size_t)get_threads(), a.size() / 8);
+    if (workers <= 1 || a.size() * b.size() < 20000) return reduce(free_mul(a, b));
+    std::vector<Terms> results(workers);
+    std::vector<std::thread> ts;
+    std::vector<std::exception_ptr> errors(workers);
+    double budget = deadline_remaining();
+    for (size_t w = 0; w < workers; ++w)
+        ts.emplace_back([&, w] {
+            try {
+                if (budget > 0) set_deadline(budget);
+                Terms part;
+                for (size_t i = w; i < a.size(); i += workers) part.push_back(a[i]);
+                results[w] = reduce(free_mul(part, b));
+            } catch (...) {
+                errors[w] = std::current_exception();
+            }
+        });
+    for (auto& th : ts) th.join();
+    for (auto& e : errors)
+        if (e) std::rethrow_exception(e);
+    while (results.size() > 1) {
+        std::vector<Terms> next;
+        for (size_t i = 0; i + 1 < results.size(); i += 2) next.push_back(add(results[i], results[i + 1]));
+        if (results.size() % 2) next.push_back(std::move(results.back()));
+        results = std::move(next);
+    }
+    return std::move(results[0]);
+}
 
 Terms NCAlgebra::pow(const Terms& a, long k) const {
     if (k < 0) throw UnsupportedDomainError("algebra: negative powers are not defined");
