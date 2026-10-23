@@ -112,6 +112,7 @@ public:
 private:
     std::pair<Expr, long> base_point(const Expr& c) const;          // c = base + i m
     Element shift_word(const Expr& base, const EtaWord& w, long m) const;  // η_w(u + base + i m) at base
+    const Element& shift_word_ref(const Expr& base, const EtaWord& w, long m) const;  // the cached element
     Element sigma0(const PF& r, const EtaWord& w) const;  // Σ[r(u) η_w(u)], class 0
     Element sigma_rational(const PF& r) const;
     PF bernoulli_sigma(const std::vector<Expr>& p) const;  // Σ of a polynomial in u (coefficients low to high)

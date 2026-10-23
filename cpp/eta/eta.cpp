@@ -493,7 +493,7 @@ EtaAlgebra::Element EtaAlgebra::scale(const PF& c, const Element& a) const {
 }
 
 std::pair<Expr, long> EtaAlgebra::base_point(const Expr& c) const {
-    Expr k = together(c);
+    Expr k = is_number(c) ? c : together(c);
     if (!is_number(k)) throw UnsupportedDomainError("eta: shifts must be Gaussian rational numbers");
     const Num& v = num_of(k);
     fmpz_t fl;
@@ -510,17 +510,26 @@ std::pair<Expr, long> EtaAlgebra::base_point(const Expr& c) const {
 }
 
 EtaAlgebra::Element EtaAlgebra::shift_word(const Expr& base, const EtaWord& w, long m) const {
+    if (w.empty()) return scalar(PF::constant(ctx_->one()));
+    return shift_word_ref(base, w, m);
+}
+
+const EtaAlgebra::Element& EtaAlgebra::shift_word_ref(const Expr& base, const EtaWord& w, long m) const {
     // η_w(u + base + i m) in words at u + base (twists Z_W = prod z_j, z_k = twist of the last letter):
     //   up:   η_W(x + i) = Z_W η_W(x) - z_k x^-|s_k| η_{W'}(x + i)
     //   down: η_W(x - i) = Z_W η_W(x) + Z_{W'} (x - i)^-|s_k| η_{W'}(x)
-    if (w.empty()) return scalar(PF::constant(ctx_->one()));
     std::string bkey = num_of(base).to_string();
     {
         std::lock_guard<std::mutex> lock(mu_);
         auto it = shift_cache_.find({bkey, w, m});
-        if (it != shift_cache_.end()) return it->second;
+        if (it != shift_cache_.end()) return it->second;  // map nodes are stable: references stay valid
     }
     Element out;
+    if (w.empty()) {  // (only reached through the recursion's shift_word(pre) calls)
+        out.emplace(Mono{}, PF::constant(ctx_->one()));
+        std::lock_guard<std::mutex> lock(mu_);
+        return shift_cache_.emplace(std::make_tuple(bkey, w, m), std::move(out)).first->second;
+    }
     EtaWord pre(w.begin(), w.end() - 1);
     const int sk = eta_index(w.back());
     const Num& b = num_of(base);
@@ -540,8 +549,7 @@ EtaAlgebra::Element EtaAlgebra::shift_word(const Expr& base, const EtaWord& w, l
         out = bd.finish();
     }
     std::lock_guard<std::mutex> lock(mu_);
-    shift_cache_.emplace(std::make_tuple(bkey, w, m), out);
-    return out;
+    return shift_cache_.emplace(std::make_tuple(bkey, w, m), std::move(out)).first->second;
 }
 
 EtaAlgebra::Element EtaAlgebra::eta(const EtaWord& w, const Expr& shift) const {
@@ -587,7 +595,17 @@ EtaAlgebra::Element EtaAlgebra::shift(const Element& f, const Expr& delta) const
     if (!is_number(d)) throw UnsupportedDomainError("eta: shifts must be Gaussian rational numbers");
     Builder out;
     for (auto& [m, c] : f) {
-        Element t = scalar(c.shift(num_of(d)));
+        PF cs = c.shift(num_of(d));
+        if (m.empty()) {
+            out.put(Mono{}, cs);
+            continue;
+        }
+        if (m.size() == 1) {  // one factor: scale the cached shifted word
+            auto [b2, mm] = base_point(number(ctx_, num_of(m[0].first) + num_of(d)));
+            for (auto& [mono, q] : shift_word_ref(b2, m[0].second, mm)) out.put(mono, q * cs);
+            continue;
+        }
+        Element t = scalar(cs);
         for (auto& [base, w] : m) t = mul(t, eta(w, wolfsymb::add(base, d)));
         out.put_all(t);
     }
