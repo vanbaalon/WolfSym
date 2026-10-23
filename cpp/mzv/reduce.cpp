@@ -149,29 +149,14 @@ long fibonacci(int n) {
 }
 
 // Stuffle regularisation: a word as a polynomial in T = ζ(1) (T = log N + γ for
-// the truncated sums) with convergent coefficients, from
-//   (1) * (1^(j-1), v) = j (1^j, v) + (words with fewer leading ones).
+// the truncated sums) with convergent coefficients (the same algebra as for η_1).
 using TPoly = std::map<int, std::map<ZetaWord, Num>>;
 
-TPoly reg_poly(const ZetaWord& w, std::map<ZetaWord, TPoly>& memo) {
-    if (w.empty() || w[0] != 1) return {{0, {{w, Num(1)}}}};
-    auto it = memo.find(w);
-    if (it != memo.end()) return it->second;
-    size_t j = 0;
-    while (j < w.size() && w[j] == 1) ++j;
-    ZetaWord x(w.begin() + 1, w.end());
-    TPoly px = x.empty() ? TPoly{{0, {{ZetaWord{}, Num(1)}}}} : reg_poly(x, memo);
+TPoly reg_poly(const ZetaWord& w, std::map<ZetaWord, TPoly>&) {
     TPoly out;
-    for (auto& [k, c] : px)  // T * P_x
-        for (auto& [y, v] : c) out[k + 1][y] += v;
-    for (auto& [y, n] : stuffle(ZetaWord{1}, x)) {
-        if (y == w) continue;  // its j copies are the left-hand side
-        for (auto& [k, c] : reg_poly(y, memo))
-            for (auto& [z, v] : c) out[k][z] += -(Num(n) * v);
-    }
-    for (auto& [k, c] : out)
-        for (auto& [z, v] : c) v = v / Num((long)j);
-    memo.emplace(w, out);
+    auto parts = eta_regularize(w);
+    for (size_t k = 0; k < parts.size(); ++k)
+        if (!parts[k].empty()) out[(int)k] = parts[k];
     return out;
 }
 

@@ -181,9 +181,18 @@ def test_series_of_products_and_shifts():
     assert abs(num(ws.substitute(f, {u: x}), 40) - num(ws.substitute(s.truncate(), {u: x}), 40)) < mp.mpf(10) ** -14
 
 
-def test_divergent_word_large_u_rejected():
-    with pytest.raises(ws.errors.UnsupportedDomainError):
-        E.large_u(eta(u, 1, 2), order=3)
+def test_divergent_words_regularised():
+    # eta(u, 1) = I psi(-I u) (log N dropped); leading ones via the quasi-shuffle
+    x = ws.rational(1, 3) + I / 5
+    x0 = mp.mpc(mp.mpf(1) / 3, mp.mpf(1) / 5)
+    assert abs(num(eta(x, 1)) - 1j * mp.digamma(-1j * x0)) < mp.mpf(10) ** -25
+    assert abs(num(eta(x, 1, 1)) - (num(eta(x, 1)) ** 2 - num(eta(x, 2))) / 2) < mp.mpf(10) ** -25
+    s = E.large_u(eta(u, 1), order=4)
+    assert s.truncate() == I * ws.log(u) + ws.pi / 2 + 1 / (2 * u) + I / (12 * u**2) + I / (120 * u**4)
+    for w in [(1, 2), (1, 1, 3), (1, -2)]:
+        s = E.large_u(eta(u, *w), order=12)
+        xx = 30 + 2 * I
+        assert abs(num(eta(xx, *w)) - num(ws.substitute(s.truncate(), {u: xx}))) < mp.mpf(10) ** -14
 
 
 # ---------------------------------------------------------------- numerics and MZVs

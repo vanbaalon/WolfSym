@@ -1200,6 +1200,17 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
         EtaWord w = eta_indices(e, 1);
         for (size_t i = 1; i < cn.args.size(); ++i)
             if (depends(cn.args[i])) throw UnsupportedDomainError("series: eta indices must be constants");
+        if (w[0] == 1) {
+            // A divergent word: polynomial in eta_1(a) = I polygamma(0, -I a) with convergent words.
+            auto parts = eta_regularize(w);
+            Expr e1 = mul(imaginary_unit(ctx), call(ctx->builtin(Builtin::PolyGamma),
+                                                    {ctx->zero(), mul(neg(imaginary_unit(ctx)), cn.args[0])}, ctx));
+            std::vector<Expr> terms;
+            for (size_t k = 0; k < parts.size(); ++k)
+                for (auto& [y, v] : parts[k])
+                    terms.push_back(mul(ctx, {number(ctx, v), pow_si(e1, (long)k), eta_call(cn.args[0], y)}));
+            return build(add(ctx, terms));
+        }
         NodeP a = build(cn.args[0]);
         Context* c = ctx;
         if (infinite(a)) {

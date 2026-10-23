@@ -27,8 +27,8 @@ Declared conventions (``CONVENTIONS``):
     rational part of the result has no constant term at u = oo.
   * Words starting with 1 diverge. They are formal symbols obeying the shift
     relation, the derivative and the quasi-shuffle product (the regularisation
-    that drops log N, so eta(u, 1) = I psi(-I u)). Their large-u expansions and
-    values at u = I are not provided.
+    that drops log N, so eta(u, 1) = I psi(-I u)). They are evaluated, and expanded at
+    large u (with log u), as polynomials in eta(u, 1); values at u = I are not provided.
 """
 
 from __future__ import annotations

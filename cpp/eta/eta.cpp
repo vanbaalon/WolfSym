@@ -119,6 +119,38 @@ std::vector<std::pair<EtaWord, long>> stuffle(const EtaWord& a, const EtaWord& b
     return out;
 }
 
+std::vector<std::map<EtaWord, Num>> eta_regularize(const EtaWord& w) {
+    static std::map<EtaWord, std::vector<std::map<EtaWord, Num>>> cache;
+    if (w.empty() || w[0] != 1) return {{{w, Num(1)}}};
+    {
+        std::lock_guard<std::mutex> lock(words_mu());
+        auto it = cache.find(w);
+        if (it != cache.end()) return it->second;
+    }
+    size_t j = 0;
+    while (j < w.size() && w[j] == 1) ++j;
+    EtaWord x(w.begin() + 1, w.end());
+    std::vector<std::map<EtaWord, Num>> out(j + 1);
+    auto px = eta_regularize(x);  // η_1 * P_x
+    for (size_t k = 0; k < px.size(); ++k)
+        for (auto& [y, v] : px[k]) out[k + 1][y] += v;
+    for (auto& [y, n] : stuffle(EtaWord{1}, x)) {
+        if (y == w) continue;  // its j copies are the left-hand side
+        auto py = eta_regularize(y);
+        if (py.size() > out.size()) out.resize(py.size());
+        for (size_t k = 0; k < py.size(); ++k)
+            for (auto& [z, v] : py[k]) out[k][z] += -(Num(n) * v);
+    }
+    for (auto& m : out)
+        for (auto it = m.begin(); it != m.end();) {
+            it->second = it->second / Num((long)j);
+            it = it->second.is_zero() ? m.erase(it) : std::next(it);
+        }
+    std::lock_guard<std::mutex> lock(words_mu());
+    cache.emplace(w, out);
+    return out;
+}
+
 EtaWord eta_indices(const Expr& e, size_t first) {
     auto& c = as<CallNode>(e);
     EtaWord w;
@@ -284,8 +316,32 @@ Expr eta_taylor_coeff(Context* ctx, const EtaWord& w, const Expr& a0, long n) {
 
 void eta_acb(acb_t out, const EtaWord& w, const acb_t u, slong prec) {
     if (w.empty()) { acb_one(out); return; }
-    check_convergent(w, "evaluate eta");
     slong wp = prec + 30;
+    if (w[0] == 1) {  // polynomial in η_1(u) = i ψ(-iu) with convergent coefficients
+        auto parts = eta_regularize(w);
+        acb_t e1, pw, t, c, acc;
+        acb_init(e1); acb_init(pw); acb_init(t); acb_init(c); acb_init(acc);
+        acb_mul_onei(t, u);
+        acb_neg(t, t);
+        acb_digamma(e1, t, wp);
+        acb_mul_onei(e1, e1);
+        acb_zero(acc);
+        acb_one(pw);
+        for (size_t k = 0; k < parts.size(); ++k) {
+            for (auto& [y, v] : parts[k]) {
+                eta_acb(t, y, u, wp);
+                arb_set_fmpq(acb_realref(c), v.re(), wp);
+                arb_set_fmpq(acb_imagref(c), v.im(), wp);
+                acb_mul(t, t, c, wp);
+                acb_mul(t, t, pw, wp);
+                acb_add(acc, acc, t, wp);
+            }
+            acb_mul(pw, pw, e1, wp);
+        }
+        acb_set_round(out, acc, prec);
+        acb_clear(e1); acb_clear(pw); acb_clear(t); acb_clear(c); acb_clear(acc);
+        return;
+    }
     if (w.size() == 1 && w[0] > 0) {  // η_s(u) = i^-s ζ(s, -iu)
         acb_t s, a, c;
         acb_init(s); acb_init(a); acb_init(c);

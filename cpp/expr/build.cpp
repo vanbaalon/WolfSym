@@ -629,6 +629,11 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         case Builtin::Log:
             if (at(1)) return ctx->zero();
             if (x.kind() == Kind::Constant && as<ConstantNode>(x).id == ConstantId::E) return ctx->one();
+            if (is_number(x) && fmpq_is_zero(num_of(x).re()) && fmpq_is_one(num_of(x).im()))  // log(I) = I pi/2
+                return mul(number(ctx, Num(1, 2) * Num::imaginary_unit()), constant(ctx, ConstantId::Pi));
+            if (is_number(x) && fmpq_is_zero(num_of(x).re()) && num_of(x) == -Num::imaginary_unit())  // log(-I) = -I pi/2
+                return mul(number(ctx, Num(-1, 2) * Num::imaginary_unit()), constant(ctx, ConstantId::Pi));
+            if (at(-1)) return mul(imaginary_unit(ctx), constant(ctx, ConstantId::Pi));  // principal branch, as Mathematica
             break;
         case Builtin::Sin: case Builtin::Tan: case Builtin::Sinh: case Builtin::Tanh:
         case Builtin::ASin: case Builtin::ATan: case Builtin::ASinh: case Builtin::ATanh:

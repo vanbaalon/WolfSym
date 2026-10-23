@@ -55,6 +55,11 @@ Expr eta_call(const Expr& arg, const EtaWord& w);  // eta(arg, w...), 1 for the 
 // ζ_w: zeta(s) for depth 1, mzv(s...) otherwise (1 for the empty word).
 Expr mzv_expr(Context* ctx, const EtaWord& w);
 
+// A word with leading letters 1 as a polynomial in η_1 with convergent words as
+// coefficients (exact, by the quasi-shuffle (1) * (1^(j-1), v) = j (1^j, v) + ...):
+// result[k] = {word: coefficient} multiplies η_1^k. Convergent words map to themselves.
+std::vector<std::map<EtaWord, Num>> eta_regularize(const EtaWord& w);
+
 // Asymptotic expansion at v -> oo: η_w(v) = sum_k e_k v^(-k), k < count
 // (exact, cached per word; convergent words only).
 std::vector<Num> eta_asymptotic(const EtaWord& w, long count);

@@ -177,7 +177,7 @@ Series print in FacetIR as terms in ascending powers of t followed by `O(t^end)`
 - **The algebra.** `wolfsymb.eta.EtaAlgebra(u)` provides `canonical`, `shift`, `product`, `diff`, `Sigma`, `large_u`, `small_u`, `summary` and `check_numeric`.
   - **Canonical form.** Every shift is reduced to its class base point Re c + i·frac(Im c) through the shift relation η_w(v) − η_w(v+i) = v^(−s_k) η_{w′}(v+i). Products within a class are linearised by the quasi-shuffle product. Coefficients are canonical rational functions.
   - **Σ.** By default Σ inverts F(u+i) − F(u), as in the weak-coupling QSC package `QSCWeakCoupling2.m`, so Σ[u^(−s)] = −η_s(u). With `convention="C1"` it inverts F(u) − F(u+i) instead. Either way it is computed in closed form: Bernoulli polynomials, η-words for poles and summation by parts. The zero-mode convention is that the purely rational part of the result has no constant term at u = ∞. Poles must lie on the lattice of the word's shift class, and products of words from different classes are not summed.
-  - **Divergent words** (first index 1) are formal symbols that obey the shift relation, the derivative and the quasi-shuffle product, with log N dropped, so η_1(u) = i ψ(−iu). Their asymptotic expansions and values at u = i are not provided.
+  - **Divergent words** (first index 1) are formal symbols that obey the shift relation, the derivative and the quasi-shuffle product, with log N dropped, so η_1(u) = i ψ(−iu). Their values at u = i are not provided.
 - **Reduction of multiple zeta values.** `zeta_reduce(e, even_basis="pi")` rewrites every MZV in `e`, weight by weight up to weight 14, as a polynomial in the basis.
   - **Relations used:**
     - the double shuffle relations: the stuffle product equals the shuffle product of the iterated-integral words;
@@ -193,6 +193,11 @@ Series print in FacetIR as terms in ascending powers of t followed by `O(t^end)`
   - **Dimensions.** The basis sizes follow the Broadhurst–Deligne dimensions F_(w+1) at every weight.
   - **Basis.** It contains the MZV basis and log 2. Its alternating generators are the words found by lowest depth and fewest signs, for example ζ(2, −2) at weight 4. If any alternating sum occurs in an expression, every value in it is written in this basis. Weight 8 takes about 12 s the first time and is then cached.
 - **Prototype conventions.** The index order, the step i, the regularisation η_1(u) = i ψ(−iu) and the values at u = i agree with `QSCWeakCoupling2.m`. The package's twisted words η[{z…},{s…}] with z = ±1 are written with negative indices.
+- **Check against the prototype.** Random Σ and stuffle cases are run through `QSCWeakCoupling2.m` with `tests/differential/eta_proto`.
+  - Every case inside the prototype's domain agrees: 99 identical, and 10 that differ by a constant.
+  - The 10 constants come from polynomial × η(u + m i) inputs. The prototype keeps the constant produced by its shift back to the base point, whereas `Sigma` always gives the rational part no constant term at u = ∞, so its result does not depend on how the input is written.
+  - Outside the prototype's domain: cases where it leaves Σ unevaluated, and twisted words without the character z^(−iu) its twisted Σ assumes. For the latter its result does not solve the difference equation; ours does, numerically to 10⁻²⁵.
+- **Divergent words** also have numerical values and large-u series with log u, through η_1(u) = i ψ(−iu) and the quasi-shuffle decomposition into powers of η_1. For example, η_1 ~ i log u + π/2 + 1/(2u) + …, the prototype's constant.
 - **Twisted words.** A negative index gives a twist −1 in that slot: η_w(u) = Σ ∏ⱼ zⱼ^(nⱼ) (u + i nⱼ)^(−|sⱼ|).
   - **Identities.** The shift relation becomes η_w(u) = Z_w η_w(u+i) + Z_{w′} u^(−|s_k|) η_{w′}(u+i), where Z is the product of the twists. The stuffle product adds the indices and multiplies the twists, and the derivative keeps the twist.
   - **Σ.** It uses Euler polynomials when the total twist is −1. The new letter created from a pole carries the twist of the preceding word.
