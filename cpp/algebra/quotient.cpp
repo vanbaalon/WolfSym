@@ -1,6 +1,7 @@
 #include "algebra/quotient.hpp"
 
 #include <algorithm>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
@@ -312,24 +313,32 @@ GB make_gb(Work& w, const MP& p) {
 std::optional<std::vector<GB>> groebner_f4(Work& w, const std::vector<MP>& input) {
     const Space& s = w.s();
     if (g_engine == "buchberger" || (size_t)s.nv() != w.ng() + 1) return std::nullopt;
-    for (const MP& p : input)
-        if (s.has_I(p)) return std::nullopt;
-    const slong nv = s.nv();
+    const slong nv = s.nv(), iv = s.iv();
     const int ng = (int)w.ng();
     std::vector<gb::QPoly> in;
     std::vector<slong> e(nv);
-    fmpq_t q;
+    fmpq_t q, zero;
     fmpq_init(q);
-    for (const MP& p : input) {
-        gb::QPoly f;
+    fmpq_init(zero);
+    for (const MP& p0 : input) {
+        MP p = s.reduce(p0);  // I of degree <= 1: the exponent of I selects the real or imaginary part
+        std::map<std::vector<uint32_t>, Num> terms;
         for (slong t = 0; t < p.length(); ++t) {
             fmpq_mpoly_get_term_exp_si(e.data(), p.get(), t, s.ctx());
             fmpq_mpoly_get_term_coeff_fmpq(q, p.get(), t, s.ctx());
-            f.push_back({std::vector<uint32_t>(e.begin(), e.begin() + ng), Num::take_real(q)});
+            Num c = e[iv] ? Num(zero, q) : Num(q, zero);
+            auto key = std::vector<uint32_t>(e.begin(), e.begin() + ng);
+            auto it = terms.find(key);
+            if (it == terms.end()) terms.emplace(key, c);
+            else it->second = it->second + c;
         }
+        gb::QPoly f;
+        for (auto& [k, c] : terms)
+            if (!c.is_zero()) f.push_back({k, c});
         if (!f.empty()) in.push_back(std::move(f));
     }
     fmpq_clear(q);
+    fmpq_clear(zero);
     gb::Order o = w.order() == MonomialOrder::Lex ? gb::Order::Lex
                   : w.order() == MonomialOrder::DegLex ? gb::Order::DegLex : gb::Order::DegRevLex;
     std::vector<gb::QPoly> out = gb::groebner_q(in, ng, o);
@@ -339,8 +348,12 @@ std::optional<std::vector<GB>> groebner_f4(Work& w, const std::vector<MP>& input
         MP m(s.ctx());
         for (const gb::Term& t : f) {
             for (int i = 0; i < ng; ++i) eu[i] = t.exp[i];
-            fmpq_mpoly_push_term_fmpq_ui(m.get(), t.coeff.re(), eu.data(), s.ctx());
+            eu[iv] = 0;
+            if (!fmpq_is_zero(t.coeff.re())) fmpq_mpoly_push_term_fmpq_ui(m.get(), t.coeff.re(), eu.data(), s.ctx());
+            eu[iv] = 1;
+            if (!fmpq_is_zero(t.coeff.im())) fmpq_mpoly_push_term_fmpq_ui(m.get(), t.coeff.im(), eu.data(), s.ctx());
         }
+        eu[iv] = 0;
         fmpq_mpoly_sort_terms(m.get(), s.ctx());
         fmpq_mpoly_combine_like_terms(m.get(), s.ctx());
         G.push_back(make_gb(w, w.primitive(m)));

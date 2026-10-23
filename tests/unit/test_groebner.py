@@ -89,3 +89,23 @@ def test_quotient_ring_uses_f4():
     R = ws.quotient_ring(gens, polys, order="degrevlex", backend="buchberger")
     assert len(R.basis) == 74
     assert R.dimension == 128
+
+
+@pytest.mark.parametrize("order", ["degrevlex", "lex"])
+def test_gaussian_coefficients(order):
+    # F4 over Q(i): primes p = 1 mod 4, both embeddings of i.
+    x, y, z = ws.symbols("x y z")
+    I = ws.I
+    for polys in ([x**2 + y**2 - 1, x - I * y + ws.rational(1, 3)],
+                  [x**2 + I * y * z - 1, y**2 - (1 + 2 * I) * x + z, z**2 + x * y - I]):
+        a = ws.groebner_basis(polys, [x, y, z], order)
+        b = _buchberger(polys, [x, y, z], order)
+        assert len(a) == len(b)
+        R = ws.quotient_ring([x, y, z], a, order=order)
+        assert all(R.is_zero(p) for p in polys + b)
+
+
+def test_gaussian_lex_shape():
+    x, y = ws.symbols("x y")
+    I = ws.I
+    assert ws.groebner_basis([x**3 - I, y**2 - x - I], [x, y], "lex") == [x - y**2 + I, y**6 - 3 * I * y**4 - 3 * y**2]

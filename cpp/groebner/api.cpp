@@ -15,13 +15,13 @@ gb::Order to_gb(MonomialOrder o) {
     return o == MonomialOrder::Lex ? gb::Order::Lex : o == MonomialOrder::DegLex ? gb::Order::DegLex : gb::Order::DegRevLex;
 }
 
-// Rational-coefficient input, or nullopt when a coefficient involves parameters or I.
+// Input with coefficients in Q(i), or nullopt when a coefficient involves parameters.
 std::optional<std::vector<gb::QPoly>> rational_input(const std::vector<Expr>& polys, const std::vector<Expr>& gens) {
     std::vector<gb::QPoly> out;
     for (const Expr& p : polys) {
         gb::QPoly f;
         for (auto& [k, c] : coefficients(p, gens)) {
-            if (!is_number(c) || !num_of(c).is_real()) return std::nullopt;
+            if (!is_number(c)) return std::nullopt;
             std::vector<uint32_t> e(k.size());
             for (size_t i = 0; i < k.size(); ++i) {
                 if (k[i] < 0) throw UnsupportedDomainError("groebner_basis: negative power of a generator");
@@ -73,7 +73,22 @@ std::vector<Expr> groebner_basis(const std::vector<Expr>& polys, const std::vect
     }
     if (!in || groebner_engine() == "buchberger") return QuotientRing(gens, polys, order).basis();
     auto G = gb::groebner_q(*in, (int)gens.size(), to_gb(order));
-    return to_exprs(ctx, gens, G, [](fmpq_t q, const gb::Term& t) { fmpq_set(q, t.coeff.re()); });
+    bool gaussian = false;
+    for (auto& f : G)
+        for (auto& t : f) gaussian = gaussian || !t.coeff.is_real();
+    if (!gaussian) return to_exprs(ctx, gens, G, [](fmpq_t q, const gb::Term& t) { fmpq_set(q, t.coeff.re()); });
+    std::vector<Expr> out;  // Q(i) coefficients: term by term
+    for (auto& f : G) {
+        std::vector<Expr> terms;
+        for (auto& t : f) {
+            std::vector<Expr> fs{number(ctx, t.coeff)};
+            for (size_t i = 0; i < gens.size(); ++i)
+                if (t.exp[i]) fs.push_back(pow_si(gens[i], (long)t.exp[i]));
+            terms.push_back(mul(ctx, fs));
+        }
+        out.push_back(add(ctx, terms));
+    }
+    return out;
 }
 
 }  // namespace wolfsymb
