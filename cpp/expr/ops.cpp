@@ -148,8 +148,12 @@ class Differentiator {
 public:
     Differentiator(const Expr& var) : x_(var), ctx_(var.ctx()) {}
 
-    Expr d(const Expr& root) {
-        for (const Expr& n : postorder(root)) {
+    Expr d(const Expr& root) { return d(root, postorder(root)); }
+
+    // With the post-order of root precomputed (shared between variables).
+    Expr d(const Expr& root, const std::vector<Expr>& order) {
+        memo_.reserve(order.size());
+        for (const Expr& n : order) {
             check_deadline();
             memo_.emplace(n, step(n));
         }
@@ -267,17 +271,20 @@ std::vector<std::vector<Expr>> jacobian(const std::vector<Expr>& fs, const std::
     auto rows = [&](size_t lo, size_t hi) {
         for (size_t i = lo; i < hi; ++i) {
             const Expr& f = fs[i];
-            std::vector<Expr> syms = free_symbols(f);
-            ExprSet present(syms.begin(), syms.end());
-            std::vector<Expr> row;
-            row.reserve(vars.size());
-            for (const Expr& v : vars) row.push_back(present.count(v) ? Differentiator(v).d(f) : f.ctx()->zero());
+            std::vector<Expr> order = postorder(f);
+            ExprSet present;
+            for (const Expr& n : order)
+                if (n.kind() == Kind::Symbol) present.insert(n);
+            std::vector<Expr> row(vars.size(), f.ctx()->zero());
+            for (size_t j = 0; j < vars.size(); ++j)
+                if (present.count(vars[j])) row[j] = Differentiator(vars[j]).d(f, order);
             out[i] = std::move(row);
         }
     };
     // Rows are independent and interning is thread-safe: split large
     // matrices over the worker threads (the result does not depend on it).
-    size_t workers = std::min<size_t>((size_t)get_threads(), fs.size() / 16);
+    // Small matrices stay serial: shared reference counts make threads slower.
+    size_t workers = fs.size() * vars.size() < 100000 ? 1 : std::min<size_t>((size_t)get_threads(), fs.size() / 16);
     if (workers <= 1) {
         rows(0, fs.size());
         return out;

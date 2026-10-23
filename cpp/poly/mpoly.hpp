@@ -52,6 +52,63 @@ private:
     const fmpq_mpoly_ctx_struct* c_;
 };
 
+// Builds a polynomial from many rational terms in linear time. Pushing
+// rational terms one by one onto an fmpq_mpoly rescales its shared content
+// whenever a denominator changes (quadratic); the sink collects the terms,
+// puts them over one common denominator and pushes integer numerators.
+class TermSink {
+public:
+    explicit TermSink(const fmpq_mpoly_ctx_struct* c) : c_(c), nv_(fmpq_mpoly_ctx_nvars(c)) {}
+    ~TermSink() {
+        for (auto& q : coeffs_) fmpq_clear(&q);
+    }
+    TermSink(const TermSink&) = delete;
+    TermSink& operator=(const TermSink&) = delete;
+
+    void reserve(size_t n) {
+        coeffs_.reserve(n);
+        exps_.reserve(n * nv_);
+    }
+    void add(const fmpq_t c, const ulong* e) {
+        if (fmpq_is_zero(c)) return;
+        coeffs_.emplace_back();
+        fmpq_init(&coeffs_.back());
+        fmpq_set(&coeffs_.back(), c);
+        exps_.insert(exps_.end(), e, e + nv_);
+    }
+    // Sorted, with like terms combined.
+    MP finish() {
+        MP r(c_);
+        if (coeffs_.empty()) return r;
+        fmpz_t L, m;
+        fmpz_init_set_ui(L, 1);
+        fmpz_init(m);
+        for (auto& q : coeffs_) fmpz_lcm(L, L, fmpq_denref(&q));
+        fmpz_mpoly_struct* z = r.get()->zpoly;
+        const fmpz_mpoly_ctx_struct* zc = c_->zctx;
+        fmpz_mpoly_fit_length(z, (slong)coeffs_.size(), zc);
+        for (size_t i = 0; i < coeffs_.size(); ++i) {
+            fmpz_divexact(m, L, fmpq_denref(&coeffs_[i]));
+            fmpz_mul(m, m, fmpq_numref(&coeffs_[i]));
+            fmpz_mpoly_push_term_fmpz_ui(z, m, exps_.data() + i * nv_, zc);
+        }
+        fmpz_mpoly_sort_terms(z, zc);
+        fmpz_mpoly_combine_like_terms(z, zc);
+        fmpz_one(fmpq_numref(r.get()->content));
+        fmpz_set(fmpq_denref(r.get()->content), L);
+        fmpq_mpoly_reduce(r.get(), c_);
+        fmpz_clear(L);
+        fmpz_clear(m);
+        return r;
+    }
+
+private:
+    const fmpq_mpoly_ctx_struct* c_;
+    slong nv_;
+    std::vector<fmpq> coeffs_;
+    std::vector<ulong> exps_;
+};
+
 // ---------------------------------------------------------------- generators
 
 enum class Mode { Laurent, Rational };

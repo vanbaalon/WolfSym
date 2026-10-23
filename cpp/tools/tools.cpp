@@ -341,6 +341,75 @@ Expr collect_rec(const Expr& e, const std::vector<Expr>& vars, size_t k, const s
     if (k == vars.size()) return op.empty() ? e : apply_named(e, op, Expr());
     const Expr& v = vars[k];
     Expr ex = expand(e);
+    if (ex.kind() == Kind::Add) {
+        // Fast path: split the sum's terms by their power of v without
+        // rebuilding them. Removing a common factor keeps the canonical term
+        // order, so each group is a valid L0 sum (checked, else rebuilt).
+        auto& a = as<AddNode>(ex);
+        struct Group {
+            Expr power;
+            Num constant{0};
+            std::vector<Num> coeffs;
+            std::vector<Expr> rests;
+        };
+        std::vector<Group> groups;
+        auto group_of = [&](const Expr& power) -> Group& {
+            for (auto& g : groups)
+                if (g.power == power) return g;
+            groups.push_back(Group{power, Num(0), {}, {}});
+            return groups.back();
+        };
+        if (!a.constant.is_zero()) group_of(ctx->zero()).constant = a.constant;
+        for (size_t i = 0; i < a.terms.size(); ++i) {
+            const Expr& t = a.terms[i];
+            Expr power = ctx->zero(), rest = t;
+            if (t == v) {
+                power = ctx->one();
+                rest = Expr();
+            } else if (t.kind() == Kind::Pow && as<PowNode>(t).base == v) {
+                power = as<PowNode>(t).exp;
+                rest = Expr();
+            } else if (t.kind() == Kind::Mul) {
+                auto& m = as<MulNode>(t);
+                for (size_t j = 0; j < m.factors.size(); ++j) {
+                    auto [b, kk] = base_exponent(m.factors[j]);
+                    if (b != v) continue;
+                    power = kk;
+                    std::vector<Expr> fs;
+                    fs.reserve(m.factors.size() - 1);
+                    for (size_t q = 0; q < m.factors.size(); ++q)
+                        if (q != j) fs.push_back(m.factors[q]);
+                    rest = fs.size() == 1 ? fs[0] : make_mul_l0(ctx, Num(1), std::move(fs));
+                    break;
+                }
+            }
+            Group& g = group_of(power);
+            if (!rest) g.constant += a.coeffs[i];
+            else {
+                g.coeffs.push_back(a.coeffs[i]);
+                g.rests.push_back(rest);
+            }
+        }
+        std::sort(groups.begin(), groups.end(), [](auto& x, auto& y) { return compare(x.power, y.power) < 0; });
+        std::vector<Expr> out;
+        for (auto& g : groups) {
+            bool sorted = true;
+            for (size_t i = 1; i < g.rests.size() && sorted; ++i)
+                sorted = compare_terms(g.rests[i - 1], g.rests[i]) < 0;
+            Expr sum;
+            if (g.rests.empty()) sum = number(ctx, g.constant);
+            else if (g.rests.size() == 1 && g.constant.is_zero()) sum = scale(g.coeffs[0], g.rests[0]);
+            else if (sorted) sum = make_add_l0(ctx, g.constant, std::move(g.coeffs), std::move(g.rests));
+            else {
+                std::vector<Expr> parts{number(ctx, g.constant)};
+                for (size_t i = 0; i < g.rests.size(); ++i) parts.push_back(scale(g.coeffs[i], g.rests[i]));
+                sum = add(ctx, parts);
+            }
+            Expr coef = k + 1 == vars.size() ? (op.empty() ? sum : apply_named(sum, op, Expr())) : collect_rec(sum, vars, k + 1, op);
+            out.push_back(mul(coef, pow(v, g.power)));
+        }
+        return add(ctx, out);
+    }
     std::vector<Expr> terms = ex.kind() == Kind::Add ? args_view(ex) : std::vector<Expr>{ex};
     // exponent -> coefficient parts, ordered by exponent
     std::vector<std::pair<Expr, std::vector<Expr>>> groups;

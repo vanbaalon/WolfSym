@@ -81,6 +81,31 @@ Not yet: modular linear solving, code generation, the η-module, indexed
 tensors. The contract is `docs_external/semantics.md`;
 design decisions are in `docs_external/adr/`.
 
+## Performance
+
+Measured against Mathematica 15 on the V1 benchmark suite of 30 tasks (Apple M5 Max, best of three runs, timings from Python):
+
+- **Median speedup: 15.5x.** Every task is faster than Mathematica (the closest, `jacobian_100`, at 1.1x).
+- By milestone, median speedup: kernel 8.8x, series and derivatives 49.2x, algebras 13.6x.
+
+| Task | WolfSymb | Mathematica 15 | Speedup |
+|---|---:|---:|---:|
+| Fateman benchmark (f·(f+1), f = (1+x+y+z+t)^20) | 55.2 ms | 1.61 s | 29x |
+| together of 50 rational functions | 5.32 ms | 86.2 ms | 16x |
+| Series of exp(sin x) to order 1000 | 34.1 ms | 4.95 s | 145x |
+| Series of (sin tan x − tan sin x)/x^7 to order 30 | 0.08 ms | 21.5 ms | 262x |
+| (1 + i/2u)^α at u → ∞, 40 terms | 1.15 ms | 45.1 ms | 39x |
+| Γ(1+ε)Γ(1−ε)²/Γ(1−2ε) to ε^8 | 4.61 ms | 249.5 ms | 54x |
+| Limit of (sin tan x − tan sin x)/x^7 | 0.07 ms | 7.35 ms | 107x |
+| Zhukovsky: reduce (x⁺ + x⁻)^20 modulo the relations | 3.92 ms | 58.7 ms | 15x |
+| Zhukovsky branch at large u, 40 terms | 0.75 ms | 17.55 s | 23,296x |
+| Oscillator normal ordering of (a + a†)^30 | 51.6 ms | > 300 s | > 5,810x |
+| PBW form of (e + f + h)^6 in U(sl₂) | 0.33 ms | 4.48 s | 13,388x |
+| Virasoro mode products, (L₋₂+L₋₁+L₁+L₂)^6 | 12.3 ms | 28.56 s | 2,318x |
+| Jacobian of 100 residuals in 100 unknowns | 0.53 ms | 0.57 ms | 1.1x |
+
+The very large ratios are algorithmic: lazy series against Mathematica's `Series`, the explicit root against Mathematica's complex square-root series, and native rewriting against pattern rules (Mathematica has no built-in noncommutative algebra). The full table, including the tasks where the margin is small, and the method are in [docs_external/benchmarks.md](docs_external/benchmarks.md).
+
 ## Build
 
 Requirements: a C++20 compiler, CMake ≥ 3.24, FLINT 3 (`brew install flint`),

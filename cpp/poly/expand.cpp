@@ -150,11 +150,11 @@ private:
         GP r = zero();
         r.shift = S;
         std::vector<ulong> exps(nv_);
-        fmpq_t c, t, u;
+        fmpq_t c, t;
         fmpq_init(c);
         fmpq_init(t);
-        fmpq_init(u);
-        auto push_all = [&](const MP& src, const fmpq* a, MP& dst, bool negate, const std::vector<slong>& shift) {
+        TermSink re_sink(ctx_), im_sink(ctx_);
+        auto push_all = [&](const MP& src, const fmpq* a, TermSink& dst, bool negate, const std::vector<slong>& shift) {
             if (fmpq_is_zero(a)) return;
             slong len = src.length();
             for (slong k = 0; k < len; ++k) {
@@ -163,28 +163,25 @@ private:
                 for (slong i = 0; i < nv_; ++i) exps[i] += (ulong)(S[i] - shift[i]);
                 fmpq_mul(t, c, a);
                 if (negate) fmpq_neg(t, t);
-                fmpq_mpoly_push_term_fmpq_ui(dst.get(), t, exps.data(), ctx_);
+                dst.add(t, exps.data());
             }
         };
         for (auto& [cf, g] : parts) {
             // (a + i b)(re + i im) = (a re - b im) + i (a im + b re)
-            push_all(g->re, cf->re(), r.re, false, g->shift);
-            push_all(g->im, cf->im(), r.re, true, g->shift);
-            push_all(g->im, cf->re(), r.im, false, g->shift);
-            push_all(g->re, cf->im(), r.im, false, g->shift);
+            push_all(g->re, cf->re(), re_sink, false, g->shift);
+            push_all(g->im, cf->im(), re_sink, true, g->shift);
+            push_all(g->im, cf->re(), im_sink, false, g->shift);
+            push_all(g->re, cf->im(), im_sink, false, g->shift);
         }
         if (!constant_term.is_zero()) {
             std::vector<ulong> e(S.begin(), S.end());
-            if (!fmpq_is_zero(constant_term.re())) fmpq_mpoly_push_term_fmpq_ui(r.re.get(), constant_term.re(), e.data(), ctx_);
-            if (!fmpq_is_zero(constant_term.im())) fmpq_mpoly_push_term_fmpq_ui(r.im.get(), constant_term.im(), e.data(), ctx_);
+            re_sink.add(constant_term.re(), e.data());
+            im_sink.add(constant_term.im(), e.data());
         }
-        for (MP* p : {&r.re, &r.im}) {
-            fmpq_mpoly_sort_terms(p->get(), ctx_);
-            fmpq_mpoly_combine_like_terms(p->get(), ctx_);
-        }
+        r.re = re_sink.finish();
+        r.im = im_sink.finish();
         fmpq_clear(c);
         fmpq_clear(t);
-        fmpq_clear(u);
         normalize(r);
         return r;
     }
@@ -238,32 +235,43 @@ private:
             fmpq_mpoly_ctx_init(ctxI_, nv_ + 1, ORD_DEGLEX);
             have_ctxI_ = true;
         }
-        MP P(ctxI_);
         std::vector<ulong> e(nv_ + 1);
         fmpq_t c;
         fmpq_init(c);
+        TermSink in(ctxI_);
         for (int part = 0; part < 2; ++part) {
             const MP& src = part == 0 ? b.re : b.im;
             for (slong t = 0; t < src.length(); ++t) {
                 fmpq_mpoly_get_term_coeff_fmpq(c, src.get(), t, ctx_);
                 fmpq_mpoly_get_term_exp_ui(e.data(), src.get(), t, ctx_);
                 e[nv_] = (ulong)part;
-                fmpq_mpoly_push_term_fmpq_ui(P.get(), c, e.data(), ctxI_);
+                in.add(c, e.data());
             }
         }
-        fmpq_mpoly_sort_terms(P.get(), ctxI_);
-        MP Q = P.pow(k);
-        for (slong t = 0; t < Q.length(); ++t) {
-            fmpq_mpoly_get_term_coeff_fmpq(c, Q.get(), t, ctxI_);
-            fmpq_mpoly_get_term_exp_ui(e.data(), Q.get(), t, ctxI_);
-            ulong m = e[nv_] % 4;
-            if (m >= 2) fmpq_neg(c, c);
-            fmpq_mpoly_push_term_fmpq_ui((m % 2 ? r.im : r.re).get(), c, e.data(), ctx_);
-        }
         fmpq_clear(c);
+        MP Q = in.finish().pow(k);
+        // Q = content * (integer polynomial): split its integer terms by I^k
+        // (k mod 4) into the real and imaginary parts, which share Q's content.
+        // Removing the I exponent keeps DEGLEX order only within each part
+        // up to resorting, so both are sorted and combined afterwards.
+        const fmpz_mpoly_struct* zq = Q.get()->zpoly;
+        const fmpz_mpoly_ctx_struct* zcI = ctxI_->zctx;
+        const fmpz_mpoly_ctx_struct* zc = ctx_->zctx;
+        fmpz_t z;
+        fmpz_init(z);
+        for (slong t = 0; t < fmpz_mpoly_length(zq, zcI); ++t) {
+            fmpz_mpoly_get_term_coeff_fmpz(z, zq, t, zcI);
+            fmpz_mpoly_get_term_exp_ui(e.data(), zq, t, zcI);
+            ulong m = e[nv_] % 4;
+            if (m >= 2) fmpz_neg(z, z);
+            fmpz_mpoly_push_term_fmpz_ui((m % 2 ? r.im : r.re).get()->zpoly, z, e.data(), zc);
+        }
+        fmpz_clear(z);
         for (MP* p : {&r.re, &r.im}) {
-            fmpq_mpoly_sort_terms(p->get(), ctx_);
-            fmpq_mpoly_combine_like_terms(p->get(), ctx_);
+            fmpz_mpoly_sort_terms(p->get()->zpoly, zc);
+            fmpz_mpoly_combine_like_terms(p->get()->zpoly, zc);
+            fmpq_set(p->get()->content, Q.get()->content);
+            fmpq_mpoly_reduce(p->get(), ctx_);
         }
         return r;
     }

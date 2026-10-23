@@ -242,9 +242,9 @@ TEST_CASE("noncommutative algebra is safe to share between threads", "[algebra][
 
 TEST_CASE("jacobian splits rows over threads with identical results", "[jacobian][threads]") {
     std::vector<Expr> vars, fs;
-    for (int i = 0; i < 40; ++i) vars.push_back(V(("p" + std::to_string(i)).c_str()));
-    for (int i = 0; i < 40; ++i)
-        fs.push_back(add(mul(vars[i], vars[i]), mul(call(C()->builtin(Builtin::Sin), {vars[i]}, C()), vars[(i + 1) % 40])));
+    for (int i = 0; i < 320; ++i) vars.push_back(V(("p" + std::to_string(i)).c_str()));
+    for (int i = 0; i < 320; ++i)
+        fs.push_back(add(mul(vars[i], vars[i]), mul(call(C()->builtin(Builtin::Sin), {vars[i]}, C()), vars[(i + 1) % 320])));
     int saved = get_threads();
     set_threads(1);
     auto serial = jacobian(fs, vars);

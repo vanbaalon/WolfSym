@@ -25,6 +25,7 @@
 #include "expr/ops.hpp"
 #include "numeric/eval.hpp"
 #include "poly/poly.hpp"
+#include "poly/rational.hpp"
 
 namespace wolfsymb {
 
@@ -114,6 +115,88 @@ private:
                 return true;
         return false;
     }
+};
+
+
+// Rational functions of the input's atoms (parameters, constants, log t) as
+// FLINT polynomials: coefficient arithmetic without building expressions.
+// Values are immutable and shared; a null pointer is zero. An atom that is
+// not among the input's (for example cos(a) from an expansion at a, or
+// zeta(3) from Gamma) throws NeedExprRing, and the driver falls back to
+// ExprRing.
+struct NeedExprRing {};
+
+class RFRing {
+public:
+    using RF = poly_detail::RF;
+    using T = std::shared_ptr<const RF>;
+    static constexpr bool symbolic = true;
+    RFRing(Context* c, Expr logt, ExprSet atoms) : ctx(c), L(std::move(logt)) {
+        atoms.insert(L);
+        space_ = std::make_shared<poly_detail::Space>(c, atoms);
+        conv_ = std::make_shared<poly_detail::RationalConverter>(*space_);
+    }
+    Context* ctx;
+    Expr L;
+
+    T zero() const { return nullptr; }
+    T one() const { return make(RF{space_->one(), space_->one()}); }
+    T from_num(const Num& v) const {
+        if (v.is_zero()) return nullptr;
+        return make(RF{space_->constant(v), space_->one()});
+    }
+    T add(const T& a, const T& b) const {
+        if (!a) return b;
+        if (!b) return a;
+        return wrap(conv_->add(*a, *b));
+    }
+    T sub(const T& a, const T& b) const { return add(a, neg(b)); }
+    T mul(const T& a, const T& b) const {
+        if (!a || !b) return nullptr;
+        return wrap(conv_->times(*a, *b));
+    }
+    T neg(const T& a) const {
+        if (!a) return nullptr;
+        return make(RF{a->n.neg(), a->d});
+    }
+    T scale(const T& a, const Num& q) const {
+        if (!a || q.is_zero()) return nullptr;
+        if (q.is_real()) {
+            MP n = a->n;
+            fmpq_mpoly_scalar_mul_fmpq(n.get(), n.get(), q.re(), space_->ctx());
+            return make(RF{std::move(n), a->d});
+        }
+        return wrap(conv_->times(*a, RF{space_->constant(q), space_->one()}));
+    }
+    T div(const T& a, const T& b) const {
+        if (!b) throw DivisionByZeroError("series: division by a zero coefficient");
+        if (!a) return nullptr;
+        return wrap(conv_->times(*a, conv_->power(*b, -1)));
+    }
+    bool is_zero(const T& a) const { return !a; }
+    bool is_obviously_zero(const T& a) const { return !a; }
+    T from_expr(const Expr& e) const {
+        if (is_number(e)) return from_num(num_of(e));
+        ExprSet gs;
+        poly_detail::collect_gens(e, poly_detail::Mode::Rational, gs);
+        for (const Expr& g : gs)
+            if (!space_->has(g)) throw NeedExprRing{};
+        return wrap(conv_->canonicalize(conv_->convert(e)));
+    }
+    Expr to_expr(const T& a) const {
+        if (!a) return ctx->zero();
+        Expr n = space_->to_expr(a->n);
+        if (a->d.is_one()) return n;
+        return wolfsymb::mul(n, pow(space_->to_expr(a->d), ctx->minus_one()));
+    }
+    T log_t() const { return make(RF{space_->gen(space_->index(L)), space_->one()}); }
+
+private:
+    using MP = poly_detail::MP;
+    static T make(RF r) { return std::make_shared<const RF>(std::move(r)); }
+    static T wrap(RF r) { return r.n.is_zero() ? nullptr : make(std::move(r)); }
+    std::shared_ptr<poly_detail::Space> space_;
+    std::shared_ptr<poly_detail::RationalConverter> conv_;
 };
 
 // ---------------------------------------------------------------- engine and nodes
@@ -1039,6 +1122,7 @@ struct Raw {
     std::vector<Expr> coeffs;  // indices lo .. lo + size - 1, may contain L
     Expr pre;
     Expr L;
+    bool canonical = false;  // coefficients already in canonical rational form (RFRing)
 };
 
 // Runs `body(engine, root)` with the cheapest ring that works, refining the
@@ -1049,6 +1133,7 @@ Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long
     Expr L = fresh_symbol(ctx, e, "logt");
     long den = 1;
     bool try_numeric = numeric_eligible(e, var, point, inf);
+    bool try_rf = true;
     for (int attempt = 0; attempt < 12; ++attempt) {
         try {
             if (try_numeric) {
@@ -1061,6 +1146,28 @@ Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long
                     return out;
                 } catch (NeedSymbolic&) {
                     try_numeric = false;
+                }
+            }
+            if (try_rf) {
+                try {
+                    ExprSet atoms;
+                    poly_detail::collect_gens(e, poly_detail::Mode::Rational, atoms);
+                    if (!inf) poly_detail::collect_gens(point, poly_detail::Mode::Rational, atoms);
+                    // Symbols and constants inside calls (a in exp(a*x)) become coefficients too.
+                    for (const Expr& x : {e, point})
+                        if (x)
+                            for (const Expr& n : postorder(x))
+                                if (n.kind() == Kind::Symbol || n.kind() == Kind::Constant) atoms.insert(n);
+                    atoms.erase(var);
+                    RFRing r(ctx, L, atoms);
+                    Engine<RFRing> E(ctx, r, var, point, inf, den, target_hint * den);
+                    Raw out = body(E, E.build(e));
+                    out.den = den;
+                    out.L = L;
+                    out.canonical = true;
+                    return out;
+                } catch (NeedExprRing&) {
+                    try_rf = false;
                 }
             }
             ExprRing r(ctx, L);
@@ -1093,7 +1200,7 @@ bool has_negative_power(const Expr& e) {
 Expr finish_coeff(const Expr& c, const Raw& raw, const Expr& logt) {
     // Coefficients are kept expanded; only denominators need the canonical
     // rational form.
-    Expr v = has_negative_power(c) ? together(c) : expand(c);
+    Expr v = raw.canonical ? (has_negative_power(c) ? c : expand(c)) : has_negative_power(c) ? together(c) : expand(c);
     if (depends_on(v, raw.L)) v = expand(substitute(v, ExprMap<Expr>{{raw.L, logt}}));
     return v;
 }

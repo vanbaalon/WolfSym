@@ -143,6 +143,31 @@ public:
         return result;
     }
 
+    // Exponent vector of a monomial in the generators (a generator, a positive
+    // integer power of one, or a product of those); false otherwise.
+    bool monomial(const Expr& t, std::vector<ulong>& e) const {
+        std::fill(e.begin(), e.end(), 0);
+        auto factor = [&](const Expr& f) {
+            auto it = index_.find(f);
+            if (it != index_.end()) { e[it->second] += 1; return true; }
+            if (f.kind() != Kind::Pow) return false;
+            auto& p = as<PowNode>(f);
+            auto jt = index_.find(p.base);
+            if (jt == index_.end() || !is_integer_number(p.exp)) return false;
+            const Num& k = num_of(p.exp);
+            if (!k.is_positive_real() || !k.fits_si()) return false;
+            e[jt->second] += (ulong)k.get_si();
+            return true;
+        };
+        if (t.kind() == Kind::Mul) {
+            if (!as<MulNode>(t).coeff.is_one()) return false;
+            for (const Expr& f : as<MulNode>(t).factors)
+                if (!factor(f)) return false;
+            return true;
+        }
+        return factor(t);
+    }
+
     // Generators whose powers are plain Pow nodes with distinct bases, so
     // back-conversion can build L0 nodes directly.
     bool simple_generators() const {
@@ -277,8 +302,11 @@ private:
 
 // Post-order over the polynomial structure only: generators and numbers are
 // leaves, and the exponent of an integer power is not visited.
-inline std::vector<Expr> poly_postorder(const Expr& root, const Space& s, Mode mode) {
+// skip_monomials: monomial terms of sums are not listed (the rational
+// converter reads them directly as exponent vectors).
+inline std::vector<Expr> poly_postorder(const Expr& root, const Space& s, Mode mode, bool skip_monomials = false) {
     std::vector<Expr> out;
+    std::vector<ulong> scratch(s.nv());
     ExprSet seen;
     std::vector<std::pair<Expr, bool>> stack{{root, false}};
     while (!stack.empty()) {
@@ -289,7 +317,10 @@ inline std::vector<Expr> poly_postorder(const Expr& root, const Space& s, Mode m
         stack.push_back({n, true});
         if (s.has(n) || n.kind() == Kind::Number) continue;
         switch (n.kind()) {
-            case Kind::Add: for (auto& t : as<AddNode>(n).terms) stack.push_back({t, false}); break;
+            case Kind::Add:
+                for (auto& t : as<AddNode>(n).terms)
+                    if (!skip_monomials || !s.monomial(t, scratch)) stack.push_back({t, false});
+                break;
             case Kind::Mul: for (auto& f : as<MulNode>(n).factors) stack.push_back({f, false}); break;
             case Kind::Pow:
                 // In Laurent mode a negative power uses the atom 1/(base) or a
@@ -314,7 +345,7 @@ public:
     explicit RationalConverter(const Space& s) : s_(s) {}
 
     RF convert(const Expr& root) {
-        for (const Expr& n : poly_postorder(root, s_, Mode::Rational)) {
+        for (const Expr& n : poly_postorder(root, s_, Mode::Rational, true)) {
             check_deadline();
             if (memo_.count(n)) continue;
             memo_.emplace(n, step(n));
@@ -336,14 +367,38 @@ public:
             r.n = s_.reduce(r.n * c);
             r.d = s_.reduce(r.d * c);
         }
-        auto [a, b] = s_.split_I(r.n);
-        MP g(s_.ctx());
-        if (!fmpq_mpoly_gcd(g.get(), a.get(), b.get(), s_.ctx()) ||
-            !fmpq_mpoly_gcd(g.get(), g.get(), r.d.get(), s_.ctx()))
-            throw UnsupportedDomainError("polynomial gcd failed (exponents too large)");
-        if (!g.is_one() && !g.is_zero()) {
-            r.n = r.n.exact_div(g);
-            r.d = r.d.exact_div(g);
+        if (r.d.length() == 1) {
+            // Monomial denominator (common in Laurent coefficients): the gcd
+            // is the monomial of smallest exponents, no polynomial gcd needed.
+            slong nv = s_.nv();
+            std::vector<ulong> ed(nv), et(nv), m(nv);
+            fmpq_mpoly_get_term_exp_ui(ed.data(), r.d.get(), 0, s_.ctx());
+            m = ed;
+            bool any = std::any_of(m.begin(), m.end(), [](ulong v) { return v != 0; });
+            for (slong t = 0; any && t < r.n.length(); ++t) {
+                fmpq_mpoly_get_term_exp_ui(et.data(), r.n.get(), t, s_.ctx());
+                any = false;
+                for (slong v = 0; v < nv; ++v) {
+                    m[v] = std::min(m[v], et[v]);
+                    any = any || m[v] != 0;
+                }
+            }
+            if (any) {
+                std::vector<slong> ms(m.begin(), m.end());
+                MP mono = s_.monomial(ms);
+                r.n = r.n.exact_div(mono);
+                r.d = r.d.exact_div(mono);
+            }
+        } else {
+            auto [a, b] = s_.split_I(r.n);
+            MP g(s_.ctx());
+            if (!fmpq_mpoly_gcd(g.get(), a.get(), b.get(), s_.ctx()) ||
+                !fmpq_mpoly_gcd(g.get(), g.get(), r.d.get(), s_.ctx()))
+                throw UnsupportedDomainError("polynomial gcd failed (exponents too large)");
+            if (!g.is_one() && !g.is_zero()) {
+                r.n = r.n.exact_div(g);
+                r.d = r.d.exact_div(g);
+            }
         }
         fmpq_t c, lc;
         fmpq_init(c);
@@ -377,22 +432,20 @@ private:
 
     // Sum of many polynomials: push every term, then sort and combine once.
     MP sum_polys(const std::vector<MP>& ps) const {
-        MP r = s_.zero();
-        if (ps.empty()) return r;
+        if (ps.empty()) return s_.zero();
         const fmpq_mpoly_ctx_struct* ctx = s_.ctx();
         std::vector<ulong> exps(s_.nv());
         fmpq_t c;
         fmpq_init(c);
+        TermSink sink(ctx);
         for (const MP& p : ps)
             for (slong t = 0; t < p.length(); ++t) {
                 fmpq_mpoly_get_term_coeff_fmpq(c, p.get(), t, ctx);
                 fmpq_mpoly_get_term_exp_ui(exps.data(), p.get(), t, ctx);
-                fmpq_mpoly_push_term_fmpq_ui(r.get(), c, exps.data(), ctx);
+                sink.add(c, exps.data());
             }
         fmpq_clear(c);
-        fmpq_mpoly_sort_terms(r.get(), ctx);
-        fmpq_mpoly_combine_like_terms(r.get(), ctx);
-        return r;
+        return sink.finish();
     }
 
     RF step(const Expr& n) {
@@ -404,17 +457,45 @@ private:
                 // Polynomial terms are summed in one pass (push all terms, sort
                 // and combine once); terms with denominators are combined in a
                 // balanced tree. Adding one term at a time is quadratic.
+                // Monomial terms go straight into the sink as exponent vectors.
                 auto& a = as<AddNode>(n);
-                MP poly = s_.constant(a.constant);
                 std::vector<RF> fractions;
                 std::vector<MP> polys;
+                TermSink sink(s_.ctx());
+                std::vector<ulong> e(s_.nv());
+                auto push_num = [&](const Num& c, std::vector<ulong>& ex) {
+                    ex[s_.iv()] = 0;
+                    sink.add(c.re(), ex.data());
+                    if (!c.is_real()) {
+                        ex[s_.iv()] = 1;
+                        sink.add(c.im(), ex.data());
+                        ex[s_.iv()] = 0;
+                    }
+                };
+                if (!a.constant.is_zero()) {
+                    std::fill(e.begin(), e.end(), 0);
+                    push_num(a.constant, e);
+                }
                 for (size_t i = 0; i < a.terms.size(); ++i) {
+                    if (s_.monomial(a.terms[i], e)) {
+                        push_num(a.coeffs[i], e);
+                        continue;
+                    }
                     const RF& t = memo_.at(a.terms[i]);
                     MP c = s_.constant(a.coeffs[i]);
                     if (t.d.is_one()) polys.push_back(a.coeffs[i].is_one() ? t.n : c * t.n);
                     else fractions.push_back(a.coeffs[i].is_one() ? t : times(make(c), t));
                 }
-                poly = s_.reduce(poly + sum_polys(polys));
+                fmpq_t q;
+                fmpq_init(q);
+                for (const MP& p : polys)
+                    for (slong t = 0; t < p.length(); ++t) {
+                        fmpq_mpoly_get_term_coeff_fmpq(q, p.get(), t, s_.ctx());
+                        fmpq_mpoly_get_term_exp_ui(e.data(), p.get(), t, s_.ctx());
+                        sink.add(q, e.data());
+                    }
+                fmpq_clear(q);
+                MP poly = s_.reduce(sink.finish());
                 std::vector<RF> level = std::move(fractions);
                 level.push_back(make(std::move(poly)));
                 while (level.size() > 1) {

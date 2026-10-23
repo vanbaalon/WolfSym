@@ -701,6 +701,94 @@ Expr QuotientRing::minimal_polynomial(const Expr& e, const Expr& t) const {
     const auto& B = *L.std_mons;
     KLinear K{w};
     RF x = w.rf(er);
+    // Numeric coefficients (no parameters): exact Q(i) vectors and an
+    // incremental echelon form, one elimination step per power.
+    if (std::optional<Expr> mp = [&]() -> std::optional<Expr> {
+            const Space& s = w.s();
+            if (!w.is_constant(x.d) && !(s.has_I(x.d) && x.d.length() <= 2)) return std::nullopt;
+            size_t n = B.size();
+            auto num_of_poly = [&](const MP& c) -> std::optional<Num> {
+                // c is a constant a + b I (degree <= 1 in I, no other variables)
+                fmpq_t q;
+                fmpq_init(q);
+                Num out(0);
+                bool ok = true;
+                std::vector<ulong> e(s.nv());
+                for (slong i = 0; i < c.length() && ok; ++i) {
+                    fmpq_mpoly_get_term_exp_ui(e.data(), c.get(), i, s.ctx());
+                    for (slong v = 0; v < s.iv(); ++v) ok = ok && e[v] == 0;
+                    fmpq_mpoly_get_term_coeff_fmpq(q, c.get(), i, s.ctx());
+                    fmpq_t zero;
+                    fmpq_init(zero);
+                    out = out + (e[s.iv()] ? Num(zero, q) : Num(q, zero));
+                    fmpq_clear(zero);
+                }
+                fmpq_clear(q);
+                if (!ok) return std::nullopt;
+                return out;
+            };
+            auto vec = [&](const MP& r, const MP& d) -> std::optional<std::vector<Num>> {
+                auto dn = num_of_poly(d);
+                if (!dn || dn->is_zero()) return std::nullopt;
+                std::vector<Num> v(n, Num(0));
+                for (auto& [alpha, c] : w.groups(r)) {
+                    auto it = std::find(B.begin(), B.end(), alpha);
+                    auto cn = num_of_poly(c);
+                    if (it == B.end() || !cn) return std::nullopt;
+                    v[it - B.begin()] = *cn / *dn;
+                }
+                return v;
+            };
+            // rows: (vector, combination of powers), each with a pivot column
+            std::vector<std::vector<Num>> rows, combos;
+            std::vector<size_t> pivots;
+            MP xp = s.reduce(x.n), p = s.one(), pd = s.one();
+            auto xd = num_of_poly(x.d);
+            if (!xd) return std::nullopt;
+            for (size_t k = 0; k <= n; ++k) {
+                check_deadline();
+                auto [r, d] = normal_form(w, p, L.G);
+                auto v = vec(r, s.reduce(d * pd));
+                if (!v) return std::nullopt;
+                std::vector<Num> c(k + 1, Num(0));
+                c[k] = Num(1);
+                for (size_t i = 0; i < rows.size(); ++i) {
+                    const Num f = (*v)[pivots[i]];
+                    if (f.is_zero()) continue;
+                    for (size_t j = 0; j < n; ++j) (*v)[j] = (*v)[j] - f * rows[i][j];
+                    for (size_t j = 0; j < combos[i].size(); ++j) c[j] = c[j] - f * combos[i][j];
+                }
+                size_t piv = n;
+                for (size_t j = 0; j < n; ++j)
+                    if (!(*v)[j].is_zero()) { piv = j; break; }
+                if (piv == n) {
+                    std::vector<Expr> terms;
+                    for (size_t j = 0; j <= k; ++j)
+                        if (!c[j].is_zero()) terms.push_back(mul(number(e.ctx(), c[j]), pow_si(t, (long)j)));
+                    return fraction(add(e.ctx(), terms)).first;
+                }
+                Num inv = Num(1) / (*v)[piv];
+                for (auto& a : *v) a = a * inv;
+                for (auto& a : c) a = a * inv;
+                // keep earlier rows reduced at the new pivot
+                for (size_t i = 0; i < rows.size(); ++i) {
+                    const Num f = rows[i][piv];
+                    if (f.is_zero()) continue;
+                    for (size_t j = 0; j < n; ++j) rows[i][j] = rows[i][j] - f * (*v)[j];
+                    combos[i].resize(k + 1, Num(0));
+                    for (size_t j = 0; j <= k; ++j) combos[i][j] = combos[i][j] - f * c[j];
+                }
+                rows.push_back(*v);
+                combos.push_back(c);
+                pivots.push_back(piv);
+                // next power: reduce(p * x), denominators stay numeric
+                auto [r2, d2] = normal_form(w, s.reduce(r * xp), L.G);
+                p = r2;
+                pd = s.reduce(d2 * s.reduce(d * pd) * x.d);
+            }
+            return std::nullopt;
+        }())
+        return *mp;
     // Powers e^k on the standard monomials until they become dependent.
     std::vector<std::vector<RF>> powers;
     MP pn = w.s().one(), pd = w.s().one();

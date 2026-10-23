@@ -377,3 +377,10 @@ def test_nth_derivative_matches_repeated_derivatives(e):
     for _ in range(3):
         r = ws.diff(r, X)
     assert numerically_equal(ws.diff(e, X, 3), r)
+
+
+@given(expressions(polynomial=True))
+@settings(max_examples=150)
+def test_collect_preserves_value(e):
+    for vs in ([X], [X, Y], [Y, X, Z]):
+        assert ws.expand(ws.collect(e, vs)) == ws.expand(e)
