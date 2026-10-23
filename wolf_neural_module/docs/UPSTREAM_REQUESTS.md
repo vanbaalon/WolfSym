@@ -1,5 +1,12 @@
 # Upstream integration ledger (NS-007)
 
+Current increment, 24 October 2026: runtime 0.1.6 is checked against fixed parent
+snapshot `e56131e`, with 573 parent Python tests in each ON/OFF mode, 343 module
+tests ON and 319/24 skips OFF. See the
+[campaign receipt](../reports/neural_campaign_checkpoint.json). The older
+wheel/build evidence below remains historical; current CMake extension checks
+do not establish new wheel-packaging or moving-HEAD integration gates.
+
 Updated 23 October 2026. This is a local ledger; nothing was sent externally.
 The parent baseline exists at `5d480f72348aa778926783462fedf16eb5c9d059`.
 The current ON/OFF validation additionally archives maintainer commit
@@ -16,7 +23,7 @@ module's 205 tests passing ON (184 passing / 21 skipped OFF). See
 | Public statistics, polynomial information, structural digest and modular evaluation | Landed in 02c0f88 | Capability-checked facade; legacy raw-CBOR IDs preserved |
 | factor_terms, merge_terms, collect, apart, fraction and predicates | Landed in 02c0f88 | Versioned v2 action catalogue and hard-form goal |
 | Cooperative deadlines | Landed in 02c0f88 | Monotonic search limits; scoped operation deadlines; FLINT calls may still overrun |
-| Parent simplify strategy hook | Landed in 5d480f7 | Available upstream; research module remains separately selected |
+| Parent simplify strategy hook | Landed in 5d480f7; module adapter pending | Two search implementations still coexist; convergence contract below |
 | Native inference / Accelerate | Module Phase E pending | No ML framework dependency added to the kernel |
 
 Remaining requests/evidence:
@@ -35,3 +42,37 @@ Remaining requests/evidence:
 nanobind extensions share their registry by default. The integrated binding
 choice preserves one kernel/interner and avoids duplicate mathematical state.
 See NS-AUDIT-1 §8.2 for the corrected rationale.
+
+## Search convergence contract
+
+The intended production direction is one parent search, with the module
+providing features, checkpoint inference and a strategy. The current
+`SimplifyStrategy::propose` / `estimate` hooks are a starting point; simply
+connecting the learner would change the research contract in several places:
+
+- Parent actions address one occurrence by path and use `replace_at`.
+  Module actions bind a structural target and replace all equal occurrences.
+  A single macro must retain that meaning and its one-action cost/depth;
+  translating it into several path edits would change the experiment.
+- The typed v2 catalogue carries numerator/denominator **transformation**
+  wrappers and coefficient operations. Parent `Action`/`apply_action` does
+  not currently express all of those operations. Raw numerator extraction is
+  not a value-preserving substitute for the wrapper.
+- Parent options bound states and proposal count, but do not expose all
+  module action/depth/growth bounds, required-form goals, preserved domain
+  conditions or completeness/optimality statuses. The adapter must preserve
+  these distinctions, including stale-action rejection and checked replay.
+- An empty custom proposal list currently selects the parent's default
+  catalogue. Research needs to distinguish an empty catalogue from an absent
+  custom proposer, especially for unsupported states and bounded exhaustion.
+
+First agree those narrow interfaces and add a module-owned adapter through
+`kernel_bridge.hpp`. Then run differential fixtures with repeated targets,
+subset operations, preserved domains, zero/tiny budgets, temporary growth
+and fixed action counts. Preserve B3/B4 and Python reference fixtures as
+research controls. Retire the duplicate production B2 loop only after the
+adapter passes these checks and no-model parent regressions; do not silently
+change the existing traces or call either search consolidated before then.
+
+This section records the remaining integration work. No parent source changes
+or external requests were made as part of this ledger update.

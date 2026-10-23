@@ -14,6 +14,7 @@ simplification than B2.** NS-2 v2.1 remains the governing specification.
 | Multi-step network | Same 462,517 parameters; 128 train / 32 validation decisions; seeds 0/1/2; safe resume passes | 94/96 golden rankings match despite numeric parity; resolve near-tie stability |
 | Equal-time pilot | [Report](graph_neural_pilot.json): **2 wins / 68 ties / 2 losses** versus Python B2; 0.1/1/10 s; about 18% median inference share | Family-clustered interval crosses zero; no benefit/promotion claim |
 | Data boundaries | Authored collections unassigned; public/private expressions evaluation-only; older test ancestry reserved | Cross-registry admission audit before headline claims |
+| Search convergence | Parent strategy hook exists; learned search still uses the module's reference B2 | [Adapter contract](../docs/UPSTREAM_REQUESTS.md#search-convergence-contract): target multiplicity, typed actions, domains and budgets |
 | Native inference / promotion | Optional runtime, no ML framework linked into kernel | Accelerate parity, frozen ablations, family-clustered intervals, no-model regressions |
 
 The active benchmark is `local/benchmark-coverage-v2-r2`. Earlier frozen

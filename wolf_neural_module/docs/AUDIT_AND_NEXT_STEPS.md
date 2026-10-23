@@ -14,9 +14,31 @@ requires:
 increment. Approved execution decisions are recorded in `ROADMAP_EXECUTION.md`;
 current evidence and open gates are in `../reports/STATUS.md`.
 
+## Current resolution — 24 October 2026
+
+The verdict and measurements below are retained from the original audit.
+They must not be read as the current implementation inventory. See
+[current status](../reports/STATUS.md) and the
+[verification receipt](../reports/neural_campaign_checkpoint.json).
+
+| Original concern | Current evidence | Remaining work |
+|---|---|---|
+| No network or training loop | Name-free encoder, NumPy ns-s, MLX AdamW and explicit neural search exist; three 462,517-parameter graph models trained | No demonstrated search advantage: 2 wins / 68 ties / 2 losses; ranking parity fails in 2 of 96 cases |
+| First training blocked by review/scale gates | Small engineering pilots have run ahead of full data admission | Reviews, scale, controls and frozen evaluation still gate headline claims and promotion |
+| Module untracked | Committed from `e56131e`; subsequent code and receipts through `db86ebd` | Concurrent new files require their own review/commit |
+| Duplicated corpus work | 22 superseded local collections archived with compatibility links; older plans and detailed status archived | Versioned corpus builders still duplicate code; archiving is not a consolidation of that code |
+| Full-expression proof on every native child | Runtime 0.1.6 checks changed subtrees on admitted transitions; public actions/garden edges remain checked; proposals are cached | Largest propagator case still expands only 1–3 states on the diagnostic; local checking alone did not solve throughput |
+| Tiny, effectively greedy gardens | New seeds: 112–919 leaves, median 266; 50 families, 2,960 states, 71,315 replayed edges; 150 teacher traces reaching depth 12 | Only 12/50 families require at least two moves for the best observed endpoint; targeted non-greedy factories remain necessary |
+| Two overlapping searches | Parent `SimplifyStrategy` and module search still coexist | Preserve action, replay, domain and budget semantics while converging on the parent hook; see [integration ledger](UPSTREAM_REQUESTS.md#search-convergence-contract) |
+
+Priorities now are search convergence, useful progress on large inputs,
+ranking stability and harder multi-step cases. More corpus bookkeeping or
+model scaling does not by itself address the failed benefit gate. The
+[dated campaign](SIMPLIFIER_TRAINING_SPRINT.md) retains the open acceptance gates.
+
 **Scope.** This document audits what is in `wolf_neural_module` as of 23 October 2026 against NS-2 (`NEURAL_SIMPLIFIER_PLAN_V2.md`). It also reviews the ProofGarden training-data spec (PG-1) and sets the next steps. Numbers marked *measured* come from the module's own reports or from runs made for this audit. Numbers marked *target* are proposals.
 
-## 0. Verdict
+## 0. Verdict at the original audit snapshot
 
 - **The engineering foundation is solid and honest.** It has exact actions on the real kernel, replayable traces, two independent checks, recorded domain conditions, a LeafCount validated against Mathematica 15.0.1, a careful Mathematica harness, family-split data with leakage audits, and MLX working on the M5 Max. 67 tests pass in 1.2 s.
 - **Nothing neural exists yet**, which is correct for this stage (NS-008 onward is pending).
