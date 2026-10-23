@@ -115,6 +115,8 @@ const char* builtin_native_name(Builtin b);
 Builtin builtin_from_native(const std::string& name);
 Builtin builtin_from_mathematica(const std::string& name);
 int builtin_arity(Builtin b);
+// The reserved variadic heads ncmul, eta, mzv, hpl, mpl (declared with arity -1 only).
+bool is_variadic_head_name(const std::string& name);
 
 // ---------------------------------------------------------------- Nodes
 

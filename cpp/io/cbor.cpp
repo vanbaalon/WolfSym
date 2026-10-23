@@ -330,7 +330,7 @@ Expr deserialize(const std::string& bytes, Context* ctx, size_t max_bytes) {
                 const std::string& name = as_text(hs[0]);
                 uint64_t arity = as_uint(hs[1]);
                 if (arity > 1024) Reader::bad("arity");
-                const Head* h = ctx->function(name, (int)arity);
+                const Head* h = ctx->function(name, is_variadic_head_name(name) ? -1 : (int)arity);  // variadic heads are written with arity 0
                 if (hs.size() == 3) {
                     std::vector<int> orders;
                     for (auto& o : as_array(hs[2])) {

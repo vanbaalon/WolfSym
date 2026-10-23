@@ -312,6 +312,10 @@ const Head* Context::builtin(Builtin b) {
     return r;
 }
 
+bool is_variadic_head_name(const std::string& name) {
+    return name == "ncmul" || name == "eta" || name == "mzv" || name == "hpl" || name == "mpl";
+}
+
 const Head* Context::function(const std::string& name, int arity) {
     Builtin b = builtin_from_native(name);
     if (b != Builtin::None) {
@@ -326,8 +330,15 @@ const Head* Context::function(const std::string& name, int arity) {
     // Variadic heads: the noncommutative product, eta(u, s1, ..., sk), the
     // multiple zeta value mzv(s1, ..., sk) (written zeta(s1, ..., sk)), the
     // harmonic polylogarithm hpl(x, m1, ..., mk) and Goncharov's mpl(y, a1, ..., an).
-    if (name == "ncmul" || name == "eta" || name == "mzv" || name == "hpl" || name == "mpl") arity = -1;
-    else if (arity < 0) throw ArityError("function arity must be non-negative");
+    // These names are reserved (audit A5): declaring them with a fixed arity is a conflict,
+    // not a silent override; the kernel and the parser ask for them with arity -1.
+    if (is_variadic_head_name(name)) {
+        if (arity != -1)
+            throw DeclarationConflictError("'" + name + "' is a built-in variadic head and cannot be declared with arity " +
+                                           std::to_string(arity));
+    } else if (arity < 0) {
+        throw ArityError("function arity must be non-negative");
+    }
     std::lock_guard<std::mutex> lock(heads_mu_);
     std::string key = "fn:" + name;
     auto it = heads_.find(key);

@@ -320,3 +320,13 @@ def test_constant_zero_test():
     # related atoms that no rule relates: never an unsound False
     assert ws.equivalent(4 * ws.sqrt(17) / 17, ws.cos(ws.atan(ws.rational(1, 4)))) is ws.Unknown
     assert ws._core.constant_is_zero(ws.cosh(1) - (ws.E + 1 / ws.E) / 2) is None
+
+
+def test_reserved_variadic_heads_audit_a5():
+    for name, arity in [("eta", 1), ("hpl", 2), ("mzv", 3), ("mpl", 1), ("ncmul", 2)]:
+        with pytest.raises(ws.errors.DeclarationConflictError):
+            ws.function(name, arity)
+    x = ws.symbol("x")
+    assert ws.parse("eta(x, 2)") == ws.eta(x, 2) and ws.parse("eta(x)") == 1
+    e = ws.hpl(x, 0, 1) + ws.eta(x, 2, 1)
+    assert ws.deserialize(ws.serialize(e)) == e

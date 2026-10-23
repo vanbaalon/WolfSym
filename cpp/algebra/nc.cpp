@@ -704,7 +704,7 @@ Expr NCAlgebra::to_expr(const Terms& t) const {
         else {
             std::vector<Expr> atoms;
             for (uint32_t g : w) atoms.push_back(atom(g));
-            word = call(ctx_->function("ncmul", (int)atoms.size()), atoms, ctx_);
+            word = call(ctx_->function("ncmul", -1), atoms, ctx_);
         }
         terms.push_back(wolfsymb::mul(coef_expr(c), word));
     }

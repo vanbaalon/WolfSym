@@ -302,7 +302,7 @@ private:
         }
         if (o_.strict) throw ParseError("unknown function '" + name + "'");
         if (!valid_identifier(name)) throw UnsupportedInterchangeError("FacetIR head '" + name + "' is not supported");
-        return ctx_->function(name, (int)nargs);
+        return ctx_->function(name, is_variadic_head_name(name) ? -1 : (int)nargs);
     }
 
     Expr lower_compound(const F::Node& n) {
