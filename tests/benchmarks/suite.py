@@ -238,7 +238,8 @@ TASKS = [
     ("M2", "inverse_series_200", lambda: ws.inverse_series(ws.series(x * ws.exp(x), x, 0, 200)),
      "InverseSeries[Series[x Exp[x], {x, 0, 200}]]"),
     ("M2", "stirling_ratio_20", lambda: ws.series(ws.gamma(u + ws.rational(1, 2)) / ws.gamma(u), u, ws.oo, 20),
-     "Series[Gamma[u + 1/2]/Gamma[u], {u, Infinity, 20}]"),
+     # Mathematica returns one term beyond the order here (u^(-41/2)); O[...] truncates to exponent <= 20 in 1/u
+     "Series[Gamma[u + 1/2]/Gamma[u], {u, Infinity, 20}] + O[u, Infinity]^(41/2)"),
     ("M3", "weyl_modes_3x10", _weyl_modes(),
      "pw[Sum[wM[a[i]] + wM[ad[i]], {i, 0, 2}], 10, wM]"),
 ]

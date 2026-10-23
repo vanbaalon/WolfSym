@@ -35,6 +35,7 @@ def to_proto(e) -> str:
 
 def from_proto(t: str):
     t = t.replace(" ", "").replace("\n", "")
+    t = t.replace("\u03b7", "\\[Eta]").replace("\u03b6", "\\[Zeta]")  # literal η, ζ (UTF-8 output)
     # z^(-I u) is a formal character in the prototype: z1^(-I u) z2^(-I u) = (z1 z2)^(-I u), so the
     # (-1)^(+-2 I u) that Mathematica forms from two (-1)^(-I u) factors is 1^(-I u) = 1.
     t = re.sub(r"\(-1\)\^\(\((-?)2\*I\)\*u\)", "1", t)
