@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14]
+    runs-on: ${{ matrix.os }}
+    env:
+      PREFIX: ${{ github.workspace }}/deps
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install flint catch2 ninja
+
+      - name: Dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build catch2 m4
+
+      - name: Cache FLINT (Linux)
+        if: runner.os == 'Linux'
+        id: flint-cache
+        uses: actions/cache@v4
+        with:
+          path: deps
+          key: flint-3.6.0-gmp-6.3.0-mpfr-4.2.1-${{ matrix.os }}
+
+      - name: Build FLINT (Linux)
+        if: runner.os == 'Linux' && steps.flint-cache.outputs.cache-hit != 'true'
+        run: JOBS=4 sh tools/build_flint.sh
+
+      - name: Environment (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          echo "CMAKE_PREFIX_PATH=$PREFIX" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$PREFIX/lib" >> "$GITHUB_ENV"
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python module
+        run: |
+          uv venv
+          uv pip install -e ".[test]"
+
+      - name: Python tests
+        run: .venv/bin/python -m pytest -q
+
+      - name: C++ tests
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DWOLFSYMB_BUILD_LIBRARYLINK=OFF
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+
+  sanitizers:
+    runs-on: ubuntu-24.04
+    env:
+      PREFIX: ${{ github.workspace }}/deps
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build catch2 m4
+      - id: flint-cache
+        uses: actions/cache@v4
+        with:
+          path: deps
+          key: flint-3.6.0-gmp-6.3.0-mpfr-4.2.1-ubuntu-24.04
+      - if: steps.flint-cache.outputs.cache-hit != 'true'
+        run: JOBS=4 sh tools/build_flint.sh
+      - name: ASan and UBSan
+        run: |
+          export CMAKE_PREFIX_PATH=$PREFIX LD_LIBRARY_PATH=$PREFIX/lib
+          cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DWOLFSYMB_SANITIZE=ON -DWOLFSYMB_BUILD_LIBRARYLINK=OFF
+          cmake --build build-asan
+          ctest --test-dir build-asan --output-on-failure
+      - name: TSan
+        run: |
+          export CMAKE_PREFIX_PATH=$PREFIX LD_LIBRARY_PATH=$PREFIX/lib
+          cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DWOLFSYMB_TSAN=ON -DWOLFSYMB_BUILD_LIBRARYLINK=OFF
+          cmake --build build-tsan
+          ./build-tsan/wolfsymb_tests "[threads],[algebra],[tools]"
