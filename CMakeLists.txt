@@ -55,6 +55,21 @@ if(WOLFSYMB_BUILD_TESTS)
   endif()
 endif()
 
+# LibraryLink bridge (Mathematica calls WolfSymb in-process), built when the
+# Wolfram Library headers are found.
+find_path(WOLFRAM_LIBRARY_INCLUDE WolframLibrary.h
+  HINTS ENV WOLFRAM_INCLUDE
+  PATHS "/Applications/Wolfram.app/Contents/SystemFiles/IncludeFiles/C"
+        "/Applications/Mathematica.app/Contents/SystemFiles/IncludeFiles/C"
+        "/usr/local/Wolfram/Mathematica/15.0/SystemFiles/IncludeFiles/C")
+option(WOLFSYMB_BUILD_LIBRARYLINK "Build the LibraryLink bridge" ON)
+if(WOLFSYMB_BUILD_LIBRARYLINK AND WOLFRAM_LIBRARY_INCLUDE)
+  add_library(wolfsymb_librarylink SHARED librarylink/wolfsymb_librarylink.cpp)
+  target_include_directories(wolfsymb_librarylink PRIVATE "${WOLFRAM_LIBRARY_INCLUDE}")
+  target_link_libraries(wolfsymb_librarylink PRIVATE wolfsymb_core)
+  set_target_properties(wolfsymb_librarylink PROPERTIES PREFIX "" OUTPUT_NAME "WolfSymbLink")
+endif()
+
 if(WOLFSYMB_BUILD_PYTHON)
   find_package(Python 3.10 COMPONENTS Interpreter Development.Module REQUIRED)
   execute_process(
