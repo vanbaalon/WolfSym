@@ -480,7 +480,7 @@ def test_hpl_series_at_zero_and_regular_points():
     x = ws.symbol("x")
     assert ws.series(ws.hpl(x, 0, 1), x, 0, 4).truncate() == x + x**2 / 4 + x**3 / 9 + x**4 / 16
     s = ws.series(ws.hpl(x, 1, 0), x, 0, 2).truncate()  # trailing zeros give log x
-    assert s == ws.expand(x * (ws.log(x) - 1) + x**2 * (ws.log(x) / 2 - ws.rational(1, 4)))
+    assert ws.expand(s) == ws.expand(x * (ws.log(x) - 1) + x**2 * (ws.log(x) / 2 - ws.rational(1, 4)))
     t = ws.series(ws.hpl(x, 0, 1), x, ws.rational(1, 2), 1).truncate()
     assert t == ws.hpl(ws.rational(1, 2), 0, 1) + 2 * ws.log(2) * (x - ws.rational(1, 2))
     for w in [(1, 0, -1), (-1, 0, 0, 1)]:
