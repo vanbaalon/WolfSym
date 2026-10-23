@@ -155,6 +155,11 @@ from .eta import EtaAlgebra
 from .api import eta  # the function, not the submodule wolfsymb.eta
 from . import polylog  # numerics: wolfsymb.polylog.mzv, hpl, G, ...
 
-__version__ = "0.1.0"
+try:  # single source: the version in pyproject.toml, through the installed metadata
+    from importlib.metadata import version as _version
+
+    __version__ = _version("wolfsymb")
+except Exception:  # running from a source tree without installed metadata
+    __version__ = "0+unknown"
 
 __all__ = [name for name in dir() if not name.startswith("_") and name != "api"]
