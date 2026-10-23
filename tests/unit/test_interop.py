@@ -22,6 +22,9 @@ def roundtrip(e):
         d = ws.evaluate(ws.substitute(back - e, POINT), backend="arb", digits=25)
     except (ws.errors.DivisionByZeroError, ws.errors.NumericalPrecisionError):
         return
+    except ws.errors.UnsupportedDomainError:  # user functions have no value: let SymPy compare
+        assert sp.simplify(ws.to_sympy(back) - ws.to_sympy(e)) == 0, (e, back)
+        return
     assert abs(complex(d)) < 1e-15, (e, back)
 
 

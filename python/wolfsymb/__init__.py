@@ -143,7 +143,10 @@ from .api import (
     to_text,
     together,
     zeta,
+    eta,
 )
+from .eta import EtaAlgebra
+from .api import eta  # the function, not the submodule wolfsymb.eta
 
 __version__ = "0.1.0"
 

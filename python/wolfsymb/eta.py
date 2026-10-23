@@ -1,0 +1,130 @@
+"""η-functions for weak-coupling QSC perturbation theory (ETA-1).
+
+Working convention C1 (to be pinned against the Mathematica prototype):
+
+    eta(u, s1, ..., sk) = sum_{n1 > n2 > ... > nk >= 0} prod_j (u + i n_j)^(-s_j),   eta(u) = 1,
+
+so that eta(u, w) - eta(u + I, w) = u^(-sk) eta(u + I, w') and
+eta(I, w) = I^(-|w|) zeta(w), with zeta(s1, ..., sk) the multiple zeta value.
+
+>>> from wolfsymb import symbol, I, oo
+>>> from wolfsymb.eta import EtaAlgebra, eta
+>>> u = symbol("u")
+>>> E = EtaAlgebra(u)
+>>> E.canonical(eta(u, 2) * eta(u, 3))      # quasi-shuffle
+>>> E.Sigma(eta(u + I, 2) / u**3)           # eta(u, 2, 3)
+>>> E.large_u(eta(u, 2), order=5)           # -I/u + 1/(2u^2) + ...
+>>> E.small_u(eta(u, 2), order=1)           # u^-2 - zeta(2) - 2 I zeta(3) u
+
+Elements are ordinary expressions; ``canonical`` reduces integer shifts to one
+base point per class (Re c + i frac(Im c)), linearises products within a class
+and puts every coefficient in canonical rational form.
+
+Declared conventions:
+  * Σ[F](u) - Σ[F](u + i) = F(u); the zero-mode is fixed by requiring that the
+    purely rational part of the result has no constant term at u = oo.
+  * Words starting with 1 diverge. They are formal symbols obeying the shift
+    relation, the derivative and the quasi-shuffle product (the regularisation
+    that drops log N, so eta(u, 1) = I psi(-I u)). Their large-u expansions and
+    values at u = I are not provided.
+"""
+
+from __future__ import annotations
+
+import random
+
+from . import _core
+from .api import I, eta, evaluate, oo, rational, series, substitute, zeta
+from ._core import Expr
+
+__all__ = ["EtaAlgebra", "eta", "zeta", "stuffle"]
+
+CONVENTIONS = {
+    "definition": "eta(u, s1..sk) = sum_{n1>...>nk>=0} prod (u + I n_j)^(-s_j)",
+    "index_order": "s1 outermost (largest summation index)",
+    "step": "I",
+    "sigma": "Sigma[F](u) - Sigma[F](u + I) = F(u); rational part without constant term at u = oo",
+    "regularisation": "words starting with 1 are formal (log N dropped: eta(u, 1) = I psi(-I u))",
+    "zeta": "zeta(s1..sk) = sum_{n1>...>nk>=1} prod n_j^(-s_j)",
+}
+
+
+def stuffle(a, b) -> dict:
+    """Quasi-shuffle product of two words: {word: multiplicity}."""
+    return {tuple(w): n for w, n in _core.eta_stuffle(list(a), list(b))}
+
+
+class EtaAlgebra:
+    """Canonical forms, shifts, products, derivatives, Σ and expansions of
+    expressions built from rational functions of ``u`` and eta(u + c, s...)."""
+
+    def __init__(self, u: Expr, step=None, convention: str = "C1"):
+        if step is not None and step != I:
+            raise NotImplementedError("only the step I is implemented")
+        if convention not in ("C1", "working"):
+            raise NotImplementedError(f"unknown convention {convention!r}; see wolfsymb.eta.CONVENTIONS")
+        self.u = u
+        self.conventions = dict(CONVENTIONS)
+        self._core = _core.EtaAlgebra(u)
+
+    def eta(self, *s):
+        """eta(*s)(arg): the eta function with indices s at arg."""
+        return lambda arg: eta(arg, *s)
+
+    def _e(self, f) -> Expr:
+        return f if isinstance(f, Expr) else _core.number(f, self.u.context)
+
+    def canonical(self, f) -> Expr:
+        return self._core.canonical(self._e(f))
+
+    def shift(self, f, delta) -> Expr:
+        """F(u + delta) in canonical form (delta a Gaussian rational)."""
+        return self._core.shift(self._e(f), self._e(delta))
+
+    def product(self, f, g) -> Expr:
+        return self._core.product(self._e(f), self._e(g))
+
+    def diff(self, f) -> Expr:
+        return self._core.diff(self._e(f))
+
+    def Sigma(self, f) -> Expr:
+        """Σ[F]: Σ[F](u) - Σ[F](u + I) = F(u) (zero-mode convention above)."""
+        return self._core.sigma(self._e(f))
+
+    sigma = Sigma
+
+    def terms(self, f):
+        """[(coefficient, [(shift, word), ...]), ...] of the canonical form."""
+        return [(c, [(s, tuple(w)) for s, w in fs]) for c, fs in self._core.terms(self._e(f))]
+
+    def summary(self, f) -> dict:
+        t = self.terms(f)
+        words = {w for _, fs in t for _, w in fs}
+        return {
+            "terms": len(t),
+            "words": len(words),
+            "max_weight": max((sum(w) for w in words), default=0),
+            "max_depth": max((len(w) for w in words), default=0),
+            "shift_classes": sorted({str(s) for _, fs in t for s, _ in fs}),
+        }
+
+    def large_u(self, f, order=10):
+        """Asymptotic series at u -> oo through u^-order (Euler–Maclaurin, cached per word)."""
+        return series(self._e(f), self.u, oo, order)
+
+    def small_u(self, f, order=4, at=0):
+        """Laurent series at u = at (a lattice point i m gives multiple zeta values)."""
+        return series(self._e(f), self.u, at, order)
+
+    def check_numeric(self, lhs, rhs=0, points: int = 3, digits: int = 30, seed: int = 1) -> float:
+        """Largest |lhs - rhs| at random complex points (relative to the size of lhs)."""
+        rng = random.Random(seed)
+        worst = 0.0
+        d = self._e(lhs) - self._e(rhs)
+        for _ in range(points):
+            x = rational(rng.randint(-20, 20), 7) + rational(rng.randint(1, 30), 11) * I
+            a = evaluate(substitute(d, {self.u: x}), backend="arb", digits=digits)
+            b = evaluate(substitute(self._e(lhs), {self.u: x}), backend="arb", digits=digits)
+            mag = lambda z: (float(z.real) ** 2 + float(z.imag) ** 2) ** 0.5
+            worst = max(worst, mag(a) / max(1.0, mag(b)))
+        return worst

@@ -159,6 +159,27 @@ Series print in FacetIR as terms in ascending powers of t followed by `O(t^end)`
 - Errors give a `WolfSymb::err` message and `$Failed`.
 - `mathematica/TestBridge.wl` holds the bridge tests.
 
+### η-functions and multiple zeta values (ETA-1)
+
+- **Heads.** `eta(u, s1, ..., sk)` is a variadic head. It means η_{s₁…s_k}(u) = Σ_{n₁>…>n_k≥0} ∏ⱼ (u + i nⱼ)^(−sⱼ) (working convention C1).
+- **Multiple zeta values.** `zeta(s1, ..., sk)` with k ≥ 2 is ζ_{s₁…s_k} = Σ_{n₁>…>n_k≥1} ∏ⱼ nⱼ^(−sⱼ). It is stored as the variadic head `mzv` and printed as `zeta(...)`; in Mathematica syntax it is written `MZV[s1, ..., sk]`.
+- **L0 rules.**
+  - `eta(u)` = 1 and `zeta(s)` with one argument is the Riemann zeta function.
+  - `eta(I, w)` = I^(−|w|) ζ_w, for every word w not starting with 1.
+- **Derivatives.** `diff` uses ∂η_w = −Σⱼ sⱼ η_{w+eⱼ}, in both forward and reverse mode.
+- **Series.**
+  - At a → ∞, an η-word expands asymptotically: the exact Euler–Maclaurin coefficients are computed once per word and cached.
+  - At the poles a → −i n, the shift relation is applied first.
+  - Elsewhere the series is a Taylor expansion. At a = i m (m ≥ 1) its coefficients are ℚ(i)-combinations of multiple zeta values.
+- **Numerics.** `evaluate(..., backend="arb")` evaluates η and MZVs.
+  - Depth-1 words use the Hurwitz zeta function (rigorous).
+  - Deeper words are shifted to a large argument and summed from the exact asymptotic series, with the last term as the error estimate. This is strong evidence, not a rigorous bound.
+- **The algebra.** `wolfsymb.eta.EtaAlgebra(u)` provides `canonical`, `shift`, `product`, `diff`, `Sigma`, `large_u`, `small_u`, `summary` and `check_numeric`.
+  - **Canonical form.** Every shift is reduced to its class base point Re c + i·frac(Im c) through the shift relation η_w(v) − η_w(v+i) = v^(−s_k) η_{w′}(v+i). Products within a class are linearised by the quasi-shuffle product. Coefficients are canonical rational functions.
+  - **Σ.** Σ[F](u) − Σ[F](u+i) = F(u), computed in closed form: Bernoulli polynomials, η-words for poles and summation by parts. The zero-mode convention is that the purely rational part of the result has no constant term at u = ∞. Poles must lie on the lattice of the word's shift class, and products of words from different classes are not summed.
+  - **Divergent words** (first index 1) are formal symbols that obey the shift relation, the derivative and the quasi-shuffle product, with log N dropped, so η_1(u) = i ψ(−iu). Their asymptotic expansions and values at u = i are not provided.
+- **Pending.** These conventions are pending confirmation against the Mathematica prototype.
+
 ## 6. Syntax
 
 WolfSymb has no syntax of its own. Text is **FacetIR** ([github.com/vanbaalon/facet-ir](https://github.com/vanbaalon/facet-ir)). Readers and printers cover its Surface, Strict, Core and Object projections; LaTeX is output only. The mapping:

@@ -15,6 +15,8 @@
 #include "core/deadline.hpp"
 #include "series/series.hpp"
 
+#include "eta/eta.hpp"
+
 #include "series/fast.hpp"
 
 #include <algorithm>
@@ -1192,6 +1194,30 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                 break;
         }
     }
+    if (h->name == "eta" && h->arity < 0 && !h->is_derivative()) {
+        // eta(a, s1, ..., sk) (ETA-1): asymptotic series at a -> oo, the shift
+        // relation at the poles a -> -i n, Taylor coefficients elsewhere.
+        EtaWord w = eta_indices(e, 1);
+        for (size_t i = 1; i < cn.args.size(); ++i)
+            if (depends(cn.args[i])) throw UnsupportedDomainError("series: eta indices must be constants");
+        NodeP a = build(cn.args[0]);
+        Context* c = ctx;
+        if (infinite(a)) {
+            NodeP inv = inverse(a);
+            eta_asymptotic(w, 1);  // rejects divergent words up front
+            return compose(inv, [c, w](long k) { return number(c, eta_asymptotic(w, k + 1)[k]); });
+        }
+        Expr a0 = r.to_expr(regular_constant(a, "eta"));
+        if (is_number(a0) && fmpq_is_zero(num_of(a0).re()) && fmpz_is_one(fmpq_denref(num_of(a0).im())) &&
+            fmpz_sgn(fmpq_numref(num_of(a0).im())) <= 0) {
+            // eta_w(a) = eta_w(a + i) + a^(-s_k) eta_{w'}(a + i)
+            Expr ai = add(cn.args[0], imaginary_unit(ctx));
+            EtaWord wp(w.begin(), w.end() - 1);
+            return build(add(eta_call(ai, w), mul(pow_si(cn.args[0], -w.back()), eta_call(ai, wp))));
+        }
+        return compose(a, [c, w, a0](long k) { return eta_taylor_coeff(c, w, a0, k); });
+    }
+    if (h->arity < 0) throw UnsupportedDomainError("series: unsupported function '" + h->name + "'");
     // User functions and derivative heads: Taylor expansion in the one
     // argument that depends on the variable.
     int dep_arg = -1;

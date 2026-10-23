@@ -490,6 +490,30 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
                          std::to_string(args.size()));
     for (auto& a : args)
         if (a.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use import_");
+    if (head->arity < 0 && head->name != "ncmul") {
+        // eta(u, s1, ..., sk) and mzv(s1, ..., sk): eta(u) = 1, mzv(s) = zeta(s),
+        // eta(I, s...) = I^(-|s|) zeta(s...) (ETA-1 §1; indices are positive integers).
+        if (args.empty()) throw ArityError("'" + head->name + "' needs at least one argument");
+        bool indices = true;
+        long weight = 0;
+        for (size_t i = head->name == "eta" ? 1 : 0; i < args.size(); ++i) {
+            const Expr& s = args[i];
+            if (!is_integer_number(s) || !num_of(s).fits_si() || num_of(s).get_si() < 1) { indices = false; break; }
+            weight += num_of(s).get_si();
+        }
+        if (head->name == "eta") {
+            if (args.size() == 1) return ctx->one();
+            // (Words starting with 1 diverge; their regularised values are not zeta values.)
+            if (indices && !is_one(args[1]) && is_number(args[0]) && num_of(args[0]) == Num::imaginary_unit()) {
+                std::vector<Expr> w(args.begin() + 1, args.end());
+                Expr z = w.size() == 1 ? call(ctx->builtin(Builtin::Zeta), w, ctx) : call(ctx->function("mzv", -1), w, ctx);
+                return mul(pow_si(imaginary_unit(ctx), -weight), z);
+            }
+        } else if (args.size() == 1) {
+            return call(ctx->builtin(Builtin::Zeta), args, ctx);
+        }
+        return raw_call(ctx, head, args);
+    }
     if (head->arity < 0) {
         // ncmul (noncommutative product): flatten nested products and pull
         // numeric factors out; the order of the other factors is kept.

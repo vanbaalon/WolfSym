@@ -161,7 +161,27 @@ asinh = _builtin("asinh")
 acosh = _builtin("acosh")
 atanh = _builtin("atanh")
 gamma = _builtin("Gamma")  # FacetIR head Gamma(x); `gamma` stays free as a symbol name
-zeta = _builtin("zeta")
+_zeta1 = _builtin("zeta")
+
+
+def zeta(*s):
+    """zeta(s): the Riemann zeta function; zeta(s1, ..., sk) with k >= 2: the
+    multiple zeta value sum_{n1 > ... > nk >= 1} prod_j n_j^(-s_j)."""
+    if len(s) == 1:
+        return _zeta1(s[0])
+    if not s:
+        raise TypeError("zeta needs at least one argument")
+    ctx = next((a.context for a in s if isinstance(a, Expr)), None)
+    args = [_as_expr(a, ctx) for a in s]
+    return _core.function("mzv", -1, args[0].context)(*args)
+
+
+def eta(x, *s):
+    """eta(u, s1, ..., sk): the eta function sum_{n1 > ... > nk >= 0} prod_j (u + i n_j)^(-s_j)
+    (ETA-1, working convention C1); eta(u) = 1. See wolfsymb.eta for the algebra."""
+    x = _as_expr(x)
+    args = [x] + [_as_expr(a, x.context) for a in s]
+    return _core.function("eta", -1, x.context)(*args)
 
 
 def polygamma(n, x):

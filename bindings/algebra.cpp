@@ -15,6 +15,7 @@
 #include "algebra/quotient.hpp"
 #include "linear/solve.hpp"
 #include "codegen/codegen.hpp"
+#include "eta/eta.hpp"
 #include "poly/modular.hpp"
 #include "series/series.hpp"
 
@@ -343,4 +344,45 @@ void bind_algebra(nb::module_& m) {
         })
         .def("__len__", [](const NCElement& a) { return a.t.size(); })
         .def("commutator", bin([](const NCAlgebra& A, const Terms& x, const Terms& y) { return A.commutator(x, y); }));
+
+    // ---------------------------------------------------------------- η-functions (ETA-1)
+    nb::class_<EtaAlgebra>(m, "EtaAlgebra")
+        .def(nb::init<Expr>(), nb::arg("variable"))
+        .def_prop_ro("variable", &EtaAlgebra::var)
+        .def("canonical", [](const EtaAlgebra& E, const Expr& e) { return E.to_expr(E.from_expr(e)); }, Release())
+        .def("shift", [](const EtaAlgebra& E, const Expr& e, const Expr& d) { return E.to_expr(E.shift(E.from_expr(e), d)); },
+             Release())
+        .def("product", [](const EtaAlgebra& E, const Expr& a, const Expr& b) {
+                 return E.to_expr(E.mul(E.from_expr(a), E.from_expr(b)));
+             }, Release())
+        .def("diff", [](const EtaAlgebra& E, const Expr& e) { return E.to_expr(E.diff(E.from_expr(e))); }, Release())
+        .def("sigma", [](const EtaAlgebra& E, const Expr& e) { return E.to_expr(E.sigma(E.from_expr(e))); }, Release())
+        .def("terms", [](const EtaAlgebra& E, const Expr& e) {
+            EtaAlgebra::Element f;
+            {
+                nb::gil_scoped_release release;
+                f = E.from_expr(e);
+            }
+            nb::list out;
+            for (auto& [mono, c] : f) {
+                nb::list fs;
+                for (auto& [base, w] : mono) fs.append(nb::make_tuple(base, w));
+                out.append(nb::make_tuple(c, fs));
+            }
+            return out;
+        });
+    m.def("eta_stuffle", [](const std::vector<int>& a, const std::vector<int>& b) { return stuffle(a, b); });
+    m.def("eta_asymptotic", [](const std::vector<int>& w, long count, Context* ctx) {
+        std::vector<Num> c;
+        {
+            nb::gil_scoped_release release;
+            c = eta_asymptotic(w, count);
+        }
+        std::vector<Expr> out;
+        for (auto& v : c) out.push_back(number(ctx, v));
+        return out;
+    });
+    m.def("eta_value_at_lattice", [](const std::vector<int>& w, long n, Context* ctx) {
+        return eta_value_at_lattice(ctx, w, n);
+    });
 }

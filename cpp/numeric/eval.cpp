@@ -7,6 +7,7 @@
 #include <cmath>
 #include <deque>
 
+#include "eta/eta.hpp"
 #include "expr/ops.hpp"
 
 namespace wolfsymb {
@@ -80,6 +81,20 @@ private:
             }
             case Kind::Call: {
                 auto& c = as<CallNode>(n);
+                if (!c.head->is_derivative() && c.head->arity < 0 && (c.head->name == "eta" || c.head->name == "mzv")) {
+                    if (c.head->name == "eta") {
+                        eta_acb(r, eta_indices(n, 1), at(c.args[0]), prec_);
+                    } else {  // ζ_w = i^|w| η_w(i)
+                        EtaWord w = eta_indices(n, 0);
+                        acb_t i;
+                        acb_init(i);
+                        acb_onei(i);
+                        eta_acb(r, w, i, prec_);
+                        for (long k = 0; k < eta_weight(w) % 4; ++k) acb_mul_onei(r, r);
+                        acb_clear(i);
+                    }
+                    return;
+                }
                 if (c.head->is_derivative() || c.head->builtin == Builtin::None)
                     throw UnsupportedDomainError("evaluate: no numerical value for '" + c.head->name + "'");
                 const acb_struct* x = at(c.args[0]);

@@ -79,6 +79,21 @@ algebra(["S"], ore={"S": (u, I)}, coefficients=R)     # coefficients modulo a qu
 
 Built-in families: `weyl_algebra`, `lie_algebra`, `clifford_algebra`, `grassmann_algebra`, `q_commuting_algebra`, `q_oscillator`, `shift_algebra`, `differential_algebra`, `virasoro_algebra`.
 
+## η-functions (weak-coupling QSC)
+
+```python
+from wolfsymb import symbol, I, eta, zeta, EtaAlgebra
+u = symbol("u")
+E = EtaAlgebra(u)
+E.canonical(eta(u, 2) * eta(u, 3))       # eta(u, 2, 3) + eta(u, 3, 2) + eta(u, 5)
+E.canonical(eta(u + I, 2, 1))            # integer shifts removed
+E.Sigma(u**2 * eta(u, 3))                # inverse of F(u) - F(u + I), closed form
+E.large_u(eta(u, 2, 1), order=20)        # asymptotic series in 1/u
+E.small_u(eta(u, 3, 2), order=4)         # Laurent series with zeta(3), zeta(3, 2), ...
+eta(I, 3, 2)                             # -I*zeta(3, 2)
+evaluate(zeta(5, 3), backend="arb", digits=50)
+```
+
 ## Numerics and code generation
 
 ```python

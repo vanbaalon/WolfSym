@@ -108,6 +108,21 @@ Expr canonical(const Expr& e) {
 namespace {
 
 // Partial derivative of a built-in head with respect to argument k.
+// Partial derivatives of the variadic heads eta(u, s1, ..., sk) and mzv(s...):
+// d eta_w(u)/du = -sum_j s_j eta_{w + e_j}(u) (ETA-1 §1); the indices are constants.
+Expr variadic_partial(const CallNode& c, size_t k, Context* ctx) {
+    if (c.head->name != "eta" || k != 0)
+        throw UnsupportedDomainError("diff: the indices of '" + std::string(c.head->name == "mzv" ? "zeta" : c.head->name) +
+                                     "' are integer constants");
+    std::vector<Expr> parts;
+    for (size_t j = 1; j < c.args.size(); ++j) {
+        std::vector<Expr> a = c.args;
+        a[j] = add(a[j], ctx->one());
+        parts.push_back(mul(neg(c.args[j]), call(c.head, a, ctx)));
+    }
+    return add(ctx, parts);
+}
+
 Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
     const Expr& x = c.args[0];
     auto B = [&](Builtin b, const Expr& a) { return call(ctx->builtin(b), {a}, ctx); };
@@ -228,7 +243,7 @@ private:
             case Kind::Call: {
                 auto& c = as<CallNode>(n);
                 std::vector<Expr> parts;
-                if (c.head->arity < 0) {
+                if (c.head->arity < 0 && c.head->name == "ncmul") {
                     // Ordered (noncommutative) product rule: replace one factor at a time.
                     for (size_t k = 0; k < c.args.size(); ++k) {
                         if (!dep(c.args[k])) continue;
@@ -241,7 +256,9 @@ private:
                 for (size_t k = 0; k < c.args.size(); ++k) {
                     if (!dep(c.args[k])) continue;
                     Expr partial;
-                    if (c.head->builtin != Builtin::None && !c.head->is_derivative()) {
+                    if (c.head->arity < 0) {
+                        partial = variadic_partial(c, k, ctx_);
+                    } else if (c.head->builtin != Builtin::None && !c.head->is_derivative()) {
                         partial = builtin_partial(c, k, ctx_);
                     } else {
                         std::vector<int> orders(c.args.size(), 0);
@@ -319,7 +336,7 @@ std::vector<Expr> gradient(const Expr& f, const std::vector<Expr>& vars) {
             }
             case Kind::Call: {
                 auto& c = as<CallNode>(n);
-                if (c.head->arity < 0) {  // ncmul: the forward rule keeps the order
+                if (c.head->arity < 0 && c.head->name == "ncmul") {  // the forward rule keeps the order
                     for (size_t k = 0; k < c.args.size(); ++k)
                         if (dep[c.args[k]])
                             throw UnsupportedDomainError("gradient: noncommutative products need diff");
@@ -328,7 +345,9 @@ std::vector<Expr> gradient(const Expr& f, const std::vector<Expr>& vars) {
                 for (size_t k = 0; k < c.args.size(); ++k) {
                     if (!dep[c.args[k]]) continue;
                     Expr partial;
-                    if (c.head->builtin != Builtin::None && !c.head->is_derivative()) {
+                    if (c.head->arity < 0) {
+                        partial = variadic_partial(c, k, ctx);
+                    } else if (c.head->builtin != Builtin::None && !c.head->is_derivative()) {
                         partial = builtin_partial(c, k, ctx);
                     } else {
                         std::vector<int> orders(c.args.size(), 0);

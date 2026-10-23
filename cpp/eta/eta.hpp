@@ -1,0 +1,119 @@
+// The η-function engine (ETA-1, working convention C1):
+//
+//   η_{s1..sk}(u) = sum_{n1 > n2 > ... > nk >= 0} prod_j (u + i n_j)^(-s_j),   η_() = 1,
+//
+// written eta(u, s1, ..., sk) in expressions; multiple zeta values
+// ζ_{s1..sk} = sum_{n1 > ... > nk >= 1} prod_j n_j^(-s_j) are mzv(s1, ..., sk)
+// (printed zeta(s1, ..., sk)).
+//
+// An element is a finite sum  R(u) * prod_c η_{w_c}(u + c)  with R a canonical
+// rational function (together) and at most one word per shift class: a shift
+// c is reduced to its base point Re c + i frac(Im c), and the integer part
+// is removed with the shift relation
+//   η_w(v) - η_w(v + i) = v^(-s_k) η_{w'}(v + i)   (w' = w without its last letter).
+// Products within a class are linearised by the quasi-shuffle (stuffle)
+// product; products across classes stay products.
+//
+// Declared conventions (to be pinned against the Mathematica prototype):
+//  - index order as above (s1 outermost);
+//  - Σ[F](u) - Σ[F](u + i) = F(u), with the zero-mode fixed by "the purely
+//    rational part of the result has no constant term at u = oo";
+//  - words starting with 1 diverge; they are kept as formal symbols that obey
+//    the shift relation, the derivative and the stuffle product (the
+//    regularisation that drops log N from the truncated sums, which gives
+//    η_1(u) = i ψ(-iu)); their large-u expansions and values at u = i are not
+//    provided.
+#pragma once
+
+#include <map>
+#include <mutex>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <flint/acb.h>
+
+#include "expr/expr.hpp"
+#include "num/num.hpp"
+
+namespace wolfsymb {
+
+using EtaWord = std::vector<int>;
+
+// ---------------------------------------------------------------- words
+
+std::vector<std::pair<EtaWord, long>> stuffle(const EtaWord& a, const EtaWord& b);
+long eta_weight(const EtaWord& w);
+// Indices of an eta(...) or mzv(...) call (throws unless positive integers).
+EtaWord eta_indices(const Expr& call, size_t first);
+Expr eta_call(const Expr& arg, const EtaWord& w);  // eta(arg, w...), 1 for the empty word
+// ζ_w: zeta(s) for depth 1, mzv(s...) otherwise (1 for the empty word).
+Expr mzv_expr(Context* ctx, const EtaWord& w);
+
+// Asymptotic expansion at v -> oo: η_w(v) = sum_k e_k v^(-k), k < count
+// (exact, cached per word; convergent words only).
+std::vector<Num> eta_asymptotic(const EtaWord& w, long count);
+// Taylor coefficient (1/n!) d^n η_w / du^n at the point a0 (an expression):
+// MZVs when a0 = i m with m >= 1, eta(a0, ...) calls otherwise.
+Expr eta_taylor_coeff(Context* ctx, const EtaWord& w, const Expr& a0, long n);
+// η_w(i m) for m >= 1 in multiple zeta values (convergent words).
+Expr eta_value_at_lattice(Context* ctx, const EtaWord& w, long m);
+
+// Numerical value of η_w(u) (convergent words). Depth 1 uses the Hurwitz zeta
+// function (rigorous); deeper words shift to a large argument and sum the
+// exact asymptotic series, whose truncation error is estimated by the last
+// term (strong evidence, not a rigorous bound; ETA-1 §4).
+void eta_acb(acb_t out, const EtaWord& w, const acb_t u, slong prec);
+
+// ---------------------------------------------------------------- the algebra
+
+class EtaAlgebra {
+public:
+    explicit EtaAlgebra(Expr var);
+
+    using Factor = std::pair<Expr, EtaWord>;  // (base shift, nonempty word)
+    using Mono = std::vector<Factor>;         // sorted by shift, one factor per class
+    struct MonoLess {
+        bool operator()(const Mono& a, const Mono& b) const;
+    };
+    using Element = std::map<Mono, Expr, MonoLess>;  // nonzero canonical coefficients
+
+    Context* ctx() const { return ctx_; }
+    const Expr& var() const { return u_; }
+
+    // Conversion: sums, products, nonnegative integer powers of coefficients
+    // (anything free of eta) and eta(u + c, s...) calls with numeric c.
+    Element from_expr(const Expr& e) const;
+    Expr to_expr(const Element& f) const;
+
+    Element scalar(const Expr& c) const;
+    Element eta(const EtaWord& w, const Expr& shift) const;  // η_w(u + shift), canonical
+
+    Element add(const Element& a, const Element& b) const;
+    Element scale(const Expr& c, const Element& a) const;
+    Element mul(const Element& a, const Element& b) const;
+    Element shift(const Element& f, const Expr& delta) const;  // F(u + delta), delta a Gaussian rational
+    Element diff(const Element& f) const;
+    Element sigma(const Element& f) const;
+
+private:
+    Expr coeff(const Expr& e) const;  // canonical form of a coefficient
+    void accumulate(Element& out, const Mono& m, const Expr& c) const;
+    std::pair<Expr, long> base_point(const Expr& c) const;          // c = base + i m
+    Element shift_word(const Expr& base, const EtaWord& w, long m) const;  // η_w(u + base + i m) at base
+    Element sigma0(const Expr& r, const EtaWord& w) const;  // Σ[r(u) η_w(u)], class 0
+    Element sigma_rational(const Expr& r) const;
+    Expr bernoulli_sigma(const Expr& p) const;              // Σ of a polynomial in u
+    struct Poles {
+        Expr poly;                                           // polynomial part
+        std::vector<std::pair<Expr, std::vector<Expr>>> at;  // pole a -> coefficients of (u - a)^-1, ^-2, ...
+    };
+    Poles partial_fractions(const Expr& r) const;
+
+    Context* ctx_;
+    Expr u_;
+    mutable std::mutex mu_;
+    mutable std::map<std::tuple<std::string, EtaWord, long>, Element> shift_cache_;
+};
+
+}  // namespace wolfsymb
