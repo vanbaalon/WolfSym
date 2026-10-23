@@ -65,6 +65,8 @@ struct NCFailure {
     Terms first, second;  // two different normal forms of `word`
 };
 
+class QuotientRing;
+
 struct ConfluenceReport {
     bool confluent = true;
     long checked = 0;                // critical words examined
@@ -110,6 +112,9 @@ public:
     // (shift may be empty: identity) and delta = d/dvar when `derivation`.
     void set_ore(int family, Expr var, Expr shift, bool derivation);
     bool has_ore() const { return !ore_.empty(); }
+    // Coefficients reduced modulo a commutative quotient ring (for example
+    // Zhukovsky variables as coefficients of shift operators).
+    void set_coefficient_ring(std::shared_ptr<const class QuotientRing> ring);
 
     // Bounded confluence check, optionally with completion (adds word rules).
     ConfluenceReport check_confluence(int max_degree, long label_range, bool complete, int max_new_rules);
@@ -207,6 +212,7 @@ private:
     std::map<std::pair<int, int>, std::vector<Exchange>> exchanges_;  // first matching wins
     mutable std::unordered_map<uint64_t, std::optional<Terms>> exchange_cache_;
     std::unordered_map<int, Ore> ore_;
+    std::shared_ptr<const class QuotientRing> coeff_ring_;
 
     // Aho-Corasick automaton over word-rule left-hand sides.
     struct ACNode {

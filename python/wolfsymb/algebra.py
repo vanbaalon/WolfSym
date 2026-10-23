@@ -205,10 +205,12 @@ class Algebra:
 
     def __init__(self, generators, relations=(), ore: Mapping | None = None, characteristic: int = 0,
                  complete: bool = False, max_degree: int = 6, label_range: int = 3, max_new_rules: int = 50,
-                 dialect: str | None = None):
+                 dialect: str | None = None, coefficients: "QuotientRing | None" = None):
         fams = [_family(g) for g in generators]
         self._alg = _core.nc_algebra(fams, characteristic, None)
         self.families = tuple(fams)
+        if coefficients is not None:
+            self._alg.set_coefficient_ring(coefficients._ring)
         for name, spec in (ore or {}).items():
             self._set_ore(name, spec)
         d = dialect or _dialect()
@@ -284,7 +286,7 @@ class Algebra:
 
 def algebra(generators, relations=(), ore: Mapping | None = None, characteristic: int = 0,
             complete: bool = False, max_degree: int = 6, label_range: int = 3,
-            max_new_rules: int = 50, dialect: str | None = None) -> Algebra:
+            max_new_rules: int = 50, dialect: str | None = None, coefficients=None) -> Algebra:
     """A noncommutative algebra.
 
     ``generators`` lists names in their order (earlier generators come first
@@ -299,9 +301,11 @@ def algebra(generators, relations=(), ore: Mapping | None = None, characteristic
     ``ore={"S": ("u", I)}`` makes S a shift, S*f(u) = f(u + I)*S;
     ``ore={"D": ("x", "derivation")}`` makes D*f(x) = f(x)*D + f'(x).
     ``complete=True`` runs a bounded Knuth-Bendix completion.
+    ``coefficients=R`` reduces coefficients in the quotient ring R (for
+    example Zhukovsky variables as coefficients of shift operators).
     """
     return Algebra(generators, relations, ore, characteristic, complete, max_degree, label_range,
-                   max_new_rules, dialect)
+                   max_new_rules, dialect, coefficients)
 
 
 def commutator(a: NCElement, b: NCElement) -> NCElement:

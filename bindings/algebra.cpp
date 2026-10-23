@@ -210,6 +210,8 @@ void bind_algebra(nb::module_& m) {
                  A.set_ore(f, var, shift ? *shift : Expr(), derivation);
              },
              nb::arg("name"), nb::arg("var"), nb::arg("shift").none(), nb::arg("derivation"))
+        .def("set_coefficient_ring",
+             [](NCAlgebra& A, const QuotientRing& R) { A.set_coefficient_ring(std::make_shared<QuotientRing>(R)); })
         .def("check_confluence",
              [](NCAlgebra& A, int max_degree, long label_range, bool complete, int max_new_rules) {
                  ConfluenceReport r;

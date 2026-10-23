@@ -10,6 +10,7 @@
 #include "core/threads.hpp"
 
 #include "core/deadline.hpp"
+#include "algebra/quotient.hpp"
 #include "expr/ops.hpp"
 #include "io/lower.hpp"
 #include "poly/poly.hpp"
@@ -182,7 +183,7 @@ Coef NCAlgebra::reduce_mod(const Num& n) const {
 Coef NCAlgebra::coef(const Expr& e) const {
     if (is_number(e)) return reduce_mod(num_of(e));
     if (p_) throw UnsupportedDomainError("algebra: symbolic coefficients need characteristic 0");
-    Expr t = together(e);
+    Expr t = coeff_ring_ ? coeff_ring_->reduce(e) : together(e);
     if (is_number(t)) return Coef(num_of(t));
     Coef c;
     c.expr = t;
@@ -424,7 +425,14 @@ void NCAlgebra::set_ore(int family, Expr var, Expr shift, bool derivation) {
     if (family < 0 || family >= (int)families_.size()) throw UnsupportedDomainError("algebra: unknown generator");
     if (var.kind() != Kind::Symbol) throw UnsupportedDomainError("algebra: the Ore variable must be a symbol");
     if (p_) throw UnsupportedDomainError("algebra: Ore generators need characteristic 0");
+    if (derivation && shift && !is_zero(shift))
+        throw UnsupportedDomainError("algebra: d/dvar is not a derivation twisted by a shift of the same variable");
     ore_[family] = Ore{var, shift, derivation};
+}
+
+void NCAlgebra::set_coefficient_ring(std::shared_ptr<const QuotientRing> ring) {
+    if (p_) throw UnsupportedDomainError("algebra: quotient-ring coefficients need characteristic 0");
+    coeff_ring_ = std::move(ring);
 }
 
 Terms NCAlgebra::instantiate(const TElem& t, const ExprMap<Expr>& binding) const {
@@ -1075,6 +1083,42 @@ ConfluenceReport NCAlgebra::check_confluence(int max_degree, long label_range, b
             rep.complete = false;
             // One more pass to report what remains.
             complete = false;
+        }
+    }
+    // Ore data must be compatible with the rules: lhs * c and rhs * c agree
+    // for test coefficients c in each Ore variable.
+    if (!ore_.empty()) {
+        std::vector<Coef> tests;
+        ExprSet vars;
+        for (auto& [f, o] : ore_) vars.insert(o.var);
+        for (const Expr& v : vars)
+            for (const Expr& c : {v, pow_si(v, 2), wolfsymb::pow(wolfsymb::add(v, ctx_->one()), ctx_->minus_one())})
+                tests.push_back(coef(c));
+        auto has_ore_letter = [&](const Word& w) {
+            for (uint32_t x : w)
+                if (ore_.count(family_of(x))) return true;
+            return false;
+        };
+        std::vector<std::pair<Word, Terms>> rules_to_check;
+        for (const auto& r : rules_)
+            if (has_ore_letter(r.lhs)) rules_to_check.emplace_back(r.lhs, r.rhs);
+        for (uint32_t x : test)
+            for (uint32_t y : test)
+                if (const Terms* rhs = exchange_rhs(x, y))
+                    if (has_ore_letter(Word{x, y})) rules_to_check.emplace_back(Word{x, y}, *rhs);
+        for (const auto& [lhs, rhs] : rules_to_check) {
+            check_deadline();
+            for (const Coef& c : tests) {
+                ++rep.checked;
+                Terms a = reduce(free_mul(Terms{{lhs, Coef(Num(1))}}, Terms{{Word{}, c}}));
+                Terms b = reduce(free_mul(rhs, Terms{{Word{}, c}}));
+                Terms d = add(a, neg(b));
+                if (!d.empty()) {
+                    rep.confluent = false;
+                    if (rep.failures.size() < 20) rep.failures.push_back(NCFailure{lhs, a, b});
+                    break;
+                }
+            }
         }
     }
     return rep;

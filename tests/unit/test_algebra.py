@@ -203,3 +203,17 @@ def test_newton_puiseux_branches():
     R3 = ws.quotient_ring([x], [ws.expand((x - u) ** 3) - 1 / u])
     b3 = R3.branch(x, u, leading=u + u ** ws.rational(-1, 3), order=2)
     assert b3.coefficient(-1) == 1
+
+
+def test_ore_consistency_and_quotient_coefficients():
+    u, g, xp = ws.symbols("u g xp")
+    good = ws.algebra(["S", "D"], ["D*S = S*D"], ore={"S": ("u", I), "D": ("u", "derivation")})
+    assert good.check_confluence()["confluent"]
+    bad = ws.algebra(["S", "D"], ["D*S = 2*S*D"], ore={"S": ("u", I), "D": ("u", "derivation")})
+    assert not bad.check_confluence()["confluent"]
+    with pytest.raises(UnsupportedDomainError):
+        ws.algebra(["D"], ore={"D": ("u", "derivation")})._alg.set_ore("D", u, I, True)
+    R = ws.quotient_ring([xp], [g * xp**2 - (u + I / 2) * xp + g])
+    C = ws.algebra(["S"], ore={"S": (u, I)}, coefficients=R)
+    assert C(xp + 1 / xp) == C((u + I / 2) / g)
+    assert C.S * u == (u + I) * C.S
