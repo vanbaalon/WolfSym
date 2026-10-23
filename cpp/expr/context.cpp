@@ -58,7 +58,7 @@ Expr::~Expr() {
 
 void check_same_context(const Expr& a, const Expr& b) {
     if (a.ctx() != b.ctx())
-        throw ContextMismatchError("expressions from different contexts cannot be combined; use import_");
+        throw ContextMismatchError("expressions from different contexts cannot be combined; use wolfsymb.import_");
 }
 
 // ---------------------------------------------------------------- builtins
@@ -321,6 +321,8 @@ const Head* Context::function(const std::string& name, int arity) {
         return builtin(b);
     }
     validate_name(name, "function");
+    if (name == "I" || name == "pi" || name == "inf" || name == "EulerGamma")  // protected names (FacetIR)
+        throw DeclarationConflictError("'" + name + "' is a protected name");
     // Variadic heads: the noncommutative product, eta(u, s1, ..., sk), the
     // multiple zeta value mzv(s1, ..., sk) (written zeta(s1, ..., sk)), the
     // harmonic polylogarithm hpl(x, m1, ..., mk) and Goncharov's mpl(y, a1, ..., an).

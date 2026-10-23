@@ -448,7 +448,8 @@ def solve_linear(equations, unknowns, method: str = "auto", modulus: int | None 
     ``method``: ``"auto"``, ``"modular"`` (numeric coefficients: elimination
     modulo primes, CRT and rational reconstruction), ``"interpolation"`` (one
     parameter: modular evaluation and rational interpolation) or
-    ``"elimination"`` (exact fraction-free elimination). Every solution is
+    ``"elimination"`` (exact Gauss-Jordan elimination with canonical rational
+    entries), ``"dixon"`` (p-adic lifting, square numeric systems). Every solution is
     checked exactly before it is returned. ``modulus=p`` solves over F_p.
     """
     eqs = []

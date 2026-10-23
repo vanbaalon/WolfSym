@@ -34,6 +34,7 @@ interchange with SymPy and FORM.
 - [`Context`](Context-class.md) — the class of contexts: immutable settings that every expression belongs to.
 - [`context`](context.md) — the immutable context with these conventions (characteristic 0).
 - [`default_context`](default_context.md) — the context used when no context is given.
+- [`import_`](import_.md) — the same expression in another context (symbols, functions and constants are re-created there).
 
 ## Text, Mathematica, LaTeX and serialisation
 
@@ -80,7 +81,7 @@ interchange with SymPy and FORM.
 - [`budget`](budget.md) — an immutable `Budget` (None means unlimited).
 - [`Budget`](Budget-class.md) — an immutable resource budget for one operation.
 - [`time_limit`](time_limit.md) — kernel calls in the block raise `TimeBudgetExceeded` once `seconds` have passed.
-- [`interrupt_all`](interrupt_all.md) — makes every kernel operation running under a time limit, in any thread, stop at its next check.
+- [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.
 - [`set_threads`](set_threads.md) — the number of worker threads used by the parallel kernels (1 ≤ n ≤ 1024).
 - [`get_threads`](get_threads.md) — the current number of worker threads.
 - [`capabilities`](capabilities.md) — a dict describing what the installed version implements (feature detection).

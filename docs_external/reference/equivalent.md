@@ -123,7 +123,7 @@ The difference is exactly 1, but the witness search needs both sides to become n
 equivalent(sin(x) + 1, sin(x), evidence=True)['value']
 ```
 ```text
-= Unknown
+= False
 ```
 
 ## Algorithms and credits

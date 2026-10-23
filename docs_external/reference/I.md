@@ -84,7 +84,7 @@ I.kind, I.is_number()
 symbol('x', context=context(a='1')) * I
 ```
 ```text
-! ContextMismatchError: expressions from different contexts cannot be combined; use import_
+! ContextMismatchError: expressions from different contexts cannot be combined; use wolfsymb.import_
 ```
 
 ```python

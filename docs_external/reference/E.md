@@ -67,14 +67,14 @@ parse('E') == E, parse('exp(1)') == E
 = (False, True)
 ```
 
-log(E) is not reduced to 1 in v0.1:
+log(exp(r)) = r for real rational r:
 
 
 ```python
-log(E)
+log(E), log(E**3)
 ```
 ```text
-= 1
+= (1, 3)
 ```
 
 ## Related functions

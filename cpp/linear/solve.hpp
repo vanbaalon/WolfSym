@@ -8,7 +8,7 @@
 //    and rational reconstruction, then an exact check of every equation.
 //  - One parameter: evaluation at random points modulo primes, univariate
 //    rational interpolation, CRT and rational reconstruction, checked
-//    exactly. Several parameters: exact fraction-free elimination over
+//    exactly. Several parameters: exact Gauss-Jordan elimination (entries in canonical form) over
 //    Q(i)(parameters).
 #pragma once
 
@@ -31,7 +31,7 @@ struct LinearSolution {
 
 // method: "auto" (default), "modular" (numeric coefficients), "interpolation"
 // (parameters, modular evaluation and reconstruction) or "elimination"
-// (exact fraction-free elimination over the coefficient field).
+// (exact Gauss-Jordan elimination over the coefficient field, canonical entries).
 LinearSolution solve_linear(const std::vector<Expr>& equations, const std::vector<Expr>& unknowns,
                             const std::string& method = "auto");
 

@@ -4,7 +4,7 @@ Version 0.1, 22 October 2026. This is the contract the scalar kernel is implemen
 
 ## 1. Objects and identity
 
-1. Every expression belongs to exactly one **context**. A context is immutable: characteristic (only 0 in v0.1) and a map of conventions. `context(**settings)` returns the same context for the same settings. Contexts live for the whole process.
+1. Every expression belongs to exactly one **context**. A context is immutable: a characteristic (0 or a word-size prime p; see below) and a map of conventions. `context(**settings)` returns the same context for the same settings. Contexts live for the whole process.
 2. Every node is **interned** in its context. Within a context, two expressions are L0-equal exactly when they are the same node; Python `==` compares L0 structure, returns a `bool`, and is consistent with `__hash__`.
 3. Expressions from different contexts are never equal, and combining them raises `ContextMismatchError`.
 4. A **symbol** is identified by (name, assumptions, context). Names match `[A-Za-z][A-Za-z0-9]*`: `_` is reserved for FacetIR indices (`a_k`). The names `I`, `pi`, `inf` and `EulerGamma` are protected. The assumptions are `real`, `positive`, `negative`, `nonnegative`, `nonzero` and `integer`. They are closed under implication (`positive` implies `real`, `nonzero` and `nonnegative`), so `symbol("x", positive=True) == symbol("x", positive=True, real=True)`. Contradictory sets raise `AssumptionError`.
@@ -129,7 +129,7 @@ A series of f at x = a (or x → +∞) is `prefactor · Σ c_k t^(k/den) + O(t^(
   - Other numeric systems use sparse Gaussian elimination modulo primes p ≡ 1 (mod 4). When i occurs, both square roots of −1 are used, so the Gaussian coefficients are recovered. Pivot sets agree across primes: unlucky primes are discarded, and a larger rank wins. Results are combined by CRT and rational reconstruction.
   - Sums of number × unknown terms are read directly from the expression, without polynomial conversion.
 - **One parameter:** evaluation at random points modulo primes, univariate rational interpolation (extended Euclid on the interpolation polynomial), then CRT and rational reconstruction.
-- **Several parameters:** exact fraction-free elimination over ℚ(i)(parameters), choosing the shortest pivot row.
+- **Several parameters:** exact Gauss–Jordan elimination over ℚ(i)(parameters) with every entry kept in canonical rational form, choosing the shortest pivot row.
 - **Certification.** Every solution is checked exactly before it is returned (integer dot products for real numeric systems). The modular inconsistency verdict needs two primes of maximal rank that agree.
 - `add(*terms)` and `mul(*factors)` build large sums and products in one step; Python's `sum()` adds one term at a time, which is quadratic.
 
@@ -313,7 +313,7 @@ Codes are part of the versioned API.
 
 ## 9. Known limitations of v0.1
 
-- Characteristic p is available through `modulus=p` options and algebra characteristics, not as a context setting. Indices are not supported.
+- Characteristic p: the polynomial layer reduces modulo p (through `modulus=p` or a context of characteristic p), but expression constructors stay exact over ℚ(i). Indexed tensors are not supported (planned for v2).
 - Quotient rings use Buchberger's algorithm; large Gröbner bases are slow and should go to a dedicated tool. Confluence checks for indexed families are bounded by a label window.
 - Atoms are treated as algebraically independent in canonical rational forms, so identities among them (`sin^2 + cos^2 = 1`, `exp(2x) = exp(x)^2`) give `Unknown`, never a wrong `False`.
-- Budgets limit term counts; time budgets are declared but not yet enforced.
+- Budgets limit term counts and time (`time_limit`, `budget(seconds=...)`); `Budget.nodes` is declared but not yet enforced.

@@ -17,6 +17,8 @@ struct ThreadDeadline {
 };
 
 thread_local ThreadDeadline t_deadline;
+thread_local int t_scope_depth = 0;        // nesting of InterruptScope
+thread_local uint64_t t_scope_epoch = 0;   // interrupt epoch when the outermost scope began
 
 }  // namespace
 
@@ -39,8 +41,18 @@ double deadline_remaining() {
 
 void interrupt_all() { g_interrupt_epoch.fetch_add(1, std::memory_order_relaxed); }
 
+InterruptScope::InterruptScope() {
+    if (t_scope_depth++ == 0) t_scope_epoch = g_interrupt_epoch.load(std::memory_order_relaxed);
+}
+
+InterruptScope::~InterruptScope() { --t_scope_depth; }
+
 void check_deadline() {
-    if (!t_deadline.active) return;
+    if (!t_deadline.active) {
+        if (t_scope_depth > 0 && g_interrupt_epoch.load(std::memory_order_relaxed) != t_scope_epoch)
+            throw TimeBudgetExceeded("operation interrupted");
+        return;
+    }
     if (g_interrupt_epoch.load(std::memory_order_relaxed) != t_deadline.epoch)
         throw TimeBudgetExceeded("operation interrupted");
     // Checks sit between substantial steps (often single large FLINT calls),

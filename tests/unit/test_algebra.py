@@ -217,3 +217,10 @@ def test_ore_consistency_and_quotient_coefficients():
     C = ws.algebra(["S"], ore={"S": (u, I)}, coefficients=R)
     assert C(xp + 1 / xp) == C((u + I / 2) / g)
     assert C.S * u == (u + I) * C.S
+
+
+def test_nc_printing_signs_and_quotients():
+    S = ws.shift_algebra()
+    assert str((S.S - 1) * ws.symbol("u")) == "(u + I)*S - u"
+    X, Y = ws.q_commuting_algebra("x y").gens
+    assert str(Y * X) == "(1 / q)*x**y"

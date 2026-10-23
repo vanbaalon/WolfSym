@@ -48,7 +48,7 @@ xc == x, xc.context is c
 xc + x
 ```
 ```text
-! ContextMismatchError: expressions from different contexts cannot be combined; use import_
+! ContextMismatchError: expressions from different contexts cannot be combined; use wolfsymb.import_
 ```
 
 Python numbers adapt to the context; the default-context constants do not:
@@ -66,7 +66,7 @@ xc + 1
 xc * pi
 ```
 ```text
-! ContextMismatchError: expressions from different contexts cannot be combined; use import_
+! ContextMismatchError: expressions from different contexts cannot be combined; use wolfsymb.import_
 ```
 
 ## Algorithms and credits

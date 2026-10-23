@@ -225,7 +225,7 @@ Expr add(Context* ctx, const std::vector<Expr>& args) {
         }
     };
     for (const Expr& a : args) {
-        if (a.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use import_");
+        if (a.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use wolfsymb.import_");
         switch (a.kind()) {
             case Kind::Number:
                 constant += num_of(a);
@@ -283,7 +283,7 @@ static Expr mul_impl(Context* ctx, const std::vector<Expr>& args, int depth) {
     while (!work.empty()) {
         Expr f = std::move(work.back());
         work.pop_back();
-        if (f.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use import_");
+        if (f.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use wolfsymb.import_");
         switch (f.kind()) {
             case Kind::Number:
                 coeff *= num_of(f);
@@ -490,7 +490,7 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         throw ArityError("'" + head->name + "' takes " + std::to_string(head->arity) + " argument(s), got " +
                          std::to_string(args.size()));
     for (auto& a : args)
-        if (a.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use import_");
+        if (a.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use wolfsymb.import_");
     if (head->arity < 0 && head->name != "ncmul") {
         // eta(u, s1, ..., sk) and mzv(s1, ..., sk): eta(u) = 1, mzv(s) = zeta(s),
         // eta(I, s...) = I^(-|s|) zeta(s...) (ETA-1 §1; indices are positive integers).

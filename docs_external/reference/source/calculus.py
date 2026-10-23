@@ -494,7 +494,7 @@ ENTRIES += [
          "In `series`, log of the leading power gives log(x) in the constant coefficient: log(x(1 + h)) = log x + log(1 + h)."],
         ["log(1), log(-1), log(I)", "log(Fraction(1, 2))", "diff(log(x), x)", "series(log(1 + x), x, 0, 4)"],
         scope=["series(log(sin(x)), x, 0, 4)", "series(log(1 + u), u, oo, 3)", "evaluate(log(-2), backend='arb', digits=20)"],
-        issues=["# log(E) is not reduced (E is exp(1)); see the issue list", "log(E)"],
+        issues=["# log(exp(r)) = r only for real rational r (no branch question); log(exp(I)) stays:", "log(E), log(exp(I))"],
         mma="Log[z]"),
     fun("sqrt", [("sqrt(z)", "the principal square root z^(1/2) (a power, not a function head).")],
         ["`sqrt(z)` is `z**rational(1, 2)`: the L0 radical rules apply (sqrt(12) → 2 sqrt(3), sqrt(−1) → I), and "

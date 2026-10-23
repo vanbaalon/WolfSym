@@ -146,6 +146,7 @@ from .api import (
     mzv,
     eta,
     zeta_reduce,
+    import_,
     zeta_basis,
     hpl,
     mpl,

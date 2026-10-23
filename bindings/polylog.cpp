@@ -4,6 +4,8 @@
 #include <tuple>
 
 #include <nanobind/nanobind.h>
+
+#include "core/deadline.hpp"
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/vector.h>
@@ -17,7 +19,7 @@ using namespace wolfsymb;
 
 namespace {
 
-using Release = nb::call_guard<nb::gil_scoped_release>;
+using Release = nb::call_guard<InterruptScope, nb::gil_scoped_release>;
 using BallTuple = std::tuple<std::string, std::string, double, double, double, bool>;
 
 slong bits_for(long digits) {

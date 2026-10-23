@@ -10,7 +10,7 @@
 - The output is a CBOR map with `format` ("wolfsymb"), `schema` (1), `context` (characteristic and conventions), `nodes` (every distinct node once, in post-order, children referenced by index) and `root`. Shared subexpressions are stored once, so the size follows the DAG, not the tree.
 - Byte-identical across processes, hash seeds, thread counts and machines: the encoding depends only on the canonical structure. Symbols keep their assumptions, calls their heads and derivative orders.
 - Only `format="cbor"`, `schema_version=1` are supported (others raise `UnsupportedDomainError`).
-- Expressions cannot be pickled; serialise them to send to other processes or store them.
+- `pickle` and `copy` use this encoding, so expressions can be sent to other processes directly.
 - Mathematica: `BinarySerialize` (a different format).
 
 ## Examples

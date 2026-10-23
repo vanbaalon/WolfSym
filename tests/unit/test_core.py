@@ -4,6 +4,8 @@ from fractions import Fraction
 
 import pytest
 
+import wolfsymb as ws
+
 from wolfsymb import (
     E,
     I,
@@ -223,3 +225,67 @@ def test_hash_consistent_with_eq(scalars):
     b = (y + x) ** 2
     assert a == b and hash(a) == hash(b)
     assert len({a, b, x}) == 2
+
+
+# ---------------------------------------------------------------- fixes from the documentation review
+
+def test_pickle_copy_and_import():
+    import copy
+    import pickle
+    c = ws.context(review="1")
+    x = ws.symbol("x", context=c)
+    e = ws.sin(x) + x**2 / 3
+    assert pickle.loads(pickle.dumps(e)) == e and copy.deepcopy(e) == e
+    assert (ws.import_(ws.pi, c) * x).context == c
+
+
+def test_protected_function_names_and_log_exp():
+    for n in ("pi", "I", "EulerGamma"):
+        with pytest.raises(ws.errors.DeclarationConflictError):
+            ws.function(n, 1)
+    assert ws.log(ws.E) == 1 and ws.log(ws.exp(ws.rational(3, 2))) == ws.rational(3, 2)
+    assert ws.log(ws.exp(ws.I)) != ws.I  # no branch assumption for complex arguments
+
+
+def test_interrupt_without_deadline():
+    import threading
+    import time
+    x, y, z = ws.symbols("x y z")
+    out = {}
+
+    def work():
+        try:
+            ws.expand((1 + x + y + z) ** 60 * (1 + x - y) ** 40)
+            out["r"] = "finished"
+        except ws.errors.TimeBudgetExceeded:
+            out["r"] = "interrupted"
+
+    t = threading.Thread(target=work)
+    t.start()
+    time.sleep(0.05)
+    ws.interrupt_all()
+    t.join()
+    assert out["r"] == "interrupted"
+
+
+def test_derivatives_at_rejects_branch_points():
+    x = ws.symbol("x")
+    for f in (ws.sqrt(x), ws.log(x)):
+        with pytest.raises(ws.errors.UnsupportedDomainError):
+            ws.derivatives_at(f, x, 0, 2)
+
+
+def test_series_side_of_approach():
+    x = ws.symbol("x")
+    assert ws.series(ws.log(1 - x), x, 1, 2, side=-1).truncate() == ws.log(1 - x)
+    assert ws.series((1 - x) ** ws.symbol("a"), x, 1, 0, side=-1).prefactor == (1 - x) ** ws.symbol("a")
+
+
+def test_equivalent_false_for_constant_differences():
+    # reported by the neural-module builder: x + 1 vs x + 2 gave Unknown
+    x = ws.symbol("x")
+    assert ws.equivalent(x + 1, x + 2) is False
+    r = ws.equivalent(ws.sin(x) + 1, ws.sin(x), evidence=True)
+    assert r["value"] is False and r["witness"] is not None
+    assert ws.equivalent(ws.sqrt(x**2), x) is False  # proved by ball arithmetic at a negative point
+    assert ws.equivalent(ws.sin(x) ** 2 + ws.cos(x) ** 2, 1) is ws.Unknown  # no proof either way

@@ -1,14 +1,14 @@
 # interrupt_all
 
 > `interrupt_all()`  
-> makes every kernel operation running under a time limit, in any thread, stop at its next check.
+> makes every running kernel operation, in any thread, stop at its next check.
 
 *Module:* `wolfsymb`
 
 ## Details
 
 - Running operations raise `TimeBudgetExceeded("operation interrupted")`; operations started afterwards are not affected.
-- Only operations that run under `time_limit` (or with `budget(seconds=...)`) observe the interrupt. To make a long computation interruptible, wrap it in a generous `time_limit`.
+- Every kernel call that releases the Python GIL marks itself as an operation, so it observes the interrupt with or without a `time_limit`; checks sit between steps, so a single large FLINT call finishes first.
 - Mathematica: `Abort[]`.
 
 ## Examples
@@ -21,8 +21,7 @@ g = expand((x + y + z + 1)**60)
 result = []
 def work():
     try:
-        with time_limit(60):
-            diff(g, x, 3)
+        expand(g * (x - y + 1)**30)
         result.append('finished')
     except ws.errors.TimeBudgetExceeded as err:
         result.append(str(err))

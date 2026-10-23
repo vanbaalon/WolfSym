@@ -4,6 +4,8 @@
 #include <memory>
 
 #include <nanobind/nanobind.h>
+
+#include "core/deadline.hpp"
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/pair.h>
 #include <nanobind/stl/shared_ptr.h>
@@ -28,7 +30,7 @@ int wolfsymb_display_mode();  // module.cpp: 0 FacetIR surface, 1 Mathematica
 
 namespace {
 
-using Release = nb::call_guard<nb::gil_scoped_release>;
+using Release = nb::call_guard<InterruptScope, nb::gil_scoped_release>;
 
 Num order_num(const Expr& e) {
     if (!is_number(e) || !num_of(e).is_real()) throw UnsupportedDomainError("order must be a rational number");
@@ -104,6 +106,7 @@ void bind_algebra(nb::module_& m) {
              [](QuotientRing* self, std::vector<Expr> gens, std::vector<Expr> rels, const std::string& order) {
                  MonomialOrder o = monomial_order_from_name(order);
                  nb::gil_scoped_release release;
+            InterruptScope interruptible;
                  new (self) QuotientRing(std::move(gens), std::move(rels), o);
              },
              nb::arg("generators"), nb::arg("relations"), nb::arg("order") = "lex")
@@ -111,6 +114,7 @@ void bind_algebra(nb::module_& m) {
                     [](std::vector<Expr> gens, std::vector<Expr> rels, std::vector<Expr> basis, const std::string& order) {
                         MonomialOrder o = monomial_order_from_name(order);
                         nb::gil_scoped_release release;
+            InterruptScope interruptible;
                         return new QuotientRing(std::move(gens), std::move(rels), std::move(basis), o);
                     },
                     nb::rv_policy::take_ownership)
@@ -136,6 +140,7 @@ void bind_algebra(nb::module_& m) {
                 const Expr& leading, const Expr& order) {
                  Num n = order_num(order);
                  nb::gil_scoped_release release;
+            InterruptScope interruptible;
                  return R.branch(gen, var, point, at_inf, leading, n);
              })
         .def("series",
@@ -143,6 +148,7 @@ void bind_algebra(nb::module_& m) {
                 const Expr& order, const std::vector<std::pair<Expr, Expr>>& branches) {
                  Num n = order_num(order);
                  nb::gil_scoped_release release;
+            InterruptScope interruptible;
                  return R.series(e, var, point, at_inf, n, branches);
              });
 
@@ -156,6 +162,7 @@ void bind_algebra(nb::module_& m) {
               LinearSolution r;
               {
                   nb::gil_scoped_release release;
+            InterruptScope interruptible;
                   r = solve_linear_mod(eqs, unknowns, p);
               }
               nb::dict d;
@@ -177,6 +184,7 @@ void bind_algebra(nb::module_& m) {
               o.complex = complex;
               o.name = name;
               nb::gil_scoped_release release;
+            InterruptScope interruptible;
               return generate_code(outputs, inputs, o);
           },
           nb::arg("outputs"), nb::arg("inputs"), nb::arg("target") = "c", nb::arg("complex") = false,
@@ -189,6 +197,7 @@ void bind_algebra(nb::module_& m) {
               LinearSolution r;
               {
                   nb::gil_scoped_release release;
+            InterruptScope interruptible;
                   r = solve_linear(eqs, unknowns, method);
               }
               nb::dict d;
@@ -211,6 +220,7 @@ void bind_algebra(nb::module_& m) {
               GradedSeries g;
               {
                   nb::gil_scoped_release release;
+            InterruptScope interruptible;
                   g = series_weighted(e, v, n);
               }
               nb::list parts;
@@ -243,6 +253,7 @@ void bind_algebra(nb::module_& m) {
                  ConfluenceReport r;
                  {
                      nb::gil_scoped_release release;
+            InterruptScope interruptible;
                      r = A.check_confluence(max_degree, label_range, complete, max_new_rules);
                  }
                  return report_to_python(A, r);
@@ -268,6 +279,7 @@ void bind_algebra(nb::module_& m) {
         Terms t;
         {
             nb::gil_scoped_release release;
+            InterruptScope interruptible;
             t = A->parse(text, dialect);
         }
         return NCElement{A, std::move(t)};
@@ -276,6 +288,7 @@ void bind_algebra(nb::module_& m) {
         Terms t;
         {
             nb::gil_scoped_release release;
+            InterruptScope interruptible;
             t = A->from_expr(e);
         }
         return NCElement{A, std::move(t)};
@@ -288,6 +301,7 @@ void bind_algebra(nb::module_& m) {
             Terms r;
             {
                 nb::gil_scoped_release release;
+            InterruptScope interruptible;
                 r = f(*a.A, a.t, o->t);
             }
             return nb::cast(NCElement{a.A, std::move(r)});
@@ -312,6 +326,7 @@ void bind_algebra(nb::module_& m) {
             Terms r;
             {
                 nb::gil_scoped_release release;
+            InterruptScope interruptible;
                 r = a.A->pow(a.t, k);
             }
             return NCElement{a.A, std::move(r)};
@@ -363,6 +378,7 @@ void bind_algebra(nb::module_& m) {
             EtaAlgebra::Element f;
             {
                 nb::gil_scoped_release release;
+            InterruptScope interruptible;
                 f = E.from_expr(e);
             }
             nb::list out;
@@ -378,6 +394,7 @@ void bind_algebra(nb::module_& m) {
         std::vector<Num> c;
         {
             nb::gil_scoped_release release;
+            InterruptScope interruptible;
             c = eta_asymptotic(w, count);
         }
         std::vector<Expr> out;
@@ -399,6 +416,7 @@ void bind_algebra(nb::module_& m) {
         IntegerRelation r;
         {
             nb::gil_scoped_release release;
+            InterruptScope interruptible;
             r = find_integer_relation(values, digits, max_coeff);
         }
         return nb::make_tuple(r.status, r.coefficients, r.digits, r.check_digits, r.residual_log10);

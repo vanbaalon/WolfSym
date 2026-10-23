@@ -19,6 +19,7 @@ from .errors import (
     DivisionByZeroError,
     ExpansionBudgetExceeded,
     UnsupportedDomainError,
+    WolfSymbError,
 )
 
 # --------------------------------------------------------------------- Unknown
@@ -506,6 +507,23 @@ def deserialize(data: bytes, validate: bool = True, max_bytes: int | None = None
     return _core.deserialize(data, context, max_bytes if max_bytes is not None else 256 << 20)
 
 
+def import_(expr, context: Context) -> Expr:
+    """The same expression in another context (also for the constants I, pi, E, EulerGamma,
+    which are created in the default context): import_(pi, c) * symbol("x", context=c)."""
+    expr = _as_expr(expr)
+    if expr.context == context:
+        return expr
+    return _core.deserialize(_core.serialize(expr), context, 256 << 20)
+
+
+def _expr_reduce(self):
+    # pickle / copy support through the deterministic CBOR form (the context travels with it)
+    return (deserialize, (serialize(self),))
+
+
+Expr.__reduce__ = _expr_reduce
+
+
 def set_threads(n: int) -> None:
     """Worker threads for parallel kernels (default: min(hardware threads, 4)).
 
@@ -554,8 +572,13 @@ def describe(expr) -> dict:
 
 
 def _witness(diff_expr: Expr, lhs: Expr, rhs: Expr, tries: int = 64):
-    """An exact rational point where lhs - rhs is defined and nonzero, or None."""
-    syms = sorted(free_symbols(diff_expr), key=lambda s: s.name)
+    """An exact rational point where lhs - rhs is defined and provably nonzero, or None.
+
+    The variables are those of both sides (the difference may have none, as for
+    x + 1 versus x + 2). A point counts when the two sides become different exact
+    numbers, or when ball arithmetic proves their difference nonzero there (a ball
+    that excludes zero is a proof, e.g. for sin(3) + 1 versus sin(3))."""
+    syms = sorted(free_symbols(lhs) | free_symbols(rhs), key=lambda s: s.name)
     rng = random.Random(0x5EED)  # deterministic
     for attempt in range(tries):
         span = 7 + 13 * attempt
@@ -565,7 +588,16 @@ def _witness(diff_expr: Expr, lhs: Expr, rhs: Expr, tries: int = 64):
             b = substitute(rhs, point) if syms else rhs
         except DivisionByZeroError:
             continue
-        if a.is_number() and b.is_number() and a != b:
+        if a.is_number() and b.is_number():
+            if a != b:
+                return {s.name: v for s, v in point.items()}
+            continue
+        try:
+            ball = _core.evaluate_arb(a - b, 20)
+        except WolfSymbError:
+            continue
+        re_d, im_d, rad = ball[2], ball[3], ball[4]  # (re, im, re_d, im_d, radius, certified)
+        if max(abs(re_d), abs(im_d)) > 2 * rad and (re_d != 0 or im_d != 0):
             return {s.name: v for s, v in point.items()}
     return None
 
@@ -611,6 +643,9 @@ def _equivalent(lhs, rhs, context, method, evidence):
     # Non-rational atoms: a zero canonical form is still a proof.
     if together(d) == 0:
         return result(True, "exact", step="rational canonical form over atoms")
+    w = _witness(d, lhs, rhs)
+    if w is not None:  # a point where ball arithmetic proves lhs != rhs
+        return result(False, "exact", witness=w, step="witness (ball arithmetic)")
     return result(Unknown, "none", step="undecided")
 
 
@@ -1174,7 +1209,7 @@ def capabilities() -> dict:
         "functions": {name: callable(getattr(_ws, name, None)) for name in _CAPABILITIES},
         "neural_runtime": hasattr(_core, "neural"),
         "limits": {
-            "factor": "over Q (Gaussian coefficients rejected)",
+            "factor": "over Q, over Q(i) with gaussian=True, over F_p with modulus=p",
             "apart": "over Q; parameters as coefficients",
             "time_limit": "cooperative; single FLINT calls are not interrupted",
             "quotient_ring": "Buchberger over Q(i)(parameters); inverses need a zero-dimensional or elimination quotient",

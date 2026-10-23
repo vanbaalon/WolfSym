@@ -68,14 +68,14 @@ evaluate(log(-2), backend='arb', digits=20)
 
 ### Possible issues
 
-log(E) is not reduced (E is exp(1)); see the issue list
+log(exp(r)) = r only for real rational r (no branch question); log(exp(I)) stays:
 
 
 ```python
-log(E)
+log(E), log(exp(I))
 ```
 ```text
-= 1
+= (1, log(exp(I)))
 ```
 
 ## Algorithms and credits

@@ -20,7 +20,7 @@ interchange with SymPy and FORM.
                                   "canonical"]),
         ("Numbers and constants", ["number", "rational", "I", "pi", "E", "EulerGamma", "oo", "zoo",
                                    "Indeterminate"]),
-        ("Contexts", ["Context", "context", "default_context"]),
+        ("Contexts", ["Context", "context", "default_context", "import_"]),
         ("Text, Mathematica, LaTeX and serialisation", ["parse", "to_text", "to_mathematica", "from_mathematica",
                                                         "latex", "set_syntax", "get_syntax", "syntax",
                                                         "serialize", "deserialize", "digest"]),
@@ -304,7 +304,8 @@ ENTRIES = [
               "`assumptions` (symbols, a bit mask); methods `is_number()`, `is_symbol()`, `to_python()`, `int(e)`.",
               "`repr` and `str` print in the current syntax (FacetIR Surface by default, see `set_syntax`); in "
               "Jupyter, `_repr_latex_` renders LaTeX.",
-              "Expressions cannot be pickled or copied with `copy`; use `serialize` / `deserialize`.",
+              "Expressions pickle and copy (through `serialize`, so the context travels with them): "
+              "`pickle.dumps(e)`, `copy.deepcopy(e)`; use `import_` to move an expression to another context.",
           ],
           setup=SETUP,
           examples={
@@ -504,7 +505,7 @@ ENTRIES = [
               "Properties and relations": ["E == exp(1), from_mathematica('E') == E"],
               "Possible issues": ["# The surface text E is a symbol (only exp(1) is the constant):",
                                   "parse('E') == E, parse('exp(1)') == E",
-                                  "# log(E) is not reduced to 1 in v0.1:", "log(E)"],
+                                  "# log(exp(r)) = r for real rational r:", "log(E), log(E**3)"],
           },
           related=["pi", "EulerGamma", "exp", "log"],
           guides=G),
@@ -795,7 +796,7 @@ ENTRIES = [
               "Byte-identical across processes, hash seeds, thread counts and machines: the encoding depends only "
               "on the canonical structure. Symbols keep their assumptions, calls their heads and derivative orders.",
               "Only `format=\"cbor\"`, `schema_version=1` are supported (others raise `UnsupportedDomainError`).",
-              "Expressions cannot be pickled; serialise them to send to other processes or store them.",
+              "`pickle` and `copy` use this encoding, so expressions can be sent to other processes directly.",
               "Mathematica: `BinarySerialize` (a different format).",
           ],
           setup=SETUP,
@@ -1116,7 +1117,7 @@ ENTRIES = [
               "product or factorisation) is not interrupted, so the overshoot is bounded by the longest such call.",
               "The deadline belongs to the calling thread. Nested limits can only shorten the outer one; on exit "
               "the outer deadline is restored.",
-              "A limit also makes the block's operations interruptible by `interrupt_all` from another thread.",
+              "`interrupt_all` from another thread stops the block's operations (as it stops any running operation).",
               "`budget(seconds=s)` passed to an operation does the same for that call.",
               "Mathematica: `TimeConstrained[expr, t]` (which returns `$Aborted` instead of raising).",
           ],
@@ -1135,18 +1136,19 @@ ENTRIES = [
           related=["interrupt_all", "budget", "Budget", "errors", "set_threads"],
           guides=G),
 
-    entry("interrupt_all", [("interrupt_all()", "makes every kernel operation running under a time limit, in any thread, stop at its next check.")],
+    entry("interrupt_all", [("interrupt_all()", "makes every running kernel operation, in any thread, stop at its next check.")],
           details=[
               "Running operations raise `TimeBudgetExceeded(\"operation interrupted\")`; operations started "
               "afterwards are not affected.",
-              "Only operations that run under `time_limit` (or with `budget(seconds=...)`) observe the interrupt. "
-              "To make a long computation interruptible, wrap it in a generous `time_limit`.",
+              "Every kernel call that releases the Python GIL marks itself as an operation, so it observes the "
+              "interrupt with or without a `time_limit`; checks sit between steps, so a single large FLINT call "
+              "finishes first.",
               "Mathematica: `Abort[]`.",
           ],
           setup=SETUP,
           examples={
               "Basic examples": ["import threading, time\ng = expand((x + y + z + 1)**60)\nresult = []\n"
-                                 "def work():\n    try:\n        with time_limit(60):\n            diff(g, x, 3)\n        result.append('finished')\n"
+                                 "def work():\n    try:\n        expand(g * (x - y + 1)**30)\n        result.append('finished')\n"
                                  "    except ws.errors.TimeBudgetExceeded as err:\n        result.append(str(err))\n"
                                  "t = threading.Thread(target=work)\nt.start(); time.sleep(0.05); interrupt_all(); t.join()\nresult"],
           },
@@ -1296,4 +1298,15 @@ ENTRIES = [
           algorithms=FORM_CREDITS,
           related=["to_form", "from_sympy", "parse"],
           guides=G),
+]
+
+ENTRIES += [
+    entry("import_", [("import_(e, context)", "the same expression in another context (symbols, functions and constants are re-created there).")],
+          details=["Expressions of different contexts never combine (`ContextMismatchError`); `import_` moves one across.",
+                   "The constants `I`, `pi`, `E`, `EulerGamma` live in the default context: `import_(pi, c)` gives π in `c`.",
+                   "Implemented through the deterministic CBOR form (`serialize` / `deserialize`), which also backs `pickle` and `copy`."],
+          examples={"Basic examples": ["c = context(gauge='Feynman')\nx = symbol('x', context=c)\nimport_(pi, c) * x",
+                                       "(import_(sin(symbol('y')) + 1, c)).context == c"],
+                    "Possible issues": ["# raises: without import_, expressions of two contexts do not combine\nsymbol('x', context=context(gauge='Feynman')) + symbol('x')"]},
+          related=["context", "serialize", "deserialize", "Context"], guides=["core"]),
 ]

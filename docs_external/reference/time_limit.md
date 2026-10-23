@@ -9,7 +9,7 @@
 
 - Cooperative: long kernel loops (term loops, series coefficients, Gröbner bases, linear solvers, MZV reduction, polylog sums, …) check the deadline between steps. A single FLINT call (one large product or factorisation) is not interrupted, so the overshoot is bounded by the longest such call.
 - The deadline belongs to the calling thread. Nested limits can only shorten the outer one; on exit the outer deadline is restored.
-- A limit also makes the block's operations interruptible by `interrupt_all` from another thread.
+- `interrupt_all` from another thread stops the block's operations (as it stops any running operation).
 - `budget(seconds=s)` passed to an operation does the same for that call.
 - Mathematica: `TimeConstrained[expr, t]` (which returns `$Aborted` instead of raising).
 

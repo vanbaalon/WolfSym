@@ -17,7 +17,7 @@
 - Python ints and `Fraction`s are converted on the fly; floats and complex numbers raise `ExactnessError` in arithmetic and compare unequal with `==`.
 - Attributes: `kind`, `args`, `children`, `context`, `name` (symbols and calls), `head` (calls), `assumptions` (symbols, a bit mask); methods `is_number()`, `is_symbol()`, `to_python()`, `int(e)`.
 - `repr` and `str` print in the current syntax (FacetIR Surface by default, see `set_syntax`); in Jupyter, `_repr_latex_` renders LaTeX.
-- Expressions cannot be pickled or copied with `copy`; use `serialize` / `deserialize`.
+- Expressions pickle and copy (through `serialize`, so the context travels with them): `pickle.dumps(e)`, `copy.deepcopy(e)`; use `import_` to move an expression to another context.
 
 ## Examples
 

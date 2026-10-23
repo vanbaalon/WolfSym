@@ -27,6 +27,15 @@ void interrupt_all();
 // interrupt arrived since the deadline (or the last reset) was set.
 void check_deadline();
 
+// Marks a kernel operation (bindings wrap every GIL-releasing call): interrupt_all()
+// stops operations that started before it, also when no deadline is set.
+class InterruptScope {
+public:
+    InterruptScope();
+    ~InterruptScope();
+    InterruptScope(const InterruptScope&) = delete;
+};
+
 // Sets a deadline for a scope and restores the previous one on exit.
 class ScopedDeadline {
 public:

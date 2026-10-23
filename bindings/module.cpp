@@ -41,7 +41,7 @@ int wolfsymb_display_mode();
 
 namespace {
 
-using Release = nb::call_guard<nb::gil_scoped_release>;
+using Release = nb::call_guard<InterruptScope, nb::gil_scoped_release>;
 
 Context* default_ctx() { return Context::default_context(); }
 
@@ -410,6 +410,7 @@ NB_MODULE(_core, m) {
             std::vector<std::vector<Expr>> J;
             {
                 nb::gil_scoped_release release;
+            InterruptScope interruptible;
                 J = jacobian(fs, vars);
             }
             // Expressions are immutable, so every zero entry shares one object.
@@ -482,6 +483,7 @@ NB_MODULE(_core, m) {
             o.symbols = &symbols;
             o.strict = strict;
             nb::gil_scoped_release release;
+            InterruptScope interruptible;
             if (dialect == "mathematica") return from_mathematica(text, o);
             return parse_text(text, dialect, o);
         },
@@ -575,6 +577,7 @@ NB_MODULE(_core, m) {
             Expr p = at_infinity ? var.ctx()->zero() : need(point, var.ctx());
             Num n = num_from_python(order);
             nb::gil_scoped_release release;
+            InterruptScope interruptible;
             return series(e, var, p, at_infinity, n);
         },
         nb::arg("expr"), nb::arg("var"), nb::arg("point"), nb::arg("at_infinity"), nb::arg("order"));
@@ -584,6 +587,7 @@ NB_MODULE(_core, m) {
             Expr p = at_infinity ? var.ctx()->zero() : need(point, var.ctx());
             Num n = num_from_python(order);
             nb::gil_scoped_release release;
+            InterruptScope interruptible;
             SeriesSide scope(side);
             return series_parts(e, var, p, at_infinity, n);
         },
@@ -593,6 +597,7 @@ NB_MODULE(_core, m) {
         [](const Expr& e, const Expr& var, nb::handle point, bool at_infinity, long count) {
             Expr p = at_infinity ? var.ctx()->zero() : need(point, var.ctx());
             nb::gil_scoped_release release;
+            InterruptScope interruptible;
             return series_terms(e, var, p, at_infinity, count);
         });
     m.def(
@@ -602,6 +607,7 @@ NB_MODULE(_core, m) {
             LimitResult r;
             {
                 nb::gil_scoped_release release;
+            InterruptScope interruptible;
                 r = limit(e, var, p, infinity, direction);
             }
             return limit_to_python(r);
@@ -617,6 +623,7 @@ NB_MODULE(_core, m) {
             RunResult r;
             {
                 nb::gil_scoped_release release;
+            InterruptScope interruptible;
                 r = run_text(text, dialect, o);
             }
             return run_to_python(r);
@@ -650,6 +657,7 @@ NB_MODULE(_core, m) {
         PolyInfo p;
         {
             nb::gil_scoped_release release;
+            InterruptScope interruptible;
             p = poly_info(e, vars);
         }
         nb::dict d;
@@ -671,6 +679,7 @@ NB_MODULE(_core, m) {
         "merge_terms",
         [](const Expr& e, const std::vector<int>& idx, const std::string& op, std::optional<Expr> var) {
             nb::gil_scoped_release release;
+            InterruptScope interruptible;
             return merge_terms(e, idx, op, var ? *var : Expr());
         },
         nb::arg("expr"), nb::arg("indices"), nb::arg("op"), nb::arg("var").none() = nb::none());
@@ -678,6 +687,7 @@ NB_MODULE(_core, m) {
         "apply_op",
         [](const Expr& e, const std::string& op, std::optional<Expr> var) {
             nb::gil_scoped_release release;
+            InterruptScope interruptible;
             return apply_op(e, op, var ? *var : Expr());
         },
         nb::arg("expr"), nb::arg("op"), nb::arg("var").none() = nb::none());
@@ -692,6 +702,7 @@ NB_MODULE(_core, m) {
             std::vector<std::optional<uint64_t>> r;
             {
                 nb::gil_scoped_release release;
+            InterruptScope interruptible;
                 r = evaluate_mod(e, vars, points, p);
             }
             return r;
@@ -705,6 +716,7 @@ NB_MODULE(_core, m) {
         std::vector<Action> acts;
         {
             nb::gil_scoped_release release;
+            InterruptScope interruptible;
             acts = default_actions(e, max_candidates);
         }
         nb::list out;
@@ -714,6 +726,7 @@ NB_MODULE(_core, m) {
     m.def("apply_action", [](const Expr& e, nb::handle action) {
         Action a = action_from_py(action);
         nb::gil_scoped_release release;
+            InterruptScope interruptible;
         return apply_action(e, a);
     });
     m.def(
@@ -745,6 +758,7 @@ NB_MODULE(_core, m) {
             SimplifyResult r;
             {
                 nb::gil_scoped_release release;
+            InterruptScope interruptible;
                 r = simplify(e, st, o);
             }
             nb::list trace;
