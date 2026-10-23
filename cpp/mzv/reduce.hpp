@@ -50,6 +50,6 @@ Expr zeta_reduce(const Expr& e, const std::string& even_basis = "pi");
 long zeta_dimension(int w);
 
 constexpr int kMaxEulerWeight = 8;
-constexpr int kMaxZetaWeight = 14;  // dense elimination; a sparse path will lift this
+constexpr int kMaxZetaWeight = 18;
 
 }  // namespace wolfsymb

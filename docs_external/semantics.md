@@ -178,14 +178,19 @@ Series print in FacetIR as terms in ascending powers of t followed by `O(t^end)`
   - **Canonical form.** Every shift is reduced to its class base point Re c + i·frac(Im c) through the shift relation η_w(v) − η_w(v+i) = v^(−s_k) η_{w′}(v+i). Products within a class are linearised by the quasi-shuffle product. Coefficients are canonical rational functions.
   - **Σ.** By default Σ inverts F(u+i) − F(u), as in the weak-coupling QSC package `QSCWeakCoupling2.m`, so Σ[u^(−s)] = −η_s(u). With `convention="C1"` it inverts F(u) − F(u+i) instead. Either way it is computed in closed form: Bernoulli polynomials, η-words for poles and summation by parts. The zero-mode convention is that the purely rational part of the result has no constant term at u = ∞. Poles must lie on the lattice of the word's shift class, and products of words from different classes are not summed.
   - **Divergent words** (first index 1) are formal symbols that obey the shift relation, the derivative and the quasi-shuffle product, with log N dropped, so η_1(u) = i ψ(−iu). Their values at u = i are not provided.
-- **Reduction of multiple zeta values.** `zeta_reduce(e, even_basis="pi")` rewrites every MZV in `e`, weight by weight up to weight 14, as a polynomial in the basis.
+- **Reduction of multiple zeta values.** `zeta_reduce(e, even_basis="pi")` rewrites every MZV in `e`, weight by weight up to weight 18, as a polynomial in the basis.
   - **Relations used:**
     - the double shuffle relations: the stuffle product equals the shuffle product of the iterated-integral words;
     - Hoffman's relation;
     - duality.
 
-    These are row-reduced modulo 62-bit primes, and the rational coefficients come from CRT and rational reconstruction, confirmed at a further prime.
-  - **Basis.** It is the MZV Data Mine basis: ζ(2) (written π²/6, or `zeta(2)` with `even_basis="zeta"`), ζ(3), ζ(5), ζ(7), ζ(5,3), ζ(9), ζ(7,3), ζ(11), ζ(5,3,3), ζ(9,3), ζ(6,4,1,1), ζ(13), ζ(7,3,3) and ζ(5,5,3). Weight 14 extends it by lowest depth, then odd entries.
+    These are row-reduced modulo 62-bit primes, and the rational coefficients come from CRT and rational reconstruction.
+  - **Elimination.**
+    - Above about 1500 columns, an online sparse echelon form is used. Dual words share one column, and the double shuffle relations are generated lazily, only while the rank is short.
+    - After the first prime, the remaining primes run in parallel.
+    - Timings: weight 13 about 1 s, 14 about 1.4 s, 15 about 10 s, 16 about 70 s (4 threads, cached once computed).
+  - **Certification.** Every reduction is verified exactly over ℚ against all the independent relations used. These relations are theorems and determine the reduction, so each reduction is proved.
+  - **Basis.** It is the MZV Data Mine basis: ζ(2) (written π²/6, or `zeta(2)` with `even_basis="zeta"`), ζ(3), ζ(5), ζ(7), ζ(5,3), ζ(9), ζ(7,3), ζ(11), ζ(5,3,3), ζ(9,3), ζ(6,4,1,1), ζ(13), ζ(7,3,3) and ζ(5,5,3). Higher weights extend it by lowest depth, then odd entries.
   - **Completeness.** The number of basis elements is checked against Zagier's dimension at every weight. Every relation used is a theorem; only completeness rests on the dimension conjecture.
   - **Check.** All 4,095 convergent words through weight 13 agree with the Data Mine tables.
 - **Euler sums.** These are alternating sums: a negative index is an alternating slot, for example `mzv(-1)` = −log 2. They are reduced up to weight 8.

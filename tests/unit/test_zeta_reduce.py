@@ -57,7 +57,7 @@ def test_errors():
     with pytest.raises(ws.errors.UnsupportedDomainError):
         ws.zeta_reduce(z(1, 2))
     with pytest.raises(ws.errors.UnsupportedDomainError):
-        ws.zeta_reduce(z(*([2] * 8)))  # weight 16 > 14
+        ws.zeta_reduce(z(*([2] * 10)))  # weight 20 > 18
 
 
 # ---------------------------------------------------------------- Euler sums (negative index = alternating slot)

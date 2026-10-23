@@ -1,16 +1,23 @@
 #include "mzv/reduce.hpp"
 
 #include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <exception>
 #include <functional>
+#include <thread>
 #include <map>
 #include <mutex>
 
 #include <flint/fmpq.h>
 #include <flint/fmpz.h>
+#include <flint/nmod.h>
 #include <flint/nmod_mat.h>
 #include <flint/ulong_extras.h>
 
 #include "core/deadline.hpp"
+#include "core/threads.hpp"
 #include "eta/eta.hpp"
 #include "expr/ops.hpp"
 #include "poly/poly.hpp"
@@ -196,6 +203,186 @@ std::map<ZetaWord, long> integer_row(const std::map<ZetaWord, Num>& r) {
     return ri;
 }
 
+// ---- modular solvers: word column j = sum_f coef[j][f] * (free column f)
+
+constexpr int kSparseColumns = 1500;
+
+struct ModSolution {
+    std::vector<int> free_cols;              // increasing
+    std::vector<std::vector<ulong>> coef;    // per word column (pivots and free words)
+};
+
+ulong to_mod(long v, ulong p) { return v >= 0 ? (ulong)v % p : p - ((ulong)(-v) % p); }
+
+ModSolution extract(const std::vector<int>& pivot_col, const std::vector<std::vector<std::pair<int, ulong>>>& reduced,
+                    int C, int nw, ulong p) {
+    // reduced[i]: pivot row i, leading 1 at pivot_col[i], other entries in free columns only.
+    ModSolution sol;
+    std::vector<char> is_pivot(C, 0);
+    for (int c : pivot_col) is_pivot[c] = 1;
+    for (int j = 0; j < C; ++j)
+        if (!is_pivot[j]) sol.free_cols.push_back(j);
+    std::vector<int> fpos(C, -1);
+    for (size_t f = 0; f < sol.free_cols.size(); ++f) fpos[sol.free_cols[f]] = (int)f;
+    sol.coef.assign(nw, std::vector<ulong>(sol.free_cols.size(), 0));
+    for (size_t i = 0; i < pivot_col.size(); ++i) {
+        int j = pivot_col[i];
+        if (j >= nw) continue;
+        for (auto& [c, v] : reduced[i])
+            if (c != j) sol.coef[j][fpos[c]] = n_negmod(v, p);
+    }
+    for (size_t f = 0; f < sol.free_cols.size(); ++f)
+        if (sol.free_cols[f] < nw) sol.coef[sol.free_cols[f]][f] = 1;
+    return sol;
+}
+
+ModSolution solve_dense(const std::vector<std::vector<std::pair<int, long>>>& rows, int C, long target_free, ulong p) {
+    // Batched elimination: keep an echelon basis, add a batch of rows, re-reduce.
+    nmod_mat_t M;
+    long rank = 0;
+    nmod_mat_init(M, 0, C, p);
+    size_t next = 0;
+    while (next < rows.size() && C - rank > target_free) {
+        check_deadline();
+        size_t batch = std::min(rows.size() - next, (size_t)std::max(64, C / 2));
+        nmod_mat_t B;
+        nmod_mat_init(B, rank + (slong)batch, C, p);
+        for (slong i = 0; i < rank; ++i)
+            for (slong j = 0; j < C; ++j) nmod_mat_entry(B, i, j) = nmod_mat_entry(M, i, j);
+        for (size_t k = 0; k < batch; ++k)
+            for (auto& [c, v] : rows[next + k])
+                nmod_mat_entry(B, rank + (slong)k, c) = n_addmod(nmod_mat_entry(B, rank + (slong)k, c), to_mod(v, p), p);
+        next += batch;
+        rank = nmod_mat_rref(B);
+        nmod_mat_clear(M);
+        nmod_mat_init(M, rank, C, p);
+        for (slong i = 0; i < rank; ++i)
+            for (slong j = 0; j < C; ++j) nmod_mat_entry(M, i, j) = nmod_mat_entry(B, i, j);
+        nmod_mat_clear(B);
+    }
+    std::vector<int> pivot_col(rank);
+    std::vector<std::vector<std::pair<int, ulong>>> reduced(rank);
+    for (slong i = 0, j = 0; i < rank; ++i) {
+        while (nmod_mat_entry(M, i, j) == 0) ++j;
+        pivot_col[i] = (int)j;
+        for (slong c = j; c < C; ++c)
+            if (nmod_mat_entry(M, i, c)) reduced[i].push_back({(int)c, nmod_mat_entry(M, i, c)});
+    }
+    nmod_mat_clear(M);
+    int nw = C;  // the caller only reads word columns
+    return extract(pivot_col, reduced, C, nw, p);
+}
+
+// Online sparse echelon form: each relation is reduced by the pivots met at its
+// leading column and becomes a new pivot when something is left. The first prime
+// records which rows were independent; later primes process only those.
+ModSolution solve_sparse(std::vector<std::vector<std::pair<int, long>>>& rows, int C, long target_free, ulong p,
+                         std::vector<size_t>& used, bool first, const std::function<bool(size_t)>& more) {
+    nmod_t mod;
+    nmod_init(&mod, p);
+    using SRow = std::vector<std::pair<int, ulong>>;
+    std::vector<int> pivot_of(C, -1);
+    std::vector<SRow> piv;
+    std::vector<int> pivot_col;
+    std::vector<ulong> dense(C, 0);
+    std::vector<char> touched(C, 0);
+    std::vector<int> nz;
+    auto insert = [&](const std::vector<std::pair<int, long>>& row) -> bool {
+        nz.clear();
+        for (auto& [c, v] : row) {
+            ulong x = to_mod(v, p);
+            if (!x) continue;
+            if (!touched[c]) { touched[c] = 1; nz.push_back(c); }
+            dense[c] = n_addmod(dense[c], x, p);
+        }
+        std::make_heap(nz.begin(), nz.end(), std::greater<int>());
+        bool added = false;
+        while (!nz.empty()) {
+            std::pop_heap(nz.begin(), nz.end(), std::greater<int>());
+            int c = nz.back();
+            nz.pop_back();
+            touched[c] = 0;
+            ulong v = dense[c];
+            if (!v) continue;
+            if (pivot_of[c] >= 0) {  // dense -= v * pivot row (leading 1)
+                dense[c] = 0;
+                for (auto& [d, x] : piv[pivot_of[c]]) {
+                    if (d == c) continue;
+                    if (!touched[d]) { touched[d] = 1; nz.push_back(d); std::push_heap(nz.begin(), nz.end(), std::greater<int>()); }
+                    dense[d] = nmod_sub(dense[d], nmod_mul(v, x, mod), mod);
+                }
+                continue;
+            }
+            // New pivot at c: normalise and store the remaining entries.
+            ulong inv = n_invmod(v, p);
+            SRow r{{c, 1}};
+            dense[c] = 0;
+            std::sort(nz.begin(), nz.end());
+            for (int d : nz) {
+                touched[d] = 0;
+                if (dense[d]) r.push_back({d, nmod_mul(dense[d], inv, mod)});
+                dense[d] = 0;
+            }
+            nz.clear();
+            pivot_of[c] = (int)piv.size();
+            piv.push_back(std::move(r));
+            pivot_col.push_back(c);
+            added = true;
+        }
+        return added;
+    };
+    if (first) {
+        used.clear();
+        for (size_t k = 0; C - (long)piv.size() > target_free; ++k) {
+            if (k == rows.size() && !more((size_t)std::max(256, C / 4))) break;
+            if (k >= rows.size()) break;
+            check_deadline();
+            if (insert(rows[k])) used.push_back(k);
+        }
+    } else {
+        for (size_t k : used) {
+            check_deadline();
+            insert(rows[k]);
+        }
+    }
+    if (std::getenv("WOLFSYMB_ZETA_DEBUG")) {
+        size_t tot = 0, mx = 0;
+        for (auto& r : piv) { tot += r.size(); mx = std::max(mx, r.size()); }
+        fprintf(stderr, "  pivots %zu, columns %d, mean row %.0f, max %zu\n", piv.size(), C,
+                piv.empty() ? 0.0 : (double)tot / piv.size(), mx);
+    }
+    // Back substitution, right to left: afterwards each pivot row holds its pivot and free columns.
+    std::vector<size_t> order(piv.size());
+    for (size_t i = 0; i < order.size(); ++i) order[i] = i;
+    std::sort(order.begin(), order.end(), [&](size_t a, size_t b) { return pivot_col[a] > pivot_col[b]; });
+    for (size_t i : order) {
+        SRow& r = piv[i];
+        int c0 = pivot_col[i];
+        std::vector<int> cols;
+        for (auto& [d, x] : r) { dense[d] = x; cols.push_back(d); }
+        for (auto& [d, x] : SRow(r)) {
+            if (d == c0 || pivot_of[d] < 0) continue;
+            ulong v = dense[d];
+            if (!v) continue;
+            dense[d] = 0;
+            for (auto& [e, y] : piv[pivot_of[d]]) {
+                if (e == d) continue;
+                if (!dense[e]) cols.push_back(e);
+                dense[e] = nmod_sub(dense[e], nmod_mul(v, y, mod), mod);
+            }
+        }
+        std::sort(cols.begin(), cols.end());
+        cols.erase(std::unique(cols.begin(), cols.end()), cols.end());
+        SRow out;
+        for (int d : cols) {
+            if (dense[d] && (d == c0 || pivot_of[d] < 0)) out.push_back({d, dense[d]});
+            dense[d] = 0;
+        }
+        r = std::move(out);
+    }
+    return extract(pivot_col, piv, C, C, p);
+}
+
 std::map<ZetaWord, long> word_product(const std::vector<ZetaWord>& factors) {
     std::map<ZetaWord, long> acc{{ZetaWord{}, 1}};
     for (const ZetaWord& f : factors) {
@@ -213,8 +400,27 @@ void compute_weight(State& S, int w) {
     std::vector<ZetaWord> words = compositions(w, true, level);
     if (words.empty()) { return; }
     std::sort(words.begin(), words.end(), less_preferred);
+    // Duality (MZVs) merges each word with its dual: one column per pair, represented by
+    // the more preferred word; the elimination works on these columns only.
+    std::vector<int> repr(words.size());
+    {
+        std::map<ZetaWord, int> idx;
+        for (size_t i = 0; i < words.size(); ++i) idx[words[i]] = (int)i;
+        for (size_t i = 0; i < words.size(); ++i) {
+            repr[i] = (int)i;
+            if (level > 1) continue;
+            Bits b = to_bits(words[i]), d(b.rbegin(), b.rend());
+            for (auto& c : d) c = (char)(1 - c);
+            repr[i] = std::max((int)i, idx.at(from_bits(d)));
+        }
+    }
+    std::vector<int> col_word;  // column -> word index of its representative
+    std::vector<int> ccol(words.size());
+    for (size_t i = 0; i < words.size(); ++i)
+        if (repr[i] == (int)i) { ccol[i] = (int)col_word.size(); col_word.push_back((int)i); }
+    for (size_t i = 0; i < words.size(); ++i) ccol[i] = ccol[repr[i]];
     std::map<ZetaWord, int> col;
-    for (size_t i = 0; i < words.size(); ++i) col[words[i]] = (int)i;
+    for (size_t i = 0; i < words.size(); ++i) col[words[i]] = ccol[i];
     std::vector<std::vector<int>> monos;  // sorted generator indices, total weight w, at least two factors
     std::vector<int> gw;
     for (auto& g : S.gens) gw.push_back((int)eta_weight(g));
@@ -232,7 +438,7 @@ void compute_weight(State& S, int w) {
         }
     };
     rec(0, w);
-    const int nw = (int)words.size(), C = nw + (int)monos.size();
+    const int nw = (int)col_word.size(), C = nw + (int)monos.size();
 
     // Relations as integer rows.
     std::vector<Row> rows;
@@ -248,13 +454,6 @@ void compute_weight(State& S, int w) {
         Row row{{nw + (int)i, 1}};
         for (auto& [x, n] : word_product(fs)) row.push_back({col.at(x), -n});
         rows.push_back(std::move(row));
-    }
-    for (const ZetaWord& x : words) {  // duality (MZVs)
-        if (level > 1) break;
-        Bits b = to_bits(x), d(b.rbegin(), b.rend());
-        for (auto& c : d) c = (char)(1 - c);
-        ZetaWord y = from_bits(d);
-        if (x < y) emit({{x, 1}, {y, -1}});
     }
     if (level > 1)  // doubling: sum over all signs of ζ(s; σ) = 2^(k - |s|) ζ(s), for s1 >= 2
         for (const ZetaWord& x : compositions(w, true, 1)) {
@@ -279,16 +478,6 @@ void compute_weight(State& S, int w) {
         }
         emit(r);
     }
-    for (int wa = level > 1 ? 1 : 2; 2 * wa <= w; ++wa)  // double shuffle
-        for (const ZetaWord& a : compositions(wa, true, level))
-            for (const ZetaWord& b : compositions(w - wa, true, level)) {
-                if (wa * 2 == w && b < a) continue;
-                check_deadline();
-                std::map<ZetaWord, long> r;
-                for (auto& [x, n] : stuffle(a, b)) r[x] += n;
-                for (auto& [x, n] : shuffle(to_bits(a), to_bits(b))) r[from_bits(x)] -= n;
-                emit(r);
-            }
 
     if (level > 1) {
         // Generalised doubling (regularised distribution): halving the cutoff shifts T -> T - log 2, so
@@ -330,8 +519,34 @@ void compute_weight(State& S, int w) {
                 }
             }
     }
+    // Double shuffle relations, generated lazily with short first factors first: the
+    // sparse solver asks for more only while the rank is short.
+    std::vector<std::vector<ZetaWord>> comps(w + 1);
+    for (int k = 1; k <= w; ++k) comps[k] = compositions(k, true, level);
+    int ds_wa = level > 1 ? 1 : 2;
+    size_t ds_ia = 0, ds_ib = 0;
+    std::function<bool(size_t)> more_rows = [&](size_t want) -> bool {
+        size_t start = rows.size();
+        while (rows.size() - start < want) {
+            if (2 * ds_wa > w) return false;
+            const auto& A = comps[ds_wa];
+            const auto& B = comps[w - ds_wa];
+            if (ds_ia >= A.size()) { ++ds_wa; ds_ia = ds_ib = 0; continue; }
+            if (ds_ib >= B.size()) { ++ds_ia; ds_ib = 0; continue; }
+            const ZetaWord& a = A[ds_ia];
+            const ZetaWord& b = B[ds_ib++];
+            if (ds_wa * 2 == w && b < a) continue;
+            check_deadline();
+            std::map<ZetaWord, long> r;
+            for (auto& [x, n] : stuffle(a, b)) r[x] += n;
+            for (auto& [x, n] : shuffle(to_bits(a), to_bits(b))) r[from_bits(x)] -= n;
+            emit(r);
+        }
+        return true;
+    };
+
     // Row reduction modulo primes; CRT and rational reconstruction of the
-    // pivot words as combinations of the free columns.
+    // pivot words as combinations of the free columns; exact check over Q.
     const long target_free = level > 1 ? fibonacci(w + 1) : zeta_dimension(w);
     std::vector<int> free_cols;
     std::vector<std::vector<fmpz>> res;  // per word column, per free column: CRT residue
@@ -340,80 +555,38 @@ void compute_weight(State& S, int w) {
     std::vector<std::vector<Num>> last;  // previous reconstruction
     ulong p = (UWORD(1) << 62);
     std::vector<std::vector<Num>> result;
-    for (int round = 0; round < 64; ++round) {
-        p = n_nextprime(p, 1);
-        nmod_mat_t M;
-        // Batched elimination: keep an echelon basis, add a batch of rows, re-reduce.
-        long rank = 0;
-        nmod_mat_init(M, 0, C, p);
-        size_t next = 0;
-        while (next < rows.size() && C - rank > target_free) {
-            check_deadline();
-            size_t batch = std::min(rows.size() - next, (size_t)std::max(64, C / 2));
-            nmod_mat_t B;
-            nmod_mat_init(B, rank + (slong)batch, C, p);
-            for (slong i = 0; i < rank; ++i)
-                for (slong j = 0; j < C; ++j) nmod_mat_entry(B, i, j) = nmod_mat_entry(M, i, j);
-            for (size_t k = 0; k < batch; ++k)
-                for (auto& [c, v] : rows[next + k]) {
-                    ulong x = v >= 0 ? (ulong)v % p : p - ((ulong)(-v) % p);
-                    nmod_mat_entry(B, rank + (slong)k, c) = n_addmod(nmod_mat_entry(B, rank + (slong)k, c), x % p, p);
-                }
-            next += batch;
-            rank = nmod_mat_rref(B);
-            nmod_mat_clear(M);
-            nmod_mat_init(M, rank, C, p);
-            for (slong i = 0; i < rank; ++i)
-                for (slong j = 0; j < C; ++j) nmod_mat_entry(M, i, j) = nmod_mat_entry(B, i, j);
-            nmod_mat_clear(B);
-        }
-        // Pivots and free columns.
-        std::vector<int> pivot_of_row(rank), is_pivot(C, 0);
-        for (slong i = 0, j = 0; i < rank; ++i) {
-            while (nmod_mat_entry(M, i, j) == 0) ++j;
-            pivot_of_row[i] = (int)j;
-            is_pivot[j] = 1;
-        }
-        std::vector<int> fc;
-        for (int j = 0; j < C; ++j)
-            if (!is_pivot[j]) fc.push_back(j);
+    std::vector<size_t> used;  // independent rows found by the first prime (sparse path)
+    const bool sparse = C > kSparseColumns;
+    if (!sparse)
+        while (more_rows(SIZE_MAX)) {}
+    // Round 0 fixes the independent rows (sparse path); later primes run in parallel batches.
+    auto absorb = [&](const ModSolution& sol, ulong pr, bool first_round) -> bool {
+        const std::vector<int>& fc = sol.free_cols;
         for (int j = nw; j < C; ++j)
-            if (is_pivot[j]) {
-                nmod_mat_clear(M);
-                fmpz_clear(modulus);
+            if (!std::binary_search(fc.begin(), fc.end(), j))
                 throw Error("InternalError", "E_INTERNAL", "zeta reduction: products of generators are dependent");
-            }
-        if (round == 0) {
+        if (first_round) {
             free_cols = fc;
             res.assign(nw, std::vector<fmpz>(fc.size()));
             for (auto& r : res)
                 for (auto& x : r) fmpz_init(&x);
         } else if (fc != free_cols) {
-            nmod_mat_clear(M);
-            continue;  // an unlucky prime: skip it
+            return false;  // an unlucky prime: skip it
         }
-        // Word column j = -sum_f M[i, f] f for its pivot row i.
-        std::vector<long> row_of(C, -1);
-        for (slong i = 0; i < rank; ++i) row_of[pivot_of_row[i]] = i;
         fmpz_t r;
         fmpz_init(r);
-        for (int j = 0; j < nw; ++j) {
+        for (int j = 0; j < nw; ++j)
             for (size_t f = 0; f < fc.size(); ++f) {
-                ulong v;
-                if (row_of[j] < 0) v = (fc[f] == j) ? 1 : 0;
-                else v = n_negmod(nmod_mat_entry(M, row_of[j], fc[f]), p);
-                fmpz_CRT_ui(r, &res[j][f], modulus, v, p, 0);  // non-negative residues for reconstruction
+                fmpz_CRT_ui(r, &res[j][f], modulus, sol.coef[j][f], pr, 0);  // non-negative residues for reconstruction
                 fmpz_set(&res[j][f], r);
             }
-        }
         fmpz_clear(r);
-        fmpz_mul_ui(modulus, modulus, p);
-        nmod_mat_clear(M);
+        fmpz_mul_ui(modulus, modulus, pr);
         // Reconstruct; stop when two successive reconstructions agree.
-        bool ok = true;
         std::vector<std::vector<Num>> now(nw, std::vector<Num>(fc.size()));
         fmpq_t q;
         fmpq_init(q);
+        bool ok = true;
         for (int j = 0; j < nw && ok; ++j)
             for (size_t f = 0; f < fc.size() && ok; ++f) {
                 if (!fmpq_reconstruct_fmpz(q, &res[j][f], modulus)) { ok = false; break; }
@@ -423,8 +596,68 @@ void compute_weight(State& S, int w) {
                 fmpq_clear(zero);
             }
         fmpq_clear(q);
-        if (ok && !last.empty() && now == last) { result = std::move(now); break; }
+        if (ok && !last.empty() && now == last) { result = std::move(now); return true; }
         if (ok) last = std::move(now);
+        return false;
+    };
+    auto solve = [&](ulong pr, bool first_round) {
+        auto t0 = std::chrono::steady_clock::now();
+        ModSolution sol = sparse ? solve_sparse(rows, C, target_free, pr, used, first_round, more_rows)
+                                 : solve_dense(rows, C, target_free, pr);
+        if (std::getenv("WOLFSYMB_ZETA_DEBUG"))
+            fprintf(stderr, "weight %d prime: %.2f s, rows %zu used %zu\n", w,
+                    std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), rows.size(), used.size());
+        return sol;
+    };
+    p = n_nextprime(p, 1);
+    bool done = absorb(solve(p, true), p, true);
+    const int T = std::max(1, std::min(get_threads(), 8));
+    for (int batch = 0; !done && batch < 32; ++batch) {
+        std::vector<ulong> primes;
+        for (int t = 0; t < T; ++t) primes.push_back(p = n_nextprime(p, 1));
+        std::vector<ModSolution> sols(T);
+        std::vector<std::exception_ptr> errs(T);
+        double budget = deadline_remaining();
+        std::vector<std::thread> workers;
+        for (int t = 1; t < T; ++t)
+            workers.emplace_back([&, t] {
+                try {
+                    if (budget > 0) set_deadline(budget);
+                    sols[t] = solve(primes[t], false);
+                } catch (...) {
+                    errs[t] = std::current_exception();
+                }
+            });
+        try {
+            sols[0] = solve(primes[0], false);
+        } catch (...) {
+            errs[0] = std::current_exception();
+        }
+        for (auto& th : workers) th.join();
+        for (auto& e : errs)
+            if (e) std::rethrow_exception(e);
+        for (int t = 0; t < T && !done; ++t) done = absorb(sols[t], primes[t], false);
+    }
+    if (!result.empty() && (long)free_cols.size() == target_free) {
+        // Certificate: the map satisfies every independent relation exactly over Q (rows are
+        // theorems and determine the pivots, so the reduction is proved).
+        std::vector<int> fpos(C, -1);
+        for (size_t f = 0; f < free_cols.size(); ++f) fpos[free_cols[f]] = (int)f;
+        auto value = [&](int c, size_t f) -> Num {
+            if (c < nw) return result[c][f];
+            return Num(fpos[c] == (int)f ? 1 : 0);  // a product column is its own basis element
+        };
+        const std::vector<size_t>* check = sparse ? &used : nullptr;
+        size_t count = check ? check->size() : rows.size();
+        for (size_t k = 0; k < count; ++k) {
+            const Row& row = rows[check ? (*check)[k] : k];
+            for (size_t f = 0; f < free_cols.size(); ++f) {
+                Num acc(0);
+                for (auto& [c, v] : row) acc += Num(v) * value(c, f);
+                if (!acc.is_zero())
+                    throw Error("InternalError", "E_INTERNAL", "zeta reduction: exact verification failed");
+            }
+        }
     }
     for (auto& r : res)
         for (auto& x : r) fmpz_clear(&x);
@@ -439,9 +672,10 @@ void compute_weight(State& S, int w) {
     for (int c : free_cols)
         if (c < nw) {
             gen_of_col[c] = (int)S.gens.size();
-            S.gens.push_back(words[c]);
+            S.gens.push_back(words[col_word[c]]);
         }
-    for (int j = 0; j < nw; ++j) {
+    for (size_t wi = 0; wi < words.size(); ++wi) {
+        int j = ccol[wi];
         std::vector<ZetaTerm> terms;
         for (size_t f = 0; f < free_cols.size(); ++f) {
             if (result[j][f].is_zero()) continue;
@@ -451,7 +685,7 @@ void compute_weight(State& S, int w) {
             t.coeff = result[j][f];
             terms.push_back(std::move(t));
         }
-        S.red[words[j]] = std::move(terms);
+        S.red[words[wi]] = std::move(terms);
     }
 }
 
