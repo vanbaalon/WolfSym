@@ -1,0 +1,71 @@
+#include "core/deadline.hpp"
+
+#include <atomic>
+
+#include "core/error.hpp"
+
+namespace wolfsymb {
+
+namespace {
+
+std::atomic<uint64_t> g_interrupt_epoch{0};
+
+struct ThreadDeadline {
+    bool active = false;
+    Clock::time_point at;
+    uint64_t epoch = 0;  // interrupt epoch when the deadline was set
+};
+
+thread_local ThreadDeadline t_deadline;
+
+}  // namespace
+
+void set_deadline(double seconds) {
+    if (seconds <= 0) {
+        clear_deadline();
+        return;
+    }
+    t_deadline.active = true;
+    t_deadline.at = Clock::now() + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(seconds));
+    t_deadline.epoch = g_interrupt_epoch.load(std::memory_order_relaxed);
+}
+
+void clear_deadline() { t_deadline.active = false; }
+
+double deadline_remaining() {
+    if (!t_deadline.active) return -1;
+    return std::chrono::duration<double>(t_deadline.at - Clock::now()).count();
+}
+
+void interrupt_all() { g_interrupt_epoch.fetch_add(1, std::memory_order_relaxed); }
+
+void check_deadline() {
+    if (!t_deadline.active) return;
+    if (g_interrupt_epoch.load(std::memory_order_relaxed) != t_deadline.epoch)
+        throw TimeBudgetExceeded("operation interrupted");
+    // Checks sit between substantial steps (often single large FLINT calls),
+    // so the clock is read every time (about 25 ns).
+    if (Clock::now() >= t_deadline.at)
+        throw TimeBudgetExceeded("time budget exceeded");
+}
+
+ScopedDeadline::ScopedDeadline(double seconds)
+    : had_(t_deadline.active), saved_(t_deadline.at), saved_epoch_(t_deadline.epoch) {
+    if (seconds > 0) {
+        auto at = Clock::now() + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(seconds));
+        // A nested scope can only shorten the deadline.
+        if (!t_deadline.active || at < t_deadline.at) {
+            t_deadline.at = at;
+            t_deadline.active = true;
+            if (!had_) t_deadline.epoch = g_interrupt_epoch.load(std::memory_order_relaxed);
+        }
+    }
+}
+
+ScopedDeadline::~ScopedDeadline() {
+    t_deadline.active = had_;
+    t_deadline.at = saved_;
+    t_deadline.epoch = saved_epoch_;
+}
+
+}  // namespace wolfsymb

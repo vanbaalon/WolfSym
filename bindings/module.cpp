@@ -17,7 +17,9 @@
 #include "core/threads.hpp"
 #include "expr/expr.hpp"
 #include "expr/ops.hpp"
+#include "core/deadline.hpp"
 #include "io/cbor.hpp"
+#include "tools/tools.hpp"
 #include "io/kernel.hpp"
 #include "io/series_io.hpp"
 #include "series/series.hpp"
@@ -535,6 +537,83 @@ NB_MODULE(_core, m) {
         },
         nb::arg("text"), nb::arg("dialect") = "surface", nb::arg("symbols") = std::map<std::string, Expr>{},
         nb::arg("context").none() = nb::none(), nb::arg("strict") = false);
+
+    // ---------------------------------------------------------------- tools for search and learning
+    m.def("rebuild", &from_args);
+    m.def("subexpr", &subexpr_at, nb::arg("expr"), nb::arg("path"));
+    m.def("replace_at", &replace_at, nb::arg("expr"), nb::arg("path"), nb::arg("value"));
+    m.def("leaf_count", &leaf_count);
+    m.def("digest", &digest);
+    m.def("stats", [](const Expr& e) {
+        Stats s = stats(e);
+        nb::dict d;
+        d["unique_nodes"] = s.unique_nodes;
+        d["tree_size"] = s.tree_size;
+        d["depth"] = s.depth;
+        d["term_count"] = s.term_count;
+        d["leaf_count"] = s.leaf_count;
+        d["rational_in_symbols"] = s.rational_in_symbols;
+        d["polynomial"] = s.polynomial;
+        d["gaussian"] = s.gaussian;
+        d["max_coefficient_bits"] = s.max_coefficient_bits;
+        d["symbols"] = s.symbols;
+        d["calls"] = s.calls;
+        return d;
+    });
+    m.def("poly_info", [](const Expr& e, const std::vector<Expr>& vars) {
+        PolyInfo p;
+        {
+            nb::gil_scoped_release release;
+            p = poly_info(e, vars);
+        }
+        nb::dict d;
+        d["vars"] = p.vars;
+        d["degrees"] = p.degrees;
+        d["total_degree"] = p.total_degree;
+        d["term_count"] = p.term_count;
+        d["coefficient_bits"] = p.coefficient_bits;
+        d["content"] = number(e.ctx(), p.content);
+        d["numeric_coefficients"] = p.numeric_coefficients;
+        return d;
+    });
+    m.def("numerator", &numerator, Release());
+    m.def("denominator", &denominator, Release());
+    m.def("factor_terms", &factor_terms, Release());
+    m.def("collect", &collect, nb::arg("expr"), nb::arg("vars"), nb::arg("coeff_op") = "", Release());
+    m.def("apart", &apart, Release());
+    m.def(
+        "merge_terms",
+        [](const Expr& e, const std::vector<int>& idx, const std::string& op, std::optional<Expr> var) {
+            nb::gil_scoped_release release;
+            return merge_terms(e, idx, op, var ? *var : Expr());
+        },
+        nb::arg("expr"), nb::arg("indices"), nb::arg("op"), nb::arg("var").none() = nb::none());
+    m.def(
+        "apply_op",
+        [](const Expr& e, const std::string& op, std::optional<Expr> var) {
+            nb::gil_scoped_release release;
+            return apply_op(e, op, var ? *var : Expr());
+        },
+        nb::arg("expr"), nb::arg("op"), nb::arg("var").none() = nb::none());
+    m.def("is_expanded", &is_expanded, Release());
+    m.def("is_together", &is_together, Release());
+    m.def("is_factored", &is_factored, Release());
+    m.def("is_collected", &is_collected, Release());
+    m.def("is_apart", &is_apart, Release());
+    m.def(
+        "evaluate_mod",
+        [](const Expr& e, const std::vector<Expr>& vars, const std::vector<std::vector<uint64_t>>& points, uint64_t p) {
+            std::vector<std::optional<uint64_t>> r;
+            {
+                nb::gil_scoped_release release;
+                r = evaluate_mod(e, vars, points, p);
+            }
+            return r;
+        });
+    m.def("set_deadline", &set_deadline);
+    m.def("clear_deadline", &clear_deadline);
+    m.def("deadline_remaining", &deadline_remaining);
+    m.def("interrupt_all", &interrupt_all);
 
     m.def("set_display_syntax", [](const std::string& s) {
         if (s == "facet") g_display = 0;

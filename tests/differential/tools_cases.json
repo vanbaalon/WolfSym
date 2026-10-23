@@ -1,0 +1,1002 @@
+[
+ {
+  "id": 0,
+  "op": "Apart",
+  "input": "y^4*z^2/(x^8*(x + 4)^2)"
+ },
+ {
+  "id": 1,
+  "op": "Apart",
+  "input": "-3*(y + 4/z)/(4*y^2)"
+ },
+ {
+  "id": 2,
+  "op": "Apart",
+  "input": "z^3/(64*x^2)"
+ },
+ {
+  "id": 3,
+  "op": "Apart",
+  "input": "-8*x^2*(-3*y - 1)/27 - 3"
+ },
+ {
+  "id": 4,
+  "op": "Apart",
+  "input": "64*y^6/(x + 3)^6"
+ },
+ {
+  "id": 5,
+  "op": "Apart",
+  "input": "256*y^4*z^8 + (z^4 - 1)^2"
+ },
+ {
+  "id": 6,
+  "op": "Apart",
+  "input": "-19683*z^9*(x + 3)^9"
+ },
+ {
+  "id": 7,
+  "op": "Apart",
+  "input": "y^2*(x + 2/3)/(z*(2*y + z + 4))"
+ },
+ {
+  "id": 8,
+  "op": "Apart",
+  "input": "(y + 8/3)/(x*z + x/z) - 1"
+ },
+ {
+  "id": 9,
+  "op": "Apart",
+  "input": "4*x^14*z^2/y^2"
+ },
+ {
+  "id": 10,
+  "op": "Apart",
+  "input": "16*z^2/x^4 - 3*x*y"
+ },
+ {
+  "id": 11,
+  "op": "Apart",
+  "input": "y - 3*x^2/(2*y) + z + y/z - 3"
+ },
+ {
+  "id": 12,
+  "op": "Apart",
+  "input": "4*(x + y)*(y + z + 1/2)/x"
+ },
+ {
+  "id": 13,
+  "op": "Apart",
+  "input": "x*(2*z*(x + y) + 1/y)/256"
+ },
+ {
+  "id": 14,
+  "op": "Apart",
+  "input": "x*(x + y)^4*(y + z)"
+ },
+ {
+  "id": 15,
+  "op": "Apart",
+  "input": "x*y^16/(z^16*(2*x + 1/4))"
+ },
+ {
+  "id": 16,
+  "op": "Apart",
+  "input": "(x*y*(x + z) + y + 4)/(x*(x - 4) - 1)"
+ },
+ {
+  "id": 17,
+  "op": "Apart",
+  "input": "z - x/z - 1"
+ },
+ {
+  "id": 18,
+  "op": "Apart",
+  "input": "(y - 4)^4*(z - 4)^4 + x"
+ },
+ {
+  "id": 19,
+  "op": "Apart",
+  "input": "x*y^9/z + (2*x - 3)^2"
+ },
+ {
+  "id": 20,
+  "op": "Apart",
+  "input": "(y + 2)^2 + z"
+ },
+ {
+  "id": 21,
+  "op": "Apart",
+  "input": "x^3*y^3 - 2*x*y + x"
+ },
+ {
+  "id": 22,
+  "op": "Apart",
+  "input": "(y - y*z - 3)^2"
+ },
+ {
+  "id": 23,
+  "op": "Apart",
+  "input": "(y^4 - 2/y^4)^3"
+ },
+ {
+  "id": 24,
+  "op": "Apart",
+  "input": "4*((y + 1)*(y + 2) + x^2/y^3)"
+ },
+ {
+  "id": 25,
+  "op": "Apart",
+  "input": "y*z^8*(x^2 + 4)"
+ },
+ {
+  "id": 26,
+  "op": "Apart",
+  "input": "(y^2 - 4)/(x + y)^4 - 3"
+ },
+ {
+  "id": 27,
+  "op": "Apart",
+  "input": "4*(x - 4)^2/(x + z + 256)^2"
+ },
+ {
+  "id": 28,
+  "op": "Apart",
+  "input": "y*(y*(z - 3) + 1)/(y - 2)"
+ },
+ {
+  "id": 29,
+  "op": "Apart",
+  "input": "8*x^3*y^3*z^3"
+ },
+ {
+  "id": 30,
+  "op": "Apart",
+  "input": "y*(x^4 + 9/x^2 + 8)"
+ },
+ {
+  "id": 31,
+  "op": "Apart",
+  "input": "x^2*y^2 + 3*y + (z + 1)/(x*z*(z^4 + y^3))"
+ },
+ {
+  "id": 32,
+  "op": "Apart",
+  "input": "-32*y^3 - 3*(y + z)/(8*(x + y))"
+ },
+ {
+  "id": 33,
+  "op": "Apart",
+  "input": "(z^2 - z/3)*(3*x/2 + y)/z"
+ },
+ {
+  "id": 34,
+  "op": "Apart",
+  "input": "z*(y^4 + 3*y/(2*x) - 3)/y"
+ },
+ {
+  "id": 35,
+  "op": "Apart",
+  "input": "4*y*z/x"
+ },
+ {
+  "id": 36,
+  "op": "Apart",
+  "input": "8*x*y/3 - x/(y^2*z)"
+ },
+ {
+  "id": 37,
+  "op": "Apart",
+  "input": "-16/(81*y*(y + z)^4)"
+ },
+ {
+  "id": 38,
+  "op": "Apart",
+  "input": "(x - 2*z/(x*y) - 1)*(y + 16/y^4)"
+ },
+ {
+  "id": 39,
+  "op": "Apart",
+  "input": "z^4/(x + 2*z) - 3"
+ },
+ {
+  "id": 40,
+  "op": "Collect",
+  "input": "z*(x - 3/4) + 1/(y*z) - 93/4"
+ },
+ {
+  "id": 41,
+  "op": "Collect",
+  "input": "z^11*(I*x + z)/x^2"
+ },
+ {
+  "id": 42,
+  "op": "Collect",
+  "input": "(y*z + y + (1 + 2*I)*z - 1/2*I)*(x - 1)"
+ },
+ {
+  "id": 43,
+  "op": "Collect",
+  "input": "z^4*(3*x/2 + 1/z) + x"
+ },
+ {
+  "id": 44,
+  "op": "Collect",
+  "input": "-z^2*(x + z/x)/(81*(z + 1 + I))"
+ },
+ {
+  "id": 45,
+  "op": "Collect",
+  "input": "-8*x^3*z^4"
+ },
+ {
+  "id": 46,
+  "op": "Collect",
+  "input": "1/27*I*(y^3 + x)/(x^3*z)"
+ },
+ {
+  "id": 47,
+  "op": "Collect",
+  "input": "-(x^4 - 3*z)/2"
+ },
+ {
+  "id": 48,
+  "op": "Collect",
+  "input": "-4*x^2*(y*z/2 + 7)/z"
+ },
+ {
+  "id": 49,
+  "op": "Collect",
+  "input": "x/(16*y^2*(y + 2 + I))"
+ },
+ {
+  "id": 50,
+  "op": "Collect",
+  "input": "81*z^4/(y/x + 1/(2*x*y))"
+ },
+ {
+  "id": 51,
+  "op": "Collect",
+  "input": "4/(y^2*z^2)"
+ },
+ {
+  "id": 52,
+  "op": "Collect",
+  "input": "x^6/z^3"
+ },
+ {
+  "id": 53,
+  "op": "Collect",
+  "input": "-2*(z - (y + 2)/(2*y))/(11*y*(x - 4))"
+ },
+ {
+  "id": 54,
+  "op": "Collect",
+  "input": "(2*z - 2/(x*y) - 4)/(x^4*y/3 + x + y + z - 3/4)"
+ },
+ {
+  "id": 55,
+  "op": "Collect",
+  "input": "((y - 1/2)^4 - x)*(2*x - 27)^4"
+ },
+ {
+  "id": 56,
+  "op": "Collect",
+  "input": "(x + 2*y - 3)*(y - 7)^4"
+ },
+ {
+  "id": 57,
+  "op": "Collect",
+  "input": "(x + 9/4)^2/(8*z)"
+ },
+ {
+  "id": 58,
+  "op": "Collect",
+  "input": "-I*(z + 2)^3/(y*(z - 3))"
+ },
+ {
+  "id": 59,
+  "op": "Collect",
+  "input": "x^3/(y^3*(z^2 + 3))"
+ },
+ {
+  "id": 60,
+  "op": "Collect",
+  "input": "y*z/((y - 1)*(z + 2))"
+ },
+ {
+  "id": 61,
+  "op": "Collect",
+  "input": "(1 - x*y/3)/(y/x - 4)^3"
+ },
+ {
+  "id": 62,
+  "op": "Collect",
+  "input": "-64*y^3/x^9"
+ },
+ {
+  "id": 63,
+  "op": "Collect",
+  "input": "-8*x*z*(y^2 + 1)"
+ },
+ {
+  "id": 64,
+  "op": "Collect",
+  "input": "(x^3 + 4/y)*(x + z)*(y/3 + 3/x)"
+ },
+ {
+  "id": 65,
+  "op": "Collect",
+  "input": "z^3/(64*(x + I)*(x + z)*(y - 1)*(z - 1))"
+ },
+ {
+  "id": 66,
+  "op": "Collect",
+  "input": "(y^3*z + x*(x + 4))/4"
+ },
+ {
+  "id": 67,
+  "op": "Collect",
+  "input": "y + 4096*x/(y + z)"
+ },
+ {
+  "id": 68,
+  "op": "Collect",
+  "input": "x*(y*z - 2*z)*(x + 1)"
+ },
+ {
+  "id": 69,
+  "op": "Collect",
+  "input": "y + 4*y/(z + I)"
+ },
+ {
+  "id": 70,
+  "op": "Collect",
+  "input": "-2*x/(y*(x + z))"
+ },
+ {
+  "id": 71,
+  "op": "Collect",
+  "input": "4/(x^2*y^2*z^8)"
+ },
+ {
+  "id": 72,
+  "op": "Collect",
+  "input": "(x^2 + y + 2)*(2*x + 1) + y/(2*z + 1)"
+ },
+ {
+  "id": 73,
+  "op": "Collect",
+  "input": "x^5*z^3*(x*y + x + 5*y + 1)/3"
+ },
+ {
+  "id": 74,
+  "op": "Collect",
+  "input": "x^2*z*(x - 2*z)"
+ },
+ {
+  "id": 75,
+  "op": "Collect",
+  "input": "x^6*z^2"
+ },
+ {
+  "id": 76,
+  "op": "Collect",
+  "input": "-4*((y + 2)^2 + 4*y)/y"
+ },
+ {
+  "id": 77,
+  "op": "Collect",
+  "input": "(x - 2/y + 47/3)^2"
+ },
+ {
+  "id": 78,
+  "op": "Collect",
+  "input": "y + (z^2 - 3)/(z + 3)"
+ },
+ {
+  "id": 79,
+  "op": "Collect",
+  "input": "2*(x - 1)^2/x"
+ },
+ {
+  "id": 80,
+  "op": "LeafCount",
+  "input": "Plus[Times[-4, Power[z, 2]], Times[Power[x, -1], y, Plus[-1, Power[z, 4]]]]"
+ },
+ {
+  "id": 81,
+  "op": "LeafCount",
+  "input": "Times[12, Power[y, -1], z, Plus[1, Power[x, 4]], Plus[Complex[0, Rational[3, 4]], Times[x, z], Times[Complex[Rational[1, 3], -1], x]]]"
+ },
+ {
+  "id": 82,
+  "op": "LeafCount",
+  "input": "Times[z, Plus[1, Times[Complex[0, 1], y]], Plus[z, Times[Rational[-1, 3], Power[z, -1], Plus[-4, x]]]]"
+ },
+ {
+  "id": 83,
+  "op": "LeafCount",
+  "input": "Times[Power[x, 6], Power[y, 6], Power[Plus[Power[z, 3], Power[z, 2]], 2]]"
+ },
+ {
+  "id": 84,
+  "op": "LeafCount",
+  "input": "Times[Rational[-1, 4], y, Power[z, -1], Plus[3, x]]"
+ },
+ {
+  "id": 85,
+  "op": "LeafCount",
+  "input": "Plus[Complex[0, 1], Times[Rational[1, 2], Power[x, -1], Power[z, 2], Plus[Rational[1, 2], x]]]"
+ },
+ {
+  "id": 86,
+  "op": "LeafCount",
+  "input": "Times[Rational[3, 4], Power[Plus[Power[y, 3], Power[y, 2]], -1]]"
+ },
+ {
+  "id": 87,
+  "op": "LeafCount",
+  "input": "Plus[Power[z, 3], Times[x, Plus[-3, y]]]"
+ },
+ {
+  "id": 88,
+  "op": "LeafCount",
+  "input": "Times[Power[x, -1], z, Plus[Rational[5, 2], z]]"
+ },
+ {
+  "id": 89,
+  "op": "LeafCount",
+  "input": "Plus[Times[Power[x, 2], Power[z, 2]], Times[Complex[0, -2], Power[x, 2], y], z]"
+ },
+ {
+  "id": 90,
+  "op": "LeafCount",
+  "input": "Plus[Power[y, 3], Times[-3, Power[x, -1], Power[y, -1]]]"
+ },
+ {
+  "id": 91,
+  "op": "LeafCount",
+  "input": "Times[-1, Plus[Times[y, z], x, y]]"
+ },
+ {
+  "id": 92,
+  "op": "LeafCount",
+  "input": "Plus[Complex[0, Rational[9, 16]], Times[Plus[4, y], Plus[y, z]], Times[x, Power[Plus[x, z], -1]]]"
+ },
+ {
+  "id": 93,
+  "op": "LeafCount",
+  "input": "Times[Rational[4, 9], Power[x, -1], Plus[x, Times[Rational[1, 2], Power[y, -1], Plus[-3, x]]]]"
+ },
+ {
+  "id": 94,
+  "op": "LeafCount",
+  "input": "Times[Power[z, -4], Power[Plus[-2, Power[x, 2]], -1], Power[Plus[x, y], -4], Plus[-4, y]]"
+ },
+ {
+  "id": 95,
+  "op": "LeafCount",
+  "input": "Plus[2, Times[x, z, Power[Plus[2, x], -1]], x, Times[-3, y], Times[2, z]]"
+ },
+ {
+  "id": 96,
+  "op": "LeafCount",
+  "input": "Power[Plus[-4, Power[z, 4], Times[Complex[0, 1], y]], 4]"
+ },
+ {
+  "id": 97,
+  "op": "LeafCount",
+  "input": "Plus[-3, x, Times[Rational[1, 2], x, Power[y, -2]]]"
+ },
+ {
+  "id": 98,
+  "op": "LeafCount",
+  "input": "Plus[-3, Power[x, 6], x, y, Times[2, z]]"
+ },
+ {
+  "id": 99,
+  "op": "LeafCount",
+  "input": "Times[Rational[4096, 81], Power[x, -4], Power[y, 4]]"
+ },
+ {
+  "id": 100,
+  "op": "LeafCount",
+  "input": "Plus[-11, Times[2, Power[x, 2], Power[z, -1]], x, Times[Complex[0, 1], z]]"
+ },
+ {
+  "id": 101,
+  "op": "LeafCount",
+  "input": "Plus[Complex[0, 1], Times[Power[x, 4], z], Times[-3, y]]"
+ },
+ {
+  "id": 102,
+  "op": "LeafCount",
+  "input": "Times[3, x, Power[y, -1], z]"
+ },
+ {
+  "id": 103,
+  "op": "LeafCount",
+  "input": "Times[Complex[Rational[-2, 3], 2], z, Plus[Times[x, y], y], Power[Plus[-3, Times[Power[y, -1], z]], 4]]"
+ },
+ {
+  "id": 104,
+  "op": "LeafCount",
+  "input": "Times[256, Power[Plus[x, Times[3, y]], 4]]"
+ },
+ {
+  "id": 105,
+  "op": "LeafCount",
+  "input": "Times[Power[y, 3], Power[Plus[1, Power[y, 2]], -1], Power[Plus[4, x], -1]]"
+ },
+ {
+  "id": 106,
+  "op": "LeafCount",
+  "input": "Times[6, Power[x, -1], Power[y, -1], Plus[2, x], Plus[1, Times[Complex[0, 1], z]]]"
+ },
+ {
+  "id": 107,
+  "op": "LeafCount",
+  "input": "Times[-6, Power[x, 3], y, Power[z, -1]]"
+ },
+ {
+  "id": 108,
+  "op": "LeafCount",
+  "input": "Times[Power[z, 16], Power[Plus[x, y], -4], Power[Plus[3, z], 4]]"
+ },
+ {
+  "id": 109,
+  "op": "LeafCount",
+  "input": "Times[2, Plus[-3, y], Plus[256, Times[Rational[4, 9], Power[z, -1]]]]"
+ },
+ {
+  "id": 110,
+  "op": "LeafCount",
+  "input": "Times[33554432, Power[y, 4], Power[z, 2]]"
+ },
+ {
+  "id": 111,
+  "op": "LeafCount",
+  "input": "Times[z, Plus[Times[2, Power[y, 3]], Times[Complex[0, 1], Power[x, 2]]]]"
+ },
+ {
+  "id": 112,
+  "op": "LeafCount",
+  "input": "Plus[Times[y, z, Plus[-1, x], Plus[1, z]], Times[x, y]]"
+ },
+ {
+  "id": 113,
+  "op": "LeafCount",
+  "input": "Times[y, z, Power[Plus[Power[x, 3], Times[y, z]], 3], Plus[Complex[0, 1], x]]"
+ },
+ {
+  "id": 114,
+  "op": "LeafCount",
+  "input": "Times[Rational[243, 8], Power[x, -1], Power[y, -2], Power[z, -5]]"
+ },
+ {
+  "id": 115,
+  "op": "LeafCount",
+  "input": "Times[Rational[-13, 2], Power[x, 4], z, Plus[2, x]]"
+ },
+ {
+  "id": 116,
+  "op": "LeafCount",
+  "input": "Plus[Times[-1, Power[x, 3], Plus[Complex[1, 1], x]], Times[8, Power[x, 2], Power[z, 2]]]"
+ },
+ {
+  "id": 117,
+  "op": "LeafCount",
+  "input": "Power[Plus[Complex[0, 1], x, y, z], 3]"
+ },
+ {
+  "id": 118,
+  "op": "LeafCount",
+  "input": "Plus[Power[Plus[1, Times[-3, y]], 4], Times[Rational[-1, 4], y, Power[z, 2]]]"
+ },
+ {
+  "id": 119,
+  "op": "LeafCount",
+  "input": "Times[Complex[0, Rational[1, 2]], Power[z, 3], Plus[-1, Times[x, Power[z, -1]]]]"
+ },
+ {
+  "id": 120,
+  "op": "Numerator",
+  "input": "y*z^4 + z + 531441/16777216"
+ },
+ {
+  "id": 121,
+  "op": "Numerator",
+  "input": "x^5*y + x^4/(y + z) - 2*x*(y - 1/2) - 3*y"
+ },
+ {
+  "id": 122,
+  "op": "Numerator",
+  "input": "y^4*z^4/x + z"
+ },
+ {
+  "id": 123,
+  "op": "Numerator",
+  "input": "y^24 + y^4 + x*z - 3/(2*y)"
+ },
+ {
+  "id": 124,
+  "op": "Numerator",
+  "input": "-2*(x + y)^2"
+ },
+ {
+  "id": 125,
+  "op": "Numerator",
+  "input": "5*(3*y^2 + 6/(y - 2))*(x + 1)^4/2"
+ },
+ {
+  "id": 126,
+  "op": "Numerator",
+  "input": "(x + 4)/z^3"
+ },
+ {
+  "id": 127,
+  "op": "Numerator",
+  "input": "(x - 3*y + 2)/(2*x^2*(x*y + 3*z/2)*(z - 3))"
+ },
+ {
+  "id": 128,
+  "op": "Numerator",
+  "input": "-1/(27*(x + z + 4/z))"
+ },
+ {
+  "id": 129,
+  "op": "Numerator",
+  "input": "x*z^2*(x^2 - 7)*(y + z + 4/x)"
+ },
+ {
+  "id": 130,
+  "op": "Numerator",
+  "input": "(2*x + z)*(y + z)/(x*y^2*z)"
+ },
+ {
+  "id": 131,
+  "op": "Numerator",
+  "input": "z^2/x^2"
+ },
+ {
+  "id": 132,
+  "op": "Numerator",
+  "input": "x + z + 2*y/(x + y)"
+ },
+ {
+  "id": 133,
+  "op": "Numerator",
+  "input": "x^4*y^8*(y + z)^4"
+ },
+ {
+  "id": 134,
+  "op": "Numerator",
+  "input": "4096*y^6*(z^4 + x + y)"
+ },
+ {
+  "id": 135,
+  "op": "Numerator",
+  "input": "z*(z + y/z - 1/2)/((z^2 - 1/3)*(x + y + 2*z))"
+ },
+ {
+  "id": 136,
+  "op": "Numerator",
+  "input": "2*(x/4 - y)^3/3"
+ },
+ {
+  "id": 137,
+  "op": "Numerator",
+  "input": "16*x*y*z^4"
+ },
+ {
+  "id": 138,
+  "op": "Numerator",
+  "input": "3*z^2/2 + (x + 2)*(x - 1/z)"
+ },
+ {
+  "id": 139,
+  "op": "Numerator",
+  "input": "4294967296/(1 - 3*x^3/4)"
+ },
+ {
+  "id": 140,
+  "op": "Numerator",
+  "input": "y^3*z + y*z + z"
+ },
+ {
+  "id": 141,
+  "op": "Numerator",
+  "input": "z*(y - 1/3) - 3*y^4/2 + 4"
+ },
+ {
+  "id": 142,
+  "op": "Numerator",
+  "input": "16 - x*z^2*(x + z)"
+ },
+ {
+  "id": 143,
+  "op": "Numerator",
+  "input": "82*x*z + x*z/y + 81*z"
+ },
+ {
+  "id": 144,
+  "op": "Numerator",
+  "input": "x^4 + y - z/4 - 3*(x + 8)/y"
+ },
+ {
+  "id": 145,
+  "op": "Numerator",
+  "input": "(x*y + z)^12"
+ },
+ {
+  "id": 146,
+  "op": "Numerator",
+  "input": "x/(y^2*(x + 2) + 2*x - 2)"
+ },
+ {
+  "id": 147,
+  "op": "Numerator",
+  "input": "-1/(6*z^5*(x - 3))"
+ },
+ {
+  "id": 148,
+  "op": "Numerator",
+  "input": "z^4/(20736*x^4)"
+ },
+ {
+  "id": 149,
+  "op": "Numerator",
+  "input": "y*z*(y - 4) - 3*y^2 + x"
+ },
+ {
+  "id": 150,
+  "op": "Numerator",
+  "input": "-x^2*y*z/3"
+ },
+ {
+  "id": 151,
+  "op": "Numerator",
+  "input": "(4*x + y + z)*(y - 3/y - 2)"
+ },
+ {
+  "id": 152,
+  "op": "Numerator",
+  "input": "(x/(y + z) - 1)/(x/3 + y)"
+ },
+ {
+  "id": 153,
+  "op": "Numerator",
+  "input": "-x^2*(x - 2)^2"
+ },
+ {
+  "id": 154,
+  "op": "Numerator",
+  "input": "y^4 + x*z + x"
+ },
+ {
+  "id": 155,
+  "op": "Numerator",
+  "input": "y*(x + y + z)*(z/x - 2)"
+ },
+ {
+  "id": 156,
+  "op": "Numerator",
+  "input": "9/(4*y^2*z)"
+ },
+ {
+  "id": 157,
+  "op": "Numerator",
+  "input": "(x^4 + 2/x)^2*(x^2 + x/z)^2"
+ },
+ {
+  "id": 158,
+  "op": "Numerator",
+  "input": "x^4*(y^3 + x + z)*(z + 3)"
+ },
+ {
+  "id": 159,
+  "op": "Numerator",
+  "input": "x*((z + 4)^3 + 2*x*y)"
+ },
+ {
+  "id": 160,
+  "op": "Denominator",
+  "input": "8/(x^3*y^3)"
+ },
+ {
+  "id": 161,
+  "op": "Denominator",
+  "input": "z^6*(2*x + y - 3/2)^4/(y^4 + 3)"
+ },
+ {
+  "id": 162,
+  "op": "Denominator",
+  "input": "x^3 + z^2*(x + 3) + (x^4 + 1/16)/y^3"
+ },
+ {
+  "id": 163,
+  "op": "Denominator",
+  "input": "x*y*z^2 + 2*z - 8"
+ },
+ {
+  "id": 164,
+  "op": "Denominator",
+  "input": "x^9 + 2*x + 2*y + z - 8/z^3 - 1"
+ },
+ {
+  "id": 165,
+  "op": "Denominator",
+  "input": "y^2 - x^4*z^2/32 + 9*z^2"
+ },
+ {
+  "id": 166,
+  "op": "Denominator",
+  "input": "((x + 1/2)^4 + 1)^4"
+ },
+ {
+  "id": 167,
+  "op": "Denominator",
+  "input": "z - 3/x + 1/(4*z^4)"
+ },
+ {
+  "id": 168,
+  "op": "Denominator",
+  "input": "y^6*(2*x + 2*y)"
+ },
+ {
+  "id": 169,
+  "op": "Denominator",
+  "input": "(x + 2*z/3 + 2)^3*(z - 4*y)^3"
+ },
+ {
+  "id": 170,
+  "op": "Denominator",
+  "input": "x^4*z^4"
+ },
+ {
+  "id": 171,
+  "op": "Denominator",
+  "input": "3*z^2/(2*y*(x + y + 1))"
+ },
+ {
+  "id": 172,
+  "op": "Denominator",
+  "input": "x*(y^4 - x)*(x + y - 6)"
+ },
+ {
+  "id": 173,
+  "op": "Denominator",
+  "input": "y^4*z^3/(x + 3) + z"
+ },
+ {
+  "id": 174,
+  "op": "Denominator",
+  "input": "2*z*(y - 1)^4 + x*y*(x + 1/3)"
+ },
+ {
+  "id": 175,
+  "op": "Denominator",
+  "input": "x^2*z - 2*y^2*z"
+ },
+ {
+  "id": 176,
+  "op": "Denominator",
+  "input": "8*z^3/(y + z + 3/x) + x - 7"
+ },
+ {
+  "id": 177,
+  "op": "Denominator",
+  "input": "x*y^3*(x^2 + y + y/x)*(y + z)/2"
+ },
+ {
+  "id": 178,
+  "op": "Denominator",
+  "input": "-(x + y)^3*(y + 3/2)*(y + z)/4"
+ },
+ {
+  "id": 179,
+  "op": "Denominator",
+  "input": "y*(2*z - 3*x)^3"
+ },
+ {
+  "id": 180,
+  "op": "Denominator",
+  "input": "27/(x^3*y^3)"
+ },
+ {
+  "id": 181,
+  "op": "Denominator",
+  "input": "y^3/x^2"
+ },
+ {
+  "id": 182,
+  "op": "Denominator",
+  "input": "27*x^3*(x + 1)^4/(x + y)"
+ },
+ {
+  "id": 183,
+  "op": "Denominator",
+  "input": "x*(2*x*y + z - 5)/y^2"
+ },
+ {
+  "id": 184,
+  "op": "Denominator",
+  "input": "(x^2 + y*z)^2"
+ },
+ {
+  "id": 185,
+  "op": "Denominator",
+  "input": "64*y^6*(y + z)^6"
+ },
+ {
+  "id": 186,
+  "op": "Denominator",
+  "input": "16*x^4/81 + x*z/9 + 3*x - 2/3"
+ },
+ {
+  "id": 187,
+  "op": "Denominator",
+  "input": "x*(z^12 + x*y/2)*(y + z + 256)"
+ },
+ {
+  "id": 188,
+  "op": "Denominator",
+  "input": "-3*x^2*y^3/4 - 8*x/z"
+ },
+ {
+  "id": 189,
+  "op": "Denominator",
+  "input": "(y^3/8 - x^2/z)/(x + 2)"
+ },
+ {
+  "id": 190,
+  "op": "Denominator",
+  "input": "256*x^8/y^4"
+ },
+ {
+  "id": 191,
+  "op": "Denominator",
+  "input": "x/((y + z)*(4*z - 1/16)^2)"
+ },
+ {
+  "id": 192,
+  "op": "Denominator",
+  "input": "12*(x^2 + y/z)/y^4"
+ },
+ {
+  "id": 193,
+  "op": "Denominator",
+  "input": "z*(z + 3)/((x + y)*(x - 27/(x + y)))"
+ },
+ {
+  "id": 194,
+  "op": "Denominator",
+  "input": "(y^4 - z/4)^9"
+ },
+ {
+  "id": 195,
+  "op": "Denominator",
+  "input": "(z - 3*z*(x + y))*(y + 8)^2"
+ },
+ {
+  "id": 196,
+  "op": "Denominator",
+  "input": "9*y^2*(z - 1)^2"
+ },
+ {
+  "id": 197,
+  "op": "Denominator",
+  "input": "z*(z^3 + x + y)"
+ },
+ {
+  "id": 198,
+  "op": "Denominator",
+  "input": "(z - 1)*(4*z - 6)^3"
+ },
+ {
+  "id": 199,
+  "op": "Denominator",
+  "input": "(x*z + y*z)*(x + 1) + y"
+ }
+]

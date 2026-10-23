@@ -288,3 +288,81 @@ def test_fast_and_lazy_series_agree(e):
     assert hi.prefactor == lo.prefactor
     d = ws.series(hi.truncate() - lo.truncate(), X, 0, 10).truncate() if hi.prefactor == 1 else 0
     assert ws.equivalent(d, 0) is not False
+
+
+# --------------------------------------------------------------------- search tools
+
+def _args_leaf_count(e):
+    """The neural module's LeafCount (wolfsymb_neural.measures) on the rational fragment."""
+    if e.kind == "number":
+        v = e.to_python()
+        return 1 if getattr(v, "denominator", 1) == 1 else 3
+    if e.kind == "symbol":
+        return 1
+    return 1 + sum(_args_leaf_count(a) for a in e.args)
+
+
+@given(rational_expressions())
+def test_leaf_count_matches_neural_module_definition(e):
+    assume(not ws.stats(e)["gaussian"])
+    assert ws.leaf_count(e) == _args_leaf_count(e)
+
+
+@given(rational_expressions())
+def test_apart_and_collect_preserve_value_and_are_idempotent(e):
+    try:
+        p = ws.apart(e, X)
+        c = ws.collect(e, [X, Y])
+    except (WolfSymbError, DivisionByZeroError):
+        assume(False)
+    assert ws.equivalent(p, e) is True
+    assert ws.is_apart(p, X)
+    assert ws.equivalent(c, e) is True
+    assert ws.is_collected(c, [X, Y])
+
+
+@given(rational_expressions(), st.data())
+def test_merge_terms_and_factor_terms_preserve_value(e, data):
+    assume(e.kind == "add" and len(e.args) >= 2)
+    k = len(e.args)
+    pick = data.draw(st.lists(st.integers(0, k - 1), min_size=2, max_size=k, unique=True))
+    op = data.draw(st.sampled_from(["together", "cancel", "expand", "factor_terms"]))
+    try:
+        m = ws.merge_terms(e, pick, op)
+    except (WolfSymbError, DivisionByZeroError):
+        assume(False)
+    assert ws.equivalent(m, e) is True
+    assert ws.equivalent(ws.factor_terms(e), e) is True
+
+
+@given(rational_expressions(), st.lists(st.integers(-50, 50), min_size=3, max_size=3))
+def test_modular_evaluation_agrees_with_exact_values(e, values):
+    from fractions import Fraction
+
+    assume(not ws.stats(e)["gaussian"])
+    p = 1000003
+    point = dict(zip([X, Y, Z], values))
+    try:
+        exact = ws.substitute(e, point)
+    except DivisionByZeroError:
+        assume(False)
+    assume(exact.is_number())
+    v = Fraction(exact.to_python())
+    assume(v.denominator % p != 0)
+    (mod,) = ws.evaluate_mod(e, [X, Y, Z], [values], p)
+    if mod is None:  # a denominator vanished mod p but not over Q: possible only for multiples of p
+        return
+    assert mod == v.numerator * pow(v.denominator, -1, p) % p
+
+
+@given(expressions())
+def test_paths_round_trip(e):
+    def paths(node, prefix, depth):
+        yield prefix
+        if depth < 3:
+            for i, a in enumerate(node.args):
+                yield from paths(a, prefix + [i], depth + 1)
+
+    for path in paths(e, [], 0):
+        assert ws.replace_at(e, path, ws.subexpr(e, path)) == e
+    assert ws.digest(e) == ws.digest(ws.deserialize(ws.serialize(e)))

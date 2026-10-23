@@ -1,3 +1,4 @@
+#include "core/deadline.hpp"
 #include "expr/ops.hpp"
 
 #include <algorithm>
@@ -37,6 +38,7 @@ std::vector<Expr> postorder(const Expr& root) {
 static Expr map_bottom_up(const Expr& root, const std::function<Expr(const Expr&, std::vector<Expr>&)>& f) {
     ExprMap<Expr> memo;
     for (const Expr& n : postorder(root)) {
+        check_deadline();
         std::vector<Expr> kids = children(n);
         for (auto& k : kids) k = memo.at(k);
         memo.emplace(n, f(n, kids));
@@ -142,7 +144,10 @@ public:
     Differentiator(const Expr& var) : x_(var), ctx_(var.ctx()) {}
 
     Expr d(const Expr& root) {
-        for (const Expr& n : postorder(root)) memo_.emplace(n, step(n));
+        for (const Expr& n : postorder(root)) {
+            check_deadline();
+            memo_.emplace(n, step(n));
+        }
         return memo_.at(root);
     }
 

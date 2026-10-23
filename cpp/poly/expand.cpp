@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <unordered_map>
 
+#include "core/deadline.hpp"
 #include "poly/mpoly.hpp"
 
 namespace wolfsymb {
@@ -77,7 +78,10 @@ public:
     Expander& operator=(const Expander&) = delete;
 
     Expr run(const Expr& root) {
-        for (const Expr& n : order(root)) memo_.emplace(n, step(n));
+        for (const Expr& n : order(root)) {
+            check_deadline();
+            memo_.emplace(n, step(n));
+        }
         const GP& r = memo_.at(root);
         return to_expr(r);
     }
@@ -421,6 +425,7 @@ private:
         coefs.reserve(terms.size());
         std::vector<Expr> f;
         for (auto& t : terms) {
+            if ((rests.size() & 255) == 0) check_deadline();
             f.clear();
             slong degree = 0;
             for (slong i = 0; i < ng_; ++i) {

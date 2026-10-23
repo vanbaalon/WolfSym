@@ -1,3 +1,4 @@
+#include "core/deadline.hpp"
 #include "poly/poly.hpp"
 
 #include <algorithm>
@@ -197,6 +198,7 @@ public:
         fmpq_init(zero);
         Expr I = imaginary_unit(ectx_);
         for (slong t = 0; t < len; ++t) {
+            if ((t & 255) == 0) check_deadline();
             fmpq_mpoly_get_term_coeff_fmpq(c, p.get(), t, ctx_);
             fmpq_mpoly_get_term_exp_si(exps.data(), p.get(), t, ctx_);
             std::vector<Expr> f;
@@ -264,6 +266,7 @@ public:
 
     RF convert(const Expr& root) {
         for (const Expr& n : poly_postorder(root, s_, Mode::Rational)) {
+            check_deadline();
             if (memo_.count(n)) continue;
             memo_.emplace(n, step(n));
         }
@@ -274,6 +277,7 @@ public:
     // gcd(A, B, D) over Q, normalise D to a primitive integer polynomial with
     // positive leading coefficient.
     RF canonicalize(RF r) const {
+        check_deadline();
         r.n = s_.reduce(r.n);
         r.d = s_.reduce(r.d);
         if (r.d.is_zero()) throw DivisionByZeroError("division by zero in a rational function");
@@ -449,7 +453,9 @@ std::pair<Expr, Expr> fraction(const Expr& e) {
 }
 
 Expr factor(const Expr& e) {
+    check_deadline();
     Canonical c = canonical_rf(e);
+    check_deadline();
     const Space& s = *c.space;
     if (s.has_I(c.rf.n))
         throw UnsupportedDomainError("factor: factorisation over Q(i) is not supported yet");

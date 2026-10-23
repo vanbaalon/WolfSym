@@ -56,6 +56,7 @@ x^2*Sin[Pi*y]
 | Limits | From the leading term of the lazy series, plus a sound bounded/oscillating analysis; results are a value, `oo`, `-oo`, `zoo`, `Indeterminate` or `Unknown` |
 | Derivatives | `diff`, `gradient`, `jacobian`, `hessian` on the shared graph; `derivatives_at` (Taylor mode); `Series.diff()` |
 | Kernel entry point | `run(text)` evaluates `series[x -> a](f)`, `lim[...]`, `expand(...)`, … and Mathematica's `Series`, `Limit`, `Normal`, `SeriesCoefficient`, `N` |
+| Search and learning tools | `merge_terms`, `collect`, `apart`, `factor_terms`, `numerator`/`denominator`, form predicates, `leaf_count` (Mathematica semantics), stable `digest`, cheap `stats`/`poly_info`, path addressing, batched evaluation mod p, cooperative time limits; see `docs_external/search_tools.md` |
 | Numerics | Ball arithmetic (`arb`) with automatic precision increase |
 | Parallelism | `set_threads(n)` for FLINT's parallel kernels (default min(hardware, 4)); output identical for any thread count |
 

@@ -12,6 +12,7 @@
 // standing for log t). A computation starts with numbers and is restarted with
 // expressions as soon as a symbolic coefficient appears. Fractional exponents
 // (Puiseux series) restart it with a finer denominator `den`.
+#include "core/deadline.hpp"
 #include "series/series.hpp"
 
 #include "series/fast.hpp"
@@ -139,7 +140,10 @@ public:
     }
     long hi() const { return base() + (long)c.size(); }
     void ensure(long N) {
-        if (N > hi()) compute(N);
+        if (N > hi()) {
+            check_deadline();
+            compute(N);
+        }
     }
     T at(long k);
     long valuation();   // first index with a nonzero coefficient (bounded search)

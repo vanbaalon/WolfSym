@@ -467,34 +467,79 @@ std::string mma_input(const F::Ref& r) {
     return h + "[" + mma_args(a) + "]";
 }
 
-std::string mma_full(const F::Ref& r) {
-    switch (r->tag) {
-        case F::Tag::Sym: return mma_symbol(r->text);
-        case F::Tag::Int: return r->text;
-        case F::Tag::Rat: {
-            size_t s = r->text.find('/');
-            return "Rational[" + r->text.substr(0, s) + ", " + r->text.substr(s + 1) + "]";
-        }
-        case F::Tag::Real: return r->text;
-        case F::Tag::Str: return "\"" + r->text + "\"";
-        case F::Tag::Compound: break;
-    }
-    const auto& a = r->args;
-    auto list = [&](size_t from) {
+// FullForm written from the expression itself, faithful to Mathematica's
+// internal form: Rational[p, q], Complex[a, b], Power[E, x] for exp(x).
+std::string full_real(const fmpq* q) {
+    Num tmp;
+    if (fmpz_is_one(fmpq_denref(q))) return tmp.rational_str(q);
+    char* n = fmpz_get_str(nullptr, 10, fmpq_numref(q));
+    char* d = fmpz_get_str(nullptr, 10, fmpq_denref(q));
+    std::string r = std::string("Rational[") + n + ", " + d + "]";
+    flint_free(n);
+    flint_free(d);
+    return r;
+}
+
+std::string full_number(const Num& v) {
+    if (v.is_real()) return full_real(v.re());
+    return "Complex[" + full_real(v.re()) + ", " + full_real(v.im()) + "]";
+}
+
+std::string full_form(const Expr& e) {
+    auto join = [](const std::vector<std::string>& parts) {
         std::string s;
-        for (size_t i = from; i < a.size(); ++i) s += (i > from ? ", " : "") + mma_full(a[i]);
+        for (size_t i = 0; i < parts.size(); ++i) s += (i ? ", " : "") + parts[i];
         return s;
     };
-    const std::string& h = r->text;
-    if (h == "+") return "Plus[" + list(0) + "]";
-    if (h == "*") return "Times[" + list(0) + "]";
-    if (h == "^") return "Power[" + list(0) + "]";
-    if (h == "diff" || h == "fderiv") {
-        std::string in = mma_input(r);  // Derivative[...][f][args] is already FullForm-shaped
-        return in;
+    switch (e.kind()) {
+        case Kind::Number: return full_number(num_of(e));
+        case Kind::Symbol: return mma_symbol(as<SymbolNode>(e).name);
+        case Kind::Constant:
+            switch (as<ConstantNode>(e).id) {
+                case ConstantId::Pi: return "Pi";
+                case ConstantId::EulerGamma: return "EulerGamma";
+                case ConstantId::E: return "E";
+            }
+            return "E";
+        case Kind::Pow: return "Power[" + full_form(as<PowNode>(e).base) + ", " + full_form(as<PowNode>(e).exp) + "]";
+        case Kind::Mul: {
+            auto& m = as<MulNode>(e);
+            std::vector<std::string> parts;
+            if (!m.coeff.is_one()) parts.push_back(full_number(m.coeff));
+            for (auto& f : m.factors) parts.push_back(full_form(f));
+            return "Times[" + join(parts) + "]";
+        }
+        case Kind::Add: {
+            auto& a = as<AddNode>(e);
+            std::vector<std::string> parts;
+            if (!a.constant.is_zero()) parts.push_back(full_number(a.constant));
+            for (size_t i = 0; i < a.terms.size(); ++i) {
+                if (a.coeffs[i].is_one()) { parts.push_back(full_form(a.terms[i])); continue; }
+                std::vector<std::string> t{full_number(a.coeffs[i])};
+                const Expr& r = a.terms[i];
+                if (r.kind() == Kind::Mul)
+                    for (auto& f : as<MulNode>(r).factors) t.push_back(full_form(f));
+                else
+                    t.push_back(full_form(r));
+                parts.push_back("Times[" + join(t) + "]");
+            }
+            return "Plus[" + join(parts) + "]";
+        }
+        case Kind::Call: {
+            auto& c = as<CallNode>(e);
+            std::vector<std::string> args;
+            for (auto& x : c.args) args.push_back(full_form(x));
+            if (c.head->builtin == Builtin::Exp) return is_one(c.args[0]) ? "E" : "Power[E, " + args[0] + "]";
+            if (c.head->is_derivative()) {
+                std::vector<std::string> o;
+                for (int k : c.head->orders) o.push_back(std::to_string(k));
+                return "Derivative[" + join(o) + "][" + c.head->name + "][" + join(args) + "]";
+            }
+            const char* name = mma_builtin(c.head->name);
+            return std::string(name ? name : c.head->name.c_str()) + "[" + join(args) + "]";
+        }
+        default: return "Null";
     }
-    if (const char* name = mma_builtin(h)) return std::string(name) + "[" + list(0) + "]";
-    return h + "[" + list(0) + "]";
 }
 
 // ---------------------------------------------------------------- Mathematica reader
@@ -895,8 +940,8 @@ std::string print_text(const Expr& e, const std::string& projection) {
 
 std::string print_latex(const Expr& e) { return F::print_latex(to_facet(e, true)); }
 
-std::string to_mathematica(const Expr& e, bool full_form) {
-    return full_form ? mma_full(to_facet(e, false)) : mma_input(to_facet(e, true));
+std::string to_mathematica(const Expr& e, bool full) {
+    return full ? full_form(e) : mma_input(to_facet(e, true));
 }
 
 Expr from_mathematica(const std::string& text, const ReadOptions& opts) {

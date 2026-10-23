@@ -281,20 +281,20 @@ def expand(expr, max_terms: int | None = None, budget: Budget | None = None) -> 
     expr = _as_expr(expr)
     limit = max_terms if max_terms is not None else (budget.terms if budget and budget.terms is not None else -1)
     try:
-        return _core.expand(expr, limit)
+        return _budgeted(_core.expand, budget, expr, limit)
     except ExpansionBudgetExceeded as e:
         e.partial = expr
         raise
 
 
-def together(expr) -> Expr:
+def together(expr, budget: Budget | None = None) -> Expr:
     """Canonical rational form: coprime numerator and denominator over Q(i) (V1 §5.6)."""
-    return _core.together(_as_expr(expr))
+    return _budgeted(_core.together, budget, _as_expr(expr))
 
 
-def cancel(expr) -> Expr:
+def cancel(expr, budget: Budget | None = None) -> Expr:
     """Same canonical rational form as together() (V1 §5.6)."""
-    return _core.cancel(_as_expr(expr))
+    return _budgeted(_core.cancel, budget, _as_expr(expr))
 
 
 def fraction(expr) -> tuple[Expr, Expr]:
@@ -302,15 +302,15 @@ def fraction(expr) -> tuple[Expr, Expr]:
     return tuple(_core.fraction(_as_expr(expr)))
 
 
-def factor(expr) -> Expr:
+def factor(expr, budget: Budget | None = None) -> Expr:
     """Factorisation over Q (catalogue 017)."""
-    return _core.factor(_as_expr(expr))
+    return _budgeted(_core.factor, budget, _as_expr(expr))
 
 
-def gcd_poly(f, g) -> Expr:
+def gcd_poly(f, g, budget: Budget | None = None) -> Expr:
     """Monic polynomial gcd over Q (catalogue 026)."""
     f = _as_expr(f)
-    return _core.gcd_poly(f, _as_expr(g, f.context))
+    return _budgeted(_core.gcd_poly, budget, f, _as_expr(g, f.context))
 
 
 def coeff(expr, monomial) -> Expr:
@@ -451,6 +451,17 @@ def _witness(diff_expr: Expr, lhs: Expr, rhs: Expr, tries: int = 64):
 
 def equivalent(lhs, rhs, context: Context | None = None, method: str = "auto",
                budget: Budget | None = None, evidence: bool = False):
+    """Tri-state equality (catalogue 013): True, False (with a witness) or Unknown.
+
+    ``budget.seconds`` bounds the time (TimeBudgetExceeded when it runs out).
+    """
+    if budget is not None and budget.seconds is not None:
+        with time_limit(budget.seconds):
+            return _equivalent(lhs, rhs, context, method, evidence)
+    return _equivalent(lhs, rhs, context, method, evidence)
+
+
+def _equivalent(lhs, rhs, context, method, evidence):
     """Tri-state equality (catalogue 013): True, False (with a witness) or Unknown.
 
     Ladder: L0 structure, then the canonical rational form over Q(i) with
@@ -752,3 +763,202 @@ def run(text: str, dialect: str | None = None, symbols: Mapping[str, Expr] | Non
         return _limit_value(value)
     re, im, re_d, im_d, rad = value
     return Ball(re, im, rad, re_d, im_d)
+
+
+# --------------------------------------------------------------------- time budgets
+
+import contextlib as _contextlib
+import time as _time
+
+
+@_contextlib.contextmanager
+def time_limit(seconds: float):
+    """Cooperative time budget for kernel calls made in this thread.
+
+    Long kernel loops check it and raise TimeBudgetExceeded; a nested limit
+    can only shorten the outer one. A single FLINT call (one large product
+    or factorisation) is not interrupted.
+    """
+    previous = _core.deadline_remaining()
+    started = _time.monotonic()
+    limit = seconds if previous < 0 else min(seconds, previous)
+    _core.set_deadline(limit)
+    try:
+        yield
+    finally:
+        if previous < 0:
+            _core.clear_deadline()
+        else:
+            left = previous - (_time.monotonic() - started)
+            _core.set_deadline(max(left, 1e-9))
+
+
+def interrupt_all() -> None:
+    """Make every running kernel operation (any thread) stop at its next check."""
+    _core.interrupt_all()
+
+
+def _budgeted(fn, budget, *args, **kwargs):
+    if budget is not None and budget.seconds is not None:
+        with time_limit(budget.seconds):
+            return fn(*args, **kwargs)
+    return fn(*args, **kwargs)
+
+
+# --------------------------------------------------------------------- tools for search and learning
+
+
+def leaf_count(expr) -> int:
+    """Mathematica's LeafCount of the expression (heads count; Rational and
+    Complex are decomposed; exp(x) is Power[E, x])."""
+    return _core.leaf_count(_as_expr(expr))
+
+
+def digest(expr) -> str:
+    """Stable SHA-256 digest of the L0 form, the same on every platform.
+
+    Covers the structure, exact numbers, symbol names and assumptions,
+    function heads and the context settings (``wolfsymb-digest-v1``).
+    """
+    return _core.digest(_as_expr(expr))
+
+
+def stats(expr) -> dict:
+    """Statistics from one traversal, without rendering the expression:
+    unique_nodes, tree_size, depth, term_count, leaf_count,
+    rational_in_symbols, polynomial, gaussian, max_coefficient_bits,
+    symbols, calls."""
+    return _core.stats(_as_expr(expr))
+
+
+def poly_info(expr, variables=None) -> dict:
+    """Degree vector, total degree, term count, coefficient height (bits)
+    and rational content of a polynomial (expanded first if needed)."""
+    return _core.poly_info(_as_expr(expr), list(variables or []))
+
+
+def subexpr(expr, path) -> Expr:
+    """The subexpression at a path of indices into ``Expr.args``."""
+    return _core.subexpr(_as_expr(expr), list(path))
+
+
+def replace_at(expr, path, value) -> Expr:
+    """Replace only the occurrence at ``path`` (``replace`` replaces every
+    occurrence of a subtree); the spine above it is rebuilt through L0."""
+    expr = _as_expr(expr)
+    return _core.replace_at(expr, list(path), _as_expr(value, expr.context))
+
+
+def rebuild(like, args) -> Expr:
+    """A node of the same kind as ``like`` built from a new argument list."""
+    like = _as_expr(like)
+    return _core.rebuild(like, [_as_expr(a, like.context) for a in args])
+
+
+def numerator(expr, budget: Budget | None = None) -> Expr:
+    return _budgeted(_core.numerator, budget, _as_expr(expr))
+
+
+def denominator(expr, budget: Budget | None = None) -> Expr:
+    return _budgeted(_core.denominator, budget, _as_expr(expr))
+
+
+def factor_terms(expr, budget: Budget | None = None) -> Expr:
+    """Pull out rational content and the common monomial: 6x^2 + 4x -> 2x(3x + 2)."""
+    return _budgeted(_core.factor_terms, budget, _as_expr(expr))
+
+
+_COEFF_OPS = {None: "", "": "", "together": "together", "cancel": "cancel", "factor": "factor",
+              "expand": "expand", "factor_terms": "factor_terms"}
+
+
+def collect(expr, variables, coeff_transform: str | None = None, budget: Budget | None = None) -> Expr:
+    """Collect in the variables (nested in their order), like Mathematica's
+    Collect; ``coeff_transform`` names an operation applied to coefficients:
+    "together", "cancel", "factor", "expand" or "factor_terms"."""
+    expr = _as_expr(expr)
+    if isinstance(variables, Expr):
+        variables = [variables]
+    if coeff_transform not in _COEFF_OPS:
+        raise ValueError(f"coeff_transform must be one of {sorted(k for k in _COEFF_OPS if k)}")
+    return _budgeted(_core.collect, budget, expr, list(variables), _COEFF_OPS[coeff_transform])
+
+
+def apart(expr, variable: Expr, budget: Budget | None = None) -> Expr:
+    """Partial fractions in ``variable`` over Q (other symbols are
+    coefficients), like Mathematica's Apart."""
+    return _budgeted(_core.apart, budget, _as_expr(expr), variable)
+
+
+def merge_terms(expr, indices, op: str = "together", variable: Expr | None = None,
+                budget: Budget | None = None) -> Expr:
+    """Apply ``op`` to the sum of the chosen terms (indices into ``expr.args``)
+    of a sum and rebuild it. Operations: together, cancel, factor, expand,
+    factor_terms, apart, collect (the last two need ``variable``)."""
+    return _budgeted(_core.merge_terms, budget, _as_expr(expr), list(indices), op, variable)
+
+
+def apply_op(expr, op: str, variable: Expr | None = None, budget: Budget | None = None) -> Expr:
+    """A named operation: expand, together, cancel, factor, factor_terms,
+    apart, collect, numerator, denominator."""
+    return _budgeted(_core.apply_op, budget, _as_expr(expr), op, variable)
+
+
+def is_expanded(expr) -> bool:
+    return _core.is_expanded(_as_expr(expr))
+
+
+def is_together(expr) -> bool:
+    return _core.is_together(_as_expr(expr))
+
+
+def is_factored(expr) -> bool:
+    return _core.is_factored(_as_expr(expr))
+
+
+def is_collected(expr, variables) -> bool:
+    if isinstance(variables, Expr):
+        variables = [variables]
+    return _core.is_collected(_as_expr(expr), list(variables))
+
+
+def is_apart(expr, variable: Expr) -> bool:
+    return _core.is_apart(_as_expr(expr), variable)
+
+
+def evaluate_mod(expr, variables, points, p: int) -> list:
+    """Evaluate at many points modulo a prime p (rows of ``points`` give the
+    values of ``variables``); None where a denominator vanishes mod p."""
+    p = int(p)
+    return _core.evaluate_mod(_as_expr(expr), list(variables), [[int(v) % p for v in pt] for pt in points], p)
+
+
+# --------------------------------------------------------------------- self-description
+
+_CAPABILITIES = (
+    "parse", "to_text", "to_mathematica", "from_mathematica", "serialize", "deserialize", "digest",
+    "expand", "together", "cancel", "factor", "factor_terms", "gcd_poly", "collect", "apart",
+    "numerator", "denominator", "merge_terms", "apply_op", "coeff", "degree", "poly_info",
+    "diff", "gradient", "jacobian", "hessian", "derivatives_at", "series", "asymptotic", "limit",
+    "equivalent", "evaluate", "evaluate_mod", "leaf_count", "stats", "subexpr", "replace_at", "rebuild",
+    "is_expanded", "is_together", "is_factored", "is_collected", "is_apart", "time_limit",
+    "interrupt_all", "run", "set_threads",
+)
+
+
+def capabilities() -> dict:
+    """What this installed version implements (feature detection for clients)."""
+    import wolfsymb as _ws
+
+    return {
+        "version": _ws.__version__,
+        "digest_scheme": "wolfsymb-digest-v1",
+        "serialization_schema": 1,
+        "functions": {name: callable(getattr(_ws, name, None)) for name in _CAPABILITIES},
+        "neural_runtime": hasattr(_core, "neural"),
+        "limits": {
+            "factor": "over Q (Gaussian coefficients rejected)",
+            "apart": "over Q; parameters as coefficients",
+            "time_limit": "cooperative; single FLINT calls are not interrupted",
+        },
+    }
