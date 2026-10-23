@@ -1,4 +1,5 @@
 #include "tools/tools.hpp"
+#include "core/scope_exit.hpp"
 #include "tools/rewrite.hpp"
 
 #include <algorithm>
@@ -230,6 +231,7 @@ PolyInfo poly_info(const Expr& e, const std::vector<Expr>& vars_in) {
     fmpz_t g, l;
     fmpz_init(g);
     fmpz_init_set_ui(l, 1);
+    auto clear_gl = scope_exit([&] { fmpz_clear(g); fmpz_clear(l); });
     std::vector<Expr> fs;
     for (auto& t : terms) {
         check_deadline();
@@ -259,8 +261,6 @@ PolyInfo poly_info(const Expr& e, const std::vector<Expr>& vars_in) {
     }
     if (fmpz_is_zero(g)) info.content = Num(0);
     else info.content = Num::rational(g, l);
-    fmpz_clear(g);
-    fmpz_clear(l);
     return info;
 }
 

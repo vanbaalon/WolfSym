@@ -1,5 +1,7 @@
 #include "poly/gaussian.hpp"
 
+#include "core/scope_exit.hpp"
+
 #include <algorithm>
 #include <map>
 
@@ -313,10 +315,9 @@ void factor_rec(const Space& s, const MP& f, std::vector<std::pair<MP, long>>& o
         MP N = s.reduce(ps * s.conj(ps));  // the norm, real
         fmpq_mpoly_factor_t fac;
         fmpq_mpoly_factor_init(fac, s.ctx());
-        if (!fmpq_mpoly_factor(fac, N.get(), s.ctx())) {
-            fmpq_mpoly_factor_clear(fac, s.ctx());
+        auto clear_fac = scope_exit([&] { fmpq_mpoly_factor_clear(fac, s.ctx()); });  // also on a deadline in gcd_gaussian
+        if (!fmpq_mpoly_factor(fac, N.get(), s.ctx()))
             throw UnsupportedDomainError("factor over Q(i): factorisation of the norm failed");
-        }
         bool ok = true;
         std::vector<std::pair<MP, long>> found;
         MP rem = ps;
@@ -337,7 +338,6 @@ void factor_rec(const Space& s, const MP& f, std::vector<std::pair<MP, long>>& o
             if (m == 0) { ok = false; break; }
             found.push_back({h, m});
         }
-        fmpq_mpoly_factor_clear(fac, s.ctx());
         if (!ok || !is_constant(s, rem)) continue;
         for (auto& [h, m] : found) out.push_back({monic(s, shift(s, h, v, t)), m});
         return;

@@ -1,4 +1,5 @@
 #include "mzv/reduce.hpp"
+#include "core/scope_exit.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -243,6 +244,7 @@ ModSolution solve_dense(const std::vector<std::vector<std::pair<int, long>>>& ro
     nmod_mat_t M;
     long rank = 0;
     nmod_mat_init(M, 0, C, p);
+    auto clear_m = scope_exit([&] { nmod_mat_clear(M); });  // M is re-initialised in the loop; this clears the last one
     size_t next = 0;
     while (next < rows.size() && C - rank > target_free) {
         check_deadline();
@@ -270,7 +272,6 @@ ModSolution solve_dense(const std::vector<std::vector<std::pair<int, long>>>& ro
         for (slong c = j; c < C; ++c)
             if (nmod_mat_entry(M, i, c)) reduced[i].push_back({(int)c, nmod_mat_entry(M, i, c)});
     }
-    nmod_mat_clear(M);
     int nw = C;  // the caller only reads word columns
     return extract(pivot_col, reduced, C, nw, p);
 }

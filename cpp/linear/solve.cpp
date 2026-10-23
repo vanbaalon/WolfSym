@@ -1,4 +1,5 @@
 #include "linear/solve.hpp"
+#include "core/scope_exit.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -93,6 +94,7 @@ System build_system(const std::vector<Expr>& eqs, const std::vector<Expr>& unkno
     std::vector<ulong> e(nv);
     fmpq_t c;
     fmpq_init(c);
+    auto clear_c = scope_exit([&] { fmpq_clear(c); });
     ExprMap<uint32_t> col_of;
     for (size_t j = 0; j < S.n; ++j) col_of.emplace(unknowns[j], (uint32_t)j);
     // Fast path: a sum of number * unknown terms and a number is read
@@ -175,7 +177,6 @@ System build_system(const std::vector<Expr>& eqs, const std::vector<Expr>& unkno
         }
         if (!row.empty()) S.rows.push_back(std::move(row));
     }
-    fmpq_clear(c);
     return S;
 }
 
@@ -838,6 +839,7 @@ std::optional<LinearSolution> solve_dixon_sparse(const System& S, const std::vec
     fmpz_t pk, t;
     fmpz_init_set_ui(pk, 1);
     fmpz_init(t);
+    auto clear_pk_t = scope_exit([&] { fmpz_clear(pk); fmpz_clear(t); });
     std::vector<ulong> rhs(n);
     std::optional<LinearSolution> out;
     for (long step = 0; step < steps_needed + 64 && !out; ++step) {
@@ -881,8 +883,6 @@ std::optional<LinearSolution> solve_dixon_sparse(const System& S, const std::vec
         for (size_t j = 0; j < n; ++j) pivots[j] = (uint32_t)j;
         if (verify_any(S, pivots, {}, coef)) out = finish(S, unknowns, pivots, {}, coef, true, "dixon");
     }
-    fmpz_clear(pk);
-    fmpz_clear(t);
     fmpz_clear(m);
     for (auto* z : X) { fmpz_clear(z); delete z; }
     for (auto* z : R) { fmpz_clear(z); delete z; }

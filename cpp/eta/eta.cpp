@@ -1,4 +1,5 @@
 #include "eta/eta.hpp"
+#include "core/scope_exit.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -365,6 +366,10 @@ void eta_acb(acb_t out, const EtaWord& w, const acb_t u, slong prec) {
     for (auto& t : T) acb_init(&t);
     acb_t v, x, p, c, term;
     acb_init(v); acb_init(x); acb_init(p); acb_init(c); acb_init(term);
+    auto clear_balls = scope_exit([&] {
+        for (auto& b : T) acb_clear(&b);
+        acb_clear(v); acb_clear(x); acb_clear(p); acb_clear(c); acb_clear(term);
+    });
     // T_j = η_{w[0..j]}(u + i N) from the asymptotic series.
     acb_set(v, u);
     arb_add_si(acb_imagref(v), acb_imagref(v), N, wp);
@@ -406,8 +411,6 @@ void eta_acb(acb_t out, const EtaWord& w, const acb_t u, slong prec) {
         }
     }
     acb_set_round(out, &T[k], prec);
-    for (auto& t : T) acb_clear(&t);
-    acb_clear(v); acb_clear(x); acb_clear(p); acb_clear(c); acb_clear(term);
 }
 
 // ---------------------------------------------------------------- the algebra

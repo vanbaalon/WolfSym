@@ -115,8 +115,6 @@ private:
         }
         r.val = vmin;
         QP t;
-        fmpq_t q;
-        fmpq_init(q);
         for (auto& [c, f] : all) {
             if (f.p.is_zero()) continue;
             if (!c.is_real()) throw NoFast{};
@@ -124,7 +122,6 @@ private:
             fmpq_poly_scalar_mul_fmpq(t.get(), t.get(), c.re());
             fmpq_poly_add(r.p.get(), r.p.get(), t.get());
         }
-        fmpq_clear(q);
         normalize(r);
         return r;
     }

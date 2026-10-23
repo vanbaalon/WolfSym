@@ -1,4 +1,5 @@
 #include "numeric/relation.hpp"
+#include "core/scope_exit.hpp"
 
 #include <cmath>
 
@@ -54,6 +55,7 @@ IntegerRelation find_integer_relation(const std::vector<Expr>& values, long digi
     const slong cols = (slong)n + (complex ? 2 : 1);
     fmpz_mat_t B;
     fmpz_mat_init(B, (slong)n, cols);
+    auto clear_b = scope_exit([&] { fmpz_mat_clear(B); });
     for (size_t i = 0; i < n; ++i) {
         fmpz_one(fmpz_mat_entry(B, i, i));
         scaled_round(fmpz_mat_entry(B, i, n), acb_realref(&x.v[i]), bits);
@@ -105,7 +107,6 @@ IntegerRelation find_integer_relation(const std::vector<Expr>& values, long digi
             out.coefficients.push_back(number(ctx, sign < 0 ? -a : a));
         }
     }
-    fmpz_mat_clear(B);
     if (out.status.empty()) {
         double dmax = (double)fmpz_sizeinbase(bound, 10);
         out.status = digits < (long)(n * dmax) ? "insufficient_precision" : "not_found";
