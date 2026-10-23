@@ -1215,27 +1215,66 @@ def apply_action(expr, action: dict) -> Expr:
     return _core.apply_action(_as_expr(expr), action)
 
 
+def _denominator_factors(e: Expr) -> set:
+    """Irreducible factors (over Q) of the bases of negative integer powers in e."""
+    out = set()
+    stack, seen = [e], set()
+    while stack:
+        n = stack.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        if n.kind == "pow":
+            b, k = n.args
+            if k.is_number() and k.to_python() is not None and not isinstance(k.to_python(), complex) and k.to_python() < 0:
+                f = factor(b)
+                parts = f.args if f.kind == "mul" else [f]
+                for q in parts:
+                    base = q.args[0] if q.kind == "pow" else q
+                    if not base.is_number() and free_symbols(base):
+                        out.add(base)
+        if n.kind in ("add", "mul", "pow", "call"):
+            stack.extend(n.args)
+    return out
+
+
 def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
-             budget: Budget | None = None, max_states: int = 2000, max_candidates: int = 64,
-             patience: int = 200) -> dict:
-    """Best-first search over exact moves, minimising ``measure``.
+             budget: Budget | None = None, max_states: int = 200, max_candidates: int = 64,
+             patience: int = 50, report: bool = False):
+    """The simplest equal form found by a best-first search over exact moves (an Expr).
 
-    ``propose(expr) -> list[action] | None`` replaces the default candidate
-    moves for a state (an empty list or None falls back to them);
-    ``estimate(expr) -> float`` is added to the cost when ordering the
-    frontier. The kernel executes and records every step, so the result
-    equals the input exactly (``trust == "exact"``).
+    The search is deterministic: it is bounded by ``max_states`` expanded states
+    (and ``patience`` expansions without improvement), never by the clock, so the
+    result is the same on every machine. ``budget=Budget(seconds=s)`` adds a hard
+    wall-clock abort (default 60 s), reported as status "time".
 
-    Returns ``{"value", "cost_before", "cost_after", "trace", "states",
-    "status", "trust"}``; ``trace`` lists ``{"action", "result", "cost"}``
-    from the input to ``value``. ``status`` is "complete" (search space
-    exhausted), "stalled" (``patience`` expansions without improvement; 0
-    disables) or "budget" (time or ``max_states``). The default time budget
-    is one second.
+    Moves: expand, together, cancel, factor, factor_terms, apart, collect, pairwise
+    merges, the assumption-guarded rules (sqrt and log of positive quantities,
+    exp(log z) = z, log(exp z) = z for real z) and the Pythagorean rewrites
+    (sin^2 + cos^2 = 1, cosh^2 - sinh^2 = 1). ``propose(expr) -> list[action]`` and
+    ``estimate(expr) -> float`` plug in a strategy (e.g. a learned policy).
+
+    ``report=True`` returns ``{"value", "cost_before", "cost_after", "trace",
+    "states", "status", "trust", "conditions"}``: ``status`` is "complete",
+    "stalled", "budget" (states) or "time"; ``conditions`` lists the factors whose
+    nonvanishing the result assumes (denominators cancelled along the way, e.g.
+    x - 1 for (x^2 - 1)/(x - 1) -> x + 1); ``trust`` is "certified" (every step is an
+    exact kernel operation, valid where the conditions hold).
     """
-    seconds = budget.seconds if budget is not None and budget.seconds is not None else 1.0
-    return _core.simplify(_as_expr(expr), propose, estimate, measure, float(seconds),
-                          int(max_states), int(max_candidates), int(patience))
+    e = _as_expr(expr)
+    seconds = budget.seconds if budget is not None and budget.seconds is not None else 60.0
+    r = _core.simplify(e, propose, estimate, measure, float(seconds),
+                       int(max_states), int(max_candidates), int(patience))
+    if not report:
+        return r["value"]
+    states = [e] + [step["result"] for step in r["trace"]]
+    before = set()
+    for st in states:
+        before |= _denominator_factors(st)
+    after = _denominator_factors(r["value"])
+    r["conditions"] = sorted((f for f in before if f not in after), key=lambda f: _core.to_text(f, "surface"))
+    r["trust"] = "certified"
+    return r
 
 
 # --------------------------------------------------------------------- self-description

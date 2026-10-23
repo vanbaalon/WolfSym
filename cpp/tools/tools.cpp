@@ -1,4 +1,5 @@
 #include "tools/tools.hpp"
+#include "tools/rewrite.hpp"
 
 #include <algorithm>
 #include <map>
@@ -656,6 +657,11 @@ Expr apply_named(const Expr& e, const std::string& op, const Expr& var) {
         if (!var) throw UnsupportedDomainError(op + " needs a variable");
         return op == "apart" ? apart(e, var) : collect(e, {var});
     }
+    if (op == "assumptions") return apply_assumptions(e);
+    if (op == "trig_sin") return pythagoras(e, "sin");
+    if (op == "trig_cos") return pythagoras(e, "cos");
+    if (op == "trig_sinh") return pythagoras(e, "sinh");
+    if (op == "trig_cosh") return pythagoras(e, "cosh");
     throw UnsupportedDomainError("unknown operation '" + op + "'");
 }
 

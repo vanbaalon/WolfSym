@@ -23,7 +23,8 @@ double measure(const Expr& e, const std::string& name) {
 Expr apply_action(const Expr& e, const Action& a) {
     // Only value-preserving operations: numerator/denominator are not moves.
     static const char* kMoves[] = {"expand", "together", "cancel", "factor", "factor_terms",
-                                   "apart", "collect", "merge_terms"};
+                                   "apart", "collect", "merge_terms", "assumptions",
+                                   "trig_sin", "trig_cos", "trig_sinh", "trig_cosh"};
     auto is_move = [&](const std::string& op) {
         return std::find(std::begin(kMoves), std::end(kMoves), op) != std::end(kMoves);
     };
@@ -39,6 +40,30 @@ Expr apply_action(const Expr& e, const Action& a) {
 std::vector<Action> default_actions(const Expr& e, long max_candidates) {
     static const char* kOps[] = {"expand", "together", "cancel", "factor", "factor_terms"};
     std::vector<Action> out;
+    // Whole-expression rewrites first: assumption-guarded rules when a symbol has
+    // declarations, Pythagorean rewrites when squares of trig/hyperbolic functions occur.
+    {
+        bool assumptions = false, trig = false, hyper = false;
+        for (const Expr& n : postorder(e)) {
+            if (n.kind() == Kind::Symbol && as<SymbolNode>(n).assumptions) assumptions = true;
+            if (n.kind() == Kind::Pow && as<PowNode>(n).base.kind() == Kind::Call && is_integer_number(as<PowNode>(n).exp)) {
+                Builtin b = as<CallNode>(as<PowNode>(n).base).head->builtin;
+                if (b == Builtin::Sin || b == Builtin::Cos) trig = true;
+                if (b == Builtin::Sinh || b == Builtin::Cosh) hyper = true;
+            }
+            if (n.kind() == Kind::Call && (as<CallNode>(n).head->builtin == Builtin::Exp || as<CallNode>(n).head->builtin == Builtin::Log))
+                assumptions = true;  // exp(log z), log(exp z) need no declarations
+        }
+        if (assumptions) out.push_back(Action{{}, "assumptions", {}, "", Expr(), 0});
+        if (trig) {
+            out.push_back(Action{{}, "trig_sin", {}, "", Expr(), 0});
+            out.push_back(Action{{}, "trig_cos", {}, "", Expr(), 0});
+        }
+        if (hyper) {
+            out.push_back(Action{{}, "trig_sinh", {}, "", Expr(), 0});
+            out.push_back(Action{{}, "trig_cosh", {}, "", Expr(), 0});
+        }
+    }
     // Breadth-first over occurrences, so the root's actions come first.
     std::vector<std::pair<Expr, std::vector<int>>> frontier{{e, {}}};
     for (size_t head = 0; head < frontier.size() && (long)out.size() < max_candidates; ++head) {
@@ -159,7 +184,7 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
             }
         }
     } catch (const TimeBudgetExceeded&) {
-        res.status = "budget";
+        res.status = "time";  // a wall-clock abort: unlike "budget", the result may depend on the machine
     }
     res.value = states[best].expr;
     res.cost_after = states[best].cost;

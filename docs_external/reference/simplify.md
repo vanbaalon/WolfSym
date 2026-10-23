@@ -1,7 +1,10 @@
 # simplify
 
 > `simplify(e)`  
-> a best-first search over exact moves (expand, together, factor, apart, collect, merges, ... at any subexpression) returning the cheapest form found and its trace.
+> the simplest equal form found by a deterministic best-first search over exact moves at any subexpression.
+>
+> `simplify(e, report=True)`  
+> the search report: value, trace, status, trust and the side conditions the result assumes.
 >
 > `simplify(e, propose=f, estimate=h)`  
 > uses a strategy: `f(state)` proposes moves, `h(state)` is added to the cost when ordering the frontier.
@@ -10,44 +13,60 @@
 
 ## Details
 
-- Mathematica: `Simplify` restricted to rational operations; `propose` and `measure` play the roles of `TransformationFunctions` and `ComplexityFunction`.
-- Options: `measure` (`"leaf_count"` default, `"tree_size"`, `"dag_size"`, `"term_count"`, `"depth"`), `budget` (time, default one second), `max_states` (2000), `max_candidates` (64 default moves per state), `patience` (200 expansions without improvement; 0 disables).
-- Returns a dict: `value`, `cost_before`, `cost_after`, `trace` (list of `{action, result, cost}` from the input to `value`), `states`, `status` (`"complete"`, `"stalled"` or `"budget"`) and `trust` (always `"exact"`).
-- Moves are dicts `{path, op, indices, inner_op, var, prior}` (see `default_actions`); only value-preserving operations are accepted. `propose` returning `None` or `[]` falls back to the default moves. Exceptions in a strategy propagate.
-- Deterministic for deterministic strategies; for reproducible data use `budget=Budget(seconds=0)` (no time limit) and rely on `max_states`/`patience`.
-- It does not use identities between atoms (trigonometric, exponential); it only reorganises rational structure.
+- Moves: expand, together, cancel, factor, factor_terms, apart, collect, pairwise merges of terms, the assumption-guarded rules (`sqrt` and `log` of quantities known positive or negative from the symbols' declarations, exp(log z) = z, log(exp z) = z for real z) and the Pythagorean rewrites (sin² + cos² = 1, cosh² − sinh² = 1).
+- Deterministic: the search is bounded by `max_states` (200) expanded states and `patience` (50 expansions without improvement), never by the clock, so the result is the same on every machine. `budget=Budget(seconds=s)` is only a hard abort (default 60 s), reported as status `"time"`.
+- Domain conditions: cancelling a common factor drops points where it vanishes; `report=True` lists those factors in `conditions` (the result equals the input wherever they are nonzero).
+- Report keys: `value`, `cost_before`, `cost_after`, `trace` (`{action, result, cost}` from the input to `value`), `states`, `status` (`"complete"`, `"stalled"`, `"budget"`, `"time"`), `trust` (`"certified"`: every step is an exact kernel operation) and `conditions`.
+- Options: `measure` (`"leaf_count"` default, `"tree_size"`, `"dag_size"`, `"term_count"`, `"depth"`), `max_candidates` (64 default moves per state). Moves are dicts `{path, op, indices, inner_op, var, prior}` (see `default_actions`); `propose` returning `None` or `[]` falls back to the default moves.
+- Mathematica: `Simplify` (with `TransformationFunctions` and `ComplexityFunction` playing the roles of `propose` and `measure`).
 
 ## Examples
 
 ### Basic examples
 
 ```python
-simplify(x/(x + 1) + 1/(x + 1))['value']
+simplify(x/(x + 1) + 1/(x + 1))
 ```
 ```text
 = 1
 ```
 
 ```python
-r = simplify(a*x + b*x + a*y + b*y)
-r['value'], r['cost_before'], r['cost_after'], r['status']
+simplify(a*x + b*x + a*y + b*y)
 ```
 ```text
-= ((a + b) * (x + y), 13.0, 7.0, 'complete')
+= (a + b) * (x + y)
+```
+
+```python
+simplify(sin(x)**2 + cos(x)**2)
+```
+```text
+= 1
 ```
 
 ### Scope
+
+Assumption-guarded rules:
+
+
+```python
+simplify(sqrt(p**2)), simplify(sqrt(n**2)), simplify(exp(log(x + 1)))
+```
+```text
+= (p, -n, x + 1)
+```
 
 Moves act inside function arguments and on selected terms of a sum:
 
 
 ```python
 e = exp((x**2 - 1)/(x - 1)) + y**2 + 2*y + 1
-r = simplify(e, budget=Budget(seconds=0))
-r['value']
+r = simplify(e, report=True)
+r['value'], r['conditions']
 ```
 ```text
-= y * (y + 2) + exp(x + 1) + 1
+= (y * (y + 2) + exp(x + 1) + 1, [x - 1])
 ```
 
 ```python
@@ -60,7 +79,7 @@ r['value']
 ### Options
 
 ```python
-simplify(1/(x**2 - 1) + x/(x + 1), measure='term_count')['value']
+simplify(1/(x**2 - 1) + x/(x + 1), measure='term_count')
 ```
 ```text
 = (x^2 - x + 1) / (x^2 - 1)
@@ -70,7 +89,7 @@ A strategy that only proposes factor at the root:
 
 
 ```python
-simplify(x**2 + 2*x + 1, propose=lambda s: [{'path': [], 'op': 'factor', 'prior': 1.0}])['value']
+simplify(x**2 + 2*x + 1, propose=lambda s: [{'path': [], 'op': 'factor', 'prior': 1.0}])
 ```
 ```text
 = (x + 1)^2
@@ -91,9 +110,19 @@ v == r['value']
 = True
 ```
 
+The result does not depend on the machine: the same states, the same value
+
+
+```python
+simplify(e, report=True)['states'] == r['states']
+```
+```text
+= True
+```
+
 ### Possible issues
 
-Default merges are pairwise, so (y + 1)^2 above (three terms) was not found; propose it explicitly:
+Default merges are pairwise, so three-term groups need an explicit move:
 
 
 ```python
@@ -101,6 +130,16 @@ apply_action(y**2 + 2*y + 1 + exp(x), {'path': [], 'op': 'merge_terms', 'indices
 ```
 ```text
 = (y + 1)^2 + exp(x)
+```
+
+log(p^3) and 3 log(p) have the same leaf count; ties keep the first form found:
+
+
+```python
+simplify(log(p**3))
+```
+```text
+= log(p^3)
 ```
 
 ## Algorithms and credits

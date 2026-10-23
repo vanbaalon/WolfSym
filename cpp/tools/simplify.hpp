@@ -35,8 +35,8 @@ struct Step {
 
 struct SimplifyOptions {
     std::string measure = "leaf_count";  // leaf_count | tree_size | dag_size | term_count | depth
-    double seconds = 1.0;                // time budget (<= 0: none)
-    long max_states = 2000;              // expanded search states
+    double seconds = 0;                  // hard wall-clock abort (<= 0: none); reported as status "time"
+    long max_states = 200;               // expanded search states: the deterministic budget
     long max_candidates = 64;            // default proposals per state
     long patience = 200;                 // stop after this many expansions without improvement (<= 0: never)
 };

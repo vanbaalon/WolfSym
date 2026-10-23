@@ -40,14 +40,29 @@ These functions serve simplifier search, training-data generation and learned po
 
 ## Simplification search
 
-`simplify(e, propose=None, estimate=None, measure="leaf_count", budget=None, max_states=2000, max_candidates=64, patience=200)` runs a best-first search over exact moves and returns the cheapest form it found. It is also available in C++ (`cpp/tools/simplify.hpp`).
+`simplify(e, propose=None, estimate=None, measure="leaf_count", budget=None, max_states=200, max_candidates=64, patience=50, report=False)` runs a deterministic best-first search over exact moves and returns the simplest form it found, as an `Expr`. `report=True` returns the full search report instead. The search is also available in C++ (`cpp/tools/simplify.hpp`).
 
-- **Moves** are dicts `{"path", "op", "indices", "inner_op", "var", "prior"}`. The search applies `op` at `subexpr(e, path)`; for `op == "merge_terms"` it applies `inner_op` to the chosen `indices` of that sum. Only value-preserving operations are accepted: `expand`, `together`, `cancel`, `factor`, `factor_terms`, `apart`, `collect` and `merge_terms`. Anything else raises `UnsupportedDomainError`.
-- **`default_actions(e, max_candidates)`** lists the kernel's own candidates, breadth-first from the root. At each sum, product and power they cover the five global operations; at sums they add `apart` and `collect` in up to three symbols, plus pairwise `merge_terms` of terms that are fractions or share a symbol. **`apply_action(e, a)`** applies one move with exactly the search's semantics, so a policy trained on these moves replays faithfully.
-- **Strategy hook.** `propose(state)` returns the moves to try from a state; an empty list or `None` falls back to the defaults. `estimate(state)` is added to the cost when ordering the frontier. Ties are broken by `prior`, which goes higher first, and then by insertion order. The strategy only ranks; the kernel executes and records every step and keeps the best state. Each step is an exact operation, so `trust` is `"exact"`. Exceptions raised in a strategy propagate to the caller.
+- **Moves** are dicts `{"path", "op", "indices", "inner_op", "var", "prior"}`. The search applies `op` at `subexpr(e, path)`. For `op == "merge_terms"` it applies `inner_op` to the chosen `indices` of that sum.
+  - **Accepted operations.** Only value-preserving operations are accepted: `expand`, `together`, `cancel`, `factor`, `factor_terms`, `apart`, `collect`, `merge_terms`, `assumptions` and `trig_sin`/`trig_cos`/`trig_sinh`/`trig_cosh`. Anything else raises `UnsupportedDomainError`.
+  - **`assumptions`** applies the rules justified by the symbols' declarations: √ and log of quantities known positive or negative, exp(log z) = z, and log(exp z) = z for real z.
+  - **The `trig_*` moves** apply sin² + cos² = 1 and cosh² − sinh² = 1, rewriting powers of one function by the other, then expanding.
+- **`default_actions(e, max_candidates)`** lists the kernel's own candidates, starting with the whole-expression moves.
+  - `assumptions` is offered when a symbol has declarations or exp/log occur; the Pythagorean moves when squares of trigonometric or hyperbolic functions occur.
+  - Then, breadth-first from the root, it lists the five global operations at each sum, product and power. At sums it adds `apart` and `collect` in up to three symbols, plus pairwise `merge_terms` of terms that are fractions or share a symbol.
+  - **`apply_action(e, a)`** applies one move with exactly the search's semantics.
+- **Strategy hook.**
+  - `propose(state)` returns the moves to try from a state. An empty list or `None` falls back to the defaults.
+  - `estimate(state)` is added to the cost when ordering the frontier.
+  - Ties are broken by `prior`, higher first, then by insertion order.
+  - The strategy only ranks moves; the kernel executes and records every step.
+  - Exceptions raised in a strategy propagate to the caller.
 - **Measures:** `leaf_count`, `tree_size`, `dag_size`, `term_count`, `depth` (see also `measure(e, name)`).
-- **Result:** `{"value", "cost_before", "cost_after", "trace", "states", "status", "trust"}`. `trace` lists `{"action", "result", "cost"}` steps from the input to `value`, and replaying it with `apply_action` reproduces each `result`. `status` is `"complete"` when the frontier was exhausted, `"stalled"` after `patience` expansions without improvement, or `"budget"` when time (one second by default) or `max_states` ran out.
-- **Determinism:** with deterministic strategies, equal inputs give equal results and traces. The time budget is the only nondeterministic cut-off, so set `budget=Budget(seconds=0)` and rely on `max_states`/`patience` for reproducible training data.
+- **Report** (`report=True`): `{"value", "cost_before", "cost_after", "trace", "states", "status", "trust", "conditions"}`.
+  - `trace` lists `{"action", "result", "cost"}` steps from the input to `value`. Replaying it with `apply_action` reproduces each `result`.
+  - `status` is `"complete"` when the frontier was exhausted, `"stalled"` after `patience` expansions without improvement, `"budget"` when `max_states` ran out, or `"time"` after the hard wall-clock abort.
+  - `trust` is `"certified"`: every step is an exact kernel operation.
+  - `conditions` lists the factors whose nonvanishing the result assumes: denominators cancelled along the way, such as x − 1 for (x² − 1)/(x − 1) → x + 1.
+- **Determinism.** The search is bounded by states, not by time, so equal inputs give equal results and traces on every machine (with deterministic strategies). `budget=Budget(seconds=s)` is only a hard abort, 60 s by default, and it shows up as status `"time"`.
 
 ## Verification
 

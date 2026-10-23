@@ -544,37 +544,47 @@ ENTRIES = [
           related=["PolyElement", "PolynomialRing"], guides=G),
 
     # ------------------------------------------------------------ simplification search
-    entry("simplify", [("simplify(e)", "a best-first search over exact moves (expand, together, factor, apart, collect, merges, ... at any subexpression) returning the cheapest form found and its trace."),
+    entry("simplify", [("simplify(e)", "the simplest equal form found by a deterministic best-first search over exact moves at any subexpression."),
+                       ("simplify(e, report=True)", "the search report: value, trace, status, trust and the side conditions the result assumes."),
                        ("simplify(e, propose=f, estimate=h)", "uses a strategy: `f(state)` proposes moves, `h(state)` is added to the cost when ordering the frontier.")],
-          details=["Mathematica: `Simplify` restricted to rational operations; `propose` and `measure` play the roles of "
-                   "`TransformationFunctions` and `ComplexityFunction`.",
+          details=["Moves: expand, together, cancel, factor, factor_terms, apart, collect, pairwise merges of terms, the "
+                   "assumption-guarded rules (`sqrt` and `log` of quantities known positive or negative from the symbols' "
+                   "declarations, exp(log z) = z, log(exp z) = z for real z) and the Pythagorean rewrites "
+                   "(sin² + cos² = 1, cosh² − sinh² = 1).",
+                   "Deterministic: the search is bounded by `max_states` (200) expanded states and `patience` (50 expansions "
+                   "without improvement), never by the clock, so the result is the same on every machine. "
+                   "`budget=Budget(seconds=s)` is only a hard abort (default 60 s), reported as status `\"time\"`.",
+                   "Domain conditions: cancelling a common factor drops points where it vanishes; `report=True` lists those "
+                   "factors in `conditions` (the result equals the input wherever they are nonzero).",
+                   "Report keys: `value`, `cost_before`, `cost_after`, `trace` (`{action, result, cost}` from the input to `value`), "
+                   "`states`, `status` (`\"complete\"`, `\"stalled\"`, `\"budget\"`, `\"time\"`), `trust` (`\"certified\"`: "
+                   "every step is an exact kernel operation) and `conditions`.",
                    "Options: `measure` (`\"leaf_count\"` default, `\"tree_size\"`, `\"dag_size\"`, `\"term_count\"`, `\"depth\"`), "
-                   "`budget` (time, default one second), `max_states` (2000), `max_candidates` (64 default moves per state), "
-                   "`patience` (200 expansions without improvement; 0 disables).",
-                   "Returns a dict: `value`, `cost_before`, `cost_after`, `trace` (list of `{action, result, cost}` from the input to "
-                   "`value`), `states`, `status` (`\"complete\"`, `\"stalled\"` or `\"budget\"`) and `trust` (always `\"exact\"`).",
-                   "Moves are dicts `{path, op, indices, inner_op, var, prior}` (see `default_actions`); only value-preserving operations "
-                   "are accepted. `propose` returning `None` or `[]` falls back to the default moves. Exceptions in a strategy propagate.",
-                   "Deterministic for deterministic strategies; for reproducible data use `budget=Budget(seconds=0)` (no time limit) "
-                   "and rely on `max_states`/`patience`.",
-                   "It does not use identities between atoms (trigonometric, exponential); it only reorganises rational structure."],
-          setup=SETUP,
-          examples={"Basic examples": ["simplify(x/(x + 1) + 1/(x + 1))['value']",
-                                       "r = simplify(a*x + b*x + a*y + b*y)\nr['value'], r['cost_before'], r['cost_after'], r['status']"],
-                    "Scope": ["# Moves act inside function arguments and on selected terms of a sum:",
-                              "e = exp((x**2 - 1)/(x - 1)) + y**2 + 2*y + 1\nr = simplify(e, budget=Budget(seconds=0))\nr['value']",
+                   "`max_candidates` (64 default moves per state). Moves are dicts `{path, op, indices, inner_op, var, prior}` "
+                   "(see `default_actions`); `propose` returning `None` or `[]` falls back to the default moves.",
+                   "Mathematica: `Simplify` (with `TransformationFunctions` and `ComplexityFunction` playing the roles of "
+                   "`propose` and `measure`)."],
+          setup=SETUP + "p = symbol('p', positive=True)\nn = symbol('n', negative=True)\n",
+          examples={"Basic examples": ["simplify(x/(x + 1) + 1/(x + 1))", "simplify(a*x + b*x + a*y + b*y)",
+                                       "simplify(sin(x)**2 + cos(x)**2)"],
+                    "Scope": ["# Assumption-guarded rules:", "simplify(sqrt(p**2)), simplify(sqrt(n**2)), simplify(exp(log(x + 1)))",
+                              "# Moves act inside function arguments and on selected terms of a sum:",
+                              "e = exp((x**2 - 1)/(x - 1)) + y**2 + 2*y + 1\nr = simplify(e, report=True)\nr['value'], r['conditions']",
                               "[(s['action']['path'], s['action']['op'], s['action']['inner_op']) for s in r['trace']]"],
-                    "Options": ["simplify(1/(x**2 - 1) + x/(x + 1), measure='term_count')['value']",
+                    "Options": ["simplify(1/(x**2 - 1) + x/(x + 1), measure='term_count')",
                                 "# A strategy that only proposes factor at the root:",
-                                "simplify(x**2 + 2*x + 1, propose=lambda s: [{'path': [], 'op': 'factor', 'prior': 1.0}])['value']"],
+                                "simplify(x**2 + 2*x + 1, propose=lambda s: [{'path': [], 'op': 'factor', 'prior': 1.0}])"],
                     "Properties and relations": ["# The trace replays exactly with apply_action:",
-                                                 "v = e\nfor s in r['trace']:\n    v = apply_action(v, s['action'])\nv == r['value']"],
-                    "Possible issues": ["# Default merges are pairwise, so (y + 1)^2 above (three terms) was not found; propose it explicitly:",
-                                        "apply_action(y**2 + 2*y + 1 + exp(x), {'path': [], 'op': 'merge_terms', 'indices': [0, 1, 2], 'inner_op': 'factor'})"]},
+                                                 "v = e\nfor s in r['trace']:\n    v = apply_action(v, s['action'])\nv == r['value']",
+                                                 "# The result does not depend on the machine: the same states, the same value",
+                                                 "simplify(e, report=True)['states'] == r['states']"],
+                    "Possible issues": ["# Default merges are pairwise, so three-term groups need an explicit move:",
+                                        "apply_action(y**2 + 2*y + 1 + exp(x), {'path': [], 'op': 'merge_terms', 'indices': [0, 1, 2], 'inner_op': 'factor'})",
+                                        "# log(p^3) and 3 log(p) have the same leaf count; ties keep the first form found:",
+                                        "simplify(log(p**3))"]},
           algorithms=SEARCH_CREDITS,
           related=["default_actions", "apply_action", "measure", "merge_terms", "apply_op", "leaf_count", "Budget"],
           guides=G),
-
     entry("measure", [("measure(e, name)", "a complexity measure of e: `\"leaf_count\"` (default), `\"tree_size\"`, `\"dag_size\"`, `\"term_count\"` or `\"depth\"`.")],
           details=["`leaf_count` is Mathematica's `LeafCount` of the held FullForm (see `leaf_count`); `tree_size` counts nodes of the "
                    "expression tree, `dag_size` counts distinct nodes (shared subexpressions once), `term_count` the terms of the top-level "

@@ -40,6 +40,8 @@ L0 is cheap, terminating and idempotent: `canonical(e) == e` for every construct
 
 **Order of terms and factors.** Factors are sorted by base, then exponent. Terms are sorted graded-lexicographically, highest total degree first (`x^2, x*y, x, y`). Printers show the constant last and lead with a positive term (`1 - x`, `y - x^2`).
 
+**Removable points in L0.** Combining equal bases cancels identical factors, so (x − 1)(x + 1)/(x − 1) is constructed as x + 1, as in Mathematica. This drops the removable point x = 1 at construction time. Operations that cancel non-identical factors (`together`, `cancel`, `simplify`) report the cancelled factors through `simplify(..., report=True)["conditions"]`.
+
 ## 5. Operations
 
 | Operation | Contract |
