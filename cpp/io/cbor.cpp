@@ -244,7 +244,7 @@ std::string serialize(const Expr& root) {
                 w.array(3); w.uint(3);
                 w.array(c.head->is_derivative() ? 3 : 2);
                 w.text(c.head->name);
-                w.uint((uint64_t)c.head->arity);
+                w.uint((uint64_t)std::max(c.head->arity, 0));  // 0 for the variadic ncmul
                 if (c.head->is_derivative()) {
                     w.array(c.head->orders.size());
                     for (int o : c.head->orders) w.uint((uint64_t)o);

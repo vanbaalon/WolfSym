@@ -7,6 +7,26 @@ x^2 + 2 * x * y + y^2
 """
 
 from . import errors
+from .algebra import (
+    Algebra,
+    GradedSeries,
+    NCElement,
+    QuotientRing,
+    algebra,
+    anticommutator,
+    clifford_algebra,
+    commutator,
+    differential_algebra,
+    grassmann_algebra,
+    lie_algebra,
+    q_commuting_algebra,
+    q_oscillator,
+    quotient_ring,
+    series_weighted,
+    shift_algebra,
+    virasoro_algebra,
+    weyl_algebra,
+)
 from ._core import Context, Expr, FunctionHead
 from .api import (
     apart,

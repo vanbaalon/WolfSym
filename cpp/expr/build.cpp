@@ -485,11 +485,37 @@ bool looks_negative(const Expr& u) {
 }
 
 Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
-    if ((int)args.size() != head->arity)
+    if (head->arity >= 0 && (int)args.size() != head->arity)
         throw ArityError("'" + head->name + "' takes " + std::to_string(head->arity) + " argument(s), got " +
                          std::to_string(args.size()));
     for (auto& a : args)
         if (a.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use import_");
+    if (head->arity < 0) {
+        // ncmul (noncommutative product): flatten nested products and pull
+        // numeric factors out; the order of the other factors is kept.
+        Num c(1);
+        std::vector<Expr> flat;
+        std::vector<Expr> stack(args.rbegin(), args.rend());
+        while (!stack.empty()) {
+            Expr a = stack.back();
+            stack.pop_back();
+            if (a.kind() == Kind::Number) { c = c * num_of(a); continue; }
+            if (a.kind() == Kind::Mul && !as<MulNode>(a).coeff.is_one()) {
+                c = c * as<MulNode>(a).coeff;
+                a = make_mul_l0(ctx, Num(1), as<MulNode>(a).factors);
+                if (as<MulNode>(a).factors.size() == 1) a = as<MulNode>(a).factors[0];
+            }
+            if (a.kind() == Kind::Call && as<CallNode>(a).head == head) {
+                auto& inner = as<CallNode>(a).args;
+                for (auto it = inner.rbegin(); it != inner.rend(); ++it) stack.push_back(*it);
+                continue;
+            }
+            flat.push_back(a);
+        }
+        if (c.is_zero()) return ctx->zero();
+        Expr body = flat.empty() ? ctx->one() : flat.size() == 1 ? flat[0] : raw_call(ctx, head, flat);
+        return c.is_one() ? body : scale(c, body);
+    }
     if (head->is_derivative() || head->builtin == Builtin::None) return raw_call(ctx, head, args);
     const Expr& x = args[0];
     switch (head->builtin) {

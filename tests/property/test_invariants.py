@@ -366,3 +366,14 @@ def test_paths_round_trip(e):
     for path in paths(e, [], 0):
         assert ws.replace_at(e, path, ws.subexpr(e, path)) == e
     assert ws.digest(e) == ws.digest(ws.deserialize(ws.serialize(e)))
+
+
+@given(expressions())
+@settings(max_examples=150)
+def test_nth_derivative_matches_repeated_derivatives(e):
+    # diff(e, x, n) uses Leibniz' rule and ODE recurrences; it must agree
+    # with n first derivatives in value.
+    r = e
+    for _ in range(3):
+        r = ws.diff(r, X)
+    assert numerically_equal(ws.diff(e, X, 3), r)

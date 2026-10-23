@@ -22,6 +22,8 @@ public:
     static Num from_string(const std::string& s);  // decimal integer, optional sign
     static Num rational(const fmpz_t p, const fmpz_t q);
     static Num imaginary_unit() { Num r; fmpq_one(r.im_); return r; }
+    // A real number taken from q by swapping (q is left holding the old value).
+    static Num take_real(fmpq_t q) { Num r; fmpq_swap(r.re_, q); return r; }
 
     Num(const Num& o) : Num() { fmpq_set(re_, o.re_); fmpq_set(im_, o.im_); }
     Num(Num&& o) noexcept : Num() { fmpq_swap(re_, o.re_); fmpq_swap(im_, o.im_); }

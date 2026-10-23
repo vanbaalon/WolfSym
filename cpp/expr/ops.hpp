@@ -23,6 +23,10 @@ Expr canonical(const Expr& e);
 // Exact derivative d^n e / d var^n (catalogue 029, V1 §5.4). `var` must be a symbol.
 Expr diff(const Expr& e, const Expr& var, int n = 1);
 
+// Matrix of first derivatives d f_i / d v_j (rows for expressions). Entries
+// for variables an expression does not contain are 0 without a traversal.
+std::vector<std::vector<Expr>> jacobian(const std::vector<Expr>& fs, const std::vector<Expr>& vars);
+
 // Node statistics for describe(): unique nodes and tree size (saturating).
 struct NodeStats {
     size_t unique_nodes = 0;

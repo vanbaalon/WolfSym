@@ -4,9 +4,9 @@ An exact, deterministic symbolic kernel for theoretical physics: C++20 on
 [FLINT](https://flintlib.org), with a Python API and
 [FacetIR](https://github.com/vanbaalon/facet-ir) as its text syntax.
 
-This is the first slice of the kernel: the expression representation that
-every later layer (series, algebras with relations, the η-function engine for
-weak-coupling Quantum Spectral Curve calculations) builds on.
+It covers the expression kernel, series and limits, and algebras with
+relations: the layers that the η-function engine for weak-coupling Quantum
+Spectral Curve calculations will build on.
 
 ```python
 >>> from wolfsymb import *
@@ -40,6 +40,20 @@ x^2*Sin[Pi*y]
 (exp(1), Indeterminate)
 >>> run("Series[(Sin[Tan[x]] - Tan[Sin[x]])/x^7, {x, 0, 2}]", "mathematica")
 -1/30 - 29 * x^2 / 756 + O(x^3)
+>>> xp, xm, g = symbols("xp xm g")             # Zhukovsky variables
+>>> R = quotient_ring([xp, xm], [g*xp**2 - (u + I/2)*xp + g, g*xm**2 - (u - I/2)*xm + g])
+>>> R.reduce(xp + 1/xp)
+(u + 1/2 * I) / g
+>>> R.branch(xp, u, leading=u/g, order=1)
+u / g + 1/2 * I / g - g / u + O(1 / u^2)
+>>> W = weyl_algebra(); ad, a = W.gens
+>>> (a + ad)**2
+a^2 + 2*ad**a + ad^2 + 1
+>>> L = virasoro_algebra().L
+>>> commutator(L(2), L(-2))
+4*L(0) + c / 2
+>>> S = shift_algebra("u"); S.S * u * S.Si
+u + I
 ```
 
 ## What is in this version
@@ -58,10 +72,13 @@ x^2*Sin[Pi*y]
 | Kernel entry point | `run(text)` evaluates `series[x -> a](f)`, `lim[...]`, `expand(...)`, … and Mathematica's `Series`, `Limit`, `Normal`, `SeriesCoefficient`, `N` |
 | Search and learning tools | `merge_terms`, `collect`, `apart`, `factor_terms`, `numerator`/`denominator`, form predicates, `leaf_count` (Mathematica semantics), stable `digest`, cheap `stats`/`poly_info`, path addressing, batched evaluation mod p, cooperative time limits; see `docs_external/search_tools.md` |
 | Numerics | Ball arithmetic (`arb`) with automatic precision increase |
+| Commutative quotients | `quotient_ring`: reduced Gröbner bases over ℚ(i)(parameters), canonical normal forms with inverses, minimal polynomials, branch selection and certified series on a branch (Zhukovsky variables) |
+| Noncommutative algebras | `algebra`: word rewriting (Aho–Corasick), exchange templates for indexed families, Ore generators (shift and derivative operators with rational coefficients), confluence check and bounded completion; built-in Weyl, Lie (PBW), Clifford, Grassmann, q-commuting, q-oscillator, shift, differential and Virasoro algebras |
+| Multivariate series | `series_weighted`: truncation by weights, e.g. g² counted like 1/u |
 | Parallelism | `set_threads(n)` for FLINT's parallel kernels (default min(hardware, 4)); output identical for any thread count |
 
-Not yet: algebras with relations, modular linear solving, the η-module,
-indexed tensors. The contract is `docs_external/semantics.md`;
+Not yet: modular linear solving, code generation, the η-module, indexed
+tensors. The contract is `docs_external/semantics.md`;
 design decisions are in `docs_external/adr/`.
 
 ## Build
@@ -89,6 +106,9 @@ cpp/core      errors, hashing
 cpp/num       exact Q(i) numbers
 cpp/expr      nodes, contexts, interning, L0 builders, canonical order, diff/substitute
 cpp/poly      FLINT polynomial and rational-function kernels
+cpp/series    lazy series engine, FLINT fast path, weighted truncation
+cpp/algebra   quotient rings, noncommutative algebras
+cpp/tools     search and learning tools, simplify
 cpp/io        FacetIR projections, Mathematica bridge, CBOR
 cpp/numeric   ball-arithmetic evaluation
 bindings      nanobind module wolfsymb._core

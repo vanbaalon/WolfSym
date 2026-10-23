@@ -48,6 +48,25 @@ SeriesResult series_pow(const SeriesResult& a, long k);
 SeriesResult series_diff(const SeriesResult& a);  // d/dx
 SeriesResult series_from_expr_like(const Expr& e, const SeriesResult& like);
 
+// Multivariate expansion truncated by weight (V1 §5.3): each variable gets a
+// positive rational weight (expanded at a finite point, or at infinity where
+// 1/x carries the weight), and the result keeps every term of total weight
+// <= order, grouped by weight. For example g with weight 1/2 and 1/u with
+// weight 1 counts g^2 like 1/u.
+struct WeightedVar {
+    Expr var;
+    Expr point;  // unused at infinity
+    bool at_infinity = false;
+    Num weight;
+};
+struct GradedSeries {
+    std::vector<std::pair<Num, Expr>> parts;  // (weight, homogeneous part), increasing weight
+    Num order;                                // the remainder has weight > order
+    Context* ctx = nullptr;
+    Expr truncate() const;
+};
+GradedSeries series_weighted(const Expr& e, const std::vector<WeightedVar>& vars, const Num& order);
+
 enum class LimitKind { Finite, PlusInfinity, MinusInfinity, ComplexInfinity, Indeterminate, Unknown };
 
 struct LimitResult {

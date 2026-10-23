@@ -1,0 +1,278 @@
+// Python bindings for algebras with relations: quotient rings, noncommutative
+// algebras and their elements, and weighted multivariate series.
+#include <atomic>
+#include <memory>
+
+#include <nanobind/nanobind.h>
+#include <nanobind/stl/optional.h>
+#include <nanobind/stl/pair.h>
+#include <nanobind/stl/shared_ptr.h>
+#include <nanobind/stl/string.h>
+#include <nanobind/stl/tuple.h>
+#include <nanobind/stl/vector.h>
+
+#include "algebra/nc.hpp"
+#include "algebra/quotient.hpp"
+#include "series/series.hpp"
+
+namespace nb = nanobind;
+using namespace wolfsymb;
+
+int wolfsymb_display_mode();  // module.cpp: 0 FacetIR surface, 1 Mathematica
+
+namespace {
+
+using Release = nb::call_guard<nb::gil_scoped_release>;
+
+Num order_num(const Expr& e) {
+    if (!is_number(e) || !num_of(e).is_real()) throw UnsupportedDomainError("order must be a rational number");
+    return num_of(e);
+}
+
+nb::object fraction(const Num& n) {
+    nb::object Fr = nb::module_::import_("fractions").attr("Fraction");
+    return Fr(nb::str(n.to_string().c_str()));
+}
+
+struct NCElement {
+    std::shared_ptr<NCAlgebra> A;
+    Terms t;
+};
+
+// A Python scalar or Expr as an expression in the algebra's context.
+std::optional<Expr> scalar_of(nb::handle h, Context* ctx) {
+    if (nb::isinstance<Expr>(h)) return nb::cast<Expr>(h);
+    if (PyBool_Check(h.ptr())) return std::nullopt;
+    if (PyLong_Check(h.ptr())) return number(ctx, Num::from_string(nb::cast<std::string>(nb::str(h))));
+    nb::object Fr = nb::module_::import_("fractions").attr("Fraction");
+    if (nb::isinstance(h, Fr)) {
+        Expr p = number(ctx, Num::from_string(nb::cast<std::string>(nb::str(h.attr("numerator")))));
+        Expr q = number(ctx, Num::from_string(nb::cast<std::string>(nb::str(h.attr("denominator")))));
+        return div(p, q);
+    }
+    return std::nullopt;
+}
+
+std::optional<NCElement> operand(const NCElement& self, nb::handle h) {
+    if (nb::isinstance<NCElement>(h)) {
+        NCElement o = nb::cast<NCElement>(h);
+        if (o.A != self.A) throw UnsupportedDomainError("elements of different algebras");
+        return o;
+    }
+    if (auto s = scalar_of(h, self.A->ctx())) return NCElement{self.A, self.A->scalar(*s)};
+    return std::nullopt;
+}
+
+nb::list word_atoms(const NCAlgebra& A, const Word& w) {
+    nb::list out;
+    for (uint32_t g : w) out.append(A.atom(g));
+    return out;
+}
+
+nb::dict report_to_python(const NCAlgebra& A, const ConfluenceReport& r) {
+    nb::dict d;
+    d["confluent"] = r.confluent;
+    d["checked"] = r.checked;
+    d["complete"] = r.complete;
+    nb::list fails;
+    for (const auto& f : r.failures) {
+        nb::dict x;
+        x["word"] = word_atoms(A, f.word);
+        x["first"] = A.to_expr(f.first);
+        x["second"] = A.to_expr(f.second);
+        fails.append(x);
+    }
+    d["failures"] = fails;
+    nb::list added;
+    for (const auto& [w, rhs] : r.added) added.append(nb::make_tuple(word_atoms(A, w), A.to_expr(rhs)));
+    d["added"] = added;
+    return d;
+}
+
+}  // namespace
+
+void bind_algebra(nb::module_& m) {
+    // ---------------------------------------------------------------- quotient rings
+    nb::class_<QuotientRing>(m, "QuotientRing")
+        .def("__init__",
+             [](QuotientRing* self, std::vector<Expr> gens, std::vector<Expr> rels, const std::string& order) {
+                 MonomialOrder o = monomial_order_from_name(order);
+                 nb::gil_scoped_release release;
+                 new (self) QuotientRing(std::move(gens), std::move(rels), o);
+             },
+             nb::arg("generators"), nb::arg("relations"), nb::arg("order") = "lex")
+        .def_prop_ro("generators", &QuotientRing::generators)
+        .def_prop_ro("relations", &QuotientRing::relations)
+        .def_prop_ro("basis", &QuotientRing::basis)
+        .def_prop_ro("trivial", &QuotientRing::trivial)
+        .def_prop_ro("order", [](const QuotientRing& R) {
+            switch (R.order()) {
+                case MonomialOrder::Lex: return "lex";
+                case MonomialOrder::DegLex: return "deglex";
+                default: return "degrevlex";
+            }
+        })
+        .def("dimension", &QuotientRing::dimension)
+        .def("standard_monomials", &QuotientRing::standard_monomials)
+        .def("reduce", &QuotientRing::reduce, Release())
+        .def("is_zero", &QuotientRing::is_zero, Release())
+        .def("inverse", &QuotientRing::inverse, Release())
+        .def("minimal_polynomial", &QuotientRing::minimal_polynomial, Release())
+        .def("branch",
+             [](const QuotientRing& R, const Expr& gen, const Expr& var, const Expr& point, bool at_inf,
+                const Expr& leading, const Expr& order) {
+                 Num n = order_num(order);
+                 nb::gil_scoped_release release;
+                 return R.branch(gen, var, point, at_inf, leading, n);
+             })
+        .def("series",
+             [](const QuotientRing& R, const Expr& e, const Expr& var, const Expr& point, bool at_inf,
+                const Expr& order, const std::vector<std::pair<Expr, Expr>>& branches) {
+                 Num n = order_num(order);
+                 nb::gil_scoped_release release;
+                 return R.series(e, var, point, at_inf, n, branches);
+             });
+
+    // ---------------------------------------------------------------- weighted series
+    m.def("series_weighted",
+          [](const Expr& e, const std::vector<std::tuple<Expr, Expr, bool, Expr>>& vars, const Expr& order) {
+              std::vector<WeightedVar> v;
+              for (const auto& [x, p, inf, w] : vars) v.push_back(WeightedVar{x, p, inf, order_num(w)});
+              Num n = order_num(order);
+              GradedSeries g;
+              {
+                  nb::gil_scoped_release release;
+                  g = series_weighted(e, v, n);
+              }
+              nb::list parts;
+              for (const auto& [w, x] : g.parts) parts.append(nb::make_tuple(fraction(w), x));
+              return nb::make_tuple(parts, fraction(g.order), g.truncate());
+          });
+
+    // ---------------------------------------------------------------- noncommutative algebras
+    nb::class_<NCAlgebra>(m, "NCAlgebra")
+        .def_prop_ro("families", [](const NCAlgebra& A) {
+            nb::list out;
+            for (const auto& f : A.families()) out.append(nb::make_tuple(f.name, f.nlabels));
+            return out;
+        })
+        .def_prop_ro("characteristic", &NCAlgebra::characteristic)
+        .def_prop_ro("has_ore", &NCAlgebra::has_ore)
+        .def("add_relation_text", &NCAlgebra::add_relation_text, nb::arg("text"), nb::arg("dialect") = "surface",
+             Release())
+        .def("set_ore",
+             [](NCAlgebra& A, const std::string& name, const Expr& var, std::optional<Expr> shift, bool derivation) {
+                 int f = A.family_index(name);
+                 if (f < 0) throw UnsupportedDomainError("algebra: unknown generator '" + name + "'");
+                 A.set_ore(f, var, shift ? *shift : Expr(), derivation);
+             },
+             nb::arg("name"), nb::arg("var"), nb::arg("shift").none(), nb::arg("derivation"))
+        .def("check_confluence",
+             [](NCAlgebra& A, int max_degree, long label_range, bool complete, int max_new_rules) {
+                 ConfluenceReport r;
+                 {
+                     nb::gil_scoped_release release;
+                     r = A.check_confluence(max_degree, label_range, complete, max_new_rules);
+                 }
+                 return report_to_python(A, r);
+             })
+        .def("rules", [](const NCAlgebra& A) {
+            nb::list out;
+            for (const auto& [w, rhs] : A.rules()) out.append(nb::make_tuple(word_atoms(A, w), A.to_expr(rhs)));
+            return out;
+        });
+
+    m.def("nc_algebra", [](std::vector<std::pair<std::string, int>> families, long characteristic, nb::handle ctx_obj) {
+        std::vector<NCAlgebra::Family> fs;
+        for (auto& [n, k] : families) fs.push_back(NCAlgebra::Family{n, k});
+        Context* ctx = ctx_obj.is_none() ? Context::default_context() : nb::cast<Context*>(ctx_obj);
+        return std::make_shared<NCAlgebra>(ctx, std::move(fs), characteristic);
+    }, nb::arg("families"), nb::arg("characteristic") = 0, nb::arg("context").none() = nb::none());
+    m.def("nc_gen", [](std::shared_ptr<NCAlgebra> A, const std::string& name, const std::vector<long>& labels) {
+        int f = A->family_index(name);
+        if (f < 0) throw UnsupportedDomainError("algebra: unknown generator '" + name + "'");
+        return NCElement{A, A->generator(A->gen(f, labels))};
+    });
+    m.def("nc_parse", [](std::shared_ptr<NCAlgebra> A, const std::string& text, const std::string& dialect) {
+        Terms t;
+        {
+            nb::gil_scoped_release release;
+            t = A->parse(text, dialect);
+        }
+        return NCElement{A, std::move(t)};
+    });
+    m.def("nc_from_expr", [](std::shared_ptr<NCAlgebra> A, const Expr& e) {
+        Terms t;
+        {
+            nb::gil_scoped_release release;
+            t = A->from_expr(e);
+        }
+        return NCElement{A, std::move(t)};
+    });
+
+    auto bin = [](auto f) {
+        return [f](const NCElement& a, nb::handle b) -> nb::object {
+            auto o = operand(a, b);
+            if (!o) return nb::borrow(Py_NotImplemented);
+            Terms r;
+            {
+                nb::gil_scoped_release release;
+                r = f(*a.A, a.t, o->t);
+            }
+            return nb::cast(NCElement{a.A, std::move(r)});
+        };
+    };
+    nb::class_<NCElement>(m, "NCElement")
+        .def_prop_ro("algebra", [](const NCElement& e) { return e.A; })
+        .def("__add__", bin([](const NCAlgebra& A, const Terms& x, const Terms& y) { return A.add(x, y); }))
+        .def("__radd__", bin([](const NCAlgebra& A, const Terms& x, const Terms& y) { return A.add(y, x); }))
+        .def("__sub__", bin([](const NCAlgebra& A, const Terms& x, const Terms& y) { return A.add(x, A.neg(y)); }))
+        .def("__rsub__", bin([](const NCAlgebra& A, const Terms& x, const Terms& y) { return A.add(y, A.neg(x)); }))
+        .def("__mul__", bin([](const NCAlgebra& A, const Terms& x, const Terms& y) { return A.mul(x, y); }))
+        .def("__rmul__", bin([](const NCAlgebra& A, const Terms& x, const Terms& y) { return A.mul(y, x); }))
+        .def("__truediv__", [](const NCElement& a, nb::handle b) -> nb::object {
+            auto s = scalar_of(b, a.A->ctx());
+            if (!s) return nb::borrow(Py_NotImplemented);
+            return nb::cast(NCElement{a.A, a.A->scale(a.A->cinv(a.A->coef(*s)), a.t)});
+        })
+        .def("__neg__", [](const NCElement& a) { return NCElement{a.A, a.A->neg(a.t)}; })
+        .def("__pos__", [](const NCElement& a) { return a; })
+        .def("__pow__", [](const NCElement& a, long k) {
+            Terms r;
+            {
+                nb::gil_scoped_release release;
+                r = a.A->pow(a.t, k);
+            }
+            return NCElement{a.A, std::move(r)};
+        })
+        .def("__xor__", [](const NCElement&, nb::handle) -> NCElement {
+            throw nb::type_error("use ** for powers (^ is not exponentiation in Python)");
+        })
+        .def("__eq__", [](const NCElement& a, nb::handle b) -> nb::object {
+            auto o = operand(a, b);
+            if (!o) return nb::borrow(Py_NotImplemented);
+            Terms d = a.A->add(a.t, a.A->neg(o->t));
+            return nb::bool_(d.empty());
+        })
+        .def("__ne__", [](const NCElement& a, nb::handle b) -> nb::object {
+            auto o = operand(a, b);
+            if (!o) return nb::borrow(Py_NotImplemented);
+            return nb::bool_(!a.A->add(a.t, a.A->neg(o->t)).empty());
+        })
+        .def("__hash__", [](const NCElement& a) { return (Py_ssize_t)a.A->to_expr(a.t).hash(); })
+        .def("__bool__", [](const NCElement& a) { return !a.t.empty(); })
+        .def("is_zero", [](const NCElement& a) { return a.t.empty(); })
+        .def("__repr__", [](const NCElement& a) {
+            return a.A->to_text(a.t, wolfsymb_display_mode() ? "mathematica" : "surface");
+        })
+        .def("to_text", [](const NCElement& a, const std::string& dialect) { return a.A->to_text(a.t, dialect); },
+             nb::arg("dialect") = "surface")
+        .def("to_expr", [](const NCElement& a) { return a.A->to_expr(a.t); })
+        .def("terms", [](const NCElement& a) {
+            nb::list out;
+            for (const auto& [w, c] : a.t) out.append(nb::make_tuple(word_atoms(*a.A, w), a.A->coef_expr(c)));
+            return out;
+        })
+        .def("__len__", [](const NCElement& a) { return a.t.size(); })
+        .def("commutator", bin([](const NCAlgebra& A, const Terms& x, const Terms& y) { return A.commutator(x, y); }));
+}

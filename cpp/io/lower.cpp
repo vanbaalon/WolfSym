@@ -294,7 +294,7 @@ private:
 
     const Head* function_head(const std::string& name, size_t nargs) {
         if (const Head* h = ctx_->find_function(name)) {
-            if (h->arity != (int)nargs)
+            if (h->arity >= 0 && h->arity != (int)nargs)
                 throw ArityError("'" + name + "' takes " + std::to_string(h->arity) + " argument(s), got " +
                                  std::to_string(nargs));
             return h;
@@ -364,6 +364,7 @@ private:
 // ---------------------------------------------------------------- Mathematica printer
 
 const char* mma_builtin(const std::string& native) {
+    if (native == "ncmul") return "NonCommutativeMultiply";
     Builtin b = builtin_from_native(native);
     return b == Builtin::None ? nullptr : builtin_mathematica_name(b);
 }
@@ -376,6 +377,7 @@ int mma_prec(const F::Ref& r) {
             if ((r->text == "+" || r->text == "-") && r->args.size() >= 2) return 310;
             if ((r->text == "*" || r->text == "/") && r->args.size() >= 2) return 400;
             if (r->text == "neg" || (r->text == "-" && r->args.size() == 1)) return 480;
+            if (r->text == "ncmul" && r->args.size() >= 2) return 510;
             if (r->text == "^") return 590;
             return 1000;
         default: return 1000;
@@ -433,6 +435,11 @@ std::string mma_input(const F::Ref& r) {
     const auto& a = r->args;
     const std::string& h = r->text;
     int p = mma_prec(r);
+    if (h == "ncmul" && a.size() >= 2) {
+        std::string out;
+        for (size_t i = 0; i < a.size(); ++i) out += (i ? "**" : "") + mma_wrap(a[i], mma_prec(a[i]) <= 510);
+        return out;
+    }
     if ((h == "+" || h == "*") && a.size() >= 2) {
         std::string sep = h == "+" ? " + " : "*";
         std::string s;
@@ -638,8 +645,8 @@ private:
                 toks_.push_back({K::Str, in_.substr(s + 1, i - s - 2), s});
                 continue;
             }
-            if (in_.compare(i, 2, "->") == 0) {
-                toks_.push_back({K::Op, "->", s});
+            if (in_.compare(i, 2, "->") == 0 || in_.compare(i, 2, "**") == 0 || in_.compare(i, 2, "==") == 0) {
+                toks_.push_back({K::Op, in_.substr(i, 2), s});
                 i += 2;
                 continue;
             }
@@ -665,6 +672,10 @@ private:
         if (op("->")) {
             ++p_;
             return F::compound("->", {l, sum()});
+        }
+        if (op("==")) {  // equations (used by algebra relations)
+            ++p_;
+            return F::compound("==", {l, sum()});
         }
         return l;
     }
@@ -702,9 +713,21 @@ private:
         F::Ref r;
         if (op("-")) { ++p_; r = F::compound("neg", {unary()}); }
         else if (op("+")) { ++p_; r = unary(); }
-        else r = power();
+        else r = ncproduct();
         --depth_;
         return r;
+    }
+
+    // a ** b ** c (NonCommutativeMultiply): tighter than Times, looser than Power.
+    F::Ref ncproduct() {
+        F::Ref l = power();
+        if (!op("**")) return l;
+        std::vector<F::Ref> args{l};
+        while (op("**")) {
+            ++p_;
+            args.push_back(power());
+        }
+        return F::compound("ncmul", args);
     }
 
     F::Ref power() {
@@ -834,6 +857,7 @@ private:
         auto op_it = operations.find(h);
         if (op_it != operations.end()) return F::compound(op_it->second, a);
         if (h == "Plus") return F::compound("+", a);
+        if (h == "NonCommutativeMultiply") return F::compound("ncmul", a);
         if (h == "Times") return F::compound("*", a);
         if (h == "Power") { need(2); return F::compound("^", a); }
         if (h == "Subtract") { need(2); return F::compound("-", a); }

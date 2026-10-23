@@ -18,7 +18,9 @@ Version 0.1, 22 October 2026. This is the contract the scalar kernel is implemen
 
 ## 3. Node kinds
 
-`Number`, `Constant` (π, γ_E), `Symbol`, `Call(head, args)`, `Pow(base, exp)`, `Mul(coeff, factors)` and `Add(constant, coeffs, terms)`. The kinds `OrderedMul` and `SuperMul` are reserved for operator algebras and are not constructed in v0.1. The constant e is the call `exp(1)`.
+`Number`, `Constant` (π, γ_E), `Symbol`, `Call(head, args)`, `Pow(base, exp)`, `Mul(coeff, factors)` and `Add(constant, coeffs, terms)`. The kinds `OrderedMul` and `SuperMul` are reserved and not constructed. The constant e is the call `exp(1)`.
+
+The **noncommutative product** is the reserved variadic head `ncmul` (Mathematica `NonCommutativeMultiply`, printed `a**b**c`). In expressions it is an ordinary call, so sums of `coefficient * ncmul(...)` carry algebra elements between systems. Its L0 rules flatten nested products and move numeric factors out, keeping the order of the rest: `ncmul(2*a, ncmul(b, 3), c) → 6*ncmul(a, b, c)` and `ncmul(a) → a`. `diff` applies the ordered product rule. Algebra arithmetic happens in `algebra(...)` elements, never through the commutative `Mul` (§5.4).
 
 ## 4. L0: the normal form applied by every constructor
 
@@ -74,7 +76,35 @@ A series of f at x = a (or x → +∞) is `prefactor · Σ c_k t^(k/den) + O(t^(
   - a single oscillating term plus terms with finite limits has no limit.
 - Anything less clear-cut is `Unknown`, never a guess.
 
-### 5.2 Kernel entry point
+### 5.3 Commutative quotient rings
+
+`quotient_ring(generators, relations, order="lex")` is K[x₁, …, xₙ]/(relations) over K = ℚ(i)(parameters). Every symbol or atom that is not a generator is a **parameter**, so dividing by g or by u + i/2 is allowed; an atom that contains a generator, such as `sin(x)` or `sqrt(x)`, is rejected.
+
+- **Basis.** A reduced Gröbner basis over K, computed by fraction-free Buchberger (product and chain criteria) in the order `lex` (first generator most significant), `deglex` or `degrevlex`. Elements are primitive polynomials with real leading coefficients. It agrees with Mathematica's `GroebnerBasis[..., CoefficientDomain -> RationalFunctions]` up to factors in K.
+- **`reduce(e)` is canonical.** The numerator is reduced modulo the basis and sits over a denominator in the parameters only, which is real, primitive and has a positive leading coefficient. Two elements are equal in the ring exactly when their normal forms are identical. Denominators that contain generators are inverted in the ring. This needs a zero-dimensional quotient (linear algebra on the standard monomials, fraction-free) or an elimination-type basis (each element `c·xᵢ − tail`, with the tail free of leading generators). A zero divisor raises `DivisionByZeroError`; any other quotient raises `UnsupportedDomainError` for such denominators.
+- **`dimension`, `standard_monomials()`** give the K-dimension and monomial basis when the quotient is zero-dimensional. **`minimal_polynomial(e, t)`** returns the minimal polynomial over K, with parameter denominators cleared. A trivial ideal (1 = 0) gives the zero ring.
+- **`branch(gen, var, point, leading, order)`** returns the root of the generator's defining polynomial that has the given leading behaviour (for example u/g at u → ∞) as a series in the parameter `var`. Quadratics use the explicit root that matches; other degrees use Newton iteration, which needs a simple root.
+- **`series(e, var, point, order, branches)`** expands a ring element with generators replaced by chosen branches. The precision is **certified**: each generator becomes its truncation plus δ·t^end with a fresh symbol δ, and the truncations are lengthened until no requested coefficient depends on δ.
+
+### 5.4 Noncommutative algebras
+
+`algebra(generators, relations, ore=None, characteristic=0)` builds an algebra whose elements are finite sums `c_w · w` of words in the generators. Coefficients sit on the left and are exact numbers in ℚ(i) (or 𝔽ₚ), or canonical rational functions of parameters. Elements multiply with `*` and are always kept in normal form.
+
+- **Generators** are named generators (`"a"`) and **indexed families** with integer labels (`"L(m)"`, `"J(a, m)"`). They are ordered by declaration, then by labels ascending; earlier generators come first in normal-ordered words. Words are ordered degree-lexicographically.
+- **Relations** become rewrite rules:
+  - `comm(X, Y) = R`, `anticomm(X, Y) = R` and `X*Y = λ*Y*X + R` are **exchange relations**. They may use pattern labels, as in `comm(L(m), L(n)) = (m - n)*L(m + n) + c/12*(m^3 - m)*delta(m + n)`, where `delta(k)` is 1 for k = 0 and 0 otherwise. An out-of-order pair X > Y rewrites to λ·Y X + R. An equal pair with λ ≠ 1 rewrites to R/(1 − λ), so `anticomm(g, g) = 2` gives g g → 1. Every instantiated rule must decrease the word order.
+  - Any other `lhs = rhs` on concrete generators is reduced, then oriented by its leading word and normalised to a monic left-hand side. These rules are matched with an Aho–Corasick automaton.
+- **Ore generators** act on coefficients: `ore={"S": ("u", I)}` gives S·f(u) = f(u + i)·S, and `ore={"D": ("x", "derivation")}` gives D·f(x) = f(x)·D + f′(x). The data are assumed consistent (σ an automorphism, δ a σ-derivation).
+- **Reduction** rewrites the largest pending word first, combining like terms, so each word is rewritten once.
+- **Normal forms are unique when the rewriting system is confluent.** `check_confluence(max_degree, label_range)` reduces every critical overlap two ways: overlaps and inclusions of word rules up to `max_degree`, and triples of family generators with labels in [−K, K]. It reports the failing words. `complete=True` runs a bounded Knuth–Bendix completion that adds the missing word rules. For families the check is bounded by the label window, so it cannot be a proof.
+- **Built-in families:** `weyl_algebra` (optionally with modes), `lie_algebra` (PBW, from brackets), `clifford_algebra`, `grassmann_algebra`, `q_commuting_algebra`, `q_oscillator`, `shift_algebra` (with inverse), `differential_algebra`, `virasoro_algebra`.
+- **Conversion.** `element.to_expr()` gives a sum of `coefficient * ncmul(...)`, and `A(expr)` reads one back. A commutative product of two generators is ambiguous and is rejected.
+
+### 5.5 Weighted multivariate series
+
+`series_weighted(e, {x: w, ...}, order, points)` keeps the terms of total weight ≤ order. Each variable has a positive rational weight and is expanded at its point (0 by default), or at ∞ where 1/x carries the weight. The result lists the homogeneous parts by weight. It is computed through a grading variable: x → a + t^w (x − a), or x → x t^(−w) at ∞, then expanded in t.
+
+### 5.6 Kernel entry point
 
 `run(text, dialect)` evaluates operations written in FacetIR or in Mathematica syntax. It returns an expression, a series, a limit value or a numerical ball.
 
@@ -127,6 +157,7 @@ Codes are part of the versioned API.
 
 ## 9. Known limitations of v0.1
 
-- Characteristic p contexts are not supported, and neither are infinity, series, algebras with relations, indices, or Gaussian factorisation and gcd.
+- Characteristic p contexts are not supported (algebras accept `characteristic=p` for numeric coefficients only), and neither are indices or Gaussian factorisation and gcd.
+- Quotient rings use Buchberger's algorithm; large Gröbner bases are slow and should go to a dedicated tool. Confluence checks for indexed families are bounded by a label window.
 - Atoms are treated as algebraically independent in canonical rational forms, so identities among them (`sin^2 + cos^2 = 1`, `exp(2x) = exp(x)^2`) give `Unknown`, never a wrong `False`.
 - Budgets limit term counts; time budgets are declared but not yet enforced.

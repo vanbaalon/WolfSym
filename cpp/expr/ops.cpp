@@ -1,6 +1,11 @@
 #include "core/deadline.hpp"
 #include "expr/ops.hpp"
 
+#include <exception>
+#include <thread>
+
+#include "core/threads.hpp"
+
 #include <algorithm>
 #include <functional>
 
@@ -152,22 +157,38 @@ public:
     }
 
 private:
-    bool dep(const Expr& n) {
-        auto it = dep_.find(n);
-        if (it != dep_.end()) return it->second;
-        bool r = n == x_;
-        if (!r)
-            for (auto& k : children(n))
-                if (dep(k)) { r = true; break; }
-        dep_.emplace(n, r);
-        return r;
+    // A visited node depends on x exactly when its derivative is nonzero
+    // (L0 never folds a dependent expression to a constant).
+    bool dep(const Expr& n) const {
+        const Expr& d = memo_.at(n);
+        return !(d.kind() == Kind::Number && num_of(d).is_zero());
+    }
+
+    bool any_child_dep(const Expr& n) const {
+        switch (n.kind()) {
+            case Kind::Add:
+                for (auto& t : as<AddNode>(n).terms)
+                    if (dep(t)) return true;
+                return false;
+            case Kind::Mul:
+                for (auto& f : as<MulNode>(n).factors)
+                    if (dep(f)) return true;
+                return false;
+            case Kind::Pow:
+                return dep(as<PowNode>(n).base) || dep(as<PowNode>(n).exp);
+            case Kind::Call:
+                for (auto& a : as<CallNode>(n).args)
+                    if (dep(a)) return true;
+                return false;
+            default:
+                return false;
+        }
     }
 
     Expr step(const Expr& n) {
-        if (!dep(n)) return ctx_->zero();
+        if (n.kind() == Kind::Symbol) return n == x_ ? ctx_->one() : ctx_->zero();
+        if (!any_child_dep(n)) return ctx_->zero();
         switch (n.kind()) {
-            case Kind::Symbol:
-                return ctx_->one();  // n == x_
             case Kind::Add: {
                 auto& a = as<AddNode>(n);
                 std::vector<Expr> parts;
@@ -203,6 +224,16 @@ private:
             case Kind::Call: {
                 auto& c = as<CallNode>(n);
                 std::vector<Expr> parts;
+                if (c.head->arity < 0) {
+                    // Ordered (noncommutative) product rule: replace one factor at a time.
+                    for (size_t k = 0; k < c.args.size(); ++k) {
+                        if (!dep(c.args[k])) continue;
+                        std::vector<Expr> a = c.args;
+                        a[k] = memo_.at(c.args[k]);
+                        parts.push_back(call(c.head, a, ctx_));
+                    }
+                    return add(ctx_, parts);
+                }
                 for (size_t k = 0; k < c.args.size(); ++k) {
                     if (!dep(c.args[k])) continue;
                     Expr partial;
@@ -225,7 +256,210 @@ private:
     Expr x_;
     Context* ctx_;
     ExprMap<Expr> memo_;
-    ExprMap<bool> dep_;
+};
+
+}  // namespace
+
+std::vector<std::vector<Expr>> jacobian(const std::vector<Expr>& fs, const std::vector<Expr>& vars) {
+    for (const Expr& v : vars)
+        if (v.kind() != Kind::Symbol) throw UnsupportedDomainError("jacobian: variables must be symbols");
+    std::vector<std::vector<Expr>> out(fs.size());
+    auto rows = [&](size_t lo, size_t hi) {
+        for (size_t i = lo; i < hi; ++i) {
+            const Expr& f = fs[i];
+            std::vector<Expr> syms = free_symbols(f);
+            ExprSet present(syms.begin(), syms.end());
+            std::vector<Expr> row;
+            row.reserve(vars.size());
+            for (const Expr& v : vars) row.push_back(present.count(v) ? Differentiator(v).d(f) : f.ctx()->zero());
+            out[i] = std::move(row);
+        }
+    };
+    // Rows are independent and interning is thread-safe: split large
+    // matrices over the worker threads (the result does not depend on it).
+    size_t workers = std::min<size_t>((size_t)get_threads(), fs.size() / 16);
+    if (workers <= 1) {
+        rows(0, fs.size());
+        return out;
+    }
+    std::vector<std::thread> ts;
+    std::vector<std::exception_ptr> errors(workers);
+    size_t chunk = (fs.size() + workers - 1) / workers;
+    for (size_t w = 0; w < workers; ++w)
+        ts.emplace_back([&, w] {
+            try {
+                rows(w * chunk, std::min(fs.size(), (w + 1) * chunk));
+            } catch (...) {
+                errors[w] = std::current_exception();
+            }
+        });
+    for (auto& t : ts) t.join();
+    for (auto& e : errors)
+        if (e) std::rethrow_exception(e);
+    return out;
+}
+
+namespace {
+
+// All derivatives d^k e / dx^k for k = 0..n at once, bottom-up over the DAG:
+// Leibniz' rule for products, and for b^e, exp, log, sin and cos the
+// recurrences that follow from their first-order differential equations
+// (b h' = e b' h, h' = u' h, u h' = u', s' = u' c, c' = -u' s). The results
+// are compact (like Mathematica's D[f, {x, n}]); other nodes fall back to
+// repeated first derivatives.
+class SeqDifferentiator {
+public:
+    SeqDifferentiator(const Expr& var, int n) : x_(var), n_(n), ctx_(var.ctx()) {
+        binom_.assign(n + 2, std::vector<Num>(n + 2, Num(0)));
+        for (int i = 0; i <= n + 1; ++i) {
+            binom_[i][0] = Num(1);
+            for (int j = 1; j <= i; ++j) binom_[i][j] = binom_[i - 1][j - 1] + (j < i ? binom_[i - 1][j] : Num(0));
+        }
+    }
+
+    Expr d(const Expr& root) {
+        for (const Expr& n : postorder(root)) {
+            check_deadline();
+            memo_.emplace(n, seq(n));
+        }
+        return memo_.at(root)[n_];
+    }
+
+private:
+    using Seq = std::vector<Expr>;
+
+    bool constant(const Seq& s) const {
+        for (int k = 1; k <= n_; ++k)
+            if (!(s[k].kind() == Kind::Number && num_of(s[k]).is_zero())) return false;
+        return true;
+    }
+    Seq constant_seq(const Expr& e) const {
+        Seq s(n_ + 1, ctx_->zero());
+        s[0] = e;
+        return s;
+    }
+    // sum_j C(k, j) a[j + sa] b[k - j + sb] for j = j0..k
+    Expr conv(const Seq& a, int sa, const Seq& b, int sb, int k, int j0 = 0) const {
+        std::vector<Expr> parts;
+        for (int j = j0; j <= k; ++j) {
+            const Expr &x = a[j + sa], &y = b[k - j + sb];
+            if (is_zero(x) || is_zero(y)) continue;
+            parts.push_back(scale(binom_[k][j], mul(x, y)));
+        }
+        return add(ctx_, parts);
+    }
+
+    Seq seq(const Expr& n) {
+        switch (n.kind()) {
+            case Kind::Symbol: {
+                Seq s = constant_seq(n);
+                if (n == x_ && n_ >= 1) s[1] = ctx_->one();
+                return s;
+            }
+            case Kind::Number: case Kind::Constant:
+                return constant_seq(n);
+            default: break;
+        }
+        bool dependent = false;
+        for (const Expr& c : children(n))
+            if (!constant(memo_.at(c))) { dependent = true; break; }
+        if (!dependent) return constant_seq(n);
+        switch (n.kind()) {
+            case Kind::Add: {
+                auto& a = as<AddNode>(n);
+                Seq s(n_ + 1);
+                for (int k = 0; k <= n_; ++k) {
+                    std::vector<Expr> parts;
+                    if (k == 0) parts.push_back(number(ctx_, a.constant));
+                    for (size_t i = 0; i < a.terms.size(); ++i) parts.push_back(scale(a.coeffs[i], memo_.at(a.terms[i])[k]));
+                    s[k] = add(ctx_, parts);
+                }
+                s[0] = n;
+                return s;
+            }
+            case Kind::Mul: {
+                auto& m = as<MulNode>(n);
+                Seq acc = memo_.at(m.factors[0]);
+                for (size_t i = 1; i < m.factors.size(); ++i) {
+                    const Seq& b = memo_.at(m.factors[i]);
+                    Seq next(n_ + 1);
+                    for (int k = 0; k <= n_; ++k) next[k] = conv(acc, 0, b, 0, k);
+                    acc = std::move(next);
+                }
+                for (int k = 0; k <= n_; ++k) acc[k] = scale(m.coeff, acc[k]);
+                acc[0] = n;
+                return acc;
+            }
+            case Kind::Pow: {
+                auto& p = as<PowNode>(n);
+                const Seq& b = memo_.at(p.base);
+                if (!constant(memo_.at(p.exp))) break;
+                // b h' = e b' h: h^(k+1) = (e sum_j C(k,j) b^(j+1) h^(k-j) - sum_{j>=1} C(k,j) b^(j) h^(k+1-j)) / b
+                Seq h(n_ + 1, ctx_->zero());
+                h[0] = n;
+                Expr inv_b = pow(p.base, ctx_->minus_one());
+                for (int k = 0; k < n_; ++k) {
+                    Expr t1 = mul(p.exp, conv(b, 1, h, 0, k));
+                    std::vector<Expr> parts{t1};
+                    for (int j = 1; j <= k; ++j)
+                        if (!is_zero(b[j]) && !is_zero(h[k + 1 - j]))
+                            parts.push_back(neg(scale(binom_[k][j], mul(b[j], h[k + 1 - j]))));
+                    h[k + 1] = mul(add(ctx_, parts), inv_b);
+                }
+                return h;
+            }
+            case Kind::Call: {
+                auto& c = as<CallNode>(n);
+                if (c.args.size() != 1 || c.head->is_derivative()) break;
+                const Seq& u = memo_.at(c.args[0]);
+                Builtin b = c.head->builtin;
+                if (b == Builtin::Exp) {
+                    Seq h(n_ + 1, ctx_->zero());
+                    h[0] = n;
+                    for (int k = 0; k < n_; ++k) h[k + 1] = conv(u, 1, h, 0, k);
+                    return h;
+                }
+                if (b == Builtin::Log) {
+                    Seq h(n_ + 1, ctx_->zero());
+                    h[0] = n;
+                    Expr inv_u = pow(c.args[0], ctx_->minus_one());
+                    for (int k = 0; k < n_; ++k) {
+                        std::vector<Expr> parts{u[k + 1]};
+                        for (int j = 1; j <= k; ++j)
+                            if (!is_zero(u[j]) && !is_zero(h[k + 1 - j]))
+                                parts.push_back(neg(scale(binom_[k][j], mul(u[j], h[k + 1 - j]))));
+                        h[k + 1] = mul(add(ctx_, parts), inv_u);
+                    }
+                    return h;
+                }
+                if (b == Builtin::Sin || b == Builtin::Cos) {
+                    Expr sn = call(ctx_->builtin(Builtin::Sin), {c.args[0]}, ctx_);
+                    Expr cs = call(ctx_->builtin(Builtin::Cos), {c.args[0]}, ctx_);
+                    Seq S(n_ + 1, ctx_->zero()), Cq(n_ + 1, ctx_->zero());
+                    S[0] = sn;
+                    Cq[0] = cs;
+                    for (int k = 0; k < n_; ++k) {
+                        S[k + 1] = conv(u, 1, Cq, 0, k);
+                        Cq[k + 1] = neg(conv(u, 1, S, 0, k));
+                    }
+                    return b == Builtin::Sin ? S : Cq;
+                }
+                break;
+            }
+            default: break;
+        }
+        // Fallback: repeated first derivatives of this node.
+        Seq h(n_ + 1, ctx_->zero());
+        h[0] = n;
+        for (int k = 1; k <= n_; ++k) h[k] = Differentiator(x_).d(h[k - 1]);
+        return h;
+    }
+
+    Expr x_;
+    int n_;
+    Context* ctx_;
+    std::vector<std::vector<Num>> binom_;
+    ExprMap<Seq> memo_;
 };
 
 }  // namespace
@@ -234,9 +468,9 @@ Expr diff(const Expr& e, const Expr& var, int n) {
     check_same_context(e, var);
     if (var.kind() != Kind::Symbol) throw UnsupportedDomainError("diff: the variable must be a symbol");
     if (n < 0) throw UnsupportedDomainError("diff: the order must be non-negative");
-    Expr r = e;
-    for (int i = 0; i < n; ++i) r = Differentiator(var).d(r);
-    return r;
+    if (n == 0) return e;
+    if (n == 1) return Differentiator(var).d(e);
+    return SeqDifferentiator(var, n).d(e);
 }
 
 NodeStats node_stats(const Expr& e) {

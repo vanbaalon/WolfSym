@@ -37,3 +37,16 @@ differential-cases:
 # Kernel benchmarks
 bench:
     .venv/bin/python tests/benchmarks/bench_kernel.py 5
+
+# The V1 benchmark suite against Mathematica (run suite.wl in a Wolfram kernel
+# to refresh suite_mathematica.json, then `just bench-report`)
+bench-suite:
+    .venv/bin/python -m tests.benchmarks.suite wl
+    .venv/bin/python -m tests.benchmarks.suite run
+
+bench-report:
+    .venv/bin/python -m tests.benchmarks.suite report
+
+# Regenerate the algebra differential cases (then run algebra_cases.wl)
+differential-algebra-cases:
+    .venv/bin/python -m tests.differential.mathematica_algebra generate

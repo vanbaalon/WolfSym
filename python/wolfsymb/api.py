@@ -705,13 +705,12 @@ def limit(expr, x: Expr, point, direction: str = "both"):
 
 def gradient(expr, variables) -> list[Expr]:
     """[df/dx1, ..., df/dxn], sharing subexpressions between the components."""
-    expr = _as_expr(expr)
-    return [diff(expr, v) for v in variables]
+    return _core.jacobian([_as_expr(expr)], list(variables))[0]
 
 
 def jacobian(exprs, variables) -> list[list[Expr]]:
     """Matrix of first derivatives, rows for expressions, columns for variables."""
-    return [gradient(e, variables) for e in exprs]
+    return _core.jacobian([_as_expr(e) for e in exprs], list(variables))
 
 
 def hessian(expr, variables) -> list[list[Expr]]:
@@ -989,6 +988,9 @@ _CAPABILITIES = (
     "equivalent", "evaluate", "evaluate_mod", "leaf_count", "stats", "subexpr", "replace_at", "rebuild",
     "is_expanded", "is_together", "is_factored", "is_collected", "is_apart", "time_limit",
     "interrupt_all", "run", "set_threads", "simplify", "default_actions", "apply_action", "measure",
+    "quotient_ring", "algebra", "commutator", "anticommutator", "weyl_algebra", "lie_algebra",
+    "clifford_algebra", "grassmann_algebra", "q_commuting_algebra", "q_oscillator", "shift_algebra",
+    "differential_algebra", "virasoro_algebra", "series_weighted",
 )
 
 
@@ -1006,5 +1008,7 @@ def capabilities() -> dict:
             "factor": "over Q (Gaussian coefficients rejected)",
             "apart": "over Q; parameters as coefficients",
             "time_limit": "cooperative; single FLINT calls are not interrupted",
+            "quotient_ring": "Buchberger over Q(i)(parameters); inverses need a zero-dimensional or elimination quotient",
+            "algebra": "unique normal forms when confluent; family confluence checked on a label window",
         },
     }

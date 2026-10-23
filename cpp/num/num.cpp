@@ -1,5 +1,6 @@
 #include "num/num.hpp"
 
+#include <gmp.h>
 #include <flint/fmpz.h>
 
 #include "core/error.hpp"
@@ -170,10 +171,20 @@ int Num::compare(const Num& o) const {
 }
 
 static uint64_t hash_fmpz(const fmpz_t z) {
-    // Residues modulo two primes plus the sign: deterministic and address-free.
-    uint64_t a = fmpz_fdiv_ui(z, 0xFFFFFFFFFFFFFFC5ull);
-    uint64_t b = fmpz_fdiv_ui(z, 0x7FFFFFFFFFFFFFE7ull);
-    return hash_combine(hash_combine(a, b), (uint64_t)(fmpz_sgn(z) + 1));
+    // Deterministic and address-free, in time independent of the size: the
+    // value of a small integer; for a big one its sign, size and at most
+    // eight sampled 64-bit limbs (equal integers have equal limbs).
+    if (!COEFF_IS_MPZ(*z)) return hash_combine(0x9E3779B97F4A7C15ull, (uint64_t)*z);
+    const __mpz_struct* m = COEFF_TO_PTR(*z);
+    long n = m->_mp_size < 0 ? -(long)m->_mp_size : (long)m->_mp_size;
+    uint64_t h = hash_combine((uint64_t)m->_mp_size, 0xC2B2AE3D27D4EB4Full);
+    if (n <= 8) {
+        for (long i = 0; i < n; ++i) h = hash_combine(h, (uint64_t)m->_mp_d[i]);
+    } else {
+        for (long i = 0; i < 4; ++i) h = hash_combine(h, (uint64_t)m->_mp_d[i]);
+        for (long i = n - 4; i < n; ++i) h = hash_combine(h, (uint64_t)m->_mp_d[i]);
+    }
+    return h;
 }
 
 uint64_t Num::hash() const {

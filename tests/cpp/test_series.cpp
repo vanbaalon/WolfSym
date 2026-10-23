@@ -162,3 +162,23 @@ TEST_CASE("series and expansion with FLINT worker threads and concurrent callers
     set_threads(1);
     for (auto& r : results) REQUIRE(r == results[0]);
 }
+
+TEST_CASE("weighted multivariate truncation", "[series][weighted]") {
+    Context* ctx = Context::default_context();
+    ReadOptions o;
+    o.ctx = ctx;
+    auto P = [&](const char* t) { return parse_text(t, "surface", o); };
+    // g has weight 1/2 and 1/u weight 1: g^2 counts like 1/u.
+    GradedSeries s = series_weighted(P("1/(u - g^2)"), {WeightedVar{P("g"), Expr(), false, Num(1, 2)},
+                                                        WeightedVar{P("u"), Expr(), true, Num(1)}}, Num(3));
+    // 1/(u - g^2) = 1/u + g^2/u^2 + ...: weights 1 and 1 + 2 = 3.
+    REQUIRE(s.parts.size() == 2);
+    REQUIRE(s.parts[0].first == Num(1));
+    REQUIRE(s.parts[0].second == P("1/u"));
+    REQUIRE(s.parts[1].first == Num(3));
+    REQUIRE(together(sub(s.parts[1].second, P("g^2/u^2"))) == P("0"));
+    // Total degree in two small variables.
+    GradedSeries t = series_weighted(P("exp(x + y)"), {WeightedVar{P("x"), Expr(), false, Num(1)},
+                                                       WeightedVar{P("y"), Expr(), false, Num(1)}}, Num(2));
+    REQUIRE(together(sub(t.truncate(), P("1 + x + y + (x + y)^2/2"))) == P("0"));
+}

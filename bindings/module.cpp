@@ -35,6 +35,9 @@
 namespace nb = nanobind;
 using namespace wolfsymb;
 
+void bind_algebra(nb::module_& m);  // bindings/algebra.cpp
+int wolfsymb_display_mode();
+
 namespace {
 
 using Release = nb::call_guard<nb::gil_scoped_release>;
@@ -191,6 +194,8 @@ Action action_from_py(nb::handle h) {
 }
 
 }  // namespace
+
+int wolfsymb_display_mode() { return g_display.load(); }
 
 NB_MODULE(_core, m) {
     m.doc() = "WolfSymb kernel (C++20, FLINT)";
@@ -390,6 +395,35 @@ NB_MODULE(_core, m) {
     m.def("replace", &replace);
     m.def("canonical", &canonical);
     m.def("diff", &diff, nb::arg("expr"), nb::arg("var"), nb::arg("n") = 1, Release());
+    m.def(
+        "jacobian",
+        [](const std::vector<Expr>& fs, const std::vector<Expr>& vars) {
+            std::vector<std::vector<Expr>> J;
+            {
+                nb::gil_scoped_release release;
+                J = jacobian(fs, vars);
+            }
+            // Expressions are immutable, so every zero entry shares one object.
+            nb::object zero;
+            PyObject* rows = PyList_New((Py_ssize_t)J.size());
+            for (size_t i = 0; i < J.size(); ++i) {
+                PyObject* row = PyList_New((Py_ssize_t)J[i].size());
+                for (size_t j = 0; j < J[i].size(); ++j) {
+                    Expr& e = J[i][j];
+                    PyObject* item;
+                    if (is_number(e) && num_of(e).is_zero()) {
+                        if (!zero.is_valid()) zero = nb::cast(e);
+                        item = zero.inc_ref().ptr();
+                    } else {
+                        item = nb::cast(std::move(e)).release().ptr();
+                    }
+                    PyList_SET_ITEM(row, (Py_ssize_t)j, item);
+                }
+                PyList_SET_ITEM(rows, (Py_ssize_t)i, row);
+            }
+            return nb::steal<nb::list>(rows);
+        },
+        nb::arg("exprs"), nb::arg("vars"));
     m.def(
         "expand",
         [](const Expr& e, long max_terms) {
@@ -708,6 +742,8 @@ NB_MODULE(_core, m) {
         nb::arg("expr"), nb::arg("propose").none() = nb::none(), nb::arg("estimate").none() = nb::none(),
         nb::arg("measure") = "leaf_count", nb::arg("seconds") = 1.0, nb::arg("max_states") = 2000,
         nb::arg("max_candidates") = 64, nb::arg("patience") = 200);
+
+    bind_algebra(m);
 
     m.def("set_display_syntax", [](const std::string& s) {
         if (s == "facet") g_display = 0;

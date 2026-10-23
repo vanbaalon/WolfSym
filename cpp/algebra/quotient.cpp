@@ -1,0 +1,854 @@
+#include "algebra/quotient.hpp"
+
+#include <algorithm>
+#include <memory>
+#include <set>
+
+#include "core/deadline.hpp"
+#include "expr/ops.hpp"
+#include "poly/poly.hpp"
+#include "poly/rational.hpp"
+
+namespace wolfsymb {
+
+MonomialOrder monomial_order_from_name(const std::string& name) {
+    if (name == "lex") return MonomialOrder::Lex;
+    if (name == "deglex") return MonomialOrder::DegLex;
+    if (name == "degrevlex") return MonomialOrder::DegRevLex;
+    throw UnsupportedDomainError("unknown monomial order '" + name + "' (use lex, deglex or degrevlex)");
+}
+
+namespace {
+
+using namespace poly_detail;
+using Exps = std::vector<slong>;
+
+// A polynomial space for one computation: the ring generators first (in the
+// ring's order), then the parameters, then I. In FLINT's LEX order the terms
+// that share a generator monomial are contiguous, so a polynomial over
+// K = Q(i)(parameters) is a run of groups (alpha, coefficient).
+class Work {
+public:
+    Work(const std::vector<Expr>& gens, MonomialOrder order, const std::vector<Expr>& exprs)
+        : ng_(gens.size()), order_(order) {
+        ExprSet atoms;
+        for (const Expr& e : exprs) collect_gens(e, Mode::Rational, atoms);
+        ExprSet gset(gens.begin(), gens.end());
+        std::vector<Expr> params;
+        for (const Expr& a : atoms) {
+            if (gset.count(a)) continue;
+            for (const Expr& g : gens)
+                if (depends_on(a, g))
+                    throw UnsupportedDomainError("quotient ring: generator inside a non-polynomial atom");
+            params.push_back(a);
+        }
+        std::sort(params.begin(), params.end(), [](const Expr& a, const Expr& b) { return compare(a, b) < 0; });
+        std::vector<Expr> vars = gens;
+        vars.insert(vars.end(), params.begin(), params.end());
+        Context* ctx = gens.empty() ? Context::default_context() : gens[0].ctx();
+        if (!exprs.empty()) ctx = exprs[0].ctx();
+        space_ = std::make_unique<Space>(ctx, std::move(vars));
+        conv_ = std::make_unique<RationalConverter>(*space_);
+    }
+
+    const Space& s() const { return *space_; }
+    RationalConverter& conv() { return *conv_; }
+    size_t ng() const { return ng_; }
+
+    RF rf(const Expr& e) { return conv_->canonicalize(conv_->convert(e)); }
+    MP poly(const Expr& e) {
+        RF r = rf(e);
+        if (has_gens(r.d)) throw UnsupportedDomainError("quotient ring: relations must be polynomial in the generators");
+        return r.n;
+    }
+    Expr to_expr(const MP& p) const { return space_->to_expr(p); }
+    Expr to_expr(const RF& r) const {
+        Expr n = space_->to_expr(r.n);
+        if (r.d.is_one()) return n;
+        return mul(n, pow(space_->to_expr(r.d), space_->ectx()->minus_one()));
+    }
+
+    bool has_gens(const MP& p) const {
+        for (size_t i = 0; i < ng_; ++i)
+            if (fmpq_mpoly_degree_si(p.get(), (slong)i, space_->ctx()) > 0) return true;
+        return false;
+    }
+
+    int cmp(const Exps& a, const Exps& b) const {
+        if (order_ != MonomialOrder::Lex) {
+            slong da = 0, db = 0;
+            for (size_t i = 0; i < ng_; ++i) { da += a[i]; db += b[i]; }
+            if (da != db) return da < db ? -1 : 1;
+            if (order_ == MonomialOrder::DegRevLex) {
+                for (size_t i = ng_; i-- > 0;)
+                    if (a[i] != b[i]) return a[i] > b[i] ? -1 : 1;
+                return 0;
+            }
+        }
+        for (size_t i = 0; i < ng_; ++i)
+            if (a[i] != b[i]) return a[i] < b[i] ? -1 : 1;
+        return 0;
+    }
+
+    // The leading generator monomial and its coefficient (a polynomial in
+    // the parameters and I). False for the zero polynomial.
+    bool leading(const MP& p, Exps& alpha, MP* coeff) const {
+        slong len = p.length();
+        if (len == 0) return false;
+        const fmpq_mpoly_ctx_struct* c = space_->ctx();
+        slong nv = space_->nv();
+        Exps e(nv);
+        slong best_start = 0, best_end = 0;
+        Exps best;
+        slong t = 0;
+        while (t < len) {
+            fmpq_mpoly_get_term_exp_si(e.data(), p.get(), t, c);
+            Exps g(e.begin(), e.begin() + ng_);
+            slong start = t++;
+            while (t < len) {
+                fmpq_mpoly_get_term_exp_si(e.data(), p.get(), t, c);
+                if (!std::equal(g.begin(), g.end(), e.begin())) break;
+                ++t;
+            }
+            if (start == 0 || cmp(g, best) > 0) {
+                best = g;
+                best_start = start;
+                best_end = t;
+            }
+            if (order_ == MonomialOrder::Lex) break;  // the first run leads
+        }
+        alpha = best;
+        alpha.resize(nv, 0);
+        if (coeff) {
+            MP r(c);
+            fmpq_t q;
+            fmpq_init(q);
+            std::vector<ulong> eu(nv);
+            for (slong k = best_start; k < best_end; ++k) {
+                fmpq_mpoly_get_term_coeff_fmpq(q, p.get(), k, c);
+                fmpq_mpoly_get_term_exp_si(e.data(), p.get(), k, c);
+                for (slong i = 0; i < nv; ++i) eu[i] = (size_t)i < ng_ ? 0 : (ulong)e[i];
+                fmpq_mpoly_push_term_fmpq_ui(r.get(), q, eu.data(), c);
+            }
+            fmpq_clear(q);
+            fmpq_mpoly_sort_terms(r.get(), c);
+            fmpq_mpoly_combine_like_terms(r.get(), c);
+            *coeff = std::move(r);
+        }
+        return true;
+    }
+
+    // Groups (alpha, coefficient) of p over K.
+    std::vector<std::pair<Exps, MP>> groups(const MP& p) const {
+        std::vector<std::pair<Exps, MP>> out;
+        const fmpq_mpoly_ctx_struct* c = space_->ctx();
+        slong nv = space_->nv(), len = p.length();
+        Exps e(nv);
+        std::vector<ulong> eu(nv);
+        fmpq_t q;
+        fmpq_init(q);
+        for (slong t = 0; t < len; ++t) {
+            fmpq_mpoly_get_term_exp_si(e.data(), p.get(), t, c);
+            Exps g(e.begin(), e.begin() + ng_);
+            g.resize(nv, 0);
+            if (out.empty() || out.back().first != g) out.push_back({g, MP(c)});
+            fmpq_mpoly_get_term_coeff_fmpq(q, p.get(), t, c);
+            for (slong i = 0; i < nv; ++i) eu[i] = (size_t)i < ng_ ? 0 : (ulong)e[i];
+            fmpq_mpoly_push_term_fmpq_ui(out.back().second.get(), q, eu.data(), c);
+        }
+        fmpq_clear(q);
+        for (auto& [g, m] : out) {
+            fmpq_mpoly_sort_terms(m.get(), c);
+            fmpq_mpoly_combine_like_terms(m.get(), c);
+        }
+        return out;
+    }
+
+    MP mono(const Exps& a) const { return space_->monomial(a); }
+
+    MP gcd(const MP& a, const MP& b) const {
+        MP g(space_->ctx());
+        if (!fmpq_mpoly_gcd(g.get(), a.get(), b.get(), space_->ctx()))
+            throw UnsupportedDomainError("quotient ring: polynomial gcd failed");
+        return g;
+    }
+
+    bool is_constant(const MP& p) const { return fmpq_mpoly_is_fmpq(p.get(), space_->ctx()); }
+
+    // p divided by its content over Q[parameters, I] (as a polynomial in
+    // the generators), with a positive first coefficient.
+    MP primitive(const MP& p) const {
+        if (p.is_zero()) return p;
+        MP r = p;
+        // A leading coefficient with i is made real (times its conjugate),
+        // so pseudo-division never multiplies by Gaussian constants.
+        {
+            Exps alpha;
+            MP lc(space_->ctx());
+            leading(r, alpha, &lc);
+            if (space_->has_I(lc)) r = space_->reduce(r * space_->conj(lc));
+        }
+        auto gs = groups(r);
+        MP g = gs[0].second;
+        for (size_t i = 1; i < gs.size() && !is_constant(g); ++i) g = gcd(g, gs[i].second);
+        if (!is_constant(g) && !space_->has_I(g)) r = r.exact_div(g);
+        fmpq_t c, lc;
+        fmpq_init(c);
+        fmpq_init(lc);
+        fmpq_mpoly_content(c, r.get(), space_->ctx());
+        Exps alpha;
+        MP lead(space_->ctx());
+        leading(r, alpha, &lead);
+        fmpq_mpoly_get_term_coeff_fmpq(lc, lead.get(), 0, space_->ctx());
+        if (fmpq_sgn(lc) < 0) fmpq_neg(c, c);
+        fmpq_mpoly_scalar_div_fmpq(r.get(), r.get(), c, space_->ctx());
+        fmpq_clear(c);
+        fmpq_clear(lc);
+        return r;
+    }
+
+private:
+    size_t ng_;
+    MonomialOrder order_;
+    std::unique_ptr<Space> space_;
+    std::unique_ptr<RationalConverter> conv_;
+};
+
+struct GB {
+    MP poly;
+    Exps lm;
+    MP lc;
+};
+
+bool divides(const Exps& a, const Exps& b, size_t ng) {
+    for (size_t i = 0; i < ng; ++i)
+        if (a[i] > b[i]) return false;
+    return true;
+}
+
+Exps lcm_exps(const Exps& a, const Exps& b) {
+    Exps r(a.size());
+    for (size_t i = 0; i < a.size(); ++i) r[i] = std::max(a[i], b[i]);
+    return r;
+}
+
+Exps sub_exps(const Exps& a, const Exps& b) {
+    Exps r(a.size());
+    for (size_t i = 0; i < a.size(); ++i) r[i] = a[i] - b[i];
+    return r;
+}
+
+// Normal form of p modulo G over K: returns R and D with p = R / D in the
+// quotient, R reduced (no term divisible by a leading monomial of G).
+std::pair<MP, MP> normal_form(Work& w, const MP& p, const std::vector<GB>& G) {
+    const Space& s = w.s();
+    MP P = s.reduce(p), R = s.zero(), D = s.one();
+    Exps alpha;
+    MP c(s.ctx());
+    while (w.leading(P, alpha, &c)) {
+        check_deadline();
+        const GB* g = nullptr;
+        for (const GB& b : G)
+            if (divides(b.lm, alpha, w.ng())) { g = &b; break; }
+        if (!g) {
+            MP lead = c * w.mono(alpha);
+            R = R + lead;
+            P = P - lead;
+            continue;
+        }
+        MP a = s.one(), b = c;
+        if (w.is_constant(g->lc)) {
+            fmpq_t q;
+            fmpq_init(q);
+            fmpq_mpoly_get_fmpq(q, g->lc.get(), s.ctx());
+            fmpq_mpoly_scalar_div_fmpq(b.get(), b.get(), q, s.ctx());
+            fmpq_clear(q);
+        } else {
+            MP f = w.gcd(g->lc, c);
+            a = g->lc.exact_div(f);
+            b = c.exact_div(f);
+        }
+        // P keeps degree <= 1 in I: only the (small) step and products with
+        // a Gaussian multiplier a can create I^2.
+        MP step = s.reduce(b * w.mono(sub_exps(alpha, g->lm)) * g->poly);
+        if (a.is_one()) {
+            P = P - step;
+        } else if (!s.has_I(a)) {
+            P = a * P - step;
+            R = a * R;
+            D = a * D;
+        } else {
+            P = s.reduce(a * P) - step;
+            R = s.reduce(a * R);
+            D = s.reduce(a * D);
+        }
+    }
+    return {std::move(R), std::move(D)};
+}
+
+GB make_gb(Work& w, const MP& p) {
+    GB g{p, {}, MP(w.s().ctx())};
+    w.leading(g.poly, g.lm, &g.lc);
+    return g;
+}
+
+// Reduced Groebner basis over K (Buchberger with the product and chain
+// criteria, normal selection strategy).
+std::vector<GB> groebner(Work& w, std::vector<MP> input) {
+    std::vector<GB> G;
+    for (MP& p : input) {
+        auto [r, d] = normal_form(w, p, G);
+        (void)d;
+        if (r.is_zero()) continue;
+        G.push_back(make_gb(w, w.primitive(r)));
+    }
+    // Pairs (i, j) still to process.
+    std::set<std::pair<size_t, size_t>> pairs;
+    for (size_t i = 0; i < G.size(); ++i)
+        for (size_t j = i + 1; j < G.size(); ++j) pairs.insert({i, j});
+    std::vector<bool> alive(G.size(), true);
+    auto pair_lcm = [&](const std::pair<size_t, size_t>& pr) { return lcm_exps(G[pr.first].lm, G[pr.second].lm); };
+    while (!pairs.empty()) {
+        check_deadline();
+        // Normal strategy: the pair with the smallest lcm.
+        auto best = pairs.begin();
+        Exps bl = pair_lcm(*best);
+        for (auto it = std::next(pairs.begin()); it != pairs.end(); ++it) {
+            Exps l = pair_lcm(*it);
+            if (w.cmp(l, bl) < 0) { best = it; bl = l; }
+        }
+        auto [i, j] = *best;
+        pairs.erase(best);
+        const GB &gi = G[i], &gj = G[j];
+        Exps l = bl;
+        // Product criterion: coprime leading monomials reduce to zero.
+        bool coprime = true;
+        for (size_t k = 0; k < w.ng(); ++k)
+            if (gi.lm[k] && gj.lm[k]) { coprime = false; break; }
+        if (coprime) continue;
+        // Chain criterion: some g_k with lm(g_k) | lcm whose pairs with i and j are done.
+        bool chain = false;
+        for (size_t k = 0; k < G.size() && !chain; ++k) {
+            if (k == i || k == j || !divides(G[k].lm, l, w.ng())) continue;
+            auto key = [](size_t a, size_t b) { return std::make_pair(std::min(a, b), std::max(a, b)); };
+            if (!pairs.count(key(i, k)) && !pairs.count(key(j, k))) chain = true;
+        }
+        if (chain) continue;
+        MP f = w.gcd(gi.lc, gj.lc);
+        MP ai = gj.lc.exact_div(f), aj = gi.lc.exact_div(f);
+        MP spoly = w.s().reduce(ai * w.mono(sub_exps(l, gi.lm)) * gi.poly - aj * w.mono(sub_exps(l, gj.lm)) * gj.poly);
+        auto [r, d] = normal_form(w, spoly, G);
+        (void)d;
+        if (r.is_zero()) continue;
+        G.push_back(make_gb(w, w.primitive(r)));
+        alive.push_back(true);
+        for (size_t k = 0; k + 1 < G.size(); ++k) pairs.insert({k, G.size() - 1});
+    }
+    // Minimal basis: drop elements whose leading monomial is divisible by another's.
+    std::vector<GB> minimal;
+    for (size_t i = 0; i < G.size(); ++i) {
+        bool redundant = false;
+        for (size_t j = 0; j < G.size() && !redundant; ++j) {
+            if (i == j || !divides(G[j].lm, G[i].lm, w.ng())) continue;
+            // Equal leading monomials: keep the first one.
+            redundant = G[j].lm != G[i].lm || j < i;
+        }
+        if (!redundant) minimal.push_back(G[i]);
+    }
+    // Interreduce the tails.
+    std::vector<GB> reduced;
+    for (size_t i = 0; i < minimal.size(); ++i) {
+        std::vector<GB> others;
+        for (size_t j = 0; j < minimal.size(); ++j)
+            if (j != i) others.push_back(minimal[j]);
+        // Reduce the tail only: the leading term is not divisible by the others.
+        MP lead = minimal[i].lc * w.mono(minimal[i].lm);
+        auto [r, d] = normal_form(w, minimal[i].poly - lead, others);
+        MP p = w.s().reduce(lead * d + r);
+        reduced.push_back(make_gb(w, w.primitive(p)));
+    }
+    std::sort(reduced.begin(), reduced.end(), [&](const GB& a, const GB& b) { return w.cmp(a.lm, b.lm) > 0; });
+    return reduced;
+}
+
+// Standard monomials (not divisible by any leading monomial), or nullopt if
+// infinitely many.
+std::optional<std::vector<Exps>> standard_exps(const std::vector<std::vector<long>>& leading, size_t ng) {
+    std::vector<long> bound(ng, -1);
+    for (const auto& lm : leading) {
+        int nz = -1, count = 0;
+        for (size_t i = 0; i < ng; ++i)
+            if (lm[i]) { nz = (int)i; ++count; }
+        if (count == 0) return std::vector<Exps>{};  // trivial ideal
+        if (count == 1 && (bound[nz] < 0 || lm[nz] < bound[nz])) bound[nz] = lm[nz];
+    }
+    for (long b : bound)
+        if (b < 0) return std::nullopt;
+    std::vector<Exps> out;
+    Exps cur(ng, 0);
+    while (true) {
+        bool ok = true;
+        for (const auto& lm : leading) {
+            bool div = true;
+            for (size_t i = 0; i < ng; ++i)
+                if (lm[i] > cur[i]) { div = false; break; }
+            if (div) { ok = false; break; }
+        }
+        if (ok) out.push_back(cur);
+        size_t k = 0;
+        while (k < ng) {
+            if (++cur[k] < bound[k]) break;
+            cur[k] = 0;
+            ++k;
+        }
+        if (k == ng) break;
+    }
+    return out;
+}
+
+// ---------------------------------------------------------------- linear algebra over K
+
+struct KLinear {
+    Work& w;
+    RF zero() const { return RF{w.s().zero(), w.s().one()}; }
+    RF one() const { return RF{w.s().one(), w.s().one()}; }
+    RF add(const RF& a, const RF& b) { return w.conv().add(a, b); }
+    RF mul(const RF& a, const RF& b) { return w.conv().times(a, b); }
+    RF neg(const RF& a) { return RF{a.n.neg(), a.d}; }
+    RF inv(const RF& a) { return w.conv().power(a, -1); }
+};
+
+// Coordinates of a reduced element R/D on the standard monomials.
+std::vector<RF> coordinates(Work& w, const MP& R, const MP& D, const std::vector<Exps>& std_mons) {
+    std::vector<RF> out(std_mons.size(), RF{w.s().zero(), w.s().one()});
+    for (auto& [alpha, c] : w.groups(R)) {
+        auto it = std::find(std_mons.begin(), std_mons.end(), alpha);
+        if (it == std_mons.end())
+            throw Error("InternalError", "E_INTERNAL", "quotient ring: reduced form outside the standard monomials");
+        out[it - std_mons.begin()] = w.conv().canonicalize(RF{c, D});
+    }
+    return out;
+}
+
+// Solve A x = b over K (A square, given by columns). Throws
+// DivisionByZeroError when A is singular.
+std::vector<RF> solve(KLinear& K, std::vector<std::vector<RF>> cols, std::vector<RF> b) {
+    size_t n = b.size();
+    // Row-major augmented matrix.
+    std::vector<std::vector<RF>> m(n, std::vector<RF>(n + 1, K.zero()));
+    for (size_t j = 0; j < n; ++j)
+        for (size_t i = 0; i < n; ++i) m[i][j] = cols[j][i];
+    for (size_t i = 0; i < n; ++i) m[i][n] = b[i];
+    for (size_t c = 0; c < n; ++c) {
+        check_deadline();
+        size_t p = c;
+        while (p < n && m[p][c].n.is_zero()) ++p;
+        if (p == n) throw DivisionByZeroError("element is not invertible in the quotient ring (zero divisor)");
+        std::swap(m[p], m[c]);
+        RF pinv = K.inv(m[c][c]);
+        for (size_t j = c; j <= n; ++j) m[c][j] = K.mul(m[c][j], pinv);
+        for (size_t r = 0; r < n; ++r) {
+            if (r == c || m[r][c].n.is_zero()) continue;
+            RF f = m[r][c];
+            for (size_t j = c; j <= n; ++j)
+                if (!m[c][j].n.is_zero()) m[r][j] = K.add(m[r][j], K.neg(K.mul(f, m[c][j])));
+        }
+    }
+    std::vector<RF> x(n, K.zero());
+    for (size_t i = 0; i < n; ++i) x[i] = m[i][n];
+    return x;
+}
+
+Expr fresh_symbol(Context* ctx, const std::string& stem, const std::vector<Expr>& avoid) {
+    for (int k = 1;; ++k) {
+        Expr s = symbol(ctx, stem + std::to_string(k));
+        bool used = false;
+        for (const Expr& e : avoid)
+            if (depends_on(e, s)) { used = true; break; }
+        if (!used) return s;
+    }
+}
+
+}  // namespace
+
+// ---------------------------------------------------------------- QuotientRing
+
+QuotientRing::QuotientRing(std::vector<Expr> generators, std::vector<Expr> relations, MonomialOrder order)
+    : gens_(std::move(generators)), relations_(std::move(relations)), order_(order) {
+    if (gens_.empty()) throw UnsupportedDomainError("quotient ring: no generators");
+    ExprSet seen;
+    for (const Expr& g : gens_) {
+        if (g.kind() != Kind::Symbol) throw UnsupportedDomainError("quotient ring: generators must be symbols");
+        if (!seen.insert(g).second) throw UnsupportedDomainError("quotient ring: repeated generator");
+    }
+    Work w(gens_, order_, relations_);
+    std::vector<MP> polys;
+    for (const Expr& r : relations_) polys.push_back(w.poly(r));
+    std::vector<GB> G = groebner(w, std::move(polys));
+    elimination_ = true;
+    for (const GB& g : G) {
+        basis_.push_back(w.to_expr(g.poly));
+        leading_.emplace_back(g.lm.begin(), g.lm.begin() + gens_.size());
+        long deg = 0;
+        for (size_t i = 0; i < gens_.size(); ++i) deg += g.lm[i];
+        if (deg == 0) trivial_ = true;
+        if (deg != 1) elimination_ = false;
+    }
+    if (elimination_) {
+        // Tails must be free of every leading generator.
+        for (const GB& g : G) {
+            MP tail = g.poly - g.lc * w.mono(g.lm);
+            for (const auto& lm : leading_)
+                for (size_t i = 0; i < gens_.size(); ++i)
+                    if (lm[i] && fmpq_mpoly_degree_si(tail.get(), (slong)i, w.s().ctx()) > 0) elimination_ = false;
+        }
+    }
+}
+
+bool QuotientRing::is_zero_expr(const Expr& e) { return e.kind() == Kind::Number && num_of(e).is_zero(); }
+
+std::optional<long> QuotientRing::dimension() const {
+    auto s = standard_exps(leading_, gens_.size());
+    if (!s) return std::nullopt;
+    return (long)s->size();
+}
+
+std::vector<Expr> QuotientRing::standard_monomials() const {
+    auto s = standard_exps(leading_, gens_.size());
+    if (!s) throw UnsupportedDomainError("quotient ring is not zero-dimensional");
+    std::vector<Expr> out;
+    for (const Exps& a : *s) {
+        std::vector<Expr> f;
+        for (size_t i = 0; i < gens_.size(); ++i)
+            if (a[i]) f.push_back(pow_si(gens_[i], a[i]));
+        out.push_back(mul(gens_[0].ctx(), f));
+    }
+    return out;
+}
+
+namespace {
+
+struct Loaded {
+    std::vector<GB> G;
+    std::optional<std::vector<Exps>> std_mons;
+};
+
+Loaded load(Work& w, const std::vector<Expr>& basis, const std::vector<std::vector<long>>& leading, size_t ng) {
+    Loaded L;
+    for (const Expr& b : basis) L.G.push_back(make_gb(w, w.poly(b)));
+    auto s = standard_exps(leading, ng);
+    if (s) {
+        L.std_mons = std::vector<Exps>();
+        for (Exps a : *s) {
+            a.resize(w.s().nv(), 0);
+            L.std_mons->push_back(a);
+        }
+    }
+    return L;
+}
+
+// Inverse of a reduced element R (over the parameter denominator D) on the
+// standard monomials: returns the RF numerator/denominator of R^-1 * D.
+// Exact division in Q(i)[parameters] (b divides a there).
+MP kdiv(const Work& w, const MP& a, const MP& b) {
+    const Space& s = w.s();
+    if (w.is_constant(b)) {
+        fmpq_t q;
+        fmpq_init(q);
+        fmpq_mpoly_get_fmpq(q, b.get(), s.ctx());
+        MP r = a;
+        fmpq_mpoly_scalar_div_fmpq(r.get(), r.get(), q, s.ctx());
+        fmpq_clear(q);
+        return r;
+    }
+    if (!s.has_I(b)) return a.exact_div(b);
+    MP c = s.conj(b);
+    return s.reduce(a * c).exact_div(s.reduce(b * c));
+}
+
+RF invert(Work& w, const Loaded& L, const MP& R) {
+    const auto& B = *L.std_mons;
+    const Space& s = w.s();
+    size_t n = B.size();
+    // Column j holds the coordinates of R * x^(b_j) = sum_i M[i][j] x^(b_i) / D_j.
+    std::vector<std::vector<MP>> M(n, std::vector<MP>(n + 1, s.zero()));
+    std::vector<MP> D;
+    for (size_t j = 0; j < n; ++j) {
+        auto [r0, d0] = normal_form(w, s.reduce(R * w.mono(B[j])), L.G);
+        RF col = w.conv().canonicalize(RF{r0, d0});  // drop the content pseudo-division introduced
+        MP r = col.n, d = col.d;
+        for (auto& [alpha, c] : w.groups(r)) {
+            auto it = std::find(B.begin(), B.end(), alpha);
+            if (it == B.end())
+                throw Error("InternalError", "E_INTERNAL", "quotient ring: reduced form outside the standard monomials");
+            M[it - B.begin()][j] = c;
+        }
+        D.push_back(d);
+    }
+    size_t one = n;
+    for (size_t i = 0; i < n; ++i)
+        if (std::all_of(B[i].begin(), B[i].begin() + w.ng(), [](slong v) { return v == 0; })) one = i;
+    M[one][n] = s.one();
+    // Fraction-free Gauss-Jordan (Bareiss): every division is exact; at the
+    // end each diagonal entry is det(M) and the last column is det(M) * y.
+    MP prev = s.one();
+    for (size_t k = 0; k < n; ++k) {
+        check_deadline();
+        size_t p = k;
+        while (p < n && M[p][k].is_zero()) ++p;
+        if (p == n) throw DivisionByZeroError("element is not invertible in the quotient ring (zero divisor)");
+        if (p != k) std::swap(M[p], M[k]);
+        for (size_t i = 0; i < n; ++i) {
+            if (i == k) continue;
+            for (size_t j = 0; j <= n; ++j) {
+                if (j == k) continue;
+                MP v = s.reduce(M[k][k] * M[i][j] - M[i][k] * M[k][j]);
+                M[i][j] = v.is_zero() ? v : kdiv(w, v, prev);
+            }
+            M[i][k] = s.zero();
+        }
+        prev = M[k][k];
+    }
+    // x_j = D_j * y_j with y_j = M[j][n] / det.
+    MP num = s.zero();
+    for (size_t j = 0; j < n; ++j)
+        if (!M[j][n].is_zero()) num = num + s.reduce(D[j] * M[j][n]) * w.mono(B[j]);
+    return w.conv().canonicalize(RF{s.reduce(num), prev});
+}
+
+}  // namespace
+
+namespace {
+
+// Elimination bases (each element lc*x_i - tail, tails free of leading
+// generators) with numeric leading coefficients: the normal form is the
+// substitution x_i -> tail/lc, done by one FLINT composition. Empty when not
+// applicable.
+std::optional<MP> substitution_form(Work& w, const Loaded& L, const MP& p) {
+    const Space& s = w.s();
+    std::vector<MP> images;
+    for (slong v = 0; v < s.nv(); ++v) images.push_back(s.gen(v));
+    for (const GB& g : L.G) {
+        if (!w.is_constant(g.lc)) return std::nullopt;
+        slong v = -1;
+        for (size_t i = 0; i < w.ng(); ++i)
+            if (g.lm[i]) v = (slong)i;
+        fmpq_t q;
+        fmpq_init(q);
+        fmpq_mpoly_get_fmpq(q, g.lc.get(), s.ctx());
+        MP tail = g.poly - g.lc * w.mono(g.lm);
+        fmpq_neg(q, q);
+        fmpq_mpoly_scalar_div_fmpq(tail.get(), tail.get(), q, s.ctx());
+        fmpq_clear(q);
+        images[v] = std::move(tail);
+    }
+    std::vector<const fmpq_mpoly_struct*> ptrs;
+    for (const MP& m : images) ptrs.push_back(m.get());
+    MP r(s.ctx());
+    if (!fmpq_mpoly_compose_fmpq_mpoly(r.get(), p.get(), const_cast<fmpq_mpoly_struct* const*>(ptrs.data()), s.ctx(), s.ctx()))
+        return std::nullopt;
+    return s.reduce(r);
+}
+
+}  // namespace
+
+Expr QuotientRing::reduce(const Expr& e) const {
+    if (trivial_) return e.ctx()->zero();
+    std::vector<Expr> exprs = basis_;
+    exprs.push_back(e);
+    Work w(gens_, order_, exprs);
+    Loaded L = load(w, basis_, leading_, gens_.size());
+    RF x = w.rf(e);
+    if (elimination_) {
+        auto n = substitution_form(w, L, x.n);
+        auto d = n ? substitution_form(w, L, x.d) : std::nullopt;
+        if (n && d) {
+            if (d->is_zero()) throw DivisionByZeroError("denominator is zero in the quotient ring");
+            return w.to_expr(w.conv().canonicalize(RF{*n, *d}));
+        }
+    }
+    auto [rn, dn] = normal_form(w, x.n, L.G);
+    if (!w.has_gens(x.d)) return w.to_expr(w.conv().canonicalize(RF{rn, w.s().reduce(dn * x.d)}));
+    auto [rd, dd] = normal_form(w, x.d, L.G);
+    if (rd.is_zero()) throw DivisionByZeroError("denominator is zero in the quotient ring");
+    // e = (rn/dn) / (rd/dd) = rn * dd / (dn * rd)
+    MP num = w.s().reduce(rn * dd), den_par = dn;
+    if (!w.has_gens(rd)) return w.to_expr(w.conv().canonicalize(RF{num, w.s().reduce(den_par * rd)}));
+    if (L.std_mons) {
+        RF inv = invert(w, L, rd);
+        auto [r2, d2] = normal_form(w, w.s().reduce(num * inv.n), L.G);
+        return w.to_expr(w.conv().canonicalize(RF{r2, w.s().reduce(d2 * inv.d * den_par)}));
+    }
+    if (elimination_) return w.to_expr(w.conv().canonicalize(RF{num, w.s().reduce(den_par * rd)}));
+    throw UnsupportedDomainError(
+        "quotient ring: denominators in the generators need a zero-dimensional or elimination-type quotient");
+}
+
+Expr QuotientRing::inverse(const Expr& e) const { return reduce(pow(e, e.ctx()->minus_one())); }
+
+Expr QuotientRing::minimal_polynomial(const Expr& e, const Expr& t) const {
+    if (t.kind() != Kind::Symbol) throw UnsupportedDomainError("minimal_polynomial: the variable must be a symbol");
+    for (const Expr& g : gens_)
+        if (g == t) throw UnsupportedDomainError("minimal_polynomial: the variable must not be a generator");
+    if (trivial_) return e.ctx()->one();
+    Expr er = reduce(e);
+    std::vector<Expr> exprs = basis_;
+    exprs.push_back(er);
+    exprs.push_back(t);
+    Work w(gens_, order_, exprs);
+    Loaded L = load(w, basis_, leading_, gens_.size());
+    if (!L.std_mons) throw UnsupportedDomainError("minimal_polynomial: the quotient is not zero-dimensional");
+    const auto& B = *L.std_mons;
+    KLinear K{w};
+    RF x = w.rf(er);
+    // Powers e^k on the standard monomials until they become dependent.
+    std::vector<std::vector<RF>> powers;
+    MP pn = w.s().one(), pd = w.s().one();
+    for (size_t k = 0; k <= B.size(); ++k) {
+        check_deadline();
+        auto [r, d] = normal_form(w, pn, L.G);
+        powers.push_back(coordinates(w, r, w.s().reduce(d * pd), B));
+        // Is powers[k] in the span of powers[0..k-1]? Solve the least-squares-free
+        // way: find c with sum_{j<k} c_j p_j = p_k on a full-rank subset of rows.
+        if (k > 0) {
+            // Gaussian elimination on the n x k system [p_0 .. p_{k-1} | p_k].
+            size_t n = B.size();
+            std::vector<std::vector<RF>> m(n, std::vector<RF>(k + 1, K.zero()));
+            for (size_t i = 0; i < n; ++i)
+                for (size_t j = 0; j <= k; ++j) m[i][j] = powers[j][i];
+            size_t row = 0;
+            std::vector<size_t> pivcol;
+            for (size_t c = 0; c < k && row < n; ++c) {
+                size_t p = row;
+                while (p < n && m[p][c].n.is_zero()) ++p;
+                if (p == n) continue;
+                std::swap(m[p], m[row]);
+                RF inv = K.inv(m[row][c]);
+                for (size_t j = c; j <= k; ++j) m[row][j] = K.mul(m[row][j], inv);
+                for (size_t r = 0; r < n; ++r) {
+                    if (r == row || m[r][c].n.is_zero()) continue;
+                    RF f = m[r][c];
+                    for (size_t j = c; j <= k; ++j) m[r][j] = K.add(m[r][j], K.neg(K.mul(f, m[row][j])));
+                }
+                pivcol.push_back(c);
+                ++row;
+            }
+            bool consistent = true;
+            for (size_t r = row; r < n; ++r)
+                if (!m[r][k].n.is_zero()) { consistent = false; break; }
+            if (consistent) {
+                // t^k - sum c_j t^j, with c_j from the pivot rows.
+                Expr result = pow_si(t, (long)k);
+                std::vector<Expr> terms{result};
+                for (size_t r = 0; r < pivcol.size(); ++r)
+                    terms.push_back(mul(neg(w.to_expr(m[r][k])), pow_si(t, (long)pivcol[r])));
+                Expr poly = add(e.ctx(), terms);
+                return fraction(poly).first;
+            }
+        }
+        RF next = K.mul(RF{pn, pd}, x);
+        pn = next.n;
+        pd = next.d;
+        // Keep the numerator reduced to bound its size.
+        auto [r2, d2] = normal_form(w, pn, L.G);
+        RF red = w.conv().canonicalize(RF{r2, w.s().reduce(d2 * pd)});
+        pn = red.n;
+        pd = red.d;
+    }
+    throw Error("InternalError", "E_INTERNAL", "minimal_polynomial: no relation found");
+}
+
+SeriesResult QuotientRing::branch(const Expr& gen, const Expr& var, const Expr& point, bool at_infinity,
+                                  const Expr& leading, const Num& order) const {
+    if (std::find(gens_.begin(), gens_.end(), gen) == gens_.end())
+        throw UnsupportedDomainError("branch: not a generator of the ring");
+    if (std::find(gens_.begin(), gens_.end(), var) != gens_.end())
+        throw UnsupportedDomainError("branch: the expansion variable must be a parameter");
+    // An annihilating polynomial F(t): a basis element in gen alone, else the minimal polynomial.
+    Context* ctx = gen.ctx();
+    Expr t = fresh_symbol(ctx, "t", {leading, var});
+    Expr F;
+    for (const Expr& b : basis_) {
+        bool only = true;
+        for (const Expr& g : gens_)
+            if (g != gen && depends_on(b, g)) { only = false; break; }
+        if (only && depends_on(b, gen)) { F = substitute(b, ExprMap<Expr>{{gen, t}}); break; }
+    }
+    if (!F) F = minimal_polynomial(gen, t);
+    // Leading term of the requested branch.
+    SeriesResult ls = wolfsymb::series(leading, var, point, at_infinity, order);
+    long lv = ls.valuation();
+    auto matches = [&](const SeriesResult& c) {
+        if (lv >= ls.end || c.den != ls.den || !is_one(c.prefactor) || !is_one(ls.prefactor)) return false;
+        if (c.valuation() != lv) return false;
+        return together(sub(c.coeffs[lv - c.start], ls.coeffs[lv - ls.start])) == ctx->zero();
+    };
+    // Quadratics: the explicit roots, the one with the requested leading term.
+    if (degree(F, t) == 2) {
+        Expr a = coeff(F, pow_si(t, 2)), b = coeff(F, t), c = substitute(F, ExprMap<Expr>{{t, ctx->zero()}});
+        Expr root = pow(sub(mul(b, b), mul(ctx, {integer(ctx, 4), a, c})), ctx->half());
+        for (int sign : {1, -1}) {
+            try {
+                Expr r = div(add(neg(b), sign > 0 ? root : neg(root)), mul(integer(ctx, 2), a));
+                SeriesResult cand = wolfsymb::series(r, var, point, at_infinity, order);
+                if (matches(cand)) return cand;
+            } catch (const UnsupportedDomainError&) {
+            }
+        }
+    }
+    Expr dF = diff(F, t, 1);
+    // Newton iteration on truncated series; converges quadratically to the
+    // branch selected by the leading term when it is a simple root.
+    Expr x = leading;
+    for (int it = 0; it < 64; ++it) {
+        check_deadline();
+        Expr step = sub(x, div(substitute(F, ExprMap<Expr>{{t, x}}), substitute(dF, ExprMap<Expr>{{t, x}})));
+        Expr next = wolfsymb::series(step, var, point, at_infinity, order).truncate();
+        if (next == x) return wolfsymb::series(x, var, point, at_infinity, order);
+        x = next;
+    }
+    throw UnsupportedDomainError("branch: Newton iteration did not converge (is the leading term a simple root?)");
+}
+
+SeriesResult QuotientRing::series(const Expr& e, const Expr& var, const Expr& point, bool at_infinity,
+                                  const Num& order, const std::vector<std::pair<Expr, Expr>>& branches) const {
+    Expr base;
+    try {
+        base = reduce(e);
+    } catch (const UnsupportedDomainError&) {
+        base = e;
+    }
+    Context* ctx = e.ctx();
+    Num extra(4);
+    for (int attempt = 0; attempt < 8; ++attempt) {
+        ExprMap<Expr> subs;
+        std::vector<Expr> deltas;
+        std::vector<Expr> avoid{base, var};
+        for (auto& [g, lead] : branches) avoid.push_back(lead);
+        for (auto& [g, lead] : branches) {
+            SeriesResult b = branch(g, var, point, at_infinity, lead, order + extra);
+            Expr d = fresh_symbol(ctx, "wsRemainder", avoid);
+            avoid.push_back(d);
+            deltas.push_back(d);
+            // g = truncation + delta * t^(end/den) (times the prefactor): the
+            // remainder is bounded, so coefficients free of delta are exact.
+            Expr rem = mul(d, b.term_power(b.end));
+            if (!is_one(b.prefactor)) rem = mul(rem, b.prefactor);
+            subs.emplace(g, add(b.truncate(), rem));
+        }
+        SeriesResult s = wolfsymb::series(substitute(base, subs), var, point, at_infinity, order);
+        bool clean = true;
+        for (const Expr& c : s.coeffs)
+            for (const Expr& d : deltas)
+                if (depends_on(c, d)) { clean = false; break; }
+        if (clean) {
+            for (const Expr& d : deltas)
+                if (depends_on(s.prefactor, d)) clean = false;
+        }
+        if (clean) return s;
+        extra = extra * Num(2);
+    }
+    throw UnsupportedDomainError("quotient ring series: precision could not be certified (cancellation too deep)");
+}
+
+}  // namespace wolfsymb

@@ -344,7 +344,7 @@ std::optional<SeriesResult> fast_numeric_series(const Expr& e, const Expr& var, 
             fmpq_init(c);
             for (long k = s.start; k < end; ++k) {
                 fmpq_poly_get_coeff_fmpq(c, r.p.get(), k - r.val);
-                s.coeffs.push_back(number(ctx, Num(c, Num(0).im())));
+                s.coeffs.push_back(number(ctx, Num::take_real(c)));
             }
             fmpq_clear(c);
             return s;
