@@ -32,9 +32,21 @@ struct SeriesResult {
     long valuation() const;                // first index with a nonzero coefficient (end if none)
 };
 
+// A sum whose terms have different non-analytic prefactors (series_parts
+// expands such sums part by part).
+class MixedPrefactorError : public UnsupportedDomainError {
+public:
+    using UnsupportedDomainError::UnsupportedDomainError;
+};
+
 // Expansion through exponent `order` (Mathematica's Series[f, {x, a, n}]
 // meaning: terms with exponent <= order; for a prefactor, of the series part).
 SeriesResult series(const Expr& e, const Expr& var, const Expr& point, bool at_infinity, const Num& order);
+
+// Like series(), but a sum of terms with different non-analytic prefactors
+// gives one series per prefactor (e.g. exp(1/x) * (...) + x^a * (...) + ...).
+std::vector<SeriesResult> series_parts(const Expr& e, const Expr& var, const Expr& point, bool at_infinity,
+                                       const Num& order);
 
 // The first `count` nonzero terms, however far they are (lazy search).
 SeriesResult series_terms(const Expr& e, const Expr& var, const Expr& point, bool at_infinity, long count);

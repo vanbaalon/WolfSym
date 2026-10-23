@@ -572,6 +572,15 @@ NB_MODULE(_core, m) {
         },
         nb::arg("expr"), nb::arg("var"), nb::arg("point"), nb::arg("at_infinity"), nb::arg("order"));
     m.def(
+        "series_parts",
+        [](const Expr& e, const Expr& var, nb::handle point, bool at_infinity, nb::handle order) {
+            Expr p = at_infinity ? var.ctx()->zero() : need(point, var.ctx());
+            Num n = num_from_python(order);
+            nb::gil_scoped_release release;
+            return series_parts(e, var, p, at_infinity, n);
+        },
+        nb::arg("expr"), nb::arg("var"), nb::arg("point"), nb::arg("at_infinity"), nb::arg("order"));
+    m.def(
         "series_terms",
         [](const Expr& e, const Expr& var, nb::handle point, bool at_infinity, long count) {
             Expr p = at_infinity ? var.ctx()->zero() : need(point, var.ctx());

@@ -438,11 +438,11 @@ public:
             lo = std::min(lo, n->lo);
             if (first) this->pre = n->pre;
             else if (n->pre != this->pre)
-                throw UnsupportedDomainError("series: sum of terms with different non-analytic factors");
+                throw MixedPrefactorError("series: sum of terms with different non-analytic factors");
             first = false;
         }
         if (!this->E.r.is_obviously_zero(constant_) && this->pre != this->E.ctx->one())
-            throw UnsupportedDomainError("series: sum of terms with different non-analytic factors");
+            throw MixedPrefactorError("series: sum of terms with different non-analytic factors");
         this->lo = lo == (1L << 40) ? 0 : lo;
     }
 
@@ -1036,7 +1036,17 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
     auto B = [&](Builtin b) { return ctx->builtin(b); };
     if (h->builtin != Builtin::None && !h->is_derivative()) {
         switch (h->builtin) {
-            case Builtin::Exp: return exp_of(build(cn.args[0]));
+            case Builtin::Exp: {
+                NodeP a = build(cn.args[0]);
+                if (a->pre != ctx->one()) {
+                    // exp of a non-analytic argument (exp(exp(1/x))): the
+                    // whole function is the prefactor, times exactly 1.
+                    NodeP one = constant(r.one());
+                    one->pre = e;
+                    return one;
+                }
+                return exp_of(a);
+            }
             case Builtin::Log: return log_of(build(cn.args[0]));
             case Builtin::Sin: return make<TrigNode<R>>(build(cn.args[0]), TrigKind::Sin);
             case Builtin::Cos: return make<TrigNode<R>>(build(cn.args[0]), TrigKind::Cos);
@@ -1424,6 +1434,31 @@ SeriesResult series(const Expr& e, const Expr& var, const Expr& point, bool at_i
     return make_result(raw, var, point, at_infinity, end);
 }
 
+std::vector<SeriesResult> series_parts(const Expr& e, const Expr& var, const Expr& point, bool at_infinity,
+                                       const Num& order) {
+    try {
+        return {series(e, var, point, at_infinity, order)};
+    } catch (const MixedPrefactorError&) {
+        if (e.kind() != Kind::Add) throw;
+    }
+    // Expand each term (recursively) and add the parts that share a prefactor.
+    auto& a = as<AddNode>(e);
+    std::vector<SeriesResult> parts;
+    auto absorb = [&](const SeriesResult& s) {
+        for (auto& p : parts)
+            if (p.prefactor == s.prefactor && p.den == s.den) {
+                p = series_add(p, s);
+                return;
+            }
+        parts.push_back(s);
+    };
+    if (!a.constant.is_zero()) absorb(series(number(e.ctx(), a.constant), var, point, at_infinity, order));
+    for (size_t i = 0; i < a.terms.size(); ++i)
+        for (const SeriesResult& s : series_parts(scale(a.coeffs[i], a.terms[i]), var, point, at_infinity, order))
+            absorb(s);
+    return parts;
+}
+
 SeriesResult series_terms(const Expr& e, const Expr& var, const Expr& point, bool at_infinity, long count) {
     check_args(e, var, point, at_infinity);
     if (count < 1) throw UnsupportedDomainError("series: count must be positive");
@@ -1782,7 +1817,31 @@ Behaviour behaviour(const Expr& e, const Expr& var, const Expr& point, bool inf,
                 (void)all_bounded_or_finite;
             }
             if (other) return b;
-            if (plus && minus) return b;
+            if (plus && minus) {
+                // Exponential growth (prefactor exp(P), P -> +oo) beats any power.
+                int exp_plus = 0, exp_minus = 0;
+                for (size_t i = 0; i < a.terms.size(); ++i) {
+                    Expr t = scale(a.coeffs[i], a.terms[i]);
+                    Behaviour tb = behaviour(t, var, point, inf, depth + 1);
+                    if (tb.kind != Behaviour::Limit) continue;
+                    bool up = tb.limit.kind == LimitKind::PlusInfinity, down = tb.limit.kind == LimitKind::MinusInfinity;
+                    if (!up && !down) continue;
+                    bool exponential = false;
+                    try {
+                        Leading lt = leading_term(t, var, point, inf);
+                        if (lt.pre.kind() == Kind::Call && as<CallNode>(lt.pre).head->builtin == Builtin::Exp)
+                            exponential = one_sided(as<CallNode>(lt.pre).args[0], var, point, inf).kind == LimitKind::PlusInfinity;
+                    } catch (const UnsupportedDomainError&) {
+                    }
+                    if (exponential) (up ? exp_plus : exp_minus)++;
+                }
+                if ((exp_plus > 0) != (exp_minus > 0)) {
+                    b.kind = Behaviour::Limit;
+                    b.limit.kind = exp_plus ? LimitKind::PlusInfinity : LimitKind::MinusInfinity;
+                    return b;
+                }
+                return b;
+            }
             if (plus || minus) {
                 if (osc && !osc_bounded) return b;
                 b.kind = Behaviour::Limit;

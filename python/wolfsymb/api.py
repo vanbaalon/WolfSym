@@ -692,7 +692,31 @@ def series(expr, x: Expr, point=0, order=6, *, terms: int | None = None) -> Seri
     p, inf = _point(point, x.context)
     if terms is not None:
         return _core.series_terms(expr, x, p if p is not None else 0, inf, terms)
-    return _core.series(expr, x, p if p is not None else 0, inf, order)
+    parts = _core.series_parts(expr, x, p if p is not None else 0, inf, order)
+    return parts[0] if len(parts) == 1 else SeriesSum(parts)
+
+
+class SeriesSum:
+    """A sum of series with different non-analytic prefactors, such as
+    exp(1/x) * (1 + ...) + x^a * (2 + ...); returned by series() when the
+    terms of a sum cannot share one prefactor."""
+
+    def __init__(self, parts):
+        self.parts = list(parts)
+
+    def truncate(self) -> Expr:
+        return _core.add_n([p.truncate() for p in self.parts], None)
+
+    normal = truncate
+
+    def __iter__(self):
+        return iter(self.parts)
+
+    def __len__(self):
+        return len(self.parts)
+
+    def __repr__(self) -> str:
+        return " + ".join(f"({p!r})" for p in self.parts)
 
 
 def asymptotic(expr, x: Expr, point=oo, terms: int = 1) -> Expr:

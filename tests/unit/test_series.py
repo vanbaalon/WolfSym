@@ -145,3 +145,15 @@ def test_run_facet_and_mathematica():
     assert str(run("N[Pi, 20]", "mathematica")).startswith("3.14159265358979323")
     with pytest.raises(UnsupportedDomainError):
         run("series[x -> 0](sin(x)) + 1")
+
+
+def test_mixed_prefactors_and_essential_singularities():
+    x, a = ws.symbols("x alpha")
+    s = ws.series(ws.exp(1 / x) + x**a + ws.sin(x), x, 0, 3)
+    assert isinstance(s, ws.SeriesSum) and len(s) == 3
+    assert ws.expand(s.truncate() - (ws.exp(1 / x) + x**a + x - x**3 / 6)) == 0
+    e = ws.series(ws.exp(ws.exp(1 / x)) * (1 + x), x, 0, 2)
+    assert e.prefactor == ws.exp(ws.exp(1 / x))
+    assert ws.limit(ws.exp(1 / x) - x**-50, x, 0, direction="+") is ws.oo
+    assert ws.limit(ws.exp(x) - x**100, x, ws.oo) is ws.oo
+    assert str(ws.limit(x**3 - ws.exp(2 * x) * x, x, ws.oo)) == "-oo"
