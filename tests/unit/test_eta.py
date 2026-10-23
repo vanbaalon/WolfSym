@@ -299,7 +299,7 @@ def test_native_element_handle():
     a, b = E.element(eta(u, 2, 1)), E.element(eta(u, 3))
     p = a * b
     assert p == E.canonical(eta(u, 2, 1) * eta(u, 3))
-    assert (p + 1 - p) == 1 and len(p) == 3
+    assert (p + 1 - p) == 1 and len(p) == 5  # stuffle: (2,1,3) (2,3,1) (3,2,1) (2,4) (5,1)
     assert (a**2).to_expr() == E.canonical(eta(u, 2, 1) ** 2)
     assert p.shift(I).to_expr() == E.shift(p.to_expr(), I)
     assert p.diff().to_expr() == E.diff(p.to_expr())
