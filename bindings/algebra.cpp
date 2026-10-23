@@ -15,6 +15,7 @@
 #include "algebra/quotient.hpp"
 #include "linear/solve.hpp"
 #include "codegen/codegen.hpp"
+#include "poly/modular.hpp"
 #include "series/series.hpp"
 
 namespace nb = nanobind;
@@ -141,6 +142,28 @@ void bind_algebra(nb::module_& m) {
                  nb::gil_scoped_release release;
                  return R.series(e, var, point, at_inf, n, branches);
              });
+
+    // ---------------------------------------------------------------- modulo p (Modulus -> p)
+    m.def("expand_mod", &expand_mod, Release());
+    m.def("together_mod", &together_mod, Release());
+    m.def("factor_mod", &factor_mod, Release());
+    m.def("gcd_mod", &gcd_mod, Release());
+    m.def("solve_linear_mod",
+          [](const std::vector<Expr>& eqs, const std::vector<Expr>& unknowns, uint64_t p) {
+              LinearSolution r;
+              {
+                  nb::gil_scoped_release release;
+                  r = solve_linear_mod(eqs, unknowns, p);
+              }
+              nb::dict d;
+              d["consistent"] = r.consistent;
+              d["unknowns"] = r.unknowns;
+              d["values"] = r.values;
+              d["free"] = r.free;
+              d["rank"] = r.rank;
+              d["method"] = r.method;
+              return d;
+          });
 
     // ---------------------------------------------------------------- code generation
     m.def("generate_code",

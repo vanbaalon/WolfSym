@@ -441,7 +441,7 @@ class LinearSolution(dict):
         return f"LinearSolution({dict(self)!r}, free={self.free!r})"
 
 
-def solve_linear(equations, unknowns, method: str = "auto") -> LinearSolution:
+def solve_linear(equations, unknowns, method: str = "auto", modulus: int | None = None) -> LinearSolution:
     """Exact solution of a linear system (expressions equal to zero, or
     ``lhs == rhs`` pairs as tuples) with coefficients in Q(i)(parameters).
 
@@ -449,7 +449,7 @@ def solve_linear(equations, unknowns, method: str = "auto") -> LinearSolution:
     modulo primes, CRT and rational reconstruction), ``"interpolation"`` (one
     parameter: modular evaluation and rational interpolation) or
     ``"elimination"`` (exact fraction-free elimination). Every solution is
-    checked exactly before it is returned.
+    checked exactly before it is returned. ``modulus=p`` solves over F_p.
     """
     eqs = []
     for e in equations:
@@ -459,6 +459,8 @@ def solve_linear(equations, unknowns, method: str = "auto") -> LinearSolution:
             eqs.append(parse(e))
         else:
             eqs.append(_as_expr(e))
+    if modulus is not None:
+        return LinearSolution(_core.solve_linear_mod(eqs, [_sym(u) for u in unknowns], int(modulus)))
     return LinearSolution(_core.solve_linear(eqs, [_sym(u) for u in unknowns], method))
 
 

@@ -6,12 +6,13 @@
 //  - Numeric coefficients: sparse Gaussian elimination modulo primes
 //    p = 1 (mod 4) (i maps to both square roots of -1 when it occurs), CRT
 //    and rational reconstruction, then an exact check of every equation.
-//  - Parameters: evaluation at random points modulo primes, univariate
-//    rational interpolation in each parameter (dense, recursive), CRT and
-//    rational reconstruction, checked exactly; small systems use exact
-//    fraction-free elimination over Q(i)(parameters) directly.
+//  - One parameter: evaluation at random points modulo primes, univariate
+//    rational interpolation, CRT and rational reconstruction, checked
+//    exactly. Several parameters: exact fraction-free elimination over
+//    Q(i)(parameters).
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -33,5 +34,9 @@ struct LinearSolution {
 // (exact fraction-free elimination over the coefficient field).
 LinearSolution solve_linear(const std::vector<Expr>& equations, const std::vector<Expr>& unknowns,
                             const std::string& method = "auto");
+
+// The system over F_p (word-size prime p): numeric coefficients reduced
+// modulo p, values with integer coefficients in 0 .. p-1.
+LinearSolution solve_linear_mod(const std::vector<Expr>& equations, const std::vector<Expr>& unknowns, uint64_t p);
 
 }  // namespace wolfsymb

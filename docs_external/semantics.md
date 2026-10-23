@@ -46,6 +46,7 @@ L0 is cheap, terminating and idempotent: `canonical(e) == e` for every construct
 | `together(e)`, `cancel(e)` | The **canonical rational form** over ℚ(i), with non-rational atoms (calls, radicals, symbolic powers) as independent indeterminates. The form is (A + i·B)/D with A, B, D ∈ ℚ[atoms], gcd(A, B, D) = 1 over ℚ, and D primitive with integer coefficients and a positive leading coefficient. It is unique, because the smallest real denominator is lcm(q, q̄) of the ℚ(i)-denominator q. |
 | `fraction(e)` | (numerator, denominator) of the canonical form, with the numerator's rational content moved so both have integer coefficients: `fraction(x/2) == (x, 2)`. |
 | `factor(e, gaussian=False)` | Factorisation over ℚ for real coefficients. Over ℚ(i) when a coefficient is non-real or `gaussian=True`: monic irreducible factors times a Gaussian constant, `x^2 + 1 → (x - I)*(x + I)`. It uses Trager's norm method with a modular ℚ(i) gcd, and each factor is certified irreducible by its norm. |
+| `expand`, `together`, `factor`, `gcd_poly` with `modulus=p` | The same operations over F_p for a word-size prime p (Mathematica's `Modulus -> p`), on FLINT's `nmod_mpoly`. Rational coefficients are reduced mod p, and a denominator divisible by p raises `DivisionByZeroError`. Coefficients come out in 0 … p−1, and `together` has a monic denominator. `solve_linear(..., modulus=p)` solves over F_p. Algebras with `characteristic=p` accept symbolic coefficients, normalised by `together(…, modulus=p)`. |
 | `gcd_poly(f, g)` | Monic gcd over ℚ, or over ℚ(i) when a coefficient is non-real. The ℚ(i) gcd is modular: primes p ≡ 1 (mod 4) with both square roots of −1, then CRT, rational reconstruction and exact trial division. |
 | `diff(e, x, n)` | Exact differentiation on the shared graph. Derivatives of user functions are `Derivative[...]` heads. For n ≥ 2, all orders are computed at once with Leibniz' rule and the recurrences from the first-order ODEs of powers, `exp`, `log`, `sin` and `cos`, which gives compact results. |
 | `gradient`, `hessian`, `jacobian` | `gradient` uses reverse mode: adjoints are propagated from the root once, so the cost does not grow with the number of variables. `hessian` applies reverse mode over the gradient and is filled symmetrically. `jacobian` uses forward mode per row, sharing one traversal between the row's variables; matrices with at least 10⁵ entries run in parallel. |
@@ -193,7 +194,7 @@ Codes are part of the versioned API.
 
 ## 9. Known limitations of v0.1
 
-- Characteristic p contexts are not supported (algebras accept `characteristic=p` for numeric coefficients only), and neither are indices.
+- Characteristic p is available through `modulus=p` options and algebra characteristics, not as a context setting. Indices are not supported.
 - Quotient rings use Buchberger's algorithm; large Gröbner bases are slow and should go to a dedicated tool. Confluence checks for indexed families are bounded by a label window.
 - Atoms are treated as algebraically independent in canonical rational forms, so identities among them (`sin^2 + cos^2 = 1`, `exp(2x) = exp(x)^2`) give `Unknown`, never a wrong `False`.
 - Budgets limit term counts; time budgets are declared but not yet enforced.

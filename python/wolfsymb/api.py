@@ -286,13 +286,15 @@ def diff(expr, var: Expr, n: int = 1) -> Expr:
     return _core.diff(_as_expr(expr), var, n)
 
 
-def expand(expr, max_terms: int | None = None, budget: Budget | None = None) -> Expr:
-    """Bounded algebraic expansion (catalogue 015).
+def expand(expr, max_terms: int | None = None, budget: Budget | None = None, modulus: int | None = None) -> Expr:
+    """Bounded algebraic expansion (catalogue 015); over F_p with ``modulus=p``.
 
     Raises ExpansionBudgetExceeded (with ``.partial`` set to the unexpanded
     input) before allocating more than the term budget.
     """
     expr = _as_expr(expr)
+    if modulus is not None:
+        return _budgeted(_core.expand_mod, budget, expr, int(modulus))
     limit = max_terms if max_terms is not None else (budget.terms if budget and budget.terms is not None else -1)
     try:
         return _budgeted(_core.expand, budget, expr, limit)
@@ -301,14 +303,17 @@ def expand(expr, max_terms: int | None = None, budget: Budget | None = None) -> 
         raise
 
 
-def together(expr, budget: Budget | None = None) -> Expr:
-    """Canonical rational form: coprime numerator and denominator over Q(i) (V1 §5.6)."""
+def together(expr, budget: Budget | None = None, modulus: int | None = None) -> Expr:
+    """Canonical rational form: coprime numerator and denominator over Q(i)
+    (V1 §5.6); over F_p with ``modulus=p`` (monic denominator)."""
+    if modulus is not None:
+        return _budgeted(_core.together_mod, budget, _as_expr(expr), int(modulus))
     return _budgeted(_core.together, budget, _as_expr(expr))
 
 
-def cancel(expr, budget: Budget | None = None) -> Expr:
+def cancel(expr, budget: Budget | None = None, modulus: int | None = None) -> Expr:
     """Same canonical rational form as together() (V1 §5.6)."""
-    return _budgeted(_core.cancel, budget, _as_expr(expr))
+    return together(expr, budget, modulus)
 
 
 def fraction(expr) -> tuple[Expr, Expr]:
@@ -316,16 +321,21 @@ def fraction(expr) -> tuple[Expr, Expr]:
     return tuple(_core.fraction(_as_expr(expr)))
 
 
-def factor(expr, gaussian: bool = False, budget: Budget | None = None) -> Expr:
+def factor(expr, gaussian: bool = False, budget: Budget | None = None, modulus: int | None = None) -> Expr:
     """Factorisation (catalogue 017): over Q for real coefficients, over Q(i)
     when a coefficient is non-real or ``gaussian=True`` (like Mathematica's
-    ``Factor[e, GaussianIntegers -> True]``)."""
+    ``Factor[e, GaussianIntegers -> True]``); over F_p with ``modulus=p``."""
+    if modulus is not None:
+        return _budgeted(_core.factor_mod, budget, _as_expr(expr), int(modulus))
     return _budgeted(_core.factor, budget, _as_expr(expr), gaussian)
 
 
-def gcd_poly(f, g, budget: Budget | None = None) -> Expr:
-    """Monic polynomial gcd over Q, or over Q(i) for non-real coefficients (catalogue 026)."""
+def gcd_poly(f, g, budget: Budget | None = None, modulus: int | None = None) -> Expr:
+    """Monic polynomial gcd over Q, over Q(i) for non-real coefficients, or
+    over F_p with ``modulus=p`` (catalogue 026)."""
     f = _as_expr(f)
+    if modulus is not None:
+        return _budgeted(_core.gcd_mod, budget, f, _as_expr(g, f.context), int(modulus))
     return _budgeted(_core.gcd_poly, budget, f, _as_expr(g, f.context))
 
 

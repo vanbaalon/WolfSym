@@ -11,6 +11,7 @@
 
 #include "core/deadline.hpp"
 #include "algebra/quotient.hpp"
+#include "poly/modular.hpp"
 #include "expr/ops.hpp"
 #include "io/lower.hpp"
 #include "poly/poly.hpp"
@@ -182,7 +183,14 @@ Coef NCAlgebra::reduce_mod(const Num& n) const {
 
 Coef NCAlgebra::coef(const Expr& e) const {
     if (is_number(e)) return reduce_mod(num_of(e));
-    if (p_) throw UnsupportedDomainError("algebra: symbolic coefficients need characteristic 0");
+    if (p_) {
+        // Rational functions over F_p in canonical form.
+        Expr t = together_mod(e, (uint64_t)p_);
+        if (is_number(t)) return reduce_mod(num_of(t));
+        Coef c;
+        c.expr = t;
+        return c;
+    }
     Expr t = coeff_ring_ ? coeff_ring_->reduce(e) : together(e);
     if (is_number(t)) return Coef(num_of(t));
     Coef c;
@@ -196,7 +204,7 @@ bool NCAlgebra::coef_zero(const Coef& c) const { return !c.symbolic() && c.num.i
 
 Coef NCAlgebra::cadd(const Coef& a, const Coef& b) const {
     if (!a.symbolic() && !b.symbolic()) return p_ ? reduce_mod(a.num + b.num) : Coef(a.num + b.num);
-    return coef(wolfsymb::add(coef_expr(a), coef_expr(b)));
+    return coef(wolfsymb::add(coef_expr(a), coef_expr(b)));  // coef() normalises modulo p when p > 0
 }
 
 Coef NCAlgebra::cmul(const Coef& a, const Coef& b) const {
@@ -209,10 +217,7 @@ Coef NCAlgebra::cmul(const Coef& a, const Coef& b) const {
 
 Coef NCAlgebra::cneg(const Coef& a) const {
     if (!a.symbolic()) return p_ ? reduce_mod(-a.num) : Coef(-a.num);
-    Coef c;
-    c.expr = wolfsymb::neg(a.expr);
-    if (c.expr.kind() == Kind::Add || c.expr.kind() == Kind::Mul) c.expr = together(c.expr);
-    return c;
+    return coef(wolfsymb::neg(a.expr));
 }
 
 Coef NCAlgebra::cinv(const Coef& a) const {

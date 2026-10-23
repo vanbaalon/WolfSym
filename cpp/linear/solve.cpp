@@ -14,6 +14,7 @@
 
 #include "core/deadline.hpp"
 #include "expr/ops.hpp"
+#include "poly/poly.hpp"
 #include "poly/rational.hpp"
 
 namespace wolfsymb {
@@ -1087,6 +1088,73 @@ std::optional<LinearSolution> solve_interpolation(const System& S, const std::ve
 }
 
 }  // namespace
+
+LinearSolution solve_linear_mod(const std::vector<Expr>& equations, const std::vector<Expr>& unknowns, uint64_t p) {
+    if (p < 2 || !n_is_prime(p)) throw UnsupportedDomainError("solve_linear: modulus must be a word-size prime");
+    System S = build_system(equations, unknowns);
+    if (!S.params.empty()) throw UnsupportedDomainError("solve_linear: parameters are not supported modulo p");
+    if (S.gaussian) throw UnsupportedDomainError("solve_linear: the imaginary unit is not supported modulo p");
+    nmod_t mod;
+    nmod_init(&mod, p);
+    uint32_t n = (uint32_t)S.n;
+    std::vector<ModRow> rows;
+    for (const auto& row : S.rows) {
+        ModRow m;
+        for (const Entry& en : row) {
+            Num v;
+            if (!en.numeric && !rf_constant_value(*S.space, en.value, v)) throw UnsupportedDomainError("solve_linear: non-numeric coefficient");
+            auto x = num_mod(en.numeric ? en.num : v, 0, mod);
+            if (!x) throw DivisionByZeroError("solve_linear: denominator divisible by the modulus");
+            if (*x) m.push_back({en.col, *x});
+        }
+        std::sort(m.begin(), m.end());
+        rows.push_back(std::move(m));
+    }
+    ModEchelon E = eliminate_mod(rows, n, mod);
+    if (!E.consistent) return finish(S, unknowns, {}, {}, {}, false, "modular");
+    std::vector<uint32_t> frees;
+    std::vector<char> isp(n, 0);
+    for (uint32_t c : E.pivots) isp[c] = 1;
+    for (uint32_t j = 0; j < n; ++j)
+        if (!isp[j]) frees.push_back(j);
+    std::vector<long> fidx(n + 1, -1);
+    for (size_t k = 0; k < frees.size(); ++k) fidx[frees[k]] = (long)k;
+    fidx[n] = (long)frees.size();
+    const Space& sp = *S.space;
+    std::vector<std::vector<RF>> coef(E.pivots.size(), std::vector<RF>(frees.size() + 1, RF{sp.zero(), sp.one()}));
+    for (size_t i = 0; i < E.pivots.size(); ++i)
+        for (size_t q = 1; q < E.rows[i].size(); ++q) {
+            auto [col, v] = E.rows[i][q];
+            if (fidx[col] >= 0) {
+                // x_c = b_c - sum a_{c,f} x_f: store a_{c,f} so that -a reads as p - a.
+                ulong stored = (col == n) ? v : v;
+                coef[i][fidx[col]] = RF{sp.constant(Num((long)stored)), sp.one()};
+            }
+        }
+    LinearSolution out = finish(S, unknowns, E.pivots, frees, coef, true, "modular");
+    // Bring every coefficient into 0 .. p-1.
+    Context* ctx = unknowns[0].ctx();
+    for (auto& v : out.values) {
+        Expr ex = expand(v);
+        std::vector<Expr> parts;
+        auto reduce_num = [&](const Num& c) { return integer(ctx, (long)*num_mod(c, 0, mod)); };
+        if (ex.kind() == Kind::Add) {
+            auto& a = as<AddNode>(ex);
+            parts.push_back(reduce_num(a.constant));
+            for (size_t i = 0; i < a.terms.size(); ++i) parts.push_back(mul(reduce_num(a.coeffs[i]), a.terms[i]));
+        } else if (ex.kind() == Kind::Number) {
+            parts.push_back(reduce_num(num_of(ex)));
+        } else if (ex.kind() == Kind::Mul) {
+            auto& m = as<MulNode>(ex);
+            parts.push_back(mul(reduce_num(m.coeff), make_mul_l0(ctx, Num(1), m.factors)));
+        } else {
+            parts.push_back(ex);
+        }
+        v = add(ctx, parts);
+    }
+    out.method = "modular";
+    return out;
+}
 
 LinearSolution solve_linear(const std::vector<Expr>& equations, const std::vector<Expr>& unknowns,
                             const std::string& method) {
