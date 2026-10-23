@@ -20,6 +20,7 @@
 #include "eta/eta.hpp"
 #include "mzv/reduce.hpp"
 #include "numeric/relation.hpp"
+#include "numeric/zero_test.hpp"
 #include "poly/modular.hpp"
 #include "series/series.hpp"
 
@@ -421,4 +422,16 @@ void bind_algebra(nb::module_& m) {
         }
         return nb::make_tuple(r.status, r.coefficients, r.digits, r.check_digits, r.residual_log10);
     });
+
+    m.def("constant_is_zero", [](const Expr& e) -> nb::object {
+        std::optional<bool> z;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            z = constant_is_zero(e);
+        }
+        if (!z) return nb::none();
+        return nb::bool_(*z);
+    });
+    m.def("normalize_constants", &normalize_constants, Release());
 }

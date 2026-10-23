@@ -16,6 +16,8 @@
 #include "series/series.hpp"
 
 #include "eta/eta.hpp"
+#include "numeric/zero_test.hpp"
+#include "io/lower.hpp"
 #include "polylog/rules.hpp"
 
 #include "series/fast.hpp"
@@ -69,6 +71,25 @@ public:
     T log_t() const { throw NeedSymbolic{}; }
 };
 
+// Zero test for a coefficient that together() calls nonzero but whose constant atoms
+// (log 6 - log 2 - log 3, zeta(2) - pi^2/6, sqrt(17) - 4/cos(atan(1/4))) may still cancel (audit A2).
+bool has_closed_atoms(const Expr& a) {
+    for (const Expr& n : postorder(a)) {
+        if (n.kind() == Kind::Constant) return true;
+        if ((n.kind() == Kind::Call || (n.kind() == Kind::Pow && !is_integer_number(as<PowNode>(n).exp))) &&
+            free_symbols(n).empty())
+            return true;
+    }
+    return false;
+}
+
+bool special_zero(const Expr& a) {
+    if (!has_closed_atoms(a)) return false;
+    std::optional<bool> z = constant_is_zero(a);
+    if (!z) throw UnsupportedDomainError("series: cannot decide whether the coefficient " + print_text(a, "surface") + " is zero");
+    return *z;
+}
+
 class ExprRing {
 public:
     using T = Expr;
@@ -108,7 +129,8 @@ public:
     bool is_zero(const T& a) const {
         if (is_number(a)) return num_of(a).is_zero();
         if (is_rational_in_symbols(a) && !has_negative_power(a)) return false;  // expanded and nonzero
-        return wolfsymb::is_zero(together(a));
+        if (wolfsymb::is_zero(together(a))) return true;
+        return special_zero(a);
     }
     T from_expr(const Expr& e) const { return norm(e); }
     Expr to_expr(const T& a) const { return a; }
@@ -138,12 +160,15 @@ public:
     using T = std::shared_ptr<const RF>;
     static constexpr bool symbolic = true;
     RFRing(Context* c, Expr logt, ExprSet atoms) : ctx(c), L(std::move(logt)) {
+        for (const Expr& a : atoms)
+            if (has_closed_atoms(a)) special_ = true;
         atoms.insert(L);
         space_ = std::make_shared<poly_detail::Space>(c, atoms);
         conv_ = std::make_shared<poly_detail::RationalConverter>(*space_);
     }
     Context* ctx;
     Expr L;
+    bool special_ = false;  // the atoms include constants that together() cannot relate
 
     T zero() const { return nullptr; }
     T one() const { return make(RF{space_->one(), space_->one()}); }
@@ -179,7 +204,7 @@ public:
         if (!a) return nullptr;
         return wrap(conv_->times(*a, conv_->power(*b, -1)));
     }
-    bool is_zero(const T& a) const { return !a; }
+    bool is_zero(const T& a) const { return !a || (special_ && special_zero(to_expr(a))); }
     bool is_obviously_zero(const T& a) const { return !a; }
     T from_expr(const Expr& e) const {
         if (is_number(e)) return from_num(num_of(e));
@@ -208,6 +233,7 @@ private:
 // Products and powers of prefactors: exponents of exp() are expanded so
 // that exp(u log u) / exp(u log u - u) becomes exp(u).
 thread_local int g_series_side = 1;
+
 
 Expr combine_prefactors(const Expr& p) {
     auto fix = [](const Expr& f) -> Expr {

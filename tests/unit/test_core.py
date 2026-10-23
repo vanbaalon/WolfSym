@@ -289,3 +289,34 @@ def test_equivalent_false_for_constant_differences():
     assert r["value"] is False and r["witness"] is not None
     assert ws.equivalent(ws.sqrt(x**2), x) is False  # proved by ball arithmetic at a negative point
     assert ws.equivalent(ws.sin(x) ** 2 + ws.cos(x) ** 2, 1) is ws.Unknown  # no proof either way
+
+
+def test_equivalent_witnesses_respect_assumptions_and_characteristic():
+    # audit A3: witnesses must lie in the assumption domain and use arithmetic mod p
+    p = ws.symbol("p", positive=True)
+    assert ws.equivalent(ws.sqrt(p**2), p) is not False
+    xp, yp = ws.symbols("x y", positive=True)
+    assert ws.equivalent(ws.log(xp * yp), ws.log(xp) + ws.log(yp)) is not False
+    n = ws.symbol("n", negative=True)
+    r = ws.equivalent(ws.sqrt(n**2), n, evidence=True)
+    assert r["value"] is False and r["witness"]["n"] < 0  # sqrt(n^2) = -n for n < 0
+    c = ws.context(characteristic=7)
+    y = ws.symbol("y", c)
+    assert ws.equivalent(y + 7, y) is True
+    r = ws.equivalent(y + 1, y, evidence=True)
+    assert r["value"] is False and r["trust"] == "certified"
+
+
+def test_constant_zero_test():
+    # audit A2: constants that together() treats as independent atoms
+    x, g = ws.symbols("x g")
+    c = ws.log(6) - ws.log(2) - ws.log(3)
+    assert ws.limit(x / (c + x), x, 0) == 1
+    assert ws.limit(x / (ws.zeta(2) - ws.pi**2 / 6 + x), x, 0) == 1
+    assert ws.equivalent(ws.log(6), ws.log(2) + ws.log(3)) is True
+    assert ws.equivalent(g * ws.log(6), g * (ws.log(2) + ws.log(3))) is True
+    assert ws.equivalent(ws.zeta(3, 1), ws.pi**4 / 360) is True
+    assert ws.equivalent(ws.zeta(3), ws.rational(6, 5)) is False
+    # related atoms that no rule relates: never an unsound False
+    assert ws.equivalent(4 * ws.sqrt(17) / 17, ws.cos(ws.atan(ws.rational(1, 4)))) is ws.Unknown
+    assert ws._core.constant_is_zero(ws.cosh(1) - (ws.E + 1 / ws.E) / 2) is None

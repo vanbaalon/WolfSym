@@ -571,18 +571,51 @@ def describe(expr) -> dict:
 # --------------------------------------------------------------------- equivalence
 
 
-def _witness(diff_expr: Expr, lhs: Expr, rhs: Expr, tries: int = 64):
-    """An exact rational point where lhs - rhs is defined and provably nonzero, or None.
+# Assumption bits (cpp/expr/expr.hpp): real 1, positive 2, negative 4, nonnegative 8, nonzero 16, integer 32.
+def _sample(sym: Expr, rng: random.Random, span: int) -> int:
+    """An integer in the symbol's assumption domain (integers are real, so `real` is always met)."""
+    bits = sym.assumptions
+    if bits & 2:
+        return rng.randint(1, span)
+    if bits & 4:
+        return -rng.randint(1, span)
+    if bits & 8:
+        return rng.randint(0, span)
+    v = rng.randint(-span, span)
+    if bits & 16 and v == 0:
+        v = 1
+    return v
 
-    The variables are those of both sides (the difference may have none, as for
-    x + 1 versus x + 2). A point counts when the two sides become different exact
-    numbers, or when ball arithmetic proves their difference nonzero there (a ball
-    that excludes zero is a proof, e.g. for sin(3) + 1 versus sin(3))."""
+
+def _witness(diff_expr: Expr, lhs: Expr, rhs: Expr, tries: int = 64):
+    """A point where lhs - rhs is defined and provably nonzero, or None.
+
+    Every symbol is sampled inside its assumption domain (positive, negative,
+    nonnegative, nonzero), so a witness never violates a declaration. The variables
+    are those of both sides (the difference may have none, as for x + 1 versus
+    x + 2). In characteristic p the two sides are compared modulo p. Otherwise a
+    point counts when the sides become different exact numbers, or when ball
+    arithmetic proves their difference nonzero (a ball excluding zero is a proof)."""
     syms = sorted(free_symbols(lhs) | free_symbols(rhs), key=lambda s: s.name)
     rng = random.Random(0x5EED)  # deterministic
+    p = lhs.context.characteristic
+    if p:
+        for attempt in range(tries):
+            pt = [rng.randrange(p) for _ in syms]
+            try:
+                va = _core.evaluate_mod(lhs, syms, [pt], p)[0] if syms else None
+                vb = _core.evaluate_mod(rhs, syms, [pt], p)[0] if syms else None
+                if not syms:
+                    va = _core.evaluate_mod(lhs, [], [[]], p)[0]
+                    vb = _core.evaluate_mod(rhs, [], [[]], p)[0]
+            except WolfSymbError:
+                return None  # not rational: no exact evaluation mod p
+            if va is not None and vb is not None and va != vb:
+                return {s.name: v for s, v in zip(syms, pt)}
+        return None
     for attempt in range(tries):
         span = 7 + 13 * attempt
-        point = {s: rng.randint(-span, span) for s in syms}
+        point = {s: _sample(s, rng, span) for s in syms}
         try:
             a = substitute(lhs, point) if syms else lhs
             b = substitute(rhs, point) if syms else rhs
@@ -624,29 +657,52 @@ def _equivalent(lhs, rhs, context, method, evidence):
     lhs = _as_expr(lhs, context)
     rhs = _as_expr(rhs, lhs.context)
 
+    # Trust levels (PLAN-V4 §3.11): "certified" for decisions by exact computation or by a ball that
+    # excludes zero (there is no separate trusted checker yet); None for Unknown.
     def result(value, trust, witness=None, step=None):
         if not evidence:
             return value
         return {"value": value, "trust": trust, "witness": witness, "method": step}
 
     if lhs == rhs:
-        return result(True, "exact", step="L0")
+        return result(True, "certified", step="L0")
     d = lhs - rhs
+    p = lhs.context.characteristic
+    if p:  # characteristic p: exact arithmetic modulo p decides rational expressions
+        try:
+            if together(d) == 0:
+                return result(True, "certified", step=f"canonical form mod {p}")
+        except WolfSymbError:
+            return result(Unknown, None, step=f"not rational: undecided in characteristic {p}")
+        w = _witness(d, lhs, rhs)
+        if w is not None:
+            return result(False, "certified", witness=w, step=f"witness mod {p}")
+        return result(Unknown, None, step="no witness found")
     zero = _core.is_rational_zero(d)
+    if zero is not True and not free_symbols(d):
+        # A closed constant: the zero test normalises logs, zeta and MZV values and proves
+        # nonzero with a ball that excludes zero (audit A2).
+        z = _core.constant_is_zero(d)
+        if z is True:
+            return result(True, "certified", step="constant zero test (normalised constants)")
+        if z is False:
+            return result(False, "certified", witness={}, step="constant zero test (ball excludes zero)")
+    elif zero is not True and _core.constant_is_zero(d) is True:
+        return result(True, "certified", step="canonical form after normalising constants")
     if zero is True:
-        return result(True, "exact", step="rational canonical form")
+        return result(True, "certified", step="rational canonical form")
     if zero is False:
         w = _witness(d, lhs, rhs)
         if w is not None:
-            return result(False, "exact", witness=w, step="witness")
-        return result(Unknown, "none", step="no witness found")
+            return result(False, "certified", witness=w, step="witness in the assumption domain")
+        return result(Unknown, None, step="no witness found")
     # Non-rational atoms: a zero canonical form is still a proof.
     if together(d) == 0:
-        return result(True, "exact", step="rational canonical form over atoms")
+        return result(True, "certified", step="rational canonical form over atoms")
     w = _witness(d, lhs, rhs)
-    if w is not None:  # a point where ball arithmetic proves lhs != rhs
-        return result(False, "exact", witness=w, step="witness (ball arithmetic)")
-    return result(Unknown, "none", step="undecided")
+    if w is not None:  # a point in the assumption domain where ball arithmetic proves lhs != rhs
+        return result(False, "certified", witness=w, step="witness in the assumption domain (ball arithmetic)")
+    return result(Unknown, None, step="undecided")
 
 
 # --------------------------------------------------------------------- polynomial rings
