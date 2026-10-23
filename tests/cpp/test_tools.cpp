@@ -9,6 +9,7 @@
 #include "expr/expr.hpp"
 #include "io/lower.hpp"
 #include "poly/poly.hpp"
+#include "tools/simplify.hpp"
 #include "tools/tools.hpp"
 
 using namespace wolfsymb;
@@ -177,4 +178,58 @@ TEST_CASE("time budgets and interruption", "[tools]") {
         REQUIRE_THROWS_AS(together(big), TimeBudgetExceeded);
     }
     REQUIRE(expand(S("(x + 1)^2")) == S("x^2 + 2*x + 1"));  // later operations unaffected
+}
+
+TEST_CASE("simplify searches exact moves and keeps a trace", "[tools][simplify]") {
+    SimplifyOptions o;
+    o.seconds = 5;
+    SimplifyResult r = simplify(S("(x^2 - 1)/(x - 1)"), SimplifyStrategy{}, o);
+    REQUIRE(r.value == S("x + 1"));
+    REQUIRE(r.cost_after < r.cost_before);
+    REQUIRE_FALSE(r.trace.empty());
+    // Replaying the trace reproduces the result.
+    Expr cur = S("(x^2 - 1)/(x - 1)");
+    for (const Step& s : r.trace) {
+        cur = apply_action(cur, s.action);
+        REQUIRE(cur == s.result);
+    }
+    REQUIRE(cur == r.value);
+
+    // Expanded binomial: factoring wins.
+    REQUIRE(simplify(S("x^3 + 3*x^2 + 3*x + 1"), SimplifyStrategy{}, o).value == S("(x + 1)^3"));
+    // Already simple: unchanged, empty trace.
+    SimplifyResult same = simplify(S("x + y"), SimplifyStrategy{}, o);
+    REQUIRE(same.value == S("x + y"));
+    REQUIRE(same.trace.empty());
+    REQUIRE(same.status == "complete");
+}
+
+TEST_CASE("simplify strategies propose and are bounded", "[tools][simplify]") {
+    SimplifyOptions o;
+    o.seconds = 5;
+    int calls = 0;
+    SimplifyStrategy only_expand;
+    only_expand.propose = [&](const Expr&) {
+        ++calls;
+        return std::vector<Action>{Action{{}, "expand", {}, "", Expr(), 0}};
+    };
+    // Expanding (x + 1)^2 - x^2 gives 2x + 1.
+    SimplifyResult r = simplify(S("(x + 1)^2 - x^2"), only_expand, o);
+    REQUIRE(r.value == S("2*x + 1"));
+    REQUIRE(calls >= 1);
+    // Value-changing operations are rejected as moves.
+    REQUIRE_THROWS_AS(apply_action(S("1/x"), Action{{}, "numerator", {}, "", Expr(), 0}), UnsupportedDomainError);
+    REQUIRE_THROWS_AS(apply_action(S("1/x + y"), Action{{}, "merge_terms", {0, 1}, "denominator", Expr(), 0}),
+                      UnsupportedDomainError);
+    // State budget.
+    o.max_states = 1;
+    REQUIRE(simplify(S("(x + 1)^3 - (x - 1)^3"), SimplifyStrategy{}, o).status == "budget");
+    // Every default action applies or is skipped without changing the value.
+    for (const Action& a : default_actions(S("1/x + 1/(x + 1) + (y + 1)^2"), 64)) {
+        try {
+            Expr v = apply_action(S("1/x + 1/(x + 1) + (y + 1)^2"), a);
+            REQUIRE(together(sub(v, S("1/x + 1/(x + 1) + (y + 1)^2"))) == S("0"));
+        } catch (const UnsupportedDomainError&) {
+        }
+    }
 }

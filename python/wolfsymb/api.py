@@ -933,6 +933,52 @@ def evaluate_mod(expr, variables, points, p: int) -> list:
     return _core.evaluate_mod(_as_expr(expr), list(variables), [[int(v) % p for v in pt] for pt in points], p)
 
 
+# --------------------------------------------------------------------- simplification search
+
+
+def measure(expr, name: str = "leaf_count") -> float:
+    """A complexity measure: leaf_count, tree_size, dag_size, term_count or depth."""
+    return _core.measure(_as_expr(expr), name)
+
+
+def default_actions(expr, max_candidates: int = 64) -> list:
+    """The kernel's default candidate moves for ``expr``, root first.
+
+    Each action is a dict ``{"path", "op", "indices", "inner_op", "var",
+    "prior"}``: apply ``op`` at ``subexpr(expr, path)``; ``merge_terms``
+    applies ``inner_op`` to the sum of the chosen ``indices``."""
+    return _core.default_actions(_as_expr(expr), int(max_candidates))
+
+
+def apply_action(expr, action: dict) -> Expr:
+    """Apply one move (a dict as returned by ``default_actions``). Only
+    value-preserving operations are accepted."""
+    return _core.apply_action(_as_expr(expr), action)
+
+
+def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
+             budget: Budget | None = None, max_states: int = 2000, max_candidates: int = 64,
+             patience: int = 200) -> dict:
+    """Best-first search over exact moves, minimising ``measure``.
+
+    ``propose(expr) -> list[action] | None`` replaces the default candidate
+    moves for a state (an empty list or None falls back to them);
+    ``estimate(expr) -> float`` is added to the cost when ordering the
+    frontier. The kernel executes and records every step, so the result
+    equals the input exactly (``trust == "exact"``).
+
+    Returns ``{"value", "cost_before", "cost_after", "trace", "states",
+    "status", "trust"}``; ``trace`` lists ``{"action", "result", "cost"}``
+    from the input to ``value``. ``status`` is "complete" (search space
+    exhausted), "stalled" (``patience`` expansions without improvement; 0
+    disables) or "budget" (time or ``max_states``). The default time budget
+    is one second.
+    """
+    seconds = budget.seconds if budget is not None and budget.seconds is not None else 1.0
+    return _core.simplify(_as_expr(expr), propose, estimate, measure, float(seconds),
+                          int(max_states), int(max_candidates), int(patience))
+
+
 # --------------------------------------------------------------------- self-description
 
 _CAPABILITIES = (
@@ -942,7 +988,7 @@ _CAPABILITIES = (
     "diff", "gradient", "jacobian", "hessian", "derivatives_at", "series", "asymptotic", "limit",
     "equivalent", "evaluate", "evaluate_mod", "leaf_count", "stats", "subexpr", "replace_at", "rebuild",
     "is_expanded", "is_together", "is_factored", "is_collected", "is_apart", "time_limit",
-    "interrupt_all", "run", "set_threads",
+    "interrupt_all", "run", "set_threads", "simplify", "default_actions", "apply_action", "measure",
 )
 
 

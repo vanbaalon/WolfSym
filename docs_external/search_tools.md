@@ -38,6 +38,17 @@ These functions serve simplifier search, training-data generation and learned po
 
 `is_expanded`, `is_together`, `is_factored`, `is_collected(e, vars)`, `is_apart(e, v)`. Each compares the expression with the canonical result of its operation.
 
+## Simplification search
+
+`simplify(e, propose=None, estimate=None, measure="leaf_count", budget=None, max_states=2000, max_candidates=64, patience=200)` runs a best-first search over exact moves and returns the cheapest form it found. It is also available in C++ (`cpp/tools/simplify.hpp`).
+
+- **Moves** are dicts `{"path", "op", "indices", "inner_op", "var", "prior"}`. The search applies `op` at `subexpr(e, path)`; for `op == "merge_terms"` it applies `inner_op` to the chosen `indices` of that sum. Only value-preserving operations are accepted: `expand`, `together`, `cancel`, `factor`, `factor_terms`, `apart`, `collect` and `merge_terms`. Anything else raises `UnsupportedDomainError`.
+- **`default_actions(e, max_candidates)`** lists the kernel's own candidates, breadth-first from the root. At each sum, product and power they cover the five global operations; at sums they add `apart` and `collect` in up to three symbols, plus pairwise `merge_terms` of terms that are fractions or share a symbol. **`apply_action(e, a)`** applies one move with exactly the search's semantics, so a policy trained on these moves replays faithfully.
+- **Strategy hook.** `propose(state)` returns the moves to try from a state; an empty list or `None` falls back to the defaults. `estimate(state)` is added to the cost when ordering the frontier. Ties are broken by `prior`, which goes higher first, and then by insertion order. The strategy only ranks; the kernel executes and records every step and keeps the best state. Each step is an exact operation, so `trust` is `"exact"`. Exceptions raised in a strategy propagate to the caller.
+- **Measures:** `leaf_count`, `tree_size`, `dag_size`, `term_count`, `depth` (see also `measure(e, name)`).
+- **Result:** `{"value", "cost_before", "cost_after", "trace", "states", "status", "trust"}`. `trace` lists `{"action", "result", "cost"}` steps from the input to `value`, and replaying it with `apply_action` reproduces each `result`. `status` is `"complete"` when the frontier was exhausted, `"stalled"` after `patience` expansions without improvement, or `"budget"` when time (one second by default) or `max_states` ran out.
+- **Determinism:** with deterministic strategies, equal inputs give equal results and traces. The time budget is the only nondeterministic cut-off, so set `budget=Budget(seconds=0)` and rely on `max_states`/`patience` for reproducible training data.
+
 ## Verification
 
 `evaluate_mod(e, vars, points, p)` evaluates a rational expression at many points modulo a prime `p < 2^62`. The result is `None` where a denominator vanishes mod p. `I` needs `p ≡ 1 (mod 4)`. Calls, constants and non-integer powers raise `UnsupportedDomainError`. Use it for fast per-step checks; `equivalent` remains the exact decision.
@@ -45,7 +56,7 @@ These functions serve simplifier search, training-data generation and learned po
 ## Budgets and interruption
 
 - `with time_limit(seconds):` sets a per-thread deadline for kernel calls; a nested limit can only shorten an outer one. Kernel loops check it and raise `TimeBudgetExceeded` (code `E_BUDGET_TIME`).
-- `budget=Budget(seconds=...)` does the same for one call of `together`, `cancel`, `factor`, `gcd_poly`, `expand`, `equivalent`, `collect`, `apart`, `merge_terms`, `apply_op`, `numerator`, `denominator` and `factor_terms`.
+- `budget=Budget(seconds=...)` does the same for one call of `simplify`, `together`, `cancel`, `factor`, `gcd_poly`, `expand`, `equivalent`, `collect`, `apart`, `merge_terms`, `apply_op`, `numerator`, `denominator` and `factor_terms`.
 - `interrupt_all()` makes every running operation, in any thread, stop at its next check.
 - The checks are cooperative: a single large FLINT call (one big product or factorisation) runs to completion.
 

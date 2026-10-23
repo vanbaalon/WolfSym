@@ -19,6 +19,7 @@
 #include "expr/ops.hpp"
 #include "core/deadline.hpp"
 #include "io/cbor.hpp"
+#include "tools/simplify.hpp"
 #include "tools/tools.hpp"
 #include "io/kernel.hpp"
 #include "io/series_io.hpp"
@@ -162,6 +163,31 @@ nb::object number_to_python(const Expr& e) {
     flint_free(d);
     if (v.is_integer()) return num;
     return nb::module_::import_("fractions").attr("Fraction")(num, den);
+}
+
+// simplify actions cross the boundary as dicts:
+// {"path", "op", "indices", "inner_op", "var" (Expr or None), "prior"}.
+nb::dict action_to_py(const Action& a) {
+    nb::dict d;
+    d["path"] = a.path;
+    d["op"] = a.op;
+    d["indices"] = a.indices;
+    d["inner_op"] = a.inner_op;
+    d["var"] = a.var ? nb::cast(a.var) : nb::none();
+    d["prior"] = a.prior;
+    return d;
+}
+
+Action action_from_py(nb::handle h) {
+    nb::dict d = nb::cast<nb::dict>(h);
+    Action a;
+    a.op = nb::cast<std::string>(d["op"]);
+    if (d.contains("path")) a.path = nb::cast<std::vector<int>>(d["path"]);
+    if (d.contains("indices")) a.indices = nb::cast<std::vector<int>>(d["indices"]);
+    if (d.contains("inner_op")) a.inner_op = nb::cast<std::string>(d["inner_op"]);
+    if (d.contains("var") && !d["var"].is_none()) a.var = nb::cast<Expr>(d["var"]);
+    if (d.contains("prior")) a.prior = nb::cast<double>(d["prior"]);
+    return a;
 }
 
 }  // namespace
@@ -614,6 +640,74 @@ NB_MODULE(_core, m) {
     m.def("clear_deadline", &clear_deadline);
     m.def("deadline_remaining", &deadline_remaining);
     m.def("interrupt_all", &interrupt_all);
+    m.def("measure", &measure, Release());
+    m.def("default_actions", [](const Expr& e, long max_candidates) {
+        std::vector<Action> acts;
+        {
+            nb::gil_scoped_release release;
+            acts = default_actions(e, max_candidates);
+        }
+        nb::list out;
+        for (const Action& a : acts) out.append(action_to_py(a));
+        return out;
+    }, nb::arg("expr"), nb::arg("max_candidates") = 64);
+    m.def("apply_action", [](const Expr& e, nb::handle action) {
+        Action a = action_from_py(action);
+        nb::gil_scoped_release release;
+        return apply_action(e, a);
+    });
+    m.def(
+        "simplify",
+        [](const Expr& e, nb::object propose, nb::object estimate, const std::string& measure_name, double seconds,
+           long max_states, long max_candidates, long patience) {
+            SimplifyStrategy st;
+            // Python callbacks run with the GIL; the search itself releases it.
+            if (!propose.is_none())
+                st.propose = [propose](const Expr& x) {
+                    nb::gil_scoped_acquire acquire;
+                    nb::object r = propose(x);
+                    std::vector<Action> acts;
+                    if (!r.is_none())
+                        for (nb::handle h : r) acts.push_back(action_from_py(h));
+                    return acts;
+                };
+            if (!estimate.is_none())
+                st.estimate = [estimate](const Expr& x) {
+                    nb::gil_scoped_acquire acquire;
+                    return nb::cast<double>(estimate(x));
+                };
+            SimplifyOptions o;
+            o.measure = measure_name;
+            o.seconds = seconds;
+            o.max_states = max_states;
+            o.max_candidates = max_candidates;
+            o.patience = patience;
+            SimplifyResult r;
+            {
+                nb::gil_scoped_release release;
+                r = simplify(e, st, o);
+            }
+            nb::list trace;
+            for (const Step& s : r.trace) {
+                nb::dict d;
+                d["action"] = action_to_py(s.action);
+                d["result"] = s.result;
+                d["cost"] = s.cost;
+                trace.append(d);
+            }
+            nb::dict d;
+            d["value"] = r.value;
+            d["cost_before"] = r.cost_before;
+            d["cost_after"] = r.cost_after;
+            d["trace"] = trace;
+            d["states"] = r.states;
+            d["status"] = r.status;
+            d["trust"] = r.trust;
+            return d;
+        },
+        nb::arg("expr"), nb::arg("propose").none() = nb::none(), nb::arg("estimate").none() = nb::none(),
+        nb::arg("measure") = "leaf_count", nb::arg("seconds") = 1.0, nb::arg("max_states") = 2000,
+        nb::arg("max_candidates") = 64, nb::arg("patience") = 200);
 
     m.def("set_display_syntax", [](const std::string& s) {
         if (s == "facet") g_display = 0;
