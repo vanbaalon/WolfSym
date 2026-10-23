@@ -92,7 +92,7 @@ enum class Builtin : uint8_t {
     None = 0,
     Exp, Log, Sin, Cos, Tan, Sinh, Cosh, Tanh,
     ASin, ACos, ATan, ASinh, ACosh, ATanh,
-    Gamma, Zeta, PolyGamma,
+    Gamma, Zeta, PolyGamma, StieltjesGamma,
 };
 
 // A declared function head. Heads are declarations: owned by their context,

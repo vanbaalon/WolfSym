@@ -1,6 +1,7 @@
 #include "numeric/eval.hpp"
 
 #include <flint/acb.h>
+#include <flint/acb_dirichlet.h>
 #include <flint/arb.h>
 
 #include <cmath>
@@ -100,6 +101,17 @@ private:
                     case Builtin::Gamma: acb_gamma(r, x, prec_); return;
                     case Builtin::Zeta: acb_zeta(r, x, prec_); return;
                     case Builtin::PolyGamma: acb_polygamma(r, x, at(c.args[1]), prec_); return;
+                    case Builtin::StieltjesGamma: {
+                        const Expr& n = c.args[0];
+                        if (!is_integer_number(n) || num_of(n).is_negative_real())
+                            throw UnsupportedDomainError("evaluate: stieltjesGamma needs a non-negative integer");
+                        acb_t one;
+                        acb_init(one);
+                        acb_one(one);
+                        acb_dirichlet_stieltjes(r, fmpq_numref(num_of(n).re()), one, prec_);
+                        acb_clear(one);
+                        return;
+                    }
                     default: break;
                 }
                 throw UnsupportedDomainError("evaluate: no numerical value for '" + c.head->name + "'");

@@ -1,0 +1,156 @@
+[
+ {
+  "id": 0,
+  "input": "Gamma[u + 1 + I]/Gamma[u + 1/2*I]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 1,
+  "input": "Gamma[u + 3/4]/Gamma[u + 1/2]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 2,
+  "input": "Gamma[u + 2]/Gamma[u + 1/2]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 3,
+  "input": "Gamma[u + 1/2*I]/Gamma[u + 1 + I]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 4,
+  "input": "Gamma[u + 1/2]/Gamma[u + 1 + I]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 5,
+  "input": "Gamma[u + 1/2]/Gamma[u + 2]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 6,
+  "input": "Gamma[u + 1 + I]/Gamma[u + 3/4]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 7,
+  "input": "Gamma[u + 1 + I]/Gamma[u + 2]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 8,
+  "input": "Gamma[u - 1/3]/Gamma[u + 1 + I]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 9,
+  "input": "Gamma[u + 1/2*I]/Gamma[u + 3/4]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 10,
+  "input": "Gamma[u - 1/3]/Gamma[u + 3/4]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 11,
+  "input": "Gamma[u - 1/3]/Gamma[u + 1 + I]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 12,
+  "input": "Gamma[u]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 13,
+  "input": "Gamma[2*u]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 14,
+  "input": "Gamma[3*u]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 15,
+  "input": "PolyGamma[0, u + 1/2]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 6
+ },
+ {
+  "id": 16,
+  "input": "PolyGamma[1, u + 1/2]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 6
+ },
+ {
+  "id": 17,
+  "input": "PolyGamma[2, u + 1/2]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 6
+ },
+ {
+  "id": 18,
+  "input": "PolyGamma[3, u + 1/2]",
+  "var": "u",
+  "point": "Infinity",
+  "order": 6
+ },
+ {
+  "id": 19,
+  "input": "Zeta[eps + 1]",
+  "var": "eps",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 20,
+  "input": "Gamma[eps]*Zeta[eps + 1]",
+  "var": "eps",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 21,
+  "input": "Zeta[2*eps + 1]/Zeta[eps + 1]",
+  "var": "eps",
+  "point": "0",
+  "order": 3
+ }
+]

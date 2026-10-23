@@ -18,6 +18,8 @@
 #include "series/fast.hpp"
 
 #include <algorithm>
+
+#include <flint/arith.h>
 #include <functional>
 #include <memory>
 #include <numeric>
@@ -199,6 +201,29 @@ private:
     std::shared_ptr<poly_detail::RationalConverter> conv_;
 };
 
+// Products and powers of prefactors: exponents of exp() are expanded so
+// that exp(u log u) / exp(u log u - u) becomes exp(u).
+Expr combine_prefactors(const Expr& p) {
+    auto fix = [](const Expr& f) -> Expr {
+        auto [b, k] = split_power(f);
+        if (f.kind() == Kind::Call && as<CallNode>(f).head->builtin == Builtin::Exp)
+            return call(as<CallNode>(f).head, {expand(as<CallNode>(f).args[0])}, f.ctx());
+        if (f.kind() == Kind::Pow && as<PowNode>(f).base.kind() == Kind::Call &&
+            as<CallNode>(as<PowNode>(f).base).head->builtin == Builtin::Exp)
+            return call(as<CallNode>(as<PowNode>(f).base).head,
+                        {expand(mul(as<PowNode>(f).exp, as<CallNode>(as<PowNode>(f).base).args[0]))}, f.ctx());
+        (void)b;
+        (void)k;
+        return f;
+    };
+    if (p.kind() == Kind::Mul) {
+        std::vector<Expr> fs{number(p.ctx(), as<MulNode>(p).coeff)};
+        for (const Expr& f : as<MulNode>(p).factors) fs.push_back(fix(f));
+        return mul(p.ctx(), fs);
+    }
+    return fix(p);
+}
+
 // ---------------------------------------------------------------- engine and nodes
 
 template <class R>
@@ -281,6 +306,18 @@ public:
     Expr t_power_q(const Expr& q) const {  // t^q for an arbitrary exponent q
         if (inf) return pow(var, neg(q));
         return pow(t_expr(), q);
+    }
+    Expr log_t() const {  // log t as an expression in the variable
+        Expr lx = call(ctx->builtin(Builtin::Log), {inf || is_zero(point) ? var : sub(var, point)}, ctx);
+        return inf ? neg(lx) : lx;
+    }
+    // True when the node has terms of negative index (it tends to infinity).
+    bool infinite(Node<R>* a) {
+        if (a->pre != ctx->one()) return false;
+        a->ensure(1);
+        for (long k = a->lo; k < 0; ++k)
+            if (!r.is_zero(a->at(k))) return true;
+        return false;
     }
 
     bool depends(const Expr& e) {
@@ -435,7 +472,7 @@ public:
     using T = typename R::T;
     ProductNode(Engine<R>& e, Node<R>* a, Node<R>* b) : Node<R>(e), a_(a), b_(b) {
         this->lo = a->lo + b->lo;
-        this->pre = mul(a->pre, b->pre);
+        this->pre = combine_prefactors(mul(a->pre, b->pre));
     }
 
 protected:
@@ -471,7 +508,7 @@ public:
         va_ = a->valuation();
         inv0_ = e.r.div(e.r.one(), a->at(va_));
         this->lo = -va_;
-        this->pre = pow(a->pre, e.ctx->minus_one());
+        this->pre = combine_prefactors(pow(a->pre, e.ctx->minus_one()));
     }
 
 protected:
@@ -566,8 +603,10 @@ public:
             T v = a->at(k);
             if (r.is_zero(v)) continue;
             Expr ve = r.to_expr(v);
+            // log t in the principal part (Stirling's u log u) stays in the
+            // non-analytic prefactor, written in the variable.
             if constexpr (R::symbolic)
-                if (depends_on(ve, r.L)) throw UnsupportedDomainError("series: exp of a logarithmic singularity");
+                if (depends_on(ve, r.L)) ve = expand(substitute(ve, ExprMap<Expr>{{r.L, e.log_t()}}));
             principal.push_back(mul(ve, e.t_power(k)));
         }
         if (!principal.empty()) this->pre = call(e.ctx->builtin(Builtin::Exp), {add(e.ctx, principal)}, e.ctx);
@@ -895,8 +934,32 @@ typename Engine<R>::NodeP Engine<R>::integral(NodeP g, const T& c0) { return mak
 
 // Gamma(a): log Gamma(a0 + h) = log Gamma(a0) + sum_k psi^(k-1)(a0) h^k / k!;
 // at non-positive integers Gamma(a) = Gamma(a + m + 1) / prod_{j=0..m} (a + j).
+// Coefficients of Stirling's series in w = 1/a: log Gamma(a) = (a - 1/2) log a
+// - a + log(2 pi)/2 + sum_k B_2k / (2k (2k - 1)) w^(2k - 1).
+Expr stirling_coeff(Context* c, long k) {
+    if (k <= 0 || k % 2 == 0) return c->zero();
+    long n = (k + 1) / 2;  // w^(2n - 1)
+    fmpq_t b;
+    fmpq_init(b);
+    arith_bernoulli_number(b, (ulong)(2 * n));
+    Num v = Num(b, Num(0).im()) / Num(2 * n * (2 * n - 1));
+    fmpq_clear(b);
+    return number(c, v);
+}
+
 template <class R>
 typename Engine<R>::NodeP Engine<R>::gamma_of(NodeP a) {
+    if (infinite(a)) {
+        // Stirling: the divergent part becomes the prefactor through exp.
+        NodeP w = inverse(a);
+        Context* c = ctx;
+        NodeP rest = compose(w, [c](long k) { return stirling_coeff(c, k); });
+        NodeP la = times(add_const(a, r.from_num(Num(-1, 2))), log_of(a));
+        Expr sqrt_2pi = pow(mul(integer(ctx, 2), wolfsymb::constant(ctx, ConstantId::Pi)), ctx->half());
+        std::vector<std::pair<NodeP, T>> parts{{la, r.one()}, {a, r.neg(r.one())}, {rest, r.one()}};
+        NodeP lg = make<SumNode<R>>(parts, r.zero());
+        return scaled(exp_of(lg), r.from_expr(sqrt_2pi));
+    }
     T a0t = regular_constant(a, "Gamma");
     Expr a0 = r.to_expr(a0t);
     if (is_integer_number(a0) && num_of(a0).fits_si() && num_of(a0).get_si() <= 0) {
@@ -1050,6 +1113,42 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                     throw UnsupportedDomainError("series: polygamma order must be a non-negative integer");
                 long m = num_of(cn.args[0]).get_si();
                 NodeP a = build(cn.args[1]);
+                if (infinite(a)) {
+                    // psi(a) = log a - 1/(2a) - sum B_2k/(2k) a^-2k;
+                    // psi^(m)(a) = (-1)^(m+1) [(m-1)!/a^m + m!/(2 a^(m+1)) + sum B_2k (2k+m-1)!/(2k)! a^-(2k+m)].
+                    Context* c = ctx;
+                    NodeP w = inverse(a);
+                    NodeP ser = compose(w, [c, m](long k) -> Expr {
+                        if (k <= 0) return c->zero();
+                        Num v(0);
+                        if (m == 0) {
+                            if (k == 1) v = Num(-1, 2);
+                            else if (k % 2 == 0) {
+                                fmpq_t b;
+                                fmpq_init(b);
+                                arith_bernoulli_number(b, (ulong)k);
+                                v = -(Num(b, Num(0).im()) / Num(k));
+                                fmpq_clear(b);
+                            }
+                        } else {
+                            Num sign = (m % 2 == 1) ? Num(1) : Num(-1);  // (-1)^(m+1)
+                            if (k == m) v = factorial(m - 1);
+                            else if (k == m + 1) v = factorial(m) / Num(2);
+                            else if (k > m + 1 && (k - m) % 2 == 0) {
+                                long two_k = k - m;
+                                fmpq_t b;
+                                fmpq_init(b);
+                                arith_bernoulli_number(b, (ulong)two_k);
+                                v = Num(b, Num(0).im()) * factorial(two_k + m - 1) / factorial(two_k);
+                                fmpq_clear(b);
+                            }
+                            v = sign * v;
+                        }
+                        return number(c, v);
+                    });
+                    if (m == 0) return make<SumNode<R>>(std::vector<std::pair<NodeP, T>>{{log_of(a), r.one()}, {ser, r.one()}}, r.zero());
+                    return ser;
+                }
                 Expr a0 = r.to_expr(regular_constant(a, "polygamma"));
                 if (is_integer_number(a0) && !num_of(a0).is_positive_real())
                     throw UnsupportedDomainError("series: polygamma at a pole is not supported yet");
@@ -1061,7 +1160,16 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
             case Builtin::Zeta: {
                 NodeP a = build(cn.args[0]);
                 Expr a0 = r.to_expr(regular_constant(a, "zeta"));
-                if (is_one(a0)) throw UnsupportedDomainError("series: zeta at its pole s = 1 is not supported yet");
+                if (is_one(a0)) {
+                    // zeta(s) = 1/(s - 1) + sum_n (-1)^n gamma_n (s - 1)^n / n!  (Stieltjes constants)
+                    NodeP h = add_const(a, r.from_num(Num(-1)));
+                    Context* c = ctx;
+                    NodeP reg = compose(h, [c](long k) -> Expr {
+                        Expr g = call(c->builtin(Builtin::StieltjesGamma), {integer(c, k)}, c);
+                        return mul(g, number(c, (k % 2 ? Num(-1) : Num(1)) / factorial(k)));
+                    });
+                    return make<SumNode<R>>(std::vector<std::pair<NodeP, T>>{{inverse(h), r.one()}, {reg, r.one()}}, r.zero());
+                }
                 Context* c = ctx;
                 const Head* zh = h;
                 return compose(a, [c, zh, a0](long k) -> Expr {

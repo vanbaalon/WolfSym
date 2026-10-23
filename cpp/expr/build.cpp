@@ -563,11 +563,42 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         if (head->builtin == Builtin::Tan && have_s && have_c && !is_zero(cv)) return div(sv, cv);
     }
     switch (head->builtin) {
-        case Builtin::Exp:
+        case Builtin::Exp: {
             if (at(0)) return ctx->one();
             if (x.kind() == Kind::Call && as<CallNode>(x).head->builtin == Builtin::Log)
                 return as<CallNode>(x).args[0];
+            // exp(q log z + rest) = z^q exp(rest) for rational q: the
+            // principal power is defined as z^q = exp(q log z).
+            auto log_term = [](const Expr& t, Num& q) -> const Expr* {
+                if (t.kind() == Kind::Call && as<CallNode>(t).head->builtin == Builtin::Log) {
+                    q = Num(1);
+                    return &as<CallNode>(t).args[0];
+                }
+                return nullptr;
+            };
+            if (x.kind() == Kind::Mul) {
+                auto& m = as<MulNode>(x);
+                Num q;
+                if (m.factors.size() == 1 && m.coeff.is_real() && log_term(m.factors[0], q))
+                    return pow(as<CallNode>(m.factors[0]).args[0], number(ctx, m.coeff));
+            }
+            if (x.kind() == Kind::Add) {
+                auto& a = as<AddNode>(x);
+                std::vector<Expr> powers, rest{number(ctx, a.constant)};
+                for (size_t i = 0; i < a.terms.size(); ++i) {
+                    Num q;
+                    if (a.coeffs[i].is_real() && log_term(a.terms[i], q))
+                        powers.push_back(pow(as<CallNode>(a.terms[i]).args[0], number(ctx, a.coeffs[i])));
+                    else
+                        rest.push_back(scale(a.coeffs[i], a.terms[i]));
+                }
+                if (!powers.empty()) {
+                    powers.push_back(call(head, {add(ctx, rest)}, ctx));
+                    return mul(ctx, powers);
+                }
+            }
             break;
+        }
         case Builtin::Log:
             if (at(1)) return ctx->zero();
             if (x.kind() == Kind::Constant && as<ConstantNode>(x).id == ConstantId::E) return ctx->one();
@@ -581,6 +612,9 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
             break;
         case Builtin::ACos: case Builtin::ACosh:
             if (at(1)) return ctx->zero();
+            break;
+        case Builtin::StieltjesGamma:
+            if (at(0)) return constant(ctx, ConstantId::EulerGamma);  // gamma_0 = EulerGamma
             break;
         case Builtin::Gamma:
             if (is_integer_number(x) && num_of(x).fits_si()) {

@@ -78,6 +78,7 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::ACosh, "acosh", "ArcCosh", 1}, {Builtin::ATanh, "atanh", "ArcTanh", 1},
     {Builtin::Gamma, "Gamma", "Gamma", 1}, {Builtin::Zeta, "zeta", "Zeta", 1},
     {Builtin::PolyGamma, "polygamma", "PolyGamma", 2},
+    {Builtin::StieltjesGamma, "stieltjesGamma", "StieltjesGamma", 1},
 };
 const BuiltinInfo* info(Builtin b) {
     for (const auto& i : kBuiltins)

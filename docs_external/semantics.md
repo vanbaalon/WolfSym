@@ -65,8 +65,13 @@ A series of f at x = a (or x → +∞) is `prefactor · Σ c_k t^(k/den) + O(t^(
 - **Laziness.** Coefficients are computed on demand. When terms cancel, more terms are computed; there is no order guessing and no restart.
 - **Fast path.** Numeric expressions at high orders (≥ 24) use FLINT's quasi-linear truncated series arithmetic. It falls back to the lazy engine outside its vocabulary.
 - **Branches.** Expansions assume t → 0⁺ along the real axis, with principal branches.
-- **Special functions.** `Gamma` at positive integers expands in γ_E and ζ values; at non-positive integers it has poles. `polygamma`, `zeta` and user functions expand through their derivatives.
-- **Not yet:** Stirling asymptotics of `Gamma` at ∞, `zeta` at s = 1, and essential singularities beyond `exp(P)`.
+- **Special functions.**
+  - `Gamma` at positive integers expands in γ_E and ζ values; at non-positive integers it has poles.
+  - At an infinite argument, `Gamma` uses Stirling's series, log Γ(a) = (a − ½) log a − a + ½ log 2π + Σ B₂ₖ/(2k(2k−1) a^(2k−1)). The divergent part becomes the prefactor (`Γ(u) → exp(u(log u − 1)) · √(2π)/√u · (1 + 1/(12u) + …)`), and ratios such as Γ(u + a)/Γ(u + b) give u^(a−b)(1 + …).
+  - `polygamma(m, a)` at an infinite argument uses its Bernoulli asymptotic series; elsewhere it expands through derivatives, like `zeta` and user functions.
+  - `zeta` at s = 1 is 1/(s − 1) + Σ (−1)ⁿ γₙ (s − 1)ⁿ/n!, with the Stieltjes constants `stieltjesGamma(n)` (Mathematica `StieltjesGamma`, evaluated numerically by arb; `stieltjesGamma(0)` is `EulerGamma`).
+- **L0 for exp.** `exp(q log z + rest)` → z^q · exp(rest) for rational q, which is the principal power by definition.
+- **Not yet:** sums of terms with different prefactors, and essential singularities beyond `exp(P)`.
 
 `limit(f, x, a, direction)` returns an expression, `oo`, `-oo`, `zoo` (complex infinity), `Indeterminate` (the limit does not exist: one-sided limits differ, or an oscillation persists) or `Unknown`.
 - It works from the leading term of the lazy series.
