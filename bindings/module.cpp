@@ -21,6 +21,10 @@
 #include "io/kernel.hpp"
 #include "io/series_io.hpp"
 #include "series/series.hpp"
+
+#ifdef WOLFSYMB_WITH_NEURAL
+#include "neural/bind.hpp"
+#endif
 #include "io/lower.hpp"
 #include "numeric/eval.hpp"
 #include "poly/poly.hpp"
@@ -569,4 +573,9 @@ NB_MODULE(_core, m) {
             return deserialize(s, ctx, max_bytes);
         },
         nb::arg("data"), nb::arg("context").none() = nb::none(), nb::arg("max_bytes") = (size_t)256 << 20);
+
+#ifdef WOLFSYMB_WITH_NEURAL
+    // Neural simplifier runtime (wolf_neural_module/cpp), when built in.
+    wolfsymb::neural::bind(m.def_submodule("neural"));
+#endif
 }
