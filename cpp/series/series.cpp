@@ -56,6 +56,11 @@ public:
     T one() const { return Num(1); }
     T from_num(const Num& v) const { return v; }
     T add(const T& a, const T& b) const { return a + b; }
+    T sum(const std::vector<T>& v) const {
+        T s = zero();
+        for (auto& x : v) s = s + x;
+        return s;
+    }
     T sub(const T& a, const T& b) const { return a - b; }
     T mul(const T& a, const T& b) const { return a * b; }
     T neg(const T& a) const { return -a; }
@@ -119,6 +124,12 @@ public:
     T add(const T& a, const T& b) const {
         if (is_number(a) && is_number(b)) return number(ctx, num_of(a) + num_of(b));
         return norm(wolfsymb::add(a, b));
+    }
+    // One n-ary sum and one expansion: pairwise add() re-expands the growing sum each time.
+    T sum(const std::vector<T>& v) const {
+        if (v.empty()) return zero();
+        if (v.size() == 1) return v[0];
+        return norm(wolfsymb::add(ctx, v));
     }
     T sub(const T& a, const T& b) const {
         if (is_number(a) && is_number(b)) return number(ctx, num_of(a) - num_of(b));
@@ -195,6 +206,11 @@ public:
         if (!a) return b;
         if (!b) return a;
         return wrap(conv_->add(*a, *b));
+    }
+    T sum(const std::vector<T>& v) const {
+        T s = zero();
+        for (auto& x : v) s = add(s, x);
+        return s;
     }
     T sub(const T& a, const T& b) const { return add(a, neg(b)); }
     T mul(const T& a, const T& b) const {
@@ -533,12 +549,13 @@ protected:
         auto& r = this->E.r;
         while (this->hi() < N) {
             long idx = this->hi();
-            T s = idx == 0 ? constant_ : r.zero();
+            std::vector<T> terms;
+            if (idx == 0 && !r.is_obviously_zero(constant_)) terms.push_back(constant_);
             for (auto& [n, k] : parts_) {
                 T v = n->at(idx);
-                if (!r.is_obviously_zero(v)) s = r.add(s, r.mul(k, v));
+                if (!r.is_obviously_zero(v)) terms.push_back(r.mul(k, v));
             }
-            this->c.push_back(s);
+            this->c.push_back(r.sum(terms));
         }
     }
 
@@ -564,15 +581,15 @@ protected:
         b_->ensure(N - alo);
         while (this->hi() < N) {
             long idx = this->hi();
-            T s = r.zero();
+            std::vector<T> terms;
             for (long i = alo; i <= idx - blo; ++i) {
                 T x = a_->at(i);
                 if (r.is_obviously_zero(x)) continue;
                 T y = b_->at(idx - i);
                 if (r.is_obviously_zero(y)) continue;
-                s = r.add(s, r.mul(x, y));
+                terms.push_back(r.mul(x, y));
             }
-            this->c.push_back(s);
+            this->c.push_back(r.sum(terms));
         }
     }
 
@@ -1342,7 +1359,9 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
             return build(add(mul(integer(ctx, eta_twist(w)), eta_call(ai, w)),
                              mul(integer(ctx, eta_twist(wp)), mul(pow_si(cn.args[0], -eta_index(w.back())), eta_call(ai, wp)))));
         }
-        if (w[0] == 1) return divergent();
+        // Lattice points i m (m >= 1): Taylor coefficients from regularised values, no products.
+        bool lattice = is_number(a0) && fmpq_is_zero(num_of(a0).re()) && fmpz_is_one(fmpq_denref(num_of(a0).im()));
+        if (w[0] == 1 && !lattice) return divergent();
         return compose(a, [c, w, a0](long k) { return eta_taylor_coeff(c, w, a0, k); });
     }
     if (h->name == "hpl" && h->arity < 0 && !h->is_derivative()) {

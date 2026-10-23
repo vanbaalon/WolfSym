@@ -34,3 +34,12 @@ def test_small_u_divergent_word_direct_matches_workaround():
     f = ws.eta(u, 1) * u + ws.eta(u, 1, 2)
     shifted = ws.substitute(E.shift(f, -I), {u: u + I})
     assert ws.expand(E.small_u(f, order=0).truncate() - E.small_u(shifted, order=0).truncate()) == 0
+
+
+def test_small_u_divergent_word_at_regular_lattice_point():
+    # Taylor coefficients from regularised lattice values agree with the polygamma route:
+    # eta_1 eta_1 = 2 eta_{1,1} + eta_2, eta_1(u) = I psi(-I u).
+    e1 = I * ws.polygamma(0, -I * (u + I))
+    lhs = ws.series(ws.eta(u + I, 1, 1), u, 0, 6).truncate()
+    rhs = ws.series((e1**2 - ws.eta(u + I, 2)) / 2, u, 0, 6).truncate()
+    assert ws.zeta_reduce(ws.expand(lhs - rhs)) == 0

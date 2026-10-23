@@ -268,12 +268,20 @@ std::vector<Num> eta_asymptotic(const EtaWord& w, long count) {
 
 Expr eta_value_at_lattice(Context* ctx, const EtaWord& w, long m) {
     if (m < 1) throw UnsupportedDomainError("eta: the word has a pole at this point");
-    check_convergent(w, "eta");
     // η_W(x + i) = Z_W η_W(x) - z_k x^-|s_k| η_{W'}(x + i)  (twists Z_W = prod z_j);
-    // η_W(i) = Z_W i^-|W| ζ_W with alternating slots for twisted letters.
+    // η_W(i) = Z_W i^-|W| ζ_W with alternating slots for twisted letters. A divergent word
+    // is its regularisation, a polynomial in η_1(i) = -i EulerGamma.
     std::map<std::pair<EtaWord, long>, Expr> memo;
     std::function<Expr(const EtaWord&, long)> val = [&](const EtaWord& W, long mm) -> Expr {
         if (W.empty()) return ctx->one();
+        if (mm == 1 && W[0] == 1) {
+            Expr e1 = mul(neg(imaginary_unit(ctx)), constant(ctx, ConstantId::EulerGamma));
+            auto parts = eta_regularize(W);
+            std::vector<Expr> terms;
+            for (size_t k = 0; k < parts.size(); ++k)
+                for (auto& [y, v] : parts[k]) terms.push_back(mul(ctx, {number(ctx, v), pow_si(e1, (long)k), val(y, 1)}));
+            return add(ctx, terms);
+        }
         if (mm == 1) return mul(number(ctx, i_pow(-eta_weight(W)) * Num(eta_twist(W))), mzv_expr(ctx, W));
         auto key = std::make_pair(W, mm);
         auto it = memo.find(key);
@@ -293,7 +301,7 @@ Expr eta_taylor_coeff(Context* ctx, const EtaWord& w, const Expr& a0, long n) {
     // (1/n!) d^n η_w = (-1)^n sum over compositions n = n1 + ... + nk of prod_j C(s_j + n_j - 1, n_j) η_{s + n}.
     long lattice = 0;
     if (is_number(a0) && fmpq_is_zero(num_of(a0).re()) && fmpz_is_one(fmpq_denref(num_of(a0).im())) &&
-        fmpz_fits_si(fmpq_numref(num_of(a0).im())) && (w.empty() || w[0] != 1))
+        fmpz_fits_si(fmpq_numref(num_of(a0).im())))
         lattice = fmpz_get_si(fmpq_numref(num_of(a0).im()));
     if (w.empty()) return n == 0 ? ctx->one() : ctx->zero();
     std::vector<Expr> parts;
