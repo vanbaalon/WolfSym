@@ -45,8 +45,8 @@ L0 is cheap, terminating and idempotent: `canonical(e) == e` for every construct
 | `expand(e, max_terms)` | Distributes products and positive integer powers of sums over ℚ(i). It does not descend into function arguments, and denominators that are sums stay atoms. An expression with nothing to distribute is returned unchanged. It estimates the output size first and raises `ExpansionBudgetExceeded` (with `.partial`) before allocating beyond the budget. |
 | `together(e)`, `cancel(e)` | The **canonical rational form** over ℚ(i), with non-rational atoms (calls, radicals, symbolic powers) as independent indeterminates. The form is (A + i·B)/D with A, B, D ∈ ℚ[atoms], gcd(A, B, D) = 1 over ℚ, and D primitive with integer coefficients and a positive leading coefficient. It is unique, because the smallest real denominator is lcm(q, q̄) of the ℚ(i)-denominator q. |
 | `fraction(e)` | (numerator, denominator) of the canonical form, with the numerator's rational content moved so both have integer coefficients: `fraction(x/2) == (x, 2)`. |
-| `factor(e)` | Factorisation over ℚ. Non-real coefficients raise `UnsupportedDomainError` (Gaussian factorisation is not in v0.1). |
-| `gcd_poly(f, g)` | Monic gcd over ℚ. |
+| `factor(e, gaussian=False)` | Factorisation over ℚ for real coefficients. Over ℚ(i) when a coefficient is non-real or `gaussian=True`: monic irreducible factors times a Gaussian constant, `x^2 + 1 → (x - I)*(x + I)`. It uses Trager's norm method with a modular ℚ(i) gcd, and each factor is certified irreducible by its norm. |
+| `gcd_poly(f, g)` | Monic gcd over ℚ, or over ℚ(i) when a coefficient is non-real. The ℚ(i) gcd is modular: primes p ≡ 1 (mod 4) with both square roots of −1, then CRT, rational reconstruction and exact trial division. |
 | `diff(e, x, n)` | Exact differentiation on the shared graph. Derivatives of user functions are `Derivative[...]` heads. |
 | `substitute(e, map)` | Simultaneous replacement of symbols only. |
 | `replace(e, old, new)` | Structural replacement of subtrees, without patterns. |
@@ -157,7 +157,7 @@ Codes are part of the versioned API.
 
 ## 9. Known limitations of v0.1
 
-- Characteristic p contexts are not supported (algebras accept `characteristic=p` for numeric coefficients only), and neither are indices or Gaussian factorisation and gcd.
+- Characteristic p contexts are not supported (algebras accept `characteristic=p` for numeric coefficients only), and neither are indices.
 - Quotient rings use Buchberger's algorithm; large Gröbner bases are slow and should go to a dedicated tool. Confluence checks for indexed families are bounded by a label window.
 - Atoms are treated as algebraically independent in canonical rational forms, so identities among them (`sin^2 + cos^2 = 1`, `exp(2x) = exp(x)^2`) give `Unknown`, never a wrong `False`.
 - Budgets limit term counts; time budgets are declared but not yet enforced.

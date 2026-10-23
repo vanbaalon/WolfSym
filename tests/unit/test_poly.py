@@ -2,6 +2,8 @@
 
 import pytest
 
+import wolfsymb as ws
+
 from wolfsymb import (
     I,
     cancel,
@@ -34,8 +36,8 @@ def test_factor():
     assert factor(x * x - 1) == (x - 1) * (x + 1)
     assert factor(2 * x**2 - 2) == 2 * (x - 1) * (x + 1)
     assert factor((x**2 - 1) / (x**2 + 2 * x + 1)) == (x - 1) / (x + 1)
-    with pytest.raises(UnsupportedDomainError):
-        factor(x**2 + I)
+    # x^2 + I is irreducible over Q(i) (its roots involve a square root of i).
+    assert factor(x**2 + I) == x**2 + I
 
 
 # 019 together (canonical, V1 §5.6)
@@ -117,3 +119,16 @@ def test_expand_gaussian_and_laurent():
     assert expand((x + 1 / x) ** 2) == x**2 + 2 + x**-2
     assert expand((sqrt(2) + 1) ** 2) == 3 + 2 * sqrt(2)
     assert expand((x + y) / z) == x / z + y / z
+
+
+def test_factor_and_gcd_over_gaussian_rationals():
+    x, y = ws.symbols("x y")
+    I = ws.I
+    assert ws.factor(x**2 + 1) == x**2 + 1  # over Q by default
+    assert ws.factor(x**2 + 1, gaussian=True) == (x - I) * (x + I)
+    e = ws.expand((x + I * y) ** 2 * (x - 1) * (y + 2 * I))
+    f = ws.factor(e)
+    assert ws.expand(f - e) == 0
+    assert f == (x - 1) * (x + I * y) ** 2 * (y + 2 * I)
+    assert ws.gcd_poly(ws.expand((x + I) ** 2 * (x + y)), ws.expand((x + I) * (x - y))) == x + I
+    assert ws.gcd_poly(ws.expand((x + I * y) * (x + 1)), ws.expand((x - I * y) * (x + 2))) == 1

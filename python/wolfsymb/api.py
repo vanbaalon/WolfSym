@@ -302,13 +302,15 @@ def fraction(expr) -> tuple[Expr, Expr]:
     return tuple(_core.fraction(_as_expr(expr)))
 
 
-def factor(expr, budget: Budget | None = None) -> Expr:
-    """Factorisation over Q (catalogue 017)."""
-    return _budgeted(_core.factor, budget, _as_expr(expr))
+def factor(expr, gaussian: bool = False, budget: Budget | None = None) -> Expr:
+    """Factorisation (catalogue 017): over Q for real coefficients, over Q(i)
+    when a coefficient is non-real or ``gaussian=True`` (like Mathematica's
+    ``Factor[e, GaussianIntegers -> True]``)."""
+    return _budgeted(_core.factor, budget, _as_expr(expr), gaussian)
 
 
 def gcd_poly(f, g, budget: Budget | None = None) -> Expr:
-    """Monic polynomial gcd over Q (catalogue 026)."""
+    """Monic polynomial gcd over Q, or over Q(i) for non-real coefficients (catalogue 026)."""
     f = _as_expr(f)
     return _budgeted(_core.gcd_poly, budget, f, _as_expr(g, f.context))
 

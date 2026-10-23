@@ -9,6 +9,7 @@
 
 #include "expr/ops.hpp"
 #include "poly/mpoly.hpp"
+#include "poly/gaussian.hpp"
 #include "poly/rational.hpp"
 
 namespace wolfsymb {
@@ -74,14 +75,29 @@ std::pair<Expr, Expr> fraction(const Expr& e) {
     return {s.to_expr(n), s.to_expr(d)};
 }
 
-Expr factor(const Expr& e) {
+Expr factor(const Expr& e) { return factor(e, false); }
+
+Expr factor(const Expr& e, bool gaussian) {
     check_deadline();
     Canonical c = canonical_rf(e);
     check_deadline();
     const Space& s = *c.space;
-    if (s.has_I(c.rf.n))
-        throw UnsupportedDomainError("factor: factorisation over Q(i) is not supported yet");
     Context* ctx = e.ctx();
+    if (gaussian || s.has_I(c.rf.n)) {
+        // Over Q(i): monic irreducible factors times a Gaussian constant.
+        std::vector<Expr> parts;
+        auto add_factors = [&](const MP& p, long sign) {
+            Num unit;
+            for (auto& [h, k] : factor_gaussian(s, p, unit)) parts.push_back(pow(s.to_expr(h), integer(ctx, sign * k)));
+            parts.push_back(number(ctx, sign > 0 ? unit : Num(1) / unit));
+        };
+        add_factors(c.rf.n, 1);
+        if (!c.rf.d.is_one()) {
+            if (gaussian) add_factors(c.rf.d, -1);
+            else parts.push_back(pow(factor(s.to_expr(c.rf.d), false), ctx->minus_one()));
+        }
+        return mul(ctx, parts);
+    }
     std::vector<Expr> parts;
     auto factor_into = [&](const MP& p, long sign) {
         fmpq_mpoly_factor_t f;
@@ -127,8 +143,7 @@ Expr gcd_poly(const Expr& a, const Expr& b) {
     RF ra = conv.canonicalize(conv.convert(a));
     RF rb = conv.canonicalize(conv.convert(b));
     if (!ra.d.is_one() || !rb.d.is_one()) throw UnsupportedDomainError("gcd_poly: arguments must be polynomials");
-    if (s.has_I(ra.n) || s.has_I(rb.n))
-        throw UnsupportedDomainError("gcd_poly: gcd over Q(i) is not supported yet");
+    if (s.has_I(ra.n) || s.has_I(rb.n)) return s.to_expr(gcd_gaussian(s, ra.n, rb.n));
     MP g(s.ctx());
     if (!fmpq_mpoly_gcd(g.get(), ra.n.get(), rb.n.get(), s.ctx()))
         throw UnsupportedDomainError("gcd_poly: FLINT gcd failed");
