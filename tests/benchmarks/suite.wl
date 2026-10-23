@@ -1,5 +1,5 @@
 
-ClearAll[mul, mulS, powS, nmul, wW, wV, wS, wSU, wC, pw, g1, g2, fac, res, gbz, mom, p];
+ClearAll[mul, mulS, powS, nmul, wW, wV, wS, wSU, wC, wM, pw, sparseA, sparseB, paramA, paramB, cfun, wvars, fgrad, gaussPoly, g1, g2, fac, res, gbz, mom, p];
 mul[p_, q_, w_] := Expand[Distribute[nmul[Expand[p], Expand[q]]] /. nmul[c1_. w[x___], c2_. w[y___]] :> c1 c2 w[x, y]];
 (* binary powering, as WolfSymb's ** does *)
 pw[p_, 1, w_] := p;
@@ -21,6 +21,19 @@ fac = Expand[(x + y + z)^6 (x - y + 1)^5 (x z + 1)^3];
 res = Table[p[i]^2 - p[Mod[i, 100] + 1] + Sin[p[i]] p[Mod[i + 1, 100] + 1], {i, 100}];
 gbz = GroebnerBasis[{g xp^2 - (u + I/2) xp + g, g xm^2 - (u - I/2) xm + g}, {xp, xm}, CoefficientDomain -> RationalFunctions];
 mom = Expand[(p1 + 2 p2 + p3 + 3 p4)^8 (p1 - p4)^4];
+sparseCols[i_] := {i, Mod[i*7 + 1, 2000], Mod[i*13 + 5, 2000], Mod[i*29 + 11, 2000], Mod[i*31 + 17, 2000]};
+sparseA = SparseArray[Normal[Merge[Flatten[Table[With[{v = Mod[i + 3 k, 9] - 4}, {i + 1, sparseCols[i][[k + 1]] + 1} -> If[v == 0, 1, v]], {i, 0, 1999}, {k, 0, 4}]], Total]], {2000, 2000}];
+sparseB = Table[Mod[i, 5] - 2, {i, 0, 1999}];
+paramA = Normal[SparseArray[Flatten[Table[{i + 1, c + 1} -> (Mod[i + 2 c, 5] - 2) + Mod[i c, 3] g, {i, 0, 29}, {c, Union[{i, Mod[i + 1, 30], Mod[3 i + 2, 30], Mod[7 i + 5, 30]}]}]], {30, 30}]];
+paramB = Table[1 + Mod[i, 2] g, {i, 0, 29}];
+cfun = Compile[{{x, _Real}, {y, _Real}, {z, _Real}}, Sin[x y] + Exp[-z] x^3/(1 + y^2), RuntimeAttributes -> {Listable}, Parallelization -> True];
+SeedRandom[0]; pts1 = RandomReal[1, 10^6]; pts2 = RandomReal[1, 10^6]; pts3 = RandomReal[1, 10^6]; cfun[pts1, pts2, pts3];
+wvars = Table[Symbol["w" <> ToString[i]], {i, 0, 199}];
+fgrad = Sum[Sin[wvars[[i + 1]] wvars[[Mod[i + 1, 200] + 1]]] wvars[[Mod[i + 7, 200] + 1]]^2, {i, 0, 199}];
+gaussPoly = Expand[(x + I y + 1)^3 (x - I y)^2 (x^2 + y + I)];
+wM[l___, a[i_], ad[j_], r___] := wM[l, ad[j], a[i], r] + KroneckerDelta[i, j] wM[l, r];
+wM[l___, a[i_], a[j_], r___] /; i > j := wM[l, a[j], a[i], r];
+wM[l___, ad[i_], ad[j_], r___] /; i > j := wM[l, ad[j], ad[i], r];
 
 ExportString[<|"fateman_20" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[f = Expand[(1 + x + y + z + t)^20]; Expand[f (f + 1)];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
 "gaussian_power_200" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[Expand[(x + I y + 1/2)^200];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
@@ -51,4 +64,14 @@ ExportString[<|"fateman_20" -> Module[{tm = Function[ClearSystemCache[]; First[A
 "su2_pbw_6" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[pw[wSU[e] + wSU[f] + wSU[h], 6, wSU];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
 "virasoro_products_6" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[pw[wV[L[-2]] + wV[L[-1]] + wV[L[1]] + wV[L[2]], 6, wV];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
 "clifford_4d_10" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[pw[wC[g[0]] + wC[g[1]] + wC[g[2]] + wC[g[3]], 10, wC];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
-"shift_power_12" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[powS[wS[S] + u wS[], 12];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]]|>, "JSON"]
+"shift_power_12" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[powS[wS[S] + u wS[], 12];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
+"linear_dense_300" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[LinearSolve[Table[Mod[i*37 + j*91 + i*j*13, 19] - 9 + If[i == j, 50, 0], {i, 0, 299}, {j, 0, 299}], Table[Mod[i*7, 11] - 5, {i, 0, 299}]];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
+"linear_sparse_2000" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[LinearSolve[sparseA, sparseB];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
+"linear_param_30" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[Together[LinearSolve[paramA, paramB]];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
+"compiled_eval_1e6" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[cfun[pts1, pts2, pts3];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
+"gradient_reverse_200" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[D[fgrad, {wvars}];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
+"gaussian_factor" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[Factor[gaussPoly];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
+"factor_mod_101" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[Factor[x^60 - 1, Modulus -> 101];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
+"inverse_series_200" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[InverseSeries[Series[x Exp[x], {x, 0, 200}]];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
+"stirling_ratio_20" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[Series[Gamma[u + 1/2]/Gamma[u], {u, Infinity, 20}];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]],
+"weyl_modes_3x10" -> Module[{tm = Function[ClearSystemCache[]; First[AbsoluteTiming[TimeConstrained[pw[Sum[wM[a[i]] + wM[ad[i]], {i, 0, 2}], 10, wM];, 300, $Failed]]]], t1}, t1 = tm[]; If[t1 > 5, t1, Min[t1, tm[], tm[]]]]|>, "JSON"]

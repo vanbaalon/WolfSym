@@ -82,26 +82,36 @@ design decisions are in `docs_external/adr/`.
 
 ## Performance
 
-Measured against Mathematica 15 on the V1 benchmark suite of 30 tasks (Apple M5 Max, best of three runs, timings from Python):
+Measured against Mathematica 15 on the V1 benchmark suite of 40 tasks (Apple M5 Max, best of three runs, timings from Python):
 
-- **Median speedup: 15.5x.** Every task is faster than Mathematica (the closest, `jacobian_100`, at 1.1x).
-- By milestone, median speedup: kernel 8.8x, series and derivatives 49.2x, algebras 13.6x.
+- **Median speedup: 12.6x.**
+- Two tasks are slower than Mathematica, both within the V1 limit of 2x: `linear_param_30` at 0.9x and `gradient_reverse_200` at 0.7x.
+- By milestone, the median speedup is:
+  - kernel: 4.6x;
+  - series and derivatives: 52.3x;
+  - algebras: 15.9x;
+  - linear systems and code generation: 1.7x.
+- Against the Python systems, the median speedup is 508x over SymPy (25 tasks) and 4.3x over SymEngine (9 tasks).
 
 | Task | WolfSymb | Mathematica 15 | Speedup |
 |---|---:|---:|---:|
-| Fateman benchmark (f·(f+1), f = (1+x+y+z+t)^20) | 55.2 ms | 1.61 s | 29x |
-| together of 50 rational functions | 5.32 ms | 86.2 ms | 16x |
-| Series of exp(sin x) to order 1000 | 34.1 ms | 4.95 s | 145x |
-| Series of (sin tan x − tan sin x)/x^7 to order 30 | 0.08 ms | 21.5 ms | 262x |
-| (1 + i/2u)^α at u → ∞, 40 terms | 1.15 ms | 45.1 ms | 39x |
-| Γ(1+ε)Γ(1−ε)²/Γ(1−2ε) to ε^8 | 4.61 ms | 249.5 ms | 54x |
-| Limit of (sin tan x − tan sin x)/x^7 | 0.07 ms | 7.35 ms | 107x |
-| Zhukovsky: reduce (x⁺ + x⁻)^20 modulo the relations | 3.92 ms | 58.7 ms | 15x |
-| Zhukovsky branch at large u, 40 terms | 0.75 ms | 17.55 s | 23,296x |
-| Oscillator normal ordering of (a + a†)^30 | 51.6 ms | > 300 s | > 5,810x |
-| PBW form of (e + f + h)^6 in U(sl₂) | 0.33 ms | 4.48 s | 13,388x |
-| Virasoro mode products, (L₋₂+L₋₁+L₁+L₂)^6 | 12.3 ms | 28.56 s | 2,318x |
-| Jacobian of 100 residuals in 100 unknowns | 0.53 ms | 0.57 ms | 1.1x |
+| Fateman benchmark (f·(f+1), f = (1+x+y+z+t)^20) | 55.9 ms | 1.57 s | 28x |
+| together of 50 rational functions | 5.30 ms | 82.3 ms | 16x |
+| Series of exp(sin x) to order 1000 | 34.2 ms | 4.97 s | 145x |
+| Series of (sin tan x − tan sin x)/x^7 to order 30 | 0.08 ms | 21.6 ms | 262x |
+| (1 + i/2u)^α at u → ∞, 40 terms | 1.14 ms | 43.7 ms | 38x |
+| Γ(1+ε)Γ(1−ε)²/Γ(1−2ε) to ε^8 | 4.51 ms | 248.1 ms | 55x |
+| Inverse series (Lambert W) to order 200 | 14.5 ms | 38.31 s | 2,651x |
+| Limit of (sin tan x − tan sin x)/x^7 | 0.08 ms | 7.25 ms | 94x |
+| Zhukovsky: reduce (x⁺ + x⁻)^20 modulo the relations | 3.74 ms | 59.3 ms | 16x |
+| Zhukovsky branch at large u, 40 terms | 0.75 ms | 17.61 s | 23,462x |
+| Oscillator normal ordering of (a + a†)^30 | 39.6 ms | > 300 s | > 7,570x |
+| PBW form of (e + f + h)^6 in U(sl₂) | 0.26 ms | 4.43 s | 16,965x |
+| Virasoro mode products, (L₋₂+L₋₁+L₁+L₂)^6 | 10.8 ms | 34.43 s | 3,185x |
+| Sparse linear system, 2000 unknowns | 0.93 s | 1.86 s | 2.0x |
+| Dense linear system, 300 unknowns | 32.5 ms | 46.3 ms | 1.4x |
+| Jacobian of 100 residuals in 100 unknowns | 0.52 ms | 0.59 ms | 1.1x |
+| Gradient of one expression in 200 variables | 1.20 ms | 0.88 ms | 0.7x |
 
 The very large ratios are algorithmic: lazy series against Mathematica's `Series`, the explicit root against Mathematica's complex square-root series, and native rewriting against pattern rules (Mathematica has no built-in noncommutative algebra). The full table, including the tasks where the margin is small, and the method are in [docs_external/benchmarks.md](docs_external/benchmarks.md).
 

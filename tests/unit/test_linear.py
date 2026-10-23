@@ -60,6 +60,27 @@ def test_random_numeric_systems_all_methods_agree():
             assert c.method == "dixon" and dict(c) == dict(a)
 
 
+def test_sparse_dixon_matches_modular():
+    rng = random.Random(11)
+    n = 200
+    X = ws.symbols(" ".join(f"v{i}" for i in range(n)))
+    eqs = [ws.add([20 * X[i]] + [rng.randint(-9, 9) * X[j] for j in rng.sample(range(n), 4)] + [rng.randint(-5, 5)])
+           for i in range(n)]
+    s = ws.solve_linear(eqs, X)
+    assert s.method == "dixon" and s.rank == n
+    assert dict(s) == dict(ws.solve_linear(eqs, X, method="modular"))
+    check(eqs[:20], s)
+
+
+def test_sparse_singular_system_falls_back():
+    n = 60
+    X = ws.symbols(" ".join(f"q{i}" for i in range(n)))
+    eqs = [X[i] - X[i + 1] for i in range(n - 1)] + [X[0] - X[n - 1]]  # rank n - 1
+    s = ws.solve_linear(eqs, X)
+    assert s.consistent and s.rank == n - 1 and len(s.free) == 1
+    check(eqs, s)
+
+
 def test_gaussian_sparse_system():
     rng = random.Random(3)
     n = 30

@@ -1,6 +1,7 @@
 #include "linear/solve.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <memory>
 #include <optional>
@@ -678,6 +679,217 @@ std::optional<LinearSolution> solve_dixon(const System& S, const std::vector<Exp
     return out;
 }
 
+// ---------------------------------------------------------------- sparse square real systems: p-adic lifting
+
+// Sparse LU modulo p in elimination order: each input row is reduced by the
+// earlier pivot rows (the multipliers are recorded), so any right-hand side
+// can be solved by replaying the multipliers and back substituting.
+struct SparseLU {
+    uint32_t n = 0;
+    nmod_t mod;
+    std::vector<uint32_t> pivot_col;                            // per stored row
+    std::vector<std::vector<std::pair<uint32_t, ulong>>> U;     // pivot rows: (col, value) with the pivot first (value 1)
+    std::vector<std::vector<std::pair<uint32_t, ulong>>> ops;   // per input row: (pivot row index, factor)
+    std::vector<long> row_of_input;                             // input row -> stored pivot row (or -1)
+    std::vector<ulong> inv_pivot;                               // normalisation of each input row that became a pivot
+};
+
+std::optional<SparseLU> sparse_lu(const std::vector<ModRow>& input, uint32_t n, nmod_t mod) {
+    SparseLU F;
+    F.n = n;
+    F.mod = mod;
+    std::vector<long> pivot_of(n, -1);
+    std::vector<ulong> acc(n, 0);
+    std::vector<char> in_heap(n, 0);
+    F.ops.resize(input.size());
+    F.row_of_input.assign(input.size(), -1);
+    F.inv_pivot.assign(input.size(), 0);
+    for (size_t r = 0; r < input.size(); ++r) {
+        check_deadline();
+        std::priority_queue<uint32_t, std::vector<uint32_t>, std::greater<uint32_t>> heap;
+        std::vector<uint32_t> touched;
+        for (auto& [col, v] : input[r]) {
+            if (col >= n) continue;  // the rhs is replayed separately
+            acc[col] = v;
+            if (!in_heap[col]) { in_heap[col] = 1; heap.push(col); touched.push_back(col); }
+        }
+        while (!heap.empty()) {
+            uint32_t c = heap.top();
+            heap.pop();
+            in_heap[c] = 0;
+            if (acc[c] == 0) continue;
+            long pr = pivot_of[c];
+            if (pr >= 0) {
+                ulong f = acc[c];
+                F.ops[r].push_back({(uint32_t)pr, f});
+                for (auto& [col, v] : F.U[pr]) {
+                    acc[col] = nmod_sub(acc[col], nmod_mul(f, v, mod), mod);
+                    if (!in_heap[col] && col != c) { in_heap[col] = 1; heap.push(col); touched.push_back(col); }
+                }
+                acc[c] = 0;
+                continue;
+            }
+            ulong inv = nmod_inv(acc[c], mod);
+            std::vector<std::pair<uint32_t, ulong>> row{{c, 1}};
+            acc[c] = 0;
+            std::vector<uint32_t> rest;
+            while (!heap.empty()) { rest.push_back(heap.top()); in_heap[heap.top()] = 0; heap.pop(); }
+            for (uint32_t col : rest)
+                if (acc[col]) row.push_back({col, nmod_mul(acc[col], inv, mod)});
+            pivot_of[c] = (long)F.U.size();
+            F.row_of_input[r] = (long)F.U.size();
+            F.inv_pivot[r] = inv;
+            F.U.push_back(std::move(row));
+            F.pivot_col.push_back(c);
+            break;
+        }
+        for (uint32_t col : touched) { acc[col] = 0; in_heap[col] = 0; }
+    }
+    if (F.U.size() != n) return std::nullopt;  // singular modulo p
+    return F;
+}
+
+// x with A x = b modulo p.
+std::vector<ulong> lu_solve(const SparseLU& F, const std::vector<ulong>& b) {
+    const nmod_t& mod = F.mod;
+    std::vector<ulong> y(F.U.size(), 0);
+    for (size_t r = 0; r < F.ops.size(); ++r) {
+        ulong v = b[r];
+        for (auto& [pr, f] : F.ops[r]) v = nmod_sub(v, nmod_mul(f, y[pr], mod), mod);
+        if (F.row_of_input[r] >= 0) y[F.row_of_input[r]] = nmod_mul(v, F.inv_pivot[r], mod);
+    }
+    std::vector<ulong> x(F.n, 0);
+    std::vector<size_t> order(F.U.size());
+    for (size_t i = 0; i < order.size(); ++i) order[i] = i;
+    std::sort(order.begin(), order.end(), [&](size_t a, size_t b2) { return F.pivot_col[a] > F.pivot_col[b2]; });
+    for (size_t i : order) {
+        ulong v = y[i];
+        for (size_t k = 1; k < F.U[i].size(); ++k) v = nmod_sub(v, nmod_mul(F.U[i][k].second, x[F.U[i][k].first], mod), mod);
+        x[F.pivot_col[i]] = v;
+    }
+    return x;
+}
+
+std::optional<LinearSolution> solve_dixon_sparse(const System& S, const std::vector<Expr>& unknowns) {
+    const Space& sp = *S.space;
+    size_t n = S.n;
+    if (S.gaussian || S.rows.size() != n || n < 2) return std::nullopt;
+    // Integer rows: clear each row's denominators.
+    std::vector<std::vector<std::pair<uint32_t, fmpz*>>> A(n);
+    std::vector<fmpz*> B(n);
+    auto newz = []() { auto* z = new fmpz; fmpz_init(z); return z; };
+    auto cleanup = [&]() {
+        for (auto& row : A)
+            for (auto& [c, z] : row) { fmpz_clear(z); delete z; }
+        for (auto* z : B) if (z) { fmpz_clear(z); delete z; }
+    };
+    fmpz_t L, m;
+    fmpz_init(L);
+    fmpz_init(m);
+    bool ok = true;
+    for (size_t i = 0; i < n && ok; ++i) {
+        fmpz_one(L);
+        for (const Entry& en : S.rows[i]) {
+            if (!en.numeric || !en.num.is_real()) { ok = false; break; }
+            fmpz_lcm(L, L, fmpq_denref(en.num.re()));
+        }
+        B[i] = newz();
+        for (const Entry& en : S.rows[i]) {
+            if (!ok) break;
+            fmpz_divexact(m, L, fmpq_denref(en.num.re()));
+            fmpz_mul(m, m, fmpq_numref(en.num.re()));
+            if (en.col == n) fmpz_set(B[i], m);
+            else { fmpz* z = newz(); fmpz_set(z, m); A[i].push_back({en.col, z}); }
+        }
+    }
+    fmpz_clear(L);
+    if (!ok) { fmpz_clear(m); cleanup(); return std::nullopt; }
+    // LU modulo a prime that keeps A nonsingular.
+    ulong p = (UWORD(1) << 62) - 1;
+    std::optional<SparseLU> F;
+    nmod_t mod;
+    for (int tries = 0; tries < 4 && !F; ++tries) {
+        p = n_nextprime(p, 1);
+        nmod_init(&mod, p);
+        std::vector<ModRow> rows(n);
+        for (size_t i = 0; i < n; ++i) {
+            for (auto& [c, z] : A[i]) {
+                ulong v = fmpz_fdiv_ui(z, p);
+                if (v) rows[i].push_back({c, v});
+            }
+            std::sort(rows[i].begin(), rows[i].end());
+        }
+        F = sparse_lu(rows, (uint32_t)n, mod);
+    }
+    if (!F) { fmpz_clear(m); cleanup(); return std::nullopt; }  // singular: the general path decides
+    // Hadamard-type bound on numerators and the common denominator: the
+    // lifting runs until p^k exceeds 2 N D, then reconstruction is tried.
+    double logbound = 0;
+    for (size_t i = 0; i < n; ++i) {
+        double rowsq = 0;
+        for (auto& [c, z] : A[i]) rowsq += std::pow(fmpz_get_d(z), 2.0);
+        rowsq += std::pow(fmpz_get_d(B[i]), 2.0);
+        logbound += 0.5 * std::log2(std::max(rowsq, 1.0));
+    }
+    long steps_needed = (long)((2 * logbound + 64) / std::log2((double)p)) + 2;
+    // Lifting: x = sum p^k x_k with A x_k = r_k (mod p), r_{k+1} = (r_k - A x_k) / p.
+    std::vector<fmpz*> X(n), R(n);
+    for (size_t i = 0; i < n; ++i) { X[i] = newz(); R[i] = newz(); fmpz_set(R[i], B[i]); }
+    fmpz_t pk, t;
+    fmpz_init_set_ui(pk, 1);
+    fmpz_init(t);
+    std::vector<ulong> rhs(n);
+    std::optional<LinearSolution> out;
+    for (long step = 0; step < steps_needed + 64 && !out; ++step) {
+        check_deadline();
+        for (size_t i = 0; i < n; ++i) rhs[i] = fmpz_fdiv_ui(R[i], p);
+        std::vector<ulong> xk = lu_solve(*F, rhs);
+        for (size_t j = 0; j < n; ++j) fmpz_addmul_ui(X[j], pk, xk[j]);
+        // r <- (r - A xk) / p
+        for (size_t i = 0; i < n; ++i) {
+            for (auto& [c, z] : A[i]) fmpz_submul_ui(R[i], z, xk[c]);
+            fmpz_divexact_ui(R[i], R[i], p);
+        }
+        fmpz_mul_ui(pk, pk, p);
+        if (step + 1 < steps_needed && (step + 1) % 16 != 0) continue;
+        // Reconstruction with a common denominator, then the exact check.
+        fmpq_t q;
+        fmpq_init(q);
+        fmpz_t den;
+        fmpz_init_set_ui(den, 1);
+        bool rec = true;
+        std::vector<std::vector<RF>> coef(n, std::vector<RF>(1, RF{sp.zero(), sp.one()}));
+        fmpq_t zero;
+        fmpq_init(zero);
+        for (size_t j = 0; j < n && rec; ++j) {
+            // Reconstruct den * x_j first (its denominator divides the remaining part).
+            fmpz_mul(t, X[j], den);
+            fmpz_mod(t, t, pk);
+            if (!fmpq_reconstruct_fmpz(q, t, pk)) { rec = false; break; }
+            fmpz_mul(den, den, fmpq_denref(q));
+            fmpq_t v;
+            fmpq_init(v);
+            fmpq_set_fmpz_frac(v, fmpq_numref(q), den);  // x_j = q / den_old = num / (den_old * den_q)
+            coef[j][0] = RF{sp.constant(Num(v, zero)), sp.one()};
+            fmpq_clear(v);
+        }
+        fmpq_clear(q);
+        fmpq_clear(zero);
+        fmpz_clear(den);
+        if (!rec) continue;
+        std::vector<uint32_t> pivots(n);
+        for (size_t j = 0; j < n; ++j) pivots[j] = (uint32_t)j;
+        if (verify_any(S, pivots, {}, coef)) out = finish(S, unknowns, pivots, {}, coef, true, "dixon");
+    }
+    fmpz_clear(pk);
+    fmpz_clear(t);
+    fmpz_clear(m);
+    for (auto* z : X) { fmpz_clear(z); delete z; }
+    for (auto* z : R) { fmpz_clear(z); delete z; }
+    cleanup();
+    return out;
+}
+
 // ---------------------------------------------------------------- exact elimination over Q(i)(parameters)
 
 LinearSolution solve_elimination(const System& S, const std::vector<Expr>& unknowns) {
@@ -1168,8 +1380,11 @@ LinearSolution solve_linear(const std::vector<Expr>& equations, const std::vecto
     if (method == "dixon" || (method == "auto" && numeric && S.rows.size() == S.n && S.n >= 30)) {
         size_t nnz = 0;
         for (const auto& r : S.rows) nnz += r.size();
-        if (method == "dixon" || nnz * 5 >= S.n * S.n)  // dense: at least 20% filled
+        if (method == "dixon" || nnz * 5 >= S.n * S.n) {  // dense: at least 20% filled
             if (auto r = solve_dixon(S, unknowns)) return *r;
+        } else if (auto r = solve_dixon_sparse(S, unknowns)) {
+            return *r;
+        }
     }
     if (method == "modular" || method == "dixon" || (method == "auto" && numeric)) {
         if (!numeric) throw UnsupportedDomainError("solve_linear: modular method needs numeric coefficients");

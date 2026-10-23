@@ -34,7 +34,7 @@ I = ws.I
 
 # Shared Mathematica definitions for the noncommutative tasks.
 MMA_PRELUDE = r"""
-ClearAll[mul, mulS, powS, nmul, wW, wV, wS, wSU, wC, pw, g1, g2, fac, res, gbz, mom, p];
+ClearAll[mul, mulS, powS, nmul, wW, wV, wS, wSU, wC, wM, pw, sparseA, sparseB, paramA, paramB, cfun, wvars, fgrad, gaussPoly, g1, g2, fac, res, gbz, mom, p];
 mul[p_, q_, w_] := Expand[Distribute[nmul[Expand[p], Expand[q]]] /. nmul[c1_. w[x___], c2_. w[y___]] :> c1 c2 w[x, y]];
 (* binary powering, as WolfSymb's ** does *)
 pw[p_, 1, w_] := p;
@@ -56,6 +56,19 @@ fac = Expand[(x + y + z)^6 (x - y + 1)^5 (x z + 1)^3];
 res = Table[p[i]^2 - p[Mod[i, 100] + 1] + Sin[p[i]] p[Mod[i + 1, 100] + 1], {i, 100}];
 gbz = GroebnerBasis[{g xp^2 - (u + I/2) xp + g, g xm^2 - (u - I/2) xm + g}, {xp, xm}, CoefficientDomain -> RationalFunctions];
 mom = Expand[(p1 + 2 p2 + p3 + 3 p4)^8 (p1 - p4)^4];
+sparseCols[i_] := {i, Mod[i*7 + 1, 2000], Mod[i*13 + 5, 2000], Mod[i*29 + 11, 2000], Mod[i*31 + 17, 2000]};
+sparseA = SparseArray[Normal[Merge[Flatten[Table[With[{v = Mod[i + 3 k, 9] - 4}, {i + 1, sparseCols[i][[k + 1]] + 1} -> If[v == 0, 1, v]], {i, 0, 1999}, {k, 0, 4}]], Total]], {2000, 2000}];
+sparseB = Table[Mod[i, 5] - 2, {i, 0, 1999}];
+paramA = Normal[SparseArray[Flatten[Table[{i + 1, c + 1} -> (Mod[i + 2 c, 5] - 2) + Mod[i c, 3] g, {i, 0, 29}, {c, Union[{i, Mod[i + 1, 30], Mod[3 i + 2, 30], Mod[7 i + 5, 30]}]}]], {30, 30}]];
+paramB = Table[1 + Mod[i, 2] g, {i, 0, 29}];
+cfun = Compile[{{x, _Real}, {y, _Real}, {z, _Real}}, Sin[x y] + Exp[-z] x^3/(1 + y^2), RuntimeAttributes -> {Listable}, Parallelization -> True];
+SeedRandom[0]; pts1 = RandomReal[1, 10^6]; pts2 = RandomReal[1, 10^6]; pts3 = RandomReal[1, 10^6]; cfun[pts1, pts2, pts3];
+wvars = Table[Symbol["w" <> ToString[i]], {i, 0, 199}];
+fgrad = Sum[Sin[wvars[[i + 1]] wvars[[Mod[i + 1, 200] + 1]]] wvars[[Mod[i + 7, 200] + 1]]^2, {i, 0, 199}];
+gaussPoly = Expand[(x + I y + 1)^3 (x - I y)^2 (x^2 + y + I)];
+wM[l___, a[i_], ad[j_], r___] := wM[l, ad[j], a[i], r] + KroneckerDelta[i, j] wM[l, r];
+wM[l___, a[i_], a[j_], r___] /; i > j := wM[l, a[j], a[i], r];
+wM[l___, ad[i_], ad[j_], r___] /; i > j := wM[l, ad[j], ad[i], r];
 """
 
 
@@ -88,6 +101,51 @@ RES = [P[i] ** 2 - P[(i + 1) % 100] + ws.sin(P[i]) * P[(i + 2) % 100] for i in r
 p1_, p2_, p3_, p4_ = ws.symbols("p1 p2 p3 p4")
 MOM = ws.quotient_ring([p4_, p3_, p2_, p1_], [p1_ + p2_ + p3_ + p4_])
 MOMP = ws.expand((p1_ + 2 * p2_ + p3_ + 3 * p4_) ** 8 * (p1_ - p4_) ** 4)
+
+# ---------------------------------------------------------------- M4 data (same formulas in Mathematica)
+NL = 300
+UL = ws.symbols(" ".join(f"l{i}" for i in range(NL)))
+DENSE = [ws.add([((i * 37 + j * 91 + i * j * 13) % 19 - 9 + (50 if i == j else 0)) * UL[j] for j in range(NL)]
+                + [-(((i * 7) % 11) - 5)]) for i in range(NL)]
+NS = 2000
+US = ws.symbols(" ".join(f"s{i}" for i in range(NS)))
+
+
+def _sparse_row(i):
+    cols = [i, (i * 7 + 1) % NS, (i * 13 + 5) % NS, (i * 29 + 11) % NS, (i * 31 + 17) % NS]
+    acc = {}
+    for k, c in enumerate(cols):
+        v = (i + 3 * k) % 9 - 4 or 1
+        acc[c] = acc.get(c, 0) + v
+    return ws.add([v * US[c] for c, v in acc.items() if v] + [-(i % 5 - 2)])
+
+
+SPARSE = [_sparse_row(i) for i in range(NS)]
+NP_ = 30
+UP = ws.symbols(" ".join(f"m{i}" for i in range(NP_)))
+PARAM = [ws.add([(((i + 2 * c) % 5 - 2) + ((i * c) % 3) * g) * UP[c] for c in sorted({i, (i + 1) % NP_, (i * 3 + 2) % NP_, (i * 7 + 5) % NP_})]
+                + [-(1 + (i % 2) * g)]) for i in range(NP_)]
+XG = ws.symbols(" ".join(f"w{i}" for i in range(200)))
+FGRAD = ws.add([ws.sin(XG[i] * XG[(i + 1) % 200]) * XG[(i + 7) % 200] ** 2 for i in range(200)])
+GAUSS = ws.expand((x + I * y + 1) ** 3 * (x - I * y) ** 2 * (x**2 + y + I))
+WM = ws.weyl_algebra(modes=True)
+
+
+def _weyl_modes():
+    p = WM.zero()
+    for i in range(3):
+        p = p + WM.a(i) + WM.ad(i)
+    return lambda: p**10
+
+
+def _compiled():
+    import numpy as np
+    from wolfsymb.codegen import compile as wcompile
+    f = wcompile([ws.sin(x * y) + ws.exp(-z) * x**3 / (1 + y**2)], [x, y, z])
+    pts = np.random.default_rng(0).random((1_000_000, 3))
+    f(pts[:10])
+    return lambda: f(pts)
+
 
 TASKS = [
     # ---------------------------------------------------------------- polynomial expansion
@@ -161,7 +219,114 @@ TASKS = [
      "pw[wC[g[0]] + wC[g[1]] + wC[g[2]] + wC[g[3]], 10, wC]"),
     ("M3", "shift_power_12", _nc(SH, [SH.S, SH(u)], 12),
      "powS[wS[S] + u wS[], 12]"),
+    # ---------------------------------------------------------------- M4 linear systems and numerics
+    ("M4", "linear_dense_300", lambda: ws.solve_linear(DENSE, UL),
+     "LinearSolve[Table[Mod[i*37 + j*91 + i*j*13, 19] - 9 + If[i == j, 50, 0], {i, 0, 299}, {j, 0, 299}], Table[Mod[i*7, 11] - 5, {i, 0, 299}]]"),
+    ("M4", "linear_sparse_2000", lambda: ws.solve_linear(SPARSE, US),
+     "LinearSolve[sparseA, sparseB]"),
+    ("M4", "linear_param_30", lambda: ws.solve_linear(PARAM, UP),
+     "Together[LinearSolve[paramA, paramB]]"),
+    ("M4", "compiled_eval_1e6", _compiled(),
+     "cfun[pts1, pts2, pts3]"),
+    ("M2", "gradient_reverse_200", lambda: ws.gradient(FGRAD, XG),
+     "D[fgrad, {wvars}]"),
+    # ---------------------------------------------------------------- new kernel functions
+    ("M1", "gaussian_factor", lambda: ws.factor(GAUSS),
+     "Factor[gaussPoly]"),
+    ("M1", "factor_mod_101", lambda: ws.factor(x**60 - 1, modulus=101),
+     "Factor[x^60 - 1, Modulus -> 101]"),
+    ("M2", "inverse_series_200", lambda: ws.inverse_series(ws.series(x * ws.exp(x), x, 0, 200)),
+     "InverseSeries[Series[x Exp[x], {x, 0, 200}]]"),
+    ("M2", "stirling_ratio_20", lambda: ws.series(ws.gamma(u + ws.rational(1, 2)) / ws.gamma(u), u, ws.oo, 20),
+     "Series[Gamma[u + 1/2]/Gamma[u], {u, Infinity, 20}]"),
+    ("M3", "weyl_modes_3x10", _weyl_modes(),
+     "pw[Sum[wM[a[i]] + wM[ad[i]], {i, 0, 2}], 10, wM]"),
 ]
+
+
+# ---------------------------------------------------------------- SymPy and SymEngine (subprocess, time limit)
+
+PY_PRELUDE = {
+    "sympy": "import sympy as S\nfrom sympy import *\nx, y, z, t, u, g, a, eps, alpha, q = symbols('x y z t u g a eps alpha q')\nxp, xm = symbols('xp xm')\n",
+    "symengine": "import symengine as S\nfrom symengine import *\nx, y, z, t, u, g, a, eps, alpha, q = symbols('x y z t u g a eps alpha q')\n",
+}
+
+# (setup, timed statement) per task; tasks without an equivalent are absent.
+SYMPY = {
+    "fateman_20": ("", "f = expand((1 + x + y + z + t)**20); expand(f*(f + 1))"),
+    "gaussian_power_200": ("", "expand((x + I*y + Rational(1, 2))**200)"),
+    "collect_product": ("", "collect(expand((x + y + z + 1)**12 * (x - y + 2)**6), x)"),
+    "together_50": ("e = sum(1/(x + k*y + k**2) for k in range(1, 51))", "together(e)"),
+    "cancel_300": ("", "cancel((x**300 - y**300)/(x - y))"),
+    "gcd_trivariate": ("g1 = expand((x + y + z + 1)**10*(x - y)**5); g2 = expand((x + y + z + 1)**8*(x + 2*z)**6)", "gcd(g1, g2)"),
+    "factor_trivariate": ("fac = expand((x + y + z)**6*(x - y + 1)**5*(x*z + 1)**3)", "factor(fac)"),
+    "exp_sin_1000": ("", "series(exp(sin(x)), x, 0, 1001)"),
+    "nested_200": ("", "series(log(1 + sin(x) + x**2)/sqrt(1 + tan(x)), x, 0, 201)"),
+    "rational_10000": ("", "series(1/(1 - x - x**2), x, 0, 10001)"),
+    "cancel_30": ("", "series((sin(tan(x)) - tan(sin(x)))/x**7, x, 0, 31)"),
+    "alpha_power_40": ("", "series((1 + I/(2*u))**alpha, u, oo, 41)"),
+    "zhukovsky_explicit_40": ("", "series((u + sqrt(u**2 - 4*g**2))/(2*g), u, oo, 41)"),
+    "gamma_eps_8": ("", "series(gamma(1 + eps)*gamma(1 - eps)**2/gamma(1 - 2*eps), eps, 0, 9)"),
+    "jacobian_100": ("P = symbols('p0:100'); res = Matrix([P[i]**2 - P[(i+1) % 100] + sin(P[i])*P[(i+2) % 100] for i in range(100)])",
+                     "res.jacobian(P)"),
+    "diff_10_nested": ("", "diff(exp(sin(x))/(1 + x**2), x, 10)"),
+    "limit_tan_sin": ("", "limit((sin(tan(x)) - tan(sin(x)))/x**7, x, 0)"),
+    "limit_infinity": ("", "limit(x*((1 + 1/x)**x - E), x, oo)"),
+    "groebner_cyclic4": ("", "groebner([x + y + z + t, x*y + y*z + z*t + t*x, x*y*z + y*z*t + z*t*x + t*x*y, x*y*z*t - 1], x, y, z, t, order='grevlex')"),
+    "minimal_polynomial_8": ("", "minimal_polynomial(sqrt(2) + sqrt(3) + sqrt(5), t)"),
+    "momentum_reduce": ("p1, p2, p3, p4 = symbols('p1 p2 p3 p4'); mom = expand((p1 + 2*p2 + p3 + 3*p4)**8*(p1 - p4)**4)",
+                        "reduced(mom, [p1 + p2 + p3 + p4], p4, p3, p2, p1)"),
+    "linear_dense_300": ("A = Matrix(300, 300, lambda i, j: (i*37 + j*91 + i*j*13) % 19 - 9 + (50 if i == j else 0)); b = Matrix(300, 1, lambda i, j: (i*7) % 11 - 5)",
+                         "A.LUsolve(b)"),
+    "gradient_reverse_200": ("W = symbols('w0:200'); fg = sum(sin(W[i]*W[(i+1) % 200])*W[(i+7) % 200]**2 for i in range(200))",
+                             "[diff(fg, v) for v in W]"),
+    "gaussian_factor": ("gp = expand((x + I*y + 1)**3*(x - I*y)**2*(x**2 + y + I))", "factor(gp, extension=I)"),
+    "factor_mod_101": ("", "factor(x**60 - 1, modulus=101)"),
+}
+
+SYMENGINE = {
+    "fateman_20": ("", "f = expand((1 + x + y + z + t)**20); expand(f*(f + 1))"),
+    "gaussian_power_200": ("", "expand((x + I*y + Rational(1, 2))**200)"),
+    "exp_sin_1000": ("", "series(exp(sin(x)), x, 0, 1001)"),
+    "nested_200": ("", "series(log(1 + sin(x) + x**2)/sqrt(1 + tan(x)), x, 0, 201)"),
+    "rational_10000": ("", "series(1/(1 - x - x**2), x, 0, 10001)"),
+    "cancel_30": ("", "series((sin(tan(x)) - tan(sin(x)))/x**7, x, 0, 31)"),
+    "jacobian_100": ("P = symbols(' '.join('p%d' % i for i in range(100))); res = Matrix([P[i]**2 - P[(i+1) % 100] + sin(P[i])*P[(i+2) % 100] for i in range(100)])",
+                     "res.jacobian(Matrix(P))"),
+    "diff_10_nested": ("", "diff(exp(sin(x))/(1 + x**2), x, 10)"),
+    "gradient_reverse_200": ("W = symbols(' '.join('w%d' % i for i in range(200))); fg = sum(sin(W[i]*W[(i+1) % 200])*W[(i+7) % 200]**2 for i in range(200))",
+                             "[diff(fg, v) for v in W]"),
+}
+
+OTHER = {"sympy": HERE / "suite_sympy.json", "symengine": HERE / "suite_symengine.json"}
+
+
+def run_python_system(system, limit=60.0, only=None):
+    import subprocess
+    table = SYMPY if system == "sympy" else SYMENGINE
+    out = {}
+    previous = json.loads(OTHER[system].read_text()) if only is not None and OTHER[system].exists() else {}
+    for name, (setup, stmt) in table.items():
+        if only is not None and name not in only:
+            out[name] = previous.get(name)
+            continue
+        # SymPy memoises results (expand, ...): clear its cache before each run,
+        # as the Mathematica side calls ClearSystemCache[].
+        clear = "clear_cache()" if system == "sympy" else "pass"
+        prelude = "from sympy.core.cache import clear_cache\n" if system == "sympy" else ""
+        script = (PY_PRELUDE[system] + setup + "\nimport time\n" + prelude + "best = None\n"
+                  "for _ in range(3):\n    " + clear + "\n    t0 = time.perf_counter()\n    " + stmt + "\n    dt = time.perf_counter() - t0\n"
+                  "    best = dt if best is None else min(best, dt)\n    if dt > 5: break\nprint(best)\n")
+        try:
+            r = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=limit * 3 + 30)
+            out[name] = float(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 and r.stdout.strip() else None
+            if r.returncode != 0:
+                out[name] = "error"
+        except subprocess.TimeoutExpired:
+            out[name] = f">{limit:.0f}"
+        print(f"{system:9s} {name:24s} {out[name]}", flush=True)
+    OTHER[system].write_text(json.dumps(out, indent=1))
+    return out
 
 
 def run(repeats=3):
@@ -191,7 +356,17 @@ def wolfram_program() -> str:
 def report():
     ours = json.loads(OURS.read_text())
     theirs = json.loads(THEIRS.read_text())
-    lines = ["| Milestone | Task | WolfSymb | Mathematica 15 | Speedup |", "|---|---|---:|---:|---:|"]
+    others = {k: json.loads(v.read_text()) if v.exists() else {} for k, v in OTHER.items()}
+
+    def fmt(v):
+        if v is None:
+            return "–"
+        if isinstance(v, str):
+            return "> 60 s" if v.startswith(">") else v
+        return f"{v:.2f} s" if v >= 1 else f"{v * 1e3:.3f} ms"
+
+    lines = ["| Milestone | Task | WolfSymb | Mathematica 15 | Speedup | SymPy | SymEngine |",
+             "|---|---|---:|---:|---:|---:|---:|"]
     ratios = []
     for cat, name, _, _ in TASKS:
         o, m = ours.get(name), theirs.get(name)
@@ -200,11 +375,12 @@ def report():
         r = m / o
         ratios.append(r)
         capped = m >= 299
-        ms = "> 300 s (time limit)" if capped else (f"{m:.2f} s" if m >= 1 else f"{m * 1e3:.3f} ms")
-        lines.append(f"| {cat} | {name} | {o * 1e3:.3f} ms | {ms} | {'> ' if capped else ''}{r:.1f}x |")
+        ms = "> 300 s (time limit)" if capped else fmt(m)
+        lines.append(f"| {cat} | {name} | {fmt(o)} | {ms} | {'> ' if capped else ''}{r:.1f}x | "
+                     f"{fmt(others['sympy'].get(name))} | {fmt(others['symengine'].get(name))} |")
     med = statistics.median(ratios)
     lines.append("")
-    lines.append(f"Median speedup over {len(ratios)} tasks: **{med:.1f}x** "
+    lines.append(f"Median speedup over Mathematica, {len(ratios)} tasks: **{med:.1f}x** "
                  f"(gate: >= 10x; {'passed' if med >= 10 else 'not passed'}).")
     return "\n".join(lines), med
 
@@ -216,6 +392,15 @@ def main(argv):
         return 0
     if argv[1:] == ["run"]:
         run()
+        return 0
+    if argv[1:2] == ["python"]:
+        # python [system ...] [--only task,task]: re-time some tasks, keep the rest
+        args, only = argv[2:], None
+        if "--only" in args:
+            i = args.index("--only")
+            only, args = set(args[i + 1].split(",")), args[:i] + args[i + 2:]
+        for system in args or ["sympy", "symengine"]:
+            run_python_system(system, only=only)
         return 0
     if argv[1:] == ["report"]:
         text, med = report()
