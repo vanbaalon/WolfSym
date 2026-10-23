@@ -1,0 +1,36 @@
+========================================================================
+2026-10-23T22:51:36.412Z
+-- kernel output --
+
+-- btl input (cleaned boxes) --
+TagBox[GridBox[{{"\"input cells\"", "3"}, {"\"parsed\"", "1"}, {"\"first cell\"", TagBox["\"Null*Null*DoCurvature[2, 100, 30]\"", Short[#1, 2] & ]}, {"\"top heads\"", RowBox[{"\[LeftAssociation]", RowBox[{RowBox[{"\"Null\"", "\[Rule]", "2"}], ",", RowBox[{"\"HoldComplete\"", "\[Rule]", "1"}], ",", RowBox[{"\"List\"", "\[Rule]", "1"}], ",", RowBox[{"\"Times\"", "\[Rule]", "1"}]}], "\[RightAssociation]"}]}}, GridBoxAlignment -> {"Columns" -> {{Left}}}, AutoDelete -> False, GridBoxFrame -> {"Columns" -> {{True}}, "Rows" -> {{True}}}, GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Grid"]
+-- btl output (latex) --
+\begin{array}{|c|c|}\hline\text{input cells} & 3\\\hline\text{parsed} & 1\\\hline\text{first cell} & \text{Null*Null*DoCurvature[2, 100, 30]}\\\hline\text{top heads} & \langle\!\lvert \text{Null}\to 2,\text{HoldComplete}\to 1,\text{List}\to 1,\text{Times}\to 1\rvert\!\rangle \\\hline\end{array}
+-- pageWidthEm: 80  lineBreak: no-change (fits in width)  opts: {"pageWidth":80,"pageWidthPx":0,"baseFontSizePx":16,"indentStep":2,"compact":false,"maxDelimDepth":2,"maxIterations":5,"maxRows":100} --
+========================================================================
+2026-10-23T22:52:03.181Z
+-- kernel output --
+
+-- btl input (cleaned boxes) --
+TagBox[GridBox[{{"\"input cells\"", "3"}, {"\"statements\"", "9"}, {"\"parsed\"", "6"}, {"\"first statements\"", TagBox[GridBox[{{"\"Null\""}, {"\"Null\""}, {"\"Null\""}}, GridBoxAlignment -> {"Columns" -> {{Left}}}, DefaultBaseStyle -> "Column", GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Column"]}, {"\"top heads\"", RowBox[{"\[LeftAssociation]", "\[RightAssociation]"}]}}, GridBoxAlignment -> {"Columns" -> {{Left}}}, AutoDelete -> False, GridBoxFrame -> {"Columns" -> {{True}}, "Rows" -> {{True}}}, GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Grid"]
+-- btl output (latex) --
+\begin{array}{|c|c|}\hline\text{input cells} & 3\\\hline\text{statements} & 9\\\hline\text{parsed} & 6\\\hline\text{first statements} & \begin{matrix}\text{Null}\\\text{Null}\\\text{Null}\end{matrix}\\\hline\text{top heads} & \langle\!\lvert \rvert\!\rangle \\\hline\end{array}
+-- pageWidthEm: 80  lineBreak: no-change (fits in width)  opts: {"pageWidth":80,"pageWidthPx":0,"baseFontSizePx":16,"indentStep":2,"compact":false,"maxDelimDepth":2,"maxIterations":5,"maxRows":100} --
+========================================================================
+2026-10-23T22:52:42.819Z
+-- kernel output --
+
+-- btl input (cleaned boxes) --
+TagBox[GridBox[{{"\"input cells\"", "3"}, {"\"statements\"", "2"}, {"\"parsed\"", "2"}, {"\"approximate\"", "0"}, {"\"statements\"", TagBox[GridBox[{{"\"DoCurvature[g0_, cutoff_, IntegralPrecision_] := Block[{}, WP = 120; $MaxPrecision = 1000; $MaxExtraPrecision = 1000; Pr\""}, {"\"DoCurvature[2, 100, 30]\""}}, GridBoxAlignment -> {"Columns" -> {{Left}}}, DefaultBaseStyle -> "Column", GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Column"]}, {"\"top heads\"", RowBox[{"\[LeftAssociation]", RowBox[{RowBox[{"\"Pattern\"", "\[Rule]", "38"}], ",", RowBox[{"\"Blank\"", "\[Rule]", "37"}], ",", RowBox[{"\"Pi\"", "\[Rule]", "18"}], ",", RowBox[{"\"ReplaceAll\"", "\[Rule]", "18"}], ",", RowBox[{"\"Subscript\"", "\[Rule]", "13"}], ",", RowBox[{"\"RuleDelayed\"", "\[Rule]", "10"}], ",", RowBox[{"\"BesselI\"", "\[Rule]", "8"}], ",", RowBox[{"\"Condition\"", "\[Rule]", "5"}], ",", RowBox[{"\"Gamma\"", "\[Rule]", "5"}], ",", RowBox[{"\"Expand\"", "\[Rule]", "4"}], ",", RowBox[{"\"KroneckerDelta\"", "\[Rule]", "4"}], ",", RowBox[{"\"Less\"", "\[Rule]", "4"}]}], "\[RightAssociation]"}]}}, GridBoxAlignment -> {"Columns" -> {{Left}}}, AutoDelete -> False, GridBoxFrame -> {"Columns" -> {{True}}, "Rows" -> {{True}}}, GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Grid"]
+-- btl output (latex) --
+\begin{array}{|c|c|}\hline\text{input cells} & 3\\\hline\text{statements} & 2\\\hline\text{parsed} & 2\\\hline\text{approximate} & 0\\\hline\text{statements} & \begin{matrix}\text{DoCurvature[g0\_, cutoff\_, IntegralPrecision\_] := Block[\{\}, WP = 120; \$MaxPrecision = 1000; \$MaxExtraPrecision = 1000; Pr}\\\text{DoCurvature[2, 100, 30]}\end{matrix}\\\hline\text{top heads} & \langle\!\lvert \text{Pattern}\to 38,\text{Blank}\to 37,\text{Pi}\to 18,\text{ReplaceAll}\to 18,\text{Subscript}\to 13,\text{RuleDelayed}\to 10,\text{BesselI}\to 8,\text{Condition}\to 5,\text{Gamma}\to 5,\text{Expand}\to 4,\text{KroneckerDelta}\to 4,\text{Less}\to 4\rvert\!\rangle \\\hline\end{array}
+-- pageWidthEm: 80  lineBreak: no-change (fits in width)  opts: {"pageWidth":80,"pageWidthPx":0,"baseFontSizePx":16,"indentStep":2,"compact":false,"maxDelimDepth":2,"maxIterations":5,"maxRows":100} --
+========================================================================
+2026-10-23T22:53:05.198Z
+-- kernel output --
+
+-- btl input (cleaned boxes) --
+TagBox[GridBox[{{RowBox[{"{", RowBox[{"\"notebooks\"", ",", "\"without error\"", ",", "\"statements\"", ",", "\"parsed exactly\"", ",", "\"approximate\""}], "}"}], "100", "100", "7554", "4775", "2631"}}, AutoDelete -> False, GridBoxFrame -> {"Columns" -> {{True}}, "Rows" -> {{True}}}, GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Grid"]
+-- btl output (latex) --
+\begin{array}{|c|c|c|c|c|c|}\hline\left\{\text{notebooks},\text{without error},\text{statements},\text{parsed exactly},\text{approximate}\right\} & 100 & 100 & 7554 & 4775 & 2631\\\hline\end{array}
+-- pageWidthEm: 80  lineBreak: no-change (fits in width)  opts: {"pageWidth":80,"pageWidthPx":0,"baseFontSizePx":16,"indentStep":2,"compact":false,"maxDelimDepth":2,"maxIterations":5,"maxRows":100} --

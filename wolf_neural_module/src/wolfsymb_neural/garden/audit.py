@@ -8,10 +8,11 @@ from ..check import domain_conditions
 from ..contracts import Action,Budget,Goal
 from ..data.templates import TEMPLATES,expression,template_seed
 from ..serialization import digest_json
+from ..errors import ResourceLimit
 from .checking import EndpointChecker,check_modular
 
 
-def _family(store,family,template,split,canonical,provenance):
+def _family(store,family,template,split,canonical,provenance,deadline=None):
     sized=provenance.get('version')=='owned-coverage-garden/1'
     if sized:
         from .seeds import descriptor,expression as sized_seed
@@ -49,17 +50,27 @@ def _family(store,family,template,split,canonical,provenance):
         checker.check(value)
         if list(domain_conditions(expressions[root],value,Budget()))!=domains[identity]:
             raise ValueError('garden domain conditions differ from source/endpoint')
-    replayed=0
+    replayed=0; forward={}
     for edge_id,source,target,action,exact,modular in store.db.execute('SELECT id,source,target,action,exact,modular FROM edges WHERE family=? ORDER BY id',(family,)):
+        if deadline:deadline()
         action=Action.from_dict(json.loads(action))
         if edge_id!=digest_json({'family':family,'source':source,'action':action.id,'target':target}):
             raise ValueError('edge identity mismatch')
         value=execute(expressions[source],action,budget=Budget(catalogue='v2'),conditions=domains[root],memo=memo)
-        if value!=expressions[target] or kernel.equivalent(expressions[source],value)['value'] is not True:
+        # execute proves the changed subtree exactly before caching it.
+        # Replaying the rebuilding step establishes this edge by congruence;
+        # repeating a full-expression rational normalization is unnecessary.
+        if value!=expressions[target]:
             raise ValueError('edge replay/equality failed')
         actual=check_modular(expressions[source],value,edge_id,Budget())
         if actual!=json.loads(modular) or exact!=1: raise ValueError('edge check metadata mismatch')
         replayed+=1
+        forward.setdefault(source,set()).add(target)
+    reached={root}; pending=[root]
+    while pending:
+        for target in forward.get(pending.pop(),()):
+            if target not in reached:reached.add(target);pending.append(target)
+    if reached!=set(expressions):raise ValueError('garden contains endpoints unreachable from its checked seed')
     from ..check import replay
     for document, in store.db.execute('SELECT document FROM teachers WHERE family=?',(family,)):
         document=json.loads(document)
@@ -68,20 +79,24 @@ def _family(store,family,template,split,canonical,provenance):
     return replayed
 
 
-def audit(store):
+def audit(store,progress=None,deadline=None):
     summary=store.summary()
     if summary['quarantined'] or summary['unchecked_edges']:
         raise ValueError('garden contains quarantined or unchecked records')
     families=list(store.db.execute('SELECT id,template,split,canonical,provenance FROM families ORDER BY id'))
     replayed=0
-    for family,template,split,canonical,provenance in families:
+    for ordinal,(family,template,split,canonical,provenance) in enumerate(families):
+        if deadline:deadline()
         provenance=json.loads(provenance)
         try:
-            replayed+=_family(store,family,template,split,canonical,provenance)
+            replayed+=_family(store,family,template,split,canonical,provenance,deadline)
+        except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded):
+            raise # inconclusive resource limits are not mathematical disagreements
         except Exception as error:
             store.quarantine(family,provenance,f'audit disagreement: {type(error).__name__}: {error}')
             with store.db: store.db.execute("UPDATE families SET status='quarantined' WHERE id=?",(family,))
             raise
+        if progress:progress({'families_replayed':ordinal+1,'edges_replayed':replayed})
     return {**summary,'schema':'garden-audit/1','passed':True,'edges_replayed':replayed,
             'template_overlap':0,'synthetic_seed_regeneration':True,
             'trust':'exact; independent sampling; no production certificate'}

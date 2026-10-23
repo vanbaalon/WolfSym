@@ -108,3 +108,15 @@ def encode(expr, actions, *, shape=None, goal=None, budget=None, conditions=(), 
 
 def batch(rows):
     return {key:np.stack([r[key] for r in rows]) for key in rows[0]}
+
+
+def trim_batch(rows):
+    """Remove only the unused padded node suffix, preserving every DAG node."""
+    used=np.flatnonzero(np.any(rows['node_mask']>0,axis=0))
+    if not len(used):raise ValueError('empty feature graph')
+    n=int(used[-1])+1
+    out=dict(rows)
+    for key in ('node','node_mask','level'):out[key]=rows[key][:,:n]
+    out['adj']=rows['adj'][:,:n,:n]
+    out['subset']=rows['subset'][:,:,:n]
+    return out

@@ -7,7 +7,7 @@ from pathlib import Path
 import time
 import numpy as np
 from . import model
-from .features import Shape
+from .features import Shape,trim_batch
 from .checkpoint import atomic,save,load,read_tensors,sha
 from .teacher import load_dataset,prepare
 
@@ -30,7 +30,7 @@ def losses(p,b,*,xp=np,max_depth=None):
 def metrics(p,data,mx,batch_size=8):
     totals={};count=0
     for offset in range(0,len(data['root']),batch_size):
-        raw={k:v[offset:offset+batch_size] for k,v in data.items()};b={k:mx.array(v) for k,v in raw.items()}
+        raw=trim_batch({k:v[offset:offset+batch_size] for k,v in data.items()});b={k:mx.array(v) for k,v in raw.items()}
         out=model.forward(p,b,xp=mx,max_depth=int(raw['level'].max()))
         mx.eval(out);out={k:np.asarray(v) for k,v in out.items()}
         logits=np.where(raw['policy_mask']>0,out['policy'],-1e9);prob=model.softmax(logits,np)
@@ -76,7 +76,7 @@ def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_s
                'best_validation':None,'unimproved':0,'history':[],
                'trained_catalogue':description['identity'].get('catalogue','v1')}
         state['initial_validation']=metrics(p,data['validation'],mx)
-    sample={k:z[:1] for k,z in data['validation'].items()}
+    sample=trim_batch({k:z[:1] for k,z in data['validation'].items()})
     reference=model.forward({k:np.asarray(z) for k,z in p.items()},sample)
     accelerated=model.forward(p,{k:mx.array(z) for k,z in sample.items()},xp=mx,max_depth=int(sample['level'].max()))
     if not all(np.allclose(reference[k],np.asarray(accelerated[k]),atol=1e-5,rtol=1e-4) for k in reference):
@@ -92,7 +92,7 @@ def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_s
             if time.monotonic()-started>seconds-10 or (max_steps is not None and steps_this_job>=max_steps):
                 checkpoint();return {'status':'checkpointed','step':state['step'],'epoch':state['epoch']}
             indices=state['order'][state['position']:state['position']+batch_size]
-            raw={k:z[indices] for k,z in data['train'].items()};b={k:mx.array(z) for k,z in raw.items()}
+            raw=trim_batch({k:z[indices] for k,z in data['train'].items()});b={k:mx.array(z) for k,z in raw.items()}
             depth=int(raw['level'].max())
             loss,grads=mx.value_and_grad(lambda w:losses(w,b,xp=mx,max_depth=depth))(p)
             norm=mx.sqrt(sum(mx.sum(g*g) for g in grads.values()))
@@ -121,7 +121,7 @@ def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_s
         if improved:save(directory/'best',{k:np.asarray(z) for k,z in p.items()},shape=shape,training=state)
         print(json.dumps({'seed':seed,**observation}),flush=True)
     weights={k:np.asarray(z) for k,z in p.items()}
-    sample={k:z[:1] for k,z in data['validation'].items()}
+    sample=trim_batch({k:z[:1] for k,z in data['validation'].items()})
     np_out=model.forward(weights,sample);mx_out=model.forward(p,{k:mx.array(z) for k,z in sample.items()},xp=mx,max_depth=int(sample['level'].max()))
     parity={k:bool(np.allclose(np_out[k],np.asarray(mx_out[k]),atol=1e-5,rtol=1e-4)) for k in np_out}
     report={'schema':'neural-training-pilot/1','seed':seed,'configuration':config,

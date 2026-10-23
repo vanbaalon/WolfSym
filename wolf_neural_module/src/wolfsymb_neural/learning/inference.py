@@ -3,7 +3,7 @@ from collections import OrderedDict
 from dataclasses import asdict
 from ..serialization import digest_json
 from .checkpoint import load
-from .features import encode,batch
+from .features import encode,batch,trim_batch
 from .model import forward,ranking
 
 
@@ -22,7 +22,7 @@ class NeuralPolicy:
         if key in self._scores:
             self._scores.move_to_end(key);return self._scores[key]
         inputs=encode(expr,actions,shape=self.shape,goal=goal,budget=budget,conditions=conditions)
-        output=forward(self._parameters,batch([inputs]))
+        output=forward(self._parameters,trim_batch(batch([inputs])))
         order=ranking(output['policy'][0,:len(actions)],actions)
         result=tuple(actions[i] for i in order)
         if self.cache_entries:

@@ -72,9 +72,13 @@ public:
     void clear();
     std::map<std::string, size_t> cache_info() const;
 private:
+    struct Operation { Expression value; bool checked=false; };
+    struct PendingOperation { Expression value; std::string key; bool checked=false; };
+    PendingOperation prepare_operation(const Expression&,const NativeAction&,const Limits&);
+    void certify(const NativeAction&,const PendingOperation&);
     ExpressionMap<std::shared_ptr<Snapshot>> snapshots_;
     ExpressionMap<bool> validated_;
-    std::map<std::string,Expression> operations_;
+    std::map<std::string,Operation> operations_;
     struct Proposals { std::vector<NativeAction> actions; bool complete; };
     std::map<std::string,Proposals> proposals_;
     size_t max_bytes_, bytes_=0, traversals_=0, digest_calls_=0, hits_=0;

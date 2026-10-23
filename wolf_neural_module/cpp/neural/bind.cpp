@@ -11,7 +11,7 @@ nb::dict action_dict(const NativeAction& a) {
     d["inner_op"]=a.inner_op; d["coeff_op"]=a.coeff_op; return d;
 }
 void bind(nb::module_ m) {
-    m.def("version",[] { return "0.1.5"; });
+    m.def("version",[] { return "0.1.6"; });
     m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2"); d["action_version"]="rational-macros/2.1"; d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4"); d["native_inference"]=false; d["timing_version"]="algebra-boundary/1"; return d; });
     m.def("ping",[](nb::object object) { (void)nb::cast<Expression>(object); return object; });
     m.def("same_node",[](const Expression& a,const Expression& b) { return a==b; });

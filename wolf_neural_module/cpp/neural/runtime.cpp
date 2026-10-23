@@ -157,8 +157,7 @@ std::pair<std::vector<NativeAction>,bool> Session::enumerate(const Expression& e
     return {actions,complete};
 }
 
-Expression Session::apply(const Expression& e,const NativeAction& a,const Limits& b) {
-    std::lock_guard lock(mutex_);
+Session::PendingOperation Session::prepare_operation(const Expression& e,const NativeAction& a,const Limits& b) {
     if (a.source!=e) throw std::invalid_argument("stale native source");
     auto source=snapshot(e,b);
     if (std::find(source->nodes.begin(),source->nodes.end(),a.target)==source->nodes.end() || !KernelBridge::actionable(a.target))
@@ -168,15 +167,10 @@ Expression Session::apply(const Expression& e,const NativeAction& a,const Limits
     if (a.variable) key+=":"+snapshot(a.variable,b)->digest;
     for (int index:a.subset) key+=":"+std::to_string(index);
     auto found=operations_.find(key);
-    Expression value;
-    if (found!=operations_.end()) value=found->second;
+    Expression value; bool checked=false;
+    if (found!=operations_.end()) { value=found->second.value; checked=found->second.checked; }
     else {
         value=KernelBridge::transform(a.target,a.operation,a.subset,a.variable,a.inner_op,a.coeff_op,b.max_terms);
-        {
-            double ignored=0;
-            AccumulateTime timing{CheckProfile::active?CheckProfile::active->seconds:ignored};
-            if (!KernelBridge::equal(a.target,value)) throw std::logic_error("native local transformation failed exact equality");
-        }
         auto output=snapshot(value,b);
         if (output->stats.term_count>(size_t)b.max_terms && (a.operation=="expand" || a.inner_op=="expand"))
             throw std::length_error("max_terms");
@@ -184,12 +178,31 @@ Expression Session::apply(const Expression& e,const NativeAction& a,const Limits
         // deliberately over-counts sharing rather than under-counting outputs.
         size_t retained=128+key.size()+output->nodes.size()*(192+(output->stats.max_coefficient_bits+7)/8);
         if (bytes_+retained>max_bytes_) clear();
-        if (max_bytes_>=retained) { operations_[key]=value; bytes_+=retained; }
+        if (max_bytes_>=retained) { operations_[key]={value,false}; bytes_+=retained; }
     }
     auto output=snapshot(value,b);
     if (output->stats.term_count>(size_t)b.max_terms && (a.operation=="expand" || a.inner_op=="expand"))
         throw std::length_error("max_terms");
-    return KernelBridge::replace_all(e,a.target,value);
+    return {value,key,checked};
+}
+
+void Session::certify(const NativeAction& a,const PendingOperation& operation) {
+    if (operation.checked) return;
+    double ignored=0;
+    AccumulateTime timing{CheckProfile::active?CheckProfile::active->seconds:ignored};
+    if (!KernelBridge::equal(a.target,operation.value)) {
+        clear();
+        throw std::logic_error("native local transformation failed exact equality");
+    }
+    auto found=operations_.find(operation.key);
+    if (found!=operations_.end() && found->second.value==operation.value) found->second.checked=true;
+}
+
+Expression Session::apply(const Expression& e,const NativeAction& a,const Limits& b) {
+    std::lock_guard lock(mutex_);
+    auto operation=prepare_operation(e,a,b);
+    certify(a,operation);
+    return KernelBridge::replace_all(e,a.target,operation.value);
 }
 
 NativeResult Session::search(const Expression& initial, const Limits& b, const std::string& measure, const std::string& strategy, const std::string& form) {
@@ -253,8 +266,10 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 deadline();
                 if (out.stats.actions_attempted>=b.max_actions) throw std::runtime_error("max_actions");
                 ++out.stats.actions_attempted;
-                Expression child; auto op_start=Time::now();
-                try { ScopedDeadline scope(std::max(1e-9,b.seconds-since(started))); child=apply(current.expr,action,b); }
+                Expression child; PendingOperation operation; auto op_start=Time::now();
+                try { ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
+                      operation=prepare_operation(current.expr,action,b);
+                      child=KernelBridge::replace_all(current.expr,action.target,operation.value); }
                 catch (const Error&) { ++out.stats.operation_failures; out.stats.pruning=true; account(op_start); continue; }
                 catch (const std::length_error&) { out.stats.pruning=true; account(op_start); continue; }
                 account(op_start);
@@ -265,7 +280,12 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 try { next=snapshot(child,b); }
                 catch (const std::length_error&) { out.stats.pruning=true; continue; }
                 if (next->stats.unique_nodes>origin->stats.unique_nodes*b.growth_factor) { out.stats.pruning=true; continue; }
-                ++out.stats.states_checked; // apply proved the local equality; rebuilding preserves it
+                {
+                    AccumulateTime call_timing{out.stats.apply_call_seconds};
+                    ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
+                    certify(action,operation);
+                }
+                ++out.stats.states_checked;
                 deadline();
                 visited[child]=current.depth+1;
                 out.stats.max_depth_reached=std::max(out.stats.max_depth_reached,current.depth+1);
@@ -354,8 +374,10 @@ NativeResult Session::mcts(const Expression& initial,const Limits& b,const std::
                 if (tree[index].cursor<tree[index].actions.size() && (children.empty() || tree[index].children.size()<widen)) {
                     if (out.stats.actions_attempted>=b.max_actions) throw std::runtime_error("max_actions");
                     auto action=tree[index].actions[tree[index].cursor++]; ++out.stats.actions_attempted;
-                    Expression child; auto t=Time::now();
-                    try { ScopedDeadline scope(std::max(1e-9,b.seconds-since(started))); child=apply(tree[index].value,action,b); }
+                    Expression child; PendingOperation operation; auto t=Time::now();
+                    try { ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
+                          operation=prepare_operation(tree[index].value,action,b);
+                          child=KernelBridge::replace_all(tree[index].value,action.target,operation.value); }
                     catch (const Error&) { account(t); ++out.stats.operation_failures; out.stats.pruning=true; break; }
                     catch (const std::length_error&) { account(t); out.stats.pruning=true; break; }
                     account(t);
@@ -365,6 +387,11 @@ NativeResult Session::mcts(const Expression& initial,const Limits& b,const std::
                     try { s=snapshot(child,b); }
                     catch (const std::length_error&) { out.stats.pruning=true; break; }
                     if (s->stats.unique_nodes>origin->stats.unique_nodes*b.growth_factor) { out.stats.pruning=true; break; }
+                    {
+                        AccumulateTime call_timing{out.stats.apply_call_seconds};
+                        ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
+                        certify(action,operation);
+                    }
                     ++out.stats.states_checked;
                     Tree node; node.value=child; node.cost=cost(s->stats,measure); node.depth=tree[index].depth+1;
                     out.stats.max_depth_reached=std::max(out.stats.max_depth_reached,node.depth);

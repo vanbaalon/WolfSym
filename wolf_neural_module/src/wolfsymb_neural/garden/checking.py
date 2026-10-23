@@ -44,9 +44,9 @@ class EndpointChecker:
         raise VerificationError("insufficient defined endpoint points")
 
 
-def evaluate_modular(expression, point, prime, budget):
+def evaluate_modular(expression, point, prime, budget, nodes=None):
     values = {}
-    for node in kernel.validate(expression,budget):
+    for node in kernel.validate(expression,budget) if nodes is None else nodes:
         if node.kind=="number":
             q=kernel.rational_value(node)
             values[node]=(q.numerator%prime)*pow(q.denominator%prime,-1,prime)%prime
@@ -67,14 +67,15 @@ def check_modular(before,after,edge_id,budget):
         return {"checker":"independent-modular/1","status":"not_sampled","points":0}
     primes=(2147483647,2147483629)
     variables=sorted(set(kernel.symbols(before))|set(kernel.symbols(after)),key=lambda s:(s.name,s.assumptions))
+    left_nodes,right_nodes=kernel.validate(before,budget),kernel.validate(after,budget)
     rng=random.Random(int(edge_id,16)); passed=0
     for prime in primes:
         count=0
         for _ in range(128):
             point={s:rng.randrange(1,prime) for s in variables}
             try:
-                left=evaluate_modular(before,point,prime,budget)
-                right=evaluate_modular(after,point,prime,budget)
+                left=evaluate_modular(before,point,prime,budget,left_nodes)
+                right=evaluate_modular(after,point,prime,budget,right_nodes)
             except ValueError: continue  # a denominator is zero modulo p
             if left!=right: raise VerificationError("modular garden edge disagrees")
             count+=1; passed+=1

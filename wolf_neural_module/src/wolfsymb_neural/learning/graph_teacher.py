@@ -37,7 +37,10 @@ def prepare(garden, output, *, train=128, validation=32, shape=None, seconds=350
         if config.get('seed_mode')!='coverage_v2':raise ValueError('owned larger synthetic seeds required')
         if store.db.execute("SELECT COUNT(*) FROM jobs WHERE status='running'").fetchone()[0]:
             raise ValueError('finish garden jobs before taking a training snapshot')
-        checked=audit(store)
+        def deadline():
+            if time.monotonic()-started>=seconds:raise ResourceLimit('graph audit job time limit')
+        with kernel.ws.time_limit(max(1e-9,seconds-(time.monotonic()-started))):
+            checked=audit(store,deadline=deadline,progress=lambda row:print(json.dumps(row),flush=True))
         families=list(store.db.execute('SELECT id,template,split FROM families ORDER BY id'))
         if any(split not in {'train','validation'} or REGISTRY[template]['split']!=split for _,template,split in families):
             raise ValueError('template leakage in garden')

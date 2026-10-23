@@ -106,7 +106,7 @@ python wolf_neural_module/scripts/rebuild_garden.py OUTPUT \
 python -m wolfsymb_neural.learning.graph_teacher GARDEN DATASET \
   --train 128 --validation 32 --seconds 3500
 MLX_ENABLE_TF32=0 python -m wolfsymb_neural.learning.training train \
-  --dataset DATASET --output CHECKPOINT --seed 0 --batch-size 8 --seconds 3500
+  DATASET CHECKPOINT --seed 0 --batch-size 8 --seconds 3500
 ```
 
 Keep completed data/checkpoints local, with source/version hashes in reports.
