@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
+#include <filesystem>
+#include <fstream>
 #include <functional>
 #include <thread>
 #include <map>
@@ -689,12 +691,123 @@ void compute_weight(State& S, int w) {
     }
 }
 
+// ---- disk cache: one text file per (level, weight), written once per machine.
+// Directory: $WOLFSYMB_CACHE_DIR, else ~/.cache/wolfsymb; WOLFSYMB_NO_CACHE disables it.
+// The format version changes whenever the basis choice or the relations change.
+constexpr const char* kCacheVersion = "zeta-v1";
+
+std::string cache_path(int level, int w) {
+    if (std::getenv("WOLFSYMB_NO_CACHE")) return "";
+    std::string dir;
+    if (const char* d = std::getenv("WOLFSYMB_CACHE_DIR")) dir = d;
+    else if (const char* h = std::getenv("HOME")) dir = std::string(h) + "/.cache/wolfsymb";
+    else return "";
+    std::error_code ec;
+    std::filesystem::create_directories(dir, ec);
+    if (ec) return "";
+    return dir + "/" + kCacheVersion + "-L" + std::to_string(level) + "-w" + std::to_string(w) + ".txt";
+}
+
+void write_word(std::ostream& o, const ZetaWord& w) {
+    o << w.size();
+    for (int x : w) o << ' ' << x;
+}
+
+ZetaWord read_word(std::istream& in) {
+    size_t n = 0;
+    in >> n;
+    ZetaWord w(n);
+    for (auto& x : w) in >> x;
+    return w;
+}
+
+void save_weight(const State& S, int w, size_t first_gen) {
+    std::string path = cache_path(S.level, w);
+    if (path.empty()) return;
+    std::string tmp = path + ".tmp" + std::to_string((unsigned long)std::hash<std::thread::id>()(std::this_thread::get_id()));
+    {
+        std::ofstream o(tmp);
+        if (!o) return;
+        o << kCacheVersion << ' ' << S.level << ' ' << w << ' ' << first_gen << '\n';
+        o << S.gens.size() - first_gen << '\n';
+        for (size_t g = first_gen; g < S.gens.size(); ++g) { write_word(o, S.gens[g]); o << '\n'; }
+        size_t count = 0;
+        for (auto& [word, terms] : S.red)
+            if ((int)eta_weight(word) == w) ++count;
+        o << count << '\n';
+        for (auto& [word, terms] : S.red) {
+            if ((int)eta_weight(word) != w) continue;
+            write_word(o, word);
+            o << ' ' << terms.size();
+            for (auto& t : terms) {
+                o << ' ' << t.coeff.rational_str(t.coeff.re()) << ' ' << t.gens.size();
+                for (int g : t.gens) o << ' ' << g;
+            }
+            o << '\n';
+        }
+        if (!o) return;
+    }
+    std::error_code ec;
+    std::filesystem::rename(tmp, path, ec);
+}
+
+bool load_weight(State& S, int w) {
+    std::string path = cache_path(S.level, w);
+    if (path.empty()) return false;
+    std::ifstream in(path);
+    if (!in) return false;
+    std::string version;
+    int level = 0, weight = 0;
+    size_t first_gen = 0, ng = 0, nr = 0;
+    in >> version >> level >> weight >> first_gen;
+    if (version != kCacheVersion || level != S.level || weight != w || first_gen != S.gens.size()) return false;
+    in >> ng;
+    std::vector<ZetaWord> gens;
+    for (size_t g = 0; g < ng; ++g) gens.push_back(read_word(in));
+    in >> nr;
+    std::map<ZetaWord, std::vector<ZetaTerm>> red;
+    for (size_t k = 0; k < nr && in; ++k) {
+        ZetaWord word = read_word(in);
+        size_t nt = 0;
+        in >> nt;
+        std::vector<ZetaTerm> terms(nt);
+        for (auto& t : terms) {
+            std::string c;
+            size_t m = 0;
+            in >> c >> m;
+            fmpq_t q, zero;
+            fmpq_init(q);
+            fmpq_init(zero);
+            bool bad = fmpq_set_str(q, c.c_str(), 10) != 0;
+            t.coeff = Num(q, zero);
+            fmpq_clear(q);
+            fmpq_clear(zero);
+            if (bad) return false;
+            t.gens.resize(m);
+            for (auto& g : t.gens) in >> g;
+        }
+        red.emplace(std::move(word), std::move(terms));
+    }
+    if (!in || red.size() != nr) return false;
+    for (auto& g : gens) S.gens.push_back(g);
+    for (auto& [word, terms] : red) S.red[word] = std::move(terms);
+    return true;
+}
+
 void ensure_weight(State& S, int w) {
     int cap = S.level > 1 ? kMaxEulerWeight : kMaxZetaWeight;
     if (w > cap)
         throw UnsupportedDomainError("zeta reduction: weight " + std::to_string(w) + " is above the supported maximum " +
                                      std::to_string(cap) + (S.level > 1 ? " for alternating sums" : ""));
-    while (S.done < w) compute_weight(S, ++S.done);
+    while (S.done < w) {
+        int next = S.done + 1;
+        size_t first_gen = S.gens.size();
+        if (next < 10 || !load_weight(S, next)) {  // small weights are faster to recompute
+            compute_weight(S, next);
+            if (next >= 10) save_weight(S, next, first_gen);
+        }
+        S.done = next;
+    }
 }
 
 }  // namespace

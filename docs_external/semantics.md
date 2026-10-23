@@ -188,7 +188,8 @@ Series print in FacetIR as terms in ascending powers of t followed by `O(t^end)`
   - **Elimination.**
     - Above about 1500 columns, an online sparse echelon form is used. Dual words share one column, and the double shuffle relations are generated lazily, only while the rank is short.
     - After the first prime, the remaining primes run in parallel.
-    - Timings: weight 13 about 1 s, 14 about 1.4 s, 15 about 10 s, 16 about 70 s (4 threads, cached once computed).
+    - Timings: weight 13 about 1 s, 14 about 1.4 s, 15 about 10 s, 16 about 70 s (4 threads).
+    - Weights 10 and above are cached on disk once computed, in `$WOLFSYMB_CACHE_DIR` or `~/.cache/wolfsymb`. `WOLFSYMB_NO_CACHE=1` disables the cache. A cached weight loads in about 0.1 s, and the files carry a format version.
   - **Certification.** Every reduction is verified exactly over ℚ against all the independent relations used. These relations are theorems and determine the reduction, so each reduction is proved.
   - **Basis.** It is the MZV Data Mine basis: ζ(2) (written π²/6, or `zeta(2)` with `even_basis="zeta"`), ζ(3), ζ(5), ζ(7), ζ(5,3), ζ(9), ζ(7,3), ζ(11), ζ(5,3,3), ζ(9,3), ζ(6,4,1,1), ζ(13), ζ(7,3,3) and ζ(5,5,3). Higher weights extend it by lowest depth, then odd entries.
   - **Completeness.** The number of basis elements is checked against Zagier's dimension at every weight. Every relation used is a theorem; only completeness rests on the dimension conjecture.
