@@ -93,7 +93,7 @@ value, operation-cost and stop heads. NumPy supplies inference; MLX supplies
 training. `inference` installs NumPy without MLX. Ordinary deterministic search
 imports neither learning backend.
 
-The current checkpoints are under `local/neural-ns-s-pilot-v4/seed-{0,1,2}/best`.
+The first one-step checkpoints are under `local/neural-ns-s-pilot-v4/seed-{0,1,2}/best`.
 These use **catalogue v1 and LeafCount only**, with 96-node / 32-action bounds.
 Unsupported inputs/goals, invalid checkpoints and non-finite scores fall back
 to B2 within the original remaining allowance. Explicit native neural requests
@@ -154,11 +154,41 @@ train/validation shards, excludes protected older test lineages, and opens no
 test shard. Historical reservation conflicts and the earlier data gates remain
 unresolved. Authored collections and downloaded notebooks were not used.
 All sixteen cold and sixteen resident comparisons tie B2; inference overhead
-still exceeds the proposed median 25% share. Multi-step garden supervision,
-subtree embedding caches, larger polynomial blocks, catalogue-v2 training and
-the common-denominator goal remain open. No independent generalization or
+exceeds the proposed median 25% share in that historical experiment. Its
+successor below adds multi-step supervision and catalogue-v2 training.
+Subtree embedding caches, polynomial blocks and common-denominator training
+remain open. No independent generalization or
 stronger-simplification claim is made. Antiderivatives remain a later task;
 the encoder already supports a designated variable without name embeddings.
+
+The [graph-supervised pilot](reports/graph_neural_pilot.json) uses
+`local/neural-graph-ns-s-v1/seed-{0,1,2}/best`. It trains the same architecture
+on 128 train / 32 validation decisions from a newly replayed 50-family garden:
+2,960 states, 71,315 edges and 150 separate B2/B3/B4 teacher traces. Seeds span
+112–919 leaves. These checkpoints support **catalogue v2 and LeafCount**, with
+256-node / 128-action bounds. Only unused node padding is removed from batches.
+
+```python
+policy = NeuralPolicy('wolf_neural_module/local/neural-graph-ns-s-v1/seed-0/best')
+result = simplify(kernel.parse('(x^2-1)/(x-1)'), strategy='neural',
+                  model=policy, backend='python',
+                  budget=Budget(seconds=1, catalogue='v2', max_candidates=2,
+                                max_subsets=8, max_depth=12))
+```
+
+The CLI exposes `--catalogue v2 --max-candidates 2 --max-subsets 8 --max-depth 12`
+for this configuration. [The campaign plan](docs/SIMPLIFIER_TRAINING_SPRINT.md)
+contains regeneration/training commands and the 2–4 week evaluation sequence.
+The [checkpoint receipt](reports/neural_campaign_checkpoint.json) binds code,
+binaries, ON/OFF regressions, sanitizers, resume and source hashes.
+
+All three graph models slightly beat uniform and operation-only validation
+predictors. The 72 resident equal-time pairs give **2 wins / 68 ties / 2 losses**
+against Python B2 at 0.1, 1 and 10 seconds. The family-clustered interval crosses
+zero. Median measured inference share is about 18%, but two of 96 golden
+rankings differ between NumPy and MLX despite score parity. **No model is
+promoted.** These are engineering validation diagnostics, with shared process/OS
+caches; frozen ablations, ranking stability and data-admission gates remain open.
 
 ## ProofGarden
 

@@ -2,9 +2,11 @@
 from datetime import datetime,timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
+import sys
 
 ROOT=Path(__file__).resolve().parents[2]
 MODULE=ROOT/'wolf_neural_module'
@@ -42,6 +44,13 @@ def main():
         links=subprocess.check_output(['otool','-L',str(binary)],text=True)
         assert 'flint' in links.lower() and not any(term in links.lower() for term in ('mlx','accelerate','libpython'))
         binaries[mode]={'sha256':sha(binary),'dynamic_flint':True,'ml_framework_linked':False,'links':links}
+        code="import sys; from wolfsymb_neural import kernel; assert 'numpy' not in sys.modules; assert not any(x=='mlx' or x.startswith('mlx.') for x in sys.modules); "
+        if mode=='on':
+            code+="n=kernel.ws._core.neural; assert n.version()=='0.1.6'; e=kernel.parse('x+1'); assert n.ping(e) is e; assert n.same_node(e,kernel.parse('x+1'))"
+        else:code+="assert not hasattr(kernel.ws._core,'neural')"
+        subprocess.run([sys.executable,'-c',code],check=True,capture_output=True,
+                       env={**os.environ,'PYTHONPATH':str(path.parent)+os.pathsep+str(MODULE/'src')})
+        binaries[mode]['isolated_import_and_optional_backends']=True
     native=BASE/'build-on/wolf_neural_module/cpp/wolfsymb_neural_tests'
     links=subprocess.check_output(['otool','-L',str(native)],text=True)
     assert not any(term in links.lower() for term in ('python','nanobind','mlx','accelerate'))

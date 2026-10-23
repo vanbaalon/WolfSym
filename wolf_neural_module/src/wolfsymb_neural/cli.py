@@ -22,6 +22,7 @@ def _expression_options(parser):
     parser.add_argument("--max-actions", type=int, default=256)
     parser.add_argument("--max-depth", type=int, default=6)
     parser.add_argument("--max-candidates", type=int, default=64)
+    parser.add_argument("--max-subsets", type=int, default=64)
     parser.add_argument("--max-terms", type=int, default=10_000)
     parser.add_argument("--json", action="store_true", help="emit the replayable result document")
     parser.add_argument("--output", type=Path, help="write a replayable result document")
@@ -262,7 +263,8 @@ def main(argv=None):
         expr = kernel.parse(args.expression, args.dialect)
         budget = Budget(seconds=args.seconds, max_states=args.max_states,
                         max_actions=args.max_actions, max_depth=args.max_depth,
-                        max_candidates=args.max_candidates, max_terms=args.max_terms, catalogue=args.catalogue)
+                        max_candidates=args.max_candidates, max_terms=args.max_terms, catalogue=args.catalogue,
+                        max_subsets=args.max_subsets)
         result = simplify(expr, goal=Goal(args.measure,args.required_form), budget=budget,
                           strategy=args.strategy,backend=args.backend,model=args.model)
         if args.json or args.output:

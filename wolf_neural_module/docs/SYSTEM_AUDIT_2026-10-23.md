@@ -8,6 +8,12 @@ scope: kernel at HEAD 6a7d43d (excluding wolf_neural_module); wolf_neural_module
 
 # WolfSymb kernel and neural module — implementation audit
 
+> Historical audit at the snapshot above. The module is now committed and
+> small models have been trained. See [current status](../reports/STATUS.md)
+> and [the campaign receipt](../reports/neural_campaign_checkpoint.json) for
+> subsequent fixes, experiments and failed/open gates; the original findings
+> below remain an audit record.
+
 **Method.**
 - Three independent read-only reviews: kernel code and tests; kernel benchmark evidence; neural module.
 - No builds and no full test runs, because the kernel is being developed concurrently.
