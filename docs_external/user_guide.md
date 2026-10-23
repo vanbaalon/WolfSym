@@ -87,11 +87,12 @@ u = symbol("u")
 E = EtaAlgebra(u)
 E.canonical(eta(u, 2) * eta(u, 3))       # eta(u, 2, 3) + eta(u, 3, 2) + eta(u, 5)
 E.canonical(eta(u + I, 2, 1))            # integer shifts removed
-E.Sigma(u**2 * eta(u, 3))                # inverse of F(u) - F(u + I), closed form
+E.Sigma(u**2 * eta(u, 3))                # inverts F(u + I) - F(u) (convention="C1": F(u) - F(u + I))
 E.large_u(eta(u, 2, 1), order=20)        # asymptotic series in 1/u
 E.small_u(eta(u, 3, 2), order=4)         # Laurent series with zeta(3), zeta(3, 2), ...
 eta(I, 3, 2)                             # -I*zeta(3, 2)
 evaluate(zeta(5, 3), backend="arb", digits=50)
+zeta_reduce(zeta(3, 5))                  # zeta(3)*zeta(5) - pi^8/9450 - zeta(5, 3)  (Data Mine basis)
 ```
 
 ## Numerics and code generation

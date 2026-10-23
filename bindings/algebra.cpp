@@ -16,6 +16,7 @@
 #include "linear/solve.hpp"
 #include "codegen/codegen.hpp"
 #include "eta/eta.hpp"
+#include "mzv/reduce.hpp"
 #include "poly/modular.hpp"
 #include "series/series.hpp"
 
@@ -385,4 +386,9 @@ void bind_algebra(nb::module_& m) {
     m.def("eta_value_at_lattice", [](const std::vector<int>& w, long n, Context* ctx) {
         return eta_value_at_lattice(ctx, w, n);
     });
+
+    // ---------------------------------------------------------------- MZV reduction
+    m.def("zeta_reduce", &zeta_reduce, nb::arg("e"), nb::arg("even_basis") = "pi", Release());
+    m.def("zeta_generators", [](int w) { return zeta_generators(w); }, Release());
+    m.def("zeta_dimension", &zeta_dimension);
 }

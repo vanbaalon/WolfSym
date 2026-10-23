@@ -144,6 +144,8 @@ from .api import (
     together,
     zeta,
     eta,
+    zeta_reduce,
+    zeta_basis,
 )
 from .eta import EtaAlgebra
 from .api import eta  # the function, not the submodule wolfsymb.eta

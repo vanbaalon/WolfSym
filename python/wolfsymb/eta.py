@@ -1,6 +1,7 @@
 """η-functions for weak-coupling QSC perturbation theory (ETA-1).
 
-Working convention C1 (to be pinned against the Mathematica prototype):
+The eta functions (ETA-1 working convention C1, the same as the QSC prototype
+package QSCWeakCoupling2.m):
 
     eta(u, s1, ..., sk) = sum_{n1 > n2 > ... > nk >= 0} prod_j (u + i n_j)^(-s_j),   eta(u) = 1,
 
@@ -12,7 +13,7 @@ eta(I, w) = I^(-|w|) zeta(w), with zeta(s1, ..., sk) the multiple zeta value.
 >>> u = symbol("u")
 >>> E = EtaAlgebra(u)
 >>> E.canonical(eta(u, 2) * eta(u, 3))      # quasi-shuffle
->>> E.Sigma(eta(u + I, 2) / u**3)           # eta(u, 2, 3)
+>>> E.Sigma(eta(u + I, 2) / u**3)           # -eta(u, 2, 3): Sigma inverts F(u + I) - F(u)
 >>> E.large_u(eta(u, 2), order=5)           # -I/u + 1/(2u^2) + ...
 >>> E.small_u(eta(u, 2), order=1)           # u^-2 - zeta(2) - 2 I zeta(3) u
 
@@ -20,9 +21,10 @@ Elements are ordinary expressions; ``canonical`` reduces integer shifts to one
 base point per class (Re c + i frac(Im c)), linearises products within a class
 and puts every coefficient in canonical rational form.
 
-Declared conventions:
-  * Σ[F](u) - Σ[F](u + i) = F(u); the zero-mode is fixed by requiring that the
-    purely rational part of the result has no constant term at u = oo.
+Declared conventions (``CONVENTIONS``):
+  * Σ inverts F(u + i) - F(u) (default "QSCWeakCoupling", as in the prototype) or
+    F(u) - F(u + i) ("C1"); the zero-mode is fixed by requiring that the purely
+    rational part of the result has no constant term at u = oo.
   * Words starting with 1 diverge. They are formal symbols obeying the shift
     relation, the derivative and the quasi-shuffle product (the regularisation
     that drops log N, so eta(u, 1) = I psi(-I u)). Their large-u expansions and
@@ -39,13 +41,22 @@ from ._core import Expr
 
 __all__ = ["EtaAlgebra", "eta", "zeta", "stuffle"]
 
-CONVENTIONS = {
+# Conventions by name. "QSCWeakCoupling" (the default) is that of the weak-coupling
+# QSC package QSCWeakCoupling2.m used for Konishi and the quark-antiquark potential
+# (Gromov et al.): the same eta functions as ETA-1's working convention C1, with
+# Sigma inverting F(u + I) - F(u). "C1" inverts F(u) - F(u + I) instead.
+_COMMON = {
     "definition": "eta(u, s1..sk) = sum_{n1>...>nk>=0} prod (u + I n_j)^(-s_j)",
     "index_order": "s1 outermost (largest summation index)",
     "step": "I",
-    "sigma": "Sigma[F](u) - Sigma[F](u + I) = F(u); rational part without constant term at u = oo",
     "regularisation": "words starting with 1 are formal (log N dropped: eta(u, 1) = I psi(-I u))",
     "zeta": "zeta(s1..sk) = sum_{n1>...>nk>=1} prod n_j^(-s_j)",
+}
+CONVENTIONS = {
+    "QSCWeakCoupling": dict(_COMMON, sigma="Sigma[F](u + I) - Sigma[F](u) = F(u); Sigma[u^-s] = -eta(u, s); "
+                                           "rational part without constant term at u = oo"),
+    "C1": dict(_COMMON, sigma="Sigma[F](u) - Sigma[F](u + I) = F(u); Sigma[u^-s] = eta(u, s); "
+                              "rational part without constant term at u = oo"),
 }
 
 
@@ -58,13 +69,14 @@ class EtaAlgebra:
     """Canonical forms, shifts, products, derivatives, Σ and expansions of
     expressions built from rational functions of ``u`` and eta(u + c, s...)."""
 
-    def __init__(self, u: Expr, step=None, convention: str = "C1"):
+    def __init__(self, u: Expr, step=None, convention: str = "QSCWeakCoupling"):
         if step is not None and step != I:
             raise NotImplementedError("only the step I is implemented")
-        if convention not in ("C1", "working"):
+        if convention not in CONVENTIONS:
             raise NotImplementedError(f"unknown convention {convention!r}; see wolfsymb.eta.CONVENTIONS")
         self.u = u
-        self.conventions = dict(CONVENTIONS)
+        self.convention = convention
+        self.conventions = dict(CONVENTIONS[convention])
         self._core = _core.EtaAlgebra(u)
 
     def eta(self, *s):
@@ -88,8 +100,11 @@ class EtaAlgebra:
         return self._core.diff(self._e(f))
 
     def Sigma(self, f) -> Expr:
-        """Σ[F]: Σ[F](u) - Σ[F](u + I) = F(u) (zero-mode convention above)."""
-        return self._core.sigma(self._e(f))
+        """Σ[F] under the algebra's convention: Σ[F](u + I) - Σ[F](u) = F(u) for
+        "QSCWeakCoupling", Σ[F](u) - Σ[F](u + I) = F(u) for "C1"; the purely
+        rational part of the result has no constant term at u = oo."""
+        s = self._core.sigma(self._e(f))
+        return s if self.convention == "C1" else -s
 
     sigma = Sigma
 

@@ -11,7 +11,8 @@ from wolfsymb.eta import EtaAlgebra, stuffle
 
 u = ws.symbol("u")
 I = ws.I
-E = EtaAlgebra(u)
+E = EtaAlgebra(u, convention="C1")  # ETA-SYN §4.1 goals are written in C1
+EQ = EtaAlgebra(u)                  # the prototype convention (QSCWeakCoupling2.m)
 p = ws.parse
 eta = ws.eta
 mp.mp.dps = 50
@@ -112,6 +113,15 @@ def test_sigma_inverts_difference(f):
     F = p(f)
     S = E.Sigma(F)
     assert E.canonical(S - E.shift(S, I) - F) == 0
+
+
+def test_prototype_sigma_convention():
+    # QSCWeakCoupling2.m: Sigma[eta[{1},{2}][u + I]/u^3] = -eta[{1,1},{2,3}][u], Sigma[c] = -I c u
+    assert EQ.Sigma(p("eta(u + I, 2)/u^3")) == -eta(u, 2, 3)
+    assert EQ.Sigma(p("3")) == -3 * I * u
+    F = p("u^2*eta(u, 3, 1)")
+    S = EQ.Sigma(F)
+    assert EQ.canonical(EQ.shift(S, I) - S - F) == 0
 
 
 def test_sigma_zero_mode_convention():

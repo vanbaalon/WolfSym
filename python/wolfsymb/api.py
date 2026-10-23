@@ -176,6 +176,21 @@ def zeta(*s):
     return _core.function("mzv", -1, args[0].context)(*args)
 
 
+def zeta_reduce(e, even_basis: str = "pi") -> Expr:
+    """Reduce every multiple zeta value in e to the basis (FacetIR zetaReduce).
+
+    Uses all double shuffle relations, Hoffman's relation and duality, weight by
+    weight (up to weight 14); the result is a polynomial in pi^2 (or zeta(2) with
+    even_basis="zeta") and the irreducibles zeta(3), zeta(5), zeta(5, 3), ...
+    """
+    return _core.zeta_reduce(_as_expr(e), even_basis)
+
+
+def zeta_basis(weight: int) -> list:
+    """The irreducible MZVs (as index tuples) of weight <= `weight` used by zeta_reduce."""
+    return [tuple(w) for w in _core.zeta_generators(weight)]
+
+
 def eta(x, *s):
     """eta(u, s1, ..., sk): the eta function sum_{n1 > ... > nk >= 0} prod_j (u + i n_j)^(-s_j)
     (ETA-1, working convention C1); eta(u) = 1. See wolfsymb.eta for the algebra."""
