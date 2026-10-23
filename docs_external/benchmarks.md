@@ -87,6 +87,34 @@ A dash means the system has no equivalent operation.
 
 Median speedup over Mathematica, 40 tasks: **12.6x** (gate: >= 10x; passed).
 
+## Harmonic polylogarithms: WolfSymb against HPL 2.0
+
+D. Maître's HPL 2.0 package, the version used in the QSC projects, with its MZV tables through weight 8, ran in Mathematica 15. WolfSymb used `wolfsymb.polylog`, which gives certified balls.
+
+- Both sides run the same tasks, generated from `tests/benchmarks/bench_hpl.py`.
+- Each repetition uses a slightly different rational argument, so that neither side can answer from a memo of the previous run. The best of three is reported.
+- **Every value agrees** to the requested precision: to 10⁻⁵³ at 50 digits and to 10⁻⁵⁰³ at 500 digits, including complex x and x = 3 on the cut (x + i0, Maître's default). The order-30 series coefficient is identical.
+
+| Task | WolfSymb | HPL 2.0 (Mathematica 15) | Speedup |
+|---|---:|---:|---:|
+| H(1,0,-1,1; x), x = 0.3, 16 digits | 0.027 ms | 0.955 ms | 35.5x |
+| H(1,0,-1,1; x), x = 0.3, 50 digits | 0.053 ms | 1.999 ms | 38.0x |
+| H(1,-1,0,1,0,1; x), x = 0.3, 50 digits | 0.067 ms | 2.446 ms | 36.5x |
+| H(1,-1,0,1,0,1; x), x = 0.3 + 0.4 i, 30 digits | 0.194 ms | 3.675 ms | 19.0x |
+| H(1,-1,0,1,0,1; x), x = 3 (+ i0), 30 digits | 2.411 ms | 332.339 ms | 137.9x |
+| H(1,0,0,1,-1,0,1,1; x), x = 1/2, 30 digits | 0.094 ms | 3.018 ms | 32.2x |
+| H(0,0,1,0,1; x), x = 1/2, 500 digits | 1.731 ms | 36.339 ms | 21.0x |
+| all 729 weight-6 HPLs at x = 0.3, 20 digits | 5.204 ms | 2.07 s | 397.5x |
+| exact values at x = 1, all 64 convergent weight-8 {0,1} words | 2.420 ms | 5.817 ms | 2.4x |
+| series of H(1,0,-1,1,1; x) at x = 0 to order 30 | 0.461 ms | 14.815 ms | 32.1x |
+
+Reproduce:
+
+1. `python -m tests.benchmarks.bench_hpl wl`
+2. Run `bench_hpl.wl` in a kernel with HPL loaded.
+3. `python -m tests.benchmarks.bench_hpl run`
+4. `python -m tests.benchmarks.bench_hpl report`
+
 ## Notes
 
 - **Slower than Mathematica:**
