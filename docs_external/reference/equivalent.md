@@ -11,10 +11,10 @@
 ## Details
 
 - The ladder: (1) L0 equality; (2) the canonical rational form of a − b over Q(i), when a − b is rational in its symbols; (3) the canonical rational form with non-rational atoms (calls, radicals, symbolic powers) treated as independent indeterminates. A zero form proves equality.
-- `False` is returned only with an exact rational witness point where both sides are defined and differ (`witness` maps symbol names to integers); points are drawn from a deterministic pseudo-random sequence.
+- `False` is returned only with a witness: an integer point where both sides are defined and either become different exact numbers or have a difference whose ball (arb) excludes zero, which is a proof (`witness` maps symbol names to integers; points come from a deterministic pseudo-random sequence).
 - Otherwise the answer is `Unknown` — never a guess. In particular, identities between atoms (`sin^2 + cos^2 = 1`) give `Unknown`, never a wrong `False`.
 - `trust` is `"exact"` for decided answers (proved by the kernel's exact arithmetic; a separate trusted checker does not exist yet) and `"none"` for `Unknown`.
-- `budget=Budget(seconds=s)` bounds the time (raises `TimeBudgetExceeded`). Numerical evaluation is never used to decide.
+- `budget=Budget(seconds=s)` bounds the time (raises `TimeBudgetExceeded`). Numerical evaluation never decides `True`; it decides `False` only through a ball that excludes zero.
 - Mathematica: `PossibleZeroQ[a - b]` or `Simplify[a == b]`, but with three explicit outcomes.
 
 ## Examples
@@ -33,6 +33,13 @@ equivalent((x + 1)**2, x**2 + 1)
 ```
 ```text
 = False
+```
+
+```python
+equivalent(x + 1, x + 2), equivalent(sin(x) + 1, sin(x))
+```
+```text
+= (False, False)
 ```
 
 ```python
@@ -116,14 +123,14 @@ bool(equivalent(sin(x)**2 + cos(x)**2, 1))
 ! TypeError: Unknown has no truth value; test with `is True` / `is Unknown`
 ```
 
-The difference is exactly 1, but the witness search needs both sides to become numbers at a rational point (sin(-5) does not), so the answer stays Unknown:
+Principal branches matter: sqrt(x^2) is not x (refuted at a negative point):
 
 
 ```python
-equivalent(sin(x) + 1, sin(x), evidence=True)['value']
+equivalent(sqrt(x**2), x, evidence=True)
 ```
 ```text
-= False
+= {'value': False, 'trust': 'exact', 'witness': {'x': -5}, 'method': 'witness (ball arithmetic)'}
 ```
 
 ## Algorithms and credits

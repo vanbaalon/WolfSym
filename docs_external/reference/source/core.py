@@ -1030,20 +1030,21 @@ ENTRIES = [
               "The ladder: (1) L0 equality; (2) the canonical rational form of a − b over Q(i), when a − b is "
               "rational in its symbols; (3) the canonical rational form with non-rational atoms (calls, radicals, "
               "symbolic powers) treated as independent indeterminates. A zero form proves equality.",
-              "`False` is returned only with an exact rational witness point where both sides are defined and "
-              "differ (`witness` maps symbol names to integers); points are drawn from a deterministic "
-              "pseudo-random sequence.",
+              "`False` is returned only with a witness: an integer point where both sides are defined and either "
+              "become different exact numbers or have a difference whose ball (arb) excludes zero, which is a proof "
+              "(`witness` maps symbol names to integers; points come from a deterministic pseudo-random sequence).",
               "Otherwise the answer is `Unknown` — never a guess. In particular, identities between atoms "
               "(`sin^2 + cos^2 = 1`) give `Unknown`, never a wrong `False`.",
               "`trust` is `\"exact\"` for decided answers (proved by the kernel's exact arithmetic; a separate "
               "trusted checker does not exist yet) and `\"none\"` for `Unknown`.",
-              "`budget=Budget(seconds=s)` bounds the time (raises `TimeBudgetExceeded`). Numerical evaluation is "
-              "never used to decide.",
+              "`budget=Budget(seconds=s)` bounds the time (raises `TimeBudgetExceeded`). Numerical evaluation never "
+              "decides `True`; it decides `False` only through a ball that excludes zero.",
               "Mathematica: `PossibleZeroQ[a - b]` or `Simplify[a == b]`, but with three explicit outcomes.",
           ],
           setup=SETUP,
           examples={
               "Basic examples": ["equivalent((x + 1)**2, x**2 + 2*x + 1)", "equivalent((x + 1)**2, x**2 + 1)",
+                                 "equivalent(x + 1, x + 2), equivalent(sin(x) + 1, sin(x))",
                                  "equivalent(sin(x)**2 + cos(x)**2, 1)"],
               "Options": ["equivalent((x + 1)**2, x**2 + 1, evidence=True)",
                           "equivalent(1/(x - 1) - 1/(x + 1), 2/(x**2 - 1), evidence=True)['method']"],
@@ -1053,8 +1054,8 @@ ENTRIES = [
                                "r = equivalent(sin(x)**2 + cos(x)**2, 1)\n'proved' if r is True else 'refuted' if r is False else 'undecided'"],
               "Properties and relations": ["# == is structural only:", "(x + 1)**2 == x**2 + 2*x + 1"],
               "Possible issues": ["# raises\nbool(equivalent(sin(x)**2 + cos(x)**2, 1))",
-                                  "# The difference is exactly 1, but the witness search needs both sides to become numbers at a rational point (sin(-5) does not), so the answer stays Unknown:",
-                                  "equivalent(sin(x) + 1, sin(x), evidence=True)['value']"],
+                                  "# Principal branches matter: sqrt(x^2) is not x (refuted at a negative point):",
+                                  "equivalent(sqrt(x**2), x, evidence=True)"],
           },
           algorithms="""
 - Canonical rational form over Q(i) (see `together`): multivariate polynomial arithmetic and gcds in
