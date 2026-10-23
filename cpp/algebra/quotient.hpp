@@ -26,6 +26,11 @@ public:
     // generators (parameters may appear in denominators). The first
     // generator is the most significant in the monomial order.
     QuotientRing(std::vector<Expr> generators, std::vector<Expr> relations, MonomialOrder order = MonomialOrder::Lex);
+    // With a Groebner basis computed elsewhere (msolve, Singular): it is made
+    // minimal and interreduced, and every relation must reduce to zero
+    // modulo it; that it generates no more than the relations is trusted.
+    QuotientRing(std::vector<Expr> generators, std::vector<Expr> relations, std::vector<Expr> trusted_basis,
+                 MonomialOrder order);
 
     const std::vector<Expr>& generators() const { return gens_; }
     const std::vector<Expr>& relations() const { return relations_; }

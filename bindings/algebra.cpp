@@ -101,6 +101,13 @@ void bind_algebra(nb::module_& m) {
                  new (self) QuotientRing(std::move(gens), std::move(rels), o);
              },
              nb::arg("generators"), nb::arg("relations"), nb::arg("order") = "lex")
+        .def_static("from_basis",
+                    [](std::vector<Expr> gens, std::vector<Expr> rels, std::vector<Expr> basis, const std::string& order) {
+                        MonomialOrder o = monomial_order_from_name(order);
+                        nb::gil_scoped_release release;
+                        return new QuotientRing(std::move(gens), std::move(rels), std::move(basis), o);
+                    },
+                    nb::rv_policy::take_ownership)
         .def_prop_ro("generators", &QuotientRing::generators)
         .def_prop_ro("relations", &QuotientRing::relations)
         .def_prop_ro("basis", &QuotientRing::basis)

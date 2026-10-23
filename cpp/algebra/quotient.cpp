@@ -294,55 +294,61 @@ GB make_gb(Work& w, const MP& p) {
 
 // Reduced Groebner basis over K (Buchberger with the product and chain
 // criteria, normal selection strategy).
-std::vector<GB> groebner(Work& w, std::vector<MP> input) {
+std::vector<GB> groebner(Work& w, std::vector<MP> input, bool trusted = false) {
     std::vector<GB> G;
     for (MP& p : input) {
+        if (trusted) {  // an externally computed basis: keep the elements as they are
+            if (!p.is_zero()) G.push_back(make_gb(w, w.primitive(p)));
+            continue;
+        }
         auto [r, d] = normal_form(w, p, G);
         (void)d;
         if (r.is_zero()) continue;
         G.push_back(make_gb(w, w.primitive(r)));
     }
-    // Pairs (i, j) still to process.
-    std::set<std::pair<size_t, size_t>> pairs;
-    for (size_t i = 0; i < G.size(); ++i)
-        for (size_t j = i + 1; j < G.size(); ++j) pairs.insert({i, j});
-    std::vector<bool> alive(G.size(), true);
-    auto pair_lcm = [&](const std::pair<size_t, size_t>& pr) { return lcm_exps(G[pr.first].lm, G[pr.second].lm); };
-    while (!pairs.empty()) {
-        check_deadline();
-        // Normal strategy: the pair with the smallest lcm.
-        auto best = pairs.begin();
-        Exps bl = pair_lcm(*best);
-        for (auto it = std::next(pairs.begin()); it != pairs.end(); ++it) {
-            Exps l = pair_lcm(*it);
-            if (w.cmp(l, bl) < 0) { best = it; bl = l; }
+    if (!trusted) {
+        // Pairs (i, j) still to process.
+        std::set<std::pair<size_t, size_t>> pairs;
+        for (size_t i = 0; i < G.size(); ++i)
+            for (size_t j = i + 1; j < G.size(); ++j) pairs.insert({i, j});
+        std::vector<bool> alive(G.size(), true);
+        auto pair_lcm = [&](const std::pair<size_t, size_t>& pr) { return lcm_exps(G[pr.first].lm, G[pr.second].lm); };
+        while (!pairs.empty()) {
+            check_deadline();
+            // Normal strategy: the pair with the smallest lcm.
+            auto best = pairs.begin();
+            Exps bl = pair_lcm(*best);
+            for (auto it = std::next(pairs.begin()); it != pairs.end(); ++it) {
+                Exps l = pair_lcm(*it);
+                if (w.cmp(l, bl) < 0) { best = it; bl = l; }
+            }
+            auto [i, j] = *best;
+            pairs.erase(best);
+            const GB &gi = G[i], &gj = G[j];
+            Exps l = bl;
+            // Product criterion: coprime leading monomials reduce to zero.
+            bool coprime = true;
+            for (size_t k = 0; k < w.ng(); ++k)
+                if (gi.lm[k] && gj.lm[k]) { coprime = false; break; }
+            if (coprime) continue;
+            // Chain criterion: some g_k with lm(g_k) | lcm whose pairs with i and j are done.
+            bool chain = false;
+            for (size_t k = 0; k < G.size() && !chain; ++k) {
+                if (k == i || k == j || !divides(G[k].lm, l, w.ng())) continue;
+                auto key = [](size_t a, size_t b) { return std::make_pair(std::min(a, b), std::max(a, b)); };
+                if (!pairs.count(key(i, k)) && !pairs.count(key(j, k))) chain = true;
+            }
+            if (chain) continue;
+            MP f = w.gcd(gi.lc, gj.lc);
+            MP ai = gj.lc.exact_div(f), aj = gi.lc.exact_div(f);
+            MP spoly = w.s().reduce(ai * w.mono(sub_exps(l, gi.lm)) * gi.poly - aj * w.mono(sub_exps(l, gj.lm)) * gj.poly);
+            auto [r, d] = normal_form(w, spoly, G);
+            (void)d;
+            if (r.is_zero()) continue;
+            G.push_back(make_gb(w, w.primitive(r)));
+            alive.push_back(true);
+            for (size_t k = 0; k + 1 < G.size(); ++k) pairs.insert({k, G.size() - 1});
         }
-        auto [i, j] = *best;
-        pairs.erase(best);
-        const GB &gi = G[i], &gj = G[j];
-        Exps l = bl;
-        // Product criterion: coprime leading monomials reduce to zero.
-        bool coprime = true;
-        for (size_t k = 0; k < w.ng(); ++k)
-            if (gi.lm[k] && gj.lm[k]) { coprime = false; break; }
-        if (coprime) continue;
-        // Chain criterion: some g_k with lm(g_k) | lcm whose pairs with i and j are done.
-        bool chain = false;
-        for (size_t k = 0; k < G.size() && !chain; ++k) {
-            if (k == i || k == j || !divides(G[k].lm, l, w.ng())) continue;
-            auto key = [](size_t a, size_t b) { return std::make_pair(std::min(a, b), std::max(a, b)); };
-            if (!pairs.count(key(i, k)) && !pairs.count(key(j, k))) chain = true;
-        }
-        if (chain) continue;
-        MP f = w.gcd(gi.lc, gj.lc);
-        MP ai = gj.lc.exact_div(f), aj = gi.lc.exact_div(f);
-        MP spoly = w.s().reduce(ai * w.mono(sub_exps(l, gi.lm)) * gi.poly - aj * w.mono(sub_exps(l, gj.lm)) * gj.poly);
-        auto [r, d] = normal_form(w, spoly, G);
-        (void)d;
-        if (r.is_zero()) continue;
-        G.push_back(make_gb(w, w.primitive(r)));
-        alive.push_back(true);
-        for (size_t k = 0; k + 1 < G.size(); ++k) pairs.insert({k, G.size() - 1});
     }
     // Minimal basis: drop elements whose leading monomial is divisible by another's.
     std::vector<GB> minimal;
@@ -474,6 +480,10 @@ Expr fresh_symbol(Context* ctx, const std::string& stem, const std::vector<Expr>
 // ---------------------------------------------------------------- QuotientRing
 
 QuotientRing::QuotientRing(std::vector<Expr> generators, std::vector<Expr> relations, MonomialOrder order)
+    : QuotientRing(std::move(generators), std::move(relations), {}, order) {}
+
+QuotientRing::QuotientRing(std::vector<Expr> generators, std::vector<Expr> relations, std::vector<Expr> trusted_basis,
+                           MonomialOrder order)
     : gens_(std::move(generators)), relations_(std::move(relations)), order_(order) {
     if (gens_.empty()) throw UnsupportedDomainError("quotient ring: no generators");
     ExprSet seen;
@@ -481,10 +491,21 @@ QuotientRing::QuotientRing(std::vector<Expr> generators, std::vector<Expr> relat
         if (g.kind() != Kind::Symbol) throw UnsupportedDomainError("quotient ring: generators must be symbols");
         if (!seen.insert(g).second) throw UnsupportedDomainError("quotient ring: repeated generator");
     }
-    Work w(gens_, order_, relations_);
+    bool trusted = !trusted_basis.empty();
+    std::vector<Expr> all = relations_;
+    all.insert(all.end(), trusted_basis.begin(), trusted_basis.end());
+    Work w(gens_, order_, all);
     std::vector<MP> polys;
-    for (const Expr& r : relations_) polys.push_back(w.poly(r));
-    std::vector<GB> G = groebner(w, std::move(polys));
+    for (const Expr& r : trusted ? trusted_basis : relations_) polys.push_back(w.poly(r));
+    std::vector<GB> G = groebner(w, std::move(polys), trusted);
+    if (trusted) {
+        // The relations must lie in the ideal of the external basis.
+        for (const Expr& r : relations_) {
+            auto [rem, d] = normal_form(w, w.poly(r), G);
+            (void)d;
+            if (!rem.is_zero()) throw UnsupportedDomainError("quotient ring: the external basis does not contain a relation");
+        }
+    }
     elimination_ = true;
     for (const GB& g : G) {
         basis_.push_back(w.to_expr(g.poly));

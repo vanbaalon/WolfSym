@@ -51,7 +51,7 @@ class QuotientRing:
     identical.
     """
 
-    def __init__(self, generators, relations, order: str = "lex", base=None):
+    def __init__(self, generators, relations, order: str = "lex", base=None, backend: str = "auto"):
         self.gens = tuple(_sym(g) for g in generators)
         self.base = tuple(_sym(b) for b in (base or ()))
         names = {str(s): s for s in self.gens + self.base}
@@ -62,7 +62,39 @@ class QuotientRing:
                 extra = [s for s in _core.free_symbols(r) if s not in allowed]
                 if extra:
                     raise ValueError(f"relation {r} uses symbols outside generators and base: {extra}")
-        self._ring = _core.QuotientRing(list(self.gens), rels, order)
+        self.backend = self._choose_backend(backend, rels, order)
+        if self.backend == "buchberger":
+            self._ring = _core.QuotientRing(list(self.gens), rels, order)
+        else:
+            from . import external
+            if self.backend == "msolve":
+                basis = external.msolve_basis(self.gens, rels)
+            else:
+                basis = external.singular_basis(self.gens, rels, order)
+            self._ring = _core.QuotientRing.from_basis(list(self.gens), rels, basis, order)
+
+    def _choose_backend(self, backend, rels, order):
+        """auto: the built-in Buchberger for small systems; msolve (rational
+        coefficients, degrevlex) or Singular for five or more generators."""
+        from . import external
+        has_i = any("I" in _core.to_text(r, "surface") for r in rels)
+        params = set()
+        for r in rels:
+            params |= set(_core.free_symbols(r))
+        params -= set(self.gens)
+        msolve_ok = not has_i and not params and order == "degrevlex" and external.available("msolve")
+        singular_ok = not has_i and external.available("Singular")
+        if backend == "auto":
+            if len(self.gens) < 5:
+                return "buchberger"
+            return "msolve" if msolve_ok else "singular" if singular_ok else "buchberger"
+        if backend == "msolve" and not msolve_ok:
+            raise ValueError("msolve needs rational coefficients, no parameters, degrevlex order and the msolve binary")
+        if backend == "singular" and not singular_ok:
+            raise ValueError("Singular needs real coefficients and the Singular binary")
+        if backend not in ("buchberger", "msolve", "singular"):
+            raise ValueError(f"unknown backend {backend!r}")
+        return backend
 
     @property
     def basis(self) -> list[Expr]:
@@ -135,7 +167,7 @@ class QuotientRing:
         return f"QuotientRing({list(self.gens)}, {self.basis}, order={self.order!r})"
 
 
-def quotient_ring(generators, relations, base=None, order: str = "lex") -> QuotientRing:
+def quotient_ring(generators, relations, base=None, order: str = "lex", backend: str = "auto") -> QuotientRing:
     """Commutative quotient ring K[generators]/(relations), K = Q(i)(parameters).
 
     >>> xp, xm, u, g = symbols("xp xm u g")
@@ -143,7 +175,7 @@ def quotient_ring(generators, relations, base=None, order: str = "lex") -> Quoti
     >>> R.reduce(xp + 1/xp)
     (u + I/2) / g
     """
-    return QuotientRing(generators, relations, order=order, base=base)
+    return QuotientRing(generators, relations, order=order, base=base, backend=backend)
 
 
 # --------------------------------------------------------------------- noncommutative algebras

@@ -165,3 +165,22 @@ def test_weighted_series():
     assert ws.expand(s.part(3) - g**2 / u**2) == 0
     e = ws.series_weighted(ws.exp(x + y), {x: 1, y: 2}, 2)
     assert ws.expand(e.truncate() - (1 + x + y + x**2 / 2)) == 0
+
+
+def test_external_groebner_backends():
+    from wolfsymb import external
+    x, y, z, t = ws.symbols("x y z t")
+    c4 = [x + y + z + t, x * y + y * z + z * t + t * x, x * y * z + y * z * t + z * t * x + t * x * y, x * y * z * t - 1]
+    ref = ws.quotient_ring([x, y, z, t], c4, order="degrevlex", backend="buchberger")
+    for backend in ("msolve", "singular"):
+        if not external.available("msolve" if backend == "msolve" else "Singular"):
+            continue
+        R = ws.quotient_ring([x, y, z, t], c4, order="degrevlex", backend=backend)
+        assert R.backend == backend
+        assert sorted(map(str, R.basis)) == sorted(map(str, ref.basis))
+    if external.available("Singular"):
+        u, g = ws.symbols("u g")
+        rels = [g * x**2 - (u + 1) * x + g, g * y**2 - (u - 1) * y + g]
+        assert ws.quotient_ring([x, y], rels, backend="singular").basis == ws.quotient_ring([x, y], rels).basis
+    with pytest.raises(ValueError):
+        ws.quotient_ring([x], [x**2 + ws.I], backend="msolve")
