@@ -183,6 +183,12 @@ WolfSymb has no syntax of its own. Text is **FacetIR** ([github.com/vanbaalon/fa
 
 Operation heads such as `Expand[...]` are rejected.
 
+### Interchange with SymPy and FORM
+
+- `to_sympy(e)` and `from_sympy(s)` convert numbers, symbols, constants, sums, products and powers, the built-in functions (`Gamma` ↔ `gamma`, `stieltjesGamma` ↔ `stieltjes`, …), user functions, and derivatives (as `Subs(Derivative(…))` at non-symbol arguments).
+- `from_sympy` rejects floats. SymPy evaluates on construction, so a round trip can change the form but never the value.
+- `to_form(e)` writes a FORM program (`Symbols`, `CFunctions`, `Local F = …;`, `Print;`). `from_form(text)` reads FORM output, mapping `i_` and `pi_` to `I` and `pi`.
+
 ## 7. Serialisation
 
 Deterministic CBOR with schema version 1. Nodes are listed in post-order (children before parents), so sharing is preserved. The decoder is bounded by `max_bytes`, validates every field (canonical rationals, UTF-8 text, backward references only), rebuilds through the L0 constructors and never executes code. Malformed input raises `DeserializationError`.

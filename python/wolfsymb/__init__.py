@@ -8,6 +8,7 @@ x^2 + 2 * x * y + y^2
 
 from . import errors
 from .codegen import CompiledFunction, generate_code
+from .interop import from_form, from_sympy, to_form, to_sympy
 from .codegen import compile as compile_expressions
 from .algebra import (
     Algebra,

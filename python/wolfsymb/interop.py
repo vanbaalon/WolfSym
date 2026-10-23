@@ -1,0 +1,183 @@
+"""Interchange with SymPy and FORM (V1 milestone M5).
+
+* ``to_sympy(e)`` and ``from_sympy(s)`` convert expressions (numbers,
+  symbols, constants, sums, products, powers, the built-in functions, user
+  functions and their derivatives).
+* ``to_form(e)`` writes a FORM program (declarations and ``Local F = ...;``)
+  and ``from_form(text)`` reads FORM output. FORM's ``i_`` and ``pi_`` map to
+  ``I`` and ``pi``; functions are declared as commuting functions.
+"""
+
+from __future__ import annotations
+
+import re
+from fractions import Fraction
+
+from . import _core
+from ._core import Expr
+
+__all__ = ["to_sympy", "from_sympy", "to_form", "from_form"]
+
+_TO_SYMPY = {
+    "exp": "exp", "log": "log", "sin": "sin", "cos": "cos", "tan": "tan", "sinh": "sinh", "cosh": "cosh",
+    "tanh": "tanh", "asin": "asin", "acos": "acos", "atan": "atan", "asinh": "asinh", "acosh": "acosh",
+    "atanh": "atanh", "Gamma": "gamma", "zeta": "zeta", "polygamma": "polygamma", "stieltjesGamma": "stieltjes",
+}
+_FROM_SYMPY = {v: k for k, v in _TO_SYMPY.items()}
+
+
+def to_sympy(e: Expr):
+    """The expression as a SymPy expression."""
+    import sympy as sp
+
+    memo = {}
+
+    def conv(n: Expr):
+        if n in memo:
+            return memo[n]
+        k = n.kind
+        if k == "number":
+            try:
+                v = n.to_python()
+            except TypeError:  # a Gaussian rational: re + im*I
+                v = None
+            if v is None:
+                r = sp.sympify(_core.to_text(n, "surface").replace(" ", ""))
+            elif isinstance(v, Fraction):
+                r = sp.Rational(v.numerator, v.denominator)
+            else:
+                r = sp.Integer(v)
+        elif k == "symbol":
+            r = sp.Symbol(n.name)
+        elif k == "constant":
+            r = {"pi": sp.pi, "EulerGamma": sp.EulerGamma}[_core.to_text(n, "surface")]
+        elif k == "add":
+            r = sp.Add(*[conv(a) for a in n.args])
+        elif k == "mul":
+            r = sp.Mul(*[conv(a) for a in n.args])
+        elif k == "pow":
+            b, ex = n.args
+            r = sp.Pow(conv(b), conv(ex))
+        elif k == "call":
+            h = n.head
+            args = [conv(a) for a in n.args]
+            if h.orders:  # derivative of a user function, at its arguments
+                dummies = [sp.Dummy(f"xi{i}") for i in range(len(args))]
+                base = sp.Function(h.name)(*dummies)
+                spec = [(d, o) for d, o in zip(dummies, h.orders) if o]
+                r = sp.Subs(sp.Derivative(base, *spec), dummies, args)
+                if all(a.is_Symbol for a in args) and len(set(args)) == len(args):
+                    r = r.doit()
+            elif h.is_builtin:
+                r = getattr(sp, _TO_SYMPY[h.name])(*args)
+            elif h.name == "ncmul":
+                r = sp.Mul(*[sp.Symbol(str(a), commutative=False) for a in args])
+            else:
+                r = sp.Function(h.name)(*args)
+        else:
+            raise ValueError(f"to_sympy: unsupported node kind {k}")
+        memo[n] = r
+        return r
+
+    return conv(e)
+
+
+def from_sympy(s, context=None) -> Expr:
+    """A SymPy expression as a WolfSymb expression (floats are rejected)."""
+    import sympy as sp
+
+    from . import api
+
+    def conv(t):
+        if t.is_Integer:
+            return api.number(int(t), context)
+        if t.is_Rational:
+            return api.rational(int(t.p), int(t.q), context)
+        if t.is_Float:
+            from .errors import ExactnessError
+            raise ExactnessError("from_sympy: floating-point numbers are not exact; use Rational")
+        if t is sp.I:
+            return api.I
+        if t is sp.pi:
+            return api.pi
+        if t is sp.E:
+            return api.E
+        if t is sp.EulerGamma:
+            return api.EulerGamma
+        if t.is_Symbol:
+            return api.symbol(t.name, context)
+        if t.is_Add:
+            return api.add(*[conv(a) for a in t.args], context=context)
+        if t.is_Mul:
+            return api.mul(*[conv(a) for a in t.args], context=context)
+        if t.is_Pow:
+            return conv(t.base) ** conv(t.exp)
+        if isinstance(t, sp.Subs):
+            inner = conv(t.expr)
+            return _core.substitute(inner, [(conv(v), conv(p)) for v, p in zip(t.variables, t.point)])
+        if isinstance(t, sp.Derivative):
+            e = conv(t.expr)
+            for v, k in t.variable_count:
+                e = api.diff(e, conv(v), int(k))
+            return e
+        if isinstance(t, sp.core.function.AppliedUndef):
+            f = api.function(t.func.__name__, len(t.args), context)
+            return f(*[conv(a) for a in t.args])
+        name = t.func.__name__
+        if name in _FROM_SYMPY:
+            # function() returns the built-in head for built-in names.
+            args = [conv(a) for a in t.args]
+            return api.function(_FROM_SYMPY[name], len(args), context)(*args)
+        raise ValueError(f"from_sympy: unsupported object {t!r}")
+
+    return conv(sp.sympify(s))
+
+
+def _form_text(e: Expr) -> str:
+    text = _core.to_text(e, "surface")
+    text = re.sub(r"\bI\b", "i_", text)
+    text = re.sub(r"\bpi\b", "pi_", text)
+    return text.replace(" ", "")
+
+
+def to_form(e: Expr, name: str = "F") -> str:
+    """A FORM program that defines ``Local name = e;`` and prints it."""
+    syms = sorted(str(s) for s in _core.free_symbols(e))
+    funcs = sorted({n.head.name for n in _calls(e)})
+    lines = []
+    if syms:
+        lines.append("Symbols " + ",".join(syms) + ";")
+    if funcs:
+        lines.append("CFunctions " + ",".join(funcs) + ";")
+    lines.append(f"Local {name} = {_form_text(e)};")
+    lines.append("Print;")
+    lines.append(".end")
+    return "\n".join(lines) + "\n"
+
+
+def _calls(e: Expr):
+    seen, out, stack = set(), [], [e]
+    while stack:
+        n = stack.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        if n.kind == "call":
+            out.append(n)
+        if n.kind != "number":
+            stack.extend(n.args if n.kind in ("add", "mul", "pow", "call") else [])
+    return out
+
+
+def from_form(text: str, context=None) -> Expr:
+    """Read a FORM result: ``F = expression;`` (or just the expression)."""
+    from . import api
+
+    body = text.strip()
+    m = re.search(r"=\s*(.*?);?\s*$", body, re.S)
+    if m and not body.lstrip().startswith("("):
+        body = m.group(1)
+    body = body.rstrip(";").replace("\n", " ")
+    body = re.sub(r"\bi_\b", "I", body)
+    body = re.sub(r"\bpi_\b", "pi", body)
+    return api.parse(body, "surface", context=context)
