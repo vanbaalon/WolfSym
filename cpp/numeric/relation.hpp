@@ -1,0 +1,28 @@
+// Integer-relation discovery among numerical constants (LLL on the standard
+// lattice, FLINT fmpz_lll). A result is only ever a *candidate*: it is re-checked
+// in ball arithmetic at a higher precision, and proving it is a separate step
+// (e.g. zeta_reduce for multiple zeta values).
+#pragma once
+
+#include <string>
+#include <vector>
+
+#include "expr/expr.hpp"
+
+namespace wolfsymb {
+
+struct IntegerRelation {
+    // "candidate": sum a_i x_i is consistent with zero at check_digits (not a proof);
+    // "not_found": no relation with |a_i| <= max_coeff at this precision;
+    // "insufficient_precision": the precision is below the usual requirement
+    //   n * (digits of max_coeff) for the size of the search, and nothing was found.
+    std::string status;
+    std::vector<Expr> coefficients;  // integers (empty unless a candidate)
+    long digits = 0;                 // working precision of the search
+    long check_digits = 0;           // precision of the re-check
+    double residual_log10 = 0;       // log10 |sum a_i x_i| bound at check_digits
+};
+
+IntegerRelation find_integer_relation(const std::vector<Expr>& values, long digits, const Expr& max_coeff);
+
+}  // namespace wolfsymb

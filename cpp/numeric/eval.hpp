@@ -4,6 +4,8 @@
 
 #include <string>
 
+#include <flint/acb.h>
+
 #include "expr/expr.hpp"
 
 namespace wolfsymb {
@@ -21,5 +23,9 @@ struct BallResult {
 // Throws UnsupportedDomainError for free symbols or functions without a
 // numerical implementation, NumericalPrecisionError if accuracy is not reached.
 BallResult evaluate_arb(const Expr& e, long digits);
+
+// The ball itself, with relative accuracy of at least `digits` decimal digits
+// (or a ball around zero of radius below 10^-digits).
+void evaluate_acb(acb_t out, const Expr& e, long digits);
 
 }  // namespace wolfsymb

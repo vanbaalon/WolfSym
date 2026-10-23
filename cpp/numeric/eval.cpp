@@ -151,6 +151,25 @@ std::string mid_str(const arb_t x, long digits) {
 
 }  // namespace
 
+void evaluate_acb(acb_t out, const Expr& e, long digits) {
+    if (digits < 1 || digits > 100000) throw UnsupportedDomainError("evaluate: digits must be between 1 and 100000");
+    slong want = (slong)std::ceil(digits * 3.3219280948873623) + 4;
+    slong prec = want + 32;
+    for (int attempt = 0; attempt < 8; ++attempt, prec *= 2) {
+        Evaluator(prec).run(e, out);
+        if (acb_is_zero(out) || acb_rel_accuracy_bits(out) >= want) return;
+        if (acb_contains_zero(out)) {
+            mag_t m;
+            mag_init(m);
+            acb_get_mag(m, out);
+            bool small = mag_cmp_2exp_si(m, -want) < 0;
+            mag_clear(m);
+            if (small) return;
+        }
+    }
+    throw NumericalPrecisionError("evaluate: could not reach " + std::to_string(digits) + " digits");
+}
+
 BallResult evaluate_arb(const Expr& e, long digits) {
     if (digits < 1 || digits > 100000) throw UnsupportedDomainError("evaluate: digits must be between 1 and 100000");
     slong want = (slong)std::ceil(digits * 3.3219280948873623) + 4;

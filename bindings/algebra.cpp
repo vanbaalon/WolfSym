@@ -17,6 +17,7 @@
 #include "codegen/codegen.hpp"
 #include "eta/eta.hpp"
 #include "mzv/reduce.hpp"
+#include "numeric/relation.hpp"
 #include "poly/modular.hpp"
 #include "series/series.hpp"
 
@@ -392,4 +393,14 @@ void bind_algebra(nb::module_& m) {
     m.def("zeta_generators", [](int w, int level) { return zeta_generators(w, level); }, nb::arg("weight"),
           nb::arg("level") = 1, Release());
     m.def("zeta_dimension", &zeta_dimension);
+
+    // ---------------------------------------------------------------- integer relations
+    m.def("find_integer_relation", [](const std::vector<Expr>& values, long digits, const Expr& max_coeff) {
+        IntegerRelation r;
+        {
+            nb::gil_scoped_release release;
+            r = find_integer_relation(values, digits, max_coeff);
+        }
+        return nb::make_tuple(r.status, r.coefficients, r.digits, r.check_digits, r.residual_log10);
+    });
 }

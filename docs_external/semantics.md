@@ -192,6 +192,12 @@ Series print in FacetIR as terms in ascending powers of t followed by `O(t^end)`
   - **Relations.** The double shuffle relations over the alphabet {0, 1, −1} (the stuffle multiplies the signs), Hoffman's relation, the doubling relations Σ_σ ζ(s; σ) = 2^(k−|s|) ζ(s), the generalised (regularised) doubling relations and the regularised double shuffle of Ihara–Kaneko–Zagier.
   - **Dimensions.** The basis sizes follow the Broadhurst–Deligne dimensions F_(w+1) at every weight.
   - **Basis.** It contains the MZV basis and log 2. Its alternating generators are the words found by lowest depth and fewest signs, for example ζ(2, −2) at weight 4. If any alternating sum occurs in an expression, every value in it is written in this basis. Weight 8 takes about 12 s the first time and is then cached.
+- **Integer relations** (`wolfsymb.relations`). Three statements are kept apart, and none of them silently becomes `True`:
+  - **Candidate.** `find_integer_relation(values, digits, max_coeff, method="lll"|"pslq", gaussian=False)` returns a *candidate*: Σ aᵢxᵢ is consistent with zero when re-checked in ball arithmetic at about 1.5× the precision. LLL runs on FLINT's `fmpz_lll` and handles complex values; PSLQ comes from mpmath. `gaussian=True` allows coefficients in ℤ[i].
+  - **Proof.** `prove_relation` proves a relation exactly, through `zeta_reduce` and exact expansion, or reports it "unproved" with the remainder. "Unproved" is not a disproof.
+  - **Rejection.** `check_relation` reports "rejected" when the ball excludes zero, which proves the relation false.
+  - **Not found.** "not_found" is distinct from "insufficient_precision", which is reported when the precision is below n × (digits of max_coeff). A result that is not found does not prove independence.
+  - **Identification.** `identify(x, basis)` returns the candidate expression together with its relation and its proof status.
 - **Prototype conventions.** The index order, the step i, the regularisation η_1(u) = i ψ(−iu) and the values at u = i agree with `QSCWeakCoupling2.m`. The package's twisted words η[{z…},{s…}] with z = ±1 are written with negative indices.
 - **Check against the prototype.** Random Σ and stuffle cases are run through `QSCWeakCoupling2.m` with `tests/differential/eta_proto`.
   - Every case inside the prototype's domain agrees: 99 identical, and 10 that differ by a constant.

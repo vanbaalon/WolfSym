@@ -93,6 +93,9 @@ E.small_u(eta(u, 3, 2), order=4)         # Laurent series with zeta(3), zeta(3, 
 eta(I, 3, 2)                             # -I*zeta(3, 2)
 evaluate(zeta(5, 3), backend="arb", digits=50)
 zeta_reduce(zeta(3, 5))                  # zeta(3)*zeta(5) - pi^8/9450 - zeta(5, 3)  (Data Mine basis)
+zeta_reduce(mzv(-2, 1))                  # zeta(3)/8  (Euler sums to weight 8; mzv(-1) = -log 2)
+from wolfsymb.relations import identify
+identify(zeta(4, 2), [zeta(3)**2, pi**6], digits=60)   # candidate by LLL, then proved by zeta_reduce
 ```
 
 ## Numerics and code generation
