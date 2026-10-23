@@ -54,7 +54,7 @@ L0 is cheap, terminating and idempotent: `canonical(e) == e` for every construct
 | `equivalent(a, b)` | Tri-state answer. `True` when L0 or the canonical rational form proves equality (trust `exact`, uncertified until the trusted checker exists). `False` only with an exact rational witness point where both sides are defined and differ. `Unknown` otherwise; `bool(Unknown)` raises. |
 | `evaluate(e, subs, backend)` | `"exact"` substitutes values; `"arb"` evaluates in ball arithmetic and raises the precision until the requested digits are reached. It is never used to decide exact equality. |
 
-Parallel kernels use `set_threads(n)` worker threads (default: min(hardware threads, 4)). Results are byte-identical for every thread count.
+Parallel kernels use `set_threads(n)` worker threads (default: min(hardware threads, 4)). Results are byte-identical for every thread count. The parallel term engine expands a sum of at least 64 terms in chunks on the worker threads (8 threads: 3.4× on a sum of 128 products) and adds the canonical parts. Operations whose work per term is small (`substitute`, `diff`) stay serial, because shared interning made them slower in parallel.
 
 ### 5.1 Series, asymptotics and limits
 

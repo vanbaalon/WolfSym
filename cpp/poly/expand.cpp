@@ -12,6 +12,7 @@
 
 #include "core/deadline.hpp"
 #include "poly/mpoly.hpp"
+#include "expr/parallel.hpp"
 
 namespace wolfsymb {
 
@@ -494,6 +495,8 @@ Expr expand(const Expr& e, const Budget& budget) {
     if (e.kind() == Kind::Number || e.kind() == Kind::Symbol || e.kind() == Kind::Constant) return e;
     check_exponents_fit(e);
     if (!needs_expansion(e)) return e;
+    // Large sums: chunks of terms expand in parallel (expansion distributes over sums).
+    if (Expr r = map_sum_parallel(e, [&](const Expr& part) { return expand(part, budget); }, 64)) return r;
     ExprSet gens;
     collect_gens(e, Mode::Laurent, gens);
     Expander x(e.ctx(), gens, budget);

@@ -395,3 +395,15 @@ def test_reverse_mode_gradient_matches_forward(e):
     h = ws.hessian(e, [X, Y])
     assert numerically_equal(h[0][1], ws.diff(ws.diff(e, X), Y))
     assert numerically_equal(h[1][1], ws.diff(e, Y, 2))
+
+
+def test_parallel_expand_matches_serial():
+    x, y, z = ws.symbols("x y z")
+    e = ws.add([(x + y + k) ** 5 * (z - k) for k in range(100)])
+    saved = ws.get_threads() if hasattr(ws, "get_threads") else 4
+    ws.set_threads(1)
+    a = ws.expand(e)
+    ws.set_threads(8)
+    b = ws.expand(e)
+    ws.set_threads(saved)
+    assert a == b and ws.serialize(a) == ws.serialize(b)
