@@ -9,6 +9,8 @@
 
 #include "eta/eta.hpp"
 #include "expr/ops.hpp"
+#include "polylog/polylog.hpp"
+#include "polylog/rules.hpp"
 
 namespace wolfsymb {
 
@@ -26,12 +28,22 @@ void set_num(acb_t z, const Num& n, slong prec) {
     arb_set_fmpq(acb_imagref(z), n.im(), prec);
 }
 
+bool is_variadic(const CallNode& c, const char* name) {
+    return !c.head->is_derivative() && c.head->arity < 0 && c.head->name == name;
+}
+
 class Evaluator {
 public:
     explicit Evaluator(slong prec) : prec_(prec) {}
+    bool certified() const { return certified_; }
+    ~Evaluator() {
+        if (mzv_vals_) _arb_vec_clear(mzv_vals_, (slong)mzv_index_.size());
+    }
 
     void run(const Expr& root, acb_t out) {
-        for (const Expr& n : postorder(root)) {
+        std::vector<Expr> order = postorder(root);
+        batch_mzv(order);
+        for (const Expr& n : order) {
             balls_.emplace_back();
             index_.emplace(n, balls_.size() - 1);
             step(n, balls_.back().v);
@@ -41,6 +53,22 @@ public:
 
 private:
     const acb_struct* at(const Expr& e) { return balls_[index_.at(e)].v; }
+
+    // All multiple zeta values of the expression in one batch (shared suffix sums).
+    void batch_mzv(const std::vector<Expr>& order) {
+        std::vector<polylog::SignedWord> words;
+        for (const Expr& n : order) {
+            if (n.kind() != Kind::Call || !is_variadic(as<CallNode>(n), "mzv")) continue;
+            std::vector<int> s;
+            if (!polylog_indices(as<CallNode>(n).args, 0, s))
+                throw UnsupportedDomainError("evaluate: zeta(s1, ..., sk) needs integer indices");
+            mzv_index_.emplace(n, words.size());
+            words.push_back(s);
+        }
+        if (words.empty()) return;
+        mzv_vals_ = _arb_vec_init((slong)words.size());
+        polylog::mzv_batch(mzv_vals_, words, prec_);
+    }
 
     void step(const Expr& n, acb_t r) {
         switch (n.kind()) {
@@ -81,19 +109,45 @@ private:
             }
             case Kind::Call: {
                 auto& c = as<CallNode>(n);
-                if (!c.head->is_derivative() && c.head->arity < 0 && (c.head->name == "eta" || c.head->name == "mzv")) {
-                    if (c.head->name == "eta") {
-                        eta_acb(r, eta_indices(n, 1), at(c.args[0]), prec_);
-                    } else {  // ζ_w = i^|w| η_w(i)
-                        EtaWord w = eta_indices(n, 0);
-                        acb_t i;
-                        acb_init(i);
-                        acb_onei(i);
-                        eta_acb(r, w, i, prec_);
-                        for (long k = 0; k < eta_weight(w) % 4; ++k) acb_mul_onei(r, r);
-                        if (eta_twist(w) < 0) acb_neg(r, r);  // ζ_w = Z_w i^|w| η_w(i)
-                        acb_clear(i);
+                if (is_variadic(c, "eta")) {
+                    if (c.args.size() > 2) certified_ = false;  // estimated tail (eta.hpp)
+                    eta_acb(r, eta_indices(n, 1), at(c.args[0]), prec_);
+                    return;
+                }
+                if (is_variadic(c, "mzv")) {  // Hölder convolution (polylog/mzv.cpp), batched in run()
+                    acb_set_arb(r, mzv_vals_ + mzv_index_.at(n));
+                    return;
+                }
+                if (is_variadic(c, "hpl")) {
+                    std::vector<int> a;
+                    if (!polylog_indices(c.args, 1, a)) throw UnsupportedDomainError("evaluate: hpl needs integer indices");
+                    polylog::hpl(r, a, at(c.args[0]), prec_);
+                    return;
+                }
+                if (is_variadic(c, "mpl")) {
+                    // Letters are identified as expressions; y is singular when it is one of them.
+                    ExprMap<int> ids;
+                    std::vector<Expr> distinct;
+                    std::vector<std::vector<int>> word(1);
+                    for (size_t i = 1; i < c.args.size(); ++i) {
+                        auto it = ids.find(c.args[i]);
+                        if (it == ids.end()) {
+                            it = ids.emplace(c.args[i], (int)distinct.size()).first;
+                            distinct.push_back(c.args[i]);
+                        }
+                        word[0].push_back(it->second);
                     }
+                    acb_ptr lt = _acb_vec_init((slong)distinct.size());
+                    for (size_t i = 0; i < distinct.size(); ++i) acb_set(lt + i, at(distinct[i]));
+                    auto yl = ids.find(c.args[0]);
+                    try {
+                        polylog::mpl_batch(r, word, lt, (slong)distinct.size(), at(c.args[0]),
+                                           yl == ids.end() ? -1 : yl->second, prec_);
+                    } catch (...) {
+                        _acb_vec_clear(lt, (slong)distinct.size());
+                        throw;
+                    }
+                    _acb_vec_clear(lt, (slong)distinct.size());
                     return;
                 }
                 if (c.head->is_derivative() || c.head->builtin == Builtin::None)
@@ -140,6 +194,9 @@ private:
     slong prec_;
     std::deque<Ball> balls_;
     ExprMap<size_t> index_;
+    ExprMap<size_t> mzv_index_;
+    arb_ptr mzv_vals_ = nullptr;
+    bool certified_ = true;
 };
 
 std::string mid_str(const arb_t x, long digits) {
@@ -157,17 +214,34 @@ void evaluate_acb(acb_t out, const Expr& e, long digits) {
     slong prec = want + 32;
     for (int attempt = 0; attempt < 8; ++attempt, prec *= 2) {
         Evaluator(prec).run(e, out);
-        if (acb_is_zero(out) || acb_rel_accuracy_bits(out) >= want) return;
-        if (acb_contains_zero(out)) {
-            mag_t m;
-            mag_init(m);
-            acb_get_mag(m, out);
-            bool small = mag_cmp_2exp_si(m, -want) < 0;
-            mag_clear(m);
-            if (small) return;
-        }
+        if (ball_accurate(out, want)) return;
     }
     throw NumericalPrecisionError("evaluate: could not reach " + std::to_string(digits) + " digits");
+}
+
+void evaluate_acb_at(const Expr& e, acb_t out, slong prec) { Evaluator(prec).run(e, out); }
+
+BallResult ball_result(const acb_t z, long digits) {
+    BallResult r;
+    r.digits = digits;
+    r.real = mid_str(acb_realref(z), digits);
+    r.imag = mid_str(acb_imagref(z), digits);
+    r.real_d = arf_get_d(arb_midref(acb_realref(z)), ARF_RND_NEAR);
+    r.imag_d = arf_get_d(arb_midref(acb_imagref(z)), ARF_RND_NEAR);
+    r.radius = std::max(mag_get_d(arb_radref(acb_realref(z))), mag_get_d(arb_radref(acb_imagref(z))));
+    return r;
+}
+
+bool ball_accurate(const acb_t z, slong want) {
+    if (acb_is_zero(z) || acb_rel_accuracy_bits(z) >= want) return true;
+    // A ball around zero whose radius is below 2^-want counts as zero.
+    if (!acb_contains_zero(z)) return false;
+    mag_t m;
+    mag_init(m);
+    acb_get_mag(m, z);
+    bool ok = mag_cmp_2exp_si(m, -want) < 0;
+    mag_clear(m);
+    return ok;
 }
 
 BallResult evaluate_arb(const Expr& e, long digits) {
@@ -176,26 +250,13 @@ BallResult evaluate_arb(const Expr& e, long digits) {
     slong prec = want + 32;
     Ball z;
     for (int attempt = 0; attempt < 8; ++attempt, prec *= 2) {
-        Evaluator(prec).run(e, z.v);
-        bool exact_zero = acb_is_zero(z.v);
-        bool accurate = exact_zero || acb_rel_accuracy_bits(z.v) >= want;
-        // A ball around zero whose radius is below 10^-digits counts as zero.
-        if (!accurate && acb_contains_zero(z.v)) {
-            mag_t m;
-            mag_init(m);
-            acb_get_mag(m, z.v);
-            accurate = mag_cmp_2exp_si(m, -want) < 0;
-            mag_clear(m);
+        Evaluator ev(prec);
+        ev.run(e, z.v);
+        if (ball_accurate(z.v, want)) {
+            BallResult r = ball_result(z.v, digits);
+            r.certified = ev.certified();
+            return r;
         }
-        if (!accurate) continue;
-        BallResult r;
-        r.digits = digits;
-        r.real = mid_str(acb_realref(z.v), digits);
-        r.imag = mid_str(acb_imagref(z.v), digits);
-        r.real_d = arf_get_d(arb_midref(acb_realref(z.v)), ARF_RND_NEAR);
-        r.imag_d = arf_get_d(arb_midref(acb_imagref(z.v)), ARF_RND_NEAR);
-        r.radius = std::max(mag_get_d(arb_radref(acb_realref(z.v))), mag_get_d(arb_radref(acb_imagref(z.v))));
-        return r;
     }
     throw NumericalPrecisionError("evaluate: could not reach " + std::to_string(digits) +
                                   " digits (the value may be exactly zero, singular or ill-conditioned)");

@@ -5,6 +5,7 @@
 #include <thread>
 
 #include "core/threads.hpp"
+#include "polylog/rules.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -110,7 +111,9 @@ namespace {
 // Partial derivative of a built-in head with respect to argument k.
 // Partial derivatives of the variadic heads eta(u, s1, ..., sk) and mzv(s...):
 // d eta_w(u)/du = -sum_j s_j eta_{w + e_j}(u) (ETA-1 §1); the indices are constants.
+// hpl and mpl: polylog/rules.cpp.
 Expr variadic_partial(const CallNode& c, size_t k, Context* ctx) {
+    if (c.head->name == "hpl" || c.head->name == "mpl") return polylog_partial(c, k, ctx);
     if (c.head->name != "eta" || k != 0)
         throw UnsupportedDomainError("diff: the indices of '" + std::string(c.head->name == "mzv" ? "zeta" : c.head->name) +
                                      "' are integer constants");

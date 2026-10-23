@@ -7,6 +7,7 @@
 #include <flint/fmpz_factor.h>
 
 #include "expr/expr.hpp"
+#include "polylog/rules.hpp"
 
 namespace wolfsymb {
 
@@ -494,6 +495,10 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         // eta(u, s1, ..., sk) and mzv(s1, ..., sk): eta(u) = 1, mzv(s) = zeta(s),
         // eta(I, s...) = I^(-|s|) zeta(s...) (ETA-1 §1; indices are positive integers).
         if (args.empty()) throw ArityError("'" + head->name + "' needs at least one argument");
+        if (head->name == "hpl" || head->name == "mpl") {  // polylogarithms: polylog/rules.cpp
+            Expr v = polylog_l0(ctx, head, args);
+            return v ? v : raw_call(ctx, head, args);
+        }
         bool indices = true;
         long weight = 0, twist = 1;
         for (size_t i = head->name == "eta" ? 1 : 0; i < args.size(); ++i) {

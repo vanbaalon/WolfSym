@@ -15,6 +15,10 @@ struct BallResult {
     std::string imag;
     double real_d = 0, imag_d = 0;
     double radius = 0;  // max of the real and imaginary radii (as a double)
+    // False when a truncation error was only estimated, not bounded (eta words
+    // of depth >= 2 use the last term of an asymptotic series): the ball is then
+    // strong evidence, not a certified enclosure.
+    bool certified = true;
     long digits = 0;
 };
 
@@ -27,5 +31,11 @@ BallResult evaluate_arb(const Expr& e, long digits);
 // The ball itself, with relative accuracy of at least `digits` decimal digits
 // (or a ball around zero of radius below 10^-digits).
 void evaluate_acb(acb_t out, const Expr& e, long digits);
+// One evaluation at working precision `prec` bits (no precision loop).
+void evaluate_acb_at(const Expr& e, acb_t out, slong prec);
+// The printed form of a ball; ball_accurate: `want` bits of relative accuracy,
+// or a ball around zero of radius below 2^-want.
+BallResult ball_result(const acb_t z, long digits);
+bool ball_accurate(const acb_t z, slong want);
 
 }  // namespace wolfsymb

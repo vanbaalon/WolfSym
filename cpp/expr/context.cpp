@@ -319,9 +319,10 @@ const Head* Context::function(const std::string& name, int arity) {
         return builtin(b);
     }
     validate_name(name, "function");
-    // Variadic heads: the noncommutative product, eta(u, s1, ..., sk) and the
-    // multiple zeta value mzv(s1, ..., sk) (written zeta(s1, ..., sk)).
-    if (name == "ncmul" || name == "eta" || name == "mzv") arity = -1;
+    // Variadic heads: the noncommutative product, eta(u, s1, ..., sk), the
+    // multiple zeta value mzv(s1, ..., sk) (written zeta(s1, ..., sk)), the
+    // harmonic polylogarithm hpl(x, m1, ..., mk) and Goncharov's mpl(y, a1, ..., an).
+    if (name == "ncmul" || name == "eta" || name == "mzv" || name == "hpl" || name == "mpl") arity = -1;
     else if (arity < 0) throw ArityError("function arity must be non-negative");
     std::lock_guard<std::mutex> lock(heads_mu_);
     std::string key = "fn:" + name;

@@ -98,6 +98,41 @@ from wolfsymb.relations import identify
 identify(zeta(4, 2), [zeta(3)**2, pi**6], digits=60)   # candidate by LLL, then proved by zeta_reduce
 ```
 
+## Multiple zeta values and polylogarithms
+
+`wolfsymb.polylog` evaluates MZVs, alternating (Euler) sums, harmonic
+polylogarithms and Goncharov's G to any number of digits. Results are certified
+balls (`Ball`), or mpmath numbers with `output="mpmath"`.
+
+```python
+from wolfsymb import polylog, hpl, mpl, zeta, symbols, evaluate, diff, rational
+polylog.mzv(3, 5, 3, digits=1000)            # zeta(3, 5, 3), ~6 ms
+polylog.mzv(3, 5, 3, digits=100, method="holder")  # or "akhilesh"; "auto" picks by predicted cost
+polylog.mzv_method([(3, 5, 3)], digits=100)  # {'method': 'akhilesh', 'cost_holder': ..., ...}
+polylog.mzv(2, -1)                           # Euler sum: zeta(3) - pi^2 log(2)/4
+polylog.euler_sum(2, 1, signs=[1, -1])       # the same, with explicit signs
+polylog.mzv_batch(words, digits=100)         # many words, shared suffix sums
+polylog.hpl([0, 1, 0, -1], "1/3", digits=50) # H(0, 1, 0, -1; 1/3)
+polylog.hpl([2, 1], 3)                       # m-notation; x > 1 read at x + i0
+polylog.hpl([2, 1], 3, side=-1)              # ... or at x - i0
+polylog.hpl_batch(words, 0.3)                # many HPLs at one point
+polylog.G([1 + 2j, 0, 3], "2 - I", digits=40)  # Goncharov G(a1, a2, a3; y)
+
+x, y, a = symbols("x y a")
+hpl(x, 2, 1)                                 # hpl(x, 0, 1, 1): stored in a-notation
+hpl(1, 0, 1, -1)                             # converted to Euler sums
+diff(hpl(x, 1, 0, -1), x)                    # hpl(x, 0, -1) / (1 - x)
+diff(mpl(y, a, 2), a)                        # total differential of G
+evaluate(zeta(3, -1) * hpl(x, 0, 1), {x: rational(1, 2)}, backend="arb", digits=60)
+```
+
+Results carry `certified=True`: every truncation tail is bounded rigorously.
+Divergent values such as `polylog.hpl([1], 1)` or `zeta(1, 2)` raise
+`UnsupportedDomainError` instead of returning a number. In Mathematica syntax these print as `MZV[3, -1]`, `HPL[{0, 1}, x]` and
+`G[{a, 2}, y]`, and read back the same way. A negative zeta index marks an
+alternating sign in that slot. `zeta(s)` with one argument is still the Riemann
+zeta function. Benchmarks: `python tests/benchmarks/bench_polylog.py`.
+
 ## Numerics and code generation
 
 ```python

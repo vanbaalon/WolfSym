@@ -218,6 +218,25 @@ def eta(x, *s):
     return _core.function("eta", -1, x.context)(*args)
 
 
+def hpl(x, *m):
+    """hpl(x, m1, ..., mk): the harmonic polylogarithm H(m1, ..., mk; x)
+    (Remiddi–Vermaseren letters -1, 0, 1, or Maitre's m-notation, stored in
+    a-notation). Printed in Mathematica syntax as HPL[{m1, ..., mk}, x]; on the
+    cut x > 1 the value is read at x + i0. See wolfsymb.polylog for numerics."""
+    x = _as_expr(x)
+    args = [x] + [_as_expr(a, x.context) for a in m]
+    return _core.function("hpl", -1, x.context)(*args)
+
+
+def mpl(y, *a):
+    """mpl(y, a1, ..., an): Goncharov's multiple polylogarithm G(a1, ..., an; y),
+    the iterated integral along the straight line from 0 to y (a letter on that
+    segment is passed as for y + i0). Printed as G[{a1, ..., an}, y]."""
+    y = _as_expr(y)
+    args = [y] + [_as_expr(b, y.context) for b in a]
+    return _core.function("mpl", -1, y.context)(*args)
+
+
 def polygamma(n, x):
     x = _as_expr(x)
     return _core.builtin_function("polygamma", x.context)(_as_expr(n, x.context), x)
@@ -409,13 +428,18 @@ def degree(expr, var: Expr) -> int:
 
 @dataclass(frozen=True)
 class Ball:
-    """A numerical value in ball arithmetic: midpoints as decimal strings, plus a radius."""
+    """A numerical value in ball arithmetic: midpoints as decimal strings, plus a radius.
+
+    ``certified`` is True when the ball is a proved enclosure (every truncation
+    error bounded); False when a tail was only estimated (eta words of depth >= 2).
+    """
 
     real: str
     imag: str
     radius: float
     _re: float
     _im: float
+    certified: bool = True
 
     def __complex__(self):
         return complex(self._re, self._im)
@@ -444,8 +468,8 @@ def evaluate(expr, substitutions: Mapping | None = None, backend: str = "exact",
     if backend == "exact":
         return expr
     if backend == "arb":
-        re, im, re_d, im_d, rad = _core.evaluate_arb(expr, digits)
-        return Ball(re, im, rad, re_d, im_d)
+        re, im, re_d, im_d, rad, certified = _core.evaluate_arb(expr, digits)
+        return Ball(re, im, rad, re_d, im_d, certified)
     raise UnsupportedDomainError(f"unknown backend '{backend}'")
 
 
@@ -884,8 +908,8 @@ def run(text: str, dialect: str | None = None, symbols: Mapping[str, Expr] | Non
         return value
     if kind == "limit":
         return _limit_value(value)
-    re, im, re_d, im_d, rad = value
-    return Ball(re, im, rad, re_d, im_d)
+    re, im, re_d, im_d, rad, certified = value
+    return Ball(re, im, rad, re_d, im_d, certified)
 
 
 # --------------------------------------------------------------------- time budgets

@@ -516,6 +516,9 @@ std::string mma_input(const F::Ref& r) {
         return mma_derivative(a[0]->text, orders, mma_args(a, 2));
     }
     if ((h == "zeta" && a.size() >= 2) || h == "mzv") return "MZV[" + mma_args(a) + "]";
+    // hpl(x, m...) <-> HPL[{m...}, x] (Maitre's HPL), mpl(y, a...) <-> G[{a...}, y].
+    if ((h == "hpl" || h == "mpl") && !a.empty())
+        return std::string(h == "hpl" ? "HPL" : "G") + "[{" + mma_args(a, 1) + "}, " + mma_input(a[0]) + "]";
     if (const char* name = mma_builtin(h)) return std::string(name) + "[" + mma_args(a) + "]";
     return h + "[" + mma_args(a) + "]";
 }
@@ -587,6 +590,10 @@ std::string full_form(const Expr& e) {
                 std::vector<std::string> o;
                 for (int k : c.head->orders) o.push_back(std::to_string(k));
                 return "Derivative[" + join(o) + "][" + c.head->name + "][" + join(args) + "]";
+            }
+            if ((c.head->name == "hpl" || c.head->name == "mpl") && c.head->arity < 0) {
+                std::vector<std::string> word(args.begin() + 1, args.end());
+                return std::string(c.head->name == "hpl" ? "HPL" : "G") + "[List[" + join(word) + "], " + args[0] + "]";
             }
             const char* name = mma_builtin(c.head->name);
             return std::string(name ? name : c.head->name.c_str()) + "[" + join(args) + "]";
@@ -905,6 +912,12 @@ private:
         if (h == "Plus") return F::compound("+", a);
         if (h == "NonCommutativeMultiply") return F::compound("ncmul", a);
         if (h == "MZV") return F::compound(a.size() == 1 ? "mzv" : "zeta", a);
+        if (h == "List") return F::compound("seq", a);
+        if ((h == "HPL" || h == "G") && a.size() == 2 && a[0]->is("seq")) {
+            std::vector<F::Ref> args{a[1]};
+            args.insert(args.end(), a[0]->args.begin(), a[0]->args.end());
+            return F::compound(h == "HPL" ? "hpl" : "mpl", args);
+        }
         if (h == "Zeta" && a.size() != 1) fail("Zeta[s, a] (Hurwitz zeta) is not supported; multiple zeta values are MZV[s1, s2, ...]");
         if (h == "Times") return F::compound("*", a);
         if (h == "Power") { need(2); return F::compound("^", a); }

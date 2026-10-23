@@ -72,6 +72,7 @@ u + I
 | Kernel entry point | `run(text)` evaluates `series[x -> a](f)`, `lim[...]`, `expand(...)`, … and Mathematica's `Series`, `Limit`, `Normal`, `SeriesCoefficient`, `N` |
 | Search and learning tools | `merge_terms`, `collect`, `apart`, `factor_terms`, `numerator`/`denominator`, form predicates, `leaf_count` (Mathematica semantics), stable `digest`, cheap `stats`/`poly_info`, path addressing, batched evaluation mod p, cooperative time limits; see `docs_external/search_tools.md` |
 | Numerics | Ball arithmetic (`arb`) with automatic precision increase |
+| Polylogarithms | MZVs and Euler sums (Hölder convolution and Akhilesh's double tails in fixed point, chosen by predicted cost: ζ(3,5,3) to 10,000 digits in 0.3 s, all weight-12 MZVs at 100 digits in 57 ms), HPLs and Goncharov G anywhere in the plane (Taylor path continuation, x + i0 on cuts), certified balls; heads `hpl`, `mpl`; `wolfsymb.polylog` |
 | Commutative quotients | `quotient_ring`: reduced Gröbner bases over ℚ(i)(parameters), canonical normal forms with inverses, minimal polynomials, branch selection and certified series on a branch (Zhukovsky variables) |
 | Noncommutative algebras | `algebra`: word rewriting (Aho–Corasick), exchange templates for indexed families, Ore generators (shift and derivative operators with rational coefficients), confluence check and bounded completion; built-in Weyl, Lie (PBW), Clifford, Grassmann, q-commuting, q-oscillator, shift, differential and Virasoro algebras |
 | Multivariate series | `series_weighted`: truncation by weights, e.g. g² counted like 1/u |
@@ -145,6 +146,7 @@ cpp/algebra   quotient rings, noncommutative algebras
 cpp/tools     search and learning tools, simplify
 cpp/io        FacetIR projections, Mathematica bridge, CBOR
 cpp/numeric   ball-arithmetic evaluation
+cpp/polylog   MZVs, Euler sums, HPLs and Goncharov polylogarithms
 bindings      nanobind module wolfsymb._core
 python        the wolfsymb package
 tests         Catch2 (cpp/), pytest (unit/, property/, fuzz/, golden/), differential/, benchmarks/

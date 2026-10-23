@@ -147,9 +147,12 @@ from .api import (
     eta,
     zeta_reduce,
     zeta_basis,
+    hpl,
+    mpl,
 )
 from .eta import EtaAlgebra
 from .api import eta  # the function, not the submodule wolfsymb.eta
+from . import polylog  # numerics: wolfsymb.polylog.mzv, hpl, G, ...
 
 __version__ = "0.1.0"
 

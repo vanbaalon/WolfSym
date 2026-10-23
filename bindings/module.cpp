@@ -36,6 +36,7 @@ namespace nb = nanobind;
 using namespace wolfsymb;
 
 void bind_algebra(nb::module_& m);  // bindings/algebra.cpp
+void bind_polylog(nb::module_& m);  // bindings/polylog.cpp
 int wolfsymb_display_mode();
 
 namespace {
@@ -75,7 +76,7 @@ nb::object run_to_python(const RunResult& r) {
         case RunResult::Kind::Limit: return nb::make_tuple("limit", limit_to_python(r.limit));
         case RunResult::Kind::Numeric:
             return nb::make_tuple("numeric", nb::make_tuple(r.numeric.real, r.numeric.imag, r.numeric.real_d,
-                                                           r.numeric.imag_d, r.numeric.radius));
+                                                           r.numeric.imag_d, r.numeric.radius, r.numeric.certified));
     }
     return nb::none();
 }
@@ -455,7 +456,7 @@ NB_MODULE(_core, m) {
         "evaluate_arb",
         [](const Expr& e, long digits) {
             BallResult r = evaluate_arb(e, digits);
-            return std::make_tuple(r.real, r.imag, r.real_d, r.imag_d, r.radius);
+            return std::make_tuple(r.real, r.imag, r.real_d, r.imag_d, r.radius, r.certified);
         },
         Release());
     m.def("node_stats", [](const Expr& e) {
@@ -768,6 +769,7 @@ NB_MODULE(_core, m) {
         nb::arg("max_candidates") = 64, nb::arg("patience") = 200);
 
     bind_algebra(m);
+    bind_polylog(m);
 
     m.def("set_display_syntax", [](const std::string& s) {
         if (s == "facet") g_display = 0;

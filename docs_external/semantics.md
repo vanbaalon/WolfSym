@@ -173,7 +173,8 @@ Series print in FacetIR as terms in ascending powers of t followed by `O(t^end)`
   - Elsewhere the series is a Taylor expansion. At a = i m (m ≥ 1) its coefficients are ℚ(i)-combinations of multiple zeta values.
 - **Numerics.** `evaluate(..., backend="arb")` evaluates η and MZVs.
   - Depth-1 words use the Hurwitz zeta function (rigorous).
-  - Deeper words are shifted to a large argument and summed from the exact asymptotic series, with the last term as the error estimate. This is strong evidence, not a rigorous bound.
+  - Deeper words are shifted to a large argument and summed from the exact asymptotic series, with the last term as the error estimate. This is strong evidence, not a rigorous bound, and the resulting `Ball` has `certified=False`.
+  - Multiple zeta values are evaluated by the polylogarithm kernels (certified; see Polylogarithms below).
 - **The algebra.** `wolfsymb.eta.EtaAlgebra(u)` provides `canonical`, `shift`, `product`, `diff`, `Sigma`, `large_u`, `small_u`, `summary` and `check_numeric`.
   - **Canonical form.** Every shift is reduced to its class base point Re c + i·frac(Im c) through the shift relation η_w(v) − η_w(v+i) = v^(−s_k) η_{w′}(v+i). Products within a class are linearised by the quasi-shuffle product. Coefficients are canonical rational functions.
   - **Σ.** By default Σ inverts F(u+i) − F(u), as in the weak-coupling QSC package `QSCWeakCoupling2.m`, so Σ[u^(−s)] = −η_s(u). With `convention="C1"` it inverts F(u) − F(u+i) instead. Either way it is computed in closed form: Bernoulli polynomials, η-words for poles and summation by parts. The zero-mode convention is that the purely rational part of the result has no constant term at u = ∞. Poles must lie on the lattice of the word's shift class, and products of words from different classes are not summed.
@@ -216,6 +217,55 @@ Series print in FacetIR as terms in ascending powers of t followed by `O(t^end)`
   - **Large-u expansion.** It uses Boole's formula (1 + e^D)^(−1) when the total twist is −1.
   - **Values.** η_w(i) = Z_w i^(−|w|) ζ_w, with ζ_w the alternating (Euler) sum.
   - **Notation.** A depth-1 alternating sum is written `mzv(-s)` (`MZV[-s]` in Mathematica), so that it is not confused with the Riemann value ζ(−s).
+
+### Polylogarithms: MZVs, Euler sums, HPLs and G
+
+- **Heads.**
+  - `zeta(s1, ..., sk)` (head `mzv`) accepts signed indices. ζ(s₁…s_k) = Σ_{n₁>…>n_k≥1} ∏ⱼ sign(sⱼ)^{nⱼ} / nⱼ^{|sⱼ|}: a negative index marks an alternating sign in that slot (Euler sums). Mathematica: `MZV[3, -1]`.
+  - `hpl(x, m1, ..., mk)` is the harmonic polylogarithm H(m; x) of Remiddi and Vermaseren, in Maitre's conventions. Letters are −1, 0 and 1; a word with an entry |m| > 1 is in m-notation and is stored in a-notation. H(a, w; x) = ∫₀ˣ f_a(t) H(w; t) dt, with f₀ = 1/t, f₁ = 1/(1 − t) and f₋₁ = 1/(1 + t). Mathematica: `HPL[{m1, ..., mk}, x]`.
+  - `mpl(y, a1, ..., an)` is Goncharov's G(a; y) = ∫₀ʸ dt/(t − a₁) G(a₂…a_n; t). Mathematica: `G[{a1, ..., an}, y]`.
+- **Regularisation and branches.**
+  - G(0ⁿ; y) = H(0ⁿ; y) = logⁿ(y)/n!. Trailing zeros are removed by the shuffle product: G(u c 0^m) = Σᵢ G(0ⁱ) (−1)^{m−i} Σ_{v ∈ u ⧢ 0^{m−i}} G(v c).
+  - H(a; x) = (−1)^{#(aⱼ = 1)} G(a; x).
+  - G is integrated along the straight segment from 0 to y. A letter lying exactly on the segment is passed as for y + i·0. For real x > 1 this is x + i0, the default (`AnalyticContinuationSign = +1`) of Maitre's HPL package. For example, H(1; 3) = −log 2 + iπ and Li₂(3 + i0) has imaginary part +π log 3. The numerical API takes `side=-1` for y − i0.
+  - With purely imaginary y and a letter on the segment, the detour passes on the left of the direction of travel.
+- **L0 rules.**
+  - `hpl(x)` = `mpl(y)` = 1.
+  - `hpl(x, 0, ..., 0)` = `mpl(y, 0, ..., 0)` = logⁿ/n!, and H(w; 0) = 0 when w has a nonzero letter.
+  - `hpl(x, -1)` = log(1 + x).
+  - `hpl(x, 1)` = −log(1 − x). For an exact real x > 1 the result is −log(x − 1) + iπ (x + i0). The symbolic form −log(1 − x) uses the principal logarithm, so on the cut (1, ∞) it is the x − i0 side. Maitre's `HPLConvertToKnownFunctions` has the same caveat.
+  - `hpl(1, w)` for convergent words becomes MZVs and Euler sums: H(a; 1) = (−1)^{#(−1)} ζ(s) with σ₁ = b₁ and σⱼ = b_{j−1} bⱼ. Trailing zeros are allowed (log 1 = 0). `hpl(-1, w)` without trailing zeros uses H(a; −1) = (−1)^{#nonzero} H(−a; 1).
+  - `mpl` whose letters are all 0 or ±1 becomes ±`hpl`.
+  - Depth-one alternating sums `mzv(-s)` stay as heads (`zeta(-s)` is the Riemann value) and evaluate numerically, e.g. ζ(−1) = −log 2.
+- **Derivatives.**
+  - d/dx H(a, w; x) = f_a(x) H(w; x).
+  - G uses the total differential dG(a₁…a_n; a₀) = Σⱼ G(…, âⱼ, …) [dlog(a_{j−1} − aⱼ) − dlog(a_{j+1} − aⱼ)], with a_{n+1} = 0. Terms with a structurally zero difference are dropped; they cancel between equal letters.
+  - The indices of `hpl` and `zeta` are constants.
+- **Numerics.** `evaluate(..., backend="arb")` and `wolfsymb.polylog` return certified balls (`Ball.certified` is True). Every truncation tail is bounded rigorously. A ball around a truncated sum without such a bound is never labelled certified; the η-word numerics above are the one estimated case.
+  - **Two MZV evaluators** share one interface and one batch structure (tries of suffixes and reflected prefixes).
+    - The default `method="auto"` takes the one with the smaller predicted cost for the batch, computed from depth, weight, precision and the trie sizes (`polylog.mzv_method`).
+    - Alternating sums always use the Hölder convolution.
+    - Measured on an M-series Mac, single positive words: Akhilesh is 1.1–1.5× faster up to ~300 digits, the Hölder convolution 1.2–6× faster from ~1000 digits, and batches favour the Hölder convolution. The predicted choice matched the faster method in every measured case.
+    - Tests check the two evaluators against each other on all compositions up to weight 9.
+  - **Akhilesh's double tails** (P. Akhilesh, "Double tails of multiple zeta values", Thm. 6 and Thm. 8): ζ(a) = Σ_{M≥1} C(2M, M)^{−1} Σ_{i<k} λ(εᵢ, ε_{i+1}) φ_M(aᵢ) φ_M(bᵢ).
+    - Here φ_M(a) is the t^M coefficient of Li_a(t), and λ = 1, 2, 3.
+    - The remainder after N terms is 0 ≤ R_N ≤ k(k+1)/2 · N² 4^{−N} π²/6 (Prop. 7 and Thm. 3).
+    - The state drops two bits per step, because step-n quantities only enter with weight ≤ 4^{−n}. The fixed-point error is bounded by 2^{−P}(N(6k + 2) + (18k² + 3k) Σₙ 4ⁿ/C(2n, n)).
+  - **The Hölder convolution at p = 2** (Borwein, Bradley, Broadhurst and Lisoněk) covers MZVs and Euler sums: G(a; 1) = Σⱼ (−1)ʲ G(1 − aⱼ…1 − a₁; ½) G(a_{j+1}…a_n; ½).
+    - Both factors are nested series with |terms| ≤ 2⁻ⁿ.
+    - They are summed letter by letter in fixed point (GMP integers scaled by 2^P), in one pass over n for all suffixes of all words in a batch.
+    - The fixed-point error is at most 3·depth·N units per sum.
+    - All MZVs in one expression are evaluated as one batch, and values are cached per word.
+  - **G and HPLs** use Taylor continuation of the vector of suffix values, (t − aⱼ) F′ⱼ = F_{j+1}, along the path.
+    - Each step has ratio at most ½. The tail bound is β Σ_{k≥K} q^k, with β = max(1, |F|).
+    - A singular endpoint (y equal to a letter) is finished by the series of the reversed word around y (Chen's path splitting).
+    - Words with letters 0, ±1 at y = 1 go to the MZV kernel. So do HPLs at x = −1 without trailing zeros, through H(a; −1) = (−1)^{#nonzero} H(−a; 1).
+    - The path stays in real arithmetic when it lies on the real axis.
+  - **Limitations.**
+    - Letters are identified as expressions. Two different expressions with the same value are an ambiguous configuration: the result is indeterminate, and evaluation raises `NumericalPrecisionError` after raising the precision.
+    - Divergent words (s₁ = 1, or a first letter equal to the argument) raise `UnsupportedDomainError`.
+    - Words are limited to 64 letters.
+    - `Ball.radius` is a double: FLINT clamps radii below 2^{−1000} ≈ 10^{−301}, so at more than about 300 digits only the digit strings carry the accuracy.
 
 ## 6. Syntax
 
