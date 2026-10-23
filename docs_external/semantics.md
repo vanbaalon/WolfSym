@@ -145,6 +145,13 @@ A series of f at x = a (or x → +∞) is `prefactor · Σ c_k t^(k/den) + O(t^(
 
 Series print in FacetIR as terms in ascending powers of t followed by `O(t^end)`, and in Mathematica as the exact `SeriesData[x, x0, {c...}, nmin, nmax, den]`.
 
+**LibraryLink.** The library `WolfSymbLink` and the package `mathematica/WolfSymb.wl` let Mathematica call the kernel in-process.
+- `WolfSymbRun[expr]` holds `expr` unevaluated, sends its InputForm to `run`, and reads back the result.
+- The wrappers are `WSSeries`, `WSLimit`, `WSTogether`, `WSCancel`, `WSFactor`, `WSExpand` and `WSD`.
+- Symbols that are not WolfSymb identifiers (Module variables such as `x$12`, symbols in other contexts) travel under temporary names and are mapped back.
+- Errors give a `WolfSymb::err` message and `$Failed`.
+- `mathematica/TestBridge.wl` holds the bridge tests.
+
 ## 6. Syntax
 
 WolfSymb has no syntax of its own. Text is **FacetIR** ([github.com/vanbaalon/facet-ir](https://github.com/vanbaalon/facet-ir)). Readers and printers cover its Surface, Strict, Core and Object projections; LaTeX is output only. The mapping:

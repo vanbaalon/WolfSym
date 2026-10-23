@@ -35,14 +35,28 @@ If[!StringQ[$WolfSymbLibrary],
 run := run = LibraryFunctionLoad[$WolfSymbLibrary, "wolfsymb_run", {"UTF8String"}, "UTF8String"];
 version := version = LibraryFunctionLoad[$WolfSymbLibrary, "wolfsymb_version", {}, "UTF8String"];
 
-result[s_String] := Module[{r = ToExpression[s, InputForm]},
+result[s_String, back_List : {}] := Module[{r = ToExpression[s, InputForm]},
+  r = r /. back;
+  Quiet[Remove @@ (ToString /@ back[[All, 1]])];
   If[MatchQ[r, $Failed["WolfSymb", _, _]], Message[WolfSymb::err, r[[2]], r[[3]]]; $Failed, r]];
+
+(* Symbols whose names are not WolfSymb identifiers (Module variables like
+   x$123, contexts) travel under temporary names and are mapped back. *)
+validName[s_Symbol] := StringMatchQ[SymbolName[s], RegularExpression["[A-Za-z][A-Za-z0-9]*"]] &&
+  MemberQ[{"Global`", $Context}, Context[s]];
+rename[held_Hold] := Module[{syms, tmp},
+  syms = DeleteDuplicates@Cases[held, s_Symbol /; Context[s] =!= "System`" && !validName[s], {0, Infinity}, Heads -> False];
+  tmp = Table[Symbol["wsTmp" <> ToString[k] <> "z" <> ToString[$ModuleNumber]], {k, Length[syms]}];
+  {held /. Thread[syms -> tmp], Thread[tmp -> syms]}];
+
+send[held_Hold] := Module[{h, back}, {h, back} = rename[held];
+  result[run[StringTake[ToString[h, InputForm], {6, -2}]], back]];  (* drop the Hold[ ] wrapper *)
 
 SetAttributes[WolfSymbRun, HoldAll];
 WolfSymbRun[s_String] := result[run[s]];
-WolfSymbRun[e_] := result[run[ToString[Unevaluated[e], InputForm]]];
+WolfSymbRun[e_] := send[Hold[e]];
 
-call[head_String, args__] := result[run[head <> "[" <> StringRiffle[ToString[#, InputForm] & /@ {args}, ", "] <> "]"]];
+call[head_String, args__] := With[{h = Symbol[head]}, send[Hold[h[args]]]];
 
 WSSeries[f_, spec_List] := call["Series", f, spec];
 WSLimit[f_, rule_Rule, opts___] := call["Limit", f, rule, opts];
