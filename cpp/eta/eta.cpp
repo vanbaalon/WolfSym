@@ -425,45 +425,6 @@ bool contains_eta(const Expr& e, ExprMap<bool>& memo) {
     return r;
 }
 
-// Coefficients of a polynomial in u: result[k] multiplies u^k.
-std::vector<Expr> poly_coeffs(const Expr& p, const Expr& u) {
-    Context* ctx = u.ctx();
-    Expr ex = expand(p);
-    std::vector<std::vector<Expr>> parts;
-    auto put = [&](long k, const Expr& c) {
-        if (k < 0) throw UnsupportedDomainError("Sigma: expected a polynomial in the variable");
-        if ((long)parts.size() <= k) parts.resize(k + 1);
-        parts[k].push_back(c);
-    };
-    auto term = [&](const Expr& t) {
-        if (t == u) return put(1, ctx->one());
-        if (t.kind() == Kind::Pow && as<PowNode>(t).base == u && is_integer_number(as<PowNode>(t).exp))
-            return put(num_of(as<PowNode>(t).exp).get_si(), ctx->one());
-        if (t.kind() == Kind::Mul) {
-            auto& m = as<MulNode>(t);
-            for (size_t i = 0; i < m.factors.size(); ++i) {
-                const Expr& f = m.factors[i];
-                long k = f == u ? 1
-                         : (f.kind() == Kind::Pow && as<PowNode>(f).base == u && is_integer_number(as<PowNode>(f).exp))
-                             ? num_of(as<PowNode>(f).exp).get_si() : 0;
-                if (k != 0) return put(k, div(t, pow_si(u, k)));
-            }
-        }
-        if (depends_on(t, u)) throw UnsupportedDomainError("Sigma: expected a polynomial in the variable");
-        put(0, t);
-    };
-    if (ex.kind() == Kind::Add) {
-        auto& a = as<AddNode>(ex);
-        if (!a.constant.is_zero()) put(0, number(ctx, a.constant));
-        for (size_t i = 0; i < a.terms.size(); ++i) term(scale(a.coeffs[i], a.terms[i]));
-    } else if (!is_zero(ex)) {
-        term(ex);
-    }
-    std::vector<Expr> out;
-    for (auto& v : parts) out.push_back(add(ctx, v));
-    return out;
-}
-
 }  // namespace
 
 bool EtaAlgebra::MonoLess::operator()(const Mono& a, const Mono& b) const {
@@ -480,59 +441,52 @@ EtaAlgebra::EtaAlgebra(Expr var) : ctx_(var.ctx()), u_(std::move(var)) {
     if (u_.kind() != Kind::Symbol) throw UnsupportedDomainError("EtaAlgebra: the variable must be a symbol");
 }
 
-Expr EtaAlgebra::coeff(const Expr& e) const { return together(e); }
-
 namespace {
-// Collects contributions per monomial and canonicalises each coefficient once.
+// Collects contributions per monomial and sums them once.
 struct Builder {
-    std::map<EtaAlgebra::Mono, std::vector<Expr>, EtaAlgebra::MonoLess> parts;
-    void put(const EtaAlgebra::Mono& m, const Expr& c) {
-        if (!is_zero(c)) parts[m].push_back(c);
+    std::map<EtaAlgebra::Mono, PF, EtaAlgebra::MonoLess> parts;
+    void put(const EtaAlgebra::Mono& m, const PF& c) {
+        if (c.is_zero()) return;
+        auto it = parts.find(m);
+        if (it == parts.end()) parts.emplace(m, c);
+        else it->second += c;
     }
-    void put_all(const EtaAlgebra::Element& f, const Expr& scale_by) {
-        for (auto& [m, c] : f) put(m, mul(scale_by, c));
+    void put_all(const EtaAlgebra::Element& f, const PF& scale_by) {
+        for (auto& [m, c] : f) put(m, c * scale_by);
     }
-    EtaAlgebra::Element finish(Context* ctx) {
+    void put_all(const EtaAlgebra::Element& f) {
+        for (auto& [m, c] : f) put(m, c);
+    }
+    EtaAlgebra::Element finish() {
         EtaAlgebra::Element out;
-        for (auto& [m, cs] : parts) {
-            check_deadline();
-            Expr c = together(add(ctx, cs));
-            if (!is_zero(c)) out.emplace(m, c);
+        for (auto& [m, c] : parts) {
+            c.normalize();
+            if (!c.is_zero()) out.emplace(m, std::move(c));
         }
         return out;
     }
 };
+
+Num lattice(long m) { return Num::imaginary_unit() * Num(m); }
 }  // namespace
 
-void EtaAlgebra::accumulate(Element& out, const Mono& m, const Expr& c) const {
-    auto it = out.find(m);
-    if (it == out.end()) {
-        Expr k = coeff(c);
-        if (!is_zero(k)) out.emplace(m, k);
-        return;
-    }
-    Expr k = coeff(wolfsymb::add(it->second, c));
-    if (is_zero(k)) out.erase(it);
-    else it->second = k;
-}
-
-EtaAlgebra::Element EtaAlgebra::scalar(const Expr& c) const {
+EtaAlgebra::Element EtaAlgebra::scalar(const PF& c) const {
     Element out;
-    Expr k = coeff(c);
-    if (!is_zero(k)) out.emplace(Mono{}, k);
+    if (!c.is_zero()) out.emplace(Mono{}, c);
     return out;
 }
 
 EtaAlgebra::Element EtaAlgebra::add(const Element& a, const Element& b) const {
-    Element out = a;
-    for (auto& [m, c] : b) accumulate(out, m, c);
-    return out;
+    Builder r;
+    r.put_all(a);
+    r.put_all(b);
+    return r.finish();
 }
 
-EtaAlgebra::Element EtaAlgebra::scale(const Expr& c, const Element& a) const {
+EtaAlgebra::Element EtaAlgebra::scale(const PF& c, const Element& a) const {
     Builder b;
     b.put_all(a, c);
-    return b.finish(ctx_);
+    return b.finish();
 }
 
 std::pair<Expr, long> EtaAlgebra::base_point(const Expr& c) const {
@@ -548,7 +502,7 @@ std::pair<Expr, long> EtaAlgebra::base_point(const Expr& c) const {
     }
     long m = fmpz_get_si(fl);
     fmpz_clear(fl);
-    Num base = v - Num::imaginary_unit() * Num(m);
+    Num base = v - lattice(m);
     return {number(ctx_, base), m};
 }
 
@@ -556,7 +510,7 @@ EtaAlgebra::Element EtaAlgebra::shift_word(const Expr& base, const EtaWord& w, l
     // η_w(u + base + i m) in words at u + base (twists Z_W = prod z_j, z_k = twist of the last letter):
     //   up:   η_W(x + i) = Z_W η_W(x) - z_k x^-|s_k| η_{W'}(x + i)
     //   down: η_W(x - i) = Z_W η_W(x) + Z_{W'} (x - i)^-|s_k| η_{W'}(x)
-    if (w.empty()) return scalar(ctx_->one());
+    if (w.empty()) return scalar(PF::constant(ctx_->one()));
     std::string bkey = num_of(base).to_string();
     {
         std::lock_guard<std::mutex> lock(mu_);
@@ -566,21 +520,21 @@ EtaAlgebra::Element EtaAlgebra::shift_word(const Expr& base, const EtaWord& w, l
     Element out;
     EtaWord pre(w.begin(), w.end() - 1);
     const int sk = eta_index(w.back());
-    const Expr ZW = integer(ctx_, eta_twist(w)), ZWp = integer(ctx_, eta_twist(pre)), zk = integer(ctx_, w.back() < 0 ? -1 : 1);
+    const Num& b = num_of(base);
+    PF ZW = PF::constant(integer(ctx_, eta_twist(w)));
     if (m == 0) {
-        out.emplace(Mono{{base, w}}, ctx_->one());
-    } else if (m > 0) {
-        Expr x = wolfsymb::add(u_, wolfsymb::add(base, number(ctx_, Num::imaginary_unit() * Num(m - 1))));
-        Builder b;
-        b.put_all(shift_word(base, w, m - 1), ZW);
-        b.put_all(shift_word(base, pre, m), neg(wolfsymb::mul(zk, pow_si(x, -sk))));
-        out = b.finish(ctx_);
-    } else {
-        Expr xm = wolfsymb::add(u_, wolfsymb::add(base, number(ctx_, Num::imaginary_unit() * Num(m))));
-        Builder b;
-        b.put_all(shift_word(base, w, m + 1), ZW);
-        b.put_all(shift_word(base, pre, m + 1), wolfsymb::mul(ZWp, pow_si(xm, -sk)));
-        out = b.finish(ctx_);
+        out.emplace(Mono{{base, w}}, PF::constant(ctx_->one()));
+    } else if (m > 0) {  // x = u + base + i(m - 1): x^-s = (u - a)^-s with a = -(base + i(m - 1))
+        Builder bd;
+        bd.put_all(shift_word(base, w, m - 1), ZW);
+        bd.put_all(shift_word(base, pre, m),
+                   PF::pole(integer(ctx_, w.back() < 0 ? 1 : -1), -(b + lattice(m - 1)), sk, ctx_));
+        out = bd.finish();
+    } else {  // (x - i)^-s with x - i = u + base + i m
+        Builder bd;
+        bd.put_all(shift_word(base, w, m + 1), ZW);
+        bd.put_all(shift_word(base, pre, m + 1), PF::pole(integer(ctx_, eta_twist(pre)), -(b + lattice(m)), sk, ctx_));
+        out = bd.finish();
     }
     std::lock_guard<std::mutex> lock(mu_);
     shift_cache_.emplace(std::make_tuple(bkey, w, m), out);
@@ -588,7 +542,7 @@ EtaAlgebra::Element EtaAlgebra::shift_word(const Expr& base, const EtaWord& w, l
 }
 
 EtaAlgebra::Element EtaAlgebra::eta(const EtaWord& w, const Expr& shift) const {
-    if (w.empty()) return scalar(ctx_->one());
+    if (w.empty()) return scalar(PF::constant(ctx_->one()));
     auto [base, m] = base_point(shift);
     return shift_word(base, w, m);
 }
@@ -619,38 +573,37 @@ EtaAlgebra::Element EtaAlgebra::mul(const Element& a, const Element& b) const {
                 partial = std::move(next);
                 ++i, ++j;
             }
-            Expr c = wolfsymb::mul(ca, cb);
-            for (auto& [m, n] : partial) out.put(m, wolfsymb::mul(integer(ctx_, n), c));
+            PF c = ca * cb;
+            for (auto& [m, n] : partial) out.put(m, n == 1 ? c : c.scale(integer(ctx_, n)));
         }
-    return out.finish(ctx_);
+    return out.finish();
 }
 
 EtaAlgebra::Element EtaAlgebra::shift(const Element& f, const Expr& delta) const {
     Expr d = together(delta);
     if (!is_number(d)) throw UnsupportedDomainError("eta: shifts must be Gaussian rational numbers");
-    ExprMap<Expr> sub{{u_, wolfsymb::add(u_, d)}};
     Builder out;
     for (auto& [m, c] : f) {
-        Element t = scalar(substitute(c, sub));
+        Element t = scalar(c.shift(num_of(d)));
         for (auto& [base, w] : m) t = mul(t, eta(w, wolfsymb::add(base, d)));
-        out.put_all(t, ctx_->one());
+        out.put_all(t);
     }
-    return out.finish(ctx_);
+    return out.finish();
 }
 
 EtaAlgebra::Element EtaAlgebra::diff(const Element& f) const {
     Builder out;
     for (auto& [m, c] : f) {
-        out.put(m, wolfsymb::diff(c, u_));
+        out.put(m, c.diff());
         for (size_t i = 0; i < m.size(); ++i)
             for (size_t j = 0; j < m[i].second.size(); ++j) {
                 Mono n = m;
                 int x = m[i].second[j];
                 n[i].second[j] = x < 0 ? x - 1 : x + 1;  // the index grows, the twist stays
-                out.put(n, wolfsymb::mul(integer(ctx_, -eta_index(x)), c));
+                out.put(n, c.scale(integer(ctx_, -eta_index(x))));
             }
     }
-    return out.finish(ctx_);
+    return out.finish();
 }
 
 EtaAlgebra::Element EtaAlgebra::from_expr(const Expr& e) const {
@@ -665,9 +618,10 @@ EtaAlgebra::Element EtaAlgebra::from_expr(const Expr& e) const {
             case Kind::Add: {
                 auto& a = as<AddNode>(x);
                 Builder b;
-                if (!a.constant.is_zero()) b.put(Mono{}, number(ctx_, a.constant));
-                for (size_t i = 0; i < a.terms.size(); ++i) b.put_all(conv(a.terms[i]), number(ctx_, a.coeffs[i]));
-                r = b.finish(ctx_);
+                if (!a.constant.is_zero()) b.put(Mono{}, PF::constant(number(ctx_, a.constant)));
+                for (size_t i = 0; i < a.terms.size(); ++i)
+                    b.put_all(conv(a.terms[i]), PF::constant(number(ctx_, a.coeffs[i])));
+                r = b.finish();
                 break;
             }
             case Kind::Mul: {
@@ -684,7 +638,7 @@ EtaAlgebra::Element EtaAlgebra::from_expr(const Expr& e) const {
                 if (!is_integer_number(p.exp) || num_of(p.exp).is_negative_real() || !num_of(p.exp).fits_si())
                     throw UnsupportedDomainError("eta: only nonnegative integer powers of eta functions are supported");
                 long k = num_of(p.exp).get_si();
-                Element base = conv(p.base), acc = scalar(ctx_->one());
+                Element base = conv(p.base), acc = scalar(PF::constant(ctx_->one()));
                 while (k > 0) {
                     if (k & 1) acc = mul(acc, base);
                     k >>= 1;
@@ -716,7 +670,7 @@ EtaAlgebra::Element EtaAlgebra::from_expr(const Expr& e) const {
 Expr EtaAlgebra::to_expr(const Element& f) const {
     std::vector<Expr> terms;
     for (auto& [m, c] : f) {
-        std::vector<Expr> fs{c};
+        std::vector<Expr> fs{c.to_expr(u_)};
         for (auto& [base, w] : m) fs.push_back(eta_call(wolfsymb::add(u_, base), w));
         terms.push_back(wolfsymb::mul(ctx_, fs));
     }
@@ -725,62 +679,26 @@ Expr EtaAlgebra::to_expr(const Element& f) const {
 
 // ---------------------------------------------------------------- Σ
 
-EtaAlgebra::Poles EtaAlgebra::partial_fractions(const Expr& r) const {
-    Poles out;
-    Expr t = together(r);
-    auto [num, den] = fraction(t);
-    if (!depends_on(den, u_)) {
-        out.poly = t;
-        return out;
-    }
-    Expr fac = factor(den, true);
-    std::vector<Expr> factors = fac.kind() == Kind::Mul ? as<MulNode>(fac).factors : std::vector<Expr>{fac};
-    std::vector<Expr> pole_parts;
-    for (const Expr& f : factors) {
-        auto [b, k] = split_power(f);
-        if (!depends_on(b, u_)) continue;
-        if (degree(b, u_) != 1) throw UnsupportedDomainError("Sigma: the poles must be at Gaussian rational points");
-        Expr alpha = wolfsymb::coeff(b, u_), beta = substitute(expand(b), ExprMap<Expr>{{u_, ctx_->zero()}});
-        Expr a = together(neg(div(beta, alpha)));
-        if (!is_number(a)) throw UnsupportedDomainError("Sigma: the poles must be at Gaussian rational points");
-        long mult = num_of(k).get_si();
-        SeriesResult s = series(t, u_, a, false, Num(-1));
-        std::vector<Expr> cs;
-        for (long j = 1; j <= mult; ++j) {
-            Expr c = s.coefficient(Num(-j));
-            cs.push_back(c);
-            pole_parts.push_back(wolfsymb::mul(c, pow_si(sub(u_, a), -j)));
-        }
-        out.at.push_back({a, cs});
-    }
-    out.poly = together(sub(t, wolfsymb::add(ctx_, pole_parts)));
-    if (depends_on(fraction(out.poly).second, u_)) throw Error("InternalError", "E_INTERNAL", "Sigma: partial fractions failed");
-    return out;
-}
-
-Expr EtaAlgebra::bernoulli_sigma(const Expr& p) const {
+PF EtaAlgebra::bernoulli_sigma(const std::vector<Expr>& cs) const {
     // Σ[u^k] = -i^k B_{k+1}(-iu)/(k+1),  B_n(x) = sum_j C(n, j) B_j x^(n-j).
-    std::vector<Expr> cs = poly_coeffs(p, u_);
-    std::vector<Expr> parts;
+    PF out = PF::constant(ctx_->zero());
     for (size_t k = 0; k < cs.size(); ++k) {
         if (is_zero(cs[k])) continue;
         long n = (long)k + 1;
         for (long j = 0; j <= n; ++j) {
             Num b = bernoulli(j);
             if (b.is_zero()) continue;
-            // -i^k/(k+1) C(n, j) B_j (-i)^(n-j) u^(n-j)
             Num c = -(i_pow((long)k) / Num(n) * binomial(n, j) * b * i_pow(-(n - j)));
-            parts.push_back(wolfsymb::mul(ctx_, {number(ctx_, c), cs[k], pow_si(u_, n - j)}));
+            out = out + PF::monomial(pf_mul(number(ctx_, c), cs[k]), n - j, ctx_);
         }
     }
-    return wolfsymb::add(ctx_, parts);
+    return out;
 }
 
-Expr EtaAlgebra::euler_sigma(const Expr& p) const {
+PF EtaAlgebra::euler_sigma(const std::vector<Expr>& cs) const {
     // The polynomial P with P(u) + P(u + i) = p: for u^k, P = i^k E_k(-iu)/2 with the
     // Euler polynomials E_n(x) = sum_j C(n, j) E_j(0) x^(n-j), E_j(0) = -2 (2^(j+1) - 1) B_(j+1)/(j+1).
-    std::vector<Expr> cs = poly_coeffs(p, u_);
-    std::vector<Expr> parts;
+    PF out = PF::constant(ctx_->zero());
     for (size_t k = 0; k < cs.size(); ++k) {
         if (is_zero(cs[k])) continue;
         long n = (long)k;
@@ -788,22 +706,22 @@ Expr EtaAlgebra::euler_sigma(const Expr& p) const {
             Num e = -(Num(2) * (Num(2).pow_si(j + 1) - Num(1)) * bernoulli(j + 1) / Num(j + 1));
             if (e.is_zero()) continue;
             Num c = i_pow(n) / Num(2) * binomial(n, j) * e * i_pow(-(n - j));
-            parts.push_back(wolfsymb::mul(ctx_, {number(ctx_, c), cs[k], pow_si(u_, n - j)}));
+            out = out + PF::monomial(pf_mul(number(ctx_, c), cs[k]), n - j, ctx_);
         }
     }
-    return wolfsymb::add(ctx_, parts);
+    return out;
 }
 
-EtaAlgebra::Element EtaAlgebra::sigma_rational(const Expr& r) const {
-    Poles P = partial_fractions(r);
+EtaAlgebra::Element EtaAlgebra::sigma_rational(const PF& r) const {
     Builder out;
-    out.put(Mono{}, bernoulli_sigma(P.poly));
-    for (auto& [a, cs] : P.at)  // Σ[(u - a)^-j] = η_j(u - a)
-        for (size_t j = 0; j < cs.size(); ++j) out.put_all(eta(EtaWord{(int)j + 1}, neg(a)), cs[j]);
-    return out.finish(ctx_);
+    out.put(Mono{}, bernoulli_sigma(r.poly()));
+    for (auto& [a, cs] : r.poles())  // Σ[(u - a)^-j] = η_j(u - a)
+        for (size_t j = 0; j < cs.size(); ++j)
+            if (!is_zero(cs[j])) out.put_all(eta(EtaWord{(int)j + 1}, number(ctx_, -a)), PF::constant(cs[j]));
+    return out.finish();
 }
 
-EtaAlgebra::Element EtaAlgebra::sigma0(const Expr& r, const EtaWord& W) const {
+EtaAlgebra::Element EtaAlgebra::sigma0(const PF& r, const EtaWord& W) const {
     check_deadline();
     if (W.empty()) return sigma_rational(r);
     EtaWord Wp(W.begin(), W.end() - 1);
@@ -816,77 +734,76 @@ EtaAlgebra::Element EtaAlgebra::sigma0(const Expr& r, const EtaWord& W) const {
         b.push_back(ZWp < 0 ? -((int)j + sk) : (int)j + sk);
         return add(eta(a, ctx_->zero()), eta(b, ctx_->zero()));
     };
-    auto sigma_element = [&](const Element& f, Builder& into, const Expr& sign) {
+    auto sigma_element = [&](const Element& f, Builder& into, const PF& sign) {
         for (auto& [m, c] : f) {
             if (m.empty()) into.put_all(sigma_rational(c), sign);
             else into.put_all(sigma0(c, m[0].second), sign);  // class 0, shorter words
         }
     };
-    Poles P = partial_fractions(r);
+    const PF one = PF::constant(ctx_->one());
     Builder out;
-    for (auto& [a, cs] : P.at) {
-        const Num& av = num_of(a);
-        if (!fmpq_is_zero(av.re()) || !fmpz_is_one(fmpq_denref(av.im())))
+    for (auto& [a, cs] : r.poles()) {
+        if (!fmpq_is_zero(a.re()) || !fmpz_is_one(fmpq_denref(a.im())))
             throw UnsupportedDomainError("Sigma: a pole off the lattice of the eta word's argument");
-        long m = -fmpz_get_si(fmpq_numref(av.im()));  // pole at u = -i m
+        long m = -fmpz_get_si(fmpq_numref(a.im()));  // pole at u = -i m
         for (size_t jj = 0; jj < cs.size(); ++jj) {
             long j = (long)jj + 1;
             if (is_zero(cs[jj])) continue;
+            PF cj = PF::constant(cs[jj]);
             if (m == 0) {
-                out.put_all(pole_at_zero(j), cs[jj]);
+                out.put_all(pole_at_zero(j), cj);
                 continue;
             }
             // Σ[(u + i m)^-j η_W(u)] = G(u + i m),  G = Σ_v[v^-j η_W(v - i m)].
             Builder g;
             Element X = shift_word(ctx_->zero(), W, -m);
             Element rest;
+            PF uj = PF::monomial(ctx_->one(), -j, ctx_);
             for (auto& [mono, q] : X) {
                 if (mono.size() == 1 && mono[0].second == W) {  // coefficient Z_W^m = +-1
-                    if (!is_number(q)) throw Error("InternalError", "E_INTERNAL", "Sigma: unexpected shift coefficient");
+                    if (!q.is_constant()) throw Error("InternalError", "E_INTERNAL", "Sigma: unexpected shift coefficient");
                     g.put_all(pole_at_zero(j), q);
                 } else {
-                    rest.emplace(mono, wolfsymb::mul(q, pow_si(u_, -j)));
+                    rest.emplace(mono, q * uj);
                 }
             }
-            sigma_element(rest, g, ctx_->one());
-            out.put_all(shift(g.finish(ctx_), number(ctx_, Num::imaginary_unit() * Num(m))), cs[jj]);
+            sigma_element(rest, g, one);
+            out.put_all(shift(g.finish(), number(ctx_, lattice(m))), cj);
         }
     }
-    if (!is_zero(P.poly)) {
+    if (!r.poly().empty()) {
         // Σ[p η_W] = P η_W - Σ[z_k P(u + i) u^-s_k η_{W'}(u + i)] with P(u) - Z_W P(u + i) = p
         // (Bernoulli polynomials for Z_W = 1, Euler polynomials for Z_W = -1).
-        Expr Pp = ZW > 0 ? bernoulli_sigma(P.poly) : euler_sigma(P.poly);
-        out.put_all(eta(W, ctx_->zero()), Pp);
-        Expr Pi = substitute(Pp, ExprMap<Expr>{{u_, wolfsymb::add(u_, imaginary_unit(ctx_))}});
-        Element T = scale(wolfsymb::mul(integer(ctx_, ZW * ZWp), wolfsymb::mul(Pi, pow_si(u_, -sk))),
-                          shift_word(ctx_->zero(), Wp, 1));
-        sigma_element(T, out, ctx_->minus_one());
+        PF P = ZW > 0 ? bernoulli_sigma(r.poly()) : euler_sigma(r.poly());
+        out.put_all(eta(W, ctx_->zero()), P);
+        PF T = P.shift(Num::imaginary_unit()) * PF::monomial(integer(ctx_, ZW * ZWp), -sk, ctx_);
+        sigma_element(scale(T, shift_word(ctx_->zero(), Wp, 1)), out, PF::constant(ctx_->minus_one()));
     }
-    return out.finish(ctx_);
+    return out.finish();
 }
 
 EtaAlgebra::Element EtaAlgebra::sigma(const Element& f) const {
     Builder out;
-    Expr rational = ctx_->zero();
+    const PF one = PF::constant(ctx_->one());
     for (auto& [m, c] : f) {
-        if (m.empty()) { rational = c; continue; }
+        if (m.empty()) { out.put_all(sigma_rational(c), one); continue; }
         if (m.size() > 1) throw UnsupportedDomainError("Sigma: products of eta functions at different shift classes");
         const Expr& base = m[0].first;
         if (is_zero(base)) {
-            out.put_all(sigma0(c, m[0].second), ctx_->one());
+            out.put_all(sigma0(c, m[0].second), one);
         } else {  // Σ_u[r(u) η_w(u + b)] = G(u + b),  G = Σ_v[r(v - b) η_w(v)]
-            Expr rv = substitute(c, ExprMap<Expr>{{u_, sub(u_, base)}});
-            out.put_all(shift(sigma0(rv, m[0].second), base), ctx_->one());
+            out.put_all(shift(sigma0(c.shift(-num_of(base)), m[0].second), base), one);
         }
     }
-    if (!is_zero(rational)) out.put_all(sigma_rational(rational), ctx_->one());
-    Element r = out.finish(ctx_);
+    Element r = out.finish();
     // Zero-mode: the purely rational part has no constant term at u = oo.
     auto it = r.find(Mono{});
     if (it != r.end()) {
-        Expr poly = partial_fractions(it->second).poly;
-        Expr c0 = together(substitute(poly, ExprMap<Expr>{{u_, ctx_->zero()}}));
-        if (!is_zero(c0)) r = add(r, scalar(neg(c0)));
+        Expr c0 = it->second.constant_term();
+        if (!is_zero(c0)) {
+            it->second = it->second - PF::constant(c0);
+            if (it->second.is_zero()) r.erase(it);
+        }
     }
     return r;
 }

@@ -33,6 +33,7 @@
 
 #include <flint/acb.h>
 
+#include "eta/pf.hpp"
 #include "expr/expr.hpp"
 #include "num/num.hpp"
 
@@ -86,7 +87,8 @@ public:
     struct MonoLess {
         bool operator()(const Mono& a, const Mono& b) const;
     };
-    using Element = std::map<Mono, Expr, MonoLess>;  // nonzero canonical coefficients
+    // Coefficients are rational functions of u in partial-fraction form (PF).
+    using Element = std::map<Mono, PF, MonoLess>;  // nonzero coefficients
 
     Context* ctx() const { return ctx_; }
     const Expr& var() const { return u_; }
@@ -96,30 +98,24 @@ public:
     Element from_expr(const Expr& e) const;
     Expr to_expr(const Element& f) const;
 
-    Element scalar(const Expr& c) const;
+    Element scalar(const PF& c) const;
+    Element scalar(const Expr& c) const { return scalar(PF::from_expr(c, u_)); }
     Element eta(const EtaWord& w, const Expr& shift) const;  // η_w(u + shift), canonical
 
     Element add(const Element& a, const Element& b) const;
-    Element scale(const Expr& c, const Element& a) const;
+    Element scale(const PF& c, const Element& a) const;
     Element mul(const Element& a, const Element& b) const;
     Element shift(const Element& f, const Expr& delta) const;  // F(u + delta), delta a Gaussian rational
     Element diff(const Element& f) const;
     Element sigma(const Element& f) const;
 
 private:
-    Expr coeff(const Expr& e) const;  // canonical form of a coefficient
-    void accumulate(Element& out, const Mono& m, const Expr& c) const;
     std::pair<Expr, long> base_point(const Expr& c) const;          // c = base + i m
     Element shift_word(const Expr& base, const EtaWord& w, long m) const;  // η_w(u + base + i m) at base
-    Element sigma0(const Expr& r, const EtaWord& w) const;  // Σ[r(u) η_w(u)], class 0
-    Element sigma_rational(const Expr& r) const;
-    Expr bernoulli_sigma(const Expr& p) const;              // Σ of a polynomial in u
-    Expr euler_sigma(const Expr& p) const;                  // P with P(u) + P(u + i) = p
-    struct Poles {
-        Expr poly;                                           // polynomial part
-        std::vector<std::pair<Expr, std::vector<Expr>>> at;  // pole a -> coefficients of (u - a)^-1, ^-2, ...
-    };
-    Poles partial_fractions(const Expr& r) const;
+    Element sigma0(const PF& r, const EtaWord& w) const;  // Σ[r(u) η_w(u)], class 0
+    Element sigma_rational(const PF& r) const;
+    PF bernoulli_sigma(const std::vector<Expr>& p) const;  // Σ of a polynomial in u (coefficients low to high)
+    PF euler_sigma(const std::vector<Expr>& p) const;      // P with P(u) + P(u + i) = p
 
     Context* ctx_;
     Expr u_;

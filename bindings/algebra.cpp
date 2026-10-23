@@ -368,7 +368,7 @@ void bind_algebra(nb::module_& m) {
             for (auto& [mono, c] : f) {
                 nb::list fs;
                 for (auto& [base, w] : mono) fs.append(nb::make_tuple(base, w));
-                out.append(nb::make_tuple(c, fs));
+                out.append(nb::make_tuple(c.to_expr(E.var()), fs));
             }
             return out;
         });
