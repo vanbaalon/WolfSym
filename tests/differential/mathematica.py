@@ -70,7 +70,7 @@ def wolfsymb_result(op: str, e):
     }[op](e)
 
 
-def generate(n_per_op: int = 40, seed: int = 20261022):
+def generate(n_per_op: int = 1000, seed: int = 20261022):
     rng = random.Random(seed)
     syms = list(ws.symbols("x y z"))
     cases = []
@@ -81,8 +81,8 @@ def generate(n_per_op: int = 40, seed: int = 20261022):
                 e = (_random_transcendental if op == "D" and made % 2 else _random_rational)(rng, 4, syms)
                 if e.is_number() or ws.describe(e)["unique_nodes"] < 7:
                     continue
-                if op == "Factor" and "I" in ws.to_text(e):
-                    continue  # Gaussian factorisation is out of scope in v0
+                if "Log[0]" in ws.to_mathematica(e):
+                    continue  # log(0) is a singular value (Mathematica evaluates it to -Infinity)
                 wolfsymb_result(op, e)
             except ws.errors.WolfSymbError:
                 continue

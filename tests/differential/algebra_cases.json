@@ -57,1191 +57,2271 @@
   "id": 6,
   "op": "GB",
   "relations": [
-   "a*b*x + x^3 + a + x - 4/3",
-   "y^3 + a*y + (-1 + 1/2*I)*x*y + 3*x/2 + y/3"
+   "a*x + b*x + x^2 + b - 9*x/2",
+   "b*x*y + y^3 - 5*x*y/3 - 3*x/2"
   ]
  },
  {
   "id": 7,
   "op": "Reduce",
   "relations": [
-   "a*b*x + x^3 + a + x - 4/3",
-   "y^3 + a*y + (-1 + 1/2*I)*x*y + 3*x/2 + y/3"
+   "a*x + b*x + x^2 + b - 9*x/2",
+   "b*x*y + y^3 - 5*x*y/3 - 3*x/2"
   ],
-  "input": "a*b*x^3*y + a*x^2*y^3 + b*x*y^3 - x^2*y^3 - 3*x^3*y/2"
+  "input": "(2 + 1/2*I)*x*y^2 - 3*x^2*y^3/2 + a*y + 2*b/3 - 4*y/3"
  },
  {
   "id": 8,
   "op": "Member",
   "relations": [
-   "a*b*x + x^3 + a + x - 4/3",
-   "y^3 + a*y + (-1 + 1/2*I)*x*y + 3*x/2 + y/3"
+   "a*x + b*x + x^2 + b - 9*x/2",
+   "b*x*y + y^3 - 5*x*y/3 - 3*x/2"
   ],
-  "num": "x^2*y + 4*x*y/3",
-  "den": "(2 + 1/2*I)*y - 2*a*x*y/3 + 1"
+  "num": "x^2/2 + (-2 + 2*I)*x*y - 3*x",
+  "den": "(1 + 2*I)*y - 2*a*y + 1"
  },
  {
   "id": 9,
   "op": "GB",
   "relations": [
-   "x^3 - x",
-   "b*x + x*y + y^2 + 2*x/3 + 1 + 1/2*I"
+   "x^2 - b/3 + 3*I*x - 1",
+   "y^3 - x/2"
   ]
  },
  {
   "id": 10,
   "op": "Reduce",
   "relations": [
-   "x^3 - x",
-   "b*x + x*y + y^2 + 2*x/3 + 1 + 1/2*I"
+   "x^2 - b/3 + 3*I*x - 1",
+   "y^3 - x/2"
   ],
-  "input": "(-1 + 2*I)*x^2*y - x^3*y^3/3 - 3*x*y + (-1 + I)*y^2"
+  "input": "b*x^2 + a*x + 2*x^2 - 2*x + y - 1/3"
  },
  {
   "id": 11,
   "op": "Member",
   "relations": [
-   "x^3 - x",
-   "b*x + x*y + y^2 + 2*x/3 + 1 + 1/2*I"
+   "x^2 - b/3 + 3*I*x - 1",
+   "y^3 - x/2"
   ],
-  "num": "(-1 + 2*I)*x*y^2 + a + 2*x + 1",
-  "den": "2*I*x*y + a - 1"
+  "num": "a*x^2 - 3*x^2/2 + 1/3",
+  "den": "x*y - a/2 - 1"
  },
  {
   "id": 12,
   "op": "GB",
   "relations": [
-   "a*b + x^2 - 2*x/3 + 1/2",
-   "a*b*x + y^2 - x/3 - 2"
+   "a*x*y + x^2 + x*y/2 + 2*x - 1",
+   "b*x*y + x*y/2 + y^2 - 2*a"
   ]
  },
  {
   "id": 13,
   "op": "Reduce",
   "relations": [
-   "a*b + x^2 - 2*x/3 + 1/2",
-   "a*b*x + y^2 - x/3 - 2"
+   "a*x*y + x^2 + x*y/2 + 2*x - 1",
+   "b*x*y + x*y/2 + y^2 - 2*a"
   ],
-  "input": "a*x^2*y^3 + x^2*y^3/2 - 2*x*y^3/3 - 2*a*x*y + 2*x^2 + x*y"
+  "input": "a*x^2*y^2 - 3*x^2*y^3 - x^3*y/2 - 2*x^2*y^2/3"
  },
  {
   "id": 14,
   "op": "Member",
   "relations": [
-   "a*b + x^2 - 2*x/3 + 1/2",
-   "a*b*x + y^2 - x/3 - 2"
+   "a*x*y + x^2 + x*y/2 + 2*x - 1",
+   "b*x*y + x*y/2 + y^2 - 2*a"
   ],
-  "num": "a*x^2*y + x^2*y + 2*I*y - 1",
-  "den": "a*x*y - 11*x*y/3 + 2"
+  "num": "a*y^2 - 2*x^2",
+  "den": "1 + I - b*x*y - 2*x*y"
  },
  {
   "id": 15,
   "op": "GB",
   "relations": [
-   "x^2 - a*x + x",
-   "a*x + y^2 - 3/2"
+   "x^2 + a + 2",
+   "a*b*x*y + 2*x*y + y^2 - 2*x"
   ]
  },
  {
   "id": 16,
   "op": "Reduce",
   "relations": [
-   "x^2 - a*x + x",
-   "a*x + y^2 - 3/2"
+   "x^2 + a + 2",
+   "a*b*x*y + 2*x*y + y^2 - 2*x"
   ],
-  "input": "a*b*x^3*y + (-2 + 1/2*I)*x^2*y^3 + (2 + 1/2*I)*x*y - 2"
+  "input": "a*x^2*y^2 + (1 + 1/2*I)*x^3*y^2 + 3*b*y^3/2 + b*y^2 - 2*y^3 + y^2/2"
  },
  {
   "id": 17,
   "op": "Member",
   "relations": [
-   "x^2 - a*x + x",
-   "a*x + y^2 - 3/2"
+   "x^2 + a + 2",
+   "a*b*x*y + 2*x*y + y^2 - 2*x"
   ],
-  "num": "a*b*x*y + x^2*y^2 - 2*x^2 + x*y",
-  "den": "4*x*y/3 + 2"
+  "num": "y^2/3 - x*y^2",
+  "den": "(-1 + I)*x*y + 4"
  },
  {
   "id": 18,
   "op": "GB",
   "relations": [
-   "x^3 + a*b + -1/2 + 1/2*I",
-   "y^3 + a + b - 2*x/3 + 2/3"
+   "x^2 + 4 + 1/2*I",
+   "a*y + y^2 - 2*y - 1"
   ]
  },
  {
   "id": 19,
   "op": "Reduce",
   "relations": [
-   "x^3 + a*b + -1/2 + 1/2*I",
-   "y^3 + a + b - 2*x/3 + 2/3"
+   "x^2 + 4 + 1/2*I",
+   "a*y + y^2 - 2*y - 1"
   ],
-  "input": "a*b*x^3*y^3 + a*x^2*y^3 - x^3*y^3 - x^2*y^3 + (-1 + I)*x^2*y^2 + x*y^2"
+  "input": "a*x^2*y^2 - 2*x^2*y^2 + a*x*y - 3*y"
  },
  {
   "id": 20,
   "op": "Member",
   "relations": [
-   "x^3 + a*b + -1/2 + 1/2*I",
-   "y^3 + a + b - 2*x/3 + 2/3"
+   "x^2 + 4 + 1/2*I",
+   "a*y + y^2 - 2*y - 1"
   ],
-  "num": "a*x^2*y + 2*x^2*y + x^2 - 2*y^2",
-  "den": "x*y + 4 + I"
+  "num": "a*b*x^2 - 3*x^2 + (1 + I)*x",
+  "den": "a*b*x - 3*x*y - x + 2"
  },
  {
   "id": 21,
   "op": "GB",
   "relations": [
-   "x^2 + x + 3*y/2",
-   "a*b + b*x + x*y + y^2 - 3*x/2 - 1"
+   "x^2 + a",
+   "y^3 + 2*a*y - x*y + 7*y/3"
   ]
  },
  {
   "id": 22,
   "op": "Reduce",
   "relations": [
-   "x^2 + x + 3*y/2",
-   "a*b + b*x + x*y + y^2 - 3*x/2 - 1"
+   "x^2 + a",
+   "y^3 + 2*a*y - x*y + 7*y/3"
   ],
-  "input": "b*x^3*y^3 - x^3*y^3 + a*b*x^2*y - 3*x^3*y/2 - 3*x^2*y^2 - x^2*y"
+  "input": "a - 3*b*x^3*y - 2*x^2*y^2/3 - x^2 - 1/3"
  },
  {
   "id": 23,
   "op": "Member",
   "relations": [
-   "x^2 + x + 3*y/2",
-   "a*b + b*x + x*y + y^2 - 3*x/2 - 1"
+   "x^2 + a",
+   "y^3 + 2*a*y - x*y + 7*y/3"
   ],
-  "num": "x^2*y + a*x + 2*x",
-  "den": "a - x*y + 5"
+  "num": "b*y^2 + 3*x^2/2 - x*y + 3*y^2",
+  "den": "b*y + 1/2*I*y + 1"
  },
  {
   "id": 24,
   "op": "GB",
   "relations": [
-   "a*b + x^2 + (-2 + I)*x*y + -4/3 + 1/2*I",
-   "a*x*y + a*b - 6*x*y + y^2 - 1/2"
+   "x^2 + 3*a - 1/2",
+   "a*x + x*y + y^2 - x"
   ]
  },
  {
   "id": 25,
   "op": "Reduce",
   "relations": [
-   "a*b + x^2 + (-2 + I)*x*y + -4/3 + 1/2*I",
-   "a*x*y + a*b - 6*x*y + y^2 - 1/2"
+   "x^2 + 3*a - 1/2",
+   "a*x + x*y + y^2 - x"
   ],
-  "input": "(-1 + 2*I)*x^2*y^3 + a*x + x^2 + a + 2*x/3 - 3/2"
+  "input": "3*x^3*y^3/2 - b*x^3*y + a*x^2 - x^2 - 3*x"
  },
  {
   "id": 26,
   "op": "Member",
   "relations": [
-   "a*b + x^2 + (-2 + I)*x*y + -4/3 + 1/2*I",
-   "a*x*y + a*b - 6*x*y + y^2 - 1/2"
+   "x^2 + 3*a - 1/2",
+   "a*x + x*y + y^2 - x"
   ],
-  "num": "a*x*y - x*y",
-  "den": "3*x*y/2 - b*x + 1"
+  "num": "a*x^2*y - x^2 + 3*x*y",
+  "den": "a - y/3 - 1"
  },
  {
   "id": 27,
   "op": "GB",
   "relations": [
-   "x^3 + a + 1",
-   "a*b + (-1 + I)*x*y + y^2 + 1"
+   "x^2 + (-2/3 + I)*y + 1/2*I",
+   "a*b + 3*b*y/2 - x*y + y^2 + y + 1/3"
   ]
  },
  {
   "id": 28,
   "op": "Reduce",
   "relations": [
-   "x^3 + a + 1",
-   "a*b + (-1 + I)*x*y + y^2 + 1"
+   "x^2 + (-2/3 + I)*y + 1/2*I",
+   "a*b + 3*b*y/2 - x*y + y^2 + y + 1/3"
   ],
-  "input": "3*x*y^3 + 2*x^2*y/3 + a*y/2 - 2*y"
+  "input": "3*b*y^3/2 - 3*x^2*y^3 + 2*a*x*y/3 + 2*x*y/3"
  },
  {
   "id": 29,
   "op": "Member",
   "relations": [
-   "x^3 + a + 1",
-   "a*b + (-1 + I)*x*y + y^2 + 1"
+   "x^2 + (-2/3 + I)*y + 1/2*I",
+   "a*b + 3*b*y/2 - x*y + y^2 + y + 1/3"
   ],
-  "num": "a*x*y^2 - x^2*y - 2*x/3",
-  "den": "1 - 3*x"
+  "num": "a*b*x + 3*x*y^2 - x/3 - 2*y/3",
+  "den": "b + (1 + 2*I)*x + 7/2"
  },
  {
   "id": 30,
   "op": "GB",
   "relations": [
-   "a*b + x^2 - x*y + 1/3 + 1/2*I",
-   "3*b*y + y^2 + a + y + 2/3"
+   "x^2 + -5/3 + 2*I",
+   "y^3 + (-1 + I)*x*y + (1 + I)*y"
   ]
  },
  {
   "id": 31,
   "op": "Reduce",
   "relations": [
-   "a*b + x^2 - x*y + 1/3 + 1/2*I",
-   "3*b*y + y^2 + a + y + 2/3"
+   "x^2 + -5/3 + 2*I",
+   "y^3 + (-1 + I)*x*y + (1 + I)*y"
   ],
-  "input": "3*x^3*y^2 - 3*x^2*y^3 - 2*x*y^3/3 - a*x*y/3"
+  "input": "2*a*x^3*y^2 - x^3*y^3 - 2*x^3*y^2 + a*b*y + b + y - 1/3"
  },
  {
   "id": 32,
   "op": "Member",
   "relations": [
-   "a*b + x^2 - x*y + 1/3 + 1/2*I",
-   "3*b*y + y^2 + a + y + 2/3"
+   "x^2 + -5/3 + 2*I",
+   "y^3 + (-1 + I)*x*y + (1 + I)*y"
   ],
-  "num": "a*b*x + b + (2/3 + 2*I)*x + 1/2",
-  "den": "x/3 + 2"
+  "num": "b*x^2*y^2 + x^2*y^2/2 + (-1 + I)*x^2*y - 3*a*y/2 - y",
+  "den": "1/2*I*x + 1"
  },
  {
   "id": 33,
   "op": "GB",
   "relations": [
-   "x^2 + I*x*y + 3*y",
-   "a*b - x*y + y^2 + b + 2/3"
+   "x^2 - 2*x*y - x + 3",
+   "x*y + y^2 + 1"
   ]
  },
  {
   "id": 34,
   "op": "Reduce",
   "relations": [
-   "x^2 + I*x*y + 3*y",
-   "a*b - x*y + y^2 + b + 2/3"
+   "x^2 - 2*x*y - x + 3",
+   "x*y + y^2 + 1"
   ],
-  "input": "2*a*x^3*y^2 - x^3*y^3 - 2*x^3*y^2 + x^3*y - 2*b*x^2 + 2*x^2"
+  "input": "(-2 + I)*x^3*y^3 + a*b*x^3 + a*x^3*y - x^3*y + 3*y^3/2"
  },
  {
   "id": 35,
   "op": "Member",
   "relations": [
-   "x^2 + I*x*y + 3*y",
-   "a*b - x*y + y^2 + b + 2/3"
+   "x^2 - 2*x*y - x + 3",
+   "x*y + y^2 + 1"
   ],
-  "num": "a*y + (1 + 1/2*I)*x^2 - x + y",
-  "den": "1 - 2*x*y"
+  "num": "(-1 + I)*x^2 + x*y/2 + a - 2",
+  "den": "a*x + (1 + I)*x*y + 2*x + 3"
  },
  {
   "id": 36,
   "op": "GB",
   "relations": [
-   "x^3 + (-1 + I)*x + 1",
-   "a*b*y + y^3 + a*x + 1/2*I*x"
+   "b*x*y + x^2 + x*y + (-1 + 1/2*I)*y - 1",
+   "b*x + y^2 + 1 + 2*I"
   ]
  },
  {
   "id": 37,
   "op": "Reduce",
   "relations": [
-   "x^3 + (-1 + I)*x + 1",
-   "a*b*y + y^3 + a*x + 1/2*I*x"
+   "b*x*y + x^2 + x*y + (-1 + 1/2*I)*y - 1",
+   "b*x + y^2 + 1 + 2*I"
   ],
-  "input": "(-2 + I)*x^3*y^3 + x^2*y^3/2 + 3*y^3/2 - 2*x*y"
+  "input": "(-2 + 2*I)*x^2*y^2 - y^3 + a*b + 3"
  },
  {
   "id": 38,
   "op": "Member",
   "relations": [
-   "x^3 + (-1 + I)*x + 1",
-   "a*b*y + y^3 + a*x + 1/2*I*x"
+   "b*x*y + x^2 + x*y + (-1 + 1/2*I)*y - 1",
+   "b*x + y^2 + 1 + 2*I"
   ],
-  "num": "(1 + I)*x^2*y + a*x + a + 2*x - 2",
-  "den": "b*x*y + x*y + (-1 + 1/2*I)*y + 1"
+  "num": "3*x^2*y^2/2 - x^2*y + y^2",
+  "den": "a*b*x + a*y - x + y + 1"
  },
  {
   "id": 39,
   "op": "GB",
   "relations": [
-   "a*b*x + x^3 + x + 1 + 2*I",
-   "y^2 + a/3 + 11*y/6 - 2"
+   "x^3 + 2*a*x - x/6 + 1",
+   "a*b*y + b*x + y^2 - x + (-3 + 1/2*I)*y"
   ]
  },
  {
   "id": 40,
   "op": "Reduce",
   "relations": [
-   "a*b*x + x^3 + x + 1 + 2*I",
-   "y^2 + a/3 + 11*y/6 - 2"
+   "x^3 + 2*a*x - x/6 + 1",
+   "a*b*y + b*x + y^2 - x + (-3 + 1/2*I)*y"
   ],
-  "input": "3*a*x^3*y/2 + a*x*y^3 - 2*x^3*y - 5*x*y^3 + 2*y"
+  "input": "b*x*y^3 - x*y^3 - 3*b*y^2 + (2 + 1/2*I)*x^3 - 2*y^2"
  },
  {
   "id": 41,
   "op": "Member",
   "relations": [
-   "a*b*x + x^3 + x + 1 + 2*I",
-   "y^2 + a/3 + 11*y/6 - 2"
+   "x^3 + 2*a*x - x/6 + 1",
+   "a*b*y + b*x + y^2 - x + (-3 + 1/2*I)*y"
   ],
-  "num": "2*a*x*y/3 + b*y^2 + y^2",
-  "den": "a*x + x + 3"
+  "num": "a*b*x^2*y + a*b*x - 2*x^2*y + 2*I*x^2 + 3*x",
+  "den": "(-1 + 1/2*I)*x + 2*y/3 + 3"
  },
  {
   "id": 42,
   "op": "GB",
   "relations": [
-   "x^2 + a + b - x + 1",
-   "y^3 + x*y/3 - 2"
+   "a*b - a*x + x^2 - 2*x + -5/2 + I",
+   "y^3 + (2 + I)*x*y + 3*y/2"
   ]
  },
  {
   "id": 43,
   "op": "Reduce",
   "relations": [
-   "x^2 + a + b - x + 1",
-   "y^3 + x*y/3 - 2"
+   "a*b - a*x + x^2 - 2*x + -5/2 + I",
+   "y^3 + (2 + I)*x*y + 3*y/2"
   ],
-  "input": "a*x^2*y^3 + a*x*y^2 + a*y^2/3 - 4*x*y^2/3 - x*y + y^2"
+  "input": "a*x^2*y^3 - x^2*y^3 - 2*x*y^2/3 + 2*x/3"
  },
  {
   "id": 44,
   "op": "Member",
   "relations": [
-   "x^2 + a + b - x + 1",
-   "y^3 + x*y/3 - 2"
+   "a*b - a*x + x^2 - 2*x + -5/2 + I",
+   "y^3 + (2 + I)*x*y + 3*y/2"
   ],
-  "num": "b*x^2*y^2 - 3*x^2*y^2 + 5*a*y^2/2 + 3*y^2/2",
-  "den": "2*b*y + x - 2*y + 3"
+  "num": "a*x^2 + x^2 + b + I",
+  "den": "8/3"
  },
  {
   "id": 45,
   "op": "GB",
   "relations": [
-   "a*b*y + b*y + x^2 + (-4 + 1/2*I)*y",
-   "y^2 - 3*b*y + (2 + 1/2*I)*x - 2*y"
+   "x^2 + b - x + 1",
+   "y^3 - x*y/2 + (-1 + 2*I)*y"
   ]
  },
  {
   "id": 46,
   "op": "Reduce",
   "relations": [
-   "a*b*y + b*y + x^2 + (-4 + 1/2*I)*y",
-   "y^2 - 3*b*y + (2 + 1/2*I)*x - 2*y"
+   "x^2 + b - x + 1",
+   "y^3 - x*y/2 + (-1 + 2*I)*y"
   ],
-  "input": "a*b*x^2*y - x^3*y^3 + (-1 + 1/2*I)*x^3 + (3 + 2*I)*x^2*y"
+  "input": "b*x^3*y^3 - 3*x^3*y^3/2 + 3*x^3*y^2/2 + 2*y^2/3 + a + 1"
  },
  {
   "id": 47,
   "op": "Member",
   "relations": [
-   "a*b*y + b*y + x^2 + (-4 + 1/2*I)*y",
-   "y^2 - 3*b*y + (2 + 1/2*I)*x - 2*y"
+   "x^2 + b - x + 1",
+   "y^3 - x*y/2 + (-1 + 2*I)*y"
   ],
-  "num": "2*y/3 - x^2*y/3 - 2*x^2",
-  "den": "1/2*I*x*y - y/3 + 2"
+  "num": "a - 2*y^2 + (2 + I)*x - 1/3",
+  "den": "b*x*y + 2*x*y/3 + 1/2"
  },
  {
   "id": 48,
   "op": "GB",
   "relations": [
-   "a*b*x + a*b + x^2 + 3*x + y/2 - 3",
-   "x*y/3 + y^2 + a + 2"
+   "a*x + x^2 + b - 3*x + -7/3 + 1/2*I",
+   "a*b*x + y^3 + a - 2*b + x/2 - 1"
   ]
  },
  {
   "id": 49,
   "op": "Reduce",
   "relations": [
-   "a*b*x + a*b + x^2 + 3*x + y/2 - 3",
-   "x*y/3 + y^2 + a + 2"
+   "a*x + x^2 + b - 3*x + -7/3 + 1/2*I",
+   "a*b*x + y^3 + a - 2*b + x/2 - 1"
   ],
-  "input": "3*x*y/2 - 2*a*y^3 - y^3 - 2*y/3 + 1/3"
+  "input": "a*x*y^2 + x^2*y^2 + x*y^2/2 + 3/2"
  },
  {
   "id": 50,
   "op": "Member",
   "relations": [
-   "a*b*x + a*b + x^2 + 3*x + y/2 - 3",
-   "x*y/3 + y^2 + a + 2"
+   "a*x + x^2 + b - 3*x + -7/3 + 1/2*I",
+   "a*b*x + y^3 + a - 2*b + x/2 - 1"
   ],
-  "num": "(-3 + 2*I)*x*y^2 + x",
-  "den": "y - x + 2"
+  "num": "b*x^2 - x^2/3 + I*y^2 - 2*x",
+  "den": "x/2 + (-2 + I)*y + 2"
  },
  {
   "id": 51,
   "op": "GB",
   "relations": [
-   "a*b*x + x^2 + (-5/2 + 2*I)*x + 1 + 1/2*I",
-   "y^3 - b*x*y/2 + a*x + 2*x*y + 2*x + 2"
+   "x^2 - 4*b - 2*x/3 + 3",
+   "a*x + x*y/3 + y^2 - 3*x/2"
   ]
  },
  {
   "id": 52,
   "op": "Reduce",
   "relations": [
-   "a*b*x + x^2 + (-5/2 + 2*I)*x + 1 + 1/2*I",
-   "y^3 - b*x*y/2 + a*x + 2*x*y + 2*x + 2"
+   "x^2 - 4*b - 2*x/3 + 3",
+   "a*x + x*y/3 + y^2 - 3*x/2"
   ],
-  "input": "b*x^3*y^2 - 3*x^3*y^2 + 3*x*y^2 - 2*x^2/3 - 3*a - 2"
+  "input": "a*x^2*y^3 - 2*b*x^3*y^2/3 + a*x^3*y - x"
  },
  {
   "id": 53,
   "op": "Member",
   "relations": [
-   "a*b*x + x^2 + (-5/2 + 2*I)*x + 1 + 1/2*I",
-   "y^3 - b*x*y/2 + a*x + 2*x*y + 2*x + 2"
+   "x^2 - 4*b - 2*x/3 + 3",
+   "a*x + x*y/3 + y^2 - 3*x/2"
   ],
-  "num": "a*x*y^2 - x^2*y^2 - x*y^2/2 - b - 1",
-  "den": "b - x*y + 2"
+  "num": "2*y^2/3 - 3*x^2*y^2 - x^2",
+  "den": "a*x + 2"
  },
  {
   "id": 54,
   "op": "GB",
   "relations": [
-   "2*a*b*x + x^2 + 5*x/2 - 3",
-   "a*y + y^2 + y/2 + 3/2"
+   "a*b*y + a*y + b*y + x^2 - 2*y/3",
+   "y^2 + (1 + 2*I)*y + 3"
   ]
  },
  {
   "id": 55,
   "op": "Reduce",
   "relations": [
-   "2*a*b*x + x^2 + 5*x/2 - 3",
-   "a*y + y^2 + y/2 + 3/2"
+   "a*b*y + a*y + b*y + x^2 - 2*y/3",
+   "y^2 + (1 + 2*I)*y + 3"
   ],
-  "input": "x^2*y^2 - a*x*y^2/2 - 2*x^3*y - 3*x*y^2"
+  "input": "b*x^2*y^2 + b*x^2*y + x*y^3/3 + 3*x^2*y"
  },
  {
   "id": 56,
   "op": "Member",
   "relations": [
-   "2*a*b*x + x^2 + 5*x/2 - 3",
-   "a*y + y^2 + y/2 + 3/2"
+   "a*b*y + a*y + b*y + x^2 - 2*y/3",
+   "y^2 + (1 + 2*I)*y + 3"
   ],
-  "num": "a*x*y^2 + a*b*x + x*y^2/3 + (1 + 2*I)*x^2 - x",
-  "den": "a*b*y + a*x + x - y + 2"
+  "num": "a*b*x*y^2 + 2*x^2 + 2*y^2",
+  "den": "a*x + a - 3*x + 5"
  },
  {
   "id": 57,
   "op": "GB",
   "relations": [
-   "a*x + x^2 + x*y/3 - x/2 - y",
-   "a*x*y + a*x + y^2 - 1"
+   "b*x*y + x^2 - 3*x*y/2 + y",
+   "y^2 + 2*x - 2"
   ]
  },
  {
   "id": 58,
   "op": "Reduce",
   "relations": [
-   "a*x + x^2 + x*y/3 - x/2 - y",
-   "a*x*y + a*x + y^2 - 1"
+   "b*x*y + x^2 - 3*x*y/2 + y",
+   "y^2 + 2*x - 2"
   ],
-  "input": "(2 + 1/2*I)*x - 2*b*x^3*y^2/3 - 1"
+  "input": "x^2*y - a*x*y^2 + (-4 + 2*I)*x*y^2 + (1 + 2*I)*y"
  },
  {
   "id": 59,
   "op": "Member",
   "relations": [
-   "a*x + x^2 + x*y/3 - x/2 - y",
-   "a*x*y + a*x + y^2 - 1"
+   "b*x*y + x^2 - 3*x*y/2 + y",
+   "y^2 + 2*x - 2"
   ],
-  "num": "b*y^2 - x^2*y^2/3 + x^2*y + y^2/3",
-  "den": "a*b*y + a*y - y + 1"
+  "num": "a*y - x*y - 2*y^2 + y",
+  "den": "b*x*y + a*y - x*y/2 + y + 3"
  },
  {
   "id": 60,
   "op": "GB",
   "relations": [
-   "x^3 + b + 3/2 + 1/2*I",
-   "a*b*x*y + y^3 + 2*x*y + x/2"
+   "x^3 + (2 + I)*x - 5/3",
+   "a*x*y + y^2 - 1/3"
   ]
  },
  {
   "id": 61,
   "op": "Reduce",
   "relations": [
-   "x^3 + b + 3/2 + 1/2*I",
-   "a*b*x*y + y^3 + 2*x*y + x/2"
+   "x^3 + (2 + I)*x - 5/3",
+   "a*x*y + y^2 - 1/3"
   ],
-  "input": "3*a*x^3*y^3/2 + 2*x^3*y^3 + a*x*y^2 - 2*x*y^2 + b*x + (-1 + 2*I)*x*y - 2*x/3"
+  "input": "a*b*x^2*y^3 + x^2*y^3/2 - 3*b*x^2/2 + (2 + 2*I)*y"
  },
  {
   "id": 62,
   "op": "Member",
   "relations": [
-   "x^3 + b + 3/2 + 1/2*I",
-   "a*b*x*y + y^3 + 2*x*y + x/2"
+   "x^3 + (2 + I)*x - 5/3",
+   "a*x*y + y^2 - 1/3"
   ],
-  "num": "a*x - x^2/2 - 2*y^2 - 3*x",
-  "den": "a*y - 2*x*y - 5*y/2 + 2"
+  "num": "a*b*y^2 + a*b*x + (2 + 1/2*I)*x^2 - x/2",
+  "den": "(1 + I)*x*y + y + 2"
  },
  {
   "id": 63,
   "op": "GB",
   "relations": [
-   "a*b + b*y + x^2 - 2*x - 2*y/3 - 1",
-   "y^2 - a*y - 3*x*y/2 - 2*y - 1"
+   "2*a*b*x + x^2 + 4*x/3 - 1/2",
+   "a*x*y + y^3 + 1/2*I*x*y + (-1 + I)*x"
   ]
  },
  {
   "id": 64,
   "op": "Reduce",
   "relations": [
-   "a*b + b*y + x^2 - 2*x - 2*y/3 - 1",
-   "y^2 - a*y - 3*x*y/2 - 2*y - 1"
+   "2*a*b*x + x^2 + 4*x/3 - 1/2",
+   "a*x*y + y^3 + 1/2*I*x*y + (-1 + I)*x"
   ],
-  "input": "a*x*y^3 - x^3*y^3 + x*y^3 + x^2*y + a*y - 5*y/2"
+  "input": "a*b*x*y^2 - 3*a*x^2*y^3/2 + 2*x^2*y^3 - x^3*y - x*y^2 - y^2"
  },
  {
   "id": 65,
   "op": "Member",
   "relations": [
-   "a*b + b*y + x^2 - 2*x - 2*y/3 - 1",
-   "y^2 - a*y - 3*x*y/2 - 2*y - 1"
+   "2*a*b*x + x^2 + 4*x/3 - 1/2",
+   "a*x*y + y^3 + 1/2*I*x*y + (-1 + I)*x"
   ],
-  "num": "a*x*y^2 - x*y^2/3 + x^2/2 - 2*x*y",
-  "den": "a*b*x - x + y/3 + 1"
+  "num": "3*x - 3*x^2*y^2/2 - x*y^2",
+  "den": "a + (-1 + I)*y + 8/3"
  },
  {
   "id": 66,
   "op": "GB",
   "relations": [
-   "x^2 - 2*a*x/3 + a - x + 1/2",
-   "y^3 + 2 + 2*I"
+   "a*b*y - b*x*y + x^2 - x*y + 3*a + y",
+   "x*y - a*x*y/2 + y^2 - x/3"
   ]
  },
  {
   "id": 67,
   "op": "Reduce",
   "relations": [
-   "x^2 - 2*a*x/3 + a - x + 1/2",
-   "y^3 + 2 + 2*I"
+   "a*b*y - b*x*y + x^2 - x*y + 3*a + y",
+   "x*y - a*x*y/2 + y^2 - x/3"
   ],
-  "input": "a*b*x^2*y^3 + a*x*y^3 + x^2*y^3/2 + a*b*x^2 + x*y^3 - x^2/2"
+  "input": "x^2*y^3 - 2*a*x^3*y^2 - x^3*y^2 + a*b*x^2 + x^2/2 + x"
  },
  {
   "id": 68,
   "op": "Member",
   "relations": [
-   "x^2 - 2*a*x/3 + a - x + 1/2",
-   "y^3 + 2 + 2*I"
+   "a*b*y - b*x*y + x^2 - x*y + 3*a + y",
+   "x*y - a*x*y/2 + y^2 - x/3"
   ],
-  "num": "b*x^2*y^2/2 + x^2*y^2 + x*y^2 + b*x",
-  "den": "b + 13/3"
+  "num": "2*x^2*y - x*y^2/3 - 1/2",
+  "den": "x*y - b*x*y + 2*I"
  },
  {
   "id": 69,
   "op": "GB",
   "relations": [
-   "x^2 - b*x*y/2 + 1 + 2*I",
-   "a*b*y - x*y/2 + y^2 + y/3 - 3/2"
+   "a*b*x + x^2 + a + b - x - 4",
+   "a*b + y^2 + 3*y/2 + 2/3"
   ]
  },
  {
   "id": 70,
   "op": "Reduce",
   "relations": [
-   "x^2 - b*x*y/2 + 1 + 2*I",
-   "a*b*y - x*y/2 + y^2 + y/3 - 3/2"
+   "a*b*x + x^2 + a + b - x - 4",
+   "a*b + y^2 + 3*y/2 + 2/3"
   ],
-  "input": "2*a*x^3*y^2 - 3*a*x^2*y^3/2 + 3*x^3*y^2 + 2*x^2*y^3 + (-1 + I)*x^3"
+  "input": "(3/2 + 2*I)*x*y^3 + a*x^2 + 3*x*y^2/2 - 5*x^2/2"
  },
  {
   "id": 71,
   "op": "Member",
   "relations": [
-   "x^2 - b*x*y/2 + 1 + 2*I",
-   "a*b*y - x*y/2 + y^2 + y/3 - 3/2"
+   "a*b*x + x^2 + a + b - x - 4",
+   "a*b + y^2 + 3*y/2 + 2/3"
   ],
-  "num": "2*b*x*y^2 + a*b*y - 2*y",
-  "den": "3 + I - 2*y"
+  "num": "a*y^2 - 3*x^2*y^2/2 - 3*x*y - y^2",
+  "den": "3 - a*x - 2*x"
  },
  {
   "id": 72,
   "op": "GB",
   "relations": [
-   "a*x + x^2 + b + x + 5/3",
-   "a*x*y/2 + 3*x*y + y^2 + 2*a"
+   "3*a*x + x^2 + 11*x/2",
+   "a*b*x*y - b*y + (7/3 + 2*I)*x*y + y^2"
   ]
  },
  {
   "id": 73,
   "op": "Reduce",
   "relations": [
-   "a*x + x^2 + b + x + 5/3",
-   "a*x*y/2 + 3*x*y + y^2 + 2*a"
+   "3*a*x + x^2 + 11*x/2",
+   "a*b*x*y - b*y + (7/3 + 2*I)*x*y + y^2"
   ],
-  "input": "x^2*y^3 - 2*a*x^3*y^2 - x^3*y^2 - x^3*y/3"
+  "input": "a*x^3*y - x^3*y + (2 + 2*I)*x*y^3 + x*y^2 + a*x"
  },
  {
   "id": 74,
   "op": "Member",
   "relations": [
-   "a*x + x^2 + b + x + 5/3",
-   "a*x*y/2 + 3*x*y + y^2 + 2*a"
+   "3*a*x + x^2 + 11*x/2",
+   "a*b*x*y - b*y + (7/3 + 2*I)*x*y + y^2"
   ],
-  "num": "(2/3 + 2*I)*x*y^2 - 2*x^2/3",
-  "den": "(-2 + I)*x*y + 1 + I"
+  "num": "a*b + 2*x*y/3 - 2*y - 2/3",
+  "den": "b*x - x + y + 3"
  },
  {
   "id": 75,
   "op": "GB",
   "relations": [
-   "x^2 - b*x + b + x + 1 + 2*I",
-   "a*x*y + a*b + y^2 - 3*y + 1"
+   "a*x*y + a*b + x^2 + 2*x*y + 1",
+   "2*x*y/3 + y^2 + b + 3*y/2 - 2"
   ]
  },
  {
   "id": 76,
   "op": "Reduce",
   "relations": [
-   "x^2 - b*x + b + x + 1 + 2*I",
-   "a*x*y + a*b + y^2 - 3*y + 1"
+   "a*x*y + a*b + x^2 + 2*x*y + 1",
+   "2*x*y/3 + y^2 + b + 3*y/2 - 2"
   ],
-  "input": "a*b*x^3*y^3 + x^3*y^3/3 + (2 + 2*I)*x*y^3 + 3*x*y^2/2 + y^3"
+  "input": "a*y^3 + (1 + 1/2*I)*x*y^3 - 2*y^3 + I*x^2 + I*y^2"
  },
  {
   "id": 77,
   "op": "Member",
   "relations": [
-   "x^2 - b*x + b + x + 1 + 2*I",
-   "a*x*y + a*b + y^2 - 3*y + 1"
+   "a*x*y + a*b + x^2 + 2*x*y + 1",
+   "2*x*y/3 + y^2 + b + 3*y/2 - 2"
   ],
-  "num": "(1 + 2*I)*x^2*y^2 + a*x*y + x*y + 2/3",
-  "den": "3*y + 3"
+  "num": "a*x^2 + b*y - 2*x^2 + (-5 + 2*I)*y",
+  "den": "b*x + b/3 + x/2"
  },
  {
   "id": 78,
   "op": "GB",
   "relations": [
-   "x^2 + a - 7/3",
-   "a*x*y - 2*x*y/3 + y^2 + (-1 + 1/2*I)*x - y"
+   "a*b*x*y + x^2 + x*y + a + (2 + I)*y - 4",
+   "2*b*x*y/3 - 3*x*y + y^2 - 2*x"
   ]
  },
  {
   "id": 79,
   "op": "Reduce",
   "relations": [
-   "x^2 + a - 7/3",
-   "a*x*y - 2*x*y/3 + y^2 + (-1 + 1/2*I)*x - y"
+   "a*b*x*y + x^2 + x*y + a + (2 + I)*y - 4",
+   "2*b*x*y/3 - 3*x*y + y^2 - 2*x"
   ],
-  "input": "5*x^2*y/2 - x^3*y^3/2 - y^2"
+  "input": "b*y^2 + x^3/3 + y^2 + (-1 + 2*I)*x - 2"
  },
  {
   "id": 80,
   "op": "Member",
   "relations": [
-   "x^2 + a - 7/3",
-   "a*x*y - 2*x*y/3 + y^2 + (-1 + 1/2*I)*x - y"
+   "a*b*x*y + x^2 + x*y + a + (2 + I)*y - 4",
+   "2*b*x*y/3 - 3*x*y + y^2 - 2*x"
   ],
-  "num": "b*y^2 + a + 3*x/2 - 5/3",
-  "den": "a*y - 2*a*x + 2*x + 1"
+  "num": "a*b*x*y^2 + x*y^2 + (2 + 2*I)*x*y",
+  "den": "4 + I - b*x*y - 2*x*y"
  },
  {
   "id": 81,
   "op": "GB",
   "relations": [
-   "b*x*y + b*x + x^2 - x*y/3 + x + (2 + I)*y",
-   "a*x*y + a*b + 2*x*y/3 + y^2 + 1"
+   "a*x*y + x^2 - 3*x*y/2 + b + y - 1",
+   "y^2 - b + 3 + 2*I"
   ]
  },
  {
   "id": 82,
   "op": "Reduce",
   "relations": [
-   "b*x*y + b*x + x^2 - x*y/3 + x + (2 + I)*y",
-   "a*x*y + a*b + 2*x*y/3 + y^2 + 1"
+   "a*x*y + x^2 - 3*x*y/2 + b + y - 1",
+   "y^2 - b + 3 + 2*I"
   ],
-  "input": "a*y^3 + (5/2 + 1/2*I)*x*y^3 - 2*y^3 + b*x - 2*x"
+  "input": "(-2 + 2*I)*x*y^3 + a*b*y - 3*y^3 + y/3"
  },
  {
   "id": 83,
   "op": "Member",
   "relations": [
-   "b*x*y + b*x + x^2 - x*y/3 + x + (2 + I)*y",
-   "a*x*y + a*b + 2*x*y/3 + y^2 + 1"
+   "a*x*y + x^2 - 3*x*y/2 + b + y - 1",
+   "y^2 - b + 3 + 2*I"
   ],
-  "num": "x^2*y^2 + a*x*y + (2 + I)*x^2*y - 3*x*y/2",
-  "den": "b + x + 1/2"
+  "num": "a*x^2*y + (-1 + 2*I)*x^2*y^2 - x^2*y + a*x - 5*x/3",
+  "den": "a*x*y - 5*x*y/3 - 1"
  },
  {
   "id": 84,
   "op": "GB",
   "relations": [
-   "x^2 + a + b - 2",
-   "7/2*I*x*y + y^2"
+   "x^2 + a - 1/2",
+   "b*x*y + a*b + y^2 + (1 + I)*y - 1"
   ]
  },
  {
   "id": 85,
   "op": "Reduce",
   "relations": [
-   "x^2 + a + b - 2",
-   "7/2*I*x*y + y^2"
+   "x^2 + a - 1/2",
+   "b*x*y + a*b + y^2 + (1 + I)*y - 1"
   ],
-  "input": "2*b*x^3*y^2/3 - 3*x^3*y^2 - 2*x^3*y + a*x*y - 4*x*y"
+  "input": "a*x*y^3 - 2*x^2*y^3/3 + 1/2*I*x^3*y - 4*x*y^3/3 + a*y + y"
  },
  {
   "id": 86,
   "op": "Member",
   "relations": [
-   "x^2 + a + b - 2",
-   "7/2*I*x*y + y^2"
+   "x^2 + a - 1/2",
+   "b*x*y + a*b + y^2 + (1 + I)*y - 1"
   ],
-  "num": "(2 + 1/2*I)*x*y^2 + 2*x^2 + -1 + 2*I",
-  "den": "(-2 + 2*I)*x*y + b + 3/2"
+  "num": "a*b*x^2*y^2 + 3*x^2*y^2 + 2*y^2",
+  "den": "0"
  },
  {
   "id": 87,
   "op": "GB",
   "relations": [
-   "x^2 + b + 2*x - 1",
-   "a*x*y + y^3 + b*x - 3*x*y/2 + b - 3*x/2 - 1"
+   "x^3 + a*b - 2/3",
+   "a*b*y + 2*x*y + y^2 + y/2"
   ]
  },
  {
   "id": 88,
   "op": "Reduce",
   "relations": [
-   "x^2 + b + 2*x - 1",
-   "a*x*y + y^3 + b*x - 3*x*y/2 + b - 3*x/2 - 1"
+   "x^3 + a*b - 2/3",
+   "a*b*y + 2*x*y + y^2 + y/2"
   ],
-  "input": "x*y^2 - b*x*y + (3 + 2*I)*x*y"
+  "input": "3*x^3*y/2 - x^2*y^3/2 - 3*x^3 - 2*x*y"
  },
  {
   "id": 89,
   "op": "Member",
   "relations": [
-   "x^2 + b + 2*x - 1",
-   "a*x*y + y^3 + b*x - 3*x*y/2 + b - 3*x/2 - 1"
+   "x^3 + a*b - 2/3",
+   "a*b*y + 2*x*y + y^2 + y/2"
   ],
-  "num": "a*b*x^2 + (-2 + 1/2*I)*x^2 - 2*x/3",
-  "den": "a*b + 7/3"
+  "num": "-2*x^2*y^2 - 3*a*y^2/2 - x^2*y/2 - y^2",
+  "den": "a - a*x/2 - 1/3"
  },
  {
   "id": 90,
   "op": "GB",
   "relations": [
-   "a*b*x + a*x + x^2 + x/3 + 1/3",
-   "b*x*y + 2*x*y + y^2 - 3*b/2 + y + 1"
+   "b*x + x^2 + (-2 + 2*I)*x*y - x/2 + -2 + 1/2*I",
+   "x*y + y^2 + (-1 + 1/2*I)*x"
   ]
  },
  {
   "id": 91,
   "op": "Reduce",
   "relations": [
-   "a*b*x + a*x + x^2 + x/3 + 1/3",
-   "b*x*y + 2*x*y + y^2 - 3*b/2 + y + 1"
+   "b*x + x^2 + (-2 + 2*I)*x*y - x/2 + -2 + 1/2*I",
+   "x*y + y^2 + (-1 + 1/2*I)*x"
   ],
-  "input": "b*x^3*y^3 - x^3*y^3/3 + (-1 + 1/2*I)*x^3 - x^2*y/2"
+  "input": "(-2 + 2*I)*x^3*y^3 + (-2 + I)*x^2*y^3 - 2*x^2*y^2/3 + -1 + I"
  },
  {
   "id": 92,
   "op": "Member",
   "relations": [
-   "a*b*x + a*x + x^2 + x/3 + 1/3",
-   "b*x*y + 2*x*y + y^2 - 3*b/2 + y + 1"
+   "b*x + x^2 + (-2 + 2*I)*x*y - x/2 + -2 + 1/2*I",
+   "x*y + y^2 + (-1 + 1/2*I)*x"
   ],
-  "num": "a*b*x^2 + a*y - x^2 - 2*x*y/3 - 4*y/3",
-  "den": "a + 1/2*I*x + 2"
+  "num": "a*b*x*y + x*y",
+  "den": "a*x/2 + 5/2"
  },
  {
   "id": 93,
   "op": "GB",
   "relations": [
-   "a*b*y + x^2 + a + y - 3",
-   "y^2 + x + -3 + 1/2*I"
+   "a*b*y + b*x*y + x^2 + x*y/3 - a/3 - 1",
+   "a*x*y + 3*x*y + y^2 + x/3"
   ]
  },
  {
   "id": 94,
   "op": "Reduce",
   "relations": [
-   "a*b*y + x^2 + a + y - 3",
-   "y^2 + x + -3 + 1/2*I"
+   "a*b*y + b*x*y + x^2 + x*y/3 - a/3 - 1",
+   "a*x*y + 3*x*y + y^2 + x/3"
   ],
-  "input": "2*x^2*y^3 + x^3*y/2 + 5*x^2*y^2/3"
+  "input": "a*x^2*y^3 + a*b*x^3 - x^2*y^3 + a*x*y^2 + x^3 + x*y^2 - x"
  },
  {
   "id": 95,
   "op": "Member",
   "relations": [
-   "a*b*y + x^2 + a + y - 3",
-   "y^2 + x + -3 + 1/2*I"
+   "a*b*y + b*x*y + x^2 + x*y/3 - a/3 - 1",
+   "a*x*y + 3*x*y + y^2 + x/3"
   ],
-  "num": "(-1 + I)*x - a/2 - 2",
-  "den": "a*b*x*y + b*x - x*y/2 + 3*x + 3"
+  "num": "a*x^2*y^2 - 5*x^2*y^2/2 - a*y^2 - y^2 + 1/3",
+  "den": "a*b*x*y + a*x*y - x*y/2 + 1"
  },
  {
   "id": 96,
   "op": "GB",
   "relations": [
-   "a*b*y + 2*a*y/3 + x^2 - y/2 - 1",
-   "b*x + y^2 + (3/2 + 1/2*I)*x - 2*y"
+   "x^3 + b + x/3 - 3",
+   "b*x*y + x*y + y^2 + 3*y + -2 + 2*I"
   ]
  },
  {
   "id": 97,
   "op": "Reduce",
   "relations": [
-   "a*b*y + 2*a*y/3 + x^2 - y/2 - 1",
-   "b*x + y^2 + (3/2 + 1/2*I)*x - 2*y"
+   "x^3 + b + x/3 - 3",
+   "b*x*y + x*y + y^2 + 3*y + -2 + 2*I"
   ],
-  "input": "(-1 + 1/2*I)*x^3*y + (-1 + 2*I)*x^2*y^2"
+  "input": "3*x^2*y^2 + a*b*x + x^3 - 3*x"
  },
  {
   "id": 98,
   "op": "Member",
   "relations": [
-   "a*b*y + 2*a*y/3 + x^2 - y/2 - 1",
-   "b*x + y^2 + (3/2 + 1/2*I)*x - 2*y"
+   "x^3 + b + x/3 - 3",
+   "b*x*y + x*y + y^2 + 3*y + -2 + 2*I"
   ],
-  "num": "a*x^2 - 3*a*x^2*y/2 + b*x^2 + x^2*y - 5*x^2/2",
-  "den": "3 - a*x/2 - x"
+  "num": "a*x/3 + (-2 + 2*I)*y^2 + a - 1/3",
+  "den": "y/2 - x + 3"
  },
  {
   "id": 99,
   "op": "GB",
   "relations": [
-   "x^3 + a*x - b*x + x + 3",
-   "a*b*y + b*x*y + x*y/3 + y^2"
+   "x^2 + 2*x/3 + 2/3",
+   "y^3 + (2 + I)*x*y + y"
   ]
  },
  {
   "id": 100,
   "op": "Reduce",
   "relations": [
-   "x^3 + a*x - b*x + x + 3",
-   "a*b*y + b*x*y + x*y/3 + y^2"
+   "x^2 + 2*x/3 + 2/3",
+   "y^3 + (2 + I)*x*y + y"
   ],
-  "input": "a*x^3*y^2 + 3*x^3*y^2 + x^3*y - 2*x^3/3 - a*x/3 - x"
+  "input": "a*x^2*y^2 + a*b*x - a*x - 10*x/3"
  },
  {
   "id": 101,
   "op": "Member",
   "relations": [
-   "x^3 + a*x - b*x + x + 3",
-   "a*b*y + b*x*y + x*y/3 + y^2"
+   "x^2 + 2*x/3 + 2/3",
+   "y^3 + (2 + I)*x*y + y"
   ],
-  "num": "a*x*y + x^2*y - x*y - 2*x/3",
-  "den": "3 - 3*y"
+  "num": "b*x*y^2 - 3*a*x^2*y + x^2*y + 2*x*y^2/3",
+  "den": "8/3 + I"
  },
  {
   "id": 102,
   "op": "GB",
   "relations": [
-   "a*x + x^2 + (-1 + 1/2*I)*x + 2*y/3",
-   "3*a*x*y/2 + (2 + 2*I)*x*y + y^2 + 2/3"
+   "a*x*y + x^2 + x*y/3 + 3*b/2 + 2",
+   "2*b*x*y - 7*x*y/2 + y^2"
   ]
  },
  {
   "id": 103,
   "op": "Reduce",
   "relations": [
-   "a*x + x^2 + (-1 + 1/2*I)*x + 2*y/3",
-   "3*a*x*y/2 + (2 + 2*I)*x*y + y^2 + 2/3"
+   "a*x*y + x^2 + x*y/3 + 3*b/2 + 2",
+   "2*b*x*y - 7*x*y/2 + y^2"
   ],
-  "input": "a*b*x^3*y^2 - 3*x^3*y^2 - b*x^2*y/3 + 3*x^3*y/2"
+  "input": "a*b*x + a*y^2 + (2 + I)*x*y^2 - y^2 - x/2"
  },
  {
   "id": 104,
   "op": "Member",
   "relations": [
-   "a*x + x^2 + (-1 + 1/2*I)*x + 2*y/3",
-   "3*a*x*y/2 + (2 + 2*I)*x*y + y^2 + 2/3"
+   "a*x*y + x^2 + x*y/3 + 3*b/2 + 2",
+   "2*b*x*y - 7*x*y/2 + y^2"
   ],
-  "num": "a*b*x^2*y^2 + 2*x^2*y^2 + b*y - y - 1/2",
-  "den": "a*y - y + 1/2"
+  "num": "a*x^2*y - 5*x^2*y/2 + 3*x^2 + (-1 + 1/2*I)*x*y",
+  "den": "a*x + (2 + 1/2*I)*x + 1"
  },
  {
   "id": 105,
   "op": "GB",
   "relations": [
-   "x^2 + x + (1 + I)*y",
-   "a*b + 3*x*y + y^2 + a - 10/3"
+   "x^3 + 2*b + 19/6",
+   "y^2 - 2*x/3 + (-1 + 2*I)*y"
   ]
  },
  {
   "id": 106,
   "op": "Reduce",
   "relations": [
-   "x^2 + x + (1 + I)*y",
-   "a*b + 3*x*y + y^2 + a - 10/3"
+   "x^3 + 2*b + 19/6",
+   "y^2 - 2*x/3 + (-1 + 2*I)*y"
   ],
-  "input": "b*x^2*y^3/2 - x^2*y^3 + a*x^2*y/3 + a + x + 1"
+  "input": "2*x*y^3 + x^3 + I*x*y - 2*y/3"
  },
  {
   "id": 107,
   "op": "Member",
   "relations": [
-   "x^2 + x + (1 + I)*y",
-   "a*b + 3*x*y + y^2 + a - 10/3"
+   "x^3 + 2*b + 19/6",
+   "y^2 - 2*x/3 + (-1 + 2*I)*y"
   ],
-  "num": "(2 + I)*x^2*y^2 + 3*x^2*y/2",
-  "den": "3*b/2 - x/2 + 3"
+  "num": "b*x^2*y/2 + a*b*x - 2*x^2*y - x/3 + 3*y/2",
+  "den": "x/2"
  },
  {
   "id": 108,
   "op": "GB",
   "relations": [
-   "x^2 - b + 1/2*I*x + I",
-   "y^2 - a - 3*x + -2 + 1/2*I"
+   "x^2 + (-3 + 2*I)*x*y + 2/3",
+   "y^2 - x*y/6 - 2*y"
   ]
  },
  {
   "id": 109,
   "op": "Reduce",
   "relations": [
-   "x^2 - b + 1/2*I*x + I",
-   "y^2 - a - 3*x + -2 + 1/2*I"
+   "x^2 + (-3 + 2*I)*x*y + 2/3",
+   "y^2 - x*y/6 - 2*y"
   ],
-  "input": "a*x^3*y^2 + 3*x^3*y^3/2 + x^3*y^2 + 3*a*y^2 + y^2 + -1 + I"
+  "input": "a*x^3*y^2 + 2*x^3*y^2/3 + a*b*y^2 - b/2 + 2"
  },
  {
   "id": 110,
   "op": "Member",
   "relations": [
-   "x^2 - b + 1/2*I*x + I",
-   "y^2 - a - 3*x + -2 + 1/2*I"
+   "x^2 + (-3 + 2*I)*x*y + 2/3",
+   "y^2 - x*y/6 - 2*y"
   ],
-  "num": "(1 + 2*I)*x^2*y - x^2/2 + x*y",
-  "den": "x + y + 2"
+  "num": "3*x^2*y^2/2 + 3*a*y^2/2 + (1 + 2*I)*x^2*y - y^2",
+  "den": "a*x/3 - 3*a*x*y + x*y + 2*x + 3"
  },
  {
   "id": 111,
   "op": "GB",
   "relations": [
-   "x^2 + I*x + 1/2",
-   "a*b + a*y + y^2 - y - 1/2"
+   "a*b*x + a*b + x^2 - x + 3",
+   "a*b*x + y^2 + (4 + I)*x"
   ]
  },
  {
   "id": 112,
   "op": "Reduce",
   "relations": [
-   "x^2 + I*x + 1/2",
-   "a*b + a*y + y^2 - y - 1/2"
+   "a*b*x + a*b + x^2 - x + 3",
+   "a*b*x + y^2 + (4 + I)*x"
   ],
-  "input": "(1 + 2*I)*x^2*y^3 + 3*a*x*y^2 - b*x*y/3 - x*y^2 - 2*x*y - 1"
+  "input": "a*y^3/2 + x^2*y^2/3 + b*y^2/3 + 2*y^3 - 3*x^2/2 - y^2"
  },
  {
   "id": 113,
   "op": "Member",
   "relations": [
-   "x^2 + I*x + 1/2",
-   "a*b + a*y + y^2 - y - 1/2"
+   "a*b*x + a*b + x^2 - x + 3",
+   "a*b*x + y^2 + (4 + I)*x"
   ],
-  "num": "b*x*y^2 - 3*x^2*y^2 - 2*x*y^2/3",
-  "den": "a*b*y - 8*y/3 + 1"
+  "num": "a*b - 2*x*y^2 + -2 + I",
+  "den": "b - x - 1"
  },
  {
   "id": 114,
   "op": "GB",
   "relations": [
-   "a*x + x^2 + x*y - 2*x + 3*y",
-   "a*y + y^2 - x + (-8/3 + 1/2*I)*y"
+   "a*b*y + a*x*y + x^2 - 2*x*y/3 + (-2 + I)*x + y",
+   "a*x + y^2 - 10*x/3"
   ]
  },
  {
   "id": 115,
   "op": "Reduce",
   "relations": [
-   "a*x + x^2 + x*y - 2*x + 3*y",
-   "a*y + y^2 - x + (-8/3 + 1/2*I)*y"
+   "a*b*y + a*x*y + x^2 - 2*x*y/3 + (-2 + I)*x + y",
+   "a*x + y^2 - 10*x/3"
   ],
-  "input": "a*b*x*y^2 + (2 + 2*I)*x^2*y^3 - 2*x"
+  "input": "b*x^3*y^3 - x*y^3 + x*y^2 + 2*a*x/3"
  },
  {
   "id": 116,
   "op": "Member",
   "relations": [
-   "a*x + x^2 + x*y - 2*x + 3*y",
-   "a*y + y^2 - x + (-8/3 + 1/2*I)*y"
+   "a*b*y + a*x*y + x^2 - 2*x*y/3 + (-2 + I)*x + y",
+   "a*x + y^2 - 10*x/3"
   ],
-  "num": "b*x*y^2 + 2*x*y^2 + 2*b/3 + x + 1",
-  "den": "-2*y - 1"
+  "num": "a*x*y + b*x + x^2 - 2*x*y/3 - 3*x",
+  "den": "x*y + (-1 + 1/2*I)*x + 3"
  },
  {
   "id": 117,
   "op": "GB",
   "relations": [
-   "x^3 + a*b + a*x + a + 3",
-   "y^3 + a*x - 2*b*x/3 + 5*x/3 + (1 + 2*I)*y"
+   "x^2 - x*y - y",
+   "(2 + I)*x*y + y^2 - 2*y + I"
   ]
  },
  {
   "id": 118,
   "op": "Reduce",
   "relations": [
-   "x^3 + a*b + a*x + a + 3",
-   "y^3 + a*x - 2*b*x/3 + 5*x/3 + (1 + 2*I)*y"
+   "x^2 - x*y - y",
+   "(2 + I)*x*y + y^2 - 2*y + I"
   ],
-  "input": "x^3*y^2 - 3*a*x^3*y^2 + a*y + (2 + 1/2*I)*y + 1/2"
+  "input": "(-2 + 2*I)*x^3*y^3 - 2*x^3*y^2/3 + a*x^3/3 + b*x*y^2 + x*y^2"
  },
  {
   "id": 119,
   "op": "Member",
   "relations": [
-   "x^3 + a*b + a*x + a + 3",
-   "y^3 + a*x - 2*b*x/3 + 5*x/3 + (1 + 2*I)*y"
+   "x^2 - x*y - y",
+   "(2 + I)*x*y + y^2 - 2*y + I"
   ],
-  "num": "b*x^2*y^2 - 2*x^2*y^2 + a*x*y - 3*x*y/2 + 2*x/3",
-  "den": "a*b*x + (3 + I)*x + 1"
+  "num": "x*y - 2*b*x*y/3 - x^2/3",
+  "den": "a*y/2 - 7*y/3 + 1"
  },
  {
   "id": 120,
-  "op": "Branch",
-  "relation": "g^2*x^2 - x*(u + 1) + 1",
-  "leading": "1/u",
-  "order": 4
+  "op": "GB",
+  "relations": [
+   "x^3 + 2*x - 5/3",
+   "a*y + y^2 + 3*x/2 - 2*y + 2 + 1/2*I"
+  ]
  },
  {
   "id": 121,
-  "op": "Branch",
-  "relation": "g^2*x^2 + g^2 - x*(u + 1)",
-  "leading": "u/g^2",
-  "order": 4
+  "op": "Reduce",
+  "relations": [
+   "x^3 + 2*x - 5/3",
+   "a*y + y^2 + 3*x/2 - 2*y + 2 + 1/2*I"
+  ],
+  "input": "3*x^2*y^3 + 2*b*x + (-1 + 2*I)*x^2 + (-4 + 1/2*I)*x"
  },
  {
   "id": 122,
-  "op": "Branch",
-  "relation": "2*g*x^2 - x*(u + 1/3) + g",
-  "leading": "g/u",
-  "order": 4
+  "op": "Member",
+  "relations": [
+   "x^3 + 2*x - 5/3",
+   "a*y + y^2 + 3*x/2 - 2*y + 2 + 1/2*I"
+  ],
+  "num": "2/3 + I - x^2*y",
+  "den": "a*x + a*y - x/2 + y/3 + 3"
  },
  {
   "id": 123,
-  "op": "Branch",
-  "relation": "g*x^2 - x*(u + 1) + g",
-  "leading": "g/u",
-  "order": 4
+  "op": "GB",
+  "relations": [
+   "x^2 - 1",
+   "y^2 - 3*a*y/2 - 2*y + 1 + 1/2*I"
+  ]
  },
  {
   "id": 124,
-  "op": "Branch",
-  "relation": "g*x^2 - x*(u - 1/2*I) + 1",
-  "leading": "u/g",
-  "order": 4
+  "op": "Reduce",
+  "relations": [
+   "x^2 - 1",
+   "y^2 - 3*a*y/2 - 2*y + 1 + 1/2*I"
+  ],
+  "input": "b*x^2*y - 3*x^3*y + a*b*x + 2*x^2*y - x - 1"
  },
  {
   "id": 125,
-  "op": "Branch",
-  "relation": "g*x^2 - x*(u + 1) + g",
-  "leading": "g/u",
-  "order": 4
+  "op": "Member",
+  "relations": [
+   "x^2 - 1",
+   "y^2 - 3*a*y/2 - 2*y + 1 + 1/2*I"
+  ],
+  "num": "a*x^2*y + 3*x^2*y/2 + a*x + 2",
+  "den": "2*x/3 + y + 3"
  },
  {
   "id": 126,
-  "op": "Branch",
-  "relation": "2*g*x^2 - x*(u + 1/2*I) + g",
-  "leading": "u/(2*g)",
-  "order": 4
+  "op": "GB",
+  "relations": [
+   "a*b + b*x + x^2 - 5*x/3 + 1",
+   "b*x*y + y^3 + a*b + x*y + x/2 - 2/3"
+  ]
  },
  {
   "id": 127,
-  "op": "Branch",
-  "relation": "2*g*x^2 + g^2 - x*(u + 1/2*I)",
-  "leading": "g^2/u",
-  "order": 4
+  "op": "Reduce",
+  "relations": [
+   "a*b + b*x + x^2 - 5*x/3 + 1",
+   "b*x*y + y^3 + a*b + x*y + x/2 - 2/3"
+  ],
+  "input": "2*x^3*y^2/3 - a*x^3 + a*y^2 - y^3 + y^2/2"
  },
  {
   "id": 128,
-  "op": "Branch",
-  "relation": "x^2 - x*(u + 1) + g",
-  "leading": "u",
-  "order": 4
+  "op": "Member",
+  "relations": [
+   "a*b + b*x + x^2 - 5*x/3 + 1",
+   "b*x*y + y^3 + a*b + x*y + x/2 - 2/3"
+  ],
+  "num": "(-2 + 1/2*I)*x*y^2 - x*y + a + 3/2",
+  "den": "3 + 1/2*I - 2*b/3"
  },
  {
   "id": 129,
-  "op": "Branch",
-  "relation": "g^2 + x^2 - x*(u + 1/3)",
-  "leading": "u",
-  "order": 4
+  "op": "GB",
+  "relations": [
+   "a*y + x^2 + x*y - 2*y/3 + 2/3",
+   "a*b + 3*a*y/2 + y^2 + 2*y"
+  ]
  },
  {
   "id": 130,
-  "op": "Branch",
-  "relation": "x^2 - x*(u - 1/2*I) + g",
-  "leading": "g/u",
-  "order": 4
+  "op": "Reduce",
+  "relations": [
+   "a*y + x^2 + x*y - 2*y/3 + 2/3",
+   "a*b + 3*a*y/2 + y^2 + 2*y"
+  ],
+  "input": "a*b*x^2*y^2 + (2 + 2*I)*x^3*y^2 + 2*x*y^3 - x^2*y"
  },
  {
   "id": 131,
-  "op": "Branch",
-  "relation": "g*x^2 - x*(u + 1) + g",
-  "leading": "g/u",
-  "order": 4
+  "op": "Member",
+  "relations": [
+   "a*y + x^2 + x*y - 2*y/3 + 2/3",
+   "a*b + 3*a*y/2 + y^2 + 2*y"
+  ],
+  "num": "(1 + 1/2*I)*x*y^2 + a*x - 2*x",
+  "den": "a*b + 5"
  },
  {
   "id": 132,
-  "op": "Branch",
-  "relation": "g^2*x^2 - x*(u - 1/2*I) + g",
-  "leading": "u/g^2",
-  "order": 4
+  "op": "GB",
+  "relations": [
+   "3*a*x*y/2 + a*x + x^2 + 2*x*y + (1 + I)*x",
+   "y^2 + I*x + 2*I"
+  ]
  },
  {
   "id": 133,
+  "op": "Reduce",
+  "relations": [
+   "3*a*x*y/2 + a*x + x^2 + 2*x*y + (1 + I)*x",
+   "y^2 + I*x + 2*I"
+  ],
+  "input": "(2 + I)*x*y^3 + 3*x^2*y/2 + (-1 + I)*y^3"
+ },
+ {
+  "id": 134,
+  "op": "Member",
+  "relations": [
+   "3*a*x*y/2 + a*x + x^2 + 2*x*y + (1 + I)*x",
+   "y^2 + I*x + 2*I"
+  ],
+  "num": "a*x^2 + b*x - 5*x^2/2 + 3*x*y/2 + x",
+  "den": "3*a*x*y/2 + 3*x*y + 2"
+ },
+ {
+  "id": 135,
+  "op": "GB",
+  "relations": [
+   "x^3 + a + x - 7/6",
+   "a*x*y - x*y + y^2 - y"
+  ]
+ },
+ {
+  "id": 136,
+  "op": "Reduce",
+  "relations": [
+   "x^3 + a + x - 7/6",
+   "a*x*y - x*y + y^2 - y"
+  ],
+  "input": "a*b*x^3*y^3 + b*x^2*y^3 - x^3*y^3 + 3*x^2*y^3 - x^2*y"
+ },
+ {
+  "id": 137,
+  "op": "Member",
+  "relations": [
+   "x^3 + a + x - 7/6",
+   "a*x*y - x*y + y^2 - y"
+  ],
+  "num": "2*x + -2 + 2*I",
+  "den": "5"
+ },
+ {
+  "id": 138,
+  "op": "GB",
+  "relations": [
+   "5*b*x/2 + x^2 - 2*x + 2",
+   "a*x + a*y + y^2 + 2*y"
+  ]
+ },
+ {
+  "id": 139,
+  "op": "Reduce",
+  "relations": [
+   "5*b*x/2 + x^2 - 2*x + 2",
+   "a*x + a*y + y^2 + 2*y"
+  ],
+  "input": "a*x^3*y^3 + (2 + 2*I)*x^3*y^3 + x*y^2/3 + b*y - 3*y/2"
+ },
+ {
+  "id": 140,
+  "op": "Member",
+  "relations": [
+   "5*b*x/2 + x^2 - 2*x + 2",
+   "a*x + a*y + y^2 + 2*y"
+  ],
+  "num": "a*x*y + (2 + 2*I)*y^2 + 2*x",
+  "den": "b*x + b + 10/3"
+ },
+ {
+  "id": 141,
+  "op": "GB",
+  "relations": [
+   "x^3 + a*x - x/2 + -4 + 5/2*I",
+   "a*x + y^2 + a + 4*x/3 + 1/2"
+  ]
+ },
+ {
+  "id": 142,
+  "op": "Reduce",
+  "relations": [
+   "x^3 + a*x - x/2 + -4 + 5/2*I",
+   "a*x + y^2 + a + 4*x/3 + 1/2"
+  ],
+  "input": "b*x^2*y + a*y^2 - 2*x^2*y/3 + y^2/2 + 3"
+ },
+ {
+  "id": 143,
+  "op": "Member",
+  "relations": [
+   "x^3 + a*x - x/2 + -4 + 5/2*I",
+   "a*x + y^2 + a + 4*x/3 + 1/2"
+  ],
+  "num": "a*x*y - 2*x*y + a - 3*x/2 - 1/2",
+  "den": "b*x - 2*x + 4/3"
+ },
+ {
+  "id": 144,
+  "op": "GB",
+  "relations": [
+   "x^2 + a - x - y/3 + 1",
+   "y^2 - a*x - a - 2*x + 1"
+  ]
+ },
+ {
+  "id": 145,
+  "op": "Reduce",
+  "relations": [
+   "x^2 + a - x - y/3 + 1",
+   "y^2 - a*x - a - 2*x + 1"
+  ],
+  "input": "a*x^3*y^2 + 2*x^3*y^3/3 + 3*x^3*y^2/2 + 2*b*x*y^2 + 2*x*y^2 + (-1 + 2*I)*y^2"
+ },
+ {
+  "id": 146,
+  "op": "Member",
+  "relations": [
+   "x^2 + a - x - y/3 + 1",
+   "y^2 - a*x - a - 2*x + 1"
+  ],
+  "num": "x^2/2 - a - 1",
+  "den": "7/2"
+ },
+ {
+  "id": 147,
+  "op": "GB",
+  "relations": [
+   "x^2 + 3",
+   "a*b*x + b*y + y^2 + a - 3*x/2 - 1"
+  ]
+ },
+ {
+  "id": 148,
+  "op": "Reduce",
+  "relations": [
+   "x^2 + 3",
+   "a*b*x + b*y + y^2 + a - 3*x/2 - 1"
+  ],
+  "input": "2*x*y^3 - a/2 - x - y - 1"
+ },
+ {
+  "id": 149,
+  "op": "Member",
+  "relations": [
+   "x^2 + 3",
+   "a*b*x + b*y + y^2 + a - 3*x/2 - 1"
+  ],
+  "num": "a*x - b*x^2/2 - 3*x^2*y + x^2 - 2*x/3",
+  "den": "a*y - y/3 + 2"
+ },
+ {
+  "id": 150,
+  "op": "GB",
+  "relations": [
+   "x^2 + a + x/2 + 4 + 2*I",
+   "(2 + I)*x*y + y^2 + a - 3*b/2 - 2"
+  ]
+ },
+ {
+  "id": 151,
+  "op": "Reduce",
+  "relations": [
+   "x^2 + a + x/2 + 4 + 2*I",
+   "(2 + I)*x*y + y^2 + a - 3*b/2 - 2"
+  ],
+  "input": "a*b*y^3 - b*x*y^3 + (3 + 2*I)*x*y^3 + y^3 + (1 + 1/2*I)*x^2"
+ },
+ {
+  "id": 152,
+  "op": "Member",
+  "relations": [
+   "x^2 + a + x/2 + 4 + 2*I",
+   "(2 + I)*x*y + y^2 + a - 3*b/2 - 2"
+  ],
+  "num": "2*a*x^2*y^2 - x^2*y^2 - x^2/3 - x",
+  "den": "a*y - 3*x*y - 3*y + 1"
+ },
+ {
+  "id": 153,
+  "op": "GB",
+  "relations": [
+   "a*b*x*y + x^2 + (5/3 + 1/2*I)*x*y - y",
+   "a*y + y^2 + x + y/3"
+  ]
+ },
+ {
+  "id": 154,
+  "op": "Reduce",
+  "relations": [
+   "a*b*x*y + x^2 + (5/3 + 1/2*I)*x*y - y",
+   "a*y + y^2 + x + y/3"
+  ],
+  "input": "b*x^2*y^3 + (-1 + 1/2*I)*x^3*y^3 - 3*x^2*y^3/2 + x*y^3 + 1/2*I*x*y"
+ },
+ {
+  "id": 155,
+  "op": "Member",
+  "relations": [
+   "a*b*x*y + x^2 + (5/3 + 1/2*I)*x*y - y",
+   "a*y + y^2 + x + y/3"
+  ],
+  "num": "x^2*y + (-2 + 2*I)*x^2 + 2*y^2",
+  "den": "a*x + 5*x/3 + 3"
+ },
+ {
+  "id": 156,
+  "op": "GB",
+  "relations": [
+   "x^2 + I*x + (2 + 2*I)*y",
+   "y^2 - y + -2 + 2*I"
+  ]
+ },
+ {
+  "id": 157,
+  "op": "Reduce",
+  "relations": [
+   "x^2 + I*x + (2 + 2*I)*y",
+   "y^2 - y + -2 + 2*I"
+  ],
+  "input": "a*x^2*y^3 + x^2*y^3/3 + a*x^2*y + x^2*y + y^2 + I*y"
+ },
+ {
+  "id": 158,
+  "op": "Member",
+  "relations": [
+   "x^2 + I*x + (2 + 2*I)*y",
+   "y^2 - y + -2 + 2*I"
+  ],
+  "num": "b*x^2*y^2 + a*b*y^2 - x^2*y^2 - 2*y",
+  "den": "a*b*x*y - 3*x*y + a - 2"
+ },
+ {
+  "id": 159,
+  "op": "GB",
+  "relations": [
+   "a*b*x + a*b + x^2 + x/2 + 7/3",
+   "y^2 - x"
+  ]
+ },
+ {
+  "id": 160,
+  "op": "Reduce",
+  "relations": [
+   "a*b*x + a*b + x^2 + x/2 + 7/3",
+   "y^2 - x"
+  ],
+  "input": "a*b*x^2*y + (-2 + I)*x^3*y^2 + 3*x^2*y/2 - 2*x^2/3 + (-2 + 1/2*I)*y"
+ },
+ {
+  "id": 161,
+  "op": "Member",
+  "relations": [
+   "a*b*x + a*b + x^2 + x/2 + 7/3",
+   "y^2 - x"
+  ],
+  "num": "2*x^2*y^2 - b*x^2*y^2/3 - x*y^2/2 + (-2 + 1/2*I)*x^2",
+  "den": "(-1 + 2*I)*x*y + 4/3"
+ },
+ {
+  "id": 162,
+  "op": "GB",
+  "relations": [
+   "x^2 + 2*x + 1",
+   "y^2 + (1 + 1/2*I)*x + (1 + 1/2*I)*y + -1 + 2*I"
+  ]
+ },
+ {
+  "id": 163,
+  "op": "Reduce",
+  "relations": [
+   "x^2 + 2*x + 1",
+   "y^2 + (1 + 1/2*I)*x + (1 + 1/2*I)*y + -1 + 2*I"
+  ],
+  "input": "x^3*y^3/2 + a*x^2*y^2 - 7*x^2*y^2/2 + a*y^2 + 2*y^2"
+ },
+ {
+  "id": 164,
+  "op": "Member",
+  "relations": [
+   "x^2 + 2*x + 1",
+   "y^2 + (1 + 1/2*I)*x + (1 + 1/2*I)*y + -1 + 2*I"
+  ],
+  "num": "a*y^2 - 2*y^2 - 3*y",
+  "den": "3*y/2 + 1"
+ },
+ {
+  "id": 165,
+  "op": "GB",
+  "relations": [
+   "x^2 + 2*a/3 + b - 1",
+   "a*x + b*x + y^2 - 8*x/3 - 2"
+  ]
+ },
+ {
+  "id": 166,
+  "op": "Reduce",
+  "relations": [
+   "x^2 + 2*a/3 + b - 1",
+   "a*x + b*x + y^2 - 8*x/3 - 2"
+  ],
+  "input": "a*x^3*y - 3*a*x^2*y^3/2 - x^3*y^3/2 - x^2*y^3 - 2*x^3*y + a*b*x + x"
+ },
+ {
+  "id": 167,
+  "op": "Member",
+  "relations": [
+   "x^2 + 2*a/3 + b - 1",
+   "a*x + b*x + y^2 - 8*x/3 - 2"
+  ],
+  "num": "b*x^2 + 3*x^2/2 + b + 2*x/3 - 3/2",
+  "den": "x + 6"
+ },
+ {
+  "id": 168,
+  "op": "GB",
+  "relations": [
+   "b*x*y + a*b + x^2 + x*y/2 - 1",
+   "a*b*x*y + a*x + x*y + y^2 - 5*x/2"
+  ]
+ },
+ {
+  "id": 169,
+  "op": "Reduce",
+  "relations": [
+   "b*x*y + a*b + x^2 + x*y/2 - 1",
+   "a*b*x*y + a*x + x*y + y^2 - 5*x/2"
+  ],
+  "input": "(2 + 1/2*I)*x^2*y^3 - b*x^3*y^3 - x^3*y^3 - a*x^3 + a - 3"
+ },
+ {
+  "id": 170,
+  "op": "Member",
+  "relations": [
+   "b*x*y + a*b + x^2 + x*y/2 - 1",
+   "a*b*x*y + a*x + x*y + y^2 - 5*x/2"
+  ],
+  "num": "(-2 + I)*x^2 + 2*y + 1/2*I",
+  "den": "(4 + 2*I)*y + 1"
+ },
+ {
+  "id": 171,
+  "op": "GB",
+  "relations": [
+   "x^3 - 3*a*x/2 - 2*x - 3/2",
+   "2*a*y + y^2 + (1 + 2*I)*x + 2*y - 1/2"
+  ]
+ },
+ {
+  "id": 172,
+  "op": "Reduce",
+  "relations": [
+   "x^3 - 3*a*x/2 - 2*x - 3/2",
+   "2*a*y + y^2 + (1 + 2*I)*x + 2*y - 1/2"
+  ],
+  "input": "2*x*y^2 - a*x^2*y^2 - 2*x^2*y^2 - x^3/3 + 1/2*I*x"
+ },
+ {
+  "id": 173,
+  "op": "Member",
+  "relations": [
+   "x^3 - 3*a*x/2 - 2*x - 3/2",
+   "2*a*y + y^2 + (1 + 2*I)*x + 2*y - 1/2"
+  ],
+  "num": "a*y^2 - 2*x^2/3 + x*y + y^2/2",
+  "den": "a*x + x*y/3 + x + 1"
+ },
+ {
+  "id": 174,
+  "op": "GB",
+  "relations": [
+   "x^2 - 3*a*x/2 - 3*b*y/2 + (-1 + I)*x*y - 2*x",
+   "y^2 - a*y + 2*y + 1"
+  ]
+ },
+ {
+  "id": 175,
+  "op": "Reduce",
+  "relations": [
+   "x^2 - 3*a*x/2 - 3*b*y/2 + (-1 + I)*x*y - 2*x",
+   "y^2 - a*y + 2*y + 1"
+  ],
+  "input": "b*x*y^3 + (-2 + 2*I)*x^2*y^2 + (-5/3 + 2*I)*x*y^3 + 1/3"
+ },
+ {
+  "id": 176,
+  "op": "Member",
+  "relations": [
+   "x^2 - 3*a*x/2 - 3*b*y/2 + (-1 + I)*x*y - 2*x",
+   "y^2 - a*y + 2*y + 1"
+  ],
+  "num": "a*y + (-2 + 2*I)*x^2 - 3*x*y",
+  "den": "a + 29/6"
+ },
+ {
+  "id": 177,
+  "op": "GB",
+  "relations": [
+   "a*x*y + a*b + x^2 + (-1 + I)*x - 1",
+   "a*b*y + a*x + y^2 - 2*x + y"
+  ]
+ },
+ {
+  "id": 178,
+  "op": "Reduce",
+  "relations": [
+   "a*x*y + a*b + x^2 + (-1 + I)*x - 1",
+   "a*b*y + a*x + y^2 - 2*x + y"
+  ],
+  "input": "(-2 + 1/2*I)*x*y - 2*x^2*y/3"
+ },
+ {
+  "id": 179,
+  "op": "Member",
+  "relations": [
+   "a*x*y + a*b + x^2 + (-1 + I)*x - 1",
+   "a*b*y + a*x + y^2 - 2*x + y"
+  ],
+  "num": "(1 + 1/2*I)*x^2*y + a*x + 1/2*I*x^2 - 5*x/2",
+  "den": "x*y/3 - b*x*y/2 + 1"
+ },
+ {
+  "id": 180,
+  "op": "GB",
+  "relations": [
+   "a*x + x^2 + b/3 + 2*x/3 + (1 + 1/2*I)*y + 2",
+   "y^2 + 2*I*x + y/2"
+  ]
+ },
+ {
+  "id": 181,
+  "op": "Reduce",
+  "relations": [
+   "a*x + x^2 + b/3 + 2*x/3 + (1 + 1/2*I)*y + 2",
+   "y^2 + 2*I*x + y/2"
+  ],
+  "input": "a*x^3*y^2 + x^3 + (-2 + 2*I)*x*y^2 - x*y"
+ },
+ {
+  "id": 182,
+  "op": "Member",
+  "relations": [
+   "a*x + x^2 + b/3 + 2*x/3 + (1 + 1/2*I)*y + 2",
+   "y^2 + 2*I*x + y/2"
+  ],
+  "num": "a*x*y^2 + (-1 + 4*I)*x*y^2",
+  "den": "x/3 - b*y/2 + 2*y + 1"
+ },
+ {
+  "id": 183,
+  "op": "GB",
+  "relations": [
+   "x^3 + x + -1/2 + 2*I",
+   "b*x*y + (-1 + 2*I)*x*y + y^2 + 2*x/3"
+  ]
+ },
+ {
+  "id": 184,
+  "op": "Reduce",
+  "relations": [
+   "x^3 + x + -1/2 + 2*I",
+   "b*x*y + (-1 + 2*I)*x*y + y^2 + 2*x/3"
+  ],
+  "input": "b*y^2 - 3*x*y^3/2 - y^2 + 2*y"
+ },
+ {
+  "id": 185,
+  "op": "Member",
+  "relations": [
+   "x^3 + x + -1/2 + 2*I",
+   "b*x*y + (-1 + 2*I)*x*y + y^2 + 2*x/3"
+  ],
+  "num": "2*a*y^2 + (-2 + I)*x^2 + 2*y^2 + 1 + 2*I",
+  "den": "3/2"
+ },
+ {
+  "id": 186,
+  "op": "GB",
+  "relations": [
+   "x^2 + (-1 + 1/2*I)*x*y + a - 1",
+   "a*x*y - x*y/2 + y^2 - x - y"
+  ]
+ },
+ {
+  "id": 187,
+  "op": "Reduce",
+  "relations": [
+   "x^2 + (-1 + 1/2*I)*x*y + a - 1",
+   "a*x*y - x*y/2 + y^2 - x - y"
+  ],
+  "input": "(1 + 2*I)*x^3*y^2 + b*y^2 + a + 3*b"
+ },
+ {
+  "id": 188,
+  "op": "Member",
+  "relations": [
+   "x^2 + (-1 + 1/2*I)*x*y + a - 1",
+   "a*x*y - x*y/2 + y^2 - x - y"
+  ],
+  "num": "2*x^2 - a*x*y/3 - b*x^2/2 - x*y + (1 + I)*x",
+  "den": "3*x + y/2 + 1"
+ },
+ {
+  "id": 189,
+  "op": "GB",
+  "relations": [
+   "a*x*y + x^2 - 2*x*y + y + -2 + 1/2*I",
+   "a*b*x*y - x*y + y^2 + x/2 + 2*y"
+  ]
+ },
+ {
+  "id": 190,
+  "op": "Reduce",
+  "relations": [
+   "a*x*y + x^2 - 2*x*y + y + -2 + 1/2*I",
+   "a*b*x*y - x*y + y^2 + x/2 + 2*y"
+  ],
+  "input": "b*x^3*y^2 + a*b*x^2*y - 2*x^3*y^2/3 - 2*x^2*y^3 - x^2*y - 3*y^3"
+ },
+ {
+  "id": 191,
+  "op": "Member",
+  "relations": [
+   "a*x*y + x^2 - 2*x*y + y + -2 + 1/2*I",
+   "a*b*x*y - x*y + y^2 + x/2 + 2*y"
+  ],
+  "num": "(-1 + 1/2*I)*x^2*y - 3*x^2*y^2/2 - 2*y",
+  "den": "1 - 3*x*y/2 - 3*x/2"
+ },
+ {
+  "id": 192,
+  "op": "GB",
+  "relations": [
+   "a*b*y + x^2 - 3*x*y + (1/3 + 2*I)*y",
+   "(1 + 1/2*I)*x*y + y^2 - 3*x/2 - 3*y/2"
+  ]
+ },
+ {
+  "id": 193,
+  "op": "Reduce",
+  "relations": [
+   "a*b*y + x^2 - 3*x*y + (1/3 + 2*I)*y",
+   "(1 + 1/2*I)*x*y + y^2 - 3*x/2 - 3*y/2"
+  ],
+  "input": "a*x*y + x^2*y/2 - 2*x*y^2 + 2*x*y/3"
+ },
+ {
+  "id": 194,
+  "op": "Member",
+  "relations": [
+   "a*b*y + x^2 - 3*x*y + (1/3 + 2*I)*y",
+   "(1 + 1/2*I)*x*y + y^2 - 3*x/2 - 3*y/2"
+  ],
+  "num": "a*b*x*y + (1/2 + I)*x*y - 3*x",
+  "den": "b + 3/2"
+ },
+ {
+  "id": 195,
+  "op": "GB",
+  "relations": [
+   "b*x*y + a*x + x^2 + x*y - 2*y",
+   "a*b*x*y + a*x + x*y + y^2 - x + (-2 + 1/2*I)*y"
+  ]
+ },
+ {
+  "id": 196,
+  "op": "Reduce",
+  "relations": [
+   "b*x*y + a*x + x^2 + x*y - 2*y",
+   "a*b*x*y + a*x + x*y + y^2 - x + (-2 + 1/2*I)*y"
+  ],
+  "input": "a*x^2*y - 3*x^3*y/2 + a*x^2 + x^2*y + x^2/2 - 3*a - 1"
+ },
+ {
+  "id": 197,
+  "op": "Member",
+  "relations": [
+   "b*x*y + a*x + x^2 + x*y - 2*y",
+   "a*b*x*y + a*x + x*y + y^2 - x + (-2 + 1/2*I)*y"
+  ],
+  "num": "2*a*x^2*y/3 + a*y^2 + x^2*y + (-2 + 2*I)*x*y^2 - y^2",
+  "den": "b + (-1 + 1/2*I)*x + 1/2"
+ },
+ {
+  "id": 198,
+  "op": "GB",
+  "relations": [
+   "a*x + x^2 - 2*x + 1/2*I",
+   "y^3 + b*x + (-1 + 2*I)*x + 1/2*I*y"
+  ]
+ },
+ {
+  "id": 199,
+  "op": "Reduce",
+  "relations": [
+   "a*x + x^2 - 2*x + 1/2*I",
+   "y^3 + b*x + (-1 + 2*I)*x + 1/2*I*y"
+  ],
+  "input": "x^2*y^3 - a*x*y^2/2 + b*x^3 - 3*x^3/2 + (-1 + 1/2*I)*x*y^2"
+ },
+ {
+  "id": 200,
+  "op": "Member",
+  "relations": [
+   "a*x + x^2 - 2*x + 1/2*I",
+   "y^3 + b*x + (-1 + 2*I)*x + 1/2*I*y"
+  ],
+  "num": "a*x^2*y - 3*x^2*y/2 + a*y + 2*x*y - 3*y",
+  "den": "a - 3*x*y/2 - 1"
+ },
+ {
+  "id": 201,
+  "op": "GB",
+  "relations": [
+   "x^2 - b*y + y/2",
+   "a*y + b*x + x*y + y^2 - 2*x - 2*y"
+  ]
+ },
+ {
+  "id": 202,
+  "op": "Reduce",
+  "relations": [
+   "x^2 - b*y + y/2",
+   "a*y + b*x + x*y + y^2 - 2*x - 2*y"
+  ],
+  "input": "a*b*x^2*y^2 + a*b*y^3 + (2 + 2*I)*x^2*y^3 + a*b*x*y + 3*y^3/2 + x*y"
+ },
+ {
+  "id": 203,
+  "op": "Member",
+  "relations": [
+   "x^2 - b*y + y/2",
+   "a*y + b*x + x*y + y^2 - 2*x - 2*y"
+  ],
+  "num": "(1 + 2*I)*x*y^2 - b*y^2 + 2*y^2/3",
+  "den": "2*y + 5/2"
+ },
+ {
+  "id": 204,
+  "op": "GB",
+  "relations": [
+   "x^2 + (2 + 1/2*I)*x + 1",
+   "a*x*y - 3*x*y + y^2 - x/3 - 3"
+  ]
+ },
+ {
+  "id": 205,
+  "op": "Reduce",
+  "relations": [
+   "x^2 + (2 + 1/2*I)*x + 1",
+   "a*x*y - 3*x*y + y^2 - x/3 - 3"
+  ],
+  "input": "b*x*y^3 + 2*x^2*y^2/3 + (3 + I)*x*y^3 + 2*I"
+ },
+ {
+  "id": 206,
+  "op": "Member",
+  "relations": [
+   "x^2 + (2 + 1/2*I)*x + 1",
+   "a*x*y - 3*x*y + y^2 - x/3 - 3"
+  ],
+  "num": "2*a*x*y/3 + a*y + (2 + I)*x - 2*y",
+  "den": "b*y - a*x*y - 2*x*y + y/3 + 1"
+ },
+ {
+  "id": 207,
+  "op": "GB",
+  "relations": [
+   "3*a*y/2 - b*x*y + x^2 - 5*x*y/2 + y",
+   "a*y + (-1 + I)*x*y + y^2 + 3*y + -1 + 1/2*I"
+  ]
+ },
+ {
+  "id": 208,
+  "op": "Reduce",
+  "relations": [
+   "3*a*y/2 - b*x*y + x^2 - 5*x*y/2 + y",
+   "a*y + (-1 + I)*x*y + y^2 + 3*y + -1 + 1/2*I"
+  ],
+  "input": "a*b*x^3*y + x^3*y/2 - x^2 - y^2/2 - x/3"
+ },
+ {
+  "id": 209,
+  "op": "Member",
+  "relations": [
+   "3*a*y/2 - b*x*y + x^2 - 5*x*y/2 + y",
+   "a*y + (-1 + I)*x*y + y^2 + 3*y + -1 + 1/2*I"
+  ],
+  "num": "x^2*y^2/3 + a*x*y/2 + 2*x*y - x",
+  "den": "4 - 2*x/3"
+ },
+ {
+  "id": 210,
+  "op": "GB",
+  "relations": [
+   "b*x*y - a*x*y + x^2 - x*y/2 + (-1 + I)*x",
+   "a*y + y^2 + y + I"
+  ]
+ },
+ {
+  "id": 211,
+  "op": "Reduce",
+  "relations": [
+   "b*x*y - a*x*y + x^2 - x*y/2 + (-1 + I)*x",
+   "a*y + y^2 + y + I"
+  ],
+  "input": "b*y^2 - 3*b*y^3/2 + 2*y^3"
+ },
+ {
+  "id": 212,
+  "op": "Member",
+  "relations": [
+   "b*x*y - a*x*y + x^2 - x*y/2 + (-1 + I)*x",
+   "a*y + y^2 + y + I"
+  ],
+  "num": "3*a*x*y^2/2 + 3*x^2*y^2 - 2*x*y^2 - 3*x/2",
+  "den": "a*y + 2*x/3 - 2*y + 2"
+ },
+ {
+  "id": 213,
+  "op": "GB",
+  "relations": [
+   "x^2 - a*x*y + b - 3*y - 3",
+   "a*b*x - b*x*y - 2*x*y + y^2 - y"
+  ]
+ },
+ {
+  "id": 214,
+  "op": "Reduce",
+  "relations": [
+   "x^2 - a*x*y + b - 3*y - 3",
+   "a*b*x - b*x*y - 2*x*y + y^2 - y"
+  ],
+  "input": "(2 + I)*x^3*y^3 + (1 + 1/2*I)*x^2*y + a*y + a - y/3 - 5/2"
+ },
+ {
+  "id": 215,
+  "op": "Member",
+  "relations": [
+   "x^2 - a*x*y + b - 3*y - 3",
+   "a*b*x - b*x*y - 2*x*y + y^2 - y"
+  ],
+  "num": "(2 + 1/2*I)*x*y^2 + x",
+  "den": "b*x*y/2 + (4 + 1/2*I)*x*y + 3"
+ },
+ {
+  "id": 216,
+  "op": "GB",
+  "relations": [
+   "a*b*x + x^2 + x/3 + 1 + I",
+   "y^2 - a*x + 2*x - 8*y/3"
+  ]
+ },
+ {
+  "id": 217,
+  "op": "Reduce",
+  "relations": [
+   "a*b*x + x^2 + x/3 + 1 + I",
+   "y^2 - a*x + 2*x - 8*y/3"
+  ],
+  "input": "a*x*y^3 + 2*b*x^2*y^2/3 + (4 + 2*I)*x^2*y^2 - x*y^3 + a*y^2 - 2*y^2/3"
+ },
+ {
+  "id": 218,
+  "op": "Member",
+  "relations": [
+   "a*b*x + x^2 + x/3 + 1 + I",
+   "y^2 - a*x + 2*x - 8*y/3"
+  ],
+  "num": "a*x^2*y^2 - x^2*y^2 - y^2",
+  "den": "a*x*y - 2*x*y + 3"
+ },
+ {
+  "id": 219,
+  "op": "GB",
+  "relations": [
+   "a*b*x + x^2 + (-2 + I)*x*y - x/2",
+   "b*x + y^2 + (1 + 2*I)*y"
+  ]
+ },
+ {
+  "id": 220,
+  "op": "Reduce",
+  "relations": [
+   "a*b*x + x^2 + (-2 + I)*x*y - x/2",
+   "b*x + y^2 + (1 + 2*I)*y"
+  ],
+  "input": "a*y^2 + (-5/2 + 2*I)*x*y^2 - 2*y^2 + 3"
+ },
+ {
+  "id": 221,
+  "op": "Member",
+  "relations": [
+   "a*b*x + x^2 + (-2 + I)*x*y - x/2",
+   "b*x + y^2 + (1 + 2*I)*y"
+  ],
+  "num": "a*x^2*y^2 + a*b*x^2 + a*x*y^2 + x^2*y^2/2 + 2*x*y^2 + 3*x^2/2",
+  "den": "a*y - a*x + 2*x - y/3 + 1"
+ },
+ {
+  "id": 222,
+  "op": "GB",
+  "relations": [
+   "a*b*y + a*x + x^2 + 2*x + 3*y/2",
+   "a*x*y - 4*x*y/3 + y^2 - 1"
+  ]
+ },
+ {
+  "id": 223,
+  "op": "Reduce",
+  "relations": [
+   "a*b*y + a*x + x^2 + 2*x + 3*y/2",
+   "a*x*y - 4*x*y/3 + y^2 - 1"
+  ],
+  "input": "a*b*x^2*y^2 + a*x^2*y^3 - 2*x^2*y^3 + x^2*y^2 + a*x*y - 4*x*y"
+ },
+ {
+  "id": 224,
+  "op": "Member",
+  "relations": [
+   "a*b*y + a*x + x^2 + 2*x + 3*y/2",
+   "a*x*y - 4*x*y/3 + y^2 - 1"
+  ],
+  "num": "3*x^2*y - 2*x",
+  "den": "b*y + 3*y/2 + 4/3"
+ },
+ {
+  "id": 225,
+  "op": "GB",
+  "relations": [
+   "a*b + x^2 + b - x - 2",
+   "a*b*x + y^3 + (-1 + 2*I)*x*y + 3*x + (2 + 2*I)*y"
+  ]
+ },
+ {
+  "id": 226,
+  "op": "Reduce",
+  "relations": [
+   "a*b + x^2 + b - x - 2",
+   "a*b*x + y^3 + (-1 + 2*I)*x*y + 3*x + (2 + 2*I)*y"
+  ],
+  "input": "x^2*y - x^3*y/3 - 2*x*y + (-2 + 1/2*I)*y"
+ },
+ {
+  "id": 227,
+  "op": "Member",
+  "relations": [
+   "a*b + x^2 + b - x - 2",
+   "a*b*x + y^3 + (-1 + 2*I)*x*y + 3*x + (2 + 2*I)*y"
+  ],
+  "num": "a*x*y^2 - 2*x*y^2 + (1 + 2*I)*x^2",
+  "den": "1/2*I"
+ },
+ {
+  "id": 228,
+  "op": "GB",
+  "relations": [
+   "a*b + x^2 + 3*x/2 - 2/3",
+   "b*x*y + b*y + x*y/3 + y^2 + (1 + I)*x"
+  ]
+ },
+ {
+  "id": 229,
+  "op": "Reduce",
+  "relations": [
+   "a*b + x^2 + 3*x/2 - 2/3",
+   "b*x*y + b*y + x*y/3 + y^2 + (1 + I)*x"
+  ],
+  "input": "1/2*I*x*y^2 + (1 + 2*I)*x^2 + b/2 - 2"
+ },
+ {
+  "id": 230,
+  "op": "Member",
+  "relations": [
+   "a*b + x^2 + 3*x/2 - 2/3",
+   "b*x*y + b*y + x*y/3 + y^2 + (1 + I)*x"
+  ],
+  "num": "x^2*y + a - 3/2",
+  "den": "2*x - 3*b*x + 3/2"
+ },
+ {
+  "id": 231,
+  "op": "GB",
+  "relations": [
+   "x^3 + 2*a - 11/3",
+   "y^2 - 3*x/2"
+  ]
+ },
+ {
+  "id": 232,
+  "op": "Reduce",
+  "relations": [
+   "x^3 + 2*a - 11/3",
+   "y^2 - 3*x/2"
+  ],
+  "input": "a*x^2*y^3 + x^2*y^3/2 + a*x^3/2 - x^3*y/3 + x^3 + x^2*y"
+ },
+ {
+  "id": 233,
+  "op": "Member",
+  "relations": [
+   "x^3 + 2*a - 11/3",
+   "y^2 - 3*x/2"
+  ],
+  "num": "-x*y^2/3 - 2*y/3",
+  "den": "a*y + b*y - 5*y/3 + 2"
+ },
+ {
+  "id": 234,
+  "op": "GB",
+  "relations": [
+   "x^2 + x*y/3 + 2*y/3 - 2/3",
+   "a*x - x*y/3 + y^2 + a - 4/3"
+  ]
+ },
+ {
+  "id": 235,
+  "op": "Reduce",
+  "relations": [
+   "x^2 + x*y/3 + 2*y/3 - 2/3",
+   "a*x - x*y/3 + y^2 + a - 4/3"
+  ],
+  "input": "a*b*x*y^3 + a*y^3 - 2*x*y^3 - x^2*y + 3*y^3 + 2"
+ },
+ {
+  "id": 236,
+  "op": "Member",
+  "relations": [
+   "x^2 + x*y/3 + 2*y/3 - 2/3",
+   "a*x - x*y/3 + y^2 + a - 4/3"
+  ],
+  "num": "a*b*y - 2*b*x*y^2/3 + (-1 + 1/2*I)*x*y^2 + y",
+  "den": "2*a*x*y/3 + 2*y + 3"
+ },
+ {
+  "id": 237,
+  "op": "GB",
+  "relations": [
+   "a*y + x^2 + (2/3 + 2*I)*x - 4*y",
+   "a*x*y + x*y + y^2 + (-2 + I)*x"
+  ]
+ },
+ {
+  "id": 238,
+  "op": "Reduce",
+  "relations": [
+   "a*y + x^2 + (2/3 + 2*I)*x - 4*y",
+   "a*x*y + x*y + y^2 + (-2 + I)*x"
+  ],
+  "input": "a*x + I*x*y + 2*x/3 + (-2 + I)*y + 2/3"
+ },
+ {
+  "id": 239,
+  "op": "Member",
+  "relations": [
+   "a*y + x^2 + (2/3 + 2*I)*x - 4*y",
+   "a*x*y + x*y + y^2 + (-2 + I)*x"
+  ],
+  "num": "5*x*y/3 + I",
+  "den": "x - 2*b*x/3 + 3/2"
+ },
+ {
+  "id": 240,
   "op": "Branch",
   "relation": "x^2 - x*(u + 1/3) - g",
   "leading": "-g/u",
   "order": 4
  },
  {
-  "id": 134,
+  "id": 241,
   "op": "Branch",
   "relation": "2*g*x^2 - x*(u + 1/3) + 1",
-  "leading": "1/u",
+  "leading": "u/(2*g)",
   "order": 4
  },
  {
-  "id": 135,
+  "id": 242,
   "op": "Branch",
-  "relation": "g^2*x^2 - x*(u + 1/2*I) - g",
+  "relation": "2*g*x^2 + g^2 - x*(u + 1/3)",
+  "leading": "u/(2*g)",
+  "order": 4
+ },
+ {
+  "id": 243,
+  "op": "Branch",
+  "relation": "g^2*x^2 - x*(u - 1/2*I) - g",
   "leading": "u/g^2",
   "order": 4
  },
  {
-  "id": 136,
-  "op": "Branch",
-  "relation": "g^2*x^2 + g^2 - x*(u - 1/2*I)",
-  "leading": "g^2/u",
-  "order": 4
- },
- {
-  "id": 137,
+  "id": 244,
   "op": "Branch",
   "relation": "g*x^2 + g^2 - x*(u - 1/2*I)",
   "leading": "g^2/u",
   "order": 4
  },
  {
-  "id": 138,
+  "id": 245,
   "op": "Branch",
-  "relation": "g^2 + x^2 - x*(u + 1)",
-  "leading": "g^2/u",
+  "relation": "g*x^2 - x*(u + 1) - g",
+  "leading": "u/g",
   "order": 4
  },
  {
-  "id": 139,
+  "id": 246,
   "op": "Branch",
-  "relation": "x^2 - x*(u + 1/2*I) + g",
+  "relation": "x^2 - x*(u + 1) - g",
   "leading": "u",
   "order": 4
  },
  {
-  "id": 140,
+  "id": 247,
+  "op": "Branch",
+  "relation": "g^2*x^2 - x*(u - 1/2*I) + g",
+  "leading": "g/u",
+  "order": 4
+ },
+ {
+  "id": 248,
+  "op": "Branch",
+  "relation": "x^2 - x*(u + 1/3) + 1",
+  "leading": "1/u",
+  "order": 4
+ },
+ {
+  "id": 249,
+  "op": "Branch",
+  "relation": "g^2*x^2 - x*(u + 1/2*I) + g",
+  "leading": "g/u",
+  "order": 4
+ },
+ {
+  "id": 250,
+  "op": "Branch",
+  "relation": "x^2 - x*(u - 1/2*I) - g",
+  "leading": "-g/u",
+  "order": 4
+ },
+ {
+  "id": 251,
+  "op": "Branch",
+  "relation": "x^2 - x*(u - 1/2*I) + g",
+  "leading": "u",
+  "order": 4
+ },
+ {
+  "id": 252,
+  "op": "Branch",
+  "relation": "g^2*x^2 + g^2 - x*(u + 1/3)",
+  "leading": "g^2/u",
+  "order": 4
+ },
+ {
+  "id": 253,
+  "op": "Branch",
+  "relation": "g*x^2 + g^2 - x*(u + 1/3)",
+  "leading": "g^2/u",
+  "order": 4
+ },
+ {
+  "id": 254,
+  "op": "Branch",
+  "relation": "g^2*x^2 + g^2 - x*(u + 1/2*I)",
+  "leading": "g^2/u",
+  "order": 4
+ },
+ {
+  "id": 255,
+  "op": "Branch",
+  "relation": "g^2*x^2 - x*(u - 1/2*I) + 1",
+  "leading": "u/g^2",
+  "order": 4
+ },
+ {
+  "id": 256,
+  "op": "Branch",
+  "relation": "x^2 - x*(u + 1/2*I) - g",
+  "leading": "u",
+  "order": 4
+ },
+ {
+  "id": 257,
+  "op": "Branch",
+  "relation": "g*x^2 - x*(u + 1/3) + 1",
+  "leading": "u/g",
+  "order": 4
+ },
+ {
+  "id": 258,
+  "op": "Branch",
+  "relation": "g^2*x^2 - x*(u + 1/3) - g",
+  "leading": "u/g^2",
+  "order": 4
+ },
+ {
+  "id": 259,
+  "op": "Branch",
+  "relation": "x^2 - x*(u - 1/2*I) - g",
+  "leading": "u",
+  "order": 4
+ },
+ {
+  "id": 260,
   "op": "Graded",
   "input": "1/(u - g^2)",
   "order": 3,
   "index": 0
  },
  {
-  "id": 141,
+  "id": 261,
   "op": "Graded",
   "input": "Exp[g*x]/(1 - x)",
   "order": 3,
   "index": 1
  },
  {
-  "id": 142,
+  "id": 262,
   "op": "Graded",
   "input": "u*Log[g^2/u + 1]",
   "order": 3,
   "index": 2
  },
  {
-  "id": 143,
+  "id": 263,
   "op": "Graded",
   "input": "1/(1 - g*x - x^2)",
   "order": 3,

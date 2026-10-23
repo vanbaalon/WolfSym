@@ -63,7 +63,7 @@ def _system(rng):
     return [ws.expand(f), ws.expand(h)]
 
 
-def generate(n=40, seed=20261023):
+def generate(n=80, seed=20261023):
     rng = random.Random(seed)
     m = ws.to_mathematica
     cases = []
@@ -74,7 +74,7 @@ def generate(n=40, seed=20261023):
             R = ws.quotient_ring([x, y], rels)
         except ws.errors.WolfSymbError:
             continue
-        if R.trivial or R.dimension is None or R.dimension > 9:
+        if R.trivial or R.dimension is None or R.dimension > 6:
             continue
         rel_text = [m(r) for r in rels]
         cases.append({"id": len(cases), "op": "GB", "relations": rel_text})

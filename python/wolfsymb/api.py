@@ -731,9 +731,28 @@ def asymptotic(expr, x: Expr, point=oo, terms: int = 1) -> Expr:
     return series(expr, x, point, terms=terms).truncate()
 
 
+class DirectedInfinity:
+    """Infinite limit in a complex direction (a unit number), like
+    Mathematica's DirectedInfinity[z]: |f| -> oo with arg f -> arg z."""
+
+    def __init__(self, direction: Expr):
+        self.direction = direction
+
+    def __eq__(self, other):
+        return isinstance(other, DirectedInfinity) and equivalent(self.direction, other.direction) is True
+
+    def __hash__(self):
+        return hash(("DirectedInfinity", self.direction))
+
+    def __repr__(self):
+        if _syntax == "mathematica":
+            return f"DirectedInfinity[{to_mathematica(self.direction)}]"
+        return f"DirectedInfinity({self.direction})"
+
+
 _LIMIT_VALUES = {"+oo": lambda v: oo, "-oo": lambda v: _minus_oo, "zoo": lambda v: zoo,
                  "indeterminate": lambda v: Indeterminate, "unknown": lambda v: Unknown,
-                 "finite": lambda v: v}
+                 "finite": lambda v: v, "directed": lambda v: DirectedInfinity(v)}
 
 
 def _limit_value(pair):

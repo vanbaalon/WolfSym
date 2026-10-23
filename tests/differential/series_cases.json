@@ -841,362 +841,9162 @@
  },
  {
   "id": 120,
-  "kind": "limit",
+  "kind": "series",
   "input": "x*Sqrt[x + 1]",
-  "point": "Infinity"
+  "point": "Infinity",
+  "order": 4
  },
  {
   "id": 121,
-  "kind": "limit",
-  "input": "x^2 + x + Cos[Sin[x]]",
-  "point": "Infinity"
+  "kind": "series",
+  "input": "(x + 1)^(3/2)/Sin[3]^3",
+  "point": "0",
+  "order": 3
  },
  {
   "id": 122,
-  "kind": "limit",
-  "input": "Sinh[Log[x + 1]]",
-  "point": "Infinity"
+  "kind": "series",
+  "input": "ArcTan[I*ArcTan[x]]",
+  "point": "0",
+  "order": 3
  },
  {
   "id": 123,
-  "kind": "limit",
-  "input": "Log[ArcTan[x] + 1]^3",
-  "point": "Infinity"
+  "kind": "series",
+  "input": "Log[x + 1]*Sqrt[x + 1]/(x + 7/4)",
+  "point": "Infinity",
+  "order": 3
  },
  {
   "id": 124,
-  "kind": "limit",
-  "input": "((x + 1)^(3/2)/Sin[3]^3 - 1/Sin[3]^3)/x",
-  "point": "0"
+  "kind": "series",
+  "input": "-3/x",
+  "point": "Infinity",
+  "order": 2
  },
  {
   "id": 125,
-  "kind": "limit",
-  "input": "ArcTan[I*ArcTan[x]]/x",
-  "point": "0"
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 3
  },
  {
   "id": 126,
-  "kind": "limit",
-  "input": "Log[x + 1]*Sqrt[x + 1]/(x^2*(x + 7/4))",
-  "point": "0"
+  "kind": "series",
+  "input": "Log[Exp[-1] + 1]/x",
+  "point": "0",
+  "order": 2
  },
  {
   "id": 127,
-  "kind": "limit",
-  "input": "x",
-  "point": "Infinity"
+  "kind": "series",
+  "input": "-2*(x + 1)/3",
+  "point": "Infinity",
+  "order": 2
  },
  {
   "id": 128,
-  "kind": "limit",
-  "input": "Sqrt[Log[x + 1] + 1]/Sin[x^2]",
-  "point": "Infinity"
+  "kind": "series",
+  "input": "Sin[Log[2*x + 1]]",
+  "point": "Infinity",
+  "order": 4
  },
  {
   "id": 129,
-  "kind": "limit",
-  "input": "(Cos[x/Sqrt[x + 1]] - 1)/x",
-  "point": "0"
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
  },
  {
   "id": 130,
-  "kind": "limit",
-  "input": "(Log[1/Sqrt[x + 1] + 1] - Log[2])/x^2",
-  "point": "0"
+  "kind": "series",
+  "input": "ArcTan[x^2 + Exp[-1/4]]",
+  "point": "1",
+  "order": 3
  },
  {
   "id": 131,
-  "kind": "limit",
-  "input": "Sin[Log[2*x + 1]]",
-  "point": "Infinity"
+  "kind": "series",
+  "input": "Sin[2*x*Exp[x]]",
+  "point": "0",
+  "order": 2
  },
  {
   "id": 132,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 133,
+  "kind": "series",
+  "input": "Sinh[x] + 1",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 134,
+  "kind": "series",
+  "input": "Sinh[Cos[x]]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 135,
+  "kind": "series",
+  "input": "Cos[1]/Log[7/4] + 1/x^2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 136,
+  "kind": "series",
+  "input": "Sqrt[Exp[-x]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 137,
+  "kind": "series",
+  "input": "Cos[x^2] + 1",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 138,
+  "kind": "series",
+  "input": "Sinh[x^2]^3",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 139,
+  "kind": "series",
+  "input": "Cos[x*ArcTan[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 140,
+  "kind": "series",
+  "input": "Exp[2*x]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 141,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 142,
+  "kind": "series",
+  "input": "Sqrt[3]*ArcTan[x]/2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 143,
+  "kind": "series",
+  "input": "Sin[Sinh[x^3]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 144,
+  "kind": "series",
+  "input": "1/x",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 145,
+  "kind": "series",
+  "input": "Cos[x/3]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 146,
+  "kind": "series",
+  "input": "Exp[4*x/3 + 3]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 147,
+  "kind": "series",
+  "input": "2*x*Sinh[1/3]/Sin[Cos[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 148,
+  "kind": "series",
+  "input": "-Sqrt[2]*Sqrt[3]*Cos[1/2]/(6*Log[x + 1])",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 149,
+  "kind": "series",
+  "input": "Sqrt[3/(4*x^2) + 1]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 150,
+  "kind": "series",
+  "input": "Log[Cos[Sqrt[x]] + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 151,
+  "kind": "series",
+  "input": "x + ArcTan[x]/x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 152,
+  "kind": "series",
+  "input": "Log[4]*Sinh[1/x]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 153,
+  "kind": "series",
+  "input": "Sinh[Cos[x]*Sqrt[x + 1]]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 154,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 155,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 156,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 157,
+  "kind": "series",
+  "input": "3*x*Exp[x] + Sinh[Cos[2]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 158,
+  "kind": "series",
+  "input": "x/ArcTan[2*x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 159,
+  "kind": "series",
+  "input": "-Sinh[x - Sinh[x]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 160,
+  "kind": "series",
+  "input": "Sinh[2*x] + Sqrt[x + 1/2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 161,
+  "kind": "series",
+  "input": "Cos[Sinh[3/4]]*Sin[x^2]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 162,
+  "kind": "series",
+  "input": "Log[Sin[x^2] + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 163,
+  "kind": "series",
+  "input": "Sinh[x] + Sqrt[Exp[x] + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 164,
+  "kind": "series",
+  "input": "(-Log[3/2] - 1/3)/Sqrt[x + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 165,
+  "kind": "series",
+  "input": "Cos[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 166,
+  "kind": "series",
+  "input": "Sqrt[x + 2]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 167,
+  "kind": "series",
+  "input": "Cos[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 168,
+  "kind": "series",
+  "input": "(x/2 + Sqrt[5]/2)^3",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 169,
+  "kind": "series",
+  "input": "Sinh[Log[1 - 1/x]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 170,
+  "kind": "series",
+  "input": "4*x + Cos[Sqrt[x + 1]] - 1/4",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 171,
+  "kind": "series",
+  "input": "Exp[x - Sinh[2]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 172,
+  "kind": "series",
+  "input": "Exp[3/4] + Sqrt[x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 173,
+  "kind": "series",
+  "input": "Cos[x^3] + 16/9",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 174,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 175,
+  "kind": "series",
+  "input": "1/Log[3*x + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 176,
+  "kind": "series",
+  "input": "Cos[1]*Cos[2*x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 177,
+  "kind": "series",
+  "input": "ArcTan[Log[ArcTan[x] + 1]]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 178,
+  "kind": "series",
+  "input": "Sinh[x]/(4*x^2)",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 179,
+  "kind": "series",
+  "input": "x/Sin[Sqrt[x + 1]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 180,
+  "kind": "series",
+  "input": "ArcTan[1/4] - ArcTan[1/2] + Sin[x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 181,
+  "kind": "series",
+  "input": "Sinh[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 182,
+  "kind": "series",
+  "input": "x + Sinh[1/x]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 183,
+  "kind": "series",
+  "input": "Cos[1/2] + Exp[x] - Sinh[1/2] + Sinh[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 184,
+  "kind": "series",
+  "input": "-Sinh[x/2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 185,
+  "kind": "series",
+  "input": "x^2",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 186,
+  "kind": "series",
+  "input": "x^2 - ArcTan[1] - 1/4",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 187,
+  "kind": "series",
+  "input": "Sqrt[x + 1]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 188,
+  "kind": "series",
+  "input": "ArcTan[Sinh[1/3]]/ArcTan[x]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 189,
+  "kind": "series",
+  "input": "Sin[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 190,
+  "kind": "series",
+  "input": "4*ArcTan[x]/3 + 1/(2*Log[x + 1])",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 191,
+  "kind": "series",
+  "input": "Sqrt[x + 3]/2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 192,
+  "kind": "series",
+  "input": "Exp[Cos[x]]*Sinh[2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 193,
+  "kind": "series",
+  "input": "Log[Cos[x] + Exp[x] + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 194,
+  "kind": "series",
+  "input": "1/(2*x)",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 195,
+  "kind": "series",
+  "input": "Cos[Sqrt[x + 1]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 196,
+  "kind": "series",
+  "input": "Exp[-Cos[x]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 197,
+  "kind": "series",
+  "input": "Log[1/(3*x) + 1]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 198,
+  "kind": "series",
+  "input": "Sqrt[x^3 + x + 4]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 199,
+  "kind": "series",
+  "input": "Sqrt[2]*Sqrt[3]*x/3",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 200,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 201,
+  "kind": "series",
+  "input": "Exp[x]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 202,
+  "kind": "series",
+  "input": "ArcTan[2*x^3]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 203,
+  "kind": "series",
+  "input": "x*Cos[1]*Exp[-x]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 204,
+  "kind": "series",
+  "input": "Sqrt[3]/(2*x^4)",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 205,
+  "kind": "series",
+  "input": "Log[1 - Sin[2*x]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 206,
+  "kind": "series",
+  "input": "Sqrt[2]*(x + ArcTan[x])/(2*Cos[x])",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 207,
+  "kind": "series",
+  "input": "1/(2*x*Cos[3])",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 208,
+  "kind": "series",
+  "input": "Sin[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 209,
+  "kind": "series",
+  "input": "1/Sinh[3*x]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 210,
+  "kind": "series",
+  "input": "x^2 - 1/2",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 211,
+  "kind": "series",
+  "input": "x*Log[Sqrt[x + 1] + 1]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 212,
+  "kind": "series",
+  "input": "1/(x^(3/2)*ArcTan[x])",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 213,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 214,
+  "kind": "series",
+  "input": "x + ArcTan[x + 3/2]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 215,
+  "kind": "series",
+  "input": "-Sinh[1/x]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 216,
+  "kind": "series",
+  "input": "x^6*Sqrt[Exp[x] + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 217,
+  "kind": "series",
+  "input": "x*(2*x + 5)",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 218,
+  "kind": "series",
+  "input": "Sqrt[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 219,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 220,
+  "kind": "series",
+  "input": "Sqrt[3*x + 1]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 221,
+  "kind": "series",
+  "input": "Cos[x + 1/2]/2",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 222,
+  "kind": "series",
+  "input": "Sin[2*x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 223,
+  "kind": "series",
+  "input": "Log[1/x + 1]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 224,
+  "kind": "series",
+  "input": "Cos[1]*Sqrt[x^3 + 1]*(x - 2)",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 225,
+  "kind": "series",
+  "input": "Sqrt[x^6 + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 226,
+  "kind": "series",
+  "input": "x + Sin[x] - 1/3",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 227,
+  "kind": "series",
+  "input": "x/Log[Cos[2] + 1]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 228,
+  "kind": "series",
+  "input": "-3*(x + 1)",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 229,
+  "kind": "series",
+  "input": "Log[Sqrt[1 - 3*x] + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 230,
+  "kind": "series",
+  "input": "3*x*Exp[x]/2 + 1",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 231,
+  "kind": "series",
+  "input": "1/x^2",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 232,
+  "kind": "series",
+  "input": "Exp[-Sinh[x] - 2]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 233,
+  "kind": "series",
+  "input": "x/(x^3 + 2)",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 234,
+  "kind": "series",
+  "input": "x + Exp[Cos[1/4]]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 235,
+  "kind": "series",
+  "input": "3*Sqrt[x]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 236,
+  "kind": "series",
+  "input": "Sqrt[ArcTan[Sin[x]] + 1]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 237,
+  "kind": "series",
+  "input": "Cos[Cos[x^2]]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 238,
+  "kind": "series",
+  "input": "Exp[Sqrt[Sinh[x] + 1]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 239,
+  "kind": "series",
+  "input": "Cos[ArcTan[1/2]]*Exp[Cos[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 240,
+  "kind": "series",
+  "input": "Sqrt[Log[x + 1]*(x - 1/3)]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 241,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 242,
+  "kind": "series",
+  "input": "Sinh[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 243,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 244,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 245,
+  "kind": "series",
+  "input": "2*Sqrt[Sinh[x] + 1]/Sinh[1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 246,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 247,
+  "kind": "series",
+  "input": "-(x + 3/2)/(ArcTan[1/4]*Sin[1])",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 248,
+  "kind": "series",
+  "input": "-Sinh[x*Cos[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 249,
+  "kind": "series",
+  "input": "Sqrt[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 250,
+  "kind": "series",
+  "input": "4/(3*x^2)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 251,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 252,
+  "kind": "series",
+  "input": "2*x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 253,
+  "kind": "series",
+  "input": "x + ArcTan[Sin[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 254,
+  "kind": "series",
+  "input": "1/(8*Sinh[x])",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 255,
+  "kind": "series",
+  "input": "ArcTan[Sqrt[x + 1]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 256,
+  "kind": "series",
+  "input": "x^2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 257,
+  "kind": "series",
+  "input": "Sin[1/4]/Sinh[4*x/3]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 258,
+  "kind": "series",
+  "input": "Sqrt[Log[Exp[x] + 1] + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 259,
+  "kind": "series",
+  "input": "Exp[Exp[x - 2]]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 260,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 261,
+  "kind": "series",
+  "input": "x + Sqrt[x]*Sqrt[x + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 262,
+  "kind": "series",
+  "input": "Log[Exp[x]*(x + 3) + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 263,
+  "kind": "series",
+  "input": "3*Cos[2]/(2*Sin[x])",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 264,
+  "kind": "series",
+  "input": "Cos[x]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 265,
+  "kind": "series",
+  "input": "x^4 - 1",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 266,
+  "kind": "series",
+  "input": "Sqrt[x + 1]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 267,
+  "kind": "series",
+  "input": "Exp[x]*Log[Cos[1] + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 268,
+  "kind": "series",
+  "input": "64*x^3",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 269,
+  "kind": "series",
+  "input": "ArcTan[Sqrt[x]]^3",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 270,
+  "kind": "series",
+  "input": "x - 2*Sqrt[x + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 271,
+  "kind": "series",
+  "input": "Sin[x]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 272,
+  "kind": "series",
+  "input": "Sin[Sqrt[x^2]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 273,
+  "kind": "series",
+  "input": "x^2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 274,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 275,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 276,
+  "kind": "series",
+  "input": "Exp[2*x^2]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 277,
+  "kind": "series",
+  "input": "4*ArcTan[x] - x/2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 278,
+  "kind": "series",
+  "input": "ArcTan[Exp[2]] + Sqrt[-x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 279,
+  "kind": "series",
+  "input": "-4*x*Exp[x^3]/3",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 280,
+  "kind": "series",
+  "input": "2*Exp[x]/(x + 3/4)",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 281,
+  "kind": "series",
+  "input": "Cos[Exp[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 282,
+  "kind": "series",
+  "input": "Sinh[Sqrt[Log[x + 1] + 1]]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 283,
+  "kind": "series",
+  "input": "Sinh[1/Cos[x]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 284,
+  "kind": "series",
+  "input": "Sinh[x^2 + Sin[x]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 285,
+  "kind": "series",
+  "input": "Log[Sin[x + 1/4] + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 286,
+  "kind": "series",
+  "input": "(Log[x + 1] + Sqrt[x + 1])/ArcTan[Cos[3]]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 287,
+  "kind": "series",
+  "input": "x^3 - 7/3",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 288,
+  "kind": "series",
+  "input": "Sqrt[Cos[3] - x]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 289,
+  "kind": "series",
+  "input": "4*x^5",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 290,
+  "kind": "series",
+  "input": "Sin[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 291,
+  "kind": "series",
+  "input": "Exp[Cos[x]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 292,
+  "kind": "series",
+  "input": "Sqrt[x/Sinh[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 293,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 294,
+  "kind": "series",
+  "input": "ArcTan[x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 295,
+  "kind": "series",
+  "input": "Sqrt[x + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 296,
+  "kind": "series",
+  "input": "16*Sqrt[x]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 297,
+  "kind": "series",
+  "input": "8/(27*ArcTan[x])",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 298,
+  "kind": "series",
+  "input": "Cos[x + 1]*Sin[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 299,
+  "kind": "series",
+  "input": "3*x + Exp[-1/3] + 9",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 300,
+  "kind": "series",
+  "input": "ArcTan[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 301,
+  "kind": "series",
+  "input": "Exp[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 302,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 303,
+  "kind": "series",
+  "input": "8*x - Sqrt[x + 1]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 304,
+  "kind": "series",
+  "input": "x/(x + Cos[1/3])",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 305,
+  "kind": "series",
+  "input": "Log[2] + 1/(3*x) + 1/64",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 306,
+  "kind": "series",
+  "input": "x*Cos[1]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 307,
+  "kind": "series",
+  "input": "ArcTan[Log[x + 1]]^2",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 308,
+  "kind": "series",
+  "input": "Sinh[x + 3/2] + 9",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 309,
+  "kind": "series",
+  "input": "Sin[Sinh[x]]^2",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 310,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 311,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 312,
+  "kind": "series",
+  "input": "Cos[x^2]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 313,
+  "kind": "series",
+  "input": "Sqrt[-x^2/4]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 314,
+  "kind": "series",
+  "input": "Log[1 - 1/x] - 6",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 315,
+  "kind": "series",
+  "input": "ArcTan[x]^3 + 3",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 316,
+  "kind": "series",
+  "input": "x^3",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 317,
+  "kind": "series",
+  "input": "Sin[9/4]/x^2",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 318,
+  "kind": "series",
+  "input": "Sqrt[x]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 319,
+  "kind": "series",
+  "input": "Sqrt[x]*ArcTan[x^2]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 320,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 321,
+  "kind": "series",
+  "input": "Sinh[Sqrt[x]]/Log[x + 5/4]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 322,
+  "kind": "series",
+  "input": "Sqrt[x + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 323,
+  "kind": "series",
+  "input": "Sinh[x^3]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 324,
+  "kind": "series",
+  "input": "Sqrt[3]*Sqrt[x]*Exp[-2]/3",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 325,
+  "kind": "series",
+  "input": "Log[Sinh[2] + 1]/(x^3 + x - 1/2)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 326,
+  "kind": "series",
+  "input": "-4*x^3/Log[x + 1]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 327,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 328,
+  "kind": "series",
+  "input": "Sqrt[5]*x/5",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 329,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 330,
+  "kind": "series",
+  "input": "27*Sinh[1/4]*(x + Sin[x])/8",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 331,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 332,
+  "kind": "series",
+  "input": "ArcTan[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 333,
+  "kind": "series",
+  "input": "-I*x*Exp[-3/8]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 334,
+  "kind": "series",
+  "input": "x + ArcTan[Exp[x]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 335,
+  "kind": "series",
+  "input": "Cos[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 336,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 337,
+  "kind": "series",
+  "input": "Sqrt[2]*Sqrt[5] + 2*x - 4",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 338,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 339,
+  "kind": "series",
+  "input": "-x^6/Sin[4]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 340,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 341,
+  "kind": "series",
+  "input": "-3*x*Exp[-ArcTan[x]]/4",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 342,
+  "kind": "series",
+  "input": "Sin[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 343,
+  "kind": "series",
+  "input": "Sinh[Exp[x] - 1]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 344,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 345,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 346,
+  "kind": "series",
+  "input": "Log[x + Cos[2] + 7/4]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 347,
+  "kind": "series",
+  "input": "1/(4*Sinh[Sqrt[x]])",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 348,
+  "kind": "series",
+  "input": "Sin[x]^3*Sqrt[x + 1]/x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 349,
+  "kind": "series",
+  "input": "-Sin[1/4]*(x + 2)/Sqrt[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 350,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 351,
+  "kind": "series",
+  "input": "Sin[x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 352,
+  "kind": "series",
+  "input": "2*x*Exp[-1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 353,
+  "kind": "series",
+  "input": "Sqrt[x^2 + x + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 354,
+  "kind": "series",
+  "input": "Sqrt[1/Sin[x] + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 355,
+  "kind": "series",
+  "input": "Cos[1]*Sinh[Sinh[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 356,
+  "kind": "series",
+  "input": "Exp[x + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 357,
+  "kind": "series",
+  "input": "3*x^2*Cos[x]/2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 358,
+  "kind": "series",
+  "input": "-Exp[-1/3]*Sin[1/2]/(x + 1)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 359,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 360,
+  "kind": "series",
+  "input": "Sin[Sinh[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 361,
+  "kind": "series",
+  "input": "x^5/Cos[3/2]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 362,
+  "kind": "series",
+  "input": "Sinh[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 363,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 364,
+  "kind": "series",
+  "input": "-I/x^3",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 365,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 366,
+  "kind": "series",
+  "input": "Log[x^2 + 1] + Sinh[Log[3]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 367,
+  "kind": "series",
+  "input": "Sqrt[1 - x]/3",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 368,
+  "kind": "series",
+  "input": "x + Sin[x] + 3*Sqrt[3]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 369,
+  "kind": "series",
+  "input": "(x + 3/4)^2/x^2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 370,
+  "kind": "series",
+  "input": "x*Sqrt[Log[3/2] + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 371,
+  "kind": "series",
+  "input": "Exp[x]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 372,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 373,
+  "kind": "series",
+  "input": "-2*x*Sin[1]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 374,
+  "kind": "series",
+  "input": "Sin[Sin[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 375,
+  "kind": "series",
+  "input": "x^2 + Cos[3] - 1",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 376,
+  "kind": "series",
+  "input": "Exp[-x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 377,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 378,
+  "kind": "series",
+  "input": "1/x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 379,
+  "kind": "series",
+  "input": "-ArcTan[x]/Sin[2/3]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 380,
+  "kind": "series",
+  "input": "ArcTan[x]*Cos[2]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 381,
+  "kind": "series",
+  "input": "(x^2 + Cos[2])*(x + 3/4)",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 382,
+  "kind": "series",
+  "input": "ArcTan[x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 383,
+  "kind": "series",
+  "input": "x + 1",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 384,
+  "kind": "series",
+  "input": "Sqrt[4*x + 1]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 385,
+  "kind": "series",
+  "input": "-Sqrt[x + 1]/Sqrt[1 - ArcTan[1]]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 386,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 387,
+  "kind": "series",
+  "input": "Sinh[1] + Sqrt[5]/(2*x^3)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 388,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 389,
+  "kind": "series",
+  "input": "-x*Log[-1]*(x + 1/4)/(4*Sqrt[x + 1])",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 390,
+  "kind": "series",
+  "input": "-ArcTan[ArcTan[x/4]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 391,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 392,
+  "kind": "series",
+  "input": "Log[4] + Sin[Sin[x]] - 6",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 393,
+  "kind": "series",
+  "input": "ArcTan[Sin[x]] + Sqrt[x]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 394,
+  "kind": "series",
+  "input": "Cos[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 395,
+  "kind": "series",
+  "input": "3*x*(ArcTan[x] + Exp[1/4])/2",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 396,
+  "kind": "series",
+  "input": "Exp[x] - 2/Cos[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 397,
+  "kind": "series",
+  "input": "9*x/4 + 1/2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 398,
+  "kind": "series",
+  "input": "Sin[Exp[Exp[x]]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 399,
+  "kind": "series",
+  "input": "x + ArcTan[2] + 3",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 400,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 401,
+  "kind": "series",
+  "input": "x^2*Sinh[x] + Cos[Sinh[1]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 402,
+  "kind": "series",
+  "input": "Sinh[x]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 403,
+  "kind": "series",
+  "input": "-Sin[Cos[x]]/2",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 404,
+  "kind": "series",
+  "input": "Sqrt[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 405,
+  "kind": "series",
+  "input": "Sinh[x]^3/Sin[x]^3",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 406,
+  "kind": "series",
+  "input": "Sqrt[ArcTan[ArcTan[x]]]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 407,
+  "kind": "series",
+  "input": "Sqrt[1/x] + Sqrt[1/x + 1]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 408,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 409,
+  "kind": "series",
+  "input": "x^2 + Sqrt[1 - Log[3/2]] + 3/4",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 410,
+  "kind": "series",
+  "input": "Sqrt[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 411,
+  "kind": "series",
+  "input": "Sqrt[x^3]/Log[Exp[-1] + 1]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 412,
+  "kind": "series",
+  "input": "Sin[x]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 413,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 414,
+  "kind": "series",
+  "input": "9*x^2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 415,
+  "kind": "series",
+  "input": "1/Sqrt[x + 1] - Sqrt[x]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 416,
+  "kind": "series",
+  "input": "x*Sqrt[Sinh[x] + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 417,
+  "kind": "series",
+  "input": "Sqrt[Exp[x - 2] + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 418,
+  "kind": "series",
+  "input": "Sin[x^2]/Sinh[3]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 419,
+  "kind": "series",
+  "input": "Log[ArcTan[3*x/4] + 1]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 420,
+  "kind": "series",
+  "input": "3/ArcTan[3/x]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 421,
+  "kind": "series",
+  "input": "Sin[Exp[3*x]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 422,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 423,
+  "kind": "series",
+  "input": "x + ArcTan[x]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 424,
+  "kind": "series",
+  "input": "1/x^6",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 425,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 426,
+  "kind": "series",
+  "input": "4*Cos[2]/x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 427,
+  "kind": "series",
+  "input": "Cos[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 428,
+  "kind": "series",
+  "input": "Sin[x + 1/4]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 429,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 430,
+  "kind": "series",
+  "input": "Exp[-1/4]*Log[4/3]*(ArcTan[x] + Log[x + 1])",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 431,
+  "kind": "series",
+  "input": "x/3 + Exp[3/8] + 2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 432,
+  "kind": "series",
+  "input": "Sinh[Sqrt[x^2 + 1]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 433,
+  "kind": "series",
+  "input": "-2*x/3",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 434,
+  "kind": "series",
+  "input": "Sin[x + Log[x + 1]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 435,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 436,
+  "kind": "series",
+  "input": "Exp[Sinh[x]^2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 437,
+  "kind": "series",
+  "input": "Cos[1] + 3*(x - 1)/(4*x)",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 438,
+  "kind": "series",
+  "input": "Log[2]/x^2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 439,
+  "kind": "series",
+  "input": "Sqrt[x*Exp[2]/4 + 1]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 440,
+  "kind": "series",
+  "input": "2*I*Sqrt[2]*(x + 1)",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 441,
+  "kind": "series",
+  "input": "3*Exp[1/2*I*Sqrt[2]]/(5*x)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 442,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 443,
+  "kind": "series",
+  "input": "ArcTan[Log[x + 1]] + Exp[x]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 444,
+  "kind": "series",
+  "input": "ArcTan[x]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 445,
+  "kind": "series",
+  "input": "Sqrt[x + 1/4]*(x + Log[x + 1] + 3/4)",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 446,
+  "kind": "series",
+  "input": "Sinh[x + Sqrt[x + 1]]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 447,
+  "kind": "series",
+  "input": "1/(3*Sinh[Log[x + 1]])",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 448,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 449,
+  "kind": "series",
+  "input": "3*x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 450,
+  "kind": "series",
+  "input": "Exp[x^2 - 1/2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 451,
+  "kind": "series",
+  "input": "Exp[Sinh[x]] + 2",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 452,
+  "kind": "series",
+  "input": "Log[x + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 453,
+  "kind": "series",
+  "input": "Sqrt[Sinh[x] + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 454,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 455,
+  "kind": "series",
+  "input": "(Cos[2] - 1)/ArcTan[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 456,
+  "kind": "series",
+  "input": "Sqrt[x + 3/2]/Sqrt[3*x/4 + 1]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 457,
+  "kind": "series",
+  "input": "Sinh[2/x^2]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 458,
+  "kind": "series",
+  "input": "Cos[27/64] + Sqrt[x + 1]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 459,
+  "kind": "series",
+  "input": "1/(4*ArcTan[2*x])",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 460,
+  "kind": "series",
+  "input": "Exp[Sinh[Exp[x]]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 461,
+  "kind": "series",
+  "input": "Log[Log[x^2 + 1] + 1]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 462,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 463,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 464,
+  "kind": "series",
+  "input": "Log[5] + Sinh[Sinh[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 465,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 466,
+  "kind": "series",
+  "input": "ArcTan[2*x]^2",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 467,
+  "kind": "series",
+  "input": "3*x^2/2 + Exp[2]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 468,
+  "kind": "series",
+  "input": "Sqrt[1/(8*x^3) + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 469,
+  "kind": "series",
+  "input": "Exp[x]/2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 470,
+  "kind": "series",
+  "input": "Exp[Sin[x]]/(2*x^2)",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 471,
+  "kind": "series",
+  "input": "x^2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 472,
+  "kind": "series",
+  "input": "(ArcTan[1/2] - 2)/(2*(x + 3))",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 473,
+  "kind": "series",
+  "input": "x*Exp[1] + ArcTan[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 474,
+  "kind": "series",
+  "input": "ArcTan[2*x]*Exp[-Exp[x]]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 475,
+  "kind": "series",
+  "input": "1/(2*x^3)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 476,
+  "kind": "series",
+  "input": "-64*Sin[x]^3/x^3",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 477,
+  "kind": "series",
+  "input": "x*Exp[x] + x",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 478,
+  "kind": "series",
+  "input": "x*Cos[1/2]/2 + I*Sqrt[2]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 479,
+  "kind": "series",
+  "input": "1/Log[1 - 2*x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 480,
+  "kind": "series",
+  "input": "ArcTan[x^2 + ArcTan[1/2]]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 481,
+  "kind": "series",
+  "input": "1/Sinh[x/4]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 482,
+  "kind": "series",
+  "input": "Sqrt[3]*Sqrt[11]*ArcTan[x]/6",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 483,
+  "kind": "series",
+  "input": "3*Sinh[Sqrt[x + 1]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 484,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 485,
+  "kind": "series",
+  "input": "Sqrt[x + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 486,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 487,
+  "kind": "series",
+  "input": "Cos[1]/Log[x^2 + 1]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 488,
+  "kind": "series",
+  "input": "Exp[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 489,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 490,
+  "kind": "series",
+  "input": "Sqrt[Sinh[x]/Sin[3]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 491,
+  "kind": "series",
+  "input": "Sqrt[2*x + 5]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 492,
+  "kind": "series",
+  "input": "x*(Sqrt[x + 1] + 1/2*I)",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 493,
+  "kind": "series",
+  "input": "Log[5/4]^2 + Log[1/x + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 494,
+  "kind": "series",
+  "input": "Cos[ArcTan[2*x]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 495,
+  "kind": "series",
+  "input": "Cos[x]*Exp[-x] - Sinh[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 496,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 497,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 498,
+  "kind": "series",
+  "input": "x*ArcTan[x]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 499,
+  "kind": "series",
+  "input": "Log[x + 1]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 500,
+  "kind": "series",
+  "input": "x + Exp[-x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 501,
+  "kind": "series",
+  "input": "7*x^3*Log[2]/2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 502,
+  "kind": "series",
+  "input": "Log[Sinh[x] + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 503,
+  "kind": "series",
+  "input": "Sqrt[3*x/4 + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 504,
+  "kind": "series",
+  "input": "x + Sqrt[Sinh[1]] + 1",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 505,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 506,
+  "kind": "series",
+  "input": "Cos[x^2]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 507,
+  "kind": "series",
+  "input": "(-Sinh[1] - 1)/x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 508,
+  "kind": "series",
+  "input": "Sin[Log[ArcTan[x] + 1]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 509,
+  "kind": "series",
+  "input": "Sinh[x]^3/x^2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 510,
+  "kind": "series",
+  "input": "3*Sinh[x/2]/(8*x)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 511,
+  "kind": "series",
+  "input": "Sqrt[ArcTan[x]/Cos[x] + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 512,
+  "kind": "series",
+  "input": "ArcTan[1/ArcTan[x]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 513,
+  "kind": "series",
+  "input": "Log[x + 1]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 514,
+  "kind": "series",
+  "input": "1/x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 515,
+  "kind": "series",
+  "input": "-3*x^2*Log[3*x + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 516,
+  "kind": "series",
+  "input": "Sqrt[Log[3*x + 1] + 1]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 517,
+  "kind": "series",
+  "input": "Sqrt[x + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 518,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 519,
+  "kind": "series",
+  "input": "Sqrt[x^2*Cos[x] + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 520,
+  "kind": "series",
+  "input": "Cos[x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 521,
+  "kind": "series",
+  "input": "x^3 + 1/(2*x)",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 522,
+  "kind": "series",
+  "input": "x + Sqrt[x + 1] + 1/27",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 523,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 524,
+  "kind": "series",
+  "input": "-Sinh[Sqrt[x]/Sin[2]]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 525,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 526,
+  "kind": "series",
+  "input": "Sqrt[Sqrt[x + 1] - Log[2] + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 527,
+  "kind": "series",
+  "input": "ArcTan[1/(2*x)]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 528,
+  "kind": "series",
+  "input": "-Sinh[Sin[1]]*(x + 2)",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 529,
+  "kind": "series",
+  "input": "1/(2*x + 2)",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 530,
+  "kind": "series",
+  "input": "x^2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 531,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 532,
+  "kind": "series",
+  "input": "2*Exp[-x]*(x + 1/4)",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 533,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 534,
+  "kind": "series",
+  "input": "x^2 + Sinh[x] - 2",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 535,
+  "kind": "series",
+  "input": "Exp[ArcTan[Cos[x]]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 536,
+  "kind": "series",
+  "input": "Exp[Cos[2*x]]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 537,
+  "kind": "series",
+  "input": "x/(2/x - x)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 538,
+  "kind": "series",
+  "input": "Cos[3/2]^3 + Sin[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 539,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 540,
+  "kind": "series",
+  "input": "Sqrt[Sqrt[2*x + 1] + 1]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 541,
+  "kind": "series",
+  "input": "Sqrt[2*x + Sqrt[x] + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 542,
+  "kind": "series",
+  "input": "-Sin[Sqrt[x + 1]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 543,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 544,
+  "kind": "series",
+  "input": "Sinh[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 545,
+  "kind": "series",
+  "input": "Cos[3] + Exp[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 546,
+  "kind": "series",
+  "input": "Sin[Log[1 - x/2]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 547,
+  "kind": "series",
+  "input": "-2*x^3*Sin[1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 548,
+  "kind": "series",
+  "input": "Log[x^2 + 1] - 2",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 549,
+  "kind": "series",
+  "input": "Cos[1/2]/x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 550,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 551,
+  "kind": "series",
+  "input": "Sinh[x] + Sqrt[x + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 552,
+  "kind": "series",
+  "input": "Exp[x^6]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 553,
+  "kind": "series",
+  "input": "Exp[-(x + 1)]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 554,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 555,
+  "kind": "series",
+  "input": "Exp[x]/x^2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 556,
+  "kind": "series",
+  "input": "-2/x^2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 557,
+  "kind": "series",
+  "input": "Exp[3*x^3]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 558,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 559,
+  "kind": "series",
+  "input": "2*(x - 2)/(3*x)",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 560,
+  "kind": "series",
+  "input": "Cos[(x + 2)^3]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 561,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 562,
+  "kind": "series",
+  "input": "Cos[1/4]*Sinh[x]/Sin[1]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 563,
+  "kind": "series",
+  "input": "Exp[-1/(4*x)]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 564,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 565,
+  "kind": "series",
+  "input": "Exp[x - 2]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 566,
+  "kind": "series",
+  "input": "-Exp[3*x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 567,
+  "kind": "series",
+  "input": "ArcTan[4/x^2]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 568,
+  "kind": "series",
+  "input": "x - 2*Log[x + 1]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 569,
+  "kind": "series",
+  "input": "Exp[-1/(2*x)]/x^2",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 570,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 571,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 572,
+  "kind": "series",
+  "input": "Exp[Exp[Exp[x]]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 573,
+  "kind": "series",
+  "input": "ArcTan[1/4]^2 + 2*x + Cos[1/2]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 574,
+  "kind": "series",
+  "input": "1/Sin[x]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 575,
+  "kind": "series",
+  "input": "9*x^2",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 576,
+  "kind": "series",
+  "input": "12/(2*x + Sin[x])",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 577,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 578,
+  "kind": "series",
+  "input": "Sqrt[x + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 579,
+  "kind": "series",
+  "input": "Exp[2]/x^2",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 580,
+  "kind": "series",
+  "input": "Sqrt[3]*x^2/3 + Log[5/2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 581,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 582,
+  "kind": "series",
+  "input": "1/(x + 1/3)^2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 583,
+  "kind": "series",
+  "input": "Cos[2/x]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 584,
+  "kind": "series",
+  "input": "(Log[x + 1] + 2/3)/(x + 1)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 585,
+  "kind": "series",
+  "input": "Log[3/(2*x) + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 586,
+  "kind": "series",
+  "input": "Sqrt[Exp[2]/Sinh[x] + 1]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 587,
+  "kind": "series",
+  "input": "-x^2/32",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 588,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 589,
+  "kind": "series",
+  "input": "3 - 3/(2*x)",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 590,
+  "kind": "series",
+  "input": "Cos[x + Exp[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 591,
+  "kind": "series",
+  "input": "Cos[2*x] + 2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 592,
+  "kind": "series",
+  "input": "Cos[1/x]*Sinh[Cos[3/4]]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 593,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 594,
+  "kind": "series",
+  "input": "Cos[x]*(x + 1)/x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 595,
+  "kind": "series",
+  "input": "x/Cos[x]^2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 596,
+  "kind": "series",
+  "input": "Exp[2*x]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 597,
+  "kind": "series",
+  "input": "Log[Sin[ArcTan[x]] + 1]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 598,
+  "kind": "series",
+  "input": "Cos[x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 599,
+  "kind": "series",
+  "input": "Cos[1/(3*x)]*(Sinh[2] + 1)",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 600,
+  "kind": "series",
+  "input": "x^2 + x/2 + 27",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 601,
+  "kind": "series",
+  "input": "-(x + Sqrt[x + 1] + 3)/2",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 602,
+  "kind": "series",
+  "input": "Sin[x - 1]/(-1/(4*x) - 2)",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 603,
+  "kind": "series",
+  "input": "1/ArcTan[1/(2*x)]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 604,
+  "kind": "series",
+  "input": "ArcTan[x]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 605,
+  "kind": "series",
+  "input": "Log[x*Sin[3]/3 + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 606,
+  "kind": "series",
+  "input": "Sinh[Sqrt[3]*x^2/3]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 607,
+  "kind": "series",
+  "input": "Sinh[x^2 + 2*x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 608,
+  "kind": "series",
+  "input": "Sqrt[x + 2]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 609,
+  "kind": "series",
+  "input": "Sinh[Exp[-1/2]] - 4/(3*x)",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 610,
+  "kind": "series",
+  "input": "Cos[Log[x + 1]] + Sinh[Log[x + 1]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 611,
+  "kind": "series",
+  "input": "Exp[x^2/2]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 612,
+  "kind": "series",
+  "input": "(x + 1/4)^(3/2)",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 613,
+  "kind": "series",
+  "input": "Log[x^4 + 1]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 614,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 615,
+  "kind": "series",
+  "input": "Sinh[(x - 1)^3]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 616,
+  "kind": "series",
+  "input": "ArcTan[Exp[x]] - Sin[2*x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 617,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 618,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 619,
+  "kind": "series",
+  "input": "x/Log[Exp[-1] + 1]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 620,
+  "kind": "series",
+  "input": "Sinh[Sinh[2*x]]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 621,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 622,
+  "kind": "series",
+  "input": "Sqrt[Exp[x]]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 623,
+  "kind": "series",
+  "input": "ArcTan[2] + Log[x + 1] + Sqrt[2]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 624,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 625,
+  "kind": "series",
+  "input": "Exp[Sqrt[1 - 1/(4*x)]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 626,
+  "kind": "series",
+  "input": "-1/Sin[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 627,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 628,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 629,
+  "kind": "series",
+  "input": "Sin[Cos[x + 1]]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 630,
+  "kind": "series",
+  "input": "Cos[Sqrt[x]]*Sinh[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 631,
+  "kind": "series",
+  "input": "Log[1 - Sin[2]]*Sinh[x]/x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 632,
+  "kind": "series",
+  "input": "-x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 633,
+  "kind": "series",
+  "input": "-Sin[1/(6*x)]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 634,
+  "kind": "series",
+  "input": "Sqrt[-2*x*Exp[3/2]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 635,
+  "kind": "series",
+  "input": "Cos[Exp[-1/3]]/Log[1 - x/2]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 636,
+  "kind": "series",
+  "input": "Log[3*x^2 + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 637,
+  "kind": "series",
+  "input": "Log[3/(2*x^3) + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 638,
+  "kind": "series",
+  "input": "Sqrt[x + 1]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 639,
+  "kind": "series",
+  "input": "Sinh[ArcTan[x - 1/4]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 640,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 641,
+  "kind": "series",
+  "input": "Exp[-x]*Log[5/2] - Exp[x]/2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 642,
+  "kind": "series",
+  "input": "Cos[2] + Sqrt[x]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 643,
+  "kind": "series",
+  "input": "1/(4*x)",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 644,
+  "kind": "series",
+  "input": "3*x*ArcTan[1/4]/2 + x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 645,
+  "kind": "series",
+  "input": "-x*Sinh[1/2] - 2",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 646,
+  "kind": "series",
+  "input": "x^3",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 647,
+  "kind": "series",
+  "input": "x*Cos[ArcTan[1/2]]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 648,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 649,
+  "kind": "series",
+  "input": "Sinh[Sinh[x] + 2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 650,
+  "kind": "series",
+  "input": "1/x^4",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 651,
+  "kind": "series",
+  "input": "Exp[Sqrt[x + 1]]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 652,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 653,
+  "kind": "series",
+  "input": "Sinh[Log[Sinh[x] + 1]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 654,
+  "kind": "series",
+  "input": "Exp[Sin[2]]/Sqrt[Sin[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 655,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 656,
+  "kind": "series",
+  "input": "x^3",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 657,
+  "kind": "series",
+  "input": "Exp[x*(x - 1)]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 658,
+  "kind": "series",
+  "input": "x^2 + 2*x + 1/2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 659,
+  "kind": "series",
+  "input": "Sin[Sqrt[1 - x/2]]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 660,
+  "kind": "series",
+  "input": "Log[7/4]/Sinh[x^2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 661,
+  "kind": "series",
+  "input": "ArcTan[ArcTan[x/2]]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 662,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 663,
+  "kind": "series",
+  "input": "Sqrt[3*x^2 + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 664,
+  "kind": "series",
+  "input": "Sqrt[ArcTan[x] + 1] - Exp[-1]*Log[4/3]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 665,
+  "kind": "series",
+  "input": "Cos[Log[x^2 + 1]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 666,
+  "kind": "series",
+  "input": "Sqrt[x] + 1",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 667,
+  "kind": "series",
+  "input": "(x^3 + 3/4)/Log[-2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 668,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 669,
+  "kind": "series",
+  "input": "Sinh[ArcTan[x]]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 670,
+  "kind": "series",
+  "input": "ArcTan[x]*(x + 2)/Sinh[x]^3",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 671,
+  "kind": "series",
+  "input": "(ArcTan[x] + 4)/Sqrt[1/x + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 672,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 673,
+  "kind": "series",
+  "input": "Sin[Log[Exp[x] + 1]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 674,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 675,
+  "kind": "series",
+  "input": "x/2 + Exp[Exp[-1]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 676,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 677,
+  "kind": "series",
+  "input": "1/Log[Cos[x] + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 678,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 679,
+  "kind": "series",
+  "input": "(x + 1)^(3/4)/Sqrt[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 680,
+  "kind": "series",
+  "input": "Sin[Sinh[Exp[x]]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 681,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 682,
+  "kind": "series",
+  "input": "Sin[Exp[1]] - x^3",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 683,
+  "kind": "series",
+  "input": "Sqrt[Exp[x] - 2]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 684,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 685,
+  "kind": "series",
+  "input": "Sqrt[Sinh[x - 1]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 686,
+  "kind": "series",
+  "input": "Log[2/3 - x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 687,
+  "kind": "series",
+  "input": "ArcTan[2*x] - 2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 688,
+  "kind": "series",
+  "input": "ArcTan[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 689,
+  "kind": "series",
+  "input": "-Exp[-x/2]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 690,
+  "kind": "series",
+  "input": "Sqrt[Exp[Sin[x]] + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 691,
+  "kind": "series",
+  "input": "Exp[ArcTan[2]] - 8*x/3",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 692,
+  "kind": "series",
+  "input": "x + Sin[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 693,
+  "kind": "series",
+  "input": "Sqrt[Sinh[Sin[x]]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 694,
+  "kind": "series",
+  "input": "12*x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 695,
+  "kind": "series",
+  "input": "-Log[Cos[x] + 1]/(8*x^3)",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 696,
+  "kind": "series",
+  "input": "Sinh[x + 1]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 697,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 698,
+  "kind": "series",
+  "input": "ArcTan[x]*Sqrt[ArcTan[1/3] + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 699,
+  "kind": "series",
+  "input": "Sin[ArcTan[x]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 700,
+  "kind": "series",
+  "input": "4*x*Cos[Sqrt[x]]/9",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 701,
+  "kind": "series",
+  "input": "Sin[Sin[x^3]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 702,
+  "kind": "series",
+  "input": "x*Sqrt[ArcTan[x]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 703,
+  "kind": "series",
+  "input": "1/x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 704,
+  "kind": "series",
+  "input": "2*Sqrt[2]*Sqrt[3]/x^2",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 705,
+  "kind": "series",
+  "input": "1/Cos[2*x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 706,
+  "kind": "series",
+  "input": "Sinh[Exp[2*x]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 707,
+  "kind": "series",
+  "input": "x^3",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 708,
+  "kind": "series",
+  "input": "Cos[1/12]/Sin[ArcTan[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 709,
+  "kind": "series",
+  "input": "Cos[Sqrt[x + 1]] + Sqrt[x^3]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 710,
+  "kind": "series",
+  "input": "1/(Sinh[3/2]*(x + 1))",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 711,
+  "kind": "series",
+  "input": "x^3 + x^2 + x",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 712,
+  "kind": "series",
+  "input": "Exp[Sqrt[Log[x + 1] + 1]]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 713,
+  "kind": "series",
+  "input": "3*Sqrt[x/3 + 1]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 714,
+  "kind": "series",
+  "input": "Sqrt[x^2]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 715,
+  "kind": "series",
+  "input": "Sqrt[x + 1] - Log[3/2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 716,
+  "kind": "series",
+  "input": "Sqrt[(x + 3)/(2*x) + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 717,
+  "kind": "series",
+  "input": "(x^2 + x)/(x + 4/3)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 718,
+  "kind": "series",
+  "input": "Sin[x + 3]*Sinh[2*x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 719,
+  "kind": "series",
+  "input": "Log[x^4 + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 720,
+  "kind": "series",
+  "input": "x*ArcTan[x] + Log[1/x + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 721,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 722,
+  "kind": "series",
+  "input": "Sinh[Sin[Sqrt[x + 1]]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 723,
+  "kind": "series",
+  "input": "Exp[x] + Sinh[3]/x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 724,
+  "kind": "series",
+  "input": "-x/2",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 725,
+  "kind": "series",
+  "input": "x^2/ArcTan[1/2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 726,
+  "kind": "series",
+  "input": "Sqrt[2]*Sqrt[x] + x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 727,
+  "kind": "series",
+  "input": "ArcTan[2*ArcTan[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 728,
+  "kind": "series",
+  "input": "3*Sinh[x]/(4*x)",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 729,
+  "kind": "series",
+  "input": "Log[Sinh[Exp[x]] + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 730,
+  "kind": "series",
+  "input": "ArcTan[9] - x^2/2",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 731,
+  "kind": "series",
+  "input": "Sqrt[3]*(x^2 + x)/x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 732,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 733,
+  "kind": "series",
+  "input": "1/Log[2*x/3 + 1]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 734,
+  "kind": "series",
+  "input": "-Sinh[ArcTan[2]]/(x + ArcTan[3/2] - 1)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 735,
+  "kind": "series",
+  "input": "Sinh[ArcTan[x] + Exp[x]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 736,
+  "kind": "series",
+  "input": "ArcTan[x]*Cos[x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 737,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 738,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 739,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 740,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 741,
+  "kind": "series",
+  "input": "Cos[x + 1/3]*Exp[6]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 742,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 743,
+  "kind": "series",
+  "input": "ArcTan[Sin[x]]*Log[1 - x/3]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 744,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 745,
+  "kind": "series",
+  "input": "x*Sin[3]/3 - 1",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 746,
+  "kind": "series",
+  "input": "Sinh[x] - Sin[1/2] + Sqrt[x + 1]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 747,
+  "kind": "series",
+  "input": "Cos[Cos[x]/Cos[3]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 748,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 749,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 750,
+  "kind": "series",
+  "input": "x/Log[2]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 751,
+  "kind": "series",
+  "input": "Sinh[Log[Sqrt[x] + 1]]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 752,
+  "kind": "series",
+  "input": "Sinh[x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 753,
+  "kind": "series",
+  "input": "-6/(Sin[x]*Sinh[x])",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 754,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 755,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 756,
+  "kind": "series",
+  "input": "Cos[Log[1 - x/3]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 757,
+  "kind": "series",
+  "input": "ArcTan[Sqrt[Sqrt[x + 1] + 1]]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 758,
+  "kind": "series",
+  "input": "x + Cos[1] + Cos[x^3] - 1",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 759,
+  "kind": "series",
+  "input": "ArcTan[1]^3*(x - 2)^3",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 760,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 761,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 762,
+  "kind": "series",
+  "input": "Sqrt[Sqrt[x^2] + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 763,
+  "kind": "series",
+  "input": "Cos[Sinh[x]^3]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 764,
+  "kind": "series",
+  "input": "-ArcTan[1]*Log[1/(2*x) + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 765,
+  "kind": "series",
+  "input": "2*(3/x - x)/ArcTan[2]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 766,
+  "kind": "series",
+  "input": "x + Log[Cos[1] + 1]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 767,
+  "kind": "series",
+  "input": "Exp[x^2]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 768,
+  "kind": "series",
+  "input": "Sqrt[Sinh[3*x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 769,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 770,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 771,
+  "kind": "series",
+  "input": "Cos[Cos[x + 3]]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 772,
+  "kind": "series",
+  "input": "Sin[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 773,
+  "kind": "series",
+  "input": "x + 1",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 774,
+  "kind": "series",
+  "input": "Sinh[Sqrt[x + 1]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 775,
+  "kind": "series",
+  "input": "1/x^4",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 776,
+  "kind": "series",
+  "input": "ArcTan[Cos[x^2]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 777,
+  "kind": "series",
+  "input": "-x/Sin[4]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 778,
+  "kind": "series",
+  "input": "ArcTan[Sin[Log[x + 1]]]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 779,
+  "kind": "series",
+  "input": "Sin[x^3 + x/2]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 780,
+  "kind": "series",
+  "input": "3*x^2/4",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 781,
+  "kind": "series",
+  "input": "Cos[x]^3",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 782,
+  "kind": "series",
+  "input": "Log[x + 1]*(ArcTan[x] - x/3)",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 783,
+  "kind": "series",
+  "input": "1/(4*ArcTan[Sinh[x]])",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 784,
+  "kind": "series",
+  "input": "2*x + Sqrt[x + 1] + 1/3",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 785,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 786,
+  "kind": "series",
+  "input": "4*(x + 1)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 787,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 788,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 789,
+  "kind": "series",
+  "input": "27*x^2/4",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 790,
+  "kind": "series",
+  "input": "ArcTan[x/3]*Sqrt[Log[2] + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 791,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 792,
+  "kind": "series",
+  "input": "x*(x - 1/4) + 1/4",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 793,
+  "kind": "series",
+  "input": "Sinh[Exp[x - 2]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 794,
+  "kind": "series",
+  "input": "Log[Sqrt[3]*Sqrt[x] + 1]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 795,
+  "kind": "series",
+  "input": "ArcTan[x - 4]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 796,
+  "kind": "series",
+  "input": "1/(x - 1) - 1/2",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 797,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 798,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 799,
+  "kind": "series",
+  "input": "Exp[Cos[Log[x + 1]]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 800,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 801,
+  "kind": "series",
+  "input": "ArcTan[x + 1/2]^2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 802,
+  "kind": "series",
+  "input": "Sqrt[1/2 - x/4]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 803,
+  "kind": "series",
+  "input": "1 - x^2",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 804,
+  "kind": "series",
+  "input": "9/x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 805,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 806,
+  "kind": "series",
+  "input": "Cos[x]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 807,
+  "kind": "series",
+  "input": "Sqrt[Sqrt[x] + 1] + 2",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 808,
+  "kind": "series",
+  "input": "4*x*Sinh[x/4]/3",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 809,
+  "kind": "series",
+  "input": "-x^3*Exp[-x]/6",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 810,
+  "kind": "series",
+  "input": "4*x*Cos[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 811,
+  "kind": "series",
+  "input": "6*Sqrt[7]/(7*x)",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 812,
+  "kind": "series",
+  "input": "Log[ArcTan[x]/(x + 3/2) + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 813,
+  "kind": "series",
+  "input": "Exp[x + Sinh[x]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 814,
+  "kind": "series",
+  "input": "Sinh[Exp[x + 1/4]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 815,
+  "kind": "series",
+  "input": "(3*x/4 + Sinh[x])*(Log[x + 1] + Sinh[1/2])",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 816,
+  "kind": "series",
+  "input": "x*Exp[2]*Sqrt[x + 1]",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 817,
+  "kind": "series",
+  "input": "ArcTan[x^2]*Cos[Log[x + 1]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 818,
+  "kind": "series",
+  "input": "Cos[x + Log[x + 1]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 819,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 820,
+  "kind": "series",
+  "input": "x^2",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 821,
+  "kind": "series",
+  "input": "x*Exp[x]*Sinh[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 822,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 823,
+  "kind": "series",
+  "input": "Sqrt[-3*x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 824,
+  "kind": "series",
+  "input": "(x + 1)^3 + x^2 - 2*x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 825,
+  "kind": "series",
+  "input": "-3*x^2/14",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 826,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 827,
+  "kind": "series",
+  "input": "x^4*Exp[9/4]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 828,
+  "kind": "series",
+  "input": "Cos[Sqrt[x + 1]]^3",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 829,
+  "kind": "series",
+  "input": "x^2/ArcTan[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 830,
+  "kind": "series",
+  "input": "x*Exp[-1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 831,
+  "kind": "series",
+  "input": "ArcTan[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 832,
+  "kind": "series",
+  "input": "x + Cos[ArcTan[2]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 833,
+  "kind": "series",
+  "input": "x/3",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 834,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 835,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 836,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 837,
+  "kind": "series",
+  "input": "Sin[11*x/4]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 838,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 839,
+  "kind": "series",
+  "input": "Sqrt[3]*(x + 2)/(3*Cos[2*x])",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 840,
+  "kind": "series",
+  "input": "Exp[x + 1/2]*Sinh[1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 841,
+  "kind": "series",
+  "input": "Sqrt[2]*Sqrt[Sqrt[3]/x^2]/2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 842,
+  "kind": "series",
+  "input": "-Exp[1/3]*Sinh[3/4]/(x*ArcTan[1])",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 843,
+  "kind": "series",
+  "input": "-x^3",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 844,
+  "kind": "series",
+  "input": "I*Sqrt[x + 1/3]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 845,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 846,
+  "kind": "series",
+  "input": "x + Log[x + 1] + Sqrt[-2*x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 847,
+  "kind": "series",
+  "input": "Sinh[x^2]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 848,
+  "kind": "series",
+  "input": "Cos[3/(4*(x + 3))]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 849,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 850,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 851,
+  "kind": "series",
+  "input": "ArcTan[Log[ArcTan[x] + 1]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 852,
+  "kind": "series",
+  "input": "Sin[x^3/Sin[x]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 853,
+  "kind": "series",
+  "input": "Sqrt[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 854,
+  "kind": "series",
+  "input": "x*Sqrt[Sin[1/3]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 855,
+  "kind": "series",
+  "input": "Cos[1]/Log[x + 7/4]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 856,
+  "kind": "series",
+  "input": "Exp[9/4]*(x + Cos[1/3] - 1/2)",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 857,
+  "kind": "series",
+  "input": "Sqrt[Cos[Sqrt[x]] + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 858,
+  "kind": "series",
+  "input": "Exp[3*x]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 859,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 860,
+  "kind": "series",
+  "input": "Cos[1]*Sinh[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 861,
+  "kind": "series",
+  "input": "Sinh[Cos[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 862,
+  "kind": "series",
+  "input": "Sqrt[1/(x - 1) + 1]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 863,
+  "kind": "series",
+  "input": "Sqrt[ArcTan[Sqrt[x + 1]] + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 864,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 865,
+  "kind": "series",
+  "input": "-Cos[3/2]/(Sin[1/2]*Sinh[x])",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 866,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 867,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 868,
+  "kind": "series",
+  "input": "(-4/3 + I)/(x + 1/x)",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 869,
+  "kind": "series",
+  "input": "1/x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 870,
+  "kind": "series",
+  "input": "Log[Sqrt[x/2 + 1] + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 871,
+  "kind": "series",
+  "input": "-x^3 - 1/2",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 872,
+  "kind": "series",
+  "input": "Log[x^2 + Exp[x] + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 873,
+  "kind": "series",
+  "input": "ArcTan[Cos[x - 1]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 874,
+  "kind": "series",
+  "input": "1/Sqrt[-x/2]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 875,
+  "kind": "series",
+  "input": "Sinh[(x + 1/2)/Log[4]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 876,
+  "kind": "series",
+  "input": "3/(2*Cos[Sin[x]])",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 877,
+  "kind": "series",
+  "input": "8*x^2*Exp[1]*Sin[3]",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 878,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 879,
+  "kind": "series",
+  "input": "Exp[-Cos[x]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 880,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 881,
+  "kind": "series",
+  "input": "ArcTan[Sin[x]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 882,
+  "kind": "series",
+  "input": "Sqrt[x^2 + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 883,
+  "kind": "series",
+  "input": "Cos[x*(x - 1)]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 884,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 885,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 886,
+  "kind": "series",
+  "input": "Sinh[1]*Sinh[x^3]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 887,
+  "kind": "series",
+  "input": "Cos[Cos[ArcTan[x]]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 888,
+  "kind": "series",
+  "input": "-x*(x + 2)/Sinh[x + 3]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 889,
+  "kind": "series",
+  "input": "Cos[Sqrt[x]/3]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 890,
+  "kind": "series",
+  "input": "Log[Log[x + 1] + 1]^3",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 891,
+  "kind": "series",
+  "input": "Sinh[x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 892,
+  "kind": "series",
+  "input": "Sqrt[x + -1 + I]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 893,
+  "kind": "series",
+  "input": "Log[x + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 894,
+  "kind": "series",
+  "input": "Cos[x^2]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 895,
+  "kind": "series",
+  "input": "x - 2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 896,
+  "kind": "series",
+  "input": "Sinh[1/4] + Sinh[x/3] + Sqrt[x + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 897,
+  "kind": "series",
+  "input": "Sin[Log[x + 1]]/(1/(2*x) + 1)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 898,
+  "kind": "series",
+  "input": "-Sin[x/8]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 899,
+  "kind": "series",
+  "input": "3*I*Exp[x]/x",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 900,
+  "kind": "series",
+  "input": "x + Sinh[x]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 901,
+  "kind": "series",
+  "input": "Sqrt[2]*Sqrt[5]*Log[x + 4/3]/7",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 902,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 903,
+  "kind": "series",
+  "input": "ArcTan[x + Sin[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 904,
+  "kind": "series",
+  "input": "Exp[x^2]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 905,
+  "kind": "series",
+  "input": "ArcTan[Log[x + 1]]*Sin[x]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 906,
+  "kind": "series",
+  "input": "Sinh[x]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 907,
+  "kind": "series",
+  "input": "Cos[x]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 908,
+  "kind": "series",
+  "input": "ArcTan[1/2]/Sqrt[x^2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 909,
+  "kind": "series",
+  "input": "x^2/Sinh[x]",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 910,
+  "kind": "series",
+  "input": "1/Sqrt[1/(3*x) + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 911,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 912,
+  "kind": "series",
+  "input": "8*x*Exp[2]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 913,
+  "kind": "series",
+  "input": "Sqrt[Sin[1/(2*x)] + 1]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 914,
+  "kind": "series",
+  "input": "2*x - 2",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 915,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 916,
+  "kind": "series",
+  "input": "Log[x + 1]*(x + Sqrt[2] - 1)",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 917,
+  "kind": "series",
+  "input": "-x/ArcTan[1/2]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 918,
+  "kind": "series",
+  "input": "x^3",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 919,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 920,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 921,
+  "kind": "series",
+  "input": "Sinh[x + 1/2]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 922,
+  "kind": "series",
+  "input": "Log[x + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 923,
+  "kind": "series",
+  "input": "3*ArcTan[x + 3]*Sinh[x]/2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 924,
+  "kind": "series",
+  "input": "Log[Sqrt[1 - 2/x] + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 925,
+  "kind": "series",
+  "input": "1/Sinh[x]^3",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 926,
+  "kind": "series",
+  "input": "ArcTan[Sin[x]/Sqrt[x + 1]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 927,
+  "kind": "series",
+  "input": "Log[1 - ArcTan[1]]/x",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 928,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 929,
+  "kind": "series",
+  "input": "(x/3 + Exp[-2])^2",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 930,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 931,
+  "kind": "series",
+  "input": "ArcTan[x]^2",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 932,
+  "kind": "series",
+  "input": "3*Cos[x]/x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 933,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 934,
+  "kind": "series",
+  "input": "Exp[x + 1/4] + Sqrt[2]/2",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 935,
+  "kind": "series",
+  "input": "Sinh[Sqrt[ArcTan[x]]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 936,
+  "kind": "series",
+  "input": "-ArcTan[x/2]/Sinh[Exp[x]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 937,
+  "kind": "series",
+  "input": "ArcTan[Sqrt[Log[x + 1] + 1]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 938,
+  "kind": "series",
+  "input": "-2*Exp[2*x]/Sqrt[x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 939,
+  "kind": "series",
+  "input": "x^4/4",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 940,
+  "kind": "series",
+  "input": "Sqrt[x + 1]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 941,
+  "kind": "series",
+  "input": "ArcTan[x - 2] + Sinh[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 942,
+  "kind": "series",
+  "input": "-ArcTan[1/(4*x)] - 4",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 943,
+  "kind": "series",
+  "input": "Sqrt[x + 2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 944,
+  "kind": "series",
+  "input": "x + Sqrt[Exp[-2] + 1]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 945,
+  "kind": "series",
+  "input": "-3*x*(3*x + Log[-1])/2",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 946,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 947,
+  "kind": "series",
+  "input": "3/(4*x)",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 948,
+  "kind": "series",
+  "input": "Sinh[Log[-1]] + 1/(2*x^2)",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 949,
+  "kind": "series",
+  "input": "Sin[2] + Sqrt[2] - 1/(3*x)",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 950,
+  "kind": "series",
+  "input": "x^(3/2)*Exp[-Sqrt[x]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 951,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 952,
+  "kind": "series",
+  "input": "x",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 953,
+  "kind": "series",
+  "input": "19*Sqrt[3]/(24*Sqrt[x])",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 954,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 3
+ },
+ {
+  "id": 955,
+  "kind": "series",
+  "input": "Sqrt[x + 1]",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 956,
+  "kind": "series",
+  "input": "Exp[x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 957,
+  "kind": "series",
+  "input": "2*x + Sqrt[2]/2",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 958,
+  "kind": "series",
+  "input": "7*x*Cos[Sinh[1/2]]/3",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 959,
+  "kind": "series",
+  "input": "Sqrt[Sinh[1]/Sqrt[x + 1]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 960,
+  "kind": "series",
+  "input": "Cos[2]*Sqrt[x^2 + 1]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 961,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 962,
+  "kind": "series",
+  "input": "Cos[x]/Sinh[1]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 963,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 964,
+  "kind": "series",
+  "input": "Sqrt[Sqrt[Sqrt[x] + 1] + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 965,
+  "kind": "series",
+  "input": "Exp[x]*Sinh[3]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 966,
+  "kind": "series",
+  "input": "Exp[Sinh[x] + Sqrt[x + 1]]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 967,
+  "kind": "series",
+  "input": "Exp[1]*Sinh[x]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 968,
+  "kind": "series",
+  "input": "2*x*Exp[-Sin[x]]*Sqrt[x + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 969,
+  "kind": "series",
+  "input": "Sqrt[1 - 4*Sqrt[x + 1]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 970,
+  "kind": "series",
+  "input": "3*x^2*ArcTan[x]*Sin[1/3]/2",
+  "point": "Infinity",
+  "order": 2
+ },
+ {
+  "id": 971,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 972,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 973,
+  "kind": "series",
+  "input": "Cos[x^2]*Exp[-2]*Sqrt[x + 1]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 974,
+  "kind": "series",
+  "input": "x - ArcTan[1/2] + 2*x/(x + 3)",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 975,
+  "kind": "series",
+  "input": "2*(x - 2)/x - Sin[Sinh[1]]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 976,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 977,
+  "kind": "series",
+  "input": "Cos[2*x]*(x - 1/4)",
+  "point": "1",
+  "order": 2
+ },
+ {
+  "id": 978,
+  "kind": "series",
+  "input": "ArcTan[x]*(4*x/3 + Sinh[2])",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 979,
+  "kind": "series",
+  "input": "x^2*Cos[x] + Cos[3/2]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 980,
+  "kind": "series",
+  "input": "-Log[x^2 + 1]/3",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 981,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 982,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 983,
+  "kind": "series",
+  "input": "Log[x + 1/x + 1]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 984,
+  "kind": "series",
+  "input": "-Sin[ArcTan[x]]/4",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 985,
+  "kind": "series",
+  "input": "1/(2*x)",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 986,
+  "kind": "series",
+  "input": "Sqrt[Sqrt[2]/2 + 1]/Cos[x]",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 987,
+  "kind": "series",
+  "input": "x",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 988,
+  "kind": "series",
+  "input": "(x - Log[4/3])/Sin[Sin[x]]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 989,
+  "kind": "series",
+  "input": "-2*Sqrt[x + 3/2]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 990,
+  "kind": "series",
+  "input": "x + Sqrt[3]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 991,
+  "kind": "series",
+  "input": "Cos[1/2]*Cos[x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 992,
+  "kind": "series",
+  "input": "ArcTan[Sinh[x]/x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 993,
+  "kind": "series",
+  "input": "Log[x + 1]*Sin[x] + Sqrt[Sinh[x] + 1]",
+  "point": "1",
+  "order": 4
+ },
+ {
+  "id": 994,
+  "kind": "series",
+  "input": "1/Sin[x]",
+  "point": "0",
+  "order": 4
+ },
+ {
+  "id": 995,
+  "kind": "series",
+  "input": "ArcTan[Sqrt[x + 1]]^3",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 996,
+  "kind": "series",
+  "input": "x",
+  "point": "Infinity",
+  "order": 4
+ },
+ {
+  "id": 997,
+  "kind": "series",
+  "input": "(x + 1)^(3/2)",
+  "point": "0",
+  "order": 3
+ },
+ {
+  "id": 998,
+  "kind": "series",
+  "input": "-Sin[I*x]",
+  "point": "0",
+  "order": 2
+ },
+ {
+  "id": 999,
+  "kind": "series",
+  "input": "Exp[-2]*(ArcTan[1] - 2*x)/Sqrt[x + 1]",
+  "point": "1",
+  "order": 3
+ },
+ {
+  "id": 1000,
+  "kind": "limit",
+  "input": "Exp[2*x]*(x + 1)",
+  "point": "Infinity"
+ },
+ {
+  "id": 1001,
+  "kind": "limit",
+  "input": "x^3/ArcTan[x] + 2",
+  "point": "Infinity"
+ },
+ {
+  "id": 1002,
+  "kind": "limit",
+  "input": "x/Sinh[Log[x + 1]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1003,
+  "kind": "limit",
+  "input": "x*Cos[x + 1/3]",
+  "point": "0"
+ },
+ {
+  "id": 1004,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1005,
+  "kind": "limit",
+  "input": "(Sqrt[Exp[x] - 3*x] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1006,
+  "kind": "limit",
+  "input": "(Sinh[Exp[x]/3] - Sinh[1/3])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1007,
+  "kind": "limit",
+  "input": "13*Sqrt[x]/6",
+  "point": "0"
+ },
+ {
+  "id": 1008,
+  "kind": "limit",
+  "input": "x/Cos[2] + 1/3",
+  "point": "0"
+ },
+ {
+  "id": 1009,
+  "kind": "limit",
+  "input": "(Log[x + 1] + 1)^(1/4)",
+  "point": "Infinity"
+ },
+ {
+  "id": 1010,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1011,
+  "kind": "limit",
+  "input": "-Log[3*x + 1]*Sinh[2*x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1012,
+  "kind": "limit",
+  "input": "ArcTan[Log[x + 1]]/x",
+  "point": "0"
+ },
+ {
+  "id": 1013,
   "kind": "limit",
   "input": "x",
   "point": "Infinity"
  },
  {
-  "id": 133,
+  "id": 1014,
   "kind": "limit",
-  "input": "(ArcTan[x^2 + Exp[-1/4]] - ArcTan[Exp[-1/4]])/x^2",
+  "input": "Sqrt[Exp[x]/Cos[x] + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1015,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1016,
+  "kind": "limit",
+  "input": "(Sqrt[2*x + 1] - 1)/x^2",
   "point": "0"
  },
  {
-  "id": 134,
+  "id": 1017,
   "kind": "limit",
-  "input": "2*x + Cos[1/4]",
-  "point": "Infinity"
- },
- {
-  "id": 135,
-  "kind": "limit",
-  "input": "Sqrt[Cos[x + 3] + 1]",
-  "point": "Infinity"
- },
- {
-  "id": 136,
-  "kind": "limit",
-  "input": "Cos[2*Log[x + 1]]",
-  "point": "Infinity"
- },
- {
-  "id": 137,
-  "kind": "limit",
-  "input": "((Exp[x] - x/4)/(x + 13/4) - 4/13)/x",
+  "input": "(Sqrt[Sqrt[x + 1]/Cos[1/2] + 1] - Sqrt[1/Cos[1/2] + 1])/x",
   "point": "0"
  },
  {
-  "id": 138,
+  "id": 1018,
   "kind": "limit",
-  "input": "ArcTan[x^3/64]",
-  "point": "0"
- },
- {
-  "id": 139,
-  "kind": "limit",
-  "input": "Sqrt[Sin[Sqrt[x]]]",
+  "input": "-Sin[Sqrt[x]]",
   "point": "Infinity"
  },
  {
-  "id": 140,
+  "id": 1019,
   "kind": "limit",
-  "input": "(Sinh[3]/(Cos[1]*Sqrt[x + 1]) - Sinh[3]/Cos[1])/x",
-  "point": "0"
- },
- {
-  "id": 141,
-  "kind": "limit",
-  "input": "Cos[x*ArcTan[x]]",
+  "input": "Sin[x]*(1/2 - 1/(3*x))/3",
   "point": "Infinity"
  },
  {
-  "id": 142,
+  "id": 1020,
+  "kind": "limit",
+  "input": "-x*ArcTan[Cos[x]]/2",
+  "point": "0"
+ },
+ {
+  "id": 1021,
+  "kind": "limit",
+  "input": "x",
+  "point": "0"
+ },
+ {
+  "id": 1022,
+  "kind": "limit",
+  "input": "(Exp[Sqrt[x^2 + 1]] - Exp[1])/x",
+  "point": "0"
+ },
+ {
+  "id": 1023,
+  "kind": "limit",
+  "input": "Sinh[ArcTan[x]]",
+  "point": "0"
+ },
+ {
+  "id": 1024,
+  "kind": "limit",
+  "input": "Sin[Exp[x]] + Sin[3/(2*x)]",
+  "point": "0"
+ },
+ {
+  "id": 1025,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1026,
+  "kind": "limit",
+  "input": "Exp[x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1027,
+  "kind": "limit",
+  "input": "x",
+  "point": "0"
+ },
+ {
+  "id": 1028,
   "kind": "limit",
   "input": "(Exp[2*x] - 1)/x^2",
   "point": "0"
  },
  {
-  "id": 143,
+  "id": 1029,
   "kind": "limit",
-  "input": "1/x",
+  "input": "(Cos[Sqrt[x^3 + 1]] - Cos[1])/x",
   "point": "0"
  },
  {
-  "id": 144,
-  "kind": "limit",
-  "input": "Log[x + 1]",
-  "point": "Infinity"
- },
- {
-  "id": 145,
-  "kind": "limit",
-  "input": "x",
-  "point": "Infinity"
- },
- {
-  "id": 146,
-  "kind": "limit",
-  "input": "Sqrt[Sin[x]]",
-  "point": "0"
- },
- {
-  "id": 147,
-  "kind": "limit",
-  "input": "-x^2*Cos[x]",
-  "point": "0"
- },
- {
-  "id": 148,
-  "kind": "limit",
-  "input": "x",
-  "point": "Infinity"
- },
- {
-  "id": 149,
-  "kind": "limit",
-  "input": "Exp[x]",
-  "point": "0"
- },
- {
-  "id": 150,
-  "kind": "limit",
-  "input": "2*Sinh[1/3]/(x*Sin[Cos[x]])",
-  "point": "0"
- },
- {
-  "id": 151,
-  "kind": "limit",
-  "input": "Cos[1/2]*Sqrt[1 - 3*x]",
-  "point": "0"
- },
- {
-  "id": 152,
-  "kind": "limit",
-  "input": "(x^4 + Cos[x^2] - 1)/x",
-  "point": "0"
- },
- {
-  "id": 153,
-  "kind": "limit",
-  "input": "Exp[x - 2]/(x - Sin[2])",
-  "point": "Infinity"
- },
- {
-  "id": 154,
-  "kind": "limit",
-  "input": "Log[Cos[Sqrt[x]] + 1]",
-  "point": "Infinity"
- },
- {
-  "id": 155,
-  "kind": "limit",
-  "input": "(x + ArcTan[x]/x - 1)/x",
-  "point": "0"
- },
- {
-  "id": 156,
-  "kind": "limit",
-  "input": "(Sinh[Cos[x]*Sqrt[x + 1]] - Sinh[1])/x",
-  "point": "0"
- },
- {
-  "id": 157,
-  "kind": "limit",
-  "input": "1",
-  "point": "0"
- },
- {
-  "id": 158,
-  "kind": "limit",
-  "input": "1",
-  "point": "0"
- },
- {
-  "id": 159,
-  "kind": "limit",
-  "input": "1/x",
-  "point": "0"
- },
- {
-  "id": 160,
-  "kind": "limit",
-  "input": "3*x*Exp[x] + Sinh[Cos[2]]",
-  "point": "0"
- },
- {
-  "id": 161,
-  "kind": "limit",
-  "input": "x/ArcTan[2*x]",
-  "point": "Infinity"
- },
- {
-  "id": 162,
-  "kind": "limit",
-  "input": "x^2*Log[x + 2]",
-  "point": "0"
- },
- {
-  "id": 163,
-  "kind": "limit",
-  "input": "Sinh[2*x]*Sqrt[x + 1/2]",
-  "point": "0"
- },
- {
-  "id": 164,
-  "kind": "limit",
-  "input": "Cos[Sinh[3/4]]*Sin[x^2]",
-  "point": "Infinity"
- },
- {
-  "id": 165,
-  "kind": "limit",
-  "input": "(Exp[Cos[x] - 2] - Exp[-1])/x^2",
-  "point": "0"
- },
- {
-  "id": 166,
-  "kind": "limit",
-  "input": "((x - 1)/Sqrt[x + 1] + 1)/x^2",
-  "point": "0"
- },
- {
-  "id": 167,
-  "kind": "limit",
-  "input": "x",
-  "point": "Infinity"
- },
- {
-  "id": 168,
+  "id": 1030,
   "kind": "limit",
   "input": "(Cos[x] - 1)/x^2",
   "point": "0"
  },
  {
-  "id": 169,
+  "id": 1031,
   "kind": "limit",
-  "input": "1/(2*x)",
+  "input": "Sinh[2]*Sqrt[3*x + 1]",
   "point": "0"
  },
  {
-  "id": 170,
+  "id": 1032,
   "kind": "limit",
-  "input": "Sinh[Log[2*x + 1]]/x",
+  "input": "Log[2*x + 1]*Sin[Sinh[x]]/x",
   "point": "0"
  },
  {
-  "id": 171,
+  "id": 1033,
   "kind": "limit",
-  "input": "(4*x - Cos[1] + Cos[Sqrt[x + 1]])/x",
+  "input": "1",
   "point": "0"
  },
  {
-  "id": 172,
+  "id": 1034,
   "kind": "limit",
-  "input": "(Exp[x - Sinh[2]] - Exp[-Sinh[2]])/x",
-  "point": "0"
- },
- {
-  "id": 173,
-  "kind": "limit",
-  "input": "Exp[3/4] + Sqrt[x]",
-  "point": "0"
- },
- {
-  "id": 174,
-  "kind": "limit",
-  "input": "ArcTan[ArcTan[2]/x^2]",
+  "input": "x^2",
   "point": "Infinity"
  },
  {
-  "id": 175,
+  "id": 1035,
   "kind": "limit",
-  "input": "(Cos[x^3] - 1)/x",
+  "input": "-ArcTan[Sinh[x]]/(3*x*ArcTan[x])",
   "point": "0"
  },
  {
-  "id": 176,
+  "id": 1036,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1037,
+  "kind": "limit",
+  "input": "2*x^2 + Cos[Sinh[x]]",
+  "point": "0"
+ },
+ {
+  "id": 1038,
+  "kind": "limit",
+  "input": "Cos[Cos[x]*Sin[x]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1039,
+  "kind": "limit",
+  "input": "Sin[2*Sqrt[3]*Sinh[x]/3]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1040,
+  "kind": "limit",
+  "input": "2*x/3",
+  "point": "0"
+ },
+ {
+  "id": 1041,
+  "kind": "limit",
+  "input": "Exp[2*x - 1]",
+  "point": "0"
+ },
+ {
+  "id": 1042,
+  "kind": "limit",
+  "input": "x^2",
+  "point": "0"
+ },
+ {
+  "id": 1043,
+  "kind": "limit",
+  "input": "Log[2*x*Exp[1] + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1044,
+  "kind": "limit",
+  "input": "(3/4 - Sin[2])/x^6",
+  "point": "Infinity"
+ },
+ {
+  "id": 1045,
+  "kind": "limit",
+  "input": "Sin[x]/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1046,
+  "kind": "limit",
+  "input": "Log[3*x + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1047,
+  "kind": "limit",
+  "input": "Sin[x]/x",
+  "point": "0"
+ },
+ {
+  "id": 1048,
+  "kind": "limit",
+  "input": "Sqrt[x + 1]/Sin[Cos[3]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1049,
+  "kind": "limit",
+  "input": "(Sinh[Log[2]]*(Exp[x] + 1) - 2*Sinh[Log[2]])/x",
+  "point": "0"
+ },
+ {
+  "id": 1050,
   "kind": "limit",
   "input": "x",
   "point": "Infinity"
  },
  {
-  "id": 177,
+  "id": 1051,
   "kind": "limit",
-  "input": "1/Log[3*x + 1]",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1052,
+  "kind": "limit",
+  "input": "1/x",
   "point": "0"
  },
  {
-  "id": 178,
+  "id": 1053,
   "kind": "limit",
-  "input": "(Cos[1]*Cos[2*x] - Cos[1])/x",
+  "input": "Sqrt[2*x + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1054,
+  "kind": "limit",
+  "input": "1/x",
   "point": "0"
  },
  {
-  "id": 179,
+  "id": 1055,
   "kind": "limit",
-  "input": "ArcTan[Log[ArcTan[x] + 1]]/x^2",
+  "input": "4*ArcTan[Cos[x]]/x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1056,
+  "kind": "limit",
+  "input": "(Cos[x + 1] - Cos[1])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1057,
+  "kind": "limit",
+  "input": "Exp[-2]/Sqrt[x] - Sinh[4]",
+  "point": "0"
+ },
+ {
+  "id": 1058,
+  "kind": "limit",
+  "input": "(x/ArcTan[x] - 1)/x",
+  "point": "0"
+ },
+ {
+  "id": 1059,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1060,
+  "kind": "limit",
+  "input": "ArcTan[Exp[x]*Log[x + 1]]/x",
+  "point": "0"
+ },
+ {
+  "id": 1061,
+  "kind": "limit",
+  "input": "(Sqrt[2*x + 1] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1062,
+  "kind": "limit",
+  "input": "Cos[Cos[x]]/(x + 3/4)",
+  "point": "Infinity"
+ },
+ {
+  "id": 1063,
+  "kind": "limit",
+  "input": "-2/(3*x)",
+  "point": "0"
+ },
+ {
+  "id": 1064,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1065,
+  "kind": "limit",
+  "input": "(Exp[3*x + ArcTan[x]] - 1)/x",
+  "point": "0"
+ },
+ {
+  "id": 1066,
+  "kind": "limit",
+  "input": "-Sinh[Sinh[3]/x]",
+  "point": "0"
+ },
+ {
+  "id": 1067,
+  "kind": "limit",
+  "input": "Cos[x/3]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1068,
+  "kind": "limit",
+  "input": "(Sqrt[Cos[x] + 1] - Sqrt[2])/x",
+  "point": "0"
+ },
+ {
+  "id": 1069,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1070,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1071,
+  "kind": "limit",
+  "input": "Exp[-x/3]/Sin[I]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1072,
+  "kind": "limit",
+  "input": "Sqrt[1/x + 1/2]",
+  "point": "0"
+ },
+ {
+  "id": 1073,
+  "kind": "limit",
+  "input": "3*(x^2 + 3)/(4*Cos[x])",
+  "point": "Infinity"
+ },
+ {
+  "id": 1074,
+  "kind": "limit",
+  "input": "Sinh[x^3]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1075,
+  "kind": "limit",
+  "input": "Sin[Cos[2]]/(2*x)",
+  "point": "0"
+ },
+ {
+  "id": 1076,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1077,
+  "kind": "limit",
+  "input": "Sin[Log[x^3 + 1]]/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1078,
+  "kind": "limit",
+  "input": "Sqrt[x] + 3/4",
+  "point": "0"
+ },
+ {
+  "id": 1079,
+  "kind": "limit",
+  "input": "(Exp[2*x^2] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1080,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1081,
+  "kind": "limit",
+  "input": "Cos[x + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1082,
+  "kind": "limit",
+  "input": "ArcTan[Sqrt[x + 1]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1083,
+  "kind": "limit",
+  "input": "x + Log[Exp[-1/2] + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1084,
+  "kind": "limit",
+  "input": "(Exp[-3/2]*Sqrt[Log[4]]/(x + 2) - Exp[-3/2]*Sqrt[Log[4]]/2)/x",
+  "point": "0"
+ },
+ {
+  "id": 1085,
+  "kind": "limit",
+  "input": "Log[x + 1]/x",
+  "point": "0"
+ },
+ {
+  "id": 1086,
+  "kind": "limit",
+  "input": "Exp[Exp[Sin[x]]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1087,
+  "kind": "limit",
+  "input": "(Cos[x] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1088,
+  "kind": "limit",
+  "input": "(Sin[Sqrt[x + 1]] - x/16 - Sin[1])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1089,
+  "kind": "limit",
+  "input": "Sin[Log[x + 1]]/x",
+  "point": "0"
+ },
+ {
+  "id": 1090,
+  "kind": "limit",
+  "input": "ArcTan[Sin[x]/Log[5/2]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1091,
+  "kind": "limit",
+  "input": "Log[Sqrt[3] + 1]*Sqrt[Sinh[x] + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1092,
+  "kind": "limit",
+  "input": "x*Log[1 - ArcTan[1/4]]",
+  "point": "0"
+ },
+ {
+  "id": 1093,
+  "kind": "limit",
+  "input": "x^9",
+  "point": "0"
+ },
+ {
+  "id": 1094,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1095,
+  "kind": "limit",
+  "input": "Cos[Exp[3*x]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1096,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1097,
+  "kind": "limit",
+  "input": "8/(3*x^2)",
+  "point": "Infinity"
+ },
+ {
+  "id": 1098,
+  "kind": "limit",
+  "input": "1/x^3",
+  "point": "Infinity"
+ },
+ {
+  "id": 1099,
+  "kind": "limit",
+  "input": "x*ArcTan[1/2] + x",
+  "point": "0"
+ },
+ {
+  "id": 1100,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1101,
+  "kind": "limit",
+  "input": "-1/x^4",
+  "point": "Infinity"
+ },
+ {
+  "id": 1102,
+  "kind": "limit",
+  "input": "-2/Sqrt[x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1103,
+  "kind": "limit",
+  "input": "16/Cos[9/2]",
+  "point": "0"
+ },
+ {
+  "id": 1104,
+  "kind": "limit",
+  "input": "-ArcTan[x]/x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1105,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1106,
+  "kind": "limit",
+  "input": "Cos[x]^2",
+  "point": "Infinity"
+ },
+ {
+  "id": 1107,
+  "kind": "limit",
+  "input": "x",
+  "point": "0"
+ },
+ {
+  "id": 1108,
+  "kind": "limit",
+  "input": "-ArcTan[2/x]",
+  "point": "0"
+ },
+ {
+  "id": 1109,
+  "kind": "limit",
+  "input": "Sin[Sqrt[x + 1]]",
+  "point": "0"
+ },
+ {
+  "id": 1110,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1111,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1112,
+  "kind": "limit",
+  "input": "-1/(2*(x + 1))",
+  "point": "0"
+ },
+ {
+  "id": 1113,
+  "kind": "limit",
+  "input": "1/(x^2 + Exp[-1/3])",
+  "point": "Infinity"
+ },
+ {
+  "id": 1114,
+  "kind": "limit",
+  "input": "(x - 1)^2",
+  "point": "0"
+ },
+ {
+  "id": 1115,
+  "kind": "limit",
+  "input": "Cos[Exp[x]] + 2/x",
+  "point": "0"
+ },
+ {
+  "id": 1116,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1117,
+  "kind": "limit",
+  "input": "Cos[2]*(Exp[x] - x)/x",
+  "point": "0"
+ },
+ {
+  "id": 1118,
+  "kind": "limit",
+  "input": "(Sqrt[Log[x + 2]] - Sqrt[Log[2]])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1119,
+  "kind": "limit",
+  "input": "Sin[x]/(Cos[1]*Sqrt[x + 1])",
+  "point": "Infinity"
+ },
+ {
+  "id": 1120,
+  "kind": "limit",
+  "input": "Exp[x]/x + 1/2",
+  "point": "Infinity"
+ },
+ {
+  "id": 1121,
+  "kind": "limit",
+  "input": "3*x/4 + Exp[x] + 21/16",
+  "point": "Infinity"
+ },
+ {
+  "id": 1122,
+  "kind": "limit",
+  "input": "x",
+  "point": "0"
+ },
+ {
+  "id": 1123,
+  "kind": "limit",
+  "input": "(Sin[Sinh[Cos[x]]] - Sin[Sinh[1]])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1124,
+  "kind": "limit",
+  "input": "(ArcTan[Sqrt[x + 4]] - ArcTan[2])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1125,
+  "kind": "limit",
+  "input": "(1/(Sin[2] + Sqrt[x + 1]) - 1/(Sin[2] + 1))/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1126,
+  "kind": "limit",
+  "input": "Log[Sqrt[x + 1] + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1127,
+  "kind": "limit",
+  "input": "(Sinh[Sqrt[1 - 2*x]] - Sinh[1])/x",
+  "point": "0"
+ },
+ {
+  "id": 1128,
+  "kind": "limit",
+  "input": "-ArcTan[x/2]*Sinh[Sinh[x]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1129,
+  "kind": "limit",
+  "input": "(Cos[Sin[Cos[x]]] - Cos[Sin[1]])/x",
+  "point": "0"
+ },
+ {
+  "id": 1130,
+  "kind": "limit",
+  "input": "Sqrt[x + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1131,
+  "kind": "limit",
+  "input": "Log[x + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1132,
+  "kind": "limit",
+  "input": "Cos[x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1133,
+  "kind": "limit",
+  "input": "ArcTan[3*Sinh[x]/2]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1134,
+  "kind": "limit",
+  "input": "Sqrt[ArcTan[x]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1135,
+  "kind": "limit",
+  "input": "16/x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1136,
+  "kind": "limit",
+  "input": "Sqrt[Sqrt[x + 1] + 1] - 4*x",
+  "point": "0"
+ },
+ {
+  "id": 1137,
+  "kind": "limit",
+  "input": "Cos[x + 1]/Cos[1/4]",
+  "point": "0"
+ },
+ {
+  "id": 1138,
+  "kind": "limit",
+  "input": "Sqrt[ArcTan[x]]/(x*Sinh[x - 1/2])",
+  "point": "0"
+ },
+ {
+  "id": 1139,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1140,
+  "kind": "limit",
+  "input": "Cos[Sqrt[x + 3/2]]",
+  "point": "0"
+ },
+ {
+  "id": 1141,
+  "kind": "limit",
+  "input": "ArcTan[x]/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1142,
+  "kind": "limit",
+  "input": "Sqrt[ArcTan[Sqrt[x + 1]] + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1143,
+  "kind": "limit",
+  "input": "x*(x + 1)^2",
+  "point": "Infinity"
+ },
+ {
+  "id": 1144,
+  "kind": "limit",
+  "input": "Cos[2*x + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1145,
+  "kind": "limit",
+  "input": "(ArcTan[x] + Sinh[x])/Log[5/2]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1146,
+  "kind": "limit",
+  "input": "(Exp[x^2 + x + 3/2] - Exp[3/2])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1147,
+  "kind": "limit",
+  "input": "ArcTan[x]/2",
+  "point": "0"
+ },
+ {
+  "id": 1148,
+  "kind": "limit",
+  "input": "2*Sqrt[7]*Cos[1]*Cos[x/2]/7",
+  "point": "Infinity"
+ },
+ {
+  "id": 1149,
+  "kind": "limit",
+  "input": "(1/(x + Sqrt[x + 1] + 2) - 1/3)/x",
+  "point": "0"
+ },
+ {
+  "id": 1150,
+  "kind": "limit",
+  "input": "(ArcTan[x/3] + Sin[x])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1151,
+  "kind": "limit",
+  "input": "x",
+  "point": "0"
+ },
+ {
+  "id": 1152,
+  "kind": "limit",
+  "input": "Sin[x] - Sinh[1] - 1/4",
+  "point": "Infinity"
+ },
+ {
+  "id": 1153,
+  "kind": "limit",
+  "input": "x",
+  "point": "0"
+ },
+ {
+  "id": 1154,
+  "kind": "limit",
+  "input": "Sin[1/Sqrt[x]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1155,
+  "kind": "limit",
+  "input": "1/ArcTan[x]^2",
+  "point": "Infinity"
+ },
+ {
+  "id": 1156,
+  "kind": "limit",
+  "input": "Exp[3*x]",
+  "point": "0"
+ },
+ {
+  "id": 1157,
+  "kind": "limit",
+  "input": "Sqrt[ArcTan[x] + 4]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1158,
+  "kind": "limit",
+  "input": "Exp[Sinh[1]*(x + 2)]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1159,
+  "kind": "limit",
+  "input": "Sqrt[1 - Sqrt[x + 1]]/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1160,
+  "kind": "limit",
+  "input": "Sin[x^2]^2",
+  "point": "Infinity"
+ },
+ {
+  "id": 1161,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1162,
+  "kind": "limit",
+  "input": "Exp[1]/Sqrt[x + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1163,
+  "kind": "limit",
+  "input": "x*Sin[Cos[1/4]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1164,
+  "kind": "limit",
+  "input": "((x + Cos[x])^3 - 1)/x",
+  "point": "0"
+ },
+ {
+  "id": 1165,
+  "kind": "limit",
+  "input": "(Cos[x^2] - 1)/x",
+  "point": "0"
+ },
+ {
+  "id": 1166,
+  "kind": "limit",
+  "input": "(Sinh[Sqrt[Sinh[x] + 1]] - Sinh[1])/x",
+  "point": "0"
+ },
+ {
+  "id": 1167,
+  "kind": "limit",
+  "input": "-Sin[3*x*Sqrt[x + 1]]",
+  "point": "0"
+ },
+ {
+  "id": 1168,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1169,
+  "kind": "limit",
+  "input": "Sqrt[x^2]/2",
+  "point": "0"
+ },
+ {
+  "id": 1170,
+  "kind": "limit",
+  "input": "ArcTan[x]/ArcTan[3/4]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1171,
+  "kind": "limit",
+  "input": "(x + Sqrt[Sinh[x]])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1172,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1173,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1174,
+  "kind": "limit",
+  "input": "-1",
+  "point": "0"
+ },
+ {
+  "id": 1175,
+  "kind": "limit",
+  "input": "(1/(x - 1/3) + 3)/x",
+  "point": "0"
+ },
+ {
+  "id": 1176,
+  "kind": "limit",
+  "input": "(Sinh[Sqrt[4*x/3 + 1]] - Sinh[1])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1177,
+  "kind": "limit",
+  "input": "-Sinh[x]/(4*x)",
+  "point": "0"
+ },
+ {
+  "id": 1178,
+  "kind": "limit",
+  "input": "ArcTan[x]^3*Sin[Exp[-1]]/x",
+  "point": "0"
+ },
+ {
+  "id": 1179,
+  "kind": "limit",
+  "input": "x",
+  "point": "0"
+ },
+ {
+  "id": 1180,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1181,
+  "kind": "limit",
+  "input": "(ArcTan[(x - 1)^2] - ArcTan[1])/x",
+  "point": "0"
+ },
+ {
+  "id": 1182,
+  "kind": "limit",
+  "input": "Cos[ArcTan[x]]*Sin[x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1183,
+  "kind": "limit",
+  "input": "5/(12*Sqrt[x + 1])",
+  "point": "Infinity"
+ },
+ {
+  "id": 1184,
+  "kind": "limit",
+  "input": "Exp[(x - 1)/Log[x + 1]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1185,
+  "kind": "limit",
+  "input": "Exp[2*x]/x^2",
+  "point": "Infinity"
+ },
+ {
+  "id": 1186,
+  "kind": "limit",
+  "input": "Cos[x - 1/2]*(x + Cos[x])",
+  "point": "0"
+ },
+ {
+  "id": 1187,
+  "kind": "limit",
+  "input": "(Exp[x^4] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1188,
+  "kind": "limit",
+  "input": "5*Exp[1/3]*Sinh[ArcTan[x]]/(2*x)",
+  "point": "0"
+ },
+ {
+  "id": 1189,
+  "kind": "limit",
+  "input": "Sqrt[2]*Sqrt[Sin[x]]/3",
+  "point": "Infinity"
+ },
+ {
+  "id": 1190,
+  "kind": "limit",
+  "input": "(Sqrt[Log[Cos[x] + 1] + 1] - Sqrt[Log[2] + 1])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1191,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1192,
+  "kind": "limit",
+  "input": "x^2*(Log[x + 1] - Sinh[2])/ArcTan[2]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1193,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1194,
+  "kind": "limit",
+  "input": "(ArcTan[x + 1] - ArcTan[1])/x",
+  "point": "0"
+ },
+ {
+  "id": 1195,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1196,
+  "kind": "limit",
+  "input": "Sin[x^3] - 1/4",
+  "point": "0"
+ },
+ {
+  "id": 1197,
+  "kind": "limit",
+  "input": "1/Log[x + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1198,
+  "kind": "limit",
+  "input": "Sqrt[Log[x + 1] + 1]/x",
+  "point": "0"
+ },
+ {
+  "id": 1199,
+  "kind": "limit",
+  "input": "Sin[11*x/4]/x",
+  "point": "0"
+ },
+ {
+  "id": 1200,
+  "kind": "limit",
+  "input": "(Log[1 - ArcTan[1/2]*(x - 1/3)] - Log[ArcTan[1/2]/3 + 1])/x",
+  "point": "0"
+ },
+ {
+  "id": 1201,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1202,
+  "kind": "limit",
+  "input": "Cos[x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1203,
+  "kind": "limit",
+  "input": "(ArcTan[8] + ArcTan[3*x - 8])/x",
+  "point": "0"
+ },
+ {
+  "id": 1204,
+  "kind": "limit",
+  "input": "(Cos[Sqrt[Sinh[x]]] - 1)/x",
+  "point": "0"
+ },
+ {
+  "id": 1205,
+  "kind": "limit",
+  "input": "(Sqrt[Sinh[x + 3] + 1] - Sqrt[Sinh[3] + 1])/x",
+  "point": "0"
+ },
+ {
+  "id": 1206,
+  "kind": "limit",
+  "input": "Exp[Cos[3*x]]",
+  "point": "0"
+ },
+ {
+  "id": 1207,
+  "kind": "limit",
+  "input": "Sqrt[x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1208,
+  "kind": "limit",
+  "input": "(ArcTan[Exp[x + 1/4]] - ArcTan[Exp[1/4]])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1209,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1210,
+  "kind": "limit",
+  "input": "Sqrt[1 - 2*x/3]",
+  "point": "0"
+ },
+ {
+  "id": 1211,
+  "kind": "limit",
+  "input": "1/(x - Sinh[1])",
+  "point": "Infinity"
+ },
+ {
+  "id": 1212,
+  "kind": "limit",
+  "input": "Exp[Cos[x]*Exp[3]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1213,
+  "kind": "limit",
+  "input": "(Exp[-x/3]/Sqrt[x^2 + 1] - 1)/x",
+  "point": "0"
+ },
+ {
+  "id": 1214,
+  "kind": "limit",
+  "input": "Log[x + 1]/Sqrt[Cos[x] + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1215,
+  "kind": "limit",
+  "input": "Sinh[x] + 3/x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1216,
+  "kind": "limit",
+  "input": "x^4 + Log[1/x + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1217,
+  "kind": "limit",
+  "input": "1/Sqrt[x]",
+  "point": "0"
+ },
+ {
+  "id": 1218,
+  "kind": "limit",
+  "input": "ArcTan[x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1219,
+  "kind": "limit",
+  "input": "x^2*Sin[Sqrt[x]]/(x - 1/2)",
+  "point": "0"
+ },
+ {
+  "id": 1220,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1221,
+  "kind": "limit",
+  "input": "(ArcTan[1/Sqrt[x + 1]] - ArcTan[1])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1222,
+  "kind": "limit",
+  "input": "(ArcTan[x]*Sin[x] + ArcTan[x])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1223,
+  "kind": "limit",
+  "input": "Sin[1] + Sqrt[x + 1] + 2",
+  "point": "0"
+ },
+ {
+  "id": 1224,
+  "kind": "limit",
+  "input": "3/(4*(Sinh[2] + Sqrt[x + 1]))",
+  "point": "Infinity"
+ },
+ {
+  "id": 1225,
+  "kind": "limit",
+  "input": "x^3",
+  "point": "Infinity"
+ },
+ {
+  "id": 1226,
+  "kind": "limit",
+  "input": "ArcTan[x - 1] + 1/3",
+  "point": "0"
+ },
+ {
+  "id": 1227,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1228,
+  "kind": "limit",
+  "input": "Sqrt[ArcTan[x]]*Sinh[x^2]",
+  "point": "0"
+ },
+ {
+  "id": 1229,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1230,
+  "kind": "limit",
+  "input": "Log[x + 1] + 1",
+  "point": "Infinity"
+ },
+ {
+  "id": 1231,
+  "kind": "limit",
+  "input": "x + Cos[2] + Exp[-x/2]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1232,
+  "kind": "limit",
+  "input": "Log[x*Log[x + 1] + 1]/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1233,
+  "kind": "limit",
+  "input": "(ArcTan[1/2] + ArcTan[1/(x - 2)])/x",
+  "point": "0"
+ },
+ {
+  "id": 1234,
+  "kind": "limit",
+  "input": "(Sqrt[x + 6] - Sqrt[2]*Sqrt[3])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1235,
+  "kind": "limit",
+  "input": "Cos[x^2]",
+  "point": "0"
+ },
+ {
+  "id": 1236,
+  "kind": "limit",
+  "input": "27*Sinh[x]^3/(64*x^2)",
+  "point": "0"
+ },
+ {
+  "id": 1237,
+  "kind": "limit",
+  "input": "-ArcTan[Sqrt[x + 1]]",
+  "point": "0"
+ },
+ {
+  "id": 1238,
+  "kind": "limit",
+  "input": "-Log[x + 1]^3/64",
+  "point": "Infinity"
+ },
+ {
+  "id": 1239,
+  "kind": "limit",
+  "input": "ArcTan[ArcTan[x] + Sin[1/4]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1240,
+  "kind": "limit",
+  "input": "2*Cos[4]/(x - 2)",
+  "point": "0"
+ },
+ {
+  "id": 1241,
+  "kind": "limit",
+  "input": "x*Sin[x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1242,
+  "kind": "limit",
+  "input": "Exp[x]",
+  "point": "0"
+ },
+ {
+  "id": 1243,
+  "kind": "limit",
+  "input": "Log[4*x + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1244,
+  "kind": "limit",
+  "input": "Sqrt[ArcTan[2*x]]/x",
+  "point": "0"
+ },
+ {
+  "id": 1245,
+  "kind": "limit",
+  "input": "-Sinh[Log[x + 1]/Sinh[1/4]]/x",
+  "point": "0"
+ },
+ {
+  "id": 1246,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1247,
+  "kind": "limit",
+  "input": "Sin[x]/x",
+  "point": "0"
+ },
+ {
+  "id": 1248,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1249,
+  "kind": "limit",
+  "input": "(Cos[x]*Exp[-1]*(Cos[3/4] + 3) - Cos[3/4]*Exp[-1] - 3*Exp[-1])/x",
+  "point": "0"
+ },
+ {
+  "id": 1250,
+  "kind": "limit",
+  "input": "Cos[2*x + Cos[1/2]]",
+  "point": "0"
+ },
+ {
+  "id": 1251,
+  "kind": "limit",
+  "input": "ArcTan[2*x + Sin[x]]/x",
+  "point": "0"
+ },
+ {
+  "id": 1252,
+  "kind": "limit",
+  "input": "ArcTan[x]^3*(Sqrt[x] + 1)",
+  "point": "Infinity"
+ },
+ {
+  "id": 1253,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1254,
+  "kind": "limit",
+  "input": "x - 1/4",
+  "point": "0"
+ },
+ {
+  "id": 1255,
+  "kind": "limit",
+  "input": "(Sqrt[x^2/3 + 1] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1256,
+  "kind": "limit",
+  "input": "x*(ArcTan[3/2] + 1/4)",
+  "point": "0"
+ },
+ {
+  "id": 1257,
+  "kind": "limit",
+  "input": "1/(2*x^2)",
+  "point": "0"
+ },
+ {
+  "id": 1258,
+  "kind": "limit",
+  "input": "Log[x + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1259,
+  "kind": "limit",
+  "input": "Sinh[x]/x",
+  "point": "0"
+ },
+ {
+  "id": 1260,
+  "kind": "limit",
+  "input": "3*Log[x + 1]/(4*x)",
+  "point": "0"
+ },
+ {
+  "id": 1261,
+  "kind": "limit",
+  "input": "(ArcTan[Cos[x^2]] - ArcTan[1])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1262,
+  "kind": "limit",
+  "input": "Sin[6] + Sinh[x] + 3/4",
+  "point": "0"
+ },
+ {
+  "id": 1263,
+  "kind": "limit",
+  "input": "3*Cos[x]*Sin[x]/(2*x^2)",
+  "point": "0"
+ },
+ {
+  "id": 1264,
+  "kind": "limit",
+  "input": "Sqrt[2*x + 5/3]",
+  "point": "0"
+ },
+ {
+  "id": 1265,
+  "kind": "limit",
+  "input": "Sinh[Log[x - 1]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1266,
+  "kind": "limit",
+  "input": "ArcTan[x]*Log[x + 1]*Log[Sin[x] + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1267,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1268,
+  "kind": "limit",
+  "input": "(1/Cos[2*x] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1269,
+  "kind": "limit",
+  "input": "Sin[x]*(x + Log[x + 1])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1270,
+  "kind": "limit",
+  "input": "Sqrt[x^4 + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1271,
+  "kind": "limit",
+  "input": "x*Sqrt[1 - x/4]/Sin[1/4]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1272,
+  "kind": "limit",
+  "input": "Log[x + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1273,
+  "kind": "limit",
+  "input": "(2*Sinh[2] + Sinh[2]/(2*(x - 1/4)))/x",
+  "point": "0"
+ },
+ {
+  "id": 1274,
+  "kind": "limit",
+  "input": "(ArcTan[Sinh[2]] + ArcTan[Sinh[x - 2]])/x",
+  "point": "0"
+ },
+ {
+  "id": 1275,
+  "kind": "limit",
+  "input": "-3*Sqrt[x + 1]/Sin[Sin[3/4]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1276,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1277,
+  "kind": "limit",
+  "input": "x",
+  "point": "0"
+ },
+ {
+  "id": 1278,
+  "kind": "limit",
+  "input": "(ArcTan[Sqrt[x^2 + 1]] - ArcTan[1])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1279,
+  "kind": "limit",
+  "input": "Sinh[Sinh[2*x]]",
+  "point": "0"
+ },
+ {
+  "id": 1280,
+  "kind": "limit",
+  "input": "Sqrt[x^2 + Sqrt[2]/2 + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1281,
+  "kind": "limit",
+  "input": "Sin[Exp[x^2]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1282,
+  "kind": "limit",
+  "input": "Log[x^2 + 1]/x",
+  "point": "0"
+ },
+ {
+  "id": 1283,
+  "kind": "limit",
+  "input": "Exp[-x]*(x + 2)/Log[Sinh[x] + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1284,
+  "kind": "limit",
+  "input": "3*x*(Sinh[x] - 1)/4",
+  "point": "0"
+ },
+ {
+  "id": 1285,
+  "kind": "limit",
+  "input": "ArcTan[ArcTan[x]/2]/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1286,
+  "kind": "limit",
+  "input": "Sinh[ArcTan[x^2]]",
+  "point": "0"
+ },
+ {
+  "id": 1287,
+  "kind": "limit",
+  "input": "x",
+  "point": "0"
+ },
+ {
+  "id": 1288,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1289,
+  "kind": "limit",
+  "input": "Cos[1/(2*x)]^2",
+  "point": "0"
+ },
+ {
+  "id": 1290,
+  "kind": "limit",
+  "input": "Sqrt[2*x + Cos[1]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1291,
+  "kind": "limit",
+  "input": "x/4",
+  "point": "0"
+ },
+ {
+  "id": 1292,
+  "kind": "limit",
+  "input": "ArcTan[x + 3/2] + Exp[x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1293,
+  "kind": "limit",
+  "input": "(3*x - 2)^2",
+  "point": "Infinity"
+ },
+ {
+  "id": 1294,
+  "kind": "limit",
+  "input": "Log[4]/Cos[Log[-1]]",
+  "point": "0"
+ },
+ {
+  "id": 1295,
+  "kind": "limit",
+  "input": "Cos[Cos[1]]/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1296,
+  "kind": "limit",
+  "input": "(ArcTan[1/Sqrt[x + 1]] - ArcTan[1])/x",
+  "point": "0"
+ },
+ {
+  "id": 1297,
+  "kind": "limit",
+  "input": "(ArcTan[Cos[Sin[x]]] - ArcTan[1])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1298,
+  "kind": "limit",
+  "input": "Cos[ArcTan[x]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1299,
+  "kind": "limit",
+  "input": "Sqrt[x + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1300,
+  "kind": "limit",
+  "input": "-Sin[2*Exp[2]/x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1301,
+  "kind": "limit",
+  "input": "x^2",
+  "point": "0"
+ },
+ {
+  "id": 1302,
+  "kind": "limit",
+  "input": "Log[Log[Cos[x] + 1] + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1303,
+  "kind": "limit",
+  "input": "(Sinh[Sqrt[1 - x/3]] - Sinh[1])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1304,
+  "kind": "limit",
+  "input": "Sqrt[3]*x/3",
+  "point": "0"
+ },
+ {
+  "id": 1305,
+  "kind": "limit",
+  "input": "Cos[1/x]",
+  "point": "0"
+ },
+ {
+  "id": 1306,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1307,
+  "kind": "limit",
+  "input": "Exp[-Exp[x]/2]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1308,
+  "kind": "limit",
+  "input": "ArcTan[x^3]/x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1309,
+  "kind": "limit",
+  "input": "Exp[Cos[x]]/4",
+  "point": "Infinity"
+ },
+ {
+  "id": 1310,
+  "kind": "limit",
+  "input": "(1/(Cos[3/4] + Log[x + 1]) - 1/Cos[3/4])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1311,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1312,
+  "kind": "limit",
+  "input": "Sin[ArcTan[x]/Log[5/4]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1313,
+  "kind": "limit",
+  "input": "Sqrt[Cos[x/3] + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1314,
+  "kind": "limit",
+  "input": "(x + Sin[x])/x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1315,
+  "kind": "limit",
+  "input": "ArcTan[3]/Sinh[Sin[x]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1316,
+  "kind": "limit",
+  "input": "Cos[Sqrt[x^3]]",
+  "point": "0"
+ },
+ {
+  "id": 1317,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1318,
+  "kind": "limit",
+  "input": "Log[2*x + 1]*Log[Cos[2] + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1319,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1320,
+  "kind": "limit",
+  "input": "Cos[x^2 + 2]",
+  "point": "0"
+ },
+ {
+  "id": 1321,
+  "kind": "limit",
+  "input": "-Sinh[x/(4*(x - 1))]/x",
+  "point": "0"
+ },
+ {
+  "id": 1322,
+  "kind": "limit",
+  "input": "Exp[Sqrt[3]/2]*Sqrt[x + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1323,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1324,
+  "kind": "limit",
+  "input": "Sqrt[x + 1]/9",
+  "point": "Infinity"
+ },
+ {
+  "id": 1325,
+  "kind": "limit",
+  "input": "Exp[1/x^3]",
+  "point": "0"
+ },
+ {
+  "id": 1326,
+  "kind": "limit",
+  "input": "-Sin[Sin[2]/(x + 2)]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1327,
+  "kind": "limit",
+  "input": "(Cos[x] - x/2 - 1)/x",
+  "point": "0"
+ },
+ {
+  "id": 1328,
+  "kind": "limit",
+  "input": "(Exp[-x]*(x^2 + 1) - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1329,
+  "kind": "limit",
+  "input": "Log[x*Log[4] + 1]/x",
+  "point": "0"
+ },
+ {
+  "id": 1330,
+  "kind": "limit",
+  "input": "-Sin[3*Sqrt[x]]",
+  "point": "0"
+ },
+ {
+  "id": 1331,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1332,
+  "kind": "limit",
+  "input": "(Log[(x + 1)^(3/2) + 1] - Log[2])/x",
+  "point": "0"
+ },
+ {
+  "id": 1333,
+  "kind": "limit",
+  "input": "ArcTan[x^3*Cos[1]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1334,
+  "kind": "limit",
+  "input": "x + 1",
+  "point": "0"
+ },
+ {
+  "id": 1335,
+  "kind": "limit",
+  "input": "Exp[x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1336,
+  "kind": "limit",
+  "input": "(Exp[2*x] + Sinh[x] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1337,
+  "kind": "limit",
+  "input": "1/Sin[x^3]",
+  "point": "0"
+ },
+ {
+  "id": 1338,
+  "kind": "limit",
+  "input": "Exp[-4*x] - 4/x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1339,
+  "kind": "limit",
+  "input": "Sinh[x]^9/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1340,
+  "kind": "limit",
+  "input": "((Cos[1/2] + Sqrt[x + 1])/Cos[x] - Cos[1/2] - 1)/x",
+  "point": "0"
+ },
+ {
+  "id": 1341,
+  "kind": "limit",
+  "input": "Sqrt[x + 1] + 1",
+  "point": "Infinity"
+ },
+ {
+  "id": 1342,
+  "kind": "limit",
+  "input": "Sinh[x]/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1343,
+  "kind": "limit",
+  "input": "Cos[Cos[1/2]*Sqrt[x + 1]]",
+  "point": "0"
+ },
+ {
+  "id": 1344,
+  "kind": "limit",
+  "input": "x^2 + Cos[Sin[1]] - 1/3",
+  "point": "Infinity"
+ },
+ {
+  "id": 1345,
+  "kind": "limit",
+  "input": "(Sin[Sinh[Exp[x]]] - Sin[Sinh[1]])/x",
+  "point": "0"
+ },
+ {
+  "id": 1346,
+  "kind": "limit",
+  "input": "Cos[Cos[x]]*Exp[3/2]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1347,
+  "kind": "limit",
+  "input": "Sin[Sin[2*x]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1348,
+  "kind": "limit",
+  "input": "ArcTan[Exp[x]]*Sin[Sin[x]]/x",
+  "point": "0"
+ },
+ {
+  "id": 1349,
+  "kind": "limit",
+  "input": "x*(Log[2] + Sinh[x])",
+  "point": "Infinity"
+ },
+ {
+  "id": 1350,
+  "kind": "limit",
+  "input": "Log[x + 1] - 2",
+  "point": "Infinity"
+ },
+ {
+  "id": 1351,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1352,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1353,
+  "kind": "limit",
+  "input": "Sin[ArcTan[x]]/x",
+  "point": "0"
+ },
+ {
+  "id": 1354,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1355,
+  "kind": "limit",
+  "input": "x + Log[Log[x + 1] + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1356,
+  "kind": "limit",
+  "input": "ArcTan[2*x]^2",
+  "point": "Infinity"
+ },
+ {
+  "id": 1357,
+  "kind": "limit",
+  "input": "Sinh[Sqrt[x]]/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1358,
+  "kind": "limit",
+  "input": "1/Sqrt[x + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1359,
+  "kind": "limit",
+  "input": "Log[2]/x",
+  "point": "0"
+ },
+ {
+  "id": 1360,
+  "kind": "limit",
+  "input": "Exp[3*Sinh[x]]",
+  "point": "0"
+ },
+ {
+  "id": 1361,
+  "kind": "limit",
+  "input": "-3*Sinh[x]/(2*x)",
+  "point": "0"
+ },
+ {
+  "id": 1362,
+  "kind": "limit",
+  "input": "(Sqrt[3]/2 + Sqrt[x + 1])/x",
+  "point": "0"
+ },
+ {
+  "id": 1363,
+  "kind": "limit",
+  "input": "1/Sqrt[Sqrt[x + 1] + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1364,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1365,
+  "kind": "limit",
+  "input": "Sqrt[Sin[3/x] + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1366,
+  "kind": "limit",
+  "input": "(1/x - 7/12)/Sin[1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1367,
+  "kind": "limit",
+  "input": "-1/x",
+  "point": "0"
+ },
+ {
+  "id": 1368,
+  "kind": "limit",
+  "input": "1/(x^2*ArcTan[x])",
+  "point": "0"
+ },
+ {
+  "id": 1369,
+  "kind": "limit",
+  "input": "Cos[x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1370,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1371,
+  "kind": "limit",
+  "input": "ArcTan[x]*Log[2]/x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1372,
+  "kind": "limit",
+  "input": "Sinh[2]*Sqrt[x + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1373,
+  "kind": "limit",
+  "input": "x + Cos[2*x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1374,
+  "kind": "limit",
+  "input": "1/(x*Sqrt[Sin[x] + 1])",
+  "point": "0"
+ },
+ {
+  "id": 1375,
+  "kind": "limit",
+  "input": "1/ArcTan[x]^3",
+  "point": "Infinity"
+ },
+ {
+  "id": 1376,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1377,
+  "kind": "limit",
+  "input": "(Sinh[x - ArcTan[2] + 1/4] + Sinh[ArcTan[2] - 1/4])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1378,
+  "kind": "limit",
+  "input": "Sinh[(x - 1)/Sinh[x]]",
+  "point": "0"
+ },
+ {
+  "id": 1379,
+  "kind": "limit",
+  "input": "Sin[27*Sqrt[x + 1]/8]",
+  "point": "0"
+ },
+ {
+  "id": 1380,
+  "kind": "limit",
+  "input": "2",
+  "point": "0"
+ },
+ {
+  "id": 1381,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1382,
+  "kind": "limit",
+  "input": "4*Sin[x]*(x + 1)/(3*x^2)",
+  "point": "0"
+ },
+ {
+  "id": 1383,
+  "kind": "limit",
+  "input": "Log[Sqrt[x^3 + 1] + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1384,
+  "kind": "limit",
+  "input": "Sqrt[1/(x + 1/4) + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1385,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1386,
+  "kind": "limit",
+  "input": "x + Cos[4]",
+  "point": "0"
+ },
+ {
+  "id": 1387,
+  "kind": "limit",
+  "input": "Exp[1]/(Exp[x] - 3)",
+  "point": "Infinity"
+ },
+ {
+  "id": 1388,
+  "kind": "limit",
+  "input": "(Sin[x]/27 + Sqrt[x + 1] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1389,
+  "kind": "limit",
+  "input": "-2/x",
+  "point": "0"
+ },
+ {
+  "id": 1390,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1391,
+  "kind": "limit",
+  "input": "Exp[Cos[3]*Log[x + 1]]",
+  "point": "0"
+ },
+ {
+  "id": 1392,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1393,
+  "kind": "limit",
+  "input": "Sin[Sinh[Log[x + 1]]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1394,
+  "kind": "limit",
+  "input": "x^2",
+  "point": "0"
+ },
+ {
+  "id": 1395,
+  "kind": "limit",
+  "input": "ArcTan[1/x]/(2*x + Cos[x])",
+  "point": "0"
+ },
+ {
+  "id": 1396,
+  "kind": "limit",
+  "input": "Sqrt[Sqrt[2*x + 1] + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1397,
+  "kind": "limit",
+  "input": "(x + Sin[x])*Sqrt[2*x + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1398,
+  "kind": "limit",
+  "input": "Exp[x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1399,
+  "kind": "limit",
+  "input": "ArcTan[ArcTan[Sinh[x]]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1400,
+  "kind": "limit",
+  "input": "(Cos[1/3]*Exp[x] - Cos[1/3])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1401,
+  "kind": "limit",
+  "input": "3*Cos[2]*(x + 1)",
+  "point": "0"
+ },
+ {
+  "id": 1402,
+  "kind": "limit",
+  "input": "(4*Cos[x] - 4)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1403,
+  "kind": "limit",
+  "input": "Exp[x - 1]*Sin[Sin[x]]",
+  "point": "0"
+ },
+ {
+  "id": 1404,
+  "kind": "limit",
+  "input": "(Cos[x + 1/4] - Cos[1/4])/x",
+  "point": "0"
+ },
+ {
+  "id": 1405,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1406,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1407,
+  "kind": "limit",
+  "input": "1/(2*x - 1/2)",
+  "point": "Infinity"
+ },
+ {
+  "id": 1408,
+  "kind": "limit",
+  "input": "(Exp[x] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1409,
+  "kind": "limit",
+  "input": "Log[Log[x + 1] + 1]/x",
+  "point": "0"
+ },
+ {
+  "id": 1410,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1411,
+  "kind": "limit",
+  "input": "Sin[x]*(x + 1/2)/x",
+  "point": "0"
+ },
+ {
+  "id": 1412,
+  "kind": "limit",
+  "input": "((x + 5/3)*(Log[3] + Sin[x]) - 5*Log[3]/3)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1413,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1414,
+  "kind": "limit",
+  "input": "1/x - 1/4",
+  "point": "Infinity"
+ },
+ {
+  "id": 1415,
+  "kind": "limit",
+  "input": "Sin[x] - ArcTan[2*x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1416,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1417,
+  "kind": "limit",
+  "input": "-ArcTan[1/2]*Cos[1/x]",
+  "point": "0"
+ },
+ {
+  "id": 1418,
+  "kind": "limit",
+  "input": "(Sqrt[Sin[Exp[x]] + 1] - Sqrt[Sin[1] + 1])/x",
+  "point": "0"
+ },
+ {
+  "id": 1419,
+  "kind": "limit",
+  "input": "4*x^2 + 2*x + Cos[1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1420,
+  "kind": "limit",
+  "input": "ArcTan[x] + Exp[1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1421,
+  "kind": "limit",
+  "input": "x",
+  "point": "0"
+ },
+ {
+  "id": 1422,
+  "kind": "limit",
+  "input": "Sinh[x]/x",
+  "point": "0"
+ },
+ {
+  "id": 1423,
+  "kind": "limit",
+  "input": "(Sqrt[Sinh[x + 3]] - Sqrt[Sinh[3]])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1424,
+  "kind": "limit",
+  "input": "Cos[1/x] + ArcTan[x]/Log[x + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1425,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1426,
+  "kind": "limit",
+  "input": "Log[x/2 + 1]*(Log[2] - ArcTan[1])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1427,
+  "kind": "limit",
+  "input": "-36/(11*x^2)",
+  "point": "Infinity"
+ },
+ {
+  "id": 1428,
+  "kind": "limit",
+  "input": "x*Exp[2]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1429,
+  "kind": "limit",
+  "input": "(x^2 + Exp[-1])*(x + 1)",
+  "point": "Infinity"
+ },
+ {
+  "id": 1430,
+  "kind": "limit",
+  "input": "-2*ArcTan[x + 2]*Exp[1]/x",
+  "point": "0"
+ },
+ {
+  "id": 1431,
+  "kind": "limit",
+  "input": "-Sin[6*x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1432,
+  "kind": "limit",
+  "input": "Cos[x/4]/Sqrt[x + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1433,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1434,
+  "kind": "limit",
+  "input": "(Exp[-x/2] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1435,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1436,
+  "kind": "limit",
+  "input": "ArcTan[Sin[Sin[x]]]/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1437,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1438,
+  "kind": "limit",
+  "input": "-x/(4*Sinh[2])",
+  "point": "0"
+ },
+ {
+  "id": 1439,
+  "kind": "limit",
+  "input": "1/Sqrt[x]",
+  "point": "0"
+ },
+ {
+  "id": 1440,
+  "kind": "limit",
+  "input": "(2*x + 1/2)^2",
+  "point": "Infinity"
+ },
+ {
+  "id": 1441,
+  "kind": "limit",
+  "input": "(Cos[ArcTan[x]] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1442,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1443,
+  "kind": "limit",
+  "input": "Exp[4*x + Sqrt[3]]",
+  "point": "0"
+ },
+ {
+  "id": 1444,
+  "kind": "limit",
+  "input": "ArcTan[3/4]*Sin[x]/Sqrt[Sinh[x] + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1445,
+  "kind": "limit",
+  "input": "(Sqrt[Exp[x]] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1446,
+  "kind": "limit",
+  "input": "x + 1",
+  "point": "0"
+ },
+ {
+  "id": 1447,
+  "kind": "limit",
+  "input": "-ArcTan[2]*Cos[3*x]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1448,
+  "kind": "limit",
+  "input": "(Log[Exp[Sinh[x]] + 1] - Log[2])/x",
+  "point": "0"
+ },
+ {
+  "id": 1449,
+  "kind": "limit",
+  "input": "Log[x + 1]*Sin[x]*Sinh[3]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1450,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1451,
+  "kind": "limit",
+  "input": "ArcTan[Exp[2*x]]",
+  "point": "0"
+ },
+ {
+  "id": 1452,
+  "kind": "limit",
+  "input": "Sinh[x^3]*Sqrt[Sin[1] + 1]/x",
+  "point": "0"
+ },
+ {
+  "id": 1453,
+  "kind": "limit",
+  "input": "Log[Sinh[1/2] + 1] + Sqrt[2*x + 1]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1454,
+  "kind": "limit",
+  "input": "(Sinh[Sinh[2]] - Exp[x]*Sinh[Sinh[2]])/x",
+  "point": "0"
+ },
+ {
+  "id": 1455,
+  "kind": "limit",
+  "input": "ArcTan[x/2]",
+  "point": "0"
+ },
+ {
+  "id": 1456,
+  "kind": "limit",
+  "input": "3*x",
+  "point": "0"
+ },
+ {
+  "id": 1457,
+  "kind": "limit",
+  "input": "2*Exp[1/3]*Sqrt[x^2 + 1]/x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1458,
+  "kind": "limit",
+  "input": "Exp[Sinh[Cos[x]]]",
+  "point": "0"
+ },
+ {
+  "id": 1459,
+  "kind": "limit",
+  "input": "Cos[Cos[x] + 1/2]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1460,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1461,
+  "kind": "limit",
+  "input": "x*Sqrt[x + 1] + x",
+  "point": "0"
+ },
+ {
+  "id": 1462,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1463,
+  "kind": "limit",
+  "input": "2*x - x*Cos[x]/3 + 1",
+  "point": "Infinity"
+ },
+ {
+  "id": 1464,
+  "kind": "limit",
+  "input": "4/x",
+  "point": "0"
+ },
+ {
+  "id": 1465,
+  "kind": "limit",
+  "input": "(x^2/3 - Exp[1] + Exp[Sqrt[x + 1]])/x",
+  "point": "0"
+ },
+ {
+  "id": 1466,
+  "kind": "limit",
+  "input": "(Sqrt[x^2 + 5] - Sqrt[5])/x",
+  "point": "0"
+ },
+ {
+  "id": 1467,
+  "kind": "limit",
+  "input": "(Sqrt[Exp[x]] - 1)/x",
+  "point": "0"
+ },
+ {
+  "id": 1468,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1469,
+  "kind": "limit",
+  "input": "64*x^2/25",
+  "point": "Infinity"
+ },
+ {
+  "id": 1470,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1471,
+  "kind": "limit",
+  "input": "(Log[Exp[2*x] + 1] - Log[2])/x",
+  "point": "0"
+ },
+ {
+  "id": 1472,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1473,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1474,
+  "kind": "limit",
+  "input": "-x/(2*ArcTan[1/3])",
+  "point": "Infinity"
+ },
+ {
+  "id": 1475,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1476,
+  "kind": "limit",
+  "input": "Cos[Log[x + 1]]",
+  "point": "0"
+ },
+ {
+  "id": 1477,
+  "kind": "limit",
+  "input": "(x - 2)^2 + Sqrt[ArcTan[1] + 1]",
+  "point": "0"
+ },
+ {
+  "id": 1478,
+  "kind": "limit",
+  "input": "1/x",
+  "point": "0"
+ },
+ {
+  "id": 1479,
+  "kind": "limit",
+  "input": "(x + Log[2*x + 1])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1480,
+  "kind": "limit",
+  "input": "x",
+  "point": "Infinity"
+ },
+ {
+  "id": 1481,
+  "kind": "limit",
+  "input": "ArcTan[x]/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1482,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1483,
+  "kind": "limit",
+  "input": "Log[3*x/Log[2] + 1]/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1484,
+  "kind": "limit",
+  "input": "1",
+  "point": "0"
+ },
+ {
+  "id": 1485,
+  "kind": "limit",
+  "input": "-3*x*Sinh[1]/4",
+  "point": "Infinity"
+ },
+ {
+  "id": 1486,
+  "kind": "limit",
+  "input": "ArcTan[Sinh[Sinh[x]]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1487,
+  "kind": "limit",
+  "input": "36*Sinh[x]^2",
+  "point": "Infinity"
+ },
+ {
+  "id": 1488,
+  "kind": "limit",
+  "input": "Exp[x^2 + Cos[x]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1489,
+  "kind": "limit",
+  "input": "(Exp[x] - 1)/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1490,
+  "kind": "limit",
+  "input": "(Cos[Exp[x]] - Cos[1])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1491,
+  "kind": "limit",
+  "input": "(ArcTan[Cos[x]] - ArcTan[1])/x",
+  "point": "0"
+ },
+ {
+  "id": 1492,
+  "kind": "limit",
+  "input": "Sinh[Sin[2*x]]/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1493,
+  "kind": "limit",
+  "input": "-ArcTan[2*x*ArcTan[x]]",
+  "point": "Infinity"
+ },
+ {
+  "id": 1494,
+  "kind": "limit",
+  "input": "(Sinh[(x + 1/2)*(x + 1)] - Sinh[1/2])/x^2",
+  "point": "0"
+ },
+ {
+  "id": 1495,
+  "kind": "limit",
+  "input": "(Exp[Sin[x]*Sqrt[x + 1]] - 1)/x",
+  "point": "0"
+ },
+ {
+  "id": 1496,
+  "kind": "limit",
+  "input": "2*Exp[x]",
+  "point": "0"
+ },
+ {
+  "id": 1497,
+  "kind": "limit",
+  "input": "(x + 1/3)^6",
+  "point": "Infinity"
+ },
+ {
+  "id": 1498,
+  "kind": "limit",
+  "input": "ArcTan[Sin[Sinh[x]]]",
+  "point": "0"
+ },
+ {
+  "id": 1499,
+  "kind": "limit",
+  "input": "x^(3/2)*Log[x + 1]",
   "point": "0"
  }
 ]

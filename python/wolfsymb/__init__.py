@@ -62,6 +62,7 @@ from .api import (
     subexpr,
     time_limit,
     Ball,
+    DirectedInfinity,
     Indeterminate,
     Series,
     SeriesSum,

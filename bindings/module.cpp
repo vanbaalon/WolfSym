@@ -57,8 +57,8 @@ nb::object fraction_of(long p, long q) {
 }
 
 nb::object limit_to_python(const LimitResult& r) {
-    static const char* names[] = {"finite", "+oo", "-oo", "zoo", "indeterminate", "unknown"};
-    nb::object value = r.kind == LimitKind::Finite ? nb::cast(r.value) : nb::none();
+    static const char* names[] = {"finite", "+oo", "-oo", "zoo", "indeterminate", "unknown", "directed"};
+    nb::object value = (r.kind == LimitKind::Finite || r.kind == LimitKind::DirectedInfinity) ? nb::cast(r.value) : nb::none();
     return nb::make_tuple(names[(int)r.kind], value);
 }
 

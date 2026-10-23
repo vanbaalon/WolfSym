@@ -35,7 +35,7 @@ def _factor_poly(rng, syms, deg):
     return e
 
 
-def generate(n=60, seed=20261024):
+def generate(n=150, seed=20261024):
     rng = random.Random(seed)
     m = ws.to_mathematica
     cases = []

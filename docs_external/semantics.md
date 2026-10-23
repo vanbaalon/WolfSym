@@ -78,7 +78,7 @@ A series of f at x = a (or x → +∞) is `prefactor · Σ c_k t^(k/den) + O(t^(
 - **Essential singularities.** `exp` of a non-analytic argument (such as exp(exp(1/x))) keeps the whole function as an exact prefactor.
 - **Limits** of sums whose terms tend to opposite infinities: a term with exponential growth (prefactor exp(P), P → +∞) beats any power. Other cases stay `Unknown`.
 
-`limit(f, x, a, direction)` returns an expression, `oo`, `-oo`, `zoo` (complex infinity), `Indeterminate` (the limit does not exist: one-sided limits differ, or an oscillation persists) or `Unknown`.
+`limit(f, x, a, direction)` returns an expression, `oo`, `-oo`, `DirectedInfinity(z)` (|f| → ∞ in the complex direction z, like Mathematica's `DirectedInfinity[z]`), `zoo` (complex infinity with no known direction), `Indeterminate` (the limit does not exist: one-sided limits differ, or an oscillation persists) or `Unknown`.
 - It works from the leading term of the lazy series.
 - When expansion fails, a sound analysis of bounded and oscillating terms applies:
   - bounded + (→ ±∞) gives ±∞;

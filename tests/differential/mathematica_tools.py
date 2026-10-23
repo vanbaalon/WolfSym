@@ -29,7 +29,7 @@ OPS = {
 }
 
 
-def generate(n_per_op=40, seed=20261024):
+def generate(n_per_op=200, seed=20261024):
     import random
 
     rng = random.Random(seed)

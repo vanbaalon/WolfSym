@@ -115,7 +115,7 @@ def test_limits():
     assert limit(log(x), x, 0, "+") is -oo
     assert limit(exp(x) / x**10, x, oo) is oo
     assert limit(x**3 - x, x, -oo) is -oo
-    assert limit(I / x**2, x, 0) is zoo
+    assert limit(I / x**2, x, 0) == ws.DirectedInfinity(I)  # Mathematica: DirectedInfinity[I]
     assert limit(sin(1 / x), x, 0) is Indeterminate  # oscillates: the limit does not exist
     assert limit(sin(x) ** 2 + cos(x) ** 2, x, oo) is Unknown  # no claim for two oscillations
     assert repr(oo) == "oo" and -(-oo) is oo

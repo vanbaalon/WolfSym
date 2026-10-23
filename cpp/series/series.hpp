@@ -84,11 +84,13 @@ struct GradedSeries {
 };
 GradedSeries series_weighted(const Expr& e, const std::vector<WeightedVar>& vars, const Num& order);
 
-enum class LimitKind { Finite, PlusInfinity, MinusInfinity, ComplexInfinity, Indeterminate, Unknown };
+// DirectedInfinity: |f| -> oo in the direction `value` (a unit complex number),
+// like Mathematica's DirectedInfinity[z].
+enum class LimitKind { Finite, PlusInfinity, MinusInfinity, ComplexInfinity, Indeterminate, Unknown, DirectedInfinity };
 
 struct LimitResult {
     LimitKind kind = LimitKind::Unknown;
-    Expr value;  // for Finite
+    Expr value;  // for Finite; the direction for DirectedInfinity
 };
 
 // infinity: 0 for a finite point, +1 for x -> +oo, -1 for x -> -oo.

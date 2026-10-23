@@ -49,12 +49,12 @@ def _expr(rng, depth):
     return fn(a)
 
 
-def generate(n_series=120, n_limits=60, seed=20261023):
+def generate(n_series=1000, n_limits=500, seed=20261023):
     rng = random.Random(seed)
     cases = []
     while len(cases) < n_series:
         e = _expr(rng, 3)
-        if not ws.free_symbols(e):
+        if not ws.free_symbols(e) or "Log[0]" in ws.to_mathematica(e):
             continue
         point = rng.choice(["0", "0", "0", "1", "Infinity"])
         order = rng.choice([2, 3, 4])
@@ -67,7 +67,7 @@ def generate(n_series=120, n_limits=60, seed=20261023):
     made = 0
     while made < n_limits:
         e = _expr(rng, 3)
-        if not ws.free_symbols(e):
+        if not ws.free_symbols(e) or "Log[0]" in ws.to_mathematica(e):
             continue
         # Make 0/0 and oo/oo forms likely: f(x)/x^k or (f(x) - f(0))/x.
         k = rng.choice([0, 1, 2])

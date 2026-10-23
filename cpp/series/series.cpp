@@ -1801,7 +1801,24 @@ LimitResult from_leading(const Leading& lt, const Expr& var, const Expr& point, 
         res.value = c;
         return res;
     }
-    return infinite(sign_with_log());
+    int sgn = sign_with_log();
+    if (sgn == 2) {
+        // A non-real leading coefficient z * R (R real with a known sign):
+        // the limit is infinite in the direction sign(R) z / |z|.
+        Num z(1);
+        std::vector<Expr> rest;
+        if (is_number(lc)) z = num_of(lc);
+        else if (lc.kind() == Kind::Mul) { z = as<MulNode>(lc).coeff; rest = as<MulNode>(lc).factors; }
+        else rest.push_back(lc);
+        int rs = rest.empty() ? 1 : sign_of(mul(ctx, rest));
+        if ((rs == 1 || rs == -1) && !z.is_real()) {
+            if (d % 2 == 1) rs = -rs;  // L^d with L -> -infinity
+            res.kind = LimitKind::DirectedInfinity;
+            res.value = mul(number(ctx, z * Num(rs)), pow(number(ctx, z.abs2()), number(ctx, Num(-1, 2))));
+            return res;
+        }
+    }
+    return infinite(sgn);
 }
 
 LimitResult series_limit(const Expr& e, const Expr& var, const Expr& point, bool inf) {
@@ -1973,7 +1990,7 @@ LimitResult one_sided(const Expr& e, const Expr& var, const Expr& point, bool in
 
 bool same_limit(const LimitResult& a, const LimitResult& b) {
     if (a.kind != b.kind) return false;
-    if (a.kind != LimitKind::Finite) return true;
+    if (a.kind != LimitKind::Finite && a.kind != LimitKind::DirectedInfinity) return true;
     if (a.value == b.value) return true;
     auto z = is_rational_zero(sub(a.value, b.value));
     return z && *z;

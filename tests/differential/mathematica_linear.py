@@ -37,8 +37,8 @@ def generate(seed=20261024):
     rng = random.Random(seed)
     m = ws.to_mathematica
     cases = []
-    plan = [("num", 8, 8)] * 10 + [("num", 25, 25)] * 4 + [("gauss", 6, 6)] * 6 + [("g", 6, 6)] * 8 + \
-           [("gh", 4, 4)] * 6 + [("num", 5, 7)] * 6
+    plan = [("num", 8, 8)] * 80 + [("num", 25, 25)] * 20 + [("gauss", 6, 6)] * 60 + [("g", 6, 6)] * 60 + \
+           [("gh", 4, 4)] * 40 + [("num", 5, 7)] * 40
     for kind, neq, nunk in plan:
         X = [ws.symbol(f"x{i}") for i in range(nunk)]
         eqs = []
@@ -53,9 +53,12 @@ def generate(seed=20261024):
 def wolfram_program(cases) -> str:
     items = []
     for c in cases:
-        eqs = "{" + ", ".join(f"({e}) == 0" for e in c["equations"]) + "}"
+        # CoefficientArrays of the expressions themselves: an equation that is
+        # identically 0 would otherwise become True.
+        exprs = "{" + ", ".join(f"({e})" for e in c["equations"]) + "}"
+        eqs = "Thread[" + exprs + " == 0]"
         xs = "{" + ", ".join(c["unknowns"]) + "}"
-        expr = (f"Module[{{cm = Normal[CoefficientArrays[{eqs}, {xs}]]}}, "
+        expr = (f"Module[{{cm = Normal[CoefficientArrays[{exprs}, {xs}]]}}, "
                 f"{{MatrixRank[cm[[2]]], MatrixRank[Join[cm[[2]], Transpose[{{cm[[1]]}}], 2]], "
                 f"If[MatrixRank[cm[[2]]] == {len(c['unknowns'])} && MatrixRank[cm[[2]]] == "
                 f"MatrixRank[Join[cm[[2]], Transpose[{{cm[[1]]}}], 2]], Together[{xs} /. First[Solve[{eqs}, {xs}]]], {{}}]}}]")
