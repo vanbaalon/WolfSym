@@ -1,0 +1,147 @@
+"""Series, asymptotics, limits, derivatives and the kernel entry point."""
+
+from fractions import Fraction
+
+import pytest
+
+import wolfsymb as ws
+from wolfsymb import (
+    EulerGamma,
+    I,
+    Indeterminate,
+    Unknown,
+    asymptotic,
+    atan,
+    cos,
+    derivatives_at,
+    diff,
+    exp,
+    expand,
+    function,
+    gamma,
+    gradient,
+    hessian,
+    jacobian,
+    limit,
+    log,
+    oo,
+    pi,
+    rational,
+    run,
+    series,
+    sin,
+    sqrt,
+    symbols,
+    tan,
+    zeta,
+    zoo,
+)
+from wolfsymb.errors import UnsupportedDomainError
+
+x, y, u, a, g = symbols("x y u alpha g")
+
+
+def test_basic_series():
+    s = series(sin(x) / x, x, 0, 6)
+    assert repr(s) == "1 - x^2 / 6 + x^4 / 120 - x^6 / 5040 + O(x^7)"
+    assert s.truncate() == 1 - x**2 / 6 + x**4 / 120 - x**6 / 5040
+    assert s.coefficient(4) == rational(1, 120)
+    assert s.terms()[0] == (Fraction(0), 1)
+    assert s.remainder_exponent == 7
+    assert series(1 / (1 - x), x, 0, 3).truncate() == 1 + x + x**2 + x**3
+    assert series(tan(x), x, 0, 7).coefficient(7) == rational(17, 315)
+    assert series(atan(x), x, 0, 5).truncate() == x - x**3 / 3 + x**5 / 5
+
+
+def test_cancellation_needs_no_order_guess():
+    assert series((sin(x) - x) / x**3, x, 0, 2).truncate() == -rational(1, 6) + x**2 / 120
+    assert series(1 / sin(x) ** 2 - 1 / x**2, x, 0, 2).truncate() == rational(1, 3) + x**2 / 15
+
+
+def test_laurent_puiseux_log():
+    assert series(exp(x) / x**2, x, 0, 1).truncate() == x**-2 + 1 / x + rational(1, 2) + x / 6
+    s = series(sqrt(x + x**2), x, 0, 3)
+    assert s.den == 2 and s.truncate() == sqrt(x) + x ** rational(3, 2) / 2 - x ** rational(5, 2) / 8
+    assert series(x**x, x, 0, 2).truncate() == 1 + x * log(x) + x**2 * log(x) ** 2 / 2
+
+
+def test_symbolic_and_asymptotic():
+    s = series((1 + I / (2 * u)) ** a, u, oo, 2)
+    assert expand(s.truncate()) == expand(1 + I * a / (2 * u) - a * (a - 1) / (8 * u**2))
+    assert series(1 / (g + x), x, 0, 2).truncate() == 1 / g - x / g**2 + x**2 / g**3
+    assert series(sqrt(x**2 + 1), x, oo, 3).truncate() == x + 1 / (2 * x) - 1 / (8 * x**3)
+    assert series(log(x + 1), x, oo, 2).truncate() == log(x) + 1 / x - 1 / (2 * x**2)
+    assert asymptotic(sqrt(x**2 + x), x, terms=2) == x + rational(1, 2)
+    assert series(x * exp(-x), x, oo, 0).prefactor == exp(-x)
+
+
+def test_special_functions():
+    assert series(gamma(1 + x), x, 0, 2).truncate() == \
+        1 - EulerGamma * x + (EulerGamma**2 / 2 + zeta(2) / 2) * x**2
+    assert series(gamma(x), x, 0, 0).truncate() == 1 / x - EulerGamma
+    f = function("f", 1)
+    s = series(f(x), x, 0, 2)
+    assert s.coefficient(1) == diff(f(x), x).head(ws.number(0))
+
+
+def test_terms_and_arithmetic():
+    assert series(sin(x), x, terms=3).truncate() == x - x**3 / 6 + x**5 / 120
+    s, t = series(exp(x), x, 0, 5), series(sin(x), x, 0, 5)
+    assert (s * t).truncate() == series(exp(x) * sin(x), x, 0, 5).truncate()
+    assert (1 / t).truncate() == series(1 / sin(x), x, 0, 3).truncate()
+    assert s.diff().truncate() == series(exp(x), x, 0, 4).truncate()
+    assert (s + 1).coefficient(0) == 2
+    assert (t**2).truncate() == series(sin(x) ** 2, x, 0, 6).truncate()
+
+
+def test_series_text_forms():
+    s = series(exp(x) / x, x, 0, 2)
+    assert s.to_text("mathematica") == "SeriesData[x, 0, {1, 1, 1/2, 1/6}, -1, 3, 1]"
+    assert s.to_text("core") == "(+ (^ x -1) 1 (* 1/2 x) (* 1/6 (^ x 2)) (O (^ x 3)))"
+    with ws.syntax("mathematica"):
+        assert repr(series(exp(x), x, 0, 2)) == "SeriesData[x, 0, {1, 1, 1/2}, 0, 3, 1]"
+
+
+def test_limits():
+    assert limit(sin(x) / x, x, 0) == 1
+    assert limit((1 + 1 / x) ** x, x, oo) == exp(1)
+    assert limit(x * log(x), x, 0, "+") == 0
+    assert limit(sqrt(x**2 + x) - x, x, oo) == rational(1, 2)
+    assert limit(x**5 * exp(-x), x, oo) == 0
+    assert limit((x**2 - 1) / (x - 1), x, 1) == 2
+    assert limit(1 / x, x, 0) is Indeterminate
+    assert limit(1 / x, x, 0, "+") is oo
+    assert limit(1 / x, x, 0, "-") is -oo
+    assert limit(log(x), x, 0, "+") is -oo
+    assert limit(exp(x) / x**10, x, oo) is oo
+    assert limit(x**3 - x, x, -oo) is -oo
+    assert limit(I / x**2, x, 0) is zoo
+    assert limit(sin(1 / x), x, 0) is Indeterminate  # oscillates: the limit does not exist
+    assert limit(sin(x) ** 2 + cos(x) ** 2, x, oo) is Unknown  # no claim for two oscillations
+    assert repr(oo) == "oo" and -(-oo) is oo
+
+
+def test_derivatives():
+    f = x**3 * sin(y)
+    assert gradient(f, [x, y]) == [3 * x**2 * sin(y), x**3 * cos(y)]
+    assert hessian(f, [x, y])[0][1] == 3 * x**2 * cos(y)
+    assert jacobian([x * y, x + y], [x, y]) == [[y, x], [1, 1]]
+    assert derivatives_at(exp(2 * x), x, 0, 4) == [1, 2, 4, 8, 16]
+    assert derivatives_at(sin(x), x, pi, 3) == [0, -1, 0, 1]
+
+
+def test_run_facet_and_mathematica():
+    assert repr(run("series[x -> 0](exp(x)/x) @ need(order(2))")) == \
+        "1 / x + 1 + x / 2 + x^2 / 6 + O(x^3)"
+    assert run("lim[x -> inf]((1 + 1/x)^x)") == exp(1)
+    assert run("lim[x -> 0](1/x) @ from(above)") is oo
+    assert run("normal(series[x -> 0](exp(x)) @ need(order(2)))") == 1 + x + x**2 / 2
+    assert run("expand((x + 1)^2) + together(1/x + 1/y)") == x**2 + 2 * x + 1 + (x + y) / (x * y)
+    assert run("Series[Sin[x]/x, {x, 0, 4}]", "mathematica").truncate() == 1 - x**2 / 6 + x**4 / 120
+    assert run("Limit[Sin[x]/x, x -> 0]", "mathematica") == 1
+    assert run('Limit[1/x, x -> 0, Direction -> "FromBelow"]', "mathematica") is -oo
+    assert run("Normal[Series[Exp[x], {x, 0, 3}]] + 1", "mathematica") == 2 + x + x**2 / 2 + x**3 / 6
+    assert run("SeriesCoefficient[Tan[x], {x, 0, 7}]", "mathematica") == rational(17, 315)
+    assert str(run("N[Pi, 20]", "mathematica")).startswith("3.14159265358979323")
+    with pytest.raises(UnsupportedDomainError):
+        run("series[x -> 0](sin(x)) + 1")

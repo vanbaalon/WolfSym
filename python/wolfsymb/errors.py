@@ -1,0 +1,99 @@
+"""WolfSymb error taxonomy (PLAN-V4 §3.9).
+
+Every error derives from WolfSymbError and carries a stable machine code in
+``.code`` (part of the versioned API). Classes also derive from the closest
+built-in exception, so ``except ZeroDivisionError`` keeps working.
+"""
+
+
+class WolfSymbError(Exception):
+    """Base class of all WolfSymb errors."""
+
+    code = "E_UNKNOWN"
+
+    def __init__(self, message="", code=None):
+        super().__init__(message)
+        if code is not None:
+            self.code = code
+
+
+class ParseError(WolfSymbError, ValueError):
+    code = "E_PARSE"
+
+
+class DeserializationError(WolfSymbError, ValueError):
+    code = "E_DESERIALIZATION"
+
+
+class ArityError(WolfSymbError, TypeError):
+    code = "E_ARITY"
+
+
+class DeclarationConflictError(WolfSymbError, ValueError):
+    code = "E_DECLARATION_CONFLICT"
+
+
+class AssumptionError(WolfSymbError, ValueError):
+    code = "E_ASSUMPTION"
+
+
+class ContextMismatchError(WolfSymbError, ValueError):
+    code = "E_CONTEXT_MISMATCH"
+
+
+class ExactnessError(WolfSymbError, TypeError):
+    code = "E_EXACTNESS"
+
+
+class DivisionByZeroError(WolfSymbError, ZeroDivisionError):
+    code = "E_DIVISION_BY_ZERO"
+
+
+class UnsupportedDomainError(WolfSymbError, ValueError):
+    code = "E_UNSUPPORTED_DOMAIN"
+
+
+class UnsupportedInterchangeError(WolfSymbError, ValueError):
+    code = "E_UNSUPPORTED_INTERCHANGE"
+
+
+class ConventionRequiredError(WolfSymbError, ValueError):
+    code = "E_CONVENTION_REQUIRED"
+
+
+class NumericalPrecisionError(WolfSymbError, ArithmeticError):
+    code = "E_NUMERICAL_PRECISION"
+
+
+class BudgetExceeded(WolfSymbError):
+    """A budget ran out. ``.partial`` holds a valid, incompletely reduced result."""
+
+    code = "E_BUDGET"
+    partial = None
+
+
+class ExpansionBudgetExceeded(BudgetExceeded):
+    code = "E_BUDGET_EXPANSION"
+
+
+class TimeBudgetExceeded(BudgetExceeded):
+    code = "E_BUDGET_TIME"
+
+
+class InternalError(WolfSymbError):
+    code = "E_INTERNAL"
+
+
+_BY_NAME = {
+    cls.__name__: cls
+    for cls in list(globals().values())
+    if isinstance(cls, type) and issubclass(cls, WolfSymbError)
+}
+
+
+def lookup(name):
+    """Exception class for a kernel error class name (used by the C++ bindings)."""
+    return _BY_NAME.get(name, WolfSymbError)
+
+
+__all__ = sorted(_BY_NAME)

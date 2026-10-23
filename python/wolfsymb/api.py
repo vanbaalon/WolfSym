@@ -1,0 +1,754 @@
+"""Public WolfSymb API (PLAN-V4 catalogue sections A, B and F, P0 subset).
+
+Expressions are immutable and hash-consed; ``==`` compares L0 structure
+(docs_external/semantics.md). Text input and output use the FacetIR projections:
+Surface (``x^2 + sin(x)``), Strict, Core (S-expressions) and Object (JSON).
+"""
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+from fractions import Fraction
+from typing import Iterable, Mapping
+
+from . import _core
+from ._core import Context, Expr, FunctionHead
+from .errors import (
+    AssumptionError,
+    DivisionByZeroError,
+    ExpansionBudgetExceeded,
+    UnsupportedDomainError,
+)
+
+# --------------------------------------------------------------------- Unknown
+
+
+class _UnknownType:
+    """Tri-state "don't know" (PLAN-V4 §3.3). ``bool(Unknown)`` raises."""
+
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+
+    def __bool__(self):
+        raise TypeError("Unknown has no truth value; test with `is True` / `is Unknown`")
+
+    def __repr__(self):
+        return "Unknown"
+
+    def __reduce__(self):
+        return (_UnknownType, ())
+
+
+Unknown = _UnknownType()
+
+# --------------------------------------------------------------------- contexts and budgets
+
+
+def context(characteristic: int = 0, **conventions: str) -> Context:
+    """The immutable context with these settings (idempotent, catalogue 005)."""
+    return _core.make_context(characteristic, {k: str(v) for k, v in conventions.items()})
+
+
+def default_context() -> Context:
+    return _core.default_context()
+
+
+@dataclass(frozen=True)
+class Budget:
+    """Immutable resource budget (catalogue 006). ``None`` means unlimited."""
+
+    terms: int | None = None
+    seconds: float | None = None
+    nodes: int | None = None
+
+
+def budget(terms: int | None = None, seconds: float | None = None, nodes: int | None = None) -> Budget:
+    return Budget(terms=terms, seconds=seconds, nodes=nodes)
+
+
+# --------------------------------------------------------------------- atoms
+
+
+def _ctx(context: Context | None) -> Context:
+    return context if context is not None else _core.default_context()
+
+
+def _assumption_bits(assumptions: Mapping[str, bool]) -> int:
+    table = _core.assumption_bits()
+    bits = 0
+    for key, value in assumptions.items():
+        if key not in table:
+            raise AssumptionError(f"unknown assumption '{key}'; known: {', '.join(sorted(table))}")
+        if value is not True:
+            raise AssumptionError(f"assumption '{key}' must be True (negated assumptions are not supported yet)")
+        bits |= table[key]
+    return bits
+
+
+def symbol(name: str, context: Context | None = None, **assumptions: bool) -> Expr:
+    """Scalar symbol identified by (name, assumptions, context) (catalogue 001)."""
+    return _core.symbol(name, _assumption_bits(assumptions), _ctx(context))
+
+
+def symbols(names: str, context: Context | None = None, **assumptions: bool) -> tuple[Expr, ...]:
+    """Several symbols, order preserved (catalogue 002): ``x, y = symbols("x y")``."""
+    parts = [p for p in names.replace(",", " ").split() if p]
+    return tuple(symbol(p, context, **assumptions) for p in parts)
+
+
+def rational(p: int, q: int = 1, context: Context | None = None) -> Expr:
+    """Normalised exact fraction (catalogue 003)."""
+    return _core.rational(p, q, _ctx(context))
+
+
+def number(value, context: Context | None = None) -> Expr:
+    """Exact number from a Python int or Fraction."""
+    return _core.number(value, _ctx(context))
+
+
+def function(name: str, arity: int, context: Context | None = None) -> FunctionHead:
+    """Typed function head (catalogue 004); re-declaring with the same arity is idempotent."""
+    return _core.function(name, arity, _ctx(context))
+
+
+def _as_expr(x, context: Context | None = None) -> Expr:
+    if isinstance(x, Expr):
+        return x
+    return _core.number(x, _ctx(context))
+
+
+def _builtin(name: str):
+    def f(x):
+        x = _as_expr(x)
+        return _core.builtin_function(name, x.context)(x)
+
+    f.__name__ = name
+    f.__doc__ = f"The built-in function {name}."
+    return f
+
+
+exp = _builtin("exp")
+log = _builtin("log")
+sin = _builtin("sin")
+cos = _builtin("cos")
+tan = _builtin("tan")
+sinh = _builtin("sinh")
+cosh = _builtin("cosh")
+tanh = _builtin("tanh")
+asin = _builtin("asin")
+acos = _builtin("acos")
+atan = _builtin("atan")
+asinh = _builtin("asinh")
+acosh = _builtin("acosh")
+atanh = _builtin("atanh")
+gamma = _builtin("Gamma")  # FacetIR head Gamma(x); `gamma` stays free as a symbol name
+zeta = _builtin("zeta")
+
+
+def polygamma(n, x):
+    x = _as_expr(x)
+    return _core.builtin_function("polygamma", x.context)(_as_expr(n, x.context), x)
+
+
+def sqrt(x):
+    x = _as_expr(x)
+    return x ** _core.rational(1, 2, x.context)
+
+
+I = _core.imaginary_unit(None)
+pi = _core.constant("pi", None)
+E = _core.constant("E", None)  # represented as exp(1)
+EulerGamma = _core.constant("EulerGamma", None)
+
+# --------------------------------------------------------------------- text
+
+_SYNTAXES = ("facet", "mathematica")
+_syntax = "facet"
+
+
+def set_syntax(name: str) -> None:
+    """Choose the syntax used by ``repr``/``str`` and by ``parse`` without a dialect.
+
+    ``"facet"`` (default): FacetIR surface, ``x^2 + sin(x)``.
+    ``"mathematica"``: Wolfram Language InputForm, ``x^2 + Sin[x]``.
+    This is presentation only; it never changes what an expression is.
+    """
+    global _syntax
+    if name not in _SYNTAXES:
+        raise ValueError(f"syntax must be one of {_SYNTAXES}")
+    _core.set_display_syntax(name)
+    _syntax = name
+
+
+def get_syntax() -> str:
+    return _syntax
+
+
+class syntax:
+    """Temporarily switch syntax: ``with syntax("mathematica"): print(e)``."""
+
+    def __init__(self, name: str):
+        self.name = name
+
+    def __enter__(self):
+        self.previous = get_syntax()
+        set_syntax(self.name)
+        return self
+
+    def __exit__(self, *exc):
+        set_syntax(self.previous)
+        return False
+
+
+def parse(text: str, dialect: str | None = None, symbols: Mapping[str, Expr] | None = None,
+          context: Context | None = None, strict: bool = False) -> Expr:
+    """Parse text (catalogue 007). Never evaluates code.
+
+    Dialects: the FacetIR projections ``"surface"``, ``"strict"``, ``"core"``,
+    ``"object"``, and ``"mathematica"`` (InputForm or FullForm). Without a
+    dialect, the current syntax decides (``"surface"`` by default, see
+    set_syntax). Names in ``symbols`` are resolved first; with
+    ``strict=True`` unknown names are errors instead of new declarations.
+    """
+    if dialect is None:
+        dialect = "mathematica" if _syntax == "mathematica" else "surface"
+    return _core.parse(text, dialect, dict(symbols or {}), context, strict)
+
+
+def to_text(expr: Expr, projection: str = "surface") -> str:
+    """Text in a projection: FacetIR ``"surface"``, ``"strict"``, ``"core"``,
+    ``"object"``, ``"latex"``, or Mathematica ``"mathematica"`` / ``"fullform"``."""
+    return _core.to_text(expr, projection)
+
+
+def latex(expr: Expr) -> str:
+    return _core.latex(expr)
+
+
+def to_mathematica(expr: Expr, full_form: bool = False) -> str:
+    return _core.to_mathematica(expr, full_form)
+
+
+def from_mathematica(text: str, symbols: Mapping[str, Expr] | None = None,
+                     context: Context | None = None, strict: bool = False) -> Expr:
+    return parse(text, "mathematica", symbols, context, strict)
+
+
+# --------------------------------------------------------------------- structure
+
+
+def free_symbols(expr: Expr) -> set[Expr]:
+    """Unbound scalar symbols (catalogue 009)."""
+    return set(_core.free_symbols(_as_expr(expr)))
+
+
+def substitute(expr: Expr, mapping: Mapping, simultaneous: bool = True) -> Expr:
+    """Simultaneous, symbols-only substitution (catalogue 010)."""
+    if not simultaneous:
+        raise UnsupportedDomainError("only simultaneous substitution is supported")
+    expr = _as_expr(expr)
+    pairs = [(_as_expr(k, expr.context), _as_expr(v, expr.context)) for k, v in mapping.items()]
+    return _core.substitute(expr, pairs)
+
+
+def replace(expr: Expr, old: Expr, new) -> Expr:
+    """Structural subtree replacement, no pattern semantics (catalogue 011)."""
+    expr = _as_expr(expr)
+    return _core.replace(expr, _as_expr(old, expr.context), _as_expr(new, expr.context))
+
+
+def canonical(expr: Expr) -> Expr:
+    """L0 normalisation; the identity on constructor output (catalogue 012)."""
+    return _core.canonical(_as_expr(expr))
+
+
+def diff(expr, var: Expr, n: int = 1) -> Expr:
+    """Exact derivative (catalogue 029)."""
+    return _core.diff(_as_expr(expr), var, n)
+
+
+def expand(expr, max_terms: int | None = None, budget: Budget | None = None) -> Expr:
+    """Bounded algebraic expansion (catalogue 015).
+
+    Raises ExpansionBudgetExceeded (with ``.partial`` set to the unexpanded
+    input) before allocating more than the term budget.
+    """
+    expr = _as_expr(expr)
+    limit = max_terms if max_terms is not None else (budget.terms if budget and budget.terms is not None else -1)
+    try:
+        return _core.expand(expr, limit)
+    except ExpansionBudgetExceeded as e:
+        e.partial = expr
+        raise
+
+
+def together(expr) -> Expr:
+    """Canonical rational form: coprime numerator and denominator over Q(i) (V1 §5.6)."""
+    return _core.together(_as_expr(expr))
+
+
+def cancel(expr) -> Expr:
+    """Same canonical rational form as together() (V1 §5.6)."""
+    return _core.cancel(_as_expr(expr))
+
+
+def fraction(expr) -> tuple[Expr, Expr]:
+    """(numerator, denominator) of the canonical form, both with integer coefficients (catalogue 022)."""
+    return tuple(_core.fraction(_as_expr(expr)))
+
+
+def factor(expr) -> Expr:
+    """Factorisation over Q (catalogue 017)."""
+    return _core.factor(_as_expr(expr))
+
+
+def gcd_poly(f, g) -> Expr:
+    """Monic polynomial gcd over Q (catalogue 026)."""
+    f = _as_expr(f)
+    return _core.gcd_poly(f, _as_expr(g, f.context))
+
+
+def coeff(expr, monomial) -> Expr:
+    """Exact coefficient of a monomial in the expanded form (catalogue 023)."""
+    expr = _as_expr(expr)
+    return _core.coeff(expr, _as_expr(monomial, expr.context))
+
+
+def degree(expr, var: Expr) -> int:
+    """Degree in a symbol; -1 for zero (catalogue 024)."""
+    return _core.degree(_as_expr(expr), var)
+
+
+# --------------------------------------------------------------------- evaluation
+
+
+@dataclass(frozen=True)
+class Ball:
+    """A numerical value in ball arithmetic: midpoints as decimal strings, plus a radius."""
+
+    real: str
+    imag: str
+    radius: float
+    _re: float
+    _im: float
+
+    def __complex__(self):
+        return complex(self._re, self._im)
+
+    def __float__(self):
+        if self._im != 0:
+            raise TypeError("the value is not real")
+        return self._re
+
+    def __str__(self):
+        if self._im == 0:
+            return self.real
+        return f"{self.real} + {self.imag}*I"
+
+
+def evaluate(expr, substitutions: Mapping | None = None, backend: str = "exact", digits: int = 30):
+    """Exact or explicitly numerical evaluation (catalogue 089).
+
+    ``backend="exact"`` substitutes and returns an expression (a number when
+    nothing symbolic is left); ``backend="arb"`` returns a Ball with ``digits``
+    significant digits.
+    """
+    expr = _as_expr(expr)
+    if substitutions:
+        expr = substitute(expr, substitutions)
+    if backend == "exact":
+        return expr
+    if backend == "arb":
+        re, im, re_d, im_d, rad = _core.evaluate_arb(expr, digits)
+        return Ball(re, im, rad, re_d, im_d)
+    raise UnsupportedDomainError(f"unknown backend '{backend}'")
+
+
+# --------------------------------------------------------------------- serialisation and summaries
+
+
+def serialize(expr: Expr, format: str = "cbor", schema_version: int = 1) -> bytes:
+    """Deterministic, schema-versioned bytes (catalogue 097)."""
+    if format != "cbor" or schema_version != 1:
+        raise UnsupportedDomainError("only format='cbor', schema_version=1 is supported")
+    return _core.serialize(expr)
+
+
+def deserialize(data: bytes, validate: bool = True, max_bytes: int | None = None,
+                context: Context | None = None) -> Expr:
+    """Validating, size-bounded decoder that never executes code (catalogue 098)."""
+    return _core.deserialize(data, context, max_bytes if max_bytes is not None else 256 << 20)
+
+
+def set_threads(n: int) -> None:
+    """Worker threads for parallel kernels (default: min(hardware threads, 4)).
+
+    Results are byte-identical for every thread count; only speed changes.
+    """
+    _core.set_threads(n)
+
+
+def get_threads() -> int:
+    return _core.get_threads()
+
+
+def term_count(expr) -> int:
+    """Number of top-level terms of a sum (1 for anything else), in O(1)."""
+    return _core.term_count(_as_expr(expr))
+
+
+def terms(expr, offset: int = 0, limit: int = 50) -> list[Expr]:
+    """A page of the top-level terms of a sum, in canonical order (PLAN-V4 §9.3)."""
+    expr = _as_expr(expr)
+    if expr.kind != "add":
+        return [expr][offset:offset + limit]
+    return list(expr.args[offset:offset + limit])
+
+
+def describe(expr) -> dict:
+    """A compact summary instead of the full expression (V1 §5.10)."""
+    expr = _as_expr(expr)
+    unique, tree, depth = _core.node_stats(expr)
+    text = to_text(expr)
+    return {
+        "kind": expr.kind,
+        "terms": term_count(expr),
+        "free_symbols": sorted(s.name for s in free_symbols(expr)),
+        "functions": _core.function_names(expr),
+        "unique_nodes": unique,
+        "tree_size": tree,
+        "depth": depth,
+        "rational_in_symbols": _core.is_rational_in_symbols(expr),
+        "context": expr.context.id,
+        "preview": text if len(text) <= 200 else text[:197] + "...",
+    }
+
+
+# --------------------------------------------------------------------- equivalence
+
+
+def _witness(diff_expr: Expr, lhs: Expr, rhs: Expr, tries: int = 64):
+    """An exact rational point where lhs - rhs is defined and nonzero, or None."""
+    syms = sorted(free_symbols(diff_expr), key=lambda s: s.name)
+    rng = random.Random(0x5EED)  # deterministic
+    for attempt in range(tries):
+        span = 7 + 13 * attempt
+        point = {s: rng.randint(-span, span) for s in syms}
+        try:
+            a = substitute(lhs, point) if syms else lhs
+            b = substitute(rhs, point) if syms else rhs
+        except DivisionByZeroError:
+            continue
+        if a.is_number() and b.is_number() and a != b:
+            return {s.name: v for s, v in point.items()}
+    return None
+
+
+def equivalent(lhs, rhs, context: Context | None = None, method: str = "auto",
+               budget: Budget | None = None, evidence: bool = False):
+    """Tri-state equality (catalogue 013): True, False (with a witness) or Unknown.
+
+    Ladder: L0 structure, then the canonical rational form over Q(i) with
+    non-rational atoms as independent indeterminates. ``False`` is returned
+    only with an exact witness point (PLAN-V4 §3.13).
+    """
+    lhs = _as_expr(lhs, context)
+    rhs = _as_expr(rhs, lhs.context)
+
+    def result(value, trust, witness=None, step=None):
+        if not evidence:
+            return value
+        return {"value": value, "trust": trust, "witness": witness, "method": step}
+
+    if lhs == rhs:
+        return result(True, "exact", step="L0")
+    d = lhs - rhs
+    zero = _core.is_rational_zero(d)
+    if zero is True:
+        return result(True, "exact", step="rational canonical form")
+    if zero is False:
+        w = _witness(d, lhs, rhs)
+        if w is not None:
+            return result(False, "exact", witness=w, step="witness")
+        return result(Unknown, "none", step="no witness found")
+    # Non-rational atoms: a zero canonical form is still a proof.
+    if together(d) == 0:
+        return result(True, "exact", step="rational canonical form over atoms")
+    return result(Unknown, "none", step="undecided")
+
+
+# --------------------------------------------------------------------- polynomial rings
+
+
+class PolynomialRing:
+    """Typed polynomial domain over Q with named generators (catalogue 025).
+
+    Elements are kept in expanded canonical form; arithmetic runs on FLINT.
+    """
+
+    def __init__(self, names: Iterable[str], coefficients: str = "QQ", order: str = "grevlex",
+                 context: Context | None = None):
+        if coefficients != "QQ":
+            raise UnsupportedDomainError("only coefficients='QQ' is supported")
+        self.coefficients = coefficients
+        self.order = order
+        self.context = _ctx(context)
+        self.symbols = tuple(symbol(n, self.context) for n in names)
+        self.gens = tuple(PolyElement(self, s) for s in self.symbols)
+
+    def __call__(self, value) -> "PolyElement":
+        return PolyElement(self, _as_expr(value, self.context))
+
+    def __repr__(self):
+        return f"PolynomialRing(QQ, [{', '.join(s.name for s in self.symbols)}])"
+
+
+class PolyElement:
+    __slots__ = ("ring", "expr")
+
+    def __init__(self, ring: PolynomialRing, expr: Expr):
+        e = expand(expr)
+        allowed = set(ring.symbols)
+        if not _core.is_rational_in_symbols(e) or not free_symbols(e) <= allowed or not fraction(e)[1].is_number():
+            raise UnsupportedDomainError(f"{e} is not a polynomial in {ring}")
+        self.ring = ring
+        self.expr = e
+
+    def _other(self, o):
+        if isinstance(o, PolyElement):
+            if o.ring is not self.ring:
+                raise UnsupportedDomainError("elements of different polynomial rings")
+            return o.expr
+        if isinstance(o, (int, Fraction)) and not isinstance(o, bool):
+            return _as_expr(o, self.ring.context)
+        return None
+
+    def _wrap(self, e):
+        return PolyElement(self.ring, e)
+
+    def __add__(self, o):
+        e = self._other(o)
+        return NotImplemented if e is None else self._wrap(self.expr + e)
+
+    __radd__ = __add__
+
+    def __sub__(self, o):
+        e = self._other(o)
+        return NotImplemented if e is None else self._wrap(self.expr - e)
+
+    def __rsub__(self, o):
+        e = self._other(o)
+        return NotImplemented if e is None else self._wrap(e - self.expr)
+
+    def __mul__(self, o):
+        e = self._other(o)
+        return NotImplemented if e is None else self._wrap(self.expr * e)
+
+    __rmul__ = __mul__
+
+    def __pow__(self, k):
+        if not isinstance(k, int) or k < 0:
+            raise UnsupportedDomainError("polynomial powers need a non-negative integer exponent")
+        return self._wrap(self.expr ** k)
+
+    def __neg__(self):
+        return self._wrap(-self.expr)
+
+    def __eq__(self, o):
+        e = self._other(o)
+        return e is not None and self.expr == e
+
+    def __hash__(self):
+        return hash(self.expr)
+
+    def degree(self, var=None) -> int:
+        if var is None:
+            raise UnsupportedDomainError("give the generator: p.degree(x)")
+        return degree(self.expr, var.expr if isinstance(var, PolyElement) else var)
+
+    def to_expr(self) -> Expr:
+        return self.expr
+
+    def __repr__(self):
+        return repr(self.expr)
+
+
+def polynomial_ring(names: str, coefficients: str = "QQ", order: str = "grevlex",
+                    context: Context | None = None):
+    """``R, (u, v) = polynomial_ring("u v")``."""
+    parts = [p for p in names.replace(",", " ").split() if p]
+    R = PolynomialRing(parts, coefficients, order, context)
+    return R, R.gens
+
+
+# --------------------------------------------------------------------- series, asymptotics, limits
+
+Series = _core.Series
+
+
+class _Special:
+    """Values a limit can take besides a finite expression."""
+
+    __slots__ = ("name", "mathematica")
+
+    def __init__(self, name, mathematica):
+        self.name = name
+        self.mathematica = mathematica
+
+    def __repr__(self):
+        if _syntax == "mathematica":
+            return self.mathematica
+        return self.name
+
+    def __neg__(self):
+        if self is oo:
+            return _minus_oo
+        if self is _minus_oo:
+            return oo
+        return self
+
+    def __pos__(self):
+        return self
+
+    def __bool__(self):
+        raise TypeError(f"{self.name} has no truth value")
+
+    def __reduce__(self):
+        return (_special_by_name, (self.name,))
+
+
+oo = _Special("oo", "Infinity")                    # +infinity
+_minus_oo = _Special("-oo", "-Infinity")
+zoo = _Special("zoo", "ComplexInfinity")           # infinite with no definite direction
+Indeterminate = _Special("Indeterminate", "Indeterminate")  # e.g. different one-sided limits
+
+
+def _special_by_name(name):
+    return {"oo": oo, "-oo": _minus_oo, "zoo": zoo, "Indeterminate": Indeterminate}[name]
+
+
+def _point(point, context):
+    if point is oo:
+        return None, True
+    if point is _minus_oo:
+        raise UnsupportedDomainError("expansions at -oo: substitute x -> -x and expand at oo")
+    if isinstance(point, str) and point in ("oo", "inf", "Infinity"):
+        return None, True
+    return _as_expr(point, context), False
+
+
+def series(expr, x: Expr, point=0, order=6, *, terms: int | None = None) -> Series:
+    """Series of expr in x at point (a number, an expression, or oo).
+
+    ``order`` keeps the terms with exponent <= order, the meaning of
+    Mathematica's Series[f, {x, a, n}]; at oo the expansion is in 1/x.
+    ``terms=k`` instead returns the first k nonzero terms, however far they are.
+    Coefficients are exact and may contain parameters and log(x); prefactors
+    such as x^a or exp(1/x) are kept outside the series.
+    """
+    expr = _as_expr(expr, x.context)
+    p, inf = _point(point, x.context)
+    if terms is not None:
+        return _core.series_terms(expr, x, p if p is not None else 0, inf, terms)
+    return _core.series(expr, x, p if p is not None else 0, inf, order)
+
+
+def asymptotic(expr, x: Expr, point=oo, terms: int = 1) -> Expr:
+    """The first ``terms`` nonzero terms of the expansion at point (default oo)."""
+    return series(expr, x, point, terms=terms).truncate()
+
+
+_LIMIT_VALUES = {"+oo": lambda v: oo, "-oo": lambda v: _minus_oo, "zoo": lambda v: zoo,
+                 "indeterminate": lambda v: Indeterminate, "unknown": lambda v: Unknown,
+                 "finite": lambda v: v}
+
+
+def _limit_value(pair):
+    kind, value = pair
+    return _LIMIT_VALUES[kind](value)
+
+
+def limit(expr, x: Expr, point, direction: str = "both"):
+    """Limit of expr as x -> point (a number, an expression, oo or -oo).
+
+    ``direction``: "both" (default), "+" (from above) or "-" (from below).
+    Returns an expression, oo, -oo, zoo (complex infinity), Indeterminate
+    (one-sided limits differ) or Unknown (not decided).
+    """
+    expr = _as_expr(expr, x.context)
+    dirs = {"both": 0, "+": 1, "above": 1, "-": -1, "below": -1}
+    if direction not in dirs:
+        raise ValueError("direction must be 'both', '+' or '-'")
+    if point is oo or point is _minus_oo:
+        return _limit_value(_core.limit(expr, x, 0, 1 if point is oo else -1, 0))
+    return _limit_value(_core.limit(expr, x, _as_expr(point, x.context), 0, dirs[direction]))
+
+
+# --------------------------------------------------------------------- derivatives
+
+
+def gradient(expr, variables) -> list[Expr]:
+    """[df/dx1, ..., df/dxn], sharing subexpressions between the components."""
+    expr = _as_expr(expr)
+    return [diff(expr, v) for v in variables]
+
+
+def jacobian(exprs, variables) -> list[list[Expr]]:
+    """Matrix of first derivatives, rows for expressions, columns for variables."""
+    return [gradient(e, variables) for e in exprs]
+
+
+def hessian(expr, variables) -> list[list[Expr]]:
+    """Symmetric matrix of second derivatives."""
+    expr = _as_expr(expr)
+    g = gradient(expr, variables)
+    n = len(variables)
+    h = [[None] * n for _ in range(n)]
+    for i in range(n):
+        for j in range(i, n):
+            h[i][j] = h[j][i] = diff(g[i], variables[j])
+    return h
+
+
+def derivatives_at(expr, x: Expr, point, n: int) -> list[Expr]:
+    """[f(a), f'(a), ..., f^(n)(a)] from one Taylor expansion (Taylor mode)."""
+    s = series(expr, x, point, n)
+    if s.prefactor != 1 or s.valuation < 0:
+        raise UnsupportedDomainError("the function is not analytic at the point")
+    out, fact = [], 1
+    for k in range(n + 1):
+        if k:
+            fact *= k
+        out.append(s.coefficient(k) * fact)
+    return out
+
+
+# --------------------------------------------------------------------- kernel entry point
+
+
+def run(text: str, dialect: str | None = None, symbols: Mapping[str, Expr] | None = None,
+        context: Context | None = None, strict: bool = False):
+    """Evaluate text with operations, in FacetIR or Mathematica syntax.
+
+    FacetIR: ``series[x -> 0](sin(x)/x) @ need(order(4))``, ``lim[x -> 0](f)``,
+    ``expand(e)``, ``together(e)``, ``normal(S)``, ``N(e) @ need(digits(30))``.
+    Mathematica: ``Series[f, {x, 0, 4}]``, ``Limit[f, x -> Infinity]``,
+    ``Normal[...]``, ``Expand[...]``, ``N[e, 30]``, ``D[f, x]``.
+    Returns an expression, a Series, a limit value or a Ball.
+    """
+    if dialect is None:
+        dialect = "mathematica" if _syntax == "mathematica" else "surface"
+    kind, value = _core.run(text, dialect, dict(symbols or {}), context, strict)
+    if kind == "expression":
+        return value
+    if kind == "series":
+        return value
+    if kind == "limit":
+        return _limit_value(value)
+    re, im, re_d, im_d, rad = value
+    return Ball(re, im, rad, re_d, im_d)

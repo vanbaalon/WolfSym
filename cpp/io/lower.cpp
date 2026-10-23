@@ -1,0 +1,908 @@
+#include "io/lower.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <map>
+#include <set>
+
+#include "expr/ops.hpp"
+
+namespace wolfsymb {
+
+namespace F = facet;
+
+namespace {
+
+// ---------------------------------------------------------------- expression -> tree
+
+F::Ref rational_atom(const fmpq* q) {
+    Num tmp;
+    std::string s = tmp.rational_str(q);
+    return fmpz_is_one(fmpq_denref(q)) ? F::integer(s) : F::rat(s);
+}
+
+F::Ref num_tree(const Num& v, bool pretty) {
+    if (v.is_real()) return rational_atom(v.re());
+    F::Ref i = F::sym("I");
+    fmpq_t m;
+    fmpq_init(m);
+    fmpq_set(m, v.im());
+    bool im_negative = fmpq_sgn(m) < 0;
+    if (pretty && im_negative && !fmpq_is_zero(v.re())) fmpq_neg(m, m);  // shown as re - |im| I
+    F::Ref imag;
+    if (fmpq_is_one(m)) imag = i;
+    else if (pretty && fmpq_equal_si(m, -1)) imag = F::compound("neg", {i});
+    else imag = F::compound("*", {rational_atom(m), i});
+    fmpq_clear(m);
+    if (fmpq_is_zero(v.re())) return imag;
+    F::Ref re = rational_atom(v.re());
+    if (pretty && im_negative) return F::compound("-", {re, imag});
+    return F::compound("+", {re, imag});
+}
+
+class TreeBuilder {
+public:
+    explicit TreeBuilder(bool pretty) : pretty_(pretty) {}
+
+    F::Ref build(const Expr& e) {
+        auto it = memo_.find(e);
+        if (it != memo_.end()) return it->second;
+        F::Ref r = pretty_ ? pretty(e) : plain(e);
+        memo_.emplace(e, r);
+        return r;
+    }
+
+private:
+    F::Ref call_tree(const Expr& e) {
+        auto& c = as<CallNode>(e);
+        std::vector<F::Ref> args;
+        for (auto& a : c.args) args.push_back(build(a));
+        if (!c.head->is_derivative()) return F::compound(c.head->name, args);
+        // Derivative of a user function: diff sugar when the arguments are
+        // distinct symbols, otherwise (fderiv f (seq orders...) args...).
+        bool distinct_symbols = true;
+        ExprSet seen;
+        for (auto& a : c.args) distinct_symbols &= a.kind() == Kind::Symbol && seen.insert(a).second;
+        if (distinct_symbols) {
+            std::vector<F::Ref> d{F::compound(c.head->name, args)};
+            for (size_t i = 0; i < c.args.size(); ++i)
+                for (int k = 0; k < c.head->orders[i]; ++k) d.push_back(args[i]);
+            return F::compound("diff", d);
+        }
+        std::vector<F::Ref> orders;
+        for (int o : c.head->orders) orders.push_back(F::integer(std::to_string(o)));
+        std::vector<F::Ref> d{F::sym(c.head->name), F::compound("seq", orders)};
+        d.insert(d.end(), args.begin(), args.end());
+        return F::compound("fderiv", d);
+    }
+
+    F::Ref atom(const Expr& e) {
+        switch (e.kind()) {
+            case Kind::Symbol: return F::sym(as<SymbolNode>(e).name);
+            case Kind::Constant:
+                switch (as<ConstantNode>(e).id) {
+                    case ConstantId::Pi: return F::sym("pi");
+                    case ConstantId::EulerGamma: return F::sym("EulerGamma");
+                    case ConstantId::E: return F::compound("exp", {F::integer("1")});
+                }
+                break;
+            case Kind::Call: return call_tree(e);
+            default: break;
+        }
+        return nullptr;
+    }
+
+    // ---- canonical (plain) trees: n-ary + and *, explicit ^
+
+    F::Ref plain(const Expr& e) {
+        switch (e.kind()) {
+            case Kind::Number: return num_tree(num_of(e), false);
+            case Kind::Pow: return F::compound("^", {build(as<PowNode>(e).base), build(as<PowNode>(e).exp)});
+            case Kind::Mul: {
+                auto& m = as<MulNode>(e);
+                std::vector<F::Ref> a;
+                if (!m.coeff.is_one()) a.push_back(num_tree(m.coeff, false));
+                for (auto& f : m.factors) a.push_back(build(f));
+                return F::compound("*", a);
+            }
+            case Kind::Add: {
+                auto& s = as<AddNode>(e);
+                std::vector<F::Ref> a;
+                for (size_t i = 0; i < s.terms.size(); ++i) {
+                    if (s.coeffs[i].is_one()) { a.push_back(build(s.terms[i])); continue; }
+                    std::vector<F::Ref> t{num_tree(s.coeffs[i], false)};
+                    const Expr& r = s.terms[i];
+                    if (r.kind() == Kind::Mul)
+                        for (auto& f : as<MulNode>(r).factors) t.push_back(build(f));
+                    else
+                        t.push_back(build(r));
+                    a.push_back(F::compound("*", t));
+                }
+                if (!s.constant.is_zero()) a.push_back(num_tree(s.constant, false));
+                return F::compound("+", a);
+            }
+            default: return atom(e);
+        }
+    }
+
+    // ---- pretty trees: subtraction, division, sqrt
+
+    // Power factor b^k written for a numerator (k > 0 or symbolic).
+    F::Ref power_tree(const Expr& b, const Expr& k) {
+        if (is_one(k)) return build(b);
+        if (is_number(k) && num_of(k) == Num(1, 2)) return F::compound("sqrt", {build(b)});
+        return F::compound("^", {build(b), build(k)});
+    }
+
+    // c * prod(factors) with c != 0, as numerator / denominator.
+    F::Ref product_tree(const Num& c, const std::vector<Expr>& factors) {
+        std::vector<F::Ref> num, den;
+        bool negative = c.is_real() && c.is_negative_real();
+        if (!c.is_real()) {
+            num.push_back(num_tree(c, true));
+        } else {
+            Num a = negative ? -c : c;
+            auto int_atom = [](const fmpz* z) {
+                char* s = fmpz_get_str(nullptr, 10, z);
+                F::Ref r = F::integer(s);
+                flint_free(s);
+                return r;
+            };
+            if (!fmpz_is_one(fmpq_numref(a.re()))) num.push_back(int_atom(fmpq_numref(a.re())));
+            if (!fmpz_is_one(fmpq_denref(a.re()))) den.push_back(int_atom(fmpq_denref(a.re())));
+        }
+        for (auto& f : factors) {
+            auto [b, k] = f.kind() == Kind::Pow ? std::make_pair(as<PowNode>(f).base, as<PowNode>(f).exp)
+                                                : std::make_pair(f, f.ctx()->one());
+            if (is_number(k) && num_of(k).is_negative_real()) den.push_back(power_tree(b, number(f.ctx(), -num_of(k))));
+            else num.push_back(power_tree(b, k));
+        }
+        if (negative) {
+            if (num.empty()) num.push_back(F::integer("-1"));
+            else if (num[0]->tag == F::Tag::Int) num[0] = F::integer("-" + num[0]->text);
+            else num[0] = F::compound("neg", {num[0]});
+        }
+        F::Ref n = num.empty() ? F::integer("1") : num.size() == 1 ? num[0] : F::compound("*", num);
+        if (den.empty()) return n;
+        F::Ref d = den.size() == 1 ? den[0] : F::compound("*", den);
+        return F::compound("/", {n, d});
+    }
+
+    F::Ref term_tree(const Num& c, const Expr& rest) {
+        std::vector<Expr> f = rest.kind() == Kind::Mul ? as<MulNode>(rest).factors : std::vector<Expr>{rest};
+        if (rest.kind() == Kind::Mul && !as<MulNode>(rest).coeff.is_one())
+            return product_tree(c * as<MulNode>(rest).coeff, f);
+        return product_tree(c, f);
+    }
+
+    F::Ref pretty(const Expr& e) {
+        switch (e.kind()) {
+            case Kind::Number: return num_tree(num_of(e), true);
+            case Kind::Pow: return product_tree(Num(1), {e});
+            case Kind::Mul: return product_tree(as<MulNode>(e).coeff, as<MulNode>(e).factors);
+            case Kind::Add: {
+                auto& s = as<AddNode>(e);
+                // Terms in canonical order with the constant last, but lead with
+                // a positive term when there is one: y - x^2 rather than -(x^2) + y,
+                // and 1 - x rather than -x + 1.
+                std::vector<long> order;  // term indices; -1 stands for the constant
+                for (size_t i = 0; i < s.terms.size(); ++i) order.push_back((long)i);
+                if (!s.constant.is_zero()) order.push_back(-1);
+                // Negative reals and negative imaginary multiples print with a minus.
+                auto negative = [](const Num& c) {
+                    return c.is_real() ? c.is_negative_real() : (fmpq_is_zero(c.re()) && fmpq_sgn(c.im()) < 0);
+                };
+                auto coef = [&](long i) -> const Num& { return i < 0 ? s.constant : s.coeffs[i]; };
+                if (negative(coef(order[0]))) {
+                    auto it = std::find_if(order.begin(), order.end(), [&](long i) { return !negative(coef(i)); });
+                    if (it != order.end()) std::rotate(order.begin(), it, it + 1);
+                }
+                auto piece = [&](long i, const Num& c) { return i < 0 ? num_tree(c, true) : term_tree(c, s.terms[i]); };
+                F::Ref acc;
+                for (long i : order) {
+                    const Num& c = coef(i);
+                    if (!acc) { acc = piece(i, c); continue; }
+                    if (negative(c)) acc = F::compound("-", {acc, piece(i, -c)});
+                    else acc = F::compound("+", {acc, piece(i, c)});
+                }
+                return acc;
+            }
+            default: return atom(e);
+        }
+    }
+
+    bool pretty_;
+    ExprMap<F::Ref> memo_;
+};
+
+// ---------------------------------------------------------------- tree -> expression
+
+const std::set<std::string>& unsupported_heads() {
+    static const std::set<std::string> s = {
+        "binder", "range", "approach", "lam", "int", "sum", "prod", "lim", "forall", "exists",
+        "set", "seq", "setbuild", "dict", "pair", "at", "slice", "end", "idx", "up", "down",
+        "meta", "rule", "goal", "broadcast", "args", "subst", "@", "=", "!=", "<", ">", "<=",
+        ">=", "===", "~=", "~>", "=>", ":=", "->", "|>",
+        // Operations: evaluated by a kernel entry point, never by parsing.
+        "simplify", "expand", "factor", "solve", "together", "cancel", "apart", "series", "limit",
+        "integrate", "collect", "evaluate", "N", "normal", "seriesCoefficient", "coeff", "O"};
+    return s;
+}
+
+// Heads the kernel entry point evaluates (see io/kernel.hpp).
+const std::set<std::string>& operation_heads() {
+    static const std::set<std::string> s = {"expand", "together", "cancel", "factor", "series", "lim",
+                                            "normal", "N", "seriesCoefficient", "coeff"};
+    return s;
+}
+
+class Lowerer {
+public:
+    explicit Lowerer(const ReadOptions& o) : o_(o), ctx_(o.ctx) {}
+
+    Expr lower(const F::Ref& r) {
+        switch (r->tag) {
+            case F::Tag::Int: return number(ctx_, Num::from_string(r->text));
+            case F::Tag::Rat: {
+                size_t s = r->text.find('/');
+                Num p = Num::from_string(r->text.substr(0, s));
+                Num q = Num::from_string(r->text.substr(s + 1));
+                return number(ctx_, p / q);
+            }
+            case F::Tag::Real:
+                throw ExactnessError("real literal '" + r->text + "': WolfSymb works with exact numbers; write it as a rational");
+            case F::Tag::Str:
+                throw UnsupportedInterchangeError("string atoms are not expressions in WolfSymb");
+            case F::Tag::Sym: return symbol_ref(r->text);
+            case F::Tag::Compound: return lower_compound(*r);
+        }
+        throw UnsupportedInterchangeError("unknown FacetIR node");
+    }
+
+private:
+    Expr symbol_ref(const std::string& name) {
+        if (o_.symbols) {
+            auto it = o_.symbols->find(name);
+            if (it != o_.symbols->end()) {
+                if (it->second.ctx() != ctx_) throw ContextMismatchError("symbol '" + name + "' belongs to another context");
+                return it->second;
+            }
+        }
+        if (name == "I") return imaginary_unit(ctx_);
+        if (name == "pi") return constant(ctx_, ConstantId::Pi);
+        if (name == "EulerGamma") return constant(ctx_, ConstantId::EulerGamma);
+        if (name == "inf") throw UnsupportedInterchangeError("infinity (inf) is not supported by this WolfSymb version");
+        if (o_.strict) throw ParseError("unknown symbol '" + name + "'");
+        if (!valid_identifier(name))
+            throw UnsupportedInterchangeError("FacetIR name '" + name +
+                                              "' is not a WolfSymb symbol (indices and meta variables are not supported yet)");
+        return symbol(ctx_, name);
+    }
+
+    std::vector<Expr> lower_args(const F::Node& n) {
+        std::vector<Expr> a;
+        a.reserve(n.args.size());
+        for (auto& x : n.args) a.push_back(lower(x));
+        return a;
+    }
+
+    void arity(const F::Node& n, size_t k) {
+        if (n.args.size() != k)
+            throw ArityError("FacetIR head '" + n.text + "' takes " + std::to_string(k) + " argument(s), got " +
+                             std::to_string(n.args.size()));
+    }
+
+    const Head* function_head(const std::string& name, size_t nargs) {
+        if (const Head* h = ctx_->find_function(name)) {
+            if (h->arity != (int)nargs)
+                throw ArityError("'" + name + "' takes " + std::to_string(h->arity) + " argument(s), got " +
+                                 std::to_string(nargs));
+            return h;
+        }
+        if (o_.strict) throw ParseError("unknown function '" + name + "'");
+        if (!valid_identifier(name)) throw UnsupportedInterchangeError("FacetIR head '" + name + "' is not supported");
+        return ctx_->function(name, (int)nargs);
+    }
+
+    Expr lower_compound(const F::Node& n) {
+        for (auto& [k, v] : n.attrs)
+            if (k != "doc")
+                throw UnsupportedInterchangeError("FacetIR attribute :" + k + " is not supported yet (on '" + n.text + "')");
+        const std::string& h = n.text;
+        if (h == "+") return add(ctx_, lower_args(n));
+        if (h == "*") return mul(ctx_, lower_args(n));
+        if (h == "-") {
+            if (n.args.size() == 1) return neg(lower(n.args[0]));
+            arity(n, 2);
+            return sub(lower(n.args[0]), lower(n.args[1]));
+        }
+        if (h == "neg") { arity(n, 1); return neg(lower(n.args[0])); }
+        if (h == "/") { arity(n, 2); return div(lower(n.args[0]), lower(n.args[1])); }
+        if (h == "^") { arity(n, 2); return pow(lower(n.args[0]), lower(n.args[1])); }
+        if (h == "sqrt") { arity(n, 1); return pow(lower(n.args[0]), ctx_->half()); }
+        if (h == "rat") { arity(n, 2); return div(lower(n.args[0]), lower(n.args[1])); }
+        if (h == "diff") {
+            if (n.args.size() < 2) throw ArityError("diff needs a body and at least one variable");
+            Expr body = lower(n.args[0]);
+            for (size_t i = 1; i < n.args.size(); ++i) {
+                Expr v = lower(n.args[i]);
+                if (v.kind() != Kind::Symbol) throw UnsupportedInterchangeError("diff variables must be symbols");
+                body = diff(body, v);
+            }
+            return body;
+        }
+        if (h == "fderiv") {
+            if (n.args.size() < 2 || n.args[0]->tag != F::Tag::Sym || !n.args[1]->is("seq"))
+                throw UnsupportedInterchangeError("fderiv needs (fderiv f (seq orders...) args...)");
+            std::vector<int> orders;
+            for (auto& o : n.args[1]->args) {
+                if (o->tag != F::Tag::Int) throw UnsupportedInterchangeError("fderiv orders must be integers");
+                orders.push_back(std::stoi(o->text));
+            }
+            size_t nargs = n.args.size() - 2;
+            const Head* base = function_head(n.args[0]->text, nargs);
+            std::vector<Expr> args;
+            for (size_t i = 2; i < n.args.size(); ++i) args.push_back(lower(n.args[i]));
+            return call(ctx_->derivative(base, orders), args, ctx_);
+        }
+        if (o_.operation && operation_heads().count(h)) return o_.operation(n);
+        if (unsupported_heads().count(h))
+            throw UnsupportedInterchangeError("FacetIR head '" + h + "' is not supported by this WolfSymb version");
+        Builtin b = builtin_from_native(h);
+        if (b != Builtin::None) {
+            arity(n, (size_t)builtin_arity(b));
+            return call(ctx_->builtin(b), lower_args(n), ctx_);
+        }
+        const Head* fh = function_head(h, n.args.size());
+        return call(fh, lower_args(n), ctx_);
+    }
+
+    const ReadOptions& o_;
+    Context* ctx_;
+};
+
+// ---------------------------------------------------------------- Mathematica printer
+
+const char* mma_builtin(const std::string& native) {
+    Builtin b = builtin_from_native(native);
+    return b == Builtin::None ? nullptr : builtin_mathematica_name(b);
+}
+
+int mma_prec(const F::Ref& r) {
+    switch (r->tag) {
+        case F::Tag::Int: return r->text[0] == '-' ? 480 : 1000;
+        case F::Tag::Rat: return 400;
+        case F::Tag::Compound:
+            if ((r->text == "+" || r->text == "-") && r->args.size() >= 2) return 310;
+            if ((r->text == "*" || r->text == "/") && r->args.size() >= 2) return 400;
+            if (r->text == "neg" || (r->text == "-" && r->args.size() == 1)) return 480;
+            if (r->text == "^") return 590;
+            return 1000;
+        default: return 1000;
+    }
+}
+
+std::string mma_input(const F::Ref& r);
+
+std::string mma_wrap(const F::Ref& r, bool w) { return w ? "(" + mma_input(r) + ")" : mma_input(r); }
+
+std::string mma_args(const std::vector<F::Ref>& a, size_t from = 0) {
+    std::string s;
+    for (size_t i = from; i < a.size(); ++i) s += (i > from ? ", " : "") + mma_input(a[i]);
+    return s;
+}
+
+// Greek letters: WolfSymb/FacetIR names alpha, Gamma, ... <-> \[Alpha], \[CapitalGamma], ...
+const std::vector<std::pair<std::string, std::string>>& greek_names() {
+    static const std::vector<std::pair<std::string, std::string>> g = [] {
+        std::vector<std::pair<std::string, std::string>> v;
+        for (const char* n : {"Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota",
+                              "Kappa", "Lambda", "Mu", "Nu", "Xi", "Omicron", "Rho", "Sigma", "Tau", "Upsilon",
+                              "Phi", "Chi", "Psi", "Omega"}) {
+            std::string lower = n;
+            lower[0] = (char)std::tolower((unsigned char)lower[0]);
+            v.push_back({lower, std::string("\\[") + n + "]"});
+            v.push_back({n, std::string("\\[Capital") + n + "]"});
+        }
+        return v;
+    }();
+    return g;
+}
+
+std::string mma_symbol(const std::string& s) {
+    if (s == "pi") return "Pi";
+    for (auto& [name, mma] : greek_names())
+        if (name == s) return mma;
+    return s;  // I, EulerGamma and user names are spelled the same
+}
+
+std::string mma_derivative(const std::string& f, const std::vector<std::string>& orders, const std::string& args) {
+    std::string o;
+    for (size_t i = 0; i < orders.size(); ++i) o += (i ? ", " : "") + orders[i];
+    return "Derivative[" + o + "][" + f + "][" + args + "]";
+}
+
+std::string mma_input(const F::Ref& r) {
+    switch (r->tag) {
+        case F::Tag::Sym: return mma_symbol(r->text);
+        case F::Tag::Int: case F::Tag::Rat: return r->text;
+        case F::Tag::Real: return r->text;
+        case F::Tag::Str: return "\"" + r->text + "\"";
+        case F::Tag::Compound: break;
+    }
+    const auto& a = r->args;
+    const std::string& h = r->text;
+    int p = mma_prec(r);
+    if ((h == "+" || h == "*") && a.size() >= 2) {
+        std::string sep = h == "+" ? " + " : "*";
+        std::string s;
+        for (size_t i = 0; i < a.size(); ++i) s += (i ? sep : "") + mma_wrap(a[i], mma_prec(a[i]) < p);
+        return s;
+    }
+    if ((h == "-" || h == "/") && a.size() == 2)
+        return mma_wrap(a[0], mma_prec(a[0]) < p) + (h == "-" ? " - " : "/") + mma_wrap(a[1], mma_prec(a[1]) <= p);
+    if (h == "neg" || (h == "-" && a.size() == 1)) return "-" + mma_wrap(a[0], mma_prec(a[0]) < 480 || mma_prec(a[0]) == 400);
+    if (h == "^" && a.size() == 2) {
+        bool wb = mma_prec(a[0]) <= 590;
+        bool we = mma_prec(a[1]) < 1000;
+        return mma_wrap(a[0], wb) + "^" + mma_wrap(a[1], we);
+    }
+    if (h == "sqrt") return "Sqrt[" + mma_args(a) + "]";
+    if (h == "diff" && a.size() >= 2 && a[0]->is_compound()) {
+        const auto& call = *a[0];
+        std::vector<std::string> orders;
+        for (auto& arg : call.args) {
+            int k = 0;
+            for (size_t i = 1; i < a.size(); ++i) k += F::same_tree(a[i], arg);
+            orders.push_back(std::to_string(k));
+        }
+        return mma_derivative(call.text, orders, mma_args(call.args));
+    }
+    if (h == "fderiv" && a.size() >= 2) {
+        std::vector<std::string> orders;
+        for (auto& o : a[1]->args) orders.push_back(o->text);
+        return mma_derivative(a[0]->text, orders, mma_args(a, 2));
+    }
+    if (const char* name = mma_builtin(h)) return std::string(name) + "[" + mma_args(a) + "]";
+    return h + "[" + mma_args(a) + "]";
+}
+
+std::string mma_full(const F::Ref& r) {
+    switch (r->tag) {
+        case F::Tag::Sym: return mma_symbol(r->text);
+        case F::Tag::Int: return r->text;
+        case F::Tag::Rat: {
+            size_t s = r->text.find('/');
+            return "Rational[" + r->text.substr(0, s) + ", " + r->text.substr(s + 1) + "]";
+        }
+        case F::Tag::Real: return r->text;
+        case F::Tag::Str: return "\"" + r->text + "\"";
+        case F::Tag::Compound: break;
+    }
+    const auto& a = r->args;
+    auto list = [&](size_t from) {
+        std::string s;
+        for (size_t i = from; i < a.size(); ++i) s += (i > from ? ", " : "") + mma_full(a[i]);
+        return s;
+    };
+    const std::string& h = r->text;
+    if (h == "+") return "Plus[" + list(0) + "]";
+    if (h == "*") return "Times[" + list(0) + "]";
+    if (h == "^") return "Power[" + list(0) + "]";
+    if (h == "diff" || h == "fderiv") {
+        std::string in = mma_input(r);  // Derivative[...][f][args] is already FullForm-shaped
+        return in;
+    }
+    if (const char* name = mma_builtin(h)) return std::string(name) + "[" + list(0) + "]";
+    return h + "[" + list(0) + "]";
+}
+
+// ---------------------------------------------------------------- Mathematica reader
+
+class MmaParser {
+public:
+    explicit MmaParser(const std::string& in) : in_(in) {
+        if (in.size() > (64u << 20)) throw ParseError("input too large");
+        lex();
+    }
+
+    F::Ref parse() {
+        F::Ref r = rule();
+        if (toks_[p_].k != K::End) fail("unexpected '" + toks_[p_].s + "'");
+        return r;
+    }
+
+private:
+    enum class K { Ident, Int, Real, Str, Op, End };
+    struct Tok { K k; std::string s; size_t pos; };
+
+    [[noreturn]] void fail(const std::string& m) {
+        throw ParseError("Mathematica input: " + m + " at offset " + std::to_string(toks_[p_].pos));
+    }
+
+    void lex() {
+        size_t i = 0, n = in_.size();
+        while (true) {
+            while (i < n) {
+                if (std::isspace((unsigned char)in_[i])) { ++i; continue; }
+                if (in_[i] == '\\' && i + 1 < n && (in_[i + 1] == '\n' || in_[i + 1] == '\r')) { i += 2; continue; }
+                if (in_.compare(i, 2, "(*") == 0) {
+                    int depth = 0;
+                    size_t start = i;
+                    while (i < n) {
+                        if (in_.compare(i, 2, "(*") == 0) { ++depth; i += 2; }
+                        else if (in_.compare(i, 2, "*)") == 0) { i += 2; if (--depth == 0) break; }
+                        else ++i;
+                    }
+                    if (depth) throw ParseError("unterminated comment at offset " + std::to_string(start));
+                    continue;
+                }
+                break;
+            }
+            if (i >= n) break;
+            size_t s = i;
+            char c = in_[i];
+            if (std::isdigit((unsigned char)c) || (c == '.' && i + 1 < n && std::isdigit((unsigned char)in_[i + 1]))) {
+                bool real = false;
+                while (i < n && std::isdigit((unsigned char)in_[i])) ++i;
+                if (i < n && in_[i] == '.' && !(i + 1 < n && in_[i + 1] == '.')) {
+                    real = true;
+                    ++i;
+                    while (i < n && std::isdigit((unsigned char)in_[i])) ++i;
+                }
+                while (i < n && (in_[i] == '`' || (in_[i] == '*' && i + 1 < n && in_[i + 1] == '^'))) {
+                    real = true;  // precision marks and *^ exponents
+                    if (in_[i] == '`') { ++i; while (i < n && (std::isdigit((unsigned char)in_[i]) || in_[i] == '.' || in_[i] == '`')) ++i; }
+                    else { i += 2; if (i < n && in_[i] == '-') ++i; while (i < n && std::isdigit((unsigned char)in_[i])) ++i; }
+                }
+                toks_.push_back({real ? K::Real : K::Int, in_.substr(s, i - s), s});
+                continue;
+            }
+            if (std::isalpha((unsigned char)c) || c == '$' || (c == '\\' && i + 1 < n && in_[i + 1] == '[')) {
+                std::string name;
+                while (i < n) {
+                    if (std::isalnum((unsigned char)in_[i]) || in_[i] == '$' || in_[i] == '`') {
+                        name += in_[i++];
+                    } else if (in_[i] == '\\' && i + 1 < n && in_[i + 1] == '[') {
+                        size_t close = in_.find(']', i);
+                        if (close == std::string::npos) throw ParseError("unterminated named character at offset " + std::to_string(i));
+                        std::string full = in_.substr(i, close - i + 1);
+                        i = close + 1;
+                        std::string mapped;
+                        if (full == "\\[Pi]") mapped = "Pi";
+                        else if (full == "\\[ImaginaryI]") mapped = "I";
+                        else if (full == "\\[ExponentialE]") mapped = "E";
+                        else if (full == "\\[Infinity]") mapped = "Infinity";
+                        else
+                            for (auto& [nm, mma] : greek_names())
+                                if (mma == full) mapped = nm;
+                        if (mapped.empty()) throw ParseError("unsupported named character " + full + " at offset " + std::to_string(s));
+                        name += mapped;
+                    } else {
+                        break;
+                    }
+                }
+                toks_.push_back({K::Ident, name, s});
+                continue;
+            }
+            if (c == '"') {
+                ++i;
+                while (i < n && in_[i] != '"') i += in_[i] == '\\' ? 2 : 1;
+                if (i >= n) throw ParseError("unterminated string at offset " + std::to_string(s));
+                ++i;
+                toks_.push_back({K::Str, in_.substr(s + 1, i - s - 2), s});
+                continue;
+            }
+            if (in_.compare(i, 2, "->") == 0) {
+                toks_.push_back({K::Op, "->", s});
+                i += 2;
+                continue;
+            }
+            if (std::string("+-*/^()[],{}'").find(c) != std::string::npos) {
+                toks_.push_back({K::Op, std::string(1, c), s});
+                ++i;
+                continue;
+            }
+            throw ParseError(std::string("Mathematica input: unsupported character '") + c + "' at offset " + std::to_string(i));
+        }
+        toks_.push_back({K::End, "", n});
+    }
+
+    bool op(const char* s) const { return toks_[p_].k == K::Op && toks_[p_].s == s; }
+
+    void guard() {
+        if (++depth_ > 4000) fail("expression nested too deeply");
+    }
+
+    // a -> b (Rule), the lowest precedence in this subset
+    F::Ref rule() {
+        F::Ref l = sum();
+        if (op("->")) {
+            ++p_;
+            return F::compound("->", {l, sum()});
+        }
+        return l;
+    }
+
+    F::Ref sum() {
+        guard();
+        F::Ref l = product();
+        while (op("+") || op("-")) {
+            bool minus = toks_[p_++].s == "-";
+            F::Ref r = product();
+            l = F::compound(minus ? "-" : "+", {l, r});
+        }
+        --depth_;
+        return l;
+    }
+
+    bool starts_primary() const {
+        auto k = toks_[p_].k;
+        return k == K::Int || k == K::Real || k == K::Ident || k == K::Str || op("(") || op("{");
+    }
+
+    F::Ref product() {
+        F::Ref l = unary();
+        while (true) {
+            if (op("*")) { ++p_; l = F::compound("*", {l, unary()}); }
+            else if (op("/")) { ++p_; l = F::compound("/", {l, unary()}); }
+            else if (starts_primary()) { l = F::compound("*", {l, unary()}); }
+            else break;
+        }
+        return l;
+    }
+
+    F::Ref unary() {
+        guard();
+        F::Ref r;
+        if (op("-")) { ++p_; r = F::compound("neg", {unary()}); }
+        else if (op("+")) { ++p_; r = unary(); }
+        else r = power();
+        --depth_;
+        return r;
+    }
+
+    F::Ref power() {
+        F::Ref b = postfix();
+        if (op("^")) {
+            ++p_;
+            return F::compound("^", {b, unary()});
+        }
+        return b;
+    }
+
+    std::vector<F::Ref> bracket_args() {
+        ++p_;  // '['
+        std::vector<F::Ref> a;
+        if (op("]")) { ++p_; return a; }
+        while (true) {
+            a.push_back(rule());
+            if (op(",")) { ++p_; continue; }
+            if (!op("]")) fail("expected ']'");
+            ++p_;
+            return a;
+        }
+    }
+
+    F::Ref postfix() {
+        Tok t = toks_[p_];
+        if (t.k == K::Ident && toks_[p_ + 1].k == K::Op && toks_[p_ + 1].s == "'") {
+            // f'[x], f''[x]: Derivative[n][f][x] for a function of one argument.
+            ++p_;
+            int n = 0;
+            while (op("'")) { ++p_; ++n; }
+            if (!op("[")) fail("f' must be applied to an argument");
+            std::vector<F::Ref> args = bracket_args();
+            if (args.size() != 1) fail("f'[...] is only defined for functions of one argument");
+            return F::compound("fderiv", {F::sym(t.s), F::compound("seq", {F::integer(std::to_string(n))}), args[0]});
+        }
+        if (t.k == K::Ident && toks_[p_ + 1].k == K::Op && toks_[p_ + 1].s == "[") {
+            ++p_;
+            std::vector<F::Ref> a = bracket_args();
+            if (t.s == "Derivative") {
+                if (!op("[")) fail("Derivative[n][f][args] expected");
+                std::vector<F::Ref> f = bracket_args();
+                if (f.size() != 1 || f[0]->tag != F::Tag::Sym) fail("Derivative applies to a function name");
+                if (!op("[")) fail("Derivative[n][f] must be applied to arguments");
+                std::vector<F::Ref> args = bracket_args();
+                std::vector<F::Ref> d{f[0], F::compound("seq", a)};
+                d.insert(d.end(), args.begin(), args.end());
+                return F::compound("fderiv", d);
+            }
+            if (op("[")) fail("curried calls are only supported for Derivative");
+            return head_call(t.s, a);
+        }
+        return primary();
+    }
+
+    F::Ref head_call(const std::string& h, std::vector<F::Ref> a) {
+        auto need = [&](size_t k) {
+            if (a.size() != k) fail(h + " takes " + std::to_string(k) + " argument(s)");
+        };
+        if (h == "Series") {
+            // Series[f, {x, a, n}] -> (series (binder x (approach a)) f :need (order n))
+            if (a.size() != 2 || !a[1]->is("seq") || a[1]->args.size() != 3) fail("Series[f, {x, a, n}] expected");
+            auto& spec = a[1]->args;
+            F::Ref binder = F::compound("binder", {spec[0], F::compound("approach", {spec[1]})});
+            return F::compound("series", {binder, a[0]}, {{"need", F::compound("order", {spec[2]})}});
+        }
+        if (h == "SeriesCoefficient") {
+            if (a.size() != 2 || !a[1]->is("seq") || a[1]->args.size() != 3) fail("SeriesCoefficient[f, {x, a, n}] expected");
+            auto& spec = a[1]->args;
+            return F::compound("seriesCoefficient", {a[0], spec[0], spec[1], spec[2]});
+        }
+        if (h == "Limit") {
+            // Limit[f, x -> a, Direction -> d]
+            if (a.size() < 2 || !a[1]->is("->") || a[1]->args.size() != 2) fail("Limit[f, x -> a] expected");
+            F::Ref binder = F::compound("binder", {a[1]->args[0], F::compound("approach", {a[1]->args[1]})});
+            std::vector<std::pair<std::string, F::Ref>> attrs;
+            for (size_t i = 2; i < a.size(); ++i) {
+                if (!a[i]->is("->") || a[i]->args[0]->tag != F::Tag::Sym || a[i]->args[0]->text != "Direction")
+                    fail("unsupported Limit option");
+                const F::Ref& d = a[i]->args[1];
+                std::string side;
+                // Mathematica: Direction -> -1 or "FromAbove" approaches from larger values.
+                if ((d->tag == F::Tag::Str && d->text == "FromAbove") || (d->tag == F::Tag::Int && d->text == "-1"))
+                    side = "above";
+                else if ((d->tag == F::Tag::Str && d->text == "FromBelow") || (d->tag == F::Tag::Int && d->text == "1"))
+                    side = "below";
+                else if (d->tag == F::Tag::Str && (d->text == "TwoSided" || d->text == "Reals"))
+                    side = "both";
+                else if (d->tag == F::Tag::Sym && d->text == "Reals")
+                    side = "both";
+                else
+                    fail("unsupported Limit direction");
+                attrs.push_back({"from", F::sym(side)});
+            }
+            return F::compound("lim", {binder, a[0]}, attrs);
+        }
+        if (h == "Normal") { need(1); return F::compound("normal", a); }
+        if (h == "N") {
+            if (a.size() == 1) return F::compound("N", a);
+            need(2);
+            return F::compound("N", {a[0]}, {{"need", F::compound("digits", {a[1]})}});
+        }
+        if (h == "D") {
+            // D[e, x], D[e, x, y], D[e, {x, n}]: evaluated on reading, like diff[...].
+            if (a.size() < 2) fail("D needs an expression and at least one variable");
+            std::vector<F::Ref> d{a[0]};
+            for (size_t i = 1; i < a.size(); ++i) {
+                if (a[i]->is("seq")) {
+                    if (a[i]->args.size() != 2 || a[i]->args[1]->tag != F::Tag::Int) fail("D[e, {x, n}] needs an integer n");
+                    long k = std::stol(a[i]->args[1]->text);
+                    if (k < 0 || k > 10000) fail("derivative order out of range");
+                    for (long j = 0; j < k; ++j) d.push_back(a[i]->args[0]);
+                } else {
+                    d.push_back(a[i]);
+                }
+            }
+            if (d.size() == 1) return a[0];
+            return F::compound("diff", d);
+        }
+        // Operations map to their FacetIR heads, which reading rejects: they are
+        // evaluated by a kernel entry point, never by parsing.
+        static const std::map<std::string, std::string> operations = {
+            {"Expand", "expand"}, {"Together", "together"}, {"Cancel", "cancel"}, {"Factor", "factor"},
+            {"Simplify", "simplify"}, {"FullSimplify", "simplify"},
+            {"Integrate", "integrate"}, {"Solve", "solve"}, {"Apart", "apart"},
+            {"Collect", "collect"}, {"Sum", "sum"}, {"Product", "prod"}};
+        auto op_it = operations.find(h);
+        if (op_it != operations.end()) return F::compound(op_it->second, a);
+        if (h == "Plus") return F::compound("+", a);
+        if (h == "Times") return F::compound("*", a);
+        if (h == "Power") { need(2); return F::compound("^", a); }
+        if (h == "Subtract") { need(2); return F::compound("-", a); }
+        if (h == "Divide") { need(2); return F::compound("/", a); }
+        if (h == "Minus") { need(1); return F::compound("neg", a); }
+        if (h == "Sqrt") { need(1); return F::compound("sqrt", a); }
+        if (h == "Rational") {
+            need(2);
+            if (a[0]->tag == F::Tag::Int && a[1]->tag == F::Tag::Int) return F::rat(a[0]->text + "/" + a[1]->text);
+            return F::compound("/", a);
+        }
+        if (h == "Complex") { need(2); return F::compound("+", {a[0], F::compound("*", {a[1], F::sym("I")})}); }
+        // Reciprocal trigonometric functions: Sec[x] = 1/Cos[x], ...
+        static const std::map<std::string, std::string> reciprocal = {
+            {"Sec", "cos"}, {"Csc", "sin"}, {"Cot", "tan"}, {"Sech", "cosh"}, {"Csch", "sinh"}, {"Coth", "tanh"}};
+        auto rec = reciprocal.find(h);
+        if (rec != reciprocal.end()) {
+            need(1);
+            return F::compound("^", {F::compound(rec->second, a), F::integer("-1")});
+        }
+        if (h == "ArcCot") { need(1); return F::compound("atan", {F::compound("^", {a[0], F::integer("-1")})}); }
+        if (h == "Log" && a.size() == 2)
+            return F::compound("/", {F::compound("log", {a[1]}), F::compound("log", {a[0]})});
+        if (h == "PolyGamma" && a.size() == 1) return F::compound("polygamma", {F::integer("0"), a[0]});
+        Builtin b = builtin_from_mathematica(h);
+        if (b != Builtin::None) return F::compound(builtin_native_name(b), a);
+        return F::compound(h, a);
+    }
+
+    F::Ref primary() {
+        Tok t = toks_[p_++];
+        switch (t.k) {
+            case K::Int: return F::integer(t.s);
+            case K::Real: return F::real(t.s);
+            case K::Str: return F::str(t.s);
+            case K::Ident:
+                if (t.s == "E") return F::compound("exp", {F::integer("1")});
+                if (t.s == "Pi") return F::sym("pi");
+                if (t.s == "Infinity") return F::sym("inf");
+                return F::sym(t.s);
+            case K::Op:
+                if (t.s == "(") {
+                    F::Ref r = sum();
+                    if (!op(")")) fail("expected ')'");
+                    ++p_;
+                    return r;
+                }
+                if (t.s == "{") {  // a list: an ordered FacetIR seq
+                    std::vector<F::Ref> items;
+                    if (op("}")) { ++p_; return F::compound("seq", items); }
+                    while (true) {
+                        items.push_back(sum());
+                        if (op(",")) { ++p_; continue; }
+                        if (!op("}")) fail("expected '}'");
+                        ++p_;
+                        return F::compound("seq", items);
+                    }
+                }
+                --p_;
+                fail("unexpected '" + t.s + "'");
+            case K::End:
+                --p_;
+                fail("unexpected end of input");
+        }
+        fail("unexpected token");
+    }
+
+    const std::string& in_;
+    std::vector<Tok> toks_;
+    size_t p_ = 0;
+    int depth_ = 0;
+};
+
+}  // namespace
+
+Expr from_facet(const F::Ref& tree, const ReadOptions& opts) {
+    if (!opts.ctx) throw UnsupportedDomainError("from_facet: no context given");
+    return Lowerer(opts).lower(tree);
+}
+
+F::Ref to_facet(const Expr& e, bool pretty) { return TreeBuilder(pretty).build(e); }
+
+Expr parse_text(const std::string& text, const std::string& projection, const ReadOptions& opts) {
+    F::Ref t;
+    if (projection == "surface") t = F::read_surface(text);
+    else if (projection == "strict") t = F::read_strict(text);
+    else if (projection == "core") t = F::read_core(text);
+    else if (projection == "object") t = F::read_object(text);
+    else if (projection == "mathematica" || projection == "fullform") return from_mathematica(text, opts);
+    else throw UnsupportedInterchangeError("unknown projection '" + projection + "'");
+    return from_facet(t, opts);
+}
+
+std::string print_text(const Expr& e, const std::string& projection) {
+    if (projection == "surface") return F::print_surface(to_facet(e, true));
+    if (projection == "strict") return F::print_strict(to_facet(e, false));
+    if (projection == "core") return F::print_core(to_facet(e, false));
+    if (projection == "object") return F::print_object(to_facet(e, false));
+    if (projection == "latex") return F::print_latex(to_facet(e, true));
+    if (projection == "mathematica") return to_mathematica(e, false);
+    if (projection == "fullform") return to_mathematica(e, true);
+    throw UnsupportedInterchangeError("unknown projection '" + projection + "'");
+}
+
+std::string print_latex(const Expr& e) { return F::print_latex(to_facet(e, true)); }
+
+std::string to_mathematica(const Expr& e, bool full_form) {
+    return full_form ? mma_full(to_facet(e, false)) : mma_input(to_facet(e, true));
+}
+
+Expr from_mathematica(const std::string& text, const ReadOptions& opts) {
+    return from_facet(MmaParser(text).parse(), opts);
+}
+
+F::Ref read_mathematica_tree(const std::string& text) { return MmaParser(text).parse(); }
+
+}  // namespace wolfsymb

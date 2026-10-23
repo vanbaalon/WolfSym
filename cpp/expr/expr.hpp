@@ -1,0 +1,302 @@
+// Immutable, hash-consed expression DAG (V1 §5.1, PLAN-V4 §3.1-3.2, §4.1, §4.3).
+//
+// Every node is interned in its Context, so within one context two expressions
+// are L0-equal exactly when they are the same pointer. Constructors (the
+// builders at the bottom of this file) apply the L0 rules of docs_external/semantics.md.
+#pragma once
+
+#include <atomic>
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
+#include "core/error.hpp"
+#include "num/num.hpp"
+
+namespace wolfsymb {
+
+class Context;
+struct Node;
+
+// Kind order is part of the canonical order and of the serialisation format.
+enum class Kind : uint8_t {
+    Number = 0,
+    Constant = 1,
+    Symbol = 2,
+    Call = 3,
+    Pow = 4,
+    Mul = 5,
+    Add = 6,
+    OrderedMul = 7,  // reserved for operator algebras (V1 §5.5)
+    SuperMul = 8,    // reserved for supercommutative products
+};
+
+enum class ConstantId : uint8_t { Pi = 0, E = 1, EulerGamma = 2 };
+
+// Symbol assumptions, closed under implication by normalize_assumptions().
+enum Assumption : uint32_t {
+    kReal = 1u << 0,
+    kPositive = 1u << 1,
+    kNegative = 1u << 2,
+    kNonnegative = 1u << 3,
+    kNonzero = 1u << 4,
+    kInteger = 1u << 5,
+};
+uint32_t normalize_assumptions(uint32_t bits);  // throws AssumptionError
+
+// ---------------------------------------------------------------- Expr handle
+
+class Expr {
+public:
+    Expr() = default;
+    explicit Expr(const Node* n);  // takes a new reference
+    Expr(const Expr& o);
+    Expr(Expr&& o) noexcept : n_(o.n_) { o.n_ = nullptr; }
+    Expr& operator=(const Expr& o);
+    Expr& operator=(Expr&& o) noexcept;
+    ~Expr();
+
+    // Adopt a node whose reference count was already incremented for us.
+    static Expr adopt(const Node* n) { Expr e; e.n_ = n; return e; }
+
+    const Node* get() const { return n_; }
+    const Node* operator->() const { return n_; }
+    explicit operator bool() const { return n_ != nullptr; }
+    bool operator==(const Expr& o) const { return n_ == o.n_; }
+    bool operator!=(const Expr& o) const { return n_ != o.n_; }
+
+    Kind kind() const;
+    Context* ctx() const;
+    uint64_t hash() const;
+
+private:
+    const Node* n_ = nullptr;
+};
+
+struct ExprPtrHash {
+    size_t operator()(const Expr& e) const { return std::hash<const void*>()(e.get()); }
+};
+template <class V>
+using ExprMap = std::unordered_map<Expr, V, ExprPtrHash>;
+using ExprSet = std::unordered_set<Expr, ExprPtrHash>;
+
+// ---------------------------------------------------------------- Function heads
+
+enum class Builtin : uint8_t {
+    None = 0,
+    Exp, Log, Sin, Cos, Tan, Sinh, Cosh, Tanh,
+    ASin, ACos, ATan, ASinh, ACosh, ATanh,
+    Gamma, Zeta, PolyGamma,
+};
+
+// A declared function head. Heads are declarations: owned by their context,
+// never freed, and identified by (name, arity) or by (base head, orders) for
+// derivative heads Derivative[n1, ..., nk][f].
+struct Head {
+    std::string name;          // native name ("sin", "f"); for derivatives, the base name
+    int arity = 1;
+    Builtin builtin = Builtin::None;
+    const Head* base = nullptr;  // non-null for derivative heads
+    std::vector<int> orders;     // derivative orders per argument
+    uint64_t hash = 0;
+    std::string key;             // unique key within the context
+
+    bool is_derivative() const { return base != nullptr; }
+};
+
+const char* builtin_mathematica_name(Builtin b);
+const char* builtin_native_name(Builtin b);
+Builtin builtin_from_native(const std::string& name);
+Builtin builtin_from_mathematica(const std::string& name);
+int builtin_arity(Builtin b);
+
+// ---------------------------------------------------------------- Nodes
+
+struct Node {
+    mutable std::atomic<uint32_t> rc{1};
+    const Kind kind;
+    uint64_t hash = 0;
+    Context* ctx = nullptr;
+
+    explicit Node(Kind k) : kind(k) {}
+    virtual ~Node() = default;
+};
+
+struct NumberNode final : Node {
+    Num value;
+    explicit NumberNode(Num v) : Node(Kind::Number), value(std::move(v)) {}
+};
+
+struct ConstantNode final : Node {
+    ConstantId id;
+    explicit ConstantNode(ConstantId i) : Node(Kind::Constant), id(i) {}
+};
+
+struct SymbolNode final : Node {
+    std::string name;
+    uint32_t assumptions;
+    SymbolNode(std::string n, uint32_t a) : Node(Kind::Symbol), name(std::move(n)), assumptions(a) {}
+};
+
+struct CallNode final : Node {
+    const Head* head;
+    std::vector<Expr> args;
+    CallNode(const Head* h, std::vector<Expr> a) : Node(Kind::Call), head(h), args(std::move(a)) {}
+};
+
+struct PowNode final : Node {
+    Expr base, exp;
+    PowNode(Expr b, Expr e) : Node(Kind::Pow), base(std::move(b)), exp(std::move(e)) {}
+};
+
+// coeff * prod(factors); factors are atoms or Pow nodes with distinct bases,
+// sorted by (base, exponent). Never a single factor with coeff 1. The result
+// depends only on the multiset of flattened factors (no distribution).
+struct MulNode final : Node {
+    Num coeff;
+    std::vector<Expr> factors;
+    MulNode(Num c, std::vector<Expr> f) : Node(Kind::Mul), coeff(std::move(c)), factors(std::move(f)) {}
+};
+
+// constant + sum(coeffs[i] * terms[i]); terms are non-numeric, never Add, never
+// a Mul with coeff != 1; distinct and sorted canonically. Numeric multiples of
+// sums are flattened, so the result depends only on the multiset of terms.
+struct AddNode final : Node {
+    Num constant;
+    std::vector<Num> coeffs;
+    std::vector<Expr> terms;
+    AddNode(Num c, std::vector<Num> k, std::vector<Expr> t)
+        : Node(Kind::Add), constant(std::move(c)), coeffs(std::move(k)), terms(std::move(t)) {}
+};
+
+template <class T>
+inline const T& as(const Expr& e) { return static_cast<const T&>(*e.get()); }
+
+inline Kind Expr::kind() const { return n_->kind; }
+inline Context* Expr::ctx() const { return n_->ctx; }
+inline uint64_t Expr::hash() const { return n_->hash; }
+
+// ---------------------------------------------------------------- Context
+
+struct ContextSettings {
+    long characteristic = 0;
+    std::map<std::string, std::string> conventions;  // no silent defaults (PLAN-V4 §3.6)
+};
+
+// Immutable context: settings plus the interning tables and declarations.
+// Contexts are registered by content and live for the whole process, so
+// context(settings) is idempotent and nodes never outlive their context.
+class Context {
+public:
+    static Context* get(const ContextSettings& s);
+    static Context* default_context();
+
+    const ContextSettings& settings() const { return settings_; }
+    const std::string& id() const { return id_; }
+    uint64_t id_hash() const { return id_hash_; }
+
+    // Interning: returns the canonical node equal to `cand`, consuming it.
+    Expr intern(std::unique_ptr<Node> cand);
+    void dispose(const Node* n);  // called when a node's refcount reaches zero
+    size_t live_nodes() const;
+
+    // Declarations.
+    const Head* function(const std::string& name, int arity);  // idempotent
+    const Head* builtin(Builtin b);
+    const Head* derivative(const Head* base, const std::vector<int>& orders);
+    const Head* find_function(const std::string& name) const;
+
+    // Frequently used numbers, held permanently.
+    const Expr& zero() const { return zero_; }
+    const Expr& one() const { return one_; }
+    const Expr& minus_one() const { return minus_one_; }
+    const Expr& half() const { return half_; }
+
+private:
+    explicit Context(ContextSettings s);
+    void really_dispose(const Node* n);
+
+    struct NodePtrHash {
+        size_t operator()(const Node* n) const { return n->hash; }
+    };
+    struct NodeShallowEq {
+        bool operator()(const Node* a, const Node* b) const;
+    };
+    static constexpr size_t kShards = 64;
+    struct Shard {
+        std::mutex mu;
+        std::unordered_set<const Node*, NodePtrHash, NodeShallowEq> table;
+    };
+
+    ContextSettings settings_;
+    std::string id_;
+    uint64_t id_hash_ = 0;
+    std::unique_ptr<Shard[]> shards_;
+    mutable std::mutex heads_mu_;
+    std::map<std::string, std::unique_ptr<Head>> heads_;
+    Expr zero_, one_, minus_one_, half_;
+};
+
+void check_same_context(const Expr& a, const Expr& b);
+
+// ---------------------------------------------------------------- Builders (L0)
+
+Expr number(Context* ctx, Num v);
+Expr integer(Context* ctx, long v);
+Expr imaginary_unit(Context* ctx);
+Expr constant(Context* ctx, ConstantId id);
+Expr symbol(Context* ctx, const std::string& name, uint32_t assumptions = 0);
+bool valid_identifier(const std::string& name);  // [A-Za-z][A-Za-z0-9]*, Facet-compatible
+Expr add(Context* ctx, const std::vector<Expr>& args);
+Expr mul(Context* ctx, const std::vector<Expr>& args);
+Expr pow(const Expr& base, const Expr& exp);
+Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx);
+
+Expr add(const Expr& a, const Expr& b);
+Expr sub(const Expr& a, const Expr& b);
+Expr mul(const Expr& a, const Expr& b);
+Expr div(const Expr& a, const Expr& b);
+Expr neg(const Expr& a);
+Expr pow_si(const Expr& base, long e);
+Expr scale(const Num& c, const Expr& e);
+
+// Trusted constructors for kernels that already produce L0 form (e.g. the
+// polynomial back-conversion). The caller guarantees the invariants stated
+// on MulNode and AddNode: factors sorted by compare_factors with distinct
+// bases; terms sorted by compare_terms, distinct, non-numeric, coefficients
+// nonzero. Nothing is checked.
+Expr make_mul_l0(Context* ctx, Num coeff, std::vector<Expr> factors);
+Expr make_add_l0(Context* ctx, Num constant, std::vector<Num> coeffs, std::vector<Expr> terms);
+
+// Rebuild a node of the same kind and payload over new children (applies L0).
+// Children are in the order given by children().
+std::vector<Expr> children(const Expr& e);
+Expr rebuild(const Expr& e, const std::vector<Expr>& kids);
+
+// Canonical total order (PLAN-V4 §3.1 rule 4): depends only on structure,
+// names and values, never on addresses, hashes or declaration counters.
+int compare(const Expr& a, const Expr& b);
+int compare_heads(const Head* a, const Head* b);
+int compare_factors(const Expr& f, const Expr& g);  // Mul factors: by base, then exponent
+int compare_terms(const Expr& a, const Expr& b);    // Add terms: graded lex, highest degree first
+// compare_terms for two terms already known to have the same total degree.
+int compare_terms_same_degree(const Expr& a, const Expr& b);
+
+// Small helpers.
+inline bool is_number(const Expr& e) { return e.kind() == Kind::Number; }
+inline const Num& num_of(const Expr& e) { return as<NumberNode>(e).value; }
+bool is_integer_number(const Expr& e);
+bool is_zero(const Expr& e);
+bool is_one(const Expr& e);
+// Split a Mul factor into (base, exponent); exp(a) splits as (E, a).
+std::pair<Expr, Expr> split_power(const Expr& f);
+// Split an Add term into (numeric coefficient, rest).
+std::pair<Num, Expr> split_coeff(const Expr& t);
+
+}  // namespace wolfsymb

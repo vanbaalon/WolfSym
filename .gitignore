@@ -1,0 +1,16 @@
+# Internal design documents: not published
+docs/
+
+# Build and environment
+build/
+build-*/
+.venv/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+.hypothesis/
+compile_commands.json
+
+# OS and editors
+.DS_Store
+.vscode/

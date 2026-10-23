@@ -1,0 +1,39 @@
+# Common tasks. Run `just` to list them.
+
+default:
+    @just --list
+
+# Build and install the Python package (editable)
+install:
+    uv venv --allow-existing && uv pip install -e ".[test]"
+
+# C++ and Python tests
+test: install
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+    cmake --build build
+    ./build/wolfsymb_tests
+    .venv/bin/python -m pytest
+
+# C++ tests under AddressSanitizer and UndefinedBehaviorSanitizer
+asan:
+    cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DWOLFSYMB_SANITIZE=ON
+    cmake --build build-asan
+    ASAN_OPTIONS=detect_leaks=0:detect_container_overflow=0 ./build-asan/wolfsymb_tests
+
+# Concurrency tests under ThreadSanitizer
+tsan:
+    cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DWOLFSYMB_TSAN=ON
+    cmake --build build-tsan
+    ./build-tsan/wolfsymb_tests "[threads]"
+
+# Differential tests against recorded Mathematica results
+differential:
+    .venv/bin/python -m pytest tests/differential
+
+# Regenerate differential cases (then run cases.wl in a Wolfram kernel)
+differential-cases:
+    .venv/bin/python -m tests.differential.mathematica generate
+
+# Kernel benchmarks
+bench:
+    .venv/bin/python tests/benchmarks/bench_kernel.py 5

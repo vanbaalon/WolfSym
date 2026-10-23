@@ -1,0 +1,572 @@
+// Python bindings (nanobind). The public API lives in python/wolfsymb/api.py;
+// this module exposes the kernel objects and operations it builds on.
+#include <algorithm>
+#include <atomic>
+#include <cstring>
+
+#include <nanobind/nanobind.h>
+#include <nanobind/stl/map.h>
+#include <nanobind/stl/optional.h>
+#include <nanobind/stl/pair.h>
+#include <nanobind/stl/string.h>
+#include <nanobind/stl/tuple.h>
+#include <nanobind/stl/vector.h>
+
+#include <thread>
+
+#include "core/threads.hpp"
+#include "expr/expr.hpp"
+#include "expr/ops.hpp"
+#include "io/cbor.hpp"
+#include "io/kernel.hpp"
+#include "io/series_io.hpp"
+#include "series/series.hpp"
+#include "io/lower.hpp"
+#include "numeric/eval.hpp"
+#include "poly/poly.hpp"
+
+namespace nb = nanobind;
+using namespace wolfsymb;
+
+namespace {
+
+using Release = nb::call_guard<nb::gil_scoped_release>;
+
+Context* default_ctx() { return Context::default_context(); }
+
+// Display syntax for repr/str: presentation only, never part of identity.
+std::atomic<int> g_display{0};  // 0: FacetIR surface, 1: Mathematica InputForm
+
+std::string display(const Expr& e) { return print_text(e, g_display.load() ? "mathematica" : "surface"); }
+Expr need(nb::handle h, Context* ctx);
+
+std::string display_series(const SeriesResult& s) { return print_series(s, g_display.load() ? "mathematica" : "surface"); }
+
+nb::object fraction_of(long p, long q) {
+    return nb::module_::import_("fractions").attr("Fraction")(p, q);
+}
+
+nb::object limit_to_python(const LimitResult& r) {
+    static const char* names[] = {"finite", "+oo", "-oo", "zoo", "indeterminate", "unknown"};
+    nb::object value = r.kind == LimitKind::Finite ? nb::cast(r.value) : nb::none();
+    return nb::make_tuple(names[(int)r.kind], value);
+}
+
+Num num_from_python(nb::handle h) {
+    Expr e = need(h, default_ctx());
+    if (!is_number(e) || !num_of(e).is_real()) throw nb::type_error("expected a rational number");
+    return num_of(e);
+}
+
+nb::object run_to_python(const RunResult& r) {
+    switch (r.kind) {
+        case RunResult::Kind::Expression: return nb::make_tuple("expression", r.expr);
+        case RunResult::Kind::Series: return nb::make_tuple("series", r.series);
+        case RunResult::Kind::Limit: return nb::make_tuple("limit", limit_to_python(r.limit));
+        case RunResult::Kind::Numeric:
+            return nb::make_tuple("numeric", nb::make_tuple(r.numeric.real, r.numeric.imag, r.numeric.real_d,
+                                                           r.numeric.imag_d, r.numeric.radius));
+    }
+    return nb::none();
+}
+
+// Python scalar -> Expr in `ctx`. Floats and complex numbers are rejected
+// (PLAN-V4 §3.7); unknown types yield nullopt so operators can return
+// NotImplemented.
+std::optional<Expr> coerce(nb::handle h, Context* ctx) {
+    if (nb::isinstance<Expr>(h)) return nb::cast<Expr>(h);
+    if (PyBool_Check(h.ptr())) throw ExactnessError("booleans are not numbers in WolfSymb");
+    if (PyLong_Check(h.ptr())) {
+        int overflow = 0;
+        long long v = PyLong_AsLongLongAndOverflow(h.ptr(), &overflow);
+        if (!overflow) return number(ctx, Num((long)v));
+        return number(ctx, Num::from_string(nb::cast<std::string>(nb::str(h))));
+    }
+    if (PyFloat_Check(h.ptr()) || PyComplex_Check(h.ptr()))
+        throw ExactnessError("Python floats and complex numbers are not converted to exact numbers; "
+                             "use rational(p, q) or I");
+    nb::object fractions = nb::module_::import_("fractions");
+    if (nb::isinstance(h, fractions.attr("Fraction"))) {
+        Expr p = *coerce(h.attr("numerator"), ctx);
+        Expr q = *coerce(h.attr("denominator"), ctx);
+        return div(p, q);
+    }
+    return std::nullopt;
+}
+
+Expr need(nb::handle h, Context* ctx) {
+    auto e = coerce(h, ctx);
+    if (!e) throw nb::type_error("expected a WolfSymb expression or an exact Python number");
+    return *e;
+}
+
+template <class F>
+nb::object binop(const Expr& self, nb::handle other, F f) {
+    auto o = coerce(other, self.ctx());
+    if (!o) return nb::borrow(Py_NotImplemented);
+    return nb::cast(f(self, *o));
+}
+
+std::string kind_name(Kind k) {
+    switch (k) {
+        case Kind::Number: return "number";
+        case Kind::Constant: return "constant";
+        case Kind::Symbol: return "symbol";
+        case Kind::Call: return "call";
+        case Kind::Pow: return "pow";
+        case Kind::Mul: return "mul";
+        case Kind::Add: return "add";
+        default: return "reserved";
+    }
+}
+
+// SymPy-like argument view: sums list their terms (with coefficients) and
+// constant, products their coefficient and factors.
+std::vector<Expr> args_of(const Expr& e) {
+    Context* c = e.ctx();
+    switch (e.kind()) {
+        case Kind::Add: {
+            auto& a = as<AddNode>(e);
+            std::vector<Expr> r;
+            if (!a.constant.is_zero()) r.push_back(number(c, a.constant));
+            for (size_t i = 0; i < a.terms.size(); ++i) r.push_back(scale(a.coeffs[i], a.terms[i]));
+            return r;
+        }
+        case Kind::Mul: {
+            auto& m = as<MulNode>(e);
+            std::vector<Expr> r;
+            if (!m.coeff.is_one()) r.push_back(number(c, m.coeff));
+            r.insert(r.end(), m.factors.begin(), m.factors.end());
+            return r;
+        }
+        default:
+            return children(e);
+    }
+}
+
+nb::object number_to_python(const Expr& e) {
+    if (!is_number(e)) throw nb::type_error("not a number");
+    const Num& v = num_of(e);
+    if (!v.is_real()) throw nb::type_error("not a real number");
+    nb::object py_int = nb::module_::import_("builtins").attr("int");
+    char* n = fmpz_get_str(nullptr, 10, fmpq_numref(v.re()));
+    char* d = fmpz_get_str(nullptr, 10, fmpq_denref(v.re()));
+    nb::object num = py_int(nb::str(n)), den = py_int(nb::str(d));
+    flint_free(n);
+    flint_free(d);
+    if (v.is_integer()) return num;
+    return nb::module_::import_("fractions").attr("Fraction")(num, den);
+}
+
+}  // namespace
+
+NB_MODULE(_core, m) {
+    m.doc() = "WolfSymb kernel (C++20, FLINT)";
+    // Module-level constants (I, pi, ...) legitimately outlive interpreter
+    // teardown; nanobind's leak report would be noise.
+    nb::set_leak_warnings(false);
+
+    // Multithreaded by default (results do not depend on the thread count).
+    {
+        unsigned hw = std::thread::hardware_concurrency();
+        set_threads((int)std::max(1u, std::min(hw ? hw : 1u, 4u)));
+    }
+    m.def("set_threads", &set_threads, nb::arg("n"));
+    m.def("get_threads", &get_threads);
+    m.def("term_count", [](const Expr& e) -> size_t {
+        if (e.kind() != Kind::Add) return 1;
+        auto& a = as<AddNode>(e);
+        return a.terms.size() + (a.constant.is_zero() ? 0 : 1);
+    });
+
+    nb::register_exception_translator([](const std::exception_ptr& p, void*) {
+        try {
+            std::rethrow_exception(p);
+        } catch (const Error& e) {
+            nb::object errors = nb::module_::import_("wolfsymb.errors");
+            nb::object cls = errors.attr("lookup")(e.cls());
+            const char* what = e.what();
+            nb::object msg = nb::steal(PyUnicode_DecodeUTF8(what, (Py_ssize_t)std::strlen(what), "replace"));
+            nb::object exc = cls(msg, e.code());
+            PyErr_SetObject(cls.ptr(), exc.ptr());
+        }
+    });
+
+    // ---------------------------------------------------------------- Context
+    nb::class_<Context>(m, "Context")
+        .def_prop_ro("id", &Context::id)
+        .def_prop_ro("characteristic", [](const Context& c) { return c.settings().characteristic; })
+        .def_prop_ro("conventions", [](const Context& c) { return c.settings().conventions; })
+        .def_prop_ro("live_nodes", &Context::live_nodes)
+        .def("__repr__", [](const Context& c) { return "<wolfsymb.Context " + c.id() + ">"; })
+        .def("__eq__", [](const Context& a, const Context& b) { return &a == &b; })
+        .def("__hash__", [](const Context& c) { return (Py_hash_t)c.id_hash(); });
+
+    m.def("default_context", &default_ctx, nb::rv_policy::reference);
+    m.def(
+        "make_context",
+        [](long characteristic, const std::map<std::string, std::string>& conventions) {
+            ContextSettings s;
+            s.characteristic = characteristic;
+            s.conventions = conventions;
+            return Context::get(s);
+        },
+        nb::rv_policy::reference);
+
+    // ---------------------------------------------------------------- Head
+    nb::class_<Head>(m, "FunctionHead")
+        .def_ro("name", &Head::name)
+        .def_ro("arity", &Head::arity)
+        .def_prop_ro("orders", [](const Head& h) { return h.orders; })
+        .def_prop_ro("is_builtin", [](const Head& h) { return h.builtin != Builtin::None; })
+        .def("__repr__",
+             [](const Head& h) {
+                 return "<wolfsymb.FunctionHead " + h.name + "/" + std::to_string(h.arity) + ">";
+             })
+        .def(
+            "__call__",
+            [](const Head& h, nb::args args) {
+                Context* ctx = nullptr;
+                for (auto a : args)
+                    if (nb::isinstance<Expr>(a)) { ctx = nb::cast<Expr>(a).ctx(); break; }
+                if (!ctx) ctx = default_ctx();
+                std::vector<Expr> v;
+                for (auto a : args) v.push_back(need(a, ctx));
+                return call(&h, v, ctx);
+            });
+
+    m.def(
+        "function",
+        [](const std::string& name, int arity, Context* ctx) { return (ctx ? ctx : default_ctx())->function(name, arity); },
+        nb::arg("name"), nb::arg("arity"), nb::arg("context").none() = nb::none(), nb::rv_policy::reference);
+    m.def(
+        "builtin_function",
+        [](const std::string& name, Context* ctx) {
+            Builtin b = builtin_from_native(name);
+            if (b == Builtin::None) throw nb::value_error("not a built-in function");
+            return (ctx ? ctx : default_ctx())->builtin(b);
+        },
+        nb::arg("name"), nb::arg("context").none() = nb::none(), nb::rv_policy::reference);
+
+    // ---------------------------------------------------------------- Expr
+    nb::class_<Expr>(m, "Expr")
+        .def("__add__", [](const Expr& a, nb::handle b) { return binop(a, b, [](const Expr& x, const Expr& y) { return add(x, y); }); })
+        .def("__radd__", [](const Expr& a, nb::handle b) { return binop(a, b, [](const Expr& x, const Expr& y) { return add(y, x); }); })
+        .def("__sub__", [](const Expr& a, nb::handle b) { return binop(a, b, [](const Expr& x, const Expr& y) { return sub(x, y); }); })
+        .def("__rsub__", [](const Expr& a, nb::handle b) { return binop(a, b, [](const Expr& x, const Expr& y) { return sub(y, x); }); })
+        .def("__mul__", [](const Expr& a, nb::handle b) { return binop(a, b, [](const Expr& x, const Expr& y) { return mul(x, y); }); })
+        .def("__rmul__", [](const Expr& a, nb::handle b) { return binop(a, b, [](const Expr& x, const Expr& y) { return mul(y, x); }); })
+        .def("__truediv__", [](const Expr& a, nb::handle b) { return binop(a, b, [](const Expr& x, const Expr& y) { return div(x, y); }); })
+        .def("__rtruediv__", [](const Expr& a, nb::handle b) { return binop(a, b, [](const Expr& x, const Expr& y) { return div(y, x); }); })
+        .def("__pow__", [](const Expr& a, nb::handle b) { return binop(a, b, [](const Expr& x, const Expr& y) { return pow(x, y); }); })
+        .def("__rpow__", [](const Expr& a, nb::handle b) { return binop(a, b, [](const Expr& x, const Expr& y) { return pow(y, x); }); })
+        .def("__neg__", [](const Expr& a) { return neg(a); })
+        .def("__pos__", [](const Expr& a) { return a; })
+        .def("__xor__", [](const Expr&, nb::handle) -> Expr {
+            throw nb::type_error("'^' is not exponentiation in Python; use ** for powers");
+        })
+        .def("__rxor__", [](const Expr&, nb::handle) -> Expr {
+            throw nb::type_error("'^' is not exponentiation in Python; use ** for powers");
+        })
+        .def("__eq__", [](const Expr& a, nb::handle b) {
+            // L0 structural equality (PLAN-V4 §3.2): a bool, consistent with __hash__.
+            if (PyFloat_Check(b.ptr()) || PyComplex_Check(b.ptr())) return false;
+            std::optional<Expr> o;
+            try { o = coerce(b, a.ctx()); } catch (const Error&) { return false; }
+            return o && *o == a;
+        })
+        .def("__ne__", [](const Expr& a, nb::handle b) {
+            if (PyFloat_Check(b.ptr()) || PyComplex_Check(b.ptr())) return true;
+            std::optional<Expr> o;
+            try { o = coerce(b, a.ctx()); } catch (const Error&) { return true; }
+            return !(o && *o == a);
+        })
+        .def("__hash__", [](const Expr& a) { return (Py_hash_t)(a.hash() & 0x7FFFFFFFFFFFFFFFull); })
+        .def("__bool__", [](const Expr&) -> bool {
+            throw nb::type_error("the truth value of an expression is ambiguous; compare with == or use equivalent()");
+        })
+        .def("__repr__", &display)
+        .def("__str__", &display)
+        .def("_repr_latex_", [](const Expr& e) { return "$" + print_latex(e) + "$"; })
+        .def_prop_ro("kind", [](const Expr& e) { return kind_name(e.kind()); })
+        .def_prop_ro("context", [](const Expr& e) { return e.ctx(); }, nb::rv_policy::reference)
+        .def_prop_ro("args", &args_of)
+        .def_prop_ro("children", [](const Expr& e) { return children(e); })
+        .def_prop_ro("name", [](const Expr& e) -> std::string {
+            if (e.kind() == Kind::Symbol) return as<SymbolNode>(e).name;
+            if (e.kind() == Kind::Call) return as<CallNode>(e).head->name;
+            throw nb::type_error("only symbols and calls have a name");
+        })
+        .def_prop_ro("head", [](const Expr& e) -> const Head* {
+            if (e.kind() != Kind::Call) throw nb::type_error("only calls have a head");
+            return as<CallNode>(e).head;
+        }, nb::rv_policy::reference)
+        .def_prop_ro("assumptions", [](const Expr& e) {
+            if (e.kind() != Kind::Symbol) throw nb::type_error("only symbols have assumptions");
+            return as<SymbolNode>(e).assumptions;
+        })
+        .def("to_python", &number_to_python)
+        .def("is_number", [](const Expr& e) { return is_number(e); })
+        .def("is_symbol", [](const Expr& e) { return e.kind() == Kind::Symbol; })
+        .def("__int__", [](const Expr& e) {
+            nb::object v = number_to_python(e);
+            if (!is_integer_number(e)) throw nb::type_error("not an integer");
+            return v;
+        });
+
+    // ---------------------------------------------------------------- atoms
+    m.def("number", [](nb::handle v, Context* ctx) { return need(v, ctx ? ctx : default_ctx()); },
+          nb::arg("value"), nb::arg("context").none() = nb::none());
+    m.def(
+        "rational",
+        [](nb::handle p, nb::handle q, Context* ctx) {
+            Context* c = ctx ? ctx : default_ctx();
+            Expr a = need(p, c), b = need(q, c);
+            if (!is_integer_number(a) || !is_integer_number(b)) throw nb::type_error("rational(p, q) needs integers");
+            return div(a, b);
+        },
+        nb::arg("p"), nb::arg("q") = 1, nb::arg("context").none() = nb::none());
+    m.def("symbol", [](const std::string& name, uint32_t assumptions, Context* ctx) {
+              return symbol(ctx ? ctx : default_ctx(), name, assumptions);
+          },
+          nb::arg("name"), nb::arg("assumptions") = 0, nb::arg("context").none() = nb::none());
+    m.def("imaginary_unit", [](Context* ctx) { return imaginary_unit(ctx ? ctx : default_ctx()); },
+          nb::arg("context").none() = nb::none());
+    m.def(
+        "constant",
+        [](const std::string& name, Context* ctx) {
+            Context* c = ctx ? ctx : default_ctx();
+            if (name == "pi") return constant(c, ConstantId::Pi);
+            if (name == "E") return constant(c, ConstantId::E);
+            if (name == "EulerGamma") return constant(c, ConstantId::EulerGamma);
+            throw nb::value_error("unknown constant");
+        },
+        nb::arg("name"), nb::arg("context").none() = nb::none());
+    m.def("assumption_bits", []() {
+        return std::map<std::string, uint32_t>{{"real", kReal}, {"positive", kPositive}, {"negative", kNegative},
+                                               {"nonnegative", kNonnegative}, {"nonzero", kNonzero},
+                                               {"integer", kInteger}};
+    });
+
+    // ---------------------------------------------------------------- operations
+    m.def("free_symbols", &free_symbols);
+    m.def("substitute", [](const Expr& e, const std::vector<std::pair<Expr, Expr>>& pairs) {
+        ExprMap<Expr> map;
+        for (auto& [k, v] : pairs) map[k] = v;
+        return substitute(e, map);
+    });
+    m.def("replace", &replace);
+    m.def("canonical", &canonical);
+    m.def("diff", &diff, nb::arg("expr"), nb::arg("var"), nb::arg("n") = 1, Release());
+    m.def(
+        "expand",
+        [](const Expr& e, long max_terms) {
+            Budget b;
+            b.max_terms = max_terms;
+            return expand(e, b);
+        },
+        nb::arg("expr"), nb::arg("max_terms") = -1, Release());
+    m.def("together", &together, Release());
+    m.def("cancel", &cancel, Release());
+    m.def("fraction", &fraction, Release());
+    m.def("factor", &factor, Release());
+    m.def("gcd_poly", &gcd_poly, Release());
+    m.def("coeff", &coeff, Release());
+    m.def("degree", &degree, Release());
+    m.def("is_rational_zero", &is_rational_zero, Release());
+    m.def("is_rational_in_symbols", &is_rational_in_symbols);
+    m.def("depends_on", &depends_on);
+    m.def(
+        "evaluate_arb",
+        [](const Expr& e, long digits) {
+            BallResult r = evaluate_arb(e, digits);
+            return std::make_tuple(r.real, r.imag, r.real_d, r.imag_d, r.radius);
+        },
+        Release());
+    m.def("node_stats", [](const Expr& e) {
+        NodeStats s = node_stats(e);
+        return std::make_tuple(s.unique_nodes, s.tree_size, s.depth);
+    });
+    m.def("function_names", [](const Expr& e) {
+        std::vector<std::string> names;
+        for (const Expr& n : postorder(e))
+            if (n.kind() == Kind::Call) names.push_back(as<CallNode>(n).head->name);
+        std::sort(names.begin(), names.end());
+        names.erase(std::unique(names.begin(), names.end()), names.end());
+        return names;
+    });
+
+    // ---------------------------------------------------------------- I/O
+    m.def(
+        "parse",
+        [](const std::string& text, const std::string& dialect, const std::map<std::string, Expr>& symbols,
+           Context* ctx, bool strict) {
+            ReadOptions o;
+            o.ctx = ctx ? ctx : default_ctx();
+            o.symbols = &symbols;
+            o.strict = strict;
+            nb::gil_scoped_release release;
+            if (dialect == "mathematica") return from_mathematica(text, o);
+            return parse_text(text, dialect, o);
+        },
+        nb::arg("text"), nb::arg("dialect") = "surface", nb::arg("symbols") = std::map<std::string, Expr>{},
+        nb::arg("context").none() = nb::none(), nb::arg("strict") = false);
+    m.def("to_text", &print_text, nb::arg("expr"), nb::arg("projection") = "surface");
+    // ---------------------------------------------------------------- series
+    nb::class_<SeriesResult>(m, "Series")
+        .def_prop_ro("var", [](const SeriesResult& s) { return s.var; })
+        .def_prop_ro("point", [](const SeriesResult& s) -> nb::object {
+            return s.at_infinity ? nb::none() : nb::cast(s.point);
+        })
+        .def_prop_ro("at_infinity", [](const SeriesResult& s) { return s.at_infinity; })
+        .def_prop_ro("prefactor", [](const SeriesResult& s) { return s.prefactor; })
+        .def_prop_ro("den", [](const SeriesResult& s) { return s.den; })
+        .def_prop_ro("remainder_exponent", [](const SeriesResult& s) { return fraction_of(s.end, s.den); })
+        .def_prop_ro("valuation", [](const SeriesResult& s) { return fraction_of(s.valuation(), s.den); })
+        .def("terms", [](const SeriesResult& s) {
+            nb::list out;
+            for (size_t i = 0; i < s.coeffs.size(); ++i)
+                if (!is_zero(s.coeffs[i]))
+                    out.append(nb::make_tuple(fraction_of(s.start + (long)i, s.den), s.coeffs[i]));
+            return out;
+        })
+        .def("coefficient", [](const SeriesResult& s, nb::handle q) { return s.coefficient(num_from_python(q)); })
+        .def("truncate", &SeriesResult::truncate)
+        .def("normal", &SeriesResult::truncate)
+        .def("diff", &series_diff, Release())
+        .def("to_text", [](const SeriesResult& s, const std::string& p) { return print_series(s, p); },
+             nb::arg("projection") = "surface")
+        .def("__add__", [](const SeriesResult& a, nb::handle b) -> nb::object {
+            if (nb::isinstance<SeriesResult>(b)) return nb::cast(series_add(a, nb::cast<SeriesResult>(b)));
+            auto e = coerce(b, a.var.ctx());
+            if (!e) return nb::borrow(Py_NotImplemented);
+            return nb::cast(series_add(a, series_from_expr_like(*e, a)));
+        })
+        .def("__radd__", [](const SeriesResult& a, nb::handle b) -> nb::object {
+            auto e = coerce(b, a.var.ctx());
+            if (!e) return nb::borrow(Py_NotImplemented);
+            return nb::cast(series_add(series_from_expr_like(*e, a), a));
+        })
+        .def("__neg__", &series_neg)
+        .def("__sub__", [](const SeriesResult& a, nb::handle b) -> nb::object {
+            if (nb::isinstance<SeriesResult>(b)) return nb::cast(series_add(a, series_neg(nb::cast<SeriesResult>(b))));
+            auto e = coerce(b, a.var.ctx());
+            if (!e) return nb::borrow(Py_NotImplemented);
+            return nb::cast(series_add(a, series_neg(series_from_expr_like(*e, a))));
+        })
+        .def("__rsub__", [](const SeriesResult& a, nb::handle b) -> nb::object {
+            auto e = coerce(b, a.var.ctx());
+            if (!e) return nb::borrow(Py_NotImplemented);
+            return nb::cast(series_add(series_from_expr_like(*e, a), series_neg(a)));
+        })
+        .def("__mul__", [](const SeriesResult& a, nb::handle b) -> nb::object {
+            if (nb::isinstance<SeriesResult>(b)) return nb::cast(series_mul(a, nb::cast<SeriesResult>(b)));
+            auto e = coerce(b, a.var.ctx());
+            if (!e) return nb::borrow(Py_NotImplemented);
+            return nb::cast(series_mul(a, series_from_expr_like(*e, a)));
+        })
+        .def("__rmul__", [](const SeriesResult& a, nb::handle b) -> nb::object {
+            auto e = coerce(b, a.var.ctx());
+            if (!e) return nb::borrow(Py_NotImplemented);
+            return nb::cast(series_mul(series_from_expr_like(*e, a), a));
+        })
+        .def("__truediv__", [](const SeriesResult& a, nb::handle b) -> nb::object {
+            if (nb::isinstance<SeriesResult>(b))
+                return nb::cast(series_mul(a, series_inv(nb::cast<SeriesResult>(b))));
+            auto e = coerce(b, a.var.ctx());
+            if (!e) return nb::borrow(Py_NotImplemented);
+            return nb::cast(series_mul(a, series_inv(series_from_expr_like(*e, a))));
+        })
+        .def("__rtruediv__", [](const SeriesResult& a, nb::handle b) -> nb::object {
+            auto e = coerce(b, a.var.ctx());
+            if (!e) return nb::borrow(Py_NotImplemented);
+            return nb::cast(series_mul(series_from_expr_like(*e, a), series_inv(a)));
+        })
+        .def("__pow__", [](const SeriesResult& a, long k) { return series_pow(a, k); })
+        .def("__repr__", &display_series)
+        .def("__str__", &display_series)
+        .def("_repr_latex_", [](const SeriesResult& s) { return "$" + print_series(s, "latex") + "$"; });
+
+    m.def(
+        "series",
+        [](const Expr& e, const Expr& var, nb::handle point, bool at_infinity, nb::handle order) {
+            Expr p = at_infinity ? var.ctx()->zero() : need(point, var.ctx());
+            Num n = num_from_python(order);
+            nb::gil_scoped_release release;
+            return series(e, var, p, at_infinity, n);
+        },
+        nb::arg("expr"), nb::arg("var"), nb::arg("point"), nb::arg("at_infinity"), nb::arg("order"));
+    m.def(
+        "series_terms",
+        [](const Expr& e, const Expr& var, nb::handle point, bool at_infinity, long count) {
+            Expr p = at_infinity ? var.ctx()->zero() : need(point, var.ctx());
+            nb::gil_scoped_release release;
+            return series_terms(e, var, p, at_infinity, count);
+        });
+    m.def(
+        "limit",
+        [](const Expr& e, const Expr& var, nb::handle point, int infinity, int direction) {
+            Expr p = infinity ? var.ctx()->zero() : need(point, var.ctx());
+            LimitResult r;
+            {
+                nb::gil_scoped_release release;
+                r = limit(e, var, p, infinity, direction);
+            }
+            return limit_to_python(r);
+        });
+    m.def(
+        "run",
+        [](const std::string& text, const std::string& dialect, const std::map<std::string, Expr>& symbols,
+           Context* ctx, bool strict) {
+            ReadOptions o;
+            o.ctx = ctx ? ctx : default_ctx();
+            o.symbols = &symbols;
+            o.strict = strict;
+            RunResult r;
+            {
+                nb::gil_scoped_release release;
+                r = run_text(text, dialect, o);
+            }
+            return run_to_python(r);
+        },
+        nb::arg("text"), nb::arg("dialect") = "surface", nb::arg("symbols") = std::map<std::string, Expr>{},
+        nb::arg("context").none() = nb::none(), nb::arg("strict") = false);
+
+    m.def("set_display_syntax", [](const std::string& s) {
+        if (s == "facet") g_display = 0;
+        else if (s == "mathematica") g_display = 1;
+        else throw nb::value_error("syntax must be 'facet' or 'mathematica'");
+    });
+    m.def(
+        "facet_convert",
+        [](const std::string& text, const std::string& src, const std::string& dst) {
+            // Tree-level conversion between FacetIR projections, without lowering
+            // to WolfSymb expressions (used for syntax conformance).
+            facet::Ref t;
+            if (src == "surface") t = facet::read_surface(text);
+            else if (src == "strict") t = facet::read_strict(text);
+            else if (src == "core") t = facet::read_core(text);
+            else if (src == "object") t = facet::read_object(text);
+            else throw nb::value_error("unknown source projection");
+            if (dst == "surface") return facet::print_surface(t);
+            if (dst == "strict") return facet::print_strict(t);
+            if (dst == "core") return facet::print_core(t);
+            if (dst == "object") return facet::print_object(t);
+            if (dst == "latex") return facet::print_latex(t);
+            throw nb::value_error("unknown target projection");
+        },
+        nb::arg("text"), nb::arg("source") = "surface", nb::arg("target") = "core");
+    m.def("latex", &print_latex);
+    m.def("to_mathematica", &to_mathematica, nb::arg("expr"), nb::arg("full_form") = false);
+    m.def("serialize", [](const Expr& e) {
+        std::string s = serialize(e);
+        return nb::bytes(s.data(), s.size());
+    });
+    m.def(
+        "deserialize",
+        [](nb::bytes data, Context* ctx, size_t max_bytes) {
+            std::string s(data.c_str(), data.size());
+            return deserialize(s, ctx, max_bytes);
+        },
+        nb::arg("data"), nb::arg("context").none() = nb::none(), nb::arg("max_bytes") = (size_t)256 << 20);
+}

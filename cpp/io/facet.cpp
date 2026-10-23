@@ -1,0 +1,1006 @@
+// FacetIR projections: lexers, parsers and printers for the generic tree.
+// Grammar and precedences follow FacetIR docs/spec.md §4-§9.
+#include "io/facet.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <cstring>
+#include <map>
+#include <sstream>
+
+#include "core/error.hpp"
+
+namespace wolfsymb::facet {
+
+// ---------------------------------------------------------------- constructors
+
+static Ref make_atom(Tag t, std::string v) {
+    auto n = std::make_shared<Node>();
+    n->tag = t;
+    n->text = std::move(v);
+    return n;
+}
+
+Ref sym(std::string name) { return make_atom(Tag::Sym, std::move(name)); }
+Ref integer(std::string value) { return make_atom(Tag::Int, std::move(value)); }
+Ref rat(std::string value) { return make_atom(Tag::Rat, std::move(value)); }
+Ref real(std::string value) { return make_atom(Tag::Real, std::move(value)); }
+Ref str(std::string value) { return make_atom(Tag::Str, std::move(value)); }
+
+Ref compound(std::string head, std::vector<Ref> args, std::vector<std::pair<std::string, Ref>> attrs) {
+    std::sort(attrs.begin(), attrs.end(), [](auto& a, auto& b) { return a.first < b.first; });
+    for (size_t i = 1; i < attrs.size(); ++i)
+        if (attrs[i].first == attrs[i - 1].first) throw ParseError("duplicate attribute :" + attrs[i].first);
+    auto n = std::make_shared<Node>();
+    n->tag = Tag::Compound;
+    n->text = std::move(head);
+    n->args = std::move(args);
+    n->attrs = std::move(attrs);
+    return n;
+}
+
+bool same_tree(const Ref& a, const Ref& b) {
+    if (a == b) return true;
+    if (a->tag != b->tag || a->text != b->text || a->args.size() != b->args.size() ||
+        a->attrs.size() != b->attrs.size())
+        return false;
+    for (size_t i = 0; i < a->args.size(); ++i)
+        if (!same_tree(a->args[i], b->args[i])) return false;
+    for (size_t i = 0; i < a->attrs.size(); ++i)
+        if (a->attrs[i].first != b->attrs[i].first || !same_tree(a->attrs[i].second, b->attrs[i].second))
+            return false;
+    return true;
+}
+
+namespace {
+
+constexpr size_t kMaxInput = 64u << 20;  // 64 MB
+constexpr int kMaxDepth = 4000;
+
+[[noreturn]] void fail(const std::string& what, size_t pos) {
+    throw ParseError(what + " at offset " + std::to_string(pos));
+}
+
+std::string json_escape(const std::string& s) {
+    std::string out = "\"";
+    for (unsigned char c : s) {
+        switch (c) {
+            case '"': out += "\\\""; break;
+            case '\\': out += "\\\\"; break;
+            case '\n': out += "\\n"; break;
+            case '\t': out += "\\t"; break;
+            case '\r': out += "\\r"; break;
+            case '\b': out += "\\b"; break;
+            case '\f': out += "\\f"; break;
+            default:
+                if (c < 0x20) {
+                    char buf[8];
+                    std::snprintf(buf, sizeof buf, "\\u%04x", c);
+                    out += buf;
+                } else {
+                    out += (char)c;
+                }
+        }
+    }
+    return out + "\"";
+}
+
+// Reads a JSON string starting at in[i] == '"'; advances i past the quote.
+std::string read_json_string(const std::string& in, size_t& i) {
+    size_t start = i++;
+    std::string out;
+    while (i < in.size() && in[i] != '"') {
+        char c = in[i++];
+        if (c != '\\') { out += c; continue; }
+        if (i >= in.size()) fail("unterminated string", start);
+        char e = in[i++];
+        switch (e) {
+            case '"': out += '"'; break;
+            case '\\': out += '\\'; break;
+            case '/': out += '/'; break;
+            case 'n': out += '\n'; break;
+            case 't': out += '\t'; break;
+            case 'r': out += '\r'; break;
+            case 'b': out += '\b'; break;
+            case 'f': out += '\f'; break;
+            case 'u': {
+                if (i + 4 > in.size()) fail("bad \\u escape", i);
+                unsigned v = std::stoul(in.substr(i, 4), nullptr, 16);
+                i += 4;
+                if (v < 0x80) out += (char)v;
+                else if (v < 0x800) { out += (char)(0xC0 | (v >> 6)); out += (char)(0x80 | (v & 0x3F)); }
+                else { out += (char)(0xE0 | (v >> 12)); out += (char)(0x80 | ((v >> 6) & 0x3F)); out += (char)(0x80 | (v & 0x3F)); }
+                break;
+            }
+            default: fail("bad escape", i - 1);
+        }
+    }
+    if (i >= in.size()) fail("unterminated string", start);
+    ++i;
+    return out;
+}
+
+// ---------------------------------------------------------------- surface/strict lexer
+
+enum class T { Ident, Int, Real, Str, Op, End };
+struct Tok {
+    T t;
+    std::string s;
+    size_t pos;
+};
+
+bool ident_start(char c) { return std::isalpha((unsigned char)c) || c == '_' || c == '?' || c == '\\'; }
+bool ident_cont(char c) { return std::isalnum((unsigned char)c) || c == '_' || c == '?' || c == '\\'; }
+
+std::vector<Tok> lex(const std::string& in) {
+    if (in.size() > kMaxInput) throw ParseError("input too large");
+    static const char* multi[] = {"===", "...?", "...", ":=", "~>", "~=", "=>", "|->", "|>",
+                                  "->", "..", ">=", "<=", "!=", ".("};
+    std::vector<Tok> out;
+    size_t i = 0, n = in.size();
+    while (true) {
+        // whitespace and comments
+        while (i < n) {
+            if (std::isspace((unsigned char)in[i])) { ++i; continue; }
+            if (in[i] == '#') {
+                if (i + 1 < n && in[i + 1] == '|') {
+                    size_t start = i;
+                    int depth = 0;
+                    while (i < n) {
+                        if (in.compare(i, 2, "#|") == 0) { ++depth; i += 2; }
+                        else if (in.compare(i, 2, "|#") == 0) { --depth; i += 2; if (depth == 0) break; }
+                        else ++i;
+                    }
+                    if (depth != 0) fail("unterminated block comment", start);
+                    continue;
+                }
+                while (i < n && in[i] != '\n') ++i;  // line comment (and #: doc sugar)
+                continue;
+            }
+            break;
+        }
+        if (i >= n) break;
+        size_t start = i;
+        char c = in[i];
+        if (std::isdigit((unsigned char)c) || (c == '-' && i + 1 < n && std::isdigit((unsigned char)in[i + 1]))) {
+            if (c == '-') ++i;
+            while (i < n && std::isdigit((unsigned char)in[i])) ++i;
+            if (i + 1 < n && in[i] == '.' && in[i + 1] != '.' && std::isdigit((unsigned char)in[i + 1])) {
+                ++i;
+                while (i < n && std::isdigit((unsigned char)in[i])) ++i;
+                out.push_back({T::Real, in.substr(start, i - start), start});
+            } else {
+                out.push_back({T::Int, in.substr(start, i - start), start});
+            }
+            continue;
+        }
+        if (ident_start(c)) {
+            while (i < n && ident_cont(in[i])) ++i;
+            if (in.compare(i, 4, "...?") == 0) i += 4;
+            else if (in.compare(i, 3, "...") == 0) i += 3;
+            out.push_back({T::Ident, in.substr(start, i - start), start});
+            continue;
+        }
+        if (c == '"') {
+            std::string s = read_json_string(in, i);
+            out.push_back({T::Str, s, start});
+            continue;
+        }
+        bool matched = false;
+        for (const char* m : multi) {
+            size_t len = std::char_traits<char>::length(m);
+            if (in.compare(i, len, m) == 0) {
+                out.push_back({T::Op, m, start});
+                i += len;
+                matched = true;
+                break;
+            }
+        }
+        if (matched) continue;
+        if (std::string("()[]{},;:|+-*/^@=<>._\\").find(c) != std::string::npos) {
+            out.push_back({T::Op, std::string(1, c), start});
+            ++i;
+            continue;
+        }
+        fail(std::string("unexpected character '") + c + "'", i);
+    }
+    out.push_back({T::End, "", n});
+    return out;
+}
+
+struct BinOp {
+    int prec;
+    bool right;
+    const char* head;
+};
+
+const std::map<std::string, BinOp>& binops() {
+    static const std::map<std::string, BinOp> t = {
+        {"@", {10, false, "@"}},   {"|>", {10, false, "|>"}},  {"=>", {20, false, "=>"}},
+        {"~>", {20, false, "~>"}}, {"~=", {20, false, "~="}},  {":=", {25, false, ":="}},
+        {"=", {30, false, "="}},   {"===", {30, false, "==="}}, {"!=", {30, false, "!="}},
+        {">", {30, false, ">"}},   {"<", {30, false, "<"}},    {">=", {30, false, ">="}},
+        {"<=", {30, false, "<="}}, {"..", {35, false, "range"}}, {"|->", {40, true, "lam"}},
+        {"->", {45, true, "->"}},  {"+", {50, false, "+"}},    {"-", {50, false, "-"}},
+        {"*", {60, false, "*"}},   {"/", {60, false, "/"}},    {"^", {70, true, "^"}},
+    };
+    return t;
+}
+
+// ---------------------------------------------------------------- surface parser
+
+class SurfaceParser {
+public:
+    explicit SurfaceParser(const std::string& in) : toks_(lex(in)) {}
+
+    Ref parse() {
+        if (peek().t == T::Ident && (peek().s == "rule" || peek().s == "goal") && toks_[pos_ + 1].t == T::Ident)
+            fail("rule and goal declarations are not supported by WolfSymb", peek().pos);
+        if (peek().t == T::End) fail("empty input", 0);
+        Ref r = expr(0);
+        if (peek().t != T::End) fail("unexpected '" + peek().s + "'", peek().pos);
+        return r;
+    }
+
+private:
+    const Tok& peek() const { return toks_[pos_]; }
+    Tok next() { return toks_[pos_++]; }
+    bool at_op(const char* s) const { return peek().t == T::Op && peek().s == s; }
+    void expect(const char* s) {
+        if (!at_op(s)) fail(std::string("expected '") + s + "'", peek().pos);
+        ++pos_;
+    }
+
+    struct DepthGuard {
+        int& d;
+        explicit DepthGuard(int& x, size_t pos) : d(x) {
+            if (++d > kMaxDepth) fail("expression nested too deeply", pos);
+        }
+        ~DepthGuard() { --d; }
+    };
+
+    Ref expr(int min_prec) {
+        DepthGuard g(depth_, peek().pos);
+        Ref left = primary();
+        while (true) {
+            const Tok& t = peek();
+            std::string op;
+            if (t.t == T::Op && binops().count(t.s)) {
+                op = t.s;
+            } else if (t.t == T::Int && t.s[0] == '-') {
+                // Lenient: "x -1" is subtraction, not an operand after an operand.
+                op = "-";
+            } else {
+                break;
+            }
+            const BinOp& b = binops().at(op);
+            if (b.prec < min_prec) break;
+            if (t.t == T::Int) {
+                toks_[pos_].s = t.s.substr(1);  // split "-1" into "-" and "1"
+                toks_[pos_].pos += 1;
+            } else {
+                ++pos_;
+            }
+            Ref right = expr(b.right ? b.prec : b.prec + 1);
+            left = combine(op, b, left, right);
+        }
+        return left;
+    }
+
+    Ref combine(const std::string& op, const BinOp& b, const Ref& l, const Ref& r) {
+        if (op == "@") {
+            // Context: attach as an attribute when the target is a compound and
+            // the context has one argument (FacetIR §5.8).
+            if (l->is_compound() && r->is_compound() && r->args.size() == 1 && r->attrs.empty() &&
+                r->text != "subst") {
+                auto attrs = l->attrs;
+                attrs.push_back({r->text, r->args[0]});
+                return compound(l->text, l->args, attrs);
+            }
+            if (r->is("subst")) {
+                std::vector<Ref> a{l};
+                a.insert(a.end(), r->args.begin(), r->args.end());
+                return compound("subst", a);
+            }
+            return compound("@", {l, r});
+        }
+        if (op == "|->") return compound("lam", {compound("binder", {l, sym("_")}), r});
+        return compound(b.head, {l, r});
+    }
+
+    std::vector<Ref> args_until(const char* close) {
+        std::vector<Ref> out;
+        if (at_op(close)) { ++pos_; return out; }
+        while (true) {
+            out.push_back(expr(0));
+            if (at_op(",")) { ++pos_; continue; }
+            expect(close);
+            return out;
+        }
+    }
+
+    Ref ident_atom(const std::string& name, size_t pos) {
+        if (name[0] == '?') {
+            std::string base = name.substr(1), kind = "one";
+            if (base.size() > 4 && base.compare(base.size() - 4, 4, "...?") == 0) { base.resize(base.size() - 4); kind = "seq?"; }
+            else if (base.size() > 3 && base.compare(base.size() - 3, 3, "...") == 0) { base.resize(base.size() - 3); kind = "seq"; }
+            return compound("meta", {sym(base)}, {{"kind", sym(kind)}});
+        }
+        size_t u = name.find('_');
+        if (u != std::string::npos && u > 0 && u + 1 < name.size())
+            return compound("idx", {sym(name.substr(0, u)), compound("down", {sym(name.substr(u + 1))})});
+        (void)pos;
+        return sym(name);
+    }
+
+    Ref primary() {
+        Tok t = next();
+        switch (t.t) {
+            case T::Int: return integer(t.s);
+            case T::Real: return real(t.s);
+            case T::Str: return str(t.s);
+            case T::End: fail("unexpected end of input", t.pos);
+            case T::Op:
+                if (t.s == "(") {
+                    Ref r = expr(0);
+                    expect(")");
+                    return r;
+                }
+                if (t.s == "-") {
+                    DepthGuard g(depth_, t.pos);
+                    return compound("neg", {primary()});
+                }
+                if (t.s == "{") return compound("set", args_until("}"));
+                // Lenient: strict-style operator call such as +(x, y).
+                if (binops().count(t.s) && at_op("(")) {
+                    ++pos_;
+                    return compound(binops().at(t.s).head, args_until(")"));
+                }
+                fail("unexpected '" + t.s + "'", t.pos);
+            case T::Ident: {
+                if (at_op("(")) { ++pos_; return compound(t.s, args_until(")")); }
+                if (at_op("{")) { ++pos_; return compound(t.s, args_until("}")); }
+                if (at_op(".(")) { ++pos_; return compound("broadcast", {sym(t.s), compound("args", args_until(")"))}); }
+                if (at_op("[")) return bracket(t);
+                return ident_atom(t.s, t.pos);
+            }
+        }
+        fail("unexpected token", t.pos);
+    }
+
+    // ident '[' ... ']' followed by '(' body ')' is a binder form; otherwise
+    // it is concrete indexed access (at v i ...).
+    Ref bracket(const Tok& head) {
+        ++pos_;  // '['
+        std::vector<Ref> items;
+        std::vector<Ref> domains;  // parallel: null for plain items
+        if (!at_op("]")) {
+            while (true) {
+                Ref item = expr(0);
+                Ref dom;
+                if (at_op(":")) { ++pos_; dom = expr(0); }
+                items.push_back(item);
+                domains.push_back(dom);
+                if (at_op(",")) { ++pos_; continue; }
+                break;
+            }
+        }
+        expect("]");
+        if (!at_op("(")) {
+            std::vector<Ref> a{ident_atom(head.s, head.pos)};
+            a.insert(a.end(), items.begin(), items.end());
+            return compound("at", a);
+        }
+        ++pos_;
+        Ref body = expr(0);
+        expect(")");
+        if (head.s == "diff") {
+            std::vector<Ref> a{body};
+            a.insert(a.end(), items.begin(), items.end());
+            return compound("diff", a);
+        }
+        if (items.size() != 1) fail("binder forms take one variable", head.pos);
+        Ref binder;
+        if (domains[0]) binder = compound("binder", {items[0], domains[0]});
+        else if (items[0]->is("->") && items[0]->args.size() == 2)
+            binder = compound("binder", {items[0]->args[0], compound("approach", {items[0]->args[1]})});
+        else fail("binder needs 'x : domain' or 'x -> target'", head.pos);
+        return compound(head.s, {binder, body});
+    }
+
+    std::vector<Tok> toks_;
+    size_t pos_ = 0;
+    int depth_ = 0;
+};
+
+// ---------------------------------------------------------------- strict parser
+
+class StrictParser {
+public:
+    explicit StrictParser(const std::string& in) : toks_(lex(in)) {}
+
+    Ref parse() {
+        Ref r = expr();
+        if (toks_[pos_].t != T::End) fail("unexpected '" + toks_[pos_].s + "'", toks_[pos_].pos);
+        return r;
+    }
+
+private:
+    Ref expr() {
+        if (++depth_ > kMaxDepth) fail("expression nested too deeply", toks_[pos_].pos);
+        Tok t = toks_[pos_++];
+        Ref r;
+        bool callable = t.t == T::Ident || (t.t == T::Op && binops().count(t.s));
+        if (callable && toks_[pos_].t == T::Op && toks_[pos_].s == "(") {
+            ++pos_;
+            std::string head = t.t == T::Op ? binops().at(t.s).head : t.s;
+            std::vector<Ref> args;
+            std::vector<std::pair<std::string, Ref>> attrs;
+            if (!(toks_[pos_].t == T::Op && toks_[pos_].s == ")")) {
+                while (true) {
+                    const Tok& a = toks_[pos_];
+                    const Tok& b = toks_[pos_ + 1];
+                    if (a.t == T::Ident && b.t == T::Op && (b.s == "=" || b.s == "=>")) {
+                        pos_ += 2;
+                        if (b.s == "=>") {
+                            // FacetIR prints attribute values without a space, so
+                            // "key=>(...)" is key = >(...) and "key=>=(...)" is key = >=(...).
+                            Tok& n = toks_[pos_];
+                            if (n.t == T::Op && n.s == "=" && n.pos == b.pos + 2) n = Tok{T::Op, ">=", b.pos + 1};
+                            else toks_[--pos_] = Tok{T::Op, ">", b.pos + 1};
+                        }
+                        attrs.push_back({a.s, expr()});
+                    } else {
+                        args.push_back(expr());
+                    }
+                    if (toks_[pos_].t == T::Op && toks_[pos_].s == ",") { ++pos_; continue; }
+                    break;
+                }
+            }
+            if (!(toks_[pos_].t == T::Op && toks_[pos_].s == ")")) fail("expected ')'", toks_[pos_].pos);
+            ++pos_;
+            if (head == "rat" && args.size() == 2 && attrs.empty() && args[0]->tag == Tag::Int &&
+                args[1]->tag == Tag::Int)
+                r = rat(args[0]->text + "/" + args[1]->text);
+            else
+                r = compound(head, args, attrs);
+        } else {
+            switch (t.t) {
+                case T::Int: r = integer(t.s); break;
+                case T::Real: r = real(t.s); break;
+                case T::Str: r = str(t.s); break;
+                case T::Ident: r = sym(t.s); break;
+                default: fail("unexpected '" + t.s + "'", t.pos);
+            }
+        }
+        --depth_;
+        return r;
+    }
+
+    std::vector<Tok> toks_;
+    size_t pos_ = 0;
+    int depth_ = 0;
+};
+
+// ---------------------------------------------------------------- core parser
+
+class CoreParser {
+public:
+    explicit CoreParser(const std::string& in) : in_(in) {
+        if (in.size() > kMaxInput) throw ParseError("input too large");
+    }
+
+    Ref parse() {
+        Ref r = expr();
+        skip();
+        if (i_ != in_.size()) fail("trailing input", i_);
+        return r;
+    }
+
+private:
+    void skip() {
+        while (i_ < in_.size()) {
+            if (std::isspace((unsigned char)in_[i_])) ++i_;
+            else if (in_[i_] == ';') { while (i_ < in_.size() && in_[i_] != '\n') ++i_; }
+            else break;
+        }
+    }
+
+    std::string token() {
+        size_t s = i_;
+        while (i_ < in_.size() && !std::isspace((unsigned char)in_[i_]) && in_[i_] != '(' && in_[i_] != ')') ++i_;
+        if (s == i_) fail("expected an atom", s);
+        return in_.substr(s, i_ - s);
+    }
+
+    static bool all_digits(const std::string& s, size_t from) {
+        if (from >= s.size()) return false;
+        for (size_t k = from; k < s.size(); ++k)
+            if (!std::isdigit((unsigned char)s[k])) return false;
+        return true;
+    }
+
+    Ref atom(const std::string& t) {
+        size_t sign = (t[0] == '-' && t.size() > 1) ? 1 : 0;
+        if (all_digits(t, sign)) return integer(t);
+        size_t slash = t.find('/');
+        if (slash != std::string::npos && all_digits(t.substr(0, slash), sign) && all_digits(t, slash + 1)) {
+            if (t.find_first_not_of('0', slash + 1) == std::string::npos) fail("zero denominator", i_);
+            return rat(t);
+        }
+        size_t dot = t.find('.');
+        if (dot != std::string::npos && all_digits(t.substr(0, dot), sign) && all_digits(t, dot + 1)) return real(t);
+        return sym(t);
+    }
+
+    Ref expr() {
+        if (++depth_ > kMaxDepth) fail("expression nested too deeply", i_);
+        skip();
+        if (i_ >= in_.size()) fail("unexpected end of input", i_);
+        Ref r;
+        if (in_[i_] == '(') {
+            ++i_;
+            skip();
+            std::string head = token();
+            std::vector<Ref> args;
+            std::vector<std::pair<std::string, Ref>> attrs;
+            while (true) {
+                skip();
+                if (i_ >= in_.size()) fail("unterminated list", i_);
+                if (in_[i_] == ')') { ++i_; break; }
+                if (in_[i_] == ':' && i_ + 1 < in_.size() && std::isalpha((unsigned char)in_[i_ + 1])) {
+                    ++i_;
+                    std::string key = token();
+                    attrs.push_back({key, expr()});
+                } else {
+                    args.push_back(expr());
+                }
+            }
+            r = compound(head, args, attrs);
+        } else if (in_[i_] == '"') {
+            r = str(read_json_string(in_, i_));
+        } else if (in_[i_] == ')') {
+            fail("unexpected ')'", i_);
+        } else {
+            r = atom(token());
+        }
+        --depth_;
+        return r;
+    }
+
+    const std::string& in_;
+    size_t i_ = 0;
+    int depth_ = 0;
+};
+
+// ---------------------------------------------------------------- object (JSON) parser
+
+class ObjectParser {
+public:
+    explicit ObjectParser(const std::string& in) : in_(in) {
+        if (in.size() > kMaxInput) throw ParseError("input too large");
+    }
+
+    Ref parse() {
+        Ref r = node();
+        ws();
+        if (i_ != in_.size()) fail("trailing input", i_);
+        return r;
+    }
+
+private:
+    struct JVal {
+        enum K { Null, Bool, Num, Str, Arr, Obj } k = Null;
+        std::string s;
+        std::vector<JVal> arr;
+        std::vector<std::pair<std::string, JVal>> obj;
+        size_t pos = 0;
+    };
+
+    void ws() { while (i_ < in_.size() && std::isspace((unsigned char)in_[i_])) ++i_; }
+
+    JVal value() {
+        if (++depth_ > kMaxDepth) fail("JSON nested too deeply", i_);
+        ws();
+        JVal v;
+        v.pos = i_;
+        if (i_ >= in_.size()) fail("unexpected end of JSON", i_);
+        char c = in_[i_];
+        if (c == '{') {
+            v.k = JVal::Obj;
+            ++i_;
+            ws();
+            if (i_ < in_.size() && in_[i_] == '}') { ++i_; }
+            else while (true) {
+                ws();
+                if (i_ >= in_.size() || in_[i_] != '"') fail("expected a key", i_);
+                std::string key = read_json_string(in_, i_);
+                ws();
+                if (i_ >= in_.size() || in_[i_] != ':') fail("expected ':'", i_);
+                ++i_;
+                v.obj.push_back({key, value()});
+                ws();
+                if (i_ < in_.size() && in_[i_] == ',') { ++i_; continue; }
+                if (i_ < in_.size() && in_[i_] == '}') { ++i_; break; }
+                fail("expected ',' or '}'", i_);
+            }
+        } else if (c == '[') {
+            v.k = JVal::Arr;
+            ++i_;
+            ws();
+            if (i_ < in_.size() && in_[i_] == ']') { ++i_; }
+            else while (true) {
+                v.arr.push_back(value());
+                ws();
+                if (i_ < in_.size() && in_[i_] == ',') { ++i_; continue; }
+                if (i_ < in_.size() && in_[i_] == ']') { ++i_; break; }
+                fail("expected ',' or ']'", i_);
+            }
+        } else if (c == '"') {
+            v.k = JVal::Str;
+            v.s = read_json_string(in_, i_);
+        } else if (in_.compare(i_, 4, "true") == 0 || in_.compare(i_, 5, "false") == 0 || in_.compare(i_, 4, "null") == 0) {
+            v.k = in_[i_] == 'n' ? JVal::Null : JVal::Bool;
+            i_ += in_[i_] == 'f' ? 5 : 4;
+        } else {
+            v.k = JVal::Num;
+            size_t s = i_;
+            while (i_ < in_.size() && (std::isdigit((unsigned char)in_[i_]) || std::strchr("+-.eE", in_[i_]))) ++i_;
+            if (s == i_) fail("unexpected character in JSON", i_);
+            v.s = in_.substr(s, i_ - s);
+        }
+        --depth_;
+        return v;
+    }
+
+    static const JVal* field(const JVal& o, const char* key) {
+        for (auto& [k, v] : o.obj)
+            if (k == key) return &v;
+        return nullptr;
+    }
+
+    Ref to_node(const JVal& v) {
+        if (v.k != JVal::Obj) fail("expected a FacetIR object", v.pos);
+        if (const JVal* a = field(v, "atom")) {
+            const JVal* val = field(v, "value");
+            if (a->k != JVal::Str || !val || val->k != JVal::Str) fail("atom needs string 'atom' and 'value'", v.pos);
+            if (a->s == "sym") return sym(val->s);
+            if (a->s == "int") return integer(val->s);
+            if (a->s == "rat") return rat(val->s);
+            if (a->s == "real") return real(val->s);
+            if (a->s == "str") return str(val->s);
+            fail("unknown atom kind '" + a->s + "'", v.pos);
+        }
+        const JVal* h = field(v, "head");
+        if (!h || h->k != JVal::Str) fail("compound needs a string 'head'", v.pos);
+        std::vector<Ref> args;
+        if (const JVal* a = field(v, "args")) {
+            if (a->k != JVal::Arr) fail("'args' must be an array", a->pos);
+            for (auto& x : a->arr) args.push_back(to_node(x));
+        }
+        std::vector<std::pair<std::string, Ref>> attrs;
+        if (const JVal* a = field(v, "attrs")) {
+            if (a->k != JVal::Obj) fail("'attrs' must be an object", a->pos);
+            for (auto& [k, x] : a->obj) attrs.push_back({k, to_node(x)});
+        }
+        return compound(h->s, args, attrs);
+    }
+
+    Ref node() { return to_node(value()); }
+
+    const std::string& in_;
+    size_t i_ = 0;
+    int depth_ = 0;
+};
+
+// ---------------------------------------------------------------- printers
+
+int binary_prec(const Node& n) {
+    if (!n.is_compound()) return -1;
+    if (n.args.size() >= 2) {
+        static const std::map<std::string, int> p = {
+            {"|>", 10}, {"=>", 20}, {"~>", 20}, {"~=", 20}, {":=", 25}, {"=", 30}, {"===", 30},
+            {"!=", 30}, {">", 30}, {"<", 30}, {">=", 30}, {"<=", 30}, {"+", 50}, {"*", 60}};
+        auto it = p.find(n.text);
+        if (it != p.end()) return it->second;
+    }
+    if (n.args.size() == 2) {
+        if (n.text == "-") return 50;
+        if (n.text == "/") return 60;
+        if (n.text == "^") return 70;
+        if (n.text == "range") return 35;
+        if (n.text == "->") return 45;
+    }
+    return -1;
+}
+
+int prec(const Ref& r) {
+    switch (r->tag) {
+        case Tag::Int: return r->text[0] == '-' ? 80 : 100;
+        case Tag::Rat: return 60;
+        case Tag::Compound: {
+            int b = binary_prec(*r);
+            if (b >= 0) return b;
+            if ((r->text == "neg" || r->text == "-") && r->args.size() == 1) return 80;
+            if (r->text == "lam" && r->args.size() == 2) return 40;
+            if (!r->attrs.empty()) return 10;
+            return 100;
+        }
+        default: return 100;
+    }
+}
+
+bool simple_ident(const std::string& s) {
+    if (s.empty() || !std::isalpha((unsigned char)s[0])) return false;
+    for (char c : s)
+        if (!std::isalnum((unsigned char)c)) return false;
+    return true;
+}
+
+class SurfacePrinter {
+public:
+    std::string print(const Ref& r) {
+        std::string s = body(r);
+        if (!r->is_compound() || r->is("meta")) return s;  // meta prints its :kind as ?a / ?a...
+        for (auto& [k, v] : r->attrs) s += " @ " + k + "(" + print(v) + ")";
+        return s;
+    }
+
+private:
+    std::string wrap(const Ref& r, bool w) { return w ? "(" + print(r) + ")" : print(r); }
+
+    std::string join(const std::vector<Ref>& a, size_t from = 0) {
+        std::string s;
+        for (size_t i = from; i < a.size(); ++i) s += (i > from ? ", " : "") + print(a[i]);
+        return s;
+    }
+
+    std::string body(const Ref& r) {
+        switch (r->tag) {
+            case Tag::Sym: case Tag::Int: case Tag::Rat: case Tag::Real: return r->text;
+            case Tag::Str: return json_escape(r->text);
+            case Tag::Compound: break;
+        }
+        const Node& n = *r;
+        const auto& a = n.args;
+        int p = binary_prec(n);
+        if (p >= 0) {
+            bool right_assoc = n.text == "^" || n.text == "->";
+            std::string op = n.text == "range" ? ".." : n.text;
+            std::string sep = (n.text == "^" || n.text == "range") ? op : " " + op + " ";
+            std::string s;
+            for (size_t i = 0; i < a.size(); ++i) {
+                int q = prec(a[i]);
+                bool w;
+                if (i == 0) {
+                    w = q < p || (right_assoc && q == p);
+                    if (n.text == "^" && (a[0]->tag == Tag::Rat || (a[0]->tag == Tag::Int && a[0]->text[0] == '-')))
+                        w = true;
+                } else {
+                    w = q < p || (!right_assoc && q == p);
+                    if (n.text == "^" && a[i]->tag == Tag::Int && a[i]->text[0] == '-') w = false;
+                }
+                s += (i ? sep : "") + wrap(a[i], w);
+            }
+            return s;
+        }
+        if ((n.text == "neg" || n.text == "-") && a.size() == 1) {
+            bool w = prec(a[0]) < 100 || a[0]->tag == Tag::Int || a[0]->tag == Tag::Rat;
+            return "-" + wrap(a[0], w);
+        }
+        if (n.text == "diff" && a.size() >= 2 && n.attrs.empty()) {
+            std::string vars;
+            for (size_t i = 1; i < a.size(); ++i) vars += (i > 1 ? ", " : "") + print(a[i]);
+            return "diff[" + vars + "](" + print(a[0]) + ")";
+        }
+        if (a.size() == 2 && a[0]->is("binder") && a[0]->args.size() == 2 && simple_ident(n.text)) {
+            const Ref& v = a[0]->args[0];
+            const Ref& d = a[0]->args[1];
+            if (d->is("approach") && d->args.size() == 1)
+                return n.text + "[" + print(v) + " -> " + print(d->args[0]) + "](" + print(a[1]) + ")";
+            if (n.text == "lam" && d->tag == Tag::Sym && d->text == "_")
+                return print(v) + " |-> " + print(a[1]);
+            return n.text + "[" + print(v) + " : " + print(d) + "](" + print(a[1]) + ")";
+        }
+        if (n.text == "meta" && a.size() == 1 && a[0]->tag == Tag::Sym) {
+            std::string kind = "one";
+            for (auto& [k, v] : n.attrs)
+                if (k == "kind") kind = v->text;
+            return "?" + a[0]->text + (kind == "seq" ? "..." : kind == "seq?" ? "...?" : "");
+        }
+        if (n.text == "idx" && a.size() == 2 && a[0]->tag == Tag::Sym && a[1]->is("down") && a[1]->args.size() == 1 &&
+            a[1]->args[0]->tag == Tag::Sym)
+            return a[0]->text + "_" + a[1]->args[0]->text;
+        if (n.text == "at" && !a.empty() && a[0]->tag == Tag::Sym) return a[0]->text + "[" + join(a, 1) + "]";
+        if (n.text == "set" || n.text == "seq" || n.text == "dict") return n.text + "{" + join(a) + "}";
+        if (simple_ident(n.text)) return n.text + "(" + join(a) + ")";
+        return n.text + "(" + join(a) + ")";  // operator head with unusual arity: strict style
+    }
+};
+
+void strict_into(const Ref& r, std::string& out) {
+    switch (r->tag) {
+        case Tag::Sym: case Tag::Int: case Tag::Real: out += r->text; return;
+        case Tag::Str: out += json_escape(r->text); return;
+        case Tag::Rat: {
+            size_t s = r->text.find('/');
+            out += "rat(" + r->text.substr(0, s) + ", " + r->text.substr(s + 1) + ")";
+            return;
+        }
+        case Tag::Compound: break;
+    }
+    out += r->text + "(";
+    bool first = true;
+    for (auto& a : r->args) {
+        if (!first) out += ", ";
+        first = false;
+        strict_into(a, out);
+    }
+    for (auto& [k, v] : r->attrs) {
+        if (!first) out += ", ";
+        first = false;
+        out += k + "=";
+        strict_into(v, out);
+    }
+    out += ")";
+}
+
+void core_into(const Ref& r, std::string& out) {
+    switch (r->tag) {
+        case Tag::Sym: case Tag::Int: case Tag::Rat: case Tag::Real: out += r->text; return;
+        case Tag::Str: out += json_escape(r->text); return;
+        case Tag::Compound: break;
+    }
+    out += "(" + r->text;
+    for (auto& a : r->args) {
+        out += " ";
+        core_into(a, out);
+    }
+    for (auto& [k, v] : r->attrs) {
+        out += " :" + k + " ";
+        core_into(v, out);
+    }
+    out += ")";
+}
+
+void object_into(const Ref& r, std::string& out) {
+    static const char* kinds[] = {"sym", "int", "rat", "real", "str"};
+    if (r->tag != Tag::Compound) {
+        out += "{\"atom\":\"";
+        out += kinds[(int)r->tag];
+        out += "\",\"value\":" + json_escape(r->text) + "}";
+        return;
+    }
+    out += "{\"head\":" + json_escape(r->text) + ",\"args\":[";
+    for (size_t i = 0; i < r->args.size(); ++i) {
+        if (i) out += ",";
+        object_into(r->args[i], out);
+    }
+    out += "]";
+    if (!r->attrs.empty()) {
+        out += ",\"attrs\":{";
+        for (size_t i = 0; i < r->attrs.size(); ++i) {
+            if (i) out += ",";
+            out += json_escape(r->attrs[i].first) + ":";
+            object_into(r->attrs[i].second, out);
+        }
+        out += "}";
+    }
+    out += "}";
+}
+
+// ---------------------------------------------------------------- LaTeX
+
+const std::map<std::string, std::string>& greek() {
+    static const std::map<std::string, std::string> g = {
+        {"pi", "\\pi"}, {"alpha", "\\alpha"}, {"beta", "\\beta"}, {"gamma", "\\gamma"},
+        {"delta", "\\delta"}, {"epsilon", "\\epsilon"}, {"theta", "\\theta"}, {"lambda", "\\lambda"},
+        {"mu", "\\mu"}, {"nu", "\\nu"}, {"sigma", "\\sigma"}, {"omega", "\\omega"}, {"eta", "\\eta"},
+        {"phi", "\\phi"}, {"psi", "\\psi"}, {"chi", "\\chi"}, {"rho", "\\rho"}, {"tau", "\\tau"},
+        {"kappa", "\\kappa"}, {"xi", "\\xi"}, {"zeta", "\\zeta"}, {"Gamma", "\\Gamma"}, {"Delta", "\\Delta"},
+        {"Lambda", "\\Lambda"}, {"Omega", "\\Omega"}, {"Phi", "\\Phi"}, {"Psi", "\\Psi"}, {"Sigma", "\\Sigma"},
+        {"I", "\\mathrm{i}"}, {"EulerGamma", "\\gamma_{E}"},
+    };
+    return g;
+}
+
+class LatexPrinter {
+public:
+    std::string print(const Ref& r) {
+        switch (r->tag) {
+            case Tag::Sym: {
+                auto it = greek().find(r->text);
+                if (it != greek().end()) return it->second;
+                return r->text.size() == 1 ? r->text : "\\mathrm{" + r->text + "}";
+            }
+            case Tag::Int: case Tag::Real: return r->text;
+            case Tag::Str: return "\\text{" + r->text + "}";
+            case Tag::Rat: {
+                size_t s = r->text.find('/');
+                std::string num = r->text.substr(0, s);
+                bool negative = num[0] == '-';
+                return std::string(negative ? "-" : "") + "\\frac{" + num.substr(negative ? 1 : 0) + "}{" +
+                       r->text.substr(s + 1) + "}";
+            }
+            case Tag::Compound: return compound_(*r);
+        }
+        return "";
+    }
+
+private:
+    std::string paren(const std::string& s) { return "\\left(" + s + "\\right)"; }
+    std::string wrapped(const Ref& r, int need) { return prec(r) < need ? paren(print(r)) : print(r); }
+    std::string args(const std::vector<Ref>& a, size_t from = 0) {
+        std::string s;
+        for (size_t i = from; i < a.size(); ++i) s += (i > from ? ", " : "") + print(a[i]);
+        return s;
+    }
+
+    std::string compound_(const Node& n) {
+        const auto& a = n.args;
+        static const std::map<std::string, std::string> fn = {
+            {"sin", "\\sin"}, {"cos", "\\cos"}, {"tan", "\\tan"}, {"sinh", "\\sinh"}, {"cosh", "\\cosh"},
+            {"tanh", "\\tanh"}, {"log", "\\log"}, {"asin", "\\arcsin"}, {"acos", "\\arccos"},
+            {"atan", "\\arctan"}, {"asinh", "\\operatorname{arsinh}"}, {"acosh", "\\operatorname{arcosh}"},
+            {"atanh", "\\operatorname{artanh}"}, {"Gamma", "\\Gamma"}, {"zeta", "\\zeta"}};
+        if (n.text == "+" && a.size() >= 2) {
+            std::string s = print(a[0]);
+            for (size_t i = 1; i < a.size(); ++i) {
+                std::string t = wrapped(a[i], 51);
+                if (!t.empty() && t[0] == '-') s += " - " + t.substr(1);
+                else s += " + " + t;
+            }
+            return s;
+        }
+        if (n.text == "-" && a.size() == 2) return print(a[0]) + " - " + wrapped(a[1], 51);
+        if ((n.text == "neg" || n.text == "-") && a.size() == 1) return "-" + wrapped(a[0], 61);
+        if (n.text == "*" && a.size() >= 2) {
+            std::string s = wrapped(a[0], 60);
+            for (size_t i = 1; i < a.size(); ++i) {
+                bool numeric = a[i]->tag == Tag::Int || a[i]->tag == Tag::Rat || a[i]->tag == Tag::Real;
+                s += (numeric ? " \\cdot " : " ") + wrapped(a[i], 61);
+            }
+            return s;
+        }
+        if (n.text == "/" && a.size() == 2) return "\\frac{" + print(a[0]) + "}{" + print(a[1]) + "}";
+        if (n.text == "^" && a.size() == 2) {
+            const Ref& b = a[0];
+            bool w = prec(b) < 100 || b->tag == Tag::Rat || (b->tag == Tag::Int && b->text[0] == '-');
+            return (w ? paren(print(b)) : print(b)) + "^{" + print(a[1]) + "}";
+        }
+        if (n.text == "sqrt" && a.size() == 1) return "\\sqrt{" + print(a[0]) + "}";
+        if (n.text == "exp" && a.size() == 1) return "e^{" + print(a[0]) + "}";
+        if (n.text == "polygamma" && a.size() == 2) return "\\psi^{(" + print(a[0]) + ")}" + paren(print(a[1]));
+        if (n.text == "diff" && a.size() >= 2) {
+            std::string den;
+            for (size_t i = 1; i < a.size(); ++i) den += "\\partial " + print(a[i]);
+            std::string num = a.size() == 2 ? "\\partial" : "\\partial^{" + std::to_string(a.size() - 1) + "}";
+            return "\\frac{" + num + "}{" + den + "} " + wrapped(a[0], 100);
+        }
+        if (n.text == "fderiv" && a.size() >= 2 && a[1]->is("seq")) {
+            std::string ord;
+            for (size_t i = 0; i < a[1]->args.size(); ++i) ord += (i ? "," : "") + print(a[1]->args[i]);
+            return print(a[0]) + "^{(" + ord + ")}" + paren(args(a, 2));
+        }
+        auto it = fn.find(n.text);
+        if (it != fn.end()) return it->second + paren(args(a));
+        std::string head = n.text.size() == 1 ? n.text : "\\operatorname{" + n.text + "}";
+        return head + paren(args(a));
+    }
+};
+
+}  // namespace
+
+Ref read_surface(const std::string& input) { return SurfaceParser(input).parse(); }
+Ref read_strict(const std::string& input) { return StrictParser(input).parse(); }
+Ref read_core(const std::string& input) { return CoreParser(input).parse(); }
+Ref read_object(const std::string& input) { return ObjectParser(input).parse(); }
+
+std::string print_surface(const Ref& r) { return SurfacePrinter().print(r); }
+std::string print_strict(const Ref& r) { std::string s; strict_into(r, s); return s; }
+std::string print_core(const Ref& r) { std::string s; core_into(r, s); return s; }
+std::string print_object(const Ref& r) { std::string s; object_into(r, s); return s; }
+std::string print_latex(const Ref& r) { return LatexPrinter().print(r); }
+
+}  // namespace wolfsymb::facet

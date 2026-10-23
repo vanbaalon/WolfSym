@@ -1,0 +1,1676 @@
+// Lazy series engine.
+//
+// Every subexpression becomes a node that computes its coefficients on demand
+// (`ensure(N)`: all indices < N). Index k stands for t^(k/den) with
+// t = x - a, or t = 1/x at infinity. Algebraic operations use online
+// recurrences, so asking for more terms only computes the new ones, and a
+// cancellation (a node whose leading terms vanish) simply makes its parent
+// pull further coefficients from the children.
+//
+// Coefficients live in one of two rings: exact numbers in Q(i) (fast), or
+// expressions (parameters, constants such as log 2 or zeta(3), and a symbol L
+// standing for log t). A computation starts with numbers and is restarted with
+// expressions as soon as a symbolic coefficient appears. Fractional exponents
+// (Puiseux series) restart it with a finer denominator `den`.
+#include "series/series.hpp"
+
+#include "series/fast.hpp"
+
+#include <algorithm>
+#include <functional>
+#include <memory>
+#include <numeric>
+
+#include "expr/ops.hpp"
+#include "numeric/eval.hpp"
+#include "poly/poly.hpp"
+
+namespace wolfsymb {
+
+namespace {
+
+struct NeedSymbolic {};
+struct NeedRamification {
+    long den;
+};
+
+// ---------------------------------------------------------------- coefficient rings
+
+class NumRing {
+public:
+    using T = Num;
+    static constexpr bool symbolic = false;
+    explicit NumRing(Context* c) : ctx(c) {}
+    Context* ctx;
+    T zero() const { return Num(0); }
+    T one() const { return Num(1); }
+    T from_num(const Num& v) const { return v; }
+    T add(const T& a, const T& b) const { return a + b; }
+    T sub(const T& a, const T& b) const { return a - b; }
+    T mul(const T& a, const T& b) const { return a * b; }
+    T neg(const T& a) const { return -a; }
+    T scale(const T& a, const Num& q) const { return a * q; }
+    T div(const T& a, const T& b) const { return a / b; }
+    bool is_zero(const T& a) const { return a.is_zero(); }
+    bool is_obviously_zero(const T& a) const { return a.is_zero(); }
+    T from_expr(const Expr& e) const {
+        if (!is_number(e)) throw NeedSymbolic{};
+        return num_of(e);
+    }
+    Expr to_expr(const T& a) const { return number(ctx, a); }
+    T log_t() const { throw NeedSymbolic{}; }
+};
+
+class ExprRing {
+public:
+    using T = Expr;
+    static constexpr bool symbolic = true;
+    ExprRing(Context* c, Expr logt) : ctx(c), L(std::move(logt)) {}
+    Context* ctx;
+    Expr L;  // the symbol standing for log t
+    T zero() const { return ctx->zero(); }
+    T one() const { return ctx->one(); }
+    T from_num(const Num& v) const { return number(ctx, v); }
+    T norm(const Expr& e) const { return is_number(e) ? e : expand(e); }
+    T add(const T& a, const T& b) const {
+        if (is_number(a) && is_number(b)) return number(ctx, num_of(a) + num_of(b));
+        return norm(wolfsymb::add(a, b));
+    }
+    T sub(const T& a, const T& b) const {
+        if (is_number(a) && is_number(b)) return number(ctx, num_of(a) - num_of(b));
+        return norm(wolfsymb::sub(a, b));
+    }
+    T mul(const T& a, const T& b) const {
+        if (is_number(a) && is_number(b)) return number(ctx, num_of(a) * num_of(b));
+        if (wolfsymb::is_zero(a) || wolfsymb::is_zero(b)) return ctx->zero();
+        return norm(wolfsymb::mul(a, b));
+    }
+    T neg(const T& a) const { return scale(a, Num(-1)); }
+    T scale(const T& a, const Num& q) const {
+        if (is_number(a)) return number(ctx, num_of(a) * q);
+        return norm(wolfsymb::scale(q, a));
+    }
+    T div(const T& a, const T& b) const {
+        if (is_number(b)) return scale(a, Num(1) / num_of(b));
+        return norm(wolfsymb::mul(a, pow(b, ctx->minus_one())));
+    }
+    bool is_obviously_zero(const T& a) const { return wolfsymb::is_zero(a); }
+    // Exact zero test: expanded form for polynomial coefficients, the
+    // canonical rational form when denominators are present.
+    bool is_zero(const T& a) const {
+        if (is_number(a)) return num_of(a).is_zero();
+        if (is_rational_in_symbols(a) && !has_negative_power(a)) return false;  // expanded and nonzero
+        return wolfsymb::is_zero(together(a));
+    }
+    T from_expr(const Expr& e) const { return norm(e); }
+    Expr to_expr(const T& a) const { return a; }
+    T log_t() const { return L; }
+
+private:
+    static bool has_negative_power(const Expr& e) {
+        for (const Expr& n : postorder(e))
+            if (n.kind() == Kind::Pow && is_number(as<PowNode>(n).exp) && num_of(as<PowNode>(n).exp).is_negative_real())
+                return true;
+        return false;
+    }
+};
+
+// ---------------------------------------------------------------- engine and nodes
+
+template <class R>
+class Engine;
+
+template <class R>
+class Node {
+public:
+    using T = typename R::T;
+    explicit Node(Engine<R>& e);
+    virtual ~Node() = default;
+
+    long lo = 0;        // every index below lo is zero (a lower bound, raised by trim)
+    std::vector<T> c;   // coefficients of indices base(), base()+1, ...
+    Expr pre;           // non-analytic prefactor (1 if none)
+
+    // Storage is anchored at the initial lower bound: recurrence nodes index
+    // their own history by position, so it never moves.
+    long base() const {
+        if (base_ == kUnset) base_ = lo;
+        return base_;
+    }
+    long hi() const { return base() + (long)c.size(); }
+    void ensure(long N) {
+        if (N > hi()) compute(N);
+    }
+    T at(long k);
+    long valuation();   // first index with a nonzero coefficient (bounded search)
+    void trim(long k) {
+        if (k > lo) lo = k;
+    }
+
+protected:
+    virtual void compute(long N) = 0;
+    Engine<R>& E;
+
+private:
+    static constexpr long kUnset = -(1L << 62);
+    mutable long base_ = kUnset;
+};
+
+template <class R>
+class Engine {
+public:
+    using T = typename R::T;
+    using NodeP = Node<R>*;
+
+    Engine(Context* ctx, R& r, Expr var, Expr point, bool inf, long den, long target)
+        : ctx(ctx), r(r), var(std::move(var)), point(std::move(point)), inf(inf), den(den), target(target) {}
+
+    Context* ctx;
+    R& r;
+    Expr var, point;
+    bool inf;
+    long den;
+    long target;
+
+    long search_limit(long from) const { return std::max(from, target) + 400 * den + 64; }
+
+    template <class N, class... A>
+    N* make(A&&... args) {
+        auto p = std::make_unique<N>(*this, std::forward<A>(args)...);
+        N* raw = p.get();
+        pool_.push_back(std::move(p));
+        return raw;
+    }
+
+    Expr t_expr() const {
+        if (inf) return pow(var, ctx->minus_one());
+        return is_zero(point) ? var : sub(var, point);
+    }
+    // t^(k/den) in terms of x.
+    Expr t_power(long k) const {
+        if (inf) return pow(var, number(ctx, Num(-k, (unsigned long)den)));
+        return pow(t_expr(), number(ctx, Num(k, (unsigned long)den)));
+    }
+    Expr t_power_q(const Expr& q) const {  // t^q for an arbitrary exponent q
+        if (inf) return pow(var, neg(q));
+        return pow(t_expr(), q);
+    }
+
+    bool depends(const Expr& e) {
+        auto it = dep_.find(e);
+        if (it != dep_.end()) return it->second;
+        bool d = e == var;
+        if (!d)
+            for (auto& k : children(e))
+                if (depends(k)) { d = true; break; }
+        dep_.emplace(e, d);
+        return d;
+    }
+
+    NodeP build(const Expr& e);
+    NodeP constant(const T& v);
+    NodeP add_const(NodeP a, const T& k);
+    NodeP scaled(NodeP a, const T& k);
+    NodeP times(NodeP a, NodeP b);
+    NodeP inverse(NodeP a);
+    NodeP power(NodeP a, const Expr& alpha);
+    NodeP exp_of(NodeP a);
+    NodeP log_of(NodeP a);
+    NodeP gamma_of(NodeP a);
+    NodeP compose(NodeP a, std::function<Expr(long)> coeff);
+    NodeP derivative(NodeP a);
+    NodeP integral(NodeP g, const T& constant);
+
+    // True when the constant term contains log t (only in the expression ring).
+    bool log_singular_constant(NodeP a) {
+        if constexpr (R::symbolic) {
+            if (a->pre != ctx->one()) return false;
+            a->ensure(1);
+            return depends_on(r.to_expr(a->at(0)), r.L);
+        }
+        return false;
+    }
+
+    // Constant term of a node with no negative indices (error otherwise).
+    T regular_constant(NodeP a, const char* what) {
+        if (a->pre != ctx->one()) throw UnsupportedDomainError(std::string("series: ") + what + " of a non-analytic factor");
+        a->ensure(1);
+        for (long k = a->lo; k < 0; ++k)
+            if (!r.is_zero(a->at(k)))
+                throw UnsupportedDomainError(std::string("series: ") + what +
+                                             " has an essential singularity at the expansion point");
+        return a->at(0);
+    }
+
+private:
+    NodeP build_call(const Expr& e);
+    std::vector<std::unique_ptr<Node<R>>> pool_;
+    ExprMap<NodeP> memo_;
+    ExprMap<bool> dep_;
+};
+
+template <class R>
+Node<R>::Node(Engine<R>& e) : pre(e.ctx->one()), E(e) {}
+
+template <class R>
+typename Node<R>::T Node<R>::at(long k) {
+    if (k < lo) return E.r.zero();
+    ensure(k + 1);
+    return c[k - base()];
+}
+
+template <class R>
+long Node<R>::valuation() {
+    long k = lo, step = 4;
+    long limit = E.search_limit(lo);
+    while (true) {
+        if (k >= limit)
+            throw UnsupportedDomainError(
+                "series: no nonzero term found (the expression may vanish identically, or cancel to very high order)");
+        ensure(std::min(limit, k + step));
+        for (; k < hi(); ++k)
+            if (!E.r.is_zero(c[k - base()])) {
+                trim(k);
+                return k;
+            }
+        step *= 2;
+    }
+}
+
+// Fixed coefficients (constants, the variable x).
+template <class R>
+class SparseNode : public Node<R> {
+public:
+    using T = typename R::T;
+    SparseNode(Engine<R>& e, std::vector<std::pair<long, T>> terms) : Node<R>(e), terms_(std::move(terms)) {
+        this->lo = 0;
+        for (auto& t : terms_) this->lo = std::min(this->lo, t.first);
+    }
+
+protected:
+    void compute(long N) override {
+        while (this->hi() < N) {
+            long idx = this->hi();
+            T v = this->E.r.zero();
+            for (auto& t : terms_)
+                if (t.first == idx) v = t.second;
+            this->c.push_back(v);
+        }
+    }
+
+private:
+    std::vector<std::pair<long, T>> terms_;
+};
+
+template <class R>
+class SumNode : public Node<R> {
+public:
+    using T = typename R::T;
+    SumNode(Engine<R>& e, std::vector<std::pair<Node<R>*, T>> parts, T constant)
+        : Node<R>(e), parts_(std::move(parts)), constant_(std::move(constant)) {
+        long lo = this->E.r.is_obviously_zero(constant_) ? (1L << 40) : 0;
+        bool first = true;
+        for (auto& [n, k] : parts_) {
+            lo = std::min(lo, n->lo);
+            if (first) this->pre = n->pre;
+            else if (n->pre != this->pre)
+                throw UnsupportedDomainError("series: sum of terms with different non-analytic factors");
+            first = false;
+        }
+        if (!this->E.r.is_obviously_zero(constant_) && this->pre != this->E.ctx->one())
+            throw UnsupportedDomainError("series: sum of terms with different non-analytic factors");
+        this->lo = lo == (1L << 40) ? 0 : lo;
+    }
+
+protected:
+    void compute(long N) override {
+        for (auto& [n, k] : parts_) n->ensure(N);
+        auto& r = this->E.r;
+        while (this->hi() < N) {
+            long idx = this->hi();
+            T s = idx == 0 ? constant_ : r.zero();
+            for (auto& [n, k] : parts_) {
+                T v = n->at(idx);
+                if (!r.is_obviously_zero(v)) s = r.add(s, r.mul(k, v));
+            }
+            this->c.push_back(s);
+        }
+    }
+
+private:
+    std::vector<std::pair<Node<R>*, T>> parts_;
+    T constant_;
+};
+
+template <class R>
+class ProductNode : public Node<R> {
+public:
+    using T = typename R::T;
+    ProductNode(Engine<R>& e, Node<R>* a, Node<R>* b) : Node<R>(e), a_(a), b_(b) {
+        this->lo = a->lo + b->lo;
+        this->pre = mul(a->pre, b->pre);
+    }
+
+protected:
+    void compute(long N) override {
+        auto& r = this->E.r;
+        long alo = a_->lo, blo = b_->lo;
+        a_->ensure(N - blo);
+        b_->ensure(N - alo);
+        while (this->hi() < N) {
+            long idx = this->hi();
+            T s = r.zero();
+            for (long i = alo; i <= idx - blo; ++i) {
+                T x = a_->at(i);
+                if (r.is_obviously_zero(x)) continue;
+                T y = b_->at(idx - i);
+                if (r.is_obviously_zero(y)) continue;
+                s = r.add(s, r.mul(x, y));
+            }
+            this->c.push_back(s);
+        }
+    }
+
+private:
+    Node<R>* a_;
+    Node<R>* b_;
+};
+
+template <class R>
+class InvNode : public Node<R> {
+public:
+    using T = typename R::T;
+    InvNode(Engine<R>& e, Node<R>* a) : Node<R>(e), a_(a) {
+        va_ = a->valuation();
+        inv0_ = e.r.div(e.r.one(), a->at(va_));
+        this->lo = -va_;
+        this->pre = pow(a->pre, e.ctx->minus_one());
+    }
+
+protected:
+    void compute(long N) override {
+        auto& r = this->E.r;
+        while (this->hi() < N) {
+            long n = (long)this->c.size();
+            if (n == 0) { this->c.push_back(inv0_); continue; }
+            T s = r.zero();
+            for (long i = 1; i <= n; ++i) {
+                T x = a_->at(va_ + i);
+                if (r.is_obviously_zero(x)) continue;
+                s = r.add(s, r.mul(x, this->c[n - i]));
+            }
+            this->c.push_back(r.neg(r.mul(inv0_, s)));
+        }
+    }
+
+private:
+    Node<R>* a_;
+    long va_ = 0;
+    T inv0_;
+};
+
+// a^alpha = a0^alpha t^(va*alpha) (1 + h)^alpha with the recurrence
+// g_n = (1/n) sum_{k=1..n} ((alpha + 1) k - n) h_k g_{n-k}.
+template <class R>
+class PowerNode : public Node<R> {
+public:
+    using T = typename R::T;
+    PowerNode(Engine<R>& e, Node<R>* a, const Expr& alpha) : Node<R>(e), a_(a) {
+        auto& r = e.r;
+        va_ = a->valuation();
+        T a0 = a->at(va_);
+        if (is_number(alpha) && num_of(alpha).is_real()) {
+            Num idx = Num(va_) * num_of(alpha);
+            if (!idx.is_integer()) {
+                // t^(va alpha / den) needs a finer exponent denominator.
+                const fmpz* d = fmpq_denref(idx.re());
+                throw NeedRamification{e.den * (long)fmpz_get_si(d)};
+            }
+            this->lo = idx.get_si();
+        } else {
+            this->lo = 0;
+            if (va_ != 0) this->pre = e.t_power_q(mul(number(e.ctx, Num(va_, (unsigned long)e.den)), alpha));
+        }
+        lead_ = r.from_expr(pow(r.to_expr(a0), alpha));
+        inv_a0_ = r.div(r.one(), a0);
+        alpha1_ = r.add(r.from_expr(alpha), r.one());
+        if (a->pre != e.ctx->one()) this->pre = mul(this->pre, pow(a->pre, alpha));
+        g_.push_back(r.one());
+    }
+
+protected:
+    void compute(long N) override {
+        auto& r = this->E.r;
+        while (this->hi() < N) {
+            long n = (long)this->c.size();
+            if (n > 0) {
+                while ((long)h_.size() < n + 1) h_.push_back(r.mul(a_->at(va_ + (long)h_.size()), inv_a0_));
+                T s = r.zero();
+                for (long k = 1; k <= n; ++k) {
+                    if (r.is_obviously_zero(h_[k])) continue;
+                    T w = r.sub(r.scale(alpha1_, Num(k)), r.from_num(Num(n)));
+                    s = r.add(s, r.mul(r.mul(w, h_[k]), g_[n - k]));
+                }
+                g_.push_back(r.scale(s, Num(1, (unsigned long)n)));
+            }
+            this->c.push_back(r.mul(lead_, g_[n]));
+        }
+    }
+
+private:
+    Node<R>* a_;
+    long va_ = 0;
+    T lead_, inv_a0_, alpha1_;
+    std::vector<T> g_, h_{typename R::T()};
+};
+
+// exp(a): a principal part becomes the prefactor exp(P), log t in the
+// constant term becomes a power of t, and g_n = (1/n) sum k a_k g_{n-k}.
+template <class R>
+class ExpNode : public Node<R> {
+public:
+    using T = typename R::T;
+    ExpNode(Engine<R>& e, Node<R>* a) : Node<R>(e), a_(a) {
+        auto& r = e.r;
+        if (a->pre != e.ctx->one()) throw UnsupportedDomainError("series: exp of a non-analytic factor");
+        a->ensure(1);
+        std::vector<Expr> principal;
+        for (long k = a->lo; k < 0; ++k) {
+            T v = a->at(k);
+            if (r.is_zero(v)) continue;
+            Expr ve = r.to_expr(v);
+            if constexpr (R::symbolic)
+                if (depends_on(ve, r.L)) throw UnsupportedDomainError("series: exp of a logarithmic singularity");
+            principal.push_back(mul(ve, e.t_power(k)));
+        }
+        if (!principal.empty()) this->pre = call(e.ctx->builtin(Builtin::Exp), {add(e.ctx, principal)}, e.ctx);
+        Expr c0 = r.to_expr(a->at(0));
+        this->lo = 0;
+        if constexpr (R::symbolic) {
+            // exp(q log t + rest) = t^q exp(rest)
+            Expr q = coeff(c0, r.L);
+            if (!wolfsymb::is_zero(q)) {
+                if (depends_on(q, r.L)) throw UnsupportedDomainError("series: exp of a power of log t");
+                c0 = expand(sub(c0, mul(q, r.L)));
+                if (is_number(q) && num_of(q).is_real()) {
+                    Num idx = num_of(q) * Num(e.den);
+                    if (!idx.is_integer()) throw NeedRamification{e.den * (long)fmpz_get_si(fmpq_denref(idx.re()))};
+                    this->lo = idx.get_si();
+                } else {
+                    this->pre = mul(this->pre, e.t_power_q(q));
+                }
+            }
+            if (depends_on(c0, r.L))  // e.g. exp(log(t)^2) grows faster than any power
+                throw UnsupportedDomainError("series: exp of a power of log t is not a power series");
+        }
+        lead_ = r.from_expr(call(e.ctx->builtin(Builtin::Exp), {c0}, e.ctx));
+        g_.push_back(r.one());
+    }
+
+protected:
+    void compute(long N) override {
+        auto& r = this->E.r;
+        while (this->hi() < N) {
+            long n = (long)this->c.size();
+            if (n > 0) {
+                T s = r.zero();
+                for (long k = 1; k <= n; ++k) {
+                    T ak = a_->at(k);
+                    if (r.is_obviously_zero(ak)) continue;
+                    s = r.add(s, r.mul(r.scale(ak, Num(k)), g_[n - k]));
+                }
+                g_.push_back(r.scale(s, Num(1, (unsigned long)n)));
+            }
+            this->c.push_back(r.mul(lead_, g_[n]));
+        }
+    }
+
+private:
+    Node<R>* a_;
+    T lead_;
+    std::vector<T> g_;
+};
+
+// log(a) = (va/den) log t + log(a0) + log(1 + h),
+// g_n = h_n - (1/n) sum_{k=1..n-1} k g_k h_{n-k}.
+template <class R>
+class LogNode : public Node<R> {
+public:
+    using T = typename R::T;
+    LogNode(Engine<R>& e, Node<R>* a) : Node<R>(e), a_(a) {
+        auto& r = e.r;
+        va_ = a->valuation();
+        T a0 = a->at(va_);
+        inv_a0_ = r.div(r.one(), a0);
+        constant_ = r.from_expr(call(e.ctx->builtin(Builtin::Log), {r.to_expr(a0)}, e.ctx));
+        if (va_ != 0) constant_ = r.add(constant_, r.scale(r.log_t(), Num(va_, (unsigned long)e.den)));
+        if (a->pre != e.ctx->one()) constant_ = r.add(constant_, log_of_prefactor(a->pre));
+        this->lo = 0;
+    }
+
+protected:
+    void compute(long N) override {
+        auto& r = this->E.r;
+        while (this->hi() < N) {
+            long n = (long)this->c.size();
+            if (n == 0) { this->c.push_back(constant_); continue; }
+            while ((long)h_.size() < n + 1) h_.push_back(r.mul(a_->at(va_ + (long)h_.size()), inv_a0_));
+            T s = r.zero();
+            for (long k = 1; k < n; ++k) {
+                if (r.is_obviously_zero(this->c[k]) || r.is_obviously_zero(h_[n - k])) continue;
+                s = r.add(s, r.mul(r.scale(this->c[k], Num(k)), h_[n - k]));
+            }
+            this->c.push_back(r.sub(h_[n], r.scale(s, Num(1, (unsigned long)n))));
+        }
+    }
+
+private:
+    // log of x^b or t^b prefactors: b log x = -b log t at infinity, b log t at a finite point.
+    T log_of_prefactor(const Expr& p) {
+        auto& E = this->E;
+        auto& r = E.r;
+        if (p.kind() == Kind::Pow) {
+            const Expr& base = as<PowNode>(p).base;
+            const Expr& b = as<PowNode>(p).exp;
+            if (E.inf && base == E.var) return r.mul(r.neg(r.from_expr(b)), r.log_t());
+            if (!E.inf && base == E.t_expr()) return r.mul(r.from_expr(b), r.log_t());
+        }
+        throw UnsupportedDomainError("series: log of this non-analytic factor is not supported");
+    }
+
+    Node<R>* a_;
+    long va_ = 0;
+    T inv_a0_, constant_;
+    std::vector<T> h_{typename R::T()};
+};
+
+enum class TrigKind { Sin, Cos, Sinh, Cosh };
+
+// S = sin(h), C = cos(h) (or sinh, cosh) by S' = C h', C' = -/+ S h'.
+template <class R>
+class TrigNode : public Node<R> {
+public:
+    using T = typename R::T;
+    TrigNode(Engine<R>& e, Node<R>* a, TrigKind kind) : Node<R>(e), a_(a), kind_(kind) {
+        auto& r = e.r;
+        T c0 = e.regular_constant(a, "a trigonometric function");
+        Expr ce = r.to_expr(c0);
+        bool hyp = kind == TrigKind::Sinh || kind == TrigKind::Cosh;
+        s0_ = r.from_expr(call(e.ctx->builtin(hyp ? Builtin::Sinh : Builtin::Sin), {ce}, e.ctx));
+        c0_ = r.from_expr(call(e.ctx->builtin(hyp ? Builtin::Cosh : Builtin::Cos), {ce}, e.ctx));
+        S_.push_back(r.zero());
+        C_.push_back(r.one());
+        this->lo = 0;
+    }
+
+protected:
+    void compute(long N) override {
+        auto& r = this->E.r;
+        bool hyp = kind_ == TrigKind::Sinh || kind_ == TrigKind::Cosh;
+        while (this->hi() < N) {
+            long n = (long)this->c.size();
+            if (n > 0) {
+                T s = r.zero(), cc = r.zero();
+                for (long k = 1; k <= n; ++k) {
+                    T hk = a_->at(k);
+                    if (r.is_obviously_zero(hk)) continue;
+                    T khk = r.scale(hk, Num(k));
+                    s = r.add(s, r.mul(khk, C_[n - k]));
+                    cc = r.add(cc, r.mul(khk, S_[n - k]));
+                }
+                S_.push_back(r.scale(s, Num(1, (unsigned long)n)));
+                C_.push_back(r.scale(cc, Num(hyp ? 1 : -1, (unsigned long)n)));
+            }
+            T v;
+            switch (kind_) {
+                case TrigKind::Sin: case TrigKind::Sinh: v = r.add(r.mul(s0_, C_[n]), r.mul(c0_, S_[n])); break;
+                case TrigKind::Cos: v = r.sub(r.mul(c0_, C_[n]), r.mul(s0_, S_[n])); break;
+                case TrigKind::Cosh: v = r.add(r.mul(c0_, C_[n]), r.mul(s0_, S_[n])); break;
+            }
+            this->c.push_back(v);
+        }
+    }
+
+private:
+    Node<R>* a_;
+    TrigKind kind_;
+    T s0_, c0_;
+    std::vector<T> S_, C_;
+};
+
+// Formal derivative d/ds (s = t^(1/den)); identities such as
+// atan(a) = atan(a0) + int a'/(1 + a^2) hold for any derivation.
+template <class R>
+class DerivNode : public Node<R> {
+public:
+    DerivNode(Engine<R>& e, Node<R>* a) : Node<R>(e), a_(a) { this->lo = a->lo - 1; }
+
+protected:
+    void compute(long N) override {
+        auto& r = this->E.r;
+        while (this->hi() < N) {
+            long idx = this->hi();
+            this->c.push_back(r.scale(a_->at(idx + 1), Num(idx + 1)));
+        }
+    }
+
+private:
+    Node<R>* a_;
+};
+
+template <class R>
+class IntegralNode : public Node<R> {
+public:
+    using T = typename R::T;
+    IntegralNode(Engine<R>& e, Node<R>* g, T constant) : Node<R>(e), g_(g), constant_(std::move(constant)) {
+        this->lo = std::min(0L, g->lo + 1);
+    }
+
+protected:
+    void compute(long N) override {
+        auto& r = this->E.r;
+        while (this->hi() < N) {
+            long idx = this->hi();
+            if (idx == 0) {
+                if (!r.is_zero(g_->at(-1))) throw UnsupportedDomainError("series: the integral produces a logarithm");
+                this->c.push_back(constant_);
+            } else {
+                this->c.push_back(r.scale(g_->at(idx - 1), Num(1, 1) / Num(idx)));
+            }
+        }
+    }
+
+private:
+    Node<R>* g_;
+    T constant_;
+};
+
+// F(a) = sum_k f_k (a - a0)^k for a function known through its Taylor
+// coefficients at a0 (user functions, zeta, polygamma, log Gamma).
+template <class R>
+class ComposeNode : public Node<R> {
+public:
+    using T = typename R::T;
+    ComposeNode(Engine<R>& e, Node<R>* a, std::function<Expr(long)> coeff) : Node<R>(e), coeff_(std::move(coeff)) {
+        auto& r = e.r;
+        T a0 = e.regular_constant(a, "a function");
+        h_ = e.add_const(a, r.neg(a0));
+        powers_.push_back(nullptr);
+        powers_.push_back(h_);
+        vh_ = -1;
+        this->lo = 0;
+    }
+
+protected:
+    void compute(long N) override {
+        auto& r = this->E.r;
+        if (vh_ < 0) vh_ = h_->valuation();
+        while (this->hi() < N) {
+            long idx = this->hi();
+            T s = idx == 0 ? f(0) : r.zero();
+            for (long k = 1; k * vh_ <= idx; ++k) {
+                T fk = f(k);
+                if (r.is_obviously_zero(fk)) continue;
+                while ((long)powers_.size() <= k) powers_.push_back(this->E.times(powers_.back(), h_));
+                T v = powers_[k]->at(idx);
+                if (!r.is_obviously_zero(v)) s = r.add(s, r.mul(fk, v));
+            }
+            this->c.push_back(s);
+        }
+    }
+
+private:
+    T f(long k) {
+        while ((long)fcache_.size() <= k) fcache_.push_back(this->E.r.from_expr(coeff_((long)fcache_.size())));
+        return fcache_[k];
+    }
+    std::function<Expr(long)> coeff_;
+    Node<R>* h_;
+    long vh_;
+    std::vector<Node<R>*> powers_;
+    std::vector<T> fcache_;
+};
+
+// ---------------------------------------------------------------- special values
+
+Num factorial(long n) {
+    fmpz_t f;
+    fmpz_init(f);
+    fmpz_fac_ui(f, (ulong)n);
+    Num r(f);
+    fmpz_clear(f);
+    return r;
+}
+
+// polygamma(m, a0), in closed form at positive integers:
+// psi(n) = -gamma + H_{n-1}, psi^(m)(n) = (-1)^(m+1) m! (zeta(m+1) - H_{n-1}^(m+1)).
+Expr polygamma_value(Context* ctx, long m, const Expr& a0) {
+    if (is_integer_number(a0) && num_of(a0).fits_si() && num_of(a0).get_si() >= 1) {
+        long n = num_of(a0).get_si();
+        Num h(0);
+        for (long j = 1; j < n; ++j) h += Num(1) / Num(j).pow_si(m + 1);
+        if (m == 0) return add(neg(constant(ctx, ConstantId::EulerGamma)), number(ctx, h));
+        Expr z = call(ctx->builtin(Builtin::Zeta), {integer(ctx, m + 1)}, ctx);
+        Num sign = (m % 2 == 1) ? Num(1) : Num(-1);  // (-1)^(m+1)
+        return scale(sign * factorial(m), sub(z, number(ctx, h)));
+    }
+    return call(ctx->builtin(Builtin::PolyGamma), {integer(ctx, m), a0}, ctx);
+}
+
+// ---------------------------------------------------------------- engine construction
+
+template <class R>
+typename Engine<R>::NodeP Engine<R>::constant(const T& v) {
+    return make<SparseNode<R>>(std::vector<std::pair<long, T>>{{0, v}});
+}
+
+template <class R>
+typename Engine<R>::NodeP Engine<R>::add_const(NodeP a, const T& k) {
+    return make<SumNode<R>>(std::vector<std::pair<NodeP, T>>{{a, r.one()}}, k);
+}
+
+template <class R>
+typename Engine<R>::NodeP Engine<R>::scaled(NodeP a, const T& k) {
+    return make<SumNode<R>>(std::vector<std::pair<NodeP, T>>{{a, k}}, r.zero());
+}
+
+template <class R>
+typename Engine<R>::NodeP Engine<R>::times(NodeP a, NodeP b) { return make<ProductNode<R>>(a, b); }
+
+template <class R>
+typename Engine<R>::NodeP Engine<R>::inverse(NodeP a) { return make<InvNode<R>>(a); }
+
+template <class R>
+typename Engine<R>::NodeP Engine<R>::power(NodeP a, const Expr& alpha) {
+    if (is_one(alpha)) return a;
+    return make<PowerNode<R>>(a, alpha);
+}
+
+template <class R>
+typename Engine<R>::NodeP Engine<R>::exp_of(NodeP a) { return make<ExpNode<R>>(a); }
+
+template <class R>
+typename Engine<R>::NodeP Engine<R>::log_of(NodeP a) { return make<LogNode<R>>(a); }
+
+template <class R>
+typename Engine<R>::NodeP Engine<R>::compose(NodeP a, std::function<Expr(long)> coeff) {
+    return make<ComposeNode<R>>(a, std::move(coeff));
+}
+
+template <class R>
+typename Engine<R>::NodeP Engine<R>::derivative(NodeP a) {
+    if (a->pre != ctx->one()) throw UnsupportedDomainError("series: derivative of a non-analytic factor");
+    return make<DerivNode<R>>(a);
+}
+
+template <class R>
+typename Engine<R>::NodeP Engine<R>::integral(NodeP g, const T& c0) { return make<IntegralNode<R>>(g, c0); }
+
+// Gamma(a): log Gamma(a0 + h) = log Gamma(a0) + sum_k psi^(k-1)(a0) h^k / k!;
+// at non-positive integers Gamma(a) = Gamma(a + m + 1) / prod_{j=0..m} (a + j).
+template <class R>
+typename Engine<R>::NodeP Engine<R>::gamma_of(NodeP a) {
+    T a0t = regular_constant(a, "Gamma");
+    Expr a0 = r.to_expr(a0t);
+    if (is_integer_number(a0) && num_of(a0).fits_si() && num_of(a0).get_si() <= 0) {
+        long m = -num_of(a0).get_si();
+        NodeP shifted = add_const(a, r.from_num(Num(m + 1)));
+        NodeP den_prod = a;
+        for (long j = 1; j <= m; ++j) den_prod = times(den_prod, add_const(a, r.from_num(Num(j))));
+        return times(gamma_of(shifted), inverse(den_prod));
+    }
+    Context* c = ctx;
+    NodeP lg = compose(a, [c, a0](long k) -> Expr {
+        if (k == 0) return c->zero();
+        return mul(polygamma_value(c, k - 1, a0), number(c, Num(1) / factorial(k)));
+    });
+    Expr g0 = call(ctx->builtin(Builtin::Gamma), {a0}, ctx);
+    return scaled(exp_of(lg), r.from_expr(g0));
+}
+
+template <class R>
+typename Engine<R>::NodeP Engine<R>::build(const Expr& e) {
+    auto it = memo_.find(e);
+    if (it != memo_.end()) return it->second;
+    NodeP n = nullptr;
+    if (!depends(e)) {
+        n = constant(r.from_expr(e));
+    } else {
+        switch (e.kind()) {
+            case Kind::Symbol:
+                if (inf) n = make<SparseNode<R>>(std::vector<std::pair<long, T>>{{-den, r.one()}});
+                else n = make<SparseNode<R>>(std::vector<std::pair<long, T>>{{0, r.from_expr(point)}, {den, r.one()}});
+                break;
+            case Kind::Add: {
+                auto& s = as<AddNode>(e);
+                std::vector<std::pair<NodeP, T>> parts;
+                for (size_t i = 0; i < s.terms.size(); ++i) parts.push_back({build(s.terms[i]), r.from_num(s.coeffs[i])});
+                n = make<SumNode<R>>(parts, r.from_num(s.constant));
+                break;
+            }
+            case Kind::Mul: {
+                auto& m = as<MulNode>(e);
+                // Independent factors are one constant; dependent ones are multiplied.
+                std::vector<Expr> indep{number(ctx, m.coeff)};
+                NodeP acc = nullptr;
+                for (auto& f : m.factors) {
+                    if (!depends(f)) { indep.push_back(f); continue; }
+                    NodeP fn = build(f);
+                    acc = acc ? times(acc, fn) : fn;
+                }
+                Expr k = mul(ctx, indep);
+                n = is_one(k) ? acc : scaled(acc, r.from_expr(k));
+                break;
+            }
+            case Kind::Pow: {
+                auto& p = as<PowNode>(e);
+                if (!depends(p.exp)) n = power(build(p.base), p.exp);
+                else n = exp_of(build(mul(p.exp, call(ctx->builtin(Builtin::Log), {p.base}, ctx))));
+                break;
+            }
+            case Kind::Call:
+                n = build_call(e);
+                break;
+            default:
+                throw UnsupportedDomainError("series: unsupported expression");
+        }
+    }
+    memo_.emplace(e, n);
+    return n;
+}
+
+template <class R>
+typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
+    auto& cn = as<CallNode>(e);
+    const Head* h = cn.head;
+    auto B = [&](Builtin b) { return ctx->builtin(b); };
+    if (h->builtin != Builtin::None && !h->is_derivative()) {
+        switch (h->builtin) {
+            case Builtin::Exp: return exp_of(build(cn.args[0]));
+            case Builtin::Log: return log_of(build(cn.args[0]));
+            case Builtin::Sin: return make<TrigNode<R>>(build(cn.args[0]), TrigKind::Sin);
+            case Builtin::Cos: return make<TrigNode<R>>(build(cn.args[0]), TrigKind::Cos);
+            case Builtin::Sinh: case Builtin::Cosh: {
+                NodeP a = build(cn.args[0]);
+                if (log_singular_constant(a)) {
+                    // sinh(log x) grows like a power of x: go through exp, which
+                    // turns exp(q log t) into t^q.
+                    T half = r.from_num(Num(1, 2));
+                    T sign = r.from_num(Num(h->builtin == Builtin::Sinh ? -1 : 1, 2));
+                    std::vector<std::pair<NodeP, T>> parts{{exp_of(a), half},
+                                                           {exp_of(scaled(a, r.neg(r.one()))), sign}};
+                    return make<SumNode<R>>(parts, r.zero());
+                }
+                return make<TrigNode<R>>(a, h->builtin == Builtin::Sinh ? TrigKind::Sinh : TrigKind::Cosh);
+            }
+            case Builtin::Tan: case Builtin::Tanh: {
+                NodeP a = build(cn.args[0]);
+                bool hyp = h->builtin == Builtin::Tanh;
+                if (hyp && log_singular_constant(a)) {
+                    // tanh(a) = (e^a - e^-a)/(e^a + e^-a)
+                    NodeP ep = exp_of(a), em = exp_of(scaled(a, r.neg(r.one())));
+                    NodeP num = make<SumNode<R>>(std::vector<std::pair<NodeP, T>>{{ep, r.one()}, {em, r.neg(r.one())}}, r.zero());
+                    NodeP den = make<SumNode<R>>(std::vector<std::pair<NodeP, T>>{{ep, r.one()}, {em, r.one()}}, r.zero());
+                    return times(num, inverse(den));
+                }
+                NodeP s = make<TrigNode<R>>(a, hyp ? TrigKind::Sinh : TrigKind::Sin);
+                NodeP c = make<TrigNode<R>>(a, hyp ? TrigKind::Cosh : TrigKind::Cos);
+                return times(s, inverse(c));
+            }
+            case Builtin::ATan: case Builtin::ATanh: case Builtin::ASin: case Builtin::ACos:
+            case Builtin::ASinh: case Builtin::ACosh: {
+                NodeP a = build(cn.args[0]);
+                Builtin b = h->builtin;
+                if (b == Builtin::ATan && a->pre == ctx->one()) {
+                    // atan(a) = +-pi/2 - atan(1/a) when a is singular at the point.
+                    long va = a->valuation();
+                    if (va < 0) {
+                        Expr lead = r.to_expr(a->at(va));
+                        if (!is_number(lead) || !num_of(lead).is_real())
+                            throw UnsupportedDomainError("series: atan of a singular argument with a non-real leading term");
+                        Expr half_pi = mul(ctx->half(), wolfsymb::constant(ctx, ConstantId::Pi));
+                        Expr side = num_of(lead).is_positive_real() ? half_pi : neg(half_pi);
+                        Expr inner = pow(cn.args[0], ctx->minus_one());
+                        return add_const(scaled(build(call(B(Builtin::ATan), {inner}, ctx)), r.neg(r.one())),
+                                         r.from_expr(side));
+                    }
+                }
+                T a0 = regular_constant(a, "an inverse trigonometric function");
+                Expr a0e = r.to_expr(a0);
+                NodeP sq = times(a, a);
+                NodeP integrand;
+                Expr minus_half = number(ctx, Num(-1, 2));
+                switch (b) {
+                    case Builtin::ATan: integrand = inverse(add_const(sq, r.one())); break;
+                    case Builtin::ATanh: integrand = inverse(add_const(scaled(sq, r.neg(r.one())), r.one())); break;
+                    case Builtin::ASin: case Builtin::ACos:
+                        integrand = power(add_const(scaled(sq, r.neg(r.one())), r.one()), minus_half); break;
+                    case Builtin::ASinh: integrand = power(add_const(sq, r.one()), minus_half); break;
+                    default: integrand = power(add_const(sq, r.neg(r.one())), minus_half); break;  // ACosh
+                }
+                Builtin base = b == Builtin::ACos ? Builtin::ASin : b;
+                T c0 = r.from_expr(call(B(base), {a0e}, ctx));
+                NodeP result = integral(times(derivative(a), integrand), c0);
+                if (b == Builtin::ACos)  // acos = pi/2 - asin
+                    return add_const(scaled(result, r.neg(r.one())),
+                                     r.from_expr(mul(ctx->half(), wolfsymb::constant(ctx, ConstantId::Pi))));
+                return result;
+            }
+            case Builtin::Gamma: return gamma_of(build(cn.args[0]));
+            case Builtin::PolyGamma: {
+                if (depends(cn.args[0])) throw UnsupportedDomainError("series: polygamma order must not depend on the variable");
+                if (!is_integer_number(cn.args[0]) || num_of(cn.args[0]).is_negative_real())
+                    throw UnsupportedDomainError("series: polygamma order must be a non-negative integer");
+                long m = num_of(cn.args[0]).get_si();
+                NodeP a = build(cn.args[1]);
+                Expr a0 = r.to_expr(regular_constant(a, "polygamma"));
+                if (is_integer_number(a0) && !num_of(a0).is_positive_real())
+                    throw UnsupportedDomainError("series: polygamma at a pole is not supported yet");
+                Context* c = ctx;
+                return compose(a, [c, m, a0](long k) {
+                    return mul(polygamma_value(c, m + k, a0), number(c, Num(1) / factorial(k)));
+                });
+            }
+            case Builtin::Zeta: {
+                NodeP a = build(cn.args[0]);
+                Expr a0 = r.to_expr(regular_constant(a, "zeta"));
+                if (is_one(a0)) throw UnsupportedDomainError("series: zeta at its pole s = 1 is not supported yet");
+                Context* c = ctx;
+                const Head* zh = h;
+                return compose(a, [c, zh, a0](long k) -> Expr {
+                    Expr v = k == 0 ? call(zh, {a0}, c) : call(c->derivative(zh, {(int)k}), {a0}, c);
+                    return mul(v, number(c, Num(1) / factorial(k)));
+                });
+            }
+            default:
+                break;
+        }
+    }
+    // User functions and derivative heads: Taylor expansion in the one
+    // argument that depends on the variable.
+    int dep_arg = -1;
+    for (size_t i = 0; i < cn.args.size(); ++i)
+        if (depends(cn.args[i])) {
+            if (dep_arg >= 0) throw UnsupportedDomainError("series: functions of several expanding arguments are not supported");
+            dep_arg = (int)i;
+        }
+    NodeP a = build(cn.args[dep_arg]);
+    Expr a0 = r.to_expr(regular_constant(a, "a function"));
+    std::vector<Expr> args0 = cn.args;
+    args0[dep_arg] = a0;
+    Context* c = ctx;
+    return compose(a, [c, h, args0, dep_arg](long k) -> Expr {
+        std::vector<int> orders(h->arity, 0);
+        orders[dep_arg] = (int)k;
+        const Head* dh = k == 0 ? h : c->derivative(h, orders);
+        return mul(call(dh, args0, c), number(c, Num(1) / factorial(k)));
+    });
+}
+
+// ---------------------------------------------------------------- driver
+
+// A symbol named `base`, `base1`, ... that does not occur in e.
+Expr fresh_symbol(Context* ctx, const Expr& e, const std::string& base) {
+    std::vector<Expr> fs = free_symbols(e);
+    for (int i = 0;; ++i) {
+        std::string name = i == 0 ? base : base + std::to_string(i);
+        bool taken = false;
+        for (auto& s : fs) taken |= as<SymbolNode>(s).name == name;
+        if (!taken) return symbol(ctx, name);
+    }
+}
+
+bool numeric_eligible(const Expr& e, const Expr& var, const Expr& point, bool inf) {
+    if (!inf && !is_number(point)) return false;
+    for (const Expr& n : postorder(e)) {
+        if (n.kind() == Kind::Symbol && n != var) return false;
+        if (n.kind() == Kind::Constant) return false;
+    }
+    return true;
+}
+
+struct Raw {
+    long den = 1;
+    long lo = 0;
+    std::vector<Expr> coeffs;  // indices lo .. lo + size - 1, may contain L
+    Expr pre;
+    Expr L;
+};
+
+// Runs `body(engine, root)` with the cheapest ring that works, refining the
+// exponent denominator when a fractional power needs it.
+template <class F>
+Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long target_hint, F&& body) {
+    Context* ctx = e.ctx();
+    Expr L = fresh_symbol(ctx, e, "logt");
+    long den = 1;
+    bool try_numeric = numeric_eligible(e, var, point, inf);
+    for (int attempt = 0; attempt < 12; ++attempt) {
+        try {
+            if (try_numeric) {
+                try {
+                    NumRing r(ctx);
+                    Engine<NumRing> E(ctx, r, var, point, inf, den, target_hint * den);
+                    Raw out = body(E, E.build(e));
+                    out.den = den;
+                    out.L = L;
+                    return out;
+                } catch (NeedSymbolic&) {
+                    try_numeric = false;
+                }
+            }
+            ExprRing r(ctx, L);
+            Engine<ExprRing> E(ctx, r, var, point, inf, den, target_hint * den);
+            Raw out = body(E, E.build(e));
+            out.den = den;
+            out.L = L;
+            return out;
+        } catch (NeedRamification& nr) {
+            den = std::lcm(den, nr.den);
+        }
+    }
+    throw UnsupportedDomainError("series: exponent denominators grew too large");
+}
+
+Expr log_t_expr(Context* ctx, const Expr& var, const Expr& point, bool inf) {
+    Expr logx = call(ctx->builtin(Builtin::Log), {var}, ctx);
+    if (inf) return neg(logx);
+    if (is_zero(point)) return logx;
+    return call(ctx->builtin(Builtin::Log), {sub(var, point)}, ctx);
+}
+
+bool has_negative_power(const Expr& e) {
+    for (const Expr& n : postorder(e))
+        if (n.kind() == Kind::Pow && is_number(as<PowNode>(n).exp) && num_of(as<PowNode>(n).exp).is_negative_real())
+            return true;
+    return false;
+}
+
+Expr finish_coeff(const Expr& c, const Raw& raw, const Expr& logt) {
+    // Coefficients are kept expanded; only denominators need the canonical
+    // rational form.
+    Expr v = has_negative_power(c) ? together(c) : expand(c);
+    if (depends_on(v, raw.L)) v = expand(substitute(v, ExprMap<Expr>{{raw.L, logt}}));
+    return v;
+}
+
+SeriesResult make_result(const Raw& raw, const Expr& var, const Expr& point, bool inf, long end) {
+    Context* ctx = var.ctx();
+    SeriesResult s;
+    s.var = var;
+    s.point = inf ? Expr() : point;
+    s.at_infinity = inf;
+    s.den = raw.den;
+    s.prefactor = raw.pre ? raw.pre : ctx->one();
+    Expr logt = log_t_expr(ctx, var, point, inf);
+    bool found = false;
+    long first = end;
+    std::vector<Expr> cs;
+    for (size_t i = 0; i < raw.coeffs.size(); ++i) {
+        long idx = raw.lo + (long)i;
+        if (idx >= end) break;
+        Expr v = finish_coeff(raw.coeffs[i], raw, logt);
+        if (!found) {
+            if (is_zero(v)) continue;
+            found = true;
+            first = idx;
+        }
+        cs.push_back(v);
+    }
+    s.start = first;
+    s.end = end;
+    s.coeffs = std::move(cs);
+    return s;
+}
+
+long floor_index(const Num& order, long den) {
+    Num q = order * Num(den);
+    if (!q.is_real()) throw UnsupportedDomainError("series: the order must be a real number");
+    fmpz_t f;
+    fmpz_init(f);
+    fmpz_fdiv_q(f, fmpq_numref(q.re()), fmpq_denref(q.re()));
+    long r = fmpz_get_si(f);
+    fmpz_clear(f);
+    return r;
+}
+
+void check_args(const Expr& e, const Expr& var, const Expr& point, bool inf) {
+    check_same_context(e, var);
+    if (var.kind() != Kind::Symbol) throw UnsupportedDomainError("series: the variable must be a symbol");
+    if (!inf) {
+        check_same_context(e, point);
+        if (depends_on(point, var)) throw UnsupportedDomainError("series: the point must not depend on the variable");
+    }
+}
+
+}  // namespace
+
+// ---------------------------------------------------------------- public API
+
+// Orders from which numeric series use the FLINT fast path.
+constexpr long kFastOrder = 24;
+
+Expr SeriesResult::t_expr() const {
+    Context* ctx = var.ctx();
+    if (at_infinity) return pow(var, ctx->minus_one());
+    return is_zero(point) ? var : sub(var, point);
+}
+
+Expr SeriesResult::term_power(long index) const {
+    Context* ctx = var.ctx();
+    if (at_infinity) return pow(var, number(ctx, Num(-index, (unsigned long)den)));
+    return pow(t_expr(), number(ctx, Num(index, (unsigned long)den)));
+}
+
+Expr SeriesResult::truncate() const {
+    Context* ctx = var.ctx();
+    std::vector<Expr> terms;
+    for (size_t i = 0; i < coeffs.size(); ++i)
+        if (!is_zero(coeffs[i])) terms.push_back(mul(coeffs[i], term_power(start + (long)i)));
+    return mul(prefactor, add(ctx, terms));
+}
+
+Expr SeriesResult::coefficient(const Num& exponent) const {
+    Num idx = exponent * Num(den);
+    if (!idx.is_integer()) return var.ctx()->zero();
+    long k = idx.get_si();
+    if (k >= end) throw UnsupportedDomainError("series: the coefficient lies beyond the computed order");
+    if (k < start || k - start >= (long)coeffs.size()) return var.ctx()->zero();
+    return coeffs[k - start];
+}
+
+long SeriesResult::valuation() const {
+    for (size_t i = 0; i < coeffs.size(); ++i)
+        if (!is_zero(coeffs[i])) return start + (long)i;
+    return end;
+}
+
+SeriesResult series(const Expr& e, const Expr& var, const Expr& point, bool at_infinity, const Num& order) {
+    check_args(e, var, point, at_infinity);
+    // High orders of numeric expressions: FLINT's quasi-linear series arithmetic.
+    if (!at_infinity && order.is_integer() && order.fits_si() && order.get_si() >= kFastOrder) {
+        if (auto fast = fast_numeric_series(e, var, point, order.get_si() + 1)) return *fast;
+    }
+    long hint = floor_index(order, 1) + 1;
+    long end = 0;
+    Raw raw = run_engine(e, var, point, at_infinity, hint, [&](auto& E, auto* root) {
+        end = floor_index(order, E.den) + 1;
+        root->ensure(end);
+        Raw out;
+        out.pre = root->pre;
+        out.lo = root->lo;
+        for (long k = root->lo; k < end; ++k) out.coeffs.push_back(E.r.to_expr(root->at(k)));
+        return out;
+    });
+    return make_result(raw, var, point, at_infinity, end);
+}
+
+SeriesResult series_terms(const Expr& e, const Expr& var, const Expr& point, bool at_infinity, long count) {
+    check_args(e, var, point, at_infinity);
+    if (count < 1) throw UnsupportedDomainError("series: count must be positive");
+    long end = 0;
+    Raw raw = run_engine(e, var, point, at_infinity, 8, [&](auto& E, auto* root) {
+        Raw out;
+        out.pre = root->pre;
+        long k = root->valuation();
+        out.lo = k;
+        long found = 0, last = k;
+        long limit = E.search_limit(k);
+        for (; found < count && k < limit; ++k) {
+            auto v = root->at(k);
+            out.coeffs.push_back(E.r.to_expr(v));
+            if (!E.r.is_zero(v)) { ++found; last = k; }
+        }
+        out.coeffs.resize(last - out.lo + 1);
+        end = last + 1;
+        return out;
+    });
+    return make_result(raw, var, point, at_infinity, end);
+}
+
+// ---------------------------------------------------------------- arithmetic on truncated series
+
+namespace {
+
+void check_compatible(const SeriesResult& a, const SeriesResult& b) {
+    if (a.var != b.var || a.at_infinity != b.at_infinity || (!a.at_infinity && a.point != b.point))
+        throw UnsupportedDomainError("series: operands are expansions at different points or in different variables");
+}
+
+// Re-index to a finer denominator.
+SeriesResult refine(const SeriesResult& a, long den) {
+    if (den == a.den) return a;
+    long f = den / a.den;
+    SeriesResult r = a;
+    r.den = den;
+    r.start = a.start * f;
+    r.end = a.end * f;
+    r.coeffs.assign((size_t)std::max<long>(0, (long)a.coeffs.size() * f - (f - 1)), a.var.ctx()->zero());
+    for (size_t i = 0; i < a.coeffs.size(); ++i) r.coeffs[i * f] = a.coeffs[i];
+    return r;
+}
+
+Expr coeff_at(const SeriesResult& a, long k) {
+    if (k < a.start || k - a.start >= (long)a.coeffs.size()) return a.var.ctx()->zero();
+    return a.coeffs[k - a.start];
+}
+
+SeriesResult with_coeffs(const SeriesResult& like, long start, long end, std::vector<Expr> cs, Expr pre) {
+    SeriesResult r = like;
+    r.prefactor = std::move(pre);
+    r.end = end;
+    // Drop leading zeros.
+    size_t i = 0;
+    while (i < cs.size() && is_zero(cs[i])) ++i;
+    r.start = i < cs.size() ? start + (long)i : end;
+    r.coeffs.assign(cs.begin() + (long)i, cs.end());
+    return r;
+}
+
+}  // namespace
+
+SeriesResult series_add(const SeriesResult& a0, const SeriesResult& b0) {
+    check_compatible(a0, b0);
+    long den = std::lcm(a0.den, b0.den);
+    SeriesResult a = refine(a0, den), b = refine(b0, den);
+    bool az = a.valuation() >= a.end, bz = b.valuation() >= b.end;
+    if (a.prefactor != b.prefactor && !az && !bz)
+        throw UnsupportedDomainError("series: sum of series with different non-analytic factors");
+    Expr pre = az ? b.prefactor : a.prefactor;
+    long start = std::min(a.start, b.start), end = std::min(a.end, b.end);
+    std::vector<Expr> cs;
+    for (long k = start; k < end; ++k) cs.push_back(together(add(coeff_at(a, k), coeff_at(b, k))));
+    return with_coeffs(a, start, end, std::move(cs), pre);
+}
+
+SeriesResult series_neg(const SeriesResult& a) {
+    SeriesResult r = a;
+    for (auto& c : r.coeffs) c = neg(c);
+    return r;
+}
+
+SeriesResult series_mul(const SeriesResult& a0, const SeriesResult& b0) {
+    check_compatible(a0, b0);
+    long den = std::lcm(a0.den, b0.den);
+    SeriesResult a = refine(a0, den), b = refine(b0, den);
+    long va = a.valuation(), vb = b.valuation();
+    long end = std::min(a.end + vb, b.end + va);
+    long start = va + vb;
+    Context* ctx = a.var.ctx();
+    std::vector<Expr> cs;
+    for (long k = start; k < end; ++k) {
+        std::vector<Expr> parts;
+        for (long i = va; i <= k - vb; ++i) {
+            Expr x = coeff_at(a, i), y = coeff_at(b, k - i);
+            if (!is_zero(x) && !is_zero(y)) parts.push_back(mul(x, y));
+        }
+        cs.push_back(together(add(ctx, parts)));
+    }
+    return with_coeffs(a, start, end, std::move(cs), mul(a.prefactor, b.prefactor));
+}
+
+SeriesResult series_inv(const SeriesResult& a) {
+    long va = a.valuation();
+    if (va >= a.end) throw DivisionByZeroError("series: division by a series with no known nonzero term");
+    Context* ctx = a.var.ctx();
+    Expr a0 = coeff_at(a, va);
+    Expr inv0 = together(pow(a0, ctx->minus_one()));
+    long n_terms = a.end - va;  // relative precision
+    std::vector<Expr> q{inv0};
+    for (long n = 1; n < n_terms; ++n) {
+        std::vector<Expr> parts;
+        for (long i = 1; i <= n; ++i) {
+            Expr x = coeff_at(a, va + i);
+            if (!is_zero(x)) parts.push_back(mul(x, q[n - i]));
+        }
+        q.push_back(together(neg(mul(inv0, add(ctx, parts)))));
+    }
+    return with_coeffs(a, -va, -va + n_terms, std::move(q), pow(a.prefactor, ctx->minus_one()));
+}
+
+SeriesResult series_pow(const SeriesResult& a, long k) {
+    if (k < 0) return series_inv(series_pow(a, -k));
+    SeriesResult result = a;
+    Context* ctx = a.var.ctx();
+    result.prefactor = ctx->one();
+    result.start = 0;
+    result.coeffs = {ctx->one()};
+    result.end = a.end - a.valuation();  // 1 is known to the relative precision of a
+    result.den = a.den;
+    SeriesResult base = a;
+    bool first = true;
+    while (k) {
+        if (k & 1) {
+            result = first ? base : series_mul(result, base);
+            first = false;
+        }
+        k >>= 1;
+        if (k) base = series_mul(base, base);
+    }
+    return result;
+}
+
+SeriesResult series_diff(const SeriesResult& a) {
+    Context* ctx = a.var.ctx();
+    if (a.prefactor != ctx->one()) {
+        // d(P S) = P (S' + (P'/P) S)
+        Expr g = together(div(diff(a.prefactor, a.var), a.prefactor));
+        SeriesResult s = a;
+        s.prefactor = ctx->one();
+        SeriesResult gs = series_from_expr_like(g, s);
+        SeriesResult r = series_add(series_diff(s), series_mul(gs, s));
+        r.prefactor = a.prefactor;
+        return r;
+    }
+    std::vector<Expr> cs;
+    long shift = a.at_infinity ? a.den : -a.den;
+    Expr t = a.t_expr();
+    for (size_t i = 0; i < a.coeffs.size(); ++i) {
+        long k = a.start + (long)i;
+        Num q(k, (unsigned long)a.den);
+        Expr dc = diff(a.coeffs[i], a.var);
+        Expr v = a.at_infinity ? sub(mul(dc, a.var), scale(q, a.coeffs[i])) : add(mul(dc, t), scale(q, a.coeffs[i]));
+        cs.push_back(together(v));
+    }
+    return with_coeffs(a, a.start + shift, a.end + shift, std::move(cs), ctx->one());
+}
+
+SeriesResult series_from_expr_like(const Expr& e, const SeriesResult& like) {
+    Num order = Num(like.end - 1, (unsigned long)like.den);
+    SeriesResult s = series(e, like.var, like.at_infinity ? like.var.ctx()->zero() : like.point, like.at_infinity,
+                            order);
+    return s;
+}
+
+// ---------------------------------------------------------------- limits
+
+namespace {
+
+struct Leading {
+    long den = 1;
+    long v = 0;     // index of the leading term
+    Expr c;         // leading coefficient, may contain L
+    Expr pre;
+    Expr L;
+};
+
+Leading leading_term(const Expr& e, const Expr& var, const Expr& point, bool inf) {
+    Leading out;
+    Raw raw = run_engine(e, var, point, inf, 4, [&](auto& E, auto* root) {
+        Raw r;
+        r.pre = root->pre;
+        long v = root->valuation();
+        r.lo = v;
+        r.coeffs.push_back(E.r.to_expr(root->at(v)));
+        return r;
+    });
+    out.den = raw.den;
+    out.v = raw.lo;
+    out.c = together(raw.coeffs[0]);
+    out.pre = raw.pre;
+    out.L = raw.L;
+    return out;
+}
+
+// Sign of a constant: +1, -1, 0 for "unknown", 2 for "not real".
+int sign_of(const Expr& c) {
+    if (is_number(c)) {
+        const Num& v = num_of(c);
+        if (!v.is_real()) return 2;
+        return v.is_zero() ? 0 : (v.is_positive_real() ? 1 : -1);
+    }
+    if (!free_symbols(c).empty()) {
+        if (c.kind() == Kind::Symbol) {
+            uint32_t a = as<SymbolNode>(c).assumptions;
+            if (a & kPositive) return 1;
+            if (a & kNegative) return -1;
+        }
+        return 0;
+    }
+    try {
+        BallResult b = evaluate_arb(c, 20);
+        if (std::abs(b.imag_d) > 1e-15 && std::abs(b.imag_d) > 10 * b.radius) return 2;
+        if (std::abs(b.real_d) > 10 * b.radius) return b.real_d > 0 ? 1 : -1;
+    } catch (const Error&) {
+    }
+    return 0;
+}
+
+LimitResult infinite(int sign) {
+    LimitResult r;
+    r.kind = sign == 1 ? LimitKind::PlusInfinity : sign == -1 ? LimitKind::MinusInfinity
+            : sign == 2 ? LimitKind::ComplexInfinity : LimitKind::Unknown;
+    return r;
+}
+
+LimitResult one_sided(const Expr& e, const Expr& var, const Expr& point, bool inf);
+
+// Limit as t -> 0+ from the leading term (with t = x - a or 1/x).
+LimitResult from_leading(const Leading& lt, const Expr& var, const Expr& point, bool inf) {
+    Context* ctx = var.ctx();
+    LimitResult res;
+    Expr c = lt.c;
+    // Polynomial in L = log t (L -> -infinity).
+    long d = 0;
+    Expr lc = c;
+    if (depends_on(c, lt.L)) {
+        try {
+            d = degree(c, lt.L);
+        } catch (const Error&) {
+            return res;
+        }
+        lc = coeff(c, d == 1 ? lt.L : pow(lt.L, integer(ctx, d)));
+        if (depends_on(lc, lt.L)) return res;
+    }
+    auto sign_with_log = [&]() -> int {
+        int s = sign_of(lc);
+        if (s == 2 || s == 0) return s;
+        return (d % 2 == 1) ? -s : s;  // L^d with L -> -infinity
+    };
+    if (lt.pre != ctx->one()) {
+        // exp(P) prefactors: the exponent decides.
+        if (lt.pre.kind() == Kind::Call && as<CallNode>(lt.pre).head->builtin == Builtin::Exp) {
+            LimitResult p = one_sided(as<CallNode>(lt.pre).args[0], var, point, inf);
+            if (p.kind == LimitKind::MinusInfinity) {
+                res.kind = LimitKind::Finite;
+                res.value = ctx->zero();
+                return res;
+            }
+            if (p.kind == LimitKind::PlusInfinity) {
+                int s = sign_with_log();
+                return infinite(s == 0 ? 0 : s);
+            }
+        }
+        return res;  // unknown
+    }
+    if (lt.v > 0) {
+        res.kind = LimitKind::Finite;
+        res.value = ctx->zero();
+        return res;
+    }
+    if (lt.v == 0 && d == 0) {
+        res.kind = LimitKind::Finite;
+        res.value = c;
+        return res;
+    }
+    return infinite(sign_with_log());
+}
+
+LimitResult series_limit(const Expr& e, const Expr& var, const Expr& point, bool inf) {
+    if (!depends_on(e, var)) {
+        LimitResult r;
+        r.kind = LimitKind::Finite;
+        r.value = e;
+        return r;
+    }
+    try {
+        Leading lt = leading_term(e, var, point, inf);
+        return from_leading(lt, var, point, inf);
+    } catch (const UnsupportedDomainError&) {
+        return LimitResult{};
+    }
+}
+
+// When the expansion fails (essential singularities such as sin(x) at
+// infinity), a small and sound analysis of bounded and oscillating terms:
+//   - sin, cos of an argument tending to +-infinity oscillate within [-1, 1];
+//   - a non-constant analytic function of an oscillation still oscillates,
+//     as does an oscillation plus, or times, terms with finite nonzero limits:
+//     such a limit does not exist (Indeterminate);
+//   - bounded + (-> +-infinity) -> +-infinity; bounded * (-> 0) -> 0.
+// Anything else stays Unknown.
+struct Behaviour {
+    enum Kind { Limit, Oscillating, Unknown } kind = Unknown;
+    LimitResult limit;
+    bool bounded = false;
+};
+
+Behaviour behaviour(const Expr& e, const Expr& var, const Expr& point, bool inf, int depth) {
+    Behaviour b;
+    LimitResult r = series_limit(e, var, point, inf);
+    if (r.kind != LimitKind::Unknown) {
+        b.kind = Behaviour::Limit;
+        b.limit = r;
+        b.bounded = r.kind == LimitKind::Finite;
+        return b;
+    }
+    if (depth > 12) return b;
+    auto finite = [](const Behaviour& x) { return x.kind == Behaviour::Limit && x.limit.kind == LimitKind::Finite; };
+    auto nonzero_finite = [&](const Behaviour& x) {
+        if (!finite(x)) return false;
+        auto z = is_rational_zero(x.limit.value);
+        if (z) return !*z;
+        return sign_of(x.limit.value) != 0;
+    };
+    auto oscillating = [](bool bounded) {
+        Behaviour o;
+        o.kind = Behaviour::Oscillating;
+        o.bounded = bounded;
+        return o;
+    };
+    switch (e.kind()) {
+        case Kind::Add: {
+            auto& a = as<AddNode>(e);
+            int plus = 0, minus = 0, osc = 0, other = 0;
+            bool osc_bounded = true, all_bounded_or_finite = true;
+            for (size_t i = 0; i < a.terms.size(); ++i) {
+                Behaviour t = behaviour(scale(a.coeffs[i], a.terms[i]), var, point, inf, depth + 1);
+                if (t.kind == Behaviour::Limit && t.limit.kind == LimitKind::PlusInfinity) ++plus;
+                else if (t.kind == Behaviour::Limit && t.limit.kind == LimitKind::MinusInfinity) ++minus;
+                else if (t.kind == Behaviour::Oscillating) { ++osc; osc_bounded = osc_bounded && t.bounded; }
+                else if (!finite(t)) ++other;
+                if (!(finite(t) || t.bounded)) all_bounded_or_finite = false;
+                (void)all_bounded_or_finite;
+            }
+            if (other) return b;
+            if (plus && minus) return b;
+            if (plus || minus) {
+                if (osc && !osc_bounded) return b;
+                b.kind = Behaviour::Limit;
+                b.limit.kind = plus ? LimitKind::PlusInfinity : LimitKind::MinusInfinity;
+                return b;
+            }
+            if (osc == 1) return oscillating(osc_bounded);
+            return b;
+        }
+        case Kind::Mul: {
+            auto& m = as<MulNode>(e);
+            std::vector<Behaviour> fs;
+            for (auto& f : m.factors) fs.push_back(behaviour(f, var, point, inf, depth + 1));
+            bool has_zero = false, rest_bounded = true;
+            int osc = 0;
+            bool osc_bounded = true, others_nonzero_finite = true;
+            for (auto& f : fs) {
+                if (finite(f) && !nonzero_finite(f)) has_zero = true;
+                if (f.kind == Behaviour::Oscillating) { ++osc; osc_bounded = osc_bounded && f.bounded; }
+                else if (!nonzero_finite(f)) others_nonzero_finite = false;
+            }
+            for (auto& f : fs)
+                if (!(finite(f) || f.bounded)) rest_bounded = false;
+            if (has_zero && rest_bounded) {  // squeeze
+                b.kind = Behaviour::Limit;
+                b.limit.kind = LimitKind::Finite;
+                b.limit.value = e.ctx()->zero();
+                return b;
+            }
+            if (osc == 1 && others_nonzero_finite) return oscillating(osc_bounded);
+            return b;
+        }
+        case Kind::Pow: {
+            auto& p = as<PowNode>(e);
+            if (depends_on(p.exp, var)) return b;
+            Behaviour base = behaviour(p.base, var, point, inf, depth + 1);
+            if (base.kind == Behaviour::Oscillating && is_number(p.exp) && num_of(p.exp).is_real())
+                return oscillating(base.bounded && num_of(p.exp).is_positive_real());
+            return b;
+        }
+        case Kind::Call: {
+            auto& c = as<CallNode>(e);
+            if (c.head->is_derivative() || c.args.size() != 1) return b;
+            Behaviour a = behaviour(c.args[0], var, point, inf, depth + 1);
+            bool to_inf = a.kind == Behaviour::Limit &&
+                          (a.limit.kind == LimitKind::PlusInfinity || a.limit.kind == LimitKind::MinusInfinity);
+            switch (c.head->builtin) {
+                case Builtin::Sin: case Builtin::Cos:
+                    if (to_inf || a.kind == Behaviour::Oscillating) return oscillating(true);
+                    return b;
+                case Builtin::Exp: case Builtin::Log: case Builtin::ATan: case Builtin::Tanh:
+                case Builtin::Sinh: case Builtin::Cosh:
+                    if (a.kind == Behaviour::Oscillating) {
+                        Builtin f = c.head->builtin;
+                        bool bounded = f == Builtin::ATan || f == Builtin::Tanh || (a.bounded && f != Builtin::Log);
+                        return oscillating(bounded);
+                    }
+                    return b;
+                default:
+                    return b;
+            }
+        }
+        default:
+            return b;
+    }
+}
+
+LimitResult one_sided(const Expr& e, const Expr& var, const Expr& point, bool inf) {
+    Behaviour b = behaviour(e, var, point, inf, 0);
+    if (b.kind == Behaviour::Limit) return b.limit;
+    LimitResult r;
+    if (b.kind == Behaviour::Oscillating) r.kind = LimitKind::Indeterminate;
+    return r;
+}
+
+bool same_limit(const LimitResult& a, const LimitResult& b) {
+    if (a.kind != b.kind) return false;
+    if (a.kind != LimitKind::Finite) return true;
+    if (a.value == b.value) return true;
+    auto z = is_rational_zero(sub(a.value, b.value));
+    return z && *z;
+}
+
+}  // namespace
+
+LimitResult limit(const Expr& e, const Expr& var, const Expr& point, int infinity, int direction) {
+    Context* ctx = var.ctx();
+    check_args(e, var, point, infinity != 0);
+    if (infinity == 1) return one_sided(e, var, ctx->zero(), true);
+    if (infinity == -1) {
+        Expr y = fresh_symbol(ctx, e, "limy");
+        return one_sided(substitute(e, ExprMap<Expr>{{var, neg(y)}}), y, ctx->zero(), true);
+    }
+    // x = a + s (from above) and x = a - s (from below), s -> 0+.
+    Expr s = fresh_symbol(ctx, add(e, point), "lims");
+    auto side = [&](int sgn) {
+        Expr shifted = substitute(e, ExprMap<Expr>{{var, add(point, sgn > 0 ? s : neg(s))}});
+        return one_sided(shifted, s, ctx->zero(), false);
+    };
+    if (direction > 0) return side(1);
+    if (direction < 0) return side(-1);
+    LimitResult up = side(1), down = side(-1);
+    if (up.kind == LimitKind::Unknown || down.kind == LimitKind::Unknown) return LimitResult{};
+    if (same_limit(up, down)) return up;
+    LimitResult r;
+    r.kind = LimitKind::Indeterminate;
+    return r;
+}
+
+}  // namespace wolfsymb

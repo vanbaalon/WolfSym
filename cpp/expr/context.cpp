@@ -1,0 +1,381 @@
+// Contexts, interning tables, reference counting and declarations.
+#include <cctype>
+#include <cstdio>
+#include <sstream>
+
+#include "core/hash.hpp"
+#include "expr/expr.hpp"
+
+namespace wolfsymb {
+
+// ---------------------------------------------------------------- assumptions
+
+uint32_t normalize_assumptions(uint32_t a) {
+    if (a & kPositive) a |= kReal | kNonzero | kNonnegative;
+    if (a & kNegative) a |= kReal | kNonzero;
+    if (a & kNonnegative) a |= kReal;
+    if (a & kInteger) a |= kReal;
+    if ((a & kPositive) && (a & kNegative))
+        throw AssumptionError("a symbol cannot be both positive and negative");
+    if ((a & kNegative) && (a & kNonnegative))
+        throw AssumptionError("a symbol cannot be both negative and nonnegative");
+    return a;
+}
+
+// ---------------------------------------------------------------- Expr
+
+Expr::Expr(const Node* n) : n_(n) {
+    if (n_) n_->rc.fetch_add(1, std::memory_order_relaxed);
+}
+
+Expr::Expr(const Expr& o) : n_(o.n_) {
+    if (n_) n_->rc.fetch_add(1, std::memory_order_relaxed);
+}
+
+Expr& Expr::operator=(const Expr& o) {
+    if (o.n_) o.n_->rc.fetch_add(1, std::memory_order_relaxed);
+    const Node* old = n_;
+    n_ = o.n_;
+    if (old && old->rc.fetch_sub(1, std::memory_order_acq_rel) == 1) old->ctx->dispose(old);
+    return *this;
+}
+
+Expr& Expr::operator=(Expr&& o) noexcept {
+    if (this != &o) {
+        const Node* old = n_;
+        n_ = o.n_;
+        o.n_ = nullptr;
+        if (old && old->rc.fetch_sub(1, std::memory_order_acq_rel) == 1) old->ctx->dispose(old);
+    }
+    return *this;
+}
+
+Expr::~Expr() {
+    if (n_ && n_->rc.fetch_sub(1, std::memory_order_acq_rel) == 1) n_->ctx->dispose(n_);
+}
+
+void check_same_context(const Expr& a, const Expr& b) {
+    if (a.ctx() != b.ctx())
+        throw ContextMismatchError("expressions from different contexts cannot be combined; use import_");
+}
+
+// ---------------------------------------------------------------- builtins
+
+namespace {
+struct BuiltinInfo {
+    Builtin b;
+    const char* native;
+    const char* mathematica;
+    int arity;
+};
+const BuiltinInfo kBuiltins[] = {
+    {Builtin::Exp, "exp", "Exp", 1},       {Builtin::Log, "log", "Log", 1},
+    {Builtin::Sin, "sin", "Sin", 1},       {Builtin::Cos, "cos", "Cos", 1},
+    {Builtin::Tan, "tan", "Tan", 1},       {Builtin::Sinh, "sinh", "Sinh", 1},
+    {Builtin::Cosh, "cosh", "Cosh", 1},    {Builtin::Tanh, "tanh", "Tanh", 1},
+    {Builtin::ASin, "asin", "ArcSin", 1},  {Builtin::ACos, "acos", "ArcCos", 1},
+    {Builtin::ATan, "atan", "ArcTan", 1},  {Builtin::ASinh, "asinh", "ArcSinh", 1},
+    {Builtin::ACosh, "acosh", "ArcCosh", 1}, {Builtin::ATanh, "atanh", "ArcTanh", 1},
+    {Builtin::Gamma, "Gamma", "Gamma", 1}, {Builtin::Zeta, "zeta", "Zeta", 1},
+    {Builtin::PolyGamma, "polygamma", "PolyGamma", 2},
+};
+const BuiltinInfo* info(Builtin b) {
+    for (const auto& i : kBuiltins)
+        if (i.b == b) return &i;
+    return nullptr;
+}
+}  // namespace
+
+const char* builtin_mathematica_name(Builtin b) { return info(b) ? info(b)->mathematica : ""; }
+const char* builtin_native_name(Builtin b) { return info(b) ? info(b)->native : ""; }
+int builtin_arity(Builtin b) { return info(b) ? info(b)->arity : -1; }
+
+Builtin builtin_from_native(const std::string& name) {
+    for (const auto& i : kBuiltins)
+        if (name == i.native) return i.b;
+    return Builtin::None;
+}
+
+Builtin builtin_from_mathematica(const std::string& name) {
+    for (const auto& i : kBuiltins)
+        if (name == i.mathematica) return i.b;
+    return Builtin::None;
+}
+
+// ---------------------------------------------------------------- hashing
+
+static uint64_t compute_hash(const Node& n) {
+    uint64_t h = hash_combine(kHashSeed, (uint64_t)n.kind);
+    switch (n.kind) {
+        case Kind::Number:
+            return hash_combine(h, static_cast<const NumberNode&>(n).value.hash());
+        case Kind::Constant:
+            return hash_combine(h, (uint64_t)static_cast<const ConstantNode&>(n).id);
+        case Kind::Symbol: {
+            auto& s = static_cast<const SymbolNode&>(n);
+            return hash_combine(hash_combine(h, hash_bytes(s.name)), s.assumptions);
+        }
+        case Kind::Call: {
+            auto& c = static_cast<const CallNode&>(n);
+            h = hash_combine(h, c.head->hash);
+            for (auto& a : c.args) h = hash_combine(h, a.hash());
+            return h;
+        }
+        case Kind::Pow: {
+            auto& p = static_cast<const PowNode&>(n);
+            return hash_combine(hash_combine(h, p.base.hash()), p.exp.hash());
+        }
+        case Kind::Mul: {
+            auto& m = static_cast<const MulNode&>(n);
+            h = hash_combine(h, m.coeff.hash());
+            for (auto& f : m.factors) h = hash_combine(h, f.hash());
+            return h;
+        }
+        case Kind::Add: {
+            auto& a = static_cast<const AddNode&>(n);
+            h = hash_combine(h, a.constant.hash());
+            for (size_t i = 0; i < a.terms.size(); ++i)
+                h = hash_combine(hash_combine(h, a.coeffs[i].hash()), a.terms[i].hash());
+            return h;
+        }
+        default:
+            return h;
+    }
+}
+
+bool Context::NodeShallowEq::operator()(const Node* a, const Node* b) const {
+    if (a == b) return true;
+    if (a->kind != b->kind || a->hash != b->hash) return false;
+    switch (a->kind) {
+        case Kind::Number:
+            return static_cast<const NumberNode*>(a)->value == static_cast<const NumberNode*>(b)->value;
+        case Kind::Constant:
+            return static_cast<const ConstantNode*>(a)->id == static_cast<const ConstantNode*>(b)->id;
+        case Kind::Symbol: {
+            auto x = static_cast<const SymbolNode*>(a);
+            auto y = static_cast<const SymbolNode*>(b);
+            return x->name == y->name && x->assumptions == y->assumptions;
+        }
+        case Kind::Call: {
+            auto x = static_cast<const CallNode*>(a);
+            auto y = static_cast<const CallNode*>(b);
+            return x->head == y->head && x->args == y->args;
+        }
+        case Kind::Pow: {
+            auto x = static_cast<const PowNode*>(a);
+            auto y = static_cast<const PowNode*>(b);
+            return x->base == y->base && x->exp == y->exp;
+        }
+        case Kind::Mul: {
+            auto x = static_cast<const MulNode*>(a);
+            auto y = static_cast<const MulNode*>(b);
+            return x->coeff == y->coeff && x->factors == y->factors;
+        }
+        case Kind::Add: {
+            auto x = static_cast<const AddNode*>(a);
+            auto y = static_cast<const AddNode*>(b);
+            return x->constant == y->constant && x->coeffs == y->coeffs && x->terms == y->terms;
+        }
+        default:
+            return false;
+    }
+}
+
+// ---------------------------------------------------------------- Context
+
+static std::string settings_key(const ContextSettings& s) {
+    std::ostringstream os;
+    os << "characteristic=" << s.characteristic;
+    for (auto& [k, v] : s.conventions) os << ";" << k << "=" << v;
+    return os.str();
+}
+
+Context::Context(ContextSettings s) : settings_(std::move(s)), shards_(new Shard[kShards]) {
+    std::string key = settings_key(settings_);
+    id_hash_ = hash_bytes(key);
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "ctx:%016llx", (unsigned long long)id_hash_);
+    id_ = buf;
+}
+
+Context* Context::get(const ContextSettings& s) {
+    if (s.characteristic != 0)
+        throw UnsupportedDomainError("only characteristic 0 is supported in this version");
+    static std::mutex mu;
+    static std::map<std::string, Context*> registry;  // contexts are immortal
+    std::lock_guard<std::mutex> lock(mu);
+    std::string key = settings_key(s);
+    auto it = registry.find(key);
+    if (it != registry.end()) return it->second;
+    Context* c = new Context(s);
+    registry.emplace(key, c);
+    c->zero_ = number(c, Num(0));
+    c->one_ = number(c, Num(1));
+    c->minus_one_ = number(c, Num(-1));
+    c->half_ = number(c, Num(1, 2));
+    return c;
+}
+
+Context* Context::default_context() {
+    static Context* c = get(ContextSettings{});
+    return c;
+}
+
+Expr Context::intern(std::unique_ptr<Node> cand) {
+    cand->ctx = this;
+    cand->hash = compute_hash(*cand);
+    Shard& s = shards_[cand->hash % kShards];
+    const Node* found = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(s.mu);
+        auto it = s.table.find(cand.get());
+        if (it != s.table.end()) {
+            const Node* ex = *it;
+            uint32_t c = ex->rc.load(std::memory_order_relaxed);
+            while (c != 0) {
+                if (ex->rc.compare_exchange_weak(c, c + 1, std::memory_order_acq_rel)) {
+                    found = ex;
+                    break;
+                }
+            }
+            if (!found) s.table.erase(it);  // dying node: replace it
+        }
+        if (!found) {
+            const Node* n = cand.release();
+            n->rc.store(1, std::memory_order_relaxed);
+            s.table.insert(n);
+            return Expr::adopt(n);
+        }
+    }
+    // `cand` is destroyed here, outside the shard lock, because releasing its
+    // children may dispose of nodes in the same shard.
+    return Expr::adopt(found);
+}
+
+void Context::dispose(const Node* n) {
+    // Iterative destruction: deep DAGs must not overflow the stack.
+    thread_local bool active = false;
+    thread_local std::vector<const Node*> pending;
+    pending.push_back(n);
+    if (active) return;
+    active = true;
+    while (!pending.empty()) {
+        const Node* x = pending.back();
+        pending.pop_back();
+        x->ctx->really_dispose(x);
+    }
+    active = false;
+}
+
+void Context::really_dispose(const Node* n) {
+    Shard& s = shards_[n->hash % kShards];
+    {
+        std::lock_guard<std::mutex> lock(s.mu);
+        if (n->rc.load(std::memory_order_acquire) != 0) return;
+        auto it = s.table.find(n);
+        if (it != s.table.end() && *it == n) s.table.erase(it);
+    }
+    delete n;
+}
+
+size_t Context::live_nodes() const {
+    size_t total = 0;
+    for (size_t i = 0; i < kShards; ++i) {
+        std::lock_guard<std::mutex> lock(shards_[i].mu);
+        total += shards_[i].table.size();
+    }
+    return total;
+}
+
+static void validate_name(const std::string& name, const char* what) {
+    if (!valid_identifier(name))
+        throw DeclarationConflictError(std::string("invalid ") + what + " name '" + name +
+                                       "': use letters and digits, starting with a letter");
+}
+
+const Head* Context::builtin(Builtin b) {
+    std::lock_guard<std::mutex> lock(heads_mu_);
+    std::string key = std::string("builtin:") + builtin_native_name(b);
+    auto it = heads_.find(key);
+    if (it != heads_.end()) return it->second.get();
+    auto h = std::make_unique<Head>();
+    h->name = builtin_native_name(b);
+    h->arity = builtin_arity(b);
+    h->builtin = b;
+    h->key = key;
+    h->hash = hash_bytes(key);
+    const Head* r = h.get();
+    heads_.emplace(key, std::move(h));
+    return r;
+}
+
+const Head* Context::function(const std::string& name, int arity) {
+    Builtin b = builtin_from_native(name);
+    if (b != Builtin::None) {
+        if (arity != builtin_arity(b))
+            throw DeclarationConflictError("'" + name + "' is a built-in function of arity " +
+                                           std::to_string(builtin_arity(b)));
+        return builtin(b);
+    }
+    validate_name(name, "function");
+    if (arity < 0) throw ArityError("function arity must be non-negative");
+    std::lock_guard<std::mutex> lock(heads_mu_);
+    std::string key = "fn:" + name;
+    auto it = heads_.find(key);
+    if (it != heads_.end()) {
+        if (it->second->arity != arity)
+            throw DeclarationConflictError("function '" + name + "' is already declared with arity " +
+                                           std::to_string(it->second->arity));
+        return it->second.get();
+    }
+    auto h = std::make_unique<Head>();
+    h->name = name;
+    h->arity = arity;
+    h->key = key;
+    h->hash = hash_bytes(key);
+    const Head* r = h.get();
+    heads_.emplace(key, std::move(h));
+    return r;
+}
+
+const Head* Context::find_function(const std::string& name) const {
+    Builtin b = builtin_from_native(name);
+    if (b != Builtin::None) return const_cast<Context*>(this)->builtin(b);
+    std::lock_guard<std::mutex> lock(heads_mu_);
+    auto it = heads_.find("fn:" + name);
+    return it == heads_.end() ? nullptr : it->second.get();
+}
+
+const Head* Context::derivative(const Head* base, const std::vector<int>& orders_in) {
+    std::vector<int> orders = orders_in;
+    if (base->is_derivative()) {
+        if (orders.size() != base->orders.size()) throw ArityError("derivative order count mismatch");
+        for (size_t i = 0; i < orders.size(); ++i) orders[i] += base->orders[i];
+        base = base->base;
+    }
+    if ((int)orders.size() != base->arity)
+        throw ArityError("Derivative needs one order per argument of '" + base->name + "'");
+    bool all_zero = true;
+    for (int o : orders) {
+        if (o < 0) throw ArityError("derivative orders must be non-negative");
+        all_zero = all_zero && o == 0;
+    }
+    if (all_zero) return base;
+    std::string key = "d:" + base->key + ":";
+    for (size_t i = 0; i < orders.size(); ++i) key += (i ? "," : "") + std::to_string(orders[i]);
+    std::lock_guard<std::mutex> lock(heads_mu_);
+    auto it = heads_.find(key);
+    if (it != heads_.end()) return it->second.get();
+    auto h = std::make_unique<Head>();
+    h->name = base->name;
+    h->arity = base->arity;
+    h->base = base;
+    h->orders = orders;
+    h->key = key;
+    h->hash = hash_bytes(key);
+    const Head* r = h.get();
+    heads_.emplace(key, std::move(h));
+    return r;
+}
+
+}  // namespace wolfsymb

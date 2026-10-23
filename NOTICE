@@ -1,0 +1,12 @@
+WolfSymb
+Copyright 2026 Nikolay Gromov
+
+This product links dynamically to the following libraries:
+
+- FLINT (https://flintlib.org), LGPL-3.0-or-later
+- GMP (https://gmplib.org), LGPL-3.0-or-later
+- MPFR (https://www.mpfr.org), LGPL-3.0-or-later
+- nanobind (https://github.com/wjakob/nanobind), BSD-3-Clause (Python bindings)
+
+The text syntax follows the FacetIR specification
+(https://github.com/vanbaalon/facet-ir); no FacetIR code is included.
