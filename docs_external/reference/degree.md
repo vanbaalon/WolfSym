@@ -55,9 +55,19 @@ degree(x**2*sin(x), x)
 ! UnsupportedDomainError: degree: the expression is not a polynomial in the variable
 ```
 
+For negative powers, the exponents of coefficients(e, x):
+
+
+```python
+max(coefficients(x**2 + 1/x, x))
+```
+```text
+= 2
+```
+
 ## Related functions
 
-[`coeff`](coeff.md) · [`poly_info`](poly_info.md) · [`PolyElement.degree`](PolyElement.degree.md)
+[`coeff`](coeff.md) · [`coefficients`](coefficients.md) · [`poly_info`](poly_info.md) · [`PolyElement.degree`](PolyElement.degree.md)
 
 ## Guides
 

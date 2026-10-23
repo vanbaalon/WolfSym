@@ -450,6 +450,7 @@ NB_MODULE(_core, m) {
     m.def("gcd_poly", &gcd_poly, Release());
     m.def("coeff", &coeff, Release());
     m.def("degree", &degree, Release());
+    m.def("coefficients", &coefficients, Release());
     m.def("is_rational_zero", &is_rational_zero, Release());
     m.def("is_rational_in_symbols", &is_rational_in_symbols);
     m.def("depends_on", &depends_on);

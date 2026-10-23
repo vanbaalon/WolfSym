@@ -430,10 +430,27 @@ def gcd_poly(f, g, budget: Budget | None = None, modulus: int | None = None) -> 
     return _budgeted(_core.gcd_poly, budget, f, _as_expr(g, f.context))
 
 
-def coeff(expr, monomial) -> Expr:
-    """Exact coefficient of a monomial in the expanded form (catalogue 023)."""
+def coeff(expr, monomial, n: int | None = None) -> Expr:
+    """Exact coefficient of a monomial in the expanded form (catalogue 023). With n,
+    the coefficient of monomial^n for a generator monomial, n may be zero or negative:
+    coeff(e, x, 0) is the part of e free of x."""
     expr = _as_expr(expr)
-    return _core.coeff(expr, _as_expr(monomial, expr.context))
+    if n is None:
+        return _core.coeff(expr, _as_expr(monomial, expr.context))
+    return coefficients(expr, monomial).get(int(n), number(0, expr.context))
+
+
+def coefficients(expr, gens) -> dict:
+    """Coefficients of a Laurent polynomial: {exponent: coefficient} for one generator,
+    {(e1, e2, ...): coefficient} for a list. Generators are symbols or atoms such as
+    log(u); exponents may be negative; zero coefficients are omitted. Raises
+    UnsupportedDomainError when a generator occurs other than with an integer power
+    (e.g. in a denominator that is not a monomial)."""
+    expr = _as_expr(expr)
+    single = not isinstance(gens, (list, tuple))
+    gs = [_as_expr(g, expr.context) for g in ([gens] if single else gens)]
+    pairs = _core.coefficients(expr, gs)
+    return {(k[0] if single else tuple(k)): c for k, c in pairs}
 
 
 def degree(expr, var: Expr) -> int:
@@ -1282,7 +1299,7 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
 _CAPABILITIES = (
     "parse", "to_text", "to_mathematica", "from_mathematica", "serialize", "deserialize", "digest",
     "expand", "together", "cancel", "factor", "factor_terms", "gcd_poly", "collect", "apart",
-    "numerator", "denominator", "merge_terms", "apply_op", "coeff", "degree", "poly_info",
+    "numerator", "denominator", "merge_terms", "apply_op", "coeff", "coefficients", "degree", "poly_info",
     "diff", "gradient", "jacobian", "hessian", "derivatives_at", "series", "asymptotic", "limit",
     "equivalent", "evaluate", "evaluate_mod", "leaf_count", "stats", "subexpr", "replace_at", "rebuild",
     "is_expanded", "is_together", "is_factored", "is_collected", "is_apart", "time_limit",

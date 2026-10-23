@@ -336,26 +336,7 @@ def mat_vec_chi(P):
 
 def decompose(expr, variables):
     """{(exponents...): coefficient} of an expression polynomial (Laurent) in the variables."""
-    expr = ws.expand(expr)
-    out = {}
-    n = ws.term_count(expr)
-    terms = ws.terms(expr, 0, n) if expr.kind == "add" else [expr]
-    for t in terms:
-        exps = [0] * len(variables)
-        rest = []
-        for f in (t.args if t.kind == "mul" else [t]):
-            hit = False
-            for k, x in enumerate(variables):
-                if f == x:
-                    exps[k] += 1
-                    hit = True
-                elif f.kind == "pow" and f.args[0] == x:
-                    exps[k] += int(f.args[1].to_python())
-                    hit = True
-            if not hit:
-                rest.append(f)
-        out.setdefault(tuple(exps), []).append(ws.mul(*rest) if rest else ws.number(1))
-    return {k: ws.add(*v) for k, v in out.items()}
+    return ws.coefficients(expr, list(variables))
 
 
 def _lam_degree(e, unknowns, lam):

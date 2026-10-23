@@ -95,6 +95,7 @@ from .api import (
     cancel,
     canonical,
     coeff,
+    coefficients,
     context,
     cos,
     cosh,

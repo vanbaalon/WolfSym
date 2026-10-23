@@ -30,6 +30,7 @@ rational-function coefficients, and compiled batch evaluation (C and CUDA). Non-
 ## Inspecting structure
 
 - [`coeff`](coeff.md) — the coefficient of the monomial m (coefficient 1) in the expanded form of e.
+- [`coefficients`](coefficients.md) — {n: coefficient of v^n} of a Laurent polynomial in v.
 - [`degree`](degree.md) — the degree of e in the symbol v (−1 for 0).
 - [`poly_info`](poly_info.md) — degree per variable, total degree, term count, coefficient height and content of a polynomial.
 - [`is_expanded`](is_expanded.md) — True when `expand(e)` is e.
@@ -48,7 +49,7 @@ rational-function coefficients, and compiled batch evaluation (C and CUDA). Non-
 
 ## Simplification and search tools (see also docs_external/search_tools.md)
 
-- [`simplify`](simplify.md) — a best-first search over exact moves (expand, together, factor, apart, collect, merges, ... at any subexpression) returning the cheapest form found and its trace.
+- [`simplify`](simplify.md) — the simplest equal form found by a deterministic best-first search over exact moves at any subexpression.
 - [`measure`](measure.md) — a complexity measure of e: `"leaf_count"` (default), `"tree_size"`, `"dag_size"`, `"term_count"` or `"depth"`.
 - [`default_actions`](default_actions.md) — the kernel's default candidate moves for e, breadth-first from the root.
 - [`apply_action`](apply_action.md) — applies one move (a dict as returned by `default_actions`) with exactly the semantics of `simplify`.

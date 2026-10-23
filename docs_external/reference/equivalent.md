@@ -13,7 +13,7 @@
 - The ladder: (1) L0 equality; (2) the canonical rational form of a − b over Q(i), when a − b is rational in its symbols; (3) the canonical rational form with non-rational atoms (calls, radicals, symbolic powers) treated as independent indeterminates. A zero form proves equality.
 - `False` is returned only with a witness: an integer point where both sides are defined and either become different exact numbers or have a difference whose ball (arb) excludes zero, which is a proof (`witness` maps symbol names to integers; points come from a deterministic pseudo-random sequence).
 - Otherwise the answer is `Unknown` — never a guess. In particular, identities between atoms (`sin^2 + cos^2 = 1`) give `Unknown`, never a wrong `False`.
-- `trust` is `"exact"` for decided answers (proved by the kernel's exact arithmetic; a separate trusted checker does not exist yet) and `"none"` for `Unknown`.
+- `trust` is `"exact"` for answers proved by the kernel's exact arithmetic (a separate trusted checker does not exist yet), `"certified"` for a `False` from a witness point checked again in the symbols' assumption domain (and by ball arithmetic when the values are not rational), and `"none"` for `Unknown`.
 - `budget=Budget(seconds=s)` bounds the time (raises `TimeBudgetExceeded`). Numerical evaluation never decides `True`; it decides `False` only through a ball that excludes zero.
 - Mathematica: `PossibleZeroQ[a - b]` or `Simplify[a == b]`, but with three explicit outcomes.
 
@@ -78,7 +78,7 @@ equivalent((x + y)**30, expand((x + y)**30))
 equivalent((x + 1)**2, x**2 + 1, evidence=True)
 ```
 ```text
-= {'value': False, 'trust': 'exact', 'witness': {'x': -5}, 'method': 'witness'}
+= {'value': False, 'trust': 'certified', 'witness': {'x': -5}, 'method': 'witness in the assumption domain'}
 ```
 
 ```python
@@ -130,7 +130,7 @@ Principal branches matter: sqrt(x^2) is not x (refuted at a negative point):
 equivalent(sqrt(x**2), x, evidence=True)
 ```
 ```text
-= {'value': False, 'trust': 'exact', 'witness': {'x': -5}, 'method': 'witness (ball arithmetic)'}
+= {'value': False, 'trust': 'certified', 'witness': {'x': -5}, 'method': 'witness in the assumption domain (ball arithmetic)'}
 ```
 
 ## Algorithms and credits

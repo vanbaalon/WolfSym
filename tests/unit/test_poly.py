@@ -75,6 +75,30 @@ def test_coeff():
     assert coeff(x**3, x**2) == 0
 
 
+def test_coeff_laurent():
+    e = ws.expand((x + y + 1 / x) ** 2)
+    assert coeff(e, x, 0) == y**2 + 2
+    assert coeff(e, x, -1) == 2 * y
+    assert coeff(e, x, -2) == 1
+    assert coeff(e, x, 7) == 0
+
+
+def test_coefficients():
+    e = ws.expand((x + y + 1 / x) ** 2)
+    assert ws.coefficients(e, x) == {-2: 1, -1: 2 * y, 0: y**2 + 2, 1: 2 * y, 2: 1}
+    assert ws.coefficients(0, x) == {}
+    assert ws.coefficients(3, [x, y]) == {(0, 0): 3}
+    L = ws.log(x)
+    f = ws.expand((1 + L) ** 2 / x**2 + y * L)
+    assert ws.coefficients(f, [x, L]) == {(-2, 0): 1, (-2, 1): 2, (-2, 2): 1, (0, 1): y}
+    # reassembling gives the expanded expression back
+    c = ws.coefficients(ws.expand((x + y) ** 3 / x), [x, y])
+    assert ws.expand(sum((v * x**i * y**j for (i, j), v in c.items()), ws.number(0)) - (x + y) ** 3 / x) == 0
+    for bad in (1 / (x + 1), ws.sin(x), ws.sqrt(x), x**y):
+        with pytest.raises(ws.errors.UnsupportedDomainError):
+            ws.coefficients(bad + x, x)
+
+
 # 024 degree
 def test_degree():
     assert degree(x**3 + x, x) == 3

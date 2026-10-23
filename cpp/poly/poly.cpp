@@ -2,12 +2,14 @@
 #include "poly/poly.hpp"
 
 #include <algorithm>
+#include <map>
 #include <unordered_map>
 
 #include <flint/fmpq_mpoly.h>
 #include <flint/fmpq_mpoly_factor.h>
 
 #include "expr/ops.hpp"
+#include "io/lower.hpp"
 #include "poly/mpoly.hpp"
 #include "poly/gaussian.hpp"
 #include "poly/rational.hpp"
@@ -196,6 +198,55 @@ Expr coeff(const Expr& e, const Expr& monomial) {
         out.push_back(mul(ctx, rest));
     }
     return add(ctx, out);
+}
+
+std::vector<std::pair<std::vector<long>, Expr>> coefficients(const Expr& e, const std::vector<Expr>& gens) {
+    Context* ctx = e.ctx();
+    for (auto& g : gens) {
+        check_same_context(e, g);
+        if (is_number(g)) throw UnsupportedDomainError("coefficients: a generator must not be a number");
+    }
+    auto bad = [](const Expr& f) {
+        return UnsupportedDomainError("coefficients: not a Laurent polynomial in the generators (factor " +
+                                      print_text(f, "surface") + ")");
+    };
+    Expr ex = expand(e);
+    std::vector<Expr> terms;
+    if (ex.kind() == Kind::Add) {
+        auto& a = as<AddNode>(ex);
+        for (size_t i = 0; i < a.terms.size(); ++i) terms.push_back(scale(a.coeffs[i], a.terms[i]));
+        if (!a.constant.is_zero()) terms.push_back(number(ctx, a.constant));
+    } else if (!is_zero(ex)) {
+        terms.push_back(ex);
+    }
+    std::map<std::vector<long>, std::vector<Expr>> groups;
+    for (auto& t : terms) {
+        check_deadline();
+        Num c;
+        ExprMap<Expr> tf;
+        if (is_number(t)) c = num_of(t);
+        else term_factors(t, c, tf);
+        std::vector<long> k(gens.size(), 0);
+        std::vector<Expr> rest{number(ctx, c)};
+        for (auto& [b, x] : tf) {
+            auto it = std::find(gens.begin(), gens.end(), b);
+            if (it != gens.end()) {
+                if (!is_integer_number(x) || !num_of(x).fits_si()) throw bad(pow(b, x));
+                k[it - gens.begin()] = num_of(x).get_si();
+                continue;
+            }
+            for (auto& g : gens)
+                if (depends_on(b, g) || depends_on(x, g)) throw bad(pow(b, x));
+            rest.push_back(pow(b, x));
+        }
+        groups[k].push_back(mul(ctx, rest));
+    }
+    std::vector<std::pair<std::vector<long>, Expr>> out;
+    for (auto& [k, parts] : groups) {
+        Expr c = add(ctx, parts);
+        if (!is_zero(c)) out.emplace_back(k, c);
+    }
+    return out;
 }
 
 long degree(const Expr& e, const Expr& var) {

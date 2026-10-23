@@ -38,6 +38,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`clifford_algebra`](clifford_algebra.md) — the Clifford algebra {g_i, g_j} = 2·metric[i][j] on generators g0, g1, ….
 - [`codegen.compile`](codegen.compile.md) — the compiler behind `compile_expressions`: C code generation, system compiler, cached shared library.
 - [`coeff`](coeff.md) — the coefficient of the monomial m (coefficient 1) in the expanded form of e.
+- [`coefficients`](coefficients.md) — {n: coefficient of v^n} of a Laurent polynomial in v.
 - [`collect`](collect.md) — groups the expanded expression by powers of v, like Mathematica's `Collect[e, v]`.
 - [`commutator`](commutator.md) — the commutator a·b − b·a of two algebra elements, in normal form.
 - [`compile_expressions`](compile_expressions.md) — compiles expressions with the system C compiler into a `CompiledFunction` for fast batch evaluation in double precision.
@@ -189,7 +190,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`set_syntax`](set_syntax.md) — print expressions in FacetIR Surface (the default) and parse Surface by default.
 - [`set_threads`](set_threads.md) — the number of worker threads used by the parallel kernels (1 ≤ n ≤ 1024).
 - [`shift_algebra`](shift_algebra.md) — shift operators S·f(u) = f(u + I)·S with the inverse Si (S·Si = Si·S = 1).
-- [`simplify`](simplify.md) — a best-first search over exact moves (expand, together, factor, apart, collect, merges, ... at any subexpression) returning the cheapest form found and its trace.
+- [`simplify`](simplify.md) — the simplest equal form found by a deterministic best-first search over exact moves at any subexpression.
 - [`sin`](sin.md) — the sine function.
 - [`sinh`](sinh.md) — the hyperbolic sine.
 - [`solve_linear`](solve_linear.md) — the exact solution of a linear system with coefficients in Q(i)(parameters).

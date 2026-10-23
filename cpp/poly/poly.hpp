@@ -50,6 +50,10 @@ Expr gcd_poly(const Expr& a, const Expr& b);
 // in a generator (catalogue 024).
 Expr coeff(const Expr& e, const Expr& monomial);
 long degree(const Expr& e, const Expr& var);
+// Coefficients of a Laurent polynomial in the generators (symbols or atoms such as log(u)):
+// (exponents, coefficient) pairs of the expanded form, sorted by exponents, zero ones
+// omitted. Throws when a generator occurs other than with an integer power.
+std::vector<std::pair<std::vector<long>, Expr>> coefficients(const Expr& e, const std::vector<Expr>& gens);
 
 // Exact zero test for rational expressions in symbols only (used by
 // equivalent): returns nullopt when the expression has non-rational atoms.

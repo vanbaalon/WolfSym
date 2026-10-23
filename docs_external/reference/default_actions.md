@@ -36,7 +36,7 @@ acts = default_actions(1/x + 1/y + y, 64)
 len(default_actions(exp((x**2 - 1)/(x - 1)) + y**2 + 2*y + 1))
 ```
 ```text
-= 50
+= 51
 ```
 
 ## Algorithms and credits
