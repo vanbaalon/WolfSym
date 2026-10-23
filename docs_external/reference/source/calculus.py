@@ -1,0 +1,652 @@
+"""Reference sources: derivatives, series, limits, elementary and special functions, ball arithmetic."""
+
+from build_reference import entry
+
+SETUP = "x, y, z, a, b, u, t = symbols('x y z a b u t')\n"
+
+GUIDE = dict(
+    name="calculus",
+    title="Calculus, series, limits and numerics",
+    summary="""
+Exact differentiation on the shared expression graph (forward mode, all orders at once by Leibniz'
+rule and ODE recurrences, reverse mode for gradients), a lazy power-series engine with Puiseux
+exponents, logarithmic terms and non-analytic prefactors (asymptotic expansions at infinity,
+Stirling's series, Stieltjes constants at ζ(1)), inverse and weighted multivariate series, limits
+read off leading terms, the built-in elementary and special functions with their exact (L0) values,
+and numerical evaluation in certified ball arithmetic (Arb).
+""",
+    sections=[
+        ("Derivatives", ["diff", "gradient", "jacobian", "hessian", "derivatives_at"]),
+        ("Series", ["series", "Series", "Series.coefficient", "Series.terms", "Series.truncate", "Series.diff",
+                    "Series.inverse", "Series.map_coefficients", "Series.to_text", "SeriesSum", "inverse_series",
+                    "asymptotic", "series_weighted", "GradedSeries"]),
+        ("Limits", ["limit", "DirectedInfinity"]),
+        ("Elementary and special functions", ["exp", "log", "sqrt", "sin", "cos", "tan", "sinh", "cosh", "tanh",
+                                              "asin", "acos", "atan", "asinh", "acosh", "atanh", "gamma",
+                                              "polygamma"]),
+        ("Numerical evaluation", ["evaluate", "Ball"]),
+    ],
+    tutorial="""
+```python
+from wolfsymb import *
+x, u, a = symbols("x u a")
+diff(sin(x) * exp(x**2), x)                  # forward mode on the DAG
+diff(exp(x) * sin(x), x, 6)                  # all orders at once: -8*cos(x)*exp(x)
+gradient(x * u * sin(x * u), [x, u])         # reverse mode: one pass for all variables
+series(sin(x) / x, x, 0, 6)                  # Mathematica's Series[f, {x, 0, 6}]
+series(gamma(u + a) / gamma(u), u, oo, 2)    # Stirling: u^a (1 + ...)
+series(zeta(1 + x), x, 0, 1)                 # Laurent series with Stieltjes constants
+inverse_series(series(x * exp(x), x, 0, 5))  # Lambert W: x - x^2 + 3 x^3/2 - ...
+limit((1 + 1/x)**x, x, oo)                   # exp(1)
+evaluate(gamma(rational(1, 3)), backend="arb", digits=30)   # certified ball
+```
+""",
+)
+
+# ---------------------------------------------------------------- shared credits
+
+AD_CREDITS = """
+- Automatic differentiation (forward and reverse mode, Taylor propagation): A. Griewank,
+  A. Walther, *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*,
+  2nd ed., SIAM (2008), [doi:10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
+"""
+
+SERIES_CREDITS = """
+- Lazy (online) power series: every subexpression is a node that computes its coefficients on
+  demand, so cancellations pull more terms instead of restarting the expansion. J. van der Hoeven,
+  *Lazy multiplication of formal power series*, ISSAC 1997, [doi:10.1145/258726.258743](https://doi.org/10.1145/258726.258743);
+  *Relax, but don't be too lazy*, J. Symbolic Comput. 34 (2002), [doi:10.1006/jsco.2002.0562](https://doi.org/10.1006/jsco.2002.0562).
+  The online products use the plain (quadratic) convolution, not relaxed fast multiplication.
+- Recurrences for exp, log and powers (g_n = (1/n) Σ ((α+1)k − n) h_k g_{n−k} for (1 + h)^α, J. C. P. Miller's
+  formula) and for sin/cos through S' = C h', C' = −S h': D. E. Knuth, *The Art of Computer Programming*,
+  vol. 2, §4.7 (Manipulation of power series).
+- High orders (≥ 24) of numeric expressions at a rational point: FLINT's truncated power-series
+  arithmetic over ℚ (`fmpq_poly_mullow`, `fmpq_poly_inv_series`, `fmpq_poly_exp_series`,
+  `fmpq_poly_log_series`, `fmpq_poly_sin_series`, `fmpq_poly_atan_series`, `fmpq_poly_pow_trunc`, …),
+  quasi-linear in the order. The FLINT team, *FLINT: Fast Library for Number Theory*, [flintlib.org](https://flintlib.org).
+"""
+
+SPECIAL_SERIES_CREDITS = """
+- Stirling's series log Γ(a) = (a − ½) log a − a + ½ log 2π + Σ B₂ₖ/(2k(2k−1) a^(2k−1)), the asymptotic
+  series of ψ⁽ᵐ⁾ and the values ψ(n) = −γ + H_{n−1}, ψ⁽ᵐ⁾(n) = (−1)^(m+1) m! (ζ(m+1) − H_{n−1}^(m+1)):
+  NIST DLMF [§5.11](https://dlmf.nist.gov/5.11), [§5.15](https://dlmf.nist.gov/5.15), [§5.4](https://dlmf.nist.gov/5.4).
+  Bernoulli numbers: FLINT `arith_bernoulli_number`.
+- Laurent series of ζ at s = 1 with the Stieltjes constants γₙ: DLMF [25.2.4](https://dlmf.nist.gov/25.2.E4).
+  Their numerical values come from Arb's `acb_dirichlet_stieltjes`: F. Johansson, I. V. Blagouchine,
+  *Computing Stieltjes constants using complex integration*, Math. Comp. 88 (2019),
+  [arXiv:1804.01679](https://arxiv.org/abs/1804.01679).
+"""
+
+ARB_CREDITS = """
+- Ball (midpoint–radius) arithmetic: FLINT/Arb, F. Johansson, *Arb: efficient arbitrary-precision
+  midpoint-radius interval arithmetic*, IEEE Trans. Comput. 66 (2017),
+  [arXiv:1611.02831](https://arxiv.org/abs/1611.02831). Elementary functions, Γ (`acb_gamma`), ζ (`acb_zeta`),
+  ψ⁽ᵐ⁾ (`acb_polygamma`) and Stieltjes constants (`acb_dirichlet_stieltjes`) are Arb's.
+- The precision starts at about 3.32 × digits + 36 bits and is doubled (up to 8 times) until the ball
+  has the requested relative accuracy; a ball around 0 with radius below 2^−(3.32·digits + 4) counts as 0.
+"""
+
+FUN_CREDITS = """
+- Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;
+  exp(iqπ) for integer and half-integer q; principal branches as in Mathematica (log(−1) = iπ).
+- Series through the lazy engine (see `series`); high numeric orders through FLINT's `fmpq_poly_*_series`.
+- Numerical values: Arb (F. Johansson, IEEE Trans. Comput. 66 (2017), [arXiv:1611.02831](https://arxiv.org/abs/1611.02831)).
+"""
+
+FUN_REL = ["series", "diff", "evaluate", "limit"]
+G = ["calculus"]
+
+# ---------------------------------------------------------------- derivatives
+
+ENTRIES = [
+    entry("diff", [("diff(f, x)", "the exact derivative ∂f/∂x."),
+                   ("diff(f, x, n)", "the n-th derivative ∂ⁿf/∂xⁿ (all orders computed at once).")],
+          details=[
+              "`x` must be a symbol (`UnsupportedDomainError` otherwise); `n = 0` returns f. Mathematica: `D[f, x]`, `D[f, {x, n}]`.",
+              "First derivatives are computed bottom-up over the shared expression graph (forward mode): each distinct "
+              "subexpression is differentiated once, so the cost is linear in the size of the DAG, not of the printed tree.",
+              "For n ≥ 2 all orders 0…n are propagated together: Leibniz' rule for products, and for bᵉ, exp, log, sin and cos "
+              "the recurrences from their first-order ODEs (b h' = e b' h, h' = u' h, u h' = u', s' = u' c, c' = −u' s). "
+              "Other nodes fall back to repeated first derivatives. The results are compact, like Mathematica's `D[f, {x, n}]`.",
+              "Built-in rules: the elementary functions, Γ' = Γ ψ, ∂ₓ polygamma(m, x) = polygamma(m+1, x); η-functions "
+              "(∂η_w = −Σⱼ sⱼ η_{w+eⱼ}, twist kept), harmonic and multiple polylogarithms. A user function (`function`) gives a "
+              "derivative head (printed `fderiv(f, seq{1}, x)`); so does `zeta` (no closed form for ζ').",
+              "Noncommutative products (`ncmul`) use the ordered product rule.",
+              "The result is in L0 form, not simplified: apply `together`, `expand` or `simplify` as needed.",
+          ],
+          definition=r"$\dfrac{d^n}{dx^n}(fg) = \sum_{j=0}^{n}\binom{n}{j} f^{(j)} g^{(n-j)}$; for $h = e^{u}$: $h^{(k+1)} = \sum_{j=0}^{k}\binom{k}{j} u^{(j+1)} h^{(k-j)}$.",
+          setup=SETUP,
+          examples={
+              "Basic examples": ["diff(sin(x) * exp(x**2), x)", "diff(x**a * log(x), x)", "diff(exp(x) * sin(x), x, 6)"],
+              "Scope": ["# User functions give derivative heads (the chain rule is applied):",
+                        "f = function('f', 1)\ndiff(f(x**2), x, 2)",
+                        "diff(gamma(x), x)", "diff(polygamma(1, x), x)", "diff(acosh(x), x)",
+                        "# Special functions of the η / polylogarithm families:",
+                        "diff(eta(u, 2, -1), u)", "diff(hpl(x, 1, 0), x)"],
+              "Properties and relations": ["# diff(f, x, n) agrees with n repeated first derivatives:",
+                                           "together(diff(log(1 + x**2), x, 3) - diff(diff(diff(log(1 + x**2), x), x), x))",
+                                           "# Taylor coefficients: derivatives_at uses one series expansion instead",
+                                           "derivatives_at(exp(sin(x)), x, 0, 4)"],
+              "Possible issues": ["# raises: the variable must be a symbol\ndiff(sin(x), x + 1)",
+                                  "# raises: zeta indices are constants\ndiff(zeta(3, x), x)"],
+          },
+          algorithms=AD_CREDITS + "- The n-th order recurrences are the univariate Taylor propagation rules (Griewank–Walther, ch. 13) written for derivatives.\n",
+          related=["gradient", "jacobian", "hessian", "derivatives_at", "series", "function"], guides=G),
+
+    entry("gradient", [("gradient(f, [x1, ..., xn])", "the list [∂f/∂x₁, …, ∂f/∂xₙ], by reverse-mode differentiation.")],
+          details=[
+              "One reverse sweep over the DAG: adjoints are propagated from the root once, so the cost does not grow with the "
+              "number of variables, and the components share subexpressions.",
+              "Variables must be symbols. Noncommutative products are rejected (use `diff`).",
+              "Mathematica: `Grad[f, {x1, ..., xn}]` or `D[f, {{x1, ..., xn}}]`.",
+          ],
+          setup=SETUP,
+          examples={
+              "Basic examples": ["gradient(x * y * sin(x * y), [x, y])", "gradient(x**2 + y**3 + x*z, [x, y, z])"],
+              "Scope": ["vs = symbols('x1 x2 x3 x4')\ngradient(exp(sum(v**2 for v in vs)), vs)[:2]"],
+              "Properties and relations": ["f = x**3 * sin(y)\ngradient(f, [x, y]) == [diff(f, x), diff(f, y)]"],
+              "Possible issues": ["# raises: variables must be symbols\ngradient(x * y, [x + 1])"],
+          },
+          algorithms=AD_CREDITS,
+          related=["diff", "jacobian", "hessian"], guides=G),
+
+    entry("jacobian", [("jacobian([f1, ..., fm], [x1, ..., xn])", "the m × n matrix ∂fᵢ/∂xⱼ (rows for functions, columns for variables).")],
+          details=[
+              "Forward mode per row, sharing one traversal of the row's expression between its variables; entries for variables "
+              "that do not occur are 0 without differentiation.",
+              "Matrices with at least 10⁵ entries are split over the worker threads (`set_threads`); the result does not depend on the thread count.",
+              "Mathematica: `D[{f1, ..., fm}, {{x1, ..., xn}}]`.",
+          ],
+          setup=SETUP,
+          examples={
+              "Basic examples": ["jacobian([x * y, x + y**2], [x, y])",
+                                 "jacobian([x * cos(y), x * sin(y)], [x, y])"],
+              "Applications": ["# Determinant of the polar-coordinate Jacobian:",
+                               "J = jacobian([x * cos(y), x * sin(y)], [x, y])\nexpand(J[0][0] * J[1][1] - J[0][1] * J[1][0])"],
+          },
+          algorithms=AD_CREDITS,
+          related=["gradient", "hessian", "diff"], guides=G),
+
+    entry("hessian", [("hessian(f, [x1, ..., xn])", "the symmetric matrix of second derivatives ∂²f/∂xᵢ∂xⱼ.")],
+          details=["Reverse mode over the gradient: row i is the gradient of ∂f/∂xᵢ with respect to xᵢ, …, xₙ; the lower triangle is filled by symmetry.",
+                   "Mathematica: `D[f, {{x1, ..., xn}, 2}]`."],
+          setup=SETUP,
+          examples={"Basic examples": ["hessian(x**3 * y**2, [x, y])", "hessian(exp(x * y), [x, y])"],
+                    "Properties and relations": ["H = hessian(sin(x * y * z), [x, y, z])\nH[0][2] == H[2][0] == diff(diff(sin(x * y * z), x), z)"]},
+          algorithms=AD_CREDITS,
+          related=["gradient", "jacobian", "diff"], guides=G),
+
+    entry("derivatives_at", [("derivatives_at(f, x, a, n)", "[f(a), f'(a), …, f⁽ⁿ⁾(a)] from one Taylor expansion at a.")],
+          details=["Computes `series(f, x, a, n)` and multiplies the k-th coefficient by k! (Taylor mode): no symbolic derivative is built.",
+                   "Raises `UnsupportedDomainError` when the expansion has a prefactor or negative powers (the function is not analytic at a)."],
+          setup=SETUP,
+          examples={"Basic examples": ["derivatives_at(exp(sin(x)), x, 0, 5)", "derivatives_at(atan(x), x, 1, 3)"],
+                    "Scope": ["derivatives_at(gamma(x), x, 1, 2)"],
+                    "Properties and relations": ["[diff(atan(x), x, k) for k in range(1, 4)]"],
+                    "Possible issues": ["# raises: a pole is not analytic\nderivatives_at(1/x, x, 0, 2)",
+                                        "# raises: a branch point (Puiseux or logarithmic terms) is not analytic either\nderivatives_at(sqrt(x), x, 0, 2)"]},
+          algorithms=AD_CREDITS + SERIES_CREDITS,
+          related=["series", "diff", "Series.coefficient"], guides=G),
+]
+
+# ---------------------------------------------------------------- series
+
+SERIES_DEF = r"""
+A series of $f$ at $x = a$ (or $x \to +\infty$) is
+
+$$f = P(x)\Big(\sum_{k=k_0}^{N-1} c_k\, t^{k/d}\Big) + O\big(t^{N/d}\big),\qquad t = x - a \ \ (t = 1/x \text{ at } \infty),$$
+
+with exact coefficients $c_k$ (which may contain parameters, constants such as $\log 2$, $\zeta(3)$,
+$\gamma_E$, and $\log x$), an exponent denominator $d$ (Puiseux series) and a non-analytic prefactor
+$P$ ($x^\alpha$ for symbolic $\alpha$, $\exp$ of a principal part, or 1).
+"""
+
+ENTRIES += [
+    entry("series", [("series(f, x, a, n)", "the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`)."),
+                     ("series(f, x, a, n, side=-1)", "expands for x < a (logarithms as log(a − x))."),
+                     ("series(f, x, oo, n)", "the expansion at x → +∞, in powers of 1/x, through 1/xⁿ."),
+                     ("series(f, x, a, terms=k)", "the first k nonzero terms, however far they are."),
+                     ("series(f, x)", "the series at 0 through x⁶.")],
+          details=[
+              "Returns a `Series`, or a `SeriesSum` when the terms of a sum have different non-analytic prefactors.",
+              "`n` may be a rational (`Fraction(5, 2)`); with a prefactor the order applies to the series part.",
+              "Coefficients are exact and canonical; logarithmic terms appear as log(x) in the coefficients; fractional exponents "
+              "give Puiseux series. Expansions assume t → 0⁺ along the real axis with principal branches.",
+              "Laziness: coefficients are computed on demand; when leading terms cancel (sin(x) − x, x/(eˣ − 1)), more terms are "
+              "computed — no order guessing and no restart.",
+              "Coefficients are computed in exact numbers of ℚ(i) when possible, in FLINT rational functions of the parameters next, "
+              "and in general expressions only when needed. Numeric expressions at orders ≥ 24 at a rational point use FLINT's "
+              "quasi-linear series arithmetic.",
+              "Special functions: Γ at poles and positive integers (γ_E and ζ values), Stirling's series at an infinite argument "
+              "(the divergent part becomes the prefactor `exp(u (log(u) − 1))`); ψ⁽ᵐ⁾ by its Bernoulli asymptotic series at ∞; "
+              "ζ at s = 1 with the Stieltjes constants `stieltjesGamma(n)`; η-functions (asymptotic at ∞, shift relation at the poles); "
+              "user functions by Taylor coefficients (derivative heads).",
+              "Expansions at −∞ raise: substitute x → −x and expand at `oo`. Essential singularities of sin/cos (sin(x) at ∞) raise "
+              "`UnsupportedDomainError`.",
+          ],
+          definition=SERIES_DEF,
+          setup=SETUP,
+          examples={
+              "Basic examples": ["series(sin(x) / x, x, 0, 6)", "series(1/(1 - x), x, oo, 4)", "series(log(x), x, 1, 3)"],
+              "Scope": ["# Puiseux series and logarithmic terms:",
+                        "series(sqrt(x + x**2), x, 0, 3)", "series(x**x, x, 0, 2)",
+                        "# Symbolic parameters and non-analytic prefactors:",
+                        "series((1 + x)**a, x, 0, 2)", "series(x**a * (1 + x), x, 0, 3)", "series(exp(1/x) * (1 + x), x, 0, 2)",
+                        "# Laurent series of Gamma and zeta, Stirling's series at infinity:",
+                        "series(gamma(x), x, 0, 1)", "series(zeta(1 + x), x, 0, 1)", "series(gamma(u), u, oo, 2)",
+                        "series(gamma(u + a) / gamma(u + b), u, oo, 1)", "series(polygamma(0, u), u, oo, 4)",
+                        "# User functions expand by derivatives at the point:",
+                        "f = function('f', 1)\nseries(f(sin(x)), x, 0, 2)"],
+              "Options": ["# side=-1 expands for x < a: logarithms become log(a - x), real there (Mathematica keeps Log[1 - x]);",
+                          "# the default side=+1 is the principal-branch expansion for x > a.",
+                          "series(log(1 - x), x, 1, 2), series(log(1 - x), x, 1, 2, side=-1)",
+                          "series(hpl(x, 0, 1), x, 1, 2, side=-1)",
+                          "# terms=k: the first k nonzero terms, whatever their exponents",
+                          "series(sin(x) - x, x, 0, terms=2)", "series(x / (exp(x) - 1), x, 0, terms=4)",
+                          "# A rational order for Puiseux series:",
+                          "series(sqrt(x) * (1 + x), x, 0, Fraction(3, 2))"],
+              "Applications": ["# Large-u expansion of a ratio of Gamma functions (Stirling):",
+                               "series(gamma(u + Fraction(1, 2)) / gamma(u), u, oo, 2)",
+                               "# Bernoulli numbers from the generating function:",
+                               "from math import factorial\ns = series(x / (exp(x) - 1), x, 0, 8)\n[s.coefficient(k) * factorial(k) for k in range(0, 9, 2)]"],
+              "Properties and relations": ["# Series arithmetic tracks the orders:",
+                                           "series(exp(x), x, 0, 5) * series(cos(x), x, 0, 5)",
+                                           "# Sums with different prefactors give a SeriesSum:",
+                                           "series(exp(1/x) + x**a + sin(x), x, 0, 3)",
+                                           "# High numeric orders use FLINT (fast and exact); the coefficients of exp(sin(x))/(1 - x) tend to exp(sin(1)):",
+                                           "c = series(exp(sin(x)) / (1 - x), x, 0, 200).coefficient(200)\nstr(evaluate(c, backend='arb', digits=15)), str(evaluate(exp(sin(1)), backend='arb', digits=15))"],
+              "Possible issues": ["# raises: expansions at -oo are not supported\nseries(1/x, x, -oo, 3)",
+                                  "# raises: essential singularity of sin at infinity\nseries(sin(x), x, oo, 3)",
+                                  "# raises: exp(log(x)^2) is not a generalized power series\nseries(exp(log(x)**2), x, 0, 2)"],
+          },
+          algorithms=SERIES_CREDITS + SPECIAL_SERIES_CREDITS,
+          related=["Series", "SeriesSum", "asymptotic", "inverse_series", "series_weighted", "limit", "EtaAlgebra.large_u"],
+          guides=G),
+
+    entry("Series", [("Series", "a truncated series: prefactor · Σ c_k t^(k/den) + O(t^(end/den)), returned by `series`.")],
+          details=[
+              "The class is `wolfsymb.Series` (`isinstance(s, Series)`).",
+              "Properties: `var`, `point` (None at infinity), `at_infinity`, `prefactor` (1 when there is none), `den` "
+              "(exponents are k/den), `valuation` (first exponent with a nonzero coefficient, as a Fraction) and "
+              "`remainder_exponent` (the exponent of the O-term).",
+              "Methods: `coefficient`, `terms`, `truncate` / `normal`, `diff`, `inverse`, `map_coefficients`, `to_text`.",
+              "Arithmetic `+ − * / **` (integer powers) with another series at the same point, or with an expression (expanded "
+              "like the series); the result's order is the one the operands determine, as in Mathematica's `SeriesData` arithmetic.",
+              "Printed with an O-term; `to_text('mathematica')` gives `SeriesData[...]`, `_repr_latex_` renders in notebooks.",
+          ],
+          definition=SERIES_DEF,
+          setup=SETUP,
+          examples={
+              "Basic examples": ["s = series(atan(x), x, 0, 7)\nisinstance(s, Series), s", "s.valuation, s.remainder_exponent, s.den, s.prefactor",
+                                 "series(sqrt(x), x, 0, 2).den"],
+              "Scope": ["# Arithmetic between series at the same point:",
+                        "e, c = series(exp(x), x, 0, 5), series(cos(x), x, 0, 5)\ne / c",
+                        "1 / c", "e**2 - 1", "s = series(log(1 + u), u, oo, 3)\ns.point, s.at_infinity, s"],
+              "Properties and relations": ["# The order of a product follows the valuations, as in Mathematica:",
+                                           "series(sin(x), x, 0, 5) * series(1/x, x, 0, 5)"],
+          },
+          algorithms=SERIES_CREDITS,
+          related=["series", "Series.coefficient", "Series.terms", "Series.truncate", "Series.inverse", "SeriesSum"], guides=G),
+
+    entry("Series.coefficient", [("s.coefficient(k)", "the coefficient of t^k (k an integer or a Fraction), like Mathematica's `SeriesCoefficient`.")],
+          details=["At infinity, k is the exponent of 1/x: `coefficient(2)` is the coefficient of 1/x².",
+                   "An exponent that is not a multiple of 1/den gives 0; an exponent at or beyond the remainder raises `UnsupportedDomainError`.",
+                   "With a prefactor, the coefficient is that of the series part."],
+          setup=SETUP,
+          examples={"Basic examples": ["series(atan(x), x, 0, 7).coefficient(5)",
+                                       "series(sqrt(1 + x), x, 0, 4).coefficient(3)"],
+                    "Scope": ["series(sqrt(x + x**2), x, 0, 3).coefficient(Fraction(3, 2))",
+                              "series(gamma(u), u, oo, 3).coefficient(Fraction(3, 2))",
+                              "series(zeta(1 + x), x, 0, 3).coefficient(2)"],
+                    "Possible issues": ["# raises: beyond the computed order\nseries(sin(x), x, 0, 3).coefficient(5)"]},
+          related=["Series", "Series.terms", "derivatives_at"], guides=G),
+
+    entry("Series.terms", [("s.terms()", "the nonzero terms as a list of (exponent, coefficient), exponents as Fractions.")],
+          setup=SETUP,
+          examples={"Basic examples": ["series(atan(x), x, 0, 7).terms()", "series(sqrt(x + x**2), x, 0, 3).terms()"]},
+          related=["Series", "Series.coefficient"], guides=G),
+
+    entry("Series.truncate", [("s.truncate()", "the series without its O-term, as an expression (prefactor included)."),
+                              ("s.normal()", "the same (Mathematica's `Normal`).")],
+          setup=SETUP,
+          examples={"Basic examples": ["series(exp(x), x, 0, 4).truncate()", "series(gamma(u), u, oo, 1).normal()"],
+                    "Scope": ["series(sin(x), x, pi/4, 2).truncate()"]},
+          related=["Series", "asymptotic", "SeriesSum"], guides=G),
+
+    entry("Series.diff", [("s.diff()", "the derivative d/dx of the series, term by term (the remainder order drops by one).")],
+          setup=SETUP,
+          examples={"Basic examples": ["series(exp(x), x, 0, 5).diff()", "series(atan(x), x, 0, 7).diff()"],
+                    "Properties and relations": ["series(log(1 + x), x, 0, 5).diff() - series(1/(1 + x), x, 0, 4)"]},
+          related=["Series", "diff"], guides=G),
+
+    entry("Series.inverse", [("s.inverse(y)", "the series of the inverse function x(y) at y = b₀, for s = b₀ + b₁(x − a) + … with b₁ ≠ 0.")],
+          details=["Same as `inverse_series(s, y)`; see there."],
+          setup=SETUP,
+          examples={"Basic examples": ["series(sin(x), x, 0, 5).inverse(y)", "series(exp(x), x, 0, 4).inverse(y)"]},
+          related=["inverse_series", "Series"], guides=G),
+
+    entry("Series.map_coefficients", [("s.map_coefficients(f)", "a series with the same exponents and remainder and the coefficients replaced by f(c).")],
+          details=["Used for example by `zeta_reduce` on series. f must return an expression (or a number)."],
+          setup=SETUP,
+          examples={"Basic examples": ["series(exp(a * x), x, 0, 3).map_coefficients(lambda c: substitute(c, {a: 2}))",
+                                       "zeta_reduce(series(gamma(1 + x), x, 0, 3))"]},
+          related=["Series", "zeta_reduce"], guides=G),
+
+    entry("Series.to_text", [("s.to_text(projection=\"surface\")", "the series as text: \"surface\" (default), \"mathematica\" (`SeriesData[...]`) or \"latex\".")],
+          setup=SETUP,
+          examples={"Basic examples": ["series(sin(x), x, 0, 5).to_text('mathematica')",
+                                       "series(exp(x), x, 0, 3).to_text('latex')"],
+                    "Scope": ["with syntax('mathematica'):\n    out = repr(series(cos(x), x, 0, 4))\nout"]},
+          related=["Series", "to_mathematica", "latex"], guides=G),
+
+    entry("SeriesSum", [("SeriesSum", "a sum of series with different non-analytic prefactors, returned by `series` when the terms of a sum cannot share one prefactor.")],
+          details=["`parts` lists the `Series`; iteration and `len` go over them. `truncate()` / `normal()` add the truncated parts.",
+                   "Each part has its own prefactor (for example `exp(1/x)` and `x^a`); parts with the same prefactor are merged.",
+                   "`zeta_reduce` maps over the parts."],
+          setup=SETUP,
+          examples={"Basic examples": ["s = series(exp(1/x) + x**a + sin(x), x, 0, 3)\ns", "len(s), [p.prefactor for p in s]",
+                                       "series(exp(1/x) + x**a, x, 0, 2).truncate()"]},
+          related=["series", "Series"], guides=G),
+
+    entry("inverse_series", [("inverse_series(s)", "the series of the inverse function, in the same variable (Mathematica's `InverseSeries[s]`)."),
+                             ("inverse_series(s, y)", "the inverse as a series in y at y = b₀.")],
+          details=["For s = b₀ + b₁(x − a) + b₂(x − a)² + … + O((x − a)ᴺ) with b₁ ≠ 0, returns x = a + (y − b₀)/b₁ + … + O((y − b₀)ᴺ).",
+                   "Needs a Taylor series at a finite point: no prefactor, no negative or fractional exponents, at least the linear term.",
+                   "Rational coefficients: FLINT's `fmpq_poly_revert_series`. Symbolic coefficients: the fixed point "
+                   "g = (y − Σ_{k≥2} b_k g^k)/b₁, one more order per round."],
+          definition=r"If $y = s(x) = b_0 + b_1 (x-a) + \dots$ with $b_1 \ne 0$, the inverse series $x = s^{-1}(y)$ satisfies $s(s^{-1}(y)) = y + O((y-b_0)^N)$.",
+          setup=SETUP,
+          examples={"Basic examples": ["inverse_series(series(sin(x), x, 0, 7))",
+                                       "inverse_series(series(x * exp(x), x, 0, 5), y)"],
+                    "Scope": ["# Symbolic coefficients:", "inverse_series(series(x + a * x**2, x, 0, 4))",
+                              "# Expansion at another point:", "inverse_series(series(exp(x), x, 0, 3), y)"],
+                    "Applications": ["# Lambert W: the inverse of x e^x; coefficients (-n)^(n-1)/n!",
+                                     "inverse_series(series(x * exp(x), x, 0, 6), y).terms()"],
+                    "Properties and relations": ["s = series(tan(x), x, 0, 7)\ninverse_series(s) - series(atan(x), x, 0, 7)"],
+                    "Possible issues": ["# raises: the linear coefficient vanishes\ninverse_series(series(x**2, x, 0, 4))"]},
+          algorithms="""
+- Power series reversion: FLINT `fmpq_poly_revert_series` (in FLINT 3 through `gr_poly_revert_series`,
+  which chooses fast Lagrange inversion or Newton iteration). R. P. Brent, H. T. Kung, *Fast algorithms
+  for manipulating formal power series*, J. ACM 25 (1978), [doi:10.1145/322092.322099](https://doi.org/10.1145/322092.322099).
+- Symbolic coefficients: fixed-point iteration through the lazy series engine (one order per round).
+""",
+          related=["Series.inverse", "series"], guides=G),
+
+    entry("asymptotic", [("asymptotic(f, x)", "the leading term of f as x → +∞ (an expression)."),
+                         ("asymptotic(f, x, a, terms=k)", "the first k nonzero terms at x = a, truncated.")],
+          details=["Equivalent to `series(f, x, a, terms=k).truncate()`: prefactors are kept (Stirling's formula for Γ).",
+                   "Mathematica: `Asymptotic[f, x -> a]` (leading term)."],
+          setup=SETUP,
+          examples={"Basic examples": ["asymptotic(gamma(u), u)", "asymptotic(x * sin(1/x), x, oo, 3)"],
+                    "Scope": ["asymptotic(polygamma(0, u), u, oo, 3)", "asymptotic(sin(x) - x, x, 0)",
+                              "asymptotic(gamma(u + a) / gamma(u + b), u)"]},
+          algorithms=SERIES_CREDITS + SPECIAL_SERIES_CREDITS,
+          related=["series", "limit", "Series.truncate"], guides=G),
+
+    entry("series_weighted", [("series_weighted(f, {x: w1, y: w2, ...}, n)", "the multivariate expansion of f keeping the terms of total weight ≤ n."),
+                              ("series_weighted(f, weights, n, points={x: a, u: oo})", "expands each variable at its point (0 by default; at `oo`, 1/u carries the weight).")],
+          details=["Weights are positive rationals. The result is a `GradedSeries`: homogeneous parts listed by weight.",
+                   "Computed through a grading variable: x → a + t^w (x − a), or x → x t^(−w) at ∞, then a single-variable "
+                   "expansion in t (in s = t^(1/D) for D the lcm of the weight denominators).",
+                   "A part of weight k collects all terms of that weight; a combination of weight 0 (such as g²u with g of "
+                   "weight ½ and u at ∞) is kept resummed inside the parts.",
+                   "Mathematica: `Series[f /. {x -> t^w1 x, ...}, {t, 0, n}] /. t -> 1`."],
+          definition=r"With weights $w_i$, $f(x) = \sum_{k \le n} f_k(x) + O(\text{weight} > n)$ where $f_k(\lambda^{w_1}x_1, \ldots) = \lambda^k f_k(x_1, \ldots)$.",
+          setup=SETUP,
+          examples={"Basic examples": ["series_weighted(exp(x + y), {x: 1, y: 2}, 3)",
+                                       "series_weighted(1/(1 - x - y**2), {x: 1, y: Fraction(1, 2)}, 1)"],
+                    "Options": ["# u expanded at infinity: t^2 counts like 1/u",
+                                "series_weighted(exp(t**2 + 1/u), {t: Fraction(1, 2), u: 1}, 2, points={u: oo})"],
+                    "Properties and relations": ["# Equal weights reproduce the total-degree truncation:",
+                                                 "series_weighted(1/(1 - x - y), {x: 1, y: 1}, 2).truncate()"]},
+          algorithms=SERIES_CREDITS,
+          related=["GradedSeries", "series", "QuotientRing.series"], guides=G),
+
+    entry("GradedSeries", [("GradedSeries", "a multivariate expansion truncated by weight, returned by `series_weighted`.")],
+          details=["`parts`: list of (weight, homogeneous part) in increasing weight, weights as Fractions; `order`: the truncation weight.",
+                   "`part(k)`: the part of weight k (0 if absent); `truncate()` / `normal()`: the sum of all parts."],
+          setup=SETUP,
+          examples={"Basic examples": ["g = series_weighted(exp(x + y), {x: 1, y: 2}, 3)\ng.parts",
+                                       "g.part(2), g.order", "g.truncate()"]},
+          related=["series_weighted"], guides=G),
+]
+
+# ---------------------------------------------------------------- limits
+
+ENTRIES += [
+    entry("limit", [("limit(f, x, a)", "the two-sided limit of f as x → a."),
+                    ("limit(f, x, a, \"+\")", "the limit from above (\"+\" or \"above\"); \"-\" or \"below\" from below."),
+                    ("limit(f, x, oo)", "the limit as x → +∞; `-oo` for x → −∞.")],
+          details=[
+              "Returns an expression, `oo`, `-oo`, `DirectedInfinity(z)` (|f| → ∞ in the complex direction z), `zoo` (complex infinity "
+              "with no known direction), `Indeterminate` (one-sided limits differ, or an oscillation persists) or `Unknown` (not decided). "
+              "`Unknown` is never a guess and has no truth value.",
+              "Works from the leading term of the lazy series of f at the point (at ∞ in 1/x; x → −∞ by x → −y); logarithmic "
+              "leading terms are handled (x log x → 0). A two-sided limit compares both one-sided limits.",
+              "In a sum whose terms tend to opposite infinities, a term with exponential growth beats any power.",
+              "When the expansion fails (essential singularities such as sin(x) at ∞), a small sound analysis applies: bounded + "
+              "(→ ±∞) gives ±∞, bounded × (→ 0) gives 0, an oscillation plus terms with finite limits has no limit (Indeterminate). "
+              "Anything else is `Unknown`.",
+              "Mathematica: `Limit[f, x -> a]`, `Direction -> \"FromAbove\"` is \"+\", `\"FromBelow\"` is \"-\". "
+              "A pole of odd order gives `Indeterminate` (the one-sided limits ±∞ differ), as Mathematica's default real two-sided `Limit`.",
+          ],
+          setup=SETUP,
+          examples={
+              "Basic examples": ["limit(sin(x) / x, x, 0)", "limit((1 + 1/x)**x, x, oo)", "limit((x**2 - 1)/(x - 1), x, 1)"],
+              "Scope": ["limit(x * log(x), x, 0, '+')", "limit(x**x, x, 0, '+')", "limit(log(x)/x, x, oo)", "limit(x * exp(x), x, -oo)",
+                        "limit(sin(a * x) / x, x, 0)",
+                        "# Bounded and oscillating terms:",
+                        "limit(x * sin(1/x), x, 0)", "limit(exp(-x) * sin(x), x, oo)", "limit(sin(x) + x, x, oo)"],
+              "Options": ["limit(1/x, x, 0, '+'), limit(1/x, x, 0, '-'), limit(1/x, x, 0)",
+                          "limit(exp(1/x), x, 0, '+'), limit(exp(1/x), x, 0, '-')"],
+              "Properties and relations": ["# Exponential growth beats any power:", "limit(exp(x) - x**10, x, oo)",
+                                           "# Complex directions:", "limit(I / x**2, x, 0)", "limit(I * x, x, oo)"],
+              "Possible issues": ["# Oscillation without a limit:", "limit(sin(x), x, oo)",
+                                  "# Undecided cases are Unknown, never a guess:", "limit(x**a, x, 0)",
+                                  "limit(sin(x) + sin(2*x), x, oo)"],
+          },
+          algorithms=SERIES_CREDITS,
+          related=["series", "asymptotic", "DirectedInfinity", "oo", "zoo", "Indeterminate", "Unknown"], guides=G),
+
+    entry("DirectedInfinity", [("DirectedInfinity(z)", "an infinite limit in the complex direction z (a unit number): |f| → ∞ with arg f → arg z, like Mathematica's `DirectedInfinity[z]`.")],
+          details=["Returned by `limit`; the real directions are `oo` and `-oo` instead. `.direction` is z.",
+                   "Equality compares directions with `equivalent`; printed `DirectedInfinity[z]` in Mathematica syntax."],
+          setup=SETUP,
+          examples={"Basic examples": ["limit(I / x**2, x, 0)", "limit(I * x, x, oo).direction"],
+                    "Scope": ["with syntax('mathematica'):\n    out = repr(limit(I / x**2, x, 0))\nout"]},
+          related=["limit", "oo", "zoo"], guides=G),
+]
+
+# ---------------------------------------------------------------- functions
+
+
+def fun(name, usage, details, basic, scope=(), props=(), issues=(), definition="", mma=""):
+    d = list(details)
+    if mma:
+        d.append(f"Mathematica: `{mma}`.")
+    ex = {"Basic examples": list(basic)}
+    if scope:
+        ex["Scope"] = list(scope)
+    if props:
+        ex["Properties and relations"] = list(props)
+    if issues:
+        ex["Possible issues"] = list(issues)
+    return entry(name, usage, details=d, definition=definition, setup=SETUP, examples=ex,
+                 algorithms=FUN_CREDITS, related=[r for r in FUN_REL] + [], guides=G)
+
+
+TRIG_RULE = ("Odd functions take the sign out of the argument (sin(−x) → −sin(x)) by a deterministic sign convention: "
+             "a sum is negative by the coefficient of its leading term, so atan(1 − x) → −atan(x − 1).")
+
+ENTRIES += [
+    fun("exp", [("exp(z)", "the exponential function eᶻ.")],
+        ["L0: exp(0) = 1, exp(log(z)) = z, exp(q log z + rest) = z^q exp(rest) for rational q (the principal power), "
+         "exp(iqπ) = ±1, ±i for integer and half-integer q. Products combine: exp(a) exp(b) → exp(a + b).",
+         "The constant `E` is `exp(1)`.",
+         "In `series`, exp of a principal part becomes a prefactor exp(P); exp of a non-analytic argument stays a whole prefactor."],
+        ["exp(x) * exp(2*x)", "exp(2*log(x) + 1)", "exp(I*pi/2), exp(I*pi)", "series(exp(x), x, 0, 4)"],
+        scope=["series(exp(1/x) * (1 + x), x, 0, 2)", "series(exp(sin(x)), x, 0, 4)", "evaluate(exp(pi*sqrt(163)), backend='arb', digits=30)"],
+        issues=["# exp(i q pi) is evaluated only for integer and half-integer q:", "exp(I*pi/3)"],
+        mma="Exp[z]"),
+    fun("log", [("log(z)", "the natural logarithm (principal branch, cut along (−∞, 0]).")],
+        ["L0: log(1) = 0, log(i) = iπ/2, log(−i) = −iπ/2, log(−1) = iπ (as Mathematica), log(r) → −log(1/r) for rational 0 < r < 1. "
+         "Nothing else is split: log(6) stays.",
+         "In `series`, log of the leading power gives log(x) in the constant coefficient: log(x(1 + h)) = log x + log(1 + h)."],
+        ["log(1), log(-1), log(I)", "log(Fraction(1, 2))", "diff(log(x), x)", "series(log(1 + x), x, 0, 4)"],
+        scope=["series(log(sin(x)), x, 0, 4)", "series(log(1 + u), u, oo, 3)", "evaluate(log(-2), backend='arb', digits=20)"],
+        issues=["# log(E) is not reduced (E is exp(1)); see the issue list", "log(E)"],
+        mma="Log[z]"),
+    fun("sqrt", [("sqrt(z)", "the principal square root z^(1/2) (a power, not a function head).")],
+        ["`sqrt(z)` is `z**rational(1, 2)`: the L0 radical rules apply (sqrt(12) → 2 sqrt(3), sqrt(−1) → I), and "
+         "(x²)^(1/2) is never simplified to x.",
+         "Series of fractional powers are Puiseux series."],
+        ["sqrt(12), sqrt(-1), sqrt(x)**2, sqrt(x**2)", "diff(sqrt(x), x)", "series(sqrt(1 + x), x, 0, 3)"],
+        scope=["series(sqrt(u**2 + 1), u, oo, 3)", "series(sqrt(x + x**2), x, 0, 3)"],
+        mma="Sqrt[z]"),
+    fun("sin", [("sin(z)", "the sine function.")],
+        ["L0: exact values at rational multiples of π with denominator 1, 2, 3, 4, 6; sin(0) = 0. " + TRIG_RULE],
+        ["sin(pi/6), sin(2*pi/3), sin(-x)", "diff(sin(x), x)", "series(sin(x), x, 0, 7)"],
+        scope=["series(sin(x), x, pi/6, 2)", "evaluate(sin(1), backend='arb', digits=25)"],
+        issues=["# Other multiples of pi stay symbolic:", "sin(pi/5)",
+                "# raises: essential singularity at infinity\nseries(sin(x), x, oo, 2)"],
+        mma="Sin[z]"),
+    fun("cos", [("cos(z)", "the cosine function.")],
+        ["L0: exact values at rational multiples of π with denominator 1, 2, 3, 4, 6; cos(0) = 1; cos(−u) → cos(u) (even)."],
+        ["cos(pi/4), cos(5*pi/6), cos(-x)", "diff(cos(x), x)", "series(cos(x), x, 0, 6)"],
+        scope=["series(1/cos(x), x, 0, 6)", "evaluate(cos(1), backend='arb', digits=25)"],
+        mma="Cos[z]"),
+    fun("tan", [("tan(z)", "the tangent function.")],
+        ["L0: exact values at multiples of π/6 and π/4 (except the poles); tan(0) = 0; odd. Derivative 1/cos²."],
+        ["tan(pi/3), tan(pi/4)", "diff(tan(x), x)", "series(tan(x), x, 0, 7)"],
+        scope=["series(tan(x), x, pi/4, 2)"],
+        issues=["# The poles stay symbolic:", "tan(pi/2)"],
+        mma="Tan[z]"),
+    fun("sinh", [("sinh(z)", "the hyperbolic sine.")],
+        ["L0: sinh(0) = 0, odd. In `series`, sinh(log x) goes through exp (it grows like a power)."],
+        ["sinh(-x), diff(sinh(x), x)", "series(sinh(x) / x, x, 0, 4)"],
+        scope=["series(sinh(log(x)), x, 0, 2)"],
+        mma="Sinh[z]"),
+    fun("cosh", [("cosh(z)", "the hyperbolic cosine.")],
+        ["L0: cosh(0) = 1, even."],
+        ["cosh(-2), diff(cosh(x), x)", "series(cosh(x), x, 0, 4)"],
+        mma="Cosh[z]"),
+    fun("tanh", [("tanh(z)", "the hyperbolic tangent.")],
+        ["L0: tanh(0) = 0, odd. Derivative 1/cosh²."],
+        ["diff(tanh(x), x)", "series(tanh(x), x, 0, 5)"],
+        mma="Tanh[z]"),
+    fun("asin", [("asin(z)", "the inverse sine (principal branch).")],
+        ["L0: asin(0) = 0, odd. Series as the integral of a'/(1 − a²)^(1/2)."],
+        ["diff(asin(x), x)", "series(asin(x), x, 0, 5)"],
+        props=["inverse_series(series(sin(x), x, 0, 7)) - series(asin(x), x, 0, 7)"],
+        mma="ArcSin[z]"),
+    fun("acos", [("acos(z)", "the inverse cosine (principal branch).")],
+        ["L0: acos(1) = 0. Series as π/2 − asin."],
+        ["diff(acos(x), x)", "series(acos(x), x, 0, 3)"],
+        issues=["# acos(0) is not evaluated:", "acos(0)"],
+        mma="ArcCos[z]"),
+    fun("atan", [("atan(z)", "the inverse tangent (principal branch).")],
+        ["L0: atan(0) = 0, odd (atan(1 − x) → −atan(x − 1)). At a singular argument, series use atan(a) = ±π/2 − atan(1/a)."],
+        ["atan(1 - x)", "diff(atan(x), x)", "series(atan(x), x, 0, 7)"],
+        scope=["series(atan(x), x, oo, 3)", "evaluate(4*atan(1), backend='arb', digits=25)"],
+        mma="ArcTan[z]"),
+    fun("asinh", [("asinh(z)", "the inverse hyperbolic sine.")],
+        ["L0: asinh(0) = 0, odd."],
+        ["diff(asinh(x), x)", "series(asinh(x), x, 0, 5)"],
+        mma="ArcSinh[z]"),
+    fun("acosh", [("acosh(z)", "the inverse hyperbolic cosine.")],
+        ["L0: acosh(1) = 0. Derivative (x − 1)^(−1/2) (x + 1)^(−1/2), valid on all of ℂ with principal powers."],
+        ["diff(acosh(x), x)", "series(acosh(x), x, 2, 1)"],
+        scope=["# A branch point gives a Puiseux series:", "series(acosh(x), x, 1, 2)"],
+        mma="ArcCosh[z]"),
+    fun("atanh", [("atanh(z)", "the inverse hyperbolic tangent.")],
+        ["L0: atanh(0) = 0, odd."],
+        ["diff(atanh(x), x)", "series(atanh(x), x, 0, 5)"],
+        mma="ArcTanh[z]"),
+]
+
+ENTRIES += [
+    entry("gamma", [("gamma(z)", "Euler's Gamma function Γ(z) (FacetIR head `Gamma`).")],
+          details=[
+              "L0: Γ(n) = (n − 1)! for integers 1 ≤ n ≤ 1000; nothing else (Γ(1/2) stays).",
+              "Γ' = Γ ψ with ψ = polygamma(0, ·).",
+              "Series: at a regular point through log Γ(a₀ + h) = log Γ(a₀) + Σ ψ⁽ᵏ⁻¹⁾(a₀) hᵏ/k!, with ψ⁽ᵐ⁾ at positive integers "
+              "in closed form (γ_E, ζ values); at the poles a₀ = −m by Γ(a) = Γ(a + m + 1)/∏(a + j); at an infinite argument "
+              "by Stirling's series, the divergent part exp(u (log u − 1)) becoming the prefactor, so that ratios give u^(a−b)(1 + …).",
+              "Numerically: Arb's `acb_gamma`.",
+              "The Python name is `gamma`; the symbol name `gamma` stays free. Mathematica: `Gamma[z]`.",
+          ],
+          definition=r"$\Gamma(z) = \int_0^\infty t^{z-1} e^{-t}\,dt$ ($\operatorname{Re} z > 0$); $\log\Gamma(a) \sim (a - \tfrac12)\log a - a + \tfrac12\log 2\pi + \sum_{k\ge1}\frac{B_{2k}}{2k(2k-1)a^{2k-1}}$.",
+          setup=SETUP,
+          examples={"Basic examples": ["gamma(5), gamma(Fraction(1, 2))", "diff(gamma(x), x)", "series(gamma(x), x, 0, 1)"],
+                    "Scope": ["series(gamma(1 + x), x, 0, 2)", "series(gamma(x), x, -1, 1)", "series(gamma(u), u, oo, 2)",
+                              "series(gamma(u + a) / gamma(u + b), u, oo, 1)",
+                              "evaluate(gamma(Fraction(1, 3)), backend='arb', digits=30)"],
+                    "Properties and relations": ["zeta_reduce(series(log(gamma(1 + x)), x, 0, 4))"],
+                    "Possible issues": ["# With Gamma(u) alone in the denominator the prefactor is not merged (see the issue list):",
+                                        "series(gamma(u + a) / gamma(u), u, oo, 1)"]},
+          algorithms=SPECIAL_SERIES_CREDITS + ARB_CREDITS,
+          related=["polygamma", "series", "asymptotic", "evaluate", "zeta"], guides=G),
+
+    entry("polygamma", [("polygamma(m, z)", "the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z).")],
+          details=["No L0 values (polygamma(0, 1) stays); `series` gives ψ⁽ᵐ⁾(n) = (−1)^(m+1) m! (ζ(m+1) − H_{n−1}^(m+1)) and ψ(n) = −γ + H_{n−1}.",
+                   "∂_z polygamma(m, z) = polygamma(m + 1, z); the derivative in m is a derivative head.",
+                   "Series: at ∞ by the Bernoulli asymptotic series (ψ(u) ~ log u − 1/(2u) − Σ B₂ₖ/(2k u²ᵏ)); at a regular point by "
+                   "Taylor coefficients; the order must be a non-negative integer constant; poles are not supported yet.",
+                   "Numerically: Arb's `acb_polygamma`. Mathematica: `PolyGamma[m, z]`."],
+          setup=SETUP,
+          examples={"Basic examples": ["polygamma(0, 1)", "diff(polygamma(1, x), x)", "series(polygamma(0, 1 + x), x, 0, 2)"],
+                    "Scope": ["series(polygamma(0, u), u, oo, 4)", "series(polygamma(1, u), u, oo, 3)",
+                              "evaluate(polygamma(1, Fraction(1, 2)), backend='arb', digits=20)"],
+                    "Possible issues": ["# raises: expansion at a pole\nseries(polygamma(0, x), x, 0, 1)"]},
+          algorithms=SPECIAL_SERIES_CREDITS + ARB_CREDITS,
+          related=["gamma", "series", "zeta", "evaluate"], guides=G),
+]
+
+# ---------------------------------------------------------------- numerics
+
+ENTRIES += [
+    entry("evaluate", [("evaluate(e, {x: v, ...})", "substitutes exact values (backend \"exact\", the default) and returns an expression."),
+                       ("evaluate(e, backend=\"arb\", digits=30)", "the numerical value in ball arithmetic, as a `Ball` with `digits` correct significant digits (Mathematica: `N[e, digits]`).")],
+          details=[
+              "`backend=\"arb\"` needs a closed expression (free symbols raise `UnsupportedDomainError`; substitute first). "
+              "It supports numbers, π, e, γ_E, the elementary functions, Γ, ζ, ψ⁽ᵐ⁾, Stieltjes constants, multiple zeta values "
+              "and Euler sums (batched), η-functions, HPLs and Goncharov polylogarithms.",
+              "The working precision is doubled until the requested accuracy is reached (`NumericalPrecisionError` after 8 attempts: "
+              "exact zeros that L0 does not see, singular or ill-conditioned values). A ball around 0 that is small enough is returned as 0.",
+              "The result is certified (`Ball.certified`) unless an η-word of depth ≥ 2 was summed with an estimated tail.",
+              "It is never used to decide exact equality (see `equivalent`).",
+              "Python floats are never accepted (`ExactnessError`): give rationals as `Fraction` or `rational(p, q)`.",
+              "`digits` is between 1 and 100000.",
+          ],
+          setup=SETUP,
+          examples={
+              "Basic examples": ["evaluate(sin(x) + y, {x: 1, y: 2})", "evaluate(x**2 + 1, {x: Fraction(1, 2)})",
+                                 "evaluate(exp(pi * sqrt(163)), backend='arb', digits=40)"],
+              "Scope": ["evaluate(gamma(Fraction(1, 3)), backend='arb', digits=30)", "evaluate(log(-2), backend='arb', digits=20)",
+                        "evaluate(zeta(3), backend='arb', digits=50)", "evaluate(zeta(5, 3), backend='arb', digits=30)",
+                        "# The Stieltjes constant gamma_1 from the Laurent series of zeta at 1:",
+                        "evaluate(-series(zeta(1 + x), x, 0, 1).coefficient(1), backend='arb', digits=20)",
+                        "evaluate(hpl(Fraction(1, 2), 0, 1), backend='arb', digits=20)"],
+              "Properties and relations": ["# Cancellations to zero are recognised within the requested accuracy:",
+                                           "evaluate(sin(1)**2 + cos(1)**2 - 1, backend='arb', digits=20).radius < 1e-20",
+                                           "# eta words of depth >= 2 are summed with an estimated tail (not certified):",
+                                           "evaluate(eta(Fraction(1, 2) + I, 2, 1), backend='arb', digits=10).certified"],
+              "Possible issues": ["# raises: substitute values first\nevaluate(x + 1, backend='arb')",
+                                  "# raises: Python floats are not exact\nevaluate(sin(x), {x: 0.5})"],
+          },
+          algorithms=ARB_CREDITS,
+          related=["Ball", "substitute", "equivalent", "polylog.mzv", "codegen.compile"], guides=G),
+
+    entry("Ball", [("Ball", "a numerical value in ball arithmetic returned by `evaluate(..., backend=\"arb\")`: decimal midpoints and a radius.")],
+          details=["Fields: `real`, `imag` (midpoints as decimal strings with the requested significant digits), `radius` (a float: "
+                   "the larger of the real and imaginary radii), `certified` (True when every truncation error is bounded).",
+                   "`str(b)` gives the midpoint (`re + im*I` when complex); `complex(b)` and `float(b)` (real values only; "
+                   "`TypeError` otherwise) give double-precision approximations."],
+          setup=SETUP,
+          examples={"Basic examples": ["b = evaluate(gamma(Fraction(1, 3)), backend='arb', digits=25)\nstr(b)",
+                                       "b.radius < 1e-25, b.certified", "float(b)"],
+                    "Scope": ["c = evaluate(log(-2), backend='arb', digits=15)\nc.real, c.imag, complex(c)"],
+                    "Possible issues": ["# raises: the value is not real\nfloat(evaluate(log(-2), backend='arb'))"]},
+          algorithms=ARB_CREDITS,
+          related=["evaluate"], guides=G),
+]

@@ -207,6 +207,8 @@ private:
 
 // Products and powers of prefactors: exponents of exp() are expanded so
 // that exp(u log u) / exp(u log u - u) becomes exp(u).
+thread_local int g_series_side = 1;
+
 Expr combine_prefactors(const Expr& p) {
     auto fix = [](const Expr& f) -> Expr {
         auto [b, k] = split_power(f);
@@ -311,9 +313,18 @@ public:
         if (inf) return pow(var, neg(q));
         return pow(t_expr(), q);
     }
-    Expr log_t() const {  // log t as an expression in the variable
+    // Side of approach at a finite point: -1 means x < point, where L stands for log(point - x).
+    int side = g_series_side;
+    bool left() const { return !inf && side < 0; }
+    Expr log_t() const {  // log t (log(point - x) on the left side) as an expression in the variable
+        if (left()) return call(ctx->builtin(Builtin::Log), {sub(point, var)}, ctx);
         Expr lx = call(ctx->builtin(Builtin::Log), {inf || is_zero(point) ? var : sub(var, point)}, ctx);
         return inf ? neg(lx) : lx;
+    }
+    // e^(i pi q): the phase of (x - a)^q = (a - x)^q e^(i pi q) for x < a.
+    Expr half_turn(const Num& q) const {
+        if (q.is_integer()) return q.get_si() % 2 ? ctx->minus_one() : ctx->one();
+        return call(ctx->builtin(Builtin::Exp), {mul(ctx, {imaginary_unit(ctx), wolfsymb::constant(ctx, ConstantId::Pi), number(ctx, q)})}, ctx);
     }
     // True when the node has terms of negative index (it tends to infinity).
     bool infinite(Node<R>* a) {
@@ -557,9 +568,20 @@ public:
             this->lo = idx.get_si();
         } else {
             this->lo = 0;
-            if (va_ != 0) this->pre = e.t_power_q(mul(number(e.ctx, Num(va_, (unsigned long)e.den)), alpha));
+            Expr qa = mul(number(e.ctx, Num(va_, (unsigned long)e.den)), alpha);
+            if (va_ != 0) this->pre = e.left() ? pow(sub(e.point, e.var), qa) : e.t_power_q(qa);
         }
-        lead_ = r.from_expr(pow(r.to_expr(a0), alpha));
+        Expr lead = r.to_expr(a0);
+        if (va_ != 0 && e.left()) {
+            // (a0 t^q)^alpha with t^q = (a - x)^q e^(i pi q) for x < a; a numeric alpha keeps the
+            // powers of t = x - a, so (a - x)^(q alpha) = t^(q alpha) e^(-i pi q alpha) adds a phase.
+            Num q(va_, (unsigned long)e.den);
+            Expr l = pow(mul(lead, e.half_turn(q)), alpha);
+            if (is_number(alpha) && num_of(alpha).is_real()) l = mul(l, e.half_turn(-(q * num_of(alpha))));
+            lead_ = r.from_expr(l);
+        } else {
+            lead_ = r.from_expr(pow(lead, alpha));
+        }
         inv_a0_ = r.div(r.one(), a0);
         alpha1_ = r.add(r.from_expr(alpha), r.one());
         if (a->pre != e.ctx->one()) this->pre = mul(this->pre, pow(a->pre, alpha));
@@ -622,12 +644,15 @@ public:
             if (!wolfsymb::is_zero(q)) {
                 if (depends_on(q, r.L)) throw UnsupportedDomainError("series: exp of a power of log t");
                 c0 = expand(sub(c0, mul(q, r.L)));
+                // exp(q L) = (a - x)^q on the left side = t^q e^(-i pi q).
+                if (e.left() && is_number(q) && num_of(q).is_real())
+                    c0 = expand(sub(c0, mul(e.ctx, {q, imaginary_unit(e.ctx), wolfsymb::constant(e.ctx, ConstantId::Pi)})));
                 if (is_number(q) && num_of(q).is_real()) {
                     Num idx = num_of(q) * Num(e.den);
                     if (!idx.is_integer()) throw NeedRamification{e.den * (long)fmpz_get_si(fmpq_denref(idx.re()))};
                     this->lo = idx.get_si();
                 } else {
-                    this->pre = mul(this->pre, e.t_power_q(q));
+                    this->pre = mul(this->pre, e.left() ? pow(sub(e.point, e.var), q) : e.t_power_q(q));
                 }
             }
             if (depends_on(c0, r.L))  // e.g. exp(log(t)^2) grows faster than any power
@@ -672,8 +697,12 @@ public:
         va_ = a->valuation();
         T a0 = a->at(va_);
         inv_a0_ = r.div(r.one(), a0);
-        constant_ = r.from_expr(call(e.ctx->builtin(Builtin::Log), {r.to_expr(a0)}, e.ctx));
-        if (va_ != 0) constant_ = r.add(constant_, r.scale(r.log_t(), Num(va_, (unsigned long)e.den)));
+        Num q(va_, (unsigned long)e.den);
+        // a ~ a0 t^q: log a = log(a0) + q log t; on the left side t^q = (a - x)^q e^(i pi q).
+        Expr lead = r.to_expr(a0);
+        if (va_ != 0 && e.left()) lead = mul(lead, e.half_turn(q));
+        constant_ = r.from_expr(call(e.ctx->builtin(Builtin::Log), {lead}, e.ctx));
+        if (va_ != 0) constant_ = r.add(constant_, r.scale(r.log_t(), q));
         if (a->pre != e.ctx->one()) constant_ = r.add(constant_, log_of_prefactor(a->pre));
         this->lo = 0;
     }
@@ -703,7 +732,11 @@ private:
             const Expr& base = as<PowNode>(p).base;
             const Expr& b = as<PowNode>(p).exp;
             if (E.inf && base == E.var) return r.mul(r.neg(r.from_expr(b)), r.log_t());
-            if (!E.inf && base == E.t_expr()) return r.mul(r.from_expr(b), r.log_t());
+            if (!E.inf && base == E.t_expr()) {
+                T lt = r.mul(r.from_expr(b), r.log_t());  // log(t^b) = b L (+ i pi b on the left side)
+                if (E.left()) lt = r.add(lt, r.from_expr(mul(E.ctx, {b, imaginary_unit(E.ctx), wolfsymb::constant(E.ctx, ConstantId::Pi)})));
+                return lt;
+            }
         }
         throw UnsupportedDomainError("series: log of this non-analytic factor is not supported");
     }
@@ -1299,8 +1332,90 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                 return number(c, (*coeffs)[wc.size()][k]);
             });
         }
-        if (is_number(a0) && (num_of(a0) == Num(1) || num_of(a0) == Num(-1)))
-            throw UnsupportedDomainError("series: hpl at x = +-1 is not supported yet");
+        if (is_number(a0) && num_of(a0) == Num(-1)) {
+            // H(w; -x) = (-1)^(#nonzero letters) H(-w; x): reduce to the expansion at +1.
+            int sign = 1;
+            std::vector<Expr> args{neg(arg)};
+            for (int x : w) {
+                if (x) sign = -sign;
+                args.push_back(integer(ctx, -x));
+            }
+            return build(mul(integer(ctx, sign), call(h, args, ctx)));
+        }
+        if (is_number(a0) && num_of(a0) == Num(1)) {
+            // The expansion is real where the argument approaches 1 from below: 1 - a ~ d t^v must be
+            // positive on the side of approach (t > 0 for side +1, t < 0 for side -1).
+            NodeP gap = build(sub(ctx->one(), arg));
+            long v = gap->valuation();
+            Expr d = r.to_expr(gap->at(v));
+            if (is_number(d) && num_of(d).is_real()) {
+                bool odd = (v / den) % 2 != 0 && v % den == 0;
+                bool positive = num_of(d).is_positive_real() != (left() && odd);
+                if (!positive || (left() && v % den != 0))
+                    throw UnsupportedDomainError("series: here the hpl argument approaches 1 from above; expand from the other side "
+                                                 "(side=-1 for x < point, side=+1 for x > point), where the HPLs are real");
+            }
+        }
+        if (is_number(a0) && num_of(a0) == Num(1)) {
+            // x = 1 - t (letters 0 and 1; a letter -1 would need the letter 2):
+            //   H(m w'; 1 - t) = H_reg(m w'; 1) - sum_v c_v H(mbar v; t),  mbar swaps 0 <-> 1,
+            // with H(w'; 1 - t) = sum_v c_v H(v; t) and H_reg(.; 1) the shuffle-regularised value (H(1; 1) = 0).
+            for (int x : w)
+                if (x == -1) throw UnsupportedDomainError("series: hpl with letters 1 and -1 at x = 1 needs the letter 2 (not supported)");
+            using Word = std::vector<int>;
+            auto hpl_at = [&](const Expr& at, const Word& v) {
+                std::vector<Expr> a{at};
+                for (int x : v) a.push_back(integer(ctx, x));
+                return call(h, a, ctx);
+            };
+            std::map<Word, Expr> reg_memo;
+            std::function<Expr(const Word&)> hreg = [&](const Word& v) -> Expr {
+                if (v.empty()) return ctx->one();
+                if (v[0] != 1) return hpl_at(ctx->one(), v);
+                auto it = reg_memo.find(v);
+                if (it != reg_memo.end()) return it->second;
+                size_t k = 0;
+                while (k < v.size() && v[k] == 1) ++k;
+                // H(1) H(rest) = k H(v) + (words with fewer leading 1s); H_reg(1) = 0.
+                Word rest(v.begin() + 1, v.end());
+                std::map<Word, long> sh;
+                size_t n = rest.size() + 1;
+                for (size_t pos = 0; pos < n; ++pos) {
+                    Word x(rest.begin(), rest.begin() + (long)pos);
+                    x.push_back(1);
+                    x.insert(x.end(), rest.begin() + (long)pos, rest.end());
+                    sh[x] += 1;
+                }
+                std::vector<Expr> parts;
+                for (auto& [x, m] : sh)
+                    if (x != v) parts.push_back(mul(integer(ctx, -m), hreg(x)));
+                Expr r = mul(number(ctx, Num(1) / Num((long)k)), add(ctx, parts));
+                reg_memo.emplace(v, r);
+                return r;
+            };
+            std::map<Word, std::map<Word, Expr>> tmemo;
+            std::function<std::map<Word, Expr>(const Word&)> T = [&](const Word& v) -> std::map<Word, Expr> {
+                if (v.empty()) return {{Word{}, ctx->one()}};
+                auto it = tmemo.find(v);
+                if (it != tmemo.end()) return it->second;
+                std::map<Word, Expr> out{{Word{}, hreg(v)}};
+                int mbar = v[0] == 0 ? 1 : 0;
+                for (auto& [x, c] : T(Word(v.begin() + 1, v.end()))) {
+                    Word y{mbar};
+                    y.insert(y.end(), x.begin(), x.end());
+                    auto jt = out.find(y);
+                    Expr t = neg(c);
+                    if (jt == out.end()) out.emplace(y, t);
+                    else jt->second = add(jt->second, t);
+                }
+                tmemo.emplace(v, out);
+                return out;
+            };
+            Expr t = sub(ctx->one(), arg);
+            std::vector<Expr> parts;
+            for (auto& [x, c] : T(w)) parts.push_back(mul(c, x.empty() ? ctx->one() : hpl_at(t, x)));
+            return build(add(ctx, parts));
+        }
         // Taylor coefficients: H^(k)(m v; x) = sum_j C(k-1, j) f_m^(k-1-j)(x) H^(j)(v; x).
         auto memo = std::make_shared<std::map<std::pair<size_t, long>, Expr>>();
         const Head* hh = h;
@@ -1448,6 +1563,7 @@ Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long
 }
 
 Expr log_t_expr(Context* ctx, const Expr& var, const Expr& point, bool inf) {
+    if (!inf && g_series_side < 0) return call(ctx->builtin(Builtin::Log), {sub(point, var)}, ctx);
     Expr logx = call(ctx->builtin(Builtin::Log), {var}, ctx);
     if (inf) return neg(logx);
     if (is_zero(point)) return logx;
@@ -1559,6 +1675,10 @@ long SeriesResult::valuation() const {
         if (!is_zero(coeffs[i])) return start + (long)i;
     return end;
 }
+
+SeriesSide::SeriesSide(int side) : previous_(g_series_side) { g_series_side = side < 0 ? -1 : 1; }
+SeriesSide::~SeriesSide() { g_series_side = previous_; }
+int SeriesSide::current() { return g_series_side; }
 
 SeriesResult series(const Expr& e, const Expr& var, const Expr& point, bool at_infinity, const Num& order) {
     check_args(e, var, point, at_infinity);

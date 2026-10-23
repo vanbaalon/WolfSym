@@ -1,0 +1,79 @@
+# Calculus, series, limits and numerics
+
+Exact differentiation on the shared expression graph (forward mode, all orders at once by Leibniz'
+rule and ODE recurrences, reverse mode for gradients), a lazy power-series engine with Puiseux
+exponents, logarithmic terms and non-analytic prefactors (asymptotic expansions at infinity,
+Stirling's series, Stieltjes constants at ζ(1)), inverse and weighted multivariate series, limits
+read off leading terms, the built-in elementary and special functions with their exact (L0) values,
+and numerical evaluation in certified ball arithmetic (Arb).
+
+## Derivatives
+
+- [`diff`](diff.md) — the exact derivative ∂f/∂x.
+- [`gradient`](gradient.md) — the list [∂f/∂x₁, …, ∂f/∂xₙ], by reverse-mode differentiation.
+- [`jacobian`](jacobian.md) — the m × n matrix ∂fᵢ/∂xⱼ (rows for functions, columns for variables).
+- [`hessian`](hessian.md) — the symmetric matrix of second derivatives ∂²f/∂xᵢ∂xⱼ.
+- [`derivatives_at`](derivatives_at.md) — [f(a), f'(a), …, f⁽ⁿ⁾(a)] from one Taylor expansion at a.
+
+## Series
+
+- [`series`](series.md) — the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`).
+- [`Series`](Series-class.md) — a truncated series: prefactor · Σ c_k t^(k/den) + O(t^(end/den)), returned by `series`.
+- [`Series.coefficient`](Series.coefficient.md) — the coefficient of t^k (k an integer or a Fraction), like Mathematica's `SeriesCoefficient`.
+- [`Series.terms`](Series.terms.md) — the nonzero terms as a list of (exponent, coefficient), exponents as Fractions.
+- [`Series.truncate`](Series.truncate.md) — the series without its O-term, as an expression (prefactor included).
+- [`Series.diff`](Series.diff.md) — the derivative d/dx of the series, term by term (the remainder order drops by one).
+- [`Series.inverse`](Series.inverse.md) — the series of the inverse function x(y) at y = b₀, for s = b₀ + b₁(x − a) + … with b₁ ≠ 0.
+- [`Series.map_coefficients`](Series.map_coefficients.md) — a series with the same exponents and remainder and the coefficients replaced by f(c).
+- [`Series.to_text`](Series.to_text.md) — the series as text: "surface" (default), "mathematica" (`SeriesData[...]`) or "latex".
+- [`SeriesSum`](SeriesSum.md) — a sum of series with different non-analytic prefactors, returned by `series` when the terms of a sum cannot share one prefactor.
+- [`inverse_series`](inverse_series.md) — the series of the inverse function, in the same variable (Mathematica's `InverseSeries[s]`).
+- [`asymptotic`](asymptotic.md) — the leading term of f as x → +∞ (an expression).
+- [`series_weighted`](series_weighted.md) — the multivariate expansion of f keeping the terms of total weight ≤ n.
+- [`GradedSeries`](GradedSeries.md) — a multivariate expansion truncated by weight, returned by `series_weighted`.
+
+## Limits
+
+- [`limit`](limit.md) — the two-sided limit of f as x → a.
+- [`DirectedInfinity`](DirectedInfinity.md) — an infinite limit in the complex direction z (a unit number): |f| → ∞ with arg f → arg z, like Mathematica's `DirectedInfinity[z]`.
+
+## Elementary and special functions
+
+- [`exp`](exp.md) — the exponential function eᶻ.
+- [`log`](log.md) — the natural logarithm (principal branch, cut along (−∞, 0]).
+- [`sqrt`](sqrt.md) — the principal square root z^(1/2) (a power, not a function head).
+- [`sin`](sin.md) — the sine function.
+- [`cos`](cos.md) — the cosine function.
+- [`tan`](tan.md) — the tangent function.
+- [`sinh`](sinh.md) — the hyperbolic sine.
+- [`cosh`](cosh.md) — the hyperbolic cosine.
+- [`tanh`](tanh.md) — the hyperbolic tangent.
+- [`asin`](asin.md) — the inverse sine (principal branch).
+- [`acos`](acos.md) — the inverse cosine (principal branch).
+- [`atan`](atan.md) — the inverse tangent (principal branch).
+- [`asinh`](asinh.md) — the inverse hyperbolic sine.
+- [`acosh`](acosh.md) — the inverse hyperbolic cosine.
+- [`atanh`](atanh.md) — the inverse hyperbolic tangent.
+- [`gamma`](gamma.md) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`).
+- [`polygamma`](polygamma.md) — the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z).
+
+## Numerical evaluation
+
+- [`evaluate`](evaluate.md) — substitutes exact values (backend "exact", the default) and returns an expression.
+- [`Ball`](Ball.md) — a numerical value in ball arithmetic returned by `evaluate(..., backend="arb")`: decimal midpoints and a radius.
+
+## Tutorial
+
+```python
+from wolfsymb import *
+x, u, a = symbols("x u a")
+diff(sin(x) * exp(x**2), x)                  # forward mode on the DAG
+diff(exp(x) * sin(x), x, 6)                  # all orders at once: -8*cos(x)*exp(x)
+gradient(x * u * sin(x * u), [x, u])         # reverse mode: one pass for all variables
+series(sin(x) / x, x, 0, 6)                  # Mathematica's Series[f, {x, 0, 6}]
+series(gamma(u + a) / gamma(u), u, oo, 2)    # Stirling: u^a (1 + ...)
+series(zeta(1 + x), x, 0, 1)                 # Laurent series with Stieltjes constants
+inverse_series(series(x * exp(x), x, 0, 5))  # Lambert W: x - x^2 + 3 x^3/2 - ...
+limit((1 + 1/x)**x, x, oo)                   # exp(1)
+evaluate(gamma(rational(1, 3)), backend="arb", digits=30)   # certified ball
+```

@@ -39,6 +39,20 @@ public:
     using UnsupportedDomainError::UnsupportedDomainError;
 };
 
+// Side of approach for real expansions at a finite point a (thread-local, default +1):
+// logarithmic terms are written log(x - a) for side +1 (the principal-branch expansion valid
+// for x > a, the default) and log(a - x) for side -1 (valid for x < a, e.g. log(1 - x) at
+// x -> 1 from below, real there). Set for a scope with SeriesSide.
+class SeriesSide {
+public:
+    explicit SeriesSide(int side);
+    ~SeriesSide();
+    static int current();
+
+private:
+    int previous_;
+};
+
 // Expansion through exponent `order` (Mathematica's Series[f, {x, a, n}]
 // meaning: terms with exponent <= order; for a prefactor, of the series part).
 SeriesResult series(const Expr& e, const Expr& var, const Expr& point, bool at_infinity, const Num& order);

@@ -77,7 +77,7 @@ class QuotientRing:
         """auto: the built-in Buchberger for small systems; msolve (rational
         coefficients, degrevlex) or Singular for five or more generators."""
         from . import external
-        has_i = any("I" in _core.to_text(r, "surface") for r in rels)
+        has_i = any(re.search(r"\bI\b", _core.to_text(r, "surface")) for r in rels)  # the imaginary unit, not a name containing I
         params = set()
         for r in rels:
             params |= set(_core.free_symbols(r))

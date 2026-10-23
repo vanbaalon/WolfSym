@@ -94,8 +94,30 @@ def fresh_namespace():
 
 # ---------------------------------------------------------------- rendering
 
+# File names: macOS and Windows file systems ignore case, so a page whose name differs from
+# another only in case (`Series` and `series`) gets a suffix: Series -> Series-class.md.
+FILE_NAMES: dict = {}
+
+
+def file_name(name: str) -> str:
+    return FILE_NAMES.get(name, name)
+
+
+def assign_file_names(names):
+    lower = {}
+    for n in names:
+        lower.setdefault(n.lower(), []).append(n)
+    for group in lower.values():
+        for n in group:
+            FILE_NAMES[n] = n
+        if len(group) > 1:
+            for n in group:
+                if n != n.lower():
+                    FILE_NAMES[n] = n + "-class"
+
+
 def link(name: str) -> str:
-    return f"[`{name}`]({name}.md)"
+    return f"[`{name}`]({file_name(name)}.md)"
 
 
 def render(e: Entry, guides: dict, failures: list) -> str:
@@ -195,6 +217,7 @@ def main(argv):
     check = "--check" in argv
     only = [a for a in argv[1:] if not a.startswith("--")]
     guides, entries, order = load_sources()
+    assign_file_names(entries)
     failures = []
     pages = {}
     for name, e in entries.items():
@@ -213,7 +236,7 @@ def main(argv):
         return 1 if failures else 0
     REF.mkdir(parents=True, exist_ok=True)
     for name, text in pages.items():
-        (REF / f"{name}.md").write_text(text)
+        (REF / f"{file_name(name)}.md").write_text(text)
     if not only:
         for g in order:
             (REF / f"guide-{g}.md").write_text(render_guide(guides[g], entries))

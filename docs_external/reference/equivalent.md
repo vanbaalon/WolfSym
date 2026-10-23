@@ -1,0 +1,144 @@
+# equivalent
+
+> `equivalent(a, b)`  
+> `True` if a = b is proved, `False` if refuted with a witness, `Unknown` otherwise.
+>
+> `equivalent(a, b, evidence=True)`  
+> a dict with `value`, `trust`, `witness` and `method`.
+
+*Module:* `wolfsymb`
+
+## Details
+
+- The ladder: (1) L0 equality; (2) the canonical rational form of a − b over Q(i), when a − b is rational in its symbols; (3) the canonical rational form with non-rational atoms (calls, radicals, symbolic powers) treated as independent indeterminates. A zero form proves equality.
+- `False` is returned only with an exact rational witness point where both sides are defined and differ (`witness` maps symbol names to integers); points are drawn from a deterministic pseudo-random sequence.
+- Otherwise the answer is `Unknown` — never a guess. In particular, identities between atoms (`sin^2 + cos^2 = 1`) give `Unknown`, never a wrong `False`.
+- `trust` is `"exact"` for decided answers (proved by the kernel's exact arithmetic; a separate trusted checker does not exist yet) and `"none"` for `Unknown`.
+- `budget=Budget(seconds=s)` bounds the time (raises `TimeBudgetExceeded`). Numerical evaluation is never used to decide.
+- Mathematica: `PossibleZeroQ[a - b]` or `Simplify[a == b]`, but with three explicit outcomes.
+
+## Examples
+
+### Basic examples
+
+```python
+equivalent((x + 1)**2, x**2 + 2*x + 1)
+```
+```text
+= True
+```
+
+```python
+equivalent((x + 1)**2, x**2 + 1)
+```
+```text
+= False
+```
+
+```python
+equivalent(sin(x)**2 + cos(x)**2, 1)
+```
+```text
+= Unknown
+```
+
+### Scope
+
+```python
+equivalent(sin(x)*(x + 1), x*sin(x) + sin(x))
+```
+```text
+= True
+```
+
+```python
+equivalent(exp(2*x), exp(x)**2)
+```
+```text
+= True
+```
+
+```python
+equivalent((x + y)**30, expand((x + y)**30))
+```
+```text
+= True
+```
+
+### Options
+
+```python
+equivalent((x + 1)**2, x**2 + 1, evidence=True)
+```
+```text
+= {'value': False, 'trust': 'exact', 'witness': {'x': -5}, 'method': 'witness'}
+```
+
+```python
+equivalent(1/(x - 1) - 1/(x + 1), 2/(x**2 - 1), evidence=True)['method']
+```
+```text
+= rational canonical form
+```
+
+### Applications
+
+Test with `is`, because Unknown has no truth value:
+
+
+```python
+r = equivalent(sin(x)**2 + cos(x)**2, 1)
+'proved' if r is True else 'refuted' if r is False else 'undecided'
+```
+```text
+= undecided
+```
+
+### Properties and relations
+
+== is structural only:
+
+
+```python
+(x + 1)**2 == x**2 + 2*x + 1
+```
+```text
+= False
+```
+
+### Possible issues
+
+```python
+# raises
+bool(equivalent(sin(x)**2 + cos(x)**2, 1))
+```
+```text
+! TypeError: Unknown has no truth value; test with `is True` / `is Unknown`
+```
+
+The difference is exactly 1, but the witness search needs both sides to become numbers at a rational point (sin(-5) does not), so the answer stays Unknown:
+
+
+```python
+equivalent(sin(x) + 1, sin(x), evidence=True)['value']
+```
+```text
+= Unknown
+```
+
+## Algorithms and credits
+
+- Canonical rational form over Q(i) (see `together`): multivariate polynomial arithmetic and gcds in
+  [FLINT](https://flintlib.org) (`fmpz_mpoly`).
+- Refutation by exact evaluation at random points is the Schwartz–Zippel idea (J. T. Schwartz, *Fast
+  probabilistic algorithms for verification of polynomial identities*, J. ACM 27 (1980),
+  [doi:10.1145/322217.322225](https://doi.org/10.1145/322217.322225); R. Zippel, EUROSAM 1979), used
+  here only in the safe direction: a point where the sides differ is a proof of `False`.
+
+## Related functions
+
+[`Unknown`](Unknown.md) · [`Expr`](Expr.md) · [`together`](together.md) · [`canonical`](canonical.md) · [`simplify`](simplify.md) · [`budget`](budget.md)
+
+## Guides
+
+[Expressions, syntax and contexts](guide-core.md)

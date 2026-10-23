@@ -634,6 +634,10 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         case Builtin::Log:
             if (at(1)) return ctx->zero();
             if (x.kind() == Kind::Constant && as<ConstantNode>(x).id == ConstantId::E) return ctx->one();
+            // log(exp(r)) = r for real rational r (E is exp(1)); not for complex r (branch).
+            if (x.kind() == Kind::Call && as<CallNode>(x).head->builtin == Builtin::Exp && !as<CallNode>(x).head->is_derivative() &&
+                is_number(as<CallNode>(x).args[0]) && num_of(as<CallNode>(x).args[0]).is_real())
+                return as<CallNode>(x).args[0];
             if (is_number(x) && fmpq_is_zero(num_of(x).re()) && fmpq_is_one(num_of(x).im()))  // log(I) = I pi/2
                 return mul(number(ctx, Num(1, 2) * Num::imaginary_unit()), constant(ctx, ConstantId::Pi));
             if (is_number(x) && fmpq_is_zero(num_of(x).re()) && num_of(x) == -Num::imaginary_unit())  // log(-I) = -I pi/2

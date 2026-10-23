@@ -987,15 +987,20 @@ std::string NCAlgebra::to_text(const Terms& t, const std::string& dialect) const
         Expr ce = coef_expr(c);
         std::string cs;
         bool negative = false;
-        if (!c.symbolic() && c.num.is_real() && c.num.is_negative_real()) {
+        // A negative rational factor (numeric or in a symbolic coefficient) becomes the sign.
+        if (ce.kind() == Kind::Number ? num_of(ce).print_sign() < 0
+                                      : ce.kind() == Kind::Mul && as<MulNode>(ce).coeff.is_negative_real()) {
             negative = true;
-            ce = number(ctx_, -c.num);
+            ce = wolfsymb::neg(ce);
         }
         if (w.empty()) cs = show(ce);
         else if (is_one(ce)) cs = ws;
         else {
             std::string s = show(ce);
-            bool paren = ce.kind() == Kind::Add || (!c.symbolic() && !c.num.is_real());
+            // Parenthesise sums, complex numbers and quotients: (1/q)*x**y, not 1 / q*x**y.
+            bool paren = ce.kind() == Kind::Add || (is_number(ce) && !num_of(ce).is_real()) ||
+                         s.find('/') != std::string::npos || s.find(" + ") != std::string::npos ||
+                         s.find(" - ") != std::string::npos;
             cs = (paren ? "(" + s + ")" : s) + "*" + ws;
         }
         if (i == 0) out += negative ? "-" + cs : cs;

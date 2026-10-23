@@ -1,0 +1,203 @@
+# limit
+
+> `limit(f, x, a)`  
+> the two-sided limit of f as x → a.
+>
+> `limit(f, x, a, "+")`  
+> the limit from above ("+" or "above"); "-" or "below" from below.
+>
+> `limit(f, x, oo)`  
+> the limit as x → +∞; `-oo` for x → −∞.
+
+*Module:* `wolfsymb`
+
+## Details
+
+- Returns an expression, `oo`, `-oo`, `DirectedInfinity(z)` (|f| → ∞ in the complex direction z), `zoo` (complex infinity with no known direction), `Indeterminate` (one-sided limits differ, or an oscillation persists) or `Unknown` (not decided). `Unknown` is never a guess and has no truth value.
+- Works from the leading term of the lazy series of f at the point (at ∞ in 1/x; x → −∞ by x → −y); logarithmic leading terms are handled (x log x → 0). A two-sided limit compares both one-sided limits.
+- In a sum whose terms tend to opposite infinities, a term with exponential growth beats any power.
+- When the expansion fails (essential singularities such as sin(x) at ∞), a small sound analysis applies: bounded + (→ ±∞) gives ±∞, bounded × (→ 0) gives 0, an oscillation plus terms with finite limits has no limit (Indeterminate). Anything else is `Unknown`.
+- Mathematica: `Limit[f, x -> a]`, `Direction -> "FromAbove"` is "+", `"FromBelow"` is "-". A pole of odd order gives `Indeterminate` (the one-sided limits ±∞ differ), as Mathematica's default real two-sided `Limit`.
+
+## Examples
+
+### Basic examples
+
+```python
+limit(sin(x) / x, x, 0)
+```
+```text
+= 1
+```
+
+```python
+limit((1 + 1/x)**x, x, oo)
+```
+```text
+= exp(1)
+```
+
+```python
+limit((x**2 - 1)/(x - 1), x, 1)
+```
+```text
+= 2
+```
+
+### Scope
+
+```python
+limit(x * log(x), x, 0, '+')
+```
+```text
+= 0
+```
+
+```python
+limit(x**x, x, 0, '+')
+```
+```text
+= 1
+```
+
+```python
+limit(log(x)/x, x, oo)
+```
+```text
+= 0
+```
+
+```python
+limit(x * exp(x), x, -oo)
+```
+```text
+= 0
+```
+
+```python
+limit(sin(a * x) / x, x, 0)
+```
+```text
+= a
+```
+
+Bounded and oscillating terms:
+
+
+```python
+limit(x * sin(1/x), x, 0)
+```
+```text
+= 0
+```
+
+```python
+limit(exp(-x) * sin(x), x, oo)
+```
+```text
+= 0
+```
+
+```python
+limit(sin(x) + x, x, oo)
+```
+```text
+= oo
+```
+
+### Options
+
+```python
+limit(1/x, x, 0, '+'), limit(1/x, x, 0, '-'), limit(1/x, x, 0)
+```
+```text
+= (oo, -oo, Indeterminate)
+```
+
+```python
+limit(exp(1/x), x, 0, '+'), limit(exp(1/x), x, 0, '-')
+```
+```text
+= (oo, 0)
+```
+
+### Properties and relations
+
+Exponential growth beats any power:
+
+
+```python
+limit(exp(x) - x**10, x, oo)
+```
+```text
+= oo
+```
+
+Complex directions:
+
+
+```python
+limit(I / x**2, x, 0)
+```
+```text
+= DirectedInfinity(I)
+```
+
+```python
+limit(I * x, x, oo)
+```
+```text
+= DirectedInfinity(I)
+```
+
+### Possible issues
+
+Oscillation without a limit:
+
+
+```python
+limit(sin(x), x, oo)
+```
+```text
+= Indeterminate
+```
+
+Undecided cases are Unknown, never a guess:
+
+
+```python
+limit(x**a, x, 0)
+```
+```text
+= Unknown
+```
+
+```python
+limit(sin(x) + sin(2*x), x, oo)
+```
+```text
+= Unknown
+```
+
+## Algorithms and credits
+
+- Lazy (online) power series: every subexpression is a node that computes its coefficients on
+  demand, so cancellations pull more terms instead of restarting the expansion. J. van der Hoeven,
+  *Lazy multiplication of formal power series*, ISSAC 1997, [doi:10.1145/258726.258743](https://doi.org/10.1145/258726.258743);
+  *Relax, but don't be too lazy*, J. Symbolic Comput. 34 (2002), [doi:10.1006/jsco.2002.0562](https://doi.org/10.1006/jsco.2002.0562).
+  The online products use the plain (quadratic) convolution, not relaxed fast multiplication.
+- Recurrences for exp, log and powers (g_n = (1/n) Σ ((α+1)k − n) h_k g_{n−k} for (1 + h)^α, J. C. P. Miller's
+  formula) and for sin/cos through S' = C h', C' = −S h': D. E. Knuth, *The Art of Computer Programming*,
+  vol. 2, §4.7 (Manipulation of power series).
+- High orders (≥ 24) of numeric expressions at a rational point: FLINT's truncated power-series
+  arithmetic over ℚ (`fmpq_poly_mullow`, `fmpq_poly_inv_series`, `fmpq_poly_exp_series`,
+  `fmpq_poly_log_series`, `fmpq_poly_sin_series`, `fmpq_poly_atan_series`, `fmpq_poly_pow_trunc`, …),
+  quasi-linear in the order. The FLINT team, *FLINT: Fast Library for Number Theory*, [flintlib.org](https://flintlib.org).
+
+## Related functions
+
+[`series`](series.md) · [`asymptotic`](asymptotic.md) · [`DirectedInfinity`](DirectedInfinity.md) · [`oo`](oo.md) · [`zoo`](zoo.md) · [`Indeterminate`](Indeterminate.md) · [`Unknown`](Unknown.md)
+
+## Guides
+
+[Calculus, series, limits and numerics](guide-calculus.md)

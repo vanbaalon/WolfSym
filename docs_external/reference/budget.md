@@ -1,0 +1,48 @@
+# budget
+
+> `budget(terms=None, seconds=None, nodes=None)`  
+> an immutable `Budget` (None means unlimited).
+
+*Module:* `wolfsymb`
+
+## Details
+
+- A convenience constructor for `Budget(...)`.
+- `terms` limits the output size of `expand` (it estimates the size first and raises `ExpansionBudgetExceeded` before allocating); `seconds` runs the operation under `time_limit`. `nodes` is reserved and not enforced in v0.1.
+- Accepted by `expand`, `together`, `cancel`, `factor`, `gcd_poly`, `numerator`, `denominator`, `factor_terms`, `collect`, `apart`, `apply_op` and `equivalent`.
+
+## Examples
+
+### Basic examples
+
+```python
+budget(terms=100)
+```
+```text
+= Budget(terms=100, seconds=None, nodes=None)
+```
+
+```python
+# raises
+expand((x + y + z)**20, budget=budget(terms=100))
+```
+```text
+! ExpansionBudgetExceeded: expansion would produce up to 231 terms, above the budget of 100
+```
+
+### Scope
+
+```python
+expand((x + y)**3, budget=budget(terms=100, seconds=1.0))
+```
+```text
+= x^3 + 3 * x^2 * y + 3 * x * y^2 + y^3
+```
+
+## Related functions
+
+[`time_limit`](time_limit.md) · [`Budget`](Budget-class.md) · [`expand`](expand.md) · [`errors`](errors.md)
+
+## Guides
+
+[Expressions, syntax and contexts](guide-core.md)

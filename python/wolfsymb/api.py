@@ -774,7 +774,7 @@ def _point(point, context):
     return _as_expr(point, context), False
 
 
-def series(expr, x: Expr, point=0, order=6, *, terms: int | None = None) -> Series:
+def series(expr, x: Expr, point=0, order=6, *, terms: int | None = None, side: int = 1) -> Series:
     """Series of expr in x at point (a number, an expression, or oo).
 
     ``order`` keeps the terms with exponent <= order, the meaning of
@@ -782,12 +782,15 @@ def series(expr, x: Expr, point=0, order=6, *, terms: int | None = None) -> Seri
     ``terms=k`` instead returns the first k nonzero terms, however far they are.
     Coefficients are exact and may contain parameters and log(x); prefactors
     such as x^a or exp(1/x) are kept outside the series.
+    ``side=-1`` expands at a finite point for x < point: logarithms are written
+    log(point - x) (real there, as Mathematica's Log[1 - x] at x -> 1); the default
+    side=+1 writes log(x - point), the principal-branch expansion for x > point.
     """
     expr = _as_expr(expr, x.context)
     p, inf = _point(point, x.context)
     if terms is not None:
         return _core.series_terms(expr, x, p if p is not None else 0, inf, terms)
-    parts = _core.series_parts(expr, x, p if p is not None else 0, inf, order)
+    parts = _core.series_parts(expr, x, p if p is not None else 0, inf, order, side)
     return parts[0] if len(parts) == 1 else SeriesSum(parts)
 
 
@@ -893,8 +896,9 @@ def hessian(expr, variables) -> list[list[Expr]]:
 def derivatives_at(expr, x: Expr, point, n: int) -> list[Expr]:
     """[f(a), f'(a), ..., f^(n)(a)] from one Taylor expansion (Taylor mode)."""
     s = series(expr, x, point, n)
-    if s.prefactor != 1 or s.valuation < 0:
-        raise UnsupportedDomainError("the function is not analytic at the point")
+    if isinstance(s, SeriesSum) or s.prefactor != 1 or s.valuation < 0 or s.den != 1 or any(
+            x in _core.free_symbols(c) for _, c in s.terms()):
+        raise UnsupportedDomainError("the function is not analytic at the point (branch point or log terms)")
     out, fact = [], 1
     for k in range(n + 1):
         if k:
