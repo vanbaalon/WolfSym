@@ -67,7 +67,13 @@ def digest(expr):
 
 
 def equivalent(a, b):
-    return ws.equivalent(a, b, evidence=True)
+    evidence = ws.equivalent(a, b, evidence=True)
+    # The newer parent names its exact kernel proof "certified". Preserve
+    # the module's versioned "exact" operation status; this does not certify
+    # a garden shard, learned policy, or independently sampled check.
+    if evidence.get('value') is True and evidence.get('trust') == 'certified':
+        evidence = {**evidence, 'trust': 'exact'}
+    return evidence
 
 
 def apply_operation(expr, operation, *, max_terms):

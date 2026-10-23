@@ -40,19 +40,21 @@ def search(expr, *, goal=None, budget=None, strategy="b2", _rank_actions=None):
     best_conditions = initial_conditions
     states = {source_digest: (expr, 0, ())}
     visited = {source_digest: 0}
-    frontier = [(before, source_digest)]
+    frontier = [(before, source_digest, 0)]
     stop_reason = "baseline_complete" if strategy == "b0" else "frontier_exhausted"
     if strategy != "b0":
         try:
             while frontier:
                 deadline()
-                if stats.states_expanded >= budget.max_states:
-                    raise ResourceLimit("max_states")
-                _, state_id = heapq.heappop(frontier)
+                _, state_id, queued_depth = heapq.heappop(frontier)
                 current, depth, trace = states[state_id]
+                if queued_depth != depth:
+                    continue  # superseded by a shorter path to this state
                 if depth >= budget.max_depth:
                     stats.pruning |= strategy != "b4"
                     continue
+                if stats.states_expanded >= budget.max_states:
+                    raise ResourceLimit("max_states")
                 actions, complete = enumerate_actions(current, budget=budget,
                                                      root_only=strategy == "b1", deadline=deadline,
                                                      memo=memo, conditions=initial_conditions)
@@ -60,6 +62,7 @@ def search(expr, *, goal=None, budget=None, strategy="b2", _rank_actions=None):
                 if _rank_actions is not None:
                     actions = _rank_actions(current, actions, initial_conditions, deadline)
                 stats.states_expanded += 1
+                stats.max_depth_expanded = max(stats.max_depth_expanded, depth)
                 for action in actions:
                     deadline()
                     if stats.actions_attempted >= budget.max_actions:
@@ -107,6 +110,7 @@ def search(expr, *, goal=None, budget=None, strategy="b2", _rank_actions=None):
                         continue
                     child_trace = trace + (Step(action, child_id),)
                     visited[child_id] = depth + 1
+                    stats.max_depth_reached = max(stats.max_depth_reached, depth + 1)
                     if kernel.form_satisfied(child, goal) and (goal_best is None or cost < goal_best[1]):
                         goal_best = (child, cost, child_trace, check, conditions)
                     # Keep the input for equal costs. This avoids arbitrary
@@ -118,7 +122,7 @@ def search(expr, *, goal=None, budget=None, strategy="b2", _rank_actions=None):
                                                    "cost": cost, "digest": child_id})
                     if strategy in {"b2", "b4"}:
                         states[child_id] = (child, depth + 1, child_trace)
-                        heapq.heappush(frontier, (depth + 1 if strategy == "b4" else cost, child_id))
+                        heapq.heappush(frontier, (depth + 1 if strategy == "b4" else cost, child_id, depth + 1))
                 if strategy == "b1":
                     stop_reason = "baseline_complete"
                     break

@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS labels(query TEXT NOT NULL REFERENCES queries(id),act
 CREATE TABLE IF NOT EXISTS attempts(family TEXT NOT NULL,ordinal INTEGER NOT NULL,source TEXT NOT NULL,action TEXT NOT NULL,seconds REAL NOT NULL,status TEXT NOT NULL,output_nodes INTEGER NOT NULL DEFAULT -1,timeout INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(family,ordinal));
 CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,config TEXT NOT NULL,status TEXT NOT NULL,error TEXT);
 CREATE TABLE IF NOT EXISTS checks(subject TEXT NOT NULL,kind TEXT NOT NULL,status TEXT NOT NULL,details TEXT NOT NULL,PRIMARY KEY(subject,kind));
+CREATE TABLE IF NOT EXISTS teachers(id TEXT PRIMARY KEY,family TEXT NOT NULL REFERENCES families(id),strategy TEXT NOT NULL,timing_dependent INTEGER NOT NULL,document TEXT NOT NULL);
 """
 
 
@@ -89,6 +90,10 @@ class GardenStore:
                 timeout=attempt["status"] in {"E_BUDGET_TIME","wall_time_overrun"}
                 self.db.execute("INSERT INTO attempts VALUES(?,?,?,?,?,?,?,?)",(family["id"],i,attempt["source"],canonical_json(attempt["action"]),attempt["seconds"],attempt["status"],attempt.get("output_nodes",-1),int(timeout)))
             self.db.execute("UPDATE jobs SET status='complete',error=NULL WHERE id=?",(family["id"],))
+            for teacher in record.get('teachers',()):
+                if not teacher.get('replayed'): raise ValueError('unchecked teacher trace')
+                self.db.execute('INSERT INTO teachers VALUES(?,?,?,?,?)',
+                                (digest_json(teacher),family['id'],teacher['strategy'],int(teacher['timing_dependent']),canonical_json(teacher['document'])))
         return True
 
     def quarantine(self,family_id,config,error):

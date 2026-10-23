@@ -108,7 +108,9 @@ def replay(document):
         # Replay input may tighten, never enlarge, local safety limits.
         recorded_budget = Budget(**document["budget"])
         limits = Budget()
-        budget = Budget(**{name: (getattr(recorded_budget,name) if name == "catalogue" else min(getattr(recorded_budget, name), getattr(limits, name)))
+        budget = Budget(**{name: (getattr(recorded_budget,name) if name == "catalogue" else
+                                 min(recorded_budget.max_depth, 256) if name == "max_depth" else
+                                 min(getattr(recorded_budget, name), getattr(limits, name)))
                            for name in recorded_budget.__dataclass_fields__})
         goal = Goal(**document["goal"])
         if document["goal_digest"] != goal.digest:

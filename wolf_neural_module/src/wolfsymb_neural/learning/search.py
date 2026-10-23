@@ -29,7 +29,8 @@ def search(expr,*,goal=None,budget=None,model,_started=None):
     try:
         policy=model if isinstance(model,NeuralPolicy) else NeuralPolicy(model)
         manifest=policy.manifest
-        if budget.catalogue!='v1':raise ValueError('pilot checkpoint trained on v1 catalogue only')
+        if budget.catalogue!=manifest.get('training',{}).get('trained_catalogue','v1'):
+            raise ValueError('checkpoint action catalogue differs from the search catalogue')
         if goal.measure!='leaf_count' or goal.required_form is not None:raise ValueError('pilot checkpoint trained on leaf-count goal only')
     except (ValueError,OSError,KeyError,TypeError,OverflowError,RecursionError) as error:
         reason=f'incompatible_checkpoint: {type(error).__name__}: {error}'

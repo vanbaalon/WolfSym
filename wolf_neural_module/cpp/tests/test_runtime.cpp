@@ -92,6 +92,26 @@ TEST_CASE("native shared sessions retain expressions across concurrent calls", "
     REQUIRE(session.cache_info().at("bytes_estimate")<=8192);
 }
 
+TEST_CASE("guided gardens reuse bounded proposals and check local rewrites", "[neural]") {
+    auto c=wolfsymb::Context::default_context();
+    auto x=wolfsymb::symbol(c,"guidedX"),y=wolfsymb::symbol(c,"guidedY");
+    auto e=wolfsymb::pow_si(wolfsymb::add(x,y),4);
+    Session session; Limits b; b.seconds=30; b.catalogue="v2";
+    b.max_candidates=2; b.max_subsets=8; b.max_actions=128; b.max_depth=12;
+    auto graph=session.graph(e,b,30,"best_first");
+    REQUIRE_FALSE(graph.timing_dependent);
+    REQUIRE(graph.nodes.size()<=30);
+    REQUIRE_FALSE(graph.edges.empty());
+    for (const auto& edge:graph.edges)
+        REQUIRE(KernelBridge::equal(graph.nodes[edge.source],graph.nodes[edge.target]));
+    REQUIRE(session.cache_info().at("proposal_entries")>0);
+    REQUIRE(session.cache_info().at("bytes_estimate")<=session.cache_info().at("max_bytes"));
+    REQUIRE_THROWS_AS(session.graph(e,b,30,"invalid"),std::invalid_argument);
+    session.clear(); REQUIRE(session.cache_info().at("proposal_entries")==0);
+    b.seconds=0;
+    REQUIRE(session.graph(e,b,30,"best_first").timing_dependent);
+}
+
 TEST_CASE("algebra accounting excludes metadata and checker and unwinds failures", "[neural]") {
     auto c=wolfsymb::Context::default_context();
     auto x=wolfsymb::symbol(c,"timingX");

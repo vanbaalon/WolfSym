@@ -107,6 +107,15 @@ def main(argv=None):
     grow.add_argument("--states",type=int,default=64)
     grow.add_argument("--seconds",type=float,default=3600)
     grow.add_argument("--seed",type=int,default=20261023)
+    grow.add_argument('--seed-mode',choices=('legacy','coverage_v2'),default='legacy')
+    grow.add_argument('--policy',choices=('bfs','best_first'),default='bfs')
+    grow.add_argument('--depth',type=int,default=8)
+    grow.add_argument('--actions',type=int,default=2048)
+    grow.add_argument('--candidates',type=int,default=16)
+    grow.add_argument('--subsets',type=int,default=64)
+    grow.add_argument('--teachers',choices=('b2','b3','b4'),nargs='*',default=[])
+    grow.add_argument('--teacher-actions',type=int,default=512)
+    grow.add_argument('--exclude-template',action='append',default=[])
     for name in ("status","label","audit"):
         garden.add_parser(name).add_argument("directory",type=Path)
     export = garden.add_parser("export")
@@ -194,6 +203,9 @@ def main(argv=None):
                 from .garden.builder import generate_garden
                 report=generate_garden(args.directory,families=args.families,workers=args.workers,maximum=args.states,
                                        seconds=args.seconds,seed=args.seed,
+                                       seed_mode=args.seed_mode,policy=args.policy,max_depth=args.depth,max_actions=args.actions,
+                                       max_candidates=args.candidates,max_subsets=args.subsets,teachers=args.teachers,
+                                       teacher_actions=args.teacher_actions,excluded=args.exclude_template,
                                        progress=lambda report:print(json.dumps(report),flush=True))
             else:
                 with GardenStore(args.directory) as store:

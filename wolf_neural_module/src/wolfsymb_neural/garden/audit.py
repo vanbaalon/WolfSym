@@ -12,9 +12,17 @@ from .checking import EndpointChecker,check_modular
 
 
 def _family(store,family,template,split,canonical,provenance):
-    if template not in TEMPLATES or TEMPLATES[template]['split']!=split or split=='test':
+    sized=provenance.get('version')=='owned-coverage-garden/1'
+    if sized:
+        from .seeds import descriptor,expression as sized_seed
+        from ..data.benchmark_v2 import REGISTRY
+        expected=descriptor(provenance['index'],provenance['master_seed'],split,provenance['excluded'])
+        valid=template in REGISTRY and REGISTRY[template]['split']==split and split!='test'
+    else:
+        expected=template_seed(provenance['index'],provenance['master_seed'],split)
+        valid=template in TEMPLATES and TEMPLATES[template]['split']==split and split!='test'
+    if not valid:
         raise ValueError('template leakage or unknown template')
-    expected=template_seed(provenance['index'],provenance['master_seed'],split)
     if provenance!=expected or family!=expected['id'] or template!=expected['template']:
         raise ValueError('family provenance does not identify a synthetic construction')
     root=store.db.execute('SELECT root FROM seeds WHERE family=?',(family,)).fetchone()[0]
@@ -32,7 +40,7 @@ def _family(store,family,template,split,canonical,provenance):
         expressions[identity]=expr; domains[identity]=conditions
     # Regenerate from the synthetic descriptor. Evaluation-only CBOR, including
     # research/Mathematica expressions, cannot be relabelled as a seed.
-    if expressions[root]!=expression(template,expected['seed']):
+    if expressions[root]!=(sized_seed(expected) if sized else expression(template,expected['seed'])):
         raise ValueError('seed differs from its synthetic construction')
     if kernel.digest(kernel.canonical_rational(expressions[root]))!=canonical:
         raise ValueError('garden canonical-group mismatch')
@@ -52,6 +60,11 @@ def _family(store,family,template,split,canonical,provenance):
         actual=check_modular(expressions[source],value,edge_id,Budget())
         if actual!=json.loads(modular) or exact!=1: raise ValueError('edge check metadata mismatch')
         replayed+=1
+    from ..check import replay
+    for document, in store.db.execute('SELECT document FROM teachers WHERE family=?',(family,)):
+        document=json.loads(document)
+        if document['source_digest']!=kernel.digest(expressions[root]): raise ValueError('teacher source mismatch')
+        replay(document)
     return replayed
 
 

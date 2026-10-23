@@ -1,0 +1,190 @@
+{
+  "schema": "neural-archive/1",
+  "baseline_commit": "e56131e",
+  "reason": "Superseded engineering snapshots and historical N-1 / NN-EXEC-1 documents",
+  "entries": [
+    {
+      "original": "local/garden-engineering-v0",
+      "archive": "local/archive/2026-10-23/garden-engineering-v0",
+      "files": 5120,
+      "bytes": 696033750,
+      "tree_sha256": "38ac5d71cc092ccb06548686664fb3bcee1bc68767f36e2b2dc972c254a512bd",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/benchmark-candidate-v1",
+      "archive": "local/archive/2026-10-23/benchmark-candidate-v1",
+      "files": 7,
+      "bytes": 13472596,
+      "tree_sha256": "f870155f5dd5c2f0d6cbee632a41e901cfc02b25ae66fee6241e7dd2e29dea38",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/benchmark-candidate-v2",
+      "archive": "local/archive/2026-10-23/benchmark-candidate-v2",
+      "files": 7,
+      "bytes": 13439828,
+      "tree_sha256": "173e4af6de75a6612c38d6fa4df7152eee63b55488e4ad4f15f3e30cf8acc7a1",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/benchmark-coverage-v2",
+      "archive": "local/archive/2026-10-23/benchmark-coverage-v2",
+      "files": 2,
+      "bytes": 18796544,
+      "tree_sha256": "8cce76ce6bb899f84ceb558e93ec9c2b6d70acd6cdff4f98073d5ab19c0f1a68",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/benchmark-coverage-v2-r1",
+      "archive": "local/archive/2026-10-23/benchmark-coverage-v2-r1",
+      "files": 2,
+      "bytes": 19275776,
+      "tree_sha256": "e49337c3ae68c1781856cdf45efd3a9bddc80dbe6f093715b66343b7630d2890",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/benchmark-pilot-v1",
+      "archive": "local/archive/2026-10-23/benchmark-pilot-v1",
+      "files": 2,
+      "bytes": 106496,
+      "tree_sha256": "a50fb6418215f788372ac571a960f50f37a97d0940aac7a7292b250110140e63",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/authored-500-candidate-v1",
+      "archive": "local/archive/2026-10-23/authored-500-candidate-v1",
+      "files": 504,
+      "bytes": 1515946,
+      "tree_sha256": "bb0b6d988b15020cc0b0d5cf4936cbfed9dfc0668606073ced9a41cd1f18a6ef",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/authored-500-candidate-v2",
+      "archive": "local/archive/2026-10-23/authored-500-candidate-v2",
+      "files": 505,
+      "bytes": 2303754,
+      "tree_sha256": "0004d777cebc55df422d1473ba1a7f17f0d641f3caaefa6b301040f783f17fef",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/authored-500-candidate-v3",
+      "archive": "local/archive/2026-10-23/authored-500-candidate-v3",
+      "files": 505,
+      "bytes": 2307241,
+      "tree_sha256": "d494cc0706130224077e111ad116bb7d379134e1d97983e4fd1fd5d81a08a7f3",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/authored-review-50-v1",
+      "archive": "local/archive/2026-10-23/authored-review-50-v1",
+      "files": 54,
+      "bytes": 124046,
+      "tree_sha256": "fd68759a2c360e3dfe177899e9678f3404df07d2e23451b78af30b262f61c8d7",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/authored-review-50-v2",
+      "archive": "local/archive/2026-10-23/authored-review-50-v2",
+      "files": 55,
+      "bytes": 129368,
+      "tree_sha256": "6e70b045d56870e156870f07a631e1984a02e659844af2eda63cbca198e901cd",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/authored-review-50-v3",
+      "archive": "local/archive/2026-10-23/authored-review-50-v3",
+      "files": 55,
+      "bytes": 129376,
+      "tree_sha256": "c3c501cc8f08a566e2fef69d3fcc619c367a5a7cc7ab3147db450be4e7444717",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/authored-source-v1",
+      "archive": "local/archive/2026-10-23/authored-source-v1",
+      "files": 44,
+      "bytes": 245894,
+      "tree_sha256": "a693ca8d5c1bc141180803085555c8d77dcd43a8fab53057a76ffc93aa082a3c",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/authored-source-v2",
+      "archive": "local/archive/2026-10-23/authored-source-v2",
+      "files": 44,
+      "bytes": 248077,
+      "tree_sha256": "4127b0a54d816b317bc2a3886086aa9a96695c6754700a47f4dccc0398741ae4",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/neural-ns-s-pilot-v1",
+      "archive": "local/archive/2026-10-23/neural-ns-s-pilot-v1",
+      "files": 5,
+      "bytes": 11128995,
+      "tree_sha256": "9a256dd34d95087a0da472f6dd366d5a2af5f3df52cc5f1a239703c9e762d6fe",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/neural-ns-s-pilot-v2",
+      "archive": "local/archive/2026-10-23/neural-ns-s-pilot-v2",
+      "files": 54,
+      "bytes": 96528537,
+      "tree_sha256": "1daad25735a6dd75f31e1e28447c0a3e1e5903448cda538324246ff7c8b34df4",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/neural-ns-s-pilot-v3",
+      "archive": "local/archive/2026-10-23/neural-ns-s-pilot-v3",
+      "files": 41,
+      "bytes": 85333653,
+      "tree_sha256": "7195d54cdd73311b8e995f353cb642ef52a883ebaae83f677d62963e6c750401",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/neural-teacher-pilot-v1",
+      "archive": "local/archive/2026-10-23/neural-teacher-pilot-v1",
+      "files": 240,
+      "bytes": 21971131,
+      "tree_sha256": "0aa3829a3acc93ce2cc4f123d88b443dbc2ebcb6b9a8a2cc5927fb912865b94f",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/neural-resume-reference-v1",
+      "archive": "local/archive/2026-10-23/neural-resume-reference-v1",
+      "files": 3,
+      "bytes": 5566047,
+      "tree_sha256": "d79743ccfc62ee69c976358ac7b61f2a71465ab41cbaab20cea4bece2a1146ee",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/neural-resume-reference-v2",
+      "archive": "local/archive/2026-10-23/neural-resume-reference-v2",
+      "files": 3,
+      "bytes": 5566047,
+      "tree_sha256": "3fac63f9b23fc7d788f32659a3fc88964b6334f3b41db8232ea792b8087f7e58",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/neural-resume-reference-v3",
+      "archive": "local/archive/2026-10-23/neural-resume-reference-v3",
+      "files": 3,
+      "bytes": 5566194,
+      "tree_sha256": "d85e9adf3b75db5f436ee2388a465ff8f805e26a0544996d2ebcdb2ab39df3cc",
+      "compatibility_symlink": true
+    },
+    {
+      "original": "local/neural-resume-interrupted-v3",
+      "archive": "local/archive/2026-10-23/neural-resume-interrupted-v3",
+      "files": 5,
+      "bytes": 11129142,
+      "tree_sha256": "3f2f234720301219e405c0b66ba9dfd5384bae362da53b50858d1f100a38d130",
+      "compatibility_symlink": true
+    }
+  ],
+  "bytes_relocated": 1010918438,
+  "data_deleted": false,
+  "active_benchmark": "local/benchmark-coverage-v2-r2",
+  "historical_frozen_reservations_retained": "local/benchmark-candidate-v3",
+  "active_garden": "local/garden-engineering-v1",
+  "active_models": "local/neural-ns-s-pilot-v4",
+  "compatibility": "Relative symlinks retain historical report paths; new jobs must use new directories."
+}

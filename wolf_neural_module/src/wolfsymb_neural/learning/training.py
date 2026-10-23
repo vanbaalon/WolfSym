@@ -73,7 +73,8 @@ def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_s
         weights=model.initialize(seed);p={k:mx.array(v) for k,v in weights.items()}
         m={k:mx.zeros_like(v) for k,v in p.items()};v={k:mx.zeros_like(v) for k,v in p.items()}
         state={'configuration':config,'epoch':0,'position':0,'order':None,'step':0,
-               'best_validation':None,'unimproved':0,'history':[],'trained_catalogue':'v1'}
+               'best_validation':None,'unimproved':0,'history':[],
+               'trained_catalogue':description['identity'].get('catalogue','v1')}
         state['initial_validation']=metrics(p,data['validation'],mx)
     sample={k:z[:1] for k,z in data['validation'].items()}
     reference=model.forward({k:np.asarray(z) for k,z in p.items()},sample)

@@ -9,6 +9,15 @@ class StateCache:
     def __init__(self, budget, max_entries=8192):
         self.budget, self.max_entries = budget, max_entries
         self.snapshots, self.digests, self.operations, self.domains = {}, {}, {}, {}
+        self.proposals = {}
+
+    def subsets(self, node):
+        if node not in self.proposals:
+            result = subset_proposals(node, self.budget.max_subsets)
+            if len(self.proposals) >= self.max_entries:
+                self.proposals.clear()
+            self.proposals[node] = result
+        return self.proposals[node]
 
     def domain(self, expr, conditions):
         key=(expr,digest_json(conditions))
@@ -36,6 +45,12 @@ class StateCache:
         key = (target, action.operation, action.arguments)
         if key not in self.operations:
             value = kernel.transform(target, action.operation, action.arguments, self.budget.max_terms)
+            # Congruence: replacing every occurrence of an equal rational
+            # subtree preserves the surrounding expression. Cache only a
+            # successful, exactly checked transformation, never a failure.
+            if target != value and kernel.equivalent(target, value)["value"] is not True:
+                from ..errors import VerificationError
+                raise VerificationError('local transformation failed exact equality')
             if len(self.operations) >= self.max_entries:
                 self.operations.clear()
             self.operations[key] = value
@@ -99,7 +114,7 @@ def enumerate_actions(expr, *, budget=None, root_only=False, deadline=None, memo
             continue
         action('factor_content')
         if node.kind == 'add':
-            subsets, all_subsets = subset_proposals(node, budget.max_subsets)
+            subsets, all_subsets = memo.subsets(node)
             complete &= all_subsets
             for subset in subsets:
                 action('merge_terms', ActionArguments(subset=subset, inner_op='together'))

@@ -184,6 +184,8 @@ class Step:
 @dataclass
 class Statistics:
     states_expanded: int = 0
+    max_depth_expanded: int = 0
+    max_depth_reached: int = 0
     actions_attempted: int = 0
     states_checked: int = 0
     duplicate_states: int = 0

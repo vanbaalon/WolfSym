@@ -31,6 +31,7 @@ struct Snapshot {
 };
 struct NativeStats {
     long states_expanded=0, actions_attempted=0, states_checked=0, duplicate_states=0, operation_failures=0;
+    long max_depth_expanded=0, max_depth_reached=0;
     bool enumeration_complete=true, pruning=false;
     double elapsed_seconds=0, kernel_seconds=0, apply_call_seconds=0, checker_seconds=0, native_call_overrun_seconds=0;
     std::string budget_limit;
@@ -67,13 +68,15 @@ public:
     NativeResult mcts(const Expression&,const Limits&,const std::string&,const std::string&);
     std::pair<std::vector<NativeAction>,bool> enumerate(const Expression&,const Limits&,bool root_only=false);
     Expression apply(const Expression&,const NativeAction&,const Limits&);
-    NativeGraph graph(const Expression&,const Limits&,size_t max_nodes=64);
+    NativeGraph graph(const Expression&,const Limits&,size_t max_nodes=64,const std::string& policy="bfs");
     void clear();
     std::map<std::string, size_t> cache_info() const;
 private:
     ExpressionMap<std::shared_ptr<Snapshot>> snapshots_;
     ExpressionMap<bool> validated_;
     std::map<std::string,Expression> operations_;
+    struct Proposals { std::vector<NativeAction> actions; bool complete; };
+    std::map<std::string,Proposals> proposals_;
     size_t max_bytes_, bytes_=0, traversals_=0, digest_calls_=0, hits_=0;
     mutable std::recursive_mutex mutex_;
 };

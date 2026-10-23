@@ -47,6 +47,7 @@ def search(expr, *, goal=None, budget=None, **_):
                                                                   conditions=initial_conditions,deadline=deadline)
                     stats.enumeration_complete &= complete
                     stats.states_expanded += 1
+                    stats.max_depth_expanded=max(stats.max_depth_expanded,node['depth'])
                 children = [i for i in node["children"] if not states[i]["closed"]]
                 widen = max(1,int(math.sqrt(node["visits"]+1)))
                 if node["cursor"] < len(node["actions"]) and (not children or len(node["children"]) < widen):
@@ -85,6 +86,7 @@ def search(expr, *, goal=None, budget=None, **_):
                     cost=measure(child,goal,budget)
                     trace=node["trace"]+(Step(action,kernel.digest(child)),)
                     new=len(states); states.append(state(child,node["depth"]+1,trace,cost,check))
+                    stats.max_depth_reached=max(stats.max_depth_reached,node['depth']+1)
                     seen.add(child); node["children"].append(new); stats.states_checked+=1
                     if cost<states[best]["cost"]:
                         best=new

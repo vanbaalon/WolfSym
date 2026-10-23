@@ -11,7 +11,7 @@ nb::dict action_dict(const NativeAction& a) {
     d["inner_op"]=a.inner_op; d["coeff_op"]=a.coeff_op; return d;
 }
 void bind(nb::module_ m) {
-    m.def("version",[] { return "0.1.4"; });
+    m.def("version",[] { return "0.1.5"; });
     m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2"); d["action_version"]="rational-macros/2.1"; d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4"); d["native_inference"]=false; d["timing_version"]="algebra-boundary/1"; return d; });
     m.def("ping",[](nb::object object) { (void)nb::cast<Expression>(object); return object; });
     m.def("same_node",[](const Expression& a,const Expression& b) { return a==b; });
@@ -25,9 +25,9 @@ void bind(nb::module_ m) {
     nb::class_<Session>(m,"Session").def(nb::init<size_t>(),nb::arg("max_bytes")=256u<<20)
       .def("clear",&Session::clear,nb::call_guard<nb::gil_scoped_release>())
       .def("cache_info",&Session::cache_info,nb::call_guard<nb::gil_scoped_release>())
-      .def("graph",[](Session& session,const Expression& e,const Limits& b,size_t maximum) {
+      .def("graph",[](Session& session,const Expression& e,const Limits& b,size_t maximum,const std::string& policy) {
           NativeGraph graph;
-          { nb::gil_scoped_release release; graph=session.graph(e,b,maximum); }
+          { nb::gil_scoped_release release; graph=session.graph(e,b,maximum,policy); }
           nb::dict d; d["nodes"]=graph.nodes; d["complete"]=graph.complete;
           d["timing_dependent"]=graph.timing_dependent; d["stop_reason"]=graph.stop_reason;
           nb::list edges,attempts;
@@ -41,7 +41,7 @@ void bind(nb::module_ m) {
               item["output_nodes"]=attempt.output_nodes;
           }
           d["edges"]=edges; d["attempts"]=attempts; return d;
-      },nb::arg("expr"),nb::arg("budget"),nb::arg("max_nodes")=64)
+      },nb::arg("expr"),nb::arg("budget"),nb::arg("max_nodes")=64,nb::arg("policy")="bfs")
       .def("enumerate",[](Session& session,const Expression& e,const Limits& b) {
           std::pair<std::vector<NativeAction>,bool> result;
           { nb::gil_scoped_release release; result=session.enumerate(e,b); }
@@ -71,6 +71,7 @@ void bind(nb::module_ m) {
           out["trace"]=trace;
           auto& s=result.stats; nb::dict stats;
           stats["states_expanded"]=s.states_expanded; stats["actions_attempted"]=s.actions_attempted;
+          stats["max_depth_expanded"]=s.max_depth_expanded; stats["max_depth_reached"]=s.max_depth_reached;
           stats["states_checked"]=s.states_checked; stats["duplicate_states"]=s.duplicate_states;
           stats["operation_failures"]=s.operation_failures; stats["enumeration_complete"]=s.enumeration_complete;
           stats["pruning"]=s.pruning; stats["elapsed_seconds"]=s.elapsed_seconds;
