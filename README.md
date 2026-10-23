@@ -77,8 +77,7 @@ u + I
 | Multivariate series | `series_weighted`: truncation by weights, e.g. g² counted like 1/u |
 | Parallelism | `set_threads(n)` for FLINT's parallel kernels (default min(hardware, 4)); output identical for any thread count |
 
-Not yet: modular linear solving, code generation, the η-module, indexed
-tensors. The contract is `docs_external/semantics.md`;
+Guides: [user guide](docs_external/user_guide.md), [semantics](docs_external/semantics.md) (the contract), [benchmarks](docs_external/benchmarks.md), [search tools](docs_external/search_tools.md); runnable [examples](examples/). The contract is `docs_external/semantics.md`;
 design decisions are in `docs_external/adr/`.
 
 ## Performance

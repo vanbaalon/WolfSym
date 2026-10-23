@@ -1,0 +1,112 @@
+# WolfSymb user guide
+
+WolfSymb is an exact symbolic kernel for theoretical physics: C++20 on FLINT, used from Python (and from Mathematica through LibraryLink). This guide shows each capability with a short working example; the precise contract is in [semantics.md](semantics.md) and the measurements in [benchmarks.md](benchmarks.md).
+
+## Installation
+
+```sh
+brew install flint            # or build FLINT 3.6 with tools/build_flint.sh
+uv venv && uv pip install -e ".[test]"
+```
+
+## Expressions
+
+```python
+from wolfsymb import *
+x, y, u, g = symbols("x y u g")
+e = (x + y)**3 / (x - y)          # immutable, hash-consed; == is structural identity
+expand((x + y)**3)                # x^3 + 3*x^2*y + 3*x*y^2 + y^3
+together(1/(x + I) + 1/(x - I))   # 2*x/(x^2 + 1)   canonical over Q(i)
+factor(x**4 - 1)                  # (x - 1)*(x + 1)*(x^2 + 1)
+factor(x**2 + 1, gaussian=True)   # (x - I)*(x + I)
+factor(x**60 - 1, modulus=101)    # over F_101 (Mathematica's Modulus -> 101)
+add(*terms), mul(*factors)        # build large sums and products in one step
+```
+
+Numbers are exact (integers, rationals, Gaussian rationals); floats are rejected. The text syntax is [FacetIR](https://github.com/vanbaalon/facet-ir); Mathematica syntax works everywhere: `from_mathematica("D[x^3 Sin[x], x]")`, `to_mathematica(e)`, `set_syntax("mathematica")`.
+
+## Calculus
+
+```python
+diff(sin(x)*exp(x**2), x, 10)     # Leibniz and ODE recurrences: compact
+gradient(f, [x1, ..., xn])        # reverse mode: cost independent of n
+jacobian(fs, vars), hessian(f, vars)
+series(exp(sin(x)), x, 0, 1000)   # lazy series; FLINT fast path at high order
+series((1 + I/(2*u))**alpha, u, oo, 40)        # asymptotic, symbolic exponent
+series(gamma(u + a)/gamma(u), u, oo, 3)        # Stirling: u^a*(1 + ...)
+series(zeta(1 + eps), eps, 0, 3)               # Stieltjes constants
+series(exp(1/x) + x**alpha + sin(x), x, 0, 3)  # SeriesSum: one part per prefactor
+inverse_series(series(x*exp(x), x, 0, 50))     # Lambert W
+series_weighted(f, {g: Fraction(1, 2), u: 1}, 8, points={u: oo})   # g^2 counts like 1/u
+limit((sin(tan(x)) - tan(sin(x)))/x**7, x, 0)  # -1/30
+limit(I/x**2, x, 0)                             # DirectedInfinity(I)
+```
+
+## Linear systems
+
+```python
+s = solve_linear([x + y - 3, x - y - 1], [x, y])     # {x: 2, y: 1}
+s = solve_linear(eqs, unknowns)                       # numeric: Dixon / modular, exact
+s = solve_linear(eqs_with_g, unknowns)                # one parameter: interpolation
+s.free, s.rank, s.consistent, s.method
+solve_linear(eqs, unknowns, modulus=7)                # over F_7
+```
+
+## Commutative quotients (Zhukovsky variables)
+
+```python
+xp, xm = symbols("xp xm")
+R = quotient_ring([xp, xm], [g*xp**2 - (u + I/2)*xp + g, g*xm**2 - (u - I/2)*xm + g])
+R.reduce(xp + 1/xp)                  # (u + I/2)/g   canonical normal form
+R.inverse(xp + 2*xm), R.dimension    # 4
+R.branch(xp, u, leading=u/g, order=6)                        # large-u branch
+R.series((xp - 1/xp)*(xm - 1/xm), u, order=4, branches={xp: u/g, xm: u/g})   # certified
+quotient_ring(gens, rels, order="degrevlex", backend="msolve")   # large systems
+```
+
+## Noncommutative algebras
+
+```python
+W = weyl_algebra(); ad, a = W.gens
+(a + ad)**4                          # normal ordered
+V = virasoro_algebra(); L = V.L
+commutator(L(2), L(-2))              # 4*L(0) + c/2
+V.check_confluence(max_degree=3, label_range=3)   # Jacobi identity holds
+S = shift_algebra("u"); S.S * u * S.Si             # u + I
+A = algebra(["x", "y"], ["x*x = y"], complete=True)   # bounded Knuth-Bendix completion
+algebra(["S"], ore={"S": (u, I)}, coefficients=R)     # coefficients modulo a quotient ring
+```
+
+Built-in families: `weyl_algebra`, `lie_algebra`, `clifford_algebra`, `grassmann_algebra`, `q_commuting_algebra`, `q_oscillator`, `shift_algebra`, `differential_algebra`, `virasoro_algebra`.
+
+## Numerics and code generation
+
+```python
+evaluate(zeta(3), backend="arb", digits=50)        # certified ball arithmetic
+from wolfsymb.codegen import compile, generate_code
+f = compile([r1, r2], [x, y], jacobian=True)       # C, compiled and cached
+values, jac = f(points)                             # numpy (n, 2) -> (n, 2), (n, 2, 2)
+generate_code([r1], [x, y], target="cuda")          # CUDA kernel source
+```
+
+## Search and learning tools
+
+`simplify` (best-first search with a strategy hook), `leaf_count`, `digest`, `stats`, `merge_terms`, `collect`, `apart`, `evaluate_mod`, path tools and budgets — see [search_tools.md](search_tools.md).
+
+## Mathematica
+
+```wolfram
+Get["mathematica/WolfSymb.wl"]
+WSSeries[Exp[Sin[x]], {x, 0, 400}]          (* identical to Series, much faster *)
+WolfSymbRun[Together[1/(x + I) + 1/(x - I)]]
+```
+
+The bridge needs the `WolfSymbLink` library (`cmake --build build-rel --target wolfsymb_librarylink`).
+
+## SymPy and FORM
+
+`to_sympy(e)`, `from_sympy(s)`, `to_form(e)` (a FORM program), `from_form(text)`.
+
+## Errors and budgets
+
+Every error is a `WolfSymbError` subclass with a stable `.code` (`E_PARSE`, `E_DIVISION_BY_ZERO`, `E_UNSUPPORTED_DOMAIN`, ...). Long computations honour `with time_limit(seconds):` and `interrupt_all()`; `set_threads(n)` controls parallel kernels, and results are identical for every thread count.
