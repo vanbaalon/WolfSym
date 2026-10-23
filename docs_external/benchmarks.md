@@ -1,22 +1,95 @@
 # Benchmarks
 
-Status of the V1 benchmark suite (milestones M1 kernel, M2 series and derivatives, M3 algebras, M4 linear systems and code generation). The V1 targets are a median speedup over Mathematica of at least 10x, with no task more than 2x slower.
+The V1 targets are a median speedup over Mathematica of at least 10x, with no task more than 2x slower.
 
-**Result: median 12.6x over 40 tasks. Two tasks are slower than Mathematica, both within the 2x limit: `linear_param_30` at 0.9x and `gradient_reverse_200` at 0.7x.**
+**Result (fair harness, 2026-10-23): median 10.9x over the 34 like-for-like tasks, every checked output agreeing with Mathematica's. Five tasks are slower than Mathematica; one of them, `groebner_cyclic5` at 0.45x, misses the 2x limit.**
 
-By milestone, the median speedup is:
+By milestone (like-for-like tasks), the median speedup is:
 
-- kernel (M1): 4.6x;
-- series and derivatives (M2): 52.3x;
-- algebras (M3): 15.9x;
-- linear systems and code generation (M4): 1.7x.
+- kernel (M1, 9 tasks): 8.8x;
+- series and derivatives (M2, 13 tasks): 50.1x;
+- algebras (M3, 5 tasks): 4.3x;
+- linear systems and code generation (M4, 4 tasks): 1.5x;
+- η-functions against the QSCWeakCoupling2 prototype (3 tasks): 27.4x.
 
-Against the Python systems, the medians are:
+The slower tasks are `groebner_cyclic5` (0.45x), `gradient_reverse_200` (0.66x), `linear_param_30` (0.77x), `jacobian_100` (0.84x) and `factor_mod_101` (0.98x).
+
+## Fair harness (audit A7)
+
+`tests/benchmarks/harness.py` replaced the earlier best-of-three timings, which ran warm in one process and did not check outputs.
+
+- **Same protocol on both sides.** Five timed runs per task, with no untimed warm-up; the median is reported, with the minimum and maximum. WolfSymb runs every task in a fresh process. Mathematica clears its caches (`ClearSystemCache[]`) before every run. A task over 30 s runs once, and 300 s is the time limit.
+- **Every result is checked.** Both sides compute a fingerprint: free symbols are set to fixed rationals derived from their names, series are truncated, lists are weighted, and the value is taken to 30 digits. Modular tasks compare exact residues. The η tasks compare canonical forms in the η algebra, up to the documented constant zero mode of Σ. The fingerprints must agree; tasks whose outputs cannot be compared by value (Gröbner normalisation, floating-point arrays, hand-made noncommutative words) are marked "–".
+- **Metadata.** The git hash, versions, machine and thread count are stored. A report on WolfSymb results from another commit is refused unless `--allow-stale` is given.
+- **Medians.** The "like-for-like" median excludes tasks where Mathematica runs a different formulation: hand-written noncommutative rewriting, and the complex square root for a branch. It also excludes tasks where both sides take under 1 ms. The median over all 48 tasks is 10.2x.
+- **Machine.** Apple M5 Max (arm64), 18 cores, macOS; WolfSymb with FLINT 3.6 on 4 threads, Python 3.14; Mathematica 15.0.1.
+- **Reproduce:**
+  1. `python -m tests.benchmarks.harness wl` writes `harness.wl`; run it in a Wolfram kernel and export the association to `harness_mathematica.json`.
+  2. `python -m tests.benchmarks.harness run` times WolfSymb (`harness_wolfsymb.json`).
+  3. `python -m tests.benchmarks.harness report` prints the table below.
+- **Pitfalls found while building it.** In the first Mathematica run, the timing loop's `Module` local `t` captured the task symbol `t`. The Fateman polynomial (1 + x + y + z + t)^20, the weighted series, the minimal polynomials and the cyclic Gröbner bases were therefore computed on a list, in microseconds, and the fingerprints disagreed. The locals are now `$`-prefixed. `Series[Gamma[u + 1/2]/Gamma[u], {u, Infinity, 20}]` returns one term beyond the requested order, so that task adds `O[u, Infinity]^(41/2)`.
+
+| Task | WolfSymb median (min–max) | Mathematica median (min–max) | Speedup | Output | Formulation |
+|---|---:|---:|---:|:---:|:---:|
+| fateman_20 | 72.214 ms (68.627 ms–77.562 ms) | 1.83 s (1.83 s–1.84 s) | 25.3x | ✓ | same |
+| gaussian_power_200 | 10.377 ms (8.324 ms–11.457 ms) | 21.136 ms (19.959 ms–21.434 ms) | 2.0x | ✓ | same |
+| collect_product | 0.867 ms (0.824 ms–0.904 ms) | 8.298 ms (8.127 ms–8.434 ms) | 9.6x | ✓ | same |
+| together_50 | 6.356 ms (5.849 ms–7.121 ms) | 87.882 ms (85.844 ms–93.994 ms) | 13.8x | ✓ | same |
+| cancel_300 | 0.185 ms (0.152 ms–0.288 ms) | 1.620 ms (1.557 ms–1.750 ms) | 8.8x | ✓ | same |
+| gcd_trivariate | 0.621 ms (0.539 ms–0.998 ms) | 2.468 ms (2.200 ms–2.888 ms) | 4.0x | ✓ | same |
+| factor_trivariate | 0.453 ms (0.379 ms–0.593 ms) | 1.313 ms (1.217 ms–1.447 ms) | 2.9x | ✓ | same |
+| exp_sin_1000 | 45.518 ms (45.203 ms–47.380 ms) | 5.04 s (5.02 s–5.20 s) | 110.8x | ✓ | same |
+| nested_200 | 5.893 ms (5.574 ms–6.547 ms) | 214.992 ms (214.108 ms–223.249 ms) | 36.5x | ✓ | same |
+| rational_10000 | 4.003 ms (3.379 ms–4.463 ms) | 35.598 ms (33.908 ms–36.568 ms) | 8.9x | ✓ | same |
+| cancel_30 | 0.101 ms (0.092 ms–0.229 ms) | 21.761 ms (21.695 ms–22.472 ms) | 214.5x | ✓ | same |
+| alpha_power_40 | 1.547 ms (1.515 ms–1.644 ms) | 47.668 ms (46.901 ms–53.130 ms) | 30.8x | ✓ | same |
+| zhukovsky_explicit_40 | 0.131 ms (0.125 ms–0.183 ms) | 1.984 ms (1.965 ms–2.387 ms) | 15.2x | ✓ | same |
+| zhukovsky_branch_40 | 0.986 ms (0.869 ms–1.141 ms) | 20.42 s (20.30 s–20.68 s) | 20719.7x | ✓ | different |
+| gamma_eps_8 | 5.096 ms (4.968 ms–5.384 ms) | 255.121 ms (250.178 ms–261.612 ms) | 50.1x | ✓ | same |
+| weighted_g_u_16 | 0.234 ms (0.228 ms–0.347 ms) | 1.000 ms (0.905 ms–1.212 ms) | 4.3x | ✓ | same |
+| jacobian_100 | 0.724 ms (0.613 ms–0.762 ms) | 0.607 ms (0.588 ms–1.068 ms) | 0.8x | ✓ | same |
+| diff_10_nested | 0.226 ms (0.220 ms–0.261 ms) | 0.636 ms (0.629 ms–0.690 ms) | 2.8x | ✓ | same |
+| limit_tan_sin | 0.082 ms (0.073 ms–0.133 ms) | 7.500 ms (7.215 ms–11.674 ms) | 91.7x | ✓ | same |
+| limit_infinity | 0.054 ms (0.049 ms–0.155 ms) | 3.604 ms (3.387 ms–3.842 ms) | 67.1x | ✓ | same |
+| zhukovsky_reduce_20 | 4.412 ms (4.089 ms–4.684 ms) | 58.653 ms (58.401 ms–59.383 ms) | 13.3x | ✓ | same |
+| zhukovsky_basis | 0.055 ms (0.049 ms–0.123 ms) | 0.353 ms (0.309 ms–0.414 ms) | 6.4x | – | same |
+| momentum_reduce | 0.273 ms (0.261 ms–0.343 ms) | 3.030 ms (2.904 ms–3.268 ms) | 11.1x | ✓ | same |
+| groebner_cyclic4 | 0.230 ms (0.219 ms–0.436 ms) | 0.345 ms (0.284 ms–0.401 ms) | 1.5x | – | same |
+| minimal_polynomial_8 | 0.177 ms (0.168 ms–0.358 ms) | 0.427 ms (0.411 ms–0.597 ms) | 2.4x | ✓ | same |
+| weyl_power_30 | 44.893 ms (44.703 ms–46.582 ms) | 300.00 s (300.00 s–300.00 s) | 6682.6x | – | different |
+| su2_pbw_6 | 0.310 ms (0.300 ms–0.349 ms) | 2.53 s (2.50 s–2.56 s) | 8168.6x | – | different |
+| virasoro_products_6 | 13.035 ms (11.818 ms–13.568 ms) | 34.60 s (34.60 s–34.60 s) | 2654.6x | – | different |
+| clifford_4d_10 | 0.007 ms (0.007 ms–0.030 ms) | 0.117 ms (0.111 ms–0.187 ms) | 15.8x | – | different |
+| shift_power_12 | 1.297 ms (1.229 ms–1.387 ms) | 12.216 ms (11.752 ms–13.325 ms) | 9.4x | – | different |
+| linear_dense_300 | 37.918 ms (35.813 ms–42.547 ms) | 48.070 ms (46.777 ms–51.281 ms) | 1.3x | ✓ | same |
+| linear_sparse_2000 | 1.15 s (1.13 s–1.20 s) | 1.97 s (1.90 s–2.05 s) | 1.7x | ✓ | same |
+| linear_param_30 | 10.676 ms (10.191 ms–11.440 ms) | 8.200 ms (8.071 ms–15.169 ms) | 0.8x | ✓ | same |
+| compiled_eval_1e6 | 1.515 ms (1.462 ms–2.406 ms) | 16.329 ms (16.097 ms–18.484 ms) | 10.8x | – | same |
+| gradient_reverse_200 | 1.691 ms (1.407 ms–1.766 ms) | 1.110 ms (1.065 ms–1.452 ms) | 0.7x | ✓ | same |
+| gaussian_factor | 0.302 ms (0.284 ms–0.540 ms) | 0.898 ms (0.845 ms–0.976 ms) | 3.0x | ✓ | same |
+| factor_mod_101 | 0.248 ms (0.220 ms–0.359 ms) | 0.242 ms (0.232 ms–0.328 ms) | 1.0x | ✓ | same |
+| inverse_series_200 | 19.153 ms (18.223 ms–21.658 ms) | 38.10 s (38.10 s–38.10 s) | 1989.1x | ✓ | same |
+| stirling_ratio_20 | 1.469 ms (1.252 ms–1.534 ms) | 126.451 ms (118.447 ms–131.095 ms) | 86.1x | ✓ | same |
+| weyl_modes_3x10 | 108.085 ms (101.516 ms–123.850 ms) | 300.49 s (300.49 s–300.49 s) | 2780.2x | – | different |
+| cancel_3000 | 1.491 ms (1.440 ms–1.718 ms) | 23.518 ms (22.933 ms–24.982 ms) | 15.8x | ✓ | same |
+| factor_mod_101_x600 | 4.718 ms (4.697 ms–5.039 ms) | 8.975 ms (8.873 ms–11.306 ms) | 1.9x | ✓ | same |
+| jacobian_300 | 2.311 ms (2.173 ms–4.088 ms) | 2.980 ms (2.932 ms–3.312 ms) | 1.3x | ✓ | same |
+| groebner_cyclic5 | 13.142 ms (12.565 ms–17.669 ms) | 5.896 ms (5.477 ms–6.098 ms) | 0.4x | – | same |
+| minimal_polynomial_16 | 0.558 ms (0.534 ms–0.758 ms) | 1.037 ms (0.948 ms–1.180 ms) | 1.9x | ✓ | same |
+| eta_stuffle_1234_12345 | 0.754 ms (0.732 ms–1.218 ms) | 50.769 ms (48.971 ms–51.808 ms) | 67.3x | ✓ | same |
+| eta_sigma_u3 | 38.475 ms (36.612 ms–41.624 ms) | 53.199 ms (52.672 ms–409.437 ms) | 1.4x | ✓ | same |
+| eta_shift_3i | 46.369 ms (42.905 ms–671.308 ms) | 1.27 s (1.23 s–1.27 s) | 27.4x | ✓ | same |
+
+## Earlier suite (best of three, warm; superseded)
+
+The tables below come from `tests/benchmarks/suite.py`: best of three runs in one process, without output checks. They reported a median of 12.6x over 40 tasks. They are kept for the comparison with SymPy and SymEngine, which the harness does not run yet.
+
+Against the Python systems, the medians were:
 
 - SymPy: 508x over the 25 tasks it runs;
 - SymEngine: 4.3x over the 9 tasks it supports, with the closest at 1.5x.
 
-## Method
+### Method
 
 - Tasks follow the families of V1 §7:
   - polynomial expansion and rational functions;
@@ -38,7 +111,7 @@ Against the Python systems, the medians are:
   3. `python -m tests.benchmarks.suite python sympy symengine` times the Python systems.
   4. `python -m tests.benchmarks.suite report` prints the table.
 
-## Results
+### Results
 
 A dash means the system has no equivalent operation.
 
@@ -85,7 +158,7 @@ A dash means the system has no equivalent operation.
 | M2 | stirling_ratio_20 | 1.140 ms | 90.034 ms | 79.0x | – | – |
 | M3 | weyl_modes_3x10 | 93.402 ms | > 300 s (time limit) | > 3218.0x | – | – |
 
-Median speedup over Mathematica, 40 tasks: **12.6x** (gate: >= 10x; passed).
+Median speedup over Mathematica, 40 tasks: 12.6x (superseded by the fair harness above).
 
 ## Harmonic polylogarithms: WolfSymb against HPL 2.0
 

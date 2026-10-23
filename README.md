@@ -83,38 +83,41 @@ design decisions are in `docs_external/adr/`.
 
 ## Performance
 
-Measured against Mathematica 15 on the V1 benchmark suite of 40 tasks (Apple M5 Max, best of three runs, timings from Python):
+Measured against Mathematica 15 with the fair benchmark harness: five cold runs per task, WolfSymb in a fresh process per task, Mathematica caches cleared per run, and every output checked against Mathematica's (Apple M5 Max, medians):
 
-- **Median speedup: 12.6x.**
-- Two tasks are slower than Mathematica, both within the V1 limit of 2x: `linear_param_30` at 0.9x and `gradient_reverse_200` at 0.7x.
+- **Median speedup: 10.9x** over the 34 like-for-like tasks, with no output disagreements.
 - By milestone, the median speedup is:
-  - kernel: 4.6x;
-  - series and derivatives: 52.3x;
-  - algebras: 15.9x;
-  - linear systems and code generation: 1.7x.
-- Against the Python systems, the median speedup is 508x over SymPy (25 tasks) and 4.3x over SymEngine (9 tasks).
+  - kernel: 8.8x;
+  - series and derivatives: 50.1x;
+  - algebras: 4.3x;
+  - linear systems and code generation: 1.5x;
+  - η-functions against the Mathematica prototype: 27.4x.
+- Five tasks are slower than Mathematica: `groebner_cyclic5` at 0.45x (outside the V1 limit of 2x), `gradient_reverse_200` at 0.66x, `linear_param_30` at 0.77x, `jacobian_100` at 0.84x and `factor_mod_101` at 0.98x.
 
 | Task | WolfSymb | Mathematica 15 | Speedup |
 |---|---:|---:|---:|
-| Fateman benchmark (f·(f+1), f = (1+x+y+z+t)^20) | 55.9 ms | 1.57 s | 28x |
-| together of 50 rational functions | 5.30 ms | 82.3 ms | 16x |
-| Series of exp(sin x) to order 1000 | 34.2 ms | 4.97 s | 145x |
-| Series of (sin tan x − tan sin x)/x^7 to order 30 | 0.08 ms | 21.6 ms | 262x |
-| (1 + i/2u)^α at u → ∞, 40 terms | 1.14 ms | 43.7 ms | 38x |
-| Γ(1+ε)Γ(1−ε)²/Γ(1−2ε) to ε^8 | 4.51 ms | 248.1 ms | 55x |
-| Inverse series (Lambert W) to order 200 | 14.5 ms | 38.31 s | 2,651x |
-| Limit of (sin tan x − tan sin x)/x^7 | 0.08 ms | 7.25 ms | 94x |
-| Zhukovsky: reduce (x⁺ + x⁻)^20 modulo the relations | 3.74 ms | 59.3 ms | 16x |
-| Zhukovsky branch at large u, 40 terms | 0.75 ms | 17.61 s | 23,462x |
-| Oscillator normal ordering of (a + a†)^30 | 39.6 ms | > 300 s | > 7,570x |
-| PBW form of (e + f + h)^6 in U(sl₂) | 0.26 ms | 4.43 s | 16,965x |
-| Virasoro mode products, (L₋₂+L₋₁+L₁+L₂)^6 | 10.8 ms | 34.43 s | 3,185x |
-| Sparse linear system, 2000 unknowns | 0.93 s | 1.86 s | 2.0x |
-| Dense linear system, 300 unknowns | 32.5 ms | 46.3 ms | 1.4x |
-| Jacobian of 100 residuals in 100 unknowns | 0.52 ms | 0.59 ms | 1.1x |
-| Gradient of one expression in 200 variables | 1.20 ms | 0.88 ms | 0.7x |
+| Fateman benchmark (f·(f+1), f = (1+x+y+z+t)^20) | 72.2 ms | 1.83 s | 25x |
+| together of 50 rational functions | 6.36 ms | 87.9 ms | 14x |
+| Series of exp(sin x) to order 1000 | 45.5 ms | 5.04 s | 111x |
+| Series of (sin tan x − tan sin x)/x^7 to order 30 | 0.10 ms | 21.8 ms | 214x |
+| (1 + i/2u)^α at u → ∞, 40 terms | 1.55 ms | 47.7 ms | 31x |
+| Γ(1+ε)Γ(1−ε)²/Γ(1−2ε) to ε^8 | 5.10 ms | 255.1 ms | 50x |
+| Inverse series (Lambert W) to order 200 | 19.2 ms | 38.10 s | 1,989x |
+| Limit of (sin tan x − tan sin x)/x^7 | 0.08 ms | 7.50 ms | 92x |
+| Zhukovsky: reduce (x⁺ + x⁻)^20 modulo the relations | 4.41 ms | 58.7 ms | 13x |
+| Zhukovsky branch at large u, 40 terms | 0.99 ms | 20.42 s | 20,720x |
+| Oscillator normal ordering of (a + a†)^30 | 44.9 ms | > 300 s | > 6,680x |
+| PBW form of (e + f + h)^6 in U(sl₂) | 0.31 ms | 2.53 s | 8,169x |
+| Virasoro mode products, (L₋₂+L₋₁+L₁+L₂)^6 | 13.0 ms | 34.60 s | 2,655x |
+| η stuffle product of words of depth 4 and 5 | 0.75 ms | 50.8 ms | 67x |
+| η shift by 3i | 46.4 ms | 1.27 s | 27x |
+| Sparse linear system, 2000 unknowns | 1.15 s | 1.97 s | 1.7x |
+| Dense linear system, 300 unknowns | 37.9 ms | 48.1 ms | 1.3x |
+| Jacobian of 100 residuals in 100 unknowns | 0.72 ms | 0.61 ms | 0.8x |
+| Gradient of one expression in 200 variables | 1.69 ms | 1.11 ms | 0.7x |
+| Gröbner basis of cyclic-5 | 13.1 ms | 5.90 ms | 0.4x |
 
-The very large ratios are algorithmic: lazy series against Mathematica's `Series`, the explicit root against Mathematica's complex square-root series, and native rewriting against pattern rules (Mathematica has no built-in noncommutative algebra). The full table, including the tasks where the margin is small, and the method are in [docs_external/benchmarks.md](docs_external/benchmarks.md).
+The very large ratios are algorithmic: lazy series against Mathematica's `Series`, the explicit root against Mathematica's complex square-root series, and native rewriting against pattern rules (Mathematica has no built-in noncommutative algebra, so those tasks are excluded from the like-for-like median). The full table, the protocol and the earlier SymPy and SymEngine comparison are in [docs_external/benchmarks.md](docs_external/benchmarks.md).
 
 ## Documentation
 
