@@ -1313,8 +1313,9 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
         EtaWord w = eta_indices(e, 1);
         for (size_t i = 1; i < cn.args.size(); ++i)
             if (depends(cn.args[i])) throw UnsupportedDomainError("series: eta indices must be constants");
-        if (w[0] == 1) {
-            // A divergent word: polynomial in eta_1(a) = I polygamma(0, -I a) with convergent words.
+        // A divergent word: polynomial in eta_1(a) = I polygamma(0, -I a) with convergent words
+        // (used at infinity and at regular points; at a pole the shift relation comes first).
+        auto divergent = [&]() {
             auto parts = eta_regularize(w);
             Expr e1 = mul(imaginary_unit(ctx), call(ctx->builtin(Builtin::PolyGamma),
                                                     {ctx->zero(), mul(neg(imaginary_unit(ctx)), cn.args[0])}, ctx));
@@ -1323,23 +1324,25 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                 for (auto& [y, v] : parts[k])
                     terms.push_back(mul(ctx, {number(ctx, v), pow_si(e1, (long)k), eta_call(cn.args[0], y)}));
             return build(add(ctx, terms));
-        }
+        };
         NodeP a = build(cn.args[0]);
         Context* c = ctx;
         if (infinite(a)) {
+            if (w[0] == 1) return divergent();
             NodeP inv = inverse(a);
-            eta_asymptotic(w, 1);  // rejects divergent words up front
+            eta_asymptotic(w, 1);
             return compose(inv, [c, w](long k) { return number(c, eta_asymptotic(w, k + 1)[k]); });
         }
         Expr a0 = r.to_expr(regular_constant(a, "eta"));
         if (is_number(a0) && fmpq_is_zero(num_of(a0).re()) && fmpz_is_one(fmpq_denref(num_of(a0).im())) &&
             fmpz_sgn(fmpq_numref(num_of(a0).im())) <= 0) {
-            // eta_w(a) = Z_w eta_w(a + i) + Z_w' a^(-|s_k|) eta_{w'}(a + i)
+            // eta_w(a) = Z_w eta_w(a + i) + Z_w' a^(-|s_k|) eta_{w'}(a + i), also for divergent words
             Expr ai = add(cn.args[0], imaginary_unit(ctx));
             EtaWord wp(w.begin(), w.end() - 1);
             return build(add(mul(integer(ctx, eta_twist(w)), eta_call(ai, w)),
                              mul(integer(ctx, eta_twist(wp)), mul(pow_si(cn.args[0], -eta_index(w.back())), eta_call(ai, wp)))));
         }
+        if (w[0] == 1) return divergent();
         return compose(a, [c, w, a0](long k) { return eta_taylor_coeff(c, w, a0, k); });
     }
     if (h->name == "hpl" && h->arity < 0 && !h->is_derivative()) {
