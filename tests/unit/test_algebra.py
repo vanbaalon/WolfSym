@@ -184,3 +184,22 @@ def test_external_groebner_backends():
         assert ws.quotient_ring([x, y], rels, backend="singular").basis == ws.quotient_ring([x, y], rels).basis
     with pytest.raises(ValueError):
         ws.quotient_ring([x], [x**2 + ws.I], backend="msolve")
+
+
+def test_newton_puiseux_branches():
+    x, u = ws.symbols("x u")
+    R = ws.quotient_ring([x], [x**3 - u * x - 1])
+    up = R.branch(x, u, leading=ws.sqrt(u), order=3)
+    dn = R.branch(x, u, leading=-1 / u, order=4)
+    for b in (up, dn):  # each branch satisfies the relation to the computed order
+        val = ws.series(ws.substitute(x**3 - u * x - 1, {x: b.truncate()}), u, ws.oo, 1)
+        assert all(c == 0 for _, c in val.terms())
+    # A double root at leading order that splits: more leading terms choose the branch.
+    R2 = ws.quotient_ring([x], [ws.expand((x - u) ** 2 - u - 1)])
+    with pytest.raises(UnsupportedDomainError):
+        R2.branch(x, u, leading=u, order=1)
+    b = R2.branch(x, u, leading=u + ws.sqrt(u), order=1)
+    assert b.coefficient(ws.rational(1, 2)) == ws.rational(1, 2)
+    R3 = ws.quotient_ring([x], [ws.expand((x - u) ** 3) - 1 / u])
+    b3 = R3.branch(x, u, leading=u + u ** ws.rational(-1, 3), order=2)
+    assert b3.coefficient(-1) == 1

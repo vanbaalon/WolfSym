@@ -906,17 +906,80 @@ SeriesResult QuotientRing::branch(const Expr& gen, const Expr& var, const Expr& 
         }
     }
     Expr dF = diff(F, t, 1);
-    // Newton iteration on truncated series; converges quadratically to the
-    // branch selected by the leading term when it is a simple root.
-    Expr x = leading;
-    for (int it = 0; it < 64; ++it) {
+    // Newton-Puiseux: refine the approximation L until the remaining root is
+    // simple, then finish with Newton. With G(d) = F(L + d) = sum g_k d^k,
+    // the next correction c * t^gamma comes from the lower convex hull of
+    // the points (k, ord g_k); when the active edge runs from k = 0 to k = 1
+    // the root is simple.
+    Expr tpow_unit = at_infinity ? pow(var, ctx->minus_one()) : (is_zero(point) ? var : sub(var, point));
+    auto tpower = [&](const Num& g) { return pow(tpow_unit, number(ctx, g)); };
+    struct Lead {
+        Num ord;
+        Expr coeff;
+    };
+    auto leading_term = [&](const Expr& e) -> std::optional<Lead> {
+        if (together(e) == ctx->zero()) return std::nullopt;
+        SeriesResult sr = series_terms(e, var, point, at_infinity, 1);
+        if (!is_one(sr.prefactor)) throw UnsupportedDomainError("branch: non-analytic coefficient");
+        long v = sr.valuation();
+        return Lead{Num(v, (unsigned long)sr.den), sr.coeffs[v - sr.start]};
+    };
+    Expr L = leading;
+    Num last_ord = leading_term(L) ? leading_term(L)->ord : Num(0);
+    Expr d = fresh_symbol(ctx, "wsDelta", {F, L, var});
+    for (int step = 0; step < 40; ++step) {
         check_deadline();
-        Expr step = sub(x, div(substitute(F, ExprMap<Expr>{{t, x}}), substitute(dF, ExprMap<Expr>{{t, x}})));
-        Expr next = wolfsymb::series(step, var, point, at_infinity, order).truncate();
-        if (next == x) return wolfsymb::series(x, var, point, at_infinity, order);
-        x = next;
+        Expr G = expand(substitute(F, ExprMap<Expr>{{t, add(L, d)}}));
+        long deg = degree(G, d);
+        std::vector<std::optional<Lead>> g(deg + 1);
+        for (long k = 0; k <= deg; ++k) g[k] = leading_term(k == 0 ? substitute(G, ExprMap<Expr>{{d, ctx->zero()}}) : coeff(G, pow_si(d, k)));
+        if (!g[0]) return wolfsymb::series(L, var, point, at_infinity, order);  // L is an exact root
+        // Lower convex hull from k = 0: the edge leaving (0, ord g_0) with the
+        // smallest slope gives the dominant correction; its exponent must
+        // exceed the last term's.
+        long k1 = 0, k2 = -1;
+        Num best_gamma(0);
+        for (long k = 1; k <= deg; ++k) {
+            if (!g[k]) continue;
+            Num gamma = (g[0]->ord - g[k]->ord) / Num(k);  // d ~ t^gamma balances g_0 and g_k d^k
+            if (k2 < 0 || gamma.compare(best_gamma) > 0 || (gamma == best_gamma && k > k2)) {
+                best_gamma = gamma;
+                k2 = k;
+            }
+        }
+        if (k2 < 0) throw UnsupportedDomainError("branch: the polynomial does not determine the branch");
+        if (best_gamma.compare(last_ord) <= 0)
+            throw UnsupportedDomainError("branch: the leading term is not the start of a root");
+        if (k2 == 1) {
+            // Simple: Newton converges quadratically from L.
+            Expr x = L;
+            for (int it = 0; it < 64; ++it) {
+                check_deadline();
+                Expr st = sub(x, div(substitute(F, ExprMap<Expr>{{t, x}}), substitute(dF, ExprMap<Expr>{{t, x}})));
+                Expr next = wolfsymb::series(st, var, point, at_infinity, order).truncate();
+                if (next == x) return wolfsymb::series(x, var, point, at_infinity, order);
+                x = next;
+            }
+            throw UnsupportedDomainError("branch: Newton iteration did not converge");
+        }
+        // Edge polynomial sum over points on the edge a_k c^k (k from 0 to k2).
+        std::vector<Expr> a(k2 + 1, ctx->zero());
+        for (long k = 0; k <= k2; ++k)
+            if (g[k] && g[k]->ord == g[0]->ord - best_gamma * Num(k)) a[k] = g[k]->coeff;
+        // The correction coefficient must be determined uniquely: a single
+        // root of multiplicity k2 (a_{k2} (c - r)^{k2}).
+        Expr r = neg(div(a[k2 - 1], mul(integer(ctx, k2), a[k2])));
+        Expr check = ctx->zero();
+        std::vector<Expr> terms;
+        for (long k = 0; k <= k2; ++k) terms.push_back(mul(a[k], pow_si(r, k)));
+        if (together(add(ctx, terms)) != ctx->zero())
+            throw UnsupportedDomainError(
+                "branch: several roots continue this leading term; give more leading terms to choose one");
+        (void)check;
+        L = add(L, mul(r, tpower(best_gamma)));
+        last_ord = best_gamma;
     }
-    throw UnsupportedDomainError("branch: Newton iteration did not converge (is the leading term a simple root?)");
+    throw UnsupportedDomainError("branch: Newton-Puiseux did not terminate");
 }
 
 SeriesResult QuotientRing::series(const Expr& e, const Expr& var, const Expr& point, bool at_infinity,
