@@ -292,3 +292,15 @@ def test_twisted_values_and_syntax():
     assert str(ws.mzv(-1)) == "mzv(-1)" and p("mzv(-1)") == ws.mzv(-1) and ws.zeta(-1) != ws.mzv(-1)
     assert ws.to_mathematica(ws.mzv(-1)) == "MZV[-1]" and ws.from_mathematica("MZV[-1]") == ws.mzv(-1)
     assert ws.diff(eta(u, -2, 1), u) == -2 * eta(u, -3, 1) - eta(u, -2, 2)
+
+
+def test_native_element_handle():
+    # audit A6: EtaElement keeps the native representation across operations
+    a, b = E.element(eta(u, 2, 1)), E.element(eta(u, 3))
+    p = a * b
+    assert p == E.canonical(eta(u, 2, 1) * eta(u, 3))
+    assert (p + 1 - p) == 1 and len(p) == 3
+    assert (a**2).to_expr() == E.canonical(eta(u, 2, 1) ** 2)
+    assert p.shift(I).to_expr() == E.shift(p.to_expr(), I)
+    assert p.diff().to_expr() == E.diff(p.to_expr())
+    assert E.Sigma(a * u**2).to_expr() == E.Sigma(eta(u, 2, 1) * u**2)

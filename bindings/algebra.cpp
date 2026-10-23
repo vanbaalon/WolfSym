@@ -18,6 +18,7 @@
 #include "linear/solve.hpp"
 #include "codegen/codegen.hpp"
 #include "eta/eta.hpp"
+#include "io/lower.hpp"
 #include "mzv/reduce.hpp"
 #include "numeric/relation.hpp"
 #include "numeric/zero_test.hpp"
@@ -99,6 +100,14 @@ nb::dict report_to_python(const NCAlgebra& A, const ConfluenceReport& r) {
 }
 
 }  // namespace
+
+// A native eta element (audit A6): owns the canonical representation and its algebra,
+// so chains of products, shifts, derivatives and sums never round-trip through Expr.
+struct EtaElem {
+    nb::object owner;            // keeps the Python EtaAlgebra alive
+    const EtaAlgebra* A = nullptr;
+    EtaAlgebra::Element f;
+};
 
 void bind_algebra(nb::module_& m) {
     // ---------------------------------------------------------------- quotient rings
@@ -390,6 +399,100 @@ void bind_algebra(nb::module_& m) {
             }
             return out;
         });
+    // Operand conversion: another element of the same algebra, or an expression / number.
+    auto eta_operand = [](const EtaElem& self, nb::handle o) -> EtaAlgebra::Element {
+        if (nb::isinstance<EtaElem>(o)) {
+            const EtaElem& b = nb::cast<const EtaElem&>(o);
+            if (b.A != self.A) throw UnsupportedDomainError("eta: elements of different algebras");
+            return b.f;
+        }
+        std::optional<Expr> se = scalar_of(o, self.A->ctx());
+        if (!se) throw nb::type_error("eta: cannot combine an EtaElement with this object");
+        Expr e = *se;
+        nb::gil_scoped_release release;
+        InterruptScope interruptible;
+        return self.A->from_expr(e);
+    };
+    auto wrap = [](const EtaElem& like, EtaAlgebra::Element f) { return EtaElem{like.owner, like.A, std::move(f)}; };
+    nb::class_<EtaElem>(m, "EtaElement")
+        .def("to_expr", [](const EtaElem& a) { return a.A->to_expr(a.f); })
+        .def("__repr__", [](const EtaElem& a) { return print_text(a.A->to_expr(a.f), wolfsymb_display_mode() ? "mathematica" : "surface"); })
+        .def("__len__", [](const EtaElem& a) { return a.f.size(); })
+        .def("__bool__", [](const EtaElem& a) { return !a.f.empty(); })
+        .def("__add__", [=](const EtaElem& a, nb::handle b) {
+            auto g = eta_operand(a, b);
+            nb::gil_scoped_release r;
+            return wrap(a, a.A->add(a.f, g));
+        })
+        .def("__radd__", [=](const EtaElem& a, nb::handle b) {
+            auto g = eta_operand(a, b);
+            nb::gil_scoped_release r;
+            return wrap(a, a.A->add(g, a.f));
+        })
+        .def("__sub__", [=](const EtaElem& a, nb::handle b) {
+            auto g = eta_operand(a, b);
+            nb::gil_scoped_release r;
+            return wrap(a, a.A->add(a.f, a.A->scale(PF::constant(a.A->ctx()->minus_one()), g)));
+        })
+        .def("__rsub__", [=](const EtaElem& a, nb::handle b) {
+            auto g = eta_operand(a, b);
+            nb::gil_scoped_release r;
+            return wrap(a, a.A->add(g, a.A->scale(PF::constant(a.A->ctx()->minus_one()), a.f)));
+        })
+        .def("__neg__", [=](const EtaElem& a) { return wrap(a, a.A->scale(PF::constant(a.A->ctx()->minus_one()), a.f)); })
+        .def("__mul__", [=](const EtaElem& a, nb::handle b) {
+            auto g = eta_operand(a, b);
+            nb::gil_scoped_release r;
+            InterruptScope interruptible;
+            return wrap(a, a.A->mul(a.f, g));
+        })
+        .def("__rmul__", [=](const EtaElem& a, nb::handle b) {
+            auto g = eta_operand(a, b);
+            nb::gil_scoped_release r;
+            InterruptScope interruptible;
+            return wrap(a, a.A->mul(g, a.f));
+        })
+        .def("__pow__", [=](const EtaElem& a, long k) {
+            if (k < 0) throw UnsupportedDomainError("eta: only nonnegative powers");
+            nb::gil_scoped_release r;
+            InterruptScope interruptible;
+            EtaAlgebra::Element acc = a.A->scalar(PF::constant(a.A->ctx()->one())), base = a.f;
+            while (k > 0) {
+                if (k & 1) acc = a.A->mul(acc, base);
+                k >>= 1;
+                if (k) base = a.A->mul(base, base);
+            }
+            return wrap(a, std::move(acc));
+        })
+        .def("__eq__", [=](const EtaElem& a, nb::handle b) {
+            auto g = eta_operand(a, b);
+            return a.A->add(a.f, a.A->scale(PF::constant(a.A->ctx()->minus_one()), g)).empty();
+        })
+        .def("shift", [=](const EtaElem& a, const Expr& d) {
+            nb::gil_scoped_release r;
+            InterruptScope interruptible;
+            return wrap(a, a.A->shift(a.f, d));
+        })
+        .def("diff", [=](const EtaElem& a) {
+            nb::gil_scoped_release r;
+            InterruptScope interruptible;
+            return wrap(a, a.A->diff(a.f));
+        })
+        .def("sigma", [=](const EtaElem& a) {
+            nb::gil_scoped_release r;
+            InterruptScope interruptible;
+            return wrap(a, a.A->sigma(a.f));
+        });
+    m.def("eta_element", [](nb::object algebra, const Expr& e) {
+        const EtaAlgebra& E = nb::cast<const EtaAlgebra&>(algebra);
+        EtaAlgebra::Element f;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            f = E.from_expr(e);
+        }
+        return EtaElem{algebra, &E, std::move(f)};
+    });
     m.def("eta_stuffle", [](const std::vector<int>& a, const std::vector<int>& b) { return stuffle(a, b); });
     m.def("eta_asymptotic", [](const std::vector<int>& w, long count, Context* ctx) {
         std::vector<Num> c;

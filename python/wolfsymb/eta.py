@@ -79,6 +79,13 @@ class EtaAlgebra:
         self.conventions = dict(CONVENTIONS[convention])
         self._core = _core.EtaAlgebra(u)
 
+    def element(self, f):
+        """The native element of f (EtaElement): products, sums, shifts, derivatives and Sigma
+        on it stay in the native representation; ``to_expr()`` converts back on request."""
+        if isinstance(f, _core.EtaElement):
+            return f
+        return _core.eta_element(self._core, self._e(f))
+
     def eta(self, *s):
         """eta(*s)(arg): the eta function with indices s at arg."""
         return lambda arg: eta(arg, *s)
@@ -87,23 +94,34 @@ class EtaAlgebra:
         return f if isinstance(f, Expr) else _core.number(f, self.u.context)
 
     def canonical(self, f) -> Expr:
+        if isinstance(f, _core.EtaElement):
+            return f
         return self._core.canonical(self._e(f))
 
     def shift(self, f, delta) -> Expr:
         """F(u + delta) in canonical form (delta a Gaussian rational)."""
+        if isinstance(f, _core.EtaElement):
+            return f.shift(self._e(delta))
         return self._core.shift(self._e(f), self._e(delta))
 
     def product(self, f, g) -> Expr:
+        if isinstance(f, _core.EtaElement):
+            return f * g
         return self._core.product(self._e(f), self._e(g))
 
     def diff(self, f) -> Expr:
+        if isinstance(f, _core.EtaElement):
+            return f.diff()
         return self._core.diff(self._e(f))
 
     def Sigma(self, f) -> Expr:
         """Σ[F] under the algebra's convention: Σ[F](u + I) - Σ[F](u) = F(u) for
         "QSCWeakCoupling", Σ[F](u) - Σ[F](u + I) = F(u) for "C1"; the purely
         rational part of the result has no constant term at u = oo."""
-        s = self._core.sigma(self._e(f))
+        if isinstance(f, _core.EtaElement):
+            s = f.sigma()
+        else:
+            s = self._core.sigma(self._e(f))
         return s if self.convention == "C1" else -s
 
     sigma = Sigma
