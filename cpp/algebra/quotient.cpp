@@ -700,9 +700,21 @@ Expr QuotientRing::reduce(const Expr& e) const {
         auto [r2, d2] = normal_form(w, w.s().reduce(num * inv.n), L.G);
         return w.to_expr(w.conv().canonicalize(RF{r2, w.s().reduce(d2 * inv.d * den_par)}));
     }
-    if (elimination_) return w.to_expr(w.conv().canonicalize(RF{num, w.s().reduce(den_par * rd)}));
-    throw UnsupportedDomainError(
-        "quotient ring: denominators in the generators need a zero-dimensional or elimination-type quotient");
+    // Other quotients: reduced numerator over reduced denominator, with
+    // common factors cancelled. Not canonical in general (equality is decided
+    // by is_zero on the difference, through the numerator).
+    return w.to_expr(w.conv().canonicalize(RF{num, w.s().reduce(den_par * rd)}));
+}
+
+bool QuotientRing::is_zero(const Expr& e) const {
+    if (trivial_) return true;
+    Expr r = reduce(e);
+    if (is_zero_expr(r)) return true;
+    if (dimension()) return false;  // canonical: nonzero normal form
+    // a / b = 0 in the ring of fractions exactly when a lies in the ideal
+    // (b is not a zero divisor).
+    Expr num = fraction(together(r)).first;
+    return is_zero_expr(reduce(num));
 }
 
 Expr QuotientRing::inverse(const Expr& e) const { return reduce(pow(e, e.ctx()->minus_one())); }

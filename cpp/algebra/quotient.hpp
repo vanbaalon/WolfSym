@@ -46,11 +46,15 @@ public:
     // Canonical normal form: numerator reduced modulo the basis, over a
     // denominator in the parameters only (real, primitive, positive leading
     // coefficient). Denominators involving generators are inverted in the
-    // ring; that needs a zero-dimensional quotient or a basis of the form
-    // x_i - f (pure elimination), and a non-invertible denominator raises
-    // DivisionByZeroError.
+    // ring for zero-dimensional quotients and bases of the form x_i - f (pure
+    // elimination); a non-invertible denominator raises DivisionByZeroError.
+    // In other quotients the result is reduced numerator over reduced
+    // denominator, which is not canonical (use is_zero for equality).
     Expr reduce(const Expr& e) const;
-    bool is_zero(const Expr& e) const { return is_zero_expr(reduce(e)); }
+    // Zero test; for fractions in quotients that are neither zero-dimensional
+    // nor elimination-type, through the numerator (a / b = 0 iff a is in the
+    // ideal, b assumed not a zero divisor).
+    bool is_zero(const Expr& e) const;
     Expr inverse(const Expr& e) const;
 
     // Minimal polynomial of e over K in the variable `t` (zero-dimensional
