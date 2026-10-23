@@ -171,3 +171,16 @@ def test_inverse_series():
     assert w.coefficient(5) == ws.rational(625, 120) and w.coefficient(6) == ws.rational(-7776, 720)
     with pytest.raises(ws.errors.UnsupportedDomainError):
         ws.inverse_series(ws.series(x**2, x, 0, 4))
+
+
+def test_branch_cut_side_audit_a1():
+    x = ws.symbol("x")
+    I = ws.I
+    assert ws.series(ws.log(-1 - I * x), x, 0, 0).truncate() == -I * ws.pi
+    assert ws.series(ws.sqrt(-1 - I * x), x, 0, 0).truncate() == -I
+    assert ws.limit(ws.log(I * x - 1), x, 0, "-") == -I * ws.pi
+    assert ws.limit(ws.log(I * x - 1), x, 0, "+") == I * ws.pi
+    assert repr(ws.limit(ws.log(I * x - 1), x, 0)) == "Indeterminate"
+    g = ws.symbol("g")
+    with pytest.raises(ws.errors.UnsupportedDomainError):  # the side depends on Im(g)
+        ws.series(ws.log(-1 - I * g * x), x, 0, 1)

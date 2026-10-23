@@ -73,6 +73,21 @@ public:
 
 // Zero test for a coefficient that together() calls nonzero but whose constant atoms
 // (log 6 - log 2 - log 3, zeta(2) - pi^2/6, sqrt(17) - 4/cos(atan(1/4))) may still cancel (audit A2).
+// True when an explicit imaginary number occurs (numbers, product and sum coefficients).
+bool has_imaginary(const Expr& e) {
+    for (const Expr& n : postorder(e)) {
+        if (is_number(n) && !num_of(n).is_real()) return true;
+        if (n.kind() == Kind::Mul && !as<MulNode>(n).coeff.is_real()) return true;
+        if (n.kind() == Kind::Add) {
+            auto& a = as<AddNode>(n);
+            if (!a.constant.is_real()) return true;
+            for (auto& c : a.coeffs)
+                if (!c.is_real()) return true;
+        }
+    }
+    return false;
+}
+
 bool has_closed_atoms(const Expr& a) {
     for (const Expr& n : postorder(a)) {
         if (n.kind() == Kind::Constant) return true;
@@ -347,6 +362,31 @@ public:
         Expr lx = call(ctx->builtin(Builtin::Log), {inf || is_zero(point) ? var : sub(var, point)}, ctx);
         return inf ? neg(lx) : lx;
     }
+    // Side of the negative real axis (the cut of log and of non-integer powers) on which a node
+    // with a negative real effective leading coefficient approaches it: +1 on or above (the
+    // principal value), -1 below. Decided by the first coefficient with a nonzero imaginary part,
+    // a = |t|^va (lead + c_k s^k |t|^(k-va) + ...) with s the sign of t (audit A1); a symbolic
+    // imaginary part is undecidable. Coefficients without an explicit i count as real.
+    int cut_side(Node<R>* a, long va) {
+        if (den != 1) return 1;
+        int sgn_t = left() ? -1 : 1;
+        for (long k = va + 1; k <= va + 40; ++k) {
+            Expr c = r.to_expr(a->at(k));
+            if (wolfsymb::is_zero(c)) continue;
+            if (!is_number(c)) {
+                if (has_imaginary(c))
+                    throw UnsupportedDomainError("series: the side of the branch cut depends on the sign of the imaginary part of " +
+                                                 print_text(c, "surface"));
+                continue;
+            }
+            const Num& v = num_of(c);
+            if (v.is_real()) continue;
+            int im = fmpq_sgn(v.im());
+            if (sgn_t < 0 && (k % 2)) im = -im;
+            return im > 0 ? 1 : -1;
+        }
+        return 1;
+    }
     // e^(i pi q): the phase of (x - a)^q = (a - x)^q e^(i pi q) for x < a.
     Expr half_turn(const Num& q) const {
         if (q.is_integer()) return q.get_si() % 2 ? ctx->minus_one() : ctx->one();
@@ -598,15 +638,24 @@ public:
             if (va_ != 0) this->pre = e.left() ? pow(sub(e.point, e.var), qa) : e.t_power_q(qa);
         }
         Expr lead = r.to_expr(a0);
+        // A non-integer power of a negative real lead approached from below: e^(-2 pi i alpha) times the principal value.
+        Expr below_phase = e.ctx->one();
+        {
+            Expr le = (va_ != 0 && e.left()) ? mul(lead, e.half_turn(Num(va_, (unsigned long)e.den))) : lead;
+            bool integer_alpha = is_integer_number(alpha);
+            if (!integer_alpha && is_number(le) && num_of(le).is_negative_real() && e.cut_side(a, va_) < 0)
+                below_phase = call(e.ctx->builtin(Builtin::Exp),
+                                   {mul(e.ctx, {integer(e.ctx, -2), imaginary_unit(e.ctx), wolfsymb::constant(e.ctx, ConstantId::Pi), alpha})}, e.ctx);
+        }
         if (va_ != 0 && e.left()) {
             // (a0 t^q)^alpha with t^q = (a - x)^q e^(i pi q) for x < a; a numeric alpha keeps the
             // powers of t = x - a, so (a - x)^(q alpha) = t^(q alpha) e^(-i pi q alpha) adds a phase.
             Num q(va_, (unsigned long)e.den);
             Expr l = pow(mul(lead, e.half_turn(q)), alpha);
             if (is_number(alpha) && num_of(alpha).is_real()) l = mul(l, e.half_turn(-(q * num_of(alpha))));
-            lead_ = r.from_expr(l);
+            lead_ = r.from_expr(mul(l, below_phase));
         } else {
-            lead_ = r.from_expr(pow(lead, alpha));
+            lead_ = r.from_expr(mul(pow(lead, alpha), below_phase));
         }
         inv_a0_ = r.div(r.one(), a0);
         alpha1_ = r.add(r.from_expr(alpha), r.one());
@@ -728,6 +777,10 @@ public:
         Expr lead = r.to_expr(a0);
         if (va_ != 0 && e.left()) lead = mul(lead, e.half_turn(q));
         constant_ = r.from_expr(call(e.ctx->builtin(Builtin::Log), {lead}, e.ctx));
+        // On the cut from below: log = log|lead| - i pi instead of the principal + i pi.
+        if (is_number(lead) && num_of(lead).is_negative_real() && e.cut_side(a, va_) < 0)
+            constant_ = r.sub(constant_, r.from_expr(mul(e.ctx, {integer(e.ctx, 2), imaginary_unit(e.ctx),
+                                                                  wolfsymb::constant(e.ctx, ConstantId::Pi)})));
         if (va_ != 0) constant_ = r.add(constant_, r.scale(r.log_t(), q));
         if (a->pre != e.ctx->one()) constant_ = r.add(constant_, log_of_prefactor(a->pre));
         this->lo = 0;

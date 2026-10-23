@@ -269,6 +269,16 @@ Series print in FacetIR as terms in ascending powers of t followed by `O(t^end)`
     - Words are limited to 64 letters.
     - `Ball.radius` is a double: FLINT clamps radii below 2^{−1000} ≈ 10^{−301}, so at more than about 300 digits only the digit strings carry the accuracy.
 
+### Branch cuts in series and limits
+
+- **The cut.** When the leading coefficient of the argument of `log`, or of a non-integer power, is a negative real number, the argument sits on the branch cut.
+- **Choosing the side.** The side from which the argument approaches the cut is read from the first coefficient with a nonzero imaginary part, together with the side of approach (`side=±1` for x ≷ a; limits use both sides).
+  - From below, log gives log|a| − iπ, and a^α gets the factor e^(−2πiα) times the principal value.
+  - From above, or when every coefficient is real, the principal value is used.
+- **Undecidable sides.** If that imaginary part is symbolic, as in `log(-1 - I*g*x)`, the side is undecidable and `series` raises `UnsupportedDomainError`.
+- **Limits.** Two-sided limits whose sides differ are `Indeterminate`.
+- **Tests.** `tests/property/test_branch_cuts.py` checks random complex-coefficient expansions against direct evaluation on both sides.
+
 ## 6. Syntax
 
 WolfSymb has no syntax of its own. Text is **FacetIR** ([github.com/vanbaalon/facet-ir](https://github.com/vanbaalon/facet-ir)). Readers and printers cover its Surface, Strict, Core and Object projections; LaTeX is output only. The mapping:
