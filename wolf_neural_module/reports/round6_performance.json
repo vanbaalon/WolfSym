@@ -1,0 +1,985 @@
+{
+  "schema": "neural-round6/1",
+  "created_utc": "2026-10-24T20:08:53.678270+00:00",
+  "configuration": {
+    "path": "configs/performance_round6.json",
+    "sha256": "f8b833edfc502bc915ed16d7018ca6694266cf4b58044962c4a98a9846b74298"
+  },
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "0256c94298d886a4eb63918cfe1df4c8dedfe5b1f0e16b8b808685c3362547ca"
+  },
+  "native_version": "0.3.1",
+  "training": {
+    "source": {
+      "path": "local/round6-objectives-v1/report.json",
+      "sha256": "9da25d746e846a055b48aa180a0aac331363fc9639214509833515c45d3205b8"
+    },
+    "schema": "matched-objective-training/1",
+    "status": "complete",
+    "identity_id": "9bd7980b7ce276e1adb9dda90944bb2532202939ee0179c77fcc8e90123bd96c",
+    "expected_steps_per_fit": 288,
+    "runs": [
+      {
+        "variant": "ns2-full",
+        "seed": 0,
+        "steps": 288,
+        "numpy_mlx_parity": true,
+        "final_validation": {
+          "policy_ce": 3.7318356037139893,
+          "uniform_ce": 2.4598445293449527,
+          "mean_best_known_regret": 0.13458786401897668,
+          "best_known_accuracy": 0.82,
+          "benefit_mse": 1.498153853365077,
+          "tie_aware_accuracy": 0.82,
+          "informative_panels": 35,
+          "informative_regret": 0.3845367543399334,
+          "informative_accuracy": 0.4857142857142857
+        },
+        "training_report": {
+          "path": "local/round6-objectives-v1/fits/ns2-full/seed-0/report.json",
+          "sha256": "23a8a46714678efbd0912801feef2aa978e116a91ed45f4a653911623c338e2d"
+        },
+        "export": {
+          "path": "local/round6-objectives-v1/models/ns2-full/seed-0/best/checkpoint.json",
+          "sha256": "0ae45d5cf4552c636dbe219ed2e082ba7ad254c9486acd393890f3277a1ce628"
+        },
+        "checkpoint_id": "a0afeb74f13bb71ccf0b2ee3a45fdf8ba3bd6322d225839405c7aef741d69274"
+      },
+      {
+        "variant": "ns2-full",
+        "seed": 1,
+        "steps": 288,
+        "numpy_mlx_parity": true,
+        "final_validation": {
+          "policy_ce": 3.4962158203125,
+          "uniform_ce": 2.4598445293449527,
+          "mean_best_known_regret": 0.07710208483040333,
+          "best_known_accuracy": 0.92,
+          "benefit_mse": 1.5606652633625016,
+          "tie_aware_accuracy": 0.92,
+          "informative_panels": 35,
+          "informative_regret": 0.2202916709440095,
+          "informative_accuracy": 0.7714285714285715
+        },
+        "training_report": {
+          "path": "local/round6-objectives-v1/fits/ns2-full/seed-1/report.json",
+          "sha256": "b14fafe610f33389691894760c50ccb46b3919c0add14d7303d78f7f561c0cd5"
+        },
+        "export": {
+          "path": "local/round6-objectives-v1/models/ns2-full/seed-1/best/checkpoint.json",
+          "sha256": "77de2e10d353e6a76eaf9f201a990ec002328682fa5522f431586495050fe694"
+        },
+        "checkpoint_id": "3f913911a253cfb21d715dea71a65a26ae3c35bad69bac3447713b2563d23fda"
+      },
+      {
+        "variant": "ns2-full",
+        "seed": 2,
+        "steps": 288,
+        "numpy_mlx_parity": true,
+        "final_validation": {
+          "policy_ce": 4.131781578063965,
+          "uniform_ce": 2.4598445293449527,
+          "mean_best_known_regret": 0.14516326572746038,
+          "best_known_accuracy": 0.85,
+          "benefit_mse": 1.5265949729641117,
+          "tie_aware_accuracy": 0.85,
+          "informative_panels": 35,
+          "informative_regret": 0.414752187792744,
+          "informative_accuracy": 0.5714285714285714
+        },
+        "training_report": {
+          "path": "local/round6-objectives-v1/fits/ns2-full/seed-2/report.json",
+          "sha256": "eb7dbd295a4da3cd489b629e8ec01325c667959876d809410463dabfd47e4f6f"
+        },
+        "export": {
+          "path": "local/round6-objectives-v1/models/ns2-full/seed-2/best/checkpoint.json",
+          "sha256": "6b6169e8904c3b3659be59557e5e3b9f573325175283488efe6c97cfbb738f8d"
+        },
+        "checkpoint_id": "371d87021af798321b188b7b7adb44eb36626d8c2c031e715c1103c66170a01b"
+      },
+      {
+        "variant": "ns2-policy",
+        "seed": 0,
+        "steps": 288,
+        "numpy_mlx_parity": true,
+        "final_validation": {
+          "policy_ce": 3.6985116004943848,
+          "uniform_ce": 2.4598445293449527,
+          "mean_best_known_regret": 0.3133238984644413,
+          "best_known_accuracy": 0.81,
+          "benefit_mse": 1.6631665884823725,
+          "tie_aware_accuracy": 0.81,
+          "informative_panels": 35,
+          "informative_regret": 0.8952111384698322,
+          "informative_accuracy": 0.45714285714285713
+        },
+        "training_report": {
+          "path": "local/round6-objectives-v1/fits/ns2-policy/seed-0/report.json",
+          "sha256": "d4d6f04f777c0c265c1c52c14e6564b10c4b1abc487261b9a82ce14be8241bde"
+        },
+        "export": {
+          "path": "local/round6-objectives-v1/models/ns2-policy/seed-0/best/checkpoint.json",
+          "sha256": "5a5416fe92285cf7f082464fbfb89d52abe90b651df38b637d7b54e14dfe0906"
+        },
+        "checkpoint_id": "49330e89afa307f9151305756051ca730e7395776c9f32575164d1b744811bb2"
+      },
+      {
+        "variant": "ns2-policy",
+        "seed": 1,
+        "steps": 288,
+        "numpy_mlx_parity": true,
+        "final_validation": {
+          "policy_ce": 3.4253745079040527,
+          "uniform_ce": 2.4598445293449527,
+          "mean_best_known_regret": 0.08371061392128468,
+          "best_known_accuracy": 0.92,
+          "benefit_mse": 1.7707308127209165,
+          "tie_aware_accuracy": 0.92,
+          "informative_panels": 35,
+          "informative_regret": 0.23917318263224194,
+          "informative_accuracy": 0.7714285714285715
+        },
+        "training_report": {
+          "path": "local/round6-objectives-v1/fits/ns2-policy/seed-1/report.json",
+          "sha256": "12335716faaa66709f544e97282095e518e352fde58aa9c5b6c9dd7cc65db68d"
+        },
+        "export": {
+          "path": "local/round6-objectives-v1/models/ns2-policy/seed-1/best/checkpoint.json",
+          "sha256": "b5dc896fb5e3f1def777032c75ea9ee35e0e96d35712a68786b82040c582755d"
+        },
+        "checkpoint_id": "bbb3cf48d6b714ae4e88841f3355890874d03323bf426cd5cef7dbea0576774e"
+      },
+      {
+        "variant": "ns2-policy",
+        "seed": 2,
+        "steps": 288,
+        "numpy_mlx_parity": true,
+        "final_validation": {
+          "policy_ce": 4.025909900665283,
+          "uniform_ce": 2.4598445293449527,
+          "mean_best_known_regret": 0.18924792613834143,
+          "best_known_accuracy": 0.83,
+          "benefit_mse": 1.762382963530933,
+          "tie_aware_accuracy": 0.83,
+          "informative_panels": 35,
+          "informative_regret": 0.5407083603952613,
+          "informative_accuracy": 0.5142857142857142
+        },
+        "training_report": {
+          "path": "local/round6-objectives-v1/fits/ns2-policy/seed-2/report.json",
+          "sha256": "a3c7b191fdca76290dba37f1318f1c41fc4254cd6942246c0e45608b27ad3330"
+        },
+        "export": {
+          "path": "local/round6-objectives-v1/models/ns2-policy/seed-2/best/checkpoint.json",
+          "sha256": "7e25a8a6eb3a85d5e47c0bfecec82cf4f2a1c89fce5659cbe35cc2cc3dcbfc50"
+        },
+        "checkpoint_id": "0a7b50b9011f08b23e52e43f25af97273a879bc06f6069b74370c00468d9d158"
+      },
+      {
+        "variant": "terminal-full",
+        "seed": 0,
+        "steps": 288,
+        "numpy_mlx_parity": true,
+        "final_validation": {
+          "policy_ce": 2.664324998855591,
+          "uniform_ce": 2.4598445293449527,
+          "mean_best_known_regret": 0.027498024180531502,
+          "best_known_accuracy": 0.83,
+          "benefit_mse": 1.4904158279595805,
+          "tie_aware_accuracy": 0.83,
+          "informative_panels": 35,
+          "informative_regret": 0.07856578337294715,
+          "informative_accuracy": 0.5142857142857142
+        },
+        "training_report": {
+          "path": "local/round6-objectives-v1/fits/terminal-full/seed-0/report.json",
+          "sha256": "8fa03dd331516d61b995bbbf9bab456a15b350e68f20e46a5fe00cc7a8562297"
+        },
+        "export": {
+          "path": "local/round6-objectives-v1/models/terminal-full/seed-0/best/checkpoint.json",
+          "sha256": "4133c9ed43fae88edb95a7c4f0adc611fa50d6023693e7db06323984795efdf0"
+        },
+        "checkpoint_id": "b87d118e3321826d698629dc33519870dcb09ab6bc19822287e926eb415a6359"
+      },
+      {
+        "variant": "terminal-full",
+        "seed": 1,
+        "steps": 288,
+        "numpy_mlx_parity": true,
+        "final_validation": {
+          "policy_ce": 2.6166603565216064,
+          "uniform_ce": 2.4598445293449527,
+          "mean_best_known_regret": 0.008184473887085915,
+          "best_known_accuracy": 0.89,
+          "benefit_mse": 1.477499045144163,
+          "tie_aware_accuracy": 0.89,
+          "informative_panels": 35,
+          "informative_regret": 0.023384211105959757,
+          "informative_accuracy": 0.6857142857142857
+        },
+        "training_report": {
+          "path": "local/round6-objectives-v1/fits/terminal-full/seed-1/report.json",
+          "sha256": "7ff1bd4f68e8c05cfdc691288c104e13bcb1c96a6f3551af20787096b01aef2b"
+        },
+        "export": {
+          "path": "local/round6-objectives-v1/models/terminal-full/seed-1/best/checkpoint.json",
+          "sha256": "2f7e194ca859952ae9dc17c89455a0452829973ba597b03bfc61dc62d0497cc4"
+        },
+        "checkpoint_id": "a4fc83f94e7a4a04126bc8bc53a885006efd2754e15a2116e7d8241d96e7b50f"
+      },
+      {
+        "variant": "terminal-full",
+        "seed": 2,
+        "steps": 288,
+        "numpy_mlx_parity": true,
+        "final_validation": {
+          "policy_ce": 2.6916253566741943,
+          "uniform_ce": 2.4598445293449527,
+          "mean_best_known_regret": 0.027339304201304912,
+          "best_known_accuracy": 0.87,
+          "benefit_mse": 1.5165095275338263,
+          "tie_aware_accuracy": 0.87,
+          "informative_panels": 35,
+          "informative_regret": 0.07811229771801403,
+          "informative_accuracy": 0.6285714285714286
+        },
+        "training_report": {
+          "path": "local/round6-objectives-v1/fits/terminal-full/seed-2/report.json",
+          "sha256": "1bdb2d9966317ce55caeb3fc7b629b0726a498eb17ae6e364b8ee5a90d958357"
+        },
+        "export": {
+          "path": "local/round6-objectives-v1/models/terminal-full/seed-2/best/checkpoint.json",
+          "sha256": "d3d3d780628793efdec5f9cfd2f7f7fd88b7c0f347bb0ee55fcf895eae9eac0d"
+        },
+        "checkpoint_id": "b2b42773b771b64c9d5c62e1f5d6446a288729267484496b337736c3254eb731"
+      }
+    ],
+    "validation_selected_exports": false,
+    "equal_update_count": true,
+    "frozen_test_opened": false,
+    "production_promoted": false,
+    "same_sampler_rng_by_seed": true
+  },
+  "comparisons": {
+    "reference-reserve0-primary": {
+      "source": {
+        "path": "local/round6-objectives-v1/comparisons/reference-reserve0-0.1.json",
+        "sha256": "b728810571cd4b088745073ef52539fc42cf8ceb65a812a9ff4f15881d63975d"
+      },
+      "wins": 83,
+      "ties": 170,
+      "losses": 47,
+      "paired_observations": 300,
+      "held_ancestry_components": 7,
+      "component_interval": [
+        -0.000547582321186512,
+        0.03658644681675026
+      ],
+      "budgets": [
+        0.1
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "guidance_fraction_of_observed_wall": 0.06685745889363835,
+      "controller_fallbacks": 0,
+      "supervisor_unfinished_workers": 5,
+      "maximum_observed_overrun_seconds": 0.0017562499037012402,
+      "verification_failures": 0,
+      "resident_protocol": "prewarm-each-request/2",
+      "prewarm_seconds_outside_allowances": 0.6395861313212663,
+      "censored_time_to_baseline": 47,
+      "production_promoted": false
+    },
+    "reference-reserve4-primary": {
+      "source": {
+        "path": "local/round6-objectives-v1/comparisons/reference-reserve4-0.1.json",
+        "sha256": "1f01ae392189d60ba7a2ebd72fbd755a84d7c9f3f95cc0123444c6c7d931a72e"
+      },
+      "wins": 91,
+      "ties": 171,
+      "losses": 38,
+      "paired_observations": 300,
+      "held_ancestry_components": 7,
+      "component_interval": [
+        0.008126888208597258,
+        0.04773367534311558
+      ],
+      "budgets": [
+        0.1
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "guidance_fraction_of_observed_wall": 0.06618290605288359,
+      "controller_fallbacks": 0,
+      "supervisor_unfinished_workers": 6,
+      "maximum_observed_overrun_seconds": 0.007435332960449154,
+      "verification_failures": 0,
+      "resident_protocol": "prewarm-each-request/2",
+      "prewarm_seconds_outside_allowances": 0.9414357439382002,
+      "censored_time_to_baseline": 38,
+      "production_promoted": false
+    },
+    "ns2-full-reserve0-primary": {
+      "source": {
+        "path": "local/round6-objectives-v1/comparisons/ns2-full-reserve0-0.1.json",
+        "sha256": "0b5dd2fcfd27aca4ee0ae10667051be6cd8f95798e915cc4dec9efcdac13e9c0"
+      },
+      "wins": 87,
+      "ties": 169,
+      "losses": 44,
+      "paired_observations": 300,
+      "held_ancestry_components": 7,
+      "component_interval": [
+        -0.0012690302423694938,
+        0.039010200252585836
+      ],
+      "budgets": [
+        0.1
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "guidance_fraction_of_observed_wall": 0.06727724015456837,
+      "controller_fallbacks": 0,
+      "supervisor_unfinished_workers": 4,
+      "maximum_observed_overrun_seconds": 0.0023180830525234286,
+      "verification_failures": 0,
+      "resident_protocol": "prewarm-each-request/2",
+      "prewarm_seconds_outside_allowances": 0.5207004944095388,
+      "censored_time_to_baseline": 44,
+      "production_promoted": false
+    },
+    "ns2-policy-reserve0-primary": {
+      "source": {
+        "path": "local/round6-objectives-v1/comparisons/ns2-policy-reserve0-0.1.json",
+        "sha256": "86e9aaf43f9eb7fbb625f940e396b5c8ac2af28c48f2cbb2456dee2f268c1751"
+      },
+      "wins": 59,
+      "ties": 211,
+      "losses": 30,
+      "paired_observations": 300,
+      "held_ancestry_components": 7,
+      "component_interval": [
+        0.00041322933519609715,
+        0.0429456703788953
+      ],
+      "budgets": [
+        0.1
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "guidance_fraction_of_observed_wall": 0.06636140271153311,
+      "controller_fallbacks": 0,
+      "supervisor_unfinished_workers": 4,
+      "maximum_observed_overrun_seconds": 0.0017996669979765956,
+      "verification_failures": 0,
+      "resident_protocol": "prewarm-each-request/2",
+      "prewarm_seconds_outside_allowances": 0.5081132249906659,
+      "censored_time_to_baseline": 30,
+      "production_promoted": false
+    },
+    "terminal-full-reserve0-primary": {
+      "source": {
+        "path": "local/round6-objectives-v1/comparisons/terminal-full-reserve0-0.1.json",
+        "sha256": "281d29dd4c3e5700a0e597544868d15fabfc62814f8f375aac983b8321c38dec"
+      },
+      "wins": 52,
+      "ties": 167,
+      "losses": 81,
+      "paired_observations": 300,
+      "held_ancestry_components": 7,
+      "component_interval": [
+        -0.12120043258584616,
+        -0.008961247136102562
+      ],
+      "budgets": [
+        0.1
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "guidance_fraction_of_observed_wall": 0.05967132508927721,
+      "controller_fallbacks": 0,
+      "supervisor_unfinished_workers": 4,
+      "maximum_observed_overrun_seconds": 0.0020633749430999104,
+      "verification_failures": 0,
+      "resident_protocol": "prewarm-each-request/2",
+      "prewarm_seconds_outside_allowances": 0.4948561468627304,
+      "censored_time_to_baseline": 81,
+      "production_promoted": false
+    },
+    "reference-reserve0-secondary": {
+      "source": {
+        "path": "local/round6-objectives-v1/comparisons/reference-reserve0-1.json",
+        "sha256": "820fe1069b66374d99441ac452cc662369ee9f786d4cac44c8906169a837c671"
+      },
+      "wins": 51,
+      "ties": 209,
+      "losses": 40,
+      "paired_observations": 300,
+      "held_ancestry_components": 7,
+      "component_interval": [
+        -0.010894472520144931,
+        0.006488877725078108
+      ],
+      "budgets": [
+        1.0
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "guidance_fraction_of_observed_wall": 0.053261168022793716,
+      "controller_fallbacks": 0,
+      "supervisor_unfinished_workers": 0,
+      "maximum_observed_overrun_seconds": 0.0,
+      "verification_failures": 0,
+      "resident_protocol": "prewarm-each-request/2",
+      "prewarm_seconds_outside_allowances": 0.0043586649699136615,
+      "censored_time_to_baseline": 40,
+      "production_promoted": false
+    },
+    "reference-reserve4-secondary": {
+      "source": {
+        "path": "local/round6-objectives-v1/comparisons/reference-reserve4-1.json",
+        "sha256": "4e564410546daf429ee76eafd09003043ede0eb0f085c6412160d616565cf91f"
+      },
+      "wins": 54,
+      "ties": 215,
+      "losses": 31,
+      "paired_observations": 300,
+      "held_ancestry_components": 7,
+      "component_interval": [
+        -0.0017508682630443843,
+        0.012549634310254926
+      ],
+      "budgets": [
+        1.0
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "guidance_fraction_of_observed_wall": 0.05466246492126746,
+      "controller_fallbacks": 0,
+      "supervisor_unfinished_workers": 0,
+      "maximum_observed_overrun_seconds": 0.0,
+      "verification_failures": 0,
+      "resident_protocol": "prewarm-each-request/2",
+      "prewarm_seconds_outside_allowances": 0.004352334886789322,
+      "censored_time_to_baseline": 31,
+      "production_promoted": false
+    },
+    "ns2-full-reserve0-secondary": {
+      "source": {
+        "path": "local/round6-objectives-v1/comparisons/ns2-full-reserve0-1.json",
+        "sha256": "810469e942e03b7cf018c3db5d2f410543b60de45dca3fbd4e6791e17cf11ed1"
+      },
+      "wins": 48,
+      "ties": 206,
+      "losses": 46,
+      "paired_observations": 300,
+      "held_ancestry_components": 7,
+      "component_interval": [
+        -0.022776705909614232,
+        0.001403719382489838
+      ],
+      "budgets": [
+        1.0
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "guidance_fraction_of_observed_wall": 0.05813997990527119,
+      "controller_fallbacks": 0,
+      "supervisor_unfinished_workers": 0,
+      "maximum_observed_overrun_seconds": 0.0,
+      "verification_failures": 0,
+      "resident_protocol": "prewarm-each-request/2",
+      "prewarm_seconds_outside_allowances": 0.004717203206382692,
+      "censored_time_to_baseline": 46,
+      "production_promoted": false
+    }
+  },
+  "protected_vs_unprotected": {
+    "primary": {
+      "first": {
+        "path": "local/round6-objectives-v1/comparisons/reference-reserve4-0.1.json",
+        "sha256": "1f01ae392189d60ba7a2ebd72fbd755a84d7c9f3f95cc0123444c6c7d931a72e"
+      },
+      "second": {
+        "path": "local/round6-objectives-v1/comparisons/reference-reserve0-0.1.json",
+        "sha256": "b728810571cd4b088745073ef52539fc42cf8ceb65a812a9ff4f15881d63975d"
+      },
+      "first_wins": 20,
+      "ties": 255,
+      "first_losses": 25,
+      "component_interval": [
+        0.0002497828125207735,
+        0.01195610523661544
+      ],
+      "positive_interval": true,
+      "selected_budget": 0.1,
+      "scope": "paired descriptive development result; no frozen-test claim"
+    },
+    "secondary": {
+      "first": {
+        "path": "local/round6-objectives-v1/comparisons/reference-reserve4-1.json",
+        "sha256": "4e564410546daf429ee76eafd09003043ede0eb0f085c6412160d616565cf91f"
+      },
+      "second": {
+        "path": "local/round6-objectives-v1/comparisons/reference-reserve0-1.json",
+        "sha256": "820fe1069b66374d99441ac452cc662369ee9f786d4cac44c8906169a837c671"
+      },
+      "first_wins": 21,
+      "ties": 272,
+      "first_losses": 7,
+      "component_interval": [
+        -6.13423322625549e-05,
+        0.019336000668062656
+      ],
+      "positive_interval": false,
+      "selected_budget": 1.0,
+      "scope": "paired descriptive development result; no frozen-test claim"
+    }
+  },
+  "objectives_vs_matched_full_control": {
+    "ns2-policy": {
+      "first": {
+        "path": "local/round6-objectives-v1/comparisons/ns2-policy-reserve0-0.1.json",
+        "sha256": "86e9aaf43f9eb7fbb625f940e396b5c8ac2af28c48f2cbb2456dee2f268c1751"
+      },
+      "second": {
+        "path": "local/round6-objectives-v1/comparisons/ns2-full-reserve0-0.1.json",
+        "sha256": "0b5dd2fcfd27aca4ee0ae10667051be6cd8f95798e915cc4dec9efcdac13e9c0"
+      },
+      "first_wins": 53,
+      "ties": 201,
+      "first_losses": 46,
+      "component_interval": [
+        -0.003700060928533385,
+        0.007604524855290599
+      ],
+      "positive_interval": false,
+      "selected_budget": 0.1,
+      "scope": "paired descriptive development result; no frozen-test claim"
+    },
+    "terminal-full": {
+      "first": {
+        "path": "local/round6-objectives-v1/comparisons/terminal-full-reserve0-0.1.json",
+        "sha256": "281d29dd4c3e5700a0e597544868d15fabfc62814f8f375aac983b8321c38dec"
+      },
+      "second": {
+        "path": "local/round6-objectives-v1/comparisons/ns2-full-reserve0-0.1.json",
+        "sha256": "0b5dd2fcfd27aca4ee0ae10667051be6cd8f95798e915cc4dec9efcdac13e9c0"
+      },
+      "first_wins": 41,
+      "ties": 173,
+      "first_losses": 86,
+      "component_interval": [
+        -0.14428336002380435,
+        -0.01142769552277132
+      ],
+      "positive_interval": false,
+      "selected_budget": 0.1,
+      "scope": "paired descriptive development result; no frozen-test claim"
+    }
+  },
+  "qualification": {
+    "source": {
+      "path": "local/round6-qualification-v1/report.json",
+      "sha256": "eab74c6b32a6fd8883c2e9015e7c5a2d7ade04b68ca3a0335327e19704bb2984"
+    },
+    "schema": "round6-qualification/1",
+    "passed": true,
+    "checks": {
+      "off-configure": {
+        "command": [
+          "cmake",
+          "-S",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/worktrees/neural-round6",
+          "-B",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-off",
+          "-G",
+          "Ninja",
+          "-DWOLFSYMB_BUILD_TESTS=ON",
+          "-DWOLFSYMB_BUILD_LIBRARYLINK=OFF",
+          "-DCMAKE_BUILD_TYPE=Release",
+          "-DWOLFSYMB_WITH_NEURAL=OFF",
+          "-DWOLFSYMB_BUILD_PYTHON=ON",
+          "-DPython_EXECUTABLE=/Users/k0959535/Dropbox/Programming/2026 WolfSymb/.venv/bin/python"
+        ],
+        "returncode": 0,
+        "seconds": 0.9140090839937329,
+        "log": "off-configure.log",
+        "sha256": "6f2680301063bcf8e0be99ac75bc9cc00e2ecd4862c1406f952e3a54e5d5cc36",
+        "tail": [
+          "-- Configuring done (0.8s)",
+          "-- Generating done (0.0s)",
+          "-- Build files have been written to: /Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-off"
+        ]
+      },
+      "off-build": {
+        "command": [
+          "cmake",
+          "--build",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-off",
+          "--parallel",
+          "8"
+        ],
+        "returncode": 0,
+        "seconds": 11.654529792023823,
+        "log": "off-build.log",
+        "sha256": "ccb816e38b253718ad0e27e2bfbd7caf0079a682c38835679988ff60607af411",
+        "tail": [
+          "[74/77] Building CXX object CMakeFiles/_core.dir/bindings/algebra.cpp.o",
+          "[75/77] Linking CXX shared module _core.cpython-314-darwin.so",
+          "[76/77] Linking CXX executable wolfsymb_tests"
+        ]
+      },
+      "off-ctest": {
+        "command": [
+          "ctest",
+          "--test-dir",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-off",
+          "--output-on-failure"
+        ],
+        "returncode": 0,
+        "seconds": 0.7564218749757856,
+        "log": "off-ctest.log",
+        "sha256": "3e2ad5074b41756704dfef6c53dca81f703f77e547fbba57af1ad8386a373841",
+        "tail": [
+          "100% tests passed out of 74",
+          "",
+          "Total Test time (real) =   0.70 sec"
+        ]
+      },
+      "asan-configure": {
+        "command": [
+          "cmake",
+          "-S",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/worktrees/neural-round6",
+          "-B",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-asan",
+          "-G",
+          "Ninja",
+          "-DWOLFSYMB_BUILD_TESTS=ON",
+          "-DWOLFSYMB_BUILD_LIBRARYLINK=OFF",
+          "-DCMAKE_BUILD_TYPE=Debug",
+          "-DWOLFSYMB_WITH_NEURAL=ON",
+          "-DWOLFSYMB_BUILD_PYTHON=OFF",
+          "-DWOLFSYMB_SANITIZE=ON"
+        ],
+        "returncode": 0,
+        "seconds": 0.5435908329673111,
+        "log": "asan-configure.log",
+        "sha256": "c6964e93cda008a511d9d994420e035d73c6c59addf92a0983ca420e977fad5f",
+        "tail": [
+          "-- Configuring done (0.5s)",
+          "-- Generating done (0.0s)",
+          "-- Build files have been written to: /Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-asan"
+        ]
+      },
+      "asan-build": {
+        "command": [
+          "cmake",
+          "--build",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-asan",
+          "--parallel",
+          "8",
+          "--target",
+          "wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 10.045163417002186,
+        "log": "asan-build.log",
+        "sha256": "d3ff25f37e86d6ac94d30b1e6693516746c1c2935dd1129a47cb9070c9542b17",
+        "tail": [
+          "[57/60] Linking CXX static library libwolfsymb_core.a",
+          "[58/60] Linking CXX static library wolf_neural_module/cpp/libwolfsymb_neural_rt.a",
+          "[59/60] Linking CXX executable wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ]
+      },
+      "asan-native": {
+        "command": [
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-asan/wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 0.4957737500080839,
+        "log": "asan-native.log",
+        "sha256": "ef99e84921770d44d735203144c64af41611e341d01918f2181b2bbfdbe864cd",
+        "tail": [
+          "===============================================================================",
+          "All tests passed (218 assertions in 12 test cases)",
+          ""
+        ]
+      },
+      "tsan-configure": {
+        "command": [
+          "cmake",
+          "-S",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/worktrees/neural-round6",
+          "-B",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-tsan",
+          "-G",
+          "Ninja",
+          "-DWOLFSYMB_BUILD_TESTS=ON",
+          "-DWOLFSYMB_BUILD_LIBRARYLINK=OFF",
+          "-DCMAKE_BUILD_TYPE=Debug",
+          "-DWOLFSYMB_WITH_NEURAL=ON",
+          "-DWOLFSYMB_BUILD_PYTHON=OFF",
+          "-DWOLFSYMB_TSAN=ON"
+        ],
+        "returncode": 0,
+        "seconds": 0.5963992920005694,
+        "log": "tsan-configure.log",
+        "sha256": "854dc1b73a2b91ae223568a5a1da8f605b74c2be7c2de9127c03dae57c21bb5c",
+        "tail": [
+          "-- Configuring done (0.5s)",
+          "-- Generating done (0.0s)",
+          "-- Build files have been written to: /Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-tsan"
+        ]
+      },
+      "tsan-build": {
+        "command": [
+          "cmake",
+          "--build",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-tsan",
+          "--parallel",
+          "8",
+          "--target",
+          "wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 9.052489166031592,
+        "log": "tsan-build.log",
+        "sha256": "5084de02ce0964f108156abd5467a6f4d52e1a567cf9a79ecadf26b6700a1099",
+        "tail": [
+          "[57/60] Linking CXX static library libwolfsymb_core.a",
+          "[58/60] Linking CXX static library wolf_neural_module/cpp/libwolfsymb_neural_rt.a",
+          "[59/60] Linking CXX executable wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ]
+      },
+      "tsan-native": {
+        "command": [
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-tsan/wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 1.1302992079872638,
+        "log": "tsan-native.log",
+        "sha256": "03f305f8276bc79718db7b7b73e0e9cd51624dd3fdc891763cdd59f2c9cd0613",
+        "tail": [
+          "===============================================================================",
+          "All tests passed (218 assertions in 12 test cases)",
+          ""
+        ]
+      },
+      "on-ctest": {
+        "command": [
+          "ctest",
+          "--test-dir",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-on",
+          "--output-on-failure"
+        ],
+        "returncode": 0,
+        "seconds": 0.9272694159299135,
+        "log": "on-ctest.log",
+        "sha256": "f7f2ce63d6a4f56ed261433de36b66c6f12c44b95b27d5fb20d835571a84f2eb",
+        "tail": [
+          "100% tests passed out of 86",
+          "",
+          "Total Test time (real) =   0.90 sec"
+        ]
+      },
+      "module-on": {
+        "command": [
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "wolf_neural_module/tests"
+        ],
+        "returncode": 0,
+        "seconds": 14.152649333002046,
+        "log": "module-on.log",
+        "sha256": "c4e31974e3defdf17f6657f73d62574c55f776017b2ee80224edf090179837a1",
+        "tail": [
+          "........................................................................ [ 97%]",
+          ".............                                                            [100%]",
+          "589 passed in 13.84s"
+        ]
+      },
+      "module-off": {
+        "command": [
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "wolf_neural_module/tests"
+        ],
+        "returncode": 0,
+        "seconds": 7.484516624943353,
+        "log": "module-off.log",
+        "sha256": "6d2382f34d5ecb19998bd65230af635384589acda87677bebf3ba756219de72c",
+        "tail": [
+          "SKIPPED [1] wolf_neural_module/tests/test_strong_teacher.py:65: optional native runtime",
+          "SKIPPED [1] wolf_neural_module/tests/test_strong_teacher.py:99: optional native runtime",
+          "487 passed, 102 skipped in 7.23s"
+        ]
+      },
+      "default-trace-old": {
+        "command": [
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/venv/bin/python",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/round6-qualification-v1/default_trace_probe.py"
+        ],
+        "returncode": 0,
+        "seconds": 0.12307170801796019,
+        "log": "default-trace-old.log",
+        "sha256": "f7f013a704f9ccec7d4a8afa61a8a64775c9093fb0fe9c0cf34599f7b91fdb0f",
+        "tail": [
+          "[{\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 4, \"identity_results\": 16, \"states_expanded\": 5}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 1, \"identity_results\": 21, \"states_expanded\": 2}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 8, \"identity_results\": 10, \"states_expanded\": 9}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}]"
+        ]
+      },
+      "default-trace-new": {
+        "command": [
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/venv/bin/python",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/round6-qualification-v1/default_trace_probe.py"
+        ],
+        "returncode": 0,
+        "seconds": 0.125751500017941,
+        "log": "default-trace-new.log",
+        "sha256": "f7f013a704f9ccec7d4a8afa61a8a64775c9093fb0fe9c0cf34599f7b91fdb0f",
+        "tail": [
+          "[{\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 4, \"identity_results\": 16, \"states_expanded\": 5}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 1, \"identity_results\": 21, \"states_expanded\": 2}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 8, \"identity_results\": 10, \"states_expanded\": 9}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}]"
+        ]
+      },
+      "native-linkage": {
+        "command": [
+          "otool",
+          "-L",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round6-asan/wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 0.12032754102256149,
+        "log": "native-linkage.log",
+        "sha256": "d2a270da6ee5d95cc7ba5560d52947433216de91c739e425ab95409b1157bd4e",
+        "tail": [
+          "\t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2100.43.0)",
+          "\t@rpath/libclang_rt.asan_osx_dynamic.dylib (compatibility version 0.0.0, current version 0.0.0)",
+          "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)"
+        ]
+      }
+    },
+    "default_trace_cases": 9,
+    "default_traces_identical": true,
+    "native_source_manifest_sha256": "60a789871d4a0ca5b7054ee3757799a75c9d8bb76a51d6229e5ecae291960f91",
+    "off_binary_sha256": "cbdf1aea2c81d15b7573443859711fe947e532dcf850a4dc880b4cb4aa1e4f5f",
+    "moving_parent_qualified": false,
+    "new_wheels_built": false,
+    "sanitizer_suppressions_added": false,
+    "logs": {
+      "off-configure": {
+        "path": "local/round6-qualification-v1/off-configure.log",
+        "sha256": "6f2680301063bcf8e0be99ac75bc9cc00e2ecd4862c1406f952e3a54e5d5cc36"
+      },
+      "off-build": {
+        "path": "local/round6-qualification-v1/off-build.log",
+        "sha256": "ccb816e38b253718ad0e27e2bfbd7caf0079a682c38835679988ff60607af411"
+      },
+      "off-ctest": {
+        "path": "local/round6-qualification-v1/off-ctest.log",
+        "sha256": "3e2ad5074b41756704dfef6c53dca81f703f77e547fbba57af1ad8386a373841"
+      },
+      "asan-configure": {
+        "path": "local/round6-qualification-v1/asan-configure.log",
+        "sha256": "c6964e93cda008a511d9d994420e035d73c6c59addf92a0983ca420e977fad5f"
+      },
+      "asan-build": {
+        "path": "local/round6-qualification-v1/asan-build.log",
+        "sha256": "d3ff25f37e86d6ac94d30b1e6693516746c1c2935dd1129a47cb9070c9542b17"
+      },
+      "asan-native": {
+        "path": "local/round6-qualification-v1/asan-native.log",
+        "sha256": "ef99e84921770d44d735203144c64af41611e341d01918f2181b2bbfdbe864cd"
+      },
+      "tsan-configure": {
+        "path": "local/round6-qualification-v1/tsan-configure.log",
+        "sha256": "854dc1b73a2b91ae223568a5a1da8f605b74c2be7c2de9127c03dae57c21bb5c"
+      },
+      "tsan-build": {
+        "path": "local/round6-qualification-v1/tsan-build.log",
+        "sha256": "5084de02ce0964f108156abd5467a6f4d52e1a567cf9a79ecadf26b6700a1099"
+      },
+      "tsan-native": {
+        "path": "local/round6-qualification-v1/tsan-native.log",
+        "sha256": "03f305f8276bc79718db7b7b73e0e9cd51624dd3fdc891763cdd59f2c9cd0613"
+      },
+      "on-ctest": {
+        "path": "local/round6-qualification-v1/on-ctest.log",
+        "sha256": "f7f2ce63d6a4f56ed261433de36b66c6f12c44b95b27d5fb20d835571a84f2eb"
+      },
+      "module-on": {
+        "path": "local/round6-qualification-v1/module-on.log",
+        "sha256": "c4e31974e3defdf17f6657f73d62574c55f776017b2ee80224edf090179837a1"
+      },
+      "module-off": {
+        "path": "local/round6-qualification-v1/module-off.log",
+        "sha256": "6d2382f34d5ecb19998bd65230af635384589acda87677bebf3ba756219de72c"
+      },
+      "default-trace-old": {
+        "path": "local/round6-qualification-v1/default-trace-old.log",
+        "sha256": "f7f013a704f9ccec7d4a8afa61a8a64775c9093fb0fe9c0cf34599f7b91fdb0f"
+      },
+      "default-trace-new": {
+        "path": "local/round6-qualification-v1/default-trace-new.log",
+        "sha256": "f7f013a704f9ccec7d4a8afa61a8a64775c9093fb0fe9c0cf34599f7b91fdb0f"
+      },
+      "native-linkage": {
+        "path": "local/round6-qualification-v1/native-linkage.log",
+        "sha256": "d2a270da6ee5d95cc7ba5560d52947433216de91c739e425ab95409b1157bd4e"
+      }
+    }
+  },
+  "selected_paths_replayed_by_comparison_runner": 4800,
+  "production_promoted": false,
+  "frozen_expression_shards_opened": false,
+  "neural_advantage_established": false,
+  "decisions": {
+    "scheduler": "retain period four as an explicit research option; positive primary normalized-cost interval, secondary interval includes zero",
+    "objective": "retain work-penalized full objective; policy-only has no clear gain, terminal-only regresses primary search despite lower offline regret",
+    "next": "TRAIN failure gardens and broader independent ancestry coverage before architecture scaling or production promotion"
+  },
+  "source_sha256": {
+    "scripts/controller_campaign.py": "cac7d497aa147efc340adbd598e75bb6ed1a7b59082be5d26cc519ec969678f3",
+    "scripts/round6_campaign.py": "d24f618eb8f5fb45eb26836043988e9ca772ff3e2af17683175e275dfe5e2dfc",
+    "scripts/qualify_round6.py": "d8b3cf80cec6753a0427a3d22278912a8ca64c27b9ff99e863d5798864734344",
+    "scripts/round6_receipt.py": "2e73a942e76c6bb8b9e1254f63c07c8cbf6bf6b61546a9a4c5501a4812cdfa34"
+  },
+  "limitations": [
+    "only seven reused development ancestry components; no frozen generalization claim",
+    "cross-arm timings are sequential; confidence intervals are descriptive and unadjusted for model selection",
+    "protected ordering covers retained shared proposals, not the independent full-budget B2 graph",
+    "native qualification uses the frozen parent plus adapter, not the moving parent or newly built wheels",
+    "secondary evaluation covers the reference scheduler pair and matched full control; other objective arms have primary results only",
+    "no actual B2-reference advantage target; no new failure gardens or enlarged model in this round"
+  ]
+}

@@ -4,7 +4,8 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
-The [round-five controls](round5_performance.json) add qualified loss replay,
+The [round-six results](round6_performance.json) add opt-in protected exploration
+and nine matched objective fits. The [round-five controls](round5_performance.json) add qualified loss replay,
 a TRAIN-only operation prior and frozen cost-head experiments. The
 [round-four record](latest/round4.json) contains the broader owned-data and
 training experiment. [Round three](latest/round3.json) preserves the first v3
@@ -18,18 +19,21 @@ Horner, baseline and Mathematica diagnostics.
 | Automatic supervision | 400/100 seed tranche; 8,368 states / 60,352 replay-audited edges; 747 additional TRAIN intermediate panels | 1,147 TRAIN panels / 100 unchanged held roots; one shared expression garden; unknown moves masked; graph values are best known, not optima |
 | Expert iteration | Prior round: 63 TRAIN-only student jobs and 30 additional panels | New round first measures broader owned supervision; the planned teacher CPU allocation and further failure mining remain open |
 | Scheduling | Lazy pending actions use predicted continuation benefit and operation time; reported guidance is about 5.8% of observed learned wall time | Partial telemetry on interrupted workers; no default B2 promotion |
-| Current engineering comparison | 100 held development inputs × three seeds × two budgets: **146 wins / 355 ties / 99 losses** against B2 | Qualified resident-v2; seven ancestry components; interval includes zero; no neural-benefit claim |
+| Round-four comparison | 100 held development inputs × three seeds × two budgets: **146 wins / 355 ties / 99 losses** against B2 | Qualified resident-v2; seven ancestry components; interval includes zero; no neural-benefit claim |
 | Previous-model control | Same inputs/budgets: new models **218 wins / 250 ties / 132 losses** against prior models | Descriptive development improvement; training work differs and frozen generalization remains unmeasured |
 | Inverse control | Natural TRAIN roots: zero verified reverse paths; 50 easy factor/expand controls share one mechanism; garden versus inverse: **29 wins / 218 ties / 53 losses** | Same inputs, architecture and 16 updates per seed; no garden-data advantage; natural-computation ablation remains open |
 | Untrained control | Initial random model: **43 wins / 147 ties / 110 losses** against B2 at 0.1 s; broader trained model versus initial model: **131 / 114 / 55** | Some descriptive learning signal; neither result satisfies the baseline-benefit/frozen-test promotion gate |
 | External notebook capture | 100 converted files snapshotted; zero statically admitted inputs; converter capture API and taint/guard checks implemented | Unsupported definitions and translation losses remain ineligible; need bounded resolved intermediates; research inputs remain evaluation-only |
 | Trust | Progressive independent incumbents; source sample cache; v3 exact domain implication; intermediate-guard retention; randomized content-sign parity | Exact, independent and modular statuses stay separate; no production certificate |
 | Parent convergence | Checked deterministic B2 adapter with typed actions, all-equal targets, explicit empty/zero semantics and resource/form metadata | Fixed-parent regression gate passes; learned lazy-frontier consolidation and moving-HEAD qualification remain open |
-| Verification | 576 module tests ON; 477 / 99 optional skips OFF; expanded shared garden: 8,768 states / 64,131 edges replay-audited | 1,297 goal queries / 15,564 labels indexed. Native code unchanged; prior native/sanitizer qualifications remain historical; moving-parent and wheel checks remain open |
+| Round-four verification | 576 module tests ON; 477 / 99 optional skips OFF; expanded shared garden: 8,768 states / 64,131 edges replay-audited | 1,297 goal queries / 15,564 labels indexed. Native code unchanged in that round; moving-parent and wheel checks remain open |
 | Round-five loss inventory | All 198 selected paths from 99 qualified losses replay; every loss has completed worker telemetry | More identity results and fewer distinct children under guidance on these losses; termination limits are symptoms; complete causal attribution remains open |
 | Cheap operation control | Prior fitted on 1,147 TRAIN panels / 16 ancestry groups, without reading validation tensors: 77 / 177 / 346 against B2; original learned model 348 / 177 / 75 against prior | Expression-dependent ranking beats this rigid prior; the three deterministic repeat slots are not independent fitted models |
 | Frozen cost control | Floor-cost versus original learned model: **38 / 238 / 24 at 0.1 s; 22 / 271 / 7 at 1 s**, with small positive paired development intervals | Candidate for matched objective controls; sequential runs on seven reused groups; 1-second interval against fresh B2 includes zero; no production promotion |
-| Current module checks | **585 ON; 486 / 99 optional skips OFF**, full float32; original and cost-control paths replay and native scores agree with NumPy | Original learned checkpoints/defaults remain unchanged; moving-parent and new wheel checks remain open |
+| Round-five module checks | **585 ON; 486 / 99 optional skips OFF**, full float32; original and cost-control paths replay and native scores agree with NumPy | Original learned checkpoints/defaults remain unchanged; moving-parent and new wheel checks remain open |
+| Matched objective training | Three losses × seeds 0/1/2, exactly 288 updates each, identical sampler schedules; final matched checkpoints share floor-cost inference | Policy-only has no clear timed gain; terminal-only regresses short-budget search despite better offline regret; retain the work-penalized full objective |
+| Protected shared exploration | Runtime 0.3.1 offers explicit period-four B2 ordering over the retained queue. Versus unprotected: 20 / 255 / 25 at 0.1 s, positive normalized-cost interval; 21 / 272 / 7 at 1 s, interval includes zero | Larger short-budget improvements outweigh more frequent small regressions under the declared cost metric; default remains disabled; no generalization or production promotion |
+| Round-six qualification | **589 ON; 487 / 102 optional skips OFF**; 86 CTest ON / 74 OFF; ASan/UBSan and TSan each 218 assertions / 12 cases; nine identical old/new default B2 smoke traces; 4,800 comparison paths replay | Frozen parent plus adapter; bounded queue and worker integration checked; moving-parent and wheel gates remain open |
 
 The current isolated comparison counts IPC and independent admission time inside
 shared 0.1 / 1 second allowances, with resident checkpoint loading measured
@@ -51,13 +55,14 @@ TRAIN seeds, reach depth five, and temporarily grow on eight seeds. This improve
 the seed curriculum but leaves temporary-growth coverage thin. These paths are
 offline observations, not optimum certificates.
 
-Next: the [round-five queue](../docs/PERFORMANCE_ROUND_5.md) proceeds to matched
-objective controls and the deterministic ordering reserve, followed by TRAIN
-failure gardens and broader mechanism coverage. Its preflight pins the
-existing 1,147 TRAIN / 100 validation panels and relocated runtime. Qualified
-loss replay and cheap-prior/cost experiments have run; full causal attribution
-is still open. The earlier 12-observation analysis remains historical and
-superseded. Representation changes are conditional on TRAIN diagnostics.
+Next: the [implemented round-six range](../docs/PERFORMANCE_ROUND_6.md) leaves
+TRAIN failure gardens and broader independent mechanism coverage as the next
+priority. Keep the work-penalized full objective; protected exploration remains
+opt-in. Both rounds use the existing 1,147 TRAIN / 100 validation panels.
+Qualified loss replay, cost controls, matched objective training and protected
+ordering have run; full causal attribution remains open. The earlier
+12-observation analysis is historical and superseded. Representation changes
+remain conditional on TRAIN diagnostics.
 Resolved converter captures, natural reverse
 paths, learned parent orchestration and moving-parent/wheel checks remain open.
 All NS-2 soundness, scale, benefit and pivot gates remain required.

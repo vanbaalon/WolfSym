@@ -79,3 +79,34 @@ candidate, retain the broad mixture, measure teacher CPU allocation and improve
 temporary-growth coverage. Broader independently reviewed ancestry groups,
 resolved evaluation-only notebook captures, actual B2-reference labels and the
 learned parent adapter remain separate open work. Antiderivatives are deferred.
+
+## Measured outcome
+
+All nine MLX fits completed with 288 updates, matching sampler RNG schedules
+by seed and passing NumPy/MLX parity. Every compared checkpoint also passes
+NumPy/native parity. Across eight comparisons, the runner replayed 4,800
+selected paths; no production model was promoted.
+
+At 0.1 seconds, protected exploration versus fresh B2 scored 91 wins / 171
+ties / 38 losses, with a positive descriptive normalized-cost interval.
+Against the same model without protection it scored 20 / 255 / 25: larger
+improvements outweighed more frequent small regressions under the declared
+normalized-cost metric. The paired interval was approximately
+`[0.00025, 0.01196]`. At one second the protected/unprotected result was
+21 / 272 / 7, with interval `[-0.000061, 0.01934]`, including zero.
+This supports an opt-in short-budget research option, not a general B2 win.
+
+Policy-only loss versus the matched full objective scored 53 / 201 / 46,
+with an interval including zero. Terminal-cost loss had much lower offline
+ranking regret, but scored 41 / 173 / 86 against the matched full objective,
+with a negative interval. Retain the work-penalized full objective and require
+timed search evidence when selecting future training changes.
+
+Qualification passed 589 module tests ON and 487 / 102 optional skips OFF,
+86 CTest cases ON and 74 OFF. Standalone ASan/UBSan and TSan each passed all
+218 assertions in 12 native cases without new suppressions. Nine old/new
+fixed-work default B2 cases have identical outputs, selected traces and work
+counters. Qualification uses the fixed parent, not moving HEAD or new wheels.
+
+See [the result record](../reports/round6_performance.json) for hashes, model
+lineage, per-arm observations, overruns and gate decisions.
