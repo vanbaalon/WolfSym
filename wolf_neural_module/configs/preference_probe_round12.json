@@ -1,0 +1,11 @@
+{
+  "schema": "preference-capacity-probe/1", "panels": 16, "max_pairs": 512,
+  "utility": "endpoint_leaves/root_leaves + 0.01*trace_steps",
+  "minimum_gap": 0.01, "root_selection": "informative TRAIN component round robin, stable root ID",
+  "sources": ["qualified_graph_path", "b2", "policy", "oracle"],
+  "features": "existing conditional linear policy design; no new features",
+  "fit": "minimum-norm preference margins", "margin": 1.0, "rcond": 0.000001,
+  "evaluation_precision": "float32", "quantization": 0.001, "required_accuracy": 0.95,
+  "purpose": "TRAIN memorization and feature-capacity diagnostic only",
+  "validation_used": false, "runtime_checkpoint_exported": false
+}
