@@ -269,3 +269,10 @@ def test_unknown_reference_does_not_supervise_an_advantage_offset():
        'semantic_equal':np.ones(1,np.float32),'semantic_mask':np.zeros(1,np.float32),'reference_gain':np.zeros(1,np.float32),'reference_known':np.zeros(1,np.float32)}
     a=np.zeros((1,2,3),np.float32);c=a.copy();c[:,:,0]=10
     np.testing.assert_allclose(M.loss(p,b,objective='b2_advantage',predictions=a),M.loss(p,b,objective='b2_advantage',predictions=c))
+
+
+@pytest.mark.skipif(not NATIVE,reason='native data builder required')
+def test_frozen_derived_view_cannot_be_overwritten_by_prepare(tmp_path):
+    path=tmp_path/'dataset.json';path.write_text('{"frozen":true}')
+    with pytest.raises(FileExistsError,match='frozen derived view'):D.prepare(list(D.contrast_seeds(1)),tmp_path,workers=1)
+    assert path.read_text()=='{"frozen":true}'

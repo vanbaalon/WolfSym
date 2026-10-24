@@ -283,6 +283,7 @@ def prepare(rows,output,*,budget=DEFAULT,panel_size=8,maximum=64,seconds=3500,wo
     from ..search.native import available
     if not available():raise RuntimeError('matched teachers require WOLFSYMB_WITH_NEURAL=ON')
     output=Path(output);output.mkdir(parents=True,exist_ok=True);started=time.monotonic();rows=list(rows)
+    if (output/'dataset.json').exists() and not (output/'identity.json').exists():raise FileExistsError('frozen derived view; use a new output directory')
     if len({r['id'] for r in rows})!=len(rows):raise ValueError('duplicate source rows')
     components={}
     for r in rows:
@@ -292,6 +293,10 @@ def prepare(rows,output,*,budget=DEFAULT,panel_size=8,maximum=64,seconds=3500,wo
               'budget':asdict(budget),'budget_accounting':'selected-and-continuation/1','panel_size':panel_size,'maximum':maximum,'source_sha256':sha(Path(__file__)),'garden_directory':str(Path(garden_directory).resolve()) if garden_directory else None}
     pin=output/'identity.json'
     if pin.exists() and load_json(pin)!=identity:raise ValueError('resume identity differs')
+    if (output/'dataset.json').exists():
+        _,frozen=load(output)
+        if frozen['identity']!=identity:raise ValueError('frozen dataset identity differs')
+        return frozen
     atomic(pin,(json.dumps(identity,indent=2)+'\n').encode())
     atomic(output/'sources'/f'{identity["source_sha256"]}.py',Path(__file__).read_bytes())
     cases=[]
@@ -578,7 +583,11 @@ def extend_record(store,record):
 
 def augment(base_dataset,rows,output,*,base_cases=None,**kwargs):
     """New tensor view over one shared expression garden; base cases are references."""
-    base_dataset=Path(base_dataset);_,base=load(base_dataset)
+    base_dataset=Path(base_dataset);_,base=load(base_dataset);rows=list(rows)
+    if (Path(output)/'dataset.json').exists():
+        _,frozen=load(output)
+        if frozen.get('base_dataset_id')!=base['id'] or frozen['identity']['inputs']!=digest_json(rows):raise FileExistsError('frozen augmentation differs; use a new output directory')
+        return frozen
     result=prepare(rows,output,garden_directory=base.get('garden_directory',base_dataset/'garden'),**kwargs)
     if result.get('status')=='checkpointed':return result
     directory=Path(output);inherited=[{**r,'artifact_directory':str(Path(r.get('artifact_directory',base_dataset)).resolve())} for r in base['cases'] if base_cases is None or r['id'] in base_cases]

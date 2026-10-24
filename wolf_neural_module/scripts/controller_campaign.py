@@ -67,9 +67,11 @@ def compare(dataset,models,output):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=['prepare','train','compare','recipes','student'])
-    p.add_argument('--dataset',type=Path,default=LOCAL/'controller-features-v5');p.add_argument('--models',type=Path,default=LOCAL/'controller-final-v5/full')
+    p.add_argument('--dataset',type=Path,default=None);p.add_argument('--models',type=Path,default=None)
     p.add_argument('--garden',type=Path);p.add_argument('--seconds',type=float,default=3500);p.add_argument('--workers',type=int,default=8);p.add_argument('--output',type=Path)
     a=p.parse_args();kernel.ws.set_threads(1)
+    a.dataset=a.dataset or (LOCAL/'controller-next-data-v7' if a.command=='prepare' else LOCAL/'controller-features-v5')
+    a.models=a.models or (LOCAL/'controller-next-models-v7' if a.command=='train' else LOCAL/'controller-final-v6/full')
     if a.command=='prepare':
         rows,receipt=D.reserve(inputs(),corpora=[LOCAL/'benchmark-candidate-v3',LOCAL/'benchmark-coverage-v2-r2'])
         a.dataset.mkdir(parents=True,exist_ok=True);atomic(a.dataset/'reservations.json',(json.dumps(receipt,indent=2)+'\n').encode())
@@ -92,12 +94,12 @@ def main():
             chosen=int(np.where(mask,scores,-1e9).argmax());regret=float(np.max(arrays['benefit'][mask])-arrays['benefit'][chosen]) if mask.any() else 0
             ranked.append((regret,case['id']))
         ordered=[by_id[key] for _,key in sorted(ranked,key=lambda p:(-p[0],p[1]))]
-        # At 128 versus 24 actions/branch, this targets ~30% of configured
-        # teacher-action work, rather than calling 30% of seed count equal work.
-        count=max(1,round(len(base)*.3/.7*24/128))
+        # Spend ~30% of the combined configured action work on failures.
+        original_actions=manifest['identity']['budget']['max_actions'];student_actions=max(128,2*original_actions)
+        count=max(1,round(len(base)*.3/.7*original_actions/student_actions))
         additional=list(D.student_seeds(ordered,policy,maximum=count))
         result=D.augment(a.dataset,additional,a.output or LOCAL/'controller-student-v2',seconds=a.seconds,workers=a.workers,
-                         budget=replace(D.DEFAULT,max_actions=128,max_depth=8),panel_size=6)
+                         budget=replace(D.DEFAULT,max_actions=student_actions,max_depth=12),panel_size=6)
     else:
         from wolfsymb_neural.learning.recipe_experiment import run
         result=run(a.dataset,a.models/'recipe-experiment',seconds=a.seconds,output=a.output)
