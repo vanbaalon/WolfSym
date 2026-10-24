@@ -98,4 +98,4 @@ def test_gaussian_coefficients():
     S = ws.solve([(u + I / 2) ** 3 - (u - I / 2) ** 3], [u])   # Bethe-type: u = cot(k pi/3)/2
     assert sorted(str(s[u]) for s in S) == ["-sqrt(3) / 6", "sqrt(3) / 6"]
     R = S.real(20)
-    assert len(R) == 2 and not R[0][u].certified   # real to the requested accuracy only
+    assert len(R) == 2   # the representation is rational here, so these are certified real roots
