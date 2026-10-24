@@ -20,12 +20,13 @@ from ..contracts import Budget
 from ..learning.arithmetic import Encoder
 from ..serialization import digest_json
 from . import owned_curriculum as C
+from . import owned_extensions as X
 from .authored_extra import _atomic,_pool_loop,_validate_job
 from .benchmark_corpus_v2 import _exclusive
 
 VERSION='owned-staging/1'
 ROOT=Path(__file__).parents[1]
-SOURCES=('data/owned_staging.py','data/owned_curriculum.py','data/search_seed_families.py',
+SOURCES=('data/owned_staging.py','data/owned_curriculum.py','data/owned_extensions.py','data/search_seed_families.py',
          'data/authored_extra_families.py','data/benchmark_v1.py','learning/arithmetic.py',
          'learning/multistep.py','kernel.py','check.py','contracts.py','serialization.py')
 LIMITS=Budget(max_nodes=20000,max_terms=20000,max_coefficient_bits=128,max_power=128)
@@ -38,7 +39,8 @@ def screen(descriptor,seconds=20):
     from .benchmark_v1 import renaming_fingerprint
     kernel.ws.set_threads(1);start=time.monotonic()
     with kernel.ws.time_limit(seconds):
-        row=C.row(descriptor);expr=kernel.decode(row['expression_cbor'])
+        constructor = X if descriptor.get('schema') == X.VERSION else C
+        row=constructor.row(descriptor);expr=kernel.decode(row['expression_cbor'])
         if supported(expr):raise ValueError('unsupported owned rational input')
         Encoder(entries=0).prepare(expr,budget=LIMITS)
         leaves=kernel.ws.leaf_count(expr)
@@ -120,11 +122,13 @@ def select(results,protected_keys=(),protected_digests=(),*,train=2000,validatio
         'shortages':{s:max(0,q-counts[s]) for s,q in [('train',train),('validation',validation)]}}
 
 
-def run(directory,partition_path,*,count=2500,workers=8,seconds=3500,corpora=(),train=2000,validation=500):
+def run(directory,partition_path,*,count=2500,workers=8,seconds=3500,corpora=(),train=2000,validation=500,constructors='curriculum'):
     _validate_job(workers,seconds);directory=Path(directory);partition_path=Path(partition_path)
+    if constructors not in ('curriculum','extensions'):raise ValueError('unknown constructors')
+    constructor = X if constructors == 'extensions' else C
     historical=json.loads(partition_path.read_text());partition=historical['identity']['partition']
     keyset,digests,receipts=held_keys(corpora)
-    identity={'schema':VERSION,'kernel':kernel.provenance(),'historical_partition_sha256':hashlib.sha256(partition_path.read_bytes()).hexdigest(),
+    identity={'schema':VERSION,'constructors':constructor.VERSION,'kernel':kernel.provenance(),'historical_partition_sha256':hashlib.sha256(partition_path.read_bytes()).hexdigest(),
         'count':count,'quotas':{'train':train,'validation':validation},'protected':receipts,
         'sources':{p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in SOURCES}}
     with _exclusive(directory):
@@ -136,7 +140,7 @@ def run(directory,partition_path,*,count=2500,workers=8,seconds=3500,corpora=(),
         with sqlite3.connect(directory/'staging.sqlite') as db:
             db.execute('CREATE TABLE IF NOT EXISTS cases(id TEXT PRIMARY KEY,descriptor TEXT NOT NULL,result TEXT NOT NULL)')
             known={r[0] for r in db.execute('SELECT id FROM cases')}
-            tasks=[{'id':digest_json(d),'descriptor':d,'timeout':25.} for d in C.descriptors(partition,count=count)]
+            tasks=[{'id':digest_json(d),'descriptor':d,'timeout':25.} for d in constructor.descriptors(partition,count=count)]
             def save(task,result):
                 db.execute('INSERT INTO cases VALUES(?,?,?)',(task['id'],json.dumps(task['descriptor']),json.dumps(result)));db.commit()
             def beat():
@@ -168,7 +172,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('directory');parser.add_argument('--partition',required=True)
     parser.add_argument('--count',type=int,default=2500);parser.add_argument('--seconds',type=float,default=3500)
     parser.add_argument('--workers',type=int,default=8);parser.add_argument('--train',type=int,default=2000);parser.add_argument('--validation',type=int,default=500)
+    parser.add_argument('--constructors',choices=('curriculum','extensions'),default='curriculum')
     parser.add_argument('--protected',action='append',default=[]);a=parser.parse_args()
-    print(json.dumps(run(a.directory,a.partition,count=a.count,workers=a.workers,seconds=a.seconds,corpora=a.protected,train=a.train,validation=a.validation),indent=2))
+    print(json.dumps(run(a.directory,a.partition,count=a.count,workers=a.workers,seconds=a.seconds,corpora=a.protected,train=a.train,validation=a.validation,constructors=a.constructors),indent=2))
 
 if __name__=='__main__':main()

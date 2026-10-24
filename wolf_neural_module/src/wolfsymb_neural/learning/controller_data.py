@@ -430,9 +430,10 @@ def audit_family(store,family,provenance,deadline=None):
     if provenance.get('source')=='original_constructor':
         from itertools import islice
         from . import reversible,inverse_seeds
-        from ..data import owned_curriculum
+        from ..data import owned_curriculum,owned_extensions
         if provenance['constructor_version']==reversible.VERSION:regenerated=reversible.regenerate(provenance)
         elif provenance['constructor_version']==owned_curriculum.VERSION:regenerated=owned_curriculum.regenerate(provenance)
+        elif provenance['constructor_version']==owned_extensions.VERSION:regenerated=owned_extensions.regenerate(provenance)
         elif provenance['constructor_version']==inverse_seeds.VERSION:regenerated=inverse_seeds.regenerate(provenance)
         else:
             if provenance['constructor_version'] not in (VERSION,CONSTRUCTOR):raise VerificationError('unregistered original constructor version')
@@ -619,6 +620,9 @@ def extend_record(store,record):
 def augment(base_dataset,rows,output,*,base_cases=None,**kwargs):
     """New tensor view over one shared expression garden; base cases are references."""
     base_dataset=Path(base_dataset);_,base=load(base_dataset);rows=list(rows)
+    owners={r['component']:r['split'] for r in base['cases']}
+    for row in rows:
+        if owners.setdefault(row['component'],row['split'])!=row['split']:raise ValueError('augmentation ancestry crosses base partitions')
     if (Path(output)/'dataset.json').exists():
         _,frozen=load(output)
         if frozen.get('base_dataset_id')!=base['id'] or frozen['identity']['inputs']!=digest_json(rows):raise FileExistsError('frozen augmentation differs; use a new output directory')

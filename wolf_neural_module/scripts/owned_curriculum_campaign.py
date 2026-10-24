@@ -1,4 +1,4 @@
-"""Round-four owned-data campaign; each invocation is bounded and resumable."""
+"""Owned-data campaigns; each invocation is bounded and resumable."""
 import argparse
 from collections import Counter,defaultdict
 from dataclasses import replace
@@ -85,16 +85,29 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=('prepare','graph','controls','inverse','untrained','losses','probe','audit'))
     p.add_argument('--staging',type=Path,default=ROOT/'local/round4-owned-staging-v2');p.add_argument('--dataset',type=Path,default=ROOT/'local/round4-owned-teachers-v1')
     p.add_argument('--output',type=Path);p.add_argument('--comparison',type=Path,default=ROOT/'local/round3-controller-student-models-v1/comparison-amortized.json')
+    p.add_argument('--base-dataset',type=Path,help='Append TRAIN recipes as a view over this existing garden')
     p.add_argument('--train',type=int,default=400);p.add_argument('--validation',type=int,default=100)
     p.add_argument('--seconds',type=float,default=3500);p.add_argument('--workers',type=int,default=8);args=p.parse_args();kernel.ws.set_threads(1)
     if args.command=='prepare':
         rows,receipt=tranche(args.staging,train=args.train,validation=args.validation)
+        if args.base_dataset:
+            if any(r['split']!='train' for r in rows):raise ValueError('augmentation must leave held inputs unchanged')
+            held=list(D.rows_from_view(args.base_dataset,split='validation'))
+            reserved,isolation=D.reserve([*held,*rows])
+            if any(r['id'] not in isolation['keys'] for r in held):raise ValueError('held key unresolved; isolation not established')
+            selected={r['id'] for r in reserved if r['split']=='train'}
+            rows=[r for r in rows if r['id'] in selected]
+            receipt['base_validation_isolation']=isolation
         args.dataset.mkdir(parents=True,exist_ok=True);pin=args.dataset/'inputs.json'
         encoded=(json.dumps({'rows':rows,'receipt':receipt},indent=2)+'\n').encode()
         if pin.exists() and pin.read_bytes()!=encoded:raise ValueError('teacher tranche changed')
         atomic(pin,encoded)
-        result=D.prepare(rows,args.dataset,budget=replace(D.DEFAULT,catalogue='v3',max_actions=64,max_depth=8,max_candidates=8,
-            max_subsets=8,seconds=5),panel_size=12,maximum=128,seconds=args.seconds,workers=args.workers)
+        if args.base_dataset:
+            result=D.augment(args.base_dataset,rows,args.dataset,budget=replace(D.DEFAULT,catalogue='v3',max_actions=64,
+                max_depth=8,max_candidates=8,max_subsets=8,seconds=5),panel_size=12,maximum=128,seconds=args.seconds,workers=args.workers)
+        else:
+            result=D.prepare(rows,args.dataset,budget=replace(D.DEFAULT,catalogue='v3',max_actions=64,max_depth=8,max_candidates=8,
+                max_subsets=8,seconds=5),panel_size=12,maximum=128,seconds=args.seconds,workers=args.workers)
     elif args.command=='graph':
         from wolfsymb_neural.learning.graph_views import prepare
         result=prepare(args.dataset,args.output or ROOT/'local/round4-owned-graph-v1',seconds=args.seconds)
