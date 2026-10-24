@@ -95,7 +95,7 @@ def panels(archive,graph,*,panel_size=12,per_family=4):
         try:
             prepared=encoder.prepare(expr,budget=budget)
             raw,complete=kernel.ws._core.neural.Session().enumerate(expr,native_limits(budget))
-            actions=[from_raw_action(a,budget,conditions) for a in raw]
+            actions=[from_raw_action(a,budget,domain) for a in raw]
             # Choose a panel without observing outcomes, retaining op diversity.
             actions.sort(key=lambda a:digest_json([source,a.id]));chosen=[];ops=set()
             for action in actions:
@@ -105,7 +105,7 @@ def panels(archive,graph,*,panel_size=12,per_family=4):
                 if len(chosen)>=panel_size:break
                 if action not in chosen:chosen.append(action)
             known=targets(source,graph['edges'],graph['costs'])
-            x=np.zeros((panel_size,dim),np.float32);x[:len(chosen)]=prepared.actions(chosen,budget=budget,conditions=conditions)
+            x=np.zeros((panel_size,dim),np.float32);x[:len(chosen)]=prepared.actions(chosen,budget=budget,conditions=domain)
         except (ResourceLimit,ValueError):continue
         arrays={'x':x,**{k:np.zeros(panel_size,np.float32) for k in ('mask','benefit','steps','ns2_benefit','log_seconds','cost_mask','censored')},
             'semantic_left':prepared.local[expr].vector.copy(),'semantic_right':prepared.local[expr].vector.copy(),
@@ -129,23 +129,30 @@ def panels(archive,graph,*,panel_size=12,per_family=4):
         if emitted>=per_family:return
 
 
-def prepare(dataset,output,*,per_family=4,seconds=3500):
+def prepare(dataset,output,*,per_family=4,seconds=3500,constructor_version=None):
     if not 1<=per_family<=16 or not 0<seconds<=3600:raise ValueError('graph view job bound')
     dataset=Path(dataset);output=Path(output);base=D._manifest(dataset/'dataset.json')
     # Validate source checksums/ancestry before reusing tensor references.
     D.load(dataset);start=time.monotonic();output.mkdir(parents=True,exist_ok=True)
-    identity={**base['identity'],'view':VERSION,'base_dataset':base['id'],'per_family':per_family,'source_sha256':sha(Path(__file__))}
+    identity={**base['identity'],'view':VERSION,'base_dataset':base['id'],'per_family':per_family,
+              'constructor_version':constructor_version,'source_sha256':sha(Path(__file__))}
     pin=output/'identity.json'
     if pin.exists() and json.loads(pin.read_text())!=identity:raise ValueError('graph view identity changed')
     atomic(pin,(json.dumps(identity)+'\n').encode())
+    atomic(output/'sources'/(identity['source_sha256']+'.py'),Path(__file__).read_bytes())
     if (output/'dataset.json').exists():return D.load(output)[1]
     cases=[{**r,'artifact_directory':r.get('artifact_directory',str(dataset.resolve()))} for r in base['cases']]
-    families=sorted({r['family'] for r in base['cases'] if r['split']=='train' and 'tensors' in r})
+    seen={r['id'] for r in cases}
+    if len(seen)!=len(cases):raise ValueError('duplicate case identities in source view')
+    families=sorted({r['family'] for r in base['cases'] if r['split']=='train' and 'tensors' in r
+                     and (constructor_version is None or r.get('provenance',{}).get('constructor_version')==constructor_version)})
     garden=Path(base.get('garden_directory',dataset/'garden'));added=0
     with GraphArchive(garden) as archive:
         for index,family in enumerate(families):
             if time.monotonic()-start>=seconds:return {'status':'checkpointed','families_completed':index,'total':len(families)}
             for arrays,metadata in panels(archive,archive.graph(family),per_family=per_family,panel_size=base['identity']['panel_size']):
+                if metadata['id'] in seen:continue
+                seen.add(metadata['id'])
                 path=output/'cases'/f'{metadata["id"]}.safetensors';write_tensors(path,arrays)
                 metadata['tensors']={'sha256':sha(path),'shapes':{k:list(v.shape) for k,v in arrays.items()}}
                 atomic(path.with_suffix('.json'),(json.dumps(metadata)+'\n').encode());cases.append(metadata);added+=1

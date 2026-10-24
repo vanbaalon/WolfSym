@@ -145,6 +145,8 @@ def main():
     p.add_argument('--additional',type=Path)
     p.add_argument('--constructor-version',help='Restrict TRAIN capture to a registered constructor version')
     p.add_argument('--reuse-admission',action='store_true',help='Opt into bound checked-incumbent evidence reuse during capture')
+    p.add_argument('--replacement-scope',choices=('root','ancestry'),default='root')
+    p.add_argument('--replacement-limit',type=int)
     a=p.parse_args();kernel.ws.set_threads(1)
     a.dataset=a.dataset or (LOCAL/'controller-next-data-v7' if a.command=='prepare' else LOCAL/'controller-features-v5')
     a.models=a.models or (LOCAL/'controller-next-models-v7' if a.command=='train' else LOCAL/'controller-final-v6/full')
@@ -155,7 +157,7 @@ def main():
     elif a.command=='fit-pilot':
         from wolfsymb_neural.learning.failure_coverage import fit_views
         if a.output is None or a.additional is None:raise ValueError('fit-pilot requires --additional and --output')
-        result=fit_views(a.dataset,a.additional,a.output,seconds=a.seconds)
+        result=fit_views(a.dataset,a.additional,a.output,seconds=a.seconds,scope=a.replacement_scope,maximum=a.replacement_limit)
     elif a.command=='trace':
         from wolfsymb_neural.learning.failure_coverage import collect
         if a.output is None:raise ValueError('trace requires explicit --output')

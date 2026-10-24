@@ -71,3 +71,23 @@ def test_real_checked_graph_panels_keep_mask_domain_and_family(tmp_path):
         assert values['mask'].sum()>=2 and np.any(values['mask']==0)
         assert len(values['mask'])==32 and values['x'].shape==(32,413)
         assert case['provenance']['label_scope']=='observed_graph_only'
+
+
+@pytest.mark.skipif(not available(),reason='optional native teachers')
+def test_intermediate_view_over_existing_view_keeps_unique_case_identities(tmp_path):
+    from wolfsymb_neural.contracts import Budget
+    from wolfsymb_neural.learning import controller_data as D
+    from wolfsymb_neural.learning.reversible import seeds
+    from wolfsymb_neural.learning.graph_views import prepare
+    from wolfsymb_neural.data import owned_extensions as X
+    partition={'records':[{'family':r,'split':'train','component':c[7:]} for r,c in X.RECIPES.values() if r]}
+    row=X.row(next(X.descriptors(partition)))
+    budget=Budget(seconds=1,catalogue='v3',max_actions=64,max_states=128,max_candidates=8,max_subsets=8,max_depth=8)
+    source=tmp_path/'base';one=tmp_path/'one';two=tmp_path/'two'
+    D.prepare([row],source,budget=budget,panel_size=12,maximum=64,workers=1)
+    first=prepare(source,one,per_family=2,seconds=10)
+    assert first['derived_train_decisions']>0
+    second=prepare(one,two,per_family=2,seconds=10)
+    assert second['derived_train_decisions']==0
+    assert len({r['id'] for r in second['cases']})==len(first['cases'])==len(second['cases'])
+    assert {r['id']:r['tensors'] for r in first['cases']}=={r['id']:r['tensors'] for r in second['cases']}

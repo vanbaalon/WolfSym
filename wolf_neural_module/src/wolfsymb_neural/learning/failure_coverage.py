@@ -271,39 +271,70 @@ def prepare(dataset, capture, output, *, seconds=3500, workers=8, maximum=128):
     save(output/'coverage-report.json',receipt);return receipt
 
 
-def matched_views(dataset, additional, output):
+def _coverage_roots(extra, candidates):
+    """Registered new mechanisms may replace panels inside an existing ancestry.
+
+    This broader control is explicit; the original student-root experiment keeps
+    its stricter same-root contract. Bind intermediate panels to a checked graph
+    with a regenerable owned origin, rather than trusting a provenance flag.
+    """
+    from ..data import owned_extensions as X
+    roots={}
+    with GraphArchive(extra['garden_directory']) as archive:
+        for row in candidates:
+            require_train(row)
+            graph=archive.graph(row['family']);p=graph['provenance']
+            if (p.get('constructor_version')!=X.VERSION or graph['split']!='train'
+                    or p.get('external_expression_used') is not False or p.get('student_segments')):
+                raise ValueError('coverage replacement requires a registered original extension graph')
+            regenerated=X.regenerate(p)
+            if (row['component']!=regenerated['component'] or row['root'] not in graph['costs']
+                    or kernel.decode(regenerated['expression_cbor'])!=archive.node(graph['root'])[0]):
+                raise ValueError('coverage replacement origin or ancestry differs')
+            roots[row['id']]={'id':p['seed_id'],'component':row['component'],'split':'train'}
+    return roots
+
+
+def matched_views(dataset, additional, output, *, scope='root',maximum=None):
     """Replace panels within the same root ancestry; preserve sampler positions.
 
     Both arms have the same number/order of ancestry owners and the exact same
     held roots. Tensors and graph blobs remain references to their source stores.
     """
+    if scope not in ('root','ancestry') or maximum is not None and (type(maximum) is not int or not 1<=maximum<=512):
+        raise ValueError('replacement scope/limit')
     dataset,additional,output=map(Path,(dataset,additional,output))
     _,base=D.load(dataset);_,extra=D.load(additional)
     if extra.get('base_dataset_id')!=base['id']:raise ValueError('failure view has a different base')
     old={r['id']:r for r in base['cases']};base_rows=[{**r,'artifact_directory':str(Path(r.get('artifact_directory',dataset)).resolve())} for r in base['cases']]
     replacement=list(base_rows);used=set();pairs=[]
     candidates=[r for r in extra['cases'] if r['id'] not in old and 'tensors' in r]
-    candidates.sort(key=lambda r:(r['provenance'].get('teacher_allocation')!='failure',r['id']))
+    candidates.sort(key=lambda r:(r['provenance'].get('source')=='checked_garden_intermediate',r['provenance'].get('teacher_allocation')!='failure',r['id']))
+    coverage=_coverage_roots(extra,candidates) if scope=='ancestry' else {}
     for row in candidates:
+        if maximum is not None and len(pairs)>=maximum:break
         require_train(row)
-        root=old.get(row['provenance'].get('student_root_id'))
+        root=coverage[row['id']] if scope=='ancestry' else old.get(row['provenance'].get('student_root_id'))
         if root is None or root['split']!='train' or row['component']!=root['component']:
             raise ValueError('failure panel root ancestry differs')
         path=Path(row.get('artifact_directory',additional))/'cases'/(row['id']+'.safetensors')
         arrays=read_tensors(path,row['tensors']['shapes']);known=arrays['mask']>0
         if known.sum()<2 or np.ptp(arrays['ns2_benefit'][known])<=.001:continue
         slots=[i for i,r in enumerate(base_rows) if i not in used and r['split']=='train' and 'tensors' in r
-               and (r['id']==root['id'] or r.get('provenance',{}).get('source_family')==root['family'])]
+               and (r['component']==root['component'] if scope=='ancestry' else
+                    r['id']==root['id'] or r.get('provenance',{}).get('source_family')==root['family'])]
         if not slots:continue
-        at=min(slots,key=lambda i:(base_rows[i]['id']==root['id'],base_rows[i]['id']))
+        at=min(slots,key=lambda i:((base_rows[i]['provenance'].get('source')!='checked_garden_intermediate') if scope=='ancestry'
+                                  else base_rows[i]['id']==root['id'],base_rows[i]['id']))
         if base_rows[at]['component']!=row['component']:raise ValueError('replacement ancestry differs')
         used.add(at);replacement[at]={**row,'artifact_directory':str(Path(row.get('artifact_directory',additional)).resolve())}
         pairs.append({'position':at,'control_case':base_rows[at]['id'],'failure_case':row['id'],
                       'root_case':root['id'],'component':root['component']})
     if not pairs:raise ValueError('no informative paired failure panels')
     identity={'schema':VERSION+'/paired-views','source_sha256':sha(__file__),'base_dataset':base['id'],
-              'additional_dataset':extra['id'],'pairs':pairs}
+              'additional_dataset':extra['id'],'replacement_scope':scope,'maximum_replacements':maximum,'pairs':pairs}
     _pin(output/'identity.json',identity)
+    atomic(output/'sources'/(sha(__file__)+'.py'),Path(__file__).read_bytes())
     for name,rows in (('control',base_rows),('failure',replacement)):
         manifest={**base,'cases':rows,'identity':{**base['identity'],'paired_view':identity,'arm':name},
                   'promotion_ready':False,'validation_unchanged':True}
@@ -316,11 +347,11 @@ def matched_views(dataset, additional, output):
     save(output/'report.json',report);return report
 
 
-def fit_views(dataset, additional, output, *, seconds=3500):
+def fit_views(dataset, additional, output, *, seconds=3500,scope='root',maximum=None):
     from . import objective_round
     if not 0<seconds<=3600:raise ValueError('fit job bound')
     started=time.monotonic();output=Path(output)
-    views=matched_views(dataset,additional,output/'views');reports={}
+    views=matched_views(dataset,additional,output/'views',scope=scope,maximum=maximum);reports={}
     config={'training':{'epochs':4,'batch_size':16,'width':0,'conditional':True,'seeds':[0,1,2],
                        'mode':'near_best','semantic_weight':0,'sampler':'ancestry_uniform',
                        'export':'final_matched_updates','common_inference_log_seconds':-30},

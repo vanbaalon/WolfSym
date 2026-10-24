@@ -86,7 +86,7 @@ def main():
     p.add_argument('--staging',type=Path,default=ROOT/'local/round4-owned-staging-v2');p.add_argument('--dataset',type=Path,default=ROOT/'local/round4-owned-teachers-v1')
     p.add_argument('--output',type=Path);p.add_argument('--comparison',type=Path,default=ROOT/'local/round3-controller-student-models-v1/comparison-amortized.json')
     p.add_argument('--base-dataset',type=Path,help='Append TRAIN recipes as a view over this existing garden')
-    p.add_argument('--constructor-version',default='owned-extensions/1')
+    p.add_argument('--constructor-version',help='Filter original TRAIN sources for graph/yield/audit commands')
     p.add_argument('--train',type=int,default=400);p.add_argument('--validation',type=int,default=100)
     p.add_argument('--seconds',type=float,default=3500);p.add_argument('--workers',type=int,default=8);args=p.parse_args();kernel.ws.set_threads(1)
     if args.command=='prepare':
@@ -112,11 +112,12 @@ def main():
     elif args.command in ('yield','audit-tranche'):
         from wolfsymb_neural.learning import data_yield
         if args.output is None:raise ValueError('source diagnostics require --output')
-        result=(data_yield.summarize(args.dataset,args.output,constructor=args.constructor_version) if args.command=='yield'
-                else data_yield.audit(args.dataset,args.output,constructor=args.constructor_version,seconds=args.seconds))
+        constructor=args.constructor_version or 'owned-extensions/1'
+        result=(data_yield.summarize(args.dataset,args.output,constructor=constructor) if args.command=='yield'
+                else data_yield.audit(args.dataset,args.output,constructor=constructor,seconds=args.seconds))
     elif args.command=='graph':
         from wolfsymb_neural.learning.graph_views import prepare
-        result=prepare(args.dataset,args.output or ROOT/'local/round4-owned-graph-v1',seconds=args.seconds)
+        result=prepare(args.dataset,args.output or ROOT/'local/round4-owned-graph-v1',seconds=args.seconds,constructor_version=args.constructor_version)
     elif args.command=='inverse':
         from wolfsymb_neural.learning.inverse_control import prepare
         result=prepare(args.dataset,args.output or ROOT/'local/round4-inverse-control-v1',seconds=args.seconds)
