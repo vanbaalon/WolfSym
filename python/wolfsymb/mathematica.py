@@ -39,7 +39,7 @@ _OPS = sorted([
 ], key=len, reverse=True)
 
 _NAMED = {"Infinity": "Infinity", "Pi": "Pi", "ImaginaryI": "I", "ExponentialE": "E", "Degree": "Degree"}
-_LETTER = r"A-Za-z$À-ɏͰ-Ͽ℀-⅏"
+_LETTER = r"A-Za-z$À-ɏͰ-Ͽ℀-⅏\U0001d400-\U0001d7ff"
 _NAME = re.compile(rf"[{_LETTER}][{_LETTER}0-9`\u00b2\u00b3\u00b9\u2070-\u209f]*")
 _BLANK = re.compile(rf"([{_LETTER}][{_LETTER}0-9`]*)?(_{{1,3}})(\.)?([{_LETTER}][{_LETTER}0-9`]*)?")
 _NUM = re.compile(r"\d+\^\^[0-9a-zA-Z.]+|(?:\d+\.?\d*|\.\d+)(?:`[\d.]*)?(?:\*\^-?\d+)?")
@@ -59,8 +59,32 @@ def _greek_escape(name):
         return name
 
 
+def _letter_escape(m):
+    """\\[CapitalGamma] -> Γ, \\[ScriptCapitalA] -> 𝒜: letter-like named characters become the
+    characters, so that \\[CapitalGamma]new reads as the one name Γnew, as in Mathematica."""
+    import unicodedata
+    name = m.group(1)
+    if name in _NAMED:
+        return m.group(0)
+    g = _greek_escape(name)
+    if g != name:
+        return g
+    mm = re.match(r"(Script|DoubleStruck|Gothic)(Capital)?([A-Za-z])$", name)
+    if mm:
+        style = {"Script": "SCRIPT", "DoubleStruck": "DOUBLE-STRUCK", "Gothic": "FRAKTUR"}[mm.group(1)]
+        case = "CAPITAL" if mm.group(2) else "SMALL"
+        for full in (f"MATHEMATICAL {style} {case} {mm.group(3).upper()}", f"{style} {case} {mm.group(3).upper()}",
+                     f"BLACK-LETTER {case} {mm.group(3).upper()}"):
+            try:
+                return unicodedata.lookup(full)
+            except KeyError:
+                pass
+    return m.group(0)
+
+
 def _tokens(text: str):
     """[(kind, text, space_before)]; kinds: num, str, name, blank, slot, op, end."""
+    text = re.sub(r"\\\[([A-Za-z]+)\]", _letter_escape, text)
     out, i, n = [], 0, len(text)
     while True:
         space = False

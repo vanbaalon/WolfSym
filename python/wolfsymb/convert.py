@@ -122,6 +122,13 @@ def ident(name: str) -> str:
             out.append(str(unicodedata.digit(ch)))      # superscript and subscript digits: x² -> x2
         else:
             nm = unicodedata.name(ch, "")
+            styled = re.match(r"(?:MATHEMATICAL )?(?:BOLD )?(SCRIPT|DOUBLE-STRUCK|FRAKTUR|BLACK-LETTER) "
+                              r"(CAPITAL|SMALL) ([A-Z])$", nm)
+            if styled:      # 𝒜 -> scrA, ℝ -> dsR, 𝔤 -> frakg
+                st, case, letter = styled.groups()
+                out.append({"SCRIPT": "scr", "DOUBLE-STRUCK": "ds"}.get(st, "frak") +
+                           (letter if case == "CAPITAL" else letter.lower()))
+                continue
             out.append("".join(w.capitalize() for w in re.findall(r"[A-Za-z]+", nm))[:12] or "X")
     s = "".join(out) or "x"
     if not s[0].isalpha():
@@ -289,7 +296,9 @@ def subscript_name(t):
 def iterator(spec, default_var="rep"):
     """Mathematica iterator {i, a, b}, {i, n}, {i, list}, {n} -> (name, domain tree)."""
     if spec.get("head") != "List":
-        raise Untranslatable("an iterator must be a list {i, a, b}")
+        if spec.get("head") in ("Evaluate", "Sequence") or "Sequence" in json.dumps(spec):
+            raise Untranslatable("an iterator must be a list {i, a, b}")
+        return default_var, C("range", I_(1), conv(spec))      # Table[e, n]: n copies
     a = spec["args"]
     if len(a) == 1:
         return default_var, C("range", I_(1), conv(a[0]))
@@ -351,13 +360,12 @@ def _lhs_target(lhs):
     if lhs.get("head") == "Call" and lhs["args"][0].get("head") == "Subscript":
         inner = lhs_function(lhs["args"][0])
         return C(inner["head"], *inner["args"], *[pattern_arg(a) for a in lhs["args"][1:]])
-    if lhs.get("head") == "Call" and "head" in lhs["args"][0] and lhs["args"][0]["head"] not in ("Call", "Derivative"):
-        inner = lhs_function(lhs["args"][0])
+    if lhs.get("head") == "Call" and "head" in lhs["args"][0] and lhs["args"][0]["head"] != "Derivative" \
+            and not (lhs["args"][0]["head"] == "Call" and lhs["args"][0]["args"][0].get("head") == "Derivative"):
+        inner = _lhs_target(lhs["args"][0])       # f[a][b][c] := ... is f(a, b, c) := ...
         return C(inner["head"], *inner["args"], *[pattern_arg(a) for a in lhs["args"][1:]])
     if "head" in lhs and lhs["head"] not in ("Call", "Part"):
         return C(ident(lhs["head"]), *[pattern_arg(a) for a in lhs["args"]])
-    if lhs.get("head") == "Part":
-        raise Untranslatable("assignment to a part m[[i]] = ...")
     raise Untranslatable("this left side of an assignment")
 
 
@@ -397,6 +405,9 @@ def assignment(args):
     # f[n_] := f[n] = rhs (memoisation): script functions memoise by themselves
     if rhs.get("head") == "Set" and rhs["args"][0] == _strip_patterns(lhs):
         rhs = rhs["args"][1]
+    if lhs.get("head") == "Part" and lhs["args"][0].get("atom") == "sym":
+        # m[[i, j]] = v
+        return C("setPart", S(ident(lhs["args"][0]["value"])), *[conv(a) for a in lhs["args"][1:]], conv(rhs))
     target = lhs_function(lhs)
     if "head" in target and target["head"] != "cond" and not _has_pattern(lhs) and target["args"]:
         # f[a] = v with evaluated (non-pattern) arguments: a value for those arguments
@@ -551,7 +562,7 @@ def part(args):
 
 def silent(args):
     inner = conv(args[0])
-    if inner.get("head") in (":=", "void", "block", "do", "while", "setCase", "clear"):
+    if inner.get("head") in (":=", "void", "block", "do", "while", "setCase", "clear", "setPart"):
         return inner
     return C("void", inner)
 
@@ -612,10 +623,13 @@ _SPECIAL = {
     "Series": series, "D": d, "Integrate": integrate, "Limit": limit, "If": if_, "Which": which,
     "While": lambda a: C("while", *[conv(x) for x in a]), "For": for_,
     "AddTo": increment("+"), "SubtractFrom": increment("-"), "TimesBy": increment("*"),
+    "DivideBy": increment("/"),
+    "AppendTo": lambda a: C(":=", conv(a[0]), C("append", conv(a[0]), conv(a[1]))),
+    "PrependTo": lambda a: C(":=", conv(a[0]), C("prepend", conv(a[0]), conv(a[1]))),
     "Increment": increment("+"), "PreIncrement": increment("+"), "Decrement": increment("-"),
     "PreDecrement": increment("-"), "Apply": apply_, "Part": part, "Silent": silent, "Subscript": subscript,
     "Clear": lambda a: clear(a), "ClearAll": lambda a: clear(a), "Remove": lambda a: clear(a),
-    "Unset": lambda a: clear(a),
+    "Unset": lambda a: clear(a), "Assuming": lambda a: C("assuming", *[conv(x) for x in a]),
     "Complex": complex_, "DSolve": dsolve, "Out": out_, "Condition": condition, "MessageName": message,
     "Pattern": pattern, "Blank": blank,
     "Return": lambda a: conv(a[0]) if a else C("void"),

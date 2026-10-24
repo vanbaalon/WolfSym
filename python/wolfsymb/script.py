@@ -486,12 +486,17 @@ class Interpreter:
         head = t.get("head")
         if head == ":=":
             self.assign(t["args"][0], t["args"][1])
+            lhs = t["args"][0]
+            if lhs.get("atom") == "sym" and lhs["value"] in self.env:
+                self.env["previousResult"] = self.env[lhs["value"]]
             return
         if head == "check":
             self.check(t, src)
             return
         v = self.eval_contracted(t)
-        if head in ("show", "print", "assume", "declare", "indices", "algebra", "indexRange", "setCase", "do", "while") or v is None:
+        if v is not None:
+            self.env["previousResult"] = v      # Mathematica's % (the converter writes % so)
+        if head in ("show", "print", "assume", "declare", "indices", "algebra", "indexRange", "setCase", "setPart", "do", "while") or v is None:
             return
         if self.echo:
             self.emit(f"  » {src}")
@@ -811,7 +816,7 @@ class Interpreter:
             return self.apply(f, _splice([self.eval(a, env) for a in args]), head)
         if head in BUILTINS:
             vals = _splice([self.eval(a, env) for a in args])
-            return BUILTINS[head](*vals)
+            return _listable(head, vals)
         if head == "meta":
             return PatternValue(t, env)
         vals = _splice([self.eval(a, env) for a in args])
@@ -1333,16 +1338,7 @@ def _sp_set(it, args, env, attrs):
     f(x) := body defines a function there; f(0) := v adds a value for literal arguments."""
     lhs, rhs = args
     if lhs.get("atom") == "sym":
-        name = lhs["value"]
-        value = it.eval(rhs, env)
-        owner = env.owner(name) if isinstance(env, Scope) else None
-        if owner is not None:
-            owner[name] = value
-        elif name in it.env or not isinstance(env, Scope):
-            it.bind(name, value)
-        else:
-            env[name] = value
-        return value
+        return _assign(it, lhs["value"], it.eval(rhs, env), env)
     if lhs.get("head") == "at":
         raise ScriptError("indexed assignment T[i] := ... is a statement, not an expression")
     if "head" in lhs:
@@ -1350,6 +1346,75 @@ def _sp_set(it, args, env, attrs):
         it.define(lhs, rhs, target)
         return None
     raise ScriptError("the left side of := must be a name or f(x, ...)")
+
+
+def _assign(it, name, value, env):
+    owner = env.owner(name) if isinstance(env, Scope) else None
+    if owner is not None:
+        owner[name] = value
+    elif name in it.env or not isinstance(env, Scope):
+        it.bind(name, value)
+    else:
+        env[name] = value
+    return value
+
+
+def _listable(head, vals):
+    """A built-in applied to lists threads over them, as Mathematica's Listable functions do
+    (together(list(a, b)) is list(together(a), together(b))); list functions take lists whole."""
+    f = BUILTINS[head]
+    if head in LIBRARY or not any(isinstance(v, list) for v in vals):
+        return f(*vals)
+    try:
+        return f(*vals)
+    except (TypeError, ScriptError, WolfSymbError):
+        n = {len(v) for v in vals if isinstance(v, list)}
+        if len(n) != 1:
+            raise
+        k = n.pop()
+        return [_listable(head, [v[j] if isinstance(v, list) else v for v in vals]) for j in range(k)]
+
+
+def _sp_assuming(it, args, env, attrs):
+    """assuming(conditions, body): the body (the conditions are for the reader; the functions that
+    need signs take them from assume(...))."""
+    return it.eval(args[-1], env)
+
+
+def _sp_set_part(it, args, env, attrs):
+    """setPart(m, i, j, v): m with its part (i, j) replaced by v, assigned back to m
+    (Mathematica's m[[i, j]] = v); indices as in part(...)."""
+    if args[0].get("atom") != "sym":
+        raise ScriptError("setPart: the first argument must be a name")
+    name = args[0]["value"]
+    idx = [it.eval(a, env) for a in args[1:-1]]
+    value = it.eval(args[-1], env)
+    return _assign(it, name, _set_part(it.eval(args[0], env), idx, value), env) and value
+
+
+def _set_part(v, idx, new):
+    if not idx:
+        return new
+    i, rest = idx[0], idx[1:]
+    if not isinstance(v, list):
+        raise ScriptError(f"setPart: {_show(v)} is not a list")
+    out = list(v)
+    if isinstance(i, Expr) and i.kind == "symbol" and i.name == "All":
+        ks = range(1, len(out) + 1)
+    elif isinstance(i, Expr) and i.kind == "call" and i.name == "Span":
+        a = _int(i.args[0]) if i.args[0].is_number() else 1
+        b = _int(i.args[1]) if i.args[1].is_number() else len(out)
+        ks = range(a if a > 0 else len(out) + a + 1, (b if b > 0 else len(out) + b + 1) + 1)
+    elif isinstance(i, list):
+        ks = [_int(k) for k in i]
+    else:
+        ks = [_int(i)]
+    for k in ks:
+        if k == 0 or abs(k) > len(out):
+            raise ScriptError(f"setPart: index {k} out of range 1 .. {len(out)}")
+        j = k - 1 if k > 0 else len(out) + k
+        out[j] = _set_part(out[j], rest, new)
+    return out
 
 
 def _sp_block(it, args, env, attrs):
@@ -1445,7 +1510,8 @@ SPECIAL = {
     "print": _sp_show, "assume": _sp_assume, "algebra": _sp_algebra, "indices": _sp_indices, "if": _sp_if,
     "indexRange": _sp_index_range, ":=": _sp_set, "setCase": _sp_set_case,
     "cond": lambda it, args, env, attrs: PatternValue({"head": "cond", "args": args}, env), "block": _sp_block, "local": _sp_local, "do": _sp_do,
-    "while": _sp_while, "void": _sp_void, "clear": _sp_clear,
+    "while": _sp_while, "void": _sp_void, "clear": _sp_clear, "setPart": _sp_set_part,
+    "assuming": _sp_assuming,
     "<": _compare("<"), ">": _compare(">"), "<=": _compare("<="), ">=": _compare(">="), "!=": _compare("!="),
 }
 
@@ -2034,6 +2100,12 @@ def _length(v):
 
 
 def _map(f, xs):
+    """map(f, list) and, as Mathematica's Map, map(f, a + b) = f(a) + f(b); an atom is unchanged."""
+    if isinstance(xs, Expr):
+        if not xs.args or xs.kind in ("number", "symbol"):
+            return xs
+        from .calculus import rebuild_node
+        return rebuild_node(xs, [_num(_call(f, x)) for x in xs.args])
     return [_call(f, x) for x in xs]
 
 

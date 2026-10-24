@@ -191,3 +191,38 @@ def test_clear_and_notebook_boxes():
     out = io.StringIO()
     it = run_text(ws + "check(y = 9)\ncheck(z = 3 x^2)\n", out=out)
     assert it.failed == [] and it.passed == 2, out.getvalue()
+
+
+def test_part_assignment():
+    ws = convert_text("""m = {{1, 2}, {3, 4}}; m[[1, 2]] = x; v = {1, 2, 3}; v[[All]] = 0;
+f[n_] := Module[{t = Table[0, {n}]}, Do[t[[k]] = k^2, {k, n}]; t]
+w = f[3]
+""")
+    assert "setPart(m, 1, 2, x)" in ws
+    out = io.StringIO()
+    it = run_text(ws + "check(m = list(list(1, x), list(3, 4)))\ncheck(v = list(0, 0, 0))\ncheck(w = list(1, 4, 9))\n",
+                  out=out)
+    assert it.failed == [] and it.passed == 3 and "»" not in out.getvalue(), out.getvalue()
+
+
+def test_listable_assuming_previous_result_and_appends():
+    ws = convert_text("""b = Together[{1/x + 1/y, 1/x - 1}]
+c = Map[f, a1 + a2]
+e = Assuming[eps > 0, Integrate[r, {r, eps, 1}]]
+x1 = 7
+y1 = % + 1
+l = {}; AppendTo[l, 1]; AppendTo[l, 2]; PrependTo[l, 0]
+R[l1_][f0_][f1_] := l1 f0 f1
+z = R[a][b][c]
+o = Table[1, 3]
+""")
+    out = io.StringIO()
+    it = run_text(ws + """check(b = list((x + y)/(x y), (1 - x)/x))
+check(c = f(a1) + f(a2))
+check(e = 1/2 - eps^2/2)
+check(y1 = 8)
+check(l = list(0, 1, 2))
+check(z = a b c)
+check(o = list(1, 1, 1))
+""", out=out)
+    assert it.failed == [] and it.passed == 7, out.getvalue()
