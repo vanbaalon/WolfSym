@@ -143,21 +143,24 @@ def canonical(e) -> Expr:
 
 
 def simplify_full(e) -> Expr:
-    """canonical, then the best-first simplify search (for the shortest form)."""
+    """canonical, then the best-first simplify search (for the shortest form); large inputs get
+    the shorter of their cancelled and factored forms instead of the search."""
     e = canonical(e)
     if e == 0:
         return e
-    if _plain_rational(e) and len(str(e)) > 400:
-        # a large rational function: the search would only rediscover the cancelled or the factored
-        # form, at a cost growing with the size; take the shorter of the two
+    size = len(str(e))
+    if size > 1500 or (size > 400 and _plain_rational(e)):
+        # the search's cost grows quickly with the size, and on a large input it mostly rediscovers
+        # the cancelled or the factored form: take the shorter of the two (huge inputs: as they are)
+        if size > 20000:
+            return e
         try:
             f = factor(e)
         except Exception:      # noqa: BLE001 - factoring is an optional improvement
             return e
-        return f if len(str(f)) < len(str(e)) else e
-    # the search's cost grows with the size: large expressions get a short search
-    s = simplify(e) if len(str(e)) <= 1500 else simplify(e, max_states=12, patience=4)
-    return s if len(str(s)) <= len(str(e)) else e
+        return f if len(str(f)) < size else e
+    s = simplify(e)
+    return s if len(str(s)) <= size else e
 
 
 def _plain_rational(e: Expr) -> bool:
