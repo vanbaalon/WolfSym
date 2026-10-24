@@ -2,7 +2,7 @@
 rules, pure functions, parts and compound statements. It produces trees with Mathematica's
 FullForm heads (Plus, Times, Set, SetDelayed, Pattern, Blank, Rule, ReplaceAll, Part, Function,
 Slot, ...) as FacetIR-shaped dicts: {"atom": kind, "value": text} or {"head": name, "args": [...]};
-a compound head such as f[a][b] or f'[x] is {"head": "Apply", "args": [head, args...]}.
+a compound head such as f[a][b] or f'[x] is {"head": "Call", "args": [head, args...]}.
 
 Nothing is evaluated. wolfsymb.convert uses the trees to translate notebooks into scripts.
 """
@@ -355,7 +355,7 @@ class _Parser:
 def _apply(head, args):
     if head.get("atom") == "sym":
         return {"head": head["value"], "args": list(args)}
-    return {"head": "Apply", "args": [head] + list(args)}
+    return {"head": "Call", "args": [head] + list(args)}
 
 
 def _negate(e):

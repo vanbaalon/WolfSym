@@ -911,7 +911,7 @@ private:
                      a[i]->args[1]->tag == Tag::Sym && a[i]->args[1]->text == "_";
                 if (ok) ps += (i ? ", " : "") + a[i]->args[0]->text;
             }
-            if (ok) return "(" + ps + ") |-> " + print(a.back());
+            if (ok) return "(" + ps + ") |-> " + wrap(a.back(), prec(a.back()) < 40);
         }
         if (a.size() == 2 && a[0]->is("binder") && a[0]->args.size() == 2 && simple_ident(n.text)) {
             const Ref& v = a[0]->args[0];
@@ -919,7 +919,7 @@ private:
             if (d->is("approach") && d->args.size() == 1)
                 return n.text + "[" + print(v) + " -> " + print(d->args[0]) + "](" + print(a[1]) + ")";
             if (n.text == "lam" && d->tag == Tag::Sym && d->text == "_")
-                return print(v) + " |-> " + print(a[1]);
+                return print(v) + " |-> " + wrap(a[1], prec(a[1]) < 40);
             return n.text + "[" + print(v) + " : " + print(d) + "](" + print(a[1]) + ")";
         }
         if (n.text == "meta" && a.size() == 1 && a[0]->tag == Tag::Sym) {

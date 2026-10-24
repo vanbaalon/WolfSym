@@ -78,7 +78,7 @@ _SAME = {
     "SeriesCoefficient": "seriesCoefficient", "Residue": "residue", "MatchQ": "matchQ", "Cases": "cases",
 }
 # higher-order functions: which arguments are functions (built-in names there become lambdas)
-_FUNCTION_ARGS = {"Map": [0], "Select": [1], "Apply": [0], "Fold": [0], "FoldList": [0], "Nest": [0],
+_FUNCTION_ARGS = {"Map": [0], "Select": [1], "Fold": [0], "FoldList": [0], "Nest": [0],
                   "NestList": [0], "Array": [0], "Outer": [0], "Scan": [0], "SortBy": [1], "Composition": None,
                   "MapThread": [0], "Sort": [1], "Count": [], "MapIndexed": [0], "FixedPoint": [0]}
 # wrappers that are the identity for a script (display, timing, messages)
@@ -153,7 +153,7 @@ def conv(t, ctx=None):
             return _real(v)
         return dict(t)
     head, args = t["head"], t["args"]
-    if head == "Apply":
+    if head == "Call":
         return conv_apply(args[0], args[1:])
     if head in _IDENTITY:
         return conv(args[0]) if args else C("void")
@@ -235,7 +235,7 @@ def composition(fs):
 
 def conv_apply(h, args):
     """f[a][b] and derivatives: Derivative[n][f][x] -> diff(f(x), x, n)."""
-    if h.get("head") == "Apply" and h["args"][0].get("head") == "Derivative":
+    if h.get("head") == "Call" and h["args"][0].get("head") == "Derivative":
         orders = [int(o["value"]) for o in h["args"][0]["args"]]
         f = h["args"][1]
         if f.get("atom") == "sym" and len(args) == len(orders):
@@ -252,12 +252,12 @@ def conv_apply(h, args):
         return C(inner["head"], *inner["args"], *[conv(a) for a in args])
     if h.get("head") == "Function":
         return C("apply", conv(h), *[conv(a) for a in args])
-    if "head" in h and h["head"] not in ("Apply", "Part", "Derivative") and h["head"] not in _SPECIAL:
+    if "head" in h and h["head"] not in ("Call", "Part", "Derivative") and h["head"] not in _SPECIAL:
         # a curried family f[a][b] is written f(a, b) everywhere (definitions and uses)
         inner = conv(h)
         if inner.get("head") and inner["head"] not in _SAME.values():
             return C(inner["head"], *inner["args"], *[conv(a) for a in args])
-    if h.get("head") == "Apply":
+    if h.get("head") == "Call":
         inner = conv_apply(h["args"][0], h["args"][1:])
         if "head" in inner:
             return C(inner["head"], *inner["args"], *[conv(a) for a in args])
@@ -319,21 +319,40 @@ def binder_form(head, body, specs):
 
 def lhs_function(lhs):
     """The script form of a definition's left side: f[x_, y_] -> f(x, y); literals stay;
-    f[x_] /; test -> cond(f(x), test) (a guarded definition)."""
+    f[x_] /; test -> cond(f(x), test) (a guarded definition); tests on parameters (x_?NumericQ,
+    x_ /; x > 0) become guards too."""
+    if lhs.get("head") in ("HoldPattern", "Verbatim"):
+        return lhs_function(lhs["args"][0])
     if lhs.get("head") == "Condition":
         return C("cond", lhs_function(lhs["args"][0]), conv(lhs["args"][1]))
+    guards = []
+    _guards.append(guards)
+    try:
+        target = _lhs_target(lhs)
+    finally:
+        _guards.pop()
+    if guards:
+        test = guards[0] if len(guards) == 1 else C("and", *guards)
+        return C("cond", target, test)
+    return target
+
+
+_guards = []
+
+
+def _lhs_target(lhs):
     if lhs.get("atom") == "sym":
         return S(ident(lhs["value"]))
     if lhs.get("head") == "Subscript":
         base = lhs["args"][0]
         return C(ident(base["value"]), *[pattern_arg(a) for a in lhs["args"][1:]])
-    if lhs.get("head") == "Apply" and lhs["args"][0].get("head") == "Subscript":
+    if lhs.get("head") == "Call" and lhs["args"][0].get("head") == "Subscript":
         inner = lhs_function(lhs["args"][0])
         return C(inner["head"], *inner["args"], *[pattern_arg(a) for a in lhs["args"][1:]])
-    if lhs.get("head") == "Apply" and "head" in lhs["args"][0] and lhs["args"][0]["head"] not in ("Apply", "Derivative"):
+    if lhs.get("head") == "Call" and "head" in lhs["args"][0] and lhs["args"][0]["head"] not in ("Call", "Derivative"):
         inner = lhs_function(lhs["args"][0])
         return C(inner["head"], *inner["args"], *[pattern_arg(a) for a in lhs["args"][1:]])
-    if "head" in lhs and lhs["head"] not in ("Apply", "Part"):
+    if "head" in lhs and lhs["head"] not in ("Call", "Part"):
         return C(ident(lhs["head"]), *[pattern_arg(a) for a in lhs["args"]])
     if lhs.get("head") == "Part":
         raise Untranslatable("assignment to a part m[[i]] = ...")
@@ -353,7 +372,14 @@ def pattern_arg(a):
     if a.get("head") == "Optional":
         raise Untranslatable("optional arguments x_ : default")
     if a.get("head") in ("Condition", "PatternTest"):
-        return pattern_arg(a["args"][0])
+        var = pattern_arg(a["args"][0])
+        if _guards and var.get("atom") == "sym":
+            t = a["args"][1]
+            if a["head"] == "PatternTest":
+                t = {"head": t["value"], "args": [{"atom": "sym", "value": a["args"][0]["args"][0]["value"]}]} \
+                    if t.get("atom") == "sym" else {"head": "Call", "args": [t, a["args"][0]["args"][0]]}
+            _guards[-1].append(conv(t))
+        return var
     if a.get("head") == "Blank":
         _anon[0] += 1
         return S(f"any{_anon[0]}")
@@ -504,7 +530,12 @@ def increment(op):
 
 
 def apply_(args):
+    """f @@ list: the elements become the arguments (Plus @@ v is total(v))."""
     f, lst = args
+    if f.get("atom") == "sym" and f["value"] in ("Plus", "Times"):
+        return C("total" if f["value"] == "Plus" else "timesList", conv(lst))
+    if f.get("atom") == "sym" and f["value"] in _SAME and _SAME[f["value"]].isidentifier():
+        return C("applyList", S(_SAME[f["value"]]), conv(lst))
     return C("applyList", conv(f), conv(lst))
 
 

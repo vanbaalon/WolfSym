@@ -1875,7 +1875,7 @@ def _cases(xs, p):
 LIBRARY = {
     "matchQ": _match_q, "cases": _cases,
     "join": lambda *ls: [x for l in ls for x in _seq(l)], "range": _range_list, "rangeList": _range_list,
-    "total": _total,
+    "total": _total, "timesList": lambda v: _fold(lambda a, b: _broadcast("*", a, b), api.number(1), _seq(v)),
     "reverse": lambda v: list(reversed(_seq(v))), "sort": _sort,
     "select": lambda xs, f, n=None: [x for x in _seq(xs) if _truthy(_call(f, x))][: None if n is None else _int(n)],
     "append": lambda v, x: list(_seq(v)) + [x], "prepend": lambda v, x: [x] + list(_seq(v)),

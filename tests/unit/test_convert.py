@@ -20,7 +20,7 @@ def show(t):
     ("f[x_] := x^2", "SetDelayed[f[Pattern[x, Blank[]]], Power[x, 2]]"),
     ("e /. {x -> 1, y :> 2}", "ReplaceAll[e, List[Rule[x, 1], RuleDelayed[y, 2]]]"),
     ("m[[1, 2]]", "Part[m, 1, 2]"),
-    ("f'[x] + #^2 &", "Function[Plus[Apply[Apply[Derivative[1], f], x], Power[Slot[1], 2]]]"),
+    ("f'[x] + #^2 &", "Function[Plus[Call[Call[Derivative[1], f], x], Power[Slot[1], 2]]]"),
     ("a - b c", "Plus[a, Times[-1, Times[b, c]]]"),
     ("x // N", "N[x]"),
     ("f @@ {a, b}", "Apply[f, List[a, b]]"),
@@ -150,3 +150,24 @@ check(g = 2 f + 1)
 check(f(3) = 9)
 """, out=out)
     assert it.failed == [] and it.passed == 5, out.getvalue()
+
+
+def test_parameter_tests_become_guards_and_apply_splices():
+    ws = convert_text("""k[x_?(# > 1 &)] := 1
+p[x_?EvenQ] := x/2
+HoldPattern[h[x_]] := x + 1
+s = Plus @@ {a, b, c}
+t = Times @@ {a, b, 2}
+mx = Max @@ {1, 5, 2}
+""")
+    assert "cond(k(x), apply(s1 |-> (s1 > 1), x)) := 1" in ws
+    out = io.StringIO()
+    it = run_text(ws + """check(k(2) = 1)
+check(k(0) = k(0))
+check(p(4) = 2)
+check(h(1) = 2)
+check(s = a + b + c)
+check(t = 2 a b)
+check(mx = 5)
+""", out=out)
+    assert it.failed == [] and it.passed == 7, out.getvalue()
