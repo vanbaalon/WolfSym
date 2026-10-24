@@ -201,13 +201,17 @@ the same numbers of solutions and real solutions as msolve. WolfSymb uses 8 thre
   | System | WolfSymb | Mathematica 15 |
   |---|---:|---:|
   | katsura-5, one parameter | 0.26 s | 3.82 s |
-  | katsura-4, two parameters | 0.77 s | 12.9 s |
-  | katsura-5, two parameters (36 MB of output) | 36.6 s | > 1200 s |
+  | katsura-4, two parameters | 0.38 s | 12.9 s |
+  | katsura-5, two parameters (36 MB of output) | 12.8 s | > 1200 s |
+  | katsura-4, three parameters (`+ c·x2` in the second equation) | 1.65 s | 50.4 s |
 
-  Evaluation and interpolation: F4 replays at 80 × 196 points per prime for the last system. Each prime's
-  nested rational functions become numerators over a common denominator modulo p before lifting, so no
-  multivariate gcd over Q is computed (that conversion took 250 of the earlier 307 s). Interpolation at shared
-  points is a matrix–vector product, and a denominator found for one coefficient is tried first for the next.
+  Evaluation and interpolation. The first prime reconstructs densely and learns the supports (which
+  monomials of the parameters occur in each coefficient); every further prime is interpolated sparsely in the
+  outer parameters (Zippel): at geometric values of t_1..t_{k-1}, only t_0 is reconstructed, the scale of the
+  common denominator comes from one small linear system per element, and each coefficient is solved from as
+  many values as it has terms (transposed Vandermonde). katsura-5 with two parameters needs 80 × 49 replays per
+  prime instead of 80 × 196. Each prime's result becomes numerators over a common denominator modulo p before
+  lifting, so no multivariate gcd over Q is computed. Before this work the same system took 307 s.
 - msolve's input parser silently misreads parentheses and repeated factors (`x*x`); the driver therefore feeds
   it expanded input. An earlier run with unexpanded input timed different systems.
 - Reproduce: `python -m tests.benchmarks.groebner_bench wolfsymb | singular | msolve`, then `report`;

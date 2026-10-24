@@ -214,3 +214,23 @@ def test_thread_count_does_not_change_the_basis():
     finally:
         ws.set_threads(before)
     assert one == four
+
+
+def test_three_parameter_interpolation_matches_generic():
+    # Later primes interpolate sparsely in the outer parameters with the supports of the first.
+    from tests.benchmarks.groebner_bench import katsura
+    a, b, c = ws.symbols("a b c")
+    xs, eqs = katsura(3)
+    gens = list(ws.symbols(" ".join(xs)))
+    env = dict(zip(xs, gens))
+    polys = [ws.parse(e, symbols=env) for e in eqs]
+    polys[-1] = polys[-1] + a * gens[1]
+    polys[0] = polys[0] + b * gens[0] ** 2
+    polys[1] = polys[1] + c * gens[2]
+    A = ws.groebner_basis(polys, gens)
+    _core.set_groebner_engine("buchberger")
+    try:
+        B = ws.groebner_basis(polys, gens)
+    finally:
+        _core.set_groebner_engine("auto")
+    assert sorted(map(str, A)) == sorted(map(str, B))

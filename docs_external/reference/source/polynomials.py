@@ -792,9 +792,11 @@ ENTRIES = [
                    "Other symbols are parameters and the basis is computed over Q(i)(parameters); every element is then primitive "
                    "over Q[parameters]. One real parameter uses evaluation and interpolation (F4 replays at many values of the "
                    "parameter, rational reconstruction in it; katsura-5 with a parameter: 0.26 s, Mathematica 3.8 s); "
-                   "two or three parameters reconstruct recursively, one parameter after the other, and lift the numerators "
-                   "over a common denominator (katsura-4 with two: 0.77 s, Mathematica 12.9 s; katsura-5 with two: 37 s, "
-                   "Mathematica over 20 minutes); more use the generic Buchberger engine.",
+                   "two or three parameters: the first prime reconstructs recursively and learns which monomials occur, "
+                   "later primes interpolate sparsely in the outer parameters (Zippel), and the numerators over a common "
+                   "denominator are lifted (katsura-4 with two: 0.38 s, Mathematica 12.9 s; katsura-5 with two: 13 s, "
+                   "Mathematica over 20 minutes; katsura-4 with three: 1.7 s, Mathematica 50 s); more parameters use the "
+                   "generic Buchberger engine.",
                    "Lex on a zero-dimensional ideal is computed as grevlex followed by FGLM, per prime (F4 directly in lex lets "
                    "intermediate degrees run away: katsura-4 in lex takes 2 ms this way).",
                    "The result over Q is accepted when a further prime reproduces the reconstruction (probabilistic, as msolve and "
