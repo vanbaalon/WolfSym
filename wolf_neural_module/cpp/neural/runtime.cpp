@@ -33,7 +33,7 @@ long cost(const Stats& s, const std::string& measure) {
 void validate_budget(const Limits& b) {
     if (!std::isfinite(b.seconds) || b.seconds<0 || b.max_states<0 || b.max_actions<0 || b.max_depth<0 || b.max_candidates<0
         || b.max_nodes<1 || b.max_terms<1 || b.max_coefficient_bits<1 || b.max_power<1 || b.max_subsets<0 || b.max_subsets>64
-        || !std::isfinite(b.growth_factor) || b.growth_factor<1 || (b.catalogue!="v1" && b.catalogue!="v2"))
+        || !std::isfinite(b.growth_factor) || b.growth_factor<1 || (b.catalogue!="v1" && b.catalogue!="v2" && b.catalogue!="v3"))
         throw std::invalid_argument("invalid runtime budget");
 }
 void check_limits(const Snapshot& s, const Limits& b) {
@@ -104,7 +104,7 @@ std::shared_ptr<Snapshot> Session::snapshot(const Expression& e, const Limits& l
 
 std::pair<std::vector<NativeAction>,bool> Session::enumerate(const Expression& expression,const Limits& b,bool root_only,const std::vector<Expression>& recent) {
     std::lock_guard lock(mutex_);
-    if (b.catalogue!="v1" && b.catalogue!="v2") throw std::invalid_argument("unsupported action catalogue");
+    if (b.catalogue!="v1" && b.catalogue!="v2" && b.catalogue!="v3") throw std::invalid_argument("unsupported action catalogue");
     auto state=snapshot(expression,b);
     std::vector<NativeAction> actions;
     std::vector<Expression> targets;
@@ -148,6 +148,7 @@ std::pair<std::vector<NativeAction>,bool> Session::enumerate(const Expression& e
     for (const auto& target:targets) {
         auto target_snapshot=snapshot(target,b);
         std::string proposal_key=target_snapshot->digest+":"+b.catalogue+":"+std::to_string(b.max_subsets);
+        if (b.catalogue=="v3") proposal_key+=":degree="+std::to_string(b.max_power);
         auto cached=proposals_.find(proposal_key);
         if (cached!=proposals_.end()) {
             complete &= cached->second.complete;
@@ -163,6 +164,14 @@ std::pair<std::vector<NativeAction>,bool> Session::enumerate(const Expression& e
         for (const char* op:{"factor","cancel","together","expand"}) emit(op);
         if (b.catalogue=="v1") continue;
         emit("factor_content");
+        if (b.catalogue=="v3") {
+            for (const auto& symbol:KernelBridge::symbols(target)) {
+                try { KernelBridge::polynomial_degree(target,symbol,b.max_power,target_snapshot->nodes); }
+                catch (const UnsupportedDomainError&) { continue; }
+                catch (const std::length_error&) { complete=false;target_complete=false;continue; }
+                emit("horner",{},symbol);
+            }
+        }
         if (KernelBridge::sum(target)) {
             auto terms=KernelBridge::args(target);
             ExpressionMap<std::vector<int>> denominators,variables;
@@ -214,6 +223,7 @@ std::string Session::operation_key(const NativeAction& a,const Limits& b) {
     std::string key=target->digest+":"+a.operation+":"+a.inner_op+":"+a.coeff_op;
     if (a.variable) key+=":"+snapshot(a.variable,b)->digest;
     for (int index:a.subset) key+=":"+std::to_string(index);
+    if (a.operation=="horner") key+=":degree="+std::to_string(b.max_power)+":terms="+std::to_string(b.max_terms);
     return key;
 }
 bool Session::cached_noop(const NativeAction& a,const Limits& b) {
@@ -222,6 +232,7 @@ bool Session::cached_noop(const NativeAction& a,const Limits& b) {
 }
 Session::PendingOperation Session::prepare_operation(const Expression& e,const NativeAction& a,const Limits& b) {
     if (a.source!=e) throw std::invalid_argument("stale native source");
+    if (a.operation=="horner" && b.catalogue!="v3") throw std::invalid_argument("Horner requires catalogue v3");
     auto source=snapshot(e,b);
     if (std::find(source->nodes.begin(),source->nodes.end(),a.target)==source->nodes.end() || !KernelBridge::actionable(a.target))
         throw std::invalid_argument("native target absent or not actionable");
@@ -230,7 +241,9 @@ Session::PendingOperation Session::prepare_operation(const Expression& e,const N
     Expression value; bool checked=false;
     if (found!=operations_.end()) { value=found->second.value; checked=found->second.checked; }
     else {
-        value=KernelBridge::transform(a.target,a.operation,a.subset,a.variable,a.inner_op,a.coeff_op,b.max_terms);
+        auto target=snapshot(a.target,b);
+        value=KernelBridge::transform(a.target,a.operation,a.subset,a.variable,a.inner_op,a.coeff_op,
+                                      b.max_terms,b.max_power,&target->nodes);
         auto output=snapshot(value,b);
         if (output->stats.term_count>(size_t)b.max_terms && (a.operation=="expand" || a.inner_op=="expand"))
             throw std::length_error("max_terms");
@@ -270,6 +283,7 @@ Expression Session::apply(const Expression& e,const NativeAction& a,const Limits
 NativeResult Session::search(const Expression& initial, const Limits& b, const std::string& measure, const std::string& strategy, const std::string& form) {
     std::lock_guard lock(mutex_);
     validate_budget(b);
+    if (strategy=="neural" && b.catalogue=="v3") throw std::invalid_argument("installed controller checkpoint does not support catalogue v3");
     if (strategy=="b3") return mcts(initial,b,measure,form);
     if (strategy!="b0" && strategy!="b1" && strategy!="b2" && strategy!="b4" && strategy!="neural") throw std::invalid_argument("unsupported native strategy");
     if(strategy=="neural" && !controller_)throw std::invalid_argument("neural search requires installed controller");

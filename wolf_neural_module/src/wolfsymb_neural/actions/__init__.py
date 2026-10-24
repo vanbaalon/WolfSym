@@ -1,7 +1,7 @@
 """Source-bound macro-actions; all equal occurrences of the target are rebuilt."""
 from .. import kernel
-from ..contracts import Action, ActionArguments, ACTION_V2, Budget, OPERATIONS
-from ..errors import InvalidTrace
+from ..contracts import Action, ActionArguments, ACTION_V2, ACTION_V3, Budget, OPERATIONS
+from ..errors import InvalidTrace, ResourceLimit, UnsupportedFragment
 from ..serialization import digest_json
 
 class StateCache:
@@ -44,10 +44,11 @@ class StateCache:
             self.digests[expr] = kernel.digest(expr)
         return self.digests[expr]
 
-    def transform(self, target, action):
-        key = (target, action.operation, action.arguments)
+    def transform(self, target, action, deadline=None):
+        key = (target, action.version, action.operation, action.arguments)
         if key not in self.operations:
-            value = kernel.transform(target, action.operation, action.arguments, self.budget.max_terms)
+            options = {'max_degree': self.budget.max_power, 'budget': self.budget, 'deadline': deadline} if action.operation == 'horner' else {}
+            value = kernel.transform(target, action.operation, action.arguments, self.budget.max_terms, **options)
             # Congruence: replacing every occurrence of an equal rational
             # subtree preserves the surrounding expression. Cache only a
             # successful, exactly checked transformation, never a failure.
@@ -112,7 +113,8 @@ def enumerate_actions(expr, *, budget=None, root_only=False, deadline=None, memo
         candidates = candidates[:1] if candidates and candidates[0] == expr else []
     complete = len(candidates) <= budget.max_candidates
     source, actions = memo.digest(expr), []
-    domain = memo.domain(expr, conditions) if budget.catalogue == 'v2' else ''
+    domain = memo.domain(expr, conditions) if budget.catalogue != 'v1' else ''
+    version = ACTION_V3 if budget.catalogue == 'v3' else ACTION_V2
     for node in candidates[:budget.max_candidates]:
         if deadline:
             deadline()
@@ -121,12 +123,23 @@ def enumerate_actions(expr, *, budget=None, root_only=False, deadline=None, memo
             if budget.catalogue == 'v1':
                 actions.append(Action(source, target, operation))
             else:
-                actions.append(Action(source, target, operation, ACTION_V2, arguments, domain))
+                actions.append(Action(source, target, operation, version, arguments, domain))
         for operation in OPERATIONS:
             action(operation)
         if budget.catalogue == 'v1':
             continue
         action('factor_content')
+        if budget.catalogue == 'v3':
+            # Keep the new primitive reachable before the bounded subset list.
+            for symbol in kernel.symbols(node):
+                try:
+                    kernel.polynomial_degree(node, symbol, budget.max_power, nodes=memo.nodes(node), deadline=deadline)
+                except UnsupportedFragment:
+                    continue
+                except ResourceLimit:
+                    complete = False
+                    continue
+                action('horner', ActionArguments(variable=memo.digest(symbol)))
         if node.kind == 'add':
             subsets, all_subsets = memo.subsets(node)
             complete &= all_subsets
@@ -152,11 +165,13 @@ def execute(expr, action, *, budget=None, deadline=None, memo=None, conditions=(
         deadline()
     if memo.digest(expr) != action.source:
         raise InvalidTrace('stale action source')
-    if action.version == ACTION_V2 and action.domain_digest != memo.domain(expr, conditions):
+    if action.version == ACTION_V3 and budget.catalogue != 'v3':
+        raise InvalidTrace('v3 action requires catalogue v3')
+    if action.version in {ACTION_V2, ACTION_V3} and action.domain_digest != memo.domain(expr, conditions):
         raise InvalidTrace('action domain conditions mismatch')
     target = next((node for node in memo.nodes(expr) if memo.digest(node) == action.target), None)
     if target is None:
         raise InvalidTrace('action target is absent from source')
     if target.kind not in {'add', 'mul', 'pow'}:
         raise InvalidTrace('target is not an actionable node')
-    return kernel.replace(expr, target, memo.transform(target, action))
+    return kernel.replace(expr, target, memo.transform(target, action, deadline))

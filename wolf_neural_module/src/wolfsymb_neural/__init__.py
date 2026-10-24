@@ -42,11 +42,11 @@ def simplify(expr, *, goal=None, budget=None, strategy="b2", model=None, backend
         raise ValueError("backend must be auto, python or native")
     from .search.native import available
     if strategy == "b3":
-        if backend == "native" or (backend == "auto" and available()):
+        if backend == "native" or (backend == "auto" and available((budget or Budget()).catalogue)):
             from .search.native import search
         else:
             from .search.mcts import search
-    elif backend == "native" or (backend == "auto" and available()):
+    elif backend == "native" or (backend == "auto" and available((budget or Budget()).catalogue)):
         from .search.native import search
     else:
         from .search.baselines import search

@@ -92,7 +92,7 @@ evaluation-only Horner probe. It improves 46/47 existing endpoints and reaches
 the imported reference's kernel leaf count on 25. This is evidence for adding
 the transformation, not a neural win or an optimum/reachability claim.
 
-The proposed narrow operation is `horner(v)` on expressions polynomial in `v`,
+The narrow operation is `horner(v)` on expressions polynomial in `v`,
 with rational-function coefficients in the other symbols. Preserve sparse
 exponent gaps, rational coefficients, context and domain guards; exclude
 negative powers of `v` and non-polynomial dependence. Bound coefficient
@@ -105,3 +105,13 @@ do not append an operation to the existing model's fixed ten-operation head.
 Keep existing traces replayable and refuse incompatible checkpoints explicitly.
 The local probe includes multi-variable and subtree choices; these are bounded
 oracle proposals, not an implementation of this live action or a training set.
+
+**Module implementation:** runtime 0.2.6 now supplies the Python reference and
+kernel-bridge implementation under opt-in catalogue v3. It bounds structural
+degree by `max_power`, expansion by `max_terms`, and validates output resources.
+Failed operations are not cached; successful Horner entries and proposal
+eligibility retain degree/expansion limit distinctions. No parent API was added.
+Python/native fixed-action traces and replay pass. The matched 200-case
+catalogue comparison gives 69 wins / 131 ties / zero losses at one second,
+with two verification regressions at 0.1 seconds. Existing encoders explicitly
+refuse v3; the eleven-operation feature/checkpoint and training work remains open.

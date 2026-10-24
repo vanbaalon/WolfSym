@@ -14,7 +14,7 @@ def _expression_options(parser):
     parser.add_argument("--strategy", choices=("b0", "b1", "b2", "b3", "b4", "neural"), default="b2")
     parser.add_argument("--backend", choices=("auto", "python", "native"), default="auto")
     parser.add_argument("--model", type=Path, help="explicit engineering checkpoint directory; requires --strategy neural")
-    parser.add_argument("--catalogue", choices=("v1", "v2"), default="v1")
+    parser.add_argument("--catalogue", choices=("v1", "v2", "v3"), default="v1")
     parser.add_argument("--required-form", choices=("common_denominator_factored",))
     parser.add_argument("--measure", choices=MEASURES, default="leaf_count")
     parser.add_argument("--seconds", type=float, default=1.0)

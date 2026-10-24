@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import math
 import numpy as np
 from .. import kernel
-from ..contracts import Budget, Goal, OPERATIONS_V2
+from ..contracts import Budget, Goal, OPERATIONS_V2, ACTION_V3
 from ..errors import ResourceLimit
 
 VERSION = 'arithmetic-relations/4'
@@ -109,6 +109,9 @@ class Prepared:
         self.source=kernel.digest(expr)
 
     def actions(self,actions,*,goal=None,budget=None,conditions=()):
+        actions = tuple(actions)
+        if (budget is not None and budget.catalogue == 'v3') or any(a.version == ACTION_V3 for a in actions):
+            raise ValueError('arithmetic feature/checkpoint contract does not support catalogue v3')
         goal,budget=goal or Goal(),budget or Budget(); result=[]
         for action in actions:
             if action.source!=self.source or action.target not in self.by_digest:raise ValueError('stale arithmetic candidate')

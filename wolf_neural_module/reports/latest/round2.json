@@ -363,11 +363,11 @@
   },
   "verification": {
     "module_on": {
-      "passed": 483
+      "passed": 501
     },
     "module_off": {
-      "passed": 415,
-      "optional_skipped": 68
+      "passed": 427,
+      "optional_skipped": 74
     },
     "parent_on": {
       "passed": 726,
@@ -375,8 +375,8 @@
       "parent_snapshot": "04c1f1d"
     },
     "native": {
-      "assertions": 184,
-      "cases": 9,
+      "assertions": 196,
+      "cases": 10,
       "ASan_UBSan": true,
       "TSan": true,
       "ASan_leak_detection": false
@@ -388,9 +388,9 @@
     "frozen_test_opened": false,
     "revised_baseline_default": false,
     "next": [
-      "Implement a versioned replayable horner(v) action in the Python reference and kernel bridge/native runtime, with bounded polynomial coefficients and explicit checkpoint compatibility.",
-      "Keep the revised profile experimental while resolving remaining verification-budget fallback; preserve exact and independent checks.",
-      "Extend the cold-cache grid and resolve domain/guard/sign audit issues, then build reversible/horizon pilots and train/evaluate learned pending scheduling on held groups."
+      "Version v3 feature and checkpoint geometry for the eleven-operation catalogue; retain explicit refusal of old heads.",
+      "Generate checked TRAIN-only Horner/reversible/horizon panels from independent families, then fit three seeds and connect native learned pending search with parity checks.",
+      "Resolve short-budget verification fallbacks and the open domain/guard/sign issues; extend independent validation and cold-cache budget coverage before promotion."
     ],
     "remaining": [
       "R3 reversible factory and horizon labels",
@@ -708,6 +708,232 @@
     ],
     "production_promoted": false,
     "neural_benefit_claimed": false,
+    "frozen_test_opened": false
+  },
+  "latest_native_version": "0.2.6",
+  "horner_implementation": {
+    "native_version": "0.2.6",
+    "action_contract": "rational-macros/3",
+    "catalogue": "v3",
+    "kernel": {
+      "version": "0.1.0",
+      "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+      "binary_sha256": "507e2e2b3046146b9444e869244538cbffc0d41fee5eadb79af90d93e827e368"
+    },
+    "references": {
+      "comparison": {
+        "path": "local/round2-horner-v1/summary.json",
+        "sha256": "21e4dc46561419ebd6d23b2526fe669d3c29fe6e69a73b06f963a54b3a0a5d7d"
+      },
+      "identity": {
+        "path": "local/round2-horner-v1/identity.json",
+        "sha256": "07c69b261307755c858c095e83bd94aae9b01a6d5e6bb089f74c70c6a56cff5f"
+      },
+      "artifacts": {
+        "path": "local/round2-horner-v1/artifacts.json",
+        "sha256": "6d547740e1b8bd64e11c0d815cc3fb294c26ac1b4749ed131be26a4cfd8f2f6f"
+      },
+      "runner": {
+        "path": "local/round2-horner-v1/run.py",
+        "sha256": "8cfa4b11326c30ab337d32a9fd42693ca86075600d21153d3ee40463ea6c5394"
+      },
+      "capture_kernel_source": {
+        "path": "local/round2-horner-v1/capture/kernel.py",
+        "sha256": "0f8a517a6adf1877df8f345038ec2abfab4aa1f7a9b79297c05ebec0da1fb0ba"
+      }
+    },
+    "source_sha256": {
+      "src/wolfsymb_neural/contracts.py": "ae6196f62636f691074b51af21f920b75441601c17fcf1bc5ff263cf49dc2d0c",
+      "src/wolfsymb_neural/kernel.py": "acdbd1f777218f509b6f66c246cceb66f345b37e44aa2df72863cefb0f53b92f",
+      "src/wolfsymb_neural/actions/__init__.py": "491f4adc7b3ee9a96dcff20200f5ce7e8eae0f5d7ffba7209b106cf8f6c245c0",
+      "src/wolfsymb_neural/search/native.py": "b0a139056c2b229c5154c28936447c5295e25c5463ff325b41b3171fee461e0f",
+      "cpp/neural/kernel_bridge.hpp": "fa4e2de8358290573ad82318a2712cad496e0145e2a2d38ec51df7cecf37d043",
+      "cpp/neural/runtime.cpp": "55910b1e303397ea23b230ae9cb5fee1e8b04bde912b8e0917a4b14847933a07",
+      "cpp/neural/controller.cpp": "20550f9a72545652726016b66d5c18c345c9d9e8eb240e0fb65f2bde32c82569",
+      "cpp/neural/bind.cpp": "eb9de851a8237dd675881428f8ac60521aa25f73abf0fd36de17602ba11b2bbe",
+      "src/wolfsymb_neural/learning/controller.py": "7759182a15fcac9d05b25449d6125e0bd62befea23785371396374be523d69b7",
+      "src/wolfsymb_neural/learning/features.py": "cc6385644c5302fa684bd76e6bf2e4b78c158b9da52bc3ec723415e2a9fbcc57",
+      "src/wolfsymb_neural/learning/arithmetic.py": "2fddfec79c86fd7f6c7945665d2ec58aa0694caaaaa0f01eec814db95b142ecb"
+    },
+    "implementation": [
+      "Python reference and Python-free native bridge sparse Horner action with rational-function coefficients in remaining variables.",
+      "Structural polynomial eligibility without algebra during proposals; max_power bounds degree, max_terms bounds expansion, existing output node/coefficient checks retained.",
+      "Versioned source/context/domain/typed-variable identities; v1/v2 operations, order, legacy traces and checkpoint dimensions retained.",
+      "Degree-bound proposal keys and degree/term-bound Horner result keys prevent reuse across tightened limits; failure results are not admitted as mathematical impossibility.",
+      "V3 Horner primitives precede merge subsets; finite configured catalogues still report truncation/resource pruning.",
+      "Existing graph/arithmetic feature contracts reject v3; incompatible checkpoints visibly fall back within remaining allowance. No v3 model trained."
+    ],
+    "checks": [
+      "Python/native candidate and typed-action correspondence, B1/B2/B3/B4 fixed-action trace parity and independent endpoint checking.",
+      "Sparse gaps, rational coefficients, repeated targets, context isolation, stale identities, bounds/retries, zero allowance and required-form selection.",
+      "Old native build: auto chooses Python v3, explicit native reports catalogue incompatibility. Existing controller performs no inference for v3.",
+      "Auto neural fallback also handles older native builds that lack v3; no controller inference is performed."
+    ],
+    "comparison": {
+      "observations": 800,
+      "template_families": 6,
+      "selected_paths_replayed": 800,
+      "independent_endpoint_points": 8,
+      "budgets": [
+        {
+          "seconds": 0.1,
+          "max_actions": 64,
+          "cases": 200,
+          "wins": 33,
+          "ties": 165,
+          "losses": 2,
+          "elapsed_filtered": {
+            "wins": 33,
+            "ties": 165,
+            "losses": 2
+          },
+          "v2_overruns": 13,
+          "v3_overruns": 14,
+          "max_observed_overrun_seconds": 0.6981259999796748,
+          "selected_paths_using_horner": 33,
+          "maximum_selected_horner_path_depth": 1
+        },
+        {
+          "seconds": 1.0,
+          "max_actions": 512,
+          "cases": 200,
+          "wins": 69,
+          "ties": 131,
+          "losses": 0,
+          "elapsed_filtered": {
+            "wins": 69,
+            "ties": 131,
+            "losses": 0
+          },
+          "v2_overruns": 9,
+          "v3_overruns": 9,
+          "max_observed_overrun_seconds": 2.2056544579099864,
+          "selected_paths_using_horner": 69,
+          "maximum_selected_horner_path_depth": 2
+        }
+      ],
+      "strata": [
+        {
+          "seconds": 0.1,
+          "stratum": 0,
+          "cases": 67,
+          "wins": 12,
+          "ties": 55,
+          "losses": 0,
+          "v2_median_cost_ratio": 0.7075812274368231,
+          "v3_median_cost_ratio": 0.7075812274368231,
+          "v2_verification_fallbacks": 0,
+          "v3_verification_fallbacks": 0,
+          "v2_overruns": 0,
+          "v3_overruns": 0,
+          "v3_selected_paths_with_horner": 12
+        },
+        {
+          "seconds": 0.1,
+          "stratum": 1,
+          "cases": 67,
+          "wins": 11,
+          "ties": 56,
+          "losses": 0,
+          "v2_median_cost_ratio": 0.6345903771131339,
+          "v3_median_cost_ratio": 0.6345903771131339,
+          "v2_verification_fallbacks": 0,
+          "v3_verification_fallbacks": 0,
+          "v2_overruns": 1,
+          "v3_overruns": 2,
+          "v3_selected_paths_with_horner": 11
+        },
+        {
+          "seconds": 0.1,
+          "stratum": 2,
+          "cases": 66,
+          "wins": 10,
+          "ties": 54,
+          "losses": 2,
+          "v2_median_cost_ratio": 0.7443301913738931,
+          "v3_median_cost_ratio": 1.0,
+          "v2_verification_fallbacks": 9,
+          "v3_verification_fallbacks": 11,
+          "v2_overruns": 12,
+          "v3_overruns": 12,
+          "v3_selected_paths_with_horner": 10
+        },
+        {
+          "seconds": 1.0,
+          "stratum": 0,
+          "cases": 67,
+          "wins": 21,
+          "ties": 46,
+          "losses": 0,
+          "v2_median_cost_ratio": 0.5060240963855421,
+          "v3_median_cost_ratio": 0.4879518072289157,
+          "v2_verification_fallbacks": 0,
+          "v3_verification_fallbacks": 0,
+          "v2_overruns": 0,
+          "v3_overruns": 0,
+          "v3_selected_paths_with_horner": 21
+        },
+        {
+          "seconds": 1.0,
+          "stratum": 1,
+          "cases": 67,
+          "wins": 29,
+          "ties": 38,
+          "losses": 0,
+          "v2_median_cost_ratio": 0.3986784140969163,
+          "v3_median_cost_ratio": 0.3986784140969163,
+          "v2_verification_fallbacks": 0,
+          "v3_verification_fallbacks": 0,
+          "v2_overruns": 0,
+          "v3_overruns": 0,
+          "v3_selected_paths_with_horner": 29
+        },
+        {
+          "seconds": 1.0,
+          "stratum": 2,
+          "cases": 66,
+          "wins": 19,
+          "ties": 47,
+          "losses": 0,
+          "v2_median_cost_ratio": 0.33227545096430455,
+          "v3_median_cost_ratio": 0.33227545096430455,
+          "v2_verification_fallbacks": 0,
+          "v3_verification_fallbacks": 0,
+          "v2_overruns": 9,
+          "v3_overruns": 9,
+          "v3_selected_paths_with_horner": 19
+        }
+      ],
+      "losses": [
+        {
+          "case": "36fdddf93d538398519b270ac2495e5b69e677b338e8eddfdf027e1208cc4d50",
+          "seconds": 0.1,
+          "stratum": 2,
+          "v2_cost": 2448,
+          "v3_cost": 3296,
+          "stop_reason": "verification_budget_exhausted"
+        },
+        {
+          "case": "c7984e172ab19796ab50fa0fa9e2db081ca01cc7cd7a2d2c94563ca0b7af7480",
+          "seconds": 0.1,
+          "stratum": 2,
+          "v2_cost": 2878,
+          "v3_cost": 3876,
+          "stop_reason": "verification_budget_exhausted"
+        }
+      ],
+      "limitations": [
+        "200 reused validation inputs from six templates; one observation per arm, no confidence interval",
+        "catalogue effect with finite action caps, not learned search or a headline speedup",
+        "single FLINT calls can overrun; overruns and endpoint-verification fallbacks retained",
+        "no Mathematica reference used as a training label; frozen test expressions not opened",
+        "Elapsed filtering is descriptive, not a fresh-process strict deadline supervisor.",
+        "Measured native binary is unchanged after tightening the Python helper to honor the stricter explicit budget/keyword limits. Captured Python source is retained; all comparison calls used matching limits."
+      ]
+    },
+    "training_admitted": false,
+    "neural_benefit_claimed": false,
+    "production_promoted": false,
     "frozen_test_opened": false
   }
 }

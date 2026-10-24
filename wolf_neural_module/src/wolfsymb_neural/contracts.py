@@ -11,6 +11,8 @@ CHECKER_VERSION = "fraction-sampling/1"
 OPERATIONS = ("factor", "cancel", "together", "expand")
 ACTION_V2 = "rational-macros/2.1"
 OPERATIONS_V2 = OPERATIONS + ("factor_content", "merge_terms", "num", "den", "collect", "apart")
+ACTION_V3 = "rational-macros/3"
+OPERATIONS_V3 = OPERATIONS_V2 + ("horner",)
 MEASURES = ("leaf_count", "dag_size", "term_count", "depth")
 
 
@@ -47,8 +49,8 @@ class Budget:
             _integer(name, getattr(self, name), 1)
         _integer("max_subsets", self.max_subsets, 0)
         if self.max_subsets>64: raise ValueError('max_subsets must be <= 64')
-        if self.catalogue not in {"v1", "v2"}:
-            raise ValueError("catalogue must be v1 or v2")
+        if self.catalogue not in {"v1", "v2", "v3"}:
+            raise ValueError("catalogue must be v1, v2 or v3")
 
 
 @dataclass(frozen=True)
@@ -99,13 +101,14 @@ class Action:
     domain_digest: str = ""
 
     def __post_init__(self):
-        if self.version not in {ACTION_VERSION, ACTION_V2} or self.operation not in (OPERATIONS if self.version == ACTION_VERSION else OPERATIONS_V2):
+        operations = {ACTION_VERSION: OPERATIONS, ACTION_V2: OPERATIONS_V2, ACTION_V3: OPERATIONS_V3}
+        if self.version not in operations or self.operation not in operations[self.version]:
             raise ValueError("unsupported action version or operation")
         if not isinstance(self.arguments, ActionArguments):
             raise ValueError("expected typed action arguments")
         if self.version == ACTION_VERSION and (self.arguments != ActionArguments() or self.domain_digest):
             raise ValueError("legacy actions cannot carry v2 arguments")
-        if self.version == ACTION_V2:
+        if self.version in {ACTION_V2, ACTION_V3}:
             if len(self.domain_digest) != 64 or any(c not in "0123456789abcdef" for c in self.domain_digest):
                 raise ValueError("invalid domain digest")
             a = self.arguments
@@ -114,9 +117,9 @@ class Action:
                     raise ValueError("merge_terms requires a subset and together")
             elif a.subset:
                 raise ValueError("subset only applies to merge_terms")
-            if self.operation in {"collect", "apart"} and not a.variable:
+            if self.operation in {"collect", "apart", "horner"} and not a.variable:
                 raise ValueError("operation requires a variable")
-            if self.operation not in {"collect", "apart"} and a.variable:
+            if self.operation not in {"collect", "apart", "horner"} and a.variable:
                 raise ValueError("unexpected variable")
             if self.operation != "collect" and a.coeff_op:
                 raise ValueError("unexpected coefficient operation")
@@ -134,7 +137,7 @@ class Action:
 
     def _payload(self):
         result = {key: getattr(self, key) for key in ("source", "target", "operation", "version")}
-        if self.version == ACTION_V2:
+        if self.version in {ACTION_V2, ACTION_V3}:
             result.update(arguments=self.arguments.to_dict(), domain_digest=self.domain_digest)
         return result
 
@@ -146,7 +149,7 @@ class Action:
         if not isinstance(data, dict):
             raise ValueError("invalid action")
         expected = {"source", "target", "operation", "version", "id"}
-        if data.get("version") == ACTION_V2:
+        if data.get("version") in {ACTION_V2, ACTION_V3}:
             expected |= {"arguments", "domain_digest"}
         if set(data) != expected:
             raise ValueError("invalid action fields")

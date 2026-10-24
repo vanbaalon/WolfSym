@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <chrono>
+#include <map>
 // The only runtime header allowed to include parent-kernel headers.
 #include "core/deadline.hpp"
 #include "core/sha256.hpp"
@@ -106,6 +107,67 @@ struct KernelBridge {
         return result;
     }
     static bool one(const Expression& e) { return is_one(e); }
+    static long polynomial_degree(const Expression& e,const Expression& variable,long maximum,
+                                  const std::vector<Expression>& nodes) {
+        if (!variable || variable.kind()!=Kind::Symbol || variable.ctx()!=e.ctx())
+            throw UnsupportedDomainError("Horner requires a symbol in the target context");
+        ExpressionMap<long> degrees;
+        for (const auto& node:nodes) {
+            check_deadline();
+            long degree=0;
+            if (node==variable) degree=1;
+            else if (node.kind()==Kind::Add) {
+                for (const auto& child:args(node)) degree=std::max(degree,degrees.at(child));
+            } else if (node.kind()==Kind::Mul) {
+                for (const auto& child:args(node)) {
+                    if (degree>maximum-degrees.at(child)) throw std::length_error("Horner degree exceeds max_power");
+                    degree+=degrees.at(child);
+                }
+            } else if (node.kind()==Kind::Pow) {
+                auto children=args(node);
+                long base=degrees.at(children[0]),exponent=power(node);
+                if (base && exponent<0) throw UnsupportedDomainError("Horner requires polynomial dependence on its variable");
+                if (base && exponent>maximum/base) throw std::length_error("Horner degree exceeds max_power");
+                degree=base*std::max(0L,exponent);
+            }
+            if (degree>maximum) throw std::length_error("Horner degree exceeds max_power");
+            degrees[node]=degree;
+        }
+        return degrees.at(e);
+    }
+    static Expression horner(const Expression& e,const Expression& variable,long terms,long maximum,
+                             const std::vector<Expression>& nodes) {
+        polynomial_degree(e,variable,maximum,nodes);
+        if (std::find(nodes.begin(),nodes.end(),variable)==nodes.end())
+            throw std::invalid_argument("Horner variable is absent from target");
+        auto expanded=operation(e,"expand",terms);
+        auto summands=expanded.kind()==Kind::Add ? args(expanded) : std::vector<Expression>{expanded};
+        if (summands.size()>size_t(terms)) throw std::length_error("Horner expansion exceeds max_terms");
+        std::map<long,std::vector<Expression>> groups;
+        for (const auto& term:summands) {
+            check_deadline();
+            long degree=0;
+            std::vector<Expression> rest;
+            for (const auto& factor:term.kind()==Kind::Mul ? args(term) : std::vector<Expression>{term}) {
+                if (factor==variable) ++degree;
+                else if (factor.kind()==Kind::Pow && args(factor)[0]==variable) degree+=power(factor);
+                else {
+                    if (depends_on(factor,variable)) throw UnsupportedDomainError("Horner expansion is not polynomial");
+                    rest.push_back(factor);
+                }
+            }
+            groups[degree].push_back(mul(e.ctx(),rest));
+        }
+        auto it=groups.rbegin();
+        long previous=it->first;
+        auto result=add(e.ctx(),it->second);
+        for (++it;it!=groups.rend();++it) {
+            check_deadline();
+            result=add(mul(result,pow_si(variable,previous-it->first)),add(e.ctx(),it->second));
+            previous=it->first;
+        }
+        return mul(result,pow_si(variable,previous));
+    }
     static Expression content_only(const Expression& e) {
         AlgebraTimer timing;
         if (e.kind()!=Kind::Add) return e;
@@ -163,7 +225,8 @@ struct KernelBridge {
         return e==factor(together(e));
     }
     static Expression transform(const Expression& e,const std::string& op,const std::vector<int>& indices,
-                                const Expression& variable,const std::string& inner,const std::string& coefficient,long terms) {
+                                const Expression& variable,const std::string& inner,const std::string& coefficient,long terms,
+                                long maximum_degree=256,const std::vector<Expression>* nodes=nullptr) {
         AlgebraTimer timing;
         if (op=="factor_content") return content_only(e);
         if (op=="merge_terms") {
@@ -184,6 +247,11 @@ struct KernelBridge {
             return collect(e,{variable},coefficient);
         }
         if (op=="apart") { if (!variable) throw std::invalid_argument("apart requires a variable"); return apart(e,variable); }
+        if (op=="horner") {
+            if (!nodes || !inner.empty() || !coefficient.empty() || !indices.empty())
+                throw std::invalid_argument("invalid Horner action");
+            return horner(e,variable,terms,maximum_degree,*nodes);
+        }
         if (op!="factor" && op!="cancel" && op!="together" && op!="expand") throw std::invalid_argument("invalid transformation");
         return operation(e,op,terms);
     }

@@ -4,14 +4,19 @@ import time
 
 from .. import kernel
 from ..check import domain_conditions, verify
-from ..contracts import Action, ActionArguments, ACTION_V2, Budget, Check, Goal, SimplifyResult, Statistics, Step
+from ..contracts import Action, ActionArguments, ACTION_V2, ACTION_V3, Budget, Check, Goal, SimplifyResult, Statistics, Step
 from ..errors import NeuralModuleError,ResourceLimit,VerificationError
 from ..measures import measure
 
 
-def available():
+def available(catalogue=None):
     module=getattr(kernel.ws._core,'neural',None)
-    return module is not None and module.capabilities().get('action_version')==ACTION_V2
+    if module is None:
+        return False
+    capabilities = module.capabilities()
+    return (capabilities.get('action_version') == ACTION_V2
+            and (catalogue is None or catalogue in capabilities.get('catalogues', ('v1','v2')))
+            and (catalogue != 'v3' or ACTION_V3 in capabilities.get('action_versions', ())))
 
 
 def native_limits(budget):
@@ -29,7 +34,8 @@ def from_raw_action(raw, budget, conditions=()):
         return Action(kernel.digest(raw["source"]), kernel.digest(raw["target"]), raw["operation"])
     variable = raw["variable"]
     args = ActionArguments(tuple(raw["subset"]), kernel.digest(variable) if variable is not None else "", raw["inner_op"], raw["coeff_op"])
-    return Action(kernel.digest(raw["source"]), kernel.digest(raw["target"]), raw["operation"], ACTION_V2,
+    version = ACTION_V3 if budget.catalogue == 'v3' else ACTION_V2
+    return Action(kernel.digest(raw["source"]), kernel.digest(raw["target"]), raw["operation"], version,
                   args, domain_digest(raw["source"], conditions, budget))
 
 
@@ -38,6 +44,8 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None):
     if not available():
         raise NeuralModuleError("native runtime unavailable or incompatible: rebuild WolfSymb with WOLFSYMB_WITH_NEURAL=ON")
     module = kernel.ws._core.neural
+    if not available(budget.catalogue):
+        raise NeuralModuleError(f'native runtime does not support catalogue {budget.catalogue}; rebuild the optional runtime')
     limits = native_limits(budget)
     started = time.monotonic()
     session = session if session is not None else module.Session()

@@ -65,6 +65,26 @@ It is capped at 64 proposals and can starve later bases; it is not catalogue
 replay or equal-time search evidence. Implement and check the missing versioned
 action before collecting its training labels. Validation expressions and
 Mathematica answers remain excluded from training.
+
+The live action is now implemented in runtime 0.2.6 under opt-in catalogue `v3`
+and action contract `rational-macros/3`. Python/native sparse Horner forms,
+enumeration, checked replay and fixed-action B1/B2/B3/B4 traces agree.
+Structural degree is bounded by `max_power`, expansion by `max_terms`, and
+outputs by the existing node/coefficient limits. Degree-bound omissions mark
+enumeration incomplete; cache identities include the relevant limits.
+Legacy action identities and catalogue order remain unchanged. Existing feature
+contracts reject v3, so no old checkpoint silently scores the eleventh operation.
+
+Matched deterministic comparisons on the same 200 validation inputs give
+69 wins / 131 ties / zero losses at one second and 512 attempts; at 0.1 seconds
+and 64 attempts the counts are 33 / 165 / two. Both short-budget losses exhaust
+endpoint verification. All 800 selected paths replay with checked endpoints.
+These are descriptive catalogue effects on six reused template families, not a
+learned-policy benefit or promotion result. Overruns remain in the report;
+elapsed-filtered endpoint counts agree, without claiming a strict supervisor.
+Next implement a versioned v3 feature/checkpoint contract and TRAIN-only
+supervision, rather than training on these validation probes.
+
 R3 generation, horizon supervision, learned scheduler inference and R4–R5
 generalization experiments remain incomplete. Preserve exact/canonical and
 ancestry leakage checks when adding structural groups; previously trained

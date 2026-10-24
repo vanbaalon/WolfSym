@@ -149,7 +149,7 @@ def search(expr,*,model,goal=None,budget=None,_started=None,backend="auto"):
     from ..search.native import search as native_search,available
     from .search import NeuralResult
     started=time.monotonic() if _started is None else _started;goal,budget=goal or Goal(),budget or Budget()
-    native_ready=available() and hasattr(kernel.ws._core.neural,'Controller') and kernel.ws._core.neural.capabilities().get('controller_features')==FEATURES
+    native_ready=available(budget.catalogue) and hasattr(kernel.ws._core.neural,'Controller') and kernel.ws._core.neural.capabilities().get('controller_features')==FEATURES
     if backend=='python' or backend=='auto' and not native_ready:return search_python(expr,model=model,goal=goal,budget=budget,_started=started)
     if not native_ready:
         raise ValueError('arithmetic controller requires arithmetic-relations/4 native features (runtime 0.2.2+)')

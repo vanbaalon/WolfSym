@@ -4,6 +4,40 @@
 #include "neural/controller.hpp"
 #include <limits>
 using namespace wolfsymb::neural;
+TEST_CASE("versioned Horner actions are bounded and exactly checked", "[neural]") {
+    auto c=wolfsymb::Context::default_context();
+    auto x=wolfsymb::symbol(c,"hornerX"),y=wolfsymb::symbol(c,"hornerY");
+    auto one=c->one(),two=wolfsymb::integer(c,2),three=wolfsymb::integer(c,3);
+    auto e=wolfsymb::add(c,{wolfsymb::pow_si(x,3),wolfsymb::mul(two,wolfsymb::pow_si(x,2)),
+        wolfsymb::mul(three,x),wolfsymb::integer(c,4)});
+    auto expected=wolfsymb::add(wolfsymb::mul(wolfsymb::add(wolfsymb::mul(wolfsymb::add(x,two),x),three),x),wolfsymb::integer(c,4));
+    Session session;Limits b;b.catalogue="v3";b.seconds=30;
+    NativeAction action{e,e,"horner",{},x,"",""};
+    auto out=session.apply(e,action,b);
+    REQUIRE(out==expected);REQUIRE(KernelBridge::equal(e,out));
+    auto [actions,complete]=session.enumerate(e,b);
+    REQUIRE(std::any_of(actions.begin(),actions.end(),[](const auto& a){return a.operation=="horner";}));
+    b.catalogue="v2";REQUIRE_THROWS_AS(session.apply(e,action,b),std::invalid_argument);
+    actions=session.enumerate(e,b).first;
+    REQUIRE(std::none_of(actions.begin(),actions.end(),[](const auto& a){return a.operation=="horner";}));
+    b.catalogue="v3";
+    auto large=wolfsymb::pow_si(wolfsymb::add(x,one),8);
+    NativeAction grow{large,large,"horner",{},x,"",""};
+    b.max_terms=20;auto valid=session.apply(large,grow,b);
+    b.max_terms=2;REQUIRE_THROWS(session.apply(large,grow,b));
+    b.max_terms=20;REQUIRE(session.apply(large,grow,b)==valid);
+    auto nonpoly=wolfsymb::add(x,wolfsymb::div(one,wolfsymb::add(x,one)));
+    NativeAction bad{nonpoly,nonpoly,"horner",{},x,"",""};
+    REQUIRE_THROWS(session.apply(nonpoly,bad,b));
+    auto rational=wolfsymb::add(wolfsymb::div(wolfsymb::pow_si(x,2),wolfsymb::add(y,one)),wolfsymb::div(x,y));
+    NativeAction fraction{rational,rational,"horner",{},x,"",""};
+    REQUIRE(KernelBridge::equal(rational,session.apply(rational,fraction,b)));
+    auto high_degree=wolfsymb::mul(wolfsymb::pow_si(x,3),wolfsymb::pow_si(wolfsymb::add(x,one),3));
+    b.max_power=4;REQUIRE_FALSE(session.enumerate(high_degree,b).second);
+    NativeAction degree{high_degree,high_degree,"horner",{},x,"",""};
+    REQUIRE_THROWS(session.apply(high_degree,degree,b));
+    b.max_power=6;REQUIRE(KernelBridge::equal(high_degree,session.apply(high_degree,degree,b)));
+}
 TEST_CASE("research pending scheduler defers siblings and respects bounds", "[neural]") {
     auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"pendingX"),y=wolfsymb::symbol(c,"pendingY");
     auto one=c->one(),two=wolfsymb::integer(c,2);

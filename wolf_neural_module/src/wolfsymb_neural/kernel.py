@@ -128,7 +128,78 @@ def factor_content(expr):
     return divisor*sum(term/divisor for term in expr.args)
 
 
-def transform(expr, operation, arguments, max_terms):
+def polynomial_degree(expr, variable, maximum, *, nodes=None, deadline=None):
+    """Structural polynomial eligibility, without expansion or cancellation."""
+    from .contracts import Budget
+    if variable.context != expr.context or variable.kind != 'symbol':
+        raise UnsupportedFragment('Horner requires a symbol in the target context')
+    nodes = nodes if nodes is not None else validate(expr, Budget())
+    degrees = {}
+    for node in nodes:
+        if deadline:
+            deadline()
+        if node == variable:
+            degree = 1
+        elif node.kind == 'add':
+            degree = max((degrees[c] for c in node.args), default=0)
+        elif node.kind == 'mul':
+            degree = sum(degrees[c] for c in node.args)
+        elif node.kind == 'pow':
+            base, exponent = node.args
+            power = int(rational_value(exponent))
+            if degrees[base] and power < 0:
+                raise UnsupportedFragment('Horner requires polynomial dependence on its variable')
+            degree = degrees[base] * max(0, power)
+        else:
+            degree = 0
+        if degree > maximum:
+            raise ResourceLimit('Horner degree exceeds max_power')
+        degrees[node] = degree
+    return degrees[expr]
+
+
+def horner(expr, variable, *, max_terms=10_000, max_degree=256, budget=None, deadline=None):
+    """Bounded sparse Horner form over rational functions in other symbols."""
+    from .contracts import Budget
+    budget = budget or Budget(max_terms=max_terms, max_power=max_degree)
+    max_terms = min(max_terms, budget.max_terms)
+    max_degree = min(max_degree, budget.max_power)
+    nodes = validate(expr, budget, deadline)
+    polynomial_degree(expr, variable, max_degree, nodes=nodes, deadline=deadline)
+    if variable not in nodes:
+        raise ValueError('variable is absent from target')
+    expanded = ws.expand(expr, max_terms=max_terms)
+    terms = expanded.args if expanded.kind == 'add' else (expanded,)
+    if len(terms) > max_terms:
+        raise ResourceLimit('Horner expansion exceeds max_terms')
+    groups = {}
+    for term in terms:
+        if deadline:
+            deadline()
+        degree, rest = 0, ws.number(1, context=expr.context)
+        for factor in (term.args if term.kind == 'mul' else (term,)):
+            if factor == variable:
+                degree += 1
+            elif factor.kind == 'pow' and factor.args[0] == variable:
+                degree += int(rational_value(factor.args[1]))
+            else:
+                rest *= factor
+        groups.setdefault(degree, []).append(rest)
+    powers = sorted(groups, reverse=True)
+    coefficients = {k: sum(v, ws.number(0, context=expr.context)) for k, v in groups.items()}
+    previous = powers[0]
+    result = coefficients[previous]
+    for power in powers[1:]:
+        if deadline:
+            deadline()
+        result = result * variable ** (previous - power) + coefficients[power]
+        previous = power
+    result *= variable ** previous
+    validate(result, budget, deadline)
+    return result
+
+
+def transform(expr, operation, arguments, max_terms, *, max_degree=256, budget=None, deadline=None):
     if operation in {"factor", "cancel", "together", "expand"}:
         return apply_operation(expr, operation, max_terms=max_terms)
     if operation == "factor_content":
@@ -150,6 +221,8 @@ def transform(expr, operation, arguments, max_terms):
         return ws.collect(expr, variable, coeff_transform=arguments.coeff_op)
     if operation == "apart":
         return ws.apart(expr, variable)
+    if operation == "horner":
+        return horner(expr, variable, max_terms=max_terms, max_degree=max_degree, budget=budget, deadline=deadline)
     raise ValueError("unsupported transformation")
 
 

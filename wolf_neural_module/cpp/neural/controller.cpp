@@ -104,7 +104,8 @@ std::string ActionIdentityContext::id(const NativeAction& a) {
     if(catalogue=="v1")return sha256_hex("{\"operation\":"+quote(a.operation)+","+schema+",\"source\":"+quote(source_digest)+",\"target\":"+quote(target)+",\"version\":\"rational-macros/1\"}");
     std::string subset="[";for(size_t i=0;i<a.subset.size();++i){if(i)subset+=",";subset+=std::to_string(a.subset[i]);}subset+="]";
     std::string args="{\"coeff_op\":"+quote(a.coeff_op)+",\"inner_op\":"+quote(a.inner_op)+",\"subset\":"+subset+",\"variable\":"+quote(a.variable?digest(a.variable):"")+"}";
-    return sha256_hex("{\"arguments\":"+args+",\"domain_digest\":"+quote(domain_digest)+",\"operation\":"+quote(a.operation)+","+schema+",\"source\":"+quote(source_digest)+",\"target\":"+quote(target)+",\"version\":\"rational-macros/2.1\"}");
+    auto version=catalogue=="v3"?"rational-macros/3":"rational-macros/2.1";
+    return sha256_hex("{\"arguments\":"+args+",\"domain_digest\":"+quote(domain_digest)+",\"operation\":"+quote(a.operation)+","+schema+",\"source\":"+quote(source_digest)+",\"target\":"+quote(target)+",\"version\":"+quote(version)+"}");
 }
 std::string controller_action_id(const NativeAction& a,const Expression& initial,const Limits& limits) {
     return ActionIdentityContext(initial,a.source,limits).id(a);
@@ -130,6 +131,7 @@ std::array<float,3> Controller::predict(const ControllerFeatures& f) const {
     for(float x:result)if(!std::isfinite(x))throw std::runtime_error("non-finite controller scores");return result;
 }
 std::vector<ControllerFeatures> controller_features(const Expression& e,const std::vector<NativeAction>& actions,const Limits& b,const std::string& measure,const std::string& form,ControllerFeatureCache* cache,const std::vector<Expression>* ordered) {
+    if (b.catalogue=="v3") throw std::invalid_argument("controller feature/checkpoint contract does not support catalogue v3");
     Session walk(0);std::shared_ptr<Snapshot> state;if(!ordered){state=walk.snapshot(e,b);ordered=&state->nodes;}ExpressionMap<Local> memo;
     for(const auto& node:*ordered){
         if(cache && cache->impl->memo.count(node)){memo.emplace(node,cache->impl->memo.at(node));continue;}

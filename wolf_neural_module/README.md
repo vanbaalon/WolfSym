@@ -52,6 +52,26 @@ proposed, deduplicated and capped at 64 per sum. Action IDs bind source, target,
 context-bearing structure, recorded domain, operation version and typed arguments.
 Replay retains legacy traces. Replacement affects all equal target occurrences.
 
+Opt-in catalogue `v3` (action contract `rational-macros/3`, native runtime
+0.2.6+) additionally offers `horner(v)`. It rewrites a polynomial in the selected
+variable using sparse Horner form; coefficients may be rational functions in
+the other symbols. Negative powers or denominators involving the selected
+variable are excluded. `Budget.max_power` also bounds the structural polynomial
+degree, and `max_terms` bounds expansion. A bound failure remains unresolved,
+not a cached mathematical impossibility. Existing catalogues keep their order;
+v3 proposes Horner after the five scalar primitives, ahead of merge subsets.
+
+```python
+result = simplify(x**3 + 2*x**2 + 3*x + 4,
+                  budget=Budget(catalogue='v3', max_actions=6), backend='auto')
+```
+
+Both backends support the new actions and checked replay. Auto falls back to
+Python when an older native build lacks v3; explicit native requests fail
+clearly. Existing model heads and feature contracts do not support v3, and
+incompatible neural requests report fallback to deterministic search within
+the remaining allowance. No v3 model has been trained or promoted.
+
 The initial domain is scalar rational functions over Q. Goals minimize
 LeafCount (other supported measures remain available), optionally subject to a
 structural coprime polynomial quotient with Q-factored numerator/denominator.

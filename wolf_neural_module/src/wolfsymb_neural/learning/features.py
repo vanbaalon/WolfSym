@@ -9,7 +9,7 @@ import math
 import numpy as np
 
 from .. import kernel
-from ..contracts import Budget, Goal, OPERATIONS_V2
+from ..contracts import Budget, Goal, OPERATIONS_V2, ACTION_V3
 from ..errors import ResourceLimit
 
 VERSION = 'invariant-dag/1'
@@ -30,6 +30,8 @@ class Shape:
 
 def encode(expr, actions, *, shape=None, goal=None, budget=None, conditions=(), designated=None):
     shape, goal, budget = shape or Shape(), goal or Goal(), budget or Budget()
+    if budget.catalogue == 'v3':
+        raise ValueError('graph feature/checkpoint contract does not support catalogue v3')
     nodes = kernel.validate(expr, budget)
     variables = kernel.symbols(expr)
     if len(nodes)>shape.nodes or len(actions)>shape.actions or len(variables)>shape.variables:
@@ -97,6 +99,8 @@ class PreparedFeatures:
         self.arrays=arrays
 
     def encode(self, actions):
+        if any(a.version == ACTION_V3 for a in actions):
+            raise ValueError('graph feature/checkpoint contract does not support catalogue v3')
         if len(actions)>self.shape.actions:raise ResourceLimit('network candidate panel exceeds bound')
         expr,nodes,index=self.expr,self.nodes,self.index
         by_digest,var_index=self.by_digest,self.var_index
