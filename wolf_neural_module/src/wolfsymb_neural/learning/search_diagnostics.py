@@ -138,7 +138,7 @@ def replay_known_path(archive, graph, path, budget):
     """Replay an offline selected path only while every move is in the live catalogue."""
     started = time.monotonic()
     expr, initial, before = archive.node(graph['root'])
-    checker = GuardedChecker(expr, [kernel.decode(c['expression_cbor']) for c in initial], budget)
+    checker = GuardedChecker(expr, [kernel.decode(c['expression_cbor']) for c in initial], budget, point_count=8)
     session = kernel.ws._core.neural.Session()
     state, source_node, trace = expr, graph['root'], []
     best, best_trace, best_cost = expr, (), before
@@ -198,9 +198,12 @@ def replay_known_path(archive, graph, path, budget):
         Check(True, 'true', 'exact', 'guarded-fraction/1' if best_trace else 'identity', 8 if best_trace else 0),
         tuple(conditions[k] for k in sorted(conditions)), stats, reason, Goal(), 'offline_known_path', False,
         kernel.encode(expr), kernel.digest(expr), budget, True, 'observed_graph_only', kernel.encode(best))
-    return {'result': result.to_dict(), 'initial_conditions': list(initial), 'catalogue_compatible': coverage,
+    document = {'result': result.to_dict(), 'initial_conditions': list(initial), 'catalogue_compatible': coverage,
             'offline_discovery_excluded': True, 'deployable_speed_claim': False,
             'all_steps_replayed': len(trace) == len(path)}
+    document['result']['stats']['elapsed_seconds'] = time.monotonic() - started
+    document['result']['stats']['budget_overrun_seconds'] = max(0., document['result']['stats']['elapsed_seconds'] - budget.seconds)
+    return document
 
 
 def replay_guarded(document):

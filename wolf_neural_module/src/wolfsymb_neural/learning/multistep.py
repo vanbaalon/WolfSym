@@ -75,7 +75,8 @@ def partition(rows):
 
 
 class GuardedChecker:
-    def __init__(self,source,guards,budget):
+    def __init__(self,source,guards,budget,*,point_count=32):
+        if type(point_count) is not int or not 8<=point_count<=32:raise ValueError('guarded point count must be 8..32')
         self.budget=budget;self.points=[]
         variables=sorted({s for value in (source,*guards) for s in kernel.symbols(value)},key=lambda s:s.name)
         source_nodes=kernel.validate(source,budget);guard_nodes=[kernel.validate(g,budget) for g in guards]
@@ -87,7 +88,7 @@ class GuardedChecker:
                 value=evaluate_fraction(source,point,budget=budget,nodes=source_nodes)
             except ZeroDivisionError:continue
             self.points.append((point,value))
-            if len(self.points)==32:break
+            if len(self.points)==point_count:break
         if len(self.points)<8:raise ResourceLimit('not enough guarded source points')
 
     def check(self,value):

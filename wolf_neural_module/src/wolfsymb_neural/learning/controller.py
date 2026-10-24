@@ -66,6 +66,8 @@ def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,pr
     cost=xp.sum(residual*residual*b['cost_mask'])/xp.maximum(xp.sum(b['cost_mask']),1)
     stop_target=(target<=0).astype(xp.float32);z=out[:,:,2]
     stop=xp.sum((xp.maximum(z,0)-z*stop_target+xp.log(1+xp.exp(-xp.abs(z))))*regression_mask)/xp.maximum(xp.sum(regression_mask),1)
+    if semantic_weight==0:
+        return benefit+policy+.01*cost+.1*stop
     # Share the root projection with the policy, while its unregularized
     # target/subset form inputs remain available to distinguish equivalent forms.
     semantic=lambda x:xp.tanh(x@p['input.w'][:NODE_DIM]+p['input.b'])@p['semantic.w']

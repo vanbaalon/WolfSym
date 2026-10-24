@@ -12,8 +12,13 @@ from .checkpoint import atomic,save,load,read_tensors,sha
 from .teacher import load_dataset,prepare
 
 
-def losses(p,b,*,xp=np,max_depth=None):
+def losses(p,b,*,xp=np,max_depth=None,objective='legacy'):
     out=model.forward(p,b,xp=xp,max_depth=max_depth)
+    if objective=='matched_controller':
+        from .controller import loss
+        predictions=xp.stack((out['policy'],out['cost'][:,:,0],xp.broadcast_to(out['stop'][:,None],out['policy'].shape)),axis=-1)
+        return loss(p,b,xp=xp,predictions=predictions,semantic_weight=0)
+    if objective!='legacy':raise ValueError('unsupported training objective')
     logits=xp.where(b['policy_mask']>0,out['policy'],-1e9)
     prob=model.softmax(logits,xp)
     valid=xp.sum(b['policy_mask'],axis=-1)>0
@@ -28,13 +33,13 @@ def losses(p,b,*,xp=np,max_depth=None):
     return policy+.1*value+.1*stop_loss+.01*cost
 
 
-def metrics(p,data,mx,batch_size=8):
+def metrics(p,data,mx,batch_size=8,*,matched=False):
     totals={};counts={}
     for offset in range(0,len(data['root']),batch_size):
         raw=trim_batch({k:v[offset:offset+batch_size] for k,v in data.items()});b={k:mx.array(v) for k,v in raw.items()}
         out=model.forward(p,b,xp=mx,max_depth=int(raw['level'].max()))
         mx.eval(out);out={k:np.asarray(v) for k,v in out.items()}
-        logits=np.where(raw['policy_mask']>0,out['policy'],-1e9);prob=model.softmax(logits,np)
+        logits=np.where(raw['policy_mask']>0,out['policy']/(.05 if matched else 1),-1e9);prob=model.softmax(logits,np)
         n=len(raw['root']);mask=raw['policy_mask'];target=raw['policy_target'];active=mask.sum(axis=-1)>0
         row_entropy=-np.sum(target*np.log(np.maximum(target,1e-20)),axis=-1)
         selected=logits.argmax(axis=-1);best=target.max(axis=-1)
@@ -43,6 +48,9 @@ def metrics(p,data,mx,batch_size=8):
                 'policy_kl':float(np.mean((-np.sum(target*np.log(np.maximum(prob,1e-20)),axis=-1)-row_entropy)[active])) if active.any() else 0.,
                 'best_action_accuracy':float(np.mean((target[np.arange(n),selected]>=best-1e-7)[active])) if active.any() else 0.,
                 'stop_accuracy':float(np.mean((out['stop']>=0)==(raw['stop_target']>.5)))}
+        if matched:
+            benefit=raw['benefit'];actual=benefit[np.arange(n),selected];best_known=np.where(mask>0,benefit,-1e9).max(axis=-1)
+            values['mean_best_known_regret']=float(np.mean((best_known-actual)[active]))
         for k,v in values.items():
             weight=n if k=='stop_accuracy' else int(active.sum())
             totals[k]=totals.get(k,0)+weight*v;counts[k]=counts.get(k,0)+weight
@@ -50,7 +58,7 @@ def metrics(p,data,mx,batch_size=8):
 
 
 def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_steps=None,initial_checkpoint=None,
-          search_control='action_ranking/1'):
+          search_control='action_ranking/1',objective='legacy'):
     if type(epochs) is not int or not 1<=epochs<=20 or type(batch_size) is not int or not 1<=batch_size<=256 or not 0<seconds<=3600:
         raise ValueError('invalid bounded training configuration')
     if search_control not in {'action_ranking/1','value_frontier/1'}:raise ValueError('unsupported search control')
@@ -58,6 +66,8 @@ def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_s
     import mlx.core as mx
     mx.set_memory_limit(24<<30)
     data,description=load_dataset(dataset);shape=Shape(**description['identity']['shape'])
+    if objective not in ('legacy','matched_controller') or (objective=='matched_controller' and description['identity'].get('training_objective')!=objective):
+        raise ValueError('matched objective requires a matching data adapter')
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
     initial_weights=initial_manifest=None
     if initial_checkpoint is not None:initial_weights,initial_manifest,_=load(initial_checkpoint)
@@ -67,6 +77,10 @@ def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_s
             'model_source_sha256':sha(Path(model.__file__)),'training_source_sha256':sha(Path(__file__)),
             'initial_checkpoint_id':initial_manifest['id'] if initial_manifest else None}
     config['search_control']=search_control
+    if objective!='legacy':
+        from . import controller as matched_controller
+        config['objective']=objective;config['matched_loss_sha256']=sha(Path(matched_controller.__file__))
+    metric=lambda weights,values:metrics(weights,values,mx,matched=objective=='matched_controller')
     rng=np.random.default_rng(seed)
     if (directory/'checkpoint.json').exists():
         weights,manifest,_=load(directory);state=manifest['training']
@@ -83,7 +97,7 @@ def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_s
         state={'configuration':config,'epoch':0,'position':0,'order':None,'step':0,
                'best_validation':None,'unimproved':0,'history':[],
                'trained_catalogue':description['identity'].get('catalogue','v1')}
-        state['initial_validation']=metrics(p,data['validation'],mx)
+        state['initial_validation']=metric(p,data['validation'])
         state['search_control']=search_control
     sample=trim_batch({k:z[:1] for k,z in data['validation'].items()})
     reference=model.forward({k:np.asarray(z) for k,z in p.items()},sample)
@@ -103,7 +117,7 @@ def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_s
             indices=state['order'][state['position']:state['position']+batch_size]
             raw=trim_batch({k:z[indices] for k,z in data['train'].items()});b={k:mx.array(z) for k,z in raw.items()}
             depth=int(raw['level'].max())
-            loss,grads=mx.value_and_grad(lambda w:losses(w,b,xp=mx,max_depth=depth))(p)
+            loss,grads=mx.value_and_grad(lambda w:losses(w,b,xp=mx,max_depth=depth,objective=objective))(p)
             norm=mx.sqrt(sum(mx.sum(g*g) for g in grads.values()))
             mx.eval(loss,norm)
             if not np.isfinite(float(loss)) or not np.isfinite(float(norm)):raise ValueError('non-finite loss/gradient; model not saved')
@@ -118,8 +132,8 @@ def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_s
             state['step']=step;state['position']+=len(indices);steps_this_job+=1
             state['last_loss']=float(loss)
             if time.monotonic()-last_save>=240:checkpoint();last_save=time.monotonic()
-        observation={'epoch':state['epoch']+1,'train':metrics(p,data['train'],mx),
-                     'validation':metrics(p,data['validation'],mx),'last_loss':state['last_loss']}
+        observation={'epoch':state['epoch']+1,'train':metric(p,data['train']),
+                     'validation':metric(p,data['validation']),'last_loss':state['last_loss']}
         state['history'].append(observation)
         score=observation['validation']['policy_ce']
         improved=state['best_validation'] is None or score<state['best_validation']-1e-5
@@ -154,6 +168,7 @@ def main():
     p.add_argument('--batch-size',type=int,default=256);p.add_argument('--seconds',type=int,default=3500);p.add_argument('--max-steps',type=int)
     p.add_argument('--initial-checkpoint',type=Path)
     p.add_argument('--search-control',choices=['action_ranking/1','value_frontier/1'],default='action_ranking/1')
+    p.add_argument('--objective',choices=['legacy','matched_controller'],default='legacy')
     a=parser.parse_args();kwargs=vars(a).copy();command=kwargs.pop('command')
     if command=='prepare':report=prepare(**kwargs)
     else:report=train(kwargs.pop('dataset'),kwargs.pop('output'),**kwargs)

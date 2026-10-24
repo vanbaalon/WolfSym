@@ -123,7 +123,7 @@ def search(expr, library, *, budget=None, selector=None, region_policy=None,
     started = time.monotonic()
     guards = {c['digest']: c for c in (*conditions, *kernel.conditions(expr, budget))}
     initial = tuple(guards[k] for k in sorted(guards))
-    checker = GuardedChecker(expr, [kernel.decode(c['expression_cbor']) for c in initial], budget)
+    checker = GuardedChecker(expr, [kernel.decode(c['expression_cbor']) for c in initial], budget, point_count=8)
     stats = Statistics()
     session = kernel.ws._core.neural.Session()
     before = kernel.ws.leaf_count(expr)
@@ -236,9 +236,12 @@ def search(expr, library, *, budget=None, selector=None, region_policy=None,
         tuple(final_guards[k] for k in sorted(final_guards)), stats, reason, Goal(),
         'mined_learned' if selector is not None or region_policy is not None else 'mined_deterministic', False,
         kernel.encode(expr), kernel.digest(expr), budget, True, 'not_claimed', kernel.encode(best))
-    return {'result': result.to_dict(), 'initial_conditions': list(initial), 'library_id': library['id'],
+    document = {'result': result.to_dict(), 'initial_conditions': list(initial), 'library_id': library['id'],
             'recipe_attempts': attempts, 'visited_states': len(visited),
             'model_digest': region_policy.manifest['id'] if region_policy is not None else None}
+    document['result']['stats']['elapsed_seconds'] = time.monotonic() - started
+    document['result']['stats']['budget_overrun_seconds'] = max(0., document['result']['stats']['elapsed_seconds'] - budget.seconds)
+    return document
 
 
 class Selector:

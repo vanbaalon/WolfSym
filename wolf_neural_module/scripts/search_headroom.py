@@ -55,7 +55,9 @@ def headroom(dataset, directory, output, seconds=3500):
             graph['root'] = row['root']  # Queries can be descendants of a reused family seed.
             path = best_path(graph['root'], graph['edges'], graph['costs'], budget.max_depth)
             expr, guards, before = archive.node(row['root'])
-            replayed = replay_known_path(archive, graph, path['path'], replace(budget, seconds=1))
+            qualified = replay_known_path(archive, graph, path['path'], replace(budget, seconds=1))
+            replay_guarded(qualified)
+            replayed = replay_known_path(archive, graph, path['path'], budget)
             replay_guarded(replayed)
             observations = []
             for cap in (16, 64, 512):
@@ -70,8 +72,11 @@ def headroom(dataset, directory, output, seconds=3500):
             value = {'case': row['id'], 'split': row['split'], 'component': row['component'],
                 'before': before, 'observed_graph_cost': path['cost'], 'path_steps': len(path['path']),
                 'path_edges': [e['id'] for e in path['path']], 'reachable_nodes': path['reachable_nodes'],
-                'oracle': replayed, 'b2': observations,
+                'oracle': replayed, 'path_qualification': qualified, 'b2': observations,
+                'graph_quality_headroom_at_512': qualified['catalogue_compatible'] and qualified['all_steps_replayed']
+                    and qualified['result']['complexity_after'] < observations[-1]['after'],
                 'conditional_headroom_at_512': replayed['catalogue_compatible'] and replayed['all_steps_replayed']
+                    and replayed['result']['stats']['elapsed_seconds'] <= budget.seconds
                     and replayed['result']['complexity_after'] < observations[-1]['after'],
                 'observed_uphill_path': any(graph['costs'][e['target']] > graph['costs'][e['source']] for e in path['path'])}
             save(p, value)
@@ -79,6 +84,7 @@ def headroom(dataset, directory, output, seconds=3500):
             print(json.dumps({'completed': len(rows), 'split': row['split'], 'headroom': value['conditional_headroom_at_512']}), flush=True)
     report = {'schema': 'checked-path-headroom/1', 'identity': identity, 'cases': rows,
         'headroom_cases': sum(r['conditional_headroom_at_512'] for r in rows),
+        'graph_quality_headroom_cases': sum(r['graph_quality_headroom_at_512'] for r in rows),
         'uphill_paths': sum(r['observed_uphill_path'] for r in rows),
         'catalogue_incompatible': sum(not r['oracle']['catalogue_compatible'] for r in rows),
         'replays_passed': len(rows), 'frozen_test_opened': False, 'production_promoted': False,
