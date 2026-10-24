@@ -22,14 +22,46 @@ def metrics(p,b,objective="terminal"):
             'benefit_mse':float(np.sum((out[:,:,0]-(b['benefit']-b['reference_gain'][:,None] if objective=='b2_advantage' else b['benefit']))**2*mse_mask)/max(1,mse_mask.sum()))}
 
 
+def ranking_metrics(p,b,action_ids):
+    """Actual quantized tie-breaking; inactive/unresolved actions cannot win."""
+    scores=M.forward(p,b['x'])[:,:,0]
+    if len(action_ids)!=len(scores):raise ValueError('ranking case correspondence')
+    regrets=[];informative=[]
+    for values,mask,target,ids in zip(scores,b['mask'],b['benefit'],action_ids):
+        known=np.flatnonzero(mask>0)
+        if not len(known):continue
+        if any(i>=len(ids) for i in known):raise ValueError('ranking candidate correspondence')
+        chosen=min(known,key=lambda i:(-int(np.rint(values[i]/M.QUANTIZATION)),ids[i]))
+        regrets.append(float(max(target[known])-target[chosen]))
+        informative.append(float(np.ptp(target[known]))>.001)
+    if not regrets:raise ValueError('no resolved decisions')
+    regrets=np.array(regrets);informative=np.array(informative)
+    return {'mean_best_known_regret':float(regrets.mean()),'tie_aware_accuracy':float((regrets<=.001).mean()),
+        'informative_panels':int(informative.sum()),
+        'informative_regret':float(regrets[informative].mean()) if informative.any() else None,
+        'informative_accuracy':float((regrets[informative]<=.001).mean()) if informative.any() else None}
+
+
 def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=3500,max_steps=None,
-          mode='pairwise',objective='terminal',semantic_weight=.05,representation='full',sampler='ancestry_uniform'):
+          mode='pairwise',objective='terminal',semantic_weight=.05,representation='full',sampler='ancestry_uniform',
+          components='full',selection_metric='policy_ce',fit_case_ids=None,diagnostic=False):
     if not 0<seconds<=3600 or not 1<=epochs<=20 or not 1<=batch_size<=256 or not 0<=semantic_weight<=1:raise ValueError('training resource bound')
     import mlx.core as mx
     mx.set_memory_limit(24<<30)
     if sampler not in ('uniform','ancestry_uniform'):raise ValueError('unknown sampler')
     if representation not in ('full','without_numbers','without_relations'):raise ValueError('unknown feature ablation')
     data,source=load_data(dataset)
+    if components not in ('full','policy_only') or selection_metric not in ('policy_ce','mean_best_known_regret'):raise ValueError('training objective/selection')
+    if type(diagnostic) is not bool or fit_case_ids is not None and not diagnostic:raise ValueError('fitting subsets are diagnostic only')
+    cases={s:[r for r in source['cases'] if r['split']==s and 'tensors' in r] for s in data}
+    if fit_case_ids is not None:
+        requested=list(fit_case_ids)
+        eligible={r['id']:i for i,r in enumerate(cases.get('train',()))}
+        if not requested or len(set(requested))!=len(requested) or any(k not in eligible for k in requested):raise ValueError('fitting subset must contain distinct admitted TRAIN cases')
+        indices=[eligible[k] for k in requested]
+        data['train']={k:v[indices] for k,v in data['train'].items()}
+        cases['train']=[cases['train'][i] for i in indices]
+    action_ids={s:[[a['id'] for a in r['actions']] for r in rows] for s,rows in cases.items()}
     disabled=[]
     if representation!='full':
         start,end=(16,88) if representation=='without_numbers' else (88,96)
@@ -41,10 +73,11 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
     if set(data)!= {'train','validation'} or any(not np.any(part['mask']) for part in data.values()):raise ValueError('independent validation partition required')
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
     config={'dataset_id':source['id'],'seed':seed,'width':width,'epochs':epochs,'batch_size':batch_size,
-            'sampler':sampler,'selection_metric':'policy_ce','mode':mode,'objective':objective,'semantic_weight':semantic_weight,'representation':representation,'lr':3e-4,'weight_decay':.01,
+            'sampler':sampler,'selection_metric':selection_metric,'mode':mode,'objective':objective,'semantic_weight':semantic_weight,'representation':representation,'lr':3e-4,'weight_decay':.01,
+            'components':components,'diagnostic':diagnostic,'fit_case_ids':list(fit_case_ids) if fit_case_ids is not None else None,
             'loader_sha256':sha(Path(__file__).with_name('controller_data.py')),'reference_convention':'first-root-factor/1','model_sha256':sha(Path(M.__file__)),'training_sha256':sha(Path(__file__))}
     from collections import Counter
-    owners=[r['component'] for r in source['cases'] if r['split']=='train' and 'tensors' in r]
+    owners=[r['component'] for r in cases['train']]
     sizes=Counter(owners);probabilities=np.array([1/sizes[g] for g in owners],np.float64);probabilities/=probabilities.sum()
     rng=np.random.default_rng(seed)
     if (directory/'checkpoint.json').exists():
@@ -60,17 +93,20 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
         weights['input.w'][disabled]=0
         m={k:mx.zeros_like(mx.array(v)) for k,v in weights.items()};v={k:mx.zeros_like(mx.array(v)) for k,v in weights.items()}
         state={'configuration':config,'epoch':0,'position':0,'order':None,'step':0,'unimproved':0,
-               'history':[],'best_validation':None,'initial_validation':metrics(weights,data['validation'],objective)}
+               'history':[],'updates':[],'best_validation':None,'initial_validation':None if diagnostic else metrics(weights,data['validation'],objective)}
+    initial_weights=M.initialize(seed,width)
+    initial_weights['input.w'][disabled]=0
     p={k:mx.array(v) for k,v in weights.items()};start=time.monotonic();last=start;jobs=0
     def checkpoint(best=False):
         state['rng']=rng.bit_generator.state
         return M.save(directory/'best' if best else directory,{k:np.asarray(v) for k,v in p.items()},width=width,training=state,
             optimizer=None if best else {**{'m.'+k:np.asarray(v) for k,v in m.items()},**{'v.'+k:np.asarray(z) for k,z in v.items()}})
     # Explicit precision preflight before any training updates.
-    sample={k:v[:2] for k,v in data['validation'].items()}
+    selected_split='train' if diagnostic else 'validation'
+    sample={k:v[:2] for k,v in data[selected_split].items()}
     reference=M.forward(weights,sample['x']);accelerated=M.forward(p,mx.array(sample['x']),xp=mx)
     if not np.allclose(reference,np.asarray(accelerated),atol=1e-5,rtol=1e-4):raise ValueError('precision preflight; run MLX_ENABLE_TF32=0')
-    while state['epoch']<epochs and state['unimproved']<3:
+    while state['epoch']<epochs and (diagnostic or state['unimproved']<3):
         if state['order'] is None:
             n=len(data['train']['x']);state['order']=(rng.permutation(n) if sampler=='uniform' else rng.choice(n,size=n,replace=True,p=probabilities)).tolist()
         while state['position']<len(state['order']):
@@ -78,7 +114,7 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
                 checkpoint();return {'status':'checkpointed','step':state['step'],'epoch':state['epoch']}
             indices=state['order'][state['position']:state['position']+batch_size]
             b={k:mx.array(v[indices]) for k,v in data['train'].items()}
-            value,grads=mx.value_and_grad(lambda w:M.loss(w,b,xp=mx,mode=mode,objective=objective,semantic_weight=semantic_weight))(p)
+            value,grads=mx.value_and_grad(lambda w:M.loss(w,b,xp=mx,mode=mode,objective=objective,semantic_weight=semantic_weight,components=components))(p)
             norm=mx.sqrt(sum(mx.sum(g*g) for g in grads.values()));mx.eval(value,norm)
             if not np.isfinite(float(value)) or not np.isfinite(float(norm)):raise ValueError('non-finite training update')
             step=state['step']+1;clip=mx.minimum(1.,1./mx.maximum(norm,1e-12))
@@ -86,19 +122,25 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
                 g=grads[k]*clip;m[k]=mx.contiguous(.9*m[k]+.1*g);v[k]=mx.contiguous(.999*v[k]+.001*g*g)
                 p[k]=mx.contiguous(p[k]*(1-3e-4*.01)-3e-4*(m[k]/(1-.9**step))/(mx.sqrt(v[k]/(1-.999**step))+1e-6))
             mx.eval(p,m,v);state['step']=step;state['position']+=len(indices);jobs+=1
+            if diagnostic:state['updates'].append({'step':step,'loss':float(value),'gradient_norm':float(norm)})
             if time.monotonic()-last>=240:checkpoint();last=time.monotonic()
-        weights={k:np.asarray(v) for k,v in p.items()};observation={'epoch':state['epoch']+1,'validation':metrics(weights,data['validation'],objective)}
-        state['history'].append(observation);score=observation['validation']['policy_ce']
+        weights={k:np.asarray(v) for k,v in p.items()}
+        measured={**metrics(weights,data[selected_split],objective),**ranking_metrics(weights,data[selected_split],action_ids[selected_split])}
+        observation={'epoch':state['epoch']+1,'step':state['step'],selected_split:measured}
+        state['history'].append(observation);score=measured[selection_metric]
         improved=state['best_validation'] is None or score<state['best_validation']-1e-6
         if improved:state['best_validation']=score
         state['unimproved']=0 if improved else state['unimproved']+1
         state['epoch']+=1;state['position']=0;state['order']=None;checkpoint()
         if improved:checkpoint(True)
-    weights={k:np.asarray(v) for k,v in p.items()};reference=M.forward(weights,data['validation']['x'])
-    accelerated=M.forward(p,mx.array(data['validation']['x']),xp=mx);mx.eval(accelerated)
+    weights={k:np.asarray(v) for k,v in p.items()};reference=M.forward(weights,data[selected_split]['x'])
+    accelerated=M.forward(p,mx.array(data[selected_split]['x']),xp=mx);mx.eval(accelerated)
     parity=bool(np.allclose(reference,np.asarray(accelerated),atol=1e-5,rtol=1e-4))
     report={'schema':'controller-training/2','configuration':config,'parameters':sum(v.size for v in weights.values()),
             'history':state['history'],'initial_validation':state['initial_validation'],'numpy_mlx_parity':parity,
+            'executed_steps':state['step'],'diagnostic_only':diagnostic,'selected_on':selected_split,
+            'parameter_delta_l2':float(np.sqrt(sum(np.sum((weights[k].astype(np.float64)-initial_weights[k])**2) for k in weights))),
+            'updates':state.get('updates',[]),
             'peak_memory_bytes':mx.get_peak_memory(),'seconds':time.monotonic()-start,'checkpoint_id':checkpoint()['id'],
             'production_promoted':False}
     if not parity:raise ValueError('controller parity failed')

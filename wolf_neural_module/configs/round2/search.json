@@ -1,0 +1,48 @@
+{
+  "schema": "simplifier-round2/1",
+  "dataset_id": "cac865ebe8aca76946f13c642d40682d210a0422256ce71de511e36bb611c78e",
+  "dataset_directory": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/controller-strong-teacher-v8",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "0b5ce134a8f6520fde229803ae2b23c9db07e312d0c291256a8764d6f8236c24"
+  },
+  "sources": {
+    "round2.py": "edeec40056b0ac68644e1e1214b3fa12105ae9901e469b2067fcb41c45bcc635",
+    "controller.py": "6df94f96d6fe0285ed642731af3015d7dd5bcc4fc9c465a5fc5335879e1f0690",
+    "controller_training.py": "7a12703e9cfbc16edd7c7ab50996c97fccfe546e2d457760401b314554d13b29",
+    "controller_data.py": "a82983e4e749e84ffbda1e706191a2f6f6da05ee4dcd5fa051098ca7fb1ab8f6"
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "frozen_test_opened": false,
+  "stage": "R2 pending implementation",
+  "budget": {
+    "seconds": 1.0,
+    "max_states": 64,
+    "max_actions": 512,
+    "max_depth": 12,
+    "max_candidates": 4,
+    "max_nodes": 10000,
+    "max_terms": 20000,
+    "max_coefficient_bits": 16384,
+    "max_power": 256,
+    "growth_factor": 4.0,
+    "catalogue": "v2",
+    "max_subsets": 4
+  },
+  "pending_limit": 16384,
+  "beam_width": 3,
+  "arms": [
+    "b2",
+    "action_order",
+    "deterministic_lazy",
+    "learned_lazy",
+    "deterministic_beam",
+    "learned_beam"
+  ],
+  "headroom_report_sha256": "619beec5c43c655aea3fa86c4c7fc2ca783353c06c8c58da7d3c3afa8ed77b80"
+}

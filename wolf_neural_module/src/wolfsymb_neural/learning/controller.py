@@ -34,8 +34,8 @@ def forward(p,x,*,xp=np):
     return xp.tanh(hidden)@p['output.w']+p['output.b'] if 'output.w' in p else hidden
 
 
-def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,predictions=None):
-    if mode not in ('pairwise','soft_ce') or objective not in ('terminal','ns2','b2_advantage'):raise ValueError('invalid controller objective')
+def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,predictions=None,components='full'):
+    if mode not in ('pairwise','soft_ce','near_best') or objective not in ('terminal','ns2','b2_advantage') or components not in ('full','policy_only'):raise ValueError('invalid controller objective')
     out=forward(p,b['x'],xp=xp) if predictions is None else predictions;mask=b['mask'];count=xp.maximum(xp.sum(mask),1)
     target=b['ns2_benefit'] if objective=='ns2' else b['benefit']
     regression_mask=mask
@@ -52,7 +52,13 @@ def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,pr
     entropy=-xp.sum(weights*xp.log(xp.maximum(weights,1e-20)),axis=-1)
     gap=xp.log(xp.maximum(xp.sum(mask,axis=-1),1))-entropy
     informative=xp.minimum(1.,xp.maximum(gap,0)/.05)*(xp.sum(mask,axis=-1)>1)
-    if mode=='soft_ce':
+    if mode=='near_best':
+        best=xp.max(xp.where(mask>0,target,-1e9),axis=-1,keepdims=True)
+        acceptable=mask*(target>=best-.001)
+        acceptable=acceptable/xp.maximum(xp.sum(acceptable,axis=-1,keepdims=True),1)
+        active=(xp.sum(mask,axis=-1)>1).astype(xp.float32)
+        policy=xp.sum(-xp.sum(acceptable*xp.log(xp.maximum(prob,1e-20)),axis=-1)*active)/xp.maximum(xp.sum(active),1)
+    elif mode=='soft_ce':
         policy=xp.sum(-xp.sum(weights*xp.log(xp.maximum(prob,1e-20)),axis=-1)*informative)/xp.maximum(xp.sum(informative),1)
     else:
         delta=target[:,:,None]-target[:,None,:]
@@ -62,6 +68,7 @@ def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,pr
         errors=xp.maximum(-margin,0)+xp.log(1+xp.exp(-xp.abs(margin)))
         weight=valid*xp.minimum(delta,1)*informative[:,None,None]
         policy=xp.sum(errors*weight)/xp.maximum(xp.sum(weight),1)
+    if components=='policy_only':return policy
     residual=out[:,:,1]-b['log_seconds'];residual=xp.where(b['censored']>0,xp.minimum(residual,0),residual)
     cost=xp.sum(residual*residual*b['cost_mask'])/xp.maximum(xp.sum(b['cost_mask']),1)
     stop_target=(target<=0).astype(xp.float32);z=out[:,:,2]
@@ -107,6 +114,8 @@ class ControllerPolicy:
         if type(amortized) is not bool:raise ValueError('amortized must be boolean')
         self.amortized=amortized;self._native=None
         self.parameters,self.manifest=load(directory)
+        if self.manifest.get('training',{}).get('configuration',{}).get('diagnostic'):
+            raise ValueError('diagnostic fitting checkpoint cannot guide search')
         for v in self.parameters.values():v.flags.writeable=False
 
     def install(self,session):
