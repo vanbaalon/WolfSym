@@ -48,6 +48,7 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbe
     module = kernel.ws._core.neural
     if not available(budget.catalogue):
         raise NeuralModuleError(f'native runtime does not support catalogue {budget.catalogue}; rebuild the optional runtime')
+    if engine=="parent" and not hasattr(module.Session,"parent_search"):raise NeuralModuleError("parent search adapter unavailable; rebuild the optional runtime")
     limits = native_limits(budget)
     started = time.monotonic()
     session = session if session is not None else module.Session()

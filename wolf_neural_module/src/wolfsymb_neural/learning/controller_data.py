@@ -132,20 +132,23 @@ def existing_trajectory_seeds(source,dataset,teachers,*,split='train',maximum=20
             if n>=maximum:return
 
 
-def student_seeds(source_rows,policy,*,maximum=60):
+def student_seeds(source_rows,policy,*,maximum=60,budget=None):
     """Train-only visited failures; base mixture is retained by the caller."""
     from .controller import search
+    budget=budget or replace(DEFAULT,catalogue=policy.manifest['trained_catalogue'],seconds=.2)
+    if budget.catalogue!=policy.manifest['trained_catalogue'] or not 1<=maximum<=1024:raise ValueError('student checkpoint/catalogue or count differs')
     for row in source_rows:
-        if row['split']!='train':raise ValueError('student failure mining accepts train only')
-        expr=kernel.decode(row['expression_cbor']);result=search(expr,model=policy,budget=replace(DEFAULT,seconds=.2))
+        if row['split']!='train' or row.get('evaluation_only'):raise ValueError('student failure mining accepts train only')
+        expr=kernel.decode(row['expression_cbor']);result=search(expr,model=policy,budget=budget)
+        if result.fallback_reason:raise ValueError('student mining requires active compatible guidance: '+result.fallback_reason)
         state=expr
         for step in result.trace:
-            state=execute(state,step.action,budget=DEFAULT,conditions=kernel.conditions(expr,DEFAULT))
+            state=execute(state,step.action,budget=result.budget,conditions=kernel.conditions(expr,result.budget))
         # Preserve no-improvement failures as well as visited incumbents.
         segments=list(row['provenance'].get('student_segments',()))
         if not segments and row['provenance'].get('student_trace') is not None:
             segments.append({'source_digest':row['provenance']['student_source_digest'],'budget':row['provenance']['student_budget'],'trace':row['provenance']['student_trace']})
-        segments.append({'source_digest':kernel.digest(expr),'conditions':kernel.conditions(expr,DEFAULT),'budget':asdict(result.budget),'trace':[s.to_dict() for s in result.trace]})
+        segments.append({'source_digest':kernel.digest(expr),'conditions':kernel.conditions(expr,result.budget),'budget':asdict(result.budget),'trace':[s.to_dict() for s in result.trace]})
         yield {**row,'id':digest_json([VERSION,'student',row['id'],kernel.digest(state)]),'expression_cbor':kernel.encode(state),
                'provenance':{**row['provenance'],'student_checkpoint':policy.manifest['id'],'student_stop':result.stop_reason,'student_source_digest':kernel.digest(expr),
                     'student_budget':asdict(result.budget),'student_segments':segments,'student_network_seconds':result.stats.network_seconds,'student_fallback':result.fallback_reason,'student_trace':[s.to_dict() for s in result.trace]}}

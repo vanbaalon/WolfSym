@@ -168,3 +168,25 @@ def test_installation_does_not_override_comparison_resource_limits(tmp_path):
     policy.install(session)
     result=session.search(kernel.parse('x^3+2*x^2+3*x+4'),native_limits(Budget(catalogue='v3',seconds=10)),'leaf_count','neural','')
     assert result['stats']['distinct_children']==0 and result['stats']['budget_limit']=='max_children'
+
+
+@pytest.mark.skipif(not NATIVE,reason='v3 scheduling required')
+def test_amortized_v3_consults_the_root_within_its_existing_allowance(tmp_path):
+    p=M.initialize(0,0,conditional=True,catalogue='v3');p['input.w'][:]=0;p['input.b'][:]=[0,-20,0];p['policy.op'][-1,-1]=1
+    M.save(tmp_path,p,width=0)
+    expr=kernel.parse('x^3+2*x^2+3*x+4');b=Budget(catalogue='v3',seconds=1,max_actions=1,max_candidates=1)
+    result=simplify(expr,strategy='neural',model=M.ControllerPolicy(tmp_path),budget=b,backend='native')
+    assert result.stats.controller_calls>=1 and result.trace[0].action.operation=='horner'
+    assert result.check.samples==8 and replay(result.to_dict())==result.value
+
+
+@pytest.mark.skipif(not NATIVE,reason='v3 student mining required')
+def test_student_mining_preserves_catalogue_and_refuses_held_inputs(tmp_path):
+    from wolfsymb_neural.learning import controller_data as D
+    p=M.initialize(0,0,conditional=True,catalogue='v3');M.save(tmp_path,p,width=0)
+    policy=M.ControllerPolicy(tmp_path,amortized=False);row=next(reversible.seeds(1))
+    rows=list(D.student_seeds([row],policy,maximum=1,budget=Budget(catalogue='v3',seconds=1,max_actions=8,max_candidates=1)))
+    assert len(rows)==1 and rows[0]['split']=='train' and not rows[0]['provenance']['student_fallback']
+    assert rows[0]['provenance']['student_budget']['catalogue']=='v3'
+    for held in ({**row,'split':'validation'},{**row,'evaluation_only':True}):
+        with pytest.raises(ValueError,match='train only'):list(D.student_seeds([held],policy))

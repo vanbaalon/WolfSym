@@ -68,9 +68,10 @@ result = simplify(x**3 + 2*x**2 + 3*x + 4,
 
 Both backends support the new actions and checked replay. Auto falls back to
 Python when an older native build lacks v3; explicit native requests fail
-clearly. Existing model heads and feature contracts do not support v3, and
+clearly. Legacy model heads and feature contracts do not support v3, and
 incompatible neural requests report fallback to deterministic search within
-the remaining allowance. No v3 model has been trained or promoted.
+the remaining allowance. Runtime 0.3.0 adds an explicit v3 controller contract;
+three-seed engineering models are trained, with no production promotion.
 
 The initial domain is scalar rational functions over Q. Goals minimize
 LeafCount (other supported measures remain available), optionally subject to a
@@ -475,3 +476,42 @@ and MLX ns-s training are implemented as research tools; Accelerate inference
 and the frozen expert-iteration experiments remain pending. Their defaults and
 promotion gates remain specified by NS-2 v2.1; there is no automatic learned-policy
 dispatch or neural-benefit claim.
+
+
+## V3 conditional controller pilot
+
+Runtime 0.3.0 supports `arithmetic-relations/5` (413 features) and
+`arithmetic-controller/4`, including the eleventh Horner operation. Existing
+v2 models retain their original shapes and action identities. Conditional
+heads score context × operation, wrapper and coefficient-operation choices;
+variable and target features distinguish candidates. NumPy specifies float32
+inference, with MLX training and native parity checks.
+
+```python
+from wolfsymb_neural.learning.controller import ControllerPolicy
+policy = ControllerPolicy(
+    "wolf_neural_module/local/round3-controller-student-models-v1/seed-0/best")
+result = simplify(expr, strategy="neural", model=policy,
+                  budget=Budget(catalogue="v3", seconds=1), backend="native")
+```
+
+The v3 controller uses bounded lazy pending-action scheduling, an initial
+budgeted consultation and subsequent measured amortization. Legacy v2
+scheduling retains its original behavior. Independently verified incumbents
+survive a later verification timeout; source sample evaluations are cached
+within one search. V3 actions reject newly introduced denominator conditions
+unless exact polynomial factor arguments establish implication from the input
+domain. Result conditions retain intermediate path guards; old traces replay.
+
+The [round-three record](reports/latest/round3.json) records checked graph
+construction, three-seed training, TRAIN-only failure mining and isolated
+network/B2 comparisons. References remain best known, not proven optima.
+Only two construction mechanisms supply this pilot's validation; no broad
+neural-benefit or production-promotion claim is supported.
+
+A checked deterministic parent adapter is available through
+`wolfsymb_neural.search.native.search(..., engine="parent")`. It preserves typed
+module actions, all-equal targets, explicit empty catalogues, zero budgets,
+depth/action/growth bounds and required-form results. It currently supports B2.
+Learned lazy-frontier consolidation and moving-parent qualification remain
+separate gates; the research reference searches remain available.

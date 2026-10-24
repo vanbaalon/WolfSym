@@ -76,7 +76,7 @@ public:
     NativeResult parent_search(const Expression&,const Limits&,const std::string& measure="leaf_count",const std::string& form="");
     NativeResult mcts(const Expression&,const Limits&,const std::string&,const std::string&);
     std::pair<std::vector<NativeAction>,bool> enumerate(const Expression&,const Limits&,bool root_only=false,const std::vector<Expression>& recent={});
-    Expression apply(const Expression&,const NativeAction&,const Limits&);
+    Expression apply(const Expression&,const NativeAction&,const Limits&,const Expression& initial=Expression());
     NativeGraph graph(const Expression&,const Limits&,size_t max_nodes=64,const std::string& policy="bfs");
     void controller_schedule(bool amortized) { std::lock_guard lock(mutex_);controller_amortized_=amortized; }
     void search_profile(const std::string&,size_t max_children=64,size_t max_pending=16384);

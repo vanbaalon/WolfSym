@@ -115,3 +115,33 @@ Python/native fixed-action traces and replay pass. The matched 200-case
 catalogue comparison gives 69 wins / 131 ties / zero losses at one second,
 with two verification regressions at 0.1 seconds. Existing encoders explicitly
 refuse v3; the eleven-operation feature/checkpoint and training work remains open.
+
+
+## Round-three implementation follow-through
+
+Runtime 0.3.0 versions v3 arithmetic features/checkpoints and supplies native
+conditional-head inference. It retains v2 compatibility and refuses diagnostic
+fitting checkpoints. Successful independent incumbents survive later resource
+limits within the original allowance; output domains include intermediate guards.
+V3 denominator guards require an exact implication argument, rather than merely
+unioning a stricter condition onto the result. Source-level L0 domain loss
+remains an upstream limitation. Randomized content-sign fixtures now agree.
+
+The parent gains opt-in checked-executor, acceptance, enumeration-completeness
+and deterministic tie-key hooks, explicit empty-proposer semantics and optional
+action/depth/growth/zero-time limits. Existing defaults are preserved. Generic
+custom executors report `executor_asserted` trust; the module adapter separately
+proves each local transformation and independently checks returned endpoints.
+The adapter lives entirely behind `kernel_bridge.hpp` and owns no second kernel.
+
+`Session.parent_search` / `search(..., engine="parent")` run deterministic B2
+through the parent loop. Fixed-action fixtures agree with the module reference
+for all three catalogues, repeated targets and typed wrappers. The qualified
+snapshot is parent `04c1f1d` plus the integration patch, with ON/OFF Python and
+native regressions. This does not qualify concurrently changing parent HEAD.
+
+The learned pending frontier still uses the module research loop. Consolidating
+that scheduler, its timing/statistics and incumbent notifications into the
+parent remains necessary before retiring the duplicate production path.
+B3/B4 and Python references remain experimental controls. No promotion follows
+from the adapter or from these small validation experiments alone.

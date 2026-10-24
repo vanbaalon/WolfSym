@@ -1,6 +1,6 @@
 {
   "schema": "neural-round3/1",
-  "state": "checked_native_model_and_parent_adapter_checkpoint",
+  "state": "engineering_pilot_completed_not_promoted",
   "production_promoted": false,
   "neural_advantage_established": false,
   "frozen_tests_opened": false,
@@ -99,10 +99,12 @@
     "sha256": "f8d6a4da209ae4ab98fe607fa52508ba9c70d147505b13f314d84207f1b7be81"
   },
   "limitations": [
-    "two held construction mechanisms are insufficient for broad generalization evidence",
-    "initial comparison predates denominator-implication enforcement; final rerun pending",
-    "bounded graph labels are best known, not proven optimal",
-    "parent search adapter and final ON/OFF/sanitizer gates pending"
+    "Validation has only two held construction mechanisms and is reused for architecture/checkpoint selection; intervals are descriptive, not headline evidence.",
+    "The initial unmatched comparison reset a neural resource limit; it is retained only as invalid historical evidence. Matched reruns supersede it.",
+    "Graph continuations are finite-budget best-known observations, not optima. Inverse-scramble and broad held-family ablations remain open.",
+    "Supervisor admission includes IPC and verification, but does not provide a hard real-time guarantee.",
+    "Larger 100\u2013999-leaf difficult-seed coverage, original review/scale gates, moving-parent/wheel checks and learned frontier migration remain open.",
+    "No frozen expression shards, extracted notebook/textbook expressions or Mathematica answers were used for training."
   ],
   "garden_audit": {
     "passed": true,
@@ -125,5 +127,471 @@
     "module_off_skipped": 95,
     "parent_cpp_on_off_assertions": 3065,
     "native_sanitizers_assertions": 204
+  },
+  "environment": {
+    "python": "3.14.6",
+    "numpy": "2.5.4",
+    "mlx": "0.32.4",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "kernel": {
+      "version": "0.1.0",
+      "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+      "binary_sha256": "c48ea950b49c94f62f3b4daa4bcb74d97b01775a640700f3a339b8d43e2dfd6d"
+    },
+    "parent_base": "04c1f1d",
+    "parent_scope": "fixed snapshot plus checked-executor integration patch; moving HEAD unqualified",
+    "resources": {
+      "workers": 8,
+      "flint_threads_per_worker": 1,
+      "mlx_limit_bytes": 25769803776,
+      "maximum_job_seconds": 3500
+    }
+  },
+  "checks": {
+    "module_on": 528,
+    "module_off": 431,
+    "module_off_optional_skips": 97,
+    "parent_python_per_mode": 726,
+    "parent_python_skips_per_mode": 1,
+    "parent_cpp_assertions_per_mode": 3065,
+    "parent_cpp_cases_per_mode": 74,
+    "native_assertions": 204,
+    "native_cases": 11,
+    "asan_ubsan": true,
+    "tsan": true,
+    "asan_leak_detection": false,
+    "logs": {
+      "module_on": {
+        "path": "local/round3-qualification-v1/round3-module-final-on.log",
+        "sha256": "e85e0b9a103f151066299c357538f6daac950d32c34efe29fb730b27f0e388c5"
+      },
+      "module_off": {
+        "path": "local/round3-qualification-v1/round3-module-final-off.log",
+        "sha256": "99635d66ae8d564936e341ecb366ce7f238908ae07ff21535a8586ce901b0dff"
+      },
+      "parent_python_on": {
+        "path": "local/round3-qualification-v1/round3-parent-python-on.log",
+        "sha256": "52df7d67e00d99b9ff3d4690aadedb81215ecc94185991f0404dfc78605bcced"
+      },
+      "parent_python_off": {
+        "path": "local/round3-qualification-v1/round3-parent-python-off.log",
+        "sha256": "fba9bf269368db85b122028d51f92fbd80fb0bb59d823bf97b2944ebc4e3b814"
+      },
+      "native": {
+        "path": "local/round3-qualification-v1/round3-qualified-native.log",
+        "sha256": "cabbd70688c46010e247ea4dc0d08a3124377cd67e86d1b9128c0ba65603e5d7"
+      },
+      "asan_ubsan": {
+        "path": "local/round3-qualification-v1/round3-qualified-asan.log",
+        "sha256": "e743d20c359b8d7b099fe4c627ffea02ccc6f944abf5e124e99691f06e0b81ad"
+      },
+      "tsan": {
+        "path": "local/round3-qualification-v1/round3-qualified-tsan.log",
+        "sha256": "03caf38fdb4f88a7348cf2895b91134c2459af02ac59f10372e26a96313b7b45"
+      },
+      "parent_native_on": {
+        "path": "local/round3-qualification-v1/round3-qualified-parent-native-on.log",
+        "sha256": "904041bc0dcdc54956d1d18bba5015194de483758aa76ca475b98f30db7f8355"
+      },
+      "parent_native_off": {
+        "path": "local/round3-qualification-v1/round3-qualified-parent-native-off.log",
+        "sha256": "2a049eda9956ece64cf3d2d6de9f1cd0f83da88ce0210cd4de959f32de62fe84"
+      },
+      "garden_audit": {
+        "path": "local/round3-qualification-v1/round3-final-garden-audit.log",
+        "sha256": "56c9dce7dc6fb393b60485d0e01ca117e9324187f4061493cd6f9798928e95b5"
+      }
+    }
+  },
+  "model_runs": {
+    "round3-controller-models-v1": [
+      {
+        "seed": 0,
+        "width": 32,
+        "updates": 152,
+        "selected_epoch": 5,
+        "best_validation_regret": 0.010221236094366759,
+        "numpy_mlx_parity": true,
+        "report": {
+          "path": "local/round3-controller-models-v1/seed-0/report.json",
+          "sha256": "e48299efa21159863b28af34d21d4fbc2f4b27591e661312e21a5948851c836c"
+        },
+        "checkpoint": {
+          "path": "local/round3-controller-models-v1/seed-0/best/checkpoint.json",
+          "sha256": "4199a94cabc7fca986f85bb4f448c2c48afbad18fdc723455d33d78bf8c3e875"
+        }
+      },
+      {
+        "seed": 1,
+        "width": 32,
+        "updates": 190,
+        "selected_epoch": 7,
+        "best_validation_regret": 0.012739301930802563,
+        "numpy_mlx_parity": true,
+        "report": {
+          "path": "local/round3-controller-models-v1/seed-1/report.json",
+          "sha256": "d76170d8d6aefa71cb87ea8d95cddab014a27430ee81d4f9d0acf86d68f883ed"
+        },
+        "checkpoint": {
+          "path": "local/round3-controller-models-v1/seed-1/best/checkpoint.json",
+          "sha256": "6d0868708ac55522726dfc954941456455999b7be8520ff07828c3b4b535f833"
+        }
+      },
+      {
+        "seed": 2,
+        "width": 32,
+        "updates": 114,
+        "selected_epoch": 3,
+        "best_validation_regret": 0.03826957166893408,
+        "numpy_mlx_parity": true,
+        "report": {
+          "path": "local/round3-controller-models-v1/seed-2/report.json",
+          "sha256": "fb4865cc7feec8c19a168b2e61cff2f1190c91c12c74e9c14f63b27582a6043a"
+        },
+        "checkpoint": {
+          "path": "local/round3-controller-models-v1/seed-2/best/checkpoint.json",
+          "sha256": "022c61c8dbc3a019f1fc37a96a99b3341845908a5a8d9c39f8b3bb4cebc7a575"
+        }
+      }
+    ],
+    "round3-controller-linear-v1": [
+      {
+        "seed": 0,
+        "width": 0,
+        "updates": 152,
+        "selected_epoch": 5,
+        "best_validation_regret": 0.08263817949530979,
+        "numpy_mlx_parity": true,
+        "report": {
+          "path": "local/round3-controller-linear-v1/seed-0/report.json",
+          "sha256": "2ee5bd2990de90ee62ec88fdae64dbe805382b677d4f0607f9e9accc0c6e52f7"
+        },
+        "checkpoint": {
+          "path": "local/round3-controller-linear-v1/seed-0/best/checkpoint.json",
+          "sha256": "7c57a9f04c56b483f6f078ca8b606d48fa80c1fd35cdb055bf40fae6e7d477bd"
+        }
+      },
+      {
+        "seed": 1,
+        "width": 0,
+        "updates": 266,
+        "selected_epoch": 11,
+        "best_validation_regret": 0.010221236094366759,
+        "numpy_mlx_parity": true,
+        "report": {
+          "path": "local/round3-controller-linear-v1/seed-1/report.json",
+          "sha256": "d39d8ecf4014e4af9810d3cb7a091364c57ef9ae2a574afa50d52ed7b4ff2348"
+        },
+        "checkpoint": {
+          "path": "local/round3-controller-linear-v1/seed-1/best/checkpoint.json",
+          "sha256": "f31786ebf6db7261d1637dbabf599f228adf7501201d20411bc3d30738bca23e"
+        }
+      },
+      {
+        "seed": 2,
+        "width": 0,
+        "updates": 114,
+        "selected_epoch": 3,
+        "best_validation_regret": 0.05501396800779427,
+        "numpy_mlx_parity": true,
+        "report": {
+          "path": "local/round3-controller-linear-v1/seed-2/report.json",
+          "sha256": "2fa6c73ec94112ace8c8fdad53051aace6e1d09fb0690b24e71d9b197209b130"
+        },
+        "checkpoint": {
+          "path": "local/round3-controller-linear-v1/seed-2/best/checkpoint.json",
+          "sha256": "b7ca5c08a7dc3d72dbd800cd59834fbbfe7ed108cf7b011815543c95eeb9d301"
+        }
+      }
+    ],
+    "round3-controller-student-models-v1": [
+      {
+        "seed": 0,
+        "width": 0,
+        "updates": 273,
+        "selected_epoch": 10,
+        "best_validation_regret": 0.005843622629375507,
+        "numpy_mlx_parity": true,
+        "report": {
+          "path": "local/round3-controller-student-models-v1/seed-0/report.json",
+          "sha256": "fa8c8f6355b87fbd8db629bfde23c12de917a101208d256c18635be28425be9f"
+        },
+        "checkpoint": {
+          "path": "local/round3-controller-student-models-v1/seed-0/best/checkpoint.json",
+          "sha256": "0b44382140b6c00491a41f67fcecb24b54cdbb5a114eff04b240c82654d7d26b"
+        }
+      },
+      {
+        "seed": 1,
+        "width": 0,
+        "updates": 252,
+        "selected_epoch": 9,
+        "best_validation_regret": 0.012696823027605811,
+        "numpy_mlx_parity": true,
+        "report": {
+          "path": "local/round3-controller-student-models-v1/seed-1/report.json",
+          "sha256": "5faee630925fdc1dafad92956f095919d1897d6a29e5db4f7b2b65293c046bb2"
+        },
+        "checkpoint": {
+          "path": "local/round3-controller-student-models-v1/seed-1/best/checkpoint.json",
+          "sha256": "7fff60094b8987190bca223362cb8f472da9dedf0caf40ef84d26d95c078c14c"
+        }
+      },
+      {
+        "seed": 2,
+        "width": 0,
+        "updates": 231,
+        "selected_epoch": 8,
+        "best_validation_regret": 0.011632772958061347,
+        "numpy_mlx_parity": true,
+        "report": {
+          "path": "local/round3-controller-student-models-v1/seed-2/report.json",
+          "sha256": "b077662b0e250d8c34d4c6bb8a0964095dfd8ee9a2cd0b92e726edc78feedf22"
+        },
+        "checkpoint": {
+          "path": "local/round3-controller-student-models-v1/seed-2/best/checkpoint.json",
+          "sha256": "62c31558530abe36b50707406254d4b29f9874bed155f3d748be71cde0df5fd2"
+        }
+      }
+    ]
+  },
+  "expert_iteration": {
+    "proposals": 63,
+    "new_admitted_train_panels": 30,
+    "train_panels": 326,
+    "validation_panels": 48,
+    "validation_unchanged": true,
+    "train_only": true,
+    "shared_expression_store": true,
+    "manifest": {
+      "path": "local/round3-controller-student-v1/dataset.json",
+      "sha256": "ffe6f0d0e5f2c1ae5a8eb923f93c40f24080957a7e5214bf794adf2516f973d9"
+    },
+    "garden": {
+      "families": 344,
+      "nodes": 4656,
+      "edges": 44210,
+      "queries": 374,
+      "labels": 4488,
+      "attempts": 307827,
+      "splits": {
+        "train": 296,
+        "validation": 48
+      },
+      "quarantined": 0,
+      "unchecked_edges": 0,
+      "schema": "garden-audit/1",
+      "passed": true,
+      "edges_replayed": 44210,
+      "template_overlap": 0,
+      "synthetic_seed_regeneration": true,
+      "trust": "exact; independent sampling; no production certificate"
+    },
+    "known_action_labels": {
+      "train": 3912,
+      "validation": 576
+    },
+    "informative_panels": {
+      "train": 103,
+      "validation": 24
+    }
+  },
+  "comparisons": {
+    "width32_matched": {
+      "wins": 58,
+      "ties": 218,
+      "losses": 12,
+      "components": 2,
+      "component_interval": [
+        -0.0007639234555610863,
+        0.005877205818759794
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "profile": "audit-lazy",
+      "catalogue": "v3",
+      "consultation": "every-panel",
+      "artifact": {
+        "path": "local/round3-controller-models-v1/comparison-final.json",
+        "sha256": "4c38c0bc5a4b6fc957c8566cd921309c5cedbf6d1e7afde850e08f1ed3dc7ad2"
+      },
+      "budgets": {
+        "0.1": {
+          "observations": 288,
+          "network_fraction": 0.4596433165639389,
+          "overruns": 0,
+          "maximum_overrun_seconds": 0.0,
+          "controller_calls": 3142,
+          "fallbacks": 0
+        },
+        "1.0": {
+          "observations": 288,
+          "network_fraction": 0.4327482963720517,
+          "overruns": 0,
+          "maximum_overrun_seconds": 0.0,
+          "controller_calls": 4943,
+          "fallbacks": 0
+        }
+      },
+      "isolated_deadline_supervision": false,
+      "all_paths_replayed": true
+    },
+    "linear_cached_keys": {
+      "wins": 60,
+      "ties": 217,
+      "losses": 11,
+      "components": 2,
+      "component_interval": [
+        -0.0008181117975645543,
+        0.005726239635184915
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "profile": "audit-lazy",
+      "catalogue": "v3",
+      "consultation": "every-panel",
+      "artifact": {
+        "path": "local/round3-controller-linear-v1/comparison-cached-keys.json",
+        "sha256": "0058f701cdf715354faca2450568e1d19c73d6e4103df62659eab5dc13f3229c"
+      },
+      "budgets": {
+        "0.1": {
+          "observations": 288,
+          "network_fraction": 0.08624894446845109,
+          "overruns": 0,
+          "maximum_overrun_seconds": 0.0,
+          "controller_calls": 3853,
+          "fallbacks": 0,
+          "wins": 30,
+          "ties": 108,
+          "losses": 6,
+          "unreached_baseline_quality": 6,
+          "median_baseline_over_neural_time_resolved_only": 1.2975040399016304,
+          "mean_anytime_cost_area_improvement": 0.007242071444344722
+        },
+        "1.0": {
+          "observations": 288,
+          "network_fraction": 0.08387971979336287,
+          "overruns": 0,
+          "maximum_overrun_seconds": 0.0,
+          "controller_calls": 4639,
+          "fallbacks": 0,
+          "wins": 30,
+          "ties": 109,
+          "losses": 5,
+          "unreached_baseline_quality": 5,
+          "median_baseline_over_neural_time_resolved_only": 1.333423867496312,
+          "mean_anytime_cost_area_improvement": 0.0031103602310607265
+        }
+      },
+      "isolated_deadline_supervision": true,
+      "all_paths_replayed": true
+    },
+    "student_amortized": {
+      "wins": 60,
+      "ties": 216,
+      "losses": 12,
+      "components": 2,
+      "component_interval": [
+        -0.00042517006802721087,
+        0.005575273451610036
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "profile": "audit-lazy",
+      "catalogue": "v3",
+      "consultation": "amortized/3",
+      "artifact": {
+        "path": "local/round3-controller-student-models-v1/comparison-amortized.json",
+        "sha256": "722ecb9041c84c3385e34c41b1039f8edd97a3ada75a72c753337a8181df34c5"
+      },
+      "budgets": {
+        "0.1": {
+          "observations": 288,
+          "network_fraction": 0.092080939595361,
+          "overruns": 0,
+          "maximum_overrun_seconds": 0.0,
+          "controller_calls": 4608,
+          "fallbacks": 0,
+          "wins": 30,
+          "ties": 108,
+          "losses": 6,
+          "unreached_baseline_quality": 6,
+          "median_baseline_over_neural_time_resolved_only": 1.8195284744109972,
+          "mean_anytime_cost_area_improvement": 0.009703010147930728
+        },
+        "1.0": {
+          "observations": 288,
+          "network_fraction": 0.09211188950609164,
+          "overruns": 0,
+          "maximum_overrun_seconds": 0.0,
+          "controller_calls": 5220,
+          "fallbacks": 0,
+          "wins": 30,
+          "ties": 108,
+          "losses": 6,
+          "unreached_baseline_quality": 6,
+          "median_baseline_over_neural_time_resolved_only": 1.8521092932397913,
+          "mean_anytime_cost_area_improvement": 0.003302871891628604
+        }
+      },
+      "isolated_deadline_supervision": true,
+      "all_paths_replayed": true
+    }
+  },
+  "gates": {
+    "v3_checkpoint_and_native_parity": "pass_engineering",
+    "checked_graph_and_trace_audit": "pass_engineering",
+    "three_seed_training": "pass_engineering",
+    "inference_under_25_percent_on_pilot": "pass_engineering",
+    "fixed_parent_no_model_regressions": "pass",
+    "broad_generalization": "not_established_two_reused_held_mechanisms",
+    "positive_family_cluster_interval": "not_passed",
+    "neural_benefit_promotion": "not_passed",
+    "garden_vs_inverse_scramble": "not_run",
+    "phase_c_full_scale_and_factory_reviews": "not_met",
+    "moving_parent_and_wheels": "not_qualified",
+    "learned_parent_frontier_consolidation": "pending"
+  },
+  "source_hashes": {
+    "wolf_neural_module/src/wolfsymb_neural/learning/controller.py": "a1e6d2e47dc5224f8cdef78f6993ab7cbb9e1f99a58dcec69cab30c54dbb39f7",
+    "wolf_neural_module/src/wolfsymb_neural/learning/controller_ablations.py": "df451dc141beb8fe1e27d94ffadf51ea12f0cdf5a4cbaa3d7ad00640020a900d",
+    "wolf_neural_module/src/wolfsymb_neural/learning/controller_training.py": "29e7bcbc6cbef9642e88f60b8003fbd721d5934d4d126dce6aded74febc263b9",
+    "wolf_neural_module/src/wolfsymb_neural/learning/controller_data.py": "5e80c0ed3edc3849e620183373a9846e200c47cf00b70af0ce9027652355b58a",
+    "wolf_neural_module/src/wolfsymb_neural/learning/arithmetic.py": "fceb425bbf7b5d9627ce7f0497f37e0c9aaa1c4d06821158e705144c9e6865eb",
+    "wolf_neural_module/src/wolfsymb_neural/learning/reversible.py": "7b516bd518c6a3cb6f7a858d1849bafd63bd7ca0c68c110baef9b565c68d5623",
+    "wolf_neural_module/src/wolfsymb_neural/learning/deadline.py": "541ae8267bb998c64fbe00cfc8517eb4a6444e0e2b6824723984d9783ce9e22d",
+    "wolf_neural_module/src/wolfsymb_neural/check.py": "d872ac77e8bf3acec3a33f7adbde837ee70abda716e4a2a81dfaf067ea80d15d",
+    "wolf_neural_module/src/wolfsymb_neural/kernel.py": "32f176547d5c1f62052452b4c50554854600010927882b2a9c68ee40f30537e4",
+    "wolf_neural_module/src/wolfsymb_neural/search/native.py": "5ffbf80e15af07234e4f26cf28a03ae5b7d3b0cbad91766d0344a82d031ca39a",
+    "wolf_neural_module/cpp/neural/controller.hpp": "75f821bf6d31f5dc0adc618f846706ec4c67e72d0f13bfc09cf99fbfdf1f3fbb",
+    "wolf_neural_module/cpp/neural/runtime.hpp": "42061557a03d608f31a5f1e49390c85f419ea02c10cb492e6f18fdc4de2859d4",
+    "wolf_neural_module/cpp/neural/bind.cpp": "28addcf1c5f79fd0e583a5bdc5fc69fed56bed412108714ea8ce79c046894f4c",
+    "wolf_neural_module/cpp/neural/controller.cpp": "ffb3c253244bd1c43a5b1bde734fb64bdee3176421b8ca52cb418b51158e37d6",
+    "wolf_neural_module/cpp/neural/runtime.cpp": "0b952da9cc970b40dc12fea832dc4e1f4261271dc36acda63799c6d90a200823",
+    "wolf_neural_module/cpp/neural/kernel_bridge.hpp": "314878a53da9f4c76ecb7dffbb37cd661be1674f2db7569f43a57e8f14ee8636",
+    "wolf_neural_module/cpp/neural/bind.hpp": "37105501ca621065c8f21b3169597114d2f98f5bcb30ffb8f347ce93b41aa143",
+    "wolf_neural_module/scripts/controller_campaign.py": "4a50b18854a45656859c663e92c7e32bf1aa3c799c1c949f5b296d5085548da1",
+    "cpp/tools/simplify.hpp": "9dc6a3fa1d07b6d97b1906e384db2fd1576ca796bee84e456621b7926b93485e",
+    "cpp/tools/simplify.cpp": "950e74c6dd8bfa8bedaa2e7643024e9b9f8af1675c559942012d7969be679c74"
+  },
+  "binary_artifacts": {
+    "on-final": {
+      "path": "build-neural-round3-packages/on-final/wolfsymb/_core.cpython-314-darwin.so",
+      "sha256": "c48ea950b49c94f62f3b4daa4bcb74d97b01775a640700f3a339b8d43e2dfd6d"
+    },
+    "off-final": {
+      "path": "build-neural-round3-packages/off-final/wolfsymb/_core.cpython-314-darwin.so",
+      "sha256": "cbdf1aea2c81d15b7573443859711fe947e532dcf850a4dc880b4cb4aa1e4f5f"
+    }
   }
 }

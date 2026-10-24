@@ -24,13 +24,15 @@ def inputs(catalogue="v2",per_family=12):
         *D.existing_trajectory_seeds(SOURCE,OLD,TEACHERS,split='validation',maximum=12)]
 
 
-def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortized=True,isolated=False):
+def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortized=True,isolated=False,job_seconds=3500):
     from contextlib import ExitStack
     from time import monotonic
     from wolfsymb_neural.search.native import search as native_search
     from wolfsymb_neural.learning.deadline import DeadlineSolver
     from wolfsymb_neural.garden.store import GardenStore
     import base64
+    if not 0<job_seconds<=3600 or not budgets or min(budgets)<=0 or max(budgets)>=job_seconds:raise ValueError('comparison job/time bounds')
+    job_started=monotonic()
     m=D._manifest(Path(dataset)/'dataset.json')
     cases=[r for r in m['cases'] if r['split']=='validation' and 'tensors' in r]
     if not cases:raise ValueError('validation inputs required')
@@ -63,6 +65,9 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
                     methods=['b2','neural']
                     if (seed+ordinal)%2:methods.reverse()
                     for name in methods:
+                        if monotonic()-job_started+seconds+1>=job_seconds:
+                            checkpoint={'status':'checkpointed','id':run_id,'completed':len(observations)}
+                            atomic(Path(output).with_suffix('.partial.json'),(json.dumps(checkpoint)+'\n').encode());return checkpoint
                         key=f'{seed}-{row["id"]}-{seconds:g}-{name}';path=artifacts/(key+'.json')
                         if path.exists():
                             saved=D._manifest(path);document=saved['document'];observation=saved['observation']
@@ -83,6 +88,8 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
                                 'controller_calls':stats['controller_calls'],'controller_skips':stats['controller_skips'],
                                 'controller_abstentions':stats['controller_abstentions'],'verified_improvements':timeline,
                                 'worker_completed':envelope.get('worker_completed'),'snapshots_admitted':envelope.get('snapshots_admitted'),
+                                'checkpoint_loading_seconds':envelope.get('checkpoint_loading_seconds'),
+                                'startup_seconds':envelope.get('startup_seconds'),'resident_worker':envelope.get('resident_worker'),
                                 'verification_failures':[f for f in stats['failures'] if f['stage']=='endpoint_verification']}
                             atomic(path,(json.dumps({'document':document,'observation':observation})+'\n').encode())
                         if replay(document)!=kernel.decode(document['output_cbor']):raise ValueError('comparison replay failed')
@@ -110,7 +117,7 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
     means=np.array(list(groups.values()));rng=np.random.default_rng(0)
     ci=np.quantile(rng.choice(means,(4000,len(means)),replace=True).mean(axis=1),[.025,.975]).tolist()
     report={'schema':'arithmetic-controller-pilot/3','run_id':run_id,'identity':identity,'dataset_id':m['id'],'kernel':kernel.provenance(),
-        'numpy_native_parity':parity,'resident_model_loading_seconds':loading,'consultation':'amortized/2' if amortized else 'every-panel',
+        'numpy_native_parity':parity,'resident_model_loading_seconds':loading,'consultation':('amortized/3' if catalogue=='v3' else 'amortized/2') if amortized else 'every-panel',
         'profile':profile,'catalogue':catalogue,'observations':observations,'pairs':pairs,
         'wins':sum(p['delta']>0 for p in pairs),'ties':sum(p['delta']==0 for p in pairs),'losses':sum(p['delta']<0 for p in pairs),
         'component_interval':ci,'components':len(groups),'production_promoted':False,'neural_benefit_claimed':False,
@@ -136,10 +143,10 @@ def main():
         result=D.prepare(rows,a.dataset,seconds=a.seconds,workers=a.workers,budget=replace(D.DEFAULT,catalogue=a.catalogue,max_actions=64,max_depth=8,max_candidates=8,max_subsets=8,seconds=5),panel_size=12,maximum=128,garden_directory=a.garden)
     elif a.command=='train':
         result={str(seed):train(a.dataset,a.models/f'seed-{seed}',seed=seed,width=a.width,epochs=a.epochs,batch_size=16,seconds=min(a.seconds,1100),conditional=a.catalogue=='v3',mode='near_best',objective='ns2',semantic_weight=0,selection_metric='mean_best_known_regret') for seed in (0,1,2)}
-    elif a.command=='compare':result=compare(a.dataset,a.models,a.output or ROOT/'reports/controller_pilot.json',budgets=a.budgets,profile=a.profile,amortized=not a.every_panel,isolated=a.isolated)
+    elif a.command=='compare':result=compare(a.dataset,a.models,a.output or ROOT/'reports/controller_pilot.json',budgets=a.budgets,profile=a.profile,amortized=not a.every_panel,isolated=a.isolated,job_seconds=min(a.seconds,3500))
     elif a.command=='student':
-        m=load_json(a.dataset/'dataset.json');eligible={r['id'] for r in m['cases'] if r['split']=='train' and 'tensors' in r}
-        base=list(D.rows_from_view(a.dataset,fallback_rows=inputs()));policy=M.ControllerPolicy(a.models/'seed-0'/'best')
+        m=D._manifest(a.dataset/'dataset.json');eligible={r['id'] for r in m['cases'] if r['split']=='train' and 'tensors' in r}
+        base=list(D.rows_from_view(a.dataset,fallback_rows=inputs(a.catalogue,a.per_family)));policy=M.ControllerPolicy(a.models/'seed-0'/'best',amortized=not a.every_panel)
         # Keep the base mixture; at most ~30% of seed jobs are new student states.
         # Prioritize actual ranking errors on TRAIN, then mine visited states.
         _,manifest=D.load(a.dataset);by_id={r['id']:r for r in base};ranked=[]
@@ -157,7 +164,7 @@ def main():
         count=max(1,round(len(base)*.3/.7*original_actions/student_actions))
         additional=list(D.student_seeds(ordered,policy,maximum=count))
         result=D.augment(a.dataset,additional,a.output or LOCAL/'controller-student-v2',seconds=a.seconds,workers=a.workers,
-                         budget=replace(D.DEFAULT,max_actions=student_actions,max_depth=12),panel_size=6)
+                         budget=replace(D.DEFAULT,catalogue=a.catalogue,max_actions=student_actions,max_depth=12,max_candidates=8,max_subsets=8,seconds=5),panel_size=12 if a.catalogue=='v3' else 6,maximum=128)
     else:
         from wolfsymb_neural.learning.recipe_experiment import run
         result=run(a.dataset,a.models/'recipe-experiment',seconds=a.seconds,output=a.output)

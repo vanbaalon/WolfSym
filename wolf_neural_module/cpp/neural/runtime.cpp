@@ -273,12 +273,12 @@ void Session::certify(const NativeAction& a,const PendingOperation& operation) {
     if (found!=operations_.end() && found->second.value==operation.value) found->second.checked=true;
 }
 
-Expression Session::apply(const Expression& e,const NativeAction& a,const Limits& b) {
+Expression Session::apply(const Expression& e,const NativeAction& a,const Limits& b,const Expression& initial) {
     std::lock_guard lock(mutex_);
     auto operation=prepare_operation(e,a,b);
     certify(a,operation);
     auto result=KernelBridge::replace_all(e,a.target,operation.value);
-    if(b.catalogue=="v3" && !KernelBridge::domain_implied(a.target,operation.value,e))throw std::length_error("unproved_denominator_condition");
+    if(b.catalogue=="v3" && !KernelBridge::domain_implied(a.target,operation.value,initial?initial:e))throw std::length_error("unproved_denominator_condition");
     return result;
 }
 
@@ -288,7 +288,7 @@ NativeResult Session::parent_search(const Expression& initial,const Limits& b,co
     auto raw=KernelBridge::parent_search(initial,b.seconds,b.max_states,b.max_actions,b.max_depth,b.growth_factor,measure,
         [&](const Expression& e){auto result=enumerate(e,b);stats.enumeration_complete &= result.second;return result;},
         [&](const Expression& e,const Expression& source,const Expression& target,const std::string& op,const std::vector<int>& subset,const Expression& variable,const std::string& inner,const std::string& coeff){
-            auto value=apply(e,NativeAction{source,target,op,subset,variable,inner,coeff},b);++stats.states_checked;snapshot(value,b);return value;},
+            auto value=apply(e,NativeAction{source,target,op,subset,variable,inner,coeff},b,initial);++stats.states_checked;snapshot(value,b);return value;},
         [&](const Expression& e){return KernelBridge::form_satisfied(e,form);});
     NativeResult out;out.value=raw.value;out.best_checked=raw.best_checked;out.cost_before=raw.cost_before;out.cost_after=raw.cost_after;
     out.goal_satisfied=raw.goal_satisfied;out.initial_goal_satisfied=KernelBridge::form_satisfied(initial,form);out.complete=raw.search_complete;
@@ -399,10 +399,14 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 ActionIdentityContext context(initial,current.expr,b);action_keys.reserve(actions.size());
                 for(const auto& action:actions){deadline();action_keys.push_back(context.id(action));}
             }
-            if(strategy=="neural" && out.stats.controller_fallback.empty() && actions.size()>1
-                && (!controller_amortized_ || (algebra.seconds>=.002
-                && out.stats.network_seconds+std::max(next_controller_seconds,.000004*state->nodes.size()+.000002*actions.size())<=.05*algebra.seconds
-                && b.seconds-since(started)>20*std::max(next_controller_seconds,.000004*state->nodes.size()+.000002*actions.size())))) {
+            const double predicted_features=.000004*state->nodes.size()+.000002*actions.size();
+            const double predicted_call=b.catalogue=="v3" && out.stats.controller_calls?next_controller_seconds:std::max(next_controller_seconds,predicted_features);
+            const double remaining_for_guide=b.seconds-since(started);
+            const bool guide_allowed=b.catalogue=="v3"
+                ? remaining_for_guide>5*predicted_call && ((out.stats.controller_calls==0 && current.depth==0 && predicted_call<=.2*remaining_for_guide)
+                    || out.stats.network_seconds+predicted_call<=.2*since(started))
+                : algebra.seconds>=.002 && out.stats.network_seconds+predicted_call<=.05*algebra.seconds && remaining_for_guide>20*predicted_call;
+            if(strategy=="neural" && out.stats.controller_fallback.empty() && actions.size()>1 && (!controller_amortized_ || guide_allowed)) {
                 auto controller_started=Time::now();
                 ++out.stats.controller_calls;
                 AccumulateTime timing{out.stats.network_seconds};

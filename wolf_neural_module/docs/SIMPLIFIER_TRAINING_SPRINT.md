@@ -15,7 +15,7 @@ not a background job.
 
 ### Next round: learn useful decisions and control exploration
 
-**Plan recorded 24 October 2026; R0–R2 engineering work implemented.** This section sets the
+**Plan recorded 24 October 2026; R0–R2 engineering work implemented; round-three R3–R5 pilots below.** This section sets the
 next experiment order and supersedes the short “Next priority” paragraph in the
 historical checkpoint below. It implements the literature review as bounded
 research experiments under NS-2 v2.1. It does not replace its promotion, scale,
@@ -85,12 +85,32 @@ elapsed-filtered endpoint counts agree, without claiming a strict supervisor.
 Next implement a versioned v3 feature/checkpoint contract and TRAIN-only
 supervision, rather than training on these validation probes.
 
-R3 generation, horizon supervision, learned scheduler inference and R4–R5
-generalization experiments remain incomplete. Preserve exact/canonical and
-ancestry leakage checks when adding structural groups; previously trained
-authored inputs cannot become out-of-distribution evaluation data. Domain
-implication, intermediate guard retention, content-sign parity and parent-search
-convergence remain open audit items.
+Round three implements v3 horizon panels, conditional NumPy/MLX/native
+inference and cost-aware pending scheduling. The original 344 seed jobs yield
+296 TRAIN / 48 validation panels, 4,605 graph states and 39,891 audited edges.
+Twelve original construction recipes stay grouped by their six mechanisms;
+four mechanisms enter TRAIN, two enter validation. Existing original contrasts
+remain TRAIN-only. Cross-partition canonical/renaming reservations pass.
+
+A first three-seed width-32 model was followed by a cheaper width-zero
+conditional model. TRAIN-only regret-prioritized mining proposes 63 student
+jobs, admits 30 additional panels into the same garden, and retrains three
+seeds on 326 TRAIN panels. Validation remains the same 48 panels. Source and
+optimizer/RNG states are retained in safe formats. Unknown continuations stay
+masked, and graph labels include the selected action's work penalty.
+
+The [round-three decision record](../reports/latest/round3.json) contains the
+measured comparisons and gate decisions. Its two held construction mechanisms
+are a small engineering validation set, reused for selection; they cannot
+establish broad generalization. Frozen tests remain closed. Larger-seed,
+review/scale, inverse-scramble, broad held-family and headline gates remain open.
+
+V3 enforces exact denominator-condition implication and reports intermediate
+path guards. Content-sign fixtures include randomized rational coefficients.
+A parent-owned deterministic B2 adapter passes typed-action/trace fixtures and
+fixed-parent no-model regressions. Learned lazy-frontier consolidation into the
+parent and moving-parent qualification remain pending. These pilots do not
+convert an unmet earlier NS-2 gate into success.
 
 The reference module checkpoint is `0d0a6e7`. Current evidence is
 [strong-teacher-v8](../reports/strong_teacher_checkpoint.json): 282 train / 12

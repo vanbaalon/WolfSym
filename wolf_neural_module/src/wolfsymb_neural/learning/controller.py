@@ -167,6 +167,7 @@ def search(expr,*,model,goal=None,budget=None,_started=None,backend="auto"):
         if budget.catalogue!=policy.manifest['trained_catalogue'] or goal!=Goal():raise ValueError('controller goal/catalogue differs')
         policy.install(session)
     except (ValueError,OSError,KeyError,TypeError,OverflowError) as e:reason=f'incompatible_controller: {type(e).__name__}: {e}'
+    if reason:session.search_profile('legacy')
     loading=time.monotonic()-started
     result=native_search(expr,goal=goal,budget=replace(budget,seconds=max(0.,budget.seconds-loading)),
                          strategy='neural' if reason is None else 'b2',session=session)
@@ -183,7 +184,7 @@ def search_python(expr,*,model,goal=None,budget=None,_started=None):
     from .arithmetic import Encoder
     from ..errors import ResourceLimit
     started=time.monotonic() if _started is None else _started;goal,budget=goal or Goal(),budget or Budget()
-    policy=None;reason=None;encoder=Encoder();network=[0.];pending_scores={}
+    policy=None;reason=None;encoder=Encoder();network=[0.];pending_scores={};calls=[0];last_call=[.00025]
     try:
         policy=model if isinstance(model,ControllerPolicy) else ControllerPolicy(model)
         if budget.catalogue!=policy.manifest['trained_catalogue'] or goal!=Goal():raise ValueError('controller goal/catalogue differs')
@@ -192,7 +193,13 @@ def search_python(expr,*,model,goal=None,budget=None,_started=None):
     def rank(current,actions,conditions,deadline):
         nonlocal reason
         if reason or len(actions)<2:return actions
-        if policy.amortized and (time.monotonic()-started<.005 or network[0]+.00025>.05*(time.monotonic()-started)):return actions
+        if policy.amortized:
+            elapsed=time.monotonic()-started;remaining=budget.seconds-elapsed
+            if budget.catalogue=='v3':
+                estimate=last_call[0] if calls[0] else max(last_call[0],.000004*kernel.node_stats(current)[0]+.000002*len(actions))
+                if remaining<=5*estimate or not (calls[0]==0 and estimate<=.2*remaining or network[0]+estimate<=.2*elapsed):return actions
+            elif elapsed<.005 or network[0]+.00025>.05*elapsed:return actions
+        calls[0]+=1
         tick=time.monotonic()
         try:
             deadline();x=encoder.prepare(current,budget=budget).actions(actions,goal=goal,budget=budget,conditions=conditions)
@@ -206,7 +213,8 @@ def search_python(expr,*,model,goal=None,budget=None,_started=None):
             scores=np.rint((out[:,0]-(.1 if budget.catalogue=='v3' else .01)*np.exp2(np.clip(out[:,1],-30,30))/remaining)/QUANTIZATION)
             return tuple(actions[i] for i in sorted(range(len(actions)),key=lambda i:(-scores[i],actions[i].id)))
         except (ValueError,ResourceLimit,OverflowError,FloatingPointError) as e:reason=str(e);return actions
-        finally:network[0]+=time.monotonic()-tick
+        finally:
+            last_call[0]=max(.00005,time.monotonic()-tick);network[0]+=time.monotonic()-tick
     def pending_priority(current,action,depth,conditions,deadline):
         scale=kernel.ws.leaf_count(current)/max(1,kernel.ws.leaf_count(expr))
         value=scale+.01*(depth+1)
@@ -215,8 +223,8 @@ def search_python(expr,*,model,goal=None,budget=None,_started=None):
             value=scale*(1-float(np.clip(prediction[0],0,1)))+.01*(depth+1)+.1*float(np.exp2(np.clip(prediction[1],-30,30)))/remaining
         return round(value*1000000)
     result=baseline(expr,goal=goal,budget=replace(budget,seconds=max(0.,budget.seconds-loading)),strategy='b2',_rank_actions=rank,
-        _search_profile='audit-lazy' if budget.catalogue=='v3' else 'legacy',
-        _pending_priority=pending_priority if budget.catalogue=='v3' else None)
+        _search_profile='audit-lazy' if budget.catalogue=='v3' and not reason else 'legacy',
+        _pending_priority=pending_priority if budget.catalogue=='v3' and not reason else None)
     result.stats.network_seconds=network[0];result.stats.elapsed_seconds=time.monotonic()-started
     result.stats.budget_overrun_seconds=max(0.,result.stats.elapsed_seconds-budget.seconds)
     return NeuralResult(replace(result,budget=budget,strategy='neural',search_complete=False,optimality='not_claimed'),
