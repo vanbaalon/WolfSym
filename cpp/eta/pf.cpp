@@ -26,21 +26,21 @@ Expr scaled(const Num& c, const Expr& e) {
     return together(scale(c, e));
 }
 
-void put(std::vector<Expr>& v, size_t i, const Expr& c, Context* ctx) {
-    if (wolfsymb::is_zero(c)) return;
-    if (v.size() <= i) v.resize(i + 1, ctx->zero());
-    v[i] = pf_add(v[i], c);
+void put(std::vector<PFCoef>& v, size_t i, const PFCoef& c) {
+    if (c.is_zero()) return;
+    if (v.size() <= i) v.resize(i + 1);
+    v[i] = v[i] + c;
 }
 
 // Taylor shift: q(t) = p(t + d), coefficients low to high.
-std::vector<Expr> taylor_shift(const std::vector<Expr>& p, const Num& d, Context* ctx) {
+std::vector<PFCoef> taylor_shift(const std::vector<PFCoef>& p, const Num& d) {
     if (d.is_zero()) return p;
-    std::vector<Expr> q(p.size(), ctx->zero());
+    std::vector<PFCoef> q(p.size());
     for (size_t k = 0; k < p.size(); ++k) {
-        if (wolfsymb::is_zero(p[k])) continue;
+        if (p[k].is_zero()) continue;
         Num dp(1);
         for (size_t l = k + 1; l-- > 0;) {  // l = k .. 0, d^(k-l)
-            q[l] = pf_add(q[l], scaled(binom((long)k, (long)l) * dp, p[k]));
+            q[l] = q[l] + p[k].scaled(binom((long)k, (long)l) * dp);
             dp = dp * d;
         }
     }
@@ -48,6 +48,37 @@ std::vector<Expr> taylor_shift(const std::vector<Expr>& p, const Num& d, Context
 }
 
 }  // namespace
+
+PFCoef PFCoef::of(const Expr& e) {
+    if (is_number(e)) return PFCoef(num_of(e));
+    Expr t = together(e);
+    if (is_number(t)) return PFCoef(num_of(t));
+    PFCoef c;
+    c.e_ = t;
+    return c;
+}
+
+PFCoef PFCoef::operator+(const PFCoef& o) const {
+    if (is_zero()) return o;
+    if (o.is_zero()) return *this;
+    if (is_num() && o.is_num()) return PFCoef(n_ + o.n_);
+    Context* ctx = e_ ? e_.ctx() : o.e_.ctx();
+    return of(add(expr(ctx), o.expr(ctx)));
+}
+
+PFCoef PFCoef::operator*(const PFCoef& o) const {
+    if (is_zero() || o.is_zero()) return PFCoef();
+    if (is_num() && o.is_num()) return PFCoef(n_ * o.n_);
+    if (is_num()) return o.scaled(n_);
+    if (o.is_num()) return scaled(o.n_);
+    return of(mul(e_, o.e_));
+}
+
+PFCoef PFCoef::scaled(const Num& c) const {
+    if (c.is_zero() || is_zero()) return PFCoef();
+    if (is_num()) return PFCoef(n_ * c);
+    return of(scale(c, e_));
+}
 
 Expr pf_add(const Expr& a, const Expr& b) {
     if (wolfsymb::is_zero(a)) return b;
@@ -65,10 +96,10 @@ Expr pf_mul(const Expr& a, const Expr& b) {
 }
 
 void PF::trim() {
-    while (!poly_.empty() && wolfsymb::is_zero(poly_.back())) poly_.pop_back();
+    while (!poly_.empty() && poly_.back().is_zero()) poly_.pop_back();
     for (auto it = poles_.begin(); it != poles_.end();) {
         auto& v = it->second;
-        while (!v.empty() && wolfsymb::is_zero(v.back())) v.pop_back();
+        while (!v.empty() && v.back().is_zero()) v.pop_back();
         it = v.empty() ? poles_.erase(it) : std::next(it);
     }
 }
@@ -76,7 +107,8 @@ void PF::trim() {
 PF PF::constant(const Expr& c) {
     PF r;
     r.ctx_ = c.ctx();
-    if (!wolfsymb::is_zero(c)) r.poly_.push_back(is_number(c) ? c : together(c));
+    PFCoef k = PFCoef::of(c);
+    if (!k.is_zero()) r.poly_.push_back(k);
     return r;
 }
 
@@ -84,9 +116,10 @@ PF PF::monomial(const Expr& c, long k, Context* ctx) {
     if (k < 0) return pole(c, Num(0), -k, ctx);
     PF r;
     r.ctx_ = ctx;
-    if (!wolfsymb::is_zero(c)) {
-        r.poly_.assign((size_t)k + 1, ctx->zero());
-        r.poly_[k] = c;
+    PFCoef cc = PFCoef::of(c);
+    if (!cc.is_zero()) {
+        r.poly_.assign((size_t)k + 1, PFCoef());
+        r.poly_[k] = cc;
     }
     return r;
 }
@@ -94,23 +127,39 @@ PF PF::monomial(const Expr& c, long k, Context* ctx) {
 PF PF::pole(const Expr& c, const Num& a, long j, Context* ctx) {
     PF r;
     r.ctx_ = ctx;
-    if (!wolfsymb::is_zero(c)) {
+    PFCoef cc = PFCoef::of(c);
+    if (!cc.is_zero()) {
         auto& v = r.poles_[a];
-        v.assign((size_t)j, ctx->zero());
-        v[j - 1] = c;
+        v.assign((size_t)j, PFCoef());
+        v[j - 1] = cc;
     }
     return r;
 }
 
-Expr PF::constant_term() const { return poly_.empty() ? ctx_->zero() : poly_[0]; }
+Expr PF::constant_term() const { return poly_.empty() ? ctx_->zero() : poly_[0].expr(ctx_); }
+
+std::vector<Expr> PF::poly() const {
+    std::vector<Expr> out;
+    for (auto& c : poly_) out.push_back(c.expr(ctx_));
+    return out;
+}
+
+std::map<Num, std::vector<Expr>, NumLess> PF::poles() const {
+    std::map<Num, std::vector<Expr>, NumLess> out;
+    for (auto& [a, v] : poles_) {
+        auto& o = out[a];
+        for (auto& c : v) o.push_back(c.expr(ctx_));
+    }
+    return out;
+}
 
 PF PF::operator+(const PF& o) const {
     if (is_zero()) return o;
     if (o.is_zero()) return *this;
     PF r = *this;
-    for (size_t k = 0; k < o.poly_.size(); ++k) put(r.poly_, k, o.poly_[k], ctx_);
+    for (size_t k = 0; k < o.poly_.size(); ++k) put(r.poly_, k, o.poly_[k]);
     for (auto& [a, v] : o.poles_)
-        for (size_t j = 0; j < v.size(); ++j) put(r.poles_[a], j, v[j], ctx_);
+        for (size_t j = 0; j < v.size(); ++j) put(r.poles_[a], j, v[j]);
     r.trim();
     return r;
 }
@@ -118,54 +167,57 @@ PF PF::operator+(const PF& o) const {
 PF& PF::operator+=(const PF& o) {
     if (o.is_zero()) return *this;
     if (!ctx_) ctx_ = o.ctx_;
-    for (size_t k = 0; k < o.poly_.size(); ++k) put(poly_, k, o.poly_[k], ctx_);
+    for (size_t k = 0; k < o.poly_.size(); ++k) put(poly_, k, o.poly_[k]);
     for (auto& [a, v] : o.poles_) {
         auto& mine = poles_[a];
-        for (size_t j = 0; j < v.size(); ++j) put(mine, j, v[j], ctx_);
+        for (size_t j = 0; j < v.size(); ++j) put(mine, j, v[j]);
     }
     return *this;
 }
 
-PF PF::operator-() const { return is_zero() ? *this : scale(ctx_->minus_one()); }
+PF PF::operator-() const { return is_zero() ? *this : scale_c(PFCoef(Num(-1))); }
 
 PF PF::scale(const Expr& c) const {
     if (is_zero() || wolfsymb::is_zero(c)) { PF z; z.ctx_ = ctx_ ? ctx_ : c.ctx(); return z; }
+    return scale_c(PFCoef::of(c));
+}
+
+PF PF::scale_c(const PFCoef& c) const {
     PF r = *this;
-    for (auto& p : r.poly_) p = pf_mul(p, c);
+    for (auto& p : r.poly_) p = p * c;
     for (auto& [a, v] : r.poles_)
-        for (auto& x : v) x = pf_mul(x, c);
+        for (auto& x : v) x = x * c;
     r.trim();
     return r;
 }
 
 PF PF::operator*(const PF& o) const {
     if (is_zero() || o.is_zero()) { PF z; z.ctx_ = ctx_ ? ctx_ : o.ctx_; return z; }
-    Context* ctx = ctx_;
     PF r;
-    r.ctx_ = ctx;
+    r.ctx_ = ctx_ ? ctx_ : o.ctx_;
     // polynomial x polynomial
     for (size_t i = 0; i < poly_.size(); ++i) {
-        if (wolfsymb::is_zero(poly_[i])) continue;
+        if (poly_[i].is_zero()) continue;
         for (size_t j = 0; j < o.poly_.size(); ++j)
-            if (!wolfsymb::is_zero(o.poly_[j])) put(r.poly_, i + j, pf_mul(poly_[i], o.poly_[j]), ctx);
+            if (!o.poly_[j].is_zero()) put(r.poly_, i + j, poly_[i] * o.poly_[j]);
     }
     // polynomial x poles at a: in t = u - a, (sum q_i t^i)(sum c_j t^-j); t^n with n >= 0 back to u.
-    auto poly_times_poles = [&](const std::vector<Expr>& P, const Num& a, const std::vector<Expr>& c) {
+    auto poly_times_poles = [&](const std::vector<PFCoef>& P, const Num& a, const std::vector<PFCoef>& c) {
         if (P.empty()) return;
-        std::vector<Expr> q = taylor_shift(P, a, ctx);
-        std::vector<Expr> pos;
+        std::vector<PFCoef> q = taylor_shift(P, a);
+        std::vector<PFCoef> pos;
         for (size_t i = 0; i < q.size(); ++i) {
-            if (wolfsymb::is_zero(q[i])) continue;
+            if (q[i].is_zero()) continue;
             for (size_t j = 0; j < c.size(); ++j) {
-                if (wolfsymb::is_zero(c[j])) continue;
+                if (c[j].is_zero()) continue;
                 long n = (long)i - (long)(j + 1);
-                Expr t = pf_mul(q[i], c[j]);
-                if (n < 0) put(r.poles_[a], (size_t)(-n - 1), t, ctx);
-                else put(pos, (size_t)n, t, ctx);
+                PFCoef t = q[i] * c[j];
+                if (n < 0) put(r.poles_[a], (size_t)(-n - 1), t);
+                else put(pos, (size_t)n, t);
             }
         }
-        std::vector<Expr> back = taylor_shift(pos, -a, ctx);
-        for (size_t k = 0; k < back.size(); ++k) put(r.poly_, k, back[k], ctx);
+        std::vector<PFCoef> back = taylor_shift(pos, -a);
+        for (size_t k = 0; k < back.size(); ++k) put(r.poly_, k, back[k]);
     };
     for (auto& [a, c] : o.poles_) poly_times_poles(poly_, a, c);
     for (auto& [a, c] : poles_) poly_times_poles(o.poly_, a, c);
@@ -173,13 +225,13 @@ PF PF::operator*(const PF& o) const {
     for (auto& [a, c] : poles_)
         for (auto& [b, e] : o.poles_)
             for (size_t j0 = 0; j0 < c.size(); ++j0) {
-                if (wolfsymb::is_zero(c[j0])) continue;
+                if (c[j0].is_zero()) continue;
                 for (size_t l0 = 0; l0 < e.size(); ++l0) {
-                    if (wolfsymb::is_zero(e[l0])) continue;
-                    Expr t = pf_mul(c[j0], e[l0]);
+                    if (e[l0].is_zero()) continue;
+                    PFCoef t = c[j0] * e[l0];
                     long j = (long)j0 + 1, l = (long)l0 + 1;
                     if (a == b) {
-                        put(r.poles_[a], (size_t)(j + l - 1), t, ctx);
+                        put(r.poles_[a], (size_t)(j + l - 1), t);
                         continue;
                     }
                     // 1/((u-a)^j (u-b)^l) = sum_r A_r (u-a)^-r + sum_r B_r (u-b)^-r, d = a - b:
@@ -188,12 +240,12 @@ PF PF::operator*(const PF& o) const {
                     for (long rr = 1; rr <= j; ++rr) {
                         Num A = binom(j + l - rr - 1, l - 1) * d.pow_si(-(j + l - rr));
                         if ((j - rr) % 2) A = -A;
-                        put(r.poles_[a], (size_t)(rr - 1), scaled(A, t), ctx);
+                        put(r.poles_[a], (size_t)(rr - 1), t.scaled(A));
                     }
                     for (long rr = 1; rr <= l; ++rr) {
                         Num B = binom(j + l - rr - 1, j - 1) * md.pow_si(-(j + l - rr));
                         if ((l - rr) % 2) B = -B;
-                        put(r.poles_[b], (size_t)(rr - 1), scaled(B, t), ctx);
+                        put(r.poles_[b], (size_t)(rr - 1), t.scaled(B));
                     }
                 }
             }
@@ -205,7 +257,7 @@ PF PF::shift(const Num& d) const {
     if (d.is_zero() || is_zero()) return *this;
     PF r;
     r.ctx_ = ctx_;
-    r.poly_ = taylor_shift(poly_, d, ctx_);
+    r.poly_ = taylor_shift(poly_, d);
     for (auto& [a, v] : poles_) r.poles_[a - d] = v;  // (u + d - a) = (u - (a - d))
     r.trim();
     return r;
@@ -214,9 +266,9 @@ PF PF::shift(const Num& d) const {
 PF PF::diff() const {
     PF r;
     r.ctx_ = ctx_;
-    for (size_t k = 1; k < poly_.size(); ++k) put(r.poly_, k - 1, scaled(Num((long)k), poly_[k]), ctx_);
+    for (size_t k = 1; k < poly_.size(); ++k) put(r.poly_, k - 1, poly_[k].scaled(Num((long)k)));
     for (auto& [a, v] : poles_)
-        for (size_t j = 0; j < v.size(); ++j) put(r.poles_[a], j + 1, scaled(Num(-(long)(j + 1)), v[j]), ctx_);
+        for (size_t j = 0; j < v.size(); ++j) put(r.poles_[a], j + 1, v[j].scaled(Num(-(long)(j + 1))));
     r.trim();
     return r;
 }
@@ -239,11 +291,11 @@ Expr PF::to_expr(const Expr& u) const {
     Context* ctx = u.ctx();
     std::vector<Expr> terms;
     for (size_t k = 0; k < poly_.size(); ++k)
-        if (!wolfsymb::is_zero(poly_[k])) terms.push_back(mul(poly_[k], pow_si(u, (long)k)));
+        if (!poly_[k].is_zero()) terms.push_back(mul(poly_[k].expr(ctx), pow_si(u, (long)k)));
     for (auto& [a, v] : poles_) {
         Expr base = a.is_zero() ? u : sub(u, number(ctx, a));
         for (size_t j = 0; j < v.size(); ++j)
-            if (!wolfsymb::is_zero(v[j])) terms.push_back(mul(v[j], pow_si(base, -(long)(j + 1))));
+            if (!v[j].is_zero()) terms.push_back(mul(v[j].expr(ctx), pow_si(base, -(long)(j + 1))));
     }
     return add(ctx, terms);
 }

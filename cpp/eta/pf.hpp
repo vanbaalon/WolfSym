@@ -3,8 +3,8 @@
 //   R(u) = sum_k p_k u^k + sum_a sum_j c_{a,j} (u - a)^-j,
 //
 // with poles a at Gaussian rational points and coefficients in Q(i)(parameters)
-// (expressions; numbers take a fast path, other coefficients are kept in
-// together() form). The form is unique, so equality is structural; sums,
+// (PFCoef: numbers without building expressions, other coefficients kept in together()
+// form). The form is unique, so equality is structural; sums,
 // products, shifts u -> u + d and derivatives need no polynomial gcds.
 #pragma once
 
@@ -18,6 +18,28 @@ namespace wolfsymb {
 
 struct NumLess {
     bool operator()(const Num& a, const Num& b) const { return a.compare(b) < 0; }
+};
+
+// A coefficient: a number (the fast path: no expressions are built) or a non-numeric
+// expression in together() form.
+class PFCoef {
+public:
+    PFCoef() = default;  // zero
+    explicit PFCoef(const Num& n) : n_(n) {}
+    static PFCoef of(const Expr& e);
+    bool is_num() const { return !e_; }
+    bool is_zero() const { return !e_ && n_.is_zero(); }
+    const Num& num() const { return n_; }
+    Expr expr(Context* ctx) const { return e_ ? e_ : number(ctx, n_); }
+    PFCoef operator+(const PFCoef& o) const;
+    PFCoef operator*(const PFCoef& o) const;
+    PFCoef scaled(const Num& c) const;
+    bool operator==(const PFCoef& o) const { return is_num() == o.is_num() && (is_num() ? n_ == o.n_ : e_ == o.e_); }
+    bool operator!=(const PFCoef& o) const { return !(*this == o); }
+
+private:
+    Num n_;
+    Expr e_;
 };
 
 class PF {
@@ -47,14 +69,16 @@ public:
     bool operator==(const PF& o) const;
     bool operator!=(const PF& o) const { return !(*this == o); }
 
-    const std::vector<Expr>& poly() const { return poly_; }
-    const std::map<Num, std::vector<Expr>, NumLess>& poles() const { return poles_; }
+    // The coefficients as expressions (built on request).
+    std::vector<Expr> poly() const;
+    std::map<Num, std::vector<Expr>, NumLess> poles() const;
 
 private:
     void trim();
+    PF scale_c(const PFCoef& c) const;
     Context* ctx_ = nullptr;
-    std::vector<Expr> poly_;                              // p_0, p_1, ... (no trailing zeros)
-    std::map<Num, std::vector<Expr>, NumLess> poles_;     // a -> c_{a,1}, c_{a,2}, ... (no trailing zeros)
+    std::vector<PFCoef> poly_;                              // p_0, p_1, ... (no trailing zeros)
+    std::map<Num, std::vector<PFCoef>, NumLess> poles_;     // a -> c_{a,1}, c_{a,2}, ... (no trailing zeros)
 };
 
 // Coefficient arithmetic used by PF (numbers fast; parameters through together()).
