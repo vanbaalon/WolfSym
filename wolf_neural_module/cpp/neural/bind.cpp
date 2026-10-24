@@ -65,8 +65,8 @@ nb::dict result_dict(NativeResult& result) {
           out["stats"]=stats; return out;
 }
 void bind(nb::module_ m) {
-    m.def("version",[] { return "0.3.3"; });
-    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2","v3"); d["action_version"]="rational-macros/2.1"; d["action_versions"]=nb::make_tuple("rational-macros/1","rational-macros/2.1","rational-macros/3"); d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4","neural"); d["native_inference"]=true; d["controller"]="arithmetic-controller/2"; d["controller_features"]="arithmetic-relations/4"; d["controller_feature_versions"]=nb::make_tuple("arithmetic-relations/4","arithmetic-relations/5"); d["controller_versions"]=nb::make_tuple("arithmetic-controller/2","arithmetic-controller/3","arithmetic-controller/4"); d["timing_version"]="algebra-boundary/1"; d["baseline_reserve"]="retained-b2-periodic/1"; d["decision_trace"]="native-decision-events/1"; d["scheduler"]="joint-witness-scheduler/1"; return d; });
+    m.def("version",[] { return "0.3.4"; });
+    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2","v3"); d["action_version"]="rational-macros/2.1"; d["action_versions"]=nb::make_tuple("rational-macros/1","rational-macros/2.1","rational-macros/3"); d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4","neural"); d["native_inference"]=true; d["controller"]="arithmetic-controller/2"; d["controller_features"]="arithmetic-relations/4"; d["controller_feature_versions"]=nb::make_tuple("arithmetic-relations/4","arithmetic-relations/5"); d["controller_versions"]=nb::make_tuple("arithmetic-controller/2","arithmetic-controller/3","arithmetic-controller/4"); d["timing_version"]="algebra-boundary/1"; d["baseline_reserve"]="retained-b2-periodic/1"; d["decision_trace"]="native-decision-events/1"; d["scheduler"]="joint-witness-scheduler/1"; d["proposal_schedule"]="primitive-prefix/1"; return d; });
     m.def("controller_predict",[](size_t width,const std::vector<float>& input,const std::vector<float>& bias,const std::vector<float>& output,const std::vector<float>& output_bias,const std::vector<std::vector<float>>& rows) {
         Controller model{width,input,bias,output,output_bias};model.validate();std::vector<std::vector<float>> results;
         for(const auto& row:rows){if(row.size()!=controller_dimension)throw std::invalid_argument("feature dimension mismatch");ControllerFeatures f{};std::copy(row.begin(),row.end(),f.begin());auto y=model.predict(f);results.emplace_back(y.begin(),y.end());}return results;
@@ -114,6 +114,7 @@ void bind(nb::module_ m) {
       .def("baseline_reserve",&Session::baseline_reserve,nb::arg("every")=0)
       .def("decision_trace",&Session::decision_trace,nb::arg("events")=0,nb::arg("bytes")=0,nb::arg("capture_states")=false)
       .def("search_profile",&Session::search_profile,nb::arg("profile"),nb::arg("max_children")=64,nb::arg("max_pending")=16384)
+      .def("proposal_schedule",&Session::proposal_schedule,nb::arg("mode")="legacy")
       .def("pending_oracle",[](Session& session,nb::list path){
           std::vector<NativeAction> actions;
           for(auto item:path){auto d=nb::cast<nb::dict>(item);NativeAction a;
@@ -147,12 +148,12 @@ void bind(nb::module_ m) {
           }
           d["edges"]=edges; d["attempts"]=attempts; return d;
       },nb::arg("expr"),nb::arg("budget"),nb::arg("max_nodes")=64,nb::arg("policy")="bfs")
-      .def("enumerate",[](Session& session,const Expression& e,const Limits& b) {
+      .def("enumerate",[](Session& session,const Expression& e,const Limits& b,const std::string& stage) {
           std::pair<std::vector<NativeAction>,bool> result;
-          { nb::gil_scoped_release release; result=session.enumerate(e,b); }
+          { nb::gil_scoped_release release; result=session.enumerate(e,b,false,{},stage); }
           nb::list actions; for (const auto& a:result.first) actions.append(action_dict(a));
           return nb::make_tuple(actions,result.second);
-      })
+      },nb::arg("expr"),nb::arg("budget"),nb::arg("stage")="all")
       .def("apply",[](Session& session,const Expression& e,const Expression& target,const std::string& op,
                       const Limits& b,const std::vector<int>& subset,nb::object variable,const std::string& inner,const std::string& coefficient) {
           NativeAction a{e,target,op,subset,variable.is_none()?Expression():nb::cast<Expression>(variable),inner,coefficient};

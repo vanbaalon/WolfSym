@@ -3,7 +3,54 @@
 #include "neural/runtime.hpp"
 #include "neural/controller.hpp"
 #include <limits>
+#include <set>
 using namespace wolfsymb::neural;
+TEST_CASE("staged proposals partition the catalogue without eligibility algebra in the prefix", "[neural][proposals]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"stageX"),y=wolfsymb::symbol(c,"stageY");
+    auto one=c->one();
+    auto e=wolfsymb::add(c,{wolfsymb::pow_si(wolfsymb::add(x,y),3),
+        wolfsymb::div(one,wolfsymb::add(x,one)),wolfsymb::div(one,wolfsymb::add(y,one))});
+    Limits b;b.seconds=30;b.max_subsets=2;b.max_candidates=4;
+    for(const std::string catalogue:{"v1","v2","v3"})for(const size_t bytes:{size_t(1),size_t(256u<<20)}) {
+        b.catalogue=catalogue;Session full(bytes),stages(bytes);full.search_profile("audit-lazy");stages.search_profile("audit-lazy");
+        auto expected=full.enumerate(e,b);
+        std::pair<std::vector<NativeAction>,bool> prefix;
+        { AlgebraProfile profile;prefix=stages.enumerate(e,b,false,{},"primitives");REQUIRE(profile.seconds==0); }
+        REQUIRE_FALSE(prefix.first.empty());
+        REQUIRE(stages.cache_info().at("proposal_entries")==0);
+        auto rest=stages.enumerate(e,b,false,{},"remainder");
+        auto keys=[&](const std::vector<NativeAction>& actions){std::set<std::string> ids;
+            for(const auto& action:actions){REQUIRE(action.source==e);ids.insert(controller_action_id(action,e,b));}
+            REQUIRE(ids.size()==actions.size());return ids;};
+        auto want=keys(expected.first),got=keys(prefix.first),tail=keys(rest.first);
+        for(const auto& id:tail)REQUIRE(got.insert(id).second);
+        REQUIRE(got==want);REQUIRE((prefix.second && rest.second)==expected.second);
+        auto warm=stages.enumerate(e,b,false,{},"remainder");REQUIRE(keys(warm.first)==tail);
+        REQUIRE(warm.second==rest.second);
+    }
+    Session s;REQUIRE_THROWS_AS(s.enumerate(e,b,false,{},"unknown"),std::invalid_argument);
+}
+TEST_CASE("staged search attempts a prefix before resuming and reports unfinished enumeration", "[neural][proposals]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"stageSearchX");
+    auto e=wolfsymb::sub(wolfsymb::pow_si(x,2),c->one());Limits b;b.seconds=30;b.catalogue="v3";
+    b.max_actions=1;b.max_depth=1;b.max_candidates=64;
+    Session s;s.search_profile("audit-lazy",512);s.proposal_schedule("staged");s.decision_trace(8192,1u<<20);
+    auto one=s.search(e,b);REQUIRE(one.stats.actions_attempted==1);REQUIRE_FALSE(one.stats.enumeration_complete);
+    REQUIRE_FALSE(one.complete);REQUIRE(one.stats.budget_limit=="max_actions");
+    s.clear();b.max_actions=256;auto all=s.search(e,b);
+    REQUIRE(all.stats.enumeration_complete);REQUIRE(all.stats.states_expanded==1);
+    auto attempt=std::find_if(all.decision_events.begin(),all.decision_events.end(),[](const auto& e){return e.kind=="attempt";});
+    auto resume=std::find_if(all.decision_events.begin(),all.decision_events.end(),[](const auto& e){return e.kind=="proposal_resume";});
+    REQUIRE(attempt!=all.decision_events.end());REQUIRE(resume!=all.decision_events.end());REQUIRE(attempt<resume);
+    REQUIRE(KernelBridge::equal(e,all.value));
+    // A warm session can skip all cached primitive identities and still resume.
+    auto warm=s.search(e,b);REQUIRE(warm.stats.enumeration_complete);REQUIRE(warm.stats.states_expanded==1);
+    for(const std::string strategy:{"b0","b1","b3","b4"})REQUIRE_THROWS_AS(s.search(e,b,"leaf_count",strategy),std::invalid_argument);
+    s.search_profile("legacy");REQUIRE_THROWS_AS(s.search(e,b),std::invalid_argument);
+    REQUIRE_THROWS_AS(s.proposal_schedule("unknown"),std::invalid_argument);
+    s.search_profile("audit-lazy");b.seconds=0;auto zero=s.search(e,b);
+    REQUIRE(zero.stats.actions_attempted==0);REQUIRE(zero.value==e);REQUIRE_FALSE(zero.complete);
+}
 TEST_CASE("versioned Horner actions are bounded and exactly checked", "[neural]") {
     auto c=wolfsymb::Context::default_context();
     auto x=wolfsymb::symbol(c,"hornerX"),y=wolfsymb::symbol(c,"hornerY");

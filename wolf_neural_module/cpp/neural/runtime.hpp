@@ -88,7 +88,9 @@ public:
     NativeResult search(const Expression&, const Limits&, const std::string& measure="leaf_count", const std::string& strategy="b2", const std::string& form="");
     NativeResult parent_search(const Expression&,const Limits&,const std::string& measure="leaf_count",const std::string& form="");
     NativeResult mcts(const Expression&,const Limits&,const std::string&,const std::string&);
-    std::pair<std::vector<NativeAction>,bool> enumerate(const Expression&,const Limits&,bool root_only=false,const std::vector<Expression>& recent={});
+    // The two stages partition the same catalogue. A primitive-stage success
+    // does not assert that the deferred catalogue has been enumerated.
+    std::pair<std::vector<NativeAction>,bool> enumerate(const Expression&,const Limits&,bool root_only=false,const std::vector<Expression>& recent={},const std::string& stage="all");
     Expression apply(const Expression&,const NativeAction&,const Limits&,const Expression& initial=Expression());
     NativeGraph graph(const Expression&,const Limits&,size_t max_nodes=64,const std::string& policy="bfs");
     void controller_schedule(bool amortized) { std::lock_guard lock(mutex_);controller_amortized_=amortized; }
@@ -98,6 +100,11 @@ public:
         baseline_reserve_every_=every;
     }
     void search_profile(const std::string&,size_t max_children=64,size_t max_pending=16384);
+    void proposal_schedule(const std::string& mode="legacy") {
+        std::lock_guard lock(mutex_);
+        if(mode!="legacy" && mode!="staged")throw std::invalid_argument("unknown proposal schedule");
+        proposal_schedule_=mode;
+    }
     void decision_trace(size_t events=0,size_t bytes=0,bool capture_states=false) {
         std::lock_guard lock(mutex_);
         if(events>100000 || bytes>(16u<<20) || (events==0)!=(bytes==0))
@@ -129,6 +136,7 @@ private:
     size_t trace_events_=0, trace_bytes_=0;
     bool trace_states_=false;
     std::string search_profile_="legacy";
+    std::string proposal_schedule_="legacy";
     size_t max_children_=64, max_pending_=16384;
     std::vector<NativeAction> pending_oracle_;
     std::function<void(const NativeResult&)> incumbent_sink_;
