@@ -142,39 +142,60 @@ ModRUR rur_mod(const std::vector<QPoly>& basis, int n, uint32_t p, const std::ve
     for (int i = 0; i < n; ++i)
         if (!sidx.count(xs[i])) { xs_nf[i] = (int)todo.size(); todo.push_back(xs[i]); }
     auto nfs = f.normal_forms(todo);
-    std::vector<std::vector<std::pair<uint32_t, uint32_t>>> dense(border.size());  // column k: (row, value)
-    for (size_t b = 0; b < border.size(); ++b)
-        for (auto& [mm, c] : nfs[b]) dense[b].push_back({sidx.at(mm), c});
+    // Border columns of M_t as dense vectors (contiguous, vectorizable dot products) unless
+    // that would be too large, then as (row, value) pairs.
+    const size_t B = border.size();
+    const bool dense_cols = B * D <= (size_t)64 << 20;
+    std::vector<uint32_t> dmat(dense_cols ? B * D : 0, 0);
+    std::vector<std::vector<std::pair<uint32_t, uint32_t>>> sparse(dense_cols ? 0 : B);
+    for (size_t bi = 0; bi < B; ++bi)
+        for (auto& [mm, c] : nfs[bi]) {
+            if (dense_cols) dmat[bi * D + sidx.at(mm)] = c;
+            else sparse[bi].push_back({sidx.at(mm), c});
+        }
     std::vector<std::vector<std::pair<uint32_t, uint32_t>>> vx(n);
     for (int i = 0; i < n; ++i) {
         if (xs_nf[i] < 0) vx[i].push_back({sidx.at(xs[i]), 1});
         else for (auto& [mm, c] : nfs[xs_nf[i]]) vx[i].push_back({sidx.at(mm), c});
     }
     const uint32_t one_idx = sidx.at(f.T.one());
-    // Transposed iteration u_{k+1} = u_k M_t; a_k = u_k[1], b_k^(i) = u_k . v_i.
+    // Transposed iteration u_{k+1} = u_k M_t; a_k = u_k[1], b_k^(i) = u_k . v_i. With p < 2^28
+    // a product is below 2^56, so 256 of them sum in 64 bits before one reduction.
     std::mt19937_64 rng(seed ^ p);
-    std::vector<uint64_t> u(D), w(D);
-    for (auto& x : u) x = rng() % p;
+    std::vector<uint32_t> u(D), w(D);
+    for (auto& x : u) x = (uint32_t)(rng() % p);
+    auto dot_dense = [&](const uint32_t* col) {
+        uint64_t total = 0;
+        for (size_t j0 = 0; j0 < D; j0 += 256) {
+            const size_t j1 = std::min(D, j0 + 256);
+            uint64_t acc = 0;
+            for (size_t j = j0; j < j1; ++j) acc += (uint64_t)u[j] * col[j];
+            total = (total + acc % p) % p;
+        }
+        return (uint32_t)total;
+    };
+    auto dot_sparse = [&](const std::vector<std::pair<uint32_t, uint32_t>>& col) {
+        uint64_t total = 0, acc = 0;
+        size_t cnt = 0;
+        for (auto& [r, c] : col) {
+            acc += (uint64_t)u[r] * c;
+            if (++cnt == 256) { total = (total + acc % p) % p; acc = 0; cnt = 0; }
+        }
+        return (uint32_t)((total + acc % p) % p);
+    };
     const size_t L2 = 2 * D;
     std::vector<ulong> a(L2);
     std::vector<std::vector<ulong>> b(n, std::vector<ulong>(L2));
     for (size_t k = 0; k < L2; ++k) {
         if ((k & 63) == 0) check_deadline();
         a[k] = u[one_idx];
-        for (int i = 0; i < n; ++i) {
-            unsigned __int128 acc = 0;
-            for (auto& [r, c] : vx[i]) acc += (unsigned __int128)u[r] * c;
-            b[i][k] = (ulong)(acc % p);
-        }
+        for (int i = 0; i < n; ++i) b[i][k] = dot_sparse(vx[i]);
         if (k + 1 == L2) break;
         // (u M)_j = u . column_j
         for (size_t j = 0; j < D; ++j)
             if (shift[j] >= 0) w[j] = u[shift[j]];
-        for (size_t bi = 0; bi < border.size(); ++bi) {
-            unsigned __int128 acc = 0;
-            for (auto& [r, c] : dense[bi]) acc += (unsigned __int128)u[r] * c;
-            w[border_col[bi]] = (uint64_t)(acc % p);
-        }
+        for (size_t bi = 0; bi < B; ++bi)
+            w[border_col[bi]] = dense_cols ? dot_dense(dmat.data() + bi * D) : dot_sparse(sparse[bi]);
         u.swap(w);
     }
     // Minimal polynomial by Berlekamp-Massey (FLINT's V is the minimal polynomial up to a
@@ -196,10 +217,15 @@ ModRUR rur_mod(const std::vector<QPoly>& basis, int n, uint32_t p, const std::ve
     // P_m = sum_{j=m+1}^{L} mu_j a_{j-m-1}; Q_i likewise with b^(i); x_i = Q_i / P mod mu.
     auto numerator = [&](const std::vector<ulong>& s) {
         NPoly r(p);
+        const ulong* mc = mu.p->coeffs;
         for (slong mm = 0; mm < L; ++mm) {
-            unsigned __int128 acc = 0;
-            for (slong j = mm + 1; j <= L; ++j) acc += (unsigned __int128)nmod_poly_get_coeff_ui(mu.p, j) * s[j - mm - 1];
-            nmod_poly_set_coeff_ui(r.p, mm, (ulong)(acc % p));
+            uint64_t total = 0, acc = 0;
+            int cnt = 0;
+            for (slong j = mm + 1; j <= L; ++j) {
+                acc += (uint64_t)mc[j] * s[j - mm - 1];
+                if (++cnt == 256) { total = (total + acc % p) % p; acc = 0; cnt = 0; }
+            }
+            nmod_poly_set_coeff_ui(r.p, mm, (ulong)((total + acc % p) % p));
         }
         return r;
     };
@@ -304,7 +330,8 @@ RURStatus rur_last_variable(const std::vector<QPoly>& basis, int n, RUR& out, lo
 
     if (threads <= 0) threads = (int)std::min(8u, std::max(1u, std::thread::hardware_concurrency()));
     // Primes below 2^31 downward, skipping those that divide a denominator of the basis.
-    ulong next = (1ul << 31) - 1;
+    // Primes below 2^28 (the iteration sums products in 64 bits; see rur_mod).
+    ulong next = (1ul << 28) - 57;  // a prime
     auto take_prime = [&]() {
         ulong pp = next;
         do next -= 2; while (!n_is_prime(next));

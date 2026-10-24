@@ -64,10 +64,16 @@ std::vector<Isolated> positive_roots(const fmpz_poly_t f) {
     std::vector<Isolated> out;
     const slong d = fmpz_poly_degree(f);
     if (d < 1) return out;
-    slong s = 1;  // every root has |x| < 2^s (Cauchy bound)
+    // Every root has |x| < 2 max_i |a_i / a_d|^(1/(d-i)) (Fujiwara), so |x| < 2^s with
+    // s = 2 + max ceil((bits a_i - bits a_d + 1) / (d - i)): far tighter than a Cauchy bound
+    // for large coefficients, and each needless bisection level costs d bits of growth.
+    slong s = 1;
+    const slong bd = (slong)fmpz_bits(fmpz_poly_get_coeff_ptr(f, d));
     for (slong i = 0; i < d; ++i)
-        if (!fmpz_is_zero(fmpz_poly_get_coeff_ptr(f, i)))
-            s = std::max(s, (slong)fmpz_bits(fmpz_poly_get_coeff_ptr(f, i)) - (slong)fmpz_bits(fmpz_poly_get_coeff_ptr(f, d)) + 2);
+        if (!fmpz_is_zero(fmpz_poly_get_coeff_ptr(f, i))) {
+            slong gap = (slong)fmpz_bits(fmpz_poly_get_coeff_ptr(f, i)) - bd + 1;
+            s = std::max(s, gap > 0 ? (gap + (d - i) - 1) / (d - i) + 2 : 2);
+        }
     // p(x) = f(2^s x) has its positive roots in (0, 1); a job (p, c, k) stands for the
     // interval (c 2^-k, (c+1) 2^-k) of the scaled variable.
     struct Job {
