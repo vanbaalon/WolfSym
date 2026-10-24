@@ -45,3 +45,59 @@ f(y) := y^2
 check(f(2) = 4)
 """)
     assert it.failed == [] and it.passed == 5, out
+
+
+def test_isolated_definitions_import_snapshots():
+    it, out = run("""m := 2
+g := 10
+T(v) := m v^2 / 2 @ uses(m)
+E(v, h) := T(v) + m g h @ uses(T, m, g)
+F(x) := x^2 + c @ isolated
+c := 5
+check(T(3) = 9)
+check(E(1, 1) = 21)
+m := 100
+check(T(3) = 9)
+fF := F(1)
+""")
+    assert it.failed == [] and it.passed == 3, out
+    assert str(it.env["fF"]) == "c + 1"          # c is a symbol inside F, not the global 5
+
+
+def test_imported_functions_bring_their_dependencies():
+    it, out = run("""k := 3
+h(x) := k x
+g(x) := h(x) + 1
+f(x) := g(x)^2 @ uses(g)
+check(f(1) = 16)
+k := 100
+h(x) := 0
+check(g(1) = 1)
+check(f(1) = 16)
+d := deps(f)
+check(length(part(d, 2)) = 2)
+""")
+    assert it.failed == [] and it.passed == 4, out
+    assert [str(x) for x in it.env["d"][0]] == ["g"] and set(it.env["d"][1]) == {"g.h", "g.h.k"}
+
+
+def test_isolated_recursion_blocks_and_warnings():
+    it, out = run("""fact(0) := 1 @ isolated
+fact(n) := n fact(n - 1) @ isolated
+check(fact(5) = 120)
+q := 7
+p(x) := x + q @ isolated
+r := block(local(z := 2), w(y) := y + z @ uses(z), w(1))
+check(r = 3)
+a := series[x -> 0](exp(x)) @ need(order(2))
+""")
+    assert it.failed == [] and it.passed == 2, out
+    assert any("p does not import q" in w for w in it.warnings)
+    assert "O(x^3)" in str(it.env["a"])          # attributes of := reach its right side
+
+
+def test_uses_of_an_undefined_name_is_an_error():
+    import pytest
+    from wolfsymb.script import ScriptError
+    with pytest.raises(ScriptError, match="not defined"):
+        run("f(x) := x + zz @ uses(zz)\n")

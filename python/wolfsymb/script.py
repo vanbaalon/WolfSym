@@ -57,11 +57,14 @@ class Rule(tuple):
 
 
 class Scope(dict):
-    """A local scope: its own bindings plus a parent scope (None: the script's globals)."""
+    """A local scope: its own bindings plus a parent scope (None: the script's globals). A sealed
+    scope (an isolated definition's private environment) ends the chain: names not found there are
+    symbols, never the script's globals."""
 
-    def __init__(self, parent=None, bindings=()):
+    def __init__(self, parent=None, bindings=(), sealed=False):
         super().__init__(bindings)
         self.parent = parent if isinstance(parent, Scope) else None
+        self.sealed = sealed
 
     def owner(self, name):
         s = self
@@ -360,6 +363,39 @@ def _is_inf(v) -> bool:
     return not isinstance(v, Expr) and str(v) in ("oo", "-oo")
 
 
+def _isolation_attrs(t):
+    """f(x) := body @ uses(a, g) / @ isolated: the isolation markers become attributes of the :=
+    node; other attributes of a := node (a := e @ need(order(4))) belong to its right side."""
+    lhs, rhs = t["args"]
+    attrs = dict(t.get("attrs") or {})
+    iso = {k: attrs.pop(k) for k in ("uses", "isolated") if k in attrs}
+    while rhs.get("head") == "@" and len(rhs["args"]) == 2:
+        mark = rhs["args"][1]
+        if mark.get("atom") == "sym" and mark["value"] == "isolated":
+            iso["isolated"] = True
+        elif mark.get("head") == "uses":
+            iso["uses"] = list(mark["args"])
+        else:
+            break
+        rhs = rhs["args"][0]
+    rhs_attrs = dict(rhs.get("attrs") or {})
+    while rhs.get("head") != "@" and "uses" in rhs_attrs or "isolated" in rhs_attrs:
+        if "uses" in rhs_attrs:
+            iso["uses"] = rhs_attrs.pop("uses")
+        if "isolated" in rhs_attrs:
+            iso["isolated"] = rhs_attrs.pop("isolated")
+    if attrs:
+        rhs_attrs.update(attrs)
+    if "head" in rhs:
+        rhs = {**rhs, **({"attrs": rhs_attrs} if rhs_attrs else {})}
+        if not rhs_attrs:
+            rhs.pop("attrs", None)
+    out = {"head": ":=", "args": [lhs, rhs]}
+    if iso:
+        out["attrs"] = iso
+    return out
+
+
 def _reassociate(t):
     """``@`` binds more loosely than ``:=``, ``=`` and ``|->`` in FacetIR, so ``a := e @ subst(...)``
     reads as ``(a := e) @ subst(...)``, ``e @ subst(...) = 0`` as ``e @ (subst(...) = 0)`` and
@@ -368,6 +404,9 @@ def _reassociate(t):
     if not isinstance(t, dict) or "head" not in t:
         return t
     head, args = t["head"], t["args"]
+    if head == ":=" and len(args) == 2:
+        t = _isolation_attrs(t)
+        head, args = t["head"], t["args"]
     if head == "//" and len(args) == 2 and args[0].get("head") == ":=":
         # a := e // f  is  a := (e // f)
         inner = args[0]
@@ -499,7 +538,7 @@ class Interpreter:
             return
         head = t.get("head")
         if head == ":=":
-            self.assign(t["args"][0], t["args"][1])
+            self.assign(t["args"][0], t["args"][1], t.get("attrs") or {})
             lhs = t["args"][0]
             if lhs.get("atom") == "sym" and lhs["value"] in self.env:
                 self.env["previousResult"] = self.env[lhs["value"]]
@@ -517,7 +556,7 @@ class Interpreter:
             self.emit(f"    {_show(v)}")
         self.report.append(("result", (src, v)))
 
-    def assign(self, lhs, rhs):
+    def assign(self, lhs, rhs, attrs=None):
         if lhs.get("atom") == "sym":
             if self.contracted(rhs):
                 # s := A[i, j] B[i, j]: a full contraction (Einstein summation, no free index)
@@ -530,11 +569,11 @@ class Interpreter:
             self.bind(lhs["args"][0]["value"], self.indexed(lhs, rhs))
             return
         if "head" in lhs:
-            self.define(lhs, rhs, None)
+            self.define(lhs, rhs, None, attrs)
             return
         raise ScriptError("the left side of := must be a name, f(x, ...) or T[i, j]")
 
-    def define(self, lhs, rhs, scope):
+    def define(self, lhs, rhs, scope, attrs=None):
         """f(x, y) := body (the general definition), f(0) := v (a value for literal arguments), or a
         clause mixing names, literal values and list patterns: f(0, x) := ..., f(list(r, s)) := ...
         Clauses are tried before the general definition, the most specific first. In a block the
@@ -545,6 +584,8 @@ class Interpreter:
         name = lhs["head"]
         home = scope if scope is not None else self.env
         existing = home.get(name)
+        if attrs and ("uses" in attrs or "isolated" in attrs):
+            home = self.isolated_home(name, lhs, rhs, guard, attrs, scope)
         base = existing if isinstance(existing, UserFunction) and existing.name == name else None
         from .patterns import _kind
         if any(a.get("head") == "meta" and _kind(a) in ("seq", "seq?") for a in lhs["args"]):
@@ -596,6 +637,73 @@ class Interpreter:
             dict.__setitem__(scope, name, f)
         else:
             self.bind(name, f)
+        pending = getattr(self, "_pending_seal", None)
+        if pending is not None and pending[1] == name:
+            dict.__setitem__(pending[0], name, f)     # the isolated body may call f itself
+            self._pending_seal = None
+
+    # ------------------------------------------------------------ isolated definitions
+
+    def isolated_home(self, name, lhs, rhs, guard, attrs, scope):
+        """The private, sealed environment of f(x) := body @ uses(a, g) (or @ isolated): the
+        imported names, each a snapshot taken now; an imported function comes with the snapshot of
+        everything it depends on, kept out of sight of f's body (scoping plan S2)."""
+        uses = attrs.get("uses")
+        names = [] if uses is None else [u["value"] for u in (uses if isinstance(uses, list) else [uses])]
+        outer = scope if scope is not None else self.env
+        home = Scope(None, sealed=True)
+        memo, captured = {}, []
+        for n in names:
+            if not (_bound(outer, n) or n in self.env):
+                raise ScriptError(f"{name} uses {n}, which is not defined (a symbol needs no import)")
+            dict.__setitem__(home, n, self.snapshot(self.lookup(n, outer), memo, captured, n))
+        params = _free_names(lhs, set())
+        free = _free_names(rhs, set()) | (_free_names(guard, set()) if guard is not None else set())
+        for n in sorted(free - params - set(names) - {name}):
+            if n in self.env and not isinstance(self.env[n], api.Ball):
+                self.warn(f"{name} does not import {n}: inside {name} it is the symbol {n} "
+                          f"(add it to uses(...) to use its value)")
+        home.imports = names
+        home.captured = captured
+        self._pending_seal = (home, name)
+        return home
+
+    def snapshot(self, v, memo, captured, label):
+        """v as an isolated definition sees it: values as they are now (they are immutable); a
+        function copied with its own sealed environment holding snapshots of the globals it reads."""
+        if isinstance(v, list):
+            return [self.snapshot(x, memo, captured, label) for x in v]
+        if not isinstance(v, UserFunction):
+            return v
+        if id(v) in memo:
+            return memo[id(v)]
+        g = UserFunction(v.name, list(v.params), v.body, v.env)
+        memo[id(v)] = g
+        g.cases, g.placeholder = dict(v.cases), v.placeholder
+        sealed = isinstance(v.env, Scope) and v.env.sealed
+        env = v.env if sealed else Scope(None, sealed=True)
+        if not sealed:
+            # a late-binding function: freeze the globals it reads, transitively
+            reads = set()
+            for body in [v.body] + [c[1] for c in v.clauses.values()] + [c[1] for c in v.var_clauses]:
+                if body is not None:
+                    reads |= _free_names(body, set())
+            for c in list(v.clauses.values()) + v.var_clauses:
+                if c[3] is not None:
+                    reads |= _free_names(c[3], set())
+            reads -= set(v.params)
+            for n in sorted(reads):
+                if n == v.name:
+                    dict.__setitem__(env, n, g)
+                elif n in self.env:
+                    dict.__setitem__(env, n, self.snapshot(self.env[n], memo, captured, f"{label}.{n}"))
+                    captured.append(f"{label}.{n}")
+            g.env = env
+        home_of = (lambda h: env if (h is self.env and not sealed) else h)
+        g.clauses = {k: (sp, body, home_of(h), gd) for k, (sp, body, h, gd) in v.clauses.items()}
+        g.var_clauses = [(pats, body, home_of(h), gd) for pats, body, h, gd in v.var_clauses]
+        g.others = {k: self.snapshot(o, memo, captured, label) for k, o in v.others.items()}
+        return g
 
     def apply_sequence_clauses(self, f, vals):
         """The first sequence clause f(?x..., ...) matching vals, evaluated; None when none matches."""
@@ -830,7 +938,7 @@ class Interpreter:
         if t.get("atom") != "sym" or t["value"] in CONSTANTS:
             return self.eval(t, env)
         name = t["value"]
-        if not (_bound(env, name) or name in self.env or name in self.assumed):
+        if not (_bound(env, name) or _global(self, env, name) or (name in self.assumed and not _sealed(env))):
             return self.value_of(name, env)
         v = self.lookup(name, env)
         if isinstance(v, Expr) and v.kind == "symbol":
@@ -848,22 +956,25 @@ class Interpreter:
         """A name in value position: a named function definition f(x) := ... stands for the symbol f
         (Mathematica lets a symbol carry definitions and still appear in expressions)."""
         v = self.lookup(name, env)
-        if isinstance(v, UserFunction) and v.name != "lambda" and v.name == name:
-            return api.symbol(name)
+        if isinstance(v, UserFunction) and v.name != "lambda" and v.name == name and \
+                not (isinstance(env, Scope) and env.owner(name) is not None):
+            return api.symbol(name)     # a global definition: the symbol (a local or imported one stays the function)
         return v
 
     def lookup(self, name, env):
+        sealed = False
         if isinstance(env, Scope):
             o = env.owner(name)
             if o is not None:
                 return o[name]
+            sealed = _sealed(env)
         elif name in env:
             return env[name]
-        if name in self.env:
+        if name in self.env and not sealed:
             return self.env[name]
         if name in CONSTANTS:
             return CONSTANTS[name]()
-        if name in self.assumed:
+        if name in self.assumed and not sealed:
             return self.assumed[name]
         return api.symbol(name)
 
@@ -885,7 +996,7 @@ class Interpreter:
         special = SPECIAL.get(head)
         if special is not None:
             return special(self, args, env, attrs)
-        if _bound(env, head) or head in self.env:
+        if _bound(env, head) or _global(self, env, head):
             f = self.lookup(head, env)
             return self.apply(f, _splice([self.eval(a, env) for a in args]), head)
         if head in BUILTINS:
@@ -1013,7 +1124,7 @@ _VARIABLE_POSITIONS = {"solve": (1,), "solveFor": (1,), "coefficient": (1,), "co
 def _sp_rule(it, args, env, attrs):
     from .patterns import PatternRule, has_meta
     if args[0].get("atom") == "sym":
-        bound = it.lookup(args[0]["value"], env) if (_bound(env, args[0]["value"]) or args[0]["value"] in it.env) else None
+        bound = it.lookup(args[0]["value"], env) if (_bound(env, args[0]["value"]) or _global(it, env, args[0]["value"])) else None
         if isinstance(bound, PatternValue):
             return PatternRule(bound.tree, args[1], env, it.eval)
     if has_meta(args[0]):
@@ -1429,6 +1540,87 @@ def _bound(env, name):
     return (env.owner(name) is not None) if isinstance(env, Scope) else (name in env)
 
 
+_BINDER_HEADS = {"lam", "table", "sum", "product", "integrate", "series", "lim", "do"}
+
+
+def _free_names(t, bound):
+    """Names a tree reads that it does not bind itself: symbols and called heads, without binder
+    variables, pattern variables, local(...) names and built-ins (an over-approximation is
+    harmless: it only decides what an import snapshot carries)."""
+    out = set()
+
+    def metas(x, acc):
+        if isinstance(x, dict) and "head" in x:
+            if x["head"] == "meta" and x["args"] and x["args"][0].get("atom") == "sym":
+                acc.add(x["args"][0]["value"])
+            for a in x["args"]:
+                metas(a, acc)
+        return acc
+
+    def go(x, bound):
+        if not isinstance(x, dict):
+            return
+        if x.get("atom") == "sym":
+            n = x["value"]
+            if n not in bound and n not in CONSTANTS and n not in BUILTINS and n not in SPECIAL:
+                out.add(n)
+            return
+        if "head" not in x:
+            return
+        head, args = x["head"], x["args"]
+        if head == "meta":
+            return
+        if head in _BINDER_HEADS and args and args[0].get("head") == "binder":
+            inner = set(bound)
+            for b in args[:-1]:
+                if b.get("head") == "binder":
+                    inner.add(b["args"][0].get("value"))
+                    go(b["args"][1], bound)
+            go(args[-1], inner)
+            return
+        if head == "block":
+            inner = set(bound)
+            for a in args:
+                if a.get("head") == "local":
+                    for d in a["args"]:
+                        nm = d if d.get("atom") == "sym" else d["args"][0] if d.get("head") == ":=" else None
+                        if nm is not None and nm.get("atom") == "sym":
+                            inner.add(nm["value"])
+                if a.get("head") == ":=" and a["args"][0].get("atom") == "sym":
+                    inner.add(a["args"][0]["value"])
+            for a in args:
+                go(a, inner)
+            return
+        if head == "->" and args:
+            inner = metas(args[0], set(bound))
+            go(args[0], inner)
+            go(args[1], inner)
+            return
+        if head not in BUILTINS and head not in SPECIAL and head not in bound and \
+                head not in ("binder", "local", "cond", "at", "check", "list", "set", "neg", "approach"):
+            out.add(head)
+        for a in args:
+            go(a, bound)
+
+    go(t, set(bound) | metas(t, set()))
+    return out
+
+
+def _sealed(env) -> bool:
+    """True inside an isolated definition (the scope chain ends in a sealed scope)."""
+    s = env if isinstance(env, Scope) else None
+    while s is not None:
+        if s.sealed:
+            return True
+        s = s.parent
+    return False
+
+
+def _global(it, env, name) -> bool:
+    """name is a script global visible from env."""
+    return name in it.env and not _sealed(env)
+
+
 def _sp_set(it, args, env, attrs):
     """name := value inside an expression (blocks, loops): updates the nearest scope that binds the
     name, else the script's globals when it is bound there, else the innermost local scope.
@@ -1440,7 +1632,7 @@ def _sp_set(it, args, env, attrs):
         raise ScriptError("indexed assignment T[i] := ... is a statement, not an expression")
     if "head" in lhs:
         target = env if isinstance(env, Scope) else None
-        it.define(lhs, rhs, target)
+        it.define(lhs, rhs, target, attrs)
         return None
     raise ScriptError("the left side of := must be a name or f(x, ...)")
 
@@ -1449,7 +1641,7 @@ def _assign(it, name, value, env):
     owner = env.owner(name) if isinstance(env, Scope) else None
     if owner is not None:
         owner[name] = value
-    elif name in it.env or not isinstance(env, Scope):
+    elif _global(it, env, name) or not isinstance(env, Scope):
         it.bind(name, value)
     else:
         env[name] = value
@@ -1581,6 +1773,24 @@ def _sp_void(it, args, env, attrs):
     return None
 
 
+def _sp_deps(it, args, env, attrs):
+    """deps(f): {imports, captured} of an isolated definition: the names f imports and the names
+    snapshotted with them (g.h: h as read by the imported g)."""
+    f = it.lookup(args[0]["value"], env) if args and args[0].get("atom") == "sym" else None
+    homes = []
+    if isinstance(f, UserFunction):
+        homes = [f.env] + [c[2] for c in f.clauses.values()] + [c[2] for c in f.var_clauses]
+    imports, captured = [], []
+    for h in homes:
+        for n in getattr(h, "imports", []):
+            if n not in imports:
+                imports.append(n)
+        for n in getattr(h, "captured", []):
+            if n not in captured:
+                captured.append(n)
+    return [[api.symbol(n) for n in imports], captured]
+
+
 def _sp_clear(it, args, env, attrs):
     """clear(x, f, ...): the names lose their values and definitions and are symbols again
     (a local name stays local)."""
@@ -1591,7 +1801,7 @@ def _sp_clear(it, args, env, attrs):
         owner = env.owner(name) if isinstance(env, Scope) else None
         if owner is not None:
             dict.__setitem__(owner, name, api.symbol(name))
-        elif name in it.env:
+        elif _global(it, env, name):
             del it.env[name]
             it.generation += 1
     return None
@@ -1627,7 +1837,7 @@ SPECIAL = {
     "print": _sp_show, "assume": _sp_assume, "algebra": _sp_algebra, "indices": _sp_indices, "if": _sp_if,
     "indexRange": _sp_index_range, ":=": _sp_set, "setCase": _sp_set_case,
     "cond": lambda it, args, env, attrs: PatternValue({"head": "cond", "args": args}, env), "block": _sp_block, "local": _sp_local, "do": _sp_do,
-    "while": _sp_while, "void": _sp_void, "clear": _sp_clear, "setPart": _sp_set_part,
+    "while": _sp_while, "void": _sp_void, "clear": _sp_clear, "setPart": _sp_set_part, "deps": _sp_deps,
     "assuming": _sp_assuming,
     "<": _compare("<"), ">": _compare(">"), "<=": _compare("<="), ">=": _compare(">="), "!=": _compare("!="),
 }
