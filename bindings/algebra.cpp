@@ -404,6 +404,20 @@ void bind_algebra(nb::module_& m) {
                  }
                  return report_to_python(A, r);
              })
+        .def("exchange_templates", [](const NCAlgebra& A) {
+            nb::list out;
+            for (const auto& v : A.exchange_templates()) {
+                nb::list rest;
+                for (const auto& [c, word] : v.rest) {
+                    nb::list w;
+                    for (const auto& [f, labels] : word) w.append(nb::make_tuple(f, labels));
+                    rest.append(nb::make_tuple(c, w));
+                }
+                out.append(nb::make_tuple(v.fx, v.vx, v.fy, v.vy, v.lambda, rest));
+            }
+            return out;
+        })
+        .def_prop_ro("word_rule_count", &NCAlgebra::word_rule_count)
         .def("rules", [](const NCAlgebra& A) {
             nb::list out;
             for (const auto& [w, rhs] : A.rules()) out.append(nb::make_tuple(word_atoms(A, w), A.to_expr(rhs)));

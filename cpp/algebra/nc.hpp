@@ -119,6 +119,17 @@ public:
     // Bounded confluence check, optionally with completion (adds word rules).
     ConfluenceReport check_confluence(int max_degree, long label_range, bool complete, int max_new_rules);
 
+    // The exchange templates, for symbolic analysis: per (family of X, family of Y), in
+    // matching order, X(vx) Y(vy) = lambda Y X + rest (labels and coefficients as expressions).
+    struct ExchangeView {
+        int fx, fy;
+        std::vector<Expr> vx, vy;
+        Expr lambda;
+        std::vector<std::pair<Expr, std::vector<std::pair<int, std::vector<Expr>>>>> rest;
+    };
+    std::vector<ExchangeView> exchange_templates() const;
+    size_t word_rule_count() const { return rules_.size(); }
+
     // ---- arithmetic (results are normal forms)
     Terms reduce(Terms t) const;
     Terms add(const Terms& a, const Terms& b) const;

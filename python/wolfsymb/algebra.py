@@ -21,7 +21,7 @@ from typing import Iterable, Mapping
 
 from . import _core
 from ._core import Expr, NCElement
-from .api import I, _accepts_budget, _as_expr, _point, get_syntax, oo, parse, symbol
+from .api import I, _accepts_budget, _as_expr, _point, get_syntax, number, oo, parse, symbol
 
 __all__ = [
     "QuotientRing", "quotient_ring", "Algebra", "NCElement", "algebra", "commutator", "anticommutator",
@@ -266,8 +266,38 @@ class Algebra:
 
     def check_confluence(self, max_degree: int = 6, label_range: int = 3) -> dict:
         """Check every critical overlap up to ``max_degree`` (family labels in
-        [-label_range, label_range]); returns {confluent, checked, failures, complete}."""
-        return self._alg.check_confluence(max_degree, label_range, False, 0)
+        [-label_range, label_range]); returns {confluent, checked, failures, complete,
+        proved, proof}. ``proved`` is True when confluence holds for all labels: with finitely
+        many generators a complete check covers every critical overlap (Bergman's diamond
+        lemma); with indexed families prove_confluence() must establish it (the window check
+        alone is a test, not a proof). ``proof`` names the argument."""
+        rep = self._alg.check_confluence(max_degree, label_range, False, 0)
+        rep["proved"], rep["proof"] = False, None
+        if rep["confluent"]:
+            if rep["complete"] and all(k == 0 for _, k in self.families):
+                rep["proved"], rep["proof"] = True, "all critical overlaps (finitely many generators)"
+            else:
+                pr = self.prove_confluence()
+                if pr["proved"]:
+                    rep["proved"], rep["proof"] = True, pr["method"]
+        return rep
+
+    def prove_confluence(self) -> dict:
+        """Proof of confluence for all labels (Lie-type relations): returns {proved,
+        method, reason}.
+
+        Applies when the algebra is given by bracket templates [X, Y] = X Y - s Y X with
+        s = +-1 and right-hand sides linear in the generators (plus scalars), every pair of
+        families has one template with plain label variables, and there are no word rules
+        and no Ore data, in characteristic 0. The templates then define a Lie superalgebra
+        (parities from the signs) and the normal forms are its PBW monomials exactly when
+        the brackets are graded antisymmetric and satisfy the graded Jacobi identity
+        (Bergman's diamond lemma; for odd X also [X, [X, X]] = 0, implied in characteristic 0).
+        Both are checked with symbolic labels: every coefficient is a polynomial times
+        products of delta(linear form), and each polynomial must vanish on the subspace where
+        its delta arguments vanish (a sufficient condition, so "proved" is never wrong).
+        """
+        return _prove_lie_confluence(self)
 
     @property
     def rules(self) -> list:
@@ -560,3 +590,194 @@ def series_weighted(expr, weights: Mapping, order=2, points: Mapping | None = No
         spec.append((v, p if p is not None else _as_expr(0), inf, _as_expr(Fraction(w))))
     parts, o, total = _core.series_weighted(_as_expr(expr), spec, _as_expr(Fraction(order)))
     return GradedSeries(parts, o, total)
+
+
+# ---------------------------------------------------------------- confluence proofs
+
+def _prove_lie_confluence(A) -> dict:
+    from .api import coeff, degree, expand, free_symbols, substitute, together
+
+    def fail(reason):
+        return {"proved": False, "method": "graded Jacobi identity", "reason": reason}
+
+    alg = A._alg
+    if alg.characteristic != 0:
+        return fail("characteristic p")
+    if alg.word_rule_count:
+        return fail("word rules (not only brackets)")
+    if alg.has_ore:
+        return fail("Ore generators")
+    fams = list(A.families)
+    templates = alg.exchange_templates()
+    # Skew relations X Y = lambda Y X without further terms: the two reductions of any
+    # Z Y X give the same product of scalars times X Y Z.
+    if templates and all(not rest for *_, rest in templates):
+        for fx, vx, fy, vy, lam, rest in templates:
+            if fx == fy and fams[fx][1]:
+                if expand(substitute(lam, dict(zip(vy, vx)))) != 1:
+                    return {"proved": False, "method": "skew relations",
+                            "reason": "lambda(m, m) != 1: X(m)^2 is not a normal word"}
+        return {"proved": True, "method": "skew relations", "reason": ""}
+    T = {}
+    for fx, vx, fy, vy, lam, rest in templates:
+        if (fx, fy) in T:
+            return fail("several templates for one pair of families")
+        vars_ = list(vx) + list(vy)
+        if any(v.kind != "symbol" for v in vars_) or len(set(vars_)) != len(vars_):
+            return fail("template labels are not distinct variables")
+        if lam not in (number(1), number(-1)):
+            return fail("exchange coefficient other than +-1")
+        for c, word in rest:
+            if len(word) > 1:
+                return fail("right-hand side of degree > 1")
+        T[(fx, fy)] = (list(vx), list(vy), lam, rest)
+    nf = len(fams)
+    for f in range(nf):
+        for g in range(f + 1):  # rewriting needs a rule for X > Y: family f >= g
+            if (f, g) not in T and not (f == g and not fams[f][1]):  # X X needs none
+                return fail(f"no relation for {fams[f][0]} and {fams[g][0]}")
+    parity = [1 if (f, f) in T and T[(f, f)][2] == number(-1) else 0 for f in range(nf)]
+    for (f, g), (_, _, lam, _) in T.items():
+        if lam != number((-1) ** (parity[f] * parity[g])):
+            return fail("signs inconsistent with a parity of the families")
+    taken = {str(v) for t in T.values() for v in t[0] + t[1]}
+
+    def fresh(prefix, k):
+        out, i = [], 0
+        while len(out) < k:
+            name = f"{prefix}{i}"
+            i += 1
+            if name not in taken:
+                out.append(symbol(name))
+        return out
+
+    labelsyms = set()
+
+    def bracket(x, y):
+        """[X, Y] as {None or (family, labels): coefficient}."""
+        (f, lx), (g, ly) = x, y
+        if (f, g) not in T:  # an unlabelled even generator with itself
+            return {}
+        vx, vy, lam, rest = T[(f, g)]
+        sub = dict(zip(vx, lx))
+        sub.update(zip(vy, ly))
+        out = {}
+        for c, word in rest:
+            cc = substitute(c, sub)
+            if word:
+                (h, lab), = word
+                key = (h, tuple(expand(substitute(e, sub)) for e in lab))
+                if parity[h] != (parity[f] + parity[g]) % 2:
+                    raise ValueError("bracket not homogeneous in parity")
+            else:
+                key = None
+                if (parity[f] + parity[g]) % 2:
+                    raise ValueError("odd bracket with a scalar term")
+            out[key] = out.get(key, number(0)) + cc
+        return out
+
+    def is_zero_function(e):
+        """e = sum P_S prod_{l in S} delta(l): every P_S vanishes where its deltas fire."""
+        e = expand(e)
+        if e == 0:
+            return True
+        terms = list(e.args) if e.kind == "add" else [e]
+        groups = {}
+        for t in terms:
+            factors = list(t.args) if t.kind == "mul" else [t]
+            rest, forms, dead = [], [], False
+            for fct in factors:
+                base, k = (fct.args[0], fct.args[1]) if fct.kind == "pow" else (fct, None)
+                if base.kind == "call" and base.head.name == "delta":
+                    arg = expand(base.args[0])
+                    if arg.is_number():
+                        if arg != 0:
+                            dead = True
+                        continue
+                    forms.append(arg)
+                else:
+                    rest.append(fct)
+            if dead:
+                continue
+            norm = set()
+            for l in forms:
+                syms = sorted(free_symbols(l), key=str)
+                if any(degree(l, v) > 1 for v in syms):
+                    raise ValueError("delta of a non-linear argument")
+                lead = next(coeff(l, v, 1) for v in syms if coeff(l, v, 1) != 0)
+                l = expand(l / lead)
+                norm.add(l)
+            key = tuple(sorted(norm, key=str))
+            prod = number(1)
+            for r in rest:
+                prod = prod * r
+            groups[key] = groups.get(key, number(0)) + prod
+        for forms, P in groups.items():
+            sub, ok = {}, True
+            for l in forms:
+                l = expand(substitute(l, sub))
+                if l.is_number():
+                    if l != 0:
+                        ok = False  # no point where these deltas fire together
+                        break
+                    continue
+                v = sorted(free_symbols(l) & labelsyms, key=str) or sorted(free_symbols(l), key=str)
+                v = v[0]
+                a = coeff(l, v, 1)
+                val = expand(-(l - a * v) / a)
+                sub = {k: expand(substitute(w, {v: val})) for k, w in sub.items()}
+                sub[v] = val
+            if not ok:
+                continue
+            if expand(together(substitute(P, sub))) != 0:
+                return False
+        return True
+
+    def element_zero(el):
+        return all(is_zero_function(c) for c in el.values())
+
+    def gen(f, prefix):
+        syms = fresh(prefix, fams[f][1])
+        labelsyms.update(syms)
+        return (f, tuple(syms))
+
+    try:
+        # Graded antisymmetry of each template within its family: R(m, n) = -s R(n, m).
+        for f in range(nf):
+            x, y = gen(f, "pa"), gen(f, "pb")
+            if not fams[f][1]:
+                continue
+            s = (-1) ** (parity[f] * parity[f])
+            a, b = bracket(x, y), bracket(y, x)
+            diff = dict(a)
+            for k, c in b.items():
+                diff[k] = diff.get(k, number(0)) + s * c
+            if not element_zero(diff):
+                return fail(f"the bracket of {fams[f][0]} is not graded antisymmetric")
+        # Graded Jacobi for every triple of families.
+        def br(x, el):
+            out = {}
+            for key, c in el.items():
+                if key is None:
+                    continue
+                for k2, c2 in bracket(x, key).items():
+                    out[k2] = out.get(k2, number(0)) + c * c2
+            return out
+
+        for f1 in range(nf):
+            for f2 in range(nf):
+                for f3 in range(nf):
+                    X, Y, Z = gen(f1, "ja"), gen(f2, "jb"), gen(f3, "jc")
+                    p1, p2, p3 = parity[f1], parity[f2], parity[f3]
+                    J = {}
+                    for sign, outer, inner in (((-1) ** (p1 * p3), X, bracket(Y, Z)),
+                                               ((-1) ** (p2 * p1), Y, bracket(Z, X)),
+                                               ((-1) ** (p3 * p2), Z, bracket(X, Y))):
+                        for k, c in br(outer, inner).items():
+                            J[k] = J.get(k, number(0)) + sign * c
+                    if not element_zero(J):
+                        names = ", ".join(fams[f][0] for f in (f1, f2, f3))
+                        return fail(f"Jacobi identity not established for {names}")
+    except ValueError as e:
+        return fail(str(e))
+    return {"proved": True, "method": "graded Jacobi identity", "reason": ""}

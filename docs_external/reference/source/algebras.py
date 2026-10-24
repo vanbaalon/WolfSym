@@ -135,7 +135,7 @@ Ore generators (shift and differential operators), confluence checks and bounded
         ("Built-in families",
          ["weyl_algebra", "lie_algebra", "clifford_algebra", "grassmann_algebra", "q_commuting_algebra",
           "q_oscillator", "shift_algebra", "differential_algebra", "virasoro_algebra"]),
-        ("Commutators and confluence", ["commutator", "anticommutator", "Algebra.check_confluence", "Algebra.rules"]),
+        ("Commutators and confluence", ["commutator", "anticommutator", "Algebra.check_confluence", "Algebra.prove_confluence", "Algebra.rules"]),
     ],
     tutorial="""
 ```python
@@ -569,9 +569,30 @@ ENTRIES += [
                                        "anticommutator(Cl.g1, Cl.g1)"]},
           related=["commutator", "clifford_algebra", "grassmann_algebra"], guides=G),
 
+    entry("Algebra.prove_confluence",
+          [("A.prove_confluence()", "a proof of confluence for all labels of the indexed families: {proved, method, reason}.")],
+          details=["Lie-type algebras: every pair of families has one bracket template [X, Y] = X Y − s Y X (s = ±1) with plain label "
+                   "variables and a right-hand side linear in the generators plus scalars; no word rules, no Ore generators, "
+                   "characteristic 0. The templates define a Lie superalgebra (odd families are those with s = −1 among "
+                   "themselves), and the normal forms are its PBW monomials exactly when the brackets are graded antisymmetric and "
+                   "satisfy the graded Jacobi identity (Bergman's diamond lemma).",
+                   "Both conditions are checked with symbolic labels. Coefficients are polynomials times products of delta(linear "
+                   "form); each polynomial must vanish on the subspace where its deltas fire (solved for the labels and expanded). "
+                   "The condition is sufficient, so `proved` is never wrong; `reason` says what was not established.",
+                   "Skew relations X Y = λ Y X with no further terms (q-commuting variables) are confluent outright.",
+                   "Other algebras (word rules, general λ with extra terms, quadratic right-hand sides) report `proved: False` with "
+                   "the reason; `check_confluence` remains the test for them."],
+          examples={"Basic examples": ["virasoro_algebra().prove_confluence()",
+                                       "algebra(['psi(i)'], ['anticomm(psi(i), psi(j)) = delta(i - j)']).prove_confluence()"],
+                    "Possible issues": ["# A central term that is not antisymmetric is refused:",
+                                        "algebra(['L(m)'], ['comm(L(m), L(n)) = (m - n)*L(m + n) + c*m^2*delta(m + n)']).prove_confluence()"]},
+          algorithms="- G. M. Bergman, *The diamond lemma for ring theory*, Adv. Math. 29 (1978) 178–218. Poincaré–Birkhoff–Witt for Lie "
+                     "superalgebras: V. G. Kac, *Lie superalgebras*, Adv. Math. 26 (1977) 8–96.",
+          related=["Algebra.check_confluence", "virasoro_algebra", "lie_algebra"], guides=G),
+
     entry("Algebra.check_confluence",
           [("A.check_confluence(max_degree=6, label_range=3)",
-            "reduces every critical overlap two ways and reports whether normal forms are unique: {confluent, checked, failures, complete, added}.")],
+            "reduces every critical overlap two ways and reports whether normal forms are unique: {confluent, checked, failures, complete, added, proved, proof}.")],
           details=["Critical words: overlaps and inclusions of word rules up to `max_degree` letters, and, for exchange relations, "
                    "triples X Y Z of generators where both X Y and Y Z rewrite, with family labels in [−label_range, label_range].",
                    "For algebras with Ore generators it also checks that each rule is compatible with their action, comparing "
@@ -579,7 +600,9 @@ ENTRIES += [
                    "`failures` lists the word and its two different normal forms (at most 20); `complete` is False when a critical word "
                    "exceeded `max_degree`.",
                    "By Bergman's diamond lemma, resolving all critical overlaps proves uniqueness for finitely many word rules. For "
-                   "indexed families the check is bounded by the label window, so it is a test, not a proof.",
+                   "indexed families the check is bounded by the label window, so it is a test; `proved` is then True only when "
+                   "`prove_confluence()` establishes confluence for all labels. `proof` names the argument: \"all critical "
+                   "overlaps (finitely many generators)\", \"graded Jacobi identity\" or \"skew relations\".",
                    "For a Lie algebra, failure of confluence on a triple means the brackets violate the Jacobi identity.",
                    "To add the missing rules, build the algebra with `complete=True` (bounded Knuth–Bendix completion)."],
           examples={"Basic examples": ["virasoro_algebra().check_confluence()",

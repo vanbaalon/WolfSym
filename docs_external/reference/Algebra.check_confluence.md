@@ -1,7 +1,7 @@
 # Algebra.check_confluence
 
 > `A.check_confluence(max_degree=6, label_range=3)`  
-> reduces every critical overlap two ways and reports whether normal forms are unique: {confluent, checked, failures, complete, added}.
+> reduces every critical overlap two ways and reports whether normal forms are unique: {confluent, checked, failures, complete, added, proved, proof}.
 
 *Module:* `wolfsymb`
 
@@ -10,7 +10,7 @@
 - Critical words: overlaps and inclusions of word rules up to `max_degree` letters, and, for exchange relations, triples X Y Z of generators where both X Y and Y Z rewrite, with family labels in [−label_range, label_range].
 - For algebras with Ore generators it also checks that each rule is compatible with their action, comparing lhs·c and rhs·c for test coefficients c = v, v², 1/(v + 1).
 - `failures` lists the word and its two different normal forms (at most 20); `complete` is False when a critical word exceeded `max_degree`.
-- By Bergman's diamond lemma, resolving all critical overlaps proves uniqueness for finitely many word rules. For indexed families the check is bounded by the label window, so it is a test, not a proof.
+- By Bergman's diamond lemma, resolving all critical overlaps proves uniqueness for finitely many word rules. For indexed families the check is bounded by the label window, so it is a test; `proved` is then True only when `prove_confluence()` establishes confluence for all labels. `proof` names the argument: "all critical overlaps (finitely many generators)", "graded Jacobi identity" or "skew relations".
 - For a Lie algebra, failure of confluence on a triple means the brackets violate the Jacobi identity.
 - To add the missing rules, build the algebra with `complete=True` (bounded Knuth–Bendix completion).
 
@@ -22,7 +22,7 @@
 virasoro_algebra().check_confluence()
 ```
 ```text
-= {'confluent': True, 'checked': 35, 'complete': True, 'failures': [], 'added': []}
+= {'confluent': True, 'checked': 35, 'complete': True, 'failures': [], 'added': [], 'proved': True, 'proof': 'graded Jacobi identity'}
 ```
 
 ```python

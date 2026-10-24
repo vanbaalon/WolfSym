@@ -234,3 +234,19 @@ def test_nc_printing_signs_and_quotients():
     assert str((S.S - 1) * ws.symbol("u")) == "(u + I)*S - u"
     X, Y = ws.q_commuting_algebra("x y").gens
     assert str(Y * X) == "(1 / q)*x**y"
+
+
+def test_confluence_proofs_for_all_labels():
+    # Lie-type templates: graded antisymmetry and the graded Jacobi identity with symbolic labels.
+    for A in (ws.virasoro_algebra(), ws.weyl_algebra(modes=True),
+              ws.algebra(["psi(i)"], ["anticomm(psi(i), psi(j)) = delta(i - j)"]),
+              ws.algebra(["J(m)"], ["comm(J(m), J(n)) = k*m*delta(m + n)"])):
+        r = A.check_confluence()
+        assert r["proved"] and r["proof"] == "graded Jacobi identity"
+    assert ws.q_commuting_algebra("x y").prove_confluence()["method"] == "skew relations"
+    assert ws.q_oscillator().check_confluence()["proof"].startswith("all critical overlaps")
+    # A wrong central term breaks antisymmetry, a wrong bracket breaks Jacobi: never proved.
+    bad = ws.algebra(["L(m)"], ["comm(L(m), L(n)) = (m - n)*L(m + n) + c*m^2*delta(m + n)"])
+    assert not bad.prove_confluence()["proved"] and not bad.check_confluence()["confluent"]
+    bad = ws.algebra(["L(m)"], ["comm(L(m), L(n)) = (m - n)*L(m + n) + (m - n)*L(2*m + 2*n)"])
+    assert "Jacobi" in bad.prove_confluence()["reason"]

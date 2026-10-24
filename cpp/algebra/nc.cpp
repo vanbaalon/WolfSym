@@ -464,6 +464,21 @@ void NCAlgebra::add_relation(const Terms& rel) {
     cache_generation_.fetch_add(1, std::memory_order_acq_rel);
 }
 
+std::vector<NCAlgebra::ExchangeView> NCAlgebra::exchange_templates() const {
+    std::vector<ExchangeView> out;
+    for (const auto& [key, list] : exchanges_)
+        for (const Exchange& ex : list) {
+            ExchangeView v{key.first, key.second, ex.vx, ex.vy, ex.lambda, {}};
+            for (const TTerm& t : ex.rest) {
+                std::vector<std::pair<int, std::vector<Expr>>> word;
+                for (const TLetter& l : t.word) word.push_back({l.family, l.labels});
+                v.rest.push_back({t.coeff, std::move(word)});
+            }
+            out.push_back(std::move(v));
+        }
+    return out;
+}
+
 void NCAlgebra::add_exchange(int fx, std::vector<Expr> vx, int fy, std::vector<Expr> vy, Expr lambda, TElem rest) {
     if (is_zero(lambda)) throw UnsupportedDomainError("algebra: exchange coefficient must be nonzero");
     exchanges_[{fx, fy}].push_back(Exchange{vx, vy, lambda, rest});

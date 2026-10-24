@@ -16,9 +16,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`acosh`](acosh.md) — the inverse hyperbolic cosine.
 - [`add`](add.md) — the sum of the terms in one step.
 - [`algebra`](algebra.md) — a noncommutative algebra given by generators and relations; elements multiply with `*`.
-- [`Algebra.check_confluence`](Algebra.check_confluence.md) — reduces every critical overlap two ways and reports whether normal forms are unique: {confluent, checked, failures, complete, added}.
+- [`Algebra.check_confluence`](Algebra.check_confluence.md) — reduces every critical overlap two ways and reports whether normal forms are unique: {confluent, checked, failures, complete, added, proved, proof}.
 - [`Algebra.gen`](Algebra.gen.md) — the generator called name.
 - [`Algebra.parse`](Algebra.parse.md) — the element written in text, in normal form (also `A(text)`).
+- [`Algebra.prove_confluence`](Algebra.prove_confluence.md) — a proof of confluence for all labels of the indexed families: {proved, method, reason}.
 - [`Algebra.rules`](Algebra.rules.md) — the word rules as (left-hand word as a list of generators, right-hand side).
 - [`AlgebraicFunction`](AlgebraicFunction.md) — the deg f values at {parameter: number}: exact expressions or AlgebraicNumber.
 - [`AlgebraicNumber`](AlgebraicNumber.md) — a certified ball for the value.

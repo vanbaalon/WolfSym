@@ -51,7 +51,8 @@ Ore generators (shift and differential operators), confluence checks and bounded
 
 - [`commutator`](commutator.md) — the commutator a·b − b·a of two algebra elements, in normal form.
 - [`anticommutator`](anticommutator.md) — the anticommutator a·b + b·a of two algebra elements, in normal form.
-- [`Algebra.check_confluence`](Algebra.check_confluence.md) — reduces every critical overlap two ways and reports whether normal forms are unique: {confluent, checked, failures, complete, added}.
+- [`Algebra.check_confluence`](Algebra.check_confluence.md) — reduces every critical overlap two ways and reports whether normal forms are unique: {confluent, checked, failures, complete, added, proved, proof}.
+- [`Algebra.prove_confluence`](Algebra.prove_confluence.md) — a proof of confluence for all labels of the indexed families: {proved, method, reason}.
 - [`Algebra.rules`](Algebra.rules.md) — the word rules as (left-hand word as a list of generators, right-hand side).
 
 ## Tutorial
