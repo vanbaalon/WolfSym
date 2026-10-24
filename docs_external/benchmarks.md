@@ -160,6 +160,40 @@ A dash means the system has no equivalent operation.
 
 Median speedup over Mathematica, 40 tasks: 12.6x (superseded by the fair harness above).
 
+## Gröbner bases and polynomial systems
+
+`tests/benchmarks/groebner_bench.py` times reduced degrevlex Gröbner bases and `solve` on the standard
+families (cyclic-n, katsura-n, eco-n, noon-n), each task in a fresh process, against msolve 0.10.1 and
+Singular 4.4.1 on this machine (Apple M5 Max). Every engine reproduces the same basis size; `solve` reports
+the same numbers of solutions and real solutions as msolve. WolfSymb uses 8 threads, msolve one
+(`-t 1`), Singular one (`modStd` uses several processes).
+
+| System | WolfSymb over Q | Mathematica 15 | Singular `std` | Singular `modStd` | WolfSymb mod 65521 | msolve mod 65521 | Singular mod 65521 | WolfSymb `solve` + real roots | msolve real solving |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| cyclic-6 | 0.006 s | 0.091 s | 0.023 s | 0.127 s | 0.002 s | 0.010 s | 0.004 s | 0.042 s (156; 24 real) | 0.127 s |
+| cyclic-7 | 0.154 s | > 120 s | > 600 s | 9.11 s | 0.048 s | 0.081 s | 0.781 s | 4.67 s (924; 56 real) | 32.1 s |
+| katsura-8 | 0.083 s | 7.86 s | 5.37 s | 8.00 s | 0.028 s | 0.043 s | 0.575 s | 0.449 s (256; 84 real) | 0.789 s |
+| katsura-9 | 0.408 s | 71.3 s | 52.6 s | 102 s | 0.113 s | 0.213 s | 5.11 s | 3.85 s (512; 120 real) | 7.07 s |
+| katsura-10 | 2.54 s | > 120 s | — | 577 s | 0.638 s | 1.63 s | 25.8 s | 27.3 s (1024; 216 real) | 97.7 s |
+| eco-10 | 0.103 s | 13.7 s | 9.86 s | 6.16 s | 0.041 s | 0.098 s | 1.28 s | 0.154 s (256; 16 real) | 1.08 s |
+| noon-6 | 0.038 s | 0.286 s | 0.027 s | 0.341 s | 0.016 s | 0.029 s | 0.019 s | 10.3 s (717; 13 real) | 14.8 s |
+| noon-7 | 0.230 s | 3.86 s | 0.292 s | 2.36 s | 0.101 s | 0.105 s | 0.177 s | 557 s (2173; 15 real) | > 600 s |
+
+- **Over Q**, WolfSymb's F4 is 9–250× faster than Singular's `modStd` (katsura-10: 2.5 s against 577 s). On the
+  noon systems Singular's `std` is about as fast (noon-6: 0.027 s against 0.038 s).
+  msolve does not compute bases over Q; the msolve paper reports its basis over Q at 3–4× a single prime,
+  which here is about 6 s for katsura-10 on one thread.
+- **Modulo a prime**, WolfSymb on 8 threads is ahead of msolve on one thread (katsura-10: 0.64 s against
+  1.63 s); per core msolve is still faster.
+- **Solving**: WolfSymb's `solve` (rational univariate representation, exact) plus certified real roots is
+  faster than msolve's real solving on every system here, 1.4–7× (cyclic-7: 4.7 s against 32 s).
+- Mathematica 15's `GroebnerBasis` (degrevlex, 120 s limit) is 7–175× slower than WolfSymb over Q where it
+  finishes (katsura-9: 71 s against 0.41 s) and does not finish cyclic-7 or katsura-10.
+- msolve's input parser silently misreads parentheses and repeated factors (`x*x`); the driver therefore feeds
+  it expanded input. An earlier run with unexpanded input timed different systems.
+- Reproduce: `python -m tests.benchmarks.groebner_bench wolfsymb | singular | msolve`, then `report`;
+  `python -m tests.benchmarks.groebner_bench wl` writes the Mathematica program, `load-wl` stores its results.
+
 ## Harmonic polylogarithms: WolfSymb against HPL 2.0
 
 D. Maître's HPL 2.0 package, the version used in the QSC projects, with its MZV tables through weight 8, ran in Mathematica 15. WolfSymb used `wolfsymb.polylog`, which gives certified balls.
