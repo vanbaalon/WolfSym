@@ -22,8 +22,17 @@ _TO_SYMPY = {
     "exp": "exp", "log": "log", "sin": "sin", "cos": "cos", "tan": "tan", "sinh": "sinh", "cosh": "cosh",
     "tanh": "tanh", "asin": "asin", "acos": "acos", "atan": "atan", "asinh": "asinh", "acosh": "acosh",
     "atanh": "atanh", "Gamma": "gamma", "zeta": "zeta", "polygamma": "polygamma", "stieltjesGamma": "stieltjes",
+    # complex parts, real helpers and special functions (same conventions in SymPy)
+    "re": "re", "im": "im", "conjugate": "conjugate", "abs": "Abs", "arg": "arg", "atan2": "atan2",
+    "floor": "floor", "ceil": "ceiling", "sign": "sign", "erf": "erf", "erfc": "erfc",
+    "besselJ": "besselj", "besselY": "bessely", "besselI": "besseli", "besselK": "besselk",
+    "airyAi": "airyai", "airyBi": "airybi", "airyAiPrime": "airyaiprime", "airyBiPrime": "airybiprime",
+    "ellipticK": "elliptic_k", "ellipticE": "elliptic_e", "expIntegralEi": "Ei", "expIntegralE": "expint",
 }
 _FROM_SYMPY = {v: k for k, v in _TO_SYMPY.items()}
+# round (ties to even), truncate and fractionalPart (x - truncate x) have no SymPy function with the same
+# convention: they travel as undefined functions of those names.
+_RELATIONS = {"lt": "StrictLessThan", "le": "LessThan", "eq": "Equality", "ne": "Unequality"}
 
 
 def to_sympy(e: Expr):
@@ -68,8 +77,18 @@ def to_sympy(e: Expr):
                 r = sp.Subs(sp.Derivative(base, *spec), dummies, args)
                 if all(a.is_Symbol for a in args) and len(set(args)) == len(args):
                     r = r.doit()
-            elif h.is_builtin:
+            elif h.is_builtin and h.name in _RELATIONS:
+                r = getattr(sp, _RELATIONS[h.name])(*args, evaluate=False)
+            elif h.is_builtin and h.name in ("true", "false", "not", "unitStep"):
+                r = {"true": lambda: sp.true, "false": lambda: sp.false, "not": lambda: sp.Not(*args),
+                     "unitStep": lambda: sp.Heaviside(args[0], 1)}[h.name]()
+            elif h.is_builtin and h.name in _TO_SYMPY:
                 r = getattr(sp, _TO_SYMPY[h.name])(*args)
+            elif h.name in ("and", "or", "min", "max"):
+                r = {"and": sp.And, "or": sp.Or, "min": sp.Min, "max": sp.Max}[h.name](*args)
+            elif h.name == "piecewise":
+                pairs = [(args[i], args[i + 1]) for i in range(0, len(args) - 1, 2)]
+                r = sp.Piecewise(*pairs, (args[-1], True))
             elif h.name == "ncmul":
                 r = sp.Mul(*[sp.Symbol(str(a), commutative=False) for a in args])
             else:
@@ -123,6 +142,28 @@ def from_sympy(s, context=None) -> Expr:
         if isinstance(t, sp.core.function.AppliedUndef):
             f = api.function(t.func.__name__, len(t.args), context)
             return f(*[conv(a) for a in t.args])
+        if t is sp.true or t is sp.false:
+            return api.true if t is sp.true else api.false
+        if isinstance(t, sp.Piecewise):
+            pairs, default = [], api.number(0, context)
+            for v, c in t.args:
+                if c is sp.true:
+                    default = conv(v)
+                    break
+                pairs.append((conv(v), conv(c)))
+            return api.piecewise(pairs, default=default)
+        if isinstance(t, (sp.And, sp.Or)):
+            return (api.and_ if isinstance(t, sp.And) else api.or_)(*[conv(a) for a in t.args])
+        if isinstance(t, sp.Not):
+            return api.not_(conv(t.args[0]))
+        if isinstance(t, (sp.Min, sp.Max)):
+            return (api.minimum if isinstance(t, sp.Min) else api.maximum)(*[conv(a) for a in t.args])
+        if isinstance(t, sp.Heaviside) and (len(t.args) == 1 or t.args[1] == 1):
+            return api.unitStep(conv(t.args[0]))
+        rel = {sp.StrictLessThan: api.lt, sp.LessThan: api.le, sp.StrictGreaterThan: api.gt,
+               sp.GreaterThan: api.ge, sp.Equality: api.eq, sp.Unequality: api.ne}.get(type(t))
+        if rel is not None:
+            return rel(conv(t.lhs), conv(t.rhs))
         name = t.func.__name__
         if name in _FROM_SYMPY:
             # function() returns the built-in head for built-in names.

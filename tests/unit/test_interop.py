@@ -60,3 +60,19 @@ from tests.property.strategies import expressions  # noqa: E402
 @settings(max_examples=150, deadline=None)
 def test_sympy_roundtrip_random(e):
     roundtrip(e)
+
+
+def test_sympy_bridge_covers_the_typed_functions():
+    import sympy as sp
+    import wolfsymb as w
+    x, y, z = w.symbols("x y z")
+    exprs = [w.besselJ(0, x) + w.erf(y) + w.airyAi(x), w.floor(x) + w.ceil(y) + w.sign(x) + w.unitStep(x),
+             w.piecewise([(1, w.lt(x, 0)), (x ** 2, w.le(x, 1))], default=w.log(x)), w.and_(w.lt(x, 1), w.ne(y, 2)),
+             w.re(z) + w.abs(z) + w.arg(z) + w.atan2(y, x) + w.conjugate(z), w.minimum(x, y, 2) + w.maximum(x, 3),
+             w.ellipticK(x) + w.ellipticE(x) + w.expIntegralEi(x) + w.expIntegralE(2, x) + w.besselK(y, x),
+             w.round(x) + w.truncate(x)]
+    for e in exprs:
+        assert w.from_sympy(w.to_sympy(e)) == e
+    assert isinstance(w.to_sympy(w.unitStep(x)), sp.Heaviside) and w.to_sympy(w.unitStep(x)).args[1] == 1
+    v = w.besselJ(0, w.rational(1, 2)) + w.ellipticK(w.rational(1, 3))
+    assert abs(float(sp.N(w.to_sympy(v), 20)) - float(w.evaluate(v, backend="arb").real)) < 1e-15
