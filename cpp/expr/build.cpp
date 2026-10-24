@@ -664,6 +664,94 @@ std::optional<Expr> fold_projection(const Head* head, const Expr& x, Context* ct
     return std::nullopt;
 }
 
+// ---------------------------------------------------------------- predicates and piecewise (GFX-CORE-002)
+
+Expr bool_value(Context* ctx, bool v) { return raw_call(ctx, ctx->builtin(v ? Builtin::True : Builtin::False), {}); }
+
+bool is_bool(const Expr& e, bool v) {
+    return e.kind() == Kind::Call && as<CallNode>(e).head->builtin == (v ? Builtin::True : Builtin::False);
+}
+
+std::optional<Expr> fold_predicate(const Head* head, const std::vector<Expr>& args, Context* ctx) {
+    switch (head->builtin) {
+        case Builtin::True: case Builtin::False: return std::nullopt;
+        case Builtin::Not: {
+            const Expr& c = args[0];
+            if (is_bool(c, true)) return bool_value(ctx, false);
+            if (is_bool(c, false)) return bool_value(ctx, true);
+            if (c.kind() == Kind::Call && as<CallNode>(c).head->builtin == Builtin::Not) return as<CallNode>(c).args[0];
+            return std::nullopt;
+        }
+        case Builtin::Lt: case Builtin::Le: {
+            const Expr& a = args[0];
+            const Expr& b = args[1];
+            if (is_number(a) && is_number(b)) {
+                if (!num_of(a).is_real() || !num_of(b).is_real())
+                    throw UnsupportedDomainError("'" + head->name + "' orders real values; a non-real number was given");
+                int c = num_of(a).compare(num_of(b));
+                return bool_value(ctx, head->builtin == Builtin::Lt ? c < 0 : c <= 0);
+            }
+            if (a == b) return bool_value(ctx, head->builtin == Builtin::Le);
+            return std::nullopt;
+        }
+        case Builtin::Eq: case Builtin::Ne: {
+            const Expr& a = args[0];
+            const Expr& b = args[1];
+            bool eq = head->builtin == Builtin::Eq;
+            if (a == b) return bool_value(ctx, eq);
+            if (is_number(a) && is_number(b)) return bool_value(ctx, eq ? num_of(a) == num_of(b) : num_of(a) != num_of(b));
+            if (compare(a, b) > 0) return raw_call(ctx, head, {b, a});  // symmetric: canonical argument order
+            return std::nullopt;
+        }
+        default: return std::nullopt;
+    }
+}
+
+// and/or: flattened, identity elements dropped, absorbing elements decide, duplicates removed,
+// canonical order; no argument gives the identity, one argument itself.
+Expr logic_call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
+    bool is_and = head->special == Special::And;
+    std::vector<Expr> flat;
+    ExprSet seen;
+    std::vector<Expr> stack(args.rbegin(), args.rend());
+    while (!stack.empty()) {
+        Expr a = stack.back();
+        stack.pop_back();
+        if (a.kind() == Kind::Call && as<CallNode>(a).head == head) {
+            auto& inner = as<CallNode>(a).args;
+            for (auto it = inner.rbegin(); it != inner.rend(); ++it) stack.push_back(*it);
+            continue;
+        }
+        if (is_bool(a, is_and)) continue;                        // and(true, c) = c
+        if (is_bool(a, !is_and)) return bool_value(ctx, !is_and);  // and(false, c) = false
+        if (seen.insert(a).second) flat.push_back(a);
+    }
+    if (flat.empty()) return bool_value(ctx, is_and);
+    if (flat.size() == 1) return flat[0];
+    std::sort(flat.begin(), flat.end(), [](const Expr& x, const Expr& y) { return compare(x, y) < 0; });
+    return raw_call(ctx, head, flat);
+}
+
+// piecewise(v1, c1, ..., vk, ck, default): branches whose condition is false are dropped; a true
+// condition ends the list (later branches cannot be reached); no branch left gives the default.
+Expr piecewise_call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
+    if (args.size() % 2 == 0)
+        throw ArityError("piecewise takes value, condition pairs and a default: piecewise(v1, c1, ..., default)");
+    std::vector<Expr> out;
+    Expr deflt = args.back();
+    for (size_t i = 0; i + 1 < args.size(); i += 2) {
+        const Expr& v = args[i];
+        const Expr& c = args[i + 1];
+        if (is_bool(c, false)) continue;
+        if (is_bool(c, true)) { deflt = v; break; }
+        out.push_back(v);
+        out.push_back(c);
+    }
+    if (out.empty()) return deflt;
+    out.push_back(deflt);
+    return raw_call(ctx, head, out);
+}
+
 }  // namespace
 
 Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
@@ -672,6 +760,11 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
                          std::to_string(args.size()));
     for (auto& a : args)
         if (a.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use wolfsymb.import_");
+    if (head->special == Special::And || head->special == Special::Or) return logic_call(head, args, ctx);
+    if (head->special == Special::Piecewise) {
+        if (args.empty()) throw ArityError("piecewise needs at least a default value");
+        return piecewise_call(head, args, ctx);
+    }
     if (head->arity < 0 && head->special != Special::NCMul) {
         // eta, mzv, hpl, mpl: the L0 rules of their modules (expr/traits.hpp).
         if (args.empty()) throw ArityError("'" + head->name + "' needs at least one argument");
@@ -714,6 +807,10 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
     switch (head->builtin) {
         case Builtin::Re: case Builtin::Im: case Builtin::Conjugate: case Builtin::Abs: case Builtin::Arg:
             if (auto r = fold_projection(head, args[0], ctx)) return *r;
+            return raw_call(ctx, head, args);
+        case Builtin::Lt: case Builtin::Le: case Builtin::Eq: case Builtin::Ne: case Builtin::Not:
+        case Builtin::True: case Builtin::False:
+            if (auto r = fold_predicate(head, args, ctx)) return *r;
             return raw_call(ctx, head, args);
         default: break;
     }

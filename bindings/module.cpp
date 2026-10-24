@@ -468,6 +468,8 @@ NB_MODULE(_core, m) {
     m.def("is_rational_zero", &is_rational_zero, Release());
     m.def("is_rational_in_symbols", &is_rational_in_symbols);
     m.def("depends_on", &depends_on);
+    m.def("truth_arb", [](const Expr& e, long digits) { return truth_arb(e, digits); }, nb::arg("expr"),
+          nb::arg("digits") = 30, Release());
     m.def(
         "evaluate_arb",
         [](const Expr& e, long digits) {

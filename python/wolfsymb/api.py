@@ -276,6 +276,99 @@ def atan2(y, x):
     return _core.builtin_function("atan2", y.context)(y, x)
 
 
+# Predicates and piecewise (GFX-CORE-002). Constructors, not Python operators: == on expressions stays
+# structural equality, and bool() of an undecided predicate is never taken silently.
+def _binary_builtin(name: str, swap: bool = False):
+    def f(a, b):
+        a = _as_expr(a) if isinstance(a, Expr) or not isinstance(b, Expr) else _as_expr(a, b.context)
+        b = _as_expr(b, a.context)
+        if swap:
+            a, b = b, a
+        return _core.builtin_function(name, a.context)(a, b)
+    return f
+
+
+lt = _binary_builtin("lt")
+le = _binary_builtin("le")
+gt = _binary_builtin("lt", swap=True)    # a > b is lt(b, a)
+ge = _binary_builtin("le", swap=True)    # a >= b is le(b, a)
+eq = _binary_builtin("eq")
+ne = _binary_builtin("ne")
+lt.__doc__ = "a < b for real values (ordering a non-real value is an error)."
+le.__doc__ = "a <= b for real values."
+gt.__doc__ = "a > b, stored as lt(b, a)."
+ge.__doc__ = "a >= b, stored as le(b, a)."
+eq.__doc__ = "The predicate a = b (structural equality of expressions is ==)."
+ne.__doc__ = "The predicate a != b."
+
+
+def not_(c):
+    """Logical negation of a predicate."""
+    c = _as_expr(c)
+    return _core.builtin_function("not", c.context)(c)
+
+
+def _logic(name: str, conditions):
+    conditions = [_as_expr(c) for c in conditions]
+    ctx = conditions[0].context if conditions else None
+    return _core.function(name, -1, _ctx(ctx))(*conditions)
+
+
+def and_(*conditions):
+    """Conjunction (flattened, sorted, true dropped; no condition gives true)."""
+    return _logic("and", conditions)
+
+
+def or_(*conditions):
+    """Disjunction (flattened, sorted, false dropped; no condition gives false)."""
+    return _logic("or", conditions)
+
+
+def piecewise(pairs, default=0):
+    """piecewise([(value, condition), ...], default): the first branch whose condition holds, else the
+    default (0 when not given, as Mathematica's Piecewise). Only the chosen branch is evaluated."""
+    pairs = list(pairs)
+    exprs = []
+    for v, c in pairs:
+        exprs += [v, c]
+    exprs.append(default)
+    ctx = next((e.context for e in exprs if isinstance(e, Expr)), None)
+    return _core.function("piecewise", -1, _ctx(ctx))(*[_as_expr(e, ctx) for e in exprs])
+
+
+true = _core.builtin_function("true", None)()
+false = _core.builtin_function("false", None)()
+
+
+def truth(predicate, substitutions: Mapping | None = None, digits: int = 30):
+    """True, False or Unknown: the value of a predicate after substituting. Exact first (the
+    constructors fold numbers), then certified ball arithmetic; equality of distinct exact constants
+    by the exact zero test; symbols left over, values on a boundary or undecidable equality give
+    Unknown. Ordering a non-real value raises."""
+    e = _as_expr(predicate)
+    if substitutions:
+        e = substitute(e, substitutions)
+    if e == true or e == _core.builtin_function("true", e.context)():
+        return True
+    if e == false or e == _core.builtin_function("false", e.context)():
+        return False
+    if _core.free_symbols(e):
+        return Unknown
+    t = _core.truth_arb(e, digits)
+    if t >= 0:
+        return bool(t)
+    if e.kind == "call" and e.name in ("eq", "ne") and len(e.args) == 2:
+        d = e.args[0] - e.args[1]
+        z = _core.constant_is_zero(d)
+        if z is None:
+            from .calculus import zero_test   # radicals reduced modulo their relations (denesting)
+            ok, trust = zero_test(d)
+            z = True if (ok is True and trust == "canonical") else None
+        if z is not None:
+            return z if e.name == "eq" else not z
+    return Unknown
+
+
 def polygamma(n, x):
     x = _as_expr(x)
     return _core.builtin_function("polygamma", x.context)(_as_expr(n, x.context), x)

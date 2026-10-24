@@ -1064,6 +1064,7 @@ public:
     std::string print(const Ref& r) {
         switch (r->tag) {
             case Tag::Sym: {
+                if (r->text == "true" || r->text == "false") return "\\mathrm{" + r->text + "}";
                 auto it = greek().find(r->text);
                 if (it != greek().end()) return it->second;
                 return r->text.size() == 1 ? r->text : "\\mathrm{" + r->text + "}";
@@ -1128,6 +1129,23 @@ private:
             return (w ? paren(print(b)) : print(b)) + "^{" + print(a[1]) + "}";
         }
         if (n.text == "sqrt" && a.size() == 1) return "\\sqrt{" + print(a[0]) + "}";
+        if ((n.text == "<" || n.text == "<=" || n.text == "!=" || n.text == "eq" || n.text == "&&" || n.text == "||") &&
+            a.size() == 2) {
+            const char* op = n.text == "<" ? " < " : n.text == "<=" ? " \\le " : n.text == "!=" ? " \\ne "
+                             : n.text == "eq" ? " = " : n.text == "&&" ? " \\land " : " \\lor ";
+            bool logic = n.text == "&&" || n.text == "||";
+            auto side = [&](const Ref& x) {
+                bool wrap = logic && (x->is("&&") || x->is("||")) && !x->is(n.text.c_str());
+                return wrap ? paren(print(x)) : print(x);
+            };
+            return side(a[0]) + op + side(a[1]);
+        }
+        if (n.text == "not" && a.size() == 1) return "\\lnot " + paren(print(a[0]));
+        if (n.text == "piecewise" && !a.empty()) {
+            std::string s = "\\begin{cases} ";
+            for (size_t i = 0; i + 1 < a.size(); i += 2) s += print(a[i]) + " & " + print(a[i + 1]) + " \\\\ ";
+            return s + print(a.back()) + " & \\text{otherwise} \\end{cases}";
+        }
         if (n.text == "re" && a.size() == 1) return "\\operatorname{Re}" + paren(print(a[0]));
         if (n.text == "im" && a.size() == 1) return "\\operatorname{Im}" + paren(print(a[0]));
         if (n.text == "conjugate" && a.size() == 1) return "\\overline{" + print(a[0]) + "}";

@@ -66,6 +66,15 @@ and numerical evaluation in certified ball arithmetic (Arb).
 - [`arg`](arg.md) — the principal argument of z, in (−π, π].
 - [`atan2`](atan2.md) — the angle of the point (x, y) in (−π, π], for real x, y; y first, as C's atan2.
 
+## Predicates and piecewise
+
+- [`lt`](lt.md) — a < b for real values.
+- [`eq`](eq.md) — the predicate a = b.
+- [`and_`](and_.md) — conjunction.
+- [`not_`](not_.md) — negation of a predicate.
+- [`piecewise`](piecewise.md) — the first value whose condition holds, else the default.
+- [`truth`](truth.md) — True, False or Unknown.
+
 ## Numerical evaluation
 
 - [`evaluate`](evaluate.md) — substitutes exact values (backend "exact", the default) and returns an expression.

@@ -78,6 +78,83 @@ public:
         return inv ? emit("(1.0 / " + result + ")") : result;
     }
 
+    // Predicates are doubles 1.0 / 0.0, NAN when undecided (a NAN operand, a non-real value in
+    // complex code); piecewise and and/or/not evaluate their parts lazily in nested blocks.
+    static bool is_logic(const Expr& n) {
+        if (n.kind() != Kind::Call) return false;
+        const Head* h = as<CallNode>(n).head;
+        return h->special == Special::Piecewise || h->special == Special::And || h->special == Special::Or ||
+               (!h->is_derivative() && h->builtin == Builtin::Not);
+    }
+
+    static std::vector<Expr> lazy_postorder(const Expr& root) {
+        std::vector<Expr> out;
+        ExprSet seen;
+        std::vector<std::pair<Expr, bool>> stack{{root, false}};
+        while (!stack.empty()) {
+            auto [n, expanded] = stack.back();
+            stack.pop_back();
+            if (expanded) { out.push_back(n); continue; }
+            if (!seen.insert(n).second) continue;
+            stack.push_back({n, true});
+            if (is_logic(n)) continue;
+            std::vector<Expr> kids = children(n);
+            for (auto it = kids.rbegin(); it != kids.rend(); ++it) stack.push_back({*it, false});
+        }
+        return out;
+    }
+
+    void define_all(const Expr& e) {
+        for (const Expr& n : lazy_postorder(e)) define(n);
+    }
+
+    std::string emit_double(const std::string& rhs) {
+        std::string name = "t" + std::to_string(counter_++);
+        body_ << "        const double " << name << " = " << rhs << ";\n";
+        ++ops_;
+        return name;
+    }
+
+    std::string fresh_var(const char* type, const std::string& init) {
+        std::string name = "t" + std::to_string(counter_++);
+        body_ << "        " << type << " " << name << " = " << init << ";\n";
+        return name;
+    }
+
+    // target = value of e, computed inside a block (its temporaries are local to it).
+    void assign_in_block(const std::string& target, const Expr& e) {
+        auto saved = temp_;
+        body_ << "        {\n";
+        define_all(e);
+        body_ << "        " << target << " = " << ref(e) << ";\n        }\n";
+        temp_ = saved;
+    }
+
+    void emit_piecewise(const std::string& target, const std::vector<Expr>& a, size_t i) {
+        auto saved = temp_;
+        body_ << "        {\n";
+        define_all(a[i + 1]);
+        std::string c = ref(a[i + 1]);
+        body_ << "        if (isnan(" << c << ")) " << target << " = NAN;\n        else if (" << c << " != 0)\n";
+        assign_in_block(target, a[i]);
+        body_ << "        else\n";
+        if (i + 3 < a.size()) emit_piecewise(target, a, i + 2);
+        else assign_in_block(target, a.back());
+        body_ << "        }\n";
+        temp_ = saved;
+    }
+
+    std::string compare_code(Builtin b, const std::string& x, const std::string& y) {
+        const char* op = b == Builtin::Lt ? "<" : b == Builtin::Le ? "<=" : b == Builtin::Eq ? "==" : "!=";
+        if (!opt_.complex)
+            return "((isnan(" + x + ") || isnan(" + y + ")) ? NAN : ((" + x + ") " + op + " (" + y + ") ? 1.0 : 0.0))";
+        if (b == Builtin::Eq || b == Builtin::Ne)
+            return "((isnan(creal(" + x + ")) || isnan(cimag(" + x + ")) || isnan(creal(" + y + ")) || isnan(cimag(" + y +
+                   "))) ? NAN : ((" + x + ") " + op + " (" + y + ") ? 1.0 : 0.0))";
+        return "((cimag(" + x + ") != 0 || cimag(" + y + ") != 0 || isnan(creal(" + x + ")) || isnan(creal(" + y +
+               "))) ? NAN : (creal(" + x + ") " + op + " creal(" + y + ") ? 1.0 : 0.0))";
+    }
+
     std::string emit(const std::string& rhs) {
         std::string name = "t" + std::to_string(counter_++);
         body_ << "        const " << T_ << " " << name << " = " << rhs << ";\n";
@@ -126,6 +203,42 @@ public:
             }
             case Kind::Call: {
                 auto& c = as<CallNode>(n);
+                if (c.head->special == Special::Piecewise) {
+                    v = fresh_var(T_.c_str(), opt_.complex ? "(double _Complex)NAN" : "NAN");
+                    emit_piecewise(v, c.args, 0);
+                    break;
+                }
+                if (c.head->special == Special::And || c.head->special == Special::Or) {
+                    bool is_and = c.head->special == Special::And;
+                    v = fresh_var("double", is_and ? "1.0" : "0.0");
+                    for (const Expr& part : c.args) {
+                        auto saved = temp_;
+                        body_ << "        if (" << v << (is_and ? " != 0.0" : " != 1.0") << ") {\n";
+                        define_all(part);
+                        std::string t = ref(part);
+                        body_ << "        if (" << t << (is_and ? " == 0.0) " : " == 1.0) ") << v << " = " << t
+                              << "; else if (isnan(" << t << ")) " << v << " = NAN;\n        }\n";
+                        temp_ = saved;
+                    }
+                    break;
+                }
+                if (!c.head->is_derivative()) {
+                    switch (c.head->builtin) {
+                        case Builtin::True: v = "1.0"; break;
+                        case Builtin::False: v = "0.0"; break;
+                        case Builtin::Not: {
+                            define_all(c.args[0]);
+                            std::string t = ref(c.args[0]);
+                            v = emit_double("(isnan(" + t + ") ? NAN : (" + t + " != 0 ? 0.0 : 1.0))");
+                            break;
+                        }
+                        case Builtin::Lt: case Builtin::Le: case Builtin::Eq: case Builtin::Ne:
+                            v = emit_double(compare_code(c.head->builtin, ref(c.args[0]), ref(c.args[1])));
+                            break;
+                        default: break;
+                    }
+                    if (!v.empty()) break;
+                }
                 if (c.head->is_derivative() || c.head->builtin == Builtin::None)
                     throw UnsupportedDomainError("codegen: no numerical code for '" + c.head->name + "'");
                 std::string a = ref(c.args[0]);
@@ -191,7 +304,7 @@ public:
         ExprSet done;
         std::vector<Expr> order;
         for (const Expr& o : outputs)
-            for (const Expr& n : postorder(o))
+            for (const Expr& n : lazy_postorder(o))
                 if (done.insert(n).second) order.push_back(n);
         for (const Expr& n : order) {
             check_deadline();

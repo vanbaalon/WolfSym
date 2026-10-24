@@ -86,6 +86,10 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::Arg, "arg", "Arg", 1},
     // atan2(y, x): y first (as C); Mathematica's ArcTan[x, y] takes x first (the I/O layer swaps).
     {Builtin::ATan2, "atan2", "ArcTan", 2},
+    {Builtin::Lt, "lt", "Less", 2},        {Builtin::Le, "le", "LessEqual", 2},
+    {Builtin::Eq, "eq", "Equal", 2},       {Builtin::Ne, "ne", "Unequal", 2},
+    {Builtin::Not, "not", "Not", 1},
+    {Builtin::True, "true", "True", 0},    {Builtin::False, "false", "False", 0},
 };
 const BuiltinInfo* info(Builtin b) {
     for (const auto& i : kBuiltins)
@@ -323,6 +327,9 @@ Special special_from_name(const std::string& name) {
     if (name == "mzv") return Special::MZV;
     if (name == "hpl") return Special::HPL;
     if (name == "mpl") return Special::MPL;
+    if (name == "and") return Special::And;
+    if (name == "or") return Special::Or;
+    if (name == "piecewise") return Special::Piecewise;
     return Special::None;
 }
 

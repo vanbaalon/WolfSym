@@ -36,6 +36,9 @@ void evaluate_acb_at(const Expr& e, acb_t out, slong prec);
 // The printed form of a ball; ball_accurate: `want` bits of relative accuracy,
 // or a ball around zero of radius below 2^-want.
 BallResult ball_result(const acb_t z, long digits);
+// Truth of a closed predicate (lt, le, eq, ne, not, and, or, true, false) by certified balls: 1 true,
+// 0 false, -1 not decided up to about 32 times `digits` digits (equal values, or a value on a boundary).
+int truth_arb(const Expr& e, long digits);
 bool ball_accurate(const acb_t z, slong want);
 
 }  // namespace wolfsymb

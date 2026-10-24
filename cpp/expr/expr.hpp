@@ -96,11 +96,14 @@ enum class Builtin : uint8_t {
     // Complex projections, modulus and phase (GFX-CORE-001): not holomorphic; derivatives need a
     // real variable. arg is principal, in (-pi, pi]; arg(0) and atan2(0, 0) are undefined.
     Re, Im, Conjugate, Abs, Arg, ATan2,
+    // Predicates (GFX-CORE-002): lt, le order real values (gt/ge are lt/le with the arguments
+    // swapped), eq/ne compare; not; the Boolean values true(), false() (nullary, printed true/false).
+    Lt, Le, Eq, Ne, Not, True, False,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their
 // rules (L0, derivatives) live in the domain modules and are found through expr/traits.hpp.
-enum class Special : uint8_t { None = 0, NCMul, Eta, MZV, HPL, MPL };
+enum class Special : uint8_t { None = 0, NCMul, Eta, MZV, HPL, MPL, And, Or, Piecewise };
 
 // A declared function head. Heads are declarations: owned by their context,
 // never freed, and identified by (name, arity) or by (base head, orders) for

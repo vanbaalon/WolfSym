@@ -955,6 +955,11 @@ class Interpreter:
                 if not ok:
                     return ok, d
             return True, None
+        if _is_predicate(v):
+            t = api.truth(v)
+            if t is True or t is False:
+                return t, None if t else f"{_show(v)} is false"
+            return False, f"{_show(v)} is not decided"
         if isinstance(v, Expr):
             return self.zero(v)
         raise ScriptError(f"check: cannot decide {_show(v)}")
@@ -1233,12 +1238,30 @@ def _sp_pipe(it, args, env, attrs):
     raise ScriptError("// needs a function on its right")
 
 
-def _sp_and(it, args, env, attrs):
-    return all(it.truth(it.eval(a, env))[0] for a in args)
+def _sp_logic(is_and):
+    """&& and ||: short-circuit on decided values; symbolic predicates combine into and(...)/or(...)."""
+    def f(it, args, env, attrs):
+        parts = []
+        for a in args:
+            v = it.eval(a, env)
+            if _is_predicate(v):
+                t = api.truth(v)
+                if t is True or t is False:
+                    v = t
+            if isinstance(v, bool) or not _is_predicate(v):
+                ok = v if isinstance(v, bool) else it.truth(v)[0]
+                if ok != is_and:
+                    return ok          # decided by this part
+                continue
+            parts.append(v)
+        if not parts:
+            return is_and
+        return (api.and_ if is_and else api.or_)(*parts)
+    return f
 
 
-def _sp_or(it, args, env, attrs):
-    return any(it.truth(it.eval(a, env))[0] for a in args)
+_sp_and = _sp_logic(True)
+_sp_or = _sp_logic(False)
 
 
 def _sp_subst(it, args, env, attrs):
@@ -1873,9 +1896,37 @@ def _sp_clear(it, args, env, attrs):
     return None
 
 
+_PREDICATE_HEADS = frozenset(("lt", "le", "eq", "ne", "not", "and", "or", "true", "false"))
+
+
+def _is_predicate(v) -> bool:
+    return isinstance(v, Expr) and v.kind == "call" and v.name in _PREDICATE_HEADS
+
+
+def _as_condition(v):
+    """A script truth value as a predicate expression (Python booleans become true/false)."""
+    if isinstance(v, bool):
+        return api.true if v else api.false
+    if _is_predicate(v):
+        return v
+    raise ScriptError(f"{_show(v)} is not a condition")
+
+
 def _sp_if(it, args, env, attrs):
+    """if(c, a, b): a or b by the truth of c; an undecided symbolic condition gives
+    piecewise(a, c, b) (Mathematica keeps If[c, a, b] unevaluated)."""
     cond = it.eval(args[0], env)
-    ok, _ = it.truth(cond)
+    if _is_predicate(cond):
+        t = api.truth(cond)
+        if t is not True and t is not False:
+            a = _num(it.eval(args[1], env))
+            b = _num(it.eval(args[2], env)) if len(args) > 2 else api.symbol("Null")
+            if isinstance(a, Expr) and isinstance(b, Expr):
+                return api.piecewise([(a, cond)], default=b)
+            raise ScriptError(f"if: the condition {_show(cond)} is not decided")
+        ok = t
+    else:
+        ok, _ = it.truth(cond)
     return it.eval(args[1], env) if ok else (it.eval(args[2], env) if len(args) > 2 else None)
 
 
@@ -1886,6 +1937,15 @@ def _compare(op):
             return not it.equal(a, b)[0]
         d = simplify_full(a - b)
         if not d.is_number():
+            if isinstance(a, Expr) and isinstance(b, Expr):
+                # decided by certified numerics when closed; otherwise the predicate itself (x > 0
+                # stays x > 0, for if(...) and piecewise)
+                pred = {"<": api.lt, ">": api.gt, "<=": api.le, ">=": api.ge}[op](a, b)
+                t = api.truth(pred)
+                if t is True or t is False:
+                    return t
+                if api.free_symbols(a) or api.free_symbols(b):
+                    return pred
             raise ScriptError(f"cannot compare {_show(a)} and {_show(b)}")
         v = float(api.evaluate(d, backend="arb", digits=20).real) if "I" not in str(d) else None
         if v is None:
@@ -2549,7 +2609,9 @@ LIBRARY = {
     "gcd": _int_fn(lambda *a: __import__("math").gcd(*a)), "lcm": _int_fn(lambda *a: __import__("math").lcm(*a)),
     "evenQ": lambda n: isinstance(n, Expr) and n.is_number() and _int(n) % 2 == 0,
     "oddQ": lambda n: isinstance(n, Expr) and n.is_number() and _int(n) % 2 == 1,
-    "max": _max, "min": _min, "not": lambda b: not _truthy(b),
+    "max": _max, "min": _min, "not": lambda b: api.not_(b) if _is_predicate(b) else not _truthy(b),
+    "piecewise": lambda pairs, default=0: api.piecewise([(_num(p[0]), _as_condition(p[1])) for p in _seq(pairs)],
+                                                       default=_num(default)),
     "abs": lambda x: _abs(x),
     "re": lambda x: _re_im_part(x, 0), "im": lambda x: _re_im_part(x, 1),
     "conjugate": lambda x: _conj(x),

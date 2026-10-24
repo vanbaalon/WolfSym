@@ -205,8 +205,38 @@ private:
         }
     }
 
+    static bool is_boolean(const Expr& n) {
+        if (n.kind() != Kind::Call) return false;
+        const Head* h = as<CallNode>(n).head;
+        if (h->is_derivative()) return false;
+        if (h->special == Special::And || h->special == Special::Or) return true;
+        switch (h->builtin) {
+            case Builtin::Lt: case Builtin::Le: case Builtin::Eq: case Builtin::Ne: case Builtin::Not:
+            case Builtin::True: case Builtin::False: return true;
+            default: return false;
+        }
+    }
+
     Expr step(const Expr& n) {
         if (n.kind() == Kind::Symbol) return n == x_ ? ctx_->one() : ctx_->zero();
+        // Predicates are only differentiated as conditions of piecewise, where they are kept; as a value
+        // (a step function) they have no derivative here.
+        if (is_boolean(n)) return ctx_->zero();
+        if (n.kind() == Kind::Call && as<CallNode>(n).head->special == Special::Piecewise) {
+            // piecewise(v1, c1, ..., d)' = piecewise(v1', c1, ..., d') (undefined on the boundaries)
+            auto& a = as<CallNode>(n).args;
+            std::vector<Expr> out;
+            for (size_t i = 0; i + 1 < a.size(); i += 2) {
+                out.push_back(memo_.at(a[i]));
+                out.push_back(a[i + 1]);
+            }
+            out.push_back(memo_.at(a.back()));
+            return call(as<CallNode>(n).head, out, ctx_);
+        }
+        for (const Expr& k : children(n))
+            if (is_boolean(k) && depends_on(k, x_))
+                throw UnsupportedDomainError("diff: a predicate depending on the variable is a step function "
+                                             "without a derivative here; write the expression with piecewise");
         if (!any_child_dep(n)) return ctx_->zero();
         switch (n.kind()) {
             case Kind::Add: {

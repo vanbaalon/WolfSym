@@ -63,7 +63,7 @@ _SAME = {
     "Factorial": "factorial", "Gamma": "gamma", "Zeta": "zeta", "PolyGamma": "polygamma",
     "Pochhammer": "pochhammer", "Sqrt": "sqrt", "Exp": "exp", "Log": "log", "Sin": "sin", "Cos": "cos",
     "Tan": "tan", "Sinh": "sinh", "Cosh": "cosh", "Tanh": "tanh", "ArcSin": "asin", "ArcCos": "acos",
-    "ArcSinh": "asinh", "ArcCosh": "acosh", "ArcTanh": "atanh", "Abs": "abs", "Re": "re", "Im": "im", "Conjugate": "conjugate", "Arg": "arg", "Max": "max",
+    "ArcSinh": "asinh", "ArcCosh": "acosh", "ArcTanh": "atanh", "Abs": "abs", "Re": "re", "Im": "im", "Conjugate": "conjugate", "Arg": "arg", "Piecewise": "piecewise", "Max": "max",
     "Min": "min", "Mod": "mod", "EvenQ": "evenQ", "OddQ": "oddQ", "N": "N", "Print": "show",
     "Chop": "chop", "Rationalize": "rationalize", "Count": "count", "MemberQ": "memberQ",
     "FreeQ": "freeQ", "DeleteDuplicates": "deleteDuplicates", "Union": "union", "Complement": "complement",
@@ -162,7 +162,9 @@ def _reserved():
     if not _RESERVED:
         from .script import BUILTINS, SPECIAL
         _RESERVED.append(set(BUILTINS) | set(SPECIAL) | {"eta", "mzv", "hpl", "mpl", "check", "lam", "binder",
-                                                          "meta", "cond", "at", "subst"})
+                                                          "meta", "cond", "at", "subst", "lt", "le", "eq", "ne",
+                                                          "and", "or", "true", "false", "re", "im", "arg",
+                                                          "atan2", "conjugate", "abs"})
     return _RESERVED[0]
 
 

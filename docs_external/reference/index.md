@@ -28,6 +28,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`Algebra.rules`](Algebra.rules.md) — the word rules as (left-hand word as a list of generators, right-hand side).
 - [`AlgebraicFunction`](AlgebraicFunction.md) — the deg f values at {parameter: number}: exact expressions or AlgebraicNumber.
 - [`AlgebraicNumber`](AlgebraicNumber.md) — a certified ball for the value.
+- [`and_`](and_.md) — conjunction.
 - [`anticommutator`](anticommutator.md) — the anticommutator a·b + b·a of two algebra elements, in normal form.
 - [`antisymmetric`](antisymmetric.md) — generators of total antisymmetry in the given slots (all n by default).
 - [`apart`](apart.md) — the partial-fraction decomposition of e in the variable v over Q; other symbols are coefficients.
@@ -77,6 +78,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`discriminant`](discriminant.md) — the discriminant of a polynomial with respect to x.
 - [`dsolve`](dsolve.md) — the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).
 - [`E`](E.md) — Euler's number e, represented as the call `exp(1)`.
+- [`eq`](eq.md) — the predicate a = b.
 - [`equivalent`](equivalent.md) — `True` if a = b is proved, `False` if refuted with a witness, `Unknown` otherwise.
 - [`errors`](errors.md) — the base class of every WolfSymb error; `.code` is a stable machine code.
 - [`eta`](eta.md) — the η-function η_{s1,…,sk}(u); a negative index is a twisted (alternating) slot.
@@ -146,6 +148,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`lie_algebra`](lie_algebra.md) — the universal enveloping algebra of a Lie algebra, with PBW normal ordering.
 - [`limit`](limit.md) — the two-sided limit of f as x → a.
 - [`log`](log.md) — the natural logarithm (principal branch, cut along (−∞, 0]).
+- [`lt`](lt.md) — a < b for real values.
 - [`measure`](measure.md) — a complexity measure of e: `"leaf_count"` (default), `"tree_size"`, `"dag_size"`, `"term_count"` or `"depth"`.
 - [`merge_terms`](merge_terms.md) — applies `op` to the sum of the chosen terms (indices into `e.args`) of a sum and rebuilds the sum.
 - [`Metric`](Metric.md) — a metric with components g (list of rows) in the coordinates coords.
@@ -156,12 +159,14 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`NCElement`](NCElement.md) — an element of a noncommutative algebra: a sum of coefficient × word, always in normal form.
 - [`NCElement.terms`](NCElement.terms.md) — the terms of e as a list of (word as a list of generators, coefficient), largest word first.
 - [`NCElement.to_expr`](NCElement.to_expr.md) — e as an expression: a sum of coefficient * ncmul(generators...).
+- [`not_`](not_.md) — negation of a predicate.
 - [`number`](number.md) — the exact integer `n`.
 - [`numerator`](numerator.md) — the numerator of the canonical rational form, with integer coefficients.
 - [`oo`](oo.md) — positive infinity, as a limit value and as an expansion point.
 - [`ParametricSolutions`](ParametricSolutions.md) — the generic solutions as dicts unknown → value (free unknowns map to themselves).
 - [`parse`](parse.md) — the expression written in `text` (FacetIR Surface by default).
 - [`pi`](pi.md) — the constant π.
+- [`piecewise`](piecewise.md) — the first value whose condition holds, else the default.
 - [`poly_info`](poly_info.md) — degree per variable, total degree, term count, coefficient height and content of a polynomial.
 - [`PolyElement`](PolyElement.md) — an element of a `PolynomialRing`: an expanded polynomial with ring-checked arithmetic.
 - [`PolyElement.degree`](PolyElement.degree.md) — the degree of p in the generator g (an element or a symbol); −1 for 0.
@@ -262,6 +267,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`trig_reduce`](trig_reduce.md) — products and powers of sin and cos written as sums of sin and cos of multiple angles.
 - [`trig_simplify`](trig_simplify.md) — the smallest of the expression, its expansion and its reduction; 0 for an identity.
 - [`trig_to_exp`](trig_to_exp.md) — sin, cos, tan, sinh, cosh and tanh written through exp.
+- [`truth`](truth.md) — True, False or Unknown.
 - [`Unknown`](Unknown.md) — the third truth value: the kernel could not decide.
 - [`virasoro_algebra`](virasoro_algebra.md) — the Virasoro algebra [L(m), L(n)] = (m − n) L(m + n) + c/12 (m³ − m) δ_{m+n,0}.
 - [`weyl_algebra`](weyl_algebra.md) — the oscillator (Weyl) algebra with [a, ad] = 1; normal ordering puts ad before a.

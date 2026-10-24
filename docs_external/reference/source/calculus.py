@@ -25,6 +25,7 @@ and numerical evaluation in certified ball arithmetic (Arb).
                                               "asin", "acos", "atan", "asinh", "acosh", "atanh", "gamma",
                                               "polygamma"]),
         ("Complex parts and phase", ["re", "im", "conjugate", "modulus", "arg", "atan2"]),
+        ("Predicates and piecewise", ["lt", "eq", "and_", "not_", "piecewise", "truth"]),
         ("Numerical evaluation", ["evaluate", "Ball"]),
     ],
     tutorial="""
@@ -621,6 +622,54 @@ ENTRIES += [
          "x = symbol('x', real=True)\ndiff(atan2(x**2, x), x)"],
         issues=["# atan2(0, 0) is undefined:", "atan2(0, 0)"],
         mma="ArcTan[x, y]"),
+]
+
+PRED_CODE = ("Evaluation: certified balls (`evaluate`, `truth`); a predicate used as a value is 1 or 0, an undecided one "
+             "raises `NumericalPrecisionError` after raising the precision. `codegen.compile`: 1.0 / 0.0, NAN when an operand is NAN "
+             "or (complex code) an ordered value is not real.")
+
+ENTRIES += [
+    fun("lt", [("lt(a, b)", "a < b for real values."), ("le(a, b)", "a ≤ b."),
+               ("gt(a, b)", "a > b, stored as lt(b, a)."), ("ge(a, b)", "a ≥ b, stored as le(b, a).")],
+        ["Typed predicates (not Python operators: `==` on expressions stays structural equality). L0: folded for numbers; "
+         "lt(a, a) = false, le(a, a) = true. Ordering a non-real number raises `UnsupportedDomainError`.",
+         "FacetIR text `a < b`, `a <= b`, `a > b`, `a >= b`; Mathematica `Less`, `LessEqual`, `Greater`, `GreaterEqual` "
+         "(a < b < c is read as (a < b) && (b < c)).", PRED_CODE],
+        ["lt(1, 2), gt(x, 0), ge(x, y)", "truth(lt(x**2 + y**2, 1), {x: Fraction(1, 2), y: Fraction(1, 2)})"],
+        issues=["# raises: no ordering of non-real values\nlt(1 + I, 2)"],
+        mma="Less[a, b]"),
+    fun("eq", [("eq(a, b)", "the predicate a = b."), ("ne(a, b)", "a ≠ b.")],
+        ["Symmetric: the arguments are stored in canonical order. L0: folded for numbers and identical arguments.",
+         "`truth` decides equality of closed values by certified balls when they separate, otherwise by the exact zero test "
+         "(radicals reduced modulo their relations); still undecided gives `Unknown`, never false.",
+         "Mathematica `Equal`, `Unequal`; FacetIR `eq(a, b)`, `a != b`.", PRED_CODE],
+        ["eq(y, x), ne(3, 3)", "truth(eq((sqrt(2) + 1)**2, 3 + 2*sqrt(2)))"],
+        mma="Equal[a, b]"),
+    fun("and_", [("and_(c1, c2, ...)", "conjunction."), ("or_(c1, c2, ...)", "disjunction.")],
+        ["Flattened, sorted, duplicates and identity elements removed, decided by an absorbing element; and_() = true, "
+         "or_() = false. Evaluation is Kleene's three-valued logic: one false part decides and_, otherwise an undecided part "
+         "leaves it undecided.", "FacetIR `a && b`, `a || b`; Mathematica `And`, `Or`.", PRED_CODE],
+        ["and_(lt(x, 1), true, gt(x, 0), lt(x, 1))", "or_(lt(x, 1), true), and_()"],
+        mma="And[a, b]"),
+    fun("not_", [("not_(c)", "negation of a predicate.")],
+        ["not_(not_(c)) = c; not_(true) = false. Mathematica `Not` (`!c`).", PRED_CODE],
+        ["not_(not_(lt(x, 1))), not_(true)"],
+        mma="Not[c]"),
+    fun("piecewise", [("piecewise([(v1, c1), ..., (vk, ck)], default=0)", "the first value whose condition holds, else the default.")],
+        ["L0: branches with a false condition are dropped; a true condition ends the list; no branch left gives the default.",
+         "Lazy: evaluation (Arb and generated C code) decides the conditions in order and evaluates only the chosen branch; "
+         "an undecided condition raises `NumericalPrecisionError` (Arb) or gives NAN (C).",
+         "Derivative: the piecewise of the derivatives (undefined on the boundaries). Mathematica `Piecewise[{{v, c}, ...}, d]` "
+         "(default 0 when omitted); LaTeX `cases`. Scripts: `if(c, a, b)` with an undecided c gives piecewise(a, c, b).",
+         PRED_CODE],
+        ["pw = piecewise([(0, le(x, 0))], default=log(x))\npw", "[substitute(pw, {x: v}) for v in (-1, 0, 2)]",
+         "diff(piecewise([(x**2, lt(x, 0))], default=sin(x)), x)", "to_mathematica(pw)"],
+        mma="Piecewise[{{v1, c1}, ...}, d]"),
+    fun("truth", [("truth(c, substitutions=None, digits=30)", "True, False or Unknown.")],
+        ["Exact first (the constructors fold numbers), then certified ball arithmetic, then (for equality) the exact zero "
+         "test. Free symbols left over, values on a boundary that balls cannot separate, or undecidable equality give "
+         "`Unknown`, whose `bool()` raises."],
+        ["truth(lt(pi, Fraction(22, 7)))", "truth(lt(x, 1)), truth(lt(x, 1), {x: 0})"]),
 ]
 
 ENTRIES += [

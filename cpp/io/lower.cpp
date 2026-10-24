@@ -57,8 +57,24 @@ private:
         auto& c = as<CallNode>(e);
         std::vector<F::Ref> args;
         for (auto& a : c.args) args.push_back(build(a));
-        if (!c.head->is_derivative())  // multiple zeta values print as zeta(s1, s2, ...); depth 1 stays mzv(s)
+        if (!c.head->is_derivative()) {
+            switch (c.head->builtin) {  // predicates print as operators; true/false as names
+                case Builtin::Lt: return F::compound("<", args);
+                case Builtin::Le: return F::compound("<=", args);
+                case Builtin::Ne: return F::compound("!=", args);
+                case Builtin::True: return F::sym("true");
+                case Builtin::False: return F::sym("false");
+                default: break;
+            }
+            if (c.head->special == Special::And || c.head->special == Special::Or) {
+                const char* op = c.head->special == Special::And ? "&&" : "||";
+                F::Ref r = args[0];
+                for (size_t i = 1; i < args.size(); ++i) r = F::compound(op, {r, args[i]});
+                return r;
+            }
+            // multiple zeta values print as zeta(s1, s2, ...); depth 1 stays mzv(s)
             return F::compound(c.head->special == Special::MZV && args.size() >= 2 ? "zeta" : c.head->name, args);
+        }
         // Derivative of a user function: diff sugar when the arguments are
         // distinct symbols, otherwise (fderiv f (seq orders...) args...).
         bool distinct_symbols = true;
@@ -224,8 +240,8 @@ const std::set<std::string>& unsupported_heads() {
     static const std::set<std::string> s = {
         "binder", "range", "approach", "lam", "int", "sum", "prod", "lim", "forall", "exists",
         "set", "seq", "setbuild", "dict", "pair", "at", "slice", "end", "idx", "up", "down",
-        "meta", "rule", "goal", "broadcast", "args", "subst", "@", "=", "!=", "<", ">", "<=",
-        ">=", "===", "~=", "~>", "=>", ":=", "->", "|>", "&&", "||", "params",
+        "meta", "rule", "goal", "broadcast", "args", "subst", "@", "=",
+        "===", "~=", "~>", "=>", ":=", "->", "|>", "params",
         // Operations: evaluated by a kernel entry point, never by parsing.
         "simplify", "expand", "factor", "solve", "together", "cancel", "apart", "series", "limit",
         "integrate", "collect", "evaluate", "N", "normal", "seriesCoefficient", "coeff", "O"};
@@ -272,6 +288,8 @@ private:
             }
         }
         if (name == "I") return imaginary_unit(ctx_);
+        if (name == "true" || name == "false")
+            return call(ctx_->builtin(name == "true" ? Builtin::True : Builtin::False), {}, ctx_);
         if (name == "pi") return constant(ctx_, ConstantId::Pi);
         if (name == "EulerGamma") return constant(ctx_, ConstantId::EulerGamma);
         if (name == "inf") throw UnsupportedInterchangeError("infinity (inf) is not supported by this WolfSymb version");
@@ -394,6 +412,16 @@ private:
             throw UnsupportedInterchangeError("// needs a function on its right");
         }
         if (h == "/") { arity(n, 2); return div(lower(n.args[0]), lower(n.args[1])); }
+        // predicates (GFX-CORE-002): a > b is lt(b, a), a >= b is le(b, a); == is eq
+        if (h == "<" || h == ">" || h == "<=" || h == ">=" || h == "!=" || h == "==") {
+            arity(n, 2);
+            Expr a = lower(n.args[0]), b = lower(n.args[1]);
+            Builtin k = (h == "<" || h == ">") ? Builtin::Lt : (h == "<=" || h == ">=") ? Builtin::Le
+                        : h == "!=" ? Builtin::Ne : Builtin::Eq;
+            bool swap = h == ">" || h == ">=";
+            return call(ctx_->builtin(k), swap ? std::vector<Expr>{b, a} : std::vector<Expr>{a, b}, ctx_);
+        }
+        if (h == "&&" || h == "||") return call(ctx_->function(h == "&&" ? "and" : "or", -1), lower_args(n), ctx_);
         if (h == "^") { arity(n, 2); return pow(lower(n.args[0]), lower(n.args[1])); }
         if (h == "sqrt") { arity(n, 1); return pow(lower(n.args[0]), ctx_->half()); }
         if (h == "rat") { arity(n, 2); return div(lower(n.args[0]), lower(n.args[1])); }
@@ -458,6 +486,9 @@ int mma_prec(const F::Ref& r) {
             if (r->text == "neg" || (r->text == "-" && r->args.size() == 1)) return 480;
             if (r->text == "ncmul" && r->args.size() >= 2) return 510;
             if (r->text == "^") return 590;
+            if (r->text == "||") return 215;
+            if (r->text == "&&") return 216;
+            if (r->text == "<" || r->text == "<=" || r->text == "!=" || r->text == "eq") return 290;
             return 1000;
         default: return 1000;
     }
@@ -492,6 +523,8 @@ const std::vector<std::pair<std::string, std::string>>& greek_names() {
 
 std::string mma_symbol(const std::string& s) {
     if (s == "pi") return "Pi";
+    if (s == "true") return "True";
+    if (s == "false") return "False";
     for (auto& [name, mma] : greek_names())
         if (name == s) return mma;
     return s;  // I, EulerGamma and user names are spelled the same
@@ -540,6 +573,16 @@ std::string mma_input(const F::Ref& r) {
         return mma_wrap(a[0], wb) + "^" + mma_wrap(a[1], we);
     }
     if (h == "sqrt") return "Sqrt[" + mma_args(a) + "]";
+    if ((h == "<" || h == "<=" || h == "!=" || h == "eq" || h == "&&" || h == "||") && a.size() == 2) {
+        const char* op = h == "<" ? " < " : h == "<=" ? " <= " : h == "!=" ? " != " : h == "eq" ? " == " : h == "&&" ? " && " : " || ";
+        return mma_wrap(a[0], mma_prec(a[0]) <= p) + op + mma_wrap(a[1], mma_prec(a[1]) <= p);
+    }
+    if (h == "not" && a.size() == 1) return "!" + mma_wrap(a[0], mma_prec(a[0]) < 1000);
+    if (h == "piecewise" && !a.empty()) {  // Piecewise[{{v1, c1}, ...}, default]
+        std::string s = "Piecewise[{";
+        for (size_t i = 0; i + 1 < a.size(); i += 2) s += std::string(i ? ", " : "") + "{" + mma_input(a[i]) + ", " + mma_input(a[i + 1]) + "}";
+        return s + "}, " + mma_input(a.back()) + "]";
+    }
     // atan2(y, x) is Mathematica's ArcTan[x, y] (x first)
     if (h == "atan2" && a.size() == 2) return "ArcTan[" + mma_input(a[1]) + ", " + mma_input(a[0]) + "]";
     if (h == "diff" && a.size() >= 2 && a[0]->is_compound()) {
@@ -740,12 +783,14 @@ private:
                 toks_.push_back({K::Str, in_.substr(s + 1, i - s - 2), s});
                 continue;
             }
-            if (in_.compare(i, 2, "->") == 0 || in_.compare(i, 2, "**") == 0 || in_.compare(i, 2, "==") == 0) {
+            if (in_.compare(i, 2, "->") == 0 || in_.compare(i, 2, "**") == 0 || in_.compare(i, 2, "==") == 0 ||
+                in_.compare(i, 2, "<=") == 0 || in_.compare(i, 2, ">=") == 0 || in_.compare(i, 2, "!=") == 0 ||
+                in_.compare(i, 2, "&&") == 0 || in_.compare(i, 2, "||") == 0) {
                 toks_.push_back({K::Op, in_.substr(i, 2), s});
                 i += 2;
                 continue;
             }
-            if (std::string("+-*/^()[],{}'").find(c) != std::string::npos) {
+            if (std::string("+-*/^()[],{}'<>!").find(c) != std::string::npos) {
                 toks_.push_back({K::Op, std::string(1, c), s});
                 ++i;
                 continue;
@@ -763,16 +808,41 @@ private:
 
     // a -> b (Rule), the lowest precedence in this subset
     F::Ref rule() {
-        F::Ref l = sum();
+        F::Ref l = disjunction();
         if (op("->")) {
             ++p_;
-            return F::compound("->", {l, sum()});
-        }
-        if (op("==")) {  // equations (used by algebra relations)
-            ++p_;
-            return F::compound("==", {l, sum()});
+            return F::compound("->", {l, disjunction()});
         }
         return l;
+    }
+
+    // a || b, a && b, !a, comparisons (Mathematica's precedences: Or < And < Not < Equal/Less)
+    F::Ref disjunction() {
+        F::Ref l = conjunction();
+        while (op("||")) { ++p_; l = F::compound("||", {l, conjunction()}); }
+        return l;
+    }
+    F::Ref conjunction() {
+        F::Ref l = negation();
+        while (op("&&")) { ++p_; l = F::compound("&&", {l, negation()}); }
+        return l;
+    }
+    F::Ref negation() {
+        if (op("!")) { ++p_; return F::compound("not", {negation()}); }
+        return comparison();
+    }
+    // a < b < c is (a < b) && (b < c); == stays an equation node (algebra relations read it)
+    F::Ref comparison() {
+        F::Ref l = sum();
+        F::Ref result;
+        while (op("<") || op(">") || op("<=") || op(">=") || op("!=") || op("==")) {
+            std::string o = toks_[p_++].s;
+            F::Ref r = sum();
+            F::Ref c = F::compound(o, {l, r});
+            result = result ? F::compound("&&", {result, c}) : c;
+            l = r;
+        }
+        return result ? result : l;
     }
 
     F::Ref sum() {
@@ -968,9 +1038,10 @@ private:
                     if (v->tag != F::Tag::Int) fail("Modulus -> p needs an integer p");
                     if (v->text != "0") needs.push_back(F::compound("modulus", {v}));
                 } else if (h == "Factor" && (name == "GaussianIntegers" || name == "Extension")) {
-                    bool on = name == "GaussianIntegers" ? v->tag == F::Tag::Sym && v->text == "True"
+                    // True/False are read as the Boolean names true/false
+                    bool on = name == "GaussianIntegers" ? v->tag == F::Tag::Sym && (v->text == "true" || v->text == "True")
                                                          : v->tag == F::Tag::Sym && v->text == "I";
-                    bool off = v->tag == F::Tag::Sym && (v->text == "False" || v->text == "None");
+                    bool off = v->tag == F::Tag::Sym && (v->text == "false" || v->text == "False" || v->text == "None");
                     if (!on && !off) fail(name + " supports only " + (name == "Extension" ? "I or None" : "True or False"));
                     if (on) needs.push_back(F::sym("gaussian"));
                 } else {
@@ -1013,6 +1084,29 @@ private:
         }
         if (h == "ArcCot") { need(1); return F::compound("atan", {F::compound("^", {a[0], F::integer("-1")})}); }
         if (h == "ArcTan" && a.size() == 2) return F::compound("atan2", {a[1], a[0]});  // ArcTan[x, y]
+        static const std::map<std::string, std::string> logic = {
+            {"Less", "<"}, {"LessEqual", "<="}, {"Greater", ">"}, {"GreaterEqual", ">="}, {"Equal", "=="},
+            {"Unequal", "!="}, {"And", "&&"}, {"Or", "||"}};
+        auto lg = logic.find(h);
+        if (lg != logic.end()) {
+            if (a.size() < 2) fail(h + " needs two arguments");
+            F::Ref r = F::compound(lg->second, {a[0], a[1]});
+            for (size_t i = 2; i < a.size(); ++i)   // Less[a, b, c] chains, And[a, b, c] nests
+                r = (h == "And" || h == "Or") ? F::compound(lg->second, {r, a[i]})
+                                              : F::compound("&&", {r, F::compound(lg->second, {a[i - 1], a[i]})});
+            return r;
+        }
+        if (h == "Piecewise") {  // Piecewise[{{v1, c1}, ...}, default]; the default is 0 when omitted
+            if (a.empty() || a.size() > 2 || !a[0]->is("seq")) fail("Piecewise[{{value, condition}, ...}, default]");
+            std::vector<F::Ref> out;
+            for (auto& pair : a[0]->args) {
+                if (!pair->is("seq") || pair->args.size() != 2) fail("Piecewise needs {value, condition} pairs");
+                out.push_back(pair->args[0]);
+                out.push_back(pair->args[1]);
+            }
+            out.push_back(a.size() == 2 ? a[1] : F::integer("0"));
+            return F::compound("piecewise", out);
+        }
         if (h == "Log" && a.size() == 2)
             return F::compound("/", {F::compound("log", {a[1]}), F::compound("log", {a[0]})});
         if (h == "PolyGamma" && a.size() == 1) return F::compound("polygamma", {F::integer("0"), a[0]});
@@ -1031,10 +1125,12 @@ private:
                 if (t.s == "E") return F::compound("exp", {F::integer("1")});
                 if (t.s == "Pi") return F::sym("pi");
                 if (t.s == "Infinity") return F::sym("inf");
+                if (t.s == "True") return F::sym("true");
+                if (t.s == "False") return F::sym("false");
                 return F::sym(t.s);
             case K::Op:
                 if (t.s == "(") {
-                    F::Ref r = sum();
+                    F::Ref r = rule();
                     if (!op(")")) fail("expected ')'");
                     ++p_;
                     return r;
@@ -1043,7 +1139,7 @@ private:
                     std::vector<F::Ref> items;
                     if (op("}")) { ++p_; return F::compound("seq", items); }
                     while (true) {
-                        items.push_back(sum());
+                        items.push_back(rule());
                         if (op(",")) { ++p_; continue; }
                         if (!op("}")) fail("expected '}'");
                         ++p_;
