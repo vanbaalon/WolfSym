@@ -1,0 +1,127 @@
+"""Warm process isolation with independently checked incumbent snapshots.
+
+No threads are killed inside FLINT. The supervisor returns the latest snapshot
+admitted before the request deadline and replaces an overrun process. IPC and
+verification consume the same allowance; this is not a real-time guarantee.
+"""
+from dataclasses import asdict,replace
+import json
+import multiprocessing
+import threading
+import time
+from ..serialization import MAX_JSON_BYTES
+
+
+def _worker(connection,checkpoint):
+    from .. import kernel
+    from ..contracts import Budget,Goal,Statistics,SimplifyResult,Step
+    from ..check import verify,domain_conditions
+    from ..errors import ResourceLimit,VerificationError
+    from ..search.native import search,native_limits,from_raw_action
+    from .controller import ControllerPolicy
+    started=time.monotonic();kernel.ws.set_threads(1)
+    try:policy=ControllerPolicy(checkpoint) if checkpoint else None
+    except Exception as e:
+        connection.send_bytes(json.dumps({'error':f'checkpoint: {type(e).__name__}: {e}'}).encode());return
+    connection.send_bytes(json.dumps({'ready':True,'loading_seconds':time.monotonic()-started}).encode())
+    while True:
+        try:request=json.loads(connection.recv_bytes(MAX_JSON_BYTES))
+        except (EOFError,OSError):return
+        if request.get('close'):return
+        expr=kernel.decode(request['expression']);budget=Budget(**request['budget']);deadline_at=request['deadline'];initial=kernel.conditions(expr,budget)
+        session=kernel.ws._core.neural.Session();quarantined=[False]
+        if policy:policy.install(session)
+        def deadline():
+            if time.monotonic()>=deadline_at:raise ResourceLimit('wall_time')
+        def send(kind,document):
+            raw=json.dumps({'kind':kind,'result':document},allow_nan=False).encode()
+            if len(raw)<=MAX_JSON_BYTES:connection.send_bytes(raw)
+        def incumbent(raw):
+            try:
+                deadline()
+                with kernel.ws.time_limit(max(1e-9,deadline_at-time.monotonic())):
+                    checked=verify(expr,raw['value'],budget=budget,deadline=deadline)
+                if not checked.accepted:raise VerificationError('isolated incumbent failed verification')
+                conditions=domain_conditions(expr,raw['value'],budget);deadline()
+                result=SimplifyResult(raw['value'],tuple(Step(from_raw_action(s,budget,initial),kernel.digest(s['after'])) for s in raw['trace']),
+                    raw['cost_before'],raw['cost_after'],checked,conditions,Statistics(**raw['stats']),
+                    'checked_incumbent',Goal(),'neural' if policy else 'b2',False,request['expression'],kernel.digest(expr),budget)
+                document=result.to_dict();document['model_digest']=policy.manifest['id'] if policy else None
+                deadline();send('incumbent',document)
+            except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded):pass
+            except VerificationError as e:
+                quarantined[0]=True;connection.send_bytes(json.dumps({'error':str(e)}).encode());raise
+        session.set_incumbent_callback(incumbent)
+        try:
+            result=search(expr,goal=Goal(),budget=replace(budget,seconds=max(0.,deadline_at-time.monotonic())),strategy='neural' if policy else 'b2',session=session)
+            if quarantined[0]:continue
+            document=replace(result,budget=budget).to_dict();document['model_digest']=policy.manifest['id'] if policy else None
+            send('final',document)
+        except Exception as e:
+            connection.send_bytes(json.dumps({'error':f'{type(e).__name__}: {e}'}).encode())
+
+
+class DeadlineSolver:
+    def __init__(self,checkpoint=None):
+        self.checkpoint=str(checkpoint) if checkpoint else None;self.process=self.connection=None
+        self.loading_seconds=0.;self.replacements=0
+
+    def warm(self,seconds=30):
+        if self.process and self.process.is_alive():return
+        ctx=multiprocessing.get_context('spawn');parent,child=ctx.Pipe()
+        process=ctx.Process(target=_worker,args=(child,self.checkpoint),daemon=True);process.start();child.close()
+        self.process,self.connection=process,parent
+        if not parent.poll(max(0.,seconds)):
+            self._retire();raise TimeoutError('worker startup exceeded allowance')
+        response=json.loads(parent.recv_bytes(MAX_JSON_BYTES))
+        if 'error' in response:self._retire();raise ValueError(response['error'])
+        self.loading_seconds=response['loading_seconds']
+
+    def _retire(self):
+        if self.process:
+            process=self.process
+            if process.is_alive():process.terminate()
+            # Reap away from the request path; terminating a whole isolated
+            # process cannot corrupt another process's kernel state.
+            threading.Thread(target=process.join,daemon=True).start()
+            self.process=None;self.replacements+=1
+        if self.connection:self.connection.close();self.connection=None
+
+    def solve(self,expr,*,budget=None):
+        from .. import kernel
+        from ..contracts import Budget,Goal,Statistics,SimplifyResult,Check
+        started=time.monotonic();budget=budget or Budget(catalogue='v2');limit=started+budget.seconds
+        kernel.validate(expr,budget);encoded=kernel.encode(expr);cost=kernel.ws.leaf_count(expr)
+        fallback=SimplifyResult(expr,(),cost,cost,Check(True,'true','exact','identity',0),kernel.conditions(expr,budget),Statistics(),
+            'supervisor_deadline',Goal(),'neural' if self.checkpoint else 'b2',False,encoded,kernel.digest(expr),budget).to_dict()
+        latest=fallback;snapshots=0;final=False;sent=False;was_warm=bool(self.process and self.process.is_alive());startup=0.
+        if time.monotonic()<limit:
+            tick=time.monotonic()
+            try:self.warm(seconds=max(0.,limit-time.monotonic()))
+            except TimeoutError:pass
+            startup=time.monotonic()-tick
+        if self.process and time.monotonic()<limit:
+            sent=True
+            self.connection.send_bytes(json.dumps({'expression':encoded,'budget':asdict(budget),'deadline':limit}).encode())
+            while time.monotonic()<limit and self.connection.poll(max(0.,limit-time.monotonic())):
+                message=json.loads(self.connection.recv_bytes(MAX_JSON_BYTES))
+                if 'error' in message:self._retire();raise ValueError('worker verification/search failed: '+message['error'])
+                if time.monotonic()>limit:break
+                latest=message['result'];snapshots+=message['kind']=='incumbent'
+                if message['kind']=='final':final=True;break
+        if sent and not final and self.process:self._retire()
+        elapsed=time.monotonic()-started
+        latest['stats']['elapsed_seconds']=elapsed;latest['stats']['budget_overrun_seconds']=max(0.,elapsed-budget.seconds)
+        return {'result':latest,'wall_seconds':elapsed,'overrun_seconds':max(0.,elapsed-budget.seconds),
+                'snapshots_admitted':snapshots,'worker_completed':final,'resident_worker':was_warm,
+                'startup_seconds':startup,'checkpoint_loading_seconds':self.loading_seconds,'worker_replacements':self.replacements,
+                'protocol':'isolated_native_incumbents/1','production_promoted':False}
+
+    def close(self):
+        if self.connection:
+            try:self.connection.send_bytes(b'{"close":true}')
+            except (BrokenPipeError,OSError):pass
+        self._retire()
+
+    def __enter__(self):return self
+    def __exit__(self,*_):self.close()

@@ -1,5 +1,6 @@
 #pragma once
 #include <map>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -8,6 +9,7 @@
 
 namespace wolfsymb::neural {
 struct Controller;
+struct ControllerFeatureCache;
 struct Limits {
     double seconds = 1, growth_factor = 4;
     long max_states = 64, max_actions = 256, max_depth = 6, max_candidates = 64;
@@ -72,6 +74,8 @@ public:
     std::pair<std::vector<NativeAction>,bool> enumerate(const Expression&,const Limits&,bool root_only=false);
     Expression apply(const Expression&,const NativeAction&,const Limits&);
     NativeGraph graph(const Expression&,const Limits&,size_t max_nodes=64,const std::string& policy="bfs");
+    void controller_schedule(bool amortized) { std::lock_guard lock(mutex_);controller_amortized_=amortized; }
+    void set_incumbent_sink(std::function<void(const NativeResult&)>);
     void install_controller(std::shared_ptr<Controller>);
     void clear_controller();
     void clear();
@@ -86,7 +90,10 @@ private:
     std::map<std::string,Operation> operations_;
     struct Proposals { std::vector<NativeAction> actions; bool complete; };
     std::map<std::string,Proposals> proposals_;
+    bool controller_amortized_=true;
+    std::function<void(const NativeResult&)> incumbent_sink_;
     std::shared_ptr<Controller> controller_;
+    std::shared_ptr<ControllerFeatureCache> controller_features_;
     size_t max_bytes_, bytes_=0, traversals_=0, digest_calls_=0, hits_=0;
     mutable std::recursive_mutex mutex_;
 };

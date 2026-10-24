@@ -103,9 +103,14 @@ class Prepared:
         for action in actions:
             if action.source!=self.source or action.target not in self.by_digest:raise ValueError('stale arithmetic candidate')
             target=self.by_digest[action.target]; a=action.arguments
-            subset=[target.args[i] for i in a.subset] if a.subset else []
             if a.subset and (target.kind!='add' or max(a.subset)>=len(target.args)):raise ValueError('stale subset')
+            subset=[target.args[i] for i in a.subset] if a.subset else []
             complement=[t for i,t in enumerate(target.args) if i not in a.subset] if a.subset else []
+            if a.variable:
+                variable=next((v for v in self.local[target].symbols if kernel.digest(v)==a.variable),None)
+                if variable is None:raise ValueError('absent action variable')
+                subset=[t for t in target.args if variable in self.local[t].symbols]
+                complement=[t for t in target.args if variable not in self.local[t].symbols]
             pooled=lambda terms:np.mean([self.local[t].vector for t in terms],axis=0) if terms else np.zeros(NODE_DIM,np.float32)
             f=np.zeros(DIM,np.float32); f[:96]=self.local[self.expr].vector;f[96:192]=self.local[target].vector
             f[192:288]=pooled(subset);f[288:384]=pooled(complement);f[384+OPERATIONS_V2.index(action.operation)]=1

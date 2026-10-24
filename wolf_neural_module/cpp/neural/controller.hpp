@@ -9,10 +9,20 @@ using ControllerFeatures=std::array<float,controller_dimension>;
 struct Controller {
     size_t width=0;
     std::vector<float> input, bias, output, output_bias;
+    Controller()=default;
+    Controller(size_t h,std::vector<float> w,std::vector<float> b,std::vector<float> o,std::vector<float> ob)
+      :width(h),input(std::move(w)),bias(std::move(b)),output(std::move(o)),output_bias(std::move(ob)){validate();}
     void validate() const;
     std::array<float,3> predict(const ControllerFeatures&) const; // benefit, log2 seconds, stop
 };
+struct ControllerFeatureCache {
+    struct Impl;
+    std::shared_ptr<Impl> impl;
+    explicit ControllerFeatureCache(size_t entries=4096);
+    void clear();
+    size_t size() const;
+};
 std::string controller_action_id(const NativeAction&,const Expression& initial,const Limits&);
 std::vector<ControllerFeatures> controller_features(const Expression&,const std::vector<NativeAction>&,
-                                                  const Limits&,const std::string& measure="leaf_count",const std::string& form="");
+                                                  const Limits&,const std::string& measure="leaf_count",const std::string& form="",ControllerFeatureCache* cache=nullptr,const std::vector<Expression>* ordered=nullptr);
 }

@@ -19,7 +19,7 @@ QUANTIZATION=.001
 
 
 def initialize(seed=0,width=32):
-    if width not in (0,32,64):raise ValueError('controller width must be 0, 32 or 64')
+    if type(width) is not int or width not in (0,32,64):raise ValueError('controller width must be 0, 32 or 64')
     rng=np.random.default_rng(seed);h=width or 3
     p={'input.w':rng.normal(0,.025,(DIM,h)).astype(np.float32),'input.b':np.zeros(h,np.float32),
        'semantic.w':rng.normal(0,.025,(NODE_DIM,16)).astype(np.float32)}
@@ -30,6 +30,7 @@ def initialize(seed=0,width=32):
 
 def forward(p,x,*,xp=np):
     hidden=x@p['input.w']+p['input.b']
+    if xp is np and not np.isfinite(hidden).all():raise ValueError('non-finite controller hidden scores')
     return xp.tanh(hidden)@p['output.w']+p['output.b'] if 'output.w' in p else hidden
 
 
@@ -93,14 +94,19 @@ def load(directory):
 
 
 class ControllerPolicy:
-    def __init__(self,directory):
+    def __init__(self,directory,*,amortized=True):
+        if type(amortized) is not bool:raise ValueError('amortized must be boolean')
+        self.amortized=amortized;self._native=None
         self.parameters,self.manifest=load(directory)
         for v in self.parameters.values():v.flags.writeable=False
 
     def install(self,session):
         p=self.parameters
-        session.install_controller(self.manifest['width'],p['input.w'].ravel().tolist(),p['input.b'].tolist(),
-            p['output.w'].ravel().tolist() if 'output.w' in p else [],p['output.b'].tolist() if 'output.b' in p else [])
+        session.controller_schedule(self.amortized)
+        if self._native is None:
+            self._native=kernel.ws._core.neural.Controller(self.manifest['width'],p['input.w'].ravel().tolist(),p['input.b'].tolist(),
+                p['output.w'].ravel().tolist() if 'output.w' in p else [],p['output.b'].tolist() if 'output.b' in p else [])
+        session.use_controller(self._native)
 
 
 def search(expr,*,model,goal=None,budget=None,_started=None,backend="auto"):
@@ -120,7 +126,7 @@ def search(expr,*,model,goal=None,budget=None,_started=None,backend="auto"):
     result=native_search(expr,goal=goal,budget=replace(budget,seconds=max(0.,budget.seconds-loading)),
                          strategy='neural' if reason is None else 'b2',session=session)
     elapsed=time.monotonic()-started;result.stats.elapsed_seconds=elapsed;result.stats.budget_overrun_seconds=max(0.,elapsed-budget.seconds)
-    reason=reason or result.stats.controller_fallback or None
+    reason=reason or next((f["reason"] for f in result.stats.failures if f.get("stage")=="controller_fallback"),None)
     result=replace(result,budget=budget,strategy='neural',search_complete=False,optimality='not_claimed')
     return NeuralResult(result,policy.manifest['id'] if policy else None,reason,loading)
 
@@ -141,6 +147,7 @@ def search_python(expr,*,model,goal=None,budget=None,_started=None):
     def rank(current,actions,conditions,deadline):
         nonlocal reason
         if reason or len(actions)<2:return actions
+        if policy.amortized and (time.monotonic()-started<.005 or network[0]+.00025>.05*(time.monotonic()-started)):return actions
         tick=time.monotonic()
         try:
             deadline();x=encoder.prepare(current,budget=budget).actions(actions,goal=goal,budget=budget,conditions=conditions)

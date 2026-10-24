@@ -11,6 +11,8 @@ from ..serialization import canonical_json,digest_json
 def label_family(store,family,goal=None,work_penalty=0.01,temperature=0.05):
     goal=goal or Goal()
     if store.summary()['quarantined']: raise ValueError("quarantined garden cannot supply supervision")
+    if goal.required_form is not None and any(json.loads(r[0]).get('form_status')=='not_evaluated' for r in store.db.execute('SELECT check_json FROM nodes WHERE id IN (SELECT source FROM edges WHERE family=? UNION SELECT target FROM edges WHERE family=?)',(family,family))):
+        raise ValueError('hard-form labels require evaluated form metadata')
     if goal.measure!='leaf_count': raise ValueError("garden labels currently support leaf_count only")
     if not math.isfinite(work_penalty) or work_penalty<0 or not math.isfinite(temperature) or temperature<=0:
         raise ValueError("invalid label configuration")

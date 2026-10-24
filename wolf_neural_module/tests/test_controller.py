@@ -72,7 +72,7 @@ def test_numpy_native_all_heads_and_safe_checkpoint(tmp_path,width):
 def test_native_explicit_search_replays_and_fallback(tmp_path):
     p=M.initialize();p['output.b'][0]=1;M.save(tmp_path,p)
     expr=kernel.parse('(x^2-1)/(x-1)');b=Budget(seconds=10,catalogue='v2',max_actions=24,max_candidates=2,max_subsets=2)
-    out=simplify(expr,strategy='neural',model=M.ControllerPolicy(tmp_path),budget=b,backend='native')
+    out=simplify(expr,strategy='neural',model=M.ControllerPolicy(tmp_path,amortized=False),budget=b,backend='native')
     assert out.check.accepted and replay(out.to_dict())==out.value
     assert out.stats.network_seconds>0 and not out.search_complete
     incompatible=simplify(expr,strategy='neural',model=M.ControllerPolicy(tmp_path),budget=replace(b,catalogue='v1'),backend='native')
@@ -107,3 +107,76 @@ def test_mlx_loss_and_sparse_gradients():
     np.testing.assert_allclose(R.context(r,graph),np.asarray(R.context(mr,graph,xp=mx)),atol=1e-5,rtol=1e-4)
     _,grads=mx.value_and_grad(lambda p:mx.sum(R.context(p,graph,xp=mx)**2))(mr)
     assert all(np.isfinite(np.asarray(v)).all() for v in grads.values())
+
+
+@pytest.mark.skipif(not NATIVE,reason='new native controller required')
+def test_recipe_traces_charge_primitives_and_selector_is_train_only(tmp_path):
+    from wolfsymb_neural.learning import recipes
+    expr=kernel.parse('(x^2-1)/(x-1)');budget=Budget(seconds=2,catalogue='v2',max_depth=1,max_actions=2,max_candidates=1,max_subsets=1)
+    result=recipes.search(expr,budget=budget,names=('expand_cancel',))
+    assert result.stats.actions_attempted<=2 and len(result.trace)<=1
+    assert replay(result.to_dict())==result.value
+    with pytest.raises(ValueError,match='train-only'):recipes.fit([{'split':'validation'}])
+    selector=recipes.Selector(np.zeros((recipes.DIM,2),np.float32));selector.save(tmp_path,{'split':'train'})
+    assert recipes.Selector.load(tmp_path).rank(expr,recipes.NAMES,1)==tuple(sorted(recipes.NAMES))
+
+
+@pytest.mark.skipif(not NATIVE,reason='new native controller required')
+def test_dataset_audit_resume_and_corruption(tmp_path):
+    from wolfsymb_neural.garden.store import GardenStore
+    from wolfsymb_neural.garden.audit import audit
+    from wolfsymb_neural.garden.labels import label_family
+    rows=list(D.contrast_seeds(2));budget=replace(D.DEFAULT,max_actions=2,max_candidates=1,max_subsets=1)
+    manifest=D.prepare(rows,tmp_path,budget=budget,panel_size=2,maximum=3,workers=1)
+    with GardenStore(tmp_path/'garden') as store:
+        report=audit(store);assert report['passed'] and report['edges_replayed']>0
+        family=store.db.execute('SELECT id FROM families LIMIT 1').fetchone()[0]
+        with pytest.raises(ValueError,match='evaluated form'):label_family(store,family,Goal(required_form='common_denominator_factored'))
+    again=D.prepare(rows,tmp_path,budget=budget,panel_size=2,maximum=3,workers=1)
+    assert manifest['cases']==again['cases']
+    D.load(tmp_path)
+    tensor=next((tmp_path/'cases').glob('*.safetensors'));raw=bytearray(tensor.read_bytes());raw[-1]^=1;tensor.write_bytes(raw)
+    with pytest.raises(ValueError,match='checksum'):D.load(tmp_path)
+
+
+@pytest.mark.skipif(not NATIVE,reason='new native controller required')
+def test_training_resume_matches_uninterrupted(tmp_path):
+    from wolfsymb_neural.learning.controller_training import train
+    if os.environ.get('MLX_ENABLE_TF32')!='0':pytest.skip('float32 preflight required')
+    pytest.importorskip('mlx.core')
+    rows=list(D.contrast_seeds(4));held={**rows[-1],'id':'b'*64,'component':'held-control','split':'validation',
+                                     'expression_cbor':kernel.encode(kernel.parse('x/(x+1)+3/(x+2)'))}
+    dataset=tmp_path/'data';D.prepare([*rows,held],dataset,budget=replace(D.DEFAULT,max_actions=2,max_candidates=1),panel_size=3,maximum=3,workers=1)
+    kwargs=dict(epochs=2,batch_size=2,seconds=30)
+    train(dataset,tmp_path/'full',**kwargs)
+    assert train(dataset,tmp_path/'resume',max_steps=1,**kwargs)['status']=='checkpointed'
+    train(dataset,tmp_path/'resume',**kwargs)
+    full,_=M.load(tmp_path/'full');resumed,_=M.load(tmp_path/'resume')
+    for key in full:np.testing.assert_array_equal(full[key],resumed[key])
+
+
+@pytest.mark.skipif(not NATIVE or not hasattr(kernel.ws._core.neural.Session,'set_incumbent_callback'),reason='native snapshots required')
+def test_isolated_deadline_and_checked_snapshots():
+    from wolfsymb_neural.learning.deadline import DeadlineSolver
+    with DeadlineSolver() as solver:
+        solver.warm()
+        out=solver.solve(kernel.parse('(x^2-1)/(x-1)'),budget=Budget(seconds=1,catalogue='v2',max_actions=32,max_candidates=1,max_subsets=1))
+        assert out['worker_completed'] and out['snapshots_admitted']>=1
+        assert replay(out['result'])==kernel.decode(out['result']['output_cbor'])
+        zero=solver.solve(kernel.parse('x+y'),budget=Budget(seconds=0,catalogue='v2'))
+        assert zero['result']['trace']==[] and zero['result']['check']['accepted']
+
+
+@pytest.mark.skipif(not NATIVE,reason='native controller required')
+def test_cache_eviction_checkpoint_switch_and_overflow_fallback(tmp_path):
+    policy=M.initialize();policy['output.b'][0]=1
+    module=kernel.ws._core.neural
+    session=module.Session(65536);session.install_controller(32,policy['input.w'].ravel().tolist(),policy['input.b'].tolist(),policy['output.w'].ravel().tolist(),policy['output.b'].tolist())
+    budget=Budget(seconds=2,catalogue='v2',max_actions=4,max_candidates=1,max_subsets=1)
+    session.search(kernel.parse('(x^2-1)/(x-1)'),native_limits(budget),'leaf_count','neural','')
+    assert session.cache_info()['controller_feature_entries']<=2
+    session.clear();assert session.cache_info()['controller_feature_entries']==0
+    policy['input.w'][:]=np.finfo(np.float32).max
+    M.save(tmp_path,policy)
+    result=simplify(kernel.parse('(x^2-1)/(x-1)'),budget=budget,strategy='neural',model=M.ControllerPolicy(tmp_path,amortized=False),backend='native')
+    assert result.fallback_reason and result.check.accepted

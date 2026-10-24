@@ -43,14 +43,15 @@ void check_limits(const Snapshot& s, const Limits& b) {
 }
 }
 
+void Session::set_incumbent_sink(std::function<void(const NativeResult&)> sink) {std::lock_guard lock(mutex_);incumbent_sink_=std::move(sink);}
 void Session::install_controller(std::shared_ptr<Controller> controller) {
-    std::lock_guard lock(mutex_);if(!controller)throw std::invalid_argument("missing controller");controller->validate();controller_=std::move(controller);
+    std::lock_guard lock(mutex_);if(!controller)throw std::invalid_argument("missing controller");controller->validate();controller_=std::move(controller);controller_features_=std::make_shared<ControllerFeatureCache>(std::min(size_t(4096),max_bytes_/32768));
 }
-void Session::clear_controller() { std::lock_guard lock(mutex_);controller_.reset(); }
-void Session::clear() { std::lock_guard lock(mutex_); snapshots_.clear(); validated_.clear(); operations_.clear(); proposals_.clear(); bytes_=0; }
+void Session::clear_controller() { std::lock_guard lock(mutex_);controller_.reset();controller_features_.reset(); }
+void Session::clear() { std::lock_guard lock(mutex_); snapshots_.clear(); validated_.clear(); operations_.clear(); proposals_.clear();if(controller_features_)controller_features_->clear(); bytes_=0; }
 std::map<std::string,size_t> Session::cache_info() const {
     std::lock_guard lock(mutex_);
-    return {{"snapshots",snapshots_.size()},{"owned_nodes",validated_.size()},{"proposal_entries",proposals_.size()},{"bytes_estimate",bytes_},
+    return {{"controller_feature_entries",controller_features_?controller_features_->size():0},{"snapshots",snapshots_.size()},{"owned_nodes",validated_.size()},{"proposal_entries",proposals_.size()},{"bytes_estimate",bytes_},
             {"max_bytes",max_bytes_},{"traversals",traversals_},{"digest_calls",digest_calls_},{"hits",hits_}};
 }
 
@@ -81,8 +82,9 @@ std::shared_ptr<Snapshot> Session::snapshot(const Expression& e, const Limits& l
     result->digest=KernelBridge::digest(e); ++digest_calls_;
     check_limits(*result,limits);
     size_t estimate=sizeof(Snapshot)+result->nodes.size()*sizeof(Expression)+result->digest.size();
-    if (bytes_+estimate>max_bytes_) clear();
-    if (estimate>max_bytes_) return result;
+    auto snapshot_budget=controller_?max_bytes_/2:max_bytes_;
+    if (bytes_+estimate>snapshot_budget) clear();
+    if (estimate>snapshot_budget) return result;
     bytes_+=estimate;
     snapshots_[e]=result;
     return result;
@@ -250,6 +252,14 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
         out.stats.apply_call_seconds+=since(t);
         out.stats.native_call_overrun_seconds=std::max(out.stats.native_call_overrun_seconds,std::max(0.,since(started)-b.seconds));
     };
+    auto emit_incumbent=[&](size_t index,long value_cost){
+        if(!incumbent_sink_ || !form.empty())return;
+        NativeResult event=out;event.value=event.best_checked=states[index].expr;event.cost_after=value_cost;
+        event.goal_satisfied=true;event.complete=false;event.trace.clear();event.stop_reason="checked_incumbent";
+        for(size_t i=index;states[i].parent>=0;i=states[i].parent)event.trace.push_back({states[i].action,states[i].expr});
+        std::reverse(event.trace.begin(),event.trace.end());incumbent_sink_(event);
+    };
+    double next_controller_seconds=.00025;
     try {
         goal_best=form_check(initial)?0:-1;
         out.initial_goal_satisfied=goal_best>=0;
@@ -266,10 +276,14 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 return enumerate(current.expr,b,strategy=="b1");
             }();
             out.stats.enumeration_complete &= complete;
-            if(strategy=="neural" && out.stats.controller_fallback.empty() && actions.size()>1) {
+            if(strategy=="neural" && out.stats.controller_fallback.empty() && actions.size()>1
+                && (!controller_amortized_ || (algebra.seconds>=.002
+                && out.stats.network_seconds+next_controller_seconds<=.05*algebra.seconds
+                && b.seconds-since(started)>20*next_controller_seconds))) {
+                auto controller_started=Time::now();
                 AccumulateTime timing{out.stats.network_seconds};
                 try {
-                    auto features=controller_features(current.expr,actions,b,measure,form);
+                    auto features=controller_features(current.expr,actions,b,measure,form,controller_features_.get(),&state->nodes);
                     std::vector<double> scores;double maximum=0;double remaining=std::max(1e-6,b.seconds-since(started));
                     for(const auto& feature:features){auto p=controller_->predict(feature);maximum=std::max(maximum,double(p[0]));
                         double seconds=std::exp2(std::clamp(double(p[1]),-30.,30.));
@@ -282,6 +296,7 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                     }
                 } catch(const std::length_error& error){out.stats.controller_fallback=error.what();}
                   catch(const std::runtime_error& error){out.stats.controller_fallback=error.what();}
+                next_controller_seconds=std::max(.00005,since(controller_started));
             }
             ++out.stats.states_expanded;
             out.stats.max_depth_expanded=std::max(out.stats.max_depth_expanded,current.depth);
@@ -316,7 +331,7 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 states.push_back({child,current.depth+1,(long)index,action});
                 ids[next->digest]=new_index;
                 long c=cost(next->stats,measure);
-                if (c<out.cost_after) { out.value=child; out.cost_after=c; best=new_index; out.improvements.push_back({since(started),c,next->digest}); }
+                if (c<out.cost_after) { out.value=child; out.cost_after=c; best=new_index; out.improvements.push_back({since(started),c,next->digest}); emit_incumbent(new_index,c); }
                 if (form_check(child) && (goal_best<0 || c<goal_cost)) { goal_best=new_index; goal_cost=c; }
                 if (strategy=="b2" || strategy=="b4" || strategy=="neural") frontier.push({strategy=="b4"?current.depth+1:c,next->digest,new_index});
             }

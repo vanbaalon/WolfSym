@@ -13,6 +13,9 @@ from .checking import EndpointChecker,check_modular
 
 
 def _family(store,family,template,split,canonical,provenance,deadline=None):
+    if provenance.get('version')=='matched-controller-data/2':
+        from ..learning.controller_data import audit_family
+        return audit_family(store,family,provenance,deadline)
     sized=provenance.get('version')=='owned-coverage-garden/1'
     if sized:
         from .seeds import descriptor,expression as sized_seed

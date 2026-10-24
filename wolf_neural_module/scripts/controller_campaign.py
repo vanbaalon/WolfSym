@@ -1,0 +1,104 @@
+"""Reproduce the arithmetic-controller pilot; local data/checkpoints stay local."""
+import argparse
+from dataclasses import replace
+import json
+from pathlib import Path
+import numpy as np
+from wolfsymb_neural import kernel,Budget,simplify
+from wolfsymb_neural.learning import controller_data as D,controller as M,recipes as R
+from wolfsymb_neural.learning.controller_training import train
+from wolfsymb_neural.learning.checkpoint import atomic,sha
+from wolfsymb_neural.check import replay
+from wolfsymb_neural.serialization import load_json,digest_json
+
+ROOT=Path(__file__).resolve().parents[1]
+LOCAL=ROOT/'local'
+SOURCE=LOCAL/'search-seeds-500-v1';OLD=LOCAL/'search-seed-teacher-current-v2';TEACHERS=LOCAL/'search-seed-current-teachers-v1'
+
+
+def inputs():
+    return [*D.contrast_seeds(200),
+        *D.existing_trajectory_seeds(SOURCE,OLD,TEACHERS,maximum=48),
+        *D.existing_trajectory_seeds(SOURCE,OLD,TEACHERS,split='validation',maximum=12)]
+
+
+def compare(dataset,models,output):
+    m=load_json(Path(dataset)/'dataset.json');rows={r['id']:r for r in inputs()};cases=[r for r in m['cases'] if r['split']=='validation' and 'tensors' in r]
+    observations=[];parity=[]
+    for seed in (0,1,2):
+        policy=M.ControllerPolicy(Path(models)/f'seed-{seed}'/'best');p=policy.parameters
+        x=np.random.default_rng(0).normal(size=(64,412)).astype(np.float32)
+        native=kernel.ws._core.neural.controller_predict(policy.manifest['width'],p['input.w'].ravel().tolist(),p['input.b'].tolist(),p.get('output.w',np.array([])).ravel().tolist(),p.get('output.b',np.array([])).tolist(),x.tolist())
+        parity.append(bool(np.allclose(M.forward(p,x),native,atol=1e-5,rtol=1e-4)))
+        for row in cases:
+            expr=kernel.decode(rows[row['id']]['expression_cbor'])
+            for seconds in (.1,1.,10.):
+                b=Budget(seconds=seconds,catalogue='v2',max_states=64,max_actions=512,max_depth=8,max_candidates=4,max_subsets=4,max_terms=20000)
+                for name,kwargs in (('b2',{}),('neural',{'strategy':'neural','model':policy})):
+                    result=simplify(expr,budget=b,backend='native',**kwargs)
+                    if replay(result.to_dict())!=result.value:raise ValueError('comparison replay failed')
+                    observations.append({'seed':seed,'case':row['id'],'component':row['component'],'seconds':seconds,'method':name,
+                        'before':result.complexity_before,'after':result.complexity_after,'elapsed':result.stats.elapsed_seconds,
+                        'overrun':result.stats.budget_overrun_seconds,'network_seconds':result.stats.network_seconds,
+                        'actions':result.stats.actions_attempted,'fallback':getattr(result,'fallback_reason',None)})
+    pairs=[]
+    for row in observations:
+        if row['method']!='neural':continue
+        base=next(b for b in observations if b['case']==row['case'] and b['seed']==row['seed'] and b['seconds']==row['seconds'] and b['method']=='b2')
+        pairs.append({'component':row['component'],'delta':(base['after']-row['after'])/max(1,row['before'])})
+    groups={k:np.mean([p['delta'] for p in pairs if p['component']==k]) for k in sorted({p['component'] for p in pairs})}
+    means=np.array(list(groups.values()));rng=np.random.default_rng(0)
+    ci=np.quantile(rng.choice(means,(4000,len(means)),replace=True).mean(axis=1),[.025,.975]).tolist()
+    report={'schema':'arithmetic-controller-pilot/2','dataset_id':m['id'],'kernel':kernel.provenance(),'numpy_native_parity':parity,
+        'observations':observations,'wins':sum(p['delta']>0 for p in pairs),'ties':sum(p['delta']==0 for p in pairs),'losses':sum(p['delta']<0 for p in pairs),
+        'component_interval':ci,'components':len(groups),'production_promoted':False,'neural_benefit_claimed':False,
+        'frozen_test_shards_opened':False,'strict_wall_time_claim':False,'script_sha256':sha(Path(__file__)),
+        'limitations':['small pilot, fixed B2-then-neural order; resident caches cold per request; not strict isolated-deadline comparison','new contrast ancestry review pending']}
+    atomic(output,(json.dumps(report,indent=2)+'\n').encode());return report
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=['prepare','train','compare','recipes','student'])
+    p.add_argument('--dataset',type=Path,default=LOCAL/'controller-matched-v2');p.add_argument('--models',type=Path,default=LOCAL/'controller-models-v2')
+    p.add_argument('--seconds',type=float,default=3500);p.add_argument('--workers',type=int,default=8);p.add_argument('--output',type=Path)
+    a=p.parse_args();kernel.ws.set_threads(1)
+    if a.command=='prepare':
+        rows,receipt=D.reserve(inputs(),corpora=[LOCAL/'benchmark-candidate-v3',LOCAL/'benchmark-coverage-v2-r2'])
+        a.dataset.mkdir(parents=True,exist_ok=True);atomic(a.dataset/'reservations.json',(json.dumps(receipt,indent=2)+'\n').encode())
+        result=D.prepare(rows,a.dataset,seconds=a.seconds,workers=a.workers,budget=replace(D.DEFAULT,max_actions=24),panel_size=6)
+    elif a.command=='train':
+        result={str(seed):train(a.dataset,a.models/f'seed-{seed}',seed=seed,epochs=20,batch_size=32,seconds=min(a.seconds,1100)) for seed in (0,1,2)}
+    elif a.command=='compare':result=compare(a.dataset,a.models,a.output or ROOT/'reports/controller_pilot.json')
+    elif a.command=='student':
+        m=load_json(a.dataset/'dataset.json');eligible={r['id'] for r in m['cases'] if r['split']=='train' and 'tensors' in r}
+        base=[r for r in inputs() if r['id'] in eligible];policy=M.ControllerPolicy(a.models/'seed-0'/'best')
+        # Keep the base mixture; at most ~30% of seed jobs are new student states.
+        # Prioritize actual ranking errors on TRAIN, then mine visited states.
+        _,manifest=D.load(a.dataset);by_id={r['id']:r for r in base};ranked=[]
+        from wolfsymb_neural.learning.checkpoint import read_tensors
+        for case in manifest['cases']:
+            if case['id'] not in by_id or 'tensors' not in case:continue
+            tensor=Path(case.get('artifact_directory',a.dataset))/'cases'/f'{case['id']}.safetensors'
+            arrays=read_tensors(tensor,case['tensors']['shapes']);mask=arrays['mask']>0
+            scores=M.forward(policy.parameters,arrays['x'])[:,0]
+            chosen=int(np.where(mask,scores,-1e9).argmax());regret=float(np.max(arrays['benefit'][mask])-arrays['benefit'][chosen]) if mask.any() else 0
+            ranked.append((regret,case['id']))
+        ordered=[by_id[key] for _,key in sorted(ranked,key=lambda p:(-p[0],p[1]))]
+        # At 128 versus 24 actions/branch, this targets ~30% of configured
+        # teacher-action work, rather than calling 30% of seed count equal work.
+        count=max(1,round(len(base)*.3/.7*24/128))
+        additional=list(D.student_seeds(ordered,policy,maximum=count))
+        result=D.augment(a.dataset,additional,a.output or LOCAL/'controller-student-v2',seconds=a.seconds,workers=a.workers,
+                         budget=replace(D.DEFAULT,max_actions=128,max_depth=8),panel_size=6)
+    else:
+        rows=[r for r in inputs() if r['split']=='train'][:16];records=[]
+        for row in rows:
+            observation=R.oracle(kernel.decode(row['expression_cbor']),budget=Budget(seconds=.2,catalogue='v2',max_candidates=4,max_subsets=4))
+            records.append({**row,'oracle':observation})
+        selector=R.fit(records);model=selector.save(a.models/'recipes',{'input_ids':[r['id'] for r in rows],'version':R.VERSION})
+        result={'schema':'recipe-headroom/1','observations':records,'selector':model,'offline_oracle':True,'deployable_speed_claim':False}
+        atomic(a.output or a.models/'recipe-headroom.json',(json.dumps(result,indent=2)+'\n').encode())
+    print(json.dumps({k:v for k,v in result.items() if k in ('status','id','garden','wins','ties','losses','components','component_interval')},indent=2))
+
+
+if __name__=='__main__':main()

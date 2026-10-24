@@ -50,7 +50,10 @@ Local describe(const Expression& e,const ExpressionMap<Local>& memo) {
     long occurrences=0;for(const auto& c:children)occurrences+=memo.at(c).symbols.size();
     x.f[9]=std::log1p(occurrences);x.f[15]=std::log1p(x.numbers);
     for(size_t i=0;i<72;++i)x.f[16+i]=x.numeric[i]/std::max(1L,x.numbers);
-    std::vector<Expression> variables(x.symbols.begin(),x.symbols.end());size_t v=variables.size();
+    size_t v=x.symbols.size();if(v>32)throw std::length_error("arithmetic encoder variable bound");
+    if(kind!=2){double degree=v?v-1:0;double relation[]={double(v),double(v)*degree/2,v>2?double(v)*(v-1)*(v-2)/6:0,degree,double(v)*degree*degree,double(x.negative),double(v),double(x.numbers)};
+        for(size_t i=0;i<8;++i)x.f[88+i]=std::log1p(relation[i]);return x;}
+    std::vector<Expression> variables(x.symbols.begin(),x.symbols.end());
     if(v>32)throw std::length_error("arithmetic encoder variable bound");
     std::vector<std::vector<int>> matrix(v,std::vector<int>(v));
     auto terms=kind==2?children:std::vector<Expression>{e};long total=0;
@@ -94,6 +97,10 @@ std::string controller_action_id(const NativeAction& a,const Expression& initial
     std::string args="{\"coeff_op\":"+quote(a.coeff_op)+",\"inner_op\":"+quote(a.inner_op)+",\"subset\":"+subset+",\"variable\":"+quote(a.variable?KernelBridge::digest(a.variable):"")+"}";
     return sha256_hex("{\"arguments\":"+args+",\"domain_digest\":"+quote(sha256_hex(domain))+",\"operation\":"+quote(a.operation)+","+schema+",\"source\":"+quote(source)+",\"target\":"+quote(target)+",\"version\":\"rational-macros/2.1\"}");
 }
+struct ControllerFeatureCache::Impl { ExpressionMap<Local> memo;size_t maximum=0; };
+ControllerFeatureCache::ControllerFeatureCache(size_t entries):impl(std::make_shared<Impl>()){impl->maximum=entries;}
+void ControllerFeatureCache::clear(){impl->memo.clear();}
+size_t ControllerFeatureCache::size()const{return impl->memo.size();}
 void Controller::validate() const {
     if(width>64 || (width && width<1))throw std::invalid_argument("controller width bound");
     size_t h=width?width:3;
@@ -102,16 +109,21 @@ void Controller::validate() const {
     for(const auto* data:{&input,&bias,&output,&output_bias})for(float x:*data)if(!std::isfinite(x))throw std::invalid_argument("non-finite controller weights");
 }
 std::array<float,3> Controller::predict(const ControllerFeatures& f) const {
-    size_t h=width?width:3;std::vector<float> hidden=bias;
-    for(size_t i=0;i<controller_dimension;++i)for(size_t j=0;j<h;++j)hidden[j]+=f[i]*input[i*h+j];
+    size_t h=width?width:3;std::array<float,64> hidden{};std::copy(bias.begin(),bias.end(),hidden.begin());
+    for(size_t i=0;i<controller_dimension;++i)if(f[i]!=0)for(size_t j=0;j<h;++j)hidden[j]+=f[i]*input[i*h+j];
+    for(float x:hidden)if(!std::isfinite(x))throw std::runtime_error("non-finite controller hidden scores");
     std::array<float,3> result{};
     if(width){for(auto& x:hidden)x=std::tanh(x);for(size_t j=0;j<3;++j){result[j]=output_bias[j];for(size_t i=0;i<h;++i)result[j]+=hidden[i]*output[i*3+j];}}
-    else std::copy(hidden.begin(),hidden.end(),result.begin());
+    else std::copy_n(hidden.begin(),3,result.begin());
     for(float x:result)if(!std::isfinite(x))throw std::runtime_error("non-finite controller scores");return result;
 }
-std::vector<ControllerFeatures> controller_features(const Expression& e,const std::vector<NativeAction>& actions,const Limits& b,const std::string& measure,const std::string& form) {
-    Session walk(0);auto state=walk.snapshot(e,b);ExpressionMap<Local> memo;
-    for(const auto& node:state->nodes)memo.emplace(node,describe(node,memo));
+std::vector<ControllerFeatures> controller_features(const Expression& e,const std::vector<NativeAction>& actions,const Limits& b,const std::string& measure,const std::string& form,ControllerFeatureCache* cache,const std::vector<Expression>* ordered) {
+    Session walk(0);std::shared_ptr<Snapshot> state;if(!ordered){state=walk.snapshot(e,b);ordered=&state->nodes;}ExpressionMap<Local> memo;
+    for(const auto& node:*ordered){
+        if(cache && cache->impl->memo.count(node)){memo.emplace(node,cache->impl->memo.at(node));continue;}
+        auto value=describe(node,memo);memo.emplace(node,value);
+        if(cache && cache->impl->maximum){if(cache->size()>=cache->impl->maximum)cache->clear();cache->impl->memo.emplace(node,std::move(value));}
+    }
     const std::vector<std::string> ops={"factor","cancel","together","expand","factor_content","merge_terms","num","den","collect","apart"};
     const std::vector<std::string> inner={"","factor","cancel","together","expand","factor_content"},coeff={"","factor","together"};
     std::vector<ControllerFeatures> out;out.reserve(actions.size());
@@ -123,9 +135,11 @@ std::vector<ControllerFeatures> controller_features(const Expression& e,const st
         size_t n=a.subset.size(),m=n?terms.size()-n:0;
         if(n && !KernelBridge::sum(a.target))throw std::invalid_argument("stale subset");
         for(int i:a.subset)if(i<0 || size_t(i)>=terms.size())throw std::invalid_argument("stale subset");
-        if(n)for(size_t i=0;i<terms.size();++i){bool yes=std::find(a.subset.begin(),a.subset.end(),int(i))!=a.subset.end();const auto& local=memo.at(terms[i]);
+        size_t selected_count=n,other_count=m;
+        if(a.variable){selected_count=0;for(const auto& term:terms)selected_count+=memo.at(term).symbols.count(a.variable);other_count=terms.size()-selected_count;}
+        if(n || a.variable)for(size_t i=0;i<terms.size();++i){bool yes=a.variable?memo.at(terms[i]).symbols.count(a.variable):std::find(a.subset.begin(),a.subset.end(),int(i))!=a.subset.end();const auto& local=memo.at(terms[i]);
             (yes?selected:other).insert(local.symbols.begin(),local.symbols.end());
-            for(size_t j=0;j<96;++j)f[(yes?192:288)+j]+=double(local.f[j])/(yes?n:m);}
+            for(size_t j=0;j<96;++j)f[(yes?192:288)+j]+=double(local.f[j])/(yes?selected_count:other_count);}
         auto position=[](const std::vector<std::string>& list,const std::string& value){auto it=std::find(list.begin(),list.end(),value);if(it==list.end())throw std::invalid_argument("unsupported controller action");return it-list.begin();};
         f[384+position(ops,a.operation)]=1;f[394+position(inner,a.inner_op)]=1;f[400+position(coeff,a.coeff_op)]=1;
         long shared=0;for(const auto& s:selected)shared+=other.count(s);
