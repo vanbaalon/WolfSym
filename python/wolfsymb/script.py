@@ -823,6 +823,27 @@ class Interpreter:
 
     # ------------------------------------------------------------ evaluation
 
+    def variable(self, t, env, where="here", numbers=False):
+        """A variable position (diff and solve variables, the left side of a rule, ...): a bare name
+        means its symbol even when it has a value, unless the value is a symbol or a list of symbols
+        (vars := {x, y}); a set-aside value is reported."""
+        if t.get("atom") != "sym" or t["value"] in CONSTANTS:
+            return self.eval(t, env)
+        name = t["value"]
+        if not (_bound(env, name) or name in self.env or name in self.assumed):
+            return self.value_of(name, env)
+        v = self.lookup(name, env)
+        if isinstance(v, Expr) and v.kind == "symbol":
+            return v
+        if isinstance(v, list) and v and all(isinstance(x, Expr) and x.kind == "symbol" for x in v):
+            return v
+        if isinstance(v, (UserFunction, PatternValue)) or callable(v):
+            return self.value_of(name, env)
+        if numbers and isinstance(v, Expr) and v.is_number():
+            return v          # diff(f, x, n) with n := 2: an order
+        self.warn(f"{name} has the value {_show(v)[:40]}; {where} uses the symbol {name}")
+        return api.symbol(name)
+
     def value_of(self, name, env):
         """A name in value position: a named function definition f(x) := ... stands for the symbol f
         (Mathematica lets a symbol carry definitions and still appear in expressions)."""
@@ -868,7 +889,9 @@ class Interpreter:
             f = self.lookup(head, env)
             return self.apply(f, _splice([self.eval(a, env) for a in args]), head)
         if head in BUILTINS:
-            vals = _splice([self.eval(a, env) for a in args])
+            where = _VARIABLE_POSITIONS.get(head, ())
+            vals = _splice([self.variable(a, env, head) if k in where else self.eval(a, env)
+                            for k, a in enumerate(args)])
             return _listable(head, vals)
         if head == "meta":
             return PatternValue(t, env)
@@ -981,6 +1004,12 @@ def _sp_equation(it, args, env, attrs):
     return Equation(it.eval(args[0], env), it.eval(args[1], env))
 
 
+# built-ins whose arguments at these positions are variables (bare names mean symbols)
+_VARIABLE_POSITIONS = {"solve": (1,), "solveFor": (1,), "coefficient": (1,), "collect": (1,), "exponent": (1,),
+                       "coefficientList": (1,), "seriesCoefficient": (1,), "residue": (1,), "eliminate": (1,),
+                       "dsolve": (), "apart": (1,), "factorTerms": (1,)}
+
+
 def _sp_rule(it, args, env, attrs):
     from .patterns import PatternRule, has_meta
     if args[0].get("atom") == "sym":
@@ -990,7 +1019,7 @@ def _sp_rule(it, args, env, attrs):
     if has_meta(args[0]):
         # a pattern rule: both sides stay unevaluated until a match supplies the variables
         return PatternRule(args[0], args[1], env, it.eval)
-    return Rule((it.eval(args[0], env), it.eval(args[1], env)))
+    return Rule((it.variable(args[0], env, "the rule"), it.eval(args[1], env)))
 
 
 def _sp_list(it, args, env, attrs):
@@ -1099,7 +1128,7 @@ def _sp_diff(it, args, env, attrs):
     out = it.eval(args[0], env)
     plan = []
     for a in args[1:]:
-        v = it.eval(a, env)
+        v = it.variable(a, env, "diff", numbers=bool(plan))     # after a variable, n := 2 is an order
         if isinstance(v, (int, Expr)) and (isinstance(v, int) or v.is_number()):
             if not plan:
                 raise ScriptError("diff: an order must follow a variable")
