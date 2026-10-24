@@ -1,0 +1,2102 @@
+{
+ "ancestry_component_sizes": [
+  36,
+  32,
+  29,
+  29,
+  21,
+  21,
+  21,
+  21,
+  20,
+  20,
+  18,
+  18,
+  11,
+  11,
+  11,
+  10,
+  10,
+  10,
+  10,
+  10,
+  10,
+  10,
+  10,
+  10,
+  10,
+  10,
+  10,
+  10,
+  10,
+  10,
+  10,
+  8,
+  7,
+  6
+ ],
+ "ancestry_components": {
+  "area_ratio_coordinates": {
+   "families": [
+    "barycentric_reconstruction"
+   ],
+   "seeds": 10
+  },
+  "basis_changes": {
+   "families": [
+    "bernstein_operator",
+    "stirling_basis_change"
+   ],
+   "seeds": 18
+  },
+  "curvature_from_derivatives": {
+   "families": [
+    "evolute",
+    "gaussian_curvature"
+   ],
+   "seeds": 18
+  },
+  "curve_parametrisations": {
+   "families": [
+    "inscribed_polygon_area",
+    "parametrisation_residual",
+    "six_points_on_conic"
+   ],
+   "seeds": 29
+  },
+  "derivative_towers": {
+   "families": [
+    "derivative_tower"
+   ],
+   "seeds": 10
+  },
+  "discounted_sums": {
+   "families": [
+    "annuity_sums"
+   ],
+   "seeds": 10
+  },
+  "elimination_theory": {
+   "families": [
+    "cayley_bezout_quotient",
+    "linear_elimination",
+    "sylvester_resultant"
+   ],
+   "seeds": 29
+  },
+  "euclidean_remainders": {
+   "families": [
+    "remainder_sequence",
+    "sturm_chain"
+   ],
+   "seeds": 20
+  },
+  "graph_polynomial_recursions": {
+   "families": [
+    "fortuin_kasteleyn_sum",
+    "matching_polynomial"
+   ],
+   "seeds": 20
+  },
+  "group_averaging": {
+   "families": [
+    "reynolds_average"
+   ],
+   "seeds": 6
+  },
+  "hypergeometric_relations": {
+   "families": [
+    "hypergeometric_contiguous"
+   ],
+   "seeds": 11
+  },
+  "indifference_solves": {
+   "families": [
+    "mixed_equilibrium"
+   ],
+   "seeds": 10
+  },
+  "interpolation_tables": {
+   "families": [
+    "divided_differences",
+    "thiele_interpolation"
+   ],
+   "seeds": 21
+  },
+  "kinetic_linear_solves": {
+   "families": [
+    "radical_chain_steady_state"
+   ],
+   "seeds": 7
+  },
+  "markov_linear_solves": {
+   "families": [
+    "hitting_probability",
+    "markov_stationary"
+   ],
+   "seeds": 21
+  },
+  "moment_recursions": {
+   "families": [
+    "moment_cumulant_recursion"
+   ],
+   "seeds": 10
+  },
+  "nodal_solves": {
+   "families": [
+    "bridge_impedance",
+    "effective_resistance"
+   ],
+   "seeds": 21
+  },
+  "normal_equation_solves": {
+   "families": [
+    "least_squares_fit"
+   ],
+   "seeds": 10
+  },
+  "optimisation_substitution": {
+   "families": [
+    "quadratic_programme"
+   ],
+   "seeds": 10
+  },
+  "orthogonalisation": {
+   "families": [
+    "gram_schmidt"
+   ],
+   "seeds": 8
+  },
+  "perturbation_theory": {
+   "families": [
+    "rayleigh_schrodinger"
+   ],
+   "seeds": 10
+  },
+  "probabilistic_enumeration": {
+   "families": [
+    "bayes_net_posterior",
+    "binomial_expectation",
+    "hmm_forward"
+   ],
+   "seeds": 32
+  },
+  "q_alternants": {
+   "families": [
+    "principal_specialisation"
+   ],
+   "seeds": 10
+  },
+  "queueing_network_recursions": {
+   "families": [
+    "buzen_convolution"
+   ],
+   "seeds": 11
+  },
+  "rational_map_iterates": {
+   "families": [
+    "erlang_recursion",
+    "integrator_steps",
+    "kalman_riccati",
+    "newton_iteration"
+   ],
+   "seeds": 36
+  },
+  "series_reconstruction": {
+   "families": [
+    "pade_reconstruction"
+   ],
+   "seeds": 10
+  },
+  "signal_flow": {
+   "families": [
+    "mason_gain_formula"
+   ],
+   "seeds": 10
+  },
+  "spline_recursions": {
+   "families": [
+    "bspline_identities"
+   ],
+   "seeds": 11
+  },
+  "symmetric_recursions": {
+   "families": [
+    "newton_girard_recursion"
+   ],
+   "seeds": 10
+  },
+  "thermal_moments": {
+   "families": [
+    "partition_function_moments"
+   ],
+   "seeds": 10
+  },
+  "transfer_recursions": {
+   "families": [
+    "dimer_ladder",
+    "lattice_gas_density"
+   ],
+   "seeds": 21
+  },
+  "two_port_cascades": {
+   "families": [
+    "two_port_cascade"
+   ],
+   "seeds": 10
+  },
+  "vibration_determinants": {
+   "families": [
+    "secular_determinant"
+   ],
+   "seeds": 10
+  },
+  "wronskian_determinants": {
+   "families": [
+    "wronskian"
+   ],
+   "seeds": 10
+  }
+ },
+ "balanced_per_family_cap_used": 11,
+ "collection": "search-seeds-500-v1",
+ "diagnostic": {
+  "budget_limits": {
+   "max_actions": 59,
+   "wall_time": 1
+  },
+  "by_stratum": {
+   "1000_10000": {
+    "observed_multi_step": 10,
+    "one_step": 9,
+    "unresolved_no_trace": 1
+   },
+   "100_299": {
+    "observed_multi_step": 11,
+    "one_step": 6,
+    "temporary_growth": 2,
+    "unresolved_no_trace": 1
+   },
+   "300_999": {
+    "observed_multi_step": 9,
+    "one_step": 9,
+    "temporary_growth": 1,
+    "unresolved_no_trace": 1
+   }
+  },
+  "case_seconds": 300.0,
+  "catalogue_truncated": 45,
+  "categories": {
+   "observed_multi_step": 30,
+   "one_step": 24,
+   "temporary_growth": 3,
+   "unresolved_no_trace": 3
+  },
+  "claim": "best found under bounded B2; unresolved seeds stay in the collection",
+  "limits": {
+   "catalogue": "v2",
+   "growth_factor": 8.0,
+   "max_actions": 20000,
+   "max_candidates": 512,
+   "max_coefficient_bits": 131072,
+   "max_depth": 8,
+   "max_nodes": 400000,
+   "max_power": 256,
+   "max_states": 200,
+   "max_subsets": 32,
+   "max_terms": 400000
+  },
+  "sample": 60,
+  "stop_reasons": {
+   "budget_exhausted": 60
+  },
+  "timed_out": 1
+ },
+ "domain": {
+  "seeds_with_construction_divisors": 440,
+  "seeds_with_divisors_erased_by_normalization": 137
+ },
+ "encoder": {
+  "dag_nodes": {
+   "max": 499,
+   "min": 22
+  },
+  "eligible": 500,
+  "leaves": {
+   "max": 9897,
+   "min": 100
+  },
+  "symbols_histogram": {
+   "1": 57,
+   "2": 206,
+   "3": 136,
+   "4": 84,
+   "5": 17
+  },
+  "within_preferred_four_symbols": 483
+ },
+ "excluded_constructions": {
+  "chromatic_ratio": "deletion-contraction polynomials are combined into expanded forms that stay < 100 leaves for every graph pair tried",
+  "flow_polynomial": "deletion-contraction outputs are combined into short expanded polynomials (< 100 leaves)",
+  "hoppe_urn_recursion": "core normalization combines the recursion into its closed form (no simplification structure survives)",
+  "inclusion_exclusion": "signed products combine into a short expanded polynomial (< 100 leaves)",
+  "macwilliams_transform": "iterated transforms cancel under core normalization; single transforms stay < 100 leaves",
+  "polya_urn_recursion": "core normalization combines the urn recursion into its closed Pochhammer-product form",
+  "ricci_scalar": "derivative formulas collapse to < 100 leaves for every metric tried"
+ },
+ "exclusion_details": {
+  "construction_error_or_timeout": [
+   {
+    "error": "worker exited -24: ",
+    "seed_id": "integrator_steps--469fad9df877"
+   },
+   {
+    "error": "worker exited -24: ",
+    "seed_id": "integrator_steps--0870641c8e48"
+   },
+   {
+    "error": "worker exited -24: ",
+    "seed_id": "integrator_steps--340e5f824283"
+   },
+   {
+    "error": "construction_rejected",
+    "seed_id": "thiele_interpolation--73bf83e48d39"
+   },
+   {
+    "error": "construction_rejected",
+    "seed_id": "thiele_interpolation--3f03208b86f3"
+   }
+  ],
+  "encoder_ineligible": [
+   {
+    "dag_nodes": 601,
+    "seed_id": "annuity_sums--22333bb5a3f3",
+    "symbols": 2
+   },
+   {
+    "dag_nodes": 543,
+    "seed_id": "annuity_sums--a32e28d8bd5b",
+    "symbols": 2
+   },
+   {
+    "dag_nodes": 523,
+    "seed_id": "bernstein_operator--6ea2ae4db782",
+    "symbols": 2
+   },
+   {
+    "dag_nodes": 536,
+    "seed_id": "bernstein_operator--d1ed8affd7f6",
+    "symbols": 2
+   },
+   {
+    "dag_nodes": 676,
+    "seed_id": "bernstein_operator--8801999a80fb",
+    "symbols": 2
+   },
+   {
+    "dag_nodes": 540,
+    "seed_id": "bernstein_operator--25e71f711f36",
+    "symbols": 2
+   },
+   {
+    "dag_nodes": 678,
+    "seed_id": "bernstein_operator--49878aed192d",
+    "symbols": 2
+   },
+   {
+    "dag_nodes": 540,
+    "seed_id": "binomial_expectation--c23fae0431f7",
+    "symbols": 1
+   },
+   {
+    "dag_nodes": 542,
+    "seed_id": "binomial_expectation--b14034ec3ace",
+    "symbols": 1
+   },
+   {
+    "dag_nodes": 664,
+    "seed_id": "binomial_expectation--afe80b525a86",
+    "symbols": 2
+   }
+  ],
+  "equivalence_overlap_with_existing_collection": [
+   {
+    "indexes": [
+     "authored-500-candidate-v4"
+    ],
+    "seed_id": "bernstein_operator--80729481fc79"
+   },
+   {
+    "indexes": [
+     "authored-500-candidate-v4"
+    ],
+    "seed_id": "bernstein_operator--a3a2ddd31524"
+   },
+   {
+    "indexes": [
+     "authored-500-candidate-v4"
+    ],
+    "seed_id": "bernstein_operator--bd33ad72d74f"
+   },
+   {
+    "indexes": [
+     "authored-500-candidate-v4"
+    ],
+    "seed_id": "bernstein_operator--5d0c71d9867a"
+   },
+   {
+    "indexes": [
+     "authored-500-candidate-v4"
+    ],
+    "seed_id": "bernstein_operator--2718d79a3146"
+   },
+   {
+    "indexes": [
+     "authored-extra-500-v1"
+    ],
+    "seed_id": "erlang_recursion--d64b0867b515"
+   },
+   {
+    "indexes": [
+     "authored-extra-500-v1"
+    ],
+    "seed_id": "erlang_recursion--26d7579ceb0b"
+   },
+   {
+    "indexes": [
+     "authored-extra-500-v1"
+    ],
+    "seed_id": "erlang_recursion--149c5330e974"
+   },
+   {
+    "indexes": [
+     "authored-extra-500-v1"
+    ],
+    "seed_id": "erlang_recursion--671491b8e470"
+   }
+  ],
+  "exact_duplicate": [
+   {
+    "same_as": "fortuin_kasteleyn_sum--6be46ab89c73",
+    "seed_id": "fortuin_kasteleyn_sum--1dde0bf2e854"
+   },
+   {
+    "same_as": "fortuin_kasteleyn_sum--453cc57c20f3",
+    "seed_id": "fortuin_kasteleyn_sum--387afb6b035c"
+   }
+  ],
+  "size_over_10000": [
+   "dimer_ladder--1fcdf78c17d2",
+   "dimer_ladder--3577e3e4543a",
+   "dimer_ladder--a4cdddfbffe3",
+   "dimer_ladder--a9e262e91dcc",
+   "divided_differences--8481b2152118",
+   "divided_differences--8af0def983ce",
+   "divided_differences--55c2bdb29005",
+   "divided_differences--de83892b8ad5",
+   "divided_differences--ca51918a4916",
+   "divided_differences--94a1063fa515",
+   "divided_differences--79f127a222f1",
+   "divided_differences--d81b51b9fbb0",
+   "divided_differences--36251b7f4c2d",
+   "divided_differences--c078eaa9048e",
+   "erlang_recursion--63f2ccae2209",
+   "erlang_recursion--0320b85d0076",
+   "erlang_recursion--dede98e1fc76",
+   "erlang_recursion--c06c68bb9a9e",
+   "erlang_recursion--a9de1cec1e7b",
+   "erlang_recursion--1aa7cd859bea",
+   "erlang_recursion--ebcd5cb81a37",
+   "erlang_recursion--492dc5760d91",
+   "erlang_recursion--30a304c4b196",
+   "erlang_recursion--7b3e3e7772c8",
+   "erlang_recursion--a52a90657c81",
+   "erlang_recursion--e9e49f789c78",
+   "erlang_recursion--9e4200645570",
+   "erlang_recursion--387db43449bc",
+   "gram_schmidt--c6a9f3b683c6",
+   "gram_schmidt--e26df812bbef",
+   "gram_schmidt--faa326beffd0",
+   "gram_schmidt--96b69319a68e",
+   "gram_schmidt--e5451c2fa6f6",
+   "gram_schmidt--d2380bf4ae0e",
+   "hmm_forward--ae879ba1e6ea",
+   "hmm_forward--df29b514b33c",
+   "hmm_forward--8b81c221ebf9",
+   "kalman_riccati--21a9f5a19da2",
+   "kalman_riccati--f3f5cf67142c",
+   "kalman_riccati--58e06eb648f6",
+   "kalman_riccati--c4be544b4f4d",
+   "kalman_riccati--51648ee75d7a",
+   "lattice_gas_density--b9580d274b49",
+   "lattice_gas_density--c7825e76f081",
+   "lattice_gas_density--bfa5e190f8f9",
+   "lattice_gas_density--910bab338548",
+   "lattice_gas_density--1df9e4873217",
+   "lattice_gas_density--0fbbaa81c56c",
+   "lattice_gas_density--bd562015c3b8",
+   "lattice_gas_density--2745cb296662",
+   "least_squares_fit--09112b203e09",
+   "least_squares_fit--c6d94dd6ecfb",
+   "mixed_equilibrium--ab336335daf6",
+   "mixed_equilibrium--3146e30b1943",
+   "mixed_equilibrium--a4ed3480af43",
+   "moment_cumulant_recursion--ca0c1e81e915",
+   "moment_cumulant_recursion--42135b0c391d",
+   "moment_cumulant_recursion--b309a18e48b2",
+   "moment_cumulant_recursion--6550b276ff0c",
+   "moment_cumulant_recursion--a7342191f359",
+   "newton_girard_recursion--c3f7996281e8",
+   "newton_girard_recursion--346f5a7ce37c",
+   "newton_girard_recursion--936488b44ebf",
+   "newton_girard_recursion--d8c6ed42c845",
+   "newton_girard_recursion--810bc66dfd8f",
+   "newton_girard_recursion--cad43aec1cce",
+   "newton_girard_recursion--a06c72ccca10",
+   "pade_reconstruction--81f23326671d",
+   "pade_reconstruction--4998998208c3",
+   "pade_reconstruction--31e4248b921b",
+   "pade_reconstruction--26960f8d6c87",
+   "pade_reconstruction--24aabbd3804c",
+   "pade_reconstruction--f2a65d04d589",
+   "pade_reconstruction--dfb3d4d723b5",
+   "pade_reconstruction--e136b168c413",
+   "quadratic_programme--c52da04fee0d",
+   "quadratic_programme--218797c5cc62",
+   "quadratic_programme--4f4b8a2f1050",
+   "six_points_on_conic--d1de8e372897",
+   "six_points_on_conic--289c39346d9f",
+   "six_points_on_conic--383f0507d353",
+   "wronskian--a330048d5132",
+   "wronskian--4b2df6ebde93"
+  ]
+ },
+ "exclusions": {
+  "construction_error_or_timeout": 5,
+  "encoder_ineligible": 10,
+  "equivalence_overlap_with_existing_collection": 9,
+  "exact_duplicate": 2,
+  "size_over_10000": 83,
+  "size_under_100": 231
+ },
+ "families": 51,
+ "indexes": [
+  {
+   "keys": {
+    "canonical": 0,
+    "renaming": 484,
+    "structural": 500
+   },
+   "kind": "authored_collection",
+   "name": "authored-500-candidate-v4"
+  },
+  {
+   "keys": {
+    "canonical": 390,
+    "renaming": 194,
+    "structural": 500
+   },
+   "kind": "authored_collection",
+   "name": "authored-extra-500-v1"
+  },
+  {
+   "keys": {
+    "canonical": 499,
+    "renaming": 443,
+    "structural": 500
+   },
+   "kind": "authored_collection",
+   "name": "authored-multistep-500-v3"
+  },
+  {
+   "keys": {
+    "canonical": "not_available",
+    "renaming": 2420,
+    "structural": 2500
+   },
+   "kind": "frozen_corpus",
+   "name": "benchmark-candidate-v3",
+   "reserved_templates": [
+    [
+     "barycentric_sum",
+     "telescoping",
+     "test"
+    ],
+    [
+     "block_collected",
+     "polynomial_representations",
+     "validation"
+    ],
+    [
+     "content_monomial",
+     "polynomial_representations",
+     "validation"
+    ],
+    [
+     "coprime_denominator_mix",
+     "coprime_quadratics",
+     "test"
+    ],
+    [
+     "coupled_channels",
+     "propagator_channels",
+     "train"
+    ],
+    [
+     "cross_cancel",
+     "cancellation_identities",
+     "train"
+    ],
+    [
+     "derivative_rational",
+     "derivative_entries",
+     "train"
+    ],
+    [
+     "determinant_zero",
+     "cancellation_identities",
+     "train"
+    ],
+    [
+     "disguised_zero",
+     "cancellation_identities",
+     "train"
+    ],
+    [
+     "finite_difference",
+     "finite_difference",
+     "test"
+    ],
+    [
+     "fraction_product_identity",
+     "cancellation_identities",
+     "train"
+    ],
+    [
+     "hessian_entry",
+     "derivative_entries",
+     "train"
+    ],
+    [
+     "jacobian_entry",
+     "derivative_entries",
+     "train"
+    ],
+    [
+     "mixed_derivative",
+     "derivative_entries",
+     "train"
+    ],
+    [
+     "mixed_mass",
+     "propagator_channels",
+     "train"
+    ],
+    [
+     "nested_disguised_one",
+     "cancellation_identities",
+     "train"
+    ],
+    [
+     "nested_fraction",
+     "nested_rational",
+     "train"
+    ],
+    [
+     "nested_horner",
+     "polynomial_representations",
+     "validation"
+    ],
+    [
+     "product_sum_switch",
+     "polynomial_representations",
+     "validation"
+    ],
+    [
+     "reciprocal_relation",
+     "cancellation_identities",
+     "train"
+    ],
+    [
+     "repeated_irreducible",
+     "repeated_quadratic",
+     "test"
+    ],
+    [
+     "repeated_propagator",
+     "propagator_channels",
+     "train"
+    ],
+    [
+     "resolvent_identity",
+     "cancellation_identities",
+     "train"
+    ],
+    [
+     "separated_pair_cancel",
+     "cancellation_identities",
+     "train"
+    ],
+    [
+     "series_parameter",
+     "polynomial_representations",
+     "validation"
+    ],
+    [
+     "shared_mass",
+     "propagator_channels",
+     "train"
+    ],
+    [
+     "sparse_variable_order",
+     "polynomial_representations",
+     "validation"
+    ],
+    [
+     "symmetric_pair",
+     "symmetric_channels",
+     "test"
+    ],
+    [
+     "telescoping_chain",
+     "telescoping",
+     "test"
+    ],
+    [
+     "weighted_numerators",
+     "propagator_channels",
+     "train"
+    ]
+   ],
+   "splits": {
+    "test": 500,
+    "train": 1500,
+    "validation": 500
+   },
+   "sqlite_sha256": "fb3b1822b5530ff6e32427d0a046db5d40fd11215ce90196d2b7a0d43274f0a0",
+   "tasks": 2500
+  },
+  {
+   "keys": {
+    "canonical": "not_available",
+    "renaming": 2405,
+    "structural": 2500
+   },
+   "kind": "frozen_corpus",
+   "name": "benchmark-coverage-v2-r2",
+   "reserved_templates": [
+    [
+     "continued_fraction_coordinates",
+     "tridiagonal_elimination",
+     "test"
+    ],
+    [
+     "coupled_channels",
+     "propagator_channels",
+     "train"
+    ],
+    [
+     "cross_cancel",
+     "expanded_rational_identities",
+     "train"
+    ],
+    [
+     "derivative_rational",
+     "rational_differentiation",
+     "train"
+    ],
+    [
+     "disguised_zero",
+     "expanded_rational_identities",
+     "train"
+    ],
+    [
+     "expanded_product_chain",
+     "polynomial_products",
+     "train"
+    ],
+    [
+     "finite_difference_resolvent",
+     "interpolation_divided_differences",
+     "test"
+    ],
+    [
+     "fraction_product_identity",
+     "expanded_rational_identities",
+     "train"
+    ],
+    [
+     "gaussian_ldu_entry",
+     "tridiagonal_elimination",
+     "test"
+    ],
+    [
+     "gaussian_schur_entry",
+     "tridiagonal_elimination",
+     "test"
+    ],
+    [
+     "hessian_entry",
+     "rational_differentiation",
+     "train"
+    ],
+    [
+     "jacobian_entry",
+     "rational_differentiation",
+     "train"
+    ],
+    [
+     "lagrange_barycentric",
+     "interpolation_divided_differences",
+     "test"
+    ],
+    [
+     "mixed_derivative",
+     "rational_differentiation",
+     "train"
+    ],
+    [
+     "mixed_mass",
+     "propagator_channels",
+     "train"
+    ],
+    [
+     "monomial_content_blocks",
+     "polynomial_products",
+     "train"
+    ],
+    [
+     "multivariate_collect_blocks",
+     "rational_coefficient_collection",
+     "validation"
+    ],
+    [
+     "nested_fraction",
+     "nested_rational",
+     "train"
+    ],
+    [
+     "newton_interpolation",
+     "interpolation_divided_differences",
+     "test"
+    ],
+    [
+     "quadratic_spectral_sum",
+     "irreducible_spectra",
+     "validation"
+    ],
+    [
+     "rank_one_determinant",
+     "determinant_identities",
+     "validation"
+    ],
+    [
+     "repeated_propagator",
+     "propagator_channels",
+     "train"
+    ],
+    [
+     "resolvent_identity",
+     "expanded_rational_identities",
+     "train"
+    ],
+    [
+     "separated_pair_cancel",
+     "expanded_rational_identities",
+     "train"
+    ],
+    [
+     "series_reciprocal_cubic",
+     "rational_generating_series",
+     "validation"
+    ],
+    [
+     "series_reciprocal_quadratic",
+     "rational_generating_series",
+     "validation"
+    ],
+    [
+     "shared_mass",
+     "propagator_channels",
+     "train"
+    ],
+    [
+     "sparse_horner_blocks",
+     "polynomial_products",
+     "train"
+    ],
+    [
+     "vandermonde_determinant",
+     "determinant_identities",
+     "validation"
+    ],
+    [
+     "weighted_numerators",
+     "propagator_channels",
+     "train"
+    ]
+   ],
+   "splits": {
+    "test": 500,
+    "train": 1500,
+    "validation": 500
+   },
+   "sqlite_sha256": "2a6c7af6039ffdb66d1e8acd2f88732d86365915c31d46e7421873c26dd86576",
+   "tasks": 2500
+  },
+  {
+   "complete": true,
+   "index_sha256": "d584193b0b8c19490fcff1eeebc436859051d6462120d834def819e89d763213",
+   "keys": {
+    "canonical": 100,
+    "renaming": 100,
+    "structural": 5111
+   },
+   "kind": "garden_index",
+   "name": "garden-overlap-index-v1"
+  }
+ ],
+ "inverse_scramble_controls": 0,
+ "manifest": {
+  "files": {
+   "diagnostics.jsonl.gz": {
+    "bytes": 46554,
+    "sha256": "ee805555e8915114ca094db65fba18e7752f37cd87a273f363d4bcdbb7d0e0d3"
+   },
+   "seeds.jsonl.gz": {
+    "bytes": 514850,
+    "sha256": "5bb3874820f30d803a2920693c0e96c421752b9f46f9700c0edff2f8fae17fa1"
+   }
+  },
+  "resume_identity": "d8c1ba425de5c5d42977e7048ce772e7ccd5fc880a390e3fe47c241c336b30ad"
+ },
+ "mechanism_linked_groups": {
+  "groups": [
+   {
+    "families": [
+     "bridge_impedance",
+     "effective_resistance",
+     "fortuin_kasteleyn_sum",
+     "hitting_probability",
+     "least_squares_fit",
+     "markov_stationary",
+     "matching_polynomial",
+     "mixed_equilibrium",
+     "pade_reconstruction",
+     "quadratic_programme",
+     "radical_chain_steady_state",
+     "secular_determinant"
+    ],
+    "seeds": 119
+   },
+   {
+    "families": [
+     "evolute",
+     "gaussian_curvature",
+     "inscribed_polygon_area",
+     "parametrisation_residual",
+     "six_points_on_conic"
+    ],
+    "seeds": 47
+   },
+   {
+    "families": [
+     "erlang_recursion",
+     "integrator_steps",
+     "kalman_riccati",
+     "newton_iteration"
+    ],
+    "seeds": 36
+   },
+   {
+    "families": [
+     "bayes_net_posterior",
+     "binomial_expectation",
+     "hmm_forward"
+    ],
+    "seeds": 32
+   },
+   {
+    "families": [
+     "cayley_bezout_quotient",
+     "linear_elimination",
+     "sylvester_resultant"
+    ],
+    "seeds": 29
+   },
+   {
+    "families": [
+     "dimer_ladder",
+     "lattice_gas_density"
+    ],
+    "seeds": 21
+   },
+   {
+    "families": [
+     "divided_differences",
+     "thiele_interpolation"
+    ],
+    "seeds": 21
+   },
+   {
+    "families": [
+     "remainder_sequence",
+     "sturm_chain"
+    ],
+    "seeds": 20
+   },
+   {
+    "families": [
+     "bernstein_operator",
+     "stirling_basis_change"
+    ],
+    "seeds": 18
+   },
+   {
+    "families": [
+     "bspline_identities"
+    ],
+    "seeds": 11
+   },
+   {
+    "families": [
+     "buzen_convolution"
+    ],
+    "seeds": 11
+   },
+   {
+    "families": [
+     "hypergeometric_contiguous"
+    ],
+    "seeds": 11
+   },
+   {
+    "families": [
+     "annuity_sums"
+    ],
+    "seeds": 10
+   },
+   {
+    "families": [
+     "barycentric_reconstruction"
+    ],
+    "seeds": 10
+   },
+   {
+    "families": [
+     "derivative_tower"
+    ],
+    "seeds": 10
+   },
+   {
+    "families": [
+     "mason_gain_formula"
+    ],
+    "seeds": 10
+   },
+   {
+    "families": [
+     "moment_cumulant_recursion"
+    ],
+    "seeds": 10
+   },
+   {
+    "families": [
+     "newton_girard_recursion"
+    ],
+    "seeds": 10
+   },
+   {
+    "families": [
+     "partition_function_moments"
+    ],
+    "seeds": 10
+   },
+   {
+    "families": [
+     "principal_specialisation"
+    ],
+    "seeds": 10
+   },
+   {
+    "families": [
+     "rayleigh_schrodinger"
+    ],
+    "seeds": 10
+   },
+   {
+    "families": [
+     "two_port_cascade"
+    ],
+    "seeds": 10
+   },
+   {
+    "families": [
+     "wronskian"
+    ],
+    "seeds": 10
+   },
+   {
+    "families": [
+     "gram_schmidt"
+    ],
+    "seeds": 8
+   },
+   {
+    "families": [
+     "reynolds_average"
+    ],
+    "seeds": 6
+   }
+  ],
+  "note": "declared components joined through shared helper code (SHARED_MECHANISMS); generic operations not counted"
+ },
+ "overlap": {
+  "authored-500-candidate-v4": {
+   "exact_equivalence": 0,
+   "frozen_validation_or_test": 0,
+   "nonconstant_renaming_or_equivalence": 0,
+   "not_checkable": {
+    "renaming:unsupported": 17
+   },
+   "renaming": 50,
+   "structural": 0
+  },
+  "authored-extra-500-v1": {
+   "exact_equivalence": 56,
+   "frozen_validation_or_test": 0,
+   "nonconstant_renaming_or_equivalence": 0,
+   "not_checkable": {
+    "renaming:unsupported": 17
+   },
+   "renaming": 56,
+   "structural": 0
+  },
+  "authored-multistep-500-v3": {
+   "exact_equivalence": 0,
+   "frozen_validation_or_test": 0,
+   "nonconstant_renaming_or_equivalence": 0,
+   "not_checkable": {
+    "renaming:unsupported": 17
+   },
+   "renaming": 0,
+   "structural": 0
+  },
+  "benchmark-candidate-v3": {
+   "exact_equivalence": 0,
+   "frozen_validation_or_test": 0,
+   "nonconstant_renaming_or_equivalence": 0,
+   "not_checkable": {
+    "exact_equivalence:not_available": 500,
+    "renaming:unsupported": 17
+   },
+   "renaming": 0,
+   "structural": 0
+  },
+  "benchmark-coverage-v2-r2": {
+   "exact_equivalence": 0,
+   "frozen_validation_or_test": 0,
+   "nonconstant_renaming_or_equivalence": 0,
+   "not_checkable": {
+    "exact_equivalence:not_available": 500,
+    "renaming:unsupported": 17
+   },
+   "renaming": 0,
+   "structural": 0
+  },
+  "garden-overlap-index-v1": {
+   "exact_equivalence": 0,
+   "frozen_validation_or_test": 0,
+   "nonconstant_renaming_or_equivalence": 0,
+   "not_checkable": {
+    "renaming:unsupported": 17
+   },
+   "renaming": 0,
+   "structural": 0
+  }
+ },
+ "per_family": {
+  "annuity_sums": 10,
+  "barycentric_reconstruction": 10,
+  "bayes_net_posterior": 10,
+  "bernstein_operator": 8,
+  "binomial_expectation": 11,
+  "bridge_impedance": 11,
+  "bspline_identities": 11,
+  "buzen_convolution": 11,
+  "cayley_bezout_quotient": 10,
+  "derivative_tower": 10,
+  "dimer_ladder": 11,
+  "divided_differences": 11,
+  "effective_resistance": 10,
+  "erlang_recursion": 6,
+  "evolute": 10,
+  "fortuin_kasteleyn_sum": 10,
+  "gaussian_curvature": 8,
+  "gram_schmidt": 8,
+  "hitting_probability": 11,
+  "hmm_forward": 11,
+  "hypergeometric_contiguous": 11,
+  "inscribed_polygon_area": 10,
+  "integrator_steps": 10,
+  "kalman_riccati": 10,
+  "lattice_gas_density": 10,
+  "least_squares_fit": 10,
+  "linear_elimination": 10,
+  "markov_stationary": 10,
+  "mason_gain_formula": 10,
+  "matching_polynomial": 10,
+  "mixed_equilibrium": 10,
+  "moment_cumulant_recursion": 10,
+  "newton_girard_recursion": 10,
+  "newton_iteration": 10,
+  "pade_reconstruction": 10,
+  "parametrisation_residual": 10,
+  "partition_function_moments": 10,
+  "principal_specialisation": 10,
+  "quadratic_programme": 10,
+  "radical_chain_steady_state": 7,
+  "rayleigh_schrodinger": 10,
+  "remainder_sequence": 10,
+  "reynolds_average": 6,
+  "secular_determinant": 10,
+  "six_points_on_conic": 9,
+  "stirling_basis_change": 10,
+  "sturm_chain": 10,
+  "sylvester_resultant": 9,
+  "thiele_interpolation": 10,
+  "two_port_cascade": 10,
+  "wronskian": 10
+ },
+ "per_family_by_stratum": {
+  "annuity_sums": {
+   "1000_10000": 1,
+   "100_299": 1,
+   "300_999": 8
+  },
+  "barycentric_reconstruction": {
+   "100_299": 10
+  },
+  "bayes_net_posterior": {
+   "1000_10000": 10
+  },
+  "bernstein_operator": {
+   "300_999": 8
+  },
+  "binomial_expectation": {
+   "1000_10000": 3,
+   "300_999": 8
+  },
+  "bridge_impedance": {
+   "1000_10000": 3,
+   "300_999": 8
+  },
+  "bspline_identities": {
+   "1000_10000": 6,
+   "300_999": 5
+  },
+  "buzen_convolution": {
+   "1000_10000": 7,
+   "300_999": 4
+  },
+  "cayley_bezout_quotient": {
+   "100_299": 10
+  },
+  "derivative_tower": {
+   "100_299": 8,
+   "300_999": 2
+  },
+  "dimer_ladder": {
+   "1000_10000": 7,
+   "300_999": 4
+  },
+  "divided_differences": {
+   "1000_10000": 7,
+   "300_999": 4
+  },
+  "effective_resistance": {
+   "100_299": 6,
+   "300_999": 4
+  },
+  "erlang_recursion": {
+   "1000_10000": 2,
+   "100_299": 2,
+   "300_999": 2
+  },
+  "evolute": {
+   "100_299": 6,
+   "300_999": 4
+  },
+  "fortuin_kasteleyn_sum": {
+   "100_299": 6,
+   "300_999": 4
+  },
+  "gaussian_curvature": {
+   "100_299": 7,
+   "300_999": 1
+  },
+  "gram_schmidt": {
+   "1000_10000": 2,
+   "100_299": 3,
+   "300_999": 3
+  },
+  "hitting_probability": {
+   "1000_10000": 7,
+   "300_999": 4
+  },
+  "hmm_forward": {
+   "1000_10000": 7,
+   "300_999": 4
+  },
+  "hypergeometric_contiguous": {
+   "1000_10000": 4,
+   "300_999": 7
+  },
+  "inscribed_polygon_area": {
+   "100_299": 6,
+   "300_999": 4
+  },
+  "integrator_steps": {
+   "1000_10000": 4,
+   "100_299": 2,
+   "300_999": 4
+  },
+  "kalman_riccati": {
+   "1000_10000": 6,
+   "300_999": 4
+  },
+  "lattice_gas_density": {
+   "1000_10000": 7,
+   "300_999": 3
+  },
+  "least_squares_fit": {
+   "1000_10000": 6,
+   "300_999": 4
+  },
+  "linear_elimination": {
+   "100_299": 6,
+   "300_999": 4
+  },
+  "markov_stationary": {
+   "1000_10000": 6,
+   "300_999": 4
+  },
+  "mason_gain_formula": {
+   "100_299": 4,
+   "300_999": 6
+  },
+  "matching_polynomial": {
+   "100_299": 7,
+   "300_999": 3
+  },
+  "mixed_equilibrium": {
+   "1000_10000": 6,
+   "300_999": 4
+  },
+  "moment_cumulant_recursion": {
+   "1000_10000": 6,
+   "300_999": 4
+  },
+  "newton_girard_recursion": {
+   "1000_10000": 4,
+   "300_999": 6
+  },
+  "newton_iteration": {
+   "100_299": 5,
+   "300_999": 5
+  },
+  "pade_reconstruction": {
+   "1000_10000": 5,
+   "300_999": 5
+  },
+  "parametrisation_residual": {
+   "100_299": 6,
+   "300_999": 4
+  },
+  "partition_function_moments": {
+   "100_299": 6,
+   "300_999": 4
+  },
+  "principal_specialisation": {
+   "100_299": 6,
+   "300_999": 4
+  },
+  "quadratic_programme": {
+   "1000_10000": 5,
+   "300_999": 5
+  },
+  "radical_chain_steady_state": {
+   "100_299": 5,
+   "300_999": 2
+  },
+  "rayleigh_schrodinger": {
+   "1000_10000": 6,
+   "300_999": 4
+  },
+  "remainder_sequence": {
+   "1000_10000": 3,
+   "100_299": 3,
+   "300_999": 4
+  },
+  "reynolds_average": {
+   "100_299": 4,
+   "300_999": 2
+  },
+  "secular_determinant": {
+   "100_299": 6,
+   "300_999": 4
+  },
+  "six_points_on_conic": {
+   "1000_10000": 6,
+   "300_999": 3
+  },
+  "stirling_basis_change": {
+   "1000_10000": 3,
+   "100_299": 3,
+   "300_999": 4
+  },
+  "sturm_chain": {
+   "1000_10000": 3,
+   "100_299": 1,
+   "300_999": 6
+  },
+  "sylvester_resultant": {
+   "100_299": 8,
+   "300_999": 1
+  },
+  "thiele_interpolation": {
+   "1000_10000": 3,
+   "100_299": 4,
+   "300_999": 3
+  },
+  "two_port_cascade": {
+   "100_299": 6,
+   "300_999": 4
+  },
+  "wronskian": {
+   "1000_10000": 5,
+   "100_299": 3,
+   "300_999": 2
+  }
+ },
+ "per_stratum": {
+  "1000_10000": 150,
+  "100_299": 150,
+  "300_999": 200
+ },
+ "records": 500,
+ "release": {
+  "human_review": "pending",
+  "split": "unassigned",
+  "training_admitted": 0
+ },
+ "representatives": [
+  {
+   "dag_nodes": 64,
+   "diagnostic": {
+    "best_found_digest": "2d265798c63c90995e73fb75103cea90f1781ae52511acf14a2581931292e2b9",
+    "best_found_leaves": 169,
+    "budget_limit": "max_actions",
+    "catalogue_enumeration_complete": false,
+    "category": "observed_multi_step",
+    "initial_leaves": 636,
+    "sampled": true,
+    "steps": 2,
+    "stop_reason": "budget_exhausted",
+    "strategy": "native_b2",
+    "timed_out": false,
+    "uphill_steps": 0
+   },
+   "expression": "x^10 + 2 * x^9 + x^8 + x^7 - x^6 - x^5 - 2 * x^4 - 3 * x^3 - x * (x^9 + 2 * x^8 + x^7 * (a + 2) + 3 * x^6 + x^5 * (a - 1) - 3 * x^4 + x^3 + x^2 - x * (x^10 + 2 * x^9 + x^8 + x^7 - x^6 - x^5 - 2 * x^4 - 3 * x^3 + 3 * x^2 - x * (x^9 + 2 * x^8 + x^7 * (a + 2) + 3 * x^6 + x^5 * (a - 1) - 3 * x^4 + x^3 + x^2 - 3 * x - 1) - 3) / (-a - 1) - 3 * x - 2 * a * (x^10 + 2 * x^9 + x^8 + x^7 - x^6 - x^5 - 2 * x^4 - 3 * x^3 + 3 * x^2 - x * (x^9 + 2 * x^8 + x^7 * (a + 2) + 3 * x^6 + x^5 * (a - 1) - 3 * x^4 + x^3 + x^2 - 3 * x - 1) - 3) / ((-a - 1) * (a + 1)) - 1) * (a^2 + 2 * a + 1) * (-a - 1) / (a^3 + 3 * a^2 + 2) + 3 * x^2 - x * (x^9 + 2 * x^8 + x^7 * (a + 2) + 3 * x^6 + x^5 * (a - 1) - 3 * x^4 + x^3 + x^2 - 3 * x - 1) - (x^9 + 2 * x^8 + x^7 * (a + 2) + 3 * x^6 + x^5 * (a - 1) - 3 * x^4 + x^3 + x^2 - x * (x^10 + 2 * x^9 + x^8 + x^7 - x^6 - x^5 - 2 * x^4 - 3 * x^3 + 3 * x^2 - x * (x^9 + 2 * x^8 + x^7 * (a + 2) + 3 * x^6 + x^5 * (a - 1) - 3 * x^4 + x^3 + x^2 - 3 * x - 1) - 3) / (-a - 1) - 3 * x - 2 * a * (x^10 + 2 * x^9 + x^8 + x^7 - x^6 - x^5 - 2 * x^4 - 3 * x^3 + 3 * x^2 - x * (x^9 + 2 * x^8 + x^7 * (a + 2) + 3 * x^6 + x^5 * (a - 1) - 3 * x^4 + x^3 + x^2 - 3 * x - 1) - 3) / ((-a - 1) * (a + 1)) - 1) * (3 * a^2 - a^3 + 13 * a + 1) * (a^2 + 2 * a + 1) / (a^3 + 3 * a^2 + 2)^2 - 3",
+   "family": "remainder_sequence",
+   "leaves": 636,
+   "params": {
+    "deg": 10,
+    "steps": 3
+   },
+   "seed_id": "remainder_sequence--4dd15d8ba2e1",
+   "stratum": "300_999",
+   "symbols": [
+    "a",
+    "x"
+   ]
+  },
+  {
+   "dag_nodes": 110,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "(7 - 16 * a^2 * ((20 * a^2 + (a + b)^2 + (3 * a + b)^2 + (5 * a + b)^2) * (15 * a + 3 * b) * (131 * a + 19 * b) - (128 * a^2 - 2 * (a + b)^2 + 4 * (3 * a + b)^2 + 17 * (5 * a + b)^2) * (15 * a + 3 * b)^2 + 30 * (72 * a^3 + (a + b)^3 + (3 * a + b)^3 + (5 * a + b)^3) * (15 * a + 3 * b) - 5 * (72 * a^3 + (a + b)^3 + (3 * a + b)^3 + (5 * a + b)^3) * (131 * a + 19 * b) - 30 * (20 * a^2 + (a + b)^2 + (3 * a + b)^2 + (5 * a + b)^2)^2 + 5 * (20 * a^2 + (a + b)^2 + (3 * a + b)^2 + (5 * a + b)^2) * (128 * a^2 - 2 * (a + b)^2 + 4 * (3 * a + b)^2 + 17 * (5 * a + b)^2)) / (2 * (72 * a^3 + (a + b)^3 + (3 * a + b)^3 + (5 * a + b)^3) * (20 * a^2 + (a + b)^2 + (3 * a + b)^2 + (5 * a + b)^2) * (15 * a + 3 * b) - (272 * a^4 + (a + b)^4 + (3 * a + b)^4 + (5 * a + b)^4) * (15 * a + 3 * b)^2 - (20 * a^2 + (a + b)^2 + (3 * a + b)^2 + (5 * a + b)^2)^3 + 5 * (272 * a^4 + (a + b)^4 + (3 * a + b)^4 + (5 * a + b)^4) * (20 * a^2 + (a + b)^2 + (3 * a + b)^2 + (5 * a + b)^2) - 5 * (72 * a^3 + (a + b)^3 + (3 * a + b)^3 + (5 * a + b)^3)^2) - 4 * a * ((20 * a^2 + (a + b)^2 + (3 * a + b)^2 + (5 * a + b)^2) * (128 * a^2 - 2 * (a + b)^2 + 4 * (3 * a + b)^2 + 17 * (5 * a + b)^2) * (15 * a + 3 * b) - (20 * a^2 + (a + b)^2 + (3 * a + b)^2 + (5 * a + b)^2)^2 * (131 * a + 19 * b) - 30 * (272 * a^4 + (a + b)^4 + (3 * a + b)^4 + (5 * a + b)^4) * (15 * a + 3 * b) + 5 * (272 * a^4 + (a + b)^4 + (3 * a + b)^4 + (5 * a + b)^4) * (131 * a + 19 * b) + 30 * (72 * a^3 + (a + b)^3 + (3 * a + b)^3 + (5 * a + b)^3) * (20 * a^2 +  ...[truncated in report only; full CBOR in export]",
+   "family": "least_squares_fit",
+   "leaves": 7321,
+   "params": {
+    "degree": 2,
+    "points": 5,
+    "quantity": "residual"
+   },
+   "seed_id": "least_squares_fit--3d387e68335a",
+   "stratum": "1000_10000",
+   "symbols": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "dag_nodes": 36,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "6 * A^6 / ((6 - A * (1 - A^6 / ((A^6 / ((A^5 / ((A^4 / ((A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 4) * (A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 5) * (A^4 / ((A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 4) * (A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 6) * (A^5 / ((A^4 / ((A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 4) * (A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 5) * (A^4 / ((A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 4) * (A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)))) * (A^6 / ((A^5 / ((A^4 / ((A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 4) * (A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 5) * (A^4 / ((A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 4) * (A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 6) * (A^5 / ((A^4 / ((A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 4) * (A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 5) * (A^4 / ((A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1)) + 4) * (A^3 / ((A^2 / (A + 1) + 2) * (A + 1)) + 3) * (A^2 / (A + 1) + 2) * (A + 1))",
+   "family": "erlang_recursion",
+   "leaves": 835,
+   "params": {
+    "quantity": "waiting",
+    "servers": 6
+   },
+   "seed_id": "erlang_recursion--77cd2cabe494",
+   "stratum": "300_999",
+   "symbols": [
+    "A"
+   ]
+  },
+  {
+   "dag_nodes": 38,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "a^4 - 2 * (a^3 + 2 * (-(a^2) / 2 - 1/2) * (-a / 2 - 1/2) + (-(a^2) / 2 - 1/2) * (a + 1) + (a^2 + 1) * (-a / 2 - 1/2) + 1) * (-(a^2) / 2 - (a^3 + 2 * (-(a^2) / 2 - 1/2) * (-a / 2 - 1/2) + (-(a^2) / 2 - 1/2) * (a + 1) + (a^2 + 1) * (-a / 2 - 1/2) + 1) * (-a / 2 - 1/2) / (a^2 + 2 * (-a / 2 - 1/2)^2 + 2 * (-a / 2 - 1/2) * (a + 1) + 1) - 1/2) * (a + 1) / (a^2 + 2 * (-a / 2 - 1/2)^2 + 2 * (-a / 2 - 1/2) * (a + 1) + 1) + 2 * (-(a^2) / 2 - (a^3 + 2 * (-(a^2) / 2 - 1/2) * (-a / 2 - 1/2) + (-(a^2) / 2 - 1/2) * (a + 1) + (a^2 + 1) * (-a / 2 - 1/2) + 1) * (-a / 2 - 1/2) / (a^2 + 2 * (-a / 2 - 1/2)^2 + 2 * (-a / 2 - 1/2) * (a + 1) + 1) - 1/2)^2 + 2 * (-(a^2) / 2 - (a^3 + 2 * (-(a^2) / 2 - 1/2) * (-a / 2 - 1/2) + (-(a^2) / 2 - 1/2) * (a + 1) + (a^2 + 1) * (-a / 2 - 1/2) + 1) * (-a / 2 - 1/2) / (a^2 + 2 * (-a / 2 - 1/2)^2 + 2 * (-a / 2 - 1/2) * (a + 1) + 1) - 1/2) * (a^2 + 1) - 2 * (a^3 + 1) * (a^3 + 2 * (-(a^2) / 2 - 1/2) * (-a / 2 - 1/2) + (-(a^2) / 2 - 1/2) * (a + 1) + (a^2 + 1) * (-a / 2 - 1/2) + 1) / (a^2 + 2 * (-a / 2 - 1/2)^2 + 2 * (-a / 2 - 1/2) * (a + 1) + 1) + (a^3 + 2 * (-(a^2) / 2 - 1/2) * (-a / 2 - 1/2) + (-(a^2) / 2 - 1/2) * (a + 1) + (a^2 + 1) * (-a / 2 - 1/2) + 1)^2 * (a^2 + 1) / (a^2 + 2 * (-a / 2 - 1/2)^2 + 2 * (-a / 2 - 1/2) * (a + 1) + 1)^2 + 1",
+   "family": "gram_schmidt",
+   "leaves": 648,
+   "params": {
+    "degree": 2,
+    "quantity": "norm",
+    "weight": "two_point"
+   },
+   "seed_id": "gram_schmidt--d002a115250e",
+   "stratum": "300_999",
+   "symbols": [
+    "a"
+   ]
+  },
+  {
+   "dag_nodes": 363,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "t^2 * (a * (t^2 + 1)^2 + t^2 + 1) * (t^2 + 1) * (a / 4 + 1/2)^2 * (a - 1) - 4 * t^2 * (a * (t^2 + 1)^2 + t^2 + 1) * (t^2 + 1) * (a / 4 + 1/2)^2 * (4 * a + 2) + 3 * t^2 * (a * (t^2 + 1)^2 + t^2 + 1) * (t^2 + 1) * (a / 4 + 1/2)^2 * (9 * a + 3) - t^2 * (a * (t^2 + 1)^2 + t^2 + 1) * (t^2 + 1) * (a / 4 + 1/2) * (a - 1)^2 + 4 * t^2 * (a * (t^2 + 1)^2 + t^2 + 1) * (t^2 + 1) * (a / 4 + 1/2) * (4 * a + 2)^2 - 3 * t^2 * (a * (t^2 + 1)^2 + t^2 + 1) * (t^2 + 1) * (a / 4 + 1/2) * (9 * a + 3)^2 + 5 * t^2 * (a * (t^2 + 1)^2 + t^2 + 1) * (t^2 + 1) * (a - 1)^2 * (4 * a + 2) / 2 - 3 * t^2 * (a * (t^2 + 1)^2 + t^2 + 1) * (t^2 + 1) * (a - 1)^2 * (9 * a + 3) / 2 - 5 * t^2 * (a * (t^2 + 1)^2 + t^2 + 1) * (t^2 + 1) * (a - 1) * (4 * a + 2)^2 / 2 + 3 * t^2 * (a * (t^2 + 1)^2 + t^2 + 1) * (t^2 + 1) * (a - 1) * (9 * a + 3)^2 / 2 - 3 * t^2 * (a * (t^2 + 1)^2 + t^2 + 1) * (t^2 + 1) * (4 * a + 2)^2 * (9 * a + 3) / 2 + 3 * t^2 * (a * (t^2 + 1)^2 + t^2 + 1) * (t^2 + 1) * (4 * a + 2) * (9 * a + 3)^2 / 2 + 3 * t^2 * (t^2 + 1) * (a / 4 + 1/2)^2 * (a - 1) * (4 * a + 2) - 4 * t^2 * (t^2 + 1) * (a / 4 + 1/2)^2 * (a - 1) * (9 * a + 3) + t^2 * (t^2 + 1) * (a / 4 + 1/2)^2 * (4 * a + 2) * (9 * a + 3) - 3 * t^2 * (t^2 + 1) * (a / 4 + 1/2) * (a - 1)^2 * (4 * a + 2) / 2 + 5 * t^2 * (t^2 + 1) * (a / 4 + 1/2) * (a - 1)^2 * (9 * a + 3) / 2 - 3 * t^2 * (t^2 + 1) * (a / 4 + 1/2) * (a - 1) * (4 * a + 2)^2 / 2 + 3 * t^2 * (t^2 + 1) * (a / 4 + 1/2) * (a - 1) * (9 * a + 3)^2 / 2 - 5 * t^2 * (t^2 + 1) * (a / 4 + 1/2) * (4 * a + 2 ...[truncated in report only; full CBOR in export]",
+   "family": "six_points_on_conic",
+   "leaves": 8207,
+   "params": {
+    "conic": "parabola",
+    "numeric": 4
+   },
+   "seed_id": "six_points_on_conic--df24273bdd52",
+   "stratum": "1000_10000",
+   "symbols": [
+    "a",
+    "t"
+   ]
+  },
+  {
+   "dag_nodes": 58,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "x / ((x - 1) / ((a + 2) / (a + 1) + (x - 2) / (1 / (1 / a - (a + 2) / (a + 1)) - 1 / ((a + 2) / (a + 1) - (2 * a + 9) / (a + 4)) - 3 / ((a + 2) / (a + 1) - (2 * a + 9) / (a + 4) - 2 / (1 / ((a + 2) / (a + 1) - (2 * a + 9) / (a + 4)) - 1 / (1 / a - (a + 2) / (a + 1))) + 2 / (1 / ((2 * a + 9) / (a + 4) - (3 * a + 28) / (a + 9)) - 1 / ((a + 2) / (a + 1) - (2 * a + 9) / (a + 4))))) - 1 / a - 2 / (1 / ((a + 2) / (a + 1) - (2 * a + 9) / (a + 4)) - 1 / (1 / a - (a + 2) / (a + 1)))) - 1 / (1 / a - (a + 2) / (a + 1))) + 1 / a",
+   "family": "thiele_interpolation",
+   "leaves": 274,
+   "params": {
+    "points": 4,
+    "target": "cubic_over_quadratic"
+   },
+   "seed_id": "thiele_interpolation--1af4b35654f7",
+   "stratum": "100_299",
+   "symbols": [
+    "a",
+    "x"
+   ]
+  },
+  {
+   "dag_nodes": 64,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "(f^2 * (e * p * (e * (f * q * (f * (e * p * (f * q / 2 + (1 - e) * (1 - p) / 2) + (f * (1 - q) / 2 + p * (1 - e) / 2) * (1 - f) * (1 - q)) * (1 - q) + p * (e * (f * q / 2 + (1 - e) * (1 - p) / 2) * (1 - p) + q * (f * (1 - q) / 2 + p * (1 - e) / 2) * (1 - f)) * (1 - e)) + (f * q * (e * p * (f * q / 2 + (1 - e) * (1 - p) / 2) + (f * (1 - q) / 2 + p * (1 - e) / 2) * (1 - f) * (1 - q)) + (e * (f * q / 2 + (1 - e) * (1 - p) / 2) * (1 - p) + q * (f * (1 - q) / 2 + p * (1 - e) / 2) * (1 - f)) * (1 - e) * (1 - p)) * (1 - e) * (1 - p)) * (1 - p) + q * (f * (f * (e * p * (f * q / 2 + (1 - e) * (1 - p) / 2) + (f * (1 - q) / 2 + p * (1 - e) / 2) * (1 - f) * (1 - q)) * (1 - q) + p * (e * (f * q / 2 + (1 - e) * (1 - p) / 2) * (1 - p) + q * (f * (1 - q) / 2 + p * (1 - e) / 2) * (1 - f)) * (1 - e)) * (1 - q) + p * (f * q * (e * p * (f * q / 2 + (1 - e) * (1 - p) / 2) + (f * (1 - q) / 2 + p * (1 - e) / 2) * (1 - f) * (1 - q)) + (e * (f * q / 2 + (1 - e) * (1 - p) / 2) * (1 - p) + q * (f * (1 - q) / 2 + p * (1 - e) / 2) * (1 - f)) * (1 - e) * (1 - p)) * (1 - e)) * (1 - f)) + (e * p * (f * q * (f * (e * p * (f * q / 2 + (1 - e) * (1 - p) / 2) + (f * (1 - q) / 2 + p * (1 - e) / 2) * (1 - f) * (1 - q)) * (1 - q) + p * (e * (f * q / 2 + (1 - e) * (1 - p) / 2) * (1 - p) + q * (f * (1 - q) / 2 + p * (1 - e) / 2) * (1 - f)) * (1 - e)) + (f * q * (e * p * (f * q / 2 + (1 - e) * (1 - p) / 2) + (f * (1 - q) / 2 + p * (1 - e) / 2) * (1 - f) * (1 - q)) + (e * (f * q / 2 + (1 - e) * (1 - p) / 2) * (1 - p)  ...[truncated in report only; full CBOR in export]",
+   "family": "hmm_forward",
+   "leaves": 6873,
+   "params": {
+    "T": 7,
+    "quantity": "predictive"
+   },
+   "seed_id": "hmm_forward--99fd514e4854",
+   "stratum": "1000_10000",
+   "symbols": [
+    "e",
+    "f",
+    "p",
+    "q"
+   ]
+  },
+  {
+   "dag_nodes": 405,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "8010 * p^90 + 704880 * p^89 * (1 - p) + 30662280 * p^88 * (1 - p)^2 + 878985360 * p^87 * (1 - p)^3 + 18678438900 * p^86 * (1 - p)^4 + 313797773520 * p^85 * (1 - p)^5 + 4340869200360 * p^84 * (1 - p)^6 + 50850182061360 * p^83 * (1 - p)^7 + 514858093371270 * p^82 * (1 - p)^8 + 4576516385522400 * p^81 * (1 - p)^9 + 36154479445626960 * p^80 * (1 - p)^10 + 256368126978082080 * p^79 * (1 - p)^11 + 1645028814776026680 * p^78 * (1 - p)^12 + 9617091532536771360 * p^77 * (1 - p)^13 + 51520133210018418000 * p^76 * (1 - p)^14 + 254165990502757528800 * p^75 * (1 - p)^15 + 1159632331668831225150 * p^74 * (1 - p)^16 + 4911383992950344012400 * p^73 * (1 - p)^17 + 19372681305526356937800 * p^72 * (1 - p)^18 + 71373036388781315034000 * p^71 * (1 - p)^19 + 246236975541295536867300 * p^70 * (1 - p)^20 + 797338777943242690808400 * p^69 * (1 - p)^21 + 2428259005554420922007400 * p^68 * (1 - p)^22 + 6968047581156164384890800 * p^67 * (1 - p)^23 + 18871795532297945209079250 * p^66 * (1 - p)^24 + 48311796562682739735242880 * p^65 * (1 - p)^25 + 117063199363423561666165440 * p^64 * (1 - p)^26 + 268811791130824474937120640 * p^63 * (1 - p)^27 + 585625687820724748970155680 * p^62 * (1 - p)^28 + 1211639354111844308214115200 * p^61 * (1 - p)^29 + 2382890729753293806154426560 * p^60 * (1 - p)^30 + 4458311687925517443772798080 * p^59 * (1 - p)^31 + 7941367694117327946720296580 * p^58 * (1 - p)^32 + 13476260329411223182313230560 * p^57 * (1 - p)^33 + 21799832885812272794918461200 * p^56 * (1 - p)^34 + 336340 ...[truncated in report only; full CBOR in export]",
+   "family": "binomial_expectation",
+   "leaves": 1060,
+   "params": {
+    "f": "factorial_moment",
+    "n": 90
+   },
+   "seed_id": "binomial_expectation--aace1fe8f3ab",
+   "stratum": "1000_10000",
+   "symbols": [
+    "p"
+   ]
+  },
+  {
+   "dag_nodes": 183,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "(g + 1)^20 * (2 * g + 1)^19 / (r + 1)^40 + (g + 1)^20 * (2 * g + 1)^18 / (r + 1)^39 + (g + 1)^20 * (2 * g + 1)^17 / (r + 1)^38 + (g + 1)^20 * (2 * g + 1)^16 / (r + 1)^37 + (g + 1)^20 * (2 * g + 1)^15 / (r + 1)^36 + (g + 1)^20 * (2 * g + 1)^14 / (r + 1)^35 + (g + 1)^20 * (2 * g + 1)^13 / (r + 1)^34 + (g + 1)^20 * (2 * g + 1)^12 / (r + 1)^33 + (g + 1)^20 * (2 * g + 1)^11 / (r + 1)^32 + (g + 1)^20 * (2 * g + 1)^10 / (r + 1)^31 + (g + 1)^20 * (2 * g + 1)^9 / (r + 1)^30 + (g + 1)^20 * (2 * g + 1)^8 / (r + 1)^29 + (g + 1)^20 * (2 * g + 1)^7 / (r + 1)^28 + (g + 1)^20 * (2 * g + 1)^6 / (r + 1)^27 + (g + 1)^20 * (2 * g + 1)^5 / (r + 1)^26 + (g + 1)^20 * (2 * g + 1)^4 / (r + 1)^25 + (g + 1)^20 * (2 * g + 1)^3 / (r + 1)^24 + (g + 1)^20 * (2 * g + 1)^2 / (r + 1)^23 + (g + 1)^20 * (2 * g + 1) / (r + 1)^22 + (g + 1)^20 / (r + 1)^21 + (g + 1)^19 / (r + 1)^20 + (g + 1)^18 / (r + 1)^19 + (g + 1)^17 / (r + 1)^18 + (g + 1)^16 / (r + 1)^17 + (g + 1)^15 / (r + 1)^16 + (g + 1)^14 / (r + 1)^15 + (g + 1)^13 / (r + 1)^14 + (g + 1)^12 / (r + 1)^13 + (g + 1)^11 / (r + 1)^12 + (g + 1)^10 / (r + 1)^11 + (g + 1)^9 / (r + 1)^10 + (g + 1)^8 / (r + 1)^9 + (g + 1)^7 / (r + 1)^8 + (g + 1)^6 / (r + 1)^7 + (g + 1)^5 / (r + 1)^6 + (g + 1)^4 / (r + 1)^5 + (g + 1)^3 / (r + 1)^4 + (g + 1)^2 / (r + 1)^3 + (g + 1) / (r + 1)^2 + 1 / (r + 1)",
+   "family": "annuity_sums",
+   "leaves": 564,
+   "params": {
+    "n": 40,
+    "stages": 2
+   },
+   "seed_id": "annuity_sums--f8f785c40d72",
+   "stratum": "300_999",
+   "symbols": [
+    "g",
+    "r"
+   ]
+  },
+  {
+   "dag_nodes": 49,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "(x^4 * (a + (3 - a^2) * ((3 - a^2) * (2 * a - a^2 - 1) - (a^3 - a^2 - 3 * a + 3) * (a - 1)) / ((a - 1)^2 - (a^3 - a^2 - 3 * a + 3) * (3 - a^2)) - ((a^3 - a^2 - 3 * a + 3)^2 - (2 * a - a^2 - 1) * (a - 1)) / ((a - 1)^2 - (a^3 - a^2 - 3 * a + 3) * (3 - a^2)) - 1) + x^3 * (((a^3 - a^2 - 3 * a + 3)^2 - (2 * a - a^2 - 1) * (a - 1)) * (a + 1) / ((a - 1)^2 - (a^3 - a^2 - 3 * a + 3) * (3 - a^2)) - a^2 - ((3 - a^2) * (2 * a - a^2 - 1) - (a^3 - a^2 - 3 * a + 3) * (a - 1)) / ((a - 1)^2 - (a^3 - a^2 - 3 * a + 3) * (3 - a^2)) + 3) + x^2 * (((3 - a^2) * (2 * a - a^2 - 1) - (a^3 - a^2 - 3 * a + 3) * (a - 1)) * (a + 1) / ((a - 1)^2 - (a^3 - a^2 - 3 * a + 3) * (3 - a^2)) - 1) + x * (a + 1)) / (x^2 * ((a^3 - a^2 - 3 * a + 3)^2 - (2 * a - a^2 - 1) * (a - 1)) / ((a - 1)^2 - (a^3 - a^2 - 3 * a + 3) * (3 - a^2)) + x * ((3 - a^2) * (2 * a - a^2 - 1) - (a^3 - a^2 - 3 * a + 3) * (a - 1)) / ((a - 1)^2 - (a^3 - a^2 - 3 * a + 3) * (3 - a^2)) + 1)",
+   "family": "pade_reconstruction",
+   "leaves": 512,
+   "params": {
+    "L": 4,
+    "M": 2,
+    "extra": 0
+   },
+   "seed_id": "pade_reconstruction--95a21712488b",
+   "stratum": "300_999",
+   "symbols": [
+    "a",
+    "x"
+   ]
+  },
+  {
+   "dag_nodes": 99,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "l * (2 * l * (l * (l * (l * (l * (l * (l * (l + 1) + l * (2 * l + 3) + 6 * l + 5) + l * (l * (l + 1) + 2 * l + 1) + 4 * l * (l + 1) + 2 * l * (2 * l + 3) + 10 * l + 7) + l * (l * (l * (l + 1) + 2 * l + 1) + 2 * l * (l + 1) + 2 * l + 1) + 2 * l * (l * (l + 1) + l * (2 * l + 3) + 6 * l + 5) + 4 * l * (l * (l + 1) + 2 * l + 1) + 8 * l * (l + 1) + 2 * l * (2 * l + 3) + 14 * l + 9) + l * (l * (l * (l * (l + 1) + 2 * l + 1) + 2 * l * (l + 1) + 2 * l + 1) + 2 * l * (l * (l + 1) + 2 * l + 1) + 2 * l * (l + 1) + 2 * l + 1) + 2 * l * (l * (l * (l + 1) + l * (2 * l + 3) + 6 * l + 5) + l * (l * (l + 1) + 2 * l + 1) + 4 * l * (l + 1) + 2 * l * (2 * l + 3) + 10 * l + 7) + 4 * l * (l * (l * (l + 1) + 2 * l + 1) + 2 * l * (l + 1) + 2 * l + 1) + 2 * l * (l * (l + 1) + l * (2 * l + 3) + 6 * l + 5) + 8 * l * (l * (l + 1) + 2 * l + 1) + 12 * l * (l + 1) + 2 * l * (2 * l + 3) + 18 * l + 11) + l * (l * (l * (l * (l * (l + 1) + 2 * l + 1) + 2 * l * (l + 1) + 2 * l + 1) + 2 * l * (l * (l + 1) + 2 * l + 1) + 2 * l * (l + 1) + 2 * l + 1) + 2 * l * (l * (l * (l + 1) + 2 * l + 1) + 2 * l * (l + 1) + 2 * l + 1) + 2 * l * (l * (l + 1) + 2 * l + 1) + 2 * l * (l + 1) + 2 * l + 1) + 2 * l * (l * (l * (l * (l + 1) + l * (2 * l + 3) + 6 * l + 5) + l * (l * (l + 1) + 2 * l + 1) + 4 * l * (l + 1) + 2 * l * (2 * l + 3) + 10 * l + 7) + l * (l * (l * (l + 1) + 2 * l + 1) + 2 * l * (l + 1) + 2 * l + 1) + 2 * l * (l * (l + 1) + l * (2 * l + 3) + 6 * l + 5) + 4 * l * (l * (l + 1) + 2 * l + 1) + 8 * l * (l + 1) + 2 * l ...[truncated in report only; full CBOR in export]",
+   "family": "lattice_gas_density",
+   "leaves": 5441,
+   "params": {
+    "graph": "ladder",
+    "n": 9,
+    "two_activity": false
+   },
+   "seed_id": "lattice_gas_density--affc315edf3f",
+   "stratum": "1000_10000",
+   "symbols": [
+    "l"
+   ]
+  },
+  {
+   "dag_nodes": 52,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "h * (-y / (t * y + 1) - (y - h * y / (t * y + 1)) / ((y - h * y / (t * y + 1)) * (h + t) + 1)) / 2 + h * (-(h * (-y / (t * y + 1) - (y - h * y / (t * y + 1)) / ((y - h * y / (t * y + 1)) * (h + t) + 1)) / 2 + h * (-(h * (-y / (t * y + 1) - (y - h * y / (t * y + 1)) / ((y - h * y / (t * y + 1)) * (h + t) + 1)) / 2 - h * (h * (-y / (t * y + 1) - (y - h * y / (t * y + 1)) / ((y - h * y / (t * y + 1)) * (h + t) + 1)) / 2 + y) / ((h * (-y / (t * y + 1) - (y - h * y / (t * y + 1)) / ((y - h * y / (t * y + 1)) * (h + t) + 1)) / 2 + y) * (h + t) + 1) + y) / ((h * (-y / (t * y + 1) - (y - h * y / (t * y + 1)) / ((y - h * y / (t * y + 1)) * (h + t) + 1)) / 2 - h * (h * (-y / (t * y + 1) - (y - h * y / (t * y + 1)) / ((y - h * y / (t * y + 1)) * (h + t) + 1)) / 2 + y) / ((h * (-y / (t * y + 1) - (y - h * y / (t * y + 1)) / ((y - h * y / (t * y + 1)) * (h + t) + 1)) / 2 + y) * (h + t) + 1) + y) * (2 * h + t) + 1) - (h * (-y / (t * y + 1) - (y - h * y / (t * y + 1)) / ((y - h * y / (t * y + 1)) * (h + t) + 1)) / 2 + y) / ((h * (-y / (t * y + 1) - (y - h * y / (t * y + 1)) / ((y - h * y / (t * y + 1)) * (h + t) + 1)) / 2 + y) * (h + t) + 1)) / 2 - h * (h * (-y / (t * y + 1) - (y - h * y / (t * y + 1)) / ((y - h * y / (t * y + 1)) * (h + t) + 1)) / 2 + h * (-(h * (-y / (t * y + 1) - (y - h * y / (t * y + 1)) / ((y - h * y / (t * y + 1)) * (h + t) + 1)) / 2 - h * (h * (-y / (t * y + 1) - (y - h * y / (t * y + 1)) / ((y - h * y / (t * y + 1)) * (h + t) + 1)) / 2 + y) / ((h * (-y / (t * y + 1) ...[truncated in report only; full CBOR in export]",
+   "family": "integrator_steps",
+   "leaves": 4880,
+   "params": {
+    "method": "heun",
+    "rhs": "rational_decay",
+    "steps": 3
+   },
+   "seed_id": "integrator_steps--3c767a7ac9d0",
+   "stratum": "1000_10000",
+   "symbols": [
+    "h",
+    "t",
+    "y"
+   ]
+  },
+  {
+   "dag_nodes": 62,
+   "diagnostic": {
+    "best_found_digest": "d24d2fb0d6ba11f9f2afe5da3671e8f4875c5efce51da3b896a935b9aab3debc",
+    "best_found_leaves": 184,
+    "budget_limit": "max_actions",
+    "catalogue_enumeration_complete": false,
+    "category": "observed_multi_step",
+    "initial_leaves": 250,
+    "sampled": true,
+    "steps": 5,
+    "stop_reason": "budget_exhausted",
+    "strategy": "native_b2",
+    "timed_out": false,
+    "uphill_steps": 0
+   },
+   "expression": "(2 * g * h * (7 * g / (k + 3) + 4 * h / (k + 2) + 1) / (k + 1) + g * h * (6 * g / (k + 3) + 4 * h / (k + 2) + 1) / (k + 2)) / (56 * g^3 / (k + 3)^3 + 24 * g^2 * h / ((k + 1) * (k + 3)^2) + 40 * g^2 * h / ((k + 2) * (k + 3)^2) + 32 * g^2 / (k + 3)^2 + 24 * g * h^2 / ((k + 1) * (k + 2) * (k + 3)) + 15 * g * h^2 / ((k + 2)^2 * (k + 3)) + 12 * g * h / ((k + 1) * (k + 3)) + 22 * g * h / ((k + 2) * (k + 3)) + 9 * g / (k + 3) + 10 * h^3 / ((k + 1) * (k + 2)^2) + 2 * h^3 / (k + 2)^3 + 8 * h^2 / ((k + 1) * (k + 2)) + 5 * h^2 / (k + 2)^2 + 2 * h / (k + 1) + 4 * h / (k + 2) + 1)",
+   "family": "mason_gain_formula",
+   "leaves": 250,
+   "params": {
+    "loops": 9,
+    "paths": 2
+   },
+   "seed_id": "mason_gain_formula--6078aa01894b",
+   "stratum": "100_299",
+   "symbols": [
+    "g",
+    "h",
+    "k"
+   ]
+  },
+  {
+   "dag_nodes": 45,
+   "diagnostic": {
+    "best_found_digest": "74948c5b4fd4d3bcfba4fb15d92056d39e6d11666901a9e130ad8ab88b94c3dc",
+    "best_found_leaves": 20,
+    "budget_limit": "max_actions",
+    "catalogue_enumeration_complete": true,
+    "category": "one_step",
+    "initial_leaves": 210,
+    "sampled": true,
+    "steps": 1,
+    "stop_reason": "budget_exhausted",
+    "strategy": "native_b2",
+    "timed_out": false,
+    "uphill_steps": 0
+   },
+   "expression": "x * (x^3 - x * (x * (x * (x^2 - 1) - x) - 2 * x^2 + 2) - x * (x * (x * (x^2 - 1) - x) - x^2 + 1) + 2 * x * (x^2 - 1) + x * (3 * x^2 + x * (x * (x * (x * (x^2 - 1) - x) - 2 * x^2 + 2) - x^3 + 2 * x) - 2 * x * (x * (x^2 - 1) - x) - 3) - 3 * x) - 9 * x^2 - 2 * x * (x * (x * (x * (x^2 - 1) - x) - 2 * x^2 + 2) - x^3 + 2 * x) - x * (x * (x * (x * (x^2 - 1) - x) - x^2) - 2 * x * (x^2 - 1) + 2 * x) + 6 * x * (x * (x^2 - 1) - x) + 9",
+   "family": "matching_polynomial",
+   "leaves": 210,
+   "params": {
+    "graph": "cube",
+    "quantity": "polynomial",
+    "weighted": false
+   },
+   "seed_id": "matching_polynomial--403a9b22b000",
+   "stratum": "100_299",
+   "symbols": [
+    "x"
+   ]
+  },
+  {
+   "dag_nodes": 121,
+   "diagnostic": {
+    "best_found_digest": "24b6f926a3476847db30b835a116a1695e0b1fd4efe0bb16956b1c952f9f58e9",
+    "best_found_leaves": 1,
+    "budget_limit": "max_actions",
+    "catalogue_enumeration_complete": false,
+    "category": "one_step",
+    "initial_leaves": 1966,
+    "sampled": true,
+    "steps": 1,
+    "stop_reason": "budget_exhausted",
+    "strategy": "native_b2",
+    "timed_out": false,
+    "uphill_steps": 0
+   },
+   "expression": "c * (b * z^12 * (b + 1) * (b + 2) * (b + 3) * (b + 4) * (b + 5) * (b + 6) * (b + 7) * (b + 8) * (b + 9) * (b + 10) * (b + 11) / (c * (c - 1) * (c + 1) * (c + 2) * (c + 3) * (c + 4) * (c + 5) * (c + 6) * (c + 7) * (c + 8) * (c + 9) * (c + 10)) - 12 * b * z^11 * (b + 1) * (b + 2) * (b + 3) * (b + 4) * (b + 5) * (b + 6) * (b + 7) * (b + 8) * (b + 9) * (b + 10) / (c * (c - 1) * (c + 1) * (c + 2) * (c + 3) * (c + 4) * (c + 5) * (c + 6) * (c + 7) * (c + 8) * (c + 9)) + 66 * b * z^10 * (b + 1) * (b + 2) * (b + 3) * (b + 4) * (b + 5) * (b + 6) * (b + 7) * (b + 8) * (b + 9) / (c * (c - 1) * (c + 1) * (c + 2) * (c + 3) * (c + 4) * (c + 5) * (c + 6) * (c + 7) * (c + 8)) - 220 * b * z^9 * (b + 1) * (b + 2) * (b + 3) * (b + 4) * (b + 5) * (b + 6) * (b + 7) * (b + 8) / (c * (c - 1) * (c + 1) * (c + 2) * (c + 3) * (c + 4) * (c + 5) * (c + 6) * (c + 7)) + 495 * b * z^8 * (b + 1) * (b + 2) * (b + 3) * (b + 4) * (b + 5) * (b + 6) * (b + 7) / (c * (c - 1) * (c + 1) * (c + 2) * (c + 3) * (c + 4) * (c + 5) * (c + 6)) - 792 * b * z^7 * (b + 1) * (b + 2) * (b + 3) * (b + 4) * (b + 5) * (b + 6) / (c * (c - 1) * (c + 1) * (c + 2) * (c + 3) * (c + 4) * (c + 5)) + 924 * b * z^6 * (b + 1) * (b + 2) * (b + 3) * (b + 4) * (b + 5) / (c * (c - 1) * (c + 1) * (c + 2) * (c + 3) * (c + 4)) - 792 * b * z^5 * (b + 1) * (b + 2) * (b + 3) * (b + 4) / (c * (c - 1) * (c + 1) * (c + 2) * (c + 3)) + 495 * b * z^4 * (b + 1) * (b + 2) * (b + 3) / (c * (c - 1) * (c + 1) * (c + 2)) - 220 * b * z^3 * (b + 1) * (b + 2) / (c ...[truncated in report only; full CBOR in export]",
+   "family": "hypergeometric_contiguous",
+   "leaves": 1966,
+   "params": {
+    "n": 12,
+    "relation": "c_contiguous"
+   },
+   "seed_id": "hypergeometric_contiguous--cf8bbd4ba50b",
+   "stratum": "1000_10000",
+   "symbols": [
+    "b",
+    "c",
+    "z"
+   ]
+  },
+  {
+   "dag_nodes": 39,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "(2 * t1 * (1 - (t1 + 1)^2) / ((t1^2 + 1) * ((t1 + 1)^2 + 1)) - 2 * t1 * (1 - t2^2) / ((t1^2 + 1) * (t2^2 + 1)) + 2 * t2 * (1 - t1^2) / ((t1^2 + 1) * (t2^2 + 1)) - 2 * t2 * (1 - t3^2) / ((t2^2 + 1) * (t3^2 + 1)) + 2 * t3 * (1 - t2^2) / ((t2^2 + 1) * (t3^2 + 1)) - 2 * t3 * (1 - (t1 + 1)^2) / ((t3^2 + 1) * ((t1 + 1)^2 + 1)) - 2 * (1 - t1^2) * (t1 + 1) / ((t1^2 + 1) * ((t1 + 1)^2 + 1)) + 2 * (1 - t3^2) * (t1 + 1) / ((t3^2 + 1) * ((t1 + 1)^2 + 1))) / 2",
+   "family": "inscribed_polygon_area",
+   "leaves": 213,
+   "params": {
+    "sides": 4,
+    "symbolic": 3
+   },
+   "seed_id": "inscribed_polygon_area--7b47ee8d58b7",
+   "stratum": "100_299",
+   "symbols": [
+    "t1",
+    "t2",
+    "t3"
+   ]
+  },
+  {
+   "dag_nodes": 39,
+   "diagnostic": {
+    "best_found_digest": "728a2505f197beaef24edaf33ac604b55da38f09cd4cf5a90347340b8477f943",
+    "best_found_leaves": 195,
+    "budget_limit": "max_actions",
+    "catalogue_enumeration_complete": true,
+    "category": "observed_multi_step",
+    "initial_leaves": 208,
+    "sampled": true,
+    "steps": 3,
+    "stop_reason": "budget_exhausted",
+    "strategy": "native_b2",
+    "timed_out": false,
+    "uphill_steps": 0
+   },
+   "expression": "x * (2 * x^4 - x^5 - 2 * x^3 + 2 * x - (2 * x^2 - 2 * x^3 - 1) * (x^2 - a * x - 2) / (3 * a + x) - (x^2 - a * x - 2)^3 * (x^2 - x) / (3 * a + x)^3 + (x^2 - a * x - 2)^2 * (-2 * x - 1) / (3 * a + x)^2 - 2) + (2 * x^4 - x^5 - 2 * x^3 + 2 * x - (2 * x^2 - 2 * x^3 - 1) * (x^2 - a * x - 2) / (3 * a + x) - (x^2 - a * x - 2)^3 * (x^2 - x) / (3 * a + x)^3 + (x^2 - a * x - 2)^2 * (-2 * x - 1) / (3 * a + x)^2 - 2)^2 + a",
+   "family": "linear_elimination",
+   "leaves": 208,
+   "params": {
+    "deg": 5,
+    "nested": true
+   },
+   "seed_id": "linear_elimination--6d40b0462865",
+   "stratum": "100_299",
+   "symbols": [
+    "a",
+    "x"
+   ]
+  },
+  {
+   "dag_nodes": 42,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "(((a + b)^2 - y + 1) * (b - x) - (b^2 - y) * (a + b - x)) / ((((a + b)^2 - a^2 + 1) * (b - a) - b * (b^2 - a^2)) * ((((a + b)^2 - a^2 + 1) * (x - a) - b * (y - a^2)) / (((a + b)^2 - a^2 + 1) * (b - a) - b * (b^2 - a^2)) + ((y - a^2) * (b - a) - (b^2 - a^2) * (x - a)) / (((a + b)^2 - a^2 + 1) * (b - a) - b * (b^2 - a^2))))",
+   "family": "barycentric_reconstruction",
+   "leaves": 196,
+   "params": {
+    "frame": "parabolic",
+    "quantity": "ratio"
+   },
+   "seed_id": "barycentric_reconstruction--8dcf6f7934d9",
+   "stratum": "100_299",
+   "symbols": [
+    "a",
+    "b",
+    "x",
+    "y"
+   ]
+  },
+  {
+   "dag_nodes": 61,
+   "diagnostic": {
+    "best_found_digest": "c98659dd98ec117f4a94f6c8ee3d82d3fb38557790ead1678fa7d24518898b96",
+    "best_found_leaves": 167,
+    "budget_limit": "max_actions",
+    "catalogue_enumeration_complete": false,
+    "category": "observed_multi_step",
+    "initial_leaves": 343,
+    "sampled": true,
+    "steps": 3,
+    "stop_reason": "budget_exhausted",
+    "strategy": "native_b2",
+    "timed_out": false,
+    "uphill_steps": 0
+   },
+   "expression": "v * (v * (30 * q * v^4 + 6 * q^3 * v + 48 * q^2 * v^2 + 120 * q * v^3 + 30 * q^3 + 114 * q^2 * v + 132 * q * v^2) / (q * v^6 + q^3 * v^3 + 4 * q^2 * v^4 + 6 * q * v^5 + q^5 + 6 * q^4 * v + 15 * q^3 * v^2 + 19 * q^2 * v^3 + 11 * q * v^4) - v * (6 * q * v^5 + 3 * q^3 * v^2 + 16 * q^2 * v^3 + 30 * q * v^4 + 6 * q^4 + 30 * q^3 * v + 57 * q^2 * v^2 + 44 * q * v^3)^2 / (q * v^6 + q^3 * v^3 + 4 * q^2 * v^4 + 6 * q * v^5 + q^5 + 6 * q^4 * v + 15 * q^3 * v^2 + 19 * q^2 * v^3 + 11 * q * v^4)^2 + (6 * q * v^5 + 3 * q^3 * v^2 + 16 * q^2 * v^3 + 30 * q * v^4 + 6 * q^4 + 30 * q^3 * v + 57 * q^2 * v^2 + 44 * q * v^3) / (q * v^6 + q^3 * v^3 + 4 * q^2 * v^4 + 6 * q * v^5 + q^5 + 6 * q^4 * v + 15 * q^3 * v^2 + 19 * q^2 * v^3 + 11 * q * v^4))",
+   "family": "fortuin_kasteleyn_sum",
+   "leaves": 343,
+   "params": {
+    "graph": "house",
+    "ratio": "specific_heat"
+   },
+   "seed_id": "fortuin_kasteleyn_sum--453cc57c20f3",
+   "stratum": "300_999",
+   "symbols": [
+    "q",
+    "v"
+   ]
+  },
+  {
+   "dag_nodes": 46,
+   "diagnostic": {
+    "sampled": false
+   },
+   "expression": "a * t * (t^2 - 1) / (t^2 + 1) + ((2 * a * t^2 / (t^2 + 1) - 2 * a * t^2 * (t^2 - 1) / (t^2 + 1)^2 + a * (t^2 - 1) / (t^2 + 1))^2 + (2 * a * t / (t^2 + 1) - 2 * a * t * (t^2 - 1) / (t^2 + 1)^2)^2) * (2 * a * t / (t^2 + 1) - 2 * a * t * (t^2 - 1) / (t^2 + 1)^2) / ((8 * a * t^3 * (t^2 - 1) / (t^2 + 1)^3 - 8 * a * t^3 / (t^2 + 1)^2 - 6 * a * t * (t^2 - 1) / (t^2 + 1)^2 + 6 * a * t / (t^2 + 1)) * (2 * a * t / (t^2 + 1) - 2 * a * t * (t^2 - 1) / (t^2 + 1)^2) - (2 * a * t^2 / (t^2 + 1) - 2 * a * t^2 * (t^2 - 1) / (t^2 + 1)^2 + a * (t^2 - 1) / (t^2 + 1)) * (8 * a * t^2 * (t^2 - 1) / (t^2 + 1)^3 - 8 * a * t^2 / (t^2 + 1)^2 - 2 * a * (t^2 - 1) / (t^2 + 1)^2 + 2 * a / (t^2 + 1)))",
+   "family": "evolute",
+   "leaves": 320,
+   "params": {
+    "coordinate": "y",
+    "curve": "strophoid"
+   },
+   "seed_id": "evolute--aeb15a908a98",
+   "stratum": "300_999",
+   "symbols": [
+    "a",
+    "t"
+   ]
+  }
+ ],
+ "schema": "search-seed-report/1",
+ "shortages": "none",
+ "unresolved_checks": {
+  "canonical_key": {},
+  "defined_sample": [],
+  "diagnostics_unresolved": [
+   "annuity_sums--49701b3ecb05",
+   "integrator_steps--a04b7c1954c7",
+   "reynolds_average--09d1bf8dee42"
+  ],
+  "frozen_corpora_exact_equivalence": "not_available: frozen indexes carry structural and renaming keys only; no solver was run on frozen inputs",
+  "renaming_key": {
+   "unsupported_more_than_four_symbols": 17
+  }
+ },
+ "value_class": {
+  "constant_nonzero": 17,
+  "constant_zero": 50,
+  "nonconstant": 433
+ },
+ "value_class_by_family": {
+  "barycentric_reconstruction": {
+   "constant_nonzero": 3,
+   "constant_zero": 3,
+   "nonconstant": 4
+  },
+  "bspline_identities": {
+   "constant_nonzero": 3,
+   "constant_zero": 4,
+   "nonconstant": 4
+  },
+  "derivative_tower": {
+   "constant_zero": 3,
+   "nonconstant": 7
+  },
+  "evolute": {
+   "constant_zero": 1,
+   "nonconstant": 9
+  },
+  "gram_schmidt": {
+   "constant_zero": 1,
+   "nonconstant": 7
+  },
+  "hitting_probability": {
+   "constant_nonzero": 7,
+   "nonconstant": 4
+  },
+  "hypergeometric_contiguous": {
+   "constant_zero": 11
+  },
+  "least_squares_fit": {
+   "constant_nonzero": 4,
+   "nonconstant": 6
+  },
+  "newton_girard_recursion": {
+   "constant_zero": 10
+  },
+  "parametrisation_residual": {
+   "constant_zero": 8,
+   "nonconstant": 2
+  },
+  "six_points_on_conic": {
+   "constant_zero": 9
+  }
+ },
+ "within_collection": {
+  "distinct_inputs": 500,
+  "exact_equivalence_groups": [
+   [
+    "barycentric_reconstruction--2c98ecc9dcd0",
+    "barycentric_reconstruction--38544cbe0c1c",
+    "barycentric_reconstruction--82016bf33060",
+    "bspline_identities--17918ee807fe",
+    "bspline_identities--5744ca7f33c6",
+    "bspline_identities--d3c1ae519643",
+    "bspline_identities--f145b703cdf3",
+    "derivative_tower--48c14bace9fb",
+    "derivative_tower--b34875ab4022",
+    "derivative_tower--d1e1b047f085",
+    "evolute--1dc45929658c",
+    "gram_schmidt--d002a115250e",
+    "hypergeometric_contiguous--001cf5f7b15e",
+    "hypergeometric_contiguous--091bd0d40f66",
+    "hypergeometric_contiguous--0ea8c42530a6",
+    "hypergeometric_contiguous--19286b4142ce",
+    "hypergeometric_contiguous--33135d91699f",
+    "hypergeometric_contiguous--399f68cad50f",
+    "hypergeometric_contiguous--595a2fd97a68",
+    "hypergeometric_contiguous--694edadaa3f6",
+    "hypergeometric_contiguous--88e7edac71b1",
+    "hypergeometric_contiguous--a44145d8302f",
+    "hypergeometric_contiguous--cf8bbd4ba50b",
+    "newton_girard_recursion--0d0984c4b929",
+    "newton_girard_recursion--0f2ab2925537",
+    "newton_girard_recursion--2e2dcb827e45",
+    "newton_girard_recursion--33246717704c",
+    "newton_girard_recursion--3d858e6833eb",
+    "newton_girard_recursion--4ae4385700f1",
+    "newton_girard_recursion--563fd263328b",
+    "newton_girard_recursion--9b3154c6f4e5",
+    "newton_girard_recursion--b40f928ba6c6",
+    "newton_girard_recursion--d2f10f4218a5",
+    "parametrisation_residual--1cdbb255ae9c",
+    "parametrisation_residual--29e5771c6164",
+    "parametrisation_residual--8ad560606cff",
+    "parametrisation_residual--afcbe64b6789",
+    "parametrisation_residual--cfa68e1bbeba",
+    "parametrisation_residual--d9880b9ddb58",
+    "parametrisation_residual--ee2b5fbec564",
+    "parametrisation_residual--f886d6df7d85",
+    "six_points_on_conic--06bb9a2310c3",
+    "six_points_on_conic--0ddb663e9ad5",
+    "six_points_on_conic--1c45a406d39c",
+    "six_points_on_conic--69dc25108d14",
+    "six_points_on_conic--853a91dffd57",
+    "six_points_on_conic--a18b09fd559b",
+    "six_points_on_conic--c92e4addd8b5",
+    "six_points_on_conic--df24273bdd52",
+    "six_points_on_conic--e1a70bb1c94b"
+   ],
+   [
+    "barycentric_reconstruction--1a8f0ba73615",
+    "barycentric_reconstruction--744b14beb321",
+    "barycentric_reconstruction--7ad4ba3fc52d",
+    "bspline_identities--65dc012cbb79",
+    "bspline_identities--9a3a59958d50",
+    "bspline_identities--f9fe844859ed"
+   ],
+   [
+    "hitting_probability--5024122abcdd",
+    "hitting_probability--6fce219f9c13",
+    "hitting_probability--f2424e839d13"
+   ],
+   [
+    "hitting_probability--7a8d176d7590",
+    "hitting_probability--bf140dc4256b",
+    "least_squares_fit--5c9f9973d46c"
+   ],
+   [
+    "hitting_probability--11540fea98e2",
+    "hitting_probability--6bdf065b0b02"
+   ],
+   [
+    "kalman_riccati--075cb3210af5",
+    "kalman_riccati--97f4aea806bf"
+   ],
+   [
+    "kalman_riccati--2b7d919b688c",
+    "kalman_riccati--ff1c9df64895"
+   ]
+  ]
+ }
+}

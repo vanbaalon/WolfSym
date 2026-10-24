@@ -270,6 +270,51 @@ the inverse-scramble control and the full Phase C scale/review gates remain open
 
 ## Benchmarks and real inputs
 
+The owned [search-seed collection](docs/SEARCH_SEEDS_SCHEMA.md) supplies **500
+original computation inputs from 51 families**, balanced 150 / 200 / 150 across
+the three large leaf strata. Inputs are separate from teacher answers. Their
+original export remains unassigned; the derived engineering training adapter
+keeps ancestry, shared mechanisms and equivalences together. It excludes whole
+components with declared protected-test lineage, even when literal overlap keys
+do not collide. See [the seed report](reports/search_seeds_500_v1.json).
+
+`learning.search_seed_teacher` turns these inputs into replay-checked teacher
+traces and then trainable continuation targets with executed counterfactuals.
+It regenerates each seed from its pinned original constructor and preserves
+construction divisors erased by kernel normalization. Unexecuted alternatives
+remain masked; missing traces are unresolved, and final teacher frames are
+excluded because their stopping optimality is unknown. Exact operations, guarded
+eight-point endpoint checks and deterministic 5% modular sampling are distinct.
+Original seed admission flags remain unchanged; this is engineering training,
+not passage of Phase C's human-review/scale gates.
+
+```sh
+export PYTHONPATH="build-neural-wheel-inspect/depth16-on:wolf_neural_module/src"
+export MLX_ENABLE_TF32=0
+wolf_neural_module/local/venv/bin/python -m wolfsymb_neural.learning.search_seed_teacher \
+  wolf_neural_module/local/search-seeds-500-v1 wolf_neural_module/local/new-current-teachers \
+  --teach --workers 8 --seconds 3500
+wolf_neural_module/local/venv/bin/python -m wolfsymb_neural.learning.search_seed_teacher \
+  wolf_neural_module/local/search-seeds-500-v1 wolf_neural_module/local/new-search-training \
+  --teachers wolf_neural_module/local/new-current-teachers --workers 8 --seconds 3500
+wolf_neural_module/local/venv/bin/python -m wolfsymb_neural.learning.training train \
+  wolf_neural_module/local/new-search-training wolf_neural_module/local/new-search-model \
+  --seed 0 --epochs 10 --batch-size 8 --seconds 3500
+```
+
+Current teachers require native runtime 0.1.6 or later. Source exports built with
+an earlier kernel can be used only when current constructors regenerate their
+exact CBOR and traces independently replay. Both kernel identities are recorded.
+Keep completed source snapshots for older jobs; changed code/configuration needs
+a fresh output directory. The source's original 60 diagnostic runs used runtime
+0.1.3 and are retained separately from the current-runtime teacher collection.
+The [current admission receipt](reports/search_seed_training_admission.json)
+records 824 train / 460 validation decisions. Three freshly trained research
+models and their [checked B2 comparison](reports/search_seed_neural_pilot.json)
+are available at `local/neural-search-seeds-current-v2/seed-{0,1,2}/best`.
+They improve some results, but have no positive confidence interval over B2
+and remain explicitly selected research checkpoints.
+
 The [corpus acquisition plan](docs/CORPUS_ACQUISITION_PLAN.md) defines a public
 source pilot, provenance/eligibility checks, family isolation and separate
 external evaluation. Its [source catalogue](docs/CORPUS_SOURCES.json) prioritizes

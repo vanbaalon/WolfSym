@@ -51,6 +51,32 @@ curriculum; current labels and promotion gates remain simplification-only.
 
 ## Turn seeds into reusable supervision
 
+Implementation checkpoint, 24 October: the independent
+[500-computation-seed batch](SEARCH_SEEDS_SCHEMA.md) is complete (51 named
+families, 150 / 200 / 150 by size). It is not the planned 350/100/50 mixture:
+the inverse-scramble controls and targeted supplement remain open. Source rows
+stay unassigned. The [derived engineering admission](../reports/search_seed_training_admission.json)
+excludes 128 seeds through protected-test ancestry/equivalence components;
+literal frozen-key non-overlap alone is insufficient. It reserves at least
+three independent validation components, including earlier declared validation
+relations, before considering teacher outcomes.
+
+The current native 0.1.6 teacher pass ran on 372 eligible seeds: 350 checked
+nonempty paths, 1,298 steps, maximum selected depth 16. Twenty-two unresolved
+seeds remain observations rather than stop labels. The resulting dataset has
+824 training / 460 validation decision states, 5,134 checked counterfactuals
+and 305 modularly checked edges. Sixteen out-of-shape states are recorded as
+feature exclusions. Current teacher paths include 35 wall-limited observations;
+the original 60 diagnostics used native 0.1.3 and remain separate.
+
+This is usable trajectory supervision, not a claim that the 64-state garden
+and Phase C gates are complete. Every original construction is regenerated
+under the annotation kernel with identical CBOR and construction guards before
+replay. Both historical and current source/kernel identities are retained.
+Terminal frames are excluded when stopping is unproved, and unexplored actions
+remain masked. New models use the same small architecture and require an
+equal-time baseline comparison; data volume alone is not promotion evidence.
+
 Harvest inputs at simplification call sites, scalar intermediates and eligible
 subexpressions from our computations, then states and counterfactual branches
 from checked transformations. All retain the same construction ancestry.

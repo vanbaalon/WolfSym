@@ -1,0 +1,122 @@
+{
+  "schema": "search-seed-training-admission/1",
+  "checked_on": "2026-10-24",
+  "authorization": "Ongoing user request to generate original seeds, derive checked automatic search supervision, and train the simplifier; pasted 500-seed handoff received this turn.",
+  "usage": "derived_engineering_training_only",
+  "source_export": "local/search-seeds-500-v1/export/seeds.jsonl.gz",
+  "source_manifest_sha256": "5eb0ed5eaab93a1a32f44c36d734b9d761be6f1127d7722df1b392ac17716940",
+  "source_resume_identity": "d8c1ba425de5c5d42977e7048ce772e7ccd5fc880a390e3fe47c241c336b30ad",
+  "source_records": 500,
+  "source_families": 51,
+  "source_seed_admission_flags_modified": false,
+  "frozen_test_shards_opened": false,
+  "partition": {
+    "source_counts": {
+      "train": 236,
+      "excluded": 128,
+      "validation": 136
+    },
+    "admitted_seed_counts": {
+      "train": 216,
+      "validation": 134
+    },
+    "components": {
+      "train": 14,
+      "validation": 3
+    },
+    "protected_test_components": [
+      "barycentric_reconstruction",
+      "divided_differences"
+    ],
+    "policy": "whole declared ancestry/shared mechanisms/canonical and renaming equivalences; test relations excluded",
+    "outcome_independent": true,
+    "relation_to_literal_overlap": "Declared protected-test ancestry is excluded even without a frozen-key collision."
+  },
+  "current_teachers": {
+    "directory": "local/search-seed-current-teachers-v1",
+    "manifest_sha256": "48a0e9bb5edd5f7ec58ed99a08e9026afeb494b38588cf46ad31ff1681e9e6d7",
+    "runtime": "0.1.6",
+    "kernel": {
+      "version": "0.1.0",
+      "api_sha256": "baaf814fe54974090a1fa660c2dc3b38f437bfad6f22ad8e982fbdefd1870a78",
+      "binary_sha256": "80c84ef9ec95331e7607d40a666051524f6782c09560e721b1eedb218fb04cda"
+    },
+    "attempted_seeds": 372,
+    "nonempty_traces": 350,
+    "steps": 1298,
+    "max_selected_depth": 16,
+    "wall_limited_observations": 35,
+    "bounded_best_found_only": true,
+    "original_60_runtime": "0.1.3; original diagnostics retained unchanged"
+  },
+  "dataset": {
+    "directory": "local/search-seed-teacher-current-v2",
+    "id": "9bbe549ab1ff36f4b77e233e545206462c9f479a91f9f63eeda964c1fa1f7419",
+    "manifest_sha256": "62c6ea0bf421fa5b27b51d7479fe6ab9beef2c795545765357c5d01a5686f347",
+    "content_sha256": "7c0daa85b8fe923e8664a767f60ef656efdb94eafe4aa5331d08f43bd0de6914",
+    "seed_records": 350,
+    "families": 38,
+    "queries": {
+      "train": 824,
+      "validation": 460
+    },
+    "by_stratum": {
+      "300_999": 146,
+      "1000_10000": 111,
+      "100_299": 93
+    },
+    "expert_steps": 1298,
+    "counterfactuals_checked": 5134,
+    "uphill_decision_states": 32,
+    "feature_bounds_exclusions": 16,
+    "unresolved_seeds": 22,
+    "terminal_frames_excluded": true,
+    "stop_labels_for_unsolved_seeds": false,
+    "safetensor_bytes": 92729756
+  },
+  "checks": {
+    "exact_local_trace_and_counterfactual_operations": "passed",
+    "independent_guarded_eight_point_endpoints": "passed",
+    "modular_sampling_rule": "int(edge_id[:16],16) % 20 == 0",
+    "modular_edges_checked": 305,
+    "modular_points": 4880,
+    "modular_checks_are_certificates": false,
+    "unexecuted_actions_masked": true,
+    "disagreements": 0,
+    "completed_preparation_resume_rechecked": true,
+    "owned_constructor_cbor_regeneration": "passed"
+  },
+  "validation": {
+    "new_learning_tests": 8,
+    "source_collection_tests": 11,
+    "module_on_passed": 411,
+    "module_off_passed": 383,
+    "module_off_skipped": 28,
+    "scope": "fixed optional-runtime parent snapshots; no parent C++ changes"
+  },
+  "source_sha256": {
+    "learning/search_seed_teacher.py": "2cb51bf7147e6b55312d436b77212dd1371a71ad5869d5899a9184ffc03e3ee3",
+    "learning/multistep.py": "9e5972167a7ea7ad270076a712c8f45e03417b7f8cb106dc030dc8abb1375605",
+    "learning/features.py": "e776c92c164303bcd410761d28152c4ae457d291e32f684655d378fb40d77d8e",
+    "learning/checkpoint.py": "bd11446c93f821c81e3eec01fdce3f9837f547ba0561e8a26cbb884b0c92338a",
+    "actions/__init__.py": "deac5a3fe68db73b9251336a2146d2b7b86231c686c61bf0af5b4c091cd318cc",
+    "garden/checking.py": "ab1c3f65bf3131c79a8246a14dd7ea7531926b8cc7d37052ff5631b113fc69eb",
+    "kernel.py": "0d8ab6942fa4ef58833d952d59c82dddfa00ccb4c7b78e70aa71e324a73d8336",
+    "check.py": "2629edbf7a13633aff0e05eb5268ea8983e4bda24b14cbac36477c7ac558a301",
+    "contracts.py": "4bf14285b2e350c66c33328173dafaf86faaa8b63347e75556e20c85a0171b96",
+    "measures.py": "e64739627dcfaf92b63e228d6d5e81c0255a9651b09195ff5abbc42703ce93f1",
+    "serialization.py": "6570e0721a11fdc09b7097ef8694feb241a99f9e52510eff03a006ae38c53c94"
+  },
+  "promotion_blockers": [
+    "engineering_only; full garden factory/scale gates open",
+    "bounded teacher trajectories are not complete graphs or globally shortest paths",
+    "historical lineage review and cross-registry equivalence audit incomplete",
+    "independent equal-time neural benefit and inverse-scramble comparison pending",
+    "only three independent validation components; human factory review not complete",
+    "17 original seeds have five symbols and no supported renaming key; canonical keys exist, but full renaming admission remains pending",
+    "this is bounded-trajectory supervision, not the full 64-state ProofGarden graph or inverse-scramble ablation",
+    "the 350/100/50 source-mixture target remains distinct from this 500-computation-input collection"
+  ],
+  "production_promoted": false,
+  "source_notebooks_evaluated": false
+}
