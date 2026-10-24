@@ -8,13 +8,14 @@ statements form a permanent scope barrier. This deliberately reports shortages.
 import argparse
 import ast
 from collections import Counter
+from dataclasses import asdict
 import hashlib
 import json
 from pathlib import Path
 import re
 
 from .. import kernel
-from ..contracts import Budget
+from ..contracts import Budget,Goal
 from ..learning.multistep import GuardedChecker
 from ..serialization import digest_json
 from .authored_extra import _atomic
@@ -36,7 +37,7 @@ class Boundary:
     def __init__(self,*,minimum_leaves=100):
         self.minimum=minimum_leaves;self.records=[]
 
-    def record(self,expr,*,conditions,provenance):
+    def record(self,expr,*,conditions,provenance,goal=None):
         required={'paper','notebook_sha256','ws_sha256','locator','converter_revision','kernel_revision',
                   'dependency_status','conversion_status','execution_status','guards_status','operation'}
         if not required<=provenance.keys():raise Ineligible('missing converter provenance')
@@ -50,6 +51,12 @@ class Boundary:
         if not self.minimum<=leaves<=10000:raise Ineligible('size outside evaluation bounds')
         variables=kernel.symbols(expr)
         if not variables or len(variables)>4:raise Ineligible('scalar symbol/isolation bound')
+        symbol_map=provenance.get('symbol_map',{v.name:v.name for v in variables})
+        if (not isinstance(symbol_map,dict) or not all(isinstance(k,str) and k and isinstance(v,str) for k,v in symbol_map.items())
+                or len(set(symbol_map.values()))!=len(symbol_map) or set(symbol_map.values())!={v.name for v in variables}):
+            raise Ineligible('incomplete or ambiguous original symbol map')
+        goal=Goal() if goal is None else goal
+        if not isinstance(goal,Goal):raise Ineligible('capture goal must be a validated Goal')
         guards=[]
         for c in conditions:
             guard=kernel.decode(c['expression_cbor'])
@@ -58,11 +65,13 @@ class Boundary:
             guards.append(guard)
         checker=GuardedChecker(expr,guards,LIMITS,point_count=8);checker.check(expr)
         with kernel.ws.time_limit(2):key=renaming_fingerprint(expr,seconds=2)
+        try:metadata=json.loads(json.dumps({'conditions':conditions,'provenance':provenance},allow_nan=False))
+        except (TypeError,ValueError) as error:raise Ineligible('capture metadata must be finite JSON') from error
         row={'schema':VERSION,'purpose':'external_development_evaluation_only','training_admitted':False,
-            'unseen_holdout':False,'expression_cbor':kernel.encode(expr),'conditions':conditions,'leaves':leaves,
-            'symbol_map':{v.name:v.name for v in variables},'renaming_key':key,'provenance':provenance,
+            'unseen_holdout':False,'expression_cbor':kernel.encode(expr),'conditions':metadata['conditions'],'leaves':leaves,
+            'symbol_map':dict(symbol_map),'renaming_key':key,'provenance':metadata['provenance'],
             'checks':{'scalar_rational':'passed','independent_defined_points':8,'translation':'allowlisted_or_converter_asserted'},
-            'goal':{'measure':'leaf_count','required_form':None}}
+            'goal':asdict(goal)}
         row['id']=digest_json(row);self.records.append(row);return row
 
 

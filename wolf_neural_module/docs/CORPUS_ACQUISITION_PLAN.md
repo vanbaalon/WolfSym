@@ -193,7 +193,8 @@ boundary.record(expression, conditions=written_nonzero_conditions, provenance={
     "dependency_status": "resolved", "conversion_status": "exact",
     "execution_status": "bounded_allowlisted", "guards_status": "captured_before_normalization",
     "operation": "simplify", "producing_operation": "rational matrix-entry construction",
-})
+    "symbol_map": original_to_internal_symbol_names,
+}, goal=Goal(measure="leaf_count"))
 ```
 
 Each condition contains `kind="nonzero"`, `digest`, `expression`, and

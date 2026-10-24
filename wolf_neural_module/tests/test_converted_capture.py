@@ -65,6 +65,21 @@ def test_converter_handoff_requires_explicit_clean_evidence():
         with pytest.raises(C.Ineligible):C.Boundary(minimum_leaves=1).record(kernel.decode(row['expression_cbor']),conditions=[],provenance=bad)
 
 
+def test_converter_handoff_retains_original_names_and_goal():
+    from wolfsymb_neural.contracts import Goal
+    b,r=read('factor(x+y)');row=b.records[0];provenance={**row['provenance'],'symbol_map':{'rho[1]':'x','rho[2]':'y'}}
+    result=C.Boundary(minimum_leaves=1).record(kernel.decode(row['expression_cbor']),conditions=[],provenance=provenance,
+        goal=Goal(required_form='common_denominator_factored'))
+    assert result['symbol_map']=={'rho[1]':'x','rho[2]':'y'}
+    assert result['goal']['required_form']=='common_denominator_factored'
+    provenance['symbol_map']={'rho[1]':'x'}
+    assert result['provenance']['symbol_map']=={'rho[1]':'x','rho[2]':'y'}
+    with pytest.raises(C.Ineligible,match='symbol map'):
+        C.Boundary(minimum_leaves=1).record(kernel.decode(row['expression_cbor']),conditions=[],provenance=provenance)
+    with pytest.raises(C.Ineligible,match='validated Goal'):
+        C.Boundary(minimum_leaves=1).record(kernel.decode(row['expression_cbor']),conditions=[],provenance=row['provenance'],goal={})
+
+
 def test_inventory_snapshots_hashes_and_reports_shortages_without_execution(tmp_path):
     ws=tmp_path/'ws';ws.mkdir();archive=tmp_path/'archive';paper=archive/'2410.12345';paper.mkdir(parents=True)
     (paper/'fixture.nb').write_text('untrusted notebook data')
