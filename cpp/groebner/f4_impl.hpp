@@ -193,25 +193,37 @@ struct Poly {
 inline uint32_t inv_mod(uint32_t a, uint32_t p) { return (uint32_t)n_invmod(a, p); }
 
 // What a run over one prime learned, replayed for the other primes (Traverso's trace
-// algorithm): per step, the reducer rows and only those S-pair rows that produced new
-// basis elements (zero reductions are skipped), the number of columns and the new
-// leading monomials, which a replay must reproduce.
-struct TraceStep {
-    std::vector<std::pair<std::vector<uint32_t>, uint32_t>> pivots, reduce;  // (multiplier, element)
-    size_t ncols = 0;
-    std::vector<std::vector<uint32_t>> leads;
+// algorithm), compiled to pure linear algebra: every basis element is a coefficient vector
+// aligned with its support in the learning run, and every recorded row is (element, column
+// of each of its terms). Per step only the reducer rows in the closure of the S-pair rows
+// that produced new elements are kept (zero reductions are skipped), with columns renumbered
+// to that closure; a replay must reproduce the new leading columns and stay inside the
+// recorded supports.
+struct CRow {
+    uint32_t g;
+    std::vector<uint32_t> cols;
+};
+struct CStep {
+    uint32_t ncols = 0;
+    std::vector<CRow> piv, red;
+    std::vector<std::vector<uint32_t>> supports;  // new elements (smallest lead first): their columns
 };
 struct Trace {
-    std::vector<TraceStep> steps;
-    std::vector<uint32_t> minimal;
-    TraceStep final_rows;  // reducers of the final interreduction
+    std::vector<std::vector<std::vector<uint32_t>>> inputs;  // input supports (exponents), learning order
+    std::vector<CStep> steps;
+    std::vector<uint32_t> minimal;                           // final elements, in output order
+    std::vector<CRow> final_rows;                            // reducers of the final interreduction
+    std::vector<CRow> final_heads;                           // the minimal elements as rows
+    uint32_t final_ncols = 0;
+    std::vector<std::vector<uint32_t>> final_supports;       // output supports (columns), output order
+    std::vector<std::vector<uint32_t>> final_colexps;        // exponents of the final columns
 };
 struct TraceMismatch {};
 
 class F4 {
 public:
-    F4(int n, OrderSpec ord, uint32_t p, Trace* record = nullptr, const Trace* replay = nullptr)
-        : T(n, ord), p_(p), p2_((int64_t)p * p), rec_(record), play_(replay) {}
+    F4(int n, OrderSpec ord, uint32_t p, Trace* record = nullptr)
+        : T(n, ord), p_(p), p2_((int64_t)p * p), rec_(record) {}
 
     MonTable T;
     std::vector<Poly> G;
@@ -223,17 +235,15 @@ public:
         make_monic(f);
         G.push_back(std::move(f));
         active_.push_back(1);
-        if (!play_) update((uint32_t)G.size() - 1);
+        update((uint32_t)G.size() - 1);
+        if (rec_) {
+            std::vector<std::vector<uint32_t>> sup;
+            for (Mon m : G.back().m) sup.push_back(exps(m));
+            rec_->inputs.push_back(std::move(sup));
+        }
     }
 
     void run() {
-        if (play_) {
-            for (size_t s = 0; s < play_->steps.size(); ++s) {
-                check_deadline();
-                step();
-            }
-            return;
-        }
         while (!B_.empty()) {
             check_deadline();
             step();
@@ -293,9 +303,7 @@ public:
     std::vector<Poly> reduced() {
         double t0 = now();
         std::vector<uint32_t> minimal;
-        if (play_) {
-            minimal = play_->minimal;
-        } else {
+        {
             std::vector<uint32_t> A;
             for (uint32_t i = 0; i < G.size(); ++i)
                 if (active_[i]) A.push_back(i);
@@ -313,18 +321,7 @@ public:
         Matrix M;
         start_matrix(M);
         for (uint32_t i : minimal) add_row(M, T.one(), i, true);
-        if (play_) {
-            for (auto& [u, g] : play_->final_rows.pivots) add_row(M, T.insert(u.data()), g, true);
-            if (M.seen.size() != play_->final_rows.ncols) throw TraceMismatch();
-        } else {
-            size_t first = M.rows.size();
-            preprocess(M, minimal);
-            if (rec_) {
-                rec_->minimal = minimal;
-                for (size_t r = first; r < M.rows.size(); ++r) rec_->final_rows.pivots.push_back({exps(M.rows[r].u), M.rows[r].g});
-                rec_->final_rows.ncols = M.seen.size();
-            }
-        }
+        preprocess(M, minimal);
         finish_columns(M);
         std::vector<Poly> out;
         std::vector<int64_t> acc(M.cols.size(), 0);
@@ -345,9 +342,25 @@ public:
             }
             out.push_back(std::move(f));
         }
-        std::sort(out.begin(), out.end(), [&](const Poly& a, const Poly& b) { return T.cmp(a.m[0], b.m[0]) > 0; });
+        std::vector<size_t> perm(out.size());
+        for (size_t k = 0; k < perm.size(); ++k) perm[k] = k;
+        std::sort(perm.begin(), perm.end(), [&](size_t a, size_t b) { return T.cmp(out[a].m[0], out[b].m[0]) > 0; });
+        if (rec_) {
+            rec_->final_ncols = (uint32_t)M.cols.size();
+            for (Mon m : M.cols) rec_->final_colexps.push_back(exps(m));
+            for (size_t r = minimal.size(); r < M.rows.size(); ++r) rec_->final_rows.push_back({M.rows[r].g, M.rows[r].col});
+            for (size_t k : perm) {
+                rec_->minimal.push_back(minimal[k]);
+                rec_->final_heads.push_back({M.rows[k].g, M.rows[k].col});
+                std::vector<uint32_t> sup;
+                for (Mon m : out[k].m) sup.push_back(colidx_[m]);
+                rec_->final_supports.push_back(std::move(sup));
+            }
+        }
+        std::vector<Poly> sorted;
+        for (size_t k : perm) sorted.push_back(std::move(out[k]));
         st.t_final += now() - t0;
-        return out;
+        return sorted;
     }
 
 private:
@@ -379,7 +392,6 @@ private:
     int64_t p2_;
     int threads_ = 1;
     Trace* rec_;
-    const Trace* play_;
     size_t nstep_ = 0;
     std::vector<Pair> B_;
     std::vector<char> active_;
@@ -537,13 +549,7 @@ private:
 
     // Learning: select the pairs of lowest degree and build the matrix by symbolic
     // preprocessing. Replay: rebuild the recorded rows.
-    void build(Matrix& M, const TraceStep* S) {
-        if (S) {
-            for (auto& [u, g] : S->pivots) add_row(M, T.insert(u.data()), g, true);
-            for (auto& [u, g] : S->reduce) add_row(M, T.insert(u.data()), g, false);
-            if (M.seen.size() != S->ncols) throw TraceMismatch();
-            return;
-        }
+    void build(Matrix& M) {
         uint32_t d = B_[0].deg;
         for (const Pair& pr : B_) d = std::min(d, pr.deg);
         std::vector<Pair> P;
@@ -571,13 +577,12 @@ private:
     }
 
     void step() {
-        const TraceStep* S = play_ ? &play_->steps[nstep_] : nullptr;
         ++nstep_;
         ++st.steps;
         Matrix M;
         start_matrix(M);
         double t0 = now();
-        build(M, S);
+        build(M);
         double t1 = now();
         finish_columns(M);
         double t2 = now();
@@ -737,19 +742,44 @@ private:
             for (auto& c : dr.col) c = npcol[c];  // back to matrix columns
         double t4 = now();
         st.t_echelon += t4 - t3;
-        if (S) {
-            if (order.size() != S->leads.size()) throw TraceMismatch();
-            for (size_t k = 0; k < order.size(); ++k)
-                if (exps(M.cols[order[k]->col[0]]) != S->leads[k]) throw TraceMismatch();
-        } else if (rec_) {
-            TraceStep t;
-            std::vector<char> is_reduce(M.rows.size(), 0);
-            for (uint32_t r : M.reduce) is_reduce[r] = 1;
+        if (rec_) {
+            // Only the pivot rows in the closure of the surviving rows are kept: the others
+            // served rows that reduced to zero (msolve's pruning). Columns are renumbered to
+            // the closure.
+            CStep t;
+            std::vector<char> need(M.rows.size(), 0), col_seen(ncols, 0);
+            std::vector<uint32_t> stack;
+            for (uint32_t r : survivors)
+                for (uint32_t c : M.rows[r].col) stack.push_back(c);
+            while (!stack.empty()) {
+                uint32_t c = stack.back();
+                stack.pop_back();
+                if (col_seen[c]) continue;
+                col_seen[c] = 1;
+                int32_t pr = M.piv[c];
+                if (pr >= 0 && !need[pr]) {
+                    need[pr] = 1;
+                    for (uint32_t c2 : M.rows[pr].col) stack.push_back(c2);
+                }
+            }
+            std::vector<uint32_t> renum(ncols, 0);
+            uint32_t used = 0;
+            for (uint32_t c = 0; c < ncols; ++c)
+                if (col_seen[c]) renum[c] = used++;
+            t.ncols = used;
+            auto crow = [&](uint32_t r) {
+                CRow cr{M.rows[r].g, M.rows[r].col};
+                for (auto& c : cr.cols) c = renum[c];
+                return cr;
+            };
             for (uint32_t r = 0; r < M.rows.size(); ++r)
-                if (!is_reduce[r]) t.pivots.push_back({exps(M.rows[r].u), M.rows[r].g});
-            for (uint32_t r : survivors) t.reduce.push_back({exps(M.rows[r].u), M.rows[r].g});
-            t.ncols = M.seen.size();
-            for (DRow* dr : order) t.leads.push_back(exps(M.cols[dr->col[0]]));
+                if (need[r]) t.piv.push_back(crow(r));
+            for (uint32_t r : survivors) t.red.push_back(crow(r));
+            for (DRow* dr : order) {
+                std::vector<uint32_t> sup;
+                for (uint32_t c : dr->col) sup.push_back(renum[c]);
+                t.supports.push_back(std::move(sup));
+            }
             rec_->steps.push_back(std::move(t));
         }
         // New basis elements, smallest leading monomial first.
@@ -760,11 +790,168 @@ private:
             f.c = std::move(dr->val);
             G.push_back(std::move(f));
             active_.push_back(1);
-            if (!play_) update((uint32_t)G.size() - 1);
+            update((uint32_t)G.size() - 1);
         }
         st.t_update += now() - t4;
     }
 };
 
+
+// Replays a compiled trace modulo p: pure linear algebra on coefficient vectors aligned with
+// the learning supports. Throws TraceMismatch when p breaks the learned structure.
+class Replayer {
+public:
+    Replayer(const Trace& T, uint32_t p) : T_(T), p_(p), p2_((int64_t)p * p) {}
+
+    // inputs[i]: coefficients of input i aligned with T.inputs[i] (all nonzero mod p).
+    // Returns the reduced basis as (support index into final_colexps, coefficient) lists.
+    std::vector<std::vector<std::pair<uint32_t, uint32_t>>> run(std::vector<std::vector<uint32_t>> inputs) {
+        E_ = std::move(inputs);
+        for (auto& e : E_) monic(e);
+        for (const CStep& st : T_.steps) {
+            check_deadline();
+            step(st);
+        }
+        return final_reduction();
+    }
+
+private:
+    const Trace& T_;
+    uint32_t p_;
+    int64_t p2_;
+    std::vector<std::vector<uint32_t>> E_;  // element coefficients, aligned with learning supports
+
+    void monic(std::vector<uint32_t>& c) {
+        if (c.empty() || c[0] == 0) throw TraceMismatch();
+        uint64_t inv = n_invmod(c[0], p_);
+        for (auto& v : c) v = (uint32_t)((uint64_t)v * inv % p_);
+    }
+
+    // Reduces acc from column `from` on: rows piv[c] (element coefficients, columns) and the
+    // monic sparse rows drow[c]; leftovers in columns without either go to (oc, ov).
+    struct Sp {
+        std::vector<uint32_t> col, val;
+    };
+    void sweep(std::vector<int64_t>& acc, uint32_t from, const std::vector<const CRow*>& piv,
+               const std::vector<const Sp*>& drow, std::vector<uint32_t>& oc, std::vector<uint32_t>& ov) {
+        const uint32_t n = (uint32_t)acc.size();
+        for (uint32_t c = from; c < n; ++c) {
+            int64_t v = acc[c];
+            if (!v) continue;
+            acc[c] = 0;
+            uint64_t r = (uint64_t)v % p_;
+            if (!r) continue;
+            if (const CRow* pr = piv[c]) {
+                const uint32_t* cf = E_[pr->g].data();
+                const uint32_t* cl = pr->cols.data();
+                for (size_t k = 1, len = pr->cols.size(); k < len; ++k) {
+                    int64_t x = acc[cl[k]] - (int64_t)(r * cf[k]);
+                    acc[cl[k]] = x + ((x >> 63) & p2_);
+                }
+                continue;
+            }
+            if (const Sp* d = drow[c]) {
+                for (size_t k = 1, len = d->col.size(); k < len; ++k) {
+                    int64_t x = acc[d->col[k]] - (int64_t)(r * d->val[k]);
+                    acc[d->col[k]] = x + ((x >> 63) & p2_);
+                }
+                continue;
+            }
+            oc.push_back(c);
+            ov.push_back((uint32_t)r);
+        }
+    }
+
+    void load(std::vector<int64_t>& acc, const CRow& row, size_t from) {
+        const auto& c = E_[row.g];
+        if (c.size() != row.cols.size()) throw TraceMismatch();
+        for (size_t k = from; k < row.cols.size(); ++k) acc[row.cols[k]] = c[k];
+    }
+
+    void step(const CStep& st) {
+        const uint32_t n = st.ncols;
+        std::vector<const CRow*> piv(n, nullptr);
+        for (const CRow& r : st.piv) piv[r.cols[0]] = &r;
+        std::vector<const Sp*> drow(n, nullptr);
+        std::vector<Sp> D;
+        D.reserve(st.red.size());
+        std::vector<int64_t> acc(n, 0);
+        std::vector<uint32_t> oc, ov;
+        for (const CRow& r : st.red) {
+            load(acc, r, 0);
+            oc.clear();
+            ov.clear();
+            sweep(acc, r.cols[0], piv, drow, oc, ov);
+            if (oc.empty()) throw TraceMismatch();  // the row survived in the learning run
+            Sp d{oc, ov};
+            uint64_t inv = n_invmod(d.val[0], p_);
+            for (auto& v : d.val) v = (uint32_t)((uint64_t)v * inv % p_);
+            D.push_back(std::move(d));
+            if (drow[D.back().col[0]]) throw TraceMismatch();
+            drow[D.back().col[0]] = &D.back();
+        }
+        // Back-substitution from the rightmost pivot, then the new elements, smallest first.
+        std::vector<Sp*> order;
+        for (auto& d : D) order.push_back(&d);
+        std::sort(order.begin(), order.end(), [](Sp* a, Sp* b) { return a->col[0] > b->col[0]; });
+        if (order.size() != st.supports.size()) throw TraceMismatch();
+        std::vector<const CRow*> nopiv(n, nullptr);
+        std::vector<const Sp*> right(n, nullptr);
+        for (size_t k = 0; k < order.size(); ++k) {
+            Sp* d = order[k];
+            if (d->col.size() > 1) {
+                for (size_t j = 1; j < d->col.size(); ++j) acc[d->col[j]] = d->val[j];
+                oc.clear();
+                ov.clear();
+                sweep(acc, d->col[1], nopiv, right, oc, ov);
+                d->col.resize(1);
+                d->val.resize(1);
+                d->col.insert(d->col.end(), oc.begin(), oc.end());
+                d->val.insert(d->val.end(), ov.begin(), ov.end());
+            }
+            right[d->col[0]] = d;
+            // Aligned with the learning support (a column outside it means a different structure).
+            const auto& sup = st.supports[k];
+            if (sup.empty() || sup[0] != d->col[0]) throw TraceMismatch();
+            std::vector<uint32_t> c(sup.size(), 0);
+            size_t j = 0;
+            for (size_t t = 0; t < d->col.size(); ++t) {
+                while (j < sup.size() && sup[j] < d->col[t]) ++j;
+                if (j == sup.size() || sup[j] != d->col[t]) throw TraceMismatch();
+                c[j] = d->val[t];
+            }
+            E_.push_back(std::move(c));
+        }
+    }
+
+    std::vector<std::vector<std::pair<uint32_t, uint32_t>>> final_reduction() {
+        const uint32_t n = T_.final_ncols;
+        std::vector<const CRow*> piv(n, nullptr);
+        for (const CRow& r : T_.final_rows) piv[r.cols[0]] = &r;
+        for (const CRow& r : T_.final_heads) piv[r.cols[0]] = &r;
+        std::vector<const Sp*> none(n, nullptr);
+        std::vector<int64_t> acc(n, 0);
+        std::vector<uint32_t> oc, ov;
+        std::vector<std::vector<std::pair<uint32_t, uint32_t>>> out;
+        for (size_t k = 0; k < T_.final_heads.size(); ++k) {
+            const CRow& h = T_.final_heads[k];
+            if (E_[h.g].empty() || E_[h.g][0] != 1) throw TraceMismatch();
+            load(acc, h, 1);
+            oc.clear();
+            ov.clear();
+            if (h.cols.size() > 1) sweep(acc, h.cols[1], piv, none, oc, ov);
+            const auto& sup = T_.final_supports[k];
+            std::vector<std::pair<uint32_t, uint32_t>> f{{h.cols[0], 1}};
+            size_t j = 1;
+            for (size_t t = 0; t < oc.size(); ++t) {
+                while (j < sup.size() && sup[j] < oc[t]) ++j;
+                if (j == sup.size() || sup[j] != oc[t]) throw TraceMismatch();
+                f.push_back({oc[t], ov[t]});
+            }
+            out.push_back(std::move(f));
+        }
+        return out;
+    }
+};
 
 }  // namespace wolfsymb::gb::detail

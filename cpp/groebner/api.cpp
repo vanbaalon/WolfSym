@@ -66,7 +66,7 @@ std::vector<Expr> to_exprs(Context* ctx, const std::vector<Expr>& gens, const st
 }  // namespace
 
 std::vector<Expr> groebner_basis(const std::vector<Expr>& polys, const std::vector<Expr>& gens, MonomialOrder order,
-                                 unsigned long modulus, gb::F4Stats* stats) {
+                                 unsigned long modulus, gb::F4Stats* stats, gb::QStats* qstats) {
     if (gens.empty()) throw UnsupportedDomainError("groebner_basis: no generators");
     for (const Expr& g : gens)
         if (g.kind() != Kind::Symbol) throw UnsupportedDomainError("groebner_basis: generators must be symbols");
@@ -78,7 +78,9 @@ std::vector<Expr> groebner_basis(const std::vector<Expr>& polys, const std::vect
         return to_exprs(ctx, gens, G, [](fmpq_t q, const gb::ModTerm& t) { fmpq_set_ui(q, t.coeff, 1); });
     }
     if (!in || groebner_engine() == "buchberger") return QuotientRing(gens, polys, order).basis();
-    auto G = gb::groebner_q(*in, (int)gens.size(), to_gb(order));
+    gb::QOptions qo;
+    qo.stats = qstats;
+    auto G = gb::groebner_q(*in, (int)gens.size(), to_gb(order), qo);
     bool gaussian = false;
     for (auto& f : G)
         for (auto& t : f) gaussian = gaussian || !t.coeff.is_real();

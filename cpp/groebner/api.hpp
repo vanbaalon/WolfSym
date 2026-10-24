@@ -15,7 +15,7 @@ namespace wolfsymb {
 // through primes p = 1 mod 4; over F_p when modulus > 0, rational only); parameters
 // (other symbols) go to the generic engine over Q(i)(parameters). stats, when given, receives the F4 counters (modulus > 0 only).
 std::vector<Expr> groebner_basis(const std::vector<Expr>& polys, const std::vector<Expr>& gens, MonomialOrder order,
-                                 unsigned long modulus = 0, gb::F4Stats* stats = nullptr);
+                                 unsigned long modulus = 0, gb::F4Stats* stats = nullptr, gb::QStats* qstats = nullptr);
 
 // Rational univariate representation of a zero-dimensional radical system with coefficients
 // in Q: t = sum weights[i] gens[i], m(t) = 0, gens[i] = g[i](t) / m'(t) (coefficient lists,

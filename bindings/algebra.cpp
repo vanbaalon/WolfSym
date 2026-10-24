@@ -165,6 +165,25 @@ void bind_algebra(nb::module_& m) {
         }
         return out;
     }, nb::arg("f"), nb::arg("nums"), nb::arg("den"), nb::arg("digits"), nb::arg("real_only") = false);
+    m.def("groebner_q_stats", [](std::vector<Expr> polys, std::vector<Expr> gens, const std::string& order) {
+        gb::QStats st;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            groebner_basis(polys, gens, monomial_order_from_name(order), 0, nullptr, &st);
+        }
+        nb::dict d;
+        d["primes"] = st.primes;
+        d["full_runs"] = st.full_runs;
+        d["relearned"] = st.relearned;
+        d["reconstructions"] = st.reconstructions;
+        d["t_learn"] = st.t_learn;
+        d["t_replay"] = st.t_replay;
+        d["t_lift"] = st.t_lift;
+        d["t_reconstruct"] = st.t_reconstruct;
+        d["t_verify"] = st.t_verify;
+        return d;
+    });
     m.def("f4_stats", [](std::vector<Expr> polys, std::vector<Expr> gens, const std::string& order, unsigned long modulus) {
         gb::F4Stats st;
         {

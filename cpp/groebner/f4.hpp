@@ -55,9 +55,18 @@ struct F4Stats {
 std::vector<ModPoly> groebner_mod(const std::vector<QPoly>& input, int nvars, OrderSpec order, uint32_t p,
                                   F4Stats* stats = nullptr);
 
+struct QStats {
+    long primes = 0;        // images computed (learning, replays, full runs)
+    long full_runs = 0;     // runs without the trace (fallbacks and verifications)
+    long relearned = 0;     // the learning prime was unlucky: trace learned again
+    long reconstructions = 0;
+    double t_learn = 0, t_replay = 0, t_lift = 0, t_reconstruct = 0, t_verify = 0;  // seconds (wall)
+};
+
 struct QOptions {
     int threads = 0;    // 0: hardware concurrency (at most 8)
     int max_primes = 100000;
+    QStats* stats = nullptr;
 };
 
 // Reduced basis over Q (monic), by the multi-modular method.

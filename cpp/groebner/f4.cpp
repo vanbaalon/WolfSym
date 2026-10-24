@@ -8,6 +8,7 @@
 #include <chrono>
 #include <map>
 #include <mutex>
+#include <string>
 #include <thread>
 #include <unordered_set>
 
@@ -44,7 +45,7 @@ int default_threads() { return (int)std::min(8u, std::max(1u, std::thread::hardw
 
 std::vector<ModPoly> run_mod(const std::vector<QPoly>& input, int nvars, OrderSpec order, uint32_t p, F4Stats* stats,
                              Trace* record = nullptr, const Trace* replay = nullptr, int threads = 1, uint32_t sqrt_m1 = 0) {
-    F4 f(nvars, order, p, record, replay);
+    F4 f(nvars, order, p, record);
     f.set_threads(threads);
     for (const QPoly& q : input) {
         std::vector<std::pair<Mon, uint32_t>> terms;
@@ -90,76 +91,237 @@ struct Z {
     ~Z() { fmpz_clear(v); }
 };
 
-using Signature = std::vector<std::vector<uint32_t>>;
-
-Signature signature(const std::vector<ModPoly>& g) {
-    Signature s;
-    for (const ModPoly& f : g) s.push_back(f[0].exp);
-    return s;
-}
 
 // Chinese remaindering of the bases modulo the accepted primes.
+// ---------------------------------------------------------------- aligned images and lifting
+
+// Coefficient arrays aligned with the structure learned on the first prime.
+using Aligned = std::vector<std::vector<uint32_t>>;
+
+// The learned structure: per element, the exponents of its terms (decreasing).
+struct Layout {
+    std::vector<std::vector<std::vector<uint32_t>>> exps;
+    std::vector<std::map<std::vector<uint32_t>, uint32_t>> index;
+    Layout() = default;
+    explicit Layout(const std::vector<ModPoly>& g) {
+        for (const ModPoly& f : g) {
+            exps.emplace_back();
+            index.emplace_back();
+            for (const ModTerm& t : f) {
+                index.back().emplace(t.exp, (uint32_t)exps.back().size());
+                exps.back().push_back(t.exp);
+            }
+        }
+    }
+    // A basis with this structure (same leading monomials, terms within the supports).
+    bool align(const std::vector<ModPoly>& g, Aligned& out) const {
+        if (g.size() != exps.size()) return false;
+        out.assign(g.size(), {});
+        for (size_t k = 0; k < g.size(); ++k) {
+            if (g[k].empty() || g[k][0].exp != exps[k][0]) return false;
+            out[k].assign(exps[k].size(), 0);
+            for (const ModTerm& t : g[k]) {
+                auto it = index[k].find(t.exp);
+                if (it == index[k].end()) return false;
+                out[k][it->second] = t.coeff;
+            }
+        }
+        return true;
+    }
+};
+
+// The replay modulo p as aligned arrays (throws TraceMismatch).
+Aligned replay_aligned(const std::vector<QPoly>& input, const Trace& trace, uint32_t p, uint32_t sqrt_m1) {
+    if (input.size() != trace.inputs.size()) throw TraceMismatch();
+    std::vector<std::vector<uint32_t>> aligned(input.size());
+    for (size_t i = 0; i < input.size(); ++i) {
+        std::map<std::vector<uint32_t>, uint32_t> byexp;
+        for (const Term& t : input[i]) {
+            uint32_t& slot = byexp[t.exp];
+            slot = (uint32_t)(((uint64_t)slot + mod_coeff(t.coeff, p, sqrt_m1)) % p);
+        }
+        for (auto it = byexp.begin(); it != byexp.end();)  // terms that cancel
+            it = it->second ? std::next(it) : byexp.erase(it);
+        const auto& sup = trace.inputs[i];
+        if (byexp.size() != sup.size()) throw TraceMismatch();
+        for (const auto& e : sup) {
+            auto it = byexp.find(e);
+            if (it == byexp.end()) throw TraceMismatch();
+            aligned[i].push_back(it->second);
+        }
+    }
+    Replayer R(trace, p);
+    auto res = R.run(std::move(aligned));
+    Aligned out(res.size());
+    for (size_t k = 0; k < res.size(); ++k) {
+        const auto& sup = trace.final_supports[k];
+        out[k].assign(sup.size(), 0);
+        size_t j = 0;
+        for (auto& [c, v] : res[k]) {
+            while (j < sup.size() && sup[j] < c) ++j;
+            if (j == sup.size()) throw TraceMismatch();
+            out[k][j] = v;
+        }
+    }
+    return out;
+}
+
+struct Img {
+    uint32_t p = 0;
+    Aligned re, im;  // im: Gaussian input only
+};
+
+// Chinese remaindering of aligned images, a batch of primes at a time: the batch residues
+// are combined modulo the batch product first (small numbers, precomputed idempotents),
+// then one big step per coefficient; parallel over elements.
 class Lift {
 public:
-    void add(const std::vector<ModPoly>& g, uint32_t p) {
-        if (polys_.empty()) polys_.resize(g.size());
-        for (size_t k = 0; k < g.size(); ++k) {
-            auto& P = polys_[k];
-            std::vector<char> hit(P.vals.size(), 0);
-            for (const ModTerm& t : g[k]) {
-                auto it = P.index.find(t.exp);
-                size_t i;
-                if (it == P.index.end()) {
-                    i = P.vals.size();
-                    P.index.emplace(t.exp, i);
-                    P.vals.emplace_back();  // zero modulo all earlier primes
-                    hit.push_back(0);
-                } else {
-                    i = it->second;
-                }
-                if (primes_ == 0) fmpz_set_ui(P.vals[i].v, t.coeff);
-                else fmpz_CRT_ui(P.vals[i].v, P.vals[i].v, M_.v, t.coeff, p, 0);
-                hit[i] = 1;
-            }
-            if (primes_ > 0)
-                for (size_t i = 0; i < hit.size(); ++i)
-                    if (!hit[i]) fmpz_CRT_ui(P.vals[i].v, P.vals[i].v, M_.v, 0, p, 0);
+    void add_batch(const std::vector<const Aligned*>& imgs, const std::vector<uint32_t>& ps, int threads) {
+        if (imgs.empty()) return;
+        if (vals_.empty()) {
+            vals_.resize(imgs[0]->size());
+            for (size_t k = 0; k < vals_.size(); ++k) vals_[k].resize((*imgs[0])[k].size());
         }
-        if (fmpz_is_zero(M_.v)) fmpz_set_ui(M_.v, p);
-        else fmpz_mul_ui(M_.v, M_.v, p);
-        ++primes_;
+        const size_t b = ps.size();
+        // Batch product Pb, idempotents e_t (e_t = 1 mod p_t, 0 mod the others), and
+        // inv = M^-1 mod Pb (M: the modulus so far).
+        Z Pb;
+        fmpz_one(Pb.v);
+        for (uint32_t p : ps) fmpz_mul_ui(Pb.v, Pb.v, p);
+        std::vector<Z> e(b);
+        Z q, t;
+        for (size_t i = 0; i < b; ++i) {
+            fmpz_divexact_ui(q.v, Pb.v, ps[i]);
+            ulong r = fmpz_fdiv_ui(q.v, ps[i]);
+            fmpz_mul_ui(e[i].v, q.v, n_invmod(r, ps[i]));
+        }
+        Z inv;
+        bool first = fmpz_is_zero(M_.v);
+        if (!first) {
+            fmpz_mod(t.v, M_.v, Pb.v);
+            fmpz_invmod(inv.v, t.v, Pb.v);
+        }
+        const size_t nk = vals_.size();
+        std::atomic<size_t> next{0};
+        auto work = [&]() {
+            Z r, d;
+            for (size_t k; (k = next.fetch_add(1)) < nk;) {
+                for (size_t j = 0; j < vals_[k].size(); ++j) {
+                    fmpz_zero(r.v);
+                    for (size_t i = 0; i < b; ++i) fmpz_addmul_ui(r.v, e[i].v, (*imgs[i])[k][j]);
+                    fmpz_mod(r.v, r.v, Pb.v);
+                    if (first) {
+                        fmpz_swap(vals_[k][j].v, r.v);
+                        continue;
+                    }
+                    // v += M ((r - v) inv mod Pb)
+                    fmpz_mod(d.v, vals_[k][j].v, Pb.v);
+                    fmpz_sub(d.v, r.v, d.v);
+                    fmpz_mul(d.v, d.v, inv.v);
+                    fmpz_mod(d.v, d.v, Pb.v);
+                    fmpz_addmul(vals_[k][j].v, M_.v, d.v);
+                }
+            }
+        };
+        run_parallel(work, threads, nk);
+        if (first) fmpz_set(M_.v, Pb.v);
+        else fmpz_mul(M_.v, M_.v, Pb.v);
+        primes_ += (long)b;
     }
 
-    // Rational reconstruction of every coefficient; false if one fails.
-    bool reconstruct(std::vector<QPoly>& out) const {
-        out.clear();
-        fmpq_t q;
-        fmpq_init(q);
-        bool ok = true;
-        for (const auto& P : polys_) {
-            QPoly f;
-            for (const auto& [e, i] : P.index) {
-                if (fmpz_is_zero(P.vals[i].v)) continue;
-                if (!fmpq_reconstruct_fmpz(q, P.vals[i].v, M_.v)) { ok = false; break; }
-                f.push_back({e, Num::take_real(q)});
+    // Coefficient reconstruction. Per element, Delta is the lcm of the denominators found so
+    // far; Delta c is tried as an integer first (accepted when it is 64 bits below the
+    // modulus: a random residue lands there with probability 2^-64), which needs about half
+    // the primes of rational reconstruction once the denominators are known.
+    bool reconstruct(std::vector<std::vector<Num>>& out, int threads) const {
+        out.assign(vals_.size(), {});
+        std::atomic<bool> ok{true};
+        std::atomic<size_t> next{0};
+        auto work = [&]() {
+            fmpq_t q;
+            fmpz_t delta, x;
+            fmpq_init(q);
+            fmpz_init(delta);
+            fmpz_init(x);
+            for (size_t k; ok && (k = next.fetch_add(1)) < vals_.size();) {
+                fmpz_one(delta);
+                out[k].reserve(vals_[k].size());
+                for (size_t j = 0; j < vals_[k].size(); ++j) {
+                    if (fmpz_is_zero(vals_[k][j].v)) { out[k].push_back(Num(0)); continue; }
+                    if (!coefficient(q, vals_[k][j].v, delta, x)) { ok = false; break; }
+                    out[k].push_back(Num::take_real(q));
+                }
             }
-            if (!ok) break;
-            out.push_back(std::move(f));
+            fmpq_clear(q);
+            fmpz_clear(delta);
+            fmpz_clear(x);
+        };
+        run_parallel(work, threads, vals_.size());
+        return ok;
+    }
+
+    // A few witness coefficients (the last terms of the last elements and of the first): the
+    // full reconstruction is attempted only when they reconstruct and agree with the previous
+    // attempt.
+    bool witnesses_stable() {
+        std::vector<std::string> now;
+        fmpq_t q;
+        fmpz_t delta, x;
+        fmpq_init(q);
+        fmpz_init(delta);
+        fmpz_init(x);
+        bool ok = true;
+        std::vector<size_t> ks;
+        for (size_t k = vals_.size(); k-- > 0 && ks.size() < 3;) ks.push_back(k);
+        if (!vals_.empty()) ks.push_back(0);
+        for (size_t k : ks) {
+            if (vals_[k].empty()) continue;
+            fmpz_one(delta);
+            if (!coefficient(q, vals_[k].back().v, delta, x)) { ok = false; break; }
+            char* str = fmpq_get_str(nullptr, 10, q);
+            now.push_back(str);
+            flint_free(str);
         }
         fmpq_clear(q);
-        return ok;
+        fmpz_clear(delta);
+        fmpz_clear(x);
+        bool stable = ok && now == witnesses_;
+        witnesses_ = ok ? now : std::vector<std::string>{};
+        return stable;
     }
 
     long primes() const { return primes_; }
 
 private:
-    struct PolyData {
-        std::map<std::vector<uint32_t>, size_t> index;
-        std::vector<Z> vals;
-    };
-    std::vector<PolyData> polys_;
+    template <class F>
+    static void run_parallel(F& work, int threads, size_t items) {
+        int nt = (int)std::min<size_t>((size_t)std::max(1, threads), std::max<size_t>(1, items / 4));
+        if (nt <= 1) { work(); return; }
+        CancelToken token = cancel_token();
+        std::vector<std::thread> pool;
+        for (int i = 0; i < nt; ++i)
+            pool.emplace_back([&]() {
+                WorkerScope scope(token);
+                work();
+            });
+        for (auto& th : pool) th.join();
+    }
+    bool coefficient(fmpq_t q, const fmpz_t a, fmpz_t delta, fmpz_t x) const {
+        fmpz_mul(x, delta, a);
+        fmpz_smod(x, x, M_.v);
+        if ((slong)fmpz_bits(x) + 64 < (slong)fmpz_bits(M_.v)) {
+            fmpq_set_fmpz_frac(q, x, delta);
+            return true;
+        }
+        if (!fmpq_reconstruct_fmpz(q, a, M_.v)) return false;
+        fmpz_lcm(delta, delta, fmpq_denref(q));
+        return true;
+    }
+
+    std::vector<std::vector<Z>> vals_;
     Z M_;
     long primes_ = 0;
+    std::vector<std::string> witnesses_;
 };
 
 bool same_mod(const std::vector<QPoly>& q, const std::vector<ModPoly>& g, uint32_t p, uint32_t s) {
@@ -182,36 +344,19 @@ uint32_t gaussian_sqrt_m1(uint32_t p) {
     return (uint32_t)n_sqrtmod(p - 1, p);
 }
 
-// The basis modulo one prime: one embedding for real input; for Gaussian input the real
-// and imaginary parts recovered from the embeddings i -> s and i -> -s.
-struct Image {
-    std::vector<ModPoly> re, im, plus;  // plus: the basis under i -> s (for verification)
-    bool ok = true;
-};
-
-Image combine(std::vector<ModPoly> g1, const std::vector<ModPoly>& g2, uint32_t p, uint32_t s) {
-    Image img;
-    if (signature(g1) != signature(g2)) {
-        img.ok = false;
-        return img;
-    }
+// Real and imaginary parts from the embeddings i -> s (a) and i -> -s (b).
+void combine(Img& img, const Aligned& a, const Aligned& b, uint32_t p, uint32_t s) {
     uint64_t inv2 = n_invmod(2, p), inv2s = n_invmod((2ull * s) % p, p);
-    for (size_t k = 0; k < g1.size(); ++k) {
-        std::map<std::vector<uint32_t>, std::pair<uint32_t, uint32_t>> terms;
-        for (const ModTerm& t : g1[k]) terms[t.exp].first = t.coeff;
-        for (const ModTerm& t : g2[k]) terms[t.exp].second = t.coeff;
-        ModPoly re, im;
-        for (auto& [e, c] : terms) {
-            uint64_t a = ((uint64_t)c.first + c.second) % p * inv2 % p;
-            uint64_t b = ((uint64_t)c.first + p - c.second) % p * inv2s % p;
-            if (a) re.push_back({e, (uint32_t)a});
-            if (b) im.push_back({e, (uint32_t)b});
+    img.re.assign(a.size(), {});
+    img.im.assign(a.size(), {});
+    for (size_t k = 0; k < a.size(); ++k) {
+        img.re[k].resize(a[k].size());
+        img.im[k].resize(a[k].size());
+        for (size_t j = 0; j < a[k].size(); ++j) {
+            img.re[k][j] = (uint32_t)(((uint64_t)a[k][j] + b[k][j]) % p * inv2 % p);
+            img.im[k][j] = (uint32_t)(((uint64_t)a[k][j] + p - b[k][j]) % p * inv2s % p);
         }
-        img.re.push_back(std::move(re));
-        img.im.push_back(std::move(im));
     }
-    img.plus = std::move(g1);
-    return img;
 }
 
 }  // namespace
@@ -270,110 +415,157 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
             if (!bad) return (uint32_t)p;
         }
     };
-    auto sqrt_m1 = [](uint32_t p) { return gaussian_sqrt_m1(p); };
+    auto sqrt_m1 = [&](uint32_t p) { return gaussian ? gaussian_sqrt_m1(p) : 0u; };
 
-    std::map<Signature, std::vector<std::pair<uint32_t, Image>>> by_sig;
-    Signature current;
-    Lift lift_re, lift_im;
-    std::vector<QPoly> candidate;
-    bool have_candidate = false;
-    long used = 0;
+    QStats local;
+    QStats& st = opt.stats ? *opt.stats : local;
     CancelToken token = cancel_token();
     Trace trace;
-    // The basis modulo p under i -> s, replaying the trace (a full run if the prime breaks it).
-    auto run_one = [&](uint32_t p, uint32_t s) {
+    Layout layout;
+    Lift lift_re, lift_im;
+    long good = 0, bad = 0;  // images that fit the learned structure, and those that do not
+    std::atomic<long> fallbacks{0};  // full runs in place of a replay (worker threads)
+
+    // The image modulo p under i -> s, aligned: a replay, or a full run mapped onto the layout.
+    auto aligned_one = [&](uint32_t p, uint32_t s, Aligned& out, int inner_threads) {
         try {
-            return run_mod(in, nvars, order, p, nullptr, nullptr, &trace, 1, s);
+            out = replay_aligned(in, trace, p, s);
+            return true;
         } catch (const TraceMismatch&) {
-            return run_mod(in, nvars, order, p, nullptr, nullptr, nullptr, 1, s);
+            ++fallbacks;
+            return layout.align(run_mod(in, nvars, order, p, nullptr, nullptr, nullptr, inner_threads, s), out);
         }
     };
-    auto image = [&](uint32_t p, std::vector<ModPoly> g1) {
-        if (!gaussian) {
-            Image img;
-            img.re = g1;
-            img.plus = std::move(g1);
-            return img;
-        }
+    auto image = [&](uint32_t p, Img& img, int inner_threads) {
+        img.p = p;
         uint32_t s = sqrt_m1(p);
-        return combine(std::move(g1), run_one(p, p - s), p, s);
+        Aligned a;
+        if (!aligned_one(p, s, a, inner_threads)) return false;
+        if (!gaussian) { img.re = std::move(a); return true; }
+        Aligned b;
+        if (!aligned_one(p, p - s, b, inner_threads)) return false;
+        combine(img, a, b, p, s);
+        return true;
     };
-    auto keep = [&](uint32_t p, Image img) {
-        if (img.ok) by_sig[signature(img.plus)].push_back({p, std::move(img)});
+    auto add = [&](std::vector<Img>& imgs) {
+        double tl = now();
+        std::vector<const Aligned*> re, im;
+        std::vector<uint32_t> ps;
+        for (auto& g : imgs) {
+            re.push_back(&g.re);
+            im.push_back(&g.im);
+            ps.push_back(g.p);
+        }
+        lift_re.add_batch(re, ps, threads);
+        if (gaussian) lift_im.add_batch(im, ps, threads);
+        st.t_lift += now() - tl;
     };
-    // Learning run on the first prime; the other primes replay its trace.
-    {
-        uint32_t p0 = take_prime();
-        uint32_t s0 = gaussian ? sqrt_m1(p0) : 0;
-        std::vector<ModPoly> g0 = run_mod(in, nvars, order, p0, nullptr, &trace, nullptr, threads, s0);
-        keep(p0, image(p0, std::move(g0)));
-        used = 1;
-    }
-    while (used < opt.max_primes) {
+    // Learning run on prime p: the trace, the layout and the lifts start over.
+    auto learn = [&](uint32_t p) {
+        double t0 = now();
+        trace = Trace();
+        lift_re = Lift();
+        lift_im = Lift();
+        good = bad = 0;
+        std::vector<ModPoly> g0 = run_mod(in, nvars, order, p, nullptr, &trace, nullptr, threads, sqrt_m1(p));
+        layout = Layout(g0);
+        std::vector<Img> first(1);
+        first[0].p = p;
+        Aligned a;
+        layout.align(g0, a);
+        bool ok = true;
+        if (gaussian) {
+            Aligned b;
+            uint32_t s = sqrt_m1(p);
+            ok = aligned_one(p, p - s, b, threads);
+            if (ok) combine(first[0], a, b, p, s);
+        } else {
+            first[0].re = std::move(a);
+        }
+        ++st.primes;
+        st.t_learn += now() - t0;
+        if (ok) { add(first); ++good; }
+    };
+    learn(take_prime());
+    bool witnesses_ok = false;
+    while (st.primes < opt.max_primes) {
         check_deadline();
-        int batch = threads;
+        if (witnesses_ok) {
+            // A full reconstruction, verified by an independent run (not a replay: an unlucky
+            // learning prime would make every replay reproduce its structure).
+            ++st.reconstructions;
+            double t0 = now();
+            std::vector<std::vector<Num>> re, im;
+            bool have = lift_re.reconstruct(re, threads) && (!gaussian || lift_im.reconstruct(im, threads));
+            st.t_reconstruct += now() - t0;
+            if (have) {
+                std::vector<QPoly> candidate(re.size());
+                for (size_t k = 0; k < re.size(); ++k)
+                    for (size_t j = 0; j < re[k].size(); ++j) {
+                        Num c = gaussian ? Num(re[k][j].re(), im[k][j].re()) : re[k][j];
+                        if (!c.is_zero()) candidate[k].push_back({layout.exps[k][j], c});
+                    }
+                uint32_t pv = take_prime(), sv = sqrt_m1(pv);
+                double t1 = now();
+                std::vector<ModPoly> gv = run_mod(in, nvars, order, pv, nullptr, nullptr, nullptr, threads, sv);
+                st.t_verify += now() - t1;
+                ++st.primes;
+                ++st.full_runs;
+                if (same_mod(candidate, gv, pv, sv)) return candidate;
+                Aligned dummy;
+                if (!layout.align(gv, dummy) && good < 3 * (bad + 1)) {
+                    // The independent run has another structure: the learning prime may have
+                    // been unlucky. Learn again on a new prime.
+                    ++st.relearned;
+                    learn(take_prime());
+                    witnesses_ok = false;
+                    continue;
+                }
+            }
+        }
+        // Geometric batches (about 15% of the primes so far, a multiple of the threads).
+        long want = std::max<long>(threads, (long)(0.15 * (double)st.primes));
+        int batch = (int)(((want + threads - 1) / threads) * threads);
         std::vector<uint32_t> ps(batch);
         for (auto& p : ps) p = take_prime();
-        std::vector<Image> res(batch);
-        std::vector<std::exception_ptr> err(batch);
-        auto work = [&](int k) {
+        std::vector<Img> res(batch);
+        std::vector<char> okv(batch, 0);
+        std::vector<std::exception_ptr> err(threads);
+        std::atomic<int> next_k{0};
+        double tb = now();
+        auto worker = [&](int w) {
             try {
                 WorkerScope scope(token);
-                uint32_t s = gaussian ? sqrt_m1(ps[k]) : 0;
-                res[k] = image(ps[k], run_one(ps[k], s));
+                for (int k; (k = next_k.fetch_add(1)) < batch;) okv[k] = image(ps[k], res[k], 1);
             } catch (...) {
-                err[k] = std::current_exception();
+                err[w] = std::current_exception();
             }
         };
-        if (batch == 1) {
-            work(0);
+        if (threads == 1) {
+            worker(0);
         } else {
             std::vector<std::thread> pool;
-            for (int k = 0; k < batch; ++k) pool.emplace_back(work, k);
+            for (int t = 0; t < threads; ++t) pool.emplace_back(worker, t);
             for (auto& t : pool) t.join();
         }
         for (auto& e : err)
             if (e) std::rethrow_exception(e);
-        used += batch;
+        st.t_replay += now() - tb;
+        st.primes += batch;
+        st.full_runs += fallbacks.exchange(0);
+        std::vector<Img> keep;
         for (int k = 0; k < batch; ++k) {
-            if (!res[k].ok) continue;
-            // A reconstruction that reproduces the basis modulo a new prime is accepted.
-            uint32_t s = gaussian ? sqrt_m1(ps[k]) : 0;
-            if (have_candidate && signature(res[k].plus) == current && same_mod(candidate, res[k].plus, ps[k], s))
-                return candidate;
-            keep(ps[k], std::move(res[k]));
+            if (okv[k]) { keep.push_back(std::move(res[k])); ++good; }
+            else ++bad;
         }
-        if (by_sig.empty()) continue;
-        // The majority leading-monomial set; unlucky primes are discarded.
-        const Signature* best = nullptr;
-        size_t count = 0;
-        for (auto& [sg, v] : by_sig)
-            if (v.size() > count) { best = &sg; count = v.size(); }
-        auto& v = by_sig[*best];
-        if (*best != current) {
-            current = *best;
-            lift_re = Lift();
-            lift_im = Lift();
+        if (bad > good) {  // most primes disagree with the learned structure
+            ++st.relearned;
+            learn(take_prime());
+            witnesses_ok = false;
+            continue;
         }
-        for (size_t k = (size_t)lift_re.primes(); k < v.size(); ++k) {
-            lift_re.add(v[k].second.re, v[k].first);
-            if (gaussian) lift_im.add(v[k].second.im, v[k].first);
-        }
-        std::vector<QPoly> re, im;
-        have_candidate = lift_re.reconstruct(re) && (!gaussian || lift_im.reconstruct(im));
-        if (have_candidate) {
-            // Real and imaginary parts merged, in the order of the modular basis.
-            candidate.clear();
-            for (size_t k = 0; k < re.size(); ++k) {
-                std::map<std::vector<uint32_t>, std::pair<Num, Num>> terms;
-                for (auto& t : re[k]) terms[t.exp].first = t.coeff;
-                if (gaussian)
-                    for (auto& t : im[k]) terms[t.exp].second = t.coeff;
-                QPoly f;
-                for (auto& [e, c] : terms) f.push_back({e, Num(c.first.re(), c.second.re())});
-                candidate.push_back(std::move(f));
-            }
-        }
+        add(keep);
+        witnesses_ok = lift_re.witnesses_stable() && (!gaussian || lift_im.witnesses_stable());
     }
     throw UnsupportedDomainError("groebner: no stable reconstruction within the prime limit");
 }
