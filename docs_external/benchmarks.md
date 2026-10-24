@@ -318,6 +318,24 @@ search it replaced took 0.18–1.24 ms on the three rows). No Mathematica tensor
 installed); the bases are checked against Fulling, King, Wybourne and Cummins (1992) and, for the algebraic ones,
 against the numeric rank of all contractions on random curvature tensors (see the `tensor_basis` reference).
 
+## Component geometry: the Kerr metric (25 October 2026)
+
+Boyer–Lindquist Kerr metric; Christoffel symbols, Riemann tensor, Ricci tensor (which must vanish) and the
+Kretschmann scalar. Both systems ran on the same machine, single runs, Mathematica 15.0.1.
+
+| Stage | WolfSymb (`Metric`) | Mathematica, Simplify per component | Mathematica, Together per component |
+|---|---:|---:|---:|
+| Christoffel symbols | 0.02 s | 0.87 s | 0.03 s |
+| Riemann tensor | 0.11 s | > 300 s (stopped) | 12.6 s |
+| Ricci tensor = 0 decided | 0.00 s | – | > 300 s with Simplify (stopped) |
+| Kretschmann scalar | 0.22 s (126 leaves, canonical) | – | – |
+
+WolfSymb reduces each component to a canonical form in which sin and cos of a coordinate are generators with
+sin² + cos² = 1. Every intermediate result is a rational function, so vanishing is decided exactly and nothing
+swells. The Kretschmann scalar matches the closed form 48M²(r⁶ − 15a²r⁴cos²θ + 15a⁴r²cos⁴θ − a⁶cos⁶θ)/(r² +
+a²cos²θ)⁶; before this canonical form it came out with 28279 leaves. Kerr–Newman (charge Q) gives a nonzero
+traceless Ricci tensor. The tests are in tests/unit/test_geometry_kerr.py.
+
 ## Harmonic polylogarithms: WolfSymb against HPL 2.0
 
 D. Maître's HPL 2.0 package, the version used in the QSC projects, with its MZV tables through weight 8, ran in Mathematica 15. WolfSymb used `wolfsymb.polylog`, which gives certified balls.

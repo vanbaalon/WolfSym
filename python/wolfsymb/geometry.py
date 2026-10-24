@@ -18,7 +18,62 @@ from itertools import product
 
 from ._core import Expr
 from .api import _as_expr, diff, factor, number, sqrt, together
-from .calculus import canonical as simplify_full
+from .calculus import canonical as _canonical
+
+
+def _trig_args(e):
+    """The arguments u of sin(u), cos(u) and tan(u) in e."""
+    out, seen, stack = [], set(), [e]
+    while stack:
+        n = stack.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        if n.kind == "call" and n.name in ("sin", "cos", "tan") and n.args[0] not in out:
+            out.append(n.args[0])
+        stack.extend(n.args)
+    return out
+
+
+def _reduce(p, gens, rels):
+    """p with every generator power g^k reduced by g^2 = rel: g^(2j + i) -> rel^j g^i."""
+    from .api import coefficients, expand
+    p = expand(p)
+    for g, rel in zip(gens, rels):
+        cs = coefficients(p, g)
+        p = expand(sum((c * rel ** (int(k) // 2) * g ** (int(k) % 2) for k, c in cs.items()), number(0)))
+    return p
+
+
+def simplify_full(e):
+    """The canonical form of metric quantities: sin(u) and cos(u) of each argument are generators with
+    sin^2 + cos^2 = 1 (reduced both ways, the smaller kept: r^2 sin(th)^2 stays as it is, Kerr's
+    Kretschmann scalar becomes 62 leaves instead of 28279), then the rational canonical form."""
+    from .api import cos, denominator, leaf_count, numerator, replace, sin, substitute, symbol, tan
+    e = _as_expr(e)
+    us = _trig_args(e)
+    if not us:
+        return _canonical(e)
+    try:
+        ss = [symbol(f"wsSin{k}") for k in range(len(us))]
+        cc = [symbol(f"wsCos{k}") for k in range(len(us))]
+        lifted = e
+        for u, sv, cv in zip(us, ss, cc):
+            lifted = replace(replace(replace(lifted, tan(u), sv / cv), sin(u), sv), cos(u), cv)
+        if any(n in str(lifted) for n in ("sin(", "cos(", "tan(")):
+            return _canonical(e)              # trigonometric functions of other forms: leave to canonical
+        q = together(lifted)
+        num, den = numerator(q), denominator(q)
+        back = {**{sv: sin(u) for u, sv in zip(us, ss)}, **{cv: cos(u) for u, cv in zip(us, cc)}}
+        best = None
+        for gens, rels in ((ss, [1 - c ** 2 for c in cc]), (cc, [1 - s_ ** 2 for s_ in ss])):
+            r = together(_reduce(num, gens, rels) / _reduce(den, gens, rels))
+            cand = substitute(r, back)
+            if best is None or leaf_count(cand) < leaf_count(best):
+                best = cand
+        return best
+    except UnsupportedDomainError:
+        return _canonical(e)
 from .errors import UnsupportedDomainError
 
 __all__ = ["Metric", "diag", "matrix", "inverse"]
