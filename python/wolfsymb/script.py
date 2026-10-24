@@ -56,10 +56,27 @@ class Rule(tuple):
         return f"{_show(self[0])} -> {_show(self[1])}"
 
 
+class Scope(dict):
+    """A local scope: its own bindings plus a parent scope (None: the script's globals)."""
+
+    def __init__(self, parent=None, bindings=()):
+        super().__init__(bindings)
+        self.parent = parent if isinstance(parent, Scope) else None
+
+    def owner(self, name):
+        s = self
+        while s is not None:
+            if dict.__contains__(s, name):
+                return s
+            s = s.parent
+        return None
+
+
 class UserFunction:
     def __init__(self, name, params, body, env):
         self.name, self.params, self.body, self.env = name, params, body, env
         self.cache, self.generation = {}, -1
+        self.cases = {}           # f(0) := 1: values for literal arguments
 
     def __repr__(self):
         return f"{self.name}({', '.join(self.params)})"
@@ -434,11 +451,34 @@ class Interpreter:
                 all(a.get("atom") == "sym" for a in lhs["args"][1:]):
             self.bind(lhs["args"][0]["value"], self.indexed(lhs, rhs))
             return
-        if "head" in lhs and all(a.get("atom") == "sym" for a in lhs["args"]):
-            name = lhs["head"]
-            self.bind(name, UserFunction(name, [a["value"] for a in lhs["args"]], rhs, self.env))
+        if "head" in lhs:
+            self.define(lhs, rhs, None)
             return
         raise ScriptError("the left side of := must be a name, f(x, ...) or T[i, j]")
+
+    def define(self, lhs, rhs, scope):
+        """f(x, y) := body, or f(0, y) := ... with literal arguments (a value case). In a block the
+        function is local to it."""
+        name = lhs["head"]
+        table = scope if scope is not None else self.env
+        existing = scope.get(name) if scope is not None else self.env.get(name)
+        if all(a.get("atom") == "sym" for a in lhs["args"]):
+            f = UserFunction(name, [a["value"] for a in lhs["args"]], rhs, scope if scope is not None else self.env)
+            if isinstance(existing, UserFunction) and len(existing.params or lhs["args"]) == len(lhs["args"]):
+                f.cases = existing.cases
+        else:
+            if any("head" in a and a["head"] not in ("neg", "/", "list") for a in lhs["args"]):
+                raise ScriptError(f"{name}: only names or literal values may appear on the left of :=")
+            key = tuple(_num(self.eval(a, scope if scope is not None else self.env)) for a in lhs["args"])
+            if isinstance(existing, UserFunction):
+                f = existing
+            else:
+                f = UserFunction(name, [f"_{k}" for k in range(len(key))], None, self.env)
+            f.cases[key] = self.eval(rhs, scope if scope is not None else self.env)
+        if scope is not None:
+            dict.__setitem__(scope, name, f)
+        else:
+            self.bind(name, f)
 
     def eval_contracted(self, t):
         """Evaluates a statement-level expression, summing Einstein dummies when there are any."""
@@ -570,7 +610,7 @@ class Interpreter:
 
         def build(prefix):
             if len(prefix) == len(free):
-                return self.eval(body, dict(zip(free, (api.number(v) for v in prefix))))
+                return self.eval(body, Scope(None, zip(free, (api.number(v) for v in prefix))))
             return [build(prefix + (k,)) for k in range(ranges[free[len(prefix)]])]
         return build(())
 
@@ -645,7 +685,11 @@ class Interpreter:
     # ------------------------------------------------------------ evaluation
 
     def lookup(self, name, env):
-        if name in env:
+        if isinstance(env, Scope):
+            o = env.owner(name)
+            if o is not None:
+                return o[name]
+        elif name in env:
             return env[name]
         if name in self.env:
             return self.env[name]
@@ -673,7 +717,7 @@ class Interpreter:
         special = SPECIAL.get(head)
         if special is not None:
             return special(self, args, env, attrs)
-        if head in env or head in self.env:
+        if _bound(env, head) or head in self.env:
             f = self.lookup(head, env)
             return self.apply(f, [self.eval(a, env) for a in args], head)
         if head in BUILTINS:
@@ -700,8 +744,16 @@ class Interpreter:
                     f.cache, f.generation = {}, self.generation
                 if key in f.cache:
                     return f.cache[key]
-            local = dict(f.env) if f.env is not self.env else {}
-            local.update(zip(f.params, vals))
+            if f.cases:
+                try:
+                    hit = f.cases.get(tuple(_num(v) for v in vals))
+                except TypeError:
+                    hit = None
+                if hit is not None:
+                    return hit
+            if f.body is None:
+                raise ScriptError(f"{f.name} has no definition for these arguments")
+            local = Scope(f.env if f.env is not self.env else None, zip(f.params, vals))
             out = self.eval(f.body, local)
             if key is not None:
                 f.cache[key] = out
@@ -769,7 +821,7 @@ def _sp_at(it, args, env, attrs):
 def _sp_lambda(it, args, env, attrs):
     names = [_binder(b)[0] for b in args[:-1]]
     body = args[-1]
-    return UserFunction("lambda", names, body, {**it.env, **env} if env else it.env)
+    return UserFunction("lambda", names, body, env if isinstance(env, Scope) else it.env)
 
 
 def _sp_replace_all(it, args, env, attrs):
@@ -870,7 +922,7 @@ def _sp_integrate(it, args, env, attrs):
     if args and args[0].get("head") == "binder":
         name, dom = _binder(args[0])
         x = api.symbol(name)
-        body = it.eval(args[1], {**env, name: x})
+        body = it.eval(args[1], Scope(env, {name: x}))
         if dom.get("head") == "range":
             a, b = _range(it, dom, env)
             return calculus.integrate(body, x, a, b)
@@ -880,10 +932,17 @@ def _sp_integrate(it, args, env, attrs):
 
 
 def _iterate(it, args, env):
+    """Values of the body for name over a .. b, or over the elements of a list domain."""
     name, dom = _binder(args[0])
-    a, b = _range(it, dom, env)
-    for k in range(_int(a), _int(b) + 1):
-        yield it.eval(args[1], {**env, name: api.number(k)})
+    if dom.get("head") == "range":
+        a, b = _range(it, dom, env)
+        values = (api.number(k) for k in range(_int(a), _int(b) + 1))
+    else:
+        values = it.eval(dom, env)
+        if not isinstance(values, list):
+            raise ScriptError("an iterator domain must be a .. b or a list")
+    for v in values:
+        yield it.eval(args[1], Scope(env, {name: v}))
 
 
 def _sp_sum(it, args, env, attrs):
@@ -918,7 +977,7 @@ def _sp_series(it, args, env, attrs):
     need = attrs.get("need")
     if need is not None and need.get("head") == "order":
         order = _int(it.eval(need["args"][0], env))
-    s = api.series(it.eval(args[1], {**env, name: x}), x, point, order)
+    s = api.series(it.eval(args[1], Scope(env, {name: x})), x, point, order)
     return s
 
 
@@ -926,7 +985,7 @@ def _sp_lim(it, args, env, attrs):
     name, dom = _binder(args[0])
     x = api.symbol(name)
     point = _approach(it, dom, env)
-    return api.limit(it.eval(args[1], {**env, name: x}), x, point)
+    return api.limit(it.eval(args[1], Scope(env, {name: x})), x, point)
 
 
 def _sp_show(it, args, env, attrs):
@@ -974,7 +1033,7 @@ def _sp_algebra(it, args, env, attrs):
             pass  # an identity that L0 already decided, e.g. comm(a, a) = 0
         else:
             raise ScriptError(f"algebra: a relation must be an equation, got {_show(v)}")
-    collect(it.eval(args[1], {**env, **plain}))
+    collect(it.eval(args[1], Scope(env, plain)))
     alg = Algebra(names, rels, dialect="surface")
     for n in names:
         it.generators.add(n)
@@ -1028,6 +1087,82 @@ def _range_count(v, it, env):
     return n
 
 
+def _bound(env, name):
+    return (env.owner(name) is not None) if isinstance(env, Scope) else (name in env)
+
+
+def _sp_set(it, args, env, attrs):
+    """name := value inside an expression (blocks, loops): updates the nearest scope that binds the
+    name, else the script's globals when it is bound there, else the innermost local scope.
+    f(x) := body defines a function there; f(0) := v adds a value for literal arguments."""
+    lhs, rhs = args
+    if lhs.get("atom") == "sym":
+        name = lhs["value"]
+        value = it.eval(rhs, env)
+        owner = env.owner(name) if isinstance(env, Scope) else None
+        if owner is not None:
+            owner[name] = value
+        elif name in it.env or not isinstance(env, Scope):
+            it.bind(name, value)
+        else:
+            env[name] = value
+        return value
+    if lhs.get("head") == "at":
+        raise ScriptError("indexed assignment T[i] := ... is a statement, not an expression")
+    if "head" in lhs:
+        target = env if isinstance(env, Scope) else None
+        it.define(lhs, rhs, target)
+        return None
+    raise ScriptError("the left side of := must be a name or f(x, ...)")
+
+
+def _sp_block(it, args, env, attrs):
+    """block(s1, s2, ..., result): the statements in order in a new local scope; the last value."""
+    scope = Scope(env)
+    out = None
+    for a in args:
+        out = it.eval(a, scope)
+    return out
+
+
+def _sp_local(it, args, env, attrs):
+    """local(a, b := 1): names local to the enclosing block."""
+    if not isinstance(env, Scope):
+        raise ScriptError("local(...) belongs inside block(...)")
+    for a in args:
+        if a.get("atom") == "sym":
+            dict.__setitem__(env, a["value"], api.symbol(a["value"]))
+        elif a.get("head") == ":=" and a["args"][0].get("atom") == "sym":
+            dict.__setitem__(env, a["args"][0]["value"], it.eval(a["args"][1], env))
+        else:
+            raise ScriptError("local takes names or name := value")
+    return None
+
+
+def _sp_do(it, args, env, attrs):
+    """do[i : a .. b](body): evaluates body for each value (a list domain iterates its elements)."""
+    for _ in _iterate(it, args, env):
+        pass
+    return None
+
+
+def _sp_while(it, args, env, attrs):
+    """while(condition, body)."""
+    count = 0
+    while it.truth(it.eval(args[0], env))[0]:
+        it.eval(args[1], env) if len(args) > 1 else None
+        count += 1
+        if count > 10_000_000:
+            raise ScriptError("while: too many iterations")
+    return None
+
+
+def _sp_void(it, args, env, attrs):
+    for a in args:
+        it.eval(a, env)
+    return None
+
+
 def _sp_if(it, args, env, attrs):
     cond = it.eval(args[0], env)
     ok, _ = it.truth(cond)
@@ -1056,7 +1191,8 @@ SPECIAL = {
     "lam": _sp_lambda, "subst": _sp_subst, "diff": _sp_diff, "integrate": _sp_integrate, "sum": _sp_sum,
     "product": _sp_product, "table": _sp_table, "series": _sp_series, "lim": _sp_lim, "show": _sp_show,
     "print": _sp_show, "assume": _sp_assume, "algebra": _sp_algebra, "indices": _sp_indices, "if": _sp_if,
-    "indexRange": _sp_index_range,
+    "indexRange": _sp_index_range, ":=": _sp_set, "block": _sp_block, "local": _sp_local, "do": _sp_do,
+    "while": _sp_while, "void": _sp_void,
     "<": _compare("<"), ">": _compare(">"), "<=": _compare("<="), ">=": _compare(">="), "!=": _compare("!="),
 }
 
@@ -1127,6 +1263,18 @@ def _delta(*a):
     if len(a) == 2:
         return api.number(int(_int(a[0]) == _int(a[1])))
     raise ScriptError("delta(L) or delta(i, j)")
+
+
+def _part(v, idx):
+    """part(m, i, j): 1-based indexing (negative counts from the end), as Mathematica's Part."""
+    for i in idx:
+        k = _int(i)
+        if not isinstance(v, list):
+            raise ScriptError("part: not a list")
+        if k == 0 or abs(k) > len(v):
+            raise ScriptError(f"part: index {k} out of range 1 .. {len(v)}")
+        v = v[k - 1] if k > 0 else v[k]
+    return v
 
 
 def _perm_sign(p):
@@ -1294,6 +1442,7 @@ BUILTINS = {
     "trace": lambda m: api.add(*[m[i][i] for i in range(len(m))]) if m else api.number(0),
     "identity": lambda n: geometry.diag(*([1] * _int(n))),
     # lists
+    "part": lambda v, *idx: _part(v, idx),
     "length": _length, "map": lambda f, xs: _map(f, xs), "get": _at_key, "first": lambda v: v[0],
     "last": lambda v: v[-1], "flatten": lambda v: [y for x in v for y in (x if isinstance(x, list) else [x])],
 }

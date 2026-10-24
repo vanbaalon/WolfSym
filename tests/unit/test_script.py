@@ -195,3 +195,26 @@ def test_trust_warnings_memoisation_and_report(tmp_path):
     md = (tmp_path / "r.md").read_text()
     assert "Title text" in md and "x^{2} + 1" in md.replace(" ", " ") or "x^2" in md
     assert "✓" in md
+
+
+def test_procedural_forms():
+    it, _ = run('''
+s := 0
+do[i : 1 .. 10](s := s + i)
+check(s = 55)
+fib(0) := 0
+fib(1) := 1
+fib(n) := fib(n - 1) + fib(n - 2)
+check(fib(20) = 6765)
+fact(n) := block(local(r := 1), do[k : 1 .. n](r := r k), r)
+check(fact(6) = 720)
+check(r = r)
+w := 1
+while(w < 100, w := 2 w)
+check(w = 128)
+check(part(list(list(1, 2), list(3, 4)), 2, 1) = 3)
+check(part(list(5, 6, 7), -1) = 7)
+check(table[x : list(1, 2, 3)](x^2) = list(1, 4, 9))
+''')
+    assert it.failed == [] and it.passed == 8
+    assert "r" not in it.env      # block locals do not leak

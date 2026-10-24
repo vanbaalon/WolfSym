@@ -843,6 +843,7 @@ NB_MODULE(_core, m) {
             else if (src == "strict") t = facet::read_strict(text);
             else if (src == "core") t = facet::read_core(text);
             else if (src == "object") t = facet::read_object(text);
+            else if (src == "mathematica") t = read_mathematica_tree(text);
             else throw nb::value_error("unknown source projection");
             if (dst == "surface") return facet::print_surface(t);
             if (dst == "strict") return facet::print_strict(t);
