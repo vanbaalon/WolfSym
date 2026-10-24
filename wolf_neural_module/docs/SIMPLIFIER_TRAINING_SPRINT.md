@@ -13,6 +13,329 @@ research alternatives; NS-2 scope, exact-operation trust, explicit model selecti
 and promotion gates remain in force. The dated schedule below is a work plan,
 not a background job.
 
+### Next round: learn useful decisions and control exploration
+
+**Plan recorded 24 October 2026; implementation pending.** This section sets the
+next experiment order and supersedes the short “Next priority” paragraph in the
+historical checkpoint below. It implements the literature review as bounded
+research experiments under NS-2 v2.1. It does not replace its promotion, scale,
+review, Mathematica or soundness gates. The milestone is a reproducible improvement
+over native B2 attributable to learned decisions at equal total wall time.
+
+The reference module checkpoint is `0d0a6e7`. Current evidence is
+[strong-teacher-v8](../reports/strong_teacher_checkpoint.json): 282 train / 12
+validation frames, three training seeds, 0 wins / 108 ties / 0 losses. Training
+headroom exists on 9/24 inputs at 0.1 seconds and 6/24 at one second when an
+offline-discovered path is supplied. That is a reason to test scheduling, not
+evidence that the model can find those paths.
+
+Read-only diagnostics in the literature review found 76/282 train panels and
+8/12 validation panels with a checked normalized-benefit spread greater than
+0.001. The selected controllers have train regret 0.022–0.029 versus held regret
+0.373–0.406; their runs stop after 36 optimizer updates. Exact within-panel feature
+collisions with differing checked benefits were not found in this cohort. R0
+must reproduce these observations into a versioned receipt before using them as
+experiment evidence. They do not establish sufficient representational power,
+undertraining, or generalization individually.
+
+#### Experiment sequence and decisions
+
+| Ticket | Work and deliverable | Exit / stop decision |
+|---|---|---|
+| R0 — Freeze and diagnose | Pin data, source, staged binary, catalogue, splits, optimizer and comparison configurations; publish `reports/round2_diagnostics.json` | Reproduce informative-panel counts, actual/selected update counts, train/held regret and consultation/fallback rates; explain discrepancies before training |
+| R1 — Fit informative decisions | Policy-only fitting study on fixed TRAIN panels; linear and width-32 controls; existing sparse DAG encoder only if needed | At least one model reaches ≥95% tie-aware top-one accuracy and ≤0.01 normalized regret on the fixed fitting cohort, in all three seeds. This is a fitting gate only. If it fails, diagnose targets, gradients, aliases and representation before more teacher generation |
+| R2 — Make guidance affect exploration | Add pending-action scheduling to the existing native engine; deterministic and oracle controls first | On ≥half the frozen TRAIN headroom subset, oracle scheduling reaches the same checked target with ≥10% fewer action attempts, or reaches it within a shared action allowance where B2 is censored. No new replay/domain failures. Otherwise diagnose scheduling/catalogue coverage before more training |
+| R3 — Reversible curriculum and horizon labels | New independent construction groups; paired garden/inverse views; graph-derived policy/value targets | Both partitions have verified reverse paths and audited ancestry separation; every admitted edge/endpoint has its required checks. Report actual eligibility and missing strata. Shortages keep the paired comparison gated |
+| R4 — Train and connect | Three-seed training, candidate-selection ablation, safe native inference, then learned scheduling | Pass the existing validation CE check and improve informative held-panel regret over deterministic ranking references; native parity and same-budget solver evaluation pass. Failure permits diagnosis, not model scaling or promotion |
+| R5 — Controlled evaluation and one expert round | Frozen development comparisons, then at most one train-only student/teacher iteration | Report positive, negative or inconclusive decisions with clustered intervals. Full NS-2 benefit gate remains required for any USP claim; the frozen test stays closed this round |
+
+R1 and the implementation-only part of R2 can proceed independently after R0.
+Prototype R3 factories only after the fitting gate; scale their data only after
+R2 succeeds. R4 follows both. R5 uses a pinned candidate selected on validation,
+never a model chosen from frozen-test results. Each ticket ends in a commit,
+configuration, hashes, checks and a short decision receipt.
+
+R0 writes the proposed `configs/round2/{fit,search,data,train,eval}.json` files,
+covering seeds, source hashes, case lists, masks, horizons, catalogue caps and
+budgets. Ticket receipts use `reports/round2_<ticket>.json`; expression-bearing
+artifacts stay under `local/round2-<version>/`. These paths are deliverables to
+implement, not claims that files or commands already exist.
+
+#### R0–R1: verify learnability before scaling
+
+Keep the current held tensors unchanged as a historical comparison. Recover the
+76 informative TRAIN panels using executed, non-censored actions only. Fix 64 by
+ancestry round robin and hashed case ordering before model outcomes; retain the
+other informative panels for diagnostic sensitivity, not an independent-family
+generalization claim. Fix the first 16 of those panels as a micro-fitting
+debug configuration if the 64-panel gate fails. Missing counts are reported.
+
+Use seeds 0/1/2, float32, AdamW at 3e-4 and weight decay 0.01. Fit at most 20
+epochs, batch size four, recording every update and all loss components. This
+allows up to 320 updates on 64 panels; it is an intentional fitting diagnostic,
+not a longer production training run. Do not stop the fitting diagnostic using
+held-validation CE. Save its final and best TRAIN checkpoints, marked diagnostic
+and ineligible for promotion. Keep the ordinary three-unimproved-validation-epoch
+rule for subsequent generalization training.
+
+Start with only a policy loss over verified candidates. Near-best actions
+within 0.001 of the best known target share acceptable credit; unresolved moves
+are masked. Count accuracy and regret on informative panels separately from
+panels on which all checked outcomes tie. Compare the existing pairwise loss
+with masked listwise supervision; use the same panels, optimizer-update budget
+and seed order. Keep benefit regression, cost, stop and semantic auxiliaries off
+for this diagnostic, then restore them one at a time only if useful. Check finite
+gradients, actual parameter changes, score quantization and NumPy/MLX updates.
+
+Reuse `learning/controller.py`, `controller_training.py`, `controller_data.py`
+and the sparse `relational.py` prototype; do not create a second trainer or
+corpus store. Extend training configuration to distinguish diagnostic selection,
+held regret selection and legacy CE selection, including the chosen metric in
+safe resume identity. Record selected-checkpoint steps separately from executed
+optimizer steps. A changed selection rule is an explicit ablation; the existing
+CE gate is still reported.
+
+If arithmetic features cannot fit the cohort, test the existing sparse encoder
+with bottom-up subtree and top-down parent messages, typed base/exponent roles,
+and shared variable entities. Pool selected/complement terms invariantly. A
+region head chooses a structural target; conditional heads choose operation,
+variable, subset and coefficient/quotient arguments from the SAME configured
+catalogue. Treat these as a factorization of existing valid actions, not new
+rules. Reuse the ns-s model as a reference. Architecture changes must retain
+coefficient information, variable renaming and commutative invariance.
+
+Cache context-independent subtree embeddings by owning node, kernel context,
+feature version and checkpoint identity. Parent-context and query/horizon
+embeddings additionally need the full source state and query identity; do not
+reuse a top-down embedding merely because a subtree handle repeats.
+
+#### R2: lazy action scheduling in the shared native engine
+
+The current controller changes sibling order while the frontier remains ordered
+by current LeafCount. Add an opt-in research scheduling mode inside
+`cpp/neural/runtime.cpp` and its existing Python reference hooks. B0/B1/B2,
+default behavior and public mathematical semantics remain unchanged. This is
+not another independent simplifier implementation or a parent-hook migration.
+
+Maintain bounded pending items containing an owning source handle, typed action,
+source/domain identity, path depth, remaining horizon and deterministic tie key.
+Enumerate and score candidates without applying every operation. Pop one pending
+action, execute/check it, and activate its child candidates; other siblings stay
+pending so a promising deeper branch can run first. Initial priority uses
+predicted terminal normalized cost plus the existing 0.01/action penalty.
+Operation-time penalties are a later, separately measured toggle. Admit only
+checked improvements as incumbents, regardless of predicted value.
+
+Specify accounting before comparisons: one action attempt for every invoked
+primitive including failures/no-ops; a state expansion once per candidate-set
+activation; a separate counter for queued/deferred candidates. Bound pending
+memory explicitly, initially 16,384 items within the existing owning session
+cache budget. Report truncation. Respect growth/depth/action/state limits and
+shallower-path reopening. Do not deduplicate states in a way that loses a larger
+remaining horizon. Revalidate source-bound identities on replay. Invalid scores
+disable learned guidance and use deterministic scheduling within the remaining
+allowance; they never restart it.
+
+Compare these control groups on identical catalogues and resource settings:
+
+1. Existing native B2 and existing action-order-only controller references.
+2. Deterministic lazy scheduling, using current complexity/depth and fixed ties.
+3. Learned lazy scheduling with deferred siblings and horizon-conditioned scores.
+4. A beam-width-three version of the same scheduler, with a matched deterministic
+   beam control. Discarded candidates make completeness false.
+
+Before learned deployment, score known checked TRAIN continuations with an
+offline oracle to test R2's potential. Use the 24 headroom inputs selected before
+the last teacher outcomes; report all of them and the previously observed
+nine-case 0.1-second headroom subset separately. Freeze both case lists before
+R2 measurements. Oracle discovery/lookups are privileged
+diagnostics and cannot be reported as deployable speed. If a required action is
+absent, classify a catalogue failure; keep catalogue expansion in a separate arm.
+The R2 action-effort gate is a proposed engineering threshold, not an NS-2 gate.
+
+The full learner should first work through the existing Python reference hooks.
+Only a passing fitting/scheduling candidate gets additional C++ inference work.
+Reuse native MLP inference immediately where applicable; a structural encoder
+can be distilled into that controller or ported after held ranking evidence.
+Match teacher/student panels, masks and update budgets when assessing
+distillation; teacher rankings require verified continuation evidence. NumPy
+remains the specification, with atol=1e-5/rtol=1e-4 and versioned score ties.
+
+#### R3: cheap checked constructions and useful graph supervision
+
+Propose 24 independent ancestry groups: four factory mechanisms, each with four
+train and two validation groups (16/8 overall). Freeze group constructors,
+partition assignments and parameter schedules before solver outcomes. Audit
+shared construction/motif ancestry; merge connected groups and report any
+shortage rather than forcing independence by naming them differently.
+
+Factories cover rational denominator decomposition/recombination, hidden common
+factors, collection with factored coefficients, and overlapping partial-sum
+reorganizations that require temporary growth. Start with two train/one held
+group per mechanism and eight seeds/group: 96 seed proposals. After qualification,
+expand to all groups and at most 32 seeds/group: 768 proposals. These are job
+ceilings, not acceptance quotas or the 5,000-family Phase C gate. Preserve the
+existing 100-example/factory review requirement before production-scale release;
+small research pilots do not claim that review is complete.
+
+Balance proposals across the existing 100–299, 300–999 and 1,000–10,000-leaf
+strata and verified path lengths 2–4, 5–8 and 9–12; record empty cells. Seed a
+compact rational expression, construct an equivalent harder form, and store an
+actual reverse path using supported typed kernel actions. Do not assume that
+`factor`, `cancel` or any arbitrary transformation is invertible. Verify every
+reverse action against the live catalogue and full construction guards. Remove
+cycles and report remaining redundancy. Known paths are not claimed shortest.
+Only a declared greedy failure plus checked teacher success admits an example
+as a complexity trap. Unsolved but valid seeds remain explicitly unresolved.
+
+Use 64 states/seed initially in the existing SQLite/CBOR garden; label teacher
+runs with wall limits as timing-dependent observations. Compose or graft
+construction fragments only within a partition and register combined ancestry.
+Apply canonical/renaming reservations against frozen key registries. Extracted
+notebooks, books, private expressions and Mathematica answers remain
+evaluation-only; this round needs no additional external corpus acquisition.
+
+For each query q and discovered state s, let c(s)=LeafCount(s)/LeafCount(q).
+Build finite-graph horizon labels for h in {1,2,4,8,12}, using intermediate integer
+horizons during backup:
+
+```text
+U_0(s) = c(s)
+U_h(s) = min(c(s), min over checked executed edges s→t [0.01 + U_(h-1)(t)])
+Q_h(s,a) = 0.01 + U_(h-1)(t)       for a checked executed s→t
+```
+
+The first action is included; stopping is feasible. All terms in a backup use
+the same query normalization, goal and compatible domain. These are best-known
+feasible-cost upper bounds within an observed graph, not global value targets.
+Mask unexecuted moves and infeasible/inconclusive endpoints. Generate soft
+targets from negative Q at temperature 0.05. Preserve checks, censoring, horizon,
+teacher effort and label version in the derived tensor view; do not rewrite old
+datasets. Test monotonicity in horizon, cycles, uphill prefixes and action costs.
+Provide remaining horizon and goal/query context as explicit versioned model
+inputs. Keep predicted operation time separate from mathematical terminal cost;
+compare time-aware scheduling only after the policy/value control works.
+
+The inverse control uses the SAME eligible seeds, executed candidate panels,
+architecture, masks and training-update budget as the garden arm. Its targets
+use verified reverse-construction continuations; garden targets may exploit
+checked shortcuts. Budget/account for shortcut discovery separately. Require at
+least four genuinely independent eligible held groups for this engineering
+comparison; otherwise report an eligibility shortage and do not run the claim.
+
+#### R4–R5: evaluation, expert iteration and release decisions
+
+Train selected architectures with seeds 0/1/2, at most 20 epochs, the existing
+float32/AdamW defaults and validation early stopping. Predeclare candidate
+selection by held informative-panel regret, with CE and calibration reported
+alongside it; retain the legacy-CE control. Equalize executed optimizer updates
+and sampling distribution within architecture/data ablations. If one arm stops
+early, compare the common update prefix and report its early-stop result
+separately. Report all oversize, fallback and eligibility exclusions in both arms.
+
+Run staged comparisons rather than a full factorial sweep:
+
+| Question | Matched comparison |
+|---|---|
+| Can the features learn useful decisions? | Linear / MLP / sparse encoder on fixed panels and common update counts |
+| Does control of exploration help? | Action-order-only / deterministic lazy / learned lazy; beam arm has its own deterministic control |
+| Does longer credit assignment help? | One-step / horizon labels on the same graph queries, panels and architecture |
+| Is garden discovery worth its cost? | Garden / verified inverse supervision on common eligible seeds and common updates |
+| Does experience help further? | Selected model before / after one train-only expert iteration, same held cohort |
+
+Keep the existing 12 held queries and 18 outcome-unfiltered benchmark-validation
+inputs as historical reports. Add the preassigned R3 held groups without selecting
+them for headroom or solver losses; report the new cohort separately. The frozen
+benchmark test and evaluation-only research inputs are not training/tuning data.
+R0 fixes the full evaluation recipe and its version; no cohort is silently
+removed because B2 already solves it.
+
+Use 0.1/1/10-second profiles, three method-order rotations, fresh result caches,
+and checkpoint loading measured separately. The primary comparison is checked
+anytime cost at the one-second profile; final LeafCount, target-hit rates and
+censored time to B2 quality are secondary. Targets are best-known checked
+endpoints, not optima. Use the existing isolated deadline supervisor and report
+native-call overruns. Charge enumeration, feature building, inference, IPC,
+transformation, checks and result construction to the allowance. A diagnostic
+profile also uses the same fixed action budgets across methods to distinguish
+ordering improvements from inference overhead; it makes no timing claim.
+
+Report paired improvements clustered by audited construction/template ancestry,
+resampling training seeds within clusters, with 95% intervals. Timing rotations
+are repeated measurements, not independent families. For every size/depth
+stratum, publish gains, losses, coverage, inference fraction and actual work.
+Measure the current consultation throttle explicitly: a skipped consultation is
+not a model decision. Compare its existing amortized mode with a fixed,
+preregistered consultation cadence; include both costs and keep the NS-2 design
+constraint of at most 25% median inference fraction for a deployment candidate.
+If the primary held interval does not favor the learned scheduler, record an
+inconclusive/negative round and diagnose before adding data or parameters.
+
+Only after the initial R5 equal-time held comparison has a positive primary
+interval, collect student-visited failures on TRAIN,
+retain the base mixture, improve them with bounded B2/B3 teachers, and perform
+one aggregated retraining round. Never turn a validation failure into a seed.
+Publish before/after comparisons, including failure to improve. The full NS-2
+§11.2 gate remains ≥10 percentage points more best-known targets OR ≥3× less
+median time to B2 quality, with no stratum worse by more than two points.
+This round keeps frozen tests closed; passing an engineering threshold is not
+production promotion or a completed headline ablation. A positive paired
+garden-over-inverse interval is required to justify garden complexity.
+
+New native scheduling requires Python/C++ fixed-work differential tests, zero
+and tiny budgets, stale actions, repeated targets, pending eviction, context
+isolation, pointer reuse, cycle/reopen behavior, horizon-sensitive dominance,
+beam truncation, score failure fallback and full selected-path replay. Verify
+ON/OFF and native-only builds, safe checkpoints, NumPy/MLX/C++ golden rankings,
+ASan/UBSan and TSan, and parent no-model regressions against a pinned parent
+snapshot with asserted imports and binary hashes. Prior receipts cannot stand
+in for checks of changed C++ code. Parent search consolidation still waits for
+the five contracts in [the integration ledger](UPSTREAM_REQUESTS.md#search-convergence-contract).
+
+#### Time boxes, resource limits and literature
+
+Target R0–R1 on 25–27 October; R2 plus qualified R3 pilots on 28 October–1
+November; R4 on 2–4 November; R5 decision on 5–6 November. These are planning
+dates, not scheduled jobs or permission to pass a failed gate. An optional
+bounded e-graph teacher spike may follow if an identified action-sequencing gap
+persists; cap it at two one-hour jobs and compare against the same native
+teacher work. It must export ordinary checked traces, preserve guard-sensitive
+equivalence and have its discovery effort reported. Full equality-saturation
+runtime replacement, ns-m/ns-l scaling, transcendental domains and
+antiderivative rules stay outside this round.
+
+Use at most eight CPU workers, FLINT one thread/worker, 24 GiB MLX working set,
+and resumable jobs no longer than one hour. Checkpoint at least every five
+minutes and at job boundaries. All new data/models remain local in versioned
+job directories referencing the shared garden; commit code/configuration and
+compact receipts, not duplicate expression corpora. Exact equality on every
+admitted edge, independent checks on every endpoint, deterministic 5% modular
+sampling, quarantine on disagreement and no learned correctness certificate
+remain mandatory. Any soundness failure blocks subsequent gates.
+
+The papers establish useful precedents on their own tasks, not expected
+WolfSymb performance. The specific choices and engineering thresholds above
+are proposed adaptations:
+
+- [NeuRewriter, NeurIPS 2019](https://arxiv.org/abs/1810.00337): factor region/rule
+  decisions and learn multi-step return; motivates R1's conditional policy.
+- [Simplifying Polylogarithms with Machine Learning, 2022](https://arxiv.org/pdf/2206.04115):
+  verified scrambling, value-guided small beams and cyclic penalties; motivates
+  R2/R3. Its restricted dilogarithm result is not a rational-function benchmark.
+- [Q*, revised 2025](https://arxiv.org/html/2102.04518v3): score state–action
+  transitions before materializing successors; motivates lazy scheduling. Its
+  admissibility/shortest-path guarantees are not claimed for this optimizer.
+- [Expert Iteration, NeurIPS 2017](https://arxiv.org/abs/1705.08439) and
+  [Learning Heuristic Search via Imitation, CoRL 2017](https://proceedings.mlr.press/v78/bhardwaj17a.html):
+  imitate stronger search decisions and improve on student-visited states;
+  motivate the oracle diagnostic and one bounded iteration.
+- [MetaGen, NeurIPS 2020](https://arxiv.org/abs/2002.07019): synthetic objects
+  generated with proofs; motivates construction paths and partition-safe
+  composition. Our initial generator is deterministic, not an implementation
+  of its learned generator.
+- [egg, POPL 2021](https://arxiv.org/abs/2004.03082): share equivalent terms and
+  extract a low-cost represented term; motivates only the optional teacher spike.
+
 ### Priority follow-through — 24 October
 
 **Stronger-teacher round completed.** [Discovery receipt](../reports/strong_teacher.json)

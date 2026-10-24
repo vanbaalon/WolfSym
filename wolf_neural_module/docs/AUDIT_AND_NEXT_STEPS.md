@@ -36,6 +36,12 @@ ranking stability and harder multi-step cases. More corpus bookkeeping or
 model scaling does not by itself address the failed benefit gate. The
 [dated campaign](SIMPLIFIER_TRAINING_SPRINT.md) retains the open acceptance gates.
 
+The [next-round experiment plan](SIMPLIFIER_TRAINING_SPRINT.md#next-round-learn-useful-decisions-and-control-exploration)
+now specifies R0–R5: reproduce the failure diagnostics, demonstrate fitting on
+informative decisions, test control of exploration, generate independent
+reversible families with horizon labels, and run matched three-seed comparisons.
+These are planned experiments; current results and promotion status are unchanged.
+
 **Scope.** This document audits what is in `wolf_neural_module` as of 23 October 2026 against NS-2 (`NEURAL_SIMPLIFIER_PLAN_V2.md`). It also reviews the ProofGarden training-data spec (PG-1) and sets the next steps. Numbers marked *measured* come from the module's own reports or from runs made for this audit. Numbers marked *target* are proposals.
 
 ## 0. Verdict at the original audit snapshot

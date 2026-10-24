@@ -5,6 +5,12 @@ graph models and authored-trajectory fine-tunes exist. **No model has passed
 the gate for stronger simplification than B2 or been promoted.** NS-2 v2.1
 remains the governing specification.
 
+The [next-round plan](../docs/SIMPLIFIER_TRAINING_SPRINT.md#next-round-learn-useful-decisions-and-control-exploration)
+is recorded as **planned, not implemented**: R0 diagnostics → R1 informative
+fitting → R2 lazy scheduling and R3 reversible/horizon data → R4 training → R5
+controlled evaluation. It fixes matched controls, stop/go criteria and a
+6 November decision target; frozen tests stay closed and NS-2 gates are unchanged.
+
 The [stronger-teacher round](strong_teacher_checkpoint.json) is complete:
 24 larger TRAIN seeds, 72 checked search observations, and 48 new checked prefix
 queries give **282 train / 12 unchanged validation frames**. Offline path replay
