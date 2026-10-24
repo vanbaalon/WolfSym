@@ -23,7 +23,7 @@ class Shape:
     variables: int = 8
 
     def __post_init__(self):
-        for key, maximum in (('nodes', 256), ('actions', 256), ('variables', 32)):
+        for key, maximum in (('nodes', 512), ('actions', 256), ('variables', 32)):
             if type(getattr(self,key)) is not int or not 1 <= getattr(self,key) <= maximum:
                 raise ValueError('unsupported feature bounds')
 
@@ -86,24 +86,50 @@ def encode(expr, actions, *, shape=None, goal=None, budget=None, conditions=(), 
     out['goal'][4:]=[goal.required_form is not None,math.log1p(budget.seconds)/10,
                     math.log1p(budget.max_actions)/10,budget.max_depth/16,
                     math.log1p(len(conditions)),1]
-    source=kernel.digest(expr)
-    inner=('factor','cancel','together','expand','factor_content')
-    for j,action in enumerate(actions):
-        if action.source!=source or action.target not in by_digest:raise ValueError('stale or absent neural candidate')
-        out['target'][j]=by_digest[action.target];out['operation'][j]=OPERATIONS_V2.index(action.operation)
-        args=action.arguments
-        if args.variable:
-            if args.variable not in var_index:raise ValueError('candidate variable absent')
-            out['action_variable'][j]=var_index[args.variable];out['has_variable'][j]=1
-        if args.inner_op:out['arguments'][j,inner.index(args.inner_op)]=1
-        out['arguments'][j,5+('','factor','together').index(args.coeff_op)]=1
-        out['arguments'][j,8]=math.log1p(len(args.subset));out['arguments'][j,9]=bool(args.variable)
-        if args.subset:
-            target=nodes[by_digest[action.target]]
-            if target.kind!='add' or max(args.subset)>=len(target.args):raise ValueError('stale subset')
-            for k in args.subset:out['subset'][j,index[target.args[k]]]+=1/len(args.subset)
-        out['action_mask'][j]=1
-    return out
+    return PreparedFeatures(expr, nodes, index, by_digest, var_index, shape, out).encode(actions)
+
+
+class PreparedFeatures:
+    """Owning state features reused across independent candidate panels."""
+    def __init__(self, expr, nodes, index, by_digest, var_index, shape, arrays):
+        self.expr,self.nodes,self.index=expr,nodes,index
+        self.by_digest,self.var_index,self.shape=by_digest,var_index,shape
+        self.arrays=arrays
+
+    def encode(self, actions):
+        if len(actions)>self.shape.actions:raise ResourceLimit('network candidate panel exceeds bound')
+        expr,nodes,index=self.expr,self.nodes,self.index
+        by_digest,var_index=self.by_digest,self.var_index
+        out=dict(self.arrays)
+        for key in ('target','operation','action_variable','has_variable','subset','arguments','action_mask'):
+            out[key]=np.zeros_like(out[key])
+        source=kernel.digest(expr)
+        inner=('factor','cancel','together','expand','factor_content')
+        for j,action in enumerate(actions):
+            if action.source!=source or action.target not in by_digest:raise ValueError('stale or absent neural candidate')
+            out['target'][j]=by_digest[action.target];out['operation'][j]=OPERATIONS_V2.index(action.operation)
+            args=action.arguments
+            if args.variable:
+                if args.variable not in var_index:raise ValueError('candidate variable absent')
+                out['action_variable'][j]=var_index[args.variable];out['has_variable'][j]=1
+            if args.inner_op:out['arguments'][j,inner.index(args.inner_op)]=1
+            out['arguments'][j,5+('','factor','together').index(args.coeff_op)]=1
+            out['arguments'][j,8]=math.log1p(len(args.subset));out['arguments'][j,9]=bool(args.variable)
+            if args.subset:
+                target=nodes[by_digest[action.target]]
+                if target.kind!='add' or max(args.subset)>=len(target.args):raise ValueError('stale subset')
+                for k in args.subset:out['subset'][j,index[target.args[k]]]+=1/len(args.subset)
+            out['action_mask'][j]=1
+        return out
+
+
+def prepare_features(expr, *, shape=None, goal=None, budget=None, conditions=(), designated=None):
+    shape=shape or Shape()
+    arrays=encode(expr,(),shape=shape,goal=goal,budget=budget,conditions=conditions,designated=designated)
+    nodes=kernel.validate(expr,budget or Budget())
+    return PreparedFeatures(expr,nodes,{node:i for i,node in enumerate(nodes)},
+                            {kernel.digest(node):i for i,node in enumerate(nodes)},
+                            {kernel.digest(v):i for i,v in enumerate(kernel.symbols(expr))},shape,arrays)
 
 
 def batch(rows):

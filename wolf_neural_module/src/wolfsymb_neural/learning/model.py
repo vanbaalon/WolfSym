@@ -52,7 +52,7 @@ def softmax(x,xp,axis=-1):
     return e/xp.maximum(xp.sum(e,axis=axis,keepdims=True),1e-20)
 
 
-def forward(p,b,*,xp=np,max_depth=None,return_nodes=False):
+def context(p,b,*,xp=np,max_depth=None):
     def linear(x,name):return x@p[name+'.w']+p[name+'.b']
     def gelu(x):return .5*x*(1+xp.tanh(.7978845608028654*(x+.044715*x*x*x)))
     def norm(x,name):
@@ -89,6 +89,14 @@ def forward(p,b,*,xp=np,max_depth=None,return_nodes=False):
         update=(attention@v).transpose(0,2,1,3).reshape(B,T,128)
         x=x+linear(update,name+'.o')
         x=(x+linear(gelu(linear(norm(x,name+'.n1'),name+'.ff0')),name+'.ff1'))*mask[:,:,None]
+    return local,x
+
+
+def forward(p,b,*,xp=np,max_depth=None,return_nodes=False,encoded=None):
+    def linear(x,name):return x@p[name+'.w']+p[name+'.b']
+    def gelu(x):return .5*x*(1+xp.tanh(.7978845608028654*(x+.044715*x*x*x)))
+    local,x=context(p,b,xp=xp,max_depth=max_depth) if encoded is None else encoded
+    B,N,_=local.shape
     indices=xp.arange(B)[:,None]
     target=x[indices,b['target']]
     root=x[xp.arange(B),b['root']]

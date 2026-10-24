@@ -163,7 +163,11 @@ def load_dataset(directory):
     directory=Path(directory)
     if (directory/'quarantine.json').exists():raise VerificationError('quarantined teacher data')
     manifest=json.loads((directory/'dataset.json').read_text());body=dict(manifest);ident=body.pop('id')
-    if ident!=digest_json(body) or manifest['schema']!='neural-teacher-pilot/1':raise ValueError('corrupt dataset manifest')
+    if ident!=digest_json(body):raise ValueError('corrupt dataset manifest')
+    if manifest['schema']=='neural-multistep/1':
+        from .multistep import load_dataset as load_trajectories
+        return load_trajectories(directory,manifest)
+    if manifest['schema']!='neural-teacher-pilot/1':raise ValueError('unsupported dataset manifest')
     if sha(directory/'dataset.safetensors')!=manifest['dataset_sha256']:raise ValueError('corrupt teacher tensors')
     arrays=read_tensors(directory/'dataset.safetensors',manifest['shapes'])
     result={}

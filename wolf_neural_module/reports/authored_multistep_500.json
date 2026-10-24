@@ -1,0 +1,165 @@
+{
+ "candidates": 686,
+ "families": 30,
+ "groups": {
+  "basis_coefficients": 111,
+  "characters": 13,
+  "kinematic_structure": 80,
+  "matrix_inverses": 72,
+  "pole_structures": 123,
+  "polynomial_structure": 11,
+  "residue_sums": 26,
+  "series_coefficients": 35,
+  "specialisation": 29
+ },
+ "input_leaves": {
+  "max": 12915,
+  "median": 117,
+  "min": 23
+ },
+ "inspiring_motifs": 80,
+ "inspiring_papers": 38,
+ "margin_over_best_single_action_leaves": {
+  "median": 8,
+  "min": 1
+ },
+ "median_steps": 4,
+ "nontrivial_candidates": 552,
+ "operations_used": {
+  "apart": 561,
+  "cancel": 41,
+  "collect": 469,
+  "den": 53,
+  "expand": 48,
+  "factor": 622,
+  "factor_content": 237,
+  "merge_terms": 405,
+  "num": 60
+ },
+ "overlaps": {
+  "authored": [
+   {
+    "collection": "authored-500-candidate-v4",
+    "exact_equivalence": [],
+    "renaming": [],
+    "structural": []
+   },
+   {
+    "collection": "authored-extra-500-v1",
+    "exact_equivalence": [],
+    "renaming": [],
+    "structural": []
+   }
+  ],
+  "frozen_corpora": [
+   {
+    "corpus_id": "6430f88a33c0babce0e536d2742cccff8f8f1528e61a66f8da29707f7143121c",
+    "renaming": [],
+    "solver_called_on_frozen_inputs": false,
+    "structural": []
+   },
+   {
+    "corpus_id": "e9bd34e86c50d798ebec8f68e63274684a95bf295660e638b32c7cee27e2c9bd",
+    "renaming": [],
+    "solver_called_on_frozen_inputs": false,
+    "structural": []
+   }
+  ],
+  "garden_indexes": [
+   {
+    "exact_equivalence": [],
+    "index": "garden-overlap-index-v1",
+    "renaming": [],
+    "structural": []
+   }
+  ]
+ },
+ "per_family": {
+  "basis_mixed_forms": 24,
+  "brion_cones": 13,
+  "channel_partial_fractions": 24,
+  "conformal_prefactor": 13,
+  "cramer_projection": 8,
+  "cross_ratio_reparametrised": 10,
+  "crossing_orbit": 19,
+  "degenerate_limit": 6,
+  "discriminant_collapse": 5,
+  "eps_orders_mixed": 23,
+  "graded_scaling_split": 21,
+  "gram_inverse_contraction": 23,
+  "hilbert_fractions": 13,
+  "ibp_solve_master": 20,
+  "jacobian_parametrisation": 19,
+  "leading_cancellation": 10,
+  "log_derivative": 8,
+  "marker_fields": 23,
+  "nested_content_collect": 11,
+  "pochhammer_eps": 21,
+  "pole_bucket_merge": 22,
+  "pole_recursion_block": 23,
+  "propagator_numerator_reduction": 8,
+  "quadratic_pole_residues": 23,
+  "rationalising_substitution": 23,
+  "region_sum": 23,
+  "relative_correction": 6,
+  "spurious_pole_pairs": 23,
+  "virasoro_gram_inverse": 22,
+  "weyl_character_b2": 13
+ },
+ "records": 500,
+ "release": {
+  "human_review": "pending",
+  "provenance": "constructions original; inspiration recorded per record; no notebook expression copied",
+  "split": "unassigned",
+  "training_admitted": 0
+ },
+ "renaming_status": {
+  "computed": 444,
+  "unsupported_more_than_four_symbols": 56
+ },
+ "schema": "authored-multistep-audit/1",
+ "selected": 500,
+ "selection_rejections": {
+  "fewer_than_two_steps": 134
+ },
+ "size_bands": {
+  "100-299": 187,
+  "300-999": 57,
+  "<100": 197,
+  ">=1000": 59
+ },
+ "steps_histogram": {
+  "2": 132,
+  "3": 75,
+  "4": 72,
+  "5": 35,
+  "6": 46,
+  "7": 36,
+  "8": 29,
+  "9": 22,
+  "10": 14,
+  "11": 22,
+  "12": 17
+ },
+ "teacher_sources": {
+  "native_b2_states400": 439,
+  "native_b3_states400": 61
+ },
+ "with_uphill_steps": 143,
+ "within_collection": {
+  "distinct_inputs": 500,
+  "exact_equivalence_collisions": [
+   [
+    "discriminant_collapse--bbbdc01da68b",
+    "discriminant_collapse--ed46fd0a6145"
+   ]
+  ],
+  "renaming_collisions": [
+   [
+    "discriminant_collapse--bbbdc01da68b",
+    "discriminant_collapse--ed46fd0a6145"
+   ]
+  ],
+  "structural_duplicates": []
+ }
+}

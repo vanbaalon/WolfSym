@@ -11,7 +11,8 @@ from ..errors import ResourceLimit, VerificationError
 from ..measures import measure
 
 
-def search(expr, *, goal=None, budget=None, strategy="b2", _rank_actions=None):
+def search(expr, *, goal=None, budget=None, strategy="b2", _rank_actions=None,
+           _frontier_priority=None, _priority_active=None):
     if strategy not in {"b0", "b1", "b2", "b4"}:
         raise ValueError("strategy must be b0, b1, b2 or b4")
     budget, goal = budget or Budget(), goal or Goal()
@@ -46,6 +47,12 @@ def search(expr, *, goal=None, budget=None, strategy="b2", _rank_actions=None):
         try:
             while frontier:
                 deadline()
+                if _frontier_priority is not None and _priority_active is not None and not _priority_active():
+                    # A failed learner falls back in this run, without a new
+                    # allowance or leaving old learned priorities in the heap.
+                    frontier=[(measure(states[key][0],goal,budget,deadline),key,d)
+                              for _,key,d in frontier if states[key][1]==d]
+                    heapq.heapify(frontier);_frontier_priority=None
                 _, state_id, queued_depth = heapq.heappop(frontier)
                 current, depth, trace = states[state_id]
                 if queued_depth != depth:
@@ -122,7 +129,10 @@ def search(expr, *, goal=None, budget=None, strategy="b2", _rank_actions=None):
                                                    "cost": cost, "digest": child_id})
                     if strategy in {"b2", "b4"}:
                         states[child_id] = (child, depth + 1, child_trace)
-                        heapq.heappush(frontier, (depth + 1 if strategy == "b4" else cost, child_id, depth + 1))
+                        priority=depth+1 if strategy=='b4' else cost
+                        if strategy=='b2' and _frontier_priority is not None:
+                            priority=_frontier_priority(child,cost,initial_conditions,deadline)
+                        heapq.heappush(frontier, (priority, child_id, depth + 1))
                 if strategy == "b1":
                     stop_reason = "baseline_complete"
                     break

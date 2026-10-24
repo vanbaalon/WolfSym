@@ -16,7 +16,8 @@ def losses(p,b,*,xp=np,max_depth=None):
     out=model.forward(p,b,xp=xp,max_depth=max_depth)
     logits=xp.where(b['policy_mask']>0,out['policy'],-1e9)
     prob=model.softmax(logits,xp)
-    policy=-xp.mean(xp.sum(b['policy_target']*xp.log(xp.maximum(prob,1e-20)),axis=-1))
+    valid=xp.sum(b['policy_mask'],axis=-1)>0
+    policy=-xp.sum(xp.sum(b['policy_target']*xp.log(xp.maximum(prob,1e-20)),axis=-1)*valid)/xp.maximum(xp.sum(valid),1)
     value_prob=model.softmax(out['value'],xp)
     value=-xp.mean(xp.log(xp.maximum(value_prob[xp.arange(len(b['value_target'])),b['value_target']],1e-20)))
     stop=out['stop'];target=b['stop_target']
@@ -28,26 +29,27 @@ def losses(p,b,*,xp=np,max_depth=None):
 
 
 def metrics(p,data,mx,batch_size=8):
-    totals={};count=0
+    totals={};counts={}
     for offset in range(0,len(data['root']),batch_size):
         raw=trim_batch({k:v[offset:offset+batch_size] for k,v in data.items()});b={k:mx.array(v) for k,v in raw.items()}
         out=model.forward(p,b,xp=mx,max_depth=int(raw['level'].max()))
         mx.eval(out);out={k:np.asarray(v) for k,v in out.items()}
         logits=np.where(raw['policy_mask']>0,out['policy'],-1e9);prob=model.softmax(logits,np)
-        n=len(raw['root']);mask=raw['policy_mask'];target=raw['policy_target']
+        n=len(raw['root']);mask=raw['policy_mask'];target=raw['policy_target'];active=mask.sum(axis=-1)>0
         row_entropy=-np.sum(target*np.log(np.maximum(target,1e-20)),axis=-1)
         selected=logits.argmax(axis=-1);best=target.max(axis=-1)
-        values={'policy_ce':float(np.mean(-np.sum(target*np.log(np.maximum(prob,1e-20)),axis=-1))),
-                'uniform_ce':float(np.mean(np.log(mask.sum(axis=-1)))),
-                'policy_kl':float(np.mean(-np.sum(target*np.log(np.maximum(prob,1e-20)),axis=-1)-row_entropy)),
-                'best_action_accuracy':float(np.mean(target[np.arange(n),selected]>=best-1e-7)),
+        values={'policy_ce':float(np.mean(-np.sum(target*np.log(np.maximum(prob,1e-20)),axis=-1)[active])) if active.any() else 0.,
+                'uniform_ce':float(np.mean(np.log(mask.sum(axis=-1)[active]))) if active.any() else 0.,
+                'policy_kl':float(np.mean((-np.sum(target*np.log(np.maximum(prob,1e-20)),axis=-1)-row_entropy)[active])) if active.any() else 0.,
+                'best_action_accuracy':float(np.mean((target[np.arange(n),selected]>=best-1e-7)[active])) if active.any() else 0.,
                 'stop_accuracy':float(np.mean((out['stop']>=0)==(raw['stop_target']>.5)))}
-        for k,v in values.items():totals[k]=totals.get(k,0)+n*v
-        count+=n
-    return {k:v/count for k,v in totals.items()}
+        for k,v in values.items():
+            weight=n if k=='stop_accuracy' else int(active.sum())
+            totals[k]=totals.get(k,0)+weight*v;counts[k]=counts.get(k,0)+weight
+    return {k:v/max(1,counts[k]) for k,v in totals.items()}
 
 
-def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_steps=None):
+def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_steps=None,initial_checkpoint=None):
     if type(epochs) is not int or not 1<=epochs<=20 or type(batch_size) is not int or not 1<=batch_size<=256 or not 0<seconds<=3600:
         raise ValueError('invalid bounded training configuration')
     os.environ['MLX_ENABLE_TF32']='0'
@@ -55,10 +57,13 @@ def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_s
     mx.set_memory_limit(24<<30)
     data,description=load_dataset(dataset);shape=Shape(**description['identity']['shape'])
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+    initial_weights=initial_manifest=None
+    if initial_checkpoint is not None:initial_weights,initial_manifest,_=load(initial_checkpoint)
     config={'dataset_id':description['id'],'seed':seed,'batch_size':batch_size,'epochs':epochs,
             'learning_rate':3e-4,'weight_decay':.01,'betas':[.9,.999],'epsilon':1e-6,'gradient_clip':1.,
             'precision':'float32;MLX_ENABLE_TF32=0',
-            'model_source_sha256':sha(Path(model.__file__)),'training_source_sha256':sha(Path(__file__))}
+            'model_source_sha256':sha(Path(model.__file__)),'training_source_sha256':sha(Path(__file__)),
+            'initial_checkpoint_id':initial_manifest['id'] if initial_manifest else None}
     rng=np.random.default_rng(seed)
     if (directory/'checkpoint.json').exists():
         weights,manifest,_=load(directory);state=manifest['training']
@@ -70,12 +75,13 @@ def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_s
         m={k:mx.array(loaded['m.'+k]) for k in weights};v={k:mx.array(loaded['v.'+k]) for k in weights}
         rng.bit_generator.state=state['rng'];p={k:mx.array(v) for k,v in weights.items()}
     else:
-        weights=model.initialize(seed);p={k:mx.array(v) for k,v in weights.items()}
+        weights=initial_weights if initial_weights is not None else model.initialize(seed);p={k:mx.array(v) for k,v in weights.items()}
         m={k:mx.zeros_like(v) for k,v in p.items()};v={k:mx.zeros_like(v) for k,v in p.items()}
         state={'configuration':config,'epoch':0,'position':0,'order':None,'step':0,
                'best_validation':None,'unimproved':0,'history':[],
                'trained_catalogue':description['identity'].get('catalogue','v1')}
         state['initial_validation']=metrics(p,data['validation'],mx)
+        if description.get('schema')=='neural-multistep/1':state['search_control']='value_frontier/1'
     sample=trim_batch({k:z[:1] for k,z in data['validation'].items()})
     reference=model.forward({k:np.asarray(z) for k,z in p.items()},sample)
     accelerated=model.forward(p,{k:mx.array(z) for k,z in sample.items()},xp=mx,max_depth=int(sample['level'].max()))
@@ -143,6 +149,7 @@ def main():
     p=sub.add_parser('train');p.add_argument('dataset',type=Path);p.add_argument('output',type=Path)
     p.add_argument('--seed',type=int,default=0);p.add_argument('--epochs',type=int,default=20)
     p.add_argument('--batch-size',type=int,default=256);p.add_argument('--seconds',type=int,default=3500);p.add_argument('--max-steps',type=int)
+    p.add_argument('--initial-checkpoint',type=Path)
     a=parser.parse_args();kwargs=vars(a).copy();command=kwargs.pop('command')
     if command=='prepare':report=prepare(**kwargs)
     else:report=train(kwargs.pop('dataset'),kwargs.pop('output'),**kwargs)

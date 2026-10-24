@@ -1,0 +1,104 @@
+"""Trajectory admission, checked supervision and reusable inference contexts."""
+import copy
+import os
+import numpy as np
+import pytest
+from wolfsymb_neural import kernel, Budget, Goal
+from wolfsymb_neural.actions import enumerate_actions
+from wolfsymb_neural.errors import VerificationError
+from wolfsymb_neural.learning import multistep as T, features as F, model as M
+
+
+def row():
+    from wolfsymb_neural.data.multistep_strategy import Strategy
+    expr=kernel.parse('3/(s+1)+2/(t+1)+(s-1)/((s+1)*(t+1))+5/(s+t)')
+    s,t=kernel.ws.symbols('s t');strategy=Strategy(expr,kernel.conditions(expr,Budget()))
+    from wolfsymb_neural.data.multistep_strategy import den_factors
+    strategy.merge(strategy.root,lambda a:(t+1) in den_factors(a))
+    strategy.den(strategy.term(lambda a:any(f.kind=='add' and len(f.args)==4 for f in den_factors(a))),'factor')
+    strategy.merge(strategy.root,lambda a:(s+1) in den_factors(a))
+    return {'id':'a'*64,'slot':'fixture','family':'fixture','expression_cbor':kernel.encode(expr),
+            'reference_cbor':kernel.encode(strategy.state),'reference_digest':kernel.digest(strategy.state),
+            'conditions':{'construction':[],'action_conditions':strategy.conditions},'trace':strategy.steps}
+
+
+def test_related_families_and_motifs_never_cross_splits():
+    def item(f,g,m):return dict(id=f,slot=f,family=f,group=g,inspiration={'motifs':[{'motif_index':m}]},keys={})
+    records=[item('a','same',0),item('b','same',1),item('c','other',1),item('d','holdout',2)]
+    split=T.partition(records);roles={r['family']:r['split'] for r in split['records']}
+    assert roles=={'a':'train','b':'train','c':'train','d':'validation'}
+    other={r['family']:r['split'] for r in T.partition(list(reversed(records)))['records']}
+    assert other==roles
+
+
+def test_cycle_erasure_preserves_last_exit_and_not_uphill_moves():
+    a,b,c,d=[kernel.parse(s) for s in ('x','x+y','x+y+z','y')]
+    states,moves,removed=T.erase_cycles([a,b,c,b,d],list('ABCD'))
+    assert states==[a,b,d] and moves==['A','D'] and removed==2
+
+
+def test_replayed_trajectory_masks_unknowns_and_has_terminal_value():
+    arrays,receipt=T.supervise(row(),negatives=1)
+    assert receipt['original_steps']==3 and receipt['trace_check'].startswith('exact')
+    assert len(arrays['root'])==4 and receipt['counterfactuals_checked']>0
+    assert not arrays['policy_mask'][-1].any() and arrays['stop_target'][-1]==1
+    assert not arrays['policy_target'][arrays['policy_mask']==0].any()
+    assert np.all(arrays['policy_mask'].sum(axis=1)<=2)
+    assert np.isfinite(arrays['cost_target']).all()
+    bad=row();bad['trace'][0]['after']='0'*64
+    with pytest.raises(VerificationError,match='endpoint'):T.supervise(bad)
+
+
+def test_terminal_sample_has_finite_loss_and_gradient():
+    mx=pytest.importorskip('mlx.core')
+    if os.environ.get('MLX_ENABLE_TF32')!='0':pytest.skip('requires full float32')
+    from wolfsymb_neural.learning.training import losses
+    arrays,_=T.supervise(row(),negatives=1)
+    b={k:mx.array(v[-1:]) for k,v in arrays.items()};p={k:mx.array(v) for k,v in M.initialize().items()}
+    value,grads=mx.value_and_grad(lambda w:losses(w,b,xp=mx,max_depth=int(arrays['level'].max())))(p)
+    assert np.isfinite(float(value)) and all(np.isfinite(np.asarray(g)).all() for g in grads.values())
+
+
+def test_ragged_batch_preserves_outputs():
+    a=F.encode(kernel.parse('x'),[]);b=F.encode(kernel.parse('(x+y)^3'),[])
+    n=F.trim_batch(F.batch([a]))['node'].shape[1]
+    tiny={k:v[0] for k,v in F.trim_batch(F.batch([a])).items()}
+    full={k:v[0] for k,v in F.trim_batch(F.batch([b])).items()}
+    ragged={k:T.Ragged([tiny[k],full[k]],k) if k in {'node','node_mask','level','adj','subset'}
+            else np.stack([tiny[k],full[k]]) for k in a}
+    assert ragged['adj'][[0,1]].shape[1]>n
+    outputs=M.forward(M.initialize(),{k:v[[0,1]] for k,v in ragged.items()})
+    expected=M.forward(M.initialize(),F.batch([a,b]))
+    for key in outputs:np.testing.assert_allclose(outputs[key],expected[key],atol=1e-5,rtol=1e-4)
+
+
+def test_multi_panel_ranking_reuses_state_and_preserves_scores(tmp_path,monkeypatch):
+    from wolfsymb_neural.learning import checkpoint as C,inference as I
+    expr=kernel.parse('(x+y)^3/(x-y)');budget=Budget(catalogue='v2',max_candidates=32)
+    actions,_=enumerate_actions(expr,budget=budget)
+    assert len(actions)>4
+    params=M.initialize();C.save(tmp_path,params,shape=F.Shape(actions=4))
+    policy=I.NeuralPolicy(tmp_path);calls=[];context=I.context
+    def counted(*a,**k):calls.append(1);return context(*a,**k)
+    monkeypatch.setattr(I,'context',counted)
+    ranked=policy.rank(expr,actions,goal=Goal(),budget=budget,conditions=())
+    scores=[]
+    for start in range(0,len(actions),4):
+        panel=actions[start:start+4]
+        features=F.trim_batch(F.batch([F.encode(expr,panel,shape=F.Shape(actions=4),budget=budget)]))
+        scores.extend(M.forward(params,features)['policy'][0,:len(panel)])
+    assert ranked==tuple(actions[i] for i in M.ranking(np.array(scores),actions))
+    assert 0<=policy.estimate(expr,100,goal=Goal(),budget=budget,conditions=())<=100
+    assert len(calls)==1
+    policy.clear();assert not policy._contexts
+
+
+def test_multistep_loader_rejects_corruption_and_path_escape(tmp_path):
+    from wolfsymb_neural.learning.checkpoint import write_tensors,sha
+    arrays,_=T.supervise(row(),negatives=1);path=tmp_path/'cases'/('a'*64+'.safetensors')
+    write_tensors(path,arrays)
+    case={'id':'a'*64,'split':'train','shapes':{k:list(v.shape) for k,v in arrays.items()},'tensor_sha256':sha(path)}
+    with pytest.raises(ValueError,match='identity'):
+        T.load_dataset(tmp_path,{'cases':[dict(case,id='../escape')]})
+    path.write_bytes(path.read_bytes()[:-1])
+    with pytest.raises(ValueError,match='checksum'):T.load_dataset(tmp_path,{'cases':[case]})

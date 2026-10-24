@@ -41,13 +41,23 @@ def search(expr,*,goal=None,budget=None,model,_started=None):
         if disabled[0] or not actions:return actions
         deadline();tick=time.monotonic()
         try:
-            return policy.rank(current,actions,goal=goal,budget=budget,conditions=conditions)
+            return policy.rank(current,actions,goal=goal,budget=budget,conditions=conditions,deadline=deadline)
         except (ValueError,ResourceLimit,OverflowError,FloatingPointError) as error:
             disabled[0]=True;reason=f'neural_fallback: {type(error).__name__}: {error}'
             return actions
         finally:network[0]+=time.monotonic()-tick
+    def priority(current,cost,conditions,deadline):
+        nonlocal reason
+        if disabled[0]:return cost
+        deadline();tick=time.monotonic()
+        try:return policy.estimate(current,cost,goal=goal,budget=budget,conditions=conditions,deadline=deadline)
+        except (ValueError,ResourceLimit,OverflowError,FloatingPointError) as error:
+            disabled[0]=True;reason=f'neural_fallback: {type(error).__name__}: {error}';return cost
+        finally:network[0]+=time.monotonic()-tick
     remaining=replace(budget,seconds=max(0.,budget.seconds-loading))
-    result=baseline(expr,goal=goal,budget=remaining,strategy='b2',_rank_actions=rank)
+    use_value=manifest is not None and manifest.get('training',{}).get('search_control')=='value_frontier/1'
+    result=baseline(expr,goal=goal,budget=remaining,strategy='b2',_rank_actions=rank,
+                    _frontier_priority=priority if use_value else None,_priority_active=lambda:not disabled[0])
     elapsed=time.monotonic()-started
     result.stats.network_seconds=network[0]
     result.stats.elapsed_seconds=elapsed
