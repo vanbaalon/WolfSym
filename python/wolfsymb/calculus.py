@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from math import factorial
 
+from . import _core
 from ._core import Expr, FunctionHead
 from .api import (_as_expr, apart, atan, cos, diff, exp, expand, factor, free_symbols, limit, log, number, oo,
                   rational, replace, simplify, sin, sqrt, substitute, symbol, together)
@@ -51,13 +52,27 @@ def _as_zero_form(eq) -> Expr:
     return _as_expr(eq)
 
 
+_TRIG_NAMES = frozenset(("sin", "cos", "tan", "sinh", "cosh"))
+
+
+def _names(e) -> frozenset:
+    """The function heads occurring in e (structural; printing a large expression to search it
+    costs more than the computation it guards)."""
+    return frozenset(_core.function_names(e)) if isinstance(e, Expr) else frozenset()
+
+
+def _has_I(e) -> bool:
+    return isinstance(e, Expr) and _core.has_imaginary(e)
+
+
 def _has_trig(e: Expr) -> bool:
-    return any(n in str(e) for n in ("sin(", "cos(", "tan(", "sinh(", "cosh("))
+    return not _TRIG_NAMES.isdisjoint(_names(e))
 
 
 def _exp_log(e: Expr) -> Expr:
     """exp(c log u + rest) -> u^c exp(rest) (u^c is exp(c log u) by definition)."""
-    if "exp(" not in str(e) or "log(" not in str(e):
+    names = _names(e)
+    if "exp" not in names or "log" not in names:
         return e
 
     def visit(n, new):
@@ -148,6 +163,8 @@ def simplify_full(e) -> Expr:
     e = canonical(e)
     if e == 0:
         return e
+    if _core.leaf_count(e) > 12000:
+        return e          # huge: printing it to measure would already be costly
     size = len(str(e))
     if size > 1500 or (size > 400 and _plain_rational(e)):
         # the search's cost grows quickly with the size, and on a large input it mostly rediscovers
@@ -609,7 +626,7 @@ def _int_exp_poly(e: Expr, x: Expr):
 
 def _int_trig(e: Expr, x: Expr):
     """Polynomials times sines, cosines and exponentials of linear arguments."""
-    if not _has_trig(e) and "exp(" not in str(e):
+    if not _has_trig(e) and "exp" not in _names(e):
         return None
     if _has_trig(e):
         try:
@@ -622,7 +639,7 @@ def _int_trig(e: Expr, x: Expr):
     r = _int_exp_poly(ex, x)
     if r is None:
         return None
-    return _real_form(r) if "I" in str(r) else r
+    return _real_form(r) if _has_I(r) else r
 
 
 def _real_form(e: Expr) -> Expr:
@@ -1119,7 +1136,7 @@ def _basis(roots, x, euler: bool):
         return [exp(r * arg), arg * exp(r * arg)]
     r1, r2 = roots
     re, im = together((r1 + r2) / 2), together((r1 - r2) / (2 * I))
-    if "I" not in str(re) and "I" not in str(im) and "I" in str(r1):
+    if not _has_I(re) and not _has_I(im) and _has_I(r1):
         return [exp(re * arg) * cos(im * arg), exp(re * arg) * sin(im * arg)]
     return [exp(r1 * arg), exp(r2 * arg)]
 

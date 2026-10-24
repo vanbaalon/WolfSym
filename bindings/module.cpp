@@ -479,6 +479,20 @@ NB_MODULE(_core, m) {
         NodeStats s = node_stats(e);
         return std::make_tuple(s.unique_nodes, s.tree_size, s.depth);
     });
+    m.def("has_imaginary", [](const Expr& e) {
+        // an explicit non-real number anywhere (number nodes, product and sum coefficients)
+        for (const Expr& n : postorder(e)) {
+            if (n.kind() == Kind::Number && !num_of(n).is_real()) return true;
+            if (n.kind() == Kind::Mul && !as<MulNode>(n).coeff.is_real()) return true;
+            if (n.kind() == Kind::Add) {
+                auto& a = as<AddNode>(n);
+                if (!a.constant.is_real()) return true;
+                for (auto& c : a.coeffs)
+                    if (!c.is_real()) return true;
+            }
+        }
+        return false;
+    });
     m.def("function_names", [](const Expr& e) {
         std::vector<std::string> names;
         for (const Expr& n : postorder(e))

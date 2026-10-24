@@ -2550,7 +2550,7 @@ LIBRARY = {
     "evenQ": lambda n: isinstance(n, Expr) and n.is_number() and _int(n) % 2 == 0,
     "oddQ": lambda n: isinstance(n, Expr) and n.is_number() and _int(n) % 2 == 1,
     "max": _max, "min": _min, "not": lambda b: not _truthy(b),
-    "abs": lambda x: api.sqrt(_num(x) * _conj(x)) if "I" in str(x) else (_num(x) if _compare_numbers(x, 0) >= 0 else -_num(x)),
+    "abs": lambda x: api.sqrt(_num(x) * _conj(x)) if calculus._has_I(_num(x)) else (_num(x) if _compare_numbers(x, 0) >= 0 else -_num(x)),
     "re": lambda x: _re_im_part(x, 0), "im": lambda x: _re_im_part(x, 1),
     "conjugate": lambda x: _conj(x),
     "sign": lambda x: api.number((_compare_numbers(x, 0) > 0) - (_compare_numbers(x, 0) < 0)),
@@ -2590,7 +2590,7 @@ def _real_safe(e) -> bool:
 def _re_im_parts(x):
     """(re, im) when every term splits into a Gaussian number times a real factor, else None."""
     e = api.expand(_num(x))
-    if "exp(" in str(e) and "I" in str(e):
+    if "exp" in calculus._names(e) and calculus._has_I(e):
         e = api.expand(_complex_exp_split(e))      # exp(a + I b) = exp(a) (cos b + I sin b)
     terms = e.args if e.kind == "add" else [e]
     for t in terms:
