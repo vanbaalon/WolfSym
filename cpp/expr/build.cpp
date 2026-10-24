@@ -533,6 +533,8 @@ bool is_known_real(const Expr& e, int depth) {
                     return true;
                 case Builtin::Exp: case Builtin::Sin: case Builtin::Cos: case Builtin::Tan: case Builtin::Sinh:
                 case Builtin::Cosh: case Builtin::Tanh: case Builtin::ATan: case Builtin::ASinh:
+                case Builtin::Erf: case Builtin::Erfc: case Builtin::AiryAi: case Builtin::AiryBi:
+                case Builtin::AiryAiPrime: case Builtin::AiryBiPrime:
                     return is_known_real(c.args[0], depth + 1);
                 default: return false;
             }
@@ -1055,6 +1057,19 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
             break;
         case Builtin::StieltjesGamma:
             if (at(0)) return constant(ctx, ConstantId::EulerGamma);  // gamma_0 = EulerGamma
+            break;
+        case Builtin::Erf:
+            if (at(0)) return ctx->zero();
+            break;
+        case Builtin::Erfc:
+            if (at(0)) return ctx->one();
+            break;
+        case Builtin::EllipticK: case Builtin::EllipticE:  // K(0) = E(0) = pi/2, E(1) = 1
+            if (at(0)) return mul(ctx->half(), constant(ctx, ConstantId::Pi));
+            if (head->builtin == Builtin::EllipticE && at(1)) return ctx->one();
+            break;
+        case Builtin::BesselJ: case Builtin::BesselI:  // J_n(0) = I_n(0) = [n = 0] for integer n
+            if (is_zero(args[1]) && is_integer_number(x)) return is_zero(x) ? ctx->one() : ctx->zero();
             break;
         case Builtin::Gamma:
             if (is_integer_number(x) && num_of(x).fits_si()) {

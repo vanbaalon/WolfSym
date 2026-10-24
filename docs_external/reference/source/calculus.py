@@ -24,6 +24,7 @@ and numerical evaluation in certified ball arithmetic (Arb).
         ("Elementary and special functions", ["exp", "log", "sqrt", "sin", "cos", "tan", "sinh", "cosh", "tanh",
                                               "asin", "acos", "atan", "asinh", "acosh", "atanh", "gamma",
                                               "polygamma"]),
+        ("Error, Bessel, Airy, elliptic and exponential integrals", ["erf", "besselJ", "airyAi", "ellipticK", "expIntegralEi"]),
         ("Complex parts and phase", ["re", "im", "conjugate", "modulus", "arg", "atan2"]),
         ("Predicates and piecewise", ["lt", "eq", "and_", "not_", "piecewise", "truth"]),
         ("Real scalar helpers", ["floor", "sign", "minimum", "discontinuities"]),
@@ -671,6 +672,51 @@ ENTRIES += [
          "test. Free symbols left over, values on a boundary that balls cannot separate, or undecidable equality give "
          "`Unknown`, whose `bool()` raises."],
         ["truth(lt(pi, Fraction(22, 7)))", "truth(lt(x, 1)), truth(lt(x, 1), {x: 0})"]),
+]
+
+SPECIAL_CODE = ("Values: certified by Arb (`acb_hypgeom_*`, `acb_elliptic_*`), also through `evaluate_batch`. Singular "
+                "points (Y₀(0), K(1), Ei(0)) give `nonfinite` in batches. The catalogue (`function_catalogue()`) lists the "
+                "backends: real C code only where libm has the function.")
+
+ENTRIES += [
+    fun("erf", [("erf(z)", "the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire)."), ("erfc(z)", "1 − erf(z).")],
+        ["L0: erf(0) = 0, erfc(0) = 1. Derivative 2/√π e^(−z²); series through closed-form derivatives. Mathematica `Erf`, "
+         "`Erfc`; LaTeX erf, erfc. Real C code: C99 `erf`, `erfc`.", SPECIAL_CODE],
+        ["evaluate(erf(Fraction(1, 2)), backend='arb', digits=20)", "diff(erf(x), x)", "series(erf(x), x, 0, 6)"],
+        mma="Erf[z]"),
+    fun("besselJ", [("besselJ(nu, z), besselY(nu, z)", "Bessel functions of the first and second kind."),
+                    ("besselI(nu, z), besselK(nu, z)", "modified Bessel functions.")],
+        ["Order first, as Mathematica's `BesselJ[nu, z]`. Principal values: cut z ∈ (−∞, 0] (for J and I only at "
+         "non-integer order); values on the cut agree with Mathematica.",
+         "L0: J_n(0) = I_n(0) = [n = 0] for integer n. d/dz: J′ = (J_{ν−1} − J_{ν+1})/2 (also Y), I′ = (I_{ν−1} + I_{ν+1})/2, "
+         "K′ = −(K_{ν−1} + K_{ν+1})/2; d/dν is an unevaluated derivative head.",
+         "Real C code for J and Y with an integer order only (POSIX `jn`, `yn`); I, K and complex code are unsupported.",
+         SPECIAL_CODE],
+        ["evaluate(besselJ(0, 1), backend='arb', digits=20)", "nu = symbol('nu')\ndiff(besselK(nu, x), x)",
+         "series(besselJ(0, x), x, 0, 6)", "evaluate(besselJ(Fraction(1, 3), -2), backend='arb', digits=15)"],
+        mma="BesselJ[nu, z]"),
+    fun("airyAi", [("airyAi(z), airyBi(z)", "the Airy functions (entire)."),
+                   ("airyAiPrime(z), airyBiPrime(z)", "their derivatives.")],
+        ["Derivatives close Airy's equation: Ai′ = airyAiPrime, airyAiPrime′ = z Ai. Mathematica `AiryAi`, `AiryAiPrime`; "
+         "LaTeX Ai, Ai′. No C code.", SPECIAL_CODE],
+        ["evaluate(airyAi(1), backend='arb', digits=20)", "diff(airyAi(x), x, 2)", "series(airyBi(x), x, 0, 4)"],
+        mma="AiryAi[z]"),
+    fun("ellipticK", [("ellipticK(m)", "the complete elliptic integral of the first kind, parameter m."),
+                      ("ellipticE(m)", "the complete elliptic integral of the second kind.")],
+        ["Parameter m, as Mathematica's `EllipticK[m]` (not the modulus k = √m). Cut m ∈ (1, ∞); on it the values agree "
+         "with Mathematica (K(2) = 1.3110… − 1.3110… i). K(1) is infinite. Only the complete integrals "
+         "(`EllipticE[phi, m]` is not supported).",
+         "L0: K(0) = E(0) = π/2, E(1) = 1. K′(m) = (E − (1 − m)K)/(2m(1 − m)), E′(m) = (E − K)/(2m). No C code.", SPECIAL_CODE],
+        ["evaluate(ellipticK(Fraction(1, 2)), backend='arb', digits=20)", "diff(ellipticE(x), x)",
+         "evaluate(ellipticK(2), backend='arb', digits=15)"],
+        mma="EllipticK[m]"),
+    fun("expIntegralEi", [("expIntegralEi(z)", "the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt."),
+                          ("expIntegralE(n, z)", "E_n(z) = ∫₁^∞ e^(−zt) t^(−n) dt.")],
+        ["Cut z ∈ (−∞, 0) (Ei) and z ∈ (−∞, 0] (E_n at non-integer n), as Mathematica. Ei′ = eᶻ/z, d/dz E_n = −E_{n−1}; "
+         "d/dn is a derivative head. Mathematica `ExpIntegralEi`, `ExpIntegralE[n, z]`. No C code.", SPECIAL_CODE],
+        ["evaluate(expIntegralEi(1), backend='arb', digits=20)", "diff(expIntegralE(3, x), x)",
+         "evaluate(expIntegralEi(-1), backend='arb', digits=15)"],
+        mma="ExpIntegralEi[z]"),
 ]
 
 STEP_CODE = ("Real arguments only: a non-real number raises `UnsupportedDomainError`. Arb: a value next to a jump is decided "

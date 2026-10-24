@@ -419,6 +419,21 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
     std::vector<Expr> args0 = cn.args;
     args0[dep_arg] = a0;
     Context* c = ctx;
+    if (!h->is_derivative() && h->builtin != Builtin::None) {
+        // A built-in without a rule of its own (erf, Bessel, Airy, elliptic, exponential integrals):
+        // f^(k)(a0)/k! from its closed-form derivatives in a fresh variable (derivative heads only where
+        // it has none, e.g. in a Bessel order).
+        Expr s = fresh_symbol(ctx, e, "s");
+        std::vector<Expr> args_s = cn.args;
+        args_s[dep_arg] = s;
+        auto ders = std::make_shared<std::vector<Expr>>(1, call(h, args_s, ctx));
+        return compose(a, [c, s, a0, ders](long k) -> Expr {
+            while ((long)ders->size() <= k) ders->push_back(diff(ders->back(), s));
+            ExprMap<Expr> at;
+            at.emplace(s, a0);
+            return mul(substitute((*ders)[k], at), number(c, Num(1) / factorial(k)));
+        });
+    }
     return compose(a, [c, h, args0, dep_arg](long k) -> Expr {
         std::vector<int> orders(h->arity, 0);
         orders[dep_arg] = (int)k;

@@ -3,6 +3,8 @@
 
 #include <flint/acb.h>
 #include <flint/acb_dirichlet.h>
+#include <flint/acb_elliptic.h>
+#include <flint/acb_hypgeom.h>
 #include <flint/arb.h>
 
 #include <cmath>
@@ -392,6 +394,20 @@ private:
                         acb_set_si(r, s);
                         return;
                     }
+                    case Builtin::Erf: acb_hypgeom_erf(r, x, prec_); return;
+                    case Builtin::Erfc: acb_hypgeom_erfc(r, x, prec_); return;
+                    case Builtin::BesselJ: acb_hypgeom_bessel_j(r, x, at(c.args[1]), prec_); return;
+                    case Builtin::BesselY: acb_hypgeom_bessel_y(r, x, at(c.args[1]), prec_); return;
+                    case Builtin::BesselI: acb_hypgeom_bessel_i(r, x, at(c.args[1]), prec_); return;
+                    case Builtin::BesselK: acb_hypgeom_bessel_k(r, x, at(c.args[1]), prec_); return;
+                    case Builtin::AiryAi: acb_hypgeom_airy(r, nullptr, nullptr, nullptr, x, prec_); return;
+                    case Builtin::AiryAiPrime: acb_hypgeom_airy(nullptr, r, nullptr, nullptr, x, prec_); return;
+                    case Builtin::AiryBi: acb_hypgeom_airy(nullptr, nullptr, r, nullptr, x, prec_); return;
+                    case Builtin::AiryBiPrime: acb_hypgeom_airy(nullptr, nullptr, nullptr, r, x, prec_); return;
+                    case Builtin::EllipticK: acb_elliptic_k(r, x, prec_); return;
+                    case Builtin::EllipticE: acb_elliptic_e(r, x, prec_); return;
+                    case Builtin::ExpIntegralEi: acb_hypgeom_ei(r, x, prec_); return;
+                    case Builtin::ExpIntegralE: acb_hypgeom_expint(r, x, at(c.args[1]), prec_); return;
                     case Builtin::Zeta: acb_zeta(r, x, prec_); return;
                     case Builtin::PolyGamma: acb_polygamma(r, x, at(c.args[1]), prec_); return;
                     case Builtin::StieltjesGamma: {

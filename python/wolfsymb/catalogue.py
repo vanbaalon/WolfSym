@@ -64,6 +64,36 @@ _SPECIAL = {
                              arb_complex=False, codegen_real=False, codegen_complex=False, series=False,
                              diff=False),
 }
+_ARB = "certified by Arb (acb_hypgeom / acb_elliptic)"
+_NO_C = dict(codegen_real=False, codegen_complex=False)
+_SPECIAL_008 = {
+    "erf": _entry("Erf", 1, "special", "C -> C (entire)", "", _ARB + "; C erf", codegen_complex=False),
+    "erfc": _entry("Erfc", 1, "special", "C -> C (entire)", "", _ARB + "; C erfc", codegen_complex=False),
+    "besselJ": _entry("BesselJ", 2, "special", "order nu, argument z: C x C -> C",
+                      "principal: cut z in (-inf, 0] for non-integer nu (as Mathematica and Arb)",
+                      _ARB + "; real C only for an integer order (jn); d/dnu is a derivative head",
+                      codegen_real="integer order", codegen_complex=False),
+    "besselY": _entry("BesselY", 2, "special", "C x C minus z = 0 -> C", "principal: cut z in (-inf, 0]",
+                      _ARB + "; real C only for an integer order (yn); d/dnu is a derivative head",
+                      codegen_real="integer order", codegen_complex=False),
+    "besselI": _entry("BesselI", 2, "special", "C x C -> C", "principal: cut z in (-inf, 0] for non-integer nu",
+                      _ARB + "; d/dnu is a derivative head", **_NO_C),
+    "besselK": _entry("BesselK", 2, "special", "C x C minus z = 0 -> C", "principal: cut z in (-inf, 0]",
+                      _ARB + "; d/dnu is a derivative head", **_NO_C),
+    "airyAi": _entry("AiryAi", 1, "special", "C -> C (entire)", "", _ARB + "; derivative airyAiPrime", **_NO_C),
+    "airyBi": _entry("AiryBi", 1, "special", "C -> C (entire)", "", _ARB + "; derivative airyBiPrime", **_NO_C),
+    "airyAiPrime": _entry("AiryAiPrime", 1, "special", "C -> C (entire)", "", _ARB + "; Ai'' = z Ai", **_NO_C),
+    "airyBiPrime": _entry("AiryBiPrime", 1, "special", "C -> C (entire)", "", _ARB + "; Bi'' = z Bi", **_NO_C),
+    "ellipticK": _entry("EllipticK", 1, "special", "parameter m (not the modulus k = sqrt(m)): C minus {1} -> C",
+                        "cut m in (1, inf); on it the value matches Mathematica (K(2) = 1.3110 - 1.3110 I)",
+                        _ARB + "; K(1) is infinite (nonfinite)", **_NO_C),
+    "ellipticE": _entry("EllipticE", 1, "special", "parameter m: C -> C", "cut m in (1, inf), as Mathematica",
+                        _ARB + "; complete integral only (EllipticE[phi, m] is not supported)", **_NO_C),
+    "expIntegralEi": _entry("ExpIntegralEi", 1, "special", "C minus {0} -> C", "cut z in (-inf, 0), as Mathematica",
+                            _ARB, **_NO_C),
+    "expIntegralE": _entry("ExpIntegralE", 2, "special", "order n, argument z: C x C -> C",
+                           "principal: cut z in (-inf, 0]", _ARB + "; d/dn is a derivative head", **_NO_C),
+}
 _PROJ_NOTE = "not holomorphic"
 _PROJ = {
     "re": _entry("Re", 1, "projection", "C -> R", trust=_PROJ_NOTE, series=False, diff="real-variable"),
@@ -141,7 +171,7 @@ _VAR = {
                     series=False),
 }
 
-_CATALOGUE = {**_ELEM, **_SPECIAL, **_PROJ, **_PRED, **_SCALAR, **_VAR}
+_CATALOGUE = {**_ELEM, **_SPECIAL, **_SPECIAL_008, **_PROJ, **_PRED, **_SCALAR, **_VAR}
 
 
 def function_catalogue() -> dict:

@@ -20,6 +20,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`acos`](acos.md) — the inverse cosine (principal branch).
 - [`acosh`](acosh.md) — the inverse hyperbolic cosine.
 - [`add`](add.md) — the sum of the terms in one step.
+- [`airyAi`](airyAi.md) — the Airy functions (entire).
 - [`algebra`](algebra.md) — a noncommutative algebra given by generators and relations; elements multiply with `*`.
 - [`Algebra.check_confluence`](Algebra.check_confluence.md) — reduces every critical overlap two ways and reports whether normal forms are unique: {confluent, checked, failures, complete, added, proved, proof}.
 - [`Algebra.gen`](Algebra.gen.md) — the generator called name.
@@ -42,6 +43,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`atan2`](atan2.md) — the angle of the point (x, y) in (−π, π], for real x, y; y first, as C's atan2.
 - [`atanh`](atanh.md) — the inverse hyperbolic tangent.
 - [`Ball`](Ball.md) — a numerical value in ball arithmetic returned by `evaluate(..., backend="arb")`: decimal midpoints and a radius.
+- [`besselJ`](besselJ.md) — Bessel functions of the first and second kind.
 - [`budget`](budget.md) — an immutable `Budget` (None means unlimited).
 - [`Budget`](Budget-class.md) — an immutable resource budget for one operation.
 - [`cancel`](cancel.md) — the same canonical rational form as `together(e)`.
@@ -80,8 +82,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`domain_info`](domain_info.md) — where e is defined and where its principal branches jump: a `DomainInfo` of entries with typed predicates and provenance.
 - [`dsolve`](dsolve.md) — the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).
 - [`E`](E.md) — Euler's number e, represented as the call `exp(1)`.
+- [`ellipticK`](ellipticK.md) — the complete elliptic integral of the first kind, parameter m.
 - [`eq`](eq.md) — the predicate a = b.
 - [`equivalent`](equivalent.md) — `True` if a = b is proved, `False` if refuted with a witness, `Unknown` otherwise.
+- [`erf`](erf.md) — the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire).
 - [`errors`](errors.md) — the base class of every WolfSymb error; `.code` is a stable machine code.
 - [`eta`](eta.md) — the η-function η_{s1,…,sk}(u); a negative index is a twisted (alternating) slot.
 - [`eta.stuffle`](eta.stuffle.md) — the quasi-shuffle (stuffle) product of two words, as {word: multiplicity}.
@@ -104,6 +108,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`exp`](exp.md) — the exponential function eᶻ.
 - [`exp_to_trig`](exp_to_trig.md) — exponentials with imaginary exponents combined into cos and sin.
 - [`expand`](expand.md) — distributes products and positive integer powers of sums (over Q(i)).
+- [`expIntegralEi`](expIntegralEi.md) — the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt.
 - [`Expr`](Expr.md) — the class of WolfSymb expressions: immutable, hash-consed nodes of one context.
 - [`Expr.args`](Expr.args.md) — the list of direct subexpressions of `e`, in canonical order.
 - [`Expr.head`](Expr.head.md) — the `FunctionHead` of a call.

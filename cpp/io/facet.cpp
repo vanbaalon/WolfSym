@@ -1151,6 +1151,15 @@ private:
         if (n.text == "conjugate" && a.size() == 1) return "\\overline{" + print(a[0]) + "}";
         if (n.text == "abs" && a.size() == 1) return "\\left|" + print(a[0]) + "\\right|";
         if (n.text == "arg" && a.size() == 1) return "\\arg" + paren(print(a[0]));
+        static const std::map<std::string, std::string> special = {
+            {"erf", "\\operatorname{erf}"}, {"erfc", "\\operatorname{erfc}"}, {"airyAi", "\\operatorname{Ai}"},
+            {"airyBi", "\\operatorname{Bi}"}, {"airyAiPrime", "\\operatorname{Ai}'"}, {"airyBiPrime", "\\operatorname{Bi}'"},
+            {"ellipticK", "K"}, {"ellipticE", "E"}, {"expIntegralEi", "\\operatorname{Ei}"}};
+        if (auto sp = special.find(n.text); sp != special.end() && a.size() == 1) return sp->second + paren(print(a[0]));
+        static const std::map<std::string, std::string> indexed = {
+            {"besselJ", "J"}, {"besselY", "Y"}, {"besselI", "I"}, {"besselK", "K"}, {"expIntegralE", "E"}};
+        if (auto ix = indexed.find(n.text); ix != indexed.end() && a.size() == 2)
+            return ix->second + "_{" + print(a[0]) + "}" + paren(print(a[1]));
         if (n.text == "floor" && a.size() == 1) return "\\left\\lfloor " + print(a[0]) + " \\right\\rfloor";
         if (n.text == "ceil" && a.size() == 1) return "\\left\\lceil " + print(a[0]) + " \\right\\rceil";
         if (n.text == "sign" && a.size() == 1) return "\\operatorname{sgn}" + paren(print(a[0]));

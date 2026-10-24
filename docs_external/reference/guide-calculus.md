@@ -57,6 +57,14 @@ and numerical evaluation in certified ball arithmetic (Arb).
 - [`gamma`](gamma.md) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`).
 - [`polygamma`](polygamma.md) — the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z).
 
+## Error, Bessel, Airy, elliptic and exponential integrals
+
+- [`erf`](erf.md) — the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire).
+- [`besselJ`](besselJ.md) — Bessel functions of the first and second kind.
+- [`airyAi`](airyAi.md) — the Airy functions (entire).
+- [`ellipticK`](ellipticK.md) — the complete elliptic integral of the first kind, parameter m.
+- [`expIntegralEi`](expIntegralEi.md) — the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt.
+
 ## Complex parts and phase
 
 - [`re`](re.md) — the real part of z.

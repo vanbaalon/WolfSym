@@ -32,6 +32,12 @@ SAMPLES = {
     "truncate": (w.truncate, [r(-7, 3)], [r(7, 3) + I / 2]), "round": (w.round, [r(7, 3)], [r(7, 3) + I / 2]),
     "fractionalPart": (w.fractionalPart, [r(-7, 3)], [r(7, 3) + I / 2]),
     "sign": (w.sign, [r(-7, 3)], [r(7, 3) + I / 2]), "unitStep": (w.unitStep, [r(-7, 3)], [r(7, 3) + I / 2]),
+    "erf": (w.erf, [r(1, 3)], [r(1, 3) + I / 2]), "erfc": (w.erfc, [r(1, 3)], [r(1, 3) + I / 2]),
+    "airyAi": (w.airyAi, [r(1, 3)], [r(1, 3) + I / 2]), "airyBi": (w.airyBi, [r(1, 3)], [r(1, 3) + I / 2]),
+    "airyAiPrime": (w.airyAiPrime, [r(1, 3)], [r(1, 3) + I / 2]),
+    "airyBiPrime": (w.airyBiPrime, [r(1, 3)], [r(1, 3) + I / 2]),
+    "ellipticK": (w.ellipticK, [r(1, 3)], [r(1, 3) + I / 2]), "ellipticE": (w.ellipticE, [r(1, 3)], [r(1, 3) + I / 2]),
+    "expIntegralEi": (w.expIntegralEi, [r(1, 3)], [r(1, 3) + I / 2]),
     "min": (w.minimum, [r(7, 3), r(1, 2)], [r(7, 3) + I / 2, r(1, 2)]),
     "max": (w.maximum, [r(7, 3), r(1, 2)], [r(7, 3) + I / 2, r(1, 2)]),
 }
@@ -123,6 +129,22 @@ def test_variadic_claims():
     }
     for (name, backend), f in probes.items():
         assert ok(f) == bool(CAT[name]["evaluators"][backend]), f"{name}.{backend}"
+
+
+@pytest.mark.parametrize("name", ["besselJ", "besselY", "besselI", "besselK", "expIntegralE"])
+def test_order_argument_functions(name):
+    """(order, argument) families: the claims concern the argument z; integer orders for C jn/yn."""
+    ctor = getattr(w, name)
+    ev = CAT[name]["evaluators"]
+    z, xr, t = w.symbol("z"), w.symbol("x", real=True), w.symbol("t")
+    assert ok(lambda: w.evaluate(ctor(r(1, 3), r(3, 2)), backend="arb")) == ev["arb_real"]
+    assert ok(lambda: w.evaluate(ctor(r(1, 3), r(3, 2) + I / 2), backend="arb")) == ev["arb_complex"]
+    assert ok(lambda: codegen.compile([ctor(2, xr)], [xr])(np.array([[1.5]]))) == bool(ev["codegen_real"])
+    assert not ok(lambda: codegen.compile([ctor(r(1, 3), xr)], [xr]))                  # never a non-integer order
+    assert ok(lambda: codegen.compile([ctor(2, z)], [z], complex=True)) == ev["codegen_complex"]
+    assert ok(lambda: w.series(ctor(2, r(3, 2) + t), t, 0, 2)) == ev["series"]
+    assert "fderiv" not in w.to_text(w.diff(ctor(r(1, 3), z), z))                      # closed form in z
+    assert "fderiv" in w.to_text(w.diff(ctor(z, r(3, 2)), z))                          # the order: a head
 
 
 def test_catalogue_is_json_and_covers_the_builtins():

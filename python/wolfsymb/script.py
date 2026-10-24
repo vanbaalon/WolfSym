@@ -2884,6 +2884,9 @@ BUILTINS = {
     "asinh": api.asinh, "acosh": api.acosh, "atanh": api.atanh, "hpl": api.hpl, "mpl": api.mpl,
     "arg": lambda z: api.arg(_num(z)), "atan2": lambda y, x: api.atan2(_num(y), _num(x)),
     "gamma": api.gamma, "zeta": api.zeta,
+    **{name: (lambda f: lambda *a: f(*[_num(v) for v in a]))(getattr(api, name))
+       for name in ("erf", "erfc", "besselJ", "besselY", "besselI", "besselK", "airyAi", "airyBi", "airyAiPrime",
+                    "airyBiPrime", "ellipticK", "ellipticE", "expIntegralEi", "expIntegralE")},
     # algebra
     "expand": lambda e, *a: _deep(lambda x: api.expand(x, *a), e), "together": lambda e, *a: _deep(lambda x: api.together(x, *a), e), "cancel": lambda e, *a: _deep(lambda x: api.cancel(x, *a), e),
     "factor": lambda e, *a: _deep(lambda x: api.factor(x, *a), e), "apart": lambda e, x=None: api.apart(_num(e), x) if x is not None else api.apart(_num(e)),

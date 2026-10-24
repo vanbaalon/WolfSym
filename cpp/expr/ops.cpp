@@ -144,6 +144,32 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
         case Builtin::PolyGamma:
             if (k == 1) return call(c.head, {add(c.args[0], one), c.args[1]}, ctx);
             break;
+        case Builtin::Erf: case Builtin::Erfc: {  // erf' = 2/sqrt(pi) exp(-x^2)
+            Expr d = mul(ctx, {integer(ctx, 2), pow(constant(ctx, ConstantId::Pi), mhalf), B(Builtin::Exp, neg(pow_si(x, 2)))});
+            return c.head->builtin == Builtin::Erf ? d : neg(d);
+        }
+        case Builtin::BesselJ: case Builtin::BesselY: case Builtin::BesselI: case Builtin::BesselK: {
+            if (k == 0) break;  // the order: a derivative head
+            // J' = (J_{nu-1} - J_{nu+1})/2 (also Y), I' = (I_{nu-1} + I_{nu+1})/2, K' = -(K_{nu-1} + K_{nu+1})/2
+            Expr lo = call(c.head, {sub(x, one), c.args[1]}, ctx), hi = call(c.head, {add(x, one), c.args[1]}, ctx);
+            Builtin b = c.head->builtin;
+            if (b == Builtin::BesselI) return mul(half, add(lo, hi));
+            if (b == Builtin::BesselK) return mul(number(ctx, Num(-1, 2)), add(lo, hi));
+            return mul(half, sub(lo, hi));
+        }
+        case Builtin::AiryAi: return B(Builtin::AiryAiPrime, x);
+        case Builtin::AiryBi: return B(Builtin::AiryBiPrime, x);
+        case Builtin::AiryAiPrime: return mul(x, B(Builtin::AiryAi, x));
+        case Builtin::AiryBiPrime: return mul(x, B(Builtin::AiryBi, x));
+        case Builtin::EllipticK:  // K'(m) = (E - (1 - m) K) / (2 m (1 - m))
+            return mul(sub(B(Builtin::EllipticE, x), mul(sub(one, x), B(Builtin::EllipticK, x))),
+                       pow(mul(ctx, {integer(ctx, 2), x, sub(one, x)}), ctx->minus_one()));
+        case Builtin::EllipticE:  // E'(m) = (E - K) / (2 m)
+            return mul(sub(B(Builtin::EllipticE, x), B(Builtin::EllipticK, x)), pow(mul(integer(ctx, 2), x), ctx->minus_one()));
+        case Builtin::ExpIntegralEi: return mul(B(Builtin::Exp, x), pow(x, ctx->minus_one()));
+        case Builtin::ExpIntegralE:  // d/dz E_n(z) = -E_{n-1}(z)
+            if (k == 1) return neg(call(c.head, {sub(x, one), c.args[1]}, ctx));
+            break;
         case Builtin::ATan2: {  // d atan2(y, x) = (x dy - y dx) / (x^2 + y^2)
             const Expr& y = c.args[0];
             const Expr& xx = c.args[1];

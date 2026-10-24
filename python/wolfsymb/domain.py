@@ -267,12 +267,33 @@ def domain_info(expr, real: bool = False) -> DomainInfo:
             poles = and_(eq(re(u), 0), le(im(u), 0), eq(api.fractionalPart(im(u)), 0))
             add("pole", n, "candidate", "eta(u, ...) sums (u + I n)^(-s): possible poles at u = -I n, n = 0, 1, ...",
                 set_=poles)
+        elif name in ("besselJ", "besselY", "besselI", "besselK"):
+            order, arg = args
+            integer = order.is_number() and order == api.floor(order)
+            if name in ("besselY", "besselK"):
+                add("undefined", n, "known", f"{name} is singular at z = 0", ne(arg, 0))
+            if name in ("besselY", "besselK") or not integer:
+                add("cut", n, "known", "principal, cut z in (-inf, 0] (values on it as Mathematica and Arb)",
+                    set_=real_axis_below(arg, 0))
+        elif name == "ellipticK" or name == "ellipticE":
+            if name == "ellipticK":
+                add("undefined", n, "known", "K(1) is infinite", ne(f, 1))
+            add("cut", n, "known", "cut m in (1, inf) (values on it as Mathematica)",
+                set_=and_(eq(im(f), 0), lt(1, re(f))))
+        elif name == "expIntegralEi":
+            add("undefined", n, "known", "Ei(0) is infinite", ne(f, 0))
+            add("cut", n, "known", "cut z in (-inf, 0), as Mathematica", set_=real_axis_below(f, 0))
+        elif name == "expIntegralE":
+            order, arg = args
+            add("undefined", n, "candidate", "E_n(z) is singular at z = 0 for n <= 1", ne(arg, 0))
+            add("cut", n, "known", "principal, cut z in (-inf, 0], as Mathematica", set_=real_axis_below(arg, 0))
         elif name == "piecewise":
             for c in args[1:-1:2]:
                 if c.kind == "call" and c.name in ("lt", "le", "eq", "ne"):
                     add("boundary", n, "known", "a piecewise boundary: the value may jump here", set_=eq(c.args[0], c.args[1]))
         elif name not in ("exp", "sin", "cos", "sinh", "cosh", "re", "im", "conjugate", "abs", "not", "and", "or",
-                          "true", "false", "mzv", "ncmul", "stieltjesGamma", "tanh", "atan", "asinh"):
+                          "true", "false", "mzv", "ncmul", "stieltjesGamma", "tanh", "atan", "asinh", "erf",
+                          "erfc", "airyAi", "airyBi", "airyAiPrime", "airyBiPrime"):
             add("unknown", n, "unknown", f"no domain information for '{name}' (a declared function or derivative "
                 "head): its restrictions are not known", set_=api.true)
     return DomainInfo(e, real, entries)

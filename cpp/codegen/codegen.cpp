@@ -1,6 +1,7 @@
 #include "codegen/codegen.hpp"
 
 #include <cstdio>
+#include <cstdlib>
 #include <sstream>
 
 #include <flint/arb.h>
@@ -276,6 +277,15 @@ public:
                         default: break;
                     }
                     if (!v.empty()) break;
+                    if ((c.head->builtin == Builtin::BesselJ || c.head->builtin == Builtin::BesselY) && !opt_.complex &&
+                        is_integer_number(c.args[0]) && num_of(c.args[0]).fits_si() &&
+                        std::labs(num_of(c.args[0]).get_si()) < 100000) {
+                        // POSIX jn/yn: integer order only (other orders and complex code are unsupported)
+                        long order = num_of(c.args[0]).get_si();
+                        bool j = c.head->builtin == Builtin::BesselJ;
+                        v = emit(std::string(j ? "jn(" : "yn(") + std::to_string(order) + ", " + ref(c.args[1]) + ")");
+                        break;
+                    }
                     if (std::string d = scalar_helper(c); !d.empty()) {
                         v = opt_.complex ? emit("(double _Complex)" + d) : d;
                         break;
@@ -328,6 +338,8 @@ public:
                     case Builtin::ACosh: rn = "acosh"; cn = "cacosh"; break;
                     case Builtin::ATanh: rn = "atanh"; cn = "catanh"; break;
                     case Builtin::Gamma: rn = "tgamma"; cn = nullptr; break;
+                    case Builtin::Erf: rn = "erf"; cn = nullptr; break;
+                    case Builtin::Erfc: rn = "erfc"; cn = nullptr; break;
                     default: break;
                 }
                 if (!rn || (opt_.complex && !cn))

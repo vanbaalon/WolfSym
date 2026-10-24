@@ -94,6 +94,13 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::Truncate, "truncate", "IntegerPart", 1}, {Builtin::Round, "round", "Round", 1},
     {Builtin::FractionalPart, "fractionalPart", "FractionalPart", 1}, {Builtin::Sign, "sign", "Sign", 1},
     {Builtin::UnitStep, "unitStep", "UnitStep", 1},
+    {Builtin::Erf, "erf", "Erf", 1}, {Builtin::Erfc, "erfc", "Erfc", 1},
+    {Builtin::BesselJ, "besselJ", "BesselJ", 2}, {Builtin::BesselY, "besselY", "BesselY", 2},
+    {Builtin::BesselI, "besselI", "BesselI", 2}, {Builtin::BesselK, "besselK", "BesselK", 2},
+    {Builtin::AiryAi, "airyAi", "AiryAi", 1}, {Builtin::AiryBi, "airyBi", "AiryBi", 1},
+    {Builtin::AiryAiPrime, "airyAiPrime", "AiryAiPrime", 1}, {Builtin::AiryBiPrime, "airyBiPrime", "AiryBiPrime", 1},
+    {Builtin::EllipticK, "ellipticK", "EllipticK", 1}, {Builtin::EllipticE, "ellipticE", "EllipticE", 1},
+    {Builtin::ExpIntegralEi, "expIntegralEi", "ExpIntegralEi", 1}, {Builtin::ExpIntegralE, "expIntegralE", "ExpIntegralE", 2},
 };
 const BuiltinInfo* info(Builtin b) {
     for (const auto& i : kBuiltins)

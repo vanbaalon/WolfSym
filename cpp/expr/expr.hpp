@@ -102,6 +102,10 @@ enum class Builtin : uint8_t {
     // Real scalar helpers (GFX-CORE-003): real arguments only; round is ties-to-even (as Mathematica's
     // Round), fractionalPart(x) = x - truncate(x), unitStep(0) = 1, sign is the real sign.
     Floor, Ceil, Truncate, Round, FractionalPart, Sign, UnitStep,
+    // Special functions (GFX-CORE-008), as Mathematica: Bessel functions take (nu, z), ellipticK/E the
+    // parameter m, expIntegralE (n, z); the Airy derivatives close Ai'' = z Ai.
+    Erf, Erfc, BesselJ, BesselY, BesselI, BesselK, AiryAi, AiryBi, AiryAiPrime, AiryBiPrime, EllipticK, EllipticE,
+    ExpIntegralEi, ExpIntegralE,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their

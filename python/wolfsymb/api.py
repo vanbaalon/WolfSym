@@ -455,6 +455,42 @@ def polygamma(n, x):
     return _core.builtin_function("polygamma", x.context)(_as_expr(n, x.context), x)
 
 
+# Special functions (GFX-CORE-008), Mathematica's conventions: Bessel functions take (nu, z),
+# ellipticK/ellipticE the parameter m (not the modulus k = sqrt(m)), expIntegralE (n, z). Certified
+# values by Arb (acb_hypgeom, acb_elliptic); real C code only for erf, erfc and integer-order J/Y.
+erf = _builtin("erf")
+erfc = _builtin("erfc")
+airyAi = _builtin("airyAi")
+airyBi = _builtin("airyBi")
+airyAiPrime = _builtin("airyAiPrime")
+airyBiPrime = _builtin("airyBiPrime")
+ellipticK = _builtin("ellipticK")
+ellipticE = _builtin("ellipticE")
+expIntegralEi = _builtin("expIntegralEi")
+
+
+def _order_builtin(name: str, doc: str):
+    def f(nu, z):
+        z = _as_expr(z) if isinstance(z, Expr) or not isinstance(nu, Expr) else _as_expr(z, nu.context)
+        return _core.builtin_function(name, z.context)(_as_expr(nu, z.context), z)
+    f.__name__, f.__doc__ = name, doc
+    return f
+
+
+besselJ = _order_builtin("besselJ", "The Bessel function J_nu(z) (Mathematica BesselJ[nu, z]); cut z in (-inf, 0] for non-integer nu.")
+besselY = _order_builtin("besselY", "The Bessel function Y_nu(z); cut z in (-inf, 0].")
+besselI = _order_builtin("besselI", "The modified Bessel function I_nu(z); cut z in (-inf, 0] for non-integer nu.")
+besselK = _order_builtin("besselK", "The modified Bessel function K_nu(z); cut z in (-inf, 0].")
+expIntegralE = _order_builtin("expIntegralE", "The exponential integral E_n(z) = int_1^inf exp(-z t) t^(-n) dt (Mathematica ExpIntegralE[n, z]); cut z in (-inf, 0].")
+erf.__doc__ = "The error function 2/sqrt(pi) int_0^z exp(-t^2) dt (entire)."
+erfc.__doc__ = "1 - erf(z) (entire)."
+airyAi.__doc__ = "The Airy function Ai(z) (entire); airyAiPrime is Ai'(z)."
+airyBi.__doc__ = "The Airy function Bi(z) (entire); airyBiPrime is Bi'(z)."
+ellipticK.__doc__ = "The complete elliptic integral K(m), parameter m (Mathematica EllipticK[m]); cut m in [1, inf)."
+ellipticE.__doc__ = "The complete elliptic integral E(m), parameter m; cut m in (1, inf)."
+expIntegralEi.__doc__ = "The exponential integral Ei(z) = -PV int_{-z}^inf exp(-t)/t dt; cut z in (-inf, 0)."
+
+
 def sqrt(x):
     x = _as_expr(x)
     return x ** _core.rational(1, 2, x.context)
