@@ -189,15 +189,18 @@ the same numbers of solutions and real solutions as msolve. WolfSymb uses 8 thre
 
   | System | WolfSymb end to end | WolfSymb F4 | msolve wall | msolve own |
   |---|---:|---:|---:|---:|
-  | cyclic-6 | 0.0014 s | 0.0010 s | 0.0079 s | 0.00 s |
-  | cyclic-7 | 0.0432 s | 0.0352 s | 0.0596 s | 0.05 s |
-  | katsura-8 | 0.0245 s | 0.0144 s | 0.0326 s | 0.02 s |
-  | katsura-9 | 0.109 s | 0.070 s | 0.154 s | 0.13 s |
-  | katsura-10 | 0.549 s | 0.384 s | 1.011 s | 0.92 s |
-  | eco-10 | 0.0377 s | 0.0252 s | 0.0563 s | 0.04 s |
-  | noon-6 | 0.0125 s | 0.0076 s | 0.0197 s | 0.01 s |
-  | noon-7 | 0.0811 s | 0.0525 s | 0.0936 s | 0.07 s |
+  | cyclic-6 | 0.0012 s | 0.0010 s | 0.0075 s | < 0.01 s |
+  | cyclic-7 | 0.0383 s | 0.0352 s | 0.0601 s | 0.05 s |
+  | katsura-8 | 0.0166 s | 0.0144 s | 0.0332 s | 0.02 s |
+  | katsura-9 | 0.0788 s | 0.070 s | 0.157 s | 0.13 s |
+  | katsura-10 | 0.421 s | 0.384 s | 1.019 s | 0.93 s |
+  | eco-10 | 0.0285 s | 0.0252 s | 0.0561 s | 0.04 s |
+  | noon-6 | 0.0092 s | 0.0076 s | 0.0203 s | 0.01 s |
+  | noon-7 | 0.0616 s | 0.0525 s | 0.0947 s | 0.07 s |
 
+  msolve prints its own time with two decimals. The end-to-end figures include building the output
+  expressions: each distinct monomial is built once and ranked once, and every element is assembled by an
+  integer sort into the canonical sum.
   Every basis has the size msolve reports. On 8 threads katsura-10 takes 0.27 s.
 - **What made the difference.** The row reduction over F_p is Monte-Carlo by default, as in FGb and msolve's
   probabilistic mode: each block of rows is replaced by random combinations, reduced until several in a row
@@ -236,12 +239,13 @@ the same numbers of solutions and real solutions as msolve. WolfSymb uses 8 thre
   | katsura-3, six parameters | 8.0 s | 7.3 s |
   | katsura-4, four parameters (8.5 MB) | 5.5 s | 235 s |
   | katsura-4, five parameters (15 MB) | 15 s | 460 s |
+  | katsura-3, seven parameters (`+ g·x1` in the third equation) | 17.7 s | 14.3 s |
   | katsura-5, three parameters (129 MB) | 42 s | – |
 
   Every result was checked at three random rational points of the parameters against the basis of the
   specialised system computed directly over Q, and where Buchberger finishes the bases are identical.
-  katsura-4 with six parameters (coefficients with thousands of terms) is beyond the interpolation: the plan for
-  the later primes needs too many points, and the generic engine takes over (and does not finish either).
+  Any number of parameters takes this path; when no plan exists for the later primes (katsura-4 with six
+  parameters: coefficients with thousands of terms), the generic engine takes over.
 
   Evaluation and interpolation. The first prime learns the supports (which monomials of the parameters
   occur in each coefficient) one parameter at a time (Zippel): dense reconstruction in two parameters, then each

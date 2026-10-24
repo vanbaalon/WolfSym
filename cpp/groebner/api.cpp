@@ -4,6 +4,7 @@
 #include <atomic>
 #include <chrono>
 #include <optional>
+#include <unordered_map>
 
 #include <flint/fmpq_poly.h>
 #include <flint/fmpz_poly.h>
@@ -43,33 +44,86 @@ std::optional<std::vector<gb::QPoly>> rational_input(const std::vector<Expr>& po
     return out;
 }
 
-// Polynomials given as (exponents, coefficient) terms, through FLINT: Space::to_expr builds
-// the canonical sum in one pass (term-by-term L0 construction is far slower).
-// Polynomials convert independently (interning is thread-safe): in parallel.
+// Polynomials given as (exponents, coefficient) terms, as canonical sums. The elements of a
+// basis share most monomials: each distinct monomial is built once (factors sorted by
+// compare_factors) and ranked once in the canonical term order, so every sum is assembled by
+// an integer sort into the trusted L0 constructors (in parallel over the elements).
+struct ExpHash {
+    size_t operator()(const std::vector<uint32_t>& e) const {
+        uint64_t h = 0x9E3779B97F4A7C15ull;
+        for (uint32_t x : e) h = (h ^ x) * 0x100000001B3ull;
+        return (size_t)h;
+    }
+};
+
 template <class Poly, class Coeff>
 std::vector<Expr> to_exprs(Context* ctx, const std::vector<Expr>& gens, const std::vector<Poly>& polys, Coeff coeff) {
-    poly_detail::Space s(ctx, gens);
+    std::unordered_map<std::vector<uint32_t>, uint32_t, ExpHash> id;
+    std::vector<const std::vector<uint32_t>*> mons;
+    size_t terms = 0;
+    for (const Poly& f : polys)
+        for (const auto& t : f) {
+            ++terms;
+            auto [it, fresh] = id.emplace(t.exp, (uint32_t)mons.size());
+            if (fresh) mons.push_back(&it->first);
+        }
+    const size_t n = mons.size();
+    std::vector<Expr> rest(n);
+    std::vector<long> deg(n, 0);
+    std::vector<std::unordered_map<uint32_t, Expr>> powers(gens.size());
+    for (size_t m = 0; m < n; ++m) {
+        std::vector<Expr> f;
+        for (size_t i = 0; i < gens.size(); ++i) {
+            uint32_t k = (*mons[m])[i];
+            if (!k) continue;
+            deg[m] += k;
+            auto it = powers[i].find(k);
+            if (it == powers[i].end()) it = powers[i].emplace(k, pow_si(gens[i], (long)k)).first;
+            f.push_back(it->second);
+        }
+        if (f.size() > 1) {
+            std::sort(f.begin(), f.end(), [](const Expr& a, const Expr& b) { return compare_factors(a, b) < 0; });
+            rest[m] = make_mul_l0(ctx, Num(1), std::move(f));
+        } else if (f.size() == 1) {
+            rest[m] = f[0];
+        }
+    }
+    std::vector<uint32_t> order(n), rank(n);
+    for (uint32_t m = 0; m < n; ++m) order[m] = m;
+    std::sort(order.begin(), order.end(), [&](uint32_t a, uint32_t b) {
+        if (!rest[a] || !rest[b]) return !rest[b] && rest[a];  // the constant last
+        if (deg[a] != deg[b]) return deg[a] > deg[b];
+        return compare_terms_same_degree(rest[a], rest[b]) < 0;
+    });
+    for (uint32_t r = 0; r < n; ++r) rank[order[r]] = r;
     std::vector<Expr> out(polys.size());
     std::atomic<size_t> next{0};
-    size_t terms = 0;
-    for (const Poly& f : polys) terms += f.size();
     int nt = terms >= 20000 ? std::min<int>(pool_width(), (int)polys.size()) : 1;
     parallel_for(nt, [&](int) {
-        std::vector<ulong> e(s.nv(), 0);
-        fmpq_t q;
-        fmpq_init(q);
-        for (size_t k; (k = next.fetch_add(1)) < polys.size();) {
-            const Poly& f = polys[k];
-            poly_detail::TermSink sink(s.ctx());
-            sink.reserve(f.size());
-            for (const auto& t : f) {
-                for (size_t i = 0; i < gens.size(); ++i) e[i] = t.exp[i];
-                coeff(q, t);
-                sink.add(q, e.data());
+        std::vector<std::pair<uint32_t, Num>> ts;
+        for (size_t q; (q = next.fetch_add(1)) < polys.size();) {
+            ts.clear();
+            Num constant(0);
+            for (const auto& t : polys[q]) {
+                uint32_t m = id.at(t.exp);
+                Num c = coeff(t);
+                if (c.is_zero()) continue;
+                if (!rest[m]) constant += c;
+                else ts.push_back({rank[m], std::move(c)});
             }
-            out[k] = s.to_expr(sink.finish());
+            std::sort(ts.begin(), ts.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+            if (ts.empty()) { out[q] = number(ctx, constant); continue; }
+            if (ts.size() == 1 && constant.is_zero()) { out[q] = scale(ts[0].second, rest[order[ts[0].first]]); continue; }
+            std::vector<Num> k;
+            std::vector<Expr> r;
+            k.reserve(ts.size());
+            r.reserve(ts.size());
+            for (auto& [rk, c] : ts) {
+                r.push_back(rest[order[rk]]);
+                k.push_back(std::move(c));
+            }
+            out[q] = make_add_l0(ctx, std::move(constant), std::move(k), std::move(r));
         }
-        fmpq_clear(q);
     });
     return out;
 }
@@ -86,7 +140,7 @@ std::vector<Expr> groebner_basis(const std::vector<Expr>& polys, const std::vect
     if (modulus) {
         if (!in) throw UnsupportedDomainError("groebner_basis: modulus needs rational coefficients in the generators");
         auto G = gb::groebner_mod(*in, (int)gens.size(), to_gb(order), (uint32_t)modulus, stats, monte_carlo);
-        return to_exprs(ctx, gens, G, [](fmpq_t q, const gb::ModTerm& t) { fmpq_set_ui(q, t.coeff, 1); });
+        return to_exprs(ctx, gens, G, [](const gb::ModTerm& t) { return Num((long)t.coeff); });
     }
     if (!in || groebner_engine() == "buchberger") return QuotientRing(gens, polys, order).basis();
     gb::QOptions qo;
@@ -97,7 +151,7 @@ std::vector<Expr> groebner_basis(const std::vector<Expr>& polys, const std::vect
         for (auto& t : f) gaussian = gaussian || !t.coeff.is_real();
     if (!gaussian) {
         auto t0 = std::chrono::steady_clock::now();
-        auto out = to_exprs(ctx, gens, G, [](fmpq_t q, const gb::Term& t) { fmpq_set(q, t.coeff.re()); });
+        auto out = to_exprs(ctx, gens, G, [](const gb::Term& t) { return t.coeff; });
         if (qstats) qstats->t_output = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
         return out;
     }
