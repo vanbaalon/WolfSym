@@ -1,0 +1,532 @@
+{
+  "schema": "neural-round12-train-screen/1",
+  "date": "2026-10-25",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "d145def151c20b3e002095d0c1c1d7e42e28b76eb3d4c6d0b474609b3a096cd2"
+  },
+  "implementation_commits": [
+    "8c2c43b",
+    "2651ca5"
+  ],
+  "artifacts": [
+    {
+      "path": "configs/performance_round12.json",
+      "sha256": "83112ac2efd589db795dd8c0ec9afc09e925093b0828a73062f8b3d2a7446cf3"
+    },
+    {
+      "path": "configs/preference_probe_round12.json",
+      "sha256": "36857939c9634bed12a17f45bae0efa0e0632f4857296940261d8b22cb357cf4"
+    },
+    {
+      "path": "local/round12-decision-pilot-v1/prepared/identity.json",
+      "sha256": "617da29ef2ba3bfff0366c3aea0d800668727e70d02db6dc01c22010c36a15ba"
+    },
+    {
+      "path": "local/round12-decision-pilot-v1/prepared/prepared.json",
+      "sha256": "44c0bb9d9dbe0b7d2b6d109d611911bf9cc091ba759a7abeb10aea2555ea90c8"
+    },
+    {
+      "path": "local/round12-decision-pilot-v1/runs/identity.json",
+      "sha256": "7d7d9bc29cbe195a5af133ee90798b1bb29fbf8f0a1b0a909fd2fc0432577001"
+    },
+    {
+      "path": "local/round12-decision-pilot-v1/runs/report.json",
+      "sha256": "0fa720c1ea78e52e657dc8cdf43484d9441f02449f818784cc734cd11ab8e233"
+    },
+    {
+      "path": "local/round12-decision-pilot-v1/diagnosis.json",
+      "sha256": "561cdc3d9810ae29d8b22c064ec7527f7ebf0f77b468c96ab6d109645027a48d"
+    },
+    {
+      "path": "local/round12-decision-pilot-v1/preference-probe.json",
+      "sha256": "15e457c866ea7aa937443ea2a52e68da4c1d517acc173145423f9c9dc4c2cb58"
+    }
+  ],
+  "sample": {
+    "unique_inputs": 64,
+    "train_ancestry_components": 16,
+    "large_inputs_1000_plus": 15,
+    "qualified_teachers": 64,
+    "qualified_improving_teachers": 50
+  },
+  "paths_replayed": 640,
+  "comparisons": {
+    "policy-vs-b2": {
+      "0.1": {
+        "wins": 19,
+        "ties": 33,
+        "losses": 12,
+        "component_interval": [
+          0.004653795555977569,
+          0.05433931488612945
+        ],
+        "component_effects": {
+          "legacy/annuity_sums": 0.068,
+          "legacy/bayes_net_posterior": -0.04875650730864535,
+          "legacy/bernstein_operator": 0.0,
+          "legacy/cayley_bezout_quotient": 0.10308962187204333,
+          "legacy/dimer_ladder": -0.005126480721128888,
+          "legacy/erlang_recursion": 0.005309104102509644,
+          "legacy/mason_gain_formula": 0.07752758288421066,
+          "legacy/moment_cumulant_recursion": 0.004960889201157696,
+          "legacy/partition_function_moments": 0.14365166167216942,
+          "legacy/principal_specialisation": 0.021227979906029544,
+          "legacy/remainder_sequence": -0.018882858903050824,
+          "legacy/wronskian": 0.09510887172051444,
+          "owned-curriculum/1/discrete_correlation": 0.0,
+          "owned-curriculum/1/log_product_derivative": 0.0,
+          "owned-curriculum/1/pole_residues": -0.008432412023235535,
+          "owned-curriculum/1/sensitivity_recursion": 0.021035598705501618
+        },
+        "censored_time_to_quality": 12
+      },
+      "1.0": {
+        "wins": 11,
+        "ties": 45,
+        "losses": 8,
+        "component_interval": [
+          -0.0066942656843843405,
+          0.04317819869052506
+        ],
+        "component_effects": {
+          "legacy/annuity_sums": 0.0,
+          "legacy/bayes_net_posterior": -0.03808933767532792,
+          "legacy/bernstein_operator": 0.0,
+          "legacy/cayley_bezout_quotient": 0.08529411764705883,
+          "legacy/dimer_ladder": -0.007142857142857143,
+          "legacy/erlang_recursion": 0.0024824784963364127,
+          "legacy/mason_gain_formula": 0.01027695803030116,
+          "legacy/moment_cumulant_recursion": 0.0026624289339070902,
+          "legacy/partition_function_moments": 0.0,
+          "legacy/principal_specialisation": 0.0004034427111350188,
+          "legacy/remainder_sequence": 9.115770282588879e-05,
+          "legacy/wronskian": -0.0277445855115758,
+          "owned-curriculum/1/discrete_correlation": 0.0,
+          "owned-curriculum/1/log_product_derivative": 0.0,
+          "owned-curriculum/1/pole_residues": -0.006055363321799308,
+          "owned-curriculum/1/sensitivity_recursion": 0.20102086687876256
+        },
+        "censored_time_to_quality": 8
+      }
+    },
+    "oracle-vs-policy": {
+      "0.1": {
+        "wins": 5,
+        "ties": 52,
+        "losses": 7,
+        "component_interval": [
+          -0.022851520980690865,
+          0.00819654720610495
+        ],
+        "component_effects": {
+          "legacy/annuity_sums": 0.0,
+          "legacy/bayes_net_posterior": 0.07588829025438179,
+          "legacy/bernstein_operator": 0.0,
+          "legacy/cayley_bezout_quotient": -0.08823529411764706,
+          "legacy/dimer_ladder": 0.0005952380952380953,
+          "legacy/erlang_recursion": -0.006964355244062157,
+          "legacy/mason_gain_formula": -0.059352012563021736,
+          "legacy/moment_cumulant_recursion": -0.007784067858362916,
+          "legacy/partition_function_moments": -0.019821605550049554,
+          "legacy/principal_specialisation": 0.0,
+          "legacy/remainder_sequence": 0.0,
+          "legacy/wronskian": 0.0,
+          "owned-curriculum/1/discrete_correlation": 0.0,
+          "owned-curriculum/1/log_product_derivative": 0.0,
+          "owned-curriculum/1/pole_residues": 0.0,
+          "owned-curriculum/1/sensitivity_recursion": -0.007686084142394822
+        },
+        "censored_time_to_quality": 7
+      },
+      "1.0": {
+        "wins": 4,
+        "ties": 54,
+        "losses": 6,
+        "component_interval": [
+          -0.01816842060698612,
+          0.004186394583012087
+        ],
+        "component_effects": {
+          "legacy/annuity_sums": 0.0,
+          "legacy/bayes_net_posterior": 0.015293596126304303,
+          "legacy/bernstein_operator": 0.0,
+          "legacy/cayley_bezout_quotient": -0.08529411764705883,
+          "legacy/dimer_ladder": 0.0,
+          "legacy/erlang_recursion": -0.001141552511415525,
+          "legacy/mason_gain_formula": -0.030072733283742457,
+          "legacy/moment_cumulant_recursion": -0.008424272723919895,
+          "legacy/partition_function_moments": 0.0,
+          "legacy/principal_specialisation": 0.0,
+          "legacy/remainder_sequence": 0.0,
+          "legacy/wronskian": 0.029499626587005227,
+          "owned-curriculum/1/discrete_correlation": 0.0,
+          "owned-curriculum/1/log_product_derivative": 0.0,
+          "owned-curriculum/1/pole_residues": 0.0,
+          "owned-curriculum/1/sensitivity_recursion": -0.002451809266148123
+        },
+        "censored_time_to_quality": 6
+      }
+    },
+    "oracle-vs-decode_control": {
+      "0.1": {
+        "wins": 6,
+        "ties": 51,
+        "losses": 7,
+        "component_interval": [
+          -0.02214227937619661,
+          0.008941084957616646
+        ],
+        "component_effects": {
+          "legacy/annuity_sums": 0.0,
+          "legacy/bayes_net_posterior": 0.07808770374411786,
+          "legacy/bernstein_operator": 0.0,
+          "legacy/cayley_bezout_quotient": -0.08823529411764706,
+          "legacy/dimer_ladder": 0.0005952380952380953,
+          "legacy/erlang_recursion": -0.006964355244062157,
+          "legacy/mason_gain_formula": -0.059352012563021736,
+          "legacy/moment_cumulant_recursion": -0.007784067858362916,
+          "legacy/partition_function_moments": -0.009466575964250736,
+          "legacy/principal_specialisation": 0.0,
+          "legacy/remainder_sequence": 0.0,
+          "legacy/wronskian": 0.0,
+          "owned-curriculum/1/discrete_correlation": 0.0,
+          "owned-curriculum/1/log_product_derivative": 0.0,
+          "owned-curriculum/1/pole_residues": 0.0,
+          "owned-curriculum/1/sensitivity_recursion": -0.007686084142394822
+        },
+        "censored_time_to_quality": 7
+      },
+      "1.0": {
+        "wins": 4,
+        "ties": 54,
+        "losses": 6,
+        "component_interval": [
+          -0.01816842060698612,
+          0.004186394583012087
+        ],
+        "component_effects": {
+          "legacy/annuity_sums": 0.0,
+          "legacy/bayes_net_posterior": 0.015293596126304303,
+          "legacy/bernstein_operator": 0.0,
+          "legacy/cayley_bezout_quotient": -0.08529411764705883,
+          "legacy/dimer_ladder": 0.0,
+          "legacy/erlang_recursion": -0.001141552511415525,
+          "legacy/mason_gain_formula": -0.030072733283742457,
+          "legacy/moment_cumulant_recursion": -0.008424272723919895,
+          "legacy/partition_function_moments": 0.0,
+          "legacy/principal_specialisation": 0.0,
+          "legacy/remainder_sequence": 0.0,
+          "legacy/wronskian": 0.029499626587005227,
+          "owned-curriculum/1/discrete_correlation": 0.0,
+          "owned-curriculum/1/log_product_derivative": 0.0,
+          "owned-curriculum/1/pole_residues": 0.0,
+          "owned-curriculum/1/sensitivity_recursion": -0.002451809266148123
+        },
+        "censored_time_to_quality": 6
+      }
+    },
+    "decode_control-vs-policy": {
+      "0.1": {
+        "wins": 0,
+        "ties": 62,
+        "losses": 2,
+        "component_interval": [
+          -0.002216494733554287,
+          0.0
+        ],
+        "component_effects": {
+          "legacy/annuity_sums": 0.0,
+          "legacy/bayes_net_posterior": -0.0021994134897360706,
+          "legacy/bernstein_operator": 0.0,
+          "legacy/cayley_bezout_quotient": 0.0,
+          "legacy/dimer_ladder": 0.0,
+          "legacy/erlang_recursion": 0.0,
+          "legacy/mason_gain_formula": 0.0,
+          "legacy/moment_cumulant_recursion": 0.0,
+          "legacy/partition_function_moments": -0.010355029585798817,
+          "legacy/principal_specialisation": 0.0,
+          "legacy/remainder_sequence": 0.0,
+          "legacy/wronskian": 0.0,
+          "owned-curriculum/1/discrete_correlation": 0.0,
+          "owned-curriculum/1/log_product_derivative": 0.0,
+          "owned-curriculum/1/pole_residues": 0.0,
+          "owned-curriculum/1/sensitivity_recursion": 0.0
+        },
+        "censored_time_to_quality": 2
+      },
+      "1.0": {
+        "wins": 0,
+        "ties": 64,
+        "losses": 0,
+        "component_interval": [
+          0.0,
+          0.0
+        ],
+        "component_effects": {
+          "legacy/annuity_sums": 0.0,
+          "legacy/bayes_net_posterior": 0.0,
+          "legacy/bernstein_operator": 0.0,
+          "legacy/cayley_bezout_quotient": 0.0,
+          "legacy/dimer_ladder": 0.0,
+          "legacy/erlang_recursion": 0.0,
+          "legacy/mason_gain_formula": 0.0,
+          "legacy/moment_cumulant_recursion": 0.0,
+          "legacy/partition_function_moments": 0.0,
+          "legacy/principal_specialisation": 0.0,
+          "legacy/remainder_sequence": 0.0,
+          "legacy/wronskian": 0.0,
+          "owned-curriculum/1/discrete_correlation": 0.0,
+          "owned-curriculum/1/log_product_derivative": 0.0,
+          "owned-curriculum/1/pole_residues": 0.0,
+          "owned-curriculum/1/sensitivity_recursion": 0.0
+        },
+        "censored_time_to_quality": 0
+      }
+    },
+    "policy_traced-vs-policy": {
+      "0.1": {
+        "wins": 0,
+        "ties": 54,
+        "losses": 10,
+        "component_interval": [
+          -0.00951697247431219,
+          -0.000651633924201446
+        ],
+        "component_effects": {
+          "legacy/annuity_sums": 0.0,
+          "legacy/bayes_net_posterior": -0.0418968378458251,
+          "legacy/bernstein_operator": 0.0,
+          "legacy/cayley_bezout_quotient": -0.0020798668885191347,
+          "legacy/dimer_ladder": -0.0005952380952380953,
+          "legacy/erlang_recursion": -0.005,
+          "legacy/mason_gain_formula": -0.0011261261261261261,
+          "legacy/moment_cumulant_recursion": -0.002240717029449424,
+          "legacy/partition_function_moments": -0.010355029585798817,
+          "legacy/principal_specialisation": 0.0,
+          "legacy/remainder_sequence": 0.0,
+          "legacy/wronskian": -0.0005325948018747337,
+          "owned-curriculum/1/discrete_correlation": 0.0,
+          "owned-curriculum/1/log_product_derivative": 0.0,
+          "owned-curriculum/1/pole_residues": 0.0,
+          "owned-curriculum/1/sensitivity_recursion": -0.0012135922330097086
+        },
+        "censored_time_to_quality": 10
+      },
+      "1.0": {
+        "wins": 0,
+        "ties": 63,
+        "losses": 1,
+        "component_interval": [
+          -2.5215169445938673e-05,
+          0.0
+        ],
+        "component_effects": {
+          "legacy/annuity_sums": 0.0,
+          "legacy/bayes_net_posterior": 0.0,
+          "legacy/bernstein_operator": 0.0,
+          "legacy/cayley_bezout_quotient": 0.0,
+          "legacy/dimer_ladder": 0.0,
+          "legacy/erlang_recursion": 0.0,
+          "legacy/mason_gain_formula": 0.0,
+          "legacy/moment_cumulant_recursion": 0.0,
+          "legacy/partition_function_moments": 0.0,
+          "legacy/principal_specialisation": -0.00013448090371167293,
+          "legacy/remainder_sequence": 0.0,
+          "legacy/wronskian": 0.0,
+          "owned-curriculum/1/discrete_correlation": 0.0,
+          "owned-curriculum/1/log_product_derivative": 0.0,
+          "owned-curriculum/1/pole_residues": 0.0,
+          "owned-curriculum/1/sensitivity_recursion": 0.0
+        },
+        "censored_time_to_quality": 1
+      }
+    }
+  },
+  "summaries": {
+    "0.1": {
+      "teacher_better_than_policy": 5,
+      "oracle_better_than_policy": 5,
+      "policy_better_than_b2": 19,
+      "policy_worse_than_b2": 12,
+      "oracle_reached_teacher": 45,
+      "trace_status_counts": {
+        "observed": 49,
+        "witness_step/checked_child": 24,
+        "no_qualified_improving_witness": 14,
+        "witness_step/unknown_after_observed_proposal": 29,
+        "witness_step/unknown_source_log_tail": 9,
+        "witness_step/duplicate": 3,
+        "witness_step/proposed_not_attempted": 8,
+        "witness_step/witness_source_not_expanded": 11,
+        "witness_step/unknown_after_source_expansion": 1,
+        "no_decision_log": 1,
+        "witness_step/not_proposed_in_complete_trace": 4,
+        "witness_step/E_BUDGET_TIME": 1
+      },
+      "complete_trace_roots": 13
+    },
+    "1.0": {
+      "teacher_better_than_policy": 1,
+      "oracle_better_than_policy": 4,
+      "policy_better_than_b2": 11,
+      "policy_worse_than_b2": 8,
+      "oracle_reached_teacher": 50,
+      "trace_status_counts": {
+        "observed": 50,
+        "witness_step/checked_child": 29,
+        "no_qualified_improving_witness": 14,
+        "witness_step/unknown_after_observed_proposal": 38,
+        "witness_step/unknown_source_log_tail": 14,
+        "witness_step/duplicate": 3,
+        "witness_step/proposed_not_attempted": 2,
+        "witness_step/witness_source_not_expanded": 3,
+        "witness_step/unknown_after_source_expansion": 3
+      },
+      "complete_trace_roots": 2
+    }
+  },
+  "startup_diagnosis": {
+    "0.1": {
+      "states": {
+        "at_least_one_attempt_observed": 60,
+        "enumeration_did_not_finish": 3,
+        "no_worker_observation": 1
+      },
+      "examples": [
+        {
+          "case": "2c1f0689373341908247f7daf283cd2448678d328ef1026dd662ea6bb7cbdcd2",
+          "before": 1724,
+          "native_stop_seconds": 0.073513625,
+          "attempts": 0
+        },
+        {
+          "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+          "before": 6695,
+          "native_stop_seconds": 0.072969917,
+          "attempts": 0
+        },
+        {
+          "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+          "before": 2957,
+          "native_stop_seconds": 0.0742125,
+          "attempts": 0
+        }
+      ]
+    },
+    "1.0": {
+      "states": {
+        "at_least_one_attempt_observed": 64
+      },
+      "examples": []
+    }
+  },
+  "capacity_probe": {
+    "schema": "preference-capacity-probe/1",
+    "configuration": {
+      "schema": "preference-capacity-probe/1",
+      "panels": 16,
+      "max_pairs": 512,
+      "utility": "endpoint_leaves/root_leaves + 0.01*trace_steps",
+      "minimum_gap": 0.01,
+      "root_selection": "informative TRAIN component round robin, stable root ID",
+      "sources": [
+        "qualified_graph_path",
+        "b2",
+        "policy",
+        "oracle"
+      ],
+      "features": "existing conditional linear policy design; no new features",
+      "fit": "minimum-norm preference margins",
+      "margin": 1.0,
+      "rcond": 1e-06,
+      "evaluation_precision": "float32",
+      "quantization": 0.001,
+      "required_accuracy": 0.95,
+      "purpose": "TRAIN memorization and feature-capacity diagnostic only",
+      "validation_used": false,
+      "runtime_checkpoint_exported": false
+    },
+    "preparation_sha256": "44c0bb9d9dbe0b7d2b6d109d611911bf9cc091ba759a7abeb10aea2555ea90c8",
+    "timed_report_sha256": "0fa720c1ea78e52e657dc8cdf43484d9441f02449f818784cc734cd11ab8e233",
+    "source_sha256": "f207fb6228aa58e767923e16f057d0b5ee981a54debcb3d90652d19ff4755160",
+    "frozen_policy": "e1b7f8ebfa293f1c9244fe2720471036fd6b75d3cca07a13c128283c23cda89f",
+    "informative_available_roots": 34,
+    "informative_available_components": 14,
+    "panels": 16,
+    "components": 14,
+    "pairs": 25,
+    "unresolved_first_actions_excluded": 25,
+    "unsupported_frames": [],
+    "frozen_policy_pair_accuracy": 0.68,
+    "fitted_pair_accuracy": 1.0,
+    "passed_memorization_gate": true,
+    "fitting": {
+      "rank": 23,
+      "pairs": 25,
+      "exact_feature_aliases": 0,
+      "delta_l2": 1.7912283956619435,
+      "maximum_margin_residual": 0.33333343267440796,
+      "largest_singular_value": 73.1872491659947
+    },
+    "seconds": 0.13628550001885742,
+    "scope": "TRAIN observed-pair memorization only; no inner-component transfer or live-choice claim",
+    "runtime_model_updated": false,
+    "runtime_checkpoint_exported": false,
+    "frozen_test_access": false
+  },
+  "preference_pair_types": {
+    "different_operation": 20,
+    "same_operation_different_target": 5
+  },
+  "reported_failure_stages": {},
+  "no_worker_observations": {
+    "decode_control": 1,
+    "policy_traced": 1,
+    "oracle": 1,
+    "b2": 0,
+    "policy": 1
+  },
+  "maximum_observed_overrun_seconds": 0.0018314169486984555,
+  "module_tests": {
+    "on": {
+      "passed": 666,
+      "skipped": 0,
+      "log": {
+        "path": "local/round12-tests-final-on.log",
+        "sha256": "deed1cafd3a4c35d75eb7ed12e066359fa1e51c94c50b087749cf66a369fc9e9"
+      }
+    },
+    "off": {
+      "passed": 548,
+      "skipped": 118,
+      "log": {
+        "path": "local/round12-tests-final-off.log",
+        "sha256": "ed40c80a2d38bade869256797c4d2a0e36f1fc27e76247ad3d851dfeed35f6f8"
+      }
+    }
+  },
+  "runtime_model_updated": false,
+  "production_promoted": false,
+  "native_cpp_changed": false,
+  "fresh_native_builds_sanitizers_wheels": false,
+  "frozen_test_access": false,
+  "decisions": [
+    "retain selected floor-cost policy; global old-graph oracle ordering has no clear advantage",
+    "old graph improvements over input are not sufficient teacher targets; require improvement over the current checked policy",
+    "existing features pass the small observed-pair memorization gate; no evidence here requiring a larger encoder",
+    "proposal startup blocks some short-budget roots before any ranking decision; test incremental proposals separately",
+    "inner-TRAIN component transfer, three-seed candidate fitting and preserved-success timing gates remain open"
+  ],
+  "limitations": [
+    "TRAIN inputs were already eligible for past policy fitting; these are optimistic diagnostic observations",
+    "one policy seed and one timing block, no independent confirmation",
+    "oracle discovery/qualification are offline; hint decoding and all solver work are charged in timed requests",
+    "bounded logs are heavily censored; absence from an incomplete log is unknown",
+    "capacity fit is an unconstrained minimum-norm preference probe evaluated on its fitting pairs, not a deployed policy",
+    "pooled witnessed utility does not encode wall-time-specific feasibility; budget-conditioned supervision is still required",
+    "fixed-parent native package reused; moving-parent and fresh-wheel gates remain open"
+  ],
+  "receipt_source_sha256": "af14bc418c5866a06d54f1a67c2034339ce85509d8707a11fd3c4d34f46dc108"
+}

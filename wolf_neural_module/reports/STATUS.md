@@ -4,6 +4,17 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+The [round-twelve TRAIN screen](round12_train_headroom.json) completes 640 checked
+requests on 64 distinct inputs / 16 ancestry components. Most old graph endpoints
+are weaker than the current solver; oracle ordering has no clear global gain.
+Three complete short-budget traces exhaust enumeration before any action is
+attempted. A separate existing-feature capacity probe improves **17/25 to 25/25
+correct TRAIN preferences**, passing the small memorization gate without exporting
+a checkpoint. Next: incremental proposals and fresh baseline-relative preferences,
+then inner-TRAIN component transfer. See the [implementation decision](../docs/PERFORMANCE_ROUND_12.md).
+Tests pass **666 ON / 548 OFF**, with 118 optional OFF skips. No runtime model
+or public default changes.
+
 The [case analysis](neural_case_analysis_2026-10-25.json) separates the selected
 policy's repeatable large-expression wins from target-choice errors, stalled
 rational continuations and budget-dependent regressions. It validates 5,400
@@ -96,6 +107,10 @@ Horner, baseline and Mathematica diagnostics.
 | Round-eleven timed score | 1,800 replayed paths; decomposed versus compute-matched legacy: **33 / 137 / 130 at 0.1 s**, negative paired development interval; **38 / 166 / 96 at 1 s**, interval includes zero | Reject promotion; retain round-seven floor-cost reference. The sidecar's inference alone also reduces short-budget quality; optional score stays disabled |
 | Round-eleven qualification | **654 ON; 537 / 117 optional skips OFF**; 89 CTest ON / 74 OFF; ASan/UBSan and TSan each 475 assertions / 15 cases; nine unchanged default B2 traces | Native 0.3.3, safe parent-bound checkpoints and NumPy/MLX/native parity; frozen parent plus adapter, no moving-parent or fresh-wheel qualification |
 | Post-hoc case diagnosis | 100 roots / 5,400 validated historical artifacts; recipe, size, budget and repeat-consistency slices; eight detailed selected-path replays; four diagnostic unit tests | Useful factor/collect/Horner routes coexist with wrong-subtree choices and missed rational continuations. TRAIN tail domination is measured; no new model fit or causal/generalization claim |
+| Round-twelve headroom screen | 64 TRAIN roots / 16 components; 50 improving graph paths fully qualify; 640 returned paths replay | Only five old teachers beat the policy at 0.1 s, one at 1 s; no global oracle advantage. Retain current policy and collect relative improvements rather than stale targets |
+| Preference capacity gate | 16 TRAIN panels / 14 components / 25 observed preferences; existing conditional features fit 100% versus frozen policy 68% | Passed narrow memorization only; no checkpoint export, live improvement or inner-component transfer claim |
+| Proposal startup | Three complete 0.1-second traces exhaust enumeration with zero attempted actions; another reaches its first operation after 56 ms of enumeration | Incremental proposals are now the immediate runtime priority; ranking cannot repair pre-decision latency |
+| Round-twelve checks | **666 ON / 548 OFF**, 118 optional OFF skips; no reported verification/controller failures | Fixed qualified native runtime reused; no C++ edits or fresh sanitizer/wheel/moving-parent claim |
 
 The round-four isolated comparison counts IPC and independent admission time inside
 shared 0.1 / 1 second allowances, with resident checkpoint loading measured
@@ -120,10 +135,11 @@ the seed curriculum but leaves temporary-growth coverage thin. These paths are
 offline observations, not optimum certificates.
 
 Next: follow the [case-driven screening gates](../docs/NEURAL_CASE_ANALYSIS_2026-10-25.md).
-Diagnose analogous TRAIN target/continuation mistakes, establish checked runtime
-headroom, then test a narrow pairwise repair and component-disjoint inner-TRAIN
-transfer. Preserve saved TRAIN successes and measure both budgets before another
-native experiment. The [round-eleven scheduler follow-up](../docs/PERFORMANCE_ROUND_11.md)
+The [round-twelve screen](../docs/PERFORMANCE_ROUND_12.md) diagnoses TRAIN mistakes,
+conditional headroom and a passed small capacity fixture. Fix incremental proposal
+startup and build fresh checked relative preferences before component-disjoint
+inner-TRAIN transfer. Preserve saved TRAIN successes and measure both budgets.
+The [round-eleven scheduler follow-up](../docs/PERFORMANCE_ROUND_11.md)
 implemented same-witness heads but failed its timed gate; the audit's P3 remains
 open. The frozen-policy selected-action
 cost baseline also ran without a clear timed gain. Measured TRAIN detour queues and consumed-CPU scheduling have a
