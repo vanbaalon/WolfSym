@@ -78,9 +78,20 @@ Syntax (FacetIR Surface, amended 24 October 2026):
   `p := Pair(a := 3, b := 4)`, members `p::ratio`, `p::scaled(2)` (also `ratio(p)`, `scaled(p, 2)`), copies
   `p with (b := 5)`. Objects are immutable values; members are computed once, isolated like `@ uses`, and a
   copy keeps the cached members that read no changed field. `.` stays the dot product.
+- Modules: `mech := module("mech.ws")` runs another script once, in its own interpreter, and gives its names as
+  `mech::T(v)`; `import("mech.ws", T, E)` binds just those names. A module's other names never leak in, its
+  checks must pass, and an exported function carries the values it depends on (as `@ uses`). `export(T, E)` in
+  the module limits what it exports. Paths are relative to the importing file; circular imports are errors.
+  Separate runs in one process share nothing but symbols.
+- Dynamic scoping: `dynamicBlock(local(a := 7), body)` (Mathematica's `Block`, which the converter maps to it)
+  rebinds the global `a` while the body runs, so functions that read `a` when called see 7; `block(local(...))`
+  (`Module`) is lexical.
 - Blocks and state: `block(local(t := 0), do[k : 1..n](t := t + k), t)`, `while(c, body)`,
   `setPart(m, i, j, v)` (Mathematica's `m[[i, j]] = v`), `clear(x)`, `previousResult` (Mathematica's `%`).
 
 From Mathematica: `wolfsymb convert notebook.nb` (or `.m`, `.wl`) writes the script, reading the notebook as a
 file without evaluating it; untranslated statements (graphics, numerics, external packages) are kept as
-comments. `wolfsymb run --keep-going` continues past failing statements.
+comments. `wolfsymb run --keep-going` continues past failing statements. `wolfsymb convert --isolate` also gives each
+definition `@ uses(...)` (or `@ isolated`) where that keeps Mathematica's meaning: every name it reads, also
+through the functions it calls, is defined before it and not changed afterwards, and it does not use `Block`.
+The other definitions stay late-binding, with a comment saying why.

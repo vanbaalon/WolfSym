@@ -542,8 +542,9 @@ def compound(args):
     return C("block", *[conv(a) for a in args if a != S("Null")])
 
 
-def scoping(args):
-    """Module/Block/With[{a, b = v}, body] -> block(local(a, b := v), body)."""
+def scoping(args, head="block"):
+    """Module/With[{a, b = v}, body] -> block(local(a, b := v), body) (lexical); Block is dynamic
+    scoping and becomes dynamicBlock(local(...), body), which rebinds the globals while the body runs."""
     decls, body = args[0], args[1]
     locals_ = []
     for d in decls.get("args", []):
@@ -554,7 +555,7 @@ def scoping(args):
         else:
             raise Untranslatable("a local declaration")
     stmts = body["args"] if body.get("head") == "CompoundExpression" else [body]
-    return C("block", C("local", *locals_), *[conv(a) for a in stmts if a != S("Null")])
+    return C(head, C("local", *locals_), *[conv(a) for a in stmts if a != S("Null")])
 
 
 def function(args):
@@ -733,7 +734,7 @@ def message(args):
 
 _SPECIAL = {
     "Set": assignment, "SetDelayed": assignment, "CompoundExpression": compound,
-    "Module": scoping, "Block": scoping, "With": scoping, "Function": function,
+    "Module": scoping, "Block": lambda a: scoping(a, "dynamicBlock"), "With": scoping, "Function": function,
     "Table": lambda a: binder_form("table", a[0], a[1:]), "Sum": lambda a: binder_form("sum", a[0], a[1:]),
     # reciprocal trigonometric functions: Cot[x] -> 1/tan(x), ...
     **{h: (lambda f: lambda a: C("/", I_(1), C(f, conv(a[0]))))(f)
@@ -781,8 +782,8 @@ def convert_tree(t) -> str:
     return _core.facet_convert(json.dumps(tree), "object", "surface")
 
 
-def convert_notebook(path: str) -> str:
-    """A .nb notebook (read directly, see wolfsymb.notebook) as a script."""
+def convert_notebook(path: str, isolate: bool = False) -> str:
+    """A .nb notebook (read directly, see wolfsymb.notebook) as a script (isolate: see convert_text)."""
     from .notebook import notebook_cells
     cells = []
     for kind, text in notebook_cells(path):
@@ -790,12 +791,14 @@ def convert_notebook(path: str) -> str:
             cells.append(text)     # one cell, blank lines inside it included
         else:
             cells.append(f"(* {kind if kind in ('Title', 'Subtitle', 'Chapter', 'Section', 'Subsection', 'Subsubsection') else 'Text'}: {text} *)")
-    return _convert_cells(cells, path)
+    return _convert_cells(cells, path, isolate)
 
 
-def convert_text(text: str, source: str = "") -> str:
+def convert_text(text: str, source: str = "", isolate: bool = False) -> str:
     """InputForm program text (cells separated by blank lines; '(* ... *)' text cells become
-    narration) as a script."""
+    narration) as a script. With isolate, definitions declare what they read (@ uses(...) or
+    @ isolated) where that keeps the meaning: every name they read is defined before them and not
+    changed afterwards; the others stay late-binding with a comment saying why."""
     cells, pending = [], None
     for cell in re.split(r"\n\s*\n", text):
         if pending is not None:
@@ -810,10 +813,124 @@ def convert_text(text: str, source: str = "") -> str:
         cells.append(cell)
     if pending is not None:
         cells.append(pending)
-    return _convert_cells(cells, source)
+    return _convert_cells(cells, source, isolate)
 
 
-def _convert_cells(cells, source: str = "") -> str:
+def _isolate(lines):
+    """The --isolate pass over converted script lines (see convert_text)."""
+    from .script import _destructuring, _free_names
+    trees, events = [], {}            # events: name -> [(line, "set" | "clear")], nested statements too
+
+    def target(lhs):
+        if lhs.get("head") == "cond":
+            lhs = lhs["args"][0]
+        if lhs.get("atom") == "sym":
+            return lhs["value"]
+        if lhs.get("head") == "at":
+            return target(lhs["args"][0]) if lhs["args"] else None
+        return lhs.get("head")
+
+    def record(t, i, top=True):
+        """Assignments and clears; inside another statement (a block, loop or function body) they
+        may or may not run, so they are 'nested' events: undecidable statically."""
+        if not isinstance(t, dict) or "head" not in t:
+            return
+        h, a = t["head"], t["args"]
+        if h == "local":
+            return                  # block/dynamicBlock declarations: no global changes afterwards
+        kind = "set" if top else "nested"
+        if h == ":=" and a:
+            n = target(a[0])
+            if n:
+                events.setdefault(n, []).append((i, kind))
+            for x in a[1:]:
+                record(x, i, False)
+            return
+        if h in ("setCase", "setPart") and a:
+            n = target(a[0])
+            if n:
+                events.setdefault(n, []).append((i, kind))
+        elif h == "clear":
+            for x in a:
+                if x.get("atom") == "sym":
+                    events.setdefault(x["value"], []).append((i, "clear" if top else "nested"))
+        for x in a:
+            record(x, i, False)
+
+    for i, line in enumerate(lines):
+        tree = None
+        if line.strip() and not line.startswith(("#", '"')):
+            names, _ = _destructuring(line)
+            if names:
+                for n in names:
+                    events.setdefault(n, []).append((i, "set"))
+            else:
+                try:
+                    tree = json.loads(_core.facet_convert(line, "surface", "object"))
+                except Exception:  # noqa: BLE001 - such a line is left as it is
+                    tree = None
+                record(tree, i)
+        trees.append(tree)
+
+    def bound_before(n, i):
+        """n holds a value or definition when line i runs: its last event before i is an assignment."""
+        before = [k for j, k in events.get(n, ()) if j < i]
+        return bool(before) and before[-1] == "set"
+
+    def definition(tree, i):
+        """(name, names read that are bound then, dynamic) of a function definition line, else None."""
+        if tree is None or tree.get("head") != ":=" or tree.get("attrs"):
+            return None
+        lhs, rhs = tree["args"]
+        guard = None
+        if lhs.get("head") == "cond":
+            lhs, guard = lhs["args"]
+        if "head" not in lhs or lhs["head"] == "at":
+            return None                      # a value, not a function definition
+        name = lhs["head"]
+        params = _free_names(lhs, set()) - {name}
+        reads = (_free_names(rhs, params) | (_free_names(guard, params) if guard else set())) - {name}
+        return name, reads, '"dynamicBlock"' in json.dumps(rhs)
+
+    defs = [definition(t, i) for i, t in enumerate(trees)]
+    reads_of = {}
+    for d in defs:
+        if d is not None:
+            reads_of.setdefault(d[0], set()).update(d[1])
+
+    def closure(names):
+        """The names read through the functions among them too (a snapshot freezes those as well)."""
+        seen, stack = set(), list(names)
+        while stack:
+            n = stack.pop()
+            if n not in seen:
+                seen.add(n)
+                stack.extend(reads_of.get(n, ()))
+        return seen
+
+    out = []
+    for i, (line, d) in enumerate(zip(lines, defs)):
+        if d is None:
+            out.append(line)
+            continue
+        name, reads, dynamic = d
+        if dynamic:
+            out.append(f"{line}  # late-binding: dynamic scoping (Block) needs the functions it calls to read globals")
+            continue
+        late = sorted(n for n in closure(reads) - {name} if any(j > i for j, _ in events.get(n, ())))
+        if late:
+            out.append(f"{line}  # late-binding: {', '.join(late)} defined or changed later")
+            continue
+        unsure = sorted(n for n in closure(reads) - {name} if any(k == "nested" for _, k in events.get(n, ())))
+        if unsure:
+            out.append(f"{line}  # late-binding: {', '.join(unsure)} assigned inside other statements")
+            continue
+        imports = sorted(n for n in reads if bound_before(n, i))
+        out.append(f"{line} @ uses({', '.join(imports)})" if imports else f"{line} @ isolated")
+    return out
+
+
+def _convert_cells(cells, source: str = "", isolate: bool = False) -> str:
     lines = [f"# Converted from {source} by wolfsymb.convert (Mathematica InputForm -> .ws)." if source else
              "# Converted by wolfsymb.convert (Mathematica InputForm -> .ws)."]
     for cell in cells:
@@ -842,6 +959,8 @@ def _convert_cells(cells, source: str = "") -> str:
                 continue
             if out:
                 lines.append(out)
+    if isolate:
+        lines = _isolate(lines)
     return "\n".join(lines) + "\n"
 
 
@@ -895,13 +1014,15 @@ def _one_line(s, limit=160):
 
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    isolate = "--isolate" in argv
+    argv = [a for a in argv if a != "--isolate"]
     if not argv:
-        print("usage: wolfsymb convert file.m [> file.ws]", file=sys.stderr)
+        print("usage: wolfsymb convert [--isolate] file.m [> file.ws]", file=sys.stderr)
         return 2
     for path in argv:
         if path.endswith(".nb"):
-            sys.stdout.write(convert_notebook(path))
+            sys.stdout.write(convert_notebook(path, isolate))
             continue
         with open(path, encoding="utf-8") as fh:
-            sys.stdout.write(convert_text(fh.read(), path))
+            sys.stdout.write(convert_text(fh.read(), path, isolate))
     return 0

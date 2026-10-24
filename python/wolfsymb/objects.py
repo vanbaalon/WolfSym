@@ -451,6 +451,14 @@ def sp_member(it, args, env, attrs):
         if vals is None:
             return BoundMethod(obj, mem.name) if mem.is_method else obj.member(mem.name)
         return obj.member(mem.name, vals)
+    from .modules import Module
+    if isinstance(obj, Module):                     # mech::T(v): a name exported by a module
+        v = obj.get(name)
+        if vals is None:
+            return v
+        if isinstance(v, ScriptClass):
+            return construct(it, v, m["args"], env)
+        return it.apply(v, vals, name)
     if name.startswith("_") or obj is None or isinstance(obj, (Expr, str, list, int)):
         raise _error(f"{_text(obj)[:40]} has no member {name}")
     try:
@@ -505,6 +513,9 @@ def fields_of(obj):
 
 
 def members_of(c):
+    from .modules import Module
+    if isinstance(c, Module):
+        return [api.symbol(n) for n in sorted(c.names)]
     cls = c.cls if isinstance(c, ScriptObject) else c
     if not isinstance(cls, ScriptClass):
         raise _error("members needs a class or an object")

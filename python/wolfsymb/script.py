@@ -36,7 +36,7 @@ import json
 import sys
 import time
 
-from . import _core, api, calculus, geometry, objects, tensor, trig
+from . import _core, api, calculus, geometry, modules, objects, tensor, trig
 from ._core import Expr, FunctionHead
 from .algebra import Algebra, NCElement, anticommutator, commutator
 from .calculus import Equation, is_zero, simplify_full
@@ -475,6 +475,7 @@ class Interpreter:
         self.report = []          # (kind, payload) for the markdown report
         self.generation = 0       # bumped on every global binding (invalidates memoised calls)
         self.name, self.lineno = "<script>", 0
+        self.failed_names = {}    # name -> line of its failed assignment (keep_going)
 
     def emit(self, text: str = ""):
         print(text, file=self.out)
@@ -554,6 +555,12 @@ class Interpreter:
                 msg = str(ex) if isinstance(ex, ScriptError) else f"{type(ex).__name__}: {ex}"
                 if self.keep_going:
                     self.errors.append((lineno, msg))
+                    lhs = tree.get("args", [{}])[0] if isinstance(tree, dict) and tree.get("head") == ":=" else {}
+                    if lhs.get("head") == "cond":
+                        lhs = lhs["args"][0]
+                    target = lhs.get("value") if lhs.get("atom") == "sym" else lhs.get("head")
+                    for n in (names or ([target] if target else [])):
+                        self.failed_names[n] = lineno       # its statement failed: n stays unbound
                     self.emit(f"  ! {name}:{lineno}: {msg.splitlines()[0]}")
                     continue
                 raise ScriptError(f"{name}:{lineno}: {msg}\n  in: {stmt}") from None
@@ -724,6 +731,11 @@ class Interpreter:
         memo, captured = {}, []
         for n in names:
             if not (_bound(outer, n) or n in self.env):
+                if n in self.failed_names and not self.strict:
+                    # a cascade, not a typo: the statement that should have bound n failed
+                    self.warn(f"{name} uses {n}, whose statement failed (line {self.failed_names[n]}); "
+                              f"inside {name} it is the symbol {n}")
+                    continue
                 raise ScriptError(f"{name} uses {n}, which is not defined (a symbol needs no import)")
             dict.__setitem__(home, n, self.snapshot(self.lookup(n, outer), memo, captured, n))
         params = _free_names(lhs, set())
@@ -1846,6 +1858,44 @@ def _sp_block(it, args, env, attrs):
     return out
 
 
+_UNBOUND = object()
+
+
+def _sp_dynamic_block(it, args, env, attrs):
+    """dynamicBlock(local(x := v, y), body...): Mathematica's Block. While the body runs the globals
+    x and y have the given values (y none: the symbol), so functions that read x when called see v;
+    the old bindings come back afterwards, also after an error. The values are evaluated first."""
+    if not args or args[0].get("head") != "local":
+        raise ScriptError("dynamicBlock(local(x := v, ...), body)")
+    news = []
+    for d in args[0]["args"]:
+        if d.get("atom") == "sym":
+            news.append((d["value"], _UNBOUND))
+        elif d.get("head") == ":=" and d["args"][0].get("atom") == "sym":
+            news.append((d["args"][0]["value"], it.eval(d["args"][1], env)))
+        else:
+            raise ScriptError("dynamicBlock: local takes names and name := value")
+    saved = {n: it.env.get(n, _UNBOUND) for n, _ in news}
+    try:
+        for n, v in news:
+            if v is _UNBOUND:
+                it.env.pop(n, None)
+            else:
+                it.env[n] = v
+        it.generation += 1                   # memoised calls must see the new bindings
+        out = None
+        for a in args[1:]:
+            out = it.eval(a, env)
+        return out
+    finally:
+        for n, v in saved.items():
+            if v is _UNBOUND:
+                it.env.pop(n, None)
+            else:
+                it.env[n] = v
+        it.generation += 1
+
+
 def _sp_local(it, args, env, attrs):
     """local(a, b := 1): names local to the enclosing block."""
     if not isinstance(env, Scope):
@@ -2536,6 +2586,11 @@ SPECIAL["class"] = objects.sp_class
 SPECIAL["::"] = objects.sp_member
 SPECIAL["with"] = objects.sp_with
 SPECIAL["load"] = lambda it, args, env, attrs: objects.load(it, it.eval(args[0], env))
+# modules (scoping plan S4)
+SPECIAL["dynamicBlock"] = _sp_dynamic_block
+SPECIAL["module"] = modules.sp_module
+SPECIAL["import"] = modules.sp_import
+SPECIAL["export"] = modules.sp_export
 
 
 def _delete_cases(xs, p):
