@@ -1,0 +1,226 @@
+{
+  "schema": "neural-concept-diagnostics/1",
+  "date": "2026-10-24",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "baaf814fe54974090a1fa660c2dc3b38f437bfad6f22ad8e982fbdefd1870a78",
+    "binary_sha256": "80c84ef9ec95331e7607d40a666051524f6782c09560e721b1eedb218fb04cda"
+  },
+  "encoder": "invariant-dag/1",
+  "model": "ns-s-engineering/1",
+  "dataset_id": "9bbe549ab1ff36f4b77e233e545206462c9f479a91f9f63eeda964c1fa1f7419",
+  "source_sha256": {
+    "scripts/concept_diagnostics.py": "e75aa110c53a4c639497e1a042c3135e57e354a9dc7447216615bfd0e34bcd8f",
+    "src/wolfsymb_neural/learning/features.py": "e776c92c164303bcd410761d28152c4ae457d291e32f684655d378fb40d77d8e",
+    "src/wolfsymb_neural/learning/model.py": "92e590c017e24fe16eed079a46c4e1d8a82c79ac5d89ae5efa34b5bac5f4e584"
+  },
+  "probes": [
+    {
+      "name": "coefficient_values",
+      "examples": [
+        {
+          "written": "4*x^2+12*x*y+9*y^2",
+          "input_digest": "6b45e2ebbe831ed0ee3f555680f84da8bb3b3689946f05d9509042897f2050df",
+          "leaves_before": 15,
+          "factor_result": "(2 * x + 3 * y)^2",
+          "leaves_after_factor": 9,
+          "check": {
+            "accepted": true,
+            "kernel_verdict": "true",
+            "trust": "exact",
+            "independent": "passed",
+            "samples": 8,
+            "reason": null,
+            "checker_version": "fraction-sampling/1"
+          }
+        },
+        {
+          "written": "5*x^2+12*x*y+9*y^2",
+          "input_digest": "19dea0faf63db8560c8feccdd189a1b4e046b396610238473b80c4a9d7b8e184",
+          "leaves_before": 15,
+          "factor_result": "5 * x^2 + 12 * x * y + 9 * y^2",
+          "leaves_after_factor": 15,
+          "check": {
+            "accepted": true,
+            "kernel_verdict": "true",
+            "trust": "exact",
+            "independent": "identity",
+            "samples": 0,
+            "reason": null,
+            "checker_version": "fraction-sampling/1"
+          }
+        }
+      ],
+      "witness": {
+        "x": 1,
+        "y": 0
+      },
+      "witness_values": [
+        "4",
+        "5"
+      ],
+      "all_network_inputs_identical": true,
+      "differing_input_arrays": [],
+      "predictions": [
+        {
+          "model": "random_seed_0",
+          "checkpoint_id": null,
+          "root_factor_policy_difference": 0.0,
+          "value_max_difference": 0.0,
+          "cost_max_difference": 0.0
+        },
+        {
+          "model": "trained_seed_0",
+          "checkpoint_id": "eadbe51a55d78d6033771ae21aba6be95f6a5965dad80d092bee9f3f47a0c216",
+          "root_factor_policy_difference": 0.0,
+          "value_max_difference": 0.0,
+          "cost_max_difference": 0.0
+        },
+        {
+          "model": "trained_seed_1",
+          "checkpoint_id": "0e98a2cba9d0c23fc9832da9d2ed5547ea0c3b6c0b3685a79d6829ca86a0fd5b",
+          "root_factor_policy_difference": 0.0,
+          "value_max_difference": 0.0,
+          "cost_max_difference": 0.0
+        },
+        {
+          "model": "trained_seed_2",
+          "checkpoint_id": "46c9676906d64411957ddc0b99e55bbe7b359d1ec7be034021d47a867d57c0d3",
+          "root_factor_policy_difference": 0.0,
+          "value_max_difference": 0.0,
+          "cost_max_difference": 0.0
+        }
+      ],
+      "score_quantization": 0.001
+    },
+    {
+      "name": "variable_incidence",
+      "examples": [
+        {
+          "written": "a*d+a*e+a*f+b*d+b*e+b*f+c*d+c*e+c*f",
+          "input_digest": "8d34247725727c2b90e56ba9012717d11f2647f0da329b366ab2e507e9a5df78",
+          "leaves_before": 28,
+          "factor_result": "(a + b + c) * (d + e + f)",
+          "leaves_after_factor": 9,
+          "check": {
+            "accepted": true,
+            "kernel_verdict": "true",
+            "trust": "exact",
+            "independent": "passed",
+            "samples": 8,
+            "reason": null,
+            "checker_version": "fraction-sampling/1"
+          }
+        },
+        {
+          "written": "a*b+b*c+c*a+d*e+e*f+f*d+a*d+b*e+c*f",
+          "input_digest": "ff54b5d22e50494c345eb9da0410224657f9f4998cdeca2b929cb25a1b0de74c",
+          "leaves_before": 28,
+          "factor_result": "a * b + a * c + a * d + b * c + b * e + c * f + d * e + d * f + e * f",
+          "leaves_after_factor": 28,
+          "check": {
+            "accepted": true,
+            "kernel_verdict": "true",
+            "trust": "exact",
+            "independent": "identity",
+            "samples": 0,
+            "reason": null,
+            "checker_version": "fraction-sampling/1"
+          }
+        }
+      ],
+      "witness": {
+        "a": 1,
+        "b": 1,
+        "c": 0,
+        "d": 0,
+        "e": 0,
+        "f": 0
+      },
+      "witness_values": [
+        "0",
+        "1"
+      ],
+      "all_network_inputs_identical": false,
+      "differing_input_arrays": [
+        "node",
+        "adj",
+        "level"
+      ],
+      "predictions": [
+        {
+          "model": "random_seed_0",
+          "checkpoint_id": null,
+          "root_factor_policy_difference": 8.344650268554688e-07,
+          "value_max_difference": 1.3113021850585938e-06,
+          "cost_max_difference": 1.0728836059570312e-06
+        },
+        {
+          "model": "trained_seed_0",
+          "checkpoint_id": "eadbe51a55d78d6033771ae21aba6be95f6a5965dad80d092bee9f3f47a0c216",
+          "root_factor_policy_difference": 2.384185791015625e-07,
+          "value_max_difference": 1.9073486328125e-06,
+          "cost_max_difference": 9.5367431640625e-07
+        },
+        {
+          "model": "trained_seed_1",
+          "checkpoint_id": "0e98a2cba9d0c23fc9832da9d2ed5547ea0c3b6c0b3685a79d6829ca86a0fd5b",
+          "root_factor_policy_difference": 4.76837158203125e-07,
+          "value_max_difference": 1.5497207641601562e-06,
+          "cost_max_difference": 9.5367431640625e-07
+        },
+        {
+          "model": "trained_seed_2",
+          "checkpoint_id": "46c9676906d64411957ddc0b99e55bbe7b359d1ec7be034021d47a867d57c0d3",
+          "root_factor_policy_difference": 1.1920928955078125e-07,
+          "value_max_difference": 1.9073486328125e-06,
+          "cost_max_difference": 1.9073486328125e-06
+        }
+      ],
+      "score_quantization": 0.001
+    }
+  ],
+  "supervision": {
+    "train": {
+      "decisions": 824,
+      "uniform_target_gap_below_1e_6": 3,
+      "near_uniform_gap_below_0_01": 231,
+      "mean_target_entropy": 1.3178309202194214,
+      "mean_uniform_minus_target_entropy": 0.2910654544830322,
+      "median_uniform_minus_target_entropy": 0.2267574667930603
+    },
+    "validation": {
+      "decisions": 460,
+      "uniform_target_gap_below_1e_6": 3,
+      "near_uniform_gap_below_0_01": 192,
+      "mean_target_entropy": 1.373024344444275,
+      "mean_uniform_minus_target_entropy": 0.2364136278629303,
+      "median_uniform_minus_target_entropy": 0.1094430685043335
+    },
+    "training_uphill_decisions": 22,
+    "recorded_feature_budget": {
+      "seconds": 2,
+      "max_states": 64,
+      "max_actions": 2048,
+      "max_depth": 16,
+      "max_candidates": 32,
+      "max_nodes": 400000,
+      "max_terms": 20000,
+      "max_coefficient_bits": 131072,
+      "max_power": 256,
+      "growth_factor": 4.0,
+      "catalogue": "v2",
+      "max_subsets": 32
+    }
+  },
+  "dense_max_pool_float32_intermediate": {
+    "batch": 8,
+    "nodes": 512,
+    "width": 64,
+    "bytes_per_depth_level": 536870912,
+    "kind": "tensor-shape estimate, not a peak-memory measurement"
+  },
+  "training_admitted": false,
+  "frozen_test_shards_opened": false,
+  "interpretation": "Coefficient pair has identical features; regular incidence graphs remain indistinguishable up to roundoff in the tested networks. These are diagnostic counterexamples, not a new corpus or neural-benefit test."
+}

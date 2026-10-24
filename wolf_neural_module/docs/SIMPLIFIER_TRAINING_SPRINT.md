@@ -5,6 +5,242 @@ antiderivatives as a future task, through explicit goals, domain conditions,
 designated-variable features and replayable traces. Do not add integration
 rules or train on notebook expressions in this campaign.
 
+## 24 October revision: informative representations and a cheap learned scheduler
+
+Prioritize this experiment sequence over collecting more examples for the
+unchanged encoder. Retain ns-s and its completed runs as controls. These are
+research alternatives; NS-2 scope, exact-operation trust, explicit model selection
+and promotion gates remain in force. The dated schedule below is a work plan,
+not a background job.
+
+### Findings that motivate the change
+
+The [reproducible diagnostic](../scripts/concept_diagnostics.py) and
+[receipt](../reports/concept_diagnostics.json) expose two representation limits:
+
+1. **Coefficient values are lost.** `4*x^2+12*x*y+9*y^2` and
+   `5*x^2+12*x*y+9*y^2` produce identical network inputs, including adjacency
+   and action features. The first factors to `(2*x+3*y)^2`, reducing LeafCount
+   from 15 to nine; factoring the second leaves 15. All three trained models
+   and an untrained model give identical policy/value outputs. Positive integer
+   coefficients currently carry sign and bit lengths, not their exact values.
+   More examples cannot resolve identical inputs with different desired decisions.
+2. **Variable incidence is insufficiently represented.** The nine-term expanded
+   product `(a+b+c)*(d+e+f)` and the quadratic formed by two triangles plus three
+   matching edges both have six variables of degree three. Factoring reduces the
+   first from 28 leaves to nine and leaves the second at 28. The DAGs differ,
+   but bottom-up anonymous aggregation and structure-free global attention give
+   effectively identical root predictions (policy differences below `1e-6`).
+   A plain anonymous message-passing network can still fail on regular graphs;
+   merely adding parent edges or attention heads is not a sufficient remedy.
+
+These probes are diagnostic fixtures, not newly admitted training or evaluation
+corpora. Both contain distinct functions, with independent separating witnesses;
+their contrast is not an equality edge. Each actual factor transformation is
+checked exactly and independently.
+
+Other measured constraints support a smaller, better-informed design:
+
+- **231/824 training decisions** have target-entropy gap from uniform below
+  0.01 nat; only **22/824** train decisions begin an uphill expert move. Near-ties
+  are useful controls but weak policy-ranking supervision.
+- Counterfactuals usually stop after one action, whereas expert actions receive
+  their recorded continuation. Their best-known costs are valid feasible bounds,
+  but unequal search effort can bias preferences toward the demonstrated path.
+- The training features encode a fixed two-second / 2,048-action budget, while
+  the current teacher uses ten seconds / 20,000 actions and evaluation requests
+  0.1 or one second. These constant training features do not establish learned
+  budget conditioning.
+- Stage A expresses an `8*512*512*64` float32 max-pool intermediate: **512 MiB per
+  depth level if materialized**. This is a tensor-shape estimate, not a measured
+  allocation; fusion may avoid materializing it. Recorded training peaks reached
+  **16.6 GiB** for about 1.8 MiB of weights. The model repeatedly computes dense
+  whole-DAG aggregates at every depth; this is an algorithmic cost, not evidence
+  that the mathematical task requires a large network.
+- The [latest comparison](../reports/search_seed_neural_pilot.json) has no positive
+  interval over B2. A call returned 5.75 seconds beyond its allowance. Better
+  predictions alone cannot make that a strict wall-time comparison.
+
+### Proposed architecture: arithmetic features plus relational local control
+
+First build a small linear or 32–64-unit MLP action scorer from cheap structural
+features, then a sparse relational model only if it adds value. Target fewer than
+50k parameters for the small scorer; this is an experimental size target, not a
+claim that it is sufficient. Use the same native session for guided search and
+B2. Do not add a third search implementation or a Python callback per candidate.
+
+**Numbers:** retain exact numerator/denominator values in source records. Test
+bounded signed digit/limb encodings, lengths, and cheap residues/divisibility
+features. Mark unsupported large encodings explicitly rather than silently
+truncating an expression. Fixed modular fingerprints are not collision-free and
+are never equality evidence. A neural prediction does not perform arithmetic
+on behalf of the kernel.
+
+**Relations:** preserve operator/argument roles, shared variable identity and
+term–variable incidence without symbol-name embeddings. Add subset-to-complement
+overlap, syntactic denominator sharing and coefficient-content features. Start
+with cheap co-occurrence statistics; for the six-variable probe, triangle counts
+are zero versus two. Then ablate a small variable-pair channel that composes
+relations through a third variable, rather than just pooling pair tokens. With
+at most eight variables, a `V*V` channel is small even when the expression is
+large. It is not a complete graph invariant or a factorization oracle. This
+direction is motivated by [higher-order graph networks](https://proceedings.neurips.cc/paper/2019/hash/bb04af0f7ecaee4aae62035497da1387-Abstract.html),
+not a claim that their general expressiveness theorem automatically applies to
+our arithmetic model.
+
+**Efficiency:** use sparse edge reductions and compute only the nodes at the
+current topological level. Cache goal-independent local subtree embeddings by
+owning expression/context, encoder version and checkpoint identity; include
+domain identity when features depend on it. Recompute every affected ancestor
+when replacement changes all equal occurrences. Keep root/global summaries
+separate from cached subtree vectors. Score candidates in batches using local
+context and the small relation channel, without dense attention over every node.
+All online features must be cheaper than the operations they schedule: no hidden
+factorization, canonical rational normalization or expensive polynomial conversion.
+
+**Decision:** learn an improvement relative to the fixed B2 ordering and a
+separate censored operation-cost estimate. Let a controller use actual remaining
+time to decide when to consult the model and which action to try. It may abstain
+on no-choice, near-tie or unsupported states. Keep structural benefit and resource
+conditioning separate until multi-budget labels exist. This is a hypothesis to
+test, not an optimal scheduling formula or a guarantee to beat full-budget B2.
+
+Hyperbolic embeddings are a lower-priority controlled experiment.
+[Poincaré embeddings](https://proceedings.neurips.cc/paper/2017/hash/59dfa2df42d9e3d41f5b02bfc32229dd-Abstract.html)
+are designed for latent hierarchies; our immediate failures concern missing
+coefficient information and variable relations in a shared DAG. A change of
+metric cannot recover discarded input values. Test curvature only after those
+features work, holding data, parameter budget and training effort fixed.
+
+### A second conceptual bet: choose short algebra strategies
+
+Test whether the task can be reduced to selecting a short checked recipe before
+scoring thousands of primitive moves. Start with eight to twelve fixed recipes,
+such as cancellation, common-denominator then factored parts, selected-term merge
+then numerator factoring, collection in a chosen variable, or bounded partial
+fractions. Mine additional two-to-four-step sketches from TRAIN trajectories
+only. Instantiate arguments from registered typed operations; execute and check
+every primitive step. No generated executable rules are introduced.
+
+The network chooses a region and recipe; native code handles its bounded local
+execution. This is an algorithm-portfolio hypothesis, analogous to
+[SATzilla](https://arxiv.org/abs/1111.2249), rather than an assertion that a small
+recipe set covers rational simplification. First measure an explicitly offline
+oracle's headroom: if even the best recipe on each case cannot improve B2, do not
+train a selector for that portfolio. An oracle that tried all recipes is not a
+deployable speed result.
+
+Compare native B2, a deterministic recipe controller, and a learned controller
+with the identical recipes. Credit a recipe improvement to the action library
+unless learning improves the matched deterministic controller. Charge primitive
+algebra calls, elapsed time and action depth for every internal step; a long
+recipe must not receive a one-action allowance. Preserve temporary growth and
+expand recipes back into ordinary replay traces. This is a separate action-space
+experiment from the fixed-catalogue neural-versus-B2 ablation.
+
+### Training and inexpensive automatic data
+
+Keep the existing soft-CE objective as a control. Test pairwise preferences and
+advantage targets on informative competing actions, with equal continuation
+budgets for sampled siblings. Preserve normalized terminal cost and action
+penalty as the NS-2 control; separately test predicting terminal LeafCount benefit
+without charging every action the same artificial work cost, with real execution
+cost handled by the scheduler. Record exploration coverage and feasible endpoints;
+an unsearched sibling is unknown, not mathematically worse. Uniform targets can
+be downweighted for policy learning while retaining their cost observations.
+
+A separate low-cost pretraining experiment can use the checked graph before
+asking which path is best. Learn **two representations**: one semantic head
+encouraged to agree across checked equivalent forms, and one form head retaining
+syntax, LeafCount and action context. The policy must see the form head; collapsing
+equivalent expressions into one policy vector would discard the very differences
+search needs. Train the semantic head contrastively on train-only, condition-
+compatible equality edges, with nearby coefficient/structure perturbations as
+negatives only when an exact independent witness separates them. This requires
+no shortest-path labels. Compare supervised-only training with the added auxiliary
+loss at equal compute; a lower contrastive loss is not a search improvement.
+Neither learned head determines expression identity or certifies equality.
+
+| Data source | Small first experiment | What it teaches |
+|---|---|---|
+| Existing stored states/attempts | Re-encode and relabel the current train partition; replay once into the existing content-addressed store where only digests were saved | Fix the representation/loss without purchasing more algebra calls |
+| Original contrast constructors | 200 small train-only seeds: factorable/non-factorable same-bit coefficients, different variable-sharing patterns, distractor term subsets and numerator/denominator competitions | Distinguish decisions current features collapse; contrast inputs need not be equivalent |
+| Bounded transformation graphs | 64 states per small seed, with matched sibling budgets and graph-derived labels; bounded B4 on an explicitly small catalogue when affordable | Both shrinking and growing moves, equal treatment of competing continuations, transposition reuse |
+| Student-visited train states | Approximately 30% of the next teacher-compute budget, retaining the base mixture and unresolved cases | Repair actual policy failures and state-distribution shift |
+| Verified reverse constructions | A separately tagged inverse-scramble control on the same eligible seeds | Cheap known paths and a check on generator shortcuts, not the main evidence of generalization |
+
+Generate these mechanisms ourselves; do not copy book/notebook expressions or
+use validation failures to manufacture training seeds. Keep all contexts,
+subexpressions, variants and descendants in the same ancestry partition. Do not
+count a coefficient change or a correlated graph state as an independent family.
+Review throughput and decision quality on the 200-seed pilot before scaling;
+no examples-per-second claim is assumed. Preserve coefficient-size and expression-
+size holdouts as well as construction ancestry. References and global optima
+are not required: checked feasible continuations are useful supervision.
+Use the existing garden store and derived dataset views. Store constructor
+parameters and new checked blobs once, rather than creating another parallel
+corpus builder or duplicating old collections. Historical exports stay immutable.
+
+This combines local region/action selection, as explored in
+[NeuRewriter](https://proceedings.neurips.cc/paper/2019/hash/131f383b434fdf48079bff1e44e2d9a5-Abstract.html),
+with planning-generated supervision and iterative student-state collection,
+as in [Expert Iteration](https://arxiv.org/abs/1705.08439) and
+[DAgger](https://proceedings.mlr.press/v15/ross11a.html). Their results do not
+establish effectiveness on WolfSymb. Use their ideas, not an unreviewed external
+dataset or implementation. Backward problem construction is also a useful idea
+from [symbolic-mathematics generation](https://arxiv.org/abs/1912.01412); retain
+primitive and designated-variable provenance for later antiderivative work,
+while current training remains rational simplification.
+
+An equality-saturation branch is optional after the cheaper controls. Test
+bounded local ring-identity pockets, with exact checks and condition-bearing
+classes, against the existing transposition graph. [egg](https://arxiv.org/abs/2004.03082)
+shows how to retain alternative equivalent forms, but does not make factoring
+free or remove our domain checks. Do not union `x/x` with one without its recorded
+nonzero condition. Full saturation or replacing the search engine is not the
+first implementation step.
+
+### Experiment order and decisions
+
+| Target | Experiment | Required evidence / pivot |
+|---|---|---|
+| 24 October | Reproduce information-loss and label diagnostics | Done in the receipt above; keep these fixtures as future representation tests |
+| 26 October | Coefficient/relational features; linear/MLP control; deadline harness | Distinguish the probes, preserve renaming/candidate correspondence and commutative symmetry; measure full feature cost |
+| 27–28 October | Native cheap scorer, recipe-oracle headroom and sparse/pair-channel ablations | Same data and labels across architecture comparisons; matched deterministic recipes as a control; target total feature/inference overhead below 5% per request, with p95 single-decision scoring below 1 ms as a measured target |
+| 29–30 October | Matched sibling continuation labels and the 200-seed automatic pilot | Hold features/model fixed for loss comparisons; more useful margins and uphill decisions per CPU hour, with all checks and censoring retained |
+| 2–6 November | Freeze the candidate configuration and run broader validation | Seeds 0/1/2, 0.1/1/10-second profiles, native B2, identical action catalogues, full wall accounting and paired ancestry-clustered intervals; frozen test remains closed |
+
+Vary representation, architecture and objective in separate comparisons. Re-run
+the old model control on the same partitions rather than attributing every change
+to network geometry. Keep parameter counts, sample/update counts, compute time,
+memory and teacher effort in the report. A factorability-probe success is not a
+search-quality gain. Existing three-component validation is adequate for a pilot,
+not broad generalization; reserve additional independent mechanisms before a
+headline experiment and train fresh controls for any new split.
+
+Run wall control in parallel with model work. A predictor cannot impose a hard
+deadline on a non-interruptible FLINT call. Prototype a warm, isolated worker
+that owns its kernel and emits fully checked incumbent snapshots. A supervisor
+can return the latest admitted snapshot and replace an overrun worker. Include
+IPC, queuing, serialization and verification in request timing; report cold
+startup/model loading separately, and include them in cold-start request totals.
+Keep resident-model runs a separate regime. Measure p99 return overrun, worker recovery and
+lost-work cost; process isolation is not a real-time OS guarantee. Never kill a
+thread inside shared kernel state or restart the allowance after a slow call.
+
+Keep the runtime optional and default B0/B1/B2 unchanged. A new encoder/model
+needs a distinct checkpoint contract, NumPy/native parity and bounded owning
+caches. Reuse native search now; migrate through the parent strategy hook when
+its action/domain/budget contract supports the same behavior. No Python or ML
+framework dependency enters the kernel. Keep the existing eight-worker,
+one-FLINT-thread, 24-GiB MLX and one-hour resumable-job limits.
+
+If corrected features plus the cheap native controller cannot improve native B2
+under reliable budgets, inspect missing actions and teacher quality before a
+larger neural model or a larger corpus. If higher-order features add no measured
+benefit over the cheap scorer, remove them. Retain NS-2's promotion thresholds;
+failed earlier gates do not become passes through architectural novelty.
+
 ## Week 1: 23–30 October — search and useful trajectories
 
 Commit the existing module before changes. Archive historical N-1 / NN-EXEC-1

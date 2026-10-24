@@ -2,12 +2,15 @@
 #include "core/scope_exit.hpp"
 
 #include <algorithm>
+#include <chrono>
+#include <cstdio>
 #include <cmath>
 #include <map>
 #include <memory>
 #include <optional>
 #include <queue>
 
+#include <flint/fmpq_poly.h>
 #include <flint/fmpq_mat.h>
 #include <flint/fmpz_mat.h>
 #include <flint/nmod.h>
@@ -480,6 +483,93 @@ std::optional<bool> verify_numeric(const System& S, const std::vector<uint32_t>&
     for (auto& row : N)
         for (auto* z : row) { fmpz_clear(z); delete z; }
     return ok;
+}
+
+// The exact check for real systems in one parameter t: each row's residual as a univariate
+// fraction over Q[t], summed without gcds (N/D + n/d = (N d + n D)/(D d)): only N = 0 is
+// tested, so no reduction is needed. Falls back to verify() for Gaussian coefficients.
+bool verify_one_parameter(const System& S, const std::vector<uint32_t>& pivots, const std::vector<uint32_t>& frees,
+                          const std::vector<std::vector<RF>>& coef, slong tv) {
+    const Space& sp = *S.space;
+    const slong nv = sp.nv();
+    std::vector<slong> e(nv);
+    // MP in the space -> fmpq_poly in t (false if another variable, or I, occurs)
+    auto to_upoly = [&](fmpq_poly_t out, const MP& m) {
+        fmpq_poly_zero(out);
+        fmpq_t c;
+        fmpq_init(c);
+        bool ok = true;
+        for (slong k = 0; k < m.length() && ok; ++k) {
+            fmpq_mpoly_get_term_exp_si(e.data(), m.get(), k, sp.ctx());
+            for (slong v = 0; v < nv; ++v)
+                if (v != tv && e[v] != 0) ok = false;
+            if (!ok) break;
+            fmpq_mpoly_get_term_coeff_fmpq(c, m.get(), k, sp.ctx());
+            fmpq_poly_set_coeff_fmpq(out, e[tv], c);
+        }
+        fmpq_clear(c);
+        return ok;
+    };
+    struct UP {
+        fmpq_poly_t p;
+        UP() { fmpq_poly_init(p); }
+        ~UP() { fmpq_poly_clear(p); }
+    };
+    std::vector<long> pivot_index(S.n + 1, -1), free_index(S.n + 1, -1);
+    for (size_t i = 0; i < pivots.size(); ++i) pivot_index[pivots[i]] = (long)i;
+    for (size_t k = 0; k < frees.size(); ++k) free_index[frees[k]] = (long)k;
+    // The solution coefficients as univariate fractions.
+    const size_t nf = frees.size();
+    std::vector<std::vector<std::pair<UP*, UP*>>> uc(pivots.size());
+    std::vector<std::unique_ptr<UP>> owner;
+    auto make = [&](const RF& r, std::pair<UP*, UP*>& out) {
+        owner.push_back(std::make_unique<UP>());
+        owner.push_back(std::make_unique<UP>());
+        out = {owner[owner.size() - 2].get(), owner.back().get()};
+        return to_upoly(out.first->p, r.n) && to_upoly(out.second->p, r.d);
+    };
+    for (size_t i = 0; i < pivots.size(); ++i) {
+        uc[i].resize(nf + 1);
+        for (size_t k = 0; k <= nf; ++k)
+            if (!make(coef[i][k], uc[i][k])) return verify(S, pivots, frees, coef);
+    }
+    UP n, d, N, D, t1, t2;
+    for (const auto& row : S.rows) {
+        check_deadline();
+        std::vector<std::unique_ptr<UP>> accN, accD;
+        for (size_t k = 0; k <= nf; ++k) {
+            accN.push_back(std::make_unique<UP>());
+            accD.push_back(std::make_unique<UP>());
+            fmpq_poly_one(accD.back()->p);
+        }
+        auto add_to = [&](size_t k, const fmpq_poly_t a, const fmpq_poly_t b, bool negate) {
+            // acc_k += (negate ? -1 : 1) a / b
+            fmpq_poly_mul(t1.p, accN[k]->p, b);
+            fmpq_poly_mul(t2.p, a, accD[k]->p);
+            if (negate) fmpq_poly_sub(accN[k]->p, t1.p, t2.p);
+            else fmpq_poly_add(accN[k]->p, t1.p, t2.p);
+            fmpq_poly_mul(accD[k]->p, accD[k]->p, b);
+        };
+        for (const Entry& en : row) {
+            if (!to_upoly(n.p, en.value.n) || !to_upoly(d.p, en.value.d)) return verify(S, pivots, frees, coef);
+            if (en.col == S.n) {
+                add_to(nf, n.p, d.p, true);
+            } else if (pivot_index[en.col] >= 0) {
+                const auto& c = uc[pivot_index[en.col]];
+                for (size_t k = 0; k <= nf; ++k) {
+                    if (fmpq_poly_is_zero(c[k].first->p)) continue;
+                    fmpq_poly_mul(N.p, n.p, c[k].first->p);
+                    fmpq_poly_mul(D.p, d.p, c[k].second->p);
+                    add_to(k, N.p, D.p, k < nf);
+                }
+            } else {
+                add_to((size_t)free_index[en.col], n.p, d.p, false);
+            }
+        }
+        for (size_t k = 0; k <= nf; ++k)
+            if (!fmpq_poly_is_zero(accN[k]->p)) return false;
+    }
+    return true;
 }
 
 bool verify_any(const System& S, const std::vector<uint32_t>& pivots, const std::vector<uint32_t>& frees,
@@ -1292,7 +1382,7 @@ std::optional<LinearSolution> solve_interpolation(const System& S, const std::ve
             }
         fmpq_clear(a);
         fmpq_clear(b);
-        if (ok && verify(S, apivots, afrees, coef)) result = finish(S, unknowns, apivots, afrees, coef, true, "interpolation");
+        if (ok && verify_one_parameter(S, apivots, afrees, coef, tv)) result = finish(S, unknowns, apivots, afrees, coef, true, "interpolation");
     }
     clear_acc();
     fmpz_clear(M);
