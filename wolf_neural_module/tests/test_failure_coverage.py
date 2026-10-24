@@ -66,3 +66,33 @@ def test_capture_filter_keeps_original_train_roots_and_ancestry(monkeypatch):
     assert {r['id'] for r in selected}=={'1'*64,'2'*64}
     assert len(_roots('unused',1,'new'))==1
     assert _roots('unused',128,'missing')==[]
+
+
+@pytest.mark.skipif(not TRACING,reason='runtime decision tracing')
+def test_queue_supply_replays_nonincumbent_growth_and_binds_original_capture(tmp_path,monkeypatch):
+    import gzip
+    from wolfsymb_neural.learning import failure_coverage as F,controller_data as D
+    from wolfsymb_neural.learning.checkpoint import sha
+    e=kernel.parse('(x+y)^3');b=Budget(seconds=10,catalogue='v3',max_actions=1,max_candidates=4,max_subsets=4)
+    session=kernel.ws._core.neural.Session();session.search_profile('audit-lazy');session.decision_trace(4096,1<<20,True)
+    session.pending_oracle([{'source':e,'target':e,'operation':'expand','subset':[],
+                            'variable':None,'inner_op':'','coeff_op':''}])
+    document=search(e,budget=b,session=session).to_dict()
+    row={'id':'1'*64,'split':'train','component':'test-owned','expression_cbor':kernel.encode(e),
+         'conditions':kernel.conditions(e,b),'provenance':{'external_expression_used':False}}
+    dataset=tmp_path/'base';dataset.mkdir();(dataset/'dataset.json').write_text('{}')
+    monkeypatch.setattr(D,'load',lambda _:({},{'id':'base-id'}))
+    monkeypatch.setattr(D,'rows_from_view',lambda _:iter([row]))
+    capture=tmp_path/'capture';capture.mkdir();artifact=capture/'trace.json.gz'
+    artifact.write_bytes(gzip.compress(json.dumps({'envelope':{'result':document}}).encode(),mtime=0))
+    records=[{'case':row['id'],'method':m,'traced':False,'block':0,'seconds':1,'before':5,'after':5} for m in ('neural','b2')]
+    records.append({'case':row['id'],'method':'neural','traced':True,'block':0,'seconds':1,'worker_completed':True,
+                    'trace_events':1,'trace_omitted':0,'key':'trace','artifact':artifact.name,'sha256':sha(artifact)})
+    (capture/'roots.json').write_text(json.dumps([row]))
+    report={'status':'complete','identity':{'dataset_id':'base-id','kernel':kernel.provenance()},'observations':records}
+    (capture/'report.json').write_text(json.dumps(report))
+    result=F.queues(dataset,capture,tmp_path/'queues',seconds=10,maximum=4)
+    assert result['queue_sizes']=={'failure':0,'uniform':1,'detour':1} and result['growth_states']==1
+    assert F.queues(dataset,capture,tmp_path/'queues',seconds=10,maximum=4)==result
+    report['identity']['dataset_id']='wrong';(capture/'report.json').write_text(json.dumps(report))
+    with pytest.raises(ValueError,match='mismatch'):F.queues(dataset,capture,tmp_path/'other',seconds=10)

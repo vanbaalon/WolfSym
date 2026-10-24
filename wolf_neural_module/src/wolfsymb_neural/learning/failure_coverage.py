@@ -202,6 +202,74 @@ def visited_rows(row, envelope, *, maximum=16):
     return rows
 
 
+def queues(dataset,capture,output,*,seconds=900,maximum=8):
+    """Checked candidate supply, separate from timing-dependent CPU acquisition.
+
+    Failure membership is a TRAIN timing observation. Detours require observed
+    growth or at least two replayed actions. Neither queue claims new ancestry.
+    Each root checkpoints independently before any teacher work is dispatched.
+    """
+    if not 0<seconds<=3600 or type(maximum) is not int or not 1<=maximum<=32:raise ValueError('queue extraction bound')
+    dataset,capture,output=map(Path,(dataset,capture,output));started=time.monotonic()
+    _,base=D.load(dataset);report=load_json(capture/'report.json');roots=load_json(capture/'roots.json')
+    if (report.get('status')!='complete' or report['identity']['dataset_id']!=base['id']
+            or report['identity']['kernel']!=kernel.provenance()):raise ValueError('capture dataset/kernel mismatch')
+    current={r['id']:r for r in D.rows_from_view(dataset)}
+    if any(r['id'] not in current or digest_json(r)!=digest_json(current[r['id']]) for r in roots):
+        raise ValueError('capture roots differ from owned TRAIN dataset')
+    for row in roots:require_train(row)
+    from .. import actions
+    sources=(__file__,D.__file__,actions.__file__,Path(__file__).parents[1]/'check.py')
+    identity={'schema':VERSION+'/queues','dataset_sha256':sha(dataset/'dataset.json'),
+              'capture_sha256':sha(capture/'report.json'),'roots_sha256':sha(capture/'roots.json'),
+              'maximum_states_per_root':maximum,'kernel':kernel.provenance(),
+              'sources':{Path(p).name:sha(p) for p in sources}}
+    _pin(output/'identity.json',identity)
+    for source in sources:atomic(output/'sources'/(sha(source)+'.py'),Path(source).read_bytes())
+    observations=report['observations'];by={(r['case'],r['block'],r['seconds'],r['method'],r['traced']):r for r in observations}
+    groups={k:{} for k in ('failure','uniform','detour')};diagnostics=[]
+    def add(row,category):
+        ident=digest_json([VERSION,'cpu-queue',category,row['id']])
+        groups[category][ident]={**row,'id':ident,'provenance':{**row['provenance'],'teacher_allocation':category,
+            'student_root_id':row['provenance'].get('student_root_id',row['id'])}}
+    for root in roots:
+        key=root['id'];saved=output/'roots'/(key+'.json')
+        losses=[(r['after']-by[key,r['block'],r['seconds'],'b2',False]['after'])/max(1,r['before'])
+                for r in observations if r['case']==key and r['method']=='neural' and not r['traced']]
+        if not losses:raise ValueError('missing TRAIN comparator')
+        is_failure=float(np.mean(losses))>0
+        add(root,'uniform')
+        if is_failure:add(root,'failure')
+        if saved.exists():record=load_json(saved)
+        else:
+            if time.monotonic()-started>=seconds:return {'status':'checkpointed','completed_roots':len(diagnostics)}
+            candidates=[r for r in observations if r['case']==key and r['method']=='neural' and r['traced']]
+            if not candidates:raise ValueError('missing student trace observation')
+            selected=max(candidates,key=lambda r:(r['seconds'],r['worker_completed'],r['trace_events'],-(r['trace_omitted'] or 0),r['key']))
+            path=(capture/selected['artifact']).resolve()
+            if not path.is_relative_to(capture.resolve()) or sha(path)!=selected['sha256']:raise ValueError('student trace artifact differs')
+            with kernel.ws.time_limit(min(30,max(.001,seconds-(time.monotonic()-started)))):
+                states=visited_rows(root,read_observation(path)['envelope'],maximum=maximum)
+            record={'root':key,'states':states,'artifact_sha256':selected['sha256'],
+                    'failure':is_failure,'mean_normalized_loss':float(np.mean(losses))}
+            save(saved,record)
+        if record['root']!=key or record['failure']!=is_failure:raise ValueError('queue root checkpoint differs')
+        for row in record['states']:
+            prefix=row['provenance']['student_segments'][-1]['trace']
+            if is_failure:add(row,'failure')
+            elif row['provenance']['temporary_growth'] or len(prefix)>=2:add(row,'detour')
+        diagnostics.append({'root':key,'failure':is_failure,'visited_states':len(record['states']),
+                            'growth_states':sum(r['provenance']['temporary_growth'] for r in record['states'])})
+    result={'schema':identity['schema'],'status':'complete','dataset_id':base['id'],'identity':identity,
+            'queues':{k:sorted(v.values(),key=lambda r:digest_json([VERSION,r['id']])) for k,v in groups.items()},
+            'diagnostics':diagnostics,'independent_ancestry_added':0,'frozen_test_opened':False}
+    save(output/'queues.json',result)
+    summary={'status':'complete','roots':len(roots),'failure_roots':sum(r['failure'] for r in diagnostics),
+             'queue_sizes':{k:len(v) for k,v in groups.items()},'growth_states':sum(r['growth_states'] for r in diagnostics),
+             'new_independent_ancestry_claimed':False,'queues_sha256':sha(output/'queues.json')}
+    save(output/'queue-report.json',summary);return summary
+
+
 def prepare(dataset, capture, output, *, seconds=3500, workers=8, maximum=128):
     """Add guarded student decisions, retaining all original tensor references."""
     if not 1<=maximum<=128 or not 0<seconds<=3600 or not 1<=workers<=8: raise ValueError('failure teacher bound')

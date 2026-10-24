@@ -136,7 +136,7 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=['prepare','train','compare','recipes','student','trace','failure','fit-pilot','compare-pilot'])
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=['prepare','train','compare','recipes','student','trace','failure','queues','cpu-teachers','fit-pilot','compare-pilot'])
     p.add_argument('--dataset',type=Path,default=None);p.add_argument('--models',type=Path,default=None)
     p.add_argument('--catalogue',choices=('v2','v3'),default='v2');p.add_argument('--per-family',type=int,default=12);p.add_argument('--epochs',type=int,default=20);p.add_argument('--width',type=int,choices=[0,32,64],default=32);p.add_argument('--budgets',type=float,nargs='+',default=[.1,1.]);p.add_argument('--profile',choices=['legacy','audit-eager','audit-lazy'],default='audit-lazy');p.add_argument('--every-panel',action='store_true');p.add_argument('--isolated',action='store_true')
     p.add_argument('--garden',type=Path);p.add_argument('--seconds',type=float,default=3500);p.add_argument('--workers',type=int,default=8);p.add_argument('--output',type=Path)
@@ -147,10 +147,20 @@ def main():
     p.add_argument('--reuse-admission',action='store_true',help='Opt into bound checked-incumbent evidence reuse during capture')
     p.add_argument('--replacement-scope',choices=('root','ancestry'),default='root')
     p.add_argument('--replacement-limit',type=int)
+    p.add_argument('--cpu-seconds',type=float,default=120)
     a=p.parse_args();kernel.ws.set_threads(1)
     a.dataset=a.dataset or (LOCAL/'controller-next-data-v7' if a.command=='prepare' else LOCAL/'controller-features-v5')
     a.models=a.models or (LOCAL/'controller-next-models-v7' if a.command=='train' else LOCAL/'controller-final-v6/full')
-    if a.command=='compare-pilot':
+    if a.command=='queues':
+        from wolfsymb_neural.learning.failure_coverage import queues
+        if a.capture is None or a.output is None:raise ValueError('queues requires --capture and --output')
+        result=queues(a.dataset,a.capture,a.output,seconds=a.seconds,maximum=a.maximum)
+    elif a.command=='cpu-teachers':
+        from wolfsymb_neural.learning.teacher_budget import prepare
+        if a.capture is None or a.output is None:raise ValueError('cpu-teachers requires a queues --capture and --output')
+        result=prepare(a.dataset,a.capture,a.output,seconds=a.seconds,workers=a.workers,cpu_seconds=a.cpu_seconds,maximum=a.maximum,
+            budget=replace(D.DEFAULT,catalogue='v3',seconds=2,max_actions=64,max_depth=8,max_candidates=8,max_subsets=8))
+    elif a.command=='compare-pilot':
         from wolfsymb_neural.learning.performance import compare_training_views
         if a.output is None:raise ValueError('compare-pilot requires --output')
         result=compare_training_views(a.models,a.output,seconds=a.seconds,blocks=a.blocks,budgets=a.budgets)
