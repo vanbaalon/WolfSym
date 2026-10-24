@@ -13,7 +13,7 @@ from ..serialization import MAX_JSON_BYTES
 
 
 def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,trace_events,trace_bytes,capture_states,reuse_admission,
-            scheduler_checkpoint=None,score_mode='legacy'):
+            scheduler_checkpoint=None,score_mode='legacy',oracle_mode='off'):
     from .. import kernel
     from ..contracts import Budget,Goal,Statistics,SimplifyResult,Step
     from ..check import verify,domain_conditions
@@ -31,6 +31,8 @@ def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,t
             raise ValueError('baseline reserve requires native runtime 0.3.1+')
         if trace_events and not hasattr(kernel.ws._core.neural.Session,'decision_trace'):
             raise ValueError('decision traces require native runtime 0.3.2+')
+        if oracle_mode!='off' and not hasattr(kernel.ws._core.neural.Session,'pending_oracle'):
+            raise ValueError('research oracle requires native pending hints')
         if policy:
             preflight=kernel.ws._core.neural.Session();policy.install(preflight)
             if scheduler:scheduler.install(preflight,parent_policy=policy.manifest['id'],mode=score_mode)
@@ -93,6 +95,10 @@ def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,t
             except VerificationError as e:
                 quarantined[0]=True;connection.send_bytes(json.dumps({'error':str(e)}).encode());raise
         try:
+            if oracle_mode!='off':
+                from .oracle import decode
+                hints=decode(request.get('oracle_hint'),expr,budget)
+                if oracle_mode=='priority':session.pending_oracle(hints)
             callbacks={'_checked_incumbent_callback':checked_incumbent} if reuse_admission else {'incumbent_callback':incumbent}
             result=search(expr,goal=Goal(),budget=replace(budget,seconds=max(0.,deadline_at-time.monotonic())),strategy='neural' if policy else 'b2',session=session,**callbacks)
             if quarantined[0]:continue
@@ -110,7 +116,7 @@ def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,t
 class DeadlineSolver:
     def __init__(self,checkpoint=None,*,profile="legacy",max_children=64,amortized=True,reserve_every=0,
                  trace_events=0,trace_bytes=0,capture_states=False,reuse_admission=False,
-                 scheduler_checkpoint=None,score_mode='legacy'):
+                 scheduler_checkpoint=None,score_mode='legacy',oracle_mode='off'):
         if profile not in ("legacy","audit-eager","audit-lazy") or not 0<=max_children<=1000000 or type(amortized) is not bool:raise ValueError("invalid isolated search configuration")
         self.profile,self.max_children,self.amortized=profile,max_children,amortized
         if type(reserve_every) is not int or not 0<=reserve_every<=1024 or reserve_every and (profile!='audit-lazy' or not checkpoint):
@@ -128,13 +134,17 @@ class DeadlineSolver:
             raise ValueError('scheduler requires a policy, audit-lazy and an explicit compatible score mode')
         self.scheduler_checkpoint=str(scheduler_checkpoint) if scheduler_checkpoint else None
         self.score_mode=score_mode
+        if (oracle_mode not in ('off','decode_only','priority') or oracle_mode!='off' and
+                (profile!='audit-lazy' or not checkpoint or scheduler_checkpoint)):
+            raise ValueError('research oracle requires audit-lazy policy search without a sidecar')
+        self.oracle_mode=oracle_mode
         self.checkpoint=str(checkpoint) if checkpoint else None;self.process=self.connection=None
         self.loading_seconds=0.;self.replacements=0
 
     def warm(self,seconds=30):
         if self.process and self.process.is_alive():return
         ctx=multiprocessing.get_context('spawn');parent,child=ctx.Pipe()
-        process=ctx.Process(target=_worker,args=(child,self.checkpoint,self.profile,self.max_children,self.amortized,self.reserve_every,self.trace_events,self.trace_bytes,self.capture_states,self.reuse_admission,self.scheduler_checkpoint,self.score_mode),daemon=True);process.start();child.close()
+        process=ctx.Process(target=_worker,args=(child,self.checkpoint,self.profile,self.max_children,self.amortized,self.reserve_every,self.trace_events,self.trace_bytes,self.capture_states,self.reuse_admission,self.scheduler_checkpoint,self.score_mode,self.oracle_mode),daemon=True);process.start();child.close()
         self.process,self.connection=process,parent
         if not parent.poll(max(0.,seconds)):
             self._retire();raise TimeoutError('worker startup exceeded allowance')
@@ -152,20 +162,22 @@ class DeadlineSolver:
             self.process=None;self.replacements+=1
         if self.connection:self.connection.close();self.connection=None
 
-    def solve_resident(self,expr,*,budget=None):
+    def solve_resident(self,expr,*,budget=None,_oracle_hint=None):
         """Evaluation regime: restore a retired worker before the timed request.
 
         A preceding timeout must not turn the next resident observation into a
         cold-start observation. Public solve() keeps its inclusive startup cost.
         """
         tick=time.monotonic();self.warm();prewarm=time.monotonic()-tick
-        result=self.solve(expr,budget=budget)
+        result=self.solve(expr,budget=budget,**({'_oracle_hint':_oracle_hint} if _oracle_hint is not None else {}))
         return {**result,'resident_prewarm_seconds':prewarm,'regime':'resident-prewarm-each-request/2'}
 
-    def solve(self,expr,*,budget=None):
+    def solve(self,expr,*,budget=None,_oracle_hint=None):
         from .. import kernel
         from ..contracts import Budget,Goal,Statistics,SimplifyResult,Check
         started=time.monotonic();budget=budget or Budget(catalogue='v2');limit=started+budget.seconds
+        if (self.oracle_mode=='off')!=(_oracle_hint is None) or _oracle_hint is not None and not isinstance(_oracle_hint,dict):
+            raise ValueError('research oracle mode and hint must be explicit together')
         kernel.validate(expr,budget);encoded=kernel.encode(expr);cost=kernel.ws.leaf_count(expr)
         fallback=SimplifyResult(expr,(),cost,cost,Check(True,'true','exact','identity',0),kernel.conditions(expr,budget),Statistics(),
             'supervisor_deadline',Goal(),'neural' if self.checkpoint else 'b2',False,encoded,kernel.digest(expr),budget).to_dict()
@@ -179,7 +191,9 @@ class DeadlineSolver:
             startup=time.monotonic()-tick
         if self.process and time.monotonic()<limit:
             sent=True
-            self.connection.send_bytes(json.dumps({'expression':encoded,'budget':asdict(budget),'deadline':limit}).encode())
+            request={'expression':encoded,'budget':asdict(budget),'deadline':limit}
+            if _oracle_hint is not None:request['oracle_hint']=_oracle_hint
+            self.connection.send_bytes(json.dumps(request).encode())
             while time.monotonic()<limit and self.connection.poll(max(0.,limit-time.monotonic())):
                 message=json.loads(self.connection.recv_bytes(MAX_JSON_BYTES))
                 if 'error' in message:self._retire();raise ValueError('worker verification/search failed: '+message['error'])
@@ -206,6 +220,7 @@ class DeadlineSolver:
                 'snapshots_admitted':snapshots,'worker_completed':final,'resident_worker':was_warm,
                 'worker_observation_available':bool(final or snapshots),
                 'scheduler_checkpoint':self.scheduler_checkpoint,'score_mode':self.score_mode,
+                'oracle_mode':self.oracle_mode,'oracle_hint_id':_oracle_hint.get('id') if _oracle_hint is not None else None,
                 'startup_seconds':startup,'checkpoint_loading_seconds':self.loading_seconds,'worker_replacements':self.replacements,
                 'incumbents':incumbents,'incumbent_clock':'supervisor_admission',
                 'protocol':'isolated_native_incumbents/1','production_promoted':False}

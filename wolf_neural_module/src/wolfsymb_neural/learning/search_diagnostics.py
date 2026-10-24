@@ -134,10 +134,12 @@ def signature(action):
     return action.source, action.target, action.operation, action.arguments
 
 
-def replay_known_path(archive, graph, path, budget):
+def replay_known_path(archive, graph, path, budget, *, visible_domain_only=False):
     """Replay an offline selected path only while every move is in the live catalogue."""
     started = time.monotonic()
     expr, initial, before = archive.node(graph['root'])
+    if type(visible_domain_only) is not bool:raise ValueError('visible-domain option must be boolean')
+    if visible_domain_only:initial = kernel.conditions(expr, budget)
     checker = GuardedChecker(expr, [kernel.decode(c['expression_cbor']) for c in initial], budget, point_count=8)
     session = kernel.ws._core.neural.Session()
     state, source_node, trace = expr, graph['root'], []
@@ -204,8 +206,13 @@ def replay_known_path(archive, graph, path, budget):
     stats.elapsed_seconds = time.monotonic() - started
     stats.budget_overrun_seconds = max(0., stats.elapsed_seconds - budget.seconds)
     conditions = {c['digest']: c for c in (*initial, *kernel.conditions(best, budget))}
+    evidence = Check(True, 'true', 'exact', 'guarded-fraction/1' if best_trace else 'identity', 8 if best_trace else 0)
+    if visible_domain_only:
+        from ..check import verify
+        evidence = verify(expr, best, budget=budget)
+        if not evidence.accepted:raise VerificationError('public-domain path independent check failed')
     result = SimplifyResult(best, best_trace, before, best_cost,
-        Check(True, 'true', 'exact', 'guarded-fraction/1' if best_trace else 'identity', 8 if best_trace else 0),
+        evidence,
         tuple(conditions[k] for k in sorted(conditions)), stats, reason, Goal(), 'offline_known_path', False,
         kernel.encode(expr), kernel.digest(expr), budget, True, 'observed_graph_only', kernel.encode(best))
     document = {'result': result.to_dict(), 'initial_conditions': list(initial), 'catalogue_compatible': coverage,

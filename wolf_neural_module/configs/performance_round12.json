@@ -1,0 +1,17 @@
+{
+  "schema": "train-decision-headroom/1",
+  "dataset": "local/round7-data-controls-v1/views/failure",
+  "checkpoint": "local/round7-data-controls-v1/failure/models/fit/seed-0/best",
+  "native_version": "0.3.3",
+  "selection": {"per_component": 4, "slots": ["smallest", "largest", "median", "stable_id"], "outcomes_used": false},
+  "teacher": {"source": "existing_checked_graph", "max_depth": 8, "replay_seconds_per_root": 10, "visible_domain_only": true},
+  "budget": {"catalogue": "v3", "max_states": 128, "max_actions": 512, "max_depth": 8, "max_candidates": 8, "max_subsets": 8, "max_terms": 20000},
+  "profile": "audit-lazy", "reserve_every": 4, "reuse_admission": true,
+  "arms": ["b2", "policy", "decode_control", "oracle", "policy_traced"],
+  "budgets": [0.1, 1.0], "blocks": 1, "order_seed": 0,
+  "trace": {"events": 8192, "bytes": 1048576, "capture_states": true},
+  "utility": "checked final LeafCount; report root-normalized paired differences",
+  "trace_interpretation": "censor missing/omitted records; no inferred absent actions from incomplete logs",
+  "oracle_discovery_in_allowance": false, "oracle_loading_decoding_in_allowance": true,
+  "confirmation": false, "production_promoted": false, "model_updates": false, "frozen_test_access": false
+}

@@ -55,6 +55,10 @@ def test_live_catalogue_and_exact_guarded_path_replay(tmp_path):
         assert out['result']['complexity_after']<out['result']['complexity_before']
         assert replay_guarded(out)==kernel.decode(out['result']['output_cbor'])
         assert condition in out['result']['conditions']
+        public = replay_known_path(archive, graph, path['path'], budget, visible_domain_only=True)
+        assert condition not in public['initial_conditions']
+        from wolfsymb_neural.check import replay
+        assert replay(public['result']) == kernel.decode(public['result']['output_cbor'])
         out['initial_conditions']=[]
         with pytest.raises(Exception):replay_guarded(out)
 
