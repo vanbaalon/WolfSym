@@ -4,7 +4,9 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
-The [round-six results](round6_performance.json) add opt-in protected exploration
+The [round-seven results](round7_performance.json) add objective-correct metrics,
+bounded TRAIN decision tracing, an opt-in checked-evidence handoff and a matched
+failure-data pilot. The [round-six results](round6_performance.json) add opt-in protected exploration
 and nine matched objective fits. The [round-five controls](round5_performance.json) add qualified loss replay,
 a TRAIN-only operation prior and frozen cost-head experiments. The
 [round-four record](latest/round4.json) contains the broader owned-data and
@@ -34,8 +36,13 @@ Horner, baseline and Mathematica diagnostics.
 | Matched objective training | Three losses × seeds 0/1/2, exactly 288 updates each, identical sampler schedules; final matched checkpoints share floor-cost inference | Policy-only has no clear timed gain; terminal-only regresses short-budget search despite better offline regret; retain the work-penalized full objective |
 | Protected shared exploration | Runtime 0.3.1 offers explicit period-four B2 ordering over the retained queue. Versus unprotected: 20 / 255 / 25 at 0.1 s, positive normalized-cost interval; 21 / 272 / 7 at 1 s, interval includes zero | Larger short-budget improvements outweigh more frequent small regressions under the declared cost metric; default remains disabled; no generalization or production promotion |
 | Round-six qualification | **589 ON; 487 / 102 optional skips OFF**; 86 CTest ON / 74 OFF; ASan/UBSan and TSan each 218 assertions / 12 cases; nine identical old/new default B2 smoke traces; 4,800 comparison paths replay | Frozen parent plus adapter; bounded queue and worker integration checked; moving-parent and wheel gates remain open |
+| Round-seven measurement | Objective-specific selection metrics; bounded native events; 512 TRAIN requests across 32 roots / 12 existing components; repeated callback checks used 4.06 / 96.78 observed seconds | Internally issued, source/domain/resource/deadline-bound evidence reuse is opt-in; default checking retained; truncated events prevent complete causal attribution |
+| Failure-data pilot | 48 teacher requests, 38 checked panels / 36 informative, 69.13 teacher CPU-seconds; 34 replacements from 24 roots in matched 1,147-panel arms | Six MLX fits, three seeds, 288 updates each; same sampler RNG and byte-identical round-six control parameters; no new independent ancestry or scale-gate completion |
+| Matched data comparison | Failure-enriched versus control: **102 / 431 / 67 at 0.1 s**, positive descriptive interval; **70 / 479 / 51 at 1 s**, interval includes zero | Worse offline regret in every seed; retain end-to-end selection; broaden TRAIN mechanisms before promotion. Three seeds and two timing blocks reuse seven development groups |
+| Round-seven qualification | **618 ON; 510 / 108 optional skips OFF**; 87 CTest ON / 74 OFF; ASan/UBSan and TSan each 450 assertions / 13 cases; 3,600 comparison paths replay | Nine unchanged default B2 smoke traces; no defaults/model promotion; current-parent and fresh-wheel checks remain open |
+| Shared-garden re-audit | **566 families / 8,995 states / 66,866 edges**, all replayed with regenerated owned origins and independent endpoint checks | Zero quarantines, unchecked edges or template overlap; historical and new counts combined; no production certificate |
 
-The current isolated comparison counts IPC and independent admission time inside
+The round-four isolated comparison counts IPC and independent admission time inside
 shared 0.1 / 1 second allowances, with resident checkpoint loading measured
 separately. All selected paths replay. It is not a hard real-time guarantee or
 headline test result. The old runner could charge a retired worker's restart to
@@ -44,7 +51,9 @@ every request and record that time separately; public cold-start accounting is
 unchanged. Interrupted workers retain checked incumbents and partial telemetry.
 There are 99 censored time-to-baseline observations among 600 learned runs;
 seven workers did not finish within their allowances. Maximum observed supervisor
-overrun was approximately 2.3 ms. The [protocol audit](round4_resident_protocol_audit.json)
+overrun in round four was approximately 2.3 ms. Across the round-six comparisons,
+the maximum observed supervisor overrun was approximately **7.44 ms**; the
+round-four value is not a bound on later runs. The [protocol audit](round4_resident_protocol_audit.json)
 preserves the superseded resident-v1 measurements; they cannot support learning claims.
 Frozen benchmarks and Mathematica answers did not
 enter training.
@@ -55,10 +64,13 @@ TRAIN seeds, reach depth five, and temporarily grow on eight seeds. This improve
 the seed curriculum but leaves temporary-growth coverage thin. These paths are
 offline observations, not optimum certificates.
 
-Next: the [implemented round-six range](../docs/PERFORMANCE_ROUND_6.md) leaves
-TRAIN failure gardens and broader independent mechanism coverage as the next
-priority. Keep the work-penalized full objective; protected exploration remains
-opt-in. Both rounds use the existing 1,147 TRAIN / 100 validation panels.
+Next: the [implemented scoped plan](../docs/PERFORMANCE_ROUND_7.md), following the
+[literature/code audit](../docs/NEURAL_SIMPLIFIER_LITERATURE_AUDIT_AND_PLAN_2026-10-24.md),
+supports a broader TRAIN failure/coverage tranche and reviewed original
+mechanisms. Keep the work-penalized full objective and frozen references;
+protected exploration and checked-evidence reuse remain opt-in. Rounds five and
+six use the original 1,147 TRAIN / 100 validation panels; round seven replaces
+34 TRAIN panels in its matched data arm and leaves validation unchanged.
 Qualified loss replay, cost controls, matched objective training and protected
 ordering have run; full causal attribution remains open. The earlier
 12-observation analysis is historical and superseded. Representation changes

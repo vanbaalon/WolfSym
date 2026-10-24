@@ -4,6 +4,16 @@ Updated 24 October 2026. Subordinate to NS-2 v2.1 and NS-AUDIT-1.
 Targets below are experiment designs, not new training admissions. The static
 book-practice pilot described below has been collected and checked.
 
+The active next tranche is the [round-seven execution plan](PERFORMANCE_ROUND_7.md),
+following the [literature/code audit](NEURAL_SIMPLIFIER_LITERATURE_AUDIT_AND_PLAN_2026-10-24.md).
+Its measurement repair and bounded TRAIN failure/coverage pilot have run: 38
+checked panels, 36 informative, with a small positive short-budget development
+effect and an inconclusive one-second result. The next tranche should broaden
+original mechanisms and student coverage. The pilot's proposed 50/25/25
+teacher-CPU allocation was not attained by its row quotas; actual CPU shares
+are recorded. The broader acquisition mixture and historical results below
+retain their original scope.
+
 **Make original computations the main training source. Capture expressions at
 simplification call sites, then build checked transformation graphs. Use
 external research expressions to measure transfer.** Prioritize useful checked

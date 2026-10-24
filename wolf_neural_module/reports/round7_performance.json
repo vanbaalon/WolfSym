@@ -1,0 +1,665 @@
+{
+  "schema": "neural-round7/1",
+  "created_utc": "2026-10-24T21:09:47.852143+00:00",
+  "configuration": {
+    "path": "configs/performance_round7.json",
+    "sha256": "29d92b671aa7a1550e371c5257f5e61f3c99e543f78fd7088e00e2bc21026a1c"
+  },
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "fe5d9fcc47974e4bac82566f5ac4c0c144bd63e4453b8bee9eaaa8447f29f7cb"
+  },
+  "native_version": "0.3.2",
+  "artifacts": [
+    {
+      "path": "configs/performance_round7.json",
+      "sha256": "29d92b671aa7a1550e371c5257f5e61f3c99e543f78fd7088e00e2bc21026a1c"
+    },
+    {
+      "path": "local/round7-trace-pilot-v1/report.json",
+      "sha256": "f8162c5ebc6df4aa2aa74c4724e83092ba08d16e8e3be4ee5393e698af98c1d6"
+    },
+    {
+      "path": "local/round7-trace-pilot-v1/identity.json",
+      "sha256": "08f2f731eccb8cda49111619ce3f137a7456c898432f2b475238a2dd8de458ab"
+    },
+    {
+      "path": "local/round7-failure-data-v1/coverage-report.json",
+      "sha256": "a7db6cdf752ff85583bbf2870f1d7f13f960e7e251f60257bdcf885d9c7462ed"
+    },
+    {
+      "path": "local/round7-failure-data-v1/coverage-identity.json",
+      "sha256": "faf782feaf8dca5657b04adee71f0e3c603d3b5c92fe7f02309dd4c9936e0272"
+    },
+    {
+      "path": "local/round7-failure-data-v1/dataset.json",
+      "sha256": "2ee2a7cd58083067427985d6ae84d59c5d9f7b87a1d46ae3041f009098e01677"
+    },
+    {
+      "path": "local/round7-failure-data-v1/horizon-labels.jsonl.gz",
+      "sha256": "ab368d8b15b51e75387cf69c3ac5b6f1d31a44b1cda853f200f11d74e6ee9688"
+    },
+    {
+      "path": "local/round7-data-controls-v1/report.json",
+      "sha256": "b4fb80d0028833cfbfbafebcdb7af0055f602683543a253b38a22a97277f485f"
+    },
+    {
+      "path": "local/round7-data-controls-v1/views/report.json",
+      "sha256": "7e81eba627247ee8cbe44d08f1995793667aa2586006a6c1be32b609f048648a"
+    },
+    {
+      "path": "local/round7-data-comparison-v1/report.json",
+      "sha256": "29a921f089d7388f078a13c6945dad7aff6010f93350398ea52c29113923c07a"
+    },
+    {
+      "path": "local/round7-qualification-v1/report.json",
+      "sha256": "497c7257a4ed62a4a59cfde8a0009ddf3ee2b7ab13430b84fbc20d3b85941d0d"
+    },
+    {
+      "path": "local/round7-qualification-v1/garden-audit.json",
+      "sha256": "91024a24faed867f203cf0fbc14ab04b333564203930405c14eba7efc071af97"
+    },
+    {
+      "path": "local/round7-qualification-v1/model-parity.json",
+      "sha256": "42d2068177a997b4d173bd120eb10f72498b92ecf5b03e7bb928ca6d51b35311"
+    },
+    {
+      "path": "local/round7-qualification-v1/matched-fit-parity.json",
+      "sha256": "986660fafb64e6d1a88391b2e46982ede0815f1a51ac07b99ab8d506c956a99a"
+    },
+    {
+      "path": "local/round7-qualification-v1/source-archives.json",
+      "sha256": "ade9c0257af1e9727c8b5531c9204b9bcadbc2c3d7efbb7d49287eebc6b40b09"
+    }
+  ],
+  "measurement": {
+    "metrics": "controller-metrics/3",
+    "legacy_fields": "historical terminal diagnostics; new objective-prefixed fields drive new selection",
+    "capture_requests": 512,
+    "train_roots": 32,
+    "train_components": 12,
+    "trace_storage_compressed_bytes": 31166754,
+    "callback_repeated_check_seconds": 4.064565866603516,
+    "total_observed_elapsed_seconds": 96.78149495227262,
+    "truncated_trace_requests": 213,
+    "checked_handoff": "bound process-local record; opt-in; one successful independent endpoint admission; default unchanged"
+  },
+  "teachers": {
+    "schema": "train-failure-coverage/1/teachers",
+    "status": "complete",
+    "new_rows_requested": 48,
+    "available_by_category": {
+      "failure": 16,
+      "uniform": 32,
+      "under_covered": 108
+    },
+    "informative_panels": {
+      "failure": 9,
+      "uniform": 15,
+      "under_covered": 12
+    },
+    "teacher_cpu_seconds": {
+      "failure": 8.201411,
+      "uniform": 35.293257999999994,
+      "under_covered": 25.635391000000002
+    },
+    "proposed_cpu_shares": {
+      "failure": 0.5,
+      "uniform": 0.25,
+      "under_covered": 0.25
+    },
+    "actual_cpu_shares": {
+      "failure": 0.11863740607197507,
+      "uniform": 0.5105341728330627,
+      "under_covered": 0.37082842109496217
+    },
+    "horizon_panels": 38,
+    "horizon_labels_sha256": "ab368d8b15b51e75387cf69c3ac5b6f1d31a44b1cda853f200f11d74e6ee9688",
+    "horizons_are_auxiliary_not_independent_training_rows": true,
+    "dataset_id": "73b7ad784893400f0e283c029a27df52c8e01372c6a941bf24b9834a49223b58",
+    "new_ancestry_claimed": false,
+    "frozen_test_opened": false,
+    "production_promoted": false
+  },
+  "fits": {
+    "replaced_panels": 34,
+    "root_cases": 24,
+    "components": 12,
+    "training_panels_per_arm": 1147,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "updates_per_fit": 288,
+    "same_sampler_rng_and_control_weights_equal_round6": true,
+    "objective_regret_by_seed": {
+      "control": [
+        0.13782517708837985,
+        0.08023939924314619,
+        0.14690057687461378
+      ],
+      "failure": [
+        0.170730150770396,
+        0.11155968815088273,
+        0.2108883392252028
+      ]
+    }
+  },
+  "comparisons": {
+    "failure-vs-control": {
+      "0.1": {
+        "wins": 102,
+        "ties": 431,
+        "losses": 67,
+        "component_interval": [
+          0.00034156425898347197,
+          0.020678438837497492
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.0026997883077057422,
+          "legacy/buzen_convolution": 0.02086885406919552,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": -0.003005185620470314,
+          "owned-curriculum/1/continued_convergents": 0.03953942948671672,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.005261929333136762
+        },
+        "censored_time_to_quality": 67
+      },
+      "1.0": {
+        "wins": 70,
+        "ties": 479,
+        "losses": 51,
+        "component_interval": [
+          -0.0005520349581648641,
+          0.006523741112578272
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.004463491984811495,
+          "legacy/buzen_convolution": 0.012148841442932892,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": 0.003355704697986577,
+          "owned-curriculum/1/continued_convergents": -0.004263742892259013,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.004756171474437728
+        },
+        "censored_time_to_quality": 51
+      }
+    },
+    "control-vs-b2": {
+      "0.1": {
+        "wins": 162,
+        "ties": 346,
+        "losses": 92,
+        "component_interval": [
+          -0.00022131285709764463,
+          0.020621962376317287
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.017299588222131155,
+          "legacy/buzen_convolution": -0.007206773045178628,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": -0.0011185682326621924,
+          "owned-curriculum/1/continued_convergents": 0.022308265601176755,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.035288150347858434
+        },
+        "censored_time_to_quality": 92
+      },
+      "1.0": {
+        "wins": 103,
+        "ties": 425,
+        "losses": 72,
+        "component_interval": [
+          -0.0015680457563757649,
+          0.00832828850307368
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": -0.002870830579015531,
+          "legacy/buzen_convolution": 0.01798024034885674,
+          "legacy/reynolds_average": 0.004357298474945533,
+          "owned-curriculum/1/bernoulli_convolution": 0.0,
+          "owned-curriculum/1/continued_convergents": -0.004255002181204457,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.003275345225809622
+        },
+        "censored_time_to_quality": 72
+      }
+    },
+    "failure-vs-b2": {
+      "0.1": {
+        "wins": 187,
+        "ties": 323,
+        "losses": 90,
+        "component_interval": [
+          0.0039034517211476833,
+          0.037107803214075634
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.0199993765298369,
+          "legacy/buzen_convolution": 0.013662081024016892,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": -0.0041237538531325064,
+          "owned-curriculum/1/continued_convergents": 0.06184769508789348,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.04055007968099521
+        },
+        "censored_time_to_quality": 90
+      },
+      "1.0": {
+        "wins": 125,
+        "ties": 387,
+        "losses": 88,
+        "component_interval": [
+          -0.0015006262570741381,
+          0.014682294364365968
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.0015926614057959637,
+          "legacy/buzen_convolution": 0.030129081791789632,
+          "legacy/reynolds_average": 0.004357298474945533,
+          "owned-curriculum/1/bernoulli_convolution": 0.003355704697986577,
+          "owned-curriculum/1/continued_convergents": -0.008518745073463469,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.00803151670024735
+        },
+        "censored_time_to_quality": 88
+      }
+    }
+  },
+  "paths_replayed": 3600,
+  "timing_blocks": 2,
+  "independent_held_components": 7,
+  "maximum_observed_supervisor_overrun_seconds": 0.001695999968796963,
+  "qualification": {
+    "schema": "round7-qualification/1",
+    "passed": true,
+    "checks": {
+      "off-configure": {
+        "command": [
+          "cmake",
+          "-S",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/worktrees/neural-round7",
+          "-B",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-off",
+          "-G",
+          "Ninja",
+          "-DWOLFSYMB_BUILD_TESTS=ON",
+          "-DWOLFSYMB_BUILD_LIBRARYLINK=OFF",
+          "-DCMAKE_BUILD_TYPE=Release",
+          "-DWOLFSYMB_WITH_NEURAL=OFF",
+          "-DWOLFSYMB_BUILD_PYTHON=ON",
+          "-DPython_EXECUTABLE=/Users/k0959535/Dropbox/Programming/2026 WolfSymb/.venv/bin/python"
+        ],
+        "returncode": 0,
+        "seconds": 0.8295464579714462,
+        "log": "off-configure.log",
+        "sha256": "6fb4bde41338dc44ed6b42d21a3b35d92edc689cada3182e8b6929e190393236",
+        "tail": [
+          "-- Configuring done (0.8s)",
+          "-- Generating done (0.0s)",
+          "-- Build files have been written to: /Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-off"
+        ]
+      },
+      "off-build": {
+        "command": [
+          "cmake",
+          "--build",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-off",
+          "--parallel",
+          "8"
+        ],
+        "returncode": 0,
+        "seconds": 13.519608333008364,
+        "log": "off-build.log",
+        "sha256": "bbb86e72b3a3974e140c754bc3145cddd4d1209dc0bd7c24b0184b1a12c692c5",
+        "tail": [
+          "[74/77] Building CXX object CMakeFiles/_core.dir/bindings/algebra.cpp.o",
+          "[75/77] Linking CXX shared module _core.cpython-314-darwin.so",
+          "[76/77] Linking CXX executable wolfsymb_tests"
+        ]
+      },
+      "off-ctest": {
+        "command": [
+          "ctest",
+          "--test-dir",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-off",
+          "--output-on-failure"
+        ],
+        "returncode": 0,
+        "seconds": 0.8128250829176977,
+        "log": "off-ctest.log",
+        "sha256": "4768703730bfdf581e6ee347ceb8c16c1e3e7d8997d005eadd4b503e43c540a2",
+        "tail": [
+          "100% tests passed out of 74",
+          "",
+          "Total Test time (real) =   0.76 sec"
+        ]
+      },
+      "asan-configure": {
+        "command": [
+          "cmake",
+          "-S",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/worktrees/neural-round7",
+          "-B",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-asan",
+          "-G",
+          "Ninja",
+          "-DWOLFSYMB_BUILD_TESTS=ON",
+          "-DWOLFSYMB_BUILD_LIBRARYLINK=OFF",
+          "-DCMAKE_BUILD_TYPE=Debug",
+          "-DWOLFSYMB_WITH_NEURAL=ON",
+          "-DWOLFSYMB_BUILD_PYTHON=OFF",
+          "-DWOLFSYMB_SANITIZE=ON"
+        ],
+        "returncode": 0,
+        "seconds": 0.5442345420597121,
+        "log": "asan-configure.log",
+        "sha256": "cc7cb6e18100fe10aabf8b4dbd0cfacef7e8cc22709bd2d274142840caddab06",
+        "tail": [
+          "-- Configuring done (0.5s)",
+          "-- Generating done (0.0s)",
+          "-- Build files have been written to: /Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-asan"
+        ]
+      },
+      "asan-build": {
+        "command": [
+          "cmake",
+          "--build",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-asan",
+          "--parallel",
+          "8",
+          "--target",
+          "wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 10.801542000030167,
+        "log": "asan-build.log",
+        "sha256": "7c72f0c775ace414d164e187f09f2ab4ef5867e78c0ebe1f15bf3c2069fa7b7c",
+        "tail": [
+          "[57/60] Linking CXX static library libwolfsymb_core.a",
+          "[58/60] Linking CXX static library wolf_neural_module/cpp/libwolfsymb_neural_rt.a",
+          "[59/60] Linking CXX executable wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ]
+      },
+      "asan-native": {
+        "command": [
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-asan/wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 0.5530642500380054,
+        "log": "asan-native.log",
+        "sha256": "6d8fc9bdcb778d5d56c6b3fdca4722d430b1f842c766a375c1c71e585782450f",
+        "tail": [
+          "===============================================================================",
+          "All tests passed (450 assertions in 13 test cases)",
+          ""
+        ]
+      },
+      "tsan-configure": {
+        "command": [
+          "cmake",
+          "-S",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/worktrees/neural-round7",
+          "-B",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-tsan",
+          "-G",
+          "Ninja",
+          "-DWOLFSYMB_BUILD_TESTS=ON",
+          "-DWOLFSYMB_BUILD_LIBRARYLINK=OFF",
+          "-DCMAKE_BUILD_TYPE=Debug",
+          "-DWOLFSYMB_WITH_NEURAL=ON",
+          "-DWOLFSYMB_BUILD_PYTHON=OFF",
+          "-DWOLFSYMB_TSAN=ON"
+        ],
+        "returncode": 0,
+        "seconds": 0.5958090419881046,
+        "log": "tsan-configure.log",
+        "sha256": "e624d1c7275080950c9013fe47c76f09886499c30227a9410ca5c107f732f79d",
+        "tail": [
+          "-- Configuring done (0.5s)",
+          "-- Generating done (0.0s)",
+          "-- Build files have been written to: /Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-tsan"
+        ]
+      },
+      "tsan-build": {
+        "command": [
+          "cmake",
+          "--build",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-tsan",
+          "--parallel",
+          "8",
+          "--target",
+          "wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 8.810867834021337,
+        "log": "tsan-build.log",
+        "sha256": "1232d19aba651788df217aa1b063d1f86744823ac043f7c06c018b687e09d0e7",
+        "tail": [
+          "[57/60] Linking CXX static library libwolfsymb_core.a",
+          "[58/60] Linking CXX static library wolf_neural_module/cpp/libwolfsymb_neural_rt.a",
+          "[59/60] Linking CXX executable wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ]
+      },
+      "tsan-native": {
+        "command": [
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-tsan/wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 1.2840412920340896,
+        "log": "tsan-native.log",
+        "sha256": "b04659c6e8ade0dcb152a1e2130eb3febd8f2ba7bfba5c7cb6b6ec2937a1d3ba",
+        "tail": [
+          "===============================================================================",
+          "All tests passed (450 assertions in 13 test cases)",
+          ""
+        ]
+      },
+      "on-ctest": {
+        "command": [
+          "ctest",
+          "--test-dir",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-on",
+          "--output-on-failure"
+        ],
+        "returncode": 0,
+        "seconds": 0.9812376250047237,
+        "log": "on-ctest.log",
+        "sha256": "0204f9e605149a8824f187bfc3719621828c3f5e04b07b6d57e9870a0c944f15",
+        "tail": [
+          "100% tests passed out of 87",
+          "",
+          "Total Test time (real) =   0.91 sec"
+        ]
+      },
+      "module-on": {
+        "command": [
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "wolf_neural_module/tests"
+        ],
+        "returncode": 0,
+        "seconds": 13.99668387498241,
+        "log": "module-on.log",
+        "sha256": "a3d04ce5e57950013516adf94417c05e12da072e61e305848723f3142bff39a3",
+        "tail": [
+          "........................................................................ [ 93%]",
+          "..........................................                               [100%]",
+          "618 passed in 13.72s"
+        ]
+      },
+      "module-off": {
+        "command": [
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "wolf_neural_module/tests"
+        ],
+        "returncode": 0,
+        "seconds": 8.88615987508092,
+        "log": "module-off.log",
+        "sha256": "f7a1cf265f444a15a0450f5193d9342c82d55bc2f5f12bdc8f0bc4c26c1e13d2",
+        "tail": [
+          "SKIPPED [1] wolf_neural_module/tests/test_strong_teacher.py:65: optional native runtime",
+          "SKIPPED [1] wolf_neural_module/tests/test_strong_teacher.py:99: optional native runtime",
+          "510 passed, 108 skipped in 8.58s"
+        ]
+      },
+      "default-trace-old": {
+        "command": [
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/venv/bin/python",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/round7-qualification-v1/default_trace_probe.py"
+        ],
+        "returncode": 0,
+        "seconds": 0.1824708750937134,
+        "log": "default-trace-old.log",
+        "sha256": "f7f013a704f9ccec7d4a8afa61a8a64775c9093fb0fe9c0cf34599f7b91fdb0f",
+        "tail": [
+          "[{\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 4, \"identity_results\": 16, \"states_expanded\": 5}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 1, \"identity_results\": 21, \"states_expanded\": 2}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 8, \"identity_results\": 10, \"states_expanded\": 9}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}]"
+        ]
+      },
+      "default-trace-new": {
+        "command": [
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/venv/bin/python",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/round7-qualification-v1/default_trace_probe.py"
+        ],
+        "returncode": 0,
+        "seconds": 0.17517745797522366,
+        "log": "default-trace-new.log",
+        "sha256": "f7f013a704f9ccec7d4a8afa61a8a64775c9093fb0fe9c0cf34599f7b91fdb0f",
+        "tail": [
+          "[{\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 4, \"identity_results\": 16, \"states_expanded\": 5}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 1, \"identity_results\": 21, \"states_expanded\": 2}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 8, \"identity_results\": 10, \"states_expanded\": 9}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}]"
+        ]
+      },
+      "native-linkage": {
+        "command": [
+          "otool",
+          "-L",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round7-asan/wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 0.12383279099594802,
+        "log": "native-linkage.log",
+        "sha256": "6e5f5fa1ee4e9a26384ac5f39c6e58ac6dc0ed8e149f2d7d18d0d18ec46e5810",
+        "tail": [
+          "\t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2100.43.0)",
+          "\t@rpath/libclang_rt.asan_osx_dynamic.dylib (compatibility version 0.0.0, current version 0.0.0)",
+          "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)"
+        ]
+      }
+    },
+    "default_trace_cases": 9,
+    "default_traces_identical": true,
+    "native_source_manifest_sha256": "707b35d47acc80db3b6d27f8555218ebeb1a3c5a54f4307be7acb0c3faa31910",
+    "off_binary_sha256": "cbdf1aea2c81d15b7573443859711fe947e532dcf850a4dc880b4cb4aa1e4f5f",
+    "moving_parent_qualified": false,
+    "new_wheels_built": false,
+    "sanitizer_suppressions_added": false
+  },
+  "garden": {
+    "families": 566,
+    "nodes": 8995,
+    "edges": 66866,
+    "queries": 1297,
+    "labels": 15564,
+    "attempts": 432750,
+    "splits": {
+      "train": 466,
+      "validation": 100
+    },
+    "quarantined": 0,
+    "unchecked_edges": 0,
+    "schema": "garden-audit/1",
+    "passed": true,
+    "edges_replayed": 66866,
+    "template_overlap": 0,
+    "synthetic_seed_regeneration": true,
+    "trust": "exact; independent sampling; no production certificate"
+  },
+  "model_parity": {
+    "passed": true,
+    "golden_validation_panels": 100,
+    "models": [
+      {
+        "arm": "control",
+        "seed": 0,
+        "checkpoint_id": "8b33c7ea100d96585b55a9ef2a1854609beb77dbcb516336e367bd6238e5661f",
+        "passed": true,
+        "maximum_absolute_error": 4.76837158203125e-07
+      },
+      {
+        "arm": "control",
+        "seed": 1,
+        "checkpoint_id": "9b8d9ff146d8622ce76aff8588e5dacd53c116a680e3866be40132057669e8fe",
+        "passed": true,
+        "maximum_absolute_error": 7.152557373046875e-07
+      },
+      {
+        "arm": "control",
+        "seed": 2,
+        "checkpoint_id": "1145a9065110fa523b4a17036b0f606483cafbb519cc7ba97799939865ff01c7",
+        "passed": true,
+        "maximum_absolute_error": 4.470348358154297e-07
+      },
+      {
+        "arm": "failure",
+        "seed": 0,
+        "checkpoint_id": "e1b7f8ebfa293f1c9244fe2720471036fd6b75d3cca07a13c128283c23cda89f",
+        "passed": true,
+        "maximum_absolute_error": 5.364418029785156e-07
+      },
+      {
+        "arm": "failure",
+        "seed": 1,
+        "checkpoint_id": "854bb024d24e0a5c03b55e7e5a50cf7cd4847c4be5107062555297a3f29a1e98",
+        "passed": true,
+        "maximum_absolute_error": 4.470348358154297e-07
+      },
+      {
+        "arm": "failure",
+        "seed": 2,
+        "checkpoint_id": "0584f4bb7c705260311225480063869985612888190d8aacf4b0f44f66b17412",
+        "passed": true,
+        "maximum_absolute_error": 6.109476089477539e-07
+      }
+    ],
+    "kernel": {
+      "version": "0.1.0",
+      "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+      "binary_sha256": "fe5d9fcc47974e4bac82566f5ac4c0c144bd63e4453b8bee9eaaa8447f29f7cb"
+    }
+  },
+  "production_promoted": false,
+  "neural_advantage_established": false,
+  "frozen_expression_shards_opened": false,
+  "decisions": {
+    "data": "positive short-budget development effect; expand original TRAIN mechanisms and student coverage in a measured next tranche; one-second result remains inconclusive",
+    "selection": "offline objective regret worsened in every seed while timed short-budget quality improved; require end-to-end selection evidence",
+    "scale": "pilot only: 36 informative panels, 34 matched replacements, no new independent ancestry; 1k/5k/10k scale gates remain open",
+    "architecture": "retain the conditional small controller and current runtime score; representation and P3 scheduler changes remain separate experiments",
+    "admission": "retain bound evidence reuse as an explicit research option; all timed arms use the same admission setting"
+  },
+  "limitations": [
+    "seven reused development groups; three training seeds and timing repeats are not new independent inputs",
+    "capture has bounded, often truncated event traces; no complete causal attribution",
+    "pilot uses row quotas and reports actual teacher CPU shares; the proposed 50/25/25 CPU allocation was not attained",
+    "under_covered pilot rows are non-loss student detours, not newly reviewed independent mechanisms",
+    "horizon labels are auxiliary observed-graph witnesses, not independently multiplied training samples",
+    "no independent confirmation cohort, learned parent adapter, current-parent qualification or fresh wheels"
+  ],
+  "implementation_commits": [
+    "bc05007",
+    "f0b16f4"
+  ],
+  "source_sha256": {
+    "scripts/round6_receipt.py": "7455310c8a101d13a4988a5eef9919980eda5d2caa79848f479f86cbd395cf19",
+    "scripts/controller_campaign.py": "dba7d2b2ba9e057019e9226baa572d1aa0c55c740ac2aea9c69dad1b88253621",
+    "scripts/qualify_round6.py": "4fec64ba9e67c6aa2f6d84ce664b587fb7e35412fe7845bb36ad2e6063bfcf4f"
+  }
+}
