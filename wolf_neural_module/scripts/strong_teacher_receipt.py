@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import time
 
 import numpy as np
@@ -20,6 +21,8 @@ def run(args):
     started = time.monotonic()
     kernel.ws.set_threads(1)
     data, manifest = D.load(args.dataset)
+    if kernel.provenance()!=manifest['identity']['kernel']:
+        raise ValueError('loaded kernel differs from teacher dataset')
     _, base = D.load(args.base)
     inherited = set(manifest['base_case_ids'])
     additional = [r for r in manifest['cases'] if r['id'] not in inherited]
@@ -34,15 +37,17 @@ def run(args):
     else:
         families = sorted({r['family'] for r in additional if 'tensors' in r})
         audited = []
+        replayed = 0
         with GardenStore(manifest['garden_directory']) as store:
             for family in families:
                 provenance = json.loads(store.db.execute('SELECT provenance FROM families WHERE id=?',(family,)).fetchone()[0])
-                D.audit_family(store, family, provenance)
+                replayed += D.audit_family(store, family, provenance)
                 audited.append(family)
                 print(json.dumps({'families_audited':len(audited),'total':len(families)}),flush=True)
             garden = store.summary()
         audit = {'schema':'strong-teacher-data-audit/1','dataset_id':manifest['id'],
             'loader_source_sha256':sha(Path(D.__file__)), 'families':audited, 'garden':garden,
+            'affected_family_edges_replayed':replayed,
             'semantics':D.audit_semantics(args.dataset),'validation_unchanged':True,
             'additional_train_queries':sum('tensors' in r for r in additional),
             'unresolved':sum('tensors' not in r for r in additional), 'seconds':time.monotonic()-started}
@@ -74,9 +79,20 @@ def run(args):
         models.append({'seed':seed,'checkpoint':policy.manifest['id'],'validation':validation,
             'ranked_panels':len(parity),'numpy_native_parity':True,'training_report_sha256':sha(path/'report.json')})
     comparison = load_json(args.comparison) if args.comparison.exists() else None
+    if comparison and comparison['dataset_id']!=manifest['id']:
+        raise ValueError('comparison dataset differs')
+    tests = {}
+    for label, path in (('on',args.module_on_log),('off',args.module_off_log)):
+        if path:
+            match = re.search(r'(\d+) passed(?:, (\d+) skipped)? in ',path.read_text())
+            if not match or 'FAILED ' in path.read_text():
+                raise ValueError('module test summary failed or missing')
+            tests[label] = {'passed':int(match[1]),'skipped':int(match[2] or 0),'log_sha256':sha(path)}
     receipt = {'schema':'strong-teacher-checkpoint/1','dataset_id':manifest['id'],'base_dataset_id':base['id'],
         'kernel':kernel.provenance(),'audit':audit,'models':models,
         'training_counts':{k:len(v['x']) for k,v in data.items()},
+        'module_tests':tests,'receipt_source_sha256':sha(Path(__file__)),
+        'comparison_sha256':sha(args.comparison) if comparison else None,
         'comparison':{k:comparison[k] for k in ('wins','ties','losses','components','component_interval')} if comparison else None,
         'production_promoted':False,'neural_benefit_claimed':False,'frozen_test_opened':False,
         'limitations':['training queries selected by checked TRAIN headroom; validation data retained unchanged',
@@ -95,4 +111,6 @@ if __name__=='__main__':
     p.add_argument('--comparison',type=Path,default=ROOT/'reports/controller_strong_teacher.json')
     p.add_argument('--output',type=Path,default=ROOT/'reports/strong_teacher_checkpoint.json')
     p.add_argument('--reuse-audit',action='store_true')
+    p.add_argument('--module-on-log',type=Path)
+    p.add_argument('--module-off-log',type=Path)
     print(json.dumps(run(p.parse_args()),indent=2))

@@ -5,6 +5,17 @@ graph models and authored-trajectory fine-tunes exist. **No model has passed
 the gate for stronger simplification than B2 or been promoted.** NS-2 v2.1
 remains the governing specification.
 
+The [stronger-teacher round](strong_teacher_checkpoint.json) is complete:
+24 larger TRAIN seeds, 72 checked search observations, and 48 new checked prefix
+queries give **282 train / 12 unchanged validation frames**. Offline path replay
+finds headroom on 9/24 inputs at 0.1 seconds and 6/24 at one second. Three new
+controllers still fail uniform validation CE and give **0 wins / 108 ties / 0
+losses** versus native B2. No promotion. All 27 affected garden families were
+replayed, with zero quarantines/unchecked edges. Current module checks:
+**458 ON; 403 / 55 optional skips OFF**. See the
+[campaign update](../docs/SIMPLIFIER_TRAINING_SPRINT.md#priority-follow-through--24-october)
+for the source checkpoints, limits and next independent reversible-family work.
+
 The conceptual revision is implemented: arithmetic-aware features, a cheap native
 B2 controller, matched sibling teachers, semantic/pairwise supervision, checked
 recipe portfolios, sparse relational controls and a completed training-only

@@ -29,12 +29,15 @@ def publish(report, directory, output):
     compact = {k: v for k, v in report.items() if k != 'observations'}
     compact['local_full_report'] = {'path': str(full.resolve()), 'sha256': sha(full)}
     compact['observations'] = []
+    stats_keys = ('elapsed_seconds', 'budget_overrun_seconds', 'actions_attempted', 'states_expanded',
+                  'max_depth_reached', 'max_depth_expanded', 'network_seconds', 'checker_seconds', 'budget_limit')
     for observation in report['observations']:
-        row = {k: v for k, v in observation.items() if k not in ('trace', 'qualification')}
+        row = {k: v for k, v in observation.items() if k not in ('trace', 'qualification', 'stats', 'discovery_budget')}
+        row['stats'] = {k: v for k, v in observation.get('stats', {}).items() if k in stats_keys}
         artifact = directory / 'cases' / observation['case'] / (observation['method'] + '.json')
         row['artifact'] = {'path': str(artifact.resolve()), 'sha256': sha(artifact)}
         row['qualification'] = {allowance: {**{k: v for k, v in q.items() if k not in ('result', 'initial_conditions')},
-            'after': q['result']['complexity_after'], 'stats': q['result']['stats']}
+            'after': q['result']['complexity_after'], 'stats': {k: v for k, v in q['result']['stats'].items() if k in stats_keys}}
             for allowance, q in observation.get('qualification', {}).items()}
         compact['observations'].append(row)
     save(output, compact)

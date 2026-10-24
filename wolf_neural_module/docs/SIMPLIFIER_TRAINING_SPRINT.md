@@ -15,6 +15,64 @@ not a background job.
 
 ### Priority follow-through — 24 October
 
+**Stronger-teacher round completed.** [Discovery receipt](../reports/strong_teacher.json)
+and [training/check receipt](../reports/strong_teacher_checkpoint.json): 24
+outcome-unfiltered TRAIN seeds, selected by ancestry round robin with larger
+inputs first, span 157–8,813 leaves (median 1,140). Native B2, seeded B3 and
+the existing NumPy ns-s search each receive two seconds, 8,192 actions and
+depth 16. The student catalogue remains four targets/four subset proposals.
+All 72 observations replay with construction guards preserved; ten ns-s runs
+fall back (eight encoder-bound failures, two inference deadline failures).
+No new search implementation was introduced.
+
+Known checked paths beat the short native B2 reference on **9/24 inputs at
+0.1 seconds and 6/24 at one second**, including a 6,874→288-leaf path versus
+B2's 326 leaves. Offline discovery/selection is excluded from that replay time;
+these are conditional TRAIN headroom measurements. Native B2/B3 supplied the
+selected improvements; this run does not establish an ns-s teacher advantage.
+
+The accepted paths supply **48 train-only prefix queries**, with full source
+provenance and replayable continuations. A teacher's next action is included in
+its candidate panel, and following its continuation spends that sibling's
+ordinary action, state, depth and time allowance before native B2 resumes.
+Other siblings keep the same configured allowances; these are best-known
+feasible endpoints, not proofs that unvisited alternatives are bad. All edges
+receive local exact checks, every admitted endpoint receives eight independent
+guarded checks, and the deterministic modular sample is retained. The 27 affected
+families were audited again with no disagreement or quarantine.
+
+The new shared-store tensor view is `local/controller-strong-teacher-v8`:
+**282 train / 12 unchanged validation queries**. Three width-32 controllers at
+`local/controller-strong-models-v8/seed-{0,1,2}/best` trained with the existing
+early-stopping protocol. Their selected validation CE is **1.9002 / 1.8839 /
+1.7721**, against uniform **1.7580**: all fail that individual gate. All 36 held
+candidate panels (216 action rows) pass NumPy/native float32 parity and golden
+ranking checks. The [equal-allowance pilot](../reports/controller_strong_teacher.json)
+is **0 wins / 108 ties / 0 losses** versus native B2 across three seeds and
+0.1/1/10-second profiles. This resident-model pilot reports overruns and retains
+the previous three ancestry groups; it is not a strict isolated-deadline or
+generalization claim. **No promotion.**
+
+The increment passes **458 module tests ON; 403 / 55 optional skips OFF** on
+the previously qualified staged binaries at parent `04c1f1d`. C++ and parent
+interfaces were unchanged; earlier native/parent/sanitizer evidence is retained,
+not rerun or relabeled. Expression-bearing discovery observations remain local;
+the published receipt links their hashes.
+
+Reproduce the discovery at source checkpoint `c9a87b5` using
+`scripts/strong_teacher_campaign.py`; continuation preparation is implemented in
+`scripts/strong_teacher_training.py`, then use `scripts/controller_campaign.py`
+(`train` / `compare`) and `scripts/strong_teacher_receipt.py`. Completed local
+jobs retain their original source hashes; changed jobs require fresh directories.
+
+**Next priority:** build independent reversible construction families, reserving
+whole validation families before solver outcomes are observed. This addresses
+the inverse-control shortage and supplies a predeclared deeper validation
+cohort. Diagnose action-ranking regret separately from probability calibration;
+the new headroom has not yet become a controller gain. Do not scale the current
+model or collect more copies of the same easy seeds. Parent consolidation still
+requires the five behavioral contracts below.
+
 The [priority receipt](../reports/search_priority_checkpoint.json) records the
 next experiments and their negative results. Frozen test expressions remain
 closed. These pilots extend the engineering checkpoint below; they do not

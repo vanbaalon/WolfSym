@@ -1,0 +1,155 @@
+{
+  "schema": "strong-teacher-checkpoint/1",
+  "dataset_id": "cac865ebe8aca76946f13c642d40682d210a0422256ce71de511e36bb611c78e",
+  "base_dataset_id": "a1ae06ba607dadf2bb47bb62dec4bbcd4ea42e7106667612d3c54d6340886e06",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "0b5ce134a8f6520fde229803ae2b23c9db07e312d0c291256a8764d6f8236c24"
+  },
+  "audit": {
+    "schema": "strong-teacher-data-audit/1",
+    "dataset_id": "cac865ebe8aca76946f13c642d40682d210a0422256ce71de511e36bb611c78e",
+    "loader_source_sha256": "a82983e4e749e84ffbda1e706191a2f6f6da05ee4dcd5fa051098ca7fb1ab8f6",
+    "families": [
+      "11c9ff3e889298c63804938e8f741d01ce702a553972b7ca4463c806f172b645",
+      "1b24458942e2bb1f8478ec155acde485f11a87f0aa0bf7f383b178118e370645",
+      "2e1f96700a52b25aab22f5d65bdfd1d1421a26996d32f0e9c8b29c07f14e8bbd",
+      "2f7bfdd7de2c490679753c0aeaf0b796b43ac2a9c9fe597e83564e71d232c0ef",
+      "33853422edfd2e79ecbef90cf95d0d174f0ae230b77bf2e0d89a3b7958794126",
+      "3523f358270ca05f7be7a9f4772f262805941e3affdb0c71ed51602665c650bb",
+      "4360d1f5b5e6657ebb421bc9ea8075d80ece6a279fff29c65c9608a1a3047a5c",
+      "44de2092f8ce59b9623bbfed186344a2a8030a44ecda8fe4cc87a884a3c9bf06",
+      "6361ec9982a9285576d28df867499f012dfe7acc49fa12de563e4452d9e4283c",
+      "68786e7091d6a25cbe92cc46f4d1ed8780b51620d92aae036468a81a724fd2ac",
+      "69ce8ebb2ff09e9d54b44458178650c17dfff983c060b4e5783f71046c761e6f",
+      "71aeb60cfa8fdb79294a9ec1eb0c14c90fa9bfb79db9d65be8db2a3ee23dd049",
+      "82a4257b59e3ae6e4a10d447fd0a3bab253c3757873843dc2400f67ec3347a4d",
+      "850f2c673c9ab29b22e67a22e00fe570b8ba93ad9bcb4018a447171f217d9044",
+      "93f5f8552de2702fe5df85a7637ba929326d545ce556f6e08b628b320a99ec61",
+      "a2db5d32c1c939a2202b4431f3268f0a6a52eebf023d32654c62731ce9c1afee",
+      "a4324a028f2a55fe66d029f20fb73cf0d2117bf857b6c5d63260beabc0bbc5f9",
+      "a76869776ab8bfd19d406cd93da9061236e055d2c0a71476ff7a3561c9423a36",
+      "a85e539291a0075e0809856e321e6e0e42ceaee5fd1e72ae7a047cf4feb192c6",
+      "ba71545453ea06aafefdb64b9d0958e3bd6fb1b018b9015bc45af168340e9f87",
+      "c36e41222bf9b0debf93ce7f165686992d409c64e0484b1560698d6b1a0f1e51",
+      "c94f01dd757000cbd4d7a4344d66af4dde782e4372ef1a0121346289670a768c",
+      "cac0080ec5a75d31393907e0620a1daabfa5272fc812089c6babb186d54863e2",
+      "d67522cf12a17995ab070ef943df0c54874e420f312fcb673522f3ea5a958bd9",
+      "e5f611199bd8289ae2e422b7f3c8910905822969c726f2154777b51027d7254a",
+      "eda9ba73d17333e61d906fd4d03e1aec8a1e0eae307d1c419e6a9048ea5bc756",
+      "f0265a66969ea44f2f0cde51a6471eace2b4b67208a317365bbbdd994a9f8004"
+    ],
+    "garden": {
+      "families": 475,
+      "nodes": 4642,
+      "edges": 71664,
+      "queries": 590,
+      "labels": 3567,
+      "attempts": 410759,
+      "splits": {
+        "train": 458,
+        "validation": 17
+      },
+      "quarantined": 0,
+      "unchecked_edges": 0
+    },
+    "affected_family_edges_replayed": 15818,
+    "semantics": {
+      "schema": "semantic-pair-audit/1",
+      "dataset_id": "cac865ebe8aca76946f13c642d40682d210a0422256ce71de511e36bb611c78e",
+      "passed": true,
+      "pairs": {
+        "equal": 135,
+        "separated": 138,
+        "masked": 21
+      },
+      "neural_equality_certificate": false
+    },
+    "validation_unchanged": true,
+    "additional_train_queries": 48,
+    "unresolved": 0,
+    "seconds": 50.065481500001624
+  },
+  "models": [
+    {
+      "seed": 0,
+      "checkpoint": "a62449e02e2fb134a60790a22f2d74a12b13e4cc84ec9bf62f3d415f3f60ed9a",
+      "validation": {
+        "policy_ce": 1.9002209901809692,
+        "uniform_ce": 1.7579707102190412,
+        "mean_best_known_regret": 0.40441903471946716,
+        "best_known_accuracy": 0.4166666666666667,
+        "benefit_mse": 0.9855240493507673
+      },
+      "ranked_panels": 12,
+      "numpy_native_parity": true,
+      "training_report_sha256": "b8e77b0dad4c39b7f1e7cc320672357792f76e643dc0054cb2964209b9f55245"
+    },
+    {
+      "seed": 1,
+      "checkpoint": "dbe3abba1bcd9c72746731569f31757089c2482cf17f378af941ea9f1517b2bd",
+      "validation": {
+        "policy_ce": 1.8839179277420044,
+        "uniform_ce": 1.7579707102190412,
+        "mean_best_known_regret": 0.3726888597011566,
+        "best_known_accuracy": 0.4166666666666667,
+        "benefit_mse": 0.9553137361610945
+      },
+      "ranked_panels": 12,
+      "numpy_native_parity": true,
+      "training_report_sha256": "61ced5cbab34c9c24cbd80100b6bb9f54a993bfd263f59ffb43c5e3250aeb121"
+    },
+    {
+      "seed": 2,
+      "checkpoint": "71cf4f2213d2a6984ac6bb52206658cf09bad4b209e7d5b41bc05f365237a017",
+      "validation": {
+        "policy_ce": 1.7721195220947266,
+        "uniform_ce": 1.7579707102190412,
+        "mean_best_known_regret": 0.40618088841438293,
+        "best_known_accuracy": 0.4166666666666667,
+        "benefit_mse": 0.9917193062595159
+      },
+      "ranked_panels": 12,
+      "numpy_native_parity": true,
+      "training_report_sha256": "a7e1c6034e05acc403819c59f59dc47b75d5b8d37559a3f86616cc83c7155ef5"
+    }
+  ],
+  "training_counts": {
+    "train": 282,
+    "validation": 12
+  },
+  "module_tests": {
+    "on": {
+      "passed": 458,
+      "skipped": 0,
+      "log_sha256": "87b30d67f3eea51da91b2ad3c7acc56db3936e2d58c5316e9ecfcf205bbcbd3d"
+    },
+    "off": {
+      "passed": 403,
+      "skipped": 55,
+      "log_sha256": "5a6caaa6f16ba0e7525c07ae4fcd23f3abf518a59748176852bcd79f9f5792db"
+    }
+  },
+  "receipt_source_sha256": "5a49ceb126ce44dc21a175a5fcfc55c87e780c5c31171b5c5d2ebfde79827274",
+  "comparison_sha256": "5ffbd81da6d793d6bff9f4dc772d6587bc61c4aae94dda0ea6cd77181b0fd438",
+  "comparison": {
+    "wins": 0,
+    "ties": 108,
+    "losses": 0,
+    "components": 3,
+    "component_interval": [
+      0.0,
+      0.0
+    ]
+  },
+  "production_promoted": false,
+  "neural_benefit_claimed": false,
+  "frozen_test_opened": false,
+  "limitations": [
+    "training queries selected by checked TRAIN headroom; validation data retained unchanged",
+    "three held ancestry components are an engineering pilot, not broad generalization evidence",
+    "offline discovery effort is not included in known-path replay timing",
+    "the partial graph carries best-known feasible labels, not global optima"
+  ]
+}
