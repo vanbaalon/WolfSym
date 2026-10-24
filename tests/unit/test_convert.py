@@ -344,3 +344,26 @@ def test_numerical_values_in_further_computation():
     out = io.StringIO()
     it = run_text("cc := N(1/3 + 1/7, 10)\nQ := 2 * cc - 1\ncheck(Q = 2 * 10/21 - 1 + (2 * cc - 2 * 10/21))\nshow(N(Q))\n", out=out)
     assert it.failed == [] and "-0.0476190476" in out.getvalue(), out.getvalue()
+
+
+def test_reap_sow_partitions_flatten_levels_and_reserved_names():
+    ws = convert_text("""p = IntegerPartitions[5, 2]
+q = IntegerPartitions[4, {2}]
+r = Reap[Do[Sow[i^2], {i, 3}]]
+DistributeIntoNodes[n_, k_] := Flatten[DeleteCases[Flatten[Reap[Do[Sow[Permutations[PadRight[IntegerPartitions[n, k][[i]], k]]], {i, 1, Length[IntegerPartitions[n, k]]}]], 2], Null], 1]
+d = DistributeIntoNodes[2, 2]
+f1 = Flatten[{{1, {2}}, {3}}, 1]
+eta[x_] := x^2
+sum = 0; Do[sum += k, {k, 3}]
+""")
+    assert "etaX(x) := x^2" in ws and "sumX := 0" in ws
+    out = io.StringIO()
+    it = run_text(ws + """check(p = list(list(5), list(4, 1), list(3, 2)))
+check(q = list(list(3, 1), list(2, 2)))
+check(r = list(Null, list(list(1, 4, 9))))
+check(d = list(list(2, 0), list(0, 2), list(1, 1)))
+check(f1 = list(1, list(2), 3))
+check(etaX(3) = 9)
+check(sumX = 6)
+""", out=out)
+    assert it.failed == [] and it.passed == 7, out.getvalue()

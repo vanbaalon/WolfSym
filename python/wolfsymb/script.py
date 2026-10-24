@@ -420,6 +420,8 @@ class Interpreter:
         self.default_range = None
         self.passed = 0
         self.heuristic = 0
+        self._heuristic = False   # set by zero tests (if, while and check conditions)
+        self.sown = []            # reap(...) collectors, innermost last
         self.failed = []
         self.warnings = []
         self.report = []          # (kind, payload) for the markdown report
@@ -1771,7 +1773,7 @@ def _flatten(v, depth=None):
     d = None if depth is None else _int(depth)
 
     def go(x, level):
-        if isinstance(x, list) and (d is None or level < d):
+        if isinstance(x, list) and (d is None or level <= d):
             return [y for z in x for y in go(z, level + 1)]
         return [x]
     return [y for z in v for y in go(z, 1)] if isinstance(v, list) else [v]
@@ -2036,6 +2038,53 @@ def _cases(xs, p):
     return out
 
 
+def _integer_partitions(n, k=None):
+    """IntegerPartitions[n], [n, k] (at most k parts), [n, list(k)] (exactly k parts): decreasing parts,
+    in Mathematica's order (reverse lexicographic)."""
+    n = _int(n)
+    lo, hi = 1, n
+    if k is not None:
+        if isinstance(k, list):
+            lo = hi = _int(k[0]) if len(k) == 1 else None
+            if len(k) == 2:
+                lo, hi = _int(k[0]), _int(k[1])
+        else:
+            hi = _int(k)
+    out = []
+
+    def go(rest, largest, parts):
+        if rest == 0:
+            if lo <= len(parts) <= hi:
+                out.append([api.number(x) for x in parts])
+            return
+        if len(parts) >= hi:
+            return
+        for x in range(min(rest, largest), 0, -1):
+            go(rest - x, x, parts + [x])
+    go(n, n, [])
+    return out
+
+
+def _sp_reap(it, args, env, attrs):
+    """reap(e): e's value and the list of values sow(x) recorded while e ran (Mathematica's Reap:
+    list(value, list(list(x1, x2, ...))), or list(value, list()) when nothing was sown)."""
+    it.sown.append([])
+    try:
+        value = it.eval(args[0], env)
+    finally:
+        got = it.sown.pop()
+    return [value if value is not None else api.symbol("Null"), [got] if got else []]
+
+
+def _sow(x):
+    if _CURRENT is not None and _CURRENT.sown:
+        _CURRENT.sown[-1].append(x)
+    return x
+
+
+SPECIAL["reap"] = _sp_reap
+
+
 def _delete_cases(xs, p):
     return [x for x in _seq(xs) if not _match_q(x, p)]
 
@@ -2120,6 +2169,8 @@ def _string_replace(s, rules):
 
 LIBRARY = {
     "matchQ": _match_q, "cases": _cases, "deleteCases": _delete_cases, "delete": _delete,
+    "integerPartitions": _integer_partitions, "sow": _sow,
+    "expandNumerator": lambda e: _deep(lambda x: api.expand(api.numerator(x)) / api.denominator(x), e),
     "padRight": _pad("right"), "padLeft": _pad("left"), "mapAt": _map_at, "mapThread": _map_thread,
     "mapApply": lambda f, xs: [_call(f, *_seq(x)) for x in _seq(xs)], "arrayFlatten": _array_flatten,
     "matrixExp": _matrix_exp, "stringReplace": _string_replace,
@@ -2444,7 +2495,7 @@ BUILTINS = {
     # lists
     "part": lambda v, *idx: _part(v, idx),
     "map": lambda f, xs: _map(f, xs), "get": _at_key, "first": lambda v: v[0],
-    "last": lambda v: v[-1], "flatten": lambda v: [y for x in v for y in (x if isinstance(x, list) else [x])],
+    "last": lambda v: v[-1], "flatten": lambda v, n=None: _flatten(v, n),
 }
 
 CONSTANTS = {"I": lambda: api.I, "pi": lambda: api.pi, "inf": lambda: api.oo, "EulerGamma": lambda: api.EulerGamma,

@@ -77,7 +77,8 @@ _SAME = {
     "Partition": "partition", "Last": "last", "Thread": "thread", "Exponent": "exponent",
     "SeriesCoefficient": "seriesCoefficient", "Residue": "residue", "MatchQ": "matchQ", "Cases": "cases",
     "DeleteCases": "deleteCases", "Delete": "delete", "PadRight": "padRight", "PadLeft": "padLeft",
-    "MapAt": "mapAt", "MapThread": "mapThread", "ArrayFlatten": "arrayFlatten",
+    "MapAt": "mapAt", "MapThread": "mapThread", "IntegerPartitions": "integerPartitions", "Reap": "reap",
+    "Sow": "sow", "ExpandNumerator": "expandNumerator", "ArrayFlatten": "arrayFlatten",
     "MatrixExp": "matrixExp", "StringReplace": "stringReplace", "StringRiffle": "stringRiffle",
     "ParallelMap": "map",
 }
@@ -142,9 +143,22 @@ def ident(name: str) -> str:
     s = "".join(out) or "x"
     if not s[0].isalpha():
         s = "v" + s
-    if s in ("I", "pi", "inf", "EulerGamma"):
-        s = s + "X"
+    if s in ("I", "pi", "inf", "EulerGamma") or s in _reserved():
+        s = s + "X"       # a notebook's own name that is a script word (eta, delta, sum, table, ...)
     return s
+
+
+_RESERVED = []
+
+
+def _reserved():
+    """Script vocabulary that a notebook's names must not take over: built-in functions, special
+    forms and variadic heads (Mathematica's built-ins are mapped explicitly, not through ident)."""
+    if not _RESERVED:
+        from .script import BUILTINS, SPECIAL
+        _RESERVED.append(set(BUILTINS) | set(SPECIAL) | {"eta", "mzv", "hpl", "mpl", "check", "lam", "binder",
+                                                          "meta", "cond", "at", "subst"})
+    return _RESERVED[0]
 
 
 def _real(text: str):
@@ -165,7 +179,7 @@ def conv(t, ctx=None):
             if v in _CONSTANTS:
                 return _CONSTANTS[v]
             if v == "Null":
-                return C("void")
+                return S("Null")      # a value (statements that are only Null are dropped)
             return S(ident(v))
         if kind == "real":
             return _real(v)
