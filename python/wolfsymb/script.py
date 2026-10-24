@@ -3049,6 +3049,7 @@ BUILTINS = {
     "solve": _solve, "solveFor": _solve_for, "lhs": _lhs, "rhs": _rhs, "zeroForm": lambda eq: calculus._as_zero_form(eq),
     # calculus
     "dsolve": lambda eq, f, *conds: calculus.dsolve(eq, f, *conds),
+    "frobenius": lambda eq, f, n=6: calculus.frobenius(eq, f, _int(n)),
     "epsilon": lambda *idx: api.number(_perm_sign([_int(i) for i in idx])), "eulerLagrange": lambda L, *fs: calculus.euler_lagrange(
         L, fs[0] if len(fs) == 1 else list(fs)),
     "powerRecurrence": _power_recurrence, "limit": lambda e, x, a, d="both": api.limit(_num(e), x, a, d),

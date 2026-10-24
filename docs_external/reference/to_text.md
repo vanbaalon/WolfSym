@@ -69,7 +69,7 @@ to_text(e, 'fullform')
 to_text(diff(f(x), x)), to_text(diff(f(x**2), x))
 ```
 ```text
-= ('diff[x](f(x))', '2 * x * fderiv(f, seq{1}, x^2)')
+= ('diff[x](f(x))', "2 * x * f'(x^2)")
 ```
 
 ### Possible issues

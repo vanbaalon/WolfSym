@@ -51,7 +51,9 @@ Syntax (FacetIR Surface, amended 24 October 2026):
 - `lieAlgebra({Lx, Ly, Lz}, (i, j) |-> bracket)` builds a Lie algebra from its brackets (indices from 0). For
   components with a `metric`: `lower(g, T)`, `raise(g, T, 0)` (index slots from 0, all by default),
   `mixed(g, T)`, and `changeCoordinates(g, {x -> r cos(t), y -> r sin(t)}, {r, t})` (also for expressions).
-  `solve` handles polynomial systems, including solutions with multiplicity.
+  `solve` handles polynomial systems, including solutions with multiplicity. `dsolve` knows Bessel and Airy
+  equations and polynomial solutions (Legendre); `frobenius(eq, y(x), n)` gives series solutions about 0;
+  `integrate` gives erf and Ei where they occur.
 - Lists: `{1, 2, 3}` is `list(1, 2, 3)` (printed with braces); a set is `set(...)`. Names may use Greek and
   Latin letters: `θ`, `Γnew`, `é`; `π` is the constant (`2πr`), and `ℯ`, `∞`, `ⅈ`, `→`, `↦`, `≤`, `≥`, `≠` are
   read as `exp(1)`, `inf`, `I`, `->`, `|->`, `<=`, `>=`, `!=`.

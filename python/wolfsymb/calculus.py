@@ -24,7 +24,7 @@ from .errors import UnsupportedDomainError
 from .trig import exp_to_trig, trig_reduce, trig_simplify, trig_to_exp
 
 __all__ = ["substitute_function", "euler_lagrange", "integrate", "dsolve", "power_recurrence", "Equation",
-           "simplify_full", "canonical", "zero_test", "is_zero", "power_expand"]
+           "simplify_full", "canonical", "zero_test", "is_zero", "power_expand", "frobenius"]
 
 
 # ---------------------------------------------------------------- equations and zero tests
@@ -551,10 +551,16 @@ def _int_rational(e: Expr, x: Expr):
         if _is_polynomial(rest, x):
             total = total + c * _int_polynomial(rest, x)
             continue
-        num, den = numerator(rest), denominator(rest)
-        base, k = den, 1
-        if den.kind == "pow" and not _depends(den.args[1], x) and den.args[1].is_number():
-            base, k = den.args[0], int(str(den.args[1]))
+        # the partial fraction's own structure: N * B^(-k) (denominator() would expand B^k)
+        num, base, k = number(1), None, 1
+        for f in (rest.args if rest.kind == "mul" else [rest]):
+            if f.kind == "pow" and f.args[1].is_number() and _depends(f.args[0], x) and \
+                    f.args[1].to_python() < 0 and base is None and f.args[1].to_python() == int(f.args[1].to_python()):
+                base, k = f.args[0], -int(f.args[1].to_python())
+            else:
+                num = num * f
+        if base is None:
+            num, base, k = numerator(rest), denominator(rest), 1
         bc = coefficients(expand(base), x)
         deg = max(bc)
         nc = coefficients(expand(num), x) if _depends(num, x) else {0: num}
@@ -567,6 +573,17 @@ def _int_rational(e: Expr, x: Expr):
             else:
                 total = total + c * nc[0] / a1 * base ** (1 - k) / (1 - k)
             continue
+        if k >= 2 and deg >= 2:
+            # Hermite reduction: S B + T B' = N, int N/B^k = -T/((k-1) B^(k-1)) + int (S + T'/(k-1))/B^(k-1)
+            red = _hermite_step(expand(num), expand(base), k, x)
+            if red is None:
+                return None
+            rational_part, rest_num = red
+            F = _int_rational(together(rest_num / base ** (k - 1)), x)
+            if F is None:
+                return None
+            total = total + c * (rational_part + F)
+            continue
         if deg == 2 and k == 1 and max(nc) <= 1:
             a2, a1, a0 = bc.get(2, 0), bc.get(1, 0), bc.get(0, 0)
             B, C = nc.get(1, 0), nc.get(0, 0)
@@ -574,12 +591,36 @@ def _int_rational(e: Expr, x: Expr):
             # (B x + C)/(a2 x^2 + a1 x + a0) = B/(2 a2) * base'/base + (C - B a1/(2 a2))/base
             part = B / (2 * a2) * log(base)
             rest_c = C - B * a1 / (2 * a2)
-            q = sqrt(disc)
-            part = part + rest_c * 2 / q * atan((2 * a2 * x + a1) / q)
+            if disc.is_number() and disc.to_python() < 0:
+                # real irrational roots: logarithms, not atan of an imaginary argument
+                r = sqrt(-disc)
+                part = part + rest_c / r * log((2 * a2 * x + a1 - r) / (2 * a2 * x + a1 + r))
+            else:
+                q = sqrt(disc)
+                part = part + rest_c * 2 / q * atan((2 * a2 * x + a1) / q)
             total = total + c * part
             continue
         return None
     return total
+
+
+def _hermite_step(N: Expr, B: Expr, k: int, x: Expr):
+    """One Hermite reduction step for N/B^k (B square-free): (rational part, numerator over B^(k-1))."""
+    from .algebra import solve_linear
+    from .api import coefficients, degree
+    d = degree(B, x)
+    Ss = [symbol(f"wsS{i}") for i in range(max(d - 1, 1))]
+    Ts = [symbol(f"wsT{i}") for i in range(d)]
+    S = sum((v * x ** i for i, v in enumerate(Ss)), number(0))
+    T = sum((v * x ** i for i, v in enumerate(Ts)), number(0))
+    eqs = [v for v in coefficients(expand(S * B + T * diff(B, x) - N), x).values() if v != 0]
+    try:
+        sol = solve_linear(eqs, Ss + Ts)
+    except UnsupportedDomainError:
+        return None
+    S, T = substitute(S, sol), substitute(T, sol)
+    S, T = substitute(S, {v: 0 for v in Ss + Ts}), substitute(T, {v: 0 for v in Ss + Ts})
+    return -T / ((k - 1) * B ** (k - 1)), expand(S + diff(T, x) / (k - 1))
 
 
 def _exp_poly_terms(e: Expr, x: Expr):
@@ -621,6 +662,86 @@ def _int_exp_poly(e: Expr, x: Expr):
             dP = diff(dP, x)
             k += 1
         total = total + exp(alpha * x + beta) * s
+    return total
+
+
+def _int_special(e: Expr, x: Expr):
+    """Antiderivatives with erf and Ei: P(x) exp(A x^2 + B x + C) (completing the square, then the
+    reduction 2A I_n = x^(n-1) e^q - (n-1) I_(n-2) - B I_(n-1)), and R(x) exp(alpha x + beta) for
+    rational R with linear denominators (partial fractions; 1/(x - b) gives Ei, higher poles reduce
+    by parts). None when the form does not apply."""
+    from .api import coefficients, degree, erf, expIntegralEi, rational
+    terms = []
+    for term in (e.args if e.kind == "add" else [e]):
+        R, arg = number(1), number(0)
+        for f in (term.args if term.kind == "mul" else [term]):
+            if f.kind == "call" and f.name == "exp":
+                arg = arg + f.args[0]
+            elif f.kind == "pow" and f.args[0].kind == "call" and f.args[0].name == "exp" and f.args[1].is_number():
+                arg = arg + f.args[1] * f.args[0].args[0]
+            elif _depends(f, x) and not _is_rational(f, x):
+                return None
+            else:
+                R = R * f
+        arg = expand(arg)
+        if not _depends(arg, x) or not _is_polynomial(arg, x) or degree(arg, x) > 2:
+            return None
+        terms.append((R, arg))
+    total = number(0)
+    for R, arg in terms:
+        cs = coefficients(arg, x)
+        A, B, C = cs.get(2, number(0)), cs.get(1, number(0)), cs.get(0, number(0))
+        if A != 0:
+            if not _is_polynomial(R, x):
+                return None
+            a = -A
+            base = exp(C + B ** 2 / (4 * a)) * sqrt(pi_()) / (2 * sqrt(a)) * erf(sqrt(a) * (x - B / (2 * a)))
+            q = exp(arg)
+            memo = {0: base}
+
+            def I(n):
+                if n < 0:
+                    return number(0)
+                if n not in memo:
+                    memo[n] = (x ** (n - 1) * q - (n - 1) * I(n - 2) - B * I(n - 1)) / (2 * A)
+                return memo[n]
+
+            for k, ck in coefficients(expand(R), x).items():
+                total = total + ck * I(int(k))
+            continue
+        if _is_polynomial(R, x):
+            F = _int_exp_poly(R * exp(arg), x)
+            if F is None:
+                return None
+            total = total + F
+            continue
+        alpha, beta = B, C
+        for t in (lambda d: d.args if d.kind == "add" else [d])(apart(together(R), x)):
+            if not _depends(t, x):
+                total = total + t * exp(arg) / alpha
+                continue
+            if _is_polynomial(t, x):
+                total = total + _int_exp_poly(t * exp(arg), x)
+                continue
+            c, k, b0 = number(1), 0, None
+            for f in (t.args if t.kind == "mul" else [t]):
+                if f.kind == "pow" and f.args[1].is_number() and _depends(f.args[0], x):
+                    lin = _linear(f.args[0], x)
+                    kk = -int(f.args[1].to_python())
+                    if lin is None or kk <= 0 or b0 is not None:
+                        return None
+                    c, k, b0 = c * lin[0] ** (-kk), kk, -lin[1] / lin[0]
+                elif _depends(f, x):
+                    return None
+                else:
+                    c = c * f
+            if b0 is None:
+                return None
+            # J_k = int e^(alpha x + beta) / (x - b)^k
+            J = exp(beta + alpha * b0) * expIntegralEi(alpha * (x - b0))
+            for m in range(2, k + 1):
+                J = -exp(arg) / ((m - 1) * (x - b0) ** (m - 1)) + alpha / (m - 1) * J
+            total = total + c * J
     return total
 
 
@@ -803,6 +924,9 @@ def _int_rules(f: Expr, x: Expr, depth: int):
     r = _int_trig(g, x)
     if r is not None:
         return c * r
+    r = _int_special(g, x)
+    if r is not None:
+        return c * r
     if g.kind == "add":
         ex = expand(g)
         if ex != g and ex.kind == "add":
@@ -911,7 +1035,9 @@ def _at(F: Expr, x: Expr, point, side: str):
 def integrate(f, x, a=None, b=None):
     """The antiderivative of f in x (no constant), or the definite integral from a to b
     (a, b may be -oo, oo). Rules: powers and polynomials, rational functions (partial
-    fractions: logarithms and arctangents), polynomials times exponentials, sines and cosines
+    fractions with Hermite reduction of repeated factors: logarithms and arctangents),
+    polynomials times exponentials, polynomials times exp(quadratic) (erf), rational functions
+    times exp(linear) with linear denominators (Ei), sines and cosines
     of linear arguments (and their products), polynomials times logarithms, derivatives of
     unknown functions, the substitution rule, and Gaussian moments over the real line. The
     antiderivative is differentiated and compared with f before it is used."""
@@ -1111,8 +1237,12 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
         if not _depends(beta, x) and not _depends(gamma, x):
             basis = _basis(_solve_for(m * (m - 1) + beta * m + gamma, m), x, euler=True)
     if basis is None:
+        basis = _special_second_order(b1, c1, x)
+    if basis is None:
+        basis = _polynomial_basis(b1, c1, x)
+    if basis is None:
         raise UnsupportedDomainError("dsolve: second-order linear equation with non-constant coefficients "
-                                     "(try power_recurrence for a series solution)")
+                                     "(try frobenius for series solutions)")
     y1, y2 = [simplify_full(v) for v in basis]
     hom = C1 * y1 + C2 * y2
     f = together(rhs / a)
@@ -1122,6 +1252,139 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
     yp = -y1 * integrate(simplify_full(y2 * f / W), x) + y2 * integrate(simplify_full(y1 * f / W), x)
     yp = simplify_full(trig_reduce(expand(yp))) if _has_trig(yp) else simplify_full(yp)
     return hom + yp
+
+
+_SPECIAL_HEADS = ("besselJ", "besselY", "besselI", "besselK", "airyAi", "airyBi", "airyAiPrime", "airyBiPrime",
+                  "erf", "erfc", "expIntegralEi", "expIntegralE")
+
+
+def _special_second_order(b1: Expr, c1: Expr, x: Expr):
+    """y'' + b1 y' + c1 y = 0 of Bessel type (b1 = 1/x, x^2 c1 = A x^2 - nu^2: J_nu, Y_nu of sqrt(A) x,
+    or I_nu, K_nu of sqrt(-A) x for negative A) or Airy type (b1 = 0, c1 = -(k x + m): Ai, Bi of
+    k^(1/3) (x + m/k)); None otherwise."""
+    from .api import (airyAi, airyBi, besselI, besselJ, besselK, besselY, coefficients, degree)
+    if together(x * b1 - 1) == 0:
+        q = expand(together(x ** 2 * c1))
+        if _is_polynomial(q, x) and degree(q, x) == 2:
+            cs = coefficients(q, x)
+            if cs.get(1, number(0)) == 0:
+                A, B = cs[2], cs.get(0, number(0))
+                nu = power_expand(sqrt(-B))
+                if A.is_number() and A.to_python() < 0:
+                    z = power_expand(sqrt(-A)) * x
+                    return [besselI(nu, z), besselK(nu, z)]
+                z = power_expand(sqrt(A)) * x
+                return [besselJ(nu, z), besselY(nu, z)]
+    if b1 == 0:
+        lin = _linear(c1, x)
+        if lin is not None and lin[0] != 0:
+            k, m = -lin[0], -lin[1]
+            z = k ** rational(1, 3) * (x + m / k) if m != 0 else k ** rational(1, 3) * x
+            return [airyAi(z), airyBi(z)]
+    return None
+
+
+def _polynomial_basis(b1: Expr, c1: Expr, x: Expr):
+    """A polynomial solution y1 of y'' + b1 y' + c1 y = 0 (rational b1, c1: Hermite, Legendre, Laguerre,
+    Chebyshev, Gegenbauer at integer parameters) and y2 = y1 int(W / y1^2), W = exp(-int b1), when that
+    integral is elementary or expressible by erf/Ei; None otherwise."""
+    from .algebra import solve_linear
+    from .api import coefficients, degree, denominator, numerator
+    if not (_is_rational(b1, x) and _is_rational(c1, x)):
+        return None
+    db, dc = denominator(together(b1)), denominator(together(c1))
+    A, B, C = expand(db * dc), expand(numerator(together(b1)) * dc), expand(numerator(together(c1)) * db)
+    if not all(_is_polynomial(v, x) for v in (A, B, C)):
+        return None
+    degs = {k: (degree(v, x) if v != 0 else -10 ** 6) for k, v in (("A", A), ("B", B), ("C", C))}
+    delta = max(degs["A"] - 2, degs["B"] - 1, degs["C"])
+    lead = lambda v, k: coefficients(v, x)[degs[k]]
+    d = symbol("wsDeg")
+    eq = (lead(A, "A") * d * (d - 1) if degs["A"] - 2 == delta else 0) + \
+         (lead(B, "B") * d if degs["B"] - 1 == delta else 0) + (lead(C, "C") if degs["C"] == delta else 0)
+    eq = expand(_as_expr(eq))
+    if not _depends(eq, d):
+        return None
+    cands = sorted({int(r.to_python()) for r in _solve_for(eq, d) if r.is_number() and r == _int_value(r)
+                    and 0 <= r.to_python() <= 60})
+    for n in cands:
+        ps = [symbol(f"wsP{k}") for k in range(n)]
+        y1 = x ** n + sum((p * x ** k for k, p in enumerate(ps)), number(0))
+        res = expand(A * diff(y1, x, 2) + B * diff(y1, x) + C * y1)
+        eqs = [v for v in coefficients(res, x).values() if v != 0]
+        try:
+            sol = solve_linear(eqs, ps) if ps else {}
+        except UnsupportedDomainError:
+            continue
+        if ps and any(_depends(v, s) for v in sol.values() for s in ps):
+            continue
+        y1 = factor(expand(substitute(y1, sol))) if ps else y1
+        if y1 == 0:
+            continue
+        try:
+            W = power_expand(simplify_full(exp(-integrate(b1, x))))
+            y2 = simplify_full(y1 * integrate(simplify_full(W / y1 ** 2), x))
+        except UnsupportedDomainError:
+            raise UnsupportedDomainError(f"dsolve: one solution is {y1}; the second is not elementary "
+                                         f"(try frobenius for series solutions)") from None
+        return [y1, y2]
+    return None
+
+
+def _int_value(r: Expr) -> Expr:
+    from .api import floor
+    return floor(r)
+
+
+def _numeric_zero(e: Expr, trials: int = 3) -> bool:
+    """e vanishes at a few rational points chosen for its free symbols (certified balls, 30 digits): the
+    check for solutions with special functions, whose identities the symbolic zero test does not know."""
+    from .api import evaluate
+    syms = sorted(free_symbols(e), key=str)
+    pts = [rational(3, 7), rational(5, 11), rational(7, 13), rational(11, 17), rational(13, 19), rational(17, 23)]
+    for t in range(trials):
+        vals = {s: pts[(t + 2 * k) % len(pts)] + t for k, s in enumerate(syms)}
+        try:
+            v = evaluate(substitute(e, vals), backend="arb", digits=30)
+        except Exception:  # noqa: BLE001 - a point where the expression is singular proves nothing
+            return False
+        if abs(complex(v)) > 1e-20:
+            return False
+    return True
+
+
+def frobenius(eq, func, n: int = 6):
+    """Series solutions sum a_k x^(k + s) + O(x^(n + s + 1)) about x = 0 of a linear ODE with polynomial
+    coefficients, one per root s of the indicial equation (a_0 = 1). A root s whose recurrence meets a
+    resonance with a nonzero right side needs a logarithmic solution and is skipped; a resonance with a
+    zero right side leaves that coefficient free (set to 0)."""
+    x = func.args[0]
+    m = symbol("wsM")
+    rec = power_recurrence(eq, func, m)
+    if not rec:
+        return []
+    jmin = min(rec)
+    out = []
+    for s0 in _solve_for(rec[jmin], m):
+        a = [number(1)]
+        ok = True
+        for K in range(1, n + 1):
+            rhs = number(0)
+            for j, cj in rec.items():
+                if j > jmin and K + jmin - j >= 0:
+                    rhs = rhs - a[K + jmin - j] * substitute(cj, {m: K + jmin - j + s0})
+            lead = together(substitute(rec[jmin], {m: K + s0}))
+            rhs = together(rhs)
+            if lead == 0:
+                if rhs != 0:
+                    ok = False
+                    break
+                a.append(number(0))
+            else:
+                a.append(together(rhs / lead))
+        if ok:
+            out.append(sum((ak * x ** (k + s0) for k, ak in enumerate(a)), number(0)))
+    return out
 
 
 def _basis(roots, x, euler: bool):
@@ -1147,7 +1410,11 @@ def dsolve(eq, func, *conditions):
     First order: y' = G(x) (integration), linear (integrating factor), separable (with the
     implicit relation solved for y when it is rational in y or a combination of logarithms).
     Second order: y missing (reduction to first order in y'), linear with constant
-    coefficients or of Euler-Cauchy type, with a right-hand side by variation of parameters.
+    coefficients or of Euler-Cauchy type, Bessel (J, Y; I, K) and Airy equations (scaled and
+    shifted arguments), polynomial coefficients with a polynomial solution (Legendre and the like,
+    the second solution by reduction of order when it is elementary), with a right-hand side by
+    variation of parameters. Solutions with special functions are checked numerically at rational
+    points (their identities are beyond the symbolic zero test); see frobenius for series.
     Integration constants are C1, C2. Returns the solution (or a list when there are several
     branches); every solution is substituted back and checked. Conditions such as
     y(0) = 1 or (y'(x) /. x -> 0) = 0 (Equation objects or (lhs, rhs) pairs) fix the constants."""
@@ -1193,8 +1460,11 @@ def dsolve(eq, func, *conditions):
     out = []
     for s in sols:
         s = simplify_full(s)
-        if not is_zero(substitute_function(expr, func, s), positive=True):
-            raise UnsupportedDomainError(f"dsolve: the solution {s} could not be verified")
+        residual = substitute_function(expr, func, s)
+        if not is_zero(residual, positive=True):
+            special = any(h in _core.to_text(s, "surface") for h in _SPECIAL_HEADS)
+            if not (special and _numeric_zero(residual)):
+                raise UnsupportedDomainError(f"dsolve: the solution {s} could not be verified")
         out.append(s)
     if conditions:
         out = [_impose(s, func, conditions, [C1, C2]) for s in out]

@@ -60,8 +60,9 @@ def test_dsolve_classes_are_verified():
     # constants avoid names already present
     sol = dsolve(diff(y(x), x) - C1 * y(x), y(x))
     assert "C2" in str(sol)
+    assert "airyAi(x)" in str(dsolve(diff(y(x), x, 2) - x * y(x), y(x)))    # Airy (special-function forms)
     with pytest.raises(UnsupportedDomainError):
-        dsolve(diff(y(x), x, 2) - x * y(x), y(x))   # Airy: no closed form here
+        dsolve(diff(y(x), x, 3) - x * y(x), y(x))   # third order: not supported
 
 
 def test_substitute_function_and_euler_lagrange():

@@ -44,7 +44,7 @@ substitute(sin(x) + exp(x*y), {x: pi, y: 0})
 substitute(diff(f(x), x), {x: 0})
 ```
 ```text
-= fderiv(f, seq{1}, 0)
+= f'(0)
 ```
 
 ```python

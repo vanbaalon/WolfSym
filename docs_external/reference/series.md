@@ -151,7 +151,7 @@ f = function('f', 1)
 series(f(sin(x)), x, 0, 2)
 ```
 ```text
-= f(0) + x * fderiv(f, seq{1}, 0) + x^2 * fderiv(f, seq{2}, 0) / 2 + O(x^3)
+= f(0) + x * f'(0) + x^2 * f''(0) / 2 + O(x^3)
 ```
 
 ### Options
