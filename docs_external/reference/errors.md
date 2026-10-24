@@ -67,7 +67,7 @@ out
 {n: getattr(ws.errors, n).code for n in ws.errors.__all__ if n.endswith('Error')}
 ```
 ```text
-= {'ArityError': 'E_ARITY', 'AssumptionError': 'E_ASSUMPTION', 'ContextMismatchError': 'E_CONTEXT_MISMATCH', 'ConventionRequiredError': 'E_CONVENTION_REQUIRED', 'DeclarationConflictError': 'E_DECLARATION_CONFLICT', 'DeserializationError': 'E_DESERIALIZATION', 'DivisionByZeroError': 'E_DIVISION_BY_ZERO', 'ExactnessError': 'E_EXACTNESS', 'InternalError': 'E_INTERNAL', 'NumericalPrecisionError': 'E_NUMERICAL_PRECISION', 'ParseError': 'E_PARSE', 'UnsupportedDomainError': 'E_UNSUPPORTED_DOMAIN', 'UnsupportedInterchangeError': 'E_UNSUPPORTED_INTERCHANGE', 'WolfSymbError': 'E_UNKNOWN'}
+= {'ArityError': 'E_ARITY', 'AssumptionError': 'E_ASSUMPTION', 'ContextMismatchError': 'E_CONTEXT_MISMATCH', 'ConventionRequiredError': 'E_CONVENTION_REQUIRED', 'DeclarationConflictError': 'E_DECLARATION_CONFLICT', 'DeserializationError': 'E_DESERIALIZATION', 'DivisionByZeroError': 'E_DIVISION_BY_ZERO', 'ExactnessError': 'E_EXACTNESS', 'InternalError': 'E_INTERNAL', 'NumericalPrecisionError': 'E_NUMERICAL_PRECISION', 'ParseError': 'E_PARSE', 'UndefinedValueError': 'E_UNDEFINED', 'UnsupportedDomainError': 'E_UNSUPPORTED_DOMAIN', 'UnsupportedInterchangeError': 'E_UNSUPPORTED_INTERCHANGE', 'WolfSymbError': 'E_UNKNOWN'}
 ```
 
 ### Applications

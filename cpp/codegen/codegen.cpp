@@ -129,6 +129,32 @@ public:
                 if (c.head->is_derivative() || c.head->builtin == Builtin::None)
                     throw UnsupportedDomainError("codegen: no numerical code for '" + c.head->name + "'");
                 std::string a = ref(c.args[0]);
+                // Projections, modulus, phase, atan2. Real code: re(x) = x, im(x) = 0, arg is 0 or pi and
+                // NAN at 0. Complex code: creal/cimag/conj/cabs/carg; atan2 is NAN for non-real input.
+                // C follows signed zeros (carg(-1 - 0i) = -pi), the exact kernel has none.
+                if (c.head->builtin == Builtin::ATan2) {
+                    std::string b = ref(c.args[1]);
+                    // atan2(0, 0) is undefined: NAN, not C's 0
+                    if (!opt_.complex) {
+                        v = emit("((" + a + ") == 0 && (" + b + ") == 0 ? NAN : atan2(" + a + ", " + b + "))");
+                    } else {
+                        v = emit("((cimag(" + a + ") == 0 && cimag(" + b + ") == 0 && (creal(" + a + ") != 0 || creal(" + b +
+                                 ") != 0)) ? (double _Complex)atan2(creal(" + a + "), creal(" + b + ")) : (double _Complex)NAN)");
+                    }
+                    break;
+                }
+                switch (c.head->builtin) {
+                    case Builtin::Re: v = opt_.complex ? emit("(double _Complex)creal(" + a + ")") : a; break;
+                    case Builtin::Im: v = opt_.complex ? emit("(double _Complex)cimag(" + a + ")") : emit("0.0"); break;
+                    case Builtin::Conjugate: v = opt_.complex ? emit("conj(" + a + ")") : a; break;
+                    case Builtin::Abs: v = opt_.complex ? emit("(double _Complex)cabs(" + a + ")") : emit("fabs(" + a + ")"); break;
+                    case Builtin::Arg:
+                        v = opt_.complex ? emit("((" + a + ") == 0 ? (double _Complex)NAN : (double _Complex)carg(" + a + "))")
+                                         : emit("((" + a + ") > 0 ? 0.0 : (" + a + ") < 0 ? M_PI : NAN)");
+                        break;
+                    default: break;
+                }
+                if (!v.empty()) break;
                 const char* rn = nullptr;
                 const char* cn = nullptr;
                 switch (c.head->builtin) {

@@ -144,6 +144,12 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
         case Builtin::PolyGamma:
             if (k == 1) return call(c.head, {add(c.args[0], one), c.args[1]}, ctx);
             break;
+        case Builtin::ATan2: {  // d atan2(y, x) = (x dy - y dx) / (x^2 + y^2)
+            const Expr& y = c.args[0];
+            const Expr& xx = c.args[1];
+            Expr r2 = pow(add(pow_si(xx, 2), pow_si(y, 2)), ctx->minus_one());
+            return k == 0 ? mul(xx, r2) : neg(mul(y, r2));
+        }
         default:
             break;
     }
@@ -247,6 +253,24 @@ private:
                         parts.push_back(call(c.head, a, ctx_));
                     }
                     return add(ctx_, parts);
+                }
+                if (!c.head->is_derivative() && x_.kind() == Kind::Symbol &&
+                    (as<SymbolNode>(x_).assumptions & kReal)) {
+                    // Projections are not holomorphic: with respect to a real variable,
+                    // d re(f) = re(f'), d |f| = re(conj(f) f')/|f|, d arg(f) = im(f'/f). For a variable
+                    // not known to be real the derivative stays unevaluated (as Mathematica's Abs'[x]).
+                    const Expr& f = c.args[0];
+                    auto B = [&](Builtin b, const Expr& a) { return call(ctx_->builtin(b), {a}, ctx_); };
+                    switch (c.head->builtin) {
+                        case Builtin::Re: return B(Builtin::Re, memo_.at(f));
+                        case Builtin::Im: return B(Builtin::Im, memo_.at(f));
+                        case Builtin::Conjugate: return B(Builtin::Conjugate, memo_.at(f));
+                        case Builtin::Abs:
+                            return mul(B(Builtin::Re, mul(B(Builtin::Conjugate, f), memo_.at(f))),
+                                       pow(n, ctx_->minus_one()));
+                        case Builtin::Arg: return B(Builtin::Im, mul(memo_.at(f), pow(f, ctx_->minus_one())));
+                        default: break;
+                    }
                 }
                 for (size_t k = 0; k < c.args.size(); ++k) {
                     if (!dep(c.args[k])) continue;

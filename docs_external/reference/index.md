@@ -33,10 +33,12 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`apart`](apart.md) — the partial-fraction decomposition of e in the variable v over Q; other symbols are coefficients.
 - [`apply_action`](apply_action.md) — applies one move (a dict as returned by `default_actions`) with exactly the semantics of `simplify`.
 - [`apply_op`](apply_op.md) — applies a named operation: `expand`, `together`, `cancel`, `factor`, `factor_terms`, `numerator`, `denominator`.
+- [`arg`](arg.md) — the principal argument of z, in (−π, π].
 - [`asin`](asin.md) — the inverse sine (principal branch).
 - [`asinh`](asinh.md) — the inverse hyperbolic sine.
 - [`asymptotic`](asymptotic.md) — the leading term of f as x → +∞ (an expression).
 - [`atan`](atan.md) — the inverse tangent (principal branch).
+- [`atan2`](atan2.md) — the angle of the point (x, y) in (−π, π], for real x, y; y first, as C's atan2.
 - [`atanh`](atanh.md) — the inverse hyperbolic tangent.
 - [`Ball`](Ball.md) — a numerical value in ball arithmetic returned by `evaluate(..., backend="arb")`: decimal midpoints and a radius.
 - [`budget`](budget.md) — an immutable `Budget` (None means unlimited).
@@ -54,6 +56,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`commutator`](commutator.md) — the commutator a·b − b·a of two algebra elements, in normal form.
 - [`compile_expressions`](compile_expressions.md) — compiles expressions with the system C compiler into a `CompiledFunction` for fast batch evaluation in double precision.
 - [`CompiledFunction`](CompiledFunction.md) — evaluates a compiled function on an array of shape (n, nin) (or one point); returns shape (n, nout), plus the (n, nout, nin) Jacobian when compiled with `jacobian=True`.
+- [`conjugate`](conjugate.md) — the complex conjugate of z.
 - [`Context`](Context-class.md) — the class of contexts: immutable settings that every expression belongs to.
 - [`context`](context.md) — the immutable context with these conventions (characteristic 0).
 - [`cos`](cos.md) — the cosine function.
@@ -124,6 +127,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hpl`](hpl.md) — the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).
 - [`I`](I.md) — the imaginary unit i, an exact number with I**2 = −1.
 - [`ideal_dimension`](ideal_dimension.md) — (dimension, independent generators): the dimension of the solution set and a maximal independent set.
+- [`im`](im.md) — the imaginary part of z.
 - [`import_`](import_.md) — the same expression in another context (symbols, functions and constants are re-created there).
 - [`Indeterminate`](Indeterminate.md) — the limit does not exist (one-sided limits differ, or an oscillation persists).
 - [`index_space`](index_space.md) — an index space with a dimension and a symmetric metric (`metric=None`: no metric).
@@ -145,6 +149,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`measure`](measure.md) — a complexity measure of e: `"leaf_count"` (default), `"tree_size"`, `"dag_size"`, `"term_count"` or `"depth"`.
 - [`merge_terms`](merge_terms.md) — applies `op` to the sum of the chosen terms (indices into `e.args`) of a sum and rebuilds the sum.
 - [`Metric`](Metric.md) — a metric with components g (list of rows) in the coordinates coords.
+- [`modulus`](modulus.md) — the modulus |z|; `wolfsymb.abs(z)` is the same for expressions (and Python's `abs` on Python numbers, so `from wolfsymb import *` leaves `abs(-3)` alone).
 - [`mpl`](mpl.md) — Goncharov's multiple polylogarithm G(a₁,…,a_n; y) as an expression.
 - [`mul`](mul.md) — the product of the factors in one step.
 - [`mzv`](mzv.md) — the multiple zeta value or Euler sum with indices s (negative = alternating slot); depth 1 keeps the alternating meaning.
@@ -194,6 +199,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`QuotientRing.series`](QuotientRing.series.md) — the series of the ring element e in var with each listed generator replaced by its chosen branch.
 - [`QuotientRing.standard_monomials`](QuotientRing.standard_monomials.md) — the monomials not divisible by any leading monomial of the basis: a K-basis of R.
 - [`rational`](rational.md) — the normalised exact fraction p/q of two integers.
+- [`re`](re.md) — the real part of z.
 - [`rebuild`](rebuild.md) — a node of the same kind (and head) as `like` built from a new argument list.
 - [`relations.check_relation`](relations.check_relation.md) — "rejected" if the ball of Σ aᵢxᵢ excludes zero (a proof the relation is false), else "consistent".
 - [`relations.find_integer_relation`](relations.find_integer_relation.md) — a candidate integer relation Σ aᵢxᵢ = 0 among numerical constants (LLL).

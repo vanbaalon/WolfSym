@@ -97,6 +97,12 @@ from .api import (
     asin,
     asinh,
     atan,
+    atan2,
+    re,
+    im,
+    conjugate,
+    modulus,
+    arg,
     atanh,
     budget,
     cancel,
@@ -171,5 +177,17 @@ try:  # single source: the version in pyproject.toml, through the installed meta
     __version__ = _version("wolfsymb")
 except Exception:  # running from a source tree without installed metadata
     __version__ = "0+unknown"
+
+import builtins as _builtins
+import fractions as _fractions
+
+
+def abs(z):
+    """|z|: the modulus of an expression (wolfsymb.modulus); Python numbers get Python's abs, so
+    `from wolfsymb import *` does not change abs on ints and floats."""
+    if isinstance(z, (int, float, complex, _fractions.Fraction)) and not isinstance(z, bool):
+        return _builtins.abs(z)
+    return modulus(z)
+
 
 __all__ = [name for name in dir() if not name.startswith("_") and name != "api"]

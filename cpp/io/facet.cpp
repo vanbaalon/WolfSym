@@ -1128,6 +1128,11 @@ private:
             return (w ? paren(print(b)) : print(b)) + "^{" + print(a[1]) + "}";
         }
         if (n.text == "sqrt" && a.size() == 1) return "\\sqrt{" + print(a[0]) + "}";
+        if (n.text == "re" && a.size() == 1) return "\\operatorname{Re}" + paren(print(a[0]));
+        if (n.text == "im" && a.size() == 1) return "\\operatorname{Im}" + paren(print(a[0]));
+        if (n.text == "conjugate" && a.size() == 1) return "\\overline{" + print(a[0]) + "}";
+        if (n.text == "abs" && a.size() == 1) return "\\left|" + print(a[0]) + "\\right|";
+        if (n.text == "arg" && a.size() == 1) return "\\arg" + paren(print(a[0]));
         if (n.text == "exp" && a.size() == 1) return "e^{" + print(a[0]) + "}";
         if (n.text == "polygamma" && a.size() == 2) return "\\psi^{(" + print(a[0]) + ")}" + paren(print(a[1]));
         if (n.text == "hpl" && a.size() >= 2) return "H_{" + args(a, 1) + "}" + paren(print(a[0]));

@@ -36,6 +36,7 @@ WOLFSYMB_ERROR(UnsupportedDomainError, "E_UNSUPPORTED_DOMAIN")
 WOLFSYMB_ERROR(UnsupportedInterchangeError, "E_UNSUPPORTED_INTERCHANGE")
 WOLFSYMB_ERROR(ConventionRequiredError, "E_CONVENTION_REQUIRED")
 WOLFSYMB_ERROR(NumericalPrecisionError, "E_NUMERICAL_PRECISION")
+WOLFSYMB_ERROR(UndefinedValueError, "E_UNDEFINED")  // a value with no definition there (arg(0), atan2(0, 0))
 WOLFSYMB_ERROR(ExpansionBudgetExceeded, "E_BUDGET_EXPANSION")
 WOLFSYMB_ERROR(TimeBudgetExceeded, "E_BUDGET_TIME")
 

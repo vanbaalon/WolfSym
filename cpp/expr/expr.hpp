@@ -93,6 +93,9 @@ enum class Builtin : uint8_t {
     Exp, Log, Sin, Cos, Tan, Sinh, Cosh, Tanh,
     ASin, ACos, ATan, ASinh, ACosh, ATanh,
     Gamma, Zeta, PolyGamma, StieltjesGamma,
+    // Complex projections, modulus and phase (GFX-CORE-001): not holomorphic; derivatives need a
+    // real variable. arg is principal, in (-pi, pi]; arg(0) and atan2(0, 0) are undefined.
+    Re, Im, Conjugate, Abs, Arg, ATan2,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their
@@ -261,6 +264,8 @@ Expr imaginary_unit(Context* ctx);
 Expr constant(Context* ctx, ConstantId id);
 Expr symbol(Context* ctx, const std::string& name, uint32_t assumptions = 0);
 bool valid_identifier(const std::string& name);  // [A-Za-z][A-Za-z0-9]*, Greek/Latin letters too (Facet §4.2.1)
+// True when e is known to be real (real numbers, real-assumed symbols, projections, real functions of them).
+bool is_known_real(const Expr& e, int depth = 0);
 Expr add(Context* ctx, const std::vector<Expr>& args);
 Expr mul(Context* ctx, const std::vector<Expr>& args);
 Expr pow(const Expr& base, const Expr& exp);

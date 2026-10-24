@@ -57,6 +57,15 @@ and numerical evaluation in certified ball arithmetic (Arb).
 - [`gamma`](gamma.md) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`).
 - [`polygamma`](polygamma.md) — the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z).
 
+## Complex parts and phase
+
+- [`re`](re.md) — the real part of z.
+- [`im`](im.md) — the imaginary part of z.
+- [`conjugate`](conjugate.md) — the complex conjugate of z.
+- [`modulus`](modulus.md) — the modulus |z|; `wolfsymb.abs(z)` is the same for expressions (and Python's `abs` on Python numbers, so `from wolfsymb import *` leaves `abs(-3)` alone).
+- [`arg`](arg.md) — the principal argument of z, in (−π, π].
+- [`atan2`](atan2.md) — the angle of the point (x, y) in (−π, π], for real x, y; y first, as C's atan2.
+
 ## Numerical evaluation
 
 - [`evaluate`](evaluate.md) — substitutes exact values (backend "exact", the default) and returns an expression.

@@ -65,6 +65,12 @@ class NumericalPrecisionError(WolfSymbError, ArithmeticError):
     code = "E_NUMERICAL_PRECISION"
 
 
+class UndefinedValueError(WolfSymbError, ArithmeticError):
+    """The value is undefined at that point (arg(0), atan2(0, 0)); never silently 0."""
+
+    code = "E_UNDEFINED"
+
+
 class BudgetExceeded(WolfSymbError):
     """A budget ran out. ``.partial`` holds a valid, incompletely reduced result."""
 

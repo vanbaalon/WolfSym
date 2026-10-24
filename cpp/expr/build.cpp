@@ -3,6 +3,7 @@
 // idempotent. Nothing here expands products or evaluates functions beyond
 // trivial exact values.
 #include <algorithm>
+#include <optional>
 
 #include <flint/fmpz_factor.h>
 
@@ -493,6 +494,178 @@ bool looks_negative(const Expr& u) {
     }
 }
 
+// ---------------------------------------------------------------- complex projections (GFX-CORE-001)
+
+// Values known to be real: real numbers and constants, real-assumed symbols, projections, and sums,
+// products, integer powers and real elementary functions of such.
+bool is_known_real(const Expr& e, int depth) {
+    if (depth > 64) return false;
+    switch (e.kind()) {
+        case Kind::Number: return num_of(e).is_real();
+        case Kind::Constant: return true;
+        case Kind::Symbol: return (as<SymbolNode>(e).assumptions & kReal) != 0;
+        case Kind::Add: {
+            auto& a = as<AddNode>(e);
+            if (!a.constant.is_real()) return false;
+            for (size_t i = 0; i < a.terms.size(); ++i)
+                if (!a.coeffs[i].is_real() || !is_known_real(a.terms[i], depth + 1)) return false;
+            return true;
+        }
+        case Kind::Mul: {
+            auto& m = as<MulNode>(e);
+            if (!m.coeff.is_real()) return false;
+            for (auto& f : m.factors)
+                if (!is_known_real(f, depth + 1)) return false;
+            return true;
+        }
+        case Kind::Pow: {
+            auto& p = as<PowNode>(e);
+            return is_integer_number(p.exp) && is_known_real(p.base, depth + 1);
+        }
+        case Kind::Call: {
+            auto& c = as<CallNode>(e);
+            if (c.head->is_derivative()) return false;
+            switch (c.head->builtin) {
+                case Builtin::Re: case Builtin::Im: case Builtin::Abs: case Builtin::Arg: case Builtin::ATan2:
+                    return true;
+                case Builtin::Exp: case Builtin::Sin: case Builtin::Cos: case Builtin::Tan: case Builtin::Sinh:
+                case Builtin::Cosh: case Builtin::Tanh: case Builtin::ATan: case Builtin::ASinh:
+                    return is_known_real(c.args[0], depth + 1);
+                default: return false;
+            }
+        }
+        default: return false;
+    }
+}
+
+namespace {
+
+int known_sign(const Expr& e) {  // +1 / -1 when known, 0 otherwise
+    if (e.kind() == Kind::Number) {
+        const Num& n = num_of(e);
+        return n.is_positive_real() ? 1 : n.is_negative_real() ? -1 : 0;
+    }
+    if (e.kind() == Kind::Constant) return 1;
+    if (e.kind() == Kind::Symbol) {
+        uint32_t a = as<SymbolNode>(e).assumptions;
+        return (a & kPositive) ? 1 : (a & kNegative) ? -1 : 0;
+    }
+    return 0;
+}
+
+Num real_part(const Num& n) { fmpq_t z; fmpq_init(z); Num r(n.re(), z); fmpq_clear(z); return r; }
+Num imag_part(const Num& n) { fmpq_t z; fmpq_init(z); Num r(n.im(), z); fmpq_clear(z); return r; }
+
+const Head* builtin_head(Context* ctx, Builtin b) { return ctx->builtin(b); }
+
+// atan2(y, x) for real numbers y, x, with the principal branch; (0, 0) stays unevaluated (undefined).
+std::optional<Expr> atan2_numbers(Context* ctx, const Num& y, const Num& x) {
+    Expr pi = constant(ctx, ConstantId::Pi);
+    int sx = fmpq_sgn(x.re()), sy = fmpq_sgn(y.re());
+    if (sx == 0 && sy == 0) return std::nullopt;
+    if (sx == 0) return mul(number(ctx, Num(sy, 2)), pi);
+    if (sy == 0) return sx > 0 ? ctx->zero() : pi;
+    if (y == x) return mul(number(ctx, sx > 0 ? Num(1, 4) : Num(-3, 4)), pi);
+    if (y == -x) return mul(number(ctx, sx > 0 ? Num(-1, 4) : Num(3, 4)), pi);
+    Expr t = call(builtin_head(ctx, Builtin::ATan), {number(ctx, y / x)}, ctx);
+    if (sx > 0) return t;
+    return sy > 0 ? add(t, pi) : sub(t, pi);
+}
+
+std::optional<Expr> fold_projection(const Head* head, const Expr& x, Context* ctx) {
+    Builtin b = head->builtin;
+    auto self = [&](const Expr& u) { return call(head, {u}, ctx); };
+    auto inner_is = [&](Builtin k) {
+        return x.kind() == Kind::Call && as<CallNode>(x).head->builtin == k && !as<CallNode>(x).head->is_derivative();
+    };
+    if (is_number(x)) {
+        const Num& n = num_of(x);
+        switch (b) {
+            case Builtin::Re: return number(ctx, real_part(n));
+            case Builtin::Im: return number(ctx, imag_part(n));
+            case Builtin::Conjugate: return number(ctx, n.conj());
+            case Builtin::Abs:
+                if (n.is_real()) return number(ctx, n.is_negative_real() ? -n : n);
+                return pow(number(ctx, n.abs2()), ctx->half());
+            case Builtin::Arg:
+                if (n.is_zero()) return std::nullopt;   // undefined: stays arg(0)
+                return atan2_numbers(ctx, imag_part(n), real_part(n));
+            default: return std::nullopt;
+        }
+    }
+    bool real = is_known_real(x, 0);
+    int sign = known_sign(x);
+    // Gaussian coefficients times known-real parts: re/im/conjugate act on the coefficients
+    // (re(3 I x^2 + 2 x) = 2 x for real x); re and im are additive, so this is exact.
+    if (!real && (b == Builtin::Re || b == Builtin::Im || b == Builtin::Conjugate)) {
+        auto part = [&](const Num& c) {
+            return b == Builtin::Re ? real_part(c) : b == Builtin::Im ? imag_part(c) : c.conj();
+        };
+        if (x.kind() == Kind::Add) {
+            auto& a = as<AddNode>(x);
+            bool all_real = true;
+            for (auto& t : a.terms) all_real = all_real && is_known_real(t, 1);
+            if (all_real) {
+                std::vector<Expr> parts{number(ctx, part(a.constant))};
+                for (size_t i = 0; i < a.terms.size(); ++i) parts.push_back(scale(part(a.coeffs[i]), a.terms[i]));
+                return add(ctx, parts);
+            }
+        }
+        if (x.kind() == Kind::Mul && !as<MulNode>(x).coeff.is_real()) {
+            auto& m = as<MulNode>(x);
+            Expr rest = m.factors.size() == 1 ? m.factors[0] : make_mul_l0(ctx, Num(1), m.factors);
+            if (is_known_real(rest, 1)) return scale(part(m.coeff), rest);
+        }
+    }
+    switch (b) {
+        case Builtin::Re:
+            if (real) return x;
+            if (inner_is(Builtin::Conjugate)) return self(as<CallNode>(x).args[0]);
+            break;
+        case Builtin::Im:
+            if (real) return ctx->zero();
+            if (inner_is(Builtin::Conjugate)) return neg(self(as<CallNode>(x).args[0]));
+            break;
+        case Builtin::Conjugate:
+            if (real) return x;
+            if (inner_is(Builtin::Conjugate)) return as<CallNode>(x).args[0];
+            if (x.kind() == Kind::Mul && !as<MulNode>(x).coeff.is_one()) {  // conj(c u) = conj(c) conj(u)
+                auto& m = as<MulNode>(x);
+                Expr rest = m.factors.size() == 1 ? m.factors[0] : make_mul_l0(ctx, Num(1), m.factors);
+                return scale(m.coeff.conj(), self(rest));
+            }
+            break;
+        case Builtin::Abs:
+            if (sign > 0) return x;
+            if (sign < 0) return neg(x);
+            if (inner_is(Builtin::Abs)) return x;
+            if (inner_is(Builtin::Conjugate)) return self(as<CallNode>(x).args[0]);
+            break;
+        case Builtin::Arg:
+            if (sign > 0) return ctx->zero();
+            if (sign < 0) return constant(ctx, ConstantId::Pi);
+            if (inner_is(Builtin::Abs)) return std::nullopt;   // arg(|z|) is 0 except at z = 0: keep
+            break;
+        default: break;
+    }
+    // Real numeric factors: re(r u) = r re(u), im(r u) = r im(u), abs(r u) = |r| abs(u),
+    // arg(r u) = arg(u) for r > 0.
+    if (x.kind() == Kind::Mul && as<MulNode>(x).coeff.is_real() && !as<MulNode>(x).coeff.is_one()) {
+        auto& m = as<MulNode>(x);
+        Expr rest = m.factors.size() == 1 ? m.factors[0] : make_mul_l0(ctx, Num(1), m.factors);
+        const Num& r = m.coeff;
+        switch (b) {
+            case Builtin::Re: case Builtin::Im: return scale(r, self(rest));
+            case Builtin::Abs: return scale(r.is_negative_real() ? -r : r, self(rest));
+            case Builtin::Arg: if (r.is_positive_real()) return self(rest); break;
+            default: break;
+        }
+    }
+    return std::nullopt;
+}
+
+}  // namespace
+
 Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
     if (head->arity >= 0 && (int)args.size() != head->arity)
         throw ArityError("'" + head->name + "' takes " + std::to_string(head->arity) + " argument(s), got " +
@@ -533,6 +706,17 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         return c.is_one() ? body : scale(c, body);
     }
     if (head->is_derivative() || head->builtin == Builtin::None) return raw_call(ctx, head, args);
+    if (head->builtin == Builtin::ATan2) {
+        if (is_number(args[0]) && is_number(args[1]) && num_of(args[0]).is_real() && num_of(args[1]).is_real())
+            if (auto r = atan2_numbers(ctx, num_of(args[0]), num_of(args[1]))) return *r;
+        return raw_call(ctx, head, args);
+    }
+    switch (head->builtin) {
+        case Builtin::Re: case Builtin::Im: case Builtin::Conjugate: case Builtin::Abs: case Builtin::Arg:
+            if (auto r = fold_projection(head, args[0], ctx)) return *r;
+            return raw_call(ctx, head, args);
+        default: break;
+    }
     const Expr& x = args[0];
     switch (head->builtin) {
         // Odd functions: f(-u) = -f(u); even functions: f(-u) = f(u). Valid on

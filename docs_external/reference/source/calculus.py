@@ -24,6 +24,7 @@ and numerical evaluation in certified ball arithmetic (Arb).
         ("Elementary and special functions", ["exp", "log", "sqrt", "sin", "cos", "tan", "sinh", "cosh", "tanh",
                                               "asin", "acos", "atan", "asinh", "acosh", "atanh", "gamma",
                                               "polygamma"]),
+        ("Complex parts and phase", ["re", "im", "conjugate", "modulus", "arg", "atan2"]),
         ("Numerical evaluation", ["evaluate", "Ball"]),
     ],
     tutorial="""
@@ -562,6 +563,64 @@ ENTRIES += [
         ["L0: atanh(0) = 0, odd."],
         ["diff(atanh(x), x)", "series(atanh(x), x, 0, 5)"],
         mma="ArcTanh[z]"),
+]
+
+PROJ_RULE = ("Not holomorphic: derivatives use the rules for a real variable (`symbol('x', real=True)`); with respect "
+             "to a variable not known to be real the derivative stays unevaluated (a derivative head, as Mathematica's `Re'[z]`), "
+             "and evaluating it is unsupported.")
+PROJ_CODE = ("Numerically: Arb (`acb_get_real`, `acb_get_imag`, `acb_conj`, `acb_abs`, `acb_arg`, `arb_atan2`); `codegen.compile` "
+             "real code (re(x) = x, im(x) = 0, `fabs`, `atan2`) and complex code (`creal`, `cimag`, `conj`, `cabs`, `carg`). "
+             "C keeps signed zeros (carg(−1 − 0i) = −π); the exact kernel has none.")
+
+ENTRIES += [
+    fun("re", [("re(z)", "the real part of z.")],
+        ["L0: exact on Gaussian numbers (re(3 + 4I) = 3); re(x) = x for x known real (real-assumed symbols, real constants, "
+         "projections, real functions of them); re(conjugate(z)) = re(z); re(r u) = r re(u) for real r; re of a sum of known-real "
+         "terms with Gaussian coefficients takes the real parts of the coefficients.", PROJ_RULE, PROJ_CODE],
+        ["re(3 + 4*I), re(conjugate(u)), re(2*u)", "x = symbol('x', real=True)\nre(3*I*x**2 + 2*x)",
+         "diff(re(x**2 + I*x**3), x)"],
+        scope=["evaluate(re(exp(I)), backend='arb', digits=20)"],
+        mma="Re[z]"),
+    fun("im", [("im(z)", "the imaginary part of z.")],
+        ["L0: exact on Gaussian numbers; im(x) = 0 for x known real; im(conjugate(z)) = −im(z); im(r u) = r im(u) for real r.",
+         PROJ_RULE, PROJ_CODE],
+        ["im(3 + 4*I), im(conjugate(u))", "x = symbol('x', real=True)\nim(x), im(3*I*x**2 + 2*x)"],
+        mma="Im[z]"),
+    fun("conjugate", [("conjugate(z)", "the complex conjugate of z.")],
+        ["L0: exact on Gaussian numbers; conjugate(conjugate(z)) = z; conjugate(x) = x for x known real; "
+         "conjugate(c u) = conjugate(c) conjugate(u) for a number c.", PROJ_RULE, PROJ_CODE],
+        ["conjugate(3 + 4*I), conjugate(conjugate(u)), conjugate((2 + I)*u)"],
+        mma="Conjugate[z]"),
+    fun("modulus", [("modulus(z)", "the modulus |z|; `wolfsymb.abs(z)` is the same for expressions (and Python's `abs` on "
+                                   "Python numbers, so `from wolfsymb import *` leaves `abs(-3)` alone).")],
+        ["L0: |a + bI| = sqrt(a² + b²) exactly (abs(3 + 4I) = 5, abs(1 + I) = sqrt(2)); |x| = x for positive and −x for "
+         "negative symbols; abs(abs(z)) = abs(z); abs(conjugate(z)) = abs(z); abs(r u) = |r| abs(u) for real r.",
+         "d|f| = re(conjugate(f) f′)/|f| with respect to a real variable (undefined where f = 0).", PROJ_RULE, PROJ_CODE],
+        ["abs(3 + 4*I), abs(1 + I), abs(-2*u)", "p = symbol('p', positive=True)\nabs(p), abs(-p)",
+         "x = symbol('x', real=True)\ndiff(abs(x**2 + I*x), x)"],
+        mma="Abs[z]"),
+    fun("arg", [("arg(z)", "the principal argument of z, in (−π, π].")],
+        ["L0: exact on the axes and at multiples of π/4, otherwise atan(b/a) with the quadrant correction (arg(1 + 2I) = atan(2)); "
+         "arg(p) = 0, arg(−p) = π for a positive symbol p.",
+         "The negative real axis belongs to the upper side: arg(−1) = π. Approached from below the value tends to −π.",
+         "arg(0) is undefined: it stays `arg(0)` and evaluation raises `UndefinedValueError` (never 0). A ball that cannot be "
+         "separated from 0, or from the cut (−∞, 0], raises `NumericalPrecisionError`. Generated C code gives NAN at 0.",
+         "d arg(f) = im(f′/f) with respect to a real variable.", PROJ_RULE, PROJ_CODE],
+        ["arg(I), arg(-1), arg(-2 - 2*I), arg(1 + 2*I)",
+         "evaluate(arg(-1 + Fraction(1, 10**20)*I), backend='arb', digits=20)"],
+        issues=["# arg(0) is undefined:", "arg(0)"],
+        mma="Arg[z]"),
+    fun("atan2", [("atan2(y, x)", "the angle of the point (x, y) in (−π, π], for real x, y; y first, as C's atan2.")],
+        ["Mathematica's `ArcTan[x, y]` takes x first: `to_mathematica` and `from_mathematica` swap the arguments.",
+         "L0: exact for real numbers on the axes and diagonals, otherwise atan(y/x) plus or minus π by quadrant. "
+         "atan2(0, x) = π for x < 0 (the cut is reached from above).",
+         "atan2(0, 0) is undefined: it stays symbolic, evaluation raises `UndefinedValueError`, generated code gives NAN "
+         "(C's own atan2(0, 0) = 0 is not used). Complex arguments are unsupported numerically.",
+         "Partial derivatives: ∂_y = x/(x² + y²), ∂_x = −y/(x² + y²).", PROJ_CODE],
+        ["atan2(1, -1), atan2(-1, -1), atan2(0, -2), atan2(2, 1)", "to_mathematica(atan2(u, t))",
+         "x = symbol('x', real=True)\ndiff(atan2(x**2, x), x)"],
+        issues=["# atan2(0, 0) is undefined:", "atan2(0, 0)"],
+        mma="ArcTan[x, y]"),
 ]
 
 ENTRIES += [

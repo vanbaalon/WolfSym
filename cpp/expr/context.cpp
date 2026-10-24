@@ -81,6 +81,11 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::Gamma, "Gamma", "Gamma", 1}, {Builtin::Zeta, "zeta", "Zeta", 1},
     {Builtin::PolyGamma, "polygamma", "PolyGamma", 2},
     {Builtin::StieltjesGamma, "stieltjesGamma", "StieltjesGamma", 1},
+    {Builtin::Re, "re", "Re", 1},          {Builtin::Im, "im", "Im", 1},
+    {Builtin::Conjugate, "conjugate", "Conjugate", 1}, {Builtin::Abs, "abs", "Abs", 1},
+    {Builtin::Arg, "arg", "Arg", 1},
+    // atan2(y, x): y first (as C); Mathematica's ArcTan[x, y] takes x first (the I/O layer swaps).
+    {Builtin::ATan2, "atan2", "ArcTan", 2},
 };
 const BuiltinInfo* info(Builtin b) {
     for (const auto& i : kBuiltins)

@@ -150,15 +150,6 @@ private:
                     _acb_vec_clear(lt, (slong)distinct.size());
                     return;
                 }
-                if (!c.head->is_derivative() && c.head->builtin == Builtin::None && c.args.size() == 1) {
-                    // re, im, conjugate, abs kept unevaluated by the scripts until the argument is numeric
-                    const std::string& nm = c.head->name;
-                    const acb_struct* x = at(c.args[0]);
-                    if (nm == "re") { acb_set_arb(r, acb_realref(x)); return; }
-                    if (nm == "im") { acb_set_arb(r, acb_imagref(x)); return; }
-                    if (nm == "conjugate") { acb_conj(r, x); return; }
-                    if (nm == "abs") { acb_abs(acb_realref(r), x, prec_); arb_zero(acb_imagref(r)); return; }
-                }
                 if (c.head->is_derivative() || c.head->builtin == Builtin::None)
                     throw UnsupportedDomainError("evaluate: no numerical value for '" + c.head->name + "'");
                 const acb_struct* x = at(c.args[0]);
@@ -178,6 +169,37 @@ private:
                     case Builtin::ACosh: acb_acosh(r, x, prec_); return;
                     case Builtin::ATanh: acb_atanh(r, x, prec_); return;
                     case Builtin::Gamma: acb_gamma(r, x, prec_); return;
+                    case Builtin::Re: acb_set_arb(r, acb_realref(x)); return;
+                    case Builtin::Im: acb_set_arb(r, acb_imagref(x)); return;
+                    case Builtin::Conjugate: acb_conj(r, x); return;
+                    case Builtin::Abs: acb_abs(acb_realref(r), x, prec_); arb_zero(acb_imagref(r)); return;
+                    case Builtin::Arg:
+                        // principal value in (-pi, pi]; undefined at 0, and not decided on a ball
+                        // around a point of the negative real axis (the cut).
+                        if (acb_is_zero(x)) throw UndefinedValueError("evaluate: arg(0) is undefined");
+                        if (acb_contains_zero(x))
+                            throw NumericalPrecisionError("evaluate: arg: the argument cannot be separated from 0");
+                        if (arb_is_negative(acb_realref(x)) && arb_contains_zero(acb_imagref(x)) &&
+                            !arb_is_zero(acb_imagref(x)))
+                            throw NumericalPrecisionError("evaluate: arg: the argument lies on the cut (-inf, 0] within its error");
+                        acb_arg(acb_realref(r), x, prec_);
+                        arb_zero(acb_imagref(r));
+                        return;
+                    case Builtin::ATan2: {
+                        const acb_struct* xx = at(c.args[1]);
+                        if (!arb_is_zero(acb_imagref(x)) || !arb_is_zero(acb_imagref(xx)))
+                            throw UnsupportedDomainError("evaluate: atan2 takes real arguments");
+                        if (arb_is_zero(acb_realref(x)) && arb_is_zero(acb_realref(xx)))
+                            throw UndefinedValueError("evaluate: atan2(0, 0) is undefined");
+                        if (arb_contains_zero(acb_realref(xx)) && arb_contains_zero(acb_realref(x)))
+                            throw NumericalPrecisionError("evaluate: atan2: the point cannot be separated from (0, 0)");
+                        if (arb_is_negative(acb_realref(xx)) && arb_contains_zero(acb_realref(x)) &&
+                            !arb_is_zero(acb_realref(x)))
+                            throw NumericalPrecisionError("evaluate: atan2: the point lies on the cut y = 0, x < 0 within its error");
+                        arb_atan2(acb_realref(r), acb_realref(x), acb_realref(xx), prec_);
+                        arb_zero(acb_imagref(r));
+                        return;
+                    }
                     case Builtin::Zeta: acb_zeta(r, x, prec_); return;
                     case Builtin::PolyGamma: acb_polygamma(r, x, at(c.args[1]), prec_); return;
                     case Builtin::StieltjesGamma: {

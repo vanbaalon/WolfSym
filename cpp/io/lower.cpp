@@ -540,6 +540,8 @@ std::string mma_input(const F::Ref& r) {
         return mma_wrap(a[0], wb) + "^" + mma_wrap(a[1], we);
     }
     if (h == "sqrt") return "Sqrt[" + mma_args(a) + "]";
+    // atan2(y, x) is Mathematica's ArcTan[x, y] (x first)
+    if (h == "atan2" && a.size() == 2) return "ArcTan[" + mma_input(a[1]) + ", " + mma_input(a[0]) + "]";
     if (h == "diff" && a.size() >= 2 && a[0]->is_compound()) {
         const auto& call = *a[0];
         std::vector<std::string> orders;
@@ -1010,6 +1012,7 @@ private:
             return F::compound("^", {F::compound(rec->second, a), F::integer("-1")});
         }
         if (h == "ArcCot") { need(1); return F::compound("atan", {F::compound("^", {a[0], F::integer("-1")})}); }
+        if (h == "ArcTan" && a.size() == 2) return F::compound("atan2", {a[1], a[0]});  // ArcTan[x, y]
         if (h == "Log" && a.size() == 2)
             return F::compound("/", {F::compound("log", {a[1]}), F::compound("log", {a[0]})});
         if (h == "PolyGamma" && a.size() == 1) return F::compound("polygamma", {F::integer("0"), a[0]});

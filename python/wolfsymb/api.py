@@ -258,6 +258,24 @@ def mpl(y, *a):
     return _core.function("mpl", -1, y.context)(*args)
 
 
+# Complex projections, modulus, phase (GFX-CORE-001). Not holomorphic: derivatives need a real
+# variable (symbol(..., real=True)), otherwise they stay unevaluated. arg is the principal value in
+# (-pi, pi], arg(-1) = pi; arg(0) and atan2(0, 0) are undefined (UndefinedValueError when evaluated).
+re = _builtin("re")
+im = _builtin("im")
+conjugate = _builtin("conjugate")
+modulus = _builtin("abs")  # exported as wolfsymb.abs and wolfsymb.modulus
+arg = _builtin("arg")
+
+
+def atan2(y, x):
+    """The angle of the point (x, y) in (-pi, pi], for real y and x; y first (as C's atan2;
+    Mathematica's ArcTan[x, y] takes x first)."""
+    y = _as_expr(y)
+    x = _as_expr(x, y.context)
+    return _core.builtin_function("atan2", y.context)(y, x)
+
+
 def polygamma(n, x):
     x = _as_expr(x)
     return _core.builtin_function("polygamma", x.context)(_as_expr(n, x.context), x)

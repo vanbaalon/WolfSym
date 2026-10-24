@@ -63,7 +63,7 @@ _SAME = {
     "Factorial": "factorial", "Gamma": "gamma", "Zeta": "zeta", "PolyGamma": "polygamma",
     "Pochhammer": "pochhammer", "Sqrt": "sqrt", "Exp": "exp", "Log": "log", "Sin": "sin", "Cos": "cos",
     "Tan": "tan", "Sinh": "sinh", "Cosh": "cosh", "Tanh": "tanh", "ArcSin": "asin", "ArcCos": "acos",
-    "ArcTan": "atan", "ArcSinh": "asinh", "ArcCosh": "acosh", "ArcTanh": "atanh", "Abs": "abs", "Re": "re", "Im": "im", "Conjugate": "conjugate", "Max": "max",
+    "ArcSinh": "asinh", "ArcCosh": "acosh", "ArcTanh": "atanh", "Abs": "abs", "Re": "re", "Im": "im", "Conjugate": "conjugate", "Arg": "arg", "Max": "max",
     "Min": "min", "Mod": "mod", "EvenQ": "evenQ", "OddQ": "oddQ", "N": "N", "Print": "show",
     "Chop": "chop", "Rationalize": "rationalize", "Count": "count", "MemberQ": "memberQ",
     "FreeQ": "freeQ", "DeleteDuplicates": "deleteDuplicates", "Union": "union", "Complement": "complement",
@@ -734,6 +734,8 @@ _SPECIAL = {
        for h, f in (("Cot", "tan"), ("Sec", "cos"), ("Csc", "sin"), ("Coth", "tanh"), ("Sech", "cosh"),
                     ("Csch", "sinh"))},
     "ArcCot": lambda a: C("atan", C("/", I_(1), conv(a[0]))),
+    # ArcTan[x, y] is atan2(y, x)
+    "ArcTan": lambda a: C("atan2", conv(a[1]), conv(a[0])) if len(a) == 2 else C("atan", *[conv(x) for x in a]),
     "PolyLog": polylog_,
     "MapApply": lambda a: C("map", C("lam", C("binder", S("s1"), S("_")), apply_([a[0], S("s1")])), conv(a[1])),
     "ParallelTable": lambda a: binder_form("table", a[0], a[1:]),

@@ -2550,7 +2550,7 @@ LIBRARY = {
     "evenQ": lambda n: isinstance(n, Expr) and n.is_number() and _int(n) % 2 == 0,
     "oddQ": lambda n: isinstance(n, Expr) and n.is_number() and _int(n) % 2 == 1,
     "max": _max, "min": _min, "not": lambda b: not _truthy(b),
-    "abs": lambda x: api.sqrt(_num(x) * _conj(x)) if calculus._has_I(_num(x)) else (_num(x) if _compare_numbers(x, 0) >= 0 else -_num(x)),
+    "abs": lambda x: _abs(x),
     "re": lambda x: _re_im_part(x, 0), "im": lambda x: _re_im_part(x, 1),
     "conjugate": lambda x: _conj(x),
     "sign": lambda x: api.number((_compare_numbers(x, 0) > 0) - (_compare_numbers(x, 0) < 0)),
@@ -2618,14 +2618,26 @@ def _complex_exp_split(e):
 def _re_im_part(x, k):
     parts = _re_im_parts(x)
     if parts is None:       # undecided: stays re(x) / im(x) (numerical once x is numeric)
-        return api.function("re" if k == 0 else "im", 1)(_num(x))
+        return (api.re if k == 0 else api.im)(_num(x))
     return parts[k]
+
+
+def _abs(x):
+    """|x|: a real number by its sign, otherwise the typed abs (exact on Gaussian numbers and on
+    positive or negative symbols, else unevaluated)."""
+    x = _num(x)
+    if isinstance(x, Expr) and x.kind != "number" and not api.free_symbols(x) and not calculus._has_I(x):
+        try:
+            return x if _compare_numbers(x, 0) >= 0 else -x
+        except Exception:      # noqa: BLE001 - undecided: keep abs(x)
+            pass
+    return api.modulus(x)
 
 
 def _conj(x):
     parts = _re_im_parts(x)
     if parts is None:
-        return api.function("conjugate", 1)(_num(x))
+        return api.conjugate(_num(x))
     re_, im = parts
     return re_ - api.I * im
 
@@ -2793,6 +2805,7 @@ BUILTINS = {
     "sin": api.sin, "cos": api.cos, "tan": api.tan, "exp": api.exp, "log": api.log, "sqrt": api.sqrt,
     "sinh": api.sinh, "cosh": api.cosh, "tanh": api.tanh, "asin": api.asin, "acos": api.acos, "atan": api.atan,
     "asinh": api.asinh, "acosh": api.acosh, "atanh": api.atanh, "hpl": api.hpl, "mpl": api.mpl,
+    "arg": lambda z: api.arg(_num(z)), "atan2": lambda y, x: api.atan2(_num(y), _num(x)),
     "gamma": api.gamma, "zeta": api.zeta,
     # algebra
     "expand": lambda e, *a: _deep(lambda x: api.expand(x, *a), e), "together": lambda e, *a: _deep(lambda x: api.together(x, *a), e), "cancel": lambda e, *a: _deep(lambda x: api.cancel(x, *a), e),
