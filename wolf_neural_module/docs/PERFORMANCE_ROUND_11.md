@@ -125,3 +125,85 @@ The new tests cover same-witness targets, growth, horizon conditioning, unknown
 masks, unit conversion, safe parent-bound checkpoints, exact interrupted resume,
 NumPy/MLX/native parity and checked isolated-worker replay. Moving-parent and
 fresh-wheel gates remain open.
+
+## Timed result and decision
+
+The [frozen receipt](../reports/round11_scheduler.json) records **1,800 replayed
+returned paths**: 100 development roots, three policy seeds, three interleaved
+arms, two allowances and one timing block. All arms share the configured bounds
+(including 512 actions and depth eight), reserve four and checked-admission
+reuse. These are repeatedly inspected development inputs in seven ancestry
+components. The intervals are descriptive diagnostics, not independent evidence
+of generalization.
+
+Positive differences favor the first arm; intervals use root-normalized
+LeafCount differences, balanced across ancestry components.
+
+| Comparison | Allowance | Wins / ties / losses | Paired ancestry interval |
+|---|---|---|---|
+| Decomposed versus compute-matched legacy | 0.1 s | 33 / 137 / 130 | [-0.09553, -0.00928] |
+| Decomposed versus compute-matched legacy | 1 s | 38 / 166 / 96 | [-0.03373, 0.00321] |
+| Compute-matched legacy versus reference | 0.1 s | 4 / 280 / 16 | [-0.00150, -0.00036] |
+| Compute-matched legacy versus reference | 1 s | 1 / 297 / 2 | [-0.000007, 0] |
+| Decomposed versus reference | 0.1 s | 33 / 136 / 131 | [-0.09643, -0.00997] |
+| Decomposed versus reference | 1 s | 38 / 166 / 96 | [-0.03374, 0.00320] |
+
+The decomposed score loses more often in every seed. Its short-budget interval
+against the control with the same sidecar computation is negative. The small
+offline MSE gain does not translate into useful scheduling. **Reject promotion;
+retain the round-seven floor-cost reference.** The new API remains explicit
+research functionality, disabled by default.
+
+Extra inference also matters. Among completed 0.1-second workers, mean measured
+network time is 5.16 ms for the reference and 9.78 ms for compute-matched legacy;
+mean controller calls are 24.06 and 20.32. These conditional observations reflect
+the existing amortization gate and different amounts of completed search. They
+are not a pure per-call overhead estimate. The sidecar control evaluates the
+same predictor at each guidance call; it does not force identical numbers of
+calls across timed runs.
+
+All three selected checkpoints pass NumPy/native parity across every development
+action and trained horizon; maximum absolute difference is 1.20e-6. There are no
+reported verification or controller-failure events. Each arm has one request
+without any worker observation. Five workers in total miss completion at 0.1 s
+(one reference, one compute-matched, three decomposed); checked supervisor
+incumbents remain available. Every 1-second worker completes. Maximum observed
+supervisor overrun is about 1.99 ms, not a real-time guarantee.
+
+## Next priority
+
+Keep the current policy and this negative control frozen. Before another timed
+candidate or architecture expansion:
+
+1. Audit TRAIN errors by action, horizon, root/source ratio and graph coverage.
+   Separate large witnessed outputs from unresolved continuation alternatives.
+   Check which proposed actions actually reverse ordering at a frontier; a
+   better global regression score is insufficient.
+2. Specify a cheap horizon/operation scheduler control, and a robust bounded
+   terminal/work training loss matched to the runtime score. Declare any target
+   transform, clipping and new selection metric before fitting. Require useful
+   head accuracy against the horizon baseline and useful queue ordering on TRAIN
+   fixtures before another three-seed timing campaign.
+3. Measure and reduce sidecar per-call overhead independently of scoring, using
+   fixed feature panels. Keep explicit matched-computation controls. Do not
+   scale the encoder or corpus to compensate for this failed score.
+
+Root-ratio-conditioned witness selection, budget-bucket priority refresh and
+admission-cost prediction remain distinct P3 experiments. Broader TRAIN ancestry
+and independent held-component confirmation remain necessary for promotion.
+
+## Reproduction
+
+Use fresh output directories for any changed source or configuration. Existing
+artifacts are immutable observations.
+
+```sh
+export MLX_ENABLE_TF32=0
+export PYTHONPATH=".build/packages/round11/on:wolf_neural_module/src:.build/legacy/build-neural-priorities-dependencies"
+wolf_neural_module/local/venv/bin/python wolf_neural_module/scripts/scheduler_campaign.py prepare --dataset wolf_neural_module/local/round7-data-controls-v1/views/failure --output wolf_neural_module/local/round11-repeat-v1/data --seconds 1800
+wolf_neural_module/local/venv/bin/python wolf_neural_module/scripts/scheduler_campaign.py fit --dataset wolf_neural_module/local/round11-repeat-v1/data --models wolf_neural_module/local/round7-data-controls-v1/failure/models/fit --output wolf_neural_module/local/round11-repeat-v1/models --seconds 1800
+wolf_neural_module/local/venv/bin/python wolf_neural_module/scripts/scheduler_campaign.py compare --dataset wolf_neural_module/local/round7-data-controls-v1/views/failure --models wolf_neural_module/local/round7-data-controls-v1/failure/models/fit --schedulers wolf_neural_module/local/round11-repeat-v1/models --output wolf_neural_module/local/round11-repeat-comparison-v1 --seconds 1800
+```
+
+The original garden snapshot may acquire edges later. A changed snapshot creates
+a new label identity; resuming a mismatched output directory is rejected.

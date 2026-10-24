@@ -1,0 +1,1586 @@
+{
+  "schema": "neural-round11-scheduler/1",
+  "created_utc": "2026-10-24T23:01:43.317492+00:00",
+  "implementation_commits": [
+    "05fe538",
+    "6abb7be"
+  ],
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "d145def151c20b3e002095d0c1c1d7e42e28b76eb3d4c6d0b474609b3a096cd2"
+  },
+  "native_version": "0.3.3",
+  "configuration": {
+    "path": "configs/performance_round11.json",
+    "sha256": "83ea25d81b6e7d2d1e46da88cfda6b80e87170c6456432e1613a25d38d35f95c"
+  },
+  "artifacts": [
+    {
+      "path": "local/round11-joint-scheduler-v1/data/dataset.json",
+      "sha256": "e6fc35ee2d8ea67acd3e0958dbe03e232e31f507a12b36a7c6b44761cf5705cf"
+    },
+    {
+      "path": "local/round11-joint-scheduler-v1/models/report.json",
+      "sha256": "52b58b8cd3d4dd59e05aaf16c17784610c562e9124d4e80c995f8f9f72816018"
+    },
+    {
+      "path": "local/round11-scheduler-comparison-v1/identity.json",
+      "sha256": "f07738eab28b97ada0937adfc1197027c3b3545e5bf5a95737ce3add875f1cda"
+    },
+    {
+      "path": "local/round11-scheduler-comparison-v1/report.json",
+      "sha256": "00077ad17eec01aaffdc5fb1c15aa1551ee473d8443ba70810dcce549046de0b"
+    },
+    {
+      "path": "local/round11-qualification-v1/identity.json",
+      "sha256": "b222c19ff83a316ca7e823ffa79d39ef90bfffaf55fd6667b511bc5d74575aa0"
+    },
+    {
+      "path": "local/round11-qualification-v1/report.json",
+      "sha256": "e15a22de004bc1754971818330d893762e984d34263478b28fffdf895ba59070"
+    }
+  ],
+  "source_archives": [
+    {
+      "path": "local/round11-joint-scheduler-v1/data/sources/f92077ff590e3253149cad4f7fcf349c9c4bfa238b0bedf77d4ff5a90a0cdf8d.py",
+      "sha256": "f92077ff590e3253149cad4f7fcf349c9c4bfa238b0bedf77d4ff5a90a0cdf8d"
+    },
+    {
+      "path": "local/round11-joint-scheduler-v1/data/sources/f08ed492cbcfd5544aea573faa53439a58f07747e54c8fe80afb1b57ca76ba1e.py",
+      "sha256": "f08ed492cbcfd5544aea573faa53439a58f07747e54c8fe80afb1b57ca76ba1e"
+    },
+    {
+      "path": "local/round11-scheduler-comparison-v1/sources/fb8ed85a6084d9b9a07c7c071ed9569a4685304763960d2796c32bb4a180ebb6.py",
+      "sha256": "fb8ed85a6084d9b9a07c7c071ed9569a4685304763960d2796c32bb4a180ebb6"
+    },
+    {
+      "path": "local/round11-scheduler-comparison-v1/sources/de12267c40a3dbd85c97187957025085d3c22ab0a6ca2774cd825d9a40841f82.py",
+      "sha256": "de12267c40a3dbd85c97187957025085d3c22ab0a6ca2774cd825d9a40841f82"
+    },
+    {
+      "path": "local/round11-scheduler-comparison-v1/sources/3a4e9781dff937ab617117d7e95d212aacb289d6007faab3df0f90220e8368d9.py",
+      "sha256": "3a4e9781dff937ab617117d7e95d212aacb289d6007faab3df0f90220e8368d9"
+    },
+    {
+      "path": "local/round11-scheduler-comparison-v1/sources/dbf5fe436df13473c8b6380ccee9b57e5f5c5b0bcbdbd69ad3a2782119d38d0e.py",
+      "sha256": "dbf5fe436df13473c8b6380ccee9b57e5f5c5b0bcbdbd69ad3a2782119d38d0e"
+    },
+    {
+      "path": "local/round11-scheduler-comparison-v1/sources/172053997c90a3eafaaccba076c2fa24ca717779f343c57b2d5dadb5aaf60794.py",
+      "sha256": "172053997c90a3eafaaccba076c2fa24ca717779f343c57b2d5dadb5aaf60794"
+    },
+    {
+      "path": "local/round11-scheduler-comparison-v1/sources/f9649e904a892ecd28c859ee53ea5e4ea070853b8af706e535f2467fd9d2b964.py",
+      "sha256": "f9649e904a892ecd28c859ee53ea5e4ea070853b8af706e535f2467fd9d2b964"
+    }
+  ],
+  "data": {
+    "train": {
+      "panels": 1147,
+      "observed_action_horizons": 63688,
+      "ancestry_groups": 16,
+      "terminal_ratio_quantiles": [
+        1.0,
+        1.5,
+        8.883771896362305,
+        141.1273956298828
+      ],
+      "targets_above_runtime_ratio_guard": 346,
+      "multi_step_action_horizons": 31284
+    },
+    "validation": {
+      "panels": 100,
+      "observed_action_horizons": 9440,
+      "ancestry_groups": 7,
+      "terminal_ratio_quantiles": [
+        0.4518072307109833,
+        1.1279069185256958,
+        4.708333492279053,
+        371.3168029785156
+      ],
+      "targets_above_runtime_ratio_guard": 59,
+      "multi_step_action_horizons": 6952
+    }
+  },
+  "models": [
+    {
+      "seed": 0,
+      "parent_policy": {
+        "path": "local/round7-data-controls-v1/failure/models/fit/seed-0/best/checkpoint.json",
+        "sha256": "025b1b67ba55f04e34b89b66fc7b0831cd0a8a7eaad7d7126a5d67edf22b9f12"
+      },
+      "checkpoint": {
+        "path": "local/round11-joint-scheduler-v1/models/seed-0/best/checkpoint.json",
+        "sha256": "3315a8fe470a24eaa93af4245962af98c4eb3354defdd0d4fa8acf86b7852a87"
+      },
+      "id": "a10939fa82f35878d6dc0eeea009079a844d69c81dc92b11de17e331c6e7e9c3",
+      "parameters": 16590,
+      "updates": 144,
+      "selected_epoch": 1,
+      "initial_validation": {
+        "joint_mse": 67.32777089997558,
+        "terminal_ratio_mse": 67.29337418230091,
+        "remaining_steps_mse": 2.2013899311775544,
+        "terminal_ratio_mae": 1.4753621234118095,
+        "remaining_steps_mae": 1.0047491087567277,
+        "observed_action_horizons": 9440,
+        "panels": 100,
+        "ancestry_groups": 7,
+        "horizons": {
+          "1": {
+            "joint_mse": 288.27479847849884,
+            "observations": 1180
+          },
+          "2": {
+            "joint_mse": 41.96218258930375,
+            "observations": 1180
+          },
+          "3": {
+            "joint_mse": 35.08686658512198,
+            "observations": 1180
+          },
+          "4": {
+            "joint_mse": 35.09242933859573,
+            "observations": 1180
+          },
+          "5": {
+            "joint_mse": 35.10832735003765,
+            "observations": 1180
+          },
+          "6": {
+            "joint_mse": 34.5512352299874,
+            "observations": 1180
+          },
+          "7": {
+            "joint_mse": 34.273140964467814,
+            "observations": 1180
+          },
+          "8": {
+            "joint_mse": 34.27318666379134,
+            "observations": 1180
+          }
+        }
+      },
+      "controls": {
+        "global": {
+          "joint_mse": 66.60150233280368,
+          "terminal_ratio_mse": 66.57843914620196,
+          "remaining_steps_mse": 1.4760439425098728,
+          "terminal_ratio_mae": 1.7233383243176352,
+          "remaining_steps_mae": 0.8900229923403656,
+          "observed_action_horizons": 9440,
+          "panels": 100,
+          "ancestry_groups": 7,
+          "horizons": {
+            "1": {
+              "joint_mse": 286.09986679182185,
+              "observations": 1180
+            },
+            "2": {
+              "joint_mse": 41.31296251819782,
+              "observations": 1180
+            },
+            "3": {
+              "joint_mse": 34.57386811724612,
+              "observations": 1180
+            },
+            "4": {
+              "joint_mse": 34.58254952887246,
+              "observations": 1180
+            },
+            "5": {
+              "joint_mse": 34.60166398299792,
+              "observations": 1180
+            },
+            "6": {
+              "joint_mse": 34.060507096054174,
+              "observations": 1180
+            },
+            "7": {
+              "joint_mse": 33.79030031361951,
+              "observations": 1180
+            },
+            "8": {
+              "joint_mse": 33.79030031361951,
+              "observations": 1180
+            }
+          }
+        },
+        "per_horizon": {
+          "joint_mse": 66.46651451622267,
+          "terminal_ratio_mse": 66.44586818780877,
+          "remaining_steps_mse": 1.3213650184889443,
+          "terminal_ratio_mae": 1.7223535243506158,
+          "remaining_steps_mae": 0.7846944417872787,
+          "observed_action_horizons": 9440,
+          "panels": 100,
+          "ancestry_groups": 7,
+          "horizons": {
+            "1": {
+              "joint_mse": 284.83116663996054,
+              "observations": 1180
+            },
+            "2": {
+              "joint_mse": 41.316758527825534,
+              "observations": 1180
+            },
+            "3": {
+              "joint_mse": 34.60225182530505,
+              "observations": 1180
+            },
+            "4": {
+              "joint_mse": 34.61463233779505,
+              "observations": 1180
+            },
+            "5": {
+              "joint_mse": 34.634725936775226,
+              "observations": 1180
+            },
+            "6": {
+              "joint_mse": 34.09172168689708,
+              "observations": 1180
+            },
+            "7": {
+              "joint_mse": 33.820429587611386,
+              "observations": 1180
+            },
+            "8": {
+              "joint_mse": 33.820429587611386,
+              "observations": 1180
+            }
+          }
+        }
+      },
+      "selected_validation": {
+        "joint_mse": 66.22826399666222,
+        "terminal_ratio_mse": 66.20643496864592,
+        "remaining_steps_mse": 1.3970577930421408,
+        "terminal_ratio_mae": 1.7345113626292323,
+        "remaining_steps_mae": 0.8484916637230056,
+        "observed_action_horizons": 9440,
+        "panels": 100,
+        "ancestry_groups": 7,
+        "horizons": {
+          "1": {
+            "joint_mse": 283.79905470991554,
+            "observations": 1180
+          },
+          "2": {
+            "joint_mse": 41.14178921682651,
+            "observations": 1180
+          },
+          "3": {
+            "joint_mse": 34.48015429929079,
+            "observations": 1180
+          },
+          "4": {
+            "joint_mse": 34.48983144586329,
+            "observations": 1180
+          },
+          "5": {
+            "joint_mse": 34.51043072573417,
+            "observations": 1180
+          },
+          "6": {
+            "joint_mse": 33.9769964710095,
+            "observations": 1180
+          },
+          "7": {
+            "joint_mse": 33.713445892784996,
+            "observations": 1180
+          },
+          "8": {
+            "joint_mse": 33.71440921187289,
+            "observations": 1180
+          }
+        }
+      },
+      "numpy_mlx_parity": true,
+      "numpy_native_parity": true,
+      "maximum_native_absolute_difference": 1.0728836059570312e-06
+    },
+    {
+      "seed": 1,
+      "parent_policy": {
+        "path": "local/round7-data-controls-v1/failure/models/fit/seed-1/best/checkpoint.json",
+        "sha256": "f1fdf70465166f8db0e4c6a20aa8c18582c3f610466b9409aec1275bddda8fcc"
+      },
+      "checkpoint": {
+        "path": "local/round11-joint-scheduler-v1/models/seed-1/best/checkpoint.json",
+        "sha256": "b4dfb6f27aaa299d089f4066eb2a86b99e4a24a9874734148c304f5e57bb40a2"
+      },
+      "id": "82e63cbce3f8b58cd8aeddfb065644605fb1be926b3576d6daf5bc01e6cca5f6",
+      "parameters": 16590,
+      "updates": 324,
+      "selected_epoch": 6,
+      "initial_validation": {
+        "joint_mse": 67.21946456230417,
+        "terminal_ratio_mse": 67.18709672409935,
+        "remaining_steps_mse": 2.0715416451095616,
+        "terminal_ratio_mae": 1.4800332409814363,
+        "remaining_steps_mae": 0.9774125825693005,
+        "observed_action_horizons": 9440,
+        "panels": 100,
+        "ancestry_groups": 7,
+        "horizons": {
+          "1": {
+            "joint_mse": 287.9757364742692,
+            "observations": 1180
+          },
+          "2": {
+            "joint_mse": 41.86575257675123,
+            "observations": 1180
+          },
+          "3": {
+            "joint_mse": 35.00639115135655,
+            "observations": 1180
+          },
+          "4": {
+            "joint_mse": 35.01238042495649,
+            "observations": 1180
+          },
+          "5": {
+            "joint_mse": 35.02875629195609,
+            "observations": 1180
+          },
+          "6": {
+            "joint_mse": 34.47364243861715,
+            "observations": 1180
+          },
+          "7": {
+            "joint_mse": 34.19650557390172,
+            "observations": 1180
+          },
+          "8": {
+            "joint_mse": 34.19655156662499,
+            "observations": 1180
+          }
+        }
+      },
+      "controls": {
+        "global": {
+          "joint_mse": 66.60150233280368,
+          "terminal_ratio_mse": 66.57843914620196,
+          "remaining_steps_mse": 1.4760439425098728,
+          "terminal_ratio_mae": 1.7233383243176352,
+          "remaining_steps_mae": 0.8900229923403656,
+          "observed_action_horizons": 9440,
+          "panels": 100,
+          "ancestry_groups": 7,
+          "horizons": {
+            "1": {
+              "joint_mse": 286.09986679182185,
+              "observations": 1180
+            },
+            "2": {
+              "joint_mse": 41.31296251819782,
+              "observations": 1180
+            },
+            "3": {
+              "joint_mse": 34.57386811724612,
+              "observations": 1180
+            },
+            "4": {
+              "joint_mse": 34.58254952887246,
+              "observations": 1180
+            },
+            "5": {
+              "joint_mse": 34.60166398299792,
+              "observations": 1180
+            },
+            "6": {
+              "joint_mse": 34.060507096054174,
+              "observations": 1180
+            },
+            "7": {
+              "joint_mse": 33.79030031361951,
+              "observations": 1180
+            },
+            "8": {
+              "joint_mse": 33.79030031361951,
+              "observations": 1180
+            }
+          }
+        },
+        "per_horizon": {
+          "joint_mse": 66.46651451622267,
+          "terminal_ratio_mse": 66.44586818780877,
+          "remaining_steps_mse": 1.3213650184889443,
+          "terminal_ratio_mae": 1.7223535243506158,
+          "remaining_steps_mae": 0.7846944417872787,
+          "observed_action_horizons": 9440,
+          "panels": 100,
+          "ancestry_groups": 7,
+          "horizons": {
+            "1": {
+              "joint_mse": 284.83116663996054,
+              "observations": 1180
+            },
+            "2": {
+              "joint_mse": 41.316758527825534,
+              "observations": 1180
+            },
+            "3": {
+              "joint_mse": 34.60225182530505,
+              "observations": 1180
+            },
+            "4": {
+              "joint_mse": 34.61463233779505,
+              "observations": 1180
+            },
+            "5": {
+              "joint_mse": 34.634725936775226,
+              "observations": 1180
+            },
+            "6": {
+              "joint_mse": 34.09172168689708,
+              "observations": 1180
+            },
+            "7": {
+              "joint_mse": 33.820429587611386,
+              "observations": 1180
+            },
+            "8": {
+              "joint_mse": 33.820429587611386,
+              "observations": 1180
+            }
+          }
+        }
+      },
+      "selected_validation": {
+        "joint_mse": 65.98222092694856,
+        "terminal_ratio_mse": 65.9627786472606,
+        "remaining_steps_mse": 1.2443059000295964,
+        "terminal_ratio_mae": 1.7508736362007915,
+        "remaining_steps_mae": 0.811730401093965,
+        "observed_action_horizons": 9440,
+        "panels": 100,
+        "ancestry_groups": 7,
+        "horizons": {
+          "1": {
+            "joint_mse": 281.45098358528287,
+            "observations": 1180
+          },
+          "2": {
+            "joint_mse": 41.12766372021904,
+            "observations": 1180
+          },
+          "3": {
+            "joint_mse": 34.52582239435269,
+            "observations": 1180
+          },
+          "4": {
+            "joint_mse": 34.541192487166974,
+            "observations": 1180
+          },
+          "5": {
+            "joint_mse": 34.56671418648147,
+            "observations": 1180
+          },
+          "6": {
+            "joint_mse": 34.04951968380967,
+            "observations": 1180
+          },
+          "7": {
+            "joint_mse": 33.79439621635376,
+            "observations": 1180
+          },
+          "8": {
+            "joint_mse": 33.801475141921806,
+            "observations": 1180
+          }
+        }
+      },
+      "numpy_mlx_parity": true,
+      "numpy_native_parity": true,
+      "maximum_native_absolute_difference": 1.1920928955078125e-06
+    },
+    {
+      "seed": 2,
+      "parent_policy": {
+        "path": "local/round7-data-controls-v1/failure/models/fit/seed-2/best/checkpoint.json",
+        "sha256": "4a437404f1abde083f1aa3ee9ebb847df6241e6757628baa480a0816f7f031cc"
+      },
+      "checkpoint": {
+        "path": "local/round11-joint-scheduler-v1/models/seed-2/best/checkpoint.json",
+        "sha256": "7c370328a906e500f1507c67d7c97fb8b2b23cc24e59446bb30cb45c639393d1"
+      },
+      "id": "fd050fdeb077ba467da741409212f3a7112c147ab3ad1d9bef408c477db4bb14",
+      "parameters": 16590,
+      "updates": 180,
+      "selected_epoch": 2,
+      "initial_validation": {
+        "joint_mse": 67.145263531899,
+        "terminal_ratio_mse": 67.09542576518557,
+        "remaining_steps_mse": 3.1896170696594868,
+        "terminal_ratio_mae": 1.4926415145064573,
+        "remaining_steps_mae": 1.3433337506785639,
+        "observed_action_horizons": 9440,
+        "panels": 100,
+        "ancestry_groups": 7,
+        "horizons": {
+          "1": {
+            "joint_mse": 287.73204719285116,
+            "observations": 1180
+          },
+          "2": {
+            "joint_mse": 41.79523761123548,
+            "observations": 1180
+          },
+          "3": {
+            "joint_mse": 34.952520193616124,
+            "observations": 1180
+          },
+          "4": {
+            "joint_mse": 34.96236420009543,
+            "observations": 1180
+          },
+          "5": {
+            "joint_mse": 34.982468293417874,
+            "observations": 1180
+          },
+          "6": {
+            "joint_mse": 34.429553202893196,
+            "observations": 1180
+          },
+          "7": {
+            "joint_mse": 34.15369955750713,
+            "observations": 1180
+          },
+          "8": {
+            "joint_mse": 34.154218003575565,
+            "observations": 1180
+          }
+        }
+      },
+      "controls": {
+        "global": {
+          "joint_mse": 66.60150233280368,
+          "terminal_ratio_mse": 66.57843914620196,
+          "remaining_steps_mse": 1.4760439425098728,
+          "terminal_ratio_mae": 1.7233383243176352,
+          "remaining_steps_mae": 0.8900229923403656,
+          "observed_action_horizons": 9440,
+          "panels": 100,
+          "ancestry_groups": 7,
+          "horizons": {
+            "1": {
+              "joint_mse": 286.09986679182185,
+              "observations": 1180
+            },
+            "2": {
+              "joint_mse": 41.31296251819782,
+              "observations": 1180
+            },
+            "3": {
+              "joint_mse": 34.57386811724612,
+              "observations": 1180
+            },
+            "4": {
+              "joint_mse": 34.58254952887246,
+              "observations": 1180
+            },
+            "5": {
+              "joint_mse": 34.60166398299792,
+              "observations": 1180
+            },
+            "6": {
+              "joint_mse": 34.060507096054174,
+              "observations": 1180
+            },
+            "7": {
+              "joint_mse": 33.79030031361951,
+              "observations": 1180
+            },
+            "8": {
+              "joint_mse": 33.79030031361951,
+              "observations": 1180
+            }
+          }
+        },
+        "per_horizon": {
+          "joint_mse": 66.46651451622267,
+          "terminal_ratio_mse": 66.44586818780877,
+          "remaining_steps_mse": 1.3213650184889443,
+          "terminal_ratio_mae": 1.7223535243506158,
+          "remaining_steps_mae": 0.7846944417872787,
+          "observed_action_horizons": 9440,
+          "panels": 100,
+          "ancestry_groups": 7,
+          "horizons": {
+            "1": {
+              "joint_mse": 284.83116663996054,
+              "observations": 1180
+            },
+            "2": {
+              "joint_mse": 41.316758527825534,
+              "observations": 1180
+            },
+            "3": {
+              "joint_mse": 34.60225182530505,
+              "observations": 1180
+            },
+            "4": {
+              "joint_mse": 34.61463233779505,
+              "observations": 1180
+            },
+            "5": {
+              "joint_mse": 34.634725936775226,
+              "observations": 1180
+            },
+            "6": {
+              "joint_mse": 34.09172168689708,
+              "observations": 1180
+            },
+            "7": {
+              "joint_mse": 33.820429587611386,
+              "observations": 1180
+            },
+            "8": {
+              "joint_mse": 33.820429587611386,
+              "observations": 1180
+            }
+          }
+        }
+      },
+      "selected_validation": {
+        "joint_mse": 66.09931662895454,
+        "terminal_ratio_mse": 66.07824698578828,
+        "remaining_steps_mse": 1.3484571626412944,
+        "terminal_ratio_mae": 1.749082361508954,
+        "remaining_steps_mae": 0.8214216572074011,
+        "observed_action_horizons": 9440,
+        "panels": 100,
+        "ancestry_groups": 7,
+        "horizons": {
+          "1": {
+            "joint_mse": 282.90651988515737,
+            "observations": 1180
+          },
+          "2": {
+            "joint_mse": 41.070342153088184,
+            "observations": 1180
+          },
+          "3": {
+            "joint_mse": 34.457767131894265,
+            "observations": 1180
+          },
+          "4": {
+            "joint_mse": 34.4702552747884,
+            "observations": 1180
+          },
+          "5": {
+            "joint_mse": 34.492857444216625,
+            "observations": 1180
+          },
+          "6": {
+            "joint_mse": 33.970587239368136,
+            "observations": 1180
+          },
+          "7": {
+            "joint_mse": 33.711623606092196,
+            "observations": 1180
+          },
+          "8": {
+            "joint_mse": 33.71458029703111,
+            "observations": 1180
+          }
+        }
+      },
+      "numpy_mlx_parity": true,
+      "numpy_native_parity": true,
+      "maximum_native_absolute_difference": 1.0728836059570312e-06
+    }
+  ],
+  "qualification": {
+    "schema": "round11-qualification/1",
+    "passed": true,
+    "checks": {
+      "off-configure": {
+        "command": [
+          "cmake",
+          "-S",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/worktrees/neural-round11",
+          "-B",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-off",
+          "-G",
+          "Ninja",
+          "-DWOLFSYMB_BUILD_TESTS=ON",
+          "-DWOLFSYMB_BUILD_LIBRARYLINK=OFF",
+          "-DCMAKE_BUILD_TYPE=Release",
+          "-DWOLFSYMB_WITH_NEURAL=OFF",
+          "-DWOLFSYMB_BUILD_PYTHON=ON",
+          "-DPython_EXECUTABLE=/Users/k0959535/Dropbox/Programming/2026 WolfSymb/.venv/bin/python"
+        ],
+        "returncode": 0,
+        "seconds": 0.8165452500106767,
+        "log": "off-configure.log",
+        "sha256": "4f7d9264a25c209a293c487afc22d641a29365aca38ef4ceaceb4f26b5685b05",
+        "tail": [
+          "-- Configuring done (0.8s)",
+          "-- Generating done (0.0s)",
+          "-- Build files have been written to: /Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-off"
+        ]
+      },
+      "off-build": {
+        "command": [
+          "cmake",
+          "--build",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-off",
+          "--parallel",
+          "8"
+        ],
+        "returncode": 0,
+        "seconds": 12.200061082956381,
+        "log": "off-build.log",
+        "sha256": "94c7fc1769b334d51266dbfc15232dce3cfc297ec5cf22eb60098ceb1898f369",
+        "tail": [
+          "[74/77] Building CXX object CMakeFiles/_core.dir/bindings/algebra.cpp.o",
+          "[75/77] Linking CXX shared module _core.cpython-314-darwin.so",
+          "[76/77] Linking CXX executable wolfsymb_tests"
+        ]
+      },
+      "off-ctest": {
+        "command": [
+          "ctest",
+          "--test-dir",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-off",
+          "--output-on-failure"
+        ],
+        "returncode": 0,
+        "seconds": 0.8682312499731779,
+        "log": "off-ctest.log",
+        "sha256": "33b96626a9d508cf619defa77664f00c346e15f67dfd405094bf30a43d8b1565",
+        "tail": [
+          "100% tests passed out of 74",
+          "",
+          "Total Test time (real) =   0.78 sec"
+        ]
+      },
+      "asan-configure": {
+        "command": [
+          "cmake",
+          "-S",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/worktrees/neural-round11",
+          "-B",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-asan",
+          "-G",
+          "Ninja",
+          "-DWOLFSYMB_BUILD_TESTS=ON",
+          "-DWOLFSYMB_BUILD_LIBRARYLINK=OFF",
+          "-DCMAKE_BUILD_TYPE=Debug",
+          "-DWOLFSYMB_WITH_NEURAL=ON",
+          "-DWOLFSYMB_BUILD_PYTHON=OFF",
+          "-DWOLFSYMB_SANITIZE=ON"
+        ],
+        "returncode": 0,
+        "seconds": 0.5591372089693323,
+        "log": "asan-configure.log",
+        "sha256": "e5b4682751b81b7b58d81590d6d8c2d85f777e9740b8f41df1de61c000303df4",
+        "tail": [
+          "-- Configuring done (0.5s)",
+          "-- Generating done (0.0s)",
+          "-- Build files have been written to: /Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-asan"
+        ]
+      },
+      "asan-build": {
+        "command": [
+          "cmake",
+          "--build",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-asan",
+          "--parallel",
+          "8",
+          "--target",
+          "wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 11.15583195805084,
+        "log": "asan-build.log",
+        "sha256": "083a762da91dd1d002c273123523a6865228aa1ab9e777e9e7cfa6dd5ffd0993",
+        "tail": [
+          "[57/60] Linking CXX static library libwolfsymb_core.a",
+          "[58/60] Linking CXX static library wolf_neural_module/cpp/libwolfsymb_neural_rt.a",
+          "[59/60] Linking CXX executable wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ]
+      },
+      "asan-native": {
+        "command": [
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-asan/wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 0.5526137920096517,
+        "log": "asan-native.log",
+        "sha256": "83111c70337f30b7fb3c5fa9152716c6b8254e636a0f39e5a53d35819b833433",
+        "tail": [
+          "===============================================================================",
+          "All tests passed (475 assertions in 15 test cases)",
+          ""
+        ]
+      },
+      "tsan-configure": {
+        "command": [
+          "cmake",
+          "-S",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/worktrees/neural-round11",
+          "-B",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-tsan",
+          "-G",
+          "Ninja",
+          "-DWOLFSYMB_BUILD_TESTS=ON",
+          "-DWOLFSYMB_BUILD_LIBRARYLINK=OFF",
+          "-DCMAKE_BUILD_TYPE=Debug",
+          "-DWOLFSYMB_WITH_NEURAL=ON",
+          "-DWOLFSYMB_BUILD_PYTHON=OFF",
+          "-DWOLFSYMB_TSAN=ON"
+        ],
+        "returncode": 0,
+        "seconds": 0.5427672090008855,
+        "log": "tsan-configure.log",
+        "sha256": "7eb1e7cae05bf542af78465545c674d8facce3d9ae304f8133eff6f942284b6e",
+        "tail": [
+          "-- Configuring done (0.5s)",
+          "-- Generating done (0.0s)",
+          "-- Build files have been written to: /Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-tsan"
+        ]
+      },
+      "tsan-build": {
+        "command": [
+          "cmake",
+          "--build",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-tsan",
+          "--parallel",
+          "8",
+          "--target",
+          "wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 8.522216791054234,
+        "log": "tsan-build.log",
+        "sha256": "102151ec2a2770a61f1f0d51a5bddbf57cb897da8bfa676426a81b983345beea",
+        "tail": [
+          "[57/60] Linking CXX static library libwolfsymb_core.a",
+          "[58/60] Linking CXX static library wolf_neural_module/cpp/libwolfsymb_neural_rt.a",
+          "[59/60] Linking CXX executable wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ]
+      },
+      "tsan-native": {
+        "command": [
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-tsan/wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 1.3934546670643613,
+        "log": "tsan-native.log",
+        "sha256": "66d317c60c083240c53c8f96c0d022809c49cafbdf3fc7720864995f1d91711d",
+        "tail": [
+          "===============================================================================",
+          "All tests passed (475 assertions in 15 test cases)",
+          ""
+        ]
+      },
+      "on-ctest": {
+        "command": [
+          "ctest",
+          "--test-dir",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-on",
+          "--output-on-failure"
+        ],
+        "returncode": 0,
+        "seconds": 0.9805355839198455,
+        "log": "on-ctest.log",
+        "sha256": "dd7278008e4c816df9691f9e2b37f445ed2d5744fb0ed893c08b3480f60df6b1",
+        "tail": [
+          "100% tests passed out of 89",
+          "",
+          "Total Test time (real) =   0.91 sec"
+        ]
+      },
+      "module-on": {
+        "command": [
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "wolf_neural_module/tests"
+        ],
+        "returncode": 0,
+        "seconds": 14.218937041936442,
+        "log": "module-on.log",
+        "sha256": "f422e2e873fc954ba62d5bf29a4aae90fbd43519690cb09030f3aaa76e16c46e",
+        "tail": [
+          "........................................................................ [ 99%]",
+          "......                                                                   [100%]",
+          "654 passed in 13.91s"
+        ]
+      },
+      "module-off": {
+        "command": [
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "wolf_neural_module/tests"
+        ],
+        "returncode": 0,
+        "seconds": 7.814180416986346,
+        "log": "module-off.log",
+        "sha256": "a99595a57165313b8460d5adad46d5a0a82f2d2cd56a84d318554080863c72c2",
+        "tail": [
+          "SKIPPED [1] wolf_neural_module/tests/test_strong_teacher.py:99: optional native runtime",
+          "SKIPPED [1] wolf_neural_module/tests/test_teacher_budget.py:51: native checked teachers",
+          "537 passed, 117 skipped in 7.50s"
+        ]
+      },
+      "default-trace-old": {
+        "command": [
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/venv/bin/python",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/round11-qualification-v1/default_trace_probe.py"
+        ],
+        "returncode": 0,
+        "seconds": 0.17475491703953594,
+        "log": "default-trace-old.log",
+        "sha256": "f7f013a704f9ccec7d4a8afa61a8a64775c9093fb0fe9c0cf34599f7b91fdb0f",
+        "tail": [
+          "[{\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 4, \"identity_results\": 16, \"states_expanded\": 5}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 1, \"identity_results\": 21, \"states_expanded\": 2}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 8, \"identity_results\": 10, \"states_expanded\": 9}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}]"
+        ]
+      },
+      "default-trace-new": {
+        "command": [
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/venv/bin/python",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/round11-qualification-v1/default_trace_probe.py"
+        ],
+        "returncode": 0,
+        "seconds": 0.12421633407939225,
+        "log": "default-trace-new.log",
+        "sha256": "f7f013a704f9ccec7d4a8afa61a8a64775c9093fb0fe9c0cf34599f7b91fdb0f",
+        "tail": [
+          "[{\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 4, \"identity_results\": 16, \"states_expanded\": 5}, \"input\": \"(x+y)^3+(x^2-1)/(x-1)\", \"output\": \"d8a599b5c8ce2c5850dd8a093a9991f2cc87aa453098f090f48265e855ac66cc\", \"trace\": []}, {\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 1, \"identity_results\": 21, \"states_expanded\": 2}, \"input\": \"1/(x+1)+1/(x+2)\", \"output\": \"e6bcefa04852297a161ce0b0d867a8e8b1bea8f29e63fa9ae1ceb163ff2e3425\", \"trace\": []}, {\"cap\": 0, \"counts\": {\"actions_attempted\": 0, \"distinct_children\": 0, \"identity_results\": 0, \"states_expanded\": 1}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}, {\"cap\": 1, \"counts\": {\"actions_attempted\": 1, \"distinct_children\": 0, \"identity_results\": 1, \"states_expanded\": 1}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}, {\"cap\": 24, \"counts\": {\"actions_attempted\": 24, \"distinct_children\": 8, \"identity_results\": 10, \"states_expanded\": 9}, \"input\": \"(a+b+c)*(x+y+z)\", \"output\": \"cee1da4b728ac29704e890b4a423f0d10782c5a251b06baa4b6a4fb97755f709\", \"trace\": []}]"
+        ]
+      },
+      "native-linkage": {
+        "command": [
+          "otool",
+          "-L",
+          "/Users/k0959535/Library/Caches/WolfSymb/2026-WolfSymb-b26dc78fad/native/round11-asan/wolf_neural_module/cpp/wolfsymb_neural_tests"
+        ],
+        "returncode": 0,
+        "seconds": 0.1246927089523524,
+        "log": "native-linkage.log",
+        "sha256": "d8259a3913d8b49547930261ea3ab6c6b252e2546d3eb59d8341b59e7f567454",
+        "tail": [
+          "\t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2100.43.0)",
+          "\t@rpath/libclang_rt.asan_osx_dynamic.dylib (compatibility version 0.0.0, current version 0.0.0)",
+          "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)"
+        ]
+      }
+    },
+    "default_trace_cases": 9,
+    "default_traces_identical": true,
+    "native_source_manifest_sha256": "c4e43e28d1b7125e2e480a872e33c0d2a33126617e558112a86251f80d15f4de",
+    "off_binary_sha256": "cbdf1aea2c81d15b7573443859711fe947e532dcf850a4dc880b4cb4aa1e4f5f",
+    "moving_parent_qualified": false,
+    "new_wheels_built": false,
+    "sanitizer_suppressions_added": false
+  },
+  "comparisons": {
+    "decomposed-vs-matched_legacy": {
+      "0.1": {
+        "wins": 33,
+        "ties": 137,
+        "losses": 130,
+        "component_interval": [
+          -0.09553395644673245,
+          -0.009283894429549962
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": -0.06463568322670243,
+          "legacy/buzen_convolution": -0.05707273147148443,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": -0.00041753007762966636,
+          "owned-curriculum/1/continued_convergents": -0.1510643048871462,
+          "owned-curriculum/1/discrete_lagrangian": 0.02649146588540528,
+          "owned-curriculum/1/projective_crossratio": -0.1031753052098032
+        },
+        "censored_time_to_quality": 130
+      },
+      "1.0": {
+        "wins": 38,
+        "ties": 166,
+        "losses": 96,
+        "component_interval": [
+          -0.03373308514796587,
+          0.003207661884232768
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": -0.005137875980457812,
+          "legacy/buzen_convolution": -0.0297845587706039,
+          "legacy/reynolds_average": 0.004357298474945533,
+          "owned-curriculum/1/bernoulli_convolution": -0.003355704697986577,
+          "owned-curriculum/1/continued_convergents": -0.06423852686875167,
+          "owned-curriculum/1/discrete_lagrangian": 0.019946944189368432,
+          "owned-curriculum/1/projective_crossratio": -0.01587910017808293
+        },
+        "censored_time_to_quality": 96
+      }
+    },
+    "matched_legacy-vs-reference": {
+      "0.1": {
+        "wins": 4,
+        "ties": 280,
+        "losses": 16,
+        "component_interval": [
+          -0.0015016807891838585,
+          -0.0003642791602095048
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": -0.0006612634571259141,
+          "legacy/buzen_convolution": -0.0023752969121140144,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": -0.0015360983102918587,
+          "owned-curriculum/1/continued_convergents": -0.0010138558111746749,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": -0.000622471210706505
+        },
+        "censored_time_to_quality": 16
+      },
+      "1.0": {
+        "wins": 1,
+        "ties": 297,
+        "losses": 2,
+        "component_interval": [
+          -6.644365213547773e-06,
+          0.0
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": -1.550351883161147e-05,
+          "legacy/buzen_convolution": 0.0,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": 0.0,
+          "owned-curriculum/1/continued_convergents": 0.0,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.0
+        },
+        "censored_time_to_quality": 2
+      }
+    },
+    "decomposed-vs-reference": {
+      "0.1": {
+        "wins": 33,
+        "ties": 136,
+        "losses": 131,
+        "component_interval": [
+          -0.09643025964462155,
+          -0.00997434025317563
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": -0.06529694668382834,
+          "legacy/buzen_convolution": -0.05944802838359845,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": -0.001953628387921525,
+          "owned-curriculum/1/continued_convergents": -0.15207816069832086,
+          "owned-curriculum/1/discrete_lagrangian": 0.02649146588540528,
+          "owned-curriculum/1/projective_crossratio": -0.1037977764205097
+        },
+        "censored_time_to_quality": 131
+      },
+      "1.0": {
+        "wins": 38,
+        "ties": 166,
+        "losses": 96,
+        "component_interval": [
+          -0.03373751472477491,
+          0.003203232307423736
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": -0.005153379499289424,
+          "legacy/buzen_convolution": -0.0297845587706039,
+          "legacy/reynolds_average": 0.004357298474945533,
+          "owned-curriculum/1/bernoulli_convolution": -0.003355704697986577,
+          "owned-curriculum/1/continued_convergents": -0.06423852686875167,
+          "owned-curriculum/1/discrete_lagrangian": 0.019946944189368432,
+          "owned-curriculum/1/projective_crossratio": -0.01587910017808293
+        },
+        "censored_time_to_quality": 96
+      }
+    }
+  },
+  "runtime_observations": {
+    "reference": {
+      "0.1": {
+        "requests": 300,
+        "completed_workers": 299,
+        "deadline_censored_workers": 1,
+        "no_worker_observations": 1,
+        "mean_request_wall_seconds": 0.07136045162333175,
+        "mean_separate_prewarm_seconds": 0.0013763851424058277,
+        "maximum_separate_checkpoint_loading_seconds": 0.010304874973371625,
+        "completed_mean_network_seconds": 0.005162324043478261,
+        "completed_mean_controller_calls": 24.05685618729097,
+        "completed_mean_actions": 234.91638795986623
+      },
+      "1.0": {
+        "requests": 300,
+        "completed_workers": 300,
+        "deadline_censored_workers": 0,
+        "no_worker_observations": 0,
+        "mean_request_wall_seconds": 0.2450621852829742,
+        "mean_separate_prewarm_seconds": 0.0004822736248994867,
+        "maximum_separate_checkpoint_loading_seconds": 0.010304874973371625,
+        "completed_mean_network_seconds": 0.015020174763333335,
+        "completed_mean_controller_calls": 58.25,
+        "completed_mean_actions": 500.74333333333334
+      }
+    },
+    "matched_legacy": {
+      "0.1": {
+        "requests": 300,
+        "completed_workers": 299,
+        "deadline_censored_workers": 1,
+        "no_worker_observations": 1,
+        "mean_request_wall_seconds": 0.07241953554058758,
+        "mean_separate_prewarm_seconds": 0.0013975840077425042,
+        "maximum_separate_checkpoint_loading_seconds": 0.010471709072589874,
+        "completed_mean_network_seconds": 0.009782425839464882,
+        "completed_mean_controller_calls": 20.321070234113712,
+        "completed_mean_actions": 215.12040133779263
+      },
+      "1.0": {
+        "requests": 300,
+        "completed_workers": 300,
+        "deadline_censored_workers": 0,
+        "no_worker_observations": 0,
+        "mean_request_wall_seconds": 0.2600777701366072,
+        "mean_separate_prewarm_seconds": 0.00047054681771745285,
+        "maximum_separate_checkpoint_loading_seconds": 0.010471709072589874,
+        "completed_mean_network_seconds": 0.029982366623333333,
+        "completed_mean_controller_calls": 55.99,
+        "completed_mean_actions": 500.0
+      }
+    },
+    "decomposed": {
+      "0.1": {
+        "requests": 300,
+        "completed_workers": 297,
+        "deadline_censored_workers": 3,
+        "no_worker_observations": 1,
+        "mean_request_wall_seconds": 0.07442807612009346,
+        "mean_separate_prewarm_seconds": 0.0014106544433161617,
+        "maximum_separate_checkpoint_loading_seconds": 0.011292750015854836,
+        "completed_mean_network_seconds": 0.009129525828282829,
+        "completed_mean_controller_calls": 19.343434343434343,
+        "completed_mean_actions": 233.54882154882154
+      },
+      "1.0": {
+        "requests": 300,
+        "completed_workers": 300,
+        "deadline_censored_workers": 0,
+        "no_worker_observations": 0,
+        "mean_request_wall_seconds": 0.21780890903047598,
+        "mean_separate_prewarm_seconds": 0.00147899412860473,
+        "maximum_separate_checkpoint_loading_seconds": 0.011292750015854836,
+        "completed_mean_network_seconds": 0.02249779255,
+        "completed_mean_controller_calls": 44.526666666666664,
+        "completed_mean_actions": 498.74666666666667
+      }
+    }
+  },
+  "per_seed": {
+    "0": {
+      "decomposed-vs-matched_legacy": {
+        "0.1": {
+          "wins": 11,
+          "ties": 38,
+          "losses": 51,
+          "component_interval": [
+            -0.17270110171975656,
+            -0.015838771481391192
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.043313238599447246,
+            "legacy/buzen_convolution": -0.06294986683941553,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": -0.004608294930875576,
+            "owned-curriculum/1/continued_convergents": -0.32745313226425415,
+            "owned-curriculum/1/discrete_lagrangian": 0.0,
+            "owned-curriculum/1/projective_crossratio": -0.134937834783036
+          },
+          "censored_time_to_quality": 51
+        },
+        "1.0": {
+          "wins": 10,
+          "ties": 55,
+          "losses": 35,
+          "component_interval": [
+            -0.056556691657977665,
+            -0.002470232918202819
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.009940619847749268,
+            "legacy/buzen_convolution": -0.016523609011732526,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": 0.0,
+            "owned-curriculum/1/continued_convergents": -0.12288819711022489,
+            "owned-curriculum/1/discrete_lagrangian": 0.0,
+            "owned-curriculum/1/projective_crossratio": -0.007351010579670465
+          },
+          "censored_time_to_quality": 35
+        }
+      },
+      "matched_legacy-vs-reference": {
+        "0.1": {
+          "wins": 2,
+          "ties": 94,
+          "losses": 4,
+          "component_interval": [
+            -0.0006339814032121725,
+            9.007894716267846e-05
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": 0.00021018421004624974,
+            "legacy/buzen_convolution": 0.0,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": 0.0,
+            "owned-curriculum/1/continued_convergents": -0.0014792899408284023,
+            "owned-curriculum/1/discrete_lagrangian": 0.0,
+            "owned-curriculum/1/projective_crossratio": 0.0
+          },
+          "censored_time_to_quality": 4
+        },
+        "1.0": {
+          "wins": 1,
+          "ties": 99,
+          "losses": 0,
+          "component_interval": [
+            0.0,
+            4.27119223212506e-05
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": 9.966115208291807e-05,
+            "legacy/buzen_convolution": 0.0,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": 0.0,
+            "owned-curriculum/1/continued_convergents": 0.0,
+            "owned-curriculum/1/discrete_lagrangian": 0.0,
+            "owned-curriculum/1/projective_crossratio": 0.0
+          },
+          "censored_time_to_quality": 0
+        }
+      },
+      "decomposed-vs-reference": {
+        "0.1": {
+          "wins": 11,
+          "ties": 38,
+          "losses": 51,
+          "component_interval": [
+            -0.17327578114941994,
+            -0.0158087451656703
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.04310305438940098,
+            "legacy/buzen_convolution": -0.06294986683941553,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": -0.004608294930875576,
+            "owned-curriculum/1/continued_convergents": -0.32893242220508256,
+            "owned-curriculum/1/discrete_lagrangian": 0.0,
+            "owned-curriculum/1/projective_crossratio": -0.134937834783036
+          },
+          "censored_time_to_quality": 51
+        },
+        "1.0": {
+          "wins": 10,
+          "ties": 55,
+          "losses": 35,
+          "component_interval": [
+            -0.05652821704309684,
+            -0.002455995610762402
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.00984095869566635,
+            "legacy/buzen_convolution": -0.016523609011732526,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": 0.0,
+            "owned-curriculum/1/continued_convergents": -0.12288819711022489,
+            "owned-curriculum/1/discrete_lagrangian": 0.0,
+            "owned-curriculum/1/projective_crossratio": -0.007351010579670465
+          },
+          "censored_time_to_quality": 35
+        }
+      }
+    },
+    "1": {
+      "decomposed-vs-matched_legacy": {
+        "0.1": {
+          "wins": 9,
+          "ties": 49,
+          "losses": 42,
+          "component_interval": [
+            -0.07103267781133937,
+            -0.008071235173769736
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.08957544053694035,
+            "legacy/buzen_convolution": -0.06912878787878787,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": -0.004608294930875576,
+            "owned-curriculum/1/continued_convergents": -0.08990601178337909,
+            "owned-curriculum/1/discrete_lagrangian": 0.026455026455026454,
+            "owned-curriculum/1/projective_crossratio": -0.05120679850887723
+          },
+          "censored_time_to_quality": 42
+        },
+        "1.0": {
+          "wins": 13,
+          "ties": 54,
+          "losses": 33,
+          "component_interval": [
+            -0.02831590390080795,
+            0.009992200370061917
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.0013170633409122431,
+            "legacy/buzen_convolution": -0.04671529727200749,
+            "legacy/reynolds_average": 0.013071895424836602,
+            "owned-curriculum/1/bernoulli_convolution": 0.0,
+            "owned-curriculum/1/continued_convergents": -0.044973391654555286,
+            "owned-curriculum/1/discrete_lagrangian": 0.030412348594166777,
+            "owned-curriculum/1/projective_crossratio": -0.01309155241043786
+          },
+          "censored_time_to_quality": 33
+        }
+      },
+      "matched_legacy-vs-reference": {
+        "0.1": {
+          "wins": 0,
+          "ties": 97,
+          "losses": 3,
+          "component_interval": [
+            -0.0008453085376162299,
+            0.0
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": 0.0,
+            "legacy/buzen_convolution": 0.0,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": 0.0,
+            "owned-curriculum/1/continued_convergents": -0.0014792899408284023,
+            "owned-curriculum/1/discrete_lagrangian": 0.0,
+            "owned-curriculum/1/projective_crossratio": -0.0011671335200746967
+          },
+          "censored_time_to_quality": 3
+        },
+        "1.0": {
+          "wins": 0,
+          "ties": 99,
+          "losses": 1,
+          "component_interval": [
+            -5.270444052479568e-05,
+            0.0
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.00012297702789118993,
+            "legacy/buzen_convolution": 0.0,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": 0.0,
+            "owned-curriculum/1/continued_convergents": 0.0,
+            "owned-curriculum/1/discrete_lagrangian": 0.0,
+            "owned-curriculum/1/projective_crossratio": 0.0
+          },
+          "censored_time_to_quality": 1
+        }
+      },
+      "decomposed-vs-reference": {
+        "0.1": {
+          "wins": 9,
+          "ties": 49,
+          "losses": 42,
+          "component_interval": [
+            -0.07146061525850758,
+            -0.008128311997089303
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.08957544053694035,
+            "legacy/buzen_convolution": -0.06912878787878787,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": -0.004608294930875576,
+            "owned-curriculum/1/continued_convergents": -0.09138530172420749,
+            "owned-curriculum/1/discrete_lagrangian": 0.026455026455026454,
+            "owned-curriculum/1/projective_crossratio": -0.05237393202895193
+          },
+          "censored_time_to_quality": 42
+        },
+        "1.0": {
+          "wins": 13,
+          "ties": 54,
+          "losses": 33,
+          "component_interval": [
+            -0.02831590390080795,
+            0.009939495929537122
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.0014400403688034327,
+            "legacy/buzen_convolution": -0.04671529727200749,
+            "legacy/reynolds_average": 0.013071895424836602,
+            "owned-curriculum/1/bernoulli_convolution": 0.0,
+            "owned-curriculum/1/continued_convergents": -0.044973391654555286,
+            "owned-curriculum/1/discrete_lagrangian": 0.030412348594166777,
+            "owned-curriculum/1/projective_crossratio": -0.01309155241043786
+          },
+          "censored_time_to_quality": 33
+        }
+      }
+    },
+    "2": {
+      "decomposed-vs-matched_legacy": {
+        "0.1": {
+          "wins": 13,
+          "ties": 50,
+          "losses": 37,
+          "component_interval": [
+            -0.0682281614417516,
+            0.008030718901224235
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.06101837054371973,
+            "legacy/buzen_convolution": -0.03913953969624991,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": 0.007963999628862153,
+            "owned-curriculum/1/continued_convergents": -0.03583377061380537,
+            "owned-curriculum/1/discrete_lagrangian": 0.05301937120118938,
+            "owned-curriculum/1/projective_crossratio": -0.12338128233749639
+          },
+          "censored_time_to_quality": 37
+        },
+        "1.0": {
+          "wins": 15,
+          "ties": 57,
+          "losses": 28,
+          "component_interval": [
+            -0.021143673040650863,
+            0.005591612448529908
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.004155944752711926,
+            "legacy/buzen_convolution": -0.02611477002807169,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": -0.010067114093959731,
+            "owned-curriculum/1/continued_convergents": -0.024853991841474816,
+            "owned-curriculum/1/discrete_lagrangian": 0.02942848397393852,
+            "owned-curriculum/1/projective_crossratio": -0.027194737544140465
+          },
+          "censored_time_to_quality": 28
+        }
+      },
+      "matched_legacy-vs-reference": {
+        "0.1": {
+          "wins": 2,
+          "ties": 89,
+          "losses": 9,
+          "component_interval": [
+            -0.004125745976195788,
+            -0.0004134287180190359
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.0021939745814239923,
+            "legacy/buzen_convolution": -0.007125890736342043,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": -0.004608294930875576,
+            "owned-curriculum/1/continued_convergents": -8.298755186721991e-05,
+            "owned-curriculum/1/discrete_lagrangian": 0.0,
+            "owned-curriculum/1/projective_crossratio": -0.0007002801120448179
+          },
+          "censored_time_to_quality": 9
+        },
+        "1.0": {
+          "wins": 0,
+          "ties": 99,
+          "losses": 1,
+          "component_interval": [
+            -9.940577437098237e-06,
+            0.0
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -2.319468068656255e-05,
+            "legacy/buzen_convolution": 0.0,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": 0.0,
+            "owned-curriculum/1/continued_convergents": 0.0,
+            "owned-curriculum/1/discrete_lagrangian": 0.0,
+            "owned-curriculum/1/projective_crossratio": 0.0
+          },
+          "censored_time_to_quality": 1
+        }
+      },
+      "decomposed-vs-reference": {
+        "0.1": {
+          "wins": 13,
+          "ties": 49,
+          "losses": 38,
+          "component_interval": [
+            -0.07005470416864351,
+            0.006609427798953084
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.06321234512514372,
+            "legacy/buzen_convolution": -0.04626543043259196,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": 0.003355704697986577,
+            "owned-curriculum/1/continued_convergents": -0.035916758165672594,
+            "owned-curriculum/1/discrete_lagrangian": 0.05301937120118938,
+            "owned-curriculum/1/projective_crossratio": -0.1240815624495412
+          },
+          "censored_time_to_quality": 38
+        },
+        "1.0": {
+          "wins": 15,
+          "ties": 57,
+          "losses": 28,
+          "component_interval": [
+            -0.021143673040650863,
+            0.005588298922717541
+          ],
+          "component_effects": {
+            "legacy/bridge_impedance": -0.004179139433398489,
+            "legacy/buzen_convolution": -0.02611477002807169,
+            "legacy/reynolds_average": 0.0,
+            "owned-curriculum/1/bernoulli_convolution": -0.010067114093959731,
+            "owned-curriculum/1/continued_convergents": -0.024853991841474816,
+            "owned-curriculum/1/discrete_lagrangian": 0.02942848397393852,
+            "owned-curriculum/1/projective_crossratio": -0.027194737544140465
+          },
+          "censored_time_to_quality": 28
+        }
+      }
+    }
+  },
+  "paths_replayed": 1800,
+  "reported_failure_stages": {},
+  "no_worker_observations": {
+    "decomposed": 1,
+    "reference": 1,
+    "matched_legacy": 1
+  },
+  "completed_workers": {
+    "decomposed": 597,
+    "reference": 599,
+    "matched_legacy": 599
+  },
+  "maximum_observed_overrun_seconds": 0.0019940000260248725,
+  "reused_development_components": 7,
+  "production_promoted": false,
+  "neural_advantage_established": false,
+  "public_default_changed": false,
+  "frozen_test_access": false,
+  "moving_parent_qualified": false,
+  "new_wheels_built": false,
+  "reference_decision": "retain selected round-seven floor-cost reference; optional scoring research only",
+  "limitations": [
+    "100 repeatedly inspected development roots in seven ancestry components; no independent confirmation",
+    "horizon variants are correlated observations, not additional seed families",
+    "joint witnesses optimize the local observed-graph work objective; they need not optimize every root-normalized continuation objective",
+    "terminal-ratio tails dominate raw MSE; runtime clipping is a numerical guard, not calibrated uncertainty",
+    "policy order, abstention, eager proposal expansion and proposal-time stale priorities remain unchanged",
+    "selected-action floor cost excludes admission; all actual request overhead is charged in timed controls",
+    "native qualification uses a frozen parent and adapter, not moving HEAD or fresh wheels"
+  ],
+  "receipt_source_sha256": "1f70f210bdbdc4908a2cf228a1db43652df03d555aec92f7e834d4893842b626"
+}

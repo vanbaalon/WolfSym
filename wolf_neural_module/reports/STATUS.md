@@ -75,6 +75,9 @@ Horner, baseline and Mathematica diagnostics.
 | Round-ten cost calibration | 5,043 TRAIN timers / six right-censored bounds; 1,180 held timers; global log2 MAE 1.7645 versus per-operation 1.5653 | Selected-action time only; no held censored samples or cold shared-kernel guarantee; floor intentionally suppresses the cost term |
 | Frozen-policy cost comparison | Nine exports across three policy seeds; policy/stop unchanged; NumPy/native parity; 2,400 interleaved checked paths at 0.1 / 1 seconds | No clear per-operation advantage over floor or global; retain floor; no new policy optimizer updates or native changes |
 | Round-ten checks | **644 ON; 530 / 114 optional skips OFF**; no reported verification/controller-failure events | Three historical no-worker identity placeholders are not controller failures; future envelope telemetry distinguishes unavailable worker observations from absent model requests |
+| Round-eleven scheduler heads | Joint endpoint/work witnesses at horizons 1..8; 63,688 TRAIN / 9,440 development observed action-horizon targets; three frozen-policy sidecars | Slightly better joint MSE than constant controls, but neither head's MAE beats the horizon control; ratio tails and local-versus-root objective scope disclosed |
+| Round-eleven timed score | 1,800 replayed paths; decomposed versus compute-matched legacy: **33 / 137 / 130 at 0.1 s**, negative paired development interval; **38 / 166 / 96 at 1 s**, interval includes zero | Reject promotion; retain round-seven floor-cost reference. The sidecar's inference alone also reduces short-budget quality; optional score stays disabled |
+| Round-eleven qualification | **654 ON; 537 / 117 optional skips OFF**; 89 CTest ON / 74 OFF; ASan/UBSan and TSan each 475 assertions / 15 cases; nine unchanged default B2 traces | Native 0.3.3, safe parent-bound checkpoints and NumPy/MLX/native parity; frozen parent plus adapter, no moving-parent or fresh-wheel qualification |
 
 The round-four isolated comparison counts IPC and independent admission time inside
 shared 0.1 / 1 second allowances, with resident checkpoint loading measured
@@ -98,11 +101,13 @@ TRAIN seeds, reach depth five, and temporarily grow on eight seeds. This improve
 the seed curriculum but leaves temporary-growth coverage thin. These paths are
 offline observations, not optimum certificates.
 
-Next: the [round-ten scoring/cost follow-up](../docs/PERFORMANCE_ROUND_10.md), following the
+Next: the [round-eleven scheduler follow-up](../docs/PERFORMANCE_ROUND_11.md), following the
 [literature/code audit](../docs/NEURAL_SIMPLIFIER_LITERATURE_AUDIT_AND_PLAN_2026-10-24.md),
-supports a versioned same-witness terminal/step predictor and isolated queue
-score control. The frozen-policy selected-action cost baseline has run without
-a clear timed gain. Measured TRAIN detour queues and consumed-CPU scheduling have a
+has implemented a versioned same-witness terminal/step predictor and isolated queue
+score control. Its timed candidate regresses and is rejected. Audit TRAIN queue-order
+errors, add a cheap horizon/operation control, align a robust loss and reduce
+per-call overhead before another scoring fit. The frozen-policy selected-action
+cost baseline also ran without a clear timed gain. Measured TRAIN detour queues and consumed-CPU scheduling have a
 bounded pilot; exact CPU-share attainment remains unestablished. The broader-source tranche has run and its
 negative one-second result is retained. Keep the work-penalized full objective and frozen references;
 protected exploration and checked-evidence reuse remain opt-in. Rounds five and

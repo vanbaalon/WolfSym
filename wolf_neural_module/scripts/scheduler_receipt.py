@@ -105,6 +105,22 @@ def main():
                            'terminal_ratio_quantiles': np.quantile(y[:, 0], [.5, .9, .99, 1]).tolist(),
                            'targets_above_runtime_ratio_guard': int((y[:, 0] > 16).sum()),
                            'multi_step_action_horizons': int((y[:, 1] * 8 > 1).sum())}
+    runtime = {}
+    for arm in comparison['identity']['arms']:
+        runtime[arm] = {}
+        for allowance in comparison['identity']['budgets']:
+            observed = [r for r in comparison['observations'] if r['method'] == arm and r['seconds'] == allowance]
+            complete = [r for r in observed if r['worker_completed']]
+            runtime[arm][str(allowance)] = {
+                'requests': len(observed), 'completed_workers': len(complete),
+                'deadline_censored_workers': len(observed) - len(complete),
+                'no_worker_observations': sum(not r['worker_observation_available'] for r in observed),
+                'mean_request_wall_seconds': float(np.mean([r['elapsed'] for r in observed])),
+                'mean_separate_prewarm_seconds': float(np.mean([r['prewarm_seconds'] for r in observed])),
+                'maximum_separate_checkpoint_loading_seconds': max(r['loading_seconds'] for r in observed),
+                'completed_mean_network_seconds': float(np.mean([r['network_seconds'] for r in complete])) if complete else None,
+                'completed_mean_controller_calls': float(np.mean([r['controller_calls'] for r in complete])) if complete else None,
+                'completed_mean_actions': float(np.mean([r['actions'] for r in complete])) if complete else None}
     report = {'schema': 'neural-round11-scheduler/1', 'created_utc': datetime.now(timezone.utc).isoformat(),
               'implementation_commits': ['05fe538', '6abb7be'], 'kernel': kernel.provenance(), 'native_version': '0.3.3',
               'configuration': reference(MODULE / 'configs/performance_round11.json'),
@@ -112,6 +128,7 @@ def main():
                             timed / 'identity.json', timed / 'report.json', qualification / 'identity.json', qualification / 'report.json')],
               'source_archives': archives, 'data': coverage, 'models': models, 'qualification': qualified,
               'comparisons': summary(comparison['comparisons']),
+              'runtime_observations': runtime,
               'per_seed': {seed: summary(value) for seed, value in comparison['per_seed'].items()},
               'paths_replayed': comparison['paths_replayed'], 'reported_failure_stages': dict(failures),
               'no_worker_observations': dict(unavailable), 'completed_workers': dict(completed),
@@ -130,7 +147,7 @@ def main():
               'receipt_source_sha256': sha(__file__)}
     save(destination, report)
     with (MODULE / 'reports/history.jsonl').open('a') as stream:
-        stream.write(json.dumps({'date': '2026-10-24', 'report': destination.name, 'sha256': sha(destination),
+        stream.write(json.dumps({'date': report['created_utc'][:10], 'report': destination.name, 'sha256': sha(destination),
             'implementation_commits': report['implementation_commits'],
             'decision': report['reference_decision']}, separators=(',', ':')) + '\n')
     print(json.dumps({'report': reference(destination), 'comparisons': report['comparisons']}, indent=2))
