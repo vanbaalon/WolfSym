@@ -203,3 +203,22 @@ def test_branch_cut_side_audit_a1():
     g = ws.symbol("g")
     with pytest.raises(ws.errors.UnsupportedDomainError):  # the side depends on Im(g)
         ws.series(ws.log(-1 - I * g * x), x, 0, 1)
+
+
+def test_radicals_of_parameters_inside_calls_stay_in_the_rational_ring():
+    # a^(7/2) inside exp(...) is lifted (a = u^2) instead of falling back to expression coefficients:
+    # coefficients are canonical ((a^(1/2))^2 = a) and the series is fast
+    import time
+    x, a, b = ws.symbols("x a b")
+    r = ws.rational
+    s = ws.series(ws.exp(x * a ** r(1, 2)) * ws.exp(x * a ** r(1, 2)), x, 0, 2)
+    assert s.coefficient(2) == 2 * a
+    s = ws.series(ws.exp(x * a ** r(7, 2) / (1 - x * b ** r(1, 3))), x, 0, 3)
+    assert s.coefficient(2) == a ** 7 / 2 + a ** r(7, 2) * b ** r(1, 3)
+    e = ws.exp(sum((a ** r(7, 2) * x) ** k / (1 - b ** r(5, 2) * x ** k) for k in range(1, 6)))
+    t = time.perf_counter()
+    s = ws.series(e, x, 0, 6)
+    assert time.perf_counter() - t < 2
+    sub = {a: r(4, 9), b: r(9, 4)}                      # perfect squares: an exact rational check
+    direct = ws.series(ws.substitute(e, sub), x, 0, 6)
+    assert all(ws.together(ws.substitute(s.coefficient(k), sub) - direct.coefficient(k)) == 0 for k in range(7))

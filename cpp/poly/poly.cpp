@@ -75,6 +75,29 @@ ExprMap<long> symbol_radicals(const ExprSet& gens) {
     return out;
 }
 
+Expr lift_with(const Expr& e, const ExprMap<long>& rad, ExprMap<Expr>& down) {
+    Context* ctx = e.ctx();
+    ExprMap<Expr> root;
+    for (auto& [s, q] : rad) {
+        Expr u = symbol(ctx, "wsRoot" + as<SymbolNode>(s).name + "Q" + std::to_string(q));
+        root.emplace(s, u);
+        down.emplace(u, pow(s, number(ctx, Num(1, (unsigned long)q))));
+    }
+    return map_bottom_up(e, [&](const Expr& n, std::vector<Expr>& kids) -> Expr {
+        if (n.kind() == Kind::Symbol) {
+            auto it = root.find(n);
+            return it == root.end() ? n : pow(it->second, number(ctx, Num(rad.at(n), 1)));
+        }
+        if (n.kind() == Kind::Pow) {
+            auto& p = as<PowNode>(n);
+            auto it = root.find(p.base);
+            if (it != root.end() && is_number(p.exp) && num_of(p.exp).is_real())
+                return pow(it->second, number(ctx, num_of(p.exp) * Num(rad.at(p.base), 1)));
+        }
+        return kids.empty() ? n : rebuild(n, kids);
+    });
+}
+
 }  // namespace
 
 // Radicals of symbols (x^(1/2), x^(7/2), ...) are computed with through the exact lift x = u^q,
@@ -88,27 +111,18 @@ Expr together(const Expr& e) {
     collect_gens(e, Mode::Rational, gens);
     ExprMap<long> rad = symbol_radicals(gens);
     if (rad.empty()) return together_from(e, gens);     // one traversal, as before
-    Context* ctx = e.ctx();
-    ExprMap<Expr> root, down;
-    for (auto& [s, q] : rad) {
-        Expr u = symbol(ctx, "wsRoot" + as<SymbolNode>(s).name + "Q" + std::to_string(q));
-        root.emplace(s, u);
-        down.emplace(u, pow(s, number(ctx, Num(1, (unsigned long)q))));
-    }
-    Expr lifted = map_bottom_up(e, [&](const Expr& n, std::vector<Expr>& kids) -> Expr {
-        if (n.kind() == Kind::Symbol) {
-            auto it = root.find(n);
-            return it == root.end() ? n : pow(it->second, number(ctx, Num(rad.at(n), 1)));
-        }
-        if (n.kind() == Kind::Pow) {
-            auto& p = as<PowNode>(n);
-            auto it = root.find(p.base);
-            if (it != root.end() && is_number(p.exp) && num_of(p.exp).is_real())
-                return pow(it->second, number(ctx, num_of(p.exp) * Num(rad.at(p.base), 1)));
-        }
-        return kids.empty() ? n : rebuild(n, kids);
-    });
+    ExprMap<Expr> down;
+    Expr lifted = lift_with(e, rad, down);
     return substitute(together_core(lifted), down);
+}
+
+Expr lift_symbol_radicals(const Expr& e, ExprMap<Expr>& down, const Expr& keep) {
+    ExprSet powers;
+    for (const Expr& n : postorder(e))
+        if (n.kind() == Kind::Pow && !(keep && as<PowNode>(n).base == keep)) powers.insert(n);
+    ExprMap<long> rad = symbol_radicals(powers);
+    if (rad.empty()) return e;
+    return lift_with(e, rad, down);
 }
 
 Expr cancel(const Expr& e) { return together(e); }

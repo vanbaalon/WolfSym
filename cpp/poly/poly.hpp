@@ -32,6 +32,12 @@ Expr expand(const Expr& e, const Budget& budget = {});
 // leading coefficient. Non-rational atoms are treated as independent
 // indeterminates. together() and cancel() both return this form (V1 §5.6).
 Expr together(const Expr& e);
+
+// The exact lift of radicals of symbols: every symbol x occurring with rational non-integer exponents
+// (anywhere in e, also inside calls; `keep` excepted) is replaced by u^q, q the lcm of the
+// denominators, so x^(p/q) becomes u^p (u = x^(1/q) on the principal branch, as L0 already assumes).
+// `down` receives u -> x^(1/q) to map results back; e is returned unchanged when there is nothing to lift.
+Expr lift_symbol_radicals(const Expr& e, ExprMap<Expr>& down, const Expr& keep = Expr());
 Expr cancel(const Expr& e);
 // (numerator, denominator), both with integer coefficients.
 std::pair<Expr, Expr> fraction(const Expr& e);

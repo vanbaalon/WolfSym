@@ -90,18 +90,27 @@ Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long
             }
             if (try_rf) {
                 try {
+                    // Radicals of parameters (a^(7/2), also inside exp(...)) through the exact lift
+                    // a = u^q as in together: the coefficients stay rational functions of u.
+                    ExprMap<Expr> down;
+                    Expr le = lift_symbol_radicals(e, down, var);
+                    Expr lp = !inf && point && !down.empty() ? lift_symbol_radicals(point, down, var) : point;
                     ExprSet atoms;
-                    poly_detail::collect_gens(e, poly_detail::Mode::Rational, atoms);
-                    if (!inf) poly_detail::collect_gens(point, poly_detail::Mode::Rational, atoms);
+                    poly_detail::collect_gens(le, poly_detail::Mode::Rational, atoms);
+                    if (!inf) poly_detail::collect_gens(lp, poly_detail::Mode::Rational, atoms);
                     // Symbols and constants inside calls (a in exp(a*x)) become coefficients too.
-                    for (const Expr& x : {e, point})
+                    for (const Expr& x : {le, lp})
                         if (x)
                             for (const Expr& n : postorder(x))
                                 if (n.kind() == Kind::Symbol || n.kind() == Kind::Constant) atoms.insert(n);
                     atoms.erase(var);
                     RFRing r(ctx, L, atoms);
-                    Engine<RFRing> E(ctx, r, var, point, inf, den, target_hint * den);
-                    Raw out = body(E, E.build(e));
+                    Engine<RFRing> E(ctx, r, var, lp, inf, den, target_hint * den);
+                    Raw out = body(E, E.build(le));
+                    if (!down.empty()) {
+                        for (Expr& c : out.coeffs) c = substitute(c, down);
+                        if (out.pre) out.pre = substitute(out.pre, down);
+                    }
                     out.den = den;
                     out.L = L;
                     out.canonical = true;
