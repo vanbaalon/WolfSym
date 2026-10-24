@@ -1,16 +1,33 @@
-# Neural simplifier status — 24 October 2026
+# Neural simplifier status — 25 October 2026
 
 **A v3 model now guides native search. No neural advantage is established and no
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
+
+The [case analysis](neural_case_analysis_2026-10-25.json) separates the selected
+policy's repeatable large-expression wins from target-choice errors, stalled
+rational continuations and budget-dependent regressions. It validates 5,400
+historical request artifacts without new searches or fits. The selected policy
+beats B2 on 69 / 57 / 18 short-budget requests for 24 inputs above 1,000 leaves;
+the rejected scheduler regresses on that slice, 6 / 20 / 46 versus matched legacy.
+Replayed examples distinguish whole-input versus subtree factoring and recover a
+missed partial-fraction route. Just 0.54% of scheduler TRAIN labels contribute
+about 85% of its squared error. The [revised next-round gates](../docs/NEURAL_CASE_ANALYSIS_2026-10-25.md)
+prioritize target-aware, budget-aware decision quality and preserved TRAIN wins
+before another global score change or native timing campaign.
+
+The [round-eleven score experiment](round11_scheduler.json) completed 1,800
+replayed paths. Its new score regresses; no promotion. Safe optional inference,
+three fitted sidecars and native qualification are complete. The selected
+round-seven floor-cost policy remains the research reference.
 
 The [round-ten cost control](round10_costs.json) keeps policy weights and data
 fixed while comparing floor, global and per-operation cost estimates. Operation
 medians reduce held log2-time error by 11.3% versus the global baseline, but
 **show no clear timed search gain**: versus floor, 5 / 287 / 8 at 0.1 seconds and
 4 / 287 / 9 at 1 second; both paired intervals include zero. All 2,400 paths
-replay. Retain the round-seven floor-cost reference. Next is a versioned,
-same-witness terminal/step decomposition for a consistent queue score.
+replay. Retain the round-seven floor-cost reference. The subsequent versioned,
+same-witness terminal/step decomposition also failed its timed promotion gate.
 
 The [round-nine acquisition pilot](round9_acquisition.json) adds checked detour
 queues and opt-in consumed-CPU scheduling. Twenty jobs used 120.96 teacher
@@ -78,6 +95,7 @@ Horner, baseline and Mathematica diagnostics.
 | Round-eleven scheduler heads | Joint endpoint/work witnesses at horizons 1..8; 63,688 TRAIN / 9,440 development observed action-horizon targets; three frozen-policy sidecars | Slightly better joint MSE than constant controls, but neither head's MAE beats the horizon control; ratio tails and local-versus-root objective scope disclosed |
 | Round-eleven timed score | 1,800 replayed paths; decomposed versus compute-matched legacy: **33 / 137 / 130 at 0.1 s**, negative paired development interval; **38 / 166 / 96 at 1 s**, interval includes zero | Reject promotion; retain round-seven floor-cost reference. The sidecar's inference alone also reduces short-budget quality; optional score stays disabled |
 | Round-eleven qualification | **654 ON; 537 / 117 optional skips OFF**; 89 CTest ON / 74 OFF; ASan/UBSan and TSan each 475 assertions / 15 cases; nine unchanged default B2 traces | Native 0.3.3, safe parent-bound checkpoints and NumPy/MLX/native parity; frozen parent plus adapter, no moving-parent or fresh-wheel qualification |
+| Post-hoc case diagnosis | 100 roots / 5,400 validated historical artifacts; recipe, size, budget and repeat-consistency slices; eight detailed selected-path replays; four diagnostic unit tests | Useful factor/collect/Horner routes coexist with wrong-subtree choices and missed rational continuations. TRAIN tail domination is measured; no new model fit or causal/generalization claim |
 
 The round-four isolated comparison counts IPC and independent admission time inside
 shared 0.1 / 1 second allowances, with resident checkpoint loading measured
@@ -101,12 +119,13 @@ TRAIN seeds, reach depth five, and temporarily grow on eight seeds. This improve
 the seed curriculum but leaves temporary-growth coverage thin. These paths are
 offline observations, not optimum certificates.
 
-Next: the [round-eleven scheduler follow-up](../docs/PERFORMANCE_ROUND_11.md), following the
-[literature/code audit](../docs/NEURAL_SIMPLIFIER_LITERATURE_AUDIT_AND_PLAN_2026-10-24.md),
-has implemented a versioned same-witness terminal/step predictor and isolated queue
-score control. Its timed candidate regresses and is rejected. Audit TRAIN queue-order
-errors, add a cheap horizon/operation control, align a robust loss and reduce
-per-call overhead before another scoring fit. The frozen-policy selected-action
+Next: follow the [case-driven screening gates](../docs/NEURAL_CASE_ANALYSIS_2026-10-25.md).
+Diagnose analogous TRAIN target/continuation mistakes, establish checked runtime
+headroom, then test a narrow pairwise repair and component-disjoint inner-TRAIN
+transfer. Preserve saved TRAIN successes and measure both budgets before another
+native experiment. The [round-eleven scheduler follow-up](../docs/PERFORMANCE_ROUND_11.md)
+implemented same-witness heads but failed its timed gate; the audit's P3 remains
+open. The frozen-policy selected-action
 cost baseline also ran without a clear timed gain. Measured TRAIN detour queues and consumed-CPU scheduling have a
 bounded pilot; exact CPU-share attainment remains unestablished. The broader-source tranche has run and its
 negative one-second result is retained. Keep the work-penalized full objective and frozen references;

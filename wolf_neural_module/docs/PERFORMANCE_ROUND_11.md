@@ -172,6 +172,11 @@ supervisor overrun is about 1.99 ms, not a real-time guarantee.
 
 ## Next priority
 
+The [25 October case analysis](NEURAL_CASE_ANALYSIS_2026-10-25.md) refines this
+follow-up into screening gates. It identifies preserved large-expression wins,
+wrong-subtree choices, missed rational continuations and budget reversals, and
+measures TRAIN loss domination. Use those gates before another full campaign.
+
 Keep the current policy and this negative control frozen. Before another timed
 candidate or architecture expansion:
 
