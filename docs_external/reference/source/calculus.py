@@ -27,7 +27,7 @@ and numerical evaluation in certified ball arithmetic (Arb).
         ("Complex parts and phase", ["re", "im", "conjugate", "modulus", "arg", "atan2"]),
         ("Predicates and piecewise", ["lt", "eq", "and_", "not_", "piecewise", "truth"]),
         ("Real scalar helpers", ["floor", "sign", "minimum", "discontinuities"]),
-        ("Numerical evaluation", ["evaluate", "Ball", "evaluate_batch", "function_catalogue"]),
+        ("Numerical evaluation", ["evaluate", "Ball", "evaluate_batch", "function_catalogue", "domain_info"]),
     ],
     tutorial="""
 ```python
@@ -825,6 +825,30 @@ ENTRIES += [
                     "Possible issues": ["# raises: the value is not real\nfloat(evaluate(log(-2), backend='arb'))"]},
           algorithms=ARB_CREDITS,
           related=["evaluate"], guides=G),
+
+    entry("domain_info", [("domain_info(e, real=False)", "where e is defined and where its principal branches jump: a "
+                                                       "`DomainInfo` of entries with typed predicates and provenance.")],
+          details=["Each entry is a dict: `kind` (`denominator`, `realLog`, `realPower`, `realInverse`, `pole`, `undefined`, "
+                   "`realArgument`, `cut`, `branchPoint`, `boundary`, `assumption`, `unknown`); a `condition` (a predicate that "
+                   "holds wherever e is defined) or a `set` (a predicate for a cut, pole, branch point or boundary); "
+                   "`provenance`; `source` (the subexpression); `note` (the convention in words).",
+                   "Provenance: `known` for a restriction of the retained expression; `candidate` where it applies only where a "
+                   "piecewise branch is chosen, or the set is a superset (multiple polylogarithm cuts); `unknown` for declared "
+                   "functions and derivative heads.",
+                   "`real=True` is the real view (log needs f > 0, f^(1/2) needs f ≥ 0, asin needs −1 ≤ f ≤ 1); the default "
+                   "complex view reports the principal cuts and the side the value takes on them (log(−1) = iπ: from above; "
+                   "HPL on x > 1 and MPL letters on the path: read at + i0).",
+                   "`DomainInfo`: `conditions(provenance)`, `sets(kind)`, `mask()` (the conjunction of the known conditions, a "
+                   "predicate for `truth`, `evaluate_batch` or `codegen.compile`), `to_json()`, `notes`.",
+                   "Not recoverable: exclusions removed before the expression was built (x/x is 1, `together` cancels common "
+                   "factors). Values are always principal: crossing a cut never continues to another sheet."],
+          setup=SETUP,
+          examples={"Basic examples": ["d = domain_info(sqrt(x) / log(x), real=True)\nd", "d.mask()",
+                                       "[(e['kind'], to_text(e.get('condition', e.get('set')))) for e in domain_info(log(x))]"],
+                    "Scope": ["[(e['kind'], e['provenance']) for e in domain_info(piecewise([(0, le(x, 0))], default=log(x)), real=True)]",
+                              "domain_info(hpl(x, 0, 1)).to_json()['entries'][1]['note']"],
+                    "Possible issues": ["# a cancelled restriction is not recoverable:\nlen(domain_info(together((x**2 - 1)/(x - 1))))"]},
+          related=["evaluate_batch", "function_catalogue", "piecewise"], guides=G),
 
     entry("evaluate_batch", [("evaluate_batch(outputs, inputs, points, digits=30, time_limit=None)",
                               "ball values of the outputs at each point (a row of values for the input symbols), with a status "

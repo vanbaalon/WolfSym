@@ -205,6 +205,7 @@ except Exception:  # running from a source tree without installed metadata
     __version__ = "0+unknown"
 
 from .catalogue import function_catalogue
+from .domain import DomainInfo, domain_info
 import builtins as _builtins
 import fractions as _fractions
 

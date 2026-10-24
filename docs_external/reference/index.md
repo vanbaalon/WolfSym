@@ -77,6 +77,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`DirectedInfinity`](DirectedInfinity.md) — an infinite limit in the complex direction z (a unit number): |f| → ∞ with arg f → arg z, like Mathematica's `DirectedInfinity[z]`.
 - [`discontinuities`](discontinuities.md) — predicates that hold where e may jump or have a kink in the real variable x.
 - [`discriminant`](discriminant.md) — the discriminant of a polynomial with respect to x.
+- [`domain_info`](domain_info.md) — where e is defined and where its principal branches jump: a `DomainInfo` of entries with typed predicates and provenance.
 - [`dsolve`](dsolve.md) — the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).
 - [`E`](E.md) — Euler's number e, represented as the call `exp(1)`.
 - [`eq`](eq.md) — the predicate a = b.
