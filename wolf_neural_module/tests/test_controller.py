@@ -167,6 +167,31 @@ def test_isolated_deadline_and_checked_snapshots():
         assert zero['result']['trace']==[] and zero['result']['check']['accepted']
 
 
+def test_resident_requests_rewarm_after_each_retired_worker():
+    from wolfsymb_neural.learning.deadline import DeadlineSolver
+    events=[]
+    class RetiringSolver(DeadlineSolver):
+        def warm(self):events.append('warm');self.ready=True
+        def solve(self,expr,*,budget=None):
+            assert self.ready;events.append('solve');self.ready=False
+            return {'worker_completed':False,'resident_worker':True}
+    solver=RetiringSolver()
+    first=solver.solve_resident(None);second=solver.solve_resident(None)
+    assert events==['warm','solve','warm','solve']
+    assert first['regime']=='resident-prewarm-each-request/2' and second['resident_prewarm_seconds']>=0
+
+
+@pytest.mark.skipif(not NATIVE,reason='native resident worker required')
+def test_resident_run_restores_real_worker_before_request_clock():
+    from wolfsymb_neural.learning.deadline import DeadlineSolver
+    with DeadlineSolver() as solver:
+        solver.warm();solver._retire()
+        result=solver.solve_resident(kernel.parse('x+y'),budget=Budget(seconds=1,catalogue='v3',max_actions=0))
+        assert result['resident_worker'] and result['worker_completed']
+        assert result['resident_prewarm_seconds']>0
+        replay(result['result'])
+
+
 @pytest.mark.skipif(not NATIVE,reason='native controller required')
 def test_cache_eviction_checkpoint_switch_and_overflow_fallback(tmp_path):
     policy=M.initialize();policy['output.b'][0]=1

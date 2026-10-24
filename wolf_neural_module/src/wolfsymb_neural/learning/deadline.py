@@ -91,6 +91,16 @@ class DeadlineSolver:
             self.process=None;self.replacements+=1
         if self.connection:self.connection.close();self.connection=None
 
+    def solve_resident(self,expr,*,budget=None):
+        """Evaluation regime: restore a retired worker before the timed request.
+
+        A preceding timeout must not turn the next resident observation into a
+        cold-start observation. Public solve() keeps its inclusive startup cost.
+        """
+        tick=time.monotonic();self.warm();prewarm=time.monotonic()-tick
+        result=self.solve(expr,budget=budget)
+        return {**result,'resident_prewarm_seconds':prewarm,'regime':'resident-prewarm-each-request/2'}
+
     def solve(self,expr,*,budget=None):
         from .. import kernel
         from ..contracts import Budget,Goal,Statistics,SimplifyResult,Check

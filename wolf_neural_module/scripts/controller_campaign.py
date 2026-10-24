@@ -39,6 +39,7 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
     catalogue=m['identity']['budget']['catalogue'];dimension=M.contract(catalogue)[1]
     identity={'dataset':m['id'],'models':[sha(Path(models)/f'seed-{s}'/'best/checkpoint.json') for s in (0,1,2)],
         'budgets':list(budgets),'profile':profile,'amortized':amortized,'isolated':isolated,'kernel':kernel.provenance(),
+        'resident_protocol':'prewarm-each-request/2' if isolated else None,
         'script_sha256':sha(Path(__file__))}
     run_id=digest_json(identity);artifacts=LOCAL/'controller-comparison-paths'/run_id;artifacts.mkdir(parents=True,exist_ok=True)
     observations=[];parity=[];loading=[];last=monotonic()
@@ -74,7 +75,8 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
                         else:
                             envelope={}
                             if isolated:
-                                envelope=solvers[name].solve(expr,budget=b);document=envelope['result']
+                                envelope=solvers[name].solve_resident(expr,budget=b);document=envelope['result']
+                                if envelope['resident_worker'] is not True:raise ValueError('resident observation started without a warm worker')
                             else:
                                 session=kernel.ws._core.neural.Session();session.search_profile(profile,512)
                                 if name=='neural':policy.install(session)
@@ -90,6 +92,7 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
                                 'worker_completed':envelope.get('worker_completed'),'snapshots_admitted':envelope.get('snapshots_admitted'),
                                 'checkpoint_loading_seconds':envelope.get('checkpoint_loading_seconds'),
                                 'startup_seconds':envelope.get('startup_seconds'),'resident_worker':envelope.get('resident_worker'),
+                                'resident_prewarm_seconds':envelope.get('resident_prewarm_seconds'),
                                 'verification_failures':[f for f in stats['failures'] if f['stage']=='endpoint_verification']}
                             atomic(path,(json.dumps({'document':document,'observation':observation})+'\n').encode())
                         if replay(document)!=kernel.decode(document['output_cbor']):raise ValueError('comparison replay failed')

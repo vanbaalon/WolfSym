@@ -82,7 +82,7 @@ def probe(dataset,output):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=('prepare','graph','controls','inverse','losses','probe','audit'))
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=('prepare','graph','controls','inverse','untrained','losses','probe','audit'))
     p.add_argument('--staging',type=Path,default=ROOT/'local/round4-owned-staging-v2');p.add_argument('--dataset',type=Path,default=ROOT/'local/round4-owned-teachers-v1')
     p.add_argument('--output',type=Path);p.add_argument('--comparison',type=Path,default=ROOT/'local/round3-controller-student-models-v1/comparison-amortized.json')
     p.add_argument('--train',type=int,default=400);p.add_argument('--validation',type=int,default=100)
@@ -108,6 +108,12 @@ def main():
         atomic(destination/'reservations.json',(json.dumps(reservations,indent=2)+'\n').encode())
         result=D.augment(args.dataset,rows,destination,budget=replace(D.DEFAULT,catalogue='v3',max_actions=64,max_depth=8,
             max_candidates=8,max_subsets=8,seconds=5),panel_size=12,maximum=128,seconds=args.seconds,workers=args.workers)
+    elif args.command=='untrained':
+        from wolfsymb_neural.learning import controller as M
+        destination=args.output or ROOT/'local/round4-untrained-models-v1';result={}
+        for seed in (0,1,2):
+            result[str(seed)]=M.save(destination/f'seed-{seed}'/'best',M.initialize(seed,0,conditional=True,catalogue='v3'),width=0,
+                training={'configuration':{'seed':seed,'width':0,'conditional':True,'untrained_control':True,'fitting_performed':False}})['id']
     elif args.command=='losses':result=diagnose(args.comparison,args.output or ROOT/'reports/round4_loss_analysis.json')
     elif args.command=='probe':result=probe(args.dataset,args.output or ROOT/'reports/round4_feature_probe.json')
     else:
