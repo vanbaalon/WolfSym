@@ -1,6 +1,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <future>
 #include "neural/runtime.hpp"
+#include "neural/controller.hpp"
+#include <limits>
 using namespace wolfsymb::neural;
 TEST_CASE("hard-form checks reject rational sums and obey expired deadlines", "[neural]") {
     auto c=wolfsymb::Context::default_context();
@@ -140,4 +142,36 @@ TEST_CASE("algebra accounting excludes metadata and checker and unwinds failures
         REQUIRE(profile.seconds==before);
     }
     REQUIRE(AlgebraProfile::active==nullptr);
+}
+
+TEST_CASE("arithmetic controller is native-only, checked and bounded", "[neural][controller]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"controllerX");
+    auto e=wolfsymb::div(wolfsymb::sub(wolfsymb::pow_si(x,2),c->one()),wolfsymb::sub(x,c->one()));
+    auto model=std::make_shared<Controller>();model->width=32;model->input.assign(controller_dimension*32,0);
+    model->bias.assign(32,0);model->output.assign(32*3,0);model->output_bias={1,-10,0};model->validate();
+    Session session(65536);session.install_controller(model);session.controller_schedule(false);
+    Limits b;b.seconds=10;b.catalogue="v2";b.max_actions=24;b.max_candidates=1;b.max_subsets=2;
+    int snapshots=0;
+    session.set_incumbent_sink([&](const NativeResult& event){
+        ++snapshots;REQUIRE(KernelBridge::equal(e,event.value));REQUIRE_FALSE(event.trace.empty());REQUIRE_FALSE(event.complete);
+    });
+    auto result=session.search(e,b,"leaf_count","neural","");
+    REQUIRE(result.value==wolfsymb::add(x,c->one()));REQUIRE(result.stats.network_seconds>0);
+    REQUIRE(snapshots>0);REQUIRE(session.cache_info().at("controller_feature_entries")<=2);
+    session.clear();REQUIRE(session.cache_info().at("controller_feature_entries")==0);
+    session.clear_controller();REQUIRE_THROWS(session.search(e,b,"leaf_count","neural",""));
+}
+
+TEST_CASE("arithmetic features perform no algebra and reject invalid models", "[neural][controller]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"featureX"),y=wolfsymb::symbol(c,"featureY");
+    auto square=wolfsymb::add(c,{wolfsymb::mul(wolfsymb::integer(c,4),wolfsymb::pow_si(x,2)),
+        wolfsymb::mul(c,{wolfsymb::integer(c,12),x,y}),wolfsymb::mul(wolfsymb::integer(c,9),wolfsymb::pow_si(y,2))});
+    auto perturbed=wolfsymb::add(square,wolfsymb::pow_si(x,2));Limits b;
+    AlgebraProfile profile;
+    auto first=controller_features(square,{{square,square,"factor",{},Expression(),"",""}},b);
+    auto second=controller_features(perturbed,{{perturbed,perturbed,"factor",{},Expression(),"",""}},b);
+    REQUIRE(first!=second);REQUIRE(profile.seconds==0);
+    Controller invalid;REQUIRE_THROWS(invalid.validate());
+    Controller linear;linear.input.assign(controller_dimension*3,std::numeric_limits<float>::max());linear.bias.assign(3,0);linear.validate();
+    ControllerFeatures all;all.fill(1);REQUIRE_THROWS(linear.predict(all));
 }

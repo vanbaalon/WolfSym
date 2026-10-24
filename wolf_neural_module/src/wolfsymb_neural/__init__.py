@@ -15,6 +15,8 @@ def simplify(expr, *, goal=None, budget=None, strategy="b2", model=None, backend
     selected engineering models; algebra and endpoint checks remain exact.
     """
     if strategy == "neural":
+        from time import monotonic
+        started = monotonic()
         if model is None: raise ValueError("strategy='neural' requires a compatible checkpoint")
         if backend not in {"auto", "python", "native"}:
             raise ValueError("backend must be auto, python or native")
@@ -23,15 +25,15 @@ def simplify(expr, *, goal=None, budget=None, strategy="b2", model=None, backend
         from pathlib import Path
         controller = isinstance(model, ControllerPolicy)
         if not controller and isinstance(model,(str,Path)):
-            try: controller=load_json(Path(model)/'checkpoint.json').get('schema')=='arithmetic-controller/2'
+            try:
+                manifest=load_json(Path(model)/'checkpoint.json')
+                controller=isinstance(manifest,dict) and manifest.get('schema')=='arithmetic-controller/2'
             except (OSError,ValueError): pass
         if controller:
             from .learning.controller import search
-            return search(expr,model=model,goal=goal,budget=budget,backend=backend)
+            return search(expr,model=model,goal=goal,budget=budget,backend=backend,_started=started)
         if backend == "native":
             raise ValueError("native neural inference is not implemented; select auto or python")
-        from time import monotonic
-        started = monotonic()
         from .learning.search import search
         return search(expr, goal=goal or Goal(), budget=budget or Budget(), model=model, _started=started)
     if model is not None:

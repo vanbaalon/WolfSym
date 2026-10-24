@@ -53,6 +53,7 @@ struct KernelBridge {
     }
     static std::pair<std::string,std::string> rational_hex(const Expression& e) {
         auto q=num_of(e).re();
+        if(fmpz_bits(fmpq_numref(q))>128 || fmpz_bits(fmpq_denref(q))>128)throw std::length_error("arithmetic encoder supports at most 128-bit rational parts");
         char* n=fmpz_get_str(nullptr,16,fmpq_numref(q));
         char* d=fmpz_get_str(nullptr,16,fmpq_denref(q));
         std::pair<std::string,std::string> result{n,d};flint_free(n);flint_free(d);return result;

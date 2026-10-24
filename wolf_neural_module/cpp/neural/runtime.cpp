@@ -255,6 +255,7 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     auto emit_incumbent=[&](size_t index,long value_cost){
         if(!incumbent_sink_ || !form.empty())return;
         NativeResult event=out;event.value=event.best_checked=states[index].expr;event.cost_after=value_cost;
+        event.stats.elapsed_seconds=since(started);event.stats.kernel_seconds=algebra.seconds;event.stats.checker_seconds=checks.seconds;
         event.goal_satisfied=true;event.complete=false;event.trace.clear();event.stop_reason="checked_incumbent";
         for(size_t i=index;states[i].parent>=0;i=states[i].parent)event.trace.push_back({states[i].action,states[i].expr});
         std::reverse(event.trace.begin(),event.trace.end());incumbent_sink_(event);

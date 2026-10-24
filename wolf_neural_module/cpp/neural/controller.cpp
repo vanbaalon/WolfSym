@@ -11,7 +11,8 @@ struct Local {
     std::array<float,96> f{};
     std::array<double,72> numeric{};
     ExpressionSet symbols;
-    long leaves=1, depth=0, numbers=0, negative=0;
+    ExpressionMap<double> variable_log_counts;
+    long leaves=1, depth=0, numbers=0, negative=0, triangles=0;
 };
 int digit(char c) { return c<='9'?c-'0':c-'a'+10; }
 long bits(const std::string& hex) {
@@ -30,10 +31,11 @@ Local describe(const Expression& e,const ExpressionMap<Local>& memo) {
     x.f[kind]=1; x.leaves=children.empty()?1:1;
     for(const auto& c:children) {
         const auto& v=memo.at(c);x.symbols.insert(v.symbols.begin(),v.symbols.end());
-        x.leaves+=v.leaves;x.depth=std::max(x.depth,v.depth+1);x.numbers+=v.numbers;x.negative+=v.negative;
+        x.leaves+=v.leaves;x.depth=std::max(x.depth,v.depth+1);x.numbers+=v.numbers;x.negative+=v.negative;x.triangles+=v.triangles;
         for(size_t i=0;i<72;++i)x.numeric[i]+=v.numeric[i];
+        for(const auto& [symbol,value]:v.variable_log_counts){auto it=x.variable_log_counts.find(symbol);if(it==x.variable_log_counts.end())x.variable_log_counts[symbol]=value;else it->second=std::max(it->second,value)+std::log1p(std::exp(-std::abs(it->second-value)));}
     }
-    if(kind==1)x.symbols.insert(e);
+    if(kind==1){x.symbols.insert(e);x.variable_log_counts[e]=0;}
     if(kind==0) {
         auto [n,d]=KernelBridge::rational_hex(e);auto bn=bits(n),bd=bits(d);
         if(std::max(bn,bd)>128)throw std::length_error("arithmetic encoder supports at most 128-bit rational parts");
@@ -45,13 +47,14 @@ Local describe(const Expression& e,const ExpressionMap<Local>& memo) {
         x.numbers=1;x.leaves=d=="1"?1:3;x.f[12]=n=="0"?0:neg?-1:1;
         x.f[13]=std::log1p(bn);x.f[14]=std::log1p(bd);
     }
-    if(kind==4){auto exponent=KernelBridge::power(e);x.f[10]=std::tanh(double(exponent)/8);x.f[11]=exponent<0;x.negative+=exponent<0;}
+    if(kind==4){auto exponent=KernelBridge::power(e);x.f[10]=std::tanh(double(exponent)/8);x.f[11]=exponent<0;x.negative+=exponent<0;x.variable_log_counts=memo.at(children[0]).variable_log_counts;
+        if(!exponent)x.variable_log_counts.clear();else for(auto& [symbol,value]:x.variable_log_counts)value+=std::log(double(std::abs(exponent)));}
     x.f[5]=std::log1p(children.size());x.f[6]=std::log1p(x.leaves);x.f[7]=double(x.depth)/16;x.f[8]=std::log1p(x.symbols.size());
     long occurrences=0;for(const auto& c:children)occurrences+=memo.at(c).symbols.size();
     x.f[9]=std::log1p(occurrences);x.f[15]=std::log1p(x.numbers);
     for(size_t i=0;i<72;++i)x.f[16+i]=x.numeric[i]/std::max(1L,x.numbers);
     size_t v=x.symbols.size();if(v>32)throw std::length_error("arithmetic encoder variable bound");
-    if(kind!=2){double degree=v?v-1:0;double relation[]={double(v),double(v)*degree/2,v>2?double(v)*(v-1)*(v-2)/6:0,degree,double(v)*degree*degree,double(x.negative),double(v),double(x.numbers)};
+    if(kind!=2){double degree=v?v-1:0;x.triangles+=v>2?v*(v-1)*(v-2)/6:0;double relation[]={double(v),double(v)*degree/2,double(x.triangles),degree,double(v)*degree*degree,double(x.negative),double(v),double(x.numbers)};
         for(size_t i=0;i<8;++i)x.f[88+i]=std::log1p(relation[i]);return x;}
     std::vector<Expression> variables(x.symbols.begin(),x.symbols.end());
     if(v>32)throw std::length_error("arithmetic encoder variable bound");
@@ -63,7 +66,7 @@ Local describe(const Expression& e,const ExpressionMap<Local>& memo) {
     for(size_t i=0;i<v;++i){long deg=0;for(size_t j=0;j<v;++j){edge+=matrix[i][j];deg+=matrix[i][j]>0;
         for(size_t k=0;k<v;++k)if(i<j && j<k && matrix[i][j] && matrix[j][k] && matrix[k][i])++tri;}
         maximum=std::max(maximum,deg);square+=deg*deg;}
-    double relation[]={double(v),double(edge)/2,double(tri),double(maximum),double(square),double(x.negative),double(total),double(x.numbers)};
+    x.triangles+=tri;double relation[]={double(v),double(edge)/2,double(x.triangles),double(maximum),double(square),double(x.negative),double(total),double(x.numbers)};
     for(size_t i=0;i<8;++i)x.f[88+i]=std::log1p(relation[i]);return x;
 }
 }
@@ -143,7 +146,7 @@ std::vector<ControllerFeatures> controller_features(const Expression& e,const st
         auto position=[](const std::vector<std::string>& list,const std::string& value){auto it=std::find(list.begin(),list.end(),value);if(it==list.end())throw std::invalid_argument("unsupported controller action");return it-list.begin();};
         f[384+position(ops,a.operation)]=1;f[394+position(inner,a.inner_op)]=1;f[400+position(coeff,a.coeff_op)]=1;
         long shared=0;for(const auto& s:selected)shared+=other.count(s);
-        f[403]=std::log1p(n);f[404]=std::log1p(shared);f[405]=bool(a.variable);
+        f[403]=std::log1p(n);f[404]=std::log1p(shared);if(a.variable){auto found=memo.at(a.target).variable_log_counts.find(a.variable);if(found==memo.at(a.target).variable_log_counts.end())throw std::invalid_argument("absent action variable");auto value=found->second;f[405]=std::max(value,0.)+std::log1p(std::exp(-std::abs(value)));}
         f[406]=!form.empty();f[407]=measure=="leaf_count";f[408]=measure=="dag_size";f[409]=measure=="term_count";f[410]=measure=="depth";f[411]=1;
         out.push_back(f);
     }return out;

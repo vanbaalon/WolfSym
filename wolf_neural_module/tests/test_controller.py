@@ -84,7 +84,7 @@ def test_matched_labels_and_semantic_checks():
     row=next(D.contrast_seeds(1));arrays,metadata,graph=D.matched(row,budget=replace(D.DEFAULT,max_actions=4,max_candidates=1),panel_size=3,maximum=4)
     assert arrays['mask'].sum()>0 and all(e['exact'] for e in graph['edges'])
     assert all(n['check']['points']==8 for n in graph['nodes'])
-    assert all(a['continuation_budget']['max_actions']==4 for a in metadata['observations'] if a['status']=='checked')
+    assert all(a['continuation_budget']['max_actions']==3 for a in metadata['observations'] if a['status']=='checked')
     assert arrays['semantic_equal'] in (0,1)
 
 
@@ -180,3 +180,91 @@ def test_cache_eviction_checkpoint_switch_and_overflow_fallback(tmp_path):
     M.save(tmp_path,policy)
     result=simplify(kernel.parse('(x^2-1)/(x-1)'),budget=budget,strategy='neural',model=M.ControllerPolicy(tmp_path,amortized=False),backend='native')
     assert result.fallback_reason and result.check.accepted
+
+
+def test_generated_contrasts_keep_the_declared_factorization_signal():
+    rows=list(D.contrast_seeds(8))
+    for i in (0,6):
+        first,second=[kernel.decode(r['expression_cbor']) for r in rows[i:i+2]]
+        assert kernel.ws.leaf_count(kernel.ws.factor(first))<kernel.ws.leaf_count(first)
+        assert kernel.ws.leaf_count(kernel.ws.factor(second))==kernel.ws.leaf_count(second)
+        a=A.Encoder().prepare(first).local[first].vector;b=A.Encoder().prepare(second).local[second].vector
+        assert not np.array_equal(a,b)
+
+
+def test_legacy_constructors_still_regenerate_historical_expressions():
+    old=next(D._legacy_contrast_seeds(1));new=next(D.contrast_seeds(1))
+    assert old['id']!=new['id'] and old['expression_cbor']!=new['expression_cbor']
+
+
+def test_automatic_backend_uses_python_when_native_is_absent(tmp_path):
+    p=M.initialize();M.save(tmp_path,p)
+    expr=kernel.parse('(x^2-1)/(x-1)');b=Budget(seconds=2,catalogue='v2',max_actions=8,max_candidates=1,max_subsets=1)
+    result=simplify(expr,strategy='neural',model=M.ControllerPolicy(tmp_path),budget=b,backend='auto')
+    assert result.check.accepted and replay(result.to_dict())==result.value
+
+
+def test_recipe_selector_has_expression_recipe_interactions():
+    from wolfsymb_neural.learning import recipes
+    weights=np.zeros((recipes.DIM,2),np.float32)
+    weights[2,0]=2;weights[97+4,0]=2
+    selector=recipes.Selector(weights)
+    assert selector.rank(kernel.parse('x+y'),('cancel','factor'),1)[0]=='cancel'
+    assert selector.rank(kernel.parse('(x+y)^2'),('cancel','factor'),1)[0]=='factor'
+
+
+def test_auxiliary_loss_reaches_shared_policy_parameters():
+    mx=pytest.importorskip('mlx.core')
+    p={k:mx.array(v) for k,v in M.initialize().items()};left=np.zeros((1,96),np.float32);right=left.copy();right[0,6]=3
+    b={'x':mx.zeros((1,2,A.DIM)),'mask':mx.zeros((1,2)),'benefit':mx.zeros((1,2)),'ns2_benefit':mx.zeros((1,2)),
+       'steps':mx.zeros((1,2)),'log_seconds':mx.zeros((1,2)),'cost_mask':mx.zeros((1,2)),'censored':mx.zeros((1,2)),
+       'semantic_left':mx.array(left),'semantic_right':mx.array(right),'semantic_equal':mx.ones((1,)),'semantic_mask':mx.ones((1,))}
+    _,grads=mx.value_and_grad(lambda q:M.loss(q,b,xp=mx,semantic_weight=1))(p)
+    assert np.any(np.asarray(grads['input.w'])[:96]!=0)
+    assert np.all(np.asarray(grads['input.w'])[96:]==0)
+
+
+@pytest.mark.skipif(not NATIVE,reason='new native runtime required')
+def test_teacher_resource_bounds_include_selected_action():
+    row=next(D.contrast_seeds(1));arrays,meta,record=D.matched(row,budget=replace(D.DEFAULT,max_actions=4,max_depth=2,max_candidates=1),panel_size=3,maximum=4)
+    assert len(record['nodes'])<=4
+    for observation in meta['observations']:
+        if observation['status']=='checked':
+            assert observation['steps']<=2
+            assert observation['continuation_budget']['max_actions']==3
+            assert observation['continuation_budget']['max_depth']==1
+
+
+@pytest.mark.skipif(not NATIVE,reason='new native runtime required')
+def test_declared_construction_guards_enter_state_identity():
+    expr=kernel.parse('x^2+2*x+1');guard=kernel.parse('y')
+    condition={'kind':'nonzero','digest':kernel.digest(guard),'expression':kernel.text(guard),'expression_cbor':kernel.encode(guard)}
+    row={'id':'f'*64,'expression_cbor':kernel.encode(expr),'component':'test','split':'train','conditions':(condition,),
+         'provenance':{'source':'fixture'}}
+    _,_,record=D.matched(row,budget=replace(D.DEFAULT,max_actions=2,max_candidates=1),panel_size=2,maximum=3)
+    assert all(condition in n['conditions'] for n in record['nodes'])
+    assert all(n['check']['guards']==1 for n in record['nodes'])
+
+
+def test_variable_argument_sees_degree_inside_a_shared_outer_factor():
+    from wolfsymb_neural.actions import domain_digest
+    expr=kernel.parse('(x^2+y)*z');domain=domain_digest(expr)
+    actions=[Action(kernel.digest(expr),kernel.digest(expr),'collect',ACTION_V2,ActionArguments(variable=kernel.digest(kernel.parse(v))),domain) for v in ('x','y')]
+    x=A.Encoder().prepare(expr).actions(actions)
+    assert x[0,405]>x[1,405]>0
+
+
+def test_modular_inconclusive_is_unadmitted_not_a_disagreement():
+    from wolfsymb_neural.errors import VerificationError
+    expr=kernel.parse('x/2147483647')
+    with pytest.raises(D.InconclusiveCheck):D._modular(expr,expr,'0'*64,D.DEFAULT)
+
+
+def test_unknown_reference_does_not_supervise_an_advantage_offset():
+    p=M.initialize();x=np.zeros((1,2,A.DIM),np.float32)
+    b={'x':x,'mask':np.ones((1,2),np.float32),'benefit':np.array([[.5,0]],np.float32),'ns2_benefit':np.array([[.49,-.01]],np.float32),
+       'steps':np.ones((1,2),np.float32),'log_seconds':np.zeros((1,2),np.float32),'cost_mask':np.zeros((1,2),np.float32),
+       'censored':np.zeros((1,2),np.float32),'semantic_left':np.zeros((1,96),np.float32),'semantic_right':np.zeros((1,96),np.float32),
+       'semantic_equal':np.ones(1,np.float32),'semantic_mask':np.zeros(1,np.float32),'reference_gain':np.zeros(1,np.float32),'reference_known':np.zeros(1,np.float32)}
+    a=np.zeros((1,2,3),np.float32);c=a.copy();c[:,:,0]=10
+    np.testing.assert_allclose(M.loss(p,b,objective='b2_advantage',predictions=a),M.loss(p,b,objective='b2_advantage',predictions=c))

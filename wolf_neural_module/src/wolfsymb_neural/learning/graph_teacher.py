@@ -44,9 +44,10 @@ def prepare(garden, output, *, train=128, validation=32, shape=None, seconds=350
         families=list(store.db.execute('SELECT id,template,split FROM families ORDER BY id'))
         if any(split not in {'train','validation'} or REGISTRY[template]['split']!=split for _,template,split in families):
             raise ValueError('template leakage in garden')
+        goal_ids={}
         for family,_,_ in families:
             if time.monotonic()-started>=seconds:raise ResourceLimit('graph labeling job time limit')
-            label_family(store,family)
+            goal_ids[family]=label_family(store,family)["goal"]
         store.db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
         database_sha=sha(garden/'garden.sqlite') if (garden/'garden.sqlite').stat().st_size<=128<<20 else None
         # Large graph databases are streamed; checkpoint artifact bounds do not
@@ -86,8 +87,8 @@ def prepare(garden, output, *, train=128, validation=32, shape=None, seconds=350
                     rejected.append({'family':family,'state':source,'reason':str(error)});continue
                 targets={}
                 for action,q,p,coverage in store.db.execute(
-                    'SELECT l.action,l.q,l.probability,l.coverage FROM labels l JOIN queries q ON q.id=l.query WHERE q.family=? AND q.source=?',
-                    (family,source)):
+                    'SELECT l.action,l.q,l.probability,l.coverage FROM labels l JOIN queries q ON q.id=l.query WHERE q.family=? AND q.source=? AND q.goal=?',
+                    (family,source,goal_ids[family])):
                     targets[json.loads(action)['id']]=(q,p,coverage)
                 q=np.zeros(shape.actions,np.float32);mask=np.zeros_like(q)
                 cost=np.zeros((shape.actions,2),np.float32);cost_mask=np.zeros_like(cost);censored=np.zeros_like(cost)

@@ -16,10 +16,10 @@ from ..errors import ResourceLimit,VerificationError
 from ..garden.checking import EndpointChecker
 from ..search.native import native_limits
 from ..serialization import digest_json,load_json
-from .arithmetic import Encoder
+from .arithmetic import Encoder,VERSION as FEATURES
 from .checkpoint import atomic,write_tensors,read_tensors,sha
 
-VERSION='checked-recipes/1'
+VERSION='checked-recipes/2'
 REGISTRY={
     'cancel':(('cancel','',''),),
     'factor':(('factor','',''),),
@@ -46,7 +46,7 @@ def features(expr,names=NAMES):
     return rows
 
 
-def _action(expr,spec,budget,conditions,session):
+def _action(expr,spec,budget,conditions,session,designated=None):
     operation,inner,coeff=spec;subset=();variable='';symbol=None
     if operation=='merge_terms':
         raw,_=session.enumerate(expr,native_limits(budget))
@@ -57,7 +57,9 @@ def _action(expr,spec,budget,conditions,session):
     if operation in ('collect','apart'):
         candidates=kernel.symbols(expr)
         if not candidates:return None,None
-        symbol=candidates[0];variable=kernel.digest(symbol)
+        symbol=designated if designated is not None else candidates[0]
+        if symbol not in candidates:return None,None
+        variable=kernel.digest(symbol)
     action=Action(kernel.digest(expr),kernel.digest(expr),operation,ACTION_V2,
                   ActionArguments(subset,variable,inner,coeff),domain_digest(expr,conditions,budget))
     return action,{'target':expr,'operation':operation,'subset':list(subset),'variable':symbol,'inner_op':inner,'coeff_op':coeff}
@@ -78,14 +80,15 @@ def search(expr,*,budget=None,names=None,selector=None):
     def deadline():
         if time.monotonic()-started>=budget.seconds:raise ResourceLimit('wall_time')
     try:
-        for name in names:
-            if name not in REGISTRY:raise ValueError('unregistered recipe')
+        if any(name not in REGISTRY for name in names):raise ValueError('unregistered recipe')
+        expanded=[(name,v) for name in names for v in (kernel.symbols(expr) if REGISTRY[name][0][0] in ('collect','apart') else (None,))]
+        for name,designated in expanded:
             state=expr;trace=[]
             for spec in REGISTRY[name]:
                 deadline()
                 if len(trace)>=budget.max_depth:stats.pruning=True;break
                 if stats.actions_attempted>=budget.max_actions:raise ResourceLimit('max_actions')
-                action,raw=_action(state,spec,budget,conditions,session)
+                action,raw=_action(state,spec,budget,conditions,session,designated)
                 if action is None:break
                 deadline();stats.actions_attempted+=1;tick=time.monotonic()
                 try:
@@ -105,7 +108,7 @@ def search(expr,*,budget=None,names=None,selector=None):
                     deadline()
                     best,best_cost,best_trace=state,cost,tuple(trace)
                     stats.improvements.append({'seconds':time.monotonic()-started,'cost':cost,'digest':kernel.digest(state)})
-            attempted.append({'recipe':name,'executed_depth':len(trace)})
+            attempted.append({'recipe':name,'variable':kernel.digest(designated) if designated is not None else None,'executed_depth':len(trace)})
     except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded) as error:
         reason='budget_exhausted';stats.budget_limit='wall_time' if isinstance(error,kernel.ws.errors.TimeBudgetExceeded) else str(error)
     stats.elapsed_seconds=time.monotonic()-started;stats.budget_overrun_seconds=max(0.,stats.elapsed_seconds-budget.seconds)
@@ -141,13 +144,13 @@ class Selector:
     def save(self,directory,training):
         directory=Path(directory);directory.mkdir(parents=True,exist_ok=True);path=directory/'pending';write_tensors(path,{'weights':self.weights})
         checksum=sha(path);path.replace(directory/(checksum+'.safetensors'))
-        m={'schema':'recipe-selector/2','registry':digest_json(REGISTRY),'weights':checksum+'.safetensors','sha256':checksum,'training':training,'production_promoted':False}
+        m={'schema':'recipe-selector/2','executor':VERSION,'features':FEATURES,'registry':digest_json(REGISTRY),'weights':checksum+'.safetensors','sha256':checksum,'training':training,'production_promoted':False}
         m['id']=digest_json(m);atomic(directory/'checkpoint.json',(json.dumps(m,indent=2)+'\n').encode());return m
 
     @classmethod
     def load(cls,directory):
         directory=Path(directory);m=load_json(directory/'checkpoint.json');body=dict(m);ident=body.pop('id');path=directory/m['weights']
-        if digest_json(body)!=ident or m['schema']!='recipe-selector/2' or m['registry']!=digest_json(REGISTRY) or m['weights']!=m['sha256']+'.safetensors' or path.is_symlink() or sha(path)!=m['sha256']:raise ValueError('recipe checkpoint mismatch')
+        if digest_json(body)!=ident or m['schema']!='recipe-selector/2' or m.get('executor')!=VERSION or m.get('features')!=FEATURES or m['registry']!=digest_json(REGISTRY) or m['weights']!=m['sha256']+'.safetensors' or path.is_symlink() or sha(path)!=m['sha256']:raise ValueError('recipe checkpoint mismatch')
         return cls(read_tensors(path,{'weights':(DIM,2)})['weights'],m)
 
 

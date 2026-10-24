@@ -22,7 +22,7 @@ def initialize(seed=0,width=32):
     if type(width) is not int or width not in (0,32,64):raise ValueError('controller width must be 0, 32 or 64')
     rng=np.random.default_rng(seed);h=width or 3
     p={'input.w':rng.normal(0,.025,(DIM,h)).astype(np.float32),'input.b':np.zeros(h,np.float32),
-       'semantic.w':rng.normal(0,.025,(NODE_DIM,16)).astype(np.float32)}
+       'semantic.w':rng.normal(0,.025,(h,16)).astype(np.float32)}
     if width:p.update({'output.w':rng.normal(0,.025,(width,3)).astype(np.float32),'output.b':np.array([0,-10,0],np.float32)})
     else:p['input.b'][1]=-10
     return p
@@ -35,11 +35,15 @@ def forward(p,x,*,xp=np):
 
 
 def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,predictions=None):
-    if mode not in ('pairwise','soft_ce') or objective not in ('terminal','ns2'):raise ValueError('invalid controller objective')
+    if mode not in ('pairwise','soft_ce') or objective not in ('terminal','ns2','b2_advantage'):raise ValueError('invalid controller objective')
     out=forward(p,b['x'],xp=xp) if predictions is None else predictions;mask=b['mask'];count=xp.maximum(xp.sum(mask),1)
-    target=b['benefit'] if objective=='terminal' else b['ns2_benefit']
+    target=b['ns2_benefit'] if objective=='ns2' else b['benefit']
+    regression_mask=mask
+    if objective=='b2_advantage':
+        target=target-b['reference_gain'][:,None]
+        regression_mask=mask*b['reference_known'][:,None]
     # Feasible endpoint improvements are best-known observations, not optima.
-    benefit=xp.sum((out[:,:,0]-target)**2*mask)/count
+    benefit=xp.sum((out[:,:,0]-target)**2*regression_mask)/xp.maximum(xp.sum(regression_mask),1)
     logits=xp.where(mask>0,out[:,:,0]/.05,-1e9)
     prob=xp.exp(logits-xp.max(logits,axis=-1,keepdims=True))*mask
     prob=prob/xp.maximum(xp.sum(prob,axis=-1,keepdims=True),1e-20)
@@ -61,8 +65,11 @@ def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,pr
     residual=out[:,:,1]-b['log_seconds'];residual=xp.where(b['censored']>0,xp.minimum(residual,0),residual)
     cost=xp.sum(residual*residual*b['cost_mask'])/xp.maximum(xp.sum(b['cost_mask']),1)
     stop_target=(target<=0).astype(xp.float32);z=out[:,:,2]
-    stop=xp.sum((xp.maximum(z,0)-z*stop_target+xp.log(1+xp.exp(-xp.abs(z))))*mask)/count
-    left=b['semantic_left']@p['semantic.w'];right=b['semantic_right']@p['semantic.w']
+    stop=xp.sum((xp.maximum(z,0)-z*stop_target+xp.log(1+xp.exp(-xp.abs(z))))*regression_mask)/xp.maximum(xp.sum(regression_mask),1)
+    # Share the root projection with the policy, while its unregularized
+    # target/subset form inputs remain available to distinguish equivalent forms.
+    semantic=lambda x:xp.tanh(x@p['input.w'][:NODE_DIM]+p['input.b'])@p['semantic.w']
+    left=semantic(b['semantic_left']);right=semantic(b['semantic_right'])
     distance=xp.mean((left-right)**2,axis=-1)
     semantic=xp.sum(xp.where(b['semantic_equal']>0,distance,xp.maximum(1-xp.sqrt(distance+1e-6),0)**2)*b['semantic_mask'])/xp.maximum(xp.sum(b['semantic_mask']),1)
     return benefit+policy+.01*cost+.1*stop+semantic_weight*semantic
@@ -101,6 +108,7 @@ class ControllerPolicy:
         for v in self.parameters.values():v.flags.writeable=False
 
     def install(self,session):
+        if kernel.ws._core.neural.capabilities().get('controller_features')!=FEATURES:raise ValueError('native controller feature version differs')
         p=self.parameters
         session.controller_schedule(self.amortized)
         if self._native is None:
@@ -113,9 +121,10 @@ def search(expr,*,model,goal=None,budget=None,_started=None,backend="auto"):
     from ..search.native import search as native_search,available
     from .search import NeuralResult
     started=time.monotonic() if _started is None else _started;goal,budget=goal or Goal(),budget or Budget()
-    if backend=='python':return search_python(expr,model=model,goal=goal,budget=budget,_started=started)
-    if not available() or not hasattr(kernel.ws._core.neural.Session,'install_controller'):
-        raise ValueError('arithmetic controller requires native runtime >=0.2.0')
+    native_ready=available() and hasattr(kernel.ws._core.neural,'Controller') and kernel.ws._core.neural.capabilities().get('controller_features')==FEATURES
+    if backend=='python' or backend=='auto' and not native_ready:return search_python(expr,model=model,goal=goal,budget=budget,_started=started)
+    if not native_ready:
+        raise ValueError('arithmetic controller requires arithmetic-relations/4 native features (runtime 0.2.2+)')
     session=kernel.ws._core.neural.Session();policy=None;reason=None
     try:
         policy=model if isinstance(model,ControllerPolicy) else ControllerPolicy(model)

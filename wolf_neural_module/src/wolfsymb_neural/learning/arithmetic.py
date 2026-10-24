@@ -12,7 +12,7 @@ from .. import kernel
 from ..contracts import Budget, Goal, OPERATIONS_V2
 from ..errors import ResourceLimit
 
-VERSION = 'arithmetic-relations/2'
+VERSION = 'arithmetic-relations/4'
 NODE_DIM, DIM, MAX_BITS = 96, 412, 128
 PRIMES = (7, 11, 13, 17)
 
@@ -38,6 +38,8 @@ class Node:
     numbers: int
     numeric_sum: object
     negative: int
+    triangles: int
+    variable_log_counts: dict
 
 
 class Encoder:
@@ -62,6 +64,14 @@ class Encoder:
             leaves=(3 if node.kind=='number' and kernel.rational_value(node).denominator!=1 else 1) if not children else 1+sum(c.leaves for c in children)
             numbers=sum(c.numbers for c in children); numeric=sum((c.numeric_sum for c in children),np.zeros(72,np.float64))
             negative=sum(c.negative for c in children)
+            variable_logs={node:0.} if node.kind=='symbol' else {}
+            for child in children:
+                for symbol,value in child.variable_log_counts.items():
+                    old=variable_logs.get(symbol)
+                    variable_logs[symbol]=value if old is None else max(old,value)+math.log1p(math.exp(-abs(old-value)))
+            if node.kind=='pow':
+                exponent=abs(int(kernel.rational_value(node.args[1])))
+                variable_logs={symbol:value+math.log(exponent) for symbol,value in children[0].variable_log_counts.items()} if exponent else {}
             f=np.zeros(NODE_DIM,np.float32); f[('number','symbol','add','mul','pow').index(node.kind)]=1
             f[5:10]=[math.log1p(len(children)),math.log1p(leaves),depth/16,math.log1p(len(symbols)),math.log1p(sum(len(c.symbols) for c in children))]
             if node.kind=='number':
@@ -81,11 +91,11 @@ class Encoder:
                     for j in selected:
                         if i!=j: matrix[i,j]+=1
             binary=(matrix>0).astype(np.int64); degree=binary.sum(axis=1)
-            triangles=int(np.trace(binary@binary@binary)//6)
+            triangles=int(np.trace(binary@binary@binary)//6)+sum(c.triangles for c in children)
             f[88:]=[math.log1p(len(symbols)),math.log1p(matrix.sum()/2),math.log1p(triangles),
                     math.log1p(max(degree,default=0)),math.log1p(sum(degree*degree)),math.log1p(negative),
                     math.log1p(sum(len(g) for g in incidence)),math.log1p(numbers)]
-            result=Node(f,symbols,leaves,depth,numbers,numeric,negative); local[node]=result
+            result=Node(f,symbols,leaves,depth,numbers,numeric,negative,triangles,variable_logs); local[node]=result
             if self.entries:
                 self.cache[node]=result
                 while len(self.cache)>self.entries:self.cache.popitem(last=False)
@@ -117,7 +127,10 @@ class Prepared:
             inner=('','factor','cancel','together','expand','factor_content');f[394+inner.index(a.inner_op)]=1
             f[400+('','factor','together').index(a.coeff_op)]=1
             selected=set().union(*(self.local[t].symbols for t in subset));other=set().union(*(self.local[t].symbols for t in complement))
-            f[403:406]=[math.log1p(len(a.subset)),math.log1p(len(selected&other)),bool(a.variable)]
+            f[403:406]=[math.log1p(len(a.subset)),math.log1p(len(selected&other)),0]
+            if a.variable:
+                value=self.local[target].variable_log_counts[variable]
+                f[405]=max(value,0)+math.log1p(math.exp(-abs(value)))
             # Resource conditioning belongs to the scheduler, not the benefit head.
             f[406:]=[goal.required_form is not None,*[goal.measure==m for m in ('leaf_count','dag_size','term_count','depth')],1]
             if a.variable and a.variable not in {kernel.digest(v) for v in self.local[target].symbols}:raise ValueError('absent action variable')

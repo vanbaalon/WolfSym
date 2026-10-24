@@ -107,9 +107,18 @@ class DeadlineSolver:
                 message=json.loads(self.connection.recv_bytes(MAX_JSON_BYTES))
                 if 'error' in message:self._retire();raise ValueError('worker verification/search failed: '+message['error'])
                 if time.monotonic()>limit:break
-                latest=message['result'];snapshots+=message['kind']=='incumbent'
+                candidate=message['result']
+                if candidate['complexity_after']<=latest['complexity_after']:
+                    latest=candidate
+                elif message['kind']=='final':
+                    improvements=latest['stats']['improvements']
+                    latest['stats']={**candidate['stats'],'improvements':improvements}
+                    latest['stop_reason']='supervisor_checked_incumbent'
+                snapshots+=message['kind']=='incumbent'
                 if message['kind']=='final':final=True;break
         if sent and not final and self.process:self._retire()
+        if not final:
+            latest['stop_reason']='supervisor_deadline';latest['stats']['budget_limit']='wall_time'
         elapsed=time.monotonic()-started
         latest['stats']['elapsed_seconds']=elapsed;latest['stats']['budget_overrun_seconds']=max(0.,elapsed-budget.seconds)
         return {'result':latest,'wall_seconds':elapsed,'overrun_seconds':max(0.,elapsed-budget.seconds),

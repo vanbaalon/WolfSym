@@ -66,5 +66,7 @@ def context(p,g,*,xp=np):
 def forward(p,frame,*,xp=np):
     h=context(p,frame['graph'],xp=xp);targets=np.asarray(frame['targets'],np.int32)
     root=xp.broadcast_to(h[frame['graph']['root']][None,:],(len(targets),16))
-    extras=xp.concatenate((root,h[xp.array(targets)]),axis=-1)@p['graph.action']
+    target=h[xp.array(targets)]
+    if 'variable_nodes' in frame:target=target+h[xp.array(frame['variable_nodes'])]*xp.array(frame['has_variable'])[:,None]
+    extras=xp.concatenate((root,target),axis=-1)@p['graph.action']
     return controller.forward(p,xp.array(frame['x'])+extras,xp=xp)
