@@ -4,6 +4,21 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+The [round-thirteen proposal screen](round13_proposals.json) implements an opt-in
+staged catalogue in native 0.3.4 and replays 544 returned paths. Four known startup
+failures now reach a first action in about **1–3 ms**. Final quality does not pass
+the promotion gate: staged policy versus legacy is **3 / 58 / 3** at 0.1 s and
+**1 / 60 / 3** at one second; B2 regresses at the short budget. Saved TRAIN wins
+also weaken in a few cases. Keep the **legacy proposal schedule and selected
+round-seven model**. Next: cheap provably eligible typed proposals without a
+forced primitive move, then bounded individual operation attempts and fresh
+relative supervision. See [results and revised intervention](../docs/PERFORMANCE_ROUND_13.md).
+Qualification passes **669 ON / 549 OFF**, with 120 optional skips; ON/OFF C++,
+native ASan/UBSan and TSan pass, and nine default B2 traces are unchanged. One
+endpoint check exhausted its time and returned identity; no equality
+disagreement is reported. No model, public default, frozen test or notebook
+training boundary changes.
+
 The [round-twelve TRAIN screen](round12_train_headroom.json) completes 640 checked
 requests on 64 distinct inputs / 16 ancestry components. Most old graph endpoints
 are weaker than the current solver; oracle ordering has no clear global gain.
@@ -12,7 +27,7 @@ attempted. A separate existing-feature capacity probe improves **17/25 to 25/25
 correct TRAIN preferences**, passing the small memorization gate without exporting
 a checkpoint. Next: incremental proposals and fresh baseline-relative preferences,
 then inner-TRAIN component transfer. See the [implementation decision](../docs/PERFORMANCE_ROUND_12.md).
-Tests pass **666 ON / 548 OFF**, with 118 optional OFF skips. No runtime model
+At that checkpoint, tests passed **666 ON / 548 OFF**, with 118 optional OFF skips. No runtime model
 or public default changes.
 
 The [case analysis](neural_case_analysis_2026-10-25.json) separates the selected
@@ -134,10 +149,11 @@ TRAIN seeds, reach depth five, and temporarily grow on eight seeds. This improve
 the seed curriculum but leaves temporary-growth coverage thin. These paths are
 offline observations, not optimum certificates.
 
-Next: follow the [case-driven screening gates](../docs/NEURAL_CASE_ANALYSIS_2026-10-25.md).
+Next: follow the [round-thirteen revised intervention](../docs/PERFORMANCE_ROUND_13.md)
+and [case-driven screening gates](../docs/NEURAL_CASE_ANALYSIS_2026-10-25.md).
 The [round-twelve screen](../docs/PERFORMANCE_ROUND_12.md) diagnoses TRAIN mistakes,
 conditional headroom and a passed small capacity fixture. Fix incremental proposal
-startup and build fresh checked relative preferences before component-disjoint
+startup without forcing primitive moves and build fresh checked relative preferences before component-disjoint
 inner-TRAIN transfer. Preserve saved TRAIN successes and measure both budgets.
 The [round-eleven scheduler follow-up](../docs/PERFORMANCE_ROUND_11.md)
 implemented same-witness heads but failed its timed gate; the audit's P3 remains

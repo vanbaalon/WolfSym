@@ -70,7 +70,7 @@ def main():
                         envelope = solvers[arm].solve_resident(expr, budget=Budget(seconds=allowance, **config['budget']))
                         document = envelope['result'];stats = document['stats']
                         if replay(document) != kernel.decode(document['output_cbor']):raise ValueError('selected path replay differs')
-                        events = stats.get('decision_trace', {}).get('events', [])
+                        events = (stats.get('decision_trace') or {}).get('events', [])
                         attempts = [e['elapsed_seconds'] for e in events if e['kind'] == 'attempt']
                         proposals = [e['elapsed_seconds'] for e in events if e['kind'] == 'proposal']
                         row = {'case': case['id'], 'component': case['component'], 'seed': 0, 'block': 0, 'method': arm,
