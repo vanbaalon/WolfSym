@@ -102,3 +102,27 @@ def test_multistep_loader_rejects_corruption_and_path_escape(tmp_path):
         T.load_dataset(tmp_path,{'cases':[dict(case,id='../escape')]})
     path.write_bytes(path.read_bytes()[:-1])
     with pytest.raises(ValueError,match='checksum'):T.load_dataset(tmp_path,{'cases':[case]})
+
+
+@pytest.mark.parametrize('fail',[False,True])
+def test_value_frontier_and_in_run_fallback(monkeypatch,fail):
+    from wolfsymb_neural.search import baselines
+    from wolfsymb_neural.contracts import Action
+    values=[kernel.parse(f'(x+y)^{i}-({kernel.text(kernel.ws.expand(kernel.parse(f"(x+y)^{i}")))})')
+            for i in range(2,7)]
+    s,a,b,c,d=values;graph={s:(a,b),a:(c,),b:(d,),c:(),d:()}
+    costs=dict(zip(values,(100,10,20,5,7)));expanded=[];enabled=[True]
+    def catalogue(expr,**kwargs):
+        expanded.append(expr)
+        return tuple(Action(kernel.digest(expr),kernel.digest(child),'factor') for child in graph[expr]),True
+    def apply(expr,action,**kwargs):return next(e for e in graph[expr] if kernel.digest(e)==action.target)
+    def priority(expr,cost,*args):
+        if fail and expr==b:enabled[0]=False
+        return 1000 if expr==a else 0
+    monkeypatch.setattr(baselines,'enumerate_actions',catalogue)
+    monkeypatch.setattr(baselines,'execute',apply)
+    monkeypatch.setattr(baselines,'measure',lambda expr,*a,**k:costs[expr])
+    result=baselines.search(s,budget=Budget(seconds=30,max_states=5,max_actions=4),
+                            _frontier_priority=priority,_priority_active=lambda:enabled[0])
+    assert expanded==([s,a,c,b,d] if fail else [s,b,d,a,c])
+    assert result.complexity_after==5 and result.stats.actions_attempted==4

@@ -9,6 +9,7 @@ from wolfsymb_neural.data import multistep_families as F
 from wolfsymb_neural.data import multistep_strategy as M
 from wolfsymb_neural.data.authored_extra_families import parse_written
 from wolfsymb_neural.errors import VerificationError
+from wolfsymb_neural.search.native import available
 
 
 def _strategy_example():
@@ -72,6 +73,7 @@ def test_every_registered_family_builds_and_declares_inspiration():
         if built is not None: kernel.validate(built['input'], M.BUDGET)
 
 
+@pytest.mark.skipif(not available(), reason='native teacher required')
 def test_wrong_recorded_endpoint_is_a_disagreement(tmp_path):
     row = A.plan_case('pole_bucket_merge', 'k=3')
     assert row['steps'], 'teacher produced a trace'
@@ -82,6 +84,7 @@ def test_wrong_recorded_endpoint_is_a_disagreement(tmp_path):
         A.check_case(tmp_path, {'slot': row['slot'], 'family': row['family'], 'key': row['key'], 'steps': len(row['steps'])})
 
 
+@pytest.mark.skipif(not available(), reason='native teacher required')
 def test_kernel_disagreement_raises_quarantining_error(tmp_path, monkeypatch):
     from wolfsymb_neural.contracts import Check
     row = A.plan_case('pole_bucket_merge', 'k=3')
