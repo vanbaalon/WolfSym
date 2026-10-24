@@ -761,6 +761,8 @@ _SPECIAL = {
     "Unset": lambda a: clear(a), "Assuming": lambda a: C("assuming", *[conv(x) for x in a]),
     "Complex": complex_, "DSolve": dsolve, "Out": out_, "Condition": condition, "MessageName": message,
     "Pattern": pattern, "Blank": blank,
+    "BlankSequence": lambda a: _meta("_", "seq") if not a else C("cond", _meta("_", "seq"), S("true")),
+    "BlankNullSequence": lambda a: _meta("_", "seq?") if not a else C("cond", _meta("_", "seq?"), S("true")),
     "Return": lambda a: conv(a[0]) if a else C("void"),
 }
 

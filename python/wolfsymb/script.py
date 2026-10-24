@@ -1097,12 +1097,14 @@ class Interpreter:
         if head == "meta":
             return PatternValue(t, env)
         vals = _splice([self.eval(a, env) for a in args])
+        if any(isinstance(v, PatternValue) for v in vals):
+            return PatternValue(t, env)          # G(?a...) is a pattern (cases, matchQ, rules)
         if vals:
             hit = objects.object_member_call(vals[0], head, vals[1:])    # m(obj, x) is obj::m(x)
             if hit is not None:
                 return hit[0]
         if all(isinstance(v, (Expr, int)) for v in vals):
-            return api.function(head, len(vals))(*[_num(v) for v in vals])
+            return api.function(head, len(vals))(*[_sym_arg(v) for v in vals])
         raise ScriptError(f"unknown function {head}")
 
     def apply(self, f, vals, name="function"):
@@ -1264,9 +1266,15 @@ def _sp_pipe(it, args, env, attrs):
 def _sp_logic(is_and):
     """&& and ||: short-circuit on decided values; symbolic predicates combine into and(...)/or(...)."""
     def f(it, args, env, attrs):
-        parts = []
+        parts, eqs = [], []
         for a in args:
             v = it.eval(a, env)
+            if is_and and isinstance(v, Equation):
+                eqs.append(v)          # a == 0 && b == 0: a system of equations (Solve[a == 0 && b == 0])
+                continue
+            if is_and and isinstance(v, list) and v and all(isinstance(e, Equation) for e in v):
+                eqs.extend(v)
+                continue
             if _is_predicate(v):
                 t = api.truth(v)
                 if t is True or t is False:
@@ -1277,6 +1285,10 @@ def _sp_logic(is_and):
                     return ok          # decided by this part
                 continue
             parts.append(v)
+        if eqs:
+            if parts:
+                raise ScriptError("&& mixes equations with conditions")
+            return eqs
         if not parts:
             return is_and
         return (api.and_ if is_and else api.or_)(*parts)
@@ -1530,23 +1542,47 @@ def _approach(it, dom, env):
     return it.eval(dom["args"][0], env)
 
 
+def _expansion_variable(it, t, env):
+    """series[x -> a](body), lim[...]: (variable symbol, local bindings, the expression it stands for or
+    None, domain). The variable may be an expression, Mathematica's series[f(1) -> 0]: a fresh symbol
+    stands for it during the expansion."""
+    if t.get("head") != "binder":
+        raise ScriptError("expected a binder such as [x -> a]")
+    v, dom = t["args"]
+    if v.get("atom") == "sym":
+        x = api.symbol(v["value"])
+        return x, {v["value"]: x}, None, dom
+    target = _num(it.eval(v, env))
+    if not isinstance(target, Expr):
+        raise ScriptError("the expansion variable must be a name or an expression")
+    return api.symbol("wsExpansionVar"), {}, target, dom
+
+
+def _expansion_body(it, body_tree, env, binds, x, target):
+    body = it.eval(body_tree, Scope(env, binds))
+    if hasattr(body, "truncate") and not isinstance(body, Expr):
+        body = _normal(body)                 # series of a series: expand its normal form
+    body = _num(body)
+    return api.replace(body, target, x) if target is not None else body
+
+
 def _sp_series(it, args, env, attrs):
-    name, dom = _binder(args[0])
-    x = api.symbol(name)
+    x, binds, target, dom = _expansion_variable(it, args[0], env)
     point = _approach(it, dom, env)
     order = 6
     need = attrs.get("need")
     if need is not None and need.get("head") == "order":
         order = _int(it.eval(need["args"][0], env))
-    s = api.series(it.eval(args[1], Scope(env, {name: x})), x, point, order)
+    s = api.series(_expansion_body(it, args[1], env, binds, x, target), x, point, order)
+    if target is not None:
+        return api.substitute(_normal(s), {x: target})   # the series in the expression: its normal form
     return s
 
 
 def _sp_lim(it, args, env, attrs):
-    name, dom = _binder(args[0])
-    x = api.symbol(name)
+    x, binds, target, dom = _expansion_variable(it, args[0], env)
     point = _approach(it, dom, env)
-    return api.limit(it.eval(args[1], Scope(env, {name: x})), x, point)
+    return api.limit(_expansion_body(it, args[1], env, binds, x, target), x, point)
 
 
 def _sp_show(it, args, env, attrs):
@@ -1772,12 +1808,34 @@ def _assign(it, name, value, env):
 
 
 _NOT_LISTABLE = {"solve", "solveFor", "dsolve", "eliminate", "groebner"}
+_FIRST_LISTABLE = {"seriesCoefficient", "coefficient", "coefficientList", "exponent", "taylorCoefficient"}
+
+
+def _sym_arg(v):
+    """A value as an argument of a symbolic call: Python booleans become the typed true/false."""
+    if isinstance(v, bool):
+        return api.true if v else api.false
+    return _num(v)
+
+
+def _numeric_aware(f):
+    """A projection (re, abs, ...) that also takes numerical values (balls from N): the exact midpoint,
+    then N again."""
+    def g(x):
+        if isinstance(x, list):
+            return [g(v) for v in x]          # listable, as Mathematica's Abs and Re
+        if isinstance(x, api.Ball):
+            return api.evaluate(f(_num(x)), backend="arb", digits=20)
+        return f(x)
+    return g
 
 
 def _listable(head, vals):
     """A built-in applied to lists threads over them, as Mathematica's Listable functions do
     (together(list(a, b)) is list(together(a), together(b))); list functions take lists whole."""
     f = BUILTINS[head]
+    if head in _FIRST_LISTABLE and vals and isinstance(vals[0], list):
+        return [_listable(head, [x] + list(vals[1:])) for x in vals[0]]   # specs after the first argument stay whole
     if head in LIBRARY or head in _NOT_LISTABLE or not any(isinstance(v, list) for v in vals):
         return f(*vals)       # systems take their lists whole: an error is not threaded into a wrong answer
     try:
@@ -2114,15 +2172,83 @@ def _delta(*a):
     raise ScriptError("delta(L) or delta(i, j)")
 
 
+_MMA_CONSTANTS = {"pi": "Pi", "EulerGamma": "EulerGamma"}
+
+
+def _mma_base_key(b):
+    """Mathematica's order of bases: numbers, then symbols (names compared case-insensitively, a
+    lowercase letter before its capital: a < A < b), then calls (by head name, then arguments)."""
+    if b.kind == "number":
+        return (0, float(b.to_python().real) if isinstance(b.to_python(), complex) else float(b.to_python()), ())
+    if b.kind in ("symbol", "constant"):
+        name = _MMA_CONSTANTS.get(str(b), "E" if str(b) == "E" else str(b))
+        return (1, (name.lower(), name.swapcase()), ())
+    if b.kind == "call" and b.name == "exp" and b.args[0] == 1:
+        return (1, ("e", "e"), ())
+    if b.kind == "call":
+        name = b.name[0].upper() + b.name[1:]
+        return (2, (name.lower(), name.swapcase()), tuple(_mma_term_key(a) for a in b.args))
+    return (3, (str(b), str(b)), ())
+
+
+def _mma_factors(t):
+    """A term as (base, exponent) factors in Mathematica's order (the numeric coefficient dropped)."""
+    out = []
+    for f in (t.args if t.kind == "mul" else [t]):
+        if f.kind == "number":
+            continue
+        if f.kind == "call" and f.name == "exp":            # E^x: base E
+            out.append((api.E, f.args[0]))
+        elif f.kind == "pow":
+            out.append((f.args[0], f.args[1]))
+        else:
+            out.append((f, api.number(1)))
+    return sorted(out, key=lambda be: (_mma_base_key(be[0]), _mma_exp_key(be[1])))
+
+
+def _mma_exp_key(e):
+    if e.kind == "number":
+        v = e.to_python()
+        return (0, float(v.real) if isinstance(v, complex) else float(v), "")
+    return (1, 0.0, str(e))
+
+
+def _mma_term_key(t):
+    """Mathematica's canonical order of the terms of a sum: factor lists compared from the last
+    factor backwards (base, then exponent); a shorter list first when the tails agree. Measured
+    against Mathematica 14 (1 + x + x^2; x^2 y + 3 x y^2 + z; a < A < b; symbols before calls)."""
+    fs = _mma_factors(t)
+    return tuple((_mma_base_key(b), _mma_exp_key(e)) for b, e in reversed(fs)), len(fs)
+
+
+def _mma_args(e):
+    """The arguments of e in Mathematica's order (Plus and Times; others as stored)."""
+    if e.kind == "add":
+        return sorted(e.args, key=_mma_plus_key)
+    if e.kind == "mul":
+        nums = [a for a in e.args if a.kind == "number"]
+        rest = [a for a in e.args if a.kind != "number"]
+        return nums + sorted(rest, key=lambda f: (_mma_base_key(_mma_factors(f)[0][0]) if _mma_factors(f) else (9,),
+                                                  _mma_exp_key(_mma_factors(f)[0][1]) if _mma_factors(f) else (9,)))
+    return list(e.args)
+
+
+def _mma_plus_key(t):
+    if t.kind == "number":
+        return (0, ())
+    rev, _ = _mma_term_key(t)
+    return (1, rev)            # tuples: a list with the same tail but fewer factors comes first
+
+
 def _part(v, idx):
     """part(m, i, j): 1-based indexing (negative counts from the end), as Mathematica's Part;
-    an index may be a list of indices, all, or a span a ;; b; on an expression it addresses the
-    arguments (in WolfSymb's canonical order, which may differ from Mathematica's)."""
+    an index may be a list of indices, all, or a span a ;; b; on a sum or product it addresses the
+    terms or factors in Mathematica's canonical order (1 + x + x^2: x is part 2)."""
     if not idx:
         return v
     i, rest = idx[0], idx[1:]
     if isinstance(v, Expr):
-        v = list(v.args) if v.args else v
+        v = _mma_args(v) if v.args else v
     if isinstance(v, Rule):
         v = [v[0], v[1]]
     if not isinstance(v, list):
@@ -2160,7 +2286,7 @@ def _seq(v):
     if isinstance(v, list):
         return v
     if isinstance(v, Expr) and v.args:
-        return list(v.args)
+        return _mma_args(v)        # the parts of a sum or product in Mathematica's order (first, map, ...)
     raise ScriptError(f"expected a list, got {_show(v)}")
 
 
@@ -2526,9 +2652,27 @@ def _match_q(e, p):
     return bool(Matcher(r).match(r.lhs, e, {}))
 
 
-def _cases(xs, p):
+def _cases(xs, p, levels=None):
+    """cases(list, pattern) at level 1; cases(e, pattern, {1, inf}) (or a level n) searches the parts of
+    lists and expressions at those levels, depth first."""
     from .patterns import Matcher, PatternRule
     out = []
+    if levels is not None:
+        lv = _seq(levels) if isinstance(levels, list) else [api.number(1), levels]
+        lo = _int(lv[0])
+        hi = 10 ** 6 if _is_inf(lv[-1]) else _int(lv[-1])
+        items = []
+
+        def walk(v, depth):
+            if depth > hi:
+                return
+            kids = v if isinstance(v, list) else (_mma_args(v) if isinstance(v, Expr) and v.args else [])
+            for k in kids:
+                walk(k, depth + 1)
+            if lo <= depth <= hi and depth > 0:
+                items.append(v)
+        walk(xs, 0)
+        return _cases(items, p)
     for x in _seq(xs):
         if isinstance(p, PatternRule):
             hit = Matcher(p).match(p.lhs, x, {})
@@ -2766,9 +2910,9 @@ LIBRARY = {
     "max": _max, "min": _min, "not": lambda b: api.not_(b) if _is_predicate(b) else not _truthy(b),
     "piecewise": lambda pairs, default=0: api.piecewise([(_num(p[0]), _as_condition(p[1])) for p in _seq(pairs)],
                                                        default=_num(default)),
-    "abs": lambda x: _abs(x),
-    "re": lambda x: _re_im_part(x, 0), "im": lambda x: _re_im_part(x, 1),
-    "conjugate": lambda x: _conj(x),
+    "abs": _numeric_aware(lambda x: _abs(x)),
+    "re": _numeric_aware(lambda x: _re_im_part(x, 0)), "im": _numeric_aware(lambda x: _re_im_part(x, 1)),
+    "conjugate": _numeric_aware(lambda x: _conj(x)),
     "sign": _scalar(api.sign), "floor": _scalar(api.floor), "ceiling": _scalar(api.ceil), "ceil": _scalar(api.ceil),
     "round": _scalar(api.roundEven), "truncate": _scalar(api.truncate), "unitStep": _scalar(api.unitStep),
     "fractionalPart": _scalar(api.fractionalPart, integer=False),
@@ -3035,7 +3179,7 @@ BUILTINS = {
     "sin": api.sin, "cos": api.cos, "tan": api.tan, "exp": api.exp, "log": api.log, "sqrt": api.sqrt,
     "sinh": api.sinh, "cosh": api.cosh, "tanh": api.tanh, "asin": api.asin, "acos": api.acos, "atan": api.atan,
     "asinh": api.asinh, "acosh": api.acosh, "atanh": api.atanh, "hpl": api.hpl, "mpl": api.mpl,
-    "arg": lambda z: api.arg(_num(z)), "atan2": lambda y, x: api.atan2(_num(y), _num(x)),
+    "arg": _numeric_aware(lambda z: api.arg(_num(z))), "atan2": lambda y, x: api.atan2(_num(y), _num(x)),
     "gamma": api.gamma, "zeta": api.zeta,
     **{name: (lambda f: lambda *a: f(*[_num(v) for v in a]))(getattr(api, name))
        for name in ("erf", "erfc", "besselJ", "besselY", "besselI", "besselK", "airyAi", "airyBi", "airyAiPrime",
@@ -3094,8 +3238,8 @@ BUILTINS = {
     "identity": lambda n: geometry.diag(*([1] * _int(n))),
     # lists
     "part": lambda v, *idx: _part(v, idx),
-    "map": lambda f, xs: _map(f, xs), "get": _at_key, "first": lambda v: v[0],
-    "last": lambda v: v[-1], "flatten": lambda v, n=None: _flatten(v, n),
+    "map": lambda f, xs: _map(f, xs), "get": _at_key, "first": lambda v: _seq(v)[0],
+    "last": lambda v: _seq(v)[-1], "flatten": lambda v, n=None: _flatten(v, n),
 }
 
 CONSTANTS = {"I": lambda: api.I, "pi": lambda: api.pi, "inf": lambda: api.oo, "EulerGamma": lambda: api.EulerGamma,

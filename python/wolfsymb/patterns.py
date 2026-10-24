@@ -119,6 +119,9 @@ class Matcher:
             for k in range(lo, len(es) - _min_len(ps[1:]) + 1):
                 name = _name(p)
                 val = Sequence(es[:k])
+                if name in ("_", ""):              # anonymous: binds nothing (x___ twice need not agree)
+                    out += self.match_seq(ps[1:], es[k:], b)
+                    continue
                 if name in b:
                     if not _equal_seq(b[name], val):
                         continue
