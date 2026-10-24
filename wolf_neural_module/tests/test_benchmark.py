@@ -7,7 +7,7 @@ import pytest
 from wolfsymb_neural import Budget
 from wolfsymb_neural.data.dataset import generate_dataset
 from wolfsymb_neural.data.generators import GeneratorConfig
-from wolfsymb_neural.eval.mathematica import prepare_benchmark, summarize_benchmark
+from wolfsymb_neural.eval.mathematica import prepare_benchmark, summarize_benchmark, suite_identity
 
 
 @pytest.fixture
@@ -75,3 +75,27 @@ def test_no_training_split_or_invalid_limits(tmp_path):
     for kwargs in ({"split": "train"}, {"time_limits": [float("nan")]}, {"time_limits": [0.1, 0.1]}):
         with pytest.raises(ValueError):
             prepare_benchmark(tmp_path / "absent", tmp_path / "output", **kwargs)
+
+
+def test_explicit_baseline_revision_keeps_complete_checked_protocol(prepared):
+    directory, suite = prepared
+    for task in suite['tasks']:
+        task['module_outputs'] = task['module_outputs'][:2]
+        for output, strategy in zip(task['module_outputs'], ('legacy', 'audit-eager')):
+            output['strategy'] = strategy
+    suite['suite_id'] = suite_identity(suite)
+    (directory / 'suite.json').write_text(json.dumps(suite))
+    report = mock_report(directory, suite)
+    report['module_checks'] = [dict(row, strategy={'b0': 'legacy', 'b1': 'audit-eager'}[row['strategy']])
+                               for row in report['module_checks'] if row['strategy'] != 'b2']
+    path = directory / 'report.json'
+    path.write_text(json.dumps(report))
+    summary = summarize_benchmark(directory / 'suite.json', path,
+        module_strategies=('legacy', 'audit-eager'), baseline_strategy='audit-eager')
+    assert summary['baseline_strategy'] == 'audit-eager'
+    assert summary['module_checks'] == 4
+    report['module_checks'].pop()
+    path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match='missing imported'):
+        summarize_benchmark(directory / 'suite.json', path,
+            module_strategies=('legacy', 'audit-eager'), baseline_strategy='audit-eager')

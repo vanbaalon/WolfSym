@@ -1,0 +1,405 @@
+{
+  "schema": "neural-round2-decision/1",
+  "date": "2026-10-24",
+  "implementation_commits": [
+    "2b7206a",
+    "8aad309",
+    "081a1b0"
+  ],
+  "native_version": "0.2.4",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "c7da525cb23ff2e6b336bf9b74586f22c7aff5a97371a81b50e926ef231d5528"
+  },
+  "references": {
+    "fit": {
+      "path": "reports/round2_fit_v2.json",
+      "sha256": "59232217aba62e33639201fef081f3e2c6233fb7eba75d7ef3a9c5e08078a146"
+    },
+    "scheduler": {
+      "path": "local/round2-scheduling-v1/report.json",
+      "sha256": "a3c18500229ab5df5cbe32e34590c1b9109c9d1606e52a86d590e1733a0e465f"
+    },
+    "validation": {
+      "path": "local/round2-validation-v1/report.json",
+      "sha256": "2acaa0840096858eef61ca1d76740de5279e629146e7548d9f2fa4ff3d77f4af"
+    },
+    "validation_summary": {
+      "path": "local/round2-validation-v1/summary.json",
+      "sha256": "38e255f255b13b840cd0846625f4cc6458bd8cf8914d94e54895fbf15b6b8b84"
+    },
+    "pivot": {
+      "path": "local/round2-validation-v1/pivot-summary.json",
+      "sha256": "436f17630d936d52cc590258841ff61eb307fcbcc1a983dca87973de6caeaeb6"
+    },
+    "validation_capture_source": {
+      "path": "local/round2-validation-v1/source.py",
+      "sha256": "fdfac150f5b7343cb7cc8be7bdbf51ca09aaf19572f78199e9c569a051e579a0"
+    }
+  },
+  "R0": {
+    "train_frames": 282,
+    "informative_train_frames": 76,
+    "validation_frames": 12,
+    "informative_validation_frames": 8,
+    "fixed_train_fit_frames": 64
+  },
+  "R1": {
+    "gate_passed": true,
+    "qualifying_controls": [
+      {
+        "width": 0,
+        "mode": "near_best",
+        "conditional": true
+      },
+      {
+        "width": 32,
+        "mode": "near_best",
+        "conditional": true
+      }
+    ],
+    "conditional_near_best_accuracy_range": [
+      0.953125,
+      1.0
+    ],
+    "training_seeds": [
+      0,
+      1,
+      2
+    ],
+    "updates_per_run": 320,
+    "validation_selected": false,
+    "diagnostic_checkpoint_deployment_refused": true,
+    "generalization_established": false
+  },
+  "R2": {
+    "gate_passed": true,
+    "passed_cases": 6,
+    "historical_train_headroom_cases": 9,
+    "observations": 288,
+    "headroom_pairs": [
+      {
+        "case": "04fc03bb640f13bd7f8dcb19b903e5d544321519f14b8baff252d3a095f30f7e",
+        "baseline_actions_to_target": null,
+        "oracle_actions_to_target": null,
+        "catalogue_compatible": true,
+        "passed": false
+      },
+      {
+        "case": "2a4b2ac24a66f8a01aa36859268697b9fbd8f6ec2152a556bffe44801804728a",
+        "baseline_actions_to_target": null,
+        "oracle_actions_to_target": 2,
+        "catalogue_compatible": true,
+        "passed": true
+      },
+      {
+        "case": "45c06024e0f0948ba31633f8d3ea36443138504b549bea224947ce3b4d677179",
+        "baseline_actions_to_target": null,
+        "oracle_actions_to_target": null,
+        "catalogue_compatible": true,
+        "passed": false
+      },
+      {
+        "case": "4927c97defe1d7d1d4b35e0fcffe60841756d10a31a80442943a3f5fe5eecb4f",
+        "baseline_actions_to_target": null,
+        "oracle_actions_to_target": null,
+        "catalogue_compatible": false,
+        "passed": false
+      },
+      {
+        "case": "632382a372964698473391ee4e3fb2b18deb4a2f420167ff610e55b2a4a48e56",
+        "baseline_actions_to_target": null,
+        "oracle_actions_to_target": 5,
+        "catalogue_compatible": true,
+        "passed": true
+      },
+      {
+        "case": "84c8319d2d41cec54872ee16f87d64397d332142ce3a7f0d2c7bc4af4a80d2df",
+        "baseline_actions_to_target": null,
+        "oracle_actions_to_target": 3,
+        "catalogue_compatible": true,
+        "passed": true
+      },
+      {
+        "case": "b291a822579060be55eee5adf6d60d73288e234635871746a2a240f15b82bf35",
+        "baseline_actions_to_target": null,
+        "oracle_actions_to_target": 7,
+        "catalogue_compatible": true,
+        "passed": true
+      },
+      {
+        "case": "da5a01799923aac8cbe416b36c40e185a2d2e766c68597477caf58ad9126e8ef",
+        "baseline_actions_to_target": null,
+        "oracle_actions_to_target": 2,
+        "catalogue_compatible": true,
+        "passed": true
+      },
+      {
+        "case": "f3ecc2e23f0123b4a463365a7113d3d79ef8278b43c7d14c891304561305128b",
+        "baseline_actions_to_target": null,
+        "oracle_actions_to_target": 2,
+        "catalogue_compatible": true,
+        "passed": true
+      }
+    ],
+    "groups": [
+      {
+        "profile": "legacy",
+        "observations": 72,
+        "actions_attempted": 2584,
+        "cached_noops_skipped": 0,
+        "identity_results": 585,
+        "distinct_children": 908
+      },
+      {
+        "profile": "audit-eager",
+        "observations": 72,
+        "actions_attempted": 2583,
+        "cached_noops_skipped": 0,
+        "identity_results": 510,
+        "distinct_children": 962
+      },
+      {
+        "profile": "audit-lazy",
+        "observations": 72,
+        "actions_attempted": 2502,
+        "cached_noops_skipped": 461,
+        "identity_results": 1937,
+        "distinct_children": 441
+      },
+      {
+        "profile": "oracle-lazy",
+        "observations": 72,
+        "actions_attempted": 2504,
+        "cached_noops_skipped": 456,
+        "identity_results": 1836,
+        "distinct_children": 470
+      }
+    ],
+    "privileged_offline_hints": true,
+    "learned_scheduler_tested": false
+  },
+  "validation": {
+    "cases": 200,
+    "observations": 2600,
+    "template_families": 6,
+    "strata": {
+      "0": 67,
+      "1": 67,
+      "2": 66
+    },
+    "selection": "template/stratum round robin, then stable hash; no solver outcomes",
+    "previously_used_validation": true,
+    "bounded_B4_headroom_cases": 108,
+    "baseline_revision_comparison_at_0_1_seconds_64_actions": {
+      "ties": 197,
+      "losses": 3,
+      "wins": 0
+    },
+    "groups": [
+      {
+        "profile": "audit-eager",
+        "seconds": 0.1,
+        "action_cap": 64,
+        "strategy": "b2",
+        "stratum": 0,
+        "cases": 67,
+        "median_cost_ratio": 0.7075812274368231,
+        "improved": 56,
+        "complete": 0,
+        "overruns": 0,
+        "median_actions": 64
+      },
+      {
+        "profile": "audit-eager",
+        "seconds": 0.1,
+        "action_cap": 64,
+        "strategy": "b2",
+        "stratum": 1,
+        "cases": 67,
+        "median_cost_ratio": 0.6345903771131339,
+        "improved": 56,
+        "complete": 0,
+        "overruns": 2,
+        "median_actions": 64
+      },
+      {
+        "profile": "audit-eager",
+        "seconds": 0.1,
+        "action_cap": 64,
+        "strategy": "b2",
+        "stratum": 2,
+        "cases": 66,
+        "median_cost_ratio": 1.0,
+        "improved": 28,
+        "complete": 0,
+        "overruns": 11,
+        "median_actions": 26.5
+      },
+      {
+        "profile": "audit-eager",
+        "seconds": 1.0,
+        "action_cap": 8192,
+        "strategy": "b4",
+        "stratum": 0,
+        "cases": 67,
+        "median_cost_ratio": 0.592057761732852,
+        "improved": 56,
+        "complete": 0,
+        "overruns": 0,
+        "median_actions": 8192
+      },
+      {
+        "profile": "audit-eager",
+        "seconds": 1.0,
+        "action_cap": 8192,
+        "strategy": "b4",
+        "stratum": 1,
+        "cases": 67,
+        "median_cost_ratio": 0.5604681404421327,
+        "improved": 56,
+        "complete": 0,
+        "overruns": 0,
+        "median_actions": 8192
+      },
+      {
+        "profile": "audit-eager",
+        "seconds": 1.0,
+        "action_cap": 8192,
+        "strategy": "b4",
+        "stratum": 2,
+        "cases": 66,
+        "median_cost_ratio": 0.4539477073271697,
+        "improved": 55,
+        "complete": 0,
+        "overruns": 9,
+        "median_actions": 2248.5
+      },
+      {
+        "profile": "legacy",
+        "seconds": 0.1,
+        "action_cap": 64,
+        "strategy": "b2",
+        "stratum": 0,
+        "cases": 67,
+        "median_cost_ratio": 0.7075812274368231,
+        "improved": 56,
+        "complete": 0,
+        "overruns": 0,
+        "median_actions": 64
+      },
+      {
+        "profile": "legacy",
+        "seconds": 0.1,
+        "action_cap": 64,
+        "strategy": "b2",
+        "stratum": 1,
+        "cases": 67,
+        "median_cost_ratio": 0.6345903771131339,
+        "improved": 56,
+        "complete": 0,
+        "overruns": 2,
+        "median_actions": 64
+      },
+      {
+        "profile": "legacy",
+        "seconds": 0.1,
+        "action_cap": 64,
+        "strategy": "b2",
+        "stratum": 2,
+        "cases": 66,
+        "median_cost_ratio": 1.0,
+        "improved": 31,
+        "complete": 0,
+        "overruns": 11,
+        "median_actions": 31.5
+      }
+    ],
+    "all_2600_selected_paths_replayed": true,
+    "independent_endpoint_points": 8,
+    "global_optima_claimed": false,
+    "limitations": [
+      "six template families; reused validation; no confidence interval or promotion",
+      "B4 has wider proposals and larger resources; not an uncapped oracle or a known optimum",
+      "session-cold only; measured overruns retained; verification replay excluded from solver timing"
+    ]
+  },
+  "mathematica": {
+    "cases": 200,
+    "module_checks": 400,
+    "groups": [
+      {
+        "operation": "FullSimplify",
+        "completed": 50,
+        "timeouts": 150,
+        "other_failures": 0,
+        "b2_quality_win": 1,
+        "tie": 2,
+        "b2_quality_loss": 47
+      },
+      {
+        "operation": "Simplify",
+        "completed": 142,
+        "timeouts": 58,
+        "other_failures": 0,
+        "b2_quality_win": 61,
+        "tie": 15,
+        "b2_quality_loss": 66
+      }
+    ],
+    "time_limit": 0.1,
+    "wolfram_version": "15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+    "all_returned_results_checked": true,
+    "frozen_test_opened": false,
+    "pivot_decision": "No evidence for scalar saturation; full NS-2 pivot decision remains open.",
+    "limitations": [
+      "200 reused validation inputs from six templates; no headline generalization interval",
+      "cache-cold private live kernel, not fresh-process timing",
+      "only the 0.1-second point; reference timeouts are unresolved, not B2 wins",
+      "reference allowance excludes output checking; native allowance includes endpoint checking",
+      "no equal-total-wall-time speedup claim; wider cold-cache budget grid remains pending"
+    ]
+  },
+  "verification": {
+    "module_on": {
+      "passed": 480
+    },
+    "module_off": {
+      "passed": 413,
+      "optional_skipped": 67
+    },
+    "parent_on": {
+      "passed": 726,
+      "skipped": 1,
+      "parent_snapshot": "04c1f1d"
+    },
+    "native": {
+      "assertions": 184,
+      "cases": 9,
+      "ASan_UBSan": true,
+      "TSan": true,
+      "ASan_leak_detection": false
+    }
+  },
+  "decision": {
+    "production_promoted": false,
+    "neural_benefit_established": false,
+    "frozen_test_opened": false,
+    "revised_baseline_default": false,
+    "next": [
+      "Attribute the 47 completed FullSimplify quality losses and three baseline-profile regressions to missing proposals, resources or verification fallback.",
+      "Extend the cold-cache budget grid and resolve domain implication/intermediate-guard and content-sign audit concerns.",
+      "Then implement reversible/horizon pilots and connect the conditional head to native lazy search with parity checks; run matched held-family comparisons."
+    ],
+    "remaining": [
+      "R3 reversible factory and horizon labels",
+      "conditional native inference and learned pending scheduling",
+      "cost-head/censored-time training",
+      "R4-R5 held-family evaluation and full NS-2 gates",
+      "parent search convergence",
+      "generic corpus worker/protocol consolidation"
+    ],
+    "scope": "Engineering diagnostics on spent validation; no confidence interval or headline speedup claim."
+  }
+}

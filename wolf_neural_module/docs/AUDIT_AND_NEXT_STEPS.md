@@ -40,7 +40,12 @@ The [next-round experiment plan](SIMPLIFIER_TRAINING_SPRINT.md#next-round-learn-
 now specifies R0–R5: reproduce the failure diagnostics, demonstrate fitting on
 informative decisions, test control of exploration, generate independent
 reversible families with horizon labels, and run matched three-seed comparisons.
-These are planned experiments; current results and promotion status are unchanged.
+R0 diagnostics, R1 fitting controls and R2 native scheduling are implemented;
+their training-only checks pass. Broader validation and the Mathematica pivot
+check now precede further data scaling. See the consolidated
+[decision record](../reports/latest/round2.json). No neural search advantage or
+promotion has been established; R3–R5 and the independent correctness concerns
+remain open.
 
 **Scope.** This document audits what is in `wolf_neural_module` as of 23 October 2026 against NS-2 (`NEURAL_SIMPLIFIER_PLAN_V2.md`). It also reviews the ProofGarden training-data spec (PG-1) and sets the next steps. Numbers marked *measured* come from the module's own reports or from runs made for this audit. Numbers marked *target* are proposals.
 

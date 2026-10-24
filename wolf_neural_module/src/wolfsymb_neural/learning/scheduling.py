@@ -102,5 +102,23 @@ def run(teacher_report,directory,output,*,seconds=3500):
             'legacy versus audit profiles change proposal selection; report as separate baseline revisions',
             'two-second wall safety cap can censor fixed-action observations; all overruns retained',
             'historical nine-case subset was selected on prior TRAIN outcomes, not new validation outcomes']}
-    save(output,decision)
-    return decision
+    save(directory/'report.json',decision)
+    published=summarize(directory/'report.json')
+    save(output,published)
+    return published
+
+
+def summarize(path):
+    """Publish a small decision record; detailed checked observations stay local."""
+    path = Path(path)
+    report = load_json(path)
+    groups = []
+    for profile in report['identity']['profiles']:
+        rows = [r for r in report['observations'] if r['profile'] == profile]
+        counts = {key: sum(r['stats'][key] for r in rows) for key in (
+            'actions_attempted', 'cached_noops_skipped', 'identity_results', 'distinct_children')}
+        groups.append({'profile': profile, 'observations': len(rows), **counts})
+    root = Path(__file__).resolve().parents[3]
+    return {k: v for k, v in report.items() if k != 'observations'} | {
+        'groups': groups, 'observations': len(report['observations']),
+        'local_full_report': {'path': str(path.resolve().relative_to(root)), 'sha256': sha(path)}}

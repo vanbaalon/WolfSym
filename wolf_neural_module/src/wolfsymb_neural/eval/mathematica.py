@@ -80,7 +80,9 @@ def prepare_benchmark(dataset, output, *, count=20, split="validation", budget=N
     return suite
 
 
-def summarize_benchmark(suite_path, report_path):
+def summarize_benchmark(suite_path, report_path, *, module_strategies=("b0", "b1", "b2"), baseline_strategy="b2"):
+    if not module_strategies or len(set(module_strategies)) != len(module_strategies) or baseline_strategy not in module_strategies:
+        raise ValueError("distinct module strategies including the baseline are required")
     suite, report = load_json(suite_path), load_json(report_path)
     if suite["schema"] != "mathematica-suite/1" or suite["purpose"] != "evaluation_only":
         raise ValueError("invalid evaluation suite")
@@ -96,7 +98,7 @@ def summarize_benchmark(suite_path, report_path):
     if len(tasks) != len(suite["tasks"]):
         raise ValueError("duplicate suite task")
     module_counts = {}
-    expected_modules = {(task_id, strategy) for task_id in tasks for strategy in ("b0", "b1", "b2")}
+    expected_modules = {(task_id, strategy) for task_id in tasks for strategy in module_strategies}
     for row in report["module_checks"]:
         key = (row["task_id"], row["strategy"])
         if key not in expected_modules or key in module_counts or row["equivalent"] is not True:
@@ -130,8 +132,8 @@ def summarize_benchmark(suite_path, report_path):
     summaries = []
     for (operation, limit, mode), rows in sorted(grouped.items()):
         completed = [row for row in rows if row["status"] == "ok"]
-        wins = sum(module_counts[(row["task_id"], "b2")] < row["leaf_count"] for row in completed)
-        ties = sum(module_counts[(row["task_id"], "b2")] == row["leaf_count"] for row in completed)
+        wins = sum(module_counts[(row["task_id"], baseline_strategy)] < row["leaf_count"] for row in completed)
+        ties = sum(module_counts[(row["task_id"], baseline_strategy)] == row["leaf_count"] for row in completed)
         summaries.append({"operation": operation, "time_limit": limit, "cache_mode": mode,
                           "completed": len(completed), "timeouts": sum(row["status"] == "timeout" for row in rows),
                           "other_failures": sum(row["status"] in {"error", "memory_limit"} for row in rows),
@@ -140,5 +142,6 @@ def summarize_benchmark(suite_path, report_path):
     return {"schema": "mathematica-summary/1", "purpose": "evaluation_only", "suite_id": suite["suite_id"],
             "tasks": len(tasks), "observations": len(seen), "module_checks": len(module_counts),
             "wolfram_version": report["wolfram_version"], "all_returned_results_checked": True,
+            "baseline_strategy": baseline_strategy,
             "groups": summaries, "gate_decision": "not_evaluated",
             "comparison_scope": "engineering smoke; unequal cache regimes; no speedup or generalization claim"}

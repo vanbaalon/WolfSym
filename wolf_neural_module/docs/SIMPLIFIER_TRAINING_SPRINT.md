@@ -15,12 +15,45 @@ not a background job.
 
 ### Next round: learn useful decisions and control exploration
 
-**Plan recorded 24 October 2026; implementation pending.** This section sets the
+**Plan recorded 24 October 2026; R0–R2 engineering work implemented.** This section sets the
 next experiment order and supersedes the short “Next priority” paragraph in the
 historical checkpoint below. It implements the literature review as bounded
 research experiments under NS-2 v2.1. It does not replace its promotion, scale,
 review, Mathematica or soundness gates. The milestone is a reproducible improvement
 over native B2 attributable to learned decisions at equal total wall time.
+
+The 24 October system audit changes the immediate order: measure the revised
+baseline on 200 outcome-independent validation inputs and run the scalar
+Mathematica pivot check before scaling data or training. Current evidence is
+consolidated in [the round-two decision record](../reports/latest/round2.json).
+
+R0 reproduced the informative-panel diagnosis. R1's original models failed;
+explicit expression-context × typed-operation conditioning with near-best
+credit then passed the fixed 64-panel TRAIN fitting test in all three seeds
+(95.3–100% accuracy). These diagnostic checkpoints cannot be deployed. R2 adds
+bounded pending-action scheduling inside the existing search, successful no-op
+memoization, size/recency proposals and consultation counters. Privileged path
+hints passed the action-effort check on six of nine historical TRAIN headroom
+cases. This establishes useful scheduling control, not neural benefit.
+
+The revised baseline remains an opt-in research profile, preserving historical
+B2 behavior. Actual operation caps remain hard; distinct-child limits are
+additional bounds. Unknown equality drops a candidate; false equality still
+fails verification. B4 teachers remain bounded and report incompleteness.
+The 200-case validation study found wider bounded-B4 headroom on 108 inputs;
+revised B2 versus legacy at 0.1 seconds / 64 attempts gave 0 wins, 197 ties and
+three losses. The revised profile is therefore not promoted. A cache-cold
+Wolfbook diagnostic completed 50/200 `FullSimplify` calls at 0.1 seconds: B2
+lost quality on 47, tied two and won one. The other 150 are unresolved timeouts.
+This is evidence against assuming scalar saturation, not a completed NS-2
+pivot decision: only one budget point and six reused validation template
+families were tested, with different verification allowances.
+R3 generation, horizon supervision, learned scheduler inference and R4–R5
+generalization experiments remain incomplete. Preserve exact/canonical and
+ancestry leakage checks when adding structural groups; previously trained
+authored inputs cannot become out-of-distribution evaluation data. Domain
+implication, intermediate guard retention, content-sign parity and parent-search
+convergence remain open audit items.
 
 The reference module checkpoint is `0d0a6e7`. Current evidence is
 [strong-teacher-v8](../reports/strong_teacher_checkpoint.json): 282 train / 12
@@ -57,9 +90,10 @@ configuration, hashes, checks and a short decision receipt.
 
 R0 writes the proposed `configs/round2/{fit,search,data,train,eval}.json` files,
 covering seeds, source hashes, case lists, masks, horizons, catalogue caps and
-budgets. Ticket receipts use `reports/round2_<ticket>.json`; expression-bearing
-artifacts stay under `local/round2-<version>/`. These paths are deliverables to
-implement, not claims that files or commands already exist.
+budgets. Earlier R0/R1 receipts remain immutable. New decisions use
+`reports/latest/round2.json` and an append-only `reports/history.jsonl`;
+expression-bearing observations and detailed traces stay local. Extend
+`scripts/round2_campaign.py` rather than adding a new script for each experiment.
 
 #### R0–R1: verify learnability before scaling
 
