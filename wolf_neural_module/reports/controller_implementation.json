@@ -1,0 +1,350 @@
+{
+  "schema": "controller-implementation/1",
+  "parent_build_baseline": "a7af355",
+  "module_source_commit": "d80c5e68ee0c60d025396368cc14e8b670d627c3",
+  "sources": {
+    "cpp/neural/bind.cpp": "f88e6c2fb6ae90d38727cc68d9251a334e0a8b057e80ed136c72b07f5a84c028",
+    "cpp/neural/bind.hpp": "37105501ca621065c8f21b3169597114d2f98f5bcb30ffb8f347ce93b41aa143",
+    "cpp/neural/controller.cpp": "a9072d97d268136cabc1c7ca6ce314e05d2d50572babe519cb289f3f0368cc6a",
+    "cpp/neural/controller.hpp": "87a3f8c1234d8199ed349b31c0314e386f12cc6ca125fe75c1fdf51b076a9d11",
+    "cpp/neural/kernel_bridge.hpp": "d8939b79baedada9f0892ccde93fa0e320125907ddc4934762007a1c216d7923",
+    "cpp/neural/runtime.cpp": "385b6a660f76bfbad76e3b0a088d57632d2c7b95a2edfec6d461f662de92e5ed",
+    "cpp/neural/runtime.hpp": "2763a16101f9d63cb679c8f7dd388aec36791ba392de81ca1d8b85267b06a274",
+    "src/wolfsymb_neural/learning/__init__.py": "e8c84c0b47f51c5b5bcc51564443554e318f5fd10a96896ba20c1c63fa673097",
+    "src/wolfsymb_neural/learning/arithmetic.py": "b11dea5a472adadc5c63f396187d73fcc08faf18174b89cbd537d562261a50a9",
+    "src/wolfsymb_neural/learning/checkpoint.py": "bd11446c93f821c81e3eec01fdce3f9837f547ba0561e8a26cbb884b0c92338a",
+    "src/wolfsymb_neural/learning/controller.py": "6089380931b4ff9e2f802dae4d2854f17e296d358fdd1ecd59574739bfc87d0c",
+    "src/wolfsymb_neural/learning/controller_ablations.py": "df451dc141beb8fe1e27d94ffadf51ea12f0cdf5a4cbaa3d7ad00640020a900d",
+    "src/wolfsymb_neural/learning/controller_data.py": "36cd49a1e46aacddcae88e5207a2974c2243b6fc9bb370557cd8299be0c94f50",
+    "src/wolfsymb_neural/learning/controller_training.py": "79471830085ce269fd185454a871754cbaf246d19447d45e2f2a3addfaeba179",
+    "src/wolfsymb_neural/learning/deadline.py": "7634c14a2de7ad0229d64300dd2402e3e54feb2bb43cda957a3816f9f140aa6f",
+    "src/wolfsymb_neural/learning/features.py": "e776c92c164303bcd410761d28152c4ae457d291e32f684655d378fb40d77d8e",
+    "src/wolfsymb_neural/learning/graph_teacher.py": "9bdc8ef707b7e4d74d2ccf9907c86bc5437b34176e02f598344d643fc8599542",
+    "src/wolfsymb_neural/learning/inference.py": "124253432b95c7c964474b86566ebc696a69d81a575f1ea019f9412f531815c7",
+    "src/wolfsymb_neural/learning/model.py": "92e590c017e24fe16eed079a46c4e1d8a82c79ac5d89ae5efa34b5bac5f4e584",
+    "src/wolfsymb_neural/learning/multistep.py": "9e5972167a7ea7ad270076a712c8f45e03417b7f8cb106dc030dc8abb1375605",
+    "src/wolfsymb_neural/learning/recipe_experiment.py": "b2c4b9b4beed9c56e5344a637dfc8b46c46994e101b315623e223f5906f7c686",
+    "src/wolfsymb_neural/learning/recipes.py": "eef5a2f7e5d8f4fe708198d7cc5577cf306298d36c0a29948f53abb2ffb9b164",
+    "src/wolfsymb_neural/learning/relational.py": "3c289ff273c697c65f98682bde8d8106ea8ce79ff1ca96a4f2ab509414b3fe32",
+    "src/wolfsymb_neural/learning/relational_training.py": "95de846331bbf8d72e1d82e9432f1512bb7b566296b0dcbb084c61bba11fdb82",
+    "src/wolfsymb_neural/learning/search.py": "6f4ed11f3e07c1ba3617fd48a6044bad7e900ca2c909867b38a72b6cb88d6891",
+    "src/wolfsymb_neural/learning/search_seed_teacher.py": "2cb51bf7147e6b55312d436b77212dd1371a71ad5869d5899a9184ffc03e3ee3",
+    "src/wolfsymb_neural/learning/teacher.py": "d6a922e53c06559fd4e74c8d397a3cc2ec1f196f4a4f80130dab3549edf40eb3",
+    "src/wolfsymb_neural/learning/training.py": "61bde905bee578d6d8abe373c68fe58c3f9bc8ca287ef2bfe4df9d5175ad8796",
+    "scripts/authored_checkpoint.py": "78db77640ddf4de0fe598129396fd1fc40d7305337a823705b5698270eb1d822",
+    "scripts/benchmark_checkpoint.py": "62a75e11829099b91c8025ddcbac93f26bdb51c13b89c008e690861245afd112",
+    "scripts/cache_profile.py": "1a462591bcb9aa1bc7b4b7cda3f2baa4622d213070ae08c7a763a851c848ecf4",
+    "scripts/collect_arxiv_notebooks.py": "2de893e271b13649c58be1a31c9c858c29be01642b4908fa00b04e3812188913",
+    "scripts/concept_diagnostics.py": "e75aa110c53a4c639497e1a042c3135e57e354a9dc7447216615bfd0e34bcd8f",
+    "scripts/controller_campaign.py": "a9bd0b8604774fd51a85fb8d94de0da5d4bb450687e8c86abcbf360be96e4ab5",
+    "scripts/controller_deadline_report.py": "0ec8b77796f0a13b59617be51803e14273a44d8032704d49aa22231471039c5d",
+    "scripts/controller_guarded_view.py": "3d87a121d46dc06241c95cedc9d03e04ac2192d15f3c692ba24d46b715f6e04d",
+    "scripts/controller_receipt.py": "abe0c0b74b821825da465ea3215a982c785cb2aec107e2e842e1205166a9654e",
+    "scripts/coverage_baselines.py": "26018581adb6bec6e0583d9764fa48fb10e89f1b73c08eceef0038e92c868eb0",
+    "scripts/coverage_checkpoint.py": "11af78f58e15289392a54b9e091bf3a23a9461b46cc8ccd6dbc05c08488fc1fa",
+    "scripts/diagnose_overruns.py": "9b30b31356a8adc19d4d19908cddb79d262eaa9dcb11a827c6ef8b795675a952",
+    "scripts/garden_checkpoint.py": "efda9639a1bf8e39b27e92177068710b17f1c4cd927d317bf7a07a32888872ed",
+    "scripts/goal_boundary_smoke.py": "95892b8af844edcf432bb24ea98d89294d158bfc2daa0f0f8816b47212ceb365",
+    "scripts/graph_pilot_report.py": "1184e1001d4d9c8c71cdadb811bb65dece605631a2bbe79be984f780739e6c39",
+    "scripts/make_leaf_fixtures.py": "00f4c2c7efc74b76b50161e4563688cf21c55e4d0dcdab3282914182a4943d0f",
+    "scripts/multistep_pilot_report.py": "e16e4ec61b65353b84ec31e95b46ed53b38fc2997aef50e9f6dfb9ce21e601d7",
+    "scripts/neural_campaign_receipt.py": "b793cbac4e3d3b8b198a069630c9da7db6d85dfc37b9c0b4496f85a1cedfbf1e",
+    "scripts/neural_pilot_report.py": "10a9a13997472ffe7ba530ab08fb30be5a6b7c2ce7c28e3622faece7e4f1f409",
+    "scripts/partition_checkpoint.py": "7857b2f89dba51d042373be619aa91ebc6638ac94d4a5451d0a5b1c2fb994372",
+    "scripts/rebuild_garden.py": "063dfef81e212697e0c57c650b7bccab8980e984a58b470367c7192f993b816e",
+    "scripts/roadmap_smoke.py": "0bd508497e78789bc7a0d00faa6b117814ddcc8e033c11b9e0d3396b62466a8c",
+    "scripts/search_depth_report.py": "3efd66ddff1c75516e0739c87fa6edf717f4687baf38409e33e6bc05b6336509",
+    "scripts/search_seed_pilot_report.py": "ec249acefd4be0a4bc7029d99e141ed49af591bb5792c2e8384f0511cbaf8504",
+    "scripts/smoke_report.py": "19d4f54d0442287e86628ce836d1a38a617d02bd018c48886520c423e47c76b2",
+    "scripts/stratum_smoke.py": "3360c1d44c3f70f6dbd7dd2affebf154ff23f8a1589e80b5d95241bbfe5c7f1a",
+    "scripts/verify_goal_boundary.py": "ac4b5ba284f8fb5eb42e5c850ee0c6bdf59f9d5cb64a8b9ed3232b1a8d5eb697",
+    "scripts/verify_native.py": "1a21e8be11eeb370775be64e4e36f56024d65a10e191cbafbc26ba13ad87dad1",
+    "scripts/verify_parent_integration.py": "ddb622994fba7c8c6fb923c7770f982f8cc4a71cdc3497b8b8fe9e30476cfbf1"
+  },
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "43096f8b685f7e9c1ba391c610cb58b74d4d3edb0a1a993615bd7d9d6bcbcda1",
+    "binary_sha256": "25ef44b6759d73cbe60bf736277f9c3bc8d9c67f0167a67b163d02d1bcceaf5f"
+  },
+  "capabilities": {
+    "catalogues": [
+      "v1",
+      "v2"
+    ],
+    "action_version": "rational-macros/2.1",
+    "strategies": [
+      "b0",
+      "b1",
+      "b2",
+      "b3",
+      "b4",
+      "neural"
+    ],
+    "native_inference": true,
+    "controller": "arithmetic-controller/2",
+    "controller_features": "arithmetic-relations/4",
+    "timing_version": "algebra-boundary/1"
+  },
+  "base": {
+    "dataset_id": "a1ae06ba607dadf2bb47bb62dec4bbcd4ea42e7106667612d3c54d6340886e06",
+    "admitted_frames": {
+      "train": 234,
+      "validation": 12
+    },
+    "validation_components": 3,
+    "runs": [
+      {
+        "seed": 0,
+        "checkpoint_id": "7633f0ec0d254bc13058bfb0972443aad6337bdf46666c86c57240fa14db9f6e",
+        "checkpoint_sha256": "ab712936cfc02163d18213eea38feeac3b48e975541e2e1a5bcf60c6bfa75be9",
+        "parameters": 13827,
+        "validation": {
+          "policy_ce": 1.9341903924942017,
+          "uniform_ce": 1.7579707102190412,
+          "mean_best_known_regret": 0.398069828748703,
+          "best_known_accuracy": 0.4166666666666667,
+          "benefit_mse": 0.9688147315791866
+        },
+        "beats_uniform_ce": false,
+        "numpy_mlx_native_parity": true,
+        "golden_rankings": 36,
+        "golden_panels": 36
+      },
+      {
+        "seed": 1,
+        "checkpoint_id": "20f897698d5248917d269359fcffa602762afb06a92eb6bf9c0a3f4951b7999f",
+        "checkpoint_sha256": "a29a1368ebc742b11db56989b44f25efd576e9d522974cdfd49cbcc02d416f9d",
+        "parameters": 13827,
+        "validation": {
+          "policy_ce": 1.8398942947387695,
+          "uniform_ce": 1.7579707102190412,
+          "mean_best_known_regret": 0.37801292538642883,
+          "best_known_accuracy": 0.4166666666666667,
+          "benefit_mse": 0.9622538028003743
+        },
+        "beats_uniform_ce": false,
+        "numpy_mlx_native_parity": true,
+        "golden_rankings": 36,
+        "golden_panels": 36
+      },
+      {
+        "seed": 2,
+        "checkpoint_id": "d2aee3fc4c521d314ade3c37a0427b958c09c5e8b2a3934a59ec4471d344ef0c",
+        "checkpoint_sha256": "075f69e3bc9c89a867076f3df2744639fe7c5acfafeb81742decd1cc4031db17",
+        "parameters": 13827,
+        "validation": {
+          "policy_ce": 1.8059266805648804,
+          "uniform_ce": 1.7579707102190412,
+          "mean_best_known_regret": 0.1404028683900833,
+          "best_known_accuracy": 0.5,
+          "benefit_mse": 0.9682794645812172
+        },
+        "beats_uniform_ce": false,
+        "numpy_mlx_native_parity": true,
+        "golden_rankings": 36,
+        "golden_panels": 36
+      }
+    ]
+  },
+  "expert": {
+    "dataset_id": "cfd9822bb3017f1bee19a9647fb0a77da2c5dc644eccdb4317e7eda246b3ba4e",
+    "admitted_frames": {
+      "train": 283,
+      "validation": 12
+    },
+    "validation_components": 3,
+    "runs": [
+      {
+        "seed": 0,
+        "checkpoint_id": "610b3a92f8bd38bb9fbdea03ed3c66938004acb2746d2302da44e0793d4774c9",
+        "checkpoint_sha256": "133d877c3819302e727f482090b447b84156936f5f27c78f8649dd8d520b81db",
+        "parameters": 13827,
+        "validation": {
+          "policy_ce": 1.919558048248291,
+          "uniform_ce": 1.7579707102190412,
+          "mean_best_known_regret": 0.398069828748703,
+          "best_known_accuracy": 0.4166666666666667,
+          "benefit_mse": 0.9491764390012536
+        },
+        "beats_uniform_ce": false,
+        "numpy_mlx_native_parity": true,
+        "golden_rankings": 36,
+        "golden_panels": 36
+      },
+      {
+        "seed": 1,
+        "checkpoint_id": "0eee3890e76650ee877849a5a40699183ff2ef64e4d48584da8c893666193315",
+        "checkpoint_sha256": "59a92a312a918fb982c59db2a3012a1e6660a87054f85d79853e799e8e67d806",
+        "parameters": 13827,
+        "validation": {
+          "policy_ce": 1.854513168334961,
+          "uniform_ce": 1.7579707102190412,
+          "mean_best_known_regret": 0.37850895524024963,
+          "best_known_accuracy": 0.4166666666666667,
+          "benefit_mse": 0.955686214074454
+        },
+        "beats_uniform_ce": false,
+        "numpy_mlx_native_parity": true,
+        "golden_rankings": 36,
+        "golden_panels": 36
+      },
+      {
+        "seed": 2,
+        "checkpoint_id": "2c9b1194dd75f20561ebab6a13e84df3567f1dd91132e9993c7717c08cde65b7",
+        "checkpoint_sha256": "c6449dbf01b730be3fd17c4c24d694e676510c0aa2fef003e4c468343701c91d",
+        "parameters": 13827,
+        "validation": {
+          "policy_ce": 1.7553831338882446,
+          "uniform_ce": 1.7579707102190412,
+          "mean_best_known_regret": 0.3492244482040405,
+          "best_known_accuracy": 0.4166666666666667,
+          "benefit_mse": 0.9655633579859308
+        },
+        "beats_uniform_ce": true,
+        "numpy_mlx_native_parity": true,
+        "golden_rankings": 36,
+        "golden_panels": 36
+      }
+    ]
+  },
+  "expert_validation_unchanged": true,
+  "garden_audit": {
+    "families": 455,
+    "nodes": 3867,
+    "edges": 57234,
+    "queries": 494,
+    "labels": {
+      "dataset_id": "cfd9822bb3017f1bee19a9647fb0a77da2c5dc644eccdb4317e7eda246b3ba4e",
+      "root_labels_indexed": 1770,
+      "garden": {
+        "families": 455,
+        "nodes": 3867,
+        "edges": 57234,
+        "queries": 543,
+        "labels": 3280,
+        "attempts": 337453,
+        "splits": {
+          "train": 438,
+          "validation": 17
+        },
+        "quarantined": 0,
+        "unchecked_edges": 0
+      }
+    },
+    "attempts": 337453,
+    "splits": {
+      "train": 438,
+      "validation": 17
+    },
+    "quarantined": 0,
+    "unchecked_edges": 0,
+    "schema": "garden-audit/1",
+    "passed": true,
+    "edges_replayed": 57234,
+    "template_overlap": 0,
+    "synthetic_seed_regeneration": true,
+    "trust": "exact; independent sampling; no production certificate",
+    "semantics": {
+      "schema": "semantic-pair-audit/1",
+      "dataset_id": "cfd9822bb3017f1bee19a9647fb0a77da2c5dc644eccdb4317e7eda246b3ba4e",
+      "passed": true,
+      "pairs": {
+        "equal": 132,
+        "separated": 141,
+        "masked": 22
+      },
+      "neural_equality_certificate": false
+    }
+  },
+  "verification_logs": {
+    "module_on": {
+      "sha256": "e0e9ae53a98d4f5bd5e47c6bb0e1428f11babb564d59184082fcf05f6dd24368",
+      "tail": [
+        "........................................................................ [ 65%]",
+        "........................................................................ [ 81%]",
+        "........................................................................ [ 98%]",
+        "........                                                                 [100%]",
+        "440 passed in 11.97s"
+      ]
+    },
+    "module_off": {
+      "sha256": "5ae1d74a3b4617f247148baf6f32915702641030f184a455d44af91e2cd3b77e",
+      "tail": [
+        "SKIPPED [1] wolf_neural_module/tests/test_native.py:161: optional native build",
+        "SKIPPED [1] wolf_neural_module/tests/test_search_depth.py:75: optional native runtime",
+        "SKIPPED [1] wolf_neural_module/tests/test_search_seed_teacher.py:84: optional native teacher",
+        "SKIPPED [1] wolf_neural_module/tests/test_search_seeds.py:112: native search required",
+        "395 passed, 45 skipped in 7.74s"
+      ]
+    },
+    "parent_on": {
+      "sha256": "66600111af1da85413d9075a6d5b5c5a83e4ecf2c0507ec6f909c53692e4d2c7",
+      "tail": [
+        "=========================== short test summary info ============================",
+        "FAILED build-neural-controller-src/tests/unit/test_reference_docs.py::test_reference_examples_run",
+        "FAILED build-neural-controller-src/tests/unit/test_solve.py::test_no_solution_and_positive_dimension",
+        "FAILED build-neural-controller-src/tests/unit/test_solve.py::test_ideal_dimension",
+        "3 failed, 612 passed, 1 skipped in 39.31s"
+      ]
+    },
+    "parent_off": {
+      "sha256": "47d82854adb7a1fd1c3a425141c13aa78e057bcad298cd7846cbab865b05685c",
+      "tail": [
+        "=========================== short test summary info ============================",
+        "FAILED build-neural-controller-src/tests/unit/test_reference_docs.py::test_reference_examples_run",
+        "FAILED build-neural-controller-src/tests/unit/test_solve.py::test_no_solution_and_positive_dimension",
+        "FAILED build-neural-controller-src/tests/unit/test_solve.py::test_ideal_dimension",
+        "3 failed, 612 passed, 1 skipped in 39.13s"
+      ]
+    },
+    "asan_ubsan": {
+      "sha256": "62b8257e58c947d34527f8e7aef2066332dab505cc6465474995c1fb905e204d",
+      "tail": [
+        "Randomness seeded to: 4231880918",
+        "===============================================================================",
+        "All tests passed (172 assertions in 8 test cases)",
+        ""
+      ]
+    },
+    "tsan": {
+      "sha256": "802f83b358e652737288fb346c165ce75d83b3bd075fb01d425d8025deda8a74",
+      "tail": [
+        "Randomness seeded to: 3030399192",
+        "===============================================================================",
+        "All tests passed (172 assertions in 8 test cases)",
+        ""
+      ]
+    }
+  },
+  "reports_sha256": {
+    "controller_ablations.json": "2a4be0b24d467a4ceb16992a3b537ebbe962d7894a02e57d9aca2ff2e57641e9",
+    "controller_ablations_initial.json": "36068283d49bdf90333597c2d8e94cd4d91015405fae405be5903eb20e7bc722",
+    "controller_deadlines.json": "cc7643e2e12013f2aa146dd5e6e5a86d5062b4de87cad9f06734b28c5bb62ec5",
+    "controller_expert.json": "87c66c3cfffaf982419b5874db934d523247d767eb47ec194e1c596e82b6b687",
+    "controller_geometry.json": "39c7eb09a38a96dd4235d67aba70d29be7fe417dc0c3699f1f616971a0d831d5",
+    "controller_geometry_initial.json": "70aafa0e978bcffbcf2220ab7f399bfd94185d0bb772c6e9f599514840e4c48d",
+    "controller_pilot.json": "7d09aa594d6b7394ef0782cc03e2ef2094c4654c81654c9e70b77ec7df3f1abb",
+    "controller_pilot_amortized.json": "7313e96bf996bdf12a926e556c8b9ad93e6acdb494b67d6450a3be29c43c0a3b",
+    "controller_pilot_initial.json": "cb7e9a377f401ea1a0cddfe4d834ac445d623dbbb41aa443fb7d5d6b38acbac1",
+    "controller_recipes.json": "e7a634a73d5bef745ea9cc706f4b70d097051c1cada935383d82460a140e656a",
+    "controller_recipes_initial.json": "c8215f6dd1ce7f109887aa134496eb2c21bc87370a05f2a3bd458a8da4a542a3"
+  },
+  "native_only_linkage": [
+    "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/build-neural-controller-isolated/wolf_neural_module/cpp/wolfsymb_neural_tests:",
+    "\t/opt/homebrew/opt/flint/lib/libflint.24.0.dylib (compatibility version 24.0.0, current version 24.0.0)",
+    "\t/opt/homebrew/opt/mpfr/lib/libmpfr.6.dylib (compatibility version 9.0.0, current version 9.2.0)",
+    "\t/opt/homebrew/opt/gmp/lib/libgmp.10.dylib (compatibility version 16.0.0, current version 16.0.0)",
+    "\t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2100.43.0)",
+    "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)"
+  ],
+  "production_promoted": false,
+  "neural_benefit_claimed": false,
+  "frozen_test_expression_shards_opened": false,
+  "limitations": [
+    "engineering cohort; three held ancestry components, not the Phase C scale gate",
+    "parent ON/OFF suites have the same three failures; moving parent integration remains open",
+    "timing observations are descriptive, not real-time guarantees",
+    "raw unadmitted source records unchanged; extracted notebooks and copied book expressions excluded",
+    "geometry and recipe pilots do not establish generalization or justify production promotion"
+  ]
+}

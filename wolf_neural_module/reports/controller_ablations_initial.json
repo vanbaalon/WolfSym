@@ -1,0 +1,558 @@
+{
+  "schema": "controller-ablations/2",
+  "runs": [
+    {
+      "variant": "full",
+      "seed": 0,
+      "parameters": 14851,
+      "epochs": 8,
+      "best_epoch": 5,
+      "validation": {
+        "policy_ce": 1.884978175163269,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.0779440775513649,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8642619132995606
+      },
+      "initial_validation": {
+        "policy_ce": 1.8003987073898315,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.5368862152099609,
+        "best_known_accuracy": 0.2857142857142857,
+        "benefit_mse": 0.8369711875915528
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1191668,
+      "seconds": 0.11908441700506955,
+      "checkpoint_id": "9a9f9830b1742c9f5ccbad70b11f95fb8b171dc4cf57bddfd8d286314f91d06d",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "full",
+      "seed": 1,
+      "parameters": 14851,
+      "epochs": 7,
+      "best_epoch": 4,
+      "validation": {
+        "policy_ce": 1.8795711994171143,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.108836330473423,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8334833145141601
+      },
+      "initial_validation": {
+        "policy_ce": 1.800466537475586,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.12457362562417984,
+        "best_known_accuracy": 0.42857142857142855,
+        "benefit_mse": 0.8332047462463379
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1425700,
+      "seconds": 0.10307708301115781,
+      "checkpoint_id": "a636c91e26b41a17fa4859b4272a39bd7ec7da3068acf3c74c0763a70a824750",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "full",
+      "seed": 2,
+      "parameters": 14851,
+      "epochs": 6,
+      "best_epoch": 3,
+      "validation": {
+        "policy_ce": 1.7400943040847778,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.061831872910261154,
+        "best_known_accuracy": 0.8571428571428571,
+        "benefit_mse": 0.825067138671875
+      },
+      "initial_validation": {
+        "policy_ce": 1.7419698238372803,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.13285715878009796,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8431540489196777
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1425700,
+      "seconds": 0.09086125006433576,
+      "checkpoint_id": "5e6790cab29545a5560c374047230216fde997c98dc43cae817b6dba5a28ac19",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "linear",
+      "seed": 0,
+      "parameters": 2775,
+      "epochs": 7,
+      "best_epoch": 4,
+      "validation": {
+        "policy_ce": 2.613311767578125,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.1066126823425293,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8609855651855469
+      },
+      "initial_validation": {
+        "policy_ce": 1.9182153940200806,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.0981292575597763,
+        "best_known_accuracy": 0.7142857142857143,
+        "benefit_mse": 0.7517182350158691
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1425700,
+      "seconds": 0.09313137491699308,
+      "checkpoint_id": "76f88c8d0d36fab28d1515e98c6d4a1ec51e99a2d550ad400259a19192f3eddd",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "linear",
+      "seed": 1,
+      "parameters": 2775,
+      "epochs": 4,
+      "best_epoch": 1,
+      "validation": {
+        "policy_ce": 3.1246447563171387,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.1066126823425293,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8398724555969238
+      },
+      "initial_validation": {
+        "policy_ce": 3.089099168777466,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.06254617124795914,
+        "best_known_accuracy": 0.7142857142857143,
+        "benefit_mse": 0.8023334503173828
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1425700,
+      "seconds": 0.05286216700915247,
+      "checkpoint_id": "78120ec4bdcfb9704dee22c3ddbee9fbecccbc8ff6a5a0cf8cc46705fcd6d4be",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "linear",
+      "seed": 2,
+      "parameters": 2775,
+      "epochs": 9,
+      "best_epoch": 6,
+      "validation": {
+        "policy_ce": 2.7770771980285645,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.0808820128440857,
+        "best_known_accuracy": 0.42857142857142855,
+        "benefit_mse": 0.9641140937805176
+      },
+      "initial_validation": {
+        "policy_ce": 2.8400371074676514,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.5368862152099609,
+        "best_known_accuracy": 0.2857142857142857,
+        "benefit_mse": 0.8740333557128906
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1425700,
+      "seconds": 0.1194167499197647,
+      "checkpoint_id": "92722e7e6d8b33d29be7057c3e7ec36a8f935d64f855c849382d3e72c15dcef5",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "soft_ce",
+      "seed": 0,
+      "parameters": 14851,
+      "epochs": 8,
+      "best_epoch": 5,
+      "validation": {
+        "policy_ce": 2.088151216506958,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.04478080943226814,
+        "best_known_accuracy": 0.7142857142857143,
+        "benefit_mse": 0.830993366241455
+      },
+      "initial_validation": {
+        "policy_ce": 1.8003987073898315,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.5368862152099609,
+        "best_known_accuracy": 0.2857142857142857,
+        "benefit_mse": 0.8369711875915528
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1425700,
+      "seconds": 0.11851629207376391,
+      "checkpoint_id": "d45adc178734b010aed2bd69f1a1f2c3eb931dbfb1608e20c16e944908f44314",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "soft_ce",
+      "seed": 1,
+      "parameters": 14851,
+      "epochs": 7,
+      "best_epoch": 4,
+      "validation": {
+        "policy_ce": 1.9942275285720825,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.04478080943226814,
+        "best_known_accuracy": 0.7142857142857143,
+        "benefit_mse": 0.8167006492614746
+      },
+      "initial_validation": {
+        "policy_ce": 1.800466537475586,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.12457362562417984,
+        "best_known_accuracy": 0.42857142857142855,
+        "benefit_mse": 0.8332047462463379
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1437188,
+      "seconds": 0.087923499988392,
+      "checkpoint_id": "f61d7278165b33d228385a1069cffcae96a470eac2f8867063e43e86a1f6a342",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "soft_ce",
+      "seed": 2,
+      "parameters": 14851,
+      "epochs": 5,
+      "best_epoch": 2,
+      "validation": {
+        "policy_ce": 1.8925855159759521,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.1066126823425293,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8141384124755859
+      },
+      "initial_validation": {
+        "policy_ce": 1.7419698238372803,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.13285715878009796,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8431540489196777
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1438292,
+      "seconds": 0.07026345806661993,
+      "checkpoint_id": "1012c0754c63a5dd59c50689630ecd14e21bb6b8f8d8b8d10b3ad7ecff51f9df",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "ns2_objective",
+      "seed": 0,
+      "parameters": 14851,
+      "epochs": 8,
+      "best_epoch": 5,
+      "validation": {
+        "policy_ce": 1.8641512393951416,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.0779440775513649,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8563009262084961
+      },
+      "initial_validation": {
+        "policy_ce": 1.8003987073898315,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.5368862152099609,
+        "best_known_accuracy": 0.2857142857142857,
+        "benefit_mse": 0.8369711875915528
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1438292,
+      "seconds": 0.1058157499646768,
+      "checkpoint_id": "56b791b2a466a844a4b1149db7c0c4e007ea8c7d1369d4bb0524468e1bbdd6ab",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "ns2_objective",
+      "seed": 1,
+      "parameters": 14851,
+      "epochs": 7,
+      "best_epoch": 4,
+      "validation": {
+        "policy_ce": 1.8692060708999634,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.108836330473423,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.827759838104248
+      },
+      "initial_validation": {
+        "policy_ce": 1.800466537475586,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.12457362562417984,
+        "best_known_accuracy": 0.42857142857142855,
+        "benefit_mse": 0.8332047462463379
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1438292,
+      "seconds": 0.11070279194973409,
+      "checkpoint_id": "b33176c5c332b021e10df1c50e16816feccbaab957115ec58afa63d2c48ee6d3",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "ns2_objective",
+      "seed": 2,
+      "parameters": 14851,
+      "epochs": 6,
+      "best_epoch": 3,
+      "validation": {
+        "policy_ce": 1.7341147661209106,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.061831872910261154,
+        "best_known_accuracy": 0.8571428571428571,
+        "benefit_mse": 0.8230281829833984
+      },
+      "initial_validation": {
+        "policy_ce": 1.7419698238372803,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.13285715878009796,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8431540489196777
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1438292,
+      "seconds": 0.07575429196003824,
+      "checkpoint_id": "1044c9c19c209beb3cf91161ded0382fa627e6cce68d902f960c417a7ebe3a34",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "no_semantic",
+      "seed": 0,
+      "parameters": 14851,
+      "epochs": 8,
+      "best_epoch": 5,
+      "validation": {
+        "policy_ce": 1.8849786520004272,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.0779440775513649,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8642620086669922
+      },
+      "initial_validation": {
+        "policy_ce": 1.8003987073898315,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.5368862152099609,
+        "best_known_accuracy": 0.2857142857142857,
+        "benefit_mse": 0.8369711875915528
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1438292,
+      "seconds": 0.10581579199060798,
+      "checkpoint_id": "fee3ee06855fae5ea7b411d7cf8dc430c83108205bebfa67e1e650059f8b0e02",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "no_semantic",
+      "seed": 1,
+      "parameters": 14851,
+      "epochs": 7,
+      "best_epoch": 4,
+      "validation": {
+        "policy_ce": 1.8795708417892456,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.108836330473423,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8334832191467285
+      },
+      "initial_validation": {
+        "policy_ce": 1.800466537475586,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.12457362562417984,
+        "best_known_accuracy": 0.42857142857142855,
+        "benefit_mse": 0.8332047462463379
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1438292,
+      "seconds": 0.10098704090341926,
+      "checkpoint_id": "05d90f63edebd2bfc268ed2be0f06282358e5f20b63912f990fdde9b9d1362d5",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "no_semantic",
+      "seed": 2,
+      "parameters": 14851,
+      "epochs": 6,
+      "best_epoch": 3,
+      "validation": {
+        "policy_ce": 1.7400940656661987,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.061831872910261154,
+        "best_known_accuracy": 0.8571428571428571,
+        "benefit_mse": 0.8250669479370117
+      },
+      "initial_validation": {
+        "policy_ce": 1.7419698238372803,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.13285715878009796,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8431540489196777
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1438292,
+      "seconds": 0.09257312503177673,
+      "checkpoint_id": "e31a371c8665f9713cfa0bf7fabaaa61166404310e90f3eb214d06a3085dbf91",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "no_coefficient_values",
+      "seed": 0,
+      "parameters": 14851,
+      "epochs": 8,
+      "best_epoch": 5,
+      "validation": {
+        "policy_ce": 1.8272905349731445,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.0779440775513649,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8705914497375489
+      },
+      "initial_validation": {
+        "policy_ce": 1.7992079257965088,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.5368862152099609,
+        "best_known_accuracy": 0.2857142857142857,
+        "benefit_mse": 0.8372642517089843
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1438292,
+      "seconds": 0.13298004097305238,
+      "checkpoint_id": "89be81ccd71eb4719ae7cde46e3cd12f9da2be304dd93b67a2a2cc7d124dcae6",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "no_coefficient_values",
+      "seed": 1,
+      "parameters": 14851,
+      "epochs": 8,
+      "best_epoch": 5,
+      "validation": {
+        "policy_ce": 1.8555587530136108,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.108836330473423,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8397963523864747
+      },
+      "initial_validation": {
+        "policy_ce": 1.8007346391677856,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.12457362562417984,
+        "best_known_accuracy": 0.42857142857142855,
+        "benefit_mse": 0.8344844818115235
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1438292,
+      "seconds": 0.11842954205349088,
+      "checkpoint_id": "61766f8b7c46076551e0dbbf67a1c77f4e5878499be5f0e0a56451fa2d9bca38",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "no_coefficient_values",
+      "seed": 2,
+      "parameters": 14851,
+      "epochs": 6,
+      "best_epoch": 3,
+      "validation": {
+        "policy_ce": 1.733176589012146,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.061831872910261154,
+        "best_known_accuracy": 0.8571428571428571,
+        "benefit_mse": 0.828092098236084
+      },
+      "initial_validation": {
+        "policy_ce": 1.7465747594833374,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.13285715878009796,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8430164337158204
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1438292,
+      "seconds": 0.0854194579878822,
+      "checkpoint_id": "d4de374b2fe3ff130c86dce3456ad8349108426ea5250269f182075a232d0c4a",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "no_relations",
+      "seed": 0,
+      "parameters": 14851,
+      "epochs": 5,
+      "best_epoch": 2,
+      "validation": {
+        "policy_ce": 1.852574110031128,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.5023813247680664,
+        "best_known_accuracy": 0.2857142857142857,
+        "benefit_mse": 0.8285948753356933
+      },
+      "initial_validation": {
+        "policy_ce": 1.810895323753357,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.5368862152099609,
+        "best_known_accuracy": 0.2857142857142857,
+        "benefit_mse": 0.8386998176574707
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1438292,
+      "seconds": 0.06876095803454518,
+      "checkpoint_id": "8b08ffd70597f30eb0a4aa39cccd00877cc9ff33cc683f1b2fae58fd95b924d4",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "no_relations",
+      "seed": 1,
+      "parameters": 14851,
+      "epochs": 5,
+      "best_epoch": 2,
+      "validation": {
+        "policy_ce": 1.7955173254013062,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.08016771823167801,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8250503540039062
+      },
+      "initial_validation": {
+        "policy_ce": 1.772074818611145,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.11467263847589493,
+        "best_known_accuracy": 0.5714285714285714,
+        "benefit_mse": 0.8303183555603028
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1438292,
+      "seconds": 0.07755425001960248,
+      "checkpoint_id": "26130e01d91b06f4c3b7b779c734930e8b78f602921a92863d8b870f1d1fba59",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    },
+    {
+      "variant": "no_relations",
+      "seed": 2,
+      "parameters": 14851,
+      "epochs": 5,
+      "best_epoch": 2,
+      "validation": {
+        "policy_ce": 1.7312402725219727,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.020272118970751762,
+        "best_known_accuracy": 0.7142857142857143,
+        "benefit_mse": 0.8296385765075683
+      },
+      "initial_validation": {
+        "policy_ce": 1.757394552230835,
+        "uniform_ce": 1.7338358823554596,
+        "mean_best_known_regret": 0.5339483022689819,
+        "best_known_accuracy": 0.42857142857142855,
+        "benefit_mse": 0.8545536994934082
+      },
+      "numpy_mlx_parity": true,
+      "peak_memory_bytes": 1438292,
+      "seconds": 0.0844282079488039,
+      "checkpoint_id": "19c022200c43536e9319c74729f6eb587827dadc69e76171671b94c5b0f9b8ce",
+      "dataset_id": "8abec16e86db22df7a3881396050dad9df92dd9aa28c7023f56ffb78d9eac433"
+    }
+  ],
+  "same_inputs_and_seed_schedule": true,
+  "production_promoted": false,
+  "limitations": [
+    "small validation sample; early stopping gives different realized update counts, recorded per run",
+    "linear capacity intentionally differs; this is a capacity control, not an equal-parameter claim",
+    "these are validation diagnostics, not frozen search-quality ablations"
+  ]
+}

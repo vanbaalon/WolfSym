@@ -44,6 +44,11 @@ checkpoint, not a completed Phase C scale gate or a production promotion.
   234 training and 12 validation frames across three held ancestry components.
   Complete construction guards survive cancellation and all accepted edges and
   endpoints retain their separate exact/independent/modular checks.
+  The shared store now has 3,867 states and 57,234 replayed edges across 455
+  family/query views; these views are not 455 independent construction families.
+  The audit found zero quarantines or unchecked edges. The expanded training
+  view's auxiliary pairs comprise 132 checked equal, 141 independently separated
+  and 22 masked pairs.
 - **Expert iteration:** a training-only student-failure round adds 49 frames at
   twice the teacher action allowance and depth 12. Three new models were trained
   on 283 training frames; the 12 validation frames are unchanged. Safe checkpoint
@@ -68,6 +73,16 @@ The [24-run objective/feature ablation](../reports/controller_ablations.json),
 negative findings. All three initial models fail the uniform-predictor validation
 CE gate. After expert iteration, only seed 2 narrowly beats uniform CE
 (1.7554 versus 1.7580); the other two fail. This does not meet the promotion gate.
+The final initial-model and
+[expert-retrained comparison](../reports/controller_expert.json) each yield
+**0 wins / 108 ties / 0 losses** against native B2 on the 12 held inputs,
+three seeds and 0.1/1/10-second requested allowances. Both family-clustered
+intervals are `[0, 0]`. Initial-model scoring consumes a median 1.54% of search
+time (maximum 3.30%); 96/108 learned runs consult the model. The isolated
+one-seed diagnostic yields **0 / 9 / 0**, with a descriptive p99 wall overrun
+of 4.4 ms including cold and resident observations. Ordinary native calls can
+still overrun (up to 93 ms in the initial-model pilot), so their final outputs
+are not substituted for strict deadline observations.
 Do not scale or activate hyperbolic geometry/full equality saturation on the
 strength of these results. The immediate research gate remains a reproducible
 held-family ranking gain followed by a positive equal-time search interval.
