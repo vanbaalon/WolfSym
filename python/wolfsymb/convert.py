@@ -85,6 +85,11 @@ _SAME = {
 _FUNCTION_ARGS = {"Map": [0], "ParallelMap": [0], "MapAt": [0], "Select": [1], "Fold": [0], "FoldList": [0], "Nest": [0],
                   "NestList": [0], "Array": [0], "Outer": [0], "Scan": [0], "SortBy": [1], "Composition": None,
                   "MapThread": [0], "Sort": [1], "Count": [], "MapIndexed": [0], "FixedPoint": [0]}
+# options of built-in functions that do not change an exact result (Assumptions become assuming(...))
+_OPTIONS = {"Assumptions", "GenerateConditions", "Method", "WorkingPrecision", "PrecisionGoal", "AccuracyGoal",
+            "MaxIterations", "MaxRecursion", "TimeConstraint", "ComplexityFunction", "VerifySolutions",
+            "Analytic", "PrincipalValue", "MaxSteps", "StepMonitor", "EvaluationMonitor", "Heads",
+            "ImageSize", "PlotRange", "PlotStyle", "AxesLabel", "PlotLegends", "Frame", "Background"}
 # wrappers that are the identity for a script (display, timing, messages)
 _IDENTITY = {"MatrixForm", "TableForm", "Short", "Shallow", "Quiet", "Timing", "AbsoluteTiming", "Monitor",
              "Echo", "EchoFunction", "Evaluate", "Hold", "HoldForm", "Unevaluated", "TraditionalForm",
@@ -174,6 +179,21 @@ def conv(t, ctx=None):
         return plus(args)
     if head == "Power" and args[0] == S("E"):
         return C("exp", conv(args[1]))
+    if head in _SAME or head in _SPECIAL:
+        assumptions = None
+        kept = []
+        for a in args:
+            if a.get("head") in ("Rule", "RuleDelayed") and a["args"][0].get("atom") == "sym" \
+                    and a["args"][0]["value"] in _OPTIONS:
+                if a["args"][0]["value"] == "Assumptions":
+                    assumptions = a["args"][1]
+                continue      # options for display or numerics: the scripts are exact
+            kept.append(a)
+        if head in ("Simplify", "FullSimplify", "Refine", "FunctionExpand") and len(kept) == 2:
+            assumptions, kept = kept[1], kept[:1]       # Simplify[e, assumptions]
+        if assumptions is not None:
+            return C("assuming", conv(assumptions), conv({"head": head, "args": kept}))
+        args = kept
     if head in _FUNCTION_ARGS:
         positions = _FUNCTION_ARGS[head]
         args = [function_value(a) if positions is None or k in positions else a for k, a in enumerate(args)]

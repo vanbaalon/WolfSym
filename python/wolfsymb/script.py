@@ -1378,10 +1378,30 @@ def _listable(head, vals):
         return [_listable(head, [v[j] if isinstance(v, list) else v for v in vals]) for j in range(k)]
 
 
+def _positive_names(cond):
+    """The names x with x > 0 or x >= 0 in a condition (conjunctions with && searched)."""
+    if cond.get("head") == "&&":
+        return [n for a in cond["args"] for n in _positive_names(a)]
+    if cond.get("head") in (">", ">=") and cond["args"][0].get("atom") == "sym" \
+            and cond["args"][1].get("atom") == "int" and cond["args"][1]["value"] == "0":
+        return [cond["args"][0]["value"]]
+    if cond.get("head") in ("<", "<=") and cond["args"][1].get("atom") == "sym" \
+            and cond["args"][0].get("atom") == "int" and cond["args"][0]["value"] == "0":
+        return [cond["args"][1]["value"]]
+    return []
+
+
 def _sp_assuming(it, args, env, attrs):
-    """assuming(conditions, body): the body (the conditions are for the reader; the functions that
-    need signs take them from assume(...))."""
-    return it.eval(args[-1], env)
+    """assuming(conditions, body): the body; when it ends in simplify(...) and the conditions make
+    names positive (x > 0), the result is simplified once more with those names positive (other
+    conditions are for the reader)."""
+    value = it.eval(args[-1], env)
+    names = _positive_names(args[0])
+    if names and args[-1].get("head") == "simplify" and isinstance(value, Expr):
+        plain = {api.symbol(n): api.symbol(n, positive=True) for n in names}
+        back = {v: k for k, v in plain.items()}
+        value = api.substitute(calculus.simplify_full(api.substitute(value, plain)), back)
+    return value
 
 
 def _sp_set_part(it, args, env, attrs):

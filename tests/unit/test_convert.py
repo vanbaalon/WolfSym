@@ -278,3 +278,14 @@ show(N(c, 10))
 """, out=out)
     assert it.failed == [] and it.passed == 2, out.getvalue()
     assert "im(" in out.getvalue() and "-0.49486889" in out.getvalue(), out.getvalue()
+
+
+def test_options_dropped_and_assumptions_used():
+    ws = convert_text("""a = Simplify[Sqrt[r^2] + Sqrt[s^2], r > 0 && r < 1]
+b = Simplify[Sqrt[x^2], Assumptions -> x > 0]
+c = Integrate[x, {x, 0, 1}, Assumptions -> q > 0, GenerateConditions -> False]
+""")
+    assert "assuming(q > 0, integrate[x : 0..1](x))" in ws
+    out = io.StringIO()
+    it = run_text(ws + "check(a = r + sqrt(s^2))\ncheck(b = x)\ncheck(c = 1/2)\n", out=out)
+    assert it.failed == [] and it.passed == 3, out.getvalue()

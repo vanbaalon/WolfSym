@@ -34,9 +34,7 @@ def snapshot(out: pathlib.Path) -> pathlib.Path:
     snap = out / "snap" / "wolfsymb"
     if snap.exists():
         shutil.rmtree(snap)
-    snap.mkdir(parents=True)
-    for f in (ROOT / "python" / "wolfsymb").glob("*.py"):
-        shutil.copy(f, snap)
+    shutil.copytree(ROOT / "python" / "wolfsymb", snap, ignore=shutil.ignore_patterns("__pycache__", "*.so"))
     shutil.copy(core.__file__, snap)
     return snap.parent
 
