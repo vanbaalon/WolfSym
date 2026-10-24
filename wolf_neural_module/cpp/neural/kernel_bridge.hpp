@@ -97,6 +97,14 @@ struct KernelBridge {
         if (e.kind()!=Kind::Mul) return {e};
         return args_view(e);
     }
+    static std::vector<Expression> denominator_bases(const Expression& e) {
+        std::vector<Expression> result;
+        for (const auto& factor:factors(e)) {
+            if (one(factor)) continue;
+            result.push_back(factor.kind()==Kind::Pow ? args_view(factor).front() : factor);
+        }
+        return result;
+    }
     static bool one(const Expression& e) { return is_one(e); }
     static Expression content_only(const Expression& e) {
         AlgebraTimer timing;
@@ -183,6 +191,10 @@ struct KernelBridge {
         if (a == b) return true;
         auto result = is_rational_zero(sub(a,b));
         return result && *result;
+    }
+    static std::optional<bool> equality_verdict(const Expression& a,const Expression& b) {
+        if(a==b)return true;
+        return is_rational_zero(sub(a,b));
     }
 };
 }

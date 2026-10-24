@@ -186,6 +186,16 @@ class Statistics:
     states_expanded: int = 0
     max_depth_expanded: int = 0
     max_depth_reached: int = 0
+    cached_noops_skipped: int = 0
+    identity_results: int = 0
+    distinct_children: int = 0
+    pending_queued: int = 0
+    pending_peak: int = 0
+    pending_discarded: int = 0
+    controller_calls: int = 0
+    controller_skips: int = 0
+    controller_abstentions: int = 0
+    oracle_hits: int = 0
     actions_attempted: int = 0
     states_checked: int = 0
     duplicate_states: int = 0

@@ -6,14 +6,17 @@ from ..serialization import digest_json
 
 class StateCache:
     """Run-local owning memo. Failures and budget-limit results are never cached."""
-    def __init__(self, budget, max_entries=8192):
+    def __init__(self, budget, max_entries=8192, proposal_profile='legacy'):
+        if proposal_profile not in ('legacy','audit'):raise ValueError('unknown proposal profile')
         self.budget, self.max_entries = budget, max_entries
+        self.proposal_profile=proposal_profile
+        self.recent=()
         self.snapshots, self.digests, self.operations, self.domains = {}, {}, {}, {}
         self.proposals = {}
 
     def subsets(self, node):
         if node not in self.proposals:
-            result = subset_proposals(node, self.budget.max_subsets)
+            result = subset_proposals(node, self.budget.max_subsets, syntactic=self.proposal_profile=='audit')
             if len(self.proposals) >= self.max_entries:
                 self.proposals.clear()
             self.proposals[node] = result
@@ -48,9 +51,14 @@ class StateCache:
             # Congruence: replacing every occurrence of an equal rational
             # subtree preserves the surrounding expression. Cache only a
             # successful, exactly checked transformation, never a failure.
-            if target != value and kernel.equivalent(target, value)["value"] is not True:
-                from ..errors import VerificationError
-                raise VerificationError('local transformation failed exact equality')
+            if target != value:
+                verdict=kernel.equivalent(target,value)['value']
+                if verdict is None:
+                    from ..errors import ResourceLimit
+                    raise ResourceLimit('undecided_exact_equality')
+                if verdict is not True:
+                    from ..errors import VerificationError
+                    raise VerificationError('local transformation failed exact equality')
             if len(self.operations) >= self.max_entries:
                 self.operations.clear()
             self.operations[key] = value
@@ -60,12 +68,14 @@ def domain_digest(expr, conditions=(), budget=None):
     items = {item['digest']: item for item in (*conditions, *kernel.conditions(expr, budget or Budget()))}
     return digest_json([items[key] for key in sorted(items)])
 
-def subset_proposals(node, maximum):
+def subset_proposals(node, maximum, *, syntactic=False):
     terms, groups = list(node.args), {}
     for index, term in enumerate(terms):
-        denominator = kernel.ws.factor(kernel.ws.denominator(term))
+        denominator = kernel.ws.denominator(term)
+        if not syntactic:denominator=kernel.ws.factor(denominator)
         factors = denominator.args if denominator.kind == 'mul' else [denominator]
         for factor in factors:
+            if syntactic and factor.kind=='pow':factor=factor.args[0]
             if factor != 1:
                 groups.setdefault((0, kernel.digest(factor)), []).append(index)
         for symbol in kernel.symbols(term):
@@ -94,6 +104,10 @@ def enumerate_actions(expr, *, budget=None, root_only=False, deadline=None, memo
     budget = budget or Budget()
     memo = memo or StateCache(budget)
     candidates = [node for node in reversed(memo.nodes(expr)) if node.kind in {'add', 'mul', 'pow'}]
+    if memo.proposal_profile=='audit':
+        sizes={}
+        for node in memo.nodes(expr):sizes[node]=min(1000000000,1+sum(sizes[c] for c in node.args))
+        candidates.sort(key=lambda n:(0 if n==expr else 1 if n in memo.recent else 2,-sizes[n],memo.digest(n)))
     if root_only:
         candidates = candidates[:1] if candidates and candidates[0] == expr else []
     complete = len(candidates) <= budget.max_candidates

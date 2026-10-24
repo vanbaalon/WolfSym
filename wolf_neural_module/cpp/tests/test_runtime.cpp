@@ -4,6 +4,22 @@
 #include "neural/controller.hpp"
 #include <limits>
 using namespace wolfsymb::neural;
+TEST_CASE("research pending scheduler defers siblings and respects bounds", "[neural]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"pendingX"),y=wolfsymb::symbol(c,"pendingY");
+    auto one=c->one(),two=wolfsymb::integer(c,2);
+    auto term=wolfsymb::add(x,one);
+    auto e=wolfsymb::add(wolfsymb::mul(term,wolfsymb::add(x,two)),wolfsymb::mul(term,wolfsymb::add(y,two)));
+    Limits b;b.seconds=30;b.catalogue="v2";b.max_actions=2;b.max_candidates=4;b.max_depth=4;
+    Session s;s.search_profile("audit-lazy");NativeAction first{e,e,"expand",{},Expression(),"",""};
+    auto expanded=s.apply(e,first,b);NativeAction second{expanded,expanded,"factor",{},Expression(),"",""};
+    s.clear();s.pending_oracle({first,second});auto out=s.search(e,b);
+    REQUIRE(out.trace.size()==2);REQUIRE(out.trace[0].action.operation=="expand");REQUIRE(out.trace[1].action.operation=="factor");
+    REQUIRE(out.stats.actions_attempted==2);REQUIRE(out.stats.oracle_hits>=2);REQUIRE(KernelBridge::equal(e,out.value));
+    s.pending_oracle({});s.search_profile("audit-lazy",64,2);auto bounded=s.search(e,b);
+    REQUIRE(bounded.stats.pending_peak<=2);REQUIRE(bounded.stats.pending_discarded>0);REQUIRE_FALSE(bounded.complete);
+    s.search_profile("audit-eager",0);auto zero=s.search(e,b);REQUIRE(zero.stats.actions_attempted==0);REQUIRE(zero.value==e);
+    REQUIRE_THROWS_AS(s.search_profile("invalid"),std::invalid_argument);
+}
 TEST_CASE("hard-form checks reject rational sums and obey expired deadlines", "[neural]") {
     auto c=wolfsymb::Context::default_context();
     auto x=wolfsymb::symbol(c,"formX"), y=wolfsymb::symbol(c,"formY");
