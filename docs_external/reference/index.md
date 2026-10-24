@@ -10,6 +10,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Polynomials, rational functions, linear systems and code generation](guide-polynomials.md) — Exact algebra on polynomials and rational functions with coefficients in Q(i): expansion, the canonical
 - [η-functions, zeta values and polylogarithms](guide-eta-zeta.md) — The special functions of weak-coupling Quantum Spectral Curve computations: the η-functions
 - [Indexed tensors](guide-tensors.md) — Indexed tensors with dummy indices: index spaces with a dimension and a metric, tensor heads with
+- [Trigonometric identities](guide-trigonometry.md) — Trigonometric and hyperbolic identities: expansion of sums and multiple angles, reduction of powers and
 
 ## All functions
 
@@ -86,6 +87,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`evaluate`](evaluate.md) — substitutes exact values (backend "exact", the default) and returns an expression.
 - [`evaluate_mod`](evaluate_mod.md) — the values of a rational expression at many integer points modulo a prime p < 2⁶²; `None` where a denominator vanishes.
 - [`exp`](exp.md) — the exponential function eᶻ.
+- [`exp_to_trig`](exp_to_trig.md) — exponentials with imaginary exponents combined into cos and sin.
 - [`expand`](expand.md) — distributes products and positive integer powers of sums (over Q(i)).
 - [`Expr`](Expr.md) — the class of WolfSymb expressions: immutable, hash-consed nodes of one context.
 - [`Expr.args`](Expr.args.md) — the list of direct subexpressions of `e`, in canonical order.
@@ -232,6 +234,11 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`to_sympy`](to_sympy.md) — the expression as a SymPy expression.
 - [`to_text`](to_text.md) — `e` in the FacetIR Surface projection.
 - [`together`](together.md) — the canonical rational form: one fraction, numerator and denominator coprime over Q(i).
+- [`trig_expand`](trig_expand.md) — sin, cos and tan of sums and integer multiples written through sin and cos of the atoms.
+- [`trig_identity`](trig_identity.md) — `True` when lhs = rhs follows from the exponential forms, else `None` (undecided here).
+- [`trig_reduce`](trig_reduce.md) — products and powers of sin and cos written as sums of sin and cos of multiple angles.
+- [`trig_simplify`](trig_simplify.md) — the smallest of the expression, its expansion and its reduction; 0 for an identity.
+- [`trig_to_exp`](trig_to_exp.md) — sin, cos, tan, sinh, cosh and tanh written through exp.
 - [`Unknown`](Unknown.md) — the third truth value: the kernel could not decide.
 - [`virasoro_algebra`](virasoro_algebra.md) — the Virasoro algebra [L(m), L(n)] = (m − n) L(m + n) + c/12 (m³ − m) δ_{m+n,0}.
 - [`weyl_algebra`](weyl_algebra.md) — the oscillator (Weyl) algebra with [a, ad] = 1; normal ordering puts ad before a.

@@ -156,7 +156,7 @@ def test_equivalent(scalars):
     assert equivalent(x, y) is False
     r = equivalent((x + 1) ** 2, x**2 + 1, evidence=True)
     assert r["value"] is False and r["witness"]
-    assert equivalent(sin(x) ** 2 + cos(x) ** 2, 1) is Unknown  # no trig identities in v0
+    assert equivalent(sin(x) ** 2 + cos(x) ** 2, 1) is True  # exponential form (wolfsymb.trig)
     assert equivalent(sin(x) * (sin(x) + 1), sin(x) ** 2 + sin(x)) is True
 
 
@@ -288,7 +288,7 @@ def test_equivalent_false_for_constant_differences():
     r = ws.equivalent(ws.sin(x) + 1, ws.sin(x), evidence=True)
     assert r["value"] is False and r["witness"] is not None
     assert ws.equivalent(ws.sqrt(x**2), x) is False  # proved by ball arithmetic at a negative point
-    assert ws.equivalent(ws.sin(x) ** 2 + ws.cos(x) ** 2, 1) is ws.Unknown  # no proof either way
+    assert ws.equivalent(ws.sin(x) ** 2 + ws.cos(x) ** 2, 1) is True  # trigonometric identity
 
 
 def test_equivalent_witnesses_respect_assumptions_and_characteristic():

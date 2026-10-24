@@ -1029,12 +1029,15 @@ ENTRIES = [
           details=[
               "The ladder: (1) L0 equality; (2) the canonical rational form of a − b over Q(i), when a − b is "
               "rational in its symbols; (3) the canonical rational form with non-rational atoms (calls, radicals, "
-              "symbolic powers) treated as independent indeterminates. A zero form proves equality.",
+              "symbolic powers) treated as independent indeterminates; (4) for sin, cos, tan, sinh, cosh, tanh and exp "
+              "of Q(i)-linear arguments, the exponential form: each monomial m of the arguments gets variables "
+              "exp(m/L) and exp(i m/L), and a − b becomes a rational function of them (`trig_identity`). A zero form "
+              "proves equality.",
               "`False` is returned only with a witness: an integer point where both sides are defined and either "
               "become different exact numbers or have a difference whose ball (arb) excludes zero, which is a proof "
               "(`witness` maps symbol names to integers; points come from a deterministic pseudo-random sequence).",
-              "Otherwise the answer is `Unknown` — never a guess. In particular, identities between atoms "
-              "(`sin^2 + cos^2 = 1`) give `Unknown`, never a wrong `False`.",
+              "Otherwise the answer is `Unknown` — never a guess: identities between other atoms (Γ(x + 1) = x Γ(x)) give "
+              "`Unknown`, never a wrong `False`.",
               "`trust` is `\"exact\"` for answers proved by the kernel's exact arithmetic (a separate trusted "
               "checker does not exist yet), `\"certified\"` for a `False` from a witness point checked again in the "
               "symbols' assumption domain (and by ball arithmetic when the values are not rational), and "
@@ -1053,9 +1056,11 @@ ENTRIES = [
               "Scope": ["equivalent(sin(x)*(x + 1), x*sin(x) + sin(x))", "equivalent(exp(2*x), exp(x)**2)",
                         "equivalent((x + y)**30, expand((x + y)**30))"],
               "Applications": ["# Test with `is`, because Unknown has no truth value:",
-                               "r = equivalent(sin(x)**2 + cos(x)**2, 1)\n'proved' if r is True else 'refuted' if r is False else 'undecided'"],
+                               "r = equivalent(gamma(x + 1), x*gamma(x))\n'proved' if r is True else 'refuted' if r is False else 'undecided'",
+                               "# Trigonometric identities are decided through exponential forms:",
+                               "equivalent(cos(3*x), 4*cos(x)**3 - 3*cos(x)), equivalent(tan(2*x), 2*tan(x)/(1 - tan(x)**2))"],
               "Properties and relations": ["# == is structural only:", "(x + 1)**2 == x**2 + 2*x + 1"],
-              "Possible issues": ["# raises\nbool(equivalent(sin(x)**2 + cos(x)**2, 1))",
+              "Possible issues": ["# raises\nbool(equivalent(gamma(x + 1), x*gamma(x)))",
                                   "# Principal branches matter: sqrt(x^2) is not x (refuted at a negative point):",
                                   "equivalent(sqrt(x**2), x, evidence=True)"],
           },

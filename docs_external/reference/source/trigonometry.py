@@ -1,0 +1,83 @@
+"""Reference sources: trigonometric identities (wolfsymb.trig)."""
+
+from build_reference import entry
+
+G = ["trigonometry"]
+SETUP = "x, y = symbols('x y')\n"
+
+GUIDE = dict(
+    name="trigonometry",
+    title="Trigonometric identities",
+    summary="""
+Trigonometric and hyperbolic identities: expansion of sums and multiple angles, reduction of powers and
+products to multiple angles, conversion to and from exponentials, simplification, and an exact decision
+procedure for identities through exponential forms (used by equivalent and simplify).
+""",
+    sections=[
+        ("Transformations", ["trig_expand", "trig_reduce", "trig_to_exp", "exp_to_trig", "trig_simplify"]),
+        ("Deciding identities", ["trig_identity"]),
+    ],
+    tutorial="""
+```python
+from wolfsymb import *
+x, y = symbols("x y")
+trig_expand(cos(3*x))                     # 4 * cos(x)^3 - 3 * cos(x)
+trig_reduce(sin(x)**4)                    # cos(4 * x) / 8 - cos(2 * x) / 2 + 3/8
+trig_to_exp(sin(x))                       # -1/2 * I * (exp(I * x) - exp(-I * x))
+exp_to_trig(exp(I*x))                     # cos(x) + I * sin(x)
+equivalent(tan(2*x), 2*tan(x)/(1 - tan(x)**2))   # True
+simplify(cos(x)**4 - sin(x)**4)           # cos(2 * x)
+```
+""",
+)
+
+ALG = """- **Decision procedure:** every sin, cos, tan, sinh, cosh, tanh and exp of an argument that is a Q(i)-linear
+  combination of monomials (x, x², log x, …) plus a constant is written through variables exp(m/L) and exp(i m/L) per
+  monomial m (L clears the denominators); multiples of iπ/2 take their exact values. The difference becomes a
+  rational function of the variables and the symbols; its canonical form is zero exactly when the substituted
+  expression vanishes, which proves the identity (the substitution respects every operation). A nonzero form is not
+  used as a refutation: `equivalent` refutes only with a witness point."""
+
+ENTRIES = [
+    entry("trig_expand", [("trig_expand(expr)", "sin, cos and tan of sums and integer multiples written through sin and cos of the atoms.")],
+          details=["Mathematica: `TrigExpand`.", "Addition formulas for sums, Chebyshev recurrences for integer multiples, tan = sin/cos; "
+                   "multiples of π/2 take exact values; non-integer rational multiples (x/2) stay as they are."],
+          setup=SETUP,
+          examples={"Basic examples": ["trig_expand(sin(2*x))", "trig_expand(cos(x + y))", "trig_expand(cos(3*x))"],
+                    "Scope": ["trig_expand(sin(x + pi/2))", "trig_expand(tan(x + y))"]},
+          related=["trig_reduce", "trig_simplify"], guides=G),
+    entry("trig_reduce", [("trig_reduce(expr)", "products and powers of sin and cos written as sums of sin and cos of multiple angles.")],
+          details=["Mathematica: `TrigReduce`.", "sin and cos are written through exp(±i a), the products multiplied out (exponentials "
+                   "combine), and conjugate exponentials paired back into cos and sin (`exp_to_trig`)."],
+          setup=SETUP,
+          examples={"Basic examples": ["trig_reduce(sin(x)**2)", "trig_reduce(sin(x)**4)", "trig_reduce(sin(x)*cos(y))"]},
+          related=["trig_expand", "exp_to_trig"], guides=G),
+    entry("trig_to_exp", [("trig_to_exp(expr)", "sin, cos, tan, sinh, cosh and tanh written through exp.")],
+          details=["Mathematica: `TrigToExp`.", "sin a = (e^{ia} − e^{−ia})/(2i), cos a = (e^{ia} + e^{−ia})/2, tan = sin/cos; "
+                   "sinh, cosh and tanh with real exponents."],
+          setup=SETUP,
+          examples={"Basic examples": ["trig_to_exp(sin(x))", "trig_to_exp(cosh(x))", "trig_to_exp(tan(x))"]},
+          related=["exp_to_trig", "trig_reduce"], guides=G),
+    entry("exp_to_trig", [("exp_to_trig(expr)", "exponentials with imaginary exponents combined into cos and sin.")],
+          details=["Mathematica: `ExpToTrig` (for purely imaginary exponents).",
+                   "c₊ e^{iφ} + c₋ e^{−iφ} = (c₊ + c₋) cos φ + i (c₊ − c₋) sin φ, with φ oriented so that its first monomial has a "
+                   "positive coefficient."],
+          setup=SETUP,
+          examples={"Basic examples": ["exp_to_trig(exp(I*x))", "exp_to_trig((exp(I*x) - exp(-I*x))/(2*I))",
+                                       "exp_to_trig(exp(2*I*x) + exp(-2*I*x) + 3)"],
+                    "Properties and relations": ["# Round trip:", "exp_to_trig(trig_to_exp(sin(x)*cos(x)))"]},
+          related=["trig_to_exp", "trig_reduce"], guides=G),
+    entry("trig_simplify", [("trig_simplify(expr)", "the smallest of the expression, its expansion and its reduction; 0 for an identity.")],
+          details=["Measured by leaf count. `simplify` calls it when its result contains trigonometric functions."],
+          setup=SETUP,
+          examples={"Basic examples": ["trig_simplify(cos(x)**4 - sin(x)**4)", "trig_simplify(2*sin(x)*cos(x))",
+                                       "trig_simplify(sin(x)**2 + cos(x)**2 + sin(2*x) - 2*sin(x)*cos(x))"]},
+          related=["simplify", "trig_expand", "trig_reduce"], guides=G),
+    entry("trig_identity", [("trig_identity(lhs, rhs=0)", "`True` when lhs = rhs follows from the exponential forms, else `None` (undecided here).")],
+          details=["The step `equivalent` uses for trigonometric expressions. `None` is not a refutation; `equivalent` refutes with a "
+                   "witness point."],
+          setup=SETUP,
+          examples={"Basic examples": ["trig_identity(sin(2*x), 2*sin(x)*cos(x))", "trig_identity(cosh(x)**2 - sinh(x)**2, 1)",
+                                       "trig_identity(sin(x)**2 * cos(x)**2, (1 - cos(4*x))/8)", "trig_identity(sin(x), cos(x))"]},
+          algorithms=ALG, related=["equivalent", "trig_simplify"], guides=G),
+]

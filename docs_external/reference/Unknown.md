@@ -19,14 +19,14 @@
 equivalent(sin(x)**2 + cos(x)**2, 1)
 ```
 ```text
-= Unknown
+= True
 ```
 
 ```python
 equivalent(sin(x)**2 + cos(x)**2, 1) is Unknown
 ```
 ```text
-= True
+= False
 ```
 
 ### Scope

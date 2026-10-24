@@ -1,0 +1,43 @@
+# trig_simplify
+
+> `trig_simplify(expr)`  
+> the smallest of the expression, its expansion and its reduction; 0 for an identity.
+
+*Module:* `wolfsymb`
+
+## Details
+
+- Measured by leaf count. `simplify` calls it when its result contains trigonometric functions.
+
+## Examples
+
+### Basic examples
+
+```python
+trig_simplify(cos(x)**4 - sin(x)**4)
+```
+```text
+= cos(2 * x)
+```
+
+```python
+trig_simplify(2*sin(x)*cos(x))
+```
+```text
+= sin(2 * x)
+```
+
+```python
+trig_simplify(sin(x)**2 + cos(x)**2 + sin(2*x) - 2*sin(x)*cos(x))
+```
+```text
+= 1
+```
+
+## Related functions
+
+[`simplify`](simplify.md) · [`trig_expand`](trig_expand.md) · [`trig_reduce`](trig_reduce.md)
+
+## Guides
+
+[Trigonometric identities](guide-trigonometry.md)

@@ -752,6 +752,10 @@ def _equivalent(lhs, rhs, context, method, evidence):
     # Non-rational atoms: a zero canonical form is still a proof.
     if together(d) == 0:
         return result(True, "certified", step="rational canonical form over atoms")
+    if _has_trig(d):
+        from .trig import trig_identity
+        if trig_identity(d) is True:
+            return result(True, "certified", step="exponential form of the trigonometric functions")
     w = _witness(d, lhs, rhs)
     if w is not None:  # a point in the assumption domain where ball arithmetic proves lhs != rhs
         return result(False, "certified", witness=w, step="witness in the assumption domain (ball arithmetic)")
@@ -1315,6 +1319,21 @@ def _denominator_factors(e: Expr) -> set:
     return out
 
 
+def _has_trig(e) -> bool:
+    names = ("sin", "cos", "tan", "sinh", "cosh", "tanh", "exp")
+    stack, seen = [e], set()
+    while stack:
+        x = stack.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        if x.kind == "call" and x.head.name in names:
+            return True
+        if x.kind in ("add", "mul", "pow", "call"):
+            stack.extend(x.args)
+    return False
+
+
 def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
              budget: Budget | None = None, max_states: int = 200, max_candidates: int = 64,
              patience: int = 50, report: bool = False):
@@ -1342,6 +1361,13 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
     seconds = budget.seconds if budget is not None and budget.seconds is not None else 60.0
     r = _core.simplify(e, propose, estimate, measure, float(seconds),
                        int(max_states), int(max_candidates), int(patience))
+    if measure == "leaf_count" and _has_trig(r["value"]):
+        # Trigonometric forms: expansion, reduction and the exponential zero test (wolfsymb.trig).
+        from .trig import trig_simplify
+        t = trig_simplify(r["value"])
+        if leaf_count(t) < leaf_count(r["value"]):
+            r["trace"] = list(r["trace"]) + [{"action": "trig_simplify", "result": t}]
+            r["value"] = t
     if not report:
         return r["value"]
     states = [e] + [step["result"] for step in r["trace"]]

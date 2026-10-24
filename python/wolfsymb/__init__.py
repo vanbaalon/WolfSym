@@ -35,6 +35,7 @@ from .algebra import (
 )
 from ._core import Context, Expr, FunctionHead
 from .solve import AlgebraicFunction, AlgebraicNumber, ParametricSolutions, Solutions, solve
+from .trig import exp_to_trig, trig_expand, trig_identity, trig_reduce, trig_simplify, trig_to_exp
 from .api import (
     add,
     mul,

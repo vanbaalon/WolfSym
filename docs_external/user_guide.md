@@ -42,6 +42,16 @@ limit((sin(tan(x)) - tan(sin(x)))/x**7, x, 0)  # -1/30
 limit(I/x**2, x, 0)                             # DirectedInfinity(I)
 ```
 
+## Trigonometric identities
+
+```python
+trig_expand(cos(3*x))                       # 4 * cos(x)^3 - 3 * cos(x)    (TrigExpand)
+trig_reduce(sin(x)**4)                      # cos(4 * x) / 8 - cos(2 * x) / 2 + 3/8    (TrigReduce)
+trig_to_exp(sin(x)), exp_to_trig(exp(I*x))  # TrigToExp, ExpToTrig
+equivalent(tan(2*x), 2*tan(x)/(1 - tan(x)**2))   # True: decided through exponential forms
+simplify(cos(x)**4 - sin(x)**4)             # cos(2 * x)
+```
+
 ## Linear systems
 
 ```python
