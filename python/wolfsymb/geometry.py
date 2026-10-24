@@ -76,6 +76,38 @@ def _det(m):
     return together(total)
 
 
+def _rank(T):
+    r = 0
+    while isinstance(T, list):
+        r += 1
+        T = T[0] if T else None
+    return r
+
+
+def _map_leaves(T, f):
+    return [_map_leaves(x, f) for x in T] if isinstance(T, list) else f(T)
+
+
+def _contract(T, slot, M, n):
+    """Contract index `slot` of the nested list T with the n x n matrix M."""
+    if slot == 0:
+        return [_sum_scaled([(M[i][k], T[k]) for k in range(n) if M[i][k] != 0]) for i in range(n)]
+    return [_contract(sub, slot - 1, M, n) for sub in T]
+
+
+def _sum_scaled(pairs):
+    """sum of c * T over (c, T) pairs, T nested lists or expressions of equal shape."""
+    if not pairs:
+        return number(0)
+    first = pairs[0][1]
+    if isinstance(first, list):
+        return [_sum_scaled([(c, t[i]) for c, t in pairs]) for i in range(len(first))]
+    total = number(0)
+    for c, t in pairs:
+        total = total + _as_expr(c) * _as_expr(t)
+    return total
+
+
 class Metric:
     """A metric g_ab(x) in the coordinates ``coords``; curvature tensors are computed on demand
     and cached. Components are nested lists indexed 0..n-1 in coordinate order."""
@@ -234,6 +266,49 @@ class Metric:
                     t = t - G[c][a][b] * diff(f, x[c])
             total = total + gi[a][b] * t
         return simplify_full(total)
+
+    # ------------------------------------------------------------ components
+
+    def _contract_slots(self, T, slots, M):
+        """T with each index slot in `slots` contracted with the matrix M: T'[..i..] = M[i][k] T[..k..]."""
+        rank = _rank(T)
+        slots = list(range(rank)) if slots is None else [int(k) for k in slots]
+        for k in slots:
+            if not 0 <= k < rank:
+                raise UnsupportedDomainError(f"index slot {k} out of range for a rank-{rank} array")
+            T = _contract(T, k, M, self.n)
+        return _map_leaves(T, simplify_full)
+
+    def lower_index(self, T, slots=None):
+        """T with the given index slots (0-based; all by default) lowered by g_ab."""
+        return self._contract_slots(T, slots, self.g)
+
+    def raise_index(self, T, slots=None):
+        """T with the given index slots raised by g^ab."""
+        return self._contract_slots(T, slots, self.inverse())
+
+    def mixed(self, T):
+        """T^a_b from T_ab: the first index raised."""
+        return self.raise_index(T, [0])
+
+    def change_coordinates(self, rules, new_coords):
+        """The metric in new coordinates y: rules give the old coordinates x^a as functions of y,
+        g'_mn = (dx^a/dy^m)(dx^b/dy^n) g_ab(x(y))."""
+        old = {}
+        for lhs, rhs in rules:
+            old[_as_expr(lhs)] = _as_expr(rhs)
+        missing = [c for c in self.coords if c not in old]
+        if missing:
+            raise UnsupportedDomainError(f"change_coordinates: no rule for {', '.join(map(str, missing))}")
+        y = [_as_expr(c) for c in new_coords]
+        from .api import substitute
+        J = [[diff(old[xa], ym) for ym in y] for xa in self.coords]
+        g = [[substitute(self.g[a][b], old) for b in range(self.n)] for a in range(self.n)]
+        m = len(y)
+        out = [[simplify_full(sum((J[a][i] * J[b][j] * g[a][b] for a in range(self.n) for b in range(self.n)
+                                   if g[a][b] != 0), number(0)))
+                for j in range(m)] for i in range(m)]
+        return Metric(out, y)
 
     def geodesic_equations(self, curve):
         """The geodesic equations x''^a + Gamma^a_bc x'^b x'^c for the coordinate functions

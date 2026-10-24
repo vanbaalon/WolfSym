@@ -46,7 +46,12 @@ Syntax (FacetIR Surface, amended 24 October 2026):
 - `e /. x -> 1`, `e /. list(x -> 1, A(r) -> 1 - 2 M/r)` substitute (a function rule replaces its derivatives
   too); `/.` binds tighter than `=`, `:=` and `|->`: `a := e /. x -> 1`, `check(e /. x -> 1 = 0)`.
   `e // f` applies f (loosest; `a := e // f` assigns the result).
-- `u'(x)`, `u''(x)`, `diff[x : 2](f)`, `diff[x, y](f)`; `(x, y) |-> body`; `a, b := {1, 2}`.
+- `u'(x)`, `u''(x)`, `diff[x : 2](f)`, `diff[x, y](f)`; `(x, y) |-> body`; `a, b := {1, 2}`. At a point,
+  `u'(0)` and `g''(1)` are the derivatives there: `dsolve(diff[x, x](y(x)) + y(x) = 0, y(x), y(0) = 1, y'(0) = 2)`.
+- `lieAlgebra({Lx, Ly, Lz}, (i, j) |-> bracket)` builds a Lie algebra from its brackets (indices from 0). For
+  components with a `metric`: `lower(g, T)`, `raise(g, T, 0)` (index slots from 0, all by default),
+  `mixed(g, T)`, and `changeCoordinates(g, {x -> r cos(t), y -> r sin(t)}, {r, t})` (also for expressions).
+  `solve` handles polynomial systems, including solutions with multiplicity.
 - Lists: `{1, 2, 3}` is `list(1, 2, 3)` (printed with braces); a set is `set(...)`. Names may use Greek and
   Latin letters: `θ`, `Γnew`, `é`; `π` is the constant (`2πr`), and `ℯ`, `∞`, `ⅈ`, `→`, `↦`, `≤`, `≥`, `≠` are
   read as `exp(1)`, `inf`, `I`, `->`, `|->`, `<=`, `>=`, `!=`.

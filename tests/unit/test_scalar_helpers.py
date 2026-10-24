@@ -8,6 +8,19 @@ import wolfsymb as w
 from wolfsymb import codegen
 from wolfsymb.errors import NumericalPrecisionError, UnsupportedDomainError
 
+
+def has_derivative_head(e) -> bool:
+    """True when an unevaluated derivative head (f', fderiv(...)) occurs in e (structurally, not by
+    printed text)."""
+    stack = [e]
+    while stack:
+        n = stack.pop()
+        if n.kind == "call" and n.head.orders:
+            return True
+        stack.extend(n.args)
+    return False
+
+
 r, pi, I = w.rational, w.pi, w.I
 x, y = w.symbol("x", real=True), w.symbol("y", real=True)
 n = w.symbol("n", integer=True)
@@ -83,7 +96,7 @@ def test_generated_code_and_nan_policy():
 
 
 def test_derivatives_series_and_discontinuities():
-    assert "fderiv" in w.to_text(w.diff(w.floor(x ** 2), x))          # never a zero derivative across a jump
+    assert has_derivative_head(w.diff(w.floor(x ** 2), x))          # never a zero derivative across a jump
     assert w.diff(w.max(x ** 2, x), x) == w.piecewise([(1, w.le(x ** 2, x))], default=2 * x)
     with pytest.raises(UnsupportedDomainError):
         w.series(w.floor(1 + x), x, 0, 2)

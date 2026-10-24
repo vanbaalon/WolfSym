@@ -7,6 +7,19 @@ import wolfsymb as w
 from wolfsymb import codegen
 from wolfsymb.errors import UndefinedValueError
 
+
+def has_derivative_head(e) -> bool:
+    """True when an unevaluated derivative head (f', fderiv(...)) occurs in e (structurally, not by
+    printed text)."""
+    stack = [e]
+    while stack:
+        n = stack.pop()
+        if n.kind == "call" and n.head.orders:
+            return True
+        stack.extend(n.args)
+    return False
+
+
 I, r, pi = w.I, w.rational, w.pi
 u, v = w.symbols("u v")
 x = w.symbol("x", real=True)
@@ -106,6 +119,6 @@ def test_derivatives_need_a_real_variable():
     assert w.diff(w.arg(x + I), x) == w.together(w.im(1 / (x + I)))
     assert w.diff(w.atan2(x ** 2, x), x) == x ** 2 / (x ** 4 + x ** 2)
     # a variable not known to be real: no holomorphic rule, the derivative stays unevaluated
-    assert "fderiv" in w.to_text(w.diff(w.re(u ** 2), u))
+    assert has_derivative_head(w.diff(w.re(u ** 2), u))
     with pytest.raises(Exception):
         w.evaluate(w.substitute(w.diff(w.re(u ** 2), u), {u: 1}), backend="arb")

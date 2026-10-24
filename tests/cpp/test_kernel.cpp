@@ -258,7 +258,7 @@ TEST_CASE("derivatives", "[diff]") {
     REQUIRE(diff(S("x^x"), x) == S("x^x*(log(x) + 1)"));
     REQUIRE(diff(S("log(x)"), x, 2) == S("-1/x^2"));
     Expr d = diff(S("f(x^2)"), x);
-    REQUIRE(surf(d) == "2 * x * fderiv(f, seq{1}, x^2)");
+    REQUIRE(surf(d) == "2 * x * f'(x^2)");                 // a derivative head at a point prints with a prime
     REQUIRE(diff(S("h(x, y)"), x) == S("diff[x](h(x, y))"));
     REQUIRE(to_mathematica(diff(S("h(x, y)"), x, 2)) == "Derivative[2, 0][h][x, y]");
 }

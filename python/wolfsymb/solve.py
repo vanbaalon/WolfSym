@@ -620,7 +620,29 @@ def solve(equations, unknowns):
     try:
         rur = _core.rur(polys, xs)
     except UnsupportedDomainError as e:
+        if "multiplicity" in str(e):
+            # solutions with multiplicity: the radical has the same solutions and a RUR
+            return Solutions(xs, _core.rur(_zero_dimensional_radical(polys, xs), xs))
         if "positive-dimensional" not in str(e):
             raise
         return _parametric(polys, xs, [])
     return Solutions(xs, rur)
+
+
+def _zero_dimensional_radical(polys, xs):
+    """Generators of the radical of a zero-dimensional ideal over Q (Seidenberg's lemma): the ideal plus
+    the square-free part of each variable's univariate eliminant (from an exact lex Groebner basis with
+    that variable last)."""
+    from .algebra import groebner_basis
+    from .api import diff, gcd_poly, together
+    extra = []
+    for v in xs:
+        order = [u for u in xs if u != v] + [v]
+        basis = groebner_basis(polys, order, order="lex", probabilistic=False)
+        uni = [g for g in basis if set(_core.free_symbols(g)) <= {v}]
+        if not uni:
+            raise UnsupportedDomainError("solve: the system is not zero-dimensional")
+        p = uni[0]
+        g = gcd_poly(p, diff(p, v))
+        extra.append(together(p / g) if _core.free_symbols(g) else p)
+    return list(polys) + extra

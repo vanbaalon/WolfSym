@@ -10,6 +10,19 @@ import pytest
 import wolfsymb as w
 from wolfsymb import codegen
 
+
+def has_derivative_head(e) -> bool:
+    """True when an unevaluated derivative head (f', fderiv(...)) occurs in e (structurally, not by
+    printed text)."""
+    stack = [e]
+    while stack:
+        n = stack.pop()
+        if n.kind == "call" and n.head.orders:
+            return True
+        stack.extend(n.args)
+    return False
+
+
 r, I, pi = w.rational, w.I, w.pi
 z, t, m, nu = w.symbols("z t m nu")
 x = w.symbol("x", real=True)
@@ -88,7 +101,8 @@ def test_derivatives_series_and_identities():
     s = w.series(w.erf(t), t, 0, 6)
     assert str(s) == "2 * t / sqrt(pi) - 2 * t^3 / (3 * sqrt(pi)) + t^5 / (5 * sqrt(pi)) + O(t^7)"
     assert str(w.series(w.besselJ(0, t), t, 0, 5)) == "1 - t^2 / 4 + t^4 / 64 + O(t^6)"
-    assert "fderiv" not in str(w.series(w.airyAi(1 + t), t, 0, 3))
+    s = w.series(w.airyAi(1 + t), t, 0, 3)
+    assert not any(has_derivative_head(s.coefficient(k)) for k in range(4))
 
 
 def test_round_trips_and_names():

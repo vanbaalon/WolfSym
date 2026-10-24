@@ -1208,8 +1208,28 @@ def _impose(sol: Expr, func: Expr, conditions, constants):
     eqs = [together(substitute_function(_as_zero_form(c), func, sol)) for c in conditions]
     if len(eqs) > len(used):
         raise UnsupportedDomainError("dsolve: more conditions than integration constants")
-    lin = solve_linear(eqs, used[:len(eqs)])
-    return simplify_full(substitute(sol, {c: lin[c] for c in used[:len(eqs)]}))
+    unknowns = used[:len(eqs)]
+    try:
+        lin = solve_linear(eqs, unknowns)
+        return simplify_full(substitute(sol, {c: lin[c] for c in unknowns}))
+    except UnsupportedDomainError:
+        pass
+    # constants in denominators or nonlinear (Bernoulli, separable solutions): clear denominators
+    from .api import numerator
+    nums = [numerator(together(e)) for e in eqs]
+    if len(unknowns) == 1:
+        values = [{unknowns[0]: r} for r in _solve_for(nums[0], unknowns[0])]
+    else:
+        from .solve import solve as poly_solve
+        values = poly_solve(nums, unknowns).exact()
+    outs = []
+    for v in values:
+        s = simplify_full(substitute(sol, v))
+        if all(is_zero(together(substitute_function(_as_zero_form(c), func, s))) for c in conditions) and s not in outs:
+            outs.append(s)
+    if not outs:
+        raise UnsupportedDomainError("dsolve: the conditions cannot be met by this solution")
+    return outs[0] if len(outs) == 1 else outs
 
 
 # ---------------------------------------------------------------- power series

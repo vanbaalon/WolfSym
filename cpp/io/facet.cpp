@@ -514,7 +514,10 @@ private:
         ++pos_;
         std::vector<Ref> args = args_until(")");
         if (args.size() != 1) fail("primes need a one-argument call; use diff[x](u(x, y))", head.pos);
-        if (args[0]->tag != Tag::Sym) fail("u'(x) needs a variable argument; write diff[x](u(x)) /. x -> value", head.pos);
+        if (args[0]->tag != Tag::Sym) {
+            // u'(0), u''(a + 1): the derivative evaluated at a point (Mathematica Derivative[k][u][a])
+            return compound("fderiv", {sym(head.s), compound("seq", {integer(std::to_string(order))}), args[0]});
+        }
         std::vector<Ref> d{compound(head.s, args)};
         for (int k = 0; k < order; ++k) d.push_back(args[0]);
         return compound("diff", d);
@@ -956,6 +959,11 @@ private:
                 s += (i ? sep : "") + wrap(a[i], w);
             }
             return s;
+        }
+        if (n.text == "fderiv" && a.size() == 3 && a[0]->tag == Tag::Sym && a[1]->is("seq") &&
+            a[1]->args.size() == 1 && a[1]->args[0]->tag == Tag::Int && a[2]->tag != Tag::Sym) {
+            int k = std::stoi(a[1]->args[0]->text);   // u'(0): the derivative at a point
+            if (k >= 1 && k <= 3) return a[0]->text + std::string(k, '\'') + "(" + print(a[2]) + ")";
         }
         if (n.text == "::" && a.size() == 2) {
             bool w = prec(a[0]) < 100 && a[0]->tag == Tag::Compound && !a[0]->is("::");

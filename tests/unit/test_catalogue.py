@@ -10,6 +10,19 @@ import wolfsymb as w
 from wolfsymb import codegen
 from wolfsymb.catalogue import function_catalogue
 
+
+def has_derivative_head(e) -> bool:
+    """True when an unevaluated derivative head (f', fderiv(...)) occurs in e (structurally, not by
+    printed text)."""
+    stack = [e]
+    while stack:
+        n = stack.pop()
+        if n.kind == "call" and n.head.orders:
+            return True
+        stack.extend(n.args)
+    return False
+
+
 r, I = w.rational, w.I
 CAT = function_catalogue()
 
@@ -80,7 +93,7 @@ def check_function(name, ctor, real_args, complex_args):
             text = w.to_text(w.diff(ctor(*args), var))
         except Exception:  # noqa: BLE001
             return False
-        return "head" if ("fderiv" in text or "diff[" in text) else True
+        return "head" if has_derivative_head(w.diff(ctor(*args), var)) else True
     plain = w.symbol("p")
     d_real, d_plain = closed(xs[0], xs), closed(plain, [plain] + xs[1:])
     got["diff"] = (False if d_real is False else "derivative head" if d_real == "head"
@@ -143,8 +156,8 @@ def test_order_argument_functions(name):
     assert not ok(lambda: codegen.compile([ctor(r(1, 3), xr)], [xr]))                  # never a non-integer order
     assert ok(lambda: codegen.compile([ctor(2, z)], [z], complex=True)) == ev["codegen_complex"]
     assert ok(lambda: w.series(ctor(2, r(3, 2) + t), t, 0, 2)) == ev["series"]
-    assert "fderiv" not in w.to_text(w.diff(ctor(r(1, 3), z), z))                      # closed form in z
-    assert "fderiv" in w.to_text(w.diff(ctor(z, r(3, 2)), z))                          # the order: a head
+    assert not has_derivative_head(w.diff(ctor(r(1, 3), z), z))                        # closed form in z
+    assert has_derivative_head(w.diff(ctor(z, r(3, 2)), z))                            # the order: a head
 
 
 def test_catalogue_is_json_and_covers_the_builtins():

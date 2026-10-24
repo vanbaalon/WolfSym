@@ -1771,12 +1771,15 @@ def _assign(it, name, value, env):
     return value
 
 
+_NOT_LISTABLE = {"solve", "solveFor", "dsolve", "eliminate", "groebner"}
+
+
 def _listable(head, vals):
     """A built-in applied to lists threads over them, as Mathematica's Listable functions do
     (together(list(a, b)) is list(together(a), together(b))); list functions take lists whole."""
     f = BUILTINS[head]
-    if head in LIBRARY or not any(isinstance(v, list) for v in vals):
-        return f(*vals)
+    if head in LIBRARY or head in _NOT_LISTABLE or not any(isinstance(v, list) for v in vals):
+        return f(*vals)       # systems take their lists whole: an error is not threaded into a wrong answer
     try:
         return f(*vals)
     except (TypeError, ScriptError, WolfSymbError):
@@ -2588,6 +2591,58 @@ SPECIAL["with"] = objects.sp_with
 SPECIAL["load"] = lambda it, args, env, attrs: objects.load(it, it.eval(args[0], env))
 # modules (scoping plan S4)
 SPECIAL["dynamicBlock"] = _sp_dynamic_block
+
+
+def _sp_fderiv(it, args, env, attrs):
+    """fderiv(u, seq(k1, ...), a1, ...): the derivative of the function u at a point (u'(0))."""
+    f, orders, points = args[0], args[1], args[2:]
+    if f.get("atom") != "sym" or orders.get("head") not in ("seq", "list"):
+        raise ScriptError("fderiv(u, seq(orders), points)")
+    ks = [_int(it.eval(o, env)) for o in orders["args"]]
+    if len(ks) != len(points):
+        raise ScriptError("fderiv: one order per argument")
+    vals = [_num(it.eval(a, env)) for a in points]
+    ts = [api.symbol(f"wsD{k}") for k in range(len(vals))]
+    target = it.lookup(f["value"], env)
+    u = target if isinstance(target, UserFunction) or callable(target) and not isinstance(target, Expr) else None
+    e = it.apply(u, ts, f["value"]) if u is not None else api.function(f["value"], len(ts))(*ts)
+    for t, k in zip(ts, ks):
+        if k:
+            e = api.diff(e, t, k)
+    return api.substitute(e, dict(zip(ts, vals)))
+
+
+SPECIAL["fderiv"] = _sp_fderiv
+
+
+def _sp_lie_algebra(it, args, env, attrs):
+    """lieAlgebra(list(gens...), f): the universal enveloping algebra (PBW order) of the Lie algebra
+    with brackets [g_i, g_j] = f(i, j), indices from 0 (pairs i < j are asked; the rest follows by
+    antisymmetry). While f runs the generator names are plain symbols. The names become bound to
+    the generators, as with algebra(...)."""
+    from .algebra import lie_algebra
+    if len(args) != 2 or args[0].get("head") != "list" or not all(g.get("atom") == "sym" for g in args[0]["args"]):
+        raise ScriptError("lieAlgebra(list(generators), (i, j) |-> bracket)")
+    names = [g["value"] for g in args[0]["args"]]
+    plain = Scope(env, {n: api.symbol(n) for n in names})
+    f = it.eval(args[1], plain)
+    brackets = {}
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            v = _num(it.apply(f, [api.number(i), api.number(j)], "lieAlgebra"))
+            if not isinstance(v, Expr):
+                raise ScriptError(f"lieAlgebra: the bracket of {names[i]} and {names[j]} must be an expression")
+            if v != 0:
+                brackets[(names[i], names[j])] = v
+    alg = lie_algebra(names, brackets)
+    for n in names:
+        it.generators.add(n)
+        it.env[n] = alg.gen(n)
+    it.generation += 1
+    return alg
+
+
+SPECIAL["lieAlgebra"] = _sp_lie_algebra
 SPECIAL["module"] = modules.sp_module
 SPECIAL["import"] = modules.sp_import
 SPECIAL["export"] = modules.sp_export
@@ -2946,6 +3001,18 @@ def _metric(g, coords):
     return geometry.Metric(g, coords)
 
 
+def _change_coordinates(obj, rules, new=None):
+    """changeCoordinates(g, {x -> r cos(t), y -> r sin(t)}, {r, t}): a metric in new coordinates;
+    for an expression, the substitution (simplified)."""
+    rs = [rules] if isinstance(rules, Rule) else list(_seq(rules))
+    pairs = [(r[0], r[1]) for r in rs]
+    if isinstance(obj, geometry.Metric):
+        if new is None:
+            raise ScriptError("changeCoordinates(g, rules, newCoordinates)")
+        return obj.change_coordinates(pairs, _seq(new))
+    return _deep(lambda e: simplify_full(api.substitute(_num(e), dict(pairs))), obj)
+
+
 def _taylor_coefficient(e, x, a, n):
     return api.series(_num(e), x, _num(a), _int(n)).coefficient(_int(n))
 
@@ -3002,6 +3069,10 @@ BUILTINS = {
     "kretschmann": lambda g: g.kretschmann(), "laplacian": lambda g, f: g.laplacian(f),
     "sqrtDet": lambda g: g.sqrt_det(), "geodesics": lambda g, curve: g.geodesic_equations(curve),
     "components": lambda g: g.g,
+    "lower": lambda g, T, *slots: g.lower_index(T, [_int(k) for k in slots] or None),
+    "raise": lambda g, T, *slots: g.raise_index(T, [_int(k) for k in slots] or None),
+    "mixed": lambda g, T: g.mixed(T),
+    "changeCoordinates": lambda obj, rules, new=None: _change_coordinates(obj, rules, new),
     # noncommutative algebra
     "comm": _comm, "anticomm": _anticomm, "op": _op,
     "apply": lambda A, f: A(f) if not isinstance(A, UserFunction) else _CURRENT.apply(A, [f]),
