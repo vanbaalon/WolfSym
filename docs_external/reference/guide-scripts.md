@@ -55,3 +55,13 @@ Syntax (FacetIR Surface, amended 24 October 2026):
   ✓~ when only the simplify search found the zero. `wolfsymb run --md` writes a document, `--trace` timings.
 - Identifiers have no underscores (FacetIR subscripts): built-ins are camel case (`eulerLagrange`, `ricciScalar`).
   Shadowing a built-in, a constant or a generator prints a warning. Decimal numbers are rejected (exactness).
+- Definitions by cases: `f(0) := 1`, `f(n) := n f(n - 1)` (literal clauses first, results memoised);
+  `f(x) := ...` and `f(x, y) := ...` coexist; guards `cond(f(x), x > 0) := ...`; patterns
+  `f(?u + ?v I) := ...`, `g(?i, ?i, n) := ...` (a repeated variable means equal arguments, a plain name is a
+  literal symbol there) and sequences `h(?x...) := total(list(x))`. A call no clause matches stays unevaluated.
+- Blocks and state: `block(local(t := 0), do[k : 1..n](t := t + k), t)`, `while(c, body)`,
+  `setPart(m, i, j, v)` (Mathematica's `m[[i, j]] = v`), `clear(x)`, `previousResult` (Mathematica's `%`).
+
+From Mathematica: `wolfsymb convert notebook.nb` (or `.m`, `.wl`) writes the script, reading the notebook as a
+file without evaluating it; untranslated statements (graphics, numerics, external packages) are kept as
+comments. `wolfsymb run --keep-going` continues past failing statements.

@@ -158,6 +158,14 @@ examples (Einstein's equations, Schwarzschild, Reissner-Nordström, Friedmann, g
 precession, hydrogen from the Schrödinger equation and from so(4), the harmonic oscillator, angular momentum,
 Maxwell's equations) are in `examples/physics`; see the reference guide `guide-scripts.md`.
 
+Mathematica code converts to scripts: `wolfsymb convert notebook.nb > notebook.ws` (or a `.m`/`.wl` file of
+InputForm code). Notebooks are read as files, without Mathematica and without evaluating anything. Definitions
+with patterns (`f[x_?EvenQ]`, `f[x__]`, `f[i_, i_, n]`), rules, `Module`/`Block`/`With`, loops, part
+assignment and the common list functions convert. Decimals become exact fractions. Graphics, numerics
+(`NDSolve`, `NIntegrate`) and external packages are left as `# not converted (...)` or `# needs the package
+...` comments. `wolfsymb run --keep-going` runs a converted script past failing statements, and
+`tools/notebook_census.py NBDIR OUTDIR` converts and runs a directory of notebooks and ranks what stops them.
+
 ## η-functions (weak-coupling QSC)
 
 ```python
