@@ -2100,13 +2100,48 @@ def _subsets(xs, n=None):
     return [list(c) for k in ks for c in combinations(xs, k)]
 
 
-def _permutations(xs):
-    from itertools import permutations
-    out = []
-    for p in permutations(_seq(xs)):
-        lp = list(p)
-        if not any(_same(lp, q) for q in out):
-            out.append(lp)
+def _key(v):
+    """A hashable key with _same's equality: expressions are interned (equal ones are the same
+    node), lists compare elementwise; anything else falls back to its identity."""
+    if isinstance(v, bool):
+        return ("b", v)
+    if isinstance(v, int):
+        return api.number(v)
+    if isinstance(v, Expr):
+        return v
+    if isinstance(v, list):
+        return ("l", tuple(_key(x) for x in v))
+    if isinstance(v, str):
+        return ("s", v)
+    if isinstance(v, Rule):
+        return ("r", _key(v[0]), _key(v[1]))
+    return ("id", id(v))
+
+
+def _permutations(xs, n=None):
+    """Distinct permutations, in Mathematica's order (permutations of positions in lexicographic
+    order, repeats dropped): repeated values are skipped at each level, so a multiset's
+    permutations are generated once each instead of all n! orderings."""
+    items = list(_seq(xs))
+    keys = [_key(x) for x in items]
+    k = len(items) if n is None else _int(n[0] if isinstance(n, list) else n)
+    out, used, cur = [], [False] * len(items), []
+
+    def go():
+        if len(cur) == k:
+            out.append([items[j] for j in cur])
+            return
+        tried = set()
+        for j in range(len(items)):
+            if used[j] or keys[j] in tried:
+                continue
+            tried.add(keys[j])
+            used[j] = True
+            cur.append(j)
+            go()
+            cur.pop()
+            used[j] = False
+    go()
     return out
 
 
@@ -2120,13 +2155,15 @@ def _same(a, b):
 
 
 def _member(xs, x):
-    return any(_same(y, x) for y in _seq(xs))
+    return _key(x) in {_key(y) for y in _seq(xs)}
 
 
 def _dedup(xs):
-    out = []
+    out, seen = [], set()
     for x in _seq(xs):
-        if not any(_same(x, y) for y in out):
+        k = _key(x)
+        if k not in seen:
+            seen.add(k)
             out.append(x)
     return out
 
@@ -2136,11 +2173,13 @@ def _union(*ls):
 
 
 def _complement(a, *others):
-    return _sort(_dedup([x for x in _seq(a) if not any(_member(o, x) for o in others)]))
+    drop = {_key(y) for o in others for y in _seq(o)}
+    return _sort(_dedup([x for x in _seq(a) if _key(x) not in drop]))
 
 
 def _intersection(a, *others):
-    return _sort(_dedup([x for x in _seq(a) if all(_member(o, x) for o in others)]))
+    sets = [{_key(y) for y in _seq(o)} for o in others]
+    return _sort(_dedup([x for x in _seq(a) if all(_key(x) in s for s in sets)]))
 
 
 def _tuples(xs, n=None):
@@ -2151,7 +2190,8 @@ def _tuples(xs, n=None):
 
 
 def _position(xs, x):
-    return [[api.number(k + 1)] for k, y in enumerate(_seq(xs)) if _same(y, x)]
+    kx = _key(x)
+    return [[api.number(k + 1)] for k, y in enumerate(_seq(xs)) if _key(y) == kx]
 
 
 def _dimensions(v):
@@ -2492,7 +2532,7 @@ LIBRARY = {
     "take": lambda v, n: _seq(v)[:_int(n)] if _int(n) >= 0 else _seq(v)[_int(n):],
     "drop": lambda v, n: _seq(v)[_int(n):] if _int(n) >= 0 else _seq(v)[:_int(n)],
     "rest": lambda v: _seq(v)[1:], "most": lambda v: _seq(v)[:-1],
-    "count": lambda v, x: api.number(sum(1 for y in _seq(v) if _same(y, x))),
+    "count": lambda v, x: api.number(sum(1 for y in _seq(v) if _key(y) == _key(x))),
     "memberQ": _member, "freeQ": lambda e, x: x not in api.free_symbols(_num(e)) if isinstance(e, Expr) else not _member(e, x),
     "deleteDuplicates": _dedup, "union": _union, "complement": _complement, "intersection": _intersection,
     "subsets": _subsets, "permutations": _permutations, "tuples": _tuples, "position": _position,

@@ -2,6 +2,7 @@
 // Each traversal is memoised per node, so shared subexpressions are visited once.
 #pragma once
 
+#include <functional>
 #include <vector>
 
 #include "expr/expr.hpp"
@@ -13,6 +14,8 @@ std::vector<Expr> free_symbols(const Expr& e);
 bool depends_on(const Expr& e, const Expr& sym);
 bool has_kind(const Expr& e, Kind k);
 
+// Bottom-up memoised map over the DAG: f(original node, its mapped children) -> new node.
+Expr map_bottom_up(const Expr& root, const std::function<Expr(const Expr&, std::vector<Expr>&)>& f);
 // Simultaneous, symbols-only substitution (catalogue 010).
 Expr substitute(const Expr& e, const ExprMap<Expr>& mapping);
 // Structural subtree replacement, no pattern semantics (catalogue 011).

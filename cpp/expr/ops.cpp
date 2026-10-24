@@ -42,7 +42,7 @@ std::vector<Expr> postorder(const Expr& root) {
 }
 
 // Bottom-up memoised map: f(node, new_children) -> new node.
-static Expr map_bottom_up(const Expr& root, const std::function<Expr(const Expr&, std::vector<Expr>&)>& f) {
+Expr map_bottom_up(const Expr& root, const std::function<Expr(const Expr&, std::vector<Expr>&)>& f) {
     ExprMap<Expr> memo;
     for (const Expr& n : postorder(root)) {
         check_deadline();

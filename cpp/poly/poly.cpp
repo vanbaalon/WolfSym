@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <map>
+#include <numeric>
 #include <unordered_map>
 
 #include <flint/fmpq_mpoly.h>
@@ -39,12 +40,62 @@ Canonical canonical_rf(const Expr& e) {
 
 // ---------------------------------------------------------------- public API
 
-Expr together(const Expr& e) {
-    if (e.kind() == Kind::Number || e.kind() == Kind::Symbol || e.kind() == Kind::Constant) return e;
+namespace {
+
+Expr together_core(const Expr& e) {
     Canonical c = canonical_rf(e);
     Expr num = c.space->to_expr(c.rf.n);
     if (c.rf.d.is_one()) return num;
     return mul(num, pow(c.space->to_expr(c.rf.d), e.ctx()->minus_one()));
+}
+
+// Symbols occurring with rational non-integer exponents, with the lcm of the denominators.
+ExprMap<long> symbol_radicals(const Expr& e) {
+    ExprMap<long> out;
+    for (const Expr& n : postorder(e)) {
+        if (n.kind() != Kind::Pow) continue;
+        auto& p = as<PowNode>(n);
+        if (p.base.kind() != Kind::Symbol || !is_number(p.exp)) continue;
+        const Num& r = num_of(p.exp);
+        if (!r.is_real() || r.is_integer()) continue;
+        long q = fmpz_get_si(fmpq_denref(r.re()));
+        auto it = out.find(p.base);
+        out[p.base] = it == out.end() ? q : std::lcm(it->second, q);
+    }
+    return out;
+}
+
+}  // namespace
+
+// Radicals of symbols (x^(1/2), x^(7/2), ...) are computed with through the exact lift x = u^q,
+// x^(p/q) = u^p for u = x^(1/q) (u^k = exp(k/q log x) = x^(k/q) on the principal branch, the rule
+// L0 already uses): the rational-function kernel then knows (x^(1/2))^2 = x, which makes the result
+// canonical and keeps gcds in fewer generators of lower degree.
+Expr together(const Expr& e) {
+    if (e.kind() == Kind::Number || e.kind() == Kind::Symbol || e.kind() == Kind::Constant) return e;
+    ExprMap<long> rad = symbol_radicals(e);
+    if (rad.empty()) return together_core(e);
+    Context* ctx = e.ctx();
+    ExprMap<Expr> root, down;
+    for (auto& [s, q] : rad) {
+        Expr u = symbol(ctx, "wsRoot" + as<SymbolNode>(s).name + "Q" + std::to_string(q));
+        root.emplace(s, u);
+        down.emplace(u, pow(s, number(ctx, Num(1, (unsigned long)q))));
+    }
+    Expr lifted = map_bottom_up(e, [&](const Expr& n, std::vector<Expr>& kids) -> Expr {
+        if (n.kind() == Kind::Symbol) {
+            auto it = root.find(n);
+            return it == root.end() ? n : pow(it->second, number(ctx, Num(rad.at(n), 1)));
+        }
+        if (n.kind() == Kind::Pow) {
+            auto& p = as<PowNode>(n);
+            auto it = root.find(p.base);
+            if (it != root.end() && is_number(p.exp) && num_of(p.exp).is_real())
+                return pow(it->second, number(ctx, num_of(p.exp) * Num(rad.at(p.base), 1)));
+        }
+        return kids.empty() ? n : rebuild(n, kids);
+    });
+    return substitute(together_core(lifted), down);
 }
 
 Expr cancel(const Expr& e) { return together(e); }
