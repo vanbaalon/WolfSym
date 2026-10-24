@@ -1,0 +1,26 @@
+{
+  "schema": "performance-round11/1",
+  "dataset": "local/round7-data-controls-v1/views/failure",
+  "policy_models": "local/round7-data-controls-v1/failure/models/fit",
+  "horizons": [1, 2, 3, 4, 5, 6, 7, 8],
+  "architecture": "joint-witness-scheduler/1",
+  "training": {
+    "seeds": [0, 1, 2], "epochs": 20, "batch_size": 256,
+    "learning_rate": 0.0003, "weight_decay": 0.01,
+    "early_stopping_patience": 3, "selection": "ancestry-balanced joint MSE"
+  },
+  "score": {
+    "work_penalty": 0.01, "cost_weight": 0.1,
+    "terminal_ratio_clip": [0, 16], "steps_clip": [1, "H"],
+    "quantization": 0.000001, "refresh": "at_proposal_only"
+  },
+  "evaluation": {
+    "arms": ["reference", "matched_legacy", "decomposed"],
+    "budgets": [0.1, 1], "blocks": 1, "order_seed": 0,
+    "profile": "audit-lazy", "reserve_every": 4,
+    "reuse_admission": true, "checkpoint_loading": "separate resident prewarm",
+    "cohort": "same 100 repeatedly inspected development roots; not confirmation"
+  },
+  "policy_updates": false, "frozen_test_access": false,
+  "production_promoted": false, "public_default_changed": false
+}
