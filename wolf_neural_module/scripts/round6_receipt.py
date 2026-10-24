@@ -17,6 +17,123 @@ def reference(path):
     return {'path': str(path.relative_to(MODULE)), 'sha256': sha(path)}
 
 
+def round8():
+    """Freeze the source-yield/data-only experiment without implying a C++ rebuild."""
+    import re
+    import numpy as np
+    from wolfsymb_neural.learning import controller_data as D
+    from wolfsymb_neural.learning.checkpoint import read_tensors
+    from wolfsymb_neural.learning.data_yield import panel_metrics
+    destination=MODULE/'reports/round8_performance.json'
+    if destination.exists():raise FileExistsError('round-eight receipt already frozen')
+    config=load_json(MODULE/'configs/performance_round8.json')
+    if kernel.provenance()['binary_sha256']!=config['runtime']['binary_sha256']:raise ValueError('round-eight binary differs')
+    staging=LOCAL/'round8-owned-staging-v1';teacher=LOCAL/'round8-owned-teachers-v1'
+    graph=LOCAL/'round8-owned-graph-v1';capture=LOCAL/'round8-trace-pilot-v1'
+    fits=LOCAL/'round8-data-controls-v1';timed=LOCAL/'round8-data-comparison-v1'
+    screened=load_json(staging/'report.json');yielded=load_json(LOCAL/'round8-yield-v1.json')
+    audited=load_json(LOCAL/'round8-audit-v1.json');traced=load_json(capture/'report.json')
+    trained=load_json(fits/'report.json');compared=load_json(timed/'report.json')
+    if any(r['status']!='complete' for r in (screened,audited,traced,trained,compared)):raise ValueError('incomplete experiment')
+    _,base=D.load(LOCAL/'round7-data-controls-v1/views/failure');_,expanded=D.load(graph)
+    if len({r['id'] for r in expanded['cases']})!=len(expanded['cases']):raise ValueError('duplicated training rows')
+    held=lambda m:[r for r in m['cases'] if r['split']=='validation']
+    # Reference paths can become absolute in derived views; compare every held
+    # row after resolving its existing tensor location, not just root IDs.
+    def held_key(row,directory):
+        return {**row,'artifact_directory':str(Path(row.get('artifact_directory',directory)).resolve())}
+    if [held_key(r,graph) for r in held(expanded)]!=[held_key(r,LOCAL/'round7-data-controls-v1/views/failure') for r in held(base)]:
+        raise ValueError('held development rows changed')
+    source_archives=[]
+    def archive(path,key):
+        if sha(path)!=key:raise ValueError('source archive corrupted')
+        source_archives.append(reference(path))
+    identity=load_json(staging/'identity.json')
+    for name,key in identity['sources'].items():archive(staging/'sources'/name,key)
+    for key in traced['identity']['sources'].values():archive(capture/'sources'/(key+'.py'),key)
+    for directory in (teacher,graph):
+        key=load_json(directory/'identity.json')['source_sha256'];archive(directory/'sources'/(key+'.py'),key)
+    key=load_json(fits/'views/identity.json')['source_sha256'];archive(fits/'views/sources'/(key+'.py'),key)
+    for directory,report in ((capture,traced),(timed,compared)):
+        for observation in report['observations']:
+            if sha(directory/observation['artifact'])!=observation['sha256'] or not observation['path_replayed']:
+                raise ValueError('replayed observation changed')
+    parity=[];rngs=defaultdict(set);control_equal=True
+    for name,arm in trained['arms'].items():
+        for run in arm['runs']:
+            if run['steps']!=288 or not run['numpy_mlx_parity']:raise ValueError('training step/parity gate')
+            for key in ('training_report','export'):
+                if sha(fits/name/run[key]['path'])!=run[key]['sha256']:raise ValueError('fit artifact changed')
+            p,m=M.load(fits/name/'models/fit'/f'seed-{run["seed"]}'/'best')
+            _,final=M.load(fits/name/'fits/fit'/f'seed-{run["seed"]}')
+            rngs[run['seed']].add(digest_json(final['training']['rng']))
+            x=np.random.default_rng(0).normal(size=(64,m['dimension'])).astype(np.float32)
+            args=[m['width'],p['input.w'].ravel().tolist(),p['input.b'].tolist(),p.get('output.w',np.array([])).ravel().tolist(),p.get('output.b',np.array([])).tolist()]
+            native=np.asarray(kernel.ws._core.neural.controller_predict_typed(*args,m['dimension'],
+                *[p.get('policy.'+n,np.array([])).ravel().tolist() for n in ('op','inner','coeff')],x.tolist()),np.float32)
+            expected=M.forward(p,x);np.testing.assert_allclose(native,expected,atol=1e-5,rtol=1e-4)
+            rankings=lambda values:np.argsort(-np.rint(values[:,0]/m['quantization']),kind='stable')
+            np.testing.assert_array_equal(rankings(native),rankings(expected))
+            parity.append({'arm':name,'seed':run['seed'],'max_abs':float(np.max(np.abs(native-expected))),
+                           'quantized_probe_rankings_equal':True})
+            if name=='control':
+                _,old=M.load(LOCAL/'round7-data-controls-v1/failure/models/fit'/f'seed-{run["seed"]}'/'best')
+                control_equal &= old['weights']['sha256']==m['weights']['sha256']
+    if not control_equal or any(len(s)!=1 for s in rngs.values()):raise ValueError('matched control/sampler gate')
+    new=[r for r in expanded['cases'] if r['id'] not in {b['id'] for b in base['cases']} and 'tensors' in r]
+    informative=sum(panel_metrics(read_tensors(Path(r.get('artifact_directory',graph))/'cases'/(r['id']+'.safetensors'),r['tensors']['shapes']))['informative_panels'] for r in new)
+    tests={}
+    for mode,file in [('on','round8-tests-on-final-v1.log'),('off','round8-tests-off-v1.log')]:
+        path=LOCAL/file;log=path.read_text();match=re.search(r'(\d+) passed(?:, (\d+) skipped)? in ',log)
+        if not match or 'FAILED ' in log:raise ValueError('module test log incomplete/failed')
+        tests[mode]={'passed':int(match[1]),'skipped':int(match[2] or 0),'log':reference(path)}
+    summaries={name:{t:{k:v for k,v in values.items() if k!='pairs'} for t,values in arms.items()}
+               for name,arms in compared['comparisons'].items()}
+    artifacts=[MODULE/'configs/performance_round8.json',staging/'report.json',staging/'identity.json',
+        teacher/'dataset.json',teacher/'inputs.json',graph/'dataset.json',LOCAL/'round8-yield-v1.json',
+        LOCAL/'round8-audit-v1.json',capture/'report.json',fits/'report.json',fits/'views/report.json',timed/'report.json']
+    result={'schema':'neural-round8/1','configuration':reference(artifacts[0]),'kernel':kernel.provenance(),
+        'created_utc':datetime.now(timezone.utc).isoformat(),'artifacts':[reference(p) for p in artifacts],
+        'source_archives':source_archives,'screening':{k:screened[k] for k in ('completed','selection','by_split')},
+        'teacher_yield':{'total':yielded['total'],'by_recipe':yielded['by_recipe']},
+        'graphs':{'regenerated_families':audited['regenerated_families'],'replayed_edges':audited['replayed_edges'],
+                  'derived_panels':expanded['derived_train_decisions'],'all_new_informative_panels':informative,
+                  'available_train_panels':sum(r['split']=='train' and 'tensors' in r for r in expanded['cases']),
+                  'validation_unchanged':True,'independent_ancestry_added':0},
+        'capture':{'requests':len(traced['observations']),'roots':traced['root_count'],'components':traced['components'],
+                   'repeated_callback_check_seconds':traced['callback_check_seconds'],
+                   'truncated_requests':sum((r['trace_omitted'] or 0)>0 for r in traced['observations']),
+                   'reuse_admission':traced['identity']['reuse_admission']},
+        'training':{'seeds':[0,1,2],'steps_per_fit':288,'panels_per_arm':trained['views']['training_panels'],
+                    'replaced_panels':trained['views']['replaced_panels'],'root_cases':trained['views']['root_cases'],
+                    'components':trained['views']['components'],'same_sampler_rng':True,'control_weights_equal_round7':True,
+                    'replacement_scope':'registered mechanisms within same ancestry; original student same-root mode retained',
+                    'objective_regret_by_seed':{name:[r['final_validation']['objective_mean_best_known_regret'] for r in arm['runs']] for name,arm in trained['arms'].items()}},
+        'model_parity':parity,'comparisons':summaries,'paths_replayed':compared['paths_replayed'],
+        'timing_blocks':compared['timing_blocks'],'reused_development_components':compared['independent_held_components'],
+        'maximum_observed_overrun_seconds':max(r['overrun'] for r in compared['observations']),
+        'module_tests':tests,'native_cpp_changed':False,'native_builds_or_sanitizers_rerun':False,
+        'qualification_scope':'Python/data changes on the previously qualified fixed-parent round-seven package; no moving-parent or fresh-wheel qualification',
+        'production_promoted':False,'neural_advantage_established':False,'frozen_expression_shards_opened':False,
+        'decisions':{'reference':'keep round-seven research reference; this is a source-mixture development control',
+                     'data':'favor measured informative-label yield while retaining mechanism coverage; review expensive censored recipes before scaling',
+                     'next':'build adequate checked detour queues and schedule actual consumed teacher CPU; isolate the queue/cost experiment'},
+        'limitations':['four existing TRAIN ancestry components; no new independent family claim',
+            'most new roots are below 300 leaves; only four of 120 selected staging inputs exceed 1000 leaves',
+            'new root best paths reach three actions and show no temporary growth',
+            'CPU-hour yield excludes staging, graph mining and auditing; row quotas are not a CPU-share scheduler',
+            'one timing block, three fitted seeds and seven reused development groups; not independent confirmation',
+            'bounded student event streams truncate; their absence never labels an action bad',
+            'no larger model, coherent queue/cost change, learned parent promotion, moving-parent gate or new wheels'],
+        'implementation_commits':['a08e88f','9c5ee56','fdf796d'],'source_sha256':sha(__file__)}
+    save(destination,result)
+    with (MODULE/'reports/history.jsonl').open('a') as stream:
+        stream.write(json.dumps({'date':'2026-10-24','report':destination.name,'sha256':sha(destination),
+            'implementation_commits':result['implementation_commits'],
+            'decision':'Bounded original TRAIN source-yield and matched data control completed; retain research reference pending independent confirmation.'},separators=(',',':'))+'\n')
+    print(json.dumps({'report':reference(destination),'comparisons':summaries},indent=2))
+
+
 def round7():
     """Keep the next round's active evidence in this existing receipt writer."""
     config=load_json(MODULE/'configs/performance_round7.json')
@@ -193,6 +310,6 @@ def main():
 
 if __name__ == '__main__':
     import argparse
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--round',type=int,choices=(6,7),default=6)
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--round',type=int,choices=(6,7,8),default=6)
     args=parser.parse_args()
-    round7() if args.round==7 else main()
+    {6:main,7:round7,8:round8}[args.round]()

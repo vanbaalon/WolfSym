@@ -1,0 +1,66 @@
+{
+  "schema": "performance-round8/1",
+  "baseline_receipt": {
+    "path": "reports/round7_performance.json",
+    "sha256": "40dfbcfde5f6ed810a5956f0656b1837348f27961f471ed117c5a33304b9c641"
+  },
+  "runtime": {
+    "package": ".build/packages/round7/on",
+    "native_version": "0.3.2",
+    "binary_sha256": "fe5d9fcc47974e4bac82566f5ac4c0c144bd63e4453b8bee9eaaa8447f29f7cb",
+    "parent_snapshot": "04c1f1d plus qualified adapter"
+  },
+  "constructors": {
+    "version": "owned-extensions/1",
+    "candidates": 192,
+    "selected_train": 120,
+    "teacher_roots": 96,
+    "new_independent_ancestry": 0
+  },
+  "dataset": {
+    "path": "local/round8-owned-graph-v1/dataset.json",
+    "sha256": "fba458a92c37d28cd5d528e4f70799fb065f2eadd99f2784a4706faf649c86ea"
+  },
+  "capture": {
+    "roots": 64,
+    "blocks": 1,
+    "budgets": [
+      0.1,
+      1.0
+    ],
+    "reuse_admission": true
+  },
+  "fits": {
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "steps": 288,
+    "training_panels_per_arm": 1147,
+    "replacement_limit": 128,
+    "replacement_scope": "ancestry",
+    "report": {
+      "path": "local/round8-data-controls-v1/report.json",
+      "sha256": "d11c1bdcb5b7d14fef9fcf51c95598034529c1ae761c4dd15e27648b6d55a80e"
+    }
+  },
+  "evaluation": {
+    "blocks": 1,
+    "budgets": [
+      0.1,
+      1.0
+    ],
+    "validation_roots": 100,
+    "reuse_admission": true,
+    "frozen_test_access": false,
+    "production_promoted": false
+  },
+  "resources": {
+    "workers": 8,
+    "flint_threads": 1,
+    "mlx_gib": 24,
+    "max_job_seconds": 1800,
+    "checkpoint_seconds": 300
+  }
+}
