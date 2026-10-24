@@ -277,6 +277,37 @@ FUEL, polybench and rational regression fixtures. Public expressions are not
 admitted to training. Private extraction remains restricted to the authorized
 IntegrabilityProjects directory. No public expression has yet been admitted.
 
+The [book-practice track](docs/CORPUS_ACQUISITION_PLAN.md#books-and-exercise-banks-an-implemented-practice-track)
+now has **43 checked static inputs** from ORCCA (36) and Active Calculus (7).
+These comprise worked-example statements, exercises and derived rational
+integrands, all below 100 leaves. Source revisions, exact statement locations,
+attribution and original domain exclusions are retained. Book solutions are
+excluded from the practice export; exercise programs are not run. The local collection is
+`local/textbook-practice-v1`; [its receipt](reports/textbook_practice_pilot.json)
+records full-path replay and independent endpoint checks for all 43 runs.
+It is an external diagnostic pool, pending overlap and rights review for any
+frozen evaluation, and excluded from current training. Copied book material
+retains its source notices rather than the module's software license.
+
+Run from the parent repository with the pinned optional-native runtime:
+
+```sh
+export PYTHONPATH="build-neural-wheel-inspect/depth16-on:wolf_neural_module/src"
+export MLX_ENABLE_TF32=0
+wolf_neural_module/local/venv/bin/python -m wolfsymb_neural.data.textbook_exercises collect \
+  wolf_neural_module/local/new-book-practice --seconds 3500
+wolf_neural_module/local/venv/bin/python -m wolfsymb_neural.data.textbook_exercises verify \
+  wolf_neural_module/local/new-book-practice
+wolf_neural_module/local/venv/bin/python -m wolfsymb_neural.data.textbook_exercises practice \
+  wolf_neural_module/local/new-book-practice --limit 43 --seconds-per-case 1
+```
+
+The commands use only revision/blob-pinned static source files and a restricted
+arithmetic reader. Collection resumes from verified cached artifacts; practice
+checkpoints after each case. Changed code, configuration or source identities
+require a new output directory. Current runs use B2 and separate form attainment
+from LeafCount; the examples do not establish neural benefit or long-path skill.
+
 The user-requested [arXiv notebook archive](local/arxiv-hep-th-notebooks/INDEX.md)
 contains **100 original `.nb` files from 84 papers** categorized hep-th, including
 cross-listed papers. Files are grouped by arXiv ID, with at most two notebooks
@@ -374,7 +405,8 @@ MLX remains optional. `wsn system check --mlx --json` performs GPU/gradient/NumP
 and safetensors smoke checks; it is not network validation. Default imports do
 not import MLX. oMLX is a separate application with its own bundled environment.
 
-`strategy='neural'` requires a compatible checkpoint. Checkpoint inference,
-ns-s training, Accelerate inference and expert-iteration experiments are not yet
-implemented. Their defaults and promotion gates remain specified by NS-2 v2.1;
-there is no automatic learned-policy dispatch or neural-benefit claim.
+`strategy='neural'` requires a compatible checkpoint. NumPy checkpoint inference
+and MLX ns-s training are implemented as research tools; Accelerate inference
+and the frozen expert-iteration experiments remain pending. Their defaults and
+promotion gates remain specified by NS-2 v2.1; there is no automatic learned-policy
+dispatch or neural-benefit claim.

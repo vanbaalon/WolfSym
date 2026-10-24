@@ -1,6 +1,6 @@
 {
   "schema": "corpus-source-catalogue/1",
-  "reviewed_on": "2026-10-23",
+  "reviewed_on": "2026-10-24",
   "plan": "CORPUS_ACQUISITION_PLAN.md",
   "expressions_admitted": 0,
   "default_purpose": "evaluation_only",
@@ -113,9 +113,101 @@
       "license_status": "restricted_without_suitable_permission",
       "stage": "excluded",
       "training_allowed": false
+    },
+    {
+      "id": "active_calculus-book-practice",
+      "priority": 8,
+      "url": "https://activecalculus.org/acs/",
+      "evidence": "https://github.com/active-calculus/active-calculus-single-mbx/tree/d6fd617146cf75c34e8e6ffb82c8cc35eaed4757",
+      "license_evidence": "https://raw.githubusercontent.com/active-calculus/active-calculus-single-mbx/d6fd617146cf75c34e8e6ffb82c8cc35eaed4757/source/colophon.xml",
+      "title": "Active Calculus \u2014 Single Variable",
+      "author": "Matthew Boelkins",
+      "revision": "d6fd617146cf75c34e8e6ffb82c8cc35eaed4757",
+      "license_status": "CC-BY-SA; version unspecified in source notice",
+      "artifact_lead": [
+        "README.md",
+        "source/activities/act-5-5-1.xml",
+        "source/activities/act-5-5-2.xml",
+        "source/colophon.xml",
+        "source/exercises/ez-5-5.xml",
+        "source/exercises/ez-safranski-rational.xml",
+        "source/frontmatter.xml",
+        "source/sec-5-5-other-opt.xml"
+      ],
+      "stage": "static_practice_pilot_checked_pending_overlap_admission",
+      "practice_candidates": 7,
+      "expressions_admitted": 0,
+      "training_allowed": false,
+      "evaluation_admitted": false,
+      "acquisition_role": "derived rational-integrand simplification tasks; future antiderivative lead",
+      "receipt": "../reports/textbook_practice_pilot.json",
+      "strategy_evidence_checked_on": "2026-10-24"
+    },
+    {
+      "id": "orcca-book-practice",
+      "priority": 8,
+      "url": "https://pcc.edu/orcca",
+      "evidence": "https://github.com/PCCMathSAC/orcca/tree/466b462bf1c20ca264f7b4e6280adffbcad0918f",
+      "license_evidence": "https://raw.githubusercontent.com/PCCMathSAC/orcca/466b462bf1c20ca264f7b4e6280adffbcad0918f/README.md",
+      "title": "Open Resources for Community College Algebra",
+      "author": "Portland Community College",
+      "revision": "466b462bf1c20ca264f7b4e6280adffbcad0918f",
+      "license_status": "CC-BY-4.0",
+      "artifact_lead": [
+        "README.md",
+        "src/frontmatter.ptx",
+        "src/section-addition-and-subtraction-of-rational-expressions.ptx",
+        "src/section-complex-fractions.ptx",
+        "src/section-factoring-by-grouping.ptx",
+        "src/section-factoring-special-polynomials.ptx",
+        "src/section-multiplication-and-division-of-rational-expressions.ptx"
+      ],
+      "stage": "static_practice_pilot_checked_pending_overlap_admission",
+      "practice_candidates": 36,
+      "expressions_admitted": 0,
+      "training_allowed": false,
+      "evaluation_admitted": false,
+      "acquisition_role": "small external arithmetic controls",
+      "receipt": "../reports/textbook_practice_pilot.json",
+      "strategy_evidence_checked_on": "2026-10-24"
+    },
+    {
+      "id": "openstax-intermediate-algebra-2e",
+      "priority": 9,
+      "url": "https://openstax.org/books/intermediate-algebra-2e/pages/preface",
+      "artifact_lead": "Chapter 7, especially sections 7.1-7.3: rational arithmetic and complex fractions",
+      "license_status": "current publisher CC-BY-NC-SA-4.0 plus prior-permission requirement for LLM/generative-AI ingestion; older CC-BY notices not assumed",
+      "metadata_observed": "Publisher preface and current licensing notice inspected; no expression artifacts acquired",
+      "stage": "discovery_only_not_imported",
+      "training_allowed": false,
+      "expressions_admitted": 0,
+      "strategy_evidence_checked_on": "2026-10-24"
+    },
+    {
+      "id": "judson-aata",
+      "priority": 10,
+      "url": "https://github.com/twjudson/aata",
+      "artifact_lead": "Polynomial division, GCD and factorization exercises; inspect Q-only eligibility",
+      "license_status": "repository describes GFDL textbook; artifact notice review pending",
+      "stage": "discovery_only",
+      "training_allowed": false,
+      "expressions_admitted": 0,
+      "strategy_evidence_checked_on": "2026-10-24"
+    },
+    {
+      "id": "webwork-open-problem-library",
+      "priority": 11,
+      "url": "https://github.com/openwebwork/webwork-open-problem-library",
+      "artifact_lead": "Static exercise metadata; no execution of PG templates",
+      "license_status": "per-problem notices and inherited source terms need review",
+      "stage": "discovery_only",
+      "training_allowed": false,
+      "expressions_admitted": 0,
+      "strategy_evidence_checked_on": "2026-10-24"
     }
   ],
   "strategy_updated_on": "2026-10-24",
-  "plan_version": "CA-1.2",
-  "training_source_policy": "Original owned computations and user-authorized authored data; external expressions evaluation-only."
+  "plan_version": "CA-1.3",
+  "training_source_policy": "Original owned computations and user-authorized authored data; external expressions evaluation-only.",
+  "book_practice_receipt": "../reports/textbook_practice_pilot.json"
 }

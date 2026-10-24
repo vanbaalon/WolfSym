@@ -1,8 +1,8 @@
-# Corpus acquisition strategy — CA-1.2
+# Corpus acquisition strategy — CA-1.3
 
 Updated 24 October 2026. Subordinate to NS-2 v2.1 and NS-AUDIT-1.
-These are acquisition targets and experiment designs, not completed collections
-or new training admissions.
+Targets below are experiment designs, not new training admissions. The static
+book-practice pilot described below has been collected and checked.
 
 **Make original computations the main training source. Capture expressions at
 simplification call sites, then build checked transformation graphs. Use
@@ -145,6 +145,65 @@ use eligible original upstream fixtures instead. No contacting people is authori
    Measure search quality against prior networks and B2 under shared wall ceilings.
    The earlier value-control experiment changed multiple factors; it is not a
    frozen data-only ablation. Keep all frozen tests closed during model selection.
+
+## Books and exercise banks: an implemented practice track
+
+Use structured, attributable exercise statements to test basic coverage and
+output forms before larger research inputs. Books supply inputs; our deterministic
+teacher supplies checked paths. A printed answer is neither required supervision
+nor proof of a globally shortest path. Preserve worked-example statements,
+standalone exercises and derived subtasks as different origin classes.
+
+| Source | Useful material | Implementation / next step |
+|---|---|---|
+| [ORCCA, Portland Community College](https://github.com/PCCMathSAC/orcca) | Multiplication/division and addition/subtraction of rational expressions, complex fractions, factoring by grouping and special polynomials | Implemented static PreTeXt reader; **36 unique practice inputs**. CC BY 4.0 notice and required attribution retained |
+| [Active Calculus, Matthew Boelkins](https://activecalculus.org/acs/) | Rational functions and partial fractions; later, antiderivative preparation | Implemented reader for static rational integrands: **seven inputs**. Integration variable retained; current task is simplification. Source says CC BY-SA without a version; version review remains pending |
+| [OpenStax Intermediate Algebra 2e](https://openstax.org/books/intermediate-algebra-2e/pages/preface) | Chapter 7, especially rational arithmetic and complex fractions in §§7.1–7.3 | Metadata-only lead. Current publisher terms say CC BY-NC-SA 4.0 and require permission for ingestion into LLM/generative-AI offerings. No expressions acquired; do not assume older CC BY terms |
+| [Judson, Abstract Algebra: Theory and Applications](https://github.com/twjudson/aata) | Polynomial division, GCD and factorization exercises | Advanced discovery lead; repository describes a GFDL text. Inspect artifact notices and restrict to Q-polynomial/rational tasks; finite fields, quotient rings and proof questions are outside current scope |
+| [WeBWorK Open Problem Library](https://github.com/openwebwork/webwork-open-problem-library) | Large exercise inventory, often linked from the books | Discovery lead only: PG templates are programs. Do not execute them or inherit a blanket license from the containing book. A separately reviewed static adapter and per-problem notices would be required |
+
+The implemented pilot is `local/textbook-practice-v1`, with source and check
+hashes in [the receipt](../reports/textbook_practice_pilot.json). It contains
+**43** structurally/domain-deduplicated inputs: **37 worked-example statements,
+three exercises and three activity tasks**. By conversion role there are 31
+arithmetic questions, five rational-function formulas and seven explicitly
+derived rational integrands. All have fewer than 100 leaves; these are small
+controls, not a contribution to the three large research size strata or the
+next 500 owned training seeds. Chapter grouping is recorded, not claimed to
+establish independent construction families.
+
+`wolfsymb_neural.data.textbook_exercises` implements `collect`, `verify` and
+`practice`. The source allowlist pins repository revisions and Git blob hashes;
+receipts retain SHA-256, chapter paths, XML IDs/locators, statement bytes,
+license notices and attribution. Static arithmetic conversion captures written
+divisors before normalization. Unsupported/ambiguous notation, includes,
+executable/randomized problems and answer/solution/hint content are excluded.
+Given identities in a question are checked separately; they are not treated
+as answer-key targets. Integral bodies are labeled derived simplification
+tasks; integral evaluation and transcendental expressions are not implemented.
+
+Collection is capped at 8 MiB per file, 64 MiB per job and one hour, with pinned
+resume and atomic file checkpoints. Practice records full selected paths,
+exact checks, replay and eight guarded independent rational evaluations,
+checkpointing each case. It reports LeafCount and hard-form attainment separately.
+Independent sampled evaluations are bug detectors, not certificates.
+
+Keep the original book exercises and their variants **external/evaluation-only**.
+The pilot is a diagnostic practice pool, with both training and frozen-evaluation
+admission false. Before freezing any book-based holdout, audit overlap and
+ancestry against existing registries, retain all related chapter/exercise
+variants together, and reserve whole source groups. No zero-overlap or neural
+benefit claim is made by collecting this pilot. Extending it follows the same
+allowlist and rights review; do not pad to a requested count with renamings.
+
+Prioritize harder static rational exercises from unused chapters and sources
+after reviewing the pilot's failures. Track domains, relevant action pairs,
+temporary growth and teacher effort. If exercise structure suggests a new
+owned computation factory, implement the mathematical mechanism with original
+parameters and provenance; copying or reparameterizing a book problem does not
+turn it into owned training data. Retain the designated variable and source
+task for a later antiderivative track without mixing calculus labels into the
+current simplification curriculum.
 
 ## Eligibility, ancestry and extraction
 

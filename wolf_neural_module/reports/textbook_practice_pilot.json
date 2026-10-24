@@ -1,0 +1,198 @@
+{
+  "schema": "textbook-practice-pilot/1",
+  "checked_on": "2026-10-24",
+  "purpose": "external_practice_diagnostic_not_frozen_benchmark",
+  "collection": "local/textbook-practice-v1",
+  "manifest_id": "c8dbb0e6564613853ca1fd1f19cbcd7ada58e47f03c3ba41e9169c3925b994b6",
+  "manifest_sha256": "f04cbd358dfbe55798786fd304fe89cc10008b37b4f0d231b77f72d7a35b4752",
+  "practice_sha256": "274b318877391ec5743b31fe8d77249bdd5e1fdebbe7ad837b5f164c1b449523",
+  "export": {
+    "path": "export/practice.jsonl.gz",
+    "sha256": "7f6e321710e26288406f3b34f582190198117cb3b61ddadcdffd3a4892f98492",
+    "jsonl_sha256": "349d8145df8aa4ba256073f4fe3c43b1a5f4ea85ea21e3aca52814db7c97ddf6"
+  },
+  "source_files": 15,
+  "source_bytes": 312109,
+  "source_snapshots": {
+    "active_calculus": {
+      "repository": "active-calculus/active-calculus-single-mbx",
+      "revision": "d6fd617146cf75c34e8e6ffb82c8cc35eaed4757",
+      "title": "Active Calculus \u2014 Single Variable",
+      "author": "Matthew Boelkins",
+      "license": "CC-BY-SA; version unspecified in source notice",
+      "homepage": "https://activecalculus.org/acs/",
+      "attribution": "Active Calculus by Matthew Boelkins; source notice permits use and modification with attribution and share-alike.",
+      "edition": "source snapshot; printed edition not asserted",
+      "files": {
+        "README.md": "35e563458d006a0c3d57dad4e3ac2a0e77400d1f",
+        "source/activities/act-5-5-1.xml": "17c45fea6d321c6eecefb0ef31e79ff7cd2e5657",
+        "source/activities/act-5-5-2.xml": "43e9eec98c976b4e2043fd01564a9c7838d5af69",
+        "source/colophon.xml": "82aaf2723874ea45fb2793ee6d3a7008144e12dc",
+        "source/exercises/ez-5-5.xml": "79efb836a825ad5c547e97a7e6b55a57dfd73f72",
+        "source/exercises/ez-safranski-rational.xml": "742a1a0f6f020c8fcb0591619fd2b1cb64ccbdae",
+        "source/frontmatter.xml": "a1df59500e9959617be2c7c56817a296f8b3da89",
+        "source/sec-5-5-other-opt.xml": "f1709b77952f86589981b0992346d90351a33ddf"
+      }
+    },
+    "orcca": {
+      "repository": "PCCMathSAC/orcca",
+      "revision": "466b462bf1c20ca264f7b4e6280adffbcad0918f",
+      "title": "Open Resources for Community College Algebra",
+      "author": "Portland Community College",
+      "license": "CC-BY-4.0",
+      "homepage": "https://pcc.edu/orcca",
+      "attribution": "Original source material, products with readable and accessible math content, and other information freely available at pcc.edu/orcca.",
+      "edition": "source snapshot; printed edition not asserted",
+      "files": {
+        "README.md": "e6ae9546609851b2acde18b6fcf687ef96fbce52",
+        "src/frontmatter.ptx": "57dfab9c13f35fdb295db46e55c8444206fc1824",
+        "src/section-addition-and-subtraction-of-rational-expressions.ptx": "792bf690022d02af6b1fb811c4a46968b8d076b8",
+        "src/section-complex-fractions.ptx": "24b92c3d57ed0b2d604a9327831568c792b10d26",
+        "src/section-factoring-by-grouping.ptx": "a1965c00a0e04991f2f133207bf7cf7ce9c0b6ec",
+        "src/section-factoring-special-polynomials.ptx": "e4c3088b2c12c12feebf52ec4d275a43a6736965",
+        "src/section-multiplication-and-division-of-rational-expressions.ptx": "367562c24a8bad9e994c47e15c0ccd8c5205e6b1"
+      }
+    }
+  },
+  "source_code_sha256": {
+    "data/textbook_exercises.py": "4454376344c075500206b823e0d1392dbd0970c8db227d7b8fa8a460fe0ab274",
+    "data/textbook_math.py": "d3928db320b49cae53ab398ec6db9c3d15b2e5f7f69204841e840578b85ed14d",
+    "data/textbook_sources.py": "35d3de1f02409d17d831258eb67eafacc4dbfa4dff8deb38a54b745c015eddcf",
+    "data/authored_extra.py": "f6843684c90c469346e12f6214d4f0db3d0c11e4bce64845f8e8efcd5a107d3f",
+    "data/authored_extra_families.py": "fcb7ec57f1ecfc5cbbde5825f992cbe509ea3dbc11086bf51b5da04e4880c8fc",
+    "kernel.py": "0d8ab6942fa4ef58833d952d59c82dddfa00ccb4c7b78e70aa71e324a73d8336",
+    "check.py": "2629edbf7a13633aff0e05eb5268ea8983e4bda24b14cbac36477c7ac558a301",
+    "contracts.py": "4bf14285b2e350c66c33328173dafaf86faaa8b63347e75556e20c85a0171b96",
+    "measures.py": "e64739627dcfaf92b63e228d6d5e81c0255a9651b09195ff5abbc42703ce93f1",
+    "serialization.py": "6570e0721a11fdc09b7097ef8694feb241a99f9e52510eff03a006ae38c53c94"
+  },
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "baaf814fe54974090a1fa660c2dc3b38f437bfad6f22ad8e982fbdefd1870a78",
+    "binary_sha256": "80c84ef9ec95331e7607d40a666051524f6782c09560e721b1eedb218fb04cda"
+  },
+  "records": 43,
+  "by_book": {
+    "active_calculus": 7,
+    "orcca": 36
+  },
+  "by_role": {
+    "derived_rational_integrand": 7,
+    "arithmetic_question": 31,
+    "rational_function_formula": 5
+  },
+  "by_unit_kind": {
+    "task": 3,
+    "example": 37,
+    "exercise": 3
+  },
+  "by_size": {
+    "small_control": 43
+  },
+  "duplicate_state_aliases": 0,
+  "rejection_reasons": {
+    "unsupported command: sqrt": 8,
+    "external_webwork_not_executed": 355,
+    "coupled or multipart math": 2,
+    "no static arithmetic": 11,
+    "unsupported function notation": 1,
+    "no_self_contained_statement": 5,
+    "task outside arithmetic practice scope": 4,
+    "dynamic_problem_not_executed": 8
+  },
+  "checks": {
+    "pinned_git_blobs_and_sha256": true,
+    "all_records_reparsed_from_exact_statement": true,
+    "written_denominator_guards_preserved": true,
+    "cbor_roundtrip": true,
+    "checked_selected_paths": 43,
+    "kernel_endpoint_statuses": {
+      "true": 43
+    },
+    "guarded_independent_endpoints": 43,
+    "guarded_independent_points": 344,
+    "independent_checks_are_certificates": false,
+    "equality_failures": 0
+  },
+  "practice": {
+    "strategy": "b2",
+    "backend": "auto; pinned optional native available",
+    "seconds_per_case": 1.0,
+    "budget": {
+      "seconds": 1.0,
+      "max_states": 128,
+      "max_actions": 4096,
+      "max_depth": 12,
+      "max_candidates": 32,
+      "max_nodes": 10000,
+      "max_terms": 10000,
+      "max_coefficient_bits": 16384,
+      "max_power": 256,
+      "growth_factor": 4.0,
+      "catalogue": "v2",
+      "max_subsets": 16
+    },
+    "job_seconds": 2.0143695001024753,
+    "by_goal": {
+      "leaf_count_only": {
+        "cases": 34,
+        "smaller": 23,
+        "equal": 11,
+        "larger": 0,
+        "goal_satisfied": 34
+      },
+      "common_denominator_factored": {
+        "cases": 9,
+        "smaller": 3,
+        "equal": 0,
+        "larger": 6,
+        "goal_satisfied": 9
+      }
+    },
+    "selected_trace_depths": {
+      "1": 32,
+      "0": 11
+    },
+    "stop_reasons": {
+      "budget_exhausted": 25,
+      "frontier_exhausted": 18
+    },
+    "max_native_call_overrun_seconds": 0.0,
+    "wall_budget_overruns": 0,
+    "neural_comparison_run": false,
+    "optimum_or_shortest_path_claimed": false
+  },
+  "validation": {
+    "new_parser_ingestion_tests": 31,
+    "module_optional_native_on": {
+      "passed": 392
+    },
+    "module_optional_native_off": {
+      "passed": 366,
+      "skipped": 26
+    },
+    "scope": "fixed e56131e parent runtime; tests/test_search_seeds.py excluded because another agent is concurrently implementing it; no parent C++ changes"
+  },
+  "training_admitted": false,
+  "evaluation_admitted": false,
+  "overlap_status": "cross-registry ancestry/equivalence admission pending",
+  "book_answers_imported": false,
+  "programs_or_notebooks_executed": false,
+  "limitations": [
+    "static subset only; external/dynamic WeBWorK not executed",
+    "worked examples, exercises and derived integrands retain distinct roles",
+    "small controls do not fill large research strata",
+    "cross-registry ancestry/equivalence admission pending",
+    "Active Calculus source notice does not specify the CC-BY-SA version; retained for review",
+    "All selected paths have zero or one step; this pilot is not hard multi-step training data",
+    "Six hard-form factoring outputs grew in LeafCount; form attainment and size are reported separately",
+    "Book title/author attribution is metadata; branding/covers/logos are not redistributed",
+    "Exact and guarded independent checks validate the converted rational tasks; broad LaTeX interpretation is not supported"
+  ],
+  "reproduce": [
+    "python -m wolfsymb_neural.data.textbook_exercises collect NEW_OUTPUT --seconds 3500",
+    "python -m wolfsymb_neural.data.textbook_exercises verify NEW_OUTPUT",
+    "python -m wolfsymb_neural.data.textbook_exercises practice NEW_OUTPUT --limit 43 --seconds-per-case 1"
+  ],
+  "environment": "MLX_ENABLE_TF32=0; PYTHONPATH=build-neural-wheel-inspect/depth16-on:wolf_neural_module/src; wolf_neural_module/local/venv/bin/python"
+}
