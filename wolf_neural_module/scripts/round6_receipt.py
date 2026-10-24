@@ -17,6 +17,102 @@ def reference(path):
     return {'path': str(path.relative_to(MODULE)), 'sha256': sha(path)}
 
 
+def round9():
+    """Freeze acquisition evidence; this round makes no new learning comparison."""
+    import re
+    from wolfsymb_neural.learning import controller_data as D
+    from wolfsymb_neural.learning.data_yield import _database_keys
+    from wolfsymb_neural.learning.search_diagnostics import GraphArchive
+    destination=MODULE/'reports/round9_acquisition.json'
+    if destination.exists():raise FileExistsError('round-nine receipt already frozen')
+    config=load_json(MODULE/'configs/performance_round9.json')
+    if kernel.provenance()['binary_sha256']!=config['runtime']['binary_sha256']:raise ValueError('round-nine binary differs')
+    queue_dir=LOCAL/'round9-detour-queues-v1';directory=LOCAL/'round9-cpu-teachers-v1'
+    queues=load_json(queue_dir/'queues.json');supply=load_json(queue_dir/'queue-report.json')
+    acquired=load_json(directory/'allocation-report.json');checked=load_json(LOCAL/'round9-audit-v1.json')
+    if any(r['status']!='complete' for r in (queues,acquired,checked)):raise ValueError('incomplete acquisition')
+    _,manifest=D.load(directory);_,base=D.load(LOCAL/'round8-owned-teachers-v1')
+    if queues['dataset_id']!=base['id'] or acquired['identity']['base_dataset']!=base['id']:raise ValueError('acquisition base differs')
+    if acquired['identity']['queues_sha256']!=sha(queue_dir/'queues.json'):raise ValueError('queues checksum differs')
+    if len({r['id'] for r in manifest['cases']})!=len(manifest['cases']):raise ValueError('duplicate panel identities')
+    held=lambda m:[r for r in m['cases'] if r['split']=='validation']
+    normalize=lambda r,p:{**r,'artifact_directory':str(Path(r.get('artifact_directory',p)).resolve())}
+    if [normalize(r,directory) for r in held(manifest)]!=[normalize(r,LOCAL/'round8-owned-teachers-v1') for r in held(base)]:
+        raise ValueError('held development inputs changed')
+    with GraphArchive(manifest['garden_directory']) as archive:
+        expected=checked['identity']['scoped_database_keys']
+        if _database_keys(archive,sorted(expected))!=expected:raise ValueError('audited acquisition graph changed')
+    if any(sha(p)!=key for p,key in checked['identity']['artifacts'].items()):raise ValueError('audited acquisition blob changed')
+    archives=[]
+    for output,identity in ((queue_dir,queues['identity']),(directory,acquired['identity'])):
+        for key in identity['sources'].values():
+            path=output/'sources'/(key+'.py')
+            if sha(path)!=key:raise ValueError('acquisition source archive changed')
+            archives.append(reference(path))
+    metric=load_json(LOCAL/'round9-qualification-v1/metric-source.json')
+    if not metric['panel_metrics_ast_equal_to_current'] or sha(MODULE/metric['archived_helper'])!=metric['sha256']:
+        raise ValueError('historical metric helper archive differs')
+    archives.append(reference(MODULE/metric['archived_helper']))
+    jobs={r['id']:r for rows in queues['queues'].values() for r in rows}
+    capture=LOCAL/'round8-trace-pilot-v1'
+    roots={r['id']:r for r in load_json(capture/'roots.json')}
+    old=set(manifest['base_case_ids']);cases=[r for r in manifest['cases'] if r['id'] not in old]
+    origins=set();states=set();growth=0;better=0;known=0;prefix=0;duplicates=0;unresolved=0
+    for row in cases:
+        job=jobs[row['id']];origin=roots[row['provenance']['student_root_id']]
+        origins.add(origin['id']);states.add(digest_json([job['expression_cbor'],job['conditions']]))
+        segments=row['provenance'].get('student_segments') or [{'trace':[]}]
+        prefix=max(prefix,sum(len(s['trace']) for s in segments))
+        if 'tensors' not in row:
+            duplicates+=bool(row.get('duplicate'));unresolved+='unresolved' in row;continue
+        growth+=bool(row['provenance'].get('temporary_growth'))
+        observed=[o['best_leaves'] for o in row['observations'] if o['status']=='checked']
+        if observed:
+            known+=1;better+=min(observed)<kernel.ws.leaf_count(kernel.decode(origin['expression_cbor']))
+    for entry in acquired['history']:
+        if sha(entry['case'])!=entry['sha256']:raise ValueError('measured teacher case changed')
+        case=load_json(entry['case'])
+        if case['teacher_cpu_seconds']!=entry['cpu_seconds']:raise ValueError('CPU charge differs')
+    tests={}
+    for mode in ('on','off'):
+        path=LOCAL/f'round9-tests-{mode}-final-v1.log';log=path.read_text()
+        match=re.search(r'(\d+) passed(?:, (\d+) skipped)? in ',log)
+        if not match or 'FAILED ' in log:raise ValueError('module qualification failed/incomplete')
+        tests[mode]={'passed':int(match[1]),'skipped':int(match[2] or 0),'log':reference(path)}
+    artifacts=[MODULE/'configs/performance_round9.json',queue_dir/'identity.json',queue_dir/'queues.json',
+               queue_dir/'queue-report.json',directory/'identity.json',directory/'allocation-report.json',
+               directory/'dataset.json',LOCAL/'round9-audit-v1.json',LOCAL/'round9-qualification-v1/metric-source.json']
+    result={'schema':'neural-round9-acquisition/1','created_utc':datetime.now(timezone.utc).isoformat(),
+            'configuration':reference(artifacts[0]),'kernel':kernel.provenance(),'artifacts':[reference(p) for p in artifacts],
+            'source_archives':archives,'supply':supply,
+            'allocation':{k:v for k,v in acquired.items() if k not in ('history','identity')},
+            'diversity':{'unique_origin_roots':len(origins),'unique_structural_domain_states':len(states),
+                'admitted_growth_panels':growth,'maximum_student_prefix_actions':prefix,
+                'admitted_panels_with_known_endpoints':known,'endpoints_smaller_than_original_student_input':better,
+                'duplicate_jobs':duplicates,'unresolved_jobs':unresolved,'new_independent_ancestry':0},
+            'audit':{'regenerated_touched_families':checked['regenerated_families'],'replayed_edges':checked['replayed_edges'],
+                     'scope':'touched families including their historical edges; not a new-edge count or full garden audit'},
+            'module_tests':tests,'native_cpp_changed':False,'native_builds_or_sanitizers_rerun':False,
+            'new_model_fits':0,'new_timed_learning_comparisons':0,'reference':'round-seven enriched research checkpoint',
+            'production_promoted':False,'neural_advantage_established':False,'frozen_expression_shards_opened':False,
+            'decisions':{'acquisition':'opt-in measured CPU feedback works; the small pilot misses the exact target shares and remains a soft-threshold observation',
+                'data':'retain checked failure/growth panels and their ancestry; use an independently specified mixture control before any model replacement',
+                'next':'separate high-yield continuation data from expensive censored states, then isolate consistent search scoring and calibrated cost'},
+            'limitations':['CPU threshold excludes setup/admission and can overshoot by a dispatched wave',
+                'CPU selection and failure membership are timing-dependent observations, not mathematical bad-action labels',
+                'the third queue contains other visited detours, not newly independent under-covered mechanisms',
+                'correlated states in existing TRAIN ancestry; no new held-group confirmation or model-benefit result',
+                'the pilot predates the additional cached-root hash and transitive source-pin hardening; its exact archived sources remain retained',
+                'uses the qualified round-seven fixed-parent runtime; current-parent and fresh-wheel gates remain open'],
+            'implementation_commits':['1ac17ed','d6a48bb'],'source_sha256':sha(__file__)}
+    save(destination,result)
+    with (MODULE/'reports/history.jsonl').open('a') as stream:
+        stream.write(json.dumps({'date':'2026-10-24','report':destination.name,'sha256':sha(destination),
+            'implementation_commits':result['implementation_commits'],
+            'decision':'Checked detour supply and CPU-feedback pilot: 20 jobs, 17 admitted / 16 informative; retain the round-seven reference. No new learning comparison.'},separators=(',',':'))+'\n')
+    print(json.dumps({'report':reference(destination),'allocation':result['allocation'],'diversity':result['diversity']},indent=2))
+
+
 def round8():
     """Freeze the source-yield/data-only experiment without implying a C++ rebuild."""
     import re
@@ -316,6 +412,6 @@ def main():
 
 if __name__ == '__main__':
     import argparse
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--round',type=int,choices=(6,7,8),default=6)
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--round',type=int,choices=(6,7,8,9),default=6)
     args=parser.parse_args()
-    {6:main,7:round7,8:round8}[args.round]()
+    {6:main,7:round7,8:round8,9:round9}[args.round]()

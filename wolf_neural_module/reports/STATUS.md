@@ -4,6 +4,14 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+The [round-nine acquisition pilot](round9_acquisition.json) adds checked detour
+queues and opt-in consumed-CPU scheduling. Twenty jobs used 120.96 teacher
+CPU-seconds and admitted 17 panels / 16 informative, including eight growth
+panels. Actual failure/uniform/detour shares were 42.49% / 31.55% / 25.95%; the
+small soft-threshold pilot misses the exact 50/25/25 mix. All 16 touched graph
+families regenerate and 3,607 edges replay. No new model was fitted or promoted;
+the round-seven reference remains selected.
+
 The [round-eight source/data experiment](round8_performance.json) is complete.
 It adds 353 unique checked TRAIN panels (290 informative) from four existing
 ancestry groups, 512 student-capture requests and six matched fits. The broader
@@ -53,6 +61,9 @@ Horner, baseline and Mathematica diagnostics.
 | Round-eight automatic labels | 257 unique checked-graph intermediate panels / 202 informative; available view has 1,500 TRAIN panels; new 96 families / 15,313 edges replay | Existing tensors remain references; repeated-view duplication fixed; 353 total new panels / 290 informative, not independent families |
 | Round-eight matched fitting | 128 replacements from 90 roots; six 288-update MLX fits; identical ancestry-sampler RNG; byte-identical round-seven control weights; NumPy/MLX/native checks pass | Two seeds improve offline regret, one worsens; broader mixture regresses timed one-second search; retain round-seven research reference |
 | Round-eight checks | **632 ON; 520 / 112 optional skips OFF**; 512 captured and 1,800 timed paths replay | No C++ changes or new native/sanitizer/wheel runs; uses previously qualified fixed-parent package; moving-parent gates remain open |
+| Round-nine detour supply | 64 captured roots yield 142 failure / 64 uniform / 326 other-detour jobs; 318 visited growth states replay | Sixteen roots have measured student losses; timing-based acquisition membership, correlated states and no new independent ancestry |
+| CPU-feedback acquisition | 20 jobs / 120.96 completed teacher CPU-seconds; 17 admitted / 16 informative; eight growth panels; six checked endpoints smaller than original student inputs | Actual CPU shares 42.49/31.55/25.95, not exact target attainment; soft overshoot 0.96 seconds; no interrupted CPU in this pilot |
+| Round-nine checks | **638 ON; 524 / 114 optional skips OFF**; 16 touched families / 3,607 edges replay | Historical edges included; not a full garden audit; fixed-parent package reused with no C++ changes or new native/sanitizer/wheel runs |
 
 The round-four isolated comparison counts IPC and independent admission time inside
 shared 0.1 / 1 second allowances, with resident checkpoint loading measured
@@ -76,10 +87,11 @@ TRAIN seeds, reach depth five, and temporarily grow on eight seeds. This improve
 the seed curriculum but leaves temporary-growth coverage thin. These paths are
 offline observations, not optimum certificates.
 
-Next: the [round-eight results and follow-up](../docs/PERFORMANCE_ROUND_8.md), following the
+Next: the [round-nine acquisition and follow-up](../docs/PERFORMANCE_ROUND_9.md), following the
 [literature/code audit](../docs/NEURAL_SIMPLIFIER_LITERATURE_AUDIT_AND_PLAN_2026-10-24.md),
-support measured TRAIN failure/detour queues, consumed-CPU scheduling and an
-isolated queue/cost experiment. The broader-source tranche has run and its
+supports an isolated queue/cost experiment and a preregistered data-mixture
+control. Measured TRAIN detour queues and consumed-CPU scheduling now have a
+bounded pilot; exact CPU-share attainment remains unestablished. The broader-source tranche has run and its
 negative one-second result is retained. Keep the work-penalized full objective and frozen references;
 protected exploration and checked-evidence reuse remain opt-in. Rounds five and
 six use the original 1,147 TRAIN / 100 validation panels; round seven replaces

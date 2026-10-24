@@ -1,0 +1,43 @@
+{
+  "schema": "performance-round9/1",
+  "reference_commit": "76e54db",
+  "runtime": {
+    "package": ".build/packages/round7/on",
+    "native_version": "0.3.2",
+    "binary_sha256": "fe5d9fcc47974e4bac82566f5ac4c0c144bd63e4453b8bee9eaaa8447f29f7cb",
+    "parent_snapshot": "04c1f1d plus qualified adapter"
+  },
+  "queue_capture": "local/round8-trace-pilot-v1",
+  "base_dataset": "local/round8-owned-teachers-v1",
+  "queues": "local/round9-detour-queues-v1",
+  "acquisition": "local/round9-cpu-teachers-v1",
+  "teacher": {
+    "catalogue": "v3",
+    "seconds_per_sibling": 2,
+    "max_actions": 64,
+    "max_depth": 8,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "panel_size": 12,
+    "max_states": 128
+  },
+  "allocation": {
+    "target_shares": {
+      "failure": 0.5,
+      "uniform": 0.25,
+      "detour": 0.25
+    },
+    "soft_cpu_seconds": 120,
+    "max_jobs": 64,
+    "workers_per_wave": 4,
+    "max_wall_seconds": 900,
+    "flint_threads": 1
+  },
+  "learning": {
+    "new_fits": 0,
+    "new_timed_comparisons": 0,
+    "reference_retained": "round7 enriched",
+    "production_promoted": false
+  },
+  "frozen_test_access": false
+}

@@ -1,0 +1,205 @@
+{
+  "schema": "neural-round9-acquisition/1",
+  "created_utc": "2026-10-24T22:04:40.662480+00:00",
+  "configuration": {
+    "path": "configs/performance_round9.json",
+    "sha256": "b64a36d2193919c989650ee1f80b1aaa075777b44d8cdd2837de75e9d29d7f59"
+  },
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "fe5d9fcc47974e4bac82566f5ac4c0c144bd63e4453b8bee9eaaa8447f29f7cb"
+  },
+  "artifacts": [
+    {
+      "path": "configs/performance_round9.json",
+      "sha256": "b64a36d2193919c989650ee1f80b1aaa075777b44d8cdd2837de75e9d29d7f59"
+    },
+    {
+      "path": "local/round9-detour-queues-v1/identity.json",
+      "sha256": "96b33671e550a4d91355732be10feb47ac22d3d8cc659e032bd63a781129d92f"
+    },
+    {
+      "path": "local/round9-detour-queues-v1/queues.json",
+      "sha256": "9964b679203fcd48154a0c28275efaa5e84a519b3f7be36e4dc24ca6f9eb3c49"
+    },
+    {
+      "path": "local/round9-detour-queues-v1/queue-report.json",
+      "sha256": "fbecd13e4624ffe9f21676c574b20a72a9abb3f6026c9f7f52b55c8bb766a178"
+    },
+    {
+      "path": "local/round9-cpu-teachers-v1/identity.json",
+      "sha256": "81efe767ca9038b23e629ee2a13aedf78745cd36d3319e4917c14c6bf9a947ff"
+    },
+    {
+      "path": "local/round9-cpu-teachers-v1/allocation-report.json",
+      "sha256": "3fdfd2d9128d0722893be9ac0ffb082c88de86fe684ab2300ab3885fe0f4d92d"
+    },
+    {
+      "path": "local/round9-cpu-teachers-v1/dataset.json",
+      "sha256": "b700bf56d87fd3cf0b19245c2fa6bf4cd78fd47093ab28ba1406a71d6495f796"
+    },
+    {
+      "path": "local/round9-audit-v1.json",
+      "sha256": "63742355c8ab1f5642921f969edfe1b545d106dfca528cce3091eb81e5ca0949"
+    },
+    {
+      "path": "local/round9-qualification-v1/metric-source.json",
+      "sha256": "1443c3fbca9b2e428a8564a326f40c7121a2c870c7d95f387d91f9e0030f3eb2"
+    }
+  ],
+  "source_archives": [
+    {
+      "path": "local/round9-detour-queues-v1/sources/5ca352be7c7eda86d2ff2c526357c1d5427de23c49b318d2ea2cafd994f78ee8.py",
+      "sha256": "5ca352be7c7eda86d2ff2c526357c1d5427de23c49b318d2ea2cafd994f78ee8"
+    },
+    {
+      "path": "local/round9-detour-queues-v1/sources/1afc53665df81bad4969523b44abc5a03b21c4cf3ccb94c7e3c1f19d013f9e51.py",
+      "sha256": "1afc53665df81bad4969523b44abc5a03b21c4cf3ccb94c7e3c1f19d013f9e51"
+    },
+    {
+      "path": "local/round9-detour-queues-v1/sources/1330b9d0d11fff6a832ccb347c44154ef095d08620dfc6a547792c617f887740.py",
+      "sha256": "1330b9d0d11fff6a832ccb347c44154ef095d08620dfc6a547792c617f887740"
+    },
+    {
+      "path": "local/round9-detour-queues-v1/sources/d872ac77e8bf3acec3a33f7adbde837ee70abda716e4a2a81dfaf067ea80d15d.py",
+      "sha256": "d872ac77e8bf3acec3a33f7adbde837ee70abda716e4a2a81dfaf067ea80d15d"
+    },
+    {
+      "path": "local/round9-cpu-teachers-v1/sources/5666082d2099f9c355046a2e055a9305e8ea17b023b8cebf261746ace7a5ce21.py",
+      "sha256": "5666082d2099f9c355046a2e055a9305e8ea17b023b8cebf261746ace7a5ce21"
+    },
+    {
+      "path": "local/round9-cpu-teachers-v1/sources/1afc53665df81bad4969523b44abc5a03b21c4cf3ccb94c7e3c1f19d013f9e51.py",
+      "sha256": "1afc53665df81bad4969523b44abc5a03b21c4cf3ccb94c7e3c1f19d013f9e51"
+    },
+    {
+      "path": "local/round9-qualification-v1/sources/5c4c4a8063e238572cf90843ccdcf3ab41dec80a14832639dfd3d2c0bb902702.py",
+      "sha256": "5c4c4a8063e238572cf90843ccdcf3ab41dec80a14832639dfd3d2c0bb902702"
+    }
+  ],
+  "supply": {
+    "status": "complete",
+    "roots": 64,
+    "failure_roots": 16,
+    "queue_sizes": {
+      "failure": 142,
+      "uniform": 64,
+      "detour": 326
+    },
+    "growth_states": 318,
+    "new_independent_ancestry_claimed": false,
+    "queues_sha256": "9964b679203fcd48154a0c28275efaa5e84a519b3f7be36e4dc24ca6f9eb3c49"
+  },
+  "allocation": {
+    "schema": "teacher-cpu-allocation/1",
+    "status": "complete",
+    "dataset_id": "22fce1f7d4d4f3cd2220aa6dba24850d3a8b75333d9d18d36cf6d12f1d65e33e",
+    "teacher_cpu_seconds": {
+      "detour": 31.394600000000004,
+      "failure": 51.400490999999995,
+      "uniform": 38.165229999999994
+    },
+    "total_teacher_cpu_seconds": 120.960321,
+    "actual_cpu_shares": {
+      "failure": 0.4249367939425359,
+      "uniform": 0.3155185905963328,
+      "detour": 0.2595446154611313
+    },
+    "target_share_error": {
+      "failure": -0.07506320605746408,
+      "uniform": 0.0655185905963328,
+      "detour": 0.009544615461131278
+    },
+    "attempted_jobs": {
+      "detour": 4,
+      "failure": 11,
+      "uniform": 5
+    },
+    "admitted_panels": {
+      "detour": 4,
+      "failure": 8,
+      "uniform": 5
+    },
+    "informative_panels": {
+      "detour": 4,
+      "failure": 8,
+      "uniform": 4
+    },
+    "available_jobs": {
+      "failure": 142,
+      "uniform": 64,
+      "detour": 326
+    },
+    "exhausted_queues": [],
+    "cpu_threshold_overshoot_seconds": 0.9603209999999933,
+    "stop_reason": "cpu_threshold",
+    "selection_is_cpu_timing_dependent": true,
+    "cpu_scope": "completed teacher jobs, including unresolved and duplicate jobs; setup/admission outside worker excluded",
+    "hard_cpu_cap": false,
+    "new_independent_ancestry_claimed": false,
+    "frozen_test_opened": false,
+    "production_promoted": false,
+    "unattributed_interrupted_cpu_possible": false
+  },
+  "diversity": {
+    "unique_origin_roots": 16,
+    "unique_structural_domain_states": 20,
+    "admitted_growth_panels": 8,
+    "maximum_student_prefix_actions": 4,
+    "admitted_panels_with_known_endpoints": 16,
+    "endpoints_smaller_than_original_student_input": 6,
+    "duplicate_jobs": 3,
+    "unresolved_jobs": 0,
+    "new_independent_ancestry": 0
+  },
+  "audit": {
+    "regenerated_touched_families": 16,
+    "replayed_edges": 3607,
+    "scope": "touched families including their historical edges; not a new-edge count or full garden audit"
+  },
+  "module_tests": {
+    "on": {
+      "passed": 638,
+      "skipped": 0,
+      "log": {
+        "path": "local/round9-tests-on-final-v1.log",
+        "sha256": "e8099d263d47bb6102a387b60b37b5cdc8289533e4c83cd3a371271844505bf0"
+      }
+    },
+    "off": {
+      "passed": 524,
+      "skipped": 114,
+      "log": {
+        "path": "local/round9-tests-off-final-v1.log",
+        "sha256": "cb7739ccd30034a14e13ff2c05a3a9e471016dea8f3de51ba6bf515d1c382f98"
+      }
+    }
+  },
+  "native_cpp_changed": false,
+  "native_builds_or_sanitizers_rerun": false,
+  "new_model_fits": 0,
+  "new_timed_learning_comparisons": 0,
+  "reference": "round-seven enriched research checkpoint",
+  "production_promoted": false,
+  "neural_advantage_established": false,
+  "frozen_expression_shards_opened": false,
+  "decisions": {
+    "acquisition": "opt-in measured CPU feedback works; the small pilot misses the exact target shares and remains a soft-threshold observation",
+    "data": "retain checked failure/growth panels and their ancestry; use an independently specified mixture control before any model replacement",
+    "next": "separate high-yield continuation data from expensive censored states, then isolate consistent search scoring and calibrated cost"
+  },
+  "limitations": [
+    "CPU threshold excludes setup/admission and can overshoot by a dispatched wave",
+    "CPU selection and failure membership are timing-dependent observations, not mathematical bad-action labels",
+    "the third queue contains other visited detours, not newly independent under-covered mechanisms",
+    "correlated states in existing TRAIN ancestry; no new held-group confirmation or model-benefit result",
+    "the pilot predates the additional cached-root hash and transitive source-pin hardening; its exact archived sources remain retained",
+    "uses the qualified round-seven fixed-parent runtime; current-parent and fresh-wheel gates remain open"
+  ],
+  "implementation_commits": [
+    "1ac17ed",
+    "d6a48bb"
+  ],
+  "source_sha256": "62c3a263d8c41e79d56c17065cc5c012227b242aeedaffcd9ec412b324ca4d03"
+}
