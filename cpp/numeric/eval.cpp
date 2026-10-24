@@ -150,6 +150,15 @@ private:
                     _acb_vec_clear(lt, (slong)distinct.size());
                     return;
                 }
+                if (!c.head->is_derivative() && c.head->builtin == Builtin::None && c.args.size() == 1) {
+                    // re, im, conjugate, abs kept unevaluated by the scripts until the argument is numeric
+                    const std::string& nm = c.head->name;
+                    const acb_struct* x = at(c.args[0]);
+                    if (nm == "re") { acb_set_arb(r, acb_realref(x)); return; }
+                    if (nm == "im") { acb_set_arb(r, acb_imagref(x)); return; }
+                    if (nm == "conjugate") { acb_conj(r, x); return; }
+                    if (nm == "abs") { acb_abs(acb_realref(r), x, prec_); arb_zero(acb_imagref(r)); return; }
+                }
                 if (c.head->is_derivative() || c.head->builtin == Builtin::None)
                     throw UnsupportedDomainError("evaluate: no numerical value for '" + c.head->name + "'");
                 const acb_struct* x = at(c.args[0]);

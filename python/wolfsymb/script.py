@@ -2072,7 +2072,7 @@ LIBRARY = {
     "oddQ": lambda n: isinstance(n, Expr) and n.is_number() and _int(n) % 2 == 1,
     "max": _max, "min": _min, "not": lambda b: not _truthy(b),
     "abs": lambda x: api.sqrt(_num(x) * _conj(x)) if "I" in str(x) else (_num(x) if _compare_numbers(x, 0) >= 0 else -_num(x)),
-    "re": lambda x: calculus._re_im(api.expand(_num(x)))[0], "im": lambda x: calculus._re_im(api.expand(_num(x)))[1],
+    "re": lambda x: _re_im_part(x, 0), "im": lambda x: _re_im_part(x, 1),
     "conjugate": lambda x: _conj(x),
     "sign": lambda x: api.number((_compare_numbers(x, 0) > 0) - (_compare_numbers(x, 0) < 0)),
     "floor": lambda x: api.number(__import__("math").floor(_compare_numbers(x, 0))),
@@ -2087,9 +2087,52 @@ LIBRARY = {
 }
 
 
+_REAL_OF_REAL = {"exp", "sin", "cos", "tan", "sinh", "cosh", "tanh", "atan", "asinh"}
+
+
+def _real_safe(e) -> bool:
+    """e is real when its symbols are (the scripts' convention): built from numbers without I,
+    symbols, pi and E, integer powers and exp, sin, cos, ... of such; calls of other functions and
+    roots are not decided (they may be complex for real arguments)."""
+    if e.is_number():
+        return "I" not in str(e)
+    if e.kind == "symbol":
+        return True
+    if e.kind in ("add", "mul"):
+        return all(_real_safe(a) for a in e.args)
+    if e.kind == "pow":
+        ex = e.args[1]
+        return ex.is_number() and "/" not in str(ex) and "I" not in str(ex) and _real_safe(e.args[0])
+    if e.kind == "call":
+        return e.name in _REAL_OF_REAL and all(_real_safe(a) for a in e.args)
+    return str(e) in ("pi", "E")
+
+
+def _re_im_parts(x):
+    """(re, im) when every term splits into a Gaussian number times a real factor, else None."""
+    e = api.expand(_num(x))
+    if "exp(" in str(e) and "I" in str(e):
+        e = api.expand(calculus._real_form(e))      # exp(a + I b) = exp(a) (cos b + I sin b)
+    terms = e.args if e.kind == "add" else [e]
+    for t in terms:
+        rest = [f for f in (t.args if t.kind == "mul" else [t]) if not f.is_number()]
+        if not all(_real_safe(f) for f in rest):
+            return None
+    return calculus._re_im(e)
+
+
+def _re_im_part(x, k):
+    parts = _re_im_parts(x)
+    if parts is None:       # undecided: stays re(x) / im(x) (numerical once x is numeric)
+        return api.function("re" if k == 0 else "im", 1)(_num(x))
+    return parts[k]
+
+
 def _conj(x):
-    e = _num(x)
-    re_, im = calculus._re_im(api.expand(e))
+    parts = _re_im_parts(x)
+    if parts is None:
+        return api.function("conjugate", 1)(_num(x))
+    re_, im = parts
     return re_ - api.I * im
 
 
@@ -2255,6 +2298,7 @@ BUILTINS = {
     # elementary functions
     "sin": api.sin, "cos": api.cos, "tan": api.tan, "exp": api.exp, "log": api.log, "sqrt": api.sqrt,
     "sinh": api.sinh, "cosh": api.cosh, "tanh": api.tanh, "asin": api.asin, "acos": api.acos, "atan": api.atan,
+    "asinh": api.asinh, "acosh": api.acosh, "atanh": api.atanh, "hpl": api.hpl, "mpl": api.mpl,
     "gamma": api.gamma, "zeta": api.zeta,
     # algebra
     "expand": lambda e, *a: _deep(lambda x: api.expand(x, *a), e), "together": lambda e, *a: _deep(lambda x: api.together(x, *a), e), "cancel": lambda e, *a: _deep(lambda x: api.cancel(x, *a), e),

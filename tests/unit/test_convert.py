@@ -260,3 +260,21 @@ check(pt = list(1, 4, 9))
 """, out=out)
     assert it.failed == [] and it.passed == 9, out.getvalue()
     assert it.env["st"] == "a, b"
+
+
+def test_re_im_stay_unevaluated_unless_decided():
+    ws = convert_text("""a = Im[x + 2 I y]
+b = Im[Gamma[1/3 + I b0]]
+c = b /. b0 -> 1
+d = Re[Exp[I t]]
+l = PolyLog[2, 1/2] + Cot[x] + ArcSinh[y]
+""")
+    assert "hpl(1 / 2, 0, 1)" in ws and "1 / tan(x)" in ws
+    out = io.StringIO()
+    it = run_text(ws + """check(a = 2 y)
+check(d = cos(t))
+show(b)
+show(N(c, 10))
+""", out=out)
+    assert it.failed == [] and it.passed == 2, out.getvalue()
+    assert "im(" in out.getvalue() and "-0.49486889" in out.getvalue(), out.getvalue()

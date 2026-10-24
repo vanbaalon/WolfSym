@@ -63,7 +63,7 @@ _SAME = {
     "Factorial": "factorial", "Gamma": "gamma", "Zeta": "zeta", "PolyGamma": "polygamma",
     "Pochhammer": "pochhammer", "Sqrt": "sqrt", "Exp": "exp", "Log": "log", "Sin": "sin", "Cos": "cos",
     "Tan": "tan", "Sinh": "sinh", "Cosh": "cosh", "Tanh": "tanh", "ArcSin": "asin", "ArcCos": "acos",
-    "ArcTan": "atan", "Abs": "abs", "Re": "re", "Im": "im", "Conjugate": "conjugate", "Max": "max",
+    "ArcTan": "atan", "ArcSinh": "asinh", "ArcCosh": "acosh", "ArcTanh": "atanh", "Abs": "abs", "Re": "re", "Im": "im", "Conjugate": "conjugate", "Max": "max",
     "Min": "min", "Mod": "mod", "EvenQ": "evenQ", "OddQ": "oddQ", "N": "N", "Print": "show",
     "Chop": "chop", "Rationalize": "rationalize", "Count": "count", "MemberQ": "memberQ",
     "FreeQ": "freeQ", "DeleteDuplicates": "deleteDuplicates", "Union": "union", "Complement": "complement",
@@ -556,6 +556,15 @@ def apply_(args):
     return C("applyList", conv(f), conv(lst))
 
 
+def polylog_(args):
+    """PolyLog[n, x] with a literal n >= 1: Li_n(x) = H(0, ..., 0, 1; x), the harmonic polylogarithm
+    hpl(x, 0, ..., 0, 1) (n - 1 zeros), which has numerical values."""
+    if len(args) == 2 and args[0].get("atom") == "int" and int(args[0]["value"]) >= 1:
+        n = int(args[0]["value"])
+        return C("hpl", conv(args[1]), *[I_(0)] * (n - 1), I_(1))
+    return C("PolyLog", *[conv(a) for a in args])
+
+
 def clear(args):
     return C("clear", *[S(ident(a["value"])) for a in args if a.get("atom") == "sym"])
 
@@ -623,6 +632,12 @@ _SPECIAL = {
     "Set": assignment, "SetDelayed": assignment, "CompoundExpression": compound,
     "Module": scoping, "Block": scoping, "With": scoping, "Function": function,
     "Table": lambda a: binder_form("table", a[0], a[1:]), "Sum": lambda a: binder_form("sum", a[0], a[1:]),
+    # reciprocal trigonometric functions: Cot[x] -> 1/tan(x), ...
+    **{h: (lambda f: lambda a: C("/", I_(1), C(f, conv(a[0]))))(f)
+       for h, f in (("Cot", "tan"), ("Sec", "cos"), ("Csc", "sin"), ("Coth", "tanh"), ("Sech", "cosh"),
+                    ("Csch", "sinh"))},
+    "ArcCot": lambda a: C("atan", C("/", I_(1), conv(a[0]))),
+    "PolyLog": polylog_,
     "MapApply": lambda a: C("map", C("lam", C("binder", S("s1"), S("_")), apply_([a[0], S("s1")])), conv(a[1])),
     "ParallelTable": lambda a: binder_form("table", a[0], a[1:]),
     "ParallelSum": lambda a: binder_form("sum", a[0], a[1:]),

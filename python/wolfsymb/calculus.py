@@ -641,8 +641,8 @@ def _real_form(e: Expr) -> Expr:
 def _re_im(arg: Expr):
     """(real part, imaginary part) of an expanded sum whose symbols are real: Gaussian
     coefficients are split through their conjugates."""
-    from .api import I, parse
-    re, im = number(0), number(0)
+    from .api import I, add, parse
+    re, im = [], []
     for t in (arg.args if arg.kind == "add" else [arg]):
         c, rest = number(1), number(1)
         for f in (t.args if t.kind == "mul" else [t]):
@@ -651,9 +651,9 @@ def _re_im(arg: Expr):
             else:
                 rest = rest * f
         conj = parse(str(c).replace("I", "(-I)"))
-        re = re + together((c + conj) / 2) * rest
-        im = im + together((c - conj) / (2 * I)) * rest
-    return re, im
+        re.append(together((c + conj) / 2) * rest)
+        im.append(together((c - conj) / (2 * I)) * rest)
+    return add(*re), add(*im)      # one n-ary sum (adding term by term is quadratic)
 
 
 def _candidates(e: Expr, x: Expr):
