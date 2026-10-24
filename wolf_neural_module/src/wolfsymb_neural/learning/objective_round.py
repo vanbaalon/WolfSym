@@ -55,7 +55,7 @@ def train(dataset, directory, config, *, seconds=3500):
             report = T.train(dataset, target, seed=seed, width=settings['width'], conditional=settings['conditional'],
                              epochs=4, batch_size=settings['batch_size'], seconds=min(1100, remaining),
                              mode=settings['mode'], semantic_weight=settings['semantic_weight'],
-                             sampler=settings['sampler'], selection_metric='mean_best_known_regret', **objective)
+                             sampler=settings['sampler'], selection_metric='objective_mean_best_known_regret', **objective)
             if report.get('status') == 'checkpointed':
                 return {'status': 'checkpointed', 'completed': len(results), 'fit': str(target)}
             if report['executed_steps'] != expected_steps or not report['numpy_mlx_parity']:

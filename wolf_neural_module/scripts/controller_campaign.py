@@ -136,20 +136,29 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=['prepare','train','compare','recipes','student'])
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=['prepare','train','compare','recipes','student','trace','failure'])
     p.add_argument('--dataset',type=Path,default=None);p.add_argument('--models',type=Path,default=None)
     p.add_argument('--catalogue',choices=('v2','v3'),default='v2');p.add_argument('--per-family',type=int,default=12);p.add_argument('--epochs',type=int,default=20);p.add_argument('--width',type=int,choices=[0,32,64],default=32);p.add_argument('--budgets',type=float,nargs='+',default=[.1,1.]);p.add_argument('--profile',choices=['legacy','audit-eager','audit-lazy'],default='audit-lazy');p.add_argument('--every-panel',action='store_true');p.add_argument('--isolated',action='store_true')
     p.add_argument('--garden',type=Path);p.add_argument('--seconds',type=float,default=3500);p.add_argument('--workers',type=int,default=8);p.add_argument('--output',type=Path)
     p.add_argument('--training-mode',choices=('near_best','imitation'),default='near_best')
+    p.add_argument('--capture',type=Path);p.add_argument('--maximum',type=int,default=32);p.add_argument('--blocks',type=int,default=2)
     a=p.parse_args();kernel.ws.set_threads(1)
     a.dataset=a.dataset or (LOCAL/'controller-next-data-v7' if a.command=='prepare' else LOCAL/'controller-features-v5')
     a.models=a.models or (LOCAL/'controller-next-models-v7' if a.command=='train' else LOCAL/'controller-final-v6/full')
-    if a.command=='prepare':
+    if a.command=='trace':
+        from wolfsymb_neural.learning.failure_coverage import collect
+        if a.output is None:raise ValueError('trace requires explicit --output')
+        result=collect(a.dataset,a.models,a.output,maximum=a.maximum,seconds=a.seconds,blocks=a.blocks,budgets=a.budgets)
+    elif a.command=='failure':
+        from wolfsymb_neural.learning.failure_coverage import prepare
+        if a.output is None or a.capture is None:raise ValueError('failure requires --capture and --output')
+        result=prepare(a.dataset,a.capture,a.output,seconds=a.seconds,workers=a.workers,maximum=a.maximum)
+    elif a.command=='prepare':
         rows,receipt=D.reserve(inputs(a.catalogue,a.per_family),corpora=[LOCAL/'benchmark-candidate-v3',LOCAL/'benchmark-coverage-v2-r2'])
         a.dataset.mkdir(parents=True,exist_ok=True);atomic(a.dataset/'reservations.json',(json.dumps(receipt,indent=2)+'\n').encode())
         result=D.prepare(rows,a.dataset,seconds=a.seconds,workers=a.workers,budget=replace(D.DEFAULT,catalogue=a.catalogue,max_actions=64,max_depth=8,max_candidates=8,max_subsets=8,seconds=5),panel_size=12,maximum=128,garden_directory=a.garden)
     elif a.command=='train':
-        result={str(seed):train(a.dataset,a.models/f'seed-{seed}',seed=seed,width=a.width,epochs=a.epochs,batch_size=16,seconds=min(a.seconds,1100),conditional=a.catalogue=='v3',mode=a.training_mode,objective='ns2',semantic_weight=0,selection_metric='mean_best_known_regret') for seed in (0,1,2)}
+        result={str(seed):train(a.dataset,a.models/f'seed-{seed}',seed=seed,width=a.width,epochs=a.epochs,batch_size=16,seconds=min(a.seconds,1100),conditional=a.catalogue=='v3',mode=a.training_mode,objective='ns2',semantic_weight=0,selection_metric='objective_mean_best_known_regret') for seed in (0,1,2)}
     elif a.command=='compare':result=compare(a.dataset,a.models,a.output or ROOT/'reports/controller_pilot.json',budgets=a.budgets,profile=a.profile,amortized=not a.every_panel,isolated=a.isolated,job_seconds=min(a.seconds,3500))
     elif a.command=='student':
         m=D._manifest(a.dataset/'dataset.json');eligible={r['id'] for r in m['cases'] if r['split']=='train' and 'tensors' in r}

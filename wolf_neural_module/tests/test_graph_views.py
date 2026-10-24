@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from wolfsymb_neural.learning.graph_views import targets,panels
+from wolfsymb_neural.learning.graph_views import targets,panels,horizon_targets
 from wolfsymb_neural.learning.search_diagnostics import GraphArchive
 from wolfsymb_neural.search.native import available
 
@@ -25,6 +25,28 @@ def test_graph_targets_include_first_action_and_allow_temporary_growth():
 def test_graph_work_cost_can_prefer_stopping_and_cycles_do_not_improve_value():
     result=targets('a',[edge('a','b','x'),edge('b','a','y')],{'a':100,'b':100})
     assert result['x']['q']==pytest.approx(1.01) and result['x']['steps']==1
+
+
+def test_horizons_include_selected_action_and_keep_a_single_witness():
+    edges=[edge('root','grow','a'),edge('grow','small','b'),edge('root','greedy','c'),edge('grow','root','cycle')]
+    costs={'root':100,'grow':150,'small':10,'greedy':50}
+    values=horizon_targets('root',edges,costs)
+    assert values[1]['a']['q']==pytest.approx(1.51)
+    assert values[1]['a']['witness_actions']==['a']
+    assert values[2]['a']['q']==pytest.approx(.12)
+    assert values[2]['a']['witness_actions']==['a','b']
+    assert values[8]['a']['steps']==2 and values[8]['a']['endpoint']=='small'
+    assert 'unexecuted' not in values[8]
+    # Graph edge ordering cannot change a tie's witness.
+    assert horizon_targets('root',list(reversed(edges)),costs)==values
+    with pytest.raises(ValueError):horizon_targets('root',edges,costs,horizons=(0,))
+
+
+def test_horizon_work_objective_does_not_mix_terminal_and_step_minima():
+    edges=[edge('root','middle','a'),edge('middle','best','b')]
+    values=horizon_targets('root',edges,{'root':100,'middle':50,'best':49.5})
+    assert values[2]['a']['steps']==1 and values[2]['a']['terminal_cost']==50
+    assert values[2]['a']['q']==pytest.approx(.51)
 
 
 def test_validation_graphs_cannot_supply_mined_intermediate_training():

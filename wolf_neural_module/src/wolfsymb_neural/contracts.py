@@ -220,6 +220,11 @@ class Statistics:
     native_call_overrun_seconds: float = 0.0
     budget_overrun_seconds: float = 0.0
     native_search_allowance_seconds: float = 0.0
+    decision_trace: dict | None = None
+    independent_check_calls: int = 0
+    independent_check_seconds: float = 0.0
+    callback_check_calls: int = 0
+    callback_check_seconds: float = 0.0
 
 
 @dataclass(frozen=True)

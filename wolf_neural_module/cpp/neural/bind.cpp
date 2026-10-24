@@ -41,11 +41,30 @@ nb::dict result_dict(NativeResult& result) {
           stats["kernel_timing"]="algebra-boundary/1";
           stats["native_call_overrun_seconds"]=s.native_call_overrun_seconds;
           stats["budget_limit"]=s.budget_limit.empty()?nb::none():nb::cast(s.budget_limit);
+          if(result.decision_tracing){
+              nb::dict log;nb::list events;
+              for(const auto& e:result.decision_events){
+                  nb::dict row;row["sequence"]=e.sequence;row["kind"]=e.kind;row["source"]=e.source;
+                  row["action_id"]=e.action;row["operation"]=e.operation;row["outcome"]=e.outcome;row["child"]=e.child;
+                  row["depth"]=e.depth;row["priority"]=e.priority;row["queue_size"]=e.queue_size;row["cost"]=e.cost;
+                  row["elapsed_seconds"]=e.elapsed;row["remaining_seconds"]=e.remaining;row["duration_seconds"]=e.duration;
+                  if(!e.state_cbor.empty())row["state_cbor"]=nb::bytes(e.state_cbor.data(),e.state_cbor.size());
+                  if(!e.target.empty()){
+                      row["target"]=e.target;row["subset"]=e.subset;row["variable"]=e.variable;
+                      row["inner_op"]=e.inner_op;row["coeff_op"]=e.coeff_op;
+                  }
+                  events.append(row);
+              }
+              log["schema"]="native-decision-events/1";log["clock"]="native-search-steady-elapsed";
+              log["duration_accounting"]="nested-non-additive";log["state_encoding"]="raw-cbor";
+              log["events"]=events;log["omitted_events"]=result.decision_omitted;log["storage_bytes"]=result.decision_bytes;
+              stats["decision_trace"]=log;
+          }
           out["stats"]=stats; return out;
 }
 void bind(nb::module_ m) {
-    m.def("version",[] { return "0.3.1"; });
-    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2","v3"); d["action_version"]="rational-macros/2.1"; d["action_versions"]=nb::make_tuple("rational-macros/1","rational-macros/2.1","rational-macros/3"); d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4","neural"); d["native_inference"]=true; d["controller"]="arithmetic-controller/2"; d["controller_features"]="arithmetic-relations/4"; d["controller_feature_versions"]=nb::make_tuple("arithmetic-relations/4","arithmetic-relations/5"); d["controller_versions"]=nb::make_tuple("arithmetic-controller/2","arithmetic-controller/3","arithmetic-controller/4"); d["timing_version"]="algebra-boundary/1"; d["baseline_reserve"]="retained-b2-periodic/1"; return d; });
+    m.def("version",[] { return "0.3.2"; });
+    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2","v3"); d["action_version"]="rational-macros/2.1"; d["action_versions"]=nb::make_tuple("rational-macros/1","rational-macros/2.1","rational-macros/3"); d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4","neural"); d["native_inference"]=true; d["controller"]="arithmetic-controller/2"; d["controller_features"]="arithmetic-relations/4"; d["controller_feature_versions"]=nb::make_tuple("arithmetic-relations/4","arithmetic-relations/5"); d["controller_versions"]=nb::make_tuple("arithmetic-controller/2","arithmetic-controller/3","arithmetic-controller/4"); d["timing_version"]="algebra-boundary/1"; d["baseline_reserve"]="retained-b2-periodic/1"; d["decision_trace"]="native-decision-events/1"; return d; });
     m.def("controller_predict",[](size_t width,const std::vector<float>& input,const std::vector<float>& bias,const std::vector<float>& output,const std::vector<float>& output_bias,const std::vector<std::vector<float>>& rows) {
         Controller model{width,input,bias,output,output_bias};model.validate();std::vector<std::vector<float>> results;
         for(const auto& row:rows){if(row.size()!=controller_dimension)throw std::invalid_argument("feature dimension mismatch");ControllerFeatures f{};std::copy(row.begin(),row.end(),f.begin());auto y=model.predict(f);results.emplace_back(y.begin(),y.end());}return results;
@@ -77,6 +96,7 @@ void bind(nb::module_ m) {
       .def("use_controller",&Session::install_controller)
       .def("controller_schedule",&Session::controller_schedule)
       .def("baseline_reserve",&Session::baseline_reserve,nb::arg("every")=0)
+      .def("decision_trace",&Session::decision_trace,nb::arg("events")=0,nb::arg("bytes")=0,nb::arg("capture_states")=false)
       .def("search_profile",&Session::search_profile,nb::arg("profile"),nb::arg("max_children")=64,nb::arg("max_pending")=16384)
       .def("pending_oracle",[](Session& session,nb::list path){
           std::vector<NativeAction> actions;

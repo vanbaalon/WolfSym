@@ -25,6 +25,39 @@ from .search_diagnostics import GraphArchive
 VERSION='checked-intermediate-view/1'
 
 
+def horizon_targets(source, edges, costs, horizons=(1, 2, 4, 8), work_penalty=.01):
+    """Finite observed-graph labels with a consistent endpoint/path witness.
+
+    Every returned action was executed. Its selected action counts toward the
+    horizon. Missing edges remain unknown; these are feasible best-known costs.
+    """
+    if (source not in costs or not horizons or any(type(h) is not int or not 1<=h<=64 for h in horizons)
+            or len(set(horizons))!=len(horizons) or not np.isfinite(work_penalty) or not 0<=work_penalty<1
+            or any(not np.isfinite(v) or v<1 for v in costs.values())):
+        raise ValueError('horizon label contract')
+    ordered=sorted(edges,key=lambda e:(e['source'],e['action'].id,e['target']))
+    if any(e['source'] not in costs or e['target'] not in costs for e in ordered):raise ValueError('graph endpoint absent')
+    scale=max(1,costs[source])
+    # (normalized cost + work, steps, terminal cost, endpoint, action path)
+    previous={n:(c/scale,0,c,n,()) for n,c in costs.items()};result={}
+    for h in range(1,max(horizons)+1):
+        choices={}
+        for edge in ordered:
+            q,steps,cost,endpoint,path=previous[edge['target']]
+            value=(q+work_penalty,steps+1,cost,endpoint,(edge['action'].id,*path))
+            key=(edge['source'],edge['action'].id)
+            if key not in choices or value<choices[key]:choices[key]=value
+        if h in horizons:
+            result[h]={action:{'q':v[0],'steps':v[1],'terminal_cost':v[2],
+                              'endpoint':v[3],'witness_actions':list(v[4]),'horizon':h,
+                              'scope':'observed_graph_only','seconds':next(e['seconds'] for e in ordered if e['source']==source and e['action'].id==action)}
+                       for (node,action),v in choices.items() if node==source}
+        current={n:(c/scale,0,c,n,()) for n,c in costs.items()}
+        for (node,_),value in choices.items():current[node]=min(current[node],value)
+        previous=current
+    return result
+
+
 def targets(source,edges,costs,work_penalty=.01):
     """Normalized terminal cost plus work, including the chosen first action."""
     if source not in costs or not 0<=work_penalty<1:raise ValueError('graph label configuration')

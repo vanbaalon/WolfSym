@@ -379,8 +379,13 @@ def load(directory,*,allow_legacy=False):
 
 def _worker(args):
     row,budget,panel,maximum=args;kernel.ws.set_threads(1)
+    cpu=time.process_time();wall=time.monotonic()
     try:
-        with kernel.ws.time_limit(120):return {'result':matched(row,budget=Budget(**budget),panel_size=panel,maximum=maximum)}
+        with kernel.ws.time_limit(120):
+            arrays,metadata,graph=matched(row,budget=Budget(**budget),panel_size=panel,maximum=maximum)
+        metadata['teacher_cpu_seconds']=time.process_time()-cpu
+        metadata['teacher_wall_seconds']=time.monotonic()-wall
+        return {'result':(arrays,metadata,graph)}
     except VerificationError as e:return {'verification_error':str(e)}
     except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded,*kernel.operation_error_types()) as e:return {'unresolved':str(e)}
     except Exception as e:return {'verification_error':f'{type(e).__name__}: {e}'}

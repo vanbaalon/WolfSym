@@ -1,6 +1,7 @@
 """Native search boundary; independently verify all returned endpoints in Python."""
 
 import time
+import base64
 
 from .. import kernel
 from ..check import domain_conditions, verify, EndpointVerifier
@@ -25,6 +26,16 @@ def native_limits(budget):
         if hasattr(limits, name):
             setattr(limits, name, getattr(budget, name))
     return limits
+
+
+def normalize_decision_trace(stats):
+    """Convert bounded native CBOR bytes once, before JSON/IPC serialization."""
+    trace = stats.get('decision_trace')
+    if trace and trace.get('state_encoding') == 'raw-cbor':
+        for event in trace['events']:
+            if 'state_cbor' in event:
+                event['state_cbor'] = base64.b64encode(event['state_cbor']).decode('ascii')
+        trace['state_encoding'] = 'base64-cbor'
 
 
 def from_raw_action(raw, budget, conditions=()):
@@ -65,6 +76,12 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbe
     # reported as an overrun, and never starts a fresh allowance.
     limits.seconds = max(0., .75*budget.seconds-(time.monotonic()-started))
     verifier=EndpointVerifier(expr,budget)
+    independent_calls=0;independent_seconds=0.
+    def independent_check(value,deadline):
+        nonlocal independent_calls,independent_seconds
+        tick=time.monotonic();independent_calls+=1
+        try:return verifier.check(value,deadline=deadline)
+        finally:independent_seconds+=time.monotonic()-tick
     checked_incumbent=None;progressive_seconds=0.
     verified_improvements=[{'seconds':0.,'cost':measure(expr,goal,budget),'digest':source_digest}]
     def admit_incumbent(candidate):
@@ -77,14 +94,17 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbe
         def incremental_deadline():
             if time.monotonic()>=end:raise ResourceLimit('wall_time')
         try:
+            normalize_decision_trace(candidate['stats'])
             incremental_deadline()
             with kernel.ws.time_limit(max(1e-9,end-time.monotonic())):
-                evidence=verifier.check(candidate['value'],deadline=incremental_deadline)
+                evidence=independent_check(candidate['value'],incremental_deadline)
                 if not evidence.accepted:raise VerificationError('native incumbent independent check disagrees')
                 if measure(candidate['value'],goal,budget,deadline=incremental_deadline)!=candidate['cost_after']:raise VerificationError('native incumbent cost disagrees')
                 incremental_deadline()
             checked_incumbent=(candidate,evidence)
             verified_improvements.append({'seconds':time.monotonic()-started,'cost':candidate['cost_after'],'digest':kernel.digest(candidate['value'])})
+            candidate['stats']['independent_check_calls']=independent_calls
+            candidate['stats']['independent_check_seconds']=independent_seconds
             if incumbent_callback is not None:incumbent_callback(candidate)
         except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded):pass
         finally:progressive_seconds+=time.monotonic()-tick
@@ -94,6 +114,7 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbe
     finally:
         if hasattr(session,'set_incumbent_callback'):session.set_incumbent_callback(None)
     check_started = time.monotonic()
+    normalize_decision_trace(raw['stats'])
     failure = None
     identity = Check(True, 'true', 'exact', 'identity', 0)
     def deadline():
@@ -107,10 +128,10 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbe
         else:
             deadline()
             with kernel.ws.time_limit(max(1e-9, verification_end-time.monotonic())):
-                check = verifier.check(raw['value'], deadline=deadline)
+                check = independent_check(raw['value'], deadline)
                 if not check.accepted:
                     raise VerificationError(f'native endpoint failed independent checking: {check.reason}')
-                if raw['best_checked'] not in (expr, raw['value']) and not verifier.check(raw['best_checked'],deadline=deadline).accepted:
+                if raw['best_checked'] not in (expr, raw['value']) and not independent_check(raw['best_checked'],deadline).accepted:
                     raise VerificationError('native best checked endpoint failed independent checking')
                 if raw['cost_after'] != measure(raw['value'], goal, budget, deadline=deadline):
                     raise VerificationError('native complexity disagrees with Python reference')
@@ -145,6 +166,8 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbe
     conditions=tuple(conditions_by_id[key] for key in sorted(conditions_by_id))
     best_cbor=source_cbor if raw['best_checked']==expr else kernel.encode(raw['best_checked'])
     stats = Statistics(**raw["stats"])
+    stats.independent_check_calls=independent_calls
+    stats.independent_check_seconds=independent_seconds
     stats.native_search_allowance_seconds = limits.seconds
     if failure:
         stats.failures.append(failure)

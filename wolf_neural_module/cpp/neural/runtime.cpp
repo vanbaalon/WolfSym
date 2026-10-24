@@ -314,7 +314,28 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     auto started=Time::now();
     AlgebraProfile algebra;
     CheckProfile checks;
-    NativeResult out; out.value=initial;
+    NativeResult out; out.value=initial;out.decision_tracing=trace_events_>0;
+    size_t event_sequence=0;
+    auto event=[&](const std::string& kind,const std::string& source,const std::string& action,
+                   const std::string& operation,const std::string& outcome,long depth,long priority,
+                   long queue_size,double duration=0.,long value_cost=0,const std::string& child="",
+                   const Expression& expression=Expression(),const NativeAction* arguments=nullptr) {
+        if(!trace_events_)return;
+        const size_t sequence=event_sequence++;
+        if(out.decision_events.size()>=trace_events_){++out.decision_omitted;return;}
+        DecisionEvent e;e.sequence=sequence;e.kind=kind;e.source=source;e.action=action;
+        e.operation=operation;e.outcome=outcome;e.depth=depth;e.priority=priority;e.queue_size=queue_size;
+        e.elapsed=since(started);e.remaining=std::max(0.,b.seconds-e.elapsed);e.duration=duration;e.cost=value_cost;e.child=child;
+        if(trace_states_ && expression)e.state_cbor=KernelBridge::cbor(expression);
+        if(arguments){e.target=KernelBridge::digest(arguments->target);e.subset=arguments->subset;
+            e.variable=arguments->variable?KernelBridge::digest(arguments->variable):"";
+            e.inner_op=arguments->inner_op;e.coeff_op=arguments->coeff_op;}
+        const size_t bytes=sizeof(DecisionEvent)+e.kind.size()+e.source.size()+e.action.size()+e.operation.size()
+            +e.outcome.size()+e.child.size()+e.state_cbor.size()+e.target.size()+e.variable.size()
+            +e.inner_op.size()+e.coeff_op.size()+e.subset.size()*sizeof(int);
+        if(bytes>trace_bytes_-out.decision_bytes){++out.decision_omitted;return;}
+        out.decision_bytes+=bytes;out.decision_events.push_back(std::move(e));
+    };
     auto origin=snapshot(initial,b);
     out.cost_before=out.cost_after=cost(origin->stats,measure);
     out.improvements.push_back({0,out.cost_before,origin->digest});
@@ -399,15 +420,19 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
             auto current=states[index];
             if (current.depth>=b.max_depth) { if (strategy!="b4") out.stats.pruning=true; continue; }
             auto state=snapshot(current.expr,b);
+            event(token<0?"expand":"select",state->digest,token>=0?id:"","",reserved_action?"baseline_reserve":"queue",
+                  current.depth,priority,long(pending.size()),0.,cost(state->stats,measure),"",token<0?current.expr:Expression());
             std::map<std::string,long> learned_priorities;
             if(token<0){
             if (out.stats.states_expanded>=b.max_states) throw std::runtime_error("max_states");
+            auto proposal_started=Time::now();
             auto [proposed,complete]=[&] {
                 ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
                 return enumerate(current.expr,b,strategy=="b1",current.recent);
             }();
             actions=std::move(proposed);
             out.stats.enumeration_complete &= complete;
+            event("enumerate",state->digest,"","",complete?"complete":"truncated",current.depth,priority,long(pending.size()),since(proposal_started),long(actions.size()));
             std::vector<std::string> action_keys;
             if(lazy){
                 actions.erase(std::remove_if(actions.begin(),actions.end(),[&](const auto& action){if(!cached_noop(action,b))return false;++out.stats.cached_noops_skipped;return true;}),actions.end());
@@ -446,6 +471,8 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 } catch(const std::length_error& error){out.stats.controller_fallback=error.what();}
                   catch(const std::runtime_error& error){out.stats.controller_fallback=error.what();}
                 next_controller_seconds=std::max(.00005,since(controller_started));
+                event("guidance",state->digest,"","",out.stats.controller_fallback.empty()?"scored":"fallback",
+                      current.depth,priority,long(pending.size()),since(controller_started),long(actions.size()));
             }
             else if(strategy=="neural")++out.stats.controller_skips;
             ++out.stats.states_expanded;
@@ -459,11 +486,16 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                     auto learned=learned_priorities.find(key);if(learned!=learned_priorities.end())value=learned->second;
                     long hint=oracle_index(action);if(hint>=0){value=-1000000000L+hint;++out.stats.oracle_hits;}
                     Item queued{value,key,index,serial++};
+                    event("proposal",state->digest,key,action.operation,"candidate",current.depth,value,long(pending.size()));
                     if(pending.size()>=max_pending_){
                         auto worst=lazy_frontier.end();
                         while(worst!=lazy_frontier.begin()){--worst;if(std::get<3>(*worst)>=0)break;}
                         if(worst==lazy_frontier.end() || std::get<3>(*worst)<0 || ! (queued<*worst)){
-                            ++out.stats.pending_discarded;out.stats.pruning=true;continue;}
+                            ++out.stats.pending_discarded;out.stats.pruning=true;
+                            event("discard",state->digest,key,action.operation,"queue_bound",current.depth,value,long(pending.size()));continue;}
+                        if(trace_events_){auto discarded=pending.at(std::get<3>(*worst));
+                            event("evict",snapshot(discarded.action.source,b)->digest,std::get<1>(*worst),discarded.action.operation,
+                                  "queue_bound",states[std::get<2>(*worst)].depth,std::get<0>(*worst),long(pending.size()));}
                         if(protected_queue)baseline_frontier.erase(pending.at(std::get<3>(*worst)).baseline_item);
                         pending.erase(std::get<3>(*worst));lazy_frontier.erase(worst);
                         ++out.stats.pending_discarded;out.stats.pruning=true;
@@ -478,34 +510,45 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
             }
             for (const auto& action:actions) {
                 deadline();
-                if(audited && cached_noop(action,b)){++out.stats.cached_noops_skipped;continue;}
+                if(audited && cached_noop(action,b)){++out.stats.cached_noops_skipped;
+                    if(trace_events_)event("cached_skip",state->digest,controller_action_id(action,initial,b),action.operation,"identity",current.depth,priority,long(pending.size()));continue;}
                 if(audited && out.stats.distinct_children>=long(max_children_))throw std::runtime_error("max_children");
                 if (out.stats.actions_attempted>=b.max_actions) throw std::runtime_error("max_actions");
                 ++out.stats.actions_attempted;
                 if(reserved_action)++out.stats.baseline_reserved_actions;
+                const std::string action_key=trace_events_?(lazy?id:controller_action_id(action,initial,b)):"";
+                event("attempt",state->digest,action_key,action.operation,"started",current.depth,priority,long(pending.size()),0.,0,"",Expression(),&action);
                 Expression child; PendingOperation operation; auto op_start=Time::now();
                 try { ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
                       operation=prepare_operation(current.expr,action,b);
                       child=KernelBridge::replace_all(current.expr,action.target,operation.value);
                       if(b.catalogue=="v3" && !KernelBridge::domain_implied(action.target,operation.value,initial))throw std::length_error("unproved_denominator_condition"); }
-                catch (const Error&) { ++out.stats.operation_failures; out.stats.pruning=true; account(op_start); continue; }
-                catch (const std::length_error&) { out.stats.pruning=true; account(op_start); continue; }
+                catch (const Error& error) { ++out.stats.operation_failures; out.stats.pruning=true; account(op_start);
+                    event("result",state->digest,action_key,action.operation,error.code(),current.depth,priority,long(pending.size()),since(op_start));continue; }
+                catch (const std::length_error& error) { out.stats.pruning=true; account(op_start);
+                    event("result",state->digest,action_key,action.operation,error.what(),current.depth,priority,long(pending.size()),since(op_start));continue; }
                 account(op_start);
                 deadline();
                 if(child==current.expr)++out.stats.identity_results;
                 auto previous=visited.find(child);
                 const bool new_child=previous==visited.end();
-                if (previous!=visited.end() && previous->second<=current.depth+1) { ++out.stats.duplicate_states; continue; }
+                if (previous!=visited.end() && previous->second<=current.depth+1) { ++out.stats.duplicate_states;
+                    event("result",state->digest,action_key,action.operation,child==current.expr?"identity":"duplicate",current.depth,priority,long(pending.size()),since(op_start));continue; }
                 std::shared_ptr<Snapshot> next;
                 try { next=snapshot(child,b); }
-                catch (const std::length_error&) { out.stats.pruning=true; continue; }
-                if (next->stats.unique_nodes>origin->stats.unique_nodes*b.growth_factor) { out.stats.pruning=true; continue; }
+                catch (const std::length_error& error) { out.stats.pruning=true;
+                    event("result",state->digest,action_key,action.operation,error.what(),current.depth,priority,long(pending.size()),since(op_start));continue; }
+                if (next->stats.unique_nodes>origin->stats.unique_nodes*b.growth_factor) { out.stats.pruning=true;
+                    event("result",state->digest,action_key,action.operation,"growth_limit",current.depth,priority,long(pending.size()),since(op_start));continue; }
+                auto check_started=Time::now();
                 try {
                     AccumulateTime call_timing{out.stats.apply_call_seconds};
                     ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
                     certify(action,operation);
                 }
-                catch(const std::length_error&){out.stats.pruning=true;continue;}
+                catch(const std::length_error& error){out.stats.pruning=true;
+                    event("exact_check",state->digest,action_key,action.operation,error.what(),current.depth,priority,long(pending.size()),since(check_started));continue;}
+                event("exact_check",state->digest,action_key,action.operation,"passed",current.depth,priority,long(pending.size()),since(check_started));
                 ++out.stats.states_checked;
                 deadline();
                 visited[child]=current.depth+1;
@@ -517,7 +560,9 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 states.push_back({child,current.depth+1,(long)index,action,std::move(recent)});
                 ids[next->digest]=new_index;
                 long c=cost(next->stats,measure);
-                if (c<out.cost_after) { out.value=child; out.cost_after=c; best=new_index; out.improvements.push_back({since(started),c,next->digest}); emit_incumbent(new_index,c); }
+                event("result",state->digest,action_key,action.operation,"checked_child",current.depth,priority,long(pending.size()),since(op_start),c,next->digest);
+                if (c<out.cost_after) { out.value=child; out.cost_after=c; best=new_index; out.improvements.push_back({since(started),c,next->digest});
+                    event("incumbent",state->digest,action_key,action.operation,"exact_only",current.depth+1,priority,long(pending.size()),0.,c,next->digest);emit_incumbent(new_index,c); }
                 if (form_check(child) && (goal_best<0 || c<goal_cost)) { goal_best=new_index; goal_cost=c; }
                 if (strategy=="b2" || strategy=="b4" || strategy=="neural") enqueue({lazy?-2000000000L:strategy=="b4"?current.depth+1:c,next->digest,new_index,-1});
             }
@@ -526,6 +571,7 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     } catch (const std::logic_error&) { throw; }
       catch (const TimeBudgetExceeded&) { out.stop_reason="budget_exhausted"; out.stats.budget_limit="wall_time"; }
       catch (const std::runtime_error& error) { out.stop_reason="budget_exhausted"; out.stats.budget_limit=error.what(); }
+    event("stop",origin->digest,"","",out.stats.budget_limit.empty()?out.stop_reason:out.stats.budget_limit,0,0,long(pending.size()));
     out.best_checked=out.value;
     out.goal_satisfied=goal_best>=0;
     if (goal_best>=0) { best=goal_best; out.value=states[best].expr; out.cost_after=goal_cost; }

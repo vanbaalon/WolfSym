@@ -46,6 +46,14 @@ struct NativeStats {
     std::string budget_limit;
 };
 struct Improvement { double seconds=0; long cost=0; std::string digest; };
+struct DecisionEvent {
+    size_t sequence=0;
+    std::string kind, source, action, operation, outcome, child, state_cbor;
+    std::string target, variable, inner_op, coeff_op;
+    std::vector<int> subset;
+    long depth=0, priority=0, queue_size=0, cost=0;
+    double elapsed=0, remaining=0, duration=0;
+};
 struct NativeResult {
     Expression value;
     std::vector<NativeStep> trace;
@@ -57,6 +65,9 @@ struct NativeResult {
     bool initial_goal_satisfied=true;
     Expression best_checked;
     std::vector<Improvement> improvements;
+    std::vector<DecisionEvent> decision_events;
+    size_t decision_bytes=0, decision_omitted=0;
+    bool decision_tracing=false;
 };
 struct GraphEdge { size_t source=0,target=0; NativeAction action; double seconds=0; long output_nodes=0; };
 struct GraphAttempt { size_t source=0; NativeAction action; double seconds=0; std::string status; long output_nodes=-1; };
@@ -86,6 +97,12 @@ public:
         baseline_reserve_every_=every;
     }
     void search_profile(const std::string&,size_t max_children=64,size_t max_pending=16384);
+    void decision_trace(size_t events=0,size_t bytes=0,bool capture_states=false) {
+        std::lock_guard lock(mutex_);
+        if(events>100000 || bytes>(16u<<20) || (events==0)!=(bytes==0))
+            throw std::invalid_argument("decision trace bounds");
+        trace_events_=events;trace_bytes_=bytes;trace_states_=capture_states;
+    }
     void pending_oracle(const std::vector<NativeAction>&);
     void set_incumbent_sink(std::function<void(const NativeResult&)>);
     void install_controller(std::shared_ptr<Controller>);
@@ -106,6 +123,8 @@ private:
     std::map<std::string,Proposals> proposals_;
     bool controller_amortized_=true;
     size_t baseline_reserve_every_=0;
+    size_t trace_events_=0, trace_bytes_=0;
+    bool trace_states_=false;
     std::string search_profile_="legacy";
     size_t max_children_=64, max_pending_=16384;
     std::vector<NativeAction> pending_oracle_;

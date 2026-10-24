@@ -6,9 +6,11 @@ from ..serialization import digest_json
 from . import controller as M
 from .controller_data import load as load_data
 from .checkpoint import atomic,sha,read_tensors
+from . import controller_metrics as CM
 
 
 def metrics(p,b,objective="terminal"):
+    """Historical terminal diagnostics. New training uses CM's versioned fields."""
     out=M.forward(p,b['x']);mask=b['mask']>0;mse_mask=mask*(b['reference_known'][:,None] if objective=='b2_advantage' else 1);n=mask.sum(axis=-1);active=n>0
     selected=np.where(mask,out[:,:,0],-1e9).argmax(axis=-1);best=np.where(mask,b['benefit'],-1e9).max(axis=-1)
     actual=b['benefit'][np.arange(len(n)),selected]
@@ -44,14 +46,15 @@ def ranking_metrics(p,b,action_ids):
 
 def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=3500,max_steps=None,
           mode='pairwise',objective='terminal',semantic_weight=.05,representation='full',sampler='ancestry_uniform',
-          components='full',selection_metric='policy_ce',fit_case_ids=None,diagnostic=False,conditional=False):
+          components='full',selection_metric=None,fit_case_ids=None,diagnostic=False,conditional=False):
     if not 0<seconds<=3600 or not 1<=epochs<=20 or not 1<=batch_size<=256 or not 0<=semantic_weight<=1:raise ValueError('training resource bound')
     import mlx.core as mx
     mx.set_memory_limit(24<<30)
     if sampler not in ('uniform','ancestry_uniform'):raise ValueError('unknown sampler')
     if representation not in ('full','without_numbers','without_relations'):raise ValueError('unknown feature ablation')
     data,source=load_data(dataset)
-    if components not in ('full','policy_only') or selection_metric not in ('policy_ce','mean_best_known_regret'):raise ValueError('training objective/selection')
+    selection_metric=CM.selection_metric(selection_metric)
+    if components not in ('full','policy_only') or objective not in CM.OBJECTIVES:raise ValueError('training objective/selection')
     if type(diagnostic) is not bool or fit_case_ids is not None and not diagnostic:raise ValueError('fitting subsets are diagnostic only')
     cases={s:[r for r in source['cases'] if r['split']==s and 'tensors' in r] for s in data}
     if fit_case_ids is not None:
@@ -76,7 +79,7 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
     config={'dataset_id':source['id'],'seed':seed,'width':width,'epochs':epochs,'batch_size':batch_size,
             'sampler':sampler,'selection_metric':selection_metric,'mode':mode,'objective':objective,'semantic_weight':semantic_weight,'representation':representation,'lr':3e-4,'weight_decay':.01,
             'components':components,'diagnostic':diagnostic,'fit_case_ids':list(fit_case_ids) if fit_case_ids is not None else None,
-            'conditional':conditional,
+            'conditional':conditional,'metrics_schema':CM.VERSION,'metrics_sha256':sha(Path(CM.__file__)),
             'loader_sha256':sha(Path(__file__).with_name('controller_data.py')),'reference_convention':'first-root-factor/1','model_sha256':sha(Path(M.__file__)),'training_sha256':sha(Path(__file__))}
     from collections import Counter
     owners=[r['component'] for r in cases['train']]
@@ -95,7 +98,7 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
         weights['input.w'][disabled]=0
         m={k:mx.zeros_like(mx.array(v)) for k,v in weights.items()};v={k:mx.zeros_like(mx.array(v)) for k,v in weights.items()}
         state={'configuration':config,'epoch':0,'position':0,'order':None,'step':0,'unimproved':0,
-               'history':[],'updates':[],'best_validation':None,'initial_validation':None if diagnostic else metrics(weights,data['validation'],objective)}
+               'history':[],'updates':[],'best_validation':None,'initial_validation':None if diagnostic else CM.evaluate(weights,data['validation'],action_ids['validation'],objective=objective)}
     initial_weights=M.initialize(seed,width,conditional=conditional,catalogue=catalogue)
     initial_weights['input.w'][disabled]=0
     p={k:mx.array(v) for k,v in weights.items()};start=time.monotonic();last=start;jobs=0
@@ -127,9 +130,11 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
             if diagnostic:state['updates'].append({'step':step,'loss':float(value),'gradient_norm':float(norm)})
             if time.monotonic()-last>=240:checkpoint();last=time.monotonic()
         weights={k:np.asarray(v) for k,v in p.items()}
-        measured={**metrics(weights,data[selected_split],objective),**ranking_metrics(weights,data[selected_split],action_ids[selected_split])}
+        measured={**metrics(weights,data[selected_split],objective),**ranking_metrics(weights,data[selected_split],action_ids[selected_split]),
+                  **CM.evaluate(weights,data[selected_split],action_ids[selected_split],objective=objective)}
         observation={'epoch':state['epoch']+1,'step':state['step'],selected_split:measured}
         state['history'].append(observation);score=measured[selection_metric]
+        if score is None or not np.isfinite(score):raise ValueError('selection metric has no observed finite labels')
         improved=state['best_validation'] is None or score<state['best_validation']-1e-6
         if improved:state['best_validation']=score
         state['unimproved']=0 if improved else state['unimproved']+1
@@ -138,7 +143,7 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
     weights={k:np.asarray(v) for k,v in p.items()};reference=M.forward(weights,data[selected_split]['x'])
     accelerated=M.forward(p,mx.array(data[selected_split]['x']),xp=mx);mx.eval(accelerated)
     parity=bool(np.allclose(reference,np.asarray(accelerated),atol=1e-5,rtol=1e-4))
-    report={'schema':'controller-training/2','configuration':config,'parameters':sum(v.size for v in weights.values()),
+    report={'schema':'controller-training/3','configuration':config,'parameters':sum(v.size for v in weights.values()),
             'history':state['history'],'initial_validation':state['initial_validation'],'numpy_mlx_parity':parity,
             'executed_steps':state['step'],'diagnostic_only':diagnostic,'selected_on':selected_split,
             'parameter_delta_l2':float(np.sqrt(sum(np.sum((weights[k].astype(np.float64)-initial_weights[k])**2) for k in weights))),

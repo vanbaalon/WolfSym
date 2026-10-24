@@ -265,3 +265,30 @@ TEST_CASE("typed conditional inference and parent adapter need no Python", "[neu
     REQUIRE(KernelBridge::domain_implied(wolfsymb::pow_si(wolfsymb::sub(wolfsymb::pow_si(x,2),c->one()),-1),wolfsymb::pow_si(wolfsymb::sub(x,c->one()),-1)));
     REQUIRE_FALSE(KernelBridge::domain_implied(x,wolfsymb::pow_si(x,-1)));
 }
+
+TEST_CASE("bounded optional decision traces preserve fixed-work search", "[neural][telemetry]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"traceX");
+    auto e=wolfsymb::div(wolfsymb::sub(wolfsymb::pow_si(x,2),c->one()),wolfsymb::sub(x,c->one()));
+    Limits b;b.seconds=30;b.catalogue="v3";b.max_actions=24;b.max_candidates=4;b.max_subsets=4;
+    Session base,traced;base.search_profile("audit-lazy",512);traced.search_profile("audit-lazy",512);
+    traced.decision_trace(10000,1u<<20,true);
+    auto expected=base.search(e,b),actual=traced.search(e,b);
+    REQUIRE(actual.value==expected.value);REQUIRE(actual.trace.size()==expected.trace.size());
+    REQUIRE(actual.stats.actions_attempted==expected.stats.actions_attempted);
+    REQUIRE(actual.stats.distinct_children==expected.stats.distinct_children);
+    REQUIRE(expected.decision_events.empty());REQUIRE_FALSE(expected.decision_tracing);
+    REQUIRE(actual.decision_tracing);REQUIRE(actual.decision_bytes<=(1u<<20));
+    REQUIRE(actual.decision_omitted==0);REQUIRE_FALSE(actual.decision_events.empty());
+    bool state=false,attempt=false;double elapsed=0;
+    for(const auto& event:actual.decision_events){
+        REQUIRE(event.elapsed>=elapsed);elapsed=event.elapsed;
+        if(event.kind=="expand"){REQUIRE_FALSE(event.state_cbor.empty());state=true;}
+        if(event.kind=="attempt"){REQUIRE(event.action.size()==64);REQUIRE(event.target.size()==64);attempt=true;}
+    }
+    REQUIRE(state);REQUIRE(attempt);
+    traced.clear();traced.decision_trace(2,4096,true);auto bounded=traced.search(e,b);
+    REQUIRE(bounded.decision_events.size()<=2);REQUIRE(bounded.decision_bytes<=4096);REQUIRE(bounded.decision_omitted>0);
+    traced.decision_trace(0,0);auto disabled=traced.search(e,b);REQUIRE(disabled.decision_events.empty());
+    REQUIRE_THROWS_AS(traced.decision_trace(0,1),std::invalid_argument);
+    REQUIRE_THROWS_AS(traced.decision_trace(100001,100),std::invalid_argument);
+}
