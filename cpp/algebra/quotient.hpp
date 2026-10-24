@@ -20,8 +20,9 @@ namespace wolfsymb {
 enum class MonomialOrder { Lex, DegLex, DegRevLex };
 MonomialOrder monomial_order_from_name(const std::string& name);  // "lex" | "deglex" | "degrevlex"
 
-// Groebner engine for rational coefficients: "auto" (F4, multi-modular), "f4", or
-// "buchberger" (the generic engine over Q(i)(parameters), always used for parameters and I).
+// Groebner engine: "auto" (F4 for coefficients in Q(i), the generic Buchberger over
+// Q(i)(parameters) with parameters), "f4" (also parameters, through the block order
+// generators >> parameters; can be much larger), or "buchberger" (always generic).
 void set_groebner_engine(const std::string& name);
 std::string groebner_engine();
 

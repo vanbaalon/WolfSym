@@ -31,7 +31,7 @@ double now() { return std::chrono::duration<double>(std::chrono::steady_clock::n
 // divisibility mask and a linear hash (hash(a b) = hash(a) + hash(b)).
 class MonTable {
 public:
-    MonTable(int n, Order ord) : n_(n), ord_(ord), tmp_(n) {
+    MonTable(int n, OrderSpec ord) : n_(n), ord_(ord.order), block_(ord.block > 0 && ord.block < n ? ord.block : 0), tmp_(n) {
         uint64_t s = 0x9E3779B97F4A7C15ull;
         rnd_.resize(n);
         for (int i = 0; i < n; ++i) {
@@ -103,6 +103,10 @@ public:
     int cmp(Mon a, Mon b) const {
         if (a == b) return 0;
         const uint16_t *x = exp(a), *y = exp(b);
+        if (block_) {
+            int r = cmp_range(x, y, 0, block_, ord_);
+            return r ? r : cmp_range(x, y, block_, n_, Order::DegRevLex);
+        }
         if (ord_ != Order::Lex && deg_[a] != deg_[b]) return deg_[a] > deg_[b] ? 1 : -1;
         if (ord_ == Order::DegRevLex) {
             for (int i = n_ - 1; i >= 0; --i)
@@ -115,6 +119,22 @@ public:
     }
 
 private:
+    static int cmp_range(const uint16_t* x, const uint16_t* y, int lo, int hi, Order ord) {
+        if (ord != Order::Lex) {
+            uint32_t dx = 0, dy = 0;
+            for (int i = lo; i < hi; ++i) { dx += x[i]; dy += y[i]; }
+            if (dx != dy) return dx > dy ? 1 : -1;
+        }
+        if (ord == Order::DegRevLex) {
+            for (int i = hi - 1; i >= lo; --i)
+                if (x[i] != y[i]) return x[i] < y[i] ? 1 : -1;
+            return 0;
+        }
+        for (int i = lo; i < hi; ++i)
+            if (x[i] != y[i]) return x[i] > y[i] ? 1 : -1;
+        return 0;
+    }
+
     Mon put(uint64_t h, uint32_t d) {
         size_t mask = table_.size() - 1;
         size_t i = (size_t)(h ^ (h >> 29)) & mask;
@@ -155,6 +175,7 @@ private:
 
     int n_;
     Order ord_;
+    int block_;
     std::vector<uint16_t> tmp_;
     std::vector<uint64_t> rnd_;
     std::vector<uint16_t> exps_;
@@ -190,7 +211,7 @@ struct TraceMismatch {};
 
 class F4 {
 public:
-    F4(int n, Order ord, uint32_t p, Trace* record = nullptr, const Trace* replay = nullptr)
+    F4(int n, OrderSpec ord, uint32_t p, Trace* record = nullptr, const Trace* replay = nullptr)
         : T(n, ord), p_(p), p2_((int64_t)p * p), rec_(record), play_(replay) {}
 
     MonTable T;
@@ -715,7 +736,7 @@ uint32_t mod_coeff(const Num& c, uint32_t p, uint32_t s = 0) {
 
 int default_threads() { return (int)std::min(8u, std::max(1u, std::thread::hardware_concurrency())); }
 
-std::vector<ModPoly> run_mod(const std::vector<QPoly>& input, int nvars, Order order, uint32_t p, F4Stats* stats,
+std::vector<ModPoly> run_mod(const std::vector<QPoly>& input, int nvars, OrderSpec order, uint32_t p, F4Stats* stats,
                              Trace* record = nullptr, const Trace* replay = nullptr, int threads = 1, uint32_t sqrt_m1 = 0) {
     F4 f(nvars, order, p, record, replay);
     f.set_threads(threads);
@@ -889,12 +910,12 @@ Image combine(std::vector<ModPoly> g1, const std::vector<ModPoly>& g2, uint32_t 
 
 }  // namespace
 
-std::vector<ModPoly> groebner_mod(const std::vector<QPoly>& input, int nvars, Order order, uint32_t p, F4Stats* stats) {
+std::vector<ModPoly> groebner_mod(const std::vector<QPoly>& input, int nvars, OrderSpec order, uint32_t p, F4Stats* stats) {
     if (p < 3 || p >= (1u << 31) || !n_is_prime(p)) throw UnsupportedDomainError("groebner: the modulus must be a prime below 2^31");
     return run_mod(input, nvars, order, p, stats, nullptr, nullptr, default_threads());
 }
 
-std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, Order order, const QOptions& opt) {
+std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderSpec order, const QOptions& opt) {
     // Integer inputs: each polynomial times the lcm of its denominators (real and imaginary parts).
     std::vector<QPoly> in;
     std::vector<Z> coeffs;

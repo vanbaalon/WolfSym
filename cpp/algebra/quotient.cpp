@@ -309,12 +309,18 @@ GB make_gb(Work& w, const MP& p) {
 
 // Reduced Groebner basis over K (Buchberger with the product and chain
 // criteria, normal selection strategy).
-// F4 over Q (multi-modular) when the coefficients are rational: no parameters, no I.
-std::optional<std::vector<GB>> groebner_f4(Work& w, const std::vector<MP>& input) {
+// F4 (multi-modular, coefficients in Q(i)). Without parameters the result is the reduced
+// basis. With parameters (engine "f4" only), F4 runs on the block order generators >>
+// parameters, whose basis is a (not yet reduced) basis over Q(i)(parameters).
+std::optional<std::vector<MP>> groebner_f4(Work& w, const std::vector<MP>& input) {
     const Space& s = w.s();
-    if (g_engine == "buchberger" || (size_t)s.nv() != w.ng() + 1) return std::nullopt;
+    if (g_engine == "buchberger") return std::nullopt;
     const slong nv = s.nv(), iv = s.iv();
-    const int ng = (int)w.ng();
+    const int ng = (int)w.ng(), nx = (int)nv - 1;  // generators, then parameters; I is the last variable
+    // The block-order basis can be far larger than the basis over Q(parameters) (random
+    // systems that the generic engine reduces in milliseconds time out), so parameters use
+    // F4 only when asked for (engine "f4").
+    if (nx > ng && g_engine != "f4") return std::nullopt;
     std::vector<gb::QPoly> in;
     std::vector<slong> e(nv);
     fmpq_t q, zero;
@@ -327,7 +333,7 @@ std::optional<std::vector<GB>> groebner_f4(Work& w, const std::vector<MP>& input
             fmpq_mpoly_get_term_exp_si(e.data(), p.get(), t, s.ctx());
             fmpq_mpoly_get_term_coeff_fmpq(q, p.get(), t, s.ctx());
             Num c = e[iv] ? Num(zero, q) : Num(q, zero);
-            auto key = std::vector<uint32_t>(e.begin(), e.begin() + ng);
+            auto key = std::vector<uint32_t>(e.begin(), e.begin() + nx);
             auto it = terms.find(key);
             if (it == terms.end()) terms.emplace(key, c);
             else it->second = it->second + c;
@@ -341,13 +347,13 @@ std::optional<std::vector<GB>> groebner_f4(Work& w, const std::vector<MP>& input
     fmpq_clear(zero);
     gb::Order o = w.order() == MonomialOrder::Lex ? gb::Order::Lex
                   : w.order() == MonomialOrder::DegLex ? gb::Order::DegLex : gb::Order::DegRevLex;
-    std::vector<gb::QPoly> out = gb::groebner_q(in, ng, o);
-    std::vector<GB> G;
+    std::vector<gb::QPoly> out = gb::groebner_q(in, nx, gb::OrderSpec(o, nx > ng ? ng : 0));
+    std::vector<MP> B;
     std::vector<ulong> eu(nv, 0);
     for (const gb::QPoly& f : out) {
         MP m(s.ctx());
         for (const gb::Term& t : f) {
-            for (int i = 0; i < ng; ++i) eu[i] = t.exp[i];
+            for (int i = 0; i < nx; ++i) eu[i] = t.exp[i];
             eu[iv] = 0;
             if (!fmpq_is_zero(t.coeff.re())) fmpq_mpoly_push_term_fmpq_ui(m.get(), t.coeff.re(), eu.data(), s.ctx());
             eu[iv] = 1;
@@ -356,15 +362,20 @@ std::optional<std::vector<GB>> groebner_f4(Work& w, const std::vector<MP>& input
         eu[iv] = 0;
         fmpq_mpoly_sort_terms(m.get(), s.ctx());
         fmpq_mpoly_combine_like_terms(m.get(), s.ctx());
-        G.push_back(make_gb(w, w.primitive(m)));
+        B.push_back(std::move(m));
     }
-    std::sort(G.begin(), G.end(), [&](const GB& a, const GB& b) { return w.cmp(a.lm, b.lm) > 0; });
-    return G;
+    return B;
 }
 
 std::vector<GB> groebner(Work& w, std::vector<MP> input, bool trusted = false) {
     if (!trusted)
-        if (auto G = groebner_f4(w, input)) return *G;
+        if (auto B = groebner_f4(w, input)) {
+            if ((size_t)w.s().nv() != w.ng() + 1) return groebner(w, std::move(*B), true);  // reduce over K
+            std::vector<GB> G;
+            for (const MP& m : *B) G.push_back(make_gb(w, w.primitive(m)));
+            std::sort(G.begin(), G.end(), [&](const GB& a, const GB& b) { return w.cmp(a.lm, b.lm) > 0; });
+            return G;
+        }
     std::vector<GB> G;
     for (MP& p : input) {
         if (trusted) {  // an externally computed basis: keep the elements as they are

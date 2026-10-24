@@ -109,3 +109,17 @@ def test_gaussian_lex_shape():
     x, y = ws.symbols("x y")
     I = ws.I
     assert ws.groebner_basis([x**3 - I, y**2 - x - I], [x, y], "lex") == [x - y**2 + I, y**6 - 3 * I * y**4 - 3 * y**2]
+
+
+def test_parameters_block_order_on_request():
+    # engine "f4": the block order generators >> parameters gives a basis over Q(parameters);
+    # the default keeps the generic engine for parameters.
+    x, y, a, b = ws.symbols("x y a b")
+    polys = [a * x**2 + y - b, x * y - a, y**2 - b * x + 1]
+    default = ws.quotient_ring([x, y], polys).basis
+    _core.set_groebner_engine("f4")
+    try:
+        f4 = ws.quotient_ring([x, y], polys).basis
+    finally:
+        _core.set_groebner_engine("auto")
+    assert [str(p) for p in f4] == [str(p) for p in default]
