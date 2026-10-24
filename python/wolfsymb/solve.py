@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from . import _core
 from ._core import Expr
-from .api import Ball, _as_expr, number, parse, symbol, sqrt
+from .api import Ball, _accepts_budget, _as_expr, number, parse, symbol, sqrt
 
 
 def _ball(t):
@@ -179,6 +179,7 @@ def _expand(e):
     return expand(e)
 
 
+@_accepts_budget
 def solve(equations, unknowns) -> Solutions:
     """Solutions of a polynomial system with rational coefficients (equations are
     expressions equal to zero, or (lhs, rhs) pairs). Zero-dimensional systems only:

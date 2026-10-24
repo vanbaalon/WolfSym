@@ -72,6 +72,21 @@ class Budget:
     nodes: int | None = None
 
 
+def _accepts_budget(fn):
+    """Adds ``budget=Budget(seconds=s)`` to fn: the call runs under a cooperative time limit
+    (TimeBudgetExceeded when it is exceeded; interrupt_all() stops it as well)."""
+    import functools
+
+    @functools.wraps(fn)
+    def wrapper(*args, budget: "Budget | None" = None, **kwargs):
+        if budget is not None and budget.seconds is not None:
+            with time_limit(budget.seconds):
+                return fn(*args, **kwargs)
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
 def budget(terms: int | None = None, seconds: float | None = None, nodes: int | None = None) -> Budget:
     return Budget(terms=terms, seconds=seconds, nodes=nodes)
 
@@ -182,6 +197,7 @@ def zeta(*s):
     return _core.function("mzv", -1, args[0].context)(*args)
 
 
+@_accepts_budget
 def zeta_reduce(e, even_basis: str = "pi") -> Expr:
     """Reduce every multiple zeta value in e (an expression or a series) to the basis (FacetIR zetaReduce).
 
@@ -339,6 +355,7 @@ def free_symbols(expr: Expr) -> set[Expr]:
     return set(_core.free_symbols(_as_expr(expr)))
 
 
+@_accepts_budget
 def substitute(expr: Expr, mapping: Mapping, simultaneous: bool = True) -> Expr:
     """Simultaneous, symbols-only substitution (catalogue 010)."""
     if not simultaneous:
@@ -359,6 +376,7 @@ def canonical(expr: Expr) -> Expr:
     return _core.canonical(_as_expr(expr))
 
 
+@_accepts_budget
 def diff(expr, var: Expr, n: int = 1) -> Expr:
     """Exact derivative (catalogue 029)."""
     return _core.diff(_as_expr(expr), var, n)
@@ -490,6 +508,7 @@ class Ball:
         return f"{self.real} + {self.imag}*I"
 
 
+@_accepts_budget
 def evaluate(expr, substitutions: Mapping | None = None, backend: str = "exact", digits: int = 30):
     """Exact or explicitly numerical evaluation (catalogue 089).
 
@@ -902,6 +921,7 @@ def _point(point, context):
     return _as_expr(point, context), False
 
 
+@_accepts_budget
 def series(expr, x: Expr, point=0, order=6, *, terms: int | None = None, side: int = 1) -> Series:
     """Series of expr in x at point (a number, an expression, or oo).
 
@@ -922,6 +942,7 @@ def series(expr, x: Expr, point=0, order=6, *, terms: int | None = None, side: i
     return parts[0] if len(parts) == 1 else SeriesSum(parts)
 
 
+@_accepts_budget
 def inverse_series(s, var: Expr | None = None):
     """Series of the inverse function (Mathematica's InverseSeries): for
     s = b0 + b1 (x - a) + ... with b1 != 0, x as a series in ``var`` (default
@@ -952,6 +973,7 @@ class SeriesSum:
         return " + ".join(f"({p!r})" for p in self.parts)
 
 
+@_accepts_budget
 def asymptotic(expr, x: Expr, point=oo, terms: int = 1) -> Expr:
     """The first ``terms`` nonzero terms of the expansion at point (default oo)."""
     return series(expr, x, point, terms=terms).truncate()
@@ -986,6 +1008,7 @@ def _limit_value(pair):
     return _LIMIT_VALUES[kind](value)
 
 
+@_accepts_budget
 def limit(expr, x: Expr, point, direction: str = "both"):
     """Limit of expr as x -> point (a number, an expression, oo or -oo).
 

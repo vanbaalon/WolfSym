@@ -123,3 +123,14 @@ def test_parameters_block_order_on_request():
     finally:
         _core.set_groebner_engine("auto")
     assert [str(p) for p in f4] == [str(p) for p in default]
+
+
+def test_budget_stops_groebner_and_solve():
+    # The time limit reaches the pool workers of F4, the replays and the RUR.
+    import time
+    gens, polys = _system("katsura10")
+    for f in (lambda b: ws.groebner_basis(polys, gens, budget=b), lambda b: ws.solve(polys, gens, budget=b)):
+        t = time.perf_counter()
+        with pytest.raises(ws.errors.TimeBudgetExceeded):
+            f(ws.Budget(seconds=0.2))
+        assert time.perf_counter() - t < 2.0
