@@ -15,11 +15,41 @@
       "metadata_observed": "GitLab project 51494644; benchmarks/example_coeffs directory exists",
       "license_status": "artifact_terms_unresolved",
       "stage": "discovery_only",
+      "training_allowed": false,
+      "acquisition_role": "primary external rational-workload candidate",
+      "strategy_evidence_checked_on": "2026-10-24"
+    },
+    {
+      "id": "sympy-rational-tests",
+      "priority": 2,
+      "url": "https://github.com/sympy/sympy/blob/master/sympy/simplify/tests/test_ratsimp.py",
+      "evidence": "https://github.com/sympy/sympy/blob/master/LICENSE",
+      "artifact_lead": "static rational test expressions and original issue ancestry",
+      "metadata_observed": "repository license inspected; fixture inventory pending",
+      "license_status": "repository_BSD_terms_and_additional_notices_observed_artifact_review_pending",
+      "stage": "discovery_only",
+      "training_allowed": false,
+      "acquisition_role": "small regression and boundary controls",
+      "strategy_evidence_checked_on": "2026-10-24"
+    },
+    {
+      "id": "finiteflow",
+      "priority": 3,
+      "url": "https://github.com/peraro/finiteflow",
+      "evidence": "https://github.com/peraro/finiteflow/blob/master/README.md",
+      "license_evidence": "https://github.com/peraro/finiteflow/blob/master/LICENSE.md",
+      "metadata_observed": "README describes multivariate rational reconstruction and tutorials; repository lists tests/tests_json. MIT license text inspected. Analytic-expression artifact inventory and inherited provenance remain pending.",
+      "artifact_lead": "pythonapi/tutorials and mathlink/tutorial.wl; analytic test inputs if available",
+      "acquisition_role": "external analytic-input scouting; finite-field samples alone are not simplification seeds",
+      "license_status": "repository_MIT_observed_artifact_review_pending",
+      "stage": "discovery_only",
+      "strategy_evidence_checked_on": "2026-10-24",
+      "revision": "not_pinned_no_expression_artifact_acquired",
       "training_allowed": false
     },
     {
       "id": "tueda-polybench",
-      "priority": 2,
+      "priority": 4,
       "url": "https://github.com/tueda/polybench",
       "evidence": "https://github.com/tueda/polybench/blob/main/LICENSE",
       "artifact_lead": "polybench/prob.py and polybench/poly.py problem/generator definitions",
@@ -27,22 +57,13 @@
       "metadata_observed": "GitHub contents inventory confirms both paths",
       "license_status": "repository_MIT_observed_artifact_review_pending",
       "stage": "discovery_only",
-      "training_allowed": false
-    },
-    {
-      "id": "sympy-rational-tests",
-      "priority": 3,
-      "url": "https://github.com/sympy/sympy/blob/master/sympy/simplify/tests/test_ratsimp.py",
-      "evidence": "https://github.com/sympy/sympy/blob/master/LICENSE",
-      "artifact_lead": "static rational test expressions and original issue ancestry",
-      "metadata_observed": "repository license inspected; fixture inventory pending",
-      "license_status": "repository_BSD_terms_and_additional_notices_observed_artifact_review_pending",
-      "stage": "discovery_only",
-      "training_allowed": false
+      "training_allowed": false,
+      "acquisition_role": "polynomial GCD/factorization component evaluation",
+      "strategy_evidence_checked_on": "2026-10-24"
     },
     {
       "id": "simplipy-corpora",
-      "priority": 4,
+      "priority": 5,
       "url": "https://github.com/psaegert/simplipy",
       "evidence": "https://github.com/psaegert/simplipy/blob/main/LICENSE",
       "artifact_lead": "benchmarks/corpus manifests and external data notices",
@@ -50,22 +71,24 @@
       "metadata_observed": "GitHub inventory confirms raw_skeletons.json and raw_skeletons_nv.json; contents not downloaded by the inventory",
       "license_status": "repository_MIT_observed_corpus_terms_unresolved",
       "stage": "discovery_only",
-      "training_allowed": false
+      "training_allowed": false,
+      "acquisition_role": "secondary corpus discovery pending eligibility and terms"
     },
     {
       "id": "srbench-formulas",
-      "priority": 5,
+      "priority": 6,
       "url": "https://github.com/cavalab/srbench",
       "evidence": "https://cavalab.org/srbench/datasets/",
       "artifact_lead": "upstream ground-truth rational formulas; numerical datasets are not exact simplification pairs",
       "metadata_observed": "framework GPL-3.0 and dataset purpose inspected",
       "license_status": "framework_GPL_3_0_observed_upstream_data_terms_unresolved",
       "stage": "discovery_only",
-      "training_allowed": false
+      "training_allowed": false,
+      "acquisition_role": "lower-priority numerical-regression formula lead"
     },
     {
       "id": "arxiv-hep-th-notebooks",
-      "priority": 6,
+      "priority": 7,
       "url": "https://arxiv.org",
       "evidence": "https://arxiv.org/abs/2312.17745v1",
       "artifact_lead": "direct versioned .nb ancillary attachments to papers categorized hep-th",
@@ -74,9 +97,11 @@
       "manifest": "../local/arxiv-hep-th-notebooks/manifest.json",
       "receipt": "../reports/arxiv_notebooks.json",
       "license_status": "paper_license_links_retained_attachment_terms_review_pending",
-      "stage": "raw_archive_unevaluated",
+      "stage": "archived_held_motif_inventory_no_training_admission",
       "expressions_admitted": 0,
-      "training_allowed": false
+      "training_allowed": false,
+      "acquisition_role": "inspect existing held archive for evaluation eligibility before further acquisition",
+      "held_inventory_evidence": "AUTHORED_MULTISTEP_500.md"
     },
     {
       "id": "symbolica-artifacts",
@@ -89,5 +114,8 @@
       "stage": "excluded",
       "training_allowed": false
     }
-  ]
+  ],
+  "strategy_updated_on": "2026-10-24",
+  "plan_version": "CA-1.2",
+  "training_source_policy": "Original owned computations and user-authorized authored data; external expressions evaluation-only."
 }
