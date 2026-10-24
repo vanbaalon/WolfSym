@@ -17,6 +17,91 @@ def reference(path):
     return {'path': str(path.relative_to(MODULE)), 'sha256': sha(path)}
 
 
+def round10():
+    """Freeze a cost-only control: no policy fit or native runtime changes."""
+    import re
+    import numpy as np
+    from wolfsymb_neural.learning import controller_data as D
+    destination=MODULE/'reports/round10_costs.json'
+    if destination.exists():raise FileExistsError('round-ten receipt already frozen')
+    config=load_json(MODULE/'configs/performance_round10.json')
+    directory=LOCAL/'round10-cost-controls-v1';timed=LOCAL/'round10-cost-comparison-v1'
+    fit=load_json(directory/'report.json');comparison=load_json(timed/'report.json')
+    estimate=load_json(directory/'train-estimate.json')
+    if fit['status']!='complete' or comparison['status']!='complete':raise ValueError('cost experiment incomplete')
+    if kernel.provenance()!=config['runtime']['kernel']:raise ValueError('cost runtime differs')
+    if sha(directory/'train-estimate.json')!=fit['estimate_sha256']:raise ValueError('TRAIN estimator changed')
+    for field in ('report','estimate'):
+        ref=config['calibration'][field]
+        if sha(MODULE/ref['path'])!=ref['sha256']:raise ValueError('calibration configuration artifact differs')
+    _,a=D.load(directory/'views/control');_,b=D.load(directory/'views/failure')
+    if a!=b:raise ValueError('cost arms use different data')
+    archives=[]
+    for key in fit['identity']['sources'].values():
+        path=directory/'sources'/(key+'.py')
+        if sha(path)!=key:raise ValueError('cost source archive changed')
+        archives.append(reference(path))
+    models=[]
+    parents=LOCAL/'round7-data-controls-v1/failure/models/fit'
+    for name in ('control','global_cost','failure'):
+        for seed in (0,1,2):
+            path=directory/name/'models/fit'/f'seed-{seed}'/'best'
+            p,m=M.load(path);old,base=M.load(parents/f'seed-{seed}'/'best')
+            if m['training']['parent_checkpoint_id']!=base['id']:raise ValueError('cost control parent differs')
+            for key in old:
+                if key=='input.w':np.testing.assert_array_equal(p[key][:,[0,2]],old[key][:,[0,2]])
+                elif key=='input.b':np.testing.assert_array_equal(p[key][[0,2]],old[key][[0,2]])
+                else:np.testing.assert_array_equal(p[key],old[key])
+            if name=='control' and m['weights']['sha256']!=base['weights']['sha256']:raise ValueError('floor control weights changed')
+            if sha(path/'checkpoint.json')!=comparison['identity']['models'][name][seed]:raise ValueError('timed checkpoint differs')
+            models.append({'arm':name,'seed':seed,'checkpoint':reference(path/'checkpoint.json'),
+                           'policy_stop_semantic_parameters_equal':True})
+    for observation in comparison['observations']:
+        if not observation['path_replayed'] or sha(timed/observation['artifact'])!=observation['sha256']:
+            raise ValueError('cost selected path artifact changed')
+    if comparison['paths_replayed']!=2400 or comparison['timing_blocks']!=1:raise ValueError('cost cohort/blocks differ')
+    if comparison['identity']!=config['evaluation']['identity']:raise ValueError('timed configuration differs')
+    tests={}
+    for mode in ('on','off'):
+        path=LOCAL/f'round10-tests-{mode}-v1.log';log=path.read_text();match=re.search(r'(\d+) passed(?:, (\d+) skipped)? in ',log)
+        if not match or 'FAILED ' in log:raise ValueError('cost module qualification incomplete/failed')
+        tests[mode]={'passed':int(match[1]),'skipped':int(match[2] or 0),'log':reference(path)}
+    summaries={name:{t:{k:v for k,v in value.items() if k!='pairs'} for t,value in values.items()}
+               for name,values in comparison['comparisons'].items()}
+    artifacts=[MODULE/'configs/performance_round10.json',directory/'identity.json',directory/'train-estimate.json',
+               directory/'report.json',directory/'views/control/dataset.json',directory/'views/failure/dataset.json',
+               timed/'identity.json',timed/'report.json']
+    result={'schema':'neural-round10-costs/1','created_utc':datetime.now(timezone.utc).isoformat(),
+            'configuration':reference(artifacts[0]),'kernel':kernel.provenance(),'artifacts':[reference(p) for p in artifacts],
+            'source_archives':archives,'models':models,'arm_aliases':config['evaluation']['arm_aliases'],
+            'calibration':{'train_rows':fit['train_rows'],'validation_rows':fit['validation_rows'],
+                'target':fit['target'],'train_censored_observations':sum(r['censored'] for r in estimate['operations'].values()),
+                'global_median':estimate['global'],'operation_estimates':estimate['operations'],
+                'held':fit['validation_calibration'],'numpy_native_parity':fit['numpy_native_parity']},
+            'comparisons':summaries,'paths_replayed':comparison['paths_replayed'],
+            'maximum_observed_overrun_seconds':max(r['overrun'] for r in comparison['observations']),
+            'reused_development_components':comparison['independent_held_components'],'module_tests':tests,
+            'new_policy_fits':0,'native_cpp_changed':False,'native_builds_sanitizers_wheels_rerun':False,
+            'production_promoted':False,'neural_advantage_established':False,'frozen_expression_shards_opened':False,
+            'decisions':{'reference':'keep selected floor-cost reference until a separately reviewed promotion decision',
+                'cost':'calibration and equal-time outcomes are separate gates; retain all predeclared comparisons',
+                'objective':'do not reinterpret the combined NS-2 benefit as a terminal ratio; consistent queue work requires separate same-witness terminal/step targets'},
+            'limitations':['seven repeatedly used development groups, three policy seeds and one timing block; not independent confirmation',
+                'fresh native session timings do not establish cold shared-kernel caches or end-to-end admission costs',
+                'no held censored observations in this cohort; held tail calibration remains unmeasured',
+                'operation/size/ancestry slices reported; coefficient-bit/cache-state and conditional learned-cost comparisons remain open',
+                'the cost statistic is fit once; repeated policy seeds do not make it three independent cost fits',
+                'legacy queue normalization and proposal-time stale cost priorities remain unchanged',
+                'previously qualified fixed-parent runtime; moving-parent and new-wheel gates remain open'],
+            'implementation_commits':['73aa8e4'],'source_sha256':sha(__file__)}
+    save(destination,result)
+    with (MODULE/'reports/history.jsonl').open('a') as stream:
+        stream.write(json.dumps({'date':'2026-10-24','report':destination.name,'sha256':sha(destination),
+            'implementation_commits':result['implementation_commits'],
+            'decision':'Frozen-policy selected-action cost control completed; calibration and timed comparisons retained separately. No production promotion.'},separators=(',',':'))+'\n')
+    print(json.dumps({'report':reference(destination),'comparisons':summaries},indent=2))
+
+
 def round9():
     """Freeze acquisition evidence; this round makes no new learning comparison."""
     import re
@@ -412,6 +497,6 @@ def main():
 
 if __name__ == '__main__':
     import argparse
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--round',type=int,choices=(6,7,8,9),default=6)
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--round',type=int,choices=(6,7,8,9,10),default=6)
     args=parser.parse_args()
-    {6:main,7:round7,8:round8,9:round9}[args.round]()
+    {6:main,7:round7,8:round8,9:round9,10:round10}[args.round]()

@@ -56,6 +56,11 @@ Export three cost settings with policy, stop and semantic weights unchanged:
 2. Global: the TRAIN product-limit median.
 3. Per-operation: the supported operation median, with explicit global fallback.
 
+The floor setting deliberately suppresses the time penalty. Its large timing
+error is expected and is not evidence that calibrated costs improve search.
+The meaningful calibration baseline is the global estimate; the floor remains
+the selected runtime control until an equal-time comparison supports a change.
+
 Operation one-hot columns encode these baselines in the existing linear cost
 head. The three distinct policy seeds remain distinct; the cost statistic is
 fit once, not three independently learned predictors. Pin the TRAIN estimate

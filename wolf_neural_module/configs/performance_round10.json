@@ -1,0 +1,91 @@
+{
+  "schema": "performance-round10/1",
+  "implementation_commit": "73aa8e4",
+  "runtime": {
+    "package": ".build/packages/round7/on",
+    "kernel": {
+      "version": "0.1.0",
+      "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+      "binary_sha256": "fe5d9fcc47974e4bac82566f5ac4c0c144bd63e4453b8bee9eaaa8447f29f7cb"
+    },
+    "native_version": "0.3.2",
+    "parent_snapshot": "04c1f1d plus qualified adapter"
+  },
+  "calibration": {
+    "report": {
+      "path": "local/round10-cost-controls-v1/report.json",
+      "sha256": "e229f0a795a7d18f8049d095532d4362dbfd1a25cf87a70866c16230002cd3dc"
+    },
+    "estimate": {
+      "path": "local/round10-cost-controls-v1/train-estimate.json",
+      "sha256": "d8fad3a777eca468511a80cda875eaef9eff0eab0e1f324f17ed35692615fc83"
+    },
+    "target": "fresh-native-session selected-action timer; not admission or cold shared-kernel time",
+    "policy_training": false,
+    "fitting_split": "train",
+    "estimator": "ancestry-balanced weighted product-limit median"
+  },
+  "evaluation": {
+    "identity": {
+      "schema": "matched-data-comparison/1",
+      "control_dataset": "74ae5692176d12d65daf87ee920af13011cc75f3c256053afc5e16bc50431955",
+      "failure_dataset": "74ae5692176d12d65daf87ee920af13011cc75f3c256053afc5e16bc50431955",
+      "kernel": {
+        "version": "0.1.0",
+        "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+        "binary_sha256": "fe5d9fcc47974e4bac82566f5ac4c0c144bd63e4453b8bee9eaaa8447f29f7cb"
+      },
+      "models": {
+        "control": [
+          "f6d78875e21fe48b4a4df0a65f77437f830ec35d356b3606294c66cfa0779cf7",
+          "921631cf8486a5412b7da0fb9881d3a2d5e21dc07bfe213b0d4df58f71e7576c",
+          "911111c815a6d5dc835c6ea2a8adaa09b73b46ca397fd90f146dc5264d5b422a"
+        ],
+        "failure": [
+          "4c4dc67ac5366ba800db355b3bb9aa9d57a84c4f572cce029af345a0caf0614f",
+          "a5812edc0d3c3cb8a610ef9a1f236f003e3f4e7c5809b92e837d233da3e894b3",
+          "4468efcf09284c27ce472f4bb8915eb89ce0df991c566c6d690ef62f0f44679a"
+        ],
+        "global_cost": [
+          "4b0a4b7720a00835d6c890d2e5b616b5ab9626924d07a5b28364d73058c46dcc",
+          "12cf866fbbf44590540e5e8779e25224e72f0e8c2c68e756d0303285cc588f36",
+          "10e9e8176e037c92ae74613e8e7314ba5de416eeaf3e94d71939a27f424acbe6"
+        ]
+      },
+      "budgets": [
+        0.1,
+        1.0
+      ],
+      "blocks": 1,
+      "order_seed": 0,
+      "reuse_admission": true,
+      "source_sha256": "0c1a4616f884c48f6b7716a33f80c5583dad1b89582b866174bb5b3ae98ea1de",
+      "deadline_sha256": "5171e97c0f2e8047da5368f08895193f8684c485d34e0096bebd31acecf3d422",
+      "native_wrapper_sha256": "172053997c90a3eafaaccba076c2fa24ca717779f343c57b2d5dadb5aaf60794",
+      "admission_sha256": "f9649e904a892ecd28c859ee53ea5e4ea070853b8af706e535f2467fd9d2b964",
+      "resident_protocol": "prewarm-each-request/2",
+      "profile": "audit-lazy",
+      "reserve_every": 4,
+      "extra_control": "global_cost"
+    },
+    "validation_inputs": 100,
+    "ancestry_groups": 7,
+    "arm_aliases": {
+      "control": "floor_cost",
+      "global_cost": "global_cost",
+      "failure": "per_operation_cost",
+      "b2": "deterministic_b2"
+    }
+  },
+  "source_dataset": {
+    "path": "local/round7-data-controls-v1/views/failure",
+    "id": "74ae5692176d12d65daf87ee920af13011cc75f3c256053afc5e16bc50431955"
+  },
+  "resources": {
+    "job_wall_seconds": 1800,
+    "flint_threads_per_active_worker": 1,
+    "max_resident_solver_workers": 4
+  },
+  "production_promoted": false,
+  "frozen_test_access": false
+}

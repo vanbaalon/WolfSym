@@ -55,3 +55,25 @@ def test_calibration_metrics_do_not_assign_exact_errors_to_censored_costs():
     result=C.metrics(rows,predictions)['overall']
     assert result['log2_mae']==0 and result['censored_lower_bound_violations']==1
     assert result['censored_mean_shortfall']==10
+
+
+def test_timing_loader_separates_value_masks_continuation_censoring_and_edge_timers(tmp_path):
+    from wolfsymb_neural.learning.checkpoint import write_tensors,sha
+    x=np.zeros((3,413),np.float32);x[:,6]=np.log1p(123)
+    for i,op in enumerate(('factor','together','expand')):x[i,C.OP_COLUMNS[C.OPERATIONS_V3.index(op)]]=1
+    arrays={'x':x,'mask':np.zeros(3,np.float32),'cost_mask':np.ones(3,np.float32),
+            'censored':np.array([0,0,1],np.float32),'log_seconds':np.array([-10,-2,2],np.float32)}
+    path=tmp_path/'cases'/'a.safetensors';write_tensors(path,arrays)
+    case={'id':'a','split':'train','component':'A','provenance':{'external_expression_used':False},
+          'actions':[{'id':str(i),'operation':op} for i,op in enumerate(('factor','together','expand'))],
+          'observations':[{'action':{'id':'0'},'status':'timing_censored','selected_action_seconds':2**-10},
+                          {'action':{'id':'1'},'status':'unresolved','seconds':.25},
+                          {'action':{'id':'2'},'status':'unresolved','seconds':4,'timeout':True}],
+          'tensors':{'sha256':sha(path),'shapes':{k:list(v.shape) for k,v in arrays.items()}}}
+    held={**case,'id':'held-file-does-not-exist','split':'validation'}
+    edge_only={**case,'id':'edge-file-does-not-exist','observations':[]}
+    rows,excluded=C.observations(tmp_path,{'cases':[case,held,edge_only]},'train')
+    assert [r['operation'] for r in rows]==['factor','expand']
+    assert [r['censored'] for r in rows]==[False,True]
+    assert all(r['size']=='100_299' for r in rows)
+    assert excluded=={'non_selected_action_duration':1,'no_selected_action_observations':1}
