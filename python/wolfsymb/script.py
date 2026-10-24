@@ -450,11 +450,16 @@ def _rotate(e, r):
 # ---------------------------------------------------------------- the interpreter
 
 class Interpreter:
-    def __init__(self, out=None, echo: bool = True, trace: bool = False, keep_going: bool = False):
+    def __init__(self, out=None, echo: bool = True, trace: bool = False, keep_going: bool = False,
+                 strict: bool = False):
         self.out = out if out is not None else sys.stdout
         self.echo = echo
         self.trace = trace
         self.keep_going = keep_going
+        self.strict = strict      # name clashes are errors; definitions declare their imports
+        self.symbol_uses = {}     # name -> (value name, line): the name occurs as a symbol in that value
+        self.late_reads = {}      # name -> [(function, line)]: read late by a function defined while bound
+        self.defined_at = {}      # name -> line of its latest global binding
         self.errors = []          # (line, message) with keep_going
         self.env = {}
         self.assumed = {}
@@ -479,8 +484,39 @@ class Interpreter:
         self.warnings.append(text)
         print(text, file=sys.stderr)
 
+    def clash(self, message: str):
+        """A name clash: an error in strict mode, else a warning."""
+        if self.strict:
+            raise ScriptError(f"strict: {message}")
+        self.warn(message)
+
+    def track(self, name: str, value):
+        """Name diagnostics for a new global binding (scoping plan S3)."""
+        line = getattr(self, "lineno", 0)
+        if name in self.symbol_uses and self.symbol_uses[name][0] != name:
+            holder, at = self.symbol_uses.pop(name)
+            self.clash(f"{name} is a symbol in {holder} (line {at}); {holder} keeps the symbol, "
+                       f"later uses of {name} mean the new value")
+        if name in self.late_reads and name in self.env:
+            for fname, at in self.late_reads.pop(name):
+                self.clash(f"{fname} (line {at}) reads {name} when called: it now sees the new value "
+                           f"(define {fname} with @ uses({name}) to keep the value it had)")
+        stack, seen = [value], 0
+        while stack and seen < 64:
+            v = stack.pop()
+            seen += 1
+            if isinstance(v, list):
+                stack.extend(v[:16])
+            elif isinstance(v, Expr) and not v.is_number():
+                for sym in api.free_symbols(v):
+                    if sym.name != name:
+                        self.symbol_uses.setdefault(sym.name, (name, line))
+        self.defined_at[name] = line
+
     def bind(self, name: str, value):
         """A global binding, with a warning when it hides a built-in, a constant or a generator."""
+        if not isinstance(value, UserFunction):
+            self.track(name, value)
         if name in BUILTINS or name in SPECIAL:
             self.warn(f"'{name}' hides the built-in function of that name")
         elif name in CONSTANTS:
@@ -495,6 +531,8 @@ class Interpreter:
     def run(self, text: str, name: str = "<script>"):
         started = time.perf_counter()
         self.name = name
+        if text.lstrip().startswith("# strict"):
+            self.strict = True
         for lineno, stmt in _statements(text):
             self.lineno = lineno
             t0 = time.perf_counter()
@@ -530,6 +568,24 @@ class Interpreter:
             raise ScriptError(f"{', '.join(names)} := ... needs a list of {len(names)} values")
         for n, v in zip(names, value):
             self.bind(n, v)
+
+    def names_report(self) -> str:
+        """--names: every global name, what it is, where it was bound and how it is used."""
+        rows = []
+        for n in sorted(set(self.env) - {"previousResult"}):
+            v = self.env[n]
+            kind = ("isolated function" if isinstance(v, UserFunction) and isinstance(v.env, Scope) and v.env.sealed
+                    else "function" if isinstance(v, UserFunction) else "list" if isinstance(v, list) else "value")
+            notes = []
+            if n in self.symbol_uses:
+                notes.append(f"symbol in {self.symbol_uses[n][0]} (line {self.symbol_uses[n][1]})")
+            if n in self.late_reads:
+                notes.append("read late by " + ", ".join(f for f, _ in self.late_reads[n]))
+            rows.append(f"  {n:20s} {kind:18s} line {self.defined_at.get(n, '?')!s:5s} {'; '.join(notes)}")
+        free = sorted(set(self.symbol_uses) - set(self.env))
+        if free:
+            rows.append("  symbols: " + ", ".join(free))
+        return "\n".join(["names:"] + rows)
 
     def statement(self, t, src: str):
         if "atom" in t and t["atom"] == "str":
@@ -586,6 +642,16 @@ class Interpreter:
         existing = home.get(name)
         if attrs and ("uses" in attrs or "isolated" in attrs):
             home = self.isolated_home(name, lhs, rhs, guard, attrs, scope)
+        elif scope is None:
+            if self.strict:
+                raise ScriptError(f"strict: {name} must declare what it uses: {name}(...) := ... @ uses(names) "
+                                  f"or @ isolated")
+            params = _free_names(lhs, set())
+            reads = _free_names(rhs, set()) | (_free_names(guard, set()) if guard is not None else set())
+            for n in reads - params - {name}:
+                if n in self.env and not isinstance(self.env[n], UserFunction):
+                    self.late_reads.setdefault(n, []).append((name, getattr(self, "lineno", 0)))
+            self.defined_at[name] = getattr(self, "lineno", 0)
         base = existing if isinstance(existing, UserFunction) and existing.name == name else None
         from .patterns import _kind
         if any(a.get("head") == "meta" and _kind(a) in ("seq", "seq?") for a in lhs["args"]):
@@ -949,7 +1015,7 @@ class Interpreter:
             return self.value_of(name, env)
         if numbers and isinstance(v, Expr) and v.is_number():
             return v          # diff(f, x, n) with n := 2: an order
-        self.warn(f"{name} has the value {_show(v)[:40]}; {where} uses the symbol {name}")
+        self.clash(f"{name} has the value {_show(v)[:40]}; {where} uses the symbol {name}")
         return api.symbol(name)
 
     def value_of(self, name, env):
@@ -2813,13 +2879,15 @@ def main(argv=None) -> int:
         argv = argv[1:]
     flags = [a for a in argv if a.startswith("--")]
     paths = [a for a in argv if not a.startswith("--")]
-    unknown = set(flags) - {"--md", "--trace", "--help", "--keep-going"}
+    unknown = set(flags) - {"--md", "--trace", "--help", "--keep-going", "--strict", "--names"}
     if unknown:
         print(f"unknown option {sorted(unknown)[0]}", file=sys.stderr)
         return 2
     if not paths or "--help" in flags or paths[0] in ("-h", "help"):
         print(__doc__)
-        print("Options: --md (write a markdown report next to each script), --trace (time per statement)")
+        print("Options: --md (write a markdown report next to each script), --trace (time per statement),")
+        print("  --keep-going (continue past failing statements), --names (table of names and clashes),")
+        print("  --strict (name clashes are errors; definitions declare @ uses(...) or @ isolated; or start with # strict)")
         print("Built-in functions:", ", ".join(sorted(set(BUILTINS) | set(SPECIAL) - set("+-*/^"))))
         return 0
     if len(paths) > 1:
@@ -2837,9 +2905,11 @@ def main(argv=None) -> int:
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
         global _CURRENT
-        it = Interpreter(trace="--trace" in flags, keep_going="--keep-going" in flags)
+        it = Interpreter(trace="--trace" in flags, keep_going="--keep-going" in flags, strict="--strict" in flags)
         _CURRENT = it
         it.run(text, path)
+        if "--names" in flags:
+            print(it.names_report())
     except ScriptError as ex:
         sys.stdout.flush()
         print(f"error: {ex}", file=sys.stderr)

@@ -101,3 +101,30 @@ def test_uses_of_an_undefined_name_is_an_error():
     from wolfsymb.script import ScriptError
     with pytest.raises(ScriptError, match="not defined"):
         run("f(x) := x + zz @ uses(zz)\n")
+
+
+def test_clash_warnings_and_names_report():
+    it, out = run("""eq := x^2 + 1
+x := 3
+a := 2
+f(y) := a y
+a := 5
+f2(y) := y + c
+c := 4
+""")
+    assert any("x is a symbol in eq (line 1)" in w for w in it.warnings)
+    assert any("f (line 4) reads a when called" in w for w in it.warnings)
+    assert not any("f2" in w for w in it.warnings)       # a forward reference is ordinary style
+    report = it.names_report()
+    assert "f2" in report and "function" in report
+
+
+def test_strict_mode():
+    import pytest
+    from wolfsymb.script import ScriptError
+    with pytest.raises(ScriptError, match="strict: f must declare"):
+        run("# strict\nf(x) := x^2\n")
+    with pytest.raises(ScriptError, match="strict: x is a symbol in eq"):
+        run("# strict\neq := x^2\nx := 3\n")
+    it, out = run("# strict\nm := 2\nT(v) := m v^2 / 2 @ uses(m)\ncheck(T(2) = 4)\n")
+    assert it.failed == [] and it.passed == 1, out
