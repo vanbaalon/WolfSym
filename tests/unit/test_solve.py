@@ -85,3 +85,16 @@ def test_ideal_dimension():
     assert ws.ideal_dimension([x, x - 1], [x, y]) == (-1, [])
     with pytest.raises(ws.errors.UnsupportedDomainError, match="dimension 1"):
         ws.solve([x * y - 1, y * z - x], [x, y, z])
+
+
+def test_gaussian_coefficients():
+    I = ws.I
+    S = ws.solve([x**2 + I * y - 1, y**2 - x - I], [x, y])
+    assert len(S) == 4
+    for s in S.numeric(30):
+        assert _residual([x**2 + I * y - 1, y**2 - x - I], s) < 1e-25
+    u = ws.symbol("u")
+    S = ws.solve([(u + I / 2) ** 3 - (u - I / 2) ** 3], [u])   # Bethe-type: u = cot(k pi/3)/2
+    assert sorted(str(s[u]) for s in S) == ["-sqrt(3) / 6", "sqrt(3) / 6"]
+    R = S.real(20)
+    assert len(R) == 2 and not R[0][u].certified   # real to the requested accuracy only

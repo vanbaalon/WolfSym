@@ -81,12 +81,13 @@ struct ModRUR {
     std::vector<uint32_t> m;               // squarefree part of mu, low to high, monic
     std::vector<uint32_t> mu;              // minimal polynomial of t (multiplicities), degree D
     std::vector<std::vector<uint32_t>> g;  // per variable, modulo m
+    std::vector<std::vector<uint32_t>> im;  // Gaussian input: imaginary parts of {m, mu, g...}
     double t_nf = 0, t_iter = 0, t_post = 0;  // seconds: normal forms, Krylov iteration, BM and numerators
 };
 
 // The RUR modulo p with t = x_{n-1}, from the reduced basis over Q.
 ModRUR rur_mod(const std::vector<QPoly>& basis, int n, uint32_t p, const std::vector<std::vector<uint32_t>>& S,
-               uint64_t seed) {
+               uint64_t seed, uint32_t sqrt_m1 = 0) {
     ModRUR R;
     F4 f(n, Order::DegRevLex, p);
     std::vector<Poly> G;
@@ -95,6 +96,7 @@ ModRUR rur_mod(const std::vector<QPoly>& basis, int n, uint32_t p, const std::ve
         std::vector<std::pair<Mon, uint32_t>> terms;
         for (const Term& t : q) {
             uint32_t c = mod_q(t.coeff.re(), p, ok);
+            if (ok && !t.coeff.is_real()) c = (uint32_t)((c + (uint64_t)mod_q(t.coeff.im(), p, ok) * sqrt_m1) % p);  // i -> s
             if (!ok) return R;
             if (c) terms.push_back({f.T.insert(t.exp.data()), c});
         }
@@ -259,11 +261,12 @@ ModRUR rur_mod(const std::vector<QPoly>& basis, int n, uint32_t p, const std::ve
     return R;
 }
 
-bool reproduces(const std::vector<std::vector<Num>>& q, const std::vector<std::vector<uint32_t>>& v, uint32_t p) {
+bool reproduces(const std::vector<std::vector<Num>>& q, const std::vector<std::vector<uint32_t>>& v, uint32_t p, uint32_t s) {
     for (size_t k = 0; k < q.size(); ++k)
         for (size_t j = 0; j < q[k].size(); ++j) {
             bool ok = true;
             uint32_t c = mod_q(q[k][j].re(), p, ok);
+            if (ok && !q[k][j].is_real()) c = (uint32_t)((c + (uint64_t)mod_q(q[k][j].im(), p, ok) * s) % p);
             if (!ok || c != v[k][j]) return false;
         }
     return true;
@@ -295,16 +298,23 @@ RURStatus rur_last_variable(const std::vector<QPoly>& basis, int n, RUR& out, lo
     if (threads <= 0) threads = (int)std::min(8u, std::max(1u, std::thread::hardware_concurrency()));
     // Primes below 2^31 downward, skipping those that divide a denominator of the basis.
     // Primes below 2^28 (the iteration sums products in 64 bits; see rur_mod).
+    // Gaussian coefficients: primes p = 1 mod 4 and both embeddings i -> +-s, as in F4.
+    bool gaussian = false;
+    for (const QPoly& q : basis)
+        for (const Term& t : q) gaussian = gaussian || !t.coeff.is_real();
     ulong next = (1ul << 28) - 57;  // a prime
     auto take_prime = [&]() {
-        ulong pp = next;
-        do next -= 2; while (!n_is_prime(next));
-        return (uint32_t)pp;
+        while (true) {
+            ulong pp = next;
+            do next -= 2; while (!n_is_prime(next));
+            if (!gaussian || pp % 4 == 1) return (uint32_t)pp;
+        }
     };
+    auto sqrt_m1 = [&](uint32_t p) { return gaussian ? (uint32_t)n_sqrtmod(p - 1, p) : 0u; };
     // Images {m, mu, g_1..g_n} lifted in geometric batches (batched CRT, denominator reuse),
     // fully reconstructed when the witness coefficients are stable, and accepted when a
     // further prime reproduces the reconstruction.
-    Lift lift;
+    Lift lift, lift_im;
     size_t degree = 0;
     long good = 0, used = 0;
     bool witnesses_ok = false;
@@ -314,7 +324,31 @@ RURStatus rur_last_variable(const std::vector<QPoly>& basis, int n, RUR& out, lo
         res.assign(batch, ModRUR{});
         std::atomic<int> next_k{0};
         parallel_for(std::min(threads, batch), [&](int) {
-            for (int k; (k = next_k.fetch_add(1)) < batch;) res[k] = rur_mod(basis, n, ps[k], S, 0x5eed + (uint64_t)k);
+            for (int k; (k = next_k.fetch_add(1)) < batch;) {
+                uint32_t sq = sqrt_m1(ps[k]);
+                res[k] = rur_mod(basis, n, ps[k], S, 0x5eed + (uint64_t)k, sq);
+                if (!gaussian || !res[k].ok || !res[k].separating) continue;
+                // The conjugate embedding; real and imaginary parts (c+ + c-)/2, (c+ - c-)/(2s).
+                ModRUR r2 = rur_mod(basis, n, ps[k], S, 0x5eed + 7 + (uint64_t)k, ps[k] - sq);
+                ModRUR& r1 = res[k];
+                if (!r2.ok || !r2.separating || r2.m.size() != r1.m.size() || r2.mu.size() != r1.mu.size()) {
+                    r1.ok = false;
+                    continue;
+                }
+                uint64_t p = ps[k], inv2 = n_invmod(2, p), inv2s = n_invmod((2ull * sq) % p, p);
+                auto split = [&](std::vector<uint32_t>& a, const std::vector<uint32_t>& b, std::vector<uint32_t>& im) {
+                    im.assign(a.size(), 0);
+                    for (size_t j = 0; j < a.size(); ++j) {
+                        uint64_t x = a[j], y = b[j];
+                        im[j] = (uint32_t)((x + p - y) % p * inv2s % p);
+                        a[j] = (uint32_t)((x + y) % p * inv2 % p);
+                    }
+                };
+                r1.im.resize(2 + r1.g.size());
+                split(r1.m, r2.m, r1.im[0]);
+                split(r1.mu, r2.mu, r1.im[1]);
+                for (size_t i = 0; i < r1.g.size(); ++i) split(r1.g[i], r2.g[i], r1.im[2 + i]);
+            }
         });
         used += batch;
     };
@@ -324,13 +358,20 @@ RURStatus rur_last_variable(const std::vector<QPoly>& basis, int n, RUR& out, lo
             std::vector<std::vector<Num>> cand;
             if (lift.reconstruct(cand, threads)) {
                 std::vector<uint32_t> ps;
-                std::vector<ModRUR> res;
-                batch_run(1, ps, res);
-                ModRUR& r = res[0];
+                std::vector<std::vector<Num>> cim;
+                bool have_im = !gaussian || lift_im.reconstruct(cim, threads);
+                if (have_im && gaussian)
+                    for (size_t a = 0; a < cand.size(); ++a)
+                        for (size_t b = 0; b < cand[a].size(); ++b) cand[a][b] = Num(cand[a][b].re(), cim[a][b].re());
+                // Check under i -> s with a single embedding (no conjugate needed).
+                if (have_im) ps.assign(1, take_prime());
+                if (have_im) {
+                ModRUR r = rur_mod(basis, n, ps[0], S, 0x5eed + 99, sqrt_m1(ps[0]));
+                ++used;
                 if (r.ok && r.separating && r.m.size() == degree) {
                     std::vector<std::vector<uint32_t>> v{r.m, r.mu};
                     for (auto& gi : r.g) v.push_back(gi);
-                    if (reproduces(cand, v, ps[0])) {
+                    if (reproduces(cand, v, ps[0], sqrt_m1(ps[0]))) {
                         out.m = cand[0];
                         out.mu = cand[1];
                         out.g.assign(cand.begin() + 2, cand.end());
@@ -339,13 +380,14 @@ RURStatus rur_last_variable(const std::vector<QPoly>& basis, int n, RUR& out, lo
                         return RURStatus::Ok;
                     }
                 }
+                }
             }
         }
         int batch = round == 0 ? 1 : (int)std::max<long>(threads, ((long)(0.15 * (double)used) + threads - 1) / threads * threads);
         std::vector<uint32_t> ps;
         std::vector<ModRUR> res;
         batch_run(batch, ps, res);
-        std::vector<Aligned> imgs;
+        std::vector<Aligned> imgs, imgs_im;
         std::vector<uint32_t> ips;
         for (int k = 0; k < batch; ++k) {
             ModRUR& r = res[k];
@@ -361,21 +403,26 @@ RURStatus rur_last_variable(const std::vector<QPoly>& basis, int n, RUR& out, lo
             if (r.m.size() > degree) {
                 degree = r.m.size();
                 lift = Lift();
+                lift_im = Lift();
                 good = 0;
                 imgs.clear();
+                imgs_im.clear();
                 ips.clear();
             }
             Aligned v{r.m, r.mu};
             for (auto& gi : r.g) v.push_back(gi);
             imgs.push_back(std::move(v));
+            if (gaussian) imgs_im.push_back(r.im);
             ips.push_back(ps[k]);
             ++good;
         }
         if (imgs.empty()) continue;
-        std::vector<const Aligned*> ptrs;
+        std::vector<const Aligned*> ptrs, ptrs_im;
         for (auto& v : imgs) ptrs.push_back(&v);
+        for (auto& v : imgs_im) ptrs_im.push_back(&v);
         lift.add_batch(ptrs, ips, threads);
-        witnesses_ok = lift.witnesses_stable();
+        if (gaussian) lift_im.add_batch(ptrs_im, ips, threads);
+        witnesses_ok = lift.witnesses_stable() && (!gaussian || lift_im.witnesses_stable());
     }
     throw UnsupportedDomainError("solve: no stable reconstruction of the univariate representation");
 }

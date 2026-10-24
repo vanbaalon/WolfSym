@@ -11,7 +11,8 @@
 - Equations are expressions equal to zero, `(lhs, rhs)` pairs, or strings with `==`.
 - The result holds a rational univariate representation: t a linear form of the unknowns, m(t) = 0 squarefree, each unknown = g(t)/m'(t). `len` is the number of distinct solutions, `dimension` the number with multiplicity.
 - `exact()`: rationals, square roots (quadratic factors of m), otherwise `AlgebraicNumber`; `numeric(digits)` and `real(digits)`: certified balls.
-- Positive-dimensional systems raise `UnsupportedDomainError` (use `groebner_basis`); so do parameters and Gaussian coefficients for now.
+- Gaussian coefficients work as well (both embeddings of i modulo primes p ≡ 1 mod 4); their `real()` solutions are real to the requested accuracy and marked `certified=False`.
+- Positive-dimensional systems raise `UnsupportedDomainError` with the dimension and the independent unknowns (see `ideal_dimension`); parameters are not supported.
 
 ## Examples
 
@@ -64,6 +65,16 @@ len(solve(['x^2 == 2', (y, x + 1)], ['x', 'y']))
 ```
 ```text
 = 2
+```
+
+Gaussian coefficients (a Bethe-type equation):
+
+
+```python
+solve([(t + I/2)**3 - (t - I/2)**3], [t]).exact()
+```
+```text
+= [{t: -sqrt(3) / 6}, {t: sqrt(3) / 6}]
 ```
 
 ### Applications

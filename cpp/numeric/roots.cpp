@@ -1,6 +1,8 @@
 #include "numeric/roots.hpp"
 
 #include <flint/acb_poly.h>
+
+#include <cmath>
 #include <flint/arb_fmpz_poly.h>
 #include <flint/fmpq_poly.h>
 #include <flint/fmpz_poly.h>
@@ -259,8 +261,92 @@ void refine(arb_t out, const fmpz_poly_t f, const Isolated& r, slong bits, slong
 
 }  // namespace
 
+namespace {
+
+bool all_real(const std::vector<Expr>& c) {
+    for (auto& e : c)
+        if (!is_number(e) || !num_of(e).is_real()) return false;
+    return true;
+}
+
+void to_acb_poly(acb_poly_t out, const std::vector<Expr>& c, slong prec) {
+    acb_poly_zero(out);
+    acb_t z;
+    acb_init(z);
+    for (size_t k = 0; k < c.size(); ++k) {
+        if (!is_number(c[k])) throw UnsupportedDomainError("roots: coefficients must be numbers");
+        arb_set_fmpq(acb_realref(z), num_of(c[k]).re(), prec);
+        arb_set_fmpq(acb_imagref(z), num_of(c[k]).im(), prec);
+        acb_poly_set_coeff_acb(out, (slong)k, z);
+    }
+    acb_clear(z);
+}
+
+// Gaussian rational coefficients: roots by acb_poly_find_roots, certified when every root is
+// isolated (f squarefree), sorted by real then imaginary part.
+std::vector<std::vector<BallResult>> evaluate_at_roots_gaussian(const std::vector<Expr>& f, const std::vector<std::vector<Expr>>& nums,
+                                                                const std::vector<Expr>& den, long digits) {
+    slong deg = (slong)f.size() - 1;
+    while (deg > 0 && num_of(f[deg]).is_zero()) --deg;
+    std::vector<std::vector<BallResult>> out;
+    if (deg < 1) return out;
+    const slong goal = (slong)(digits * 3.33) + 16;
+    acb_poly_t F, Dp, Np;
+    acb_poly_init(F);
+    acb_poly_init(Dp);
+    acb_poly_init(Np);
+    acb_ptr roots = _acb_vec_init(deg);
+    acb_t dv, v;
+    acb_init(dv);
+    acb_init(v);
+    for (slong prec = 2 * goal + 64;; prec *= 2) {
+        check_deadline();
+        if (prec > 1000000) throw UnsupportedDomainError("roots: precision limit reached");
+        to_acb_poly(F, f, prec);
+        slong isolated = acb_poly_find_roots(roots, F, nullptr, 0, prec);
+        if (isolated < deg) continue;
+        std::vector<slong> order(deg);
+        for (slong i = 0; i < deg; ++i) order[i] = i;
+        std::sort(order.begin(), order.end(), [&](slong x, slong y) {
+            int c = arf_cmp(arb_midref(acb_realref(roots + x)), arb_midref(acb_realref(roots + y)));
+            return c != 0 ? c < 0 : arf_cmp(arb_midref(acb_imagref(roots + x)), arb_midref(acb_imagref(roots + y))) < 0;
+        });
+        to_acb_poly(Dp, den, prec);
+        bool ok = true;
+        out.assign(deg, {});
+        for (slong r = 0; r < deg && ok; ++r) {
+            acb_srcptr z = roots + order[r];
+            out[r].push_back(ball_result(z, digits));
+            acb_poly_evaluate(dv, Dp, z, prec);
+            if (acb_contains_zero(dv)) { ok = false; break; }
+            for (size_t k = 0; k < nums.size(); ++k) {
+                to_acb_poly(Np, nums[k], prec);
+                acb_poly_evaluate(v, Np, z, prec);
+                acb_div(v, v, dv, prec);
+                bool small = mag_cmp_2exp_si(arb_radref(acb_realref(v)), -goal) <= 0 &&
+                             mag_cmp_2exp_si(arb_radref(acb_imagref(v)), -goal) <= 0;
+                if (acb_rel_accuracy_bits(v) < goal && !small) { ok = false; break; }
+                out[r].push_back(ball_result(v, digits));
+            }
+        }
+        if (ok) break;
+    }
+    acb_clear(dv);
+    acb_clear(v);
+    _acb_vec_clear(roots, deg);
+    acb_poly_clear(F);
+    acb_poly_clear(Dp);
+    acb_poly_clear(Np);
+    return out;
+}
+
+}  // namespace
+
 std::vector<std::vector<BallResult>> evaluate_at_roots(const std::vector<Expr>& f, const std::vector<std::vector<Expr>>& nums,
                                                        const std::vector<Expr>& den, long digits) {
+    bool real = all_real(f) && all_real(den);
+    for (auto& n : nums) real = real && all_real(n);
+    if (!real) return evaluate_at_roots_gaussian(f, nums, den, digits);
     fmpq_poly_t fq, dq;
     fmpq_poly_init(fq);
     fmpq_poly_init(dq);
@@ -330,6 +416,22 @@ std::vector<std::vector<BallResult>> evaluate_at_roots(const std::vector<Expr>& 
 std::vector<std::vector<BallResult>> evaluate_at_real_roots(const std::vector<Expr>& f,
                                                             const std::vector<std::vector<Expr>>& nums,
                                                             const std::vector<Expr>& den, long digits) {
+    bool real = all_real(f) && all_real(den);
+    for (auto& n : nums) real = real && all_real(n);
+    if (!real) {
+        // Gaussian coefficients: the solutions whose coordinates are all real (ball imaginary
+        // parts exactly zero cannot be certified here; a coordinate is real when its imaginary
+        // part is below the requested accuracy and the root is the only one in its ball).
+        std::vector<std::vector<BallResult>> out;
+        for (auto& row : evaluate_at_roots_gaussian(f, nums, den, digits)) {
+            bool all = true;
+            for (size_t k = 1; k < row.size(); ++k) all = all && std::abs(row[k].imag_d) <= std::max(1e-300, row[k].radius * 4);
+            if (!all) continue;
+            for (auto& b : row) b.certified = false;  // real only to the requested accuracy
+            out.push_back(row);
+        }
+        return out;
+    }
     fmpq_poly_t fq, dq;
     fmpq_poly_init(fq);
     fmpq_poly_init(dq);

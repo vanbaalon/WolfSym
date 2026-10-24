@@ -811,15 +811,18 @@ ENTRIES = [
                    "each unknown = g(t)/m'(t). `len` is the number of distinct solutions, `dimension` the number with multiplicity.",
                    "`exact()`: rationals, square roots (quadratic factors of m), otherwise `AlgebraicNumber`; `numeric(digits)` and "
                    "`real(digits)`: certified balls.",
-                   "Positive-dimensional systems raise `UnsupportedDomainError` (use `groebner_basis`); so do parameters and Gaussian "
-                   "coefficients for now."],
+                   "Gaussian coefficients work as well (both embeddings of i modulo primes p ≡ 1 mod 4); their `real()` solutions "
+                   "are real to the requested accuracy and marked `certified=False`.",
+                   "Positive-dimensional systems raise `UnsupportedDomainError` with the dimension and the independent unknowns "
+                   "(see `ideal_dimension`); parameters are not supported."],
           setup=SETUP,
           examples={"Basic examples": ["S = solve([x**2 + y**2 - 5, x*y - 2], [x, y])\nlen(S), S.exact()",
                                        "solve([x**2 - 2*x - 1, y - x + 1], [x, y]).exact()"],
                     "Scope": ["# Multiple solutions: dimension counts multiplicities:",
                               "S = solve([x**2 + y + z - 1, x + y**2 + z - 1, x + y + z**2 - 1], [x, y, z])\nlen(S), S.dimension, S.multiplicities()",
                               "# Complex solutions only:", "S = solve([x**2 + 1, y - x], [x, y])\nS.exact(), S.real()",
-                              "# Strings and pairs:", "len(solve(['x^2 == 2', (y, x + 1)], ['x', 'y']))"],
+                              "# Strings and pairs:", "len(solve(['x^2 == 2', (y, x + 1)], ['x', 'y']))",
+                              "# Gaussian coefficients (a Bethe-type equation):", "solve([(t + I/2)**3 - (t - I/2)**3], [t]).exact()"],
                     "Applications": ["# Katsura-6: 64 solutions, 32 real:",
                                      "u = symbols('u0 u1 u2 u3 u4 u5 u6')\neqs = [u[0]**2 + 2*sum(v**2 for v in u[1:]) - u[0]] + "
                                      "[sum(u[abs(l)]*u[abs(m - l)] for l in range(-6, 7) if abs(m - l) <= 6) - u[m] for m in range(1, 6)] + "

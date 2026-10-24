@@ -103,11 +103,52 @@ class Solutions:
         if self._exact is None:
             out = []
             if len(self):
-                for f, mult, hs in _core.rur_split(self._rur["m"], self._rur["mu"], self._rur["g"]):
+                split = _core.rur_split(self._rur["m"], self._rur["mu"], self._rur["g"]) if self._real() else self._gaussian_split()
+                for f, mult, hs in split:
                     for k, sol in enumerate(_factor_solutions(f, hs)):
                         out.append(_Solution({x: v for x, v in zip(self.unknowns, sol)}, mult))
             self._exact = out
         return list(self._exact)
+
+    def _real(self) -> bool:
+        r = self._rur
+        return all(c.is_number() and str(c).find("I") < 0 for c in list(r["m"]) + list(r["mu"]) + [c for g in r["g"] for c in g])
+
+    def _gaussian_split(self):
+        """(f, multiplicity, h) per irreducible factor f of m over Q(i): h = g / m' mod f."""
+        from .algebra import quotient_ring
+        from .api import coefficients, expand, factor, together
+        T = symbol("T")
+        r = self._rur
+        m, mu = _poly(r["m"], T), _poly(r["mu"], T)
+        dm = expand(_core.diff(m, T, 1))
+        fac = factor(m, gaussian=True)
+        parts = list(fac.args) if fac.kind == "mul" else [fac]
+        out = []
+        for part in parts:
+            base = part.args[0] if part.kind == "pow" else part
+            if T not in _core.free_symbols(base):
+                continue
+            cs = coefficients(expand(base), T)
+            deg = max(cs)
+            lead = cs[deg]
+            f = [together(cs.get(d, number(0)) / lead) for d in range(deg + 1)]
+            fexpr = _poly(f, T)
+            mult, rest = 0, mu
+            while True:  # multiplicity of f in mu
+                q = together(rest / fexpr)
+                if T in _core.free_symbols(_core.denominator(q)):
+                    break
+                mult, rest = mult + 1, q
+            R = quotient_ring([T], [fexpr])
+            inv = R.inverse(dm)
+            hs = []
+            for g in r["g"]:
+                h = R.reduce(_poly(g, T) * inv)
+                hc = coefficients(expand(h), T) if h != 0 else {}
+                hs.append([hc.get(d, number(0)) for d in range(max(hc) + 1)] if hc else [])
+            out.append((f, max(mult, 1), hs))
+        return out
 
     def multiplicities(self) -> list[int]:
         """Multiplicities, in the order of exact()."""
@@ -160,10 +201,9 @@ def _factor_solutions(f, hs):
         c, b, a = f
         disc = b * b - 4 * a * c
         out = []
-        roots = sorted([(-b - sqrt(disc)) / (2 * a), (-b + sqrt(disc)) / (2 * a)], key=lambda e: complex(_core_eval(e)).real) \
-            if _core_eval(disc).real >= 0 else [(-b - sqrt(disc)) / (2 * a), (-b + sqrt(disc)) / (2 * a)]
-        if _core_eval(disc).real < 0:  # negative imaginary part first
-            roots.sort(key=lambda e: complex(_core_eval(e)).imag)
+        # by real part, then imaginary part (conjugate pairs: the negative imaginary part first)
+        roots = sorted([(-b - sqrt(disc)) / (2 * a), (-b + sqrt(disc)) / (2 * a)],
+                       key=lambda e: (round(_core_eval(e).real, 12), _core_eval(e).imag))
         for th in roots:
             out.append([_expand(_poly(h, th)) if h else number(0) for h in hs])
         return out

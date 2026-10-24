@@ -156,9 +156,6 @@ RURResult rational_univariate_representation(const std::vector<Expr>& polys, con
     Context* ctx = gens[0].ctx();
     auto in = rational_input(polys, gens);
     if (!in) throw UnsupportedDomainError("solve: the coefficients must be numbers (no parameters)");
-    for (auto& f : *in)
-        for (auto& t : f)
-            if (!t.coeff.is_real()) throw UnsupportedDomainError("solve: complex coefficients are not supported yet");
     RURResult out;
     gb::RUR r = gb::rur(*in, (int)gens.size(), out.dimension);
     auto nums = [&](const std::vector<Num>& v) {
