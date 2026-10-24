@@ -46,9 +46,9 @@ def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,pr
     benefit=xp.sum((out[:,:,0]-target)**2*regression_mask)/xp.maximum(xp.sum(regression_mask),1)
     logits=xp.where(mask>0,out[:,:,0]/.05,-1e9)
     prob=xp.exp(logits-xp.max(logits,axis=-1,keepdims=True))*mask
-    prob=prob/xp.maximum(xp.sum(prob,axis=-1,keepdims=True),1e-20)
+    prob=prob/xp.maximum(xp.sum(prob,axis=-1,keepdims=True),1)
     q=xp.where(mask>0,target/.05,-1e9);weights=xp.exp(q-xp.max(q,axis=-1,keepdims=True))*mask
-    weights=weights/xp.maximum(xp.sum(weights,axis=-1,keepdims=True),1e-20)
+    weights=weights/xp.maximum(xp.sum(weights,axis=-1,keepdims=True),1)
     entropy=-xp.sum(weights*xp.log(xp.maximum(weights,1e-20)),axis=-1)
     gap=xp.log(xp.maximum(xp.sum(mask,axis=-1),1))-entropy
     informative=xp.minimum(1.,xp.maximum(gap,0)/.05)*(xp.sum(mask,axis=-1)>1)

@@ -47,6 +47,7 @@ def _worker(connection,checkpoint):
                     raw['cost_before'],raw['cost_after'],checked,conditions,Statistics(**raw['stats']),
                     'checked_incumbent',Goal(),'neural' if policy else 'b2',False,request['expression'],kernel.digest(expr),budget)
                 document=result.to_dict();document['model_digest']=policy.manifest['id'] if policy else None
+                document['fallback_reason']=next((f['reason'] for f in document['stats']['failures'] if f.get('stage')=='controller_fallback'),None) if policy else 'no_model_requested'
                 deadline();send('incumbent',document)
             except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded):pass
             except VerificationError as e:
@@ -56,6 +57,7 @@ def _worker(connection,checkpoint):
             result=search(expr,goal=Goal(),budget=replace(budget,seconds=max(0.,deadline_at-time.monotonic())),strategy='neural' if policy else 'b2',session=session)
             if quarantined[0]:continue
             document=replace(result,budget=budget).to_dict();document['model_digest']=policy.manifest['id'] if policy else None
+            document['fallback_reason']=next((f['reason'] for f in document['stats']['failures'] if f.get('stage')=='controller_fallback'),None) if policy else 'no_model_requested'
             send('final',document)
         except Exception as e:
             connection.send_bytes(json.dumps({'error':f'{type(e).__name__}: {e}'}).encode())

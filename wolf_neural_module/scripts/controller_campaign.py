@@ -58,7 +58,7 @@ def compare(dataset,models,output):
     means=np.array(list(groups.values()));rng=np.random.default_rng(0)
     ci=np.quantile(rng.choice(means,(4000,len(means)),replace=True).mean(axis=1),[.025,.975]).tolist()
     report={'schema':'arithmetic-controller-pilot/2','dataset_id':m['id'],'kernel':kernel.provenance(),'numpy_native_parity':parity,
-        'resident_model_loading_seconds':loading,'consultation':'amortized/1','observations':observations,'wins':sum(p['delta']>0 for p in pairs),'ties':sum(p['delta']==0 for p in pairs),'losses':sum(p['delta']<0 for p in pairs),
+        'resident_model_loading_seconds':loading,'consultation':'amortized/2','observations':observations,'wins':sum(p['delta']>0 for p in pairs),'ties':sum(p['delta']==0 for p in pairs),'losses':sum(p['delta']<0 for p in pairs),
         'component_interval':ci,'components':len(groups),'production_promoted':False,'neural_benefit_claimed':False,
         'frozen_test_shards_opened':False,'strict_wall_time_claim':False,'script_sha256':sha(Path(__file__)),
         'limitations':['small pilot, rotating method order; resident weights and fresh search caches; not strict isolated-deadline comparison','new contrast ancestry review pending']}

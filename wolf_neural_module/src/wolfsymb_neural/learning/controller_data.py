@@ -154,6 +154,7 @@ def student_seeds(source_rows,policy,*,maximum=60):
 
 
 def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
+    if budget.catalogue!='v2':raise ValueError('matched teachers require catalogue v2')
     if row['split'] not in ('train','validation') or row.get('evaluation_only'):raise ValueError('training/validation provenance required')
     if not 1<=panel_size<=32 or not 1<=maximum<=200:raise ValueError('teacher shape bound')
     expr=kernel.decode(row['expression_cbor']);items={c['digest']:c for c in (*row.get('conditions',()),*kernel.conditions(expr,budget))};conditions=tuple(items[k] for k in sorted(items))
@@ -279,6 +280,8 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
 
 def prepare(rows,output,*,budget=DEFAULT,panel_size=8,maximum=64,seconds=3500,workers=8,garden_directory=None):
     if not 0<seconds<=3600 or not 1<=workers<=8:raise ValueError('one-hour/eight-worker job bound')
+    from ..search.native import available
+    if not available():raise RuntimeError('matched teachers require WOLFSYMB_WITH_NEURAL=ON')
     output=Path(output);output.mkdir(parents=True,exist_ok=True);started=time.monotonic();rows=list(rows)
     if len({r['id'] for r in rows})!=len(rows):raise ValueError('duplicate source rows')
     components={}

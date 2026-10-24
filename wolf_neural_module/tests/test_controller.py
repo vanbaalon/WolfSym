@@ -220,6 +220,7 @@ def test_auxiliary_loss_reaches_shared_policy_parameters():
        'steps':mx.zeros((1,2)),'log_seconds':mx.zeros((1,2)),'cost_mask':mx.zeros((1,2)),'censored':mx.zeros((1,2)),
        'semantic_left':mx.array(left),'semantic_right':mx.array(right),'semantic_equal':mx.ones((1,)),'semantic_mask':mx.ones((1,))}
     _,grads=mx.value_and_grad(lambda q:M.loss(q,b,xp=mx,semantic_weight=1))(p)
+    assert all(np.isfinite(np.asarray(g)).all() for g in grads.values())
     assert np.any(np.asarray(grads['input.w'])[:96]!=0)
     assert np.all(np.asarray(grads['input.w'])[96:]==0)
 

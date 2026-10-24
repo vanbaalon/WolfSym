@@ -279,8 +279,8 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
             out.stats.enumeration_complete &= complete;
             if(strategy=="neural" && out.stats.controller_fallback.empty() && actions.size()>1
                 && (!controller_amortized_ || (algebra.seconds>=.002
-                && out.stats.network_seconds+next_controller_seconds<=.05*algebra.seconds
-                && b.seconds-since(started)>20*next_controller_seconds))) {
+                && out.stats.network_seconds+std::max(next_controller_seconds,.000004*state->nodes.size()+.000002*actions.size())<=.05*algebra.seconds
+                && b.seconds-since(started)>20*std::max(next_controller_seconds,.000004*state->nodes.size()+.000002*actions.size())))) {
                 auto controller_started=Time::now();
                 AccumulateTime timing{out.stats.network_seconds};
                 try {
@@ -291,7 +291,7 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                         scores.push_back(std::nearbyint((p[0]-.01*seconds/remaining)/.001));}
                     // Abstain when no predicted improvement. B2 frontier/primitive catalogue stay identical.
                     if(maximum>0){std::vector<size_t> order(actions.size());for(size_t i=0;i<order.size();++i)order[i]=i;
-                        std::map<size_t,std::string> identities;auto id=[&](size_t i)->const std::string& {auto found=identities.find(i);if(found==identities.end())found=identities.emplace(i,controller_action_id(actions[i],initial,b)).first;return found->second;};
+                        std::unique_ptr<ActionIdentityContext> identity_context;std::map<size_t,std::string> identities;auto id=[&](size_t i)->const std::string& {auto found=identities.find(i);if(found==identities.end()){if(!identity_context)identity_context=std::make_unique<ActionIdentityContext>(initial,current.expr,b);found=identities.emplace(i,identity_context->id(actions[i])).first;}return found->second;};
                         std::stable_sort(order.begin(),order.end(),[&](size_t i,size_t j){return scores[i]!=scores[j]?scores[i]>scores[j]:id(i)<id(j);});
                         auto old=actions;for(size_t i=0;i<order.size();++i)actions[i]=old[order[i]];
                     }

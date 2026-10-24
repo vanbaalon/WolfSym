@@ -22,6 +22,12 @@ struct ControllerFeatureCache {
     void clear();
     size_t size() const;
 };
+struct ActionIdentityContext {
+    std::string source_digest,domain_digest,catalogue;
+    ExpressionMap<std::string> digests;
+    ActionIdentityContext(const Expression& initial,const Expression& source,const Limits&);
+    std::string id(const NativeAction&);
+};
 std::string controller_action_id(const NativeAction&,const Expression& initial,const Limits&);
 std::vector<ControllerFeatures> controller_features(const Expression&,const std::vector<NativeAction>&,
                                                   const Limits&,const std::string& measure="leaf_count",const std::string& form="",ControllerFeatureCache* cache=nullptr,const std::vector<Expression>* ordered=nullptr);

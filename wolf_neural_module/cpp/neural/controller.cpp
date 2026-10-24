@@ -85,20 +85,29 @@ std::string base64(const std::string& data) {
     }return s;
 }
 }
-std::string controller_action_id(const NativeAction& a,const Expression& initial,const Limits& limits) {
-    auto source=KernelBridge::digest(a.source),target=KernelBridge::digest(a.target);
-    const std::string schema="\"schema\":\"wolfsymb-neural/experimental-1\"";
-    if(limits.catalogue=="v1")return sha256_hex("{\"operation\":"+quote(a.operation)+","+schema+",\"source\":"+quote(source)+",\"target\":"+quote(target)+",\"version\":\"rational-macros/1\"}");
+ActionIdentityContext::ActionIdentityContext(const Expression& initial,const Expression& source,const Limits& limits)
+ :source_digest(KernelBridge::digest(source)),catalogue(limits.catalogue) {
+    digests[source]=source_digest;
+    if(catalogue=="v1")return;
     std::map<std::string,std::string> guards;Session walk(0);
-    for(const auto& expr:{initial,a.source}){ auto snapshot=walk.snapshot(expr,limits);for(const auto& node:snapshot->nodes)if(KernelBridge::node_kind(node)==4 && KernelBridge::power(node)<0){
-        auto base=KernelBridge::args(node)[0];if(KernelBridge::node_kind(base)==0)continue;auto id=KernelBridge::digest(base);
-        guards[id]="{\"digest\":"+quote(id)+",\"expression\":"+quote(KernelBridge::surface(base))+",\"expression_cbor\":"+quote(base64(KernelBridge::cbor(base)))+",\"kind\":\"nonzero\"}";
-    }
-    }
-    std::string domain="[";bool first=true;for(const auto& [id,json]:guards){if(!first)domain+=",";first=false;domain+=json;}domain+="]";
+    for(const auto& expr:{initial,source}){auto snapshot=walk.snapshot(expr,limits);for(const auto& node:snapshot->nodes)if(KernelBridge::node_kind(node)==4 && KernelBridge::power(node)<0){
+        auto base=KernelBridge::args(node)[0];if(KernelBridge::node_kind(base)==0)continue;auto key=KernelBridge::digest(base);
+        guards[key]="{\"digest\":"+quote(key)+",\"expression\":"+quote(KernelBridge::surface(base))+",\"expression_cbor\":"+quote(base64(KernelBridge::cbor(base)))+",\"kind\":\"nonzero\"}";
+    }}
+    std::string domain="[";bool first=true;for(const auto& [key,json]:guards){if(!first)domain+=",";first=false;domain+=json;}domain+="]";
+    domain_digest=sha256_hex(domain);
+}
+std::string ActionIdentityContext::id(const NativeAction& a) {
+    auto digest=[&](const Expression& e)->const std::string& {auto found=digests.find(e);if(found==digests.end())found=digests.emplace(e,KernelBridge::digest(e)).first;return found->second;};
+    auto target=digest(a.target);
+    const std::string schema="\"schema\":\"wolfsymb-neural/experimental-1\"";
+    if(catalogue=="v1")return sha256_hex("{\"operation\":"+quote(a.operation)+","+schema+",\"source\":"+quote(source_digest)+",\"target\":"+quote(target)+",\"version\":\"rational-macros/1\"}");
     std::string subset="[";for(size_t i=0;i<a.subset.size();++i){if(i)subset+=",";subset+=std::to_string(a.subset[i]);}subset+="]";
-    std::string args="{\"coeff_op\":"+quote(a.coeff_op)+",\"inner_op\":"+quote(a.inner_op)+",\"subset\":"+subset+",\"variable\":"+quote(a.variable?KernelBridge::digest(a.variable):"")+"}";
-    return sha256_hex("{\"arguments\":"+args+",\"domain_digest\":"+quote(sha256_hex(domain))+",\"operation\":"+quote(a.operation)+","+schema+",\"source\":"+quote(source)+",\"target\":"+quote(target)+",\"version\":\"rational-macros/2.1\"}");
+    std::string args="{\"coeff_op\":"+quote(a.coeff_op)+",\"inner_op\":"+quote(a.inner_op)+",\"subset\":"+subset+",\"variable\":"+quote(a.variable?digest(a.variable):"")+"}";
+    return sha256_hex("{\"arguments\":"+args+",\"domain_digest\":"+quote(domain_digest)+",\"operation\":"+quote(a.operation)+","+schema+",\"source\":"+quote(source_digest)+",\"target\":"+quote(target)+",\"version\":\"rational-macros/2.1\"}");
+}
+std::string controller_action_id(const NativeAction& a,const Expression& initial,const Limits& limits) {
+    return ActionIdentityContext(initial,a.source,limits).id(a);
 }
 struct ControllerFeatureCache::Impl { ExpressionMap<Local> memo;size_t maximum=0; };
 ControllerFeatureCache::ControllerFeatureCache(size_t entries):impl(std::make_shared<Impl>()){impl->maximum=entries;}
