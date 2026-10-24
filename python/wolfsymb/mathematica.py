@@ -85,6 +85,7 @@ def _letter_escape(m):
 def _tokens(text: str):
     """[(kind, text, space_before)]; kinds: num, str, name, blank, slot, op, end."""
     text = re.sub(r"\\\[([A-Za-z]+)\]", _letter_escape, text)
+    text = re.sub(r"\\[ \t]*\n[ \t]*|\\[ \t]+", "", text)     # \ + line break: a continued line
     out, i, n = [], 0, len(text)
     while True:
         space = False
@@ -312,6 +313,12 @@ class _Parser:
         if t[0] == "op" and t[1] == "!":
             self.next()
             return call("Not", self.expr(231))
+        if t[0] == "op" and t[1] == "<<":
+            self.next()       # <<package` or <<"file": Get
+            name = self.next()
+            if name[0] not in ("name", "str"):
+                raise MathematicaSyntaxError("expected a package name after <<")
+            return call("Get", {"atom": "str", "value": name[1]})
         if t[0] == "op" and t[1] == ";;":
             self.next()       # ;;b and ;; (from the start)
             if self._span_end(0):

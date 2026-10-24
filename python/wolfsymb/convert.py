@@ -683,11 +683,11 @@ _SPECIAL = {
 
 def convert_tree(t) -> str:
     """One statement as script text (raises Untranslatable)."""
-    if "head" in t and t["head"] in _SKIP:
-        return ""
-    if t.get("head") == "Silent" and "head" in t["args"][0] and t["args"][0]["head"] in _SKIP:
-        return ""
     inner = t["args"][0] if t.get("head") == "Silent" else t
+    if inner.get("head") in ("Get", "Needs") and inner["args"] and inner["args"][0].get("atom") == "str":
+        return f"# needs the package {inner['args'][0]['value']} (not available to WolfSymb scripts)"
+    if inner.get("head") in _SKIP:
+        return ""
     if "head" in inner and inner["head"] in _GRAPHICS:
         raise Untranslatable(f"graphics: {inner['head']}")
     tree = conv(t)
@@ -699,20 +699,18 @@ def convert_tree(t) -> str:
 def convert_notebook(path: str) -> str:
     """A .nb notebook (read directly, see wolfsymb.notebook) as a script."""
     from .notebook import notebook_cells
-    parts = []
+    cells = []
     for kind, text in notebook_cells(path):
         if kind == "code":
-            parts.append(text)
+            cells.append(text)     # one cell, blank lines inside it included
         else:
-            parts.append(f"(* {kind if kind in ('Title', 'Subtitle', 'Chapter', 'Section', 'Subsection', 'Subsubsection') else 'Text'}: {text} *)")
-    return convert_text("\n\n".join(parts), path)
+            cells.append(f"(* {kind if kind in ('Title', 'Subtitle', 'Chapter', 'Section', 'Subsection', 'Subsubsection') else 'Text'}: {text} *)")
+    return _convert_cells(cells, path)
 
 
 def convert_text(text: str, source: str = "") -> str:
     """InputForm program text (cells separated by blank lines; '(* ... *)' text cells become
     narration) as a script."""
-    lines = [f"# Converted from {source} by wolfsymb.convert (Mathematica InputForm -> .ws)." if source else
-             "# Converted by wolfsymb.convert (Mathematica InputForm -> .ws)."]
     cells, pending = [], None
     for cell in re.split(r"\n\s*\n", text):
         if pending is not None:
@@ -727,6 +725,12 @@ def convert_text(text: str, source: str = "") -> str:
         cells.append(cell)
     if pending is not None:
         cells.append(pending)
+    return _convert_cells(cells, source)
+
+
+def _convert_cells(cells, source: str = "") -> str:
+    lines = [f"# Converted from {source} by wolfsymb.convert (Mathematica InputForm -> .ws)." if source else
+             "# Converted by wolfsymb.convert (Mathematica InputForm -> .ws)."]
     for cell in cells:
         cell = cell.strip()
         if not cell or cell == "Null":

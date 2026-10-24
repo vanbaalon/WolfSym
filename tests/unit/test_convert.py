@@ -289,3 +289,12 @@ c = Integrate[x, {x, 0, 1}, Assumptions -> q > 0, GenerateConditions -> False]
     out = io.StringIO()
     it = run_text(ws + "check(a = r + sqrt(s^2))\ncheck(b = x)\ncheck(c = 1/2)\n", out=out)
     assert it.failed == [] and it.passed == 3, out.getvalue()
+
+
+def test_cells_with_blank_lines_continuations_and_packages(tmp_path):
+    from wolfsymb.convert import _convert_cells
+    ws = _convert_cells(["<<xAct`xTensor`", "MIs={(* level 3 *)\n\nG[1],\n\nG[2]}", "x = 0.25\\\n0 + 1"])
+    assert "# needs the package xAct`xTensor`" in ws and "MIs := list(G(1), G(2))" in ws
+    out = io.StringIO()
+    it = run_text(ws + "check(x = 5/4)\n", out=out)
+    assert it.failed == [] and it.passed == 1, out.getvalue()
