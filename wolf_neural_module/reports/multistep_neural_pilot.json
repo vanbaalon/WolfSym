@@ -1,0 +1,708 @@
+{
+  "schema": "authored-multistep-learning-checkpoint/1",
+  "date": "2026-10-24",
+  "training_source_commit": "cd1576d",
+  "training_source_snapshot": "local/neural-multistep-teacher-v1/source_snapshot",
+  "corpus_admission_report": "reports/multistep_training_admission.json",
+  "corpus_admission_report_sha256": "ed668d8bcfa1872c29209da580227f8b512860aa296414aab11cf9b88c9c6f75",
+  "dataset_id": "a1af33988999acd1e354611733048cdf37342df629baf098b418bb708a721ed0",
+  "dataset_manifest_sha256": "6c8b4de5e2e6646acfa6024a1583e51e52b5514f687e4d483a1898159b44fbfe",
+  "counts": {
+    "records": 500,
+    "records_by_split": {
+      "train": 436,
+      "validation": 64
+    },
+    "queries": {
+      "train": 2672,
+      "validation": 315
+    },
+    "families": 30,
+    "expert_edges_replayed": 2496,
+    "counterfactual_edges_checked": 9948,
+    "uphill_decisions": 248,
+    "cycle_steps_removed": 0,
+    "excluded_states": 9,
+    "truncated_source_catalogues": 186,
+    "missing_renaming_fingerprints": 56
+  },
+  "models": [
+    {
+      "seed": 0,
+      "checkpoint_id": "1f1258fac79411dc055090fbbb9d5718d8308dfc8b85d37df3e0dabb74741861",
+      "best_epoch": 15,
+      "epochs": 18,
+      "initial_validation": {
+        "policy_ce": 1.6038011573700315,
+        "uniform_ce": 1.6094379425048828,
+        "policy_kl": 0.19350337750645746,
+        "best_action_accuracy": 0.38645418326693226,
+        "stop_accuracy": 0.7682539682539683
+      },
+      "validation_ce": 1.5523978379143186,
+      "uniform_ce": 1.6094379425048828,
+      "operation_prior_ce": 1.603131094199365,
+      "parity": {
+        "policy": true,
+        "cost": true,
+        "value": true,
+        "stop": true
+      },
+      "golden_rankings": 251,
+      "golden_matches": 251,
+      "training_seconds": 187.46072516706772,
+      "peak_memory_bytes": 4448311838,
+      "original_value_checkpoint_id": "5622770aaa130261570cc70b62c14c64eb22ad0406c29dfa0f11d587dc2e4071",
+      "action_only_path": "local/neural-multistep-ns-s-v1/seed-0/action-only",
+      "weights_sha256": "53946f3602b0abac4d2a49d5a3b16caaa24f72935ab138b90653bae369b6dcd4",
+      "control_weights_identical": true,
+      "parameter_count": 462517,
+      "configuration": {
+        "dataset_id": "a1af33988999acd1e354611733048cdf37342df629baf098b418bb708a721ed0",
+        "seed": 0,
+        "batch_size": 8,
+        "epochs": 20,
+        "learning_rate": 0.0003,
+        "weight_decay": 0.01,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "epsilon": 1e-06,
+        "gradient_clip": 1.0,
+        "precision": "float32;MLX_ENABLE_TF32=0",
+        "model_source_sha256": "92e590c017e24fe16eed079a46c4e1d8a82c79ac5d89ae5efa34b5bac5f4e584",
+        "training_source_sha256": "0034a83036e725465585fa625866fa34f38760c85b0fabde6bbb24a919ae2490",
+        "initial_checkpoint_id": "9d3c82aa57a7b14f80e75e156da30a13cdcec69f263c4515aaf6f954e0502d53"
+      },
+      "training_report_sha256": "d50543cb0926d9fe7f38a5aeeac9091d3bc4e2786e1aac182ae9dc4a29171015"
+    },
+    {
+      "seed": 1,
+      "checkpoint_id": "0bf80f68b10696e5949f74510d71b53794b4f219a61fcecefe5787122c8ea478",
+      "best_epoch": 7,
+      "epochs": 10,
+      "initial_validation": {
+        "policy_ce": 1.6068874986998114,
+        "uniform_ce": 1.6094379425048828,
+        "policy_kl": 0.19658971988258372,
+        "best_action_accuracy": 0.12350597609561753,
+        "stop_accuracy": 0.7841269841269841
+      },
+      "validation_ce": 1.5632196660060806,
+      "uniform_ce": 1.6094379425048828,
+      "operation_prior_ce": 1.603131094199365,
+      "parity": {
+        "policy": true,
+        "cost": true,
+        "value": true,
+        "stop": true
+      },
+      "golden_rankings": 251,
+      "golden_matches": 251,
+      "training_seconds": 96.98361666698474,
+      "peak_memory_bytes": 4304628710,
+      "original_value_checkpoint_id": "78c27beac2ded1f18ef56bef79db61b159bc498419599c1054a832215f6e497d",
+      "action_only_path": "local/neural-multistep-ns-s-v1/seed-1/action-only",
+      "weights_sha256": "b5bd332e09dc07ee5a4054b9775e82c157d1c160be18c2be43fdbbe26c6aeed6",
+      "control_weights_identical": true,
+      "parameter_count": 462517,
+      "configuration": {
+        "dataset_id": "a1af33988999acd1e354611733048cdf37342df629baf098b418bb708a721ed0",
+        "seed": 1,
+        "batch_size": 8,
+        "epochs": 20,
+        "learning_rate": 0.0003,
+        "weight_decay": 0.01,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "epsilon": 1e-06,
+        "gradient_clip": 1.0,
+        "precision": "float32;MLX_ENABLE_TF32=0",
+        "model_source_sha256": "92e590c017e24fe16eed079a46c4e1d8a82c79ac5d89ae5efa34b5bac5f4e584",
+        "training_source_sha256": "0034a83036e725465585fa625866fa34f38760c85b0fabde6bbb24a919ae2490",
+        "initial_checkpoint_id": "1b38ff70a51954bebf90793bcddb0a9ccc3d7c6c4e5fbf8e3a72ed0a252a9098"
+      },
+      "training_report_sha256": "29b9df56991af2d5232aa6db1f82279680fff89a1a2d40063f33a65ed42b3ffe"
+    },
+    {
+      "seed": 2,
+      "checkpoint_id": "450db59f009ecd13e04cbf632ddd3aceaaccf9637183be1512a6fa563666a67b",
+      "best_epoch": 12,
+      "epochs": 15,
+      "initial_validation": {
+        "policy_ce": 1.6094931055350132,
+        "uniform_ce": 1.6094379425048828,
+        "policy_kl": 0.19919530055912368,
+        "best_action_accuracy": 0.16334661354581673,
+        "stop_accuracy": 0.7365079365079366
+      },
+      "validation_ce": 1.5552139427082472,
+      "uniform_ce": 1.6094379425048828,
+      "operation_prior_ce": 1.603131094199365,
+      "parity": {
+        "policy": true,
+        "cost": true,
+        "value": true,
+        "stop": true
+      },
+      "golden_rankings": 251,
+      "golden_matches": 251,
+      "training_seconds": 159.0485470830463,
+      "peak_memory_bytes": 4376041410,
+      "original_value_checkpoint_id": "8205dbcf983b7e54521476c69a1e943089e5063859ff76864db21e224157c119",
+      "action_only_path": "local/neural-multistep-ns-s-v1/seed-2/action-only",
+      "weights_sha256": "6e43ce5a6532a99503ce30da3cb9bb17e09d34fbb800350735adbb1414387578",
+      "control_weights_identical": true,
+      "parameter_count": 462517,
+      "configuration": {
+        "dataset_id": "a1af33988999acd1e354611733048cdf37342df629baf098b418bb708a721ed0",
+        "seed": 2,
+        "batch_size": 8,
+        "epochs": 20,
+        "learning_rate": 0.0003,
+        "weight_decay": 0.01,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "epsilon": 1e-06,
+        "gradient_clip": 1.0,
+        "precision": "float32;MLX_ENABLE_TF32=0",
+        "model_source_sha256": "92e590c017e24fe16eed079a46c4e1d8a82c79ac5d89ae5efa34b5bac5f4e584",
+        "training_source_sha256": "0034a83036e725465585fa625866fa34f38760c85b0fabde6bbb24a919ae2490",
+        "initial_checkpoint_id": "7c7a4cc9cec773f379599d3181f818f88e77794d8adfa90e6ce05467b0838c14"
+      },
+      "training_report_sha256": "31e41b59fd69e3aefa15e63960bb2bf1879f8c39fac9feecd7878474c991d2db"
+    }
+  ],
+  "experiments": [
+    {
+      "name": "neural-multistep-validation-v1",
+      "report_path": "local/neural-multistep-validation-v1/report.json",
+      "sha256": "cbfa50584c9f6d61103962b2f72d8b17db3d00453873792b48dc09b5f89d1dcd",
+      "source_commit": "958b3a5",
+      "identity": {
+        "dataset_id": "a1af33988999acd1e354611733048cdf37342df629baf098b418bb708a721ed0",
+        "plan": {
+          "schema": "multistep-validation-plan/1",
+          "dataset_id": "a1af33988999acd1e354611733048cdf37342df629baf098b418bb708a721ed0",
+          "selection": "first structural record ID within each reserved family; fixed before model comparison",
+          "case_ids": [
+            "10d7215bb5323a2c20cf213dd3161055add6f22644d4166f0def00457a29042a",
+            "15db675570c7ce977077dbfae63a13aedfaeeb4f00ba1cba3d16c0a25354ba6f",
+            "07fd8d270b43f3a43e8cbf30192e303f8ce183cd670eee9f750675b3a8df6734",
+            "0867fef4e2a94c59bd648628d7a7d3d96473197283e75d9bd00fdecce7e6bce8",
+            "2a7dd16fc6cb0f7f67e13ecdda4abbd38dcea031b23b1d974e1b3962f17c336d"
+          ],
+          "families": [
+            "degenerate_limit",
+            "log_derivative",
+            "pochhammer_eps",
+            "rationalising_substitution",
+            "relative_correction"
+          ],
+          "budgets": [
+            0.1,
+            1,
+            10
+          ],
+          "production_promoted": false
+        },
+        "checkpoints": {
+          "neural_0": "5622770aaa130261570cc70b62c14c64eb22ad0406c29dfa0f11d587dc2e4071",
+          "previous_0": "9d3c82aa57a7b14f80e75e156da30a13cdcec69f263c4515aaf6f954e0502d53",
+          "neural_1": "78c27beac2ded1f18ef56bef79db61b159bc498419599c1054a832215f6e497d",
+          "previous_1": "1b38ff70a51954bebf90793bcddb0a9ccc3d7c6c4e5fbf8e3a72ed0a252a9098",
+          "neural_2": "8205dbcf983b7e54521476c69a1e943089e5063859ff76864db21e224157c119",
+          "previous_2": "7c7a4cc9cec773f379599d3181f818f88e77794d8adfa90e6ce05467b0838c14"
+        },
+        "sources": {
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/scripts/multistep_pilot_report.py": "36737effbc11492ae1b5af64929f8fd5242b7323147c11d1727822049484bcbf",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/__init__.py": "e8c84c0b47f51c5b5bcc51564443554e318f5fd10a96896ba20c1c63fa673097",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/checkpoint.py": "bd11446c93f821c81e3eec01fdce3f9837f547ba0561e8a26cbb884b0c92338a",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/features.py": "e776c92c164303bcd410761d28152c4ae457d291e32f684655d378fb40d77d8e",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/graph_teacher.py": "b6a9744104243d9e589d2edef73dac5fa8d35d73ac22101e21f85b091149db32",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/inference.py": "124253432b95c7c964474b86566ebc696a69d81a575f1ea019f9412f531815c7",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/model.py": "92e590c017e24fe16eed079a46c4e1d8a82c79ac5d89ae5efa34b5bac5f4e584",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/multistep.py": "6eb579bbc48e4adeb2166a47f4c8c0709fd0b828d4df9354d2a72c07fb9dcb22",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/search.py": "48fdf1eff22031c174f64bcca9d582cc784c9af15b7388d6a85b2e39b0398963",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/teacher.py": "d6a922e53c06559fd4e74c8d397a3cc2ec1f196f4a4f80130dab3549edf40eb3",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/training.py": "0034a83036e725465585fa625866fa34f38760c85b0fabde6bbb24a919ae2490"
+        },
+        "kernel": {
+          "version": "0.1.0",
+          "api_sha256": "baaf814fe54974090a1fa660c2dc3b38f437bfad6f22ad8e982fbdefd1870a78",
+          "binary_sha256": "80c84ef9ec95331e7607d40a666051524f6782c09560e721b1eedb218fb04cda"
+        },
+        "runtime": "0.1.6"
+      },
+      "comparisons": {
+        "b2_python": {
+          "wins": 0,
+          "ties": 29,
+          "losses": 16,
+          "family_clustered_95pct": [
+            -0.045401259753489395,
+            -0.003686753114670735
+          ]
+        },
+        "b2_native": {
+          "wins": 0,
+          "ties": 23,
+          "losses": 22,
+          "family_clustered_95pct": [
+            -0.08772193688432348,
+            -0.005924230867022628
+          ]
+        },
+        "b3_native": {
+          "wins": 0,
+          "ties": 23,
+          "losses": 22,
+          "family_clustered_95pct": [
+            -0.07975380939428364,
+            -0.005924230867022628
+          ]
+        },
+        "previous_matched_seed": {
+          "wins": 1,
+          "ties": 32,
+          "losses": 12,
+          "family_clustered_95pct": [
+            -0.025170304174142143,
+            -0.003686753114670735
+          ]
+        }
+      },
+      "observations": 135,
+      "selected_paths_replayed": 135,
+      "median_network_fraction": 0.317052782773561,
+      "fallback_reasons": {},
+      "max_wall_overrun_seconds": 0.004188749939203262,
+      "gates": {
+        "numpy_mlx_scores": true,
+        "golden_rankings": true,
+        "validation_below_uniform_and_operation_prior": true,
+        "positive_interval_vs_b2_python": false,
+        "frozen_ablation_complete": false,
+        "production_promotion": false
+      },
+      "resident_checkpoint_loading_seconds": {
+        "neural_0": 0.0032880830112844706,
+        "previous_0": 0.0030218330211937428,
+        "neural_1": 0.003099416964687407,
+        "previous_1": 0.0028535410529002547,
+        "neural_2": 0.004134041955694556,
+        "previous_2": 0.0031312090577557683
+      },
+      "recorded_source_commit_hashes_verified": true
+    },
+    {
+      "name": "neural-multistep-validation-v2",
+      "report_path": "local/neural-multistep-validation-v2/report.json",
+      "sha256": "80c80d5ccdb6b61637871165d176890193eebcbe2668577fec493223736fbcb8",
+      "source_commit": "878dace",
+      "identity": {
+        "dataset_id": "a1af33988999acd1e354611733048cdf37342df629baf098b418bb708a721ed0",
+        "plan": {
+          "schema": "multistep-validation-plan/1",
+          "dataset_id": "a1af33988999acd1e354611733048cdf37342df629baf098b418bb708a721ed0",
+          "selection": "first structural record ID within each reserved family; fixed before model comparison",
+          "case_ids": [
+            "10d7215bb5323a2c20cf213dd3161055add6f22644d4166f0def00457a29042a",
+            "15db675570c7ce977077dbfae63a13aedfaeeb4f00ba1cba3d16c0a25354ba6f",
+            "07fd8d270b43f3a43e8cbf30192e303f8ce183cd670eee9f750675b3a8df6734",
+            "0867fef4e2a94c59bd648628d7a7d3d96473197283e75d9bd00fdecce7e6bce8",
+            "2a7dd16fc6cb0f7f67e13ecdda4abbd38dcea031b23b1d974e1b3962f17c336d"
+          ],
+          "families": [
+            "degenerate_limit",
+            "log_derivative",
+            "pochhammer_eps",
+            "rationalising_substitution",
+            "relative_correction"
+          ],
+          "budgets": [
+            0.1,
+            1,
+            10
+          ],
+          "production_promoted": false
+        },
+        "checkpoints": {
+          "neural_0": "5622770aaa130261570cc70b62c14c64eb22ad0406c29dfa0f11d587dc2e4071",
+          "previous_0": "9d3c82aa57a7b14f80e75e156da30a13cdcec69f263c4515aaf6f954e0502d53",
+          "neural_1": "78c27beac2ded1f18ef56bef79db61b159bc498419599c1054a832215f6e497d",
+          "previous_1": "1b38ff70a51954bebf90793bcddb0a9ccc3d7c6c4e5fbf8e3a72ed0a252a9098",
+          "neural_2": "8205dbcf983b7e54521476c69a1e943089e5063859ff76864db21e224157c119",
+          "previous_2": "7c7a4cc9cec773f379599d3181f818f88e77794d8adfa90e6ce05467b0838c14"
+        },
+        "sources": {
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/scripts/multistep_pilot_report.py": "d4b1b25e430df4264c0b1ee6f6e3a7b714dfa9b9bf094d29bc4420b669acba31",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/__init__.py": "e8c84c0b47f51c5b5bcc51564443554e318f5fd10a96896ba20c1c63fa673097",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/checkpoint.py": "bd11446c93f821c81e3eec01fdce3f9837f547ba0561e8a26cbb884b0c92338a",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/features.py": "e776c92c164303bcd410761d28152c4ae457d291e32f684655d378fb40d77d8e",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/graph_teacher.py": "b6a9744104243d9e589d2edef73dac5fa8d35d73ac22101e21f85b091149db32",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/inference.py": "124253432b95c7c964474b86566ebc696a69d81a575f1ea019f9412f531815c7",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/model.py": "92e590c017e24fe16eed079a46c4e1d8a82c79ac5d89ae5efa34b5bac5f4e584",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/multistep.py": "6eb579bbc48e4adeb2166a47f4c8c0709fd0b828d4df9354d2a72c07fb9dcb22",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/search.py": "48fdf1eff22031c174f64bcca9d582cc784c9af15b7388d6a85b2e39b0398963",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/teacher.py": "d6a922e53c06559fd4e74c8d397a3cc2ec1f196f4a4f80130dab3549edf40eb3",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/training.py": "0034a83036e725465585fa625866fa34f38760c85b0fabde6bbb24a919ae2490"
+        },
+        "kernel": {
+          "version": "0.1.0",
+          "api_sha256": "baaf814fe54974090a1fa660c2dc3b38f437bfad6f22ad8e982fbdefd1870a78",
+          "binary_sha256": "80c84ef9ec95331e7607d40a666051524f6782c09560e721b1eedb218fb04cda"
+        },
+        "runtime": "0.1.6",
+        "budget_profile": {
+          "max_actions": 1000000,
+          "max_states": 4096,
+          "max_candidates": 32,
+          "max_subsets": 32,
+          "max_depth": 16
+        }
+      },
+      "comparisons": {
+        "b2_python": {
+          "wins": 0,
+          "ties": 36,
+          "losses": 9,
+          "family_clustered_95pct": [
+            -0.06005002746710614,
+            -0.0004830917874396135
+          ],
+          "construction_motif_component_95pct": [
+            -0.031724952043677146,
+            -0.00857051393981724
+          ]
+        },
+        "b2_native": {
+          "wins": 0,
+          "ties": 27,
+          "losses": 18,
+          "family_clustered_95pct": [
+            -0.08317679749542659,
+            -0.005441139079583016
+          ],
+          "construction_motif_component_95pct": [
+            -0.046158446137477376,
+            -0.01821779873115651
+          ]
+        },
+        "b3_native": {
+          "wins": 3,
+          "ties": 27,
+          "losses": 15,
+          "family_clustered_95pct": [
+            -0.07503929917951149,
+            0.0001779811848461734
+          ],
+          "construction_motif_component_95pct": [
+            -0.04217438239245746,
+            -0.010971421919562307
+          ]
+        },
+        "previous_matched_seed": {
+          "wins": 4,
+          "ties": 35,
+          "losses": 6,
+          "family_clustered_95pct": [
+            -0.04532209326943435,
+            0.019230851705831716
+          ],
+          "construction_motif_component_95pct": [
+            -0.012946265619782082,
+            -0.004554449682789128
+          ]
+        }
+      },
+      "observations": 135,
+      "selected_paths_replayed": 135,
+      "median_network_fraction": 0.3047321835273492,
+      "fallback_reasons": {
+        "neural_fallback: ResourceLimit: wall_time": 5
+      },
+      "max_wall_overrun_seconds": 0.021769584040157497,
+      "gates": {
+        "numpy_mlx_scores": true,
+        "golden_rankings": true,
+        "validation_below_uniform_and_operation_prior": true,
+        "positive_interval_vs_b2_python": false,
+        "frozen_ablation_complete": false,
+        "production_promotion": false
+      },
+      "resident_checkpoint_loading_seconds": {
+        "neural_0": 0.004743083962239325,
+        "previous_0": 0.003825665917247534,
+        "neural_1": 0.005909750005230308,
+        "previous_1": 0.005226291948929429,
+        "neural_2": 0.0055215839529410005,
+        "previous_2": 0.005727833020500839
+      },
+      "recorded_source_commit_hashes_verified": true
+    },
+    {
+      "name": "neural-multistep-validation-action-only-v1",
+      "report_path": "local/neural-multistep-validation-action-only-v1/report.json",
+      "sha256": "f58378b89b288d03ccfbaad944cd517f8604dad4472f8f8493e82bd815c936d1",
+      "source_commit": "0ddcb4f",
+      "identity": {
+        "dataset_id": "a1af33988999acd1e354611733048cdf37342df629baf098b418bb708a721ed0",
+        "plan": {
+          "schema": "multistep-validation-plan/1",
+          "dataset_id": "a1af33988999acd1e354611733048cdf37342df629baf098b418bb708a721ed0",
+          "selection": "first structural record ID within each reserved family; fixed before model comparison",
+          "case_ids": [
+            "10d7215bb5323a2c20cf213dd3161055add6f22644d4166f0def00457a29042a",
+            "15db675570c7ce977077dbfae63a13aedfaeeb4f00ba1cba3d16c0a25354ba6f",
+            "07fd8d270b43f3a43e8cbf30192e303f8ce183cd670eee9f750675b3a8df6734",
+            "0867fef4e2a94c59bd648628d7a7d3d96473197283e75d9bd00fdecce7e6bce8",
+            "2a7dd16fc6cb0f7f67e13ecdda4abbd38dcea031b23b1d974e1b3962f17c336d"
+          ],
+          "families": [
+            "degenerate_limit",
+            "log_derivative",
+            "pochhammer_eps",
+            "rationalising_substitution",
+            "relative_correction"
+          ],
+          "budgets": [
+            0.1,
+            1,
+            10
+          ],
+          "production_promoted": false
+        },
+        "checkpoints": {
+          "neural_0": "1f1258fac79411dc055090fbbb9d5718d8308dfc8b85d37df3e0dabb74741861",
+          "previous_0": "9d3c82aa57a7b14f80e75e156da30a13cdcec69f263c4515aaf6f954e0502d53",
+          "neural_1": "0bf80f68b10696e5949f74510d71b53794b4f219a61fcecefe5787122c8ea478",
+          "previous_1": "1b38ff70a51954bebf90793bcddb0a9ccc3d7c6c4e5fbf8e3a72ed0a252a9098",
+          "neural_2": "450db59f009ecd13e04cbf632ddd3aceaaccf9637183be1512a6fa563666a67b",
+          "previous_2": "7c7a4cc9cec773f379599d3181f818f88e77794d8adfa90e6ce05467b0838c14"
+        },
+        "sources": {
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/scripts/multistep_pilot_report.py": "e16e4ec61b65353b84ec31e95b46ed53b38fc2997aef50e9f6dfb9ce21e601d7",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/__init__.py": "e8c84c0b47f51c5b5bcc51564443554e318f5fd10a96896ba20c1c63fa673097",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/checkpoint.py": "bd11446c93f821c81e3eec01fdce3f9837f547ba0561e8a26cbb884b0c92338a",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/features.py": "e776c92c164303bcd410761d28152c4ae457d291e32f684655d378fb40d77d8e",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/graph_teacher.py": "b6a9744104243d9e589d2edef73dac5fa8d35d73ac22101e21f85b091149db32",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/inference.py": "124253432b95c7c964474b86566ebc696a69d81a575f1ea019f9412f531815c7",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/model.py": "92e590c017e24fe16eed079a46c4e1d8a82c79ac5d89ae5efa34b5bac5f4e584",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/multistep.py": "9e5972167a7ea7ad270076a712c8f45e03417b7f8cb106dc030dc8abb1375605",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/search.py": "48fdf1eff22031c174f64bcca9d582cc784c9af15b7388d6a85b2e39b0398963",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/teacher.py": "d6a922e53c06559fd4e74c8d397a3cc2ec1f196f4a4f80130dab3549edf40eb3",
+          "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/src/wolfsymb_neural/learning/training.py": "61bde905bee578d6d8abe373c68fe58c3f9bc8ca287ef2bfe4df9d5175ad8796"
+        },
+        "kernel": {
+          "version": "0.1.0",
+          "api_sha256": "baaf814fe54974090a1fa660c2dc3b38f437bfad6f22ad8e982fbdefd1870a78",
+          "binary_sha256": "80c84ef9ec95331e7607d40a666051524f6782c09560e721b1eedb218fb04cda"
+        },
+        "runtime": "0.1.6",
+        "new_model_action_only": true,
+        "budget_profile": {
+          "max_actions": 1000000,
+          "max_states": 4096,
+          "max_candidates": 32,
+          "max_subsets": 32,
+          "max_depth": 16
+        }
+      },
+      "comparisons": {
+        "b2_python": {
+          "wins": 1,
+          "ties": 43,
+          "losses": 1,
+          "family_clustered_95pct": [
+            -0.004249667994687916,
+            0.0014492753623188404
+          ],
+          "construction_motif_component_95pct": [
+            -0.0023609266637155085,
+            0.0012077294685990338
+          ]
+        },
+        "b2_native": {
+          "wins": 0,
+          "ties": 36,
+          "losses": 9,
+          "family_clustered_95pct": [
+            -0.047296756748107974,
+            -0.000966183574879227
+          ],
+          "construction_motif_component_95pct": [
+            -0.024937287885495058,
+            -0.008439555322740235
+          ]
+        },
+        "b3_native": {
+          "wins": 0,
+          "ties": 36,
+          "losses": 9,
+          "family_clustered_95pct": [
+            -0.02020512328197251,
+            -0.000966183574879227
+          ],
+          "construction_motif_component_95pct": [
+            -0.00988638040430869,
+            -0.008439555322740235
+          ]
+        },
+        "previous_matched_seed": {
+          "wins": 4,
+          "ties": 41,
+          "losses": 0,
+          "family_clustered_95pct": [
+            0.0004830917874396135,
+            0.006529055189520713
+          ],
+          "construction_motif_component_95pct": [
+            0.0023609266637155085,
+            0.005223793725627146
+          ]
+        }
+      },
+      "observations": 135,
+      "selected_paths_replayed": 135,
+      "median_network_fraction": 0.13942795853403034,
+      "fallback_reasons": {
+        "neural_fallback: ResourceLimit: wall_time": 6
+      },
+      "max_wall_overrun_seconds": 0.0027460840065032244,
+      "gates": {
+        "numpy_mlx_scores": true,
+        "golden_rankings": true,
+        "validation_below_uniform_and_operation_prior": true,
+        "positive_interval_vs_b2_python": false,
+        "frozen_ablation_complete": false,
+        "production_promotion": false
+      },
+      "resident_checkpoint_loading_seconds": {
+        "neural_0": 0.0031880419701337814,
+        "previous_0": 0.002902875072322786,
+        "neural_1": 0.003085375064983964,
+        "previous_1": 0.0029063750989735126,
+        "neural_2": 0.0031448749359697104,
+        "previous_2": 0.0029599169502034783
+      },
+      "recorded_source_commit_hashes_verified": true
+    }
+  ],
+  "prior_graph_validation": {
+    "schema": "multistep-prior-validation/1",
+    "dataset": "local/neural-graph-teacher-v1",
+    "seeds": [
+      {
+        "seed": 0,
+        "previous_checkpoint": "9d3c82aa57a7b14f80e75e156da30a13cdcec69f263c4515aaf6f954e0502d53",
+        "fine_tuned_checkpoint": "1f1258fac79411dc055090fbbb9d5718d8308dfc8b85d37df3e0dabb74741861",
+        "previous": {
+          "policy_ce": 3.0241013765335083,
+          "uniform_ce": 3.0409631431102753,
+          "policy_kl": 0.32685893028974533,
+          "best_action_accuracy": 0.1875,
+          "stop_accuracy": 1.0
+        },
+        "fine_tuned": {
+          "policy_ce": 3.006222188472748,
+          "uniform_ce": 3.0409631431102753,
+          "policy_kl": 0.30897974222898483,
+          "best_action_accuracy": 0.1875,
+          "stop_accuracy": 0.90625
+        },
+        "training_snapshot_hash_matches": true
+      },
+      {
+        "seed": 1,
+        "previous_checkpoint": "1b38ff70a51954bebf90793bcddb0a9ccc3d7c6c4e5fbf8e3a72ed0a252a9098",
+        "fine_tuned_checkpoint": "0bf80f68b10696e5949f74510d71b53794b4f219a61fcecefe5787122c8ea478",
+        "previous": {
+          "policy_ce": 3.036794900894165,
+          "uniform_ce": 3.0409631431102753,
+          "policy_kl": 0.3395524322986603,
+          "best_action_accuracy": 0.34375,
+          "stop_accuracy": 1.0
+        },
+        "fine_tuned": {
+          "policy_ce": 3.025840252637863,
+          "uniform_ce": 3.0409631431102753,
+          "policy_kl": 0.3285977840423584,
+          "best_action_accuracy": 0.21875,
+          "stop_accuracy": 0.84375
+        },
+        "training_snapshot_hash_matches": true
+      },
+      {
+        "seed": 2,
+        "previous_checkpoint": "7c7a4cc9cec773f379599d3181f818f88e77794d8adfa90e6ce05467b0838c14",
+        "fine_tuned_checkpoint": "450db59f009ecd13e04cbf632ddd3aceaaccf9637183be1512a6fa563666a67b",
+        "previous": {
+          "policy_ce": 3.0264671444892883,
+          "uniform_ce": 3.0409631431102753,
+          "policy_kl": 0.32922468334436417,
+          "best_action_accuracy": 0.1875,
+          "stop_accuracy": 1.0
+        },
+        "fine_tuned": {
+          "policy_ce": 3.104843109846115,
+          "uniform_ce": 3.0409631431102753,
+          "policy_kl": 0.4076007083058357,
+          "best_action_accuracy": 0.21875,
+          "stop_accuracy": 0.96875
+        },
+        "training_snapshot_hash_matches": true
+      }
+    ],
+    "dataset_id": "5b3a12c893704dbb3b52dc2ef76b5e9a8a525a17995ac790ed3fdc9566c556fa"
+  },
+  "verification": {
+    "neural_on": {
+      "passed": 361,
+      "failed": 0,
+      "log_sha256": "90f4848ec9c0ebea3aedb97ce5c6c269e0cdf7e7b4031221ed6e79e6a2fa0628"
+    },
+    "neural_off": {
+      "passed": 335,
+      "skipped": 26,
+      "failed": 0,
+      "log_sha256": "8ce177f024c654cf16b9e80906a384cff860b488712c510381758b1a48397711"
+    },
+    "training_snapshot_source_hashes_verified": true,
+    "native_adapter_sha256": "3078262181f580294ea04f26376612ef97e9070a32161e975a33a7bd37f8b87b",
+    "kernel_snapshot": "fixed e56131e parent with neural runtime 0.1.6, excluding concurrent parent edits",
+    "native_runtime_changed": false,
+    "native_sanitizers_repeated": false
+  },
+  "decisions": {
+    "training_admission": "user-authorized original constructions; engineering only; original exports unchanged",
+    "default_search_control": "action_ranking/1",
+    "value_frontier": "explicit opt-in only; rejected by this validation pilot",
+    "checkpoint_promotion": false,
+    "neural_benefit_over_b2_claimed": false,
+    "test_shards_opened": false,
+    "next_work": "Generate checked multi-step graphs from train seeds and student failures; retain all useful continuation labels. Improve native learned orchestration and evaluate larger held families before scaling."
+  },
+  "limitations": [
+    "historical_cross_registry_ancestry_not_fully_admitted",
+    "renaming_audit_incomplete_for_56_records",
+    "motif_and_construction_disjoint_but_not_paper_disjoint",
+    "full_phase_c_and_frozen_ablation_gates_open",
+    "five held construction families; not a frozen ablation",
+    "Python learned frontier versus native deterministic orchestration",
+    "nine training states excluded by feature bounds",
+    "old/new comparison changes weights and feature bounds; not a frozen data-only ablation",
+    "other workspace jobs are not isolated from the timing host",
+    "one-step difficulty is exhaustive only for the recorded catalogue; 186 truncated catalogues",
+    "Only two held-out construction/motif components and five families; bootstrap intervals are exploratory",
+    "Seed 2 regresses on previous graph validation policy loss; stop accuracy regresses for all seeds there",
+    "Resident inference comparison; checkpoint loading measured separately; no cold-loading benchmark",
+    "Native adapter allocates 75% of public allowance to search and reserves time for checking",
+    "Full factory review, scale gates, cross-registry isolation, inverse-scramble and frozen ablations remain open"
+  ]
+}

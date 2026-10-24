@@ -3,8 +3,8 @@
 NS-2 v2.1 governs scope and gates; NS-AUDIT-1 supplies the delivery roadmap and
 ProofGarden supplies the scalar graph data engine. See
 [execution status](reports/STATUS.md) for completed work and open gates.
-Three seeded engineering models have been trained. No model has been promoted;
-the first equal-time comparisons tie deterministic B2.
+Three-seed engineering runs and fine-tunes are available. No model has been
+promoted; the latest equal-time pilot has no advantage over deterministic B2.
 
 ## Search
 
@@ -226,7 +226,22 @@ Notebook expressions remain evaluation-only. The new constructions
 are original, motif-inspired engineering training data; incomplete renaming
 and cross-registry ancestry audits still prevent headline isolation claims.
 
+The [multi-step pilot](reports/multistep_neural_pilot.json) records three seeds,
+all 753 golden rankings matching, and all timed selected paths replayed. With
+value priorities disabled, the fine-tunes give **4 wins / 41 ties / 0 losses**
+against prior networks and **1 / 43 / 1** against Python B2. Median inference
+share is about 14%. The value-guided version regressed. Native B2 and B3 remain
+stronger on this small sample, and seed 2 regresses on prior graph validation
+loss. No checkpoint is promoted. Action-only research checkpoints are at
+`local/neural-multistep-ns-s-v1/seed-{0,1,2}/action-only`.
+
 ## ProofGarden
+
+A training seed needs an expression, goal and domain conditions. Its reference
+endpoint can be discovered by checked search. Label useful states and actions
+throughout the resulting graph using best-known continuations and move costs.
+Exhaustive finite search can establish a bounded optimum; budget-limited runs
+retain uncertainty about unexplored paths.
 
 ```sh
 wolf_neural_module/local/venv/bin/wsn garden generate wolf_neural_module/local/new-garden \

@@ -1,4 +1,4 @@
-"""Explicit learned action ranking inside checked Python B2, with in-run fallback."""
+"""Checked action ranking and opt-in learned frontier priorities with in-run fallback."""
 from dataclasses import dataclass,replace
 import time
 from ..contracts import Budget,Goal

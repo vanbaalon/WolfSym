@@ -1,19 +1,22 @@
 # Neural simplifier status — 24 October 2026
 
-The module is committed at `e56131e`. The optional native runtime and first
-three small models exist. **No model has been promoted or demonstrated stronger
-simplification than B2.** NS-2 v2.1 remains the governing specification.
+The module baseline is committed at `e56131e`. The optional native runtime,
+graph models and authored-trajectory fine-tunes exist. **No model has passed
+the gate for stronger simplification than B2 or been promoted.** NS-2 v2.1
+remains the governing specification.
 
 | Work | Evidence | Next gate |
 |---|---|---|
 | Version control / archives | Commits `e56131e`, `15f79d6`, `42baa43`; 22 local directories and historical plans archived | New work remains versioned |
 | Deterministic search | [0.1.6 depth diagnostic](search_depth_checkpoint.json): local proofs, proposal reuse; prior throughput restored; depths through nine on cancellation case | Largest propagator case remains shallow; no quality gain on this diagnostic |
-| Depth repair / regressions | 343 module tests ON; 319 / 24 skips OFF; 573 parent tests each; 79 CTest cases; ASan/UBSan and TSan 159 assertions each | Updated wheel packaging and moving-parent integration remain open |
+| Regressions | Current Python/module changes: **361 tests ON; 335 / 26 skips OFF**. Prior native campaign: 573 parent tests each; 79 CTest; ASan/UBSan and TSan 159 assertions each | Fixed parent snapshot; moving-parent integration remains open; C++ runtime unchanged in this increment |
 | Benchmark | Coverage-v2-r2: 1,500 train / 500 validation / 500 frozen test inputs | Equal-time cold Mathematica observations; test remains untouched |
 | Larger garden | [Receipt](larger_garden_checkpoint.json): **50 families, 2,960 states, 71,315 replayed edges**, 40 train / 10 validation; **150 replayed teacher traces**, up to depth 12 | Factory/scale review and inverse-scramble control |
-| Multi-step network | Same 462,517 parameters; 128 train / 32 validation decisions; seeds 0/1/2; safe resume passes | 94/96 golden rankings match despite numeric parity; resolve near-tie stability |
-| Equal-time pilot | [Report](graph_neural_pilot.json): **2 wins / 68 ties / 2 losses** versus Python B2; 0.1/1/10 s; about 18% median inference share | Family-clustered interval crosses zero; no benefit/promotion claim |
-| Data boundaries | Authored collections unassigned; public/private expressions evaluation-only; older test ancestry reserved | Cross-registry admission audit before headline claims |
+| Earlier graph network | 462,517 parameters; 128 train / 32 validation decisions; seeds 0/1/2 | [Earlier pilot](graph_neural_pilot.json): 2 wins / 68 ties / 2 losses versus Python B2; 94/96 golden rankings match |
+| Authored multi-step training | [Admission](multistep_training_admission.json): **436 train / 64 validation records**, 2,672 / 315 decisions; 2,496 expert steps and 9,948 counterfactuals checked; nine oversized states excluded | Engineering-only split: five held families, two motif components; 56 incomplete renaming audits and 186 truncated difficulty catalogues |
+| Latest network pilot | [Report](multistep_neural_pilot.json): three fine-tunes; **753/753 golden rankings**; action-only search gives **4 wins / 41 ties / 0 losses** versus prior networks, **1 / 43 / 1** versus Python B2; about **14%** median inference share | No positive interval over B2. Native B2/B3: 0 wins / 36 ties / 9 losses each. Seed 2 regresses on prior graph validation loss |
+| Learned frontier | Value-guided pilot: 0 wins / 36 ties / 9 losses versus Python B2; about 30% inference share | Explicit opt-in; action ranking remains the training default; cost/stop control and native learned inference remain pending |
+| Data boundaries | Original authored exports stay unassigned; this derived multi-step split is user-authorized engineering training. Extracted public/private expressions remain evaluation-only | Cross-registry admission audit before headline claims; frozen tests untouched |
 | Search convergence | Parent strategy hook exists; learned search still uses the module's reference B2 | [Adapter contract](../docs/UPSTREAM_REQUESTS.md#search-convergence-contract): target multiplicity, typed actions, domains and budgets |
 | Native inference / promotion | Optional runtime, no ML framework linked into kernel | Accelerate parity, frozen ablations, family-clustered intervals, no-model regressions |
 
@@ -31,7 +34,11 @@ the designated-variable interface is retained for that later work.
 
 [Verification receipt](neural_campaign_checkpoint.json): builds/regressions use
 the fixed `e56131e` parent snapshot, excluding concurrent kernel edits. The new
-models are local at `local/neural-graph-ns-s-v1/seed-{0,1,2}/best`.
+graph models are local at `local/neural-graph-ns-s-v1/seed-{0,1,2}/best`.
+The new action-only fine-tunes are at
+`local/neural-multistep-ns-s-v1/seed-{0,1,2}/action-only`; the original experimental
+value-guided checkpoints remain in `best`. All are explicitly selected research
+models. Completed datasets and training jobs retain their pinned source snapshots.
 
 Historical receipts are indexed in the
 [archived detailed status](archive/STATUS_2026-10-23_baseline.md).
