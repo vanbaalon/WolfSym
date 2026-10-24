@@ -213,6 +213,27 @@ identities. Choose a new output for source changes, retaining old snapshots.
 Learned parent-frontier convergence and the no-model integration gate remain
 separate open work; the parent currently supports the bounded B2 adapter.
 
+The [qualified round-four receipt](../reports/latest/round4.json) records the
+resident-v2 results: 146/355/99 against B2, and 218/250/132 against the prior model
+(wins/ties/losses). The B2 interval includes zero. Garden versus inverse supervision
+on the matched easy controls gives 29/218/53; the required positive garden-data
+interval is absent. The untrained model is worse than B2 under the corrected
+protocol. No model is promoted and no natural-garden advantage is established.
+
+The [resident-protocol audit](../reports/round4_resident_protocol_audit.json)
+supersedes the earlier measurements. After a timeout, the old runner could charge
+worker startup to the next nominally resident request. Every resident-v2 request
+now begins with an explicitly warmed worker, with startup recorded separately;
+the public cold-start API still includes startup. All affected comparisons were
+rerun and their selected paths replayed. Mathematical data audits were unaffected.
+
+Natural TRAIN roots have median 228.5 leaves; validation roots have median 471.
+The observed minimum-cost paths within depth eight have multiple steps on
+185/400 TRAIN inputs, reach depth five, and temporarily grow on eight inputs.
+These are graph diagnostics, not global shortest paths. Five superseded local
+pilot/model directories are archived under `local/archive/round4-diagnostics`;
+the retained source and measurement receipts remain immutable.
+
 ## Next training batch: 500 candidate seeds
 
 | Original computation source | Candidates | Capture point |

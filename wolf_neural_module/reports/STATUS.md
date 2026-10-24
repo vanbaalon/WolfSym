@@ -15,14 +15,15 @@ Horner, baseline and Mathematica diagnostics.
 | Owned input coverage | 5,520 proposals screened; 1,576 TRAIN / 500 development-validation inputs selected; 52 TRAIN recipes in 16 ancestry components and 31 validation recipes in seven components | Historical partitions retained; protected keys checked; 424 TRAIN inputs, eight TRAIN recipes and 23 held groups short of proposed targets |
 | Automatic supervision | 400/100 seed tranche; 8,368 states / 60,352 replay-audited edges; 747 additional TRAIN intermediate panels | 1,147 TRAIN panels / 100 unchanged held roots; one shared expression garden; unknown moves masked; graph values are best known, not optima |
 | Expert iteration | Prior round: 63 TRAIN-only student jobs and 30 additional panels | New round first measures broader owned supervision; the planned teacher CPU allocation and further failure mining remain open |
-| Scheduling | Lazy pending actions use predicted continuation benefit and operation time; cached action identities remove duplicate hashing | Guidance overhead drops from roughly 40% to 8–10% in this pilot; no default B2 promotion |
-| Current engineering comparison | 100 held development inputs × three seeds × two budgets; resident-v2 rerun in progress | Resident-v1 results are superseded by the [protocol audit](round4_resident_protocol_audit.json); no neural-benefit claim or promotion |
-| Previous-model control | Same held inputs, actions and allowances; rerunning with a worker rewarm before every request | Earlier numerical learning-attribution statements are superseded |
-| Inverse control | Natural TRAIN roots: zero verified reverse construction paths; separate 50-seed easy factor/expand mechanism has verified paths in both directions | Both arms use identical eligible inputs, architecture and 16 updates per seed; easy controls cannot establish an advantage on natural-computation data |
+| Scheduling | Lazy pending actions use predicted continuation benefit and operation time; reported guidance is about 5.8% of observed learned wall time | Partial telemetry on interrupted workers; no default B2 promotion |
+| Current engineering comparison | 100 held development inputs × three seeds × two budgets: **146 wins / 355 ties / 99 losses** against B2 | Qualified resident-v2; seven ancestry components; interval includes zero; no neural-benefit claim |
+| Previous-model control | Same inputs/budgets: new models **218 wins / 250 ties / 132 losses** against prior models | Descriptive development improvement; training work differs and frozen generalization remains unmeasured |
+| Inverse control | Natural TRAIN roots: zero verified reverse paths; 50 easy factor/expand controls share one mechanism; garden versus inverse: **29 wins / 218 ties / 53 losses** | Same inputs, architecture and 16 updates per seed; no garden-data advantage; natural-computation ablation remains open |
+| Untrained control | Initial random model: **43 wins / 147 ties / 110 losses** against B2 at 0.1 s; broader trained model versus initial model: **131 / 114 / 55** | Some descriptive learning signal; neither result satisfies the baseline-benefit/frozen-test promotion gate |
 | External notebook capture | 100 converted files snapshotted; zero statically admitted inputs; converter capture API and taint/guard checks implemented | Unsupported definitions and translation losses remain ineligible; need bounded resolved intermediates; research inputs remain evaluation-only |
 | Trust | Progressive independent incumbents; source sample cache; v3 exact domain implication; intermediate-guard retention; randomized content-sign parity | Exact, independent and modular statuses stay separate; no production certificate |
 | Parent convergence | Checked deterministic B2 adapter with typed actions, all-equal targets, explicit empty/zero semantics and resource/form metadata | Fixed-parent regression gate passes; learned lazy-frontier consolidation and moving-HEAD qualification remain open |
-| Verification | 575 module tests ON; 476 / 99 optional skips OFF; expanded shared garden: 8,768 states / 64,131 edges replay-audited | Native code unchanged this round. Prior fixed-parent, native and sanitizer qualifications remain historical evidence; moving parent and wheel checks remain open |
+| Verification | 576 module tests ON; 477 / 99 optional skips OFF; expanded shared garden: 8,768 states / 64,131 edges replay-audited | 1,297 goal queries / 15,564 labels indexed. Native code unchanged; prior native/sanitizer qualifications remain historical; moving-parent and wheel checks remain open |
 
 The current isolated comparison counts IPC and independent admission time inside
 shared 0.1 / 1 second allowances, with resident checkpoint loading measured
@@ -31,10 +32,21 @@ headline test result. The old runner could charge a retired worker's restart to
 the next nominally resident request. Qualified reruns explicitly warm before
 every request and record that time separately; public cold-start accounting is
 unchanged. Interrupted workers retain checked incumbents and partial telemetry.
+There are 99 censored time-to-baseline observations among 600 learned runs;
+seven workers did not finish within their allowances. Maximum observed supervisor
+overrun was approximately 2.3 ms. The [protocol audit](round4_resident_protocol_audit.json)
+preserves the superseded resident-v1 measurements; they cannot support learning claims.
 Frozen benchmarks and Mathematica answers did not
 enter training.
 
-Next: mine TRAIN failures with the broader model; expand independently reviewed
+TRAIN root LeafCount now has median 228.5 (validation: 471), rather than the earlier
+49-leaf garden median. Best observed bounded paths use multiple steps on 185/400
+TRAIN seeds, reach depth five, and temporarily grow on eight seeds. This improves
+the seed curriculum but leaves temporary-growth coverage thin. These paths are
+offline observations, not optimum certificates.
+
+Next: mine TRAIN failures with the broader model; test cheap operation priors and
+objective/scheduler attribution before scaling the architecture; expand independently reviewed
 construction mechanisms; obtain resolved converter captures and natural reverse
 construction paths; finish learned parent
 orchestration and moving-parent/wheel checks. Broader held-family evidence and

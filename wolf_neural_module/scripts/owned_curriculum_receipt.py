@@ -1,8 +1,10 @@
 """Collect immutable round-four evidence without promoting an experimental model."""
 from datetime import datetime,timezone
+from collections import Counter
 import json
 from pathlib import Path
 import shutil
+import sqlite3
 
 import numpy as np
 
@@ -61,6 +63,24 @@ def training(directory):
     return result
 
 
+def teacher_diagnostics(manifest):
+    from wolfsymb_neural.learning.search_diagnostics import best_path
+    result={}
+    with sqlite3.connect(f'file:{Path(manifest["garden_directory"])/"garden.sqlite"}?mode=ro',uri=True) as db:
+        costs=dict(db.execute('SELECT id,cost FROM nodes'))
+        for split in ('train','validation'):
+            rows=[r for r in manifest['cases'] if r['split']==split and 'tensors' in r];sizes=[];depths=Counter();growth=0;ops=Counter()
+            for row in rows:
+                edges=[{'id':i,'source':s,'target':t,'raw':a} for i,s,t,a in db.execute('SELECT id,source,target,action FROM edges WHERE family=?',(row['family'],))]
+                selected=best_path(row['root'],edges,costs,manifest['identity']['budget']['max_depth'])
+                sizes.append(costs[row['root']]);depths[len(selected['path'])]+=1
+                growth+=any(costs[e['target']]>costs[e['source']] for e in selected['path'])
+                ops.update(json.loads(e['raw'])['operation'] for e in selected['path'])
+            result[split]={'seeds':len(rows),'leaf_count_min_median_max':[min(sizes),float(np.median(sizes)),max(sizes)],
+                'selected_path_depths':dict(sorted(depths.items())),'paths_with_temporary_growth':growth,'selected_operations':dict(ops)}
+    return {'scope':'minimum observed leaf cost then shortest path within depth 8; offline graph diagnostic, no global optimum',**result}
+
+
 def main():
     staging=D._manifest(LOCAL/'round4-owned-staging-v2/report.json')
     teacher=D._manifest(LOCAL/'round4-owned-teachers-v1/dataset.json');graph=D._manifest(LOCAL/'round4-owned-graph-v1/dataset.json')
@@ -71,7 +91,7 @@ def main():
     garden=LOCAL/'round4-control-garden-models-v2';control=LOCAL/'round4-control-inverse-models-v2'
     untrained=LOCAL/'round4-untrained-models-v1'
     tests={};qualification=LOCAL/'round4-qualification-v1';qualification.mkdir(exist_ok=True)
-    for mode,marker in [('on','575 passed'),('off','476 passed, 99 skipped')]:
+    for mode,marker in [('on','576 passed'),('off','477 passed, 99 skipped')]:
         source=Path('/tmp')/f'wolfsymb-round4-tests-{mode}-qualified.log';target=qualification/source.name
         if marker not in source.read_text():raise ValueError('qualification result missing')
         shutil.copyfile(source,target);tests[mode]={'result':marker,**reference(target)}
@@ -79,7 +99,7 @@ def main():
     garden_training=training(garden);inverse_training=training(control)
     if [r['executed_steps'] for r in garden_training]!=[r['executed_steps'] for r in inverse_training]:raise ValueError('control training updates differ')
     result={'schema':'neural-round4/1','created_utc':datetime.now(timezone.utc).isoformat(),'kernel':kernel.provenance(),
-        'module_implementation_commits':['10ff61b','fa0d6d6','3fb7017'],'parent_build_snapshot':'04c1f1d plus previously qualified adapter; moving parent not rebuilt',
+        'module_implementation_commits':['10ff61b','fa0d6d6','3fb7017','829275d'],'parent_build_snapshot':'04c1f1d plus previously qualified adapter; moving parent not rebuilt',
         'resident_protocol_audit':reference(ROOT/'reports/round4_resident_protocol_audit.json'),
         'production_promoted':False,'neural_advantage_established':False,'frozen_expression_shards_opened':False,
         'owned_screening':{'source':reference(LOCAL/'round4-owned-staging-v2/report.json'),'proposals':staging['completed'],
@@ -87,10 +107,12 @@ def main():
             'train_recipe_shortage':max(0,60-staging['by_split']['train']['named_recipes']),
             'held_group_shortage':max(0,30-staging['by_split']['validation']['ancestry_components'])},
         'teacher':{'source':reference(LOCAL/'round4-owned-teachers-v1/dataset.json'),'garden_at_teacher_freeze':teacher['garden'],
-            'seconds':teacher['seconds'],'source_inputs':reference(LOCAL/'round4-owned-teachers-v1/inputs.json')},
+            'seconds':teacher['seconds'],'source_inputs':reference(LOCAL/'round4-owned-teachers-v1/inputs.json'),
+            'diagnostics':teacher_diagnostics(teacher)},
         'intermediate_view':{'source':reference(LOCAL/'round4-owned-graph-v1/dataset.json'),'train_panels':sum(r['split']=='train' and 'tensors' in r for r in graph['cases']),
             'validation_panels':sum(r['split']=='validation' and 'tensors' in r for r in graph['cases']),'added_train_decisions':graph['derived_train_decisions'],
-            'observed_graph_values_only':True,'validation_unchanged':True},
+            'observed_graph_values_only':True,'validation_unchanged':True,
+            'label_index':reference(LOCAL/'round4-owned-graph-v1/label-index.json')},
         'audit':{'source':reference(LOCAL/'round4-owned-controls-v1/audit.json'),'expanded_garden':expanded['garden'],
             'new_controls':50,'semantic':expanded['semantic']},
         'representation_probe':reference(ROOT/'reports/round4_feature_probe.json'),'encoder_changed':False,
@@ -113,6 +135,7 @@ def main():
             'eligible':converted['selected'],'shortage':converted['shortage'],'paper_groups':converted['paper_groups'],
             'scripts_executed':False,'training_admitted':False,'unseen_holdout':False},
         'tests':tests,'native_code_changed':False,
+        'archived_pilots':reference(LOCAL/'archive/round4-diagnostics/manifest.json'),
         'open_gates':['424 owned TRAIN inputs, eight named TRAIN recipes and 23 held ancestry groups short of proposed targets',
             'global cross-registry ancestry review; seven development groups do not satisfy broader generalization gate',
             '100 eligible external inputs and 20 workflows still missing; converter requires resolved bounded capture',

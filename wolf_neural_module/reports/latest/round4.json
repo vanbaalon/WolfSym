@@ -1,0 +1,673 @@
+{
+  "schema": "neural-round4/1",
+  "created_utc": "2026-10-24T18:45:13.256114+00:00",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "c48ea950b49c94f62f3b4daa4bcb74d97b01775a640700f3a339b8d43e2dfd6d"
+  },
+  "module_implementation_commits": [
+    "10ff61b",
+    "fa0d6d6",
+    "3fb7017",
+    "829275d"
+  ],
+  "parent_build_snapshot": "04c1f1d plus previously qualified adapter; moving parent not rebuilt",
+  "resident_protocol_audit": {
+    "path": "reports/round4_resident_protocol_audit.json",
+    "sha256": "cea96c3bada75a3e7f3113e7d9fc0c824c7a7c096d08f54480b9ce7841e3e985"
+  },
+  "production_promoted": false,
+  "neural_advantage_established": false,
+  "frozen_expression_shards_opened": false,
+  "owned_screening": {
+    "source": {
+      "path": "local/round4-owned-staging-v2/report.json",
+      "sha256": "8bdda43c56c35d741ef309124ce82ed1fa31e85a9c29d1bb5a8dc41171d1527d"
+    },
+    "proposals": 5520,
+    "selected": {
+      "train": {
+        "ancestry_components": 16,
+        "named_recipes": 52,
+        "seeds": 1576,
+        "strata": {
+          "1000_10000": 289,
+          "100_299": 781,
+          "300_999": 349,
+          "under_100": 157
+        }
+      },
+      "validation": {
+        "ancestry_components": 7,
+        "named_recipes": 31,
+        "seeds": 500,
+        "strata": {
+          "1000_10000": 133,
+          "100_299": 119,
+          "300_999": 198,
+          "under_100": 50
+        }
+      }
+    },
+    "shortages": {
+      "train": 424,
+      "validation": 0
+    },
+    "train_recipe_shortage": 8,
+    "held_group_shortage": 23
+  },
+  "teacher": {
+    "source": {
+      "path": "local/round4-owned-teachers-v1/dataset.json",
+      "sha256": "1ec587e7bfcaf116a5c4427c60aef246c5c0b55ffc21d13778cfbf2e55a4fe83"
+    },
+    "garden_at_teacher_freeze": {
+      "families": 500,
+      "nodes": 8368,
+      "edges": 60352,
+      "queries": 0,
+      "labels": 0,
+      "attempts": 366519,
+      "splits": {
+        "train": 400,
+        "validation": 100
+      },
+      "quarantined": 0,
+      "unchecked_edges": 0
+    },
+    "seconds": 259.63467691699043,
+    "source_inputs": {
+      "path": "local/round4-owned-teachers-v1/inputs.json",
+      "sha256": "a8ab2c934347959efb808b3cdd645a5713398ac88d04a11eed8642e1179ccaa0"
+    },
+    "diagnostics": {
+      "scope": "minimum observed leaf cost then shortest path within depth 8; offline graph diagnostic, no global optimum",
+      "train": {
+        "seeds": 400,
+        "leaf_count_min_median_max": [
+          31,
+          228.5,
+          9081
+        ],
+        "selected_path_depths": {
+          "0": 89,
+          "1": 126,
+          "2": 103,
+          "3": 69,
+          "4": 9,
+          "5": 4
+        },
+        "paths_with_temporary_growth": 8,
+        "selected_operations": {
+          "factor_content": 42,
+          "expand": 16,
+          "factor": 227,
+          "horner": 108,
+          "apart": 120,
+          "num": 17,
+          "den": 17,
+          "together": 5,
+          "collect": 22,
+          "cancel": 11,
+          "merge_terms": 10
+        }
+      },
+      "validation": {
+        "seeds": 100,
+        "leaf_count_min_median_max": [
+          36,
+          471.0,
+          6546
+        ],
+        "selected_path_depths": {
+          "0": 12,
+          "1": 36,
+          "2": 22,
+          "3": 17,
+          "4": 11,
+          "5": 2
+        },
+        "paths_with_temporary_growth": 0,
+        "selected_operations": {
+          "factor": 64,
+          "expand": 1,
+          "factor_content": 22,
+          "den": 5,
+          "apart": 39,
+          "horner": 27,
+          "num": 6,
+          "collect": 4,
+          "merge_terms": 12,
+          "together": 2,
+          "cancel": 3
+        }
+      }
+    }
+  },
+  "intermediate_view": {
+    "source": {
+      "path": "local/round4-owned-graph-v1/dataset.json",
+      "sha256": "03a13e162b434bdcba1f9e9796110628e79556fdd40fb825761eaf533249ab1d"
+    },
+    "train_panels": 1147,
+    "validation_panels": 100,
+    "added_train_decisions": 747,
+    "observed_graph_values_only": true,
+    "validation_unchanged": true,
+    "label_index": {
+      "path": "local/round4-owned-graph-v1/label-index.json",
+      "sha256": "67871212ed0d07427d64e20d5c27f9abe9e680b263949a26a51462df0de97a66"
+    }
+  },
+  "audit": {
+    "source": {
+      "path": "local/round4-owned-controls-v1/audit.json",
+      "sha256": "2191655b115af394709602eac140acddcfe78617c13cbdac7cda1aad803ba795"
+    },
+    "expanded_garden": {
+      "families": 550,
+      "nodes": 8768,
+      "edges": 64131,
+      "queries": 500,
+      "labels": 6000,
+      "attempts": 404919,
+      "splits": {
+        "train": 450,
+        "validation": 100
+      },
+      "quarantined": 0,
+      "unchecked_edges": 0,
+      "schema": "garden-audit/1",
+      "passed": true,
+      "edges_replayed": 64131,
+      "template_overlap": 0,
+      "synthetic_seed_regeneration": true,
+      "trust": "exact; independent sampling; no production certificate"
+    },
+    "new_controls": 50,
+    "semantic": {
+      "schema": "semantic-pair-audit/1",
+      "dataset_id": "a07a65f5ae390ed9631a1ee26524ad3512e27724e01f0f64f078a4436af317e6",
+      "passed": true,
+      "pairs": {
+        "equal": 289,
+        "separated": 261,
+        "masked": 0
+      },
+      "neural_equality_certificate": false
+    }
+  },
+  "representation_probe": {
+    "path": "reports/round4_feature_probe.json",
+    "sha256": "a370a6961be91bf052e9ea78ac0df57752f8e507de0a822ad30bf04d8ecf28e4"
+  },
+  "encoder_changed": false,
+  "loss_analysis": {
+    "path": "reports/round4_loss_analysis.json",
+    "sha256": "54ca711b4a4287e8fbefd10f01da3544ae742ae97f28cbddc177a6fa218e35d5"
+  },
+  "training": [
+    {
+      "seed": 0,
+      "report": {
+        "path": "local/round4-owned-models-v1/seed-0/report.json",
+        "sha256": "f929dd888905b6fb76648cd72142244eb65cdbaa79d96585c95814f0edb30dff"
+      },
+      "checkpoint": {
+        "path": "local/round4-owned-models-v1/seed-0/best/checkpoint.json",
+        "sha256": "e293f598a283ce9ce869a31adf1bfa33caeee100e02d21d3c49cb009d0636f96"
+      },
+      "executed_steps": 360,
+      "numpy_mlx_parity": true,
+      "best_validation_regret": 0.0920973726734519,
+      "peak_memory_bytes": 4570652,
+      "seconds": 0.6278514170553535
+    },
+    {
+      "seed": 1,
+      "report": {
+        "path": "local/round4-owned-models-v1/seed-1/report.json",
+        "sha256": "f3ade710b5e562429332e3c13e880d38d930831f72efc6bfeb127495c2f3a1cc"
+      },
+      "checkpoint": {
+        "path": "local/round4-owned-models-v1/seed-1/best/checkpoint.json",
+        "sha256": "9531b9953c80f47eb46294ae2ce8a93840f49ad7d8be0fd6eece67ed3844da74"
+      },
+      "executed_steps": 288,
+      "numpy_mlx_parity": true,
+      "best_validation_regret": 0.049288893900811676,
+      "peak_memory_bytes": 4570652,
+      "seconds": 0.49538958398625255
+    },
+    {
+      "seed": 2,
+      "report": {
+        "path": "local/round4-owned-models-v1/seed-2/report.json",
+        "sha256": "7bdeee5517652ba69812cc5da273603b444948e53c576d974ddd4ea156f030d2"
+      },
+      "checkpoint": {
+        "path": "local/round4-owned-models-v1/seed-2/best/checkpoint.json",
+        "sha256": "fe2e0d58b43c4040869fbf74d880e77df5dfb9fa497a047a2cc073e32e19f76f"
+      },
+      "executed_steps": 432,
+      "numpy_mlx_parity": true,
+      "best_validation_regret": 0.004586449041962624,
+      "peak_memory_bytes": 4570652,
+      "seconds": 0.70388883294072
+    }
+  ],
+  "comparison": {
+    "source": {
+      "path": "local/round4-owned-models-v1/comparison-resident-v2.json",
+      "sha256": "810690b73c39dc572efb31220b2a03f14c21e887bf6237fc3b96cfc826bc16db"
+    },
+    "wins": 146,
+    "ties": 355,
+    "losses": 99,
+    "paired_observations": 600,
+    "held_ancestry_components": 7,
+    "component_interval": [
+      -0.010106885668728827,
+      0.027605906227091078
+    ],
+    "budgets": [
+      0.1,
+      1.0
+    ],
+    "numpy_native_parity": [
+      true,
+      true,
+      true
+    ],
+    "guidance_fraction_of_observed_wall": 0.05817380543957919,
+    "controller_fallbacks": 0,
+    "supervisor_unfinished_workers": 7,
+    "maximum_observed_overrun_seconds": 0.0022805409738793914,
+    "verification_failures": 0,
+    "resident_protocol": "prewarm-each-request/2",
+    "prewarm_seconds_outside_allowances": 1.1769449864514172,
+    "censored_time_to_baseline": 99,
+    "production_promoted": false
+  },
+  "prior_model_on_same_development_inputs": {
+    "source": {
+      "path": "local/round4-owned-models-v1/prior-model-comparison-resident-v2.json",
+      "sha256": "aa9a2a58e8e85743ed6d60c0fafb56d0fadcc1a7d72abe87c5e7857c45c15de0"
+    },
+    "wins": 144,
+    "ties": 243,
+    "losses": 213,
+    "paired_observations": 600,
+    "held_ancestry_components": 7,
+    "component_interval": [
+      -0.19724271415657535,
+      -0.014144707985831062
+    ],
+    "budgets": [
+      0.1,
+      1.0
+    ],
+    "numpy_native_parity": [
+      true,
+      true,
+      true
+    ],
+    "guidance_fraction_of_observed_wall": 0.05224670800074202,
+    "controller_fallbacks": 0,
+    "supervisor_unfinished_workers": 4,
+    "maximum_observed_overrun_seconds": 0.0023082500323653166,
+    "verification_failures": 0,
+    "resident_protocol": "prewarm-each-request/2",
+    "prewarm_seconds_outside_allowances": 0.622312220511958,
+    "censored_time_to_baseline": 213,
+    "production_promoted": false
+  },
+  "new_data_model_versus_prior_model": {
+    "first": {
+      "path": "local/round4-owned-models-v1/comparison-resident-v2.json",
+      "sha256": "810690b73c39dc572efb31220b2a03f14c21e887bf6237fc3b96cfc826bc16db"
+    },
+    "second": {
+      "path": "local/round4-owned-models-v1/prior-model-comparison-resident-v2.json",
+      "sha256": "aa9a2a58e8e85743ed6d60c0fafb56d0fadcc1a7d72abe87c5e7857c45c15de0"
+    },
+    "first_wins": 218,
+    "ties": 250,
+    "first_losses": 132,
+    "component_interval": [
+      0.011235416907570125,
+      0.20953688435806814
+    ],
+    "positive_interval": true,
+    "selected_budget": null,
+    "scope": "paired descriptive development result; no frozen-test claim"
+  },
+  "inverse_ablation": {
+    "eligibility": {
+      "path": "local/round4-inverse-control-v2/report.json",
+      "sha256": "7dffaae2d532789bcfa355940d201127eed3a7f93d29bb80d5cb0706218e7f13"
+    },
+    "natural_train_eligible": 0,
+    "easy_train_eligible": 50,
+    "train_ancestry_components": 1,
+    "same_seeds_both_arms": true,
+    "optimizer_updates_equal": true,
+    "garden_training": [
+      {
+        "seed": 0,
+        "report": {
+          "path": "local/round4-control-garden-models-v2/seed-0/report.json",
+          "sha256": "28c6968fe41fc08c7a0f6f72a29ee78ceb4de2e76131eddad46ed1f932fe4ed7"
+        },
+        "checkpoint": {
+          "path": "local/round4-control-garden-models-v2/seed-0/best/checkpoint.json",
+          "sha256": "d403573e2739af120fd2c67c68049cc2a00f8aaa29906d3c6eb27aaa7dada41d"
+        },
+        "executed_steps": 16,
+        "numpy_mlx_parity": true,
+        "best_validation_regret": 0.2118698413297534,
+        "peak_memory_bytes": 4378104,
+        "seconds": 0.05351029196754098
+      },
+      {
+        "seed": 1,
+        "report": {
+          "path": "local/round4-control-garden-models-v2/seed-1/report.json",
+          "sha256": "29ad5b5781863c6da4029d529c92cf55bf404b639ab64247f35d7b1088130002"
+        },
+        "checkpoint": {
+          "path": "local/round4-control-garden-models-v2/seed-1/best/checkpoint.json",
+          "sha256": "46c30f086f187b67206559abacd2038bf0b1788b0eceedebbd4cff13692b4fe8"
+        },
+        "executed_steps": 16,
+        "numpy_mlx_parity": true,
+        "best_validation_regret": 0.4466200204566121,
+        "peak_memory_bytes": 4378104,
+        "seconds": 0.051323457970283926
+      },
+      {
+        "seed": 2,
+        "report": {
+          "path": "local/round4-control-garden-models-v2/seed-2/report.json",
+          "sha256": "ea8a00707651c581df888119b9a43cb907d97f26eccf75f5388107885d998509"
+        },
+        "checkpoint": {
+          "path": "local/round4-control-garden-models-v2/seed-2/best/checkpoint.json",
+          "sha256": "d13984b1b4054614ab5a6a74ba9faabc8649c27703af8f630251fe16dbeceffe"
+        },
+        "executed_steps": 16,
+        "numpy_mlx_parity": true,
+        "best_validation_regret": 0.44824866611510517,
+        "peak_memory_bytes": 4378104,
+        "seconds": 0.04656887496821582
+      }
+    ],
+    "inverse_training": [
+      {
+        "seed": 0,
+        "report": {
+          "path": "local/round4-control-inverse-models-v2/seed-0/report.json",
+          "sha256": "7a82a54d67a8c1b2c0a6f44ed9dda96095d899e419ca9110d647711385099dac"
+        },
+        "checkpoint": {
+          "path": "local/round4-control-inverse-models-v2/seed-0/best/checkpoint.json",
+          "sha256": "1b156d45802a334870ff253d327fd1b006efc0a8b2fbbd716c857ecb78a3813b"
+        },
+        "executed_steps": 16,
+        "numpy_mlx_parity": true,
+        "best_validation_regret": 0.29684230897575614,
+        "peak_memory_bytes": 4378296,
+        "seconds": 0.05564333300571889
+      },
+      {
+        "seed": 1,
+        "report": {
+          "path": "local/round4-control-inverse-models-v2/seed-1/report.json",
+          "sha256": "0adcf203ce9389d2e1e55beba2510b96fef3cea62499ea1d3cf6aa118543e089"
+        },
+        "checkpoint": {
+          "path": "local/round4-control-inverse-models-v2/seed-1/best/checkpoint.json",
+          "sha256": "f939439f12538ac80171e362338e3c81e9a3a4504b4b7a40661941302fd37a5a"
+        },
+        "executed_steps": 16,
+        "numpy_mlx_parity": true,
+        "best_validation_regret": 0.44274866599589585,
+        "peak_memory_bytes": 4378296,
+        "seconds": 0.05763229192234576
+      },
+      {
+        "seed": 2,
+        "report": {
+          "path": "local/round4-control-inverse-models-v2/seed-2/report.json",
+          "sha256": "f0f88597d9a83ca79f0c54acfe29deb7088ef024b49a3caa8afc452dad8df4d8"
+        },
+        "checkpoint": {
+          "path": "local/round4-control-inverse-models-v2/seed-2/best/checkpoint.json",
+          "sha256": "b9585cdcf73b11a3440d6d096b819a8975ed489ae98cf2ef4526e466c9b1613a"
+        },
+        "executed_steps": 16,
+        "numpy_mlx_parity": true,
+        "best_validation_regret": 0.44274866599589585,
+        "peak_memory_bytes": 4378296,
+        "seconds": 0.04845474998001009
+      }
+    ],
+    "garden_vs_b2": {
+      "source": {
+        "path": "local/round4-control-garden-models-v2/comparison-resident-v2.json",
+        "sha256": "b4e9199fb39bf780139f84c442e712c2e2b64e657b0ffcc98b4c31ebd70bf290"
+      },
+      "wins": 74,
+      "ties": 140,
+      "losses": 86,
+      "paired_observations": 300,
+      "held_ancestry_components": 7,
+      "component_interval": [
+        -0.07515234416331323,
+        0.0053253917017684615
+      ],
+      "budgets": [
+        0.1
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "guidance_fraction_of_observed_wall": 0.06288412782945148,
+      "controller_fallbacks": 0,
+      "supervisor_unfinished_workers": 5,
+      "maximum_observed_overrun_seconds": 0.0017845829483121578,
+      "verification_failures": 0,
+      "resident_protocol": "prewarm-each-request/2",
+      "prewarm_seconds_outside_allowances": 0.7215209597488865,
+      "censored_time_to_baseline": 86,
+      "production_promoted": false
+    },
+    "inverse_vs_b2": {
+      "source": {
+        "path": "local/round4-control-inverse-models-v2/comparison-resident-v2.json",
+        "sha256": "71b286858a8a25f746259d25ba61ecb42e503c19dc53331e5de4d8087901d74f"
+      },
+      "wins": 86,
+      "ties": 142,
+      "losses": 72,
+      "paired_observations": 300,
+      "held_ancestry_components": 7,
+      "component_interval": [
+        -0.006334360323461901,
+        0.03259029755660608
+      ],
+      "budgets": [
+        0.1
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "guidance_fraction_of_observed_wall": 0.06194795216951465,
+      "controller_fallbacks": 0,
+      "supervisor_unfinished_workers": 6,
+      "maximum_observed_overrun_seconds": 0.001851417100988323,
+      "verification_failures": 0,
+      "resident_protocol": "prewarm-each-request/2",
+      "prewarm_seconds_outside_allowances": 0.7916536282282323,
+      "censored_time_to_baseline": 72,
+      "production_promoted": false
+    },
+    "garden_versus_inverse": {
+      "first": {
+        "path": "local/round4-control-garden-models-v2/comparison-resident-v2.json",
+        "sha256": "b4e9199fb39bf780139f84c442e712c2e2b64e657b0ffcc98b4c31ebd70bf290"
+      },
+      "second": {
+        "path": "local/round4-control-inverse-models-v2/comparison-resident-v2.json",
+        "sha256": "71b286858a8a25f746259d25ba61ecb42e503c19dc53331e5de4d8087901d74f"
+      },
+      "first_wins": 29,
+      "ties": 218,
+      "first_losses": 53,
+      "component_interval": [
+        -0.09076889260844175,
+        -0.0010336849236324136
+      ],
+      "positive_interval": false,
+      "selected_budget": null,
+      "scope": "paired descriptive development result; no frozen-test claim"
+    },
+    "natural_computation_advantage_established": false
+  },
+  "untrained_control": {
+    "comparison": {
+      "source": {
+        "path": "local/round4-untrained-models-v1/comparison-resident-v2.json",
+        "sha256": "ba617122aea984beb7c183a684e62ac157be48e382d000d96f832f75f154b52f"
+      },
+      "wins": 43,
+      "ties": 147,
+      "losses": 110,
+      "paired_observations": 300,
+      "held_ancestry_components": 7,
+      "component_interval": [
+        -0.11991381107059139,
+        -0.011466765140152766
+      ],
+      "budgets": [
+        0.1
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "guidance_fraction_of_observed_wall": 0.06490200964902672,
+      "controller_fallbacks": 0,
+      "supervisor_unfinished_workers": 4,
+      "maximum_observed_overrun_seconds": 0.0017549999523907844,
+      "verification_failures": 0,
+      "resident_protocol": "prewarm-each-request/2",
+      "prewarm_seconds_outside_allowances": 0.5851213828427717,
+      "censored_time_to_baseline": 110,
+      "production_promoted": false
+    },
+    "checkpoints": [
+      {
+        "path": "local/round4-untrained-models-v1/seed-0/best/checkpoint.json",
+        "sha256": "97948c7b42c397aaf39343e1e32d1316e4c66cd40f40585261baaa2db9891c1f"
+      },
+      {
+        "path": "local/round4-untrained-models-v1/seed-1/best/checkpoint.json",
+        "sha256": "1a793bbd9542143f9a30e40986e3b9370de7a22de1fef7c478128be6596fc091"
+      },
+      {
+        "path": "local/round4-untrained-models-v1/seed-2/best/checkpoint.json",
+        "sha256": "fb6e672e357ea00835ef2905570db3dca425613aefb596334f3dde58e85f7c84"
+      }
+    ],
+    "fitting_performed": false,
+    "inverse_training_versus_untrained": {
+      "first": {
+        "path": "local/round4-control-inverse-models-v2/comparison-resident-v2.json",
+        "sha256": "71b286858a8a25f746259d25ba61ecb42e503c19dc53331e5de4d8087901d74f"
+      },
+      "second": {
+        "path": "local/round4-untrained-models-v1/comparison-resident-v2.json",
+        "sha256": "ba617122aea984beb7c183a684e62ac157be48e382d000d96f832f75f154b52f"
+      },
+      "first_wins": 127,
+      "ties": 138,
+      "first_losses": 35,
+      "component_interval": [
+        0.013508501395204197,
+        0.14641419458638594
+      ],
+      "positive_interval": true,
+      "selected_budget": null,
+      "scope": "paired descriptive development result; no frozen-test claim"
+    },
+    "broad_training_versus_untrained_at_01": {
+      "first": {
+        "path": "local/round4-owned-models-v1/comparison-resident-v2.json",
+        "sha256": "810690b73c39dc572efb31220b2a03f14c21e887bf6237fc3b96cfc826bc16db"
+      },
+      "second": {
+        "path": "local/round4-untrained-models-v1/comparison-resident-v2.json",
+        "sha256": "ba617122aea984beb7c183a684e62ac157be48e382d000d96f832f75f154b52f"
+      },
+      "first_wins": 131,
+      "ties": 114,
+      "first_losses": 55,
+      "component_interval": [
+        0.009857254383232938,
+        0.15275671210461253
+      ],
+      "positive_interval": true,
+      "selected_budget": 0.1,
+      "scope": "paired descriptive development result; no frozen-test claim"
+    },
+    "interpretation": "initial randomized ranking is a required control; B2 gains alone do not establish learning benefit"
+  },
+  "converted_discovery": {
+    "source": {
+      "path": "local/round4-converted-discovery-v2/report.json",
+      "sha256": "f03bf5c8fc1fac3e5cb51e719ae0d03ec5dd3f0952b70f9fc1565b4d6a79c203"
+    },
+    "files": 100,
+    "eligible": 0,
+    "shortage": 100,
+    "paper_groups": 0,
+    "scripts_executed": false,
+    "training_admitted": false,
+    "unseen_holdout": false
+  },
+  "tests": {
+    "on": {
+      "result": "576 passed",
+      "path": "local/round4-qualification-v1/wolfsymb-round4-tests-on-qualified.log",
+      "sha256": "44f0f716ebeb55efe879df3d1e2c2ed4a04b580c358e8b3842e9d09f867ba814"
+    },
+    "off": {
+      "result": "477 passed, 99 skipped",
+      "path": "local/round4-qualification-v1/wolfsymb-round4-tests-off-qualified.log",
+      "sha256": "f4c8ea034665782d4caf955669b8791a7161788bd2ec6a53f2cac875cdfdb0f8"
+    }
+  },
+  "native_code_changed": false,
+  "archived_pilots": {
+    "path": "local/archive/round4-diagnostics/manifest.json",
+    "sha256": "7f42d64d046f0295e879c4a8a6fd9e92564eda4170ba54c2630d0a966a4455ec"
+  },
+  "open_gates": [
+    "424 owned TRAIN inputs, eight named TRAIN recipes and 23 held ancestry groups short of proposed targets",
+    "global cross-registry ancestry review; seven development groups do not satisfy broader generalization gate",
+    "100 eligible external inputs and 20 workflows still missing; converter requires resolved bounded capture",
+    "natural-seed inverse construction paths absent; easy-control ablation cannot justify natural-garden complexity",
+    "random/operation-prior baselines and objective/scheduler attribution before any neural-benefit claim",
+    "teacher CPU-allocation mixture not established; this tranche prioritizes owned calculation coverage",
+    "learned pending-frontier parent convergence, moving-parent regression and wheel qualification",
+    "NS-2 scale, benefit, frozen ablations and production integration remain gated"
+  ],
+  "source_sha256": "1250fd41145c07e32d0486841a9974e96d96ae79c4d32898be4f359c04ba4b59"
+}
