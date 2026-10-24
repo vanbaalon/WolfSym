@@ -1,0 +1,70 @@
+{
+  "schema": "performance-round7/1",
+  "baseline_receipt": {
+    "path": "reports/round6_performance.json",
+    "sha256": "ddcbc583ace9dcbd012f946e50c45ac69d8199a803f2dadf985195a540fd392c"
+  },
+  "dataset": {
+    "path": "local/round4-owned-graph-v1/dataset.json",
+    "sha256": "03a13e162b434bdcba1f9e9796110628e79556fdd40fb825761eaf533249ab1d"
+  },
+  "runtime": {
+    "package": ".build/packages/round7/on",
+    "native_version": "0.3.2",
+    "binary_sha256": "fe5d9fcc47974e4bac82566f5ac4c0c144bd63e4453b8bee9eaaa8447f29f7cb",
+    "parent_snapshot": "04c1f1d plus qualified adapter"
+  },
+  "capture": {
+    "roots": 32,
+    "blocks": 2,
+    "budgets": [
+      0.1,
+      1.0
+    ],
+    "events": 4096,
+    "bytes": 1048576,
+    "reserve_every": 4
+  },
+  "teacher": {
+    "maximum": 64,
+    "workers": 8,
+    "budget_seconds": 2,
+    "actual_rows": 48,
+    "dataset": {
+      "path": "local/round7-failure-data-v1/dataset.json",
+      "sha256": "2ee2a7cd58083067427985d6ae84d59c5d9f7b87a1d46ae3041f009098e01677"
+    }
+  },
+  "fits": {
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "matched_updates": 288,
+    "training_panels": 1147,
+    "replaced_panels": 34,
+    "report": {
+      "path": "local/round7-data-controls-v1/report.json",
+      "sha256": "b4fb80d0028833cfbfbafebcdb7af0055f602683543a253b38a22a97277f485f"
+    }
+  },
+  "evaluation": {
+    "blocks": 2,
+    "budgets": [
+      0.1,
+      1.0
+    ],
+    "validation_roots": 100,
+    "reuse_admission": true,
+    "frozen_test_access": false,
+    "production_promoted": false
+  },
+  "resources": {
+    "workers": 8,
+    "flint_threads": 1,
+    "mlx_gib": 24,
+    "job_seconds": 3500,
+    "checkpoint_seconds": 300
+  }
+}

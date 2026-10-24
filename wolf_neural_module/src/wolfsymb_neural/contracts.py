@@ -225,6 +225,8 @@ class Statistics:
     independent_check_seconds: float = 0.0
     callback_check_calls: int = 0
     callback_check_seconds: float = 0.0
+    admission_handoff_calls: int = 0
+    admission_handoff_seconds: float = 0.0
 
 
 @dataclass(frozen=True)

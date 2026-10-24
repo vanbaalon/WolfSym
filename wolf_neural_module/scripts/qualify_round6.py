@@ -22,15 +22,24 @@ OUTPUT = LOCAL / 'round6-qualification-v1'
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seconds', type=float, default=3500)
+    parser.add_argument('--round', type=int, choices=(6,7), default=6)
     args = parser.parse_args()
     if not 0 < args.seconds <= 3600:
         raise ValueError('qualification job bound')
-    started = time.monotonic(); config = preflight()
-    source = load_json(CACHE / 'round6-source.json')
+    global OUTPUT
+    round_name=f'round{args.round}'
+    OUTPUT=LOCAL/(round_name+'-qualification-v1')
+    started = time.monotonic()
+    config = preflight() if args.round==6 else load_json(MODULE/'configs/performance_round7.json')
+    if args.round==7:
+        from wolfsymb_neural import kernel
+        if kernel.ws._core.neural.version()!=config['runtime']['native_version'] or kernel.provenance()['binary_sha256']!=config['runtime']['binary_sha256']:
+            raise ValueError('round-seven native package differs')
+    source = load_json(CACHE / (round_name+'-source.json'))
     for name, expected in source['module_cpp'].items():
         if sha(MODULE / 'cpp' / name) != expected or sha(Path(source['source']) / 'wolf_neural_module/cpp' / name) != expected:
             raise ValueError('qualified native source changed')
-    identity = {'schema': 'round6-qualification/1', 'config_sha256': sha(MODULE / 'configs/performance_round6.json'),
+    identity = {'schema': round_name+'-qualification/1', 'config_sha256': sha(MODULE / ('configs/performance_'+round_name+'.json')),
                 'native_source': source, 'script_sha256': sha(__file__),
                 'python_sources': {str(p.relative_to(MODULE)): sha(p) for p in (MODULE / 'src').rglob('*.py')},
                 'test_sources': {str(p.relative_to(MODULE)): sha(p) for p in (MODULE / 'tests').glob('*.py')}}
@@ -72,7 +81,7 @@ def main():
         ('off', ['-DCMAKE_BUILD_TYPE=Release', '-DWOLFSYMB_WITH_NEURAL=OFF', '-DWOLFSYMB_BUILD_PYTHON=ON', f'-DPython_EXECUTABLE={PROJECT}/.venv/bin/python']),
         ('asan', ['-DCMAKE_BUILD_TYPE=Debug', '-DWOLFSYMB_WITH_NEURAL=ON', '-DWOLFSYMB_BUILD_PYTHON=OFF', '-DWOLFSYMB_SANITIZE=ON']),
         ('tsan', ['-DCMAKE_BUILD_TYPE=Debug', '-DWOLFSYMB_WITH_NEURAL=ON', '-DWOLFSYMB_BUILD_PYTHON=OFF', '-DWOLFSYMB_TSAN=ON'])):
-        build = str(CACHE / 'native' / ('round6-' + mode))
+        build = str(CACHE / 'native' / (round_name+'-' + mode))
         run(mode + '-configure', ['cmake', '-S', source['source'], '-B', build, *common, *definitions])
         command = ['cmake', '--build', build, '--parallel', '8']
         if mode != 'off':
@@ -82,15 +91,15 @@ def main():
             run('off-ctest', ['ctest', '--test-dir', build, '--output-on-failure'])
         else:
             run(mode + '-native', [str(Path(build) / 'wolf_neural_module/cpp/wolfsymb_neural_tests')])
-    run('on-ctest', ['ctest', '--test-dir', str(CACHE / 'native/round6-on'), '--output-on-failure'])
-    off = CACHE / 'packages/round6/off/wolfsymb'
+    run('on-ctest', ['ctest', '--test-dir', str(CACHE / ('native/'+round_name+'-on')), '--output-on-failure'])
+    off = CACHE / ('packages/'+round_name+'/off/wolfsymb')
     if not off.exists():
         shutil.copytree(CACHE / 'legacy/build-neural-round3-packages/off-final/wolfsymb', off)
-    binary = next((CACHE / 'native/round6-off').glob('_core*.so'))
+    binary = next((CACHE / ('native/'+round_name+'-off')).glob('_core*.so'))
     temporary = off / (binary.name + '.pending'); shutil.copy2(binary, temporary); temporary.replace(off / binary.name)
     for mode in ('on', 'off'):
         env = {**os.environ, 'MLX_ENABLE_TF32': '0', 'PYTHONPATH': os.pathsep.join(map(str, (
-            CACHE / ('packages/round6/' + mode), MODULE / 'src', CACHE / 'legacy/build-neural-priorities-dependencies')))}
+            CACHE / ('packages/'+round_name+'/' + mode), MODULE / 'src', CACHE / 'legacy/build-neural-priorities-dependencies')))}
         run('module-' + mode, [sys.executable, '-m', 'pytest', '-q', 'wolf_neural_module/tests'], env=env)
     probe = OUTPUT / 'default_trace_probe.py'
     probe.write_text('''import json
@@ -107,12 +116,12 @@ for text in ("(x+y)^3+(x^2-1)/(x-1)","1/(x+1)+1/(x+2)","(a+b+c)*(x+y+z)"):
   rows.append({"input":text,"cap":cap,"output":d["output_digest"],"trace":d["trace"],"counts":{k:d["stats"][k] for k in ("states_expanded","actions_attempted","identity_results","distinct_children")}})
 print(json.dumps(rows,sort_keys=True))
 ''')
-    for name, package in (('old', 'legacy/build-neural-round3-packages/on-final'), ('new', 'packages/round6/on')):
+    for name, package in (('old', 'legacy/build-neural-round3-packages/on-final'), ('new', 'packages/'+round_name+'/on')):
         env = {**os.environ, 'PYTHONPATH': os.pathsep.join(map(str, (CACHE / package, MODULE / 'src', CACHE / 'legacy/build-neural-priorities-dependencies')))}
         run('default-trace-' + name, [sys.executable, str(probe)], env=env)
     if (OUTPUT / 'default-trace-old.log').read_bytes() != (OUTPUT / 'default-trace-new.log').read_bytes():
         raise ValueError('default B2 fixed-work traces changed')
-    run('native-linkage', ['otool', '-L', str(CACHE / 'native/round6-asan/wolf_neural_module/cpp/wolfsymb_neural_tests')])
+    run('native-linkage', ['otool', '-L', str(CACHE / ('native/'+round_name+'-asan/wolf_neural_module/cpp/wolfsymb_neural_tests'))])
     links = (OUTPUT / 'native-linkage.log').read_text().lower()
     if 'flint' not in links or any(name in links for name in ('libpython', 'nanobind', 'mlx')):
         raise ValueError('native-only linkage differs')

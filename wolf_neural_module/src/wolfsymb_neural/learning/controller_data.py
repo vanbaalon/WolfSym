@@ -329,7 +329,9 @@ def prepare(rows,output,*,budget=DEFAULT,panel_size=8,maximum=64,seconds=3500,wo
             except VerificationError as e:
                 store.quarantine(row['id'],identity,str(e));raise
             except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded) as e:
-                metadata={'id':row['id'],'split':row['split'],'component':row['component'],'unresolved':str(e)}
+                metadata={'id':row['id'],'split':row['split'],'component':row['component'],'unresolved':str(e),
+                          'provenance':row['provenance'],'teacher_cpu_seconds':computed.get('teacher_cpu_seconds',0),
+                          'teacher_wall_seconds':computed.get('teacher_wall_seconds',0)}
                 atomic(path,json.dumps(metadata).encode());cases.append(metadata);continue
             _domain_slot(store,graph)
             admitted=store.admit(graph)
@@ -387,7 +389,8 @@ def _worker(args):
         metadata['teacher_wall_seconds']=time.monotonic()-wall
         return {'result':(arrays,metadata,graph)}
     except VerificationError as e:return {'verification_error':str(e)}
-    except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded,*kernel.operation_error_types()) as e:return {'unresolved':str(e)}
+    except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded,*kernel.operation_error_types()) as e:
+        return {'unresolved':str(e),'teacher_cpu_seconds':time.process_time()-cpu,'teacher_wall_seconds':time.monotonic()-wall}
     except Exception as e:return {'verification_error':f'{type(e).__name__}: {e}'}
 
 

@@ -12,7 +12,7 @@ import time
 from ..serialization import MAX_JSON_BYTES
 
 
-def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,trace_events,trace_bytes,capture_states):
+def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,trace_events,trace_bytes,capture_states,reuse_admission):
     from .. import kernel
     from ..contracts import Budget,Goal,Statistics,SimplifyResult,Step
     from ..check import verify,domain_conditions
@@ -40,6 +40,7 @@ def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,t
         if policy:policy.install(session)
         if reserve_every:session.baseline_reserve(reserve_every)
         repeat_calls=0;repeat_seconds=0.
+        handoff_calls=0;handoff_seconds=0.
         def deadline():
             if time.monotonic()>=deadline_at:raise ResourceLimit('wall_time')
         def send(kind,document):
@@ -68,11 +69,29 @@ def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,t
             except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded):pass
             except VerificationError as e:
                 quarantined[0]=True;connection.send_bytes(json.dumps({'error':str(e)}).encode());raise
+        def checked_incumbent(record):
+            nonlocal handoff_calls,handoff_seconds
+            tick=time.monotonic();handoff_calls+=1
+            try:
+                document=record.document(expr,budget,Goal(),deadline=deadline_at,source_conditions=initial)
+                document['budget']=asdict(budget)
+                document['model_digest']=policy.manifest['id'] if policy else None
+                document['fallback_reason']=next((f['reason'] for f in document['stats']['failures'] if f.get('stage')=='controller_fallback'),None) if policy else 'no_model_requested'
+                handoff_seconds+=time.monotonic()-tick
+                document['stats']['admission_handoff_calls']=handoff_calls
+                document['stats']['admission_handoff_seconds']=handoff_seconds
+                deadline();send('incumbent',document)
+            except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded):pass
+            except VerificationError as e:
+                quarantined[0]=True;connection.send_bytes(json.dumps({'error':str(e)}).encode());raise
         try:
-            result=search(expr,goal=Goal(),budget=replace(budget,seconds=max(0.,deadline_at-time.monotonic())),strategy='neural' if policy else 'b2',session=session,incumbent_callback=incumbent)
+            callbacks={'_checked_incumbent_callback':checked_incumbent} if reuse_admission else {'incumbent_callback':incumbent}
+            result=search(expr,goal=Goal(),budget=replace(budget,seconds=max(0.,deadline_at-time.monotonic())),strategy='neural' if policy else 'b2',session=session,**callbacks)
             if quarantined[0]:continue
             result.stats.callback_check_calls=repeat_calls
             result.stats.callback_check_seconds=repeat_seconds
+            result.stats.admission_handoff_calls=handoff_calls
+            result.stats.admission_handoff_seconds=handoff_seconds
             document=replace(result,budget=budget).to_dict();document['model_digest']=policy.manifest['id'] if policy else None
             document['fallback_reason']=next((f['reason'] for f in document['stats']['failures'] if f.get('stage')=='controller_fallback'),None) if policy else 'no_model_requested'
             send('final',document)
@@ -82,7 +101,7 @@ def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,t
 
 class DeadlineSolver:
     def __init__(self,checkpoint=None,*,profile="legacy",max_children=64,amortized=True,reserve_every=0,
-                 trace_events=0,trace_bytes=0,capture_states=False):
+                 trace_events=0,trace_bytes=0,capture_states=False,reuse_admission=False):
         if profile not in ("legacy","audit-eager","audit-lazy") or not 0<=max_children<=1000000 or type(amortized) is not bool:raise ValueError("invalid isolated search configuration")
         self.profile,self.max_children,self.amortized=profile,max_children,amortized
         if type(reserve_every) is not int or not 0<=reserve_every<=1024 or reserve_every and (profile!='audit-lazy' or not checkpoint):
@@ -93,13 +112,15 @@ class DeadlineSolver:
                 or bool(trace_events)!=bool(trace_bytes) or type(capture_states) is not bool):
             raise ValueError('decision trace bounds')
         self.trace_events,self.trace_bytes,self.capture_states=trace_events,trace_bytes,capture_states
+        if type(reuse_admission) is not bool:raise ValueError('invalid checked admission option')
+        self.reuse_admission=reuse_admission
         self.checkpoint=str(checkpoint) if checkpoint else None;self.process=self.connection=None
         self.loading_seconds=0.;self.replacements=0
 
     def warm(self,seconds=30):
         if self.process and self.process.is_alive():return
         ctx=multiprocessing.get_context('spawn');parent,child=ctx.Pipe()
-        process=ctx.Process(target=_worker,args=(child,self.checkpoint,self.profile,self.max_children,self.amortized,self.reserve_every,self.trace_events,self.trace_bytes,self.capture_states),daemon=True);process.start();child.close()
+        process=ctx.Process(target=_worker,args=(child,self.checkpoint,self.profile,self.max_children,self.amortized,self.reserve_every,self.trace_events,self.trace_bytes,self.capture_states,self.reuse_admission),daemon=True);process.start();child.close()
         self.process,self.connection=process,parent
         if not parent.poll(max(0.,seconds)):
             self._retire();raise TimeoutError('worker startup exceeded allowance')

@@ -141,9 +141,10 @@ def collect(dataset, model, directory, *, maximum=32, seconds=3500, blocks=2, bu
     return report
 
 
-def visited_rows(row, envelope):
+def visited_rows(row, envelope, *, maximum=16):
     """Reconstruct replayable non-incumbent detours from bounded native events."""
     require_train(row)
+    if type(maximum) is not int or not 1<=maximum<=128:raise ValueError('visited-state bound')
     document = envelope['result']; log = document['stats'].get('decision_trace')
     if not log or log.get('state_encoding') != 'base64-cbor': return []
     budget = Budget(**document['budget']); source = kernel.decode(row['expression_cbor']); origin = kernel.digest(source)
@@ -170,8 +171,10 @@ def visited_rows(row, envelope):
             if child not in paths:
                 paths[child] = [*paths[at], {'action':action.to_dict(), 'after':child}]; pending.append(child)
     rows = []; limits = replace(budget, seconds=10)
-    for ident in sorted(set(expressions) & set(paths) - {origin}):
-        state = source; memo = StateCache(limits); guards = {g['digest']:g for g in row.get('conditions', ())}
+    candidates=sorted(set(expressions) & set(paths) - {origin},
+        key=lambda ident:(kernel.ws.leaf_count(expressions[ident])<=kernel.ws.leaf_count(source),-len(paths[ident]),ident))
+    for ident in candidates[:maximum]:
+        state = source; memo = StateCache(limits); guards = {g['digest']:g for g in (*row.get('conditions', ()),*initial)}
         for step in paths[ident]:
             state = execute(state, Action.from_dict(step['action']), budget=limits, memo=memo, conditions=initial)
             if kernel.digest(state) != step['after']: raise VerificationError('visited detour replay differs')
@@ -201,11 +204,15 @@ def prepare(dataset, capture, output, *, seconds=3500, workers=8, maximum=128):
             b=next(b for b in records if b['case']==r['case'] and b['block']==r['block'] and b['seconds']==r['seconds'] and b['method']=='b2' and not b['traced'])
             losses[r['case']].append((r['after']-b['after'])/max(1,r['before']))
     selected={}; categories={}
+    best_traces={}
     for r in records:
-        if r['method']!='neural' or not r['traced']:continue
+        if r['method']=='neural' and r['traced']:
+            key=(r['seconds'],r['worker_completed'],r['trace_events'],-(r['trace_omitted'] or 0),r['key'])
+            if r['case'] not in best_traces or key>best_traces[r['case']][0]:best_traces[r['case']]=(key,r)
+    for _,r in best_traces.values():
         path=capture/r['artifact']
         if sha(path)!=r['sha256']:raise ValueError('trace observation changed')
-        for row in visited_rows(roots[r['case']],read_observation(path)['envelope']):
+        for row in visited_rows(roots[r['case']],read_observation(path)['envelope'],maximum=4):
             selected.setdefault(row['id'],row)
             categories[row['id']]='failure' if np.mean(losses[r['case']])>0 else 'under_covered'
     # Uniform roots remain a separate teacher allocation, with no new ancestry claim.
@@ -251,3 +258,67 @@ def prepare(dataset, capture, output, *, seconds=3500, workers=8, maximum=128):
              'horizons_are_auxiliary_not_independent_training_rows':True,'dataset_id':result['id'],
              'new_ancestry_claimed':False,'frozen_test_opened':False,'production_promoted':False}
     save(output/'coverage-report.json',receipt);return receipt
+
+
+def matched_views(dataset, additional, output):
+    """Replace panels within the same root ancestry; preserve sampler positions.
+
+    Both arms have the same number/order of ancestry owners and the exact same
+    held roots. Tensors and graph blobs remain references to their source stores.
+    """
+    dataset,additional,output=map(Path,(dataset,additional,output))
+    _,base=D.load(dataset);_,extra=D.load(additional)
+    if extra.get('base_dataset_id')!=base['id']:raise ValueError('failure view has a different base')
+    old={r['id']:r for r in base['cases']};base_rows=[{**r,'artifact_directory':str(Path(r.get('artifact_directory',dataset)).resolve())} for r in base['cases']]
+    replacement=list(base_rows);used=set();pairs=[]
+    candidates=[r for r in extra['cases'] if r['id'] not in old and 'tensors' in r]
+    candidates.sort(key=lambda r:(r['provenance'].get('teacher_allocation')!='failure',r['id']))
+    for row in candidates:
+        require_train(row)
+        root=old.get(row['provenance'].get('student_root_id'))
+        if root is None or root['split']!='train' or row['component']!=root['component']:
+            raise ValueError('failure panel root ancestry differs')
+        path=Path(row.get('artifact_directory',additional))/'cases'/(row['id']+'.safetensors')
+        arrays=read_tensors(path,row['tensors']['shapes']);known=arrays['mask']>0
+        if known.sum()<2 or np.ptp(arrays['ns2_benefit'][known])<=.001:continue
+        slots=[i for i,r in enumerate(base_rows) if i not in used and r['split']=='train' and 'tensors' in r
+               and (r['id']==root['id'] or r.get('provenance',{}).get('source_family')==root['family'])]
+        if not slots:continue
+        at=min(slots,key=lambda i:(base_rows[i]['id']==root['id'],base_rows[i]['id']))
+        if base_rows[at]['component']!=row['component']:raise ValueError('replacement ancestry differs')
+        used.add(at);replacement[at]={**row,'artifact_directory':str(Path(row.get('artifact_directory',additional)).resolve())}
+        pairs.append({'position':at,'control_case':base_rows[at]['id'],'failure_case':row['id'],
+                      'root_case':root['id'],'component':root['component']})
+    if not pairs:raise ValueError('no informative paired failure panels')
+    identity={'schema':VERSION+'/paired-views','source_sha256':sha(__file__),'base_dataset':base['id'],
+              'additional_dataset':extra['id'],'pairs':pairs}
+    _pin(output/'identity.json',identity)
+    for name,rows in (('control',base_rows),('failure',replacement)):
+        manifest={**base,'cases':rows,'identity':{**base['identity'],'paired_view':identity,'arm':name},
+                  'promotion_ready':False,'validation_unchanged':True}
+        manifest.pop('id',None);manifest['id']=digest_json(manifest)
+        save(output/name/'dataset.json',manifest);D.load(output/name)
+    report={**identity,'status':'complete','training_panels':sum(r['split']=='train' and 'tensors' in r for r in base_rows),
+            'replaced_panels':len(pairs),'root_cases':len({p['root_case'] for p in pairs}),
+            'components':len({p['component'] for p in pairs}),'sampler_owner_positions_identical':True,
+            'tensors_copied':False,'new_ancestry_claimed':False,'frozen_test_opened':False}
+    save(output/'report.json',report);return report
+
+
+def fit_views(dataset, additional, output, *, seconds=3500):
+    from . import objective_round
+    if not 0<seconds<=3600:raise ValueError('fit job bound')
+    started=time.monotonic();output=Path(output)
+    views=matched_views(dataset,additional,output/'views');reports={}
+    config={'training':{'epochs':4,'batch_size':16,'width':0,'conditional':True,'seeds':[0,1,2],
+                       'mode':'near_best','semantic_weight':0,'sampler':'ancestry_uniform',
+                       'export':'final_matched_updates','common_inference_log_seconds':-30},
+            'variants':{'fit':{'objective':'ns2','components':'full'}}}
+    for name in ('control','failure'):
+        remaining=seconds-(time.monotonic()-started)
+        if remaining<2:return {'status':'checkpointed','completed':list(reports)}
+        reports[name]=objective_round.train(output/'views'/name,output/name,config,seconds=remaining)
+        if reports[name]['status']!='complete':return {'status':'checkpointed','completed':list(reports)}
+    result={'schema':VERSION+'/matched-fits','status':'complete','views':views,'arms':reports,
+            'same_updates_and_sampler_positions':True,'runtime_score_changed':False,'production_promoted':False}
+    save(output/'report.json',result);return result

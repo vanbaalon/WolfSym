@@ -18,6 +18,92 @@ def save(path, value):
     atomic(path, (json.dumps(value, indent=2) + '\n').encode())
 
 
+def compare_training_views(directory, output, *, seconds=3500, blocks=2, budgets=(.1,1.), reuse_admission=True):
+    """Interleave matched data arms and fresh B2 in randomized timing blocks."""
+    from contextlib import ExitStack
+    import gzip
+    from ..contracts import Budget
+    from . import controller_data as D
+    from .deadline import DeadlineSolver
+    from .failure_coverage import _pin,read_observation
+    from .search_diagnostics import GraphArchive,anytime
+    if (not 0<seconds<=3600 or not 1<=blocks<=4 or not budgets
+            or any(not np.isfinite(t) or not 0<t<=10 for t in budgets)):
+        raise ValueError('paired comparison bounds')
+    started=time.monotonic();directory,output=map(Path,(directory,output))
+    _,control=D.load(directory/'views/control');_,failure=D.load(directory/'views/failure')
+    held=lambda m:[r for r in m['cases'] if r['split']=='validation' and 'tensors' in r]
+    cases=held(control)
+    if not cases or cases!=held(failure):raise ValueError('paired validation roots differ')
+    checkpoints={name:[directory/name/'models/fit'/f'seed-{s}'/'best' for s in (0,1,2)] for name in ('control','failure')}
+    identity={'schema':'matched-data-comparison/1','control_dataset':control['id'],'failure_dataset':failure['id'],
+              'kernel':kernel.provenance(),'models':{k:[sha(p/'checkpoint.json') for p in v] for k,v in checkpoints.items()},
+              'budgets':list(budgets),'blocks':blocks,'order_seed':0,'reuse_admission':reuse_admission,
+              'source_sha256':sha(__file__),'deadline_sha256':sha(Path(__file__).with_name('deadline.py')),
+              'native_wrapper_sha256':sha(Path(__file__).parents[1]/'search/native.py'),
+              'admission_sha256':sha(Path(__file__).parents[1]/'search/_admission.py'),
+              'resident_protocol':'prewarm-each-request/2','profile':'audit-lazy','reserve_every':4}
+    _pin(output/'identity.json',identity);observations=[];rng=np.random.default_rng(0)
+    with GraphArchive(control['garden_directory']) as archive:
+        for seed in (0,1,2):
+            with ExitStack() as stack:
+                solvers={name:stack.enter_context(DeadlineSolver(checkpoints[name][seed] if name!='b2' else None,
+                    profile='audit-lazy',max_children=512,reserve_every=4 if name!='b2' else 0,
+                    reuse_admission=reuse_admission)) for name in ('b2','control','failure')}
+                for block in range(blocks):
+                    for case in cases:
+                        expr=archive.node(case['root'])[0]
+                        for allowance in budgets:
+                            for name in rng.permutation(['b2','control','failure']):
+                                key=digest_json([seed,block,case['id'],allowance,str(name)]);path=output/'observations'/(key+'.json.gz')
+                                if path.exists():record=read_observation(path)['observation']
+                                else:
+                                    if time.monotonic()-started+allowance+2>=seconds:
+                                        save(output/'progress.json',{'status':'checkpointed','observations':len(observations)})
+                                        return {'status':'checkpointed','observations':len(observations)}
+                                    budget=Budget(seconds=allowance,catalogue='v3',max_states=128,max_actions=512,max_depth=8,
+                                                  max_candidates=8,max_subsets=8,max_terms=20000)
+                                    envelope=solvers[str(name)].solve_resident(expr,budget=budget);document=envelope['result'];stats=document['stats']
+                                    if replay(document)!=kernel.decode(document['output_cbor']):
+                                        save(output/'QUARANTINED.json',{'case':case['id'],'reason':'selected path replay'})
+                                        raise ValueError('matched data comparison replay')
+                                    record={'case':case['id'],'component':case['component'],'method':str(name),'seed':seed,'block':block,
+                                            'seconds':allowance,'before':document['complexity_before'],'after':document['complexity_after'],
+                                            'elapsed':stats['elapsed_seconds'],'overrun':stats['budget_overrun_seconds'],
+                                            'worker_completed':envelope['worker_completed'],'incumbents':envelope['incumbents'],
+                                            'prewarm_seconds':envelope['resident_prewarm_seconds'],'loading_seconds':envelope['checkpoint_loading_seconds'],
+                                            'path_replayed':True,'actions':stats['actions_attempted'],
+                                            'controller_fallback':document.get('fallback_reason') if name!='b2' else None}
+                                    atomic(path,gzip.compress(json.dumps({'observation':record,'envelope':envelope},allow_nan=False).encode(),mtime=0))
+                                observations.append({**record,'artifact':str(path.relative_to(output)),'sha256':sha(path)})
+    by={(r['seed'],r['block'],r['case'],r['seconds'],r['method']):r for r in observations}
+    comparisons={}
+    for left,right in (('failure','control'),('control','b2'),('failure','b2')):
+        results={}
+        for allowance in budgets:
+            pairs=[]
+            for r in observations:
+                if r['method']!=left or r['seconds']!=allowance:continue
+                b=by[r['seed'],r['block'],r['case'],allowance,right]
+                pairs.append({'case':r['case'],'component':r['component'],'seed':r['seed'],'block':r['block'],
+                              'delta':(b['after']-r['after'])/max(1,r['before']),
+                              'time_to_comparator_quality':anytime(r['incumbents'],r['before'],allowance,b['after'])['time_to_target_seconds'],
+                              'anytime_area_difference':anytime(b['incumbents'],b['before'],allowance)['normalized_anytime_cost']-
+                                  anytime(r['incumbents'],r['before'],allowance)['normalized_anytime_cost']})
+            groups={g:float(np.mean([p['delta'] for p in pairs if p['component']==g])) for g in sorted({p['component'] for p in pairs})}
+            values=np.array(list(groups.values()));bootstrap=np.random.default_rng(0)
+            interval=np.quantile(bootstrap.choice(values,(4000,len(values)),replace=True).mean(axis=1),[.025,.975]).tolist()
+            results[str(allowance)]={'wins':sum(p['delta']>0 for p in pairs),'ties':sum(p['delta']==0 for p in pairs),
+                                    'losses':sum(p['delta']<0 for p in pairs),'component_interval':interval,
+                                    'component_effects':groups,'censored_time_to_quality':sum(p['time_to_comparator_quality'] is None for p in pairs),
+                                    'pairs':pairs}
+        comparisons[left+'-vs-'+right]=results
+    report={'schema':identity['schema'],'status':'complete','identity':identity,'observations':observations,'comparisons':comparisons,
+            'paths_replayed':len(observations),'training_seeds':3,'timing_blocks':blocks,'independent_held_components':len({r['component'] for r in cases}),
+            'intervals_are_reused_development_diagnostics':True,'frozen_test_opened':False,'production_promoted':False,'neural_benefit_claimed':False}
+    save(output/'report.json',report);return report
+
+
 def inventory(comparison, directory, *, seconds=3500):
     """Replay selected loss paths; constraints are symptoms, never causal labels."""
     if not 0 < seconds <= 3600:

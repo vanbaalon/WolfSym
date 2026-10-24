@@ -50,7 +50,10 @@ def from_raw_action(raw, budget, conditions=()):
                   args, domain_digest(raw["source"], conditions, budget))
 
 
-def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbent_callback=None, engine="module"):
+def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbent_callback=None, engine="module",
+           _checked_incumbent_callback=None):
+    if incumbent_callback is not None and _checked_incumbent_callback is not None:
+        raise ValueError('choose one incumbent callback contract')
     if engine not in ("module","parent"):raise ValueError("engine must be module or parent")
     if engine=="parent" and strategy!="b2":raise ValueError("parent adapter currently supports checked B2 only")
     goal, budget = goal or Goal(), budget or Budget()
@@ -106,6 +109,21 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbe
             candidate['stats']['independent_check_calls']=independent_calls
             candidate['stats']['independent_check_seconds']=independent_seconds
             if incumbent_callback is not None:incumbent_callback(candidate)
+            if _checked_incumbent_callback is not None:
+                from ._admission import _issue
+                incremental_deadline()
+                conditions={c['digest']:c for c in initial_conditions}
+                for step in candidate['trace']:
+                    for endpoint in (step['source'],step['after']):
+                        conditions.update((c['digest'],c) for c in kernel.conditions(endpoint,budget))
+                trace=tuple(Step(from_raw_action(s,budget,initial_conditions),kernel.digest(s['after'])) for s in candidate['trace'])
+                stats=Statistics(**candidate['stats']);stats.checker_seconds+=independent_seconds
+                result=SimplifyResult(candidate['value'],trace,candidate['cost_before'],candidate['cost_after'],evidence,
+                    tuple(conditions[k] for k in sorted(conditions)),stats,'checked_incumbent',goal,strategy,False,
+                    source_cbor,source_digest,budget,True,'not_claimed',kernel.encode(candidate['value']))
+                incremental_deadline()
+                record=_issue(result,expr,budget,goal,initial_conditions,started+budget.seconds)
+                _checked_incumbent_callback(record)
         except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded):pass
         finally:progressive_seconds+=time.monotonic()-tick
     if hasattr(session,'set_incumbent_callback'):session.set_incumbent_callback(admit_incumbent)
