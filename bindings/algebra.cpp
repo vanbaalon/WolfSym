@@ -15,6 +15,7 @@
 
 #include "algebra/nc.hpp"
 #include "algebra/quotient.hpp"
+#include "poly/handle.hpp"
 #include "groebner/api.hpp"
 #include "linear/solve.hpp"
 #include "codegen/codegen.hpp"
@@ -113,6 +114,33 @@ struct EtaElem {
 
 void bind_algebra(nb::module_& m) {
     // ---------------------------------------------------------------- quotient rings
+    // ---------------------------------------------------------------- native polynomials (A6)
+    nb::class_<PolyRing>(m, "PolyRing");
+    m.def("poly_ring", [](std::vector<Expr> gens, const std::string& order) {
+        return std::make_shared<const PolyRing>(std::move(gens), order);
+    });
+    nb::class_<Poly>(m, "Poly")
+        .def_static("from_expr", [](std::shared_ptr<const PolyRing> R, const Expr& e) {
+            nb::gil_scoped_release release;
+            return Poly::from_expr(std::move(R), e);
+        })
+        .def_static("generator", &Poly::generator)
+        .def_static("constant", [](std::shared_ptr<const PolyRing> R, const Expr& c) {
+            if (!is_number(c)) throw UnsupportedDomainError("polynomial ring: a number expected");
+            return Poly::constant(std::move(R), num_of(c));
+        })
+        .def("add", &Poly::add, Release())
+        .def("sub", &Poly::sub, Release())
+        .def("mul", &Poly::mul, Release())
+        .def("neg", &Poly::neg)
+        .def("pow", &Poly::pow, Release())
+        .def("equal", &Poly::equal)
+        .def("hash", &Poly::hash)
+        .def("degree", &Poly::degree)
+        .def("total_degree", &Poly::total_degree)
+        .def("length", &Poly::length)
+        .def("is_zero", &Poly::is_zero)
+        .def("to_expr", &Poly::to_expr, Release());
     m.def("set_groebner_engine", &set_groebner_engine);
     m.def(
         "groebner_basis",

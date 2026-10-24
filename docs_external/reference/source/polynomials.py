@@ -583,8 +583,9 @@ ENTRIES = [
 
     entry("PolyElement", [("PolyElement", "an element of a `PolynomialRing`: an expanded polynomial with ring-checked arithmetic.")],
           details=["Supports `+`, `-`, `*` with elements of the same ring, Python ints and `Fraction`s, `**` with a non-negative "
-                   "integer exponent, unary `-`, `==` and hashing. Every result is expanded (FLINT arithmetic through `expand`) "
-                   "and checked to lie in the ring.",
+                   "integer exponent, unary `-`, `==`, hashing and `len` (number of terms). Elements are native FLINT "
+                   "`fmpq_mpoly` polynomials: arithmetic never builds expressions, and `to_expr()` converts on request "
+                   "(cached).",
                    "Elements of different rings do not mix (`UnsupportedDomainError`); mixing with a plain `Expr` is a `TypeError` "
                    "(convert with `R(expr)` or `p.to_expr()`).",
                    "Attributes: `ring`, `expr`. There is no division; use `together`/`gcd_poly`/`factor` on `p.to_expr()`."],
@@ -596,10 +597,11 @@ ENTRIES = [
                                         "# raises: negative powers leave the ring\nu**-1"]},
           related=["PolynomialRing", "PolyElement.degree", "PolyElement.to_expr"], guides=G),
 
-    entry("PolyElement.degree", [("p.degree(g)", "the degree of p in the generator g (an element or a symbol); −1 for 0.")],
-          details=["The generator must be given; `p.degree()` raises `UnsupportedDomainError`. Same as `degree(p.to_expr(), g)`."],
+    entry("PolyElement.degree", [("p.degree(g)", "the degree of p in the generator g (an element or a symbol); −1 for 0."),
+                                 ("p.degree()", "the total degree; −1 for 0.")],
+          details=["Same as `degree(p.to_expr(), g)`, read from the native polynomial."],
           setup="R, (u, v) = polynomial_ring('u v')\n",
-          examples={"Basic examples": ["((u + v)**3 * v).degree(u), ((u + v)**3 * v).degree(v)"]},
+          examples={"Basic examples": ["((u + v)**3 * v).degree(u), ((u + v)**3 * v).degree(v), ((u + v)**3 * v).degree()"]},
           related=["degree", "PolyElement"], guides=G),
 
     entry("PolyElement.to_expr", [("p.to_expr()", "the underlying expression (expanded), for use with every other WolfSymb function.")],

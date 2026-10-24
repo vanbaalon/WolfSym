@@ -7,7 +7,7 @@
 
 ## Details
 
-- Supports `+`, `-`, `*` with elements of the same ring, Python ints and `Fraction`s, `**` with a non-negative integer exponent, unary `-`, `==` and hashing. Every result is expanded (FLINT arithmetic through `expand`) and checked to lie in the ring.
+- Supports `+`, `-`, `*` with elements of the same ring, Python ints and `Fraction`s, `**` with a non-negative integer exponent, unary `-`, `==`, hashing and `len` (number of terms). Elements are native FLINT `fmpq_mpoly` polynomials: arithmetic never builds expressions, and `to_expr()` converts on request (cached).
 - Elements of different rings do not mix (`UnsupportedDomainError`); mixing with a plain `Expr` is a `TypeError` (convert with `R(expr)` or `p.to_expr()`).
 - Attributes: `ring`, `expr`. There is no division; use `together`/`gcd_poly`/`factor` on `p.to_expr()`.
 

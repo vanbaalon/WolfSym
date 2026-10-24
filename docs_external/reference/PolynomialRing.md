@@ -54,7 +54,7 @@ R = PolynomialRing(['u'])
 R(1/R.symbols[0])
 ```
 ```text
-! UnsupportedDomainError: 1 / u is not a polynomial in PolynomialRing(QQ, [u])
+! UnsupportedDomainError: polynomial ring: negative power of a generator
 ```
 
 ## Related functions

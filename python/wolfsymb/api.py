@@ -728,7 +728,8 @@ def _equivalent(lhs, rhs, context, method, evidence):
 class PolynomialRing:
     """Typed polynomial domain over Q with named generators (catalogue 025).
 
-    Elements are kept in expanded canonical form; arithmetic runs on FLINT.
+    Elements are native FLINT polynomials (audit A6): arithmetic never goes through the
+    expression DAG; ``to_expr()`` converts on request.
     """
 
     def __init__(self, names: Iterable[str], coefficients: str = "QQ", order: str = "grevlex",
@@ -739,9 +740,14 @@ class PolynomialRing:
         self.order = order
         self.context = _ctx(context)
         self.symbols = tuple(symbol(n, self.context) for n in names)
-        self.gens = tuple(PolyElement(self, s) for s in self.symbols)
+        self._ring = _core.poly_ring(list(self.symbols), "degrevlex" if order == "grevlex" else order)
+        self.gens = tuple(PolyElement._wrap(self, _core.Poly.generator(self._ring, i)) for i in range(len(self.symbols)))
 
     def __call__(self, value) -> "PolyElement":
+        if isinstance(value, PolyElement):
+            if value.ring is not self:
+                raise UnsupportedDomainError("elements of different polynomial rings")
+            return value
         return PolyElement(self, _as_expr(value, self.context))
 
     def __repr__(self):
@@ -749,73 +755,87 @@ class PolynomialRing:
 
 
 class PolyElement:
-    __slots__ = ("ring", "expr")
+    __slots__ = ("ring", "_p", "_expr")
 
     def __init__(self, ring: PolynomialRing, expr: Expr):
-        e = expand(expr)
-        allowed = set(ring.symbols)
-        if not _core.is_rational_in_symbols(e) or not free_symbols(e) <= allowed or not fraction(e)[1].is_number():
-            raise UnsupportedDomainError(f"{e} is not a polynomial in {ring}")
         self.ring = ring
-        self.expr = e
+        self._p = _core.Poly.from_expr(ring._ring, expr)
+        self._expr = None
+
+    @classmethod
+    def _wrap(cls, ring, p):
+        e = cls.__new__(cls)
+        e.ring = ring
+        e._p = p
+        e._expr = None
+        return e
 
     def _other(self, o):
         if isinstance(o, PolyElement):
             if o.ring is not self.ring:
                 raise UnsupportedDomainError("elements of different polynomial rings")
-            return o.expr
+            return o._p
         if isinstance(o, (int, Fraction)) and not isinstance(o, bool):
-            return _as_expr(o, self.ring.context)
+            return _core.Poly.constant(self.ring._ring, _as_expr(o, self.ring.context))
         return None
 
-    def _wrap(self, e):
-        return PolyElement(self.ring, e)
-
     def __add__(self, o):
-        e = self._other(o)
-        return NotImplemented if e is None else self._wrap(self.expr + e)
+        q = self._other(o)
+        return NotImplemented if q is None else PolyElement._wrap(self.ring, self._p.add(q))
 
     __radd__ = __add__
 
     def __sub__(self, o):
-        e = self._other(o)
-        return NotImplemented if e is None else self._wrap(self.expr - e)
+        q = self._other(o)
+        return NotImplemented if q is None else PolyElement._wrap(self.ring, self._p.sub(q))
 
     def __rsub__(self, o):
-        e = self._other(o)
-        return NotImplemented if e is None else self._wrap(e - self.expr)
+        q = self._other(o)
+        return NotImplemented if q is None else PolyElement._wrap(self.ring, q.sub(self._p))
 
     def __mul__(self, o):
-        e = self._other(o)
-        return NotImplemented if e is None else self._wrap(self.expr * e)
+        q = self._other(o)
+        return NotImplemented if q is None else PolyElement._wrap(self.ring, self._p.mul(q))
 
     __rmul__ = __mul__
 
     def __pow__(self, k):
         if not isinstance(k, int) or k < 0:
             raise UnsupportedDomainError("polynomial powers need a non-negative integer exponent")
-        return self._wrap(self.expr ** k)
+        return PolyElement._wrap(self.ring, self._p.pow(k))
 
     def __neg__(self):
-        return self._wrap(-self.expr)
+        return PolyElement._wrap(self.ring, self._p.neg())
 
     def __eq__(self, o):
-        e = self._other(o)
-        return e is not None and self.expr == e
+        q = self._other(o)
+        return q is not None and self._p.equal(q)
 
     def __hash__(self):
-        return hash(self.expr)
+        return self._p.hash()
 
     def degree(self, var=None) -> int:
         if var is None:
-            raise UnsupportedDomainError("give the generator: p.degree(x)")
-        return degree(self.expr, var.expr if isinstance(var, PolyElement) else var)
+            return self._p.total_degree()
+        v = var.to_expr() if isinstance(var, PolyElement) else var
+        if v not in self.ring.symbols:
+            raise UnsupportedDomainError(f"{v} is not a generator of {self.ring}")
+        return self._p.degree(self.ring.symbols.index(v))
+
+    def __len__(self):
+        return self._p.length()
 
     def to_expr(self) -> Expr:
-        return self.expr
+        if self._expr is None:
+            self._expr = self._p.to_expr()
+        return self._expr
+
+    @property
+    def expr(self) -> Expr:
+        return self.to_expr()
 
     def __repr__(self):
-        return repr(self.expr)
+        return repr(self.to_expr())
 
 
 def polynomial_ring(names: str, coefficients: str = "QQ", order: str = "grevlex",
