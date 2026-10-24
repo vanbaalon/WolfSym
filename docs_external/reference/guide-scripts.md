@@ -62,6 +62,14 @@ Syntax (FacetIR Surface, amended 24 October 2026):
   `f(x) := ...` and `f(x, y) := ...` coexist; guards `cond(f(x), x > 0) := ...`; patterns
   `f(?u + ?v I) := ...`, `g(?i, ?i, n) := ...` (a repeated variable means equal arguments, a plain name is a
   literal symbol there) and sequences `h(?x...) := total(list(x))`. A call no clause matches stays unevaluated.
+- Names: values are immutable (`eq := x^2` then `x := 3` leaves eq alone). A bare name as a `diff`/`solve`/
+  `coefficient` variable or on the left of a rule is the symbol even when it has a value (with a warning).
+  Isolated definitions see only what they import, as a snapshot taken at definition:
+  `T(v) := m v^2 / 2 @ uses(m)`, `F(x) := x^2 + c @ isolated` (c stays a symbol). An imported function brings
+  the values it depends on, out of sight of the importer; `deps(f)` lists them. Assigning to a name that is a
+  symbol in a stored value, or re-assigning a value a function reads when called, is reported;
+  `wolfsymb run --names` prints every name, and `--strict` (or a first line `# strict`) turns these reports into
+  errors and requires top-level definitions to declare `@ uses(...)` or `@ isolated`.
 - Blocks and state: `block(local(t := 0), do[k : 1..n](t := t + k), t)`, `while(c, body)`,
   `setPart(m, i, j, v)` (Mathematica's `m[[i, j]] = v`), `clear(x)`, `previousResult` (Mathematica's `%`).
 
