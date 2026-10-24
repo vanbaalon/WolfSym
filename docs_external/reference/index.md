@@ -9,6 +9,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Expressions, syntax and contexts](guide-core.md) — The scalar kernel: immutable, hash-consed expressions over exact numbers in Q(i), built through
 - [Polynomials, rational functions, linear systems and code generation](guide-polynomials.md) — Exact algebra on polynomials and rational functions with coefficients in Q(i): expansion, the canonical
 - [η-functions, zeta values and polylogarithms](guide-eta-zeta.md) — The special functions of weak-coupling Quantum Spectral Curve computations: the η-functions
+- [Indexed tensors](guide-tensors.md) — Indexed tensors with dummy indices: index spaces with a dimension and a metric, tensor heads with
 
 ## All functions
 
@@ -24,6 +25,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`AlgebraicFunction`](AlgebraicFunction.md) — the deg f values at {parameter: number}: exact expressions or AlgebraicNumber.
 - [`AlgebraicNumber`](AlgebraicNumber.md) — a certified ball for the value.
 - [`anticommutator`](anticommutator.md) — the anticommutator a·b + b·a of two algebra elements, in normal form.
+- [`antisymmetric`](antisymmetric.md) — generators of total antisymmetry in the given slots (all n by default).
 - [`apart`](apart.md) — the partial-fraction decomposition of e in the variable v over Q; other symbols are coefficients.
 - [`apply_action`](apply_action.md) — applies one move (a dict as returned by `default_actions`) with exactly the semantics of `simplify`.
 - [`apply_op`](apply_op.md) — applies a named operation: `expand`, `together`, `cancel`, `factor`, `factor_terms`, `numerator`, `denominator`.
@@ -37,6 +39,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`Budget`](Budget-class.md) — an immutable resource budget for one operation.
 - [`cancel`](cancel.md) — the same canonical rational form as `together(e)`.
 - [`canonical`](canonical.md) — the L0 normal form of `e`; the identity on every constructed expression.
+- [`canonicalize_indices`](canonicalize_indices.md) — the canonical form of a tensor expression.
 - [`capabilities`](capabilities.md) — a dict describing what the installed version implements (feature detection).
 - [`clifford_algebra`](clifford_algebra.md) — the Clifford algebra {g_i, g_j} = 2·metric[i][j] on generators g0, g1, ….
 - [`codegen.compile`](codegen.compile.md) — the compiler behind `compile_expressions`: C code generation, system compiler, cached shared library.
@@ -112,6 +115,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`ideal_dimension`](ideal_dimension.md) — (dimension, independent generators): the dimension of the solution set and a maximal independent set.
 - [`import_`](import_.md) — the same expression in another context (symbols, functions and constants are re-created there).
 - [`Indeterminate`](Indeterminate.md) — the limit does not exist (one-sided limits differ, or an oscillation persists).
+- [`index_space`](index_space.md) — an index space with a dimension and a symmetric metric (`metric=None`: no metric).
 - [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.
 - [`inverse_series`](inverse_series.md) — the series of the inverse function, in the same variable (Mathematica's `InverseSeries[s]`).
 - [`is_apart`](is_apart.md) — True when `apart(e, v)` is e.
@@ -182,6 +186,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`replace`](replace.md) — replaces every occurrence of the subtree `old` in `e` by `new`.
 - [`replace_at`](replace_at.md) — replaces only the subexpression at `path` by `value`.
 - [`resultant`](resultant.md) — the resultant of two polynomials with respect to x.
+- [`riemann_symmetry`](riemann_symmetry.md) — the mono-term symmetries R_abcd = −R_bacd = −R_abdc = R_cdab.
 - [`run`](run.md) — evaluates text containing operations (series, limits, expand, factor, N, ...) in FacetIR surface syntax.
 - [`serialize`](serialize.md) — deterministic bytes (CBOR, schema version 1) encoding `e` and its context.
 - [`series`](series.md) — the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`).
@@ -210,9 +215,13 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`substitute`](substitute.md) — replaces the symbols s1, s2, … by v1, v2, … simultaneously.
 - [`symbol`](symbol.md) — the scalar symbol called `name` in the default context.
 - [`symbols`](symbols.md) — a tuple of symbols, in the order given (spaces or commas separate names).
+- [`symmetric`](symmetric.md) — generators of total symmetry in the given slots (all n by default).
 - [`syntax`](syntax.md) — switches the display and parse syntax inside the block and restores it afterwards.
 - [`tan`](tan.md) — the tangent function.
 - [`tanh`](tanh.md) — the hyperbolic tangent.
+- [`tensor_components`](tensor_components.md) — numeric components of an expression from component arrays of its heads.
+- [`tensor_head`](tensor_head.md) — a tensor head with slots in index spaces and a mono-term symmetry.
+- [`TensorExpr`](TensorExpr.md) — sums (equal free indices), scalar multiples and products (repeated labels contract).
 - [`term_count`](term_count.md) — the number of top-level terms of a sum (1 for anything else), in O(1).
 - [`terms`](terms.md) — the first 50 top-level terms of a sum, in canonical order.
 - [`time_limit`](time_limit.md) — kernel calls in the block raise `TimeBudgetExceeded` once `seconds` have passed.

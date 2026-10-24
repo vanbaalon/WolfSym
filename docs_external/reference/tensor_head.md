@@ -1,0 +1,37 @@
+# tensor_head
+
+> `tensor_head(name, slots, symmetry=None)`  
+> a tensor head with slots in index spaces and a mono-term symmetry.
+
+*Module:* `wolfsymb.tensor`
+
+## Details
+
+- `symmetry` comes from `symmetric(n)`, `antisymmetric(n)`, `riemann_symmetry()` or is given as ("generators", n, [(permutation, sign), ...]) where new slot i takes old slot permutation[i].
+- Calling the head with indices gives a `TensorExpr`; each index must lie in the slot's space.
+
+## Examples
+
+### Basic examples
+
+```python
+R(a, b, c, d)
+```
+```text
+= R(a, b, c, d)
+```
+
+```python
+canonicalize_indices(A(b, a))
+```
+```text
+= -A(a, b)
+```
+
+## Related functions
+
+[`symmetric`](symmetric.md) · [`antisymmetric`](antisymmetric.md) · [`riemann_symmetry`](riemann_symmetry.md) · [`TensorExpr`](TensorExpr.md)
+
+## Guides
+
+[Indexed tensors](guide-tensors.md)

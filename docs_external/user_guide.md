@@ -95,6 +95,21 @@ algebra(["S"], ore={"S": (u, I)}, coefficients=R)     # coefficients modulo a qu
 
 Built-in families: `weyl_algebra`, `lie_algebra`, `clifford_algebra`, `grassmann_algebra`, `q_commuting_algebra`, `q_oscillator`, `shift_algebra`, `differential_algebra`, `virasoro_algebra`.
 
+## Indexed tensors
+
+```python
+from wolfsymb.tensor import *
+L = index_space("L", dim=symbol("D"))                  # metric L.metric, Kronecker delta L.delta
+a, b, c, d = L.indices("a b c d")                      # -a lowers an index
+R = tensor_head("R", [L] * 4, riemann_symmetry())      # also symmetric(n), antisymmetric(n), generators
+canonicalize_indices(R(a, b, c, d) + R(b, a, c, d))    # 0
+R(a, b, c, d) * R(-c, -d, -a, -b) == R(a, b, c, d) * R(-a, -b, -c, -d)   # True: symmetries, dummies, factor order
+canonicalize_indices(L.metric(a, b) * R(-b, c, d, -a)) # metric contraction; traces give D
+```
+
+Canonical forms cover mono-term slot symmetries, permutations of equal factors and dummy renaming;
+multi-term identities (Bianchi, Schouten) are not applied.
+
 ## η-functions (weak-coupling QSC)
 
 ```python
