@@ -22,9 +22,9 @@ from wolfsymb_neural.serialization import digest_json
 from wolfsymb_neural.contracts import Action
 
 
-def interval(pairs):
+def interval(pairs,key='family'):
     groups=defaultdict(list)
-    for row in pairs:groups[row['family']].append(row['normalized_delta'])
+    for row in pairs:groups[row[key]].append(row['normalized_delta'])
     means=np.array([np.mean(v) for v in groups.values()]);rng=np.random.default_rng(0)
     values=np.mean(rng.choice(means,size=(4000,len(means)),replace=True),axis=1)
     return np.quantile(values,[.025,.975]).tolist()
@@ -33,11 +33,15 @@ def interval(pairs):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('source','dataset','models','previous_models','plan','output'):p.add_argument(name,type=Path)
+    p.add_argument('--max-actions',type=int,default=1000000)
+    p.add_argument('--max-states',type=int,default=4096)
     args=p.parse_args();kernel.ws.set_threads(1)
+    if not 1<=args.max_actions<=1000000 or not 1<=args.max_states<=4096:raise ValueError('invalid comparison resource caps')
     data,description=load_dataset(args.dataset);plan=json.loads(args.plan.read_text())
     if plan['dataset_id']!=description['id']:raise ValueError('comparison plan dataset differs')
     rows,receipt=source_rows(args.source);by_id={r['id']:r for r in rows}
     validation={r['id'] for r in description['identity']['partition']['records'] if r['split']=='validation'}
+    components={r['id']:r['component'] for r in description['identity']['partition']['records']}
     if not set(plan['case_ids'])<=validation:raise ValueError('comparison must use held-out families')
     selected=[by_id[k] for k in plan['case_ids']]
     policies={};loading={};training=[];val=data['validation'];train=data['train']
@@ -80,7 +84,8 @@ def main():
     # All training/parity work is finished before serial timing begins.
     identity={'dataset_id':description['id'],'plan':plan,'checkpoints':{k:v.manifest['id'] for k,v in policies.items()},
               'sources':{str(path):sha(path) for path in [Path(__file__),*sorted((Path(__file__).resolve().parents[1]/'src/wolfsymb_neural/learning').glob('*.py'))]},
-              'kernel':kernel.provenance(),'runtime':kernel.ws._core.neural.version()}
+              'kernel':kernel.provenance(),'runtime':kernel.ws._core.neural.version(),
+              'budget_profile':{'max_actions':args.max_actions,'max_states':args.max_states,'max_candidates':32,'max_subsets':32,'max_depth':16}}
     journal=args.output.with_suffix('.observations.json')
     if journal.exists():
         old=json.loads(journal.read_text())
@@ -90,8 +95,8 @@ def main():
     for case in selected:
         expr=kernel.decode(case['expression_cbor'])
         for seconds in plan['budgets']:
-            budget=Budget(seconds=seconds,catalogue='v2',max_candidates=32,max_subsets=32,max_states=128,
-                          max_actions=4096,max_depth=16,max_nodes=400000,max_terms=400000,max_coefficient_bits=131072)
+            budget=Budget(seconds=seconds,catalogue='v2',max_candidates=32,max_subsets=32,max_states=args.max_states,
+                          max_actions=args.max_actions,max_depth=16,max_nodes=400000,max_terms=400000,max_coefficient_bits=131072)
             methods=[('b2_python','b2','python',None),('b2_native','b2','native',None),('b3_native','b3','native',None)]
             methods += [(name,'neural','python',policy) for name,policy in policies.items()]
             rotation=(selected.index(case)+plan['budgets'].index(seconds))%len(methods)
@@ -107,6 +112,8 @@ def main():
                       'wall_seconds':wall,'overrun_seconds':max(0,wall-seconds),'trace_depth':len(result.trace),
                       'host_load_average_before':load_average,'host_load_average_after':os.getloadavg(),
                       'states':result.stats.states_expanded,'actions':result.stats.actions_attempted,
+                      'stop_reason':result.stop_reason,'budget_limit':result.stats.budget_limit,
+                      'max_depth_reached':result.stats.max_depth_reached,'enumeration_complete':result.stats.enumeration_complete,
                       'network_seconds':result.stats.network_seconds,'loading_seconds':getattr(result,'checkpoint_loading_seconds',0.),
                       'fallback':getattr(result,'fallback_reason',None),'check':'passed','replay':'passed'}
                 measurements.append(item);atomic(journal,(json.dumps({'identity':identity,'observations':measurements},indent=2)+'\n').encode())
@@ -120,9 +127,11 @@ def main():
                 for seed in (0,1,2):
                     base=group[f'previous_{seed}' if target=='previous_matched_seed' else target];new=group[f'neural_{seed}']
                     pairs.append({'id':case['id'],'family':case['family'],'seconds':seconds,'seed':seed,
+                                  'component':components[case['id']],
                                   'delta':base['after']-new['after'],'normalized_delta':(base['after']-new['after'])/max(1,new['before'])})
         comparisons[target]={'wins':sum(r['delta']>0 for r in pairs),'ties':sum(r['delta']==0 for r in pairs),
-                             'losses':sum(r['delta']<0 for r in pairs),'family_clustered_95pct':interval(pairs),'pairs':pairs}
+                             'losses':sum(r['delta']<0 for r in pairs),'family_clustered_95pct':interval(pairs),
+                             'construction_motif_component_95pct':interval(pairs,'component'),'pairs':pairs}
     fractions=[r['network_seconds']/max(r['wall_seconds'],1e-9) for r in measurements if r['method'].startswith('neural_')]
     report={'schema':'multistep-neural-pilot/1','identity':identity,'corpus_receipt':receipt,'training':training,
             'resident_loading_seconds':loading,'observations':measurements,'comparisons':comparisons,
