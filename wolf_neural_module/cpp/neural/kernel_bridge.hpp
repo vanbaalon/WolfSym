@@ -7,6 +7,7 @@
 #include "expr/expr.hpp"
 #include "expr/ops.hpp"
 #include "io/cbor.hpp"
+#include "io/lower.hpp"
 #include "poly/poly.hpp"
 #include "tools/tools.hpp"
 
@@ -45,6 +46,19 @@ struct AlgebraTimer {
 };
 
 struct KernelBridge {
+    static int node_kind(const Expression& e) {
+        switch(e.kind()) { case Kind::Number:return 0; case Kind::Symbol:return 1;
+            case Kind::Add:return 2;case Kind::Mul:return 3;case Kind::Pow:return 4;
+            default:throw UnsupportedDomainError("unsupported controller node"); }
+    }
+    static std::pair<std::string,std::string> rational_hex(const Expression& e) {
+        auto q=num_of(e).re();
+        char* n=fmpz_get_str(nullptr,16,fmpq_numref(q));
+        char* d=fmpz_get_str(nullptr,16,fmpq_denref(q));
+        std::pair<std::string,std::string> result{n,d};flint_free(n);flint_free(d);return result;
+    }
+    static std::string surface(const Expression& e) { return print_text(e,"surface"); }
+    static std::string cbor(const Expression& e) { return serialize(e); }
     static std::vector<Expression> args(const Expression& e) { return args_view(e); }
     static std::string digest(const Expression& e) { return sha256_hex(serialize(e)); }
     static Stats statistics(const Expression& e) { return stats(e); }

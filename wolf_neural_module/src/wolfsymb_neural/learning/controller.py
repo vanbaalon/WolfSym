@@ -1,0 +1,159 @@
+"""Small F32 controller, NumPy specification and bounded safe checkpoints.
+
+Benefit and execution-cost heads remain separate. Search applies actual remaining
+budget only to scheduling. Semantic auxiliary vectors never certify equivalence.
+"""
+from dataclasses import replace
+import json
+from pathlib import Path
+import time
+import numpy as np
+from ..contracts import Budget,Goal,ACTION_V2
+from ..serialization import digest_json,load_json
+from .. import kernel
+from .arithmetic import DIM,NODE_DIM,VERSION as FEATURES
+from .checkpoint import atomic,write_tensors,read_tensors,sha
+
+VERSION='arithmetic-controller/2'
+QUANTIZATION=.001
+
+
+def initialize(seed=0,width=32):
+    if width not in (0,32,64):raise ValueError('controller width must be 0, 32 or 64')
+    rng=np.random.default_rng(seed);h=width or 3
+    p={'input.w':rng.normal(0,.025,(DIM,h)).astype(np.float32),'input.b':np.zeros(h,np.float32),
+       'semantic.w':rng.normal(0,.025,(NODE_DIM,16)).astype(np.float32)}
+    if width:p.update({'output.w':rng.normal(0,.025,(width,3)).astype(np.float32),'output.b':np.array([0,-10,0],np.float32)})
+    else:p['input.b'][1]=-10
+    return p
+
+
+def forward(p,x,*,xp=np):
+    hidden=x@p['input.w']+p['input.b']
+    return xp.tanh(hidden)@p['output.w']+p['output.b'] if 'output.w' in p else hidden
+
+
+def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,predictions=None):
+    if mode not in ('pairwise','soft_ce') or objective not in ('terminal','ns2'):raise ValueError('invalid controller objective')
+    out=forward(p,b['x'],xp=xp) if predictions is None else predictions;mask=b['mask'];count=xp.maximum(xp.sum(mask),1)
+    target=b['benefit'] if objective=='terminal' else b['ns2_benefit']
+    # Feasible endpoint improvements are best-known observations, not optima.
+    benefit=xp.sum((out[:,:,0]-target)**2*mask)/count
+    logits=xp.where(mask>0,out[:,:,0]/.05,-1e9)
+    prob=xp.exp(logits-xp.max(logits,axis=-1,keepdims=True))*mask
+    prob=prob/xp.maximum(xp.sum(prob,axis=-1,keepdims=True),1e-20)
+    q=xp.where(mask>0,target/.05,-1e9);weights=xp.exp(q-xp.max(q,axis=-1,keepdims=True))*mask
+    weights=weights/xp.maximum(xp.sum(weights,axis=-1,keepdims=True),1e-20)
+    entropy=-xp.sum(weights*xp.log(xp.maximum(weights,1e-20)),axis=-1)
+    gap=xp.log(xp.maximum(xp.sum(mask,axis=-1),1))-entropy
+    informative=xp.minimum(1.,xp.maximum(gap,0)/.05)*(xp.sum(mask,axis=-1)>1)
+    if mode=='soft_ce':
+        policy=xp.sum(-xp.sum(weights*xp.log(xp.maximum(prob,1e-20)),axis=-1)*informative)/xp.maximum(xp.sum(informative),1)
+    else:
+        delta=target[:,:,None]-target[:,None,:]
+        valid=mask[:,:,None]*mask[:,None,:]*(delta>.001)
+        margin=out[:,:,0,None]-out[:,None,:,0]
+        # Stable softplus; each sibling receives the same configured search budget.
+        errors=xp.maximum(-margin,0)+xp.log(1+xp.exp(-xp.abs(margin)))
+        weight=valid*xp.minimum(delta,1)*informative[:,None,None]
+        policy=xp.sum(errors*weight)/xp.maximum(xp.sum(weight),1)
+    residual=out[:,:,1]-b['log_seconds'];residual=xp.where(b['censored']>0,xp.minimum(residual,0),residual)
+    cost=xp.sum(residual*residual*b['cost_mask'])/xp.maximum(xp.sum(b['cost_mask']),1)
+    stop_target=(target<=0).astype(xp.float32);z=out[:,:,2]
+    stop=xp.sum((xp.maximum(z,0)-z*stop_target+xp.log(1+xp.exp(-xp.abs(z))))*mask)/count
+    left=b['semantic_left']@p['semantic.w'];right=b['semantic_right']@p['semantic.w']
+    distance=xp.mean((left-right)**2,axis=-1)
+    semantic=xp.sum(xp.where(b['semantic_equal']>0,distance,xp.maximum(1-xp.sqrt(distance+1e-6),0)**2)*b['semantic_mask'])/xp.maximum(xp.sum(b['semantic_mask']),1)
+    return benefit+policy+.01*cost+.1*stop+semantic_weight*semantic
+
+
+def save(directory,p,*,width=32,training=None,optimizer=None):
+    directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+    expected={k:v.shape for k,v in initialize(width=width).items()}
+    if set(expected)!=set(p) or any(p[k].shape!=v for k,v in expected.items()):raise ValueError('controller parameter shapes differ')
+    def tensors(name,values):
+        pending=directory/(name+'.pending');write_tensors(pending,values);checksum=sha(pending)
+        destination=directory/(checksum+'.safetensors');pending.replace(destination);return {'file':destination.name,'sha256':checksum}
+    manifest={'schema':VERSION,'features':FEATURES,'width':width,'dimension':DIM,'action_version':ACTION_V2,
+              'trained_catalogue':'v2','goal':'leaf_count','quantization':QUANTIZATION,
+              'weights':tensors('weights',p),'training':training or {},'usage':'engineering_only','production_promoted':False}
+    if optimizer is not None:manifest['optimizer']=tensors('optimizer',optimizer)
+    manifest['id']=digest_json(manifest);atomic(directory/'checkpoint.json',(json.dumps(manifest,indent=2)+'\n').encode());return manifest
+
+
+def load(directory):
+    directory=Path(directory);m=load_json(directory/'checkpoint.json');body=dict(m);ident=body.pop('id')
+    if (digest_json(body)!=ident or m['schema']!=VERSION or m['features']!=FEATURES or m['dimension']!=DIM
+        or m['action_version']!=ACTION_V2 or m['quantization']!=QUANTIZATION or m['trained_catalogue']!='v2' or m['goal']!='leaf_count'):
+        raise ValueError('incompatible controller checkpoint')
+    artifact=m['weights'];path=directory/artifact['file']
+    if artifact['file']!=artifact['sha256']+'.safetensors' or path.is_symlink() or not path.resolve().is_relative_to(directory.resolve()) or sha(path)!=artifact['sha256']:
+        raise ValueError('controller checksum/path mismatch')
+    p=read_tensors(path,{k:v.shape for k,v in initialize(width=m['width']).items()});return p,m
+
+
+class ControllerPolicy:
+    def __init__(self,directory):
+        self.parameters,self.manifest=load(directory)
+        for v in self.parameters.values():v.flags.writeable=False
+
+    def install(self,session):
+        p=self.parameters
+        session.install_controller(self.manifest['width'],p['input.w'].ravel().tolist(),p['input.b'].tolist(),
+            p['output.w'].ravel().tolist() if 'output.w' in p else [],p['output.b'].tolist() if 'output.b' in p else [])
+
+
+def search(expr,*,model,goal=None,budget=None,_started=None,backend="auto"):
+    from ..search.native import search as native_search,available
+    from .search import NeuralResult
+    started=time.monotonic() if _started is None else _started;goal,budget=goal or Goal(),budget or Budget()
+    if backend=='python':return search_python(expr,model=model,goal=goal,budget=budget,_started=started)
+    if not available() or not hasattr(kernel.ws._core.neural.Session,'install_controller'):
+        raise ValueError('arithmetic controller requires native runtime >=0.2.0')
+    session=kernel.ws._core.neural.Session();policy=None;reason=None
+    try:
+        policy=model if isinstance(model,ControllerPolicy) else ControllerPolicy(model)
+        if budget.catalogue!='v2' or goal!=Goal():raise ValueError('controller trained for v2 LeafCount only')
+        policy.install(session)
+    except (ValueError,OSError,KeyError,TypeError,OverflowError) as e:reason=f'incompatible_controller: {type(e).__name__}: {e}'
+    loading=time.monotonic()-started
+    result=native_search(expr,goal=goal,budget=replace(budget,seconds=max(0.,budget.seconds-loading)),
+                         strategy='neural' if reason is None else 'b2',session=session)
+    elapsed=time.monotonic()-started;result.stats.elapsed_seconds=elapsed;result.stats.budget_overrun_seconds=max(0.,elapsed-budget.seconds)
+    reason=reason or result.stats.controller_fallback or None
+    result=replace(result,budget=budget,strategy='neural',search_complete=False,optimality='not_claimed')
+    return NeuralResult(result,policy.manifest['id'] if policy else None,reason,loading)
+
+
+def search_python(expr,*,model,goal=None,budget=None,_started=None):
+    """Reference controller on the existing Python B2, used for differential tests."""
+    from ..search.baselines import search as baseline
+    from .search import NeuralResult
+    from .arithmetic import Encoder
+    from ..errors import ResourceLimit
+    started=time.monotonic() if _started is None else _started;goal,budget=goal or Goal(),budget or Budget()
+    policy=None;reason=None;encoder=Encoder();network=[0.]
+    try:
+        policy=model if isinstance(model,ControllerPolicy) else ControllerPolicy(model)
+        if budget.catalogue!='v2' or goal!=Goal():raise ValueError('controller goal/catalogue differs')
+    except (ValueError,OSError,KeyError,TypeError) as e:reason=str(e)
+    loading=time.monotonic()-started
+    def rank(current,actions,conditions,deadline):
+        nonlocal reason
+        if reason or len(actions)<2:return actions
+        tick=time.monotonic()
+        try:
+            deadline();x=encoder.prepare(current,budget=budget).actions(actions,goal=goal,budget=budget,conditions=conditions)
+            out=forward(policy.parameters,x)
+            if not np.isfinite(out).all():raise ValueError('non-finite scores')
+            if out[:,0].max()<=0:return actions
+            remaining=max(1e-6,budget.seconds-(time.monotonic()-started))
+            scores=np.rint((out[:,0]-.01*np.exp2(np.clip(out[:,1],-30,30))/remaining)/QUANTIZATION)
+            return tuple(actions[i] for i in sorted(range(len(actions)),key=lambda i:(-scores[i],actions[i].id)))
+        except (ValueError,ResourceLimit,OverflowError,FloatingPointError) as e:reason=str(e);return actions
+        finally:network[0]+=time.monotonic()-tick
+    result=baseline(expr,goal=goal,budget=replace(budget,seconds=max(0.,budget.seconds-loading)),strategy='b2',_rank_actions=rank)
+    result.stats.network_seconds=network[0];result.stats.elapsed_seconds=time.monotonic()-started
+    result.stats.budget_overrun_seconds=max(0.,result.stats.elapsed_seconds-budget.seconds)
+    return NeuralResult(replace(result,budget=budget,strategy='neural',search_complete=False,optimality='not_claimed'),
+                        policy.manifest['id'] if policy else None,reason,loading)

@@ -1,4 +1,5 @@
 #include "neural/runtime.hpp"
+#include "neural/controller.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -42,6 +43,10 @@ void check_limits(const Snapshot& s, const Limits& b) {
 }
 }
 
+void Session::install_controller(std::shared_ptr<Controller> controller) {
+    std::lock_guard lock(mutex_);if(!controller)throw std::invalid_argument("missing controller");controller->validate();controller_=std::move(controller);
+}
+void Session::clear_controller() { std::lock_guard lock(mutex_);controller_.reset(); }
 void Session::clear() { std::lock_guard lock(mutex_); snapshots_.clear(); validated_.clear(); operations_.clear(); proposals_.clear(); bytes_=0; }
 std::map<std::string,size_t> Session::cache_info() const {
     std::lock_guard lock(mutex_);
@@ -209,7 +214,8 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     std::lock_guard lock(mutex_);
     validate_budget(b);
     if (strategy=="b3") return mcts(initial,b,measure,form);
-    if (strategy!="b0" && strategy!="b1" && strategy!="b2" && strategy!="b4") throw std::invalid_argument("unsupported native strategy");
+    if (strategy!="b0" && strategy!="b1" && strategy!="b2" && strategy!="b4" && strategy!="neural") throw std::invalid_argument("unsupported native strategy");
+    if(strategy=="neural" && !controller_)throw std::invalid_argument("neural search requires installed controller");
     auto started=Time::now();
     AlgebraProfile algebra;
     CheckProfile checks;
@@ -260,6 +266,23 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 return enumerate(current.expr,b,strategy=="b1");
             }();
             out.stats.enumeration_complete &= complete;
+            if(strategy=="neural" && out.stats.controller_fallback.empty() && actions.size()>1) {
+                AccumulateTime timing{out.stats.network_seconds};
+                try {
+                    auto features=controller_features(current.expr,actions,b,measure,form);
+                    std::vector<double> scores;double maximum=0;double remaining=std::max(1e-6,b.seconds-since(started));
+                    for(const auto& feature:features){auto p=controller_->predict(feature);maximum=std::max(maximum,double(p[0]));
+                        double seconds=std::exp2(std::clamp(double(p[1]),-30.,30.));
+                        scores.push_back(std::nearbyint((p[0]-.01*seconds/remaining)/.001));}
+                    // Abstain when no predicted improvement. B2 frontier/primitive catalogue stay identical.
+                    if(maximum>0){std::vector<size_t> order(actions.size());for(size_t i=0;i<order.size();++i)order[i]=i;
+                        std::map<size_t,std::string> identities;auto id=[&](size_t i)->const std::string& {auto found=identities.find(i);if(found==identities.end())found=identities.emplace(i,controller_action_id(actions[i],initial,b)).first;return found->second;};
+                        std::stable_sort(order.begin(),order.end(),[&](size_t i,size_t j){return scores[i]!=scores[j]?scores[i]>scores[j]:id(i)<id(j);});
+                        auto old=actions;for(size_t i=0;i<order.size();++i)actions[i]=old[order[i]];
+                    }
+                } catch(const std::length_error& error){out.stats.controller_fallback=error.what();}
+                  catch(const std::runtime_error& error){out.stats.controller_fallback=error.what();}
+            }
             ++out.stats.states_expanded;
             out.stats.max_depth_expanded=std::max(out.stats.max_depth_expanded,current.depth);
             for (const auto& action:actions) {
@@ -295,7 +318,7 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 long c=cost(next->stats,measure);
                 if (c<out.cost_after) { out.value=child; out.cost_after=c; best=new_index; out.improvements.push_back({since(started),c,next->digest}); }
                 if (form_check(child) && (goal_best<0 || c<goal_cost)) { goal_best=new_index; goal_cost=c; }
-                if (strategy=="b2" || strategy=="b4") frontier.push({strategy=="b4"?current.depth+1:c,next->digest,new_index});
+                if (strategy=="b2" || strategy=="b4" || strategy=="neural") frontier.push({strategy=="b4"?current.depth+1:c,next->digest,new_index});
             }
             if (strategy=="b1") { out.stop_reason="baseline_complete"; break; }
         }

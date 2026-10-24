@@ -1,4 +1,4 @@
-add_library(wolfsymb_neural_rt STATIC neural/runtime.cpp)
+add_library(wolfsymb_neural_rt STATIC neural/runtime.cpp neural/controller.cpp)
 target_include_directories(wolfsymb_neural_rt PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(wolfsymb_neural_rt PUBLIC wolfsymb_core)
 target_compile_options(wolfsymb_neural_rt PRIVATE -Wall -Wextra -Wpedantic)

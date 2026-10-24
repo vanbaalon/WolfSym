@@ -199,6 +199,7 @@ class Statistics:
     checker_seconds: float = 0.0
     orchestration_seconds: float = 0.0
     network_seconds: float = 0.0
+    controller_fallback: str = ""
     failures: list[dict] = field(default_factory=list)
     improvements: list[dict] = field(default_factory=list)
     budget_limit: str | None = None

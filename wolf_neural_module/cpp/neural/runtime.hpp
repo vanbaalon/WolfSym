@@ -7,6 +7,7 @@
 #include "neural/kernel_bridge.hpp"
 
 namespace wolfsymb::neural {
+struct Controller;
 struct Limits {
     double seconds = 1, growth_factor = 4;
     long max_states = 64, max_actions = 256, max_depth = 6, max_candidates = 64;
@@ -33,6 +34,8 @@ struct NativeStats {
     long states_expanded=0, actions_attempted=0, states_checked=0, duplicate_states=0, operation_failures=0;
     long max_depth_expanded=0, max_depth_reached=0;
     bool enumeration_complete=true, pruning=false;
+    double network_seconds=0;
+    std::string controller_fallback;
     double elapsed_seconds=0, kernel_seconds=0, apply_call_seconds=0, checker_seconds=0, native_call_overrun_seconds=0;
     std::string budget_limit;
 };
@@ -69,6 +72,8 @@ public:
     std::pair<std::vector<NativeAction>,bool> enumerate(const Expression&,const Limits&,bool root_only=false);
     Expression apply(const Expression&,const NativeAction&,const Limits&);
     NativeGraph graph(const Expression&,const Limits&,size_t max_nodes=64,const std::string& policy="bfs");
+    void install_controller(std::shared_ptr<Controller>);
+    void clear_controller();
     void clear();
     std::map<std::string, size_t> cache_info() const;
 private:
@@ -81,6 +86,7 @@ private:
     std::map<std::string,Operation> operations_;
     struct Proposals { std::vector<NativeAction> actions; bool complete; };
     std::map<std::string,Proposals> proposals_;
+    std::shared_ptr<Controller> controller_;
     size_t max_bytes_, bytes_=0, traversals_=0, digest_calls_=0, hits_=0;
     mutable std::recursive_mutex mutex_;
 };

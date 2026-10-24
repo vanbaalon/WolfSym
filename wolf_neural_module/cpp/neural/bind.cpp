@@ -1,5 +1,6 @@
 #include "neural/bind.hpp"
 #include "neural/runtime.hpp"
+#include "neural/controller.hpp"
 #include <nanobind/stl/map.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
@@ -11,8 +12,12 @@ nb::dict action_dict(const NativeAction& a) {
     d["inner_op"]=a.inner_op; d["coeff_op"]=a.coeff_op; return d;
 }
 void bind(nb::module_ m) {
-    m.def("version",[] { return "0.1.6"; });
-    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2"); d["action_version"]="rational-macros/2.1"; d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4"); d["native_inference"]=false; d["timing_version"]="algebra-boundary/1"; return d; });
+    m.def("version",[] { return "0.2.0"; });
+    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2"); d["action_version"]="rational-macros/2.1"; d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4"); d["native_inference"]=true; d["controller"]="arithmetic-controller/2"; d["timing_version"]="algebra-boundary/1"; return d; });
+    m.def("controller_predict",[](size_t width,const std::vector<float>& input,const std::vector<float>& bias,const std::vector<float>& output,const std::vector<float>& output_bias,const std::vector<std::vector<float>>& rows) {
+        Controller model{width,input,bias,output,output_bias};model.validate();std::vector<std::vector<float>> results;
+        for(const auto& row:rows){if(row.size()!=controller_dimension)throw std::invalid_argument("feature dimension mismatch");ControllerFeatures f;std::copy(row.begin(),row.end(),f.begin());auto y=model.predict(f);results.emplace_back(y.begin(),y.end());}return results;
+    });
     m.def("ping",[](nb::object object) { (void)nb::cast<Expression>(object); return object; });
     m.def("same_node",[](const Expression& a,const Expression& b) { return a==b; });
     nb::class_<Limits>(m,"Limits").def(nb::init<>())
@@ -23,6 +28,15 @@ void bind(nb::module_ m) {
       .def_rw("max_coefficient_bits",&Limits::max_coefficient_bits).def_rw("max_power",&Limits::max_power)
       .def_rw("catalogue",&Limits::catalogue).def_rw("max_subsets",&Limits::max_subsets);
     nb::class_<Session>(m,"Session").def(nb::init<size_t>(),nb::arg("max_bytes")=256u<<20)
+      .def("install_controller",[](Session& session,size_t width,const std::vector<float>& input,const std::vector<float>& bias,const std::vector<float>& output,const std::vector<float>& output_bias) {
+          auto model=std::make_shared<Controller>();model->width=width;model->input=input;model->bias=bias;model->output=output;model->output_bias=output_bias;session.install_controller(model);
+      },nb::arg("width"),nb::arg("input"),nb::arg("bias"),nb::arg("output")=std::vector<float>{},nb::arg("output_bias")=std::vector<float>{})
+      .def("clear_controller",&Session::clear_controller)
+      .def("controller_panel",[](Session& session,const Expression& e,const Limits& b) {
+          auto [actions,complete]=session.enumerate(e,b);auto rows=controller_features(e,actions,b);
+          nb::list result;for(size_t i=0;i<actions.size();++i){auto d=action_dict(actions[i]);d["features"]=std::vector<float>(rows[i].begin(),rows[i].end());d["action_id"]=controller_action_id(actions[i],e,b);result.append(d);}
+          return nb::make_tuple(result,complete);
+      })
       .def("clear",&Session::clear,nb::call_guard<nb::gil_scoped_release>())
       .def("cache_info",&Session::cache_info,nb::call_guard<nb::gil_scoped_release>())
       .def("graph",[](Session& session,const Expression& e,const Limits& b,size_t maximum,const std::string& policy) {
@@ -70,6 +84,7 @@ void bind(nb::module_ m) {
           for (const auto& step:result.trace) { nb::dict d=action_dict(step.action); d["after"]=step.result; trace.append(d); }
           out["trace"]=trace;
           auto& s=result.stats; nb::dict stats;
+          stats["network_seconds"]=s.network_seconds; stats["controller_fallback"]=s.controller_fallback;
           stats["states_expanded"]=s.states_expanded; stats["actions_attempted"]=s.actions_attempted;
           stats["max_depth_expanded"]=s.max_depth_expanded; stats["max_depth_reached"]=s.max_depth_reached;
           stats["states_checked"]=s.states_checked; stats["duplicate_states"]=s.duplicate_states;
