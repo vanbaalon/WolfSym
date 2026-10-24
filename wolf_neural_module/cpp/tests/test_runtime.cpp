@@ -225,3 +225,18 @@ TEST_CASE("arithmetic features perform no algebra and reject invalid models", "[
     Controller linear;linear.input.assign(controller_dimension*3,std::numeric_limits<float>::max());linear.bias.assign(3,0);linear.validate();
     ControllerFeatures all;all.fill(1);REQUIRE_THROWS(linear.predict(all));
 }
+
+TEST_CASE("typed conditional inference and parent adapter need no Python", "[neural][controller][parent]") {
+    Controller model;model.dimension=413;model.input.assign(413*3,0);model.bias={0,-20,0};
+    model.policy_op.assign(393*11,0);model.policy_inner.assign(393*6,0);model.policy_coeff.assign(393*3,0);
+    model.policy_op[392*11+10]=2;model.validate();ControllerFeatures f{};f[411]=f[412]=1;
+    REQUIRE(model.predict(f)[0]==2);model.policy_coeff.pop_back();REQUIRE_THROWS(model.validate());
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"adapterX");
+    auto e=wolfsymb::div(wolfsymb::sub(wolfsymb::pow_si(x,2),c->one()),wolfsymb::sub(x,c->one()));
+    Limits b;b.catalogue="v3";b.seconds=10;b.max_actions=32;b.max_candidates=2;
+    Session reference,parent;auto a=reference.search(e,b),p=parent.parent_search(e,b);
+    REQUIRE(a.value==p.value);REQUIRE(a.trace.size()==p.trace.size());REQUIRE(a.stats.actions_attempted==p.stats.actions_attempted);
+    b.seconds=0;REQUIRE(parent.parent_search(e,b).trace.empty());
+    REQUIRE(KernelBridge::domain_implied(wolfsymb::pow_si(wolfsymb::sub(wolfsymb::pow_si(x,2),c->one()),-1),wolfsymb::pow_si(wolfsymb::sub(x,c->one()),-1)));
+    REQUIRE_FALSE(KernelBridge::domain_implied(x,wolfsymb::pow_si(x,-1)));
+}

@@ -25,6 +25,11 @@ struct Action {
     std::string inner_op;
     Expr var;
     double prior = 0;  // strategy's preference (higher first among equal costs)
+    // Optional typed structural identity for module-owned checked executors.
+    // The default parent executor continues to use occurrence paths.
+    Expr source, target;
+    bool replace_all_equal = false;
+    std::string coefficient_op, operation_version, domain_digest;
 };
 
 struct Step {
@@ -38,6 +43,9 @@ struct SimplifyOptions {
     double seconds = 0;                  // hard wall-clock abort (<= 0: none); reported as status "time"
     long max_states = 200;               // expanded search states: the deterministic budget
     long max_candidates = 64;            // default proposals per state
+    long max_actions = -1, max_depth = -1; // negative: legacy unlimited
+    double growth_factor = 0;             // <=0: legacy unlimited
+    bool zero_seconds_is_limit = false;
     long patience = 200;                 // stop after this many expansions without improvement (<= 0: never)
 };
 
@@ -48,6 +56,10 @@ struct SimplifyResult {
     long states = 0;           // expanded states
     std::string status;        // "complete" (search exhausted), "stalled" (patience ran out) or "budget"
     std::string trust = "exact";
+    long actions_attempted = 0, max_depth_reached = 0, max_depth_expanded = 0;
+    bool search_complete = false, goal_satisfied = true;
+    Expr best_checked;
+
 };
 
 struct SimplifyStrategy {
@@ -56,6 +68,15 @@ struct SimplifyStrategy {
     // Optional heuristic added to the cost when ordering the frontier
     // (lower is better; 0 when absent).
     std::function<double(const Expr&)> estimate;
+    // Explicit optional hooks preserve old defaults for existing callers.
+    // A custom executor supplies its own checking contract; the generic result
+    // reports executor_asserted trust. The neural bridge checks local equality.
+    std::function<Expr(const Expr&, const Action&)> apply;
+    std::function<bool(const Expr&)> accept;
+    std::function<bool()> enumeration_complete;
+    std::function<std::string(const Expr&)> tie_key;
+    bool default_on_empty = true;
+
 };
 
 double measure(const Expr& e, const std::string& name);

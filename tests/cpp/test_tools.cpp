@@ -233,3 +233,15 @@ TEST_CASE("simplify strategies propose and are bounded", "[tools][simplify]") {
         }
     }
 }
+
+TEST_CASE("optional search contracts preserve explicit empty catalogues and bounds", "[tools][simplify]") {
+    auto e=S("x^3+3*x^2+3*x+1");SimplifyStrategy strategy;
+    strategy.propose=[](const Expr&){return std::vector<Action>{};};strategy.default_on_empty=false;
+    SimplifyOptions options;options.seconds=5;
+    auto empty=simplify(e,strategy,options);REQUIRE(empty.value==e);REQUIRE(empty.actions_attempted==0);REQUIRE(empty.search_complete);
+    strategy.default_on_empty=true;REQUIRE(simplify(e,strategy,options).value==S("(x+1)^3"));
+    options.seconds=0;options.zero_seconds_is_limit=true;auto zero=simplify(e,strategy,options);
+    REQUIRE(zero.value==e);REQUIRE(zero.states==0);REQUIRE(zero.status=="time");REQUIRE_FALSE(zero.search_complete);
+    options.seconds=5;options.max_actions=1;auto one=simplify(e,strategy,options);REQUIRE(one.actions_attempted==1);REQUIRE_FALSE(one.search_complete);
+    options.max_actions=-1;options.max_depth=0;auto depth=simplify(e,strategy,options);REQUIRE(depth.value==e);REQUIRE(depth.states==0);REQUIRE_FALSE(depth.search_complete);
+}

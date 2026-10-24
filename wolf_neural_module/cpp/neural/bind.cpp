@@ -121,6 +121,9 @@ void bind(nb::module_ m) {
           nb::gil_scoped_release release; return session.apply(e,a,b);
       },nb::arg("expr"),nb::arg("target"),nb::arg("operation"),nb::arg("budget"),nb::arg("subset")=std::vector<int>{},
         nb::arg("variable")=nb::none(),nb::arg("inner_op")="",nb::arg("coeff_op")="")
+      .def("parent_search",[](Session& session,const Expression& e,const Limits& b,const std::string& measure,const std::string& form){
+          NativeResult result;{nb::gil_scoped_release release;result=session.parent_search(e,b,measure,form);}return result_dict(result);
+      },nb::arg("expr"),nb::arg("budget"),nb::arg("measure")="leaf_count",nb::arg("required_form")="")
       .def("search",[](Session& session,const Expression& e,const Limits& b,const std::string& measure,const std::string& strategy,const std::string& form) {
           NativeResult result;
           { nb::gil_scoped_release release; result=session.search(e,b,measure,strategy,form); }

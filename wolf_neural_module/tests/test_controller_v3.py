@@ -119,3 +119,52 @@ def test_final_timeout_preserves_earlier_independently_checked_incumbent(monkeyp
     assert result.stop_reason=='verified_incumbent_after_verification_limit'
     assert not result.search_complete and session.callback is None
     assert replay(result.to_dict())==earlier
+
+
+@pytest.mark.skipif(not NATIVE,reason='parent checked adapter required')
+@pytest.mark.parametrize('catalogue',['v1','v2','v3'])
+@pytest.mark.parametrize('text',['(x^2-1)/(x-1)','x^3+2*x^2+3*x+4','(w+(x^2-1)/(x-1))*(z+(x^2-1)/(x-1))'])
+def test_parent_owned_search_retains_typed_module_trace(catalogue,text):
+    module=kernel.ws._core.neural
+    if not hasattr(module.Session,'parent_search'):pytest.skip('parent adapter unavailable')
+    b=Budget(catalogue=catalogue,seconds=10,max_actions=32,max_depth=3,max_candidates=3,max_subsets=3)
+    expr=kernel.parse(text)
+    ref=module.Session().search(expr,native_limits(b),'leaf_count','b2','')
+    result=module.Session().parent_search(expr,native_limits(b),'leaf_count','')
+    assert result['value']==ref['value'] and result['trace']==ref['trace']
+    assert result['stats']['actions_attempted']==ref['stats']['actions_attempted']
+    assert result['goal_satisfied']==ref['goal_satisfied']
+
+
+@pytest.mark.skipif(not NATIVE,reason='parent checked adapter required')
+def test_parent_adapter_has_explicit_zero_empty_and_form_semantics():
+    module=kernel.ws._core.neural
+    if not hasattr(module.Session,'parent_search'):pytest.skip('parent adapter unavailable')
+    expr=kernel.parse('x^3+2*x^2+3*x+4');b=Budget(catalogue='v3',seconds=10,max_candidates=1,max_actions=6)
+    zero=module.Session().parent_search(expr,native_limits(replace(b,seconds=0)))
+    empty=module.Session().parent_search(expr,native_limits(replace(b,max_candidates=0)))
+    assert zero['value']==empty['value']==expr and not zero['trace'] and not empty['trace']
+    assert zero['stats']['actions_attempted']==empty['stats']['actions_attempted']==0
+    constrained=module.Session().parent_search(expr,native_limits(b),'leaf_count','common_denominator_factored')
+    assert constrained['value']==expr and constrained['goal_satisfied'] and constrained['best_checked']!=expr
+
+
+@pytest.mark.skipif(not NATIVE,reason='parent checked adapter required')
+def test_parent_adapter_uses_the_same_independent_result_boundary():
+    from wolfsymb_neural.search.native import search
+    if not hasattr(kernel.ws._core.neural.Session,'parent_search'):pytest.skip('parent adapter unavailable')
+    expr=kernel.parse('(x^2-1)/(x-1)');b=Budget(catalogue='v3',seconds=10,max_actions=32,max_candidates=2)
+    result=search(expr,budget=b,engine='parent')
+    assert result.check.samples==8 and result.complexity_after<result.complexity_before
+    assert replay(result.to_dict())==result.value
+    with pytest.raises(ValueError,match='B2'):search(expr,budget=b,engine='parent',strategy='neural')
+
+
+@pytest.mark.skipif(not NATIVE,reason='native typed controller required')
+def test_installation_does_not_override_comparison_resource_limits(tmp_path):
+    p=M.initialize(0,0,conditional=True,catalogue='v3');p['input.b'][0]=1
+    M.save(tmp_path,p,width=0);policy=M.ControllerPolicy(tmp_path,amortized=False)
+    session=kernel.ws._core.neural.Session();session.search_profile('audit-lazy',0)
+    policy.install(session)
+    result=session.search(kernel.parse('x^3+2*x^2+3*x+4'),native_limits(Budget(catalogue='v3',seconds=10)),'leaf_count','neural','')
+    assert result['stats']['distinct_children']==0 and result['stats']['budget_limit']=='max_children'

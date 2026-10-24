@@ -1,6 +1,6 @@
 {
   "schema": "neural-round3/1",
-  "state": "implementation_and_pilot_checkpoint",
+  "state": "checked_native_model_and_parent_adapter_checkpoint",
   "production_promoted": false,
   "neural_advantage_established": false,
   "frozen_tests_opened": false,
@@ -90,7 +90,9 @@
     ],
     "catalogue": "v3",
     "profile": "audit-lazy",
-    "consultation": "every-panel"
+    "consultation": "every-panel",
+    "valid_for_matched_comparison": false,
+    "reason": "policy installation reset max_children; superseded by matched reruns"
   },
   "comparison_artifact": {
     "path": "local/round3-controller-models-v1/comparison.json",
@@ -101,5 +103,27 @@
     "initial comparison predates denominator-implication enforcement; final rerun pending",
     "bounded graph labels are best known, not proven optimal",
     "parent search adapter and final ON/OFF/sanitizer gates pending"
-  ]
+  ],
+  "garden_audit": {
+    "passed": true,
+    "edges_replayed": 39891,
+    "path": "local/round3-controller-data-v1/audit.json",
+    "sha256": "c80ea0093fc2b96918c3c1e1f142c7e8b393b5f66078144bd62895d3578e5915"
+  },
+  "parent_adapter": {
+    "implemented": true,
+    "production_consolidated": false,
+    "scope": "checked deterministic B2; module typed catalogue, all-equal targets and independently checked Python boundary",
+    "remaining": [
+      "lazy learned pending-frontier integration into parent orchestration",
+      "moving-parent integration and production promotion gates"
+    ]
+  },
+  "checks_checkpoint": {
+    "module_on": 524,
+    "module_off": 431,
+    "module_off_skipped": 95,
+    "parent_cpp_on_off_assertions": 3065,
+    "native_sanitizers_assertions": 204
+  }
 }

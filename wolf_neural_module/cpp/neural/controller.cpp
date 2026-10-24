@@ -131,11 +131,15 @@ std::array<float,3> Controller::predict(const ControllerFeatures& f) const {
     if(width){for(auto& x:hidden)x=std::tanh(x);for(size_t j=0;j<3;++j){result[j]=output_bias[j];for(size_t i=0;i<h;++i)result[j]+=hidden[i]*output[i*3+j];}}
     else std::copy_n(hidden.begin(),3,result.begin());
     if(!policy_op.empty()){
+        // Candidate tags are sparse one-hots. Keep the general dense-input
+        // specification for parity tests, but never multiply known zeros.
+        struct Tag {const float* column;float value;size_t stride;};std::vector<Tag> active;
+        size_t operations=dimension==413?11:10;
+        for(size_t j=0;j<operations;++j)if(float tag=f[j==10?412:384+j];tag!=0)active.push_back({policy_op.data()+j,tag,operations});
+        for(size_t j=0;j<6;++j)if(float tag=f[394+j];tag!=0)active.push_back({policy_inner.data()+j,tag,6});
+        for(size_t j=0;j<3;++j)if(float tag=f[400+j];tag!=0)active.push_back({policy_coeff.data()+j,tag,3});
         for(size_t context=0;context<393;++context){float value=f[context<384?context:context+19];if(!value)continue;
-            size_t operations=dimension==413?11:10;
-            for(size_t j=0;j<operations;++j)result[0]+=value*policy_op[context*operations+j]*f[j==10?412:384+j];
-            for(size_t j=0;j<6;++j)result[0]+=value*policy_inner[context*6+j]*f[394+j];
-            for(size_t j=0;j<3;++j)result[0]+=value*policy_coeff[context*3+j]*f[400+j];
+            for(const auto& tag:active)result[0]+=value*tag.column[context*tag.stride]*tag.value;
         }
     }
     for(float x:result)if(!std::isfinite(x))throw std::runtime_error("non-finite controller scores");return result;

@@ -39,7 +39,9 @@ def from_raw_action(raw, budget, conditions=()):
                   args, domain_digest(raw["source"], conditions, budget))
 
 
-def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbent_callback=None):
+def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbent_callback=None, engine="module"):
+    if engine not in ("module","parent"):raise ValueError("engine must be module or parent")
+    if engine=="parent" and strategy!="b2":raise ValueError("parent adapter currently supports checked B2 only")
     goal, budget = goal or Goal(), budget or Budget()
     if not available():
         raise NeuralModuleError("native runtime unavailable or incompatible: rebuild WolfSymb with WOLFSYMB_WITH_NEURAL=ON")
@@ -63,6 +65,7 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbe
     limits.seconds = max(0., .75*budget.seconds-(time.monotonic()-started))
     verifier=EndpointVerifier(expr,budget)
     checked_incumbent=None;progressive_seconds=0.
+    verified_improvements=[{'seconds':0.,'cost':measure(expr,goal,budget),'digest':source_digest}]
     def admit_incumbent(candidate):
         nonlocal checked_incumbent,progressive_seconds
         # A bounded portion of the same allowance, including callback work.
@@ -80,11 +83,13 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbe
                 if measure(candidate['value'],goal,budget,deadline=incremental_deadline)!=candidate['cost_after']:raise VerificationError('native incumbent cost disagrees')
                 incremental_deadline()
             checked_incumbent=(candidate,evidence)
+            verified_improvements.append({'seconds':time.monotonic()-started,'cost':candidate['cost_after'],'digest':kernel.digest(candidate['value'])})
             if incumbent_callback is not None:incumbent_callback(candidate)
         except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded):pass
         finally:progressive_seconds+=time.monotonic()-tick
     if hasattr(session,'set_incumbent_callback'):session.set_incumbent_callback(admit_incumbent)
-    try:raw = session.search(expr, limits, goal.measure, strategy, goal.required_form or "")
+    try:
+        raw = session.parent_search(expr,limits,goal.measure,goal.required_form or "") if engine=="parent" else session.search(expr, limits, goal.measure, strategy, goal.required_form or "")
     finally:
         if hasattr(session,'set_incumbent_callback'):session.set_incumbent_callback(None)
     check_started = time.monotonic()
@@ -128,6 +133,8 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbe
             raw['improvements'] = [{'seconds':0.,'cost':raw['cost_before'],'digest':source_digest}]
             check = identity
         raw['search_complete'] = False
+    if raw['cost_after']<verified_improvements[-1]['cost']:
+        verified_improvements.append({'seconds':time.monotonic()-started,'cost':raw['cost_after'],'digest':kernel.digest(raw['value'])})
     checker_seconds=progressive_seconds+time.monotonic()-check_started
     trace = tuple(Step(from_raw_action(step, budget, initial_conditions),
                        kernel.digest(step["after"])) for step in raw["trace"])
@@ -145,6 +152,7 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbe
     stats.budget_overrun_seconds=max(0.,stats.elapsed_seconds-budget.seconds)
     stats.orchestration_seconds = max(0., stats.elapsed_seconds-stats.checker_seconds-stats.kernel_seconds)
     stats.improvements = raw["improvements"]
+    stats.verified_improvements=verified_improvements
     return SimplifyResult(raw["value"], trace, raw["cost_before"], raw["cost_after"], check,
                           conditions, stats, raw["stop_reason"], goal,
                           strategy, raw["search_complete"], source_cbor, source_digest, budget,

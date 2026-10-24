@@ -145,10 +145,10 @@ class ControllerPolicy:
         p=self.parameters
         session.controller_schedule(self.amortized)
         if self._native is None:
-            self._native=kernel.ws._core.neural.Controller(self.manifest['width'],p['input.w'].ravel().tolist(),p['input.b'].tolist(),
-                p['output.w'].ravel().tolist() if 'output.w' in p else [],p['output.b'].tolist() if 'output.b' in p else [],
-                self.manifest['dimension'],*[p.get('policy.'+name,np.array([],np.float32)).ravel().tolist() for name in ('op','inner','coeff')])
-        if self.manifest['trained_catalogue']=='v3':session.search_profile('audit-lazy')
+            args=[self.manifest['width'],p['input.w'].ravel().tolist(),p['input.b'].tolist(),p['output.w'].ravel().tolist() if 'output.w' in p else [],p['output.b'].tolist() if 'output.b' in p else []]
+            if 'controller_versions' in caps:args.extend([self.manifest['dimension'],*[p.get('policy.'+name,np.array([],np.float32)).ravel().tolist() for name in ('op','inner','coeff')]])
+            elif 'policy.op' in p:raise ValueError('native conditional controller unavailable')
+            self._native=kernel.ws._core.neural.Controller(*args)
         session.use_controller(self._native)
 
 
@@ -161,6 +161,7 @@ def search(expr,*,model,goal=None,budget=None,_started=None,backend="auto"):
     if not native_ready:
         raise ValueError('arithmetic controller requires arithmetic-relations/4 native features (runtime 0.2.2+)')
     session=kernel.ws._core.neural.Session();policy=None;reason=None
+    if budget.catalogue=='v3':session.search_profile('audit-lazy')
     try:
         policy=model if isinstance(model,ControllerPolicy) else ControllerPolicy(model)
         if budget.catalogue!=policy.manifest['trained_catalogue'] or goal!=Goal():raise ValueError('controller goal/catalogue differs')
@@ -182,7 +183,7 @@ def search_python(expr,*,model,goal=None,budget=None,_started=None):
     from .arithmetic import Encoder
     from ..errors import ResourceLimit
     started=time.monotonic() if _started is None else _started;goal,budget=goal or Goal(),budget or Budget()
-    policy=None;reason=None;encoder=Encoder();network=[0.]
+    policy=None;reason=None;encoder=Encoder();network=[0.];pending_scores={}
     try:
         policy=model if isinstance(model,ControllerPolicy) else ControllerPolicy(model)
         if budget.catalogue!=policy.manifest['trained_catalogue'] or goal!=Goal():raise ValueError('controller goal/catalogue differs')
@@ -199,11 +200,23 @@ def search_python(expr,*,model,goal=None,budget=None,_started=None):
             if not np.isfinite(out).all():raise ValueError('non-finite scores')
             if out[:,0].max()<=0:return actions
             remaining=max(1e-6,budget.seconds-(time.monotonic()-started))
-            scores=np.rint((out[:,0]-.01*np.exp2(np.clip(out[:,1],-30,30))/remaining)/QUANTIZATION)
+            if budget.catalogue=='v3':
+                for action,prediction in zip(actions,out):pending_scores[action.id]=(prediction.copy(),remaining)
+                while len(pending_scores)>16384:pending_scores.pop(next(iter(pending_scores)))
+            scores=np.rint((out[:,0]-(.1 if budget.catalogue=='v3' else .01)*np.exp2(np.clip(out[:,1],-30,30))/remaining)/QUANTIZATION)
             return tuple(actions[i] for i in sorted(range(len(actions)),key=lambda i:(-scores[i],actions[i].id)))
         except (ValueError,ResourceLimit,OverflowError,FloatingPointError) as e:reason=str(e);return actions
         finally:network[0]+=time.monotonic()-tick
-    result=baseline(expr,goal=goal,budget=replace(budget,seconds=max(0.,budget.seconds-loading)),strategy='b2',_rank_actions=rank)
+    def pending_priority(current,action,depth,conditions,deadline):
+        scale=kernel.ws.leaf_count(current)/max(1,kernel.ws.leaf_count(expr))
+        value=scale+.01*(depth+1)
+        if not reason and action.id in pending_scores:
+            prediction,remaining=pending_scores[action.id]
+            value=scale*(1-float(np.clip(prediction[0],0,1)))+.01*(depth+1)+.1*float(np.exp2(np.clip(prediction[1],-30,30)))/remaining
+        return round(value*1000000)
+    result=baseline(expr,goal=goal,budget=replace(budget,seconds=max(0.,budget.seconds-loading)),strategy='b2',_rank_actions=rank,
+        _search_profile='audit-lazy' if budget.catalogue=='v3' else 'legacy',
+        _pending_priority=pending_priority if budget.catalogue=='v3' else None)
     result.stats.network_seconds=network[0];result.stats.elapsed_seconds=time.monotonic()-started
     result.stats.budget_overrun_seconds=max(0.,result.stats.elapsed_seconds-budget.seconds)
     return NeuralResult(replace(result,budget=budget,strategy='neural',search_complete=False,optimality='not_claimed'),

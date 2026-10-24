@@ -73,6 +73,7 @@ public:
     explicit Session(size_t max_bytes=256u<<20) : max_bytes_(max_bytes) {}
     std::shared_ptr<Snapshot> snapshot(const Expression&, const Limits&);
     NativeResult search(const Expression&, const Limits&, const std::string& measure="leaf_count", const std::string& strategy="b2", const std::string& form="");
+    NativeResult parent_search(const Expression&,const Limits&,const std::string& measure="leaf_count",const std::string& form="");
     NativeResult mcts(const Expression&,const Limits&,const std::string&,const std::string&);
     std::pair<std::vector<NativeAction>,bool> enumerate(const Expression&,const Limits&,bool root_only=false,const std::vector<Expression>& recent={});
     Expression apply(const Expression&,const NativeAction&,const Limits&);

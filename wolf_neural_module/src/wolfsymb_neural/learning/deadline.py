@@ -12,7 +12,7 @@ import time
 from ..serialization import MAX_JSON_BYTES
 
 
-def _worker(connection,checkpoint):
+def _worker(connection,checkpoint,profile,max_children,amortized):
     from .. import kernel
     from ..contracts import Budget,Goal,Statistics,SimplifyResult,Step
     from ..check import verify,domain_conditions
@@ -20,16 +20,17 @@ def _worker(connection,checkpoint):
     from ..search.native import search,native_limits,from_raw_action
     from .controller import ControllerPolicy
     started=time.monotonic();kernel.ws.set_threads(1)
-    try:policy=ControllerPolicy(checkpoint) if checkpoint else None
+    try:policy=ControllerPolicy(checkpoint,amortized=amortized) if checkpoint else None
     except Exception as e:
         connection.send_bytes(json.dumps({'error':f'checkpoint: {type(e).__name__}: {e}'}).encode());return
+    if policy:policy.install(kernel.ws._core.neural.Session())
     connection.send_bytes(json.dumps({'ready':True,'loading_seconds':time.monotonic()-started}).encode())
     while True:
         try:request=json.loads(connection.recv_bytes(MAX_JSON_BYTES))
         except (EOFError,OSError):return
         if request.get('close'):return
         expr=kernel.decode(request['expression']);budget=Budget(**request['budget']);deadline_at=request['deadline'];initial=kernel.conditions(expr,budget)
-        session=kernel.ws._core.neural.Session();quarantined=[False]
+        session=kernel.ws._core.neural.Session();session.search_profile(profile,max_children);quarantined=[False]
         if policy:policy.install(session)
         def deadline():
             if time.monotonic()>=deadline_at:raise ResourceLimit('wall_time')
@@ -63,14 +64,16 @@ def _worker(connection,checkpoint):
 
 
 class DeadlineSolver:
-    def __init__(self,checkpoint=None):
+    def __init__(self,checkpoint=None,*,profile="legacy",max_children=64,amortized=True):
+        if profile not in ("legacy","audit-eager","audit-lazy") or not 0<=max_children<=1000000 or type(amortized) is not bool:raise ValueError("invalid isolated search configuration")
+        self.profile,self.max_children,self.amortized=profile,max_children,amortized
         self.checkpoint=str(checkpoint) if checkpoint else None;self.process=self.connection=None
         self.loading_seconds=0.;self.replacements=0
 
     def warm(self,seconds=30):
         if self.process and self.process.is_alive():return
         ctx=multiprocessing.get_context('spawn');parent,child=ctx.Pipe()
-        process=ctx.Process(target=_worker,args=(child,self.checkpoint),daemon=True);process.start();child.close()
+        process=ctx.Process(target=_worker,args=(child,self.checkpoint,self.profile,self.max_children,self.amortized),daemon=True);process.start();child.close()
         self.process,self.connection=process,parent
         if not parent.poll(max(0.,seconds)):
             self._retire();raise TimeoutError('worker startup exceeded allowance')

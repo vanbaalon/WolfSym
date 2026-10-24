@@ -214,6 +214,7 @@ class Statistics:
     network_seconds: float = 0.0
     failures: list[dict] = field(default_factory=list)
     improvements: list[dict] = field(default_factory=list)
+    verified_improvements: list[dict] = field(default_factory=list)
     budget_limit: str | None = None
     native_call_overrun_seconds: float = 0.0
     budget_overrun_seconds: float = 0.0

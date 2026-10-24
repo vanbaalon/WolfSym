@@ -111,6 +111,7 @@ struct State {
     double cost;
     long parent;     // index into the state table, -1 for the root
     Action action;   // the action that produced this state
+    long depth=0;
 };
 
 struct QueueItem {
@@ -118,8 +119,10 @@ struct QueueItem {
     double prior;
     long order;      // insertion order: deterministic tie-break
     long state;
+    std::string tie;
     bool operator<(const QueueItem& o) const {  // priority_queue is a max-heap
         if (key != o.key) return key > o.key;
+        if (tie != o.tie) return tie > o.tie;
         if (prior != o.prior) return prior < o.prior;
         return order > o.order;
     }
@@ -130,7 +133,8 @@ struct QueueItem {
 SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const SimplifyOptions& options) {
     ScopedDeadline scope(options.seconds);
     std::vector<State> states;
-    ExprSet seen;
+    ExprMap<long> seen;
+    bool pruned=false, exhausted=false;
     std::priority_queue<QueueItem> frontier;
     long order = 0;
     auto key_of = [&](const Expr& x, double cost) {
@@ -138,14 +142,19 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
     };
     double c0 = measure(e, options.measure);
     states.push_back(State{e, c0, -1, Action{}});
-    seen.insert(e);
-    frontier.push(QueueItem{key_of(e, c0), 0, order++, 0});
-    long best = 0, best_at = 0;  // best state and the expansion count when it was found
+    seen[e]=0;
+    auto tie_of=[&](const Expr& value){return strategy.tie_key?strategy.tie_key(value):std::string();};
+    frontier.push(QueueItem{key_of(e, c0), 0, order++, 0,tie_of(e)});
+    long best = 0, goal_best=(!strategy.accept || strategy.accept(e))?0:-1, best_at = 0;  // best state and the expansion count when it was found
     SimplifyResult res;
+    if(strategy.apply)res.trust="executor_asserted";
     res.cost_before = c0;
     res.status = "complete";
     try {
-        while (!frontier.empty()) {
+        if(options.zero_seconds_is_limit && options.seconds<=0)res.status="time";
+        while (!frontier.empty() && !(options.zero_seconds_is_limit && options.seconds<=0)) {
+            if(seen.at(states[frontier.top().state].expr)<states[frontier.top().state].depth){frontier.pop();continue;}
+            if(options.max_depth>=0 && states[frontier.top().state].depth>=options.max_depth){pruned=true;frontier.pop();continue;}
             if (res.states >= options.max_states) {
                 res.status = "budget";
                 break;
@@ -157,35 +166,50 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
             check_deadline();
             QueueItem item = frontier.top();
             frontier.pop();
-            ++res.states;
+            ++res.states;res.max_depth_expanded=std::max(res.max_depth_expanded,states[item.state].depth);
             Expr cur = states[item.state].expr;
             std::vector<Action> actions;
             if (strategy.propose) actions = strategy.propose(cur);
-            if (actions.empty()) actions = default_actions(cur, options.max_candidates);
+            if (actions.empty() && strategy.default_on_empty) actions = default_actions(cur, options.max_candidates);
             for (const Action& a : actions) {
                 check_deadline();
+                if(options.max_actions>=0 && res.actions_attempted>=options.max_actions){res.status="budget";break;}
+                ++res.actions_attempted;
                 Expr next;
                 try {
-                    next = apply_action(cur, a);
+                    next = strategy.apply?strategy.apply(cur,a):apply_action(cur,a);
                 } catch (const TimeBudgetExceeded&) {
                     throw;
+                } catch (const std::length_error&) {
+                    pruned=true;continue;
                 } catch (const Error&) {
-                    continue;  // the action does not apply here
+                    pruned=true;continue;  // the action does not apply here
                 }
-                if (!seen.insert(next).second) continue;
+                long depth=states[item.state].depth+1;
+                auto previous=seen.find(next);if(previous!=seen.end() && (options.max_depth<0 || previous->second<=depth))continue;
+                if(options.growth_factor>0 && stats(next).unique_nodes>stats(e).unique_nodes*options.growth_factor){pruned=true;continue;}
+                seen[next]=depth;
                 double cost = measure(next, options.measure);
                 long idx = (long)states.size();
-                states.push_back(State{next, cost, item.state, a});
-                frontier.push(QueueItem{key_of(next, cost), a.prior, order++, idx});
+                states.push_back(State{next, cost, item.state, a,depth});
+                res.max_depth_reached=std::max(res.max_depth_reached,depth);
+                frontier.push(QueueItem{key_of(next, cost), a.prior, order++, idx,tie_of(next)});
+                if((!strategy.accept || strategy.accept(next)) && (goal_best<0 || cost<states[goal_best].cost))goal_best=idx;
                 if (cost < states[best].cost) {  // first found wins ties: deterministic
                     best = idx;
                     best_at = res.states;
                 }
             }
+            if(res.status=="budget")break;
         }
+        exhausted=frontier.empty();
     } catch (const TimeBudgetExceeded&) {
         res.status = "time";  // a wall-clock abort: unlike "budget", the result may depend on the machine
     }
+    res.best_checked=states[best].expr;
+    res.goal_satisfied=goal_best>=0;
+    if(goal_best>=0)best=goal_best;
+    res.search_complete=exhausted && res.status=="complete" && !pruned && (!strategy.enumeration_complete || strategy.enumeration_complete());
     res.value = states[best].expr;
     res.cost_after = states[best].cost;
     std::vector<Step> rev;

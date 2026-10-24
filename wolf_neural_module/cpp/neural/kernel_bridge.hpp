@@ -11,6 +11,7 @@
 #include "io/lower.hpp"
 #include "poly/poly.hpp"
 #include "tools/tools.hpp"
+#include "tools/simplify.hpp"
 
 namespace wolfsymb::neural {
 using Expression = wolfsymb::Expr;
@@ -47,6 +48,26 @@ struct AlgebraTimer {
 };
 
 struct KernelBridge {
+    // The parent owns orchestration in this adapter; the optional module owns
+    // its typed, checked catalogue and all-equal-occurrence executor.
+    template<class Propose,class Apply,class Accept>
+    static auto parent_search(const Expression& initial,double seconds,long states,long actions,long depth,
+                              double growth,const std::string& measure,Propose propose,Apply apply,Accept accept) {
+        wolfsymb::SimplifyStrategy strategy;bool complete=true;
+        strategy.default_on_empty=false;
+        strategy.tie_key=[](const Expression& e){return digest(e);};
+        strategy.enumeration_complete=[&]{return complete;};
+        strategy.accept=accept;
+        strategy.propose=[&](const Expression& e){
+            auto [raw,all]=propose(e);complete &= all;std::vector<wolfsymb::Action> result;
+            for(const auto& r:raw){wolfsymb::Action a;a.source=r.source;a.target=r.target;a.op=r.operation;
+                a.indices=r.subset;a.var=r.variable;a.inner_op=r.inner_op;a.coefficient_op=r.coeff_op;a.replace_all_equal=true;result.push_back(a);}
+            return result;};
+        strategy.apply=[&](const Expression& e,const wolfsymb::Action& a){return apply(e,a.source,a.target,a.op,a.indices,a.var,a.inner_op,a.coefficient_op);};
+        wolfsymb::SimplifyOptions options;options.seconds=seconds;options.max_states=states;options.max_actions=actions;options.max_depth=depth;
+        options.growth_factor=growth;options.measure=measure;options.patience=0;options.zero_seconds_is_limit=true;
+        return wolfsymb::simplify(initial,strategy,options);
+    }
     static int node_kind(const Expression& e) {
         switch(e.kind()) { case Kind::Number:return 0; case Kind::Symbol:return 1;
             case Kind::Add:return 2;case Kind::Mul:return 3;case Kind::Pow:return 4;
@@ -211,9 +232,11 @@ struct KernelBridge {
         return guards;
     }
     static bool domain_implied(const Expression& before,const Expression& after,const Expression& initial=Expression()) {
-        auto allowed=domain_guards(before);if(initial){auto extra=domain_guards(initial);allowed.insert(extra.begin(),extra.end());}
+        auto allowed=domain_guards(before),required=domain_guards(after);
+        if(std::all_of(required.begin(),required.end(),[&](const auto& guard){return allowed.count(guard);}))return true;
+        if(initial){auto extra=domain_guards(initial);allowed.insert(extra.begin(),extra.end());}
         std::vector<Expression> numerators;bool prepared=false;
-        for(const auto& guard:domain_guards(after)){
+        for(const auto& guard:required){
             if(allowed.count(guard))continue;
             AlgebraTimer timing;
             auto remaining=fraction(cancel(guard)).first;if(is_zero(remaining))return false;
