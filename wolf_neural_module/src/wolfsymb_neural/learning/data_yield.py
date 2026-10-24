@@ -27,10 +27,16 @@ def panel_metrics(arrays):
             'censored_cost_actions': int(np.sum(arrays['censored'] > 0))}
 
 
-def _selected(dataset, constructor):
+def _selected(dataset, constructor, case_ids=None):
     _, manifest = D.load(dataset)
-    rows = [r for r in manifest['cases'] if r.get('provenance', {}).get('constructor_version') == constructor
-            and not r['provenance'].get('student_segments')]
+    if case_ids is None:
+        rows = [r for r in manifest['cases'] if r.get('provenance', {}).get('constructor_version') == constructor
+                and not r['provenance'].get('student_segments')]
+    else:
+        requested=set(case_ids)
+        rows=[r for r in manifest['cases'] if r['id'] in requested]
+        if len(rows)!=len(requested) or any(r.get('provenance',{}).get('constructor_version')!=constructor for r in rows):
+            raise ValueError('acquired case identity/constructor differs')
     if not rows: raise ValueError('no source rows for this constructor version')
     if any(r['split'] != 'train' or r.get('evaluation_only')
            or r['provenance'].get('external_expression_used') is not False for r in rows):
@@ -104,11 +110,11 @@ def summarize(dataset, output, *, constructor):
     return result
 
 
-def audit(dataset, output, *, constructor, seconds=900):
+def audit(dataset, output, *, constructor, seconds=900, case_ids=None):
     """Resume per checked family; shared-graph changes invalidate the checkpoint."""
     if not 0 < seconds <= 3600: raise ValueError('one-hour audit bound')
     dataset, output = Path(dataset), Path(output); started = time.monotonic()
-    manifest, rows = _selected(dataset, constructor)
+    manifest, rows = _selected(dataset, constructor,case_ids)
     families = sorted({r['family'] for r in rows if 'tensors' in r})
     from ..data import owned_staging
     garden = Path(manifest['garden_directory'])
@@ -123,7 +129,8 @@ def audit(dataset, output, *, constructor, seconds=900):
                 'sources': {'data_yield.py': sha(__file__), 'controller_data.py': sha(D.__file__)},
                 'constructor_sources':{p:sha(owned_staging.ROOT/p) for p in owned_staging.SOURCES},
                 'kernel': kernel.provenance(), 'family_edge_keys': graph_keys, 'constructor': constructor,
-                'artifacts':artifact_keys,'scoped_database_keys':database_keys}
+                'artifacts':artifact_keys,'scoped_database_keys':database_keys,
+                'selected_case_ids':sorted(case_ids) if case_ids is not None else None}
     progress = output.with_suffix('.progress.json')
     saved = load_json(progress) if progress.exists() else {'identity': identity, 'families': {}}
     if saved['identity'] != identity: raise ValueError('audit source/graph identity changed; choose a new output')

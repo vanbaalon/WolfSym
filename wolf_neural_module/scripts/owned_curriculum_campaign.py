@@ -87,6 +87,7 @@ def main():
     p.add_argument('--output',type=Path);p.add_argument('--comparison',type=Path,default=ROOT/'local/round3-controller-student-models-v1/comparison-amortized.json')
     p.add_argument('--base-dataset',type=Path,help='Append TRAIN recipes as a view over this existing garden')
     p.add_argument('--constructor-version',help='Filter original TRAIN sources for graph/yield/audit commands')
+    p.add_argument('--acquired',action='store_true',help='Audit only newly acquired cases, including checked student detours')
     p.add_argument('--train',type=int,default=400);p.add_argument('--validation',type=int,default=100)
     p.add_argument('--seconds',type=float,default=3500);p.add_argument('--workers',type=int,default=8);args=p.parse_args();kernel.ws.set_threads(1)
     if args.command=='prepare':
@@ -113,8 +114,13 @@ def main():
         from wolfsymb_neural.learning import data_yield
         if args.output is None:raise ValueError('source diagnostics require --output')
         constructor=args.constructor_version or 'owned-extensions/1'
+        case_ids=None
+        if args.acquired:
+            manifest=D._manifest(args.dataset/'dataset.json')
+            if 'base_case_ids' not in manifest:raise ValueError('acquisition base case identities missing')
+            old=set(manifest['base_case_ids']);case_ids=[r['id'] for r in manifest['cases'] if r['id'] not in old]
         result=(data_yield.summarize(args.dataset,args.output,constructor=constructor) if args.command=='yield'
-                else data_yield.audit(args.dataset,args.output,constructor=constructor,seconds=args.seconds))
+                else data_yield.audit(args.dataset,args.output,constructor=constructor,seconds=args.seconds,case_ids=case_ids))
     elif args.command=='graph':
         from wolfsymb_neural.learning.graph_views import prepare
         result=prepare(args.dataset,args.output or ROOT/'local/round4-owned-graph-v1',seconds=args.seconds,constructor_version=args.constructor_version)

@@ -94,5 +94,8 @@ def test_queue_supply_replays_nonincumbent_growth_and_binds_original_capture(tmp
     result=F.queues(dataset,capture,tmp_path/'queues',seconds=10,maximum=4)
     assert result['queue_sizes']=={'failure':0,'uniform':1,'detour':1} and result['growth_states']==1
     assert F.queues(dataset,capture,tmp_path/'queues',seconds=10,maximum=4)==result
+    checkpoint=tmp_path/'queues/roots'/(row['id']+'.json');body=json.loads(checkpoint.read_text())
+    body['record']['states'][0]['component']='corrupt';checkpoint.write_text(json.dumps(body))
+    with pytest.raises(ValueError,match='checkpoint corrupted'):F.queues(dataset,capture,tmp_path/'queues',seconds=10,maximum=4)
     report['identity']['dataset_id']='wrong';(capture/'report.json').write_text(json.dumps(report))
     with pytest.raises(ValueError,match='mismatch'):F.queues(dataset,capture,tmp_path/'other',seconds=10)

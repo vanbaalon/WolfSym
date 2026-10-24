@@ -41,3 +41,13 @@ def test_source_yield_and_scoped_audit_resume_detect_changed_graph(tmp_path):
     with GardenStore(directory/'garden') as store:
         with store.db:store.db.execute('UPDATE families SET provenance=?',(json.dumps({'corrupt':True}),))
     with pytest.raises(ValueError,match='identity changed'):Y.audit(directory,path,constructor=X.VERSION,seconds=10)
+
+
+def test_scoped_acquisition_selection_includes_students_and_rejects_held_or_unknown(monkeypatch):
+    original={'id':'original','split':'train','provenance':{'constructor_version':X.VERSION,'external_expression_used':False}}
+    student={'id':'student','split':'train','provenance':{**original['provenance'],'student_segments':[{'trace':[]}]}}
+    held={'id':'held','split':'validation','provenance':original['provenance']}
+    monkeypatch.setattr(D,'load',lambda _:({}, {'cases':[original,student,held]}))
+    assert Y._selected('unused',X.VERSION,['student'])[1]==[student]
+    with pytest.raises(ValueError,match='TRAIN'):Y._selected('unused',X.VERSION,['held'])
+    with pytest.raises(ValueError,match='identity'):Y._selected('unused',X.VERSION,['unknown'])

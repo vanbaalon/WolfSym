@@ -240,7 +240,9 @@ def queues(dataset,capture,output,*,seconds=900,maximum=8):
         is_failure=float(np.mean(losses))>0
         add(root,'uniform')
         if is_failure:add(root,'failure')
-        if saved.exists():record=load_json(saved)
+        if saved.exists():
+            checkpoint=load_json(saved);record=checkpoint['record']
+            if digest_json(record)!=checkpoint['sha256']:raise ValueError('queue root checkpoint corrupted')
         else:
             if time.monotonic()-started>=seconds:return {'status':'checkpointed','completed_roots':len(diagnostics)}
             candidates=[r for r in observations if r['case']==key and r['method']=='neural' and r['traced']]
@@ -252,7 +254,7 @@ def queues(dataset,capture,output,*,seconds=900,maximum=8):
                 states=visited_rows(root,read_observation(path)['envelope'],maximum=maximum)
             record={'root':key,'states':states,'artifact_sha256':selected['sha256'],
                     'failure':is_failure,'mean_normalized_loss':float(np.mean(losses))}
-            save(saved,record)
+            save(saved,{'record':record,'sha256':digest_json(record)})
         if record['root']!=key or record['failure']!=is_failure:raise ValueError('queue root checkpoint differs')
         for row in record['states']:
             prefix=row['provenance']['student_segments'][-1]['trace']

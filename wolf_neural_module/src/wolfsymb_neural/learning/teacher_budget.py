@@ -78,13 +78,14 @@ def prepare(base_dataset, queues_directory, output, *, budget, seconds=900, cpu_
     owners={r['component']:r['split'] for r in base['cases']}
     if any(owners.setdefault(r['component'],r['split'])!=r['split'] for rows in queues.values() for r in rows):
         raise ValueError('acquisition ancestry crosses base partitions')
+    sources=(__file__,D.__file__,Path(__file__).with_name('data_yield.py'))
     identity={'schema':VERSION,'base_dataset':base['id'],'queues_sha256':sha(queues_directory/'queues.json'),
               'budget':asdict(budget),'shares':SHARES,'cpu_seconds':cpu_seconds,'maximum':maximum,'workers':workers,
-              'kernel':kernel.provenance(),'sources':{Path(p).name:sha(p) for p in (__file__,D.__file__)}}
+              'kernel':kernel.provenance(),'sources':{Path(p).name:sha(p) for p in sources}}
     output.mkdir(parents=True,exist_ok=True);pin=output/'identity.json'
     if pin.exists() and load_json(pin)!=identity:raise ValueError('allocation source/configuration changed; use a fresh output')
     _save(pin,identity)
-    for source in (__file__,D.__file__):atomic(output/'sources'/(sha(source)+'.py'),Path(source).read_bytes())
+    for source in sources:atomic(output/'sources'/(sha(source)+'.py'),Path(source).read_bytes())
     started=time.monotonic();history=[];cases=[];index=0;garden_summary=base.get('garden')
     while True:
         directory=output/'waves'/f'{index:04d}';plan=directory/'plan.json'
