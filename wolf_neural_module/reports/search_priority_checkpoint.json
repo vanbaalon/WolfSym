@@ -1,0 +1,425 @@
+{
+  "schema": "search-priority-checkpoint/1",
+  "source_commit": "b19fd73a1aae294e77eb1726167395a8abfd4720",
+  "sources": {
+    "scripts/authored_checkpoint.py": "78db77640ddf4de0fe598129396fd1fc40d7305337a823705b5698270eb1d822",
+    "scripts/benchmark_checkpoint.py": "62a75e11829099b91c8025ddcbac93f26bdb51c13b89c008e690861245afd112",
+    "scripts/cache_profile.py": "1a462591bcb9aa1bc7b4b7cda3f2baa4622d213070ae08c7a763a851c848ecf4",
+    "scripts/collect_arxiv_notebooks.py": "2de893e271b13649c58be1a31c9c858c29be01642b4908fa00b04e3812188913",
+    "scripts/concept_diagnostics.py": "e75aa110c53a4c639497e1a042c3135e57e354a9dc7447216615bfd0e34bcd8f",
+    "scripts/controller_campaign.py": "a9bd0b8604774fd51a85fb8d94de0da5d4bb450687e8c86abcbf360be96e4ab5",
+    "scripts/controller_deadline_report.py": "0ec8b77796f0a13b59617be51803e14273a44d8032704d49aa22231471039c5d",
+    "scripts/controller_guarded_view.py": "3d87a121d46dc06241c95cedc9d03e04ac2192d15f3c692ba24d46b715f6e04d",
+    "scripts/controller_receipt.py": "abe0c0b74b821825da465ea3215a982c785cb2aec107e2e842e1205166a9654e",
+    "scripts/coverage_baselines.py": "26018581adb6bec6e0583d9764fa48fb10e89f1b73c08eceef0038e92c868eb0",
+    "scripts/coverage_checkpoint.py": "11af78f58e15289392a54b9e091bf3a23a9461b46cc8ccd6dbc05c08488fc1fa",
+    "scripts/diagnose_overruns.py": "9b30b31356a8adc19d4d19908cddb79d262eaa9dcb11a827c6ef8b795675a952",
+    "scripts/garden_checkpoint.py": "efda9639a1bf8e39b27e92177068710b17f1c4cd927d317bf7a07a32888872ed",
+    "scripts/goal_boundary_smoke.py": "95892b8af844edcf432bb24ea98d89294d158bfc2daa0f0f8816b47212ceb365",
+    "scripts/graph_pilot_report.py": "1184e1001d4d9c8c71cdadb811bb65dece605631a2bbe79be984f780739e6c39",
+    "scripts/make_leaf_fixtures.py": "00f4c2c7efc74b76b50161e4563688cf21c55e4d0dcdab3282914182a4943d0f",
+    "scripts/matched_control_campaign.py": "c0b278af350d6bf811482219edeb8ca22ff9f93edbbcf919be2eea8fb865e42c",
+    "scripts/mined_recipe_campaign.py": "08aaf6eee553b7bf9ee36e4f59185b184e65b949aad9777af992605940c28d45",
+    "scripts/multistep_pilot_report.py": "e16e4ec61b65353b84ec31e95b46ed53b38fc2997aef50e9f6dfb9ce21e601d7",
+    "scripts/neural_campaign_receipt.py": "b793cbac4e3d3b8b198a069630c9da7db6d85dfc37b9c0b4496f85a1cedfbf1e",
+    "scripts/neural_pilot_report.py": "10a9a13997472ffe7ba530ab08fb30be5a6b7c2ce7c28e3622faece7e4f1f409",
+    "scripts/partition_checkpoint.py": "7857b2f89dba51d042373be619aa91ebc6638ac94d4a5451d0a5b1c2fb994372",
+    "scripts/rebuild_garden.py": "063dfef81e212697e0c57c650b7bccab8980e984a58b470367c7192f993b816e",
+    "scripts/roadmap_smoke.py": "0bd508497e78789bc7a0d00faa6b117814ddcc8e033c11b9e0d3396b62466a8c",
+    "scripts/search_depth_report.py": "3efd66ddff1c75516e0739c87fa6edf717f4687baf38409e33e6bc05b6336509",
+    "scripts/search_headroom.py": "eefaaa9b5c2f21ff97bc8e7301ebf6a18b2edacb879f1f474cae30db025f07cb",
+    "scripts/search_priority_receipt.py": "7b544e3c8dd3cc5eb9b08391342d96fe4b7322efa7b698797bd4ba6489946d3d",
+    "scripts/search_seed_pilot_report.py": "ec249acefd4be0a4bc7029d99e141ed49af591bb5792c2e8384f0511cbaf8504",
+    "scripts/smoke_report.py": "19d4f54d0442287e86628ce836d1a38a617d02bd018c48886520c423e47c76b2",
+    "scripts/stratum_smoke.py": "3360c1d44c3f70f6dbd7dd2affebf154ff23f8a1589e80b5d95241bbfe5c7f1a",
+    "scripts/verify_goal_boundary.py": "ac4b5ba284f8fb5eb42e5c850ee0c6bdf59f9d5cb64a8b9ed3232b1a8d5eb697",
+    "scripts/verify_native.py": "1a21e8be11eeb370775be64e4e36f56024d65a10e191cbafbc26ba13ad87dad1",
+    "scripts/verify_parent_integration.py": "ddb622994fba7c8c6fb923c7770f982f8cc4a71cdc3497b8b8fe9e30476cfbf1",
+    "src/wolfsymb_neural/learning/__init__.py": "e8c84c0b47f51c5b5bcc51564443554e318f5fd10a96896ba20c1c63fa673097",
+    "src/wolfsymb_neural/learning/arithmetic.py": "b11dea5a472adadc5c63f396187d73fcc08faf18174b89cbd537d562261a50a9",
+    "src/wolfsymb_neural/learning/checkpoint.py": "bd11446c93f821c81e3eec01fdce3f9837f547ba0561e8a26cbb884b0c92338a",
+    "src/wolfsymb_neural/learning/control_views.py": "bc9fdaecc5c742b90a5b74ce7689491757f86e047407e246493cab4529411c33",
+    "src/wolfsymb_neural/learning/controller.py": "b7bb465133cb5d64744257e404ce6af73110d5c21c335fee3b75716c582b979a",
+    "src/wolfsymb_neural/learning/controller_ablations.py": "df451dc141beb8fe1e27d94ffadf51ea12f0cdf5a4cbaa3d7ad00640020a900d",
+    "src/wolfsymb_neural/learning/controller_data.py": "36cd49a1e46aacddcae88e5207a2974c2243b6fc9bb370557cd8299be0c94f50",
+    "src/wolfsymb_neural/learning/controller_training.py": "79471830085ce269fd185454a871754cbaf246d19447d45e2f2a3addfaeba179",
+    "src/wolfsymb_neural/learning/deadline.py": "351c62e2d7c6771b68d99331a9b71d2378a52dd53b96bab016345031fc010d08",
+    "src/wolfsymb_neural/learning/features.py": "e776c92c164303bcd410761d28152c4ae457d291e32f684655d378fb40d77d8e",
+    "src/wolfsymb_neural/learning/graph_teacher.py": "9bdc8ef707b7e4d74d2ccf9907c86bc5437b34176e02f598344d643fc8599542",
+    "src/wolfsymb_neural/learning/inference.py": "124253432b95c7c964474b86566ebc696a69d81a575f1ea019f9412f531815c7",
+    "src/wolfsymb_neural/learning/integration_probe.py": "26a25a098e3856d678760b6612132a15275ac5c47d3260d80c063e7d94ed36b0",
+    "src/wolfsymb_neural/learning/mined_recipes.py": "0e37843b944e276eb548823416fb78e407d8c92378f1376be8576a2ac68e0ceb",
+    "src/wolfsymb_neural/learning/model.py": "92e590c017e24fe16eed079a46c4e1d8a82c79ac5d89ae5efa34b5bac5f4e584",
+    "src/wolfsymb_neural/learning/multistep.py": "d017aaf284cdeaa768e1b1256d09270d6f56b7dee778746a7b56c6dacf9595f8",
+    "src/wolfsymb_neural/learning/recipe_experiment.py": "b2c4b9b4beed9c56e5344a637dfc8b46c46994e101b315623e223f5906f7c686",
+    "src/wolfsymb_neural/learning/recipes.py": "eef5a2f7e5d8f4fe708198d7cc5577cf306298d36c0a29948f53abb2ffb9b164",
+    "src/wolfsymb_neural/learning/relational.py": "3c289ff273c697c65f98682bde8d8106ea8ce79ff1ca96a4f2ab509414b3fe32",
+    "src/wolfsymb_neural/learning/relational_training.py": "95de846331bbf8d72e1d82e9432f1512bb7b566296b0dcbb084c61bba11fdb82",
+    "src/wolfsymb_neural/learning/search.py": "6f4ed11f3e07c1ba3617fd48a6044bad7e900ca2c909867b38a72b6cb88d6891",
+    "src/wolfsymb_neural/learning/search_diagnostics.py": "fa64541d76c29f2dc93285bb7d0c955400e3049d1e19ce6447661fd1a489d6a9",
+    "src/wolfsymb_neural/learning/search_seed_teacher.py": "2cb51bf7147e6b55312d436b77212dd1371a71ad5869d5899a9184ffc03e3ee3",
+    "src/wolfsymb_neural/learning/teacher.py": "d6a922e53c06559fd4e74c8d397a3cc2ec1f196f4a4f80130dab3549edf40eb3",
+    "src/wolfsymb_neural/learning/training.py": "fdd78827d6c22cacb634e1c95f71386d9bcaeb69a068c2bbd46be2d292f49baf",
+    "tests/test_authored.py": "f692c18621336424d247b0eea78b9091b5cee32986f38a2e775176875a69bc60",
+    "tests/test_authored_extra.py": "a104cc0e2fca8cc1ea03548ba440de743d63a219c588b52ccb7a66457e18b8bb",
+    "tests/test_authored_multistep.py": "ae88124367f32c4c98bec85f9c68113cf398b74e7e19bb26f64b2f0294686143",
+    "tests/test_benchmark.py": "45519aef7cbcbac329658b3a0b89b4879d641748e6620331229f7f284f38f5f8",
+    "tests/test_benchmark_corpus.py": "c85c6e9d48448d9845b6b0bb3503c0b0b2c6d45276b5b96449e095176ae4d8e2",
+    "tests/test_benchmark_v1.py": "07ae50c31eeabf73896d4b7af7a538aa87104db1ce913cdc41be32160c0d8ca4",
+    "tests/test_benchmark_v2.py": "f495317d9c375c8f2bd2b99c765420ea07ecd440feea2406ea5c4de07cf3adb4",
+    "tests/test_checks_and_search.py": "4382d3fcccfdccb35ec7c38720758035dfdd58b9834575e1bde7993bb8ec2aad",
+    "tests/test_cli.py": "b12c1d83c002d6bde8836ddb749454701b0098a9e72f3c49319fc5af41c4e0ae",
+    "tests/test_contracts.py": "4631877b65ce4293a43dd63309498338d6215c81c1c0b2cac9ad13059eda27eb",
+    "tests/test_control_views.py": "90442c259a1ce6e7d63c7443c56f360564c38e44c89365039715a7a5fb4a622f",
+    "tests/test_controller.py": "1deae087beae73afc357eae88f8bd0d1630fbe3e06bc9492b3a51ebcd131f9a2",
+    "tests/test_data.py": "e925fadae7b29031147645e5da153b89e777d9e68f4a8733b46be1fd6f5ee0c8",
+    "tests/test_garden.py": "4e17709aeec7921783e44d50679242abbf59338a54416d577cf0c1a00ed76b9f",
+    "tests/test_graph_learning.py": "ff096ccac52082a99d5c340a35c3586e2faff8eac10aec5837e99015e88a95b1",
+    "tests/test_integration_probe.py": "dd2f390f46d8422a2b4faca4bc64d4dab9cc460613d0fb7a687f9b72f70c6dde",
+    "tests/test_leaf_fixtures.py": "7bb5f779fe1b8d884e6427d14801ef25206c459f0d6d71bba10c60db5eac29a3",
+    "tests/test_learning.py": "b300acf9dae30a6083c4dc433ea0bb858663fc195a058de4a1ba72f7d84282f6",
+    "tests/test_mined_recipes.py": "0891c86295e9a4d28cc4c45fe3d7c77b30f91cf7f9c6127f9afaa46e28947688",
+    "tests/test_mlx.py": "eb5a80790c6ea58fb794af2bfd1fc706229e527393f4c3f1c06583be53a9c0f1",
+    "tests/test_multistep_learning.py": "3db79c6d8e1aa78f01404cf0902c755ef6374f092c5f91eba24e515d5b3649a5",
+    "tests/test_native.py": "627d3197386ce11608eab45520a7cab9e9f1fa6e5c1628ee862a0d77fd1cbb76",
+    "tests/test_partition_manifest.py": "8823765c179dbc42fc8761c10bcd5544acbba650eb9666dc943b4db543fcf919",
+    "tests/test_real_inputs.py": "200e53aaf729290e78d5be26fbd7e7324a5ab2a51ccd263f144f8b27ed6a6441",
+    "tests/test_search_depth.py": "45d8714083e40f06ea831ddafde810f88f1766c4b88dc698981e09542bd4bcdc",
+    "tests/test_search_diagnostics.py": "64b8e4ca52de6b5d25c46cdba93633351aae2e01e72246c1bbf4c477c06aef1c",
+    "tests/test_search_seed_teacher.py": "510a3e676082f7da54a11cd7dca877b9025e614b818c3133dc95ce5a5d2c37f1",
+    "tests/test_search_seeds.py": "6753d85b57e3b091d87d492f3e8ae31fbe15c6c2035dc1eaa972b06b2086b8f2",
+    "tests/test_textbook_exercises.py": "939576ef1941322d2f1c74c57d0fd784141a2dd8a937955ac9f0dfd99b77d599"
+  },
+  "reports_sha256": {
+    "search_headroom.json": "94f0a9ef5b338ccd28d3372a4d13b3844c5e7e12f99d80a358fb22a5544bd795",
+    "search_sensitivity.json": "d9856a0ef8f0849e94c4c32ed2954a24425ca3d17ce63e0ef5393dd5358f1a24",
+    "mined_strategies.json": "a443ef5ad2ab80c6e10e5b8cc5b294cca40832237dd9f9b87a9f9ffc9ec1aa92",
+    "matched_controls.json": "8289219de75bf95e3a8707a835c42a11fd37c94d6c241d0e0d44fb16a422ac6c",
+    "search_integration_contract.json": "b565ef08c37a474d639e5635232ce90c29426b6a369f7ffc1e893d452da88a3b"
+  },
+  "headroom": {
+    "queries": 36,
+    "same_budget_cases": 1,
+    "training_cases": 1,
+    "validation_cases": 0,
+    "oracle_discovery_is_offline": true,
+    "global_optimum_claimed": false
+  },
+  "broader_validation": {
+    "inputs": 18,
+    "templates": 6,
+    "strata": [
+      0,
+      1,
+      2
+    ],
+    "wins": 0,
+    "ties": 54,
+    "losses": 0,
+    "final_cost_advantage": {
+      "mean": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "components": 4
+    },
+    "anytime_advantage": {
+      "mean": -0.000677983529497262,
+      "interval": [
+        -0.004468678102239422,
+        0.002670042792055214
+      ],
+      "components": 4
+    },
+    "seed": 0,
+    "exclusions": 0
+  },
+  "strategy_mining": {
+    "patterns": 24,
+    "train_oracle_headroom": 1,
+    "comparisons": {
+      "mined_deterministic_vs_b2": {
+        "wins": 4,
+        "ties": 14,
+        "losses": 6
+      },
+      "mined_learned_vs_mined_deterministic": {
+        "wins": 0,
+        "ties": 20,
+        "losses": 4
+      }
+    },
+    "validation_used_for_discovery": false
+  },
+  "matched_architecture": {
+    "counts": {
+      "train": 231,
+      "validation": 12
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "optimizer_updates": [
+      [
+        87,
+        87
+      ],
+      [
+        87,
+        87
+      ],
+      [
+        87,
+        87
+      ]
+    ],
+    "arithmetic_ranking_advantage": {
+      "mean": -0.04690907560978774,
+      "interval": [
+        -0.1003681222597758,
+        -0.014384921226236557
+      ],
+      "components": 3
+    },
+    "interpretation": "old ns-s selects better known actions in this small cohort, despite worse probability CE; no equal-time search benefit established"
+  },
+  "inverse_control": {
+    "status": "not_run_eligibility_gate",
+    "eligible": {
+      "train": 21,
+      "validation": 0
+    },
+    "reasons": [
+      {
+        "split": "train",
+        "reason": "eligible",
+        "count": 21
+      },
+      {
+        "split": "train",
+        "reason": "no_verified_reverse_construction",
+        "count": 212
+      },
+      {
+        "split": "train",
+        "reason": "reverse_construction_domain_differs",
+        "count": 1
+      },
+      {
+        "split": "validation",
+        "reason": "no_verified_reverse_construction",
+        "count": 12
+      }
+    ],
+    "policy": "same eligible guarded seeds in both arms; no reverse-path or partition requirement weakened",
+    "comparative_training_run": false,
+    "single_flint_thread_recheck": {
+      "schema": "inverse-control-eligibility-recheck/1",
+      "identity": {
+        "schema": "matched-control-views/1",
+        "dataset_id": "a1ae06ba607dadf2bb47bb62dec4bbcd4ea42e7106667612d3c54d6340886e06",
+        "source": "bc9fdaecc5c742b90a5b74ce7689491757f86e047407e246493cab4529411c33",
+        "kernel": {
+          "version": "0.1.0",
+          "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+          "binary_sha256": "0b5ce134a8f6520fde229803ae2b23c9db07e312d0c291256a8764d6f8236c24"
+        },
+        "flint_threads": 1
+      },
+      "counts": [
+        {
+          "split": "train",
+          "reason": "eligible",
+          "count": 21
+        },
+        {
+          "split": "train",
+          "reason": "no_verified_reverse_construction",
+          "count": 212
+        },
+        {
+          "split": "train",
+          "reason": "reverse_construction_domain_differs",
+          "count": 1
+        },
+        {
+          "split": "validation",
+          "reason": "no_verified_reverse_construction",
+          "count": 12
+        }
+      ],
+      "eligible": {
+        "train": 21,
+        "validation": 0
+      },
+      "comparative_training_run": false
+    }
+  },
+  "integration": {
+    "build": {
+      "baseline": "04c1f1d",
+      "checks": {
+        "configure-on": {
+          "returncode": 0,
+          "log": "/tmp/wolf-priorities-configure-on.log",
+          "tail": [
+            "-- Found FLINT: /opt/homebrew/Cellar/flint/3.6.0/lib/libflint.dylib (found version \"3.6.0\")",
+            "-- Found Python: /Users/k0959535/Dropbox/Programming/2026 WolfSymb/.venv/bin/python (found suitable version \"3.14.6\", minimum required is \"3.10\") found components: Interpreter Development.Module",
+            "-- Configuring done (0.9s)",
+            "-- Generating done (0.0s)",
+            "-- Build files have been written to: /Users/k0959535/Dropbox/Programming/2026 WolfSymb/build-neural-priorities"
+          ]
+        },
+        "build-on": {
+          "returncode": 0,
+          "log": "/tmp/wolf-priorities-build-on.log",
+          "tail": [
+            "[ 98%] Linking CXX executable wolfsymb_neural_tests",
+            "[ 98%] Built target wolfsymb_neural_tests",
+            "[100%] Linking CXX shared module _core.cpython-314-darwin.so",
+            "ld: warning: ignoring duplicate libraries: 'libwolfsymb_core.a'",
+            "[100%] Built target _core"
+          ]
+        },
+        "native-tests": {
+          "returncode": 0,
+          "log": "/tmp/wolf-priorities-native-tests.log",
+          "tail": [
+            "Randomness seeded to: 1374877509",
+            "===============================================================================",
+            "All tests passed (172 assertions in 8 test cases)",
+            ""
+          ]
+        },
+        "configure-off": {
+          "returncode": 0,
+          "log": "/tmp/wolf-priorities-configure-off.log",
+          "tail": [
+            "-- Configuring done (0.1s)",
+            "-- Generating done (0.0s)",
+            "-- Build files have been written to: /Users/k0959535/Dropbox/Programming/2026 WolfSymb/build-neural-priorities"
+          ]
+        },
+        "build-off": {
+          "returncode": 0,
+          "log": "/tmp/wolf-priorities-build-off.log",
+          "tail": [
+            "[ 95%] Building CXX object CMakeFiles/_core.dir/bindings/module.cpp.o",
+            "[ 97%] Building CXX object CMakeFiles/_core.dir/bindings/algebra.cpp.o",
+            "[ 98%] Building CXX object CMakeFiles/_core.dir/bindings/polylog.cpp.o",
+            "[100%] Linking CXX shared module _core.cpython-314-darwin.so",
+            "[100%] Built target _core"
+          ]
+        },
+        "parent-on": {
+          "returncode": 0,
+          "log": "/tmp/wolf-priorities-validated-parent-on.log",
+          "tail": [
+            "........................................................s............... [ 79%]",
+            "........................................................................ [ 89%]",
+            "........................................................................ [ 99%]",
+            ".......                                                                  [100%]",
+            "726 passed, 1 skipped in 52.52s"
+          ]
+        },
+        "module-on": {
+          "returncode": 0,
+          "log": "/tmp/wolf-priorities-validated-module-on.log",
+          "tail": [
+            "........................................................................ [ 63%]",
+            "........................................................................ [ 79%]",
+            "........................................................................ [ 95%]",
+            "....................                                                     [100%]",
+            "452 passed in 10.60s"
+          ]
+        },
+        "parent-off": {
+          "returncode": 0,
+          "log": "/tmp/wolf-priorities-validated-parent-off.log",
+          "tail": [
+            "........................................................s............... [ 79%]",
+            "........................................................................ [ 89%]",
+            "........................................................................ [ 99%]",
+            ".......                                                                  [100%]",
+            "726 passed, 1 skipped in 51.34s"
+          ]
+        },
+        "module-off": {
+          "returncode": 0,
+          "log": "/tmp/wolf-priorities-validated-module-off.log",
+          "tail": [
+            "SKIPPED [1] wolf_neural_module/tests/test_search_diagnostics.py:42: native garden required",
+            "SKIPPED [1] wolf_neural_module/tests/test_search_diagnostics.py:62: native snapshots required",
+            "SKIPPED [1] wolf_neural_module/tests/test_search_seed_teacher.py:84: optional native teacher",
+            "SKIPPED [1] wolf_neural_module/tests/test_search_seeds.py:112: native search required",
+            "402 passed, 51 skipped in 7.16s"
+          ]
+        }
+      },
+      "packages": {
+        "on": {
+          "path": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/build-neural-priorities-packages/on/wolfsymb",
+          "binary_sha256": "0b5ce134a8f6520fde229803ae2b23c9db07e312d0c291256a8764d6f8236c24",
+          "observed_import": {
+            "package": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/build-neural-priorities-packages/on/wolfsymb/__init__.py",
+            "binary": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/build-neural-priorities-packages/on/wolfsymb/_core.cpython-314-darwin.so",
+            "sha256": "0b5ce134a8f6520fde229803ae2b23c9db07e312d0c291256a8764d6f8236c24",
+            "neural": true
+          }
+        },
+        "off": {
+          "path": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/build-neural-priorities-packages/off/wolfsymb",
+          "binary_sha256": "ebba84c6579871744fb8d70ec086bdfb7ef7779a763619ca769ea7ef909f64b3",
+          "observed_import": {
+            "package": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/build-neural-priorities-packages/off/wolfsymb/__init__.py",
+            "binary": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/build-neural-priorities-packages/off/wolfsymb/_core.cpython-314-darwin.so",
+            "sha256": "ebba84c6579871744fb8d70ec086bdfb7ef7779a763619ca769ea7ef909f64b3",
+            "neural": false
+          }
+        }
+      },
+      "supersedes": "initial parent/module runs with .venv editable finder were invalid as staged-binary evidence",
+      "import_provenance_asserted": true
+    },
+    "behavioral_open_contracts": [
+      "all_equal_occurrences",
+      "typed_quotient_wrappers",
+      "zero_time_means_zero_work",
+      "empty_proposer_means_empty_catalogue",
+      "domain_completeness_and_optimality_metadata"
+    ],
+    "searches_consolidated": false,
+    "current_parent_build_sanitized": false,
+    "sanitizer_note": "module C++ runtime unchanged; prior ASan/UBSan and TSan evidence retained in controller receipt"
+  },
+  "final_module_tests": {
+    "on": {
+      "sha256": "48cc7b989533fb8fdf65c4ce425bbd8c2af94cb758cf6c24cb045c81aeb996c1",
+      "tail": [
+        ".....................                                                    [100%]",
+        "453 passed in 10.60s"
+      ]
+    },
+    "off": {
+      "sha256": "cbe6db03ba309fb6f300e3bb24e879d5593518aba9f1c82dd255d1096735d4c0",
+      "tail": [
+        "SKIPPED [1] wolf_neural_module/tests/test_search_seed_teacher.py:84: optional native teacher",
+        "SKIPPED [1] wolf_neural_module/tests/test_search_seeds.py:112: native search required",
+        "402 passed, 51 skipped in 6.89s"
+      ]
+    }
+  },
+  "prior_parent_evidence_correction": "older .venv parent tests were intercepted by its editable finder; not valid isolated ON/OFF evidence. New imports assert package path, binary hash and feature flag.",
+  "frozen_test_expression_shards_opened": false,
+  "production_promoted": false,
+  "neural_benefit_claimed": false,
+  "open_gates": [
+    "verified reverse constructions for held inverse-control seeds",
+    "positive equal-time search benefit on broader validation and frozen ablations",
+    "parent adapter preserving occurrence, typed action, budget, empty-catalogue and domain/status semantics",
+    "cross-registry ancestry review and original Phase C scale/admission gates"
+  ]
+}

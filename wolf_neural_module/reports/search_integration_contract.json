@@ -1,0 +1,58 @@
+{
+  "schema": "search-integration-contract/1",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "0b5ce134a8f6520fde229803ae2b23c9db07e312d0c291256a8764d6f8236c24"
+  },
+  "checks": [
+    {
+      "name": "all_equal_occurrences",
+      "contract_matches": false,
+      "parent_after": "(w + x + 1) * (z + (x^2 - 1) / (x - 1))",
+      "module_after": "(w + x + 1) * (x + z + 1)",
+      "parent_leaf_count": 18,
+      "module_leaf_count": 9
+    },
+    {
+      "name": "typed_quotient_wrappers",
+      "contract_matches": false,
+      "parent_rejected": [
+        "num",
+        "den"
+      ],
+      "module_num_factor_result": "x + 1"
+    },
+    {
+      "name": "zero_time_means_zero_work",
+      "contract_matches": false,
+      "parent_states": 1,
+      "module_states": 0
+    },
+    {
+      "name": "empty_proposer_means_empty_catalogue",
+      "contract_matches": false,
+      "parent_trace_steps": 1,
+      "parent_leaf_count": 5
+    },
+    {
+      "name": "domain_completeness_and_optimality_metadata",
+      "contract_matches": false,
+      "missing_parent_fields": [
+        "conditions",
+        "optimality",
+        "search_complete"
+      ]
+    }
+  ],
+  "open_contracts": [
+    "all_equal_occurrences",
+    "typed_quotient_wrappers",
+    "zero_time_means_zero_work",
+    "empty_proposer_means_empty_catalogue",
+    "domain_completeness_and_optimality_metadata"
+  ],
+  "searches_consolidated": false,
+  "production_promoted": false,
+  "scope": "behavioral probes only; parent interfaces and mathematical semantics unchanged"
+}
