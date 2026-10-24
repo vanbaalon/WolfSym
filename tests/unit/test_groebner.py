@@ -161,3 +161,21 @@ def test_one_parameter_interpolation_matches_generic():
         finally:
             _core.set_groebner_engine("auto")
         assert [str(p) for p in A] == [str(p) for p in B]
+
+
+def test_two_parameter_interpolation_matches_generic():
+    from tests.benchmarks.groebner_bench import katsura
+    a, b = ws.symbols("a b")
+    xs, eqs = katsura(3)
+    gens = list(ws.symbols(" ".join(xs)))
+    env = dict(zip(xs, gens))
+    polys = [ws.parse(e, symbols=env) for e in eqs]
+    polys[-1] = polys[-1] + a * gens[1]
+    polys[0] = polys[0] + b * gens[0] ** 2
+    A = ws.quotient_ring(gens, polys, order="degrevlex").basis
+    _core.set_groebner_engine("buchberger")
+    try:
+        B = ws.quotient_ring(gens, polys, order="degrevlex").basis
+    finally:
+        _core.set_groebner_engine("auto")
+    assert [str(p) for p in A] == [str(p) for p in B]

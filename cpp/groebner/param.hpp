@@ -12,6 +12,7 @@
 #include <optional>
 #include <vector>
 
+#include "expr/expr.hpp"
 #include "groebner/f4.hpp"
 
 namespace wolfsymb::gb {
@@ -31,5 +32,13 @@ using PPoly = std::vector<PTerm>;
 // coefficients rational. nullopt when the method gives up (degrees beyond the point
 // budget); the caller then uses the generic engine.
 std::optional<std::vector<PPoly>> groebner_one_parameter(const std::vector<QPoly>& input, int nvars, OrderSpec order);
+
+// Several parameters t_0..t_{k-1} (input exponents: nvars generators, then k parameters), by
+// recursion: reconstruction in t_0 with the others fixed, then each coefficient of the
+// numerator and of the monic denominator as a rational function of t_1, and so on. The
+// elements come back as expressions in gens and params (monic in the generators, rational
+// coefficients in the parameters). nullopt when the method gives up.
+std::optional<std::vector<Expr>> groebner_parameters(const std::vector<QPoly>& input, int nvars, int nparams, OrderSpec order,
+                                                     const std::vector<Expr>& gens, const std::vector<Expr>& params);
 
 }  // namespace wolfsymb::gb

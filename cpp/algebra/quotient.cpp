@@ -325,7 +325,8 @@ std::optional<std::vector<MP>> groebner_f4(Work& w, const std::vector<MP>& input
     // parameter). Otherwise the block-order basis can be far larger than the basis over
     // Q(parameters), so other parameter cases use F4 only when asked for (engine "f4").
     const bool one_param = nx == ng + 1 && g_engine == "auto";
-    if (nx > ng && g_engine != "f4" && !one_param) return std::nullopt;
+    const bool few_params = nx > ng + 1 && nx <= ng + 3 && g_engine == "auto";
+    if (nx > ng && g_engine != "f4" && !one_param && !few_params) return std::nullopt;
     std::vector<gb::QPoly> in;
     std::vector<slong> e(nv);
     fmpq_t q, zero;
@@ -352,6 +353,23 @@ std::optional<std::vector<MP>> groebner_f4(Work& w, const std::vector<MP>& input
     fmpq_clear(zero);
     gb::Order o = w.order() == MonomialOrder::Lex ? gb::Order::Lex
                   : w.order() == MonomialOrder::DegLex ? gb::Order::DegLex : gb::Order::DegRevLex;
+    if (few_params) {
+        bool real = true;
+        for (auto& f : in)
+            for (auto& t : f) real = real && t.coeff.is_real();
+        if (!real) return std::nullopt;
+        std::vector<Expr> gens(s.gens().begin(), s.gens().begin() + ng), params(s.gens().begin() + ng, s.gens().begin() + nx);
+        std::optional<std::vector<Expr>> P;
+        try {
+            P = gb::groebner_parameters(in, ng, nx - ng, gb::OrderSpec(o), gens, params);
+        } catch (const ExpansionBudgetExceeded&) {
+            return std::nullopt;
+        }
+        if (!P) return std::nullopt;
+        std::vector<MP> B;
+        for (const Expr& e : *P) B.push_back(w.rf(e).n);  // the numerator: polynomial in generators and parameters
+        return B;
+    }
     if (one_param) {
         bool real = true;
         for (auto& f : in)

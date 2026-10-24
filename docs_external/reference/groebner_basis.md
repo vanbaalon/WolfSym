@@ -15,7 +15,7 @@
 
 - Mathematica: `GroebnerBasis[polys, gens, MonomialOrder -> DegreeReverseLexicographic]`.
 - Coefficients in Q(i) use F4: multi-modular over Q, with the trace of the first prime replayed for the others. Every element has leading coefficient 1.
-- Other symbols are parameters and the basis is computed over Q(i)(parameters); every element is then primitive over Q[parameters]. One real parameter uses evaluation and interpolation (F4 replays at many values of the parameter, rational reconstruction in it; katsura-5 with a parameter: 0.27 s against 22 s for Buchberger); several parameters use the generic Buchberger engine.
+- Other symbols are parameters and the basis is computed over Q(i)(parameters); every element is then primitive over Q[parameters]. One real parameter uses evaluation and interpolation (F4 replays at many values of the parameter, rational reconstruction in it; katsura-5 with a parameter: 0.27 s against 22 s for Buchberger); two or three parameters reconstruct recursively, one parameter after the other (katsura-4 with two: 3.3 s against 21 s); more use the generic Buchberger engine.
 - The result over Q is accepted when a further prime reproduces the reconstruction (probabilistic, as msolve and Singular's `modStd`).
 - `quotient_ring` uses the same engine; its `basis` is this basis.
 
@@ -112,8 +112,10 @@ len(groebner_basis([x+y+z+t+b, x*y+y*z+z*t+t*b+b*x, x*y*z+y*z*t+z*t*b+t*b*x+b*x*
   replayed at many values and primes; univariate rational reconstruction per coefficient (FireFly/FiniteFlow style:
   J. Klappert and F. Lange, *Reconstructing rational functions with FireFly*, Comput. Phys. Commun. 247 (2020);
   T. Peraro, *FiniteFlow*, JHEP 07 (2019) 031), then CRT and rational reconstruction over Q and an independent check.
-  Several parameters use the generic Buchberger engine over Q(i)(parameters) (`engine="f4"` runs F4 on the block
-  order generators ≫ parameters, which can be much larger).
+  Two or three parameters: the same, recursively (the coefficients of the numerator and of the monic denominator in
+  the first parameter reconstructed as rational functions of the next). More parameters use the generic Buchberger
+  engine over Q(i)(parameters) (`engine="f4"` runs F4 on the block order generators ≫ parameters, which can be
+  much larger).
 - " + FLINT + " for the arithmetic modulo p, the primes and the rational reconstruction.
 
 ## Related functions
