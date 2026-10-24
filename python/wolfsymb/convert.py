@@ -1,0 +1,618 @@
+"""Mathematica programs (InputForm text, e.g. the input cells of a notebook) to WolfSymb scripts.
+
+    wolfsymb convert notebook-inputs.m > script.ws
+
+The input is read by wolfsymb.mathematica (nothing is evaluated) and every statement is mapped to
+FacetIR Surface syntax for the .ws interpreter: assignments and pattern definitions
+(f[x_] := ... becomes f(x) := ..., memoised definitions f[n_] := f[n] = ... become plain ones since
+script functions are memoised), Module/Block/With as block(local(...), ...), Table/Sum/Product/Do
+as binder forms, Part with 1-based part(...), pure functions as lambdas, decimals as exact
+fractions, Greek letters spelled out. Graphics are dropped (as comments); functions without a
+WolfSymb counterpart are kept by name, so running the script reports them.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+import unicodedata
+from fractions import Fraction
+
+from . import _core
+from .mathematica import parse_program
+
+__all__ = ["convert_text", "convert_tree", "main"]
+
+
+def S(name):
+    return {"atom": "sym", "value": name}
+
+
+def C(head, *args, attrs=None):
+    t = {"head": head, "args": list(args)}
+    if attrs:
+        t["attrs"] = attrs
+    return t
+
+
+def I_(v):
+    return {"atom": "int", "value": str(v)}
+
+
+class Untranslatable(Exception):
+    pass
+
+
+# Mathematica head -> script head (same arguments)
+_SAME = {
+    "Plus": "+", "Times": "*", "Power": "^", "Divide": "/", "List": "list", "Equal": "=", "Unequal": "!=",
+    "Less": "<", "Greater": ">", "LessEqual": "<=", "GreaterEqual": ">=", "And": "&&", "Or": "||",
+    "Rule": "->", "RuleDelayed": "->", "ReplaceAll": "/.", "ReplaceRepeated": "/.", "SameQ": "=",
+    "Simplify": "simplify", "FullSimplify": "simplify", "Expand": "expand", "ExpandAll": "expand",
+    "Factor": "factor", "Together": "together", "Apart": "apart", "Cancel": "cancel", "Collect": "collect",
+    "Coefficient": "coefficient", "CoefficientList": "coefficientList", "PowerExpand": "powerExpand",
+    "Numerator": "numerator", "Denominator": "denominator", "Variables": "variables",
+    "TrigReduce": "trigReduce", "TrigExpand": "trigExpand", "TrigToExp": "trigToExp", "ExpToTrig": "expToTrig",
+    "Normal": "normal", "Solve": "solve", "Length": "length", "First": "first", "Last": "last",
+    "Rest": "rest", "Most": "most", "Join": "join", "Flatten": "flatten", "Transpose": "transpose",
+    "Total": "total", "Range": "range", "Reverse": "reverse", "Sort": "sort", "Select": "select",
+    "Append": "append", "Prepend": "prepend", "Take": "take", "Drop": "drop", "Map": "map",
+    "Inverse": "inverse", "Det": "det", "IdentityMatrix": "identity", "DiagonalMatrix": "diagonalMatrix",
+    "Dot": "dot", "Tr": "trace", "KroneckerDelta": "delta", "Signature": "signature", "Binomial": "binomial",
+    "Factorial": "factorial", "Gamma": "gamma", "Zeta": "zeta", "PolyGamma": "polygamma",
+    "Pochhammer": "pochhammer", "Sqrt": "sqrt", "Exp": "exp", "Log": "log", "Sin": "sin", "Cos": "cos",
+    "Tan": "tan", "Sinh": "sinh", "Cosh": "cosh", "Tanh": "tanh", "ArcSin": "asin", "ArcCos": "acos",
+    "ArcTan": "atan", "Abs": "abs", "Re": "re", "Im": "im", "Conjugate": "conjugate", "Max": "max",
+    "Min": "min", "Mod": "mod", "EvenQ": "evenQ", "OddQ": "oddQ", "N": "N", "Print": "show",
+    "Chop": "chop", "Rationalize": "rationalize", "Count": "count", "MemberQ": "memberQ",
+    "FreeQ": "freeQ", "DeleteDuplicates": "deleteDuplicates", "Union": "union", "Complement": "complement",
+    "Intersection": "intersection", "Subsets": "subsets", "Permutations": "permutations", "Tuples": "tuples",
+    "Position": "position", "Dimensions": "dimensions", "Det": "det", "Eigenvalues": "eigenvalues",
+    "MatrixRank": "matrixRank", "NullSpace": "nullSpace", "Sign": "sign", "Floor": "floor",
+    "Ceiling": "ceiling", "Round": "round", "Quotient": "quotient", "GCD": "gcd", "LCM": "lcm",
+    "StringJoin": "stringJoin", "ToString": "toString", "Not": "not", "Outer": "outer",
+    "ConstantArray": "constantArray", "Array": "array", "Fold": "fold", "Nest": "nest",
+    "NestList": "nestList", "Accumulate": "accumulate", "Differences": "differences", "Riffle": "riffle",
+    "Partition": "partition", "Last": "last", "Thread": "thread", "Exponent": "exponent",
+    "SeriesCoefficient": "seriesCoefficient", "Residue": "residue", "Limit": "limit", "Product": "product",
+}
+# wrappers that are the identity for a script (display, timing, messages)
+_IDENTITY = {"MatrixForm", "TableForm", "Short", "Shallow", "Quiet", "Timing", "AbsoluteTiming", "Monitor",
+             "Echo", "EchoFunction", "Evaluate", "Hold", "HoldForm", "Unevaluated", "TraditionalForm",
+             "StandardForm", "InputForm", "FullForm", "Grid", "Column", "Row", "Style", "Framed", "Panel",
+             "Labeled", "Tooltip", "Defer", "Activate", "Inactivate"}
+# statements a script does not need (session management)
+_SKIP = {"Clear", "ClearAll", "Remove", "Needs", "Get", "SetDirectory", "Off", "On", "SetAttributes",
+         "Protect", "Unprotect", "SetOptions", "ParallelNeeds", "LaunchKernels", "DistributeDefinitions",
+         "SetSystemOptions", "Begin", "End", "BeginPackage", "EndPackage", "Attributes", "Options",
+         "Notebook", "NotebookDirectory", "SaveDefinitions", "Save", "DumpSave", "Export", "Import",
+         "PrintTemporary", "FileNameJoin", "CloseKernels", "Information", "Definition"}
+_GRAPHICS = {"Plot", "ListPlot", "ListLinePlot", "LogPlot", "LogLogPlot", "LogLinearPlot", "ListLogPlot",
+             "ListLogLogPlot", "ParametricPlot", "ContourPlot", "DensityPlot", "Plot3D", "Show", "Graphics",
+             "Graphics3D", "Legended", "ListPointPlot3D", "RegionPlot", "StreamPlot", "VectorPlot",
+             "Histogram", "BarChart", "PieChart", "Manipulate", "Animate", "ArrayPlot", "MatrixPlot",
+             "GraphPlot", "Graph", "Export", "ListDensityPlot", "ListContourPlot", "SmoothHistogram"}
+_CONSTANTS = {"Pi": S("pi"), "I": S("I"), "Infinity": S("inf"), "True": S("true"), "False": S("false"),
+              "EulerGamma": S("EulerGamma"), "E": C("exp", I_(1)), "Degree": C("/", S("pi"), I_(180))}
+
+_GREEK = {}
+for _ch in "αβγδεζηθικλμνξοπρστυφχψωϵϑϕϖϱςΓΔΘΛΞΠΣΥΦΨΩ":
+    _n = unicodedata.name(_ch, "").lower()
+    _w = _n.replace("greek small letter ", "").replace("greek capital letter ", "").replace("greek ", "")
+    _w = _w.replace(" symbol", "").replace("final ", "").replace(" ", "")
+    _GREEK[_ch] = _w.capitalize() if "capital" in _n else _w
+
+
+def ident(name: str) -> str:
+    """A Mathematica symbol name as a WolfSymb identifier ([A-Za-z][A-Za-z0-9]*)."""
+    out = []
+    for ch in name:
+        if ch.isascii() and (ch.isalnum()):
+            out.append(ch)
+        elif ch in _GREEK:
+            out.append(_GREEK[ch])
+        elif ch == "$":
+            out.append("D")
+        else:
+            nm = unicodedata.name(ch, "")
+            out.append("".join(w.capitalize() for w in re.findall(r"[A-Za-z]+", nm))[:12] or "X")
+    s = "".join(out) or "x"
+    if not s[0].isalpha():
+        s = "v" + s
+    if s in ("I", "pi", "inf", "EulerGamma"):
+        s = s + "X"
+    return s
+
+
+def _real(text: str):
+    """A decimal literal as an exact fraction (the script language is exact)."""
+    f = Fraction(text.replace("e", "E")) if "e" not in text else Fraction(float(text)).limit_denominator(10 ** 15)
+    if f.denominator == 1:
+        return I_(f.numerator)
+    return {"atom": "rat", "value": f"{f.numerator}/{f.denominator}"}
+
+
+# ---------------------------------------------------------------- expressions
+
+def conv(t, ctx=None):
+    """A Mathematica tree as a script tree."""
+    if "atom" in t:
+        kind, v = t["atom"], t["value"]
+        if kind == "sym":
+            if v in _CONSTANTS:
+                return _CONSTANTS[v]
+            if v == "Null":
+                return C("void")
+            return S(ident(v))
+        if kind == "real":
+            return _real(v)
+        return dict(t)
+    head, args = t["head"], t["args"]
+    if head == "Apply":
+        return conv_apply(args[0], args[1:])
+    if head in _IDENTITY:
+        return conv(args[0]) if args else C("void")
+    if head == "Plus":
+        return plus(args)
+    if head == "Power" and args[0] == S("E"):
+        return C("exp", conv(args[1]))
+    if head in _SAME:
+        return C(_SAME[head], *[conv(a) for a in args])
+    fn = _SPECIAL.get(head)
+    if fn is not None:
+        return fn(args)
+    if head in _GRAPHICS:
+        raise Untranslatable(f"graphics: {head}")
+    return C(ident(head), *[conv(a) for a in args])
+
+
+def _negative(a):
+    """The magnitude of a negative term (a negative literal or -1 * x), else None."""
+    if a.get("atom") in ("int", "real", "rat") and a["value"].startswith("-"):
+        return {**a, "value": a["value"][1:]}
+    if a.get("head") == "Times" and a["args"] and a["args"][0].get("atom") in ("int", "real", "rat") \
+            and a["args"][0]["value"].startswith("-"):
+        c = {**a["args"][0], "value": a["args"][0]["value"][1:]}
+        rest = a["args"][1:]
+        if c["value"] == "1":
+            return rest[0] if len(rest) == 1 else {"head": "Times", "args": rest}
+        return {"head": "Times", "args": [c] + rest}
+    return None
+
+
+def plus(args):
+    """Plus with negative terms written as subtractions: a + b - c."""
+    out = None
+    for a in args:
+        neg = _negative(a)
+        if out is None:
+            out = conv(a)
+        elif neg is not None:
+            out = C("-", out, conv(neg))
+        else:
+            out = C("+", out, conv(a))
+    return out
+
+
+def conv_apply(h, args):
+    """f[a][b] and derivatives: Derivative[n][f][x] -> diff(f(x), x, n)."""
+    if h.get("head") == "Apply" and h["args"][0].get("head") == "Derivative":
+        orders = [int(o["value"]) for o in h["args"][0]["args"]]
+        f = h["args"][1]
+        if f.get("atom") == "sym" and len(args) == len(orders):
+            call = C(ident(f["value"]), *[conv(a) for a in args])
+            plan = []
+            for a, k in zip(args, orders):
+                if k:
+                    if a.get("atom") != "sym":
+                        raise Untranslatable("a derivative at a point: write it with /.")
+                    plan += [conv(a)] * k
+            return C("diff", call, *plan) if plan else call
+    if h.get("head") == "Subscript":
+        return C(subscript_name(h), *[conv(a) for a in args])
+    if h.get("head") == "Function":
+        return C("apply", conv(h), *[conv(a) for a in args])
+    if "head" in h and h["head"] not in ("Apply", "Part", "Derivative") and h["head"] not in _SPECIAL:
+        # a curried family f[a][b] is written f(a, b) everywhere (definitions and uses)
+        inner = conv(h)
+        if inner.get("head") and inner["head"] not in _SAME.values():
+            return C(inner["head"], *inner["args"], *[conv(a) for a in args])
+    if h.get("head") == "Apply":
+        inner = conv_apply(h["args"][0], h["args"][1:])
+        if "head" in inner:
+            return C(inner["head"], *inner["args"], *[conv(a) for a in args])
+    raise Untranslatable("a compound head f[a][b]")
+
+
+def subscript_name(t):
+    parts = [t["args"][0]] + t["args"][1:]
+    out = []
+    for p in parts:
+        if p.get("atom") in ("sym", "int"):
+            out.append(ident(p["value"].lstrip("-")) if p["atom"] == "sym" else p["value"].replace("-", "m"))
+        else:
+            raise Untranslatable("a subscript that is not a name or a number")
+    return "".join(out)
+
+
+def iterator(spec, default_var="rep"):
+    """Mathematica iterator {i, a, b}, {i, n}, {i, list}, {n} -> (name, domain tree)."""
+    if spec.get("head") != "List":
+        raise Untranslatable("an iterator must be a list {i, a, b}")
+    a = spec["args"]
+    if len(a) == 1:
+        return default_var, C("range", I_(1), conv(a[0]))
+    var = a[0]
+    if var.get("atom") != "sym":
+        raise Untranslatable("an iterator variable must be a name")
+    name = ident(var["value"])
+    if len(a) == 2:
+        if a[1].get("head") == "List":
+            return name, conv(a[1])
+        return name, C("range", I_(1), conv(a[1]))
+    if len(a) == 3:
+        return name, C("range", conv(a[1]), conv(a[2]))
+    raise Untranslatable("iterators with a step")
+
+
+def binder_form(head, body, specs):
+    """table/sum/product/do over several iterators: the first iterator is outermost."""
+    out = conv(body)
+    for k, spec in enumerate(reversed(specs)):
+        name, dom = iterator(spec, f"rep{len(specs) - k}")
+        out = C(head, C("binder", S(name), dom), out)
+    return out
+
+
+def lhs_function(lhs):
+    """The script form of a definition's left side: f[x_, y_] -> f(x, y); literals stay."""
+    if lhs.get("atom") == "sym":
+        return S(ident(lhs["value"]))
+    if lhs.get("head") == "Subscript":
+        return S(subscript_name(lhs))
+    if lhs.get("head") == "Apply" and lhs["args"][0].get("head") == "Subscript":
+        return C(subscript_name(lhs["args"][0]), *[pattern_arg(a) for a in lhs["args"][1:]])
+    if lhs.get("head") == "Apply" and "head" in lhs["args"][0] and lhs["args"][0]["head"] not in ("Apply", "Derivative"):
+        inner = lhs_function(lhs["args"][0])
+        return C(inner["head"], *inner["args"], *[pattern_arg(a) for a in lhs["args"][1:]])
+    if "head" in lhs and lhs["head"] not in ("Apply", "Part"):
+        return C(ident(lhs["head"]), *[pattern_arg(a) for a in lhs["args"]])
+    if lhs.get("head") == "Part":
+        raise Untranslatable("assignment to a part m[[i]] = ...")
+    raise Untranslatable("this left side of an assignment")
+
+
+def pattern_arg(a):
+    if a.get("head") == "Pattern":
+        return S(ident(a["args"][0]["value"]))
+    if a.get("head") == "Optional":
+        raise Untranslatable("optional arguments x_ : default")
+    if a.get("head") == "Condition":
+        return pattern_arg(a["args"][0])
+    if a.get("head") in ("Blank", "BlankSequence", "BlankNullSequence"):
+        raise Untranslatable("an unnamed pattern _")
+    if a.get("head") == "PatternTest":
+        return pattern_arg(a["args"][0])
+    return conv(a)
+
+
+def assignment(args):
+    lhs, rhs = args
+    # f[n_] := f[n] = rhs (memoisation): script functions memoise by themselves
+    if rhs.get("head") == "Set" and rhs["args"][0] == _strip_patterns(lhs):
+        rhs = rhs["args"][1]
+    target = lhs_function(lhs)
+    if "head" in target and not _has_pattern(lhs) and target["args"]:
+        # f[a] = v with evaluated (non-pattern) arguments: a value for those arguments
+        return C("setCase", target, conv(rhs))
+    return C(":=", target, conv(rhs))
+
+
+def _has_pattern(t):
+    if not isinstance(t, dict) or "head" not in t:
+        return False
+    if t["head"] in ("Pattern", "Blank", "BlankSequence", "BlankNullSequence", "Optional"):
+        return True
+    return any(_has_pattern(a) for a in t["args"])
+
+
+def _strip_patterns(t):
+    if not isinstance(t, dict) or "head" not in t:
+        return t
+    if t["head"] == "Pattern":
+        return t["args"][0]
+    return {**t, "args": [_strip_patterns(a) for a in t["args"]]}
+
+
+def compound(args):
+    return C("block", *[conv(a) for a in args if a != S("Null")])
+
+
+def scoping(args):
+    """Module/Block/With[{a, b = v}, body] -> block(local(a, b := v), body)."""
+    decls, body = args[0], args[1]
+    locals_ = []
+    for d in decls.get("args", []):
+        if d.get("atom") == "sym":
+            locals_.append(S(ident(d["value"])))
+        elif d.get("head") in ("Set", "SetDelayed"):
+            locals_.append(C(":=", S(ident(d["args"][0]["value"])), conv(d["args"][1])))
+        else:
+            raise Untranslatable("a local declaration")
+    stmts = body["args"] if body.get("head") == "CompoundExpression" else [body]
+    return C("block", C("local", *locals_), *[conv(a) for a in stmts if a != S("Null")])
+
+
+def function(args):
+    if len(args) == 1:
+        body = args[0]
+        n = _max_slot(body)
+        params = [f"s{k}" for k in range(1, max(n, 1) + 1)]
+        return C("lam", *[C("binder", S(p), S("_")) for p in params], conv(_replace_slots(body)))
+    params, body = args[0], args[1]
+    names = [params] if params.get("atom") == "sym" else params.get("args", [])
+    return C("lam", *[C("binder", S(ident(p["value"])), S("_")) for p in names], conv(body))
+
+
+def _max_slot(t):
+    if not isinstance(t, dict) or "head" not in t:
+        return 0
+    if t["head"] == "Slot":
+        return int(t["args"][0]["value"])
+    if t["head"] == "Function":
+        return 0
+    return max([_max_slot(a) for a in t["args"]] + [0])
+
+
+def _replace_slots(t):
+    if not isinstance(t, dict) or "head" not in t:
+        return t
+    if t["head"] == "Slot":
+        return S(f"s{t['args'][0]['value']}")
+    if t["head"] == "Function":
+        return t
+    return {**t, "args": [_replace_slots(a) for a in t["args"]]}
+
+
+def series(args):
+    f, spec = args
+    x, a, n = spec["args"]
+    return C("series", C("binder", conv(x), C("approach", conv(a))), conv(f),
+             attrs={"need": C("order", conv(n))})
+
+
+def d(args):
+    f, rest = args[0], args[1:]
+    out = [conv(f)]
+    for v in rest:
+        if v.get("head") == "List" and len(v["args"]) == 2:
+            n = v["args"][1]
+            if n.get("atom") == "int":
+                out += [conv(v["args"][0])] * int(n["value"])
+            else:
+                out += [conv(v["args"][0]), conv(n)]
+        else:
+            out.append(conv(v))
+    return C("diff", *out)
+
+
+def integrate(args):
+    f, spec = args[0], args[1]
+    if spec.get("head") == "List":
+        x, a, b = spec["args"]
+        return C("integrate", C("binder", conv(x), C("range", conv(a), conv(b))), conv(f))
+    return C("integrate", conv(f), conv(spec))
+
+
+def limit(args):
+    f, rule = args[0], args[1]
+    return C("lim", C("binder", conv(rule["args"][0]), C("approach", conv(rule["args"][1]))), conv(f))
+
+
+def if_(args):
+    return C("if", *[conv(a) for a in args])
+
+
+def which(args):
+    if not args:
+        return C("void")
+    cond, val = args[0], args[1]
+    if cond == S("True"):
+        return conv(val)
+    return C("if", conv(cond), conv(val), which(args[2:]))
+
+
+def for_(args):
+    init, test, step, body = (list(args) + [S("Null")] * 4)[:4]
+    return C("block", conv(init), C("while", conv(test), C("block", conv(body), conv(step))))
+
+
+def increment(op):
+    def f(args):
+        x = conv(args[0])
+        delta = conv(args[1]) if len(args) > 1 else I_(1)
+        return C(":=", x, C(op, x, delta))
+    return f
+
+
+def apply_(args):
+    f, lst = args
+    return C("applyList", conv(f), conv(lst))
+
+
+def part(args):
+    return C("part", *[conv(a) for a in args])
+
+
+def silent(args):
+    inner = conv(args[0])
+    if inner.get("head") in (":=", "void", "block", "do", "while", "setCase"):
+        return inner
+    return C("void", inner)
+
+
+def subscript(args):
+    return S(subscript_name(C("Subscript", *args)))
+
+
+def complex_(args):
+    re_, im = (conv(a) for a in args)
+    return C("+", re_, C("*", im, S("I")))
+
+
+def dsolve(args):
+    eq, f = args[0], args[1]
+    return C("dsolve", conv(eq), conv(f))
+
+
+def out_(args):
+    return S("previousResult")
+
+
+def condition(args):
+    return C("cond", conv(args[0]), conv(args[1]))
+
+
+def _meta(name, kind):
+    return {"head": "meta", "args": [S(name)], "attrs": {"kind": S(kind)}}
+
+
+def pattern(args):
+    """x_ -> ?x, x__ -> ?x..., x___ -> ?x...?, x_h -> cond(?x, headQ(x, "h"))."""
+    name, blank = ident(args[0]["value"]), args[1]
+    kind = {"Blank": "one", "BlankSequence": "seq", "BlankNullSequence": "seq?"}.get(blank.get("head"))
+    if kind is None:
+        raise Untranslatable("a pattern that is not a blank")
+    m = _meta(name, kind)
+    if blank["args"]:
+        return C("cond", m, C("headQ", S(name), {"atom": "str", "value": blank["args"][0]["value"]}))
+    return m
+
+
+def blank(args):
+    if args:
+        return C("cond", _meta("anon", "one"), C("headQ", S("anon"), {"atom": "str", "value": args[0]["value"]}))
+    return _meta("_", "one")
+
+
+def message(args):
+    raise Untranslatable("a message definition")
+
+
+_SPECIAL = {
+    "Set": assignment, "SetDelayed": assignment, "CompoundExpression": compound,
+    "Module": scoping, "Block": scoping, "With": scoping, "Function": function,
+    "Table": lambda a: binder_form("table", a[0], a[1:]), "Sum": lambda a: binder_form("sum", a[0], a[1:]),
+    "Product": lambda a: binder_form("product", a[0], a[1:]), "Do": lambda a: binder_form("do", a[0], a[1:]),
+    "Series": series, "D": d, "Integrate": integrate, "Limit": limit, "If": if_, "Which": which,
+    "While": lambda a: C("while", *[conv(x) for x in a]), "For": for_,
+    "AddTo": increment("+"), "SubtractFrom": increment("-"), "TimesBy": increment("*"),
+    "Increment": increment("+"), "PreIncrement": increment("+"), "Decrement": increment("-"),
+    "PreDecrement": increment("-"), "Apply": apply_, "Part": part, "Silent": silent, "Subscript": subscript,
+    "Complex": complex_, "DSolve": dsolve, "Out": out_, "Condition": condition, "MessageName": message,
+    "Pattern": pattern, "Blank": blank,
+    "Return": lambda a: conv(a[0]) if a else C("void"),
+}
+
+
+# ---------------------------------------------------------------- programs
+
+def convert_tree(t) -> str:
+    """One statement as script text (raises Untranslatable)."""
+    if "head" in t and t["head"] in _SKIP:
+        return ""
+    if t.get("head") == "Silent" and "head" in t["args"][0] and t["args"][0]["head"] in _SKIP:
+        return ""
+    inner = t["args"][0] if t.get("head") == "Silent" else t
+    if "head" in inner and inner["head"] in _GRAPHICS:
+        raise Untranslatable(f"graphics: {inner['head']}")
+    tree = conv(t)
+    if tree.get("head") == "void" and not tree["args"]:
+        return ""
+    return _core.facet_convert(json.dumps(tree), "object", "surface")
+
+
+def convert_text(text: str, source: str = "") -> str:
+    """InputForm program text (cells separated by blank lines; '(* ... *)' text cells become
+    narration) as a script."""
+    lines = [f"# Converted from {source} by wolfsymb.convert (Mathematica InputForm -> .ws)." if source else
+             "# Converted by wolfsymb.convert (Mathematica InputForm -> .ws)."]
+    for cell in re.split(r"\n\s*\n", text):
+        cell = cell.strip()
+        if not cell or cell == "Null":
+            continue
+        m = re.fullmatch(r"\(\*\s*(Title|Subtitle|Chapter|Section|Subsection|Subsubsection|Text):\s*(.*?)\s*\*\)", cell, re.S)
+        if m:
+            words = " ".join(m.group(2).split()).replace('"', "'")
+            prefix = "== " if m.group(1) in ("Title", "Chapter", "Section") else ""
+            lines.append(f'"{prefix}{words}"')
+            continue
+        try:
+            stmts = parse_program(cell)
+        except Exception as ex:
+            lines.append(f"# not converted (syntax): {_one_line(cell)}  [{ex}]")
+            continue
+        for st in [x for t in stmts for x in _split_statements(t)]:
+            try:
+                out = convert_tree(st)
+            except Untranslatable as ex:
+                lines.append(f"# not converted ({ex}): {_one_line(_show(st))}")
+                continue
+            except Exception as ex:  # noqa: BLE001 - recorded in the output
+                lines.append(f"# not converted ({type(ex).__name__}: {ex}): {_one_line(_show(st))}")
+                continue
+            if out:
+                lines.append(out)
+    return "\n".join(lines) + "\n"
+
+
+_STATEMENT_HEADS = {"Set", "SetDelayed", "CompoundExpression", "Silent", "Clear", "ClearAll", "Print",
+                    "Do", "For", "While", "Needs", "Get", "SetAttributes", "SetDirectory"}
+
+
+def _split_statements(t):
+    """Undo an extraction artefact: a multi-line input cell read as one expression becomes a product
+    of its lines, e.g. Times[CompoundExpression[x = 1, Null], CompoundExpression[y = 2, Null]].
+    Such a product (some factor is a statement) is split back into statements."""
+    if t.get("head") == "Silent":
+        inner = _split_statements(t["args"][0])
+        return inner if len(inner) > 1 else [t]
+    if t.get("head") == "Times" and any(a.get("head") in _STATEMENT_HEADS for a in t["args"]):
+        out = []
+        for a in t["args"]:
+            out.extend(_split_statements(a))
+        return out
+    if t.get("head") == "CompoundExpression":
+        args = t["args"]
+        out = []
+        for k, a in enumerate(args):
+            if a == S("Null"):
+                continue
+            silent = k + 1 < len(args)
+            for x in _split_statements(a):
+                out.append({"head": "Silent", "args": [x]} if silent and x.get("head") != "Silent" else x)
+        return out
+    return [t]
+
+
+def _show(t):
+    if "atom" in t:
+        return t["value"]
+    return f"{t['head']}[{', '.join(_show(a) for a in t['args'])}]"
+
+
+def _one_line(s, limit=160):
+    s = " ".join(s.split())
+    return s if len(s) <= limit else s[:limit] + " ..."
+
+
+def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv:
+        print("usage: wolfsymb convert file.m [> file.ws]", file=sys.stderr)
+        return 2
+    for path in argv:
+        with open(path, encoding="utf-8") as fh:
+            sys.stdout.write(convert_text(fh.read(), path))
+    return 0

@@ -43,7 +43,7 @@ eq := simplify(gi1[0, c] (G1[c, 0] - 8 pi T1[c, 0]))
 eq
 hsol := dsolve(eq, h(r))
 "Matching the Newtonian limit (coefficient of 1/r equal to -2M):"
-hRN := hsol /. solve(coefficient(expand(hsol), r, -1) = -2 M, C1)
+hRN := hsol /. first(solve(coefficient(expand(hsol), r, -1) = -2 M, C1))
 hRN
 check(hRN = 1 - 2 M/r + Q^2/r^2)
 

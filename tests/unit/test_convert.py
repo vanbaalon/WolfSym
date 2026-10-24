@@ -1,0 +1,91 @@
+"""Mathematica programs to WolfSymb scripts: the reader, the converter, pattern rules and the
+Mathematica-style list library the converted scripts rely on."""
+
+import io
+
+import pytest
+
+from wolfsymb.convert import convert_text
+from wolfsymb.mathematica import MathematicaSyntaxError, parse_program
+from wolfsymb.script import run_text
+
+
+def show(t):
+    if "atom" in t:
+        return t["value"]
+    return f"{t['head']}[{', '.join(show(a) for a in t['args'])}]"
+
+
+@pytest.mark.parametrize("src,tree", [
+    ("f[x_] := x^2", "SetDelayed[f[Pattern[x, Blank[]]], Power[x, 2]]"),
+    ("e /. {x -> 1, y :> 2}", "ReplaceAll[e, List[Rule[x, 1], RuleDelayed[y, 2]]]"),
+    ("m[[1, 2]]", "Part[m, 1, 2]"),
+    ("f'[x] + #^2 &", "Function[Plus[Apply[Apply[Derivative[1], f], x], Power[Slot[1], 2]]]"),
+    ("a - b c", "Plus[a, Times[-1, Times[b, c]]]"),
+    ("x // N", "N[x]"),
+    ("f @@ {a, b}", "Apply[f, List[a, b]]"),
+    ("g[x_, y_: 1] := x + y", "SetDelayed[g[Pattern[x, Blank[]], Optional[Pattern[y, Blank[]], 1]], Plus[x, y]]"),
+    ("\\[Alpha] + 2.5", "Plus[α, 2.5]"),
+])
+def test_reader(src, tree):
+    assert " ; ".join(show(t) for t in parse_program(src)) == tree
+
+
+def test_reader_statements_and_errors():
+    assert len(parse_program("x = 1; y = 2\nz = 3")) == 3
+    assert show(parse_program("x = 1;")[0]) == "Silent[Set[x, 1]]"
+    with pytest.raises(MathematicaSyntaxError):
+        parse_program("f[x")
+
+
+def test_converter_output():
+    ws = convert_text("""f[x_] := x^2 + 3 x
+g[n_] := g[n] = n g[n - 1]; g[0] = 1;
+t = Table[f[i], {i, 1, 4}]
+Module[{a = 1, b}, b = a + 1; b^2]
+D[Sin[x]^2, {x, 2}] /. x -> Pi/4
+y''[t] + y[t] == 0
+c[n_][x_] := n x^2
+Plot[Sin[x], {x, 0, 1}]
+1.25 x - 2 y""")
+    lines = [l for l in ws.splitlines() if not l.startswith("# Converted")]
+    assert lines == [
+        "f(x) := x^2 + 3 * x", "g(n) := n * g(n - 1)", "setCase(g(0), 1)", "t := table[i : 1..4](f(i))",
+        "block(local(a := 1, b), b := a + 1, b^2)", "diff[x, x](sin(x)^2) /. x -> pi / 4",
+        "diff[t, t](y(t)) + y(t) = 0", "c(n, x) := n * x^2",
+        "# not converted (graphics: Plot): Plot[Sin[x], List[x, 0, 1]]", "5/4 * x - 2 * y"]
+
+
+def test_converted_program_runs():
+    ws = convert_text("""fib[0] = 0; fib[1] = 1;
+fib[n_] := fib[n] = fib[n - 1] + fib[n - 2]
+s = 0; Do[s += k^2, {k, 1, 10}]
+sq = Map[#^2 &, Range[4]]
+sol = Solve[x^2 - 5 x + 6 == 0, x]
+vals = x /. sol
+r = (a + b) /. a + c_ :> c""")
+    out = io.StringIO()
+    it = run_text(ws + "check(fib(15) = 610)\ncheck(s = 385)\ncheck(sq = list(1, 4, 9, 16))\n"
+                       "check(sort(vals) = list(2, 3))\ncheck(r = b)\n", out=out)
+    assert it.failed == [] and it.passed == 5, out.getvalue()
+
+
+def test_pattern_rules_and_library():
+    it, _ = None, None
+    out = io.StringIO()
+    it = run_text("""
+check(g(1, 2, 3) /. g(?a, ?b...) -> h(b, a) = h(2, 3, 1))
+check(x + y + z /. x + ?r -> r = y + z)
+check(sin(u) + sin(v) /. sin(?w) -> cos(w) = cos(u) + cos(v))
+check(f(2) + f(t) /. cond(f(?k), headQ(k, "Integer")) -> k^2 = 4 + f(t))
+check(x + 1 /. list(list(x -> 1), list(x -> 2)) = list(2, 3))
+check(join(list(1), list(2, 3)) = list(1, 2, 3))
+check(select(range(10), n |-> evenQ(n)) = list(2, 4, 6, 8, 10))
+check(total(range(4)) = 10)
+check(part(list(1, 2, 3, 4), Span(2, 3)) = list(2, 3))
+check(length(subsets(list(a, b, c))) = 8)
+check(fold((p, q) |-> p q, 1, range(5)) = 120)
+check(sum[r : 1 .. 7/2](r) = 6)
+check(dot(matrix(list(1, 2), list(3, 4)), list(1, 1)) = list(3, 7))
+""", out=out)
+    assert it.failed == [] and it.passed == 13, out.getvalue()

@@ -21,7 +21,7 @@ check(Eh /. f(r) -> 1 = 0)
 hsol := dsolve(Ef /. f(r) -> 1, h(r))
 hsol
 "The constant is fixed by the Newtonian limit g_tt = -(1 + 2 Phi), Phi = -M/r:"
-hS := hsol /. solve(coefficient(expand(hsol), r, -1) = -2 M, C1)
+hS := hsol /. first(solve(coefficient(expand(hsol), r, -1) = -2 M, C1))
 check(hS = 1 - 2 M/r)
 
 "== Checks on the full field equations =="
