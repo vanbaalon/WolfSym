@@ -19,36 +19,56 @@ contracts metrics and Kronecker deltas, collects equal terms and drops terms tha
 own negative. The search is a branch and bound for the lexicographically least form: dummies
 are named in order of first appearance, so a prefix of the key depends only on the factors
 placed so far, and ties are kept until they separate. Two least forms of opposite sign prove
-the term zero.
+the term zero. The search runs in C++ (cpp/tensor/canon.cpp).
+
+``tensor_reduce`` (level L2) closes the monomials under identity instances — declared head
+identities, the second Bianchi identity and commutators of covariant derivatives
+(``riemann_tensor``, ``covariant_derivative``), antisymmetrisation over n + 1 indices in integer
+dimension n — and reduces in echelon form; ``certify=True`` returns the instances as a certificate
+checked by ``check_certificate``. ``tensor_basis`` enumerates all contractions of a product (or a
+weight-graded set of products) and returns the independent ones.
 """
 
 from __future__ import annotations
 
+from fractions import Fraction
 from itertools import permutations
 
+from . import _core
 from ._core import Expr
 from .api import _as_expr, expand, number, together
-from .errors import UnsupportedDomainError
+from .errors import ConventionRequiredError, UnsupportedDomainError
 
 __all__ = ["IndexSpace", "Index", "TensorHead", "TensorExpr", "index_space", "tensor_head", "symmetric",
            "antisymmetric", "riemann_symmetry", "cyclic_identity", "canonicalize_indices", "tensor_reduce",
-           "tensor_components"]
+           "tensor_components", "riemann_tensor", "covariant_derivative", "tensor_basis", "check_certificate",
+           "levi_civita"]
 
 
 # ---------------------------------------------------------------- spaces and indices
 
 class IndexSpace:
     """An index space with a dimension (integer or symbol) and, optionally, a symmetric metric
-    used to raise and lower indices (``metric=None`` for none)."""
+    used to raise and lower indices (``metric=None`` for none). A subspace (``L.subspace``) shares
+    the metric and delta of its parent; its indices fill slots of the parent and contract with the
+    parent's indices, and sibling subspaces are disjoint."""
 
-    def __init__(self, name: str, dim=None, metric: str | None = "g"):
+    def __init__(self, name: str, dim=None, metric: str | None = "g", parent=None):
         self.name = name
         self.dim = _as_expr(dim) if dim is not None else None
-        self.metric = None
-        self.delta = None
-        if metric:
-            self.metric = TensorHead(metric, [self, self], symmetric(2), role="metric")
+        self.parent = parent
+        self.curvature = None
+        self.epsilon = None
+        if parent is not None:
+            self.metric, self.delta = parent.metric, parent.delta
+            return
+        self.metric = TensorHead(metric, [self, self], symmetric(2), role="metric") if metric else None
         self.delta = TensorHead(f"delta{name}", [self, self], role="delta")
+
+    def subspace(self, name: str, dim=None) -> "IndexSpace":
+        """A subspace with its own dimension (PLAN-V4 §3.4): its indices may fill slots of this space
+        and contract with its indices; the delta between disjoint subspaces is zero."""
+        return IndexSpace(name, dim, parent=self)
 
     def indices(self, names: str):
         out = [Index(n, self) for n in names.replace(",", " ").split()]
@@ -84,6 +104,18 @@ class Index:
 
 def index_space(name: str, dim=None, metric: str | None = "g") -> IndexSpace:
     return IndexSpace(name, dim, metric)
+
+
+def _within(sub: IndexSpace, space: IndexSpace) -> bool:
+    while sub is not None:
+        if sub is space:
+            return True
+        sub = sub.parent
+    return False
+
+
+def _related(s1: IndexSpace, s2: IndexSpace) -> bool:
+    return _within(s1, s2) or _within(s2, s1)
 
 
 # ---------------------------------------------------------------- symmetries
@@ -150,6 +182,7 @@ class TensorHead:
             if m != n:
                 raise UnsupportedDomainError(f"tensor_head: symmetry for {m} slots, head has {n}")
         self.group = _closure(n, gens)
+        self.gid = _core.tensor_group([(list(p), s) for p, s in self.group])
         self.role = role
         for p, _ in self.group:
             if any(self.slots[p[i]] is not self.slots[i] for i in range(n)):
@@ -159,7 +192,7 @@ class TensorHead:
         if len(idx) != len(self.slots):
             raise UnsupportedDomainError(f"{self.name} takes {len(self.slots)} indices")
         for i, s in zip(idx, self.slots):
-            if not isinstance(i, Index) or i.space is not s:
+            if not isinstance(i, Index) or not _within(i.space, s):
                 raise UnsupportedDomainError(f"{self.name}: index {i!r} is not in space {s.name}")
         return TensorExpr._make([(number(1), ((self, tuple(idx)),))])
 
@@ -179,7 +212,7 @@ def _free_and_check(factors):
         if len(occ) > 2:
             raise UnsupportedDomainError(f"index {name} occurs more than twice")
         if len(occ) == 2:
-            if occ[0].space is not occ[1].space or occ[0].up == occ[1].up:
+            if not _related(occ[0].space, occ[1].space) or occ[0].up == occ[1].up:
                 raise UnsupportedDomainError(f"index {name}: a contraction needs one upper and one lower index")
         else:
             free.append(occ[0])
@@ -240,6 +273,9 @@ class TensorExpr:
 
     __rmul__ = __mul__
 
+    def __truediv__(self, other):
+        return self * (number(1) / _as_expr(other))
+
     def __eq__(self, other):
         a = canonicalize_indices(self)
         b = canonicalize_indices(self._coerce(other))
@@ -292,6 +328,9 @@ def _contract_metrics(c, fs):
     """Contracts metrics and deltas with the other factors (raising, lowering, renaming) and
     takes their traces; returns (coefficient, factors)."""
     fs = list(fs)
+    for h, (i, j) in ((h, idx) for h, idx in fs if h.role in ("metric", "delta")):
+        if not _related(i.space, j.space):
+            return number(0), tuple(fs)  # disjoint subspaces
     changed = True
     while changed:
         changed = False
@@ -302,7 +341,7 @@ def _contract_metrics(c, fs):
             if i.name == j.name:  # trace: g^a_a or delta^a_a
                 if h.role == "metric" and i.up == j.up:
                     continue
-                dim = h.slots[0].dim
+                dim = i.space.dim
                 if dim is None:
                     raise UnsupportedDomainError(f"trace of {h.name}: the dimension of {h.slots[0].name} is not set")
                 c = c * dim
@@ -323,6 +362,8 @@ def _contract_metrics(c, fs):
                         continue  # delta^a_b contracts an upper a with lower b only
                     if h.role == "metric" and x.up == gone.up:
                         continue
+                    if not _within(keep.space, h2.slots[p]):
+                        continue  # a parent index cannot fill a subspace slot: the delta projects
                     new = Index(keep.name, keep.space, keep.up)
                     idx2 = idx2[:p] + (new,) + idx2[p + 1:]
                     fs[m] = (h2, idx2)
@@ -338,70 +379,113 @@ def _contract_metrics(c, fs):
 
 # ---------------------------------------------------------------- canonical form
 
-def _canonical_term(fs):
-    """(sign, canonical factors) or (0, None) when the term vanishes by its symmetries."""
-    if not fs:
-        return 1, ()
-    order = sorted(range(len(fs)), key=lambda k: fs[k][0].name)
-    heads = [fs[k][0].name for k in order]
-    counts = {}
-    for k, (h, idx) in enumerate(fs):
+def _encode(fs, anonymous=None):
+    """The integer form of a monomial for the C++ search: head ranks, group ids, label ids per
+    slot, variances, space ranks, label name ranks and metric flags (plus the label names)."""
+    heads = {n: r for r, n in enumerate(sorted({h.name for h, _ in fs}))}
+    spaces = {n: r for r, n in enumerate(sorted({i.space.name for _, idx in fs for i in idx}))}
+    ids, names, label, up, space, flip = {}, [], [], [], [], []
+    for _, idx in fs:
+        row = []
         for i in idx:
-            counts[i.name] = counts.get(i.name, 0) + 1
-    free_names = {n for n, c in counts.items() if c == 1}
+            key = object() if i.name == anonymous else i.name
+            if key not in ids:
+                ids[key] = len(names)
+                names.append(i.name)
+                flip.append(i.space.metric is not None)
+            row.append(ids[key])
+        label.append(row)
+        up.append([int(i.up) for i in idx])
+        space.append([spaces[i.space.name] for i in idx])
+    order = {n: r for r, n in enumerate(sorted(set(names)))}
+    return ([heads[h.name] for h, _ in fs], [h.gid for h, _ in fs], label, up, space,
+            [order[n] for n in names], flip), names
+
+
+def _decode(fs, names, label, placed):
+    """Canonical factors from the C++ result: dummies become d0, d1, ... (prefixed with more d's
+    while a free index has such a name)."""
+    counts = {}
+    for row in label:
+        for x in row:
+            counts[x] = counts.get(x, 0) + 1
+    free_names = {names[x] for x, c in counts.items() if c == 1}
     prefix = "d"
     while any(n.startswith(prefix) and n[len(prefix):].isdigit() for n in free_names):
         prefix += "d"
-    # Dummies are renamed d0, d1, ... in canonical order (prefixed until no free index clashes).
-    # A state: (used factors, dummy numbering, dummy variance flips, sign, key, placed factors).
-    states = [(frozenset(), {}, {}, 1, (), ())]
-    for pos in range(len(fs)):
-        name = heads[pos]
-        best_key = None
-        nxt = []
-        for used, dnum, flip, sign, key, placed in states:
-            for k in range(len(fs)):
-                if k in used or fs[k][0].name != name:
-                    continue
-                h, idx = fs[k]
-                for perm, s in h.group:
-                    if s == 0:
-                        continue
-                    new = [idx[perm[i]] for i in range(len(idx))]
-                    dn, fl = dict(dnum), dict(flip)
-                    slot_keys = []
-                    out_idx = []
-                    for x in new:
-                        if counts[x.name] == 2:
-                            if x.name not in dn:
-                                dn[x.name] = len(dn)
-                                fl[x.name] = (not x.up) and x.space.metric is not None
-                            up = x.up != fl[x.name]
-                            slot_keys.append((1, dn[x.name], not up))
-                            out_idx.append(Index(f"{prefix}{dn[x.name]}", x.space, up))
-                        else:
-                            slot_keys.append((0, x.name, not x.up))
-                            out_idx.append(x)
-                    fkey = key + ((name, tuple(slot_keys)),)
-                    if best_key is not None and fkey > best_key:
-                        continue
-                    if best_key is None or fkey < best_key:
-                        best_key = fkey
-                        nxt = []
-                    nxt.append((used | {k}, dn, fl, sign * s, fkey, placed + ((h, tuple(out_idx)),)))
-        # Ties with the same key but different numberings stay; identical states merge.
-        merged = {}
-        for st in nxt:
-            sig = (st[0], tuple(sorted(st[1].items())), tuple(sorted(st[2].items())), st[4])
-            if sig in merged and merged[sig][3] != st[3]:
-                return 0, None  # the same form with both signs
-            merged.setdefault(sig, st)
-        states = list(merged.values())
-    signs = {st[3] for st in states}
-    if len(signs) > 1:
+    out = []
+    for k, perm, slots in placed:
+        h, idx = fs[k]
+        new = [idx[p] for p in perm]
+        out.append((h, tuple(Index(f"{prefix}{v}", x.space, bool(u)) if d else x for x, (d, v, u) in zip(new, slots))))
+    return tuple(out)
+
+
+def _canonical_term(fs, anonymous=None):
+    """(sign, canonical factors) or (0, None) when the term vanishes by its symmetries. Indices
+    named ``anonymous`` are interchangeable free indices (no zero is inferred from signs)."""
+    if not fs:
+        return 1, ()
+    enc, names = _encode(fs, anonymous)
+    sign, placed = _core.tensor_canonical_term(*enc, anonymous is not None)
+    if sign == 0:
         return 0, None
-    st = states[0]
-    return st[3], st[5]
+    return sign, _decode(fs, names, enc[2], placed)
+
+
+def _narrow(fs):
+    """Both occurrences of a dummy in the smaller of their two spaces (a contraction with a
+    subspace index restricts the sum to the subspace)."""
+    spaces = {}
+    for _, idx in fs:
+        for x in idx:
+            s = spaces.get(x.name)
+            spaces[x.name] = x.space if s is None or _within(x.space, s) else s
+    if all(x.space is spaces[x.name] for _, idx in fs for x in idx):
+        return fs
+    return tuple((h, tuple(x if x.space is spaces[x.name] else Index(x.name, spaces[x.name], x.up) for x in idx))
+                 for h, idx in fs)
+
+
+def _epsilon_products(c, fs):
+    """Pairs of Levi-Civita factors replaced by signature * generalised Kronecker delta:
+    eps(x1..xn) eps(y1..yn) = s * sum_sigma sgn(sigma) prod_i P(x_i, y_sigma(i)), where P is delta
+    for opposite variance and the metric for equal variance. Returns a list of (coefficient, factors)."""
+    eps = [k for k, (h, _) in enumerate(fs) if h.role == "epsilon"]
+    pair = next(((k1, k2) for n, k1 in enumerate(eps) for k2 in eps[n + 1:] if fs[k1][0] is fs[k2][0]), None)
+    if pair is None:
+        return [(c, fs)]
+    k1, k2 = pair
+    h = fs[k1][0]
+    xs, ys = fs[k1][1], fs[k2][1]
+    rest = tuple(f for k, f in enumerate(fs) if k not in pair)
+    space = h.slots[0]
+    out = []
+    for perm in permutations(range(len(xs))):
+        factors = []
+        for x, y in zip(xs, (ys[p] for p in perm)):
+            if x.up == y.up:
+                factors.append((space.metric, (x, y)))
+            else:
+                factors.append((space.delta, (x, y) if x.up else (y, x)))
+        out.extend(_epsilon_products(c * (h.signature * _perm_sign(perm)), rest + tuple(factors)))
+    return out
+
+
+def levi_civita(space: IndexSpace, signature=None, name: str = "eps") -> TensorHead:
+    """The Levi-Civita tensor of a space with an integer dimension n and a metric: totally
+    antisymmetric in its n slots, with eps^{a1..an} eps_{b1..bn} = signature * delta^{a1..an}_{b1..bn}
+    (generalised Kronecker delta). ``signature`` is the sign of the metric determinant, +1
+    (Euclidean) or -1 (Lorentzian); it is a convention and must be given (PLAN-V4 §3.6)."""
+    if signature not in (1, -1):
+        raise ConventionRequiredError("levi_civita: signature=+1 (Euclidean) or -1 (Lorentzian) is required")
+    if space.metric is None or space.dim is None or not space.dim.is_number():
+        raise UnsupportedDomainError("levi_civita: the space needs a metric and an integer dimension")
+    n = int(str(space.dim))
+    h = TensorHead(name, [space] * n, antisymmetric(n), role="epsilon")
+    h.signature = signature
+    space.epsilon = h
+    return h
 
 
 def canonicalize_indices(expr):
@@ -410,8 +494,10 @@ def canonicalize_indices(expr):
         return expr
     acc = {}
     order = []
-    for c, fs in expr.terms:
+    for c, fs in (t for c0, fs0 in expr.terms for t in _epsilon_products(c0, _narrow(fs0))):
         c, fs = _contract_metrics(c, fs)
+        if c == 0:
+            continue
         sign, can = _canonical_term(fs)
         if sign == 0:
             continue
@@ -428,75 +514,209 @@ def canonicalize_indices(expr):
     return TensorExpr._make(terms, expr.free)
 
 
-# ---------------------------------------------------------------- multi-term identities (L2)
+# ---------------------------------------------------------------- covariant derivatives
 
-def _monomials(expr):
-    """{key: (coefficient, factors)} of a canonical expression."""
-    return {_term_key(fs): (c, fs) for c, fs in canonicalize_indices(expr).terms}
+def riemann_tensor(space: IndexSpace, name: str = "R") -> TensorHead:
+    """The Riemann tensor of the Levi-Civita connection of ``space``: Riemann slot symmetries, the
+    first Bianchi identity, and (through ``covariant_derivative``) the second Bianchi identity and
+    the commutators of covariant derivatives, (nabla_a nabla_b - nabla_b nabla_a) w_c = R_abc^d w_d
+    (Wald's sign convention)."""
+    if space.metric is None:
+        raise UnsupportedDomainError("riemann_tensor: the space has no metric")
+    h = tensor_head(name, [space] * 4, riemann_symmetry(), identities=[cyclic_identity()])
+    space.curvature = h
+    return h
 
 
-def _relations_of(fs, free, dim_identities):
-    """Linear relations (as {key: Fraction}) obtained from the canonical monomial fs: every
-    declared identity on every factor, and, with an integer dimension, antisymmetrisation over
-    dim + 1 indices of equal variance."""
-    from fractions import Fraction
+def _derivative_head(h: TensorHead, space: IndexSpace) -> TensorHead:
+    """The head of nabla_e h(...): slot 0 is the derivative index (outermost first), the slots of
+    h follow with its symmetries and identities shifted by one; nabla of the curvature carries the
+    second Bianchi identity on its first three slots."""
+    cache = h.__dict__.setdefault("derivatives", {})
+    if space in cache:
+        return cache[space]
+    n = len(h.slots)
+    shift = lambda p: (0,) + tuple(x + 1 for x in p)
+    d = TensorHead("∇" + h.name, [space] + h.slots, ("generators", n + 1, [(shift(p), s) for p, s in h.group]),
+                   identities=[[(c, shift(p)) for c, p in ident] for ident in h.identities])
+    d.base = getattr(h, "base", h)
+    d.order = getattr(h, "order", 0) + 1
+    d.dspace = space
+    d.parent = h
+    if d.order == 1 and getattr(space, "curvature", None) is h:
+        rest = tuple(range(3, n + 1))
+        d.identities.append([(1, (0, 1, 2) + rest), (1, (1, 2, 0) + rest), (1, (2, 0, 1) + rest)])
+    cache[space] = d
+    return d
+
+
+def _leibniz(factors, index):
+    """nabla_index of a product: a list of factor tuples (metrics and deltas are covariantly constant)."""
+    out = []
+    for j, (h, idx) in enumerate(factors):
+        if h.role in ("metric", "delta"):
+            continue
+        out.append(factors[:j] + ((_derivative_head(h, index.space), (index,) + idx),) + factors[j + 1:])
+    return out
+
+
+def covariant_derivative(expr, index: Index):
+    """nabla_index expr for the Levi-Civita connection of the index's space (Leibniz rule; the
+    metric is covariantly constant; scalar coefficients are constants). The derivative index comes
+    first: covariant_derivative(T(a, b), c) is nabla_c T_ab."""
+    if not isinstance(expr, TensorExpr):
+        raise UnsupportedDomainError("covariant_derivative: a tensor expression is required")
+    if index.space.metric is None:
+        raise UnsupportedDomainError("covariant_derivative: the space has no metric")
+    terms = [(c, f2) for c, fs in expr.terms for f2 in _leibniz(fs, index)]
+    free = _free_and_check(expr.terms[0][1] + ((None, (index,)),)) if expr.terms else ()
+    return TensorExpr._make(terms, free)
+
+
+# ---------------------------------------------------------------- identity instances (L2)
+
+def _descriptors(fs, dim_identities):
+    """The identity instances applicable to the canonical monomial fs: ("identity", k, j) for the
+    j-th declared identity of factor k, ("commutator", k, i) for the commutator of the derivative
+    slots i and i + 1 of factor k, and ("dimension", positions) for antisymmetrisation over n + 1
+    slots (with coset representatives of the slot antisymmetries) in integer dimension n."""
     from itertools import combinations
-    rels = []
     for k, (h, idx) in enumerate(fs):
-        for ident in h.identities:
-            total = None
-            for coef, perm in ident:
-                new = fs[:k] + ((h, tuple(idx[perm[j]] for j in range(len(idx)))),) + fs[k + 1:]
-                term = TensorExpr._make([(number(coef), new)], free)
-                total = term if total is None else total + term
-            rel = {}
-            for c, f2 in canonicalize_indices(total).terms:
-                rel[_term_key(f2)] = Fraction(str(c))
-            if rel:
-                rels.append((rel, canonicalize_indices(total)))
-    if dim_identities:
-        # occurrences: (factor, slot) of every index; dummy pairs and free indices are "items".
-        occ = {}
-        for k, (h, idx) in enumerate(fs):
-            for j, i in enumerate(idx):
-                occ.setdefault(i.name, []).append((k, j, i))
-        spaces = {}
-        for name, lst in occ.items():
-            sp = lst[0][2].space
-            if isinstance(getattr(sp.dim, "is_number", None), type(None)):
-                continue
-            if sp.dim is None or not sp.dim.is_number():
-                continue
+        for j in range(len(h.identities)):
+            yield ("identity", k, j)
+        if getattr(h, "order", 0) >= 2 and getattr(h.dspace, "curvature", None) is not None:
+            for i in range(h.order - 1):
+                yield ("commutator", k, i)
+    if not dim_identities:
+        return
+    occ = {}
+    for k, (h, idx) in enumerate(fs):
+        for j, x in enumerate(idx):
+            occ.setdefault(x.name, []).append((k, j, x))
+    spaces = {}
+    for name, lst in occ.items():
+        sp = lst[0][2].space
+        if sp.dim is not None and sp.dim.is_number():
             spaces.setdefault(sp, []).append(name)
-        for sp, names in spaces.items():
-            n = int(str(sp.dim))
-            if len(names) < n + 1:
+    for sp, names in spaces.items():
+        n = int(str(sp.dim))
+        if len(names) < n + 1:
+            continue
+        for chosen in combinations(sorted(names), n + 1):
+            dummies = all(len(occ[x]) == 2 for x in chosen)
+            for up in (True, False):
+                if dummies and not up:
+                    continue  # relabelling the dummies gives the same relation as the upper slots
+                pos = []
+                for x in chosen:
+                    cands = [(k, j) for k, j, i in occ[x] if i.up == up]
+                    if not cands:
+                        break
+                    pos.append(cands[0])
+                if len(pos) == n + 1:
+                    yield ("dimension", tuple(pos))
+
+
+def _antisymmetric_pairs(fs, pos):
+    """Disjoint pairs (p, q) of the positions whose slots a slot antisymmetry exchanges."""
+    pairs, used = [], set()
+    for p in range(len(pos)):
+        for q in range(p + 1, len(pos)):
+            (k1, j1), (k2, j2) = pos[p], pos[q]
+            if k1 != k2 or p in used or q in used:
                 continue
-            for chosen in combinations(sorted(names), n + 1):
-                for up in (False, True):
-                    pos = []
-                    for name in chosen:
-                        cands = [(k, j) for k, j, i in occ[name] if i.up == up]
-                        if not cands:
-                            break
-                        pos.append(cands[0])
-                    if len(pos) != n + 1:
-                        continue
-                    labels = [fs[k][1][j] for k, j in pos]
-                    total = None
-                    for perm in permutations(range(n + 1)):
-                        sign = _perm_sign(perm)
-                        new = [list(idx) for _, idx in fs]
-                        for (k, j), q in zip(pos, perm):
-                            new[k][j] = labels[q]
-                        nf = tuple((fs[k][0], tuple(new[k])) for k in range(len(fs)))
-                        term = TensorExpr._make([(number(sign), nf)], free)
-                        total = term if total is None else total + term
-                    can = canonicalize_indices(total)
-                    rel = {_term_key(f2): Fraction(str(c)) for c, f2 in can.terms}
-                    if rel:
-                        rels.append((rel, can))
-    return rels
+            h = fs[k1][0]
+            swap = list(range(len(h.slots)))
+            swap[j1], swap[j2] = j2, j1
+            if (tuple(swap), -1) in h.group:
+                pairs.append((p, q))
+                used |= {p, q}
+    return pairs
+
+
+def _instance_terms(fs, desc):
+    """The terms (coefficient, factors) of the identity instance desc on the monomial fs (sum = 0)."""
+    kind = desc[0]
+    if kind == "identity":
+        _, k, j = desc
+        h, idx = fs[k]
+        return [(Fraction(c), fs[:k] + ((h, tuple(idx[p] for p in perm)),) + fs[k + 1:]) for c, perm in h.identities[j]]
+    if kind == "commutator":
+        _, k, i = desc
+        h, idx = fs[k]
+        R = h.dspace.curvature
+        a, b = idx[i], idx[i + 1]
+        inner_head = h
+        for _ in range(i + 2):
+            inner_head = inner_head.parent
+        inner = idx[i + 2:]
+        rhs = []
+        for s, x in enumerate(inner):
+            p_inner, p_curv = Index("~p", x.space, x.up), Index("~p", x.space, not x.up)
+            moved = (inner_head, inner[:s] + (p_inner,) + inner[s + 1:])
+            if not x.up:  # + R_abx^p T_..p..
+                rhs.append((Fraction(1), ((R, (a, b, x, p_curv)), moved)))
+            else:         # - R_abp^x T^..p..
+                rhs.append((Fraction(-1), ((R, (a, b, p_curv, x)), moved)))
+        for d in reversed(idx[:i]):
+            rhs = [(c, f2) for c, f in rhs for f2 in _leibniz(f, d)]
+        swapped = idx[:i] + (b, a) + idx[i + 2:]
+        return ([(Fraction(1), fs), (Fraction(-1), fs[:k] + ((h, swapped),) + fs[k + 1:])]
+                + [(-c, fs[:k] + f + fs[k + 1:]) for c, f in rhs])
+    _, pos = desc
+    labels = [fs[k][1][j] for k, j in pos]
+    pairs = _antisymmetric_pairs(fs, pos)
+    terms = []
+    for perm in permutations(range(len(pos))):
+        if any(perm[p] > perm[q] for p, q in pairs):
+            continue
+        new = [list(idx) for _, idx in fs]
+        for (k, j), q in zip(pos, perm):
+            new[k][j] = labels[q]
+        terms.append((Fraction(_perm_sign(perm)), tuple((fs[k][0], tuple(new[k])) for k in range(len(fs)))))
+    return terms
+
+
+def _instance_of(fs, desc):
+    """_instance(_instance_terms(fs, desc)), with antisymmetrisations of metric-free monomials
+    summed in C++."""
+    if desc[0] != "dimension" or any(h.role != "tensor" for h, _ in fs):
+        return _instance(_instance_terms(fs, desc))
+    pos = desc[1]
+    enc, names = _encode(fs)
+    rel, cans = {}, {}
+    for c, placed in _core.tensor_antisymmetrize(*enc, list(pos), _antisymmetric_pairs(fs, pos)):
+        can = _decode(fs, names, enc[2], placed)
+        key = _term_key(can)
+        v = rel.get(key, 0) + c
+        if v:
+            rel[key] = Fraction(v)
+        else:
+            rel.pop(key, None)
+        cans[key] = can
+    return rel, cans
+
+
+def _instance(terms):
+    """The relation sum c_j term_j = 0 among canonical monomials: ({key: Fraction}, {key: factors})."""
+    rel, cans = {}, {}
+    for coef, fs in terms:
+        if any(h.role != "tensor" for h, _ in fs):
+            c, fs = _contract_metrics(number(1), fs)
+            if not c.is_number():
+                raise UnsupportedDomainError("tensor_reduce: a trace with a symbolic dimension inside an identity")
+            coef = coef * Fraction(str(c))
+        sign, can = _canonical_term(fs)
+        if not sign:
+            continue
+        key = _term_key(can)
+        v = rel.get(key, 0) + sign * coef
+        if v:
+            rel[key] = v
+        else:
+            rel.pop(key, None)
+        cans[key] = can
+    return rel, cans
 
 
 def _perm_sign(p):
@@ -514,95 +734,238 @@ def _perm_sign(p):
     return sign
 
 
-def tensor_reduce(expr, dimension_identities: bool = True, return_basis: bool = False):
+class _Sector:
+    """The closure of a set of canonical monomials under the identity instances, with the reduced
+    echelon form of the relations (larger monomials eliminated first). With ``certify`` each pivot
+    row records its combination of instances."""
+
+    def __init__(self, seeds, dim_identities, certify=False):
+        known, todo = {}, []
+        for fs in seeds:
+            key = _term_key(fs)
+            if key not in known:
+                known[key] = fs
+                todo.append(fs)
+        relations = []
+        while todo:
+            fs = todo.pop()
+            for desc in _descriptors(fs, dim_identities):
+                rel, cans = _instance_of(fs, desc)
+                if not rel:
+                    continue
+                relations.append((rel, fs, desc))
+                for key, can in cans.items():
+                    if key not in known:
+                        known[key] = can
+                        todo.append(can)
+        self.known = known
+        self.cols = sorted(known, reverse=True)
+        self.index = {k: i for i, k in enumerate(self.cols)}
+        self.relations = relations
+        pivots = {}
+        for r, (rel, _, _) in enumerate(relations):
+            row = {self.index[k]: Fraction(v) for k, v in rel.items()}
+            combo = {r: Fraction(1)} if certify else {}
+            while row:
+                lead = min(row)
+                if lead in pivots:
+                    prow, pcombo = pivots[lead]
+                    f = row[lead]
+                    _axpy(row, -f, prow)
+                    _axpy(combo, -f, pcombo)
+                    continue
+                inv = 1 / row[lead]
+                row = {c: v * inv for c, v in row.items()}
+                combo = {c: v * inv for c, v in combo.items()}
+                for prow, pcombo in pivots.values():
+                    f = prow.get(lead)
+                    if f:
+                        _axpy(prow, -f, row)
+                        _axpy(pcombo, -f, combo)
+                pivots[lead] = (row, combo)
+                break
+        self.pivots = pivots
+
+    def basis(self):
+        return [self.known[self.cols[i]] for i in range(len(self.cols)) if i not in self.pivots]
+
+    def reduce(self, terms):
+        """Normal form of sum c * monomial (canonical monomials of the sector) and the certificate
+        [(coefficient, monomial, descriptor)] with expr - normal form = sum coefficient * instance."""
+        coeffs = {}
+        for c, fs in terms:
+            i = self.index[_term_key(fs)]
+            coeffs[i] = coeffs.get(i, number(0)) + c
+        cert = {}
+        for lead in sorted(self.pivots):
+            f = coeffs.pop(lead, None)
+            if f is None or f == 0:
+                continue
+            row, combo = self.pivots[lead]
+            for c, v in row.items():
+                if c != lead:
+                    coeffs[c] = coeffs.get(c, number(0)) - f * _q(v)
+            for r, v in combo.items():
+                cert[r] = cert.get(r, number(0)) + f * _q(v)
+        out = []
+        for i in sorted(coeffs):
+            c = together(expand(coeffs[i]))
+            if c != 0:
+                out.append((c, self.known[self.cols[i]]))
+        certificate = []
+        for r in sorted(cert):
+            c = together(expand(cert[r]))
+            if c != 0:
+                _, fs, desc = self.relations[r]
+                certificate.append((c, fs, desc))
+        return out, certificate
+
+
+def _axpy(row, f, other):
+    for c, v in other.items():
+        nv = row.get(c, 0) + f * v
+        if nv:
+            row[c] = nv
+        else:
+            row.pop(c, None)
+
+
+def _q(v):
+    return number(v.numerator) / number(v.denominator)
+
+
+def tensor_reduce(expr, dimension_identities: bool = True, return_basis: bool = False, certify: bool = False):
     """Normal form modulo the declared multi-term identities (PLAN-V4 level L2).
 
     The monomials of ``expr`` lie in sectors (heads and free indices); each sector is closed
     under the identities of its heads (``tensor_head(..., identities=...)``, e.g. the cyclic
-    identity of the Riemann tensor) and, when the dimension of a space is an integer n and
-    ``dimension_identities`` is set, under antisymmetrisation over n + 1 indices of equal
-    variance (vanishing in dimension n). The relations are reduced to echelon form with larger
-    canonical monomials eliminated first; the result is the unique normal form in the remaining
-    monomials, so two expressions agree modulo the identities exactly when their normal forms do.
-    With ``return_basis`` also the list of independent monomials of the closed sector.
+    identity of the Riemann tensor), under the second Bianchi identity and the commutators of
+    covariant derivatives (heads made by ``covariant_derivative`` from ``riemann_tensor``), and,
+    when the dimension of a space is an integer n and ``dimension_identities`` is set, under
+    antisymmetrisation over n + 1 indices of equal variance (vanishing in dimension n). The
+    relations are reduced to echelon form with larger canonical monomials eliminated first; the
+    result is the unique normal form in the remaining monomials, so two expressions agree modulo
+    the identities exactly when their normal forms do.
+    With ``return_basis`` also the list of independent monomials of the closed sector; with
+    ``certify`` a dict {"value", "certificate", "trust"} whose certificate (instances with
+    coefficients, expr - value = sum c_i instance_i) has been checked by ``check_certificate``.
     """
-    from fractions import Fraction
     expr = canonicalize_indices(expr)
-    free = expr.free
-    start = list(expr.terms)
-    known, todo = {}, []
-    for c, fs in start:
-        key = _term_key(fs)
-        if key not in known:
-            known[key] = fs
-            todo.append(fs)
-    relations = []
-    while todo:
-        fs = todo.pop()
-        for rel, can in _relations_of(fs, free, dimension_identities):
-            relations.append(rel)
-            for c, f2 in can.terms:
-                k2 = _term_key(f2)
-                if k2 not in known:
-                    known[k2] = f2
-                    todo.append(f2)
-    cols = sorted(known, reverse=True)  # eliminate larger monomials first
-    index = {k: i for i, k in enumerate(cols)}
-    rows = []
-    pivots = {}
-    for rel in relations:
-        row = {index[k]: v for k, v in rel.items() if v}
-        for col in sorted(row):
-            pass
-        # reduce by existing pivots (rows kept with leading column = smallest index, entry 1)
-        changed = True
-        while row:
-            lead = min(row)
-            if lead in pivots:
-                prow = pivots[lead]
-                f = row[lead]
-                for cidx, v in prow.items():
-                    nv = row.get(cidx, Fraction(0)) - f * v
-                    if nv:
-                        row[cidx] = nv
-                    else:
-                        row.pop(cidx, None)
-                continue
-            inv = 1 / row[lead]
-            row = {cidx: v * inv for cidx, v in row.items()}
-            # back-substitute into existing pivots for a reduced echelon form
-            for pl, prow in pivots.items():
-                if lead in prow:
-                    f = prow[lead]
-                    for cidx, v in row.items():
-                        nv = prow.get(cidx, Fraction(0)) - f * v
-                        if nv:
-                            prow[cidx] = nv
-                        else:
-                            prow.pop(cidx, None)
-            pivots[lead] = row
-            break
-    # Normal form of the expression: eliminate pivot monomials.
-    coeffs = {}
-    for c, fs in start:
-        coeffs[index[_term_key(fs)]] = coeffs.get(index[_term_key(fs)], number(0)) + c
-    for lead in sorted(pivots):
-        if lead in coeffs and coeffs[lead] != 0:
-            f = coeffs.pop(lead)
-            for cidx, v in pivots[lead].items():
-                if cidx == lead:
-                    continue
-                coeffs[cidx] = coeffs.get(cidx, number(0)) - f * number(v.numerator) / number(v.denominator)
-    terms = []
-    for cidx in sorted(coeffs):
-        c = together(expand(coeffs[cidx]))
-        if c != 0:
-            terms.append((c, known[cols[cidx]]))
-    out = TensorExpr._make(terms, free)
+    sector = _Sector([fs for _, fs in expr.terms], dimension_identities, certify)
+    terms, certificate = sector.reduce(expr.terms)
+    out = TensorExpr._make(terms, expr.free)
+    if certify:
+        if not check_certificate(expr, out, certificate):
+            raise RuntimeError("tensor_reduce: the certificate was rejected")
+        out = {"value": out, "certificate": certificate, "trust": "certified"}
     if return_basis:
-        basis = [known[cols[i]] for i in range(len(cols)) if i not in pivots]
-        return out, [TensorExpr._make([(number(1), fs)], free) for fs in basis]
+        return out, [TensorExpr._make([(number(1), fs)], expr.free) for fs in sector.basis()]
     return out
+
+
+def check_certificate(expr, value, certificate) -> bool:
+    """Checks expr - value = sum c * instance over the certificate entries (c, monomial,
+    descriptor): every descriptor must be an identity instance applicable to its monomial, and
+    the instances are regenerated and summed exactly."""
+    total = expr - value
+    for c, fs, desc in certificate:
+        dim = desc[0] == "dimension"
+        if desc not in set(_descriptors(fs, dim)):
+            return False
+        for coef, f2 in _instance_terms(fs, desc):
+            total = total - TensorExpr._make([(c * _q(coef), f2)], total.free)
+    return canonicalize_indices(total).terms == []
+
+
+# ---------------------------------------------------------------- bases
+
+def _contractions(heads, free):
+    """The canonical monomials (nonzero) of the product of ``heads`` with the free indices ``free``
+    and every other slot contracted: orderly generation, where each step contracts or assigns the
+    first open slot of a canonical partial monomial (open slots are interchangeable)."""
+    for h in heads:
+        for s in h.slots:
+            if s.metric is None:
+                raise UnsupportedDomainError("tensor_basis: every slot space needs a metric")
+    level = {None: tuple((h, tuple(Index("~", s, False) for s in h.slots)) for h in heads)}
+    step = 0
+    while True:
+        nxt = {}
+        done = True
+        for fs in level.values():
+            open_slots = [(k, j) for k, (h, idx) in enumerate(fs) for j, x in enumerate(idx) if x.name == "~"]
+            used = {x.name for _, idx in fs for x in idx}
+            if not open_slots:
+                nxt[_term_key(fs)] = fs
+                continue
+            done = False
+            (k, j), rest = open_slots[0], open_slots[1:]
+            space = fs[k][1][j].space
+            children = []
+            for k2, j2 in rest:
+                if fs[k2][1][j2].space is space:
+                    new = [list(idx) for _, idx in fs]
+                    new[k][j] = Index(f"~{step}", space, True)
+                    new[k2][j2] = Index(f"~{step}", space, False)
+                    children.append(new)
+            for x in free:
+                if x.name not in used and x.space is space:
+                    new = [list(idx) for _, idx in fs]
+                    new[k][j] = x
+                    children.append(new)
+            for new in children:
+                child = tuple((fs[m][0], tuple(new[m])) for m in range(len(fs)))
+                _, can = _canonical_term(child, anonymous="~")
+                nxt.setdefault(_term_key(can), can)
+        level = nxt
+        step += 1
+        if done:
+            break
+    out = {}
+    for fs in level.values():
+        if {x.name for _, idx in fs for x in idx if x.name in {f.name for f in free}} != {f.name for f in free}:
+            continue
+        sign, can = _canonical_term(fs)
+        if sign:
+            out.setdefault(_term_key(can), can)
+    return [out[k] for k in sorted(out)]
+
+
+def _weight_products(R, weight):
+    """Multisets of covariant derivatives of the curvature R with total weight (R = 2, nabla = 1)."""
+    space = R.slots[0]
+    heads = [R]
+    while len(heads) < weight - 1:
+        heads.append(_derivative_head(heads[-1], space))
+    out = []
+
+    def rec(remaining, smallest, acc):
+        if remaining == 0:
+            out.append(list(acc))
+            return
+        for order in range(smallest, remaining - 1):
+            if order + 2 <= remaining:
+                rec(remaining - order - 2, order, acc + [heads[order]])
+    rec(weight, 0, [])
+    return out
+
+
+def tensor_basis(products, free=(), dimension_identities: bool = True, weight=None):
+    """A basis of the span of all contractions modulo the declared identities: ``products`` is a
+    list of heads (one product) or a list of such lists (a weight-graded sector); every slot is
+    contracted except the ``free`` indices. With ``weight`` and a curvature head from
+    ``riemann_tensor``, ``products`` is replaced by all products of covariant derivatives of it of
+    that weight (R = 2, each nabla = 1). Returns the independent canonical monomials (the smallest
+    in canonical order are kept)."""
+    if weight is not None:
+        products = _weight_products(products, weight)
+    elif products and isinstance(products[0], TensorHead):
+        products = [products]
+    free = tuple(free)
+    seeds = [fs for heads in products for fs in _contractions(list(heads), free)]
+    sector = _Sector(seeds, dimension_identities)
+    fsig = tuple(sorted(free, key=lambda i: (i.name, i.up)))
+    return [TensorExpr._make([(number(1), fs)], fsig) for fs in sector.basis()]
 
 
 # ---------------------------------------------------------------- components (for checks)
@@ -617,6 +980,16 @@ def tensor_components(expr, arrays, dim: int, metric=None):
     from itertools import product
 
     def comp(h, idx, vals):
+        if h.role == "epsilon":
+            # eps_{0..n-1} = 1 for an orthonormal metric (|det| = 1); upper slots use the inverse metric
+            inv = _inverse(metric)
+            total = Fraction(0)
+            for low in permutations(range(dim)):
+                t = Fraction(_perm_sign(low))
+                for x, v, l in zip(idx, vals, low):
+                    t *= inv[v][l] if x.up else int(v == l)
+                total += t
+            return total
         if h.role == "delta":
             return 1 if vals[0] == vals[1] else 0
         if h.role == "metric":

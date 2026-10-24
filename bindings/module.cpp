@@ -22,6 +22,7 @@
 #include "tools/simplify.hpp"
 #include "tools/tools.hpp"
 #include "tools/trig.hpp"
+#include "tensor/canon.hpp"
 #include "io/kernel.hpp"
 #include "io/series_io.hpp"
 #include "series/series.hpp"
@@ -193,6 +194,16 @@ Action action_from_py(nb::handle h) {
     if (d.contains("var") && !d["var"].is_none()) a.var = nb::cast<Expr>(d["var"]);
     if (d.contains("prior")) a.prior = nb::cast<double>(d["prior"]);
     return a;
+}
+
+nb::list placed_to_python(const tensor::TermResult& r) {
+    nb::list placed;
+    for (const auto& p : r.placed) {
+        nb::list slots;
+        for (const auto& s : p.slot) slots.append(nb::make_tuple(s[0], s[1], s[2]));
+        placed.append(nb::make_tuple(p.factor, nb::tuple(nb::cast(p.perm)), slots));
+    }
+    return placed;
 }
 
 }  // namespace
@@ -646,6 +657,27 @@ NB_MODULE(_core, m) {
         return r;
     });
     m.def("exp_to_trig", &exp_to_trig);
+    m.def("tensor_group", [](std::vector<std::pair<std::vector<int>, int>> g) { return tensor::register_group(std::move(g)); });
+    m.def("tensor_canonical_term",
+          [](std::vector<int> head, std::vector<int> group, std::vector<std::vector<int>> label,
+             std::vector<std::vector<int>> up, std::vector<std::vector<int>> space, std::vector<int> rank,
+             std::vector<int> flip, bool anonymous) {
+              tensor::TermInput in{std::move(head), std::move(group), std::move(label), std::move(up),
+                                   std::move(space), std::move(rank), std::move(flip), anonymous};
+              tensor::TermResult r = tensor::canonical_term(in);
+              return nb::make_tuple(r.sign, placed_to_python(r));
+          });
+    m.def("tensor_antisymmetrize",
+          [](std::vector<int> head, std::vector<int> group, std::vector<std::vector<int>> label,
+             std::vector<std::vector<int>> up, std::vector<std::vector<int>> space, std::vector<int> rank,
+             std::vector<int> flip, std::vector<std::pair<int, int>> pos, std::vector<std::pair<int, int>> pairs) {
+              tensor::TermInput in{std::move(head), std::move(group), std::move(label), std::move(up),
+                                   std::move(space), std::move(rank), std::move(flip), false};
+              nb::list out;
+              for (const auto& [c, r] : tensor::antisymmetrize(in, pos, pairs))
+                  out.append(nb::make_tuple(c, placed_to_python(r)));
+              return out;
+          });
     m.def("digest", &digest);
     m.def("stats", [](const Expr& e) {
         Stats s = stats(e);

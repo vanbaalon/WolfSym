@@ -261,3 +261,299 @@ def test_reduced_forms_agree_numerically(dim):
     eye = [[int(i == j) for j in range(dim)] for i in range(dim)]
     arrays = {"R": _curvature(dim, rng)}
     assert tensor_components(reduced, arrays, dim, eye) == tensor_components(expr, arrays, dim, eye)
+
+
+# ---------------------------------------------------------------- bases (FKWC) and a numeric oracle
+
+import string
+
+import numpy as np
+
+from wolfsymb.errors import ConventionRequiredError
+from wolfsymb.tensor import (TensorExpr, check_certificate, covariant_derivative, levi_civita, riemann_tensor,
+                             tensor_basis)
+from wolfsymb.tensor import _contractions, _derivative_head
+
+
+def test_fkwc_riemann_bases():
+    # Fulling, King, Wybourne and Cummins (1992): 3, 8, 26 scalars of degree 2, 3, 4 in generic
+    # dimension; 6 cubic and 13 quartic in four dimensions (PLAN-V4 F1).
+    for dim, counts in ((D, (3, 8, 26)), (4, (3, 6, 13))):
+        space = index_space("L", dim=dim)
+        Rm = riemann_tensor(space)
+        assert tuple(len(tensor_basis([Rm] * k)) for k in (2, 3, 4)) == counts
+
+
+def test_fkwc_weight_graded_bases():
+    # Scalars of weight 2..6 in the curvature and its covariant derivatives (R = 2, nabla = 1):
+    # 1, 0, 4, 0, 17 in generic dimension (PLAN-V4 F1b), 15 at weight 6 in four dimensions and 16
+    # in five (the cubic Lovelock density vanishes below six dimensions).
+    space = index_space("L", dim=D)
+    Rm = riemann_tensor(space)
+    assert [len(tensor_basis(Rm, weight=w)) for w in range(2, 7)] == [1, 0, 4, 0, 17]
+    for dim, count in ((4, 15), (5, 16)):
+        assert len(tensor_basis(riemann_tensor(index_space("L", dim=dim)), weight=6)) == count
+
+
+def _kulkarni_nomizu(n, rng):
+    """A random algebraic curvature tensor (integer components): sums of Kulkarni-Nomizu products."""
+    out = np.zeros((n,) * 4, dtype=np.int64)
+    for _ in range(3):
+        h = rng.integers(-2, 3, (n, n))
+        k = rng.integers(-2, 3, (n, n))
+        h, k = h + h.T, k + k.T
+        out += (np.einsum("il,jm->ijlm", h, k) + np.einsum("jm,il->ijlm", h, k)
+                - np.einsum("im,jl->ijlm", h, k) - np.einsum("jl,im->ijlm", h, k))
+    return out
+
+
+def _scalar_value(fs, arr):
+    letters = {}
+    subs = ["".join(letters.setdefault(x.name, string.ascii_letters[len(letters)]) for x in idx) for _, idx in fs]
+    return int(np.einsum(",".join(subs) + "->", *[arr] * len(fs), optimize=True))
+
+
+def _rank(rows):
+    m = [[Fraction(v) for v in r] for r in rows]
+    rk = 0
+    for col in range(len(m[0])):
+        piv = next((r for r in range(rk, len(m)) if m[r][col] != 0), None)
+        if piv is None:
+            continue
+        m[rk], m[piv] = m[piv], m[rk]
+        for r in range(len(m)):
+            if r != rk and m[r][col] != 0:
+                q = m[r][col] / m[rk][col]
+                m[r] = [x - q * y for x, y in zip(m[r], m[rk])]
+        rk += 1
+    return rk
+
+
+@pytest.mark.parametrize("dim,degree,count", [(3, 3, 3), (4, 3, 6), (4, 4, 13), (8, 4, 26)])
+def test_bases_match_the_rank_of_numeric_invariants(dim, degree, count):
+    # Independent of the identities: the rank of all contractions evaluated on random algebraic
+    # curvature tensors in dimension n equals the number of independent invariants (in dimension
+    # 8 no dimension-dependent identity reaches degree 4, so this is the generic count).
+    space = index_space("L", dim=dim)
+    Rm = riemann_tensor(space)
+    mons = _contractions([Rm] * degree, ())
+    rng = np.random.default_rng(dim * 10 + degree)
+    rows = []
+    for _ in range(len(mons) + 8):
+        arr = _kulkarni_nomizu(dim, rng)
+        rows.append([_scalar_value(fs, arr) for fs in mons])
+    assert _rank(rows) == count
+    if (dim, degree) != (4, 4):  # computed in test_fkwc_riemann_bases
+        assert len(tensor_basis([Rm] * degree)) == count
+
+
+# ---------------------------------------------------------------- covariant derivatives
+
+def _pmul(p, q, deg):
+    out = {}
+    for m1, c1 in p.items():
+        for m2, c2 in q.items():
+            m = tuple(x + y for x, y in zip(m1, m2))
+            if sum(m) <= deg:
+                out[m] = out.get(m, 0) + c1 * c2
+    return {m: v for m, v in out.items() if v}
+
+
+def _padd(*ps):
+    out = {}
+    for p in ps:
+        for m, v in p.items():
+            out[m] = out.get(m, 0) + v
+    return {m: v for m, v in out.items() if v}
+
+
+def _pscale(p, s):
+    return {m: v * s for m, v in p.items()}
+
+
+def _pdiff(p, i):
+    return {m[:i] + (m[i] - 1,) + m[i + 1:]: v * m[i] for m, v in p.items() if m[i]}
+
+
+def _ptrunc(p, deg):
+    return {m: v for m, v in p.items() if sum(m) <= deg}
+
+
+def _metric_jets(n, rng, deg=4):
+    """Components at the origin (all indices down) of R, nabla R and nabla nabla R for a random
+    polynomial metric with g(0) = 1, computed from Christoffel symbols with truncated Taylor
+    polynomials; the curvature convention is checked against [nabla_a, nabla_b] w_c = R_abc^d w_d."""
+    zero = (0,) * n
+    one = {zero: Fraction(1)}
+    mons = [m for m in product(range(deg + 1), repeat=n) if 1 <= sum(m) <= deg]
+    gm = {}
+    for i in range(n):
+        for j in range(i, n):
+            p = {m: Fraction(rng.randint(-2, 2), rng.randint(1, 3)) for m in rng.sample(mons, 12)}
+            gm[i, j] = gm[j, i] = _padd(p, one) if i == j else p
+    hm = {k: _padd(v, _pscale(one, -1)) if k[0] == k[1] else v for k, v in gm.items()}
+    ginv = {(i, j): (dict(one) if i == j else {}) for i in range(n) for j in range(n)}
+    term = dict(ginv)
+    for _ in range(deg):
+        term = {(i, j): _padd(*[_pscale(_pmul(term[i, k], hm[k, j], deg), -1) for k in range(n)])
+                for i in range(n) for j in range(n)}
+        ginv = {k: _padd(ginv[k], term[k]) for k in ginv}
+    dg = {(k, i, j): _pdiff(gm[i, j], k) for k in range(n) for i in range(n) for j in range(n)}
+    G = {(l, i, j): _pscale(_padd(*[_pmul(ginv[l, k], _padd(dg[i, k, j], dg[j, k, i], _pscale(dg[k, i, j], -1)), deg - 1)
+                                    for k in range(n)]), Fraction(1, 2))
+         for l in range(n) for i in range(n) for j in range(n)}
+
+    def cov(Tc, rank, dd):
+        out = {}
+        for k in range(n):
+            for idx in product(range(n), repeat=rank):
+                parts = [_pdiff(Tc[idx], k)]
+                for s in range(rank):
+                    for l in range(n):
+                        parts.append(_pscale(_pmul(G[l, k, idx[s]], Tc[idx[:s] + (l,) + idx[s + 1:]], dd), -1))
+                out[(k,) + idx] = _ptrunc(_padd(*parts), dd)
+        return out
+
+    Rup = {}
+    for i, j, k, l in product(range(n), repeat=4):
+        parts = [_pdiff(G[l, i, k], j), _pscale(_pdiff(G[l, j, k], i), -1)]
+        for m in range(n):
+            parts += [_pmul(G[m, i, k], G[l, j, m], deg - 2), _pscale(_pmul(G[m, j, k], G[l, i, m], deg - 2), -1)]
+        Rup[i, j, k, l] = _ptrunc(_padd(*parts), deg - 2)
+    Rd = {(i, j, k, l): _ptrunc(_padd(*[_pmul(Rup[i, j, k, m], gm[m, l], deg - 2) for m in range(n)]), deg - 2)
+          for i, j, k, l in product(range(n), repeat=4)}
+    w = {(k,): {zero: Fraction(rng.randint(-3, 3)), **{tuple(int(i == j) for j in range(n)): Fraction(rng.randint(-3, 3))
+                                                       for i in range(n)}} for k in range(n)}
+    ddw = cov(cov(w, 1, deg - 1), 2, deg - 2)
+    for i, j, k in product(range(n), repeat=3):
+        lhs = _padd(ddw[i, j, k], _pscale(ddw[j, i, k], -1)).get(zero, 0)
+        assert lhs == sum(Rup[i, j, k, l].get(zero, 0) * w[(l,)].get(zero, 0) for l in range(n))
+    dR = cov(Rd, 4, deg - 3)
+    ddR = cov(dR, 5, deg - 4)
+
+    def nested(Tc, rank, prefix=()):
+        if len(prefix) == rank:
+            return Tc[prefix].get(zero, Fraction(0))
+        return [nested(Tc, rank, prefix + (i,)) for i in range(n)]
+    return {"R": nested(Rd, 4), "∇R": nested(dR, 5), "∇∇R": nested(ddR, 6)}
+
+
+def _negated(x):
+    return [_negated(y) for y in x] if isinstance(x, list) else -x
+
+
+def test_bianchi_identities_and_commutators():
+    space = index_space("L", dim=D)
+    Rm = riemann_tensor(space)
+    p, q, r, s, t = space.indices("p q r s t")
+    ric = lambda i, j, k: Rm(k, i, -k, j)
+    # second Bianchi identity and its contractions
+    assert not tensor_reduce(covariant_derivative(Rm(-p, -q, -r, -s), -t) + covariant_derivative(Rm(-q, -t, -r, -s), -p)
+                             + covariant_derivative(Rm(-t, -p, -r, -s), -q)).terms
+    contracted = covariant_derivative(ric(p, -q, r), -p) - covariant_derivative(Rm(s, r, -s, -r), -q) / 2
+    assert not tensor_reduce(contracted).terms
+    twice = (covariant_derivative(covariant_derivative(ric(p, q, r), -q), -p)
+             - covariant_derivative(covariant_derivative(Rm(s, r, -s, -r), -t), t) / 2)
+    assert not tensor_reduce(twice).terms
+    # the commutator: nabla_c nabla_a R^c_b - nabla_a nabla_c R^c_b is quadratic in the curvature
+    comm = (covariant_derivative(covariant_derivative(ric(r, -q, t), -s), -r)
+            - covariant_derivative(covariant_derivative(ric(r, -q, t), -r), -s))
+    red = tensor_reduce(comm)
+    assert red.terms and all(len(fs) == 2 and all(h is Rm for h, _ in fs) for _, fs in red.terms)
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_derivative_normal_forms_agree_with_a_metric(seed):
+    # Normal forms in the weight-4 sector with two free indices agree with the components of a
+    # random metric; negating the curvature (the opposite commutator sign) breaks the explicit
+    # commutator, so the convention is tested too.
+    rng = random.Random(seed)
+    space = index_space("L", dim=D)
+    Rm = riemann_tensor(space)
+    p, q, r, s = space.indices("p q r s")
+    arrays = _metric_jets(3, rng)
+    eye = [[int(i == j) for j in range(3)] for i in range(3)]
+    mons = [fs for heads in ([Rm, Rm], [_derivative_head(_derivative_head(Rm, space), space)])
+            for fs in _contractions(heads, (-p, -q))]
+    expr = TensorExpr._make([(ws.number(rng.choice([-3, -2, -1, 1, 2, 3])), fs) for fs in mons])
+    red = tensor_reduce(expr)
+    assert len(red.terms) < len(expr.terms)
+    assert tensor_components(red, arrays, 3, eye) == tensor_components(expr, arrays, 3, eye)
+    comm = (covariant_derivative(covariant_derivative(Rm(s, r, -s, -q), -r), -p)
+            - covariant_derivative(covariant_derivative(Rm(s, r, -s, -q), -p), -r))
+    red = tensor_reduce(comm)
+    assert tensor_components(red, arrays, 3, eye) == tensor_components(comm, arrays, 3, eye)
+    flipped = {k: _negated(v) for k, v in arrays.items()}
+    assert tensor_components(red, flipped, 3, eye) != tensor_components(comm, flipped, 3, eye)
+
+
+# ---------------------------------------------------------------- certificates
+
+def test_certificates_are_checked():
+    space = index_space("L", dim=4)
+    Rm = riemann_tensor(space)
+    p, q, r, s = space.indices("p q r s")
+    x = Rm(p, q, r, s) * Rm(-p, -r, -q, -s)
+    res = tensor_reduce(x, certify=True)
+    assert res["trust"] == "certified" and res["value"] == Rm(p, q, r, s) * Rm(-p, -q, -r, -s) / 2
+    assert check_certificate(x, res["value"], res["certificate"])
+    c0, fs0, desc0 = res["certificate"][0]
+    assert not check_certificate(x, res["value"], [(2 * c0, fs0, desc0)] + res["certificate"][1:])
+    assert not check_certificate(x, res["value"], [(c0, fs0, ("identity", 0, 7))] + res["certificate"][1:])
+    # dimension-dependent instances are certified too: the Lanczos tensor in four dimensions
+    lan = tensor_reduce(_lanczos(space, Rm), certify=True)
+    assert not lan["value"].terms and any(d[0] == "dimension" for _, _, d in lan["certificate"])
+
+
+# ---------------------------------------------------------------- Levi-Civita and subspaces
+
+def test_levi_civita():
+    L3 = index_space("L3", dim=3)
+    p, q, r, s = L3.indices("p q r s")
+    eps = levi_civita(L3, signature=1)
+    S3 = tensor_head("S3", [L3] * 2, symmetric(2))
+    assert canonicalize_indices(eps(p, q, r) * eps(-p, -q, -r)) == 6
+    assert canonicalize_indices(eps(p, q, r) * eps(-p, -q, -s)) == 2 * L3.delta(r, -s)
+    assert (eps(p, q, r) * S3(-p, -q)).is_zero()
+    M = index_space("M", dim=4)
+    i, j, k, l = M.indices("i j k l")
+    assert canonicalize_indices(levi_civita(M, signature=-1)(i, j, k, l) * M.epsilon(-i, -j, -k, -l)) == -24
+    with pytest.raises(ConventionRequiredError):
+        levi_civita(L3)
+    # eps^{pqr} eps_{stu} against components with a Lorentzian metric in 3 dimensions
+    N = index_space("N", dim=3)
+    x, y, z, u = N.indices("x y z u")
+    en = levi_civita(N, signature=-1)
+    V3 = tensor_head("V3", [N])
+    expr = en(x, y, z) * en(-x, -y, -u) * V3(u)
+    lor = [[-1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    arrays = {"V3": [2, -1, 3]}
+    assert tensor_components(canonicalize_indices(expr), arrays, 3, lor) == tensor_components(expr, arrays, 3, lor)
+    # Schouten identity in two dimensions: antisymmetrisation over three indices vanishes
+    L2 = index_space("L2", dim=2)
+    x2, y2, z2 = L2.indices("x y z")
+    e2 = levi_civita(L2, signature=1)
+    V2 = tensor_head("V2", [L2])
+    assert not tensor_reduce(e2(-x2, -y2) * V2(-z2) + e2(-y2, -z2) * V2(-x2) + e2(-z2, -x2) * V2(-y2)).terms
+
+
+def test_subspaces():
+    space = index_space("L", dim=D)
+    occ = space.subspace("o", ws.symbol("No"))
+    vir = space.subspace("v", ws.symbol("Nv"))
+    i, j = occ.indices("i j")
+    A, B = vir.indices("A B")
+    p, q = space.indices("p q")
+    fock = tensor_head("f", [space, space], symmetric(2))
+    t = tensor_head("t", [occ, vir])
+    assert canonicalize_indices(space.delta(i, -A)) == 0           # disjoint siblings
+    assert canonicalize_indices(space.delta(i, -i)) == ws.symbol("No")
+    assert canonicalize_indices(space.delta(p, -p)) == D
+    # a parent label contracted with a subspace label sums over the subspace
+    assert t(occ.indices("p"), B) * fock(-p, -A) == t(i, B) * fock(-i, -A)
+    # a delta that would put a parent index into a subspace slot stays (a projector)
+    proj = canonicalize_indices(space.delta(p, -i) * t(i, B))
+    assert len(proj.terms[0][1]) == 2
+    assert canonicalize_indices(space.delta(q, -p) * t(i, B) * fock(-i, p)) == canonicalize_indices(t(i, B) * fock(-i, q))
+    with pytest.raises(UnsupportedDomainError):
+        t(p, B)                                                     # a parent index in a subspace slot

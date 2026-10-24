@@ -23,13 +23,18 @@ Indexed tensors with dummy indices: index spaces with a dimension and a metric, 
 mono-term slot symmetries (symmetric, antisymmetric, Riemann), contractions, typed zero, metric and
 Kronecker-delta contraction, and canonical forms under slot symmetries, factor permutations and dummy
 renaming (canonicalize_indices; PLAN-V4 level L1), and normal forms modulo multi-term identities: the
-cyclic (first Bianchi) identity, user identities and, in integer dimension, dimension-dependent
-identities (tensor_reduce; level L2, a decision procedure within a sector).
+cyclic (first Bianchi) identity, user identities, the second Bianchi identity and commutators of covariant
+derivatives (weight-graded sectors) and, in integer dimension, dimension-dependent identities
+(tensor_reduce; level L2, a decision procedure within a sector, with checkable certificates). Bases of
+all contractions (tensor_basis) reproduce the FKWC counts; subspaces and the Levi-Civita tensor are
+supported.
 """,
     sections=[
         ("Spaces, indices and heads", ["index_space", "tensor_head", "symmetric", "antisymmetric", "riemann_symmetry"]),
         ("Expressions and canonical forms", ["TensorExpr", "canonicalize_indices", "tensor_components"]),
-        ("Multi-term identities", ["tensor_reduce", "cyclic_identity"]),
+        ("Multi-term identities", ["tensor_reduce", "cyclic_identity", "check_certificate"]),
+        ("Curvature and bases", ["riemann_tensor", "covariant_derivative", "tensor_basis"]),
+        ("Levi-Civita tensor", ["levi_civita"]),
     ],
     tutorial="""
 ```python
@@ -41,6 +46,9 @@ R = tensor_head("R", [L] * 4, riemann_symmetry())
 canonicalize_indices(R(a, b, c, d) + R(b, a, c, d))   # 0
 R(a, b, c, d) * R(-c, -d, -a, -b) == R(a, b, c, d) * R(-a, -b, -c, -d)   # True
 canonicalize_indices(L.metric(a, -a))                 # D
+
+Rm = riemann_tensor(L)                                # first and second Bianchi, [nabla, nabla]
+len(tensor_basis([Rm] * 3)), len(tensor_basis(Rm, weight=6))   # 8 and 17 (FKWC)
 ```
 """,
 )
@@ -57,11 +65,18 @@ ENTRIES = [
     entry("index_space", [("index_space(name, dim=None, metric=\"g\")", "an index space with a dimension and a symmetric metric (`metric=None`: no metric).")],
           module="wolfsymb.tensor",
           details=["`L.indices(\"a b c\")` returns index labels; `-a` is the lowered index.",
+                   "`L.subspace(name, dim)` is a subspace sharing the metric and delta: its indices fill slots of "
+                   "`L` and contract with indices of `L` (the sum then runs over the subspace), the delta between "
+                   "disjoint subspaces is zero, and a delta that would put an index of `L` into a subspace slot stays "
+                   "as a projector.",
                    "`L.metric` is the metric head (symmetric, 2 slots) and `L.delta` the Kronecker delta; both are contracted "
                    "by `canonicalize_indices`, and their traces give `dim`.",
                    "With a metric, a dummy pair may be raised and lowered together (T^a S_a = T_a S^a)."],
           setup=SETUP,
-          examples={"Basic examples": ["L", "canonicalize_indices(g(a, b) * T(-b, c))", "canonicalize_indices(L.delta(a, -a))"]},
+          examples={"Basic examples": ["L", "canonicalize_indices(g(a, b) * T(-b, c))", "canonicalize_indices(L.delta(a, -a))"],
+                    "Scope": ["# occupied and virtual subspaces\no = L.subspace('o', symbol('No'))\nv = L.subspace('v', symbol('Nv'))\n"
+                              "i, j = o.indices('i j')\nA = v.indices('A')\n"
+                              "canonicalize_indices(L.delta(i, -A)), canonicalize_indices(L.delta(i, -i))"]},
           related=["tensor_head", "canonicalize_indices"], guides=G),
     entry("tensor_head", [("tensor_head(name, slots, symmetry=None)", "a tensor head with slots in index spaces and a mono-term symmetry.")],
           module="wolfsymb.tensor",
@@ -109,16 +124,22 @@ ENTRIES = [
                                      "    R(a, b, c, d) * R(-a, -b, -c, -d), R(a, b, c, d) * R(-a, -c, -b, -d))]"]},
           algorithms=ALG, related=["TensorExpr", "tensor_reduce", "tensor_components"], guides=G),
     entry("tensor_reduce", [("tensor_reduce(expr)", "the normal form modulo the declared multi-term identities."),
-                            ("tensor_reduce(expr, return_basis=True)", "also the independent monomials of the closed sector.")],
+                            ("tensor_reduce(expr, return_basis=True)", "also the independent monomials of the closed sector."),
+                            ("tensor_reduce(expr, certify=True)", "{\"value\", \"certificate\", \"trust\"}: the normal form with a checked certificate.")],
           module="wolfsymb.tensor",
           details=["The monomials of `expr` (after `canonicalize_indices`) are closed under the identities of their heads "
-                   "(`tensor_head(..., identities=[cyclic_identity()])` for the Riemann tensor) and, for an integer "
+                   "(`tensor_head(..., identities=[cyclic_identity()])` for the Riemann tensor), the second Bianchi identity "
+                   "and the commutators of covariant derivatives (heads made by `covariant_derivative` from `riemann_tensor`; "
+                   "sectors are graded by weight, R = 2 and each ∇ = 1) and, for an integer "
                    "dimension n, under antisymmetrisation over n + 1 indices of equal variance, which vanishes in dimension n "
                    "(`dimension_identities=False` turns this off). Each instance is a linear relation among canonical "
                    "monomials.",
                    "The relations are put in reduced echelon form, larger monomials eliminated first; the normal form is the "
                    "unique combination of the remaining monomials, so two expressions agree modulo the identities exactly "
                    "when their normal forms do (a decision procedure within the sector).",
+                   "With `certify=True` the elimination is replayed as a certificate: identity instances (monomial and "
+                   "descriptor) with coefficients such that expr − value = Σ cᵢ instanceᵢ, checked by `check_certificate` "
+                   "before it is returned.",
                    "Counts reproduced: 3 quadratic and 8 cubic Riemann scalars in generic dimension, 6 cubic in four "
                    "dimensions; the Gauss–Bonnet (Lanczos) tensor vanishes in D = 4 and not in symbolic D."],
           setup=SETUP,
@@ -132,7 +153,7 @@ ENTRIES = [
           algorithms="- Sectors and the elimination order: PLAN-V4 §3.12. Invariant counts: S. A. Fulling, R. C. King, B. G. "
                      "Wybourne and C. J. Cummins, *Normal forms for tensor polynomials: I. The Riemann tensor*, Class. Quantum "
                      "Grav. 9 (1992) 1151–1197.",
-          related=["canonicalize_indices", "cyclic_identity"], guides=G),
+          related=["canonicalize_indices", "cyclic_identity", "check_certificate", "tensor_basis"], guides=G),
     entry("cyclic_identity", [("cyclic_identity()", "the first Bianchi identity R_abcd + R_acdb + R_adbc = 0, for tensor_head(..., identities=[...]).")],
           module="wolfsymb.tensor",
           details=["Identities are lists of (coefficient, permutation): Σ c_j T(idx[perm_j[0]], …) = 0. `tensor_reduce` applies "
@@ -148,4 +169,79 @@ ENTRIES = [
           setup=SETUP,
           examples={"Basic examples": ["tensor_components(V(a) * V(-a), {'V': [1, 2, 3]}, 3, [[1, 0, 0], [0, 1, 0], [0, 0, 1]])"]},
           related=["canonicalize_indices"], guides=G),
+    entry("check_certificate", [("check_certificate(expr, value, certificate)", "True when expr − value is the certified combination of identity instances.")],
+          module="wolfsymb.tensor",
+          details=["Each entry (c, monomial, descriptor) names an instance: (\"identity\", k, j) is the j-th declared identity of "
+                   "factor k, (\"commutator\", k, i) the commutator of derivative slots i and i + 1, (\"dimension\", slots) an "
+                   "antisymmetrisation over n + 1 slots. The checker confirms that the descriptor applies to the monomial, "
+                   "regenerates the instance term by term and verifies the sum exactly with `canonicalize_indices`.",
+                   "It does not use the elimination that produced the certificate (that runs partly in C++), only the instance "
+                   "generator and the canonicaliser."],
+          setup=SETUP,
+          examples={"Basic examples": ["x = R(a, b, c, d) * R(-a, -c, -b, -d)\nres = tensor_reduce(x, certify=True)\nres['value']",
+                                       "check_certificate(x, res['value'], res['certificate'])",
+                                       "c0, m0, d0 = res['certificate'][0]\ncheck_certificate(x, res['value'], [(2 * c0, m0, d0)])"]},
+          related=["tensor_reduce"], guides=G),
+    entry("riemann_tensor", [("riemann_tensor(space, name=\"R\")", "the Riemann tensor of the Levi-Civita connection of a space with a metric.")],
+          module="wolfsymb.tensor",
+          details=["Riemann slot symmetries and the first Bianchi identity, plus, for heads made by `covariant_derivative`, the "
+                   "second Bianchi identity ∇_[e R_ab]cd = 0 and the commutators "
+                   "(∇_a∇_b − ∇_b∇_a) ω_c = R_abc^d ω_d (Wald's convention; upper indices get the opposite sign).",
+                   "Registered as the curvature of the space: commutators of derivatives of any tensor of the space use it."],
+          setup=SETUP,
+          examples={"Basic examples": ["Rm = riemann_tensor(L, 'Rm')\ntensor_reduce(Rm(a, b, c, d) + Rm(a, c, d, b) + Rm(a, d, b, c))"],
+                    "Applications": ["# the contracted Bianchi identity: nabla^a R_ab = (1/2) nabla_b R",
+                                     "Rm = riemann_tensor(L, 'Rm')\nric = lambda i, j, k: Rm(k, i, -k, j)\n"
+                                     "tensor_reduce(covariant_derivative(ric(a, -b, c), -a) - covariant_derivative(Rm(d, e, -d, -e), -b) / 2)"]},
+          related=["covariant_derivative", "tensor_basis", "tensor_reduce"], guides=G),
+    entry("covariant_derivative", [("covariant_derivative(expr, index)", "∇_index expr for the Levi-Civita connection (Leibniz rule).")],
+          module="wolfsymb.tensor",
+          details=["The derivative index comes first: `covariant_derivative(T(a, b), c)` is ∇_c T_ab, a head ∇T with the slots "
+                   "(c, a, b), the symmetries and identities of T shifted by one, and for the curvature the second Bianchi "
+                   "identity. Repeated derivatives give ∇∇T (outermost index first); they do not commute, and `tensor_reduce` "
+                   "relates the orders through the commutator.",
+                   "The metric and the delta are covariantly constant; scalar coefficients are treated as constants."],
+          setup=SETUP,
+          examples={"Basic examples": ["covariant_derivative(T(a, b), -c)",
+                                       "Rm = riemann_tensor(L, 'Rm')\nric = lambda i, j, k: Rm(k, i, -k, j)\n"
+                                       "# nabla_c nabla_a R^c_b - nabla_a nabla_c R^c_b is quadratic in the curvature\n"
+                                       "tensor_reduce(covariant_derivative(covariant_derivative(ric(c, -b, d), -a), -c)\n"
+                                       "              - covariant_derivative(covariant_derivative(ric(c, -b, d), -c), -a))"]},
+          related=["riemann_tensor", "tensor_reduce"], guides=G),
+    entry("tensor_basis", [("tensor_basis(heads, free=())", "independent contractions of a product of heads modulo the declared identities."),
+                           ("tensor_basis([heads1, heads2, ...], free=())", "the same for a sector of several products (weight-graded)."),
+                           ("tensor_basis(R, weight=w)", "scalars of weight w in the curvature R and its covariant derivatives (R = 2, ∇ = 1).")],
+          module="wolfsymb.tensor",
+          details=["Every slot is contracted except the `free` indices. The canonical monomials are enumerated by orderly "
+                   "generation: each step contracts (or assigns a free index to) the first open slot of a canonical partial "
+                   "monomial, with open slots treated as interchangeable, so each class is produced once without listing "
+                   "all (2n − 1)!! pairings.",
+                   "The sector is closed under the identities and reduced as in `tensor_reduce`; the basis is the set of "
+                   "monomials without a pivot (the smallest in canonical order are kept).",
+                   "Reproduced (PLAN-V4 F1, F1b): 3, 8, 26 Riemann scalars of degree 2, 3, 4 in generic dimension, 6 and 13 "
+                   "in four dimensions; 17 scalars of weight 6 with derivatives (15 in four dimensions, 16 in five). The "
+                   "algebraic counts agree with the numeric rank of all contractions on random curvature tensors."],
+          setup=SETUP,
+          examples={"Basic examples": ["Rm = riemann_tensor(L, 'Rm')\n[len(tensor_basis([Rm] * k)) for k in (2, 3)]",
+                                       "tensor_basis(Rm, weight=4)"],
+                    "Scope": ["# four dimensions: two cubic scalars are dependent\nL4 = index_space('L4', dim=4)\n"
+                              "len(tensor_basis([riemann_tensor(L4)] * 3))",
+                              "# tensors with free indices\nlen(tensor_basis([Rm, Rm], free=(-a, -b)))"]},
+          algorithms="- Counts: S. A. Fulling, R. C. King, B. G. Wybourne and C. J. Cummins, *Normal forms for tensor polynomials: "
+                     "I. The Riemann tensor*, Class. Quantum Grav. 9 (1992) 1151–1197. Sectors and certificates: PLAN-V4 §3.12.",
+          related=["tensor_reduce", "riemann_tensor"], guides=G),
+    entry("levi_civita", [("levi_civita(space, signature)", "the Levi-Civita tensor of a space with an integer dimension and a metric.")],
+          module="wolfsymb.tensor",
+          details=["Totally antisymmetric in its n slots. A product of two is replaced by the generalised Kronecker delta: "
+                   "ε^{a1…an} ε_{b1…bn} = signature · δ^{a1…an}_{b1…bn}, with the metric for pairs of equal variance.",
+                   "`signature` (+1 Euclidean, −1 Lorentzian: the sign of the metric determinant) is a convention and must be "
+                   "given; without it `ConventionRequiredError` is raised.",
+                   "Antisymmetrisation over n + 1 indices (Schouten identities) is applied by `tensor_reduce`."],
+          setup=SETUP,
+          examples={"Basic examples": ["L3 = index_space('L3', dim=3)\np, q, r, s = L3.indices('p q r s')\neps = levi_civita(L3, signature=1)\n"
+                                       "canonicalize_indices(eps(p, q, r) * eps(-p, -q, -s))",
+                                       "M = index_space('M', dim=4)\ni, j, k, l = M.indices('i j k l')\nem = levi_civita(M, signature=-1)\n"
+                                       "canonicalize_indices(em(i, j, k, l) * em(-i, -j, -k, -l))"],
+                    "Possible issues": ["# raises ConventionRequiredError\nlevi_civita(index_space('L3', dim=3))"]},
+          related=["index_space", "tensor_reduce"], guides=G),
 ]

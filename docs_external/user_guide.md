@@ -124,6 +124,18 @@ Multi-term identities: declare them on the head and use `tensor_reduce`.
 R = tensor_head("R", [L] * 4, riemann_symmetry(), identities=[cyclic_identity()])
 tensor_reduce(R(a, b, c, d) * R(-a, -c, -b, -d))       # (1/2) R_abcd R^abcd
 L4 = index_space("L4", dim=4)                          # integer dimension: dimension-dependent identities too
+tensor_reduce(R(a, b, c, d) * R(-a, -c, -b, -d), certify=True)   # value + checked certificate
+```
+
+Curvature, covariant derivatives and bases of invariants:
+
+```python
+Rm = riemann_tensor(L)                                 # Bianchi I and II, [∇, ∇] in Wald's convention
+e = L.indices("e")
+covariant_derivative(Rm(-a, -b, -c, -d), -e)           # ∇_e R_abcd (the derivative index comes first)
+len(tensor_basis([Rm] * 4)), len(tensor_basis(Rm, weight=6))   # 26 and 17 (FKWC)
+o = L.subspace("o", symbol("No"))                      # subspaces: disjoint siblings, projecting deltas
+eps = levi_civita(L4, signature=-1)                    # ε ε = signature · generalised delta
 ```
 
 ## η-functions (weak-coupling QSC)

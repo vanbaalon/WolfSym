@@ -299,9 +299,12 @@ Mathematica 15 timings from the same expressions with `ClearSystemCache[]` befor
 | TrigToExp: sin(x) cos(2x) + tan(x) | 0.026 ms | 0.029 ms | – |
 | ExpToTrig: e^{2ix} + e^{−2ix} + 3 | 0.0056 ms | 0.007 ms | – |
 | 10 trigonometric identities (proved) | 2.1 ms (10/10) | 6.0 ms (`Simplify`, 10/10) | 217 ms (`simplify`, 7/10) |
-| Canonicalise R_abcd R^cdab | 0.18 ms | – | 2.3 ms (`canon_bp`) |
-| Canonicalise a cubic Riemann scalar | 0.63 ms | – | 3.6 ms |
-| Canonicalise a quartic Riemann scalar | 1.24 ms | – | 5.1 ms |
+| Canonicalise R_abcd R^cdab | 0.021 ms | – | 2.2 ms (`canon_bp`) |
+| Canonicalise a cubic Riemann scalar | 0.034 ms | – | 3.6 ms |
+| Canonicalise a quartic Riemann scalar | 0.047 ms | – | 4.9 ms |
+| Basis of quartic Riemann scalars, generic D (26 of 57 monomials) | 0.19 s | – | – |
+| Basis of quartic Riemann scalars, D = 4 (13) | 3.2 s | – | – |
+| Basis of weight-6 curvature scalars with ∇ (17 of 51 monomials) | 0.027 s | – | – |
 | solve x² + y² = a, x − y = b | 1.6 ms | 9.4 ms (`Solve`) | – |
 | solve x³ − a x + b = 0, y = x² | 1.5 ms | 4.5 ms | – |
 | solve katsura-3 with a parameter | 14 ms | 96 ms | – |
@@ -310,8 +313,10 @@ Mathematica 15 timings from the same expressions with `ClearSystemCache[]` befor
 WolfSymb is ahead or level on every row: TrigReduce and ExpToTrig run in C++ (exact Fourier coefficients on integer
 frequency vectors, cpp/tools/trig.cpp); the Python versions they replaced took 0.57 ms and 0.022 ms on the two
 rows where Mathematica had been ahead. SymPy's `simplify` does not reduce three of the ten identities to zero
-(cos 3x, sin 5x and the triple product). No Mathematica tensor package was timed (xAct is not installed);
-the tensor counts are checked against FKWC instead (see the `tensor_reduce` reference).
+(cos 3x, sin 5x and the triple product). The tensor canonicaliser runs in C++ (cpp/tensor/canon.cpp; the Python
+search it replaced took 0.18–1.24 ms on the three rows). No Mathematica tensor package was timed (xAct is not
+installed); the bases are checked against Fulling, King, Wybourne and Cummins (1992) and, for the algebraic ones,
+against the numeric rank of all contractions on random curvature tensors (see the `tensor_basis` reference).
 
 ## Harmonic polylogarithms: WolfSymb against HPL 2.0
 

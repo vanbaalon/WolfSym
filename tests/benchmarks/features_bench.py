@@ -12,7 +12,8 @@ import sympy as sp
 from sympy.core.cache import clear_cache
 
 import wolfsymb as ws
-from wolfsymb.tensor import canonicalize_indices, index_space, riemann_symmetry, tensor_head
+from wolfsymb.tensor import (canonicalize_indices, index_space, riemann_symmetry, riemann_tensor, tensor_basis,
+                             tensor_head)
 from wolfsymb.trig import trig_expand, trig_reduce
 
 
@@ -67,7 +68,17 @@ def tensor_rows():
              ("canonicalise a quartic Riemann scalar",
               lambda: Rs(a_, b_, c_, d_) * Rs(-a_, e_, -c_, f_) * Rs(-b_, g_, -e_, h_) * Rs(-d_, -g_, -f_, -h_),
               lambda: R(a, b, c, d) * R(-a, e, -c, f) * R(-b, g, -e, h) * R(-d, -g, -f, -h))]
-    return [(name, best(lambda: canonicalize_indices(w())), best(lambda: s().canon_bp(), 5, True)) for name, s, w in cases]
+    rows = [(name, best(lambda: canonicalize_indices(w())), best(lambda: s().canon_bp(), 5, True)) for name, s, w in cases]
+    for label, dim, products, weight in (("quartic Riemann scalars, generic D", ws.symbol("D"), 4, None),
+                                         ("quartic Riemann scalars, D = 4", 4, 4, None),
+                                         ("weight-6 curvature scalars with nabla", ws.symbol("D"), None, 6)):
+        def run():
+            # fresh heads each run: nothing is cached between runs
+            Rm = riemann_tensor(index_space("L", dim=dim))
+            return tensor_basis(Rm, weight=weight) if weight else tensor_basis([Rm] * products)
+        n = len(run())
+        rows.append((f"basis of {label} ({n})", best(run, 3), None))
+    return rows
 
 
 def solve_rows():

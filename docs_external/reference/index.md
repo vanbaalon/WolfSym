@@ -42,6 +42,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`canonical`](canonical.md) — the L0 normal form of `e`; the identity on every constructed expression.
 - [`canonicalize_indices`](canonicalize_indices.md) — the canonical form of a tensor expression.
 - [`capabilities`](capabilities.md) — a dict describing what the installed version implements (feature detection).
+- [`check_certificate`](check_certificate.md) — True when expr − value is the certified combination of identity instances.
 - [`clifford_algebra`](clifford_algebra.md) — the Clifford algebra {g_i, g_j} = 2·metric[i][j] on generators g0, g1, ….
 - [`codegen.compile`](codegen.compile.md) — the compiler behind `compile_expressions`: C code generation, system compiler, cached shared library.
 - [`coeff`](coeff.md) — the coefficient of the monomial m (coefficient 1) in the expanded form of e.
@@ -54,6 +55,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`context`](context.md) — the immutable context with these conventions (characteristic 0).
 - [`cos`](cos.md) — the cosine function.
 - [`cosh`](cosh.md) — the hyperbolic cosine.
+- [`covariant_derivative`](covariant_derivative.md) — ∇_index expr for the Levi-Civita connection (Leibniz rule).
 - [`cyclic_identity`](cyclic_identity.md) — the first Bianchi identity R_abcd + R_acdb + R_adbc = 0, for tensor_head(..., identities=[...]).
 - [`default_actions`](default_actions.md) — the kernel's default candidate moves for e, breadth-first from the root.
 - [`default_context`](default_context.md) — the context used when no context is given.
@@ -129,6 +131,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`jacobian`](jacobian.md) — the m × n matrix ∂fᵢ/∂xⱼ (rows for functions, columns for variables).
 - [`latex`](latex.md) — LaTeX source for `e` (output only).
 - [`leaf_count`](leaf_count.md) — Mathematica's LeafCount of `e`.
+- [`levi_civita`](levi_civita.md) — the Levi-Civita tensor of a space with an integer dimension and a metric.
 - [`lie_algebra`](lie_algebra.md) — the universal enveloping algebra of a Lie algebra, with PBW normal ordering.
 - [`limit`](limit.md) — the two-sided limit of f as x → a.
 - [`log`](log.md) — the natural logarithm (principal branch, cut along (−∞, 0]).
@@ -190,6 +193,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`replace_at`](replace_at.md) — replaces only the subexpression at `path` by `value`.
 - [`resultant`](resultant.md) — the resultant of two polynomials with respect to x.
 - [`riemann_symmetry`](riemann_symmetry.md) — the mono-term symmetries R_abcd = −R_bacd = −R_abdc = R_cdab.
+- [`riemann_tensor`](riemann_tensor.md) — the Riemann tensor of the Levi-Civita connection of a space with a metric.
 - [`run`](run.md) — evaluates text containing operations (series, limits, expand, factor, N, ...) in FacetIR surface syntax.
 - [`serialize`](serialize.md) — deterministic bytes (CBOR, schema version 1) encoding `e` and its context.
 - [`series`](series.md) — the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`).
@@ -222,6 +226,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`syntax`](syntax.md) — switches the display and parse syntax inside the block and restores it afterwards.
 - [`tan`](tan.md) — the tangent function.
 - [`tanh`](tanh.md) — the hyperbolic tangent.
+- [`tensor_basis`](tensor_basis.md) — independent contractions of a product of heads modulo the declared identities.
 - [`tensor_components`](tensor_components.md) — numeric components of an expression from component arrays of its heads.
 - [`tensor_head`](tensor_head.md) — a tensor head with slots in index spaces and a mono-term symmetry.
 - [`tensor_reduce`](tensor_reduce.md) — the normal form modulo the declared multi-term identities.

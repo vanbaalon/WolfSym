@@ -5,13 +5,17 @@
 >
 > `tensor_reduce(expr, return_basis=True)`  
 > also the independent monomials of the closed sector.
+>
+> `tensor_reduce(expr, certify=True)`  
+> {"value", "certificate", "trust"}: the normal form with a checked certificate.
 
 *Module:* `wolfsymb.tensor`
 
 ## Details
 
-- The monomials of `expr` (after `canonicalize_indices`) are closed under the identities of their heads (`tensor_head(..., identities=[cyclic_identity()])` for the Riemann tensor) and, for an integer dimension n, under antisymmetrisation over n + 1 indices of equal variance, which vanishes in dimension n (`dimension_identities=False` turns this off). Each instance is a linear relation among canonical monomials.
+- The monomials of `expr` (after `canonicalize_indices`) are closed under the identities of their heads (`tensor_head(..., identities=[cyclic_identity()])` for the Riemann tensor), the second Bianchi identity and the commutators of covariant derivatives (heads made by `covariant_derivative` from `riemann_tensor`; sectors are graded by weight, R = 2 and each ∇ = 1) and, for an integer dimension n, under antisymmetrisation over n + 1 indices of equal variance, which vanishes in dimension n (`dimension_identities=False` turns this off). Each instance is a linear relation among canonical monomials.
 - The relations are put in reduced echelon form, larger monomials eliminated first; the normal form is the unique combination of the remaining monomials, so two expressions agree modulo the identities exactly when their normal forms do (a decision procedure within the sector).
+- With `certify=True` the elimination is replayed as a certificate: identity instances (monomial and descriptor) with coefficients such that expr − value = Σ cᵢ instanceᵢ, checked by `check_certificate` before it is returned.
 - Counts reproduced: 3 quadratic and 8 cubic Riemann scalars in generic dimension, 6 cubic in four dimensions; the Gauss–Bonnet (Lanczos) tensor vanishes in D = 4 and not in symbolic D.
 
 ## Examples
@@ -55,7 +59,7 @@ tensor_reduce(R3(p, q, r, s) * R3(-p, -q, -r, -s) - 4 * R3(r, p, -r, q) * R3(s, 
 
 ## Related functions
 
-[`canonicalize_indices`](canonicalize_indices.md) · [`cyclic_identity`](cyclic_identity.md)
+[`canonicalize_indices`](canonicalize_indices.md) · [`cyclic_identity`](cyclic_identity.md) · [`check_certificate`](check_certificate.md) · [`tensor_basis`](tensor_basis.md)
 
 ## Guides
 
