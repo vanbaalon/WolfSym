@@ -2,17 +2,17 @@
 
 The V1 targets are a median speedup over Mathematica of at least 10x, with no task more than 2x slower.
 
-**Result (fair harness, 2026-10-23): median 10.9x over the 34 like-for-like tasks, every checked output agreeing with Mathematica's. Five tasks are slower than Mathematica; one of them, `groebner_cyclic5` at 0.45x, misses the 2x limit.**
+**Result (fair harness, 2026-10-24): median 12.3x over the 34 like-for-like tasks, every checked output agreeing with Mathematica's. Two tasks are slower than Mathematica, both within the 2x limit: `gradient_reverse_200` (0.88x) and `groebner_cyclic4` (0.82x, 0.42 ms against 0.35 ms).**
 
 By milestone (like-for-like tasks), the median speedup is:
 
-- kernel (M1, 9 tasks): 8.8x;
-- series and derivatives (M2, 13 tasks): 50.1x;
-- algebras (M3, 5 tasks): 4.3x;
-- linear systems and code generation (M4, 4 tasks): 1.5x;
-- η-functions against the QSCWeakCoupling2 prototype (3 tasks): 27.4x.
+- kernel (M1, 9 tasks): 11.1x;
+- series and derivatives (M2, 13 tasks): 63.6x;
+- algebras (M3, 5 tasks): 4.4x;
+- linear systems and code generation (M4, 4 tasks): 1.7x;
+- η-functions against the QSCWeakCoupling2 prototype (3 tasks): 37.0x.
 
-The slower tasks are `groebner_cyclic5` (0.45x), `gradient_reverse_200` (0.66x), `linear_param_30` (0.77x), `jacobian_100` (0.84x) and `factor_mod_101` (0.98x).
+Since the first harness run (2026-10-23, median 10.9x): Gröbner bases moved to F4 (`groebner_cyclic5` 0.45x → 3.8x), the one-parameter linear solver checks its result with univariate arithmetic (`linear_param_30` 0.77x → 1.3x), and the series engine sums coefficients n-ary.
 
 ## Fair harness (audit A7)
 
@@ -21,7 +21,7 @@ The slower tasks are `groebner_cyclic5` (0.45x), `gradient_reverse_200` (0.66x),
 - **Same protocol on both sides.** Five timed runs per task, with no untimed warm-up; the median is reported, with the minimum and maximum. WolfSymb runs every task in a fresh process. Mathematica clears its caches (`ClearSystemCache[]`) before every run. A task over 30 s runs once, and 300 s is the time limit.
 - **Every result is checked.** Both sides compute a fingerprint: free symbols are set to fixed rationals derived from their names, series are truncated, lists are weighted, and the value is taken to 30 digits. Modular tasks compare exact residues. The η tasks compare canonical forms in the η algebra, up to the documented constant zero mode of Σ. The fingerprints must agree; tasks whose outputs cannot be compared by value (Gröbner normalisation, floating-point arrays, hand-made noncommutative words) are marked "–".
 - **Metadata.** The git hash, versions, machine and thread count are stored. A report on WolfSymb results from another commit is refused unless `--allow-stale` is given.
-- **Medians.** The "like-for-like" median excludes tasks where Mathematica runs a different formulation: hand-written noncommutative rewriting, and the complex square root for a branch. It also excludes tasks where both sides take under 1 ms. The median over all 48 tasks is 10.2x.
+- **Medians.** The "like-for-like" median excludes tasks where Mathematica runs a different formulation: hand-written noncommutative rewriting, and the complex square root for a branch. It also excludes tasks where both sides take under 1 ms. The median over all 48 tasks is 12.1x.
 - **Machine.** Apple M5 Max (arm64), 18 cores, macOS; WolfSymb with FLINT 3.6 on 4 threads, Python 3.14; Mathematica 15.0.1.
 - **Reproduce:**
   1. `python -m tests.benchmarks.harness wl` writes `harness.wl`; run it in a Wolfram kernel and export the association to `harness_mathematica.json`.
@@ -31,54 +31,54 @@ The slower tasks are `groebner_cyclic5` (0.45x), `gradient_reverse_200` (0.66x),
 
 | Task | WolfSymb median (min–max) | Mathematica median (min–max) | Speedup | Output | Formulation |
 |---|---:|---:|---:|:---:|:---:|
-| fateman_20 | 72.214 ms (68.627 ms–77.562 ms) | 1.83 s (1.83 s–1.84 s) | 25.3x | ✓ | same |
-| gaussian_power_200 | 10.377 ms (8.324 ms–11.457 ms) | 21.136 ms (19.959 ms–21.434 ms) | 2.0x | ✓ | same |
-| collect_product | 0.867 ms (0.824 ms–0.904 ms) | 8.298 ms (8.127 ms–8.434 ms) | 9.6x | ✓ | same |
-| together_50 | 6.356 ms (5.849 ms–7.121 ms) | 87.882 ms (85.844 ms–93.994 ms) | 13.8x | ✓ | same |
-| cancel_300 | 0.185 ms (0.152 ms–0.288 ms) | 1.620 ms (1.557 ms–1.750 ms) | 8.8x | ✓ | same |
-| gcd_trivariate | 0.621 ms (0.539 ms–0.998 ms) | 2.468 ms (2.200 ms–2.888 ms) | 4.0x | ✓ | same |
-| factor_trivariate | 0.453 ms (0.379 ms–0.593 ms) | 1.313 ms (1.217 ms–1.447 ms) | 2.9x | ✓ | same |
-| exp_sin_1000 | 45.518 ms (45.203 ms–47.380 ms) | 5.04 s (5.02 s–5.20 s) | 110.8x | ✓ | same |
-| nested_200 | 5.893 ms (5.574 ms–6.547 ms) | 214.992 ms (214.108 ms–223.249 ms) | 36.5x | ✓ | same |
-| rational_10000 | 4.003 ms (3.379 ms–4.463 ms) | 35.598 ms (33.908 ms–36.568 ms) | 8.9x | ✓ | same |
-| cancel_30 | 0.101 ms (0.092 ms–0.229 ms) | 21.761 ms (21.695 ms–22.472 ms) | 214.5x | ✓ | same |
-| alpha_power_40 | 1.547 ms (1.515 ms–1.644 ms) | 47.668 ms (46.901 ms–53.130 ms) | 30.8x | ✓ | same |
-| zhukovsky_explicit_40 | 0.131 ms (0.125 ms–0.183 ms) | 1.984 ms (1.965 ms–2.387 ms) | 15.2x | ✓ | same |
-| zhukovsky_branch_40 | 0.986 ms (0.869 ms–1.141 ms) | 20.42 s (20.30 s–20.68 s) | 20719.7x | ✓ | different |
-| gamma_eps_8 | 5.096 ms (4.968 ms–5.384 ms) | 255.121 ms (250.178 ms–261.612 ms) | 50.1x | ✓ | same |
-| weighted_g_u_16 | 0.234 ms (0.228 ms–0.347 ms) | 1.000 ms (0.905 ms–1.212 ms) | 4.3x | ✓ | same |
-| jacobian_100 | 0.724 ms (0.613 ms–0.762 ms) | 0.607 ms (0.588 ms–1.068 ms) | 0.8x | ✓ | same |
-| diff_10_nested | 0.226 ms (0.220 ms–0.261 ms) | 0.636 ms (0.629 ms–0.690 ms) | 2.8x | ✓ | same |
-| limit_tan_sin | 0.082 ms (0.073 ms–0.133 ms) | 7.500 ms (7.215 ms–11.674 ms) | 91.7x | ✓ | same |
-| limit_infinity | 0.054 ms (0.049 ms–0.155 ms) | 3.604 ms (3.387 ms–3.842 ms) | 67.1x | ✓ | same |
-| zhukovsky_reduce_20 | 4.412 ms (4.089 ms–4.684 ms) | 58.653 ms (58.401 ms–59.383 ms) | 13.3x | ✓ | same |
-| zhukovsky_basis | 0.055 ms (0.049 ms–0.123 ms) | 0.353 ms (0.309 ms–0.414 ms) | 6.4x | – | same |
-| momentum_reduce | 0.273 ms (0.261 ms–0.343 ms) | 3.030 ms (2.904 ms–3.268 ms) | 11.1x | ✓ | same |
-| groebner_cyclic4 | 0.230 ms (0.219 ms–0.436 ms) | 0.345 ms (0.284 ms–0.401 ms) | 1.5x | – | same |
-| minimal_polynomial_8 | 0.177 ms (0.168 ms–0.358 ms) | 0.427 ms (0.411 ms–0.597 ms) | 2.4x | ✓ | same |
-| weyl_power_30 | 44.893 ms (44.703 ms–46.582 ms) | 300.00 s (300.00 s–300.00 s) | 6682.6x | – | different |
-| su2_pbw_6 | 0.310 ms (0.300 ms–0.349 ms) | 2.53 s (2.50 s–2.56 s) | 8168.6x | – | different |
-| virasoro_products_6 | 13.035 ms (11.818 ms–13.568 ms) | 34.60 s (34.60 s–34.60 s) | 2654.6x | – | different |
-| clifford_4d_10 | 0.007 ms (0.007 ms–0.030 ms) | 0.117 ms (0.111 ms–0.187 ms) | 15.8x | – | different |
-| shift_power_12 | 1.297 ms (1.229 ms–1.387 ms) | 12.216 ms (11.752 ms–13.325 ms) | 9.4x | – | different |
-| linear_dense_300 | 37.918 ms (35.813 ms–42.547 ms) | 48.070 ms (46.777 ms–51.281 ms) | 1.3x | ✓ | same |
-| linear_sparse_2000 | 1.15 s (1.13 s–1.20 s) | 1.97 s (1.90 s–2.05 s) | 1.7x | ✓ | same |
-| linear_param_30 | 10.676 ms (10.191 ms–11.440 ms) | 8.200 ms (8.071 ms–15.169 ms) | 0.8x | ✓ | same |
-| compiled_eval_1e6 | 1.515 ms (1.462 ms–2.406 ms) | 16.329 ms (16.097 ms–18.484 ms) | 10.8x | – | same |
-| gradient_reverse_200 | 1.691 ms (1.407 ms–1.766 ms) | 1.110 ms (1.065 ms–1.452 ms) | 0.7x | ✓ | same |
-| gaussian_factor | 0.302 ms (0.284 ms–0.540 ms) | 0.898 ms (0.845 ms–0.976 ms) | 3.0x | ✓ | same |
-| factor_mod_101 | 0.248 ms (0.220 ms–0.359 ms) | 0.242 ms (0.232 ms–0.328 ms) | 1.0x | ✓ | same |
-| inverse_series_200 | 19.153 ms (18.223 ms–21.658 ms) | 38.10 s (38.10 s–38.10 s) | 1989.1x | ✓ | same |
-| stirling_ratio_20 | 1.469 ms (1.252 ms–1.534 ms) | 126.451 ms (118.447 ms–131.095 ms) | 86.1x | ✓ | same |
-| weyl_modes_3x10 | 108.085 ms (101.516 ms–123.850 ms) | 300.49 s (300.49 s–300.49 s) | 2780.2x | – | different |
-| cancel_3000 | 1.491 ms (1.440 ms–1.718 ms) | 23.518 ms (22.933 ms–24.982 ms) | 15.8x | ✓ | same |
-| factor_mod_101_x600 | 4.718 ms (4.697 ms–5.039 ms) | 8.975 ms (8.873 ms–11.306 ms) | 1.9x | ✓ | same |
-| jacobian_300 | 2.311 ms (2.173 ms–4.088 ms) | 2.980 ms (2.932 ms–3.312 ms) | 1.3x | ✓ | same |
-| groebner_cyclic5 | 13.142 ms (12.565 ms–17.669 ms) | 5.896 ms (5.477 ms–6.098 ms) | 0.4x | – | same |
-| minimal_polynomial_16 | 0.558 ms (0.534 ms–0.758 ms) | 1.037 ms (0.948 ms–1.180 ms) | 1.9x | ✓ | same |
-| eta_stuffle_1234_12345 | 0.754 ms (0.732 ms–1.218 ms) | 50.769 ms (48.971 ms–51.808 ms) | 67.3x | ✓ | same |
-| eta_sigma_u3 | 38.475 ms (36.612 ms–41.624 ms) | 53.199 ms (52.672 ms–409.437 ms) | 1.4x | ✓ | same |
-| eta_shift_3i | 46.369 ms (42.905 ms–671.308 ms) | 1.27 s (1.23 s–1.27 s) | 27.4x | ✓ | same |
+| fateman_20 | 55.085 ms (52.642 ms–63.913 ms) | 1.83 s (1.83 s–1.84 s) | 33.2x | ✓ | same |
+| gaussian_power_200 | 8.039 ms (7.431 ms–9.337 ms) | 21.136 ms (19.959 ms–21.434 ms) | 2.6x | ✓ | same |
+| collect_product | 0.746 ms (0.730 ms–0.800 ms) | 8.298 ms (8.127 ms–8.434 ms) | 11.1x | ✓ | same |
+| together_50 | 7.278 ms (6.178 ms–7.633 ms) | 87.882 ms (85.844 ms–93.994 ms) | 12.1x | ✓ | same |
+| cancel_300 | 0.142 ms (0.136 ms–0.218 ms) | 1.620 ms (1.557 ms–1.750 ms) | 11.4x | ✓ | same |
+| gcd_trivariate | 0.557 ms (0.485 ms–0.670 ms) | 2.468 ms (2.200 ms–2.888 ms) | 4.4x | ✓ | same |
+| factor_trivariate | 0.366 ms (0.351 ms–0.516 ms) | 1.313 ms (1.217 ms–1.447 ms) | 3.6x | ✓ | same |
+| exp_sin_1000 | 38.573 ms (37.947 ms–39.846 ms) | 5.04 s (5.02 s–5.20 s) | 130.7x | ✓ | same |
+| nested_200 | 4.543 ms (4.534 ms–4.927 ms) | 214.992 ms (214.108 ms–223.249 ms) | 47.3x | ✓ | same |
+| rational_10000 | 2.931 ms (2.896 ms–3.979 ms) | 35.598 ms (33.908 ms–36.568 ms) | 12.1x | ✓ | same |
+| cancel_30 | 0.093 ms (0.084 ms–0.203 ms) | 21.761 ms (21.695 ms–22.472 ms) | 234.0x | ✓ | same |
+| alpha_power_40 | 1.209 ms (1.184 ms–1.262 ms) | 47.668 ms (46.901 ms–53.130 ms) | 39.4x | ✓ | same |
+| zhukovsky_explicit_40 | 0.137 ms (0.125 ms–0.195 ms) | 1.984 ms (1.965 ms–2.387 ms) | 14.5x | ✓ | same |
+| zhukovsky_branch_40 | 0.825 ms (0.746 ms–0.940 ms) | 20.42 s (20.30 s–20.68 s) | 24768.2x | ✓ | different |
+| gamma_eps_8 | 4.009 ms (3.927 ms–4.273 ms) | 255.121 ms (250.178 ms–261.612 ms) | 63.6x | ✓ | same |
+| weighted_g_u_16 | 0.228 ms (0.222 ms–0.342 ms) | 1.000 ms (0.905 ms–1.212 ms) | 4.4x | ✓ | same |
+| jacobian_100 | 0.533 ms (0.514 ms–0.613 ms) | 0.607 ms (0.588 ms–1.068 ms) | 1.1x | ✓ | same |
+| diff_10_nested | 0.201 ms (0.182 ms–0.209 ms) | 0.636 ms (0.629 ms–0.690 ms) | 3.2x | ✓ | same |
+| limit_tan_sin | 0.065 ms (0.063 ms–0.127 ms) | 7.500 ms (7.215 ms–11.674 ms) | 115.2x | ✓ | same |
+| limit_infinity | 0.047 ms (0.043 ms–0.144 ms) | 3.604 ms (3.387 ms–3.842 ms) | 76.3x | ✓ | same |
+| zhukovsky_reduce_20 | 3.679 ms (3.603 ms–3.885 ms) | 58.653 ms (58.401 ms–59.383 ms) | 15.9x | ✓ | same |
+| zhukovsky_basis | 0.045 ms (0.042 ms–0.101 ms) | 0.353 ms (0.309 ms–0.414 ms) | 7.8x | – | same |
+| momentum_reduce | 0.244 ms (0.235 ms–0.333 ms) | 3.030 ms (2.904 ms–3.268 ms) | 12.4x | ✓ | same |
+| groebner_cyclic4 | 0.418 ms (0.361 ms–0.632 ms) | 0.345 ms (0.284 ms–0.401 ms) | 0.8x | – | same |
+| minimal_polynomial_8 | 0.305 ms (0.276 ms–0.468 ms) | 0.427 ms (0.411 ms–0.597 ms) | 1.4x | ✓ | same |
+| weyl_power_30 | 39.819 ms (39.540 ms–40.770 ms) | 300.00 s (300.00 s–300.00 s) | 7534.2x | – | different |
+| su2_pbw_6 | 0.271 ms (0.254 ms–0.300 ms) | 2.53 s (2.50 s–2.56 s) | 9331.6x | – | different |
+| virasoro_products_6 | 12.362 ms (10.888 ms–14.874 ms) | 34.60 s (34.60 s–34.60 s) | 2799.1x | – | different |
+| clifford_4d_10 | 0.006 ms (0.006 ms–0.022 ms) | 0.117 ms (0.111 ms–0.187 ms) | 19.1x | – | different |
+| shift_power_12 | 1.189 ms (1.172 ms–1.352 ms) | 12.216 ms (11.752 ms–13.325 ms) | 10.3x | – | different |
+| linear_dense_300 | 34.372 ms (31.745 ms–40.136 ms) | 48.070 ms (46.777 ms–51.281 ms) | 1.4x | ✓ | same |
+| linear_sparse_2000 | 960.687 ms (953.492 ms–973.993 ms) | 1.97 s (1.90 s–2.05 s) | 2.1x | ✓ | same |
+| linear_param_30 | 6.136 ms (6.070 ms–6.438 ms) | 8.200 ms (8.071 ms–15.169 ms) | 1.3x | ✓ | same |
+| compiled_eval_1e6 | 1.019 ms (0.994 ms–1.340 ms) | 16.329 ms (16.097 ms–18.484 ms) | 16.0x | – | same |
+| gradient_reverse_200 | 1.259 ms (1.242 ms–1.295 ms) | 1.110 ms (1.065 ms–1.452 ms) | 0.9x | ✓ | same |
+| gaussian_factor | 0.285 ms (0.262 ms–0.488 ms) | 0.898 ms (0.845 ms–0.976 ms) | 3.2x | ✓ | same |
+| factor_mod_101 | 0.212 ms (0.208 ms–0.341 ms) | 0.242 ms (0.232 ms–0.328 ms) | 1.1x | ✓ | same |
+| inverse_series_200 | 14.683 ms (14.422 ms–15.245 ms) | 38.10 s (38.10 s–38.10 s) | 2594.6x | ✓ | same |
+| stirling_ratio_20 | 1.183 ms (1.117 ms–1.449 ms) | 126.451 ms (118.447 ms–131.095 ms) | 106.9x | ✓ | same |
+| weyl_modes_3x10 | 93.836 ms (92.934 ms–101.835 ms) | 300.49 s (300.49 s–300.49 s) | 3202.3x | – | different |
+| cancel_3000 | 1.505 ms (1.422 ms–1.626 ms) | 23.518 ms (22.933 ms–24.982 ms) | 15.6x | ✓ | same |
+| factor_mod_101_x600 | 4.537 ms (4.510 ms–4.668 ms) | 8.975 ms (8.873 ms–11.306 ms) | 2.0x | ✓ | same |
+| jacobian_300 | 2.297 ms (2.124 ms–3.656 ms) | 2.980 ms (2.932 ms–3.312 ms) | 1.3x | ✓ | same |
+| groebner_cyclic5 | 1.558 ms (1.398 ms–2.077 ms) | 5.896 ms (5.477 ms–6.098 ms) | 3.8x | – | same |
+| minimal_polynomial_16 | 0.697 ms (0.672 ms–0.854 ms) | 1.037 ms (0.948 ms–1.180 ms) | 1.5x | ✓ | same |
+| eta_stuffle_1234_12345 | 0.691 ms (0.676 ms–1.018 ms) | 50.769 ms (48.971 ms–51.808 ms) | 73.4x | ✓ | same |
+| eta_sigma_u3 | 33.999 ms (32.817 ms–36.631 ms) | 53.199 ms (52.672 ms–409.437 ms) | 1.6x | ✓ | same |
+| eta_shift_3i | 34.365 ms (34.261 ms–555.327 ms) | 1.27 s (1.23 s–1.27 s) | 37.0x | ✓ | same |
 
 ## Earlier suite (best of three, warm; superseded)
 

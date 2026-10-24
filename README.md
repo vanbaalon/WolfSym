@@ -85,19 +85,19 @@ design decisions are in `docs_external/adr/`.
 
 Measured against Mathematica 15 with the fair benchmark harness: five cold runs per task, WolfSymb in a fresh process per task, Mathematica caches cleared per run, and every output checked against Mathematica's (Apple M5 Max, medians):
 
-- **Median speedup: 10.9x** over the 34 like-for-like tasks, with no output disagreements.
+- **Median speedup: 12.3x** over the 34 like-for-like tasks, with no output disagreements.
 - By milestone, the median speedup is:
-  - kernel: 8.8x;
-  - series and derivatives: 50.1x;
-  - algebras: 4.3x;
-  - linear systems and code generation: 1.5x;
-  - η-functions against the Mathematica prototype: 27.4x.
+  - kernel: 11.1x;
+  - series and derivatives: 63.6x;
+  - algebras: 4.4x;
+  - linear systems and code generation: 1.7x;
+  - η-functions against the Mathematica prototype: 37.0x.
 - Gröbner bases (F4, multi-modular over Q): katsura-9 in 0.41 s against 71 s for Mathematica's `GroebnerBasis` and 102 s for Singular's `modStd`; `solve` (rational univariate representation, certified real roots) is 1.4–7× faster than msolve on the standard benchmarks (see [benchmarks](docs_external/benchmarks.md#gröbner-bases-and-polynomial-systems)).
-- Five tasks are slower than Mathematica: `groebner_cyclic5` at 0.45x (outside the V1 limit of 2x), `gradient_reverse_200` at 0.66x, `linear_param_30` at 0.77x, `jacobian_100` at 0.84x and `factor_mod_101` at 0.98x.
+- Two tasks are slower than Mathematica, both within the V1 limit of 2x: `gradient_reverse_200` at 0.88x and `groebner_cyclic4` at 0.82x (0.42 ms against 0.35 ms).
 
 | Task | WolfSymb | Mathematica 15 | Speedup |
 |---|---:|---:|---:|
-| Fateman benchmark (f·(f+1), f = (1+x+y+z+t)^20) | 72.2 ms | 1.83 s | 25x |
+| Fateman benchmark (f·(f+1), f = (1+x+y+z+t)^20) | 55.1 ms | 1.83 s | 33x |
 | together of 50 rational functions | 6.36 ms | 87.9 ms | 14x |
 | Series of exp(sin x) to order 1000 | 45.5 ms | 5.04 s | 111x |
 | Series of (sin tan x − tan sin x)/x^7 to order 30 | 0.10 ms | 21.8 ms | 214x |
@@ -114,9 +114,9 @@ Measured against Mathematica 15 with the fair benchmark harness: five cold runs 
 | η shift by 3i | 46.4 ms | 1.27 s | 27x |
 | Sparse linear system, 2000 unknowns | 1.15 s | 1.97 s | 1.7x |
 | Dense linear system, 300 unknowns | 37.9 ms | 48.1 ms | 1.3x |
-| Jacobian of 100 residuals in 100 unknowns | 0.72 ms | 0.61 ms | 0.8x |
-| Gradient of one expression in 200 variables | 1.69 ms | 1.11 ms | 0.7x |
-| Gröbner basis of cyclic-5 | 13.1 ms | 5.90 ms | 0.4x |
+| Jacobian of 100 residuals in 100 unknowns | 0.53 ms | 0.61 ms | 1.1x |
+| Gradient of one expression in 200 variables | 1.26 ms | 1.11 ms | 0.9x |
+| Gröbner basis of cyclic-5 | 1.56 ms | 5.90 ms | 3.8x |
 
 The very large ratios are algorithmic: lazy series against Mathematica's `Series`, the explicit root against Mathematica's complex square-root series, and native rewriting against pattern rules (Mathematica has no built-in noncommutative algebra, so those tasks are excluded from the like-for-like median). The full table, the protocol and the earlier SymPy and SymEngine comparison are in [docs_external/benchmarks.md](docs_external/benchmarks.md).
 
