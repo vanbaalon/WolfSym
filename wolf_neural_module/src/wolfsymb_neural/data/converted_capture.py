@@ -50,7 +50,12 @@ class Boundary:
         if not self.minimum<=leaves<=10000:raise Ineligible('size outside evaluation bounds')
         variables=kernel.symbols(expr)
         if not variables or len(variables)>4:raise Ineligible('scalar symbol/isolation bound')
-        guards=[kernel.decode(c['expression_cbor']) for c in conditions]
+        guards=[]
+        for c in conditions:
+            guard=kernel.decode(c['expression_cbor'])
+            if (c.get('kind')!='nonzero' or c.get('digest')!=kernel.digest(guard) or guard.context!=expr.context
+                    or c.get('expression')!=kernel.text(guard)):raise Ineligible('invalid written guard metadata')
+            guards.append(guard)
         checker=GuardedChecker(expr,guards,LIMITS,point_count=8);checker.check(expr)
         with kernel.ws.time_limit(2):key=renaming_fingerprint(expr,seconds=2)
         row={'schema':VERSION,'purpose':'external_development_evaluation_only','training_admitted':False,
@@ -124,6 +129,7 @@ class StaticReader:
                 stmt=tree.body[0]
                 if isinstance(stmt,ast.Expr) and isinstance(stmt.value,ast.Constant) and isinstance(stmt.value.value,str):continue
                 if self.barrier:continue
+                if '**' in line:raise Ineligible('ambiguous source double-star operator')
                 if isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name):
                     self.env[stmt.targets[0].id]=self.value(stmt.value)
                 elif isinstance(stmt,ast.Expr):self.value(stmt.value)
@@ -138,6 +144,7 @@ def inventory(directory,output,*,archive,converter_revision,target=100,minimum_l
     directory=Path(directory).resolve();output=Path(output);archive=Path(archive).resolve()
     if output.exists():raise FileExistsError('capture snapshots are immutable; use a fresh output')
     output.mkdir(parents=True);boundary=Boundary(minimum_leaves=minimum_leaves);files=[]
+    (output/'capture_source.py').write_bytes(Path(__file__).read_bytes())
     for path in sorted(directory.glob('*.ws')):
         if path.is_symlink() or not path.is_file():continue
         match=PAPER.match(path.name)

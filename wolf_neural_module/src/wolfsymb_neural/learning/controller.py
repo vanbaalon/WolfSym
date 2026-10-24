@@ -52,7 +52,7 @@ def forward(p,x,*,xp=np):
 
 
 def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,predictions=None,components='full'):
-    if mode not in ('pairwise','soft_ce','near_best') or objective not in ('terminal','ns2','b2_advantage') or components not in ('full','policy_only'):raise ValueError('invalid controller objective')
+    if mode not in ('pairwise','soft_ce','near_best','imitation') or objective not in ('terminal','ns2','b2_advantage') or components not in ('full','policy_only'):raise ValueError('invalid controller objective')
     out=forward(p,b['x'],xp=xp) if predictions is None else predictions;mask=b['mask'];count=xp.maximum(xp.sum(mask),1)
     target=b['ns2_benefit'] if objective=='ns2' else b['benefit']
     regression_mask=mask
@@ -69,7 +69,18 @@ def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,pr
     entropy=-xp.sum(weights*xp.log(xp.maximum(weights,1e-20)),axis=-1)
     gap=xp.log(xp.maximum(xp.sum(mask,axis=-1),1))-entropy
     informative=xp.minimum(1.,xp.maximum(gap,0)/.05)*(xp.sum(mask,axis=-1)>1)
-    if mode=='near_best':
+    if mode=='imitation':
+        # A demonstrated inverse path supplies a policy observation, not proof
+        # that the other actions are mathematically bad. Their value masks stay
+        # zero. Keep policy eligibility separate from observed continuation cost.
+        candidates=b['policy_candidates'];demonstration=b['demonstration']*candidates
+        imitation_logits=xp.where(candidates>0,out[:,:,0]/.05,-1e9)
+        imitation_prob=xp.exp(imitation_logits-xp.max(imitation_logits,axis=-1,keepdims=True))*candidates
+        imitation_prob/=xp.maximum(xp.sum(imitation_prob,axis=-1,keepdims=True),1e-20)
+        demonstration/=xp.maximum(xp.sum(demonstration,axis=-1,keepdims=True),1e-20)
+        active=(xp.sum(demonstration,axis=-1)>0).astype(xp.float32)
+        policy=xp.sum(-xp.sum(demonstration*xp.log(xp.maximum(imitation_prob,1e-20)),axis=-1)*active)/xp.maximum(xp.sum(active),1)
+    elif mode=='near_best':
         best=xp.max(xp.where(mask>0,target,-1e9),axis=-1,keepdims=True)
         acceptable=mask*(target>=best-.001)
         acceptable=acceptable/xp.maximum(xp.sum(acceptable,axis=-1,keepdims=True),1)

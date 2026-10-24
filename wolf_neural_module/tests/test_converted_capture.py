@@ -49,6 +49,14 @@ def test_operation_result_is_not_faked_for_later_assignments():
     assert len(b.records)==1 and 'a' not in r.env
 
 
+def test_written_guard_identity_and_ambiguous_operators_are_rejected():
+    b,r=read('factor(x/y + y)');row=b.records[0];bad=copy.deepcopy(row['conditions']);bad[0]['digest']='0'*64
+    with pytest.raises(C.Ineligible,match='guard metadata'):
+        C.Boundary(minimum_leaves=1).record(kernel.decode(row['expression_cbor']),conditions=bad,provenance=row['provenance'])
+    assert not read('factor(x**2+y)')[0].records
+    assert read('factor(x^2+y)')[0].records
+
+
 def test_converter_handoff_requires_explicit_clean_evidence():
     b,r=read('factor(x+y)');row=b.records[0];p=row['provenance']
     for key,value in [('conversion_status','lossy'),('dependency_status','failed'),

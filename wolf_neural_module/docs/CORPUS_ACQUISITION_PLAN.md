@@ -141,6 +141,77 @@ Run the equal-budget garden-versus-inverse-scramble ablation before attributing
 benefit to the more elaborate data engine. Retain all NS-2 scale/review and
 promotion gates; no frozen test is used to choose these changes.
 
+### Implementation checkpoint: owned inputs and converter boundary
+
+The CA-1.4 implementation starts at commit `10ff61b`. It adds bounded disposable
+screening processes, source/kernel pins, resumable SQLite staging, conservative
+ancestry inheritance, protected-key-only reservations, and original calculation
+constructors. Historical exports and source pins are unchanged. Default constructor
+variant zero reproduces the old input; coefficient variants retain its ancestry.
+
+Screening 5,520 proposals selected 1,576 TRAIN inputs and 500 development-validation
+inputs. TRAIN covers 52 named recipes in 16 ancestry components; validation covers
+31 named recipes in seven components. Three captures of one computation remain
+one mechanism. The 2,000-TRAIN, 60-recipe and 30-held-group targets have **not**
+been met. At most 10% of selected inputs are small controls; the remaining inputs
+have 100–10,000 leaves. No solver result influences this selection.
+
+An outcome-independent 400/100 tranche produced 8,368 states and 60,352 edges.
+The full replay audit passed, including regeneration and independent endpoint
+checks. `learning.graph_views` adds 747 TRAIN intermediate panels, references the
+same expression garden, preserves the 100 held roots, and masks unexecuted moves.
+Its continuation values are best known in the observed graph, not bounded-search
+or global optima. Three width-zero conditional models train with the existing
+float32 encoder and pass NumPy/MLX parity. Comparison results and release decisions
+belong in the round-four receipt, not inferred from training loss.
+
+The TRAIN-only representation probe found five identical-feature pairs and no
+conflicting continuation labels in 1,147 panels. This does not establish that the
+representation is sufficient. It leaves the proposed larger encoder behind its
+diagnostic gate. No held labels were copied into training.
+
+Natural-computation gardens supplied zero verified inverse construction paths
+among their 400 TRAIN roots. Both ablation arms exclude these roots. Fifty
+deliberately easy, original factor/expand controls provide verified reverse paths;
+they are **one** mechanism, separately tagged. Their comparison cannot establish
+a garden-data advantage on natural calculations.
+
+The conservative static reader inspected the converter's 100 source files and
+admitted zero inputs. Translation losses and unsupported definitions leave the
+100-expression/20-workflow target open. Local snapshots, file hashes and rejection
+reasons are retained. No converted script was executed. The snapshot's converter
+revision is unknown discovery metadata; no unseen-paper claim is made.
+
+The converter can capture dynamic rational intermediates using
+`wolfsymb_neural.data.converted_capture.Boundary.record` **before preprocessing**:
+
+```python
+boundary.record(expression, conditions=written_nonzero_conditions, provenance={
+    "paper": paper_id, "notebook_sha256": notebook_hash, "ws_sha256": script_hash,
+    "locator": {"cell": cell_id, "statement": statement_id},
+    "converter_revision": converter_revision, "kernel_revision": kernel.provenance(),
+    "dependency_status": "resolved", "conversion_status": "exact",
+    "execution_status": "bounded_allowlisted", "guards_status": "captured_before_normalization",
+    "operation": "simplify", "producing_operation": "rational matrix-entry construction",
+})
+```
+
+Each condition contains `kind="nonzero"`, `digest`, `expression`, and
+`expression_cbor`; these must agree and share the expression context. Failed
+dependencies, approximations and lost guards remain ineligible. The static reader
+accepts only straight-line exact arithmetic and stops after an unknown statement;
+it never treats a failed binding as a free symbol or invents an operation result.
+Notebook captures remain evaluation-only. Record original notebook/cell mappings
+in the handoff; the current discovery snapshot supplies only `.ws` line locators.
+
+Reproduce with `scripts/owned_curriculum_campaign.py` (`prepare`, `graph`, `probe`,
+`controls`, `inverse`, `audit`, `losses`) and the existing
+`scripts/controller_campaign.py` (`train`, `compare`). Each worker uses one FLINT
+thread; jobs are capped at one hour. `data.owned_staging` refuses changed resume
+identities. Choose a new output for source changes, retaining old snapshots.
+Learned parent-frontier convergence and the no-model integration gate remain
+separate open work; the parent currently supports the bounded B2 adapter.
+
 ## Next training batch: 500 candidate seeds
 
 | Original computation source | Candidates | Capture point |

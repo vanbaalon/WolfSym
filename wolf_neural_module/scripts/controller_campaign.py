@@ -123,7 +123,7 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
         'component_interval':ci,'components':len(groups),'production_promoted':False,'neural_benefit_claimed':False,
         'frozen_test_shards_opened':False,'isolated_deadline_supervision':isolated,'strict_wall_time_claim':False,
         'script_sha256':sha(Path(__file__)),
-        'limitations':['small pilot; construction-group interval is descriptive with only two held mechanisms',
+        'limitations':[f'engineering pilot; descriptive interval from {len(groups)} held ancestry components',
             'bounded teachers supply best-known endpoints; no optimality claim',
             'supervisor accounts IPC and admission time but is not a hard real-time guarantee' if isolated else 'single process; non-interruptible native calls may overrun']}
     atomic(output,(json.dumps(report,indent=2)+'\n').encode());return report
@@ -134,6 +134,7 @@ def main():
     p.add_argument('--dataset',type=Path,default=None);p.add_argument('--models',type=Path,default=None)
     p.add_argument('--catalogue',choices=('v2','v3'),default='v2');p.add_argument('--per-family',type=int,default=12);p.add_argument('--epochs',type=int,default=20);p.add_argument('--width',type=int,choices=[0,32,64],default=32);p.add_argument('--budgets',type=float,nargs='+',default=[.1,1.]);p.add_argument('--profile',choices=['legacy','audit-eager','audit-lazy'],default='audit-lazy');p.add_argument('--every-panel',action='store_true');p.add_argument('--isolated',action='store_true')
     p.add_argument('--garden',type=Path);p.add_argument('--seconds',type=float,default=3500);p.add_argument('--workers',type=int,default=8);p.add_argument('--output',type=Path)
+    p.add_argument('--training-mode',choices=('near_best','imitation'),default='near_best')
     a=p.parse_args();kernel.ws.set_threads(1)
     a.dataset=a.dataset or (LOCAL/'controller-next-data-v7' if a.command=='prepare' else LOCAL/'controller-features-v5')
     a.models=a.models or (LOCAL/'controller-next-models-v7' if a.command=='train' else LOCAL/'controller-final-v6/full')
@@ -142,7 +143,7 @@ def main():
         a.dataset.mkdir(parents=True,exist_ok=True);atomic(a.dataset/'reservations.json',(json.dumps(receipt,indent=2)+'\n').encode())
         result=D.prepare(rows,a.dataset,seconds=a.seconds,workers=a.workers,budget=replace(D.DEFAULT,catalogue=a.catalogue,max_actions=64,max_depth=8,max_candidates=8,max_subsets=8,seconds=5),panel_size=12,maximum=128,garden_directory=a.garden)
     elif a.command=='train':
-        result={str(seed):train(a.dataset,a.models/f'seed-{seed}',seed=seed,width=a.width,epochs=a.epochs,batch_size=16,seconds=min(a.seconds,1100),conditional=a.catalogue=='v3',mode='near_best',objective='ns2',semantic_weight=0,selection_metric='mean_best_known_regret') for seed in (0,1,2)}
+        result={str(seed):train(a.dataset,a.models/f'seed-{seed}',seed=seed,width=a.width,epochs=a.epochs,batch_size=16,seconds=min(a.seconds,1100),conditional=a.catalogue=='v3',mode=a.training_mode,objective='ns2',semantic_weight=0,selection_metric='mean_best_known_regret') for seed in (0,1,2)}
     elif a.command=='compare':result=compare(a.dataset,a.models,a.output or ROOT/'reports/controller_pilot.json',budgets=a.budgets,profile=a.profile,amortized=not a.every_panel,isolated=a.isolated,job_seconds=min(a.seconds,3500))
     elif a.command=='student':
         m=D._manifest(a.dataset/'dataset.json');eligible={r['id'] for r in m['cases'] if r['split']=='train' and 'tensors' in r}

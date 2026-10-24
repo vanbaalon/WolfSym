@@ -421,11 +421,13 @@ def audit_family(store,family,provenance,deadline=None):
     if kernel.digest(exprs[root])!=provenance['root_digest']:raise VerificationError('root provenance differs')
     if provenance.get('source')=='original_constructor':
         from itertools import islice
-        from . import reversible
+        from . import reversible,inverse_seeds
         from ..data import owned_curriculum
         if provenance['constructor_version']==reversible.VERSION:regenerated=reversible.regenerate(provenance)
         elif provenance['constructor_version']==owned_curriculum.VERSION:regenerated=owned_curriculum.regenerate(provenance)
+        elif provenance['constructor_version']==inverse_seeds.VERSION:regenerated=inverse_seeds.regenerate(provenance)
         else:
+            if provenance['constructor_version'] not in (VERSION,CONSTRUCTOR):raise VerificationError('unregistered original constructor version')
             factory=_legacy_contrast_seeds if provenance['constructor_version']==VERSION else contrast_seeds
             regenerated=next(islice(factory(provenance['index']+1),provenance['index'],None))
         if not provenance.get('student_trace') and not provenance.get('student_segments') and kernel.decode(regenerated['expression_cbor'])!=exprs[root]:raise VerificationError('contrast regeneration differs')
@@ -483,7 +485,11 @@ def audit_family(store,family,provenance,deadline=None):
             guards.append(guard)
         # A reused query can carry more constraints than its family's original
         # root. Check this node on its own recorded domain, never a weaker one.
-        GuardedChecker(exprs[root],guards,budget).check(expr)
+        try:GuardedChecker(exprs[root],guards,budget,point_count=8).check(expr)
+        except ResourceLimit:
+            # Required evidence is eight independent defined evaluations. Only
+            # pay for a larger fallback pool when those eight are inconclusive.
+            GuardedChecker(exprs[root],guards,budget,point_count=32).check(expr)
     replayed=0;forward={};memo=StateCache(budget)
     for eid,source,target,raw,exact,modular in store.db.execute('SELECT id,source,target,action,exact,modular FROM edges WHERE family=?',(family,)):
         if deadline:deadline()

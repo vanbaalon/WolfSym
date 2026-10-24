@@ -4,6 +4,7 @@ from collections import Counter,defaultdict
 from dataclasses import replace
 import json
 from pathlib import Path
+import time
 
 from wolfsymb_neural import kernel
 from wolfsymb_neural.check import replay
@@ -55,8 +56,33 @@ def diagnose(comparison,output):
     atomic(output,(json.dumps(result,indent=2)+'\n').encode());return result
 
 
+def probe(dataset,output):
+    """Exact within-panel feature aliasing, using TRAIN observations only."""
+    import numpy as np
+    from wolfsymb_neural.learning.checkpoint import read_tensors
+    manifest=D._manifest(Path(dataset)/'dataset.json');examples=[];pairs=0;conflicts=0;panels=0
+    for case in manifest['cases']:
+        if case['split']!='train' or 'tensors' not in case:continue
+        arrays=read_tensors(Path(case.get('artifact_directory',dataset))/'cases'/f'{case["id"]}.safetensors',case['tensors']['shapes'])
+        known=np.flatnonzero(arrays['mask']>0);panels+=1
+        for position,i in enumerate(known):
+            for j in known[position+1:]:
+                if not np.array_equal(arrays['x'][i],arrays['x'][j]):continue
+                pairs+=1;gap=abs(float(arrays['ns2_benefit'][i]-arrays['ns2_benefit'][j]))
+                if gap<=.001:continue
+                conflicts+=1
+                if len(examples)<20:examples.append({'case':case['id'],'component':case['component'],
+                    'actions':[case['actions'][i],case['actions'][j]],'observed_work_penalized_gap':gap})
+    result={'schema':'train-feature-aliasing/1','dataset':manifest['id'],'train_panels':panels,'identical_feature_pairs':pairs,
+        'conflicting_pairs':conflicts,'examples':examples,'validation_or_test_used':False,
+        'architecture_gate':'investigate designated-variable features' if conflicts else 'exact within-panel aliasing not demonstrated; keep current encoder',
+        'limitations':['absence of exact collisions does not establish adequate representation or exclude approximate aliasing',
+                       'best-known continuation differences can include differing bounded search discoveries']}
+    atomic(output,(json.dumps(result,indent=2)+'\n').encode());return result
+
+
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=('prepare','graph','losses','audit'))
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=('prepare','graph','controls','inverse','losses','probe','audit'))
     p.add_argument('--staging',type=Path,default=ROOT/'local/round4-owned-staging-v2');p.add_argument('--dataset',type=Path,default=ROOT/'local/round4-owned-teachers-v1')
     p.add_argument('--output',type=Path);p.add_argument('--comparison',type=Path,default=ROOT/'local/round3-controller-student-models-v1/comparison-amortized.json')
     p.add_argument('--train',type=int,default=400);p.add_argument('--validation',type=int,default=100)
@@ -72,12 +98,30 @@ def main():
     elif args.command=='graph':
         from wolfsymb_neural.learning.graph_views import prepare
         result=prepare(args.dataset,args.output or ROOT/'local/round4-owned-graph-v1',seconds=args.seconds)
+    elif args.command=='inverse':
+        from wolfsymb_neural.learning.inverse_control import prepare
+        result=prepare(args.dataset,args.output or ROOT/'local/round4-inverse-control-v1',seconds=args.seconds)
+    elif args.command=='controls':
+        from wolfsymb_neural.learning.inverse_seeds import seeds
+        rows,reservations=D.reserve(list(seeds()),corpora=[ROOT/'local/benchmark-candidate-v3',ROOT/'local/benchmark-coverage-v2-r2'])
+        destination=args.output or ROOT/'local/round4-owned-controls-v1';destination.mkdir(parents=True,exist_ok=True)
+        atomic(destination/'reservations.json',(json.dumps(reservations,indent=2)+'\n').encode())
+        result=D.augment(args.dataset,rows,destination,budget=replace(D.DEFAULT,catalogue='v3',max_actions=64,max_depth=8,
+            max_candidates=8,max_subsets=8,seconds=5),panel_size=12,maximum=128,seconds=args.seconds,workers=args.workers)
     elif args.command=='losses':result=diagnose(args.comparison,args.output or ROOT/'reports/round4_loss_analysis.json')
+    elif args.command=='probe':result=probe(args.dataset,args.output or ROOT/'reports/round4_feature_probe.json')
     else:
         from wolfsymb_neural.garden.store import GardenStore
         from wolfsymb_neural.garden.audit import audit
         manifest=D._manifest(args.dataset/'dataset.json')
-        with GardenStore(manifest['garden_directory']) as store:checked=audit(store)
+        if not 0<args.seconds<=3600:raise ValueError('audit job bound')
+        started=time.monotonic()
+        def deadline():
+            if time.monotonic()-started>=args.seconds:raise TimeoutError('bounded audit incomplete; no release')
+        def progress(record):
+            print(json.dumps(record),flush=True)
+        with GardenStore(manifest['garden_directory']) as store:
+            with kernel.ws.time_limit(args.seconds):checked=audit(store,deadline=deadline,progress=progress)
         result={'garden':checked,'semantic':D.audit_semantics(args.dataset),'labels':D.index_labels(args.dataset)}
         if args.output:atomic(args.output,(json.dumps(result,indent=2)+'\n').encode())
     print(json.dumps({k:v for k,v in result.items() if k in ('status','id','garden','derived_train_decisions','pairs','unique_inputs','checked_path_artifacts')},indent=2))
