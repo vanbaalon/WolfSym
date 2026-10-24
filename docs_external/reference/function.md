@@ -34,7 +34,7 @@ phi(x, y**2) + f(x)
 diff(f(x**2), x)
 ```
 ```text
-= 2 * x * fderiv(f, seq{1}, x^2)
+= 2 * x * f'(x^2)
 ```
 
 ### Scope
@@ -66,7 +66,7 @@ A derivative at a non-symbol argument:
 substitute(diff(f(x), x), {x: 0})
 ```
 ```text
-= fderiv(f, seq{1}, 0)
+= f'(0)
 ```
 
 ### Properties and relations

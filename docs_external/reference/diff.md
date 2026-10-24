@@ -56,7 +56,7 @@ f = function('f', 1)
 diff(f(x**2), x, 2)
 ```
 ```text
-= 4 * x^2 * fderiv(f, seq{2}, x^2) + 2 * fderiv(f, seq{1}, x^2)
+= 4 * x^2 * f''(x^2) + 2 * f'(x^2)
 ```
 
 ```python
