@@ -97,6 +97,7 @@ class DeadlineSolver:
         fallback=SimplifyResult(expr,(),cost,cost,Check(True,'true','exact','identity',0),kernel.conditions(expr,budget),Statistics(),
             'supervisor_deadline',Goal(),'neural' if self.checkpoint else 'b2',False,encoded,kernel.digest(expr),budget).to_dict()
         latest=fallback;snapshots=0;final=False;sent=False;was_warm=bool(self.process and self.process.is_alive());startup=0.
+        incumbents=[{'seconds':0.,'cost':cost,'depth':0,'actions':0,'kind':'identity'}]
         if time.monotonic()<limit:
             tick=time.monotonic()
             try:self.warm(seconds=max(0.,limit-time.monotonic()))
@@ -108,9 +109,13 @@ class DeadlineSolver:
             while time.monotonic()<limit and self.connection.poll(max(0.,limit-time.monotonic())):
                 message=json.loads(self.connection.recv_bytes(MAX_JSON_BYTES))
                 if 'error' in message:self._retire();raise ValueError('worker verification/search failed: '+message['error'])
-                if time.monotonic()>limit:break
+                admitted_at=time.monotonic()
+                if admitted_at>limit:break
                 candidate=message['result']
                 if candidate['complexity_after']<=latest['complexity_after']:
+                    if candidate['complexity_after']<latest['complexity_after']:
+                        incumbents.append({'seconds':admitted_at-started,'cost':candidate['complexity_after'],
+                            'depth':len(candidate['trace']),'actions':candidate['stats']['actions_attempted'],'kind':message['kind']})
                     latest=candidate
                 elif message['kind']=='final':
                     improvements=latest['stats']['improvements']
@@ -126,6 +131,7 @@ class DeadlineSolver:
         return {'result':latest,'wall_seconds':elapsed,'overrun_seconds':max(0.,elapsed-budget.seconds),
                 'snapshots_admitted':snapshots,'worker_completed':final,'resident_worker':was_warm,
                 'startup_seconds':startup,'checkpoint_loading_seconds':self.loading_seconds,'worker_replacements':self.replacements,
+                'incumbents':incumbents,'incumbent_clock':'supervisor_admission',
                 'protocol':'isolated_native_incumbents/1','production_promoted':False}
 
     def close(self):
