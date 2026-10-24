@@ -98,6 +98,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`euler_lagrange`](euler_lagrange.md) — the Euler-Lagrange expression E_u = Σ (−D)^α ∂L/∂u_α (the field equation is E_u = 0).
 - [`EulerGamma`](EulerGamma.md) — the Euler–Mascheroni constant γ_E = 0.5772…
 - [`evaluate`](evaluate.md) — substitutes exact values (backend "exact", the default) and returns an expression.
+- [`evaluate_batch`](evaluate_batch.md) — ball values of the outputs at each point (a row of values for the input symbols), with a status per point and output: a `BatchResult`.
 - [`evaluate_mod`](evaluate_mod.md) — the values of a rational expression at many integer points modulo a prime p < 2⁶²; `None` where a denominator vanishes.
 - [`exp`](exp.md) — the exponential function eᶻ.
 - [`exp_to_trig`](exp_to_trig.md) — exponentials with imaginary exponents combined into cos and sin.

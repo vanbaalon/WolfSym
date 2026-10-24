@@ -27,7 +27,7 @@ and numerical evaluation in certified ball arithmetic (Arb).
         ("Complex parts and phase", ["re", "im", "conjugate", "modulus", "arg", "atan2"]),
         ("Predicates and piecewise", ["lt", "eq", "and_", "not_", "piecewise", "truth"]),
         ("Real scalar helpers", ["floor", "sign", "minimum", "discontinuities"]),
-        ("Numerical evaluation", ["evaluate", "Ball", "function_catalogue"]),
+        ("Numerical evaluation", ["evaluate", "Ball", "evaluate_batch", "function_catalogue"]),
     ],
     tutorial="""
 ```python
@@ -825,4 +825,29 @@ ENTRIES += [
                     "Possible issues": ["# raises: the value is not real\nfloat(evaluate(log(-2), backend='arb'))"]},
           algorithms=ARB_CREDITS,
           related=["evaluate"], guides=G),
+
+    entry("evaluate_batch", [("evaluate_batch(outputs, inputs, points, digits=30, time_limit=None)",
+                              "ball values of the outputs at each point (a row of values for the input symbols), with a status "
+                              "per point and output: a `BatchResult`.")],
+          details=["The semantics of `evaluate(..., backend=\"arb\")`. At each point the outputs share one evaluation of their common "
+                   "subexpressions, and the precision is raised only for the outputs not yet accurate.",
+                   "Statuses (`BATCH_STATUS`): `finite`; `domainInvalid` (undefined or outside the domain: arg(0), a real-only function "
+                   "at a non-real value; `message(i, j)` says which); `nonfinite` (a pole or singular point: the ball stays infinite "
+                   "as the precision rises); `unsupported` (declared functions, derivative heads, symbols that are not inputs); "
+                   "`precisionExhausted`; `cancelled`. One pole does not discard the batch.",
+                   "`BatchResult`: numpy arrays `values` (complex midpoints, NaN unless finite or precisionExhausted), `radius`, "
+                   "`status`, `certified` (False where an η tail was only estimated), of shape (points, outputs); `ball(i, j)`, "
+                   "`status_name(i, j)`, `message(i, j)`, `counts()`.",
+                   "Point values: exact numbers or closed expressions (π/3); Python and numpy floats are taken as their exact binary "
+                   "values (0.1 is 3602879701896397/2^55).",
+                   "Cancellation is cooperative: `time_limit` (seconds) or `interrupt_all()` stop the batch between points and inside "
+                   "the evaluation of a point, and the entries not reached are `cancelled` (no exception). A single Arb call (one "
+                   "polylogarithm or η sum) is not interrupted."],
+          setup=SETUP,
+          examples={"Basic examples": ["res = evaluate_batch([1 / (x - y), arg(x + I*y)], [x, y], [[1, 1], [0, 0], [-1, 0], [Fraction(1, 2), 2]])\nres",
+                                       "res.status.tolist()", "res.message(1, 1)", "str(res.ball(2, 1))"],
+                    "Scope": ["evaluate_batch([exp(x), floor(x)], [x], [[1 + 2j], [pi / 3]], digits=15).values",
+                              "evaluate_batch([hpl(x, 0, 1) * exp(x)], [x], [[Fraction(k, 7)] for k in range(1, 5000)], time_limit=0.05).counts()['cancelled'] > 0"]},
+          algorithms=ARB_CREDITS,
+          related=["evaluate", "Ball", "codegen.compile"], guides=G),
 ]

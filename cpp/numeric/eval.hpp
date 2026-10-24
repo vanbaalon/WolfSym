@@ -28,6 +28,22 @@ struct BallResult {
 // numerical implementation, NumericalPrecisionError if accuracy is not reached.
 BallResult evaluate_arb(const Expr& e, long digits);
 
+// Batch evaluation (GFX-CORE-005): the outputs at each point, a point giving values (closed
+// expressions, usually numbers) to the input symbols. One evaluator per point and precision serves
+// all outputs, so shared subexpressions are evaluated once; the precision is raised per point for
+// the outputs not yet accurate. Each output of each point gets its own status, so one pole does not
+// discard the batch. A deadline or interrupt (check_deadline, between points and inside the
+// evaluation) leaves the remaining entries Cancelled instead of throwing.
+enum class BatchStatus : int { Finite = 0, DomainInvalid = 1, Nonfinite = 2, Unsupported = 3, PrecisionExhausted = 4,
+                               Cancelled = 5 };
+struct BatchValue {
+    BallResult ball;  // set for Finite and PrecisionExhausted (then the midpoint is not accurate)
+    BatchStatus status = BatchStatus::Cancelled;
+    std::string message;
+};
+std::vector<std::vector<BatchValue>> evaluate_batch(const std::vector<Expr>& outputs, const std::vector<Expr>& inputs,
+                                                    const std::vector<std::vector<Expr>>& points, long digits);
+
 // The ball itself, with relative accuracy of at least `digits` decimal digits
 // (or a ball around zero of radius below 10^-digits).
 void evaluate_acb(acb_t out, const Expr& e, long digits);

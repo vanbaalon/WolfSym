@@ -10,6 +10,13 @@ compiler and returns a callable that evaluates a batch of points:
 
 ``generate_code(..., target="cuda")`` emits the same program as a CUDA
 kernel (one thread per point) for use with nvcc or NVRTC.
+
+Per-point status (GFX-CORE-005): ``f(points, status=True)`` also returns an int8 array of shape
+(n, outputs) with indices into ``BATCH_STATUS``: ``finite``; ``domainInvalid`` (NaN from finite inputs:
+outside the real domain, 0/0, an undefined phase, an undecided condition, a non-real value where a real
+one is needed); ``nonfinite`` (±inf, a pole or overflow, or NaN propagated from a non-finite input).
+Unsupported functions are rejected when compiling. ``f.chunks(points, size)`` evaluates in chunks of
+bounded memory; stopping the iteration stops the work (a chunk itself runs to its end).
 """
 
 from __future__ import annotations
@@ -24,8 +31,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 from . import _core
 from ._core import Expr
+from .api import BATCH_STATUS
 
-__all__ = ["generate_code", "compile", "CompiledFunction"]
+__all__ = ["generate_code", "compile", "CompiledFunction", "BATCH_STATUS"]
 
 
 def generate_code(outputs, inputs, target: str = "c", complex: bool = False, name: str = "ws_eval") -> str:
@@ -54,7 +62,31 @@ class CompiledFunction:
         self.nin, self.nout, self.complex, self.jacobian = nin, nout, complex, jacobian
         self.source, self.operations, self.library = source, operations, library
 
-    def __call__(self, points, threads: int | None = None):
+    def __call__(self, points, threads: int | None = None, status: bool = False):
+        import numpy as np
+
+        result = self._run(points, threads)
+        if not status:
+            return result
+        values = result[0] if self.jacobian else result
+        x = np.asarray(points)
+        if x.ndim == 1:
+            st = point_status(np.asarray(values).reshape(1, -1), x.reshape(1, -1))[0]
+        else:
+            st = point_status(values, x)
+        return (*result, st) if self.jacobian else (values, st)
+
+    def chunks(self, points, size: int = 1 << 16, threads: int | None = None):
+        """Yields (start, values, status) for consecutive blocks of at most ``size`` points; ``points``
+        is anything with len() and slicing (an array, a numpy memmap), so memory stays bounded by the
+        chunk. With ``jacobian=True`` the values are (values, jacobian)."""
+        n = len(points)
+        for lo in range(0, n, size):
+            block = points[lo:lo + size]
+            out = self(block, threads=threads, status=True)
+            yield (lo, out[:-1] if self.jacobian else out[0], out[-1])
+
+    def _run(self, points, threads):
         import numpy as np
 
         dtype = np.complex128 if self.complex else np.float64
@@ -88,6 +120,21 @@ class CompiledFunction:
 
     def __repr__(self):
         return f"CompiledFunction({self.nin} inputs, {self.nout} outputs, {self.operations} operations)"
+
+
+def point_status(values, points):
+    """Status indices (BATCH_STATUS) of double-precision values of shape (n, outputs) computed at points
+    of shape (n, inputs): finite; NaN from finite inputs is domainInvalid; inf, or NaN from a non-finite
+    input, is nonfinite."""
+    import numpy as np
+
+    values = np.asarray(values)
+    finite_in = np.isfinite(np.asarray(points)).all(axis=1)[:, None]
+    nan = np.isnan(values.real) | np.isnan(values.imag) if np.iscomplexobj(values) else np.isnan(values)
+    st = np.zeros(values.shape, dtype=np.int8)
+    st[~np.isfinite(values)] = BATCH_STATUS.index("nonfinite")
+    st[nan & finite_in] = BATCH_STATUS.index("domainInvalid")
+    return st
 
 
 def compile(outputs, inputs, complex: bool = False, jacobian: bool = False, flags=("-O3",)) -> CompiledFunction:

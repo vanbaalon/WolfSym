@@ -86,6 +86,7 @@ and numerical evaluation in certified ball arithmetic (Arb).
 
 - [`evaluate`](evaluate.md) — substitutes exact values (backend "exact", the default) and returns an expression.
 - [`Ball`](Ball.md) — a numerical value in ball arithmetic returned by `evaluate(..., backend="arb")`: decimal midpoints and a radius.
+- [`evaluate_batch`](evaluate_batch.md) — ball values of the outputs at each point (a row of values for the input symbols), with a status per point and output: a `BatchResult`.
 - [`function_catalogue`](function_catalogue.md) — for every typed function head: identity, arity, domain, branch convention and the evaluators that implement it.
 
 ## Tutorial

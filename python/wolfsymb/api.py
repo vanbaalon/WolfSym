@@ -735,6 +735,114 @@ def evaluate(expr, substitutions: Mapping | None = None, backend: str = "exact",
     raise UnsupportedDomainError(f"unknown backend '{backend}'")
 
 
+# Per-point, per-output statuses of batch evaluation (GFX-CORE-005), shared with codegen.compile.
+BATCH_STATUS = ("finite", "domainInvalid", "nonfinite", "unsupported", "precisionExhausted", "cancelled")
+
+
+def _point_value(v, ctx):
+    """A batch input value as an exact expression: floats (and numpy floats) are their exact binary values."""
+    if isinstance(v, Expr):
+        return v
+    if isinstance(v, complex) or type(v).__name__.startswith("complex"):
+        v = complex(v)
+        return _point_value(v.real, ctx) + _point_value(v.imag, ctx) * _core.imaginary_unit(_ctx(ctx))
+    if isinstance(v, float) or type(v).__name__.startswith("float"):
+        f = Fraction(float(v))
+        return rational(f.numerator, f.denominator, ctx)
+    return _as_expr(int(v) if type(v).__name__.startswith("int") and not isinstance(v, int) else v, ctx)
+
+
+class BatchResult:
+    """Values of several outputs at many points, each with its own status (``BATCH_STATUS``):
+
+    - ``finite``: an accurate ball (``digits`` significant digits);
+    - ``domainInvalid``: the value is undefined or outside the function's domain (arg(0), a real-only
+      function at a non-real value); ``message`` says which;
+    - ``nonfinite``: a pole or singular point (the ball stays infinite as the precision rises);
+    - ``unsupported``: the output has no numerical implementation (declared functions, derivative
+      heads, symbols that are not inputs), the same at every point;
+    - ``precisionExhausted``: not accurate (or a condition not decided) at the highest precision tried;
+    - ``cancelled``: not reached before a time limit or ``interrupt_all()``.
+
+    Arrays (numpy) of shape (points, outputs): ``values`` (complex midpoints, NaN unless finite or
+    precisionExhausted), ``radius``, ``status`` (indices into ``BATCH_STATUS``), ``certified`` (False
+    where a tail was only estimated). ``ball(i, j)`` gives the Ball, ``message(i, j)`` the reason for
+    a failure, ``counts()`` the number of entries per status."""
+
+    def __init__(self, rows, npoints: int, nout: int, digits: int):
+        self._rows, self.shape, self.digits = rows, (npoints, nout), digits
+
+    def _array(self, k, dtype):
+        import numpy as np
+        return np.array([r[k] for r in self._rows], dtype=dtype).reshape(self.shape)
+
+    @property
+    def values(self):
+        import numpy as np
+        return self._array(2, np.float64) + 1j * self._array(3, np.float64)
+
+    @property
+    def radius(self):
+        import numpy as np
+        return self._array(4, np.float64)
+
+    @property
+    def status(self):
+        import numpy as np
+        return self._array(6, np.int8)
+
+    @property
+    def certified(self):
+        return self._array(5, bool)
+
+    def _row(self, i, j):
+        return self._rows[i * self.shape[1] + j]
+
+    def status_name(self, i: int, j: int) -> str:
+        return BATCH_STATUS[self._row(i, j)[6]]
+
+    def message(self, i: int, j: int) -> str:
+        return self._row(i, j)[7]
+
+    def ball(self, i: int, j: int) -> Ball:
+        r = self._row(i, j)
+        return Ball(r[0], r[1], r[4], r[2], r[3], r[5])
+
+    def counts(self) -> dict:
+        out = {name: 0 for name in BATCH_STATUS}
+        for r in self._rows:
+            out[BATCH_STATUS[r[6]]] += 1
+        return out
+
+    def __repr__(self):
+        c = {k: v for k, v in self.counts().items() if v}
+        return f"BatchResult({self.shape[0]} points x {self.shape[1]} outputs, {c})"
+
+
+def evaluate_batch(outputs, inputs, points, digits: int = 30, time_limit: float | None = None) -> BatchResult:
+    """Certified ball values of ``outputs`` at many ``points`` (rows of values for ``inputs``), with a
+    status per point and output (see BatchResult): one pole or undefined value does not discard the
+    batch. The semantics are those of ``evaluate(..., backend="arb")``; at each point the outputs share
+    one evaluation of their common subexpressions and the precision is raised only for those not yet
+    accurate.
+
+    Values are exact numbers or closed expressions (pi/3); Python and numpy floats are taken as their
+    exact binary values. Cancellation is cooperative: ``time_limit`` (seconds) or ``interrupt_all()``
+    stop the batch between points and inside the evaluation of a point, and the entries not reached
+    are ``cancelled`` (no exception). Inside one evaluation a single Arb call (one polylog or eta sum)
+    is not interrupted."""
+    outputs = [outputs] if isinstance(outputs, Expr) else [_as_expr(o) for o in outputs]
+    ctx = outputs[0].context if outputs else None
+    inputs = [_as_expr(v, ctx) for v in inputs]
+    rows = [[_point_value(v, ctx) for v in row] for row in points]
+    if time_limit is not None:
+        with _time_limit_scope(time_limit):  # the parameter shadows wolfsymb.time_limit
+            flat = _core.evaluate_batch(outputs, inputs, rows, digits)
+    else:
+        flat = _core.evaluate_batch(outputs, inputs, rows, digits)
+    return BatchResult(flat, len(rows), len(outputs), digits)
+
+
 # --------------------------------------------------------------------- serialisation and summaries
 
 
@@ -1323,6 +1431,9 @@ def time_limit(seconds: float):
         else:
             left = previous - (_time.monotonic() - started)
             _core.set_deadline(max(left, 1e-9))
+
+
+_time_limit_scope = time_limit
 
 
 def interrupt_all() -> None:

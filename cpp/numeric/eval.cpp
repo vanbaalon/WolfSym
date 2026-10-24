@@ -88,6 +88,23 @@ public:
     }
 
     void prepare(const Expr& root) { batch_mzv(postorder(root)); }
+    void prepare_all(const std::vector<Expr>& roots) {
+        ExprSet seen;
+        std::vector<Expr> order;
+        for (const Expr& r : roots)
+            for (const Expr& n : postorder(r))
+                if (seen.insert(n).second) order.push_back(n);
+        batch_mzv(order);
+    }
+    // The symbol takes the value of a closed expression (evaluated here, shared with the outputs).
+    void bind(const Expr& symbol, const Expr& value) {
+        ensure(value);
+        index_[symbol] = index_.at(value);
+    }
+    const acb_struct* value(const Expr& e) {
+        ensure(e);
+        return at(e);
+    }
     bool certified() const { return certified_; }
     ~Evaluator() {
         if (mzv_vals_) _arb_vec_clear(mzv_vals_, (slong)mzv_index_.size());
@@ -471,6 +488,125 @@ bool ball_accurate(const acb_t z, slong want) {
     bool ok = mag_cmp_2exp_si(m, -want) < 0;
     mag_clear(m);
     return ok;
+}
+
+namespace {
+
+// Why an output has no numerical value at any point: a symbol that is not an input, a declared
+// function, a derivative head or a noncommutative product (empty if it has one).
+std::string unsupported_reason(const Expr& out, const ExprSet& inputs) {
+    for (const Expr& n : postorder(out)) {
+        if (n.kind() == Kind::Symbol && !inputs.count(n))
+            return "free symbol '" + as<SymbolNode>(n).name + "' is not an input";
+        if (n.kind() != Kind::Call) continue;
+        const Head* h = as<CallNode>(n).head;
+        if (h->is_derivative()) return "no numerical value for the derivative of '" + h->name + "'";
+        if (h->special == Special::NCMul) return "no numerical value for a noncommutative product";
+        if (h->builtin == Builtin::None && h->special == Special::None)
+            return "no numerical value for the declared function '" + h->name + "'";
+    }
+    return "";
+}
+
+bool has_estimated_tail(const Expr& out) {  // eta words of depth >= 2 (certified = false)
+    for (const Expr& n : postorder(out))
+        if (n.kind() == Kind::Call && is_variadic(as<CallNode>(n), "eta") && as<CallNode>(n).args.size() > 2)
+            return true;
+    return false;
+}
+
+}  // namespace
+
+std::vector<std::vector<BatchValue>> evaluate_batch(const std::vector<Expr>& outputs, const std::vector<Expr>& inputs,
+                                                    const std::vector<std::vector<Expr>>& points, long digits) {
+    if (digits < 1 || digits > 100000) throw UnsupportedDomainError("evaluate_batch: digits must be between 1 and 100000");
+    ExprSet inset;
+    for (const Expr& v : inputs) {
+        if (v.kind() != Kind::Symbol) throw UnsupportedDomainError("evaluate_batch: inputs must be symbols");
+        inset.insert(v);
+    }
+    for (const auto& row : points)
+        if (row.size() != inputs.size())
+            throw ArityError("evaluate_batch: each point needs " + std::to_string(inputs.size()) + " values");
+    const size_t nout = outputs.size();
+    std::vector<std::string> reason(nout);
+    std::vector<bool> certified(nout);
+    for (size_t j = 0; j < nout; ++j) {
+        reason[j] = unsupported_reason(outputs[j], inset);
+        certified[j] = !has_estimated_tail(outputs[j]);
+    }
+    const slong want = (slong)std::ceil(digits * 3.3219280948873623) + 4;
+    const int attempts = 8, nonfinite_after = 3;   // a value still non-finite after 3 precisions: a singular point
+    std::vector<std::vector<BatchValue>> result(points.size(), std::vector<BatchValue>(nout));
+    auto give_up = [&](BatchValue& b, const acb_struct* v, BatchStatus s, const std::string& why) {
+        b.status = s;
+        b.message = why;
+        if (v && acb_is_finite(v)) b.ball = ball_result(v, digits);
+        else b.ball.real_d = b.ball.imag_d = NAN, b.ball.radius = INFINITY;
+    };
+    try {
+        for (size_t p = 0; p < points.size(); ++p) {
+            check_deadline();
+            auto& row = result[p];
+            std::vector<size_t> pending;
+            for (size_t j = 0; j < nout; ++j) {
+                if (reason[j].empty()) pending.push_back(j);
+                else row[j].status = BatchStatus::Unsupported, row[j].message = reason[j];
+            }
+            std::vector<int> nonfinite(nout, 0);
+            slong prec = want + 32;
+            for (int attempt = 0; attempt < attempts && !pending.empty(); ++attempt, prec *= 2) {
+                bool last = attempt == attempts - 1;
+                Evaluator ev(prec);
+                try {
+                    std::vector<Expr> roots = points[p];
+                    for (size_t j : pending) roots.push_back(outputs[j]);
+                    ev.prepare_all(roots);
+                    for (size_t i = 0; i < inputs.size(); ++i) ev.bind(inputs[i], points[p][i]);
+                } catch (const TimeBudgetExceeded&) {
+                    throw;
+                } catch (const Undecided&) {
+                    if (last) for (size_t j : pending) give_up(row[j], nullptr, BatchStatus::PrecisionExhausted, "an input value cannot be decided");
+                    continue;
+                } catch (const Error& e) {
+                    for (size_t j : pending) give_up(row[j], nullptr, BatchStatus::DomainInvalid, e.what());
+                    break;
+                }
+                std::vector<size_t> still;
+                for (size_t j : pending) {
+                    try {
+                        const acb_struct* v = ev.value(outputs[j]);
+                        if (acb_is_finite(v) && ball_accurate(v, want)) {
+                            row[j].status = BatchStatus::Finite;
+                            row[j].ball = ball_result(v, digits);
+                            row[j].ball.certified = certified[j];
+                        } else if (!acb_is_finite(v) && (++nonfinite[j] >= nonfinite_after || last)) {
+                            give_up(row[j], v, BatchStatus::Nonfinite, "the value is not finite (a pole or singular point)");
+                        } else if (last) {
+                            give_up(row[j], v, BatchStatus::PrecisionExhausted,
+                                    "could not reach " + std::to_string(digits) + " digits");
+                        } else {
+                            still.push_back(j);
+                        }
+                    } catch (const TimeBudgetExceeded&) {
+                        throw;
+                    } catch (const Undecided&) {
+                        if (last) give_up(row[j], nullptr, BatchStatus::PrecisionExhausted, "a condition cannot be decided");
+                        else still.push_back(j);
+                    } catch (const NumericalPrecisionError& e) {
+                        if (last) give_up(row[j], nullptr, BatchStatus::PrecisionExhausted, e.what());
+                        else still.push_back(j);
+                    } catch (const Error& e) {   // undefined value (arg(0)), a real-only function at a non-real value, ...
+                        give_up(row[j], nullptr, BatchStatus::DomainInvalid, e.what());
+                    }
+                }
+                pending = std::move(still);
+            }
+        }
+    } catch (const TimeBudgetExceeded&) {
+        // the entries not reached keep the status Cancelled
+    }
+    return result;
 }
 
 BallResult evaluate_arb(const Expr& e, long digits) {

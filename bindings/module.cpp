@@ -471,6 +471,19 @@ NB_MODULE(_core, m) {
     m.def("truth_arb", [](const Expr& e, long digits) { return truth_arb(e, digits); }, nb::arg("expr"),
           nb::arg("digits") = 30, Release());
     m.def(
+        "evaluate_batch",
+        [](const std::vector<Expr>& outputs, const std::vector<Expr>& inputs,
+           const std::vector<std::vector<Expr>>& points, long digits) {
+            // rows of (real, imag, real_d, imag_d, radius, certified, status, message), point-major
+            std::vector<std::tuple<std::string, std::string, double, double, double, bool, int, std::string>> out;
+            for (auto& row : evaluate_batch(outputs, inputs, points, digits))
+                for (auto& v : row)
+                    out.emplace_back(v.ball.real, v.ball.imag, v.ball.real_d, v.ball.imag_d, v.ball.radius,
+                                     v.ball.certified, (int)v.status, v.message);
+            return out;
+        },
+        nb::arg("outputs"), nb::arg("inputs"), nb::arg("points"), nb::arg("digits") = 30, Release());
+    m.def(
         "evaluate_arb",
         [](const Expr& e, long digits) {
             BallResult r = evaluate_arb(e, digits);

@@ -993,14 +993,25 @@ ENTRIES = [
           related=["compile_expressions", "CompiledFunction", "generate_code"], guides=G),
 
     entry("CompiledFunction", [("f(points)", "evaluates a compiled function on an array of shape (n, nin) (or one point); returns shape (n, nout), plus the (n, nout, nin) Jacobian when compiled with `jacobian=True`."),
-                               ("f(points, threads=k)", "splits large batches (n ≥ 20000) over k threads.")],
+                               ("f(points, threads=k)", "splits large batches (n ≥ 20000) over k threads."),
+                               ("f(points, status=True)", "also returns an int8 status array of shape (n, nout): indices into `BATCH_STATUS`."),
+                               ("f.chunks(points, size=65536)", "yields (start, values, status) per block of at most `size` points.")],
           details=["Returned by `compile_expressions` / `codegen.compile`. Attributes: `nin`, `nout`, `complex`, `jacobian`, `source` "
                    "(the C program), `operations` (DAG operations), `library` (path of the shared library).",
                    "Inputs are converted to contiguous `float64` (or `complex128`) arrays; a wrong number of inputs per point raises `ValueError`.",
                    "Large batches run in parallel: ctypes releases the GIL, so chunks evaluate concurrently (default threads: "
-                   "min(`get_threads()`, 8))."],
+                   "min(`get_threads()`, 8)).",
+                   "Status per point and output (GFX-CORE-005): `finite`; `domainInvalid` for NaN computed from finite inputs "
+                   "(outside the real domain, 0/0, an undefined phase, an undecided condition, a non-real value where a real one "
+                   "is needed); `nonfinite` for ±inf (a pole or overflow) or NaN propagated from a non-finite input. Unsupported "
+                   "functions are rejected when compiling. The double program cannot tell an invalid operation from an "
+                   "overflowing intermediate (inf − inf): use `evaluate_batch` where that matters.",
+                   "`chunks` slices `points` (an array or a numpy memmap), so memory stays bounded by the block; stopping the "
+                   "iteration stops the work, a running block finishes (compiled code is not interruptible)."],
           setup=SETUP + "f = compile_expressions([x*y, x - y], [x, y], jacobian=True)\n",
-          examples={"Basic examples": ["f", "values, jac = f([[1.0, 2.0], [3.0, 5.0]])\nvalues", "jac[1]"],
+          examples={"Basic examples": ["f", "values, jac = f([[1.0, 2.0], [3.0, 5.0]])\nvalues", "jac[1]",
+                                       "g = compile_expressions([1 / x, log(x)], [x])\ng([[0.0], [-1.0], [2.0]], status=True)",
+                                       "[(lo, s.tolist()) for lo, v, s in g.chunks([[1.0], [0.0], [-1.0]], size=2)]"],
                     "Scope": ["f.nin, f.nout, f.jacobian, f.operations", "print(f.source.splitlines()[0])"],
                     "Possible issues": ["# raises: two inputs per point are expected\nf([1.0, 2.0, 3.0])"]},
           algorithms=CODEGEN_CREDITS,
