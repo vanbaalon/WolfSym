@@ -32,7 +32,7 @@ INT = lambda v: {"atom": "int", "value": str(v)}  # noqa: E731
 
 _OPS = sorted([
     "//.", "/;", "/.", "//", "/@", "@@@", "@@", "@*", "/*", "===", "=!=", "==", "!=", "<=", ">=", "->", ":>",
-    ":=", "^:=", "^=", "+=", "-=", "*=", "/=", "++", "--", "&&", "||", "<>", "~~", "**", "..", "=.", ";;",
+    ":=", "^:=", "^=", "+=", "-=", "*=", "/=", "++", "--", "&&", "||", "<>", "~~", "**", "...", "..", "=.", ";;",
     "[[", "::", ">>", "<<",
     "+", "-", "*", "/", "^", "=", "<", ">", "!", "&", "@", "~", "?", ";", ",", "(", ")", "[", "]", "{", "}",
     "'", ".", "|", ":",
@@ -40,7 +40,7 @@ _OPS = sorted([
 
 _NAMED = {"Infinity": "Infinity", "Pi": "Pi", "ImaginaryI": "I", "ExponentialE": "E", "Degree": "Degree"}
 _LETTER = r"A-Za-z$À-ɏͰ-Ͽ℀-⅏"
-_NAME = re.compile(rf"[{_LETTER}][{_LETTER}0-9`]*")
+_NAME = re.compile(rf"[{_LETTER}][{_LETTER}0-9`\u00b2\u00b3\u00b9\u2070-\u209f]*")
 _BLANK = re.compile(rf"([{_LETTER}][{_LETTER}0-9`]*)?(_{{1,3}})(\.)?([{_LETTER}][{_LETTER}0-9`]*)?")
 _NUM = re.compile(r"\d+\^\^[0-9a-zA-Z.]+|(?:\d+\.?\d*|\.\d+)(?:`[\d.]*)?(?:\*\^-?\d+)?")
 
@@ -153,7 +153,7 @@ _BIN = {
     "/.": (110, False, "ReplaceAll"), "//.": (110, False, "ReplaceRepeated"),
     "->": (120, True, "Rule"), ":>": (120, True, "RuleDelayed"),
     "/;": (130, False, "Condition"),
-    "|": (160, False, "Alternatives"), "..": (170, False, "Repeated"),
+    "|": (160, False, "Alternatives"),
     "||": (215, False, "Or"), "&&": (216, False, "And"),
     "==": (290, False, "Equal"), "!=": (290, False, "Unequal"), "<": (290, False, "Less"),
     ">": (290, False, "Greater"), "<=": (290, False, "LessEqual"), ">=": (290, False, "GreaterEqual"),
@@ -201,6 +201,12 @@ class _Parser:
     def starts_operand(t):
         return t[0] in ("num", "str", "name", "blank", "slot", "out") or (t[0] == "op" and t[1] in ("(", "{"))
 
+    def _span_end(self, k):
+        """The token k ahead ends a span operand (a;; or ;; with nothing after)."""
+        t = self.toks[self.i + k]
+        return t[0] == "end" or (t[0] == "op" and t[1] in (")", "]", ",", "}", ";", ";;")) or \
+            (t[2] == "nl" and self.depth == 0)
+
     def closing(self):
         return self.at("end") or (self.at("op") and self.peek()[1] in (")", "]", ",", "}"))
 
@@ -210,6 +216,10 @@ class _Parser:
             t = self.peek()
             if t[2] == "nl" and self.depth == 0:
                 break       # a newline after a complete expression ends the statement
+            if t[0] == "op" and t[1] == ";;" and 305 >= min_prec and self._span_end(1):
+                self.next()
+                left = call("Span", left, sym("All"))
+                continue
             if t[0] == "op" and t[1] in _BIN:
                 prec, right_assoc, head = _BIN[t[1]]
                 if prec < min_prec:
@@ -222,6 +232,14 @@ class _Parser:
                     continue
                 right = self.expr(prec if right_assoc else prec + 1)
                 left = self.binary(head, left, right)
+                continue
+            if t[0] == "op" and t[1] == "=." and 40 >= min_prec:
+                self.next()
+                left = call("Unset", left)
+                continue
+            if t[0] == "op" and t[1] in ("..", "...") and 170 >= min_prec:
+                self.next()
+                left = call("Repeated" if t[1] == ".." else "RepeatedNull", left)
                 continue
             if t[0] == "op" and t[1] == "&":
                 if _FUNCTION < min_prec:
@@ -270,6 +288,11 @@ class _Parser:
         if t[0] == "op" and t[1] == "!":
             self.next()
             return call("Not", self.expr(231))
+        if t[0] == "op" and t[1] == ";;":
+            self.next()       # ;;b and ;; (from the start)
+            if self._span_end(0):
+                return call("Span", INT(1), sym("All"))
+            return call("Span", INT(1), self.expr(306))
         if t[0] == "op" and t[1] in ("++", "--"):
             self.next()
             return call("PreIncrement" if t[1] == "++" else "PreDecrement", self.expr(660))
@@ -399,6 +422,11 @@ def parse_program(text: str):
     out = []
     while not p.at("end"):
         e = p.expr(0)
+        if e.get("head") == "Span" and e["args"][1] == sym("All"):
+            e = call("Silent", e["args"][0])      # a statement ending in ;; (a doubled ;)
+        elif e.get("head") in ("Set", "SetDelayed") and e["args"][1].get("head") == "Span" \
+                and e["args"][1]["args"][1] == sym("All"):
+            e = call("Silent", call(e["head"], e["args"][0], e["args"][1]["args"][0]))
         if e.get("head") == "CompoundExpression":
             args = e["args"]
             for k, a in enumerate(args):

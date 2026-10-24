@@ -26,6 +26,11 @@ def show(t):
     ("f @@ {a, b}", "Apply[f, List[a, b]]"),
     ("g[x_, y_: 1] := x + y", "SetDelayed[g[Pattern[x, Blank[]], Optional[Pattern[y, Blank[]], 1]], Plus[x, y]]"),
     ("\\[Alpha] + 2.5", "Plus[α, 2.5]"),
+    ("v[[;;n]]", "Part[v, Span[1, n]]"),
+    ("v[[2;;, 1]]", "Part[v, Span[2, All], 1]"),
+    ("x =.", "Unset[x]"),
+    ("MatchQ[p, {___Integer ..}]", "MatchQ[p, List[Repeated[BlankNullSequence[Integer]]]]"),
+    ("a = b;;", "Silent[Set[a, b]]"),
 ])
 def test_reader(src, tree):
     assert " ; ".join(show(t) for t in parse_program(src)) == tree
@@ -171,3 +176,18 @@ check(t = 2 a b)
 check(mx = 5)
 """, out=out)
     assert it.failed == [] and it.passed == 7, out.getvalue()
+
+
+def test_clear_and_notebook_boxes():
+    from wolfsymb.notebook import _decode
+    assert _decode(r'''RowBox[{SuperscriptBox["Ax", "\[Prime]\[Prime]", MultilineFunction->None], "[", "r", "]"}]''') == "Ax''[r]"
+    assert _decode(r'''SuperscriptBox["f", TagBox[RowBox[{"(", RowBox[{"1", ",", "0"}], ")"}], Derivative]]''') \
+        == "Derivative[1,0][f]"
+    assert _decode(r'''SubscriptBox["sol", RowBox[{"\[LeftDoubleBracket]", "1", "\[RightDoubleBracket]"}]]''') \
+        == "(sol)[[1]]"
+    assert _decode(r'''RowBox[{"m\.b2", "=", "3"}]''') == "m\u00b2=3"
+    ws = convert_text("x = 3; y = x^2\nClear[x]\nz = D[x^3, x]\nm\u00b2 = 4\n")
+    assert "clear(x)" in ws and "m2 := 4" in ws
+    out = io.StringIO()
+    it = run_text(ws + "check(y = 9)\ncheck(z = 3 x^2)\n", out=out)
+    assert it.failed == [] and it.passed == 2, out.getvalue()

@@ -1399,6 +1399,22 @@ def _sp_void(it, args, env, attrs):
     return None
 
 
+def _sp_clear(it, args, env, attrs):
+    """clear(x, f, ...): the names lose their values and definitions and are symbols again
+    (a local name stays local)."""
+    for a in args:
+        if a.get("atom") != "sym":
+            continue          # patterns such as "Global`*" are ignored
+        name = a["value"]
+        owner = env.owner(name) if isinstance(env, Scope) else None
+        if owner is not None:
+            dict.__setitem__(owner, name, api.symbol(name))
+        elif name in it.env:
+            del it.env[name]
+            it.generation += 1
+    return None
+
+
 def _sp_if(it, args, env, attrs):
     cond = it.eval(args[0], env)
     ok, _ = it.truth(cond)
@@ -1429,7 +1445,7 @@ SPECIAL = {
     "print": _sp_show, "assume": _sp_assume, "algebra": _sp_algebra, "indices": _sp_indices, "if": _sp_if,
     "indexRange": _sp_index_range, ":=": _sp_set, "setCase": _sp_set_case,
     "cond": lambda it, args, env, attrs: PatternValue({"head": "cond", "args": args}, env), "block": _sp_block, "local": _sp_local, "do": _sp_do,
-    "while": _sp_while, "void": _sp_void,
+    "while": _sp_while, "void": _sp_void, "clear": _sp_clear,
     "<": _compare("<"), ">": _compare(">"), "<=": _compare("<="), ">=": _compare(">="), "!=": _compare("!="),
 }
 

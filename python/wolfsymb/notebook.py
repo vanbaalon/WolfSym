@@ -114,6 +114,7 @@ def _string(token: str) -> str:
     s = token[1:-1]
     s = s.replace('\\"', '"').replace("\\n", "\n").replace("\\t", " ")
     s = s.replace("\\[IndentingNewLine]", "\n").replace("\\[NewLine]", "\n")
+    s = re.sub(r"\\\.([0-9a-fA-F]{2})|\\:([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1) or m.group(2), 16)), s)
     s = s.replace("\\\\", "\\")
     s = s.replace("\\<", "").replace("\\>", "")      # string continuation marks
     return _named_chars(s)
@@ -139,14 +140,20 @@ def _decode(b: str) -> str:
     if head == "FractionBox":
         return f"(({_decode(args[0])})/({_decode(args[1])}))"
     if head == "SuperscriptBox":
+        if re.match(r"TagBox\[.*,\s*Derivative\s*\]$", args[1].strip(), re.S):
+            orders = _decode(args[1]).strip().strip("()")
+            return f"Derivative[{orders}][{_decode(args[0])}]"      # f^(1,0)
         sup = _decode(args[1]).strip()
-        if sup in ("\\[Prime]", "′"):
-            return _decode(args[0]) + "'"
+        if sup and set(sup) <= {"'", "′"}:
+            return _decode(args[0]) + "'" * len(sup)
         if sup in ("\\[Dagger]", "†", "*"):
             return f"SuperDagger[{_decode(args[0])}]"
         return f"({_decode(args[0])})^({sup})"
     if head == "SubscriptBox":
-        return f"Subscript[{_decode(args[0])}, {_decode(args[1])}]"
+        sub = _decode(args[1]).strip()
+        if sub.startswith("[[") and sub.endswith("]]"):
+            return f"({_decode(args[0])}){sub}"       # a part index shown as a subscript
+        return f"Subscript[{_decode(args[0])}, {sub}]"
     if head == "SubsuperscriptBox":
         return f"(Subscript[{_decode(args[0])}, {_decode(args[1])}])^({_decode(args[2])})"
     if head == "SqrtBox":

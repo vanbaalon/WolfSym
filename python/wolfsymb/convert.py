@@ -87,7 +87,7 @@ _IDENTITY = {"MatrixForm", "TableForm", "Short", "Shallow", "Quiet", "Timing", "
              "StandardForm", "InputForm", "FullForm", "Grid", "Column", "Row", "Style", "Framed", "Panel",
              "Labeled", "Tooltip", "Defer", "Activate", "Inactivate"}
 # statements a script does not need (session management)
-_SKIP = {"Clear", "ClearAll", "Remove", "Needs", "Get", "SetDirectory", "Off", "On", "SetAttributes",
+_SKIP = {"Needs", "Get", "SetDirectory", "Off", "On", "SetAttributes",
          "Protect", "Unprotect", "SetOptions", "ParallelNeeds", "LaunchKernels", "DistributeDefinitions",
          "SetSystemOptions", "Begin", "End", "BeginPackage", "EndPackage", "Attributes", "Options",
          "Notebook", "NotebookDirectory", "SaveDefinitions", "Save", "DumpSave", "Export", "Import",
@@ -118,6 +118,8 @@ def ident(name: str) -> str:
             out.append(_GREEK[ch])
         elif ch == "$":
             out.append("D")
+        elif unicodedata.digit(ch, None) is not None:
+            out.append(str(unicodedata.digit(ch)))      # superscript and subscript digits: x² -> x2
         else:
             nm = unicodedata.name(ch, "")
             out.append("".join(w.capitalize() for w in re.findall(r"[A-Za-z]+", nm))[:12] or "X")
@@ -539,13 +541,17 @@ def apply_(args):
     return C("applyList", conv(f), conv(lst))
 
 
+def clear(args):
+    return C("clear", *[S(ident(a["value"])) for a in args if a.get("atom") == "sym"])
+
+
 def part(args):
     return C("part", *[conv(a) for a in args])
 
 
 def silent(args):
     inner = conv(args[0])
-    if inner.get("head") in (":=", "void", "block", "do", "while", "setCase"):
+    if inner.get("head") in (":=", "void", "block", "do", "while", "setCase", "clear"):
         return inner
     return C("void", inner)
 
@@ -608,6 +614,8 @@ _SPECIAL = {
     "AddTo": increment("+"), "SubtractFrom": increment("-"), "TimesBy": increment("*"),
     "Increment": increment("+"), "PreIncrement": increment("+"), "Decrement": increment("-"),
     "PreDecrement": increment("-"), "Apply": apply_, "Part": part, "Silent": silent, "Subscript": subscript,
+    "Clear": lambda a: clear(a), "ClearAll": lambda a: clear(a), "Remove": lambda a: clear(a),
+    "Unset": lambda a: clear(a),
     "Complex": complex_, "DSolve": dsolve, "Out": out_, "Condition": condition, "MessageName": message,
     "Pattern": pattern, "Blank": blank,
     "Return": lambda a: conv(a[0]) if a else C("void"),
