@@ -178,6 +178,10 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
             typed[key]=Action(digest(source),digest(raw['target']),raw['operation'],ACTION_V2,arguments,domains[source])
         return typed[key]
     session=module.Session();raw,complete=session.enumerate(expr,native_limits(budget))
+    teacher_steps=row.get('teacher_continuation',())
+    expert=Action.from_dict(teacher_steps[0]['action']) if teacher_steps else None
+    preferred=next((a for a in raw if action_from(a)==expert),None) if expert else None
+    if expert and preferred is None:raise VerificationError('teacher root action outside configured catalogue/domain')
     # Stable operation-diverse panel, selected without inspecting outcomes.
     reference=raw[0] if raw else None
     raw=sorted(raw,key=lambda a:digest_json([row['id'],action_from(a).id]));chosen=[reference] if reference else [];ops={reference['operation']} if reference else set()
@@ -187,6 +191,10 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
     for a in raw:
         if len(chosen)>=panel_size:break
         if a not in chosen:chosen.append(a)
+    if preferred is not None and preferred not in chosen:
+        # Preserve the reference where the panel permits; expert discovery is
+        # offline, and all executed siblings retain identical work allowances.
+        chosen=chosen[:max(0,panel_size-1)]+[preferred]
     chosen=chosen[:max(0,maximum-1)] if budget.max_actions and budget.max_depth else []
     per_branch_states=max(1,(maximum-1)//max(1,len(chosen)))
     continuation=replace(budget,max_actions=max(0,budget.max_actions-1),max_depth=max(0,budget.max_depth-1),max_states=min(budget.max_states,per_branch_states))
@@ -225,7 +233,11 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
             if elapsed>budget.seconds:raise ResourceLimit('first-action wall overrun')
             edge(expr,child,actions[i],elapsed)
             remaining=replace(continuation,seconds=max(0.,budget.seconds-(time.monotonic()-tick)))
-            graph=branch.graph(child,native_limits(remaining),per_branch_states,'best_first')
+            if expert is not None and actions[i]==expert:
+                if kernel.digest(child)!=teacher_steps[0]['after']:raise VerificationError('teacher selected action endpoint differs')
+                from .teacher_continuations import guided_graph
+                graph=guided_graph(branch,child,teacher_steps[1:],budget=remaining,maximum=per_branch_states,conditions=conditions)
+            else:graph=branch.graph(child,native_limits(remaining),per_branch_states,'best_first')
             depths={0:0};best=kernel.ws.leaf_count(child);best_steps=1;best_q=best/scale+.01
             for j,e in enumerate(graph['nodes']):node(e)
             for e in graph['edges']:
@@ -250,7 +262,8 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
             result['benefit'][i]=1-best/scale;result['steps'][i]=best_steps;result['ns2_benefit'][i]=1-best_q
             observations.append({'action':actions[i].to_dict(),'status':'timing_censored' if timing else 'checked',
                 'continuation_budget':asdict(continuation),'total_branch_budget':asdict(budget),'nodes':len(graph['nodes']),'best_leaves':best,'steps':best_steps,
-                'selected_action_seconds':elapsed,'selected_output_nodes':int(kernel.node_stats(child)[0]),'complete':graph['complete'],'timing_dependent':timing,'coverage':'best_known'})
+                'selected_action_seconds':elapsed,'selected_output_nodes':int(kernel.node_stats(child)[0]),'complete':graph['complete'],'timing_dependent':timing,'coverage':'best_known',
+                'guided_actions':graph.get('guided_actions',0),'offline_teacher_proposed':expert is not None and actions[i]==expert})
             if child!=expr and not result['semantic_mask']:
                 result['semantic_right']=encoder.prepare(child,budget=budget).local[child].vector.copy();result['semantic_mask']=np.array(1,np.float32)
         except VerificationError:raise

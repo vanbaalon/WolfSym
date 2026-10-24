@@ -21,6 +21,25 @@ def save(path, value):
     atomic(path, (json.dumps(value, indent=2) + '\n').encode())
 
 
+def publish(report, directory, output):
+    """Keep expression-bearing observations local; publish small hashed receipts."""
+    full = directory / 'report.json'
+    if not full.exists():
+        save(full, report)
+    compact = {k: v for k, v in report.items() if k != 'observations'}
+    compact['local_full_report'] = {'path': str(full.resolve()), 'sha256': sha(full)}
+    compact['observations'] = []
+    for observation in report['observations']:
+        row = {k: v for k, v in observation.items() if k not in ('trace', 'qualification')}
+        artifact = directory / 'cases' / observation['case'] / (observation['method'] + '.json')
+        row['artifact'] = {'path': str(artifact.resolve()), 'sha256': sha(artifact)}
+        row['qualification'] = {allowance: {**{k: v for k, v in q.items() if k not in ('result', 'initial_conditions')},
+            'after': q['result']['complexity_after'], 'stats': q['result']['stats']}
+            for allowance, q in observation.get('qualification', {}).items()}
+        compact['observations'].append(row)
+    save(output, compact)
+
+
 def run(args):
     started = time.monotonic()
     kernel.ws.set_threads(1)
@@ -102,7 +121,8 @@ def run(args):
             'bounded teachers find best-known endpoints, never globally shortest paths or proven optima',
             'wall-limited teacher observations are timing dependent; incomplete alternatives are not negative labels',
             'selected train seeds are correlated within construction ancestry; no generalization claim']}
-    save(args.output, report)
+    save(args.directory / 'report.json', report)
+    publish(report, args.directory, args.output)
     return {k: report[k] for k in ('case_count', 'headroom_at_point_one', 'headroom_at_one', 'unresolved')}
 
 
@@ -116,7 +136,12 @@ if __name__ == '__main__':
     p.add_argument('--minimum-leaves', type=int, default=100)
     p.add_argument('--teacher-seconds', type=float, default=2.)
     p.add_argument('--seconds', type=float, default=3500.)
+    p.add_argument('--summarize-existing', action='store_true')
     a = p.parse_args()
     if not 0 < a.seconds <= 3600 or not 0 < a.teacher_seconds <= 60:
         raise ValueError('one-hour resumable job and bounded individual teachers required')
-    print(json.dumps(run(a), indent=2))
+    if a.summarize_existing:
+        publish(load_json(a.directory / 'report.json'), a.directory, a.output)
+        print(json.dumps({'status': 'summarized', 'output': str(a.output)}))
+    else:
+        print(json.dumps(run(a), indent=2))
