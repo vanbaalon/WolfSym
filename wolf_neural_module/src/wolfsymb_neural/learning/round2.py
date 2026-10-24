@@ -39,7 +39,7 @@ def select_cases(cases,flags,maximum=64):
         for _,group in sorted(groups.items()) if i<len(group)][:maximum]
 
 
-def diagnose(dataset,models,configs,output):
+def diagnose(dataset,models,configs,output,*,conditional=False):
     data,manifest=D.load(dataset)
     if manifest['identity']['kernel']!=kernel.provenance():raise ValueError('round2 staged kernel differs from dataset')
     cases={s:[r for r in manifest['cases'] if r['split']==s and 'tensors' in r] for s in data}
@@ -48,7 +48,8 @@ def diagnose(dataset,models,configs,output):
     common={'schema':VERSION,'dataset_id':manifest['id'],'dataset_directory':str(Path(dataset).resolve()),
         'kernel':kernel.provenance(),'sources':sources,'seeds':[0,1,2],'frozen_test_opened':False}
     fit={**common,'case_ids':ids,'micro_case_ids':ids[:16],'selection':'train only; informative spread >.001; ancestry round robin then hashed id',
-        'widths':[0,32],'modes':['pairwise','near_best'],'epochs':20,'batch_size':4,
+        'widths':[0,32],'modes':['pairwise','near_best'],'conditional_controls':[False,True] if conditional else [False],
+        'epochs':20,'batch_size':4,
         'components':'policy_only','selection_metric':'mean_best_known_regret','sampler':'uniform',
         'lr':3e-4,'weight_decay':.01,'tolerance':.001,'accuracy_gate':.95,'regret_gate':.01}
     configs=Path(configs)
@@ -111,25 +112,24 @@ def fit(dataset,directory,config_path,output,*,micro=False,seconds=3500):
     indices=[next(i for i,r in enumerate(cases) if r['id']==ident) for ident in selected]
     batch={k:v[indices] for k,v in data['train'].items()};actions=[[a['id'] for a in cases[i]['actions']] for i in indices]
     runs=[]
-    for width in config['widths']:
-        for mode in config['modes']:
+    for width,mode,conditional in ((w,m,c) for w in config['widths'] for m in config['modes'] for c in config.get('conditional_controls',[False])):
             for seed in config['seeds']:
                 if monotonic()-started>seconds-2:return {'status':'checkpointed','runs':len(runs)}
-                path=Path(directory)/f'width-{width}'/mode/f'seed-{seed}'
+                path=Path(directory)/f'conditional-{int(conditional)}'/f'width-{width}'/mode/f'seed-{seed}'
                 if not (path/'report.json').exists():
                     result=T.train(dataset,path,seed=seed,width=width,epochs=config['epochs'],batch_size=config['batch_size'],
                         seconds=min(300.,seconds-(monotonic()-started)),mode=mode,components='policy_only',semantic_weight=0,
-                        sampler='uniform',selection_metric='mean_best_known_regret',fit_case_ids=selected,diagnostic=True)
+                        sampler='uniform',selection_metric='mean_best_known_regret',fit_case_ids=selected,diagnostic=True,conditional=conditional)
                     if result.get('status')=='checkpointed':return {'status':'checkpointed','runs':len(runs)}
                 report=load_json(path/'report.json');p,m=M.load(path/'best')
                 result=T.ranking_metrics(p,batch,actions)
-                runs.append({'width':width,'mode':mode,'seed':seed,'metrics':result,'selected_steps':m['training']['step'],
+                runs.append({'width':width,'mode':mode,'conditional':conditional,'seed':seed,'metrics':result,'selected_steps':m['training']['step'],
                     'executed_steps':report['executed_steps'],'parameter_delta_l2':report['parameter_delta_l2'],
                     'numpy_mlx_parity':report['numpy_mlx_parity'],'checkpoint':m['id'],
                     'passed':result['tie_aware_accuracy']>=config['accuracy_gate'] and result['mean_best_known_regret']<=config['regret_gate']})
                 print(json.dumps(runs[-1]),flush=True)
-    qualifying=[{'width':w,'mode':mode} for w in config['widths'] for mode in config['modes']
-        if all(r['passed'] for r in runs if r['width']==w and r['mode']==mode)]
+    qualifying=[{'width':w,'mode':mode,'conditional':c} for w in config['widths'] for mode in config['modes'] for c in config.get('conditional_controls',[False])
+        if all(r['passed'] for r in runs if r['width']==w and r['mode']==mode and r['conditional']==c)]
     report={'schema':VERSION,'dataset_id':config['dataset_id'],'config_sha256':sha(config_path),'cases':selected,
         'runs':runs,'qualifying_controls':qualifying,'gate_passed':bool(qualifying),'micro_diagnostic':micro,
         'scope':'training fitting only; no held generalization or search benefit established',

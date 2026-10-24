@@ -44,7 +44,7 @@ def ranking_metrics(p,b,action_ids):
 
 def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=3500,max_steps=None,
           mode='pairwise',objective='terminal',semantic_weight=.05,representation='full',sampler='ancestry_uniform',
-          components='full',selection_metric='policy_ce',fit_case_ids=None,diagnostic=False):
+          components='full',selection_metric='policy_ce',fit_case_ids=None,diagnostic=False,conditional=False):
     if not 0<seconds<=3600 or not 1<=epochs<=20 or not 1<=batch_size<=256 or not 0<=semantic_weight<=1:raise ValueError('training resource bound')
     import mlx.core as mx
     mx.set_memory_limit(24<<30)
@@ -75,6 +75,7 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
     config={'dataset_id':source['id'],'seed':seed,'width':width,'epochs':epochs,'batch_size':batch_size,
             'sampler':sampler,'selection_metric':selection_metric,'mode':mode,'objective':objective,'semantic_weight':semantic_weight,'representation':representation,'lr':3e-4,'weight_decay':.01,
             'components':components,'diagnostic':diagnostic,'fit_case_ids':list(fit_case_ids) if fit_case_ids is not None else None,
+            'conditional':conditional,
             'loader_sha256':sha(Path(__file__).with_name('controller_data.py')),'reference_convention':'first-root-factor/1','model_sha256':sha(Path(M.__file__)),'training_sha256':sha(Path(__file__))}
     from collections import Counter
     owners=[r['component'] for r in cases['train']]
@@ -89,12 +90,12 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
         m={k:mx.array(values['m.'+k]) for k in weights};v={k:mx.array(values['v.'+k]) for k in weights}
         rng.bit_generator.state=state['rng']
     else:
-        weights=M.initialize(seed,width)
+        weights=M.initialize(seed,width,conditional=conditional)
         weights['input.w'][disabled]=0
         m={k:mx.zeros_like(mx.array(v)) for k,v in weights.items()};v={k:mx.zeros_like(mx.array(v)) for k,v in weights.items()}
         state={'configuration':config,'epoch':0,'position':0,'order':None,'step':0,'unimproved':0,
                'history':[],'updates':[],'best_validation':None,'initial_validation':None if diagnostic else metrics(weights,data['validation'],objective)}
-    initial_weights=M.initialize(seed,width)
+    initial_weights=M.initialize(seed,width,conditional=conditional)
     initial_weights['input.w'][disabled]=0
     p={k:mx.array(v) for k,v in weights.items()};start=time.monotonic();last=start;jobs=0
     def checkpoint(best=False):

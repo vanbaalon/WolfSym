@@ -15,23 +15,37 @@ from .arithmetic import DIM,NODE_DIM,VERSION as FEATURES
 from .checkpoint import atomic,write_tensors,read_tensors,sha
 
 VERSION='arithmetic-controller/2'
+CONDITIONAL_VERSION='arithmetic-controller/3'
 QUANTIZATION=.001
 
 
-def initialize(seed=0,width=32):
+def initialize(seed=0,width=32,conditional=False):
     if type(width) is not int or width not in (0,32,64):raise ValueError('controller width must be 0, 32 or 64')
+    if type(conditional) is not bool:raise ValueError('conditional must be boolean')
     rng=np.random.default_rng(seed);h=width or 3
     p={'input.w':rng.normal(0,.025,(DIM,h)).astype(np.float32),'input.b':np.zeros(h,np.float32),
        'semantic.w':rng.normal(0,.025,(h,16)).astype(np.float32)}
     if width:p.update({'output.w':rng.normal(0,.025,(width,3)).astype(np.float32),'output.b':np.array([0,-10,0],np.float32)})
     else:p['input.b'][1]=-10
+    if conditional:
+        # Explicit state/target × typed-action interactions. A concatenated
+        # linear scorer otherwise has expression-independent operation ordering
+        # whenever source and target are shared by its candidates.
+        for name,size in (('op',10),('inner',6),('coeff',3)):
+            p['policy.'+name]=np.zeros((393,size),np.float32)
     return p
 
 
 def forward(p,x,*,xp=np):
     hidden=x@p['input.w']+p['input.b']
     if xp is np and not np.isfinite(hidden).all():raise ValueError('non-finite controller hidden scores')
-    return xp.tanh(hidden)@p['output.w']+p['output.b'] if 'output.w' in p else hidden
+    out=xp.tanh(hidden)@p['output.w']+p['output.b'] if 'output.w' in p else hidden
+    if 'policy.op' in p:
+        context=xp.concatenate((x[...,:384],x[...,403:]),axis=-1)
+        score=sum(xp.sum((context@p['policy.'+name])*x[...,start:end],axis=-1)
+            for name,start,end in (('op',384,394),('inner',394,400),('coeff',400,403)))
+        out=xp.concatenate((out[...,:1]+score[...,None],out[...,1:]),axis=-1)
+    return out
 
 
 def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,predictions=None,components='full'):
@@ -86,12 +100,13 @@ def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,pr
 
 def save(directory,p,*,width=32,training=None,optimizer=None):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    expected={k:v.shape for k,v in initialize(width=width).items()}
+    conditional='policy.op' in p
+    expected={k:v.shape for k,v in initialize(width=width,conditional=conditional).items()}
     if set(expected)!=set(p) or any(p[k].shape!=v for k,v in expected.items()):raise ValueError('controller parameter shapes differ')
     def tensors(name,values):
         pending=directory/(name+'.pending');write_tensors(pending,values);checksum=sha(pending)
         destination=directory/(checksum+'.safetensors');pending.replace(destination);return {'file':destination.name,'sha256':checksum}
-    manifest={'schema':VERSION,'features':FEATURES,'width':width,'dimension':DIM,'action_version':ACTION_V2,
+    manifest={'schema':CONDITIONAL_VERSION if conditional else VERSION,'features':FEATURES,'width':width,'dimension':DIM,'action_version':ACTION_V2,
               'trained_catalogue':'v2','goal':'leaf_count','quantization':QUANTIZATION,
               'weights':tensors('weights',p),'training':training or {},'usage':'engineering_only','production_promoted':False}
     if optimizer is not None:manifest['optimizer']=tensors('optimizer',optimizer)
@@ -100,13 +115,13 @@ def save(directory,p,*,width=32,training=None,optimizer=None):
 
 def load(directory):
     directory=Path(directory);m=load_json(directory/'checkpoint.json');body=dict(m);ident=body.pop('id')
-    if (digest_json(body)!=ident or m['schema']!=VERSION or m['features']!=FEATURES or m['dimension']!=DIM
+    if (digest_json(body)!=ident or m['schema'] not in (VERSION,CONDITIONAL_VERSION) or m['features']!=FEATURES or m['dimension']!=DIM
         or m['action_version']!=ACTION_V2 or m['quantization']!=QUANTIZATION or m['trained_catalogue']!='v2' or m['goal']!='leaf_count'):
         raise ValueError('incompatible controller checkpoint')
     artifact=m['weights'];path=directory/artifact['file']
     if artifact['file']!=artifact['sha256']+'.safetensors' or path.is_symlink() or not path.resolve().is_relative_to(directory.resolve()) or sha(path)!=artifact['sha256']:
         raise ValueError('controller checksum/path mismatch')
-    p=read_tensors(path,{k:v.shape for k,v in initialize(width=m['width']).items()});return p,m
+    p=read_tensors(path,{k:v.shape for k,v in initialize(width=m['width'],conditional=m['schema']==CONDITIONAL_VERSION).items()});return p,m
 
 
 class ControllerPolicy:
@@ -116,6 +131,8 @@ class ControllerPolicy:
         self.parameters,self.manifest=load(directory)
         if self.manifest.get('training',{}).get('configuration',{}).get('diagnostic'):
             raise ValueError('diagnostic fitting checkpoint cannot guide search')
+        if self.manifest['schema']!=VERSION:
+            raise ValueError('conditional policy checkpoint requires a compatible inference adapter')
         for v in self.parameters.values():v.flags.writeable=False
 
     def install(self,session):

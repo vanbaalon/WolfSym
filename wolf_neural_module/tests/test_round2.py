@@ -43,6 +43,26 @@ def test_quantized_metrics_use_action_ids_and_exclude_unresolved():
     with pytest.raises(ValueError,match='candidate'):ranking_metrics(p,b,[['only-one']])
 
 
+def test_conditional_head_changes_operation_order_by_expression_and_roundtrips(tmp_path):
+    p=M.initialize(0,0,conditional=True);p['input.w'][:]=0;p['input.b'][:]=0
+    # Two candidates share context, but use different operation identities.
+    x=np.zeros((2,2,412),np.float32);x[:,:,411]=1
+    x[0,:,0]=0;x[1,:,0]=1;x[:,0,384]=1;x[:,1,385]=1
+    p['policy.op'][0,0]=1;p['policy.op'][0,1]=-1
+    p['policy.op'][-1,0]=-.5;p['policy.op'][-1,1]=.5
+    out=M.forward(p,x)[:,:,0]
+    assert out[0].argmax()==1 and out[1].argmax()==0
+    manifest=M.save(tmp_path,p,width=0)
+    assert manifest['schema']=='arithmetic-controller/3'
+    loaded,_=M.load(tmp_path)
+    np.testing.assert_array_equal(M.forward(loaded,x),M.forward(p,x))
+    assert sum(v.size for v in p.values())<50000
+    with pytest.raises(ValueError,match='compatible inference'):M.ControllerPolicy(tmp_path)
+    mx=pytest.importorskip('mlx.core')
+    if os.environ.get('MLX_ENABLE_TF32')=='0':
+        np.testing.assert_allclose(M.forward({k:mx.array(v) for k,v in p.items()},mx.array(x),xp=mx),M.forward(p,x),atol=1e-5,rtol=1e-4)
+
+
 @pytest.mark.skipif(not available(),reason='optional native runtime')
 def test_diagnostic_fit_resume_is_exact_and_held_ids_are_rejected(tmp_path):
     if os.environ.get('MLX_ENABLE_TF32')!='0':pytest.skip('float32 preflight required')

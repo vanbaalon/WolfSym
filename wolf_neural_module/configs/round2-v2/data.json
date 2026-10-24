@@ -1,0 +1,38 @@
+{
+  "schema": "simplifier-round2/1",
+  "dataset_id": "cac865ebe8aca76946f13c642d40682d210a0422256ce71de511e36bb611c78e",
+  "dataset_directory": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/controller-strong-teacher-v8",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "0b5ce134a8f6520fde229803ae2b23c9db07e312d0c291256a8764d6f8236c24"
+  },
+  "sources": {
+    "round2.py": "a24991342e7dba2a973016e985ed371ea5a65dc0aa7322649d10a8741adfaac7",
+    "controller.py": "a65a18acc124159af51115eb1c276a389ef5feaf8dae4771ce0d139d8a918a45",
+    "controller_training.py": "2b0defb7013883cea036f0c41326921130eb62b970564fee4e007244578f2983",
+    "controller_data.py": "a82983e4e749e84ffbda1e706191a2f6f6da05ee4dcd5fa051098ca7fb1ab8f6"
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "frozen_test_opened": false,
+  "stage": "R3 gated on R1/R2",
+  "factory_mechanisms": 4,
+  "proposed_train_groups": 16,
+  "proposed_validation_groups": 8,
+  "pilot_seeds": 96,
+  "proposal_ceiling": 768,
+  "states_per_seed": 64,
+  "horizons": [
+    1,
+    2,
+    4,
+    8,
+    12
+  ],
+  "temperature": 0.05,
+  "action_penalty": 0.01
+}

@@ -1,0 +1,127 @@
+{
+  "schema": "simplifier-round2/1",
+  "dataset_id": "cac865ebe8aca76946f13c642d40682d210a0422256ce71de511e36bb611c78e",
+  "dataset_directory": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/controller-strong-teacher-v8",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "0b5ce134a8f6520fde229803ae2b23c9db07e312d0c291256a8764d6f8236c24"
+  },
+  "sources": {
+    "round2.py": "a24991342e7dba2a973016e985ed371ea5a65dc0aa7322649d10a8741adfaac7",
+    "controller.py": "a65a18acc124159af51115eb1c276a389ef5feaf8dae4771ce0d139d8a918a45",
+    "controller_training.py": "2b0defb7013883cea036f0c41326921130eb62b970564fee4e007244578f2983",
+    "controller_data.py": "a82983e4e749e84ffbda1e706191a2f6f6da05ee4dcd5fa051098ca7fb1ab8f6"
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "frozen_test_opened": false,
+  "splits": {
+    "train": {
+      "frames": 282,
+      "informative": 76,
+      "feature_conflicting_panels": 0,
+      "feature_conflicting_pairs": 0,
+      "components": 19
+    },
+    "validation": {
+      "frames": 12,
+      "informative": 8,
+      "feature_conflicting_panels": 0,
+      "feature_conflicting_pairs": 0,
+      "components": 3
+    }
+  },
+  "fit_cases": 64,
+  "fit_config_sha256": "8eeaaee3d669aefd1cafbb17818ce15915d5922d4b0fe93ea6d61ce640258431",
+  "previous_models": [
+    {
+      "seed": 0,
+      "checkpoint": "a62449e02e2fb134a60790a22f2d74a12b13e4cc84ec9bf62f3d415f3f60ed9a",
+      "executed_steps": 36,
+      "selected_step": 9,
+      "selected_epoch": 1,
+      "metrics": {
+        "train": {
+          "mean_best_known_regret": 0.022001847309918804,
+          "tie_aware_accuracy": 0.8042704626334519,
+          "informative_panels": 76,
+          "informative_regret": 0.08134709005734246,
+          "informative_accuracy": 0.27631578947368424
+        },
+        "validation": {
+          "mean_best_known_regret": 0.4044190395313005,
+          "tie_aware_accuracy": 0.4166666666666667,
+          "informative_panels": 8,
+          "informative_regret": 0.6066285592969507,
+          "informative_accuracy": 0.125
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "checkpoint": "dbe3abba1bcd9c72746731569f31757089c2482cf17f378af941ea9f1517b2bd",
+      "executed_steps": 36,
+      "selected_step": 9,
+      "selected_epoch": 1,
+      "metrics": {
+        "train": {
+          "mean_best_known_regret": 0.02705201215949241,
+          "tie_aware_accuracy": 0.8185053380782918,
+          "informative_panels": 76,
+          "informative_regret": 0.10001941009326593,
+          "informative_accuracy": 0.32894736842105265
+        },
+        "validation": {
+          "mean_best_known_regret": 0.372688845731318,
+          "tie_aware_accuracy": 0.4166666666666667,
+          "informative_panels": 8,
+          "informative_regret": 0.559033268596977,
+          "informative_accuracy": 0.125
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "checkpoint": "71cf4f2213d2a6984ac6bb52206658cf09bad4b209e7d5b41bc05f365237a017",
+      "executed_steps": 36,
+      "selected_step": 9,
+      "selected_epoch": 1,
+      "metrics": {
+        "train": {
+          "mean_best_known_regret": 0.02909383908729483,
+          "tie_aware_accuracy": 0.900355871886121,
+          "informative_panels": 76,
+          "informative_regret": 0.10757064188855063,
+          "informative_accuracy": 0.631578947368421
+        },
+        "validation": {
+          "mean_best_known_regret": 0.4061809030051033,
+          "tie_aware_accuracy": 0.4166666666666667,
+          "informative_panels": 8,
+          "informative_regret": 0.6092713545076549,
+          "informative_accuracy": 0.125
+        }
+      }
+    }
+  ],
+  "consultation": {
+    "runs": 108,
+    "runs_with_measured_network_time": 96,
+    "fallbacks": 0,
+    "per_state_call_counts": null,
+    "limitation": "legacy native statistics do not count calls/skips; network time is only per-run evidence; instrument at R2"
+  },
+  "diagnostic_only": true,
+  "production_promoted": false,
+  "configs": {
+    "data.json": "37e5b424925be55415d923174c6f6af46767206f3b25d86c2244747f35f54a43",
+    "eval.json": "f361eff62cf07ccc504cea7d8e931f7a787bb6999cf393142a248efb3902ed73",
+    "fit.json": "8eeaaee3d669aefd1cafbb17818ce15915d5922d4b0fe93ea6d61ce640258431",
+    "search.json": "30683afc7361c55e7955c8f956ca48600bc9a996747a3780e458fe2373f32f02",
+    "train.json": "9a8b8168ffb50bbf7601cbb679a2d7e0835a8a95b7c581ded163ad2af12640dd"
+  }
+}
