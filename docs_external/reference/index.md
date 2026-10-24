@@ -51,6 +51,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`canonicalize_indices`](canonicalize_indices.md) — the canonical form of a tensor expression.
 - [`capabilities`](capabilities.md) — a dict describing what the installed version implements (feature detection).
 - [`check_certificate`](check_certificate.md) — True when expr − value is the certified combination of identity instances.
+- [`class`](class.md) — a class of immutable objects (in scripts).
 - [`clifford_algebra`](clifford_algebra.md) — the Clifford algebra {g_i, g_j} = 2·metric[i][j] on generators g0, g1, ….
 - [`codegen.compile`](codegen.compile.md) — the compiler behind `compile_expressions`: C code generation, system compiler, cached shared library.
 - [`coeff`](coeff.md) — the coefficient of the monomial m (coefficient 1) in the expanded form of e.

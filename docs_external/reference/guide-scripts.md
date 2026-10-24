@@ -24,6 +24,10 @@ equations from the action (gauge invariance, charge conservation, waves, Poyntin
 
 - [`run_script`](run_script.md) — runs a .ws file and returns the interpreter (`passed`, `failed`, `env`).
 
+## Objects
+
+- [`class`](class.md) — a class of immutable objects (in scripts).
+
 ## Tutorial
 
 ```
@@ -70,6 +74,10 @@ Syntax (FacetIR Surface, amended 24 October 2026):
   symbol in a stored value, or re-assigning a value a function reads when called, is reported;
   `wolfsymb run --names` prints every name, and `--strict` (or a first line `# strict`) turns these reports into
   errors and requires top-level definitions to declare `@ uses(...)` or `@ isolated`.
+- Objects: `Pair := class("doc", fields(a, b := 1), require(b != 0, "msg"), ratio := a / b, scaled(k) := k ratio)`;
+  `p := Pair(a := 3, b := 4)`, members `p::ratio`, `p::scaled(2)` (also `ratio(p)`, `scaled(p, 2)`), copies
+  `p with (b := 5)`. Objects are immutable values; members are computed once, isolated like `@ uses`, and a
+  copy keeps the cached members that read no changed field. `.` stays the dot product.
 - Blocks and state: `block(local(t := 0), do[k : 1..n](t := t + k), t)`, `while(c, body)`,
   `setPart(m, i, j, v)` (Mathematica's `m[[i, j]] = v`), `clear(x)`, `previousResult` (Mathematica's `%`).
 

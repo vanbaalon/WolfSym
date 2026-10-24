@@ -223,6 +223,7 @@ except Exception:  # running from a source tree without installed metadata
 
 from .catalogue import function_catalogue
 from .domain import DomainInfo, domain_info
+from .objects import script_class
 import builtins as _builtins
 import fractions as _fractions
 

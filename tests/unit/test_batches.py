@@ -65,12 +65,17 @@ def test_shared_subexpressions_are_evaluated_once_per_point():
     heavy = w.hpl(x, 0, 1, 1, 0, 1)
     pts = [[r(k, 41)] for k in range(1, 40)]
     w.evaluate_batch([heavy], [x], pts[:2], digits=40)                       # warm caches
-    t0 = time.perf_counter()
-    w.evaluate_batch([heavy], [x], pts, digits=40)
-    one = time.perf_counter() - t0
-    t0 = time.perf_counter()
-    res = w.evaluate_batch([heavy, heavy + 1, 2 * heavy, heavy ** 2], [x], pts, digits=40)
-    four = time.perf_counter() - t0
+
+    def best(outs):                                   # best of 3: robust to other load on the machine
+        times = []
+        for _ in range(3):
+            t0 = time.perf_counter()
+            r = w.evaluate_batch(outs, [x], pts, digits=40)
+            times.append(time.perf_counter() - t0)
+        return min(times), r
+
+    one, _ = best([heavy])
+    four, res = best([heavy, heavy + 1, 2 * heavy, heavy ** 2])
     assert res.counts()["finite"] == 4 * len(pts)
     assert four < 2.0 * one + 0.05, (one, four)                               # not 4 times the work
 

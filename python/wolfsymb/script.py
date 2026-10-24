@@ -36,7 +36,7 @@ import json
 import sys
 import time
 
-from . import _core, api, calculus, geometry, tensor, trig
+from . import _core, api, calculus, geometry, objects, tensor, trig
 from ._core import Expr, FunctionHead
 from .algebra import Algebra, NCElement, anticommutator, commutator
 from .calculus import Equation, is_zero, simplify_full
@@ -618,7 +618,10 @@ class Interpreter:
                 # s := A[i, j] B[i, j]: a full contraction (Einstein summation, no free index)
                 self.bind(lhs["value"], self.indexed({"head": "at", "args": [lhs]}, rhs))
             else:
-                self.bind(lhs["value"], self.eval(rhs, self.env))
+                value = self.eval(rhs, self.env)
+                if isinstance(value, objects.ScriptClass) and value.name == "class":
+                    value.name = lhs["value"]           # C := class(...): the class is named C
+                self.bind(lhs["value"], value)
             return
         if lhs.get("head") == "at" and lhs["args"][0].get("atom") == "sym" and \
                 all(a.get("atom") == "sym" for a in lhs["args"][1:]):
@@ -1069,7 +1072,11 @@ class Interpreter:
             return special(self, args, env, attrs)
         if _bound(env, head) or _global(self, env, head):
             f = self.lookup(head, env)
+            if isinstance(f, objects.ScriptClass):
+                return objects.construct(self, f, args, env)       # C(field := value, ...)
             return self.apply(f, _splice([self.eval(a, env) for a in args]), head)
+        if head in objects.SCRIPT_CLASSES and head not in BUILTINS:
+            return objects.construct(self, objects.SCRIPT_CLASSES[head], args, env)
         if head in BUILTINS:
             where = _VARIABLE_POSITIONS.get(head, ())
             vals = _splice([self.variable(a, env, head) if k in where else self.eval(a, env)
@@ -1078,6 +1085,10 @@ class Interpreter:
         if head == "meta":
             return PatternValue(t, env)
         vals = _splice([self.eval(a, env) for a in args])
+        if vals:
+            hit = objects.object_member_call(vals[0], head, vals[1:])    # m(obj, x) is obj::m(x)
+            if hit is not None:
+                return hit[0]
         if all(isinstance(v, (Expr, int)) for v in vals):
             return api.function(head, len(vals))(*[_num(v) for v in vals])
         raise ScriptError(f"unknown function {head}")
@@ -1659,6 +1670,17 @@ def _free_names(t, bound):
         head, args = x["head"], x["args"]
         if head == "meta":
             return
+        if head == "::":                  # obj::m(x): the member name is not a read
+            go(args[0], bound)
+            if "head" in args[1]:
+                for a in args[1]["args"]:
+                    go(a, bound)
+            return
+        if head == "with":                # obj with (k := v): the field names are not reads
+            go(args[0], bound)
+            for a in args[1:]:
+                go(a["args"][1], bound)
+            return
         if head in _BINDER_HEADS and args and args[0].get("head") == "binder":
             inner = set(bound)
             for b in args[:-1]:
@@ -1865,6 +1887,8 @@ def _sp_void(it, args, env, attrs):
 def _sp_deps(it, args, env, attrs):
     """deps(f): {imports, captured} of an isolated definition: the names f imports and the names
     snapshotted with them (g.h: h as read by the imported g)."""
+    if args and args[0].get("head") == "::":
+        return objects.deps_of_member(it, args[0], env)       # deps(obj::m): the fields m reads
     f = it.lookup(args[0]["value"], env) if args and args[0].get("atom") == "sym" else None
     homes = []
     if isinstance(f, UserFunction):
@@ -2507,6 +2531,11 @@ def _sow(x):
 
 
 SPECIAL["reap"] = _sp_reap
+# native objects (scoping plan S6)
+SPECIAL["class"] = objects.sp_class
+SPECIAL["::"] = objects.sp_member
+SPECIAL["with"] = objects.sp_with
+SPECIAL["load"] = lambda it, args, env, attrs: objects.load(it, it.eval(args[0], env))
 
 
 def _delete_cases(xs, p):
@@ -2640,6 +2669,8 @@ LIBRARY = {
     "collect": _collect3, "N": lambda e, d=20: _numeric_or_symbolic(e, d),
     "length": lambda v: api.number(len(v) if isinstance(v, list) else len(v.args) if isinstance(v, Expr) else 0),
     "previousResult": None,
+    "fields": objects.fields_of, "members": objects.members_of, "cached": objects.cached_of,
+    "help": objects.help_of, "save": objects.save,
 }
 
 

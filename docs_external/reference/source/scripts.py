@@ -28,7 +28,7 @@ su(2)⊕su(2), Pauli's spectrum); 08 the harmonic oscillator (ladder algebra, po
 Hermite series); 09 angular momentum (su(2), spherical harmonics, Legendre polynomials); 10 Maxwell's
 equations from the action (gauge invariance, charge conservation, waves, Poynting's theorem).
 """,
-    sections=[("Running scripts", ["run_script"])],
+    sections=[("Running scripts", ["run_script"]), ("Objects", ["class"])],
     tutorial="""
 ```
 # kepler.ws
@@ -74,6 +74,10 @@ Syntax (FacetIR Surface, amended 24 October 2026):
   symbol in a stored value, or re-assigning a value a function reads when called, is reported;
   `wolfsymb run --names` prints every name, and `--strict` (or a first line `# strict`) turns these reports into
   errors and requires top-level definitions to declare `@ uses(...)` or `@ isolated`.
+- Objects: `Pair := class("doc", fields(a, b := 1), require(b != 0, "msg"), ratio := a / b, scaled(k) := k ratio)`;
+  `p := Pair(a := 3, b := 4)`, members `p::ratio`, `p::scaled(2)` (also `ratio(p)`, `scaled(p, 2)`), copies
+  `p with (b := 5)`. Objects are immutable values; members are computed once, isolated like `@ uses`, and a
+  copy keeps the cached members that read no changed field. `.` stays the dot product.
 - Blocks and state: `block(local(t := 0), do[k : 1..n](t := t + k), t)`, `while(c, body)`,
   `setPart(m, i, j, v)` (Mathematica's `m[[i, j]] = v`), `clear(x)`, `previousResult` (Mathematica's `%`).
 
@@ -100,4 +104,39 @@ ENTRIES = [
           examples={"Basic examples": ["from wolfsymb.script import run_text\n"
                                        "it = run_text('f(x) := x^3\\ncheck(diff[x](f(x)) = 3*x^2)\\nintegrate[x : 0 .. 1](f(x))')"]},
           related=["integrate", "dsolve", "Metric", "euler_lagrange"], guides=G),
+    entry("class", [('C := class("doc", fields(a, b := default), require(cond, "msg"), uses(g), m := body, '
+                     'f(x) := body, alias(new, m[, deprecated]), show := text, call(x) := body)',
+                     "a class of immutable objects (in scripts)."),
+                    ("obj := C(a := v, ...)", "an object (named or positional field values)."),
+                    ("obj::m, obj::f(x), m(obj), f(obj, x)", "members; the call forms work when no function m is defined."),
+                    ("obj with (a := v, ...)", "a copy with fields replaced.")],
+          module="wolfsymb (scripts)",
+          details=["Members are properties (`m := body`, computed on first use and cached) or methods (`f(x) := body`, "
+                   "memoised per argument values). A body sees the fields and members by name, `self`, the class itself, "
+                   "its parameters, built-ins and the names imported with `uses(...)` or `m := body @ uses(g)` "
+                   "(snapshots taken when the class is defined, as for isolated functions). Other script names are "
+                   "symbols inside, with a warning.",
+                   "Caches are exact: each member depends on the fields its body mentions, directly or through other "
+                   "members (`self` counts as all fields). `obj with (...)` keeps every cached member that reads no "
+                   "changed field. Objects of a class with equal fields are equal and share one memo; redefining the "
+                   "class starts a new one. Fields are immutable: assigning one inside a body is an error.",
+                   "`call(x) := ...` makes objects callable (`obj(x)`); a member may return another object "
+                   "(`obj::sub::m`); `require` conditions are checked at construction; `alias(old, new, deprecated)` "
+                   "keeps an old member name with a warning.",
+                   "Introspection: `fields(obj)` (rules), `members(C)`, `cached(obj)`, `deps(obj::m)` (the fields m "
+                   "reads), `help(C)`. `save(obj, \"file\")` writes the fields and cached members (JSON, expressions "
+                   "as canonical CBOR); `load(\"file\")` needs the class defined under the same name and drops the caches "
+                   "if its definition changed.",
+                   "From Python: `obj.m`, `obj.f(x)`, `obj.with_(a=v)`, `C(v1, b=v2)`. A dataclass decorated with "
+                   "`@wolfsymb.script_class` is constructible in scripts, `::` reads its fields and methods and `with` "
+                   "uses dataclasses.replace.",
+                   "Syntax: `::` binds like a call (`x sol::Omega^2` is `x ((sol::Omega)^2)`), `with` just above `:=`; "
+                   "`.` stays the dot product."],
+          examples={"Basic examples": [
+              "from wolfsymb.script import run_text\n"
+              "src = 'Pair := class(\"Two numbers.\", fields(a, b := 1), ratio := a / b, scaled(k) := k ratio)\\n'\n"
+              "src += 'p := Pair(a := 3, b := 4)\\np::scaled(2)\\nq := p with (b := 5)\\nq::ratio\\n'\n"
+              "it = run_text(src, echo=False)\n"
+              "it.env['p'].scaled(2), it.env['q'].ratio, it.env['p'].cached_members()"]},
+          related=["run_script"], guides=G),
 ]

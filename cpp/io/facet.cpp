@@ -137,7 +137,7 @@ bool ident_cont(char c) { return ascii_alpha(c) || ascii_digit(c) || c == '_' ||
 
 std::vector<Tok> lex(const std::string& in) {
     if (in.size() > kMaxInput) throw ParseError("input too large");
-    static const char* multi[] = {"===", "...?", "...", ":=", "~>", "~=", "=>", "|->", "|>",
+    static const char* multi[] = {"===", "...?", "...", "::", ":=", "~>", "~=", "=>", "|->", "|>",
                                   "->", "..", ">=", "<=", "!=", ".(", "//", "/.", "&&", "||"};
     std::vector<Tok> out;
     size_t i = 0, n = in.size();
@@ -302,7 +302,7 @@ private:
     // A token that starts a juxtaposed operand (implicit multiplication, FacetIR §5.5):
     // an identifier, a non-negative number or '('. After an operand '-' and '+' are binary.
     static bool starts_operand(const Tok& t) {
-        if (t.t == T::Ident) return t.s != "rule" && t.s != "goal" && t.s != "when";
+        if (t.t == T::Ident) return t.s != "rule" && t.s != "goal" && t.s != "when" && t.s != "with";
         if (t.t == T::Int || t.t == T::Real) return t.s[0] != '-';
         return t.t == T::Op && t.s == "(";
     }
@@ -313,6 +313,21 @@ private:
         while (true) {
             const Tok& t = peek();
             std::string op;
+            if (t.t == T::Ident && t.s == "with") {
+                // e with (k := v, ...): a copy of an object with fields replaced (just above :=)
+                const int prec = 26;
+                if (prec < min_prec) break;
+                ++pos_;
+                expect("(");
+                std::vector<Ref> a{left};
+                for (const Ref& u : args_until(")")) {
+                    if (!u->is(":=") || u->args.size() != 2 || u->args[0]->tag != Tag::Sym)
+                        fail("with needs (name := value, ...)", t.pos);
+                    a.push_back(u);
+                }
+                left = compound("with", a);
+                continue;
+            }
             if (t.t == T::Op && binops().count(t.s)) {
                 op = t.s;
             } else if (t.t == T::Int && t.s[0] == '-') {
@@ -447,23 +462,37 @@ private:
                 if (tight && at_op("(")) { ++pos_; return postfix_index(compound(t.s, args_until(")"))); }
                 if (tight && at_op("{")) { ++pos_; return compound(t.s, args_until("}")); }
                 if (tight && at_op(".(")) { ++pos_; return compound("broadcast", {sym(t.s), compound("args", args_until(")"))}); }
-                if (tight && at_op("[")) return bracket(t);
-                return ident_atom(t.s, t.pos);
+                if (tight && at_op("[")) return postfix_index(bracket(t));
+                return postfix_index(ident_atom(t.s, t.pos));
             }
         }
         fail("unexpected token", t.pos);
     }
 
     // f(x)[i, j] and (expr)[i]: '[' right after a call or a closing parenthesis indexes the result.
+    // obj::m and obj::m(x, y): a member of an object (left associative: a::b::c is (a::b)::c).
     Ref postfix_index(Ref r) {
-        while (at_op("[") && !peek().space) {
-            ++pos_;
-            std::vector<Ref> a{r};
-            std::vector<Ref> idx = args_until("]");
-            a.insert(a.end(), idx.begin(), idx.end());
-            r = compound("at", a);
+        while (true) {
+            if (at_op("[") && !peek().space) {
+                ++pos_;
+                std::vector<Ref> a{r};
+                std::vector<Ref> idx = args_until("]");
+                a.insert(a.end(), idx.begin(), idx.end());
+                r = compound("at", a);
+            } else if (at_op("::")) {
+                ++pos_;
+                Tok m = next();
+                if (m.t != T::Ident) fail("expected a member name after '::'", m.pos);
+                Ref member = sym(m.s);
+                if (at_op("(") && !peek().space) {
+                    ++pos_;
+                    member = compound(m.s, args_until(")"));
+                }
+                r = compound("::", {r, member});
+            } else {
+                return r;
+            }
         }
-        return r;
     }
 
     // The rest of an expression whose first operand is already parsed (used for -2^2).
@@ -861,6 +890,7 @@ int prec(const Ref& r) {
             if (b >= 0) return b;
             if ((r->text == "neg" || r->text == "-") && r->args.size() == 1) return 65;
             if (r->text == "lam" && r->args.size() >= 2) return 40;
+            if (r->text == "with" && r->args.size() >= 2) return 26;
             if (!r->attrs.empty()) return 10;
             return 100;
         }
@@ -926,6 +956,15 @@ private:
                 s += (i ? sep : "") + wrap(a[i], w);
             }
             return s;
+        }
+        if (n.text == "::" && a.size() == 2) {
+            bool w = prec(a[0]) < 100 && a[0]->tag == Tag::Compound && !a[0]->is("::");
+            return wrap(a[0], w) + "::" + print(a[1]);
+        }
+        if (n.text == "with" && a.size() >= 2) {
+            std::string s = wrap(a[0], prec(a[0]) < 30) + " with (";
+            for (size_t i = 1; i < a.size(); ++i) s += (i > 1 ? ", " : "") + print(a[i]);
+            return s + ")";
         }
         if ((n.text == "neg" || n.text == "-") && a.size() == 1) {
             // -x^2 reads as -(x^2) (FacetIR §5.2): only children binding below '^' need parentheses
