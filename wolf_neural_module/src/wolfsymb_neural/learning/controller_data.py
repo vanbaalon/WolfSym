@@ -422,7 +422,9 @@ def audit_family(store,family,provenance,deadline=None):
     if provenance.get('source')=='original_constructor':
         from itertools import islice
         from . import reversible
+        from ..data import owned_curriculum
         if provenance['constructor_version']==reversible.VERSION:regenerated=reversible.regenerate(provenance)
+        elif provenance['constructor_version']==owned_curriculum.VERSION:regenerated=owned_curriculum.regenerate(provenance)
         else:
             factory=_legacy_contrast_seeds if provenance['constructor_version']==VERSION else contrast_seeds
             regenerated=next(islice(factory(provenance['index']+1),provenance['index'],None))
@@ -558,7 +560,7 @@ def index_labels(directory):
             for row in manifest['cases']:
                 if 'tensors' not in row:continue
                 arrays=read_tensors(Path(row.get('artifact_directory',directory))/'cases'/f'{row["id"]}.safetensors',row['tensors']['shapes'])
-                local_config={**config,'continuation_budget':next((o.get('total_branch_budget',o['continuation_budget']) for o in row['observations'] if 'continuation_budget' in o),manifest['identity']['budget'])}
+                local_config={**config,'continuation_budget':next((o.get('total_branch_budget',o['continuation_budget']) for o in row.get('observations',()) if 'continuation_budget' in o),manifest['identity']['budget']),**row.get('label_configuration',{})}
                 goal=digest_json(local_config)
                 store.db.execute('INSERT OR IGNORE INTO goals VALUES(?,?)',(goal,json.dumps(local_config,sort_keys=True)))
                 q=1-arrays['ns2_benefit'];mask=arrays['mask'];weights=np.exp(-np.clip((q-q[mask>0].min())/.05,-80,80))*mask if mask.any() else mask

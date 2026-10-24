@@ -8,6 +8,7 @@ normalization. No notebook, research or Mathematica expression and no frozen
 evaluation input is used. Ancestry components declare genuine shared
 construction mechanisms; topic tags are separate and carry no ancestry meaning.
 """
+from contextvars import ContextVar
 from functools import lru_cache
 import itertools
 import math
@@ -18,6 +19,7 @@ from .authored_extra_families import Dom, E, R, S, V, add, det, minor, mul, poch
 
 ws = kernel.ws
 VERSION = 'search-seed-families/1'
+_VARIANT = ContextVar('owned_constructor_variant', default=0)
 diff, sub = kernel.differentiate, ws.substitute
 
 
@@ -31,6 +33,7 @@ def grid(name, params_list, maker):
     out = []
     for i, params in enumerate(params_list):
         rng_seed = f'{name}|{i}|{sorted(params.items())}'
+        if _VARIANT.get():rng_seed += f'|owned-variant:{_VARIANT.get()}'
         def build(params=params, rng_seed=rng_seed): return maker(random.Random(rng_seed), **params)
         out.append(seed(f'{name}:' + ','.join(f'{k}={v}' for k, v in sorted(params.items())), params, rng_seed, build))
     return out
@@ -1010,3 +1013,16 @@ def candidates(family):
 
 def candidate(family, key):
     return next(c for c in candidates(family) if c['key'] == key)
+
+
+def candidate_variant(family, key, variant=0):
+    """Explicit new coefficient instances; family/ancestry never changes.
+
+    Variant zero is byte-compatible with the historical constructor. Source
+    identity still changes and requires a fresh annotation job, never repinning
+    a historical export. The context is restored even if construction fails.
+    """
+    if type(variant) is not int or not 0<=variant<=100000:raise ValueError('constructor variant bound')
+    token=_VARIANT.set(variant)
+    try:return candidate(family,key)
+    finally:_VARIANT.reset(token)
