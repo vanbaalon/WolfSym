@@ -209,11 +209,16 @@ def _int(v) -> int:
 
 
 def _num(v):
-    """Python ints become exact expressions."""
+    """Python ints become exact expressions; a numerical value (a ball from N) used in further
+    computation becomes the exact rational of its midpoint, as decimals in converted notebooks do."""
     if isinstance(v, bool):
         return v
     if isinstance(v, int):
         return api.number(v)
+    if isinstance(v, api.Ball):
+        from fractions import Fraction
+        re_, im = Fraction(v.real), Fraction(v.imag) if v.imag else Fraction(0)
+        return api.rational(re_.numerator, re_.denominator) + api.I * api.rational(im.numerator, im.denominator)
     return v
 
 

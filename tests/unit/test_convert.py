@@ -338,3 +338,9 @@ check(B(2, t) = et(t))
 check(u2 = 4)
 """, out=out)
     assert it.failed == [] and it.passed == 6, out.getvalue()
+
+
+def test_numerical_values_in_further_computation():
+    out = io.StringIO()
+    it = run_text("cc := N(1/3 + 1/7, 10)\nQ := 2 * cc - 1\ncheck(Q = 2 * 10/21 - 1 + (2 * cc - 2 * 10/21))\nshow(N(Q))\n", out=out)
+    assert it.failed == [] and "-0.0476190476" in out.getvalue(), out.getvalue()
