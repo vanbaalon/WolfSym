@@ -126,3 +126,22 @@ def test_value_frontier_and_in_run_fallback(monkeypatch,fail):
                             _frontier_priority=priority,_priority_active=lambda:enabled[0])
     assert expanded==([s,a,c,b,d] if fail else [s,b,d,a,c])
     assert result.complexity_after==5 and result.stats.actions_attempted==4
+
+
+def test_finetune_starts_from_pinned_weights_and_rejects_changed_parent(tmp_path,monkeypatch):
+    pytest.importorskip('mlx.core')
+    if os.environ.get('MLX_ENABLE_TF32')!='0':pytest.skip('requires full float32')
+    from dataclasses import asdict
+    from wolfsymb_neural.learning import training,checkpoint as C
+    arrays,_=T.supervise(row(),negatives=1)
+    description={'id':'fixture','schema':'neural-multistep/1','identity':{'shape':asdict(F.Shape(nodes=512)),
+                 'catalogue':'v2'},'promotion_blockers':['fixture']}
+    monkeypatch.setattr(training,'load_dataset',lambda path:({'train':arrays,'validation':arrays},description))
+    weights=M.initialize();parent=tmp_path/'parent';C.save(parent,weights)
+    training.train(tmp_path,tmp_path/'fine',max_steps=0,initial_checkpoint=parent)
+    actual,manifest,shape=C.load(tmp_path/'fine')
+    assert shape.nodes==512 and manifest['training']['search_control']=='value_frontier/1'
+    for key in weights:np.testing.assert_array_equal(actual[key],weights[key])
+    C.save(parent,M.initialize(1))
+    with pytest.raises(ValueError,match='resume identity'):
+        training.train(tmp_path,tmp_path/'fine',max_steps=0,initial_checkpoint=parent)
