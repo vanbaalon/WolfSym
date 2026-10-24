@@ -49,9 +49,11 @@ def metrics(p,data,mx,batch_size=8):
     return {k:v/max(1,counts[k]) for k,v in totals.items()}
 
 
-def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_steps=None,initial_checkpoint=None):
+def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_steps=None,initial_checkpoint=None,
+          search_control='action_ranking/1'):
     if type(epochs) is not int or not 1<=epochs<=20 or type(batch_size) is not int or not 1<=batch_size<=256 or not 0<seconds<=3600:
         raise ValueError('invalid bounded training configuration')
+    if search_control not in {'action_ranking/1','value_frontier/1'}:raise ValueError('unsupported search control')
     os.environ['MLX_ENABLE_TF32']='0'
     import mlx.core as mx
     mx.set_memory_limit(24<<30)
@@ -64,6 +66,7 @@ def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_s
             'precision':'float32;MLX_ENABLE_TF32=0',
             'model_source_sha256':sha(Path(model.__file__)),'training_source_sha256':sha(Path(__file__)),
             'initial_checkpoint_id':initial_manifest['id'] if initial_manifest else None}
+    config['search_control']=search_control
     rng=np.random.default_rng(seed)
     if (directory/'checkpoint.json').exists():
         weights,manifest,_=load(directory);state=manifest['training']
@@ -81,7 +84,7 @@ def train(dataset,directory,*,seed=0,epochs=20,batch_size=256,seconds=3500,max_s
                'best_validation':None,'unimproved':0,'history':[],
                'trained_catalogue':description['identity'].get('catalogue','v1')}
         state['initial_validation']=metrics(p,data['validation'],mx)
-        if description.get('schema')=='neural-multistep/1':state['search_control']='value_frontier/1'
+        state['search_control']=search_control
     sample=trim_batch({k:z[:1] for k,z in data['validation'].items()})
     reference=model.forward({k:np.asarray(z) for k,z in p.items()},sample)
     accelerated=model.forward(p,{k:mx.array(z) for k,z in sample.items()},xp=mx,max_depth=int(sample['level'].max()))
@@ -150,6 +153,7 @@ def main():
     p.add_argument('--seed',type=int,default=0);p.add_argument('--epochs',type=int,default=20)
     p.add_argument('--batch-size',type=int,default=256);p.add_argument('--seconds',type=int,default=3500);p.add_argument('--max-steps',type=int)
     p.add_argument('--initial-checkpoint',type=Path)
+    p.add_argument('--search-control',choices=['action_ranking/1','value_frontier/1'],default='action_ranking/1')
     a=parser.parse_args();kwargs=vars(a).copy();command=kwargs.pop('command')
     if command=='prepare':report=prepare(**kwargs)
     else:report=train(kwargs.pop('dataset'),kwargs.pop('output'),**kwargs)

@@ -200,9 +200,10 @@ counterfactuals, and masks unresolved alternatives. Nine intermediate states
 exceed the 512-node feature bound and are recorded as exclusions.
 
 The fine-tunes use the same parameter count, warm-start from the graph models,
-and learn from full continuations, including temporary growth. New checkpoints
-mark `value_frontier/1`, enabling learned frontier priorities as well as action
-ranking. Candidate panels reuse one state encoding. Older checkpoints retain
+and learn from full continuations, including temporary growth. Training defaults
+to action ranking. `--search-control value_frontier/1` explicitly opts into the
+experimental learned frontier; its initial validation comparison regressed.
+Candidate panels reuse one state encoding. Older checkpoints retain
 their action-ranking behavior. Any incompatible/non-finite prediction falls
 back within the remaining allowance. Native neural inference remains pending.
 

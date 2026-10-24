@@ -140,7 +140,7 @@ def test_finetune_starts_from_pinned_weights_and_rejects_changed_parent(tmp_path
     weights=M.initialize();parent=tmp_path/'parent';C.save(parent,weights)
     training.train(tmp_path,tmp_path/'fine',max_steps=0,initial_checkpoint=parent)
     actual,manifest,shape=C.load(tmp_path/'fine')
-    assert shape.nodes==512 and manifest['training']['search_control']=='value_frontier/1'
+    assert shape.nodes==512 and manifest['training']['search_control']=='action_ranking/1'
     for key in weights:np.testing.assert_array_equal(actual[key],weights[key])
     C.save(parent,M.initialize(1))
     with pytest.raises(ValueError,match='resume identity'):
