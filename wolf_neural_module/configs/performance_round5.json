@@ -1,0 +1,44 @@
+{
+  "schema": "neural-performance-stage/1",
+  "id": "round5-performance-v1",
+  "baseline_receipt": {
+    "path": "reports/latest/round4.json",
+    "sha256": "4af46066902c91ed9838f9fde70f12e7ba263bb0a503f2081fee97d9c1ac4254"
+  },
+  "dataset": {
+    "path": "local/round4-owned-graph-v1/dataset.json",
+    "sha256": "03a13e162b434bdcba1f9e9796110628e79556fdd40fb825761eaf533249ab1d"
+  },
+  "runtime": {
+    "python": "wolf_neural_module/local/venv/bin/python",
+    "package": ".build/legacy/build-neural-round3-packages/on-final",
+    "dependencies": ".build/legacy/build-neural-priorities-dependencies",
+    "binary_sha256": "c48ea950b49c94f62f3b4daa4bcb74d97b01775a640700f3a339b8d43e2dfd6d"
+  },
+  "resources": {
+    "workers": 8,
+    "flint_threads_per_worker": 1,
+    "mlx_working_set_gib": 24,
+    "job_seconds": 3500,
+    "checkpoint_seconds": 300
+  },
+  "evaluation": {
+    "training_seeds": [0, 1, 2],
+    "primary_seconds": 0.1,
+    "secondary_seconds": 1.0,
+    "primary_metric": "ancestry-macro normalized checked LeafCount improvement over B2",
+    "secondary_metrics": ["checked anytime cost area", "time to baseline quality", "loss severity", "unfinished workers", "guidance fraction"],
+    "resident_protocol": "prewarm-each-request/2",
+    "selection_split": "development-validation",
+    "frozen_test_access": false,
+    "production_promoted": false
+  },
+  "stages": [
+    {"id": "P0", "title": "Qualified failure attribution", "depends_on": [], "status": "198_paths_replayed_causal_attribution_open"},
+    {"id": "P1", "title": "Cheap priors and scheduling controls", "depends_on": ["P0"], "status": "operation_prior_measured_cost_controls_in_progress"},
+    {"id": "P2", "title": "Objective and cost-head ablations", "depends_on": ["P1"], "status": "runner_extension_required"},
+    {"id": "P3", "title": "TRAIN failure gardens and temporary-growth curriculum", "depends_on": ["P2"], "status": "existing_student_runner_available"},
+    {"id": "P4", "title": "Mechanism coverage and conditional representation changes", "depends_on": [], "representation_requires": ["P0", "P2"], "status": "coverage_design_required"},
+    {"id": "P5", "title": "Confirmatory comparisons and parent qualification", "depends_on": ["P2", "P3", "P4"], "status": "gated"}
+  ]
+}
