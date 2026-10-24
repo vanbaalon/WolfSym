@@ -13,6 +13,64 @@ research alternatives; NS-2 scope, exact-operation trust, explicit model selecti
 and promotion gates remain in force. The dated schedule below is a work plan,
 not a background job.
 
+### Priority follow-through — 24 October
+
+The [priority receipt](../reports/search_priority_checkpoint.json) records the
+next experiments and their negative results. Frozen test expressions remain
+closed. These pilots extend the engineering checkpoint below; they do not
+complete the original scale, admission or promotion gates.
+
+| Priority | Implemented and measured | Decision |
+|---|---|---|
+| Oracle headroom | [36 queries](../reports/search_headroom.json), 24 train / 12 validation; shortest paths inside observed checked graphs, live-catalogue membership, native primitive replay and eight guarded independent points | One training path beats B2 within the same 0.1-second / 512-action allowance; no held path does. Offline path discovery is excluded explicitly and is not deployable speed or a global ceiling |
+| Sensitive evaluation | [18 outcome-unfiltered validation inputs](../reports/search_sensitivity.json), six templates / four registered ancestry groups, all three size strata (138–5,605 leaves); 0.1/1/10 seconds with 100,000-action / 4,096-state safety caps; supervisor-admitted anytime area, retrospective checked targets, censored target times, depth and stop reasons | Pinned seed 0: 0 wins / 54 ties / 0 losses versus B2. Larger allowances explore thousands of actions, but still show no final-quality benefit. This is broader validation, not a frozen three-seed headline run |
+| Mine strategies and select regions | [24 train-mined, replay-qualified patterns](../reports/mined_strategies.json), each 2–4 ordinary typed actions, root/subtree targeting, dynamic argument instantiation and bounded beam/candidate selection; safe portfolio selector and region scorer | Offline oracle beats B2 on 1/16 train inputs. Deterministic portfolio versus B2: 4 wins / 14 ties / 6 losses. Learned portfolio/region selection versus the same deterministic library: 0 / 20 / 4. Retain as research; no promotion |
+| Matched old-model control | [231 train / 12 validation frames](../reports/matched_controls.json), identical panels, labels, loss, shuffled batches and 87 optimizer updates for both arithmetic controller and old ns-s, seeds 0/1/2; semantic auxiliary disabled in both | Old ns-s selects better best-known actions: mean arithmetic advantage −0.0469, ancestry-clustered interval [−0.1004, −0.0144], three groups. Its probability CE is worse. This separates ranking from calibration; it does not establish search benefit or justify scaling |
+| Inverse-scramble control | Reverse-path eligibility, exact forward/reverse replay, guard compatibility and tensor-view construction implemented | 21 eligible train frames / zero eligible validation frames. Comparison not run; no reverse-path or partition requirement weakened |
+| Parent integration foundation | Fresh ON/OFF builds at isolated parent snapshot `04c1f1d`; asserted import paths, binary hashes and optional-feature state; [behavioral contract probes](../reports/search_integration_contract.json) | Parent tests: 726 passing / one skip each. Module: 453 passing ON; 402 / 51 optional skips OFF. Native tests: 172 assertions / eight cases. Five contract gaps still prevent search consolidation |
+
+The oracle harness now hashes each immutable source/target/variable once per
+state and uses the same checked native primitives as B2. It charges enumeration,
+metadata, independent checks and serialization to replay time. It retains an
+explicit distinction between a better graph endpoint and a path that actually
+fits the requested allowance. Timing-dependent headroom observations remain
+separate from graph reachability and exact checks.
+
+Mined patterns contain no executable code, literal symbol names or frozen term
+indices. Each operation is instantiated from the live typed catalogue; numerical
+arguments, subsets and variables remain ordinary replayable actions. Primitive
+actions, growth, depth, expansions and checking share the portfolio's allowance.
+Discovery and selector fitting use TRAIN only. All source graphs remain in the
+existing expression store; architecture/control tensors are derived views.
+
+The old ns-s architecture retains its original heads: global stop is broadcast
+over candidate actions and its categorical value head is unused for this common
+loss. Three source frames exceed the old encoder bounds and are excluded from
+both comparison arms. Checkpoint-selection update counts are reported separately
+from the actual equal training budgets. Allocator peaks are cumulative device
+metrics, not isolated total process memory.
+
+The parent no-model gate is clean for the fixed snapshot above. Earlier parent
+runs used an interpreter whose editable-install finder intercepted `PYTHONPATH`;
+they are not valid isolated ON/OFF evidence and are superseded. The research
+interpreter used for module tests and learning loaded its intended binaries.
+The new parent checks assert package path, extension hash and feature state.
+Concurrent parent tensor changes were excluded from the snapshot. Module C++ is
+unchanged; prior sanitizer evidence is retained, not claimed as a sanitizer run
+on this newer parent snapshot.
+
+Production search convergence remains gated on preserving all equal-occurrence
+replacement, quotient/coefficient wrappers, zero/tiny and action/depth budgets,
+empty-catalogue semantics, domains and completeness/optimality metadata. The
+probe demonstrates incompatibilities rather than installing a behavior-changing
+adapter. See the [upstream contract](UPSTREAM_REQUESTS.md#search-convergence-contract).
+
+Reproduce via `scripts/search_headroom.py` (`headroom` / `sensitivity`),
+`scripts/mined_recipe_campaign.py`, `learning.control_views` and
+`scripts/matched_control_campaign.py`; consolidate with
+`scripts/search_priority_receipt.py`. Completed job configurations and local
+artifacts are pinned; changed sources/configurations require fresh job directories.
+
 ### Implementation checkpoint — 24 October
 
 The revision below now has executable implementations and bounded pilots. The
@@ -90,9 +148,10 @@ held-family ranking gain followed by a positive equal-time search interval.
 Verification: **440 module tests ON; 395 passing / 45 optional skips OFF**;
 native Catch2, ASan/UBSan and TSan each pass **172 assertions / eight cases**.
 Builds use isolated parent snapshot `a7af355`, preserving concurrent parent edits.
-Parent ON and OFF each report **612 passing, one skipped and the same three
-failures** in reference examples and solve expectations. Thus the moving-parent
-integration/no-model gate remains open. A garden auditor's overly strict
+Historical parent ON/OFF logs reported **612 passing, one skipped and three
+failures**, but later import-path assertions exposed an editable-install
+interception; those logs are superseded as isolated build evidence by the clean
+checks above. Parent search convergence remains open. A garden auditor's overly strict
 assumption about reused stronger-domain queries was corrected; affected edges
 were replayed before clearing quarantine, with the local resolution journal
 retained. This was a metadata/auditor defect, not an admitted equality failure.

@@ -45,6 +45,14 @@ See NS-AUDIT-1 §8.2 for the corrected rationale.
 
 ## Search convergence contract
 
+The [24 October executable probe](../reports/search_integration_contract.json)
+now reproduces the occurrence, wrapper, zero-budget, empty-proposer and result
+metadata gaps below against a staged native extension. Fixed parent snapshot
+`04c1f1d` passes 726 parent tests / one skip with neural ON and OFF, with binary
+import assertions. This closes the no-model regression check for that snapshot;
+it does not make the strategy contracts interchangeable. No parent interfaces
+were changed to force the adapter through these mismatches.
+
 The intended production direction is one parent search, with the module
 providing features, checkpoint inference and a strategy. The current
 `SimplifyStrategy::propose` / `estimate` hooks are a starting point; simply

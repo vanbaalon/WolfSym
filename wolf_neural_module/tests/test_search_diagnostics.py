@@ -29,6 +29,16 @@ def test_anytime_ignores_late_and_worse_outputs():
     with pytest.raises(ValueError):anytime([{'seconds':-1,'cost':4}],10,1)
 
 
+def test_runtime_checker_retains_eight_deterministic_independent_points():
+    from wolfsymb_neural.learning.multistep import GuardedChecker
+    expr=kernel.parse('x+1');budget=Budget()
+    runtime=GuardedChecker(expr,[],budget,point_count=8)
+    teaching=GuardedChecker(expr,[],budget)
+    assert len(runtime.points)==8 and runtime.points==teaching.points[:8]
+    runtime.check(expr)
+    with pytest.raises(ValueError):GuardedChecker(expr,[],budget,point_count=7)
+
+
 @pytest.mark.skipif(not available(),reason='native garden required')
 def test_live_catalogue_and_exact_guarded_path_replay(tmp_path):
     expr=kernel.parse('(x^2-1)/(x-1)');guard=kernel.parse('z')

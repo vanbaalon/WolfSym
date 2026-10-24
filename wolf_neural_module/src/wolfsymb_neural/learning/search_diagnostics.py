@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 from .. import kernel
 from ..actions import execute, StateCache
-from ..contracts import Action, Budget, Check, Goal, SimplifyResult, Statistics, Step
+from ..contracts import Action, ActionArguments, Budget, Check, Goal, SimplifyResult, Statistics, Step
 from ..errors import ResourceLimit, VerificationError
 from ..serialization import digest_json, load_json
 from ..search.native import native_limits, from_raw_action
@@ -158,11 +158,20 @@ def replay_known_path(archive, graph, path, budget):
                 break
             if edge['source'] != source_node:
                 raise VerificationError('disconnected offline path')
-            _, source_conditions, _ = archive.node(source_node)
             with kernel.ws.time_limit(max(1e-9, budget.seconds - (time.monotonic() - started))):
                 candidates, complete = session.enumerate(state, native_limits(budget))
                 stats.enumeration_complete &= complete
-                live = {signature(a): a for a in (from_raw_action(a, budget, initial) for a in candidates)}
+                # Structural IDs are immutable and owning. Hash each source,
+                # target and variable once, rather than rewalking every guard
+                # document for each candidate merely to test correspondence.
+                digests = {}
+                def digest(e):
+                    if e not in digests:
+                        digests[e] = kernel.digest(e)
+                    return digests[e]
+                live = {(digest(a['source']), digest(a['target']), a['operation'],
+                    ActionArguments(tuple(a['subset']), digest(a['variable']) if a['variable'] is not None else '',
+                                    a['inner_op'], a['coeff_op'])): a for a in candidates}
                 if signature(edge['action']) not in live:
                     coverage = False
                     reason = 'known_action_outside_catalogue'
@@ -170,9 +179,10 @@ def replay_known_path(archive, graph, path, budget):
                 deadline()
                 stats.actions_attempted += 1
                 tick = time.monotonic()
-                action = live[signature(edge['action'])]
-                child = execute(state, action, budget=budget, conditions=initial,
-                                memo=StateCache(budget), deadline=deadline)
+                raw_action = live[signature(edge['action'])]
+                action = from_raw_action(raw_action, budget, initial)
+                child = session.apply(state, raw_action['target'], raw_action['operation'], native_limits(budget),
+                    raw_action['subset'], raw_action['variable'], raw_action['inner_op'], raw_action['coeff_op'])
                 stats.apply_call_seconds += time.monotonic() - tick
                 expected, _, cost = archive.node(edge['target'])
                 if child != expected:
@@ -200,6 +210,7 @@ def replay_known_path(archive, graph, path, budget):
         kernel.encode(expr), kernel.digest(expr), budget, True, 'observed_graph_only', kernel.encode(best))
     document = {'result': result.to_dict(), 'initial_conditions': list(initial), 'catalogue_compatible': coverage,
             'offline_discovery_excluded': True, 'deployable_speed_claim': False,
+            'execution_backend': 'native_checked_primitive',
             'all_steps_replayed': len(trace) == len(path)}
     document['result']['stats']['elapsed_seconds'] = time.monotonic() - started
     document['result']['stats']['budget_overrun_seconds'] = max(0., document['result']['stats']['elapsed_seconds'] - budget.seconds)

@@ -346,5 +346,10 @@
     "timing observations are descriptive, not real-time guarantees",
     "raw unadmitted source records unchanged; extracted notebooks and copied book expressions excluded",
     "geometry and recipe pilots do not establish generalization or justify production promotion"
-  ]
+  ],
+  "parent_verification_correction": {
+    "superseded_by": "search_priority_checkpoint.json",
+    "reason": "The .venv editable finder intercepted the parent test PYTHONPATH. Historical parent results are not isolated ON/OFF baseline evidence. New runs assert package path, binary hash and feature state.",
+    "scope": "Prior module/learning runs used the research interpreter and its intended native package."
+  }
 }

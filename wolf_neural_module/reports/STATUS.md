@@ -14,13 +14,23 @@ There is still **no demonstrated neural advantage or promotion**. Initial models
 all fail uniform validation CE; only one of three retrained seeds narrowly passes
 that individual metric. Later scaling gates remain open.
 
+[Priority follow-through](search_priority_checkpoint.json): conditional oracle
+headroom, an instrumented broader validation, train-mined subtree strategies and
+matched old-model controls are complete as pilots. Broader validation still gives
+**0 wins / 54 ties / 0 losses**. Old ns-s chooses better known actions than the
+cheap controller on the matched cohort, despite worse probability calibration;
+that has not become a search gain. Inverse-control machinery found **21 train /
+zero validation** seeds with compatible reverse constructions, so its comparison
+remains gated. [Executable parent probes](search_integration_contract.json)
+document five integration contract gaps.
+
 | Current revision | Evidence | Gate |
 |---|---|---|
 | Native learned controller | Runtime 0.2.3 / arithmetic-relations/4; 13,827 parameters; shared native B2 loop; bounded immutable caches, explicit model selection | [Initial pilot](controller_pilot.json) and [expert retrains](controller_expert.json): each 0 wins / 108 ties / 0 losses versus B2; positive held-family interval required |
 | Matched data and self-learning | 234 train / 12 validation frames, then 49 train-only student failures; one shared expression store; 57,234 edges replayed, zero quarantines/unchecked | [Receipt and garden audit](controller_implementation.json); three held components are engineering evidence, not Phase C scale |
 | Training and geometry | 24 objective/feature ablation runs, six geometry controls, three expert retrains; 216/216 actual-panel NumPy/MLX/C++ golden rankings | [Ablations](controller_ablations.json), [geometry](controller_geometry.json); broad validation improvement still required |
 | Recipes and strict budgets | Twelve replayable recipes; oracle headroom 2/16 training cases; matched deterministic selector control; isolated checked incumbents | [Recipes](controller_recipes.json), [deadline observations](controller_deadlines.json); no speed/generalization claim |
-| Current verification | 440 module tests ON; 395 / 45 skips OFF; native, ASan/UBSan and TSan each 172 assertions / eight cases | Isolated parent `a7af355`: ON/OFF have identical three failures (612 pass / one skip); moving-parent integration remains open |
+| Current verification | 453 module tests ON; 402 / 51 optional skips OFF; native 172 assertions / eight cases; prior module sanitizer evidence retained | Asserted staged binaries at parent `04c1f1d`: 726 passing / one skip ON and OFF. Older parent tests were intercepted by an editable finder and are superseded as isolated-build evidence; strategy contract integration remains open |
 
 The table below retains earlier campaign evidence and its then-open gates; the
 revision above supersedes pending implementation statements about native learned

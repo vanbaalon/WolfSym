@@ -78,8 +78,9 @@ def prepare_inverse(dataset, directory, *, seconds=3500):
     if not 0 < seconds <= 3600:
         raise ValueError('bounded control preparation required')
     started = time.monotonic(); dataset, directory = Path(dataset), Path(directory)
+    kernel.ws.set_threads(1)
     _, base = D.load(dataset)
-    identity = {'schema': VERSION, 'dataset_id': base['id'], 'source': sha(Path(__file__)), 'kernel': kernel.provenance()}
+    identity = {'schema': VERSION, 'dataset_id': base['id'], 'source': sha(Path(__file__)), 'kernel': kernel.provenance(), 'flint_threads': 1}
     pin = directory / 'identity.json'
     if pin.exists() and load_json(pin) != identity:
         raise ValueError('control view identity differs')
@@ -160,6 +161,7 @@ def prepare_inverse(dataset, directory, *, seconds=3500):
 def prepare_architecture(dataset, directory):
     """Old ns-s and arithmetic controller see identical eligible frames and labels."""
     dataset, directory = Path(dataset), Path(directory)
+    kernel.ws.set_threads(1)
     _, base = D.load(dataset)
     shape = Shape(nodes=256, actions=6, variables=8)
     identity = {'schema': VERSION + '/architecture', 'source_dataset': base['id'], 'shape': asdict(shape),
