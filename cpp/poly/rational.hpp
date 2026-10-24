@@ -400,6 +400,74 @@ public:
                 r.d = r.d.exact_div(g);
             }
         }
+        return normalize(std::move(r));
+    }
+
+    // Henrici's algorithms (Knuth TAOCP 4.5.1): for operands already in lowest terms only gcds of
+    // the smaller pieces are needed, never of the full products. Used when no I is involved (the
+    // Gaussian case keeps the general canonicalize).
+    RF add(const RF& x, const RF& y) const {
+        if (x.d.is_one() && y.d.is_one()) return RF{s_.reduce(x.n + y.n), s_.one()};
+        if (!real(x) || !real(y)) return canonicalize(RF{x.n * y.d + y.n * x.d, x.d * y.d});
+        check_deadline();
+        if (x.n.is_zero()) return y;
+        if (y.n.is_zero()) return x;
+        // a + c/d = (a d + c)/d is in lowest terms: gcd(a d + c, d) = gcd(c, d) = 1
+        if (x.d.is_one()) return normalize(RF{x.n * y.d + y.n, y.d});
+        if (y.d.is_one()) return normalize(RF{y.n * x.d + x.n, x.d});
+        MP g = equal(x.d, y.d) ? x.d : gcd(x.d, y.d);
+        if (g.is_one()) return normalize(RF{x.n * y.d + y.n * x.d, x.d * y.d});
+        MP bp = x.d.exact_div(g), dp = y.d.exact_div(g);
+        MP t = x.n * dp + y.n * bp;
+        if (t.is_zero()) return RF{s_.zero(), s_.one()};
+        MP h = gcd(t, g);
+        if (h.is_one()) return normalize(RF{std::move(t), bp * y.d});
+        return normalize(RF{t.exact_div(h), bp * y.d.exact_div(h)});
+    }
+    RF times(const RF& x, const RF& y) const {
+        if (x.d.is_one() && y.d.is_one()) return RF{s_.reduce(x.n * y.n), s_.one()};
+        if (!real(x) || !real(y)) return canonicalize(RF{x.n * y.n, x.d * y.d});
+        check_deadline();
+        if (x.n.is_zero() || y.n.is_zero()) return RF{s_.zero(), s_.one()};
+        // (a/b)(c/d) = ((a/g1)(c/g2)) / ((b/g2)(d/g1)) with g1 = gcd(a, d), g2 = gcd(c, b)
+        MP a = x.n, b = x.d, c = y.n, d = y.d;
+        if (!d.is_one() && !a.is_constant()) {
+            MP g1 = gcd(a, d);
+            if (!g1.is_one()) { a = a.exact_div(g1); d = d.exact_div(g1); }
+        }
+        if (!b.is_one() && !c.is_constant()) {
+            MP g2 = gcd(c, b);
+            if (!g2.is_one()) { c = c.exact_div(g2); b = b.exact_div(g2); }
+        }
+        return normalize(RF{a * c, b * d});
+    }
+    RF power(const RF& x, long k) const {
+        if (k < 0 && x.n.is_zero()) throw DivisionByZeroError("division by zero");
+        if (!real(x)) {
+            if (k >= 0) return canonicalize(RF{s_.pow_reduced(x.n, (ulong)k), s_.pow_reduced(x.d, (ulong)k)});
+            return canonicalize(RF{s_.pow_reduced(x.d, (ulong)(-k)), s_.pow_reduced(x.n, (ulong)(-k))});
+        }
+        // powers of a fraction in lowest terms stay in lowest terms
+        if (k >= 0) return normalize(RF{x.n.pow((ulong)k), x.d.pow((ulong)k)});
+        return normalize(RF{x.d.pow((ulong)(-k)), x.n.pow((ulong)(-k))});
+    }
+
+private:
+    RF make(MP p) const { return RF{std::move(p), s_.one()}; }
+
+    bool real(const RF& r) const { return !s_.has_I(r.n) && !s_.has_I(r.d); }
+    bool equal(const MP& a, const MP& b) const { return fmpq_mpoly_equal(a.get(), b.get(), s_.ctx()); }
+    MP gcd(const MP& a, const MP& b) const {
+        MP g(s_.ctx());
+        if (!fmpq_mpoly_gcd(g.get(), a.get(), b.get(), s_.ctx()))
+            throw UnsupportedDomainError("polynomial gcd failed (exponents too large)");
+        return g;
+    }
+    // The denominator a primitive integer polynomial with positive leading coefficient.
+    RF normalize(RF r) const {
+        if (r.d.is_zero()) throw DivisionByZeroError("division by zero in a rational function");
+        if (r.n.is_zero()) return RF{s_.zero(), s_.one()};
+        if (r.d.is_one()) return r;
         fmpq_t c, lc;
         fmpq_init(c);
         fmpq_init(lc);
@@ -412,23 +480,6 @@ public:
         fmpq_clear(lc);
         return r;
     }
-
-    RF add(const RF& x, const RF& y) const {
-        if (x.d.is_one() && y.d.is_one()) return RF{s_.reduce(x.n + y.n), s_.one()};
-        return canonicalize(RF{x.n * y.d + y.n * x.d, x.d * y.d});
-    }
-    RF times(const RF& x, const RF& y) const {
-        if (x.d.is_one() && y.d.is_one()) return RF{s_.reduce(x.n * y.n), s_.one()};
-        return canonicalize(RF{x.n * y.n, x.d * y.d});
-    }
-    RF power(const RF& x, long k) const {
-        if (k >= 0) return canonicalize(RF{s_.pow_reduced(x.n, (ulong)k), s_.pow_reduced(x.d, (ulong)k)});
-        if (x.n.is_zero()) throw DivisionByZeroError("division by zero");
-        return canonicalize(RF{s_.pow_reduced(x.d, (ulong)(-k)), s_.pow_reduced(x.n, (ulong)(-k))});
-    }
-
-private:
-    RF make(MP p) const { return RF{std::move(p), s_.one()}; }
 
     // Sum of many polynomials: push every term, then sort and combine once.
     MP sum_polys(const std::vector<MP>& ps) const {

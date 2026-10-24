@@ -30,6 +30,7 @@ public:
     slong length() const { return fmpq_mpoly_length(p_, c_); }
     bool is_zero() const { return fmpq_mpoly_is_zero(p_, c_); }
     bool is_one() const { return fmpq_mpoly_is_one(p_, c_); }
+    bool is_constant() const { return fmpq_mpoly_is_fmpq(p_, c_); }
 
     MP operator+(const MP& o) const { MP r(c_); fmpq_mpoly_add(r.p_, p_, o.p_, c_); return r; }
     MP operator-(const MP& o) const { MP r(c_); fmpq_mpoly_sub(r.p_, p_, o.p_, c_); return r; }
