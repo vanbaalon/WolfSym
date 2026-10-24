@@ -3,10 +3,10 @@
 # Run: wolfsymb run examples/physics/10_maxwell.ws
 
 "== Maxwell's equations from the action S = integral (-F_mn F^mn/4 + J^m A_m) d^4x =="
-X := list(t, x, y, z)
+X := {t, x, y, z}
 eta := diag(-1, 1, 1, 1)
-A := list(A0(t, x, y, z), A1(t, x, y, z), A2(t, x, y, z), A3(t, x, y, z))
-J := list(rho(t, x, y, z), j1(t, x, y, z), j2(t, x, y, z), j3(t, x, y, z))
+A := {A0(t, x, y, z), A1(t, x, y, z), A2(t, x, y, z), A3(t, x, y, z)}
+J := {rho(t, x, y, z), j1(t, x, y, z), j2(t, x, y, z), j3(t, x, y, z)}
 "F_mn = d_m A_n - d_n A_m and F^mn (repeated indices are summed):"
 F[m, n] := diff(A[n], X[m]) - diff(A[m], X[n])
 Fup[m, n] := eta[m, a] eta[n, b] F[a, b]
@@ -18,13 +18,13 @@ divF[n] := diff(Fup[m, n], X[m])
 check(EL = divF + J)
 
 "-- 2. With E_i = F_i0 and B_i = eps_ijk F_jk/2 (spatial indices shifted to 0..2, X3 = (x, y, z)):"
-X3 := list(x, y, z)
+X3 := {x, y, z}
 Ef[i : 3] := F[i + 1, 0]
 Bf[i] := epsilon(i, j, k) F[j + 1, k + 1]/2
 "Gauss's law div E = rho and the Ampere-Maxwell law curl B = j + dE/dt:"
 check(EL[0] = rho(t, x, y, z) - diff(Ef[i], X3[i]))
 curlB[i] := epsilon(i, j, k) diff(Bf[k], X3[j])
-check(table[i : 0 .. 2](EL[i + 1]) = list(J[1], J[2], J[3]) + diff[t](Ef) - curlB)
+check(table[i : 0 .. 2](EL[i + 1]) = {J[1], J[2], J[3]} + diff[t](Ef) - curlB)
 "The homogeneous equations hold identically because F = dA:"
 check(diff(Bf[i], X3[i]) = 0)
 curlE[i] := epsilon(i, j, k) diff(Ef[k], X3[j])
@@ -43,8 +43,8 @@ Aup[m] := eta[m, a] A[a]
 check(divF = table[n : 0 .. 3](sum[m : 0 .. 3](eta[m, m] diff(Aup[n], X[m], 2)) - eta[n, n] diff(sum[m : 0 .. 3](diff(Aup[m], X[m])), X[n])))
 
 "-- 6. Plane waves in vacuum: A = (0, cos(kz z - w t), 0, 0), transverse so the Lorenz condition holds:"
-wave := list(A0(t, x, y, z) -> 0, A1(t, x, y, z) -> cos(kz z - w t), A2(t, x, y, z) -> 0, A3(t, x, y, z) -> 0)
-vacuum := list(rho(t, x, y, z) -> 0, j1(t, x, y, z) -> 0, j2(t, x, y, z) -> 0, j3(t, x, y, z) -> 0)
+wave := {A0(t, x, y, z) -> 0, A1(t, x, y, z) -> cos(kz z - w t), A2(t, x, y, z) -> 0, A3(t, x, y, z) -> 0}
+vacuum := {rho(t, x, y, z) -> 0, j1(t, x, y, z) -> 0, j2(t, x, y, z) -> 0, j3(t, x, y, z) -> 0}
 ELwave := simplify(EL /. wave /. vacuum)
 ELwave
 "Divided by the cosine, the x component is the dispersion relation: w = +-kz (light moves at c = 1)."

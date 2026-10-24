@@ -3,7 +3,7 @@
 
 "== Friedmann-Lemaitre-Robertson-Walker cosmology =="
 "ds^2 = -dt^2 + a(t)^2 (dr^2/(1 - k r^2) + r^2 dOmega^2), spatial curvature k."
-X := list(t, r, th, ph)
+X := {t, r, th, ph}
 gm := metric(diag(-1, a(t)^2/(1 - k r^2), a(t)^2 r^2, a(t)^2 r^2 sin(th)^2), X)
 gi := inverse(components(gm))
 G := einstein(gm)
@@ -46,7 +46,7 @@ check(powerExpand(amatter /. C1 -> 0) = (9 K/4)^(1/3) t^(2/3))
 dsolve(a'(t) - sqrt(K)/a(t), a(t))
 adS := dsolve(a'(t) - a(t) sqrt(Lam/3), a(t))
 adS
-check(F1 /. list(k -> 0, rho(t) -> 0, a(t) -> adS) = 0)
+check(F1 /. {k -> 0, rho(t) -> 0, a(t) -> adS} = 0)
 
 "-- Closed dust universe (k = 1): the cycloid a = Am (1 - cos(eta)), t = Am (eta - sin(eta))"
 "solves a'^2 = 2 Am/a - 1 (da/dt = (da/deta)/(dt/deta)) and recollapses at t = 2 pi Am:"
@@ -56,6 +56,6 @@ check((diff[eta](aE)/diff[eta](tE))^2 = 2 Am/aE - 1)
 check(tE /. eta -> 2 pi = 2 pi Am)
 
 "-- Deceleration parameter q = -a a''/a'^2 for a flat universe with p = w rho and Lam = 0:"
-q := simplify(-(a(t) aDDot/a'(t)^2) /. list(p(t) -> w rho(t), Lam -> 0, k -> 0) /. rho(t) -> (rhoF /. list(Lam -> 0, k -> 0)))
+q := simplify(-(a(t) aDDot/a'(t)^2) /. {p(t) -> w rho(t), Lam -> 0, k -> 0} /. rho(t) -> (rhoF /. {Lam -> 0, k -> 0}))
 q
 check(q = (1 + 3 w)/2)

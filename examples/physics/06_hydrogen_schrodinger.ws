@@ -2,7 +2,7 @@
 # Run: wolfsymb run examples/physics/06_hydrogen_schrodinger.ws
 
 "== Hydrogen atom: separation of variables and the power-series solution =="
-flat := metric(diag(1, r^2, r^2 sin(th)^2), list(r, th, ph))
+flat := metric(diag(1, r^2, r^2 sin(th)^2), {r, th, ph})
 "Laplacian in spherical coordinates, from the flat metric:"
 laplacian(flat, psi(r, th, ph))
 H := op(f |-> -laplacian(flat, f)/2 - f/r)
@@ -24,7 +24,7 @@ rec := powerRecurrence(uEq, u(r))
 solve(get(rec, -2) = 0, m)
 
 "-- Factor out both behaviours, u = r^(l+1) exp(-kap r) v(r):"
-vEq := simplify((uEq /. list(u(r) -> r^(l + 1) exp(-kap r) v(r), En -> -(kap^2)/2)) r^(-l) exp(kap r))
+vEq := simplify((uEq /. {u(r) -> r^(l + 1) exp(-kap r) v(r), En -> -(kap^2)/2}) r^(-l) exp(kap r))
 vEq
 vrec := powerRecurrence(vEq, v(r))
 "For v = sum a_k r^k: a_(k+1) c(k+1) + a_k d(k) = 0 with c, d the coefficients of r^(m-1), r^m:"
@@ -41,11 +41,11 @@ kapn
 check(-(kap^2)/2 /. kap -> 1/n = -1/(2 n^2))
 
 "-- Radial functions R_nl = r^l exp(-r/n) v(r), v the terminating series with a_0 = 1:"
-vpoly(nn, ll) := sum[kk : 0 .. nn - ll - 1](product[j : 0 .. kk - 1](ratio /. list(k -> j, kap -> 1/nn, l -> ll)) r^kk)
+vpoly(nn, ll) := sum[kk : 0 .. nn - ll - 1](product[j : 0 .. kk - 1](ratio /. {k -> j, kap -> 1/nn, l -> ll}) r^kk)
 Rnl(nn, ll) := r^ll exp(-r/nn) vpoly(nn, ll)
 table[nn : 1 .. 3](Rnl(nn, 0))
 "Each solves the radial equation with En = -1/(2 n^2):"
-check(table[nn : 1 .. 4](table[ll : 0 .. nn - 1](radialEq /. list(R(r) -> Rnl(nn, ll), En -> -1/(2 nn^2), l -> ll))) = 0)
+check(table[nn : 1 .. 4](table[ll : 0 .. nn - 1](radialEq /. {R(r) -> Rnl(nn, ll), En -> -1/(2 nn^2), l -> ll})) = 0)
 "and v is the associated Laguerre polynomial L^(2l+1)_(n-l-1)(2r/n) (Rodrigues' formula), up to a constant:"
 Lag(nn, al, x) := x^(-al) exp(x)/factorial(nn) diff(exp(-x) x^(nn + al), x, nn)
 check(diff[r](simplify(vpoly(4, 1)/(Lag(2, 3, z) /. z -> 2r/4))) = 0)

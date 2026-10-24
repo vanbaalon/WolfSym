@@ -3,12 +3,12 @@
 # Run: wolfsymb run examples/physics/03_reissner_nordstrom.ws
 
 "== Reissner-Nordstrom black hole from the Einstein-Maxwell equations =="
-X := list(t, r, th, ph)
+X := {t, r, th, ph}
 gm := metric(diag(-h(r) f(r)^2, 1/h(r), r^2, r^2 sin(th)^2), X)
 gl := components(gm)
 gi := inverse(gl)
 "Static electric potential A = At(r) dt; F_ab = d_a A_b - d_b A_a (repeated indices are summed):"
-A := list(At(r), 0, 0, 0)
+A := {At(r), 0, 0, 0}
 F[a, b] := diff(A[b], X[a]) - diff(A[a], X[b])
 Fup[a, b] := gi[a, c] gi[b, d] F[c, d]
 
@@ -37,7 +37,7 @@ dsolve(maxwell1, At(r))
 check(maxwell1 /. At(r) -> Q/r = 0)
 
 "-- Einstein's equation G^t_t = 8 pi T^t_t is a first-order linear equation for h:"
-T1 := T /. list(f(r) -> 1, At(r) -> Q/r)
+T1 := T /. {f(r) -> 1, At(r) -> Q/r}
 G1 := einstein(gm1)
 eq := simplify(gi1[0, c] (G1[c, 0] - 8 pi T1[c, 0]))
 eq

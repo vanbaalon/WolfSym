@@ -4,7 +4,7 @@
 "== Hydrogen from its hidden so(4) symmetry =="
 "Differential operators on an arbitrary F(x, y, z): p = -i grad, L = r x p, H = p^2/2 - 1/r and the"
 "quantum Runge-Lenz vector A = (p x L - L x p)/2 - r/|r|."
-X := list(x, y, z)
+X := {x, y, z}
 rr := sqrt(x^2 + y^2 + z^2)
 p(i) := op(f |-> -I diff(f, X[i]))
 L(i) := sum[j : 0 .. 2](sum[k : 0 .. 2](epsilon(i, j, k) X[j] p(k)))
@@ -32,22 +32,22 @@ check(apply(A(0)^2 + A(1)^2 + A(2)^2, F) = F + apply(2 H (Lsq + op(f |-> f)), F)
 
 "-- 4. On an energy eigenspace with En < 0, K = A/sqrt(-2 En) satisfies [K_i, K_j] = i eps_ijk L_k:"
 "so(4) = su(2) + su(2). The relations, generated from eps_ijk:"
-Ls := list(L1, L2, L3)
-Ks := list(K1, K2, K3)
-so4 := algebra(list(L1, L2, L3, K1, K2, K3), flatten(list(
+Ls := {L1, L2, L3}
+Ks := {K1, K2, K3}
+so4 := algebra({L1, L2, L3, K1, K2, K3}, flatten({
     table[i : 0 .. 2](table[j : i + 1 .. 2](comm(Ls[i], Ls[j]) = I sum[k : 0 .. 2](epsilon(i, j, k) Ls[k]))),
     table[i : 0 .. 2](table[j : 0 .. 2](comm(Ls[i], Ks[j]) = I sum[k : 0 .. 2](epsilon(i, j, k) Ks[k]))),
-    table[i : 0 .. 2](table[j : i + 1 .. 2](comm(Ks[i], Ks[j]) = I sum[k : 0 .. 2](epsilon(i, j, k) Ls[k]))))))
+    table[i : 0 .. 2](table[j : i + 1 .. 2](comm(Ks[i], Ks[j]) = I sum[k : 0 .. 2](epsilon(i, j, k) Ls[k])))}))
 "J+ = (L + K)/2 and J- = (L - K)/2 are two commuting angular momenta:"
-Jp := list((L1 + K1)/2, (L2 + K2)/2, (L3 + K3)/2)
-Jm := list((L1 - K1)/2, (L2 - K2)/2, (L3 - K3)/2)
+Jp := {(L1 + K1)/2, (L2 + K2)/2, (L3 + K3)/2}
+Jm := {(L1 - K1)/2, (L2 - K2)/2, (L3 - K3)/2}
 check(table[i : 0 .. 2](table[j : 0 .. 2](comm(Jp[i], Jm[j]))) = 0)
 check(comm(Jp[0], Jp[1]) = I Jp[2])
 check(comm(Jm[0], Jm[1]) = I Jm[2])
 "Their Casimirs commute with every generator; Cp - Cm = L.K and 2 (Cp + Cm) = L^2 + K^2:"
 Cp := Jp[0]^2 + Jp[1]^2 + Jp[2]^2
 Cm := Jm[0]^2 + Jm[1]^2 + Jm[2]^2
-check(table[i : 0 .. 2](list(comm(Cp, Jp[i]), comm(Cp, Jm[i]), comm(Cm, Jp[i]))) = 0)
+check(table[i : 0 .. 2]({comm(Cp, Jp[i]), comm(Cp, Jm[i]), comm(Cm, Jp[i])}) = 0)
 check(Cp - Cm = L1 K1 + L2 K2 + L3 K3)
 check(2 (Cp + Cm) = L1^2 + L2^2 + L3^2 + K1^2 + K2^2 + K3^2)
 

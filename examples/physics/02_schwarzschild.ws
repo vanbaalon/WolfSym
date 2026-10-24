@@ -3,7 +3,7 @@
 
 "== Schwarzschild solution from the Einstein-Hilbert action =="
 "Static, spherically symmetric ansatz: ds^2 = -h(r) f(r)^2 dt^2 + dr^2/h(r) + r^2 (dth^2 + sin(th)^2 dph^2)."
-coords := list(t, r, th, ph)
+coords := {t, r, th, ph}
 g := metric(diag(-h(r) f(r)^2, 1/h(r), r^2, r^2 sin(th)^2), coords)
 
 "Volume element and reduced Lagrangian sqrt(-g) R per unit solid angle (Weyl's method):"

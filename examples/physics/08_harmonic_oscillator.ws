@@ -4,7 +4,7 @@
 
 "== Quantum harmonic oscillator =="
 "-- 1. Algebra: [a, ad] = 1 and H = ad a + 1/2"
-osc := algebra(list(ad, a), list(comm(a, ad) = 1))
+osc := algebra({ad, a}, {comm(a, ad) = 1})
 Hh := ad a + 1/2
 check(comm(Hh, a) = -a)
 check(comm(Hh, ad) = ad)
@@ -46,4 +46,4 @@ check(solveFor(get(rec, 0) /. m -> n = 0, En) = n + 1/2)
 Herm(n) := simplify((-1)^n exp(x^2) diff(exp(-(x^2)), x, n))
 Herm(4)
 check(table[n : 1 .. 6](diff[x](simplify(psin(n)/(Herm(n) exp(-(x^2)/2))))) = 0)
-check(table[n : 0 .. 6](hEq /. list(h(x) -> Herm(n), En -> n + 1/2)) = 0)
+check(table[n : 0 .. 6](hEq /. {h(x) -> Herm(n), En -> n + 1/2}) = 0)

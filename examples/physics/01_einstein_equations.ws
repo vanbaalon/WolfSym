@@ -4,21 +4,21 @@
 "== Varying the Einstein-Hilbert action S = integral sqrt(-g) R d^D x =="
 
 "-- 1. Jacobi's formula: d det(g) = det(g) g^ab d g_ab (checked for a general symmetric 3x3 matrix)"
-m := matrix(list(g11, g12, g13), list(g12, g22, g23), list(g13, g23, g33))
+m := matrix({g11, g12, g13}, {g12, g22, g23}, {g13, g23, g33})
 mi := inverse(m)
 check(diff[g11](det(m)) = det(m) mi[0, 0])
 check(diff[g12](det(m)) = 2 det(m) mi[0, 1])
 check(diff[g23](det(m)) = 2 det(m) mi[1, 2])
 "so d sqrt(-g) = (1/2) sqrt(-g) g^ab d g_ab."
 "-- 2. The inverse metric varies as d g^ab = -g^ac g^bd d g_cd:"
-E12 := matrix(list(0, 1, 0), list(1, 0, 0), list(0, 0, 0))
+E12 := matrix({0, 1, 0}, {1, 0, 0}, {0, 0, 0})
 check(diff[g12](mi) = -dot(dot(mi, E12), mi))
 "hence d sqrt(-g) = -(1/2) sqrt(-g) g_ab d g^ab."
 
 "-- 3. The Palatini identity d R_ab = nabla_c dG^c_ab - nabla_b dG^c_ac, proved in components for a"
 "two-dimensional background diag(P, S) and an arbitrary symmetric perturbation h (all functions of x, y):"
-X := list(x, y)
-gEps := metric(matrix(list(P(x, y) + ep h11(x, y), ep h12(x, y)), list(ep h12(x, y), S(x, y) + ep h22(x, y))), X)
+X := {x, y}
+gEps := metric(matrix({P(x, y) + ep h11(x, y), ep h12(x, y)}, {ep h12(x, y), S(x, y) + ep h22(x, y)}), X)
 Gam := christoffel(metric(diag(P(x, y), S(x, y)), X))
 dR := diff[ep](ricci(gEps)) /. ep -> 0
 dGam := diff[ep](christoffel(gEps)) /. ep -> 0
@@ -34,8 +34,8 @@ g := metricTensor(L)
 R := riemannTensor(L)
 Ric(i, j, k) := R(k, i, -k, j)
 "h^ab = d g^ab (symmetric) and the variation of the connection dG^c_ab (symmetric in a, b):"
-h := tensorHead("h", list(L, L), symmetric(2))
-dG := tensorHead("dG", list(L, L, L), symmetric(3, list(1, 2)))
+h := tensorHead("h", {L, L}, symmetric(2))
+dG := tensorHead("dG", {L, L, L}, symmetric(3, {1, 2}))
 
 "With the Palatini identity, g^ab d R_ab is a total divergence nabla_c V^c with"
 "V^c = g^ab dG^c_ab - g^cb dG^a_ab, because the metric is covariantly constant:"
