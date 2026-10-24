@@ -298,3 +298,24 @@ def test_cells_with_blank_lines_continuations_and_packages(tmp_path):
     out = io.StringIO()
     it = run_text(ws + "check(x = 5/4)\n", out=out)
     assert it.failed == [] and it.passed == 1, out.getvalue()
+
+
+def test_arity_overloads_and_sequence_parameters():
+    ws = convert_text("""F[x_] := x^2
+F[x_, y_] := x y
+F[0] = 7
+g[x__] := Plus[x]
+h[a_, rest___] := {a, Length[{rest}]}
+k[x__] := f[x] + 1
+""")
+    out = io.StringIO()
+    it = run_text(ws + """check(F(3) = 9)
+check(F(2, 5) = 10)
+check(F(0) = 7)
+check(g(1, 2, 3) = 6)
+check(h(1) = list(1, 0))
+check(h(1, 2, 3) = list(1, 2))
+check(F(1, 2, 3) = F(1, 2, 3))
+check(k(a, b) = f(a, b) + 1)
+""", out=out)
+    assert it.failed == [] and it.passed == 8, out.getvalue()

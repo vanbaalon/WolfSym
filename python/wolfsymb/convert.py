@@ -175,6 +175,10 @@ def conv(t, ctx=None):
         return conv_apply(args[0], args[1:])
     if head in _IDENTITY:
         return conv(args[0]) if args else C("void")
+    if head in ("Plus", "Times") and len(args) == 1 and args[0].get("atom") == "sym" and _sequence_names \
+            and args[0]["value"] in _sequence_names[-1]:
+        # Plus[x] with a sequence parameter x: the sum (product) of its elements
+        return C("total" if head == "Plus" else "timesList", C("list", S(ident(args[0]["value"]))))
     if head == "Plus":
         return plus(args)
     if head == "Power" and args[0] == S("E"):
@@ -401,7 +405,7 @@ def pattern_arg(a):
     (a list pattern), a literal -> its value."""
     if a.get("head") == "Pattern":
         if a["args"][1].get("head") in ("BlankSequence", "BlankNullSequence"):
-            raise Untranslatable("a sequence parameter x__")
+            return conv(a)        # ?x... : a sequence clause
         return S(ident(a["args"][0]["value"]))
     if a.get("head") == "Optional":
         raise Untranslatable("optional arguments x_ : default")
@@ -418,14 +422,33 @@ def pattern_arg(a):
         _anon[0] += 1
         return S(f"any{_anon[0]}")
     if a.get("head") in ("BlankSequence", "BlankNullSequence"):
-        raise Untranslatable("a sequence parameter __")
+        return conv(a)
     if a.get("head") == "List":
         return C("list", *[pattern_arg(x) for x in a["args"]])
     return conv(a)
 
 
+_sequence_names = []      # the sequence parameters x__ of the definition being converted
+
+
+def _seq_names(t):
+    if not isinstance(t, dict) or "head" not in t:
+        return set()
+    if t["head"] == "Pattern" and t["args"][1].get("head") in ("BlankSequence", "BlankNullSequence"):
+        return {t["args"][0]["value"]}
+    return set().union(*[_seq_names(a) for a in t["args"]]) if t["args"] else set()
+
+
 def assignment(args):
     lhs, rhs = args
+    _sequence_names.append(_seq_names(lhs))
+    try:
+        return _assignment(lhs, rhs)
+    finally:
+        _sequence_names.pop()
+
+
+def _assignment(lhs, rhs):
     # f[n_] := f[n] = rhs (memoisation): script functions memoise by themselves
     if rhs.get("head") == "Set" and rhs["args"][0] == _strip_patterns(lhs):
         rhs = rhs["args"][1]

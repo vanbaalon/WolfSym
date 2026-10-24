@@ -78,6 +78,9 @@ class UserFunction:
         self.cache, self.generation = {}, -1
         self.cases = {}           # f(0) := 1: values for literal arguments
         self.clauses = {}         # signature -> (specs, body, env): f(0, x) := ..., f(list(r, s)) := ...
+        self.others = {}          # arity -> UserFunction: f(x) and f(x, y) defined side by side
+        self.var_clauses = []     # (argument patterns, body, env, guard): f(?x...) := ... (any arity)
+        self.placeholder = False  # carries only other arities or sequence clauses
 
     def __repr__(self):
         return f"{self.name}({', '.join(self.params)})"
@@ -531,7 +534,22 @@ class Interpreter:
         name = lhs["head"]
         home = scope if scope is not None else self.env
         existing = home.get(name)
-        f = existing if isinstance(existing, UserFunction) and len(existing.params) == len(lhs["args"]) else None
+        base = existing if isinstance(existing, UserFunction) and existing.name == name else None
+        from .patterns import _kind
+        if any(a.get("head") == "meta" and _kind(a) in ("seq", "seq?") for a in lhs["args"]):
+            # a sequence parameter: the clause takes calls of any arity
+            if base is None:
+                base = UserFunction(name, [], None, home)
+                base.placeholder = True
+            pats = [{"head": "meta", "args": [a]} if a.get("atom") == "sym" and a["value"] not in CONSTANTS else a
+                    for a in lhs["args"]]          # plain names are pattern variables here
+            base.var_clauses.append((pats, rhs, home, guard))
+            base.cache = {}
+            self._bind_function(scope, name, base)
+            return
+        n = len(lhs["args"])
+        f = base if base is not None and len(base.params) == n and not base.placeholder else \
+            base.others.get(n) if base is not None else None
         specs = [self.arg_spec(a, home) for a in lhs["args"]]
         if guard is not None:
             if f is None:
@@ -551,10 +569,32 @@ class Interpreter:
             else:
                 f.clauses[_spec_signature(specs)] = (specs, rhs, home, None)
             f.cache = {}
+        if base is None or base is f or (len(base.params) == n and not base.placeholder):
+            if base is not None and base is not f:     # a new general definition of the same arity
+                f.others, f.var_clauses = base.others, base.var_clauses
+            self._bind_function(scope, name, f)
+        else:
+            base.others[n] = f      # another arity of the bound function
+            base.cache = {}
+            self._bind_function(scope, name, base)
+
+    def _bind_function(self, scope, name, f):
         if scope is not None:
             dict.__setitem__(scope, name, f)
         else:
             self.bind(name, f)
+
+    def apply_sequence_clauses(self, f, vals):
+        """The first sequence clause f(?x..., ...) matching vals, evaluated; None when none matches."""
+        from .patterns import Matcher, PatternRule
+        for pats, body, home, guard in f.var_clauses:
+            rule = PatternRule({"head": "list", "args": pats}, None, home, self.eval)
+            for binds in Matcher(rule).match_seq(pats, list(vals), {}):
+                local = Scope(home if home is not self.env else None, binds)
+                if guard is not None and not self.truth(self.eval(guard, local))[0]:
+                    continue
+                return (self.eval(body, local),)
+        return None
 
     def arg_spec(self, a, env):
         from .patterns import has_meta
@@ -826,7 +866,16 @@ class Interpreter:
 
     def apply(self, f, vals, name="function"):
         if isinstance(f, UserFunction):
-            if len(vals) != len(f.params):
+            if len(vals) != len(f.params) or f.placeholder:
+                if len(vals) in f.others:
+                    return self.apply(f.others[len(vals)], vals, name)
+                hit = self.apply_sequence_clauses(f, vals) if f.var_clauses else None
+                if hit is not None:
+                    return hit[0]
+                if f.var_clauses or f.placeholder or f.others:
+                    if all(isinstance(v, (Expr, int)) for v in vals):
+                        return api.function(f.name, len(vals))(*[_num(v) for v in vals])
+                    raise ScriptError(f"{f.name} has no definition for these arguments")
                 raise ScriptError(f"{f.name} takes {len(f.params)} arguments")
             key = None
             if f.env is self.env:
@@ -860,6 +909,9 @@ class Interpreter:
                             f.cache[key] = out
                         return out
             if f.body is None:
+                hit = self.apply_sequence_clauses(f, vals) if f.var_clauses else None
+                if hit is not None:
+                    return hit[0]
                 if f.name != "lambda" and all(isinstance(v, (Expr, int)) for v in vals):
                     return api.function(f.name, len(vals))(*[_num(v) for v in vals])
                 raise ScriptError(f"{f.name} has no definition for these arguments")
@@ -929,7 +981,7 @@ def _sp_rule(it, args, env, attrs):
 
 
 def _sp_list(it, args, env, attrs):
-    return [it.eval(a, env) for a in args]
+    return list(_splice([it.eval(a, env) for a in args]))
 
 
 def _sp_at(it, args, env, attrs):
