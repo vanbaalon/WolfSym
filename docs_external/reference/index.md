@@ -20,6 +20,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`Algebra.gen`](Algebra.gen.md) — the generator called name.
 - [`Algebra.parse`](Algebra.parse.md) — the element written in text, in normal form (also `A(text)`).
 - [`Algebra.rules`](Algebra.rules.md) — the word rules as (left-hand word as a list of generators, right-hand side).
+- [`AlgebraicFunction`](AlgebraicFunction.md) — the deg f values at {parameter: number}: exact expressions or AlgebraicNumber.
 - [`AlgebraicNumber`](AlgebraicNumber.md) — a certified ball for the value.
 - [`anticommutator`](anticommutator.md) — the anticommutator a·b + b·a of two algebra elements, in normal form.
 - [`apart`](apart.md) — the partial-fraction decomposition of e in the variable v over Q; other symbols are coefficients.
@@ -133,6 +134,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`number`](number.md) — the exact integer `n`.
 - [`numerator`](numerator.md) — the numerator of the canonical rational form, with integer coefficients.
 - [`oo`](oo.md) — positive infinity, as a limit value and as an expansion point.
+- [`ParametricSolutions`](ParametricSolutions.md) — the generic solutions as dicts unknown → value (free unknowns map to themselves).
 - [`parse`](parse.md) — the expression written in `text` (FacetIR Surface by default).
 - [`pi`](pi.md) — the constant π.
 - [`poly_info`](poly_info.md) — degree per variable, total degree, term count, coefficient height and content of a polynomial.

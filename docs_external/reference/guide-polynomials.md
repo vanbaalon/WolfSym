@@ -69,7 +69,9 @@ rational-function coefficients, and compiled batch evaluation (C and CUDA). Non-
 - [`groebner_basis`](groebner_basis.md) — the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial.
 - [`solve`](solve.md) — the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object.
 - [`Solutions`](Solutions.md) — the solutions as dicts unknown → value (rational, radical or AlgebraicNumber), grouped by the factors of m.
+- [`ParametricSolutions`](ParametricSolutions.md) — the generic solutions as dicts unknown → value (free unknowns map to themselves).
 - [`AlgebraicNumber`](AlgebraicNumber.md) — a certified ball for the value.
+- [`AlgebraicFunction`](AlgebraicFunction.md) — the deg f values at {parameter: number}: exact expressions or AlgebraicNumber.
 - [`ideal_dimension`](ideal_dimension.md) — (dimension, independent generators): the dimension of the solution set and a maximal independent set.
 
 ## Code generation

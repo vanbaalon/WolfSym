@@ -16,6 +16,7 @@
 - Mathematica: `GroebnerBasis[polys, gens, MonomialOrder -> DegreeReverseLexicographic]`.
 - Coefficients in Q(i) use F4: multi-modular over Q, with the trace of the first prime replayed for the others. Every element has leading coefficient 1.
 - Other symbols are parameters and the basis is computed over Q(i)(parameters); every element is then primitive over Q[parameters]. One real parameter uses evaluation and interpolation (F4 replays at many values of the parameter, rational reconstruction in it; katsura-5 with a parameter: 0.27 s against 22 s for Buchberger); two or three parameters reconstruct recursively, one parameter after the other (katsura-4 with two: 3.3 s against 21 s); more use the generic Buchberger engine.
+- Lex on a zero-dimensional ideal is computed as grevlex followed by FGLM, per prime (F4 directly in lex lets intermediate degrees run away: katsura-4 in lex takes 2 ms this way).
 - The result over Q is accepted when a further prime reproduces the reconstruction (probabilistic, as msolve and Singular's `modStd`).
 - `quotient_ring` uses the same engine; its `basis` is this basis.
 
@@ -93,6 +94,10 @@ len(groebner_basis([x+y+z+t+b, x*y+y*z+z*t+t*b+b*x, x*y*z+y*z*t+z*t*b+t*b*x+b*x*
 
 ## Algorithms and credits
 
+- **Lex order on zero-dimensional ideals:** F4 in grevlex, then FGLM modulo each prime (J.-C. Faugère, P. Gianni,
+  D. Lazard and T. Mora, *Efficient computation of zero-dimensional Gröbner bases by change of ordering*,
+  J. Symbolic Comput. 16 (1993), [doi:10.1006/jsco.1993.1051](https://doi.org/10.1006/jsco.1993.1051)); F4 runs
+  directly in lex only for positive-dimensional ideals.
 - **F4** (J.-C. Faugère, *A new efficient algorithm for computing Gröbner bases (F4)*, J. Pure Appl. Algebra 139
   (1999), [doi:10.1016/S0022-4049(99)00005-5](https://doi.org/10.1016/S0022-4049(99)00005-5)): pairs of lowest
   lcm degree, symbolic preprocessing, and the reduction of the S-pair rows by the reducer rows modulo a 31-bit

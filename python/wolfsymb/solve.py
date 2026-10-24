@@ -9,9 +9,17 @@ m with m(t) = 0, and x_i = g_i(t) / m'(t) (cpp/groebner/rur.cpp). From it:
   :class:`AlgebraicNumber` values (a polynomial in a numbered root of f).
 * ``numeric(digits)``: certified complex balls (FLINT ``arb_fmpz_poly_complex_roots``).
 * ``real(digits)``: the real solutions (exactly those with a real t-value).
+
+Systems with parameters (symbols that are not unknowns) or with infinitely many solutions
+give :class:`ParametricSolutions`: the independent unknowns of a positive-dimensional system
+become parameters, and the generic solutions over Q(parameters) come from a lex Groebner
+basis with a separating linear form T (shape position): x_i = -r_i(T) / c_i, with T a root
+of an irreducible factor of m(T) over Q[parameters].
 """
 
 from __future__ import annotations
+
+import random
 
 from . import _core
 from ._core import Expr
@@ -220,11 +228,305 @@ def _expand(e):
     return expand(e)
 
 
+class AlgebraicFunction:
+    """The value h(theta), where theta is a root of the irreducible polynomial f over
+    Q(parameters): one of the deg f conjugate solutions of a parametric system. ``at``
+    specialises the parameters."""
+
+    __slots__ = ("f", "h", "index")
+
+    def __init__(self, f, h, index: int):
+        self.f = tuple(f)
+        self.h = tuple(h)
+        self.index = index
+
+    def at(self, values) -> list:
+        """The deg f values at the given parameter values ({symbol: number}), as exact
+        expressions or AlgebraicNumber (theta numbered as in AlgebraicNumber)."""
+        from .api import substitute, together
+        f = [together(substitute(c, values)) for c in self.f]
+        h = [together(substitute(c, values)) for c in self.h]
+        if f[-1] == 0:
+            raise UnsupportedDomainError("AlgebraicFunction.at: the leading coefficient vanishes at these values")
+        T = symbol("T")
+        S = solve([_poly(f, T)], [T])
+        return [_expand(_poly(h, s[T])) if not isinstance(s[T], AlgebraicNumber) else
+                AlgebraicNumber(s[T].f, s[T].index, _compose(h, s[T].h, s[T].f)) for s in S.exact()]
+
+    def __repr__(self):
+        th = symbol("theta")
+        return f"AlgebraicFunction({_poly(self.h, th)}, theta = root {self.index} of {_poly(self.f, th)})"
+
+
+def _compose(h, g, f):
+    """Coefficients of h(g(theta)) mod f(theta), over Q."""
+    from .algebra import quotient_ring
+    from .api import coefficients, expand
+    th = symbol("thetaroot")
+    R = quotient_ring([th], [_poly(f, th)])
+    r = R.reduce(_poly(h, _poly(g, th)))
+    cs = coefficients(expand(r), th) if r != 0 else {0: number(0)}
+    return [cs.get(d, number(0)) for d in range(max(cs) + 1)]
+
+
+class ParametricSolutions:
+    """Generic solutions of a polynomial system over Q(parameters).
+
+    ``parameters``: the symbols the solutions depend on (the given ones, then the
+    independent unknowns ``free`` of a positive-dimensional system). ``exact()`` lists
+    dicts unknown -> value (free unknowns map to themselves): rational functions, square
+    roots, or :class:`AlgebraicFunction` values. The solutions are generic: valid for all
+    parameter values outside a proper algebraic subset; ``conditions`` lists polynomials in
+    the parameters whose vanishing certainly needs a separate treatment (denominators and
+    leading coefficients; necessary, not sufficient). ``at(values)`` solves the specialised
+    system exactly.
+    """
+
+    def __init__(self, equations, unknowns, parameters, free, components, conditions, dimension):
+        self.equations = list(equations)
+        self.unknowns = tuple(unknowns)
+        self.parameters = tuple(parameters)
+        self.free = tuple(free)
+        self.components = components  # [(f coefficients in T, {x: (h coefficients, c)})]
+        self.conditions = conditions
+        self.dimension = dimension
+        self._exact = None
+
+    def __len__(self):
+        """The number of generic solutions (over the algebraic closure of Q(parameters))."""
+        return sum(len(f) - 1 for f, _ in self.components)
+
+    def exact(self) -> list[dict]:
+        if self._exact is None:
+            from .api import together
+            T = symbol("T")
+            out = []
+            for f, xs in self.components:
+                d = len(f) - 1
+                if d <= 2:
+                    if d == 1:
+                        roots = [together(-f[0] / f[1])]
+                    else:
+                        c, b, a = f
+                        r = _sqrt(together(b * b - 4 * a * c))
+                        roots = [together((-b - r) / (2 * a)), together((-b + r) / (2 * a))]
+                    for th in roots:
+                        sol = {u: u for u in self.free}
+                        for x, (h, c) in xs.items():
+                            v = _poly(h, th) / c
+                            sol[x] = together(v) if d == 1 else _simplify_root(v)
+                        out.append(_Solution({x: sol[x] for x in self.unknowns}))
+                else:
+                    for k in range(d):
+                        sol = {u: u for u in self.free}
+                        for x, (h, c) in xs.items():
+                            sol[x] = AlgebraicFunction(f, [together(hc / c) for hc in h], k)
+                        out.append(_Solution({x: sol[x] for x in self.unknowns}))
+            self._exact = out
+        return list(self._exact)
+
+    def at(self, values) -> Solutions:
+        """The exact solutions after substituting {parameter: number} (all parameters,
+        including the free unknowns)."""
+        from .api import substitute
+        vals = {(_as_expr(k) if not isinstance(k, str) else symbol(k)): _as_expr(v) for k, v in values.items()}
+        missing = [str(p) for p in self.parameters if p not in vals]
+        if missing:
+            raise ValueError(f"ParametricSolutions.at: no values for {', '.join(missing)}")
+        rest = [x for x in self.unknowns if x not in self.free]
+        return solve([substitute(e, vals) for e in self.equations], rest)
+
+    def __iter__(self):
+        return iter(self.exact())
+
+    def __getitem__(self, k):
+        return self.exact()[k]
+
+    def __repr__(self):
+        extra = f", free {', '.join(map(str, self.free))}" if self.free else ""
+        return (f"ParametricSolutions({len(self)} generic, parameters {', '.join(map(str, self.parameters))}"
+                f"{extra})")
+
+
+def _sqrt(disc):
+    """sqrt(disc) with square factors of the numerator and the denominator taken out."""
+    from .api import factor
+    from fractions import Fraction
+    num, den = _core.numerator(disc), _core.denominator(disc)
+    outside, inside = number(1), number(1)
+    for part, sign in ((factor(num), 1), (factor(den), -1)):
+        for f in (list(part.args) if part.kind == "mul" else [part]):
+            base, k = (f.args[0], int(str(f.args[1]))) if f.kind == "pow" and f.args[1].is_number() else (f, 1)
+            if base.is_number():
+                q = Fraction(str(base)) ** k
+                for v, setter in ((q.numerator, 1), (q.denominator, -1)):
+                    sq = _square_part(abs(v))
+                    outside = outside * number(sq) ** (sign * setter)
+                    inside = inside * number(v // (sq * sq)) ** (sign * setter)
+                continue
+            outside = outside * base ** (sign * (k // 2))
+            if k % 2:
+                inside = inside * base ** sign
+    return outside * sqrt(together_(inside))
+
+
+def together_(e):
+    from .api import expand, together
+    t = together(e)
+    return expand(_core.numerator(t)) / expand(_core.denominator(t))
+
+
+def _square_part(n: int) -> int:
+    """The largest s with s^2 | n (trial division up to 10^4, enough for small contents)."""
+    s, p = 1, 2
+    while p * p <= n and p < 10**4:
+        while n % (p * p) == 0:
+            n //= p * p
+            s *= p
+        if n % p == 0:
+            n //= p
+        p += 1
+    return s
+
+
+def _simplify_root(v):
+    from .api import expand, together
+    t = together(v)
+    return t if len(str(t)) <= len(str(expand(v))) else expand(v)
+
+
+def _parametric(polys, xs, params) -> ParametricSolutions:
+    from .algebra import groebner_basis, ideal_dimension
+    from .api import coefficients, expand, factor, free_symbols, substitute, together
+    rng = random.Random(20261024)
+    # Generic dimension and independent unknowns: at random parameter values.
+    point = {p: number(rng.randint(10**6, 10**7)) for p in params}
+    d, ind = ideal_dimension([expand(substitute(e, point)) for e in polys], xs) if point else ideal_dimension(polys, xs)
+    if d < 0:
+        return ParametricSolutions(polys, xs, params, [], [], [], -1)
+    free = [x for x in xs if x in set(ind)]
+    rest = [x for x in xs if x not in set(free)]
+    allparams = list(params) + free
+    T = symbol("T")
+    # Separating forms: the unknowns themselves (in the given order), then linear combinations.
+    forms = [T - x for x in rest]
+    forms += [T - sum((number(k + 1 + attempt * k * k) * x for k, x in enumerate(rest)), number(0)) for attempt in range(4)]
+    for form in forms:
+        G = groebner_basis(list(polys) + [form], rest + [T], order="lex")
+        if G == [number(1)]:
+            return ParametricSolutions(polys, xs, allparams, free, [], [], d)
+        univ = [g for g in G if not (set(free_symbols(g)) & set(rest))]
+        shape = _shape(G, rest, T)
+        if shape is not None and len(univ) == 1:
+            break
+        if len(univ) == 1 and len(rest) == 1:  # not radical: add the squarefree part of m(T)
+            g = _sqfree(univ[0], T)
+            G = groebner_basis(list(polys) + [form, g], rest + [T], order="lex")
+            shape = _shape(G, rest, T)
+            univ = [g for g in G if not (set(free_symbols(g)) & set(rest))]
+            if shape is not None and len(univ) == 1:
+                break
+    else:
+        raise UnsupportedDomainError("solve: could not bring the parametric system into shape position")
+    m = univ[0]
+    conditions = []
+    for x, (h, c) in shape.items():
+        if set(free_symbols(c)) & set(allparams):
+            conditions.append(c)
+    fac = factor(m)
+    parts = list(fac.args) if fac.kind == "mul" else [fac]
+    components = []
+    for part in parts:
+        base = part.args[0] if part.kind == "pow" else part
+        if T not in free_symbols(base):
+            continue
+        cs = coefficients(expand(base), T)
+        deg = max(cs)
+        f = [cs.get(k, number(0)) for k in range(deg + 1)]
+        if set(free_symbols(f[-1])) & set(allparams):
+            conditions.append(f[-1])
+        xs_part = {}
+        for x, (h, c) in shape.items():
+            if deg < len(h):  # reduce h modulo f (pseudo-division over Q(parameters))
+                h = _reduce_mod(h, f)
+            xs_part[x] = (h, c)
+        components.append((f, xs_part))
+    return ParametricSolutions(polys, xs, allparams, free, components, _dedupe(conditions), d)
+
+
+def _shape(G, rest, T):
+    """{x: (h coefficients in T, c)} when every unknown has a basis element c*x + h(T), c
+    free of the unknowns and T; None otherwise."""
+    from .api import coefficients, expand, free_symbols, together
+    out = {}
+    for x in rest:
+        cands = [g for g in G if x in free_symbols(g) and not (set(free_symbols(g)) & (set(rest) - {x}))]
+        found = None
+        for g in cands:
+            cx = coefficients(expand(g), x)
+            if max(cx) != 1 or T in free_symbols(cx[1]):
+                continue
+            h = cx.get(0, number(0))
+            ht = coefficients(expand(h), T) if h != 0 else {0: number(0)}
+            found = ([ht.get(k, number(0)) for k in range(max(ht) + 1)], cx[1])
+            break
+        if found is None:
+            return None
+        out[x] = ([-c for c in found[0]], found[1])  # x = -h(T)/c, stored as (-h, c)
+    return out
+
+
+def _sqfree(m, T):
+    from .api import expand, factor
+    fac = factor(m)
+    parts = list(fac.args) if fac.kind == "mul" else [fac]
+    out = number(1)
+    for part in parts:
+        base = part.args[0] if part.kind == "pow" else part
+        if T in _core.free_symbols(base):
+            out = out * base
+    return expand(out)
+
+
+def _reduce_mod(h, f):
+    from .api import together
+    h = list(h)
+    d = len(f) - 1
+    while len(h) - 1 >= d and len(h) > 0:
+        lead = together(h[-1] / f[-1])
+        s = len(h) - 1 - d
+        for k in range(d + 1):
+            h[s + k] = together(h[s + k] - lead * f[k])
+        h.pop()
+        while len(h) > 1 and h[-1] == 0:
+            h.pop()
+    return h or [number(0)]
+
+
+def _dedupe(cs):
+    """The distinct non-constant factors of the conditions, primitive and up to sign."""
+    from .api import factor
+    out = []
+    for c in cs:
+        part = factor(c)
+        for f in (list(part.args) if part.kind == "mul" else [part]):
+            base = f.args[0] if f.kind == "pow" else f
+            if base.is_number() or base in out or -base in out:
+                continue
+            out.append(base)
+    return out
+
+
 @_accepts_budget
-def solve(equations, unknowns) -> Solutions:
+def solve(equations, unknowns):
     """Solutions of a polynomial system with rational coefficients (equations are
-    expressions equal to zero, or (lhs, rhs) pairs). Zero-dimensional systems only:
-    positive-dimensional systems raise UnsupportedDomainError (see groebner_basis).
+    expressions equal to zero, or (lhs, rhs) pairs).
+
+    Finitely many solutions and no parameters: :class:`Solutions` (exact, certified
+    numeric and real solutions). Symbols that are not unknowns are parameters, and the
+    independent unknowns of a positive-dimensional system are treated as parameters too:
+    the result is then :class:`ParametricSolutions` (generic solutions over
+    Q(parameters)).
 
     >>> x, y = symbols("x y")
     >>> S = solve([x**2 + y**2 - 5, x*y - 2], [x, y])
@@ -244,14 +546,13 @@ def solve(equations, unknowns) -> Solutions:
             else:
                 e = parse(e, symbols=names)
         polys.append(_as_expr(e))
+    params = sorted({s for e in polys for s in _core.free_symbols(e)} - set(xs), key=str)
+    if params:
+        return _parametric(polys, xs, params)
     try:
         rur = _core.rur(polys, xs)
     except UnsupportedDomainError as e:
         if "positive-dimensional" not in str(e):
             raise
-        from .algebra import ideal_dimension
-        d, ind = ideal_dimension(polys, xs)
-        raise UnsupportedDomainError(
-            f"solve: the solution set has dimension {d} (independent unknowns {', '.join(map(str, ind))}); "
-            "solve handles finitely many solutions only (see groebner_basis and ideal_dimension)") from None
+        return _parametric(polys, xs, [])
     return Solutions(xs, rur)

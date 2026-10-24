@@ -63,6 +63,9 @@ len(S), S.dimension, S.multiplicities()                    # distinct, with mult
 S.exact()                       # rationals, square roots, AlgebraicNumber (a root of an irreducible factor)
 S.real(30), S.numeric(30)       # certified balls
 S.rur                           # t, m(T), x = g(T)/m'(T): the rational univariate representation
+P = solve([x**2 + y**2 - a, x - y - b], [x, y])           # parameters: ParametricSolutions (generic)
+P.exact(), P.conditions, P.at({a: 2, b: 0})                # x = b/2 ± sqrt(2a - b^2)/2, ...
+solve([x*y - 1], [x, y]).exact()                           # infinitely many: [{x: x, y: 1/x}]
 ```
 
 ## Commutative quotients (Zhukovsky variables)

@@ -69,6 +69,8 @@ std::vector<std::vector<std::pair<std::vector<uint32_t>, uint32_t>>> specialise(
 
 struct Learned {
     Trace trace;
+    bool fglm = false;  // the trace is grevlex; images are converted to lex by FGLM
+    int nvars = 0;
     std::vector<std::vector<std::vector<uint32_t>>> exps;  // layout: per element, term exponents
 };
 
@@ -109,6 +111,12 @@ Aligned replay_at(const Learned& L, const std::vector<ParamPoly>& in, uint32_t p
             if (j == sup.size()) throw TraceMismatch();
             out[k][j] = v;
         }
+    }
+    if (L.fglm) {
+        std::vector<ModPoly> lex;
+        if (!fglm_replayed(T, out, L.nvars, p, lex) ||
+            !align_exps(L.exps, lex, out))
+            throw TraceMismatch();
     }
     return out;
 }
@@ -219,7 +227,9 @@ std::optional<std::vector<PPoly>> groebner_one_parameter(const std::vector<QPoly
         for (auto& f : sp) empty = empty || f.empty();
         if (empty) continue;
         L.trace = Trace();
-        std::vector<ModPoly> g0 = run_mod(as_qpolys(sp), n, order, p0, nullptr, &L.trace, nullptr, threads);
+        L.fglm = lex_via_fglm(order, n);
+        L.nvars = n;
+        std::vector<ModPoly> g0 = run_mod_target(as_qpolys(sp), n, order, p0, &L.trace, threads, 0, false, L.fglm);
         L.exps.clear();
         for (auto& f : g0) {
             L.exps.emplace_back();
@@ -241,7 +251,8 @@ std::optional<std::vector<PPoly>> groebner_one_parameter(const std::vector<QPoly
                 // Check at a fresh prime and point with an independent run.
                 uint32_t pv = take_prime(), av = (uint32_t)(rng() % (pv - 1)) + 1;
                 auto sp = specialise(in, pv, av);
-                std::vector<ModPoly> gv = run_mod(as_qpolys(sp), n, order, pv, nullptr, nullptr, nullptr, threads);
+                bool vf = L.fglm;
+                std::vector<ModPoly> gv = run_mod_target(as_qpolys(sp), n, order, pv, nullptr, threads, 0, false, vf);
                 bool same = gv.size() == L.exps.size();
                 size_t pos = 0;
                 for (size_t k = 0; k < L.exps.size() && same; ++k) {
@@ -406,6 +417,12 @@ Aligned replay_at_k(const Learned& L, const std::vector<MParamPoly>& in, uint32_
             if (j == sup.size()) throw TraceMismatch();
             out[kk][j] = v;
         }
+    }
+    if (L.fglm) {
+        std::vector<ModPoly> lex;
+        if (!fglm_replayed(T, out, L.nvars, p, lex) ||
+            !align_exps(L.exps, lex, out))
+            throw TraceMismatch();
     }
     return out;
 }
@@ -601,7 +618,9 @@ std::optional<std::vector<Expr>> groebner_parameters(const std::vector<QPoly>& i
         for (auto& f : sp) empty = empty || f.empty();
         if (empty) continue;
         L.trace = Trace();
-        std::vector<ModPoly> g0 = run_mod(as_qpolys(sp), n, order, p0, nullptr, &L.trace, nullptr, threads);
+        L.fglm = lex_via_fglm(order, n);
+        L.nvars = n;
+        std::vector<ModPoly> g0 = run_mod_target(as_qpolys(sp), n, order, p0, &L.trace, threads, 0, false, L.fglm);
         L.exps.clear();
         for (auto& f : g0) {
             L.exps.emplace_back();
@@ -624,7 +643,8 @@ std::optional<std::vector<Expr>> groebner_parameters(const std::vector<QPoly>& i
                 uint32_t pv = take_prime();
                 auto av = random_point(pv);
                 auto sp = specialise_k(in, pv, av);
-                std::vector<ModPoly> gv = run_mod(as_qpolys(sp), n, order, pv, nullptr, nullptr, nullptr, threads);
+                bool vf = L.fglm;
+                std::vector<ModPoly> gv = run_mod_target(as_qpolys(sp), n, order, pv, nullptr, threads, 0, false, vf);
                 bool same = gv.size() == L.exps.size();
                 size_t pos = 0;
                 for (size_t kk = 0; kk < L.exps.size() && same; ++kk) {

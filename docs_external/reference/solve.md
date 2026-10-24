@@ -2,6 +2,9 @@
 
 > `solve(equations, unknowns)`  
 > the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object.
+>
+> `solve(equations, unknowns)`  
+> with parameters (symbols that are not unknowns) or infinitely many solutions: the generic solutions as `ParametricSolutions`.
 
 *Module:* `wolfsymb`
 
@@ -12,7 +15,7 @@
 - The result holds a rational univariate representation: t a linear form of the unknowns, m(t) = 0 squarefree, each unknown = g(t)/m'(t). `len` is the number of distinct solutions, `dimension` the number with multiplicity.
 - `exact()`: rationals, square roots (quadratic factors of m), otherwise `AlgebraicNumber`; `numeric(digits)` and `real(digits)`: certified balls.
 - Gaussian coefficients work as well (both embeddings of i modulo primes p ≡ 1 mod 4); their `real()` solutions are real to the requested accuracy and marked `certified=False`.
-- Positive-dimensional systems raise `UnsupportedDomainError` with the dimension and the independent unknowns (see `ideal_dimension`); parameters are not supported.
+- Parameters and positive dimension: the independent unknowns (`ideal_dimension` at random parameter values) join the parameters, and the solutions over Q(parameters) come from a lex basis with a separating element T (an unknown, in the given order, or a linear form) in shape position: each unknown = −r(T)/c, T a root of an irreducible factor of m(T) over Q[parameters]. Factors of degree 1 and 2 give rational functions and square roots, higher degrees `AlgebraicFunction`. The solutions are generic (see `ParametricSolutions`); multiplicities are not reported.
 
 ## Examples
 
@@ -92,14 +95,34 @@ len(S), len(S.real())
 = (64, 32)
 ```
 
-### Possible issues
+### Generalizations & extensions
+
+Parameters:
+
 
 ```python
-# raises: infinitely many solutions
-solve([x*y - 1], [x, y])
+solve([x**2 + y**2 - a, x - y - b], [x, y]).exact()
 ```
 ```text
-! UnsupportedDomainError: solve: the solution set has dimension 1 (independent unknowns x); solve handles finitely many solutions only (see groebner_basis and ideal_dimension)
+= [{x: b / 2 - sqrt(2 * a - b^2) / 2, y: -b / 2 - sqrt(2 * a - b^2) / 2}, {x: b / 2 + sqrt(2 * a - b^2) / 2, y: sqrt(2 * a - b^2) / 2 - b / 2}]
+```
+
+Infinitely many solutions: x is free:
+
+
+```python
+solve([x*y - 1], [x, y]).exact()
+```
+```text
+= [{x: x, y: 1 / x}]
+```
+
+```python
+S = solve([x**3 - a*x + b, y - x**2], [x, y])
+S, S[0][y]
+```
+```text
+= (ParametricSolutions(3 generic, parameters a, b), AlgebraicFunction(theta^2, theta = root 0 of theta^3 - a * theta + b))
 ```
 
 ## Algorithms and credits
@@ -120,7 +143,7 @@ solve([x*y - 1], [x, y])
 
 ## Related functions
 
-[`Solutions`](Solutions.md) · [`AlgebraicNumber`](AlgebraicNumber.md) · [`groebner_basis`](groebner_basis.md) · [`solve_linear`](solve_linear.md)
+[`Solutions`](Solutions.md) · [`ParametricSolutions`](ParametricSolutions.md) · [`AlgebraicNumber`](AlgebraicNumber.md) · [`groebner_basis`](groebner_basis.md) · [`solve_linear`](solve_linear.md)
 
 ## Guides
 

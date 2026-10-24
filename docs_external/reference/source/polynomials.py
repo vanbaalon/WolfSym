@@ -28,7 +28,8 @@ rational-function coefficients, and compiled batch evaluation (C and CUDA). Non-
          ["simplify", "measure", "default_actions", "apply_action", "apply_op", "merge_terms"]),
         ("Modular arithmetic", ["evaluate_mod"]),
         ("Linear systems", ["solve_linear"]),
-        ("Polynomial systems", ["groebner_basis", "solve", "Solutions", "AlgebraicNumber", "ideal_dimension"]),
+        ("Polynomial systems", ["groebner_basis", "solve", "Solutions", "ParametricSolutions", "AlgebraicNumber",
+                                "AlgebraicFunction", "ideal_dimension"]),
         ("Code generation", ["generate_code", "compile_expressions", "codegen.compile", "CompiledFunction"]),
         ("Kernel entry point", ["run"]),
     ],
@@ -176,6 +177,10 @@ SEARCH_CREDITS = """
 
 
 GROEBNER_CREDITS = """
+- **Lex order on zero-dimensional ideals:** F4 in grevlex, then FGLM modulo each prime (J.-C. Faugère, P. Gianni,
+  D. Lazard and T. Mora, *Efficient computation of zero-dimensional Gröbner bases by change of ordering*,
+  J. Symbolic Comput. 16 (1993), [doi:10.1006/jsco.1993.1051](https://doi.org/10.1006/jsco.1993.1051)); F4 runs
+  directly in lex only for positive-dimensional ideals.
 - **F4** (J.-C. Faugère, *A new efficient algorithm for computing Gröbner bases (F4)*, J. Pure Appl. Algebra 139
   (1999), [doi:10.1016/S0022-4049(99)00005-5](https://doi.org/10.1016/S0022-4049(99)00005-5)): pairs of lowest
   lcm degree, symbolic preprocessing, and the reduction of the S-pair rows by the reducer rows modulo a 31-bit
@@ -789,6 +794,8 @@ ENTRIES = [
                    "parameter, rational reconstruction in it; katsura-5 with a parameter: 0.27 s against 22 s for Buchberger); "
                    "two or three parameters reconstruct recursively, one parameter after the other (katsura-4 with two: 3.3 s "
                    "against 21 s); more use the generic Buchberger engine.",
+                   "Lex on a zero-dimensional ideal is computed as grevlex followed by FGLM, per prime (F4 directly in lex lets "
+                   "intermediate degrees run away: katsura-4 in lex takes 2 ms this way).",
                    "The result over Q is accepted when a further prime reproduces the reconstruction (probabilistic, as msolve and "
                    "Singular's `modStd`).",
                    "`quotient_ring` uses the same engine; its `basis` is this basis."],
@@ -804,7 +811,8 @@ ENTRIES = [
           algorithms=GROEBNER_CREDITS,
           related=["solve", "quotient_ring", "factor", "solve_linear"], guides=G),
 
-    entry("solve", [("solve(equations, unknowns)", "the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object.")],
+    entry("solve", [("solve(equations, unknowns)", "the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object."),
+                    ("solve(equations, unknowns)", "with parameters (symbols that are not unknowns) or infinitely many solutions: the generic solutions as `ParametricSolutions`.")],
           details=["Mathematica: `Solve[eqs, vars]` (exact, `Root` objects) and `NSolve[eqs, vars]` (numerical).",
                    "Equations are expressions equal to zero, `(lhs, rhs)` pairs, or strings with `==`.",
                    "The result holds a rational univariate representation: t a linear form of the unknowns, m(t) = 0 squarefree, "
@@ -813,8 +821,12 @@ ENTRIES = [
                    "`real(digits)`: certified balls.",
                    "Gaussian coefficients work as well (both embeddings of i modulo primes p ≡ 1 mod 4); their `real()` solutions "
                    "are real to the requested accuracy and marked `certified=False`.",
-                   "Positive-dimensional systems raise `UnsupportedDomainError` with the dimension and the independent unknowns "
-                   "(see `ideal_dimension`); parameters are not supported."],
+                   "Parameters and positive dimension: the independent unknowns (`ideal_dimension` at random parameter values) "
+                   "join the parameters, and the solutions over Q(parameters) come from a lex basis with a separating element T "
+                   "(an unknown, in the given order, or a linear form) in shape position: each unknown = −r(T)/c, T a root of an "
+                   "irreducible factor of m(T) over Q[parameters]. Factors of degree 1 and 2 give rational functions and square "
+                   "roots, higher degrees `AlgebraicFunction`. The solutions are generic (see `ParametricSolutions`); "
+                   "multiplicities are not reported."],
           setup=SETUP,
           examples={"Basic examples": ["S = solve([x**2 + y**2 - 5, x*y - 2], [x, y])\nlen(S), S.exact()",
                                        "solve([x**2 - 2*x - 1, y - x + 1], [x, y]).exact()"],
@@ -827,9 +839,11 @@ ENTRIES = [
                                      "u = symbols('u0 u1 u2 u3 u4 u5 u6')\neqs = [u[0]**2 + 2*sum(v**2 for v in u[1:]) - u[0]] + "
                                      "[sum(u[abs(l)]*u[abs(m - l)] for l in range(-6, 7) if abs(m - l) <= 6) - u[m] for m in range(1, 6)] + "
                                      "[u[0] + 2*sum(u[1:]) - 1]\nS = solve(eqs, list(u))\nlen(S), len(S.real())"],
-                    "Possible issues": ["# raises: infinitely many solutions\nsolve([x*y - 1], [x, y])"]},
+                    "Generalizations & extensions": ["# Parameters:", "solve([x**2 + y**2 - a, x - y - b], [x, y]).exact()",
+                                                     "# Infinitely many solutions: x is free:", "solve([x*y - 1], [x, y]).exact()",
+                                                     "S = solve([x**3 - a*x + b, y - x**2], [x, y])\nS, S[0][y]"]},
           algorithms=SOLVE_CREDITS,
-          related=["Solutions", "AlgebraicNumber", "groebner_basis", "solve_linear"], guides=G),
+          related=["Solutions", "ParametricSolutions", "AlgebraicNumber", "groebner_basis", "solve_linear"], guides=G),
 
     entry("Solutions", [("S.exact()", "the solutions as dicts unknown → value (rational, radical or AlgebraicNumber), grouped by the factors of m."),
                         ("S.numeric(digits=30)", "certified complex balls for all solutions."),
@@ -843,6 +857,32 @@ ENTRIES = [
           examples={"Basic examples": ["S = solve([x**3 - x - 1, y - x**2], [x, y])\nS.rur",
                                        "[{k: str(v) for k, v in s.items()} for s in S.numeric(15)]"]},
           related=["solve", "AlgebraicNumber"], guides=G),
+
+    entry("ParametricSolutions", [("S.exact()", "the generic solutions as dicts unknown → value (free unknowns map to themselves)."),
+                                  ("S.parameters, S.free", "the symbols the solutions depend on, and the free unknowns among them."),
+                                  ("S.conditions", "polynomials in the parameters that must not vanish (denominators, leading coefficients)."),
+                                  ("S.at(values)", "the exact `Solutions` of the system at {parameter: number}."),
+                                  ("len(S), S.dimension", "the number of generic solutions, and the dimension of the solution set.")],
+          details=["Generic means: valid for all parameter values outside a proper algebraic subset. `conditions` lists the "
+                   "obvious part of that subset (necessary, not sufficient): at other special values the specialised system can "
+                   "still have fewer or more solutions; `at` solves it exactly.",
+                   "Iterating gives `exact()`; `components` holds, per irreducible factor f(T), the coefficients of f and each "
+                   "unknown as (h, c) with unknown = h(T)/c."],
+          setup=SETUP,
+          examples={"Basic examples": ["S = solve([a*x**2 - 1], [x])\nS.exact(), S.conditions",
+                                       "S.at({a: 4}).exact()"],
+                    "Scope": ["# A circle: y is free:", "solve([x**2 + y**2 - 1], [x, y]).exact()"]},
+          related=["solve", "AlgebraicFunction", "Solutions"], guides=G),
+
+    entry("AlgebraicFunction", [("v.at(values)", "the deg f values at {parameter: number}: exact expressions or AlgebraicNumber."),
+                                ("v.f, v.h, v.index", "coefficients of f over Q[parameters] (in θ, low to high), of h, and the root number.")],
+          details=["The value h(θ), θ a root of the irreducible f over Q(parameters): one of the deg f conjugate solutions of a "
+                   "parametric system. The `index` only distinguishes the conjugates; after `at` the roots are numbered as in "
+                   "`AlgebraicNumber`."],
+          setup=SETUP,
+          examples={"Basic examples": ["v = solve([x**3 - a*x + b, y - x**2], [x, y])[0][y]\nv",
+                                       "v.at({a: 3, b: 1})"]},
+          related=["ParametricSolutions", "AlgebraicNumber"], guides=G),
 
     entry("ideal_dimension", [("ideal_dimension(polys, gens)", "(dimension, independent generators): the dimension of the solution set and a maximal independent set.")],
           details=["Mathematica: `Dimension` from the `GroebnerBasis` package; Singular `dim`, `indepSet`.",

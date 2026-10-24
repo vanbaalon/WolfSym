@@ -59,8 +59,9 @@ def test_complex_and_real():
 
 def test_no_solution_and_positive_dimension():
     assert len(ws.solve([x * y - 1, x], [x, y])) == 0
-    with pytest.raises(ws.errors.UnsupportedDomainError):
-        ws.solve([x * y - 1], [x, y])
+    S = ws.solve([x * y - 1], [x, y])  # a curve: x is free
+    assert isinstance(S, ws.ParametricSolutions) and S.free == (x,) and S.dimension == 1
+    assert [dict(s) for s in S] == [{x: x, y: 1 / x}]
 
 
 def test_string_and_pair_equations():
@@ -84,8 +85,8 @@ def test_ideal_dimension():
     assert ws.ideal_dimension([x**2 + y**2 + z**2 - 1], [x, y, z])[0] == 2
     assert ws.ideal_dimension([x - 1, y - 2, z], [x, y, z]) == (0, [])
     assert ws.ideal_dimension([x, x - 1], [x, y]) == (-1, [])
-    with pytest.raises(ws.errors.UnsupportedDomainError, match="dimension 1"):
-        ws.solve([x * y - 1, y * z - x], [x, y, z])
+    S = ws.solve([x * y - 1, y * z - x], [x, y, z])
+    assert S.dimension == 1 and len(S.free) == 1
 
 
 def test_gaussian_coefficients():
@@ -99,3 +100,50 @@ def test_gaussian_coefficients():
     assert sorted(str(s[u]) for s in S) == ["-sqrt(3) / 6", "sqrt(3) / 6"]
     R = S.real(20)
     assert len(R) == 2   # the representation is rational here, so these are certified real roots
+
+
+a, b = ws.symbols("a b")
+
+
+def _vanishes(eqs, sol):
+    return all(ws.expand(ws.together(ws.substitute(e, sol))) == 0 for e in eqs)
+
+
+def test_parametric_quadratic_and_linear():
+    eqs = [x**2 + y**2 - a, x - y - b]
+    S = ws.solve(eqs, [x, y])
+    assert isinstance(S, ws.ParametricSolutions) and S.parameters == (a, b) and len(S) == 2
+    assert all(_vanishes(eqs, s) for s in S)
+    assert "sqrt(2 * a - b^2)" in str(S[0][x])
+    S = ws.solve([a * x - 1], [x])
+    assert [dict(s) for s in S] == [{x: 1 / a}] and S.conditions == [a]
+    assert len(ws.solve([x**2 - a, x - 1, x - 2], [x])) == 0
+
+
+def test_parametric_algebraic_functions_specialise():
+    eqs = [x**3 - a * x + b, y - x**2]
+    S = ws.solve(eqs, [x, y])
+    assert len(S) == 3
+    v = S[0][y]
+    assert isinstance(v, ws.AlgebraicFunction) and v.f == (b, -a, 0, 1)
+    at = S.at({a: 3, b: 1})
+    assert len(at) == 3
+    for s in at.numeric(30):
+        assert _residual([ws.substitute(e, {a: 3, b: 1}) for e in eqs], s) < 1e-25
+    assert len(v.at({a: 3, b: 1})) == 3
+
+
+def test_parametric_katsura_with_parameter():
+    xs = ws.symbols("x0 x1 x2 x3")
+    n = 3
+    eqs = [sum(xs[abs(l)] * xs[abs(m - l)] for l in range(-n, n + 1) if abs(m - l) <= n) - xs[m] for m in range(n)]
+    eqs.append(sum(xs[abs(l)] for l in range(-n, n + 1)) - a)
+    S = ws.solve(eqs, list(xs))
+    assert len(S) == 8
+    assert S.at({a: 1}).dimension == 8
+
+
+def test_positive_dimensional_circle():
+    S = ws.solve([x**2 + y**2 - 1], [x, y])
+    assert S.free == (y,) and len(S) == 2
+    assert {str(s[x]) for s in S} == {"-sqrt(1 - y^2)", "sqrt(1 - y^2)"}

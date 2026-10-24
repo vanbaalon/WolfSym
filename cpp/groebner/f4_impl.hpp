@@ -1007,6 +1007,14 @@ inline uint32_t mod_coeff(const Num& c, uint32_t p, uint32_t s = 0) {
 
 inline int default_threads() { return (int)std::min(8u, std::max(1u, std::thread::hardware_concurrency())); }
 
+// Standard monomials of a zero-dimensional leading ideal, breadth-first from 1; false when
+// infinitely many (or more than limit, unless throw_on_limit). Defined in fglm.cpp.
+bool standard_monomials(const std::vector<std::vector<uint32_t>>& leads, int n, std::vector<std::vector<uint32_t>>& out,
+                        size_t limit, bool throw_on_limit = true);
+// The reduced lex basis modulo p from the reduced grevlex basis G (monic, decreasing leads);
+// false when the ideal is not zero-dimensional or has more than limit standard monomials.
+bool fglm_lex(const std::vector<ModPoly>& G, int n, uint32_t p, std::vector<ModPoly>& out, size_t limit = 4096);
+
 inline std::vector<ModPoly> run_mod(const std::vector<QPoly>& input, int nvars, OrderSpec order, uint32_t p, F4Stats* stats,
                              Trace* record = nullptr, const Trace* replay = nullptr, int threads = 1, uint32_t sqrt_m1 = 0,
                              bool monte_carlo = false) {
@@ -1047,6 +1055,55 @@ inline std::vector<ModPoly> run_mod(const std::vector<QPoly>& input, int nvars, 
     return out;
 }
 
+
+// Lex on a zero-dimensional ideal is computed as grevlex followed by FGLM.
+inline bool lex_via_fglm(OrderSpec order, int nvars) { return order.order == Order::Lex && order.block == 0 && nvars > 1; }
+
+// The reduced basis modulo p in the requested order. With fglm set (lex_via_fglm), F4 runs in
+// grevlex (recording into rec) and FGLM converts; when the ideal turns out positive-dimensional,
+// fglm is cleared and F4 runs directly in lex (rec restarted).
+inline std::vector<ModPoly> run_mod_target(const std::vector<QPoly>& input, int nvars, OrderSpec order, uint32_t p, Trace* rec,
+                                           int threads, uint32_t sqrt_m1, bool monte_carlo, bool& fglm) {
+    if (fglm) {
+        std::vector<ModPoly> g = run_mod(input, nvars, OrderSpec(Order::DegRevLex), p, nullptr, rec, nullptr, threads, sqrt_m1,
+                                         monte_carlo),
+                             lex;
+        if (fglm_lex(g, nvars, p, lex)) return lex;
+        fglm = false;
+        if (rec) *rec = Trace();
+    }
+    return run_mod(input, nvars, order, p, nullptr, rec, nullptr, threads, sqrt_m1, monte_carlo);
+}
+
+// A replayed grevlex image (aligned with the trace's final supports) converted to lex by FGLM.
+inline bool fglm_replayed(const Trace& T, const std::vector<std::vector<uint32_t>>& img, int nvars, uint32_t p,
+                          std::vector<ModPoly>& lex) {
+    std::vector<ModPoly> g(img.size());
+    for (size_t k = 0; k < img.size(); ++k) {
+        for (size_t j = 0; j < img[k].size(); ++j)
+            if (img[k][j]) g[k].push_back({T.final_colexps[T.final_supports[k][j]], img[k][j]});
+        if (g[k].empty() || g[k][0].coeff != 1) return false;
+    }
+    return fglm_lex(g, nvars, p, lex);
+}
+
+// Coefficients of g at the positions of a learned layout (per element, term exponents).
+inline bool align_exps(const std::vector<std::vector<std::vector<uint32_t>>>& exps, const std::vector<ModPoly>& g,
+                       std::vector<std::vector<uint32_t>>& out) {
+    if (g.size() != exps.size()) return false;
+    out.assign(g.size(), {});
+    for (size_t k = 0; k < g.size(); ++k) {
+        if (g[k].empty() || g[k][0].exp != exps[k][0]) return false;
+        out[k].assign(exps[k].size(), 0);
+        size_t j = 0;
+        for (const ModTerm& t : g[k]) {  // both in decreasing order
+            while (j < exps[k].size() && exps[k][j] != t.exp) ++j;
+            if (j == exps[k].size()) return false;
+            out[k][j] = t.coeff;
+        }
+    }
+    return true;
+}
 
 // ---------------------------------------------------------------- lifting over Q
 

@@ -48,6 +48,28 @@ def test_lex_small():
     assert ws.expand(a[-1] - b[-1] / ws.coeff(b[-1], z, 6)) == 0
 
 
+def _katsura(n):
+    xs = ws.symbols(" ".join(f"x{i}" for i in range(n + 1)))
+    eqs = [sum(xs[abs(l)] * xs[abs(m - l)] for l in range(-n, n + 1) if abs(m - l) <= n) - xs[m] for m in range(n)]
+    eqs.append(sum(xs[abs(l)] for l in range(-n, n + 1)) - 1)
+    return list(xs), eqs
+
+
+def test_lex_zero_dimensional_via_fglm():
+    # F4 directly in lex overflowed 16-bit exponents here; grevlex + FGLM gives the basis.
+    gens, polys = _katsura(4)
+    a = ws.groebner_basis(polys, gens, "lex")
+    assert len(a) == 5 and ws.degree(a[-1], gens[-1]) == 16
+    R = ws.quotient_ring(gens, a, order="lex")
+    assert all(R.is_zero(p) for p in polys)
+    gens3, polys3 = _katsura(3)
+    b = _buchberger(polys3, gens3, "lex")
+    R3 = ws.quotient_ring(gens3, ws.groebner_basis(polys3, gens3, "lex"), order="lex")
+    assert all(R3.is_zero(p) for p in b)
+    m = ws.groebner_basis(polys, gens, "lex", modulus=65521)
+    assert [ws.degree(g, gens[-1]) for g in m] == [ws.degree(g, gens[-1]) for g in a]
+
+
 def test_random_dense_systems_agree():
     rng = random.Random(7)
     x, y, z = ws.symbols("x y z")

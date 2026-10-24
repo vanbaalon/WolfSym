@@ -148,6 +148,8 @@ void combine(Img& img, const Aligned& a, const Aligned& b, uint32_t p, uint32_t 
 std::vector<ModPoly> groebner_mod(const std::vector<QPoly>& input, int nvars, OrderSpec order, uint32_t p, F4Stats* stats,
                                   bool monte_carlo) {
     if (p < 3 || p >= (1u << 31) || !n_is_prime(p)) throw UnsupportedDomainError("groebner: the modulus must be a prime below 2^31");
+    bool fglm = lex_via_fglm(order, nvars);
+    if (fglm) return run_mod_target(input, nvars, order, p, nullptr, default_threads(), 0, monte_carlo, fglm);
     return run_mod(input, nvars, order, p, stats, nullptr, nullptr, default_threads(), 0, monte_carlo);
 }
 
@@ -204,6 +206,14 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
 
     QStats local;
     QStats& st = opt.stats ? *opt.stats : local;
+    bool fglm = lex_via_fglm(order, nvars);  // cleared when the learning prime finds positive dimension
+    // A basis modulo p in the requested order (ok: FGLM applied as decided when learning).
+    auto run_target = [&](uint32_t p, uint32_t s, int th, bool mc, Trace* rec, bool& ok) {
+        bool want = fglm, used = fglm;
+        std::vector<ModPoly> g = run_mod_target(in, nvars, order, p, rec, th, s, mc, used);
+        ok = used == want;
+        return g;
+    };
     Trace trace;
     Layout layout;
     Lift lift_re, lift_im;
@@ -214,10 +224,15 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
     auto aligned_one = [&](uint32_t p, uint32_t s, Aligned& out, int inner_threads) {
         try {
             out = replay_aligned(in, trace, p, s);
-            return true;
+            if (!fglm) return true;
+            std::vector<ModPoly> lex;
+            if (!fglm_replayed(trace, out, nvars, p, lex)) throw TraceMismatch();
+            return layout.align(lex, out);
         } catch (const TraceMismatch&) {
             ++fallbacks;
-            return layout.align(run_mod(in, nvars, order, p, nullptr, nullptr, nullptr, inner_threads, s, true), out);
+            bool ok;
+            std::vector<ModPoly> g = run_target(p, s, inner_threads, true, nullptr, ok);
+            return ok && layout.align(g, out);
         }
     };
     auto image = [&](uint32_t p, Img& img, int inner_threads) {
@@ -253,7 +268,8 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
         good = bad = 0;
         // Exact elimination: Monte-Carlo combinations would make every replayed row a dense
         // combination of many rows (replays dominate; the learning run gains little).
-        std::vector<ModPoly> g0 = run_mod(in, nvars, order, p, nullptr, &trace, nullptr, threads, sqrt_m1(p), false);
+        fglm = lex_via_fglm(order, nvars);  // cleared on positive dimension
+        std::vector<ModPoly> g0 = run_mod_target(in, nvars, order, p, &trace, threads, sqrt_m1(p), false, fglm);
         double tla = now();
         layout = Layout(g0);
         st.t_layout += now() - tla;
@@ -297,7 +313,8 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
                 st.t_check += now() - tc;
                 uint32_t pv = take_prime(), sv = sqrt_m1(pv);
                 double t1 = now();
-                std::vector<ModPoly> gv = run_mod(in, nvars, order, pv, nullptr, nullptr, nullptr, threads, sv, true);
+                bool vok;
+                std::vector<ModPoly> gv = run_target(pv, sv, threads, true, nullptr, vok);
                 st.t_verify += now() - t1;
                 ++st.primes;
                 ++st.full_runs;

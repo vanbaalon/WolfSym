@@ -34,7 +34,7 @@ from .algebra import (
     weyl_algebra,
 )
 from ._core import Context, Expr, FunctionHead
-from .solve import AlgebraicNumber, Solutions, solve
+from .solve import AlgebraicFunction, AlgebraicNumber, ParametricSolutions, Solutions, solve
 from .api import (
     add,
     mul,

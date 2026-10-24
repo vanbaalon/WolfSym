@@ -31,50 +31,6 @@ uint32_t mod_q(const fmpq* q, uint32_t p, bool& ok) {
     return (uint32_t)n_mulmod2_preinv(n, n_invmod(d, p), p, n_preinvert_limb(p));
 }
 
-// Standard monomials of a zero-dimensional leading ideal (exponent vectors), increasing in
-// grevlex; nullopt if infinitely many (some variable has no pure power among the leads).
-bool standard_monomials(const std::vector<std::vector<uint32_t>>& leads, int n, std::vector<std::vector<uint32_t>>& out,
-                        size_t limit) {
-    std::vector<uint32_t> bound(n, 0);
-    for (const auto& e : leads) {
-        int nz = -1, cnt = 0;
-        for (int i = 0; i < n; ++i)
-            if (e[i]) { nz = i; ++cnt; }
-        if (cnt == 0) { out.clear(); return true; }  // unit ideal
-        if (cnt == 1 && (bound[nz] == 0 || e[nz] < bound[nz])) bound[nz] = e[nz];
-    }
-    for (int i = 0; i < n; ++i)
-        if (bound[i] == 0) return false;
-    auto divides = [&](const std::vector<uint32_t>& a, const std::vector<uint32_t>& b) {
-        for (int i = 0; i < n; ++i)
-            if (a[i] > b[i]) return false;
-        return true;
-    };
-    // Breadth-first from 1: a standard monomial's divisors are standard.
-    out.clear();
-    std::vector<std::vector<uint32_t>> frontier{std::vector<uint32_t>(n, 0)};
-    std::map<std::vector<uint32_t>, char> seen;
-    seen[frontier[0]] = 1;
-    while (!frontier.empty()) {
-        std::vector<std::vector<uint32_t>> next;
-        for (auto& m : frontier) {
-            bool standard = true;
-            for (const auto& e : leads)
-                if (divides(e, m)) { standard = false; break; }
-            if (!standard) continue;
-            out.push_back(m);
-            if (out.size() > limit) throw UnsupportedDomainError("solve: more than " + std::to_string(limit) + " solutions");
-            for (int i = 0; i < n; ++i) {
-                auto c = m;
-                ++c[i];
-                if (seen.emplace(c, 1).second) next.push_back(std::move(c));
-            }
-        }
-        frontier.swap(next);
-    }
-    return true;
-}
-
 struct ModRUR {
     bool ok = false;       // false: unlucky prime (a denominator) or degenerate projection
     bool separating = true;
