@@ -163,9 +163,19 @@ def run_singular(names):
 
 # ---------------------------------------------------------------- msolve
 
+def _canonical_text(name):
+    """The equations expanded, as canonical text with ^ powers: msolve misreads repeated
+    factors such as x6*x6 and does not accept parentheses."""
+    import wolfsymb as ws
+    from wolfsymb import external
+    xs, eqs = SYSTEMS[name]
+    env = dict(zip(xs, ws.symbols(" ".join(xs))))
+    return xs, [external._text(ws.expand(ws.parse(e, symbols=env))) for e in eqs]
+
+
 def run_msolve(names):
     for name in names:
-        xs, eqs = SYSTEMS[name]
+        xs, eqs = _canonical_text(name)
         for char, flags, engine in ((PRIME, ["-g", "2"], f"msolve_gb_mod{PRIME}"), (0, [], "msolve_solve")):
             with tempfile.TemporaryDirectory() as d:
                 inp = Path(d) / "in.ms"
@@ -177,8 +187,10 @@ def run_msolve(names):
                     dt = time.perf_counter() - t
                     entry = {"time": dt} if out.returncode == 0 else {"error": (out.stderr or out.stdout)[-300:]}
                     if out.returncode == 0 and flags:
-                        text = (Path(d) / "out").read_text()
-                        entry["size"] = text.count(",\n") + 1 if text.strip() else 0
+                        m = re.search(r"length of basis:\s*(\d+)", (Path(d) / "out").read_text())
+                        entry["size"] = int(m.group(1)) if m else -1
+                    if out.returncode == 0 and not flags and (Path(d) / "out").read_text().startswith("[-1]"):
+                        entry = {"error": "msolve reports no solution"}
                 except subprocess.TimeoutExpired:
                     entry = {"timeout": TIMEOUT}
             _store(name, engine, entry)

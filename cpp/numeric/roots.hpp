@@ -1,0 +1,20 @@
+// Certified roots of univariate polynomials with rational coefficients, and rational
+// functions evaluated at them (for the solutions of polynomial systems).
+#pragma once
+
+#include <vector>
+
+#include "expr/expr.hpp"
+#include "numeric/eval.hpp"
+
+namespace wolfsymb {
+
+// For each complex root theta of the squarefree polynomial f (coefficients low to high,
+// rational numbers): {theta, num_1(theta)/den(theta), ...}, as balls with the requested
+// digits. Roots are ordered as FLINT's arb_fmpz_poly_complex_roots: the real roots in
+// increasing order, then the others by real part (conjugate pairs together, negative
+// imaginary part first). Real roots have an exact zero imaginary part.
+std::vector<std::vector<BallResult>> evaluate_at_roots(const std::vector<Expr>& f, const std::vector<std::vector<Expr>>& nums,
+                                                       const std::vector<Expr>& den, long digits);
+
+}  // namespace wolfsymb

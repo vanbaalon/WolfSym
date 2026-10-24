@@ -64,6 +64,13 @@ rational-function coefficients, and compiled batch evaluation (C and CUDA). Non-
 
 - [`solve_linear`](solve_linear.md) — the exact solution of a linear system with coefficients in Q(i)(parameters).
 
+## Polynomial systems
+
+- [`groebner_basis`](groebner_basis.md) — the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial.
+- [`solve`](solve.md) — the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object.
+- [`Solutions`](Solutions.md) — the solutions as dicts unknown → value (rational, radical or AlgebraicNumber), grouped by the factors of m.
+- [`AlgebraicNumber`](AlgebraicNumber.md) — a certified ball for the value.
+
 ## Code generation
 
 - [`generate_code`](generate_code.md) — C source of a batch evaluator `void ws_eval(const double* in, double* out, long n)`.

@@ -1,0 +1,432 @@
+#include "groebner/rur.hpp"
+
+#include <map>
+#include <random>
+
+#include <flint/fmpq.h>
+#include <flint/fmpz.h>
+#include <flint/nmod_poly.h>
+
+#include "groebner/f4_impl.hpp"
+
+namespace wolfsymb::gb {
+
+namespace {
+
+using namespace detail;
+
+struct ZBox {
+    fmpz_t v;
+    ZBox() { fmpz_init(v); }
+    ZBox(const ZBox& o) { fmpz_init_set(v, o.v); }
+    ZBox& operator=(const ZBox& o) { fmpz_set(v, o.v); return *this; }
+    ~ZBox() { fmpz_clear(v); }
+};
+
+struct NPoly {  // nmod_poly with RAII
+    nmod_poly_t p;
+    explicit NPoly(ulong n) { nmod_poly_init(p, n); }
+    NPoly(const NPoly& o) { nmod_poly_init_mod(p, o.p->mod); nmod_poly_set(p, o.p); }
+    ~NPoly() { nmod_poly_clear(p); }
+};
+
+uint32_t mod_q(const fmpq* q, uint32_t p, bool& ok) {
+    ulong d = fmpz_fdiv_ui(fmpq_denref(q), p);
+    if (d == 0) { ok = false; return 0; }
+    ulong n = fmpz_fdiv_ui(fmpq_numref(q), p);
+    return (uint32_t)n_mulmod2_preinv(n, n_invmod(d, p), p, n_preinvert_limb(p));
+}
+
+// Standard monomials of a zero-dimensional leading ideal (exponent vectors), increasing in
+// grevlex; nullopt if infinitely many (some variable has no pure power among the leads).
+bool standard_monomials(const std::vector<std::vector<uint32_t>>& leads, int n, std::vector<std::vector<uint32_t>>& out,
+                        size_t limit) {
+    std::vector<uint32_t> bound(n, 0);
+    for (const auto& e : leads) {
+        int nz = -1, cnt = 0;
+        for (int i = 0; i < n; ++i)
+            if (e[i]) { nz = i; ++cnt; }
+        if (cnt == 0) { out.clear(); return true; }  // unit ideal
+        if (cnt == 1 && (bound[nz] == 0 || e[nz] < bound[nz])) bound[nz] = e[nz];
+    }
+    for (int i = 0; i < n; ++i)
+        if (bound[i] == 0) return false;
+    auto divides = [&](const std::vector<uint32_t>& a, const std::vector<uint32_t>& b) {
+        for (int i = 0; i < n; ++i)
+            if (a[i] > b[i]) return false;
+        return true;
+    };
+    // Breadth-first from 1: a standard monomial's divisors are standard.
+    out.clear();
+    std::vector<std::vector<uint32_t>> frontier{std::vector<uint32_t>(n, 0)};
+    std::map<std::vector<uint32_t>, char> seen;
+    seen[frontier[0]] = 1;
+    while (!frontier.empty()) {
+        std::vector<std::vector<uint32_t>> next;
+        for (auto& m : frontier) {
+            bool standard = true;
+            for (const auto& e : leads)
+                if (divides(e, m)) { standard = false; break; }
+            if (!standard) continue;
+            out.push_back(m);
+            if (out.size() > limit) throw UnsupportedDomainError("solve: more than " + std::to_string(limit) + " solutions");
+            for (int i = 0; i < n; ++i) {
+                auto c = m;
+                ++c[i];
+                if (seen.emplace(c, 1).second) next.push_back(std::move(c));
+            }
+        }
+        frontier.swap(next);
+    }
+    return true;
+}
+
+struct ModRUR {
+    bool ok = false;       // false: unlucky prime (a denominator) or degenerate projection
+    bool separating = true;
+    std::vector<uint32_t> m;               // squarefree part of mu, low to high, monic
+    std::vector<uint32_t> mu;              // minimal polynomial of t (multiplicities), degree D
+    std::vector<std::vector<uint32_t>> g;  // per variable, modulo m
+};
+
+// The RUR modulo p with t = x_{n-1}, from the reduced basis over Q.
+ModRUR rur_mod(const std::vector<QPoly>& basis, int n, uint32_t p, const std::vector<std::vector<uint32_t>>& S,
+               uint64_t seed) {
+    ModRUR R;
+    F4 f(n, Order::DegRevLex, p);
+    std::vector<Poly> G;
+    bool ok = true;
+    for (const QPoly& q : basis) {
+        std::vector<std::pair<Mon, uint32_t>> terms;
+        for (const Term& t : q) {
+            uint32_t c = mod_q(t.coeff.re(), p, ok);
+            if (!ok) return R;
+            if (c) terms.push_back({f.T.insert(t.exp.data()), c});
+        }
+        std::sort(terms.begin(), terms.end(), [&](auto& a, auto& b) { return f.T.cmp(a.first, b.first) > 0; });
+        Poly g;
+        for (auto& [mm, c] : terms) { g.m.push_back(mm); g.c.push_back(c); }
+        if (g.m.empty() || g.c[0] != 1) return R;  // the leading coefficient vanished (or is not 1)
+        G.push_back(std::move(g));
+    }
+    f.set_basis(std::move(G));
+    const size_t D = S.size();
+    std::vector<Mon> smon(D);
+    std::map<Mon, uint32_t> sidx;
+    for (size_t k = 0; k < D; ++k) {
+        smon[k] = f.T.insert(S[k].data());
+        sidx[smon[k]] = (uint32_t)k;
+    }
+    // Columns of M_t (t = last variable): t*s standard (a shift) or its normal form.
+    std::vector<uint32_t> xn(n, 0);
+    xn[n - 1] = 1;
+    Mon t = f.T.insert(xn.data());
+    std::vector<int64_t> shift(D, -1);
+    std::vector<Mon> border;
+    std::vector<size_t> border_col;
+    for (size_t k = 0; k < D; ++k) {
+        Mon ts = f.T.mul(t, smon[k]);
+        auto it = sidx.find(ts);
+        if (it != sidx.end()) shift[k] = it->second;
+        else { border.push_back(ts); border_col.push_back(k); }
+    }
+    // Vectors of the variables x_i (standard or a normal form) for the parametrization.
+    std::vector<Mon> xs(n);
+    for (int i = 0; i < n; ++i) {
+        std::vector<uint32_t> e(n, 0);
+        e[i] = 1;
+        xs[i] = f.T.insert(e.data());
+    }
+    std::vector<Mon> todo = border;
+    std::vector<int> xs_nf(n, -1);
+    for (int i = 0; i < n; ++i)
+        if (!sidx.count(xs[i])) { xs_nf[i] = (int)todo.size(); todo.push_back(xs[i]); }
+    auto nfs = f.normal_forms(todo);
+    std::vector<std::vector<std::pair<uint32_t, uint32_t>>> dense(border.size());  // column k: (row, value)
+    for (size_t b = 0; b < border.size(); ++b)
+        for (auto& [mm, c] : nfs[b]) dense[b].push_back({sidx.at(mm), c});
+    std::vector<std::vector<std::pair<uint32_t, uint32_t>>> vx(n);
+    for (int i = 0; i < n; ++i) {
+        if (xs_nf[i] < 0) vx[i].push_back({sidx.at(xs[i]), 1});
+        else for (auto& [mm, c] : nfs[xs_nf[i]]) vx[i].push_back({sidx.at(mm), c});
+    }
+    const uint32_t one_idx = sidx.at(f.T.one());
+    // Transposed iteration u_{k+1} = u_k M_t; a_k = u_k[1], b_k^(i) = u_k . v_i.
+    std::mt19937_64 rng(seed ^ p);
+    std::vector<uint64_t> u(D), w(D);
+    for (auto& x : u) x = rng() % p;
+    const size_t L2 = 2 * D;
+    std::vector<ulong> a(L2);
+    std::vector<std::vector<ulong>> b(n, std::vector<ulong>(L2));
+    for (size_t k = 0; k < L2; ++k) {
+        if ((k & 63) == 0) check_deadline();
+        a[k] = u[one_idx];
+        for (int i = 0; i < n; ++i) {
+            unsigned __int128 acc = 0;
+            for (auto& [r, c] : vx[i]) acc += (unsigned __int128)u[r] * c;
+            b[i][k] = (ulong)(acc % p);
+        }
+        if (k + 1 == L2) break;
+        // (u M)_j = u . column_j
+        for (size_t j = 0; j < D; ++j)
+            if (shift[j] >= 0) w[j] = u[shift[j]];
+        for (size_t bi = 0; bi < border.size(); ++bi) {
+            unsigned __int128 acc = 0;
+            for (auto& [r, c] : dense[bi]) acc += (unsigned __int128)u[r] * c;
+            w[border_col[bi]] = (uint64_t)(acc % p);
+        }
+        u.swap(w);
+    }
+    // Minimal polynomial by Berlekamp-Massey (FLINT's V is the minimal polynomial up to a
+    // scalar; its degree is the linear complexity).
+    nmod_berlekamp_massey_t BM;
+    nmod_berlekamp_massey_init(BM, p);
+    nmod_berlekamp_massey_add_points(BM, a.data(), (slong)L2);
+    nmod_berlekamp_massey_reduce(BM);
+    NPoly mu(p);
+    nmod_poly_set(mu.p, nmod_berlekamp_massey_V_poly(BM));
+    nmod_berlekamp_massey_clear(BM);
+    slong L = nmod_poly_degree(mu.p);
+    if ((size_t)L != D) {
+        R.ok = true;
+        R.separating = false;
+        return R;
+    }
+    nmod_poly_make_monic(mu.p, mu.p);
+    // P_m = sum_{j=m+1}^{L} mu_j a_{j-m-1}; Q_i likewise with b^(i); x_i = Q_i / P mod mu.
+    auto numerator = [&](const std::vector<ulong>& s) {
+        NPoly r(p);
+        for (slong mm = 0; mm < L; ++mm) {
+            unsigned __int128 acc = 0;
+            for (slong j = mm + 1; j <= L; ++j) acc += (unsigned __int128)nmod_poly_get_coeff_ui(mu.p, j) * s[j - mm - 1];
+            nmod_poly_set_coeff_ui(r.p, mm, (ulong)(acc % p));
+        }
+        return r;
+    };
+    // Shape polynomials h_i = Q_i / P mod mu (exact in A = K[t]/(mu) whenever 1 is a cyclic
+    // vector, i.e. deg mu = D, also with multiple solutions). The distinct solutions are the
+    // roots of the squarefree part f = mu / gcd(mu, mu'); g_i = h_i f' mod f.
+    NPoly P = numerator(a), Pinv(p);
+    if (!nmod_poly_invmod(Pinv.p, P.p, mu.p)) { R.ok = false; return R; }  // degenerate projection
+    NPoly dmu(p), gd(p), sf(p), dsf(p), rem(p);
+    nmod_poly_derivative(dmu.p, mu.p);
+    nmod_poly_gcd(gd.p, mu.p, dmu.p);
+    nmod_poly_divrem(sf.p, rem.p, mu.p, gd.p);
+    nmod_poly_make_monic(sf.p, sf.p);
+    nmod_poly_derivative(dsf.p, sf.p);
+    const slong F = nmod_poly_degree(sf.p);
+    R.m.resize(F + 1);
+    for (slong j = 0; j <= F; ++j) R.m[j] = (uint32_t)nmod_poly_get_coeff_ui(sf.p, j);
+    R.mu.resize(L + 1);
+    for (slong j = 0; j <= L; ++j) R.mu[j] = (uint32_t)nmod_poly_get_coeff_ui(mu.p, j);
+    R.g.resize(n);
+    for (int i = 0; i < n; ++i) {
+        NPoly Q = numerator(b[i]), h(p), gi(p);
+        nmod_poly_mulmod(h.p, Q.p, Pinv.p, mu.p);
+        nmod_poly_rem(h.p, h.p, sf.p);
+        nmod_poly_mulmod(gi.p, h.p, dsf.p, sf.p);
+        R.g[i].assign(F, 0);
+        for (slong j = 0; j <= nmod_poly_degree(gi.p); ++j) R.g[i][j] = (uint32_t)nmod_poly_get_coeff_ui(gi.p, j);
+    }
+    R.ok = true;
+    return R;
+}
+
+// CRT accumulation and rational reconstruction of a list of coefficient vectors.
+class VecLift {
+public:
+    void add(const std::vector<std::vector<uint32_t>>& v, uint32_t p) {
+        if (vals_.empty()) {
+            vals_.resize(v.size());
+            for (size_t k = 0; k < v.size(); ++k) vals_[k].resize(v[k].size());
+        }
+        for (size_t k = 0; k < v.size(); ++k)
+            for (size_t j = 0; j < v[k].size(); ++j) {
+                if (primes_ == 0) fmpz_set_ui(vals_[k][j].v, v[k][j]);
+                else fmpz_CRT_ui(vals_[k][j].v, vals_[k][j].v, M_.v, v[k][j], p, 0);
+            }
+        if (primes_ == 0) fmpz_set_ui(M_.v, p);
+        else fmpz_mul_ui(M_.v, M_.v, p);
+        ++primes_;
+    }
+    bool reconstruct(std::vector<std::vector<Num>>& out) const {
+        out.assign(vals_.size(), {});
+        fmpq_t q;
+        fmpq_init(q);
+        bool ok = true;
+        for (size_t k = 0; k < vals_.size() && ok; ++k)
+            for (size_t j = 0; j < vals_[k].size(); ++j) {
+                if (!fmpq_reconstruct_fmpz(q, vals_[k][j].v, M_.v)) { ok = false; break; }
+                out[k].push_back(Num::take_real(q));
+            }
+        fmpq_clear(q);
+        return ok;
+    }
+
+private:
+    std::vector<std::vector<ZBox>> vals_;
+    ZBox M_;
+    long primes_ = 0;
+};
+
+bool reproduces(const std::vector<std::vector<Num>>& q, const std::vector<std::vector<uint32_t>>& v, uint32_t p) {
+    for (size_t k = 0; k < q.size(); ++k)
+        for (size_t j = 0; j < q[k].size(); ++j) {
+            bool ok = true;
+            uint32_t c = mod_q(q[k][j].re(), p, ok);
+            if (!ok || c != v[k][j]) return false;
+        }
+    return true;
+}
+
+}  // namespace
+
+RURStatus rur_last_variable(const std::vector<QPoly>& basis, int n, RUR& out, long& dimension, int threads) {
+    // Leading monomials (the basis is reduced and sorted by decreasing leading monomial, but
+    // terms are in no particular order: find the grevlex maximum).
+    MonTable T(n, Order::DegRevLex);
+    std::vector<std::vector<uint32_t>> leads;
+    for (const QPoly& q : basis) {
+        Mon best = 0;
+        bool first = true;
+        for (const Term& t : q) {
+            Mon m = T.insert(t.exp.data());
+            if (first || T.cmp(m, best) > 0) { best = m; first = false; }
+        }
+        const uint16_t* e = T.exp(best);
+        leads.push_back(std::vector<uint32_t>(e, e + n));
+    }
+    std::vector<std::vector<uint32_t>> S;
+    if (!standard_monomials(leads, n, S, 200000)) { dimension = -1; return RURStatus::NotZeroDimensional; }
+    dimension = (long)S.size();
+    if (S.empty()) return RURStatus::NotZeroDimensional;
+    std::sort(S.begin(), S.end(), [&](auto& x, auto& y) { return T.cmp(T.insert(x.data()), T.insert(y.data())) < 0; });
+
+    if (threads <= 0) threads = (int)std::min(8u, std::max(1u, std::thread::hardware_concurrency()));
+    // Primes below 2^31 downward, skipping those that divide a denominator of the basis.
+    ulong next = (1ul << 31) - 1;
+    auto take_prime = [&]() {
+        ulong pp = next;
+        do next -= 2; while (!n_is_prime(next));
+        return (uint32_t)pp;
+    };
+    VecLift lift;
+    std::vector<std::vector<Num>> cand;
+    bool have = false;
+    long good = 0;
+    size_t degree = 0;
+    CancelToken token = cancel_token();
+    for (int round = 0; round < 100000; ++round) {
+        check_deadline();
+        int batch = round == 0 ? 1 : threads;
+        std::vector<uint32_t> ps(batch);
+        for (auto& pp : ps) pp = take_prime();
+        std::vector<ModRUR> res(batch);
+        std::vector<std::exception_ptr> err(batch);
+        auto work = [&](int k) {
+            try {
+                WorkerScope scope(token);
+                res[k] = rur_mod(basis, n, ps[k], S, 0x5eed + (uint64_t)k);
+            } catch (...) {
+                err[k] = std::current_exception();
+            }
+        };
+        if (batch == 1) work(0);
+        else {
+            std::vector<std::thread> pool;
+            for (int k = 0; k < batch; ++k) pool.emplace_back(work, k);
+            for (auto& th : pool) th.join();
+        }
+        for (auto& e : err)
+            if (e) std::rethrow_exception(e);
+        for (int k = 0; k < batch; ++k) {
+            ModRUR& r = res[k];
+            if (!r.ok) continue;
+            if (!r.separating) {
+                // Not separating modulo this prime: over Q as well with high probability (the
+                // projection is random); the first primes decide it.
+                if (good == 0 && round <= 1) return RURStatus::NotSeparating;
+                continue;
+            }
+            // A prime dividing the discriminant of the squarefree part gives a smaller degree.
+            if (r.m.size() < degree) continue;
+            if (r.m.size() > degree) {
+                degree = r.m.size();
+                lift = VecLift();
+                have = false;
+                good = 0;
+            }
+            std::vector<std::vector<uint32_t>> v{r.m, r.mu};
+            for (auto& gi : r.g) v.push_back(gi);
+            if (have && reproduces(cand, v, ps[k])) {
+                out.m = cand[0];
+                out.mu = cand[1];
+                out.g.assign(cand.begin() + 2, cand.end());
+                out.weights.assign(n, Num(0));
+                out.weights[n - 1] = Num(1);
+                return RURStatus::Ok;
+            }
+            lift.add(v, ps[k]);
+            ++good;
+        }
+        if (good) have = lift.reconstruct(cand);
+    }
+    throw UnsupportedDomainError("solve: no stable reconstruction of the univariate representation");
+}
+
+RUR rur(const std::vector<QPoly>& input, int n, long& dimension) {
+    std::vector<QPoly> G = groebner_q(input, n, Order::DegRevLex);
+    RUR out;
+    RURStatus st = rur_last_variable(G, n, out, dimension);
+    if (st == RURStatus::NotZeroDimensional) {
+        if (dimension == 0) return out;  // no solutions
+        throw UnsupportedDomainError("solve: the system has infinitely many solutions (positive-dimensional)");
+    }
+    if (st == RURStatus::Ok) return out;
+    // Adjoin t = x_{n-1} + sum c_i x_i as a new last variable (msolve's genericity fix).
+    // Separation fails only on finitely many hyperplanes of weights, but small weights keep
+    // the coefficients of m small: nonzero weights from growing ranges.
+    std::mt19937 rng(20261024);
+    for (int attempt = 0; attempt < 6; ++attempt) {
+        const long range = attempt == 0 ? 10 : attempt == 1 ? 100 : attempt == 2 ? 1000 : 100000;
+        std::vector<long> c(n);
+        for (auto& ci : c) {
+            do ci = (long)(rng() % (2 * range + 1)) - range; while (ci == 0);
+        }
+        c[n - 1] = 1;
+        std::vector<QPoly> ext;
+        for (const QPoly& q : input) {
+            QPoly e;
+            for (const Term& t : q) {
+                auto x = t.exp;
+                x.push_back(0);
+                e.push_back({x, t.coeff});
+            }
+            ext.push_back(std::move(e));
+        }
+        QPoly lin;
+        std::vector<uint32_t> tz(n + 1, 0);
+        tz[n] = 1;
+        lin.push_back({tz, Num(1)});
+        for (int i = 0; i < n; ++i)
+            if (c[i]) {
+                std::vector<uint32_t> xi(n + 1, 0);
+                xi[i] = 1;
+                lin.push_back({xi, Num(-c[i])});
+            }
+        ext.push_back(lin);
+        std::vector<QPoly> G2 = groebner_q(ext, n + 1, Order::DegRevLex);
+        long d2 = 0;
+        RUR r2;
+        if (rur_last_variable(G2, n + 1, r2, d2) == RURStatus::Ok) {
+            r2.g.pop_back();  // t itself
+            r2.weights.assign(n, Num(0));
+            for (int i = 0; i < n; ++i) r2.weights[i] = Num(c[i]);
+            dimension = d2;
+            return r2;
+        }
+    }
+    throw UnsupportedDomainError("solve: no linear form generates the quotient algebra (solutions of higher multiplicity structure); not supported yet");
+}
+
+}  // namespace wolfsymb::gb

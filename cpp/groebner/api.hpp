@@ -17,4 +17,25 @@ namespace wolfsymb {
 std::vector<Expr> groebner_basis(const std::vector<Expr>& polys, const std::vector<Expr>& gens, MonomialOrder order,
                                  unsigned long modulus = 0, gb::F4Stats* stats = nullptr);
 
+// Rational univariate representation of a zero-dimensional radical system with coefficients
+// in Q: t = sum weights[i] gens[i], m(t) = 0, gens[i] = g[i](t) / m'(t) (coefficient lists,
+// low to high). dimension: the number of solutions (0: none). Throws for positive-
+// dimensional or non-radical systems, and for coefficients outside Q.
+struct RURResult {
+    std::vector<Expr> weights, m, mu;
+    std::vector<std::vector<Expr>> g;
+    long dimension = 0;
+};
+RURResult rational_univariate_representation(const std::vector<Expr>& polys, const std::vector<Expr>& gens);
+
+// The solutions grouped by the irreducible factors f of m over Q: on f(theta) = 0 the
+// coordinates are h[i](theta) = g[i](theta) / m'(theta) mod f (deg h[i] < deg f). The
+// multiplicity is that of f in mu (1 for every factor when mu = m).
+struct RURFactor {
+    std::vector<Expr> f;
+    long multiplicity = 1;
+    std::vector<std::vector<Expr>> h;
+};
+std::vector<RURFactor> rur_split(const std::vector<Expr>& m, const std::vector<Expr>& mu, const std::vector<std::vector<Expr>>& g);
+
 }  // namespace wolfsymb

@@ -41,7 +41,8 @@ def msolve_basis(gens, rels, timeout=None) -> list[Expr]:
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.ms"), os.path.join(d, "out.ms")
         with open(src, "w") as f:
-            f.write(",".join(names) + "\n0\n" + ",\n".join(_text(r) for r in rels) + "\n")
+            # expanded: msolve accepts neither parentheses nor repeated factors such as x*x
+            f.write(",".join(names) + "\n0\n" + ",\n".join(_text(_core.expand(r)) for r in rels) + "\n")
         subprocess.run(["msolve", "-g", "2", "-f", src, "-o", out], check=True, capture_output=True, timeout=timeout)
         text = open(out).read()
     body = text[text.index("[") + 1:text.rindex("]")]

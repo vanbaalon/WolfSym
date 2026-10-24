@@ -22,6 +22,7 @@
 #include "io/lower.hpp"
 #include "mzv/reduce.hpp"
 #include "numeric/relation.hpp"
+#include "numeric/roots.hpp"
 #include "numeric/zero_test.hpp"
 #include "poly/modular.hpp"
 #include "series/series.hpp"
@@ -122,6 +123,47 @@ void bind_algebra(nb::module_& m) {
             return groebner_basis(polys, gens, o, modulus);
         },
         nb::arg("polys"), nb::arg("gens"), nb::arg("order") = "degrevlex", nb::arg("modulus") = 0);
+    m.def("rur", [](std::vector<Expr> polys, std::vector<Expr> gens) {
+        RURResult r;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            r = rational_univariate_representation(polys, gens);
+        }
+        nb::dict d;
+        d["weights"] = r.weights;
+        d["m"] = r.m;
+        d["mu"] = r.mu;
+        d["g"] = r.g;
+        d["dimension"] = r.dimension;
+        return d;
+    });
+    m.def("rur_split", [](std::vector<Expr> mm, std::vector<Expr> mu, std::vector<std::vector<Expr>> g) {
+        std::vector<RURFactor> r;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            r = rur_split(mm, mu, g);
+        }
+        nb::list out;
+        for (auto& f : r) out.append(nb::make_tuple(f.f, f.multiplicity, f.h));
+        return out;
+    });
+    m.def("evaluate_at_roots", [](std::vector<Expr> f, std::vector<std::vector<Expr>> nums, std::vector<Expr> den, long digits) {
+        std::vector<std::vector<BallResult>> r;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            r = evaluate_at_roots(f, nums, den, digits);
+        }
+        nb::list out;
+        for (auto& row : r) {
+            nb::list l;
+            for (auto& b : row) l.append(nb::make_tuple(b.real, b.imag, b.real_d, b.imag_d, b.radius, b.certified));
+            out.append(l);
+        }
+        return out;
+    });
     m.def("f4_stats", [](std::vector<Expr> polys, std::vector<Expr> gens, const std::string& order, unsigned long modulus) {
         gb::F4Stats st;
         {

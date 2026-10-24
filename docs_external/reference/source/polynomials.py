@@ -28,6 +28,7 @@ rational-function coefficients, and compiled batch evaluation (C and CUDA). Non-
          ["simplify", "measure", "default_actions", "apply_action", "apply_op", "merge_terms"]),
         ("Modular arithmetic", ["evaluate_mod"]),
         ("Linear systems", ["solve_linear"]),
+        ("Polynomial systems", ["groebner_basis", "solve", "Solutions", "AlgebraicNumber"]),
         ("Code generation", ["generate_code", "compile_expressions", "codegen.compile", "CompiledFunction"]),
         ("Kernel entry point", ["run"]),
     ],
@@ -171,6 +172,44 @@ SEARCH_CREDITS = """
   Ties go to the higher `prior`, then to insertion order (deterministic).
 - Default measure: Mathematica's `LeafCount` of the held FullForm (see `leaf_count`).
 - Mathematica analogue: `Simplify[e, TransformationFunctions -> ..., ComplexityFunction -> ...]`.
+"""
+
+
+GROEBNER_CREDITS = """
+- **F4** (J.-C. Faugère, *A new efficient algorithm for computing Gröbner bases (F4)*, J. Pure Appl. Algebra 139
+  (1999), [doi:10.1016/S0022-4049(99)00005-5](https://doi.org/10.1016/S0022-4049(99)00005-5)): pairs of lowest
+  lcm degree, symbolic preprocessing, and the reduction of the S-pair rows by the reducer rows modulo a 31-bit
+  prime with 64-bit accumulators and delayed reduction, in parallel; the leftover rows are echelonized per
+  chunk and merged (the column split of J.-C. Faugère and S. Lachartre, *Parallel Gaussian elimination for
+  Gröbner bases computations in finite fields*, PASCO 2010).
+- **Pair criteria:** the Gebauer–Möller update (R. Gebauer and H. M. Möller, *On an installation of Buchberger's
+  algorithm*, J. Symbolic Comput. 6 (1988)), as UPDATE in T. Becker and V. Weispfenning, *Gröbner Bases*
+  (Springer, 1993).
+- **Over Q:** the multi-modular method with majority vote on the leading monomials, Chinese remaindering and
+  rational reconstruction (E. A. Arnold, *Modular algorithms for computing Gröbner bases*, J. Symbolic Comput.
+  35 (2003)); the trace of the first prime is replayed for the others, skipping pair handling, reducer search
+  and zero reductions (C. Traverso, *Gröbner trace algorithms*, ISSAC 1988). The result is accepted when a
+  further prime reproduces it (probabilistic, as Singular's `modStd` without its final test and msolve).
+- **Gaussian coefficients:** primes p ≡ 1 (mod 4) and both embeddings i → ±√−1.
+- Systems with parameters use the generic Buchberger engine over Q(i)(parameters) (`engine="f4"` runs F4 on the
+  block order generators ≫ parameters, which can be much larger).
+- " + FLINT + " for the arithmetic modulo p, the primes and the rational reconstruction.
+"""
+
+SOLVE_CREDITS = """
+- **Rational univariate representation:** F. Rouillier, *Solving zero-dimensional systems through the rational
+  univariate representation*, AAECC 9 (1999),
+  [doi:10.1007/s002000050114](https://doi.org/10.1007/s002000050114). Coordinates as g(t)/m'(t).
+- **Computation modulo primes**, as in msolve (J. Berthomieu, C. Eder and M. Safey El Din, *msolve: a library for
+  solving polynomial systems*, ISSAC 2021, [arXiv:2104.03572](https://arxiv.org/abs/2104.03572)): the
+  multiplication matrix of the last variable on the standard monomials of the grevlex basis (normal forms by
+  F4 matrices), a random projection of the sequence tᵏ (transposed iteration), the minimal polynomial by
+  Berlekamp–Massey and the coordinates from the numerators of the generating series (J.-C. Faugère and C. Mou,
+  *Sparse FGLM algorithms*, J. Symbolic Comput. 80 (2017); A. Bostan, B. Salvy and É. Schost, *Fast algorithms
+  for zero-dimensional polynomial systems using duality*, AAECC 14 (2003)). If the last variable does not
+  generate the quotient algebra, a random linear form is adjoined as a new last variable.
+- **Exact and numerical solutions:** factorisation over Q with FLINT `fmpz_poly_factor`; certified complex roots
+  with `arb_fmpz_poly_complex_roots` and ball evaluation of the coordinates. " + FLINT + "
 """
 
 LINEAR_CREDITS = """
@@ -728,6 +767,79 @@ ENTRIES = [
                                         "# raises: parameters are not supported modulo p\nsolve_linear([x + a*y - 3, x - y - 1], [x, y], modulus=7)"]},
           algorithms=LINEAR_CREDITS,
           related=["together", "substitute", "add", "evaluate_mod", "quotient_ring"], guides=G),
+
+
+    # ------------------------------------------------------------ polynomial systems
+    entry("groebner_basis", [("groebner_basis(polys, gens)", "the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial."),
+                             ("groebner_basis(polys, gens, order)", "with order `\"lex\"`, `\"deglex\"` or `\"degrevlex\"`; the first generator is the largest."),
+                             ("groebner_basis(polys, gens, modulus=p)", "over F_p (p < 2³¹, rational coefficients).")],
+          details=["Mathematica: `GroebnerBasis[polys, gens, MonomialOrder -> DegreeReverseLexicographic]`.",
+                   "Coefficients in Q(i) use F4: multi-modular over Q, with the trace of the first prime replayed for the others. Every "
+                   "element has leading coefficient 1.",
+                   "Other symbols are parameters: the basis is then computed over Q(i)(parameters) by the generic engine, and every "
+                   "element is primitive over Q[parameters].",
+                   "The result over Q is accepted when a further prime reproduces the reconstruction (probabilistic, as msolve and "
+                   "Singular's `modStd`).",
+                   "`quotient_ring` uses the same engine; its `basis` is this basis."],
+          setup=SETUP,
+          examples={"Basic examples": ["groebner_basis([x**2 + y**2 - 1, x - y], [x, y], 'lex')",
+                                       "groebner_basis([x**2 + y**2 - 1, x - y], [x, y])"],
+                    "Scope": ["# Over F_7:", "groebner_basis([x**2 + y**2 - 1, x - y], [x, y], modulus=7)",
+                              "# Gaussian coefficients:", "groebner_basis([x**3 - I, y**2 - x - I], [x, y], 'lex')",
+                              "# The unit ideal:", "groebner_basis([x*y - 1, x], [x, y])",
+                              "# Parameters:", "groebner_basis([x**2 + a*y**2 - 1, x - y], [x, y])"],
+                    "Applications": ["# Cyclic-5 (20 elements):", "len(groebner_basis([x+y+z+t+b, x*y+y*z+z*t+t*b+b*x, x*y*z+y*z*t+z*t*b+t*b*x+b*x*y, "
+                                     "x*y*z*t+y*z*t*b+z*t*b*x+t*b*x*y+b*x*y*z, x*y*z*t*b-1], [x, y, z, t, b]))"]},
+          algorithms=GROEBNER_CREDITS,
+          related=["solve", "quotient_ring", "factor", "solve_linear"], guides=G),
+
+    entry("solve", [("solve(equations, unknowns)", "the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object.")],
+          details=["Mathematica: `Solve[eqs, vars]` (exact, `Root` objects) and `NSolve[eqs, vars]` (numerical).",
+                   "Equations are expressions equal to zero, `(lhs, rhs)` pairs, or strings with `==`.",
+                   "The result holds a rational univariate representation: t a linear form of the unknowns, m(t) = 0 squarefree, "
+                   "each unknown = g(t)/m'(t). `len` is the number of distinct solutions, `dimension` the number with multiplicity.",
+                   "`exact()`: rationals, square roots (quadratic factors of m), otherwise `AlgebraicNumber`; `numeric(digits)` and "
+                   "`real(digits)`: certified balls.",
+                   "Positive-dimensional systems raise `UnsupportedDomainError` (use `groebner_basis`); so do parameters and Gaussian "
+                   "coefficients for now."],
+          setup=SETUP,
+          examples={"Basic examples": ["S = solve([x**2 + y**2 - 5, x*y - 2], [x, y])\nlen(S), S.exact()",
+                                       "solve([x**2 - 2*x - 1, y - x + 1], [x, y]).exact()"],
+                    "Scope": ["# Multiple solutions: dimension counts multiplicities:",
+                              "S = solve([x**2 + y + z - 1, x + y**2 + z - 1, x + y + z**2 - 1], [x, y, z])\nlen(S), S.dimension, S.multiplicities()",
+                              "# Complex solutions only:", "S = solve([x**2 + 1, y - x], [x, y])\nS.exact(), S.real()",
+                              "# Strings and pairs:", "len(solve(['x^2 == 2', (y, x + 1)], ['x', 'y']))"],
+                    "Applications": ["# Katsura-6: 64 solutions, 32 real:",
+                                     "u = symbols('u0 u1 u2 u3 u4 u5 u6')\neqs = [u[0]**2 + 2*sum(v**2 for v in u[1:]) - u[0]] + "
+                                     "[sum(u[abs(l)]*u[abs(m - l)] for l in range(-6, 7) if abs(m - l) <= 6) - u[m] for m in range(1, 6)] + "
+                                     "[u[0] + 2*sum(u[1:]) - 1]\nS = solve(eqs, list(u))\nlen(S), len(S.real())"],
+                    "Possible issues": ["# raises: infinitely many solutions\nsolve([x*y - 1], [x, y])"]},
+          algorithms=SOLVE_CREDITS,
+          related=["Solutions", "AlgebraicNumber", "groebner_basis", "solve_linear"], guides=G),
+
+    entry("Solutions", [("S.exact()", "the solutions as dicts unknown → value (rational, radical or AlgebraicNumber), grouped by the factors of m."),
+                        ("S.numeric(digits=30)", "certified complex balls for all solutions."),
+                        ("S.real(digits=30)", "the real solutions (certified)."),
+                        ("S.rur", "the representation {\"T\", \"t\", \"m\", \"mu\", \"g\"}."),
+                        ("len(S), S.dimension, S.multiplicities()", "distinct solutions, solutions with multiplicity, multiplicities in the order of exact().")],
+          details=["Iterating gives `exact()`. A solution with multiplicity e has a t-value that is an e-fold root of mu, the minimal "
+                   "polynomial of t.",
+                   "`numeric` and `real` order the solutions by the t-values as roots of m (real ones increasing first)."],
+          setup=SETUP,
+          examples={"Basic examples": ["S = solve([x**3 - x - 1, y - x**2], [x, y])\nS.rur",
+                                       "[{k: str(v) for k, v in s.items()} for s in S.numeric(15)]"]},
+          related=["solve", "AlgebraicNumber"], guides=G),
+
+    entry("AlgebraicNumber", [("a.n(digits=30)", "a certified ball for the value."),
+                              ("a.minimal_polynomial(x)", "its minimal polynomial over Q."),
+                              ("a.to_mathematica()", "the value written with Mathematica's `Root`.")],
+          details=["The value h(θ), θ the root number `index` (0-based) of the irreducible polynomial f: real roots in increasing "
+                   "order, then complex roots by real part, conjugates together with the negative imaginary part first (Mathematica's "
+                   "`Root` order)."],
+          setup=SETUP,
+          examples={"Basic examples": ["a = solve([x**3 - x - 1, y - x**2], [x, y])[0][x]\na",
+                                       "a.n(20), a.minimal_polynomial(t)"]},
+          related=["solve", "Solutions"], guides=G),
 
     # ------------------------------------------------------------ code generation
     entry("generate_code", [("generate_code(outputs, inputs)", "C source of a batch evaluator `void ws_eval(const double* in, double* out, long n)`."),

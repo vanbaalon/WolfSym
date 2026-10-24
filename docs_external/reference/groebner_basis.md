@@ -1,0 +1,121 @@
+# groebner_basis
+
+> `groebner_basis(polys, gens)`  
+> the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial.
+>
+> `groebner_basis(polys, gens, order)`  
+> with order `"lex"`, `"deglex"` or `"degrevlex"`; the first generator is the largest.
+>
+> `groebner_basis(polys, gens, modulus=p)`  
+> over F_p (p < 2³¹, rational coefficients).
+
+*Module:* `wolfsymb`
+
+## Details
+
+- Mathematica: `GroebnerBasis[polys, gens, MonomialOrder -> DegreeReverseLexicographic]`.
+- Coefficients in Q(i) use F4: multi-modular over Q, with the trace of the first prime replayed for the others. Every element has leading coefficient 1.
+- Other symbols are parameters: the basis is then computed over Q(i)(parameters) by the generic engine, and every element is primitive over Q[parameters].
+- The result over Q is accepted when a further prime reproduces the reconstruction (probabilistic, as msolve and Singular's `modStd`).
+- `quotient_ring` uses the same engine; its `basis` is this basis.
+
+## Examples
+
+### Basic examples
+
+```python
+groebner_basis([x**2 + y**2 - 1, x - y], [x, y], 'lex')
+```
+```text
+= [x - y, y^2 - 1/2]
+```
+
+```python
+groebner_basis([x**2 + y**2 - 1, x - y], [x, y])
+```
+```text
+= [y^2 - 1/2, x - y]
+```
+
+### Scope
+
+Over F_7:
+
+
+```python
+groebner_basis([x**2 + y**2 - 1, x - y], [x, y], modulus=7)
+```
+```text
+= [y^2 + 3, x + 6 * y]
+```
+
+Gaussian coefficients:
+
+
+```python
+groebner_basis([x**3 - I, y**2 - x - I], [x, y], 'lex')
+```
+```text
+= [x - y^2 + I, y^6 - 3 * I * y^4 - 3 * y^2]
+```
+
+The unit ideal:
+
+
+```python
+groebner_basis([x*y - 1, x], [x, y])
+```
+```text
+= [1]
+```
+
+Parameters:
+
+
+```python
+groebner_basis([x**2 + a*y**2 - 1, x - y], [x, y])
+```
+```text
+= [y^2 * a + y^2 - 1, x - y]
+```
+
+### Applications
+
+Cyclic-5 (20 elements):
+
+
+```python
+len(groebner_basis([x+y+z+t+b, x*y+y*z+z*t+t*b+b*x, x*y*z+y*z*t+z*t*b+t*b*x+b*x*y, x*y*z*t+y*z*t*b+z*t*b*x+t*b*x*y+b*x*y*z, x*y*z*t*b-1], [x, y, z, t, b]))
+```
+```text
+= 20
+```
+
+## Algorithms and credits
+
+- **F4** (J.-C. Faugère, *A new efficient algorithm for computing Gröbner bases (F4)*, J. Pure Appl. Algebra 139
+  (1999), [doi:10.1016/S0022-4049(99)00005-5](https://doi.org/10.1016/S0022-4049(99)00005-5)): pairs of lowest
+  lcm degree, symbolic preprocessing, and the reduction of the S-pair rows by the reducer rows modulo a 31-bit
+  prime with 64-bit accumulators and delayed reduction, in parallel; the leftover rows are echelonized per
+  chunk and merged (the column split of J.-C. Faugère and S. Lachartre, *Parallel Gaussian elimination for
+  Gröbner bases computations in finite fields*, PASCO 2010).
+- **Pair criteria:** the Gebauer–Möller update (R. Gebauer and H. M. Möller, *On an installation of Buchberger's
+  algorithm*, J. Symbolic Comput. 6 (1988)), as UPDATE in T. Becker and V. Weispfenning, *Gröbner Bases*
+  (Springer, 1993).
+- **Over Q:** the multi-modular method with majority vote on the leading monomials, Chinese remaindering and
+  rational reconstruction (E. A. Arnold, *Modular algorithms for computing Gröbner bases*, J. Symbolic Comput.
+  35 (2003)); the trace of the first prime is replayed for the others, skipping pair handling, reducer search
+  and zero reductions (C. Traverso, *Gröbner trace algorithms*, ISSAC 1988). The result is accepted when a
+  further prime reproduces it (probabilistic, as Singular's `modStd` without its final test and msolve).
+- **Gaussian coefficients:** primes p ≡ 1 (mod 4) and both embeddings i → ±√−1.
+- Systems with parameters use the generic Buchberger engine over Q(i)(parameters) (`engine="f4"` runs F4 on the
+  block order generators ≫ parameters, which can be much larger).
+- " + FLINT + " for the arithmetic modulo p, the primes and the rational reconstruction.
+
+## Related functions
+
+[`solve`](solve.md) · [`quotient_ring`](quotient_ring.md) · [`factor`](factor.md) · [`solve_linear`](solve_linear.md)
+
+## Guides
+
+[Polynomials, rational functions, linear systems and code generation](guide-polynomials.md)

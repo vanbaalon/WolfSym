@@ -62,7 +62,7 @@ P = quotient_ring(z, [zi**2 - 2 for zi in z], order='degrevlex')
 P.backend, P.dimension
 ```
 ```text
-= ('msolve', 32)
+= ('buchberger', 32)
 ```
 
 ### Properties and relations

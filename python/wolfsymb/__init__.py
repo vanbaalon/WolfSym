@@ -33,6 +33,7 @@ from .algebra import (
     weyl_algebra,
 )
 from ._core import Context, Expr, FunctionHead
+from .solve import AlgebraicNumber, Solutions, solve
 from .api import (
     add,
     mul,
