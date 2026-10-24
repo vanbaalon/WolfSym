@@ -6,8 +6,11 @@
 #include <atomic>
 #include <chrono>
 #include <cstring>
+#include <deque>
 #include <exception>
+#include <cmath>
 #include <map>
+#include <random>
 #include <thread>
 #include <unordered_set>
 #include <vector>
@@ -205,7 +208,12 @@ struct CRow {
 };
 struct CStep {
     uint32_t ncols = 0;
-    std::vector<CRow> piv, red;
+    std::vector<CRow> piv;
+    std::vector<CRow> src;  // rows combined into the rows to reduce
+    // Rows to reduce: integer combinations (coefficient, src index) of source rows; single
+    // rows with coefficient 1, or the random combinations of Monte-Carlo elimination (small
+    // integers, valid modulo every prime).
+    std::vector<std::vector<std::pair<uint32_t, uint32_t>>> combos;
     std::vector<std::vector<uint32_t>> supports;  // new elements (smallest lead first): their columns
 };
 struct Trace {
@@ -230,6 +238,9 @@ public:
     F4Stats st;
 
     void set_threads(int n) { threads_ = std::max(1, n); }
+    // Monte-Carlo elimination (random combinations of blocks of S-pair rows; a combination
+    // vanishes by accident with probability about 1/p).
+    void set_monte_carlo(bool on) { mc_ = on; }
 
     void add(Poly f) {
         make_monic(f);
@@ -391,6 +402,7 @@ private:
     uint32_t p_;
     int64_t p2_;
     int threads_ = 1;
+    bool mc_ = false;
     Trace* rec_;
     size_t nstep_ = 0;
     std::vector<Pair> B_;
@@ -589,40 +601,109 @@ private:
         st.t_symbolic += t1 - t0;
         st.t_columns += t2 - t1;
 
-        // Phase 1 (parallel): each S-pair row reduced by the pivot rows; what is left lives
-        // in the non-pivot columns, renumbered compactly.
+        // The rows to reduce are combinations of S-pair rows: single rows (exact), or random
+        // combinations of blocks (Monte-Carlo: per block, combinations until one vanishes).
+        // Every thread reduces by the pivot rows and by the new rows found so far by all
+        // threads, installed per leading column by compare-and-swap (Monagan-Pearce); a
+        // thread that loses the race keeps reducing with the winner's row. The new rows are
+        // then in echelon form; back-substitution makes them reduced.
         const uint32_t ncols = (uint32_t)M.cols.size();
-        std::vector<uint32_t> npcol;  // compact index -> column
-        std::vector<uint32_t> npidx(ncols, 0);
-        for (uint32_t c = 0; c < ncols; ++c)
-            if (M.piv[c] < 0) {
-                npidx[c] = (uint32_t)npcol.size();
-                npcol.push_back(c);
-            }
         const size_t nred = M.reduce.size();
-        std::vector<DRow> R(nred);
-        auto reduce_range = [&](std::atomic<size_t>& next) {
-            std::vector<int64_t> acc(ncols, 0);
-            std::vector<uint32_t> oc, ov;
-            for (size_t q; (q = next.fetch_add(1)) < nred;) {
-                if ((q & 15) == 0) check_deadline();
-                const Row& row = M.rows[M.reduce[q]];
-                const Poly& g = G[row.g];
-                for (size_t k = 0; k < row.col.size(); ++k) acc[row.col[k]] = g.c[k];
-                oc.clear();
-                ov.clear();
-                sweep(M, acc, row.col[0], nullptr, oc, ov);
-                for (auto& c : oc) c = npidx[c];
-                R[q].col = oc;
-                R[q].val = ov;
+        using Combo = std::vector<std::pair<uint32_t, uint32_t>>;  // (coefficient, row of M)
+        const bool mc = mc_ && nred >= 64;
+        const size_t bl = mc ? std::min<size_t>(2048, std::max<size_t>(8, (size_t)std::ceil(std::sqrt((double)nred)))) : 1;
+        const size_t nblocks = (nred + bl - 1) / bl;
+        std::vector<std::atomic<DRow*>> gpiv(ncols);
+        for (auto& a : gpiv) a.store(nullptr, std::memory_order_relaxed);
+        struct Found {
+            DRow* row;
+            Combo combo;
+        };
+        int nt = 1;
+        {
+            size_t work = 0;
+            for (uint32_t r : M.reduce) work += M.rows[r].col.size();
+            nt = (threads_ > 1 && nblocks >= 2 && work >= 20000) ? threads_ : 1;
+        }
+        std::vector<std::deque<DRow>> store(nt);
+        std::vector<std::vector<Found>> found(nt);
+        // Reduces acc from `from` on by the pivot rows and the installed new rows.
+        auto reduce_acc = [&](std::vector<int64_t>& acc, uint32_t from, std::vector<uint32_t>& oc, std::vector<uint32_t>& ov) {
+            for (uint32_t c = from; c < ncols; ++c) {
+                int64_t v = acc[c];
+                if (!v) continue;
+                acc[c] = 0;
+                uint64_t r = (uint64_t)v % p_;
+                if (!r) continue;
+                const uint32_t *cl, *cf;
+                size_t len;
+                int32_t pr = M.piv[c];
+                if (pr >= 0) {
+                    const Row& row = M.rows[pr];
+                    cl = row.col.data();
+                    cf = G[row.g].c.data();
+                    len = row.col.size();
+                } else if (DRow* d = gpiv[c].load(std::memory_order_acquire)) {
+                    cl = d->col.data();
+                    cf = d->val.data();
+                    len = d->col.size();
+                } else {
+                    oc.push_back(c);
+                    ov.push_back((uint32_t)r);
+                    continue;
+                }
+                for (size_t k = 1; k < len; ++k) {
+                    int64_t x = acc[cl[k]] - (int64_t)(r * cf[k]);
+                    acc[cl[k]] = x + ((x >> 63) & p2_);
+                }
             }
         };
         std::atomic<size_t> next{0};
-        size_t work = 0;
-        for (uint32_t r : M.reduce) work += M.rows[r].col.size();
-        int nt = (threads_ > 1 && nred >= 64 && work >= 20000) ? threads_ : 1;
+        auto run_blocks = [&](int t) {
+            std::vector<int64_t> acc(ncols, 0);
+            std::vector<uint32_t> oc, ov;
+            for (size_t b; (b = next.fetch_add(1)) < nblocks;) {
+                if ((b & 7) == 0) check_deadline();
+                const size_t q0 = b * bl, q1 = std::min(nred, q0 + bl);
+                std::mt19937_64 rng(0x9e3779b97f4a7c15ull ^ ((uint64_t)nstep_ << 32) ^ b);
+                const size_t tries_max = mc ? q1 - q0 : 1;
+                for (size_t tries = 0; tries < tries_max; ++tries) {
+                    Combo cb;
+                    uint32_t from = ncols;
+                    for (size_t q = q0; q < q1; ++q) {
+                        uint32_t c = mc ? (uint32_t)(rng() % ((1u << 20) - 1)) + 1 : 1;  // < 2^20: sums stay below 2^62
+                        const Row& row = M.rows[M.reduce[q]];
+                        const uint32_t* cf = G[row.g].c.data();
+                        for (size_t k = 0; k < row.col.size(); ++k) acc[row.col[k]] += (int64_t)c * cf[k];
+                        from = std::min(from, row.col[0]);
+                        cb.push_back({c, M.reduce[q]});
+                    }
+                    bool zero = false;
+                    while (true) {
+                        oc.clear();
+                        ov.clear();
+                        reduce_acc(acc, from, oc, ov);
+                        if (oc.empty()) { zero = true; break; }
+                        store[t].push_back(DRow{oc, ov});
+                        DRow* dr = &store[t].back();
+                        uint32_t inv = inv_mod(dr->val[0], p_);
+                        for (auto& v : dr->val) v = (uint32_t)((uint64_t)v * inv % p_);
+                        DRow* expected = nullptr;
+                        if (gpiv[dr->col[0]].compare_exchange_strong(expected, dr, std::memory_order_acq_rel)) {
+                            found[t].push_back({dr, cb});
+                            break;
+                        }
+                        // Another thread installed a row at this column first: reduce further.
+                        for (size_t k = 0; k < dr->col.size(); ++k) acc[dr->col[k]] = dr->val[k];
+                        from = dr->col[0];
+                        store[t].pop_back();
+                    }
+                    if (zero) break;  // the rank is exhausted (Monte-Carlo: with probability 1 - 1/p)
+                }
+            }
+        };
         if (nt == 1) {
-            reduce_range(next);
+            run_blocks(0);
         } else {
             CancelToken token = cancel_token();
             std::vector<std::exception_ptr> err(nt);
@@ -631,7 +712,7 @@ private:
                 pool.emplace_back([&, t]() {
                     try {
                         WorkerScope scope(token);
-                        reduce_range(next);
+                        run_blocks(t);
                     } catch (...) {
                         err[t] = std::current_exception();
                     }
@@ -640,87 +721,32 @@ private:
             for (auto& e : err)
                 if (e) std::rethrow_exception(e);
         }
-
         double t3 = now();
         st.t_reduce += t3 - t2;
-        // Phase 2: echelon form of the leftovers (compact columns), then back-substitution.
-        // With threads, each chunk of rows is echelonized on its own first (most rows are
-        // dependent and vanish there), and the chunk results are merged sequentially.
+        // The new rows (echelon form, matrix columns), in compact non-pivot columns for the
+        // back-substitution.
+        std::vector<uint32_t> npcol;  // compact index -> column
+        std::vector<uint32_t> npidx(ncols, 0);
+        for (uint32_t c = 0; c < ncols; ++c)
+            if (M.piv[c] < 0) {
+                npidx[c] = (uint32_t)npcol.size();
+                npcol.push_back(c);
+            }
         const uint32_t nnp = (uint32_t)npcol.size();
         Matrix none;  // no pivot rows: only the new rows reduce
         none.piv.assign(nnp, -1);
-        // Echelonizes rows idx (in order) against `piv`, appending the new monic rows to out.
-        auto echelon = [&](std::vector<DRow>& rows, const std::vector<size_t>& idx, std::vector<DRow*>& piv,
-                           std::vector<DRow>& out, std::vector<size_t>& origin, std::vector<int64_t>& acc) {
-            std::vector<uint32_t> oc, ov;
-            for (size_t q : idx) {
-                DRow& in = rows[q];
-                if (in.col.empty()) continue;
-                for (size_t k = 0; k < in.col.size(); ++k) acc[in.col[k]] = in.val[k];
-                oc.clear();
-                ov.clear();
-                sweep(none, acc, in.col[0], &piv, oc, ov);
-                in = DRow{};
-                if (oc.empty()) continue;
-                DRow dr{oc, ov};
-                uint32_t inv = inv_mod(dr.val[0], p_);
-                for (auto& v : dr.val) v = (uint32_t)((uint64_t)v * inv % p_);
-                out.push_back(std::move(dr));
-                origin.push_back(q);
-                piv[out.back().col[0]] = &out.back();
-            }
-        };
-        std::vector<int64_t> acc(nnp, 0);
         std::vector<DRow> D;
-        D.reserve(nred);
-        std::vector<size_t> Dorigin;
-        std::vector<DRow*> dpiv(nnp, nullptr);
-        std::vector<uint32_t> oc, ov, survivors;
-        int nt2 = (threads_ > 1 && nred >= 256) ? threads_ : 1;
-        if (nt2 == 1) {
-            std::vector<size_t> all(nred);
-            for (size_t q = 0; q < nred; ++q) all[q] = q;
-            echelon(R, all, dpiv, D, Dorigin, acc);
-        } else {
-            std::vector<std::vector<DRow>> local(nt2);
-            std::vector<std::vector<size_t>> lorigin(nt2);
-            CancelToken token = cancel_token();
-            std::vector<std::exception_ptr> err(nt2);
-            std::vector<std::thread> pool;
-            for (int t = 0; t < nt2; ++t)
-                pool.emplace_back([&, t]() {
-                    try {
-                        WorkerScope scope(token);
-                        std::vector<size_t> idx;
-                        for (size_t q = (size_t)t; q < nred; q += (size_t)nt2) idx.push_back(q);
-                        std::vector<DRow*> piv(nnp, nullptr);
-                        std::vector<int64_t> a(nnp, 0);
-                        local[t].reserve(idx.size());
-                        echelon(R, idx, piv, local[t], lorigin[t], a);
-                    } catch (...) {
-                        err[t] = std::current_exception();
-                    }
-                });
-            for (auto& th : pool) th.join();
-            for (auto& e : err)
-                if (e) std::rethrow_exception(e);
-            // Merge: chunk results in order of their original rows.
-            std::vector<std::pair<size_t, DRow*>> cand;
-            for (int t = 0; t < nt2; ++t)
-                for (size_t k = 0; k < local[t].size(); ++k) cand.push_back({lorigin[t][k], &local[t][k]});
-            std::sort(cand.begin(), cand.end(), [](auto& a, auto& b) { return a.first < b.first; });
-            std::vector<DRow> merged(cand.size());
-            std::vector<size_t> idx(cand.size());
-            for (size_t k = 0; k < cand.size(); ++k) {
-                merged[k] = std::move(*cand[k].second);
-                idx[k] = k;
+        std::vector<Combo> survivors;  // the combinations that gave new elements
+        for (int t = 0; t < nt; ++t)
+            for (auto& f : found[t]) {
+                DRow d = std::move(*f.row);
+                for (auto& c : d.col) c = npidx[c];
+                D.push_back(std::move(d));
+                survivors.push_back(std::move(f.combo));
             }
-            std::vector<size_t> morigin;
-            echelon(merged, idx, dpiv, D, morigin, acc);
-            for (size_t k : morigin) Dorigin.push_back(cand[k].first);
-        }
+        std::vector<int64_t> acc(nnp, 0);
+        std::vector<uint32_t> oc, ov;
         st.zero_rows += (long)(nred - D.size());
-        for (size_t k : Dorigin) survivors.push_back(M.reduce[k]);
         std::vector<DRow*> order;
         for (auto& dr : D) order.push_back(&dr);
         std::sort(order.begin(), order.end(), [](DRow* a, DRow* b) { return a->col[0] > b->col[0]; });
@@ -749,8 +775,9 @@ private:
             CStep t;
             std::vector<char> need(M.rows.size(), 0), col_seen(ncols, 0);
             std::vector<uint32_t> stack;
-            for (uint32_t r : survivors)
-                for (uint32_t c : M.rows[r].col) stack.push_back(c);
+            for (const auto& cb : survivors)
+                for (auto& [c0, r] : cb)
+                    for (uint32_t c : M.rows[r].col) stack.push_back(c);
             while (!stack.empty()) {
                 uint32_t c = stack.back();
                 stack.pop_back();
@@ -774,7 +801,19 @@ private:
             };
             for (uint32_t r = 0; r < M.rows.size(); ++r)
                 if (need[r]) t.piv.push_back(crow(r));
-            for (uint32_t r : survivors) t.red.push_back(crow(r));
+            std::map<uint32_t, uint32_t> srcidx;
+            for (const auto& cb : survivors) {
+                std::vector<std::pair<uint32_t, uint32_t>> cc;
+                for (auto& [c0, r] : cb) {
+                    auto it = srcidx.find(r);
+                    if (it == srcidx.end()) {
+                        it = srcidx.emplace(r, (uint32_t)t.src.size()).first;
+                        t.src.push_back(crow(r));
+                    }
+                    cc.push_back({c0, it->second});
+                }
+                t.combos.push_back(std::move(cc));
+            }
             for (DRow* dr : order) {
                 std::vector<uint32_t> sup;
                 for (uint32_t c : dr->col) sup.push_back(renum[c]);
@@ -874,14 +913,21 @@ private:
         for (const CRow& r : st.piv) piv[r.cols[0]] = &r;
         std::vector<const Sp*> drow(n, nullptr);
         std::vector<Sp> D;
-        D.reserve(st.red.size());
+        D.reserve(st.combos.size());
         std::vector<int64_t> acc(n, 0);
         std::vector<uint32_t> oc, ov;
-        for (const CRow& r : st.red) {
-            load(acc, r, 0);
+        for (const auto& cb : st.combos) {
+            uint32_t from = n;
+            for (auto& [c0, si] : cb) {
+                const CRow& r = st.src[si];
+                const auto& cf = E_[r.g];
+                if (cf.size() != r.cols.size()) throw TraceMismatch();
+                for (size_t k = 0; k < r.cols.size(); ++k) acc[r.cols[k]] += (int64_t)c0 * cf[k];
+                from = std::min(from, r.cols[0]);
+            }
             oc.clear();
             ov.clear();
-            sweep(acc, r.cols[0], piv, drow, oc, ov);
+            sweep(acc, from, piv, drow, oc, ov);
             if (oc.empty()) throw TraceMismatch();  // the row survived in the learning run
             Sp d{oc, ov};
             uint64_t inv = n_invmod(d.val[0], p_);

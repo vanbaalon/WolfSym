@@ -44,9 +44,11 @@ uint32_t mod_coeff(const Num& c, uint32_t p, uint32_t s = 0) {
 int default_threads() { return (int)std::min(8u, std::max(1u, std::thread::hardware_concurrency())); }
 
 std::vector<ModPoly> run_mod(const std::vector<QPoly>& input, int nvars, OrderSpec order, uint32_t p, F4Stats* stats,
-                             Trace* record = nullptr, const Trace* replay = nullptr, int threads = 1, uint32_t sqrt_m1 = 0) {
+                             Trace* record = nullptr, const Trace* replay = nullptr, int threads = 1, uint32_t sqrt_m1 = 0,
+                             bool monte_carlo = false) {
     F4 f(nvars, order, p, record);
     f.set_threads(threads);
+    f.set_monte_carlo(monte_carlo);
     for (const QPoly& q : input) {
         std::vector<std::pair<Mon, uint32_t>> terms;
         for (const Term& t : q) {
@@ -361,9 +363,10 @@ void combine(Img& img, const Aligned& a, const Aligned& b, uint32_t p, uint32_t 
 
 }  // namespace
 
-std::vector<ModPoly> groebner_mod(const std::vector<QPoly>& input, int nvars, OrderSpec order, uint32_t p, F4Stats* stats) {
+std::vector<ModPoly> groebner_mod(const std::vector<QPoly>& input, int nvars, OrderSpec order, uint32_t p, F4Stats* stats,
+                                  bool monte_carlo) {
     if (p < 3 || p >= (1u << 31) || !n_is_prime(p)) throw UnsupportedDomainError("groebner: the modulus must be a prime below 2^31");
-    return run_mod(input, nvars, order, p, stats, nullptr, nullptr, default_threads());
+    return run_mod(input, nvars, order, p, stats, nullptr, nullptr, default_threads(), 0, monte_carlo);
 }
 
 std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderSpec order, const QOptions& opt) {
@@ -433,7 +436,7 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
             return true;
         } catch (const TraceMismatch&) {
             ++fallbacks;
-            return layout.align(run_mod(in, nvars, order, p, nullptr, nullptr, nullptr, inner_threads, s), out);
+            return layout.align(run_mod(in, nvars, order, p, nullptr, nullptr, nullptr, inner_threads, s, true), out);
         }
     };
     auto image = [&](uint32_t p, Img& img, int inner_threads) {
@@ -467,8 +470,12 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
         lift_re = Lift();
         lift_im = Lift();
         good = bad = 0;
-        std::vector<ModPoly> g0 = run_mod(in, nvars, order, p, nullptr, &trace, nullptr, threads, sqrt_m1(p));
+        // Exact elimination: Monte-Carlo combinations would make every replayed row a dense
+        // combination of many rows (replays dominate; the learning run gains little).
+        std::vector<ModPoly> g0 = run_mod(in, nvars, order, p, nullptr, &trace, nullptr, threads, sqrt_m1(p), false);
+        double tla = now();
         layout = Layout(g0);
+        st.t_layout += now() - tla;
         std::vector<Img> first(1);
         first[0].p = p;
         Aligned a;
@@ -499,19 +506,24 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
             bool have = lift_re.reconstruct(re, threads) && (!gaussian || lift_im.reconstruct(im, threads));
             st.t_reconstruct += now() - t0;
             if (have) {
+                double tc = now();
                 std::vector<QPoly> candidate(re.size());
                 for (size_t k = 0; k < re.size(); ++k)
                     for (size_t j = 0; j < re[k].size(); ++j) {
                         Num c = gaussian ? Num(re[k][j].re(), im[k][j].re()) : re[k][j];
                         if (!c.is_zero()) candidate[k].push_back({layout.exps[k][j], c});
                     }
+                st.t_check += now() - tc;
                 uint32_t pv = take_prime(), sv = sqrt_m1(pv);
                 double t1 = now();
-                std::vector<ModPoly> gv = run_mod(in, nvars, order, pv, nullptr, nullptr, nullptr, threads, sv);
+                std::vector<ModPoly> gv = run_mod(in, nvars, order, pv, nullptr, nullptr, nullptr, threads, sv, true);
                 st.t_verify += now() - t1;
                 ++st.primes;
                 ++st.full_runs;
-                if (same_mod(candidate, gv, pv, sv)) return candidate;
+                double tc2 = now();
+                bool same = same_mod(candidate, gv, pv, sv);
+                st.t_check += now() - tc2;
+                if (same) return candidate;
                 Aligned dummy;
                 if (!layout.align(gv, dummy) && good < 3 * (bad + 1)) {
                     // The independent run has another structure: the learning prime may have

@@ -1,6 +1,7 @@
 #include "groebner/api.hpp"
 #include "groebner/rur.hpp"
 
+#include <chrono>
 #include <optional>
 
 #include <flint/fmpq_poly.h>
@@ -66,7 +67,7 @@ std::vector<Expr> to_exprs(Context* ctx, const std::vector<Expr>& gens, const st
 }  // namespace
 
 std::vector<Expr> groebner_basis(const std::vector<Expr>& polys, const std::vector<Expr>& gens, MonomialOrder order,
-                                 unsigned long modulus, gb::F4Stats* stats, gb::QStats* qstats) {
+                                 unsigned long modulus, gb::F4Stats* stats, gb::QStats* qstats, bool monte_carlo) {
     if (gens.empty()) throw UnsupportedDomainError("groebner_basis: no generators");
     for (const Expr& g : gens)
         if (g.kind() != Kind::Symbol) throw UnsupportedDomainError("groebner_basis: generators must be symbols");
@@ -74,7 +75,7 @@ std::vector<Expr> groebner_basis(const std::vector<Expr>& polys, const std::vect
     auto in = rational_input(polys, gens);
     if (modulus) {
         if (!in) throw UnsupportedDomainError("groebner_basis: modulus needs rational coefficients in the generators");
-        auto G = gb::groebner_mod(*in, (int)gens.size(), to_gb(order), (uint32_t)modulus, stats);
+        auto G = gb::groebner_mod(*in, (int)gens.size(), to_gb(order), (uint32_t)modulus, stats, monte_carlo);
         return to_exprs(ctx, gens, G, [](fmpq_t q, const gb::ModTerm& t) { fmpq_set_ui(q, t.coeff, 1); });
     }
     if (!in || groebner_engine() == "buchberger") return QuotientRing(gens, polys, order).basis();
@@ -84,7 +85,12 @@ std::vector<Expr> groebner_basis(const std::vector<Expr>& polys, const std::vect
     bool gaussian = false;
     for (auto& f : G)
         for (auto& t : f) gaussian = gaussian || !t.coeff.is_real();
-    if (!gaussian) return to_exprs(ctx, gens, G, [](fmpq_t q, const gb::Term& t) { fmpq_set(q, t.coeff.re()); });
+    if (!gaussian) {
+        auto t0 = std::chrono::steady_clock::now();
+        auto out = to_exprs(ctx, gens, G, [](fmpq_t q, const gb::Term& t) { fmpq_set(q, t.coeff.re()); });
+        if (qstats) qstats->t_output = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        return out;
+    }
     std::vector<Expr> out;  // Q(i) coefficients: term by term
     for (auto& f : G) {
         std::vector<Expr> terms;

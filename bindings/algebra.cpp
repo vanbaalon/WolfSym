@@ -182,14 +182,18 @@ void bind_algebra(nb::module_& m) {
         d["t_lift"] = st.t_lift;
         d["t_reconstruct"] = st.t_reconstruct;
         d["t_verify"] = st.t_verify;
+        d["t_layout"] = st.t_layout;
+        d["t_check"] = st.t_check;
+        d["t_output"] = st.t_output;
         return d;
     });
-    m.def("f4_stats", [](std::vector<Expr> polys, std::vector<Expr> gens, const std::string& order, unsigned long modulus) {
+    m.def("f4_stats", [](std::vector<Expr> polys, std::vector<Expr> gens, const std::string& order, unsigned long modulus,
+                         bool monte_carlo) {
         gb::F4Stats st;
         {
             nb::gil_scoped_release release;
             InterruptScope interruptible;
-            groebner_basis(polys, gens, monomial_order_from_name(order), modulus, &st);
+            groebner_basis(polys, gens, monomial_order_from_name(order), modulus, &st, nullptr, monte_carlo);
         }
         nb::dict d;
         d["steps"] = st.steps;
@@ -204,7 +208,7 @@ void bind_algebra(nb::module_& m) {
         d["t_update"] = st.t_update;
         d["t_final"] = st.t_final;
         return d;
-    });
+    }, nb::arg("polys"), nb::arg("gens"), nb::arg("order"), nb::arg("modulus"), nb::arg("monte_carlo") = false);
     m.def("groebner_engine", &groebner_engine);
     nb::class_<QuotientRing>(m, "QuotientRing")
         .def("__init__",
