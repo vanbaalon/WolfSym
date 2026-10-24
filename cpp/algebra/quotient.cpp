@@ -358,16 +358,27 @@ std::optional<std::vector<MP>> groebner_f4(Work& w, const std::vector<MP>& input
         for (auto& f : in)
             for (auto& t : f) real = real && t.coeff.is_real();
         if (!real) return std::nullopt;
-        std::vector<Expr> gens(s.gens().begin(), s.gens().begin() + ng), params(s.gens().begin() + ng, s.gens().begin() + nx);
-        std::optional<std::vector<Expr>> P;
+        std::optional<std::vector<gb::QPoly>> P;
         try {
-            P = gb::groebner_parameters(in, ng, nx - ng, gb::OrderSpec(o), gens, params);
+            P = gb::groebner_parameters(in, ng, nx - ng, gb::OrderSpec(o));
         } catch (const ExpansionBudgetExceeded&) {
             return std::nullopt;
         }
         if (!P) return std::nullopt;
+        // The numerators: polynomials in the generators and the parameters.
         std::vector<MP> B;
-        for (const Expr& e : *P) B.push_back(w.rf(e).n);  // the numerator: polynomial in generators and parameters
+        std::vector<ulong> eu(nv, 0);
+        for (const gb::QPoly& f : *P) {
+            MP m(s.ctx());
+            for (const gb::Term& t : f) {
+                for (int i = 0; i < nx; ++i) eu[i] = t.exp[i];
+                fmpq_mpoly_push_term_fmpq_ui(m.get(), t.coeff.re(), eu.data(), s.ctx());
+            }
+            fmpq_mpoly_sort_terms(m.get(), s.ctx());
+            fmpq_mpoly_combine_like_terms(m.get(), s.ctx());
+            B.push_back(std::move(m));
+        }
+        std::fill(eu.begin(), eu.end(), 0);
         return B;
     }
     if (one_param) {

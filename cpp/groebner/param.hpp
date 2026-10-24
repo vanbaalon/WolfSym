@@ -12,7 +12,6 @@
 #include <optional>
 #include <vector>
 
-#include "expr/expr.hpp"
 #include "groebner/f4.hpp"
 
 namespace wolfsymb::gb {
@@ -35,10 +34,11 @@ std::optional<std::vector<PPoly>> groebner_one_parameter(const std::vector<QPoly
 
 // Several parameters t_0..t_{k-1} (input exponents: nvars generators, then k parameters), by
 // recursion: reconstruction in t_0 with the others fixed, then each coefficient of the
-// numerator and of the monic denominator as a rational function of t_1, and so on. The
-// elements come back as expressions in gens and params (monic in the generators, rational
-// coefficients in the parameters). nullopt when the method gives up.
-std::optional<std::vector<Expr>> groebner_parameters(const std::vector<QPoly>& input, int nvars, int nparams, OrderSpec order,
-                                                     const std::vector<Expr>& gens, const std::vector<Expr>& params);
+// numerator and of the monic denominator as a rational function of t_1, and so on. Each
+// prime's result is turned into numerators over a common denominator modulo p, and those
+// are lifted: the elements come back as polynomials in generators and parameters (exponents
+// nvars + k), the numerators of the monic reduced basis over the monic lcm of its
+// denominators. nullopt when the method gives up.
+std::optional<std::vector<QPoly>> groebner_parameters(const std::vector<QPoly>& input, int nvars, int nparams, OrderSpec order);
 
 }  // namespace wolfsymb::gb

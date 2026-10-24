@@ -216,3 +216,14 @@ def test_mathematica_reader_extensions():
         from_mathematica("Expand[(x + 1)^2]")
     with pytest.raises(UnsupportedInterchangeError):
         from_mathematica("1/x + Infinity")
+
+
+def test_printing_large_sums_does_not_recurse_per_term():
+    # Sums print as one n-ary node: a nested chain overflowed the stack beyond a few
+    # thousand terms (printing a Groebner basis with parameters crashed).
+    import wolfsymb as ws
+    x, y = ws.symbols("x y")
+    e = ws.expand((1 + x - y) ** 250)
+    s = str(e)
+    assert s.count(" - ") + s.count(" + ") == 31625 and ws.parse(s) == e
+    assert "\\left" not in ws.latex(x - y) and ws.latex(x - 2 * y) == "x - 2 y"

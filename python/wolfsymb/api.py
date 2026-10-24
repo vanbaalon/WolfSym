@@ -561,7 +561,8 @@ Expr.__reduce__ = _expr_reduce
 
 
 def set_threads(n: int) -> None:
-    """Worker threads for parallel kernels (default: min(hardware threads, 4)).
+    """Worker threads for parallel kernels: FLINT's, the Groebner engine and the shared pool
+    (default: min(hardware threads, 8)).
 
     Results are byte-identical for every thread count; only speed changes.
     """

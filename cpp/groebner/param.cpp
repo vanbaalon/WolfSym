@@ -6,6 +6,7 @@
 
 #include <flint/fmpq.h>
 #include <flint/fmpz.h>
+#include <flint/nmod_mpoly.h>
 #include <flint/nmod_poly.h>
 
 #include "expr/ops.hpp"
@@ -456,21 +457,68 @@ void flatten(const Nest& n, std::vector<uint32_t>& out) {
 }
 
 // Replaces every leaf of the trees subs[0..] (the same shape, one per value xs[i] of the
-// parameter) by its rational function of that parameter; N points reconstruct, 2 check.
-bool combine(const std::vector<const Nest*>& subs, const std::vector<ulong>& xs, size_t N, ulong p, Nest& out) {
+// parameter) by its rational function of that parameter; the N points of `pts` reconstruct,
+// the rest check. Leaves of one tree usually share their denominator: the last one found
+// (`last`, with its values at the points in `lastv`) is tried first, as a polynomial
+// interpolation of y * den.
+struct LastDen {
+    nmod_poly_t d;
+    std::vector<ulong> v;  // d at every point (reconstruction and check points)
+    bool have = false;
+    explicit LastDen(ulong p) { nmod_poly_init(d, p); }
+    ~LastDen() { nmod_poly_clear(d); }
+};
+
+bool combine(const std::vector<const Nest*>& subs, const std::vector<ulong>& xs, const InterpPoints& pts, ulong p, Nest& out,
+             LastDen& last) {
     const Nest& s0 = *subs[0];
+    const size_t N = (size_t)pts.size();
     if (s0.leaf) {
-        std::vector<ulong> X(xs.begin(), xs.begin() + N), Y(N);
-        for (size_t q = 0; q < N; ++q) Y[q] = subs[q]->v;
         nmod_poly_t num, den;
         nmod_poly_init(num, p);
         nmod_poly_init(den, p);
-        bool ok = rational_reconstruct(num, den, X, Y, p);
-        for (size_t z = N; ok && z < N + 2; ++z) {
-            ulong dv = nmod_poly_evaluate_nmod(den, xs[z]);
-            if (dv == 0) { ok = false; break; }
-            ulong v = n_mulmod2_preinv(nmod_poly_evaluate_nmod(num, xs[z]), n_invmod(dv, p), p, n_preinvert_limb(p));
-            if (v != subs[z]->v) ok = false;
+        ulong pinv = n_preinvert_limb(p);
+        bool ok = false;
+        if (last.have) {
+            std::vector<ulong> Y(N);
+            for (size_t q = 0; q < N; ++q) Y[q] = n_mulmod2_preinv(subs[q]->v, last.v[q], p, pinv);
+            pts.interpolate(num, Y.data());
+            ok = true;
+            for (size_t z = N; ok && z < xs.size(); ++z)
+                ok = nmod_poly_evaluate_nmod(num, xs[z]) == n_mulmod2_preinv(subs[z]->v, last.v[z], p, pinv);
+            if (ok) {
+                nmod_poly_set(den, last.d);
+                if (nmod_poly_degree(den) > 0) {
+                    nmod_poly_t g;
+                    nmod_poly_init(g, p);
+                    nmod_poly_gcd(g, num, den);
+                    if (nmod_poly_degree(g) > 0) {
+                        nmod_poly_div(num, num, g);
+                        nmod_poly_div(den, den, g);
+                        ulong inv = n_invmod(nmod_poly_lead(den)[0], p);
+                        nmod_poly_scalar_mul_nmod(num, num, inv);
+                        nmod_poly_scalar_mul_nmod(den, den, inv);
+                    }
+                    nmod_poly_clear(g);
+                }
+            }
+        }
+        if (!ok) {
+            std::vector<ulong> Y(N);
+            for (size_t q = 0; q < N; ++q) Y[q] = subs[q]->v;
+            ok = rational_reconstruct(num, den, pts, Y.data());
+            for (size_t z = N; ok && z < xs.size(); ++z) {
+                ulong dv = nmod_poly_evaluate_nmod(den, xs[z]);
+                if (dv == 0) { ok = false; break; }
+                ulong v = n_mulmod2_preinv(nmod_poly_evaluate_nmod(num, xs[z]), n_invmod(dv, p), p, pinv);
+                if (v != subs[z]->v) ok = false;
+            }
+            if (ok && (!last.have || !nmod_poly_equal(den, last.d))) {
+                nmod_poly_set(last.d, den);
+                last.v.resize(xs.size());
+                for (size_t q = 0; q < xs.size(); ++q) last.v[q] = nmod_poly_evaluate_nmod(den, xs[q]);
+                last.have = true;
+            }
         }
         if (ok) {
             out.leaf = false;
@@ -489,19 +537,31 @@ bool combine(const std::vector<const Nest*>& subs, const std::vector<ulong>& xs,
     std::vector<const Nest*> ch(subs.size());
     for (size_t i = 0; i < s0.num.size(); ++i) {
         for (size_t q = 0; q < subs.size(); ++q) ch[q] = &subs[q]->num[i];
-        if (!combine(ch, xs, N, p, out.num[i])) return false;
+        if (!combine(ch, xs, pts, p, out.num[i], last)) return false;
     }
     for (size_t i = 0; i < s0.den.size(); ++i) {
         for (size_t q = 0; q < subs.size(); ++q) ch[q] = &subs[q]->den[i];
-        if (!combine(ch, xs, N, p, out.den[i])) return false;
+        if (!combine(ch, xs, pts, p, out.den[i], last)) return false;
     }
     return true;
 }
 
+// Points needed per level: at level m (parameter t_{m-1}) the most unknowns of a
+// reconstruction, deg num + deg den + 1, over the nodes of that depth.
+void level_needs(const Nest& n, int m, std::vector<size_t>& need) {
+    if (n.leaf || m == 0) return;
+    size_t u = n.num.size() + (n.den.empty() ? 0 : n.den.size() - 1);  // (dn + 1) + dd
+    need[m] = std::max(need[m], u);
+    for (auto& c : n.num) level_needs(c, m - 1, need);
+    for (auto& c : n.den) level_needs(c, m - 1, need);
+}
+
 // The basis modulo p as nested rational functions of t_0..t_{m-1}, the other parameters fixed
-// in `point`.
+// in `point`. hint[m]: points known to suffice at this level (exact after the first prime: one
+// check point then; else doubling from 8 with two). The values of t_{m-1} are evaluated on up
+// to `threads` threads.
 std::optional<Values> rec(const Learned& L, const std::vector<MParamPoly>& in, uint32_t p, int m, std::vector<uint32_t>& point,
-                          std::mt19937_64& rng, size_t max_points, std::vector<size_t>& hint) {
+                          std::mt19937_64& rng, size_t max_points, std::vector<size_t>& hint, bool exact, int threads) {
     if (m == 0) {
         try {
             Aligned a = replay_at_k(L, in, p, point);
@@ -517,33 +577,73 @@ std::optional<Values> rec(const Learned& L, const std::vector<MParamPoly>& in, u
     std::vector<Values> subs;
     std::vector<size_t> sh;
     size_t failures = 0;
-    // The point count that worked at this level before (other values of the outer parameters
-    // need about as many), else 8, doubled on failure.
-    for (size_t N = hint[m] ? hint[m] : 8; N <= max_points; N = N * 2) {
-        while (xs.size() < N + 2) {
+    size_t checks = exact && hint[m] ? 1 : 2;
+    for (size_t N = hint[m] ? hint[m] : 8; N <= max_points; N = std::max<size_t>(N * 2, 8), checks = 2) {
+        while (xs.size() < N + checks) {
             check_deadline();
             if (failures > 3 * N + 20) return std::nullopt;
-            uint32_t b = (uint32_t)(rng() % (p - 1)) + 1;
-            if (std::find(xs.begin(), xs.end(), (ulong)b) != xs.end()) continue;
-            point[m - 1] = b;
-            auto sub = rec(L, in, p, m - 1, point, rng, max_points, hint);
-            if (!sub) { ++failures; continue; }
-            auto s2 = shape(*sub);
-            if (subs.empty()) sh = s2;
-            else if (s2 != sh) { ++failures; continue; }  // a special value of the parameter
-            subs.push_back(std::move(*sub));
-            xs.push_back(b);
-        }
-        Values out(subs[0].size());
-        bool ok = true;
-        std::vector<const Nest*> ptrs(N + 2);
-        for (size_t kk = 0; kk < out.size() && ok; ++kk) {
-            out[kk].resize(subs[0][kk].size());
-            for (size_t j = 0; j < out[kk].size() && ok; ++j) {
-                for (size_t q = 0; q < N + 2; ++q) ptrs[q] = &subs[q][kk][j];
-                ok = combine(ptrs, xs, N, p, out[kk][j]);
+            // A batch of fresh values of t_{m-1}, evaluated in parallel.
+            size_t want = N + checks - xs.size();
+            std::vector<uint32_t> bs;
+            while (bs.size() < want) {
+                uint32_t b = (uint32_t)(rng() % (p - 1)) + 1;
+                if (std::find(xs.begin(), xs.end(), (ulong)b) == xs.end() && std::find(bs.begin(), bs.end(), b) == bs.end())
+                    bs.push_back(b);
+            }
+            std::vector<std::optional<Values>> got(bs.size());
+            std::vector<std::vector<size_t>> hints(bs.size(), hint);
+            auto one = [&](size_t q) {
+                std::vector<uint32_t> pt = point;
+                pt[m - 1] = bs[q];
+                std::mt19937_64 r2(rng() ^ ((uint64_t)bs[q] << 20));
+                got[q] = rec(L, in, p, m - 1, pt, r2, max_points, hints[q], exact, 1);
+            };
+            if (threads > 1 && bs.size() > 1) {
+                std::vector<uint64_t> seeds(bs.size());
+                for (auto& sd : seeds) sd = rng();
+                std::atomic<size_t> next{0};
+                parallel_for(std::min<int>(threads, (int)bs.size()), [&](int) {
+                    for (size_t q; (q = next.fetch_add(1)) < bs.size();) {
+                        std::vector<uint32_t> pt = point;
+                        pt[m - 1] = bs[q];
+                        std::mt19937_64 r2(seeds[q]);
+                        got[q] = rec(L, in, p, m - 1, pt, r2, max_points, hints[q], exact, 1);
+                    }
+                });
+            } else {
+                for (size_t q = 0; q < bs.size(); ++q) one(q);
+            }
+            for (size_t q = 0; q < bs.size(); ++q) {
+                if (!got[q]) { ++failures; continue; }
+                auto s2 = shape(*got[q]);
+                if (subs.empty()) sh = s2;
+                else if (s2 != sh) { ++failures; continue; }  // a special value of the parameter
+                subs.push_back(std::move(*got[q]));
+                xs.push_back(bs[q]);
+                for (int l = 0; l < m; ++l) hint[l] = std::max(hint[l], hints[q][l]);
             }
         }
+        // Every (element, term) reconstructs independently: in parallel on the first prime.
+        Values out(subs[0].size());
+        std::vector<std::pair<size_t, size_t>> tasks;
+        for (size_t kk = 0; kk < out.size(); ++kk) {
+            out[kk].resize(subs[0][kk].size());
+            for (size_t j = 0; j < out[kk].size(); ++j) tasks.push_back({kk, j});
+        }
+        std::atomic<bool> all_ok{true};
+        std::atomic<size_t> next{0};
+        InterpPoints pts(xs.data(), (slong)N, p);
+        auto work = [&](int) {
+            std::vector<const Nest*> ptrs(xs.size());
+            LastDen last(p);
+            for (size_t t; all_ok.load(std::memory_order_relaxed) && (t = next.fetch_add(1)) < tasks.size();) {
+                auto [kk, j] = tasks[t];
+                for (size_t q = 0; q < xs.size(); ++q) ptrs[q] = &subs[q][kk][j];
+                if (!combine(ptrs, xs, pts, p, out[kk][j], last)) all_ok = false;
+            }
+        };
+        parallel_for(threads > 1 ? std::min<int>(threads, (int)tasks.size()) : 1, work);
+        bool ok = all_ok;
         if (ok) {
             hint[m] = N;
             return out;
@@ -552,50 +652,122 @@ std::optional<Values> rec(const Learned& L, const std::vector<MParamPoly>& in, u
     return std::nullopt;
 }
 
-// Value of a nested function at the point (depth j: parameter t_j) modulo p; false if a
-// denominator vanishes.
-bool eval_nest(const Nest& n, size_t depth, const std::vector<std::vector<Num>>* unused, const std::vector<uint32_t>& a, uint32_t p,
-               uint64_t& out) {
-    (void)unused;
-    if (n.leaf) { out = n.v; return true; }
-    uint64_t nv = 0, dv = 0, pw = 1;
-    for (auto& c : n.num) {
-        uint64_t cv;
-        if (!eval_nest(c, depth + 1, nullptr, a, p, cv)) return false;
-        nv = (nv + cv * pw) % p;
-        pw = pw * a[depth] % p;
+// ---------------------------------------------------------------- numerators modulo p
+
+// nmod_mpoly in the parameters t_0..t_{k-1} (lex), with RAII.
+struct NM {
+    nmod_mpoly_t p;
+    const nmod_mpoly_ctx_struct* ctx;
+    explicit NM(const nmod_mpoly_ctx_t c) : ctx(c) { nmod_mpoly_init(p, c); }
+    NM(const NM& o) : ctx(o.ctx) { nmod_mpoly_init(p, ctx); nmod_mpoly_set(p, o.p, ctx); }
+    NM& operator=(const NM& o) { nmod_mpoly_set(p, o.p, ctx); return *this; }
+    ~NM() { nmod_mpoly_clear(p, ctx); }
+};
+
+// A nested function as a reduced fraction num/den of polynomials in t_depth..t_{k-1}.
+void nest_frac(const Nest& n, int depth, const nmod_mpoly_ctx_t ctx, NM& num, NM& den) {
+    if (n.leaf) {
+        nmod_mpoly_set_ui(num.p, n.v, ctx);
+        nmod_mpoly_one(den.p, ctx);
+        return;
     }
-    pw = 1;
-    for (auto& c : n.den) {
-        uint64_t cv;
-        if (!eval_nest(c, depth + 1, nullptr, a, p, cv)) return false;
-        dv = (dv + cv * pw) % p;
-        pw = pw * a[depth] % p;
+    std::vector<NM> a, b;  // children: num coefficients first, then den coefficients
+    for (const auto* list : {&n.num, &n.den})
+        for (const Nest& c : *list) {
+            a.emplace_back(ctx);
+            b.emplace_back(ctx);
+            nest_frac(c, depth + 1, ctx, a.back(), b.back());
+        }
+    NM C(ctx), g(ctx), q(ctx), t(ctx), x(ctx);
+    nmod_mpoly_one(C.p, ctx);
+    for (NM& d : b) {
+        if (nmod_mpoly_is_one(d.p, ctx) || nmod_mpoly_divides(q.p, C.p, d.p, ctx)) continue;
+        nmod_mpoly_gcd(g.p, C.p, d.p, ctx);
+        nmod_mpoly_divides(q.p, d.p, g.p, ctx);
+        nmod_mpoly_mul(C.p, C.p, q.p, ctx);
     }
-    if (dv == 0) return false;
-    out = nv * n_invmod(dv, p) % p;
-    return true;
+    nmod_mpoly_gen(x.p, depth, ctx);
+    nmod_mpoly_zero(num.p, ctx);
+    nmod_mpoly_zero(den.p, ctx);
+    // num/den are coprime over F_p(t_{depth+1}, ...)[t_depth]: a common factor lies in the
+    // deeper parameters and divides C, so g = gcd(C, every coefficient piece).
+    bool cleared = !nmod_mpoly_is_one(C.p, ctx);
+    nmod_mpoly_set(g.p, C.p, ctx);
+    size_t nn = n.num.size();
+    for (size_t i = 0; i < a.size(); ++i) {
+        NM& acc = i < nn ? num : den;
+        size_t deg = i < nn ? i : i - nn;
+        if (cleared) {
+            nmod_mpoly_divides(q.p, C.p, b[i].p, ctx);
+            nmod_mpoly_mul(t.p, a[i].p, q.p, ctx);
+        } else {
+            nmod_mpoly_set(t.p, a[i].p, ctx);
+        }
+        if (cleared && !nmod_mpoly_is_one(g.p, ctx) && !nmod_mpoly_is_zero(t.p, ctx)) nmod_mpoly_gcd(g.p, g.p, t.p, ctx);
+        if (deg) {
+            nmod_mpoly_pow_ui(q.p, x.p, deg, ctx);
+            nmod_mpoly_mul(t.p, t.p, q.p, ctx);
+        }
+        nmod_mpoly_add(acc.p, acc.p, t.p, ctx);
+    }
+    if (cleared && !nmod_mpoly_is_one(g.p, ctx) && !nmod_mpoly_is_zero(g.p, ctx)) {
+        nmod_mpoly_divides(num.p, num.p, g.p, ctx);
+        nmod_mpoly_divides(den.p, den.p, g.p, ctx);
+    }
 }
 
-// Leaves (DFS order) replaced by reconstructed rationals: the expression at depth j.
-Expr nest_expr(const Nest& n, size_t depth, const std::vector<Num>& leaves, size_t& pos, const std::vector<Expr>& params,
-               Context* ctx) {
-    if (n.leaf) return number(ctx, leaves[pos++]);
-    std::vector<Expr> num, den;
-    for (size_t d = 0; d < n.num.size(); ++d) num.push_back(mul(nest_expr(n.num[d], depth + 1, leaves, pos, params, ctx), pow_si(params[depth], (long)d)));
-    for (size_t d = 0; d < n.den.size(); ++d) den.push_back(mul(nest_expr(n.den[d], depth + 1, leaves, pos, params, ctx), pow_si(params[depth], (long)d)));
-    if (num.empty()) return ctx->zero();
-    return mul(add(ctx, num), pow(add(ctx, den), ctx->minus_one()));
+// Per element, the numerators P_j of its terms over the common monic denominator L (the lcm
+// of the term denominators), then L itself: per row, (parameter exponents, coefficient).
+using PolyRows = std::vector<std::vector<std::pair<std::vector<uint32_t>, uint32_t>>>;
+PolyRows numerators(const Values& v, int k, uint32_t p) {
+    nmod_mpoly_ctx_t ctx;
+    nmod_mpoly_ctx_init(ctx, k, ORD_LEX, p);
+    PolyRows rows;
+    std::vector<ulong> e(k);
+    auto dump = [&](const NM& f) {
+        std::vector<std::pair<std::vector<uint32_t>, uint32_t>> r;
+        for (slong t = 0; t < nmod_mpoly_length(f.p, ctx); ++t) {
+            nmod_mpoly_get_term_exp_ui(e.data(), f.p, t, ctx);
+            r.push_back({std::vector<uint32_t>(e.begin(), e.end()), (uint32_t)nmod_mpoly_get_term_coeff_ui(f.p, t, ctx)});
+        }
+        std::sort(r.begin(), r.end());
+        return r;
+    };
+    {
+        for (const auto& el : v) {
+            std::vector<NM> N, D;
+            for (const Nest& nd : el) {
+                N.emplace_back(ctx);
+                D.emplace_back(ctx);
+                nest_frac(nd, 0, ctx, N.back(), D.back());
+            }
+            NM Lc(ctx), g(ctx), q(ctx);
+            nmod_mpoly_one(Lc.p, ctx);
+            for (NM& d : D) {
+                if (nmod_mpoly_divides(q.p, Lc.p, d.p, ctx)) continue;
+                nmod_mpoly_gcd(g.p, Lc.p, d.p, ctx);
+                nmod_mpoly_divides(q.p, d.p, g.p, ctx);
+                nmod_mpoly_mul(Lc.p, Lc.p, q.p, ctx);
+            }
+            nmod_mpoly_make_monic(Lc.p, Lc.p, ctx);
+            for (size_t j = 0; j < N.size(); ++j) {
+                nmod_mpoly_divides(q.p, Lc.p, D[j].p, ctx);
+                nmod_mpoly_mul(q.p, q.p, N[j].p, ctx);
+                rows.push_back(dump(q));
+            }
+            rows.push_back(dump(Lc));
+        }
+    }
+    nmod_mpoly_ctx_clear(ctx);
+    return rows;
 }
 
 }  // namespace
 
-std::optional<std::vector<Expr>> groebner_parameters(const std::vector<QPoly>& input, int n, int k, OrderSpec order,
-                                                     const std::vector<Expr>& gens, const std::vector<Expr>& params) {
-    if (k < 1 || (int)params.size() != k || (int)gens.size() != n) throw UnsupportedDomainError("groebner_parameters: bad arguments");
-    Context* ctx = gens[0].ctx();
+std::optional<std::vector<QPoly>> groebner_parameters(const std::vector<QPoly>& input, int n, int k, OrderSpec order) {
+    if (k < 1) throw UnsupportedDomainError("groebner_parameters: bad arguments");
     std::vector<MParamPoly> in = prepare_k(input, n, k);
-    if (in.empty()) return std::vector<Expr>{};
+    if (in.empty()) return std::vector<QPoly>{};
     const int threads = pool_width();
     std::mt19937_64 rng(0x7a11ed + (uint64_t)k);
     ulong next = (1ul << 31) - 1;
@@ -630,66 +802,72 @@ std::optional<std::vector<Expr>> groebner_parameters(const std::vector<QPoly>& i
     }
     const size_t max_points = k == 1 ? 1024 : k == 2 ? 512 : 64;
     Lift lift;
-    std::vector<size_t> layout;
-    Values shape_proto;  // a per-prime result with the accepted shape (for rebuilding expressions)
+    std::vector<size_t> layout;              // Nest shape of the accepted primes
+    std::vector<size_t> needs;               // points per level, from the first accepted prime
+    std::vector<std::vector<std::vector<uint32_t>>> support;  // per row: parameter exponents
     long good = 0, bad = 0, used = 0;
     bool witnesses_ok = false;
+    // Rows: per element, one per term (its numerator P_j) and the denominator L last.
+    auto value_at = [&](const std::vector<Num>& row, size_t r, const std::vector<uint32_t>& a, uint32_t p, bool& ok) {
+        ulong pinv = n_preinvert_limb(p);
+        uint64_t v = 0;
+        for (size_t q = 0; q < row.size(); ++q) {
+            const Num& c = row[q];
+            if (c.is_zero()) continue;
+            ulong d = fmpz_fdiv_ui(fmpq_denref(c.re()), p);
+            if (d == 0) { ok = false; return (uint64_t)0; }
+            uint64_t t = n_mulmod2_preinv(fmpz_fdiv_ui(fmpq_numref(c.re()), p), n_invmod(d, p), p, pinv);
+            for (int j2 = 0; j2 < k; ++j2)
+                if (support[r][q][j2]) t = n_mulmod2_preinv(t, n_powmod2_ui_preinv(a[j2], support[r][q][j2], p, pinv), p, pinv);
+            v = (v + t) % p;
+        }
+        return v;
+    };
     for (int round = 0; round < 10000; ++round) {
         check_deadline();
         if (witnesses_ok) {
             std::vector<std::vector<Num>> cand;
             if (lift.reconstruct(cand, threads)) {
-                // Leaves per position; check at a fresh prime and point by an independent run.
+                // Check at a fresh prime and point by an independent run: P_j / L against the basis.
                 uint32_t pv = take_prime();
                 auto av = random_point(pv);
                 auto sp = specialise_k(in, pv, av);
                 bool vf = L.fglm;
                 std::vector<ModPoly> gv = run_mod_target(as_qpolys(sp), n, order, pv, nullptr, threads, 0, false, vf);
                 bool same = gv.size() == L.exps.size();
-                size_t pos = 0;
+                size_t r = 0;
                 for (size_t kk = 0; kk < L.exps.size() && same; ++kk) {
                     std::map<std::vector<uint32_t>, uint32_t> got;
                     for (auto& t : gv[kk]) got[t.exp] = t.coeff;
-                    for (size_t j = 0; j < L.exps[kk].size() && same; ++j, ++pos) {
-                        // the candidate's leaves reduced mod pv, evaluated through the shape
-                        Nest tree = shape_proto[kk][j];
-                        size_t li = 0;
-                        bool okv = true;
-                        std::function<void(Nest&)> fill = [&](Nest& nd) {
-                            if (nd.leaf) {
-                                const Num& c = cand[pos][li++];
-                                ulong d = fmpz_fdiv_ui(fmpq_denref(c.re()), pv);
-                                if (d == 0) { okv = false; return; }
-                                nd.v = n_mulmod2_preinv(fmpz_fdiv_ui(fmpq_numref(c.re()), pv), n_invmod(d, pv), pv, n_preinvert_limb(pv));
-                                return;
-                            }
-                            for (auto& c : nd.num) fill(c);
-                            for (auto& c : nd.den) fill(c);
-                        };
-                        fill(tree);
-                        uint64_t v = 0;
-                        if (!okv || !eval_nest(tree, 0, nullptr, av, pv, v)) { same = false; break; }
+                    size_t rl = r + L.exps[kk].size();  // the row of L
+                    bool ok = true;
+                    uint64_t lv = value_at(cand[rl], rl, av, pv, ok);
+                    if (!ok || lv == 0) { same = false; break; }
+                    uint64_t linv = n_invmod(lv, pv);
+                    for (size_t j = 0; j < L.exps[kk].size() && same; ++j, ++r) {
+                        uint64_t v = value_at(cand[r], r, av, pv, ok) * linv % pv;
                         auto it = got.find(L.exps[kk][j]);
                         uint64_t w = it == got.end() ? 0 : it->second;
-                        if (v != w) same = false;
+                        if (!ok || v != w) same = false;
                         if (it != got.end()) got.erase(it);
                     }
+                    ++r;  // past L
                     if (!got.empty()) same = false;
                 }
                 if (same) {
-                    std::vector<Expr> out;
-                    size_t p2 = 0;
+                    std::vector<QPoly> out;
+                    size_t r2 = 0;
                     for (size_t kk = 0; kk < L.exps.size(); ++kk) {
-                        std::vector<Expr> terms;
-                        for (size_t j = 0; j < L.exps[kk].size(); ++j, ++p2) {
-                            size_t li = 0;
-                            Expr c = nest_expr(shape_proto[kk][j], 0, cand[p2], li, params, ctx);
-                            std::vector<Expr> fs{c};
-                            for (int i = 0; i < n; ++i)
-                                if (L.exps[kk][j][i]) fs.push_back(pow_si(gens[i], (long)L.exps[kk][j][i]));
-                            terms.push_back(mul(ctx, fs));
-                        }
-                        out.push_back(add(ctx, terms));
+                        QPoly f;
+                        for (size_t j = 0; j < L.exps[kk].size(); ++j, ++r2)
+                            for (size_t q = 0; q < cand[r2].size(); ++q) {
+                                if (cand[r2][q].is_zero()) continue;
+                                std::vector<uint32_t> e(L.exps[kk][j]);
+                                e.insert(e.end(), support[r2][q].begin(), support[r2][q].end());
+                                f.push_back({std::move(e), cand[r2][q]});
+                            }
+                        ++r2;
+                        out.push_back(std::move(f));
                     }
                     return out;
                 }
@@ -699,13 +877,18 @@ std::optional<std::vector<Expr>> groebner_parameters(const std::vector<QPoly>& i
         std::vector<uint32_t> ps(batch);
         for (auto& pp : ps) pp = take_prime();
         std::vector<std::optional<Values>> res(batch);
+        std::vector<PolyRows> rows(batch);
         std::atomic<int> next_k{0};
+        // The first prime finds the degrees (its points on all threads); later primes, one per
+        // thread, use exactly the points they need. Each converts its result to numerators.
+        int inner = batch == 1 ? threads : 1;
         parallel_for(std::min(threads, batch), [&](int) {
             for (int q; (q = next_k.fetch_add(1)) < batch;) {
                 std::mt19937_64 r2(0xabcdef ^ ps[q]);
                 std::vector<uint32_t> point(k, 0);
-                std::vector<size_t> hint(k + 1, 0);
-                res[q] = rec(L, in, ps[q], k, point, r2, max_points, hint);
+                std::vector<size_t> hint = needs.empty() ? std::vector<size_t>(k + 1, 0) : needs;
+                res[q] = rec(L, in, ps[q], k, point, r2, max_points, hint, !needs.empty(), inner);
+                if (res[q]) rows[q] = numerators(*res[q], k, ps[q]);
             }
         });
         used += batch;
@@ -714,15 +897,31 @@ std::optional<std::vector<Expr>> groebner_parameters(const std::vector<QPoly>& i
         for (int q = 0; q < batch; ++q) {
             if (!res[q]) { ++bad; continue; }
             auto sh = shape(*res[q]);
-            if (layout.empty()) { layout = sh; shape_proto = *res[q]; }
-            if (sh != layout) { ++bad; continue; }
-            Aligned v;
-            for (auto& el : *res[q])
-                for (auto& nd : el) {
-                    std::vector<uint32_t> leaves;
-                    flatten(nd, leaves);
-                    v.push_back(std::move(leaves));
+            if (layout.empty()) {
+                layout = sh;
+                needs.assign(k + 1, 0);
+                for (auto& el : *res[q])
+                    for (auto& nd : el) level_needs(nd, k, needs);
+                for (int l = 1; l <= k; ++l) needs[l] += 1;  // a margin against an unlucky first prime
+                support.clear();
+                for (auto& row : rows[q]) {
+                    support.emplace_back();
+                    for (auto& [e, c] : row) support.back().push_back(e);
                 }
+            }
+            if (sh != layout || rows[q].size() != support.size()) { ++bad; continue; }
+            Aligned v(support.size());
+            bool fits = true;
+            for (size_t r = 0; r < support.size() && fits; ++r) {
+                v[r].assign(support[r].size(), 0);
+                size_t at = 0;
+                for (auto& [e, c] : rows[q][r]) {  // both sorted by exponents
+                    while (at < support[r].size() && support[r][at] < e) ++at;
+                    if (at == support[r].size() || support[r][at] != e) { fits = false; break; }
+                    v[r][at] = c;
+                }
+            }
+            if (!fits) { ++bad; continue; }
             imgs.push_back(std::move(v));
             ips.push_back(ps[q]);
             ++good;

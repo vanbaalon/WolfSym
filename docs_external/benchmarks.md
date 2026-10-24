@@ -170,25 +170,44 @@ the same numbers of solutions and real solutions as msolve. WolfSymb uses 8 thre
 
 | System | WolfSymb over Q | Mathematica 15 | Singular `std` | Singular `modStd` | WolfSymb mod 65521 | msolve mod 65521 | Singular mod 65521 | WolfSymb `solve` + real roots | msolve real solving |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| cyclic-6 | 0.006 s | 0.091 s | 0.023 s | 0.127 s | 0.002 s | 0.010 s | 0.004 s | 0.042 s (156; 24 real) | 0.127 s |
-| cyclic-7 | 0.154 s | > 120 s | > 600 s | 9.11 s | 0.048 s | 0.081 s | 0.781 s | 4.67 s (924; 56 real) | 32.1 s |
-| katsura-8 | 0.083 s | 7.86 s | 5.37 s | 8.00 s | 0.028 s | 0.043 s | 0.575 s | 0.449 s (256; 84 real) | 0.789 s |
-| katsura-9 | 0.408 s | 71.3 s | 52.6 s | 102 s | 0.113 s | 0.213 s | 5.11 s | 3.85 s (512; 120 real) | 7.07 s |
-| katsura-10 | 2.54 s | > 120 s | — | 577 s | 0.638 s | 1.63 s | 25.8 s | 27.3 s (1024; 216 real) | 97.7 s |
-| eco-10 | 0.103 s | 13.7 s | 9.86 s | 6.16 s | 0.041 s | 0.098 s | 1.28 s | 0.154 s (256; 16 real) | 1.08 s |
-| noon-6 | 0.038 s | 0.286 s | 0.027 s | 0.341 s | 0.016 s | 0.029 s | 0.019 s | 10.3 s (717; 13 real) | 14.8 s |
-| noon-7 | 0.230 s | 3.86 s | 0.292 s | 2.36 s | 0.101 s | 0.105 s | 0.177 s | 557 s (2173; 15 real) | > 600 s |
+| cyclic-6 | 0.005 s | 0.091 s | 0.023 s | 0.127 s | 0.002 s | 0.007 s | 0.004 s | 0.036 s (156; 24 real) | 0.127 s |
+| cyclic-7 | 0.129 s | > 120 s | > 600 s | 9.11 s | 0.042 s | 0.058 s | 0.781 s | 3.87 s (924; 56 real) | 32.1 s |
+| katsura-8 | 0.079 s | 7.86 s | 5.37 s | 8.00 s | 0.025 s | 0.033 s | 0.575 s | 0.425 s (256; 84 real) | 0.789 s |
+| katsura-9 | 0.353 s | 71.3 s | 52.6 s | 102 s | 0.101 s | 0.156 s | 5.11 s | 3.73 s (512; 120 real) | 7.07 s |
+| katsura-10 | 2.11 s | > 120 s | — | 577 s | 0.512 s | 1.02 s | 25.8 s | 25.3 s (1024; 216 real) | 97.7 s |
+| eco-10 | 0.095 s | 13.7 s | 9.86 s | 6.16 s | 0.038 s | 0.056 s | 1.28 s | 0.144 s (256; 16 real) | 1.08 s |
+| noon-6 | 0.034 s | 0.286 s | 0.027 s | 0.341 s | 0.015 s | 0.019 s | 0.019 s | 8.98 s (717; 13 real) | 14.8 s |
+| noon-7 | 0.230 s | 3.86 s | 0.292 s | 2.36 s | 0.098 s | 0.092 s | 0.177 s | 439 s (2173; 15 real) | > 600 s |
 
-- **Over Q**, WolfSymb's F4 is 9–250× faster than Singular's `modStd` (katsura-10: 2.5 s against 577 s). On the
+- **Over Q**, WolfSymb's F4 is 9–270× faster than Singular's `modStd` (katsura-10: 2.1 s against 577 s). On the
   noon systems Singular's `std` is about as fast (noon-6: 0.027 s against 0.038 s).
   msolve does not compute bases over Q; the msolve paper reports its basis over Q at 3–4× a single prime,
   which here is about 6 s for katsura-10 on one thread.
-- **Modulo a prime**, WolfSymb on 8 threads is ahead of msolve on one thread (katsura-10: 0.64 s against
-  1.63 s); per core msolve is still faster.
+- **Modulo a prime**, WolfSymb on 8 threads is ahead of msolve on one thread (katsura-10: 0.51 s against
+  1.02 s). On one thread (`set_threads(1)`, Python conversion included) WolfSymb is level with msolve on
+  katsura-8, cyclic-7 and eco-10 and within 1.3× on katsura-9/10 (katsura-10: 1.34 s against 1.02 s; it was
+  1.76 s before the kernel work below). Both build the same F4 steps (same pairs, zero reductions and new
+  elements per degree); WolfSymb's matrices have 7–19% more reducer rows in the middle degrees.
+- **The row-reduction kernel** (where F4 spends 80% of its time) is unrolled by 8 over independent column
+  updates, and for primes below 2^16 adds (p − r)·c without the overflow correction, as msolve's 16-bit
+  kernel: katsura-10's reduction went from 1.40 s to 1.01 s on one thread.
 - **Solving**: WolfSymb's `solve` (rational univariate representation, exact) plus certified real roots is
-  faster than msolve's real solving on every system here, 1.4–7× (cyclic-7: 4.7 s against 32 s).
+  faster than msolve's real solving on every system here, 1.6–8× (cyclic-7: 3.9 s against 32 s).
 - Mathematica 15's `GroebnerBasis` (degrevlex, 120 s limit) is 7–175× slower than WolfSymb over Q where it
   finishes (katsura-9: 71 s against 0.41 s) and does not finish cyclic-7 or katsura-10.
+- **Parameters** (coefficients in Q(a) or Q(a, b); katsura-n with `+ a·x1` in the last equation and `+ b·x0²`
+  in the first, degrevlex), against Mathematica 15's `GroebnerBasis[..., CoefficientDomain -> RationalFunctions]`:
+
+  | System | WolfSymb | Mathematica 15 |
+  |---|---:|---:|
+  | katsura-5, one parameter | 0.26 s | 3.82 s |
+  | katsura-4, two parameters | 0.77 s | 12.9 s |
+  | katsura-5, two parameters (36 MB of output) | 36.6 s | > 1200 s |
+
+  Evaluation and interpolation: F4 replays at 80 × 196 points per prime for the last system. Each prime's
+  nested rational functions become numerators over a common denominator modulo p before lifting, so no
+  multivariate gcd over Q is computed (that conversion took 250 of the earlier 307 s). Interpolation at shared
+  points is a matrix–vector product, and a denominator found for one coefficient is tried first for the next.
 - msolve's input parser silently misreads parentheses and repeated factors (`x*x`); the driver therefore feeds
   it expanded input. An earlier run with unexpanded input timed different systems.
 - Reproduce: `python -m tests.benchmarks.groebner_bench wolfsymb | singular | msolve`, then `report`;

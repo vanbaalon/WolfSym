@@ -207,7 +207,7 @@ NB_MODULE(_core, m) {
     // Multithreaded by default (results do not depend on the thread count).
     {
         unsigned hw = std::thread::hardware_concurrency();
-        set_threads((int)std::max(1u, std::min(hw ? hw : 1u, 4u)));
+        set_threads((int)std::max(1u, std::min(hw ? hw : 1u, 8u)));
     }
     m.def("set_threads", &set_threads, nb::arg("n"));
     m.def("get_threads", &get_threads);

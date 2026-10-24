@@ -1,4 +1,5 @@
 #include "core/pool.hpp"
+#include "core/threads.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -62,7 +63,11 @@ private:
 
 }  // namespace
 
-int pool_width(int cap) { return (int)std::min<unsigned>((unsigned)std::max(1, cap), std::max(1u, std::thread::hardware_concurrency())); }
+// At most cap, the thread setting (set_threads) and the hardware threads.
+int pool_width(int cap) {
+    unsigned w = std::min<unsigned>((unsigned)std::max(1, cap), (unsigned)std::max(1, get_threads()));
+    return (int)std::min<unsigned>(w, std::max(1u, std::thread::hardware_concurrency()));
+}
 
 void parallel_for(int nthreads, const std::function<void(int worker)>& body) {
     if (nthreads <= 1 || in_pool) {

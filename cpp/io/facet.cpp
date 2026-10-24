@@ -771,6 +771,11 @@ private:
             std::string sep = (n.text == "^" || n.text == "range") ? op : " " + op + " ";
             std::string s;
             for (size_t i = 0; i < a.size(); ++i) {
+                if (i && n.text == "+" && a[i]->is("neg") && a[i]->args.size() == 1 && a[i]->attrs.empty()) {
+                    const Ref& t = a[i]->args[0];  // a + neg(b) prints as a - b
+                    s += " - " + wrap(t, prec(t) <= p);
+                    continue;
+                }
                 int q = prec(a[i]);
                 bool w;
                 if (i == 0) {
@@ -947,6 +952,10 @@ private:
         if (n.text == "+" && a.size() >= 2) {
             std::string s = print(a[0]);
             for (size_t i = 1; i < a.size(); ++i) {
+                if (a[i]->is("neg") && a[i]->args.size() == 1) {
+                    s += " - " + wrapped(a[i]->args[0], 51);
+                    continue;
+                }
                 std::string t = wrapped(a[i], 51);
                 if (!t.empty() && t[0] == '-') s += " - " + t.substr(1);
                 else s += " + " + t;

@@ -201,3 +201,16 @@ def test_two_parameter_interpolation_matches_generic():
     finally:
         _core.set_groebner_engine("auto")
     assert [str(p) for p in A] == [str(p) for p in B]
+
+
+def test_thread_count_does_not_change_the_basis():
+    gens, polys = _system("katsura6")
+    before = ws.get_threads()
+    try:
+        ws.set_threads(1)
+        one = ws.groebner_basis(polys, gens, modulus=65521), ws.groebner_basis(polys, gens)
+        ws.set_threads(4)
+        four = ws.groebner_basis(polys, gens, modulus=65521), ws.groebner_basis(polys, gens)
+    finally:
+        ws.set_threads(before)
+    assert one == four

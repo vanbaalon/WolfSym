@@ -199,14 +199,16 @@ private:
                     if (it != order.end()) std::rotate(order.begin(), it, it + 1);
                 }
                 auto piece = [&](long i, const Num& c) { return i < 0 ? num_tree(c, true) : term_tree(c, s.terms[i]); };
-                F::Ref acc;
+                // One n-ary node, subtracted terms as neg(...) (printed "a - b"): a nested chain
+                // would make printing and freeing recurse once per term.
+                std::vector<F::Ref> pieces;
                 for (long i : order) {
                     const Num& c = coef(i);
-                    if (!acc) { acc = piece(i, c); continue; }
-                    if (negative(c)) acc = F::compound("-", {acc, piece(i, -c)});
-                    else acc = F::compound("+", {acc, piece(i, c)});
+                    if (pieces.empty()) pieces.push_back(piece(i, c));
+                    else if (negative(c)) pieces.push_back(F::compound("neg", {piece(i, -c)}));
+                    else pieces.push_back(piece(i, c));
                 }
-                return acc;
+                return pieces.size() == 1 ? pieces[0] : F::compound("+", pieces);
             }
             default: return atom(e);
         }

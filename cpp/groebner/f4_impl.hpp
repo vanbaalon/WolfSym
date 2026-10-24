@@ -36,6 +36,31 @@ inline double now() { return std::chrono::duration<double>(std::chrono::steady_c
 
 // Interned monomials: exponent vectors (16 bits per variable), total degree, a
 // divisibility mask and a linear hash (hash(a b) = hash(a) + hash(b)).
+// acc[cl[k]] -= r * cf[k] mod p for k >= 1 (the leading entry is cleared by the caller), the
+// kernel of every row reduction. Entries stay in [0, 2^63): with p < 2^31 the subtraction is
+// corrected by p^2 when negative; with p < 2^16 the products are below 2^32 and (p - r) * cf
+// is added instead, without correction (2^31 additions cannot overflow), as msolve's 16-bit
+// kernel. Unrolled by 8: the columns are distinct, the updates independent.
+inline void axpy_mod(int64_t* acc, const uint32_t* cl, const uint32_t* cf, size_t len, uint64_t r, uint32_t p, int64_t p2) {
+    size_t k = 1;
+    if (p < (1u << 16)) {
+        const uint64_t m = p - r;
+        for (; k + 8 <= len; k += 8)
+            for (int u = 0; u < 8; ++u) acc[cl[k + u]] += (int64_t)(m * cf[k + u]);
+        for (; k < len; ++k) acc[cl[k]] += (int64_t)(m * cf[k]);
+        return;
+    }
+    for (; k + 8 <= len; k += 8) {
+        int64_t x[8];
+        for (int u = 0; u < 8; ++u) x[u] = acc[cl[k + u]] - (int64_t)(r * cf[k + u]);
+        for (int u = 0; u < 8; ++u) acc[cl[k + u]] = x[u] + ((x[u] >> 63) & p2);
+    }
+    for (; k < len; ++k) {
+        int64_t x = acc[cl[k]] - (int64_t)(r * cf[k]);
+        acc[cl[k]] = x + ((x >> 63) & p2);
+    }
+}
+
 class MonTable {
 public:
     MonTable(int n, OrderSpec ord) : n_(n), ord_(ord.order), block_(ord.block > 0 && ord.block < n ? ord.block : 0), tmp_(n) {
@@ -528,6 +553,10 @@ private:
         st.columns += (long)M.cols.size();
     }
 
+    void axpy(int64_t* acc, const uint32_t* cl, const uint32_t* cf, size_t len, uint64_t r) const {
+        axpy_mod(acc, cl, cf, len, r, p_, p2_);
+    }
+
     // Reduces the dense row acc (entries in [0, p^2)) from column `from` on by the pivot
     // rows of M and the extra pivots `dpiv` (column -> monic row). Entries left in columns
     // without a pivot go to (oc, ov); acc is zero afterwards.
@@ -545,18 +574,12 @@ private:
                 const Row& row = M.rows[pr];
                 const uint32_t* cf = G[row.g].c.data();
                 const uint32_t* cl = row.col.data();
-                for (size_t k = 1, len = row.col.size(); k < len; ++k) {
-                    int64_t x = acc[cl[k]] - (int64_t)(r * cf[k]);
-                    acc[cl[k]] = x < 0 ? x + p2_ : x;
-                }
+                axpy(acc.data(), cl, cf, row.col.size(), r);
                 continue;
             }
             if (dpiv && (*dpiv)[c]) {
                 const DRow& d = *(*dpiv)[c];
-                for (size_t k = 1, len = d.col.size(); k < len; ++k) {
-                    int64_t x = acc[d.col[k]] - (int64_t)(r * d.val[k]);
-                    acc[d.col[k]] = x < 0 ? x + p2_ : x;
-                }
+                axpy(acc.data(), d.col.data(), d.val.data(), d.col.size(), r);
                 continue;
             }
             oc.push_back(c);
@@ -657,10 +680,7 @@ private:
                     ov.push_back((uint32_t)r);
                     continue;
                 }
-                for (size_t k = 1; k < len; ++k) {
-                    int64_t x = acc[cl[k]] - (int64_t)(r * cf[k]);
-                    acc[cl[k]] = x + ((x >> 63) & p2_);
-                }
+                axpy(acc.data(), cl, cf, len, r);
             }
         };
         std::atomic<size_t> next{0};
@@ -868,19 +888,11 @@ private:
             uint64_t r = (uint64_t)v % p_;
             if (!r) continue;
             if (const CRow* pr = piv[c]) {
-                const uint32_t* cf = E_[pr->g].data();
-                const uint32_t* cl = pr->cols.data();
-                for (size_t k = 1, len = pr->cols.size(); k < len; ++k) {
-                    int64_t x = acc[cl[k]] - (int64_t)(r * cf[k]);
-                    acc[cl[k]] = x + ((x >> 63) & p2_);
-                }
+                axpy_mod(acc.data(), pr->cols.data(), E_[pr->g].data(), pr->cols.size(), r, p_, p2_);
                 continue;
             }
             if (const Sp* d = drow[c]) {
-                for (size_t k = 1, len = d->col.size(); k < len; ++k) {
-                    int64_t x = acc[d->col[k]] - (int64_t)(r * d->val[k]);
-                    acc[d->col[k]] = x + ((x >> 63) & p2_);
-                }
+                axpy_mod(acc.data(), d->col.data(), d->val.data(), d->col.size(), r, p_, p2_);
                 continue;
             }
             oc.push_back(c);
@@ -1005,7 +1017,7 @@ inline uint32_t mod_coeff(const Num& c, uint32_t p, uint32_t s = 0) {
     return (uint32_t)((a + b * s) % p);
 }
 
-inline int default_threads() { return (int)std::min(8u, std::max(1u, std::thread::hardware_concurrency())); }
+inline int default_threads() { return pool_width(8); }
 
 // Standard monomials of a zero-dimensional leading ideal, breadth-first from 1; false when
 // infinitely many (or more than limit, unless throw_on_limit). Defined in fglm.cpp.
