@@ -644,13 +644,15 @@ ENTRIES = [
               "Operation heads (`expand(...)`, `simplify(...)`), binders, sets, rules and `@`-attributes raise "
               "`UnsupportedInterchangeError`; use `run` for operations.",
               "Real literals (`1.5`) raise `ExactnessError`; malformed text raises `ParseError` with the offset.",
-              "FacetIR's unary minus binds to a primary: `-x^2` reads as `(-x)^2`. Implicit multiplication is "
-              "not FacetIR (`2 x` is an error); it is accepted in Mathematica syntax.",
+              "Prefix minus binds below `^` (`-x^2` is `-(x^2)`); juxtaposition multiplies (`2 x`, `a b`, "
+              "`(a + b)(c - d)`; `f (x)` with a space is a product); `e /. x -> v` substitutes, `e // f` applies f; "
+              "`u'(x)` and `diff[x : 2](f)` differentiate (FacetIR amendment of 24 October 2026).",
               "Mathematica: `ToExpression[text, InputForm]` without evaluation.",
           ],
           setup=SETUP,
           examples={
-              "Basic examples": ["parse('x^2 + sin(x)/3')", "parse('x^2 + sin(x)') == x**2 + sin(x)"],
+              "Basic examples": ["parse('x^2 + sin(x)/3')", "parse('x^2 + sin(x)') == x**2 + sin(x)",
+                                 "parse('2 x^2 - 3x + 1 /. x -> 2')", "parse(\"u''(x) + u(x)\")"],
               "Scope": ["parse('+(*(2, x), rat(1, 3))', 'strict')", "parse('(+ (^ x 2) (* -1/3 y))', 'core')",
                         "parse('{\"head\":\"sin\",\"args\":[{\"atom\":\"sym\",\"value\":\"x\"}]}', 'object')",
                         "parse('x^2 + Sin[x]', 'mathematica')",

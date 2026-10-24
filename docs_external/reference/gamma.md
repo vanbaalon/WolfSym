@@ -97,7 +97,7 @@ With Gamma(u) alone in the denominator the prefactor is not merged (see the issu
 series(gamma(u + a) / gamma(u), u, oo, 1)
 ```
 ```text
-= u^-(1/2 - a) * (sqrt(u) + (a^2 / 2 - a / 2) / sqrt(u) + O(1 / u^(3/2)))
+= u^(-(1/2 - a)) * (sqrt(u) + (a^2 / 2 - a / 2) / sqrt(u) + O(1 / u^(3/2)))
 ```
 
 ## Algorithms and credits

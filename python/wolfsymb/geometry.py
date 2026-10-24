@@ -18,7 +18,7 @@ from itertools import product
 
 from ._core import Expr
 from .api import _as_expr, diff, factor, number, sqrt, together
-from .calculus import simplify_full
+from .calculus import canonical as simplify_full
 from .errors import UnsupportedDomainError
 
 __all__ = ["Metric", "diag", "matrix", "inverse"]

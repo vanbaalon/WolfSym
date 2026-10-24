@@ -346,15 +346,14 @@ const Head* Context::function(const std::string& name, int arity) {
     } else if (arity < 0) {
         throw ArityError("function arity must be non-negative");
     }
+    // A function is identified by its name and arity (f(x) and f(x, y) are different
+    // functions, as in Mathematica); the hash and the derivative keys use the name only, so
+    // digests of single-arity uses are unchanged.
     std::lock_guard<std::mutex> lock(heads_mu_);
     std::string key = "fn:" + name;
-    auto it = heads_.find(key);
-    if (it != heads_.end()) {
-        if (it->second->arity != arity)
-            throw DeclarationConflictError("function '" + name + "' is already declared with arity " +
-                                           std::to_string(it->second->arity));
-        return it->second.get();
-    }
+    std::string slot = key + "/" + std::to_string(arity);
+    auto it = heads_.find(slot);
+    if (it != heads_.end()) return it->second.get();
     auto h = std::make_unique<Head>();
     h->name = name;
     h->arity = arity;
@@ -362,15 +361,15 @@ const Head* Context::function(const std::string& name, int arity) {
     h->key = key;
     h->hash = hash_bytes(key);
     const Head* r = h.get();
-    heads_.emplace(key, std::move(h));
+    heads_.emplace(slot, std::move(h));
     return r;
 }
 
-const Head* Context::find_function(const std::string& name) const {
+const Head* Context::find_function(const std::string& name, int arity) const {
     Builtin b = builtin_from_native(name);
     if (b != Builtin::None) return const_cast<Context*>(this)->builtin(b);
     std::lock_guard<std::mutex> lock(heads_mu_);
-    auto it = heads_.find("fn:" + name);
+    auto it = heads_.find("fn:" + name + "/" + std::to_string(arity));
     return it == heads_.end() ? nullptr : it->second.get();
 }
 

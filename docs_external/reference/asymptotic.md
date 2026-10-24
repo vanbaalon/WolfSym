@@ -44,7 +44,7 @@ asymptotic(polygamma(0, u), u, oo, 3)
 asymptotic(sin(x) - x, x, 0)
 ```
 ```text
-= -(x^3) / 6
+= -x^3 / 6
 ```
 
 ```python

@@ -18,7 +18,7 @@
 - Unknown function names are declared in the target context with the arity used; `strict=True` makes them errors instead. `context=` chooses the context of the result.
 - Operation heads (`expand(...)`, `simplify(...)`), binders, sets, rules and `@`-attributes raise `UnsupportedInterchangeError`; use `run` for operations.
 - Real literals (`1.5`) raise `ExactnessError`; malformed text raises `ParseError` with the offset.
-- FacetIR's unary minus binds to a primary: `-x^2` reads as `(-x)^2`. Implicit multiplication is not FacetIR (`2 x` is an error); it is accepted in Mathematica syntax.
+- Prefix minus binds below `^` (`-x^2` is `-(x^2)`); juxtaposition multiplies (`2 x`, `a b`, `(a + b)(c - d)`; `f (x)` with a space is a product); `e /. x -> v` substitutes, `e // f` applies f; `u'(x)` and `diff[x : 2](f)` differentiate (FacetIR amendment of 24 October 2026).
 - Mathematica: `ToExpression[text, InputForm]` without evaluation.
 
 ## Examples
@@ -37,6 +37,20 @@ parse('x^2 + sin(x)') == x**2 + sin(x)
 ```
 ```text
 = True
+```
+
+```python
+parse('2 x^2 - 3x + 1 /. x -> 2')
+```
+```text
+= 3
+```
+
+```python
+parse("u''(x) + u(x)")
+```
+```text
+= u(x) + diff[x, x](u(x))
 ```
 
 ### Scope
@@ -130,7 +144,7 @@ Unary minus binds tighter than ^ in FacetIR:
 parse('-x^2')
 ```
 ```text
-= x^2
+= -x^2
 ```
 
 ```python
@@ -138,7 +152,7 @@ parse('-x^2')
 parse('2 x')
 ```
 ```text
-! ParseError: unexpected 'x' at offset 2
+= 2 * x
 ```
 
 ```python

@@ -183,7 +183,7 @@ terms=k: the first k nonzero terms, whatever their exponents
 series(sin(x) - x, x, 0, terms=2)
 ```
 ```text
-= -(x^3) / 6 + x^5 / 120 + O(x^6)
+= -x^3 / 6 + x^5 / 120 + O(x^6)
 ```
 
 ```python

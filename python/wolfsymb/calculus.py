@@ -23,7 +23,7 @@ from .errors import UnsupportedDomainError
 from .trig import exp_to_trig, trig_reduce, trig_simplify, trig_to_exp
 
 __all__ = ["substitute_function", "euler_lagrange", "integrate", "dsolve", "power_recurrence", "Equation",
-           "simplify_full", "is_zero", "power_expand"]
+           "simplify_full", "canonical", "zero_test", "is_zero", "power_expand"]
 
 
 # ---------------------------------------------------------------- equations and zero tests
@@ -83,26 +83,154 @@ def _exp_log(e: Expr) -> Expr:
     return _walk(e, visit, {})
 
 
-def simplify_full(e) -> Expr:
-    """together, then the trigonometric simplifier when sin/cos occur, then simplify."""
+def canonical(e) -> Expr:
+    """A cheap deterministic normal form for display and caching: exp(c log u) -> u^c, the
+    rational canonical form (together) and, when sin or cos occur, the trigonometric simplifier.
+    No search."""
     e = together(_exp_log(_as_expr(e)))
+    if e != 0 and _has_trig(e):
+        t = together(trig_simplify(e))
+        if t == 0 or len(str(t)) <= len(str(e)):
+            e = t
+    return e
+
+
+def simplify_full(e) -> Expr:
+    """canonical, then the best-first simplify search (for the shortest form)."""
+    e = canonical(e)
     if e == 0:
         return e
-    if _has_trig(e):
-        t = together(trig_simplify(e))
-        if t == 0:
-            return t
-        e = t
     s = simplify(e)
     return s if len(str(s)) <= len(str(e)) else e
 
 
+def _radical_generators(e: Expr):
+    """{base: q} for the powers base^(p/q) with a non-numeric base and non-integer exponent."""
+    out = {}
+
+    def visit(n, new):
+        if n.kind == "pow" and not n.args[0].is_number() and n.args[1].is_number():
+            ex = str(n.args[1])
+            if "/" in ex:
+                q = int(ex.split("/")[1])
+                b = n.args[0]
+                from math import lcm
+                out[b] = lcm(out.get(b, 1), q)
+        return n
+    _walk(e, visit, {})
+    return out
+
+
+def _radical_zero(e: Expr):
+    """Zero test with radicals: every base B^(p/q) is written s^k with s^q = B (one generator per
+    base) and every function call containing a radical becomes a fresh symbol; the numerator, a
+    polynomial in these, is reduced modulo the relations. True proves e = 0 (the relations hold
+    for any consistent choice of roots); False only means the reduction is nonzero; None when
+    there are no radicals or the expression has another shape."""
+    gens = _radical_generators(e)
+    if not gens:
+        return None
+    calls = {}
+
+    def atomize(n, new):
+        n = rebuild_node(n, new)
+        if n.kind == "call" and _radical_generators(n):
+            if n not in calls:
+                calls[n] = symbol(f"wsCall{len(calls)}")
+            return calls[n]
+        return n
+    e = _walk(e, atomize, {})
+    gens = _radical_generators(e)
+    if not gens:
+        return together(e) == 0 or None
+    syms = {b: symbol(f"wsRad{k}") for k, b in enumerate(gens)}
+    # a radical inside a base (nested radicals) is not reduced: leave such expressions undecided
+    if any(_radical_generators(b) for b in gens):
+        return None
+
+    def visit(n, new):
+        n = rebuild_node(n, new)
+        if n.kind == "pow" and n.args[0] in syms:
+            b, ex = n.args
+            q = gens[b]
+            k = ex * q
+            if k.is_number() and "/" not in str(k):
+                return syms[b] ** int(str(k))
+        return n
+    try:
+        t = together(_walk(e, visit, {}))
+        from .api import coefficients, numerator
+        num = numerator(t)
+        cs = coefficients(expand(num), list(syms.values()))
+    except Exception:
+        return None
+    bases = list(syms)
+    total = number(0)
+    for exps, c in cs.items():
+        term = c
+        for b, k in zip(bases, exps):
+            q = gens[b]
+            term = term * b ** (k // q) * syms[b] ** (k % q)
+        total = total + term
+    total = expand(total)
+    if any(str(v) in str(total) for v in syms.values()):
+        # independent radicals: a polynomial in s with coefficients free of s; zero iff all vanish
+        try:
+            cs2 = coefficients(total, list(syms.values()))
+        except Exception:
+            return None
+        return all(together(c) == 0 for c in cs2.values())
+    return together(total) == 0
+
+
+def _algebraic(e: Expr) -> bool:
+    """No built-in function calls (only arithmetic, rational powers and unknown functions)."""
+    ok = [True]
+
+    def visit(n, new):
+        if n.kind == "call" and n.head.is_builtin:
+            ok[0] = False
+        elif n.kind == "pow" and not n.args[1].is_number():
+            ok[0] = False
+        elif n.kind == "constant":
+            ok[0] = False
+        return n
+    _walk(e, visit, {})
+    return ok[0]
+
+
+def zero_test(e, positive: bool = False):
+    """(decided, trust): decided is True or False when e = 0 is settled, None otherwise; trust
+    is "canonical" (a decision procedure: rational canonical form, radicals reduced modulo their
+    relations, trigonometric functions through exponentials) or "heuristic" (the simplify
+    search found zero). With ``positive`` the variables may be taken positive (power_expand)."""
+    e = together(_exp_log(_as_expr(e)))
+    if e == 0:
+        return True, "canonical"
+    r = _radical_zero(e)
+    if r is True:
+        return True, "canonical"
+    if _has_trig(e):
+        from .trig import trig_identity
+        if trig_identity(e) is True:
+            return True, "canonical"
+    elif r is None and not _radical_generators(e) and _algebraic(e):
+        # rational functions of symbols and unknown functions (no radicals): the rational
+        # canonical form is nonzero, so the expression is. With radicals a nonzero reduction
+        # proves nothing (bases may be dependent: sqrt(4 x) = 2 sqrt(x), nested radicals).
+        return False, "canonical"
+    if simplify(e) == 0:
+        return True, "heuristic"
+    if positive:
+        pe = together(power_expand(e))
+        if pe == 0 or _radical_zero(pe) is True or simplify(pe) == 0:
+            return True, "heuristic"
+    return None, "heuristic"
+
+
 def is_zero(e, positive: bool = False) -> bool:
-    """True when e simplifies to zero (together, trigonometric and radical simplification).
-    With ``positive`` the variables are also taken positive (power_expand is applied)."""
-    if simplify_full(e) == 0:
-        return True
-    return positive and simplify_full(power_expand(e)) == 0
+    """True when e is shown to be zero by zero_test."""
+    return zero_test(e, positive)[0] is True
 
 
 def power_expand(e) -> Expr:
@@ -816,7 +944,20 @@ def _first_order(G: Expr, ysym: Expr, x: Expr, C: Expr):
         H = integrate(together(1 / hy), ysym)
         X = integrate(gx, x)
         return _invert(H, X, ysym, C)
-    # Bernoulli: G = p y + q y^n
+    # Bernoulli: G = p(x) y + q(x) y^n; v = y^(1-n) solves the linear v' = (1-n)(p v + q)
+    from .api import coefficients
+    try:
+        cs = coefficients(expand(G), ysym)
+    except Exception:
+        cs = {}
+    if len(cs) == 2 and 1 in cs and all(not _depends(c, ysym) for c in cs.values()):
+        n = next(k for k in cs if k != 1)
+        p_, q_ = cs[1], cs[n]
+        v = symbol("wsBernoulli")
+        out = []
+        for vsol in _first_order(together((1 - n) * (p_ * v + q_)), v, x, C):
+            out.append(simplify_full(vsol ** (number(1) / (1 - n))))
+        return out
     raise UnsupportedDomainError("dsolve: first-order equation of an unsupported type")
 
 
@@ -901,7 +1042,7 @@ def _basis(roots, x, euler: bool):
     return [exp(r1 * arg), exp(r2 * arg)]
 
 
-def dsolve(eq, func):
+def dsolve(eq, func, *conditions):
     """Solutions of an ordinary differential equation for an applied function y(x).
 
     First order: y' = G(x) (integration), linear (integrating factor), separable (with the
@@ -909,7 +1050,8 @@ def dsolve(eq, func):
     Second order: y missing (reduction to first order in y'), linear with constant
     coefficients or of Euler-Cauchy type, with a right-hand side by variation of parameters.
     Integration constants are C1, C2. Returns the solution (or a list when there are several
-    branches); every solution is substituted back and checked."""
+    branches); every solution is substituted back and checked. Conditions such as
+    y(0) = 1 or (y'(x) /. x -> 0) = 0 (Equation objects or (lhs, rhs) pairs) fix the constants."""
     expr = _as_zero_form(eq)
     if not isinstance(func, Expr) or func.kind != "call" or len(func.args) != 1:
         raise UnsupportedDomainError("dsolve: give the unknown as an applied function y(x)")
@@ -955,7 +1097,20 @@ def dsolve(eq, func):
         if not is_zero(substitute_function(expr, func, s), positive=True):
             raise UnsupportedDomainError(f"dsolve: the solution {s} could not be verified")
         out.append(s)
+    if conditions:
+        out = [_impose(s, func, conditions, [C1, C2]) for s in out]
     return out[0] if len(out) == 1 else out
+
+
+def _impose(sol: Expr, func: Expr, conditions, constants):
+    """sol with its integration constants fixed by the conditions (a linear system)."""
+    from .algebra import solve_linear
+    used = [c for c in constants if c in free_symbols(sol)]
+    eqs = [together(substitute_function(_as_zero_form(c), func, sol)) for c in conditions]
+    if len(eqs) > len(used):
+        raise UnsupportedDomainError("dsolve: more conditions than integration constants")
+    lin = solve_linear(eqs, used[:len(eqs)])
+    return simplify_full(substitute(sol, {c: lin[c] for c in used[:len(eqs)]}))
 
 
 # ---------------------------------------------------------------- power series

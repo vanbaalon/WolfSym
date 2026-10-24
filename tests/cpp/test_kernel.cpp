@@ -151,8 +151,10 @@ TEST_CASE("errors", "[l0]") {
     REQUIRE_THROWS_AS(symbol(C(), "a_b"), DeclarationConflictError);
     REQUIRE_THROWS_AS(symbol(C(), "I"), DeclarationConflictError);
     REQUIRE_THROWS_AS(symbol(C(), "x", kPositive | kNegative), AssumptionError);
-    C()->function("ff", 1);
-    REQUIRE_THROWS_AS(C()->function("ff", 2), DeclarationConflictError);
+    // a function is identified by name and arity: ff/1 and ff/2 coexist
+    REQUIRE(C()->function("ff", 1) != C()->function("ff", 2));
+    REQUIRE(C()->function("ff", 1) == C()->function("ff", 1));
+    REQUIRE_THROWS_AS(C()->function("sin", 2), DeclarationConflictError);
     REQUIRE_THROWS_AS(S("int[x : 0..1](x)"), UnsupportedInterchangeError);
 }
 
@@ -195,12 +197,57 @@ TEST_CASE("FacetIR projections round-trip", "[facet]") {
     REQUIRE(S("x -1") == S("x - 1"));
 }
 
-TEST_CASE("Facet unary minus binds to a primary", "[facet]") {
-    // FacetIR §5.3: '-' <primary>, so -x^2 is (-x)^2.
-    REQUIRE(S("-x^2") == S("x^2"));
-    REQUIRE(S("-(x^2)") == S("-1 * x^2"));
+TEST_CASE("Facet unary minus binds below ^", "[facet]") {
+    // FacetIR §5.2 (amendment 2026-10-24): prefix minus at precedence 65, so -x^2 is -(x^2).
+    REQUIRE(S("-x^2") == S("-1 * x^2"));
+    REQUIRE(S("(-x)^2") == S("x^2"));
+    REQUIRE(S("-2^2") == S("-4"));
+    REQUIRE(S("(-2)^2") == S("4"));
+    REQUIRE(S("2^-1") == S("1/2"));
+    REQUIRE(S("2^-x^2") == S("2^(-(x^2))"));
+    REQUIRE(S("-a*b") == S("-1*a*b"));
+    REQUIRE(S("a + b - c") == S("a + b + (-1)*c"));
     REQUIRE(surf(S("-(x^2) + y")) == "y - x^2");
-    REQUIRE(surf(S("-(x^2)")) == "-(x^2)");
+    REQUIRE(core(S("-x^2")) == core(S("-(x^2)")));
+    // printed forms read back to the same tree
+    for (const char* t : {"-x^2", "(-x)^2", "-(a + b)", "(-2)^3", "2^-1", "-a * b"}) {
+        auto tree = wolfsymb::facet::read_surface(t);
+        INFO(t);
+        REQUIRE(wolfsymb::facet::same_tree(wolfsymb::facet::read_surface(wolfsymb::facet::print_surface(tree)), tree));
+    }
+}
+
+TEST_CASE("Facet juxtaposition, primes, diff orders, /. and //", "[facet]") {
+    // FacetIR §5.5: implicit multiplication at the precedence of '*'
+    REQUIRE(S("2 x") == S("2*x"));
+    REQUIRE(S("2x") == S("2*x"));
+    REQUIRE(S("a b c") == S("a*b*c"));
+    REQUIRE(S("1/2 g t^2") == S("g*t^2/2"));
+    REQUIRE(S("x sin(y)") == S("x*sin(y)"));
+    REQUIRE(S("(a + b)(c - d)") == S("(a + b)*(c - d)"));
+    REQUIRE(S("2 x^2 - 3 x + 1") == S("2*x^2 - 3*x + 1"));
+    REQUIRE(S("-x y") == S("-1*x*y"));
+    REQUIRE(S("f (x)") == S("f*x"));          // a space before '(' makes a product
+    REQUIRE(S("x2 y") == S("x2*y"));          // digits continue identifiers
+    REQUIRE_THROWS(S("\"s\" x"));
+    // primes and diff orders (§5.4.4)
+    REQUIRE(S("u'(x)") == S("diff[x](u(x))"));
+    REQUIRE(S("u''(x) + u(x)") == S("diff[x, x](u(x)) + u(x)"));
+    REQUIRE(S("diff[x : 2](x^4)") == S("12*x^2"));
+    REQUIRE(S("diff[x : 2, y](x^3 y^2)") == S("12*x*y"));
+    REQUIRE(S("diff[x : 0](x^4)") == S("x^4"));
+    REQUIRE_THROWS(S("u'(x, y)"));
+    // substitution and application (§5.4.10)
+    REQUIRE(S("x^2 + y /. x -> 3") == S("9 + y"));
+    REQUIRE(S("x + y /. list(x -> y, y -> x)") == S("x + y"));
+    REQUIRE(S("x^2 /. x -> 3 // sqrt") == S("3"));
+    REQUIRE(wolfsymb::facet::print_core(wolfsymb::facet::read_surface("(x + 1)^2 // expand")) == "(// (^ (+ x 1) 2) expand)");
+    REQUIRE(wolfsymb::facet::print_core(wolfsymb::facet::read_surface("a := e /. x -> 1")) == "(:= a (/. e (-> x 1)))");
+    REQUIRE(wolfsymb::facet::print_core(wolfsymb::facet::read_surface("e /. x -> 1 = 0")) == "(= (/. e (-> x 1)) 0)");
+    REQUIRE(wolfsymb::facet::print_core(wolfsymb::facet::read_surface("s |-> e /. x -> s")) == "(lam (binder s _) (/. e (-> x s)))");
+    REQUIRE(wolfsymb::facet::print_core(wolfsymb::facet::read_surface("(x, y) |-> x y")) ==
+            "(lam (binder x _) (binder y _) (* x y))");
+    REQUIRE(wolfsymb::facet::print_surface(wolfsymb::facet::read_surface("(x, y) |-> x + y")) == "(x, y) |-> x + y");
 }
 
 TEST_CASE("derivatives", "[diff]") {

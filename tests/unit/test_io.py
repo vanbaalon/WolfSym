@@ -73,7 +73,9 @@ def test_facet_syntax_features():
     assert parse("g{x, y}") == g(x, y)
     assert parse("diff[x, x](sin(x))") == -sin(x)
     assert parse("x -1") == x - 1
-    assert parse("-x^2") == x**2  # FacetIR: unary minus binds to a primary
+    assert parse("-x^2") == -x**2  # FacetIR §5.2 (2026-10-24): prefix minus binds below ^
+    assert parse("2 x^2 - 3x") == 2 * x**2 - 3 * x  # juxtaposition (§5.5)
+    assert parse("x^2 /. x -> 3") == 9
     with pytest.raises(UnsupportedInterchangeError):
         parse("int[x : 0..1](x)")
     with pytest.raises(UnsupportedInterchangeError):

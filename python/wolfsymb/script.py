@@ -13,14 +13,19 @@ open or the line ends with an operator or a comma); ``#`` starts a comment.
                             reported and makes the run fail); check(cond) for true/false
     show(a, b, ...)         prints values
 
-Expressions use the FacetIR Surface syntax: ``x^2``, ``diff[x](f)``, ``integrate[x : 0 .. inf](f)``,
-``sum[k : 1 .. 4](f)``, ``table[k : 0 .. 3](f)``, ``series[x -> 0](f) @ need(order(4))``,
-``lim[x -> 0](f)``, ``e @ subst(x -> 1, A(r) -> 1 - 2*M/r)``, ``x |-> x^2``, ``L[0, 1]``
-(indices from 0), ``list(a, b)``. As everywhere in FacetIR, unary minus binds to a primary:
-``-x^2`` is ``(-x)^2``, so write ``-(x^2)``. A name that is not bound is a symbol; an unbound name applied
-to arguments, like ``A(r)``, is an unknown function. Identifiers have no underscores (FacetIR
-reads ``a_k`` as a subscript), so built-in functions are written in camel case
+Expressions use the FacetIR Surface syntax (amended 24 October 2026): juxtaposition multiplies
+(``2 x^2 - 3x``); prefix minus binds below ``^`` (``-x^2`` is ``-(x^2)``); ``e /. x -> 1`` substitutes and binds
+tighter than ``=``, ``:=`` and ``|->``; ``e // f`` applies f; ``u'(x)``, ``diff[x : 2](f)``,
+``integrate[x : 0 .. inf](f)``, ``sum[k : 1 .. 4](f)``, ``table[k : 0 .. 3](f)``,
+``series[x -> 0](f) @ need(order(4))``, ``lim[x -> 0](f)``, ``(x, y) |-> x y``, ``L[0, 1]`` (indices from 0),
+``list(a, b)``, ``a, b := list(1, 2)``. A name that is not bound is a symbol; an unbound name applied to
+arguments, like ``A(r)``, is an unknown function (identified by name and arity). Identifiers have no
+underscores (FacetIR reads ``a_k`` as a subscript), so built-in functions are written in camel case
 (``eulerLagrange``, ``ricciScalar``).
+
+Component lists use Einstein summation in assignments, checks and printed expressions:
+``Fup[a, b] := gi[a, c] gi[b, d] F[c, d]`` sums the repeated ``c, d`` over each term containing them; ranges
+come from the lists indexed, from ``epsilon``'s arity, from ``T[i : 3] := ...`` or from ``indexRange``.
 
 ``wolfsymb.script.BUILTINS`` lists the vocabulary; ``wolfsymb help`` prints it.
 """
@@ -33,7 +38,7 @@ import time
 
 from . import _core, api, calculus, geometry, tensor, trig
 from ._core import Expr, FunctionHead
-from .algebra import Algebra, anticommutator, commutator
+from .algebra import Algebra, NCElement, anticommutator, commutator
 from .calculus import Equation, is_zero, simplify_full
 from .errors import UnsupportedDomainError, WolfSymbError
 
@@ -54,9 +59,60 @@ class Rule(tuple):
 class UserFunction:
     def __init__(self, name, params, body, env):
         self.name, self.params, self.body, self.env = name, params, body, env
+        self.cache, self.generation = {}, -1
 
     def __repr__(self):
         return f"{self.name}({', '.join(self.params)})"
+
+
+class Operator:
+    """A linear operator acting on expressions (``op(f |-> ...)``): sums, scalar multiples,
+    composition (``A * B`` applies B first), integer powers, commutators and application ``A(f)``."""
+
+    def __init__(self, fn, name="op"):
+        self.fn, self.name = fn, name
+
+    def __call__(self, f):
+        return self.fn(f)
+
+    def __add__(self, other):
+        if isinstance(other, Operator):
+            return Operator(lambda f: _num(self(f)) + _num(other(f)), f"({self.name} + {other.name})")
+        return NotImplemented
+
+    def __sub__(self, other):
+        if isinstance(other, Operator):
+            return Operator(lambda f: _num(self(f)) - _num(other(f)), f"({self.name} - {other.name})")
+        return NotImplemented
+
+    def __neg__(self):
+        return Operator(lambda f: -_num(self(f)), f"-{self.name}")
+
+    def __mul__(self, other):
+        if isinstance(other, Operator):
+            return Operator(lambda f: self(other(f)), f"{self.name} {other.name}")
+        c = _num(other)
+        return Operator(lambda f: _num(self(f)) * c, f"{self.name} {c}")
+
+    def __rmul__(self, other):
+        c = _num(other)
+        return Operator(lambda f: c * _num(self(f)), f"{c} {self.name}")
+
+    def __truediv__(self, other):
+        c = _num(other)
+        return Operator(lambda f: _num(self(f)) / c, f"{self.name}/{c}")
+
+    def __pow__(self, k):
+        k = _int(k)
+        if k < 0:
+            raise ScriptError("negative powers of operators are not defined")
+        out = Operator(lambda f: f, "1")
+        for _ in range(k):
+            out = out * self
+        return out
+
+    def __repr__(self):
+        return f"op({self.name})"
 
 
 # ---------------------------------------------------------------- statements
@@ -140,6 +196,15 @@ def _broadcast(op, a, b):
     if isinstance(b, list):
         return [_broadcast(op, a, y) for y in b]
     a, b = _num(a), _num(b)
+    if isinstance(a, Operator) or isinstance(b, Operator):
+        # operators add to operators; a literal 0 (the start of a sum) is the zero operator
+        if op in ("+", "-"):
+            if isinstance(a, Expr) and a == 0:
+                return b if op == "+" else -b
+            if isinstance(b, Expr) and b == 0:
+                return a
+            if not (isinstance(a, Operator) and isinstance(b, Operator)):
+                raise ScriptError("an operator plus a non-operator: write c*op(f |-> f) for a multiple of the identity")
     if op == "+":
         return a + b
     if op == "-":
@@ -155,6 +220,59 @@ def _broadcast(op, a, b):
     raise ScriptError(f"unknown operator {op}")
 
 
+def _destructuring(stmt: str):
+    """(names, right-hand side) for "a, b := expr", else (None, None)."""
+    import re
+    m = re.match(r"^\s*([A-Za-z][A-Za-z0-9]*(?:\s*,\s*[A-Za-z][A-Za-z0-9]*)+)\s*:=(.*)$", stmt)
+    if not m:
+        return None, None
+    return [n.strip() for n in m.group(1).split(",")], m.group(2)
+
+
+def _additive_terms(t, sign=1):
+    """(sign, tree) for the top-level terms of a sum (through +, binary -, neg)."""
+    h = t.get("head") if isinstance(t, dict) else None
+    if h == "+":
+        return [x for a in t["args"] for x in _additive_terms(a, sign)]
+    if h == "-" and len(t["args"]) == 2:
+        return _additive_terms(t["args"][0], sign) + _additive_terms(t["args"][1], -sign)
+    if h == "neg" or (h == "-" and len(t["args"]) == 1):
+        return _additive_terms(t["args"][0], -sign)
+    return [(sign, t)]
+
+
+def _index_annotations(stmt: str):
+    """T[i : 3, j : 0 .. 3] := body -> ("T[i, j] := body", {"i": 3, "j": 4})."""
+    import re
+    m = re.match(r"^(\s*[A-Za-z][A-Za-z0-9]*)\[([^\[\]]*)\](\s*:=.*)$", stmt)
+    if not m or ":" not in m.group(2):
+        return stmt, {}
+    names, ranges = [], {}
+    for item in m.group(2).split(","):
+        if ":" in item:
+            nm, dom = (x.strip() for x in item.split(":", 1))
+            if ".." in dom:
+                lo, hi = (x.strip() for x in dom.split(".."))
+                if lo != "0":
+                    raise ScriptError("index ranges start at 0 (list positions); write the count, e.g. T[i : 3]")
+                ranges[nm] = int(hi) + 1
+            else:
+                ranges[nm] = int(dom)
+        else:
+            nm = item.strip()
+        names.append(nm)
+    return f"{m.group(1)}[{', '.join(names)}]{m.group(3)}", ranges
+
+
+def _length_at(v, depth):
+    """The length of the nested list v at the given depth (None when it is not a list there)."""
+    for _ in range(depth):
+        if not isinstance(v, list) or not v:
+            return None
+        v = v[0]
+    return len(v) if isinstance(v, list) else None
+
+
 def _is_inf(v) -> bool:
     return not isinstance(v, Expr) and str(v) in ("oo", "-oo")
 
@@ -167,6 +285,10 @@ def _reassociate(t):
     if not isinstance(t, dict) or "head" not in t:
         return t
     head, args = t["head"], t["args"]
+    if head == "//" and len(args) == 2 and args[0].get("head") == ":=":
+        # a := e // f  is  a := (e // f)
+        inner = args[0]
+        return _reassociate({"head": ":=", "args": [inner["args"][0], {"head": "//", "args": [inner["args"][1], args[1]]}]})
     if head == "@" and len(args) == 2:
         left, right = args
         if left.get("head") in (":=", "=", "->"):
@@ -206,38 +328,84 @@ def _rotate(e, r):
 # ---------------------------------------------------------------- the interpreter
 
 class Interpreter:
-    def __init__(self, out=None, echo: bool = True):
+    def __init__(self, out=None, echo: bool = True, trace: bool = False):
         self.out = out if out is not None else sys.stdout
         self.echo = echo
+        self.trace = trace
         self.env = {}
         self.assumed = {}
+        self.generators = set()
+        self.index_ranges = {}    # index name -> number of values (indexRange)
+        self.default_range = None
         self.passed = 0
+        self.heuristic = 0
         self.failed = []
+        self.warnings = []
+        self.report = []          # (kind, payload) for the markdown report
+        self.generation = 0       # bumped on every global binding (invalidates memoised calls)
+        self.name, self.lineno = "<script>", 0
 
     def emit(self, text: str = ""):
         print(text, file=self.out)
+
+    def warn(self, message: str):
+        text = f"warning: {self.name}:{self.lineno}: {message}"
+        self.warnings.append(text)
+        print(text, file=sys.stderr)
+
+    def bind(self, name: str, value):
+        """A global binding, with a warning when it hides a built-in, a constant or a generator."""
+        if name in BUILTINS or name in SPECIAL:
+            self.warn(f"'{name}' hides the built-in function of that name")
+        elif name in CONSTANTS:
+            self.warn(f"'{name}' hides the constant {name}")
+        elif name in self.generators and not isinstance(value, NCElement):
+            self.warn(f"'{name}' hides an algebra generator")
+        self.env[name] = value
+        self.generation += 1
 
     # ------------------------------------------------------------ running
 
     def run(self, text: str, name: str = "<script>"):
         started = time.perf_counter()
+        self.name = name
         for lineno, stmt in _statements(text):
+            self.lineno = lineno
+            t0 = time.perf_counter()
+            names, rhs_text = _destructuring(stmt)
             try:
-                tree = _reassociate(json.loads(_core.facet_convert(stmt, "surface", "object")))
+                stmt_parsed, self.local_ranges = _index_annotations(stmt) if not names else (stmt, {})
+            except ScriptError as ex:
+                raise ScriptError(f"{name}:{lineno}: {ex}\n  in: {stmt}") from None
+            try:
+                tree = _reassociate(json.loads(_core.facet_convert(rhs_text if names else stmt_parsed, "surface", "object")))
             except Exception as ex:
                 raise ScriptError(f"{name}:{lineno}: cannot parse: {stmt}\n  {ex}") from None
             try:
-                self.statement(tree, stmt)
+                if names:
+                    self.destructure(names, tree)
+                else:
+                    self.statement(tree, stmt)
             except ScriptError as ex:
                 raise ScriptError(f"{name}:{lineno}: {ex}\n  in: {stmt}") from None
             except Exception as ex:  # noqa: BLE001 - reported with the statement
                 raise ScriptError(f"{name}:{lineno}: {type(ex).__name__}: {ex}\n  in: {stmt}") from None
+            if self.trace:
+                print(f"trace: {name}:{lineno}: {time.perf_counter() - t0:.3f} s  {stmt[:70]}", file=sys.stderr)
         self.elapsed = time.perf_counter() - started
         return self
+
+    def destructure(self, names, tree):
+        value = self.eval(tree, self.env)
+        if not isinstance(value, list) or len(value) != len(names):
+            raise ScriptError(f"{', '.join(names)} := ... needs a list of {len(names)} values")
+        for n, v in zip(names, value):
+            self.bind(n, v)
 
     def statement(self, t, src: str):
         if "atom" in t and t["atom"] == "str":
             self.emit(t["value"])
+            self.report.append(("text", t["value"]))
             return
         head = t.get("head")
         if head == ":=":
@@ -246,34 +414,182 @@ class Interpreter:
         if head == "check":
             self.check(t, src)
             return
-        v = self.eval(t, self.env)
-        if head in ("show", "print", "assume", "declare", "indices", "algebra") or v is None:
+        v = self.eval_contracted(t)
+        if head in ("show", "print", "assume", "declare", "indices", "algebra", "indexRange") or v is None:
             return
         if self.echo:
             self.emit(f"  » {src}")
             self.emit(f"    {_show(v)}")
+        self.report.append(("result", (src, v)))
 
     def assign(self, lhs, rhs):
         if lhs.get("atom") == "sym":
-            self.env[lhs["value"]] = self.eval(rhs, self.env)
+            if self.contracted(rhs):
+                # s := A[i, j] B[i, j]: a full contraction (Einstein summation, no free index)
+                self.bind(lhs["value"], self.indexed({"head": "at", "args": [lhs]}, rhs))
+            else:
+                self.bind(lhs["value"], self.eval(rhs, self.env))
+            return
+        if lhs.get("head") == "at" and lhs["args"][0].get("atom") == "sym" and \
+                all(a.get("atom") == "sym" for a in lhs["args"][1:]):
+            self.bind(lhs["args"][0]["value"], self.indexed(lhs, rhs))
             return
         if "head" in lhs and all(a.get("atom") == "sym" for a in lhs["args"]):
             name = lhs["head"]
-            self.env[name] = UserFunction(name, [a["value"] for a in lhs["args"]], rhs, self.env)
+            self.bind(name, UserFunction(name, [a["value"] for a in lhs["args"]], rhs, self.env))
             return
-        raise ScriptError("the left side of := must be a name or f(x, ...)")
+        raise ScriptError("the left side of := must be a name, f(x, ...) or T[i, j]")
+
+    def eval_contracted(self, t):
+        """Evaluates a statement-level expression, summing Einstein dummies when there are any."""
+        if self.contracted(t):
+            return self.indexed({"head": "at", "args": [{"atom": "sym", "value": "_"}]}, t)
+        return self.eval(t, self.env)
+
+    def contracted(self, t) -> bool:
+        """True when some list is indexed by an unbound name (an Einstein dummy)."""
+        if not isinstance(t, dict) or "head" not in t:
+            return False
+        if t["head"] in ("lam", "table", "sum", "product", "integrate", "diff") and t["args"] and \
+                t["args"][0].get("head") == "binder":
+            return False
+        if t["head"] in ("at", "epsilon") or (t["head"] == "delta" and len(t["args"]) == 2):
+            for a in t["args"][1:] if t["head"] == "at" else t["args"]:
+                if a.get("atom") == "sym" and a["value"] not in self.env and a["value"] not in CONSTANTS:
+                    return True
+        return any(self.contracted(a) for a in t["args"])
+
+    def indexed(self, lhs, rhs):
+        """T[i, j] := body with Einstein summation. An index name in the body that is not on the left
+        (and not bound) is a dummy: it must occur at least twice and is summed at the lowest node
+        containing all its occurrences; when that node is a sum, separately in each of its terms
+        that contains it (a[i] b[i] + c[i] d[i] sums each product). Ranges come from the lengths of
+        the lists the indices address."""
+        free = [a["value"] for a in lhs["args"][1:]]
+        ranges, occ = {}, {}
+
+        def is_index(nm):
+            return nm in free or (nm not in self.env and nm not in CONSTANTS)
+
+        def note(nm, path, size):
+            occ.setdefault(nm, []).append(path)
+            if size is not None:
+                if ranges.get(nm, size) != size:
+                    raise ScriptError(f"index {nm} runs over ranges of different lengths")
+                ranges[nm] = size
+
+        def symbols_in(t):
+            if t.get("atom") == "sym":
+                return [t["value"]]
+            return [n for a in t.get("args", []) for n in symbols_in(a)]
+
+        def scan(t, path):
+            if not isinstance(t, dict) or "head" not in t:
+                return
+            if t["head"] == "at":
+                container = None
+                for depth, a in enumerate(t["args"][1:]):
+                    if a.get("atom") == "sym":
+                        if not is_index(a["value"]):
+                            continue
+                        if container is None:
+                            try:
+                                container = self.eval(t["args"][0], {})
+                            except Exception:
+                                container = False
+                        note(a["value"], path, _length_at(container, depth))
+                    else:
+                        # an index expression such as i + 1: an occurrence, the range comes from elsewhere
+                        for nm in symbols_in(a):
+                            if is_index(nm) and nm not in ("I", "pi"):
+                                note(nm, path, None)
+                scan(t["args"][0], path + (0,))
+                return
+            if t["head"] == "epsilon":
+                # the n-dimensional Levi-Civita symbol: each index runs over 0 .. n-1
+                for a in t["args"]:
+                    if a.get("atom") == "sym" and is_index(a["value"]):
+                        note(a["value"], path, len(t["args"]))
+                return
+            if t["head"] == "delta" and len(t["args"]) == 2:
+                for a in t["args"]:
+                    if a.get("atom") == "sym" and is_index(a["value"]):
+                        note(a["value"], path, None)
+                return
+            for k, a in enumerate(t["args"]):
+                scan(a, path + (k,))
+        scan(rhs, ())
+        placements = {}   # path -> [dummy names summed there]
+
+        def place(name, paths, node, prefix):
+            # lowest common ancestor of the occurrences, pushed through sums
+            lca = paths[0]
+            for q in paths[1:]:
+                n = 0
+                while n < min(len(lca), len(q)) and lca[n] == q[n]:
+                    n += 1
+                lca = lca[:n]
+            sub = node
+            for k in lca[len(prefix):]:
+                sub = sub["args"][k]
+            if sub.get("head") in ("+", "-", "neg", "=", "!=", "<", ">", "<=", ">=", "&&", "||", "list", "->"):
+                # sums, the sides of equations and list entries are separate summation scopes
+                for k in range(len(sub["args"])):
+                    group = [q for q in paths if len(q) > len(lca) and q[len(lca)] == k]
+                    if group:
+                        place(name, group, sub["args"][k], lca + (k,))
+                return
+            if len(paths) < 2:
+                raise ScriptError(f"index {name} occurs once in a term: free indices must appear on the left")
+            placements.setdefault(lca, []).append(name)
+
+        for name, paths in occ.items():
+            if name not in free:
+                place(name, paths, rhs, ())
+        declared = {**self.index_ranges, **getattr(self, "local_ranges", {})}
+        for n in set(free) | {d for ds in placements.values() for d in ds}:
+            if n in declared:
+                if n in ranges and ranges[n] != declared[n]:
+                    raise ScriptError(f"index {n} is declared with {declared[n]} values but runs over {ranges[n]} here")
+                ranges[n] = declared[n]
+            elif n not in ranges:
+                if self.default_range is None:
+                    raise ScriptError(f"the range of index {n} is not known: it must index a list or epsilon on the "
+                                      f"right, or be declared with {n} : count on the left or indexRange(count, {n})")
+                ranges[n] = self.default_range
+
+        def rewrite(t, path):
+            if isinstance(t, dict) and "head" in t:
+                t = {**t, "args": [rewrite(a, path + (k,)) for k, a in enumerate(t["args"])]}
+            for name in placements.get(path, []):
+                t = {"head": "sum", "args": [{"head": "binder", "args": [{"atom": "sym", "value": name},
+                     {"head": "range", "args": [{"atom": "int", "value": "0"},
+                                                {"atom": "int", "value": str(ranges[name] - 1)}]}]}, t]}
+            return t
+        body = rewrite(rhs, ())
+
+        def build(prefix):
+            if len(prefix) == len(free):
+                return self.eval(body, dict(zip(free, (api.number(v) for v in prefix))))
+            return [build(prefix + (k,)) for k in range(ranges[free[len(prefix)]])]
+        return build(())
 
     def check(self, t, src):
         args = t["args"]
         if len(args) != 1:
             raise ScriptError("check takes one equation or condition")
-        ok, detail = self.truth(self.eval(args[0], self.env))
+        self._heuristic = False
+        ok, detail = self.truth(self.eval_contracted(args[0]))
         if ok:
             self.passed += 1
-            self.emit(f"  ✓ {src}")
+            mark = "✓~" if self._heuristic else "✓"
+            self.heuristic += self._heuristic
+            self.emit(f"  {mark} {src}" + ("   (by the simplify search)" if self._heuristic else ""))
+            self.report.append(("check", (src, True, self._heuristic)))
         else:
             self.failed.append(src)
             self.emit(f"  ✗ {src}" + (f"   (difference: {_show(detail)})" if detail is not None else ""))
+            self.report.append(("check", (src, False, False)))
 
     def truth(self, v):
         if isinstance(v, bool):
@@ -287,8 +603,15 @@ class Interpreter:
                     return ok, d
             return True, None
         if isinstance(v, Expr):
-            return is_zero(v), (None if is_zero(v) else simplify_full(v))
+            return self.zero(v)
         raise ScriptError(f"check: cannot decide {_show(v)}")
+
+    def zero(self, d):
+        ok, trust = calculus.zero_test(d)
+        if ok:
+            self._heuristic = self._heuristic or trust == "heuristic"
+            return True, None
+        return False, calculus.canonical(d)
 
     def equal(self, a, b):
         if isinstance(a, list) or isinstance(b, list):
@@ -313,8 +636,9 @@ class Interpreter:
             ok = (not z.terms) if isinstance(z, tensor.TensorExpr) else z == 0
             return ok, None if ok else z
         if isinstance(a, Expr) and isinstance(b, Expr):
-            d = simplify_full(a - b)
-            return d == 0, (None if d == 0 else d)
+            return self.zero(a - b)
+        if isinstance(a, Operator) or isinstance(b, Operator):
+            raise ScriptError("operators are compared by applying them: check(A(F) = B(F))")
         ok = a == b
         return bool(ok), None if ok else f"{_show(a)} != {_show(b)}"
 
@@ -364,9 +688,24 @@ class Interpreter:
         if isinstance(f, UserFunction):
             if len(vals) != len(f.params):
                 raise ScriptError(f"{f.name} takes {len(f.params)} arguments")
+            key = None
+            if f.env is self.env:
+                try:
+                    key = tuple(vals)
+                    hash(key)
+                except TypeError:
+                    key = None
+            if key is not None:
+                if f.generation != self.generation:
+                    f.cache, f.generation = {}, self.generation
+                if key in f.cache:
+                    return f.cache[key]
             local = dict(f.env) if f.env is not self.env else {}
             local.update(zip(f.params, vals))
-            return self.eval(f.body, local)
+            out = self.eval(f.body, local)
+            if key is not None:
+                f.cache[key] = out
+            return out
         if callable(f):
             return f(*vals)
         if isinstance(f, Expr) and f.kind == "symbol":
@@ -428,9 +767,34 @@ def _sp_at(it, args, env, attrs):
 
 
 def _sp_lambda(it, args, env, attrs):
-    name, _ = _binder(args[0])
-    body = args[1]
-    return UserFunction("lambda", [name], body, {**it.env, **env} if env else it.env)
+    names = [_binder(b)[0] for b in args[:-1]]
+    body = args[-1]
+    return UserFunction("lambda", names, body, {**it.env, **env} if env else it.env)
+
+
+def _sp_replace_all(it, args, env, attrs):
+    """e /. rule, e /. list(rules): substitution (FacetIR §5.4.10.2)."""
+    e = it.eval(args[0], env)
+    r = it.eval(args[1], env)
+    return _substitute(e, r if isinstance(r, list) and not isinstance(r, Rule) else [r])
+
+
+def _sp_pipe(it, args, env, attrs):
+    """e // f is f(e); e // f(a, b) is f(e, a, b)."""
+    f = args[1]
+    if f.get("atom") == "sym":
+        return it.eval({"head": f["value"], "args": [args[0]]}, env)
+    if "head" in f:
+        return it.eval({"head": f["head"], "args": [args[0]] + f["args"], **({"attrs": f["attrs"]} if f.get("attrs") else {})}, env)
+    raise ScriptError("// needs a function on its right")
+
+
+def _sp_and(it, args, env, attrs):
+    return all(it.truth(it.eval(a, env))[0] for a in args)
+
+
+def _sp_or(it, args, env, attrs):
+    return any(it.truth(it.eval(a, env))[0] for a in args)
 
 
 def _sp_subst(it, args, env, attrs):
@@ -584,16 +948,43 @@ def _sp_assume(it, args, env, attrs):
 
 
 def _sp_algebra(it, args, env, attrs):
-    """algebra(list(gens...), list(relations...)): a noncommutative algebra; the generator
-    names become bound to its generators."""
-    if len(args) != 2 or args[0].get("head") != "list" or args[1].get("head") != "list":
-        raise ScriptError("algebra(list(generators), list(relations))")
-    names = [g["value"] for g in args[0]["args"]]
-    rels = [_core.facet_convert(json.dumps(r), "object", "surface") for r in args[1]["args"]]
+    """algebra(list(gens...), relations): a noncommutative algebra; the generator names become
+    bound to its generators. The relations are a list of equations, written out or generated
+    (``table``, ``flatten``): while they are evaluated the generator names are plain symbols and
+    ``comm(a, b)`` stays symbolic."""
+    if len(args) != 2:
+        raise ScriptError("algebra(list(generators), relations)")
+    if args[0].get("head") == "list" and all(g.get("atom") == "sym" for g in args[0]["args"]):
+        names = [g["value"] for g in args[0]["args"]]
+    else:
+        gens = it.eval(args[0], env)
+        if not isinstance(gens, list) or not all(isinstance(g, Expr) and g.kind == "symbol" for g in gens):
+            raise ScriptError("algebra: the generators must be a list of names")
+        names = [g.name for g in gens]
+    plain = {n: api.symbol(n) for n in names}
+    rels = []
+
+    def collect(v):
+        if isinstance(v, list):
+            for x in v:
+                collect(x)
+        elif isinstance(v, Equation):
+            rels.append(f"{_surface(v.lhs)} = {_surface(v.rhs)}")
+        elif v is True:
+            pass  # an identity that L0 already decided, e.g. comm(a, a) = 0
+        else:
+            raise ScriptError(f"algebra: a relation must be an equation, got {_show(v)}")
+    collect(it.eval(args[1], {**env, **plain}))
     alg = Algebra(names, rels, dialect="surface")
     for n in names:
+        it.generators.add(n)
         it.env[n] = alg.gen(n)
+    it.generation += 1
     return alg
+
+
+def _surface(v):
+    return _core.to_text(_num(v), "surface") if isinstance(v, (Expr, int)) else str(v)
 
 
 def _sp_indices(it, args, env, attrs):
@@ -603,6 +994,38 @@ def _sp_indices(it, args, env, attrs):
         name = a["value"]
         it.env[name] = space.indices(name)
     return None
+
+
+def _sp_index_range(it, args, env, attrs):
+    """indexRange(n, i, j, ...): the index names run over 0 .. n-1 in Einstein sums;
+    indexRange(n) alone sets the range of every index that is not otherwise determined.
+    n may also be written 0 .. n-1."""
+    if not args:
+        raise ScriptError("indexRange(count, names...)")
+    n = _range_count(it.eval(args[0], env) if args[0].get("head") != "range" else args[0], it, env)
+    names = []
+    for a in args[1:]:
+        if a.get("atom") != "sym":
+            raise ScriptError("indexRange: index names must be identifiers")
+        names.append(a["value"])
+    if names:
+        for nm in names:
+            it.index_ranges[nm] = n
+    else:
+        it.default_range = n
+    return None
+
+
+def _range_count(v, it, env):
+    if isinstance(v, dict):  # an unevaluated a .. b
+        lo, hi = _int(it.eval(v["args"][0], env)), _int(it.eval(v["args"][1], env))
+        if lo != 0:
+            raise ScriptError("index ranges start at 0 (list positions); write the count, e.g. indexRange(3, i)")
+        return hi + 1
+    n = _int(v)
+    if n <= 0:
+        raise ScriptError("an index range needs a positive count")
+    return n
 
 
 def _sp_if(it, args, env, attrs):
@@ -627,11 +1050,13 @@ def _compare(op):
 
 
 SPECIAL = {
+    "/.": _sp_replace_all, "//": _sp_pipe, "&&": _sp_and, "||": _sp_or,
     "+": _sp_arith("+"), "-": _sp_arith("-"), "*": _sp_arith("*"), "/": _sp_arith("/"), "^": _sp_arith("^"),
     "neg": _sp_arith("neg"), "=": _sp_equation, "->": _sp_rule, "list": _sp_list, "set": _sp_list, "at": _sp_at,
     "lam": _sp_lambda, "subst": _sp_subst, "diff": _sp_diff, "integrate": _sp_integrate, "sum": _sp_sum,
     "product": _sp_product, "table": _sp_table, "series": _sp_series, "lim": _sp_lim, "show": _sp_show,
     "print": _sp_show, "assume": _sp_assume, "algebra": _sp_algebra, "indices": _sp_indices, "if": _sp_if,
+    "indexRange": _sp_index_range,
     "<": _compare("<"), ">": _compare(">"), "<=": _compare("<="), ">=": _compare(">="), "!=": _compare("!="),
 }
 
@@ -672,9 +1097,48 @@ def _solve(eqs, unknowns):
                 roots = None
         if roots is not None:
             return [[Rule((u, simplify_full(r)))] for r in roots]
+    # systems: replace applied functions by symbols, try the linear solver, then the polynomial
+    # (Groebner, possibly parametric) solver
+    syms = [api.symbol(f"wsUnknown{k}") if u.kind == "call" else u for k, u in enumerate(unknowns)]
+    forms = [_replace_all(f, unknowns, syms) for f in forms]
     from .algebra import solve_linear
-    lin = solve_linear(forms, unknowns)
-    return [[Rule((u, simplify_full(lin[u]))) for u in unknowns]]
+    try:
+        lin = solve_linear(forms, syms)
+        return [[Rule((u, calculus.canonical(lin[s]))) for u, s in zip(unknowns, syms)]]
+    except Exception:
+        pass
+    from .solve import solve as poly_solve
+    nums = [api.numerator(api.together(f)) for f in forms]
+    result = poly_solve(nums, syms).exact()
+    return [[Rule((u, calculus.canonical(sol[s]))) for u, s in zip(unknowns, syms)] for sol in result]
+
+
+def _replace_all(e, olds, news):
+    for o, n in zip(olds, news):
+        if o is not n:
+            e = api.replace(e, o, n)
+    return e
+
+
+def _delta(*a):
+    """delta(L): the Kronecker head of an index space; delta(i, j): 1 if i = j else 0 (integers)."""
+    if len(a) == 1:
+        return a[0].delta
+    if len(a) == 2:
+        return api.number(int(_int(a[0]) == _int(a[1])))
+    raise ScriptError("delta(L) or delta(i, j)")
+
+
+def _perm_sign(p):
+    """Sign of a sequence of distinct integers as a permutation of its sorted values; 0 with a repeat."""
+    if len(set(p)) != len(p):
+        return 0
+    sign, p = 1, list(p)
+    for i in range(len(p)):
+        for j in range(i + 1, len(p)):
+            if p[i] > p[j]:
+                sign = -sign
+    return sign
 
 
 def _partial(e, node):
@@ -688,6 +1152,40 @@ def _partial(e, node):
 def _numeric(e, digits):
     """A certified numerical enclosure (a ball) of an exact expression."""
     return api.evaluate(_num(e), backend="arb", digits=_int(digits))
+
+
+def _comm(a, b):
+    """[a, b]: algebra elements and operators commute out; plain expressions stay symbolic
+    (comm(L1, L2)), so relations for algebra(...) can be generated."""
+    if isinstance(a, (Operator, NCElement)) or isinstance(b, (Operator, NCElement)):
+        return a * b - b * a
+    return api.function("comm", 2)(_num(a), _num(b))
+
+
+def _anticomm(a, b):
+    if isinstance(a, (Operator, NCElement)) or isinstance(b, (Operator, NCElement)):
+        return a * b + b * a
+    return api.function("anticomm", 2)(_num(a), _num(b))
+
+
+def _op(f):
+    if isinstance(f, Operator):
+        return f
+    if isinstance(f, UserFunction):
+        it = _CURRENT
+        return Operator(lambda v: it.apply(f, [v]), "op")
+    if callable(f):
+        return Operator(f, getattr(f, "__name__", "op"))
+    raise ScriptError("op takes a function f |-> ...")
+
+
+def _solve_for(eq, u):
+    """The solution for u: one value, or a list of values when there are several."""
+    sols = _solve(eq, u)
+    vals = [r[1] for sol in sols for r in sol if r[0] == u]
+    if not vals:
+        raise ScriptError("solveFor: no solution")
+    return vals[0] if len(vals) == 1 else vals
 
 
 def _coefficient(e, x, n=None):
@@ -755,9 +1253,10 @@ BUILTINS = {
     "simplify": lambda e: _deep(simplify_full, e),
     "numerator": _builtin("numerator"), "denominator": _builtin("denominator"),
     "collect": lambda e, x: api.collect(_num(e), x, "together"), "coefficient": _coefficient,
-    "solve": _solve, "lhs": _lhs, "rhs": _rhs, "zeroForm": lambda eq: calculus._as_zero_form(eq),
+    "solve": _solve, "solveFor": _solve_for, "lhs": _lhs, "rhs": _rhs, "zeroForm": lambda eq: calculus._as_zero_form(eq),
     # calculus
-    "dsolve": lambda eq, f: calculus.dsolve(eq, f), "eulerLagrange": lambda L, *fs: calculus.euler_lagrange(
+    "dsolve": lambda eq, f, *conds: calculus.dsolve(eq, f, *conds),
+    "epsilon": lambda *idx: api.number(_perm_sign([_int(i) for i in idx])), "eulerLagrange": lambda L, *fs: calculus.euler_lagrange(
         L, fs[0] if len(fs) == 1 else list(fs)),
     "powerRecurrence": _power_recurrence, "limit": lambda e, x, a, d="both": api.limit(_num(e), x, a, d),
     "taylorCoefficient": _taylor_coefficient, "normal": _normal,
@@ -777,7 +1276,8 @@ BUILTINS = {
     "sqrtDet": lambda g: g.sqrt_det(), "geodesics": lambda g, curve: g.geodesic_equations(curve),
     "components": lambda g: g.g,
     # noncommutative algebra
-    "comm": lambda a, b: commutator(a, b), "anticomm": lambda a, b: anticommutator(a, b),
+    "comm": _comm, "anticomm": _anticomm, "op": _op,
+    "apply": lambda A, f: A(f) if not isinstance(A, UserFunction) else _CURRENT.apply(A, [f]),
     # indexed tensors
     "indexSpace": _space, "tensorHead": _tensor_head,
     "symmetric": lambda n, slots=None: tensor.symmetric(_int(n), None if slots is None else [_int(k) for k in slots]),
@@ -786,7 +1286,7 @@ BUILTINS = {
     "riemannTensor": lambda L, name="R": tensor.riemann_tensor(L, name),
     "nabla": tensor.covariant_derivative, "covariantDerivative": tensor.covariant_derivative,
     "tensorReduce": lambda e: tensor.tensor_reduce(e), "canonicalize": tensor.canonicalize_indices,
-    "metricTensor": lambda L: L.metric, "delta": lambda L: L.delta,
+    "metricTensor": lambda L: L.metric, "delta": lambda *a: _delta(*a),
     "leviCivita": lambda L, s: tensor.levi_civita(L, _int(s)),
     "tensorBasis": lambda heads, **kw: tensor.tensor_basis(heads),
     # matrices (lists of rows)
@@ -798,7 +1298,7 @@ BUILTINS = {
     "last": lambda v: v[-1], "flatten": lambda v: [y for x in v for y in (x if isinstance(x, list) else [x])],
 }
 
-CONSTANTS = {"I": lambda: api.I, "pi": lambda: api.pi, "E": lambda: api.E, "inf": lambda: api.oo,
+CONSTANTS = {"I": lambda: api.I, "pi": lambda: api.pi, "inf": lambda: api.oo,
              "oo": lambda: api.oo, "true": lambda: True, "false": lambda: False}
 
 _CURRENT = None
@@ -806,12 +1306,12 @@ _CURRENT = None
 
 # ---------------------------------------------------------------- entry points
 
-def run_text(text: str, out=None, name: str = "<script>", echo: bool = True) -> Interpreter:
+def run_text(text: str, out=None, name: str = "<script>", echo: bool = True, trace: bool = False) -> Interpreter:
     """Runs script text; returns the interpreter (``passed``, ``failed``, ``env``). Unknown
     functions are declared in the default context, as with ``function()``: scripts run in one
     process share those declarations (the command line runs each file in its own process)."""
     global _CURRENT
-    it = Interpreter(out, echo)
+    it = Interpreter(out, echo, trace)
     _CURRENT = it
     return it.run(text, name)
 
@@ -822,36 +1322,95 @@ def run_script(path: str, out=None, echo: bool = True) -> Interpreter:
         return run_text(fh.read(), out, path, echo)
 
 
+def _latex(v) -> str:
+    if isinstance(v, bool):
+        return r"\mathrm{true}" if v else r"\mathrm{false}"
+    if isinstance(v, Rule):
+        return f"{_latex(v[0])} \\to {_latex(v[1])}"
+    if isinstance(v, Equation):
+        return f"{_latex(v.lhs)} = {_latex(v.rhs)}"
+    if isinstance(v, list):
+        if v and all(isinstance(r, list) and r and not isinstance(r[0], list) for r in v) and \
+                len({len(r) for r in v}) == 1:
+            rows = " \\\\ ".join(" & ".join(_latex(x) for x in r) for r in v)
+            return r"\begin{pmatrix}" + rows + r"\end{pmatrix}"
+        return r"\left(" + r",\; ".join(_latex(x) for x in v) + r"\right)"
+    if isinstance(v, (Expr, int)):
+        return api.latex(_num(v))
+    return r"\texttt{" + str(v).replace("_", r"\_").replace("{", r"\{").replace("}", r"\}") + "}"
+
+
+def write_markdown(it: Interpreter, path: str, title: str):
+    """The run as a document: narration as text, results as display math, checks as a list."""
+    lines = [f"# {title}", ""]
+    for kind, payload in it.report:
+        if kind == "text":
+            lines += [payload, ""]
+        elif kind == "result":
+            src, v = payload
+            lines += [f"`{src}`", "", "$$", _latex(v), "$$", ""]
+        else:
+            src, ok, heuristic = payload
+            mark = "✓" if ok and not heuristic else ("✓ (simplify search)" if ok else "✗ FAILED")
+            lines += [f"- {mark} `{src}`", ""]
+    lines += [f"*{it.passed} checks passed" + (f", {len(it.failed)} failed" if it.failed else "") + "*", ""]
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines))
+
+
 def main(argv=None) -> int:
+    """wolfsymb run [--md] [--trace] file.ws ...: --md writes file.md next to each script (a
+    document with typeset results), --trace prints the time of every statement."""
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "run":
         argv = argv[1:]
-    if not argv or argv[0] in ("-h", "--help", "help"):
+    flags = [a for a in argv if a.startswith("--")]
+    paths = [a for a in argv if not a.startswith("--")]
+    unknown = set(flags) - {"--md", "--trace", "--help"}
+    if unknown:
+        print(f"unknown option {sorted(unknown)[0]}", file=sys.stderr)
+        return 2
+    if not paths or "--help" in flags or paths[0] in ("-h", "help"):
         print(__doc__)
+        print("Options: --md (write a markdown report next to each script), --trace (time per statement)")
         print("Built-in functions:", ", ".join(sorted(set(BUILTINS) | set(SPECIAL) - set("+-*/^"))))
         return 0
-    if len(argv) > 1:
+    if len(paths) > 1:
         # Function declarations live in the process's default context, so independent scripts
         # run in separate processes.
         import subprocess
         status = 0
-        for path in argv:
+        for path in paths:
             sys.stdout.flush()
-            code = subprocess.call([sys.executable, "-m", "wolfsymb", path])
+            code = subprocess.call([sys.executable, "-m", "wolfsymb", *flags, path])
             status = max(status, code)
         return status
-    path = argv[0]
+    path = paths[0]
     try:
-        it = run_script(path)
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        global _CURRENT
+        it = Interpreter(trace="--trace" in flags)
+        _CURRENT = it
+        it.run(text, path)
     except ScriptError as ex:
         sys.stdout.flush()
         print(f"error: {ex}", file=sys.stderr)
         return 2
+    if "--md" in flags:
+        import os
+        md = os.path.splitext(path)[0] + ".md"
+        write_markdown(it, md, os.path.basename(path))
+        print(f"wrote {md}")
     summary = f"== {path}: {it.passed} checks passed"
+    if it.heuristic:
+        summary += f" ({it.heuristic} by the simplify search)"
     status = 0
     if it.failed:
         summary += f", {len(it.failed)} FAILED"
         status = 1
+    if it.warnings:
+        summary += f", {len(it.warnings)} warnings"
     print(summary + f" ({it.elapsed:.1f} s)")
     return status
 

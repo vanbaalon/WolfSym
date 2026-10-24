@@ -79,8 +79,8 @@ def test_function_heads():
     assert function("f", 1) is f or function("f", 1).name == "f"  # idempotent re-declaration
     with pytest.raises(ArityError):
         f(x, x)
-    with pytest.raises(DeclarationConflictError):
-        function("f", 2)
+    f2 = function("f", 2)  # name and arity identify a function: f(x) and f(x, y) coexist
+    assert f2(x, x) != f(x) and f2(x, x).head.arity == 2
     with pytest.raises(DeclarationConflictError):
         function("sin", 2)
 

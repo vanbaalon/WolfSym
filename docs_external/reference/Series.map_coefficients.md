@@ -24,7 +24,7 @@ series(exp(a * x), x, 0, 3).map_coefficients(lambda c: substitute(c, {a: 2}))
 zeta_reduce(series(gamma(1 + x), x, 0, 3))
 ```
 ```text
-= 1 - EulerGamma * x + x^2 * (pi^2 / 12 + EulerGamma^2 / 2) + x^3 * (-(pi^2) * EulerGamma / 12 - EulerGamma^3 / 6 - zeta(3) / 3) + O(x^4)
+= 1 - EulerGamma * x + x^2 * (pi^2 / 12 + EulerGamma^2 / 2) + x^3 * (-pi^2 * EulerGamma / 12 - EulerGamma^3 / 6 - zeta(3) / 3) + O(x^4)
 ```
 
 ## Related functions

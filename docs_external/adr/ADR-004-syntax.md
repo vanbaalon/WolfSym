@@ -10,7 +10,8 @@ FacetIR (github.com/vanbaalon/facet-ir) defines one tree with Surface, Strict, C
 - `_` in an identifier marks an index, so WolfSymb names are `[A-Za-z][A-Za-z0-9]*`, and heads use camelCase;
 - `I`, `pi` and `inf` are protected names;
 - rationals are `rat` atoms in Core and Object;
-- unary minus binds to a primary, so `-x^2` is `(-x)^2`;
+- prefix minus binds below `^`, so `-x^2` is `-(x^2)` (FacetIR amendment of 24 October 2026; it was `(-x)^2`, which silently broke a physics derivation), and juxtaposition multiplies (`2 x`, `a b`), with `-`/`+` after an operand always binary;
+- `/.` substitutes at precedence 42 (above `=`, `:=`, `|->`), `//` applies a function, `u'(x)` differentiates;
 - heads outside the kernel's vocabulary are reported as unsupported, never guessed.
 
 Tree-level conformance is tested against the examples in FacetIR's documentation.

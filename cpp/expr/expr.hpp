@@ -218,7 +218,7 @@ public:
     const Head* function(const std::string& name, int arity);  // idempotent
     const Head* builtin(Builtin b);
     const Head* derivative(const Head* base, const std::vector<int>& orders);
-    const Head* find_function(const std::string& name) const;
+    const Head* find_function(const std::string& name, int arity) const;
 
     // Frequently used numbers, held permanently.
     const Expr& zero() const { return zero_; }

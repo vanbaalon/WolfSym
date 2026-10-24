@@ -59,7 +59,7 @@ E.small_u(eta(u, 3, 2), order=0, reduce=False)
 E.small_u(eta(u, 2), order=1, at=-I)
 ```
 ```text
-= 1 / (u + I)^2 + (-(pi^2) / 6 - 1) + (u + I) * (2 * I - 2 * I * zeta(3)) + O((u + I)^2)
+= 1 / (u + I)^2 + (-pi^2 / 6 - 1) + (u + I) * (2 * I - 2 * I * zeta(3)) + O((u + I)^2)
 ```
 
 ## Related functions

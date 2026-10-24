@@ -225,7 +225,7 @@ const std::set<std::string>& unsupported_heads() {
         "binder", "range", "approach", "lam", "int", "sum", "prod", "lim", "forall", "exists",
         "set", "seq", "setbuild", "dict", "pair", "at", "slice", "end", "idx", "up", "down",
         "meta", "rule", "goal", "broadcast", "args", "subst", "@", "=", "!=", "<", ">", "<=",
-        ">=", "===", "~=", "~>", "=>", ":=", "->", "|>",
+        ">=", "===", "~=", "~>", "=>", ":=", "->", "|>", "&&", "||", "params",
         // Operations: evaluated by a kernel entry point, never by parsing.
         "simplify", "expand", "factor", "solve", "together", "cancel", "apart", "series", "limit",
         "integrate", "collect", "evaluate", "N", "normal", "seriesCoefficient", "coeff", "O"};
@@ -296,7 +296,8 @@ private:
     }
 
     const Head* function_head(const std::string& name, size_t nargs) {
-        if (const Head* h = ctx_->find_function(name)) {
+        int want = is_variadic_head_name(name) ? -1 : (int)nargs;
+        if (const Head* h = ctx_->find_function(name, want)) {
             if (h->arity >= 0 && h->arity != (int)nargs)
                 throw ArityError("'" + name + "' takes " + std::to_string(h->arity) + " argument(s), got " +
                                  std::to_string(nargs));
@@ -361,6 +362,37 @@ private:
             return neg(lower(n.args[0]));
         }
         if (h == "neg") { arity(n, 1); return neg(lower(n.args[0])); }
+        if (h == "/.") {
+            // e /. x -> v, e /. list(x -> 1, y -> 2): simultaneous substitution of symbols;
+            // other left-hand sides are replaced as subtrees
+            arity(n, 2);
+            Expr e = lower(n.args[0]);
+            std::vector<F::Ref> rules;
+            const F::Ref& r = n.args[1];
+            if (r->is("list") || r->is("set")) rules = r->args;
+            else rules.push_back(r);
+            ExprMap<Expr> sym_rules;
+            for (const F::Ref& rule : rules) {
+                if (!rule->is("->") || rule->args.size() != 2)
+                    throw UnsupportedInterchangeError("/. needs rules lhs -> rhs");
+                Expr lhs = lower(rule->args[0]), rhs = lower(rule->args[1]);
+                if (lhs.kind() == Kind::Symbol) sym_rules[lhs] = rhs;
+                else e = replace(e, lhs, rhs);
+            }
+            return sym_rules.empty() ? e : substitute(e, sym_rules);
+        }
+        if (h == "//") {
+            // e // f is f(e); e // f(a, b) is f(e, a, b)
+            arity(n, 2);
+            const F::Ref& f = n.args[1];
+            if (f->tag == F::Tag::Sym) return lower(F::compound(f->text, {n.args[0]}));
+            if (f->is_compound()) {
+                std::vector<F::Ref> a{n.args[0]};
+                a.insert(a.end(), f->args.begin(), f->args.end());
+                return lower(F::compound(f->text, a, f->attrs));
+            }
+            throw UnsupportedInterchangeError("// needs a function on its right");
+        }
         if (h == "/") { arity(n, 2); return div(lower(n.args[0]), lower(n.args[1])); }
         if (h == "^") { arity(n, 2); return pow(lower(n.args[0]), lower(n.args[1])); }
         if (h == "sqrt") { arity(n, 1); return pow(lower(n.args[0]), ctx_->half()); }

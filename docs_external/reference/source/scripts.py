@@ -40,14 +40,25 @@ check(diff[ph, ph](u0) + u0 = M/l^2)
 
 `wolfsymb run kepler.ws` prints the narration, the result and `✓ check(...)`, then `== kepler.ws: 1 checks passed`.
 
-Syntax notes:
-- FacetIR `@` is the loosest operator; `e @ subst(x -> 1)` applies to the expression next to it, also in
-  `a := e @ subst(...)` and `check(e @ subst(...) = 0)`.
-- Unary minus binds to a primary: `-x^2` is `(-x)^2`; write `-(x^2)` (e.g. `exp(-(x^2)/2)`).
-- Identifiers have no underscores (FacetIR subscripts), so built-ins are camel case: `eulerLagrange`, `ricciScalar`.
-- Indices start at 0: `G[0, 0]`; `table[k : 0 .. 3](...)`, `sum[k : 1 .. n](...)` need integer bounds.
-- `A(r) -> expr` in `subst` replaces the function and its derivatives; `diff[r](A(r)) -> expr` replaces one derivative.
-- Decimal numbers are rejected (exactness): write fractions.
+Syntax (FacetIR Surface, amended 24 October 2026):
+- Juxtaposition multiplies: `2 x^2 - 3x`, `1/2 g t^2`, `(a + b)(c - d)`; `f(x)` is a call, `f (x)` a product.
+- Prefix minus binds below `^`: `-x^2` is `-(x^2)`; after an operand `-` and `+` are binary.
+- `e /. x -> 1`, `e /. list(x -> 1, A(r) -> 1 - 2 M/r)` substitute (a function rule replaces its derivatives
+  too); `/.` binds tighter than `=`, `:=` and `|->`: `a := e /. x -> 1`, `check(e /. x -> 1 = 0)`.
+  `e // f` applies f (loosest; `a := e // f` assigns the result).
+- `u'(x)`, `u''(x)`, `diff[x : 2](f)`, `diff[x, y](f)`; `(x, y) |-> body`; `a, b := list(1, 2)`.
+- Einstein summation on component lists: `Fup[a, b] := gi[a, c] gi[b, d] F[c, d]`, `F2 := F[a, b] Fup[a, b]`,
+  `check(E[i] B[i] = 0)`, `S[i] := epsilon(i, j, k) E[j] B[k]`. A repeated index that is not on the left is
+  summed over each term containing it (sums, equation sides and list entries are separate scopes); the range is
+  the length of the list it addresses or the arity of `epsilon`, or is declared: `E[i : 3] := F[i + 1, 0]`,
+  `indexRange(3, i, j, k)`, or `indexRange(4)` as the default. Indices start at 0.
+- Operators: `D := op(f |-> diff[x](f))`; `D^2 + X`, `D X` (composition), `comm(D, X)`, `apply(A, f)`, `D(f)`.
+- Algebras: `algebra(list(gens), relations)` binds the generators; relations may be generated:
+  `table[i : 0 .. 2](table[j : i + 1 .. 2](comm(G[i], G[j]) = I epsilon(i, j, k) G[k]))`.
+- `check` prints ✓ when decided by a canonical form (rational functions, radicals, trigonometric identities) and
+  ✓~ when only the simplify search found the zero. `wolfsymb run --md` writes a document, `--trace` timings.
+- Identifiers have no underscores (FacetIR subscripts): built-ins are camel case (`eulerLagrange`, `ricciScalar`).
+  Shadowing a built-in, a constant or a generator prints a warning. Decimal numbers are rejected (exactness).
 """,
 )
 

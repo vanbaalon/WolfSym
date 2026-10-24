@@ -100,7 +100,7 @@ f(x, y)
 function('f', 2)
 ```
 ```text
-! DeclarationConflictError: function 'f' is already declared with arity 1
+= <wolfsymb.FunctionHead f/2>
 ```
 
 ```python

@@ -83,3 +83,16 @@ def test_power_recurrence_and_power_expand():
     assert simplify_full(rec[-2] - m * (m - 1)) == 0 and simplify_full(rec[0] - 2 * (k - m)) == 0
     assert power_expand(sqrt(x ** 2 * k)) == x * sqrt(k)
     assert power_expand(log(x * k ** 2)) == log(x) + 2 * log(k)
+
+
+def test_zero_test_is_sound():
+    from wolfsymb.calculus import zero_test
+    y_, z_ = ws.symbols("y z")
+    rr = sqrt(x ** 2 + y_ ** 2 + z_ ** 2)
+    lap = sum(diff(diff(1 / rr, v), v) for v in (x, y_, z_))
+    assert zero_test(lap) == (True, "canonical")
+    assert zero_test(sin(x) ** 2 + cos(x) ** 2 - 1) == (True, "canonical")
+    assert zero_test(x ** 2 - 1) == (False, "canonical")
+    # dependent radicals are never declared nonzero: sqrt(4 x) = 2 sqrt(x)
+    assert zero_test(sqrt(4 * x) - 2 * sqrt(x))[0] is not False
+    assert zero_test(sqrt(x ** 2 * k) - x * sqrt(k))[0] is not False

@@ -57,7 +57,7 @@ A, B = function('A', 1), function('B', 1)
 Metric(diag(-A(r), B(r), r**2, r**2*sin(th)**2), [t, r, th, ph]).einstein()[0][0]
 ```
 ```text
-= A(r) * (r * diff[r](B(r)) + B(r) * (B(r) - 1)) / (r^2 * B(r)^2)
+= (r * A(r) * diff[r](B(r)) + A(r) * B(r)^2 - A(r) * B(r)) / (r^2 * B(r)^2)
 ```
 
 ```python

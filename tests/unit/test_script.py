@@ -86,8 +86,8 @@ def test_errors_carry_the_line_number():
         run("a := (1 +\n")
     with pytest.raises(ScriptError, match="inexact"):
         run("a := 0.5")
-    # FacetIR: unary minus binds to a primary
-    it, _ = run("check(-s^2 = s^2)\ncheck(-(s^2) = -1*s^2)")
+    # FacetIR §5.2 (2026-10-24): prefix minus binds below ^
+    it, _ = run("check(-s^2 = -1*s^2)\ncheck((-s)^2 = s^2)")
     assert it.failed == []
 
 
@@ -99,3 +99,99 @@ def test_command_line_exit_codes(tmp_path):
     assert ok.returncode == 0 and "1 checks passed" in ok.stdout
     fail = subprocess.run([sys.executable, "-m", "wolfsymb", "run", str(good), str(bad)], capture_output=True, text=True)
     assert fail.returncode == 1 and "1 FAILED" in fail.stdout
+
+
+# ---------------------------------------------------------------- round 2: syntax and verbs
+
+def test_juxtaposition_substitution_and_primes():
+    it, _ = run('''
+check(2 x^2 - 3x + 1 /. x -> 2 = 3)
+check((a + b)(a - b) = a^2 - b^2)
+e := u^2 + 1
+check(e /. u -> 2 = 5)
+g := s |-> e /. u -> s
+check(g(3) = 10)
+h := (p, q) |-> p q + 1
+check(h(2, 3) = 7)
+check(diff[x : 2](x^4) = 12 x^2)
+check(y''(x) + y(x) /. y(x) -> sin(x) = 0)
+nine := 9 // sqrt
+check(nine = 3)
+m, n := list(4, 5)
+check(m n = 20)
+''')
+    assert it.failed == [] and it.passed == 9
+
+
+def test_einstein_summation():
+    it, _ = run('''
+V := list(a1, a2, a3)
+W := list(b1, b2, b3)
+M := matrix(list(1, 2), list(3, 4))
+check(V[i] W[i] = a1 b1 + a2 b2 + a3 b3)
+C[i] := epsilon(i, j, k) V[j] W[k]
+check(C = list(a2 b3 - a3 b2, a3 b1 - a1 b3, a1 b2 - a2 b1))
+check(epsilon(i, j, k) epsilon(i, j, k) = 6)
+P[i, j] := M[i, k] M[k, j]
+check(P = list(list(7, 10), list(15, 22)))
+"a dummy is summed per term, also inside a quotient:"
+Q[i] := (V[i] W[j] W[j] - V[i]) / 2
+check(Q[0] = (a1 (b1^2 + b2^2 + b3^2) - a1)/2)
+tr := M[i, i]
+check(tr = 5)
+''')
+    assert it.failed == [] and it.passed == 6
+    with pytest.raises(ScriptError, match="occurs once"):
+        run("V := list(1, 2)\nA := V[i] + 1\n")
+
+
+def test_index_ranges_can_be_declared():
+    it, _ = run('''
+M := matrix(list(0, 1), list(3, 4), list(6, 7), list(9, 10))
+A[i : 3] := M[i + 1, 0]
+check(A = list(3, 6, 9))
+indexRange(3, p)
+B[p] := M[p + 1, 1]
+check(B = list(4, 7, 10))
+indexRange(2)
+D[r, s] := delta(r, s)
+check(D = list(list(1, 0), list(0, 1)))
+''')
+    assert it.failed == [] and it.passed == 3
+    with pytest.raises(ScriptError, match="declared with 3 values but runs over 2"):
+        run("M := list(1, 2)\nindexRange(3, i)\nA[i] := M[i]\n")
+    with pytest.raises(ScriptError, match="range of index i is not known"):
+        run("A[i] := i^2\n")
+    with pytest.raises(ScriptError, match=r"<script>:1: index ranges start at 0"):
+        run("A[i : 1 .. 3] := i\n")
+
+
+def test_operators_solve_and_generated_relations():
+    it, _ = run('''
+D := op(f |-> diff[x](f))
+X := op(f |-> x f)
+check(apply(comm(D, X), g(x)) = g(x))
+check(apply(D^2 + X, x^3) = 6 x + x^4)
+check(solveFor(x^2 = 4, x) = list(2, -2))
+check(solve(list(x + y = 3, x - y = 1), list(x, y)) = list(list(x -> 2, y -> 1)))
+check(dsolve(y''(t) + w^2 y(t), y(t), y(0) = 1, y'(t) /. t -> 0 = 0) = cos(w t))
+G := list(Ja, Jb, Jc)
+su2 := algebra(G, table[i : 0 .. 2](table[j : i + 1 .. 2](comm(G[i], G[j]) = I sum[k : 0 .. 2](epsilon(i, j, k) G[k]))))
+check(comm(Ja, Jb) = I Jc)
+check(comm(Ja^2 + Jb^2 + Jc^2, Ja) = 0)
+''')
+    assert it.failed == [] and it.passed == 7
+
+
+def test_trust_warnings_memoisation_and_report(tmp_path):
+    it, out = run("check(sqrt(x)^2 = x)\ncomm := 3\nf(n) := n^2\nf(4)\nf(4)")
+    assert it.passed == 1 and it.heuristic == 0
+    assert any("hides the built-in" in w for w in it.warnings)
+    assert it.env["f"].cache
+    script = tmp_path / "r.ws"
+    script.write_text('"Title text"\nx^2 + 1\ncheck(1 + 1 = 2)\n')
+    run_ok = subprocess.run([sys.executable, "-m", "wolfsymb", "--md", str(script)], capture_output=True, text=True)
+    assert run_ok.returncode == 0
+    md = (tmp_path / "r.md").read_text()
+    assert "Title text" in md and "x^{2} + 1" in md.replace(" ", " ") or "x^2" in md
+    assert "✓" in md

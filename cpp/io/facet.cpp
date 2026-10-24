@@ -128,6 +128,7 @@ struct Tok {
     T t;
     std::string s;
     size_t pos;
+    bool space = false;  // whitespace (or a comment) precedes the token
 };
 
 bool ident_start(char c) { return std::isalpha((unsigned char)c) || c == '_' || c == '?' || c == '\\'; }
@@ -136,11 +137,12 @@ bool ident_cont(char c) { return std::isalnum((unsigned char)c) || c == '_' || c
 std::vector<Tok> lex(const std::string& in) {
     if (in.size() > kMaxInput) throw ParseError("input too large");
     static const char* multi[] = {"===", "...?", "...", ":=", "~>", "~=", "=>", "|->", "|>",
-                                  "->", "..", ">=", "<=", "!=", ".("};
+                                  "->", "..", ">=", "<=", "!=", ".(", "//", "/.", "&&", "||"};
     std::vector<Tok> out;
     size_t i = 0, n = in.size();
     while (true) {
         // whitespace and comments
+        size_t before_ws = i;
         while (i < n) {
             if (std::isspace((unsigned char)in[i])) { ++i; continue; }
             if (in[i] == '#') {
@@ -162,6 +164,7 @@ std::vector<Tok> lex(const std::string& in) {
         }
         if (i >= n) break;
         size_t start = i;
+        bool space = start > before_ws || start == 0;
         char c = in[i];
         if (std::isdigit((unsigned char)c) || (c == '-' && i + 1 < n && std::isdigit((unsigned char)in[i + 1]))) {
             if (c == '-') ++i;
@@ -169,9 +172,9 @@ std::vector<Tok> lex(const std::string& in) {
             if (i + 1 < n && in[i] == '.' && in[i + 1] != '.' && std::isdigit((unsigned char)in[i + 1])) {
                 ++i;
                 while (i < n && std::isdigit((unsigned char)in[i])) ++i;
-                out.push_back({T::Real, in.substr(start, i - start), start});
+                out.push_back({T::Real, in.substr(start, i - start), start, space});
             } else {
-                out.push_back({T::Int, in.substr(start, i - start), start});
+                out.push_back({T::Int, in.substr(start, i - start), start, space});
             }
             continue;
         }
@@ -179,27 +182,27 @@ std::vector<Tok> lex(const std::string& in) {
             while (i < n && ident_cont(in[i])) ++i;
             if (in.compare(i, 4, "...?") == 0) i += 4;
             else if (in.compare(i, 3, "...") == 0) i += 3;
-            out.push_back({T::Ident, in.substr(start, i - start), start});
+            out.push_back({T::Ident, in.substr(start, i - start), start, space});
             continue;
         }
         if (c == '"') {
             std::string s = read_json_string(in, i);
-            out.push_back({T::Str, s, start});
+            out.push_back({T::Str, s, start, space});
             continue;
         }
         bool matched = false;
         for (const char* m : multi) {
             size_t len = std::char_traits<char>::length(m);
             if (in.compare(i, len, m) == 0) {
-                out.push_back({T::Op, m, start});
+                out.push_back({T::Op, m, start, space});
                 i += len;
                 matched = true;
                 break;
             }
         }
         if (matched) continue;
-        if (std::string("()[]{},;:|+-*/^@=<>._\\").find(c) != std::string::npos) {
-            out.push_back({T::Op, std::string(1, c), start});
+        if (std::string("()[]{},;:|+-*/^@=<>._\\'").find(c) != std::string::npos) {
+            out.push_back({T::Op, std::string(1, c), start, space});
             ++i;
             continue;
         }
@@ -217,7 +220,9 @@ struct BinOp {
 
 const std::map<std::string, BinOp>& binops() {
     static const std::map<std::string, BinOp> t = {
-        {"@", {10, false, "@"}},   {"|>", {10, false, "|>"}},  {"=>", {20, false, "=>"}},
+        {"@", {10, false, "@"}},   {"|>", {10, false, "|>"}},  {"//", {12, false, "//"}},
+        {"||", {20, false, "||"}}, {"&&", {27, false, "&&"}},  {"/.", {42, false, "/."}},
+        {"=>", {20, false, "=>"}},
         {"~>", {20, false, "~>"}}, {"~=", {20, false, "~="}},  {":=", {25, false, ":="}},
         {"=", {30, false, "="}},   {"===", {30, false, "==="}}, {"!=", {30, false, "!="}},
         {">", {30, false, ">"}},   {"<", {30, false, "<"}},    {">=", {30, false, ">="}},
@@ -260,6 +265,14 @@ private:
         ~DepthGuard() { --d; }
     };
 
+    // A token that starts a juxtaposed operand (implicit multiplication, FacetIR §5.5):
+    // an identifier, a non-negative number or '('. After an operand '-' and '+' are binary.
+    static bool starts_operand(const Tok& t) {
+        if (t.t == T::Ident) return t.s != "rule" && t.s != "goal" && t.s != "when";
+        if (t.t == T::Int || t.t == T::Real) return t.s[0] != '-';
+        return t.t == T::Op && t.s == "(";
+    }
+
     Ref expr(int min_prec) {
         DepthGuard g(depth_, peek().pos);
         Ref left = primary();
@@ -269,8 +282,15 @@ private:
             if (t.t == T::Op && binops().count(t.s)) {
                 op = t.s;
             } else if (t.t == T::Int && t.s[0] == '-') {
-                // Lenient: "x -1" is subtraction, not an operand after an operand.
+                // "x -1" and "x-1": after an operand the minus is binary.
                 op = "-";
+            } else if (starts_operand(t)) {
+                // Juxtaposition: "2 x", "a b", "(a + b)(c - d)" at the precedence of '*'.
+                const int prec = 60;
+                if (prec < min_prec) break;
+                Ref right = expr(prec + 1);
+                left = compound("*", {left, right});
+                continue;
             } else {
                 break;
             }
@@ -305,7 +325,15 @@ private:
             }
             return compound("@", {l, r});
         }
-        if (op == "|->") return compound("lam", {compound("binder", {l, sym("_")}), r});
+        if (op == "|->") {
+            if (l->is("params")) {
+                std::vector<Ref> a;
+                for (auto& q : l->args) a.push_back(compound("binder", {q, sym("_")}));
+                a.push_back(r);
+                return compound("lam", a);
+            }
+            return compound("lam", {compound("binder", {l, sym("_")}), r});
+        }
         return compound(b.head, {l, r});
     }
 
@@ -334,22 +362,41 @@ private:
         return sym(name);
     }
 
+    // Prefix minus binds below '^' and above '*' (FacetIR §5.2): -x^2 is -(x^2).
+    static constexpr int kNegPrec = 65;
+
     Ref primary() {
         Tok t = next();
         switch (t.t) {
-            case T::Int: return integer(t.s);
-            case T::Real: return real(t.s);
+            case T::Int:
+            case T::Real:
+                if (t.s[0] == '-' && at_op("^")) {
+                    // -2^2 is -(2^2): the literal's sign is a prefix minus here.
+                    Ref mag = t.t == T::Int ? integer(t.s.substr(1)) : real(t.s.substr(1));
+                    return compound("neg", {continue_from(mag, kNegPrec)});
+                }
+                return t.t == T::Int ? integer(t.s) : real(t.s);
             case T::Str: return str(t.s);
             case T::End: fail("unexpected end of input", t.pos);
             case T::Op:
                 if (t.s == "(") {
                     Ref r = expr(0);
+                    if (at_op(",")) {
+                        // (x, y) |-> body: a parameter list
+                        std::vector<Ref> params{r};
+                        while (at_op(",")) { ++pos_; params.push_back(expr(0)); }
+                        expect(")");
+                        if (!at_op("|->")) fail("a parenthesised list must be followed by |->", t.pos);
+                        for (auto& q : params)
+                            if (q->tag != Tag::Sym) fail("lambda parameters must be identifiers", t.pos);
+                        return compound("params", params);
+                    }
                     expect(")");
-                    return r;
+                    return postfix_index(r);
                 }
                 if (t.s == "-") {
                     DepthGuard g(depth_, t.pos);
-                    return compound("neg", {primary()});
+                    return compound("neg", {expr(kNegPrec)});
                 }
                 if (t.s == "{") return compound("set", args_until("}"));
                 // Lenient: strict-style operator call such as +(x, y).
@@ -359,14 +406,55 @@ private:
                 }
                 fail("unexpected '" + t.s + "'", t.pos);
             case T::Ident: {
-                if (at_op("(")) { ++pos_; return compound(t.s, args_until(")")); }
-                if (at_op("{")) { ++pos_; return compound(t.s, args_until("}")); }
-                if (at_op(".(")) { ++pos_; return compound("broadcast", {sym(t.s), compound("args", args_until(")"))}); }
-                if (at_op("[")) return bracket(t);
+                // A call, index or binder form needs the bracket right after the identifier;
+                // with whitespace in between it is a juxtaposed product (FacetIR §5.5).
+                const bool tight = !peek().space;
+                if (tight && at_op("'")) return primed(t);
+                if (tight && at_op("(")) { ++pos_; return postfix_index(compound(t.s, args_until(")"))); }
+                if (tight && at_op("{")) { ++pos_; return compound(t.s, args_until("}")); }
+                if (tight && at_op(".(")) { ++pos_; return compound("broadcast", {sym(t.s), compound("args", args_until(")"))}); }
+                if (tight && at_op("[")) return bracket(t);
                 return ident_atom(t.s, t.pos);
             }
         }
         fail("unexpected token", t.pos);
+    }
+
+    // f(x)[i, j] and (expr)[i]: '[' right after a call or a closing parenthesis indexes the result.
+    Ref postfix_index(Ref r) {
+        while (at_op("[") && !peek().space) {
+            ++pos_;
+            std::vector<Ref> a{r};
+            std::vector<Ref> idx = args_until("]");
+            a.insert(a.end(), idx.begin(), idx.end());
+            r = compound("at", a);
+        }
+        return r;
+    }
+
+    // The rest of an expression whose first operand is already parsed (used for -2^2).
+    Ref continue_from(Ref left, int min_prec) {
+        while (at_op("^")) {
+            const BinOp& b = binops().at("^");
+            if (b.prec < min_prec) break;
+            ++pos_;
+            left = compound("^", {left, expr(b.prec)});
+        }
+        return left;
+    }
+
+    // u'(x), u''(x): derivatives of a one-argument call with respect to its argument.
+    Ref primed(const Tok& head) {
+        int order = 0;
+        while (at_op("'") && !peek().space) { ++pos_; ++order; }
+        if (!at_op("(") || peek().space) fail("a prime must be followed by a call u'(x)", head.pos);
+        ++pos_;
+        std::vector<Ref> args = args_until(")");
+        if (args.size() != 1) fail("primes need a one-argument call; use diff[x](u(x, y))", head.pos);
+        if (args[0]->tag != Tag::Sym) fail("u'(x) needs a variable argument; write diff[x](u(x)) /. x -> value", head.pos);
+        std::vector<Ref> d{compound(head.s, args)};
+        for (int k = 0; k < order; ++k) d.push_back(args[0]);
+        return compound("diff", d);
     }
 
     // ident '[' ... ']' followed by '(' body ')' is a binder form; otherwise
@@ -387,17 +475,28 @@ private:
             }
         }
         expect("]");
-        if (!at_op("(")) {
+        if (!at_op("(") || peek().space) {
+            // a binder form needs its '(' right after ']'; otherwise this is indexing
             std::vector<Ref> a{ident_atom(head.s, head.pos)};
             a.insert(a.end(), items.begin(), items.end());
-            return compound("at", a);
+            return postfix_index(compound("at", a));
         }
         ++pos_;
         Ref body = expr(0);
         expect(")");
         if (head.s == "diff") {
+            // diff[x, y : 2](f): an integer after ':' repeats the variable
             std::vector<Ref> a{body};
-            a.insert(a.end(), items.begin(), items.end());
+            for (size_t k = 0; k < items.size(); ++k) {
+                int times = 1;
+                if (domains[k]) {
+                    if (domains[k]->tag != Tag::Int || domains[k]->text[0] == '-')
+                        fail("diff[x : n] needs a non-negative integer order", head.pos);
+                    times = std::stoi(domains[k]->text);
+                }
+                for (int r = 0; r < times; ++r) a.push_back(items[k]);
+            }
+            if (a.size() == 1) return body;
             return compound("diff", a);
         }
         if (items.size() != 1) fail("binder forms take one variable", head.pos);
@@ -711,19 +810,23 @@ int binary_prec(const Node& n) {
         if (n.text == "^") return 70;
         if (n.text == "range") return 35;
         if (n.text == "->") return 45;
+        if (n.text == "/.") return 42;
+        if (n.text == "//") return 12;
+        if (n.text == "&&") return 27;
+        if (n.text == "||") return 20;
     }
     return -1;
 }
 
 int prec(const Ref& r) {
     switch (r->tag) {
-        case Tag::Int: return r->text[0] == '-' ? 80 : 100;
+        case Tag::Int: return r->text[0] == '-' ? 65 : 100;  // a negative literal reads like a prefix minus
         case Tag::Rat: return 60;
         case Tag::Compound: {
             int b = binary_prec(*r);
             if (b >= 0) return b;
-            if ((r->text == "neg" || r->text == "-") && r->args.size() == 1) return 80;
-            if (r->text == "lam" && r->args.size() == 2) return 40;
+            if ((r->text == "neg" || r->text == "-") && r->args.size() == 1) return 65;
+            if (r->text == "lam" && r->args.size() >= 2) return 40;
             if (!r->attrs.empty()) return 10;
             return 100;
         }
@@ -791,13 +894,24 @@ private:
             return s;
         }
         if ((n.text == "neg" || n.text == "-") && a.size() == 1) {
-            bool w = prec(a[0]) < 100 || a[0]->tag == Tag::Int || a[0]->tag == Tag::Rat;
+            // -x^2 reads as -(x^2) (FacetIR §5.2): only children binding below '^' need parentheses
+            bool w = prec(a[0]) < 66 || a[0]->tag == Tag::Int || a[0]->tag == Tag::Rat;
             return "-" + wrap(a[0], w);
         }
         if (n.text == "diff" && a.size() >= 2 && n.attrs.empty()) {
             std::string vars;
             for (size_t i = 1; i < a.size(); ++i) vars += (i > 1 ? ", " : "") + print(a[i]);
             return "diff[" + vars + "](" + print(a[0]) + ")";
+        }
+        if (n.text == "lam" && a.size() > 2 && n.attrs.empty()) {
+            std::string ps;
+            bool ok = true;
+            for (size_t i = 0; i + 1 < a.size(); ++i) {
+                ok = ok && a[i]->is("binder") && a[i]->args.size() == 2 && a[i]->args[0]->tag == Tag::Sym &&
+                     a[i]->args[1]->tag == Tag::Sym && a[i]->args[1]->text == "_";
+                if (ok) ps += (i ? ", " : "") + a[i]->args[0]->text;
+            }
+            if (ok) return "(" + ps + ") |-> " + print(a.back());
         }
         if (a.size() == 2 && a[0]->is("binder") && a[0]->args.size() == 2 && simple_ident(n.text)) {
             const Ref& v = a[0]->args[0];
