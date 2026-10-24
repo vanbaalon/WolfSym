@@ -1,5 +1,4 @@
 """Collect immutable round-four evidence without promoting an experimental model."""
-from collections import Counter
 from datetime import datetime,timezone
 import json
 from pathlib import Path
@@ -12,6 +11,7 @@ from wolfsymb_neural.learning import controller_data as D
 from wolfsymb_neural.learning.checkpoint import atomic,sha
 
 ROOT=Path(__file__).resolve().parents[1];LOCAL=ROOT/'local'
+CMP='comparison-resident-v2.json'
 
 
 def reference(path):
@@ -20,6 +20,8 @@ def reference(path):
 
 def comparison(path):
     doc=D._manifest(path);observations=doc['observations'];neural=[r for r in observations if r['method']=='neural']
+    if doc['identity'].get('resident_protocol')!='prewarm-each-request/2' or not all(r['resident_worker'] for r in observations):
+        raise ValueError('resident comparison protocol not qualified')
     return {'source':reference(path),'wins':doc['wins'],'ties':doc['ties'],'losses':doc['losses'],
         'paired_observations':len(doc['pairs']),'held_ancestry_components':doc['components'],'component_interval':doc['component_interval'],
         'budgets':doc['identity']['budgets'],'numpy_native_parity':doc['numpy_native_parity'],
@@ -28,21 +30,24 @@ def comparison(path):
         'supervisor_unfinished_workers':sum(r['worker_completed'] is False for r in observations),
         'maximum_observed_overrun_seconds':max(r['overrun'] for r in observations),
         'verification_failures':sum(len(r['verification_failures']) for r in observations),
+        'resident_protocol':'prewarm-each-request/2',
+        'prewarm_seconds_outside_allowances':sum(r['resident_prewarm_seconds'] for r in observations),
         'censored_time_to_baseline':sum(p['neural_time_to_baseline_quality'] is None for p in doc['pairs']),
         'production_promoted':False}
 
 
-def paired(first,second):
+def paired(first,second,seconds=None):
     a=D._manifest(first);b=D._manifest(second)
-    def rows(d):return {(r['seed'],r['case'],r['seconds']):r for r in d['observations'] if r['method']=='neural'}
+    def rows(d):return {(r['seed'],r['case'],r['seconds']):r for r in d['observations'] if r['method']=='neural' and (seconds is None or r['seconds']==seconds)}
     left,right=rows(a),rows(b)
     if set(left)!=set(right):raise ValueError('unmatched comparison cases/budgets')
+    if any(left[k]['before']!=right[k]['before'] or left[k]['component']!=right[k]['component'] for k in left):raise ValueError('paired source metadata differ')
     deltas=[{'component':left[k]['component'],'delta':(right[k]['after']-left[k]['after'])/max(1,left[k]['before'])} for k in sorted(left)]
     values=np.array([np.mean([r['delta'] for r in deltas if r['component']==c]) for c in sorted({r['component'] for r in deltas})])
     rng=np.random.default_rng(0);ci=np.quantile(rng.choice(values,(4000,len(values)),replace=True).mean(axis=1),[.025,.975]).tolist()
     return {'first':reference(first),'second':reference(second),'first_wins':sum(r['delta']>0 for r in deltas),
         'ties':sum(r['delta']==0 for r in deltas),'first_losses':sum(r['delta']<0 for r in deltas),
-        'component_interval':ci,'positive_interval':ci[0]>0,'scope':'paired descriptive development result; no frozen-test claim'}
+        'component_interval':ci,'positive_interval':ci[0]>0,'selected_budget':seconds,'scope':'paired descriptive development result; no frozen-test claim'}
 
 
 def training(directory):
@@ -62,10 +67,11 @@ def main():
     expanded=D._manifest(LOCAL/'round4-owned-controls-v1/audit.json')
     inverse=D._manifest(LOCAL/'round4-inverse-control-v2/report.json')
     converted=D._manifest(LOCAL/'round4-converted-discovery-v2/report.json')
-    models=LOCAL/'round4-owned-models-v1';old=models/'prior-model-comparison.json'
+    models=LOCAL/'round4-owned-models-v1';old=models/'prior-model-comparison-resident-v2.json'
     garden=LOCAL/'round4-control-garden-models-v2';control=LOCAL/'round4-control-inverse-models-v2'
+    untrained=LOCAL/'round4-untrained-models-v1'
     tests={};qualification=LOCAL/'round4-qualification-v1';qualification.mkdir(exist_ok=True)
-    for mode,marker in [('on','573 passed'),('off','475 passed, 98 skipped')]:
+    for mode,marker in [('on','575 passed'),('off','476 passed, 99 skipped')]:
         source=Path('/tmp')/f'wolfsymb-round4-tests-{mode}-qualified.log';target=qualification/source.name
         if marker not in source.read_text():raise ValueError('qualification result missing')
         shutil.copyfile(source,target);tests[mode]={'result':marker,**reference(target)}
@@ -73,7 +79,8 @@ def main():
     garden_training=training(garden);inverse_training=training(control)
     if [r['executed_steps'] for r in garden_training]!=[r['executed_steps'] for r in inverse_training]:raise ValueError('control training updates differ')
     result={'schema':'neural-round4/1','created_utc':datetime.now(timezone.utc).isoformat(),'kernel':kernel.provenance(),
-        'module_implementation_commits':['10ff61b','fa0d6d6'],'parent_build_snapshot':'04c1f1d plus previously qualified adapter; moving parent not rebuilt',
+        'module_implementation_commits':['10ff61b','fa0d6d6','3fb7017'],'parent_build_snapshot':'04c1f1d plus previously qualified adapter; moving parent not rebuilt',
+        'resident_protocol_audit':reference(ROOT/'reports/round4_resident_protocol_audit.json'),
         'production_promoted':False,'neural_advantage_established':False,'frozen_expression_shards_opened':False,
         'owned_screening':{'source':reference(LOCAL/'round4-owned-staging-v2/report.json'),'proposals':staging['completed'],
             'selected':staging['by_split'],'shortages':staging['selection']['shortages'],
@@ -88,15 +95,20 @@ def main():
             'new_controls':50,'semantic':expanded['semantic']},
         'representation_probe':reference(ROOT/'reports/round4_feature_probe.json'),'encoder_changed':False,
         'loss_analysis':reference(ROOT/'reports/round4_loss_analysis.json'),
-        'training':training(models),'comparison':comparison(models/'comparison.json'),
-        'prior_model_on_same_development_inputs':comparison(old),'new_data_model_versus_prior_model':paired(models/'comparison.json',old),
+        'training':training(models),'comparison':comparison(models/CMP),
+        'prior_model_on_same_development_inputs':comparison(old),'new_data_model_versus_prior_model':paired(models/CMP,old),
         'inverse_ablation':{'eligibility':reference(LOCAL/'round4-inverse-control-v2/report.json'),
             'natural_train_eligible':natural_inverse['eligible_train_seeds'],'easy_train_eligible':inverse['eligible_train_seeds'],
             'train_ancestry_components':inverse['eligible_train_components'],'same_seeds_both_arms':True,'optimizer_updates_equal':True,
             'garden_training':garden_training,'inverse_training':inverse_training,
-            'garden_vs_b2':comparison(garden/'comparison.json'),'inverse_vs_b2':comparison(control/'comparison.json'),
-            'garden_versus_inverse':paired(garden/'comparison.json',control/'comparison.json'),
+            'garden_vs_b2':comparison(garden/CMP),'inverse_vs_b2':comparison(control/CMP),
+            'garden_versus_inverse':paired(garden/CMP,control/CMP),
             'natural_computation_advantage_established':False},
+        'untrained_control':{'comparison':comparison(untrained/CMP),
+            'checkpoints':[reference(untrained/f'seed-{seed}'/'best/checkpoint.json') for seed in (0,1,2)],
+            'fitting_performed':False,'inverse_training_versus_untrained':paired(control/CMP,untrained/CMP),
+            'broad_training_versus_untrained_at_01':paired(models/CMP,untrained/CMP,seconds=.1),
+            'interpretation':'initial randomized ranking is a required control; B2 gains alone do not establish learning benefit'},
         'converted_discovery':{'source':reference(LOCAL/'round4-converted-discovery-v2/report.json'),'files':len(converted['files']),
             'eligible':converted['selected'],'shortage':converted['shortage'],'paper_groups':converted['paper_groups'],
             'scripts_executed':False,'training_admitted':False,'unseen_holdout':False},
@@ -105,6 +117,7 @@ def main():
             'global cross-registry ancestry review; seven development groups do not satisfy broader generalization gate',
             '100 eligible external inputs and 20 workflows still missing; converter requires resolved bounded capture',
             'natural-seed inverse construction paths absent; easy-control ablation cannot justify natural-garden complexity',
+            'random/operation-prior baselines and objective/scheduler attribution before any neural-benefit claim',
             'teacher CPU-allocation mixture not established; this tranche prioritizes owned calculation coverage',
             'learned pending-frontier parent convergence, moving-parent regression and wheel qualification',
             'NS-2 scale, benefit, frozen ablations and production integration remain gated'],

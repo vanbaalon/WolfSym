@@ -1,0 +1,40 @@
+{
+  "schema": "resident-protocol-audit/1",
+  "status": "v1 comparisons superseded",
+  "original_receipt": {
+    "path": "local/round4-qualification-v1/protocol-v1-receipt.json",
+    "sha256": "224ed2a8bbdccef909a7eb3e109cdf09d0e3d9afee5eee6bd637dfbbcd1122ca"
+  },
+  "defect": "A budget-retired worker could charge restart time to the next nominally resident request, confounding short-budget results and budget-grid comparisons.",
+  "fix_commit": "3fb7017",
+  "fix": "solve_resident warms before each request and records prewarm time separately; public solve retains inclusive cold-start accounting.",
+  "regression_tests": [
+    "retirement before every simulated request",
+    "real worker retirement and restoration before request clock"
+  ],
+  "original_comparisons": [
+    {
+      "path": "local/round4-owned-models-v1/comparison.json",
+      "sha256": "50287ab8f25505c962f01f7bf2986411dc5a6b99b6716a8a094623c15b7925a6"
+    },
+    {
+      "path": "local/round4-owned-models-v1/prior-model-comparison.json",
+      "sha256": "3fbcb8d8ac520c49e4d46c51788eb38ee120c700a2b583423425a1f57bf6633c"
+    },
+    {
+      "path": "local/round4-control-garden-models-v2/comparison.json",
+      "sha256": "68b3068db920f1a0e925452c4a86381ec431093e8b30498be0c95f0e83f01c7d"
+    },
+    {
+      "path": "local/round4-control-inverse-models-v2/comparison.json",
+      "sha256": "9bdfe274eddd26d57dc859e4af70fa1e12eaf7b7a7834340dc0e8e9281431795"
+    },
+    {
+      "path": "local/round4-untrained-models-v1/comparison.json",
+      "sha256": "7ae0b2b34d78d3ca8d00d70313bc9b5fc0da673ee253c80be5e61573336f3232"
+    }
+  ],
+  "rerun_protocol": "prewarm-each-request/2",
+  "training_and_mathematical_audits_affected": false,
+  "original_comparisons_qualified_for_learning_attribution": false
+}
