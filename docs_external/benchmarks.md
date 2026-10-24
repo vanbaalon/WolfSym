@@ -267,15 +267,19 @@ the same numbers of solutions and real solutions as msolve. WolfSymb uses 8 thre
 
 ## Polynomial expansion against FORM
 
-V1 §7 asks for polynomial expansion within 1.5× of FORM. `tests/benchmarks/form_bench.py` runs FORM 5.0.2
+V1 §7 asks for polynomial expansion within 1.5× of FORM; WolfSymb is faster on all seven tasks, by 2× to 446×. `tests/benchmarks/form_bench.py` runs FORM 5.0.2
 (built from the release tarball; `WOLFSYMB_FORM=/path/to/form`) and WolfSymb on the same expansions, best of
 three FORM processes and best of five cold WolfSymb runs (fresh symbols each time); the numbers of terms must agree.
 
 | Task | WolfSymb, 1 thread | WolfSymb, 8 threads | FORM | Speedup (1 thread) | Terms |
 |---|---:|---:|---:|---:|---:|
-| fateman_20: f (f + 1), f = (1 + x + y + z + t)^20 | 87.7 ms | 44.1 ms | 14866 ms | 169x | 135751 |
-| power_3_60: (x + y + z)^60 | 0.5 ms | 0.4 ms | 16 ms | 33x | 1891 |
-| product_6_12: two 6-variable 12th powers | 139.2 ms | 45.6 ms | 5203 ms | 37x | 117299 |
+| fateman_20: f (f + 1), f = (1 + x + y + z + t)^20 | 87.3 ms | 44.1 ms | 14719 ms | 169x | 135751 |
+| power_3_60: (x + y + z)^60 | 0.4 ms | 0.4 ms | 12 ms | 28x | 1891 |
+| product_6_12: two 6-variable 12th powers | 141.8 ms | 47.4 ms | 5145 ms | 36x | 117299 |
+| power_8_10: (1 + x1 + ... + x8)^10 | 12.2 ms | 9.9 ms | 20 ms | 2x | 43758 |
+| rational_4_30: (1 + x/2 + y/3 + z/5)^30 | 1.8 ms | 1.5 ms | 15 ms | 9x | 5456 |
+| cancel_2_200: (x + y)^200 − (x − y)^200 | 0.1 ms | 0.1 ms | 16 ms | 137x | 100 |
+| dense_2_150: (1 + x + y)^150 (1 − x + y)^150 | 50.9 ms | 26.5 ms | 22710 ms | 446x | 22801 |
 
 FORM expands term by term (113 million generated terms for the Fateman product) and sorts; WolfSymb multiplies
 through FLINT's dense multivariate kernels. `tform -w8` takes the same 14.8 s on the Fateman product.

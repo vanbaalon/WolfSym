@@ -26,6 +26,14 @@ TASKS = {
                      "Local G = A*B;\n.sort\nDrop A,B;",
                      lambda x, y, z, t, u: ws.expand(ws.expand((1 + x + y + z + t + u) ** 12)
                                                      * ws.expand((1 - x + 2 * y - z + t - 3 * u) ** 12))),
+    "power_8_10": ("x1,x2,x3,x4,x5,x6,x7,x8", "Local G = (1+x1+x2+x3+x4+x5+x6+x7+x8)^10;",
+                   lambda *v: ws.expand((1 + ws.add(*ws.symbols(" ".join(f"{v[0]}w{i}" for i in range(1, 9))))) ** 10)),
+    "rational_4_30": ("x,y,z", "Local G = (1+x/2+y/3+z/5)^30;",
+                      lambda x, y, z, t, u: ws.expand((1 + x / 2 + y / 3 + z / 5) ** 30)),
+    "cancel_2_200": ("x,y", "Local G = (x+y)^200-(x-y)^200;",
+                     lambda x, y, z, t, u: ws.expand((x + y) ** 200 - (x - y) ** 200)),
+    "dense_2_150": ("x,y", "Local A = (1+x+y)^150;\nLocal B = (1-x+y)^150;\n.sort\nLocal G = A*B;\n.sort\nDrop A,B;",
+                    lambda x, y, z, t, u: ws.expand(ws.expand((1 + x + y) ** 150) * ws.expand((1 - x + y) ** 150))),
 }
 
 
