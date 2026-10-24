@@ -2,7 +2,9 @@
 // Never used to decide exact equality; results carry an error radius.
 #pragma once
 
+#include <cmath>
 #include <string>
+#include <vector>
 
 #include <flint/acb.h>
 
@@ -41,6 +43,27 @@ struct BatchValue {
     BatchStatus status = BatchStatus::Cancelled;
     std::string message;
 };
+// Box evaluation (GFX-CORE-007): an enclosure of each output over a whole box of inputs (each input a
+// real interval or a complex rectangle [re_lo, re_hi] + i [im_lo, im_hi], exact rational bounds), by
+// the natural interval extension at `prec` bits: piecewise gives the hull of the branches that may be
+// chosen, jumps the hull of their values. Bounds are outward-rounded doubles. Status: Certified (a
+// finite enclosure), Unknown (no finite enclosure: a pole, singular or undefined point, or a cut of
+// a real-only function, may lie in the box), Unresolved (time limit or interrupt), Unsupported,
+// DomainInvalid (no value anywhere in the box). `dependency` per output: an input occurs more than
+// once, so the enclosure may be wider than the true range (x (1 - x) on [0, 1] gives [0, 1]).
+enum class BoxStatus : int { Certified = 0, Unknown = 1, Unresolved = 2, Unsupported = 3, DomainInvalid = 4 };
+struct BoxValue {
+    double re_lo = -INFINITY, re_hi = INFINITY, im_lo = -INFINITY, im_hi = INFINITY;
+    BoxStatus status = BoxStatus::Unresolved;
+    std::string message;
+};
+struct BoxResult {
+    std::vector<std::vector<BoxValue>> values;  // [box][output]
+    std::vector<bool> dependency;               // [output]
+};
+BoxResult evaluate_box(const std::vector<Expr>& outputs, const std::vector<Expr>& inputs,
+                       const std::vector<std::vector<std::vector<Expr>>>& boxes, long prec);
+
 std::vector<std::vector<BatchValue>> evaluate_batch(const std::vector<Expr>& outputs, const std::vector<Expr>& inputs,
                                                     const std::vector<std::vector<Expr>>& points, long digits);
 

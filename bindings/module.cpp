@@ -471,6 +471,17 @@ NB_MODULE(_core, m) {
     m.def("truth_arb", [](const Expr& e, long digits) { return truth_arb(e, digits); }, nb::arg("expr"),
           nb::arg("digits") = 30, Release());
     m.def(
+        "evaluate_box",
+        [](const std::vector<Expr>& outputs, const std::vector<Expr>& inputs,
+           const std::vector<std::vector<std::vector<Expr>>>& boxes, long prec) {
+            BoxResult r = evaluate_box(outputs, inputs, boxes, prec);
+            std::vector<std::tuple<double, double, double, double, int, std::string>> out;
+            for (auto& row : r.values)
+                for (auto& v : row) out.emplace_back(v.re_lo, v.re_hi, v.im_lo, v.im_hi, (int)v.status, v.message);
+            return std::make_pair(out, r.dependency);
+        },
+        nb::arg("outputs"), nb::arg("inputs"), nb::arg("boxes"), nb::arg("prec") = 64, Release());
+    m.def(
         "evaluate_batch",
         [](const std::vector<Expr>& outputs, const std::vector<Expr>& inputs,
            const std::vector<std::vector<Expr>>& points, long digits) {

@@ -28,7 +28,7 @@ and numerical evaluation in certified ball arithmetic (Arb).
         ("Complex parts and phase", ["re", "im", "conjugate", "modulus", "arg", "atan2"]),
         ("Predicates and piecewise", ["lt", "eq", "and_", "not_", "piecewise", "truth"]),
         ("Real scalar helpers", ["floor", "sign", "minimum", "discontinuities"]),
-        ("Numerical evaluation", ["evaluate", "Ball", "evaluate_batch", "function_catalogue", "domain_info"]),
+        ("Numerical evaluation", ["evaluate", "Ball", "evaluate_batch", "evaluate_box", "function_catalogue", "domain_info"]),
     ],
     tutorial="""
 ```python
@@ -871,6 +871,29 @@ ENTRIES += [
                     "Possible issues": ["# raises: the value is not real\nfloat(evaluate(log(-2), backend='arb'))"]},
           algorithms=ARB_CREDITS,
           related=["evaluate"], guides=G),
+
+    entry("evaluate_box", [("evaluate_box(outputs, inputs, boxes, prec=64, time_limit=None)",
+                            "outward enclosures of the outputs over whole boxes of inputs: a `BoxResult`.")],
+          details=["Set-valued evaluation, kept apart from point evaluation (`evaluate_batch`): each box gives every input an "
+                   "interval, as a number, `(lo, hi)`, or complex corners `(lo, hi)` of a rectangle (floats are exact binary "
+                   "values). The natural interval extension in ball arithmetic at `prec` bits: piecewise gives the hull of the "
+                   "branches that may be chosen, floor/round/sign/unitStep the hull of their values, and a principal value "
+                   "across a cut is enclosed from both sides.",
+                   "Statuses (`BOX_STATUS`): `certified` (every value over the box lies in the bounds); `unknown` (no finite "
+                   "enclosure: a pole, singular or undefined point, or a real-only function off the real axis, may lie in the box; "
+                   "not a proof that one does); `unresolved` (time limit or `interrupt_all()`); `unsupported`; `domainInvalid`.",
+                   "`BoxResult`: arrays `lower`, `upper` (real parts) and `imag_lower`, `imag_upper` of outward-rounded doubles, "
+                   "`status`; `bounds(i, j)`, `message(i, j)`, `counts()`; `dependency` per output: an input occurs more than "
+                   "once, so the bounds may be wider than the true range. Midpoint-radius arithmetic overestimates further for "
+                   "wide boxes; the bounds tighten as boxes are subdivided.",
+                   "A certified bound away from 0 proves that a contour cell has no zero; equal corner signs prove nothing about "
+                   "its inside. No topology is claimed."],
+          setup=SETUP,
+          examples={"Basic examples": ["res = evaluate_box([x**2 - 2*x, 1/(x - 1)], [x], [[(0, Fraction(1, 2))], [(0, 2)]])\nres",
+                                       "res.bounds(0, 0), res.status_name(1, 1)", "res.dependency"],
+                    "Scope": ["evaluate_box([log(x)], [x], [[(-2 - 1j, -1 + 1j)]]).bounds(0, 0)",
+                              "evaluate_box([piecewise([(-1, lt(x, 0))], default=x), floor(x)], [x], [[(-1, 1)]]).bounds(0, 1)"]},
+          related=["evaluate_batch", "evaluate", "domain_info"], guides=G),
 
     entry("domain_info", [("domain_info(e, real=False)", "where e is defined and where its principal branches jump: a "
                                                        "`DomainInfo` of entries with typed predicates and provenance.")],

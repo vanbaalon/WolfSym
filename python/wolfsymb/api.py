@@ -879,6 +879,102 @@ def evaluate_batch(outputs, inputs, points, digits: int = 30, time_limit: float 
     return BatchResult(flat, len(rows), len(outputs), digits)
 
 
+# Box (set-valued) evaluation (GFX-CORE-007), kept apart from point evaluation.
+BOX_STATUS = ("certified", "unknown", "unresolved", "unsupported", "domainInvalid")
+
+
+def _box_bounds(spec, ctx):
+    """An input's interval as exact bounds: a number, (lo, hi) for reals, or complex corners (lo, hi) of a
+    rectangle; floats are their exact binary values."""
+    if not isinstance(spec, (tuple, list)):
+        spec = (spec, spec)
+    lo, hi = (_point_value(v, ctx) for v in spec)
+    if im(lo) == 0 and im(hi) == 0:
+        return [lo, hi]
+    return [re(lo), re(hi), im(lo), im(hi)]
+
+
+class BoxResult:
+    """Enclosures of outputs over boxes (``evaluate_box``). Arrays of shape (boxes, outputs): ``lower``
+    and ``upper`` (real parts, outward-rounded doubles), ``imag_lower``/``imag_upper``, ``status``
+    (indices into ``BOX_STATUS``); ``dependency`` (per output: an input occurs more than once, so the
+    enclosure may be wider than the true range); ``message(i, j)``, ``counts()``.
+
+    ``certified``: every value of the output over the box lies in the bounds. ``unknown``: no finite
+    enclosure (a pole, singular point, undefined point or a real-only function off the real axis may lie
+    in the box) -- not a proof that one does. ``unresolved``: stopped by the time limit or an interrupt.
+    A certified bound says nothing about topology: four corner signs of a contour cell prove nothing about
+    its inside, while a certified bound away from 0 proves that the cell has no zero."""
+
+    def __init__(self, rows, dependency, nboxes, nout):
+        self._rows, self.dependency, self.shape = rows, list(dependency), (nboxes, nout)
+
+    def _array(self, k, dtype):
+        import numpy as np
+        return np.array([r[k] for r in self._rows], dtype=dtype).reshape(self.shape)
+
+    @property
+    def lower(self):
+        return self._array(0, float)
+
+    @property
+    def upper(self):
+        return self._array(1, float)
+
+    @property
+    def imag_lower(self):
+        return self._array(2, float)
+
+    @property
+    def imag_upper(self):
+        return self._array(3, float)
+
+    @property
+    def status(self):
+        import numpy as np
+        return self._array(4, np.int8)
+
+    def status_name(self, i: int, j: int) -> str:
+        return BOX_STATUS[self._rows[i * self.shape[1] + j][4]]
+
+    def message(self, i: int, j: int) -> str:
+        return self._rows[i * self.shape[1] + j][5]
+
+    def bounds(self, i: int, j: int):
+        """(lower, upper) of the real part, or ((re_lo, re_hi), (im_lo, im_hi)) when the enclosure is not real."""
+        r = self._rows[i * self.shape[1] + j]
+        return (r[0], r[1]) if r[2] == r[3] == 0 else ((r[0], r[1]), (r[2], r[3]))
+
+    def counts(self) -> dict:
+        out = {name: 0 for name in BOX_STATUS}
+        for r in self._rows:
+            out[BOX_STATUS[r[4]]] += 1
+        return out
+
+    def __repr__(self):
+        c = {k: v for k, v in self.counts().items() if v}
+        return f"BoxResult({self.shape[0]} boxes x {self.shape[1]} outputs, {c})"
+
+
+def evaluate_box(outputs, inputs, boxes, prec: int = 64, time_limit: float | None = None) -> BoxResult:
+    """Outward enclosures of ``outputs`` over each box (a row giving every input an interval: a number,
+    (lo, hi), or complex corners (lo, hi) of a rectangle), by the natural interval extension in ball
+    arithmetic at ``prec`` bits. This is set-valued evaluation, not ``evaluate_batch`` at points:
+    piecewise expressions give the hull of the branches that may be chosen, floor and sign the hull of
+    their values, and the principal value across a cut is enclosed from both sides. See BoxResult for the
+    statuses; ``time_limit`` leaves the remaining boxes ``unresolved``."""
+    outputs = [outputs] if isinstance(outputs, Expr) else [_as_expr(o) for o in outputs]
+    ctx = outputs[0].context if outputs else None
+    inputs = [_as_expr(v, ctx) for v in inputs]
+    rows = [[_box_bounds(spec, ctx) for spec in box] for box in boxes]
+    if time_limit is not None:
+        with _time_limit_scope(time_limit):
+            flat, dep = _core.evaluate_box(outputs, inputs, rows, prec)
+    else:
+        flat, dep = _core.evaluate_box(outputs, inputs, rows, prec)
+    return BoxResult(flat, dep, len(rows), len(outputs))
+
+
 # --------------------------------------------------------------------- serialisation and summaries
 
 

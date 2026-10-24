@@ -9,6 +9,7 @@
 
 #include <cmath>
 #include <deque>
+#include <map>
 
 #include "eta/eta.hpp"
 #include "expr/ops.hpp"
@@ -37,6 +38,18 @@ bool is_variadic(const CallNode& c, const char* name) {
 
 // A condition the balls at this precision cannot decide (retried at higher precision).
 struct Undecided {};
+
+// The ball [a, b] with midpoint and radius exact whenever they are representable (arb_set_interval_arf
+// rounds the radius up by an ulp even when exact, which would put [0, 1] below 0). Overwrites a and b.
+void set_interval_exact(arb_t out, arf_t a, arf_t b) {
+    arf_add(arb_midref(out), a, b, ARF_PREC_EXACT, ARF_RND_DOWN);
+    arf_mul_2exp_si(arb_midref(out), arb_midref(out), -1);
+    arf_sub(b, b, a, ARF_PREC_EXACT, ARF_RND_DOWN);
+    arf_mul_2exp_si(b, b, -1);
+    arf_get_mag_lower(arb_radref(out), b);
+    arf_set_mag(a, arb_radref(out));
+    if (!arf_equal(a, b)) arf_get_mag(arb_radref(out), b);
+}
 
 bool is_logic(const Expr& n) {  // children are evaluated on demand, never eagerly
     if (n.kind() != Kind::Call) return false;
@@ -77,7 +90,9 @@ std::vector<Expr> lazy_postorder(const Expr& root) {
 
 class Evaluator {
 public:
-    explicit Evaluator(slong prec) : prec_(prec) {}
+    // box: inputs are enclosures of whole boxes (GFX-CORE-007); undecided conditions and jumps then give
+    // the hull of the possible values instead of Undecided.
+    explicit Evaluator(slong prec, bool box = false) : prec_(prec), box_(box) {}
 
     // Truth of a predicate: 1 true, 0 false, -1 not decided at this precision (Kleene logic for
     // and/or/not; ordering needs real values; non-finite values are undecided).
@@ -102,6 +117,11 @@ public:
     void bind(const Expr& symbol, const Expr& value) {
         ensure(value);
         index_[symbol] = index_.at(value);
+    }
+    void bind_ball(const Expr& symbol, const acb_t v) {
+        balls_.emplace_back();
+        acb_set(balls_.back().v, v);
+        index_[symbol] = balls_.size() - 1;
     }
     const acb_struct* value(const Expr& e) {
         ensure(e);
@@ -201,6 +221,48 @@ private:
         polylog::mzv_batch(mzv_vals_, words, prec_);
     }
 
+    // floor, ceil, truncate, round, fractionalPart of a real interval from its endpoints (arb_floor of a
+    // ball is looser); round: half-down at the lower end, half-up at the upper end (encloses ties to even).
+    void box_rounding(arb_t r, const arb_t v, Builtin b) {
+        arf_t lo, hi, half;
+        arf_init(lo);
+        arf_init(hi);
+        arf_init(half);
+        arb_get_lbound_arf(lo, v, prec_);
+        arb_get_ubound_arf(hi, v, prec_);
+        arf_set_d(half, 0.5);
+        Builtin rb = b == Builtin::FractionalPart ? Builtin::Truncate : b;
+        auto one = [&](arf_t e, bool upper) {
+            switch (rb) {
+                case Builtin::Floor: arf_floor(e, e); break;
+                case Builtin::Ceil: arf_ceil(e, e); break;
+                case Builtin::Truncate: if (arf_sgn(e) < 0) arf_ceil(e, e); else arf_floor(e, e); break;
+                default:
+                    if (upper) { arf_add(e, e, half, ARF_PREC_EXACT, ARF_RND_DOWN); arf_floor(e, e); }
+                    else { arf_sub(e, e, half, ARF_PREC_EXACT, ARF_RND_DOWN); arf_ceil(e, e); }
+            }
+        };
+        one(lo, false);
+        one(hi, true);
+        set_interval_exact(r, lo, hi);
+        if (b == Builtin::FractionalPart) arb_sub(r, v, r, prec_);
+        arf_clear(lo);
+        arf_clear(hi);
+        arf_clear(half);
+    }
+
+    void hull_si(acb_t r, long lo, long hi) {  // the real interval [lo, hi]
+        arf_t a, b;
+        arf_init(a);
+        arf_init(b);
+        arf_set_si(a, lo);
+        arf_set_si(b, hi);
+        acb_zero(r);
+        set_interval_exact(acb_realref(r), a, b);
+        arf_clear(a);
+        arf_clear(b);
+    }
+
     // The real scalar helpers take real values: an imaginary part that is not decided to be 0 is
     // undecided while the ball contains 0, an error otherwise.
     const acb_struct* real_arg(const acb_struct* x, const std::string& name) {
@@ -212,19 +274,29 @@ private:
     void step(const Expr& n, acb_t r) {
         if (is_predicate(n)) {  // a predicate as a value: 1 or 0
             int t = truth(n);
-            if (t < 0) throw Undecided{};
-            acb_set_si(r, t);
+            if (t < 0 && !box_) throw Undecided{};
+            if (t < 0) hull_si(r, 0, 1);
+            else acb_set_si(r, t);
             return;
         }
         if (n.kind() == Kind::Call && as<CallNode>(n).head->special == Special::Piecewise) {
+            // the first branch whose condition holds; on a box, the hull of every branch that may be chosen
             auto& a = as<CallNode>(n).args;
+            bool have = false;
+            auto take = [&](const Expr& v) {
+                ensure(v);
+                if (have) acb_union(r, r, at(v), prec_);
+                else acb_set(r, at(v));
+                have = true;
+            };
             for (size_t i = 0; i + 1 < a.size(); i += 2) {
                 int t = truth(a[i + 1]);
-                if (t < 0) throw Undecided{};
-                if (t == 1) { ensure(a[i]); acb_set(r, at(a[i])); return; }
+                if (t < 0 && !box_) throw Undecided{};
+                if (t == 0) continue;
+                take(a[i]);
+                if (t == 1) return;
             }
-            ensure(a.back());
-            acb_set(r, at(a.back()));
+            take(a.back());
             return;
         }
         switch (n.kind()) {
@@ -343,9 +415,11 @@ private:
                         // principal value in (-pi, pi]; undefined at 0, and not decided on a ball
                         // around a point of the negative real axis (the cut).
                         if (acb_is_zero(x)) throw UndefinedValueError("evaluate: arg(0) is undefined");
-                        if (acb_contains_zero(x))
+                        if (acb_contains_zero(x)) {
+                            if (box_) throw Undecided{};   // the box contains the undefined point
                             throw NumericalPrecisionError("evaluate: arg: the argument cannot be separated from 0");
-                        if (arb_is_negative(acb_realref(x)) && arb_contains_zero(acb_imagref(x)) &&
+                        }
+                        if (!box_ && arb_is_negative(acb_realref(x)) && arb_contains_zero(acb_imagref(x)) &&
                             !arb_is_zero(acb_imagref(x)))
                             throw NumericalPrecisionError("evaluate: arg: the argument lies on the cut (-inf, 0] within its error");
                         acb_arg(acb_realref(r), x, prec_);
@@ -357,9 +431,11 @@ private:
                             throw UnsupportedDomainError("evaluate: atan2 takes real arguments");
                         if (arb_is_zero(acb_realref(x)) && arb_is_zero(acb_realref(xx)))
                             throw UndefinedValueError("evaluate: atan2(0, 0) is undefined");
-                        if (arb_contains_zero(acb_realref(xx)) && arb_contains_zero(acb_realref(x)))
+                        if (arb_contains_zero(acb_realref(xx)) && arb_contains_zero(acb_realref(x))) {
+                            if (box_) throw Undecided{};
                             throw NumericalPrecisionError("evaluate: atan2: the point cannot be separated from (0, 0)");
-                        if (arb_is_negative(acb_realref(xx)) && arb_contains_zero(acb_realref(x)) &&
+                        }
+                        if (!box_ && arb_is_negative(acb_realref(xx)) && arb_contains_zero(acb_realref(x)) &&
                             !arb_is_zero(acb_realref(x)))
                             throw NumericalPrecisionError("evaluate: atan2: the point lies on the cut y = 0, x < 0 within its error");
                         arb_atan2(acb_realref(r), acb_realref(x), acb_realref(xx), prec_);
@@ -372,13 +448,17 @@ private:
                         // is undecided (retried at higher precision).
                         const arb_struct* v = acb_realref(real_arg(x, c.head->name));
                         acb_zero(r);
+                        if (box_ && !arb_is_exact(v) && arb_is_finite(v)) {
+                            box_rounding(acb_realref(r), v, c.head->builtin);
+                            return;
+                        }
                         switch (c.head->builtin) {
                             case Builtin::Floor: arb_floor(acb_realref(r), v, prec_); break;
                             case Builtin::Ceil: arb_ceil(acb_realref(r), v, prec_); break;
                             case Builtin::Round: arb_nint(acb_realref(r), v, prec_); break;
                             default: arb_trunc(acb_realref(r), v, prec_);
                         }
-                        if (!arb_is_exact(acb_realref(r))) throw Undecided{};
+                        if (!arb_is_exact(acb_realref(r)) && !box_) throw Undecided{};
                         if (c.head->builtin == Builtin::FractionalPart) arb_sub(acb_realref(r), v, acb_realref(r), prec_);
                         return;
                     }
@@ -390,7 +470,12 @@ private:
                         else if (arb_is_positive(v)) s = 1;
                         else if (arb_is_negative(v)) s = step ? 0 : -1;
                         else if (step && arb_is_nonnegative(v)) s = 1;
-                        else throw Undecided{};
+                        else if (!box_) throw Undecided{};
+                        else {  // a box across 0: the hull of the possible values
+                            if (step) hull_si(r, 0, 1);
+                            else hull_si(r, arb_is_nonnegative(v) ? 0 : -1, arb_is_nonpositive(v) ? 0 : 1);
+                            return;
+                        }
                         acb_set_si(r, s);
                         return;
                     }
@@ -431,6 +516,7 @@ private:
     }
 
     slong prec_;
+    bool box_ = false;
     std::deque<Ball> balls_;
     ExprMap<size_t> index_;
     ExprMap<int> truth_;
@@ -623,6 +709,120 @@ std::vector<std::vector<BatchValue>> evaluate_batch(const std::vector<Expr>& out
         // the entries not reached keep the status Cancelled
     }
     return result;
+}
+
+namespace {
+
+// Does some input occur more than once in the expression tree (counted through the DAG, capped at 2)?
+bool repeated_input(const Expr& out, const ExprSet& inputs) {
+    ExprMap<std::map<const Node*, int>> count;
+    for (const Expr& n : postorder(out)) {
+        std::map<const Node*, int> c;
+        if (n.kind() == Kind::Symbol && inputs.count(n)) c[n.get()] = 1;
+        for (const Expr& k : children(n))
+            for (auto& [s, v] : count.at(k)) c[s] = std::min(2, c[s] + v);
+        count.emplace(n, std::move(c));
+    }
+    for (auto& [s, v] : count.at(out))
+        if (v > 1) return true;
+    return false;
+}
+
+void outward(const arb_t x, double& lo, double& hi) {
+    if (!arb_is_finite(x)) { lo = -INFINITY; hi = INFINITY; return; }
+    arf_t b;
+    arf_init(b);
+    arb_get_lbound_arf(b, x, 64);
+    lo = arf_get_d(b, ARF_RND_FLOOR);
+    arb_get_ubound_arf(b, x, 64);
+    hi = arf_get_d(b, ARF_RND_CEIL);
+    arf_clear(b);
+}
+
+}  // namespace
+
+BoxResult evaluate_box(const std::vector<Expr>& outputs, const std::vector<Expr>& inputs,
+                       const std::vector<std::vector<std::vector<Expr>>>& boxes, long prec) {
+    if (prec < 16 || prec > 100000) throw UnsupportedDomainError("evaluate_box: prec must be between 16 and 100000 bits");
+    ExprSet inset;
+    for (const Expr& v : inputs) {
+        if (v.kind() != Kind::Symbol) throw UnsupportedDomainError("evaluate_box: inputs must be symbols");
+        inset.insert(v);
+    }
+    BoxResult res;
+    const size_t nout = outputs.size();
+    std::vector<std::string> reason(nout);
+    for (size_t j = 0; j < nout; ++j) {
+        reason[j] = unsupported_reason(outputs[j], inset);
+        res.dependency.push_back(repeated_input(outputs[j], inset));
+    }
+    // Each side as a ball containing [lo, hi]: endpoints rounded outward, exact for dyadic bounds
+    // ([0, 1] stays [0, 1], so floor on it is not widened below 0).
+    auto side = [&](arb_t out, const Expr& lo, const Expr& hi) {
+        if (!is_number(lo) || !is_number(hi) || !num_of(lo).is_real() || !num_of(hi).is_real())
+            throw UnsupportedDomainError("evaluate_box: interval bounds must be real numbers");
+        if (num_of(lo).compare(num_of(hi)) > 0) throw UnsupportedDomainError("evaluate_box: an interval has lo > hi");
+        arf_t a, b;
+        arf_init(a);
+        arf_init(b);
+        arf_set_fmpq(a, num_of(lo).re(), prec, ARF_RND_FLOOR);
+        arf_set_fmpq(b, num_of(hi).re(), prec, ARF_RND_CEIL);
+        set_interval_exact(out, a, b);
+        arf_clear(a);
+        arf_clear(b);
+    };
+    res.values.assign(boxes.size(), std::vector<BoxValue>(nout));
+    try {
+        for (size_t p = 0; p < boxes.size(); ++p) {
+            check_deadline();
+            const auto& box = boxes[p];
+            if (box.size() != inputs.size())
+                throw ArityError("evaluate_box: each box needs " + std::to_string(inputs.size()) + " intervals");
+            auto& row = res.values[p];
+            Evaluator ev(prec, true);
+            std::vector<Expr> roots;
+            for (size_t j = 0; j < nout; ++j)
+                if (reason[j].empty()) roots.push_back(outputs[j]);
+            ev.prepare_all(roots);
+            for (size_t i = 0; i < inputs.size(); ++i) {
+                const auto& iv = box[i];   // (lo, hi) or (re_lo, re_hi, im_lo, im_hi)
+                if (iv.size() != 2 && iv.size() != 4) throw UnsupportedDomainError("evaluate_box: an interval has 2 or 4 bounds");
+                Ball b;
+                side(acb_realref(b.v), iv[0], iv[1]);
+                if (iv.size() == 4) side(acb_imagref(b.v), iv[2], iv[3]);
+                ev.bind_ball(inputs[i], b.v);
+            }
+            for (size_t j = 0; j < nout; ++j) {
+                BoxValue& v = row[j];
+                if (!reason[j].empty()) { v.status = BoxStatus::Unsupported; v.message = reason[j]; continue; }
+                try {
+                    const acb_struct* z = ev.value(outputs[j]);
+                    outward(acb_realref(z), v.re_lo, v.re_hi);
+                    outward(acb_imagref(z), v.im_lo, v.im_hi);
+                    if (acb_is_finite(z)) {
+                        v.status = BoxStatus::Certified;
+                    } else {
+                        v.status = BoxStatus::Unknown;
+                        v.message = "no finite enclosure: a pole or singular point may lie in the box";
+                    }
+                } catch (const TimeBudgetExceeded&) {
+                    throw;
+                } catch (const Undecided&) {
+                    v.status = BoxStatus::Unknown;
+                    v.message = "the box contains an undefined point or values off the real axis of a real-only function";
+                } catch (const NumericalPrecisionError& e) {
+                    v.status = BoxStatus::Unknown;
+                    v.message = e.what();
+                } catch (const Error& e) {
+                    v.status = BoxStatus::DomainInvalid;
+                    v.message = e.what();
+                }
+            }
+        }
+    } catch (const TimeBudgetExceeded&) {
+        // boxes not reached keep the status Unresolved
+    }
+    return res;
 }
 
 BallResult evaluate_arb(const Expr& e, long digits) {
