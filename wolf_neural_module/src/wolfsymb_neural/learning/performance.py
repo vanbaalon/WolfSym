@@ -18,7 +18,7 @@ def save(path, value):
     atomic(path, (json.dumps(value, indent=2) + '\n').encode())
 
 
-def compare_training_views(directory, output, *, seconds=3500, blocks=2, budgets=(.1,1.), reuse_admission=True):
+def compare_training_views(directory, output, *, seconds=3500, blocks=2, budgets=(.1,1.), reuse_admission=True,include_global_cost=False):
     """Interleave matched data arms and fresh B2 in randomized timing blocks."""
     from contextlib import ExitStack
     import gzip
@@ -35,7 +35,8 @@ def compare_training_views(directory, output, *, seconds=3500, blocks=2, budgets
     held=lambda m:[r for r in m['cases'] if r['split']=='validation' and 'tensors' in r]
     cases=held(control)
     if not cases or cases!=held(failure):raise ValueError('paired validation roots differ')
-    checkpoints={name:[directory/name/'models/fit'/f'seed-{s}'/'best' for s in (0,1,2)] for name in ('control','failure')}
+    names=('control','failure','global_cost') if include_global_cost else ('control','failure')
+    checkpoints={name:[directory/name/'models/fit'/f'seed-{s}'/'best' for s in (0,1,2)] for name in names}
     identity={'schema':'matched-data-comparison/1','control_dataset':control['id'],'failure_dataset':failure['id'],
               'kernel':kernel.provenance(),'models':{k:[sha(p/'checkpoint.json') for p in v] for k,v in checkpoints.items()},
               'budgets':list(budgets),'blocks':blocks,'order_seed':0,'reuse_admission':reuse_admission,
@@ -43,18 +44,19 @@ def compare_training_views(directory, output, *, seconds=3500, blocks=2, budgets
               'native_wrapper_sha256':sha(Path(__file__).parents[1]/'search/native.py'),
               'admission_sha256':sha(Path(__file__).parents[1]/'search/_admission.py'),
               'resident_protocol':'prewarm-each-request/2','profile':'audit-lazy','reserve_every':4}
+    if include_global_cost:identity['extra_control']='global_cost'
     _pin(output/'identity.json',identity);observations=[];rng=np.random.default_rng(0)
     with GraphArchive(control['garden_directory']) as archive:
         for seed in (0,1,2):
             with ExitStack() as stack:
                 solvers={name:stack.enter_context(DeadlineSolver(checkpoints[name][seed] if name!='b2' else None,
                     profile='audit-lazy',max_children=512,reserve_every=4 if name!='b2' else 0,
-                    reuse_admission=reuse_admission)) for name in ('b2','control','failure')}
+                    reuse_admission=reuse_admission)) for name in ('b2',*names)}
                 for block in range(blocks):
                     for case in cases:
                         expr=archive.node(case['root'])[0]
                         for allowance in budgets:
-                            for name in rng.permutation(['b2','control','failure']):
+                            for name in rng.permutation(['b2',*names]):
                                 key=digest_json([seed,block,case['id'],allowance,str(name)]);path=output/'observations'/(key+'.json.gz')
                                 if path.exists():record=read_observation(path)['observation']
                                 else:
@@ -78,7 +80,9 @@ def compare_training_views(directory, output, *, seconds=3500, blocks=2, budgets
                                 observations.append({**record,'artifact':str(path.relative_to(output)),'sha256':sha(path)})
     by={(r['seed'],r['block'],r['case'],r['seconds'],r['method']):r for r in observations}
     comparisons={}
-    for left,right in (('failure','control'),('control','b2'),('failure','b2')):
+    pairs_to_compare=[('failure','control'),('control','b2'),('failure','b2')]
+    if include_global_cost:pairs_to_compare.extend([('failure','global_cost'),('global_cost','control')])
+    for left,right in pairs_to_compare:
         results={}
         for allowance in budgets:
             pairs=[]
