@@ -22,6 +22,7 @@ from .algebra import (
     differential_algebra,
     grassmann_algebra,
     groebner_basis,
+    ideal_dimension,
     lie_algebra,
     q_commuting_algebra,
     q_oscillator,

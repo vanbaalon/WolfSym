@@ -105,6 +105,50 @@ std::vector<Expr> groebner_basis(const std::vector<Expr>& polys, const std::vect
     return out;
 }
 
+IdealDimension ideal_dimension(const std::vector<Expr>& polys, const std::vector<Expr>& gens) {
+    if (gens.empty()) throw UnsupportedDomainError("ideal_dimension: no generators");
+    auto in = rational_input(polys, gens);
+    if (!in) throw UnsupportedDomainError("ideal_dimension: the coefficients must be numbers (no parameters)");
+    const size_t n = gens.size();
+    auto G = gb::groebner_q(*in, (int)n, gb::Order::DegRevLex);
+    // Leading exponents (grevlex maximum of each element).
+    std::vector<uint64_t> lead_support;  // bit i: x_i occurs in the leading monomial
+    for (const auto& f : G) {
+        const std::vector<uint32_t>* best = nullptr;
+        uint32_t bd = 0;
+        for (const auto& t : f) {
+            uint32_t d = 0;
+            for (uint32_t x : t.exp) d += x;
+            bool better = !best || d > bd;
+            if (best && d == bd)
+                for (size_t i = n; i-- > 0;)
+                    if (t.exp[i] != (*best)[i]) { better = t.exp[i] < (*best)[i]; break; }
+            if (better) { best = &t.exp; bd = d; }
+        }
+        uint64_t m = 0;
+        for (size_t i = 0; i < n && i < 64; ++i)
+            if ((*best)[i]) m |= 1ull << i;
+        if (m == 0) return {-1, {}};  // a constant: the unit ideal
+        lead_support.push_back(m);
+    }
+    if (n > 24) throw UnsupportedDomainError("ideal_dimension: more than 24 generators");
+    // U is independent when no leading monomial's support lies inside U.
+    IdealDimension best;
+    best.dimension = -1;
+    uint64_t best_set = 0;
+    for (uint64_t U = 0; U < (1ull << n); ++U) {
+        long size = __builtin_popcountll(U);
+        if (size <= best.dimension) continue;
+        bool ok = true;
+        for (uint64_t m : lead_support)
+            if ((m & ~U) == 0) { ok = false; break; }
+        if (ok) { best.dimension = size; best_set = U; }
+    }
+    for (size_t i = 0; i < n; ++i)
+        if (best_set >> i & 1) best.independent.push_back(gens[i]);
+    return best;
+}
+
 RURResult rational_univariate_representation(const std::vector<Expr>& polys, const std::vector<Expr>& gens) {
     if (gens.empty()) throw UnsupportedDomainError("solve: no unknowns");
     for (const Expr& g : gens)

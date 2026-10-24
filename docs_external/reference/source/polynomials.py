@@ -28,7 +28,7 @@ rational-function coefficients, and compiled batch evaluation (C and CUDA). Non-
          ["simplify", "measure", "default_actions", "apply_action", "apply_op", "merge_terms"]),
         ("Modular arithmetic", ["evaluate_mod"]),
         ("Linear systems", ["solve_linear"]),
-        ("Polynomial systems", ["groebner_basis", "solve", "Solutions", "AlgebraicNumber"]),
+        ("Polynomial systems", ["groebner_basis", "solve", "Solutions", "AlgebraicNumber", "ideal_dimension"]),
         ("Code generation", ["generate_code", "compile_expressions", "codegen.compile", "CompiledFunction"]),
         ("Kernel entry point", ["run"]),
     ],
@@ -831,6 +831,18 @@ ENTRIES = [
           examples={"Basic examples": ["S = solve([x**3 - x - 1, y - x**2], [x, y])\nS.rur",
                                        "[{k: str(v) for k, v in s.items()} for s in S.numeric(15)]"]},
           related=["solve", "AlgebraicNumber"], guides=G),
+
+    entry("ideal_dimension", [("ideal_dimension(polys, gens)", "(dimension, independent generators): the dimension of the solution set and a maximal independent set.")],
+          details=["Mathematica: `Dimension` from the `GroebnerBasis` package; Singular `dim`, `indepSet`.",
+                   "The dimension is 0 for finitely many solutions, −1 for none (the unit ideal). The independent generators are a "
+                   "largest set U such that no leading monomial of the degrevlex basis involves only variables of U "
+                   "(Kredel–Weispfenning); along the solution set they can be chosen freely, generically.",
+                   "Rational coefficients; at most 24 generators."],
+          setup=SETUP,
+          examples={"Basic examples": ["ideal_dimension([x*y - 1, y*z], [x, y, z])", "ideal_dimension([x**2 + y**2 + z**2 - 1], [x, y, z])"],
+                    "Scope": ["ideal_dimension([x - 1, y - 2], [x, y]), ideal_dimension([x, x - 1], [x, y])"]},
+          algorithms="- H. Kredel and V. Weispfenning, *Computing dimension and independent sets for polynomial ideals*, J. Symbolic Comput. 6 (1988). The degrevlex basis by F4 (see `groebner_basis`).",
+          related=["groebner_basis", "solve"], guides=G),
 
     entry("AlgebraicNumber", [("a.n(digits=30)", "a certified ball for the value."),
                               ("a.minimal_polynomial(x)", "its minimal polynomial over Q."),

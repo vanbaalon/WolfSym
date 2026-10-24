@@ -106,6 +106,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hessian`](hessian.md) — the symmetric matrix of second derivatives ∂²f/∂xᵢ∂xⱼ.
 - [`hpl`](hpl.md) — the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).
 - [`I`](I.md) — the imaginary unit i, an exact number with I**2 = −1.
+- [`ideal_dimension`](ideal_dimension.md) — (dimension, independent generators): the dimension of the solution set and a maximal independent set.
 - [`import_`](import_.md) — the same expression in another context (symbols, functions and constants are re-created there).
 - [`Indeterminate`](Indeterminate.md) — the limit does not exist (one-sided limits differ, or an oscillation persists).
 - [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.

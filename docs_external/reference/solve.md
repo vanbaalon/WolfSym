@@ -88,7 +88,7 @@ len(S), len(S.real())
 solve([x*y - 1], [x, y])
 ```
 ```text
-! UnsupportedDomainError: solve: the system has infinitely many solutions (positive-dimensional)
+! UnsupportedDomainError: solve: the solution set has dimension 1 (independent unknowns x); solve handles finitely many solutions only (see groebner_basis and ideal_dimension)
 ```
 
 ## Algorithms and credits

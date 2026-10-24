@@ -16,6 +16,7 @@ from __future__ import annotations
 from . import _core
 from ._core import Expr
 from .api import Ball, _accepts_budget, _as_expr, number, parse, symbol, sqrt
+from .errors import UnsupportedDomainError
 
 
 def _ball(t):
@@ -203,4 +204,14 @@ def solve(equations, unknowns) -> Solutions:
             else:
                 e = parse(e, symbols=names)
         polys.append(_as_expr(e))
-    return Solutions(xs, _core.rur(polys, xs))
+    try:
+        rur = _core.rur(polys, xs)
+    except UnsupportedDomainError as e:
+        if "positive-dimensional" not in str(e):
+            raise
+        from .algebra import ideal_dimension
+        d, ind = ideal_dimension(polys, xs)
+        raise UnsupportedDomainError(
+            f"solve: the solution set has dimension {d} (independent unknowns {', '.join(map(str, ind))}); "
+            "solve handles finitely many solutions only (see groebner_basis and ideal_dimension)") from None
+    return Solutions(xs, rur)

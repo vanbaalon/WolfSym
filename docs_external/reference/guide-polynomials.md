@@ -70,6 +70,7 @@ rational-function coefficients, and compiled batch evaluation (C and CUDA). Non-
 - [`solve`](solve.md) — the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object.
 - [`Solutions`](Solutions.md) — the solutions as dicts unknown → value (rational, radical or AlgebraicNumber), grouped by the factors of m.
 - [`AlgebraicNumber`](AlgebraicNumber.md) — a certified ball for the value.
+- [`ideal_dimension`](ideal_dimension.md) — (dimension, independent generators): the dimension of the solution set and a maximal independent set.
 
 ## Code generation
 

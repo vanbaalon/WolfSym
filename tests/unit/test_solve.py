@@ -76,3 +76,12 @@ def test_benchmark_systems(name, count, real):
     assert len(R) == real
     for s in R[:5]:
         assert _residual(polys, s) < 1e-15
+
+
+def test_ideal_dimension():
+    assert ws.ideal_dimension([x * y - 1, y * z], [x, y, z]) == (1, [x])
+    assert ws.ideal_dimension([x**2 + y**2 + z**2 - 1], [x, y, z])[0] == 2
+    assert ws.ideal_dimension([x - 1, y - 2, z], [x, y, z]) == (0, [])
+    assert ws.ideal_dimension([x, x - 1], [x, y]) == (-1, [])
+    with pytest.raises(ws.errors.UnsupportedDomainError, match="dimension 1"):
+        ws.solve([x * y - 1, y * z - x], [x, y, z])

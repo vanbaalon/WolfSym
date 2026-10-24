@@ -166,6 +166,15 @@ void bind_algebra(nb::module_& m) {
         d["dimension"] = r.dimension;
         return d;
     });
+    m.def("ideal_dimension", [](std::vector<Expr> polys, std::vector<Expr> gens) {
+        IdealDimension d;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            d = ideal_dimension(polys, gens);
+        }
+        return nb::make_tuple(d.dimension, d.independent);
+    });
     m.def("rur_split", [](std::vector<Expr> mm, std::vector<Expr> mu, std::vector<std::vector<Expr>> g) {
         std::vector<RURFactor> r;
         {

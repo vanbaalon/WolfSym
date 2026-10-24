@@ -465,6 +465,24 @@ def groebner_basis(polynomials, generators, order: str = "degrevlex", modulus: i
 
 
 @_accepts_budget
+def ideal_dimension(polynomials, generators) -> tuple[int, list[Expr]]:
+    """(dimension, independent generators) of the ideal: the Krull dimension (the dimension
+    of the solution set; 0 for finitely many solutions, -1 for none) and a largest set of
+    generators that no leading monomial of the degrevlex basis involves alone (a maximal
+    independent set, Kredel-Weispfenning). Rational coefficients only.
+
+    >>> x, y, z = symbols("x y z")
+    >>> ideal_dimension([x*y - 1, y*z], [x, y, z])
+    (1, [x])
+    """
+    gens = [_sym(g) for g in generators]
+    names = {str(s): s for s in gens}
+    polys = [parse(p, symbols=names) if isinstance(p, str) else _as_expr(p) for p in polynomials]
+    d, ind = _core.ideal_dimension(polys, gens)
+    return int(d), list(ind)
+
+
+@_accepts_budget
 def solve_linear(equations, unknowns, method: str = "auto", modulus: int | None = None) -> LinearSolution:
     """Exact solution of a linear system (expressions equal to zero, or
     ``lhs == rhs`` pairs as tuples) with coefficients in Q(i)(parameters).
