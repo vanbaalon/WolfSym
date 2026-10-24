@@ -42,17 +42,27 @@ Canonical canonical_rf(const Expr& e) {
 
 namespace {
 
-Expr together_core(const Expr& e) {
-    Canonical c = canonical_rf(e);
-    Expr num = c.space->to_expr(c.rf.n);
-    if (c.rf.d.is_one()) return num;
-    return mul(num, pow(c.space->to_expr(c.rf.d), e.ctx()->minus_one()));
+Expr together_from(const Expr& e, const ExprSet& gens) {
+    auto space = std::make_unique<Space>(e.ctx(), gens);
+    RationalConverter conv(*space);
+    RF r = conv.canonicalize(conv.convert(e));
+    Expr num = space->to_expr(r.n);
+    if (r.d.is_one()) return num;
+    return mul(num, pow(space->to_expr(r.d), e.ctx()->minus_one()));
 }
 
-// Symbols occurring with rational non-integer exponents, with the lcm of the denominators.
-ExprMap<long> symbol_radicals(const Expr& e) {
+Expr together_core(const Expr& e) {
+    check_exponents_fit(e);
+    ExprSet gens;
+    collect_gens(e, Mode::Rational, gens);
+    return together_from(e, gens);
+}
+
+// Symbols occurring with rational non-integer exponents, with the lcm of the denominators; every
+// such power is a generator of the rational-function space, so the generators are enough.
+ExprMap<long> symbol_radicals(const ExprSet& gens) {
     ExprMap<long> out;
-    for (const Expr& n : postorder(e)) {
+    for (const Expr& n : gens) {
         if (n.kind() != Kind::Pow) continue;
         auto& p = as<PowNode>(n);
         if (p.base.kind() != Kind::Symbol || !is_number(p.exp)) continue;
@@ -73,8 +83,11 @@ ExprMap<long> symbol_radicals(const Expr& e) {
 // canonical and keeps gcds in fewer generators of lower degree.
 Expr together(const Expr& e) {
     if (e.kind() == Kind::Number || e.kind() == Kind::Symbol || e.kind() == Kind::Constant) return e;
-    ExprMap<long> rad = symbol_radicals(e);
-    if (rad.empty()) return together_core(e);
+    check_exponents_fit(e);
+    ExprSet gens;
+    collect_gens(e, Mode::Rational, gens);
+    ExprMap<long> rad = symbol_radicals(gens);
+    if (rad.empty()) return together_from(e, gens);     // one traversal, as before
     Context* ctx = e.ctx();
     ExprMap<Expr> root, down;
     for (auto& [s, q] : rad) {
