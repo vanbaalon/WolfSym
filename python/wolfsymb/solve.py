@@ -122,13 +122,14 @@ class Solutions:
         return [{x: _ball(v) for x, v in zip(self.unknowns, row[1:])} for row in rows]
 
     def real(self, digits: int = 30) -> list[dict]:
-        """The real solutions (certified: a real t-value gives real coordinates)."""
+        """The real solutions, increasing in t (certified: a real t-value gives real coordinates;
+        only the real roots of m are isolated, by Descartes' rule with bisection)."""
         r = self._rur
         if not len(self):
             return []
         dm = [k * c for k, c in enumerate(r["m"])][1:]
-        rows = _core.evaluate_at_roots(r["m"], [list(g) for g in r["g"]], dm, digits)
-        return [{x: _ball(v) for x, v in zip(self.unknowns, row[1:])} for row in rows if row[0][3] == 0.0 and row[0][1] in ("0", "0e+0", "+/- 0")]
+        rows = _core.evaluate_at_roots(r["m"], [list(g) for g in r["g"]], dm, digits, True)
+        return [{x: _ball(v) for x, v in zip(self.unknowns, row[1:])} for row in rows]
 
     def __iter__(self):
         return iter(self.exact())

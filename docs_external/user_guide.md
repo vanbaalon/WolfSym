@@ -52,6 +52,19 @@ s.free, s.rank, s.consistent, s.method
 solve_linear(eqs, unknowns, modulus=7)                # over F_7
 ```
 
+## Polynomial systems
+
+```python
+groebner_basis([x**2 + y**2 - 1, x - y], [x, y], "lex")   # [x - y, y^2 - 1/2]  (F4, multi-modular)
+groebner_basis(polys, gens)                                # degrevlex; coefficients in Q(i); parameters too
+groebner_basis(polys, gens, modulus=65521)                 # over F_p
+S = solve([x**2 + y**2 - 5, x*y - 2], [x, y])               # zero-dimensional: a Solutions object
+len(S), S.dimension, S.multiplicities()                    # distinct, with multiplicity
+S.exact()                       # rationals, square roots, AlgebraicNumber (a root of an irreducible factor)
+S.real(30), S.numeric(30)       # certified balls
+S.rur                           # t, m(T), x = g(T)/m'(T): the rational univariate representation
+```
+
 ## Commutative quotients (Zhukovsky variables)
 
 ```python
@@ -61,7 +74,7 @@ R.reduce(xp + 1/xp)                  # (u + I/2)/g   canonical normal form
 R.inverse(xp + 2*xm), R.dimension    # 4
 R.branch(xp, u, leading=u/g, order=6)                        # large-u branch
 R.series((xp - 1/xp)*(xm - 1/xm), u, order=4, branches={xp: u/g, xm: u/g})   # certified
-quotient_ring(gens, rels, order="degrevlex", backend="msolve")   # large systems
+quotient_ring(gens, rels, order="degrevlex")     # large systems: F4 (backend="msolve"/"singular" on request)
 ```
 
 ## Noncommutative algebras

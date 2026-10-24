@@ -17,4 +17,11 @@ namespace wolfsymb {
 std::vector<std::vector<BallResult>> evaluate_at_roots(const std::vector<Expr>& f, const std::vector<std::vector<Expr>>& nums,
                                                        const std::vector<Expr>& den, long digits);
 
+// The same for the real roots only (increasing), isolated by Descartes' rule of signs with
+// Vincent-Collins-Akritas bisection on the integer polynomial and refined by bisection
+// with ball-arithmetic sign tests: much cheaper than all complex roots when few are real.
+std::vector<std::vector<BallResult>> evaluate_at_real_roots(const std::vector<Expr>& f,
+                                                            const std::vector<std::vector<Expr>>& nums,
+                                                            const std::vector<Expr>& den, long digits);
+
 }  // namespace wolfsymb

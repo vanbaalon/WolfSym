@@ -149,12 +149,13 @@ void bind_algebra(nb::module_& m) {
         for (auto& f : r) out.append(nb::make_tuple(f.f, f.multiplicity, f.h));
         return out;
     });
-    m.def("evaluate_at_roots", [](std::vector<Expr> f, std::vector<std::vector<Expr>> nums, std::vector<Expr> den, long digits) {
+    m.def("evaluate_at_roots", [](std::vector<Expr> f, std::vector<std::vector<Expr>> nums, std::vector<Expr> den, long digits,
+                                  bool real_only) {
         std::vector<std::vector<BallResult>> r;
         {
             nb::gil_scoped_release release;
             InterruptScope interruptible;
-            r = evaluate_at_roots(f, nums, den, digits);
+            r = real_only ? evaluate_at_real_roots(f, nums, den, digits) : evaluate_at_roots(f, nums, den, digits);
         }
         nb::list out;
         for (auto& row : r) {
@@ -163,7 +164,7 @@ void bind_algebra(nb::module_& m) {
             out.append(l);
         }
         return out;
-    });
+    }, nb::arg("f"), nb::arg("nums"), nb::arg("den"), nb::arg("digits"), nb::arg("real_only") = false);
     m.def("f4_stats", [](std::vector<Expr> polys, std::vector<Expr> gens, const std::string& order, unsigned long modulus) {
         gb::F4Stats st;
         {

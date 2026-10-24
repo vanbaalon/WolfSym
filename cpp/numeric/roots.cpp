@@ -4,6 +4,10 @@
 #include <flint/arb_fmpz_poly.h>
 #include <flint/fmpq_poly.h>
 #include <flint/fmpz_poly.h>
+#include <flint/arb_poly.h>
+
+#include <algorithm>
+#include <memory>
 
 #include "core/deadline.hpp"
 #include "core/error.hpp"
@@ -19,6 +23,181 @@ void to_fmpq_poly(fmpq_poly_t out, const std::vector<Expr>& c) {
             throw UnsupportedDomainError("roots: coefficients must be rational numbers");
         fmpq_poly_set_coeff_fmpq(out, (slong)k, num_of(c[k]).re());
     }
+}
+
+// Sign variations of the coefficients.
+long variations(const fmpz_poly_t p) {
+    long v = 0;
+    int last = 0;
+    for (slong i = 0; i <= fmpz_poly_degree(p); ++i) {
+        int s = fmpz_sgn(fmpz_poly_get_coeff_ptr(p, i));
+        if (s == 0) continue;
+        if (last && s != last) ++v;
+        last = s;
+    }
+    return v;
+}
+
+// Descartes bound for the number of roots of p in (0, 1): variations of (x+1)^d p(1/(x+1)).
+long roots_in_unit_interval(const fmpz_poly_t p, fmpz_poly_t tmp) {
+    fmpz_poly_reverse(tmp, p, fmpz_poly_length(p));
+    fmpz_t one;
+    fmpz_init_set_ui(one, 1);
+    fmpz_poly_taylor_shift(tmp, tmp, one);
+    fmpz_clear(one);
+    return variations(tmp);
+}
+
+// A root of f in the dyadic interval (num 2^-k, (num+1) 2^-k), or exactly at num 2^-k.
+struct Isolated {
+    fmpz_t num;
+    slong k = 0;
+    bool exact = false;
+    Isolated() { fmpz_init(num); }
+    Isolated(const Isolated& o) : k(o.k), exact(o.exact) { fmpz_init_set(num, o.num); }
+    Isolated& operator=(const Isolated& o) { fmpz_set(num, o.num); k = o.k; exact = o.exact; return *this; }
+    ~Isolated() { fmpz_clear(num); }
+};
+
+// Positive roots of the squarefree f with f(0) != 0, by Vincent-Collins-Akritas bisection.
+std::vector<Isolated> positive_roots(const fmpz_poly_t f) {
+    std::vector<Isolated> out;
+    const slong d = fmpz_poly_degree(f);
+    if (d < 1) return out;
+    slong s = 1;  // every root has |x| < 2^s (Cauchy bound)
+    for (slong i = 0; i < d; ++i)
+        if (!fmpz_is_zero(fmpz_poly_get_coeff_ptr(f, i)))
+            s = std::max(s, (slong)fmpz_bits(fmpz_poly_get_coeff_ptr(f, i)) - (slong)fmpz_bits(fmpz_poly_get_coeff_ptr(f, d)) + 2);
+    // p(x) = f(2^s x) has its positive roots in (0, 1); a job (p, c, k) stands for the
+    // interval (c 2^-k, (c+1) 2^-k) of the scaled variable.
+    struct Job {
+        fmpz_poly_t p;
+        fmpz_t c;
+        slong k;
+    };
+    std::vector<std::unique_ptr<Job>> stack;
+    auto job = std::make_unique<Job>();
+    fmpz_poly_init(job->p);
+    fmpz_init(job->c);
+    job->k = 0;
+    fmpz_poly_set(job->p, f);
+    for (slong i = 0; i <= d; ++i) fmpz_mul_2exp(fmpz_poly_get_coeff_ptr(job->p, i), fmpz_poly_get_coeff_ptr(job->p, i), (ulong)(s * i));
+    stack.push_back(std::move(job));
+    fmpz_poly_t tmp;
+    fmpz_poly_init(tmp);
+    fmpz_t one, g;
+    fmpz_init_set_ui(one, 1);
+    fmpz_init(g);
+    while (!stack.empty()) {
+        check_deadline();
+        std::unique_ptr<Job> j = std::move(stack.back());
+        stack.pop_back();
+        fmpz_poly_content(g, j->p);
+        if (!fmpz_is_one(g) && !fmpz_is_zero(g)) fmpz_poly_scalar_divexact_fmpz(j->p, j->p, g);
+        long v = roots_in_unit_interval(j->p, tmp);
+        if (v == 1) {
+            Isolated r;
+            fmpz_set(r.num, j->c);
+            r.k = j->k;
+            out.push_back(r);
+        } else if (v > 1) {
+            // left(x) = 2^d p(x/2): the roots of p in (0, 1/2); right(x) = left(x + 1): in (1/2, 1).
+            const slong dj = fmpz_poly_degree(j->p);
+            auto L = std::make_unique<Job>(), R = std::make_unique<Job>();
+            fmpz_poly_init(L->p);
+            fmpz_poly_init(R->p);
+            fmpz_init(L->c);
+            fmpz_init(R->c);
+            fmpz_poly_set(L->p, j->p);
+            for (slong i = 0; i <= dj; ++i)
+                fmpz_mul_2exp(fmpz_poly_get_coeff_ptr(L->p, i), fmpz_poly_get_coeff_ptr(L->p, i), (ulong)(dj - i));
+            fmpz_poly_taylor_shift(R->p, L->p, one);
+            fmpz_mul_2exp(L->c, j->c, 1);
+            fmpz_add_ui(R->c, L->c, 1);
+            L->k = R->k = j->k + 1;
+            if (fmpz_is_zero(fmpz_poly_get_coeff_ptr(R->p, 0))) {  // p(1/2) = 0: an exact root
+                Isolated r;
+                fmpz_set(r.num, R->c);
+                r.k = R->k;
+                r.exact = true;
+                out.push_back(r);
+                fmpz_poly_shift_right(R->p, R->p, 1);
+            }
+            stack.push_back(std::move(L));
+            stack.push_back(std::move(R));
+        }
+        fmpz_poly_clear(j->p);
+        fmpz_clear(j->c);
+    }
+    fmpz_poly_clear(tmp);
+    fmpz_clear(one);
+    fmpz_clear(g);
+    for (auto& r : out) r.k -= s;  // back to f's variable: x = 2^s y
+    return out;
+}
+
+// The certified sign of f at the dyadic number x.
+int sign_at(const fmpz_poly_t f, const arf_t x, slong prec) {
+    arb_t xb, v;
+    arb_init(xb);
+    arb_init(v);
+    int sg = 2;
+    for (slong p = prec; p <= 16 * prec && sg == 2; p *= 2) {
+        arb_set_arf(xb, x);
+        arb_fmpz_poly_evaluate_arb(v, f, xb, p);
+        if (arb_is_positive(v)) sg = 1;
+        else if (arb_is_negative(v)) sg = -1;
+    }
+    arb_clear(xb);
+    arb_clear(v);
+    if (sg != 2) return sg;
+    fmpq_t q, val;
+    fmpq_init(q);
+    fmpq_init(val);
+    arf_get_fmpq(q, x);
+    fmpz_poly_evaluate_fmpq(val, f, q);
+    sg = fmpq_sgn(val);
+    fmpq_clear(q);
+    fmpq_clear(val);
+    return sg;
+}
+
+// A ball of radius below 2^-bits around the isolated root (bisection with sign tests).
+void refine(arb_t out, const fmpz_poly_t f, const Isolated& r, slong bits, slong prec) {
+    arf_t a, b, mid;
+    arf_init(a);
+    arf_init(b);
+    arf_init(mid);
+    arf_set_fmpz(a, r.num);
+    arf_mul_2exp_si(a, a, -r.k);
+    if (r.exact) {
+        arb_set_arf(out, a);
+    } else {
+        fmpz_t n1;
+        fmpz_init(n1);
+        fmpz_add_ui(n1, r.num, 1);
+        arf_set_fmpz(b, n1);
+        arf_mul_2exp_si(b, b, -r.k);
+        fmpz_clear(n1);
+        int sa = sign_at(f, a, prec);
+        arf_t w;
+        arf_init(w);
+        while (true) {
+            arf_sub(w, b, a, ARF_PREC_EXACT, ARF_RND_DOWN);
+            if (arf_cmpabs_2exp_si(w, -bits) <= 0) break;
+            arf_add(mid, a, b, ARF_PREC_EXACT, ARF_RND_DOWN);
+            arf_mul_2exp_si(mid, mid, -1);
+            int sm = sign_at(f, mid, prec);
+            if (sm == 0) { arf_set(a, mid); arf_set(b, mid); break; }
+            if (sm == sa) arf_set(a, mid);
+            else arf_set(b, mid);
+        }
+        arf_clear(w);
+        arb_set_interval_arf(out, a, b, prec);
+    }
+    arf_clear(a);
+    arf_clear(b);
+    arf_clear(mid);
 }
 
 }  // namespace
@@ -80,6 +259,98 @@ std::vector<std::vector<BallResult>> evaluate_at_roots(const std::vector<Expr>& 
         _acb_vec_clear(roots, deg);
         fmpz_poly_clear(fz);
     }
+    for (auto& p : nq) fmpq_poly_clear(&p);
+    fmpq_poly_clear(fq);
+    fmpq_poly_clear(dq);
+    return out;
+}
+
+std::vector<std::vector<BallResult>> evaluate_at_real_roots(const std::vector<Expr>& f,
+                                                            const std::vector<std::vector<Expr>>& nums,
+                                                            const std::vector<Expr>& den, long digits) {
+    fmpq_poly_t fq, dq;
+    fmpq_poly_init(fq);
+    fmpq_poly_init(dq);
+    to_fmpq_poly(fq, f);
+    to_fmpq_poly(dq, den);
+    std::vector<fmpq_poly_struct> nq(nums.size());
+    for (size_t k = 0; k < nums.size(); ++k) {
+        fmpq_poly_init(&nq[k]);
+        to_fmpq_poly(&nq[k], nums[k]);
+    }
+    fmpz_poly_t fz, fneg;
+    fmpz_poly_init(fz);
+    fmpz_poly_init(fneg);
+    fmpq_poly_get_numerator(fz, fq);
+    bool zero_root = fmpz_poly_degree(fz) >= 1 && fmpz_is_zero(fmpz_poly_get_coeff_ptr(fz, 0));
+    if (zero_root) fmpz_poly_shift_right(fz, fz, 1);
+    fmpz_poly_set(fneg, fz);
+    for (slong i = 1; i <= fmpz_poly_degree(fneg); i += 2)
+        fmpz_neg(fmpz_poly_get_coeff_ptr(fneg, i), fmpz_poly_get_coeff_ptr(fneg, i));
+    std::vector<Isolated> pos = positive_roots(fz), neg = positive_roots(fneg);
+    const slong goal = (slong)(digits * 3.33) + 16;
+    std::vector<std::vector<BallResult>> out;
+    arb_poly_t dp, np;
+    arb_poly_init(dp);
+    arb_poly_init(np);
+    arb_t root, dv, v;
+    arb_init(root);
+    arb_init(dv);
+    arb_init(v);
+    acb_t z;
+    acb_init(z);
+    for (slong bits = goal + 32;; bits *= 2) {
+        check_deadline();
+        const slong prec = bits + 64;
+        // Balls for the roots in increasing order: negatives (reversed), 0, positives.
+        std::vector<arb_struct> balls;
+        auto add_ball = [&](const fmpz_poly_t g, const Isolated& r, bool negate) {
+            arb_struct b;
+            arb_init(&b);
+            refine(&b, g, r, bits, prec);
+            if (negate) arb_neg(&b, &b);
+            balls.push_back(b);
+        };
+        for (const auto& r : neg) add_ball(fneg, r, true);
+        if (zero_root) {
+            arb_struct b;
+            arb_init(&b);
+            balls.push_back(b);
+        }
+        for (const auto& r : pos) add_ball(fz, r, false);
+        std::sort(balls.begin(), balls.end(), [](const arb_struct& x, const arb_struct& y) {
+            return arf_cmp(arb_midref(&x), arb_midref(&y)) < 0;
+        });
+        arb_poly_set_fmpq_poly(dp, dq, prec);
+        bool ok = true;
+        out.assign(balls.size(), {});
+        for (size_t r = 0; r < balls.size() && ok; ++r) {
+            acb_set_arb(z, &balls[r]);
+            out[r].push_back(ball_result(z, digits));
+            arb_poly_evaluate(dv, dp, &balls[r], prec);
+            if (arb_contains_zero(dv)) { ok = false; break; }
+            for (size_t k = 0; k < nums.size(); ++k) {
+                arb_poly_set_fmpq_poly(np, &nq[k], prec);
+                arb_poly_evaluate(v, np, &balls[r], prec);
+                arb_div(v, v, dv, prec);
+                bool small = mag_cmp_2exp_si(arb_radref(v), -goal) <= 0;
+                if (arb_rel_accuracy_bits(v) < goal && !small) { ok = false; break; }
+                acb_set_arb(z, v);
+                out[r].push_back(ball_result(z, digits));
+            }
+        }
+        for (auto& b : balls) arb_clear(&b);
+        if (ok) break;
+        if (bits > 1000000) throw UnsupportedDomainError("roots: precision limit reached");
+    }
+    acb_clear(z);
+    arb_clear(root);
+    arb_clear(dv);
+    arb_clear(v);
+    arb_poly_clear(dp);
+    arb_poly_clear(np);
+    fmpz_poly_clear(fz);
+    fmpz_poly_clear(fneg);
     for (auto& p : nq) fmpq_poly_clear(&p);
     fmpq_poly_clear(fq);
     fmpq_poly_clear(dq);
