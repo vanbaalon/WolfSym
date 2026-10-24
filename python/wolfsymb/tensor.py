@@ -31,7 +31,8 @@ from .api import _as_expr, expand, number, together
 from .errors import UnsupportedDomainError
 
 __all__ = ["IndexSpace", "Index", "TensorHead", "TensorExpr", "index_space", "tensor_head", "symmetric",
-           "antisymmetric", "riemann_symmetry", "canonicalize_indices", "tensor_components"]
+           "antisymmetric", "riemann_symmetry", "cyclic_identity", "canonicalize_indices", "tensor_reduce",
+           "tensor_components"]
 
 
 # ---------------------------------------------------------------- spaces and indices
@@ -136,9 +137,12 @@ class TensorHead:
     """A tensor with slots in index spaces and a mono-term symmetry (from ``symmetric``,
     ``antisymmetric``, ``riemann_symmetry`` or ("generators", n, [(perm, sign), ...]))."""
 
-    def __init__(self, name: str, slots, symmetry=None, role: str = "tensor"):
+    def __init__(self, name: str, slots, symmetry=None, role: str = "tensor", identities=()):
         self.name = name
         self.slots = list(slots)
+        # Linear multi-term identities: each a list of (coefficient, permutation) meaning
+        # sum_j c_j T(idx[perm_j[0]], ...) = 0 (applied by tensor_reduce, not by canonicalize_indices).
+        self.identities = [list(i) for i in identities]
         n = len(self.slots)
         gens = []
         if symmetry is not None:
@@ -271,8 +275,15 @@ def _term_key(fs):
     return tuple((h.name, tuple((i.name, i.up) for i in idx)) for h, idx in fs)
 
 
-def tensor_head(name: str, slots, symmetry=None) -> TensorHead:
-    return TensorHead(name, slots, symmetry)
+def tensor_head(name: str, slots, symmetry=None, identities=()) -> TensorHead:
+    """A tensor head: slots in index spaces, a mono-term ``symmetry`` and linear multi-term
+    ``identities`` (lists of (coefficient, permutation); see ``cyclic_identity``)."""
+    return TensorHead(name, slots, symmetry, identities=identities)
+
+
+def cyclic_identity():
+    """The first Bianchi identity R_abcd + R_acdb + R_adbc = 0, for tensor_head(..., identities=[...])."""
+    return [(1, (0, 1, 2, 3)), (1, (0, 2, 3, 1)), (1, (0, 3, 1, 2))]
 
 
 # ---------------------------------------------------------------- metric and delta contraction
@@ -415,6 +426,183 @@ def canonicalize_indices(expr):
         if c != 0:
             terms.append((c, acc[key][1]))
     return TensorExpr._make(terms, expr.free)
+
+
+# ---------------------------------------------------------------- multi-term identities (L2)
+
+def _monomials(expr):
+    """{key: (coefficient, factors)} of a canonical expression."""
+    return {_term_key(fs): (c, fs) for c, fs in canonicalize_indices(expr).terms}
+
+
+def _relations_of(fs, free, dim_identities):
+    """Linear relations (as {key: Fraction}) obtained from the canonical monomial fs: every
+    declared identity on every factor, and, with an integer dimension, antisymmetrisation over
+    dim + 1 indices of equal variance."""
+    from fractions import Fraction
+    from itertools import combinations
+    rels = []
+    for k, (h, idx) in enumerate(fs):
+        for ident in h.identities:
+            total = None
+            for coef, perm in ident:
+                new = fs[:k] + ((h, tuple(idx[perm[j]] for j in range(len(idx)))),) + fs[k + 1:]
+                term = TensorExpr._make([(number(coef), new)], free)
+                total = term if total is None else total + term
+            rel = {}
+            for c, f2 in canonicalize_indices(total).terms:
+                rel[_term_key(f2)] = Fraction(str(c))
+            if rel:
+                rels.append((rel, canonicalize_indices(total)))
+    if dim_identities:
+        # occurrences: (factor, slot) of every index; dummy pairs and free indices are "items".
+        occ = {}
+        for k, (h, idx) in enumerate(fs):
+            for j, i in enumerate(idx):
+                occ.setdefault(i.name, []).append((k, j, i))
+        spaces = {}
+        for name, lst in occ.items():
+            sp = lst[0][2].space
+            if isinstance(getattr(sp.dim, "is_number", None), type(None)):
+                continue
+            if sp.dim is None or not sp.dim.is_number():
+                continue
+            spaces.setdefault(sp, []).append(name)
+        for sp, names in spaces.items():
+            n = int(str(sp.dim))
+            if len(names) < n + 1:
+                continue
+            for chosen in combinations(sorted(names), n + 1):
+                for up in (False, True):
+                    pos = []
+                    for name in chosen:
+                        cands = [(k, j) for k, j, i in occ[name] if i.up == up]
+                        if not cands:
+                            break
+                        pos.append(cands[0])
+                    if len(pos) != n + 1:
+                        continue
+                    labels = [fs[k][1][j] for k, j in pos]
+                    total = None
+                    for perm in permutations(range(n + 1)):
+                        sign = _perm_sign(perm)
+                        new = [list(idx) for _, idx in fs]
+                        for (k, j), q in zip(pos, perm):
+                            new[k][j] = labels[q]
+                        nf = tuple((fs[k][0], tuple(new[k])) for k in range(len(fs)))
+                        term = TensorExpr._make([(number(sign), nf)], free)
+                        total = term if total is None else total + term
+                    can = canonicalize_indices(total)
+                    rel = {_term_key(f2): Fraction(str(c)) for c, f2 in can.terms}
+                    if rel:
+                        rels.append((rel, can))
+    return rels
+
+
+def _perm_sign(p):
+    sign, seen = 1, [False] * len(p)
+    for i in range(len(p)):
+        if seen[i]:
+            continue
+        j, length = i, 0
+        while not seen[j]:
+            seen[j] = True
+            j = p[j]
+            length += 1
+        if length % 2 == 0:
+            sign = -sign
+    return sign
+
+
+def tensor_reduce(expr, dimension_identities: bool = True, return_basis: bool = False):
+    """Normal form modulo the declared multi-term identities (PLAN-V4 level L2).
+
+    The monomials of ``expr`` lie in sectors (heads and free indices); each sector is closed
+    under the identities of its heads (``tensor_head(..., identities=...)``, e.g. the cyclic
+    identity of the Riemann tensor) and, when the dimension of a space is an integer n and
+    ``dimension_identities`` is set, under antisymmetrisation over n + 1 indices of equal
+    variance (vanishing in dimension n). The relations are reduced to echelon form with larger
+    canonical monomials eliminated first; the result is the unique normal form in the remaining
+    monomials, so two expressions agree modulo the identities exactly when their normal forms do.
+    With ``return_basis`` also the list of independent monomials of the closed sector.
+    """
+    from fractions import Fraction
+    expr = canonicalize_indices(expr)
+    free = expr.free
+    start = list(expr.terms)
+    known, todo = {}, []
+    for c, fs in start:
+        key = _term_key(fs)
+        if key not in known:
+            known[key] = fs
+            todo.append(fs)
+    relations = []
+    while todo:
+        fs = todo.pop()
+        for rel, can in _relations_of(fs, free, dimension_identities):
+            relations.append(rel)
+            for c, f2 in can.terms:
+                k2 = _term_key(f2)
+                if k2 not in known:
+                    known[k2] = f2
+                    todo.append(f2)
+    cols = sorted(known, reverse=True)  # eliminate larger monomials first
+    index = {k: i for i, k in enumerate(cols)}
+    rows = []
+    pivots = {}
+    for rel in relations:
+        row = {index[k]: v for k, v in rel.items() if v}
+        for col in sorted(row):
+            pass
+        # reduce by existing pivots (rows kept with leading column = smallest index, entry 1)
+        changed = True
+        while row:
+            lead = min(row)
+            if lead in pivots:
+                prow = pivots[lead]
+                f = row[lead]
+                for cidx, v in prow.items():
+                    nv = row.get(cidx, Fraction(0)) - f * v
+                    if nv:
+                        row[cidx] = nv
+                    else:
+                        row.pop(cidx, None)
+                continue
+            inv = 1 / row[lead]
+            row = {cidx: v * inv for cidx, v in row.items()}
+            # back-substitute into existing pivots for a reduced echelon form
+            for pl, prow in pivots.items():
+                if lead in prow:
+                    f = prow[lead]
+                    for cidx, v in row.items():
+                        nv = prow.get(cidx, Fraction(0)) - f * v
+                        if nv:
+                            prow[cidx] = nv
+                        else:
+                            prow.pop(cidx, None)
+            pivots[lead] = row
+            break
+    # Normal form of the expression: eliminate pivot monomials.
+    coeffs = {}
+    for c, fs in start:
+        coeffs[index[_term_key(fs)]] = coeffs.get(index[_term_key(fs)], number(0)) + c
+    for lead in sorted(pivots):
+        if lead in coeffs and coeffs[lead] != 0:
+            f = coeffs.pop(lead)
+            for cidx, v in pivots[lead].items():
+                if cidx == lead:
+                    continue
+                coeffs[cidx] = coeffs.get(cidx, number(0)) - f * number(v.numerator) / number(v.denominator)
+    terms = []
+    for cidx in sorted(coeffs):
+        c = together(expand(coeffs[cidx]))
+        if c != 0:
+            terms.append((c, known[cols[cidx]]))
+    out = TensorExpr._make(terms, free)
+    if return_basis:
+        basis = [known[cols[i]] for i in range(len(cols)) if i not in pivots]
+        return out, [TensorExpr._make([(number(1), fs)], free) for fs in basis]
+    return out
 
 
 # ---------------------------------------------------------------- components (for checks)

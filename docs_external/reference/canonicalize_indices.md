@@ -9,7 +9,7 @@
 
 - Per term: metrics and deltas are contracted (traces give the dimension), then the term is brought to its least representative under slot symmetries, permutations of equal heads and dummy renaming (dummies become d0, d1, …). Equal terms are collected and terms equal to their own negative dropped.
 - Two expressions are equal modulo these symmetries exactly when their canonical forms coincide.
-- Multi-term identities (cyclic, Bianchi, Schouten, dimension-dependent) are not applied: R_abcd R^abcd and R_abcd R^acbd stay distinct.
+- Multi-term identities (cyclic, dimension-dependent) are not applied here: R_abcd R^abcd and R_abcd R^acbd stay distinct; `tensor_reduce` relates them.
 
 ## Examples
 
@@ -54,7 +54,7 @@ The four quadratic Riemann scalars before the cyclic identity:
 
 ## Related functions
 
-[`TensorExpr`](TensorExpr.md) · [`tensor_components`](tensor_components.md)
+[`TensorExpr`](TensorExpr.md) · [`tensor_reduce`](tensor_reduce.md) · [`tensor_components`](tensor_components.md)
 
 ## Guides
 

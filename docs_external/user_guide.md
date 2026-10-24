@@ -107,8 +107,14 @@ R(a, b, c, d) * R(-c, -d, -a, -b) == R(a, b, c, d) * R(-a, -b, -c, -d)   # True:
 canonicalize_indices(L.metric(a, b) * R(-b, c, d, -a)) # metric contraction; traces give D
 ```
 
-Canonical forms cover mono-term slot symmetries, permutations of equal factors and dummy renaming;
-multi-term identities (Bianchi, Schouten) are not applied.
+Canonical forms cover mono-term slot symmetries, permutations of equal factors and dummy renaming.
+Multi-term identities: declare them on the head and use `tensor_reduce`.
+
+```python
+R = tensor_head("R", [L] * 4, riemann_symmetry(), identities=[cyclic_identity()])
+tensor_reduce(R(a, b, c, d) * R(-a, -c, -b, -d))       # (1/2) R_abcd R^abcd
+L4 = index_space("L4", dim=4)                          # integer dimension: dimension-dependent identities too
+```
 
 ## η-functions (weak-coupling QSC)
 

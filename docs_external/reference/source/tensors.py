@@ -7,7 +7,7 @@ G = ["tensors"]
 SETUP = """from wolfsymb.tensor import *
 L = index_space("L", dim=symbol("D"))
 a, b, c, d, e, f = L.indices("a b c d e f")
-R = tensor_head("R", [L] * 4, riemann_symmetry())
+R = tensor_head("R", [L] * 4, riemann_symmetry(), identities=[cyclic_identity()])
 S = tensor_head("S", [L] * 2, symmetric(2))
 A = tensor_head("A", [L] * 2, antisymmetric(2))
 T = tensor_head("T", [L] * 2)
@@ -22,12 +22,14 @@ GUIDE = dict(
 Indexed tensors with dummy indices: index spaces with a dimension and a metric, tensor heads with
 mono-term slot symmetries (symmetric, antisymmetric, Riemann), contractions, typed zero, metric and
 Kronecker-delta contraction, and canonical forms under slot symmetries, factor permutations and dummy
-renaming (canonicalize_indices; PLAN-V4 level L1). Multi-term identities (Bianchi, Schouten) are not
-applied by this level.
+renaming (canonicalize_indices; PLAN-V4 level L1), and normal forms modulo multi-term identities: the
+cyclic (first Bianchi) identity, user identities and, in integer dimension, dimension-dependent
+identities (tensor_reduce; level L2, a decision procedure within a sector).
 """,
     sections=[
         ("Spaces, indices and heads", ["index_space", "tensor_head", "symmetric", "antisymmetric", "riemann_symmetry"]),
         ("Expressions and canonical forms", ["TensorExpr", "canonicalize_indices", "tensor_components"]),
+        ("Multi-term identities", ["tensor_reduce", "cyclic_identity"]),
     ],
     tutorial="""
 ```python
@@ -97,15 +99,47 @@ ENTRIES = [
                    "least representative under slot symmetries, permutations of equal heads and dummy renaming (dummies become "
                    "d0, d1, …). Equal terms are collected and terms equal to their own negative dropped.",
                    "Two expressions are equal modulo these symmetries exactly when their canonical forms coincide.",
-                   "Multi-term identities (cyclic, Bianchi, Schouten, dimension-dependent) are not applied: R_abcd R^abcd and "
-                   "R_abcd R^acbd stay distinct."],
+                   "Multi-term identities (cyclic, dimension-dependent) are not applied here: R_abcd R^abcd and R_abcd R^acbd "
+                   "stay distinct; `tensor_reduce` relates them."],
           setup=SETUP,
           examples={"Basic examples": ["canonicalize_indices(R(a, b, c, d) * R(-c, -d, -a, -b))",
                                        "canonicalize_indices(R(a, b, c, d) + R(b, a, c, d))"],
                     "Applications": ["# The four quadratic Riemann scalars before the cyclic identity:",
                                      "[canonicalize_indices(x) for x in (R(a, b, -a, -b) * R(c, d, -c, -d), R(a, b, -a, c) * R(-b, d, -c, -d),\n"
                                      "    R(a, b, c, d) * R(-a, -b, -c, -d), R(a, b, c, d) * R(-a, -c, -b, -d))]"]},
-          algorithms=ALG, related=["TensorExpr", "tensor_components"], guides=G),
+          algorithms=ALG, related=["TensorExpr", "tensor_reduce", "tensor_components"], guides=G),
+    entry("tensor_reduce", [("tensor_reduce(expr)", "the normal form modulo the declared multi-term identities."),
+                            ("tensor_reduce(expr, return_basis=True)", "also the independent monomials of the closed sector.")],
+          module="wolfsymb.tensor",
+          details=["The monomials of `expr` (after `canonicalize_indices`) are closed under the identities of their heads "
+                   "(`tensor_head(..., identities=[cyclic_identity()])` for the Riemann tensor) and, for an integer "
+                   "dimension n, under antisymmetrisation over n + 1 indices of equal variance, which vanishes in dimension n "
+                   "(`dimension_identities=False` turns this off). Each instance is a linear relation among canonical "
+                   "monomials.",
+                   "The relations are put in reduced echelon form, larger monomials eliminated first; the normal form is the "
+                   "unique combination of the remaining monomials, so two expressions agree modulo the identities exactly "
+                   "when their normal forms do (a decision procedure within the sector).",
+                   "Counts reproduced: 3 quadratic and 8 cubic Riemann scalars in generic dimension, 6 cubic in four "
+                   "dimensions; the Gauss–Bonnet (Lanczos) tensor vanishes in D = 4 and not in symbolic D."],
+          setup=SETUP,
+          examples={"Basic examples": ["tensor_reduce(R(a, b, c, d) + R(a, c, d, b) + R(a, d, b, c))",
+                                       "nf, basis = tensor_reduce(R(a, b, c, d) * R(-a, -c, -b, -d), return_basis=True)\nnf"],
+                    "Applications": ["# In three dimensions the Weyl tensor vanishes: Riem^2 - 4 Ric^2 + R^2 = 0",
+                                     "L3 = index_space('L3', dim=3)\np, q, r, s = L3.indices('p q r s')\n"
+                                     "R3 = tensor_head('R3', [L3] * 4, riemann_symmetry(), identities=[cyclic_identity()])\n"
+                                     "tensor_reduce(R3(p, q, r, s) * R3(-p, -q, -r, -s) - 4 * R3(r, p, -r, q) * R3(s, -p, -s, -q)\n"
+                                     "              + R3(p, q, -p, -q) * R3(r, s, -r, -s))"]},
+          algorithms="- Sectors and the elimination order: PLAN-V4 §3.12. Invariant counts: S. A. Fulling, R. C. King, B. G. "
+                     "Wybourne and C. J. Cummins, *Normal forms for tensor polynomials: I. The Riemann tensor*, Class. Quantum "
+                     "Grav. 9 (1992) 1151–1197.",
+          related=["canonicalize_indices", "cyclic_identity"], guides=G),
+    entry("cyclic_identity", [("cyclic_identity()", "the first Bianchi identity R_abcd + R_acdb + R_adbc = 0, for tensor_head(..., identities=[...]).")],
+          module="wolfsymb.tensor",
+          details=["Identities are lists of (coefficient, permutation): Σ c_j T(idx[perm_j[0]], …) = 0. `tensor_reduce` applies "
+                   "them; `canonicalize_indices` does not."],
+          setup=SETUP,
+          examples={"Basic examples": ["cyclic_identity()"]},
+          related=["tensor_reduce", "riemann_symmetry"], guides=G),
     entry("tensor_components", [("tensor_components(expr, arrays, dim, metric=None)", "numeric components of an expression from component arrays of its heads.")],
           module="wolfsymb.tensor",
           details=["`arrays` maps head names to nested lists of rationals; `metric` is a dim × dim matrix (its inverse is used "

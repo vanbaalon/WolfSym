@@ -53,6 +53,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`context`](context.md) — the immutable context with these conventions (characteristic 0).
 - [`cos`](cos.md) — the cosine function.
 - [`cosh`](cosh.md) — the hyperbolic cosine.
+- [`cyclic_identity`](cyclic_identity.md) — the first Bianchi identity R_abcd + R_acdb + R_adbc = 0, for tensor_head(..., identities=[...]).
 - [`default_actions`](default_actions.md) — the kernel's default candidate moves for e, breadth-first from the root.
 - [`default_context`](default_context.md) — the context used when no context is given.
 - [`degree`](degree.md) — the degree of e in the symbol v (−1 for 0).
@@ -221,6 +222,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`tanh`](tanh.md) — the hyperbolic tangent.
 - [`tensor_components`](tensor_components.md) — numeric components of an expression from component arrays of its heads.
 - [`tensor_head`](tensor_head.md) — a tensor head with slots in index spaces and a mono-term symmetry.
+- [`tensor_reduce`](tensor_reduce.md) — the normal form modulo the declared multi-term identities.
 - [`TensorExpr`](TensorExpr.md) — sums (equal free indices), scalar multiples and products (repeated labels contract).
 - [`term_count`](term_count.md) — the number of top-level terms of a sum (1 for anything else), in O(1).
 - [`terms`](terms.md) — the first 50 top-level terms of a sum, in canonical order.

@@ -158,3 +158,106 @@ def test_quadratic_riemann_invariants():
         (cf, fs), = can.terms
         forms.add(tuple((hd.name, tuple((i.name, i.up) for i in ix)) for hd, ix in fs))
     assert (zero, len(forms)) == (45, 4)
+
+
+# ---------------------------------------------------------------- multi-term identities (L2)
+
+from wolfsymb.tensor import cyclic_identity, tensor_reduce
+
+
+def _matchings(slots):
+    if not slots:
+        yield []
+        return
+    for i in range(1, len(slots)):
+        for rest in _matchings(slots[1:i] + slots[i + 1:]):
+            yield [(slots[0], slots[i])] + rest
+
+
+def _riemann_scalars(space, head, n_factors):
+    seen = {}
+    for m in _matchings(list(range(4 * n_factors))):
+        idx = [None] * (4 * n_factors)
+        for k, (p, q) in enumerate(m):
+            x = space.indices(f"i{k}")
+            idx[p], idx[q] = x, -x
+        expr = None
+        for r in range(n_factors):
+            fac = head(*idx[4 * r:4 * r + 4])
+            expr = fac if expr is None else expr * fac
+        can = canonicalize_indices(expr)
+        if can.terms:
+            seen.setdefault(str(can).lstrip("-"), can)
+    return list(seen.values())
+
+
+def _independent(dim, n_factors):
+    space = index_space("L", dim=dim)
+    head = tensor_head("R", [space] * 4, riemann_symmetry(), identities=[cyclic_identity()])
+    mons = _riemann_scalars(space, head, n_factors)
+    total = mons[0]
+    for x in mons[1:]:
+        total = total + x
+    return len(mons), len(tensor_reduce(total, return_basis=True)[1])
+
+
+def test_riemann_invariant_counts():
+    # Fulling, King, Wybourne and Cummins (1992): 3 quadratic and 8 cubic scalars in generic
+    # dimension, 6 cubic in four dimensions; the Weyl tensor vanishes in 3 dimensions.
+    assert _independent(D, 2) == (4, 3)
+    assert _independent(D, 3) == (13, 8)
+    assert _independent(4, 2)[1] == 3 and _independent(3, 2)[1] == 2 and _independent(2, 2)[1] == 1
+    assert _independent(4, 3)[1] == 6
+
+
+def _lanczos(space, head):
+    from fractions import Fraction
+    g = space.metric
+    a, b, c, d, e, f, p, q, r, s = space.indices("a b c d e f p q r s")
+    ric = lambda i, j, k: head(k, i, -k, j)
+    return (head(r, s, -r, -s) * ric(-a, -b, c) - 2 * ric(-a, -c, d) * ric(c, -b, e)
+            - 2 * head(-a, -c, -b, -d) * ric(c, d, e) + head(-a, -c, -d, -e) * head(-b, c, d, e)
+            - Fraction(1, 4) * g(-a, -b) * (head(p, q, -p, -q) * head(r, s, -r, -s)
+                                             - 4 * ric(-c, -d, e) * ric(c, d, f) + head(c, d, e, f) * head(-c, -d, -e, -f)))
+
+
+def _curvature(n, rng):
+    """A random algebraic curvature tensor: sums of Kulkarni-Nomizu products of symmetric matrices."""
+    def sym():
+        m = [[Fraction(rng.randint(-3, 3)) for _ in range(n)] for _ in range(n)]
+        return [[m[i][j] + m[j][i] for j in range(n)] for i in range(n)]
+    out = [[[[Fraction(0)] * n for _ in range(n)] for _ in range(n)] for _ in range(n)]
+    for _ in range(2):
+        h, k = sym(), sym()
+        for i, j, l, m in product(range(n), repeat=4):
+            out[i][j][l][m] += h[i][l] * k[j][m] + h[j][m] * k[i][l] - h[i][m] * k[j][l] - h[j][l] * k[i][m]
+    return out
+
+
+def test_lanczos_tensor_vanishes_in_four_dimensions():
+    for dim, zero in ((4, True), (5, False), (D, False)):
+        space = index_space("L", dim=dim)
+        head = tensor_head("R", [space] * 4, riemann_symmetry(), identities=[cyclic_identity()])
+        assert (not tensor_reduce(_lanczos(space, head)).terms) == zero
+    space = index_space("L", dim=4)
+    head = tensor_head("R", [space] * 4, riemann_symmetry(), identities=[cyclic_identity()])
+    rng = random.Random(3)
+    eye = [[int(i == j) for j in range(4)] for i in range(4)]
+    comps = tensor_components(_lanczos(space, head), {"R": _curvature(4, rng)}, 4, eye)
+    assert all(v == 0 for v in comps.values())
+
+
+@pytest.mark.parametrize("dim", [2, 3, 4])
+def test_reduced_forms_agree_numerically(dim):
+    rng = random.Random(dim)
+    space = index_space("L", dim=dim)
+    head = tensor_head("R", [space] * 4, riemann_symmetry(), identities=[cyclic_identity()])
+    mons = _riemann_scalars(space, head, 2)
+    expr = None
+    for x in mons:
+        term = rng.randint(-4, 4) * x
+        expr = term if expr is None else expr + term
+    reduced = tensor_reduce(expr)
+    eye = [[int(i == j) for j in range(dim)] for i in range(dim)]
+    arrays = {"R": _curvature(dim, rng)}
+    assert tensor_components(reduced, arrays, dim, eye) == tensor_components(expr, arrays, dim, eye)
