@@ -247,6 +247,18 @@ def prepare(directory,output,*,workers=8,seconds=3500,negatives=4,shape=None):
     if old.exists() and json.loads(old.read_text())!=identity:raise ValueError('preparation resume identity differs')
     atomic(old,(json.dumps(identity,indent=2)+'\n').encode())
     if (output/'quarantine.json').exists():raise VerificationError('quarantine blocks training data')
+    completed=output/'dataset.json'
+    if completed.exists():
+        manifest=json.loads(completed.read_text());body=dict(manifest);ident=body.pop('id')
+        if digest_json(body)!=ident or manifest['identity']!=identity:
+            raise ValueError('completed dataset identity/checksum differs')
+        if {c['id'] for c in manifest['cases']}!={r['id'] for r in rows}:
+            raise ValueError('completed dataset case coverage differs')
+        for case in manifest['cases']:
+            if not re.fullmatch(r'[a-f0-9]{64}',case['id']) or sha(output/'cases'/f'{case["id"]}.safetensors')!=case['tensor_sha256']:
+                raise ValueError('completed dataset tensor checksum differs')
+        return {'status':'complete','id':ident,'records':len(rows),
+                'queries':{s:sum(c['shapes']['root'][0] for c in manifest['cases'] if c['split']==s) for s in ('train','validation')}}
     pending=[r for r in rows if not (output/'cases'/f'{r["id"]}.json').exists()]
     with multiprocessing.get_context('spawn').Pool(workers) as pool:
         results=pool.imap(_worker,[(r,asdict(shape),negatives) for r in pending])

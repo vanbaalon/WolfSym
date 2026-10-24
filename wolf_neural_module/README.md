@@ -210,17 +210,19 @@ back within the remaining allowance. Native neural inference remains pending.
 ```sh
 python -m wolfsymb_neural.learning.multistep \
   wolf_neural_module/local/authored-multistep-500-v3 \
-  wolf_neural_module/local/neural-multistep-teacher-v1 --workers 8 --seconds 3500
+  wolf_neural_module/local/neural-multistep-next-teacher --workers 8 --seconds 3500
 MLX_ENABLE_TF32=0 python -m wolfsymb_neural.learning.training train \
-  wolf_neural_module/local/neural-multistep-teacher-v1 \
-  wolf_neural_module/local/neural-multistep-ns-s-v1/seed-0 \
+  wolf_neural_module/local/neural-multistep-next-teacher \
+  wolf_neural_module/local/neural-multistep-next/seed-0 \
   --seed 0 --batch-size 8 --seconds 3500 \
   --initial-checkpoint wolf_neural_module/local/neural-graph-ns-s-v1/seed-0/best
 ```
 
 Use the pinned research environment and isolated native build described above;
 repeat training with seeds 1 and 2. Source snapshots and manifests pin resume
-identity. Notebook expressions remain evaluation-only. The new constructions
+identity. Choose fresh output paths for changed sources; the recorded first
+fine-tunes used the source snapshot at `local/neural-multistep-teacher-v1/source_snapshot`.
+Notebook expressions remain evaluation-only. The new constructions
 are original, motif-inspired engineering training data; incomplete renaming
 and cross-registry ancestry audits still prevent headline isolation claims.
 

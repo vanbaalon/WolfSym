@@ -1,8 +1,9 @@
 """Trajectory admission, checked supervision and reusable inference contexts."""
 import copy
+import json
 import os
-import numpy as np
 import pytest
+np=pytest.importorskip('numpy')
 from wolfsymb_neural import kernel, Budget, Goal
 from wolfsymb_neural.actions import enumerate_actions
 from wolfsymb_neural.errors import VerificationError
@@ -145,3 +146,26 @@ def test_finetune_starts_from_pinned_weights_and_rejects_changed_parent(tmp_path
     C.save(parent,M.initialize(1))
     with pytest.raises(ValueError,match='resume identity'):
         training.train(tmp_path,tmp_path/'fine',max_steps=0,initial_checkpoint=parent)
+
+
+def test_completed_preparation_is_immutable_and_checks_stored_tensors(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    from wolfsymb_neural.learning.checkpoint import write_tensors,sha
+    rows=[dict(id=c*64,slot=c,family=c,group=c,keys={},inspiration={'motifs':[]}) for c in 'ab']
+    roles={r['id']:r['split'] for r in T.partition(rows)['records']}
+    monkeypatch.setattr(T,'source_rows',lambda path:(rows,{'fixture':True}))
+    for row_ in rows:
+        path=tmp_path/'cases'/f'{row_["id"]}.safetensors';write_tensors(path,{'root':np.array([0])})
+        (path.with_suffix('.json')).write_text(json.dumps({'id':row_['id'],'split':roles[row_['id']],
+            'tensor_sha256':sha(path),'shapes':{'root':[1]},'metadata':{'slot':row_['slot']}}))
+    class EmptyPool:
+        def __enter__(self):return self
+        def __exit__(self,*a):pass
+        def imap(self,*a):return iter(())
+    monkeypatch.setattr(T.multiprocessing,'get_context',lambda _:SimpleNamespace(Pool=lambda _:EmptyPool()))
+    first=T.prepare(tmp_path,tmp_path,workers=1);frozen=(tmp_path/'dataset.json').read_bytes()
+    monkeypatch.setattr(T.multiprocessing,'get_context',lambda _:pytest.fail('completed dataset restarted workers'))
+    assert T.prepare(tmp_path,tmp_path,workers=1)==first
+    assert (tmp_path/'dataset.json').read_bytes()==frozen
+    path.write_bytes(path.read_bytes()[:-1])
+    with pytest.raises(ValueError,match='tensor checksum'):T.prepare(tmp_path,tmp_path,workers=1)
