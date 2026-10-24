@@ -48,6 +48,23 @@ lost quality on 47, tied two and won one. The other 150 are unresolved timeouts.
 This is evidence against assuming scalar saturation, not a completed NS-2
 pivot decision: only one budget point and six reused validation template
 families were tested, with different verification allowances.
+
+The follow-through isolates the original three regressions to verification
+deadlines. Runtime 0.2.5 avoids repeated hashing during candidate sorting and
+keeps the same ordered prefix; Python endpoint checking reuses a compiled
+traversal across the same eight rational samples. All three targets are reached
+in 30/30 repeated revised-B2 runs. A fresh 200-case descriptive comparison gives
+0 wins, 199 ties and one verification-fallback loss, so the profile stays opt-in.
+The original measurements above remain historical evidence.
+
+Of the 47 completed FullSimplify quality losses, six reach the imported reference
+quality with the historical wider B4 teacher; 41 remain unresolved by bounded
+root probes. An additional offline Horner-regrouping probe improves 46 existing
+endpoints and reaches the imported reference's kernel leaf count on 25 cases.
+It is capped at 64 proposals and can starve later bases; it is not catalogue
+replay or equal-time search evidence. Implement and check the missing versioned
+action before collecting its training labels. Validation expressions and
+Mathematica answers remain excluded from training.
 R3 generation, horizon supervision, learned scheduler inference and R4–R5
 generalization experiments remain incomplete. Preserve exact/canonical and
 ancestry leakage checks when adding structural groups; previously trained

@@ -41,6 +41,47 @@ def test_unknown_kernel_verdict_never_accepted(monkeypatch):
     assert not verify(kernel.parse("x+1"), kernel.parse("x+2")).accepted
 
 
+def test_compiled_samples_match_reference_with_coefficients_poles_and_shared_nodes():
+    import random
+    from wolfsymb_neural.check import _FractionProgram
+    rng = random.Random(371)
+    budget = Budget()
+    for text in ('-3/7', '(2*x^2-3*y+1/2)/(x+y)',
+                 '((x+y)^2-2*(x+y)+1)/((x-y)^3)', '(x+1)^-4+x^3/7'):
+        expr = kernel.parse(text)
+        program = _FractionProgram(kernel.validate(expr, budget))
+        for _ in range(32):
+            point = {v: Fraction(rng.randint(-3, 3), rng.randint(1, 5)) for v in kernel.symbols(expr)}
+            try:
+                expected = evaluate_fraction(expr, point, budget=budget)
+            except ZeroDivisionError:
+                with pytest.raises(ZeroDivisionError):
+                    program.evaluate(point, budget)
+            else:
+                assert program.evaluate(point, budget) == expected
+
+
+def test_compiled_samples_preserve_context_bounds_and_deadlines():
+    from wolfsymb_neural.check import _FractionProgram
+    from wolfsymb_neural.errors import ResourceLimit
+    budget = Budget(max_coefficient_bits=8)
+    contexts = [kernel.ws.context(sample_context=str(i)) for i in range(2)]
+    x, y = [kernel.ws.symbol('sameName', context=c) for c in contexts]
+    for variable in (x, y):
+        expr = variable ** 4
+        nodes = kernel.validate(expr, budget)
+        program = _FractionProgram(nodes)
+        with pytest.raises(ResourceLimit, match='power exceeds'):
+            program.evaluate({variable: 127}, budget)
+        assert program.evaluate({x: 2, y: 3}, Budget()) == (16 if variable == x else 81)
+        def expired():
+            raise ResourceLimit('test deadline')
+        with pytest.raises(ResourceLimit, match='deadline'):
+            _FractionProgram(nodes, expired)
+        with pytest.raises(ResourceLimit, match='deadline'):
+            program.evaluate({variable: 1}, budget, expired)
+
+
 @pytest.mark.parametrize("strategy", ["b0", "b1", "b2"])
 def test_baselines_checked_and_replayable(strategy):
     expr = kernel.parse("(x^2 - 1)/(x - 1)")

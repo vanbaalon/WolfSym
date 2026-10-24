@@ -84,3 +84,24 @@ change the existing traces or call either search consolidated before then.
 
 This section records the remaining integration work. No parent source changes
 or external requests were made as part of this ledger update.
+
+## Polynomial Horner action: measured follow-up
+
+The [round-two loss diagnosis](../reports/latest/round2.json) includes a bounded,
+evaluation-only Horner probe. It improves 46/47 existing endpoints and reaches
+the imported reference's kernel leaf count on 25. This is evidence for adding
+the transformation, not a neural win or an optimum/reachability claim.
+
+The proposed narrow operation is `horner(v)` on expressions polynomial in `v`,
+with rational-function coefficients in the other symbols. Preserve sparse
+exponent gaps, rational coefficients, context and domain guards; exclude
+negative powers of `v` and non-polynomial dependence. Bound coefficient
+extraction, expansion, degree and output size. Build through kernel operations,
+add the Python reference before the bridge/native implementation, and require
+exact local checks, independent endpoint checks and selected-path replay.
+
+Version the expanded action catalogue and its feature/checkpoint contracts;
+do not append an operation to the existing model's fixed ten-operation head.
+Keep existing traces replayable and refuse incompatible checkpoints explicitly.
+The local probe includes multi-variable and subtree choices; these are bounded
+oracle proposals, not an implementation of this live action or a training set.

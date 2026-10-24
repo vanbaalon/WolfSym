@@ -78,6 +78,18 @@ def test_candidate_and_subset_proposals_are_syntactic_and_correspond():
     assert complete==ncomplete
 
 
+@pytest.mark.skipif(not NATIVE,reason='audited native runtime required')
+def test_bounded_candidate_order_is_full_order_prefix_with_size_ties():
+    expr=kernel.parse('+'.join(f'(x+{i})^2/(y+{i+1})' for i in range(1,33)))
+    def targets(maximum):
+        session=kernel.ws._core.neural.Session();session.search_profile('audit-eager')
+        raw,_=session.enumerate(expr,native_limits(Budget(catalogue='v2',max_candidates=maximum,max_subsets=4)))
+        return list(dict.fromkeys(kernel.digest(a['target']) for a in raw))
+    full=targets(1000)
+    for maximum in (0,1,4,16):
+        assert targets(maximum)==full[:maximum]
+
+
 def test_unknown_local_proof_is_not_cached_as_a_failure_or_admitted(monkeypatch):
     from wolfsymb_neural.errors import ResourceLimit
     expr=kernel.parse('(x+1)*(x+2)');budget=Budget(catalogue='v2',max_candidates=1)

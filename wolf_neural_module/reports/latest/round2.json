@@ -363,11 +363,11 @@
   },
   "verification": {
     "module_on": {
-      "passed": 480
+      "passed": 483
     },
     "module_off": {
-      "passed": 413,
-      "optional_skipped": 67
+      "passed": 415,
+      "optional_skipped": 68
     },
     "parent_on": {
       "passed": 726,
@@ -388,9 +388,9 @@
     "frozen_test_opened": false,
     "revised_baseline_default": false,
     "next": [
-      "Attribute the 47 completed FullSimplify quality losses and three baseline-profile regressions to missing proposals, resources or verification fallback.",
-      "Extend the cold-cache budget grid and resolve domain implication/intermediate-guard and content-sign audit concerns.",
-      "Then implement reversible/horizon pilots and connect the conditional head to native lazy search with parity checks; run matched held-family comparisons."
+      "Implement a versioned replayable horner(v) action in the Python reference and kernel bridge/native runtime, with bounded polynomial coefficients and explicit checkpoint compatibility.",
+      "Keep the revised profile experimental while resolving remaining verification-budget fallback; preserve exact and independent checks.",
+      "Extend the cold-cache grid and resolve domain/guard/sign audit issues, then build reversible/horizon pilots and train/evaluate learned pending scheduling on held groups."
     ],
     "remaining": [
       "R3 reversible factory and horizon labels",
@@ -401,5 +401,313 @@
       "generic corpus worker/protocol consolidation"
     ],
     "scope": "Engineering diagnostics on spent validation; no confidence interval or headline speedup claim."
+  },
+  "performance_followthrough": {
+    "native_version": "0.2.5",
+    "kernel": {
+      "version": "0.1.0",
+      "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+      "binary_sha256": "48225a6c1f6349fe82a58749a6a3711729efebc19c2c424a2560d32b6da6ba33"
+    },
+    "staged_parent": "04c1f1d",
+    "references": {
+      "diagnosis": {
+        "path": "local/round2-loss-diagnosis-v3/summary.json",
+        "sha256": "c8897ca74b514ee0b5b0c7b4deca3fbc5d9a7326751c5ed34003ee8ace2c215b"
+      },
+      "prior_diagnosis": {
+        "path": "local/round2-loss-diagnosis-v2/summary.json",
+        "sha256": "0084ccb2d9e1723ce819e547d0d53685179e81da4247daa65f2445baecae3014"
+      },
+      "artifact_index": {
+        "path": "local/round2-loss-diagnosis-v3/artifacts.json",
+        "sha256": "a528fa5380b803335d84216c73bf9717358b523985600b9765e36f61b1068f51"
+      },
+      "runner": {
+        "path": "local/round2-loss-diagnosis-v3/run.py",
+        "sha256": "0de1e618b5d3eb89d3fca67f0ff96d72742bd965ee93cb6f6f5231be32dc17f7"
+      },
+      "horner_probe": {
+        "path": "local/round2-loss-diagnosis-v3/horner_summary.json",
+        "sha256": "74a3e1c67ba6bbd4eefb3e0d876efca409045a41897ac11798d984765cf7f3f4"
+      },
+      "horner_program": {
+        "path": "local/round2-loss-diagnosis-v3/horner_probe.py",
+        "sha256": "b782db84d0d229575a0c46b8fab16a7836794cc6808f6dd00e2755aa5a8fac59"
+      },
+      "checker_timing": {
+        "path": "local/round2-loss-diagnosis-v1/checker_timing.json",
+        "sha256": "9a0ec0e7649fd33c7e8f0ad32de3f9e0d9fad98819612f961f66aec00f609e3f"
+      }
+    },
+    "source_sha256": {
+      "cpp/neural/runtime.cpp": "b822fe572f89dd2dcb73833d80f24e5bd7e20f471fa4800e78302a1aac23cec4",
+      "cpp/neural/bind.cpp": "32add1053afb2b0170908c7e2fe626abfa4ceb77c146bab29dac267343998358",
+      "src/wolfsymb_neural/check.py": "6cdec1182ee41d097744184e283b16a831cb922d67885f418a95469e7c4c126f"
+    },
+    "changes": [
+      "Compile an ephemeral owning arithmetic traversal once for all independent Fraction sample points; exact proof, eight samples, RNG, poles, resource limits and deadlines retained.",
+      "Memoize structural digest tie-breakers and partially sort the requested candidate prefix; typed actions and their order unchanged."
+    ],
+    "checker_microbenchmark": {
+      "repetitions": 8,
+      "method": "alternating original and compiled verification on the same three historical regression endpoints",
+      "median_reduction_percent_by_case": [
+        37.286095561680746,
+        38.017028124913956,
+        38.001460540510024
+      ],
+      "scope": "checker-only, reused process/kernel, not end-to-end search or neural speedup"
+    },
+    "repeated_controls": [
+      {
+        "native_version": "0.2.4",
+        "profile": "legacy",
+        "checker": "reference",
+        "runs": 30,
+        "target_reached": 24,
+        "verification_fallbacks": 6
+      },
+      {
+        "native_version": "0.2.4",
+        "profile": "legacy",
+        "checker": "compiled",
+        "runs": 30,
+        "target_reached": 29,
+        "verification_fallbacks": 1
+      },
+      {
+        "native_version": "0.2.4",
+        "profile": "audit-eager",
+        "checker": "reference",
+        "runs": 30,
+        "target_reached": 3,
+        "verification_fallbacks": 27
+      },
+      {
+        "native_version": "0.2.4",
+        "profile": "audit-eager",
+        "checker": "compiled",
+        "runs": 30,
+        "target_reached": 23,
+        "verification_fallbacks": 7
+      },
+      {
+        "native_version": "0.2.5",
+        "profile": "legacy",
+        "checker": "reference",
+        "runs": 30,
+        "target_reached": 25,
+        "verification_fallbacks": 5
+      },
+      {
+        "native_version": "0.2.5",
+        "profile": "legacy",
+        "checker": "compiled",
+        "runs": 30,
+        "target_reached": 30,
+        "verification_fallbacks": 0
+      },
+      {
+        "native_version": "0.2.5",
+        "profile": "audit-eager",
+        "checker": "reference",
+        "runs": 30,
+        "target_reached": 23,
+        "verification_fallbacks": 7
+      },
+      {
+        "native_version": "0.2.5",
+        "profile": "audit-eager",
+        "checker": "compiled",
+        "runs": 30,
+        "target_reached": 30,
+        "verification_fallbacks": 0
+      }
+    ],
+    "current_case_controls": [
+      {
+        "case": "0ee51252a4df382f23627451155d06692bf3bd7275a07eff4ed5dd1e125fa051",
+        "profile": "legacy",
+        "checker": "reference",
+        "runs": 10,
+        "target_reached": 6,
+        "verification_fallbacks": 4,
+        "median_elapsed_seconds": 0.09760643751360476
+      },
+      {
+        "case": "0ee51252a4df382f23627451155d06692bf3bd7275a07eff4ed5dd1e125fa051",
+        "profile": "legacy",
+        "checker": "compiled",
+        "runs": 10,
+        "target_reached": 10,
+        "verification_fallbacks": 0,
+        "median_elapsed_seconds": 0.08298656245460734
+      },
+      {
+        "case": "0ee51252a4df382f23627451155d06692bf3bd7275a07eff4ed5dd1e125fa051",
+        "profile": "audit-eager",
+        "checker": "reference",
+        "runs": 10,
+        "target_reached": 4,
+        "verification_fallbacks": 6,
+        "median_elapsed_seconds": 0.09533716645091772
+      },
+      {
+        "case": "0ee51252a4df382f23627451155d06692bf3bd7275a07eff4ed5dd1e125fa051",
+        "profile": "audit-eager",
+        "checker": "compiled",
+        "runs": 10,
+        "target_reached": 10,
+        "verification_fallbacks": 0,
+        "median_elapsed_seconds": 0.08203491650056094
+      },
+      {
+        "case": "4aa6154943e9f456be09bfd89c5d2bec1f645349ab605df9dcdf705f12c7791a",
+        "profile": "legacy",
+        "checker": "reference",
+        "runs": 10,
+        "target_reached": 10,
+        "verification_fallbacks": 0,
+        "median_elapsed_seconds": 0.09188199997879565
+      },
+      {
+        "case": "4aa6154943e9f456be09bfd89c5d2bec1f645349ab605df9dcdf705f12c7791a",
+        "profile": "legacy",
+        "checker": "compiled",
+        "runs": 10,
+        "target_reached": 10,
+        "verification_fallbacks": 0,
+        "median_elapsed_seconds": 0.0837443545460701
+      },
+      {
+        "case": "4aa6154943e9f456be09bfd89c5d2bec1f645349ab605df9dcdf705f12c7791a",
+        "profile": "audit-eager",
+        "checker": "reference",
+        "runs": 10,
+        "target_reached": 9,
+        "verification_fallbacks": 1,
+        "median_elapsed_seconds": 0.09172835404751822
+      },
+      {
+        "case": "4aa6154943e9f456be09bfd89c5d2bec1f645349ab605df9dcdf705f12c7791a",
+        "profile": "audit-eager",
+        "checker": "compiled",
+        "runs": 10,
+        "target_reached": 10,
+        "verification_fallbacks": 0,
+        "median_elapsed_seconds": 0.08342670800630003
+      },
+      {
+        "case": "efb886108cce2b4c7312b551c4568b25854fed25a28d0a8346fa44ce757d8b83",
+        "profile": "legacy",
+        "checker": "reference",
+        "runs": 10,
+        "target_reached": 9,
+        "verification_fallbacks": 1,
+        "median_elapsed_seconds": 0.0943797710351646
+      },
+      {
+        "case": "efb886108cce2b4c7312b551c4568b25854fed25a28d0a8346fa44ce757d8b83",
+        "profile": "legacy",
+        "checker": "compiled",
+        "runs": 10,
+        "target_reached": 10,
+        "verification_fallbacks": 0,
+        "median_elapsed_seconds": 0.07809052098309621
+      },
+      {
+        "case": "efb886108cce2b4c7312b551c4568b25854fed25a28d0a8346fa44ce757d8b83",
+        "profile": "audit-eager",
+        "checker": "reference",
+        "runs": 10,
+        "target_reached": 10,
+        "verification_fallbacks": 0,
+        "median_elapsed_seconds": 0.09544529201230034
+      },
+      {
+        "case": "efb886108cce2b4c7312b551c4568b25854fed25a28d0a8346fa44ce757d8b83",
+        "profile": "audit-eager",
+        "checker": "compiled",
+        "runs": 10,
+        "target_reached": 10,
+        "verification_fallbacks": 0,
+        "median_elapsed_seconds": 0.07889327098382637
+      }
+    ],
+    "broad_comparison": {
+      "cases": 200,
+      "seconds": 0.1,
+      "max_actions": 64,
+      "wins": 0,
+      "ties": 199,
+      "losses": 1,
+      "remaining_loss": {
+        "case": "bc3a18c91d6aaf385202de3d45e3e606c27187641c76a2ca99e52eba50a75366",
+        "reason": "verification_budget_exhausted"
+      }
+    },
+    "reference_loss_attribution": {
+      "cases": 47,
+      "reference_imports_exact_and_eight_sample_checked": 47,
+      "root_actions_reaching_imported_reference": 0,
+      "historical_bounded_B4_reaching_imported_reference": 6,
+      "unresolved_by_root_probes_and_bounded_B4": 41,
+      "templates": {
+        "multivariate_collect_blocks": 4,
+        "rank_one_determinant": 8,
+        "series_reciprocal_cubic": 8,
+        "series_reciprocal_quadratic": 16,
+        "vandermonde_determinant": 11
+      },
+      "note": "Uses the imported reference kernel leaf count; import can normalize the original Wolfram representation. Both measurements remain in local case records."
+    },
+    "horner_probe": {
+      "cases": 47,
+      "improved_existing_endpoints": 46,
+      "reaches_imported_reference": 25,
+      "new_hits_on_the_41_unresolved": 19,
+      "by_template": {
+        "multivariate_collect_blocks": {
+          "cases": 4,
+          "reaches_reference": 0
+        },
+        "rank_one_determinant": {
+          "cases": 8,
+          "reaches_reference": 8
+        },
+        "series_reciprocal_cubic": {
+          "cases": 8,
+          "reaches_reference": 8
+        },
+        "series_reciprocal_quadratic": {
+          "cases": 16,
+          "reaches_reference": 9
+        },
+        "vandermonde_determinant": {
+          "cases": 11,
+          "reaches_reference": 0
+        }
+      },
+      "catalogue_compatible": false,
+      "training_admitted": false,
+      "limitations": [
+        "offline selected validation losses; not a solver speedup or a training source",
+        "Horner proposals are not live actions and do not have catalogue replay support",
+        "64 proposals, at most eight sum targets per base; no reachability or optimum proof",
+        "Source-first proposal order can starve later compact bases; candidates rewrite a single subtree, without composing successive improvements."
+      ]
+    },
+    "limitations": [
+      "spent validation; neither held-family inference nor a headline timing claim",
+      "same-time reference operation allowance excludes its output checking",
+      "one-pass broad comparisons are descriptive; ten repeats cover only the three historical regression cases",
+      "kernel import can normalize the reference representation; both costs retained",
+      "root probes and historical B4 are bounded; unresolved is not mathematical impossibility",
+      "No new mathematical action was added to the live catalogue; the Horner results are privileged offline candidate-quality probes."
+    ],
+    "production_promoted": false,
+    "neural_benefit_claimed": false,
+    "frozen_test_opened": false
   }
 }

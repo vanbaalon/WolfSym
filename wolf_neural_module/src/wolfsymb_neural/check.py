@@ -44,6 +44,57 @@ def evaluate_fraction(expr, substitutions, *, budget=None, deadline=None, nodes=
     return values[expr]
 
 
+class _FractionProgram:
+    """Ephemeral owning traversal reused across independent sample points.
+
+    Lower only already validated nodes. No algebra, result cache or raw pointer
+    identity is involved; the original evaluator remains a differential oracle.
+    """
+    def __init__(self, nodes, deadline=None):
+        self.nodes = tuple(nodes)
+        indices = {node: i for i, node in enumerate(self.nodes)}
+        self.instructions = []
+        for node in self.nodes:
+            if deadline:
+                deadline()
+            kind = node.kind
+            if kind == 'number':
+                payload = kernel.rational_value(node)
+            elif kind == 'symbol':
+                payload = node
+            elif kind == 'pow':
+                base, exponent = node.args
+                payload = (indices[base], int(kernel.rational_value(exponent)))
+            else:
+                payload = tuple(indices[arg] for arg in node.args)
+            self.instructions.append((kind, payload))
+
+    def evaluate(self, substitutions, budget, deadline=None):
+        values = []
+        for kind, payload in self.instructions:
+            if deadline:
+                deadline()
+            if kind == 'number':
+                value = payload
+            elif kind == 'symbol':
+                value = Fraction(substitutions[payload])
+            elif kind == 'add':
+                value = sum((values[i] for i in payload), Fraction(0))
+            elif kind == 'mul':
+                value = prod((values[i] for i in payload), start=Fraction(1))
+            else:
+                index, power = payload
+                operand = values[index]
+                estimate = max(operand.numerator.bit_length(), operand.denominator.bit_length()) * abs(power)
+                if estimate > budget.max_coefficient_bits:
+                    raise ResourceLimit('independent evaluation power exceeds coefficient bound')
+                value = operand ** power
+            if max(value.numerator.bit_length(), value.denominator.bit_length()) > budget.max_coefficient_bits:
+                raise ResourceLimit('independent evaluation exceeds coefficient bound')
+            values.append(value)
+        return values[-1]
+
+
 def verify(before, after, *, budget=None, samples=8, deadline=None):
     budget = budget or Budget()
     if type(samples) is not int or samples < 1:
@@ -66,6 +117,8 @@ def verify(before, after, *, budget=None, samples=8, deadline=None):
     variables = sorted(set(kernel.symbols(before)) | set(kernel.symbols(after)),
                        key=lambda s: (s.name, s.assumptions))
     rng = random.Random(int(kernel.digest(before)[:16], 16))
+    left_program = _FractionProgram(left_nodes, deadline)
+    right_program = _FractionProgram(right_nodes, deadline)
     checked = 0
     for attempt in range(samples * 16):
         if deadline:
@@ -73,8 +126,8 @@ def verify(before, after, *, budget=None, samples=8, deadline=None):
         span = 7 + attempt
         point = {symbol: Fraction(rng.randint(-span, span), rng.randint(1, 7)) for symbol in variables}
         try:
-            left = evaluate_fraction(before, point, budget=budget, deadline=deadline, nodes=left_nodes)
-            right = evaluate_fraction(after, point, budget=budget, deadline=deadline, nodes=right_nodes)
+            left = left_program.evaluate(point, budget, deadline)
+            right = right_program.evaluate(point, budget, deadline)
         except ZeroDivisionError:
             continue  # A pole gives no evidence; require enough defined points.
         if left != right:

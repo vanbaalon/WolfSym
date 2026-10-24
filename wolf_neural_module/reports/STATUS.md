@@ -13,10 +13,11 @@ Detailed expression-bearing observations stay local; decisions are indexed in
 | R0 diagnosis | 76 informative panels among 282 TRAIN frames; 8 among 12 reused validation frames | Fit informative TRAIN decisions before scaling |
 | R1 fitting | Conditional typed-operation head with near-best credit: 95.3–100% tie-aware fitting accuracy across three seeds, 320 updates each | Training-fit check passes; diagnostic checkpoints refuse deployment; no generalization claim |
 | R2 scheduling | Pending actions share the existing native loop; privileged checked paths pass the action-effort check on 6/9 historical TRAIN headroom cases | Guidance can affect exploration; learned scheduler still pending |
-| Revised B2 | No-op memoization, size/recency proposals, syntactic denominator groups, separate child caps and hard invocation bounds | Opt-in runtime 0.2.4 research profile; legacy behavior preserved |
-| Broader validation | 200 outcome-independent inputs, six template families, three size strata; 2,600 checked observations. Wider bounded B4 improves on revised B2 on 108 cases | Headroom exists, but revised B2 versus legacy at 0.1 s / 64 attempts gives 0 wins, 197 ties, 3 losses; no baseline promotion |
-| Mathematica diagnostic | Cache-cold Wolfbook, 200 validation inputs, 0.1 s: FullSimplify completes 50; B2 loses quality on 47, ties 2, wins 1; 150 unresolved timeouts | Scalar saturation is not established; full pivot budget grid remains open |
-| Verification | 480 module tests ON; 413 / 67 optional skips OFF; native 184 assertions / nine cases under ASan/UBSan and TSan | Fixed parent `04c1f1d`: 726 passing / one skip ON. ASan leak detection disabled; current moving-parent integration is separate |
+| Revised B2 | Runtime 0.2.5 memoizes sorting digests and selects only the requested candidate prefix. The independent checker compiles one owning traversal for all eight samples | Original three verification regressions reach their prior targets in 30/30 repeated runs; strict checks and allowances retained |
+| Broader validation | Original 2,600 observations: wider bounded B4 improves on B2 on 108/200 inputs. After the performance fixes, revised versus legacy B2 gives 0 wins, 199 ties, one loss at 0.1 s / 64 attempts | The remaining loss is a verification-budget fallback. Reused six-family engineering cohort; no baseline promotion |
+| Original Mathematica diagnostic | Cache-cold Wolfbook versus runtime 0.2.4, 200 validation inputs, 0.1 s: FullSimplify completes 50; B2 loses quality on 47, ties 2, wins 1; 150 unresolved timeouts | Scalar saturation is not established; full pivot budget grid remains open |
+| Missing-action probe | Bounded offline Horner regrouping improves the best existing endpoints on 46/47 losses; reaches the imported reference's kernel leaf count on 25 | Checked candidates only: no live Horner action, catalogue replay, training admission or speedup claim |
+| Verification | 483 module tests ON; 415 / 68 optional skips OFF; native 184 assertions / nine cases under ASan/UBSan and TSan | Fixed parent `04c1f1d`: 726 passing / one skip ON. ASan leak detection disabled; current moving-parent integration is separate |
 
 The Mathematica observation is an engineering comparison: a private live kernel
 clears caches before each call; it is not process-cold. Reference checking is
@@ -26,8 +27,10 @@ The full scalar pivot decision remains open.
 
 Next work, in order:
 
-1. Attribute the completed FullSimplify quality losses and the three revised-B2
-   regressions to missing proposals, resource limits or verification fallback.
+1. Implement versioned, replayable polynomial Horner actions, using the checked
+   probe as evidence for the missing transformation. Preserve legacy catalogues
+   and reject incompatible checkpoints. The other quality gaps remain bounded
+   search/catalogue questions, not proven unreachable targets.
 2. Extend the cold-cache budget grid and resolve domain implication,
    intermediate-guard retention and content-sign parity concerns.
 3. Build verified reversible/horizon pilots, then connect the conditional head

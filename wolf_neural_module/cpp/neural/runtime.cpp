@@ -112,14 +112,35 @@ std::pair<std::vector<NativeAction>,bool> Session::enumerate(const Expression& e
         if (KernelBridge::actionable(*i)) targets.push_back(*i);
     if (search_profile_!="legacy") {
         ExpressionMap<long> sizes;
-        for(const auto& node:state->nodes){long size=1;for(const auto& child:KernelBridge::args(node))size=std::min(1000000000L,size+sizes.at(child));sizes[node]=size;}
+        for (const auto& node:state->nodes) {
+            long size=1;
+            for (const auto& child:KernelBridge::args(node))
+                size=std::min(1000000000L,size+sizes.at(child));
+            sizes[node]=size;
+        }
         ExpressionSet changed(recent.begin(),recent.end());
-        std::stable_sort(targets.begin(),targets.end(),[&](const Expression& a,const Expression& c){
-            int ra=a==expression?0:changed.count(a)?1:2,rc=c==expression?0:changed.count(c)?1:2;
-            if(ra!=rc)return ra<rc;
-            if(sizes.at(a)!=sizes.at(c))return sizes.at(a)>sizes.at(c);
-            return KernelBridge::digest(a)<KernelBridge::digest(c);
-        });
+        // Sorting used to serialize/hash the same tied subtrees repeatedly.
+        // These ephemeral maps own handles and are bounded by max_nodes.
+        ExpressionMap<std::string> digests;
+        auto digest=[&](const Expression& e)->const std::string& {
+            auto found=digests.find(e);
+            if (found==digests.end()) {
+                found=digests.emplace(e,KernelBridge::digest(e)).first;
+                ++digest_calls_;
+            }
+            return found->second;
+        };
+        auto less=[&](const Expression& a,const Expression& c) {
+            int ra=a==expression?0:changed.count(a)?1:2;
+            int rc=c==expression?0:changed.count(c)?1:2;
+            if (ra!=rc) return ra<rc;
+            if (sizes.at(a)!=sizes.at(c)) return sizes.at(a)>sizes.at(c);
+            return digest(a)<digest(c);
+        };
+        auto kept=std::min(targets.size(),root_only?size_t(1):size_t(b.max_candidates));
+        // The unique DAG nodes have structural digest tie-breaking. Selecting
+        // only the requested prefix preserves full-sort action order exactly.
+        std::partial_sort(targets.begin(),targets.begin()+kept,targets.end(),less);
     }
     if (root_only && targets.size()>1) targets.resize(1);
     bool complete=targets.size()<=(size_t)b.max_candidates;
