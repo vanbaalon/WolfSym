@@ -45,6 +45,9 @@ Expr factor(const Expr& e, bool gaussian);
 // Monic gcd of two polynomials over Q, or over Q(i) when a coefficient is
 // non-real (catalogue 026).
 Expr gcd_poly(const Expr& a, const Expr& b);
+// Resultant of two polynomials with respect to x, and discriminant (rational coefficients).
+Expr resultant(const Expr& a, const Expr& b, const Expr& x);
+Expr discriminant(const Expr& a, const Expr& x);
 
 // Coefficient of a monomial in the expanded form (catalogue 023), and degree
 // in a generator (catalogue 024).

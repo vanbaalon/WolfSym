@@ -21,6 +21,8 @@ rational-function coefficients, and compiled batch evaluation (C and CUDA). Non-
 - [`factor`](factor.md) — factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator.
 - [`factor_terms`](factor_terms.md) — pulls the rational content and the common monomial out of a sum: 6x² + 4x → 2x(3x + 2).
 - [`gcd_poly`](gcd_poly.md) — the monic greatest common divisor of two polynomials over Q, or over Q(i) when a coefficient is non-real.
+- [`resultant`](resultant.md) — the resultant of two polynomials with respect to x.
+- [`discriminant`](discriminant.md) — the discriminant of a polynomial with respect to x.
 
 ## Partial fractions and collection
 

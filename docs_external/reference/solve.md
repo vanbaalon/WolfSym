@@ -15,7 +15,7 @@
 - The result holds a rational univariate representation: t a linear form of the unknowns, m(t) = 0 squarefree, each unknown = g(t)/m'(t). `len` is the number of distinct solutions, `dimension` the number with multiplicity.
 - `exact()`: rationals, square roots (quadratic factors of m), otherwise `AlgebraicNumber`; `numeric(digits)` and `real(digits)`: certified balls.
 - Gaussian coefficients work as well (both embeddings of i modulo primes p ≡ 1 mod 4); their `real()` solutions are real to the requested accuracy and marked `certified=False`.
-- Parameters and positive dimension: the independent unknowns (`ideal_dimension` at random parameter values) join the parameters, and the solutions over Q(parameters) come from a lex basis with a separating element T (an unknown, in the given order, or a linear form) in shape position: each unknown = −r(T)/c, T a root of an irreducible factor of m(T) over Q[parameters]. Factors of degree 1 and 2 give rational functions and square roots, higher degrees `AlgebraicFunction`. The solutions are generic (see `ParametricSolutions`); multiplicities are not reported.
+- Parameters and positive dimension: the independent unknowns (`ideal_dimension` at random parameter values) join the parameters, and the solutions over Q(parameters) come from a lex basis with a separating element T (an unknown, in the given order, or a linear form) in shape position: each unknown = −r(T)/c, T a root of an irreducible factor of m(T) over Q[parameters]. Factors of degree 1 and 2 give rational functions and square roots, higher degrees `AlgebraicFunction`. The solutions are generic, with sufficient `conditions`, `cases()` for the special parameter values and `multiplicities()` (see `ParametricSolutions`).
 
 ## Examples
 

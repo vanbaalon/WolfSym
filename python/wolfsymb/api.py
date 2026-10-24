@@ -438,6 +438,22 @@ def factor(expr, gaussian: bool = False, budget: Budget | None = None, modulus: 
     return _budgeted(_core.factor, budget, _as_expr(expr), gaussian)
 
 
+def resultant(f, g, x) -> Expr:
+    """The resultant of the polynomials f and g with respect to x (rational coefficients).
+
+    >>> resultant(x**2 - a, x - b, x)
+    b^2 - a
+    """
+    f = _as_expr(f)
+    return _core.resultant(f, _as_expr(g, f.context), _as_expr(x, f.context))
+
+
+def discriminant(f, x) -> Expr:
+    """The discriminant of the polynomial f with respect to x (rational coefficients)."""
+    f = _as_expr(f)
+    return _core.discriminant(f, _as_expr(x, f.context))
+
+
 def gcd_poly(f, g, budget: Budget | None = None, modulus: int | None = None) -> Expr:
     """Monic polynomial gcd over Q, over Q(i) for non-real coefficients, or
     over F_p with ``modulus=p`` (catalogue 026)."""
@@ -1342,7 +1358,7 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
 
 _CAPABILITIES = (
     "parse", "to_text", "to_mathematica", "from_mathematica", "serialize", "deserialize", "digest",
-    "expand", "together", "cancel", "factor", "factor_terms", "gcd_poly", "collect", "apart",
+    "expand", "together", "cancel", "factor", "factor_terms", "gcd_poly", "resultant", "discriminant", "collect", "apart",
     "numerator", "denominator", "merge_terms", "apply_op", "coeff", "coefficients", "degree", "poly_info",
     "diff", "gradient", "jacobian", "hessian", "derivatives_at", "series", "asymptotic", "limit",
     "equivalent", "evaluate", "evaluate_mod", "leaf_count", "stats", "subexpr", "replace_at", "rebuild",

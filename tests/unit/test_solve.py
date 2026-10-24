@@ -147,3 +147,26 @@ def test_positive_dimensional_circle():
     S = ws.solve([x**2 + y**2 - 1], [x, y])
     assert S.free == (y,) and len(S) == 2
     assert {str(s[x]) for s in S} == {"-sqrt(1 - y^2)", "sqrt(1 - y^2)"}
+
+
+def test_parametric_conditions_cases_and_multiplicities():
+    S = ws.solve([x**2 + y**2 - a, x - y - b], [x, y])
+    assert S.conditions == [2 * a - b**2] and S.multiplicities() == [1, 1]
+    [(g, R)] = S.cases()  # tangency: one double solution with a = b^2/2
+    assert g == 2 * a - b**2 and len(R) == 1
+    assert dict(R[0]) == {x: b / 2, y: -b / 2, a: b**2 / 2}
+    S = ws.solve([(x - a) ** 2 * (x - 1)], [x])
+    assert S.multiplicities() == [1, 2]
+    [(g, R)] = S.cases()
+    assert g == a - 1 and len(R) == 1 and R.dimension == 3
+    S = ws.solve([a * x**2 - 1], [x])
+    assert [len(R) for g, R in S.cases()] == [0]
+    # Outside the conditions the specialised system has exactly the generic solutions.
+    S = ws.solve([x**3 - a * x + b, y - x**2], [x, y])
+    assert S.conditions == [4 * a**3 - 27 * b**2]
+    assert len(S.at({a: 5, b: 1})) == 3 and len(S.at({a: 3, b: 2})) == 2
+
+
+def test_resultant_and_discriminant():
+    assert ws.resultant(x**2 - a, x - b, x) == b**2 - a
+    assert ws.discriminant(x**3 - a * x + b, x) == 4 * a**3 - 27 * b**2

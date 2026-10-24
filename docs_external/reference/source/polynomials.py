@@ -18,7 +18,7 @@ rational-function coefficients, and compiled batch evaluation (C and CUDA). Non-
 """,
     sections=[
         ("Expansion and canonical forms", ["expand", "together", "cancel", "numerator", "denominator", "fraction"]),
-        ("Factorisation and gcd (over Q, Q(i) and modulo p)", ["factor", "factor_terms", "gcd_poly"]),
+        ("Factorisation and gcd (over Q, Q(i) and modulo p)", ["factor", "factor_terms", "gcd_poly", "resultant", "discriminant"]),
         ("Partial fractions and collection", ["apart", "collect"]),
         ("Inspecting structure", ["coeff", "coefficients", "degree", "poly_info", "is_expanded", "is_together", "is_factored",
                                   "is_apart", "is_collected"]),
@@ -419,6 +419,19 @@ ENTRIES = [
                     "Properties and relations": ["# factor also factors the remaining polynomial:",
                                                  "factor_terms(2*x**3 - 2*x), factor(2*x**3 - 2*x)"]},
           related=["factor", "collect", "merge_terms"], guides=G),
+
+    entry("resultant", [("resultant(f, g, x)", "the resultant of two polynomials with respect to x.")],
+          details=["Mathematica: `Resultant[f, g, x]`.", "Rational coefficients; other symbols are kept (FLINT `fmpq_mpoly_resultant`).",
+                   "It vanishes exactly where f and g, as polynomials in x, have a common root (or both leading coefficients vanish)."],
+          setup=SETUP,
+          examples={"Basic examples": ["resultant(x**2 - a, x - b, x)", "resultant(x**2 + y**2 - 1, x - y, x)"]},
+          related=["discriminant", "gcd_poly", "solve"], guides=G),
+
+    entry("discriminant", [("discriminant(f, x)", "the discriminant of a polynomial with respect to x.")],
+          details=["Mathematica: `Discriminant[f, x]`.", "Rational coefficients; zero exactly where f has a repeated root in x."],
+          setup=SETUP,
+          examples={"Basic examples": ["discriminant(a*x**2 + b*x + 1, x)", "discriminant(x**3 - a*x + b, x)"]},
+          related=["resultant", "solve"], guides=G),
 
     entry("gcd_poly", [("gcd_poly(f, g)", "the monic greatest common divisor of two polynomials over Q, or over Q(i) when a coefficient is non-real."),
                        ("gcd_poly(f, g, modulus=p)", "the gcd over F_p.")],
@@ -828,8 +841,8 @@ ENTRIES = [
                    "join the parameters, and the solutions over Q(parameters) come from a lex basis with a separating element T "
                    "(an unknown, in the given order, or a linear form) in shape position: each unknown = −r(T)/c, T a root of an "
                    "irreducible factor of m(T) over Q[parameters]. Factors of degree 1 and 2 give rational functions and square "
-                   "roots, higher degrees `AlgebraicFunction`. The solutions are generic (see `ParametricSolutions`); "
-                   "multiplicities are not reported."],
+                   "roots, higher degrees `AlgebraicFunction`. The solutions are generic, with sufficient `conditions`, "
+                   "`cases()` for the special parameter values and `multiplicities()` (see `ParametricSolutions`)."],
           setup=SETUP,
           examples={"Basic examples": ["S = solve([x**2 + y**2 - 5, x*y - 2], [x, y])\nlen(S), S.exact()",
                                        "solve([x**2 - 2*x - 1, y - x + 1], [x, y]).exact()"],
@@ -863,17 +876,31 @@ ENTRIES = [
 
     entry("ParametricSolutions", [("S.exact()", "the generic solutions as dicts unknown → value (free unknowns map to themselves)."),
                                   ("S.parameters, S.free", "the symbols the solutions depend on, and the free unknowns among them."),
-                                  ("S.conditions", "polynomials in the parameters that must not vanish (denominators, leading coefficients)."),
+                                  ("S.conditions", "irreducible polynomials in the parameters: where none vanishes, the generic solutions are exactly the solutions."),
+                                  ("S.cases()", "[(g, solutions)]: the system solved on each hypersurface g = 0, recursively (each result has its own cases())."),
+                                  ("S.multiplicities()", "the generic multiplicity of each solution, in the order of exact()."),
                                   ("S.at(values)", "the exact `Solutions` of the system at {parameter: number}."),
                                   ("len(S), S.dimension", "the number of generic solutions, and the dimension of the solution set.")],
-          details=["Generic means: valid for all parameter values outside a proper algebraic subset. `conditions` lists the "
-                   "obvious part of that subset (necessary, not sufficient): at other special values the specialised system can "
-                   "still have fewer or more solutions; `at` solves it exactly.",
+          details=["The conditions are sufficient: the lex leading coefficients of the basis (where they do not vanish, the "
+                   "basis specialises, Kalkbrener), the leading coefficients of the factors of m(T), their discriminants and "
+                   "pairwise resultants (no two solutions merge). Outside their zero set the specialised system has exactly the "
+                   "generic solutions, all distinct. They may include hypersurfaces where only the separating element T "
+                   "degenerates (x² = a, y² = b with T = x + 2y gives a − 4b); `cases()` then finds the same solutions.",
+                   "`cases()` adds g = 0 to the system and makes a parameter of g of lowest degree an unknown (a free unknown "
+                   "already is one), so the case results list that parameter too; together with the generic solutions they "
+                   "describe every parameter value, recursively.",
+                   "`multiplicities()` solves exactly at a random point of the parameters and matches the solutions to the "
+                   "components through T.",
                    "Iterating gives `exact()`; `components` holds, per irreducible factor f(T), the coefficients of f and each "
                    "unknown as (h, c) with unknown = h(T)/c."],
           setup=SETUP,
           examples={"Basic examples": ["S = solve([a*x**2 - 1], [x])\nS.exact(), S.conditions",
-                                       "S.at({a: 4}).exact()"],
+                                       "S.at({a: 4}).exact()",
+                                       "S.cases()"],
+                    "Properties and relations": ["# Tangency of a line and a circle: the case 2a = b^2 has one double point",
+                                                 "S = solve([x**2 + y**2 - a, x - y - b], [x, y])\nS.conditions",
+                                                 "[(g, R.exact()) for g, R in S.cases()]",
+                                                 "solve([(x - a)**2*(x - 1)], [x]).multiplicities()"],
                     "Scope": ["# A circle: y is free:", "solve([x**2 + y**2 - 1], [x, y]).exact()"]},
           related=["solve", "AlgebraicFunction", "Solutions"], guides=G),
 

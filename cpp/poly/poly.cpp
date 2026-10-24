@@ -152,6 +152,29 @@ Expr gcd_poly(const Expr& a, const Expr& b) {
     return s.to_expr(g);
 }
 
+static Expr resultant_impl(const Expr& a, const Expr* b, const Expr& x, const char* name) {
+    if (b) check_same_context(a, *b);
+    if (x.kind() != Kind::Symbol) throw UnsupportedDomainError(std::string(name) + ": the variable must be a symbol");
+    ExprSet gens;
+    collect_gens(a, Mode::Rational, gens);
+    if (b) collect_gens(*b, Mode::Rational, gens);
+    gens.insert(x);
+    Space s(a.ctx(), gens);
+    RationalConverter conv(s);
+    RF ra = conv.canonicalize(conv.convert(a));
+    RF rb = conv.canonicalize(conv.convert(b ? *b : a));
+    if (!ra.d.is_one() || (b && !rb.d.is_one())) throw UnsupportedDomainError(std::string(name) + ": arguments must be polynomials");
+    if (s.has_I(ra.n) || (b && s.has_I(rb.n))) throw UnsupportedDomainError(std::string(name) + ": rational coefficients only");
+    MP r(s.ctx());
+    slong v = s.index(x);
+    int ok = b ? fmpq_mpoly_resultant(r.get(), ra.n.get(), rb.n.get(), v, s.ctx()) : fmpq_mpoly_discriminant(r.get(), ra.n.get(), v, s.ctx());
+    if (!ok) throw UnsupportedDomainError(std::string(name) + ": FLINT failed");
+    return s.to_expr(r);
+}
+
+Expr resultant(const Expr& a, const Expr& b, const Expr& x) { return resultant_impl(a, &b, x, "resultant"); }
+Expr discriminant(const Expr& a, const Expr& x) { return resultant_impl(a, nullptr, x, "discriminant"); }
+
 // Factor map of a term: base -> exponent, plus the coefficient.
 static void term_factors(const Expr& t, Num& c, ExprMap<Expr>& f) {
     auto [k, rest] = split_coeff(t);

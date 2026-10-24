@@ -118,6 +118,8 @@ from .api import (
     function,
     gamma,
     gcd_poly,
+    resultant,
+    discriminant,
     latex,
     log,
     number,

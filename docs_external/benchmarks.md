@@ -187,7 +187,12 @@ the same numbers of solutions and real solutions as msolve. WolfSymb uses 8 thre
   1.02 s). On one thread (`set_threads(1)`, Python conversion included) WolfSymb is level with msolve on
   katsura-8, cyclic-7 and eco-10 and within 1.3× on katsura-9/10 (katsura-10: 1.34 s against 1.02 s; it was
   1.76 s before the kernel work below). Both build the same F4 steps (same pairs, zero reductions and new
-  elements per degree); WolfSymb's matrices have 7–19% more reducer rows in the middle degrees.
+  elements per degree). WolfSymb's matrices have 7–19% more reducer rows in the middle degrees because it
+  takes the reducer with the fewest terms; choosing instead the reducer that adds the fewest new columns
+  reproduces msolve's matrix sizes (katsura-10, degree 8: 11,395 × 11,385 against msolve's 11,466 × 11,456)
+  but makes the rows denser (165 against 116 entries) and the run slower here (1.66 s against 1.36 s), so the
+  fewest-terms rule stays. The remaining gap is in the kernel: about 0.38 ns per scattered update, close to the
+  store throughput of the machine.
 - **The row-reduction kernel** (where F4 spends 80% of its time) is unrolled by 8 over independent column
   updates, and for primes below 2^16 adds (p − r)·c without the overflow correction, as msolve's 16-bit
   kernel: katsura-10's reduction went from 1.40 s to 1.01 s on one thread.

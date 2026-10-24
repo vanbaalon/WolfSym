@@ -275,14 +275,18 @@ class ParametricSolutions:
     ``parameters``: the symbols the solutions depend on (the given ones, then the
     independent unknowns ``free`` of a positive-dimensional system). ``exact()`` lists
     dicts unknown -> value (free unknowns map to themselves): rational functions, square
-    roots, or :class:`AlgebraicFunction` values. The solutions are generic: valid for all
-    parameter values outside a proper algebraic subset; ``conditions`` lists polynomials in
-    the parameters whose vanishing certainly needs a separate treatment (denominators and
-    leading coefficients; necessary, not sufficient). ``at(values)`` solves the specialised
-    system exactly.
+    roots, or :class:`AlgebraicFunction` values.
+
+    The solutions are generic. ``conditions`` lists irreducible polynomials in the
+    parameters such that, wherever none of them vanishes, the specialised system has exactly
+    these solutions, distinct (the lex basis specialises, Kalkbrener, and no two solutions
+    merge: leading coefficients of the basis and of the factors of m(T), their
+    discriminants and pairwise resultants). ``cases()`` solves the system on each of these
+    hypersurfaces; ``at(values)`` solves it exactly at a point; ``multiplicities()`` gives
+    the generic multiplicity of each solution.
     """
 
-    def __init__(self, equations, unknowns, parameters, free, components, conditions, dimension):
+    def __init__(self, equations, unknowns, parameters, free, components, conditions, dimension, given=(), form=None):
         self.equations = list(equations)
         self.unknowns = tuple(unknowns)
         self.parameters = tuple(parameters)
@@ -290,7 +294,10 @@ class ParametricSolutions:
         self.components = components  # [(f coefficients in T, {x: (h coefficients, c)})]
         self.conditions = conditions
         self.dimension = dimension
+        self._given = tuple(given)  # the parameters that are not unknowns
+        self._form = form or {}     # T = sum form[x] * x
         self._exact = None
+        self._mult = None
 
     def __len__(self):
         """The number of generic solutions (over the algebraic closure of Q(parameters))."""
@@ -324,6 +331,52 @@ class ParametricSolutions:
                         out.append(_Solution({x: sol[x] for x in self.unknowns}))
             self._exact = out
         return list(self._exact)
+
+    def multiplicities(self) -> list[int]:
+        """The multiplicity of every solution, in the order of exact(): found at a random
+        point of the parameters (exact solving there), matched to the components by T."""
+        if self._mult is None:
+            from .api import evaluate, substitute
+            rng = random.Random(97)
+            rest = [x for x in self.unknowns if x not in self.free]
+            per_comp = None
+            for _ in range(4):
+                pt = {q: number(rng.randint(10**4, 10**5)) for q in self.parameters}
+                S0 = solve([substitute(e, pt) for e in self.equations], rest)
+                sols = S0.exact()
+                if len(sols) != len(self):
+                    continue
+                fs = [[complex(evaluate(substitute(c, pt), backend="arb", digits=40)) for c in f] for f, _ in self.components]
+                per_comp = [0] * len(self.components)
+                for sol in sols:
+                    t = sum(complex(evaluate(w, backend="arb", digits=20)) * complex(evaluate(sol[x], backend="arb", digits=40) if not isinstance(sol[x], AlgebraicNumber)
+                                                 else sol[x].n(40)) for x, w in self._form.items())
+                    def size(f):
+                        v = sum(c * t ** k for k, c in enumerate(f))
+                        scale = sum(abs(c) * abs(t) ** k for k, c in enumerate(f)) or 1.0
+                        return abs(v) / scale
+                    j = min(range(len(fs)), key=lambda j: size(fs[j]))
+                    per_comp[j] = max(per_comp[j], sol.multiplicity)
+                break
+            if per_comp is None:
+                raise UnsupportedDomainError("multiplicities: no generic point found")
+            self._mult = [per_comp[j] for j, (f, _) in enumerate(self.components) for _k in range(len(f) - 1)]
+        return list(self._mult)
+
+    def cases(self) -> list[tuple]:
+        """[(g, solutions)]: for every condition g, the solutions of the system together with
+        g = 0. A parameter of g of lowest degree becomes an unknown (a free unknown is one
+        already); the result is again Solutions or ParametricSolutions, with its own cases()."""
+        from .api import degree, free_symbols
+        out = []
+        for g in self.conditions:
+            syms = [q for q in self.parameters if q in set(free_symbols(g))]
+            if not syms:
+                continue
+            q = min(reversed(syms), key=lambda v: degree(g, v))
+            unknowns = list(self.unknowns) + ([q] if q in self._given else [])
+            out.append((g, solve(list(self.equations) + [g], unknowns)))
+        return out
 
     def at(self, values) -> Solutions:
         """The exact solutions after substituting {parameter: number} (all parameters,
@@ -403,23 +456,24 @@ def _parametric(polys, xs, params) -> ParametricSolutions:
     point = {p: number(rng.randint(10**6, 10**7)) for p in params}
     d, ind = ideal_dimension([expand(substitute(e, point)) for e in polys], xs) if point else ideal_dimension(polys, xs)
     if d < 0:
-        return ParametricSolutions(polys, xs, params, [], [], [], -1)
+        return ParametricSolutions(polys, xs, params, [], [], [], -1, params)
     free = [x for x in xs if x in set(ind)]
     rest = [x for x in xs if x not in set(free)]
     allparams = list(params) + free
     T = symbol("T")
     # Separating forms: the unknowns themselves (in the given order), then linear combinations.
-    forms = [T - x for x in rest]
-    forms += [T - sum((number(k + 1 + attempt * k * k) * x for k, x in enumerate(rest)), number(0)) for attempt in range(4)]
-    for form in forms:
+    weights = [{x: number(1)} for x in rest]
+    weights += [{x: number(k + 1 + attempt * k * k) for k, x in enumerate(rest)} for attempt in range(4)]
+    for wts in weights:
+        form = T - sum((w * x for x, w in wts.items()), number(0))
         G = groebner_basis(list(polys) + [form], rest + [T], order="lex")
         if G == [number(1)]:
-            return ParametricSolutions(polys, xs, allparams, free, [], [], d)
+            return ParametricSolutions(polys, xs, allparams, free, [], [], d, params, wts)
         univ = [g for g in G if not (set(free_symbols(g)) & set(rest))]
         shape = _shape(G, rest, T)
         if shape is not None and len(univ) == 1:
             break
-        if len(univ) == 1 and len(rest) == 1:  # not radical: add the squarefree part of m(T)
+        if len(univ) == 1:  # not radical: with T separating, adding sqfree(m(T)) gives the radical
             g = _sqfree(univ[0], T)
             G = groebner_basis(list(polys) + [form, g], rest + [T], order="lex")
             shape = _shape(G, rest, T)
@@ -429,8 +483,14 @@ def _parametric(polys, xs, params) -> ParametricSolutions:
     else:
         raise UnsupportedDomainError("solve: could not bring the parametric system into shape position")
     m = univ[0]
+    from .api import coeff, degree, discriminant, resultant
     conditions = []
-    for x, (h, c) in shape.items():
+    for g in G:  # lex leading coefficients: where they do not vanish, the basis specialises
+        c = g
+        for v in rest + [T]:
+            dv = degree(c, v)
+            if dv > 0:
+                c = coeff(c, v, dv)
         if set(free_symbols(c)) & set(allparams):
             conditions.append(c)
     fac = factor(m)
@@ -451,7 +511,15 @@ def _parametric(polys, xs, params) -> ParametricSolutions:
                 h = _reduce_mod(h, f)
             xs_part[x] = (h, c)
         components.append((f, xs_part))
-    return ParametricSolutions(polys, xs, allparams, free, components, _dedupe(conditions), d)
+    # No two solutions merge: discriminants of the factors and their pairwise resultants.
+    fpolys = [_poly(f, T) for f, _ in components]
+    for i, fi in enumerate(fpolys):
+        if len(components[i][0]) > 2:
+            conditions.append(discriminant(fi, T))
+        for fj in fpolys[i + 1:]:
+            conditions.append(resultant(fi, fj, T))
+    conditions = [c for c in conditions if set(free_symbols(c)) & set(allparams)]
+    return ParametricSolutions(polys, xs, allparams, free, components, _dedupe(conditions), d, params, wts)
 
 
 def _shape(G, rest, T):

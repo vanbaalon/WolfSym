@@ -448,6 +448,8 @@ NB_MODULE(_core, m) {
     m.def("factor", [](const Expr& e, bool gaussian) { return factor(e, gaussian); }, nb::arg("expr"),
           nb::arg("gaussian") = false, Release());
     m.def("gcd_poly", &gcd_poly, Release());
+    m.def("resultant", &resultant, Release());
+    m.def("discriminant", &discriminant, Release());
     m.def("coeff", &coeff, Release());
     m.def("degree", &degree, Release());
     m.def("coefficients", &coefficients, Release());

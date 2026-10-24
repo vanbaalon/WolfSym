@@ -60,6 +60,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`differential_algebra`](differential_algebra.md) — differential operators with D·f(x) = f(x)·D + f′(x).
 - [`digest`](digest.md) — a stable SHA-256 hex digest of the L0 form of `e`.
 - [`DirectedInfinity`](DirectedInfinity.md) — an infinite limit in the complex direction z (a unit number): |f| → ∞ with arg f → arg z, like Mathematica's `DirectedInfinity[z]`.
+- [`discriminant`](discriminant.md) — the discriminant of a polynomial with respect to x.
 - [`E`](E.md) — Euler's number e, represented as the call `exp(1)`.
 - [`equivalent`](equivalent.md) — `True` if a = b is proved, `False` if refuted with a witness, `Unknown` otherwise.
 - [`errors`](errors.md) — the base class of every WolfSymb error; `.code` is a stable machine code.
@@ -179,6 +180,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`relations.prove_relation`](relations.prove_relation.md) — tries to prove Σ aᵢxᵢ = 0 exactly (zeta_reduce, then exact expansion): "proved" or "unproved".
 - [`replace`](replace.md) — replaces every occurrence of the subtree `old` in `e` by `new`.
 - [`replace_at`](replace_at.md) — replaces only the subexpression at `path` by `value`.
+- [`resultant`](resultant.md) — the resultant of two polynomials with respect to x.
 - [`run`](run.md) — evaluates text containing operations (series, limits, expand, factor, N, ...) in FacetIR surface syntax.
 - [`serialize`](serialize.md) — deterministic bytes (CBOR, schema version 1) encoding `e` and its context.
 - [`series`](series.md) — the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`).
