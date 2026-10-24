@@ -89,3 +89,33 @@ check(sum[r : 1 .. 7/2](r) = 6)
 check(dot(matrix(list(1, 2), list(3, 4)), list(1, 1)) = list(3, 7))
 """, out=out)
     assert it.failed == [] and it.passed == 13, out.getvalue()
+
+
+def test_clauses_guards_sums_and_function_values():
+    ws = convert_text("""mmS[{r_, s_}, {rr_, ss_}] := r rr + s ss
+P[_, _][_] := 0
+P[1, 0][x_] := x^2
+f[x_] /; x > 0 := Sqrt[x]
+f[x_] := 0
+S1 = Sum[i^2, {i, 1, p}]
+T = Table[k, {k, 1, 9, 2}]
+a[n_] := Subscript[c, n] + 1
+Subscript[c, 1] = 10;
+degs = Map[Total, {{1, 2}, {3, 4}}]
+pr = Product[k, {k, 1, 5}]
+grad = D[x^2 y, {{x, y}}]""")
+    out = io.StringIO()
+    it = run_text(ws + """check(mmS(list(1, 2), list(3, 4)) = 11)
+check(P(0, 0, y) = 0)
+check(P(1, 0, y) = y^2)
+check(f(4) = 2)
+check(f(-3) = 0)
+check(S1 = p (p + 1) (2 p + 1)/6)
+check(T = list(1, 3, 5, 7, 9))
+check(a(1) = 11)
+check(degs = list(3, 7))
+check(pr = 120)
+check(grad = list(2 x y, x^2))
+check(cases(list(1, a, 2), cond(?n, headQ(n, "Integer"))) = list(1, 2))
+""", out=out)
+    assert it.failed == [] and it.passed == 12, out.getvalue()

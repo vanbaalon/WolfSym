@@ -77,9 +77,20 @@ class UserFunction:
         self.name, self.params, self.body, self.env = name, params, body, env
         self.cache, self.generation = {}, -1
         self.cases = {}           # f(0) := 1: values for literal arguments
+        self.clauses = {}         # signature -> (specs, body, env): f(0, x) := ..., f(list(r, s)) := ...
 
     def __repr__(self):
         return f"{self.name}({', '.join(self.params)})"
+
+
+class PatternValue:
+    """A pattern used as a value (stored in a variable, passed to matchQ or cases)."""
+
+    def __init__(self, tree, env):
+        self.tree, self.env = tree, env
+
+    def __repr__(self):
+        return "pattern"
 
 
 class Operator:
@@ -244,6 +255,28 @@ def _destructuring(stmt: str):
     if not m:
         return None, None
     return [n.strip() for n in m.group(1).split(",")], m.group(2)
+
+
+def _spec_signature(specs):
+    return tuple(("lit", str(sp[1])) if sp[0] == "lit" else ("list", _spec_signature(sp[1])) if sp[0] == "list"
+                 else ("var", sp[1]) for sp in specs)
+
+
+def _specificity(specs):
+    return sum(2 if sp[0] == "lit" else 1 + _specificity(sp[1]) if sp[0] == "list" else 0 for sp in specs)
+
+
+def _bind_spec(sp, v, binds):
+    if sp[0] == "var":
+        if sp[1] in binds:
+            return _same(binds[sp[1]], v)
+        binds[sp[1]] = v
+        return True
+    if sp[0] == "lit":
+        return _same(sp[1], v)
+    if not isinstance(v, list) or len(v) != len(sp[1]):
+        return False
+    return all(_bind_spec(x, y, binds) for x, y in zip(sp[1], v))
 
 
 def _splice(vals):
@@ -473,28 +506,47 @@ class Interpreter:
         raise ScriptError("the left side of := must be a name, f(x, ...) or T[i, j]")
 
     def define(self, lhs, rhs, scope):
-        """f(x, y) := body, or f(0, y) := ... with literal arguments (a value case). In a block the
+        """f(x, y) := body (the general definition), f(0) := v (a value for literal arguments), or a
+        clause mixing names, literal values and list patterns: f(0, x) := ..., f(list(r, s)) := ...
+        Clauses are tried before the general definition, the most specific first. In a block the
         function is local to it."""
+        guard = None
+        if lhs.get("head") == "cond":
+            lhs, guard = lhs["args"][0], lhs["args"][1]
         name = lhs["head"]
-        table = scope if scope is not None else self.env
-        existing = scope.get(name) if scope is not None else self.env.get(name)
-        if all(a.get("atom") == "sym" for a in lhs["args"]):
-            f = UserFunction(name, [a["value"] for a in lhs["args"]], rhs, scope if scope is not None else self.env)
-            if isinstance(existing, UserFunction) and len(existing.params or lhs["args"]) == len(lhs["args"]):
-                f.cases = existing.cases
+        home = scope if scope is not None else self.env
+        existing = home.get(name)
+        f = existing if isinstance(existing, UserFunction) and len(existing.params) == len(lhs["args"]) else None
+        specs = [self.arg_spec(a, home) for a in lhs["args"]]
+        if guard is not None:
+            if f is None:
+                f = UserFunction(name, [f"_{k}" for k in range(len(specs))], None, home)
+            f.clauses[(_spec_signature(specs), json.dumps(guard, sort_keys=True))] = (specs, rhs, home, guard)
+            f.cache = {}
+        elif all(sp[0] == "var" for sp in specs):
+            g = UserFunction(name, [sp[1] for sp in specs], rhs, home)
+            if f is not None:
+                g.cases, g.clauses = f.cases, f.clauses
+            f = g
         else:
-            if any("head" in a and a["head"] not in ("neg", "/", "list") for a in lhs["args"]):
-                raise ScriptError(f"{name}: only names or literal values may appear on the left of :=")
-            key = tuple(_num(self.eval(a, scope if scope is not None else self.env)) for a in lhs["args"])
-            if isinstance(existing, UserFunction):
-                f = existing
+            if f is None:
+                f = UserFunction(name, [f"_{k}" for k in range(len(specs))], None, home)
+            if all(sp[0] == "lit" for sp in specs):
+                f.cases[tuple(sp[1] for sp in specs)] = self.eval(rhs, home)
             else:
-                f = UserFunction(name, [f"_{k}" for k in range(len(key))], None, self.env)
-            f.cases[key] = self.eval(rhs, scope if scope is not None else self.env)
+                f.clauses[_spec_signature(specs)] = (specs, rhs, home, None)
+            f.cache = {}
         if scope is not None:
             dict.__setitem__(scope, name, f)
         else:
             self.bind(name, f)
+
+    def arg_spec(self, a, env):
+        if a.get("atom") == "sym" and a["value"] not in CONSTANTS:
+            return ("var", a["value"])
+        if a.get("head") == "list":
+            return ("list", [self.arg_spec(x, env) for x in a["args"]])
+        return ("lit", _num(self.eval(a, env)))
 
     def eval_contracted(self, t):
         """Evaluates a statement-level expression, summing Einstein dummies when there are any."""
@@ -740,7 +792,7 @@ class Interpreter:
             vals = _splice([self.eval(a, env) for a in args])
             return BUILTINS[head](*vals)
         if head == "meta":
-            raise ScriptError("a pattern variable ?x belongs on the left of a rule")
+            return PatternValue(t, env)
         vals = _splice([self.eval(a, env) for a in args])
         if all(isinstance(v, (Expr, int)) for v in vals):
             return api.function(head, len(vals))(*[_num(v) for v in vals])
@@ -769,6 +821,18 @@ class Interpreter:
                     hit = None
                 if hit is not None:
                     return hit
+            if f.clauses:
+                for specs, body, home, guard in sorted(f.clauses.values(),
+                                                       key=lambda c: -(_specificity(c[0]) + (c[3] is not None))):
+                    binds = {}
+                    if all(_bind_spec(sp, v, binds) for sp, v in zip(specs, vals)):
+                        local = Scope(home if home is not self.env else None, binds)
+                        if guard is not None and not self.truth(self.eval(guard, local))[0]:
+                            continue
+                        out = self.eval(body, local)
+                        if key is not None:
+                            f.cache[key] = out
+                        return out
             if f.body is None:
                 raise ScriptError(f"{f.name} has no definition for these arguments")
             local = Scope(f.env if f.env is not self.env else None, zip(f.params, vals))
@@ -823,6 +887,10 @@ def _sp_equation(it, args, env, attrs):
 
 def _sp_rule(it, args, env, attrs):
     from .patterns import PatternRule, has_meta
+    if args[0].get("atom") == "sym":
+        bound = it.lookup(args[0]["value"], env) if (_bound(env, args[0]["value"]) or args[0]["value"] in it.env) else None
+        if isinstance(bound, PatternValue):
+            return PatternRule(bound.tree, args[1], env, it.eval)
     if has_meta(args[0]):
         # a pattern rule: both sides stay unevaluated until a match supplies the variables
         return PatternRule(args[0], args[1], env, it.eval)
@@ -946,6 +1014,10 @@ def _sp_diff(it, args, env, attrs):
 
 
 def _diff(f, x):
+    if isinstance(x, list):
+        # D[f, {x1, x2, ...}]: the gradient (list of derivatives)
+        flat = x[0] if len(x) == 1 and isinstance(x[0], list) else x
+        return [_diff(f, v) for v in flat]
     if isinstance(f, list):
         return [_diff(g, x) for g in f]
     if isinstance(f, Equation):
@@ -986,6 +1058,43 @@ def _iterate(it, args, env):
             raise ScriptError("an iterator domain must be a .. b or a list")
     for v in values:
         yield it.eval(args[1], Scope(env, {name: v}))
+
+
+def _is_number(v):
+    return isinstance(v, int) or (isinstance(v, Expr) and v.is_number())
+
+
+def _symbolic_sum(it, name, body, a, b, env):
+    """sum over i = a .. b with symbolic bounds of a summand polynomial in i: the sum S(n) of the
+    first n terms is a polynomial of degree d + 1, found exactly by interpolating d + 2 values,
+    then verified at two more points; the result is S(b - a + 1) with i -> a + k."""
+    i = api.symbol(name)
+    f = _num(it.eval(body, Scope(env, {name: i})))
+    try:
+        from .api import coefficients
+        d = max(coefficients(api.expand(f), i))
+    except Exception:
+        raise ScriptError(f"sum with symbolic bounds: the summand is not a polynomial in {name}")
+    k, n = api.symbol("wsK"), api.symbol("wsN")
+    g = api.substitute(f, {i: _num(a) + k})        # term k = 0, 1, ...
+    values, s = [], api.number(0)
+    for m in range(d + 4):
+        s = s + api.substitute(g, {k: api.number(m)})
+        values.append(s)
+    # Lagrange interpolation of S(n), n = 1 .. d + 2 (S(n) = sum of the first n terms)
+    pts = list(range(1, d + 3))
+    S = api.number(0)
+    for j, xj in enumerate(pts):
+        term = values[j]
+        for m, xm in enumerate(pts):
+            if m != j:
+                term = term * (n - xm) / (xj - xm)
+        S = S + term
+    S = api.expand(api.together(S))
+    for m in (d + 3, d + 4):
+        if api.together(api.substitute(S, {n: api.number(m)}) - values[m - 1]) != 0:
+            raise ScriptError("sum with symbolic bounds: interpolation check failed")
+    return api.together(api.expand(api.substitute(S, {n: _num(b) - _num(a) + 1})))
 
 
 def _floor_int(v):
@@ -1042,6 +1151,11 @@ def _sp_set_case(it, args, env, attrs):
 
 
 def _sp_sum(it, args, env, attrs):
+    name, dom = _binder(args[0])
+    if dom.get("head") == "range":
+        a, b = _range(it, dom, env)
+        if not (_is_number(a) and _is_number(b)):
+            return _symbolic_sum(it, name, args[1], a, b, env)
     total = api.number(0)
     for v in _iterate(it, args, env):
         total = _broadcast("+", total, v)
@@ -1287,7 +1401,8 @@ SPECIAL = {
     "lam": _sp_lambda, "subst": _sp_subst, "diff": _sp_diff, "integrate": _sp_integrate, "sum": _sp_sum,
     "product": _sp_product, "table": _sp_table, "series": _sp_series, "lim": _sp_lim, "show": _sp_show,
     "print": _sp_show, "assume": _sp_assume, "algebra": _sp_algebra, "indices": _sp_indices, "if": _sp_if,
-    "indexRange": _sp_index_range, ":=": _sp_set, "setCase": _sp_set_case, "block": _sp_block, "local": _sp_local, "do": _sp_do,
+    "indexRange": _sp_index_range, ":=": _sp_set, "setCase": _sp_set_case,
+    "cond": lambda it, args, env, attrs: PatternValue({"head": "cond", "args": args}, env), "block": _sp_block, "local": _sp_local, "do": _sp_do,
     "while": _sp_while, "void": _sp_void,
     "<": _compare("<"), ">": _compare(">"), "<=": _compare("<="), ">=": _compare(">="), "!=": _compare("!="),
 }
@@ -1701,8 +1816,40 @@ def _min(*a):
     return best
 
 
+def _as_pattern_rule(p):
+    from .patterns import PatternRule
+    if isinstance(p, PatternValue):
+        return PatternRule(p.tree, {"atom": "sym", "value": "true"}, p.env, _CURRENT.eval)
+    if isinstance(p, PatternRule):
+        return p
+    return PatternRule({"atom": "lit"}, {"atom": "sym", "value": "true"}, None, lambda t, e: p)
+
+
+def _match_q(e, p):
+    from .patterns import Matcher
+    r = _as_pattern_rule(p)
+    if r.lhs.get("atom") == "lit":
+        return _same(e, p)
+    return bool(Matcher(r).match(r.lhs, e, {}))
+
+
+def _cases(xs, p):
+    from .patterns import Matcher, PatternRule
+    out = []
+    for x in _seq(xs):
+        if isinstance(p, PatternRule):
+            hit = Matcher(p).match(p.lhs, x, {})
+            if hit:
+                out.append(p.evaluate(p.rhs, Scope(p.env, hit[0])))
+        elif _match_q(x, p):
+            out.append(x)
+    return out
+
+
 LIBRARY = {
-    "join": lambda *ls: [x for l in ls for x in _seq(l)], "range": _range_list, "total": _total,
+    "matchQ": _match_q, "cases": _cases,
+    "join": lambda *ls: [x for l in ls for x in _seq(l)], "range": _range_list, "rangeList": _range_list,
+    "total": _total,
     "reverse": lambda v: list(reversed(_seq(v))), "sort": _sort,
     "select": lambda xs, f, n=None: [x for x in _seq(xs) if _truthy(_call(f, x))][: None if n is None else _int(n)],
     "append": lambda v, x: list(_seq(v)) + [x], "prepend": lambda v, x: [x] + list(_seq(v)),
@@ -1849,9 +1996,20 @@ def _map(f, xs):
 
 
 def _dot_many(ms):
+    if not all(isinstance(m, list) for m in ms):
+        return api.function("dot", len(ms))(*[_num(m) for m in ms]) if all(isinstance(m, (Expr, int)) for m in ms) \
+            else _scalar_dot(ms)
     out = ms[0]
     for m in ms[1:]:
         out = _dot(out, m)
+    return out
+
+
+def _scalar_dot(ms):
+    """dot with scalars among lists: scalars multiply."""
+    out = ms[0]
+    for m in ms[1:]:
+        out = _dot(out, m) if isinstance(out, list) and isinstance(m, list) else _broadcast("*", out, m)
     return out
 
 

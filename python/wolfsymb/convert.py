@@ -75,8 +75,12 @@ _SAME = {
     "ConstantArray": "constantArray", "Array": "array", "Fold": "fold", "Nest": "nest",
     "NestList": "nestList", "Accumulate": "accumulate", "Differences": "differences", "Riffle": "riffle",
     "Partition": "partition", "Last": "last", "Thread": "thread", "Exponent": "exponent",
-    "SeriesCoefficient": "seriesCoefficient", "Residue": "residue", "Limit": "limit", "Product": "product",
+    "SeriesCoefficient": "seriesCoefficient", "Residue": "residue", "MatchQ": "matchQ", "Cases": "cases",
 }
+# higher-order functions: which arguments are functions (built-in names there become lambdas)
+_FUNCTION_ARGS = {"Map": [0], "Select": [1], "Apply": [0], "Fold": [0], "FoldList": [0], "Nest": [0],
+                  "NestList": [0], "Array": [0], "Outer": [0], "Scan": [0], "SortBy": [1], "Composition": None,
+                  "MapThread": [0], "Sort": [1], "Count": [], "MapIndexed": [0], "FixedPoint": [0]}
 # wrappers that are the identity for a script (display, timing, messages)
 _IDENTITY = {"MatrixForm", "TableForm", "Short", "Shallow", "Quiet", "Timing", "AbsoluteTiming", "Monitor",
              "Echo", "EchoFunction", "Evaluate", "Hold", "HoldForm", "Unevaluated", "TraditionalForm",
@@ -157,8 +161,14 @@ def conv(t, ctx=None):
         return plus(args)
     if head == "Power" and args[0] == S("E"):
         return C("exp", conv(args[1]))
+    if head in _FUNCTION_ARGS:
+        positions = _FUNCTION_ARGS[head]
+        args = [function_value(a) if positions is None or k in positions else a for k, a in enumerate(args)]
+        if head == "Composition":
+            return composition(args)
+        args = [a if isinstance(a, _Converted) else a for a in args]
     if head in _SAME:
-        return C(_SAME[head], *[conv(a) for a in args])
+        return C(_SAME[head], *[_conv_arg(a) for a in args])
     fn = _SPECIAL.get(head)
     if fn is not None:
         return fn(args)
@@ -195,6 +205,34 @@ def plus(args):
     return out
 
 
+class _Converted(dict):
+    """A subtree already in script form (function values)."""
+
+
+def _conv_arg(a):
+    return a if isinstance(a, _Converted) else conv(a)
+
+
+def function_value(a):
+    """A function argument: a built-in name (Total, First) becomes s1 |-> total(s1)."""
+    if a.get("atom") == "sym" and (a["value"] in _SAME or a["value"] in _SPECIAL):
+        body = conv({"head": a["value"], "args": [S("s1")]})
+        return _Converted(C("lam", C("binder", S("s1"), S("_")), body))
+    return a
+
+
+def composition(fs):
+    """Composition[f, g, h] -> s1 |-> f(g(h(s1)))."""
+    body = S("s1")
+    for f in reversed(fs):
+        fc = f if isinstance(f, _Converted) else conv(f)
+        if fc.get("atom") == "sym":
+            body = C(fc["value"], body)
+        else:
+            body = C("apply", fc, body)
+    return C("lam", C("binder", S("s1"), S("_")), body)
+
+
 def conv_apply(h, args):
     """f[a][b] and derivatives: Derivative[n][f][x] -> diff(f(x), x, n)."""
     if h.get("head") == "Apply" and h["args"][0].get("head") == "Derivative":
@@ -210,7 +248,8 @@ def conv_apply(h, args):
                     plan += [conv(a)] * k
             return C("diff", call, *plan) if plan else call
     if h.get("head") == "Subscript":
-        return C(subscript_name(h), *[conv(a) for a in args])
+        inner = subscript_call(h)
+        return C(inner["head"], *inner["args"], *[conv(a) for a in args])
     if h.get("head") == "Function":
         return C("apply", conv(h), *[conv(a) for a in args])
     if "head" in h and h["head"] not in ("Apply", "Part", "Derivative") and h["head"] not in _SPECIAL:
@@ -223,6 +262,15 @@ def conv_apply(h, args):
         if "head" in inner:
             return C(inner["head"], *inner["args"], *[conv(a) for a in args])
     raise Untranslatable("a compound head f[a][b]")
+
+
+def subscript_call(t):
+    """Subscript[a, i, ...] -> a(i, ...): an indexed symbol, the same for literal and symbolic
+    indices (definitions Subscript[a, 1] = v become setCase(a(1), v))."""
+    base = t["args"][0]
+    if base.get("atom") != "sym":
+        raise Untranslatable("a subscript of a compound expression")
+    return C(ident(base["value"]), *[conv(x) for x in t["args"][1:]])
 
 
 def subscript_name(t):
@@ -253,7 +301,9 @@ def iterator(spec, default_var="rep"):
         return name, C("range", I_(1), conv(a[1]))
     if len(a) == 3:
         return name, C("range", conv(a[1]), conv(a[2]))
-    raise Untranslatable("iterators with a step")
+    if len(a) == 4:
+        return name, C("range", conv(a[1]), conv(a[2]), conv(a[3]))   # a list: range(a, b, step)
+    raise Untranslatable("this iterator")
 
 
 def binder_form(head, body, specs):
@@ -261,18 +311,25 @@ def binder_form(head, body, specs):
     out = conv(body)
     for k, spec in enumerate(reversed(specs)):
         name, dom = iterator(spec, f"rep{len(specs) - k}")
+        if dom.get("head") == "range" and len(dom["args"]) == 3:
+            dom = C("rangeList", *dom["args"])      # with a step: iterate over the list
         out = C(head, C("binder", S(name), dom), out)
     return out
 
 
 def lhs_function(lhs):
-    """The script form of a definition's left side: f[x_, y_] -> f(x, y); literals stay."""
+    """The script form of a definition's left side: f[x_, y_] -> f(x, y); literals stay;
+    f[x_] /; test -> cond(f(x), test) (a guarded definition)."""
+    if lhs.get("head") == "Condition":
+        return C("cond", lhs_function(lhs["args"][0]), conv(lhs["args"][1]))
     if lhs.get("atom") == "sym":
         return S(ident(lhs["value"]))
     if lhs.get("head") == "Subscript":
-        return S(subscript_name(lhs))
+        base = lhs["args"][0]
+        return C(ident(base["value"]), *[pattern_arg(a) for a in lhs["args"][1:]])
     if lhs.get("head") == "Apply" and lhs["args"][0].get("head") == "Subscript":
-        return C(subscript_name(lhs["args"][0]), *[pattern_arg(a) for a in lhs["args"][1:]])
+        inner = lhs_function(lhs["args"][0])
+        return C(inner["head"], *inner["args"], *[pattern_arg(a) for a in lhs["args"][1:]])
     if lhs.get("head") == "Apply" and "head" in lhs["args"][0] and lhs["args"][0]["head"] not in ("Apply", "Derivative"):
         inner = lhs_function(lhs["args"][0])
         return C(inner["head"], *inner["args"], *[pattern_arg(a) for a in lhs["args"][1:]])
@@ -283,17 +340,27 @@ def lhs_function(lhs):
     raise Untranslatable("this left side of an assignment")
 
 
+_anon = [0]
+
+
 def pattern_arg(a):
+    """A definition's parameter: x_ -> x, an unnamed _ -> a fresh name, {r_, s_} -> list(r, s)
+    (a list pattern), a literal -> its value."""
     if a.get("head") == "Pattern":
+        if a["args"][1].get("head") in ("BlankSequence", "BlankNullSequence"):
+            raise Untranslatable("a sequence parameter x__")
         return S(ident(a["args"][0]["value"]))
     if a.get("head") == "Optional":
         raise Untranslatable("optional arguments x_ : default")
-    if a.get("head") == "Condition":
+    if a.get("head") in ("Condition", "PatternTest"):
         return pattern_arg(a["args"][0])
-    if a.get("head") in ("Blank", "BlankSequence", "BlankNullSequence"):
-        raise Untranslatable("an unnamed pattern _")
-    if a.get("head") == "PatternTest":
-        return pattern_arg(a["args"][0])
+    if a.get("head") == "Blank":
+        _anon[0] += 1
+        return S(f"any{_anon[0]}")
+    if a.get("head") in ("BlankSequence", "BlankNullSequence"):
+        raise Untranslatable("a sequence parameter __")
+    if a.get("head") == "List":
+        return C("list", *[pattern_arg(x) for x in a["args"]])
     return conv(a)
 
 
@@ -303,7 +370,7 @@ def assignment(args):
     if rhs.get("head") == "Set" and rhs["args"][0] == _strip_patterns(lhs):
         rhs = rhs["args"][1]
     target = lhs_function(lhs)
-    if "head" in target and not _has_pattern(lhs) and target["args"]:
+    if "head" in target and target["head"] != "cond" and not _has_pattern(lhs) and target["args"]:
         # f[a] = v with evaluated (non-pattern) arguments: a value for those arguments
         return C("setCase", target, conv(rhs))
     return C(":=", target, conv(rhs))
@@ -453,7 +520,7 @@ def silent(args):
 
 
 def subscript(args):
-    return S(subscript_name(C("Subscript", *args)))
+    return subscript_call(C("Subscript", *args))
 
 
 def complex_(args):
@@ -538,7 +605,21 @@ def convert_text(text: str, source: str = "") -> str:
     narration) as a script."""
     lines = [f"# Converted from {source} by wolfsymb.convert (Mathematica InputForm -> .ws)." if source else
              "# Converted by wolfsymb.convert (Mathematica InputForm -> .ws)."]
+    cells, pending = [], None
     for cell in re.split(r"\n\s*\n", text):
+        if pending is not None:
+            pending += "\n\n" + cell
+            if "*)" in cell:
+                cells.append(pending)
+                pending = None
+            continue
+        if cell.lstrip().startswith("(*") and cell.count("(*") > cell.count("*)"):
+            pending = cell
+            continue
+        cells.append(cell)
+    if pending is not None:
+        cells.append(pending)
+    for cell in cells:
         cell = cell.strip()
         if not cell or cell == "Null":
             continue
