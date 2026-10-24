@@ -15,13 +15,7 @@ namespace {
 
 using namespace detail;
 
-struct ZBox {
-    fmpz_t v;
-    ZBox() { fmpz_init(v); }
-    ZBox(const ZBox& o) { fmpz_init_set(v, o.v); }
-    ZBox& operator=(const ZBox& o) { fmpz_set(v, o.v); return *this; }
-    ~ZBox() { fmpz_clear(v); }
-};
+
 
 struct NPoly {  // nmod_poly with RAII
     nmod_poly_t p;
@@ -87,6 +81,7 @@ struct ModRUR {
     std::vector<uint32_t> m;               // squarefree part of mu, low to high, monic
     std::vector<uint32_t> mu;              // minimal polynomial of t (multiplicities), degree D
     std::vector<std::vector<uint32_t>> g;  // per variable, modulo m
+    double t_nf = 0, t_iter = 0, t_post = 0;  // seconds: normal forms, Krylov iteration, BM and numerators
 };
 
 // The RUR modulo p with t = x_{n-1}, from the reduced basis over Q.
@@ -141,7 +136,9 @@ ModRUR rur_mod(const std::vector<QPoly>& basis, int n, uint32_t p, const std::ve
     std::vector<int> xs_nf(n, -1);
     for (int i = 0; i < n; ++i)
         if (!sidx.count(xs[i])) { xs_nf[i] = (int)todo.size(); todo.push_back(xs[i]); }
+    double t0 = now();
     auto nfs = f.normal_forms(todo);
+    R.t_nf = now() - t0;
     // Border columns of M_t as dense vectors (contiguous, vectorizable dot products) unless
     // that would be too large, then as (row, value) pairs.
     const size_t B = border.size();
@@ -184,6 +181,7 @@ ModRUR rur_mod(const std::vector<QPoly>& basis, int n, uint32_t p, const std::ve
         return (uint32_t)((total + acc % p) % p);
     };
     const size_t L2 = 2 * D;
+    double t1 = now();
     std::vector<ulong> a(L2);
     std::vector<std::vector<ulong>> b(n, std::vector<ulong>(L2));
     for (size_t k = 0; k < L2; ++k) {
@@ -198,6 +196,8 @@ ModRUR rur_mod(const std::vector<QPoly>& basis, int n, uint32_t p, const std::ve
             w[border_col[bi]] = dense_cols ? dot_dense(dmat.data() + bi * D) : dot_sparse(sparse[bi]);
         u.swap(w);
     }
+    R.t_iter = now() - t1;
+    double t2 = now();
     // Minimal polynomial by Berlekamp-Massey (FLINT's V is the minimal polynomial up to a
     // scalar; its degree is the linear complexity).
     nmod_berlekamp_massey_t BM;
@@ -255,45 +255,9 @@ ModRUR rur_mod(const std::vector<QPoly>& basis, int n, uint32_t p, const std::ve
         for (slong j = 0; j <= nmod_poly_degree(gi.p); ++j) R.g[i][j] = (uint32_t)nmod_poly_get_coeff_ui(gi.p, j);
     }
     R.ok = true;
+    R.t_post = now() - t2;
     return R;
 }
-
-// CRT accumulation and rational reconstruction of a list of coefficient vectors.
-class VecLift {
-public:
-    void add(const std::vector<std::vector<uint32_t>>& v, uint32_t p) {
-        if (vals_.empty()) {
-            vals_.resize(v.size());
-            for (size_t k = 0; k < v.size(); ++k) vals_[k].resize(v[k].size());
-        }
-        for (size_t k = 0; k < v.size(); ++k)
-            for (size_t j = 0; j < v[k].size(); ++j) {
-                if (primes_ == 0) fmpz_set_ui(vals_[k][j].v, v[k][j]);
-                else fmpz_CRT_ui(vals_[k][j].v, vals_[k][j].v, M_.v, v[k][j], p, 0);
-            }
-        if (primes_ == 0) fmpz_set_ui(M_.v, p);
-        else fmpz_mul_ui(M_.v, M_.v, p);
-        ++primes_;
-    }
-    bool reconstruct(std::vector<std::vector<Num>>& out) const {
-        out.assign(vals_.size(), {});
-        fmpq_t q;
-        fmpq_init(q);
-        bool ok = true;
-        for (size_t k = 0; k < vals_.size() && ok; ++k)
-            for (size_t j = 0; j < vals_[k].size(); ++j) {
-                if (!fmpq_reconstruct_fmpz(q, vals_[k][j].v, M_.v)) { ok = false; break; }
-                out[k].push_back(Num::take_real(q));
-            }
-        fmpq_clear(q);
-        return ok;
-    }
-
-private:
-    std::vector<std::vector<ZBox>> vals_;
-    ZBox M_;
-    long primes_ = 0;
-};
 
 bool reproduces(const std::vector<std::vector<Num>>& q, const std::vector<std::vector<uint32_t>>& v, uint32_t p) {
     for (size_t k = 0; k < q.size(); ++k)
@@ -337,35 +301,68 @@ RURStatus rur_last_variable(const std::vector<QPoly>& basis, int n, RUR& out, lo
         do next -= 2; while (!n_is_prime(next));
         return (uint32_t)pp;
     };
-    VecLift lift;
-    std::vector<std::vector<Num>> cand;
-    bool have = false;
-    long good = 0;
+    // Images {m, mu, g_1..g_n} lifted in geometric batches (batched CRT, denominator reuse),
+    // fully reconstructed when the witness coefficients are stable, and accepted when a
+    // further prime reproduces the reconstruction.
+    Lift lift;
     size_t degree = 0;
+    long good = 0, used = 0;
+    bool witnesses_ok = false;
     CancelToken token = cancel_token();
-    for (int round = 0; round < 100000; ++round) {
-        check_deadline();
-        int batch = round == 0 ? 1 : threads;
-        std::vector<uint32_t> ps(batch);
+    auto batch_run = [&](int batch, std::vector<uint32_t>& ps, std::vector<ModRUR>& res) {
+        ps.resize(batch);
         for (auto& pp : ps) pp = take_prime();
-        std::vector<ModRUR> res(batch);
-        std::vector<std::exception_ptr> err(batch);
-        auto work = [&](int k) {
+        res.assign(batch, ModRUR{});
+        std::vector<std::exception_ptr> err(threads);
+        std::atomic<int> next_k{0};
+        auto worker = [&](int w) {
             try {
                 WorkerScope scope(token);
-                res[k] = rur_mod(basis, n, ps[k], S, 0x5eed + (uint64_t)k);
+                for (int k; (k = next_k.fetch_add(1)) < batch;) res[k] = rur_mod(basis, n, ps[k], S, 0x5eed + (uint64_t)k);
             } catch (...) {
-                err[k] = std::current_exception();
+                err[w] = std::current_exception();
             }
         };
-        if (batch == 1) work(0);
+        int nt = std::min(threads, batch);
+        if (nt <= 1) worker(0);
         else {
             std::vector<std::thread> pool;
-            for (int k = 0; k < batch; ++k) pool.emplace_back(work, k);
+            for (int t = 0; t < nt; ++t) pool.emplace_back(worker, t);
             for (auto& th : pool) th.join();
         }
         for (auto& e : err)
             if (e) std::rethrow_exception(e);
+        used += batch;
+    };
+    for (int round = 0; round < 100000; ++round) {
+        check_deadline();
+        if (witnesses_ok) {
+            std::vector<std::vector<Num>> cand;
+            if (lift.reconstruct(cand, threads)) {
+                std::vector<uint32_t> ps;
+                std::vector<ModRUR> res;
+                batch_run(1, ps, res);
+                ModRUR& r = res[0];
+                if (r.ok && r.separating && r.m.size() == degree) {
+                    std::vector<std::vector<uint32_t>> v{r.m, r.mu};
+                    for (auto& gi : r.g) v.push_back(gi);
+                    if (reproduces(cand, v, ps[0])) {
+                        out.m = cand[0];
+                        out.mu = cand[1];
+                        out.g.assign(cand.begin() + 2, cand.end());
+                        out.weights.assign(n, Num(0));
+                        out.weights[n - 1] = Num(1);
+                        return RURStatus::Ok;
+                    }
+                }
+            }
+        }
+        int batch = round == 0 ? 1 : (int)std::max<long>(threads, ((long)(0.15 * (double)used) + threads - 1) / threads * threads);
+        std::vector<uint32_t> ps;
+        std::vector<ModRUR> res;
+        batch_run(batch, ps, res);
+        std::vector<Aligned> imgs;
+        std::vector<uint32_t> ips;
         for (int k = 0; k < batch; ++k) {
             ModRUR& r = res[k];
             if (!r.ok) continue;
@@ -379,24 +376,22 @@ RURStatus rur_last_variable(const std::vector<QPoly>& basis, int n, RUR& out, lo
             if (r.m.size() < degree) continue;
             if (r.m.size() > degree) {
                 degree = r.m.size();
-                lift = VecLift();
-                have = false;
+                lift = Lift();
                 good = 0;
+                imgs.clear();
+                ips.clear();
             }
-            std::vector<std::vector<uint32_t>> v{r.m, r.mu};
+            Aligned v{r.m, r.mu};
             for (auto& gi : r.g) v.push_back(gi);
-            if (have && reproduces(cand, v, ps[k])) {
-                out.m = cand[0];
-                out.mu = cand[1];
-                out.g.assign(cand.begin() + 2, cand.end());
-                out.weights.assign(n, Num(0));
-                out.weights[n - 1] = Num(1);
-                return RURStatus::Ok;
-            }
-            lift.add(v, ps[k]);
+            imgs.push_back(std::move(v));
+            ips.push_back(ps[k]);
             ++good;
         }
-        if (good) have = lift.reconstruct(cand);
+        if (imgs.empty()) continue;
+        std::vector<const Aligned*> ptrs;
+        for (auto& v : imgs) ptrs.push_back(&v);
+        lift.add_batch(ptrs, ips, threads);
+        witnesses_ok = lift.witnesses_stable();
     }
     throw UnsupportedDomainError("solve: no stable reconstruction of the univariate representation");
 }

@@ -168,12 +168,15 @@ int sign_at(const fmpz_poly_t f, const arf_t x, slong prec) {
     return sg;
 }
 
-// A ball of radius below 2^-bits around the isolated root (bisection with sign tests).
+// A ball of radius below 2^-bits around the isolated root: bisection with sign tests until
+// interval Newton provably converges on the interval (FLINT's convergence factor C with
+// C * width < 1/2), then Newton refinement (doubling the precision at each step).
 void refine(arb_t out, const fmpz_poly_t f, const Isolated& r, slong bits, slong prec) {
-    arf_t a, b, mid;
+    arf_t a, b, mid, w;
     arf_init(a);
     arf_init(b);
     arf_init(mid);
+    arf_init(w);
     arf_set_fmpz(a, r.num);
     arf_mul_2exp_si(a, a, -r.k);
     if (r.exact) {
@@ -185,25 +188,73 @@ void refine(arb_t out, const fmpz_poly_t f, const Isolated& r, slong bits, slong
         arf_set_fmpz(b, n1);
         arf_mul_2exp_si(b, b, -r.k);
         fmpz_clear(n1);
-        int sa = sign_at(f, a, prec);
-        arf_t w;
-        arf_init(w);
-        while (true) {
+        int sa = sign_at(f, a, 64);
+        arb_poly_t fp;
+        arb_poly_init(fp);
+        arb_poly_set_fmpz_poly(fp, f, prec);
+        arb_t I, start;
+        arb_init(I);
+        arb_init(start);
+        arf_t C;
+        arf_init(C);
+        bool done = false;
+        for (int iter = 0; !done; ++iter) {
             arf_sub(w, b, a, ARF_PREC_EXACT, ARF_RND_DOWN);
             if (arf_cmpabs_2exp_si(w, -bits) <= 0) break;
+            // Try Newton every few halvings once the interval is small.
+            if (iter % 4 == 0 && arf_cmpabs_2exp_si(w, -8) <= 0) {
+                arb_set_interval_arf(I, a, b, prec);
+                _arb_poly_newton_convergence_factor(C, fp->coeffs, fp->length, I, 64);
+                arf_mul(C, C, w, 64, ARF_RND_UP);
+                if (arf_is_finite(C) && arf_cmpabs_2exp_si(C, -1) < 0) {
+                    arf_add(mid, a, b, ARF_PREC_EXACT, ARF_RND_DOWN);
+                    arf_mul_2exp_si(mid, mid, -1);
+                    arb_set_arf(start, mid);
+                    arf_get_mag(arb_radref(start), w);
+                    _arb_poly_newton_convergence_factor(C, fp->coeffs, fp->length, I, 64);
+                    // Newton steps (the radius roughly squares each time); FLINT's
+                    // newton_refine_root aborts on a bad start, so iterate by hand.
+                    bool ok = true;
+                    arb_set(out, start);
+                    for (int st = 0; st < 64 && ok && mag_cmp_2exp_si(arb_radref(out), -bits) > 0; ++st) {
+                        slong rbits = -mag_get_d_log2_approx(arb_radref(out));
+                        slong sp = std::min(prec, std::max<slong>(64, 2 * rbits + 64));
+                        ok = _arb_poly_newton_step(start, fp->coeffs, fp->length, out, I, C, sp) != 0;
+                        if (ok) {
+                            if (mag_cmp(arb_radref(start), arb_radref(out)) >= 0 && sp == prec) ok = false;  // no progress
+                            arb_set(out, start);
+                        }
+                    }
+                    if (ok && mag_cmp_2exp_si(arb_radref(out), -bits) <= 0) {
+                        arb_poly_clear(fp);
+                        arb_clear(I);
+                        arb_clear(start);
+                        arf_clear(C);
+                        arf_clear(a);
+                        arf_clear(b);
+                        arf_clear(mid);
+                        arf_clear(w);
+                        return;
+                    }
+                }
+            }
             arf_add(mid, a, b, ARF_PREC_EXACT, ARF_RND_DOWN);
             arf_mul_2exp_si(mid, mid, -1);
             int sm = sign_at(f, mid, prec);
-            if (sm == 0) { arf_set(a, mid); arf_set(b, mid); break; }
+            if (sm == 0) { arf_set(a, mid); arf_set(b, mid); done = true; break; }
             if (sm == sa) arf_set(a, mid);
             else arf_set(b, mid);
         }
-        arf_clear(w);
+        arb_poly_clear(fp);
+        arb_clear(I);
+        arb_clear(start);
+        arf_clear(C);
         arb_set_interval_arf(out, a, b, prec);
     }
     arf_clear(a);
     arf_clear(b);
     arf_clear(mid);
+    arf_clear(w);
 }
 
 }  // namespace
@@ -238,6 +289,11 @@ std::vector<std::vector<BallResult>> evaluate_at_roots(const std::vector<Expr>& 
             check_deadline();
             arb_fmpz_poly_complex_roots(roots, fz, 0, prec);
             acb_poly_set_fmpq_poly(dp, dq, prec);
+            std::vector<acb_poly_struct> nps(nums.size());  // converted once per precision
+            for (size_t k = 0; k < nums.size(); ++k) {
+                acb_poly_init(&nps[k]);
+                acb_poly_set_fmpq_poly(&nps[k], &nq[k], prec);
+            }
             bool ok = true;
             out.assign(deg, {});
             for (slong r = 0; r < deg && ok; ++r) {
@@ -245,8 +301,7 @@ std::vector<std::vector<BallResult>> evaluate_at_roots(const std::vector<Expr>& 
                 acb_poly_evaluate(dv, dp, roots + r, prec);
                 if (acb_contains_zero(dv)) { ok = false; break; }
                 for (size_t k = 0; k < nums.size(); ++k) {
-                    acb_poly_set_fmpq_poly(np, &nq[k], prec);
-                    acb_poly_evaluate(v, np, roots + r, prec);
+                    acb_poly_evaluate(v, &nps[k], roots + r, prec);
                     acb_div(v, v, dv, prec);
                     // Relative accuracy, or absolute when the value is (close to) zero.
                     bool small = mag_cmp_2exp_si(arb_radref(acb_realref(v)), -goal) <= 0 &&
@@ -255,6 +310,7 @@ std::vector<std::vector<BallResult>> evaluate_at_roots(const std::vector<Expr>& 
                     out[r].push_back(ball_result(v, digits));
                 }
             }
+            for (auto& q : nps) acb_poly_clear(&q);
             if (ok) break;
             if (prec > 1000000) throw UnsupportedDomainError("roots: precision limit reached");
         }
@@ -328,6 +384,11 @@ std::vector<std::vector<BallResult>> evaluate_at_real_roots(const std::vector<Ex
             return arf_cmp(arb_midref(&x), arb_midref(&y)) < 0;
         });
         arb_poly_set_fmpq_poly(dp, dq, prec);
+        std::vector<arb_poly_struct> nps(nums.size());  // converted once per precision
+        for (size_t k = 0; k < nums.size(); ++k) {
+            arb_poly_init(&nps[k]);
+            arb_poly_set_fmpq_poly(&nps[k], &nq[k], prec);
+        }
         bool ok = true;
         out.assign(balls.size(), {});
         for (size_t r = 0; r < balls.size() && ok; ++r) {
@@ -336,8 +397,7 @@ std::vector<std::vector<BallResult>> evaluate_at_real_roots(const std::vector<Ex
             arb_poly_evaluate(dv, dp, &balls[r], prec);
             if (arb_contains_zero(dv)) { ok = false; break; }
             for (size_t k = 0; k < nums.size(); ++k) {
-                arb_poly_set_fmpq_poly(np, &nq[k], prec);
-                arb_poly_evaluate(v, np, &balls[r], prec);
+                arb_poly_evaluate(v, &nps[k], &balls[r], prec);
                 arb_div(v, v, dv, prec);
                 bool small = mag_cmp_2exp_si(arb_radref(v), -goal) <= 0;
                 if (arb_rel_accuracy_bits(v) < goal && !small) { ok = false; break; }
@@ -346,6 +406,7 @@ std::vector<std::vector<BallResult>> evaluate_at_real_roots(const std::vector<Ex
             }
         }
         for (auto& b : balls) arb_clear(&b);
+        for (auto& q : nps) arb_poly_clear(&q);
         if (ok) break;
         if (bits > 1000000) throw UnsupportedDomainError("roots: precision limit reached");
     }

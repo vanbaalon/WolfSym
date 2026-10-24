@@ -11,15 +11,19 @@
 #include <cmath>
 #include <map>
 #include <random>
+#include <string>
 #include <thread>
 #include <unordered_set>
 #include <vector>
 
+#include <flint/fmpq.h>
+#include <flint/fmpz.h>
 #include <flint/ulong_extras.h>
 
 #include "core/deadline.hpp"
 #include "core/error.hpp"
 #include "groebner/f4.hpp"
+#include "num/num.hpp"
 
 namespace wolfsymb::gb::detail {
 
@@ -999,5 +1003,172 @@ private:
         return out;
     }
 };
+
+// ---------------------------------------------------------------- lifting over Q
+
+struct Z {
+    fmpz_t v;
+    Z() { fmpz_init(v); }
+    Z(const Z& o) { fmpz_init_set(v, o.v); }
+    Z& operator=(const Z& o) { fmpz_set(v, o.v); return *this; }
+    ~Z() { fmpz_clear(v); }
+};
+
+// Coefficient arrays aligned with a fixed structure (the same positions for every prime).
+using Aligned = std::vector<std::vector<uint32_t>>;
+
+// Chinese remaindering of aligned images, a batch of primes at a time: the batch residues
+// are combined modulo the batch product first (small numbers, precomputed idempotents),
+// then one big step per coefficient; parallel over elements.
+class Lift {
+public:
+    void add_batch(const std::vector<const Aligned*>& imgs, const std::vector<uint32_t>& ps, int threads) {
+        if (imgs.empty()) return;
+        if (vals_.empty()) {
+            vals_.resize(imgs[0]->size());
+            for (size_t k = 0; k < vals_.size(); ++k) vals_[k].resize((*imgs[0])[k].size());
+        }
+        const size_t b = ps.size();
+        // Batch product Pb, idempotents e_t (e_t = 1 mod p_t, 0 mod the others), and
+        // inv = M^-1 mod Pb (M: the modulus so far).
+        Z Pb;
+        fmpz_one(Pb.v);
+        for (uint32_t p : ps) fmpz_mul_ui(Pb.v, Pb.v, p);
+        std::vector<Z> e(b);
+        Z q, t;
+        for (size_t i = 0; i < b; ++i) {
+            fmpz_divexact_ui(q.v, Pb.v, ps[i]);
+            ulong r = fmpz_fdiv_ui(q.v, ps[i]);
+            fmpz_mul_ui(e[i].v, q.v, n_invmod(r, ps[i]));
+        }
+        Z inv;
+        bool first = fmpz_is_zero(M_.v);
+        if (!first) {
+            fmpz_mod(t.v, M_.v, Pb.v);
+            fmpz_invmod(inv.v, t.v, Pb.v);
+        }
+        const size_t nk = vals_.size();
+        std::atomic<size_t> next{0};
+        auto work = [&]() {
+            Z r, d;
+            for (size_t k; (k = next.fetch_add(1)) < nk;) {
+                for (size_t j = 0; j < vals_[k].size(); ++j) {
+                    fmpz_zero(r.v);
+                    for (size_t i = 0; i < b; ++i) fmpz_addmul_ui(r.v, e[i].v, (*imgs[i])[k][j]);
+                    fmpz_mod(r.v, r.v, Pb.v);
+                    if (first) {
+                        fmpz_swap(vals_[k][j].v, r.v);
+                        continue;
+                    }
+                    // v += M ((r - v) inv mod Pb)
+                    fmpz_mod(d.v, vals_[k][j].v, Pb.v);
+                    fmpz_sub(d.v, r.v, d.v);
+                    fmpz_mul(d.v, d.v, inv.v);
+                    fmpz_mod(d.v, d.v, Pb.v);
+                    fmpz_addmul(vals_[k][j].v, M_.v, d.v);
+                }
+            }
+        };
+        run_parallel(work, threads, nk);
+        if (first) fmpz_set(M_.v, Pb.v);
+        else fmpz_mul(M_.v, M_.v, Pb.v);
+        primes_ += (long)b;
+    }
+
+    // Coefficient reconstruction. Per element, Delta is the lcm of the denominators found so
+    // far; Delta c is tried as an integer first (accepted when it is 64 bits below the
+    // modulus: a random residue lands there with probability 2^-64), which needs about half
+    // the primes of rational reconstruction once the denominators are known.
+    bool reconstruct(std::vector<std::vector<Num>>& out, int threads) const {
+        out.assign(vals_.size(), {});
+        std::atomic<bool> ok{true};
+        std::atomic<size_t> next{0};
+        auto work = [&]() {
+            fmpq_t q;
+            fmpz_t delta, x;
+            fmpq_init(q);
+            fmpz_init(delta);
+            fmpz_init(x);
+            for (size_t k; ok && (k = next.fetch_add(1)) < vals_.size();) {
+                fmpz_one(delta);
+                out[k].reserve(vals_[k].size());
+                for (size_t j = 0; j < vals_[k].size(); ++j) {
+                    if (fmpz_is_zero(vals_[k][j].v)) { out[k].push_back(Num(0)); continue; }
+                    if (!coefficient(q, vals_[k][j].v, delta, x)) { ok = false; break; }
+                    out[k].push_back(Num::take_real(q));
+                }
+            }
+            fmpq_clear(q);
+            fmpz_clear(delta);
+            fmpz_clear(x);
+        };
+        run_parallel(work, threads, vals_.size());
+        return ok;
+    }
+
+    // A few witness coefficients (the last terms of the last elements and of the first): the
+    // full reconstruction is attempted only when they reconstruct and agree with the previous
+    // attempt.
+    bool witnesses_stable() {
+        std::vector<std::string> now;
+        fmpq_t q;
+        fmpz_t delta, x;
+        fmpq_init(q);
+        fmpz_init(delta);
+        fmpz_init(x);
+        bool ok = true;
+        std::vector<size_t> ks;
+        for (size_t k = vals_.size(); k-- > 0 && ks.size() < 3;) ks.push_back(k);
+        if (!vals_.empty()) ks.push_back(0);
+        for (size_t k : ks) {
+            if (vals_[k].empty()) continue;
+            fmpz_one(delta);
+            if (!coefficient(q, vals_[k].back().v, delta, x)) { ok = false; break; }
+            char* str = fmpq_get_str(nullptr, 10, q);
+            now.push_back(str);
+            flint_free(str);
+        }
+        fmpq_clear(q);
+        fmpz_clear(delta);
+        fmpz_clear(x);
+        bool stable = ok && now == witnesses_;
+        witnesses_ = ok ? now : std::vector<std::string>{};
+        return stable;
+    }
+
+    long primes() const { return primes_; }
+
+private:
+    template <class F>
+    static void run_parallel(F& work, int threads, size_t items) {
+        int nt = (int)std::min<size_t>((size_t)std::max(1, threads), std::max<size_t>(1, items / 4));
+        if (nt <= 1) { work(); return; }
+        CancelToken token = cancel_token();
+        std::vector<std::thread> pool;
+        for (int i = 0; i < nt; ++i)
+            pool.emplace_back([&]() {
+                WorkerScope scope(token);
+                work();
+            });
+        for (auto& th : pool) th.join();
+    }
+    bool coefficient(fmpq_t q, const fmpz_t a, fmpz_t delta, fmpz_t x) const {
+        fmpz_mul(x, delta, a);
+        fmpz_smod(x, x, M_.v);
+        if ((slong)fmpz_bits(x) + 64 < (slong)fmpz_bits(M_.v)) {
+            fmpq_set_fmpz_frac(q, x, delta);
+            return true;
+        }
+        if (!fmpq_reconstruct_fmpz(q, a, M_.v)) return false;
+        fmpz_lcm(delta, delta, fmpq_denref(q));
+        return true;
+    }
+
+    std::vector<std::vector<Z>> vals_;
+    Z M_;
+    long primes_ = 0;
+    std::vector<std::string> witnesses_;
+};
+
 
 }  // namespace wolfsymb::gb::detail
