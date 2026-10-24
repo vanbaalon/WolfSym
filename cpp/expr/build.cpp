@@ -7,7 +7,7 @@
 #include <flint/fmpz_factor.h>
 
 #include "expr/expr.hpp"
-#include "polylog/rules.hpp"
+#include "expr/traits.hpp"
 
 namespace wolfsymb {
 
@@ -491,35 +491,11 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
                          std::to_string(args.size()));
     for (auto& a : args)
         if (a.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use wolfsymb.import_");
-    if (head->arity < 0 && head->name != "ncmul") {
-        // eta(u, s1, ..., sk) and mzv(s1, ..., sk): eta(u) = 1, mzv(s) = zeta(s),
-        // eta(I, s...) = I^(-|s|) zeta(s...) (ETA-1 §1; indices are positive integers).
+    if (head->arity < 0 && head->special != Special::NCMul) {
+        // eta, mzv, hpl, mpl: the L0 rules of their modules (expr/traits.hpp).
         if (args.empty()) throw ArityError("'" + head->name + "' needs at least one argument");
-        if (head->name == "hpl" || head->name == "mpl") {  // polylogarithms: polylog/rules.cpp
-            Expr v = polylog_l0(ctx, head, args);
-            return v ? v : raw_call(ctx, head, args);
-        }
-        bool indices = true;
-        long weight = 0, twist = 1;
-        for (size_t i = head->name == "eta" ? 1 : 0; i < args.size(); ++i) {
-            const Expr& s = args[i];
-            if (!is_integer_number(s) || !num_of(s).fits_si() || num_of(s).get_si() == 0) { indices = false; break; }
-            long v = num_of(s).get_si();  // negative: twist -1 (alternating) in that slot
-            weight += v < 0 ? -v : v;
-            if (v < 0) twist = -twist;
-        }
-        if (head->name == "eta") {
-            if (args.size() == 1) return ctx->one();
-            // (Words starting with 1 diverge; their regularised values are not zeta values.)
-            if (indices && !is_one(args[1]) && is_number(args[0]) && num_of(args[0]) == Num::imaginary_unit()) {
-                std::vector<Expr> w(args.begin() + 1, args.end());
-                bool riemann = w.size() == 1 && num_of(w[0]).is_positive_real();
-                Expr z = riemann ? call(ctx->builtin(Builtin::Zeta), w, ctx) : call(ctx->function("mzv", -1), w, ctx);
-                return mul(integer(ctx, twist), mul(pow_si(imaginary_unit(ctx), -weight), z));
-            }
-        } else if (args.size() == 1 && !(is_number(args[0]) && num_of(args[0]).is_negative_real())) {
-            return call(ctx->builtin(Builtin::Zeta), args, ctx);  // (zeta(-s) with one index is alternating: kept)
-        }
+        if (const HeadTraits* t = head_traits(head->special); t && t->l0)
+            if (Expr v = t->l0(ctx, head, args)) return v;
         return raw_call(ctx, head, args);
     }
     if (head->arity < 0) {

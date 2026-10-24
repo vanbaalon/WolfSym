@@ -428,7 +428,7 @@ namespace {
 bool contains_eta(const Expr& e, ExprMap<bool>& memo) {
     auto it = memo.find(e);
     if (it != memo.end()) return it->second;
-    bool r = e.kind() == Kind::Call && as<CallNode>(e).head->name == "eta" && !as<CallNode>(e).head->is_derivative();
+    bool r = e.kind() == Kind::Call && as<CallNode>(e).head->special == Special::Eta && !as<CallNode>(e).head->is_derivative();
     if (!r)
         for (const Expr& k : children(e))
             if (contains_eta(k, memo)) { r = true; break; }

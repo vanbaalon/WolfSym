@@ -6,7 +6,7 @@
 #include <thread>
 
 #include "core/threads.hpp"
-#include "polylog/rules.hpp"
+#include "expr/traits.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -114,18 +114,8 @@ namespace {
 // d eta_w(u)/du = -sum_j s_j eta_{w + e_j}(u) (ETA-1 §1); the indices are constants.
 // hpl and mpl: polylog/rules.cpp.
 Expr variadic_partial(const CallNode& c, size_t k, Context* ctx) {
-    if (c.head->name == "hpl" || c.head->name == "mpl") return polylog_partial(c, k, ctx);
-    if (c.head->name != "eta" || k != 0)
-        throw UnsupportedDomainError("diff: the indices of '" + std::string(c.head->name == "mzv" ? "zeta" : c.head->name) +
-                                     "' are integer constants");
-    std::vector<Expr> parts;
-    for (size_t j = 1; j < c.args.size(); ++j) {
-        std::vector<Expr> a = c.args;
-        bool twisted = is_number(a[j]) && num_of(a[j]).is_negative_real();  // index |s|, twist kept
-        a[j] = twisted ? sub(a[j], ctx->one()) : add(a[j], ctx->one());
-        parts.push_back(mul(twisted ? c.args[j] : neg(c.args[j]), call(c.head, a, ctx)));
-    }
-    return add(ctx, parts);
+    if (const HeadTraits* t = head_traits(c.head->special); t && t->partial) return t->partial(c, k, ctx);
+    throw UnsupportedDomainError("diff: '" + c.head->name + "' has no derivative rule");
 }
 
 Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
@@ -248,7 +238,7 @@ private:
             case Kind::Call: {
                 auto& c = as<CallNode>(n);
                 std::vector<Expr> parts;
-                if (c.head->arity < 0 && c.head->name == "ncmul") {
+                if (c.head->special == Special::NCMul) {
                     // Ordered (noncommutative) product rule: replace one factor at a time.
                     for (size_t k = 0; k < c.args.size(); ++k) {
                         if (!dep(c.args[k])) continue;
@@ -341,7 +331,7 @@ std::vector<Expr> gradient(const Expr& f, const std::vector<Expr>& vars) {
             }
             case Kind::Call: {
                 auto& c = as<CallNode>(n);
-                if (c.head->arity < 0 && c.head->name == "ncmul") {  // the forward rule keeps the order
+                if (c.head->special == Special::NCMul) {  // the forward rule keeps the order
                     for (size_t k = 0; k < c.args.size(); ++k)
                         if (dep[c.args[k]])
                             throw UnsupportedDomainError("gradient: noncommutative products need diff");

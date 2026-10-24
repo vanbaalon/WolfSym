@@ -95,6 +95,10 @@ enum class Builtin : uint8_t {
     Gamma, Zeta, PolyGamma, StieltjesGamma,
 };
 
+// The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their
+// rules (L0, derivatives) live in the domain modules and are found through expr/traits.hpp.
+enum class Special : uint8_t { None = 0, NCMul, Eta, MZV, HPL, MPL };
+
 // A declared function head. Heads are declarations: owned by their context,
 // never freed, and identified by (name, arity) or by (base head, orders) for
 // derivative heads Derivative[n1, ..., nk][f].
@@ -102,6 +106,7 @@ struct Head {
     std::string name;          // native name ("sin", "f"); for derivatives, the base name
     int arity = 1;
     Builtin builtin = Builtin::None;
+    Special special = Special::None;
     const Head* base = nullptr;  // non-null for derivative heads
     std::vector<int> orders;     // derivative orders per argument
     uint64_t hash = 0;
@@ -110,6 +115,7 @@ struct Head {
     bool is_derivative() const { return base != nullptr; }
 };
 
+Special special_from_name(const std::string& name);  // the reserved variadic heads
 const char* builtin_mathematica_name(Builtin b);
 const char* builtin_native_name(Builtin b);
 Builtin builtin_from_native(const std::string& name);

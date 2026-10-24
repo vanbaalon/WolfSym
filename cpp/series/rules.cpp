@@ -167,7 +167,7 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                 break;
         }
     }
-    if (h->name == "eta" && h->arity < 0 && !h->is_derivative()) {
+    if (h->special == Special::Eta && !h->is_derivative()) {
         // eta(a, s1, ..., sk) (ETA-1): asymptotic series at a -> oo, the shift
         // relation at the poles a -> -i n, Taylor coefficients elsewhere.
         EtaWord w = eta_indices(e, 1);
@@ -207,7 +207,7 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
         if (w[0] == 1 && !lattice) return divergent();
         return compose(a, [c, w, a0](long k) { return eta_taylor_coeff(c, w, a0, k); });
     }
-    if (h->name == "hpl" && h->arity < 0 && !h->is_derivative()) {
+    if (h->special == Special::HPL && !h->is_derivative()) {
         // Harmonic polylogarithm H(w; a) (a-notation letters -1, 0, 1).
         std::vector<int> w;
         if (!polylog_indices(cn.args, 1, w)) throw UnsupportedDomainError("series: hpl letters must be -1, 0, 1");

@@ -831,7 +831,7 @@ Expr zeta_reduce(const Expr& e, const std::string& even_basis) {
         if (c.head->builtin == Builtin::Zeta) {
             if (!is_integer_number(c.args[0]) || !num_of(c.args[0]).fits_si() || num_of(c.args[0]).get_si() < 2) continue;
             w = {(int)num_of(c.args[0]).get_si()};
-        } else if (c.head->arity < 0 && c.head->name == "mzv" && !c.head->is_derivative()) {
+        } else if (c.head->special == Special::MZV && !c.head->is_derivative()) {
             w = eta_indices(n, 0);
         } else {
             continue;

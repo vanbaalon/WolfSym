@@ -730,7 +730,7 @@ Terms NCAlgebra::from_expr(const Expr& e) const {
         }
         Word one;
         if (auto g = letter(base)) one.push_back(*g);
-        else if (base.kind() == Kind::Call && as<CallNode>(base).head->name == "ncmul") {
+        else if (base.kind() == Kind::Call && as<CallNode>(base).head->special == Special::NCMul) {
             for (const Expr& a : as<CallNode>(base).args) {
                 auto g = letter(a);
                 if (!g) throw UnsupportedDomainError("algebra: ncmul arguments must be generators");
@@ -745,7 +745,7 @@ Terms NCAlgebra::from_expr(const Expr& e) const {
     auto mentions_generator = [&](const Expr& x) {
         for (const Expr& n : postorder(x)) {
             if (letter(n)) return true;
-            if (n.kind() == Kind::Call && as<CallNode>(n).head->name == "ncmul") return true;
+            if (n.kind() == Kind::Call && as<CallNode>(n).head->special == Special::NCMul) return true;
         }
         return false;
     };

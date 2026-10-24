@@ -312,9 +312,16 @@ const Head* Context::builtin(Builtin b) {
     return r;
 }
 
-bool is_variadic_head_name(const std::string& name) {
-    return name == "ncmul" || name == "eta" || name == "mzv" || name == "hpl" || name == "mpl";
+Special special_from_name(const std::string& name) {
+    if (name == "ncmul") return Special::NCMul;
+    if (name == "eta") return Special::Eta;
+    if (name == "mzv") return Special::MZV;
+    if (name == "hpl") return Special::HPL;
+    if (name == "mpl") return Special::MPL;
+    return Special::None;
 }
+
+bool is_variadic_head_name(const std::string& name) { return special_from_name(name) != Special::None; }
 
 const Head* Context::function(const std::string& name, int arity) {
     Builtin b = builtin_from_native(name);
@@ -351,6 +358,7 @@ const Head* Context::function(const std::string& name, int arity) {
     auto h = std::make_unique<Head>();
     h->name = name;
     h->arity = arity;
+    h->special = special_from_name(name);
     h->key = key;
     h->hash = hash_bytes(key);
     const Head* r = h.get();

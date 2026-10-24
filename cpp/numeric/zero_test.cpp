@@ -22,7 +22,7 @@ bool special_node(const Expr& n) {
     if (c.head->builtin == Builtin::Log || c.head->builtin == Builtin::Zeta || c.head->builtin == Builtin::PolyGamma ||
         c.head->builtin == Builtin::StieltjesGamma)
         return is_number(c.args.back());
-    if (c.head->arity < 0 && (c.head->name == "mzv" || c.head->name == "hpl" || c.head->name == "mpl")) return true;
+    if (c.head->special == Special::MZV || c.head->special == Special::HPL || c.head->special == Special::MPL) return true;
     return false;
 }
 
@@ -95,7 +95,7 @@ Expr normalize_constants(const Expr& e) {
             else if (c.head->builtin == Builtin::Zeta && is_integer_number(c.args[0]) && num_of(c.args[0]).fits_si()) {
                 long s = num_of(c.args[0]).get_si();
                 if (s >= 2 && s % 2 == 0 && s <= 200) r = even_zeta(ctx, s);
-            } else if (c.head->arity < 0 && c.head->name == "mzv") {
+            } else if (c.head->special == Special::MZV) {
                 has_mzv = true;
             }
         }

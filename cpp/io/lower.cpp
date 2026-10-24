@@ -58,7 +58,7 @@ private:
         std::vector<F::Ref> args;
         for (auto& a : c.args) args.push_back(build(a));
         if (!c.head->is_derivative())  // multiple zeta values print as zeta(s1, s2, ...); depth 1 stays mzv(s)
-            return F::compound(c.head->name == "mzv" && args.size() >= 2 ? "zeta" : c.head->name, args);
+            return F::compound(c.head->special == Special::MZV && args.size() >= 2 ? "zeta" : c.head->name, args);
         // Derivative of a user function: diff sugar when the arguments are
         // distinct symbols, otherwise (fderiv f (seq orders...) args...).
         bool distinct_symbols = true;
@@ -591,9 +591,9 @@ std::string full_form(const Expr& e) {
                 for (int k : c.head->orders) o.push_back(std::to_string(k));
                 return "Derivative[" + join(o) + "][" + c.head->name + "][" + join(args) + "]";
             }
-            if ((c.head->name == "hpl" || c.head->name == "mpl") && c.head->arity < 0) {
+            if (c.head->special == Special::HPL || c.head->special == Special::MPL) {
                 std::vector<std::string> word(args.begin() + 1, args.end());
-                return std::string(c.head->name == "hpl" ? "HPL" : "G") + "[List[" + join(word) + "], " + args[0] + "]";
+                return std::string(c.head->special == Special::HPL ? "HPL" : "G") + "[List[" + join(word) + "], " + args[0] + "]";
             }
             const char* name = mma_builtin(c.head->name);
             return std::string(name ? name : c.head->name.c_str()) + "[" + join(args) + "]";

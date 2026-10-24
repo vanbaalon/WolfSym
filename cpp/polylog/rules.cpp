@@ -1,4 +1,5 @@
 #include "polylog/rules.hpp"
+#include "expr/traits.hpp"
 
 #include <cstdlib>
 
@@ -126,14 +127,14 @@ Expr mpl_l0(Context* ctx, const Head* head, const std::vector<Expr>& args) {
 }  // namespace
 
 Expr polylog_l0(Context* ctx, const Head* head, const std::vector<Expr>& args) {
-    if (head->name == "hpl") return hpl_l0(ctx, head, args);
-    if (head->name == "mpl") return mpl_l0(ctx, head, args);
+    if (head->special == Special::HPL) return hpl_l0(ctx, head, args);
+    if (head->special == Special::MPL) return mpl_l0(ctx, head, args);
     return Expr();
 }
 
 Expr polylog_partial(const CallNode& c, size_t k, Context* ctx) {
     const auto& args = c.args;
-    if (c.head->name == "hpl") {
+    if (c.head->special == Special::HPL) {
         std::vector<int> a;
         if (k != 0 || !polylog_indices(args, 1, a))
             throw UnsupportedDomainError("diff: the indices of 'hpl' are integer constants");
@@ -176,6 +177,14 @@ Expr polylog_partial(const CallNode& c, size_t k, Context* ctx) {
         if (d) put(k - 1, neg(d));
     }
     return add(ctx, parts);
+}
+
+void register_polylog_head_traits() {
+    HeadTraits t;
+    t.l0 = polylog_l0;
+    t.partial = polylog_partial;
+    register_head_traits(Special::HPL, t);
+    register_head_traits(Special::MPL, t);
 }
 
 }  // namespace wolfsymb
