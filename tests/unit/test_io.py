@@ -227,3 +227,5 @@ def test_printing_large_sums_does_not_recurse_per_term():
     s = str(e)
     assert s.count(" - ") + s.count(" + ") == 31625 and ws.parse(s) == e
     assert "\\left" not in ws.latex(x - y) and ws.latex(x - 2 * y) == "x - 2 y"
+    assert ws.to_mathematica((x + 1) ** 2 / (y - 2) - ws.I * x / 3) == "(x + 1)^2/(y - 2) - 1/3*I*x"
+    assert ws.to_mathematica(x - (y + 1) ** 2) == "x - (y + 1)^2"

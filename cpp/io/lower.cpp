@@ -490,7 +490,13 @@ std::string mma_input(const F::Ref& r) {
     if ((h == "+" || h == "*") && a.size() >= 2) {
         std::string sep = h == "+" ? " + " : "*";
         std::string s;
-        for (size_t i = 0; i < a.size(); ++i) s += (i ? sep : "") + mma_wrap(a[i], mma_prec(a[i]) < p);
+        for (size_t i = 0; i < a.size(); ++i) {
+            if (i && h == "+" && a[i]->is("neg") && a[i]->args.size() == 1) {  // a + neg(b): a - b
+                s += " - " + mma_wrap(a[i]->args[0], mma_prec(a[i]->args[0]) <= p);
+                continue;
+            }
+            s += (i ? sep : "") + mma_wrap(a[i], mma_prec(a[i]) < p);
+        }
         return s;
     }
     if ((h == "-" || h == "/") && a.size() == 2)

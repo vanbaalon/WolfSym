@@ -24,7 +24,7 @@ e = (x + 1)**2/(y - 2) + pi*sin(x) - I*x/3
 to_mathematica(e)
 ```
 ```text
-= Pi*Sin[x] + -(1/3*I*x) + (x + 1)^2/(y + -2)
+= Pi*Sin[x] - 1/3*I*x + (x + 1)^2/(y - 2)
 ```
 
 ```python

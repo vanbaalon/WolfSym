@@ -55,7 +55,7 @@ to_text(x/3 + 1, 'object')
 to_text(e, 'mathematica')
 ```
 ```text
-= (x + 1)^2/(y + -2) + -(1/3*I*x)
+= (x + 1)^2/(y - 2) - 1/3*I*x
 ```
 
 ```python
