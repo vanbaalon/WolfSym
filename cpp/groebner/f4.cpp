@@ -26,64 +26,6 @@ namespace {
 
 using namespace detail;
 
-uint32_t mod_rational(const fmpq* q, uint32_t p) {
-    ulong n = fmpz_fdiv_ui(fmpq_numref(q), p);
-    ulong d = fmpz_fdiv_ui(fmpq_denref(q), p);
-    if (d == 0) throw DivisionByZeroError("groebner: a coefficient's denominator is divisible by the prime");
-    return (uint32_t)n_mulmod2_preinv(n, n_invmod(d, p), p, n_preinvert_limb(p));
-}
-
-// The image of c in F_p, with i mapped to s (s^2 = -1 mod p; s = 0 for real c only).
-uint32_t mod_coeff(const Num& c, uint32_t p, uint32_t s = 0) {
-    uint32_t a = mod_rational(c.re(), p);
-    if (c.is_real()) return a;
-    if (!s) throw UnsupportedDomainError("groebner: non-real coefficient");
-    uint64_t b = mod_rational(c.im(), p);
-    return (uint32_t)((a + b * s) % p);
-}
-
-int default_threads() { return (int)std::min(8u, std::max(1u, std::thread::hardware_concurrency())); }
-
-std::vector<ModPoly> run_mod(const std::vector<QPoly>& input, int nvars, OrderSpec order, uint32_t p, F4Stats* stats,
-                             Trace* record = nullptr, const Trace* replay = nullptr, int threads = 1, uint32_t sqrt_m1 = 0,
-                             bool monte_carlo = false) {
-    F4 f(nvars, order, p, record);
-    f.set_threads(threads);
-    f.set_monte_carlo(monte_carlo);
-    for (const QPoly& q : input) {
-        std::vector<std::pair<Mon, uint32_t>> terms;
-        for (const Term& t : q) {
-            uint32_t c = mod_coeff(t.coeff, p, sqrt_m1);
-            if (c) terms.push_back({f.T.insert(t.exp.data()), c});
-        }
-        std::sort(terms.begin(), terms.end(), [&](auto& a, auto& b) { return f.T.cmp(a.first, b.first) > 0; });
-        Poly g;
-        for (auto& [m, c] : terms) {
-            if (!g.m.empty() && g.m.back() == m) {
-                g.c.back() = (uint32_t)(((uint64_t)g.c.back() + c) % p);
-                if (!g.c.back()) { g.m.pop_back(); g.c.pop_back(); }
-                continue;
-            }
-            g.m.push_back(m);
-            g.c.push_back(c);
-        }
-        if (!g.m.empty()) f.add(std::move(g));
-    }
-    f.run();
-    std::vector<Poly> R = f.reduced();
-    if (stats) *stats = f.st;
-    std::vector<ModPoly> out;
-    for (const Poly& g : R) {
-        ModPoly mp;
-        for (size_t k = 0; k < g.m.size(); ++k) {
-            const uint16_t* e = f.T.exp(g.m[k]);
-            mp.push_back({std::vector<uint32_t>(e, e + nvars), g.c[k]});
-        }
-        out.push_back(std::move(mp));
-    }
-    return out;
-}
-
 // ---------------------------------------------------------------- multi-modular driver
 
 

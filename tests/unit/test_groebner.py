@@ -134,3 +134,30 @@ def test_budget_stops_groebner_and_solve():
         with pytest.raises(ws.errors.TimeBudgetExceeded):
             f(ws.Budget(seconds=0.2))
         assert time.perf_counter() - t < 2.0
+
+
+def test_one_parameter_interpolation_matches_generic():
+    # One real parameter: F4 replays at many values of the parameter, rational interpolation.
+    import random
+    from tests.benchmarks.groebner_bench import katsura
+    a = ws.symbol("a")
+    xs, eqs = katsura(4)
+    gens = list(ws.symbols(" ".join(xs)))
+    env = dict(zip(xs, gens))
+    polys = [ws.parse(e, symbols=env) for e in eqs]
+    polys[-1] = polys[-1] + a * gens[1]
+    cases = [(gens, polys, "degrevlex")]
+    rng = random.Random(5)
+    x, y, z = ws.symbols("x y z")
+    for _ in range(6):
+        ps = [ws.add(*[ws.rational(rng.randint(-4, 4), rng.randint(1, 3)) * x**rng.randint(0, 2) * y**rng.randint(0, 1)
+                        * z**rng.randint(0, 1) * a**rng.randint(0, 2) for _ in range(4)]) for _ in range(3)]
+        cases.append(([x, y, z], ps, rng.choice(["degrevlex", "lex"])))
+    for g, ps, order in cases:
+        A = ws.quotient_ring(g, ps, order=order).basis
+        _core.set_groebner_engine("buchberger")
+        try:
+            B = ws.quotient_ring(g, ps, order=order).basis
+        finally:
+            _core.set_groebner_engine("auto")
+        assert [str(p) for p in A] == [str(p) for p in B]

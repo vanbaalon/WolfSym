@@ -8,6 +8,9 @@
 
 #include "core/deadline.hpp"
 #include "groebner/f4.hpp"
+#include "groebner/param.hpp"
+
+#include <flint/fmpq_poly.h>
 #include "expr/ops.hpp"
 #include "poly/poly.hpp"
 #include "poly/rational.hpp"
@@ -312,15 +315,17 @@ GB make_gb(Work& w, const MP& p) {
 // F4 (multi-modular, coefficients in Q(i)). Without parameters the result is the reduced
 // basis. With parameters (engine "f4" only), F4 runs on the block order generators >>
 // parameters, whose basis is a (not yet reduced) basis over Q(i)(parameters).
-std::optional<std::vector<MP>> groebner_f4(Work& w, const std::vector<MP>& input) {
+std::optional<std::vector<MP>> groebner_f4(Work& w, const std::vector<MP>& input, bool& is_reduced) {
+    is_reduced = true;
     const Space& s = w.s();
     if (g_engine == "buchberger") return std::nullopt;
     const slong nv = s.nv(), iv = s.iv();
     const int ng = (int)w.ng(), nx = (int)nv - 1;  // generators, then parameters; I is the last variable
-    // The block-order basis can be far larger than the basis over Q(parameters) (random
-    // systems that the generic engine reduces in milliseconds time out), so parameters use
-    // F4 only when asked for (engine "f4").
-    if (nx > ng && g_engine != "f4") return std::nullopt;
+    // One real parameter: evaluation and interpolation (F4 replays at many values of the
+    // parameter). Otherwise the block-order basis can be far larger than the basis over
+    // Q(parameters), so other parameter cases use F4 only when asked for (engine "f4").
+    const bool one_param = nx == ng + 1 && g_engine == "auto";
+    if (nx > ng && g_engine != "f4" && !one_param) return std::nullopt;
     std::vector<gb::QPoly> in;
     std::vector<slong> e(nv);
     fmpq_t q, zero;
@@ -347,6 +352,65 @@ std::optional<std::vector<MP>> groebner_f4(Work& w, const std::vector<MP>& input
     fmpq_clear(zero);
     gb::Order o = w.order() == MonomialOrder::Lex ? gb::Order::Lex
                   : w.order() == MonomialOrder::DegLex ? gb::Order::DegLex : gb::Order::DegRevLex;
+    if (one_param) {
+        bool real = true;
+        for (auto& f : in)
+            for (auto& t : f) real = real && t.coeff.is_real();
+        if (!real) return std::nullopt;
+        std::optional<std::vector<gb::PPoly>> P;
+        try {
+            P = gb::groebner_one_parameter(in, ng, gb::OrderSpec(o));
+        } catch (const ExpansionBudgetExceeded&) {  // exponents beyond F4's 16 bits: generic engine
+            return std::nullopt;
+        }
+        if (!P) return std::nullopt;
+        // Each element times the lcm of its denominators: a polynomial in the generators and t.
+        std::vector<MP> B;
+        std::vector<ulong> eu(nv, 0);
+        for (const gb::PPoly& f : *P) {
+            fmpq_poly_t Lc, num, den, q;
+            fmpq_poly_init(Lc);
+            fmpq_poly_init(num);
+            fmpq_poly_init(den);
+            fmpq_poly_init(q);
+            fmpq_poly_one(Lc);
+            auto load = [](fmpq_poly_t out, const std::vector<Num>& c) {
+                fmpq_poly_zero(out);
+                for (size_t d = 0; d < c.size(); ++d) fmpq_poly_set_coeff_fmpq(out, (slong)d, c[d].re());
+            };
+            for (const gb::PTerm& t : f) {
+                load(den, t.coeff.den);
+                fmpq_poly_lcm(Lc, Lc, den);
+            }
+            MP m(s.ctx());
+            fmpq_t c;
+            fmpq_init(c);
+            for (const gb::PTerm& t : f) {
+                load(num, t.coeff.num);
+                load(den, t.coeff.den);
+                fmpq_poly_div(q, Lc, den);
+                fmpq_poly_mul(q, q, num);
+                for (int i = 0; i < ng; ++i) eu[i] = t.exp[i];
+                for (slong d = 0; d <= fmpq_poly_degree(q); ++d) {
+                    fmpq_poly_get_coeff_fmpq(c, q, d);
+                    if (fmpq_is_zero(c)) continue;
+                    eu[ng] = (ulong)d;
+                    fmpq_mpoly_push_term_fmpq_ui(m.get(), c, eu.data(), s.ctx());
+                }
+            }
+            eu[ng] = 0;
+            fmpq_clear(c);
+            fmpq_mpoly_sort_terms(m.get(), s.ctx());
+            fmpq_mpoly_combine_like_terms(m.get(), s.ctx());
+            B.push_back(std::move(m));
+            fmpq_poly_clear(Lc);
+            fmpq_poly_clear(num);
+            fmpq_poly_clear(den);
+            fmpq_poly_clear(q);
+        }
+        return B;  // already the reduced basis over Q(t)
+    }
+    is_reduced = nx == ng;
     std::vector<gb::QPoly> out = gb::groebner_q(in, nx, gb::OrderSpec(o, nx > ng ? ng : 0));
     std::vector<MP> B;
     std::vector<ulong> eu(nv, 0);
@@ -368,9 +432,10 @@ std::optional<std::vector<MP>> groebner_f4(Work& w, const std::vector<MP>& input
 }
 
 std::vector<GB> groebner(Work& w, std::vector<MP> input, bool trusted = false) {
+    bool f4_reduced = true;
     if (!trusted)
-        if (auto B = groebner_f4(w, input)) {
-            if ((size_t)w.s().nv() != w.ng() + 1) return groebner(w, std::move(*B), true);  // reduce over K
+        if (auto B = groebner_f4(w, input, f4_reduced)) {
+            if (!f4_reduced) return groebner(w, std::move(*B), true);  // reduce over K
             std::vector<GB> G;
             for (const MP& m : *B) G.push_back(make_gb(w, w.primitive(m)));
             std::sort(G.begin(), G.end(), [&](const GB& a, const GB& b) { return w.cmp(a.lm, b.lm) > 0; });

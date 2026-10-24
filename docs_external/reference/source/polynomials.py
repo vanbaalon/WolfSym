@@ -191,8 +191,12 @@ GROEBNER_CREDITS = """
   and zero reductions (C. Traverso, *Gröbner trace algorithms*, ISSAC 1988). The result is accepted when a
   further prime reproduces it (probabilistic, as Singular's `modStd` without its final test and msolve).
 - **Gaussian coefficients:** primes p ≡ 1 (mod 4) and both embeddings i → ±√−1.
-- Systems with parameters use the generic Buchberger engine over Q(i)(parameters) (`engine="f4"` runs F4 on the
-  block order generators ≫ parameters, which can be much larger).
+- **One parameter:** evaluation and interpolation — the trace is learned at a random value of the parameter and
+  replayed at many values and primes; univariate rational reconstruction per coefficient (FireFly/FiniteFlow style:
+  J. Klappert and F. Lange, *Reconstructing rational functions with FireFly*, Comput. Phys. Commun. 247 (2020);
+  T. Peraro, *FiniteFlow*, JHEP 07 (2019) 031), then CRT and rational reconstruction over Q and an independent check.
+  Several parameters use the generic Buchberger engine over Q(i)(parameters) (`engine="f4"` runs F4 on the block
+  order generators ≫ parameters, which can be much larger).
 - " + FLINT + " for the arithmetic modulo p, the primes and the rational reconstruction.
 """
 
@@ -778,8 +782,10 @@ ENTRIES = [
           details=["Mathematica: `GroebnerBasis[polys, gens, MonomialOrder -> DegreeReverseLexicographic]`.",
                    "Coefficients in Q(i) use F4: multi-modular over Q, with the trace of the first prime replayed for the others. Every "
                    "element has leading coefficient 1.",
-                   "Other symbols are parameters: the basis is then computed over Q(i)(parameters) by the generic engine, and every "
-                   "element is primitive over Q[parameters].",
+                   "Other symbols are parameters and the basis is computed over Q(i)(parameters); every element is then primitive "
+                   "over Q[parameters]. One real parameter uses evaluation and interpolation (F4 replays at many values of the "
+                   "parameter, rational reconstruction in it; katsura-5 with a parameter: 0.27 s against 22 s for Buchberger); "
+                   "several parameters use the generic Buchberger engine.",
                    "The result over Q is accepted when a further prime reproduces the reconstruction (probabilistic, as msolve and "
                    "Singular's `modStd`).",
                    "`quotient_ring` uses the same engine; its `basis` is this basis."],
