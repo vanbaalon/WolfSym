@@ -2132,13 +2132,28 @@ def _re_im_parts(x):
     """(re, im) when every term splits into a Gaussian number times a real factor, else None."""
     e = api.expand(_num(x))
     if "exp(" in str(e) and "I" in str(e):
-        e = api.expand(calculus._real_form(e))      # exp(a + I b) = exp(a) (cos b + I sin b)
+        e = api.expand(_complex_exp_split(e))      # exp(a + I b) = exp(a) (cos b + I sin b)
     terms = e.args if e.kind == "add" else [e]
     for t in terms:
         rest = [f for f in (t.args if t.kind == "mul" else [t]) if not f.is_number()]
         if not all(_real_safe(f) for f in rest):
             return None
     return calculus._re_im(e)
+
+
+def _complex_exp_split(e):
+    """exp(a + I b) with a, b real (by _real_safe) rewritten as exp(a) (cos b + I sin b); other
+    nodes unchanged."""
+    def visit(n, new):
+        n = calculus.rebuild_node(n, new)
+        if n.kind == "call" and n.name == "exp" and "I" in str(n.args[0]):
+            arg = api.expand(n.args[0])
+            terms = arg.args if arg.kind == "add" else [arg]
+            if all(_real_safe(f) for t in terms for f in (t.args if t.kind == "mul" else [t]) if not f.is_number()):
+                re_, im = calculus._re_im(arg)
+                return api.exp(re_) * (api.cos(im) + api.I * api.sin(im))
+        return n
+    return calculus._walk(e, visit, {})
 
 
 def _re_im_part(x, k):
