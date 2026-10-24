@@ -10,6 +10,7 @@
 
 namespace wolfsymb::neural {
 struct Controller;
+struct Scheduler;
 struct ControllerFeatureCache;
 struct Limits {
     double seconds = 1, growth_factor = 4;
@@ -107,6 +108,8 @@ public:
     void set_incumbent_sink(std::function<void(const NativeResult&)>);
     void install_controller(std::shared_ptr<Controller>);
     void clear_controller();
+    void install_scheduler(std::shared_ptr<Scheduler>,const std::string& mode="legacy");
+    void clear_scheduler();
     void clear();
     std::map<std::string, size_t> cache_info() const;
 private:
@@ -130,6 +133,8 @@ private:
     std::vector<NativeAction> pending_oracle_;
     std::function<void(const NativeResult&)> incumbent_sink_;
     std::shared_ptr<Controller> controller_;
+    std::shared_ptr<Scheduler> scheduler_;
+    std::string scheduler_mode_="legacy";
     std::shared_ptr<ControllerFeatureCache> controller_features_;
     size_t max_bytes_, bytes_=0, traversals_=0, digest_calls_=0, hits_=0;
     mutable std::recursive_mutex mutex_;

@@ -22,7 +22,7 @@ OUTPUT = LOCAL / 'round6-qualification-v1'
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seconds', type=float, default=3500)
-    parser.add_argument('--round', type=int, choices=(6,7), default=6)
+    parser.add_argument('--round', type=int, choices=(6,7,11), default=6)
     args = parser.parse_args()
     if not 0 < args.seconds <= 3600:
         raise ValueError('qualification job bound')
@@ -30,11 +30,15 @@ def main():
     round_name=f'round{args.round}'
     OUTPUT=LOCAL/(round_name+'-qualification-v1')
     started = time.monotonic()
-    config = preflight() if args.round==6 else load_json(MODULE/'configs/performance_round7.json')
+    config = preflight() if args.round==6 else load_json(MODULE/('configs/performance_'+round_name+'.json'))
     if args.round==7:
         from wolfsymb_neural import kernel
         if kernel.ws._core.neural.version()!=config['runtime']['native_version'] or kernel.provenance()['binary_sha256']!=config['runtime']['binary_sha256']:
             raise ValueError('round-seven native package differs')
+    if args.round==11:
+        from wolfsymb_neural import kernel
+        if kernel.ws._core.neural.version()!='0.3.3' or kernel.ws._core.neural.capabilities().get('scheduler')!='joint-witness-scheduler/1':
+            raise ValueError('round-eleven scheduler runtime differs')
     source = load_json(CACHE / (round_name+'-source.json'))
     for name, expected in source['module_cpp'].items():
         if sha(MODULE / 'cpp' / name) != expected or sha(Path(source['source']) / 'wolf_neural_module/cpp' / name) != expected:
@@ -43,6 +47,7 @@ def main():
                 'native_source': source, 'script_sha256': sha(__file__),
                 'python_sources': {str(p.relative_to(MODULE)): sha(p) for p in (MODULE / 'src').rglob('*.py')},
                 'test_sources': {str(p.relative_to(MODULE)): sha(p) for p in (MODULE / 'tests').glob('*.py')}}
+    if args.round==11:identity['kernel']=kernel.provenance()
     pin = OUTPUT / 'identity.json'
     if pin.exists() and load_json(pin) != identity:
         raise ValueError('qualification inputs changed; use a new round')

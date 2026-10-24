@@ -15,6 +15,18 @@ struct Controller {
     void validate() const;
     std::array<float,3> predict(const ControllerFeatures&) const; // benefit, log2 seconds, stop
 };
+// Optional sidecar: terminal ratio and remaining_steps/8 for horizon 1..8.
+// No old controller output is reinterpreted. All weights are checked F32.
+struct Scheduler {
+    std::vector<float> input, bias, op, inner, coeff;
+    Scheduler(std::vector<float> w,std::vector<float> b,std::vector<float> o,
+              std::vector<float> i,std::vector<float> c)
+      :input(std::move(w)),bias(std::move(b)),op(std::move(o)),inner(std::move(i)),coeff(std::move(c)){validate();}
+    void validate() const;
+    std::array<float,2> predict(const ControllerFeatures&,long horizon) const;
+};
+double scheduler_score(double source_ratio,long prefix_depth,const std::array<float,2>& prediction,
+                       long horizon,double log_seconds,double remaining_seconds);
 struct ControllerFeatureCache {
     struct Impl;
     std::shared_ptr<Impl> impl;

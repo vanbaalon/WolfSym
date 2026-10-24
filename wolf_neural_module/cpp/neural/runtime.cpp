@@ -45,9 +45,16 @@ void check_limits(const Snapshot& s, const Limits& b) {
 
 void Session::set_incumbent_sink(std::function<void(const NativeResult&)> sink) {std::lock_guard lock(mutex_);incumbent_sink_=std::move(sink);}
 void Session::install_controller(std::shared_ptr<Controller> controller) {
-    std::lock_guard lock(mutex_);if(!controller)throw std::invalid_argument("missing controller");controller->validate();controller_=std::move(controller);controller_features_=std::make_shared<ControllerFeatureCache>(std::min(size_t(4096),max_bytes_/32768));
+    std::lock_guard lock(mutex_);if(!controller)throw std::invalid_argument("missing controller");controller->validate();controller_=std::move(controller);controller_features_=std::make_shared<ControllerFeatureCache>(std::min(size_t(4096),max_bytes_/32768));clear_scheduler();
 }
-void Session::clear_controller() { std::lock_guard lock(mutex_);controller_.reset();controller_features_.reset(); }
+void Session::clear_controller() { std::lock_guard lock(mutex_);controller_.reset();controller_features_.reset();clear_scheduler(); }
+void Session::clear_scheduler() { std::lock_guard lock(mutex_);scheduler_.reset();scheduler_mode_="legacy"; }
+void Session::install_scheduler(std::shared_ptr<Scheduler> scheduler,const std::string& mode) {
+    std::lock_guard lock(mutex_);
+    if(!scheduler || !controller_ || controller_->dimension!=413 || (mode!="legacy" && mode!="decomposed"))
+        throw std::invalid_argument("scheduler requires a v3 controller and an explicit supported score mode");
+    scheduler->validate();scheduler_=std::move(scheduler);scheduler_mode_=mode;
+}
 void Session::search_profile(const std::string& profile,size_t children,size_t pending) {
     std::lock_guard lock(mutex_);
     if (profile!="legacy" && profile!="audit-eager" && profile!="audit-lazy") throw std::invalid_argument("unknown search profile");
@@ -311,6 +318,8 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     if (strategy=="b3") return mcts(initial,b,measure,form);
     if (strategy!="b0" && strategy!="b1" && strategy!="b2" && strategy!="b4" && strategy!="neural") throw std::invalid_argument("unsupported native strategy");
     if(strategy=="neural" && !controller_)throw std::invalid_argument("neural search requires installed controller");
+    if(strategy=="neural" && scheduler_ && (search_profile_!="audit-lazy" || measure!="leaf_count" || !form.empty()))
+        throw std::invalid_argument("scheduler requires audit-lazy leaf_count without a hard form");
     auto started=Time::now();
     AlgebraProfile algebra;
     CheckProfile checks;
@@ -452,8 +461,13 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 AccumulateTime timing{out.stats.network_seconds};
                 try {
                     auto features=controller_features(current.expr,actions,b,measure,form,controller_features_.get(),&state->nodes);
-                    std::vector<double> scores;std::vector<std::array<float,3>> predictions;double maximum=0;double remaining=std::max(1e-6,b.seconds-since(started));
+                    std::vector<double> scores;std::vector<std::array<float,3>> predictions;std::vector<std::array<float,2>> joint_predictions;
+                    const long horizon=std::min(8L,b.max_depth-current.depth);
+                    double maximum=0;double remaining=std::max(1e-6,b.seconds-since(started));
                     for(const auto& feature:features){auto p=controller_->predict(feature);predictions.push_back(p);maximum=std::max(maximum,double(p[0]));
+                        // The legacy sidecar control performs the same inference,
+                        // then ignores the pair. Both arms retain policy abstention.
+                        if(scheduler_)joint_predictions.push_back(scheduler_->predict(feature,horizon));
                         double seconds=std::exp2(std::clamp(double(p[1]),-30.,30.));
                         scores.push_back(std::nearbyint((p[0]-(b.catalogue=="v3"?.1:.01)*seconds/remaining)/.001));}
                     // Abstain when no predicted improvement. B2 frontier/primitive catalogue stay identical.
@@ -464,7 +478,10 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                         if(lazy){
                             for(size_t i=0;i<actions.size();++i){const auto& p=predictions[order[i]];
                                 double time_penalty=(b.catalogue=="v3"?.1:0.)*std::exp2(std::clamp(double(p[1]),-30.,30.))/remaining;
-                                learned_priorities[action_keys[i]]=priority_value(double(cost(state->stats,measure))/std::max(1L,out.cost_before)*(1-std::clamp(double(p[0]),0.,1.))+.01*(current.depth+1)+time_penalty);}}
+                                double ratio=double(cost(state->stats,measure))/std::max(1L,out.cost_before);
+                                double score=ratio*(1-std::clamp(double(p[0]),0.,1.))+.01*(current.depth+1)+time_penalty;
+                                if(scheduler_ && scheduler_mode_=="decomposed")score=scheduler_score(ratio,current.depth,joint_predictions[order[i]],horizon,p[1],remaining);
+                                learned_priorities[action_keys[i]]=priority_value(score);}}
 
                     }
                     else ++out.stats.controller_abstentions;

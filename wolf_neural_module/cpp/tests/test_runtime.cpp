@@ -292,3 +292,45 @@ TEST_CASE("bounded optional decision traces preserve fixed-work search", "[neura
     REQUIRE_THROWS_AS(traced.decision_trace(0,1),std::invalid_argument);
     REQUIRE_THROWS_AS(traced.decision_trace(100001,100),std::invalid_argument);
 }
+
+TEST_CASE("joint scheduler has bounded native inference and consistent objective units", "[neural][scheduler]") {
+    auto model=std::make_shared<Scheduler>(std::vector<float>(414*2,0),std::vector<float>{1,.125},
+        std::vector<float>(394*11*2,0),std::vector<float>(394*6*2,0),std::vector<float>(394*3*2,0));
+    model->op[(393*11+10)*2]=2;
+    ControllerFeatures f{};f[412]=1;
+    REQUIRE(model->predict(f,1)[0]==1.25f);REQUIRE(model->predict(f,8)[0]==3.f);
+    REQUIRE_THROWS(model->predict(f,0));REQUIRE_THROWS(model->predict(f,9));
+    f[0]=std::numeric_limits<float>::infinity();REQUIRE_THROWS(model->predict(f,2));
+    REQUIRE(std::abs(scheduler_score(2,3,{.58f,.25f},8,-30,1)-1.21)<1e-6);
+    REQUIRE(std::abs(scheduler_score(2,3,{.55f,.625f},8,-30,1)-1.18)<1e-6);
+    REQUIRE(std::abs(scheduler_score(1,0,{1.5f,.125f},1,-30,1)-1.51)<1e-6);
+    REQUIRE_THROWS(scheduler_score(1,0,{1,1},0,-30,1));
+    REQUIRE_THROWS(scheduler_score(1,0,{1,1},1,-30,0));
+    model->coeff.pop_back();REQUIRE_THROWS(model->validate());
+}
+
+TEST_CASE("joint scheduler control preserves fixed-work legacy and B2 behavior", "[neural][scheduler]") {
+    auto controller=std::make_shared<Controller>();controller->dimension=413;controller->input.assign(413*3,0);controller->bias={.5,-30,0};
+    auto sidecar=std::make_shared<Scheduler>(std::vector<float>(414*2,0),std::vector<float>{.5,.25},
+        std::vector<float>(394*11*2,0),std::vector<float>(394*6*2,0),std::vector<float>(394*3*2,0));
+    Session reference,matched,decomposed;
+    REQUIRE_THROWS(matched.install_scheduler(sidecar));
+    for(auto* s:{&reference,&matched,&decomposed}){s->search_profile("audit-lazy");s->install_controller(controller);s->controller_schedule(false);s->baseline_reserve(4);}
+    matched.install_scheduler(sidecar,"legacy");decomposed.install_scheduler(sidecar,"decomposed");
+    REQUIRE_THROWS(decomposed.install_scheduler(sidecar,"invalid"));
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"jointX");
+    auto e=wolfsymb::div(wolfsymb::sub(wolfsymb::pow_si(x,2),c->one()),wolfsymb::sub(x,c->one()));
+    Limits b;b.catalogue="v3";b.seconds=30;b.max_actions=24;b.max_candidates=4;
+    auto a=reference.search(e,b,"leaf_count","neural"),m=matched.search(e,b,"leaf_count","neural");
+    REQUIRE(a.value==m.value);REQUIRE(a.trace.size()==m.trace.size());
+    REQUIRE(a.stats.actions_attempted==m.stats.actions_attempted);REQUIRE(a.stats.distinct_children==m.stats.distinct_children);
+    for(size_t i=0;i<a.trace.size();++i)REQUIRE(controller_action_id(a.trace[i].action,e,b)==controller_action_id(m.trace[i].action,e,b));
+    auto d=decomposed.search(e,b,"leaf_count","neural");REQUIRE(KernelBridge::equal(e,d.value));
+    REQUIRE(d.stats.baseline_reserved_actions==d.stats.actions_attempted/4);
+    REQUIRE_THROWS(decomposed.search(e,b,"dag_size","neural"));
+    decomposed.search_profile("legacy");REQUIRE_THROWS(decomposed.search(e,b,"leaf_count","neural"));
+    // Replacing the policy invalidates its sidecar association.
+    decomposed.install_controller(controller);decomposed.baseline_reserve(0);REQUIRE_NOTHROW(decomposed.search(e,b,"leaf_count","neural"));
+    decomposed.clear_controller();REQUIRE_THROWS(decomposed.install_scheduler(sidecar));
+    REQUIRE(KernelBridge::equal(e,decomposed.search(e,b,"leaf_count","b2").value));
+}

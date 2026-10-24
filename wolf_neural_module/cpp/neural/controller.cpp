@@ -6,6 +6,36 @@
 #include <iomanip>
 #include <stdexcept>
 namespace wolfsymb::neural {
+void Scheduler::validate() const {
+    if(input.size()!=414*2 || bias.size()!=2 || op.size()!=394*11*2 || inner.size()!=394*6*2 || coeff.size()!=394*3*2)
+        throw std::invalid_argument("scheduler tensor shape mismatch");
+    for(const auto* weights:{&input,&bias,&op,&inner,&coeff})
+        for(float value:*weights)if(!std::isfinite(value))throw std::invalid_argument("non-finite scheduler weights");
+}
+std::array<float,2> Scheduler::predict(const ControllerFeatures& f,long horizon) const {
+    if(horizon<1 || horizon>8)throw std::invalid_argument("scheduler horizon must be 1..8");
+    for(float value:f)if(!std::isfinite(value))throw std::runtime_error("non-finite scheduler features");
+    const float hf=float(horizon)/8;
+    std::array<float,2> result{bias[0],bias[1]};
+    for(size_t j=0;j<2;++j){for(size_t k=0;k<413;++k)result[j]+=f[k]*input[k*2+j];result[j]+=hf*input[413*2+j];}
+    auto context=[&](size_t k){return k<384?f[k]:k<393?f[k+19]:hf;};
+    auto add=[&](const std::vector<float>& weights,size_t count,auto tag){
+        for(size_t i=0;i<count;++i)if(tag(i)!=0){
+            for(size_t j=0;j<2;++j){float sum=0;for(size_t k=0;k<394;++k)sum+=context(k)*weights[(k*count+i)*2+j];result[j]+=sum*tag(i);}
+        }
+    };
+    add(op,11,[&](size_t i){return f[i<10?384+i:412];});
+    add(inner,6,[&](size_t i){return f[394+i];});add(coeff,3,[&](size_t i){return f[400+i];});
+    for(float value:result)if(!std::isfinite(value))throw std::runtime_error("non-finite scheduler prediction");
+    return result;
+}
+double scheduler_score(double ratio,long prefix,const std::array<float,2>& prediction,long horizon,double log_seconds,double remaining) {
+    if(!std::isfinite(ratio) || ratio<=0 || prefix<0 || horizon<1 || horizon>8 || !std::isfinite(log_seconds)
+       || !std::isfinite(remaining) || remaining<=0 || !std::isfinite(prediction[0]) || !std::isfinite(prediction[1]))
+        throw std::runtime_error("scheduler score contract");
+    return ratio*std::clamp(double(prediction[0]),0.,16.)+.01*(prefix+std::clamp(double(prediction[1])*8,1.,double(horizon)))
+           +.1*std::exp2(std::clamp(log_seconds,-30.,30.))/std::max(1e-6,remaining);
+}
 namespace {
 struct Local {
     std::array<float,96> f{};

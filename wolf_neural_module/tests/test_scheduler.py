@@ -114,3 +114,73 @@ def test_training_parity_finite_gradients_and_exact_interrupted_resume(tmp_path,
     assert report['selected_validation'] == full['selected_validation']
     assert report['selected_validation']['joint_mse'] < report['initial_validation']['joint_mse']
     with pytest.raises(ValueError):T.train('fixture', tmp_path / 'resume', **{**args, 'batch_size': 3})
+
+
+def test_isolated_scheduler_configuration_cannot_be_silently_ignored():
+    from wolfsymb_neural.learning.deadline import DeadlineSolver
+    for kwargs in ({'score_mode': 'decomposed'}, {'scheduler_checkpoint': 's'},
+                   {'checkpoint': 'p', 'scheduler_checkpoint': 's'},
+                   {'checkpoint': 'p', 'scheduler_checkpoint': 's', 'profile': 'audit-lazy', 'score_mode': 'bad'}):
+        with pytest.raises(ValueError):DeadlineSolver(**kwargs)
+
+
+def native_available():
+    from wolfsymb_neural import kernel
+    return hasattr(kernel.ws._core, 'neural') and hasattr(kernel.ws._core.neural, 'scheduler_predict')
+
+
+@pytest.mark.skipif(not native_available(), reason='optional joint scheduler runtime')
+def test_numpy_native_scheduler_parity_all_horizons_and_queue_units(tmp_path):
+    from wolfsymb_neural import kernel
+    module = kernel.ws._core.neural;rng = np.random.default_rng(22);p = S.initialize(4)
+    for k in p:p[k] = rng.normal(0, .015, p[k].shape).astype(np.float32)
+    x = rng.normal(0, .2, (12, 413)).astype(np.float32)
+    # All typed tags, including the v3-only action and coefficient operations.
+    x[:, 384:403] = 0;x[:, 412] = 0
+    for i in range(12):x[i, 384 + i % 10] = 1
+    x[-1, 384:394] = 0;x[-1, 412] = 1;x[:, 394] = 1;x[:, 402] = 1
+    weights = [p[k].ravel().tolist() for k in ('input.w', 'input.b', 'typed.op', 'typed.inner', 'typed.coeff')]
+    for h in range(1, 9):
+        expected = S.forward(p, S.features(x, h));actual = module.scheduler_predict(*weights, x.tolist(), h)
+        np.testing.assert_allclose(expected, actual, atol=1e-5, rtol=1e-4)
+    for ratio, prefix, pair, h in ((2, 3, [.58, .25], 8), (2, 3, [.55, .625], 8), (1, 0, [1.5, .125], 1), (3, 1, [-1, 2], 2)):
+        expected = S.priority(source_ratio=ratio, prefix_depth=prefix, benefit=.4, log_seconds=-30,
+                              remaining_seconds=1, horizon=h, prediction=pair, mode='decomposed')
+        assert module.scheduler_priority(ratio, prefix, pair, h, -30, 1) == expected
+
+
+@pytest.mark.skipif(not native_available(), reason='optional joint scheduler runtime')
+def test_native_worker_loads_bound_sidecar_and_replays(tmp_path):
+    from wolfsymb_neural import kernel, Budget
+    from wolfsymb_neural.check import replay
+    from wolfsymb_neural.learning import controller as P
+    from wolfsymb_neural.learning.deadline import DeadlineSolver
+    p = P.initialize(width=0, catalogue='v3');p['input.w'].fill(0);p['input.b'][:] = [1, -30, 0]
+    parent = P.save(tmp_path / 'policy', p, width=0)
+    S.save(tmp_path / 'scheduler', S.initialize(), parent_policy=parent['id'])
+    budget = Budget(seconds=2, catalogue='v3', max_actions=12, max_candidates=4, max_depth=3)
+    expr = kernel.parse('(x+y)^3+(x^2-1)/(x-1)')
+    with DeadlineSolver(tmp_path / 'policy', scheduler_checkpoint=tmp_path / 'scheduler', score_mode='decomposed',
+                        profile='audit-lazy', reserve_every=4, amortized=False) as solver:
+        envelope = solver.solve_resident(expr, budget=budget)
+    assert envelope['worker_completed'] and envelope['score_mode'] == 'decomposed'
+    assert envelope['result']['stats']['network_seconds'] > 0
+    assert replay(envelope['result']) == kernel.decode(envelope['result']['output_cbor'])
+
+
+@pytest.mark.skipif(not __import__('wolfsymb_neural.search.native', fromlist=['available']).available(), reason='optional checked teacher')
+def test_pinned_label_view_reuses_features_and_checks_witness_resume(tmp_path):
+    from dataclasses import replace
+    from wolfsymb_neural.learning import controller_data as C
+    row = next(C.contrast_seeds(1));source = tmp_path / 'source';output = tmp_path / 'labels'
+    C.prepare([row], source, budget=replace(C.DEFAULT, catalogue='v3', max_actions=4, max_candidates=2),
+              panel_size=3, maximum=8, workers=1)
+    first = D.prepare(source, output, seconds=10)
+    assert D.prepare(source, output, seconds=10)['id'] == first['id']
+    data, _ = D.load(output)
+    assert data['train']['x'].shape == (1, 8, 3, 414)
+    assert data['train']['mask'].sum() > 0
+    assert first['identity']['source_dataset'] == C.load(source)[1]['id']
+    path = output / 'cases' / (first['cases'][0]['id'] + '.jsonl.gz')
+    path.write_bytes(b'corrupt')
+    with pytest.raises(ValueError, match='witness'):D.load(output)

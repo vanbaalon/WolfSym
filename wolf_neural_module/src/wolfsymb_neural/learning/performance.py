@@ -79,10 +79,20 @@ def compare_training_views(directory, output, *, seconds=3500, blocks=2, budgets
                                             'controller_fallback':next((f['reason'] for f in stats['failures'] if f.get('stage')=='controller_fallback'),None) if name!='b2' else None}
                                     atomic(path,gzip.compress(json.dumps({'observation':record,'envelope':envelope},allow_nan=False).encode(),mtime=0))
                                 observations.append({**record,'artifact':str(path.relative_to(output)),'sha256':sha(path)})
-    by={(r['seed'],r['block'],r['case'],r['seconds'],r['method']):r for r in observations}
-    comparisons={}
     pairs_to_compare=[('failure','control'),('control','b2'),('failure','b2')]
     if include_global_cost:pairs_to_compare.extend([('failure','global_cost'),('global_cost','control')])
+    comparisons=paired_comparisons(observations,pairs_to_compare,budgets)
+    report={'schema':identity['schema'],'status':'complete','identity':identity,'observations':observations,'comparisons':comparisons,
+            'paths_replayed':len(observations),'training_seeds':3,'timing_blocks':blocks,'independent_held_components':len({r['component'] for r in cases}),
+            'intervals_are_reused_development_diagnostics':True,'frozen_test_opened':False,'production_promoted':False,'neural_benefit_claimed':False}
+    save(output/'report.json',report);return report
+
+
+def paired_comparisons(observations,pairs_to_compare,budgets):
+    """Root-paired outcomes; ancestry-balanced reused-development intervals."""
+    from .search_diagnostics import anytime
+    by={(r['seed'],r['block'],r['case'],r['seconds'],r['method']):r for r in observations}
+    comparisons={}
     for left,right in pairs_to_compare:
         results={}
         for allowance in budgets:
@@ -103,10 +113,7 @@ def compare_training_views(directory, output, *, seconds=3500, blocks=2, budgets
                                     'component_effects':groups,'censored_time_to_quality':sum(p['time_to_comparator_quality'] is None for p in pairs),
                                     'pairs':pairs}
         comparisons[left+'-vs-'+right]=results
-    report={'schema':identity['schema'],'status':'complete','identity':identity,'observations':observations,'comparisons':comparisons,
-            'paths_replayed':len(observations),'training_seeds':3,'timing_blocks':blocks,'independent_held_components':len({r['component'] for r in cases}),
-            'intervals_are_reused_development_diagnostics':True,'frozen_test_opened':False,'production_promoted':False,'neural_benefit_claimed':False}
-    save(output/'report.json',report);return report
+    return comparisons
 
 
 def inventory(comparison, directory, *, seconds=3500):
