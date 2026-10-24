@@ -230,17 +230,68 @@ Coef NCAlgebra::cinv(const Coef& a) const {
 bool NCAlgebra::central(const Coef& c) const {
     if (!c.symbolic() || ore_.empty()) return true;
     for (const auto& [f, o] : ore_)
-        if (depends_on(c.expr, o.var)) return false;
+        if (depends_on(c.expr, o.var) || ring_dependent(c.expr, o.var)) return false;
     return true;
 }
 
+// A coefficient-ring generator is an algebraic function of an Ore variable when a relation
+// links it to the variable, directly or through other generators. Its shift or derivative is
+// not an element of the ring, so such coefficients are refused instead of being treated as
+// constants (generator-free reductions, e.g. xp + 1/xp -> u/g, shift normally).
+void NCAlgebra::refresh_ring_dependents() {
+    ring_dependents_.clear();
+    if (!coeff_ring_) return;
+    const auto& gens = coeff_ring_->generators();
+    const auto& rels = coeff_ring_->relations();
+    for (const auto& [f, o] : ore_) {
+        if (ring_dependents_.count(o.var)) continue;
+        std::vector<bool> dep(gens.size(), false);
+        std::vector<bool> linked(rels.size(), false);
+        for (size_t r = 0; r < rels.size(); ++r) linked[r] = depends_on(rels[r], o.var);
+        for (bool grew = true; grew;) {
+            grew = false;
+            for (size_t r = 0; r < rels.size(); ++r) {
+                if (!linked[r]) continue;
+                for (size_t g = 0; g < gens.size(); ++g)
+                    if (!dep[g] && depends_on(rels[r], gens[g])) dep[g] = grew = true;
+            }
+            for (size_t r = 0; r < rels.size(); ++r)
+                for (size_t g = 0; g < gens.size() && !linked[r]; ++g)
+                    if (dep[g] && depends_on(rels[r], gens[g])) linked[r] = grew = true;
+        }
+        std::vector<Expr> out;
+        for (size_t g = 0; g < gens.size(); ++g)
+            if (dep[g]) out.push_back(gens[g]);
+        ring_dependents_.emplace(o.var, std::move(out));
+    }
+}
+
+Expr NCAlgebra::ring_dependent(const Expr& e, const Expr& var) const {
+    auto it = ring_dependents_.find(var);
+    if (it == ring_dependents_.end()) return Expr();
+    for (const Expr& g : it->second)
+        if (depends_on(e, g)) return g;
+    return Expr();
+}
+
+void NCAlgebra::check_ring_free(const Expr& e, const Expr& var) const {
+    if (Expr g = ring_dependent(e, var))
+        throw UnsupportedDomainError("algebra: the Ore operator in '" + print_text(var, "surface") + "' does not act on the coefficient-ring generator '" +
+                                     print_text(g, "surface") + "', whose relations depend on '" + print_text(var, "surface") +
+                                     "'; keep it to the left of the operator or write the coefficient without it");
+}
+
 Coef NCAlgebra::sigma(const Ore& o, const Coef& c) const {
-    if (!c.symbolic() || !o.shift || !depends_on(c.expr, o.var)) return c;
+    if (!c.symbolic() || !o.shift) return c;
+    check_ring_free(c.expr, o.var);
+    if (!depends_on(c.expr, o.var)) return c;
     return coef(substitute(c.expr, ExprMap<Expr>{{o.var, wolfsymb::add(o.var, o.shift)}}));
 }
 
 Coef NCAlgebra::delta(const Ore& o, const Coef& c) const {
-    if (!o.derivation || !c.symbolic() || !depends_on(c.expr, o.var)) return Coef(Num(0));
+    if (!o.derivation || !c.symbolic()) return Coef(Num(0));
+    check_ring_free(c.expr, o.var);
+    if (!depends_on(c.expr, o.var)) return Coef(Num(0));
     return coef(diff(c.expr, o.var, 1));
 }
 
@@ -305,6 +356,7 @@ Terms NCAlgebra::commute(const Word& w, const Coef& c) const {
         if (pure) {
             ExprMap<Expr> subs;
             for (auto& [v, ks] : shifts) {
+                check_ring_free(c.expr, v);
                 std::vector<Expr> parts{v};
                 parts.insert(parts.end(), ks.begin(), ks.end());
                 subs.emplace(v, wolfsymb::add(ctx_, parts));
@@ -434,11 +486,13 @@ void NCAlgebra::set_ore(int family, Expr var, Expr shift, bool derivation) {
     if (derivation && shift && !is_zero(shift))
         throw UnsupportedDomainError("algebra: d/dvar is not a derivation twisted by a shift of the same variable");
     ore_[family] = Ore{var, shift, derivation};
+    refresh_ring_dependents();
 }
 
 void NCAlgebra::set_coefficient_ring(std::shared_ptr<const QuotientRing> ring) {
     if (p_) throw UnsupportedDomainError("algebra: quotient-ring coefficients need characteristic 0");
     coeff_ring_ = std::move(ring);
+    refresh_ring_dependents();
 }
 
 Terms NCAlgebra::instantiate(const TElem& t, const ExprMap<Expr>& binding) const {

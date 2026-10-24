@@ -448,7 +448,9 @@ ENTRIES += [
               "`ore={\"S\": (\"u\", I)}` makes S a shift, S·f(u) = f(u + I)·S; `ore={\"D\": (\"x\", \"derivation\")}` gives "
               "D·f(x) = f(x)·D + f′(x). Ore generators need characteristic 0.",
               "`coefficients=R` reduces coefficients in the quotient ring R (for example Zhukovsky variables as coefficients of "
-              "shift operators). The shift acts only on explicit occurrences of its variable.",
+              "shift operators). A generator whose relations involve the Ore variable is an algebraic function of it: an Ore "
+              "operator cannot move past it (UnsupportedDomainError), while coefficients that reduce to expressions without "
+              "such generators (y + 1/y = u/g) shift normally.",
               "Coefficients sit on the left: exact numbers in ℚ(i) (or 𝔽_p) or canonical rational functions of parameters "
               "(normalised with `together`).",
               "`complete=True` stores the completion report in `A.completion`.",
@@ -476,7 +478,7 @@ ENTRIES += [
                           "O = algebra(['D', 'S'], ore={'D': ('x', 'derivation'), 'S': ('u', 1)})\nO.D * x * u",
                           "O.S * x * u",
                           "# Coefficients in a quotient ring (Zhukovsky variable):",
-                          "Z = quotient_ring([symbol('y')], [g*symbol('y')**2 - u*symbol('y') + g])\nA = algebra(['S'], ore={'S': (u, I)}, coefficients=Z)\nA.S * symbol('y')**2",
+                          "Z = quotient_ring([symbol('y')], [g*symbol('y')**2 - u*symbol('y') + g])\nA = algebra(['S'], ore={'S': (u, I)}, coefficients=Z)\nA.S * (symbol('y') + 1/symbol('y'))",
                           "# Characteristic 3: the binomial coefficients vanish",
                           "W3 = algebra(['ad', 'a'], ['comm(a, ad) = 1'], characteristic=3)\nW3.a**3 * W3.ad**3",
                           "# Mathematica dialect:",
@@ -484,10 +486,9 @@ ENTRIES += [
                           "# Bounded Knuth-Bendix completion adds the missing rules:",
                           "C = algebra(['x', 'y'], ['x*y = y', 'y*x = x'], complete=True)\nC.completion['added']"],
               "Possible issues": ["# raises: two separately built algebras are different\nweyl_algebra().a * weyl_algebra().ad",
+                                  "# raises: y depends on u through its relation, so S cannot move past it\nA.S * symbol('y')",
                                   "# raises: Ore generators need characteristic 0\nalgebra(['D'], ore={'D': ('x', 'derivation')}, characteristic=5)",
-                                  "# raises: in the Mathematica dialect = is assignment; use ==\nalgebra(['x', 'y'], ['y**x = x**y + 1'], dialect='mathematica')",
-                                  "# The shift does not act on quotient-ring generators (only on explicit u):",
-                                  "A.S * symbol('y')"],
+                                  "# raises: in the Mathematica dialect = is assignment; use ==\nalgebra(['x', 'y'], ['y**x = x**y + 1'], dialect='mathematica')"],
           },
           algorithms=NC_CREDITS,
           related=["NCElement", "Algebra.gen", "Algebra.check_confluence", "commutator", "weyl_algebra", "shift_algebra", "quotient_ring"],

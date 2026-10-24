@@ -217,6 +217,16 @@ def test_ore_consistency_and_quotient_coefficients():
     C = ws.algebra(["S"], ore={"S": (u, I)}, coefficients=R)
     assert C(xp + 1 / xp) == C((u + I / 2) / g)
     assert C.S * u == (u + I) * C.S
+    # xp is an algebraic function of u: the shift cannot treat it as a constant, and its image
+    # is outside the ring; generator-free reductions shift normally.
+    assert C.S * (xp + 1 / xp) == C((u + 3 * I / 2) / g) * C.S
+    for coefficient in (xp, xp**2 + u):
+        with pytest.raises(UnsupportedDomainError, match="xp"):
+            C.S * coefficient
+    assert str(xp * C.S) == "xp*S"
+    c = ws.symbol("c")
+    K = ws.algebra(["S"], ore={"S": (u, 1)}, coefficients=ws.quotient_ring([c], [c**2 - 2]))
+    assert K.S * (c * u) == (c * u + c) * K.S
 
 
 def test_nc_printing_signs_and_quotients():

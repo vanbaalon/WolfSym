@@ -908,7 +908,37 @@ private:
             {"Integrate", "integrate"}, {"Solve", "solve"}, {"Apart", "apart"},
             {"Collect", "collect"}, {"Sum", "sum"}, {"Product", "prod"}};
         auto op_it = operations.find(h);
-        if (op_it != operations.end()) return F::compound(op_it->second, a);
+        if (op_it != operations.end()) {
+            // Options of the polynomial operations: Modulus -> p and, for Factor,
+            // GaussianIntegers -> True or Extension -> I, as FacetIR need(...) attributes.
+            bool polynomial = h == "Expand" || h == "Together" || h == "Cancel" || h == "Factor";
+            std::vector<F::Ref> args;
+            std::vector<F::Ref> needs;
+            for (const F::Ref& x : a) {
+                bool option = polynomial && x->is("->") && x->args.size() == 2 && x->args[0]->tag == F::Tag::Sym;
+                if (!option) {
+                    args.push_back(x);
+                    continue;
+                }
+                const std::string& name = x->args[0]->text;
+                const F::Ref& v = x->args[1];
+                if (name == "Modulus") {
+                    if (v->tag != F::Tag::Int) fail("Modulus -> p needs an integer p");
+                    if (v->text != "0") needs.push_back(F::compound("modulus", {v}));
+                } else if (h == "Factor" && (name == "GaussianIntegers" || name == "Extension")) {
+                    bool on = name == "GaussianIntegers" ? v->tag == F::Tag::Sym && v->text == "True"
+                                                         : v->tag == F::Tag::Sym && v->text == "I";
+                    bool off = v->tag == F::Tag::Sym && (v->text == "False" || v->text == "None");
+                    if (!on && !off) fail(name + " supports only " + (name == "Extension" ? "I or None" : "True or False"));
+                    if (on) needs.push_back(F::sym("gaussian"));
+                } else {
+                    fail(h + ": option " + name + " is not supported");
+                }
+            }
+            if (needs.size() > 1) fail(h + ": Modulus and Gaussian integers cannot be combined");
+            if (needs.empty()) return F::compound(op_it->second, args);
+            return F::compound(op_it->second, args, {{"need", needs[0]}});
+        }
         if (h == "Plus") return F::compound("+", a);
         if (h == "NonCommutativeMultiply") return F::compound("ncmul", a);
         if (h == "MZV") return F::compound(a.size() == 1 ? "mzv" : "zeta", a);

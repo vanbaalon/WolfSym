@@ -36,7 +36,7 @@ from wolfsymb import (
     zeta,
     zoo,
 )
-from wolfsymb.errors import UnsupportedDomainError
+from wolfsymb.errors import UnsupportedDomainError, WolfSymbError
 
 x, y, u, a, g = symbols("x y u alpha g")
 
@@ -145,6 +145,25 @@ def test_run_facet_and_mathematica():
     assert str(run("N[Pi, 20]", "mathematica")).startswith("3.14159265358979323")
     with pytest.raises(UnsupportedDomainError):
         run("series[x -> 0](sin(x)) + 1")
+
+
+def test_run_passes_polynomial_options():
+    assert run("Expand[(x + 1)^5, Modulus -> 2]", "mathematica") == ws.expand((x + 1)**5, modulus=2)
+    assert run("expand((x + 1)^5) @ need(modulus(2))") == x**5 + x**4 + x + 1
+    assert run("Factor[x^2 + 1, Modulus -> 2]", "mathematica") == (x + 1)**2
+    assert run("Cancel[(x^2 - 1)/(x + 1), Modulus -> 3]", "mathematica") == x + 2
+    assert run("Together[1/x + 1/(x + 1), Modulus -> 3]", "mathematica") == ws.together(1 / x + 1 / (x + 1), modulus=3)
+    gaussian = (x - ws.I) * (x + ws.I)
+    assert run("Factor[x^2 + 1, GaussianIntegers -> True]", "mathematica") == gaussian
+    assert run("Factor[x^2 + 1, Extension -> I]", "mathematica") == gaussian
+    assert run("factor(x^2 + 1) @ need(gaussian)") == gaussian
+    assert run("Expand[(x + 1)^2, Modulus -> 0]", "mathematica") == x**2 + 2 * x + 1
+    with pytest.raises(UnsupportedDomainError):
+        run("Expand[(x + 1)^2, Modulus -> 4]", "mathematica")
+    with pytest.raises(WolfSymbError):
+        run("Expand[(x + 1)^2, Trig -> True]", "mathematica")
+    with pytest.raises(WolfSymbError):
+        run("expand(x) @ need(order(3))")
 
 
 def test_mixed_prefactors_and_essential_singularities():

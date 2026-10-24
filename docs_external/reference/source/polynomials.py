@@ -941,8 +941,10 @@ ENTRIES = [
                    "`N(e) @ need(digits(d))` ↔ `N[e, d]`. The point `inf` (Mathematica `Infinity`) is +∞.",
                    "The default dialect follows `set_syntax`. `symbols={name: expr}` binds identifiers; `strict=True` makes unknown "
                    "identifiers an error instead of new symbols; `context` selects the context.",
-                   "The operations take one argument: options such as `Modulus` or `GaussianIntegers` are not available through `run` "
-                   "(call `factor(..., modulus=p)` directly). Other heads are kept as unevaluated calls.",
+                   "Options of the polynomial operations: `expand(e) @ need(modulus(p))` ↔ `Expand[e, Modulus -> p]` (also "
+                   "`together`, `cancel`, `factor`; p a word-size prime, `Modulus -> 0` is the default) and "
+                   "`factor(e) @ need(gaussian)` ↔ `Factor[e, GaussianIntegers -> True]` or `Extension -> I`. Other options "
+                   "are rejected, not ignored. Other heads are kept as unevaluated calls.",
                    "Mathematica's LibraryLink bridge (`mathematica/WolfSymb.wl`, `WolfSymbRun[expr]`) calls this function."],
           setup=SETUP,
           examples={"Basic examples": ["run('series[x -> 0](sin(x)/x) @ need(order(4))')",
@@ -952,7 +954,9 @@ ENTRIES = [
                               "run('D[x^3 Sin[x], x]', dialect='mathematica')",
                               "run('SeriesCoefficient[Exp[x], {x, 0, 5}]', dialect='mathematica')"],
                     "Options": ["run('expand(c*(x + 1))', symbols={'c': a})",
+                                "run('Factor[x^4 + 1, Modulus -> 2]', dialect='mathematica')",
+                                "run('factor(x^4 + 1) @ need(gaussian)')",
                                 "# raises: strict mode rejects undeclared identifiers\nrun('Together[1/x + 1/y]', dialect='mathematica', strict=True)"],
-                    "Possible issues": ["# raises: options of Factor are not passed through run\nrun('Factor[x^2 - 1, Modulus -> 5]', dialect='mathematica')"]},
+                    "Possible issues": ["# raises: unsupported options are errors, not ignored\nrun('Expand[(x + 1)^2, Trig -> True]', dialect='mathematica')"]},
           related=["parse", "series", "limit", "evaluate", "expand", "factor", "set_syntax"], guides=G),
 ]

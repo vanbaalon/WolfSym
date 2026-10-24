@@ -181,6 +181,9 @@ private:
     // w * c as a sum of coefficient-left terms (Ore generators act on c).
     Terms commute(const Word& w, const Coef& c) const;
     bool central(const Coef& c) const;
+    void refresh_ring_dependents();
+    Expr ring_dependent(const Expr& e, const Expr& var) const;
+    void check_ring_free(const Expr& e, const Expr& var) const;
     Coef sigma(const Ore& o, const Coef& c) const;
     Coef delta(const Ore& o, const Coef& c) const;
     Terms instantiate(const TElem& t, const ExprMap<Expr>& binding) const;
@@ -213,6 +216,8 @@ private:
     mutable std::unordered_map<uint64_t, std::optional<Terms>> exchange_cache_;
     std::unordered_map<int, Ore> ore_;
     std::shared_ptr<const class QuotientRing> coeff_ring_;
+    // Per Ore variable: the coefficient-ring generators that are algebraic functions of it.
+    ExprMap<std::vector<Expr>> ring_dependents_;
 
     // Aho-Corasick automaton over word-rule left-hand sides.
     struct ACNode {

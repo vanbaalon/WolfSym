@@ -1,6 +1,7 @@
 #include "io/kernel.hpp"
 
 #include "expr/ops.hpp"
+#include "poly/modular.hpp"
 #include "poly/poly.hpp"
 
 namespace wolfsymb {
@@ -81,10 +82,35 @@ private:
             if (n.args.size() != 1) throw ArityError(h + " takes one argument");
             return as_expression(eval(n.args[0]), h);
         };
-        if (h == "expand") { r.expr = expand(one_arg()); return r; }
-        if (h == "together") { r.expr = together(one_arg()); return r; }
-        if (h == "cancel") { r.expr = cancel(one_arg()); return r; }
-        if (h == "factor") { r.expr = factor(one_arg()); return r; }
+        if (h == "expand" || h == "together" || h == "cancel" || h == "factor") {
+            // @ need(modulus(p)): over F_p (cancel is the canonical form over F_p, as together);
+            // factor @ need(gaussian): over Q(i).
+            uint64_t p = 0;
+            bool gaussian = false;
+            if (const F::Ref* need = attr(n, "need")) {
+                const F::Ref& q = *need;
+                if (q->is("modulus") && q->args.size() == 1 && q->args[0]->tag == F::Tag::Int) {
+                    unsigned long long v = 0;
+                    try {
+                        v = std::stoull(q->args[0]->text);
+                    } catch (const std::exception&) {
+                        throw UnsupportedDomainError(h + ": the modulus must be a prime below 2^64");
+                    }
+                    p = v;
+                } else if (h == "factor" && q->tag == F::Tag::Sym && q->text == "gaussian") {
+                    gaussian = true;
+                } else {
+                    throw UnsupportedInterchangeError(h == "factor" ? "expected @ need(modulus(p)) or @ need(gaussian)"
+                                                                    : "expected @ need(modulus(p))");
+                }
+            }
+            Expr e = one_arg();
+            if (h == "expand") r.expr = p ? expand_mod(e, p) : expand(e);
+            else if (h == "factor") r.expr = p ? factor_mod(e, p) : gaussian ? factor(e, true) : factor(e);
+            else if (p) r.expr = together_mod(e, p);
+            else r.expr = h == "together" ? together(e) : cancel(e);
+            return r;
+        }
         if (h == "series") {
             Expr var, point;
             int infinity;

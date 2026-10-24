@@ -13,7 +13,7 @@
 - Returns an expression, a `Series`, a limit value or a `Ball` (numerical value), according to the outermost operation.
 - FacetIR ↔ Mathematica: `series[x -> a](f) @ need(order(n))` ↔ `Series[f, {x, a, n}]`; `lim[x -> a](f) @ from(above)` ↔ `Limit[f, x -> a, Direction -> "FromAbove"]`; `normal(S)` ↔ `Normal[S]`; `seriesCoefficient(f, x, a, n)` ↔ `SeriesCoefficient[f, {x, a, n}]`; `expand`, `together`, `cancel`, `factor` ↔ `Expand`, `Together`, `Cancel`, `Factor`; `N(e) @ need(digits(d))` ↔ `N[e, d]`. The point `inf` (Mathematica `Infinity`) is +∞.
 - The default dialect follows `set_syntax`. `symbols={name: expr}` binds identifiers; `strict=True` makes unknown identifiers an error instead of new symbols; `context` selects the context.
-- The operations take one argument: options such as `Modulus` or `GaussianIntegers` are not available through `run` (call `factor(..., modulus=p)` directly). Other heads are kept as unevaluated calls.
+- Options of the polynomial operations: `expand(e) @ need(modulus(p))` ↔ `Expand[e, Modulus -> p]` (also `together`, `cancel`, `factor`; p a word-size prime, `Modulus -> 0` is the default) and `factor(e) @ need(gaussian)` ↔ `Factor[e, GaussianIntegers -> True]` or `Extension -> I`. Other options are rejected, not ignored. Other heads are kept as unevaluated calls.
 - Mathematica's LibraryLink bridge (`mathematica/WolfSymb.wl`, `WolfSymbRun[expr]`) calls this function.
 
 ## Examples
@@ -88,6 +88,20 @@ run('expand(c*(x + 1))', symbols={'c': a})
 ```
 
 ```python
+run('Factor[x^4 + 1, Modulus -> 2]', dialect='mathematica')
+```
+```text
+= (x + 1)^4
+```
+
+```python
+run('factor(x^4 + 1) @ need(gaussian)')
+```
+```text
+= (x^2 - I) * (x^2 + I)
+```
+
+```python
 # raises: strict mode rejects undeclared identifiers
 run('Together[1/x + 1/y]', dialect='mathematica', strict=True)
 ```
@@ -98,11 +112,11 @@ run('Together[1/x + 1/y]', dialect='mathematica', strict=True)
 ### Possible issues
 
 ```python
-# raises: options of Factor are not passed through run
-run('Factor[x^2 - 1, Modulus -> 5]', dialect='mathematica')
+# raises: unsupported options are errors, not ignored
+run('Expand[(x + 1)^2, Trig -> True]', dialect='mathematica')
 ```
 ```text
-! ArityError: factor takes one argument
+! ParseError: Mathematica input: Expand: option Trig is not supported at offset 31
 ```
 
 ## Related functions
