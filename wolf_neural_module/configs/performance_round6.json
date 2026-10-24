@@ -1,0 +1,69 @@
+{
+  "schema": "matched-objective-round/1",
+  "baseline_receipt": {
+    "path": "reports/round5_performance.json",
+    "sha256": "e212e89c0db24d89ca1e7c4a2db50ac97a801a8a2a2a8e8355ebb6f1662a81b9"
+  },
+  "dataset": {
+    "path": "local/round4-owned-graph-v1/dataset.json",
+    "sha256": "03a13e162b434bdcba1f9e9796110628e79556fdd40fb825761eaf533249ab1d"
+  },
+  "runtime": {
+    "package": ".build/packages/round6/on",
+    "native_version": "0.3.1",
+    "binary_sha256": "0256c94298d886a4eb63918cfe1df4c8dedfe5b1f0e16b8b808685c3362547ca",
+    "parent_snapshot": "04c1f1d plus qualified parent adapter"
+  },
+  "training": {
+    "epochs": 4,
+    "batch_size": 16,
+    "width": 0,
+    "conditional": true,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "mode": "near_best",
+    "semantic_weight": 0,
+    "sampler": "ancestry_uniform",
+    "export": "final_matched_updates",
+    "common_inference_log_seconds": -30
+  },
+  "variants": {
+    "ns2-full": {
+      "objective": "ns2",
+      "components": "full"
+    },
+    "ns2-policy": {
+      "objective": "ns2",
+      "components": "policy_only"
+    },
+    "terminal-full": {
+      "objective": "terminal",
+      "components": "full"
+    }
+  },
+  "scheduler": {
+    "profile": "audit-lazy",
+    "reserve_periods": [
+      0,
+      4
+    ],
+    "semantics": "every fourth attempted action uses B2 order over the retained shared queue; one allowance, no quality guarantee"
+  },
+  "resources": {
+    "workers": 8,
+    "flint_threads": 1,
+    "mlx_gib": 24,
+    "job_seconds": 3500,
+    "checkpoint_seconds": 300
+  },
+  "evaluation": {
+    "primary_seconds": 0.1,
+    "secondary_seconds": 1.0,
+    "cases": "unchanged 100 development-validation roots",
+    "production_promoted": false,
+    "frozen_test_access": false
+  }
+}

@@ -321,16 +321,19 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     out.stop_reason=strategy=="b0" ? "baseline_complete" : "frontier_exhausted";
     const bool audited=search_profile_!="legacy" && (strategy=="b2" || strategy=="neural");
     const bool lazy=audited && search_profile_=="audit-lazy";
+    const bool protected_queue=lazy && strategy=="neural" && baseline_reserve_every_;
+    if(strategy=="neural" && baseline_reserve_every_ && !lazy)
+        throw std::invalid_argument("baseline reserve requires audit-lazy search");
     struct State { Expression expr; long depth,parent; NativeAction action; std::vector<Expression> recent; };
     std::vector<State> states{{initial,0,-1,{},{}}};
     std::map<std::string,size_t> ids{{origin->digest,0}};
     using Item=std::tuple<long,std::string,size_t,long>;
     std::priority_queue<Item,std::vector<Item>,std::greater<Item>> frontier;
-    std::set<Item> lazy_frontier;
-    struct Pending {NativeAction action;Item item;};
+    std::set<Item> lazy_frontier, baseline_frontier;
+    struct Pending {NativeAction action;Item item, baseline_item;};
     std::map<long,Pending> pending;
     long serial=0;
-    auto enqueue=[&](Item item){if(lazy)lazy_frontier.insert(std::move(item));else frontier.push(std::move(item));};
+    auto enqueue=[&](Item item){if(lazy){lazy_frontier.insert(item);if(protected_queue)baseline_frontier.insert(item);}else frontier.push(std::move(item));};
     auto nonempty=[&](){return lazy?!lazy_frontier.empty():!frontier.empty();};
     enqueue({out.cost_before,origin->digest,0,-1});
     ExpressionMap<long> visited; visited[initial]=0;
@@ -375,7 +378,19 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
         while (strategy!="b0" && nonempty()) {
             deadline();
             Item item;
-            if(lazy){auto first=lazy_frontier.begin();item=*first;lazy_frontier.erase(first);}
+            bool reserved_action=false;
+            if(lazy){
+                const bool reserve_due=protected_queue && (out.stats.actions_attempted+1)%baseline_reserve_every_==0;
+                if(reserve_due){
+                    auto first=baseline_frontier.begin();auto base=*first;baseline_frontier.erase(first);
+                    auto token=std::get<3>(base);
+                    item=token>=0?pending.at(token).item:base;
+                    lazy_frontier.erase(item);reserved_action=token>=0;
+                } else {
+                    auto first=lazy_frontier.begin();item=*first;lazy_frontier.erase(first);
+                    if(protected_queue){auto token=std::get<3>(item);baseline_frontier.erase(token>=0?pending.at(token).baseline_item:item);}
+                }
+            }
             else {item=frontier.top();frontier.pop();}
             auto [priority,id,index,token]=item;
             std::vector<NativeAction> actions;
@@ -439,7 +454,8 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 for(size_t position=0;position<actions.size();++position){
                     const auto& action=actions[position];deadline();
                     const std::string& key=action_keys[position];
-                    long value=priority_value(double(cost(state->stats,measure))/std::max(1L,out.cost_before)+.01*(current.depth+1));
+                    long base_value=priority_value(double(cost(state->stats,measure))/std::max(1L,out.cost_before)+.01*(current.depth+1));
+                    long value=base_value;
                     auto learned=learned_priorities.find(key);if(learned!=learned_priorities.end())value=learned->second;
                     long hint=oracle_index(action);if(hint>=0){value=-1000000000L+hint;++out.stats.oracle_hits;}
                     Item queued{value,key,index,serial++};
@@ -448,10 +464,13 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                         while(worst!=lazy_frontier.begin()){--worst;if(std::get<3>(*worst)>=0)break;}
                         if(worst==lazy_frontier.end() || std::get<3>(*worst)<0 || ! (queued<*worst)){
                             ++out.stats.pending_discarded;out.stats.pruning=true;continue;}
+                        if(protected_queue)baseline_frontier.erase(pending.at(std::get<3>(*worst)).baseline_item);
                         pending.erase(std::get<3>(*worst));lazy_frontier.erase(worst);
                         ++out.stats.pending_discarded;out.stats.pruning=true;
                     }
-                    pending.emplace(std::get<3>(queued),Pending{action,queued});lazy_frontier.insert(queued);
+                    Item base_queued=protected_queue?Item{base_value,key,index,std::get<3>(queued)}:Item{};
+                    pending.emplace(std::get<3>(queued),Pending{action,queued,base_queued});lazy_frontier.insert(queued);
+                    if(protected_queue)baseline_frontier.insert(base_queued);
                     ++out.stats.pending_queued;out.stats.pending_peak=std::max(out.stats.pending_peak,long(pending.size()));
                 }
                 continue;
@@ -463,6 +482,7 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 if(audited && out.stats.distinct_children>=long(max_children_))throw std::runtime_error("max_children");
                 if (out.stats.actions_attempted>=b.max_actions) throw std::runtime_error("max_actions");
                 ++out.stats.actions_attempted;
+                if(reserved_action)++out.stats.baseline_reserved_actions;
                 Expression child; PendingOperation operation; auto op_start=Time::now();
                 try { ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
                       operation=prepare_operation(current.expr,action,b);

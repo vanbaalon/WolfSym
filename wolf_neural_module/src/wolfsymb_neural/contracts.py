@@ -195,6 +195,7 @@ class Statistics:
     pending_queued: int = 0
     pending_peak: int = 0
     pending_discarded: int = 0
+    baseline_reserved_actions: int = 0
     controller_calls: int = 0
     controller_skips: int = 0
     controller_abstentions: int = 0

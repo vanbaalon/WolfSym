@@ -24,7 +24,7 @@ def inputs(catalogue="v2",per_family=12):
         *D.existing_trajectory_seeds(SOURCE,OLD,TEACHERS,split='validation',maximum=12)]
 
 
-def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortized=True,isolated=False,job_seconds=3500):
+def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortized=True,isolated=False,job_seconds=3500,reserve_every=0):
     from contextlib import ExitStack
     from time import monotonic
     from wolfsymb_neural.search.native import search as native_search
@@ -32,6 +32,7 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
     from wolfsymb_neural.garden.store import GardenStore
     import base64
     if not 0<job_seconds<=3600 or not budgets or min(budgets)<=0 or max(budgets)>=job_seconds:raise ValueError('comparison job/time bounds')
+    if type(reserve_every) is not int or not 0<=reserve_every<=1024 or reserve_every and profile!='audit-lazy':raise ValueError('invalid baseline reserve')
     job_started=monotonic()
     m=D._manifest(Path(dataset)/'dataset.json')
     cases=[r for r in m['cases'] if r['split']=='validation' and 'tensors' in r]
@@ -39,7 +40,7 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
     catalogue=m['identity']['budget']['catalogue'];dimension=M.contract(catalogue)[1]
     identity={'dataset':m['id'],'models':[sha(Path(models)/f'seed-{s}'/'best/checkpoint.json') for s in (0,1,2)],
         'budgets':list(budgets),'profile':profile,'amortized':amortized,'isolated':isolated,'kernel':kernel.provenance(),
-        'resident_protocol':'prewarm-each-request/2' if isolated else None,
+        'resident_protocol':'prewarm-each-request/2' if isolated else None,'baseline_reserve_every':reserve_every,
         'script_sha256':sha(Path(__file__))}
     run_id=digest_json(identity);artifacts=LOCAL/'controller-comparison-paths'/run_id;artifacts.mkdir(parents=True,exist_ok=True)
     observations=[];parity=[];loading=[];last=monotonic()
@@ -55,7 +56,7 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
             solvers={}
             if isolated:
                 for name,checkpoint in (('b2',None),('neural',Path(models)/f'seed-{seed}'/'best')):
-                    solver=stack.enter_context(DeadlineSolver(checkpoint,profile=profile,max_children=512,amortized=amortized))
+                    solver=stack.enter_context(DeadlineSolver(checkpoint,profile=profile,max_children=512,amortized=amortized,reserve_every=reserve_every if name=='neural' else 0))
                     solver.warm();solvers[name]=solver
             for ordinal,row in enumerate(cases):
                 with GardenStore(m.get('garden_directory',Path(dataset)/'garden')) as store:
@@ -80,6 +81,7 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
                             else:
                                 session=kernel.ws._core.neural.Session();session.search_profile(profile,512)
                                 if name=='neural':policy.install(session)
+                                if name=='neural' and reserve_every:session.baseline_reserve(reserve_every)
                                 document=native_search(expr,budget=b,strategy=name,session=session).to_dict()
                             stats=document['stats']
                             timeline=envelope.get('incumbents',stats['verified_improvements'])
@@ -89,6 +91,7 @@ def compare(dataset,models,output,*,budgets=(.1,1.,10.),profile="legacy",amortiz
                                 'fallback':next((f for f in stats['failures'] if f['stage']=='controller_fallback'),None),
                                 'controller_calls':stats['controller_calls'],'controller_skips':stats['controller_skips'],
                                 'controller_abstentions':stats['controller_abstentions'],'verified_improvements':timeline,
+                                'baseline_reserved_actions':stats.get('baseline_reserved_actions',0),
                                 'worker_completed':envelope.get('worker_completed'),'snapshots_admitted':envelope.get('snapshots_admitted'),
                                 'checkpoint_loading_seconds':envelope.get('checkpoint_loading_seconds'),
                                 'startup_seconds':envelope.get('startup_seconds'),'resident_worker':envelope.get('resident_worker'),

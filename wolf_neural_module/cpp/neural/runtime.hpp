@@ -3,6 +3,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <stdexcept>
 #include <string>
 #include <vector>
 #include "neural/kernel_bridge.hpp"
@@ -37,7 +38,7 @@ struct NativeStats {
     long max_depth_expanded=0, max_depth_reached=0;
     long cached_noops_skipped=0, identity_results=0, distinct_children=0;
     long pending_queued=0, pending_peak=0, controller_calls=0, controller_skips=0, controller_abstentions=0;
-    long pending_discarded=0, oracle_hits=0;
+    long pending_discarded=0, oracle_hits=0, baseline_reserved_actions=0;
     bool enumeration_complete=true, pruning=false;
     double network_seconds=0;
     std::string controller_fallback;
@@ -79,6 +80,11 @@ public:
     Expression apply(const Expression&,const NativeAction&,const Limits&,const Expression& initial=Expression());
     NativeGraph graph(const Expression&,const Limits&,size_t max_nodes=64,const std::string& policy="bfs");
     void controller_schedule(bool amortized) { std::lock_guard lock(mutex_);controller_amortized_=amortized; }
+    void baseline_reserve(size_t every=0) {
+        std::lock_guard lock(mutex_);
+        if(every>1024)throw std::invalid_argument("baseline reserve period bound");
+        baseline_reserve_every_=every;
+    }
     void search_profile(const std::string&,size_t max_children=64,size_t max_pending=16384);
     void pending_oracle(const std::vector<NativeAction>&);
     void set_incumbent_sink(std::function<void(const NativeResult&)>);
@@ -99,6 +105,7 @@ private:
     struct Proposals { std::vector<NativeAction> actions; bool complete; };
     std::map<std::string,Proposals> proposals_;
     bool controller_amortized_=true;
+    size_t baseline_reserve_every_=0;
     std::string search_profile_="legacy";
     size_t max_children_=64, max_pending_=16384;
     std::vector<NativeAction> pending_oracle_;

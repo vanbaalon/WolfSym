@@ -32,6 +32,7 @@ nb::dict result_dict(NativeResult& result) {
           stats["max_depth_expanded"]=s.max_depth_expanded; stats["max_depth_reached"]=s.max_depth_reached;
           stats["cached_noops_skipped"]=s.cached_noops_skipped;stats["identity_results"]=s.identity_results;stats["distinct_children"]=s.distinct_children;
           stats["pending_queued"]=s.pending_queued;stats["pending_peak"]=s.pending_peak;stats["pending_discarded"]=s.pending_discarded;
+          stats["baseline_reserved_actions"]=s.baseline_reserved_actions;
           stats["controller_calls"]=s.controller_calls;stats["controller_skips"]=s.controller_skips;stats["controller_abstentions"]=s.controller_abstentions;stats["oracle_hits"]=s.oracle_hits;
           stats["states_checked"]=s.states_checked; stats["duplicate_states"]=s.duplicate_states;
           stats["operation_failures"]=s.operation_failures; stats["enumeration_complete"]=s.enumeration_complete;
@@ -43,8 +44,8 @@ nb::dict result_dict(NativeResult& result) {
           out["stats"]=stats; return out;
 }
 void bind(nb::module_ m) {
-    m.def("version",[] { return "0.3.0"; });
-    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2","v3"); d["action_version"]="rational-macros/2.1"; d["action_versions"]=nb::make_tuple("rational-macros/1","rational-macros/2.1","rational-macros/3"); d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4","neural"); d["native_inference"]=true; d["controller"]="arithmetic-controller/2"; d["controller_features"]="arithmetic-relations/4"; d["controller_feature_versions"]=nb::make_tuple("arithmetic-relations/4","arithmetic-relations/5"); d["controller_versions"]=nb::make_tuple("arithmetic-controller/2","arithmetic-controller/3","arithmetic-controller/4"); d["timing_version"]="algebra-boundary/1"; return d; });
+    m.def("version",[] { return "0.3.1"; });
+    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2","v3"); d["action_version"]="rational-macros/2.1"; d["action_versions"]=nb::make_tuple("rational-macros/1","rational-macros/2.1","rational-macros/3"); d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4","neural"); d["native_inference"]=true; d["controller"]="arithmetic-controller/2"; d["controller_features"]="arithmetic-relations/4"; d["controller_feature_versions"]=nb::make_tuple("arithmetic-relations/4","arithmetic-relations/5"); d["controller_versions"]=nb::make_tuple("arithmetic-controller/2","arithmetic-controller/3","arithmetic-controller/4"); d["timing_version"]="algebra-boundary/1"; d["baseline_reserve"]="retained-b2-periodic/1"; return d; });
     m.def("controller_predict",[](size_t width,const std::vector<float>& input,const std::vector<float>& bias,const std::vector<float>& output,const std::vector<float>& output_bias,const std::vector<std::vector<float>>& rows) {
         Controller model{width,input,bias,output,output_bias};model.validate();std::vector<std::vector<float>> results;
         for(const auto& row:rows){if(row.size()!=controller_dimension)throw std::invalid_argument("feature dimension mismatch");ControllerFeatures f{};std::copy(row.begin(),row.end(),f.begin());auto y=model.predict(f);results.emplace_back(y.begin(),y.end());}return results;
@@ -75,6 +76,7 @@ void bind(nb::module_ m) {
       },nb::arg("width"),nb::arg("input"),nb::arg("bias"),nb::arg("output")=std::vector<float>{},nb::arg("output_bias")=std::vector<float>{})
       .def("use_controller",&Session::install_controller)
       .def("controller_schedule",&Session::controller_schedule)
+      .def("baseline_reserve",&Session::baseline_reserve,nb::arg("every")=0)
       .def("search_profile",&Session::search_profile,nb::arg("profile"),nb::arg("max_children")=64,nb::arg("max_pending")=16384)
       .def("pending_oracle",[](Session& session,nb::list path){
           std::vector<NativeAction> actions;

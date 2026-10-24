@@ -54,6 +54,31 @@ TEST_CASE("research pending scheduler defers siblings and respects bounds", "[ne
     s.search_profile("audit-eager",0);auto zero=s.search(e,b);REQUIRE(zero.stats.actions_attempted==0);REQUIRE(zero.value==e);
     REQUIRE_THROWS_AS(s.search_profile("invalid"),std::invalid_argument);
 }
+TEST_CASE("periodic B2 exploration shares bounded queues and attempted-action budgets", "[neural][reserve]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"reserveX"),y=wolfsymb::symbol(c,"reserveY");
+    auto e=wolfsymb::add(wolfsymb::pow_si(wolfsymb::add(x,y),3),wolfsymb::div(c->one(),wolfsymb::add(x,c->one())));
+    auto model=std::make_shared<Controller>();model->width=0;model->dimension=413;
+    model->input.assign(413*3,0);model->bias={0,-30,0};model->input[(384+3)*3]=1;model->validate();
+    Limits b;b.seconds=30;b.catalogue="v3";b.max_actions=24;b.max_candidates=4;b.max_subsets=4;b.max_depth=5;
+    Session baseline;baseline.search_profile("audit-lazy",512);auto expected=baseline.search(e,b);
+    Session session;session.search_profile("audit-lazy",512);session.install_controller(model);session.controller_schedule(false);
+    session.baseline_reserve(1);auto all=session.search(e,b,"leaf_count","neural");
+    REQUIRE(all.value==expected.value);REQUIRE(all.stats.actions_attempted==expected.stats.actions_attempted);
+    REQUIRE(all.stats.identity_results==expected.stats.identity_results);
+    REQUIRE(all.stats.distinct_children==expected.stats.distinct_children);
+    REQUIRE(all.stats.baseline_reserved_actions==all.stats.actions_attempted);
+    session.clear();session.baseline_reserve(4);auto quarter=session.search(e,b,"leaf_count","neural");
+    REQUIRE(quarter.stats.baseline_reserved_actions==quarter.stats.actions_attempted/4);
+    REQUIRE(KernelBridge::equal(e,quarter.value));
+    session.search_profile("audit-lazy",512,2);auto bounded=session.search(e,b,"leaf_count","neural");
+    REQUIRE(bounded.stats.pending_peak<=2);REQUIRE(bounded.stats.baseline_reserved_actions==bounded.stats.actions_attempted/4);
+    session.clear();session.baseline_reserve(0);auto disabled=session.search(e,b,"leaf_count","neural");
+    REQUIRE(disabled.stats.baseline_reserved_actions==0);
+    session.baseline_reserve(4);b.max_actions=0;auto zero=session.search(e,b,"leaf_count","neural");
+    REQUIRE(zero.stats.actions_attempted==0);REQUIRE(zero.stats.baseline_reserved_actions==0);
+    REQUIRE_THROWS_AS(session.baseline_reserve(1025),std::invalid_argument);
+    session.search_profile("legacy");REQUIRE_THROWS_AS(session.search(e,b,"leaf_count","neural"),std::invalid_argument);
+}
 TEST_CASE("hard-form checks reject rational sums and obey expired deadlines", "[neural]") {
     auto c=wolfsymb::Context::default_context();
     auto x=wolfsymb::symbol(c,"formX"), y=wolfsymb::symbol(c,"formY");

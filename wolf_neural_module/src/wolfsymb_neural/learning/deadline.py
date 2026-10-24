@@ -12,7 +12,7 @@ import time
 from ..serialization import MAX_JSON_BYTES
 
 
-def _worker(connection,checkpoint,profile,max_children,amortized):
+def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every):
     from .. import kernel
     from ..contracts import Budget,Goal,Statistics,SimplifyResult,Step
     from ..check import verify,domain_conditions
@@ -20,7 +20,10 @@ def _worker(connection,checkpoint,profile,max_children,amortized):
     from ..search.native import search,native_limits,from_raw_action
     from .controller import ControllerPolicy
     started=time.monotonic();kernel.ws.set_threads(1)
-    try:policy=ControllerPolicy(checkpoint,amortized=amortized) if checkpoint else None
+    try:
+        policy=ControllerPolicy(checkpoint,amortized=amortized) if checkpoint else None
+        if reserve_every and not hasattr(kernel.ws._core.neural.Session,'baseline_reserve'):
+            raise ValueError('baseline reserve requires native runtime 0.3.1+')
     except Exception as e:
         connection.send_bytes(json.dumps({'error':f'checkpoint: {type(e).__name__}: {e}'}).encode());return
     if policy:policy.install(kernel.ws._core.neural.Session())
@@ -32,6 +35,7 @@ def _worker(connection,checkpoint,profile,max_children,amortized):
         expr=kernel.decode(request['expression']);budget=Budget(**request['budget']);deadline_at=request['deadline'];initial=kernel.conditions(expr,budget)
         session=kernel.ws._core.neural.Session();session.search_profile(profile,max_children);quarantined=[False]
         if policy:policy.install(session)
+        if reserve_every:session.baseline_reserve(reserve_every)
         def deadline():
             if time.monotonic()>=deadline_at:raise ResourceLimit('wall_time')
         def send(kind,document):
@@ -64,16 +68,19 @@ def _worker(connection,checkpoint,profile,max_children,amortized):
 
 
 class DeadlineSolver:
-    def __init__(self,checkpoint=None,*,profile="legacy",max_children=64,amortized=True):
+    def __init__(self,checkpoint=None,*,profile="legacy",max_children=64,amortized=True,reserve_every=0):
         if profile not in ("legacy","audit-eager","audit-lazy") or not 0<=max_children<=1000000 or type(amortized) is not bool:raise ValueError("invalid isolated search configuration")
         self.profile,self.max_children,self.amortized=profile,max_children,amortized
+        if type(reserve_every) is not int or not 0<=reserve_every<=1024 or reserve_every and (profile!='audit-lazy' or not checkpoint):
+            raise ValueError('baseline reserve requires a checkpoint, audit-lazy and period 0..1024')
+        self.reserve_every=reserve_every
         self.checkpoint=str(checkpoint) if checkpoint else None;self.process=self.connection=None
         self.loading_seconds=0.;self.replacements=0
 
     def warm(self,seconds=30):
         if self.process and self.process.is_alive():return
         ctx=multiprocessing.get_context('spawn');parent,child=ctx.Pipe()
-        process=ctx.Process(target=_worker,args=(child,self.checkpoint,self.profile,self.max_children,self.amortized),daemon=True);process.start();child.close()
+        process=ctx.Process(target=_worker,args=(child,self.checkpoint,self.profile,self.max_children,self.amortized,self.reserve_every),daemon=True);process.start();child.close()
         self.process,self.connection=process,parent
         if not parent.poll(max(0.,seconds)):
             self._retire();raise TimeoutError('worker startup exceeded allowance')
