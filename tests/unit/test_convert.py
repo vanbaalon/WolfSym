@@ -319,3 +319,22 @@ check(F(1, 2, 3) = F(1, 2, 3))
 check(k(a, b) = f(a, b) + 1)
 """, out=out)
     assert it.failed == [] and it.passed == 8, out.getvalue()
+
+
+def test_literal_symbol_parameters_rhs_conditions_and_list_definitions():
+    ws = convert_text("""A[i_, i_, pmax, x_] := a[i, i]
+A[i_, j_, pmax, x_] := 0 /; i != j
+A[i_, i_, pmax - 1, x_] := 0
+{{B[1, x_], B[2, x_]}} = {{xi[x], et[x]}}
+{u1, u2} = {3, 4}
+""")
+    assert "A(?i, ?i, pmax, ?x) := a(i, i)" in ws and "cond(A(?i, ?j, pmax, ?x), i != j) := 0" in ws
+    out = io.StringIO()
+    it = run_text(ws + """check(A(2, 2, pmax, y) = a(2, 2))
+check(A(1, 2, pmax, y) = 0)
+check(A(1, 1, pmax - 1, y) = 0)
+check(A(1, 1, q, y) = A(1, 1, q, y))
+check(B(2, t) = et(t))
+check(u2 = 4)
+""", out=out)
+    assert it.failed == [] and it.passed == 6, out.getvalue()

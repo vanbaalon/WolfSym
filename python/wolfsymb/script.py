@@ -550,7 +550,9 @@ class Interpreter:
         n = len(lhs["args"])
         f = base if base is not None and len(base.params) == n and not base.placeholder else \
             base.others.get(n) if base is not None else None
-        specs = [self.arg_spec(a, home) for a in lhs["args"]]
+        from .patterns import has_meta
+        literal_names = any(has_meta(a) for a in lhs["args"])     # f(?x, n): n is a literal symbol
+        specs = [self.arg_spec(a, home, literal_names) for a in lhs["args"]]
         if guard is not None:
             if f is None:
                 f = UserFunction(name, [f"_{k}" for k in range(len(specs))], None, home)
@@ -596,9 +598,9 @@ class Interpreter:
                 return (self.eval(body, local),)
         return None
 
-    def arg_spec(self, a, env):
+    def arg_spec(self, a, env, literal_names=False):
         from .patterns import has_meta
-        if a.get("atom") == "sym" and a["value"] not in CONSTANTS:
+        if a.get("atom") == "sym" and a["value"] not in CONSTANTS and not literal_names:
             return ("var", a["value"])
         if has_meta(a):
             return ("pattern", a, env)

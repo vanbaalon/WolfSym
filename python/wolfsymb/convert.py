@@ -404,8 +404,8 @@ def pattern_arg(a):
     """A definition's parameter: x_ -> x, an unnamed _ -> a fresh name, {r_, s_} -> list(r, s)
     (a list pattern), a literal -> its value."""
     if a.get("head") == "Pattern":
-        if a["args"][1].get("head") in ("BlankSequence", "BlankNullSequence"):
-            return conv(a)        # ?x... : a sequence clause
+        if a["args"][1].get("head") in ("BlankSequence", "BlankNullSequence") or (_meta_params and _meta_params[-1]):
+            return conv(a)        # ?x... (a sequence clause), or ?x beside literal parameters
         return S(ident(a["args"][0]["value"]))
     if a.get("head") == "Optional":
         raise Untranslatable("optional arguments x_ : default")
@@ -448,10 +448,45 @@ def assignment(args):
         _sequence_names.pop()
 
 
+def _top_args(lhs):
+    """The arguments of a definition's left side (curried f[a][b] included)."""
+    while lhs.get("head") in ("Condition", "HoldPattern", "Verbatim"):
+        lhs = lhs["args"][0]
+    if lhs.get("head") == "Call":
+        return _top_args(lhs["args"][0]) + lhs["args"][1:]
+    return lhs.get("args", []) if "head" in lhs and lhs["head"] not in ("Part", "List") else []
+
+
+def _needs_metas(lhs) -> bool:
+    """Literal symbols among the parameters (f[x_, n] := ...) or a repeated pattern name
+    (f[i_, i_] := ...): the parameters are then written as pattern variables ?x."""
+    args = _top_args(lhs)
+    names = [a["args"][0]["value"] for a in args if a.get("head") == "Pattern"]
+    return any(a.get("atom") == "sym" and a["value"] not in ("True", "False") for a in args) or \
+        len(names) != len(set(names))
+
+
+_meta_params = []
+
+
 def _assignment(lhs, rhs):
     # f[n_] := f[n] = rhs (memoisation): script functions memoise by themselves
     if rhs.get("head") == "Set" and rhs["args"][0] == _strip_patterns(lhs):
         rhs = rhs["args"][1]
+    if lhs.get("head") == "List" and rhs.get("head") == "List" and len(lhs["args"]) == len(rhs["args"]):
+        # {a, b} = {1, 2} and {{f[x_], ...}} = {{...}}: element by element
+        return C("void", *[_assignment(l, r) for l, r in zip(lhs["args"], rhs["args"])])
+    if rhs.get("head") == "Condition" and _has_pattern(lhs):
+        # f[x_] := rhs /; test is the guarded definition f[x_] /; test := rhs
+        lhs, rhs = {"head": "Condition", "args": [lhs, rhs["args"][1]]}, rhs["args"][0]
+    _meta_params.append(_needs_metas(lhs))
+    try:
+        return _assignment_target(lhs, rhs)
+    finally:
+        _meta_params.pop()
+
+
+def _assignment_target(lhs, rhs):
     if lhs.get("head") == "Part" and lhs["args"][0].get("atom") == "sym":
         # m[[i, j]] = v
         return C("setPart", S(ident(lhs["args"][0]["value"])), *[conv(a) for a in lhs["args"][1:]], conv(rhs))

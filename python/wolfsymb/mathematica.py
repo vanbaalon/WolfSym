@@ -66,6 +66,9 @@ def _letter_escape(m):
     name = m.group(1)
     if name in _NAMED:
         return m.group(0)
+    if name in ("NoBreak", "InvisibleSpace", "AlignmentMarker", "InvisiblePrefixScriptBase",
+                "InvisiblePostfixScriptBase"):
+        return ""
     g = _greek_escape(name)
     if g != name:
         return g

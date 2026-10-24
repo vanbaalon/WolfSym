@@ -102,7 +102,8 @@ _OPERATOR_CHARS = {
     "Implies": " => ", "TwoWayRule": " <-> ", "DirectedEdge": " -> ", "UndirectedEdge": " <-> ",
     "Transpose": "", "ConjugateTranspose": "", "Prime": "'", "DoublePrime": "''", "Degree": " Degree ",
     "LeftDoubleBracket": "[[", "RightDoubleBracket": "]]", "VeryThinSpace": " ", "ThinSpace": " ",
-    "NonBreakingSpace": " ", "SpaceIndicator": " ", "Null": "",
+    "NonBreakingSpace": " ", "SpaceIndicator": " ", "Null": "", "NoBreak": "", "AlignmentMarker": "",
+    "InvisiblePrefixScriptBase": "", "InvisiblePostfixScriptBase": "", "AutoSpace": " ",
 }
 
 
