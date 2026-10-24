@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "core/deadline.hpp"
+#include "core/pool.hpp"
 #include "core/threads.hpp"
 
 namespace wolfsymb {
@@ -16,24 +17,12 @@ Expr map_sum_parallel(const Expr& e, const std::function<Expr(const Expr&)>& f, 
     if (a.terms.size() < min_terms || workers <= 1) return Expr();
     Context* ctx = e.ctx();
     std::vector<Expr> parts(workers);
-    std::vector<std::exception_ptr> errors(workers);
-    std::vector<std::thread> ts;
-    CancelToken token = cancel_token();
-    for (size_t w = 0; w < workers; ++w)
-        ts.emplace_back([&, w] {
-            try {
-                WorkerScope scope(token);
-                std::vector<Expr> chunk;
-                if (w == 0 && !a.constant.is_zero()) chunk.push_back(number(ctx, a.constant));
-                for (size_t i = w; i < a.terms.size(); i += workers) chunk.push_back(scale(a.coeffs[i], a.terms[i]));
-                parts[w] = f(add(ctx, chunk));
-            } catch (...) {
-                errors[w] = std::current_exception();
-            }
-        });
-    for (auto& t : ts) t.join();
-    for (auto& err : errors)
-        if (err) std::rethrow_exception(err);
+    parallel_for((int)workers, [&](int w) {
+        std::vector<Expr> chunk;
+        if (w == 0 && !a.constant.is_zero()) chunk.push_back(number(ctx, a.constant));
+        for (size_t i = (size_t)w; i < a.terms.size(); i += workers) chunk.push_back(scale(a.coeffs[i], a.terms[i]));
+        parts[w] = f(add(ctx, chunk));
+    });
     return add(ctx, parts);
 }
 

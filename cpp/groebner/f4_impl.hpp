@@ -21,6 +21,7 @@
 #include <flint/ulong_extras.h>
 
 #include "core/deadline.hpp"
+#include "core/pool.hpp"
 #include "core/error.hpp"
 #include "groebner/f4.hpp"
 #include "num/num.hpp"
@@ -706,25 +707,7 @@ private:
                 }
             }
         };
-        if (nt == 1) {
-            run_blocks(0);
-        } else {
-            CancelToken token = cancel_token();
-            std::vector<std::exception_ptr> err(nt);
-            std::vector<std::thread> pool;
-            for (int t = 0; t < nt; ++t)
-                pool.emplace_back([&, t]() {
-                    try {
-                        WorkerScope scope(token);
-                        run_blocks(t);
-                    } catch (...) {
-                        err[t] = std::current_exception();
-                    }
-                });
-            for (auto& th : pool) th.join();
-            for (auto& e : err)
-                if (e) std::rethrow_exception(e);
-        }
+        parallel_for(nt, run_blocks);
         double t3 = now();
         st.t_reduce += t3 - t2;
         // The new rows (echelon form, matrix columns), in compact non-pivot columns for the
@@ -1142,15 +1125,7 @@ private:
     template <class F>
     static void run_parallel(F& work, int threads, size_t items) {
         int nt = (int)std::min<size_t>((size_t)std::max(1, threads), std::max<size_t>(1, items / 4));
-        if (nt <= 1) { work(); return; }
-        CancelToken token = cancel_token();
-        std::vector<std::thread> pool;
-        for (int i = 0; i < nt; ++i)
-            pool.emplace_back([&]() {
-                WorkerScope scope(token);
-                work();
-            });
-        for (auto& th : pool) th.join();
+        parallel_for(nt, [&](int) { work(); });
     }
     bool coefficient(fmpq_t q, const fmpz_t a, fmpz_t delta, fmpz_t x) const {
         fmpz_mul(x, delta, a);

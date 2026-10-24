@@ -10,6 +10,7 @@
 #include "core/threads.hpp"
 
 #include "core/deadline.hpp"
+#include "core/pool.hpp"
 #include "algebra/quotient.hpp"
 #include "poly/modular.hpp"
 #include "expr/ops.hpp"
@@ -639,23 +640,11 @@ Terms NCAlgebra::mul(const Terms& a, const Terms& b) const {
     size_t workers = std::min<size_t>((size_t)get_threads(), a.size() / 8);
     if (workers <= 1 || a.size() * b.size() < 20000) return reduce(free_mul(a, b));
     std::vector<Terms> results(workers);
-    std::vector<std::thread> ts;
-    std::vector<std::exception_ptr> errors(workers);
-    CancelToken token = cancel_token();
-    for (size_t w = 0; w < workers; ++w)
-        ts.emplace_back([&, w] {
-            try {
-                WorkerScope scope(token);
-                Terms part;
-                for (size_t i = w; i < a.size(); i += workers) part.push_back(a[i]);
-                results[w] = reduce(free_mul(part, b));
-            } catch (...) {
-                errors[w] = std::current_exception();
-            }
-        });
-    for (auto& th : ts) th.join();
-    for (auto& e : errors)
-        if (e) std::rethrow_exception(e);
+    parallel_for((int)workers, [&](int w) {
+        Terms part;
+        for (size_t i = (size_t)w; i < a.size(); i += workers) part.push_back(a[i]);
+        results[w] = reduce(free_mul(part, b));
+    });
     while (results.size() > 1) {
         std::vector<Terms> next;
         for (size_t i = 0; i + 1 < results.size(); i += 2) next.push_back(add(results[i], results[i + 1]));

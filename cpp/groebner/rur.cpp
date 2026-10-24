@@ -308,30 +308,14 @@ RURStatus rur_last_variable(const std::vector<QPoly>& basis, int n, RUR& out, lo
     size_t degree = 0;
     long good = 0, used = 0;
     bool witnesses_ok = false;
-    CancelToken token = cancel_token();
     auto batch_run = [&](int batch, std::vector<uint32_t>& ps, std::vector<ModRUR>& res) {
         ps.resize(batch);
         for (auto& pp : ps) pp = take_prime();
         res.assign(batch, ModRUR{});
-        std::vector<std::exception_ptr> err(threads);
         std::atomic<int> next_k{0};
-        auto worker = [&](int w) {
-            try {
-                WorkerScope scope(token);
-                for (int k; (k = next_k.fetch_add(1)) < batch;) res[k] = rur_mod(basis, n, ps[k], S, 0x5eed + (uint64_t)k);
-            } catch (...) {
-                err[w] = std::current_exception();
-            }
-        };
-        int nt = std::min(threads, batch);
-        if (nt <= 1) worker(0);
-        else {
-            std::vector<std::thread> pool;
-            for (int t = 0; t < nt; ++t) pool.emplace_back(worker, t);
-            for (auto& th : pool) th.join();
-        }
-        for (auto& e : err)
-            if (e) std::rethrow_exception(e);
+        parallel_for(std::min(threads, batch), [&](int) {
+            for (int k; (k = next_k.fetch_add(1)) < batch;) res[k] = rur_mod(basis, n, ps[k], S, 0x5eed + (uint64_t)k);
+        });
         used += batch;
     };
     for (int round = 0; round < 100000; ++round) {

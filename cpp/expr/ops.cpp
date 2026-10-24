@@ -1,4 +1,5 @@
 #include "core/deadline.hpp"
+#include "core/pool.hpp"
 #include "expr/ops.hpp"
 
 #include <exception>
@@ -412,22 +413,8 @@ std::vector<std::vector<Expr>> jacobian(const std::vector<Expr>& fs, const std::
         rows(0, fs.size());
         return out;
     }
-    std::vector<std::thread> ts;
-    std::vector<std::exception_ptr> errors(workers);
     size_t chunk = (fs.size() + workers - 1) / workers;
-    CancelToken token = cancel_token();
-    for (size_t w = 0; w < workers; ++w)
-        ts.emplace_back([&, w] {
-            try {
-                WorkerScope scope(token);
-                rows(w * chunk, std::min(fs.size(), (w + 1) * chunk));
-            } catch (...) {
-                errors[w] = std::current_exception();
-            }
-        });
-    for (auto& t : ts) t.join();
-    for (auto& e : errors)
-        if (e) std::rethrow_exception(e);
+    parallel_for((int)workers, [&](int w) { rows((size_t)w * chunk, std::min(fs.size(), ((size_t)w + 1) * chunk)); });
     return out;
 }
 

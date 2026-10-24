@@ -20,6 +20,7 @@
 #include <flint/ulong_extras.h>
 
 #include "core/deadline.hpp"
+#include "core/pool.hpp"
 #include "core/threads.hpp"
 #include "eta/eta.hpp"
 #include "expr/ops.hpp"
@@ -619,26 +620,7 @@ void compute_weight(State& S, int w) {
         std::vector<ulong> primes;
         for (int t = 0; t < T; ++t) primes.push_back(p = n_nextprime(p, 1));
         std::vector<ModSolution> sols(T);
-        std::vector<std::exception_ptr> errs(T);
-        CancelToken token = cancel_token();
-        std::vector<std::thread> workers;
-        for (int t = 1; t < T; ++t)
-            workers.emplace_back([&, t] {
-                try {
-                    WorkerScope scope(token);
-                    sols[t] = solve(primes[t], false);
-                } catch (...) {
-                    errs[t] = std::current_exception();
-                }
-            });
-        try {
-            sols[0] = solve(primes[0], false);
-        } catch (...) {
-            errs[0] = std::current_exception();
-        }
-        for (auto& th : workers) th.join();
-        for (auto& e : errs)
-            if (e) std::rethrow_exception(e);
+        parallel_for(T, [&](int t) { sols[t] = solve(primes[t], false); });
         for (int t = 0; t < T && !done; ++t) done = absorb(sols[t], primes[t], false);
     }
     if (!result.empty() && (long)free_cols.size() == target_free) {

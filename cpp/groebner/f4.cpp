@@ -17,6 +17,7 @@
 #include <flint/ulong_extras.h>
 
 #include "core/deadline.hpp"
+#include "core/pool.hpp"
 #include "core/error.hpp"
 
 namespace wolfsymb::gb {
@@ -261,7 +262,6 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
 
     QStats local;
     QStats& st = opt.stats ? *opt.stats : local;
-    CancelToken token = cancel_token();
     Trace trace;
     Layout layout;
     Lift lift_re, lift_im;
@@ -381,26 +381,11 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
         for (auto& p : ps) p = take_prime();
         std::vector<Img> res(batch);
         std::vector<char> okv(batch, 0);
-        std::vector<std::exception_ptr> err(threads);
         std::atomic<int> next_k{0};
         double tb = now();
-        auto worker = [&](int w) {
-            try {
-                WorkerScope scope(token);
-                for (int k; (k = next_k.fetch_add(1)) < batch;) okv[k] = image(ps[k], res[k], 1);
-            } catch (...) {
-                err[w] = std::current_exception();
-            }
-        };
-        if (threads == 1) {
-            worker(0);
-        } else {
-            std::vector<std::thread> pool;
-            for (int t = 0; t < threads; ++t) pool.emplace_back(worker, t);
-            for (auto& t : pool) t.join();
-        }
-        for (auto& e : err)
-            if (e) std::rethrow_exception(e);
+        parallel_for(threads, [&](int) {
+            for (int k; (k = next_k.fetch_add(1)) < batch;) okv[k] = image(ps[k], res[k], 1);
+        });
         st.t_replay += now() - tb;
         st.primes += batch;
         st.full_runs += fallbacks.exchange(0);

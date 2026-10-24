@@ -15,6 +15,7 @@
 #include <flint/fmpz.h>
 
 #include "core/deadline.hpp"
+#include "core/pool.hpp"
 #include "core/error.hpp"
 
 namespace wolfsymb {
@@ -200,14 +201,10 @@ void kernel(arb_ptr out, const std::vector<SignedWord>& words, slong P) {
     ulong N = (ulong)P + 2;  // tail <= 2^(1-N) = 2^-(P+1)
     std::vector<Mpz> A(T1.size()), B(T2.size());
     if (P > 6000 && T1.size() + T2.size() > 2) {
-        std::exception_ptr err;
-        CancelToken token = cancel_token();
-        std::thread t([&] {
-            try { WorkerScope scope(token); run_trie(T2, P, N, B, false); } catch (...) { err = std::current_exception(); }
+        parallel_for(2, [&](int w) {
+            if (w == 0) run_trie(T1, P, N, A, true);
+            else run_trie(T2, P, N, B, false);
         });
-        run_trie(T1, P, N, A, true);
-        t.join();
-        if (err) std::rethrow_exception(err);
     } else {
         run_trie(T1, P, N, A, true);
         run_trie(T2, P, N, B, true);
