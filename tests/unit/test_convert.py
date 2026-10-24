@@ -233,3 +233,30 @@ def test_head_replacement_by_a_function():
     out = io.StringIO()
     it = run_text(ws + "check(v = 0)\ncheck(w = 6 r + 6 r^2 + r^3)\n", out=out)
     assert it.failed == [] and it.passed == 2, out.getvalue()
+
+
+def test_more_list_matrix_and_string_functions():
+    ws = convert_text("""a = DeleteCases[{1, x, 2, y}, _Integer]
+b = Delete[{a1, a2, a3}, 2]
+c = PadRight[{1, 2}, 4]
+d = MapAt[f, {1, 2, 3}, 2]
+e = MapThread[g, {{1, 2}, {3, 4}}]
+s = Plus @@@ {{u, v}, {w, 1}}
+m = MatrixExp[{{0, t}, {0, 0}}]
+bm = ArrayFlatten[{{{{1}}, {{2}}}, {{{3}}, {{4}}}}]
+pt = ParallelTable[i^2, {i, 3}]
+st = StringRiffle[{"a", "b"}, ", "]
+""")
+    out = io.StringIO()
+    it = run_text(ws + """check(a = list(x, y))
+check(b = list(a1, a3))
+check(c = list(1, 2, 0, 0))
+check(d = list(1, f(2), 3))
+check(e = list(g(1, 3), g(2, 4)))
+check(s = list(u + v, w + 1))
+check(m = list(list(1, t), list(0, 1)))
+check(bm = list(list(1, 2), list(3, 4)))
+check(pt = list(1, 4, 9))
+""", out=out)
+    assert it.failed == [] and it.passed == 9, out.getvalue()
+    assert it.env["st"] == "a, b"

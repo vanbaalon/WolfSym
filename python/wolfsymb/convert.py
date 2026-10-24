@@ -76,9 +76,13 @@ _SAME = {
     "NestList": "nestList", "Accumulate": "accumulate", "Differences": "differences", "Riffle": "riffle",
     "Partition": "partition", "Last": "last", "Thread": "thread", "Exponent": "exponent",
     "SeriesCoefficient": "seriesCoefficient", "Residue": "residue", "MatchQ": "matchQ", "Cases": "cases",
+    "DeleteCases": "deleteCases", "Delete": "delete", "PadRight": "padRight", "PadLeft": "padLeft",
+    "MapAt": "mapAt", "MapThread": "mapThread", "ArrayFlatten": "arrayFlatten",
+    "MatrixExp": "matrixExp", "StringReplace": "stringReplace", "StringRiffle": "stringRiffle",
+    "ParallelMap": "map",
 }
 # higher-order functions: which arguments are functions (built-in names there become lambdas)
-_FUNCTION_ARGS = {"Map": [0], "Select": [1], "Fold": [0], "FoldList": [0], "Nest": [0],
+_FUNCTION_ARGS = {"Map": [0], "ParallelMap": [0], "MapAt": [0], "Select": [1], "Fold": [0], "FoldList": [0], "Nest": [0],
                   "NestList": [0], "Array": [0], "Outer": [0], "Scan": [0], "SortBy": [1], "Composition": None,
                   "MapThread": [0], "Sort": [1], "Count": [], "MapIndexed": [0], "FixedPoint": [0]}
 # wrappers that are the identity for a script (display, timing, messages)
@@ -619,6 +623,10 @@ _SPECIAL = {
     "Set": assignment, "SetDelayed": assignment, "CompoundExpression": compound,
     "Module": scoping, "Block": scoping, "With": scoping, "Function": function,
     "Table": lambda a: binder_form("table", a[0], a[1:]), "Sum": lambda a: binder_form("sum", a[0], a[1:]),
+    "MapApply": lambda a: C("map", C("lam", C("binder", S("s1"), S("_")), apply_([a[0], S("s1")])), conv(a[1])),
+    "ParallelTable": lambda a: binder_form("table", a[0], a[1:]),
+    "ParallelSum": lambda a: binder_form("sum", a[0], a[1:]),
+    "ParallelDo": lambda a: binder_form("do", a[0], a[1:]),
     "Product": lambda a: binder_form("product", a[0], a[1:]), "Do": lambda a: binder_form("do", a[0], a[1:]),
     "Series": series, "D": d, "Integrate": integrate, "Limit": limit, "If": if_, "Which": which,
     "While": lambda a: C("while", *[conv(x) for x in a]), "For": for_,

@@ -1957,8 +1957,94 @@ def _cases(xs, p):
     return out
 
 
+def _delete_cases(xs, p):
+    return [x for x in _seq(xs) if not _match_q(x, p)]
+
+
+def _delete(xs, *ks):
+    """delete(list, k) and delete(list, list(list(k1), list(k2))) (1-based, negative from the end)."""
+    xs = list(_seq(xs))
+    if len(ks) == 1 and isinstance(ks[0], list):
+        idx = [_int(k[0] if isinstance(k, list) else k) for k in ks[0]]
+    else:
+        idx = [_int(ks[0])]
+    drop = {k - 1 if k > 0 else len(xs) + k for k in idx}
+    return [x for j, x in enumerate(xs) if j not in drop]
+
+
+def _pad(side):
+    def pad(xs, n, x=None):
+        xs, n = list(_seq(xs)), _int(n)
+        fill = api.number(0) if x is None else x
+        if len(xs) >= n:
+            return xs[:n] if side == "right" else xs[len(xs) - n:]
+        extra = [fill] * (n - len(xs))
+        return xs + extra if side == "right" else extra + xs
+    return pad
+
+
+def _map_at(f, xs, k):
+    xs = list(_seq(xs))
+    ks = [k] if not isinstance(k, list) else k
+    for kk in ks:
+        j = _int(kk[0] if isinstance(kk, list) else kk)
+        j = j - 1 if j > 0 else len(xs) + j
+        xs[j] = _call(f, xs[j])
+    return xs
+
+
+def _map_thread(f, lists):
+    return [_call(f, *row) for row in zip(*[_seq(l) for l in _seq(lists)])]
+
+
+def _array_flatten(blocks):
+    """A block matrix list(list(A, B), list(C, D)) as one matrix (a zero block may be written 0)."""
+    rows = []
+    for brow in _seq(blocks):
+        brow = _seq(brow)
+        height = next((len(b) for b in brow if isinstance(b, list)), 1)
+        widths = [len(b[0]) if isinstance(b, list) else None for b in brow]
+        for i in range(height):
+            row = []
+            for b, w in zip(brow, widths):
+                if isinstance(b, list):
+                    row += list(b[i])
+                else:
+                    raise ScriptError("arrayFlatten: scalar blocks need a known width")
+            rows.append(row)
+    return rows
+
+
+def _matrix_exp(m):
+    """exp of a nilpotent or diagonal matrix (the series stops), else unsupported."""
+    n = len(m)
+    if all(_num(m[i][j]) == 0 for i in range(n) for j in range(n) if i != j):
+        return [[api.exp(_num(m[i][i])) if i == j else api.number(0) for j in range(n)] for i in range(n)]
+    out = [[api.number(int(i == j)) for j in range(n)] for i in range(n)]
+    term, k = out, 1
+    while k <= n:
+        term = [[api.together(sum((_num(term[i][l]) * _num(m[l][j]) for l in range(n)), api.number(0)) / k)
+                 for j in range(n)] for i in range(n)]
+        if all(x == 0 for row in term for x in row):
+            return out
+        out = [[out[i][j] + term[i][j] for j in range(n)] for i in range(n)]
+        k += 1
+    raise ScriptError("matrixExp: only nilpotent and diagonal matrices are supported")
+
+
+def _string_replace(s, rules):
+    rules = rules if isinstance(rules, list) else [rules]
+    for r in rules:
+        s = s.replace(str(r[0]), str(r[1]))
+    return s
+
+
 LIBRARY = {
-    "matchQ": _match_q, "cases": _cases,
+    "matchQ": _match_q, "cases": _cases, "deleteCases": _delete_cases, "delete": _delete,
+    "padRight": _pad("right"), "padLeft": _pad("left"), "mapAt": _map_at, "mapThread": _map_thread,
+    "mapApply": lambda f, xs: [_call(f, *_seq(x)) for x in _seq(xs)], "arrayFlatten": _array_flatten,
+    "matrixExp": _matrix_exp, "stringReplace": _string_replace,
+    "stringRiffle": lambda xs, sep=" ": sep.join(x if isinstance(x, str) else _show(x) for x in _seq(xs)),
     "join": lambda *ls: [x for l in ls for x in _seq(l)], "range": _range_list, "rangeList": _range_list,
     "total": _total, "timesList": lambda v: _fold(lambda a, b: _broadcast("*", a, b), api.number(1), _seq(v)),
     "reverse": lambda v: list(reversed(_seq(v))), "sort": _sort,
