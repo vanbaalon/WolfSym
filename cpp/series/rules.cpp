@@ -396,6 +396,15 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
         return compose(a, [c, Dp, w](long k) { return mul((*Dp)(w.size(), k), number(c, Num(1) / factorial(k))); });
     }
     if (h->arity < 0) throw UnsupportedDomainError("series: unsupported function '" + h->name + "'");
+    if (!h->is_derivative()) {
+        switch (h->builtin) {  // not analytic in the expansion variable: no Taylor series through derivative heads
+            case Builtin::Re: case Builtin::Im: case Builtin::Conjugate: case Builtin::Abs: case Builtin::Arg:
+            case Builtin::ATan2: case Builtin::Lt: case Builtin::Le: case Builtin::Eq: case Builtin::Ne:
+            case Builtin::Not:
+                throw UnsupportedDomainError("series: '" + h->name + "' is not analytic in the expansion variable");
+            default: break;
+        }
+    }
     // User functions and derivative heads: Taylor expansion in the one
     // argument that depends on the variable.
     int dep_arg = -1;

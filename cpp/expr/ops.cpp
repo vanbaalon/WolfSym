@@ -168,6 +168,9 @@ public:
 
     // With the post-order of root precomputed (shared between variables).
     Expr d(const Expr& root, const std::vector<Expr>& order) {
+        if (is_boolean(root) && depends_on(root, x_))
+            throw UnsupportedDomainError("diff: a predicate depending on the variable is a step function "
+                                         "without a derivative here; write the expression with piecewise");
         memo_.reserve(order.size());
         for (const Expr& n : order) {
             check_deadline();

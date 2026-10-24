@@ -1514,6 +1514,7 @@ def capabilities() -> dict:
     return {
         "version": _ws.__version__,
         "digest_scheme": "wolfsymb-digest-v1",
+        "function_catalogue": "wolfsymb.function_catalogue()",
         "serialization_schema": 1,
         "functions": {name: callable(getattr(_ws, name, None)) for name in _CAPABILITIES},
         "neural_runtime": hasattr(_core, "neural"),

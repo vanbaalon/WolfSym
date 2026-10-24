@@ -1,0 +1,133 @@
+"""The function catalogue (GFX-CORE-004): for every typed function head, its identity, arity, domain,
+branch convention and which evaluators implement it.
+
+``function_catalogue()`` returns a JSON-compatible dict keyed by the native head name. Evaluators:
+
+- ``exact``: L0 folding of exact arguments (``True`` when some exact values are produced);
+- ``arb_real`` / ``arb_complex``: certified ball evaluation (``evaluate(..., backend="arb")``) at real or
+  non-real arguments;
+- ``codegen_real`` / ``codegen_complex``: ``codegen.compile`` in double / double complex;
+- ``series``: the series engine, when an argument depends on the expansion variable;
+- ``diff``: differentiation: ``True`` a closed form, ``"real-variable"`` a closed form only with respect to
+  a real-assumed symbol (otherwise an unevaluated derivative head), ``"derivative head"`` always an
+  unevaluated derivative head, ``False`` raises.
+
+The entries are checked against the dispatch by ``tests/unit/test_catalogue.py``, which calls every
+function on every backend the catalogue claims and checks that the others raise. A declared function
+(``wolfsymb.function``) is a symbolic object only: no numerical value, a derivative head for ``diff``,
+Taylor coefficients through derivative heads in ``series``. Browser support is not described here (the
+graphics layer publishes its own table against these identities).
+"""
+
+from __future__ import annotations
+
+import copy
+
+__all__ = ["function_catalogue"]
+
+_E = dict(exact=True, arb_real=True, arb_complex=True, codegen_real=True, codegen_complex=True,
+          series=True, diff=True)
+
+
+def _entry(mathematica, arity, kind, domain, branch="", trust="", **evaluators):
+    ev = dict(_E)
+    ev.update(evaluators)
+    return dict(mathematica=mathematica, arity=arity, kind=kind, domain=domain, branch=branch, trust=trust,
+                evaluators=ev)
+
+
+_PRINCIPAL = "principal branch (cut on (-inf, 0] for log, sqrt; as Mathematica and C99)"
+_ELEM = {
+    "exp": _entry("Exp", 1, "elementary", "C -> C"),
+    "log": _entry("Log", 1, "elementary", "C \\ {0} -> C", "principal: Im in (-pi, pi], log(-1) = I pi"),
+    "sin": _entry("Sin", 1, "elementary", "C -> C"),
+    "cos": _entry("Cos", 1, "elementary", "C -> C"),
+    "tan": _entry("Tan", 1, "elementary", "C minus poles -> C"),
+    "sinh": _entry("Sinh", 1, "elementary", "C -> C"),
+    "cosh": _entry("Cosh", 1, "elementary", "C -> C"),
+    "tanh": _entry("Tanh", 1, "elementary", "C minus poles -> C"),
+    "asin": _entry("ArcSin", 1, "elementary", "C -> C", _PRINCIPAL),
+    "acos": _entry("ArcCos", 1, "elementary", "C -> C", _PRINCIPAL),
+    "atan": _entry("ArcTan", 1, "elementary", "C minus {I, -I} -> C", _PRINCIPAL),
+    "asinh": _entry("ArcSinh", 1, "elementary", "C -> C", _PRINCIPAL),
+    "acosh": _entry("ArcCosh", 1, "elementary", "C -> C", _PRINCIPAL),
+    "atanh": _entry("ArcTanh", 1, "elementary", "C minus {1, -1} -> C", _PRINCIPAL),
+}
+_SPECIAL = {
+    "Gamma": _entry("Gamma", 1, "special", "C minus non-positive integers -> C",
+                    trust="Python name gamma (FacetIR head Gamma)", codegen_complex=False),
+    "zeta": _entry("Zeta", 1, "special", "C minus {1} -> C", trust="no closed form for zeta'",
+                   codegen_real=False, codegen_complex=False, diff="derivative head"),
+    "polygamma": _entry("PolyGamma", 2, "special", "order: non-negative integer; argument: C minus poles",
+                        trust="series in the order is unsupported", codegen_real=False, codegen_complex=False),
+    "stieltjesGamma": _entry("StieltjesGamma", 1, "special", "non-negative integer n -> R",
+                             arb_complex=False, codegen_real=False, codegen_complex=False, series=False,
+                             diff=False),
+}
+_PROJ_NOTE = "not holomorphic"
+_PROJ = {
+    "re": _entry("Re", 1, "projection", "C -> R", trust=_PROJ_NOTE, series=False, diff="real-variable"),
+    "im": _entry("Im", 1, "projection", "C -> R", trust=_PROJ_NOTE, series=False, diff="real-variable"),
+    "conjugate": _entry("Conjugate", 1, "projection", "C -> C", trust=_PROJ_NOTE, series=False,
+                        diff="real-variable"),
+    "abs": _entry("Abs", 1, "projection", "C -> [0, inf)", trust=_PROJ_NOTE + "; Python wolfsymb.abs / modulus",
+                  series=False, diff="real-variable"),
+    "arg": _entry("Arg", 1, "projection", "C \\ {0} -> (-pi, pi]",
+                  "principal; arg(-1) = pi (the negative real axis belongs to the upper side); arg(0) undefined "
+                  "(UndefinedValueError, NAN in C); C keeps signed zeros (carg(-1 - 0i) = -pi)",
+                  _PROJ_NOTE, series=False, diff="real-variable"),
+    "atan2": _entry("ArcTan", 2, "projection", "R x R \\ {(0, 0)} -> (-pi, pi]",
+                    "atan2(y, x), y first (Mathematica ArcTan[x, y]); atan2(0, x < 0) = pi; atan2(0, 0) undefined",
+                    "real arguments only (NAN in complex C for non-real input)", arb_complex=False, series=False),
+}
+_PRED_NOTE = "a predicate as a value is 1 or 0; undecided raises (Arb) or is NAN (C)"
+_PRED = {
+    "lt": _entry("Less", 2, "predicate", "R x R -> Boolean", "gt(a, b) is stored as lt(b, a)",
+                 _PRED_NOTE + "; ordering a non-real value is an error", arb_complex=False, series=False,
+                 diff=False),
+    "le": _entry("LessEqual", 2, "predicate", "R x R -> Boolean", "ge(a, b) is stored as le(b, a)",
+                 _PRED_NOTE + "; ordering a non-real value is an error", arb_complex=False, series=False,
+                 diff=False),
+    "eq": _entry("Equal", 2, "predicate", "C x C -> Boolean", "symmetric (canonical argument order)",
+                 _PRED_NOTE + "; truth() falls back to the exact zero test", series=False, diff=False),
+    "ne": _entry("Unequal", 2, "predicate", "C x C -> Boolean", "symmetric", _PRED_NOTE, series=False, diff=False),
+    "not": _entry("Not", 1, "logic", "Boolean -> Boolean", "", "Kleene logic", series=False, diff=False),
+    "true": _entry("True", 0, "logic", "Boolean", "nullary, printed true", series=False, diff=False),
+    "false": _entry("False", 0, "logic", "Boolean", "nullary, printed false", series=False, diff=False),
+}
+_VAR = {
+    "and": _entry("And", -1, "logic", "Boolean^n -> Boolean", "flattened, sorted; and() = true",
+                  "Kleene logic; evaluated lazily", series=False, diff=False),
+    "or": _entry("Or", -1, "logic", "Boolean^n -> Boolean", "flattened, sorted; or() = false",
+                 "Kleene logic; evaluated lazily", series=False, diff=False),
+    "piecewise": _entry("Piecewise", -1, "logic", "values and conditions -> value",
+                        "piecewise(v1, c1, ..., default); first true condition wins",
+                        "only the chosen branch is evaluated; derivative branchwise (undefined on boundaries)",
+                        series=False),
+    "eta": _entry("eta", -1, "variadic", "eta(u, s1, ..., sk)", "",
+                  "depth >= 2: an estimated tail (certified=False)", codegen_real=False, codegen_complex=False),
+    "mzv": _entry("MZV", -1, "variadic", "zeta(s1, ..., sk), integer indices", "", "", arb_complex=False,
+                  codegen_real=False, codegen_complex=False, series=False, diff=False),
+    "hpl": _entry("HPL", -1, "variadic", "hpl(x, m1, ..., mk)", "on the cut x > 1 the value is read at x + i0", "",
+                  codegen_real=False, codegen_complex=False),
+    "mpl": _entry("G", -1, "variadic", "mpl(y, a1, ..., an)", "straight path from 0 to y; a letter on it as y + i0",
+                  "", codegen_real=False, codegen_complex=False, series=False),
+    "ncmul": _entry("NonCommutativeMultiply", -1, "variadic", "noncommutative product", "", "symbolic only",
+                    exact=True, arb_real=False, arb_complex=False, codegen_real=False, codegen_complex=False,
+                    series=False),
+}
+
+_CATALOGUE = {**_ELEM, **_SPECIAL, **_PROJ, **_PRED, **_VAR}
+
+
+def function_catalogue() -> dict:
+    """The catalogue (a fresh copy, JSON-compatible): native name -> {mathematica, arity (-1:
+    variadic), kind, domain, branch, trust, evaluators}. ``"declared"`` describes functions made with
+    ``wolfsymb.function``."""
+    out = copy.deepcopy(_CATALOGUE)
+    out["declared"] = dict(mathematica="", arity=None, kind="declared", domain="any",
+                           branch="", trust="a symbolic object without a numerical implementation",
+                           evaluators=dict(exact=False, arb_real=False, arb_complex=False, codegen_real=False,
+                                           codegen_complex=False, series="derivative heads",
+                                           diff="derivative head"))
+    return out

@@ -114,6 +114,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`from_mathematica`](from_mathematica.md) — the expression written in Mathematica syntax (InputForm or FullForm).
 - [`from_sympy`](from_sympy.md) — a SymPy expression (or a string SymPy can sympify) as a WolfSymb expression.
 - [`function`](function.md) — the user function head `name` taking `arity` arguments (default context).
+- [`function_catalogue`](function_catalogue.md) — for every typed function head: identity, arity, domain, branch convention and the evaluators that implement it.
 - [`FunctionHead`](FunctionHead.md) — the class of function heads returned by `function`; calling one builds a call.
 - [`gamma`](gamma.md) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`).
 - [`gcd_poly`](gcd_poly.md) — the monic greatest common divisor of two polynomials over Q, or over Q(i) when a coefficient is non-real.

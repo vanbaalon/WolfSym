@@ -26,7 +26,7 @@ and numerical evaluation in certified ball arithmetic (Arb).
                                               "polygamma"]),
         ("Complex parts and phase", ["re", "im", "conjugate", "modulus", "arg", "atan2"]),
         ("Predicates and piecewise", ["lt", "eq", "and_", "not_", "piecewise", "truth"]),
-        ("Numerical evaluation", ["evaluate", "Ball"]),
+        ("Numerical evaluation", ["evaluate", "Ball", "function_catalogue"]),
     ],
     tutorial="""
 ```python
@@ -673,6 +673,20 @@ ENTRIES += [
 ]
 
 ENTRIES += [
+    entry("function_catalogue", [("function_catalogue()", "for every typed function head: identity, arity, domain, "
+                                                          "branch convention and the evaluators that implement it.")],
+          details=["A JSON-compatible dict keyed by the native head name (`exp`, `Gamma`, `re`, `lt`, `piecewise`, `hpl`, ...) "
+                   "with `mathematica`, `arity` (−1: variadic), `kind`, `domain`, `branch`, `trust` and `evaluators`: "
+                   "`exact`, `arb_real`, `arb_complex`, `codegen_real`, `codegen_complex`, `series`, `diff` (True, "
+                   "\"real-variable\", \"derivative head\" or False). `\"declared\"` describes `function(...)` heads: "
+                   "symbolic objects without a numerical implementation.",
+                   "Every claim is checked against the dispatch by the test suite (each claimed backend is called, each "
+                   "denied one must raise). Browser support is not described: the graphics layer publishes its own table "
+                   "against these identities. `capabilities()['function_catalogue']` points here."],
+          setup=SETUP,
+          examples={"Basic examples": ["cat = function_catalogue()\ncat['Gamma']['evaluators']",
+                                       "cat['arg']['branch']", "sorted(k for k, v in cat.items() if v['evaluators']['codegen_complex'] is True)[:8]"]},
+          related=["evaluate", "arg", "piecewise"], guides=G),
     entry("gamma", [("gamma(z)", "Euler's Gamma function Γ(z) (FacetIR head `Gamma`).")],
           details=[
               "L0: Γ(n) = (n − 1)! for integers 1 ≤ n ≤ 1000; nothing else (Γ(1/2) stays).",
