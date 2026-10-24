@@ -35,7 +35,7 @@
   },
   "stages": [
     {"id": "P0", "title": "Qualified failure attribution", "depends_on": [], "status": "198_paths_replayed_causal_attribution_open"},
-    {"id": "P1", "title": "Cheap priors and scheduling controls", "depends_on": ["P0"], "status": "operation_prior_measured_cost_controls_in_progress"},
+    {"id": "P1", "title": "Cheap priors and scheduling controls", "depends_on": ["P0"], "status": "operation_prior_and_cost_controls_measured_ordering_reserve_open"},
     {"id": "P2", "title": "Objective and cost-head ablations", "depends_on": ["P1"], "status": "runner_extension_required"},
     {"id": "P3", "title": "TRAIN failure gardens and temporary-growth curriculum", "depends_on": ["P2"], "status": "existing_student_runner_available"},
     {"id": "P4", "title": "Mechanism coverage and conditional representation changes", "depends_on": [], "representation_requires": ["P0", "P2"], "status": "coverage_design_required"},

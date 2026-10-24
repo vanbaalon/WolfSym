@@ -1,0 +1,619 @@
+{
+  "schema": "neural-round5-controls/1",
+  "created_utc": "2026-10-24T19:31:46.686974+00:00",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "c48ea950b49c94f62f3b4daa4bcb74d97b01775a640700f3a339b8d43e2dfd6d"
+  },
+  "loss_inventory": {
+    "source": {
+      "path": "local/round5-performance-v1/loss-inventory/report.json",
+      "sha256": "a08f404f45b964cc69a0a873d255433c3b5c5ba3f4ede52b2dfccdfab0d8d644"
+    },
+    "strata": {
+      "0.1": {
+        "300_999": 25,
+        "100_299": 9,
+        "1000_10000": 13
+      },
+      "1.0": {
+        "300_999": 27,
+        "1000_10000": 16,
+        "100_299": 8,
+        "under_100": 1
+      }
+    },
+    "schema": "qualified-loss-inventory/1",
+    "identity": {
+      "comparison_sha256": "810690b73c39dc572efb31220b2a03f14c21e887bf6237fc3b96cfc826bc16db",
+      "kernel": {
+        "version": "0.1.0",
+        "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+        "binary_sha256": "c48ea950b49c94f62f3b4daa4bcb74d97b01775a640700f3a339b8d43e2dfd6d"
+      },
+      "source_sha256": "770ee9d3b9c05f40f55fca40b745be357211f999351f0371e62e5c5f55e22d78",
+      "schema": "qualified-loss-inventory/1"
+    },
+    "status": "complete",
+    "pairs": 99,
+    "unique_inputs": 42,
+    "paths_replayed": 198,
+    "by_budget": {
+      "0.1": {
+        "losses": 47,
+        "unique_inputs": 28,
+        "ancestry_components": {
+          "legacy/bridge_impedance": 35,
+          "legacy/buzen_convolution": 6,
+          "owned-curriculum/1/continued_convergents": 4,
+          "owned-curriculum/1/discrete_lagrangian": 1,
+          "owned-curriculum/1/projective_crossratio": 1
+        },
+        "normalized_loss_median_max": [
+          0.048507462686567165,
+          0.4781439139206456
+        ],
+        "methods": {
+          "b2": {
+            "limits": {
+              "max_actions": 4,
+              "wall_time": 43
+            },
+            "complete_telemetry_runs": 47,
+            "partial_telemetry_runs": 0,
+            "selected_operations": {
+              "collect": 46,
+              "horner": 45,
+              "num": 22,
+              "den": 19,
+              "factor": 16,
+              "apart": 18,
+              "cancel": 6,
+              "together": 4,
+              "merge_terms": 6,
+              "factor_content": 5,
+              "expand": 3
+            },
+            "totals_complete_runs": {
+              "actions_attempted": 8173,
+              "identity_results": 4863,
+              "distinct_children": 1031,
+              "duplicate_states": 7079,
+              "pending_queued": 170915,
+              "pending_peak": 163536,
+              "controller_calls": 0,
+              "controller_abstentions": 0,
+              "kernel_seconds": 0.9045629359999998,
+              "checker_seconds": 0.9971879299572718,
+              "orchestration_seconds": 1.6567656700671274,
+              "network_seconds": 0.0
+            }
+          },
+          "neural": {
+            "limits": {
+              "max_actions": 7,
+              "wall_time": 40
+            },
+            "complete_telemetry_runs": 47,
+            "partial_telemetry_runs": 0,
+            "selected_operations": {
+              "factor_content": 9,
+              "factor": 36,
+              "horner": 32,
+              "collect": 31,
+              "num": 4,
+              "merge_terms": 15,
+              "den": 2,
+              "apart": 4,
+              "together": 2
+            },
+            "totals_complete_runs": {
+              "actions_attempted": 8607,
+              "identity_results": 4991,
+              "distinct_children": 844,
+              "duplicate_states": 7698,
+              "pending_queued": 147844,
+              "pending_peak": 139946,
+              "controller_calls": 845,
+              "controller_abstentions": 335,
+              "kernel_seconds": 1.001527311,
+              "checker_seconds": 0.7876006570879024,
+              "orchestration_seconds": 1.622801568406524,
+              "network_seconds": 0.210268989
+            }
+          }
+        }
+      },
+      "1.0": {
+        "losses": 52,
+        "unique_inputs": 30,
+        "ancestry_components": {
+          "legacy/bridge_impedance": 31,
+          "legacy/buzen_convolution": 4,
+          "owned-curriculum/1/projective_crossratio": 3,
+          "owned-curriculum/1/continued_convergents": 13,
+          "owned-curriculum/1/discrete_lagrangian": 1
+        },
+        "normalized_loss_median_max": [
+          0.04138851802403204,
+          0.3235294117647059
+        ],
+        "methods": {
+          "b2": {
+            "limits": {
+              "max_actions": 47,
+              "wall_time": 5
+            },
+            "complete_telemetry_runs": 52,
+            "partial_telemetry_runs": 0,
+            "selected_operations": {
+              "collect": 67,
+              "horner": 70,
+              "num": 27,
+              "den": 24,
+              "factor": 29,
+              "apart": 31,
+              "cancel": 3,
+              "factor_content": 15,
+              "together": 8,
+              "merge_terms": 7,
+              "expand": 3
+            },
+            "totals_complete_runs": {
+              "actions_attempted": 25754,
+              "identity_results": 10654,
+              "distinct_children": 3206,
+              "duplicate_states": 22371,
+              "pending_queued": 499021,
+              "pending_peak": 475420,
+              "controller_calls": 0,
+              "controller_abstentions": 0,
+              "kernel_seconds": 7.063441661999998,
+              "checker_seconds": 3.585059936110136,
+              "orchestration_seconds": 6.201287986876731,
+              "network_seconds": 0.0
+            }
+          },
+          "neural": {
+            "limits": {
+              "max_actions": 42,
+              "wall_time": 10
+            },
+            "complete_telemetry_runs": 52,
+            "partial_telemetry_runs": 0,
+            "selected_operations": {
+              "factor_content": 7,
+              "factor": 53,
+              "horner": 79,
+              "collect": 42,
+              "apart": 16,
+              "merge_terms": 9,
+              "num": 2,
+              "den": 3
+            },
+            "totals_complete_runs": {
+              "actions_attempted": 25057,
+              "identity_results": 12901,
+              "distinct_children": 2794,
+              "duplicate_states": 21803,
+              "pending_queued": 500574,
+              "pending_peak": 474153,
+              "controller_calls": 2917,
+              "controller_abstentions": 634,
+              "kernel_seconds": 7.389184257999999,
+              "checker_seconds": 2.4091290434435475,
+              "orchestration_seconds": 6.66913227861239,
+              "network_seconds": 0.9183954390000001
+            }
+          }
+        }
+      }
+    },
+    "causal_attribution_complete": false,
+    "validation_used_for_training": false,
+    "frozen_test_opened": false,
+    "production_promoted": false,
+    "limitations": [
+      "selected paths and termination constraints do not identify causal scheduling defects",
+      "per-operation timings and unselected frontier trajectories are not in these artifacts"
+    ]
+  },
+  "operation_prior": {
+    "source": {
+      "path": "local/round5-operation-prior-v1/report.json",
+      "sha256": "655c1a3345c9b324cfa2cec65c591ff0ac34202888dfacdfeed84db6b319922a"
+    },
+    "schema": "operation-prior/1",
+    "dataset_id": "01778ecf6bf8bb01a20811a9972ba672d636889d67da45c7540c34e98eb65e5d",
+    "train_panels": 1147,
+    "train_ancestries": 16,
+    "checkpoint_ids": [
+      "1db39d72858a50e9ae69c8416cda163f2c0b96e0036dddf76a213a9983624a00",
+      "1db39d72858a50e9ae69c8416cda163f2c0b96e0036dddf76a213a9983624a00",
+      "1db39d72858a50e9ae69c8416cda163f2c0b96e0036dddf76a213a9983624a00"
+    ],
+    "repeat_slots_are_identical": true,
+    "validation_tensors_read": false,
+    "frozen_test_opened": false,
+    "production_promoted": false,
+    "operations": {
+      "factor": {
+        "benefit": -0.016756074877150334,
+        "log_seconds": -11.026704569147132,
+        "known_actions": 794,
+        "uncensored_timings": 811,
+        "benefit_ancestries": 16
+      },
+      "cancel": {
+        "benefit": -0.10519044836431238,
+        "log_seconds": -12.103842128380013,
+        "known_actions": 683,
+        "uncensored_timings": 697,
+        "benefit_ancestries": 16
+      },
+      "together": {
+        "benefit": -0.024703886317768417,
+        "log_seconds": -12.224033940612312,
+        "known_actions": 690,
+        "uncensored_timings": 704,
+        "benefit_ancestries": 16
+      },
+      "expand": {
+        "benefit": -1.0113646599089907,
+        "log_seconds": -12.683298521903303,
+        "known_actions": 705,
+        "uncensored_timings": 715,
+        "benefit_ancestries": 16
+      },
+      "factor_content": {
+        "benefit": 0.27115359702502795,
+        "log_seconds": -14.68267035725307,
+        "known_actions": 724,
+        "uncensored_timings": 740,
+        "benefit_ancestries": 16
+      },
+      "merge_terms": {
+        "benefit": -0.10169446896649864,
+        "log_seconds": -11.523317535918299,
+        "known_actions": 649,
+        "uncensored_timings": 665,
+        "benefit_ancestries": 16
+      },
+      "num": {
+        "benefit": -0.1752320769440867,
+        "log_seconds": -11.97087222994535,
+        "known_actions": 897,
+        "uncensored_timings": 913,
+        "benefit_ancestries": 16
+      },
+      "den": {
+        "benefit": -0.035400491806805025,
+        "log_seconds": -11.954313305045757,
+        "known_actions": 842,
+        "uncensored_timings": 862,
+        "benefit_ancestries": 16
+      },
+      "collect": {
+        "benefit": 0.13838670425087718,
+        "log_seconds": -13.137059042660578,
+        "known_actions": 476,
+        "uncensored_timings": 492,
+        "benefit_ancestries": 16
+      },
+      "apart": {
+        "benefit": 0.04568986428359115,
+        "log_seconds": -10.640172927465589,
+        "known_actions": 639,
+        "uncensored_timings": 650,
+        "benefit_ancestries": 16
+      },
+      "horner": {
+        "benefit": -0.1632419521337744,
+        "log_seconds": -13.256267134583862,
+        "known_actions": 477,
+        "uncensored_timings": 487,
+        "benefit_ancestries": 16
+      }
+    },
+    "constant_log_seconds": -12.291141062992295,
+    "estimator": "mean ancestry means of within-panel operation means/1",
+    "unobserved_benefits": "zero; not evidence of impossibility",
+    "against_b2": {
+      "source": {
+        "path": "local/round5-operation-prior-v1/comparison-resident-v2.json",
+        "sha256": "710f59c2e77072e10209772571a0ab84866aa561ce183ef60c3ac262a258e0c1"
+      },
+      "wins": 77,
+      "ties": 177,
+      "losses": 346,
+      "paired_observations": 600,
+      "held_ancestry_components": 7,
+      "component_interval": [
+        -0.342181676896253,
+        -0.020593387103208263
+      ],
+      "budgets": [
+        0.1,
+        1.0
+      ],
+      "numpy_native_parity": [
+        true,
+        true,
+        true
+      ],
+      "guidance_fraction_of_observed_wall": 0.04098203222659766,
+      "controller_fallbacks": 0,
+      "supervisor_unfinished_workers": 6,
+      "maximum_observed_overrun_seconds": 0.002034999988973135,
+      "verification_failures": 0,
+      "resident_protocol": "prewarm-each-request/2",
+      "prewarm_seconds_outside_allowances": 0.7621054886840284,
+      "censored_time_to_baseline": 346,
+      "production_promoted": false
+    },
+    "learned_versus_prior": {
+      "first": {
+        "path": "local/round4-owned-models-v1/comparison-resident-v2.json",
+        "sha256": "810690b73c39dc572efb31220b2a03f14c21e887bf6237fc3b96cfc826bc16db"
+      },
+      "second": {
+        "path": "local/round5-operation-prior-v1/comparison-resident-v2.json",
+        "sha256": "710f59c2e77072e10209772571a0ab84866aa561ce183ef60c3ac262a258e0c1"
+      },
+      "first_wins": 348,
+      "ties": 177,
+      "first_losses": 75,
+      "component_interval": [
+        0.01594422199616116,
+        0.34984376304831205
+      ],
+      "positive_interval": true,
+      "selected_budget": null,
+      "scope": "paired descriptive development result; no frozen-test claim"
+    }
+  },
+  "cost_controls": {
+    "source": {
+      "path": "local/round5-cost-controls-v1/report.json",
+      "sha256": "5154b0c8709ac0e287ac8cf82385b69dc9364c91252c53d3c8ea325b9e776094"
+    },
+    "comparisons": {
+      "constant-cost": {
+        "against_fresh_b2": {
+          "source": {
+            "path": "local/round5-cost-controls-v1/constant-cost/comparison-primary.json",
+            "sha256": "530adc50ca9580bb1a308d0c75b725bff4350d5035b3c106f758392bfad756d1"
+          },
+          "wins": 92,
+          "ties": 161,
+          "losses": 47,
+          "paired_observations": 300,
+          "held_ancestry_components": 7,
+          "component_interval": [
+            -0.0005520414881871164,
+            0.07852883511092687
+          ],
+          "budgets": [
+            0.1
+          ],
+          "numpy_native_parity": [
+            true,
+            true,
+            true
+          ],
+          "guidance_fraction_of_observed_wall": 0.06806646440735944,
+          "controller_fallbacks": 0,
+          "supervisor_unfinished_workers": 10,
+          "maximum_observed_overrun_seconds": 0.003110584081150586,
+          "verification_failures": 1,
+          "resident_protocol": "prewarm-each-request/2",
+          "prewarm_seconds_outside_allowances": 1.5767712893430144,
+          "censored_time_to_baseline": 47,
+          "production_promoted": false
+        },
+        "against_qualified_learned_model": {
+          "first": {
+            "path": "local/round5-cost-controls-v1/constant-cost/comparison-primary.json",
+            "sha256": "530adc50ca9580bb1a308d0c75b725bff4350d5035b3c106f758392bfad756d1"
+          },
+          "second": {
+            "path": "local/round4-owned-models-v1/comparison-resident-v2.json",
+            "sha256": "810690b73c39dc572efb31220b2a03f14c21e887bf6237fc3b96cfc826bc16db"
+          },
+          "first_wins": 23,
+          "ties": 238,
+          "first_losses": 39,
+          "component_interval": [
+            -0.0018181349666609313,
+            0.014879055120950545
+          ],
+          "positive_interval": false,
+          "selected_budget": 0.1,
+          "scope": "paired descriptive development result; no frozen-test claim"
+        },
+        "against_operation_prior": {
+          "first": {
+            "path": "local/round5-cost-controls-v1/constant-cost/comparison-primary.json",
+            "sha256": "530adc50ca9580bb1a308d0c75b725bff4350d5035b3c106f758392bfad756d1"
+          },
+          "second": {
+            "path": "local/round5-operation-prior-v1/comparison-resident-v2.json",
+            "sha256": "710f59c2e77072e10209772571a0ab84866aa561ce183ef60c3ac262a258e0c1"
+          },
+          "first_wins": 180,
+          "ties": 77,
+          "first_losses": 43,
+          "component_interval": [
+            0.011396362466344368,
+            0.3926921951504286
+          ],
+          "positive_interval": true,
+          "selected_budget": 0.1,
+          "scope": "paired descriptive development result; no frozen-test claim"
+        }
+      },
+      "floor-cost": {
+        "against_fresh_b2": {
+          "source": {
+            "path": "local/round5-cost-controls-v1/floor-cost/comparison-primary.json",
+            "sha256": "9b7c85c7fec10a5706c7d4fc33eeed7c4390be1b32440da75bf9db3bd23d2eeb"
+          },
+          "wins": 88,
+          "ties": 168,
+          "losses": 44,
+          "paired_observations": 300,
+          "held_ancestry_components": 7,
+          "component_interval": [
+            3.416680347267446e-05,
+            0.0547762492563788
+          ],
+          "budgets": [
+            0.1
+          ],
+          "numpy_native_parity": [
+            true,
+            true,
+            true
+          ],
+          "guidance_fraction_of_observed_wall": 0.06644637496358906,
+          "controller_fallbacks": 0,
+          "supervisor_unfinished_workers": 7,
+          "maximum_observed_overrun_seconds": 0.0022654160624369923,
+          "verification_failures": 0,
+          "resident_protocol": "prewarm-each-request/2",
+          "prewarm_seconds_outside_allowances": 0.9697592775337398,
+          "censored_time_to_baseline": 44,
+          "production_promoted": false
+        },
+        "against_qualified_learned_model": {
+          "first": {
+            "path": "local/round5-cost-controls-v1/floor-cost/comparison-primary.json",
+            "sha256": "9b7c85c7fec10a5706c7d4fc33eeed7c4390be1b32440da75bf9db3bd23d2eeb"
+          },
+          "second": {
+            "path": "local/round4-owned-models-v1/comparison-resident-v2.json",
+            "sha256": "810690b73c39dc572efb31220b2a03f14c21e887bf6237fc3b96cfc826bc16db"
+          },
+          "first_wins": 38,
+          "ties": 238,
+          "first_losses": 24,
+          "component_interval": [
+            0.0013465004692581346,
+            0.016181814105568914
+          ],
+          "positive_interval": true,
+          "selected_budget": 0.1,
+          "scope": "paired descriptive development result; no frozen-test claim"
+        },
+        "against_operation_prior": {
+          "first": {
+            "path": "local/round5-cost-controls-v1/floor-cost/comparison-primary.json",
+            "sha256": "9b7c85c7fec10a5706c7d4fc33eeed7c4390be1b32440da75bf9db3bd23d2eeb"
+          },
+          "second": {
+            "path": "local/round5-operation-prior-v1/comparison-resident-v2.json",
+            "sha256": "710f59c2e77072e10209772571a0ab84866aa561ce183ef60c3ac262a258e0c1"
+          },
+          "first_wins": 184,
+          "ties": 77,
+          "first_losses": 39,
+          "component_interval": [
+            0.012793176164817979,
+            0.39647517433539076
+          ],
+          "positive_interval": true,
+          "selected_budget": 0.1,
+          "scope": "paired descriptive development result; no frozen-test claim"
+        },
+        "secondary_against_fresh_b2": {
+          "source": {
+            "path": "local/round5-cost-controls-v1/floor-cost/comparison-secondary.json",
+            "sha256": "648402baae6ea47a484c433c8aaf83033016b597731be240bc293b34896176d6"
+          },
+          "wins": 51,
+          "ties": 209,
+          "losses": 40,
+          "paired_observations": 300,
+          "held_ancestry_components": 7,
+          "component_interval": [
+            -0.010894472520144931,
+            0.006488877725078108
+          ],
+          "budgets": [
+            1.0
+          ],
+          "numpy_native_parity": [
+            true,
+            true,
+            true
+          ],
+          "guidance_fraction_of_observed_wall": 0.05640059592403482,
+          "controller_fallbacks": 0,
+          "supervisor_unfinished_workers": 0,
+          "maximum_observed_overrun_seconds": 0.0,
+          "verification_failures": 0,
+          "resident_protocol": "prewarm-each-request/2",
+          "prewarm_seconds_outside_allowances": 0.00469895510468632,
+          "censored_time_to_baseline": 40,
+          "production_promoted": false
+        },
+        "secondary_against_qualified_learned_model": {
+          "first": {
+            "path": "local/round5-cost-controls-v1/floor-cost/comparison-secondary.json",
+            "sha256": "648402baae6ea47a484c433c8aaf83033016b597731be240bc293b34896176d6"
+          },
+          "second": {
+            "path": "local/round4-owned-models-v1/comparison-resident-v2.json",
+            "sha256": "810690b73c39dc572efb31220b2a03f14c21e887bf6237fc3b96cfc826bc16db"
+          },
+          "first_wins": 22,
+          "ties": 271,
+          "first_losses": 7,
+          "component_interval": [
+            0.00019441081903106568,
+            0.009393059528758445
+          ],
+          "positive_interval": true,
+          "selected_budget": 1.0,
+          "scope": "paired descriptive development result; no frozen-test claim"
+        }
+      }
+    }
+  },
+  "tests": {
+    "on": {
+      "source": {
+        "path": "local/round5-qualification-v1/wolfsymb-round5-tests-on-qualified.log",
+        "sha256": "9d8f741426c1f3221153de30f3cf3bf7d6e73b8a5b06fec44614ed50e7a2f14c"
+      },
+      "tail": "585 passed in 12.12s"
+    },
+    "off": {
+      "source": {
+        "path": "local/round5-qualification-v1/wolfsymb-round5-tests-off-qualified.log",
+        "sha256": "32f09f6ed881c94fbaa3716000811751250283b64940407cba6b2461eb3807a1"
+      },
+      "tail": "486 passed, 99 skipped in 7.28s"
+    }
+  },
+  "source_sha256": {
+    "src/wolfsymb_neural/learning/performance.py": "ac51b68211047b02fa02969cbb1fb728e98248190afe024685c330fcd58ee972",
+    "scripts/performance_campaign.py": "5f755ded5fc0872017b324655f75a89c7401a2cc1c6dbb1b1262527f044f6796",
+    "scripts/performance_receipt.py": "faa25e6891669e67f6c9e08ae34c2bd68e6b9d7939c14a385e75167a2bebf60a",
+    "tests/test_performance_controls.py": "36ef78448561b13b72c675f2a11ff982f5343a0a0fd84dcdf80074cb1225726c"
+  },
+  "causal_attribution_complete": false,
+  "frozen_expression_shards_opened": false,
+  "production_promoted": false,
+  "neural_advantage_established": false,
+  "research_decision": "retain floor-cost as a candidate for matched objective-training controls; original models and defaults unchanged",
+  "limitations": [
+    "seven reused development ancestry components; not frozen generalization evidence",
+    "operation prior is deterministic: three repeat slots are not independent fitted models",
+    "paired cross-arm comparisons use sequential runs, not interleaved counterfactual trials",
+    "cost-floor has a separate 1-second check when recorded; constant-cost remains primary-budget only",
+    "unchanged selected-path benefit/stop scores isolate cost-head edits, but wall-time noise remains",
+    "baseline ordering reserve and complete causal loss attribution remain open"
+  ]
+}

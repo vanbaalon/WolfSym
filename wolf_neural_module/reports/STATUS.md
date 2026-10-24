@@ -4,7 +4,9 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
-The [round-four record](latest/round4.json) contains the broader owned-data and
+The [round-five controls](round5_performance.json) add qualified loss replay,
+a TRAIN-only operation prior and frozen cost-head experiments. The
+[round-four record](latest/round4.json) contains the broader owned-data and
 training experiment. [Round three](latest/round3.json) preserves the first v3
 controller qualification. [Round two](latest/round2.json) preserves the
 Horner, baseline and Mathematica diagnostics.
@@ -24,6 +26,10 @@ Horner, baseline and Mathematica diagnostics.
 | Trust | Progressive independent incumbents; source sample cache; v3 exact domain implication; intermediate-guard retention; randomized content-sign parity | Exact, independent and modular statuses stay separate; no production certificate |
 | Parent convergence | Checked deterministic B2 adapter with typed actions, all-equal targets, explicit empty/zero semantics and resource/form metadata | Fixed-parent regression gate passes; learned lazy-frontier consolidation and moving-HEAD qualification remain open |
 | Verification | 576 module tests ON; 477 / 99 optional skips OFF; expanded shared garden: 8,768 states / 64,131 edges replay-audited | 1,297 goal queries / 15,564 labels indexed. Native code unchanged; prior native/sanitizer qualifications remain historical; moving-parent and wheel checks remain open |
+| Round-five loss inventory | All 198 selected paths from 99 qualified losses replay; every loss has completed worker telemetry | More identity results and fewer distinct children under guidance on these losses; termination limits are symptoms; complete causal attribution remains open |
+| Cheap operation control | Prior fitted on 1,147 TRAIN panels / 16 ancestry groups, without reading validation tensors: 77 / 177 / 346 against B2; original learned model 348 / 177 / 75 against prior | Expression-dependent ranking beats this rigid prior; the three deterministic repeat slots are not independent fitted models |
+| Frozen cost control | Floor-cost versus original learned model: **38 / 238 / 24 at 0.1 s; 22 / 271 / 7 at 1 s**, with small positive paired development intervals | Candidate for matched objective controls; sequential runs on seven reused groups; 1-second interval against fresh B2 includes zero; no production promotion |
+| Current module checks | **585 ON; 486 / 99 optional skips OFF**, full float32; original and cost-control paths replay and native scores agree with NumPy | Original learned checkpoints/defaults remain unchanged; moving-parent and new wheel checks remain open |
 
 The current isolated comparison counts IPC and independent admission time inside
 shared 0.1 / 1 second allowances, with resident checkpoint loading measured
@@ -45,10 +51,14 @@ TRAIN seeds, reach depth five, and temporarily grow on eight seeds. This improve
 the seed curriculum but leaves temporary-growth coverage thin. These paths are
 offline observations, not optimum certificates.
 
-Next: mine TRAIN failures with the broader model; test cheap operation priors and
-objective/scheduler attribution before scaling the architecture; expand independently reviewed
-construction mechanisms; obtain resolved converter captures and natural reverse
-construction paths; finish learned parent
-orchestration and moving-parent/wheel checks. Broader held-family evidence and
-all NS-2 soundness, scale, benefit and pivot gates remain required. Antiderivatives
-remain deferred.
+Next: the [round-five queue](../docs/PERFORMANCE_ROUND_5.md) proceeds to matched
+objective controls and the deterministic ordering reserve, followed by TRAIN
+failure gardens and broader mechanism coverage. Its preflight pins the
+existing 1,147 TRAIN / 100 validation panels and relocated runtime. Qualified
+loss replay and cheap-prior/cost experiments have run; full causal attribution
+is still open. The earlier 12-observation analysis remains historical and
+superseded. Representation changes are conditional on TRAIN diagnostics.
+Resolved converter captures, natural reverse
+paths, learned parent orchestration and moving-parent/wheel checks remain open.
+All NS-2 soundness, scale, benefit and pivot gates remain required.
+Antiderivatives remain deferred.

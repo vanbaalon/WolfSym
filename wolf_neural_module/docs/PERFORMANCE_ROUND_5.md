@@ -214,9 +214,19 @@ Frozen cost-head edits preserve benefit and stop predictions. At 0.1 seconds,
 constant-cost scored 92 / 161 / 47 against fresh B2; floor-cost scored
 88 / 168 / 44. Floor-cost versus the qualified original learned model scored
 38 / 238 / 24, with a small positive ancestry-clustered development interval.
-These sequential-run comparisons do not remove timing noise. The separate
-1-second floor-cost check must be considered before choosing P2 settings.
-No default or production model changes follow from this checkpoint.
+These sequential-run comparisons do not remove timing noise. At 1 second,
+floor-cost scored 51 / 209 / 40 against fresh B2, with an interval including
+zero, and 22 / 271 / 7 against the original learned model, with a small
+positive paired interval. Retain this variant as a candidate for matched P2
+objective controls. It is not a reliable B2 win or a frozen generalization
+result. No default or production model changes follow from this checkpoint.
+
+Qualification passed 585 module tests ON and 486 tests / 99 optional skips
+OFF, with full float32 enabled. Both selected-path replay and native inference
+parity pass. Seven primary-budget floor-control workers did not finish;
+their checked incumbents remain admitted and the overruns are reported.
+The deterministic ordering reserve, full loss attribution, matched objective
+training and wider ancestry coverage remain open.
 
 Run commands with the qualified environment from `local/round5-performance-v1/staging.json`:
 

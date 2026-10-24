@@ -1,5 +1,6 @@
 """Publish bounded round-five controls without promoting a learned policy."""
 from datetime import datetime, timezone
+from collections import Counter
 import json
 from pathlib import Path
 import shutil
@@ -29,6 +30,13 @@ def main():
         raise ValueError('qualified loss inventory incomplete')
     if sha(inventory / 'performance-source.py') != details['identity']['source_sha256']:
         raise ValueError('loss inventory source snapshot changed')
+    cases = [load_json(p) for p in sorted((inventory / 'cases').glob('*.json'))]
+    if len(cases) != 99 or any(not v['replay_passed'] for r in cases for v in r['methods'].values()):
+        raise ValueError('loss inventory case set incomplete')
+    def stratum(leaves):
+        return 'under_100' if leaves < 100 else '100_299' if leaves < 300 else '300_999' if leaves < 1000 else '1000_10000'
+    inventory_strata = {str(seconds): dict(Counter(stratum(r['methods']['b2']['before']) for r in cases
+                                                  if r['pair']['seconds'] == seconds)) for seconds in (.1, 1.)}
     prior_summary = load_json(prior / 'report.json')
     if not prior_summary['repeat_slots_are_identical'] or prior_summary['validation_tensors_read']:
         raise ValueError('operation prior split or repeat convention differs')
@@ -67,7 +75,8 @@ def main():
             tests[mode] = {'source': reference(destination), 'tail': text.splitlines()[-1]}
     result = {
         'schema': 'neural-round5-controls/1', 'created_utc': datetime.now(timezone.utc).isoformat(),
-        'kernel': kernel.provenance(), 'loss_inventory': {'source': reference(inventory / 'report.json'), **details},
+        'kernel': kernel.provenance(), 'loss_inventory': {'source': reference(inventory / 'report.json'),
+                                                          'strata': inventory_strata, **details},
         'operation_prior': {'source': reference(prior / 'report.json'), **prior_summary,
                             'against_b2': comparison(prior / 'comparison-resident-v2.json'),
                             'learned_versus_prior': paired(baseline, prior / 'comparison-resident-v2.json')},
@@ -79,6 +88,7 @@ def main():
             MODULE / 'tests/test_performance_controls.py')},
         'causal_attribution_complete': False, 'frozen_expression_shards_opened': False,
         'production_promoted': False, 'neural_advantage_established': False,
+        'research_decision': 'retain floor-cost as a candidate for matched objective-training controls; original models and defaults unchanged',
         'limitations': ['seven reused development ancestry components; not frozen generalization evidence',
                         'operation prior is deterministic: three repeat slots are not independent fitted models',
                         'paired cross-arm comparisons use sequential runs, not interleaved counterfactual trials',
