@@ -65,3 +65,63 @@ allowance. Replay every selected path. Report per-seed and ancestry-clustered
 paired intervals and retain negative results. Do not change defaults based on
 offline regression alone. Independent held-component confirmation, moving-parent
 qualification and production promotion remain open.
+
+## Implementation and offline observations
+
+Implementation checkpoints: `05fe538` and `6abb7be`. Native runtime 0.3.3 adds
+the optional sidecar; it resets whenever the installed base policy changes.
+The isolated worker validates the parent checkpoint ID and exposes its score
+mode explicitly. Existing controller checkpoint schemas and outputs keep their
+original meaning. A missing sidecar retains legacy scoring.
+
+The pinned view contains **63,688 TRAIN** and **9,440 development** observed
+action/horizon targets from the original 1,147 / 100 panels. The eight horizon
+variants are correlated labels, not new examples or independent families.
+Unknown candidates stay masked. TRAIN has 31,284 multi-step observations;
+development has 6,952. Every admitted graph node's stored independent evidence
+and structural identity is checked while deriving the view. Exact graph edges
+and their required modular-check statuses are retained. No new garden edges or
+external expressions were collected in this round.
+
+The 16,590-parameter scheduler fits stop after 144 / 324 / 180 updates, selecting
+epochs 1 / 6 / 2 for seeds 0 / 1 / 2. They do not update any base-policy weight.
+Selection uses the declared ancestry-balanced joint MSE, not a timed result.
+
+| Predictor | Development joint MSE | Terminal-ratio MAE | Remaining-step MAE |
+|---|---:|---:|---:|
+| TRAIN global-mean control | 66.6015 | 1.7233 | 0.8900 |
+| TRAIN horizon-mean control | 66.4665 | 1.7224 | 0.7847 |
+| Scheduler seed 0 | 66.2283 | 1.7345 | 0.8485 |
+| Scheduler seed 1 | 65.9822 | 1.7509 | 0.8117 |
+| Scheduler seed 2 | 66.0993 | 1.7491 | 0.8214 |
+
+This is mixed evidence. Joint error slightly improves over the constant controls,
+but terminal-ratio absolute error worsens relative to the initialized predictor
+and both constant controls. Remaining-step MAE also fails to beat the
+horizon-mean control in every seed.
+The raw ratio tail reaches 141.13 in TRAIN and 371.32 in development: 346 / 59
+observations exceed the predeclared runtime ratio guard of 16. These targets are
+retained and disclosed; clipping predictions is not a confidence statement.
+Rare large outputs can dominate MSE. Any robust or transformed-target fit must
+be a new pinned experiment rather than a revision of these observations.
+
+The witness minimizes the local source-normalized teacher objective. Its
+terminal/work pair need not minimize the root-normalized objective at every
+later source/root ratio. The score is consistent about its units, but that does
+not make its predictions admissible or its search optimal.
+
+## Qualification
+
+On the frozen `04c1f1d` parent plus the previously qualified adapter:
+
+- **654 module tests ON**, **537 / 117 optional skips OFF**.
+- **89 CTest ON / 74 OFF**.
+- Native ASan/UBSan and TSan each pass **475 assertions / 15 cases**.
+- Nine default B2 fixed-work smoke traces match the prior qualified package.
+- Native-only linkage retains dynamic FLINT and excludes Python, nanobind and
+  MLX. No sanitizer suppressions were added.
+
+The new tests cover same-witness targets, growth, horizon conditioning, unknown
+masks, unit conversion, safe parent-bound checkpoints, exact interrupted resume,
+NumPy/MLX/native parity and checked isolated-worker replay. Moving-parent and
+fresh-wheel gates remain open.
