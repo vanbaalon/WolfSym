@@ -1,0 +1,564 @@
+{
+  "schema": "neural-round8/1",
+  "configuration": {
+    "path": "configs/performance_round8.json",
+    "sha256": "f1e104c0cdd8248bb2c803366044066d476fbdd76b2fab409636ebc7acdbfaf1"
+  },
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "fe5d9fcc47974e4bac82566f5ac4c0c144bd63e4453b8bee9eaaa8447f29f7cb"
+  },
+  "created_utc": "2026-10-24T21:43:16.639470+00:00",
+  "artifacts": [
+    {
+      "path": "configs/performance_round8.json",
+      "sha256": "f1e104c0cdd8248bb2c803366044066d476fbdd76b2fab409636ebc7acdbfaf1"
+    },
+    {
+      "path": "local/round8-owned-staging-v1/report.json",
+      "sha256": "7ceb2b040e04b271d65efd233faa202c1f9e91d29ce6f18449e83a6054da2fd5"
+    },
+    {
+      "path": "local/round8-owned-staging-v1/identity.json",
+      "sha256": "bf01278fe0364b078680cb81d76296e87743bdea16963efa9f45bc795dd15d1f"
+    },
+    {
+      "path": "local/round8-owned-teachers-v1/dataset.json",
+      "sha256": "b2726c9b45c1076abd6d72e912042dd4e345403a116679080da0e78ae4adfe70"
+    },
+    {
+      "path": "local/round8-owned-teachers-v1/inputs.json",
+      "sha256": "e29eb986ef76bc8cecaf7e93505039da9d84b754c99255ea25f4bb321248b977"
+    },
+    {
+      "path": "local/round8-owned-graph-v1/dataset.json",
+      "sha256": "fba458a92c37d28cd5d528e4f70799fb065f2eadd99f2784a4706faf649c86ea"
+    },
+    {
+      "path": "local/round8-yield-v1.json",
+      "sha256": "38abfa870cfd0c86bbef930b6d75da93a4d6e48f6f4f333b1b29c087b020a652"
+    },
+    {
+      "path": "local/round8-audit-v1.json",
+      "sha256": "048ee0bf34b8c046146bb637362a67779c39f5ac4d86aaa9b84ae9a4478fada3"
+    },
+    {
+      "path": "local/round8-trace-pilot-v1/report.json",
+      "sha256": "b2f69c291144f225053ec798cea4b8e7e8f5d32d5a4b117a516f48e6e9f0c2dd"
+    },
+    {
+      "path": "local/round8-data-controls-v1/report.json",
+      "sha256": "d11c1bdcb5b7d14fef9fcf51c95598034529c1ae761c4dd15e27648b6d55a80e"
+    },
+    {
+      "path": "local/round8-data-controls-v1/views/report.json",
+      "sha256": "c15af107596c477284741892fd873dbd7d0da6371926bc1cffa5c981ef914eca"
+    },
+    {
+      "path": "local/round8-data-comparison-v1/report.json",
+      "sha256": "25cc102295e53144374fef5ffad67d66b08d4787c2b0a659bc002c44b1ee2bb6"
+    }
+  ],
+  "source_archives": [
+    {
+      "path": "local/round8-owned-staging-v1/sources/check.py",
+      "sha256": "d872ac77e8bf3acec3a33f7adbde837ee70abda716e4a2a81dfaf067ea80d15d"
+    },
+    {
+      "path": "local/round8-owned-staging-v1/sources/contracts.py",
+      "sha256": "37c189a0e167980811112ff31bb27078d0fae9be760152adf27f2930bcf870e1"
+    },
+    {
+      "path": "local/round8-owned-staging-v1/sources/data/authored_extra_families.py",
+      "sha256": "fcb7ec57f1ecfc5cbbde5825f992cbe509ea3dbc11086bf51b5da04e4880c8fc"
+    },
+    {
+      "path": "local/round8-owned-staging-v1/sources/data/benchmark_v1.py",
+      "sha256": "f516f781331f902ae4cb653af5f5ce5144886b50b31decb15658f1674a3d37a3"
+    },
+    {
+      "path": "local/round8-owned-staging-v1/sources/data/owned_curriculum.py",
+      "sha256": "20bfc74fa42097c4db11fb47eb525a1470ae636470a8acec6068527f1e2bcc79"
+    },
+    {
+      "path": "local/round8-owned-staging-v1/sources/data/owned_extensions.py",
+      "sha256": "b5d236a29ab39917c67c23e40630cbd74c9bdc03641de7a772d519e49d6c227c"
+    },
+    {
+      "path": "local/round8-owned-staging-v1/sources/data/owned_staging.py",
+      "sha256": "f4dfc9436b20646526e850cfd8153d7716e1112d03f28debced21fa0761ed40b"
+    },
+    {
+      "path": "local/round8-owned-staging-v1/sources/data/search_seed_families.py",
+      "sha256": "3e86cd7ddaef1d2dc9a892a536d00b701fefdce1fcd65a2811c711fee051693d"
+    },
+    {
+      "path": "local/round8-owned-staging-v1/sources/kernel.py",
+      "sha256": "32f176547d5c1f62052452b4c50554854600010927882b2a9c68ee40f30537e4"
+    },
+    {
+      "path": "local/round8-owned-staging-v1/sources/learning/arithmetic.py",
+      "sha256": "fceb425bbf7b5d9627ce7f0497f37e0c9aaa1c4d06821158e705144c9e6865eb"
+    },
+    {
+      "path": "local/round8-owned-staging-v1/sources/learning/multistep.py",
+      "sha256": "d017aaf284cdeaa768e1b1256d09270d6f56b7dee778746a7b56c6dacf9595f8"
+    },
+    {
+      "path": "local/round8-owned-staging-v1/sources/serialization.py",
+      "sha256": "6570e0721a11fdc09b7097ef8694feb241a99f9e52510eff03a006ae38c53c94"
+    },
+    {
+      "path": "local/round8-trace-pilot-v1/sources/f91c62f406a687048e37010e44fb07c9dea82c5ab0f28b85c926fbf570a3ac41.py",
+      "sha256": "f91c62f406a687048e37010e44fb07c9dea82c5ab0f28b85c926fbf570a3ac41"
+    },
+    {
+      "path": "local/round8-trace-pilot-v1/sources/1afc53665df81bad4969523b44abc5a03b21c4cf3ccb94c7e3c1f19d013f9e51.py",
+      "sha256": "1afc53665df81bad4969523b44abc5a03b21c4cf3ccb94c7e3c1f19d013f9e51"
+    },
+    {
+      "path": "local/round8-trace-pilot-v1/sources/95eaa377bdb285cbdb133204a1c69be0334b4c35d63a3a0b3b1ffc4dac772858.py",
+      "sha256": "95eaa377bdb285cbdb133204a1c69be0334b4c35d63a3a0b3b1ffc4dac772858"
+    },
+    {
+      "path": "local/round8-trace-pilot-v1/sources/5171e97c0f2e8047da5368f08895193f8684c485d34e0096bebd31acecf3d422.py",
+      "sha256": "5171e97c0f2e8047da5368f08895193f8684c485d34e0096bebd31acecf3d422"
+    },
+    {
+      "path": "local/round8-trace-pilot-v1/sources/172053997c90a3eafaaccba076c2fa24ca717779f343c57b2d5dadb5aaf60794.py",
+      "sha256": "172053997c90a3eafaaccba076c2fa24ca717779f343c57b2d5dadb5aaf60794"
+    },
+    {
+      "path": "local/round8-trace-pilot-v1/sources/f9649e904a892ecd28c859ee53ea5e4ea070853b8af706e535f2467fd9d2b964.py",
+      "sha256": "f9649e904a892ecd28c859ee53ea5e4ea070853b8af706e535f2467fd9d2b964"
+    },
+    {
+      "path": "local/round8-owned-teachers-v1/sources/1afc53665df81bad4969523b44abc5a03b21c4cf3ccb94c7e3c1f19d013f9e51.py",
+      "sha256": "1afc53665df81bad4969523b44abc5a03b21c4cf3ccb94c7e3c1f19d013f9e51"
+    },
+    {
+      "path": "local/round8-owned-graph-v1/sources/f92077ff590e3253149cad4f7fcf349c9c4bfa238b0bedf77d4ff5a90a0cdf8d.py",
+      "sha256": "f92077ff590e3253149cad4f7fcf349c9c4bfa238b0bedf77d4ff5a90a0cdf8d"
+    },
+    {
+      "path": "local/round8-data-controls-v1/views/sources/0cf1a9dec6ee75109b7b437b8f14b7e3bfb51b5ca08fc75f98007c729b7b0156.py",
+      "sha256": "0cf1a9dec6ee75109b7b437b8f14b7e3bfb51b5ca08fc75f98007c729b7b0156"
+    }
+  ],
+  "screening": {
+    "completed": 192,
+    "selection": {
+      "excluded_components": [],
+      "rejections": [],
+      "requested": {
+        "train": 120,
+        "validation": 0
+      },
+      "selected": {
+        "train": 120,
+        "validation": 0
+      },
+      "selection": "recipe/size round robin before teacher outcomes; <=10% small controls",
+      "shortages": {
+        "train": 0,
+        "validation": 0
+      }
+    },
+    "by_split": {
+      "train": {
+        "ancestry_components": 4,
+        "named_recipes": 12,
+        "seeds": 120,
+        "strata": {
+          "1000_10000": 4,
+          "100_299": 79,
+          "300_999": 25,
+          "under_100": 12
+        }
+      },
+      "validation": {
+        "ancestry_components": 0,
+        "named_recipes": 0,
+        "seeds": 0,
+        "strata": {}
+      }
+    }
+  },
+  "teacher_yield": {
+    "total": {
+      "requested_roots": 96,
+      "admitted_panels": 96,
+      "unresolved_panels": 0,
+      "duplicate_panels": 0,
+      "informative_panels": 88,
+      "known_actions": 1028,
+      "panel_slots": 1152,
+      "known_multistep_actions": 624,
+      "censored_cost_actions": 1,
+      "multistep_paths": 28,
+      "paths_with_growth": 0,
+      "paths_above_root": 0,
+      "timing_censored_branches": 94,
+      "teacher_cpu_seconds": 848.120515,
+      "informative_panels_per_teacher_cpu_hour": 373.5318205337835,
+      "known_action_fraction": 0.8923611111111112,
+      "root_leaf_quantiles": [
+        39.0,
+        198.0,
+        1033.0
+      ],
+      "max_best_path_steps": 3
+    },
+    "by_recipe": {
+      "fraction_free_elimination": {
+        "requested_roots": 24,
+        "admitted_panels": 24,
+        "unresolved_panels": 0,
+        "duplicate_panels": 0,
+        "informative_panels": 24,
+        "known_actions": 287,
+        "panel_slots": 288,
+        "known_multistep_actions": 287,
+        "censored_cost_actions": 0,
+        "multistep_paths": 24,
+        "paths_with_growth": 0,
+        "paths_above_root": 0,
+        "timing_censored_branches": 0,
+        "teacher_cpu_seconds": 13.819550999999999,
+        "informative_panels_per_teacher_cpu_hour": 6252.0120950384,
+        "known_action_fraction": 0.9965277777777778,
+        "root_leaf_quantiles": [
+          150.0,
+          193.0,
+          290.0
+        ],
+        "max_best_path_steps": 3
+      },
+      "implicit_sensitivity": {
+        "requested_roots": 24,
+        "admitted_panels": 24,
+        "unresolved_panels": 0,
+        "duplicate_panels": 0,
+        "informative_panels": 21,
+        "known_actions": 249,
+        "panel_slots": 288,
+        "known_multistep_actions": 129,
+        "censored_cost_actions": 0,
+        "multistep_paths": 0,
+        "paths_with_growth": 0,
+        "paths_above_root": 0,
+        "timing_censored_branches": 36,
+        "teacher_cpu_seconds": 327.196144,
+        "informative_panels_per_teacher_cpu_hour": 231.0540676787438,
+        "known_action_fraction": 0.8645833333333334,
+        "root_leaf_quantiles": [
+          174.0,
+          276.0,
+          616.0
+        ],
+        "max_best_path_steps": 1
+      },
+      "newton_residual": {
+        "requested_roots": 24,
+        "admitted_panels": 24,
+        "unresolved_panels": 0,
+        "duplicate_panels": 0,
+        "informative_panels": 24,
+        "known_actions": 279,
+        "panel_slots": 288,
+        "known_multistep_actions": 192,
+        "censored_cost_actions": 0,
+        "multistep_paths": 4,
+        "paths_with_growth": 0,
+        "paths_above_root": 0,
+        "timing_censored_branches": 0,
+        "teacher_cpu_seconds": 25.342850999999996,
+        "informative_panels_per_teacher_cpu_hour": 3409.245471237629,
+        "known_action_fraction": 0.96875,
+        "root_leaf_quantiles": [
+          39.0,
+          113.0,
+          131.0
+        ],
+        "max_best_path_steps": 2
+      },
+      "rational_finite_difference": {
+        "requested_roots": 24,
+        "admitted_panels": 24,
+        "unresolved_panels": 0,
+        "duplicate_panels": 0,
+        "informative_panels": 19,
+        "known_actions": 213,
+        "panel_slots": 288,
+        "known_multistep_actions": 16,
+        "censored_cost_actions": 1,
+        "multistep_paths": 0,
+        "paths_with_growth": 0,
+        "paths_above_root": 0,
+        "timing_censored_branches": 58,
+        "teacher_cpu_seconds": 481.76196899999997,
+        "informative_panels_per_teacher_cpu_hour": 141.9788285529861,
+        "known_action_fraction": 0.7395833333333334,
+        "root_leaf_quantiles": [
+          149.0,
+          350.5,
+          1033.0
+        ],
+        "max_best_path_steps": 1
+      }
+    }
+  },
+  "graphs": {
+    "regenerated_families": 96,
+    "replayed_edges": 15313,
+    "derived_panels": 257,
+    "all_new_informative_panels": 290,
+    "available_train_panels": 1500,
+    "validation_unchanged": true,
+    "independent_ancestry_added": 0
+  },
+  "capture": {
+    "requests": 512,
+    "roots": 64,
+    "components": 4,
+    "repeated_callback_check_seconds": 0.0,
+    "truncated_requests": 175,
+    "reuse_admission": true
+  },
+  "training": {
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "steps_per_fit": 288,
+    "panels_per_arm": 1147,
+    "replaced_panels": 128,
+    "root_cases": 90,
+    "components": 4,
+    "same_sampler_rng": true,
+    "control_weights_equal_round7": true,
+    "replacement_scope": "registered mechanisms within same ancestry; original student same-root mode retained",
+    "objective_regret_by_seed": {
+      "control": [
+        0.170730150770396,
+        0.11155968815088273,
+        0.2108883392252028
+      ],
+      "failure": [
+        0.20185872200876476,
+        0.09351495241746306,
+        0.09254716357216239
+      ]
+    }
+  },
+  "model_parity": [
+    {
+      "arm": "control",
+      "seed": 0,
+      "max_abs": 4.0531158447265625e-06,
+      "quantized_probe_rankings_equal": true
+    },
+    {
+      "arm": "control",
+      "seed": 1,
+      "max_abs": 4.291534423828125e-06,
+      "quantized_probe_rankings_equal": true
+    },
+    {
+      "arm": "control",
+      "seed": 2,
+      "max_abs": 4.0531158447265625e-06,
+      "quantized_probe_rankings_equal": true
+    },
+    {
+      "arm": "failure",
+      "seed": 0,
+      "max_abs": 3.2186508178710938e-06,
+      "quantized_probe_rankings_equal": true
+    },
+    {
+      "arm": "failure",
+      "seed": 1,
+      "max_abs": 2.9802322387695312e-06,
+      "quantized_probe_rankings_equal": true
+    },
+    {
+      "arm": "failure",
+      "seed": 2,
+      "max_abs": 2.6226043701171875e-06,
+      "quantized_probe_rankings_equal": true
+    }
+  ],
+  "comparisons": {
+    "failure-vs-control": {
+      "0.1": {
+        "wins": 22,
+        "ties": 247,
+        "losses": 31,
+        "component_interval": [
+          -0.0031049327617037495,
+          0.0008244531391690945
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.0028855859870918306,
+          "legacy/buzen_convolution": 0.0,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": -0.00041753007762966636,
+          "owned-curriculum/1/continued_convergents": -0.004569070715350994,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": -0.005456451586482547
+        },
+        "censored_time_to_quality": 31
+      },
+      "1.0": {
+        "wins": 23,
+        "ties": 243,
+        "losses": 34,
+        "component_interval": [
+          -0.011900484737671661,
+          -0.0017637709555881295
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.0004273219577655852,
+          "legacy/buzen_convolution": -0.021393979881954944,
+          "legacy/reynolds_average": -0.004357298474945533,
+          "owned-curriculum/1/bernoulli_convolution": -0.003355704697986577,
+          "owned-curriculum/1/continued_convergents": -0.01069997982219267,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": -0.0050657689976575425
+        },
+        "censored_time_to_quality": 34
+      }
+    },
+    "control-vs-b2": {
+      "0.1": {
+        "wins": 92,
+        "ties": 162,
+        "losses": 46,
+        "component_interval": [
+          0.004020234367728499,
+          0.03184862098753701
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.019104377334029612,
+          "legacy/buzen_convolution": 0.014849729480073902,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": -0.003355704697986577,
+          "owned-curriculum/1/continued_convergents": 0.04838168374564993,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.040500059672992
+        },
+        "censored_time_to_quality": 46
+      },
+      "1.0": {
+        "wins": 63,
+        "ties": 193,
+        "losses": 44,
+        "component_interval": [
+          -0.0014758479713376587,
+          0.014682294364365968
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.0018243655674047641,
+          "legacy/buzen_convolution": 0.030129081791789632,
+          "legacy/reynolds_average": 0.004357298474945533,
+          "owned-curriculum/1/bernoulli_convolution": 0.003355704697986577,
+          "owned-curriculum/1/continued_convergents": -0.008518745073463469,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.008031516700247352
+        },
+        "censored_time_to_quality": 44
+      }
+    },
+    "failure-vs-b2": {
+      "0.1": {
+        "wins": 87,
+        "ties": 165,
+        "losses": 48,
+        "component_interval": [
+          0.004184746178566122,
+          0.029069779084363652
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.021989963321121443,
+          "legacy/buzen_convolution": 0.014849729480073902,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": -0.003773234775616244,
+          "owned-curriculum/1/continued_convergents": 0.04381261303029894,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.03504360808650946
+        },
+        "censored_time_to_quality": 48
+      },
+      "1.0": {
+        "wins": 58,
+        "ties": 198,
+        "losses": 44,
+        "component_interval": [
+          -0.007593257090946817,
+          0.004167293347441982
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.0022516875251703495,
+          "legacy/buzen_convolution": 0.008735101909834689,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": 0.0,
+          "owned-curriculum/1/continued_convergents": -0.01921872489565614,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.002965747702589808
+        },
+        "censored_time_to_quality": 44
+      }
+    }
+  },
+  "paths_replayed": 1800,
+  "timing_blocks": 1,
+  "reused_development_components": 7,
+  "maximum_observed_overrun_seconds": 0.00215450008399784,
+  "module_tests": {
+    "on": {
+      "passed": 632,
+      "skipped": 0,
+      "log": {
+        "path": "local/round8-tests-on-final-v1.log",
+        "sha256": "b38c524c2e689f6de7d2b5b0800505edf5e16936224493c9b3dab9572876adb9"
+      }
+    },
+    "off": {
+      "passed": 520,
+      "skipped": 112,
+      "log": {
+        "path": "local/round8-tests-off-v1.log",
+        "sha256": "67b114075ac0c73dd7c360128d82e01d3d2432f44cc7c71e19f17841063873a0"
+      }
+    }
+  },
+  "native_cpp_changed": false,
+  "native_builds_or_sanitizers_rerun": false,
+  "qualification_scope": "Python/data changes on the previously qualified fixed-parent round-seven package; no moving-parent or fresh-wheel qualification",
+  "production_promoted": false,
+  "neural_advantage_established": false,
+  "frozen_expression_shards_opened": false,
+  "decisions": {
+    "reference": "keep round-seven research reference; this is a source-mixture development control",
+    "data": "favor measured informative-label yield while retaining mechanism coverage; review expensive censored recipes before scaling",
+    "next": "build adequate checked detour queues and schedule actual consumed teacher CPU; isolate the queue/cost experiment"
+  },
+  "limitations": [
+    "four existing TRAIN ancestry components; no new independent family claim",
+    "most new roots are below 300 leaves; only four of 120 selected staging inputs exceed 1000 leaves",
+    "new root best paths reach three actions and show no temporary growth",
+    "CPU-hour yield excludes staging, graph mining and auditing; row quotas are not a CPU-share scheduler",
+    "one timing block, three fitted seeds and seven reused development groups; not independent confirmation",
+    "bounded student event streams truncate; their absence never labels an action bad",
+    "no larger model, coherent queue/cost change, learned parent promotion, moving-parent gate or new wheels"
+  ],
+  "implementation_commits": [
+    "a08e88f",
+    "9c5ee56",
+    "fdf796d"
+  ],
+  "source_sha256": "c9fdaa806357cc1a11592cda582026cb8ef84ab866c53f925e5d2f13cb372d74"
+}

@@ -4,6 +4,14 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+The [round-eight source/data experiment](round8_performance.json) is complete.
+It adds 353 unique checked TRAIN panels (290 informative) from four existing
+ancestry groups, 512 student-capture requests and six matched fits. The broader
+mixture does **not** replace the round-seven reference: versus that reference it
+scores 22 / 247 / 31 at 0.1 seconds and 23 / 243 / 34 at 1 second, with a negative
+one-second paired development interval. All 1,800 timed paths replay. These are
+reused development groups; no neural-benefit or production claim is made.
+
 The [round-seven results](round7_performance.json) add objective-correct metrics,
 bounded TRAIN decision tracing, an opt-in checked-evidence handoff and a matched
 failure-data pilot. The [round-six results](round6_performance.json) add opt-in protected exploration
@@ -41,6 +49,10 @@ Horner, baseline and Mathematica diagnostics.
 | Matched data comparison | Failure-enriched versus control: **102 / 431 / 67 at 0.1 s**, positive descriptive interval; **70 / 479 / 51 at 1 s**, interval includes zero | Worse offline regret in every seed; retain end-to-end selection; broaden TRAIN mechanisms before promotion. Three seeds and two timing blocks reuse seven development groups |
 | Round-seven qualification | **618 ON; 510 / 108 optional skips OFF**; 87 CTest ON / 74 OFF; ASan/UBSan and TSan each 450 assertions / 13 cases; 3,600 comparison paths replay | Nine unchanged default B2 smoke traces; no defaults/model promotion; current-parent and fresh-wheel checks remain open |
 | Shared-garden re-audit | **566 families / 8,995 states / 66,866 edges**, all replayed with regenerated owned origins and independent endpoint checks | Zero quarantines, unchecked edges or template overlap; historical and new counts combined; no production certificate |
+| Round-eight source yield | 192 proposals screened; 120 TRAIN inputs selected in four existing groups; 96 taught roots / 88 informative panels in 848.12 teacher CPU-seconds | Strong yield differences by computation; only four selected inputs exceed 1,000 leaves; new best paths reach three actions with no temporary growth |
+| Round-eight automatic labels | 257 unique checked-graph intermediate panels / 202 informative; available view has 1,500 TRAIN panels; new 96 families / 15,313 edges replay | Existing tensors remain references; repeated-view duplication fixed; 353 total new panels / 290 informative, not independent families |
+| Round-eight matched fitting | 128 replacements from 90 roots; six 288-update MLX fits; identical ancestry-sampler RNG; byte-identical round-seven control weights; NumPy/MLX/native checks pass | Two seeds improve offline regret, one worsens; broader mixture regresses timed one-second search; retain round-seven research reference |
+| Round-eight checks | **632 ON; 520 / 112 optional skips OFF**; 512 captured and 1,800 timed paths replay | No C++ changes or new native/sanitizer/wheel runs; uses previously qualified fixed-parent package; moving-parent gates remain open |
 
 The round-four isolated comparison counts IPC and independent admission time inside
 shared 0.1 / 1 second allowances, with resident checkpoint loading measured
@@ -64,10 +76,11 @@ TRAIN seeds, reach depth five, and temporarily grow on eight seeds. This improve
 the seed curriculum but leaves temporary-growth coverage thin. These paths are
 offline observations, not optimum certificates.
 
-Next: the [implemented scoped plan](../docs/PERFORMANCE_ROUND_7.md), following the
+Next: the [round-eight results and follow-up](../docs/PERFORMANCE_ROUND_8.md), following the
 [literature/code audit](../docs/NEURAL_SIMPLIFIER_LITERATURE_AUDIT_AND_PLAN_2026-10-24.md),
-supports a broader TRAIN failure/coverage tranche and reviewed original
-mechanisms. Keep the work-penalized full objective and frozen references;
+support measured TRAIN failure/detour queues, consumed-CPU scheduling and an
+isolated queue/cost experiment. The broader-source tranche has run and its
+negative one-second result is retained. Keep the work-penalized full objective and frozen references;
 protected exploration and checked-evidence reuse remain opt-in. Rounds five and
 six use the original 1,147 TRAIN / 100 validation panels; round seven replaces
 34 TRAIN panels in its matched data arm and leaves validation unchanged.

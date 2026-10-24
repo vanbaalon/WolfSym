@@ -24,6 +24,8 @@ def round8():
     from wolfsymb_neural.learning import controller_data as D
     from wolfsymb_neural.learning.checkpoint import read_tensors
     from wolfsymb_neural.learning.data_yield import panel_metrics
+    from wolfsymb_neural.learning.data_yield import _database_keys
+    from wolfsymb_neural.learning.search_diagnostics import GraphArchive
     destination=MODULE/'reports/round8_performance.json'
     if destination.exists():raise FileExistsError('round-eight receipt already frozen')
     config=load_json(MODULE/'configs/performance_round8.json')
@@ -36,6 +38,10 @@ def round8():
     trained=load_json(fits/'report.json');compared=load_json(timed/'report.json')
     if any(r['status']!='complete' for r in (screened,audited,traced,trained,compared)):raise ValueError('incomplete experiment')
     _,base=D.load(LOCAL/'round7-data-controls-v1/views/failure');_,expanded=D.load(graph)
+    with GraphArchive(expanded['garden_directory']) as archive:
+        expected=audited['identity']['scoped_database_keys']
+        if _database_keys(archive,sorted(expected))!=expected:raise ValueError('audited graphs changed')
+    if any(sha(path)!=key for path,key in audited['identity']['artifacts'].items()):raise ValueError('audited blobs changed')
     if len({r['id'] for r in expanded['cases']})!=len(expanded['cases']):raise ValueError('duplicated training rows')
     held=lambda m:[r for r in m['cases'] if r['split']=='validation']
     # Reference paths can become absolute in derived views; compare every held
