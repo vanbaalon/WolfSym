@@ -92,6 +92,7 @@ Measured against Mathematica 15 with the fair benchmark harness: five cold runs 
   - algebras: 4.3x;
   - linear systems and code generation: 1.5x;
   - η-functions against the Mathematica prototype: 27.4x.
+- Gröbner bases (F4, multi-modular over Q): katsura-9 in 0.41 s against 71 s for Mathematica's `GroebnerBasis` and 102 s for Singular's `modStd`; `solve` (rational univariate representation, certified real roots) is 1.4–7× faster than msolve on the standard benchmarks (see [benchmarks](docs_external/benchmarks.md#gröbner-bases-and-polynomial-systems)).
 - Five tasks are slower than Mathematica: `groebner_cyclic5` at 0.45x (outside the V1 limit of 2x), `gradient_reverse_200` at 0.66x, `linear_param_30` at 0.77x, `jacobian_100` at 0.84x and `factor_mod_101` at 0.98x.
 
 | Task | WolfSymb | Mathematica 15 | Speedup |
