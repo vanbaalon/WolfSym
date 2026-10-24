@@ -41,6 +41,13 @@ def inverse(m):
     n = len(m)
     if all(m[i][j] == 0 for i in range(n) for j in range(n) if i != j):
         return [[together(1 / m[i][i]) if i == j else number(0) for j in range(n)] for i in range(n)]
+    from .calculus import lift_radicals, symbol_radicals
+    entries = [m[i][j] for i in range(n) for j in range(n)]
+    if symbol_radicals(entries):
+        flat, lower = lift_radicals(entries)
+        # radicals of symbols (c^(1/3)): eliminate in the rational lift, map the result back
+        lifted = inverse([flat[i * n:(i + 1) * n] for i in range(n)])
+        return [[simplify_full(lower(x)) for x in row] for row in lifted]
     a = [[_as_expr(m[i][j]) for j in range(n)] + [number(int(i == j)) for j in range(n)] for i in range(n)]
     for col in range(n):
         piv = next((r for r in range(col, n) if simplify_full(a[r][col]) != 0), None)

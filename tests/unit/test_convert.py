@@ -226,3 +226,10 @@ check(z = a b c)
 check(o = list(1, 1, 1))
 """, out=out)
     assert it.failed == [] and it.passed == 7, out.getvalue()
+
+
+def test_head_replacement_by_a_function():
+    ws = convert_text("eq = Ax''[r] + 2 Ax'[r] + Ax[r]\nv = eq /. Ax -> (Exp[-#] &)\nw = eq /. Ax -> Function[r, r^3]\n")
+    out = io.StringIO()
+    it = run_text(ws + "check(v = 0)\ncheck(w = 6 r + 6 r^2 + r^3)\n", out=out)
+    assert it.failed == [] and it.passed == 2, out.getvalue()

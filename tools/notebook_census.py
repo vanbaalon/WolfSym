@@ -52,12 +52,12 @@ def run_one(nb: pathlib.Path, nbdir: pathlib.Path, out: pathlib.Path, snap: path
         ws.write_text(r.stdout)
     except subprocess.TimeoutExpired:
         ws.write_text("")
-    try:
-        r = subprocess.run(cmd + ["run", "--keep-going", str(ws)], capture_output=True, text=True,
+    with open(log, "w") as fh:      # streamed, so a timed-out run keeps its output so far
+        try:
+            subprocess.run(cmd + ["run", "--keep-going", "--trace", str(ws)], stdout=fh, stderr=subprocess.STDOUT,
                            timeout=timeout, env=env)
-        log.write_text(r.stdout + r.stderr)
-    except subprocess.TimeoutExpired:
-        log.write_text("timed out\n")
+        except subprocess.TimeoutExpired:
+            fh.write("timed out\n")
     return name
 
 

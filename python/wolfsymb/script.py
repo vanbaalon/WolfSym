@@ -1010,8 +1010,11 @@ def _substitute(e, rules):
             raise ScriptError("subst takes rules lhs -> rhs")
         lhs, rhs = _num(r[0]), r[1]
         if isinstance(lhs, Expr) and lhs.kind == "symbol":
-            if isinstance(rhs, UserFunction):
-                raise ScriptError("a function replacement needs the function applied: A(r) -> ...")
+            if isinstance(rhs, (UserFunction, Operator)) or (callable(rhs) and not isinstance(rhs, Expr)):
+                # A -> (r |-> ...): every A(...) and its derivatives (Mathematica's head replacement)
+                it = _CURRENT
+                e = calculus.substitute_function(e, lhs, lambda *a, f=rhs: _num(it.apply(f, list(a))))
+                continue
             plain[lhs] = _num(rhs)
         elif isinstance(lhs, Expr) and lhs.kind == "call" and not lhs.head.is_builtin and not any(lhs.head.orders or []):
             e = calculus.substitute_function(e, lhs, _num(rhs))

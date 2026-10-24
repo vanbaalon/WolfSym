@@ -83,11 +83,58 @@ def _exp_log(e: Expr) -> Expr:
     return _walk(e, visit, {})
 
 
+def symbol_radicals(exprs) -> dict:
+    """{symbol: q} for the symbols that occur with rational non-integer exponents (c^(1/3), c^(5/2)),
+    q the lcm of the exponents' denominators."""
+    from math import lcm
+    out, seen = {}, set()
+    stack = [_as_expr(x) for x in exprs]
+    while stack:
+        x = stack.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        if x.kind == "pow" and x.args[0].kind == "symbol" and x.args[1].is_number() and "/" in str(x.args[1]) \
+                and "I" not in str(x.args[1]):
+            q = int(str(x.args[1]).split("/")[1])
+            out[x.args[0]] = lcm(out.get(x.args[0], 1), q)
+        stack.extend(x.args)
+    return out
+
+
+def lift_radicals(exprs):
+    """Rewrites expressions with radicals of symbols as rational ones: c -> u^q, c^(p/q) -> u^p for a
+    fresh u standing for c^(1/q) (an isomorphism of the rings involved, valid on the principal
+    branch). Returns (lifted expressions, lower) where lower(e) maps a result back."""
+    rad = symbol_radicals(exprs)
+    if not rad:
+        return [_as_expr(x) for x in exprs], lambda e: e
+    fresh = {c: symbol(f"wsRoot{c.name}{q}") for c, q in rad.items()}
+
+    def visit(n, new):
+        if n.kind == "symbol" and n in rad:
+            return fresh[n] ** rad[n]
+        if n.kind == "pow" and n.args[0] in rad and n.args[1].is_number() and "I" not in str(n.args[1]):
+            k = n.args[1] * rad[n.args[0]]
+            if "/" not in str(k):
+                return fresh[n.args[0]] ** k
+        return rebuild_node(n, new)
+    memo = {}
+    lifted = [_walk(_as_expr(x), visit, memo) for x in exprs]
+    back = {fresh[c]: c ** (number(1) / q) for c, q in rad.items()}
+    return lifted, lambda e: substitute(_as_expr(e), back)
+
+
 def canonical(e) -> Expr:
     """A cheap deterministic normal form for display and caching: exp(c log u) -> u^c, the
-    rational canonical form (together) and, when sin or cos occur, the trigonometric simplifier.
-    No search."""
-    e = together(_exp_log(_as_expr(e)))
+    rational canonical form (together; radicals of symbols c^(p/q) are handled through c = u^q)
+    and, when sin or cos occur, the trigonometric simplifier. No search."""
+    e = _exp_log(_as_expr(e))
+    if symbol_radicals([e]):
+        (lifted,), lower = lift_radicals([e])
+        e = lower(together(lifted))
+    else:
+        e = together(e)
     if e != 0 and _has_trig(e):
         t = together(trig_simplify(e))
         if t == 0 or len(str(t)) <= len(str(e)):
@@ -100,8 +147,40 @@ def simplify_full(e) -> Expr:
     e = canonical(e)
     if e == 0:
         return e
-    s = simplify(e)
+    if _plain_rational(e) and len(str(e)) > 400:
+        # a large rational function: the search would only rediscover the cancelled or the factored
+        # form, at a cost growing with the size; take the shorter of the two
+        try:
+            f = factor(e)
+        except Exception:      # noqa: BLE001 - factoring is an optional improvement
+            return e
+        return f if len(str(f)) < len(str(e)) else e
+    # the search's cost grows with the size: large expressions get a short search
+    s = simplify(e) if len(str(e)) <= 1500 else simplify(e, max_states=12, patience=4)
     return s if len(str(s)) <= len(str(e)) else e
+
+
+def _plain_rational(e: Expr) -> bool:
+    """Only numbers, symbols, sums, products, integer powers and rational powers of symbols
+    (generators for the rational-function kernel)."""
+    stack, seen = [e], set()
+    while stack:
+        x = stack.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        if x.kind == "pow":
+            ex = x.args[1]
+            if not ex.is_number() or "I" in str(ex):
+                return False
+            if "/" in str(ex) and x.args[0].kind != "symbol":
+                return False
+            stack.append(x.args[0])
+        elif x.kind in ("add", "mul"):
+            stack.extend(x.args)
+        elif x.kind not in ("number", "symbol"):
+            return False
+    return True
 
 
 def _radical_generators(e: Expr):

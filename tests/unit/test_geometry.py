@@ -1,5 +1,7 @@
 """Curvature from metric components."""
 
+import pytest
+
 import wolfsymb as ws
 from wolfsymb import cos, function, sin
 from wolfsymb.geometry import Metric, diag, inverse, matrix
@@ -38,3 +40,17 @@ def test_inverse_and_geodesics():
     R, P = function("R", 1), function("P", 1)
     eqs = g.geodesic_equations([R(s), P(s)])
     assert eqs[0] == ws.diff(R(s), s, 2) - R(s) * ws.diff(P(s), s) ** 2
+
+
+def test_inverse_with_radicals_of_symbols():
+    from wolfsymb import api
+    from wolfsymb.calculus import canonical
+    from wolfsymb.errors import UnsupportedDomainError
+    c, h = api.symbol("c"), api.symbol("h")
+    r = c ** api.rational(1, 3)
+    assert canonical(r ** 3 - c) == 0 and canonical((c - 1) / (r - 1)) == canonical(r ** 2 + r + 1)
+    m = [[r, 1], [c, r ** 2 + h]]
+    mi = inverse(m)
+    assert [[canonical(sum(m[i][k] * mi[k][j] for k in range(2))) for j in range(2)] for i in range(2)] == [[1, 0], [0, 1]]
+    with pytest.raises(UnsupportedDomainError):
+        inverse([[r, 1], [c, r ** 2]])       # determinant c^(1/3) c^(2/3) - c = 0
