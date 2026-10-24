@@ -20,6 +20,7 @@ def reference(path):
 def round10():
     """Freeze a cost-only control: no policy fit or native runtime changes."""
     import re
+    import gzip
     import numpy as np
     from wolfsymb_neural.learning import controller_data as D
     destination=MODULE/'reports/round10_costs.json'
@@ -41,6 +42,9 @@ def round10():
         path=directory/'sources'/(key+'.py')
         if sha(path)!=key:raise ValueError('cost source archive changed')
         archives.append(reference(path))
+    for item in load_json(LOCAL/'round10-qualification-v1/timed-sources.json'):
+        if sha(MODULE/item['path'])!=item['sha256']:raise ValueError('timed runtime source archive changed')
+        archives.append(item)
     models=[]
     parents=LOCAL/'round7-data-controls-v1/failure/models/fit'
     for name in ('control','global_cost','failure'):
@@ -56,9 +60,13 @@ def round10():
             if sha(path/'checkpoint.json')!=comparison['identity']['models'][name][seed]:raise ValueError('timed checkpoint differs')
             models.append({'arm':name,'seed':seed,'checkpoint':reference(path/'checkpoint.json'),
                            'policy_stop_semantic_parameters_equal':True})
+    failure_stages=defaultdict(int);identity_placeholders=0
     for observation in comparison['observations']:
         if not observation['path_replayed'] or sha(timed/observation['artifact'])!=observation['sha256']:
             raise ValueError('cost selected path artifact changed')
+        identity_placeholders+=observation['controller_fallback']=='no_model_requested'
+        with gzip.open(timed/observation['artifact'],'rt') as stream:document=json.load(stream)['envelope']['result']
+        for failure in document['stats']['failures']:failure_stages[failure['stage']]+=1
     if comparison['paths_replayed']!=2400 or comparison['timing_blocks']!=1:raise ValueError('cost cohort/blocks differ')
     if comparison['identity']!=config['evaluation']['identity']:raise ValueError('timed configuration differs')
     tests={}
@@ -79,6 +87,7 @@ def round10():
                 'global_median':estimate['global'],'operation_estimates':estimate['operations'],
                 'held':fit['validation_calibration'],'numpy_native_parity':fit['numpy_native_parity']},
             'comparisons':summaries,'paths_replayed':comparison['paths_replayed'],
+            'reported_failure_stages':dict(failure_stages),'legacy_no_worker_identity_placeholders':identity_placeholders,
             'maximum_observed_overrun_seconds':max(r['overrun'] for r in comparison['observations']),
             'reused_development_components':comparison['independent_held_components'],'module_tests':tests,
             'new_policy_fits':0,'native_cpp_changed':False,'native_builds_sanitizers_wheels_rerun':False,
@@ -92,6 +101,7 @@ def round10():
                 'operation/size/ancestry slices reported; coefficient-bit/cache-state and conditional learned-cost comparisons remain open',
                 'the cost statistic is fit once; repeated policy seeds do not make it three independent cost fits',
                 'legacy queue normalization and proposal-time stale cost priorities remain unchanged',
+                'three legacy no-worker identity snapshots say no_model_requested; these are not observed controller failures; future metadata distinguishes them',
                 'previously qualified fixed-parent runtime; moving-parent and new-wheel gates remain open'],
             'implementation_commits':['73aa8e4'],'source_sha256':sha(__file__)}
     save(destination,result)

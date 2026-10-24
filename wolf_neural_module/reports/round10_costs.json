@@ -1,0 +1,1256 @@
+{
+  "schema": "neural-round10-costs/1",
+  "created_utc": "2026-10-24T22:34:19.997192+00:00",
+  "configuration": {
+    "path": "configs/performance_round10.json",
+    "sha256": "257845d2546f5c49eaabc19b637a0b853d1bddd7acac08ef6a20ef3bc6e9b81c"
+  },
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "fe5d9fcc47974e4bac82566f5ac4c0c144bd63e4453b8bee9eaaa8447f29f7cb"
+  },
+  "artifacts": [
+    {
+      "path": "configs/performance_round10.json",
+      "sha256": "257845d2546f5c49eaabc19b637a0b853d1bddd7acac08ef6a20ef3bc6e9b81c"
+    },
+    {
+      "path": "local/round10-cost-controls-v1/identity.json",
+      "sha256": "77bf9e3cec881956a16aad20b39c788b5997006dfe8f79b8e31c580d2dfafea8"
+    },
+    {
+      "path": "local/round10-cost-controls-v1/train-estimate.json",
+      "sha256": "d8fad3a777eca468511a80cda875eaef9eff0eab0e1f324f17ed35692615fc83"
+    },
+    {
+      "path": "local/round10-cost-controls-v1/report.json",
+      "sha256": "e229f0a795a7d18f8049d095532d4362dbfd1a25cf87a70866c16230002cd3dc"
+    },
+    {
+      "path": "local/round10-cost-controls-v1/views/control/dataset.json",
+      "sha256": "2edffb7f0f33c150fa061cd922f558ec651b94b3f183a8b87dd5c25b764a8b98"
+    },
+    {
+      "path": "local/round10-cost-controls-v1/views/failure/dataset.json",
+      "sha256": "2edffb7f0f33c150fa061cd922f558ec651b94b3f183a8b87dd5c25b764a8b98"
+    },
+    {
+      "path": "local/round10-cost-comparison-v1/identity.json",
+      "sha256": "111b79bfd8e2ef8b980fbd3e378a69e929b7d23db86e00baff6bd833126657de"
+    },
+    {
+      "path": "local/round10-cost-comparison-v1/report.json",
+      "sha256": "b392a496d26b9654510bb79afa3001d1f04d99dd6c4e1ca72d59f0413ab61783"
+    }
+  ],
+  "source_archives": [
+    {
+      "path": "local/round10-cost-controls-v1/sources/9fd88664f0a91e25fd712a59f43d1ce5529bfaf585422c98159647e4f4fea65d.py",
+      "sha256": "9fd88664f0a91e25fd712a59f43d1ce5529bfaf585422c98159647e4f4fea65d"
+    },
+    {
+      "path": "local/round10-cost-controls-v1/sources/95eaa377bdb285cbdb133204a1c69be0334b4c35d63a3a0b3b1ffc4dac772858.py",
+      "sha256": "95eaa377bdb285cbdb133204a1c69be0334b4c35d63a3a0b3b1ffc4dac772858"
+    },
+    {
+      "path": "local/round10-cost-controls-v1/sources/1afc53665df81bad4969523b44abc5a03b21c4cf3ccb94c7e3c1f19d013f9e51.py",
+      "sha256": "1afc53665df81bad4969523b44abc5a03b21c4cf3ccb94c7e3c1f19d013f9e51"
+    },
+    {
+      "path": "local/round10-qualification-v1/sources/5171e97c0f2e8047da5368f08895193f8684c485d34e0096bebd31acecf3d422.py",
+      "sha256": "5171e97c0f2e8047da5368f08895193f8684c485d34e0096bebd31acecf3d422"
+    },
+    {
+      "path": "local/round10-qualification-v1/sources/0c1a4616f884c48f6b7716a33f80c5583dad1b89582b866174bb5b3ae98ea1de.py",
+      "sha256": "0c1a4616f884c48f6b7716a33f80c5583dad1b89582b866174bb5b3ae98ea1de"
+    }
+  ],
+  "models": [
+    {
+      "arm": "control",
+      "seed": 0,
+      "checkpoint": {
+        "path": "local/round10-cost-controls-v1/control/models/fit/seed-0/best/checkpoint.json",
+        "sha256": "f6d78875e21fe48b4a4df0a65f77437f830ec35d356b3606294c66cfa0779cf7"
+      },
+      "policy_stop_semantic_parameters_equal": true
+    },
+    {
+      "arm": "control",
+      "seed": 1,
+      "checkpoint": {
+        "path": "local/round10-cost-controls-v1/control/models/fit/seed-1/best/checkpoint.json",
+        "sha256": "921631cf8486a5412b7da0fb9881d3a2d5e21dc07bfe213b0d4df58f71e7576c"
+      },
+      "policy_stop_semantic_parameters_equal": true
+    },
+    {
+      "arm": "control",
+      "seed": 2,
+      "checkpoint": {
+        "path": "local/round10-cost-controls-v1/control/models/fit/seed-2/best/checkpoint.json",
+        "sha256": "911111c815a6d5dc835c6ea2a8adaa09b73b46ca397fd90f146dc5264d5b422a"
+      },
+      "policy_stop_semantic_parameters_equal": true
+    },
+    {
+      "arm": "global_cost",
+      "seed": 0,
+      "checkpoint": {
+        "path": "local/round10-cost-controls-v1/global_cost/models/fit/seed-0/best/checkpoint.json",
+        "sha256": "4b0a4b7720a00835d6c890d2e5b616b5ab9626924d07a5b28364d73058c46dcc"
+      },
+      "policy_stop_semantic_parameters_equal": true
+    },
+    {
+      "arm": "global_cost",
+      "seed": 1,
+      "checkpoint": {
+        "path": "local/round10-cost-controls-v1/global_cost/models/fit/seed-1/best/checkpoint.json",
+        "sha256": "12cf866fbbf44590540e5e8779e25224e72f0e8c2c68e756d0303285cc588f36"
+      },
+      "policy_stop_semantic_parameters_equal": true
+    },
+    {
+      "arm": "global_cost",
+      "seed": 2,
+      "checkpoint": {
+        "path": "local/round10-cost-controls-v1/global_cost/models/fit/seed-2/best/checkpoint.json",
+        "sha256": "10e9e8176e037c92ae74613e8e7314ba5de416eeaf3e94d71939a27f424acbe6"
+      },
+      "policy_stop_semantic_parameters_equal": true
+    },
+    {
+      "arm": "failure",
+      "seed": 0,
+      "checkpoint": {
+        "path": "local/round10-cost-controls-v1/failure/models/fit/seed-0/best/checkpoint.json",
+        "sha256": "4c4dc67ac5366ba800db355b3bb9aa9d57a84c4f572cce029af345a0caf0614f"
+      },
+      "policy_stop_semantic_parameters_equal": true
+    },
+    {
+      "arm": "failure",
+      "seed": 1,
+      "checkpoint": {
+        "path": "local/round10-cost-controls-v1/failure/models/fit/seed-1/best/checkpoint.json",
+        "sha256": "a5812edc0d3c3cb8a610ef9a1f236f003e3f4e7c5809b92e837d233da3e894b3"
+      },
+      "policy_stop_semantic_parameters_equal": true
+    },
+    {
+      "arm": "failure",
+      "seed": 2,
+      "checkpoint": {
+        "path": "local/round10-cost-controls-v1/failure/models/fit/seed-2/best/checkpoint.json",
+        "sha256": "4468efcf09284c27ce472f4bb8915eb89ce0df991c566c6d690ef62f0f44679a"
+      },
+      "policy_stop_semantic_parameters_equal": true
+    }
+  ],
+  "arm_aliases": {
+    "control": "floor_cost",
+    "global_cost": "global_cost",
+    "failure": "per_operation_cost",
+    "b2": "deterministic_b2"
+  },
+  "calibration": {
+    "train_rows": 5043,
+    "validation_rows": 1180,
+    "target": "fresh-native-session selected-action timer; not admission or cold shared-kernel time",
+    "train_censored_observations": 6,
+    "global_median": {
+      "identified": true,
+      "log2_seconds": -11.646933555603027,
+      "survival_at_value": 0.4999757392328595
+    },
+    "operation_estimates": {
+      "factor": {
+        "rows": 516,
+        "components": 16,
+        "censored": 0,
+        "median": {
+          "identified": true,
+          "log2_seconds": -9.750467300415039,
+          "survival_at_value": 0.49957524737903836
+        },
+        "uses_global_fallback": false,
+        "log2_seconds": -9.750467300415039
+      },
+      "cancel": {
+        "rows": 445,
+        "components": 16,
+        "censored": 0,
+        "median": {
+          "identified": true,
+          "log2_seconds": -11.50810432434082,
+          "survival_at_value": 0.4962358151553769
+        },
+        "uses_global_fallback": false,
+        "log2_seconds": -11.50810432434082
+      },
+      "together": {
+        "rows": 444,
+        "components": 16,
+        "censored": 0,
+        "median": {
+          "identified": true,
+          "log2_seconds": -11.45752239227295,
+          "survival_at_value": 0.4994648496153947
+        },
+        "uses_global_fallback": false,
+        "log2_seconds": -11.45752239227295
+      },
+      "expand": {
+        "rows": 418,
+        "components": 16,
+        "censored": 1,
+        "median": {
+          "identified": true,
+          "log2_seconds": -12.623985290527344,
+          "survival_at_value": 0.4979012142585443
+        },
+        "uses_global_fallback": false,
+        "log2_seconds": -12.623985290527344
+      },
+      "factor_content": {
+        "rows": 440,
+        "components": 16,
+        "censored": 0,
+        "median": {
+          "identified": true,
+          "log2_seconds": -13.331046104431152,
+          "survival_at_value": 0.49826781362954187
+        },
+        "uses_global_fallback": false,
+        "log2_seconds": -13.331046104431152
+      },
+      "merge_terms": {
+        "rows": 450,
+        "components": 16,
+        "censored": 0,
+        "median": {
+          "identified": true,
+          "log2_seconds": -10.696052551269531,
+          "survival_at_value": 0.49920691972501097
+        },
+        "uses_global_fallback": false,
+        "log2_seconds": -10.696052551269531
+      },
+      "num": {
+        "rows": 610,
+        "components": 16,
+        "censored": 0,
+        "median": {
+          "identified": true,
+          "log2_seconds": -11.604954719543457,
+          "survival_at_value": 0.49920614023383875
+        },
+        "uses_global_fallback": false,
+        "log2_seconds": -11.604954719543457
+      },
+      "den": {
+        "rows": 596,
+        "components": 16,
+        "censored": 0,
+        "median": {
+          "identified": true,
+          "log2_seconds": -11.452798843383789,
+          "survival_at_value": 0.49989347180174926
+        },
+        "uses_global_fallback": false,
+        "log2_seconds": -11.452798843383789
+      },
+      "collect": {
+        "rows": 417,
+        "components": 16,
+        "censored": 0,
+        "median": {
+          "identified": true,
+          "log2_seconds": -13.00823974609375,
+          "survival_at_value": 0.4958721415760085
+        },
+        "uses_global_fallback": false,
+        "log2_seconds": -13.00823974609375
+      },
+      "apart": {
+        "rows": 347,
+        "components": 16,
+        "censored": 4,
+        "median": {
+          "identified": true,
+          "log2_seconds": -10.513188362121582,
+          "survival_at_value": 0.4975354799062671
+        },
+        "uses_global_fallback": false,
+        "log2_seconds": -10.513188362121582
+      },
+      "horner": {
+        "rows": 360,
+        "components": 16,
+        "censored": 1,
+        "median": {
+          "identified": true,
+          "log2_seconds": -12.91800594329834,
+          "survival_at_value": 0.49800155864850026
+        },
+        "uses_global_fallback": false,
+        "log2_seconds": -12.91800594329834
+      }
+    },
+    "held": {
+      "control": {
+        "overall": {
+          "rows": 1180,
+          "uncensored": 1180,
+          "censored": 0,
+          "log2_mae": 19.01969693668451,
+          "log2_bias": -19.01969693668451,
+          "censored_lower_bound_violations": 0,
+          "censored_mean_shortfall": null
+        },
+        "by_operation": {
+          "factor": {
+            "rows": 121,
+            "uncensored": 121,
+            "censored": 0,
+            "log2_mae": 20.91164575467426,
+            "log2_bias": -20.91164575467426,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "cancel": {
+            "rows": 102,
+            "uncensored": 102,
+            "censored": 0,
+            "log2_mae": 19.205460478610913,
+            "log2_bias": -19.205460478610913,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "together": {
+            "rows": 105,
+            "uncensored": 105,
+            "censored": 0,
+            "log2_mae": 18.927875812665715,
+            "log2_bias": -18.927875812665715,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "expand": {
+            "rows": 100,
+            "uncensored": 100,
+            "censored": 0,
+            "log2_mae": 19.22079860456797,
+            "log2_bias": -19.22079860456797,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "factor_content": {
+            "rows": 101,
+            "uncensored": 101,
+            "censored": 0,
+            "log2_mae": 16.873728675978,
+            "log2_bias": -16.873728675978,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "merge_terms": {
+            "rows": 102,
+            "uncensored": 102,
+            "censored": 0,
+            "log2_mae": 19.31480056431754,
+            "log2_bias": -19.31480056431754,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "num": {
+            "rows": 128,
+            "uncensored": 128,
+            "censored": 0,
+            "log2_mae": 18.97187649499019,
+            "log2_bias": -18.97187649499019,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "den": {
+            "rows": 141,
+            "uncensored": 141,
+            "censored": 0,
+            "log2_mae": 18.750878988548124,
+            "log2_bias": -18.750878988548124,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "collect": {
+            "rows": 128,
+            "uncensored": 128,
+            "censored": 0,
+            "log2_mae": 18.47422837792547,
+            "log2_bias": -18.47422837792547,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "apart": {
+            "rows": 60,
+            "uncensored": 60,
+            "censored": 0,
+            "log2_mae": 20.48627491300068,
+            "log2_bias": -20.48627491300068,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "horner": {
+            "rows": 92,
+            "uncensored": 92,
+            "censored": 0,
+            "log2_mae": 18.23433618590945,
+            "log2_bias": -18.23433618590945,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          }
+        },
+        "by_size": {
+          "1000_10000": {
+            "rows": 281,
+            "uncensored": 281,
+            "censored": 0,
+            "log2_mae": 20.798089071982837,
+            "log2_bias": -20.798089071982837,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "100_299": {
+            "rows": 330,
+            "uncensored": 330,
+            "censored": 0,
+            "log2_mae": 18.35784003953053,
+            "log2_bias": -18.35784003953053,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "300_999": {
+            "rows": 438,
+            "uncensored": 438,
+            "censored": 0,
+            "log2_mae": 19.578611051915875,
+            "log2_bias": -19.578611051915875,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "under_100": {
+            "rows": 131,
+            "uncensored": 131,
+            "censored": 0,
+            "log2_mae": 17.50798620358862,
+            "log2_bias": -17.50798620358862,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          }
+        },
+        "by_component": {
+          "legacy/bridge_impedance": {
+            "rows": 685,
+            "uncensored": 685,
+            "censored": 0,
+            "log2_mae": 18.71048261921234,
+            "log2_bias": -18.71048261921234,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "legacy/buzen_convolution": {
+            "rows": 48,
+            "uncensored": 48,
+            "censored": 0,
+            "log2_mae": 20.10106251637141,
+            "log2_bias": -20.10106251637141,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "legacy/reynolds_average": {
+            "rows": 36,
+            "uncensored": 36,
+            "censored": 0,
+            "log2_mae": 19.113113701343533,
+            "log2_bias": -19.113113701343533,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "owned-curriculum/1/bernoulli_convolution": {
+            "rows": 120,
+            "uncensored": 120,
+            "censored": 0,
+            "log2_mae": 17.5828288157781,
+            "log2_bias": -17.5828288157781,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "owned-curriculum/1/continued_convergents": {
+            "rows": 119,
+            "uncensored": 119,
+            "censored": 0,
+            "log2_mae": 20.54778917630514,
+            "log2_bias": -20.54778917630514,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "owned-curriculum/1/discrete_lagrangian": {
+            "rows": 68,
+            "uncensored": 68,
+            "censored": 0,
+            "log2_mae": 18.177512487979854,
+            "log2_bias": -18.177512487979854,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "owned-curriculum/1/projective_crossratio": {
+            "rows": 104,
+            "uncensored": 104,
+            "censored": 0,
+            "log2_mae": 18.90508923980122,
+            "log2_bias": -18.90508923980122,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          }
+        }
+      },
+      "global_cost": {
+        "overall": {
+          "rows": 1180,
+          "uncensored": 1180,
+          "censored": 0,
+          "log2_mae": 1.7644529897417165,
+          "log2_bias": -0.6666304922875398,
+          "censored_lower_bound_violations": 0,
+          "censored_mean_shortfall": null
+        },
+        "by_operation": {
+          "factor": {
+            "rows": 121,
+            "uncensored": 121,
+            "censored": 0,
+            "log2_mae": 2.7150347113674567,
+            "log2_bias": -2.558579310277282,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "cancel": {
+            "rows": 102,
+            "uncensored": 102,
+            "censored": 0,
+            "log2_mae": 1.7421985320335012,
+            "log2_bias": -0.8523940342139463,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "together": {
+            "rows": 105,
+            "uncensored": 105,
+            "censored": 0,
+            "log2_mae": 1.8003147934718933,
+            "log2_bias": -0.5748093682687401,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "expand": {
+            "rows": 100,
+            "uncensored": 100,
+            "censored": 0,
+            "log2_mae": 1.9393808482446238,
+            "log2_bias": -0.8677321601710034,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "factor_content": {
+            "rows": 101,
+            "uncensored": 101,
+            "censored": 0,
+            "log2_mae": 1.4828882415241145,
+            "log2_bias": 1.4793377684189704,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "merge_terms": {
+            "rows": 102,
+            "uncensored": 102,
+            "censored": 0,
+            "log2_mae": 1.4863482946115043,
+            "log2_bias": -0.9617341199205688,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "num": {
+            "rows": 128,
+            "uncensored": 128,
+            "censored": 0,
+            "log2_mae": 1.5525633723865,
+            "log2_bias": -0.618810050593221,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "den": {
+            "rows": 141,
+            "uncensored": 141,
+            "censored": 0,
+            "log2_mae": 1.3783926040994448,
+            "log2_bias": -0.39781254415115364,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "collect": {
+            "rows": 128,
+            "uncensored": 128,
+            "censored": 0,
+            "log2_mae": 1.5363887690251172,
+            "log2_bias": -0.1211619335284977,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "apart": {
+            "rows": 60,
+            "uncensored": 60,
+            "censored": 0,
+            "log2_mae": 2.6365470258016432,
+            "log2_bias": -2.1332084686037094,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "horner": {
+            "rows": 92,
+            "uncensored": 92,
+            "censored": 0,
+            "log2_mae": 1.4687611166636148,
+            "log2_bias": 0.11873025848751977,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          }
+        },
+        "by_size": {
+          "1000_10000": {
+            "rows": 281,
+            "uncensored": 281,
+            "censored": 0,
+            "log2_mae": 2.614327286153731,
+            "log2_bias": -2.445022627585865,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "100_299": {
+            "rows": 330,
+            "uncensored": 330,
+            "censored": 0,
+            "log2_mae": 1.3871264953404565,
+            "log2_bias": -0.004773595133557105,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "300_999": {
+            "rows": 438,
+            "uncensored": 438,
+            "censored": 0,
+            "log2_mae": 1.7670360601653614,
+            "log2_bias": -1.2255446075188996,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "under_100": {
+            "rows": 131,
+            "uncensored": 131,
+            "censored": 0,
+            "log2_mae": 1.248839668954663,
+            "log2_bias": 0.845080240808352,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          }
+        },
+        "by_component": {
+          "legacy/bridge_impedance": {
+            "rows": 685,
+            "uncensored": 685,
+            "censored": 0,
+            "log2_mae": 1.1966887394213506,
+            "log2_bias": -0.3574161748153663,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "legacy/buzen_convolution": {
+            "rows": 48,
+            "uncensored": 48,
+            "censored": 0,
+            "log2_mae": 2.1426762541135154,
+            "log2_bias": -1.7479960719744365,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "legacy/reynolds_average": {
+            "rows": 36,
+            "uncensored": 36,
+            "censored": 0,
+            "log2_mae": 2.3532822198337975,
+            "log2_bias": -0.7600472569465637,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "owned-curriculum/1/bernoulli_convolution": {
+            "rows": 120,
+            "uncensored": 120,
+            "censored": 0,
+            "log2_mae": 1.0523035287857057,
+            "log2_bias": 0.7702376286188762,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "owned-curriculum/1/continued_convergents": {
+            "rows": 119,
+            "uncensored": 119,
+            "censored": 0,
+            "log2_mae": 2.5006350416125676,
+            "log2_bias": -2.1947227319081626,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "owned-curriculum/1/discrete_lagrangian": {
+            "rows": 68,
+            "uncensored": 68,
+            "censored": 0,
+            "log2_mae": 1.5738591076147677,
+            "log2_bias": 0.17555395641712226,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "owned-curriculum/1/projective_crossratio": {
+            "rows": 104,
+            "uncensored": 104,
+            "censored": 0,
+            "log2_mae": 1.531726036810313,
+            "log2_bias": -0.5520227954042479,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          }
+        }
+      },
+      "failure": {
+        "overall": {
+          "rows": 1180,
+          "uncensored": 1180,
+          "censored": 0,
+          "log2_mae": 1.5653081657173078,
+          "log2_bias": -0.7446109059424786,
+          "censored_lower_bound_violations": 0,
+          "censored_mean_shortfall": null
+        },
+        "by_operation": {
+          "factor": {
+            "rows": 121,
+            "uncensored": 121,
+            "censored": 0,
+            "log2_mae": 1.6425827604861747,
+            "log2_bias": -0.662113055089294,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "cancel": {
+            "rows": 102,
+            "uncensored": 102,
+            "censored": 0,
+            "log2_mae": 1.7137762846944102,
+            "log2_bias": -0.7135648029517394,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "together": {
+            "rows": 105,
+            "uncensored": 105,
+            "censored": 0,
+            "log2_mae": 1.778528622101093,
+            "log2_bias": -0.38539820493866206,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "expand": {
+            "rows": 100,
+            "uncensored": 100,
+            "censored": 0,
+            "log2_mae": 2.0826093309488067,
+            "log2_bias": -1.84478389509532,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "factor_content": {
+            "rows": 101,
+            "uncensored": 101,
+            "censored": 0,
+            "log2_mae": 0.5617248678703287,
+            "log2_bias": -0.20477478040915462,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "merge_terms": {
+            "rows": 102,
+            "uncensored": 102,
+            "censored": 0,
+            "log2_mae": 1.222953337923581,
+            "log2_bias": -0.010853115587072686,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "num": {
+            "rows": 128,
+            "uncensored": 128,
+            "censored": 0,
+            "log2_mae": 1.5436736013566983,
+            "log2_bias": -0.5768312145336508,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "den": {
+            "rows": 141,
+            "uncensored": 141,
+            "censored": 0,
+            "log2_mae": 1.3897468638994293,
+            "log2_bias": -0.20367783193191535,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "collect": {
+            "rows": 128,
+            "uncensored": 128,
+            "censored": 0,
+            "log2_mae": 1.7038696684423282,
+            "log2_bias": -1.4824681240192203,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "apart": {
+            "rows": 60,
+            "uncensored": 60,
+            "censored": 0,
+            "log2_mae": 2.1785303963555225,
+            "log2_bias": -0.9994632751222641,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "horner": {
+            "rows": 92,
+            "uncensored": 92,
+            "censored": 0,
+            "log2_mae": 1.4762949330466133,
+            "log2_bias": -1.1523421292077927,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          }
+        },
+        "by_size": {
+          "1000_10000": {
+            "rows": 281,
+            "uncensored": 281,
+            "censored": 0,
+            "log2_mae": 2.564485996284268,
+            "log2_bias": -2.4882747920524793,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "100_299": {
+            "rows": 330,
+            "uncensored": 330,
+            "censored": 0,
+            "log2_mae": 1.132889862901147,
+            "log2_bias": -0.06379451377280576,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "300_999": {
+            "rows": 438,
+            "uncensored": 438,
+            "censored": 0,
+            "log2_mae": 1.5846556405140384,
+            "log2_bias": -1.3267007817781677,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "under_100": {
+            "rows": 131,
+            "uncensored": 131,
+            "censored": 0,
+            "log2_mae": 1.05975017884765,
+            "log2_bias": 0.7597636277426774,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          }
+        },
+        "by_component": {
+          "legacy/bridge_impedance": {
+            "rows": 685,
+            "uncensored": 685,
+            "censored": 0,
+            "log2_mae": 1.251752000430535,
+            "log2_bias": -0.4455283892067498,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "legacy/buzen_convolution": {
+            "rows": 48,
+            "uncensored": 48,
+            "censored": 0,
+            "log2_mae": 2.164001286029816,
+            "log2_bias": -1.923779626687368,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "legacy/reynolds_average": {
+            "rows": 36,
+            "uncensored": 36,
+            "censored": 0,
+            "log2_mae": 1.7829252680142715,
+            "log2_bias": -0.8119735519091287,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "owned-curriculum/1/bernoulli_convolution": {
+            "rows": 120,
+            "uncensored": 120,
+            "censored": 0,
+            "log2_mae": 0.9969514052073162,
+            "log2_bias": 0.5473641872406007,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "owned-curriculum/1/continued_convergents": {
+            "rows": 119,
+            "uncensored": 119,
+            "censored": 0,
+            "log2_mae": 2.3425140380859375,
+            "log2_bias": -2.192445110552239,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "owned-curriculum/1/discrete_lagrangian": {
+            "rows": 68,
+            "uncensored": 68,
+            "censored": 0,
+            "log2_mae": 1.238606657644715,
+            "log2_bias": 0.12732788047405205,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          },
+          "owned-curriculum/1/projective_crossratio": {
+            "rows": 104,
+            "uncensored": 104,
+            "censored": 0,
+            "log2_mae": 1.1804065046085652,
+            "log2_bias": -0.5132417309565174,
+            "censored_lower_bound_violations": 0,
+            "censored_mean_shortfall": null
+          }
+        }
+      }
+    },
+    "numpy_native_parity": [
+      {
+        "arm": "control",
+        "seed": 0,
+        "max_abs": 2.980232238769531e-07,
+        "benefit_and_stop_bit_identical": true
+      },
+      {
+        "arm": "control",
+        "seed": 1,
+        "max_abs": 2.682209014892578e-07,
+        "benefit_and_stop_bit_identical": true
+      },
+      {
+        "arm": "control",
+        "seed": 2,
+        "max_abs": 2.086162567138672e-07,
+        "benefit_and_stop_bit_identical": true
+      },
+      {
+        "arm": "global_cost",
+        "seed": 0,
+        "max_abs": 2.980232238769531e-07,
+        "benefit_and_stop_bit_identical": true
+      },
+      {
+        "arm": "global_cost",
+        "seed": 1,
+        "max_abs": 2.682209014892578e-07,
+        "benefit_and_stop_bit_identical": true
+      },
+      {
+        "arm": "global_cost",
+        "seed": 2,
+        "max_abs": 2.086162567138672e-07,
+        "benefit_and_stop_bit_identical": true
+      },
+      {
+        "arm": "failure",
+        "seed": 0,
+        "max_abs": 2.980232238769531e-07,
+        "benefit_and_stop_bit_identical": true
+      },
+      {
+        "arm": "failure",
+        "seed": 1,
+        "max_abs": 2.682209014892578e-07,
+        "benefit_and_stop_bit_identical": true
+      },
+      {
+        "arm": "failure",
+        "seed": 2,
+        "max_abs": 2.086162567138672e-07,
+        "benefit_and_stop_bit_identical": true
+      }
+    ]
+  },
+  "comparisons": {
+    "failure-vs-control": {
+      "0.1": {
+        "wins": 5,
+        "ties": 287,
+        "losses": 8,
+        "component_interval": [
+          -0.0008580996214689266,
+          0.0008956750676431458
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.0004920228935886237,
+          "legacy/buzen_convolution": 0.0,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": 0.0022371364653243847,
+          "owned-curriculum/1/continued_convergents": -0.0020106222786137437,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": -0.00046685340802987864
+        },
+        "censored_time_to_quality": 8
+      },
+      "1.0": {
+        "wins": 4,
+        "ties": 287,
+        "losses": 9,
+        "component_interval": [
+          -0.00489819432589393,
+          0.007627560096869969
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 3.565880799725054e-05,
+          "legacy/buzen_convolution": -0.010179924242424242,
+          "legacy/reynolds_average": 0.0196078431372549,
+          "owned-curriculum/1/bernoulli_convolution": -0.003355704697986577,
+          "owned-curriculum/1/continued_convergents": -0.00027192386131883074,
+          "owned-curriculum/1/discrete_lagrangian": -0.001763668430335097,
+          "owned-curriculum/1/projective_crossratio": -0.00015561780267662619
+        },
+        "censored_time_to_quality": 9
+      }
+    },
+    "control-vs-b2": {
+      "0.1": {
+        "wins": 91,
+        "ties": 166,
+        "losses": 43,
+        "component_interval": [
+          0.004093913170405086,
+          0.030233983040073093
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.019362253143397668,
+          "legacy/buzen_convolution": 0.014849729480073902,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": -0.003355704697986577,
+          "owned-curriculum/1/continued_convergents": 0.04438601922070177,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.03975531733161101
+        },
+        "censored_time_to_quality": 43
+      },
+      "1.0": {
+        "wins": 63,
+        "ties": 193,
+        "losses": 44,
+        "component_interval": [
+          -0.0014758479713376587,
+          0.014682294364365968
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.0018243655674047641,
+          "legacy/buzen_convolution": 0.030129081791789632,
+          "legacy/reynolds_average": 0.004357298474945533,
+          "owned-curriculum/1/bernoulli_convolution": 0.003355704697986577,
+          "owned-curriculum/1/continued_convergents": -0.008518745073463469,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.008031516700247352
+        },
+        "censored_time_to_quality": 44
+      }
+    },
+    "failure-vs-b2": {
+      "0.1": {
+        "wins": 90,
+        "ties": 169,
+        "losses": 41,
+        "component_interval": [
+          0.004638124150247973,
+          0.029446172403402544
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.019854276036986297,
+          "legacy/buzen_convolution": 0.014849729480073902,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": -0.0011185682326621924,
+          "owned-curriculum/1/continued_convergents": 0.04237539694208803,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.03928846392358113
+        },
+        "censored_time_to_quality": 41
+      },
+      "1.0": {
+        "wins": 64,
+        "ties": 188,
+        "losses": 48,
+        "component_interval": [
+          -0.0017462941070017497,
+          0.014246127168880589
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.0018600243754020144,
+          "legacy/buzen_convolution": 0.01994915754936539,
+          "legacy/reynolds_average": 0.02396514161220044,
+          "owned-curriculum/1/bernoulli_convolution": 0.0,
+          "owned-curriculum/1/continued_convergents": -0.0087906689347823,
+          "owned-curriculum/1/discrete_lagrangian": -0.001763668430335097,
+          "owned-curriculum/1/projective_crossratio": 0.007875898897570725
+        },
+        "censored_time_to_quality": 48
+      }
+    },
+    "failure-vs-global_cost": {
+      "0.1": {
+        "wins": 4,
+        "ties": 288,
+        "losses": 8,
+        "component_interval": [
+          -0.0006430537470341056,
+          0.0008920794268490393
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.00013436169883470118,
+          "legacy/buzen_convolution": 0.0,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": 0.0022371364653243847,
+          "owned-curriculum/1/continued_convergents": -0.0014344154062927543,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": -0.00046685340802987864
+        },
+        "censored_time_to_quality": 8
+      },
+      "1.0": {
+        "wins": 4,
+        "ties": 290,
+        "losses": 6,
+        "component_interval": [
+          -0.004449660399142293,
+          0.007876214080996539
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": -6.400234408566753e-05,
+          "legacy/buzen_convolution": -0.010179924242424242,
+          "legacy/reynolds_average": 0.0196078431372549,
+          "owned-curriculum/1/bernoulli_convolution": -0.003355704697986577,
+          "owned-curriculum/1/continued_convergents": -0.00027192386131883074,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.0
+        },
+        "censored_time_to_quality": 6
+      }
+    },
+    "global_cost-vs-control": {
+      "0.1": {
+        "wins": 2,
+        "ties": 296,
+        "losses": 2,
+        "component_interval": [
+          -0.00024694580242328113,
+          0.00015328336918025255
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 0.00035766119475392263,
+          "legacy/buzen_convolution": 0.0,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": 0.0,
+          "owned-curriculum/1/continued_convergents": -0.0005762068723209893,
+          "owned-curriculum/1/discrete_lagrangian": 0.0,
+          "owned-curriculum/1/projective_crossratio": 0.0
+        },
+        "censored_time_to_quality": 2
+      },
+      "1.0": {
+        "wins": 1,
+        "ties": 295,
+        "losses": 4,
+        "component_interval": [
+          -0.0007780890133831309,
+          2.8474614880833734e-05
+        ],
+        "component_effects": {
+          "legacy/bridge_impedance": 9.966115208291807e-05,
+          "legacy/buzen_convolution": 0.0,
+          "legacy/reynolds_average": 0.0,
+          "owned-curriculum/1/bernoulli_convolution": 0.0,
+          "owned-curriculum/1/continued_convergents": 0.0,
+          "owned-curriculum/1/discrete_lagrangian": -0.001763668430335097,
+          "owned-curriculum/1/projective_crossratio": -0.00015561780267662619
+        },
+        "censored_time_to_quality": 4
+      }
+    }
+  },
+  "paths_replayed": 2400,
+  "reported_failure_stages": {},
+  "legacy_no_worker_identity_placeholders": 3,
+  "maximum_observed_overrun_seconds": 0.002211333927698428,
+  "reused_development_components": 7,
+  "module_tests": {
+    "on": {
+      "passed": 644,
+      "skipped": 0,
+      "log": {
+        "path": "local/round10-tests-on-v1.log",
+        "sha256": "01bf4c06a922e842161a2b76579d704fe149eebf71053deb73b17fbc5c8f7bce"
+      }
+    },
+    "off": {
+      "passed": 530,
+      "skipped": 114,
+      "log": {
+        "path": "local/round10-tests-off-v1.log",
+        "sha256": "cecc10336ccf3cdbd9aa420fe2d022310d425b8769d233eca403788e2c18befd"
+      }
+    }
+  },
+  "new_policy_fits": 0,
+  "native_cpp_changed": false,
+  "native_builds_sanitizers_wheels_rerun": false,
+  "production_promoted": false,
+  "neural_advantage_established": false,
+  "frozen_expression_shards_opened": false,
+  "decisions": {
+    "reference": "keep selected floor-cost reference until a separately reviewed promotion decision",
+    "cost": "calibration and equal-time outcomes are separate gates; retain all predeclared comparisons",
+    "objective": "do not reinterpret the combined NS-2 benefit as a terminal ratio; consistent queue work requires separate same-witness terminal/step targets"
+  },
+  "limitations": [
+    "seven repeatedly used development groups, three policy seeds and one timing block; not independent confirmation",
+    "fresh native session timings do not establish cold shared-kernel caches or end-to-end admission costs",
+    "no held censored observations in this cohort; held tail calibration remains unmeasured",
+    "operation/size/ancestry slices reported; coefficient-bit/cache-state and conditional learned-cost comparisons remain open",
+    "the cost statistic is fit once; repeated policy seeds do not make it three independent cost fits",
+    "legacy queue normalization and proposal-time stale cost priorities remain unchanged",
+    "three legacy no-worker identity snapshots say no_model_requested; these are not observed controller failures; future metadata distinguishes them",
+    "previously qualified fixed-parent runtime; moving-parent and new-wheel gates remain open"
+  ],
+  "implementation_commits": [
+    "73aa8e4"
+  ],
+  "source_sha256": "d1b2c952ebc55179a5f8870b82fe840023bf392709bfbbf9ad752433d21c4687"
+}

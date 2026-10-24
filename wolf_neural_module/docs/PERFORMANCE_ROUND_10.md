@@ -86,3 +86,112 @@ This implements a cost-baseline control within P3, not its full acceptance gate.
 Conditional learned costs, decomposition heads, end-to-end admission-cost
 targets, uncertainty calibration, dynamic priority refresh and independent
 held-group confirmation remain separate work.
+
+## Calibration results
+
+Implementation checkpoint: `73aa8e4`. The frozen TRAIN estimate uses **5,043
+selected-action observations**, including six right-censored lower bounds.
+All eleven operation medians have the predeclared support and identified
+medians, so none uses the sparse-operation fallback in this fit. The global
+estimate is about **0.312 milliseconds**. It is a median under the declared
+ancestry weighting, not an operation deadline or quantile bound.
+
+The 1,180 held selected-action observations contain no censored costs. Thus this
+cohort can assess ordinary calibration but cannot establish held tail coverage.
+
+| Frozen cost setting | Held log2-time MAE | Held log2-time bias |
+|---|---|---|
+| Floor / suppressed cost penalty | 19.0197 | -19.0197 |
+| Global median | 1.7645 | -0.6666 |
+| Per-operation median | 1.5653 | -0.7446 |
+
+Per-operation costs reduce ancestry-balanced log2-time MAE by about 11.3% versus
+the global baseline, while retaining a negative bias. These are historical
+teacher-timer observations, not fresh operation benchmarks. Operation, size and
+component slices are retained in the raw report. No confidence/tail calibration
+or conditional learned-cost advantage is claimed.
+
+Nine exported checkpoints preserve the three selected policy seeds. Policy and
+stop predictions remain unchanged, as do the dedicated `semantic.w` weights;
+the shared input projection's cost column changes, so auxiliary semantic
+embeddings are not asserted invariant. Floor-control weights are identical to
+the selected reference. NumPy/native prediction checks pass. The
+same data view and candidate catalogue are used throughout; no policy optimizer
+updates or new native builds are involved.
+
+## Timed result and decision
+
+The [frozen cost receipt](../reports/round10_costs.json) contains all five
+predeclared paired comparisons. Across 100 reused development inputs, three
+policy seeds, one timing block and four interleaved arms, **2,400 returned paths
+replay**. All learned arms use reserve four and the same checked-admission reuse.
+Maximum observed supervisor overrun was about 2.21 milliseconds, not a hard
+real-time bound. There are no reported verification or controller-failure events.
+
+| Comparison | Allowance | Wins / ties / losses | Paired ancestry interval |
+|---|---|---|---|
+| Per-operation versus floor | 0.1 s | 5 / 287 / 8 | [-0.00086, 0.00090] |
+| Per-operation versus floor | 1 s | 4 / 287 / 9 | [-0.00490, 0.00763] |
+| Per-operation versus global | 0.1 s | 4 / 288 / 8 | [-0.00064, 0.00089] |
+| Per-operation versus global | 1 s | 4 / 290 / 6 | [-0.00445, 0.00788] |
+| Global versus floor | 0.1 s | 2 / 296 / 2 | [-0.00025, 0.00015] |
+| Global versus floor | 1 s | 1 / 295 / 4 | [-0.00078, 0.00003] |
+
+These normalized LeafCount intervals use seven repeatedly inspected development
+components. They are not independent confirmation or NS-2 target-attainment
+evidence. Better selected-action timing calibration did **not** establish better
+equal-time search. Retain the selected floor-cost reference. The high tie counts
+describe endpoint outcomes; they do not establish identical queue order or a
+causal explanation for the absence of a measured quality gain.
+
+Three legacy supervisor identity snapshots (one in each learned arm) carry the
+old `no_model_requested` placeholder because no worker observation arrived.
+Their raw artifacts remain unchanged. They are not observed controller failures.
+Future envelopes now expose `worker_observation_available` and distinguish
+`worker_result_unavailable` from an actual absent model request. Comparison
+telemetry uses the reported controller-failure stage rather than this identity
+placeholder. A zero-budget test protects the distinction. The timed deadline
+and comparison sources are archived separately from this subsequent metadata
+correction.
+
+Final module checks pass **644 ON** and **530 / 114 optional skips OFF**. No
+native C++, native build, sanitizer or wheel changes were made. Qualification
+uses the existing fixed-parent round-seven package. Moving-parent and fresh-wheel
+checks remain open. Implementation checkpoints are `73aa8e4` and `1d6657a`;
+the completion commit also records the supervisor metadata correction.
+
+## Next controlled change
+
+Proceed to the missing objective decomposition, with a separately versioned
+checkpoint contract:
+
+1. Derive terminal ratio and remaining steps from the **same** checked path and
+   declared horizon, including the selected action. The existing root teacher's
+   `steps` field accompanies its smallest-leaf endpoint; it must not be combined
+   blindly with a potentially different work-minimizing `ns2_benefit` witness.
+   Existing finite-horizon graph labels already retain a joint witness.
+2. Fit a bounded pair of scheduler heads while freezing the selected policy.
+   Preserve unknown-action masks and best-known/censoring semantics. Use the
+   existing TRAIN graph; no new corpus mixture is needed for this isolated test.
+3. Specify and test `source_ratio*terminal_ratio + 0.01*(prefix+remaining_steps)`
+   plus the separately declared cost term. Test growth, varying source/root
+   sizes and the selected-action convention. Keep the legacy score available.
+4. Add compatible native inference only after NumPy objective/feature fixtures
+   pass; then compare scores at equal total time with the same data and models.
+   Policy training, dynamic refresh and conditional cost changes are separate
+   controls. Promotion and independent confirmation remain gated.
+
+## Reproduction
+
+With a fresh output directory for new observations:
+
+```sh
+export MLX_ENABLE_TF32=0
+export PYTHONPATH=".build/packages/round7/on:wolf_neural_module/src:.build/legacy/build-neural-priorities-dependencies"
+wolf_neural_module/local/venv/bin/python wolf_neural_module/scripts/controller_campaign.py cost-fit --dataset wolf_neural_module/local/round7-data-controls-v1/views/failure --models wolf_neural_module/local/round7-data-controls-v1/failure/models/fit --output wolf_neural_module/local/round10-cost-controls-repeat-v1 --seconds 900
+wolf_neural_module/local/venv/bin/python wolf_neural_module/scripts/controller_campaign.py cost-compare --models wolf_neural_module/local/round10-cost-controls-repeat-v1 --output wolf_neural_module/local/round10-cost-comparison-repeat-v1 --blocks 1 --budgets 0.1 1 --seconds 1800
+```
+
+The existing receipt writer accepts `--round 10` and refuses to overwrite the
+frozen receipt. Historical timing observations use their archived source hashes;
+a fresh run under the metadata-corrected wrapper has a new source identity.

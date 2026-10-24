@@ -155,6 +155,7 @@ class DeadlineSolver:
         kernel.validate(expr,budget);encoded=kernel.encode(expr);cost=kernel.ws.leaf_count(expr)
         fallback=SimplifyResult(expr,(),cost,cost,Check(True,'true','exact','identity',0),kernel.conditions(expr,budget),Statistics(),
             'supervisor_deadline',Goal(),'neural' if self.checkpoint else 'b2',False,encoded,kernel.digest(expr),budget).to_dict()
+        if self.checkpoint:fallback['fallback_reason']='worker_result_unavailable'
         latest=fallback;snapshots=0;final=False;sent=False;was_warm=bool(self.process and self.process.is_alive());startup=0.
         incumbents=[{'seconds':0.,'cost':cost,'depth':0,'actions':0,'kind':'identity'}]
         if time.monotonic()<limit:
@@ -189,6 +190,7 @@ class DeadlineSolver:
         latest['stats']['elapsed_seconds']=elapsed;latest['stats']['budget_overrun_seconds']=max(0.,elapsed-budget.seconds)
         return {'result':latest,'wall_seconds':elapsed,'overrun_seconds':max(0.,elapsed-budget.seconds),
                 'snapshots_admitted':snapshots,'worker_completed':final,'resident_worker':was_warm,
+                'worker_observation_available':bool(final or snapshots),
                 'startup_seconds':startup,'checkpoint_loading_seconds':self.loading_seconds,'worker_replacements':self.replacements,
                 'incumbents':incumbents,'incumbent_clock':'supervisor_admission',
                 'protocol':'isolated_native_incumbents/1','production_promoted':False}

@@ -75,7 +75,8 @@ def compare_training_views(directory, output, *, seconds=3500, blocks=2, budgets
                                             'worker_completed':envelope['worker_completed'],'incumbents':envelope['incumbents'],
                                             'prewarm_seconds':envelope['resident_prewarm_seconds'],'loading_seconds':envelope['checkpoint_loading_seconds'],
                                             'path_replayed':True,'actions':stats['actions_attempted'],
-                                            'controller_fallback':document.get('fallback_reason') if name!='b2' else None}
+                                            'worker_observation_available':envelope.get('worker_observation_available',True),
+                                            'controller_fallback':next((f['reason'] for f in stats['failures'] if f.get('stage')=='controller_fallback'),None) if name!='b2' else None}
                                     atomic(path,gzip.compress(json.dumps({'observation':record,'envelope':envelope},allow_nan=False).encode(),mtime=0))
                                 observations.append({**record,'artifact':str(path.relative_to(output)),'sha256':sha(path)})
     by={(r['seed'],r['block'],r['case'],r['seconds'],r['method']):r for r in observations}

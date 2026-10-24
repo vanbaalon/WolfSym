@@ -4,6 +4,14 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+The [round-ten cost control](round10_costs.json) keeps policy weights and data
+fixed while comparing floor, global and per-operation cost estimates. Operation
+medians reduce held log2-time error by 11.3% versus the global baseline, but
+**show no clear timed search gain**: versus floor, 5 / 287 / 8 at 0.1 seconds and
+4 / 287 / 9 at 1 second; both paired intervals include zero. All 2,400 paths
+replay. Retain the round-seven floor-cost reference. Next is a versioned,
+same-witness terminal/step decomposition for a consistent queue score.
+
 The [round-nine acquisition pilot](round9_acquisition.json) adds checked detour
 queues and opt-in consumed-CPU scheduling. Twenty jobs used 120.96 teacher
 CPU-seconds and admitted 17 panels / 16 informative, including eight growth
@@ -64,6 +72,9 @@ Horner, baseline and Mathematica diagnostics.
 | Round-nine detour supply | 64 captured roots yield 142 failure / 64 uniform / 326 other-detour jobs; 318 visited growth states replay | Sixteen roots have measured student losses; timing-based acquisition membership, correlated states and no new independent ancestry |
 | CPU-feedback acquisition | 20 jobs / 120.96 completed teacher CPU-seconds; 17 admitted / 16 informative; eight growth panels; six checked endpoints smaller than original student inputs | Actual CPU shares 42.49/31.55/25.95, not exact target attainment; soft overshoot 0.96 seconds; no interrupted CPU in this pilot |
 | Round-nine checks | **638 ON; 524 / 114 optional skips OFF**; 16 touched families / 3,607 edges replay | Historical edges included; not a full garden audit; fixed-parent package reused with no C++ changes or new native/sanitizer/wheel runs |
+| Round-ten cost calibration | 5,043 TRAIN timers / six right-censored bounds; 1,180 held timers; global log2 MAE 1.7645 versus per-operation 1.5653 | Selected-action time only; no held censored samples or cold shared-kernel guarantee; floor intentionally suppresses the cost term |
+| Frozen-policy cost comparison | Nine exports across three policy seeds; policy/stop unchanged; NumPy/native parity; 2,400 interleaved checked paths at 0.1 / 1 seconds | No clear per-operation advantage over floor or global; retain floor; no new policy optimizer updates or native changes |
+| Round-ten checks | **644 ON; 530 / 114 optional skips OFF**; no reported verification/controller-failure events | Three historical no-worker identity placeholders are not controller failures; future envelope telemetry distinguishes unavailable worker observations from absent model requests |
 
 The round-four isolated comparison counts IPC and independent admission time inside
 shared 0.1 / 1 second allowances, with resident checkpoint loading measured
@@ -87,10 +98,11 @@ TRAIN seeds, reach depth five, and temporarily grow on eight seeds. This improve
 the seed curriculum but leaves temporary-growth coverage thin. These paths are
 offline observations, not optimum certificates.
 
-Next: the [round-nine acquisition and follow-up](../docs/PERFORMANCE_ROUND_9.md), following the
+Next: the [round-ten scoring/cost follow-up](../docs/PERFORMANCE_ROUND_10.md), following the
 [literature/code audit](../docs/NEURAL_SIMPLIFIER_LITERATURE_AUDIT_AND_PLAN_2026-10-24.md),
-supports an isolated queue/cost experiment and a preregistered data-mixture
-control. Measured TRAIN detour queues and consumed-CPU scheduling now have a
+supports a versioned same-witness terminal/step predictor and isolated queue
+score control. The frozen-policy selected-action cost baseline has run without
+a clear timed gain. Measured TRAIN detour queues and consumed-CPU scheduling have a
 bounded pilot; exact CPU-share attainment remains unestablished. The broader-source tranche has run and its
 negative one-second result is retained. Keep the work-penalized full objective and frozen references;
 protected exploration and checked-evidence reuse remain opt-in. Rounds five and

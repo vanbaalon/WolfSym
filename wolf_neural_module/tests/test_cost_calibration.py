@@ -77,3 +77,14 @@ def test_timing_loader_separates_value_masks_continuation_censoring_and_edge_tim
     assert [r['censored'] for r in rows]==[False,True]
     assert all(r['size']=='100_299' for r in rows)
     assert excluded=={'non_selected_action_duration':1,'no_selected_action_observations':1}
+
+
+def test_zero_budget_identity_distinguishes_no_request_from_missing_worker_observation():
+    from wolfsymb_neural import kernel,Budget
+    from wolfsymb_neural.learning.deadline import DeadlineSolver
+    for checkpoint,reason in ((None,'no_model_requested'),('requested-checkpoint','worker_result_unavailable')):
+        with DeadlineSolver(checkpoint) as solver:
+            result=solver.solve(kernel.parse('x+y'),budget=Budget(seconds=0))
+        assert result['result']['fallback_reason']==reason
+        assert result['worker_observation_available'] is False
+        assert result['result']['trace']==[] and not result['worker_completed']
