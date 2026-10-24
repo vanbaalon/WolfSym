@@ -292,12 +292,12 @@ Mathematica 15 timings from the same expressions with `ClearSystemCache[]` befor
 | Task | WolfSymb | Mathematica 15 | SymPy 1.14 |
 |---|---:|---:|---:|
 | TrigExpand: cos(7x) + sin(5x + 3y) | 0.22 ms | 0.26 ms | 1.9 ms |
-| TrigReduce: sin(x)² | 0.036 ms | 0.053 ms | – |
-| TrigReduce: sin(x) cos(y) | 0.061 ms | 0.116 ms | – |
-| TrigReduce: 3y cos(2x)³ sin(x + y) | 0.11 ms | 0.17 ms | – |
-| TrigReduce: sin(x)⁸ cos(y)⁵ (303 leaves both) | 0.57 ms | 0.24 ms | `fu` leaves it unreduced |
+| TrigReduce: sin(x)² | 0.0034 ms | 0.053 ms | – |
+| TrigReduce: sin(x) cos(y) | 0.0059 ms | 0.116 ms | – |
+| TrigReduce: 3y cos(2x)³ sin(x + y) | 0.0135 ms | 0.17 ms | – |
+| TrigReduce: sin(x)⁸ cos(y)⁵ (303 leaves both) | 0.053 ms | 0.24 ms | `fu` leaves it unreduced |
 | TrigToExp: sin(x) cos(2x) + tan(x) | 0.026 ms | 0.029 ms | – |
-| ExpToTrig: e^{2ix} + e^{−2ix} + 3 | 0.022 ms | 0.007 ms | – |
+| ExpToTrig: e^{2ix} + e^{−2ix} + 3 | 0.0056 ms | 0.007 ms | – |
 | 10 trigonometric identities (proved) | 2.1 ms (10/10) | 6.0 ms (`Simplify`, 10/10) | 217 ms (`simplify`, 7/10) |
 | Canonicalise R_abcd R^cdab | 0.18 ms | – | 2.3 ms (`canon_bp`) |
 | Canonicalise a cubic Riemann scalar | 0.63 ms | – | 3.6 ms |
@@ -307,9 +307,10 @@ Mathematica 15 timings from the same expressions with `ClearSystemCache[]` befor
 | solve katsura-3 with a parameter | 14 ms | 96 ms | – |
 | solve katsura-4 with a parameter | 0.36 s | > 600 s | – |
 
-Mathematica is ahead on the largest reduction (2.4×: WolfSymb builds the 27 output terms in Python) and on
-ExpToTrig; WolfSymb is ahead or level elsewhere. SymPy's `simplify` does not reduce three of the ten identities to
-zero (cos 3x, sin 5x and the triple product). No Mathematica tensor package was timed (xAct is not installed);
+WolfSymb is ahead or level on every row: TrigReduce and ExpToTrig run in C++ (exact Fourier coefficients on integer
+frequency vectors, cpp/tools/trig.cpp); the Python versions they replaced took 0.57 ms and 0.022 ms on the two
+rows where Mathematica had been ahead. SymPy's `simplify` does not reduce three of the ten identities to zero
+(cos 3x, sin 5x and the triple product). No Mathematica tensor package was timed (xAct is not installed);
 the tensor counts are checked against FKWC instead (see the `tensor_reduce` reference).
 
 ## Harmonic polylogarithms: WolfSymb against HPL 2.0

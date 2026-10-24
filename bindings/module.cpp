@@ -21,6 +21,7 @@
 #include "io/cbor.hpp"
 #include "tools/simplify.hpp"
 #include "tools/tools.hpp"
+#include "tools/trig.hpp"
 #include "io/kernel.hpp"
 #include "io/series_io.hpp"
 #include "series/series.hpp"
@@ -639,6 +640,12 @@ NB_MODULE(_core, m) {
     m.def("subexpr", &subexpr_at, nb::arg("expr"), nb::arg("path"));
     m.def("replace_at", &replace_at, nb::arg("expr"), nb::arg("path"), nb::arg("value"));
     m.def("leaf_count", &leaf_count);
+    m.def("trig_reduce_fourier", [](const Expr& e) -> std::optional<Expr> {
+        Expr r = trig_reduce_fourier(e);
+        if (!r) return std::nullopt;
+        return r;
+    });
+    m.def("exp_to_trig", &exp_to_trig);
     m.def("digest", &digest);
     m.def("stats", [](const Expr& e) {
         Stats s = stats(e);
