@@ -20,6 +20,7 @@ def _residual(polys, sol):
     import mpmath as mp
     mp.mp.dps = 50
     env = {str(k): mp.mpc(mp.mpf(v.real), mp.mpf(v.imag)) for k, v in sol.items()}
+    env["I"] = mp.mpc(0, 1)
     return max(abs(eval(str(p).replace("^", "**"), dict(env))) for p in polys)
 
 
