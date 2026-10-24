@@ -59,7 +59,7 @@ s
 x + oo
 ```
 ```text
-! TypeError: unsupported operand type(s) for +: 'wolfsymb._core.Expr' and '_Special'
+= oo
 ```
 
 ```python
