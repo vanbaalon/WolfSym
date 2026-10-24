@@ -1,4 +1,4 @@
-# Corpus acquisition strategy — CA-1.3
+# Corpus acquisition strategy — CA-1.4
 
 Updated 24 October 2026. Subordinate to NS-2 v2.1 and NS-AUDIT-1.
 Targets below are experiment designs, not new training admissions. The static
@@ -9,12 +9,137 @@ simplification call sites, then build checked transformation graphs. Use
 external research expressions to measure transfer.** Prioritize useful checked
 decisions per CPU hour and independent construction coverage.
 
-The [latest pilot](../reports/multistep_neural_pilot.json) used 436 training and
+The earlier [multi-step pilot](../reports/multistep_neural_pilot.json) used 436 training and
 64 validation records from the original notebook-inspired constructions. Three
 action-ranking fine-tunes improved prior networks on that small pilot
 (4 wins / 41 ties / 0 losses), but have no advantage over Python B2
 (1 / 43 / 1). Value guidance regressed. More data and better orchestration are
 both hypotheses to test; a lower loss alone does not justify scaling.
+
+
+## Round-three follow-up: broader decisions and converted research workloads
+
+The [current experiment](../reports/latest/round3.json) has 326 TRAIN panels,
+48 reused validation inputs from two construction mechanisms, and 44,210 audited
+garden edges. Its three-seed native comparison gives 60 wins / 216 ties / 12 losses
+across two budgets, with guidance around 9% of elapsed time. The descriptive
+family interval includes zero. The next round must expand independent coverage
+and informative multi-step supervision, alongside resolving the remaining losses.
+
+### 1. Diagnose and freeze the next comparison
+
+Keep the current v3 model, actions and deterministic B2 as controls. Classify
+remaining failures by action ranking, variable/target choice, candidate truncation,
+growth barriers, operation cost and verification. Use TRAIN diagnostics for
+failure mining; validation families remain excluded from training, including
+related constructions. No baseline or reference discovered on a held expression
+is copied into a training record. Maintain the existing frozen-test reservation.
+
+Choose one change per comparison: richer target/variable features, graph-derived
+supervision, or scheduling. Retain three training seeds, equal total wall budgets,
+checked anytime curves, censored time-to-baseline and inference/load accounting.
+Resolved-only timing ratios are diagnostic; unsuccessful runs remain visible.
+
+### 2. Convert notebook coverage into a workload inventory
+
+On 24 October, a read-only inspection found 100 `.ws` files in the converter's
+transient `n7/ws` output. Its summary reports 14,616 converted statements and
+11 fully converted, clean-running notebooks. These are converter diagnostics,
+not 14,616 eligible mathematical tasks or a verified execution dataset. Sources
+are still being revised; register a frozen converter/source snapshot before
+admission. No converted script was executed in this inspection.
+
+| Observed source | Static `.ws` evidence | Candidate scalar workload |
+|---|---|---|
+| 2410.18177, three-denominator angular integrals | `collect(expand(...))`, linear solves for index-shift identities | Rational coefficients of the formal integral basis; do not admit the whole indexed/tensor expression |
+| 2404.03456, CY4 construction | `simplify(dot(basischange, M0new, inverse(basischange)) ...)` | Supported rational matrix entries before simplification; unresolved `MatrixPower`/`MatrixExp` dependencies remain ineligible |
+| 2509.09765, conformal-block implementation | Finite-level coefficient calculations and `simplify` calls | Resolved rational coefficients; transcendental calls and unsupported series remain excluded |
+| 2412.08411, Jordanian-deformation calculation | Metric inversion and derivative-driven matrices | Scalar rational entries where actually eligible; do not replace trigonometric or derivative heads with arbitrary symbols |
+
+The two 2406.15549 reduction `.ws` files were empty in this snapshot and supply
+no examples yet. Successful text conversion, absence of printed errors, and
+successful execution of a dependency chain are different statuses. In
+`--keep-going` runs, later values depending on failed statements remain tainted.
+
+The converter handoff should provide a manifest with paper ID, notebook hash,
+cell/statement locator, `.ws` hash, converter and kernel revision, dependency and
+execution status, and any loss/approximation marker. Pure arithmetic assignments
+can be inspected statically. Dynamic intermediates require a separately bounded,
+allowlisted, process-isolated run; no notebook-wide evaluation is required.
+Capture eligible inputs at `simplify`, `full_simplify`, `cancel`, `together`,
+`factor` and `collect` boundaries before their preprocessing, with goal, designated
+variable, scalar domain, symbol map, written guards and producing-operation
+provenance. Kernel construction can already erase guards, so retain source
+metadata and reject ambiguous recovery rather than inventing conditions.
+
+Notebook expressions remain external/evaluation-only. Aggregate structural
+statistics may guide original computation generators. Newly authored generators
+must have independent construction provenance and pass protected-family overlap
+checks; renaming or changing coefficients of notebook formulas is not a new
+independent training source. The inspected workflows are discovery/development
+material. Audit prior motif usage before declaring any notebook an unseen holdout.
+
+### 3. Broaden owned training data in measured tranches
+
+First target 2,000 owned seeds spanning at least 60 audited TRAIN construction
+families. Separately target 500 development-validation seeds across at least
+30 independently held construction groups. These are proposed targets; related recipes
+stay grouped, and shortages are reported. Existing 500-seed authored/computation
+collections should be re-annotated under the current pinned kernel where eligible;
+never rewrite their historical source pins or treat previously trained inputs
+as unseen evaluation.
+
+Use this initial teacher-compute allocation, recording actual CPU time rather
+than merely seed counts:
+
+| Allocation | Role |
+|---|---|
+| 50% | Fresh owned calculation intermediates: elimination/Schur complements, inverse/basis-change entries, rational derivatives, finite coefficient recurrences, interpolation and coordinate substitutions |
+| 25% | TRAIN-only student failures, disagreement and uncertain decisions where a stronger checked teacher supplies useful continuation evidence |
+| 15% | Targeted original factories filling measured structural gaps, using aggregate workload statistics rather than copied notebook expressions |
+| 10% | Verified inverse-scramble and easy/stop controls, separately tagged and family-bound |
+
+Most initial seeds should have 100–999 leaves; retain an explicitly reported
+small-control group and a 1,000–10,000-leaf stress group. Do not pad leaf counts
+with identities. Select calculation dimensions and genuine intermediate capture
+points that naturally produce these sizes. Report multistep continuation depth,
+temporary growth, operation/variable coverage, unresolved fraction, and unique
+ancestry components in addition to total examples. First inspect a 50-seed sample
+from new factories before scaling. A constructed horizon is not a proven minimum
+solution depth; qualify it against bounded one-action and greedy controls.
+
+Use the same SQLite/CBOR garden and tensor views. Derive additional decisions
+from checked subexpressions, graph states and counterfactual branches, retaining
+their original family and partition. Prefer informative sibling panels over
+thousands of repeated ties. References remain optional seed metadata; search
+supplies best-known endpoint and work-penalized continuation labels. Preserve
+unknown actions and unresolved continuations, and keep exact, independent and
+modular checks separate.
+
+### 4. Widen external evaluation and stage representation changes
+
+Start with 100 eligible scalar notebook expressions across at least 20
+paper/workflow groups, capped at five per paper, selected before solver outcomes.
+Report shortages rather than relaxing rational eligibility. Add external
+rational workloads from the existing FUEL/FIRE and FiniteFlow artifact inventory,
+and retain book exercises as small controls. Confirm source terms/provenance and
+source-family separation before acquisition or any future training admission.
+Maintain separate discovery and later untouched holdout pools; the original
+D1-public and D1-real target sizes below remain longer-term gates.
+
+Keep the current cheap conditional encoder as the control. Add cheap designated-
+variable degree, coefficient-layout and target-context features if TRAIN probes
+show relevant aliasing. Only then compare a small typed expression-DAG encoder
+with permutation-invariant sum/product aggregation and target/variable-conditioned
+heads. Match training work and actions, enforce float32/native parity, and keep
+inference below the existing overhead gate. A larger architecture is not the
+first response to an insufficient data or evaluation set.
+
+Finish learned pending-frontier convergence into the parent after the bounded
+B2 adapter, preserving action identity, domains, replay and no-model regressions.
+Run the equal-budget garden-versus-inverse-scramble ablation before attributing
+benefit to the more elaborate data engine. Retain all NS-2 scale/review and
+promotion gates; no frozen test is used to choose these changes.
 
 ## Next training batch: 500 candidate seeds
 
