@@ -1353,6 +1353,83 @@ class _Special:
     def __reduce__(self):
         return (_special_by_name, (self.name,))
 
+    # Arithmetic as Mathematica's: 2 oo = oo, -oo, oo - oo = Indeterminate, x + oo = oo, c / oo = 0,
+    # oo^n; a symbolic factor gives DirectedInfinity(x) (Mathematica's x Infinity).
+    def _sign_of(self):
+        return 1 if self is oo else -1 if self is _minus_oo else None
+
+    @staticmethod
+    def _number_sign(v):
+        """The sign of a real number (1, -1, 0), None for anything else."""
+        if isinstance(v, (int, Fraction)) and not isinstance(v, bool):
+            v = _as_expr(v)
+        if isinstance(v, Expr) and v.kind == "number" and im(v) == 0:
+            return 1 if truth(lt(0, v)) is True else -1 if truth(lt(v, 0)) is True else 0
+        return None
+
+    def __mul__(self, other):
+        if self is Indeterminate or other is Indeterminate:
+            return Indeterminate
+        if isinstance(other, _Special):
+            a, b = self._sign_of(), other._sign_of()
+            return zoo if a is None or b is None else (oo if a * b > 0 else _minus_oo)
+        sg = _Special._number_sign(other)
+        if sg is not None:
+            if sg == 0:
+                return Indeterminate
+            if self is zoo:
+                return zoo
+            return self if sg > 0 else -self
+        if self is zoo:
+            return zoo
+        f = _core.function("DirectedInfinity", 1, None)
+        return f(_as_expr(other)) if self is oo else f(-_as_expr(other))
+
+    __rmul__ = __mul__
+
+    def __add__(self, other):
+        if self is Indeterminate or other is Indeterminate:
+            return Indeterminate
+        if isinstance(other, _Special):
+            if other is self and self is not zoo:
+                return self
+            return Indeterminate
+        return self                                   # finite + oo = oo (also for symbols, as Mathematica)
+
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        return self + (-other if isinstance(other, _Special) else -_as_expr(other))
+
+    def __rsub__(self, other):
+        return (-self) + other
+
+    def __truediv__(self, other):
+        if isinstance(other, _Special):
+            return Indeterminate
+        sg = _Special._number_sign(other)
+        if sg == 0:
+            return zoo
+        return self * (1 / _as_expr(other))
+
+    def __rtruediv__(self, other):
+        if self is Indeterminate:
+            return Indeterminate
+        return number(0) if not isinstance(other, _Special) else Indeterminate
+
+    def __pow__(self, k):
+        sg = _Special._number_sign(k)
+        if self is Indeterminate or sg is None:
+            return Indeterminate
+        if sg == 0:
+            return Indeterminate
+        if sg < 0:
+            return number(0)
+        if self is _minus_oo:
+            kk = _as_expr(k)
+            return oo if kk.is_number() and (kk / 2) == floor(kk / 2) else _minus_oo if kk.is_number() and kk == floor(kk) else zoo
+        return self
+
 
 oo = _Special("oo", "Infinity")                    # +infinity
 _minus_oo = _Special("-oo", "-Infinity")

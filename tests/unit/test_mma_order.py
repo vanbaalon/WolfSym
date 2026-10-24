@@ -60,3 +60,14 @@ def test_anonymous_sequence_blanks_convert_and_need_not_agree():
     assert "G(?_...?)" in ws
     it = run_text(ws + "p := matchQ(F(1, 2, 3, 4), F(?_..., 3, ?_...))\n", out=io.StringIO())
     assert str(it.env["m"]) == "[G(1, 2)]" and it.env["p"] is True
+
+
+def test_infinity_arithmetic_as_mathematica():
+    from wolfsymb.api import Indeterminate, oo
+    x = w.symbol("x")
+    assert (2 * oo, -3 * oo, w.rational(1, 2) * oo) == (oo, -oo, oo)
+    assert 0 * oo is Indeterminate and oo - oo is Indeterminate and x + oo is oo
+    assert 5 / oo == 0 and oo ** -1 == 0 and (-oo) ** 3 is -oo and (-oo) ** 2 is oo
+    assert w.to_mathematica(x * oo) == "DirectedInfinity[x]"
+    it = run_text("a := 2 inf\nc := 1/inf\nd := lim[x -> 0](1/x^2) + 1\n", out=io.StringIO())
+    assert [str(it.env[k]) for k in "acd"] == ["oo", "0", "oo"]
