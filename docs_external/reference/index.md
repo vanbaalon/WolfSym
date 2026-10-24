@@ -7,7 +7,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Commutative quotients and noncommutative algebras](guide-algebras.md) — Algebras with relations: commutative quotient rings over ℚ(i)(parameters) with canonical normal
 - [Calculus, series, limits and numerics](guide-calculus.md) — Exact differentiation on the shared expression graph (forward mode, all orders at once by Leibniz'
 - [Expressions, syntax and contexts](guide-core.md) — The scalar kernel: immutable, hash-consed expressions over exact numbers in Q(i), built through
+- [Integration, differential equations and variational calculus](guide-derivations.md) — The calculus used in derivations: antiderivatives and definite integrals, ordinary differential equations
+- [Metrics in components](guide-geometry.md) — Riemannian and Lorentzian geometry from a metric given as a matrix of expressions in coordinates: inverse,
 - [Polynomials, rational functions, linear systems and code generation](guide-polynomials.md) — Exact algebra on polynomials and rational functions with coefficients in Q(i): expansion, the canonical
+- [Scripts (.ws): derivations in FacetIR syntax](guide-scripts.md) — A WolfSymb script is a derivation written in the FacetIR Surface syntax, one statement per line, and run
 - [η-functions, zeta values and polylogarithms](guide-eta-zeta.md) — The special functions of weak-coupling Quantum Spectral Curve computations: the η-functions
 - [Indexed tensors](guide-tensors.md) — Indexed tensors with dummy indices: index spaces with a dimension and a metric, tensor heads with
 - [Trigonometric identities](guide-trigonometry.md) — Trigonometric and hyperbolic identities: expansion of sums and multiple angles, reduction of powers and
@@ -69,6 +72,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`digest`](digest.md) — a stable SHA-256 hex digest of the L0 form of `e`.
 - [`DirectedInfinity`](DirectedInfinity.md) — an infinite limit in the complex direction z (a unit number): |f| → ∞ with arg f → arg z, like Mathematica's `DirectedInfinity[z]`.
 - [`discriminant`](discriminant.md) — the discriminant of a polynomial with respect to x.
+- [`dsolve`](dsolve.md) — the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).
 - [`E`](E.md) — Euler's number e, represented as the call `exp(1)`.
 - [`equivalent`](equivalent.md) — `True` if a = b is proved, `False` if refuted with a witness, `Unknown` otherwise.
 - [`errors`](errors.md) — the base class of every WolfSymb error; `.code` is a stable machine code.
@@ -85,6 +89,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`EtaAlgebra.small_u`](EtaAlgebra.small_u.md) — the Laurent series at u = 0 through u^n, with zeta values reduced to the Data Mine basis.
 - [`EtaAlgebra.summary`](EtaAlgebra.summary.md) — a size report: terms, distinct words, maximal weight and depth, shift classes.
 - [`EtaAlgebra.terms`](EtaAlgebra.terms.md) — the canonical form as a list of (coefficient, [(shift, word), …]).
+- [`euler_lagrange`](euler_lagrange.md) — the Euler-Lagrange expression E_u = Σ (−D)^α ∂L/∂u_α (the field equation is E_u = 0).
 - [`EulerGamma`](EulerGamma.md) — the Euler–Mascheroni constant γ_E = 0.5772…
 - [`evaluate`](evaluate.md) — substitutes exact values (backend "exact", the default) and returns an expression.
 - [`evaluate_mod`](evaluate_mod.md) — the values of a rational expression at many integer points modulo a prime p < 2⁶²; `None` where a denominator vanishes.
@@ -108,6 +113,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`gamma`](gamma.md) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`).
 - [`gcd_poly`](gcd_poly.md) — the monic greatest common divisor of two polynomials over Q, or over Q(i) when a coefficient is non-real.
 - [`generate_code`](generate_code.md) — C source of a batch evaluator `void ws_eval(const double* in, double* out, long n)`.
+- [`geometry.diag`](geometry.diag.md) — a diagonal matrix (list of rows).
 - [`get_syntax`](get_syntax.md) — the current display syntax, "facet" or "mathematica".
 - [`get_threads`](get_threads.md) — the current number of worker threads.
 - [`GradedSeries`](GradedSeries.md) — a multivariate expansion truncated by weight, returned by `series_weighted`.
@@ -121,6 +127,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`import_`](import_.md) — the same expression in another context (symbols, functions and constants are re-created there).
 - [`Indeterminate`](Indeterminate.md) — the limit does not exist (one-sided limits differ, or an oscillation persists).
 - [`index_space`](index_space.md) — an index space with a dimension and a symmetric metric (`metric=None`: no metric).
+- [`integrate`](integrate.md) — an antiderivative of f in x (no constant).
 - [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.
 - [`inverse_series`](inverse_series.md) — the series of the inverse function, in the same variable (Mathematica's `InverseSeries[s]`).
 - [`is_apart`](is_apart.md) — True when `apart(e, v)` is e.
@@ -137,6 +144,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`log`](log.md) — the natural logarithm (principal branch, cut along (−∞, 0]).
 - [`measure`](measure.md) — a complexity measure of e: `"leaf_count"` (default), `"tree_size"`, `"dag_size"`, `"term_count"` or `"depth"`.
 - [`merge_terms`](merge_terms.md) — applies `op` to the sum of the chosen terms (indices into `e.args`) of a sum and rebuilds the sum.
+- [`Metric`](Metric.md) — a metric with components g (list of rows) in the coordinates coords.
 - [`mpl`](mpl.md) — Goncharov's multiple polylogarithm G(a₁,…,a_n; y) as an expression.
 - [`mul`](mul.md) — the product of the factors in one step.
 - [`mzv`](mzv.md) — the multiple zeta value or Euler sum with indices s (negative = alternating slot); depth 1 keeps the alternating meaning.
@@ -169,6 +177,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`polylog.stuffle`](polylog.stuffle.md) — the quasi-shuffle product of two signed words.
 - [`polynomial_ring`](polynomial_ring.md) — a polynomial ring over Q with named generators, and its generators.
 - [`PolynomialRing`](PolynomialRing.md) — the typed domain Q[names]: calling it on a value gives a `PolyElement`.
+- [`power_expand`](power_expand.md) — (x y)^p → x^p y^p, (x^a)^p → x^(a p), log(x y) → log x + log y: identities valid for positive quantities.
+- [`power_recurrence`](power_recurrence.md) — {j: c_j(m)} with L[x^m] = Σ_j c_j(m) x^(m+j) for the linear operator L of the equation.
 - [`q_commuting_algebra`](q_commuting_algebra.md) — generators with x_i x_j = q x_j x_i for i < j (the quantum plane for two generators).
 - [`q_oscillator`](q_oscillator.md) — the q-deformed oscillator a·ad − q·ad·a = 1.
 - [`quotient_ring`](quotient_ring.md) — the commutative quotient ring K[generators]/(relations) over K = ℚ(i)(parameters).
@@ -195,6 +205,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`riemann_symmetry`](riemann_symmetry.md) — the mono-term symmetries R_abcd = −R_bacd = −R_abdc = R_cdab.
 - [`riemann_tensor`](riemann_tensor.md) — the Riemann tensor of the Levi-Civita connection of a space with a metric.
 - [`run`](run.md) — evaluates text containing operations (series, limits, expand, factor, N, ...) in FacetIR surface syntax.
+- [`run_script`](run_script.md) — runs a .ws file and returns the interpreter (`passed`, `failed`, `env`).
 - [`serialize`](serialize.md) — deterministic bytes (CBOR, schema version 1) encoding `e` and its context.
 - [`series`](series.md) — the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`).
 - [`Series`](Series-class.md) — a truncated series: prefactor · Σ c_k t^(k/den) + O(t^(end/den)), returned by `series`.
@@ -220,6 +231,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`stats`](stats.md) — structural statistics of `e` from one traversal, without rendering it.
 - [`subexpr`](subexpr.md) — the subexpression of `e` at `path`, a sequence of indices into `Expr.args`.
 - [`substitute`](substitute.md) — replaces the symbols s1, s2, … by v1, v2, … simultaneously.
+- [`substitute_function`](substitute_function.md) — e with the function y replaced by g (an expression in x, or a Python callable), derivatives included.
 - [`symbol`](symbol.md) — the scalar symbol called `name` in the default context.
 - [`symbols`](symbols.md) — a tuple of symbols, in the order given (spaces or commas separate names).
 - [`symmetric`](symmetric.md) — generators of total symmetry in the given slots (all n by default).

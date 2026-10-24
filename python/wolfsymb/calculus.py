@@ -1,0 +1,975 @@
+"""Calculus for derivations: functions substituted into derivatives, Euler-Lagrange equations,
+integration, ordinary differential equations and power-series recurrences.
+
+>>> x = symbol("x"); y = function("y", 1)
+>>> dsolve(diff(y(x), x) - y(x), y(x))
+C1 * exp(x)
+
+Every result is checked: ``integrate`` differentiates its antiderivative and ``dsolve``
+substitutes its solution back into the equation; a result that cannot be confirmed raises
+UnsupportedDomainError instead of being returned. When the check needs (x y)^p = x^p y^p it is
+made for positive values of the variables (``power_expand``), the usual setting for radii,
+scale factors and densities.
+"""
+
+from __future__ import annotations
+
+from math import factorial
+
+from ._core import Expr, FunctionHead
+from .api import (_as_expr, apart, atan, cos, diff, exp, expand, factor, free_symbols, limit, log, number, oo,
+                  rational, replace, simplify, sin, sqrt, substitute, symbol, together)
+from .errors import UnsupportedDomainError
+from .trig import exp_to_trig, trig_reduce, trig_simplify, trig_to_exp
+
+__all__ = ["substitute_function", "euler_lagrange", "integrate", "dsolve", "power_recurrence", "Equation",
+           "simplify_full", "is_zero", "power_expand"]
+
+
+# ---------------------------------------------------------------- equations and zero tests
+
+class Equation:
+    """lhs = rhs (as produced by the script syntax ``a = b``)."""
+
+    __slots__ = ("lhs", "rhs")
+
+    def __init__(self, lhs, rhs):
+        self.lhs, self.rhs = lhs, rhs
+
+    def expr(self) -> Expr:
+        return _as_expr(self.lhs) - _as_expr(self.rhs)
+
+    def __repr__(self):
+        return f"{self.lhs} = {self.rhs}"
+
+
+def _as_zero_form(eq) -> Expr:
+    if isinstance(eq, Equation):
+        return eq.expr()
+    if isinstance(eq, tuple) and len(eq) == 2:
+        return _as_expr(eq[0]) - _as_expr(eq[1])
+    return _as_expr(eq)
+
+
+def _has_trig(e: Expr) -> bool:
+    return any(n in str(e) for n in ("sin(", "cos(", "tan(", "sinh(", "cosh("))
+
+
+def _exp_log(e: Expr) -> Expr:
+    """exp(c log u + rest) -> u^c exp(rest) (u^c is exp(c log u) by definition)."""
+    if "exp(" not in str(e) or "log(" not in str(e):
+        return e
+
+    def visit(n, new):
+        n = rebuild_node(n, new)
+        if n.kind == "call" and n.name == "exp":
+            arg = expand(n.args[0])
+            out, rest = number(1), number(0)
+            for t in (arg.args if arg.kind == "add" else [arg]):
+                fs = t.args if t.kind == "mul" else [t]
+                logs = [f for f in fs if f.kind == "call" and f.name == "log"]
+                if len(logs) == 1:
+                    c = number(1)
+                    for f in fs:
+                        if f is not logs[0] and f != logs[0]:
+                            c = c * f
+                    if "log(" not in str(c):
+                        out = out * logs[0].args[0] ** c
+                        continue
+                rest = rest + t
+            if out != 1:
+                return out * exp(rest)
+        return n
+    return _walk(e, visit, {})
+
+
+def simplify_full(e) -> Expr:
+    """together, then the trigonometric simplifier when sin/cos occur, then simplify."""
+    e = together(_exp_log(_as_expr(e)))
+    if e == 0:
+        return e
+    if _has_trig(e):
+        t = together(trig_simplify(e))
+        if t == 0:
+            return t
+        e = t
+    s = simplify(e)
+    return s if len(str(s)) <= len(str(e)) else e
+
+
+def is_zero(e, positive: bool = False) -> bool:
+    """True when e simplifies to zero (together, trigonometric and radical simplification).
+    With ``positive`` the variables are also taken positive (power_expand is applied)."""
+    if simplify_full(e) == 0:
+        return True
+    return positive and simplify_full(power_expand(e)) == 0
+
+
+def power_expand(e) -> Expr:
+    """(x y)^p -> x^p y^p and (x^a)^p -> x^(a p) for every power, and log(x y) -> log x + log y,
+    log(x^a) -> a log x: identities valid when the quantities are positive (Mathematica's
+    PowerExpand)."""
+    def visit(n, new):
+        n = rebuild_node(n, new)
+        if n.kind == "pow" and not n.args[0].is_number():
+            base, p = n.args
+            if base.kind == "mul":
+                out = number(1)
+                for f in base.args:
+                    out = out * _pe_pow(f, p)
+                return out
+            if base.kind == "pow":
+                return _pe_pow(base.args[0], base.args[1] * p)
+        if n.kind == "call" and n.name == "log":
+            a = n.args[0]
+            if a.kind == "mul":
+                return sum((log(f) for f in a.args), number(0))
+            if a.kind == "pow":
+                return a.args[1] * log(a.args[0])
+        return n
+    prev, e = None, _as_expr(e)
+    while prev is None or e != prev:
+        prev, e = e, _walk(e, visit, {})
+    return e
+
+
+def _pe_pow(base, p):
+    if base.kind == "pow" and not base.args[0].is_number():
+        return _pe_pow(base.args[0], base.args[1] * p)
+    if base.kind == "mul":
+        out = number(1)
+        for f in base.args:
+            out = out * _pe_pow(f, p)
+        return out
+    return base ** p
+
+
+# ---------------------------------------------------------------- functions in derivatives
+
+def _walk(e: Expr, f, memo):
+    """Bottom-up rebuild: f(node, new_args) returns the replacement."""
+    key = e
+    if key in memo:
+        return memo[key]
+    args = e.args
+    new = [_walk(a, f, memo) for a in args]
+    out = f(e, new)
+    memo[key] = out
+    return out
+
+
+def _is_func_node(e: Expr, name: str) -> bool:
+    return e.kind == "call" and not e.head.is_builtin and e.name == name
+
+
+def _orders(e: Expr):
+    o = e.head.orders
+    return list(o) if o else [0] * e.head.arity
+
+
+def substitute_function(expr, func, replacement):
+    """expr with the function ``func`` (a head, or an applied call like y(x)) replaced by
+    ``replacement``: a Python callable taking the arguments, or an expression in the variables
+    of the applied call. Derivatives diff[...](y(...)) are replaced by the derivatives of the
+    replacement."""
+    expr = _as_expr(expr)
+    if isinstance(func, Expr):
+        params = list(func.args)
+        name = func.name
+        if callable(replacement):
+            body_fn = replacement
+        else:
+            body = _as_expr(replacement)
+            body_fn = lambda *a: substitute(body, dict(zip(params, a)))
+    else:
+        name = func.name
+        body_fn = replacement
+    dummies = None
+
+    def visit(e, new):
+        nonlocal dummies
+        if _is_func_node(e, name):
+            n = e.head.arity
+            if dummies is None or len(dummies) != n:
+                dummies = [symbol(f"wsArg{i}") for i in range(n)]
+            body = _as_expr(body_fn(*dummies))
+            for i, k in enumerate(_orders(e)):
+                if k:
+                    body = diff(body, dummies[i], k)
+            return substitute(body, dict(zip(dummies, new)))
+        return rebuild_node(e, new)
+    return _walk(expr, visit, {})
+
+
+def rebuild_node(e: Expr, new):
+    if not new:
+        return e
+    if all(a is b or a == b for a, b in zip(e.args, new)):
+        return e
+    from .api import rebuild
+    return rebuild(e, new)
+
+
+def _func_nodes(expr: Expr, name: str):
+    """All distinct nodes y(...) and derivatives of y in expr."""
+    out = {}
+
+    def visit(e, new):
+        if _is_func_node(e, name):
+            out[e] = _orders(e)
+        return e
+    _walk(expr, visit, {})
+    return out
+
+
+def euler_lagrange(L, funcs, variables=None):
+    """Euler-Lagrange expressions E_u = sum over derivatives u_alpha of (-D)^alpha dL/du_alpha
+    for each applied function u in ``funcs`` (e.g. A(r) or phi(t, x)); the field equations are
+    E_u = 0. ``variables`` defaults to the arguments of the first function."""
+    L = _as_expr(L)
+    funcs = [funcs] if isinstance(funcs, Expr) else list(funcs)
+    if variables is None:
+        variables = list(funcs[0].args)
+    out = []
+    for u in funcs:
+        nodes = _func_nodes(L, u.name)
+        nodes.setdefault(u, [0] * len(u.args))
+        jets = {node: symbol(f"wsJet{k}") for k, node in enumerate(nodes)}
+        Lj = L
+        for node in sorted(nodes, key=lambda n: -sum(nodes[n])):
+            Lj = replace(Lj, node, jets[node])
+        back = {s: n for n, s in jets.items()}
+        total = number(0)
+        for node, orders in nodes.items():
+            term = substitute(diff(Lj, jets[node]), back)
+            for var, k in zip(node.args, orders):
+                if k:
+                    term = diff(term, var, k)
+            total = total + (-1) ** sum(orders) * term
+        out.append(expand(total))
+    return out[0] if len(out) == 1 else out
+
+
+# ---------------------------------------------------------------- integration
+
+def _depends(e: Expr, x: Expr) -> bool:
+    return x in free_symbols(e)
+
+
+def _split_constant(e: Expr, x: Expr):
+    if e.kind == "mul":
+        c, rest = number(1), number(1)
+        for f in e.args:
+            if _depends(f, x):
+                rest = rest * f
+            else:
+                c = c * f
+        return c, rest
+    if _depends(e, x):
+        return number(1), e
+    return e, number(1)
+
+
+def _is_polynomial(e: Expr, x: Expr) -> bool:
+    try:
+        from .api import coefficients
+        cs = coefficients(expand(e), x)
+    except Exception:
+        return False
+    return all(k >= 0 and not _depends(v, x) for k, v in cs.items())
+
+
+def _is_rational(e: Expr, x: Expr) -> bool:
+    from .api import denominator, numerator
+    t = together(e)
+    return _is_polynomial(numerator(t), x) and _is_polynomial(denominator(t), x)
+
+
+def _linear(e: Expr, x: Expr):
+    """(a, b) with e = a x + b, a free of x, or None."""
+    d = together(diff(e, x))
+    if _depends(d, x):
+        return None
+    return d, together(e - d * x)
+
+
+def _int_power(e: Expr, x: Expr):
+    if e == x:
+        return x ** 2 / 2
+    if e.kind == "pow" and e.args[0] == x and not _depends(e.args[1], x):
+        n = e.args[1]
+        if n == -1:
+            return log(x)
+        return x ** (n + 1) / (n + 1)
+    return None
+
+
+def _int_polynomial(e: Expr, x: Expr):
+    from .api import coefficients
+    total = number(0)
+    for k, c in coefficients(expand(e), x).items():
+        total = total + c * x ** (k + 1) / (k + 1)
+    return total
+
+
+def _int_rational(e: Expr, x: Expr):
+    from .api import coefficients, denominator, numerator
+    total = number(0)
+    parts = apart(together(e), x)
+    for term in (parts.args if parts.kind == "add" else [parts]):
+        c, rest = _split_constant(term, x)
+        if rest == 1:
+            total = total + c * x
+            continue
+        if _is_polynomial(rest, x):
+            total = total + c * _int_polynomial(rest, x)
+            continue
+        num, den = numerator(rest), denominator(rest)
+        base, k = den, 1
+        if den.kind == "pow" and not _depends(den.args[1], x) and den.args[1].is_number():
+            base, k = den.args[0], int(str(den.args[1]))
+        bc = coefficients(expand(base), x)
+        deg = max(bc)
+        nc = coefficients(expand(num), x) if _depends(num, x) else {0: num}
+        if deg == 1:
+            a1 = bc[1]
+            if max(nc) != 0:
+                return None
+            if k == 1:
+                total = total + c * nc[0] / a1 * log(base)
+            else:
+                total = total + c * nc[0] / a1 * base ** (1 - k) / (1 - k)
+            continue
+        if deg == 2 and k == 1 and max(nc) <= 1:
+            a2, a1, a0 = bc.get(2, 0), bc.get(1, 0), bc.get(0, 0)
+            B, C = nc.get(1, 0), nc.get(0, 0)
+            disc = 4 * a2 * a0 - a1 ** 2
+            # (B x + C)/(a2 x^2 + a1 x + a0) = B/(2 a2) * base'/base + (C - B a1/(2 a2))/base
+            part = B / (2 * a2) * log(base)
+            rest_c = C - B * a1 / (2 * a2)
+            q = sqrt(disc)
+            part = part + rest_c * 2 / q * atan((2 * a2 * x + a1) / q)
+            total = total + c * part
+            continue
+        return None
+    return total
+
+
+def _exp_poly_terms(e: Expr, x: Expr):
+    """e as a list of (P(x), alpha, beta) with e = sum P exp(alpha x + beta), or None."""
+    out = []
+    for term in (e.args if e.kind == "add" else [e]):
+        P, alpha, beta = number(1), number(0), number(0)
+        for f in (term.args if term.kind == "mul" else [term]):
+            if f.kind == "call" and f.name == "exp":
+                lin = _linear(f.args[0], x)
+                if lin is None:
+                    return None
+                alpha, beta = alpha + lin[0], beta + lin[1]
+            elif f.kind == "pow" and f.args[0].kind == "call" and f.args[0].name == "exp" and f.args[1].is_number():
+                lin = _linear(f.args[0].args[0], x)
+                if lin is None:
+                    return None
+                alpha, beta = alpha + f.args[1] * lin[0], beta + f.args[1] * lin[1]
+            elif _depends(f, x) and not _is_polynomial(f, x):
+                return None
+            else:
+                P = P * f
+        out.append((P, alpha, beta))
+    return out
+
+
+def _int_exp_poly(e: Expr, x: Expr):
+    terms = _exp_poly_terms(expand(e), x)
+    if terms is None:
+        return None
+    total = number(0)
+    for P, alpha, beta in terms:
+        if alpha == 0:
+            total = total + exp(beta) * _int_polynomial(P, x)
+            continue
+        s, dP, k = number(0), P, 0
+        while dP != 0:
+            s = s + (-1) ** k * dP / alpha ** (k + 1)
+            dP = diff(dP, x)
+            k += 1
+        total = total + exp(alpha * x + beta) * s
+    return total
+
+
+def _int_trig(e: Expr, x: Expr):
+    """Polynomials times sines, cosines and exponentials of linear arguments."""
+    if not _has_trig(e) and "exp(" not in str(e):
+        return None
+    if _has_trig(e):
+        try:
+            red = trig_reduce(e)
+        except Exception:
+            red = e
+        ex = expand(trig_to_exp(red))
+    else:
+        ex = expand(e)
+    r = _int_exp_poly(ex, x)
+    if r is None:
+        return None
+    return _real_form(r) if "I" in str(r) else r
+
+
+def _real_form(e: Expr) -> Expr:
+    """exp(a + i b) written as exp(a) (cos b + i sin b), then collected."""
+    from .api import I
+
+    def visit(n, new):
+        n = rebuild_node(n, new)
+        if n.kind == "call" and n.name == "exp" and "I" in str(n.args[0]):
+            re, im = _re_im(expand(n.args[0]))
+            return exp(re) * (cos(im) + I * sin(im))
+        return n
+    return together(expand(_walk(e, visit, {})))
+
+
+def _re_im(arg: Expr):
+    """(real part, imaginary part) of an expanded sum whose symbols are real: Gaussian
+    coefficients are split through their conjugates."""
+    from .api import I, parse
+    re, im = number(0), number(0)
+    for t in (arg.args if arg.kind == "add" else [arg]):
+        c, rest = number(1), number(1)
+        for f in (t.args if t.kind == "mul" else [t]):
+            if f.is_number():
+                c = c * f
+            else:
+                rest = rest * f
+        conj = parse(str(c).replace("I", "(-I)"))
+        re = re + together((c + conj) / 2) * rest
+        im = im + together((c - conj) / (2 * I)) * rest
+    return re, im
+
+
+def _candidates(e: Expr, x: Expr):
+    """Inner expressions u for the substitution rule: call arguments, powers' bases, calls."""
+    seen = []
+
+    def visit(n, new):
+        if _depends(n, x) and n != x:
+            if n.kind == "call":
+                seen.append(n)
+                seen.extend(a for a in n.args if _depends(a, x) and a != x)
+            elif n.kind == "pow":
+                seen.append(n.args[0]) if n.args[0] != x else None
+                if not n.args[1].is_number():
+                    seen.append(n)
+        return n
+    _walk(e, visit, {})
+    out = []
+    for u in seen:
+        if u not in out:
+            out.append(u)
+    return out
+
+
+def _int_substitution(e: Expr, x: Expr, depth: int):
+    t = symbol("wsSubst")
+    for u in _candidates(e, x):
+        du = diff(u, x)
+        if du == 0:
+            continue
+        q = together(e / du)
+        qt = replace(q, u, t)
+        if _depends(qt, x):
+            # u = g(x) with x recoverable linearly is common: try q expressed through u
+            continue
+        F = _antiderivative(qt, t, depth + 1)
+        if F is not None:
+            return substitute(F, {t: u}) if u.kind == "symbol" else replace(F, t, u)
+    # inverse substitution: x = x(t) when u(x) = t is linear-fractional in x
+    for u in _candidates(e, x):
+        if u.kind == "call":
+            continue
+        try:
+            roots = _solve_for(u - t, x)
+        except UnsupportedDomainError:
+            continue
+        if len(roots) != 1:
+            continue
+        xt = roots[0]
+        q = together(replace(substitute(e, {x: xt}), substitute(u, {x: xt}), t) * diff(xt, t))
+        if _depends(q, x):
+            continue
+        F = _antiderivative(q, t, depth + 1)
+        if F is not None:
+            return replace(F, t, u) if u.kind != "symbol" else substitute(F, {t: u})
+    return None
+
+
+def _int_by_parts_log(e: Expr, x: Expr, depth: int):
+    """P(x) log(u(x)) with P polynomial: Q log u - integral of Q u'/u."""
+    c, rest = _split_constant(e, x)
+    fs = rest.args if rest.kind == "mul" else [rest]
+    logs = [f for f in fs if f.kind == "call" and f.name == "log"]
+    if len(logs) != 1:
+        return None
+    other = together(rest / logs[0])
+    if not _is_polynomial(other, x):
+        return None
+    Q = _int_polynomial(other, x)
+    u = logs[0].args[0]
+    rest_int = _antiderivative(together(Q * diff(u, x) / u), x, depth + 1)
+    if rest_int is None:
+        return None
+    return c * (Q * logs[0] - rest_int)
+
+
+def _int_derivative_node(e: Expr, x: Expr):
+    """The integral of diff[x...](f(...x...)) lowers the order in x."""
+    if e.kind != "call" or e.head.is_builtin or not e.head.orders:
+        return None
+    orders = list(e.head.orders)
+    for i, a in enumerate(e.args):
+        if a == x and orders[i] > 0:
+            if any(_depends(b, x) for j, b in enumerate(e.args) if j != i):
+                return None
+            new = orders[:]
+            new[i] -= 1
+            base_args = list(e.args)
+            from .api import function
+            f = function(e.name, e.head.arity)(*base_args)
+            for j, k in enumerate(new):
+                if k:
+                    f = diff(f, base_args[j], k)
+            return f
+    return None
+
+
+def _antiderivative(f: Expr, x: Expr, depth: int = 0):
+    if depth > 4:
+        return None
+    f = _as_expr(f)
+    if not _depends(f, x):
+        return f * x
+    if f.kind == "add":
+        whole = _int_rules(f, x, depth)
+        if whole is not None:
+            return whole
+        total = number(0)
+        for term in f.args:
+            F = _antiderivative(term, x, depth)
+            if F is None:
+                return None
+            total = total + F
+        return total
+    return _int_rules(f, x, depth)
+
+
+def _int_rules(f: Expr, x: Expr, depth: int):
+    c, g = _split_constant(f, x) if f.kind != "add" else (number(1), f)
+    for rule in (_int_power, _int_derivative_node):
+        r = rule(g, x)
+        if r is not None:
+            return c * r
+    if _is_polynomial(g, x):
+        return c * _int_polynomial(g, x)
+    if _is_rational(g, x):
+        r = _int_rational(g, x)
+        if r is not None:
+            return c * r
+    r = _int_trig(g, x)
+    if r is not None:
+        return c * r
+    if g.kind == "add":
+        ex = expand(g)
+        if ex != g and ex.kind == "add":
+            return None if depth > 2 else (lambda F: None if F is None else c * F)(_antiderivative(ex, x, depth + 1))
+        return None
+    r = _int_by_parts_log(g, x, depth)
+    if r is not None:
+        return c * r
+    r = _int_substitution(g, x, depth)
+    if r is not None:
+        return c * r
+    ex = expand(g)
+    if ex != g and ex.kind == "add":
+        F = _antiderivative(ex, x, depth + 1)
+        if F is not None:
+            return c * F
+    return None
+
+
+def _is_inf(v) -> bool:
+    return not isinstance(v, Expr) and str(v) in ("oo", "-oo")
+
+
+def _gaussian(f: Expr, x: Expr, a, b):
+    """P(x) exp(-c x^2) over (-oo, oo) or (0, oo)."""
+    if not (_is_inf(b) and str(b) == "oo"):
+        return None
+    full = _is_inf(a) and str(a) == "-oo"
+    if not full and (_is_inf(a) or a != 0):
+        return None
+    terms = []
+    for term in (expand(f).args if expand(f).kind == "add" else [expand(f)]):
+        P, cc = number(1), None
+        for g in (term.args if term.kind == "mul" else [term]):
+            if g.kind == "call" and g.name == "exp" and _depends(g, x):
+                from .api import coefficients
+                try:
+                    q = coefficients(expand(g.args[0]), x)
+                except Exception:
+                    return None
+                if set(q) != {2}:
+                    return None
+                cc = -q[2] if cc is None else cc - q[2]
+            else:
+                P = P * g
+        if cc is None or not _is_polynomial(P, x):
+            return None
+        terms.append((P, cc))
+    from .api import coefficients
+    total = number(0)
+    for P, cc in terms:
+        for k, coef in coefficients(expand(P), x).items():
+            if k % 2 == 0:
+                m = k // 2
+                dfact = 1
+                for j in range(1, 2 * m, 2):
+                    dfact *= j
+                val = number(dfact) * sqrt(pi_()) / (number(2) ** m * cc ** (m + rational(1, 2)))
+                total = total + coef * (val if full else val / 2)
+            elif not full:
+                m = (k - 1) // 2
+                total = total + coef * number(factorial(m)) / (2 * cc ** (m + 1))
+    return total
+
+
+def pi_():
+    from .api import pi
+    return pi
+
+
+def _limit(F: Expr, x: Expr, point, side: str = "both"):
+    """The limit, termwise over the expanded sum when the whole is not decided."""
+    v = limit(F, x, point, side)
+    if isinstance(v, Expr):
+        return v
+    ex = expand(F)
+    if ex.kind == "add":
+        total = number(0)
+        for t in ex.args:
+            w = limit(t, x, point, side)
+            if not isinstance(w, Expr):
+                return None
+            total = total + w
+        return total
+    return None
+
+
+def _at(F: Expr, x: Expr, point, side: str):
+    if _is_inf(point):
+        v = _limit(F, x, point)
+        if v is None:
+            raise UnsupportedDomainError(f"integrate: the limit at {point} is not decided")
+        return v
+    try:
+        v = together(substitute(F, {x: point}))
+        if "zoo" not in str(v) and "Indeterminate" not in str(v):
+            return v
+    except Exception:
+        pass
+    v = _limit(F, x, point, side)
+    if v is None:
+        raise UnsupportedDomainError(f"integrate: the limit at {point} is not decided")
+    return v
+
+
+def integrate(f, x, a=None, b=None):
+    """The antiderivative of f in x (no constant), or the definite integral from a to b
+    (a, b may be -oo, oo). Rules: powers and polynomials, rational functions (partial
+    fractions: logarithms and arctangents), polynomials times exponentials, sines and cosines
+    of linear arguments (and their products), polynomials times logarithms, derivatives of
+    unknown functions, the substitution rule, and Gaussian moments over the real line. The
+    antiderivative is differentiated and compared with f before it is used."""
+    f, x = _as_expr(f), _as_expr(x)
+    if a is not None:
+        a = a if _is_inf(a) else _as_expr(a)
+        b = b if _is_inf(b) else _as_expr(b)
+        g = _gaussian(f, x, a, b)
+        if g is not None:
+            return simplify_full(g)
+    F = _antiderivative(f, x)
+    if F is None:
+        raise UnsupportedDomainError(f"integrate: no antiderivative found for {f}")
+    if not is_zero(diff(F, x) - f, positive=True):
+        raise UnsupportedDomainError(f"integrate: the antiderivative of {f} could not be verified")
+    F = simplify_full(F)
+    if a is None:
+        return F
+    return simplify_full(_at(F, x, b, "-") - _at(F, x, a, "+"))
+
+
+# ---------------------------------------------------------------- ordinary differential equations
+
+def _jets(expr: Expr, y: Expr, x: Expr):
+    """{order: node} for the derivatives of y(x) in expr (order 0 is y(x) itself)."""
+    nodes = _func_nodes(expr, y.name)
+    out = {0: y}
+    i = list(y.args).index(x)
+    for node, orders in nodes.items():
+        out[orders[i]] = node
+    return out
+
+
+def _poly_coeffs(e: Expr, s: Expr):
+    from .api import coefficients
+    return coefficients(expand(e), s)
+
+
+def _solve_for(expr: Expr, s: Expr):
+    """Roots in s of the numerator of expr: the numerator is factored and the roots of its
+    factors of degree 1 and 2 in s are returned (a factor of higher degree raises)."""
+    from .api import numerator
+    num = numerator(together(expr))
+    cs = _poly_coeffs(num, s)
+    if min(cs) < 0 or max(cs) == 0:
+        raise UnsupportedDomainError("solve: cannot solve for the unknown")
+    if max(cs) <= 2:
+        return _roots_low(cs)
+    roots = []
+    f = factor(num)
+    for fac in (f.args if f.kind == "mul" else [f]):
+        base, mult = fac, 1
+        if fac.kind == "pow" and fac.args[1].is_number():
+            base = fac.args[0]
+        if not _depends(base, s):
+            continue
+        bc = _poly_coeffs(base, s)
+        if max(bc) > 2:
+            raise UnsupportedDomainError("solve: an irreducible factor of degree > 2 in the unknown")
+        for r in _roots_low(bc):
+            if all(together(r - q) != 0 for q in roots):
+                roots.append(r)
+    return roots
+
+
+def _roots_low(cs):
+    if max(cs) == 1:
+        return [together(-cs.get(0, 0) / cs[1])]
+    a2, a1, a0 = cs[2], cs.get(1, 0), cs.get(0, 0)
+    d = _root(expand(a1 ** 2 - 4 * a2 * a0))
+    if d == 0:
+        return [together(-a1 / (2 * a2))]
+    return [together((-a1 + d) / (2 * a2)), together((-a1 - d) / (2 * a2))]
+
+
+def _root(e: Expr) -> Expr:
+    """A square root of e (either branch: used for pairs of roots +-sqrt): squared factors are
+    taken out and a negative numeric content gives a factor I."""
+    from .api import I
+    f = factor(together(e))
+    out, inside = number(1), number(1)
+    for fac in (f.args if f.kind == "mul" else [f]):
+        if fac.is_number():
+            if str(fac).startswith("-"):
+                out, fac = out * I, -fac
+            out = out * sqrt(fac)
+        elif fac.kind == "pow" and fac.args[1].is_number() and str(fac.args[1]).lstrip("-").isdigit():
+            k = int(str(fac.args[1]))
+            out = out * fac.args[0] ** (k // 2)
+            if k % 2:
+                inside = inside * fac.args[0]
+        else:
+            inside = inside * fac
+    return out * sqrt(inside) if inside != 1 else out
+
+
+def _constants(n: int, avoid=()):
+    """C1, C2, ... skipping names that already occur."""
+    taken = {str(s) for s in avoid}
+    out, k = [], 1
+    while len(out) < n:
+        if f"C{k}" not in taken:
+            out.append(symbol(f"C{k}"))
+        k += 1
+    return out
+
+
+def _first_order(G: Expr, ysym: Expr, x: Expr, C: Expr):
+    """Solutions of y' = G(x, y) (G in terms of the symbol ysym)."""
+    if not _depends(G, ysym):
+        return [integrate(G, x) + C]
+    p = together(diff(G, ysym))
+    if not _depends(p, ysym):
+        q = together(G - p * ysym)
+        mu = simplify_full(exp(-integrate(p, x)))
+        return [simplify_full((integrate(together(mu * q), x) + C) / mu)]
+    # separable: factor G into a part in x and a part in y
+    fG = factor(together(G))
+    gx, hy = number(1), number(1)
+    for fac in (fG.args if fG.kind == "mul" else [fG]):
+        dx, dy = _depends(fac, x), _depends(fac, ysym)
+        if dx and dy:
+            break
+        if dy:
+            hy = hy * fac
+        else:
+            gx = gx * fac
+    else:
+        H = integrate(together(1 / hy), ysym)
+        X = integrate(gx, x)
+        return _invert(H, X, ysym, C)
+    # Bernoulli: G = p y + q y^n
+    raise UnsupportedDomainError("dsolve: first-order equation of an unsupported type")
+
+
+def _invert(H: Expr, X: Expr, ysym: Expr, C: Expr):
+    """Solve H(y) = X(x) + C for y: directly when H is rational in y, through exponentials
+    when H is a combination of logarithms (the constant becomes multiplicative)."""
+    logs = [t for t in (H.args if H.kind == "add" else [H])]
+    if all(_is_log_term(t) for t in logs):
+        prod = number(1)
+        for t in logs:
+            c, lg = _log_parts(t)
+            prod = prod * lg.args[0] ** c
+        rhs = simplify_full(exp(X)) * C
+        return [simplify_full(r) for r in _solve_for(prod - rhs, ysym)]
+    c, core = _split_constant(H, ysym)
+    if core.kind == "pow" and core.args[1].is_number() and not _depends(core.args[1], ysym):
+        # c u(y)^p = X + C  ->  u(y) = ((X + C)/c)^(1/p)
+        u = core.args[0]
+        target = ((X + C) / c) ** (1 / core.args[1])
+        return [simplify_full(r) for r in _solve_for(u - target, ysym)]
+    return [simplify_full(r) for r in _solve_for(H - X - C, ysym)]
+
+
+def _is_log_term(t: Expr) -> bool:
+    return _log_parts(t) is not None
+
+
+def _log_parts(t: Expr):
+    if t.kind == "call" and t.name == "log":
+        return number(1), t
+    if t.kind == "mul":
+        logs = [f for f in t.args if f.kind == "call" and f.name == "log"]
+        rest = [f for f in t.args if not (f.kind == "call" and f.name == "log")]
+        if len(logs) == 1 and all(f.is_number() for f in rest):
+            c = number(1)
+            for f in rest:
+                c = c * f
+            return c, logs[0]
+    return None
+
+
+def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
+    """a y'' + b y' + c y = rhs."""
+    b1, c1 = together(b / a), together(c / a)
+    m = symbol("wsRoot")
+    basis = None
+    if not _depends(b1, x) and not _depends(c1, x):
+        basis = _basis(_solve_for(m ** 2 + b1 * m + c1, m), x, euler=False)
+    else:
+        # Euler-Cauchy: x^2 y'' + beta x y' + gamma y with beta = x b1, gamma = x^2 c1 constant
+        beta, gamma = together(x * b1), together(x ** 2 * c1)
+        if not _depends(beta, x) and not _depends(gamma, x):
+            basis = _basis(_solve_for(m * (m - 1) + beta * m + gamma, m), x, euler=True)
+    if basis is None:
+        raise UnsupportedDomainError("dsolve: second-order linear equation with non-constant coefficients "
+                                     "(try power_recurrence for a series solution)")
+    y1, y2 = [simplify_full(v) for v in basis]
+    hom = C1 * y1 + C2 * y2
+    f = together(rhs / a)
+    if f == 0:
+        return hom
+    W = simplify_full(y1 * diff(y2, x) - diff(y1, x) * y2)
+    yp = -y1 * integrate(simplify_full(y2 * f / W), x) + y2 * integrate(simplify_full(y1 * f / W), x)
+    yp = simplify_full(trig_reduce(expand(yp))) if _has_trig(yp) else simplify_full(yp)
+    return hom + yp
+
+
+def _basis(roots, x, euler: bool):
+    """Two independent solutions from the roots of the characteristic (or indicial) equation:
+    exp(r x) (x^r for Euler-Cauchy); a double root adds a factor x (log x); complex conjugate
+    roots alpha +- i beta give exp(alpha x) cos(beta x), exp(alpha x) sin(beta x) (with log x
+    in place of x for Euler-Cauchy)."""
+    from .api import I
+    arg = log(x) if euler else x
+    if len(roots) == 1 or together(roots[0] - roots[1]) == 0:
+        r = roots[0]
+        return [exp(r * arg), arg * exp(r * arg)]
+    r1, r2 = roots
+    re, im = together((r1 + r2) / 2), together((r1 - r2) / (2 * I))
+    if "I" not in str(re) and "I" not in str(im) and "I" in str(r1):
+        return [exp(re * arg) * cos(im * arg), exp(re * arg) * sin(im * arg)]
+    return [exp(r1 * arg), exp(r2 * arg)]
+
+
+def dsolve(eq, func):
+    """Solutions of an ordinary differential equation for an applied function y(x).
+
+    First order: y' = G(x) (integration), linear (integrating factor), separable (with the
+    implicit relation solved for y when it is rational in y or a combination of logarithms).
+    Second order: y missing (reduction to first order in y'), linear with constant
+    coefficients or of Euler-Cauchy type, with a right-hand side by variation of parameters.
+    Integration constants are C1, C2. Returns the solution (or a list when there are several
+    branches); every solution is substituted back and checked."""
+    expr = _as_zero_form(eq)
+    if not isinstance(func, Expr) or func.kind != "call" or len(func.args) != 1:
+        raise UnsupportedDomainError("dsolve: give the unknown as an applied function y(x)")
+    x = func.args[0]
+    jets = _jets(expr, func, x)
+    order = max(jets)
+    syms = {k: symbol(f"wsY{k}") for k in jets}
+    ej = expr
+    for k in sorted(jets, reverse=True):
+        ej = replace(ej, jets[k], syms[k])
+    C1, C2 = _constants(2, free_symbols(expr))
+    if order == 1:
+        y0, y1 = syms[0], syms[1]
+        sols = []
+        for G in _solve_for(ej, y1):
+            sols.extend(_first_order(G, y0, x, C1))
+    elif order == 2:
+        y2 = syms[2]
+        if 0 not in syms or not _depends(ej, syms[0]):
+            # y missing: first-order equation for v = y'
+            v = symbol("wsV")
+            e1 = substitute(ej, {syms[1]: v, y2: symbol("wsV1")}) if 1 in syms else None
+            if e1 is None:
+                sols = [integrate(integrate(g, x) + C1, x) + C2 for g in _solve_for(ej, y2)]
+            else:
+                sols = []
+                for G in _solve_for(e1, symbol("wsV1")):
+                    for vsol in _first_order(G, v, x, C1):
+                        sols.append(integrate(vsol, x) + C2)
+        else:
+            y0, y1s = syms[0], syms.get(1, symbol("wsY1"))
+            lin = [together(diff(ej, s)) for s in (y2, y1s, y0)]
+            if any(_depends(l, s) for l in lin for s in (y0, y1s, y2)):
+                raise UnsupportedDomainError("dsolve: nonlinear second-order equation")
+            a, b, c = lin
+            rhs = together(-substitute(ej, {y0: 0, y1s: 0, y2: 0}))
+            sols = [_linear_second_order(a, b, c, rhs, x, C1, C2)]
+    else:
+        raise UnsupportedDomainError("dsolve: only first- and second-order equations are supported")
+    out = []
+    for s in sols:
+        s = simplify_full(s)
+        if not is_zero(substitute_function(expr, func, s), positive=True):
+            raise UnsupportedDomainError(f"dsolve: the solution {s} could not be verified")
+        out.append(s)
+    return out[0] if len(out) == 1 else out
+
+
+# ---------------------------------------------------------------- power series
+
+def power_recurrence(eq, func, m=None):
+    """For a linear ODE in y(x) with Laurent-polynomial coefficients: L[x^m] = sum_j c_j(m)
+    x^(m + j). Returns {j: c_j(m)}. For y = sum_k a_k x^(k + s) the lowest j gives the
+    indicial equation c_jmin(s) = 0, and with two shifts j0 < j1 the coefficients obey
+    c_j1(k + s) a_k + c_j0(k + s + j1 - j0) a_(k + j1 - j0) = 0."""
+    expr = _as_zero_form(eq)
+    x = func.args[0]
+    m = m if m is not None else symbol("m")
+    L = substitute_function(expr, func, lambda t: t ** m)
+    q = expand(together(L / x ** m))
+    from .api import coefficients
+    cs = coefficients(q, x)
+    return {k: factor(v) for k, v in sorted(cs.items())}

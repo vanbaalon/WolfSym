@@ -138,6 +138,26 @@ o = L.subspace("o", symbol("No"))                      # subspaces: disjoint sib
 eps = levi_civita(L4, signature=-1)                    # ε ε = signature · generalised delta
 ```
 
+## Derivations: integration, ODEs, metrics and scripts
+
+```python
+from wolfsymb import *
+from wolfsymb.geometry import Metric, diag
+x, k, t, r, th, ph, M = symbols("x k t r th ph M")
+y, A, B = function("y", 1), function("A", 1), function("B", 1)
+integrate(x**2*exp(-x), x, 0, oo)                       # 2 (antiderivatives are checked by differentiation)
+dsolve(diff(y(x), x, 2) + k**2*y(x), y(x))               # C1*cos(k*x) + C2*sin(k*x) (solutions are checked)
+euler_lagrange(diff(y(t), t)**2/2 - k*y(t)**2/2, y(t))   # -k*y(t) - y''(t)
+G = Metric(diag(-A(r), B(r), r**2, r**2*sin(th)**2), [t, r, th, ph]).einstein()
+dsolve(numerator(G[0][0]), B(r))                         # -r/(C1 - r): Schwarzschild's g_rr
+```
+
+Whole derivations can be written as scripts in FacetIR syntax and run with `wolfsymb run file.ws`:
+narration, assignments, printed results and `check(lhs = rhs)` statements that must hold. Ten worked
+examples (Einstein's equations, Schwarzschild, Reissner-Nordström, Friedmann, geodesics and perihelion
+precession, hydrogen from the Schrödinger equation and from so(4), the harmonic oscillator, angular momentum,
+Maxwell's equations) are in `examples/physics`; see the reference guide `guide-scripts.md`.
+
 ## η-functions (weak-coupling QSC)
 
 ```python
