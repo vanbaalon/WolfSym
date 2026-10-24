@@ -6,6 +6,7 @@
 
 #include <flint/fmpz_factor.h>
 
+#include "core/utf8.hpp"
 #include "expr/expr.hpp"
 #include "expr/traits.hpp"
 
@@ -147,9 +148,16 @@ Expr constant(Context* ctx, ConstantId id) {
 }
 
 bool valid_identifier(const std::string& name) {
-    bool ok = !name.empty() && std::isalpha((unsigned char)name[0]);
-    for (char c : name) ok = ok && std::isalnum((unsigned char)c);
-    return ok;
+    // [A-Za-z][A-Za-z0-9]*, where Greek and Latin-1/Latin Extended-A letters count as letters
+    if (name.empty()) return false;
+    for (size_t i = 0; i < name.size();) {
+        char c = name[i];
+        if (ascii_alpha(c) || (i > 0 && ascii_digit(c))) { ++i; continue; }
+        size_t u = utf8_letter_len(name, i);
+        if (!u) return false;
+        i += u;
+    }
+    return true;
 }
 
 Expr symbol(Context* ctx, const std::string& name, uint32_t assumptions) {

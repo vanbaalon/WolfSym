@@ -260,7 +260,7 @@ Expr integer(Context* ctx, long v);
 Expr imaginary_unit(Context* ctx);
 Expr constant(Context* ctx, ConstantId id);
 Expr symbol(Context* ctx, const std::string& name, uint32_t assumptions = 0);
-bool valid_identifier(const std::string& name);  // [A-Za-z][A-Za-z0-9]*, Facet-compatible
+bool valid_identifier(const std::string& name);  // [A-Za-z][A-Za-z0-9]*, Greek/Latin letters too (Facet §4.2.1)
 Expr add(Context* ctx, const std::vector<Expr>& args);
 Expr mul(Context* ctx, const std::vector<Expr>& args);
 Expr pow(const Expr& base, const Expr& exp);

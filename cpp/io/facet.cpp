@@ -10,6 +10,7 @@
 #include <sstream>
 
 #include "core/error.hpp"
+#include "core/utf8.hpp"
 
 namespace wolfsymb::facet {
 
@@ -131,8 +132,8 @@ struct Tok {
     bool space = false;  // whitespace (or a comment) precedes the token
 };
 
-bool ident_start(char c) { return std::isalpha((unsigned char)c) || c == '_' || c == '?' || c == '\\'; }
-bool ident_cont(char c) { return std::isalnum((unsigned char)c) || c == '_' || c == '?' || c == '\\'; }
+bool ident_start(char c) { return ascii_alpha(c) || c == '_' || c == '?' || c == '\\'; }
+bool ident_cont(char c) { return ascii_alpha(c) || ascii_digit(c) || c == '_' || c == '?' || c == '\\'; }
 
 std::vector<Tok> lex(const std::string& in) {
     if (in.size() > kMaxInput) throw ParseError("input too large");
@@ -178,8 +179,41 @@ std::vector<Tok> lex(const std::string& in) {
             }
             continue;
         }
-        if (ident_start(c)) {
-            while (i < n && ident_cont(in[i])) ++i;
+        // Unicode constants and operator aliases (§4.2.1)
+        {
+            static const struct { const char* glyph; T t; const char* as; } uni[] = {
+                {"\xCF\x80", T::Ident, "pi"},  {"\xE2\x88\x9E", T::Ident, "inf"}, {"\xE2\x85\x88", T::Ident, "I"},
+                {"\xE2\x86\x92", T::Op, "->"}, {"\xE2\x86\xA6", T::Op, "|->"},  {"\xE2\x89\xA4", T::Op, "<="},
+                {"\xE2\x89\xA5", T::Op, ">="}, {"\xE2\x89\xA0", T::Op, "!="},
+            };
+            bool hit = false;
+            for (const auto& u : uni) {
+                size_t len = std::strlen(u.glyph);
+                if (in.compare(i, len, u.glyph) == 0) {
+                    out.push_back({u.t, u.as, start, space});
+                    i += len;
+                    hit = true;
+                    break;
+                }
+            }
+            if (hit) continue;
+            if (in.compare(i, 3, "\xE2\x84\xAF") == 0 || in.compare(i, 3, "\xE2\x85\x87") == 0) {
+                // ℯ, ⅇ: Euler's number, written exp(1) (the name e stays free for variables)
+                out.push_back({T::Ident, "exp", start, space});
+                out.push_back({T::Op, "(", start, false});
+                out.push_back({T::Int, "1", start, false});
+                out.push_back({T::Op, ")", start, false});
+                i += 3;
+                continue;
+            }
+        }
+        if (ident_start(c) || utf8_letter_len(in, i)) {
+            while (i < n) {
+                if (ident_cont(in[i])) { ++i; continue; }
+                size_t u = utf8_letter_len(in, i);
+                if (!u) break;
+                i += u;
+            }
             if (in.compare(i, 4, "...?") == 0) i += 4;
             else if (in.compare(i, 3, "...") == 0) i += 3;
             out.push_back({T::Ident, in.substr(start, i - start), start, space});
@@ -398,7 +432,7 @@ private:
                     DepthGuard g(depth_, t.pos);
                     return compound("neg", {expr(kNegPrec)});
                 }
-                if (t.s == "{") return compound("set", args_until("}"));
+                if (t.s == "{") return compound("list", args_until("}"));   // {a, b}: a list
                 // Lenient: strict-style operator call such as +(x, y).
                 if (binops().count(t.s) && at_op("(")) {
                     ++pos_;
@@ -932,6 +966,7 @@ private:
             a[1]->args[0]->tag == Tag::Sym)
             return a[0]->text + "_" + a[1]->args[0]->text;
         if (n.text == "at" && !a.empty() && a[0]->tag == Tag::Sym) return a[0]->text + "[" + join(a, 1) + "]";
+        if (n.text == "list") return "{" + join(a) + "}";
         if (n.text == "set" || n.text == "seq" || n.text == "dict") return n.text + "{" + join(a) + "}";
         if (simple_ident(n.text)) return n.text + "(" + join(a) + ")";
         return n.text + "(" + join(a) + ")";  // operator head with unusual arity: strict style

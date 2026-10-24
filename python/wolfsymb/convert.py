@@ -118,12 +118,17 @@ for _ch in "αβγδεζηθικλμνξοπρστυφχψωϵϑϕϖϱςΓΔΘΛ
     _GREEK[_ch] = _w.capitalize() if "capital" in _n else _w
 
 
+_UNICODE_LETTER = r"[À-ÖØ-öø-ſΑ-ΡΣ-Ωα-ορ-ωϐ-ϵ]"      # as cpp/core/utf8.hpp (π excluded: the constant)
+
+
 def ident(name: str) -> str:
     """A Mathematica symbol name as a WolfSymb identifier ([A-Za-z][A-Za-z0-9]*)."""
     out = []
     for ch in name:
         if ch.isascii() and (ch.isalnum()):
             out.append(ch)
+        elif re.fullmatch(_UNICODE_LETTER, ch):
+            out.append(ch)          # Greek and Latin letters are identifier letters (FacetIR §4.2.1)
         elif ch in _GREEK:
             out.append(_GREEK[ch])
         elif ch == "$":

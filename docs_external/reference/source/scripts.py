@@ -46,7 +46,10 @@ Syntax (FacetIR Surface, amended 24 October 2026):
 - `e /. x -> 1`, `e /. list(x -> 1, A(r) -> 1 - 2 M/r)` substitute (a function rule replaces its derivatives
   too); `/.` binds tighter than `=`, `:=` and `|->`: `a := e /. x -> 1`, `check(e /. x -> 1 = 0)`.
   `e // f` applies f (loosest; `a := e // f` assigns the result).
-- `u'(x)`, `u''(x)`, `diff[x : 2](f)`, `diff[x, y](f)`; `(x, y) |-> body`; `a, b := list(1, 2)`.
+- `u'(x)`, `u''(x)`, `diff[x : 2](f)`, `diff[x, y](f)`; `(x, y) |-> body`; `a, b := {1, 2}`.
+- Lists: `{1, 2, 3}` is `list(1, 2, 3)` (printed with braces); a set is `set(...)`. Names may use Greek and
+  Latin letters: `θ`, `Γnew`, `é`; `π` is the constant (`2πr`), and `ℯ`, `∞`, `ⅈ`, `→`, `↦`, `≤`, `≥`, `≠` are
+  read as `exp(1)`, `inf`, `I`, `->`, `|->`, `<=`, `>=`, `!=`.
 - Einstein summation on component lists: `Fup[a, b] := gi[a, c] gi[b, d] F[c, d]`, `F2 := F[a, b] Fup[a, b]`,
   `check(E[i] B[i] = 0)`, `S[i] := epsilon(i, j, k) E[j] B[k]`. A repeated index that is not on the left is
   summed over each term containing it (sums, equation sides and list entries are separate scopes); the range is

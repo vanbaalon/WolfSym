@@ -190,7 +190,7 @@ def _show(v) -> str:
     if isinstance(v, bool):
         return "true" if v else "false"
     if isinstance(v, (list, tuple)) and not isinstance(v, Rule):
-        return "list(" + ", ".join(_show(x) for x in v) + ")"
+        return "{" + ", ".join(_show(x) for x in v) + "}"
     if isinstance(v, dict):
         return "{" + ", ".join(f"{_show(k)}: {_show(x)}" for k, x in v.items()) + "}"
     return str(v)
@@ -256,10 +256,14 @@ def _broadcast(op, a, b):
     raise ScriptError(f"unknown operator {op}")
 
 
+# a script identifier: ASCII letters and digits, Greek and Latin-1/Latin Extended-A letters (π is pi)
+_NAME_RE = r"[A-Za-zÀ-ÖØ-öø-ſΑ-ΡΣ-Ωα-ορ-ωϐ-ϵ][A-Za-z0-9À-ÖØ-öø-ſΑ-ΡΣ-Ωα-ορ-ωϐ-ϵ]*"
+
+
 def _destructuring(stmt: str):
     """(names, right-hand side) for "a, b := expr", else (None, None)."""
     import re
-    m = re.match(r"^\s*([A-Za-z][A-Za-z0-9]*(?:\s*,\s*[A-Za-z][A-Za-z0-9]*)+)\s*:=(.*)$", stmt)
+    m = re.match(rf"^\s*({_NAME_RE}(?:\s*,\s*{_NAME_RE})+)\s*:=(.*)$", stmt)
     if not m:
         return None, None
     return [n.strip() for n in m.group(1).split(",")], m.group(2)
@@ -323,7 +327,7 @@ def _additive_terms(t, sign=1):
 def _index_annotations(stmt: str):
     """T[i : 3, j : 0 .. 3] := body -> ("T[i, j] := body", {"i": 3, "j": 4})."""
     import re
-    m = re.match(r"^(\s*[A-Za-z][A-Za-z0-9]*)\[([^\[\]]*)\](\s*:=.*)$", stmt)
+    m = re.match(rf"^(\s*{_NAME_RE})\[([^\[\]]*)\](\s*:=.*)$", stmt)
     if not m or ":" not in m.group(2):
         return stmt, {}
     names, ranges = [], {}

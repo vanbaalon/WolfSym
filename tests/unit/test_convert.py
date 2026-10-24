@@ -135,7 +135,7 @@ def test_notebook_files_are_read_without_mathematica(tmp_path):
     assert [k for k, _ in cells] == ["Title", "Text", "code", "code"]
     assert cells[2][1] == "f[x_]:=(x)^(2)+3 x;\nt=Table[f[i],{i,1,3}]"
     ws = convert_notebook(nb)
-    assert '"== Sample derivation"' in ws and "t := table[i : 1..3](f(i))" in ws and "r := a + b /. list(a -> 1 / 2)" in ws
+    assert '"== Sample derivation"' in ws and "t := table[i : 1..3](f(i))" in ws and "r := a + b /. {a -> 1 / 2}" in ws
     out = io.StringIO()
     it = run_text(ws + "check(t = list(4, 10, 18))\ncheck(r = b + 1/2)\n", out=out)
     assert it.failed == [] and it.passed == 2, out.getvalue()
@@ -294,7 +294,7 @@ c = Integrate[x, {x, 0, 1}, Assumptions -> q > 0, GenerateConditions -> False]
 def test_cells_with_blank_lines_continuations_and_packages(tmp_path):
     from wolfsymb.convert import _convert_cells
     ws = _convert_cells(["<<xAct`xTensor`", "MIs={(* level 3 *)\n\nG[1],\n\nG[2]}", "x = 0.25\\\n0 + 1"])
-    assert "# needs the package xAct`xTensor`" in ws and "MIs := list(G(1), G(2))" in ws
+    assert "# needs the package xAct`xTensor`" in ws and "MIs := {G(1), G(2)}" in ws
     out = io.StringIO()
     it = run_text(ws + "check(x = 5/4)\n", out=out)
     assert it.failed == [] and it.passed == 1, out.getvalue()
@@ -367,3 +367,26 @@ check(etaX(3) = 9)
 check(sumX = 6)
 """, out=out)
     assert it.failed == [] and it.passed == 7, out.getvalue()
+
+
+def test_unicode_names_and_brace_lists():
+    out = io.StringIO()
+    it = run_text("""α := 2
+f(θ) := θ^2 + 1
+Γnew := {1, 2, α}
+A := 2πr
+g := x ↦ x^2
+check(α^2 = 4)
+check(f(3) = 10)
+check(Γnew = list(1, 2, 2))
+check(length({}) = 0)
+check(A = 2 pi r)
+check(g(3) = 9)
+check(exp(1) = ℯ)
+check(diff[φ](sin(φ)) = cos(φ))
+show(Γnew)
+""", out=out)
+    assert it.failed == [] and it.passed == 8, out.getvalue()
+    assert "{1, 2, 2}" in out.getvalue()
+    ws = convert_text("ω = 2; f[θ_] := Sin[θ] ω\nv = {α, β}")
+    assert "f(θ) := sin(θ) * ω" in ws and "v := {α, β}" in ws
