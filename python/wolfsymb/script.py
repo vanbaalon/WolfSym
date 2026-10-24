@@ -476,6 +476,7 @@ class Interpreter:
         self.generation = 0       # bumped on every global binding (invalidates memoised calls)
         self.name, self.lineno = "<script>", 0
         self.failed_names = {}    # name -> line of its failed assignment (keep_going)
+        self.echo_source = True   # print "» statement" before a result (the REPL prints results only)
 
     def emit(self, text: str = ""):
         print(text, file=self.out)
@@ -615,8 +616,9 @@ class Interpreter:
         if head in ("show", "print", "assume", "declare", "indices", "algebra", "indexRange", "setCase", "setPart", "do", "while") or v is None:
             return
         if self.echo:
-            self.emit(f"  » {src}")
-            self.emit(f"    {_show(v)}")
+            if self.echo_source:
+                self.emit(f"  » {src}")
+            self.emit(f"    {_show(v)}" if self.echo_source else _show(v))
         self.report.append(("result", (src, v)))
 
     def assign(self, lhs, rhs, attrs=None):
@@ -3307,6 +3309,9 @@ def main(argv=None) -> int:
     """wolfsymb run [--md] [--trace] file.ws ...: --md writes file.md next to each script (a
     document with typeset results), --trace prints the time of every statement."""
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "repl":
+        from .repl import main as repl_main
+        return repl_main(argv[1:])
     if argv and argv[0] == "convert":
         from .convert import main as convert_main
         return convert_main(argv[1:])

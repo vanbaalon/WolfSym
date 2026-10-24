@@ -1,0 +1,35 @@
+{
+ "name": "wolfsymb-ws",
+ "displayName": "WolfSymb scripts",
+ "version": "0.1.0",
+ "publisher": "wolfsymb",
+ "description": "Syntax highlighting for WolfSymb scripts (.ws, FacetIR Surface syntax)",
+ "engines": {
+  "vscode": "^1.80.0"
+ },
+ "categories": [
+  "Programming Languages"
+ ],
+ "contributes": {
+  "languages": [
+   {
+    "id": "wolfsymb",
+    "aliases": [
+     "WolfSymb script",
+     "wolfsymb"
+    ],
+    "extensions": [
+     ".ws"
+    ],
+    "configuration": "./language-configuration.json"
+   }
+  ],
+  "grammars": [
+   {
+    "language": "wolfsymb",
+    "scopeName": "source.wolfsymb",
+    "path": "./syntaxes/wolfsymb.tmLanguage.json"
+   }
+  ]
+ }
+}

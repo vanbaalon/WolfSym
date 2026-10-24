@@ -1,0 +1,92 @@
+{
+ "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+ "name": "WolfSymb script",
+ "scopeName": "source.wolfsymb",
+ "patterns": [
+  {
+   "include": "#comments"
+  },
+  {
+   "include": "#strings"
+  },
+  {
+   "include": "#numbers"
+  },
+  {
+   "include": "#definitions"
+  },
+  {
+   "include": "#keywords"
+  },
+  {
+   "include": "#builtins"
+  },
+  {
+   "include": "#constants"
+  },
+  {
+   "include": "#patterns"
+  },
+  {
+   "include": "#operators"
+  }
+ ],
+ "repository": {
+  "comments": {
+   "patterns": [
+    {
+     "name": "comment.block.wolfsymb",
+     "begin": "#\\|",
+     "end": "\\|#"
+    },
+    {
+     "name": "comment.line.number-sign.wolfsymb",
+     "match": "#.*$"
+    }
+   ]
+  },
+  "strings": {
+   "name": "string.quoted.double.wolfsymb",
+   "begin": "\"",
+   "end": "\"",
+   "patterns": [
+    {
+     "name": "constant.character.escape.wolfsymb",
+     "match": "\\\\."
+    }
+   ]
+  },
+  "numbers": {
+   "name": "constant.numeric.wolfsymb",
+   "match": "\\b\\d+(/\\d+)?\\b"
+  },
+  "definitions": {
+   "match": "^\\s*([\\p{L}][\\p{L}\\p{N}]*)(?=\\s*\\(.*\\)\\s*:=)",
+   "captures": {
+    "1": {
+     "name": "entity.name.function.wolfsymb"
+    }
+   }
+  },
+  "keywords": {
+   "name": "keyword.control.wolfsymb",
+   "match": "\\b(dynamicBlock|integrate|isolated|assuming|product|require|fields|module|import|export|assume|series|check|block|local|while|table|class|alias|print|uses|with|show|diff|sum|lim|if|do)\\b"
+  },
+  "builtins": {
+   "name": "support.function.wolfsymb",
+   "match": "\\b(covariantDerivative|changeCoordinates|integerPartitions|seriesCoefficient|taylorCoefficient|deleteDuplicates|coefficientList|expandNumerator|powerRecurrence|riemannSymmetry|diagonalMatrix|fractionalPart|antisymmetric|constantArray|eulerLagrange|expIntegralEi|riemannTensor|stringReplace|arrayFlatten|canonicalize|expIntegralE|intersection|metricTensor|permutations|stringRiffle|tensorReduce|trigSimplify|airyAiPrime|airyBiPrime|christoffel|coefficient|deleteCases|denominator|differences|kretschmann|powerExpand|rationalize|ricciScalar|tensorBasis|accumulate|complement|components|dimensions|indexRange|indexSpace|leviCivita|lieAlgebra|pochhammer|stringJoin|tensorHead|trigExpand|trigReduce|applyList|conjugate|ellipticE|ellipticK|expToTrig|factorial|frobenius|geodesics|laplacian|mapThread|matrixExp|numerator|partition|piecewise|rangeList|signature|symmetric|timesList|transpose|trigToExp|variables|anticomm|binomial|einstein|exponent|identity|mapApply|nestList|padRight|position|quotient|simplify|solveFor|toString|together|truncate|unitStep|zeroForm|algebra|besselI|besselJ|besselK|besselY|ceiling|collect|epsilon|flatten|indices|inverse|memberQ|members|padLeft|partial|prepend|reverse|riemann|setCase|setPart|sqrtDet|subsets|airyAi|airyBi|append|cached|cancel|delete|dsolve|expand|factor|fderiv|length|matchQ|matrix|metric|normal|riffle|select|thread|tuples|acosh|apart|apply|array|asinh|atan2|atanh|cases|clamp|clear|count|delta|evenQ|first|floor|freeQ|gamma|headQ|limit|lower|mapAt|mixed|nabla|outer|raise|range|ricci|round|solve|subst|total|trace|union|acos|asin|atan|ceil|chop|clip|comm|cond|cosh|deps|diag|drop|erfc|fold|help|join|last|list|load|most|nest|oddQ|part|reap|rest|save|sign|sinh|sort|sqrt|take|tanh|void|zeta|abs|arg|cos|det|dot|erf|exp|gcd|get|hpl|lam|lcm|lhs|log|map|max|min|mod|mpl|neg|not|rhs|set|sin|sow|tan|at|im|op|re|N)(?=\\s*[\\(\\[])"
+  },
+  "constants": {
+   "name": "constant.language.wolfsymb",
+   "match": "\\b(EulerGamma|false|true|All|inf|oo|pi|I)\\b|[πℯ∞ⅈ]"
+  },
+  "patterns": {
+   "name": "variable.parameter.wolfsymb",
+   "match": "\\?[\\p{L}][\\p{L}\\p{N}]*(\\.\\.\\.\\??)?"
+  },
+  "operators": {
+   "name": "keyword.operator.wolfsymb",
+   "match": ":=|::|\\|->|->|/\\.|//|&&|\\|\\||<=|>=|!=|==|@|[+\\-*/^=<>!]|[→↦≤≥≠]"
+  }
+ }
+}
