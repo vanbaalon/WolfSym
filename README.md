@@ -85,7 +85,7 @@ design decisions are in `docs_external/adr/`.
 
 Measured against Mathematica 15 with the fair benchmark harness: five cold runs per task, WolfSymb in a fresh process per task, Mathematica caches cleared per run, and every output checked against Mathematica's (Apple M5 Max, medians):
 
-- **Median speedup: 12.3x** over the 34 like-for-like tasks, with no output disagreements.
+- **Median speedup: 13.9x** over the 34 like-for-like tasks, with no output disagreements.
 - By milestone, the median speedup is:
   - kernel: 11.1x;
   - series and derivatives: 63.6x;
