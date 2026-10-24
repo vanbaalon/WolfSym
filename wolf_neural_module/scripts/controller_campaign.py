@@ -143,6 +143,8 @@ def main():
     p.add_argument('--training-mode',choices=('near_best','imitation'),default='near_best')
     p.add_argument('--capture',type=Path);p.add_argument('--maximum',type=int,default=32);p.add_argument('--blocks',type=int,default=2)
     p.add_argument('--additional',type=Path)
+    p.add_argument('--constructor-version',help='Restrict TRAIN capture to a registered constructor version')
+    p.add_argument('--reuse-admission',action='store_true',help='Opt into bound checked-incumbent evidence reuse during capture')
     a=p.parse_args();kernel.ws.set_threads(1)
     a.dataset=a.dataset or (LOCAL/'controller-next-data-v7' if a.command=='prepare' else LOCAL/'controller-features-v5')
     a.models=a.models or (LOCAL/'controller-next-models-v7' if a.command=='train' else LOCAL/'controller-final-v6/full')
@@ -157,7 +159,8 @@ def main():
     elif a.command=='trace':
         from wolfsymb_neural.learning.failure_coverage import collect
         if a.output is None:raise ValueError('trace requires explicit --output')
-        result=collect(a.dataset,a.models,a.output,maximum=a.maximum,seconds=a.seconds,blocks=a.blocks,budgets=a.budgets)
+        result=collect(a.dataset,a.models,a.output,maximum=a.maximum,seconds=a.seconds,blocks=a.blocks,budgets=a.budgets,
+            constructor_version=a.constructor_version,reuse_admission=a.reuse_admission)
     elif a.command=='failure':
         from wolfsymb_neural.learning.failure_coverage import prepare
         if a.output is None or a.capture is None:raise ValueError('failure requires --capture and --output')

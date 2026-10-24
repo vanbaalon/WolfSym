@@ -45,10 +45,11 @@ def _pin(path, identity):
     save(path, identity)
 
 
-def _roots(dataset, maximum):
+def _roots(dataset, maximum, constructor_version=None):
     # Whole historical origins, not the derived intermediate-panel rows.
     rows = [r for r in D.rows_from_view(dataset) if r['provenance'].get('source') == 'original_constructor'
-            and not r['provenance'].get('student_segments')]
+            and not r['provenance'].get('student_segments')
+            and (constructor_version is None or r['provenance'].get('constructor_version') == constructor_version)]
     buckets = defaultdict(list)
     for row in rows:
         require_train(row)
@@ -63,7 +64,7 @@ def _roots(dataset, maximum):
     return result
 
 
-def collect(dataset, model, directory, *, maximum=32, seconds=3500, blocks=2, budgets=(.1, 1.)):
+def collect(dataset, model, directory, *, maximum=32, seconds=3500, blocks=2, budgets=(.1, 1.),constructor_version=None,reuse_admission=False):
     """Randomized repeated traced/untraced blocks, with replay outside timing."""
     if not 1 <= maximum <= 128 or not 0 < seconds <= 3600 or not 1 <= blocks <= 4:
         raise ValueError('coverage pilot bound')
@@ -73,15 +74,23 @@ def collect(dataset, model, directory, *, maximum=32, seconds=3500, blocks=2, bu
     _, base = D.load(dataset); policy = M.ControllerPolicy(model)
     if policy.manifest['trained_catalogue'] != 'v3':
         raise ValueError('coverage pilot requires v3 checkpoint')
-    roots = _roots(dataset, maximum)
+    if type(reuse_admission) is not bool:raise ValueError('checked admission reuse flag')
+    roots = _roots(dataset, maximum, constructor_version)
+    if not roots:raise ValueError('no eligible TRAIN roots for this capture')
+    sources = (__file__, D.__file__, M.__file__, Path(__file__).with_name('deadline.py'),
+               Path(__file__).parents[1]/'search/native.py',Path(__file__).parents[1]/'search/_admission.py')
     identity = {'schema': VERSION, 'dataset_id': base['id'], 'dataset_sha256': sha(dataset/'dataset.json'),
                 'model_id': policy.manifest['id'], 'model_sha256': sha(model/'checkpoint.json'),
                 'kernel': kernel.provenance(), 'roots': [r['id'] for r in roots], 'blocks': blocks,
                 'budgets': list(budgets), 'profile': 'audit-lazy', 'reserve_every': 4,
+                'constructor_version':constructor_version,'reuse_admission':reuse_admission,
                 'trace': {'events': 4096, 'bytes': 1<<20, 'capture_states': True},
-                'sources': {Path(p).name: sha(p) for p in (__file__, D.__file__, M.__file__,
-                    Path(__file__).with_name('deadline.py'), Path(__file__).parents[1]/'search/native.py')}}
+                'sources': {Path(p).name: sha(p) for p in sources}}
     _pin(directory/'identity.json', identity); save(directory/'roots.json', roots)
+    for source in sources:
+        path=directory/'sources'/(sha(source)+'.py');content=Path(source).read_bytes()
+        if path.exists() and path.read_bytes()!=content:raise ValueError('capture source archive corrupted')
+        atomic(path,content)
     records = []; rng = np.random.default_rng(0)
     with ExitStack() as stack:
         solvers = {}
@@ -89,7 +98,8 @@ def collect(dataset, model, directory, *, maximum=32, seconds=3500, blocks=2, bu
             for traced in (False, True):
                 options = {'trace_events': 4096, 'trace_bytes': 1<<20, 'capture_states': True} if traced else {}
                 solvers[method, traced] = stack.enter_context(DeadlineSolver(model if method=='neural' else None,
-                    profile='audit-lazy', max_children=512, reserve_every=4 if method=='neural' else 0, **options))
+                    profile='audit-lazy', max_children=512, reserve_every=4 if method=='neural' else 0,
+                    reuse_admission=reuse_admission, **options))
         for block in range(blocks):
             for row in roots:
                 expr = kernel.decode(row['expression_cbor'])
@@ -232,6 +242,7 @@ def prepare(dataset, capture, output, *, seconds=3500, workers=8, maximum=128):
               'dataset_sha256':sha(dataset/'dataset.json'),'source_sha256':sha(__file__),
               'rows':digest_json(rows),'maximum':maximum,'kernel':kernel.provenance()}
     _pin(output/'coverage-identity.json',identity);save(output/'teacher-rows.json',rows)
+    atomic(output/'sources'/(sha(__file__)+'.py'),Path(__file__).read_bytes())
     result=D.augment(dataset,rows,output,seconds=seconds,workers=workers,
         budget=replace(D.DEFAULT,catalogue='v3',seconds=2,max_actions=64,max_depth=8,max_candidates=8,max_subsets=8,max_terms=20000),
         panel_size=12,maximum=128)

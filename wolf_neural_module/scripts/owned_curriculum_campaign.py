@@ -82,10 +82,11 @@ def probe(dataset,output):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=('prepare','graph','controls','inverse','untrained','losses','probe','audit'))
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=('prepare','graph','controls','inverse','untrained','losses','probe','audit','yield','audit-tranche'))
     p.add_argument('--staging',type=Path,default=ROOT/'local/round4-owned-staging-v2');p.add_argument('--dataset',type=Path,default=ROOT/'local/round4-owned-teachers-v1')
     p.add_argument('--output',type=Path);p.add_argument('--comparison',type=Path,default=ROOT/'local/round3-controller-student-models-v1/comparison-amortized.json')
     p.add_argument('--base-dataset',type=Path,help='Append TRAIN recipes as a view over this existing garden')
+    p.add_argument('--constructor-version',default='owned-extensions/1')
     p.add_argument('--train',type=int,default=400);p.add_argument('--validation',type=int,default=100)
     p.add_argument('--seconds',type=float,default=3500);p.add_argument('--workers',type=int,default=8);args=p.parse_args();kernel.ws.set_threads(1)
     if args.command=='prepare':
@@ -108,6 +109,11 @@ def main():
         else:
             result=D.prepare(rows,args.dataset,budget=replace(D.DEFAULT,catalogue='v3',max_actions=64,max_depth=8,max_candidates=8,
                 max_subsets=8,seconds=5),panel_size=12,maximum=128,seconds=args.seconds,workers=args.workers)
+    elif args.command in ('yield','audit-tranche'):
+        from wolfsymb_neural.learning import data_yield
+        if args.output is None:raise ValueError('source diagnostics require --output')
+        result=(data_yield.summarize(args.dataset,args.output,constructor=args.constructor_version) if args.command=='yield'
+                else data_yield.audit(args.dataset,args.output,constructor=args.constructor_version,seconds=args.seconds))
     elif args.command=='graph':
         from wolfsymb_neural.learning.graph_views import prepare
         result=prepare(args.dataset,args.output or ROOT/'local/round4-owned-graph-v1',seconds=args.seconds)

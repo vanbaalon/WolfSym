@@ -4,7 +4,7 @@ import json
 import pytest
 
 from wolfsymb_neural import kernel, Budget
-from wolfsymb_neural.learning.failure_coverage import visited_rows, require_train, read_observation
+from wolfsymb_neural.learning.failure_coverage import visited_rows, require_train, read_observation, _roots
 from wolfsymb_neural.search.native import available, search
 
 TRACING = available() and hasattr(kernel.ws._core.neural.Session, 'decision_trace')
@@ -51,3 +51,18 @@ def test_compressed_observation_size_bound_and_read(tmp_path):
 def test_missing_trace_supplies_no_fabricated_states():
     row={'split':'train','provenance':{'external_expression_used':False}}
     assert visited_rows(row,{'result':{'stats':{'decision_trace':None}}})==[]
+
+
+def test_capture_filter_keeps_original_train_roots_and_ancestry(monkeypatch):
+    from wolfsymb_neural.learning import controller_data as D
+    rows=[]
+    for i,version in enumerate(('old','new','new','new')):
+        rows.append({'id':str(i)*64,'split':'train','component':str(i%2),
+            'expression_cbor':kernel.encode(kernel.parse(f'x^2+{i+1}*x')),
+            'provenance':{'source':'original_constructor','constructor_version':version,'external_expression_used':False}})
+    rows[-1]['provenance']['student_segments']=[{'trace':[]}]
+    monkeypatch.setattr(D,'rows_from_view',lambda _:iter(rows))
+    selected=_roots('unused',128,'new')
+    assert {r['id'] for r in selected}=={'1'*64,'2'*64}
+    assert len(_roots('unused',1,'new'))==1
+    assert _roots('unused',128,'missing')==[]
