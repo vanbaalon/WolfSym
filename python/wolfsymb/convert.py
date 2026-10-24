@@ -1,6 +1,6 @@
 """Mathematica programs (InputForm text, e.g. the input cells of a notebook) to WolfSymb scripts.
 
-    wolfsymb convert notebook-inputs.m > script.ws
+    wolfsymb convert notebook.nb > script.ws      (or InputForm text: file.m)
 
 The input is read by wolfsymb.mathematica (nothing is evaluated) and every statement is mapped to
 FacetIR Surface syntax for the .ws interpreter: assignments and pattern definitions
@@ -22,7 +22,7 @@ from fractions import Fraction
 from . import _core
 from .mathematica import parse_program
 
-__all__ = ["convert_text", "convert_tree", "main"]
+__all__ = ["convert_text", "convert_notebook", "convert_tree", "main"]
 
 
 def S(name):
@@ -600,6 +600,18 @@ def convert_tree(t) -> str:
     return _core.facet_convert(json.dumps(tree), "object", "surface")
 
 
+def convert_notebook(path: str) -> str:
+    """A .nb notebook (read directly, see wolfsymb.notebook) as a script."""
+    from .notebook import notebook_cells
+    parts = []
+    for kind, text in notebook_cells(path):
+        if kind == "code":
+            parts.append(text)
+        else:
+            parts.append(f"(* {kind if kind in ('Title', 'Subtitle', 'Chapter', 'Section', 'Subsection', 'Subsubsection') else 'Text'}: {text} *)")
+    return convert_text("\n\n".join(parts), path)
+
+
 def convert_text(text: str, source: str = "") -> str:
     """InputForm program text (cells separated by blank lines; '(* ... *)' text cells become
     narration) as a script."""
@@ -625,7 +637,7 @@ def convert_text(text: str, source: str = "") -> str:
             continue
         m = re.fullmatch(r"\(\*\s*(Title|Subtitle|Chapter|Section|Subsection|Subsubsection|Text):\s*(.*?)\s*\*\)", cell, re.S)
         if m:
-            words = " ".join(m.group(2).split()).replace('"', "'")
+            words = _narration(m.group(2))
             prefix = "== " if m.group(1) in ("Title", "Chapter", "Section") else ""
             lines.append(f'"{prefix}{words}"')
             continue
@@ -677,6 +689,14 @@ def _split_statements(t):
     return [t]
 
 
+def _narration(text: str) -> str:
+    """Text for a script string: named characters as letters, no backslashes or double quotes."""
+    from .mathematica import _greek_escape
+    text = re.sub(r"\\\[([A-Za-z]+)\]", lambda m: _greek_escape(m.group(1)), text)
+    text = text.replace("\\", "").replace('"', "'")
+    return " ".join(text.split())
+
+
 def _show(t):
     if "atom" in t:
         return t["value"]
@@ -694,6 +714,9 @@ def main(argv=None) -> int:
         print("usage: wolfsymb convert file.m [> file.ws]", file=sys.stderr)
         return 2
     for path in argv:
+        if path.endswith(".nb"):
+            sys.stdout.write(convert_notebook(path))
+            continue
         with open(path, encoding="utf-8") as fh:
             sys.stdout.write(convert_text(fh.read(), path))
     return 0

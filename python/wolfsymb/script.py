@@ -259,14 +259,24 @@ def _destructuring(stmt: str):
 
 def _spec_signature(specs):
     return tuple(("lit", str(sp[1])) if sp[0] == "lit" else ("list", _spec_signature(sp[1])) if sp[0] == "list"
+                 else ("pattern", json.dumps(sp[1], sort_keys=True)) if sp[0] == "pattern"
                  else ("var", sp[1]) for sp in specs)
 
 
 def _specificity(specs):
-    return sum(2 if sp[0] == "lit" else 1 + _specificity(sp[1]) if sp[0] == "list" else 0 for sp in specs)
+    return sum(2 if sp[0] in ("lit", "pattern") else 1 + _specificity(sp[1]) if sp[0] == "list" else 0
+               for sp in specs)
 
 
 def _bind_spec(sp, v, binds):
+    if sp[0] == "pattern":
+        from .patterns import Matcher, PatternRule
+        rule = PatternRule(sp[1], None, sp[2], _CURRENT.eval)
+        hits = Matcher(rule).match(sp[1], _num(v) if not isinstance(v, list) else v, dict(binds))
+        if not hits:
+            return False
+        binds.update(hits[0])
+        return True
     if sp[0] == "var":
         if sp[1] in binds:
             return _same(binds[sp[1]], v)
@@ -542,8 +552,11 @@ class Interpreter:
             self.bind(name, f)
 
     def arg_spec(self, a, env):
+        from .patterns import has_meta
         if a.get("atom") == "sym" and a["value"] not in CONSTANTS:
             return ("var", a["value"])
+        if has_meta(a):
+            return ("pattern", a, env)
         if a.get("head") == "list":
             return ("list", [self.arg_spec(x, env) for x in a["args"]])
         return ("lit", _num(self.eval(a, env)))
@@ -752,6 +765,14 @@ class Interpreter:
 
     # ------------------------------------------------------------ evaluation
 
+    def value_of(self, name, env):
+        """A name in value position: a named function definition f(x) := ... stands for the symbol f
+        (Mathematica lets a symbol carry definitions and still appear in expressions)."""
+        v = self.lookup(name, env)
+        if isinstance(v, UserFunction) and v.name != "lambda" and v.name == name:
+            return api.symbol(name)
+        return v
+
     def lookup(self, name, env):
         if isinstance(env, Scope):
             o = env.owner(name)
@@ -779,7 +800,7 @@ class Interpreter:
                 return value
             if kind == "real":
                 raise ScriptError(f"inexact number {value}: write it as a fraction")
-            return self.lookup(value, env)
+            return self.value_of(value, env)
         head, args = t["head"], t["args"]
         attrs = t.get("attrs", {})
         special = SPECIAL.get(head)
@@ -834,6 +855,8 @@ class Interpreter:
                             f.cache[key] = out
                         return out
             if f.body is None:
+                if f.name != "lambda" and all(isinstance(v, (Expr, int)) for v in vals):
+                    return api.function(f.name, len(vals))(*[_num(v) for v in vals])
                 raise ScriptError(f"{f.name} has no definition for these arguments")
             local = Scope(f.env if f.env is not self.env else None, zip(f.params, vals))
             out = self.eval(f.body, local)
@@ -843,6 +866,9 @@ class Interpreter:
         if callable(f):
             return f(*vals)
         if isinstance(f, Expr) and f.kind == "symbol":
+            defined = self.env.get(f.name, BUILTINS.get(f.name))
+            if isinstance(defined, UserFunction) or (callable(defined) and not isinstance(defined, Expr)):
+                return self.apply(defined, vals, f.name)
             return api.function(f.name, len(vals))(*[_num(v) for v in vals])
         raise ScriptError(f"{name} is not a function")
 
@@ -1509,7 +1535,7 @@ def _part(v, idx):
 # (Mathematica-style functions used by converted notebooks; lists are Python lists)
 
 def _call(f, *args):
-    if isinstance(f, UserFunction):
+    if _CURRENT is not None:
         return _CURRENT.apply(f, list(args))
     if callable(f):
         return f(*args)
@@ -1958,7 +1984,7 @@ def _anticomm(a, b):
 def _op(f):
     if isinstance(f, Operator):
         return f
-    if isinstance(f, UserFunction):
+    if isinstance(f, UserFunction) or (isinstance(f, Expr) and f.kind == "symbol"):
         it = _CURRENT
         return Operator(lambda v: it.apply(f, [v]), "op")
     if callable(f):
@@ -1992,7 +2018,7 @@ def _length(v):
 
 
 def _map(f, xs):
-    return [f(x) if not isinstance(f, UserFunction) else _CURRENT.apply(f, [x]) for x in xs]
+    return [_call(f, x) for x in xs]
 
 
 def _dot_many(ms):

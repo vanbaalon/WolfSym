@@ -1,0 +1,33 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+(* A small notebook written for the WolfSymb tests. *)
+Notebook[{
+Cell[CellGroupData[{
+Cell["Sample derivation", "Title"],
+Cell["Squares and a recursion \[Alpha].", "Text"],
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"f", "[", "x_", "]"}], ":=", 
+   RowBox[{
+    SuperscriptBox["x", "2"], "+", 
+    RowBox[{"3", " ", "x"}]}]}], ";", "\[IndentingNewLine]", 
+  RowBox[{"t", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"f", "[", "i", "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"i", ",", "1", ",", "3"}], "}"}]}], "]"}]}]}]], "Input"],
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"4", ",", "10", ",", "18"}], "}"}]], "Output"],
+Cell[BoxData[
+ RowBox[{"r", "=", 
+  RowBox[{
+   RowBox[{"a", "+", "b"}], "/.", 
+   RowBox[{"{", 
+    RowBox[{"a", "\[Rule]", 
+     FractionBox["1", "2"]}], "}"}]}]}]], "Input"]
+}, Open  ]]
+},
+WindowSize->{800, 600}
+]

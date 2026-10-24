@@ -119,3 +119,34 @@ check(grad = list(2 x y, x^2))
 check(cases(list(1, a, 2), cond(?n, headQ(n, "Integer"))) = list(1, 2))
 """, out=out)
     assert it.failed == [] and it.passed == 12, out.getvalue()
+
+
+def test_notebook_files_are_read_without_mathematica(tmp_path):
+    import pathlib
+    from wolfsymb.convert import convert_notebook
+    from wolfsymb.notebook import notebook_cells
+    nb = str(pathlib.Path(__file__).parents[1] / "data" / "sample.nb")
+    cells = notebook_cells(nb)
+    assert [k for k, _ in cells] == ["Title", "Text", "code", "code"]
+    assert cells[2][1] == "f[x_]:=(x)^(2)+3 x;\nt=Table[f[i],{i,1,3}]"
+    ws = convert_notebook(nb)
+    assert '"== Sample derivation"' in ws and "t := table[i : 1..3](f(i))" in ws and "r := a + b /. list(a -> 1 / 2)" in ws
+    out = io.StringIO()
+    it = run_text(ws + "check(t = list(4, 10, 18))\ncheck(r = b + 1/2)\n", out=out)
+    assert it.failed == [] and it.passed == 2, out.getvalue()
+
+
+def test_pattern_definitions_and_named_functions_as_values():
+    ws = convert_text("""Bar[u_ + v_ I] := u - v I
+f[x_] := x^2
+g = 2 f + 1
+m = Map[f, {1, 2, 3}]
+""")
+    out = io.StringIO()
+    it = run_text(ws + """check(Bar(a + b I) = a - b I)
+check(Bar(3 + 4 I) = Bar(3 + 4 I))
+check(m = list(1, 4, 9))
+check(g = 2 f + 1)
+check(f(3) = 9)
+""", out=out)
+    assert it.failed == [] and it.passed == 5, out.getvalue()
