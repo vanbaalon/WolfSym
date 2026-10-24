@@ -21,7 +21,8 @@ Constant parts that are multiples of i*pi/2 take their exact values (+-1, +-i).
 from __future__ import annotations
 
 from fractions import Fraction
-from math import lcm
+from functools import lru_cache
+from math import comb, lcm
 
 from . import _core
 from ._core import Expr
@@ -36,7 +37,12 @@ _TRIG = ("sin", "cos", "tan", "sinh", "cosh", "tanh", "exp")
 
 def _gauss(n: Expr):
     """(re, im) as Fractions of a Gaussian rational number."""
-    s = str(n).replace(" ", "")
+    return _gauss_text(str(n))
+
+
+@lru_cache(maxsize=4096)
+def _gauss_text(s: str):
+    s = s.replace(" ", "")
     if "I" not in s:
         return Fraction(s), Fraction(0)
     re_part, im_part = Fraction(0), None
@@ -193,22 +199,32 @@ def exp_to_trig(expr):
     purely imaginary exponents): c+ exp(i phi) + c- exp(-i phi) = (c+ + c-) cos(phi) + i (c+ - c-) sin(phi)."""
     e = expand(_as_expr(expr))
     groups, other = {}, number(0)
+    seen = {}  # exp factor -> (oriented phase, sign) or None when not an imaginary exponential
+
+    def analyse(f):
+        if f not in seen:
+            arg = expand(f.args[0] / I)
+            parts, const, pic = _linear(arg)
+            coeffs = list(parts.values()) + [const, pic]
+            if not parts or any(_gauss(c)[1] != 0 for c in coeffs):
+                seen[f] = None
+            else:
+                lead = sorted(parts.items(), key=lambda kv: str(kv[0]))[0][1]
+                seen[f] = (expand(-arg), -1) if _gauss(lead)[0] < 0 else (arg, 1)
+        return seen[f]
+
     for t in (e.args if e.kind == "add" else [e]):
         factors = list(t.args) if t.kind == "mul" else [t]
         phase, rest = None, number(1)
         for f in factors:
-            if f.kind == "call" and f.head.name == "exp" and phase is None:
-                arg = expand(f.args[0] / I)
-                if not (free_symbols(expand(f.args[0])) and _purely_real_coefficients(arg)):
-                    rest = rest * f
-                    continue
-                phase = arg
+            if f.kind == "call" and f.head.name == "exp" and phase is None and analyse(f) is not None:
+                phase = analyse(f)
             else:
                 rest = rest * f
         if phase is None:
             other = other + t
             continue
-        key, sign = _orient(phase)
+        key, sign = phase
         g = groups.setdefault(key, [number(0), number(0)])
         g[0 if sign > 0 else 1] = g[0 if sign > 0 else 1] + rest
     out = other
@@ -232,10 +248,145 @@ def _orient(phi: Expr):
     return phi, 1
 
 
+def _fourier_reduce(e: Expr):
+    """trig_reduce for a polynomial in sin and cos of Q-linear arguments (other factors as
+    coefficients): Fourier coefficients on frequency vectors with exact complex rationals.
+    None when the expression has another shape."""
+    atoms = {}
+    terms = []
+    for t in (e.args if e.kind == "add" else [e]):
+        coef, rest = number(1), number(1)
+        spec = []
+        for f in (list(t.args) if t.kind == "mul" else [t]):
+            base, k = (f.args[0], f.args[1]) if f.kind == "pow" else (f, number(1))
+            if base.kind == "call" and base.head.name in ("sin", "cos") and len(base.args) == 1:
+                if not (k.is_number() and _gauss(k)[1] == 0 and _gauss(k)[0].denominator == 1 and _gauss(k)[0] > 0):
+                    return None
+                parts, const, pic = _linear(base.args[0])
+                if const != 0 or pic != 0:
+                    return None
+                freq = {}
+                for m, c in parts.items():
+                    re_c, im_c = _gauss(c)
+                    if im_c:
+                        return None
+                    atoms.setdefault(m, len(atoms))
+                    freq[m] = re_c
+                spec.append((base.head.name, freq, int(_gauss(k)[0])))
+            elif f.is_number():
+                coef = coef * f
+            else:
+                if any(x.kind == "call" and x.head.name in _TRIG for x in _calls(f)):
+                    return None
+                rest = rest * f
+        terms.append((coef, rest, spec))
+    if not atoms:
+        return None
+    order = sorted(atoms, key=str)
+    idx = {m: i for i, m in enumerate(order)}
+    n = len(order)
+    # Integer frequencies: atom i scaled by scale[i] (the lcm of its denominators).
+    scale = [1] * n
+    for _, _, spec in terms:
+        for _, freq, _ in spec:
+            for m, c in freq.items():
+                scale[idx[m]] = lcm(scale[idx[m]], c.denominator)
+
+    def mul(A, B):
+        out = {}
+        for fa, (ar, ai) in A.items():
+            for fb, (br, bi) in B.items():
+                f = tuple(x + y for x, y in zip(fa, fb))
+                cr, ci = out.get(f, (Fraction(0), Fraction(0)))
+                out[f] = (cr + ar * br - ai * bi, ci + ar * bi + ai * br)
+        return {f: c for f, c in out.items() if c != (0, 0)}
+
+    total = {}  # (frequency, rest) -> complex coefficient times the numeric coefficient (as Expr later)
+    for coef, rest, spec in terms:
+        D = {(0,) * n: (Fraction(1), Fraction(0))}
+        for name, freq, k in spec:
+            v = [0] * n
+            for m, c in freq.items():
+                v[idx[m]] = int(c * scale[idx[m]])
+            # cos^k = 2^-k sum_j C(k,j) e^{i(k-2j)v}; sin^k = (2i)^-k sum_j (-1)^j C(k,j) e^{i(k-2j)v}
+            F = {}
+            unit = [(1, 0), (0, -1), (-1, 0), (0, 1)][k % 4] if name == "sin" else (1, 0)  # i^-k for sin
+            for j in range(k + 1):
+                f = tuple((k - 2 * j) * x for x in v)
+                c = Fraction(comb(k, j) * ((-1) ** j if name == "sin" else 1), 2 ** k)
+                cr, ci = F.get(f, (Fraction(0), Fraction(0)))
+                F[f] = (cr + c * unit[0], ci + c * unit[1])
+            F = {f: c for f, c in F.items() if c != (0, 0)}
+            D = mul(D, F)
+        for f, c in D.items():
+            key = (f, rest)
+            prev = total.get(key, [])
+            prev.append((coef, c))
+            total[key] = prev
+    def num(q: Fraction) -> Expr:
+        return number(q.numerator) / number(q.denominator) if q.denominator != 1 else number(q.numerator)
+
+    def combine(contribs):
+        """sum of k * c as (re, im) Fractions when every k is a real rational, else None."""
+        re, im = Fraction(0), Fraction(0)
+        for k, (cr, ci) in contribs:
+            kr, ki = _gauss(k)
+            if ki:
+                return None
+            re, im = re + kr * cr, im + kr * ci
+        return re, im
+
+    pieces = []
+    done = set()
+    for (f, rest), contribs in total.items():
+        if (f, rest) in done:
+            continue
+        g = tuple(-x for x in f)
+        done.add((f, rest))
+        done.add((g, rest))
+        other = total.get((g, rest), []) if g != f else []
+        if all(x == 0 for x in f):
+            c = combine(contribs)
+            if c is None:
+                return None
+            pieces.append((num(c[0]) + I * num(c[1])) * rest)
+            continue
+        if next(x for x in f if x != 0) < 0:  # orient: first nonzero frequency positive
+            f, g, contribs, other = g, f, other, contribs
+        cp, cm = combine(contribs), combine(other)
+        if cp is None or cm is None:
+            return None
+        # cp e^{i phi} + cm e^{-i phi} = (cp + cm) cos(phi) + i (cp - cm) sin(phi)
+        ccos = (cp[0] + cm[0], cp[1] + cm[1])
+        csin = (-(cp[1] - cm[1]), cp[0] - cm[0])
+        phi = None
+        for c, fn in ((ccos, cos), (csin, sin)):
+            if c == (0, 0):
+                continue
+            if phi is None:
+                phi = expand(sum((num(Fraction(x, scale[i])) * order[i] for i, x in enumerate(f) if x), number(0)))
+            pieces.append((num(c[0]) + I * num(c[1])) * fn(phi) * rest)
+    return sum(pieces, number(0)) if pieces else number(0)
+
+
+def _calls(e: Expr):
+    stack, out = [e], []
+    while stack:
+        x = stack.pop()
+        if x.kind == "call":
+            out.append(x)
+        if x.kind in ("add", "mul", "pow", "call"):
+            stack.extend(x.args)
+    return out
+
+
 def trig_reduce(expr):
     """Products and powers of sin and cos written as sums of sin and cos of multiple angles
     (Mathematica: TrigReduce)."""
     e = _as_expr(expr)
+    fast = _fourier_reduce(expand(e))
+    if fast is not None:
+        return fast
     memo = {}
 
     def walk(x):
