@@ -265,6 +265,21 @@ the same numbers of solutions and real solutions as msolve. WolfSymb uses 8 thre
 - Reproduce: `python -m tests.benchmarks.groebner_bench wolfsymb | singular | msolve`, then `report`;
   `python -m tests.benchmarks.groebner_bench wl` writes the Mathematica program, `load-wl` stores its results.
 
+## Polynomial expansion against FORM
+
+V1 §7 asks for polynomial expansion within 1.5× of FORM. `tests/benchmarks/form_bench.py` runs FORM 5.0.2
+(built from the release tarball; `WOLFSYMB_FORM=/path/to/form`) and WolfSymb on the same expansions, best of
+three FORM processes and best of five cold WolfSymb runs (fresh symbols each time); the numbers of terms must agree.
+
+| Task | WolfSymb, 1 thread | WolfSymb, 8 threads | FORM | Speedup (1 thread) | Terms |
+|---|---:|---:|---:|---:|---:|
+| fateman_20: f (f + 1), f = (1 + x + y + z + t)^20 | 87.7 ms | 44.1 ms | 14866 ms | 169x | 135751 |
+| power_3_60: (x + y + z)^60 | 0.5 ms | 0.4 ms | 16 ms | 33x | 1891 |
+| product_6_12: two 6-variable 12th powers | 139.2 ms | 45.6 ms | 5203 ms | 37x | 117299 |
+
+FORM expands term by term (113 million generated terms for the Fateman product) and sorts; WolfSymb multiplies
+through FLINT's dense multivariate kernels. `tform -w8` takes the same 14.8 s on the Fateman product.
+
 ## Harmonic polylogarithms: WolfSymb against HPL 2.0
 
 D. Maître's HPL 2.0 package, the version used in the QSC projects, with its MZV tables through weight 8, ran in Mathematica 15. WolfSymb used `wolfsymb.polylog`, which gives certified balls.
