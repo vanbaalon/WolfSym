@@ -308,6 +308,37 @@ def conditions(expr, budget):
     return tuple(result[key] for key in sorted(result))
 
 
+def domain_implied(before,after,budget,conditions=(),deadline=None):
+    """Prove new denominator guards from the recorded rational input domain.
+
+    Repeated polynomial GCD removes factors supported by known nonzero
+    numerators. Agreement at sample points cannot establish this implication.
+    Failure or resource exhaustion never admits a more restrictive endpoint.
+    """
+    allowed={c['digest']:decode(c['expression_cbor']) for c in conditions}
+    allowed.update((c['digest'],decode(c['expression_cbor'])) for c in globals()['conditions'](before,budget))
+    required=globals()['conditions'](after,budget)
+    numerators=None
+    for c in required:
+        if deadline:deadline()
+        if c['digest'] in allowed:continue
+        remaining=ws.fraction(ws.cancel(decode(c['expression_cbor'])))[0]
+        if remaining==0:return False
+        if numerators is None:numerators=[ws.fraction(ws.cancel(g))[0] for g in allowed.values()]
+        for known in numerators:
+            for _ in range(budget.max_nodes):
+                if deadline:deadline()
+                if not symbols(remaining):break
+                common=ws.gcd_poly(remaining,known)
+                if not symbols(common):break
+                remaining=ws.cancel(remaining/common)
+                validate(remaining,budget,deadline)
+            else:raise ResourceLimit('domain implication degree bound')
+            if not symbols(remaining):break
+        if symbols(remaining) or remaining==0:return False
+    return True
+
+
 def version():
     return ws.__version__
 

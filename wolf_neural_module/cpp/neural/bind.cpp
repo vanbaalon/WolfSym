@@ -43,16 +43,21 @@ nb::dict result_dict(NativeResult& result) {
           out["stats"]=stats; return out;
 }
 void bind(nb::module_ m) {
-    m.def("version",[] { return "0.2.6"; });
-    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2","v3"); d["action_version"]="rational-macros/2.1"; d["action_versions"]=nb::make_tuple("rational-macros/1","rational-macros/2.1","rational-macros/3"); d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4","neural"); d["native_inference"]=true; d["controller"]="arithmetic-controller/2"; d["controller_features"]="arithmetic-relations/4"; d["timing_version"]="algebra-boundary/1"; return d; });
+    m.def("version",[] { return "0.3.0"; });
+    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2","v3"); d["action_version"]="rational-macros/2.1"; d["action_versions"]=nb::make_tuple("rational-macros/1","rational-macros/2.1","rational-macros/3"); d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4","neural"); d["native_inference"]=true; d["controller"]="arithmetic-controller/2"; d["controller_features"]="arithmetic-relations/4"; d["controller_feature_versions"]=nb::make_tuple("arithmetic-relations/4","arithmetic-relations/5"); d["controller_versions"]=nb::make_tuple("arithmetic-controller/2","arithmetic-controller/3","arithmetic-controller/4"); d["timing_version"]="algebra-boundary/1"; return d; });
     m.def("controller_predict",[](size_t width,const std::vector<float>& input,const std::vector<float>& bias,const std::vector<float>& output,const std::vector<float>& output_bias,const std::vector<std::vector<float>>& rows) {
         Controller model{width,input,bias,output,output_bias};model.validate();std::vector<std::vector<float>> results;
-        for(const auto& row:rows){if(row.size()!=controller_dimension)throw std::invalid_argument("feature dimension mismatch");ControllerFeatures f;std::copy(row.begin(),row.end(),f.begin());auto y=model.predict(f);results.emplace_back(y.begin(),y.end());}return results;
+        for(const auto& row:rows){if(row.size()!=controller_dimension)throw std::invalid_argument("feature dimension mismatch");ControllerFeatures f{};std::copy(row.begin(),row.end(),f.begin());auto y=model.predict(f);results.emplace_back(y.begin(),y.end());}return results;
+    });
+    m.def("controller_predict_typed",[](size_t width,const std::vector<float>& input,const std::vector<float>& bias,const std::vector<float>& output,const std::vector<float>& output_bias,size_t dimension,const std::vector<float>& po,const std::vector<float>& pi,const std::vector<float>& pc,const std::vector<std::vector<float>>& rows) {
+        Controller model{width,input,bias,output,output_bias,dimension,po,pi,pc};std::vector<std::vector<float>> results;
+        for(const auto& row:rows){if(row.size()!=dimension)throw std::invalid_argument("feature dimension mismatch");ControllerFeatures f{};std::copy(row.begin(),row.end(),f.begin());auto y=model.predict(f);results.emplace_back(y.begin(),y.end());}return results;
     });
     m.def("ping",[](nb::object object) { (void)nb::cast<Expression>(object); return object; });
     m.def("same_node",[](const Expression& a,const Expression& b) { return a==b; });
     nb::class_<Controller>(m,"Controller")
-      .def(nb::init<size_t,std::vector<float>,std::vector<float>,std::vector<float>,std::vector<float>>());
+      .def(nb::init<size_t,std::vector<float>,std::vector<float>,std::vector<float>,std::vector<float>>())
+      .def(nb::init<size_t,std::vector<float>,std::vector<float>,std::vector<float>,std::vector<float>,size_t,std::vector<float>,std::vector<float>,std::vector<float>>());
     nb::class_<Limits>(m,"Limits").def(nb::init<>())
       .def_rw("seconds",&Limits::seconds).def_rw("growth_factor",&Limits::growth_factor)
       .def_rw("max_states",&Limits::max_states).def_rw("max_actions",&Limits::max_actions)
@@ -64,7 +69,7 @@ void bind(nb::module_ m) {
       .def("set_incumbent_callback",[](Session& session,nb::object callback) {
           if(callback.is_none()){session.set_incumbent_sink({});return;}
           session.set_incumbent_sink([callback](const NativeResult& value){nb::gil_scoped_acquire acquire;auto copy=value;callback(result_dict(copy));});
-      })
+      },nb::arg("callback").none())
       .def("install_controller",[](Session& session,size_t width,const std::vector<float>& input,const std::vector<float>& bias,const std::vector<float>& output,const std::vector<float>& output_bias) {
           auto model=std::make_shared<Controller>();model->width=width;model->input=input;model->bias=bias;model->output=output;model->output_bias=output_bias;session.install_controller(model);
       },nb::arg("width"),nb::arg("input"),nb::arg("bias"),nb::arg("output")=std::vector<float>{},nb::arg("output_bias")=std::vector<float>{})
@@ -82,7 +87,7 @@ void bind(nb::module_ m) {
       .def("clear_controller",&Session::clear_controller)
       .def("controller_panel",[](Session& session,const Expression& e,const Limits& b) {
           auto [actions,complete]=session.enumerate(e,b);auto rows=controller_features(e,actions,b);
-          nb::list result;for(size_t i=0;i<actions.size();++i){auto d=action_dict(actions[i]);d["features"]=std::vector<float>(rows[i].begin(),rows[i].end());d["action_id"]=controller_action_id(actions[i],e,b);result.append(d);}
+          nb::list result;for(size_t i=0;i<actions.size();++i){auto d=action_dict(actions[i]);d["features"]=std::vector<float>(rows[i].begin(),rows[i].begin()+(b.catalogue=="v3"?413:412));d["action_id"]=controller_action_id(actions[i],e,b);result.append(d);}
           return nb::make_tuple(result,complete);
       })
       .def("clear",&Session::clear,nb::call_guard<nb::gil_scoped_release>())

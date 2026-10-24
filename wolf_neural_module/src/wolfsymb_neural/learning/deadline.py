@@ -52,9 +52,8 @@ def _worker(connection,checkpoint):
             except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded):pass
             except VerificationError as e:
                 quarantined[0]=True;connection.send_bytes(json.dumps({'error':str(e)}).encode());raise
-        session.set_incumbent_callback(incumbent)
         try:
-            result=search(expr,goal=Goal(),budget=replace(budget,seconds=max(0.,deadline_at-time.monotonic())),strategy='neural' if policy else 'b2',session=session)
+            result=search(expr,goal=Goal(),budget=replace(budget,seconds=max(0.,deadline_at-time.monotonic())),strategy='neural' if policy else 'b2',session=session,incumbent_callback=incumbent)
             if quarantined[0]:continue
             document=replace(result,budget=budget).to_dict();document['model_digest']=policy.manifest['id'] if policy else None
             document['fallback_reason']=next((f['reason'] for f in document['stats']['failures'] if f.get('stage')=='controller_fallback'),None) if policy else 'no_model_requested'

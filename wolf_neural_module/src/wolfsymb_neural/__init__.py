@@ -27,7 +27,7 @@ def simplify(expr, *, goal=None, budget=None, strategy="b2", model=None, backend
         if not controller and isinstance(model,(str,Path)):
             try:
                 manifest=load_json(Path(model)/'checkpoint.json')
-                controller=isinstance(manifest,dict) and manifest.get('schema')=='arithmetic-controller/2'
+                controller=isinstance(manifest,dict) and manifest.get('schema') in ('arithmetic-controller/2','arithmetic-controller/3','arithmetic-controller/4')
             except (OSError,ValueError): pass
         if controller:
             from .learning.controller import search

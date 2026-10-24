@@ -57,7 +57,7 @@ def test_conditional_head_changes_operation_order_by_expression_and_roundtrips(t
     loaded,_=M.load(tmp_path)
     np.testing.assert_array_equal(M.forward(loaded,x),M.forward(p,x))
     assert sum(v.size for v in p.values())<50000
-    with pytest.raises(ValueError,match='compatible inference'):M.ControllerPolicy(tmp_path)
+    assert M.ControllerPolicy(tmp_path).manifest['schema']==M.CONDITIONAL_VERSION
     mx=pytest.importorskip('mlx.core')
     if os.environ.get('MLX_ENABLE_TF32')=='0':
         np.testing.assert_allclose(M.forward({k:mx.array(v) for k,v in p.items()},mx.array(x),xp=mx),M.forward(p,x),atol=1e-5,rtol=1e-4)

@@ -203,6 +203,28 @@ struct KernelBridge {
         for (const auto& term:terms) inner.push_back(div(term,divisor));
         return mul(divisor,add(e.ctx(),inner));
     }
+    static ExpressionSet domain_guards(const Expression& e) {
+        ExpressionSet seen,guards;std::vector<Expression> pending{e};
+        while(!pending.empty()){check_deadline();auto node=pending.back();pending.pop_back();if(!seen.insert(node).second)continue;
+            auto children=args(node);if(node.kind()==Kind::Pow && power(node)<0 && children[0].kind()!=Kind::Number)guards.insert(children[0]);
+            pending.insert(pending.end(),children.begin(),children.end());}
+        return guards;
+    }
+    static bool domain_implied(const Expression& before,const Expression& after,const Expression& initial=Expression()) {
+        auto allowed=domain_guards(before);if(initial){auto extra=domain_guards(initial);allowed.insert(extra.begin(),extra.end());}
+        std::vector<Expression> numerators;bool prepared=false;
+        for(const auto& guard:domain_guards(after)){
+            if(allowed.count(guard))continue;
+            AlgebraTimer timing;
+            auto remaining=fraction(cancel(guard)).first;if(is_zero(remaining))return false;
+            if(!prepared){for(const auto& known:allowed)numerators.push_back(fraction(cancel(known)).first);prepared=true;}
+            for(const auto& known:numerators){
+                while(!is_number(remaining)){check_deadline();auto common=gcd_poly(remaining,known);if(is_number(common))break;remaining=cancel(div(remaining,common));}
+                if(is_number(remaining))break;
+            }
+            if(!is_number(remaining) || is_zero(remaining))return false;
+        }return true;
+    }
     static bool form_satisfied(const Expression& e, const std::string& form) {
         if (form.empty()) return true;
         if (form!="common_denominator_factored") throw std::invalid_argument("unsupported goal form");

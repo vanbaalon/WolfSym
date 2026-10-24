@@ -13,7 +13,12 @@ from ..contracts import Budget, Goal, OPERATIONS_V2, ACTION_V3
 from ..errors import ResourceLimit
 
 VERSION = 'arithmetic-relations/4'
-NODE_DIM, DIM, MAX_BITS = 96, 412, 128
+VERSION_V3 = 'arithmetic-relations/5'
+NODE_DIM, DIM, DIM_V3, MAX_BITS = 96, 412, 413, 128
+
+def contract(catalogue):
+    if catalogue not in ('v2','v3'):raise ValueError('controller catalogue must be v2 or v3')
+    return (VERSION_V3,DIM_V3) if catalogue=='v3' else (VERSION,DIM)
 PRIMES = (7, 11, 13, 17)
 
 
@@ -110,9 +115,10 @@ class Prepared:
 
     def actions(self,actions,*,goal=None,budget=None,conditions=()):
         actions = tuple(actions)
-        if (budget is not None and budget.catalogue == 'v3') or any(a.version == ACTION_V3 for a in actions):
-            raise ValueError('arithmetic feature/checkpoint contract does not support catalogue v3')
-        goal,budget=goal or Goal(),budget or Budget(); result=[]
+        goal,budget=goal or Goal(),budget or Budget(catalogue='v3' if any(a.version==ACTION_V3 for a in actions) else 'v2')
+        _,dimension=contract(budget.catalogue)
+        if any((a.version==ACTION_V3)!=(budget.catalogue=='v3') for a in actions):raise ValueError('action/feature catalogue mismatch')
+        result=[]
         for action in actions:
             if action.source!=self.source or action.target not in self.by_digest:raise ValueError('stale arithmetic candidate')
             target=self.by_digest[action.target]; a=action.arguments
@@ -125,8 +131,8 @@ class Prepared:
                 subset=[t for t in target.args if variable in self.local[t].symbols]
                 complement=[t for t in target.args if variable not in self.local[t].symbols]
             pooled=lambda terms:np.mean([self.local[t].vector for t in terms],axis=0) if terms else np.zeros(NODE_DIM,np.float32)
-            f=np.zeros(DIM,np.float32); f[:96]=self.local[self.expr].vector;f[96:192]=self.local[target].vector
-            f[192:288]=pooled(subset);f[288:384]=pooled(complement);f[384+OPERATIONS_V2.index(action.operation)]=1
+            f=np.zeros(dimension,np.float32); f[:96]=self.local[self.expr].vector;f[96:192]=self.local[target].vector
+            f[192:288]=pooled(subset);f[288:384]=pooled(complement);f[412 if action.operation=='horner' and budget.catalogue=='v3' else 384+OPERATIONS_V2.index(action.operation)]=1
             inner=('','factor','cancel','together','expand','factor_content');f[394+inner.index(a.inner_op)]=1
             f[400+('','factor','together').index(a.coeff_op)]=1
             selected=set().union(*(self.local[t].symbols for t in subset));other=set().union(*(self.local[t].symbols for t in complement))
@@ -135,10 +141,10 @@ class Prepared:
                 value=self.local[target].variable_log_counts[variable]
                 f[405]=max(value,0)+math.log1p(math.exp(-abs(value)))
             # Resource conditioning belongs to the scheduler, not the benefit head.
-            f[406:]=[goal.required_form is not None,*[goal.measure==m for m in ('leaf_count','dag_size','term_count','depth')],1]
+            f[406:412]=[goal.required_form is not None,*[goal.measure==m for m in ('leaf_count','dag_size','term_count','depth')],1]
             if a.variable and a.variable not in {kernel.digest(v) for v in self.local[target].symbols}:raise ValueError('absent action variable')
             result.append(f)
-        return np.asarray(result,np.float32).reshape(-1,DIM)
+        return np.asarray(result,np.float32).reshape(-1,dimension)
 
     def sparse(self):
         index={n:i for i,n in enumerate(self.nodes)}; variables={s:i for i,s in enumerate(self.variables)}

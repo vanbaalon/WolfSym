@@ -8,22 +8,24 @@ import json
 from pathlib import Path
 import time
 import numpy as np
-from ..contracts import Budget,Goal,ACTION_V2
+from ..contracts import Budget,Goal,ACTION_V2,ACTION_V3
 from ..serialization import digest_json,load_json
 from .. import kernel
-from .arithmetic import DIM,NODE_DIM,VERSION as FEATURES
+from .arithmetic import DIM,NODE_DIM,VERSION as FEATURES,contract
 from .checkpoint import atomic,write_tensors,read_tensors,sha
 
 VERSION='arithmetic-controller/2'
 CONDITIONAL_VERSION='arithmetic-controller/3'
+V3_VERSION='arithmetic-controller/4'
 QUANTIZATION=.001
 
 
-def initialize(seed=0,width=32,conditional=False):
+def initialize(seed=0,width=32,conditional=False,catalogue='v2'):
+    _,dimension=contract(catalogue)
     if type(width) is not int or width not in (0,32,64):raise ValueError('controller width must be 0, 32 or 64')
     if type(conditional) is not bool:raise ValueError('conditional must be boolean')
     rng=np.random.default_rng(seed);h=width or 3
-    p={'input.w':rng.normal(0,.025,(DIM,h)).astype(np.float32),'input.b':np.zeros(h,np.float32),
+    p={'input.w':rng.normal(0,.025,(dimension,h)).astype(np.float32),'input.b':np.zeros(h,np.float32),
        'semantic.w':rng.normal(0,.025,(h,16)).astype(np.float32)}
     if width:p.update({'output.w':rng.normal(0,.025,(width,3)).astype(np.float32),'output.b':np.array([0,-10,0],np.float32)})
     else:p['input.b'][1]=-10
@@ -31,7 +33,7 @@ def initialize(seed=0,width=32,conditional=False):
         # Explicit state/target × typed-action interactions. A concatenated
         # linear scorer otherwise has expression-independent operation ordering
         # whenever source and target are shared by its candidates.
-        for name,size in (('op',10),('inner',6),('coeff',3)):
+        for name,size in (('op',11 if catalogue=='v3' else 10),('inner',6),('coeff',3)):
             p['policy.'+name]=np.zeros((393,size),np.float32)
     return p
 
@@ -41,9 +43,10 @@ def forward(p,x,*,xp=np):
     if xp is np and not np.isfinite(hidden).all():raise ValueError('non-finite controller hidden scores')
     out=xp.tanh(hidden)@p['output.w']+p['output.b'] if 'output.w' in p else hidden
     if 'policy.op' in p:
-        context=xp.concatenate((x[...,:384],x[...,403:]),axis=-1)
-        score=sum(xp.sum((context@p['policy.'+name])*x[...,start:end],axis=-1)
-            for name,start,end in (('op',384,394),('inner',394,400),('coeff',400,403)))
+        context=xp.concatenate((x[...,:384],x[...,403:412]),axis=-1)
+        op=x[...,384:394] if x.shape[-1]==DIM else xp.concatenate((x[...,384:394],x[...,412:413]),axis=-1)
+        score=sum(xp.sum((context@p['policy.'+name])*typed,axis=-1)
+            for name,typed in (('op',op),('inner',x[...,394:400]),('coeff',x[...,400:403])))
         out=xp.concatenate((out[...,:1]+score[...,None],out[...,1:]),axis=-1)
     return out
 
@@ -101,13 +104,15 @@ def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,pr
 def save(directory,p,*,width=32,training=None,optimizer=None):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
     conditional='policy.op' in p
-    expected={k:v.shape for k,v in initialize(width=width,conditional=conditional).items()}
+    catalogue='v3' if p['input.w'].shape[0]==413 else 'v2'
+    features,dimension=contract(catalogue)
+    expected={k:v.shape for k,v in initialize(width=width,conditional=conditional,catalogue=catalogue).items()}
     if set(expected)!=set(p) or any(p[k].shape!=v for k,v in expected.items()):raise ValueError('controller parameter shapes differ')
     def tensors(name,values):
         pending=directory/(name+'.pending');write_tensors(pending,values);checksum=sha(pending)
         destination=directory/(checksum+'.safetensors');pending.replace(destination);return {'file':destination.name,'sha256':checksum}
-    manifest={'schema':CONDITIONAL_VERSION if conditional else VERSION,'features':FEATURES,'width':width,'dimension':DIM,'action_version':ACTION_V2,
-              'trained_catalogue':'v2','goal':'leaf_count','quantization':QUANTIZATION,
+    manifest={'schema':V3_VERSION if catalogue=='v3' else CONDITIONAL_VERSION if conditional else VERSION,'conditional':conditional,'features':features,'width':width,'dimension':dimension,'action_version':ACTION_V3 if catalogue=='v3' else ACTION_V2,
+              'trained_catalogue':catalogue,'goal':'leaf_count','quantization':QUANTIZATION,
               'weights':tensors('weights',p),'training':training or {},'usage':'engineering_only','production_promoted':False}
     if optimizer is not None:manifest['optimizer']=tensors('optimizer',optimizer)
     manifest['id']=digest_json(manifest);atomic(directory/'checkpoint.json',(json.dumps(manifest,indent=2)+'\n').encode());return manifest
@@ -115,13 +120,14 @@ def save(directory,p,*,width=32,training=None,optimizer=None):
 
 def load(directory):
     directory=Path(directory);m=load_json(directory/'checkpoint.json');body=dict(m);ident=body.pop('id')
-    if (digest_json(body)!=ident or m['schema'] not in (VERSION,CONDITIONAL_VERSION) or m['features']!=FEATURES or m['dimension']!=DIM
-        or m['action_version']!=ACTION_V2 or m['quantization']!=QUANTIZATION or m['trained_catalogue']!='v2' or m['goal']!='leaf_count'):
+    catalogue=m.get('trained_catalogue');features,dimension=contract(catalogue)
+    if (digest_json(body)!=ident or m['schema'] not in ((V3_VERSION,) if catalogue=='v3' else (VERSION,CONDITIONAL_VERSION)) or m['features']!=features or m['dimension']!=dimension
+        or m['action_version']!=(ACTION_V3 if catalogue=='v3' else ACTION_V2) or m['quantization']!=QUANTIZATION or m['goal']!='leaf_count'):
         raise ValueError('incompatible controller checkpoint')
     artifact=m['weights'];path=directory/artifact['file']
     if artifact['file']!=artifact['sha256']+'.safetensors' or path.is_symlink() or not path.resolve().is_relative_to(directory.resolve()) or sha(path)!=artifact['sha256']:
         raise ValueError('controller checksum/path mismatch')
-    p=read_tensors(path,{k:v.shape for k,v in initialize(width=m['width'],conditional=m['schema']==CONDITIONAL_VERSION).items()});return p,m
+    p=read_tensors(path,{k:v.shape for k,v in initialize(width=m['width'],conditional=m.get('conditional',m['schema']==CONDITIONAL_VERSION),catalogue=catalogue).items()});return p,m
 
 
 class ControllerPolicy:
@@ -131,17 +137,18 @@ class ControllerPolicy:
         self.parameters,self.manifest=load(directory)
         if self.manifest.get('training',{}).get('configuration',{}).get('diagnostic'):
             raise ValueError('diagnostic fitting checkpoint cannot guide search')
-        if self.manifest['schema']!=VERSION:
-            raise ValueError('conditional policy checkpoint requires a compatible inference adapter')
         for v in self.parameters.values():v.flags.writeable=False
 
     def install(self,session):
-        if kernel.ws._core.neural.capabilities().get('controller_features')!=FEATURES:raise ValueError('native controller feature version differs')
+        caps=kernel.ws._core.neural.capabilities()
+        if self.manifest['features'] not in caps.get('controller_feature_versions',(caps.get('controller_features'),)):raise ValueError('native controller feature version differs')
         p=self.parameters
         session.controller_schedule(self.amortized)
         if self._native is None:
             self._native=kernel.ws._core.neural.Controller(self.manifest['width'],p['input.w'].ravel().tolist(),p['input.b'].tolist(),
-                p['output.w'].ravel().tolist() if 'output.w' in p else [],p['output.b'].tolist() if 'output.b' in p else [])
+                p['output.w'].ravel().tolist() if 'output.w' in p else [],p['output.b'].tolist() if 'output.b' in p else [],
+                self.manifest['dimension'],*[p.get('policy.'+name,np.array([],np.float32)).ravel().tolist() for name in ('op','inner','coeff')])
+        if self.manifest['trained_catalogue']=='v3':session.search_profile('audit-lazy')
         session.use_controller(self._native)
 
 
@@ -156,7 +163,7 @@ def search(expr,*,model,goal=None,budget=None,_started=None,backend="auto"):
     session=kernel.ws._core.neural.Session();policy=None;reason=None
     try:
         policy=model if isinstance(model,ControllerPolicy) else ControllerPolicy(model)
-        if budget.catalogue!='v2' or goal!=Goal():raise ValueError('controller trained for v2 LeafCount only')
+        if budget.catalogue!=policy.manifest['trained_catalogue'] or goal!=Goal():raise ValueError('controller goal/catalogue differs')
         policy.install(session)
     except (ValueError,OSError,KeyError,TypeError,OverflowError) as e:reason=f'incompatible_controller: {type(e).__name__}: {e}'
     loading=time.monotonic()-started
@@ -178,7 +185,7 @@ def search_python(expr,*,model,goal=None,budget=None,_started=None):
     policy=None;reason=None;encoder=Encoder();network=[0.]
     try:
         policy=model if isinstance(model,ControllerPolicy) else ControllerPolicy(model)
-        if budget.catalogue!='v2' or goal!=Goal():raise ValueError('controller goal/catalogue differs')
+        if budget.catalogue!=policy.manifest['trained_catalogue'] or goal!=Goal():raise ValueError('controller goal/catalogue differs')
     except (ValueError,OSError,KeyError,TypeError) as e:reason=str(e)
     loading=time.monotonic()-started
     def rank(current,actions,conditions,deadline):

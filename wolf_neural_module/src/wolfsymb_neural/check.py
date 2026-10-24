@@ -95,11 +95,27 @@ class _FractionProgram:
         return values[-1]
 
 
-def verify(before, after, *, budget=None, samples=8, deadline=None):
+class EndpointVerifier:
+    """Per-search owning source traversal and independent sample cache.
+
+    No exact verdict is cached. A partial evaluation never becomes an accepted
+    point; resource limits and the caller's original deadline remain in force.
+    """
+    def __init__(self, source, budget):
+        self.source,self.budget=source,budget
+        self.nodes=None;self.program=None;self.points={}
+
+    def check(self, after, *, deadline=None):
+        return verify(self.source,after,budget=self.budget,deadline=deadline,_prepared=self)
+
+
+def verify(before, after, *, budget=None, samples=8, deadline=None, _prepared=None):
     budget = budget or Budget()
     if type(samples) is not int or samples < 1:
         raise ValueError("samples must be a positive integer")
-    left_nodes = kernel.validate(before, budget, deadline)
+    if _prepared is not None and (_prepared.source!=before or _prepared.budget!=budget):raise ValueError('verification source/budget differs')
+    left_nodes = _prepared.nodes if _prepared is not None and _prepared.nodes is not None else kernel.validate(before, budget, deadline)
+    if _prepared is not None:_prepared.nodes=left_nodes
     right_nodes = kernel.validate(after, budget, deadline)
     if before.context != after.context:
         return Check(False, "not_run", "none", "not_run", 0, "context_mismatch")
@@ -117,7 +133,8 @@ def verify(before, after, *, budget=None, samples=8, deadline=None):
     variables = sorted(set(kernel.symbols(before)) | set(kernel.symbols(after)),
                        key=lambda s: (s.name, s.assumptions))
     rng = random.Random(int(kernel.digest(before)[:16], 16))
-    left_program = _FractionProgram(left_nodes, deadline)
+    left_program = _prepared.program if _prepared is not None and _prepared.program is not None else _FractionProgram(left_nodes, deadline)
+    if _prepared is not None:_prepared.program=left_program
     right_program = _FractionProgram(right_nodes, deadline)
     checked = 0
     for attempt in range(samples * 16):
@@ -126,7 +143,11 @@ def verify(before, after, *, budget=None, samples=8, deadline=None):
         span = 7 + attempt
         point = {symbol: Fraction(rng.randint(-span, span), rng.randint(1, 7)) for symbol in variables}
         try:
-            left = left_program.evaluate(point, budget, deadline)
+            key=(tuple(variables),attempt)
+            if _prepared is not None and key in _prepared.points:left=_prepared.points[key]
+            else:
+                left = left_program.evaluate(point, budget, deadline)
+                if _prepared is not None:_prepared.points[key]=left
             right = right_program.evaluate(point, budget, deadline)
         except ZeroDivisionError:
             continue  # A pole gives no evidence; require enough defined points.
@@ -176,12 +197,14 @@ def replay(document):
         if not isinstance(trace, list) or len(trace) > min(budget.max_depth, 256):
             raise InvalidTrace("invalid or excessive trace length")
         current = initial
+        path_conditions={c['digest']:c for c in kernel.conditions(initial,budget)}
         for raw in trace:
             if not isinstance(raw, dict) or set(raw) != {"action", "after"}:
                 raise InvalidTrace("invalid step fields")
             step = Step(Action.from_dict(raw["action"]), raw["after"])
             current = execute(current, step.action, budget=budget, conditions=kernel.conditions(initial, budget))
             kernel.validate(current, budget)
+            path_conditions.update((c['digest'],c) for c in kernel.conditions(current,budget))
             if kernel.digest(current) != step.after:
                 raise InvalidTrace("step endpoint mismatch")
             check = verify(initial, current, budget=budget)
@@ -194,7 +217,7 @@ def replay(document):
             raise InvalidTrace("output text mismatch")
         if measure(initial, goal, budget) != document["complexity_before"] or measure(current, goal, budget) != document["complexity_after"]:
             raise InvalidTrace("complexity mismatch")
-        if list(domain_conditions(initial, current, budget)) != document["conditions"]:
+        if document["conditions"] not in (list(domain_conditions(initial,current,budget)),[path_conditions[k] for k in sorted(path_conditions)]):
             raise InvalidTrace("domain conditions mismatch")
         final_check = verify(initial, current, budget=budget)
         if not final_check.accepted or asdict(final_check) != document["check"]:

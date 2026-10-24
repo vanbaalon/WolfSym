@@ -1,0 +1,105 @@
+{
+  "schema": "neural-round3/1",
+  "state": "implementation_and_pilot_checkpoint",
+  "production_promoted": false,
+  "neural_advantage_established": false,
+  "frozen_tests_opened": false,
+  "data": {
+    "id": "704db2fd2aa17bd1bf63669391a8c03ee4e1e9fce9fd1aadb5f9ec9de5c3bd90",
+    "garden": {
+      "families": 344,
+      "nodes": 4605,
+      "edges": 39891,
+      "queries": 0,
+      "labels": 0,
+      "attempts": 262983,
+      "splits": {
+        "train": 296,
+        "validation": 48
+      },
+      "quarantined": 0,
+      "unchecked_edges": 0
+    },
+    "manifest": {
+      "path": "local/round3-controller-data-v1/dataset.json",
+      "sha256": "7413814b33cacdb3c4f7d525f5f34deda27eac9db1e7655b8760c0483e744394"
+    },
+    "reservations": {
+      "path": "local/round3-controller-data-v1/reservations.json",
+      "sha256": "e5f01f1b9a5ade629235960db28cacabbd9a7cc979096112e72070738217f998"
+    },
+    "held_construction_groups": 2
+  },
+  "training": [
+    {
+      "seed": 0,
+      "executed_steps": 152,
+      "numpy_mlx_parity": true,
+      "best_validation_regret": 0.010221236094366759,
+      "report": {
+        "path": "local/round3-controller-models-v1/seed-0/report.json",
+        "sha256": "e48299efa21159863b28af34d21d4fbc2f4b27591e661312e21a5948851c836c"
+      },
+      "checkpoint": {
+        "path": "local/round3-controller-models-v1/seed-0/best/checkpoint.json",
+        "sha256": "4199a94cabc7fca986f85bb4f448c2c48afbad18fdc723455d33d78bf8c3e875"
+      }
+    },
+    {
+      "seed": 1,
+      "executed_steps": 190,
+      "numpy_mlx_parity": true,
+      "best_validation_regret": 0.012739301930802563,
+      "report": {
+        "path": "local/round3-controller-models-v1/seed-1/report.json",
+        "sha256": "d76170d8d6aefa71cb87ea8d95cddab014a27430ee81d4f9d0acf86d68f883ed"
+      },
+      "checkpoint": {
+        "path": "local/round3-controller-models-v1/seed-1/best/checkpoint.json",
+        "sha256": "6d0868708ac55522726dfc954941456455999b7be8520ff07828c3b4b535f833"
+      }
+    },
+    {
+      "seed": 2,
+      "executed_steps": 114,
+      "numpy_mlx_parity": true,
+      "best_validation_regret": 0.03826957166893408,
+      "report": {
+        "path": "local/round3-controller-models-v1/seed-2/report.json",
+        "sha256": "fb4865cc7feec8c19a168b2e61cff2f1190c91c12c74e9c14f63b27582a6043a"
+      },
+      "checkpoint": {
+        "path": "local/round3-controller-models-v1/seed-2/best/checkpoint.json",
+        "sha256": "022c61c8dbc3a019f1fc37a96a99b3341845908a5a8d9c39f8b3bb4cebc7a575"
+      }
+    }
+  ],
+  "initial_comparison": {
+    "wins": 56,
+    "ties": 220,
+    "losses": 12,
+    "component_interval": [
+      -0.0007639234555610863,
+      0.005575273451610036
+    ],
+    "components": 2,
+    "numpy_native_parity": [
+      true,
+      true,
+      true
+    ],
+    "catalogue": "v3",
+    "profile": "audit-lazy",
+    "consultation": "every-panel"
+  },
+  "comparison_artifact": {
+    "path": "local/round3-controller-models-v1/comparison.json",
+    "sha256": "f8d6a4da209ae4ab98fe607fa52508ba9c70d147505b13f314d84207f1b7be81"
+  },
+  "limitations": [
+    "two held construction mechanisms are insufficient for broad generalization evidence",
+    "initial comparison predates denominator-implication enforcement; final rerun pending",
+    "bounded graph labels are best known, not proven optimal",
+    "parent search adapter and final ON/OFF/sanitizer gates pending"
+  ]
+}

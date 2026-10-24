@@ -55,10 +55,10 @@ class StateCache:
             if target != value:
                 verdict=kernel.equivalent(target,value)['value']
                 if verdict is None:
-                    from ..errors import ResourceLimit
+                    from ..errors import UnsupportedFragment, ResourceLimit
                     raise ResourceLimit('undecided_exact_equality')
                 if verdict is not True:
-                    from ..errors import VerificationError
+                    from ..errors import UnsupportedFragment, VerificationError
                     raise VerificationError('local transformation failed exact equality')
             if len(self.operations) >= self.max_entries:
                 self.operations.clear()
@@ -174,4 +174,7 @@ def execute(expr, action, *, budget=None, deadline=None, memo=None, conditions=(
         raise InvalidTrace('action target is absent from source')
     if target.kind not in {'add', 'mul', 'pow'}:
         raise InvalidTrace('target is not an actionable node')
-    return kernel.replace(expr, target, memo.transform(target, action, deadline))
+    result=kernel.replace(expr,target,memo.transform(target,action,deadline))
+    if action.version==ACTION_V3 and not kernel.domain_implied(expr,result,budget,conditions,deadline):
+        raise UnsupportedFragment('operation introduces an unproved denominator condition')
+    return result

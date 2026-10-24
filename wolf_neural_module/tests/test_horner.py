@@ -128,10 +128,10 @@ def test_native_resource_retries_and_v2_controller_rejection(tmp_path):
     assert any(v['target']==mixed and v['operation']=='horner' for v in a)
     controller.save(tmp_path,controller.initialize(width=0),width=0)
     result=simplify(expr,strategy='neural',budget=replace(loose,seconds=0),model=tmp_path,backend='native')
-    assert result.fallback_reason and 'v2' in result.fallback_reason
+    assert result.fallback_reason and 'catalogue' in result.fallback_reason
     assert result.stats.network_seconds==0 and result.value==expr
-    with pytest.raises(ValueError,match='catalogue v3'):
-        session.controller_panel(expr,native_limits(loose))
+    rows,_=session.controller_panel(expr,native_limits(loose))
+    assert all(len(r['features'])==413 for r in rows)
 
 
 def test_old_feature_contracts_refuse_v3_actions():
@@ -140,8 +140,8 @@ def test_old_feature_contracts_refuse_v3_actions():
     actions,_=enumerate_actions(expr,budget=budget)
     with pytest.raises(ValueError,match='catalogue v3'):
         features.encode(expr,actions,budget=budget)
-    with pytest.raises(ValueError,match='catalogue v3'):
-        arithmetic.Encoder().prepare(expr,budget=budget).actions(actions,budget=budget)
+    encoded=arithmetic.Encoder().prepare(expr,budget=budget).actions(actions,budget=budget)
+    assert encoded.shape==(len(actions),413)
 
 
 def test_neural_auto_falls_back_to_python_when_native_lacks_v3(tmp_path,monkeypatch):

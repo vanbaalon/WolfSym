@@ -3,7 +3,7 @@
 import time
 
 from .. import kernel
-from ..check import domain_conditions, verify
+from ..check import domain_conditions, verify, EndpointVerifier
 from ..contracts import Action, ActionArguments, ACTION_V2, ACTION_V3, Budget, Check, Goal, SimplifyResult, Statistics, Step
 from ..errors import NeuralModuleError,ResourceLimit,VerificationError
 from ..measures import measure
@@ -39,7 +39,7 @@ def from_raw_action(raw, budget, conditions=()):
                   args, domain_digest(raw["source"], conditions, budget))
 
 
-def search(expr, *, goal=None, budget=None, strategy="b2", session=None):
+def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbent_callback=None):
     goal, budget = goal or Goal(), budget or Budget()
     if not available():
         raise NeuralModuleError("native runtime unavailable or incompatible: rebuild WolfSymb with WOLFSYMB_WITH_NEURAL=ON")
@@ -61,7 +61,32 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None):
     # construction. Reserve 25%; a slow non-interruptible kernel call is still
     # reported as an overrun, and never starts a fresh allowance.
     limits.seconds = max(0., .75*budget.seconds-(time.monotonic()-started))
-    raw = session.search(expr, limits, goal.measure, strategy, goal.required_form or "")
+    verifier=EndpointVerifier(expr,budget)
+    checked_incumbent=None;progressive_seconds=0.
+    def admit_incumbent(candidate):
+        nonlocal checked_incumbent,progressive_seconds
+        # A bounded portion of the same allowance, including callback work.
+        # The final reserve still checks a later candidate when possible.
+        remaining=.2*budget.seconds-progressive_seconds
+        if goal.required_form or remaining<=0 or time.monotonic()>=started+limits.seconds:return
+        tick=time.monotonic();end=min(verification_end,tick+remaining)
+        def incremental_deadline():
+            if time.monotonic()>=end:raise ResourceLimit('wall_time')
+        try:
+            incremental_deadline()
+            with kernel.ws.time_limit(max(1e-9,end-time.monotonic())):
+                evidence=verifier.check(candidate['value'],deadline=incremental_deadline)
+                if not evidence.accepted:raise VerificationError('native incumbent independent check disagrees')
+                if measure(candidate['value'],goal,budget,deadline=incremental_deadline)!=candidate['cost_after']:raise VerificationError('native incumbent cost disagrees')
+                incremental_deadline()
+            checked_incumbent=(candidate,evidence)
+            if incumbent_callback is not None:incumbent_callback(candidate)
+        except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded):pass
+        finally:progressive_seconds+=time.monotonic()-tick
+    if hasattr(session,'set_incumbent_callback'):session.set_incumbent_callback(admit_incumbent)
+    try:raw = session.search(expr, limits, goal.measure, strategy, goal.required_form or "")
+    finally:
+        if hasattr(session,'set_incumbent_callback'):session.set_incumbent_callback(None)
     check_started = time.monotonic()
     failure = None
     identity = Check(True, 'true', 'exact', 'identity', 0)
@@ -69,15 +94,17 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None):
         if time.monotonic() >= verification_end:
             raise ResourceLimit('wall_time')
     try:
-        if raw['value'] == expr and raw['best_checked'] == expr:
+        if checked_incumbent and raw['value']==raw['best_checked']==checked_incumbent[0]['value']:
+            check=checked_incumbent[1]
+        elif raw['value'] == expr and raw['best_checked'] == expr:
             check = identity
         else:
             deadline()
             with kernel.ws.time_limit(max(1e-9, verification_end-time.monotonic())):
-                check = verify(expr, raw['value'], budget=budget, deadline=deadline)
+                check = verifier.check(raw['value'], deadline=deadline)
                 if not check.accepted:
                     raise VerificationError(f'native endpoint failed independent checking: {check.reason}')
-                if raw['best_checked'] not in (expr, raw['value']) and not verify(expr,raw['best_checked'],budget=budget,deadline=deadline).accepted:
+                if raw['best_checked'] not in (expr, raw['value']) and not verifier.check(raw['best_checked'],deadline=deadline).accepted:
                     raise VerificationError('native best checked endpoint failed independent checking')
                 if raw['cost_after'] != measure(raw['value'], goal, budget, deadline=deadline):
                     raise VerificationError('native complexity disagrees with Python reference')
@@ -88,21 +115,25 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None):
         # An inconclusive or late endpoint is not admitted. The original input
         # is a checked identity fallback; it does not require another search.
         failure = {'stage':'endpoint_verification','reason':type(error).__name__, 'detail':str(error)}
-        raw['value'] = raw['best_checked'] = expr
-        raw['cost_after'] = raw['cost_before']
-        raw['trace'] = []
-        initial_form = raw.get('initial_goal_satisfied')
-        raw['goal_satisfied'] = kernel.form_satisfied(expr,goal) if initial_form is None else initial_form
-        raw['stop_reason'] = 'verification_budget_exhausted' if isinstance(error,kernel.ws.errors.TimeBudgetExceeded) or str(error)=='wall_time' else 'verification_resource_limit'
+        if checked_incumbent:
+            saved,check=checked_incumbent
+            for key in ('value','best_checked','cost_after','trace','goal_satisfied','improvements'):raw[key]=saved[key]
+            raw['stop_reason']='verified_incumbent_after_verification_limit'
+        else:
+            raw['value'] = raw['best_checked'] = expr
+            raw['cost_after'] = raw['cost_before'];raw['trace'] = []
+            initial_form = raw.get('initial_goal_satisfied')
+            raw['goal_satisfied'] = kernel.form_satisfied(expr,goal) if initial_form is None else initial_form
+            raw['stop_reason'] = 'verification_budget_exhausted' if isinstance(error,kernel.ws.errors.TimeBudgetExceeded) or str(error)=='wall_time' else 'verification_resource_limit'
+            raw['improvements'] = [{'seconds':0.,'cost':raw['cost_before'],'digest':source_digest}]
+            check = identity
         raw['search_complete'] = False
-        raw['improvements'] = [{'seconds':0.,'cost':raw['cost_before'],'digest':source_digest}]
-        check = identity
-    checker_seconds=time.monotonic()-check_started
+    checker_seconds=progressive_seconds+time.monotonic()-check_started
     trace = tuple(Step(from_raw_action(step, budget, initial_conditions),
                        kernel.digest(step["after"])) for step in raw["trace"])
     conditions_by_id = {item['digest']:item for item in initial_conditions}
-    if raw['value'] != expr:
-        conditions_by_id.update((item['digest'],item) for item in kernel.conditions(raw['value'],budget))
+    for step in raw['trace']:
+        for endpoint in (step['source'],step['after']):conditions_by_id.update((item['digest'],item) for item in kernel.conditions(endpoint,budget))
     conditions=tuple(conditions_by_id[key] for key in sorted(conditions_by_id))
     best_cbor=source_cbor if raw['best_checked']==expr else kernel.encode(raw['best_checked'])
     stats = Statistics(**raw["stats"])

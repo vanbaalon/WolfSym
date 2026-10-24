@@ -277,13 +277,15 @@ Expression Session::apply(const Expression& e,const NativeAction& a,const Limits
     std::lock_guard lock(mutex_);
     auto operation=prepare_operation(e,a,b);
     certify(a,operation);
-    return KernelBridge::replace_all(e,a.target,operation.value);
+    auto result=KernelBridge::replace_all(e,a.target,operation.value);
+    if(b.catalogue=="v3" && !KernelBridge::domain_implied(e,result))throw std::length_error("unproved_denominator_condition");
+    return result;
 }
 
 NativeResult Session::search(const Expression& initial, const Limits& b, const std::string& measure, const std::string& strategy, const std::string& form) {
     std::lock_guard lock(mutex_);
     validate_budget(b);
-    if (strategy=="neural" && b.catalogue=="v3") throw std::invalid_argument("installed controller checkpoint does not support catalogue v3");
+    if (strategy=="neural" && controller_ && (b.catalogue=="v3")!=(controller_->dimension==413)) throw std::invalid_argument("controller catalogue mismatch");
     if (strategy=="b3") return mcts(initial,b,measure,form);
     if (strategy!="b0" && strategy!="b1" && strategy!="b2" && strategy!="b4" && strategy!="neural") throw std::invalid_argument("unsupported native strategy");
     if(strategy=="neural" && !controller_)throw std::invalid_argument("neural search requires installed controller");
@@ -378,19 +380,20 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 AccumulateTime timing{out.stats.network_seconds};
                 try {
                     auto features=controller_features(current.expr,actions,b,measure,form,controller_features_.get(),&state->nodes);
-                    std::vector<double> scores;double maximum=0;double remaining=std::max(1e-6,b.seconds-since(started));
-                    for(const auto& feature:features){auto p=controller_->predict(feature);maximum=std::max(maximum,double(p[0]));
+                    std::vector<double> scores;std::vector<std::array<float,3>> predictions;double maximum=0;double remaining=std::max(1e-6,b.seconds-since(started));
+                    for(const auto& feature:features){auto p=controller_->predict(feature);predictions.push_back(p);maximum=std::max(maximum,double(p[0]));
                         double seconds=std::exp2(std::clamp(double(p[1]),-30.,30.));
-                        scores.push_back(std::nearbyint((p[0]-.01*seconds/remaining)/.001));}
+                        scores.push_back(std::nearbyint((p[0]-(b.catalogue=="v3"?.1:.01)*seconds/remaining)/.001));}
                     // Abstain when no predicted improvement. B2 frontier/primitive catalogue stay identical.
                     if(maximum>0){std::vector<size_t> order(actions.size());for(size_t i=0;i<order.size();++i)order[i]=i;
                         std::unique_ptr<ActionIdentityContext> identity_context;std::map<size_t,std::string> identities;auto id=[&](size_t i)->const std::string& {auto found=identities.find(i);if(found==identities.end()){if(!identity_context)identity_context=std::make_unique<ActionIdentityContext>(initial,current.expr,b);found=identities.emplace(i,identity_context->id(actions[i])).first;}return found->second;};
                         std::stable_sort(order.begin(),order.end(),[&](size_t i,size_t j){return scores[i]!=scores[j]?scores[i]>scores[j]:id(i)<id(j);});
                         auto old=actions;for(size_t i=0;i<order.size();++i)actions[i]=old[order[i]];
-                        if(lazy){auto features_again=controller_features(current.expr,actions,b,measure,form,controller_features_.get(),&state->nodes);
-                            ActionIdentityContext context(initial,current.expr,b);
-                            for(size_t i=0;i<actions.size();++i){auto p=controller_->predict(features_again[i]);
-                                learned_priorities[context.id(actions[i])]=priority_value(double(cost(state->stats,measure))/std::max(1L,out.cost_before)*(1-std::clamp(double(p[0]),0.,1.))+.01*(current.depth+1));}}
+                        if(lazy){ActionIdentityContext context(initial,current.expr,b);
+                            for(size_t i=0;i<actions.size();++i){const auto& p=predictions[order[i]];
+                                double time_penalty=(b.catalogue=="v3"?.1:0.)*std::exp2(std::clamp(double(p[1]),-30.,30.))/remaining;
+                                learned_priorities[context.id(actions[i])]=priority_value(double(cost(state->stats,measure))/std::max(1L,out.cost_before)*(1-std::clamp(double(p[0]),0.,1.))+.01*(current.depth+1)+time_penalty);}}
+
                     }
                     else ++out.stats.controller_abstentions;
                 } catch(const std::length_error& error){out.stats.controller_fallback=error.what();}
@@ -433,7 +436,8 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 Expression child; PendingOperation operation; auto op_start=Time::now();
                 try { ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
                       operation=prepare_operation(current.expr,action,b);
-                      child=KernelBridge::replace_all(current.expr,action.target,operation.value); }
+                      child=KernelBridge::replace_all(current.expr,action.target,operation.value);
+                      if(b.catalogue=="v3" && !KernelBridge::domain_implied(current.expr,child,initial))throw std::length_error("unproved_denominator_condition"); }
                 catch (const Error&) { ++out.stats.operation_failures; out.stats.pruning=true; account(op_start); continue; }
                 catch (const std::length_error&) { out.stats.pruning=true; account(op_start); continue; }
                 account(op_start);
@@ -547,7 +551,8 @@ NativeResult Session::mcts(const Expression& initial,const Limits& b,const std::
                     Expression child; PendingOperation operation; auto t=Time::now();
                     try { ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
                           operation=prepare_operation(tree[index].value,action,b);
-                          child=KernelBridge::replace_all(tree[index].value,action.target,operation.value); }
+                          child=KernelBridge::replace_all(tree[index].value,action.target,operation.value);
+                          if(b.catalogue=="v3" && !KernelBridge::domain_implied(tree[index].value,child,initial))throw std::length_error("unproved_denominator_condition"); }
                     catch (const Error&) { account(t); ++out.stats.operation_failures; out.stats.pruning=true; break; }
                     catch (const std::length_error&) { account(t); out.stats.pruning=true; break; }
                     account(t);

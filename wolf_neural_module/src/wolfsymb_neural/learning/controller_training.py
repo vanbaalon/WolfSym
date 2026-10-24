@@ -61,6 +61,7 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
         indices=[eligible[k] for k in requested]
         data['train']={k:v[indices] for k,v in data['train'].items()}
         cases['train']=[cases['train'][i] for i in indices]
+    catalogue=source['identity']['budget']['catalogue']
     action_ids={s:[[a['id'] for a in r['actions']] for r in rows] for s,rows in cases.items()}
     disabled=[]
     if representation!='full':
@@ -90,12 +91,12 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
         m={k:mx.array(values['m.'+k]) for k in weights};v={k:mx.array(values['v.'+k]) for k in weights}
         rng.bit_generator.state=state['rng']
     else:
-        weights=M.initialize(seed,width,conditional=conditional)
+        weights=M.initialize(seed,width,conditional=conditional,catalogue=catalogue)
         weights['input.w'][disabled]=0
         m={k:mx.zeros_like(mx.array(v)) for k,v in weights.items()};v={k:mx.zeros_like(mx.array(v)) for k,v in weights.items()}
         state={'configuration':config,'epoch':0,'position':0,'order':None,'step':0,'unimproved':0,
                'history':[],'updates':[],'best_validation':None,'initial_validation':None if diagnostic else metrics(weights,data['validation'],objective)}
-    initial_weights=M.initialize(seed,width,conditional=conditional)
+    initial_weights=M.initialize(seed,width,conditional=conditional,catalogue=catalogue)
     initial_weights['input.w'][disabled]=0
     p={k:mx.array(v) for k,v in weights.items()};start=time.monotonic();last=start;jobs=0
     def checkpoint(best=False):

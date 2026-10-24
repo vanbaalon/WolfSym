@@ -4,14 +4,14 @@
 #include "neural/runtime.hpp"
 namespace wolfsymb::neural {
 constexpr size_t controller_dimension=412;
-using ControllerFeatures=std::array<float,controller_dimension>;
+using ControllerFeatures=std::array<float,413>;
 // Flat row-major F32 weights are checked at installation. No Python/ML runtime.
 struct Controller {
-    size_t width=0;
-    std::vector<float> input, bias, output, output_bias;
+    size_t width=0, dimension=controller_dimension;
+    std::vector<float> input, bias, output, output_bias, policy_op, policy_inner, policy_coeff;
     Controller()=default;
-    Controller(size_t h,std::vector<float> w,std::vector<float> b,std::vector<float> o,std::vector<float> ob)
-      :width(h),input(std::move(w)),bias(std::move(b)),output(std::move(o)),output_bias(std::move(ob)){validate();}
+    Controller(size_t h,std::vector<float> w,std::vector<float> b,std::vector<float> o,std::vector<float> ob,size_t dim=controller_dimension,std::vector<float> po={},std::vector<float> pi={},std::vector<float> pc={})
+      :width(h),dimension(dim),policy_op(std::move(po)),policy_inner(std::move(pi)),policy_coeff(std::move(pc)),input(std::move(w)),bias(std::move(b)),output(std::move(o)),output_bias(std::move(ob)){validate();}
     void validate() const;
     std::array<float,3> predict(const ControllerFeatures&) const; // benefit, log2 seconds, stop
 };

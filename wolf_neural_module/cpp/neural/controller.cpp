@@ -117,28 +117,38 @@ size_t ControllerFeatureCache::size()const{return impl->memo.size();}
 void Controller::validate() const {
     if(width>64 || (width && width<1))throw std::invalid_argument("controller width bound");
     size_t h=width?width:3;
-    if(input.size()!=controller_dimension*h || bias.size()!=h || (width?(output.size()!=width*3 || output_bias.size()!=3):(!output.empty() || !output_bias.empty())))
+    if((dimension!=412 && dimension!=413) || input.size()!=dimension*h || bias.size()!=h || (width?(output.size()!=width*3 || output_bias.size()!=3):(!output.empty() || !output_bias.empty())))
         throw std::invalid_argument("controller tensor shape mismatch");
-    for(const auto* data:{&input,&bias,&output,&output_bias})for(float x:*data)if(!std::isfinite(x))throw std::invalid_argument("non-finite controller weights");
+    if(!policy_op.empty() || !policy_inner.empty() || !policy_coeff.empty())
+        if(policy_op.size()!=393*(dimension==413?11:10) || policy_inner.size()!=393*6 || policy_coeff.size()!=393*3)throw std::invalid_argument("conditional tensor shape mismatch");
+    for(const auto* data:{&input,&bias,&output,&output_bias,&policy_op,&policy_inner,&policy_coeff})for(float x:*data)if(!std::isfinite(x))throw std::invalid_argument("non-finite controller weights");
 }
 std::array<float,3> Controller::predict(const ControllerFeatures& f) const {
     size_t h=width?width:3;std::array<float,64> hidden{};std::copy(bias.begin(),bias.end(),hidden.begin());
-    for(size_t i=0;i<controller_dimension;++i)if(f[i]!=0)for(size_t j=0;j<h;++j)hidden[j]+=f[i]*input[i*h+j];
+    for(size_t i=0;i<dimension;++i)if(f[i]!=0)for(size_t j=0;j<h;++j)hidden[j]+=f[i]*input[i*h+j];
     for(float x:hidden)if(!std::isfinite(x))throw std::runtime_error("non-finite controller hidden scores");
     std::array<float,3> result{};
     if(width){for(auto& x:hidden)x=std::tanh(x);for(size_t j=0;j<3;++j){result[j]=output_bias[j];for(size_t i=0;i<h;++i)result[j]+=hidden[i]*output[i*3+j];}}
     else std::copy_n(hidden.begin(),3,result.begin());
+    if(!policy_op.empty()){
+        for(size_t context=0;context<393;++context){float value=f[context<384?context:context+19];if(!value)continue;
+            size_t operations=dimension==413?11:10;
+            for(size_t j=0;j<operations;++j)result[0]+=value*policy_op[context*operations+j]*f[j==10?412:384+j];
+            for(size_t j=0;j<6;++j)result[0]+=value*policy_inner[context*6+j]*f[394+j];
+            for(size_t j=0;j<3;++j)result[0]+=value*policy_coeff[context*3+j]*f[400+j];
+        }
+    }
     for(float x:result)if(!std::isfinite(x))throw std::runtime_error("non-finite controller scores");return result;
 }
 std::vector<ControllerFeatures> controller_features(const Expression& e,const std::vector<NativeAction>& actions,const Limits& b,const std::string& measure,const std::string& form,ControllerFeatureCache* cache,const std::vector<Expression>* ordered) {
-    if (b.catalogue=="v3") throw std::invalid_argument("controller feature/checkpoint contract does not support catalogue v3");
+
     Session walk(0);std::shared_ptr<Snapshot> state;if(!ordered){state=walk.snapshot(e,b);ordered=&state->nodes;}ExpressionMap<Local> memo;
     for(const auto& node:*ordered){
         if(cache && cache->impl->memo.count(node)){memo.emplace(node,cache->impl->memo.at(node));continue;}
         auto value=describe(node,memo);memo.emplace(node,value);
         if(cache && cache->impl->maximum){if(cache->size()>=cache->impl->maximum)cache->clear();cache->impl->memo.emplace(node,std::move(value));}
     }
-    const std::vector<std::string> ops={"factor","cancel","together","expand","factor_content","merge_terms","num","den","collect","apart"};
+    const std::vector<std::string> ops={"factor","cancel","together","expand","factor_content","merge_terms","num","den","collect","apart","horner"};
     const std::vector<std::string> inner={"","factor","cancel","together","expand","factor_content"},coeff={"","factor","together"};
     std::vector<ControllerFeatures> out;out.reserve(actions.size());
     for(const auto& a:actions){
@@ -155,7 +165,7 @@ std::vector<ControllerFeatures> controller_features(const Expression& e,const st
             (yes?selected:other).insert(local.symbols.begin(),local.symbols.end());
             for(size_t j=0;j<96;++j)f[(yes?192:288)+j]+=double(local.f[j])/(yes?selected_count:other_count);}
         auto position=[](const std::vector<std::string>& list,const std::string& value){auto it=std::find(list.begin(),list.end(),value);if(it==list.end())throw std::invalid_argument("unsupported controller action");return it-list.begin();};
-        f[384+position(ops,a.operation)]=1;f[394+position(inner,a.inner_op)]=1;f[400+position(coeff,a.coeff_op)]=1;
+        f[a.operation=="horner" && b.catalogue=="v3"?412:384+position(ops,a.operation)]=1;f[394+position(inner,a.inner_op)]=1;f[400+position(coeff,a.coeff_op)]=1;
         long shared=0;for(const auto& s:selected)shared+=other.count(s);
         f[403]=std::log1p(n);f[404]=std::log1p(shared);if(a.variable){auto found=memo.at(a.target).variable_log_counts.find(a.variable);if(found==memo.at(a.target).variable_log_counts.end())throw std::invalid_argument("absent action variable");auto value=found->second;f[405]=std::max(value,0.)+std::log1p(std::exp(-std::abs(value)));}
         f[406]=!form.empty();f[407]=measure=="leaf_count";f[408]=measure=="dag_size";f[409]=measure=="term_count";f[410]=measure=="depth";f[411]=1;

@@ -12,14 +12,14 @@ from pathlib import Path
 import time
 import numpy as np
 from .. import kernel
-from ..contracts import Budget,Action,ActionArguments,ACTION_V2
+from ..contracts import Budget,Action,ActionArguments,ACTION_V2,ACTION_V3
 from ..actions import execute,StateCache,domain_digest
 from ..errors import ResourceLimit,VerificationError
 from ..garden.store import GardenStore
 from ..garden.checking import EndpointChecker,check_modular
 from ..serialization import digest_json,load_json
 from ..search.native import native_limits,from_raw_action
-from .arithmetic import Encoder,DIM,VERSION as FEATURES
+from .arithmetic import Encoder,DIM,VERSION as FEATURES,contract
 from .checkpoint import atomic,sha,write_tensors,read_tensors,unique_pairs
 
 VERSION='matched-controller-data/2'
@@ -154,7 +154,7 @@ def student_seeds(source_rows,policy,*,maximum=60):
 
 
 def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
-    if budget.catalogue!='v2':raise ValueError('matched teachers require catalogue v2')
+    features,dimension=contract(budget.catalogue)
     if row['split'] not in ('train','validation') or row.get('evaluation_only'):raise ValueError('training/validation provenance required')
     if not 1<=panel_size<=32 or not 1<=maximum<=200:raise ValueError('teacher shape bound')
     expr=kernel.decode(row['expression_cbor']);items={c['digest']:c for c in (*row.get('conditions',()),*kernel.conditions(expr,budget))};conditions=tuple(items[k] for k in sorted(items))
@@ -175,7 +175,7 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
             source=raw['source']
             if source not in domains:domains[source]=domain_digest(source,conditions,budget)
             arguments=ActionArguments(tuple(raw['subset']),digest(raw['variable']) if raw['variable'] is not None else '',raw['inner_op'],raw['coeff_op'])
-            typed[key]=Action(digest(source),digest(raw['target']),raw['operation'],ACTION_V2,arguments,domains[source])
+            typed[key]=Action(digest(source),digest(raw['target']),raw['operation'],ACTION_V3 if budget.catalogue=='v3' else ACTION_V2,arguments,domains[source])
         return typed[key]
     session=module.Session();raw,complete=session.enumerate(expr,native_limits(budget))
     teacher_steps=row.get('teacher_continuation',())
@@ -199,7 +199,7 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
     per_branch_states=max(1,(maximum-1)//max(1,len(chosen)))
     continuation=replace(budget,max_actions=max(0,budget.max_actions-1),max_depth=max(0,budget.max_depth-1),max_states=min(budget.max_states,per_branch_states))
     actions=[action_from(a) for a in chosen]
-    x=np.zeros((panel_size,DIM),np.float32);x[:len(actions)]=prepared.actions(actions,budget=budget,conditions=conditions)
+    x=np.zeros((panel_size,dimension),np.float32);x[:len(actions)]=prepared.actions(actions,budget=budget,conditions=conditions)
     result={'x':x,'mask':np.zeros(panel_size,np.float32),'benefit':np.zeros(panel_size,np.float32),
             'steps':np.zeros(panel_size,np.float32),'ns2_benefit':np.zeros(panel_size,np.float32),'log_seconds':np.zeros(panel_size,np.float32),
             'cost_mask':np.zeros(panel_size,np.float32),'censored':np.zeros(panel_size,np.float32),
@@ -302,7 +302,7 @@ def prepare(rows,output,*,budget=DEFAULT,panel_size=8,maximum=64,seconds=3500,wo
     for r in rows:
         previous=components.setdefault(r['component'],r['split'])
         if previous!=r['split']:raise ValueError('ancestry crosses partitions')
-    identity={'schema':VERSION,'features':FEATURES,'inputs':digest_json(rows),'kernel':kernel.provenance(),
+    identity={'schema':VERSION,'features':contract(budget.catalogue)[0],'inputs':digest_json(rows),'kernel':kernel.provenance(),
               'budget':asdict(budget),'budget_accounting':'selected-and-continuation/1','panel_size':panel_size,'maximum':maximum,'source_sha256':sha(Path(__file__)),'garden_directory':str(Path(garden_directory).resolve()) if garden_directory else None}
     pin=output/'identity.json'
     if pin.exists() and load_json(pin)!=identity:raise ValueError('resume identity differs')
@@ -355,8 +355,8 @@ def prepare(rows,output,*,budget=DEFAULT,panel_size=8,maximum=64,seconds=3500,wo
 
 
 def load(directory,*,allow_legacy=False):
-    directory=Path(directory);manifest=load_json(directory/'dataset.json');body=dict(manifest);ident=body.pop('id')
-    if digest_json(body)!=ident or manifest['schema']!=VERSION or manifest['identity']['features'] not in ({FEATURES,'arithmetic-relations/2','arithmetic-relations/3'} if allow_legacy else {FEATURES}):raise ValueError('dataset identity differs')
+    directory=Path(directory);manifest=_manifest(directory/'dataset.json');body=dict(manifest);ident=body.pop('id')
+    if digest_json(body)!=ident or manifest['schema']!=VERSION or manifest['identity']['features'] not in ({FEATURES,'arithmetic-relations/2','arithmetic-relations/3'} if allow_legacy else {FEATURES,contract('v3')[0]}):raise ValueError('dataset identity differs')
     splits={'train':[],'validation':[]};owners={}
     for row in manifest['cases']:
         if row['split'] not in splits or owners.setdefault(row['component'],row['split'])!=row['split']:raise ValueError('dataset ancestry split')
@@ -418,8 +418,11 @@ def audit_family(store,family,provenance,deadline=None):
     if kernel.digest(exprs[root])!=provenance['root_digest']:raise VerificationError('root provenance differs')
     if provenance.get('source')=='original_constructor':
         from itertools import islice
-        factory=_legacy_contrast_seeds if provenance['constructor_version']==VERSION else contrast_seeds
-        regenerated=next(islice(factory(provenance['index']+1),provenance['index'],None))
+        from . import reversible
+        if provenance['constructor_version']==reversible.VERSION:regenerated=reversible.regenerate(provenance)
+        else:
+            factory=_legacy_contrast_seeds if provenance['constructor_version']==VERSION else contrast_seeds
+            regenerated=next(islice(factory(provenance['index']+1),provenance['index'],None))
         if not provenance.get('student_trace') and not provenance.get('student_segments') and kernel.decode(regenerated['expression_cbor'])!=exprs[root]:raise VerificationError('contrast regeneration differs')
     else:
         if 'source_dataset' not in provenance or 'source_seed' not in provenance:raise VerificationError('unregistered origin')
