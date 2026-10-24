@@ -16,17 +16,17 @@
 ### Basic examples
 
 ```python
-equivalent(sin(x)**2 + cos(x)**2, 1)
+equivalent(gamma(x + 1), x*gamma(x))
 ```
 ```text
-= True
+= Unknown
 ```
 
 ```python
-equivalent(sin(x)**2 + cos(x)**2, 1) is Unknown
+equivalent(gamma(x + 1), x*gamma(x)) is Unknown
 ```
 ```text
-= False
+= True
 ```
 
 ### Scope

@@ -1082,7 +1082,7 @@ ENTRIES = [
                    "A singleton (pickling keeps identity); prints `Unknown`."],
           setup=SETUP,
           examples={
-              "Basic examples": ["equivalent(sin(x)**2 + cos(x)**2, 1)", "equivalent(sin(x)**2 + cos(x)**2, 1) is Unknown"],
+              "Basic examples": ["equivalent(gamma(x + 1), x*gamma(x))", "equivalent(gamma(x + 1), x*gamma(x)) is Unknown"],
               "Scope": ["limit(x*sin(x), x, oo)"],
               "Possible issues": ["# raises\nif Unknown:\n    pass"],
           },
