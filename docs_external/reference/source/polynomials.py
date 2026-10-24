@@ -798,7 +798,8 @@ ENTRIES = [
     # ------------------------------------------------------------ polynomial systems
     entry("groebner_basis", [("groebner_basis(polys, gens)", "the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial."),
                              ("groebner_basis(polys, gens, order)", "with order `\"lex\"`, `\"deglex\"` or `\"degrevlex\"`; the first generator is the largest."),
-                             ("groebner_basis(polys, gens, modulus=p)", "over F_p (p < 2³¹, rational coefficients).")],
+                             ("groebner_basis(polys, gens, modulus=p)", "over F_p (p < 2³¹, rational coefficients)."),
+                             ("groebner_basis(polys, gens, modulus=p, probabilistic=False)", "over F_p with exact linear algebra.")],
           details=["Mathematica: `GroebnerBasis[polys, gens, MonomialOrder -> DegreeReverseLexicographic]`.",
                    "Coefficients in Q(i) use F4: multi-modular over Q, with the trace of the first prime replayed for the others. Every "
                    "element has leading coefficient 1.",
@@ -810,6 +811,10 @@ ENTRIES = [
                    "denominator are lifted (katsura-4 with two: 0.38 s, Mathematica 12.9 s; katsura-5 with two: 13 s, "
                    "Mathematica over 20 minutes; katsura-4 with three: 1.7 s, Mathematica 50 s); more parameters use the "
                    "generic Buchberger engine.",
+                   "Over F_p the F4 linear algebra is Monte-Carlo by default: blocks of rows are replaced by random "
+                   "combinations, reduced until several in a row vanish (a premature stop has probability below 1e-12 per "
+                   "block); `probabilistic=False` reduces every row. Over Q the trace is learned exactly and the result is "
+                   "checked at an independent prime.",
                    "Lex on a zero-dimensional ideal is computed as grevlex followed by FGLM, per prime (F4 directly in lex lets "
                    "intermediate degrees run away: katsura-4 in lex takes 2 ms this way).",
                    "The result over Q is accepted when a further prime reproduces the reconstruction (probabilistic, as msolve and "

@@ -1,6 +1,7 @@
 #include "groebner/api.hpp"
 #include "groebner/rur.hpp"
 
+#include <atomic>
 #include <chrono>
 #include <optional>
 
@@ -10,6 +11,7 @@
 
 #include "core/deadline.hpp"
 #include "core/error.hpp"
+#include "core/pool.hpp"
 #include "expr/ops.hpp"
 #include "poly/poly.hpp"
 #include "poly/rational.hpp"
@@ -43,24 +45,32 @@ std::optional<std::vector<gb::QPoly>> rational_input(const std::vector<Expr>& po
 
 // Polynomials given as (exponents, coefficient) terms, through FLINT: Space::to_expr builds
 // the canonical sum in one pass (term-by-term L0 construction is far slower).
+// Polynomials convert independently (interning is thread-safe): in parallel.
 template <class Poly, class Coeff>
 std::vector<Expr> to_exprs(Context* ctx, const std::vector<Expr>& gens, const std::vector<Poly>& polys, Coeff coeff) {
     poly_detail::Space s(ctx, gens);
-    std::vector<Expr> out;
-    std::vector<ulong> e(s.nv(), 0);
-    fmpq_t q;
-    fmpq_init(q);
-    for (const Poly& f : polys) {
-        poly_detail::TermSink sink(s.ctx());
-        sink.reserve(f.size());
-        for (const auto& t : f) {
-            for (size_t i = 0; i < gens.size(); ++i) e[i] = t.exp[i];
-            coeff(q, t);
-            sink.add(q, e.data());
+    std::vector<Expr> out(polys.size());
+    std::atomic<size_t> next{0};
+    size_t terms = 0;
+    for (const Poly& f : polys) terms += f.size();
+    int nt = terms >= 20000 ? std::min<int>(pool_width(), (int)polys.size()) : 1;
+    parallel_for(nt, [&](int) {
+        std::vector<ulong> e(s.nv(), 0);
+        fmpq_t q;
+        fmpq_init(q);
+        for (size_t k; (k = next.fetch_add(1)) < polys.size();) {
+            const Poly& f = polys[k];
+            poly_detail::TermSink sink(s.ctx());
+            sink.reserve(f.size());
+            for (const auto& t : f) {
+                for (size_t i = 0; i < gens.size(); ++i) e[i] = t.exp[i];
+                coeff(q, t);
+                sink.add(q, e.data());
+            }
+            out[k] = s.to_expr(sink.finish());
         }
-        out.push_back(s.to_expr(sink.finish()));
-    }
-    fmpq_clear(q);
+        fmpq_clear(q);
+    });
     return out;
 }
 

@@ -134,6 +134,7 @@ public:
     // Monomial order: > 0 when a > b.
     int cmp(Mon a, Mon b) const {
         if (a == b) return 0;
+        if (key_[a] != key_[b]) return key_[a] > key_[b] ? 1 : -1;
         const uint16_t *x = exp(a), *y = exp(b);
         if (block_) {
             int r = cmp_range(x, y, 0, block_, ord_);
@@ -151,6 +152,18 @@ public:
     }
 
 private:
+    // A prefix of the order as one integer (larger key: larger monomial; equal keys are
+    // compared in full): the degree, then three exponents in the order's priority.
+    uint64_t order_key(uint32_t d) const {
+        if (block_) return 0;
+        auto at = [&](int i) -> uint64_t { return i >= 0 && i < n_ ? tmp_[i] : 0; };
+        if (ord_ == Order::Lex) return at(0) << 48 | at(1) << 32 | at(2) << 16 | at(3);
+        if (d > 0xFFFF) return ~0ull;  // saturated: ties with all large degrees
+        if (ord_ == Order::DegLex) return (uint64_t)d << 48 | at(0) << 32 | at(1) << 16 | at(2);
+        auto rev = [&](int i) -> uint64_t { return i >= 0 ? 0xFFFF - tmp_[i] : 0; };
+        return (uint64_t)d << 48 | rev(n_ - 1) << 32 | rev(n_ - 2) << 16 | rev(n_ - 3);
+    }
+
     static int cmp_range(const uint16_t* x, const uint16_t* y, int lo, int hi, Order ord) {
         if (ord != Order::Lex) {
             uint32_t dx = 0, dy = 0;
@@ -189,6 +202,7 @@ private:
             }
         }
         sev_.push_back(sev);
+        key_.push_back(order_key(d));
         table_[i] = id + 1;
         if (2 * deg_.size() > table_.size()) rehash();
         return id;
@@ -210,6 +224,7 @@ private:
     int block_;
     std::vector<uint16_t> tmp_;
     std::vector<uint64_t> rnd_;
+    std::vector<uint64_t> key_;  // order_key per monomial
     std::vector<uint16_t> exps_;
     std::vector<uint32_t> deg_;
     std::vector<uint64_t> hash_, sev_;
@@ -521,15 +536,15 @@ private:
 
     // Symbolic preprocessing: a reducer row for every monomial divisible by a leading
     // monomial and not yet led by a pivot row.
-    void preprocess(Matrix& M, const std::vector<uint32_t>& reducers) {
+    void preprocess(Matrix& M, std::vector<uint32_t> reducers) {
+        std::stable_sort(reducers.begin(), reducers.end(), [&](uint32_t a, uint32_t b) { return G[a].m.size() < G[b].m.size(); });
         while (!M.todo.empty()) {
             Mon m = M.todo.back();
             M.todo.pop_back();
             if (pivmark_[m] == epoch_) continue;
             int best = -1;
-            for (uint32_t g : reducers) {
-                if (!T.divides(G[g].m[0], m)) continue;
-                if (best < 0 || G[g].m.size() < G[best].m.size()) best = (int)g;
+            for (uint32_t g : reducers) {  // sorted by length: the first divisor is the shortest
+                if (T.divides(G[g].m[0], m)) { best = (int)g; break; }
             }
             if (best < 0) continue;
             add_row(M, T.quot(m, G[best].m[0]), (uint32_t)best, true);
@@ -641,6 +656,10 @@ private:
         const bool mc = mc_ && nred >= 64;
         const size_t bl = mc ? std::min<size_t>(2048, std::max<size_t>(8, (size_t)std::ceil(std::sqrt((double)nred)))) : 1;
         const size_t nblocks = (nred + bl - 1) / bl;
+        // Monte-Carlo: a block stops after `zeros_needed` consecutive random combinations reduce
+        // to zero; each does so early with probability at most 1/p, so (1/p)^zeros_needed <=
+        // 1e-12 per block.
+        const int zeros_needed = mc ? (int)std::ceil(12.0 / std::log10((double)p_)) : 1;
         std::vector<std::atomic<DRow*>> gpiv(ncols);
         for (auto& a : gpiv) a.store(nullptr, std::memory_order_relaxed);
         struct Found {
@@ -691,7 +710,8 @@ private:
                 if ((b & 7) == 0) check_deadline();
                 const size_t q0 = b * bl, q1 = std::min(nred, q0 + bl);
                 std::mt19937_64 rng(0x9e3779b97f4a7c15ull ^ ((uint64_t)nstep_ << 32) ^ b);
-                const size_t tries_max = mc ? q1 - q0 : 1;
+                const size_t tries_max = mc ? q1 - q0 + (size_t)zeros_needed : 1;
+                int zeros = 0;
                 for (size_t tries = 0; tries < tries_max; ++tries) {
                     Combo cb;
                     uint32_t from = ncols;
@@ -723,7 +743,8 @@ private:
                         from = dr->col[0];
                         store[t].pop_back();
                     }
-                    if (zero) break;  // the rank is exhausted (Monte-Carlo: with probability 1 - 1/p)
+                    if (zero && ++zeros >= zeros_needed) break;  // the rank is exhausted
+                    if (!zero) zeros = 0;
                 }
             }
         };

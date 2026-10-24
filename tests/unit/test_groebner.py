@@ -234,3 +234,10 @@ def test_three_parameter_interpolation_matches_generic():
     finally:
         _core.set_groebner_engine("auto")
     assert sorted(map(str, A)) == sorted(map(str, B))
+
+
+@pytest.mark.parametrize("name", ["cyclic5", "katsura6", "eco7", "noon5"])
+@pytest.mark.parametrize("p", [101, 65521, 2147483647])
+def test_monte_carlo_linear_algebra_matches_exact(name, p):
+    gens, polys = _system(name)
+    assert ws.groebner_basis(polys, gens, modulus=p) == ws.groebner_basis(polys, gens, modulus=p, probabilistic=False)

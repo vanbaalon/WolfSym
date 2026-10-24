@@ -144,13 +144,13 @@ void bind_algebra(nb::module_& m) {
     m.def("set_groebner_engine", &set_groebner_engine);
     m.def(
         "groebner_basis",
-        [](std::vector<Expr> polys, std::vector<Expr> gens, const std::string& order, unsigned long modulus) {
+        [](std::vector<Expr> polys, std::vector<Expr> gens, const std::string& order, unsigned long modulus, bool probabilistic) {
             MonomialOrder o = monomial_order_from_name(order);
             nb::gil_scoped_release release;
             InterruptScope interruptible;
-            return groebner_basis(polys, gens, o, modulus);
+            return groebner_basis(polys, gens, o, modulus, nullptr, nullptr, probabilistic);
         },
-        nb::arg("polys"), nb::arg("gens"), nb::arg("order") = "degrevlex", nb::arg("modulus") = 0);
+        nb::arg("polys"), nb::arg("gens"), nb::arg("order") = "degrevlex", nb::arg("modulus") = 0, nb::arg("probabilistic") = true);
     m.def("rur", [](std::vector<Expr> polys, std::vector<Expr> gens) {
         RURResult r;
         {
