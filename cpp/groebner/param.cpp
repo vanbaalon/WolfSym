@@ -795,6 +795,9 @@ struct SparsePlan {
         // Partner sets for lambda's system, smallest first: (row, group) coefficients Q with
         // Q = lambda * (known values) and gcd(lambda, Q, ...) = 1 over the set.
         std::vector<std::vector<std::pair<size_t, size_t>>> candidates;
+        // A monomial m dividing lambda and every partner (content shared by all coefficients
+        // of the element): the system is solved for lambda / m and partners / m.
+        std::vector<uint32_t> common;
     };
     std::vector<El> els;
     std::vector<std::vector<Group>> groups;  // per row, by e0
@@ -868,7 +871,7 @@ SparsePlan make_plan(const std::vector<std::vector<std::vector<uint32_t>>>& supp
                     NM h(ctx);
                     nmod_mpoly_set(g.p, lam.p, ctx);
                     std::vector<std::pair<size_t, size_t>> set;
-                    size_t unknowns = nlam - 1;
+                    size_t unknowns = nlam - 1, largest = 0;
                     for (size_t c = 0; c < cand.size() && !nmod_mpoly_is_ui(g.p, ctx) && set.size() < 64; ++c) {
                         auto [q, gi] = cand[c].second;
                         group_poly(Q, rows[q], P.groups[q][gi].e0, k);
@@ -877,11 +880,19 @@ SparsePlan make_plan(const std::vector<std::vector<std::vector<uint32_t>>>& supp
                         if (nmod_mpoly_total_degree_si(h.p, ctx) < nmod_mpoly_total_degree_si(g.p, ctx)) {
                             set.push_back(cand[c].second);
                             unknowns += P.groups[q][gi].rest.size();
+                            largest = std::max(largest, P.groups[q][gi].rest.size());
                             nmod_mpoly_swap(g.p, h.p, ctx);
                         }
                     }
+                    if (!nmod_mpoly_is_ui(g.p, ctx) && nmod_mpoly_length(g.p, ctx) == 1) {
+                        std::vector<ulong> me(k - 1);
+                        nmod_mpoly_get_term_exp_ui(me.data(), g.p, 0, ctx);
+                        E.common.assign(me.begin(), me.end());
+                        nmod_mpoly_one(g.p, ctx);
+                    }
                     if (nmod_mpoly_is_ui(g.p, ctx)) {
-                        P.M = std::max(P.M, (unknowns + set.size() - 1) / set.size() + 1);
+                        // Each partner's unknowns occur only in its own equations (one per point).
+                        P.M = std::max(P.M, std::max((unknowns + set.size() - 1) / set.size(), largest + nlam - 1) + 1);
                         E.candidates.push_back(std::move(set));
                     }
                 }
@@ -1058,26 +1069,45 @@ std::optional<PolyRows> sparse_prime(const Learned& L, const std::vector<MParamP
             for (size_t i = 0; i < npts; ++i) lam[i] = n_powmod2_ui_preinv(wl[0], i + 1, p, pinv);
         } else {
             bool solved = false;
+            // With a common monomial m, the unknowns are those of lambda / m and partners / m: their
+            // monomial values are w_e / w_m, and lambda = m * (lambda / m).
+            ulong wm = 1;
+            if (!E.common.empty()) {
+                wm = mono_at(E.common, omega, p, pinv);
+                if (!wm) return std::nullopt;
+            }
+            const ulong wm_inv = n_invmod(wm, p);
+            auto shifted = [&](const std::vector<ulong>& w) {
+                std::vector<ulong> out(w.size());
+                for (size_t e = 0; e < w.size(); ++e) out[e] = nmod_mul(w[e], wm_inv, mod);
+                return out;
+            };
+            const std::vector<ulong> wls = E.common.empty() ? wl : shifted(wl);
             for (const auto& set : E.candidates) {
                 // Unknowns: the coefficients of every partner, then those of lambda but its lead;
                 // per point, one equation per partner: Q(beta) - k(beta) lambda(beta) = 0.
                 size_t nq = 0, nl = wl.size() - 1;
-                for (auto [row, g] : set) nq += W[row][g].size();
-                const size_t n = nq + nl, pts_needed = (n + set.size() - 1) / set.size();
+                size_t largest = 0;
+                for (auto [row, g] : set) {
+                    nq += W[row][g].size();
+                    largest = std::max(largest, W[row][g].size());
+                }
+                // Each partner's unknowns occur only in its own equations (one per point).
+                const size_t n = nq + nl, pts_needed = std::max((n + set.size() - 1) / set.size(), largest + nl);
                 if (pts_needed > P.M) continue;
                 std::vector<std::vector<ulong>> A;
                 std::vector<ulong> b, x;
                 for (size_t i = 0; i < pts_needed; ++i) {
                     size_t off = 0;
                     for (auto [row, g] : set) {
-                        const auto& wq = W[row][g];
+                        const std::vector<ulong> wq = E.common.empty() ? W[row][g] : shifted(W[row][g]);
                         ulong kv = kval(i, row, P.groups[row][g].e0);
                         std::vector<ulong> eq(n, 0);
                         for (size_t e = 0; e < wq.size(); ++e) eq[off + e] = n_powmod2_ui_preinv(wq[e], i + 1, p, pinv);
                         off += wq.size();
                         ulong rhs = 0;
-                        for (size_t e = 0, c = nq; e < wl.size(); ++e) {
-                            ulong m = n_powmod2_ui_preinv(wl[e], i + 1, p, pinv);
+                        for (size_t e = 0, c = nq; e < wls.size(); ++e) {
+                            ulong m = n_powmod2_ui_preinv(wls[e], i + 1, p, pinv);
                             if (e == lead) rhs = nmod_mul(kv, m, mod);
                             else eq[c++] = nmod_neg(nmod_mul(kv, m, mod), mod);
                         }

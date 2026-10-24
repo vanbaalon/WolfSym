@@ -232,20 +232,22 @@ the same numbers of solutions and real solutions as msolve. WolfSymb uses 8 thre
   Four to six parameters (further `+ d·x3` in the third equation, `+ e·x1` in the first, `+ f·x0²` in the
   second), against WolfSymb's generic Buchberger engine over Q(parameters):
 
-  | System | F4 interpolation | Buchberger |
-  |---|---:|---:|
-  | katsura-3, four parameters | 0.23 s | 0.27 s |
-  | katsura-3, five parameters | 0.61 s | 0.51 s |
-  | katsura-3, six parameters | 8.0 s | 7.3 s |
-  | katsura-4, four parameters (8.5 MB) | 5.5 s | 235 s |
-  | katsura-4, five parameters (15 MB) | 15 s | 460 s |
-  | katsura-3, seven parameters (`+ g·x1` in the third equation) | 17.7 s | 14.3 s |
-  | katsura-5, three parameters (129 MB) | 42 s | – |
+  | System | F4 interpolation | Buchberger | Mathematica 15 |
+  |---|---:|---:|---:|
+  | katsura-3, four parameters | 0.32 s | 0.27 s | |
+  | katsura-3, five parameters | 0.61 s | 0.51 s | |
+  | katsura-3, six parameters | 1.58 s | 7.58 s | |
+  | katsura-3, seven parameters (`+ g·x1` in the third equation) | 4.03 s | 14.1 s | |
+  | katsura-4, four parameters (8.5 MB) | 5.7 s | 235 s | |
+  | katsura-4, five parameters (15 MB) | 15 s | 460 s | |
+  | katsura-4, six parameters (176 MB) | 233 s | > 57 min | > 1800 s |
+  | katsura-5, three parameters (129 MB) | 42 s | > 1800 s | |
 
   Every result was checked at three random rational points of the parameters against the basis of the
   specialised system computed directly over Q, and where Buchberger finishes the bases are identical.
-  Any number of parameters takes this path; when no plan exists for the later primes (katsura-4 with six
-  parameters: coefficients with thousands of terms), the generic engine takes over.
+  Any number of parameters takes this path. When no single coefficient is coprime to the scale of the common
+  denominator, several are solved together (at least as many points as the largest partner has terms); a
+  monomial shared by all coefficients of an element is divided out first (katsura-4 with six parameters).
 
   Evaluation and interpolation. The first prime learns the supports (which monomials of the parameters
   occur in each coefficient) one parameter at a time (Zippel): dense reconstruction in two parameters, then each
