@@ -182,6 +182,14 @@ private:
         polylog::mzv_batch(mzv_vals_, words, prec_);
     }
 
+    // The real scalar helpers take real values: an imaginary part that is not decided to be 0 is
+    // undecided while the ball contains 0, an error otherwise.
+    const acb_struct* real_arg(const acb_struct* x, const std::string& name) {
+        if (arb_is_zero(acb_imagref(x))) return x;
+        if (arb_contains_zero(acb_imagref(x))) throw Undecided{};
+        throw UnsupportedDomainError("evaluate: '" + name + "' takes real values");
+    }
+
     void step(const Expr& n, acb_t r) {
         if (is_predicate(n)) {  // a predicate as a value: 1 or 0
             int t = truth(n);
@@ -279,6 +287,16 @@ private:
                     _acb_vec_clear(lt, (slong)distinct.size());
                     return;
                 }
+                if (!c.head->is_derivative() && (c.head->special == Special::Min || c.head->special == Special::Max)) {
+                    bool is_min = c.head->special == Special::Min;
+                    acb_set(r, real_arg(at(c.args[0]), c.head->name));
+                    for (size_t i = 1; i < c.args.size(); ++i) {
+                        const acb_struct* a = real_arg(at(c.args[i]), c.head->name);
+                        if (is_min) arb_min(acb_realref(r), acb_realref(r), acb_realref(a), prec_);
+                        else arb_max(acb_realref(r), acb_realref(r), acb_realref(a), prec_);
+                    }
+                    return;
+                }
                 if (c.head->is_derivative() || c.head->builtin == Builtin::None)
                     throw UnsupportedDomainError("evaluate: no numerical value for '" + c.head->name + "'");
                 const acb_struct* x = at(c.args[0]);
@@ -327,6 +345,34 @@ private:
                             throw NumericalPrecisionError("evaluate: atan2: the point lies on the cut y = 0, x < 0 within its error");
                         arb_atan2(acb_realref(r), acb_realref(x), acb_realref(xx), prec_);
                         arb_zero(acb_imagref(r));
+                        return;
+                    }
+                    case Builtin::Floor: case Builtin::Ceil: case Builtin::Truncate: case Builtin::Round:
+                    case Builtin::FractionalPart: {
+                        // An integer value is only taken when the ball decides it; a ball across a jump
+                        // is undecided (retried at higher precision).
+                        const arb_struct* v = acb_realref(real_arg(x, c.head->name));
+                        acb_zero(r);
+                        switch (c.head->builtin) {
+                            case Builtin::Floor: arb_floor(acb_realref(r), v, prec_); break;
+                            case Builtin::Ceil: arb_ceil(acb_realref(r), v, prec_); break;
+                            case Builtin::Round: arb_nint(acb_realref(r), v, prec_); break;
+                            default: arb_trunc(acb_realref(r), v, prec_);
+                        }
+                        if (!arb_is_exact(acb_realref(r))) throw Undecided{};
+                        if (c.head->builtin == Builtin::FractionalPart) arb_sub(acb_realref(r), v, acb_realref(r), prec_);
+                        return;
+                    }
+                    case Builtin::Sign: case Builtin::UnitStep: {
+                        const arb_struct* v = acb_realref(real_arg(x, c.head->name));
+                        bool step = c.head->builtin == Builtin::UnitStep;
+                        int s;
+                        if (arb_is_zero(v)) s = step ? 1 : 0;
+                        else if (arb_is_positive(v)) s = 1;
+                        else if (arb_is_negative(v)) s = step ? 0 : -1;
+                        else if (step && arb_is_nonnegative(v)) s = 1;
+                        else throw Undecided{};
+                        acb_set_si(r, s);
                         return;
                     }
                     case Builtin::Zeta: acb_zeta(r, x, prec_); return;

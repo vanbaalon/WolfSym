@@ -99,11 +99,14 @@ enum class Builtin : uint8_t {
     // Predicates (GFX-CORE-002): lt, le order real values (gt/ge are lt/le with the arguments
     // swapped), eq/ne compare; not; the Boolean values true(), false() (nullary, printed true/false).
     Lt, Le, Eq, Ne, Not, True, False,
+    // Real scalar helpers (GFX-CORE-003): real arguments only; round is ties-to-even (as Mathematica's
+    // Round), fractionalPart(x) = x - truncate(x), unitStep(0) = 1, sign is the real sign.
+    Floor, Ceil, Truncate, Round, FractionalPart, Sign, UnitStep,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their
 // rules (L0, derivatives) live in the domain modules and are found through expr/traits.hpp.
-enum class Special : uint8_t { None = 0, NCMul, Eta, MZV, HPL, MPL, And, Or, Piecewise };
+enum class Special : uint8_t { None = 0, NCMul, Eta, MZV, HPL, MPL, And, Or, Piecewise, Min, Max };
 
 // A declared function head. Heads are declarations: owned by their context,
 // never freed, and identified by (name, arity) or by (base head, orders) for

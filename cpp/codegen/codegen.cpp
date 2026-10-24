@@ -121,6 +121,44 @@ public:
         return name;
     }
 
+    // Real scalar helpers and min/max, computed in double (empty if c is not one). A NAN operand gives
+    // NAN (fmin/fmax alone would drop it); complex code takes real input and is NAN otherwise.
+    std::string scalar_helper(const CallNode& c) {
+        auto real = [&](const Expr& e) {
+            return opt_.complex ? emit_double("(cimag(" + ref(e) + ") == 0 ? creal(" + ref(e) + ") : NAN)") : ref(e);
+        };
+        if (c.head->special == Special::Min || c.head->special == Special::Max) {
+            const char* f = c.head->special == Special::Min ? "fmin" : "fmax";
+            std::string t = real(c.args[0]);
+            for (size_t i = 1; i < c.args.size(); ++i) {
+                std::string b = real(c.args[i]);
+                t = emit_double("((isnan(" + t + ") || isnan(" + b + ")) ? NAN : " + f + "(" + t + ", " + b + "))");
+            }
+            return t;
+        }
+        const char* f = nullptr;
+        switch (c.head->builtin) {
+            case Builtin::Floor: f = "floor"; break;
+            case Builtin::Ceil: f = "ceil"; break;
+            case Builtin::Truncate: f = "trunc"; break;
+            case Builtin::Round: f = "rint"; break;  // ties to even in the default rounding mode
+            case Builtin::FractionalPart: {
+                std::string x = real(c.args[0]);
+                return emit_double("(" + x + " - trunc(" + x + "))");
+            }
+            case Builtin::Sign: {
+                std::string x = real(c.args[0]);
+                return emit_double("(" + x + " > 0 ? 1.0 : " + x + " < 0 ? -1.0 : " + x + " == 0 ? 0.0 : NAN)");
+            }
+            case Builtin::UnitStep: {
+                std::string x = real(c.args[0]);
+                return emit_double("(" + x + " >= 0 ? 1.0 : " + x + " < 0 ? 0.0 : NAN)");
+            }
+            default: return "";
+        }
+        return emit_double(std::string(f) + "(" + real(c.args[0]) + ")");
+    }
+
     // target = value of e, computed inside a block (its temporaries are local to it).
     void assign_in_block(const std::string& target, const Expr& e) {
         auto saved = temp_;
@@ -238,6 +276,10 @@ public:
                         default: break;
                     }
                     if (!v.empty()) break;
+                    if (std::string d = scalar_helper(c); !d.empty()) {
+                        v = opt_.complex ? emit("(double _Complex)" + d) : d;
+                        break;
+                    }
                 }
                 if (c.head->is_derivative() || c.head->builtin == Builtin::None)
                     throw UnsupportedDomainError("codegen: no numerical code for '" + c.head->name + "'");

@@ -75,6 +75,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`differential_algebra`](differential_algebra.md) — differential operators with D·f(x) = f(x)·D + f′(x).
 - [`digest`](digest.md) — a stable SHA-256 hex digest of the L0 form of `e`.
 - [`DirectedInfinity`](DirectedInfinity.md) — an infinite limit in the complex direction z (a unit number): |f| → ∞ with arg f → arg z, like Mathematica's `DirectedInfinity[z]`.
+- [`discontinuities`](discontinuities.md) — predicates that hold where e may jump or have a kink in the real variable x.
 - [`discriminant`](discriminant.md) — the discriminant of a polynomial with respect to x.
 - [`dsolve`](dsolve.md) — the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).
 - [`E`](E.md) — Euler's number e, represented as the call `exp(1)`.
@@ -108,6 +109,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`Expr.to_python`](Expr.to_python.md) — the value of a real rational number as a Python `int` or `Fraction`.
 - [`factor`](factor.md) — factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator.
 - [`factor_terms`](factor_terms.md) — pulls the rational content and the common monomial out of a sum: 6x² + 4x → 2x(3x + 2).
+- [`floor`](floor.md) — the greatest integer ≤ x.
 - [`fraction`](fraction.md) — the pair (numerator, denominator) of the canonical rational form, both with integer coefficients.
 - [`free_symbols`](free_symbols.md) — the set of symbols occurring in `e`.
 - [`from_form`](from_form.md) — the expression in FORM output `F = expression;` (or a bare expression).
@@ -153,6 +155,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`measure`](measure.md) — a complexity measure of e: `"leaf_count"` (default), `"tree_size"`, `"dag_size"`, `"term_count"` or `"depth"`.
 - [`merge_terms`](merge_terms.md) — applies `op` to the sum of the chosen terms (indices into `e.args`) of a sum and rebuilds the sum.
 - [`Metric`](Metric.md) — a metric with components g (list of rows) in the coordinates coords.
+- [`minimum`](minimum.md) — the least of real values.
 - [`modulus`](modulus.md) — the modulus |z|; `wolfsymb.abs(z)` is the same for expressions (and Python's `abs` on Python numbers, so `from wolfsymb import *` leaves `abs(-3)` alone).
 - [`mpl`](mpl.md) — Goncharov's multiple polylogarithm G(a₁,…,a_n; y) as an expression.
 - [`mul`](mul.md) — the product of the factors in one step.
@@ -233,6 +236,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`set_syntax`](set_syntax.md) — print expressions in FacetIR Surface (the default) and parse Surface by default.
 - [`set_threads`](set_threads.md) — the number of worker threads used by the parallel kernels (1 ≤ n ≤ 1024).
 - [`shift_algebra`](shift_algebra.md) — shift operators S·f(u) = f(u + I)·S with the inverse Si (S·Si = Si·S = 1).
+- [`sign`](sign.md) — −1, 0 or 1 for real x (not the phase of a complex number).
 - [`simplify`](simplify.md) — the simplest equal form found by a deterministic best-first search over exact moves at any subexpression.
 - [`sin`](sin.md) — the sine function.
 - [`sinh`](sinh.md) — the hyperbolic sine.

@@ -2394,27 +2394,42 @@ def _total(v):
 
 def _compare_numbers(a, b):
     d = together(_num(a) - _num(b))
-    if not d.is_number():
+    if api.free_symbols(d):
         raise ScriptError(f"cannot compare {_show(a)} and {_show(b)}")
     return float(api.evaluate(d, backend="arb", digits=30).real)
 
 
-def _max(*a):
-    xs = [x for v in a for x in (_flatten(v) if isinstance(v, list) else [v])]
+def _extreme(sign, a):
+    """max (sign 1) or min (sign -1) of numbers and lists: closed values are compared and the extreme
+    one kept as it is (max(pi, 3) is pi); with symbols the typed max/min head (GFX-CORE-003)."""
+    xs = [_num(x) for v in a for x in (_flatten(v) if isinstance(v, list) else [v])]
+    if any(api.free_symbols(x) for x in xs):
+        return (api.maximum if sign > 0 else api.minimum)(*xs)
     best = xs[0]
     for x in xs[1:]:
-        if _compare_numbers(x, best) > 0:
+        if sign * _compare_numbers(x, best) > 0:
             best = x
     return best
+
+
+def _max(*a):
+    return _extreme(1, a)
 
 
 def _min(*a):
-    xs = [x for v in a for x in (_flatten(v) if isinstance(v, list) else [v])]
-    best = xs[0]
-    for x in xs[1:]:
-        if _compare_numbers(x, best) < 0:
-            best = x
-    return best
+    return _extreme(-1, a)
+
+
+def _scalar(f, integer=True):
+    """A typed real helper (GFX-CORE-003); an integer value of a closed argument is decided exactly
+    (floor(pi) is 3), symbolic arguments keep the head."""
+    def g(x):
+        e = f(_num(x))
+        if integer and e.kind == "call" and not api.free_symbols(e):
+            v = api.evaluate(e, backend="arb", digits=60)
+            return api.number(int(__import__("decimal").Decimal(v.real).to_integral_value()))
+        return e
+    return g
 
 
 def _as_pattern_rule(p):
@@ -2615,10 +2630,10 @@ LIBRARY = {
     "abs": lambda x: _abs(x),
     "re": lambda x: _re_im_part(x, 0), "im": lambda x: _re_im_part(x, 1),
     "conjugate": lambda x: _conj(x),
-    "sign": lambda x: api.number((_compare_numbers(x, 0) > 0) - (_compare_numbers(x, 0) < 0)),
-    "floor": lambda x: api.number(__import__("math").floor(_compare_numbers(x, 0))),
-    "ceiling": lambda x: api.number(__import__("math").ceil(_compare_numbers(x, 0))),
-    "round": lambda x: api.number(round(_compare_numbers(x, 0))),
+    "sign": _scalar(api.sign), "floor": _scalar(api.floor), "ceiling": _scalar(api.ceil), "ceil": _scalar(api.ceil),
+    "round": _scalar(api.roundEven), "truncate": _scalar(api.truncate), "unitStep": _scalar(api.unitStep),
+    "fractionalPart": _scalar(api.fractionalPart, integer=False),
+    "clamp": lambda x, lo, hi: _min(_max(x, lo), hi), "clip": lambda x, b: _min(_max(x, _seq(b)[0]), _seq(b)[1]),
     "stringJoin": lambda *a: "".join(str(x) for x in a), "toString": lambda x: _show(x),
     "chop": lambda x, *a: x, "rationalize": lambda x, *a: x,
     "seriesCoefficient": lambda e, spec: _taylor_coefficient(e, spec[0], spec[1], spec[2]),

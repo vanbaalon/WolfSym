@@ -400,7 +400,8 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
         switch (h->builtin) {  // not analytic in the expansion variable: no Taylor series through derivative heads
             case Builtin::Re: case Builtin::Im: case Builtin::Conjugate: case Builtin::Abs: case Builtin::Arg:
             case Builtin::ATan2: case Builtin::Lt: case Builtin::Le: case Builtin::Eq: case Builtin::Ne:
-            case Builtin::Not:
+            case Builtin::Not: case Builtin::Floor: case Builtin::Ceil: case Builtin::Truncate: case Builtin::Round:
+            case Builtin::FractionalPart: case Builtin::Sign: case Builtin::UnitStep:
                 throw UnsupportedDomainError("series: '" + h->name + "' is not analytic in the expansion variable");
             default: break;
         }

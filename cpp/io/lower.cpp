@@ -425,6 +425,11 @@ private:
         if (h == "^") { arity(n, 2); return pow(lower(n.args[0]), lower(n.args[1])); }
         if (h == "sqrt") { arity(n, 1); return pow(lower(n.args[0]), ctx_->half()); }
         if (h == "rat") { arity(n, 2); return div(lower(n.args[0]), lower(n.args[1])); }
+        if (h == "clamp") {  // clamp(x, lo, hi) = min(max(x, lo), hi)
+            arity(n, 3);
+            auto a = lower_args(n);
+            return call(ctx_->function("min", -1), {call(ctx_->function("max", -1), {a[0], a[1]}, ctx_), a[2]}, ctx_);
+        }
         if (h == "diff") {
             if (n.args.size() < 2) throw ArityError("diff needs a body and at least one variable");
             Expr body = lower(n.args[0]);
@@ -472,6 +477,8 @@ private:
 const char* mma_builtin(const std::string& native) {
     if (native == "ncmul") return "NonCommutativeMultiply";
     if (native == "mzv") return "MZV";
+    if (native == "min") return "Min";
+    if (native == "max") return "Max";
     Builtin b = builtin_from_native(native);
     return b == Builtin::None ? nullptr : builtin_mathematica_name(b);
 }
@@ -1056,6 +1063,10 @@ private:
         if (h == "NonCommutativeMultiply") return F::compound("ncmul", a);
         if (h == "MZV") return F::compound(a.size() == 1 ? "mzv" : "zeta", a);
         if (h == "List") return F::compound("seq", a);
+        if (h == "Min" || h == "Max") return F::compound(h == "Min" ? "min" : "max", a);
+        if (h == "Clip" && a.size() == 2 && a[1]->is("seq") && a[1]->args.size() == 2)   // Clip[x, {lo, hi}]
+            return F::compound("clamp", {a[0], a[1]->args[0], a[1]->args[1]});
+        if (h == "Clip") fail("Clip[x, {lo, hi}] is supported; Clip[x] and replacement values are not");
         if ((h == "HPL" || h == "G") && a.size() == 2 && a[0]->is("seq")) {
             std::vector<F::Ref> args{a[1]};
             args.insert(args.end(), a[0]->args.begin(), a[0]->args.end());

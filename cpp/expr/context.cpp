@@ -90,6 +90,10 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::Eq, "eq", "Equal", 2},       {Builtin::Ne, "ne", "Unequal", 2},
     {Builtin::Not, "not", "Not", 1},
     {Builtin::True, "true", "True", 0},    {Builtin::False, "false", "False", 0},
+    {Builtin::Floor, "floor", "Floor", 1}, {Builtin::Ceil, "ceil", "Ceiling", 1},
+    {Builtin::Truncate, "truncate", "IntegerPart", 1}, {Builtin::Round, "round", "Round", 1},
+    {Builtin::FractionalPart, "fractionalPart", "FractionalPart", 1}, {Builtin::Sign, "sign", "Sign", 1},
+    {Builtin::UnitStep, "unitStep", "UnitStep", 1},
 };
 const BuiltinInfo* info(Builtin b) {
     for (const auto& i : kBuiltins)
@@ -330,6 +334,8 @@ Special special_from_name(const std::string& name) {
     if (name == "and") return Special::And;
     if (name == "or") return Special::Or;
     if (name == "piecewise") return Special::Piecewise;
+    if (name == "min") return Special::Min;
+    if (name == "max") return Special::Max;
     return Special::None;
 }
 

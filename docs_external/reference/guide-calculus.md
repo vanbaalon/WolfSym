@@ -75,6 +75,13 @@ and numerical evaluation in certified ball arithmetic (Arb).
 - [`piecewise`](piecewise.md) — the first value whose condition holds, else the default.
 - [`truth`](truth.md) — True, False or Unknown.
 
+## Real scalar helpers
+
+- [`floor`](floor.md) — the greatest integer ≤ x.
+- [`sign`](sign.md) — −1, 0 or 1 for real x (not the phase of a complex number).
+- [`minimum`](minimum.md) — the least of real values.
+- [`discontinuities`](discontinuities.md) — predicates that hold where e may jump or have a kink in the real variable x.
+
 ## Numerical evaluation
 
 - [`evaluate`](evaluate.md) — substitutes exact values (backend "exact", the default) and returns an expression.

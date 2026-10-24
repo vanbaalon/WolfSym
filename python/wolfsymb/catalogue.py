@@ -95,7 +95,31 @@ _PRED = {
     "true": _entry("True", 0, "logic", "Boolean", "nullary, printed true", series=False, diff=False),
     "false": _entry("False", 0, "logic", "Boolean", "nullary, printed false", series=False, diff=False),
 }
+_STEP_NOTE = ("real arguments only (a non-real number raises; NAN in complex C for non-real input); "
+              "Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError")
+_STEP = dict(arb_complex=False, series=False, diff="derivative head")
+_SCALAR = {
+    "floor": _entry("Floor", 1, "real helper", "R -> Z", "jumps at the integers", _STEP_NOTE, **_STEP),
+    "ceil": _entry("Ceiling", 1, "real helper", "R -> Z", "jumps at the integers", _STEP_NOTE, **_STEP),
+    "truncate": _entry("IntegerPart", 1, "real helper", "R -> Z", "towards 0; jumps at the non-zero integers",
+                       _STEP_NOTE, **_STEP),
+    "round": _entry("Round", 1, "real helper", "R -> Z", "ties to even (round(5/2) = 2); C rint",
+                    _STEP_NOTE + "; Python wolfsymb.round", **_STEP),
+    "fractionalPart": _entry("FractionalPart", 1, "real helper", "R -> (-1, 1)",
+                             "x - truncate(x): the sign of x (fractionalPart(-7/2) = -1/2)", _STEP_NOTE, **_STEP),
+    "sign": _entry("Sign", 1, "real helper", "R -> {-1, 0, 1}", "sign(0) = 0; not the phase of a complex number",
+                   _STEP_NOTE, **_STEP),
+    "unitStep": _entry("UnitStep", 1, "real helper", "R -> {0, 1}", "unitStep(0) = 1 (as Mathematica)",
+                       _STEP_NOTE, **_STEP),
+}
 _VAR = {
+    "min": _entry("Min", -1, "real helper", "R^n -> R", "flattened, numbers reduced, sorted; clamp(x, lo, hi) = "
+                  "min(max(x, lo), hi) (Mathematica Clip[x, {lo, hi}])",
+                  "real arguments only; C propagates NAN (unlike fmin); derivative piecewise (undefined at ties)",
+                  arb_complex=False, series=False),
+    "max": _entry("Max", -1, "real helper", "R^n -> R", "flattened, numbers reduced, sorted",
+                  "real arguments only; C propagates NAN (unlike fmax); derivative piecewise (undefined at ties)",
+                  arb_complex=False, series=False),
     "and": _entry("And", -1, "logic", "Boolean^n -> Boolean", "flattened, sorted; and() = true",
                   "Kleene logic; evaluated lazily", series=False, diff=False),
     "or": _entry("Or", -1, "logic", "Boolean^n -> Boolean", "flattened, sorted; or() = false",
@@ -117,7 +141,7 @@ _VAR = {
                     series=False),
 }
 
-_CATALOGUE = {**_ELEM, **_SPECIAL, **_PROJ, **_PRED, **_VAR}
+_CATALOGUE = {**_ELEM, **_SPECIAL, **_PROJ, **_PRED, **_SCALAR, **_VAR}
 
 
 def function_catalogue() -> dict:

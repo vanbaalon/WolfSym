@@ -525,8 +525,11 @@ bool is_known_real(const Expr& e, int depth) {
         case Kind::Call: {
             auto& c = as<CallNode>(e);
             if (c.head->is_derivative()) return false;
+            if (c.head->special == Special::Min || c.head->special == Special::Max) return true;
             switch (c.head->builtin) {
                 case Builtin::Re: case Builtin::Im: case Builtin::Abs: case Builtin::Arg: case Builtin::ATan2:
+                case Builtin::Floor: case Builtin::Ceil: case Builtin::Truncate: case Builtin::Round:
+                case Builtin::FractionalPart: case Builtin::Sign: case Builtin::UnitStep:
                     return true;
                 case Builtin::Exp: case Builtin::Sin: case Builtin::Cos: case Builtin::Tan: case Builtin::Sinh:
                 case Builtin::Cosh: case Builtin::Tanh: case Builtin::ATan: case Builtin::ASinh:
@@ -752,6 +755,132 @@ Expr piecewise_call(const Head* head, const std::vector<Expr>& args, Context* ct
     return raw_call(ctx, head, out);
 }
 
+// ---------------------------------------------------------------- real scalar helpers (GFX-CORE-003)
+
+bool is_rounding(Builtin b) {
+    return b == Builtin::Floor || b == Builtin::Ceil || b == Builtin::Truncate || b == Builtin::Round;
+}
+
+// floor/ceil/truncate/round of a rational; round is ties-to-even.
+Num round_rational(Builtin b, const Num& x) {
+    fmpz_t q;
+    fmpz_init(q);
+    const fmpz* n = fmpq_numref(x.re());
+    const fmpz* d = fmpq_denref(x.re());
+    switch (b) {
+        case Builtin::Floor: fmpz_fdiv_q(q, n, d); break;
+        case Builtin::Ceil: fmpz_cdiv_q(q, n, d); break;
+        case Builtin::Truncate: fmpz_tdiv_q(q, n, d); break;
+        default: {  // round: floor(x + 1/2), then to even on an exact tie
+            fmpz_t n2, d2;
+            fmpz_init(n2);
+            fmpz_init(d2);
+            fmpz_mul_ui(n2, n, 2);
+            fmpz_add(n2, n2, d);
+            fmpz_mul_ui(d2, d, 2);
+            fmpz_fdiv_q(q, n2, d2);                                  // floor((2n + d) / (2d))
+            if (fmpz_equal_ui(d, 2) && fmpz_is_odd(q)) fmpz_sub_ui(q, q, 1);   // x + 1/2 integer: a tie
+            fmpz_clear(n2);
+            fmpz_clear(d2);
+        }
+    }
+    Num r(q);
+    fmpz_clear(q);
+    return r;
+}
+
+// Integer-valued: integers, integer-assumed symbols, rounding calls, and sums, products and
+// non-negative integer powers of those with integer coefficients.
+bool is_integer_valued(const Expr& e, int depth = 0) {
+    if (depth > 32) return false;
+    switch (e.kind()) {
+        case Kind::Number: return num_of(e).is_integer();
+        case Kind::Symbol: return (as<SymbolNode>(e).assumptions & kInteger) != 0;
+        case Kind::Add: {
+            auto& a = as<AddNode>(e);
+            if (!a.constant.is_integer()) return false;
+            for (size_t i = 0; i < a.terms.size(); ++i)
+                if (!a.coeffs[i].is_integer() || !is_integer_valued(a.terms[i], depth + 1)) return false;
+            return true;
+        }
+        case Kind::Mul: {
+            auto& m = as<MulNode>(e);
+            if (!m.coeff.is_integer()) return false;
+            for (auto& f : m.factors)
+                if (!is_integer_valued(f, depth + 1)) return false;
+            return true;
+        }
+        case Kind::Pow: {
+            auto& p = as<PowNode>(e);
+            return is_integer_number(p.exp) && !num_of(p.exp).is_negative_real() && is_integer_valued(p.base, depth + 1);
+        }
+        case Kind::Call: {
+            auto& c = as<CallNode>(e);
+            if (c.head->is_derivative()) return false;
+            return is_rounding(c.head->builtin) || c.head->builtin == Builtin::Sign || c.head->builtin == Builtin::UnitStep;
+        }
+        default: return false;
+    }
+}
+
+std::optional<Expr> fold_scalar(const Head* head, const Expr& x, Context* ctx) {
+    Builtin b = head->builtin;
+    if (is_number(x)) {
+        const Num& n = num_of(x);
+        if (!n.is_real()) throw UnsupportedDomainError("'" + head->name + "' takes real values; a non-real number was given");
+        switch (b) {
+            case Builtin::Sign: return number(ctx, Num(fmpq_sgn(n.re())));
+            case Builtin::UnitStep: return number(ctx, Num(fmpq_sgn(n.re()) >= 0 ? 1 : 0));
+            case Builtin::FractionalPart: return number(ctx, n - round_rational(Builtin::Truncate, n));
+            default: return number(ctx, round_rational(b, n));
+        }
+    }
+    uint32_t a = x.kind() == Kind::Symbol ? as<SymbolNode>(x).assumptions : 0;
+    bool integer_valued = is_integer_valued(x);
+    if (is_rounding(b) && integer_valued) return x;
+    if (b == Builtin::FractionalPart && integer_valued) return ctx->zero();
+    if (b == Builtin::Sign) {
+        if (a & kPositive) return ctx->one();
+        if (a & kNegative) return ctx->minus_one();
+        if (x.kind() == Kind::Call && as<CallNode>(x).head->builtin == Builtin::Sign) return x;
+    }
+    if (b == Builtin::UnitStep) {
+        if (a & (kPositive | kNonnegative)) return ctx->one();
+        if (a & kNegative) return ctx->zero();
+    }
+    return std::nullopt;
+}
+
+// min/max: flattened, real numbers reduced to the extreme one, duplicates removed, canonical order.
+Expr minmax_call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
+    if (args.empty()) throw ArityError("'" + head->name + "' needs at least one argument");
+    bool is_min = head->special == Special::Min;
+    std::vector<Expr> flat;
+    ExprSet seen;
+    std::optional<Num> best;
+    std::vector<Expr> stack(args.rbegin(), args.rend());
+    while (!stack.empty()) {
+        Expr a = stack.back();
+        stack.pop_back();
+        if (a.kind() == Kind::Call && as<CallNode>(a).head == head) {
+            auto& inner = as<CallNode>(a).args;
+            for (auto it = inner.rbegin(); it != inner.rend(); ++it) stack.push_back(*it);
+            continue;
+        }
+        if (is_number(a)) {
+            const Num& n = num_of(a);
+            if (!n.is_real()) throw UnsupportedDomainError("'" + head->name + "' takes real values; a non-real number was given");
+            if (!best || (is_min ? n.compare(*best) < 0 : n.compare(*best) > 0)) best = n;
+            continue;
+        }
+        if (seen.insert(a).second) flat.push_back(a);
+    }
+    if (best) flat.push_back(number(ctx, *best));
+    if (flat.size() == 1) return flat[0];
+    std::sort(flat.begin(), flat.end(), [](const Expr& x, const Expr& y) { return compare(x, y) < 0; });
+    return raw_call(ctx, head, flat);
+}
+
 }  // namespace
 
 Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
@@ -761,6 +890,7 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
     for (auto& a : args)
         if (a.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use wolfsymb.import_");
     if (head->special == Special::And || head->special == Special::Or) return logic_call(head, args, ctx);
+    if (head->special == Special::Min || head->special == Special::Max) return minmax_call(head, args, ctx);
     if (head->special == Special::Piecewise) {
         if (args.empty()) throw ArityError("piecewise needs at least a default value");
         return piecewise_call(head, args, ctx);
@@ -811,6 +941,10 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         case Builtin::Lt: case Builtin::Le: case Builtin::Eq: case Builtin::Ne: case Builtin::Not:
         case Builtin::True: case Builtin::False:
             if (auto r = fold_predicate(head, args, ctx)) return *r;
+            return raw_call(ctx, head, args);
+        case Builtin::Floor: case Builtin::Ceil: case Builtin::Truncate: case Builtin::Round:
+        case Builtin::FractionalPart: case Builtin::Sign: case Builtin::UnitStep:
+            if (auto r = fold_scalar(head, args[0], ctx)) return *r;
             return raw_call(ctx, head, args);
         default: break;
     }

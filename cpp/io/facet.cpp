@@ -1151,6 +1151,11 @@ private:
         if (n.text == "conjugate" && a.size() == 1) return "\\overline{" + print(a[0]) + "}";
         if (n.text == "abs" && a.size() == 1) return "\\left|" + print(a[0]) + "\\right|";
         if (n.text == "arg" && a.size() == 1) return "\\arg" + paren(print(a[0]));
+        if (n.text == "floor" && a.size() == 1) return "\\left\\lfloor " + print(a[0]) + " \\right\\rfloor";
+        if (n.text == "ceil" && a.size() == 1) return "\\left\\lceil " + print(a[0]) + " \\right\\rceil";
+        if (n.text == "sign" && a.size() == 1) return "\\operatorname{sgn}" + paren(print(a[0]));
+        if (n.text == "unitStep" && a.size() == 1) return "\\theta" + paren(print(a[0]));
+        if ((n.text == "min" || n.text == "max") && !a.empty()) return "\\" + n.text + paren(args(a));
         if (n.text == "exp" && a.size() == 1) return "e^{" + print(a[0]) + "}";
         if (n.text == "polygamma" && a.size() == 2) return "\\psi^{(" + print(a[0]) + ")}" + paren(print(a[1]));
         if (n.text == "hpl" && a.size() >= 2) return "H_{" + args(a, 1) + "}" + paren(print(a[0]));

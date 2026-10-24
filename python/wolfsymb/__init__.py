@@ -116,6 +116,16 @@ from .api import (
     conjugate,
     modulus,
     arg,
+    floor,
+    ceil,
+    truncate,
+    fractionalPart,
+    sign,
+    unitStep,
+    minimum,
+    maximum,
+    clamp,
+    discontinuities,
     atanh,
     budget,
     cancel,
@@ -202,6 +212,30 @@ def abs(z):
     if isinstance(z, (int, float, complex, _fractions.Fraction)) and not isinstance(z, bool):
         return _builtins.abs(z)
     return modulus(z)
+
+
+def round(x, ndigits=None):
+    """The nearest integer to an expression, ties to even (as Mathematica's Round); Python numbers and
+    round(x, ndigits) get Python's round."""
+    from .api import roundEven
+    if isinstance(x, Expr) and ndigits is None:
+        return roundEven(x)
+    return _builtins.round(x) if ndigits is None else _builtins.round(x, ndigits)
+
+
+def min(*args, **kwargs):
+    """min of real expressions (wolfsymb.minimum); without an expression argument, Python's min
+    (iterables, key=, default=)."""
+    if not kwargs and args and any(isinstance(a, Expr) for a in args):
+        return minimum(*args)
+    return _builtins.min(*args, **kwargs)
+
+
+def max(*args, **kwargs):
+    """max of real expressions (wolfsymb.maximum); otherwise Python's max."""
+    if not kwargs and args and any(isinstance(a, Expr) for a in args):
+        return maximum(*args)
+    return _builtins.max(*args, **kwargs)
 
 
 __all__ = [name for name in dir() if not name.startswith("_") and name != "api"]

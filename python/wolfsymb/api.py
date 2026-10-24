@@ -276,6 +276,87 @@ def atan2(y, x):
     return _core.builtin_function("atan2", y.context)(y, x)
 
 
+# Real scalar helpers (GFX-CORE-003): real arguments (a non-real number raises). Exact on rationals and
+# integer-assumed symbols; in Arb a value next to a jump is decided at higher precision, never guessed.
+# Derivatives stay unevaluated derivative heads (no zero derivative across a jump); no series.
+floor = _builtin("floor")
+ceil = _builtin("ceil")
+truncate = _builtin("truncate")
+roundEven = _builtin("round")       # exported as wolfsymb.round (ties to even, as Mathematica's Round)
+fractionalPart = _builtin("fractionalPart")
+sign = _builtin("sign")
+unitStep = _builtin("unitStep")
+floor.__doc__ = "The greatest integer <= x."
+ceil.__doc__ = "The least integer >= x."
+truncate.__doc__ = "x rounded towards 0 (Mathematica's IntegerPart)."
+roundEven.__doc__ = "The nearest integer to x, ties to even (round(5/2) = 2, as Mathematica's Round)."
+fractionalPart.__doc__ = "x - truncate(x), with the sign of x (as Mathematica's FractionalPart)."
+sign.__doc__ = "The sign -1, 0 or 1 of a real x (not the phase of a complex number)."
+unitStep.__doc__ = "0 for x < 0, 1 for x >= 0 (as Mathematica's UnitStep)."
+
+
+def _minmax(name: str, args):
+    if not args:
+        raise TypeError(f"{name} needs at least one argument")
+    ctx = next((a.context for a in args if isinstance(a, Expr)), None)
+    return _core.function(name, -1, _ctx(ctx))(*[_as_expr(a, ctx) for a in args])
+
+
+def minimum(*args):
+    """min(a1, ..., an) of real values: flattened, numbers reduced, duplicates dropped (wolfsymb.min)."""
+    return _minmax("min", args)
+
+
+def maximum(*args):
+    """max(a1, ..., an) of real values (wolfsymb.max)."""
+    return _minmax("max", args)
+
+
+def clamp(x, lo, hi):
+    """min(max(x, lo), hi), as Mathematica's Clip[x, {lo, hi}]."""
+    return minimum(maximum(x, lo), hi)
+
+
+def discontinuities(e, x) -> list:
+    """The places where e may jump or have a kink as a function of the real variable x, as predicates
+    that hold on them: floor(f) and its relatives give eq(fractionalPart(f), 0) (f an integer), round
+    gives eq(fractionalPart(f + 1/2), 0), sign and unitStep give eq(f, 0), min/max give eq(a, b) for
+    each pair, piecewise its conditions' boundaries eq(a, b). Only the parts that depend on x are listed;
+    the list is a superset (a listed place need not be a jump)."""
+    e = _as_expr(e)
+    x = _as_expr(x, e.context)
+    out, seen = [], set()
+
+    def add(c):
+        if c not in seen and c != false:
+            seen.add(c)
+            out.append(c)
+
+    stack, visited = [e], set()
+    while stack:
+        n = stack.pop()
+        if n in visited:
+            continue
+        visited.add(n)
+        stack.extend(n.args)
+        if n.kind != "call" or x not in _core.free_symbols(n):
+            continue
+        a = n.args
+        if n.name in ("floor", "ceil", "truncate", "fractionalPart"):
+            add(eq(fractionalPart(a[0]), 0))
+        elif n.name == "round":
+            add(eq(fractionalPart(a[0] + rational(1, 2)), 0))
+        elif n.name in ("sign", "unitStep"):
+            add(eq(a[0], 0))
+        elif n.name in ("min", "max"):
+            for i in range(len(a)):
+                for j in range(i + 1, len(a)):
+                    add(eq(a[i], a[j]))
+        elif n.name in ("lt", "le", "eq", "ne"):
+            add(eq(a[0], a[1]))
+    return out
+
+
 # Predicates and piecewise (GFX-CORE-002). Constructors, not Python operators: == on expressions stays
 # structural equality, and bool() of an undecided predicate is never taken silently.
 def _binary_builtin(name: str, swap: bool = False):

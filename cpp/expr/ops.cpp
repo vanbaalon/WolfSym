@@ -236,6 +236,24 @@ private:
             out.push_back(memo_.at(a.back()));
             return call(as<CallNode>(n).head, out, ctx_);
         }
+        if (n.kind() == Kind::Call && (as<CallNode>(n).head->special == Special::Min ||
+                                       as<CallNode>(n).head->special == Special::Max)) {
+            // min(a1, ..., ak)' = piecewise(a1', a1 <= a2 && ... && a1 <= ak, a2', ..., ak') (undefined where
+            // two arguments meet with different slopes); max with >=.
+            auto& a = as<CallNode>(n).args;
+            bool is_min = as<CallNode>(n).head->special == Special::Min;
+            const Head* le = ctx_->builtin(Builtin::Le);
+            std::vector<Expr> out;
+            for (size_t i = 0; i + 1 < a.size(); ++i) {
+                std::vector<Expr> conds;
+                for (size_t j = i + 1; j < a.size(); ++j)
+                    conds.push_back(is_min ? call(le, {a[i], a[j]}, ctx_) : call(le, {a[j], a[i]}, ctx_));
+                out.push_back(memo_.at(a[i]));
+                out.push_back(call(ctx_->function("and", -1), conds, ctx_));
+            }
+            out.push_back(memo_.at(a.back()));
+            return call(ctx_->function("piecewise", -1), out, ctx_);
+        }
         for (const Expr& k : children(n))
             if (is_boolean(k) && depends_on(k, x_))
                 throw UnsupportedDomainError("diff: a predicate depending on the variable is a step function "

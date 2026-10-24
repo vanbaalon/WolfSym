@@ -26,6 +26,7 @@ and numerical evaluation in certified ball arithmetic (Arb).
                                               "polygamma"]),
         ("Complex parts and phase", ["re", "im", "conjugate", "modulus", "arg", "atan2"]),
         ("Predicates and piecewise", ["lt", "eq", "and_", "not_", "piecewise", "truth"]),
+        ("Real scalar helpers", ["floor", "sign", "minimum", "discontinuities"]),
         ("Numerical evaluation", ["evaluate", "Ball", "function_catalogue"]),
     ],
     tutorial="""
@@ -670,6 +671,59 @@ ENTRIES += [
          "test. Free symbols left over, values on a boundary that balls cannot separate, or undecidable equality give "
          "`Unknown`, whose `bool()` raises."],
         ["truth(lt(pi, Fraction(22, 7)))", "truth(lt(x, 1)), truth(lt(x, 1), {x: 0})"]),
+]
+
+STEP_CODE = ("Real arguments only: a non-real number raises `UnsupportedDomainError`. Arb: a value next to a jump is decided "
+             "at higher precision; a ball that stays on the jump raises `NumericalPrecisionError` (no value is guessed). "
+             "`codegen.compile`: C floor/ceil/trunc/rint, NAN in, NAN out; complex code takes real input and gives NAN "
+             "otherwise. Derivatives stay unevaluated derivative heads (never a zero derivative across a jump); no series.")
+
+ENTRIES += [
+    fun("floor", [("floor(x)", "the greatest integer ≤ x."), ("ceil(x)", "the least integer ≥ x."),
+                  ("truncate(x)", "x rounded towards 0 (Mathematica `IntegerPart`)."),
+                  ("round(x)", "the nearest integer, ties to even: round(5/2) = 2 (as Mathematica's `Round`)."),
+                  ("fractionalPart(x)", "x − truncate(x), with the sign of x.")],
+        ["L0: exact on rational numbers; the identity on integer-valued arguments (integers, `integer=True` symbols, "
+         "rounding calls and integer combinations of them), and fractionalPart of those is 0.",
+         "`wolfsymb.round` falls back to Python's round for Python numbers and for round(x, ndigits). Mathematica "
+         "`Floor`, `Ceiling`, `IntegerPart`, `Round`, `FractionalPart`; LaTeX ⌊x⌋, ⌈x⌉. Scripts: `floor`, `ceil` "
+         "(`ceiling`), `truncate`, `round`, `fractionalPart`; a closed argument gives the integer (floor(pi) = 3).",
+         STEP_CODE],
+        ["[f(Fraction(-7, 2)) for f in (floor, ceil, truncate, round, fractionalPart)]",
+         "[round(Fraction(k, 2)) for k in (-3, -1, 1, 3, 5)]",
+         "n = symbol('n', integer=True)\nfloor(n + 1), fractionalPart(2 * n)",
+         "evaluate(floor(1 - pi / 10**40), backend='arb', digits=10)"],
+        issues=["# raises: a ball that stays on the jump, no value is claimed\n"
+                "evaluate(floor(sin(pi / 7)**2 + cos(pi / 7)**2), backend='arb')"],
+        mma="Floor[x]"),
+    fun("sign", [("sign(x)", "−1, 0 or 1 for real x (not the phase of a complex number)."),
+                 ("unitStep(x)", "0 for x < 0 and 1 for x ≥ 0 (unitStep(0) = 1, as Mathematica's `UnitStep`).")],
+        ["L0: exact on numbers and on `positive=True` / `negative=True` symbols; sign(sign(x)) = sign(x).",
+         "Mathematica `Sign` (real arguments; Mathematica's complex Sign z/|z| is not supported), `UnitStep`; LaTeX "
+         "sgn, θ.", STEP_CODE],
+        ["sign(-3), sign(0), unitStep(0)", "p = symbol('p', positive=True)\nsign(p), unitStep(-p)"],
+        issues=["# raises: sign is not the complex phase\nsign(I)"],
+        mma="Sign[x]"),
+    fun("minimum", [("minimum(a1, ..., an), wolfsymb.min(...)", "the least of real values."),
+                    ("maximum(a1, ..., an), wolfsymb.max(...)", "the greatest."),
+                    ("clamp(x, lo, hi)", "min(max(x, lo), hi), as Mathematica's `Clip[x, {lo, hi}]`.")],
+        ["L0: nested calls flattened, numbers reduced to the extreme one, duplicates dropped, canonical order. "
+         "`wolfsymb.min` / `wolfsymb.max` fall back to Python's min/max when no argument is an expression "
+         "(iterables, key=, default=).",
+         "Derivative: piecewise, min(a, b)′ = piecewise(a′, a ≤ b, b′) (undefined where the arguments meet with "
+         "different slopes). Arb: arb_min/arb_max. Generated C propagates NAN (C's fmin/fmax alone would drop it). "
+         "Mathematica `Min`, `Max`, `Clip[x, {lo, hi}]`; scripts `min`, `max`, `clamp`, `clip`."],
+        ["x, y = symbol('x', real=True), symbol('y', real=True)\nmin(3, x, Fraction(1, 2), min(y, x))",
+         "clamp(x, 0, 1)", "diff(max(x**2, x), x)", "to_mathematica(clamp(x, 0, 1))"],
+        mma="Min[a, b, ...]"),
+    fun("discontinuities", [("discontinuities(e, x)", "predicates that hold where e may jump or have a kink in the real "
+                                                      "variable x.")],
+        ["floor/ceil/truncate/fractionalPart(f) give eq(fractionalPart(f), 0); round(f) gives "
+         "eq(fractionalPart(f + 1/2), 0); sign and unitStep give eq(f, 0); min/max give eq(a, b) for each pair; "
+         "predicates (piecewise conditions) give the boundary eq(a, b). Only parts depending on x are listed.",
+         "A superset: a listed place need not be a jump. Meant for graphics to split curves, not as a proof."],
+        ["x, y = symbol('x', real=True), symbol('y', real=True)\n"
+         "discontinuities(floor(2 * x) + max(x, y) + piecewise([(1, lt(x, 0))], default=0), x)"]),
 ]
 
 ENTRIES += [

@@ -28,6 +28,12 @@ SAMPLES = {
     "arg": (w.arg, [r(-7, 3)], [r(7, 3) + I / 2]), "atan2": (w.atan2, [r(1, 3), r(-1, 2)], [r(1, 3) + I / 2, r(-1, 2)]),
     "lt": (w.lt, [r(1, 3), r(1, 2)], [r(1, 3) + I / 2, r(1, 2)]), "le": (w.le, [r(1, 3), r(1, 2)], [r(1, 3) + I / 2, r(1, 2)]),
     "eq": (w.eq, [r(1, 3), r(1, 2)], [r(1, 3) + I / 2, r(1, 2)]), "ne": (w.ne, [r(1, 3), r(1, 2)], [r(1, 3) + I / 2, r(1, 2)]),
+    "floor": (w.floor, [r(7, 3)], [r(7, 3) + I / 2]), "ceil": (w.ceil, [r(7, 3)], [r(7, 3) + I / 2]),
+    "truncate": (w.truncate, [r(-7, 3)], [r(7, 3) + I / 2]), "round": (w.round, [r(7, 3)], [r(7, 3) + I / 2]),
+    "fractionalPart": (w.fractionalPart, [r(-7, 3)], [r(7, 3) + I / 2]),
+    "sign": (w.sign, [r(-7, 3)], [r(7, 3) + I / 2]), "unitStep": (w.unitStep, [r(-7, 3)], [r(7, 3) + I / 2]),
+    "min": (w.minimum, [r(7, 3), r(1, 2)], [r(7, 3) + I / 2, r(1, 2)]),
+    "max": (w.maximum, [r(7, 3), r(1, 2)], [r(7, 3) + I / 2, r(1, 2)]),
 }
 
 
@@ -121,7 +127,8 @@ def test_variadic_claims():
 
 def test_catalogue_is_json_and_covers_the_builtins():
     data = json.loads(json.dumps(CAT))
-    for name in ["exp", "log", "Gamma", "re", "arg", "atan2", "lt", "eq", "not", "true", "and", "or",
+    for name in ["exp", "log", "Gamma", "re", "arg", "atan2", "lt", "eq", "not", "true", "and", "or", "floor",
+                 "round", "sign", "unitStep", "min", "max",
                  "piecewise", "eta", "mzv", "hpl", "mpl", "ncmul", "declared"]:
         assert name in data and "evaluators" in data[name]
     assert data["atan2"]["mathematica"] == "ArcTan" and "y first" in data["atan2"]["branch"]
