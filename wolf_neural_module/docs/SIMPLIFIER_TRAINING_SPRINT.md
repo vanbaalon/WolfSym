@@ -13,6 +13,89 @@ research alternatives; NS-2 scope, exact-operation trust, explicit model selecti
 and promotion gates remain in force. The dated schedule below is a work plan,
 not a background job.
 
+### Implementation checkpoint — 24 October
+
+The revision below now has executable implementations and bounded pilots. The
+[implementation receipt](../reports/controller_implementation.json) pins sources,
+checkpoints, data, numerical parity and verification logs. This is an engineering
+checkpoint, not a completed Phase C scale gate or a production promotion.
+
+- **Arithmetic inputs:** `arithmetic-relations/4` preserves exact bounded rational
+  coefficient digits, variable incidence, relational triangles and designated
+  variable roles. Typed candidate features include selected/complement terms and
+  numerator/denominator context. Both diagnostic aliases now separate; golden
+  feature and symbol-renaming tests cover the change. Unsupported feature sizes
+  fail explicitly rather than silently collapsing values.
+- **Cheap native control:** `arithmetic-controller/2` is a 13,827-parameter MLP,
+  including its training-only semantic projection. Its benefit, operation-time
+  and stop outputs rank candidates inside the existing native B2 loop. B2 stays
+  the default. Amortized scheduling and common action-identity caching bound
+  overhead; linear and width-64 controls remain available. Native runtime 0.2.3
+  has no Python or ML framework dependency and dynamically links FLINT.
+- **Checked supervision:** matched sibling teachers spend the same total action
+  allowance on each chosen action plus its continuation. Pairwise, soft-CE,
+  NS-2-cost and first-root-factor-advantage objectives are implemented; unknown
+  continuations/reference values are masked. A shared semantic auxiliary learns
+  from checked equal pairs and independently separated negatives, while raw form
+  features remain available to the policy. It supplies no equality certificate.
+- **Cheap original data:** the corrected contrast factory proposes 200 original
+  arithmetic/structure contrasts. One shared garden stores expressions, with
+  immutable feature views and lineage-aware partitions. The current view admits
+  234 training and 12 validation frames across three held ancestry components.
+  Complete construction guards survive cancellation and all accepted edges and
+  endpoints retain their separate exact/independent/modular checks.
+- **Expert iteration:** a training-only student-failure round adds 49 frames at
+  twice the teacher action allowance and depth 12. Three new models were trained
+  on 283 training frames; the 12 validation frames are unchanged. Safe checkpoint
+  formats retain optimizer, RNG and sampler state. All six main/retrained models
+  pass NumPy/MLX/C++ tolerance checks and 216/216 real-panel golden rankings.
+- **Geometry and recipes:** a sparse typed relational prototype (29,891 weights)
+  has a capacity-matched 27,651-weight control and three-seed paired pilot. Twelve
+  replayable recipes have a deterministic portfolio control and a learned
+  expression-by-recipe selector. Train-only recipe oracle headroom was positive
+  on 2/16 inputs, allowing the selector pilot. Neither experiment establishes a
+  deployable advantage; the sparse model is not deployed natively.
+- **Deadline accounting:** isolated workers publish independently checked
+  incumbents before deadlines. Cold startup, resident loading, IPC, verification,
+  replacements and overruns are reported separately. This is not a real-time
+  guarantee or permission to restart an allowance after a native overrun.
+
+The [24-run objective/feature ablation](../reports/controller_ablations.json),
+[geometry pilot](../reports/controller_geometry.json),
+[recipe pilot](../reports/controller_recipes.json),
+[B2 comparison](../reports/controller_pilot.json) and
+[isolated deadline diagnostic](../reports/controller_deadlines.json) preserve
+negative findings. All three initial models fail the uniform-predictor validation
+CE gate. After expert iteration, only seed 2 narrowly beats uniform CE
+(1.7554 versus 1.7580); the other two fail. This does not meet the promotion gate.
+Do not scale or activate hyperbolic geometry/full equality saturation on the
+strength of these results. The immediate research gate remains a reproducible
+held-family ranking gain followed by a positive equal-time search interval.
+
+Verification: **440 module tests ON; 395 passing / 45 optional skips OFF**;
+native Catch2, ASan/UBSan and TSan each pass **172 assertions / eight cases**.
+Builds use isolated parent snapshot `a7af355`, preserving concurrent parent edits.
+Parent ON and OFF each report **612 passing, one skipped and the same three
+failures** in reference examples and solve expectations. Thus the moving-parent
+integration/no-model gate remains open. A garden auditor's overly strict
+assumption about reused stronger-domain queries was corrected; affected edges
+were replayed before clearing quarantine, with the local resolution journal
+retained. This was a metadata/auditor defect, not an admitted equality failure.
+
+Reproduce with `MLX_ENABLE_TF32=0`, one FLINT thread per worker and an explicitly
+selected compatible native build. Commands are in
+[`scripts/controller_campaign.py`](../scripts/controller_campaign.py)
+(`prepare`, `train`, `student`, `compare`, `recipes`),
+[`controller_deadline_report.py`](../scripts/controller_deadline_report.py), and
+[`controller_receipt.py`](../scripts/controller_receipt.py).
+Current local views are `local/controller-features-v5` and
+`local/controller-expert-v7`; models are `local/controller-final-v6/full` and
+`local/controller-expert-models-v7`, each under `seed-{0,1,2}/best`. Completed
+views cannot be overwritten; changed configurations need new output directories.
+Source snapshots and hashes distinguish historical prototypes from final runs.
+Frozen test expression shards, copied book inputs and extracted notebooks were
+not opened for training; raw source admission flags are unchanged.
+
 ### Findings that motivate the change
 
 The [reproducible diagnostic](../scripts/concept_diagnostics.py) and

@@ -5,6 +5,27 @@ graph models and authored-trajectory fine-tunes exist. **No model has passed
 the gate for stronger simplification than B2 or been promoted.** NS-2 v2.1
 remains the governing specification.
 
+The conceptual revision is implemented: arithmetic-aware features, a cheap native
+B2 controller, matched sibling teachers, semantic/pairwise supervision, checked
+recipe portfolios, sparse relational controls and a completed training-only
+expert-iteration round. See the [implementation receipt](controller_implementation.json)
+and [current campaign checkpoint](../docs/SIMPLIFIER_TRAINING_SPRINT.md#implementation-checkpoint--24-october).
+There is still **no demonstrated neural advantage or promotion**. Initial models
+all fail uniform validation CE; only one of three retrained seeds narrowly passes
+that individual metric. Later scaling gates remain open.
+
+| Current revision | Evidence | Gate |
+|---|---|---|
+| Native learned controller | Runtime 0.2.3 / arithmetic-relations/4; 13,827 parameters; shared native B2 loop; bounded immutable caches, explicit model selection | [Pilot versus B2](controller_pilot.json); positive held-family interval required |
+| Matched data and self-learning | 234 train / 12 validation frames, then 49 train-only student failures; one shared expression store, guarded independently checked endpoints | [Receipt and garden audit](controller_implementation.json); three held components are engineering evidence, not Phase C scale |
+| Training and geometry | 24 objective/feature ablation runs, six geometry controls, three expert retrains; 216/216 actual-panel NumPy/MLX/C++ golden rankings | [Ablations](controller_ablations.json), [geometry](controller_geometry.json); broad validation improvement still required |
+| Recipes and strict budgets | Twelve replayable recipes; oracle headroom 2/16 training cases; matched deterministic selector control; isolated checked incumbents | [Recipes](controller_recipes.json), [deadline observations](controller_deadlines.json); no speed/generalization claim |
+| Current verification | 440 module tests ON; 395 / 45 skips OFF; native, ASan/UBSan and TSan each 172 assertions / eight cases | Isolated parent `a7af355`: ON/OFF have identical three failures (612 pass / one skip); moving-parent integration remains open |
+
+The table below retains earlier campaign evidence and its then-open gates; the
+revision above supersedes pending implementation statements about native learned
+inference, arithmetic features, semantic training and student-failure mining.
+
 | Work | Evidence | Next gate |
 |---|---|---|
 | Version control / archives | Commits `e56131e`, `15f79d6`, `42baa43`; 22 local directories and historical plans archived | New work remains versioned |
