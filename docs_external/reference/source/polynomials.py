@@ -806,11 +806,11 @@ ENTRIES = [
                    "Other symbols are parameters and the basis is computed over Q(i)(parameters); every element is then primitive "
                    "over Q[parameters]. One real parameter uses evaluation and interpolation (F4 replays at many values of the "
                    "parameter, rational reconstruction in it; katsura-5 with a parameter: 0.26 s, Mathematica 3.8 s); "
-                   "two or three parameters: the first prime reconstructs recursively and learns which monomials occur, "
-                   "later primes interpolate sparsely in the outer parameters (Zippel), and the numerators over a common "
-                   "denominator are lifted (katsura-4 with two: 0.38 s, Mathematica 12.9 s; katsura-5 with two: 13 s, "
-                   "Mathematica over 20 minutes; katsura-4 with three: 1.7 s, Mathematica 50 s); more parameters use the "
-                   "generic Buchberger engine.",
+                   "two to six parameters: the first prime learns which monomials occur, one parameter at a time "
+                   "(Zippel), later primes interpolate sparsely in the outer parameters, and the numerators over a common "
+                   "denominator are lifted (katsura-4 with two: 0.29 s, Mathematica 12.9 s; katsura-5 with two: 8.5 s, "
+                   "Mathematica over 20 minutes; katsura-4 with four: 5.5 s, Buchberger 235 s). More parameters, or "
+                   "coefficients too large for the interpolation, use the generic Buchberger engine.",
                    "Over F_p the F4 linear algebra is Monte-Carlo by default: blocks of rows are replaced by random "
                    "combinations, reduced until several in a row vanish (a premature stop has probability below 1e-12 per "
                    "block); `probabilistic=False` reduces every row. Over Q the trace is learned exactly and the result is "

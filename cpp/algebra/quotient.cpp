@@ -325,7 +325,7 @@ std::optional<std::vector<MP>> groebner_f4(Work& w, const std::vector<MP>& input
     // parameter). Otherwise the block-order basis can be far larger than the basis over
     // Q(parameters), so other parameter cases use F4 only when asked for (engine "f4").
     const bool one_param = nx == ng + 1 && g_engine == "auto";
-    const bool few_params = nx > ng + 1 && nx <= ng + 3 && g_engine == "auto";
+    const bool few_params = nx > ng + 1 && nx <= ng + 6 && g_engine == "auto";
     if (nx > ng && g_engine != "f4" && !one_param && !few_params) return std::nullopt;
     std::vector<gb::QPoly> in;
     std::vector<slong> e(nv);

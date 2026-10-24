@@ -183,10 +183,22 @@ the same numbers of solutions and real solutions as msolve. WolfSymb uses 8 thre
   noon systems Singular's `std` is about as fast (noon-6: 0.027 s against 0.032 s).
   msolve does not compute bases over Q; the msolve paper reports its basis over Q at 3–4× a single prime,
   which here is about 3–4 s for katsura-10 on one thread.
-- **Modulo a prime**, WolfSymb is ahead of msolve also on one thread (`set_threads(1)`, end to end with the
-  conversion of the input and the output): katsura-10 0.56 s against 1.02 s, katsura-9 0.112 s against
-  0.156 s, noon-7 0.082 s against 0.092 s, eco-10 0.038 s against 0.056 s, cyclic-7 0.045 s against 0.058 s.
-  On 8 threads katsura-10 takes 0.27 s.
+- **Modulo a prime on one thread** (`set_threads(1)`), best of 5 in one session against msolve 0.10.1
+  (`-t 1 -g 2`); WolfSymb is timed end to end (expressions in, expressions out) and also by its F4 alone, msolve by
+  process wall time and by its own reported time:
+
+  | System | WolfSymb end to end | WolfSymb F4 | msolve wall | msolve own |
+  |---|---:|---:|---:|---:|
+  | cyclic-6 | 0.0014 s | 0.0010 s | 0.0079 s | 0.00 s |
+  | cyclic-7 | 0.0432 s | 0.0352 s | 0.0596 s | 0.05 s |
+  | katsura-8 | 0.0245 s | 0.0144 s | 0.0326 s | 0.02 s |
+  | katsura-9 | 0.109 s | 0.070 s | 0.154 s | 0.13 s |
+  | katsura-10 | 0.549 s | 0.384 s | 1.011 s | 0.92 s |
+  | eco-10 | 0.0377 s | 0.0252 s | 0.0563 s | 0.04 s |
+  | noon-6 | 0.0125 s | 0.0076 s | 0.0197 s | 0.01 s |
+  | noon-7 | 0.0811 s | 0.0525 s | 0.0936 s | 0.07 s |
+
+  Every basis has the size msolve reports. On 8 threads katsura-10 takes 0.27 s.
 - **What made the difference.** The row reduction over F_p is Monte-Carlo by default, as in FGb and msolve's
   probabilistic mode: each block of rows is replaced by random combinations, reduced until several in a row
   vanish (the number is chosen so that a premature stop has probability below 1e-12 per block); 88% of
@@ -209,18 +221,37 @@ the same numbers of solutions and real solutions as msolve. WolfSymb uses 8 thre
 
   | System | WolfSymb | Mathematica 15 |
   |---|---:|---:|
-  | katsura-5, one parameter | 0.26 s | 3.82 s |
-  | katsura-4, two parameters | 0.38 s | 12.9 s |
-  | katsura-5, two parameters (36 MB of output) | 12.8 s | > 1200 s |
-  | katsura-4, three parameters (`+ c·x2` in the second equation) | 1.65 s | 50.4 s |
+  | katsura-5, one parameter | 0.29 s | 3.82 s |
+  | katsura-4, two parameters | 0.29 s | 12.9 s |
+  | katsura-5, two parameters (36 MB of output) | 8.5 s | > 1200 s |
+  | katsura-4, three parameters (`+ c·x2` in the second equation) | 1.4 s | 50.4 s |
 
-  Evaluation and interpolation. The first prime reconstructs densely and learns the supports (which
-  monomials of the parameters occur in each coefficient); every further prime is interpolated sparsely in the
-  outer parameters (Zippel): at geometric values of t_1..t_{k-1}, only t_0 is reconstructed, the scale of the
-  common denominator comes from one small linear system per element, and each coefficient is solved from as
-  many values as it has terms (transposed Vandermonde). katsura-5 with two parameters needs 80 × 49 replays per
-  prime instead of 80 × 196. Each prime's result becomes numerators over a common denominator modulo p before
-  lifting, so no multivariate gcd over Q is computed. Before this work the same system took 307 s.
+  Four to six parameters (further `+ d·x3` in the third equation, `+ e·x1` in the first, `+ f·x0²` in the
+  second), against WolfSymb's generic Buchberger engine over Q(parameters):
+
+  | System | F4 interpolation | Buchberger |
+  |---|---:|---:|
+  | katsura-3, four parameters | 0.23 s | 0.27 s |
+  | katsura-3, five parameters | 0.61 s | 0.51 s |
+  | katsura-3, six parameters | 8.0 s | 7.3 s |
+  | katsura-4, four parameters (8.5 MB) | 5.5 s | 235 s |
+  | katsura-4, five parameters (15 MB) | 15 s | 460 s |
+  | katsura-5, three parameters (129 MB) | 42 s | – |
+
+  Every result was checked at three random rational points of the parameters against the basis of the
+  specialised system computed directly over Q, and where Buchberger finishes the bases are identical.
+  katsura-4 with six parameters (coefficients with thousands of terms) is beyond the interpolation: the plan for
+  the later primes needs too many points, and the generic engine takes over (and does not finish either).
+
+  Evaluation and interpolation. The first prime learns the supports (which monomials of the parameters
+  occur in each coefficient) one parameter at a time (Zippel): dense reconstruction in two parameters, then each
+  further parameter s from sparse evaluations at several values of s, each coefficient being C(s)/mu(s) with
+  mu the leading coefficient of the common denominator. Every further prime is interpolated sparsely: at
+  geometric values of t_1..t_{k-1} only t_0 is reconstructed, the scale of the common denominator comes from
+  one small linear system per element (partner coefficients whose gcd with it is 1), and each coefficient is
+  solved from as many values as it has terms (transposed Vandermonde). Each prime's result becomes numerators
+  over a common denominator modulo p before lifting, so no multivariate gcd over Q is computed. Before this
+  work katsura-5 with two parameters took 307 s.
 - msolve's input parser silently misreads parentheses and repeated factors (`x*x`); the driver therefore feeds
   it expanded input. An earlier run with unexpanded input timed different systems.
 - Reproduce: `python -m tests.benchmarks.groebner_bench wolfsymb | singular | msolve`, then `report`;

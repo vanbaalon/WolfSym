@@ -241,3 +241,24 @@ def test_three_parameter_interpolation_matches_generic():
 def test_monte_carlo_linear_algebra_matches_exact(name, p):
     gens, polys = _system(name)
     assert ws.groebner_basis(polys, gens, modulus=p) == ws.groebner_basis(polys, gens, modulus=p, probabilistic=False)
+
+
+def test_four_parameter_interpolation_matches_generic():
+    # The first prime learns the supports one parameter at a time (Zippel); later primes are sparse.
+    from tests.benchmarks.groebner_bench import katsura
+    a, b, c, d = ws.symbols("a b c d")
+    xs, eqs = katsura(3)
+    gens = list(ws.symbols(" ".join(xs)))
+    env = dict(zip(xs, gens))
+    polys = [ws.parse(e, symbols=env) for e in eqs]
+    polys[-1] = polys[-1] + a * gens[1]
+    polys[0] = polys[0] + b * gens[0] ** 2
+    polys[1] = polys[1] + c * gens[2]
+    polys[2] = polys[2] + d * gens[3]
+    A = ws.groebner_basis(polys, gens)
+    _core.set_groebner_engine("buchberger")
+    try:
+        B = ws.groebner_basis(polys, gens)
+    finally:
+        _core.set_groebner_engine("auto")
+    assert sorted(map(str, A)) == sorted(map(str, B))

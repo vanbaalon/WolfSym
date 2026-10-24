@@ -547,14 +547,15 @@ bool combine(const std::vector<const Nest*>& subs, const std::vector<ulong>& xs,
     return true;
 }
 
-// Points needed per level: at level m (parameter t_{m-1}) the most unknowns of a
+// Points needed per level: the root of a nested function reconstructs t_0 (level 1 of rec),
+// its coefficients t_1 (level 2), and so on; at each level the most unknowns of a
 // reconstruction, deg num + deg den + 1, over the nodes of that depth.
-void level_needs(const Nest& n, int m, std::vector<size_t>& need) {
-    if (n.leaf || m == 0) return;
+void level_needs(const Nest& n, int level, int k, std::vector<size_t>& need) {
+    if (n.leaf || level > k) return;
     size_t u = n.num.size() + (n.den.empty() ? 0 : n.den.size() - 1);  // (dn + 1) + dd
-    need[m] = std::max(need[m], u);
-    for (auto& c : n.num) level_needs(c, m - 1, need);
-    for (auto& c : n.den) level_needs(c, m - 1, need);
+    need[level] = std::max(need[level], u);
+    for (auto& c : n.num) level_needs(c, level + 1, k, need);
+    for (auto& c : n.den) level_needs(c, level + 1, k, need);
 }
 
 // The basis modulo p as nested rational functions of t_0..t_{m-1}, the other parameters fixed
@@ -791,7 +792,9 @@ struct SparsePlan {
         size_t first = 0, nterms = 0;  // rows first..first+nterms-1 are the P_j, row first+nterms is L
         uint32_t dL = 0;
         size_t lam_group = 0;          // the group of L at t_0^dL (lambda)
-        std::vector<std::pair<size_t, size_t>> candidates;  // (row, group) for lambda's system, smallest first
+        // Partner sets for lambda's system, smallest first: (row, group) coefficients Q with
+        // Q = lambda * (known values) and gcd(lambda, Q, ...) = 1 over the set.
+        std::vector<std::vector<std::pair<size_t, size_t>>> candidates;
     };
     std::vector<El> els;
     std::vector<std::vector<Group>> groups;  // per row, by e0
@@ -837,8 +840,10 @@ SparsePlan make_plan(const std::vector<std::vector<std::vector<uint32_t>>>& supp
         E.dL = P.groups[lr][E.lam_group].e0;
         size_t nlam = P.groups[lr][E.lam_group].rest.size();
         if (nlam > 1) {
-            // Partners Q with Q = lambda * (known values): gcd(Q, lambda) = 1, else the system
-            // for (Q, lambda) has a family of solutions. Smallest systems first.
+            // Partners Q with Q = lambda * (known values) and gcd(lambda, partners) = 1, else the
+            // system has a family of solutions: single coprime partners if there are any, else a
+            // set chosen greedily (no factor of lambda divides every coefficient of the element:
+            // the lcm L has no content). Smallest systems first.
             std::vector<std::pair<size_t, std::pair<size_t, size_t>>> cand;
             for (size_t q = r; q <= lr; ++q)
                 for (size_t g = 0; g < P.groups[q].size(); ++g)
@@ -855,8 +860,29 @@ SparsePlan make_plan(const std::vector<std::vector<std::vector<uint32_t>>>& supp
                     if (nmod_mpoly_is_zero(Q.p, ctx)) continue;
                     nmod_mpoly_gcd(g.p, Q.p, lam.p, ctx);
                     if (nmod_mpoly_is_ui(g.p, ctx)) {
-                        E.candidates.push_back(cand[c].second);
+                        E.candidates.push_back({cand[c].second});
                         P.M = std::max(P.M, cand[c].first + 1);
+                    }
+                }
+                if (E.candidates.empty()) {
+                    NM h(ctx);
+                    nmod_mpoly_set(g.p, lam.p, ctx);
+                    std::vector<std::pair<size_t, size_t>> set;
+                    size_t unknowns = nlam - 1;
+                    for (size_t c = 0; c < cand.size() && !nmod_mpoly_is_ui(g.p, ctx) && set.size() < 64; ++c) {
+                        auto [q, gi] = cand[c].second;
+                        group_poly(Q, rows[q], P.groups[q][gi].e0, k);
+                        if (nmod_mpoly_is_zero(Q.p, ctx)) continue;
+                        nmod_mpoly_gcd(h.p, g.p, Q.p, ctx);
+                        if (nmod_mpoly_total_degree_si(h.p, ctx) < nmod_mpoly_total_degree_si(g.p, ctx)) {
+                            set.push_back(cand[c].second);
+                            unknowns += P.groups[q][gi].rest.size();
+                            nmod_mpoly_swap(g.p, h.p, ctx);
+                        }
+                    }
+                    if (nmod_mpoly_is_ui(g.p, ctx)) {
+                        P.M = std::max(P.M, (unknowns + set.size() - 1) / set.size() + 1);
+                        E.candidates.push_back(std::move(set));
                     }
                 }
             }
@@ -903,27 +929,31 @@ bool transposed_vandermonde(const std::vector<ulong>& w, const ulong* v, ulong p
     return true;
 }
 
-// Solves the square system A x = b modulo p (Gauss-Jordan); false if singular.
+// Solves A x = b modulo p, A with at least as many rows as columns (Gauss-Jordan); false
+// unless the solution exists and is unique.
 bool solve_dense(std::vector<std::vector<ulong>> A, std::vector<ulong> b, ulong p, std::vector<ulong>& x) {
-    const size_t n = b.size();
+    const size_t m = b.size(), n = A.empty() ? 0 : A[0].size();
     nmod_t mod;
     nmod_init(&mod, p);
     for (size_t c = 0; c < n; ++c) {
         size_t piv = c;
-        while (piv < n && !A[piv][c]) ++piv;
-        if (piv == n) return false;
+        while (piv < m && !A[piv][c]) ++piv;
+        if (piv == m) return false;
         std::swap(A[piv], A[c]);
         std::swap(b[piv], b[c]);
         ulong inv = n_invmod(A[c][c], p);
         for (size_t j = c; j < n; ++j) A[c][j] = nmod_mul(A[c][j], inv, mod);
         b[c] = nmod_mul(b[c], inv, mod);
-        for (size_t r = 0; r < n; ++r) {
+        for (size_t r = 0; r < m; ++r) {
             if (r == c || !A[r][c]) continue;
             ulong f = A[r][c];
             for (size_t j = c; j < n; ++j) A[r][j] = nmod_sub(A[r][j], nmod_mul(f, A[c][j], mod), mod);
             b[r] = nmod_sub(b[r], nmod_mul(f, b[c], mod), mod);
         }
     }
+    for (size_t r = n; r < m; ++r)
+        if (b[r]) return false;  // inconsistent
+    b.resize(n);
     x = std::move(b);
     return true;
 }
@@ -938,7 +968,8 @@ ulong mono_at(const std::vector<uint32_t>& e, const std::vector<ulong>& base, ul
 // The rows of one prime from the plan (nullopt: an unlucky prime or point; the caller then
 // reconstructs densely).
 std::optional<PolyRows> sparse_prime(const Learned& L, const std::vector<MParamPoly>& in, uint32_t p, int k, const SparsePlan& P,
-                                     const std::vector<size_t>& needs, size_t max_points, std::mt19937_64& rng) {
+                                     const std::vector<size_t>& needs, size_t max_points, std::mt19937_64& rng,
+                                     const std::vector<uint32_t>& tail = {}) {
     const ulong pinv = n_preinvert_limb(p);
     nmod_t mod;
     nmod_init(&mod, p);
@@ -967,8 +998,9 @@ std::optional<PolyRows> sparse_prime(const Learned& L, const std::vector<MParamP
     std::vector<size_t> sh0;
     for (size_t i = 0; i < npts; ++i) {
         check_deadline();
-        std::vector<uint32_t> point(k, 0);
+        std::vector<uint32_t> point(k + tail.size(), 0);  // the parameters after t_{k-1} are fixed to `tail`
         for (int r = 1; r < k; ++r) point[r] = (uint32_t)n_powmod2_ui_preinv(omega[r - 1], i + 1, p, pinv);
+        for (size_t r = 0; r < tail.size(); ++r) point[k + r] = tail[r];
         std::vector<size_t> hint = needs;
         std::mt19937_64 r2(rng());
         auto res = rec(L, in, p, 1, point, r2, max_points, hint, true, 1);
@@ -1026,20 +1058,31 @@ std::optional<PolyRows> sparse_prime(const Learned& L, const std::vector<MParamP
             for (size_t i = 0; i < npts; ++i) lam[i] = n_powmod2_ui_preinv(wl[0], i + 1, p, pinv);
         } else {
             bool solved = false;
-            for (auto [row, g] : E.candidates) {
-                const auto& wq = W[row][g];
-                const uint32_t e0 = P.groups[row][g].e0;
-                size_t nq = wq.size(), nl = wl.size() - 1, n = nq + nl;
-                if (n > P.M) continue;
-                std::vector<std::vector<ulong>> A(n, std::vector<ulong>(n));
-                std::vector<ulong> b(n), x;
-                for (size_t i = 0; i < n; ++i) {
-                    ulong kv = kval(i, row, e0);
-                    for (size_t e = 0; e < nq; ++e) A[i][e] = n_powmod2_ui_preinv(wq[e], i + 1, p, pinv);
-                    for (size_t e = 0, c = nq; e < wl.size(); ++e) {
-                        ulong m = n_powmod2_ui_preinv(wl[e], i + 1, p, pinv);
-                        if (e == lead) b[i] = nmod_mul(kv, m, mod);
-                        else A[i][c++] = nmod_neg(nmod_mul(kv, m, mod), mod);
+            for (const auto& set : E.candidates) {
+                // Unknowns: the coefficients of every partner, then those of lambda but its lead;
+                // per point, one equation per partner: Q(beta) - k(beta) lambda(beta) = 0.
+                size_t nq = 0, nl = wl.size() - 1;
+                for (auto [row, g] : set) nq += W[row][g].size();
+                const size_t n = nq + nl, pts_needed = (n + set.size() - 1) / set.size();
+                if (pts_needed > P.M) continue;
+                std::vector<std::vector<ulong>> A;
+                std::vector<ulong> b, x;
+                for (size_t i = 0; i < pts_needed; ++i) {
+                    size_t off = 0;
+                    for (auto [row, g] : set) {
+                        const auto& wq = W[row][g];
+                        ulong kv = kval(i, row, P.groups[row][g].e0);
+                        std::vector<ulong> eq(n, 0);
+                        for (size_t e = 0; e < wq.size(); ++e) eq[off + e] = n_powmod2_ui_preinv(wq[e], i + 1, p, pinv);
+                        off += wq.size();
+                        ulong rhs = 0;
+                        for (size_t e = 0, c = nq; e < wl.size(); ++e) {
+                            ulong m = n_powmod2_ui_preinv(wl[e], i + 1, p, pinv);
+                            if (e == lead) rhs = nmod_mul(kv, m, mod);
+                            else eq[c++] = nmod_neg(nmod_mul(kv, m, mod), mod);
+                        }
+                        A.push_back(std::move(eq));
+                        b.push_back(rhs);
                     }
                 }
                 if (!solve_dense(std::move(A), std::move(b), p, x)) continue;
@@ -1090,6 +1133,162 @@ std::optional<PolyRows> sparse_prime(const Learned& L, const std::vector<MParamP
     return rows;
 }
 
+// The first prime's rows for the parameters t_0..t_{k-1} (the others fixed to `tail`), by
+// Zippel's variable-by-variable learning: with s = t_{k-1}, the rows in t_0..t_{k-2} at one
+// value of s give the supports; further values of s are evaluated sparsely with them. Each
+// coefficient is then C(s) / mu(s), mu the leading coefficient of L in t_0..t_{k-2} (L is
+// lex-monic): mu is the lcm of the reconstructed denominators (no factor of mu divides every
+// coefficient), and the C are interpolated. Up to two parameters: dense recursion.
+struct Learn {
+    PolyRows rows;
+    std::vector<size_t> needs;  // needs[1]: points in t_0
+};
+
+std::optional<Learn> learn_rows(const Learned& L, const std::vector<MParamPoly>& in, uint32_t p, int k,
+                                const std::vector<uint32_t>& tail, size_t max_points, std::mt19937_64& rng, int threads) {
+    const int ktot = k + (int)tail.size();
+    if (k <= 2) {
+        std::vector<uint32_t> point(ktot, 0);
+        for (size_t r = 0; r < tail.size(); ++r) point[k + r] = tail[r];
+        std::vector<size_t> hint(ktot + 1, 0);
+        auto v = rec(L, in, p, k, point, rng, max_points, hint, false, threads);
+        if (!v) return std::nullopt;
+        Learn out;
+        out.rows = numerators(*v, k, p);
+        out.needs.assign(ktot + 1, 0);
+        for (auto& el : *v)
+            for (auto& nd : el) level_needs(nd, 1, k, out.needs);
+        for (int l = 1; l <= k; ++l) out.needs[l] += 1;
+        return out;
+    }
+    auto fresh = [&]() { return (uint32_t)(rng() % (p - 1)) + 1; };
+    std::vector<uint32_t> tail0{fresh()};
+    tail0.insert(tail0.end(), tail.begin(), tail.end());
+    auto base = learn_rows(L, in, p, k - 1, tail0, max_points, rng, threads);
+    if (!base) return std::nullopt;
+    std::vector<std::vector<std::vector<uint32_t>>> support;
+    for (auto& row : base->rows) {
+        support.emplace_back();
+        for (auto& [e, c] : row) support.back().push_back(e);
+    }
+    SparsePlan plan = make_plan(support, L.exps, k - 1, base->rows, p);
+    if (!plan.ok) return std::nullopt;
+    // Values of every coefficient (row r, support position q) at the values of s.
+    std::vector<ulong> S{tail0[0]};
+    std::vector<std::vector<std::vector<ulong>>> V(support.size());  // [r][q][point]
+    auto add_values = [&](const PolyRows& rows) {
+        for (size_t r = 0; r < support.size(); ++r) {
+            if (V[r].empty()) V[r].resize(support[r].size());
+            size_t at = 0;
+            std::vector<ulong> col(support[r].size(), 0);
+            for (auto& [e, c] : rows[r]) {
+                while (at < support[r].size() && support[r][at] < e) ++at;
+                if (at == support[r].size() || support[r][at] != e) return false;
+                col[at] = c;
+            }
+            for (size_t q = 0; q < col.size(); ++q) V[r][q].push_back(col[q]);
+        }
+        return true;
+    };
+    if (!add_values(base->rows)) return std::nullopt;
+    // Values of s are added in batches until the probes (every coefficient of the
+    // denominator rows, a few of every other row) reconstruct as rational functions of s;
+    // mu is the lcm of their denominators. Then one pass over all coefficients, in parallel:
+    // value * mu interpolates, checked at the last value (else more values of s).
+    std::vector<std::pair<size_t, size_t>> probes;
+    for (const auto& E : plan.els) {
+        const size_t lr = E.first + E.nterms;
+        for (size_t c = 0; c < V[lr].size(); ++c) probes.push_back({lr, c});
+        for (size_t r = E.first; r < lr; ++r)
+            for (size_t c = 0; c < V[r].size(); c += std::max<size_t>(1, V[r].size() / 3)) probes.push_back({r, c});
+    }
+    size_t failures = 0, target = 8;
+    auto more_values = [&](size_t upto) {
+        while (S.size() < upto) {
+            check_deadline();
+            if (failures > S.size() + 10) return false;
+            size_t want = upto - S.size();
+            std::vector<uint32_t> ss;
+            while (ss.size() < want) {
+                uint32_t v = fresh();
+                if (std::find(S.begin(), S.end(), (ulong)v) == S.end() && std::find(ss.begin(), ss.end(), v) == ss.end()) ss.push_back(v);
+            }
+            std::vector<uint64_t> seeds(ss.size());
+            for (auto& sd : seeds) sd = rng();
+            std::vector<std::optional<PolyRows>> got(ss.size());
+            std::atomic<size_t> next{0};
+            parallel_for(std::min<int>(std::max(1, threads), (int)ss.size()), [&](int) {
+                for (size_t q; (q = next.fetch_add(1)) < ss.size();) {
+                    std::vector<uint32_t> tl{ss[q]};
+                    tl.insert(tl.end(), tail.begin(), tail.end());
+                    std::mt19937_64 r2(seeds[q]);
+                    got[q] = sparse_prime(L, in, p, k - 1, plan, base->needs, max_points, r2, tl);
+                }
+            });
+            for (size_t q = 0; q < ss.size(); ++q) {
+                if (!got[q] || !add_values(*got[q])) { ++failures; continue; }
+                S.push_back(ss[q]);
+            }
+        }
+        return true;
+    };
+    const ulong pinv = n_preinvert_limb(p);
+    while (target <= max_points) {
+        if (!more_values(target + 2)) return std::nullopt;
+        const size_t N = S.size() - 2;  // reconstruction values; two check values
+        InterpPoints pts(S.data(), (slong)N, p);
+        NPoly mu(p), num(p), den(p), g(p), q(p);
+        nmod_poly_one(mu.p);
+        bool ok = true;
+        for (auto [r, c] : probes) {
+            if (!rational_reconstruct(num.p, den.p, pts, V[r][c].data())) { ok = false; break; }
+            for (size_t i = N; i < S.size() && ok; ++i) {
+                ulong dv = nmod_poly_evaluate_nmod(den.p, S[i]);
+                ok = dv && n_mulmod2_preinv(nmod_poly_evaluate_nmod(num.p, S[i]), n_invmod(dv, p), p, pinv) == V[r][c][i];
+            }
+            if (!ok) break;
+            nmod_poly_gcd(g.p, mu.p, den.p);
+            nmod_poly_div(q.p, den.p, g.p);
+            nmod_poly_mul(mu.p, mu.p, q.p);
+        }
+        if (!ok) { target += std::max<size_t>(4, target / 2); continue; }
+        // All coefficients times mu: polynomials in s, interpolated at all but the last value.
+        const size_t M = S.size() - 1;
+        InterpPoints all(S.data(), (slong)M, p);
+        std::vector<ulong> muv(S.size());
+        for (size_t i = 0; i < S.size(); ++i) muv[i] = nmod_poly_evaluate_nmod(mu.p, S[i]);
+        Learn out;
+        out.needs = base->needs;
+        out.needs.resize(ktot + 1, 0);
+        out.rows.assign(support.size(), {});
+        std::atomic<bool> all_ok{true};
+        std::atomic<size_t> next{0};
+        parallel_for(std::max(1, threads), [&](int) {
+            NPoly f(p);
+            std::vector<ulong> y(S.size());
+            for (size_t r; all_ok && (r = next.fetch_add(1)) < V.size();) {
+                auto& row = out.rows[r];
+                for (size_t c = 0; c < V[r].size() && all_ok; ++c) {
+                    for (size_t i = 0; i < S.size(); ++i) y[i] = n_mulmod2_preinv(V[r][c][i], muv[i], p, pinv);
+                    all.interpolate(f.p, y.data());
+                    if (nmod_poly_evaluate_nmod(f.p, S[M]) != y[M]) { all_ok = false; break; }
+                    for (slong d = 0; d <= nmod_poly_degree(f.p); ++d) {
+                        ulong cf = nmod_poly_get_coeff_ui(f.p, d);
+                        if (!cf) continue;
+                        std::vector<uint32_t> e = support[r][c];
+                        e.push_back((uint32_t)d);
+                        row.push_back({std::move(e), (uint32_t)cf});
+                    }
+                }
+                std::sort(row.begin(), row.end());
+            }
+        });
+        if (all_ok) return out;
+        target += std::max<size_t>(4, target / 2);
+    }
+    return std::nullopt;
+}
+
 }  // namespace
 
 std::optional<std::vector<QPoly>> groebner_parameters(const std::vector<QPoly>& input, int n, int k, OrderSpec order) {
@@ -1128,7 +1327,9 @@ std::optional<std::vector<QPoly>> groebner_parameters(const std::vector<QPoly>& 
         }
         break;
     }
-    const size_t max_points = k == 1 ? 1024 : k == 2 ? 512 : 256;
+    // Points per level: dense reconstruction is at most two-dimensional (the first prime learns
+    // further parameters one by one, later primes are sparse in them).
+    const size_t max_points = k == 1 ? 1024 : 512;
     Lift lift;
     std::vector<size_t> layout;              // Nest shape of the accepted primes
     std::vector<size_t> needs;               // points per level, from the first accepted prime
@@ -1208,6 +1409,7 @@ std::optional<std::vector<QPoly>> groebner_parameters(const std::vector<QPoly>& 
         std::vector<std::optional<Values>> res(batch);
         std::vector<PolyRows> rows(batch);
         std::vector<char> sparse_ok(batch, 0);
+        std::vector<size_t> learned_needs;
         std::atomic<int> next_k{0};
         // The first prime finds the degrees (its points on all threads); later primes, one per
         // thread, use exactly the points they need. Each converts its result to numerators.
@@ -1216,6 +1418,16 @@ std::optional<std::vector<QPoly>> groebner_parameters(const std::vector<QPoly>& 
             for (int q; (q = next_k.fetch_add(1)) < batch;) {
                 std::mt19937_64 r2(0xabcdef ^ ps[q]);
                 std::vector<uint32_t> point(k, 0);
+                if (k >= 3 && support.empty()) {  // the first prime: Zippel's learning
+                    auto lr = learn_rows(L, in, ps[q], k, {}, max_points, r2, inner);
+                    if (lr) {
+                        rows[q] = std::move(lr->rows);
+                        learned_needs = std::move(lr->needs);
+                        sparse_ok[q] = 1;
+                    }
+                    continue;
+                }
+                if (k >= 3 && !plan.ok) continue;  // no sparse plan: the generic engine is cheaper than dense
                 if (plan.ok) {  // supports known: sparse in t_1..t_{k-1}
                     auto sp = sparse_prime(L, in, ps[q], k, plan, needs, max_points, r2);
                     if (sp) {
@@ -1223,6 +1435,7 @@ std::optional<std::vector<QPoly>> groebner_parameters(const std::vector<QPoly>& 
                         sparse_ok[q] = 1;
                         continue;
                     }
+                    if (k >= 3) continue;  // an unlucky prime (a dense run would cost far more)
                 }
                 std::vector<size_t> hint = needs.empty() ? std::vector<size_t>(k + 1, 0) : needs;
                 res[q] = rec(L, in, ps[q], k, point, r2, max_points, hint, !needs.empty(), inner);
@@ -1234,13 +1447,19 @@ std::optional<std::vector<QPoly>> groebner_parameters(const std::vector<QPoly>& 
         std::vector<uint32_t> ips;
         for (int q = 0; q < batch; ++q) {
             if (!res[q] && !sparse_ok[q]) { ++bad; continue; }
-            auto sh = sparse_ok[q] ? layout : shape(*res[q]);
+            auto sh = res[q] ? shape(*res[q]) : layout;
             if (layout.empty()) {
-                layout = sh;
-                needs.assign(k + 1, 0);
-                for (auto& el : *res[q])
-                    for (auto& nd : el) level_needs(nd, k, needs);
-                for (int l = 1; l <= k; ++l) needs[l] += 1;  // a margin against an unlucky first prime
+                if (res[q]) {
+                    layout = sh;
+                    needs.assign(k + 1, 0);
+                    for (auto& el : *res[q])
+                        for (auto& nd : el) level_needs(nd, 1, k, needs);
+                    for (int l = 1; l <= k; ++l) needs[l] += 1;  // a margin against an unlucky first prime
+                } else {  // learned sparsely: no dense shape
+                    layout = sh = {SIZE_MAX};
+                    needs = learned_needs;
+                    needs.resize(k + 1, 0);
+                }
                 support.clear();
                 for (auto& row : rows[q]) {
                     support.emplace_back();
