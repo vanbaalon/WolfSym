@@ -10,8 +10,11 @@ and every entry becomes one page, laid out like a Mathematica reference page:
 usage, details, definition, examples (executed here: the outputs shown are the
 real outputs), algorithms and credits, related functions, guides.
 
-    python tools/build_reference.py            # write the pages
+    python tools/build_reference.py            # write the pages and python/wolfsymb/_help.json
     python tools/build_reference.py --check    # run every example, write nothing
+
+The pages are for people; _help.json (schema "wolfsymb-help/1") is the same content as data, shipped in
+the package for runtime help (wolfsymb.help) and for agents (plan H0, docs/plan-help.md).
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ from __future__ import annotations
 import ast
 import importlib.util
 import io
+import json
 import re
 import sys
 import traceback
@@ -47,6 +51,18 @@ class Entry:
     related: list = field(default_factory=list)
     guides: list = field(default_factory=list)
     setup: str = ""                    # code run before the examples (not shown)
+    # structured contract (plan H0); rendered only when given, and exported to _help.json
+    summary: str = ""                  # one sentence; defaults to the first usage line's description
+    args: dict = field(default_factory=dict)       # argument -> "type: meaning"
+    options: dict = field(default_factory=dict)    # option -> dict(type=, default=, doc=) or "doc"
+    returns: str = ""
+    conventions: list = field(default_factory=list)
+    errors: dict = field(default_factory=dict)     # error code -> when it is raised
+    aliases: list = field(default_factory=list)    # other names: Mathematica, script names
+    trust: str = ""                    # how results are checked (verified, certified, exact, heuristic)
+    since: str = ""
+    status: str = ""                   # implemented (default) | partial (with limits) | experimental
+    impl: str = ""                     # dotted path of the implementation, if not module.name
 
 
 def entry(name, usage, **kw):
@@ -120,7 +136,13 @@ def link(name: str) -> str:
     return f"[`{name}`]({file_name(name)}.md)"
 
 
-def render(e: Entry, guides: dict, failures: list) -> str:
+def _option(o):
+    if isinstance(o, str):
+        return {"type": "", "default": None, "doc": o}
+    return {"type": o.get("type", ""), "default": o.get("default"), "doc": o.get("doc", "")}
+
+
+def render(e: Entry, guides: dict, failures: list, record: dict | None = None) -> str:
     md = [f"# {e.name}", ""]
     for call, desc in e.usage:
         md += [f"> `{call}`  ", f"> {desc}", ">"]
@@ -147,6 +169,8 @@ def render(e: Entry, guides: dict, failures: list) -> str:
                     parts = [("in", code.strip("\n")), ("error", f"{type(ex).__name__}: {ex}")]
                     if not code.lstrip().startswith("# raises"):
                         failures.append((e.name, code, traceback.format_exc(limit=2)))
+                if record is not None:
+                    record.setdefault(sec, []).append(parts)
                 for kind, text in parts:
                     if kind == "note":
                         md += [text, ""]
@@ -159,6 +183,19 @@ def render(e: Entry, guides: dict, failures: list) -> str:
                     else:
                         md += ["```text", f"! {text}", "```"]
                 md += [""]
+    if e.options:
+        md += ["## Options", "", "| Option | Type | Default | Meaning |", "|---|---|---|---|"]
+        for name, o in e.options.items():
+            o = _option(o)
+            cell = lambda t: str(t).replace("|", "\\|")
+            md.append(f"| `{name}` | {cell(o['type'])} | `{o['default']!r}` | {cell(o['doc'])} |")
+        md += [""]
+    if e.returns:
+        md += ["## Returns", "", e.returns.strip(), ""]
+    if e.conventions:
+        md += ["## Conventions", ""] + [f"- {c}" for c in e.conventions] + [""]
+    if e.errors:
+        md += ["## Errors", ""] + [f"- `{c}`: {w}" for c, w in e.errors.items()] + [""]
     if e.algorithms:
         md += ["## Algorithms and credits", "", e.algorithms.strip(), ""]
     if e.related:
@@ -213,6 +250,67 @@ def render_index(guides, entries, order) -> str:
     return "\n".join(md) + "\n"
 
 
+# ---------------------------------------------------------------- the data index (_help.json)
+
+HELP_JSON = ROOT / "python" / "wolfsymb" / "_help.json"
+
+
+def index_record(e: Entry, guides: dict, examples: dict) -> dict:
+    """One function's record: everything a help view or an agent needs, no Markdown layout."""
+    def ex(parts):
+        d = {}
+        for kind, text in parts:
+            if kind == "in":
+                d["code"] = text
+            elif kind in ("out", "print", "error", "note"):
+                d[{"out": "output", "print": "printed", "error": "error", "note": "note"}[kind]] = text
+        return d
+    category = next((guides[g]["name"] for g in e.guides if g in guides), "")
+    return {
+        "name": e.name, "module": e.module, "impl": e.impl or (f"{e.module}.{e.name}" if e.module else e.name),
+        "summary": e.summary or (e.usage[0][1] if e.usage else ""), "usage": [list(u) for u in e.usage],
+        "details": e.details, "definition": e.definition.strip(), "args": e.args,
+        "options": {k: _option(v) for k, v in e.options.items()}, "returns": e.returns,
+        "conventions": e.conventions, "errors": e.errors, "aliases": e.aliases, "category": category,
+        "guides": e.guides, "related": e.related, "trust": e.trust, "since": e.since,
+        "status": e.status or "implemented", "algorithms": e.algorithms.strip(),
+        "examples": {sec: [ex(p) for p in plist] for sec, plist in examples.items()},
+    }
+
+
+def catalogue_records() -> dict:
+    """The numeric and branch data of the built-in math heads (wolfsymb.function_catalogue)."""
+    try:
+        from wolfsymb import function_catalogue
+    except Exception:  # noqa: BLE001 - building without the package
+        return {}
+    return function_catalogue()
+
+
+def write_index(entries, guides, order, examples):
+    import wolfsymb
+    cat = catalogue_records()
+    data = {
+        "schema": "wolfsymb-help/1", "version": getattr(wolfsymb, "__version__", ""),
+        "functions": {}, "guides": {g: {"title": guides[g]["title"], "summary": guides[g]["summary"].strip(),
+                                         "sections": [[h, list(n)] for h, n in guides[g]["sections"]]}
+                                    for g in order},
+    }
+    for name, e in sorted(entries.items(), key=lambda kv: kv[0].lower()):
+        r = index_record(e, guides, examples.get(name, {}))
+        if name in cat:
+            r["numerics"] = cat[name]
+            r["aliases"] = sorted(set(r["aliases"]) | {cat[name]["mathematica"]})
+        data["functions"][name] = r
+    for name, c in cat.items():                       # heads without a page still answer help
+        if name not in data["functions"] and name != "declared":
+            data["functions"][name] = {"name": name, "module": "wolfsymb", "impl": f"wolfsymb.{name}",
+                                       "summary": c.get("domain", ""), "usage": [], "aliases": [c["mathematica"]],
+                                       "numerics": c, "status": "implemented", "category": "functions"}
+    HELP_JSON.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
+    return len(data["functions"])
+
+
 def main(argv):
     check = "--check" in argv
     only = [a for a in argv[1:] if not a.startswith("--")]
@@ -220,10 +318,12 @@ def main(argv):
     assign_file_names(entries)
     failures = []
     pages = {}
+    examples = {}
     for name, e in entries.items():
         if only and name not in only:
             continue
-        pages[name] = render(e, guides, failures)
+        examples[name] = {}
+        pages[name] = render(e, guides, failures, examples[name])
     # Related links must point to existing pages.
     missing = sorted({r for e in entries.values() for r in e.related if r not in entries})
     if failures:
@@ -241,6 +341,8 @@ def main(argv):
         for g in order:
             (REF / f"guide-{g}.md").write_text(render_guide(guides[g], entries))
         (REF / "index.md").write_text(render_index(guides, entries, order))
+        n = write_index(entries, guides, order, examples)
+        print(f"wrote {HELP_JSON.relative_to(ROOT)} ({n} functions)")
     print(f"wrote {len(pages)} pages, {len(order)} guides; {len(failures)} failing examples")
     return 1 if failures else 0
 

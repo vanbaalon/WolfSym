@@ -34,6 +34,7 @@
 | `ExpansionBudgetExceeded` | `E_BUDGET_EXPANSION` | `BudgetExceeded` | `expand` would exceed its term budget |
 | `TimeBudgetExceeded` | `E_BUDGET_TIME` | `BudgetExceeded` | a `time_limit` ran out, or `interrupt_all` was called |
 | `InternalError` | `E_INTERNAL` | — | a kernel invariant failed (a bug: please report it) |
+- `OperationAborted` (`E_ABORTED`) is an intentional cancellation signal and derives from `KeyboardInterrupt`, not `WolfSymbError`/`Exception`. Catch it at an evaluation boundary. See [abort](abort.md).
 
 ## Examples
 

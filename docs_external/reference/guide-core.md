@@ -82,6 +82,7 @@ interchange with SymPy and FORM.
 - [`Budget`](Budget-class.md) — an immutable resource budget for one operation.
 - [`time_limit`](time_limit.md) — kernel calls in the block raise `TimeBudgetExceeded` once `seconds` have passed.
 - [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.
+- [`abort`](abort.md) — targeted calculation abort that retains session context; see also `AbortController` and `abort_scope`.
 - [`set_threads`](set_threads.md) — the number of worker threads used by the parallel kernels (1 ≤ n ≤ 1024).
 - [`get_threads`](get_threads.md) — the current number of worker threads.
 - [`capabilities`](capabilities.md) — a dict describing what the installed version implements (feature detection).

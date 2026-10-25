@@ -275,4 +275,10 @@ def max(*args, **kwargs):
     return _builtins.max(*args, **kwargs)
 
 
-__all__ = [name for name in dir() if not name.startswith("_") and name != "api"]
+from .reference import show_help as help, info, names, search, options, guide, explain   # plan H2
+
+__all__ = [name for name in dir() if not name.startswith("_") and name not in ("api", "reference")]
+
+# Exports without a docstring get their usage card from the reference index (plan H0).
+from .reference import fill_docstrings as _fill_docstrings
+_fill_docstrings(globals(), __all__)

@@ -187,6 +187,29 @@ def _statements(text: str):
 
 # ---------------------------------------------------------------- values
 
+def _ref():
+    from . import reference
+    return reference
+
+
+def _builtin_name(v):
+    """The script name of a builtin value (lambdas have no useful __name__)."""
+    if isinstance(v, str):
+        return None
+    for k, f in BUILTINS.items():
+        if f is v:
+            return k
+    return None
+
+
+def _script_help(x=None, full=False):
+    """help(f) in scripts: the usage card of a builtin (or its full page with help(f, true)); for a script
+    class or object, its fields and members; help("*pat*") lists matching names."""
+    if isinstance(x, (objects.ScriptClass, objects.ScriptObject)):
+        return objects.help_of(x)
+    return _ref().help_text(x, bool(full), name=_builtin_name(x))
+
+
 def _show(v) -> str:
     if isinstance(v, str):
         return v
@@ -2926,7 +2949,11 @@ LIBRARY = {
     "length": lambda v: api.number(len(v) if isinstance(v, list) else len(v.args) if isinstance(v, Expr) else 0),
     "previousResult": None,
     "fields": objects.fields_of, "members": objects.members_of, "cached": objects.cached_of,
-    "help": objects.help_of, "save": objects.save,
+    "help": lambda *a: _script_help(*a), "save": objects.save,
+    "info": lambda x: _script_help(x, True), "names": lambda pat="*": _ref().names(pat),
+    "search": lambda q, n=10: [f"{k}: {v}" for k, v in _ref().search(q, n)],
+    "options": lambda x: _ref().options(_builtin_name(x) or x), "guide": lambda g=None: _ref().guide(g),
+    "explain": lambda code: _ref().explain(code),
 }
 
 
@@ -3308,6 +3335,37 @@ def write_markdown(it: Interpreter, path: str, title: str):
         fh.write("\n".join(lines))
 
 
+def help_main(argv) -> int:
+    """wolfsymb help NAME [--full] [--json] | help 'PATTERN*' | help --search WORDS [--json]."""
+    import json
+    from . import reference as R
+    as_json = "--json" in argv
+    words = [a for a in argv if not a.startswith("--")]
+    if "--search" in argv:
+        hits = R.search(" ".join(words))
+        print(json.dumps([{"name": n, "summary": s} for n, s in hits], ensure_ascii=False) if as_json else
+              "\n".join(f"{n:28s} {s}" for n, s in hits) or "nothing found")
+        return 0 if hits else 1
+    if not words:
+        print(help_main.__doc__)
+        return 2
+    name = words[0]
+    if any(c in name for c in "*?"):
+        hits = R.names(name)
+        if as_json:
+            fns = R.help_index()["functions"]
+            print(json.dumps([{"name": n, "summary": fns[n].get("summary", "")} for n in hits], ensure_ascii=False))
+        else:
+            print(R.help_text(name))
+        return 0 if hits else 1
+    r = R.help_record(name)
+    if r is None:
+        print(R._unknown(name), file=sys.stderr)
+        return 1
+    print(json.dumps(r, ensure_ascii=False, indent=1) if as_json else R.help_text(name, "--full" in argv))
+    return 0
+
+
 def main(argv=None) -> int:
     """wolfsymb run [--md] [--trace] file.ws ...: --md writes file.md next to each script (a
     document with typeset results), --trace prints the time of every statement."""
@@ -3318,6 +3376,16 @@ def main(argv=None) -> int:
     if argv and argv[0] == "convert":
         from .convert import main as convert_main
         return convert_main(argv[1:])
+    if argv and argv[0] == "help" and len(argv) > 1:
+        return help_main(argv[1:])
+    if argv and argv[0] == "explain" and len(argv) > 1:
+        from . import reference
+        try:
+            print(reference.explain(argv[1]))
+            return 0
+        except KeyError as ex:
+            print(ex.args[0], file=sys.stderr)
+            return 1
     if argv and argv[0] == "run":
         argv = argv[1:]
     flags = [a for a in argv if a.startswith("--")]

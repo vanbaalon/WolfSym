@@ -65,6 +65,20 @@ class Session:
         return sorted(n for n in names if n.startswith(prefix) and n.isidentifier())
 
 
+def help_command(line: str) -> str:
+    """The REPL's help lines: ?name (usage card), ??name (everything), ?*pat* (matching names),
+    ?? words (full-text search)."""
+    from . import reference as R
+    full = line.startswith("??")
+    arg = line[2:].strip() if full else line[1:].strip()
+    if not arg:
+        return R.help_text()
+    if full and " " in arg:
+        hits = R.search(arg)
+        return "\n".join(f"{n:28s} {s}" for n, s in hits) or "nothing found"
+    return R.help_text(arg, full)
+
+
 def main(argv=None) -> int:
     argv = list(argv or [])
     session = Session(strict="--strict" in argv)
@@ -101,6 +115,9 @@ def main(argv=None) -> int:
             continue
         if not buf and line.strip() == ":help":
             print(__doc__)
+            continue
+        if not buf and line.lstrip().startswith("?"):   # ?name, ??name, ?*pat* (FacetIR's ?x is a pattern)
+            print(help_command(line.strip()))
             continue
         buf.append(line)
         text = "\n".join(buf)

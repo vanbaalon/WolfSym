@@ -17,6 +17,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 
 ## All functions
 
+- [`abort`](abort.md) — targeted calculation abort that retains session context; see also `AbortController` and `abort_scope`.
 - [`acos`](acos.md) — the inverse cosine (principal branch).
 - [`acosh`](acosh.md) — the inverse hyperbolic cosine.
 - [`add`](add.md) — the sum of the terms in one step.

@@ -28,7 +28,7 @@ interchange with SymPy and FORM.
                                       "terms", "term_count", "leaf_count", "describe", "stats", "subexpr"]),
         ("Substitution and rewriting", ["substitute", "replace", "replace_at", "rebuild"]),
         ("Equality and equivalence", ["equivalent", "Unknown"]),
-        ("Budgets, interrupts and threads", ["budget", "Budget", "time_limit", "interrupt_all", "set_threads",
+        ("Budgets, interrupts and threads", ["budget", "Budget", "time_limit", "interrupt_all", "abort", "set_threads",
                                              "get_threads", "capabilities"]),
         ("Errors", ["errors"]),
         ("Interchange with SymPy and FORM", ["to_sympy", "from_sympy", "to_form", "from_form"]),
@@ -1201,6 +1201,19 @@ ENTRIES = [
           guides=G),
 
     # ======================================================================= errors
+    entry("abort", [("abort(controller=None)", "targeted calculation abort that retains session context; see also "
+                                                 "`AbortController` and `abort_scope`.")],
+          summary="Requests a targeted cooperative stop of the running calculation; the session keeps its state.",
+          details=["`.ws` scripts use `abort()`.",
+                   "See [abort and continuation](../abort-and-continue.md) for Python/C++ scope APIs, notebook "
+                   "controls, retained state, exception semantics and non-cooperative call limits.",
+                   "The stop raises `OperationAborted` (`E_ABORTED`), which derives from `KeyboardInterrupt`."],
+          options={"controller": {"type": "AbortController | None", "default": None,
+                                  "doc": "the scope to stop; None stops the current one"}},
+          errors={"E_ABORTED": "raised in the stopped calculation"},
+          related=["interrupt_all", "time_limit", "budget", "errors"],
+          guides=G),
+
     entry("errors", [("wolfsymb.errors.WolfSymbError", "the base class of every WolfSymb error; `.code` is a stable machine code."),
                      ("wolfsymb.errors.<Name>", "the specific error classes listed below.")],
           module="wolfsymb.errors",
@@ -1212,6 +1225,9 @@ ENTRIES = [
               "Budget errors carry `.partial`: a valid, possibly incompletely reduced result (for "
               "`ExpansionBudgetExceeded`, the unexpanded input), or `None`.",
               "The classes:\n\n" + ERROR_TABLE.strip(),
+              "`OperationAborted` (`E_ABORTED`) is an intentional cancellation signal and derives from "
+              "`KeyboardInterrupt`, not `WolfSymbError`/`Exception`. Catch it at an evaluation boundary. See "
+              "[abort](abort.md).",
           ],
           setup=SETUP,
           examples={

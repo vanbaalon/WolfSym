@@ -65,7 +65,7 @@ from_sympy(sp.Float(1.5)*sp.Symbol('x'))
 from_sympy(sp.besselj(0, sp.Symbol('x')))
 ```
 ```text
-! ValueError: from_sympy: unsupported object besselj(0, x)
+= besselJ(0, x)
 ```
 
 ## Algorithms and credits
