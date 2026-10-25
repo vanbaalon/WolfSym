@@ -534,3 +534,17 @@ finite-graph path as an exact optimal policy target. Next refresh the bounds,
 admit their checks, and confirm on fresh fit instances with matched seeds and
 budgets. The original curriculum, independent transfer and promotion gates remain
 open; no new model is trained or selected by this result.
+
+### Action-conditioned bound refresh — 25 October 2026
+
+[Round nineteen](PERFORMANCE_ROUND_19.md) now compiles the stronger live traces
+into 40 source/first-action bounds backed by 42 checked paths. Terminal and
+work-penalized values may use different witnesses; eight old first-action bounds
+strengthen. Unexecuted choices stay unknown, and only the optional one-sided
+value loss consumes these targets. The common loader checks proof artifacts
+before reading the bound view. Native feature parity and NumPy/MLX loss/gradient
+checks pass without an optimizer update.
+
+This completes the target-refresh step. Fresh fit-instance confirmation and
+resolved anchors remain necessary before a matched learning experiment; the
+fifteen familiar states add no independent ancestry coverage or promotion evidence.

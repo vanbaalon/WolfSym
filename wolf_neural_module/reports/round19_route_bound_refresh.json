@@ -1,0 +1,107 @@
+{
+  "schema": "neural-route-bound-refresh-receipt/1",
+  "date": "2026-10-25",
+  "implementation_commits": [
+    "8fbcb23",
+    "6b8c147"
+  ],
+  "refresh": {
+    "raw_nonidentity_routes": 157,
+    "unique_route_candidates": 71,
+    "panels": 15,
+    "admitted_routes": 42,
+    "action_conditioned_bounds": 40,
+    "point_targets": 0,
+    "operation_cost_targets": 0,
+    "unknown_or_padding_slots": 140,
+    "old_first_actions_strengthened": 8
+  },
+  "evidence": {
+    "route_lengths": {
+      "6": 6,
+      "8": 4,
+      "3": 12,
+      "7": 2,
+      "5": 2,
+      "4": 7,
+      "1": 1,
+      "2": 8
+    },
+    "route_edge_observations": 173,
+    "unique_checked_edges": 161,
+    "independent_guarded_points_per_edge": 8,
+    "modular_unique_edge_statuses": {
+      "not_sampled": 147,
+      "passed": 14
+    },
+    "separate_terminal_and_penalized_witness_actions": 2
+  },
+  "semantics": {
+    "conditioned_on": "source snapshot, first typed action, retained guards and frozen fit ancestry",
+    "terminal_target": "best checked feasible terminal cost among recorded continuations for this action",
+    "penalized_target": "same, plus 0.01 for each action including the first; may have a different route witness",
+    "unknown_actions": "remain masked",
+    "point_policy_stop_semantic_targets": "remain masked",
+    "operation_cost_targets": "remain masked",
+    "loss": "existing opt-in one-sided witness loss; better scores are not pulled down to an old route value",
+    "time_claim": "no guarantee of live completion within 0.1 or 1 second"
+  },
+  "validation": {
+    "native_numpy_feature_rows": 180,
+    "native_numpy_max_absolute_error": 7.152557373046875e-07,
+    "numpy_loss": 0.08388523757457733,
+    "mlx_loss": 0.08388524502515793,
+    "finite_gradients": true,
+    "cost_stop_head_gradient_zero": true,
+    "module_on_passed": 714,
+    "module_off_passed": 575,
+    "module_off_skipped": 139,
+    "corrupt_proof_rejected": true,
+    "cross_action_credit_rejected": true,
+    "native_sources_unchanged": true
+  },
+  "artifacts": [
+    {
+      "path": "local/round19-bridge-transfer-v1/route-bounds-v1/identity.json",
+      "sha256": "6bda08e9f60592588436fef01ab00572dd5bac7d9afd1831c0ca8c56704490ab"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/route-bounds-v1/dataset.json",
+      "sha256": "63f7e5ea5fb6d3f9f6c78f7c66c696d9ebc3b0b1c99d988cd955817687372a11"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/route-bounds-v1/report.json",
+      "sha256": "5a70fc1df4437508a017e1e7ff41346a309ba1e3d837cb67cd8ee0c76bfd2c8b"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/route-bounds-v1/parity.json",
+      "sha256": "5c37af1aae5e9654d2bd4d7c5b49e9cc29f062489e771f490d6c1df0cb69aac9"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/route-bounds-v1/qualification/report.json",
+      "sha256": "15fa27f66a0e325c8c1bcc8eae1ac24593e2b8a62b0c2f66d5c2520b90666b17"
+    },
+    {
+      "path": "configs/round19_route_bounds.json",
+      "sha256": "d6cab1bdd7db599a28ccd9033c52bb143ebf64e2854bb2cf6cc9e24709e7b565"
+    },
+    {
+      "path": "reports/round19_barrier_sources.json",
+      "sha256": "7c18f2fd3ad577047246622b0217a4afdfccdc3b72d30e344d8a74d73ab103d9"
+    }
+  ],
+  "model_updates": false,
+  "optimizer_steps": 0,
+  "new_search_runs": 0,
+  "selected_policy_unchanged": true,
+  "default_changes": false,
+  "inner_transfer_access": false,
+  "frozen_test_access": false,
+  "production_promoted": false,
+  "limits": [
+    "15 familiar fit states from five old ancestry groups; no new independent samples or transfer evidence.",
+    "Bound-only view needs resolved anchors and independent validation before training; its standalone masks supply no policy ranking targets.",
+    "Original breadth/large-input curriculum gate remains failed; no fitting run or promotion is justified by this refresh."
+  ],
+  "next_action": "Confirm the structural routing signal on prospectively frozen fresh fit instances; mix bounds with resolved anchors only when the earlier gates permit a matched training experiment."
+}

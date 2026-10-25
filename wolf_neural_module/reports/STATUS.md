@@ -4,6 +4,21 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+**The route targets are refreshed and loadable by the training pipeline.**
+[Receipt](round19_route_bound_refresh.json): 157 non-identity observations become
+71 unique candidates, **42 admitted routes and 40 first-action-conditioned
+bounds across 15 fit panels**. Eight old first-action bounds strengthen.
+Terminal and penalized bounds retain separate witnesses; unknown actions and
+unmeasured timing heads stay masked. The proof-backed loader rejects corruption
+and wrong-action credit. All 161 unique edges pass the required checks.
+
+Tests pass **714 ON / 575 OFF**, 139 optional skips. All 180 feature rows match
+native C++; NumPy/MLX loss parity and finite gradients pass. Zero optimizer steps
+run, and no new search, selected model, default or frozen role changes. These are
+familiar fit states, so original breadth/transfer gates remain open. Next:
+prospectively frozen fresh-fit confirmation before matched training with resolved
+anchors. [Implementation and limits](../docs/PERFORMANCE_ROUND_19.md).
+
 **Fifteen checked growth routes now come from existing fit-only graphs.**
 [Source and ordering receipt](round19_barrier_sources.json): 15 routes / five
 reused ancestry groups, 36 exact/independently checked edges, fresh v3 catalogue

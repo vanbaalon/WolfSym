@@ -1,12 +1,13 @@
 # Round nineteen: learn bridges that transfer
 
-**25 October 2026: P0 complete; complementary garden mining supplies 15 checked growth routes.**
-The first plateau batch still fails its original curriculum gate. Source auditing
-and a four-arm diagnostic now identify both a reservation conflict and useful
-neural strengths on familiar fitting states. No model fit has started.
+**25 October 2026: 40 refreshed action-conditioned bounds are compiled and qualified.**
+They come from 42 rechecked paths on the same fifteen fitting states. Eight old
+first-action bounds strengthen. The original plateau curriculum gate remains
+failed; no model fit has started.
 See the [candidate receipt](../reports/round19_frontier_context.json),
 [first collection](../reports/round19_bridge_curriculum.json) and
-[source/ordering results](../reports/round19_barrier_sources.json).
+[source/ordering results](../reports/round19_barrier_sources.json) and
+[bound-refresh receipt](../reports/round19_route_bound_refresh.json).
 The [planning manifest](../configs/performance_round19.json) pins the preceding
 artifacts, controls, resource limits and gates. It is a planning schema, not an
 executable campaign configuration. Freeze executable configurations and source
@@ -197,8 +198,7 @@ future scheduler experiment, not part of the existing one-way handoff mode.
 
 ## Execution and reporting
 
-The next task is **refresh action-conditioned bounds from stronger live traces**,
-then confirm the structural routing signal on fresh fit inputs before spending
+The next task is **confirm the structural routing signal on fresh fit inputs** before spending
 the remaining collection batch or fitting. Reuse the
 existing bridge/data/training entry points and shared garden rather than adding
 another corpus copy. Store new outputs under
@@ -438,3 +438,59 @@ The next experiment should refresh those action-conditioned targets, then
 prospectively confirm the routing signal on fresh instances within fit ancestry,
 with matched seeds/budgets. Keep the original breadth, large-input and transfer
 gates open. No larger architecture or broad fit follows this conditional result.
+
+## Refreshed action-conditioned bounds
+
+Commits `8fbcb23` and `6b8c147` compile the existing witness and live-search
+observations into an opt-in bound view. The [configuration](../configs/round19_route_bounds.json)
+fixes the 15 fit sources, depth/action/catalogue limits, work penalty and panel
+size before refresh. This performs replay and checking rather than new search.
+
+Of 165 supplied observations, 157 have a non-empty improving path; normalized
+typed moves and endpoints give **71 unique candidates**. Selection keeps the
+best terminal endpoint and best work-penalized route **separately for each source
+and first typed action**. Different targets, subsets, variables and coefficient
+operations remain different actions. Observed domain bindings are validated
+before rebinding to the retained ancestral guards.
+
+The result is **42 admitted routes / 40 action-conditioned bounds / 15 panels**.
+Two actions use different terminal and penalized route witnesses. Eight of the
+original fifteen first-action bounds strengthen; 25 other first actions receive
+their own bounds. A better result reached through a different first move is
+never credited to the old growth action.
+
+Every selected path is freshly replayed against the configured live catalogue,
+including recent-target context after each move. All **161 unique edges** (173
+route-edge observations) pass exact, independent guarded and standalone-domain
+checks. The unchanged deterministic 5% hash rule selects 14 unique edges for
+modular checks; all pass. No failure is reused as mathematical impossibility.
+The run-local cache retains owning handles, includes root/guard context in its
+keys, and is capped at 64 successful entries per source.
+
+The safe dataset is local at
+`local/round19-bridge-transfer-v1/route-bounds-v1/dataset.json`. Its float32
+safetensors use twelve-candidate panels compatible with the current v3 feature
+contract. Checksummed JSON/GZip proofs are content-addressed and checked by the
+common data loader; corrupt proof files and wrong-action credit fail loading.
+No graph corpus or checkpoint is copied.
+
+The view has **zero point-policy, timing, stop or semantic targets**. Its 140
+unknown/padding slots remain masked. The existing optional one-sided witness
+loss consumes the bounds, allowing a score to exceed an old route's benefit.
+Resolved sibling anchors and independent validation are still needed for useful
+ranking supervision. The standalone bound-only view cannot satisfy the training
+runner's resolved/independent-validation requirements.
+
+Qualification passes **714 ON / 575 OFF** module tests, with 139 optional OFF
+skips. All **180 feature rows** agree with native C++ within the existing float32
+tolerances (maximum absolute error 7.16e-7). On the real batch, NumPy and MLX
+one-sided losses agree within 8e-9, gradients are finite, and the selected linear
+model's cost/stop-head gradients remain zero. This is a dry gradient check:
+**zero optimizer steps** run and selected weights/defaults remain unchanged.
+Native source and its prior qualification are unchanged.
+
+These remain fifteen familiar fit states across five old ancestry groups. Their
+bounds improve data quality, not measured solver quality or independent family
+coverage. Confirm the routing signal on prospectively frozen fresh fit instances,
+then mix the view with resolved anchors only when the earlier curriculum and
+transfer gates permit a matched training experiment.
