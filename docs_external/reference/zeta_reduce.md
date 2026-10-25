@@ -81,6 +81,12 @@ zeta_reduce(zeta(1, 2))
 ! UnsupportedDomainError: zeta: the word must not start with the index 1
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `even_basis` | str | `'pi'` | Uses all double shuffle relations, Hoffman's relation and duality, weight by weight (up to weight 14); the result is a polynomial in pi^2 (or zeta(2) with even_basis="zeta") and the irreducibles zeta(3), zeta(5), zeta(5, 3), ... Alternating (Euler) sums such as mzv(-1) or zeta(-2, 1) are reduced up to weight 8 in a basis containing log(2); then every value in e uses that basis. |
+
 ## Algorithms and credits
 
 - Relations: K. Ihara, M. Kaneko, D. Zagier, *Derivation and double shuffle relations for multiple

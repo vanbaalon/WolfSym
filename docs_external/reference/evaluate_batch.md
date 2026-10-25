@@ -63,6 +63,13 @@ evaluate_batch([hpl(x, 0, 1) * exp(x)], [x], [[Fraction(k, 7)] for k in range(1,
 = True
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `digits` | int | `30` | correct significant digits of numerical results |
+| `time_limit` | float \| None | `None` | Cancellation is cooperative: ``time_limit`` (seconds) or ``interrupt_all()`` stop the batch between points and inside the evaluation of a point, and the entries not reached are ``cancelled`` (no exception). |
+
 ## Algorithms and credits
 
 - Ball (midpoint–radius) arithmetic: FLINT/Arb, F. Johansson, *Arb: efficient arbitrary-precision

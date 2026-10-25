@@ -51,6 +51,13 @@ canonicalize_indices(L.delta(i, -A)), canonicalize_indices(L.delta(i, -i))
 = (0, (No))
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `dim` |  | `None` | Dimension of the index space, an integer or a symbolic expression (default None, meaning unspecified); an integer dimension enables the dimension-dependent identities in tensor_reduce and tensor_basis. |
+| `metric` | str \| None | `'g'` | Name of the metric tensor head of the space (default 'g'); None creates a space without a metric, so indices cannot be raised or lowered. |
+
 ## Related functions
 
 [`tensor_head`](tensor_head.md) · [`canonicalize_indices`](canonicalize_indices.md)

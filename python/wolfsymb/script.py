@@ -3354,7 +3354,7 @@ def help_main(argv) -> int:
         hits = R.names(name)
         if as_json:
             fns = R.help_index()["functions"]
-            print(json.dumps([{"name": n, "summary": fns[n].get("summary", "")} for n in hits], ensure_ascii=False))
+            print(json.dumps([{"name": n, "summary": (R.help_record(n) or {}).get("summary", "")} for n in hits], ensure_ascii=False))
         else:
             print(R.help_text(name))
         return 0 if hits else 1

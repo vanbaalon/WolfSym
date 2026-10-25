@@ -119,6 +119,15 @@ run('Expand[(x + 1)^2, Trig -> True]', dialect='mathematica')
 ! ParseError: Mathematica input: Expand: option Trig is not supported at offset 31
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `dialect` | str \| None | `None` | the input syntax: "native" (FacetIR) or "mathematica" |
+| `symbols` | Mapping[str, Expr] \| None | `None` | a mapping name -> Expr for identifiers in the text |
+| `context` | Context \| None | `None` | the Context to build in (None: the default context) |
+| `strict` | bool | `False` | refuse ambiguous syntax instead of choosing a reading |
+
 ## Related functions
 
 [`parse`](parse.md) · [`series`](series.md) · [`limit`](limit.md) · [`evaluate`](evaluate.md) · [`expand`](expand.md) · [`factor`](factor.md) · [`set_syntax`](set_syntax.md)

@@ -16,6 +16,14 @@ polylog.mzv_batch([(2, 1), (3,), (2, 2)], digits=20)
 = [Ball(real='1.2020569031595942854', imag='0', radius=2.067951535234429e-25, _re=1.2020569031595942, _im=0.0, certified=True), Ball(real='1.2020569031595942854', imag='0', radius=1.2927852538836066e-26, _re=1.2020569031595942, _im=0.0, certified=True), Ball(real='0.81174242528335364364', imag='0', radius=1.0350638487023153e-25, _re=0.8117424252833536, _im=0.0, certified=True)]
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `digits` | int | `30` | correct significant digits of numerical results |
+| `output` | str | `'ball'` | Return type of the value: 'ball' (default) gives a Ball, a certified enclosure with real and imaginary parts and a radius; 'complex' gives a Python complex; 'mpmath' gives an mpmath mpf (mpc when the imaginary part is nonzero) at digits + 10 working digits; any other string raises ValueError. |
+| `method` | str | `'auto'` | Evaluation algorithm: 'holder' (Hoelder convolution at p = 2, handles all signed words), 'akhilesh' (Akhilesh's double tails, positive words only) or 'auto' (default, the one with the smaller predicted cost, see mzv_method); any other string raises ValueError. |
+
 ## Algorithms and credits
 
 - Hölder convolution: J. M. Borwein, D. M. Bradley, D. J. Broadhurst, P. Lisoněk, *Special values of

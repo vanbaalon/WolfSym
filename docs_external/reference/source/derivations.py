@@ -40,8 +40,21 @@ euler_lagrange(diff(y(x), x)**2/2 - k*y(x)**2/2, y(x))   # -k y - y''
 
 ENTRIES = [
     entry("integrate", [("integrate(f, x)", "an antiderivative of f in x (no constant)."),
-                        ("integrate(f, x, a, b)", "the definite integral from a to b (a, b may be -oo, oo).")],
+                        ("integrate(f, x, a, b)", "the definite integral from a to b (a, b may be -oo, oo)."),
+                        ("integrate(f, x, a, b, assume=\"a > b > u > c\")", "a definite integral with parameters, valid in the stated region."),
+                        ("integrate(f, x, a, b, backend=\"arb\", digits=30)", "the numerical value as a certified `Ball`.")],
           module="wolfsymb",
+          summary="Antiderivative or definite integral of f in x, every result checked.",
+          returns="An expression. Without `assume`, a definite integral whose value depends on the region of its "
+                  "parameters is `piecewise(value, region, integral(f, x, a, b))`; a result valid under a convergence "
+                  "condition is `piecewise(value, condition, divergent())`.",
+          conventions=["elliptic integrals in Mathematica's parameter m = k^2 (ellipticF(phi, m))",
+                       "principal branches; an antiderivative holds on the interval around the sample point it was "
+                       "built at (between singularities and branch points of the integrand)"],
+          errors={"E_UNSUPPORTED_DOMAIN": "no antiderivative found, or a result that disagrees with the numerical integral",
+                  "E_BUDGET_TIME": "a time budget ran out"},
+          trust="every antiderivative is differentiated or compared with certified quadrature; every definite result "
+                "is compared with the numerical integral at sample values",
           details=["Rules: powers and polynomials; rational functions by partial fractions (logarithms and arctangents); "
                    "polynomials times exponentials, sines and cosines of linear arguments and their products (through "
                    "exponentials, results written back with cos and sin); polynomials times logarithms (by parts); "
@@ -50,15 +63,22 @@ ENTRIES = [
                    "Definite integrals use the antiderivative and limits at the endpoints (termwise when the whole limit "
                    "is not decided); Gaussian moments P(x) exp(-c x^2) over (-oo, oo) or (0, oo) are evaluated directly.",
                    "The antiderivative is differentiated and compared with f before it is used; otherwise "
-                   "UnsupportedDomainError is raised."],
+                   "UnsupportedDomainError is raised.",
+                   "Algebraic integrands R(x, √P), deg P ≤ 4, and algebraic functions of sin and cos go through "
+                   "`algint` (elliptic integrals in Legendre form: ∫dx/√(1 − k² sin²x) = F(x|k²)); definite integrals of "
+                   "R(x)/√(cubic or quartic) through Carlson's reduction (`elliptic.definite`); see the integration guide."],
           setup=SETUP,
           examples={"Basic examples": ["integrate(x * sin(3*x), x)", "integrate((2*x + 3)/(x**2 + 2*x + 5), x)",
                                        "integrate(x**2 * exp(-x), x, 0, oo)"],
                     "Scope": ["integrate(sin(x)**2 * cos(x)**3, x)", "integrate(exp(-x) * cos(x), x)",
                               "integrate(diff(A(r), r) / A(r), r)", "integrate(x**2 * exp(-a*x**2), x, -oo, oo)"],
+                    "Options": ["integrate(1/sqrt((3 - x)*(2 - x)*(x - 1)), x, 1, Fraction(3, 2))",
+                                "integrate(besselK(0, x), x, 0, oo, backend='arb', digits=20)"],
+                    "Applications": ["k = symbol('k')\nintegrate(1/sqrt(1 - k**2*sin(x)**2), x)",
+                                     "integrate(sqrt(x**2 + x + 1), x)"],
                     "Possible issues": ["# no elementary antiderivative is found: raises UnsupportedDomainError\n"
                                         "# integrate(exp(x**3), x)"]},
-          related=["dsolve", "diff", "limit"], guides=G),
+          related=["dsolve", "diff", "limit", "integration.integrate_numeric", "elliptic.definite"], guides=G + ["integration"]),
     entry("dsolve", [("dsolve(eq, y(x))", "the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).")],
           module="wolfsymb",
           details=["First order: y' = G(x) (integration), linear (integrating factor), separable; the implicit relation is "

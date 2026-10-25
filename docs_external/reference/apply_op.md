@@ -42,6 +42,13 @@ apply_op(1/(x**2 - 1), 'apart')
 ! UnsupportedDomainError: apart needs a variable
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `variable` | Expr \| None | `None` | the variable the operation acts in |
+| `budget` | Budget \| None | `None` | a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial` |
+
 ## Related functions
 
 [`apply_action`](apply_action.md) · [`merge_terms`](merge_terms.md) · [`simplify`](simplify.md)

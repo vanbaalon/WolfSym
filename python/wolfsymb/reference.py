@@ -200,8 +200,11 @@ def names(pattern: str = "*") -> list:
     pat = pattern.lower()
     out = set()
     for name, r in help_index()["functions"].items():
-        if fnmatch.fnmatchcase(name.lower(), pat) or any(fnmatch.fnmatchcase(a.lower(), pat) for a in r.get("aliases", [])):
+        if fnmatch.fnmatchcase(name.lower(), pat):
             out.add(name)
+        for a in r.get("aliases", []):                  # WolfSymb-style aliases (besselY on besselJ's page);
+            if a[:1].islower() and fnmatch.fnmatchcase(a.lower(), pat):   # Mathematica names resolve but
+                out.add(a)                                                 # are not listed
     return sorted(out, key=str.lower)
 
 
@@ -274,9 +277,8 @@ def help_text(obj=None, full: bool = False, name: str | None = None) -> str:
         return ("help(name) · help(name, full=True) · help('*pattern*') · search('words') · info(name) · "
                 "options(name) · guide() · explain('E_CODE')")
     if isinstance(obj, str) and any(c in obj for c in "*?"):
-        fns = help_index()["functions"]
         hits = names(obj)
-        return "\n".join(f"{n:28s} {fns[n].get('summary', '')}" for n in hits) or f"no names match {obj}"
+        return "\n".join(f"{n:28s} {(help_record(n) or {}).get('summary', '')}" for n in hits) or f"no names match {obj}"
     keys = [k for k in (name, _key(obj) if obj is not None else None) if k]
     for k in keys:
         r = help_record(k)
@@ -297,7 +299,7 @@ def show_help(obj=None, full: bool = False) -> None:
     if isinstance(obj, str) and any(c in obj for c in "*?"):
         fns = help_index()["functions"]
         for n in names(obj):
-            print(f"{n:28s} {fns[n].get('summary', '')}")
+            print(f"{n:28s} {(help_record(n) or {}).get('summary', '')}")
         return
     r = help_record(key)
     if r is None:

@@ -20,6 +20,15 @@ E.check_numeric(eta(u, 2) * eta(u, 3), E.canonical(eta(u, 2) * eta(u, 3)))
 = 0.0
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `rhs` |  | `0` | Right-hand side compared with lhs (expression or number, default 0); the check measures \|lhs - rhs\| relative to max(1, \|lhs\|). |
+| `points` | int | `3` | Number of random complex test points u at which lhs - rhs is evaluated in ball arithmetic (default 3); the largest relative deviation over the points is returned. |
+| `digits` | int | `30` | correct significant digits of numerical results |
+| `seed` | int | `1` | Integer seed of the pseudo-random generator that picks the test points (default 1), so repeated calls test the same points. |
+
 ## Related functions
 
 [`evaluate`](evaluate.md) · [`EtaAlgebra.canonical`](EtaAlgebra.canonical.md)

@@ -66,6 +66,12 @@ factor_terms(2*x**3 - 2*x), factor(2*x**3 - 2*x)
 = (2 * x * (x^2 - 1), 2 * x * (x - 1) * (x + 1))
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `budget` | Budget \| None | `None` | a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial` |
+
 ## Related functions
 
 [`factor`](factor.md) · [`collect`](collect.md) · [`merge_terms`](merge_terms.md)

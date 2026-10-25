@@ -26,6 +26,12 @@ zeta_basis(6, alternating=True)
 = [(-1,), (2,), (3,), (2, -2), (3, 1, -1), (5,), (3, 1, 1, -1), (3, -3)]
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `alternating` | bool | `False` | The irreducible MZVs (as index tuples) of weight <= `weight` used by zeta_reduce; alternating=True gives the basis of Euler sums (negative index = alternating slot). |
+
 ## Algorithms and credits
 
 - Relations: K. Ihara, M. Kaneko, D. Zagier, *Derivation and double shuffle relations for multiple

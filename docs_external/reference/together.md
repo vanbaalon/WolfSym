@@ -129,6 +129,13 @@ together(x/3, modulus=3)
 ! DivisionByZeroError: modular arithmetic: denominator divisible by the modulus
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `budget` | Budget \| None | `None` | a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial` |
+| `modulus` | int \| None | `None` | Canonical rational form: coprime numerator and denominator over Q(i) (V1 §5.6); over F_p with ``modulus=p`` (monic denominator). |
+
 ## Algorithms and credits
 
 - Representation: expressions are converted to FLINT `fmpq_mpoly` polynomials whose generators are the

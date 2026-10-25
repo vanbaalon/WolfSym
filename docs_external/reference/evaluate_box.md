@@ -54,6 +54,13 @@ evaluate_box([piecewise([(-1, lt(x, 0))], default=x), floor(x)], [x], [[(-1, 1)]
 = (-1.0, 1.0)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `prec` | int | `64` | Outward enclosures of ``outputs`` over each box (a row giving every input an interval: a number, (lo, hi), or complex corners (lo, hi) of a rectangle), by the natural interval extension in ball arithmetic at ``prec`` bits. |
+| `time_limit` | float \| None | `None` | See BoxResult for the statuses; ``time_limit`` leaves the remaining boxes ``unresolved``. |
+
 ## Related functions
 
 [`evaluate_batch`](evaluate_batch.md) · [`evaluate`](evaluate.md) · [`domain_info`](domain_info.md)

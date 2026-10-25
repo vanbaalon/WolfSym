@@ -90,6 +90,12 @@ inverse_series(series(x**2, x, 0, 4))
 ! UnsupportedDomainError: inverse series: the linear coefficient vanishes (no inverse series)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `var` | Expr \| None | `None` | with b1 != 0, x as a series in ``var`` (default the same variable) at b0. |
+
 ## Algorithms and credits
 
 - Power series reversion: FLINT `fmpq_poly_revert_series` (in FLINT 3 through `gr_poly_revert_series`,

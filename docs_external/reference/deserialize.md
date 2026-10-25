@@ -66,6 +66,14 @@ deserialize(b'not cbor')
 ! DeserializationError: invalid WolfSymb data: string length exceeds input
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `validate` | bool | `True` | Accepted for compatibility (default True); the decoder always validates the structure of the input and the argument currently has no effect. |
+| `max_bytes` | int \| None | `None` | Upper bound on the size of the input in bytes; longer input raises DeserializationError, and None (default) allows up to 256 MiB. |
+| `context` | Context \| None | `None` | the Context to build in (None: the default context) |
+
 ## Algorithms and credits
 
 - CBOR: C. Bormann, P. Hoffman, *Concise Binary Object Representation (CBOR)*,

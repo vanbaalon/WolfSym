@@ -31,6 +31,7 @@ interchange with SymPy and FORM.
         ("Budgets, interrupts and threads", ["budget", "Budget", "time_limit", "interrupt_all", "abort", "set_threads",
                                              "get_threads", "capabilities"]),
         ("Errors", ["errors"]),
+        ("Help and documentation", ["help", "info", "names", "search", "options", "guide", "explain"]),
         ("Interchange with SymPy and FORM", ["to_sympy", "from_sympy", "to_form", "from_form"]),
     ],
     tutorial="""
@@ -1201,6 +1202,51 @@ ENTRIES = [
           guides=G),
 
     # ======================================================================= errors
+    entry("help", [("help(name)", "prints the usage card: the call forms, the main options, one example."),
+                   ("help(name, full=True)", "prints everything: details, options, conventions, errors, all examples."),
+                   ("help(\"*pattern*\")", "lists the functions whose names (or aliases) match, with their summaries.")],
+          summary="Prints help on a function, a glob of names, or (for other objects) Python's help.",
+          details=["Names are matched case-insensitively and through aliases: Mathematica names (`Integrate`), "
+                   "script names (`trigExpand`) and siblings documented on one page (`besselY` → `besselJ`).",
+                   "An unknown name prints the nearest names (\"did you mean\").",
+                   "The same views: `?name`, `??name`, `?*pat*` and `?? words` in the REPL, `help(f)` in scripts, "
+                   "`wolfsymb help NAME [--full] [--json]` on the command line. IPython's `?` shows the docstrings, "
+                   "which every export has.",
+                   "The content is the reference index `_help.json` shipped in the package (schema wolfsymb-help/1)."],
+          aliases=["Information"],
+          examples={"Basic examples": ["help('ellipticK')", "help('*elliptic*')"],
+                    "Scope": ["help('Integrate')  # the Mathematica name", "help('integrat')"]},
+          related=["info", "names", "search", "options", "guide", "explain"], guides=G),
+    entry("info", [("info(name)", "the help entry of a function as an object: `.usage`, `.options`, `.examples`, "
+                                  "`.to_json()`; it renders as the full page in notebooks.")],
+          summary="The help entry of a function as an object (Markdown in notebooks, JSON for programs).",
+          examples={"Basic examples": ["e = info('integrate')\ne.summary", "sorted(info('series').options)",
+                                       "info('besselY').name  # documented with besselJ"]},
+          related=["help", "options"], guides=G),
+    entry("names", [("names(pattern=\"*\")", "the function names matching a glob pattern (`*`, `?`), case-insensitive, aliases included.")],
+          summary="Function names matching a glob pattern.",
+          aliases=["Names"],
+          examples={"Basic examples": ["names('elliptic*')", "names('*sqrt*')"]},
+          related=["help", "search"], guides=G),
+    entry("search", [("search(query, limit=10)", "the functions ranked by a full-text match: names and aliases first, then "
+                                                 "summaries, usage, details, options and conventions; [(name, summary)].")],
+          summary="Full-text search over the reference.",
+          examples={"Basic examples": ["search('natural logarithm', 3)", "search('elliptic integral third kind', 3)"]},
+          related=["help", "names"], guides=G),
+    entry("options", [("options(name)", "the options of a function: {name: {\"type\", \"default\", \"doc\"}}.")],
+          summary="The options of a function with their types, defaults and meanings.",
+          aliases=["Options"],
+          examples={"Basic examples": ["options('integrate')['backend']", "sorted(options('series'))"]},
+          related=["help", "info"], guides=G),
+    entry("guide", [("guide()", "the list of guides."), ("guide(name)", "one guide: its sections and functions.")],
+          summary="The guides (task-oriented overviews) and their functions.",
+          examples={"Basic examples": ["print(guide())", "print(guide('integration'))"]},
+          related=["help", "names"], guides=G),
+    entry("explain", [("explain(code)", "what an error code means and which class raises it.")],
+          summary="The meaning of an error code.",
+          examples={"Basic examples": ["print(explain('E_ARITY'))"]},
+          related=["errors", "help"], guides=G),
+
     entry("abort", [("abort(controller=None)", "targeted calculation abort that retains session context; see also "
                                                  "`AbortController` and `abort_scope`.")],
           summary="Requests a targeted cooperative stop of the running calculation; the session keeps its state.",

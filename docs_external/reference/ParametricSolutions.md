@@ -95,6 +95,13 @@ solve([(x - a)**2*(x - 1)], [x]).multiplicities()
 = [1, 2]
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `given` |  | `'()'` | Tuple of the symbols that are parameters of the system rather than unknowns (default empty); solve() sets it, and cases() and at() treat these symbols as the ones to specialise. |
+| `form` |  | `None` | Dictionary {unknown: integer weight} of the separating linear form T = sum weight*unknown that was used to bring the system into shape position; filled by solve(), and used when computing multiplicities (None, default, is treated as empty). |
+
 ## Related functions
 
 [`solve`](solve.md) · [`AlgebraicFunction`](AlgebraicFunction.md) · [`Solutions`](Solutions.md)

@@ -42,6 +42,12 @@ poly_info(6*x**2 + 4*x)
 = {'vars': [x], 'degrees': [2], 'total_degree': 2, 'term_count': 2, 'coefficient_bits': 3, 'content': 2, 'numeric_coefficients': True}
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `variables` |  | `None` | the variables (None: the free symbols) |
+
 ## Related functions
 
 [`degree`](degree.md) · [`coeff`](coeff.md) · [`stats`](stats.md) · [`measure`](measure.md)

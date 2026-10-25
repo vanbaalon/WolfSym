@@ -81,6 +81,13 @@ serialize(e, format='json')
 ! UnsupportedDomainError: only format='cbor', schema_version=1 is supported
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `format` | str | `'cbor'` | Serialisation format; only 'cbor' (deterministic CBOR, default) is supported and any other value raises UnsupportedDomainError. |
+| `schema_version` | int | `1` | Version of the byte layout; only 1 (default) is supported and any other value raises UnsupportedDomainError. |
+
 ## Algorithms and credits
 
 - CBOR: C. Bormann, P. Hoffman, *Concise Binary Object Representation (CBOR)*,

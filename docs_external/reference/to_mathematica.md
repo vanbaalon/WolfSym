@@ -71,6 +71,12 @@ to_mathematica(symbol('E')), from_mathematica(to_mathematica(symbol('E')))
 = ('E', exp(1))
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `full_form` | bool | `False` | to_mathematica(e, full_form=True) `e` in Mathematica FullForm. Options: full_form=False Example: e = (x + 1)**2/(y - 2) + pi*sin(x) - I*x/3 to_mathematica(e) = Pi*Sin[x] - 1/3*I*x + (x + 1)^2/(y - 2) More: help('to_mathematica', full=True) |
+
 ## Algorithms and credits
 
 - Mathematica syntax: the Wolfram Language

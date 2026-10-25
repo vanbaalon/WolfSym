@@ -42,6 +42,12 @@ Print;
 .end
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | str | `'F'` | the display name of the result |
+
 ## Algorithms and credits
 
 - [FORM](https://www.nikhef.nl/~form/): J. A. M. Vermaseren, *New features of FORM*,

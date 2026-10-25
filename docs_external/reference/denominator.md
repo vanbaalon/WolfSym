@@ -37,6 +37,12 @@ denominator(x**2 + 1)
 = 1
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `budget` | Budget \| None | `None` | Options: budget=None Example: denominator(x/2 + 1/y) = 2 * y More: help('denominator', full=True) |
+
 ## Algorithms and credits
 
 - Representation: expressions are converted to FLINT `fmpq_mpoly` polynomials whose generators are the

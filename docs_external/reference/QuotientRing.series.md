@@ -63,6 +63,14 @@ Z.series(x + 1/x, u, oo, order=4, branches={x: u/g})
 = u / g + O(1 / u^5)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `point` |  | `'oo'` | the expansion point |
+| `order` |  | `6` | the monomial order ("lex", "grevlex", ...) or the series order, as in the forms above |
+| `branches` | Mapping \| None | `None` | Mapping {generator: leading behaviour} that selects, for each generator, the root of its defining polynomial to expand along (None, default, means no generators are replaced). |
+
 ## Algorithms and credits
 
 - Newton–Puiseux method: I. Newton (letters to Oldenburg, 1676); V. Puiseux, *Recherches sur les

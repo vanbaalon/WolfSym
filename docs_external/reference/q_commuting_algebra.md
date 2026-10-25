@@ -41,6 +41,12 @@ P.y * P.x
 = -x**y
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `q` |  | `'q'` | The commutation parameter in x_i*x_j = q*x_j*x_i for i < j, a string or expression (default the symbol 'q'). |
+
 ## Related functions
 
 [`q_oscillator`](q_oscillator.md) · [`grassmann_algebra`](grassmann_algebra.md)

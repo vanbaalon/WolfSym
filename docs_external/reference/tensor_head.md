@@ -28,6 +28,13 @@ canonicalize_indices(A(b, a))
 = -A(a, b)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `symmetry` |  | `None` | A tensor head: slots in index spaces, a mono-term ``symmetry`` and linear multi-term ``identities`` (lists of (coefficient, permutation); see ``cyclic_identity``). |
+| `identities` |  | `'()'` | A tensor head: slots in index spaces, a mono-term ``symmetry`` and linear multi-term ``identities`` (lists of (coefficient, permutation); see ``cyclic_identity``). |
+
 ## Related functions
 
 [`symmetric`](symmetric.md) · [`antisymmetric`](antisymmetric.md) · [`riemann_symmetry`](riemann_symmetry.md) · [`TensorExpr`](TensorExpr.md)

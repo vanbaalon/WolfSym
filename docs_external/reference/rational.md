@@ -69,6 +69,12 @@ x**rational(1, 3) == x**Fraction(1, 3)
 = True
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `context` | Context \| None | `None` | the Context to build in (None: the default context) |
+
 ## Related functions
 
 [`number`](number.md) · [`Expr.to_python`](Expr.to_python.md) · [`sqrt`](sqrt.md)

@@ -71,8 +71,27 @@ def entry(name, usage, **kw):
 
 # ---------------------------------------------------------------- running examples
 
+def run_ws(code: str, ns: dict) -> list:
+    """A script example (first line %ws): run by the .ws interpreter of this entry; the echo is the output."""
+    from wolfsymb.script import Interpreter
+    text = code.split("\n", 1)[1] if "\n" in code else ""
+    buf = io.StringIO()
+    it = ns.get("__ws__")
+    if it is None:
+        it = ns["__ws__"] = Interpreter(buf, echo=True)
+        it.echo_source = False
+    it.out = buf
+    import wolfsymb.script as S
+    S._CURRENT = it                                    # builtins that call back (select, apply) use it
+    it.run(text.strip("\n") + "\n", "<example>")
+    printed = buf.getvalue().rstrip("\n")
+    return [("ws", text.strip("\n"))] + ([("print", printed)] if printed else [])
+
+
 def run_block(code: str, ns: dict) -> list:
     """Executes `code`; returns [(kind, text)] with kind "in", "out", "print" or "note"."""
+    if code.startswith("%ws"):
+        return run_ws(code, ns)
     out = []
     lines = code.strip("\n").split("\n")
     notes = [ln[2:] for ln in lines if ln.startswith("# ")] if all(ln.startswith("# ") for ln in lines) else []
@@ -176,6 +195,8 @@ def render(e: Entry, guides: dict, failures: list, record: dict | None = None) -
                         md += [text, ""]
                     elif kind == "in":
                         md += ["```python", text, "```"]
+                    elif kind == "ws":
+                        md += ["```ws", text, "```"]
                     elif kind == "print":
                         md += ["```text", text, "```"]
                     elif kind == "out":
@@ -253,6 +274,7 @@ def render_index(guides, entries, order) -> str:
 # ---------------------------------------------------------------- the data index (_help.json)
 
 HELP_JSON = ROOT / "python" / "wolfsymb" / "_help.json"
+PROVISIONAL = ROOT / ".build" / "help-provisional.json"
 
 
 def index_record(e: Entry, guides: dict, examples: dict) -> dict:
@@ -260,8 +282,10 @@ def index_record(e: Entry, guides: dict, examples: dict) -> dict:
     def ex(parts):
         d = {}
         for kind, text in parts:
-            if kind == "in":
+            if kind in ("in", "ws"):
                 d["code"] = text
+                if kind == "ws":
+                    d["lang"] = "ws"
             elif kind in ("out", "print", "error", "note"):
                 d[{"out": "output", "print": "printed", "error": "error", "note": "note"}[kind]] = text
         return d
@@ -270,12 +294,160 @@ def index_record(e: Entry, guides: dict, examples: dict) -> dict:
         "name": e.name, "module": e.module, "impl": e.impl or (f"{e.module}.{e.name}" if e.module else e.name),
         "summary": e.summary or (e.usage[0][1] if e.usage else ""), "usage": [list(u) for u in e.usage],
         "details": e.details, "definition": e.definition.strip(), "args": e.args,
-        "options": {k: _option(v) for k, v in e.options.items()}, "returns": e.returns,
+        "options": e.options, "returns": e.returns,
         "conventions": e.conventions, "errors": e.errors, "aliases": e.aliases, "category": category,
         "guides": e.guides, "related": e.related, "trust": e.trust, "since": e.since,
         "status": e.status or "implemented", "algorithms": e.algorithms.strip(),
         "examples": {sec: [ex(p) for p in plist] for sec, plist in examples.items()},
     }
+
+
+def _option_docs():
+    """docs_external/reference/source/option_docs.py: OPTION_DOCS = {"entry.option": text} for options whose
+    meaning is neither common nor in the docstring."""
+    path = SRC / "option_docs.py"
+    if not path.exists():
+        return {}
+    ns = {}
+    exec(path.read_text(), ns)
+    return ns.get("OPTION_DOCS", {})
+
+
+OPTION_DOCS = _option_docs()
+
+
+def _extra_aliases():
+    path = SRC / "aliases.py"
+    ns = {}
+    if path.exists():
+        exec(path.read_text(), ns)
+    return ns.get("ALIASES", {})
+
+
+EXTRA_ALIASES = _extra_aliases()
+
+COMMON_OPTIONS = {
+    "context": "the Context to build in (None: the default context)",
+    "budget": "a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial`",
+    "modulus": "a prime p: compute over F_p (None: over Q or Q(i))",
+    "digits": "correct significant digits of numerical results",
+    "time_limit": "seconds before the evaluation stops with `TimeBudgetExceeded` (None: no limit)",
+    "dialect": "the input syntax: \"native\" (FacetIR) or \"mathematica\"",
+    "strict": "refuse ambiguous syntax instead of choosing a reading",
+    "symbols": "a mapping name -> Expr for identifiers in the text",
+    "name": "the display name of the result",
+    "backend": "how the result is computed (see the forms above)",
+    "variables": "the variables (None: the free symbols)",
+    "variable": "the variable the operation acts in",
+    "var": "the variable",
+    "substitutions": "a mapping symbol -> value applied first",
+    "characteristic": "0, or a prime p for arithmetic modulo p",
+    "order": "the monomial order (\"lex\", \"grevlex\", ...) or the series order, as in the forms above",
+    "terms": "a number of terms",
+    "point": "the expansion point",
+    "complex": "complex instead of real arithmetic",
+    "prec": "working precision in bits",
+}
+
+
+def _jsonable(v):
+    if v is None or isinstance(v, (bool, int, float, str)):
+        return v
+    return repr(v)
+
+
+def resolve(e: Entry):
+    """The Python object an entry documents (None when it is not a callable of the package)."""
+    import importlib
+    path = e.impl or (e.module + "." + e.name if e.module else e.name)
+    parts = path.split(".")
+    for cut in range(len(parts), 0, -1):
+        try:
+            obj = importlib.import_module(".".join(parts[:cut]))
+        except ImportError:
+            continue
+        rest = parts[cut:]
+        if rest and rest[0] == parts[cut - 1]:      # module "wolfsymb.polylog", name "polylog.mzv"
+            rest = rest[1:]
+        try:
+            for r in rest:
+                obj = getattr(obj, r)
+        except AttributeError:
+            return None
+        return obj
+    return None
+
+
+def option_doc(name: str, fn) -> str:
+    doc = (getattr(fn, "__doc__", None) or "")
+    for pat in (f"``{name}``", f"`{name}`", f"{name}="):
+        i = doc.find(pat)
+        if i >= 0:
+            start = max(doc.rfind(". ", 0, i), doc.rfind("\n\n", 0, i))
+            end = doc.find(". ", i)
+            sent = doc[start + 1 if start >= 0 else 0: end + 1 if end >= 0 else len(doc)]
+            return " ".join(sent.split())
+    return COMMON_OPTIONS.get(name, "")
+
+
+def auto_options(e: Entry) -> dict:
+    """Options from the implementation's signature (names, defaults, annotations); the entry's own option
+    texts win. Parameters without a default are arguments, not options."""
+    import inspect
+    explicit = {k: _option(v) for k, v in e.options.items()}
+    fn = resolve(e)
+    try:
+        sig = inspect.signature(fn) if callable(fn) else None
+    except (TypeError, ValueError):
+        sig = None
+    if sig is None:
+        return explicit
+    import re
+    positional = set()                                  # optional arguments the usage forms show as positional
+    for call, _ in e.usage:
+        inner = call[call.find("(") + 1: call.rfind(")")] if "(" in call else ""
+        for tok in re.split(r"[,\s()\[\]{}|]+", inner):
+            if tok and "=" not in tok and tok.isidentifier():
+                positional.add(tok)
+    out = {}
+    for p in sig.parameters.values():
+        if p.default is inspect.Parameter.empty or p.kind in (p.VAR_POSITIONAL, p.VAR_KEYWORD):
+            continue
+        if p.kind != p.KEYWORD_ONLY and p.name in positional and p.name not in explicit:
+            continue
+        o = explicit.get(p.name, {})
+        typ = o.get("type") or ("" if p.annotation is inspect.Parameter.empty else
+                                getattr(p.annotation, "__name__", str(p.annotation)).replace("typing.", ""))
+        out[p.name] = {"type": typ, "default": _jsonable(p.default),
+                       "doc": o.get("doc") or OPTION_DOCS.get(f"{e.name}.{p.name}") or option_doc(p.name, fn)}
+    for k, o in explicit.items():                       # documented but not in the signature (**kwargs)
+        out.setdefault(k, o)
+    return out
+
+
+def script_aliases(entries) -> dict:
+    """{entry name: [script names]} for script builtins that call a documented function."""
+    try:
+        from wolfsymb.script import BUILTINS
+    except Exception:  # noqa: BLE001
+        return {}
+    import re
+    out = {}
+    try:
+        from wolfsymb.script import SPECIAL
+        names = list(BUILTINS) + list(SPECIAL)
+    except Exception:  # noqa: BLE001
+        names = list(BUILTINS)
+    for k in names:
+        if k in entries:
+            continue
+        v = BUILTINS.get(k)
+        nm = getattr(v, "__name__", "")
+        snake = re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", k).lower()     # trigExpand -> trig_expand
+        target = nm if (nm and nm != "<lambda>" and nm in entries) else (snake if snake in entries else None)
+        if target:
+            out.setdefault(target, []).append(k)
+    return out
 
 
 def catalogue_records() -> dict:
@@ -287,7 +459,7 @@ def catalogue_records() -> dict:
     return function_catalogue()
 
 
-def write_index(entries, guides, order, examples):
+def write_index(entries, guides, order, examples, path=None):
     import wolfsymb
     cat = catalogue_records()
     data = {
@@ -296,18 +468,28 @@ def write_index(entries, guides, order, examples):
                                          "sections": [[h, list(n)] for h, n in guides[g]["sections"]]}
                                     for g in order},
     }
+    sa = script_aliases(entries)
     for name, e in sorted(entries.items(), key=lambda kv: kv[0].lower()):
         r = index_record(e, guides, examples.get(name, {}))
+        if name in sa or name in EXTRA_ALIASES:
+            r["aliases"] = sorted(set(r["aliases"]) | set(sa.get(name, [])) | set(EXTRA_ALIASES.get(name, [])))
         if name in cat:
             r["numerics"] = cat[name]
             r["aliases"] = sorted(set(r["aliases"]) | {cat[name]["mathematica"]})
         data["functions"][name] = r
+    aliased = {a for r in data["functions"].values() for a in r.get("aliases", [])}
     for name, c in cat.items():                       # heads without a page still answer help
+        if name in aliased:                           # documented on a sibling's page: keep its numerics there
+            owner = next(n for n, r in data["functions"].items() if name in r.get("aliases", []))
+            data["functions"][owner].setdefault("numerics_of", {})[name] = c
+            continue
         if name not in data["functions"] and name != "declared":
             data["functions"][name] = {"name": name, "module": "wolfsymb", "impl": f"wolfsymb.{name}",
                                        "summary": c.get("domain", ""), "usage": [], "aliases": [c["mathematica"]],
                                        "numerics": c, "status": "implemented", "category": "functions"}
-    HELP_JSON.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
+    path = path or HELP_JSON
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
     return len(data["functions"])
 
 
@@ -316,6 +498,17 @@ def main(argv):
     only = [a for a in argv[1:] if not a.startswith("--")]
     guides, entries, order = load_sources()
     assign_file_names(entries)
+    for e in entries.values():                          # options from the signatures (plan H1)
+        e.options = auto_options(e)
+    # a provisional index (no examples) first: examples about the help system read the current content
+    write_index(entries, guides, order, {}, path=PROVISIONAL)
+    try:
+        import wolfsymb.reference as _ref
+        _ref._INDEX = PROVISIONAL
+        _ref.help_index.cache_clear()
+        _ref._aliases.cache_clear()
+    except Exception:  # noqa: BLE001
+        pass
     failures = []
     pages = {}
     examples = {}

@@ -88,6 +88,12 @@ add(x, 0.5)
 ! ExactnessError: Python floats and complex numbers are not converted to exact numbers; use rational(p, q) or I
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `context` | Context \| None | `None` | the Context to build in (None: the default context) |
+
 ## Algorithms and credits
 
 - The canonical order depends only on node kind, names, numeric values and structure (never on

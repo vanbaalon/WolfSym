@@ -53,6 +53,14 @@ tensor_reduce(R3(p, q, r, s) * R3(-p, -q, -r, -s) - 4 * R3(r, p, -r, q) * R3(s, 
 = 0
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `dimension_identities` | bool | `True` | the cyclic identity of the Riemann tensor), under the second Bianchi identity and the commutators of covariant derivatives (heads made by ``covariant_derivative`` from ``riemann_tensor``), and, when the dimension of a space is an integer n and ``dimension_identities`` is set, under antisymmetrisation over n + 1 indices of equal variance (vanishing in dimension n). |
+| `return_basis` | bool | `False` | The relations are reduced to echelon form with larger canonical monomials eliminated first; the result is the unique normal form in the remaining monomials, so two expressions agree modulo the identities exactly when their normal forms do. With ``return_basis`` also the list of independent monomials of the closed sector; with ``certify`` a dict {"value", "certificate", "trust"} whose certificate (instances with coefficients, expr - value = sum c_i instance_i) has been checked by ``check_certificate``. |
+| `certify` | bool | `False` | The relations are reduced to echelon form with larger canonical monomials eliminated first; the result is the unique normal form in the remaining monomials, so two expressions agree modulo the identities exactly when their normal forms do. With ``return_basis`` also the list of independent monomials of the closed sector; with ``certify`` a dict {"value", "certificate", "trust"} whose certificate (instances with coefficients, expr - value = sum c_i instance_i) has been checked by ``check_certificate``. |
+
 ## Algorithms and credits
 
 - Sectors and the elimination order: PLAN-V4 §3.12. Invariant counts: S. A. Fulling, R. C. King, B. G. Wybourne and C. J. Cummins, *Normal forms for tensor polynomials: I. The Riemann tensor*, Class. Quantum Grav. 9 (1992) 1151–1197.

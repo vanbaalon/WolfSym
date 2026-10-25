@@ -179,6 +179,14 @@ parse('a_k')
 ! UnsupportedInterchangeError: FacetIR head 'idx' is not supported by this WolfSymb version
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `symbols` | Mapping[str, Expr] \| None | `None` | Names in ``symbols`` are resolved first; with ``strict=True`` unknown names are errors instead of new declarations. |
+| `context` | Context \| None | `None` | the Context to build in (None: the default context) |
+| `strict` | bool | `False` | Names in ``symbols`` are resolved first; with ``strict=True`` unknown names are errors instead of new declarations. |
+
 ## Algorithms and credits
 
 - Syntax: FacetIR, [github.com/vanbaalon/facet-ir](https://github.com/vanbaalon/facet-ir), with its

@@ -36,6 +36,12 @@ tensor_reduce(covariant_derivative(ric(a, -b, c), -a) - covariant_derivative(Rm(
 = 0
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | str | `'R'` | the display name of the result |
+
 ## Related functions
 
 [`covariant_derivative`](covariant_derivative.md) · [`tensor_basis`](tensor_basis.md) · [`tensor_reduce`](tensor_reduce.md)

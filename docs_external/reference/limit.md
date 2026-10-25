@@ -179,6 +179,12 @@ limit(sin(x) + sin(2*x), x, oo)
 = Unknown
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `direction` | str | `'both'` | ``direction``: "both" (default), "+" (from above) or "-" (from below). Returns an expression, oo, -oo, zoo (complex infinity), Indeterminate (one-sided limits differ) or Unknown (not decided). |
+
 ## Algorithms and credits
 
 - Lazy (online) power series: every subexpression is a node that computes its coefficients on

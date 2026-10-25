@@ -23,6 +23,12 @@ polylog.mzv_method([(5, 3)], digits=5000)
 = {'method': 'holder', 'cost_holder': 182502582.5, 'cost_akhilesh': 639183052.1837305}
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `digits` | int | `30` | correct significant digits of numerical results |
+
 ## Related functions
 
 [`polylog.mzv`](polylog.mzv.md)

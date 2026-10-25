@@ -52,6 +52,13 @@ commutator(D.D, x * D.D)
 = D
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `var` |  | `'x'` | the variable |
+| `name` | str | `'D'` | the display name of the result |
+
 ## Algorithms and credits
 
 - Word rules are matched with an Aho–Corasick automaton: A. V. Aho, M. J. Corasick, *Efficient string

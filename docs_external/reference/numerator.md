@@ -38,6 +38,12 @@ numerator(e) / denominator(e) == together(e)
 = False
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `budget` | Budget \| None | `None` | Options: budget=None Example: numerator(x/2 + 1/y) = x * y + 2 More: help('numerator', full=True) |
+
 ## Algorithms and credits
 
 - Representation: expressions are converted to FLINT `fmpq_mpoly` polynomials whose generators are the

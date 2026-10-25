@@ -39,6 +39,14 @@ expand((x + y)**3, budget=budget(terms=100, seconds=1.0))
 = x^3 + 3 * x^2 * y + 3 * x * y^2 + y^3
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `terms` | int \| None | `None` | budget(terms=None, seconds=None, nodes=None) an immutable `Budget` (None means unlimited). Options: nodes=None, seconds=None, terms=None Example: budget(terms=100) = Budget(terms=100, seconds=None, nodes=None) More: help('budget', full=True) |
+| `seconds` | float \| None | `None` | budget(terms=None, seconds=None, nodes=None) an immutable `Budget` (None means unlimited). Options: nodes=None, seconds=None, terms=None Example: budget(terms=100) = Budget(terms=100, seconds=None, nodes=None) More: help('budget', full=True) |
+| `nodes` | int \| None | `None` | budget(terms=None, seconds=None, nodes=None) an immutable `Budget` (None means unlimited). Options: nodes=None, seconds=None, terms=None Example: budget(terms=100) = Budget(terms=100, seconds=None, nodes=None) More: help('budget', full=True) |
+
 ## Related functions
 
 [`time_limit`](time_limit.md) · [`Budget`](Budget-class.md) · [`expand`](expand.md) · [`errors`](errors.md)

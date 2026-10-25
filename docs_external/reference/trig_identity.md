@@ -38,6 +38,12 @@ trig_identity(sin(x)**2 * cos(x)**2, (1 - cos(4*x))/8)
 trig_identity(sin(x), cos(x))
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `rhs` |  | `0` | Right-hand side of the identity lhs = rhs (expression, default 0); the test is whether lhs - rhs vanishes after rewriting the trigonometric and exponential functions in exponential form. |
+
 ## Algorithms and credits
 
 - **Decision procedure:** every sin, cos, tan, sinh, cosh, tanh and exp of an argument that is a Q(i)-linear

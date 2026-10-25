@@ -70,6 +70,14 @@ polylog.mzv_method([(3, 5, 3)], digits=1000)
 = {'method': 'holder', 'cost_holder': 12276113.4375, 'cost_akhilesh': 18147330.68825067}
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `digits` | int | `30` | correct significant digits of numerical results |
+| `output` | str | `'ball'` | Return type of the value: 'ball' (default) gives a Ball, a certified enclosure with real and imaginary parts and a radius; 'complex' gives a Python complex; 'mpmath' gives an mpmath mpf (mpc when the imaginary part is nonzero) at digits + 10 working digits; any other string raises ValueError. |
+| `method` | str | `'auto'` | ``method``: "holder" (the Hölder convolution at p = 2, all signed words), "akhilesh" (Akhilesh's double tails, positive words), or "auto" (the one with the smaller predicted cost; see :func:`mzv_method`). |
+
 ## Algorithms and credits
 
 - Hölder convolution: J. M. Borwein, D. M. Bradley, D. J. Broadhurst, P. Lisoněk, *Special values of

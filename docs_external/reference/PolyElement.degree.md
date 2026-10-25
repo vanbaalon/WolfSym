@@ -23,6 +23,12 @@
 = (3, 4, 4)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `var` |  | `None` | the variable |
+
 ## Related functions
 
 [`degree`](degree.md) · [`PolyElement`](PolyElement.md)

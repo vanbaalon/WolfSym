@@ -55,6 +55,12 @@ E.large_u(eta(u, 2) * eta(u + I/2, 2) / (u + 1), order=6)
 = -1 / u^3 + (1 - 1/2 * I) / u^4 + (-11/12 + 1/2 * I) / u^5 + (11/12 - 13/24 * I) / u^6 + O(1 / u^7)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `order` |  | `10` | the monomial order ("lex", "grevlex", ...) or the series order, as in the forms above |
+
 ## Algorithms and credits
 
 - η-functions in weak-coupling QSC: C. Marboe, D. Volin, *Quantum spectral curve as a tool for a

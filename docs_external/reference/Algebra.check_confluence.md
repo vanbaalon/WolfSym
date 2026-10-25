@@ -92,6 +92,13 @@ C.check_confluence()['confluent']
 = True
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `max_degree` | int | `6` | Check every critical overlap up to ``max_degree`` (family labels in [-label_range, label_range]); returns {confluent, checked, failures, complete, proved, proof}. |
+| `label_range` | int | `3` | Largest absolute value of the integer labels of indexed generator families that are tried when overlaps are checked: labels run over [-label_range, label_range] (default 3), so the check on an indexed family is a finite window test, not a proof. |
+
 ## Algorithms and credits
 
 - Word rules are matched with an Aho–Corasick automaton: A. V. Aho, M. J. Corasick, *Efficient string

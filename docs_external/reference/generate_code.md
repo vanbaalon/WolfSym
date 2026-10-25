@@ -108,6 +108,14 @@ generate_code(f(x), [x])
 ! UnsupportedDomainError: codegen: no numerical code for 'f'
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `target` | str | `'c'` | Language of the generated source: 'c' (default) or 'cuda'; any other string raises UnsupportedDomainError, and 'cuda' cannot be combined with complex=True. |
+| `complex` | bool | `False` | complex instead of real arithmetic |
+| `name` | str | `'ws_eval'` | the display name of the result |
+
 ## Algorithms and credits
 
 - Straight-line program over the expressions' shared DAG: hash-consing makes common subexpressions

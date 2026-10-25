@@ -168,6 +168,14 @@ factor(x**2 + 1, modulus=4)
 ! UnsupportedDomainError: modulus must be a word-size prime
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `gaussian` | bool | `False` | Factorisation (catalogue 017): over Q for real coefficients, over Q(i) when a coefficient is non-real or ``gaussian=True`` (like Mathematica's ``Factor[e, GaussianIntegers -> True]``); over F_p with ``modulus=p``. |
+| `budget` | Budget \| None | `None` | a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial` |
+| `modulus` | int \| None | `None` | Factorisation (catalogue 017): over Q for real coefficients, over Q(i) when a coefficient is non-real or ``gaussian=True`` (like Mathematica's ``Factor[e, GaussianIntegers -> True]``); over F_p with ``modulus=p``. |
+
 ## Algorithms and credits
 
 - Representation: expressions are converted to FLINT `fmpq_mpoly` polynomials whose generators are the

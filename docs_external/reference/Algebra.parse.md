@@ -39,6 +39,12 @@ W('h*a*ad')
 = h*ad**a + h
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `dialect` | str \| None | `None` | the input syntax: "native" (FacetIR) or "mathematica" |
+
 ## Related functions
 
 [`algebra`](algebra.md) · [`NCElement.to_expr`](NCElement.to_expr.md) · [`parse`](parse.md)

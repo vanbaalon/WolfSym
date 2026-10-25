@@ -129,6 +129,14 @@ evaluate(sin(x), {x: 0.5})
 ! ExactnessError: Python floats and complex numbers are not converted to exact numbers; use rational(p, q) or I
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `substitutions` | Mapping \| None | `None` | a mapping symbol -> value applied first |
+| `backend` | str | `'exact'` | ``backend="exact"`` substitutes and returns an expression (a number when nothing symbolic is left); ``backend="arb"`` returns a Ball with ``digits`` significant digits. |
+| `digits` | int | `30` | ``backend="exact"`` substitutes and returns an expression (a number when nothing symbolic is left); ``backend="arb"`` returns a Ball with ``digits`` significant digits. |
+
 ## Algorithms and credits
 
 - Ball (midpoint–radius) arithmetic: FLINT/Arb, F. Johansson, *Arb: efficient arbitrary-precision

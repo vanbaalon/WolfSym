@@ -108,6 +108,14 @@ quotient_ring([y], [y**3 - t]).branch(y, t, 0, leading=t, order=2)
 ! UnsupportedDomainError: branch: the leading term is not the start of a root
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `point` |  | `'oo'` | The root of gen's defining polynomial selected by its leading behaviour, as a series in the parameter ``var`` at ``point``. |
+| `leading` |  | `None` | Required leading behaviour of the chosen root as var approaches point (for example u/g), which selects one root of the generator's defining polynomial; None (default) raises ValueError. |
+| `order` |  | `6` | the monomial order ("lex", "grevlex", ...) or the series order, as in the forms above |
+
 ## Algorithms and credits
 
 - Newton–Puiseux method: I. Newton (letters to Oldenburg, 1676); V. Puiseux, *Recherches sur les

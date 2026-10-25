@@ -30,6 +30,14 @@ R
 = PolynomialRing(QQ, [p, q])
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `coefficients` | str | `'QQ'` | Coefficient domain of the ring; only 'QQ' (the rationals, default) is supported and any other string raises UnsupportedDomainError. |
+| `order` | str | `'grevlex'` | the monomial order ("lex", "grevlex", ...) or the series order, as in the forms above |
+| `context` | Context \| None | `None` | the Context to build in (None: the default context) |
+
 ## Related functions
 
 [`PolynomialRing`](PolynomialRing.md) · [`PolyElement`](PolyElement.md)

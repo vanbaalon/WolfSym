@@ -46,6 +46,12 @@ to_mathematica(pw)
 = Piecewise[{{0, x <= 0}}, Log[x]]
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `default` |  | `0` | Value used when no condition holds (default 0, as Piecewise in Mathematica). |
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

@@ -95,6 +95,13 @@ gcd_poly(1/x, x)
 ! UnsupportedDomainError: gcd_poly: arguments must be polynomials
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `budget` | Budget \| None | `None` | a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial` |
+| `modulus` | int \| None | `None` | Monic polynomial gcd over Q, over Q(i) for non-real coefficients, or over F_p with ``modulus=p`` (catalogue 026). |
+
 ## Algorithms and credits
 
 - Representation: expressions are converted to FLINT `fmpq_mpoly` polynomials whose generators are the

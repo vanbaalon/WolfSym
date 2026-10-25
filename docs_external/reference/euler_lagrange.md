@@ -34,6 +34,12 @@ euler_lagrange(diff(R(t), t)**2 + R(t)**2*diff(P(t), t)**2, [R(t), P(t)])
 = [2 * diff[t](P(t))^2 * R(t) - 2 * diff[t, t](R(t)), -4 * diff[t](P(t)) * R(t) * diff[t](R(t)) - 2 * diff[t, t](P(t)) * R(t)^2]
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `variables` |  | `None` | ``variables`` defaults to the arguments of the first function. |
+
 ## Related functions
 
 [`substitute_function`](substitute_function.md) · [`dsolve`](dsolve.md)

@@ -61,6 +61,13 @@ series_weighted(1/(1 - x - y), {x: 1, y: 1}, 2).truncate()
 = x^2 + 2 * x * y + y^2 + x + y + 1
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `order` |  | `2` | the monomial order ("lex", "grevlex", ...) or the series order, as in the forms above |
+| `points` | Mapping \| None | `None` | ``weights`` maps variables to positive rational weights; ``points`` gives each variable's expansion point (0 by default, ``oo`` to expand in 1/x). For example ``series_weighted(f, {g: Fraction(1, 2), u: 1}, 3, points={u: oo})`` counts g^2 like 1/u. |
+
 ## Algorithms and credits
 
 - Lazy (online) power series: every subexpression is a node that computes its coefficients on

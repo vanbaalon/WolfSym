@@ -49,6 +49,15 @@ find_integer_relation([zeta(w) for w in range(2, 14)], digits=20).status
 = insufficient_precision
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `digits` | int | `100` | correct significant digits of numerical results |
+| `max_coeff` | int | `1000000000000` | Bound on the absolute value of every coefficient of the relation (default 10**12); a relation needing larger coefficients is not found. |
+| `method` | str | `'lll'` | ``method="lll"`` (FLINT fmpz_lll on the standard lattice; real or complex values) or ``"pslq"`` (mpmath, real values). |
+| `gaussian` | bool | `False` | ``gaussian=True`` allows coefficients in Z[i]. |
+
 ## Algorithms and credits
 
 - PSLQ: H. R. P. Ferguson, D. H. Bailey, S. Arno, Math. Comp. 68 (1999); D. H. Bailey, J. M. Borwein,

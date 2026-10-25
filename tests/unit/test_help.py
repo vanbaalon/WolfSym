@@ -79,3 +79,47 @@ def test_cli_help_json():
     assert r.returncode == 0 and json.loads(r.stdout)["name"] == "sqrt"
     r = subprocess.run(exe + ["help", "integrat"], capture_output=True, text=True)
     assert r.returncode == 1 and "did you mean integrate" in r.stderr
+
+
+# ---------------------------------------------------------------- coverage and signatures (plan H1)
+
+_ELSEWHERE = {"plot", "explore", "sample_plot", "enclosure_plot",          # graphics (documented in visualization.md)
+              "slider", "gridPlot", "overlayPlot", "expressionGraph", "tensorNetwork", "listPlot", "savePlot",
+              "publishPlot", "plot3d", "densityPlot", "contourPlot", "parametricPlot", "samplePlot", "enclosurePlot"}
+
+
+def test_every_export_has_a_record():
+    import types
+    missing = [n for n in w.__all__ if not isinstance(getattr(w, n), types.ModuleType)
+               and n not in _ELSEWHERE and R.help_record(n) is None]
+    assert missing == [], missing
+
+
+def test_every_script_name_has_a_record():
+    from wolfsymb.script import BUILTINS, SPECIAL
+    operators = {"+", "-", "*", "/", "^", "neg", "list", "set"}            # arithmetic and list literals
+    missing = [k for k in list(BUILTINS) + list(SPECIAL)
+               if k not in _ELSEWHERE | operators and R.help_record(k) is None]
+    assert missing == [], missing
+
+
+def test_documented_options_exist_in_the_signatures():
+    import inspect
+    sys.path.insert(0, str(ROOT / "tools"))
+    import build_reference
+    _, entries, _ = build_reference.load_sources()
+    bad = []
+    for name, e in entries.items():
+        fn = build_reference.resolve(e)
+        if not callable(fn) or not e.options:
+            continue
+        try:
+            sig = inspect.signature(fn)
+        except (TypeError, ValueError):
+            continue
+        if any(p.kind == p.VAR_KEYWORD for p in sig.parameters.values()):
+            continue
+        for opt in e.options:
+            if opt not in sig.parameters:
+                bad.append(f"{name}.{opt}")
+    assert bad == [], bad

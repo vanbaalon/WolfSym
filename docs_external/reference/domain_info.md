@@ -65,6 +65,12 @@ len(domain_info(together((x**2 - 1)/(x - 1))))
 = 0
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `real` | bool | `False` | False (default) reports domain restrictions, poles and branch cuts of the principal complex branches; True treats all variables as real and reports the real-domain conditions instead, such as f > 0 for log(f) or -1 <= f <= 1 for asin(f). |
+
 ## Related functions
 
 [`evaluate_batch`](evaluate_batch.md) · [`function_catalogue`](function_catalogue.md) · [`piecewise`](piecewise.md)

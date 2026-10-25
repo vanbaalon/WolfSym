@@ -117,6 +117,12 @@ apart((2*x + 3)/(x**2 + x + 1)**2, x)
 = (2 * x + 3) / (x^2 + x + 1)^2
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `budget` | Budget \| None | `None` | a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial` |
+
 ## Algorithms and credits
 
 - Classical algorithm: the denominator (real, integer, from the canonical form) is factored over Q with

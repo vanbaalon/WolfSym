@@ -143,6 +143,15 @@ equivalent(sqrt(x**2), x, evidence=True)
 = {'value': False, 'trust': 'certified', 'witness': {'x': -5}, 'method': 'witness in the assumption domain (ball arithmetic)'}
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `context` | Context \| None | `None` | the Context to build in (None: the default context) |
+| `method` | str | `'auto'` | Accepted for compatibility (default 'auto'); the decision ladder is fixed and the value is currently ignored. |
+| `budget` | Budget \| None | `None` | a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial` |
+| `evidence` | bool | `False` | When True the result is a dictionary {value, trust, witness, method} instead of the bare True, False or Unknown, giving the certification level, a witness point for False, and the decision step used; False (default) returns the bare value. |
+
 ## Algorithms and credits
 
 - Canonical rational form over Q(i) (see `together`): multivariate polynomial arithmetic and gcds in

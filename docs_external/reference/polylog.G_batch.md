@@ -16,6 +16,14 @@ polylog.G_batch([[2], [2, 3]], Fraction(1, 2), digits=15)
 = [Ball(real='-0.287682072451781', imag='0', radius=6.776282586426775e-21, _re=-0.2876820724517809, _im=0.0, certified=True), Ball(real='0.0266853535169258', imag='0', radius=4.235177216051022e-22, _re=0.026685353516925803, _im=0.0, certified=True)]
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `digits` | int | `30` | correct significant digits of numerical results |
+| `side` | int | `1` | Side of a branch cut on which a real argument or letter that lies on it is read: +1 (default) means x + i*0 (from above), -1 means x - i*0 (from below); any other value raises UnsupportedDomainError. |
+| `output` | str | `'ball'` | Return type of the value: 'ball' (default) gives a Ball, a certified enclosure with real and imaginary parts and a radius; 'complex' gives a Python complex; 'mpmath' gives an mpmath mpf (mpc when the imaginary part is nonzero) at digits + 10 working digits; any other string raises ValueError. |
+
 ## Algorithms and credits
 
 - Hölder convolution: J. M. Borwein, D. M. Bradley, D. J. Broadhurst, P. Lisoněk, *Special values of

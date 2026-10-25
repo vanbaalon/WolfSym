@@ -104,6 +104,12 @@ context(characteristic=4)
 ! UnsupportedDomainError: the characteristic must be 0 or a word-size prime
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `characteristic` | int | `0` | ``characteristic=p`` (a word-size prime): the polynomial layer (expand, together, cancel, factor, gcd_poly, solve_linear) works over F_p by default for expressions of this context; constructors still do exact arithmetic over Q(i). |
+
 ## Related functions
 
 [`Context`](Context-class.md) · [`default_context`](default_context.md) · [`symbol`](symbol.md) · [`parse`](parse.md) · [`digest`](digest.md)

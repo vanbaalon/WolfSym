@@ -62,6 +62,13 @@ E.summary(eta(u, 2) * eta(u + I/2, 3) * eta(u, 1))
 = {'terms': 3, 'words': 3, 'max_weight': 3, 'max_depth': 2, 'shift_classes': ['0', '1/2 * I']}
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `step` |  | `None` | Shift step of the lattice on which the eta functions are defined; only the imaginary unit I is implemented, so None (default) and I are accepted and anything else raises NotImplementedError. |
+| `convention` | str | `'QSCWeakCoupling'` | Sign convention of the summation operator Sigma: 'QSCWeakCoupling' (default) solves Sigma[F](u + I) - Sigma[F](u) = F(u), 'C1' solves Sigma[F](u) - Sigma[F](u + I) = F(u); any other name raises NotImplementedError. |
+
 ## Algorithms and credits
 
 - η-functions in weak-coupling QSC: C. Marboe, D. Volin, *Quantum spectral curve as a tool for a

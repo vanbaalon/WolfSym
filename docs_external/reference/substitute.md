@@ -104,6 +104,12 @@ substitute(x + y, {'x': 1})
 ! TypeError: expected a WolfSymb expression or an exact Python number
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `simultaneous` | bool | `True` | Must be True (default): all replacements are applied at once, and False raises UnsupportedDomainError because sequential substitution is not implemented. |
+
 ## Related functions
 
 [`replace`](replace.md) · [`replace_at`](replace_at.md) · [`free_symbols`](free_symbols.md) · [`evaluate`](evaluate.md) · [`evaluate_mod`](evaluate_mod.md)

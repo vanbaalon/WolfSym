@@ -123,6 +123,14 @@ expand(1/(x + 1), modulus=7)
 ! UnsupportedDomainError: expand modulo p: the expression has denominators (use together)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `max_terms` | int \| None | `None` | Upper bound on the number of terms the expansion may produce; a larger result raises ExpansionBudgetExceeded before it is built, with the unexpanded input in its partial attribute; None (default) uses budget.terms if a budget gives one, else no limit. |
+| `budget` | Budget \| None | `None` | a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial` |
+| `modulus` | int \| None | `None` | Bounded algebraic expansion (catalogue 015); over F_p with ``modulus=p``. Raises ExpansionBudgetExceeded (with ``.partial`` set to the unexpanded input) before allocating more than the term budget. |
+
 ## Algorithms and credits
 
 - Representation: expressions are converted to FLINT `fmpq_mpoly` polynomials whose generators are the

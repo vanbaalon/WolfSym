@@ -9,7 +9,11 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Expressions, syntax and contexts](guide-core.md) — The scalar kernel: immutable, hash-consed expressions over exact numbers in Q(i), built through
 - [Integration, differential equations and variational calculus](guide-derivations.md) — The calculus used in derivations: antiderivatives and definite integrals, ordinary differential equations
 - [Metrics in components](guide-geometry.md) — Riemannian and Lorentzian geometry from a metric given as a matrix of expressions in coordinates: inverse,
+- [Integration and elliptic integrals](guide-integration.md) — Antiderivatives and definite integrals, exact where possible and always checked: an antiderivative is
 - [Polynomials, rational functions, linear systems and code generation](guide-polynomials.md) — Exact algebra on polynomials and rational functions with coefficients in Q(i): expansion, the canonical
+- [Scripts: the language](guide-script-language.md) — The forms of the .ws script language, one page each. A form is an ordinary call in the FacetIR Surface
+- [Scripts: lists and structure](guide-script-lists.md) — The list and structure library of `.ws` scripts: the Mathematica-style functions for building, selecting,
+- [Scripts: mathematics, matrices and geometry](guide-script-math.md) — The numerical, polynomial, matrix, metric and string verbs of the `.ws` script language. Integers are exact
 - [Scripts (.ws): derivations in FacetIR syntax](guide-scripts.md) — A WolfSymb script is a derivation written in the FacetIR Surface syntax, one statement per line, and run
 - [η-functions, zeta values and polylogarithms](guide-eta-zeta.md) — The special functions of weak-coupling Quantum Spectral Curve computations: the η-functions
 - [Indexed tensors](guide-tensors.md) — Indexed tensors with dummy indices: index spaces with a dimension and a metric, tensor heads with
@@ -18,6 +22,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 ## All functions
 
 - [`abort`](abort.md) — targeted calculation abort that retains session context; see also `AbortController` and `abort_scope`.
+- [`accumulate`](accumulate.md) — the running sums {e1, e1 + e2, e1 + e2 + e3, ...}.
 - [`acos`](acos.md) — the inverse cosine (principal branch).
 - [`acosh`](acosh.md) — the inverse hyperbolic cosine.
 - [`add`](add.md) — the sum of the terms in one step.
@@ -30,61 +35,112 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`Algebra.rules`](Algebra.rules.md) — the word rules as (left-hand word as a list of generators, right-hand side).
 - [`AlgebraicFunction`](AlgebraicFunction.md) — the deg f values at {parameter: number}: exact expressions or AlgebraicNumber.
 - [`AlgebraicNumber`](AlgebraicNumber.md) — a certified ball for the value.
+- [`algint.integrate_algebraic`](algint.integrate_algebraic.md) — an antiderivative of a sum of R(x)·√P terms (deg P ≤ 4), valid around the sample.
+- [`algint.integrate_trig`](algint.integrate_trig.md) — an antiderivative of an algebraic function of sin, cos (tan, …) of c·x.
 - [`and_`](and_.md) — conjunction.
+- [`anticomm`](anticomm.md) — the anticommutator a b + b a of algebra elements or operators; symbolic for plain expressions.
 - [`anticommutator`](anticommutator.md) — the anticommutator a·b + b·a of two algebra elements, in normal form.
 - [`antisymmetric`](antisymmetric.md) — generators of total antisymmetry in the given slots (all n by default).
 - [`apart`](apart.md) — the partial-fraction decomposition of e in the variable v over Q; other symbols are coefficients.
+- [`append`](append.md) — list with x added as a last element.
+- [`apply`](apply.md) — the operator A (built with `op`, a sum, product or power of operators) applied to the function f.
 - [`apply_action`](apply_action.md) — applies one move (a dict as returned by `default_actions`) with exactly the semantics of `simplify`.
 - [`apply_op`](apply_op.md) — applies a named operation: `expand`, `together`, `cancel`, `factor`, `factor_terms`, `numerator`, `denominator`.
+- [`applyList`](applyList.md) — f called with the elements of list as its arguments: f(e1, e2, ...).
 - [`arg`](arg.md) — the principal argument of z, in (−π, π].
+- [`array`](array.md) — the list {f(1), ..., f(n)}.
+- [`arrayFlatten`](arrayFlatten.md) — the matrix assembled from a list of rows of matrix blocks.
 - [`asin`](asin.md) — the inverse sine (principal branch).
 - [`asinh`](asinh.md) — the inverse hyperbolic sine.
+- [`assume`](assume.md) — makes the names positive symbols for the rest of the script.
+- [`assuming`](assuming.md) — the value of body, simplified once more with the conditions' names positive when body ends in `simplify(...)`.
 - [`asymptotic`](asymptotic.md) — the leading term of f as x → +∞ (an expression).
+- [`at`](at.md) — element i of a list (indices from 0).
 - [`atan`](atan.md) — the inverse tangent (principal branch).
 - [`atan2`](atan2.md) — the angle of the point (x, y) in (−π, π], for real x, y; y first, as C's atan2.
 - [`atanh`](atanh.md) — the inverse hyperbolic tangent.
 - [`Ball`](Ball.md) — a numerical value in ball arithmetic returned by `evaluate(..., backend="arb")`: decimal midpoints and a radius.
 - [`besselJ`](besselJ.md) — Bessel functions of the first and second kind.
+- [`binomial`](binomial.md) — the binomial coefficient n choose k (n any expression, k a non-negative integer).
+- [`block`](block.md) — evaluates the statements in a new local scope; the value of the last.
 - [`budget`](budget.md) — an immutable `Budget` (None means unlimited).
 - [`Budget`](Budget-class.md) — an immutable resource budget for one operation.
+- [`cached`](cached.md) — the list of members of the object that have been computed.
 - [`cancel`](cancel.md) — the same canonical rational form as `together(e)`.
 - [`canonical`](canonical.md) — the L0 normal form of `e`; the identity on every constructed expression.
 - [`canonicalize_indices`](canonicalize_indices.md) — the canonical form of a tensor expression.
 - [`capabilities`](capabilities.md) — a dict describing what the installed version implements (feature detection).
+- [`carlsonRF`](carlsonRF.md) — Carlson's R_F = ½∫₀^∞ dt/√((t+x)(t+y)(t+z)).
+- [`cases`](cases.md) — the elements of list that match pattern.
+- [`changeCoordinates`](changeCoordinates.md) — the metric g in new coordinates y, given the old coordinates as functions of the new.
 - [`check_certificate`](check_certificate.md) — True when expr − value is the certified combination of identity instances.
+- [`chop`](chop.md) — x, unchanged (exact arithmetic has no round-off to remove).
+- [`christoffel`](christoffel.md) — the Christoffel symbols as a nested list G[a][b][c] = Gamma^a_bc.
+- [`clamp`](clamp.md) — x limited to the interval [lo, hi]: min(hi, max(lo, x)).
 - [`class`](class.md) — a class of immutable objects (in scripts).
+- [`clear`](clear.md) — the names lose their values and definitions and are plain symbols again.
 - [`clifford_algebra`](clifford_algebra.md) — the Clifford algebra {g_i, g_j} = 2·metric[i][j] on generators g0, g1, ….
+- [`clip`](clip.md) — x limited to the interval [lo, hi] (Mathematica's argument layout).
 - [`codegen.compile`](codegen.compile.md) — the compiler behind `compile_expressions`: C code generation, system compiler, cached shared library.
 - [`coeff`](coeff.md) — the coefficient of the monomial m (coefficient 1) in the expanded form of e.
+- [`coefficient`](coefficient.md) — the coefficient of x^n in the expanded e (a polynomial in x).
+- [`coefficientList`](coefficientList.md) — the list {c0, c1, ..., cn} of coefficients of x^0 ... x^n in e.
 - [`coefficients`](coefficients.md) — {n: coefficient of v^n} of a Laurent polynomial in v.
 - [`collect`](collect.md) — groups the expanded expression by powers of v, like Mathematica's `Collect[e, v]`.
+- [`comm`](comm.md) — the commutator a b - b a of algebra elements or operators; a symbolic comm(a, b) for plain expressions.
 - [`commutator`](commutator.md) — the commutator a·b − b·a of two algebra elements, in normal form.
 - [`compile_expressions`](compile_expressions.md) — compiles expressions with the system C compiler into a `CompiledFunction` for fast batch evaluation in double precision.
 - [`CompiledFunction`](CompiledFunction.md) — evaluates a compiled function on an array of shape (n, nin) (or one point); returns shape (n, nout), plus the (n, nout, nin) Jacobian when compiled with `jacobian=True`.
+- [`complement`](complement.md) — the sorted distinct elements of `all` that occur in none of the other lists.
+- [`components`](components.md) — the matrix of components g_ab of a metric (a list of rows).
+- [`cond`](cond.md) — a definition of f that applies only when the guard holds.
 - [`conjugate`](conjugate.md) — the complex conjugate of z.
+- [`constantArray`](constantArray.md) — the list of n copies of c.
 - [`Context`](Context-class.md) — the class of contexts: immutable settings that every expression belongs to.
 - [`context`](context.md) — the immutable context with these conventions (characteristic 0).
 - [`cos`](cos.md) — the cosine function.
 - [`cosh`](cosh.md) — the hyperbolic cosine.
+- [`count`](count.md) — the number of elements of list equal to x.
 - [`covariant_derivative`](covariant_derivative.md) — ∇_index expr for the Levi-Civita connection (Leibniz rule).
 - [`cyclic_identity`](cyclic_identity.md) — the first Bianchi identity R_abcd + R_acdb + R_adbc = 0, for tensor_head(..., identities=[...]).
 - [`default_actions`](default_actions.md) — the kernel's default candidate moves for e, breadth-first from the root.
 - [`default_context`](default_context.md) — the context used when no context is given.
 - [`degree`](degree.md) — the degree of e in the symbol v (−1 for 0).
+- [`delete`](delete.md) — list without its k-th element (negative k counts from the end).
+- [`deleteCases`](deleteCases.md) — the elements of list that do not match pattern.
+- [`deleteDuplicates`](deleteDuplicates.md) — list with repeated elements removed, keeping the first occurrence of each.
+- [`delta`](delta.md) — the Kronecker delta of two integers: 1 if equal, else 0.
 - [`denominator`](denominator.md) — the denominator of the canonical rational form: real, integer coefficients, positive leading coefficient.
+- [`deps`](deps.md) — the names f imports and the names captured with them, as list(list(imports), captured).
 - [`derivatives_at`](derivatives_at.md) — [f(a), f'(a), …, f⁽ⁿ⁾(a)] from one Taylor expansion at a.
 - [`describe`](describe.md) — a compact summary of `e` as a dict, instead of the full expression.
 - [`deserialize`](deserialize.md) — the expression encoded by `serialize`, in its original context.
+- [`det`](det.md) — the determinant of a square matrix (a list of rows) or of a metric.
+- [`diag`](diag.md) — the diagonal matrix with the given entries.
+- [`diagonalMatrix`](diagonalMatrix.md) — the diagonal matrix whose diagonal is the given list.
 - [`diff`](diff.md) — the exact derivative ∂f/∂x.
+- [`differences`](differences.md) — the successive differences {e2 - e1, e3 - e2, ...}.
 - [`differential_algebra`](differential_algebra.md) — differential operators with D·f(x) = f(x)·D + f′(x).
 - [`digest`](digest.md) — a stable SHA-256 hex digest of the L0 form of `e`.
+- [`dimensions`](dimensions.md) — the list {n1, n2, ...} of the sizes of a nested list along each level.
 - [`DirectedInfinity`](DirectedInfinity.md) — an infinite limit in the complex direction z (a unit number): |f| → ∞ with arg f → arg z, like Mathematica's `DirectedInfinity[z]`.
 - [`discontinuities`](discontinuities.md) — predicates that hold where e may jump or have a kink in the real variable x.
 - [`discriminant`](discriminant.md) — the discriminant of a polynomial with respect to x.
+- [`do`](do.md) — evaluates body for k = a, ..., b.
 - [`domain_info`](domain_info.md) — where e is defined and where its principal branches jump: a `DomainInfo` of entries with typed predicates and provenance.
+- [`dot`](dot.md) — the matrix, matrix-vector or vector (inner) product of lists, applied left to right.
+- [`drop`](drop.md) — list without its first n elements.
 - [`dsolve`](dsolve.md) — the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).
+- [`dynamicBlock`](dynamicBlock.md) — evaluates the body with the globals x, y temporarily given the values, restoring them afterwards.
 - [`E`](E.md) — Euler's number e, represented as the call `exp(1)`.
+- [`einstein`](einstein.md) — the Einstein tensor G_ab = R_ab - R g_ab / 2 as a matrix.
+- [`elliptic.definite`](elliptic.definite.md) — ∫_lo^hi f dx for f = R(x)/√(cubic or quartic), in Carlson or Legendre form, or None.
+- [`elliptic.GR`](elliptic.GR.md) — Gradshteyn-Ryzhik's elliptic integrals (modulus k) as WolfSymb expressions (parameter k²).
+- [`elliptic.to_carlson`](elliptic.to_carlson.md) — e with K, E, Π and F, E, Π written in R_F, R_D, R_J.
+- [`ellipticF`](ellipticF.md) — the incomplete elliptic integral of the first kind ∫₀^φ dθ/√(1 − m sin²θ).
 - [`ellipticK`](ellipticK.md) — the complete elliptic integral of the first kind, parameter m.
+- [`ellipticPi`](ellipticPi.md) — the complete elliptic integral of the third kind Π(n|m).
+- [`epsilon`](epsilon.md) — the Levi-Civita symbol: +1, -1 or 0 for integer indices (counted from 0 or from 1, any distinct integers).
 - [`eq`](eq.md) — the predicate a = b.
 - [`equivalent`](equivalent.md) — `True` if a = b is proved, `False` if refuted with a witness, `Unknown` otherwise.
 - [`erf`](erf.md) — the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire).
@@ -108,10 +164,15 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`evaluate_batch`](evaluate_batch.md) — ball values of the outputs at each point (a row of values for the input symbols), with a status per point and output: a `BatchResult`.
 - [`evaluate_box`](evaluate_box.md) — outward enclosures of the outputs over whole boxes of inputs: a `BoxResult`.
 - [`evaluate_mod`](evaluate_mod.md) — the values of a rational expression at many integer points modulo a prime p < 2⁶²; `None` where a denominator vanishes.
+- [`evenQ`](evenQ.md) — true if n is an even integer; false for any non-number.
 - [`exp`](exp.md) — the exponential function eᶻ.
 - [`exp_to_trig`](exp_to_trig.md) — exponentials with imaginary exponents combined into cos and sin.
 - [`expand`](expand.md) — distributes products and positive integer powers of sums (over Q(i)).
+- [`expandNumerator`](expandNumerator.md) — e with the numerator of each rational part expanded, denominator kept as is.
 - [`expIntegralEi`](expIntegralEi.md) — the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt.
+- [`explain`](explain.md) — what an error code means and which class raises it.
+- [`exponent`](exponent.md) — the highest power of x in the expanded polynomial e (0 for e = 0 or free of x).
+- [`export`](export.md) — in a module file, the names it exports when imported.
 - [`Expr`](Expr.md) — the class of WolfSymb expressions: immutable, hash-consed nodes of one context.
 - [`Expr.args`](Expr.args.md) — the list of direct subexpressions of `e`, in canonical order.
 - [`Expr.head`](Expr.head.md) — the `FunctionHead` of a call.
@@ -119,9 +180,17 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`Expr.to_python`](Expr.to_python.md) — the value of a real rational number as a Python `int` or `Fraction`.
 - [`factor`](factor.md) — factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator.
 - [`factor_terms`](factor_terms.md) — pulls the rational content and the common monomial out of a sum: 6x² + 4x → 2x(3x + 2).
+- [`factorial`](factorial.md) — n! for a non-negative integer n.
+- [`fderiv`](fderiv.md) — the derivative of u of orders k1, k2, ... at the point (a1, a2, ...).
+- [`fields`](fields.md) — the fields of the object as a list of rules a -> value.
+- [`first`](first.md) — the first element of list (or the first term or factor of a sum or product).
+- [`flatten`](flatten.md) — list with all nested lists spliced into one flat list.
 - [`floor`](floor.md) — the greatest integer ≤ x.
+- [`fold`](fold.md) — f applied successively: f(f(f(x, e1), e2), e3), ...
 - [`fraction`](fraction.md) — the pair (numerator, denominator) of the canonical rational form, both with integer coefficients.
 - [`free_symbols`](free_symbols.md) — the set of symbols occurring in `e`.
+- [`freeQ`](freeQ.md) — true when the symbol x does not occur in the expression expr.
+- [`frobenius`](frobenius.md) — the Frobenius series solutions of a linear ODE about x = 0, up to order n (default 6).
 - [`from_form`](from_form.md) — the expression in FORM output `F = expression;` (or a bare expression).
 - [`from_mathematica`](from_mathematica.md) — the expression written in Mathematica syntax (InputForm or FullForm).
 - [`from_sympy`](from_sympy.md) — a SymPy expression (or a string SymPy can sympify) as a WolfSymb expression.
@@ -129,25 +198,41 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`function_catalogue`](function_catalogue.md) — for every typed function head: identity, arity, domain, branch convention and the evaluators that implement it.
 - [`FunctionHead`](FunctionHead.md) — the class of function heads returned by `function`; calling one builds a call.
 - [`gamma`](gamma.md) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`).
+- [`gcd`](gcd.md) — the greatest common divisor of integers.
 - [`gcd_poly`](gcd_poly.md) — the monic greatest common divisor of two polynomials over Q, or over Q(i) when a coefficient is non-real.
 - [`generate_code`](generate_code.md) — C source of a batch evaluator `void ws_eval(const double* in, double* out, long n)`.
+- [`geodesics`](geodesics.md) — the geodesic equations as a list of expressions, each equal to zero.
 - [`geometry.diag`](geometry.diag.md) — a diagonal matrix (list of rows).
+- [`get`](get.md) — the value stored under the key k in a table of coefficients.
 - [`get_syntax`](get_syntax.md) — the current display syntax, "facet" or "mathematica".
 - [`get_threads`](get_threads.md) — the current number of worker threads.
 - [`GradedSeries`](GradedSeries.md) — a multivariate expansion truncated by weight, returned by `series_weighted`.
 - [`gradient`](gradient.md) — the list [∂f/∂x₁, …, ∂f/∂xₙ], by reverse-mode differentiation.
 - [`grassmann_algebra`](grassmann_algebra.md) — the exterior (Grassmann) algebra on anticommuting generators: θ_i θ_j = −θ_j θ_i, θ_i² = 0.
 - [`groebner_basis`](groebner_basis.md) — the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial.
+- [`guide`](guide.md) — the list of guides.
+- [`headQ`](headQ.md) — true when the head of expr is the named head (a string).
+- [`help`](help.md) — prints the usage card: the call forms, the main options, one example.
 - [`hessian`](hessian.md) — the symmetric matrix of second derivatives ∂²f/∂xᵢ∂xⱼ.
 - [`hpl`](hpl.md) — the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).
 - [`I`](I.md) — the imaginary unit i, an exact number with I**2 = −1.
 - [`ideal_dimension`](ideal_dimension.md) — (dimension, independent generators): the dimension of the solution set and a maximal independent set.
+- [`identity`](identity.md) — the n x n identity matrix as a list of rows.
+- [`if`](if.md) — a when the condition c is true, b when false.
 - [`im`](im.md) — the imaginary part of z.
+- [`import`](import.md) — binds the names T and E from the module here.
 - [`import_`](import_.md) — the same expression in another context (symbols, functions and constants are re-created there).
 - [`Indeterminate`](Indeterminate.md) — the limit does not exist (one-sided limits differ, or an oscillation persists).
 - [`index_space`](index_space.md) — an index space with a dimension and a symmetric metric (`metric=None`: no metric).
+- [`indexRange`](indexRange.md) — the named indices run over 0 .. n-1 in Einstein sums.
+- [`indices`](indices.md) — binds the names to index labels of the index space L.
+- [`info`](info.md) — the help entry of a function as an object: `.usage`, `.options`, `.examples`, `.to_json()`; it renders as the full page in notebooks.
+- [`integerPartitions`](integerPartitions.md) — all partitions of n into positive parts, each in decreasing order.
 - [`integrate`](integrate.md) — an antiderivative of f in x (no constant).
+- [`integration.integrate_numeric`](integration.integrate_numeric.md) — the definite integral as a `Ball`, certified by Arb where possible.
 - [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.
+- [`intersection`](intersection.md) — the sorted distinct elements common to all the lists.
+- [`inverse`](inverse.md) — the inverse of a square matrix of expressions (a list of rows).
 - [`inverse_series`](inverse_series.md) — the series of the inverse function, in the same variable (Mathematica's `InverseSeries[s]`).
 - [`is_apart`](is_apart.md) — True when `apart(e, v)` is e.
 - [`is_collected`](is_collected.md) — True when `collect(e, vars)` is e.
@@ -155,32 +240,77 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`is_factored`](is_factored.md) — True when `factor(e)` is e.
 - [`is_together`](is_together.md) — True when e is in canonical rational form.
 - [`jacobian`](jacobian.md) — the m × n matrix ∂fᵢ/∂xⱼ (rows for functions, columns for variables).
+- [`jacobiSN`](jacobiSN.md) — the Jacobi elliptic function sn(u|m).
+- [`join`](join.md) — the concatenation of the lists (any number, including none empty).
+- [`kretschmann`](kretschmann.md) — the Kretschmann scalar R_abcd R^abcd.
+- [`lam`](lam.md) — an anonymous function of one variable.
+- [`laplacian`](laplacian.md) — the Laplace-Beltrami operator of g applied to the scalar function f.
+- [`last`](last.md) — the last element of list (or the last term or factor of a sum or product).
 - [`latex`](latex.md) — LaTeX source for `e` (output only).
+- [`lcm`](lcm.md) — the least common multiple of integers.
 - [`leaf_count`](leaf_count.md) — Mathematica's LeafCount of `e`.
+- [`length`](length.md) — the number of elements of a list, or of arguments of an expression (0 for an atom).
 - [`levi_civita`](levi_civita.md) — the Levi-Civita tensor of a space with an integer dimension and a metric.
+- [`lhs`](lhs.md) — the left-hand side of an equation or rule; any other expression is returned unchanged.
 - [`lie_algebra`](lie_algebra.md) — the universal enveloping algebra of a Lie algebra, with PBW normal ordering.
+- [`lieAlgebra`](lieAlgebra.md) — the universal enveloping algebra (PBW order) of the Lie algebra with [g_i, g_j] = bracket(i, j).
+- [`lim`](lim.md) — the limit of e as x approaches a (a may be inf).
 - [`limit`](limit.md) — the two-sided limit of f as x → a.
+- [`load`](load.md) — restores an object saved with save.
+- [`local`](local.md) — declares names local to the enclosing block, optionally with initial values.
 - [`log`](log.md) — the natural logarithm (principal branch, cut along (−∞, 0]).
+- [`lower`](lower.md) — T with all its indices lowered with g_ab.
 - [`lt`](lt.md) — a < b for real values.
+- [`map`](map.md) — the list {f(e1), f(e2), ...}.
+- [`mapApply`](mapApply.md) — f applied to the elements of each sublist: {f(x1, x2, ...), ...}.
+- [`mapAt`](mapAt.md) — list with f applied to its k-th element (negative k counts from the end).
+- [`mapThread`](mapThread.md) — the list {f(l1[1], l2[1], ...), f(l1[2], l2[2], ...), ...}.
+- [`matchQ`](matchQ.md) — true when expr matches pattern.
+- [`matrix`](matrix.md) — a matrix from rows given as separate list arguments.
+- [`matrixExp`](matrixExp.md) — the matrix exponential, for diagonal or nilpotent matrices (exact).
 - [`measure`](measure.md) — a complexity measure of e: `"leaf_count"` (default), `"tree_size"`, `"dag_size"`, `"term_count"` or `"depth"`.
+- [`memberQ`](memberQ.md) — true when x equals one of the elements of list.
+- [`members`](members.md) — the members (properties and methods) of a class, an object's class or a module.
 - [`merge_terms`](merge_terms.md) — applies `op` to the sum of the chosen terms (indices into `e.args`) of a sum and rebuilds the sum.
 - [`Metric`](Metric.md) — a metric with components g (list of rows) in the coordinates coords.
+- [`metricTensor`](metricTensor.md) — the metric tensor head g of an index space L (for abstract-index computations).
 - [`minimum`](minimum.md) — the least of real values.
+- [`mixed`](mixed.md) — T^a_b from T_ab: the first index raised.
+- [`mod`](mod.md) — a modulo b for integers, with the sign of b (floor convention).
+- [`module`](module.md) — runs another script and returns its exports as a namespace.
 - [`modulus`](modulus.md) — the modulus |z|; `wolfsymb.abs(z)` is the same for expressions (and Python's `abs` on Python numbers, so `from wolfsymb import *` leaves `abs(-3)` alone).
+- [`most`](most.md) — list without its last element.
 - [`mpl`](mpl.md) — Goncharov's multiple polylogarithm G(a₁,…,a_n; y) as an expression.
 - [`mul`](mul.md) — the product of the factors in one step.
 - [`mzv`](mzv.md) — the multiple zeta value or Euler sum with indices s (negative = alternating slot); depth 1 keeps the alternating meaning.
+- [`N`](N.md) — e as a certified numerical enclosure with 20 digits (symbolic parts stay exact).
+- [`names`](names.md) — the function names matching a glob pattern (`*`, `?`), case-insensitive, aliases included.
 - [`NCElement`](NCElement.md) — an element of a noncommutative algebra: a sum of coefficient × word, always in normal form.
 - [`NCElement.terms`](NCElement.terms.md) — the terms of e as a list of (word as a list of generators, coefficient), largest word first.
 - [`NCElement.to_expr`](NCElement.to_expr.md) — e as an expression: a sum of coefficient * ncmul(generators...).
+- [`nest`](nest.md) — f applied n times to x.
+- [`nestList`](nestList.md) — the list {x, f(x), f(f(x)), ..., f^n(x)} of n + 1 iterates.
+- [`normal`](normal.md) — the polynomial part of a series object, as an ordinary expression.
 - [`not_`](not_.md) — negation of a predicate.
 - [`number`](number.md) — the exact integer `n`.
 - [`numerator`](numerator.md) — the numerator of the canonical rational form, with integer coefficients.
+- [`oddQ`](oddQ.md) — true if n is an odd integer; false for any non-number.
 - [`oo`](oo.md) — positive infinity, as a limit value and as an expansion point.
+- [`op`](op.md) — the operator g -> f(g) from a function f (a pure function or a name), usable in sums, products and powers.
+- [`operators`](operators.md) — binds a value (immutable; a rebinding replaces the name).
+- [`options`](options.md) — the options of a function: {name: {"type", "default", "doc"}}.
+- [`outer`](outer.md) — the matrix {{f(a, b) for b in l2} for a in l1}.
+- [`padLeft`](padLeft.md) — list padded with 0 on the left (or cut, keeping the last n elements) to length n.
+- [`padRight`](padRight.md) — list padded with 0 on the right (or cut, keeping the first n elements) to length n.
 - [`ParametricSolutions`](ParametricSolutions.md) — the generic solutions as dicts unknown → value (free unknowns map to themselves).
 - [`parse`](parse.md) — the expression written in `text` (FacetIR Surface by default).
+- [`part`](part.md) — the i-th part of a list or expression (1-based; negative i counts from the end).
+- [`partial`](partial.md) — the partial derivative of e with respect to any subexpression node (a symbol or a derivative).
+- [`partition`](partition.md) — the consecutive non-overlapping sublists of length n (an incomplete tail is dropped).
+- [`permutations`](permutations.md) — all distinct orderings of list, in lexicographic order of positions.
 - [`pi`](pi.md) — the constant π.
 - [`piecewise`](piecewise.md) — the first value whose condition holds, else the default.
+- [`pochhammer`](pochhammer.md) — the rising factorial a (a + 1) ... (a + n - 1) for an integer n >= 0.
 - [`poly_info`](poly_info.md) — degree per variable, total degree, term count, coefficient height and content of a polynomial.
 - [`PolyElement`](PolyElement.md) — an element of a `PolynomialRing`: an expanded polynomial with ring-checked arithmetic.
 - [`PolyElement.degree`](PolyElement.degree.md) — the degree of p in the generator g (an element or a symbol); −1 for 0.
@@ -201,10 +331,15 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`polylog.stuffle`](polylog.stuffle.md) — the quasi-shuffle product of two signed words.
 - [`polynomial_ring`](polynomial_ring.md) — a polynomial ring over Q with named generators, and its generators.
 - [`PolynomialRing`](PolynomialRing.md) — the typed domain Q[names]: calling it on a value gives a `PolyElement`.
+- [`position`](position.md) — the list of the positions {{k}, ...} of the elements of list equal to x.
 - [`power_expand`](power_expand.md) — (x y)^p → x^p y^p, (x^a)^p → x^(a p), log(x y) → log x + log y: identities valid for positive quantities.
 - [`power_recurrence`](power_recurrence.md) — {j: c_j(m)} with L[x^m] = Σ_j c_j(m) x^(m+j) for the linear operator L of the equation.
+- [`prepend`](prepend.md) — list with x added as a first element.
+- [`print`](print.md) — prints the values, one per line, indented.
+- [`product`](product.md) — the product of e for k = a, ..., b.
 - [`q_commuting_algebra`](q_commuting_algebra.md) — generators with x_i x_j = q x_j x_i for i < j (the quantum plane for two generators).
 - [`q_oscillator`](q_oscillator.md) — the q-deformed oscillator a·ad − q·ad·a = 1.
+- [`quotient`](quotient.md) — the floor of a/b for integers.
 - [`quotient_ring`](quotient_ring.md) — the commutative quotient ring K[generators]/(relations) over K = ℚ(i)(parameters).
 - [`QuotientRing`](QuotientRing.md) — a commutative quotient ring over ℚ(i)(parameters); usually built with `quotient_ring`.
 - [`QuotientRing.basis`](QuotientRing.basis.md) — the reduced Gröbner basis of the ideal over K = ℚ(i)(parameters).
@@ -217,8 +352,13 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`QuotientRing.reduce`](QuotientRing.reduce.md) — the canonical normal form of e in the quotient ring R (also `R(e)`).
 - [`QuotientRing.series`](QuotientRing.series.md) — the series of the ring element e in var with each listed generator replaced by its chosen branch.
 - [`QuotientRing.standard_monomials`](QuotientRing.standard_monomials.md) — the monomials not divisible by any leading monomial of the basis: a K-basis of R.
+- [`raise`](raise.md) — T with all its indices raised with g^ab.
+- [`range`](range.md) — the list {1, 2, ..., n}.
+- [`rangeList`](rangeList.md) — the list {1, ..., n}; same as `range(n)`.
 - [`rational`](rational.md) — the normalised exact fraction p/q of two integers.
+- [`rationalize`](rationalize.md) — x, unchanged (script numbers are already exact rationals).
 - [`re`](re.md) — the real part of z.
+- [`reap`](reap.md) — list(value of e, list(list(sown values))), the values passed to sow(x) while e ran.
 - [`rebuild`](rebuild.md) — a node of the same kind (and head) as `like` built from a new argument list.
 - [`relations.check_relation`](relations.check_relation.md) — "rejected" if the ball of Σ aᵢxᵢ excludes zero (a proof the relation is false), else "consistent".
 - [`relations.find_integer_relation`](relations.find_integer_relation.md) — a candidate integer relation Σ aᵢxᵢ = 0 among numerical constants (LLL).
@@ -226,11 +366,21 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`relations.prove_relation`](relations.prove_relation.md) — tries to prove Σ aᵢxᵢ = 0 exactly (zeta_reduce, then exact expansion): "proved" or "unproved".
 - [`replace`](replace.md) — replaces every occurrence of the subtree `old` in `e` by `new`.
 - [`replace_at`](replace_at.md) — replaces only the subexpression at `path` by `value`.
+- [`rest`](rest.md) — list without its first element.
 - [`resultant`](resultant.md) — the resultant of two polynomials with respect to x.
+- [`reverse`](reverse.md) — list in reverse order.
+- [`rhs`](rhs.md) — the right-hand side of an equation or rule; any other expression is returned unchanged.
+- [`ricci`](ricci.md) — the Ricci tensor R_bd = R^a_bad as a matrix.
+- [`ricciScalar`](ricciScalar.md) — the scalar curvature R = g^ab R_ab.
+- [`riemann`](riemann.md) — the Riemann tensor as a nested list R[a][b][c][d] = R^a_bcd (first index up).
 - [`riemann_symmetry`](riemann_symmetry.md) — the mono-term symmetries R_abcd = −R_bacd = −R_abdc = R_cdab.
 - [`riemann_tensor`](riemann_tensor.md) — the Riemann tensor of the Levi-Civita connection of a space with a metric.
+- [`riffle`](riffle.md) — list with x inserted between consecutive elements.
 - [`run`](run.md) — evaluates text containing operations (series, limits, expand, factor, N, ...) in FacetIR surface syntax.
 - [`run_script`](run_script.md) — runs a .ws file and returns the interpreter (`passed`, `failed`, `env`).
+- [`save`](save.md) — writes an object's fields and cached members to a JSON file.
+- [`search`](search.md) — the functions ranked by a full-text match: names and aliases first, then summaries, usage, details, options and conventions; [(name, summary)].
+- [`select`](select.md) — the elements e of list with crit(e) true, in order.
 - [`serialize`](serialize.md) — deterministic bytes (CBOR, schema version 1) encoding `e` and its context.
 - [`series`](series.md) — the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`).
 - [`Series`](Series-class.md) — a truncated series: prefactor · Σ c_k t^(k/den) + O(t^(end/den)), returned by `series`.
@@ -242,28 +392,46 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`Series.to_text`](Series.to_text.md) — the series as text: "surface" (default), "mathematica" (`SeriesData[...]`) or "latex".
 - [`Series.truncate`](Series.truncate.md) — the series without its O-term, as an expression (prefactor included).
 - [`series_weighted`](series_weighted.md) — the multivariate expansion of f keeping the terms of total weight ≤ n.
+- [`seriesCoefficient`](seriesCoefficient.md) — the coefficient of (x - a)^n in the Taylor expansion of e about x = a.
 - [`SeriesSum`](SeriesSum.md) — a sum of series with different non-analytic prefactors, returned by `series` when the terms of a sum cannot share one prefactor.
 - [`set_syntax`](set_syntax.md) — print expressions in FacetIR Surface (the default) and parse Surface by default.
 - [`set_threads`](set_threads.md) — the number of worker threads used by the parallel kernels (1 ≤ n ≤ 1024).
+- [`setCase`](setCase.md) — defines f at the evaluated arguments (a, b) to be value.
+- [`setPart`](setPart.md) — m with part i replaced by v, assigned back to m.
 - [`shift_algebra`](shift_algebra.md) — shift operators S·f(u) = f(u + I)·S with the inverse Si (S·Si = Si·S = 1).
+- [`show`](show.md) — prints the values, one per line, indented.
 - [`sign`](sign.md) — −1, 0 or 1 for real x (not the phase of a complex number).
+- [`signature`](signature.md) — the sign (+1, -1 or 0) of a list of integers read as a permutation.
 - [`simplify`](simplify.md) — the simplest equal form found by a deterministic best-first search over exact moves at any subexpression.
 - [`sin`](sin.md) — the sine function.
 - [`sinh`](sinh.md) — the hyperbolic sine.
 - [`Solutions`](Solutions.md) — the solutions as dicts unknown → value (rational, radical or AlgebraicNumber), grouped by the factors of m.
 - [`solve`](solve.md) — the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object.
 - [`solve_linear`](solve_linear.md) — the exact solution of a linear system with coefficients in Q(i)(parameters).
+- [`solveFor`](solveFor.md) — the solution of the equation eq for u: a single value, or a list of values if there are several.
+- [`sort`](sort.md) — list in canonical order: numbers by value, then everything else by printed form.
+- [`sow`](sow.md) — records x in the innermost enclosing `reap` and returns x.
 - [`sqrt`](sqrt.md) — the principal square root z^(1/2) (a power, not a function head).
+- [`sqrtDet`](sqrtDet.md) — sqrt(|det g|), the volume element of the metric g, with the perfect squares taken out.
 - [`stats`](stats.md) — structural statistics of `e` from one traversal, without rendering it.
+- [`stringJoin`](stringJoin.md) — the concatenation of its arguments written as text.
+- [`stringReplace`](stringReplace.md) — s with every occurrence of the text a replaced by b.
+- [`stringRiffle`](stringRiffle.md) — the elements of list joined with a space.
 - [`subexpr`](subexpr.md) — the subexpression of `e` at `path`, a sequence of indices into `Expr.args`.
+- [`subsets`](subsets.md) — all sublists (in position order), from the empty one to the whole list.
+- [`subst`](subst.md) — e with the rules applied.
 - [`substitute`](substitute.md) — replaces the symbols s1, s2, … by v1, v2, … simultaneously.
 - [`substitute_function`](substitute_function.md) — e with the function y replaced by g (an expression in x, or a Python callable), derivatives included.
+- [`sum`](sum.md) — the sum of e for k = a, ..., b.
 - [`symbol`](symbol.md) — the scalar symbol called `name` in the default context.
 - [`symbols`](symbols.md) — a tuple of symbols, in the order given (spaces or commas separate names).
 - [`symmetric`](symmetric.md) — generators of total symmetry in the given slots (all n by default).
 - [`syntax`](syntax.md) — switches the display and parse syntax inside the block and restores it afterwards.
+- [`table`](table.md) — the list of e for k = a, a+1, ..., b.
+- [`take`](take.md) — the first n elements of list.
 - [`tan`](tan.md) — the tangent function.
 - [`tanh`](tanh.md) — the hyperbolic tangent.
+- [`taylorCoefficient`](taylorCoefficient.md) — the coefficient of (x - a)^n in the Taylor series of e at x = a.
 - [`tensor_basis`](tensor_basis.md) — independent contractions of a product of heads modulo the declared identities.
 - [`tensor_components`](tensor_components.md) — numeric components of an expression from component arrays of its heads.
 - [`tensor_head`](tensor_head.md) — a tensor head with slots in index spaces and a mono-term symmetry.
@@ -271,21 +439,35 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`TensorExpr`](TensorExpr.md) — sums (equal free indices), scalar multiples and products (repeated labels contract).
 - [`term_count`](term_count.md) — the number of top-level terms of a sum (1 for anything else), in O(1).
 - [`terms`](terms.md) — the first 50 top-level terms of a sum, in canonical order.
+- [`thread`](thread.md) — returns expr unchanged (arithmetic on lists is already elementwise).
 - [`time_limit`](time_limit.md) — kernel calls in the block raise `TimeBudgetExceeded` once `seconds` have passed.
+- [`timesList`](timesList.md) — the product of the elements of list (1 for the empty list).
 - [`to_form`](to_form.md) — a FORM program that defines `Local F = e;` and prints it.
 - [`to_mathematica`](to_mathematica.md) — `e` in Mathematica InputForm.
 - [`to_sympy`](to_sympy.md) — the expression as a SymPy expression.
 - [`to_text`](to_text.md) — `e` in the FacetIR Surface projection.
 - [`together`](together.md) — the canonical rational form: one fraction, numerator and denominator coprime over Q(i).
+- [`toString`](toString.md) — the text of an expression or list, as printed in a script.
+- [`total`](total.md) — the sum of the elements of list (0 for the empty list).
+- [`trace`](trace.md) — the sum of the diagonal entries of a square matrix.
+- [`transpose`](transpose.md) — the transposed matrix; rows of a rectangular matrix become columns.
 - [`trig_expand`](trig_expand.md) — sin, cos and tan of sums and integer multiples written through sin and cos of the atoms.
 - [`trig_identity`](trig_identity.md) — `True` when lhs = rhs follows from the exponential forms, else `None` (undecided here).
 - [`trig_reduce`](trig_reduce.md) — products and powers of sin and cos written as sums of sin and cos of multiple angles.
 - [`trig_simplify`](trig_simplify.md) — the smallest of the expression, its expansion and its reduction; 0 for an identity.
 - [`trig_to_exp`](trig_to_exp.md) — sin, cos, tan, sinh, cosh and tanh written through exp.
 - [`truth`](truth.md) — True, False or Unknown.
+- [`tuples`](tuples.md) — all lists of n elements chosen from list with repetition, in lexicographic order.
+- [`union`](union.md) — the sorted list of the distinct elements occurring in any of the lists.
 - [`Unknown`](Unknown.md) — the third truth value: the kernel could not decide.
+- [`variables`](variables.md) — the list of free symbols of e, sorted by name.
 - [`virasoro_algebra`](virasoro_algebra.md) — the Virasoro algebra [L(m), L(n)] = (m − n) L(m + n) + c/12 (m³ − m) δ_{m+n,0}.
+- [`void`](void.md) — evaluates the arguments in order and returns nothing.
+- [`weierstrassP`](weierstrassP.md) — Weierstrass's ℘(u; g2, g3).
 - [`weyl_algebra`](weyl_algebra.md) — the oscillator (Weyl) algebra with [a, ad] = 1; normal ordering puts ad before a.
+- [`while`](while.md) — evaluates body repeatedly while c is true.
+- [`with`](with.md) — a copy of the object with fields replaced.
+- [`zeroForm`](zeroForm.md) — the expression lhs - rhs of an equation (an expression is returned as is).
 - [`zeta`](zeta.md) — the Riemann zeta function ζ(s).
 - [`zeta_basis`](zeta_basis.md) — the irreducible MZVs of weight ≤ w used by zeta_reduce, as index tuples.
 - [`zeta_reduce`](zeta_reduce.md) — rewrites every multiple zeta value in e (expression or series) in the Data Mine basis.

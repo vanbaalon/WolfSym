@@ -170,6 +170,13 @@ solve_linear([x + a*y - 3, x - y - 1], [x, y], modulus=7)
 ! UnsupportedDomainError: solve_linear: parameters are not supported modulo p
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `method` | str | `'auto'` | ``method``: ``"auto"``, ``"modular"`` (numeric coefficients: elimination modulo primes, CRT and rational reconstruction), ``"interpolation"`` (one parameter: modular evaluation and rational interpolation) or ``"elimination"`` (exact Gauss-Jordan elimination with canonical rational entries), ``"dixon"`` (p-adic lifting, square numeric systems). |
+| `modulus` | int \| None | `None` | ``modulus=p`` solves over F_p. |
+
 ## Algorithms and credits
 
 - **Dense square real systems** (numeric, n ≥ 30, at least 20% filled): FLINT's p-adic solver

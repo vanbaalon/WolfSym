@@ -70,6 +70,13 @@ V.check_confluence()['confluent']
 = True
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `c` |  | `'c'` | Central charge in the term c/12*(m^3 - m)*delta(m + n), a string or expression (default the symbol 'c'). |
+| `name` | str | `'L'` | the display name of the result |
+
 ## Algorithms and credits
 
 M. A. Virasoro, *Subsidiary conditions and ghosts in dual-resonance models*, Phys. Rev. D 1 (1970) 2933, [doi:10.1103/PhysRevD.1.2933](https://doi.org/10.1103/PhysRevD.1.2933).

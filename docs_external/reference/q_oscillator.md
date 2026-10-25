@@ -48,6 +48,13 @@ O.a * O.ad**2
 = ad^2**a + 2*ad
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `q` |  | `'q'` | The deformation parameter in a*ad = q*ad*a + 1, a string or expression (default the symbol 'q'). |
+| `names` |  | `"('ad', 'a')"` | Pair of generator names (creation, annihilation) used for the two generators (default ('ad', 'a')). |
+
 ## Algorithms and credits
 
 M. Arik, D. D. Coon, *Hilbert spaces of analytic functions and generalized coherent states*, J. Math. Phys. 17 (1976) 524.

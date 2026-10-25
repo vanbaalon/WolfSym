@@ -16,6 +16,12 @@ canonicalize_indices(S(a, b) - S(b, a))
 = 0
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `slots` |  | `None` | Zero-based positions among the n slots that are symmetrised (default None, meaning all n); the remaining slots are left untouched. |
+
 ## Related functions
 
 [`antisymmetric`](antisymmetric.md) · [`tensor_head`](tensor_head.md)

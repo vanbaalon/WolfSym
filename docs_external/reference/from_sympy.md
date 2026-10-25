@@ -68,6 +68,12 @@ from_sympy(sp.besselj(0, sp.Symbol('x')))
 = besselJ(0, x)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `context` |  | `None` | the Context to build in (None: the default context) |
+
 ## Algorithms and credits
 
 - [SymPy](https://www.sympy.org): A. Meurer et al., *SymPy: symbolic computing in Python*, PeerJ

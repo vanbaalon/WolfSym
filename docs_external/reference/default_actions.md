@@ -39,6 +39,12 @@ len(default_actions(exp((x**2 - 1)/(x - 1)) + y**2 + 2*y + 1))
 = 51
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `max_candidates` | int | `64` | Maximum number of moves returned (default 64); candidates are collected breadth-first from the root of the expression and the list is cut at this length. |
+
 ## Algorithms and credits
 
 - Design (WolfSymb): the kernel executes, checks and records every step; a strategy only proposes and

@@ -30,6 +30,14 @@ polylog.euler_sum(-2, 1, digits=25)
 = 0.1502571128949492856749673
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `signs` |  | `None` | Alternating sum zeta(s; sigma): either signed indices (as in :func:`mzv`) or positive indices with ``signs`` (a sequence of +1/-1, one per index). |
+| `digits` | int | `30` | correct significant digits of numerical results |
+| `output` | str | `'ball'` | Return type of the value: 'ball' (default) gives a Ball, a certified enclosure with real and imaginary parts and a radius; 'complex' gives a Python complex; 'mpmath' gives an mpmath mpf (mpc when the imaginary part is nonzero) at digits + 10 working digits; any other string raises ValueError. |
+
 ## Algorithms and credits
 
 - Hölder convolution: J. M. Borwein, D. M. Bradley, D. J. Broadhurst, P. Lisoněk, *Special values of

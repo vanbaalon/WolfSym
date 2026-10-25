@@ -32,6 +32,13 @@ it = run_text('f(x) := x^3\ncheck(diff[x](f(x)) = 3*x^2)\nintegrate[x : 0 .. 1](
     1/4
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `out` |  | `None` | Text stream (any object with write) that receives the script's output; None (default) writes to sys.stdout. |
+| `echo` | bool | `True` | When True (default) the value of every bare expression statement is printed as '» source' followed by the indented value; False suppresses these lines (output of show and print statements is kept). |
+
 ## Related functions
 
 [`integrate`](integrate.md) · [`dsolve`](dsolve.md) · [`Metric`](Metric.md) · [`euler_lagrange`](euler_lagrange.md)

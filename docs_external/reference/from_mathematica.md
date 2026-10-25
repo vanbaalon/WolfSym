@@ -81,6 +81,14 @@ run('Expand[(x + 1)^2]', 'mathematica')
 = x^2 + 2 * x + 1
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `symbols` | Mapping[str, Expr] \| None | `None` | from_mathematica(text, symbols=..., context=..., strict=False) as `parse(text, "mathematica", ...)`. Options: context=None, strict=False, symbols=None Example: from_mathematica('x^2 + Sin[x] + 2 x y') = x^2 + 2 * x * y + sin(x) More: help('from_mathematica', full=True) |
+| `context` | Context \| None | `None` | from_mathematica(text, symbols=..., context=..., strict=False) as `parse(text, "mathematica", ...)`. Options: context=None, strict=False, symbols=None Example: from_mathematica('x^2 + Sin[x] + 2 x y') = x^2 + 2 * x * y + sin(x) More: help('from_mathematica', full=True) |
+| `strict` | bool | `False` | from_mathematica(text, symbols=..., context=..., strict=False) as `parse(text, "mathematica", ...)`. Options: context=None, strict=False, symbols=None Example: from_mathematica('x^2 + Sin[x] + 2 x y') = x^2 + 2 * x * y + sin(x) More: help('from_mathematica', full=True) |
+
 ## Algorithms and credits
 
 - Mathematica syntax: the Wolfram Language

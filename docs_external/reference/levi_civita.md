@@ -45,6 +45,12 @@ levi_civita(index_space('L3', dim=3))
 ! ConventionRequiredError: levi_civita: signature=+1 (Euclidean) or -1 (Lorentzian) is required
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | str | `'eps'` | the display name of the result |
+
 ## Related functions
 
 [`index_space`](index_space.md) · [`tensor_reduce`](tensor_reduce.md)

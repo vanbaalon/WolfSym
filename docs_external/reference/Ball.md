@@ -56,6 +56,12 @@ float(evaluate(log(-2), backend='arb'))
 ! TypeError: the value is not real
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `certified` | bool | `True` | ``certified`` is True when the ball is a proved enclosure (every truncation error bounded); False when a tail was only estimated (eta words of depth >= 2). |
+
 ## Algorithms and credits
 
 - Ball (midpoint–radius) arithmetic: FLINT/Arb, F. Johansson, *Arb: efficient arbitrary-precision

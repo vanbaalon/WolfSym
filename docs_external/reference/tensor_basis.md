@@ -55,6 +55,14 @@ len(tensor_basis([Rm, Rm], free=(-a, -b)))
 = 4
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `free` |  | `'()'` | A basis of the span of all contractions modulo the declared identities: ``products`` is a list of heads (one product) or a list of such lists (a weight-graded sector); every slot is contracted except the ``free`` indices. |
+| `dimension_identities` | bool | `True` | When True (default) and the dimension of a space is an integer n, antisymmetrisations over n + 1 indices of equal variance are treated as zero, which removes dependent monomials; False uses only the declared symmetries and identities. |
+| `weight` |  | `None` | With ``weight`` and a curvature head from ``riemann_tensor``, ``products`` is replaced by all products of covariant derivatives of it of that weight (R = 2, each nabla = 1). |
+
 ## Algorithms and credits
 
 - Counts: S. A. Fulling, R. C. King, B. G. Wybourne and C. J. Cummins, *Normal forms for tensor polynomials: I. The Riemann tensor*, Class. Quantum Grav. 9 (1992) 1151–1197. Sectors and certificates: PLAN-V4 §3.12.

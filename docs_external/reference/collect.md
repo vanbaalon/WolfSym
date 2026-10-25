@@ -88,6 +88,13 @@ collect(x*a, x, coeff_transform='simplify')
 ! ValueError: coeff_transform must be one of ['cancel', 'expand', 'factor', 'factor_terms', 'together']
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `coeff_transform` | str \| None | `None` | Collect in the variables (nested in their order), like Mathematica's Collect; ``coeff_transform`` names an operation applied to coefficients: "together", "cancel", "factor", "expand" or "factor_terms". |
+| `budget` | Budget \| None | `None` | a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial` |
+
 ## Related functions
 
 [`coeff`](coeff.md) · [`expand`](expand.md) · [`apart`](apart.md) · [`factor_terms`](factor_terms.md) · [`is_collected`](is_collected.md)

@@ -286,6 +286,15 @@ series(exp(log(x)**2), x, 0, 2)
 ! UnsupportedDomainError: series: exp of a power of log t is not a power series
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `point` |  | `0` | the expansion point |
+| `order` |  | `6` | ``order`` keeps the terms with exponent <= order, the meaning of Mathematica's Series[f, {x, a, n}]; at oo the expansion is in 1/x. ``terms=k`` instead returns the first k nonzero terms, however far they are. Coefficients are exact and may contain parameters and log(x); prefactors such as x^a or exp(1/x) are kept outside the series. ``side=-1`` expands at a finite point for x < point: logarithms are written log(point - x) (real there, as Mathematica's Log[1 - x] at x -> 1); the default side=+1 writes log(x - point), the principal-branch expansion for x > point. |
+| `terms` | int \| None | `None` | ``order`` keeps the terms with exponent <= order, the meaning of Mathematica's Series[f, {x, a, n}]; at oo the expansion is in 1/x. ``terms=k`` instead returns the first k nonzero terms, however far they are. Coefficients are exact and may contain parameters and log(x); prefactors such as x^a or exp(1/x) are kept outside the series. ``side=-1`` expands at a finite point for x < point: logarithms are written log(point - x) (real there, as Mathematica's Log[1 - x] at x -> 1); the default side=+1 writes log(x - point), the principal-branch expansion for x > point. |
+| `side` | int | `1` | ``order`` keeps the terms with exponent <= order, the meaning of Mathematica's Series[f, {x, a, n}]; at oo the expansion is in 1/x. ``terms=k`` instead returns the first k nonzero terms, however far they are. Coefficients are exact and may contain parameters and log(x); prefactors such as x^a or exp(1/x) are kept outside the series. ``side=-1`` expands at a finite point for x < point: logarithms are written log(point - x) (real there, as Mathematica's Log[1 - x] at x -> 1); the default side=+1 writes log(x - point), the principal-branch expansion for x > point. |
+
 ## Algorithms and credits
 
 - Lazy (online) power series: every subexpression is a node that computes its coefficients on

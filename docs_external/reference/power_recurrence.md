@@ -31,6 +31,12 @@ power_recurrence(x**2*diff(y(x), x, 2) + x*diff(y(x), x) + (x**2 - k**2)*y(x), y
 = {0: -(k - m) * (k + m), 2: 1}
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `m` |  | `None` | Symbol standing for the exponent in the returned coefficients c_j(m); None (default) creates the symbol m. |
+
 ## Related functions
 
 [`dsolve`](dsolve.md) · [`series`](series.md)

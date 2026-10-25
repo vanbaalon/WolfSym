@@ -62,6 +62,14 @@ T.trivial, T.basis, T.reduce(x + 5)
 = (True, [1], 0)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `order` | str | `'lex'` | the monomial order ("lex", "grevlex", ...) or the series order, as in the forms above |
+| `base` |  | `None` | Optional list of parameter symbols (default None, meaning no restriction); when given, every relation may involve only the generators and these symbols, otherwise ValueError is raised, and all of them remain coefficients in Q(i)(parameters). |
+| `backend` | str | `'auto'` | how the result is computed (see the forms above) |
+
 ## Algorithms and credits
 
 - Gröbner bases and Buchberger's algorithm: B. Buchberger, *Ein Algorithmus zum Auffinden der

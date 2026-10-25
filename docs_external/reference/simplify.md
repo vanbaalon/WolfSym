@@ -142,6 +142,19 @@ simplify(log(p**3))
 = log(p^3)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `propose` |  | `None` | Optional function expr -> list of actions (dictionaries as returned by default_actions) that supplies the moves to try in each state; when it returns an empty list the default moves are used, and None (default) always uses the defaults. |
+| `estimate` |  | `None` | Optional function expr -> float added to the cost of a state to order the search frontier (lower is better, like a heuristic in A*); None (default) adds 0. |
+| `measure` | str | `'leaf_count'` | Complexity measure that is minimised: 'leaf_count' (default), 'tree_size', 'dag_size', 'term_count' or 'depth'; trigonometric post-simplification is applied only for 'leaf_count'. |
+| `budget` | Budget \| None | `None` | ``budget=Budget(seconds=s)`` adds a hard wall-clock abort (default 60 s), reported as status "time". Moves: expand, together, cancel, factor, factor_terms, apart, collect, pairwise merges, the assumption-guarded rules (sqrt and log of positive quantities, exp(log z) = z, log(exp z) = z for real z) and the Pythagorean rewrites (sin^2 + cos^2 = 1, cosh^2 - sinh^2 = 1). |
+| `max_states` | int | `200` | The search is deterministic: it is bounded by ``max_states`` expanded states (and ``patience`` expansions without improvement), never by the clock, so the result is the same on every machine. |
+| `max_candidates` | int | `64` | Maximum number of default moves generated per search state (default 64), passed to default_actions. |
+| `patience` | int | `50` | The search is deterministic: it is bounded by ``max_states`` expanded states (and ``patience`` expansions without improvement), never by the clock, so the result is the same on every machine. |
+| `report` | bool | `False` | ``report=True`` returns ``{"value", "cost_before", "cost_after", "trace", "states", "status", "trust", "conditions"}``: ``status`` is "complete", "stalled", "budget" (states) or "time"; ``conditions`` lists the factors whose nonvanishing the result assumes (denominators cancelled along the way, e.g. x - 1 for (x^2 - 1)/(x - 1) -> x + 1); ``trust`` is "certified" (every step is an exact kernel operation, valid where the conditions hold). |
+
 ## Algorithms and credits
 
 - Design (WolfSymb): the kernel executes, checks and records every step; a strategy only proposes and

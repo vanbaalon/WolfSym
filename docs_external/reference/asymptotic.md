@@ -54,6 +54,13 @@ asymptotic(gamma(u + a) / gamma(u + b), u)
 = u^(a - b)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `point` |  | `'oo'` | the expansion point |
+| `terms` | int | `1` | The first ``terms`` nonzero terms of the expansion at point (default oo). |
+
 ## Algorithms and credits
 
 - Lazy (online) power series: every subexpression is a node that computes its coefficients on

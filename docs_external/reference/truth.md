@@ -27,6 +27,13 @@ truth(lt(x, 1)), truth(lt(x, 1), {x: 0})
 = (Unknown, True)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `substitutions` | Mapping \| None | `None` | a mapping symbol -> value applied first |
+| `digits` | int | `30` | correct significant digits of numerical results |
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

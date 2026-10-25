@@ -52,6 +52,12 @@ from_form('F = ' + to_form(e).split('Local F = ')[1].split(';')[0] + ';') == e
 = True
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `context` |  | `None` | the Context to build in (None: the default context) |
+
 ## Algorithms and credits
 
 - [FORM](https://www.nikhef.nl/~form/): J. A. M. Vermaseren, *New features of FORM*,

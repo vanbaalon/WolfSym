@@ -1,0 +1,27 @@
+"""Other names of reference entries (plan H1): functions documented on a sibling's page, result classes and
+constants documented with the function that produces them. tools/build_reference.py adds these to the
+entries' aliases, so help("besselY") shows the page of besselJ. Mathematica names of the built-in heads and
+script names that call a documented function are added automatically."""
+
+ALIASES = {
+    "besselJ": ["besselY", "besselI", "besselK"],
+    "airyAi": ["airyBi", "airyAiPrime", "airyBiPrime"],
+    "ellipticK": ["ellipticE"],
+    "erf": ["erfc"],
+    "expIntegralEi": ["expIntegralE"],
+    "floor": ["ceil", "ceiling", "round", "truncate", "fractionalPart"],
+    "sign": ["unitStep"],
+    "minimum": ["maximum", "min", "max"],
+    "modulus": ["abs"],
+    "lt": ["le", "gt", "ge", "ne"],
+    "and_": ["or_"],
+    "truth": ["true", "false"],
+    "evaluate_batch": ["BatchResult", "BATCH_STATUS"],
+    "evaluate_box": ["BoxResult", "BOX_STATUS"],
+    "domain_info": ["DomainInfo"],
+    "class": ["script_class"],
+    "abort": ["AbortController", "abort_scope", "check_abort"],
+    "carlsonRF": ["carlsonRD", "carlsonRJ", "carlsonRC", "carlsonRG"],
+    "jacobiSN": ["jacobiCN", "jacobiDN", "jacobiAmplitude"],
+    "weierstrassP": ["weierstrassPPrime", "weierstrassZeta", "weierstrassSigma"],
+}

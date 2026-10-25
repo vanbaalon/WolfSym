@@ -35,6 +35,14 @@ identify(zeta(5, 3), [zeta(3)*zeta(5), pi**8], digits=80)[1].status
 = not_found
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `digits` | int | `100` | correct significant digits of numerical results |
+| `max_coeff` | int | `1000000000000` | Bound on the absolute value of the integer coefficients of the underlying relation among x and the basis (default 10**12), which limits the numerators and denominators of the rational coefficients returned. |
+| `method` | str | `'lll'` | Integer-relation algorithm: 'lll' (default, FLINT lattice reduction, real or complex values) or 'pslq' (mpmath, real values only); any other string raises ValueError. |
+
 ## Algorithms and credits
 
 - PSLQ: H. R. P. Ferguson, D. H. Bailey, S. Arno, Math. Comp. 68 (1999); D. H. Bailey, J. M. Borwein,

@@ -23,6 +23,12 @@ check_relation([zeta(2, 1), zeta(3)], [1, -1])
 = Check(status='consistent', check_digits=100, residual_log10=-110.4646328989971)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `digits` | int | `100` | correct significant digits of numerical results |
+
 ## Algorithms and credits
 
 - PSLQ: H. R. P. Ferguson, D. H. Bailey, S. Arno, Math. Comp. 68 (1999); D. H. Bailey, J. M. Borwein,

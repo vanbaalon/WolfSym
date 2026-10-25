@@ -62,6 +62,12 @@ merge_terms(z + 1/x, [0])
 ! UnsupportedDomainError: merge_terms: choose at least two terms
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `budget` | Budget \| None | `None` | a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial` |
+
 ## Related functions
 
 [`apply_op`](apply_op.md) · [`apply_action`](apply_action.md) · [`default_actions`](default_actions.md) · [`factor_terms`](factor_terms.md)

@@ -60,6 +60,12 @@ symbols('x1 x_2')
 ! DeclarationConflictError: invalid symbol name 'x_2': use letters and digits, starting with a letter ('_' marks an index in FacetIR)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `context` | Context \| None | `None` | the Context to build in (None: the default context) |
+
 ## Algorithms and credits
 
 - Hash-consing (maximal sharing of structurally equal nodes): A. P. Ershov, *On programming of

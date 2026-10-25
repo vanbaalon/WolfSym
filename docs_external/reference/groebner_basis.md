@@ -96,6 +96,13 @@ len(groebner_basis([x+y+z+t+b, x*y+y*z+z*t+t*b+b*x, x*y*z+y*z*t+z*t*b+t*b*x+b*x*
 = 20
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `modulus` | int \| None | `None` | Rational coefficients use F4 (multi-modular over Q with a trace learned on the first prime; over F_p with ``modulus=p``, p < 2^31). |
+| `probabilistic` | bool | `True` | Over F_p the linear algebra is Monte-Carlo by default (random combinations of row blocks, a block ending after several combinations in a row vanish: failure probability below 1e-12 per block); ``probabilistic=False`` reduces every row exactly. >>> x, y = symbols("x y") >>> groebner_basis([x**2 + y**2 - 1, x - y], [x, y], order="lex") [x - y, y^2 - 1/2] |
+
 ## Algorithms and credits
 
 - **Lex order on zero-dimensional ideals:** F4 in grevlex, then FGLM modulo each prime (J.-C. Faugère, P. Gianni,

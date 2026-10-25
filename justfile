@@ -50,3 +50,10 @@ bench-report:
 # Regenerate the algebra differential cases (then run algebra_cases.wl)
 differential-algebra-cases:
     .venv/bin/python -m tests.differential.mathematica_algebra generate
+
+# The function reference (docs_external/reference) and the help index (python/wolfsymb/_help.json)
+docs:
+    .venv/bin/python tools/build_reference.py
+
+docs-check:
+    .venv/bin/python tools/build_reference.py --check

@@ -82,6 +82,14 @@ commutator(N, W.ad**3)
 = 3*ad^3
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `modes` | bool | `False` | With ``modes=True`` the generators are families ad(i), a(i) with [a(i), ad(j)] = hbar*delta(i - j). |
+| `hbar` |  | `1` | Value of the commutator [a, ad] (default 1), a number, string or expression. |
+| `names` |  | `"('ad', 'a')"` | Pair of generator names (creation, annihilation) used for the oscillator (default ('ad', 'a')); with modes=True they become the families name(i). |
+
 ## Algorithms and credits
 
 - Word rules are matched with an Aho–Corasick automaton: A. V. Aho, M. J. Corasick, *Efficient string

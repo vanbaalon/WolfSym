@@ -103,6 +103,12 @@ type(2**-1), number(2)**-1
 = (<class 'float'>, 1/2)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `context` | Context \| None | `None` | the Context to build in (None: the default context) |
+
 ## Algorithms and credits
 
 - The canonical order depends only on node kind, names, numeric values and structure (never on

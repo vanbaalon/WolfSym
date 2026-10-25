@@ -91,6 +91,16 @@ interchange with SymPy and FORM.
 
 - [`errors`](errors.md) — the base class of every WolfSymb error; `.code` is a stable machine code.
 
+## Help and documentation
+
+- [`help`](help.md) — prints the usage card: the call forms, the main options, one example.
+- [`info`](info.md) — the help entry of a function as an object: `.usage`, `.options`, `.examples`, `.to_json()`; it renders as the full page in notebooks.
+- [`names`](names.md) — the function names matching a glob pattern (`*`, `?`), case-insensitive, aliases included.
+- [`search`](search.md) — the functions ranked by a full-text match: names and aliases first, then summaries, usage, details, options and conventions; [(name, summary)].
+- [`options`](options.md) — the options of a function: {name: {"type", "default", "doc"}}.
+- [`guide`](guide.md) — the list of guides.
+- [`explain`](explain.md) — what an error code means and which class raises it.
+
 ## Interchange with SymPy and FORM
 
 - [`to_sympy`](to_sympy.md) — the expression as a SymPy expression.

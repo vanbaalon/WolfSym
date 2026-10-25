@@ -62,6 +62,15 @@ E.small_u(eta(u, 2), order=1, at=-I)
 = 1 / (u + I)^2 + (-pi^2 / 6 - 1) + (u + I) * (2 * I - 2 * I * zeta(3)) + O((u + I)^2)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `order` |  | `4` | the monomial order ("lex", "grevlex", ...) or the series order, as in the forms above |
+| `at` |  | `0` | Expansion point u0 of the Laurent series (default 0); at a lattice point I*m the coefficients are multiple zeta values or alternating sums. |
+| `reduce` | bool | `True` | At a lattice point i m the coefficients are multiple zeta values (alternating sums for twisted words); with reduce=True (default) they are written in the Data Mine basis by zeta_reduce. |
+| `even_basis` | str | `'pi'` | How even zeta values are written when reduce=True: 'pi' (default) uses powers of pi, 'zeta' uses zeta(2), zeta(4), ... as basis elements. |
+
 ## Related functions
 
 [`EtaAlgebra.large_u`](EtaAlgebra.large_u.md) · [`zeta_reduce`](zeta_reduce.md) · [`series`](series.md)

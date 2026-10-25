@@ -121,6 +121,12 @@ f(0) + f(0)
 = 2 * f(0)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `context` | Context \| None | `None` | the Context to build in (None: the default context) |
+
 ## Algorithms and credits
 
 - Hash-consing (maximal sharing of structurally equal nodes): A. P. Ershov, *On programming of

@@ -74,6 +74,12 @@ anticommutator(g5, D4.g2)
 = 0
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | str | `'g'` | the display name of the result |
+
 ## Algorithms and credits
 
 - Word rules are matched with an Aho–Corasick automaton: A. V. Aho, M. J. Corasick, *Efficient string

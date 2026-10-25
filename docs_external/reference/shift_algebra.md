@@ -95,6 +95,14 @@ S.check_confluence()['confluent']
 = True
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `step` |  | `None` | Shift size in S*f(u) = f(u + step)*S, an expression (default None, meaning the imaginary unit I). |
+| `inverse` | bool | `True` | Shift operators: S*f(u) = f(u + step)*S (step = I by default), with the inverse ``Si`` (S*Si = Si*S = 1) unless ``inverse=False``. |
+| `name` | str | `'S'` | the display name of the result |
+
 ## Algorithms and credits
 
 - Word rules are matched with an Aho–Corasick automaton: A. V. Aho, M. J. Corasick, *Efficient string

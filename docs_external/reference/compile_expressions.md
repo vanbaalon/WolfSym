@@ -70,6 +70,14 @@ float(f([1.5])[0]) == float(Fraction(3, 2)**3 - 3)
 = True
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `complex` | bool | `False` | complex instead of real arithmetic |
+| `jacobian` | bool | `False` | When True the compiled function also evaluates the Jacobian d outputs / d inputs and returns the pair (values, jacobian) with jacobian of shape (n, outputs, inputs); False (default) returns the values only. |
+| `flags` |  | `"('-O3',)"` | Tuple of C compiler flags passed to the system compiler (the one named by CC, else cc) when building the shared library (default ('-O3',)); the flags are part of the cache key, so changing them forces a rebuild. |
+
 ## Algorithms and credits
 
 - Straight-line program over the expressions' shared DAG: hash-consing makes common subexpressions
