@@ -28,7 +28,7 @@ from wolfsymb_neural.search.native import from_raw_action, native_limits
 MODULE=Path(__file__).resolve().parents[1]
 
 
-def collect_longer(directory,job_seconds=900):
+def collect_longer(directory,job_seconds=900,reuse_from=None):
     """Bounded P1 first batch: fit roots only, preserving the frozen partition."""
     from collections import Counter
     from wolfsymb_neural.learning import inner_partition as P
@@ -49,7 +49,34 @@ def collect_longer(directory,job_seconds=900):
         'config_sha256':sha(MODULE/'configs/round19_bridge_preflight.json'),'kernel':kernel.provenance(),
         'source_sha256':{str(p.relative_to(MODULE)):sha(p) for p in (MODULE/'src').rglob('*.py')},
         'script_sha256':sha(__file__),'native_source':load_json(MODULE.parent/'.build/round19-source.json')}
+    if reuse_from is not None:
+        reuse_from=Path(reuse_from);previous=load_json(reuse_from/'identity.json')
+        if reuse_from.resolve()==directory.resolve():raise ValueError('reuse needs a separate reporting revision')
+        for key in ('schema','config','config_sha256','kernel','source_sha256','native_source'):
+            if previous[key]!=identity[key]:raise ValueError('observation reuse inputs differ: '+key)
+        reused={}
+        for case in cases:
+            ident=case['id'];source=reuse_from/'observations'/(ident+'.json.gz')
+            if not source.exists():continue
+            payload=read_checked(source);document=payload['envelope']['result']
+            if document['budget']!=asdict(Budget(**config['budget'])):raise ValueError('reused teacher budget differs')
+            reused[ident]={'observation_sha256':sha(source)}
+            mined=reuse_from/'mined'/(ident+'.json.gz')
+            if mined.exists():
+                if read_checked(mined)['raw_sha256']!=sha(source):raise ValueError('reused audit input differs')
+                reused[ident]['mined_sha256']=sha(mined)
+        identity['observation_reuse']={'source':str(reuse_from.resolve()),'identity_sha256':sha(reuse_from/'identity.json'),'artifacts':reused}
     _pin(directory/'identity.json',identity)
+    if reuse_from is not None:
+        import os
+        for ident,checks in identity['observation_reuse']['artifacts'].items():
+            for folder,key in (('observations','observation_sha256'),('mined','mined_sha256')):
+                if key not in checks:continue
+                source=reuse_from/folder/(ident+'.json.gz');target=directory/folder/source.name
+                if target.exists():
+                    if sha(target)!=checks[key]:raise ValueError('reused output artifact changed')
+                else:
+                    target.parent.mkdir(parents=True,exist_ok=True);os.link(source,target)
     for path in (Path(__file__),Path(B.__file__)):
         snapshot=directory/'sources'/(sha(path)+'.py')
         if not snapshot.exists():snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(path.read_bytes())
@@ -74,6 +101,9 @@ def collect_longer(directory,job_seconds=900):
                 if replay(envelope['result'])!=kernel.decode(envelope['result']['output_cbor']):
                     raise VerificationError('long teacher selected path differs')
                 write_checked(raw_path,{'envelope':envelope,'selected_path_replayed':True})
+            if (envelope['result']['source_digest']!=kernel.digest(value)
+                    or envelope['result']['budget']!=asdict(budget)):
+                raise ValueError('teacher source or request budget differs')
             path=directory/'mined'/(ident+'.json.gz')
             if path.exists():record=read_checked(path)['record']
             else:
@@ -101,7 +131,7 @@ def collect_longer(directory,job_seconds=900):
             records.append({'case':ident,'component':row['component'],'before':case['before'],
                 'after':envelope['result']['complexity_after'],'worker_completed':envelope['worker_completed'],
                 'episodes':record['episodes'],'routes':len(record['bridges']),'audit_status':record['audit_status'],
-                'reason':record.get('reason'),'trace_omitted':envelope['result']['stats'].get('decision_trace',{}).get('omitted_events'),
+                'reason':record.get('reason'),'trace_omitted':(envelope['result']['stats'].get('decision_trace') or {}).get('omitted_events'),
                 'observation':str(raw_path.relative_to(directory)),'observation_sha256':sha(raw_path),
                 'mined':str(path.relative_to(directory)),'mined_sha256':sha(path)})
             print({'roots':len(records),'routes':len(teachers),'audit_status':record['audit_status'],'case':ident[:12]},flush=True)
@@ -483,6 +513,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--seconds',type=float,default=900)
+    parser.add_argument('--reuse-from',type=Path,help='Reuse checked observations in a new reporting revision; config/native/miner must match')
     modes=parser.add_mutually_exclusive_group()
     modes.add_argument('--probe',action='store_true')
     modes.add_argument('--teachers',action='store_true')
@@ -494,6 +525,7 @@ def main():
     modes.add_argument('--longer',action='store_true')
     args=parser.parse_args()
     if not 0<args.seconds<=3600:raise ValueError('one-hour job bound')
+    if args.reuse_from is not None and not args.longer:raise ValueError('--reuse-from requires --longer')
     if args.probe:return probe(args.output,args.seconds)
     if args.teachers:return prepare_teachers(args.output,args.seconds)
     if args.floor_probe:return floor_probe(args.output,args.seconds)
@@ -501,7 +533,7 @@ def main():
     if args.confirm_floor:return confirm_floor(args.output,args.seconds)
     if args.frontier_audit:return frontier_audit(args.output,args.seconds)
     if args.freeze_partition:return freeze_partition(args.output)
-    if args.longer:return collect_longer(args.output,args.seconds)
+    if args.longer:return collect_longer(args.output,args.seconds,args.reuse_from)
     config=load_json(MODULE/'configs/performance_round18.json')
     if kernel.ws._core.neural.version()!=config['native_version']:raise ValueError('bridge native runtime differs')
     prepared=load_json(MODULE/config['prepared']/'prepared.json')
