@@ -233,7 +233,9 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
         return key
     for i,a in enumerate(chosen):
         # A fresh session for each sibling prevents asymmetric result-cache reuse.
-        branch=module.Session();tick=time.monotonic();child=None
+        branch=module.Session()
+        if row.get('proposal_profile','legacy')!='legacy':branch.search_profile(row['proposal_profile'],512)
+        tick=time.monotonic();child=None
         try:
             with kernel.ws.time_limit(budget.seconds):
                 child=branch.apply(expr,a['target'],a['operation'],native_limits(budget),a['subset'],a['variable'],a['inner_op'],a['coeff_op'])
@@ -298,6 +300,7 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
               'policy_labels':'matched finite-budget feasible endpoints; alternatives not proven bad','graph_complete':False}
     if row.get('candidate_context') is not None:
         metadata['candidate_context']=row['candidate_context']
+    if row.get('proposal_profile') is not None:metadata['proposal_profile']=row['proposal_profile']
     return result,metadata,graph_record
 
 

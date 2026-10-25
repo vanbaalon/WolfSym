@@ -237,6 +237,10 @@ def enumerate_panel(row, budget, *, expr=None, conditions=None):
     session = kernel.ws._core.neural.Session()
     context = row.get('candidate_context')
     if context is None:
+        profile = row.get('proposal_profile', 'legacy')
+        if profile not in ('legacy', 'audit-lazy'):
+            raise ValueError('unknown teacher proposal profile')
+        if profile != 'legacy': session.search_profile(profile, 512)
         return session.enumerate(source, native_limits(budget))
     require_train(row)
     body = dict(context); ident = body.pop('id')
