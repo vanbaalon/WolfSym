@@ -27,7 +27,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--seconds', type=float, default=1800)
     parser.add_argument('--diagnostic', action='store_true')
-    parser.add_argument('--round', type=int, choices=(13,14,15,16), default=13)
+    parser.add_argument('--round', type=int, choices=(13,14,15,16,17), default=13)
     parser.add_argument('--config', type=Path)
     args = parser.parse_args()
     if not 0 < args.seconds <= 3600:raise ValueError('one-hour job bound')
@@ -93,6 +93,8 @@ def main():
                                 row.update({k:stats[k] for k in ('handoff_status','handoff_actions','handoff_seconds','handoff_scored','handoff_repriced')})
                             if args.round>=16:
                                 row.update({k:stats[k] for k in ('handoff_reason','attempt_timeouts','attempt_overrun_seconds')})
+                            if args.round>=17:
+                                row.update({k:stats[k] for k in ('prepare_timeouts','check_timeouts','retry_deferred','retry_discarded','retry_pending_peak','attempt_retries','retry_successes','retry_improvements')})
                             write_checked(path, {'observation': row, 'envelope': envelope})
                         rows.append({**row, 'artifact': str(path.relative_to(args.output)), 'sha256': sha(path)})
             print(json.dumps({'roots': len(rows) // (len(config['arms'])*len(config['budgets'])*blocks), 'observations': len(rows)}), flush=True)

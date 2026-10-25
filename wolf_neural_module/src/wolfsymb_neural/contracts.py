@@ -207,6 +207,14 @@ class Statistics:
     handoff_repriced: int = 0
     handoff_reason: str = ""
     attempt_timeouts: int = 0
+    prepare_timeouts: int = 0
+    check_timeouts: int = 0
+    retry_deferred: int = 0
+    retry_discarded: int = 0
+    retry_pending_peak: int = 0
+    attempt_retries: int = 0
+    retry_successes: int = 0
+    retry_improvements: int = 0
     attempt_overrun_seconds: float = 0.0
     actions_attempted: int = 0
     states_checked: int = 0

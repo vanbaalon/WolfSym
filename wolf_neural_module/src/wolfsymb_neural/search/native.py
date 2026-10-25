@@ -65,11 +65,14 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbe
     if engine=="parent" and not hasattr(module.Session,"parent_search"):raise NeuralModuleError("parent search adapter unavailable; rebuild the optional runtime")
     limits = native_limits(budget)
     started = time.monotonic()
-    session = session if session is not None else module.Session()
+    supplied_session = session is not None
+    session = session if supplied_session else module.Session()
     if attempt_limit is not None:
         from ..learning.attempts import normalize,install
         if strategy not in ('b2','neural') or engine!='module':raise ValueError('attempt limits require module B2 or neural search')
-        install(session,normalize(attempt_limit))
+        settings=normalize(attempt_limit)
+        if 'retry' in settings and not supplied_session:session.search_profile('audit-lazy')
+        install(session,settings)
     # Prepare the identity fallback once, inside the same public allowance.
     # Previously conditions walked the original input three times, including
     # after verification had consumed the entire allowance.

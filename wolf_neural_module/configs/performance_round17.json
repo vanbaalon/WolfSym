@@ -1,0 +1,191 @@
+{
+  "schema": "train-deferred-retry/1",
+  "prepared": "local/round12-decision-pilot-v1/prepared",
+  "previous_runs": "local/round12-decision-pilot-v1/runs",
+  "checkpoint": "local/round7-data-controls-v1/failure/models/fit/seed-0/best",
+  "native_version": "0.3.8",
+  "profile": "audit-lazy",
+  "max_children": 512,
+  "reserve_every": 4,
+  "reuse_admission": true,
+  "budget": {
+    "catalogue": "v3",
+    "max_states": 128,
+    "max_actions": 512,
+    "max_depth": 8,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "arms": [
+    "b2",
+    "b2_capped",
+    "b2_retry",
+    "policy",
+    "policy_capped",
+    "policy_retry",
+    "policy_handoff",
+    "policy_handoff_capped",
+    "policy_handoff_retry"
+  ],
+  "arm_options": {
+    "b2_capped": {
+      "attempt_limit": {
+        "seconds": 0.05,
+        "fraction": 0.25
+      }
+    },
+    "policy_capped": {
+      "attempt_limit": {
+        "seconds": 0.05,
+        "fraction": 0.25
+      }
+    },
+    "policy_handoff": {
+      "handoff": true
+    },
+    "policy_handoff_capped": {
+      "handoff": {
+        "on_timeout": true
+      },
+      "attempt_limit": {
+        "seconds": 0.05,
+        "fraction": 0.25
+      }
+    },
+    "b2_retry": {
+      "attempt_limit": {
+        "seconds": 0.05,
+        "fraction": 0.25,
+        "retry": {
+          "seconds": 0.2,
+          "fraction": 0.75,
+          "every": 4,
+          "max_pending": 64
+        }
+      }
+    },
+    "policy_retry": {
+      "attempt_limit": {
+        "seconds": 0.05,
+        "fraction": 0.25,
+        "retry": {
+          "seconds": 0.2,
+          "fraction": 0.75,
+          "every": 4,
+          "max_pending": 64
+        }
+      }
+    },
+    "policy_handoff_retry": {
+      "handoff": {
+        "on_timeout": true
+      },
+      "attempt_limit": {
+        "seconds": 0.05,
+        "fraction": 0.25,
+        "retry": {
+          "seconds": 0.2,
+          "fraction": 0.75,
+          "every": 4,
+          "max_pending": 64
+        }
+      }
+    }
+  },
+  "pairs": [
+    [
+      "b2_retry",
+      "b2"
+    ],
+    [
+      "b2_retry",
+      "b2_capped"
+    ],
+    [
+      "policy_retry",
+      "policy"
+    ],
+    [
+      "policy_retry",
+      "policy_capped"
+    ],
+    [
+      "policy_handoff_retry",
+      "policy_handoff"
+    ],
+    [
+      "policy_handoff_retry",
+      "policy_handoff_capped"
+    ],
+    [
+      "policy_handoff_retry",
+      "b2_retry"
+    ],
+    [
+      "policy_handoff_retry",
+      "policy_retry"
+    ],
+    [
+      "policy_handoff_retry",
+      "policy"
+    ]
+  ],
+  "budgets": [
+    0.1,
+    1.0
+  ],
+  "blocks": 1,
+  "diagnostic_blocks": 1,
+  "order_seed": 0,
+  "screen_roots": [
+    "2c1f068937334190",
+    "0604884eddd6",
+    "172ecf188aa5",
+    "006428c21da8",
+    "004f328776fb",
+    "06ab38898150",
+    "1096f8faa2ac",
+    "15e0e865f6fc",
+    "4ff9b5388ddb",
+    "343ff4c0d9ad",
+    "2fd9b624d33c",
+    "00e5d1132aa7",
+    "1dfe4f6ddc18",
+    "3632b3999987",
+    "0f706038dab4",
+    "2998ffe2c050"
+  ],
+  "trace": {
+    "events": 20000,
+    "bytes": 16777216,
+    "capture_states": false
+  },
+  "diagnostic_roots": [
+    "0604884eddd6",
+    "2fd9b624d33c",
+    "172ecf188aa5",
+    "006428c21da8"
+  ],
+  "selection": "same outcome-selected owned TRAIN slice as rounds14/15, not independent confirmation",
+  "cap_rationale": "Initial cap unchanged from round16; new mechanism defers and retries rather than replacing the baseline cap.",
+  "gate": "Before timing, all three selected checked round16 routes remain recoverable with offline path hints and the same action/depth bounds, using a diagnostic 30 s allowance. For the timed TRAIN engineering screen require positive mean retry-hybrid gain over capped hybrid at both budgets, no uncapped B2 endpoints lost, and no mean loss against uncapped policy at either budget. No global resets; no wider evaluation after failure.",
+  "model_updates": false,
+  "frozen_test_access": false,
+  "production_promoted": false,
+  "retry_path_sources": [
+    {
+      "prefix": "0604884eddd6",
+      "method": "b2"
+    },
+    {
+      "prefix": "2fd9b624d33c",
+      "method": "b2"
+    },
+    {
+      "prefix": "172ecf188aa5",
+      "method": "policy"
+    }
+  ],
+  "retry_rationale": "One larger retry after four other attempts, at most 200 ms / 75% remaining; queue64. Initial limits unchanged. Fixed before round17 outcomes; no per-input or operation tuning."
+}

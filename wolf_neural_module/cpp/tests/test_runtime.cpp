@@ -5,6 +5,36 @@
 #include <limits>
 #include <set>
 using namespace wolfsymb::neural;
+TEST_CASE("deferred attempts retry once within original action depth and queue bounds", "[neural][attempt-retries]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"retryX");
+    auto e=wolfsymb::div(wolfsymb::sub(wolfsymb::pow_si(x,2),c->one()),wolfsymb::sub(x,c->one()));
+    NativeAction factor{e,e,"factor",{},{},"",""};
+    Limits b;b.seconds=30;b.catalogue="v3";b.max_actions=3;b.max_candidates=1;b.max_subsets=0;b.max_depth=1;
+    for(size_t bytes:{size_t(1024),size_t(256u<<20)}) {
+        Session s(bytes);s.search_profile("audit-lazy");s.decision_trace(10000,8u<<20);s.pending_oracle({factor});
+        s.attempt_limits(1e-9,0);s.attempt_retries(1,.75,1,2);
+        auto out=s.search(e,b);REQUIRE(out.stats.attempt_retries==1);REQUIRE(out.stats.actions_attempted==3);
+        REQUIRE(out.stats.retry_successes==1);REQUIRE(out.stats.retry_improvements==1);
+        REQUIRE(out.stats.retry_pending_peak<=2);REQUIRE(out.stats.prepare_timeouts+out.stats.check_timeouts==out.stats.attempt_timeouts);
+        REQUIRE(out.stats.max_depth_reached==1);REQUIRE(out.cost_after<out.cost_before);REQUIRE(KernelBridge::equal(e,out.value));
+        REQUIRE_FALSE(out.complete);REQUIRE(out.trace.size()==1);REQUIRE(out.trace[0].action.source==e);
+        REQUIRE(out.trace[0].action.operation=="factor");
+        std::vector<std::string> attempted;for(const auto& event:out.decision_events)if(event.kind=="attempt")attempted.push_back(event.action);
+        REQUIRE(attempted.size()==3);REQUIRE(attempted[0]==attempted[2]);REQUIRE(attempted[0]!=attempted[1]);
+        b.max_actions=2;s.clear();auto short_run=s.search(e,b);REQUIRE(short_run.stats.attempt_retries==0);REQUIRE(short_run.value==e);
+        b.max_actions=3;b.seconds=0;s.clear();auto zero=s.search(e,b);REQUIRE(zero.stats.attempt_retries==0);REQUIRE(zero.stats.actions_attempted==0);b.seconds=30;
+    }
+    Session bounded;bounded.search_profile("audit-lazy");bounded.decision_trace(10000,8u<<20);
+    bounded.attempt_limits(1e-9,0);bounded.attempt_retries(1e-9,0,1,1);b.max_actions=16;
+    auto failed=bounded.search(e,b);REQUIRE(failed.stats.retry_pending_peak<=1);REQUIRE(failed.stats.retry_discarded>0);
+    std::map<std::string,int> repeats;for(const auto& event:failed.decision_events)if(event.kind=="attempt")++repeats[event.action];
+    for(const auto& [id,count]:repeats)REQUIRE(count<=2);
+    REQUIRE(failed.stats.retry_successes==0);REQUIRE(failed.value==e);
+    REQUIRE_THROWS_AS(bounded.attempt_retries(-1),std::invalid_argument);
+    REQUIRE_THROWS_AS(bounded.attempt_retries(1,0,0),std::invalid_argument);
+    REQUIRE_THROWS_AS(bounded.attempt_retries(1,0,1,1025),std::invalid_argument);
+    bounded.attempt_limits(0,0);REQUIRE_THROWS_AS(bounded.search(e,b),std::invalid_argument);
+}
 TEST_CASE("attempt limits censor work without caching mathematical impossibility", "[neural][attempt-limits]") {
     auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"attemptX");
     auto e=wolfsymb::div(wolfsymb::sub(wolfsymb::pow_si(x,2),c->one()),wolfsymb::sub(x,c->one()));

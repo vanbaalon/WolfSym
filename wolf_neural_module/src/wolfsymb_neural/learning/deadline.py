@@ -158,6 +158,8 @@ class DeadlineSolver:
         self.handoff=normalize(handoff)
         from .attempts import normalize as normalize_attempts
         self.attempt_limit=normalize_attempts(attempt_limit)
+        if self.attempt_limit is not None and 'retry' in self.attempt_limit and profile!='audit-lazy':
+            raise ValueError('attempt retries require audit-lazy')
         if self.handoff is not None and self.handoff['on_timeout'] and (self.attempt_limit is None or not any(self.attempt_limit.values())):
             raise ValueError('on-timeout handoff requires attempt limits')
         if self.handoff is not None and (not checkpoint or profile!='audit-lazy' or scheduler_checkpoint or oracle_mode!='off'):

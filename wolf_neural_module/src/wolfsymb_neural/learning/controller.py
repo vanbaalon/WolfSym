@@ -169,6 +169,8 @@ def search(expr,*,model,goal=None,budget=None,_started=None,backend="auto",hando
     started=time.monotonic() if _started is None else _started;goal,budget=goal or Goal(),budget or Budget()
     from .handoff import normalize,install
     handoff=normalize(handoff)
+    from .attempts import normalize as normalize_attempts
+    attempt_limit=normalize_attempts(attempt_limit)
     native_ready=available(budget.catalogue) and hasattr(kernel.ws._core.neural,'Controller') and kernel.ws._core.neural.capabilities().get('controller_features')==FEATURES
     if handoff is not None and (not native_ready or backend=='python' or budget.catalogue!='v3' or goal!=Goal()):
         raise ValueError('handoff requires native v3 LeafCount search')
@@ -183,7 +185,7 @@ def search(expr,*,model,goal=None,budget=None,_started=None,backend="auto",hando
         if budget.catalogue!=policy.manifest['trained_catalogue'] or goal!=Goal():raise ValueError('controller goal/catalogue differs')
         policy.install(session)
     except (ValueError,OSError,KeyError,TypeError,OverflowError) as e:reason=f'incompatible_controller: {type(e).__name__}: {e}'
-    if reason:session.search_profile('legacy')
+    if reason:session.search_profile('audit-lazy' if attempt_limit is not None and 'retry' in attempt_limit else 'legacy')
     elif handoff is not None:
         install(session,handoff);session.baseline_reserve(4)
     loading=time.monotonic()-started

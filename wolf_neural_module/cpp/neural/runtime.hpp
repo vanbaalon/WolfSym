@@ -42,6 +42,9 @@ struct NativeStats {
     long pending_discarded=0, oracle_hits=0, baseline_reserved_actions=0;
     long handoff_actions=0, handoff_scored=0, handoff_repriced=0;
     long attempt_timeouts=0;
+    long prepare_timeouts=0, check_timeouts=0;
+    long retry_deferred=0, retry_discarded=0, retry_pending_peak=0;
+    long attempt_retries=0, retry_successes=0, retry_improvements=0;
     double attempt_overrun_seconds=0;
     double handoff_seconds=0;
     std::string handoff_status="disabled";
@@ -108,6 +111,7 @@ public:
     void search_profile(const std::string&,size_t max_children=64,size_t max_pending=16384);
     void neural_handoff(size_t stall_actions=16,double stall_seconds=.02,double min_remaining=.01,size_t reprice=256,bool on_timeout=false);
     void attempt_limits(double seconds=0,double fraction=0);
+    void attempt_retries(double seconds=0,double fraction=0,size_t every=4,size_t max_pending=64);
     void clear_handoff() { std::lock_guard lock(mutex_);handoff_enabled_=false;handoff_waiting_=false; }
     void proposal_schedule(const std::string& mode="legacy") {
         std::lock_guard lock(mutex_);
@@ -151,6 +155,8 @@ private:
     double handoff_stall_seconds_=.02, handoff_min_remaining_=.01;
     bool handoff_on_timeout_=false;
     double attempt_seconds_=0, attempt_fraction_=0;
+    double retry_seconds_=0, retry_fraction_=0;
+    size_t retry_every_=4, retry_pending_=64;
     size_t max_children_=64, max_pending_=16384;
     std::vector<NativeAction> pending_oracle_;
     std::function<void(const NativeResult&)> incumbent_sink_;

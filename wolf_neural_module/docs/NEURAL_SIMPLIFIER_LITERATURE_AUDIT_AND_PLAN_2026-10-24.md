@@ -436,3 +436,20 @@ Compare it against B2 and neural-from-start, including a non-triggering control,
 before promotion. This complements the round-fourteen tasks of reusing proposal
 work, bounding expensive attempts and gathering budget-specific preferences;
 those tasks remain open. The current selected research checkpoint is round seven.
+
+### Optimization addendum — 25 October 2026
+
+The user's optimization framing makes the product objective explicit: minimize
+the cost of the best feasible, independently checked equivalent expression found
+within the allowance. Transformation count is a resource constraint; a longer
+route can reach a better representation. Computation selection should eventually
+condition on the incumbent, frontier and remaining budget, rather than treating
+every promising transformation as equally worth finishing.
+
+[Round seventeen](PERFORMANCE_ROUND_17.md) implements bounded deferral and one
+larger retry after alternatives have run. This addresses round sixteen's
+action-matched lost work before another model fit. It retains all original
+constraints, default behavior and the current NS-2 supervised reference.
+The document connects the intervention to anytime search, rational computation
+selection, learned local rewriting and equality saturation, and records gates
+for reachability, checked timed quality and future budget-aware supervision.

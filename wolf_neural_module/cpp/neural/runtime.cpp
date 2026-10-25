@@ -77,6 +77,13 @@ void Session::attempt_limits(double seconds,double fraction) {
         throw std::invalid_argument("invalid attempt limits");
     attempt_seconds_=seconds;attempt_fraction_=fraction;
 }
+void Session::attempt_retries(double seconds,double fraction,size_t every,size_t pending) {
+    std::lock_guard lock(mutex_);
+    if(!std::isfinite(seconds) || seconds<0 || seconds>3600 || !std::isfinite(fraction) || fraction<0 || fraction>1
+        || every<1 || every>1024 || pending<1 || pending>1024)
+        throw std::invalid_argument("invalid attempt retry limits");
+    retry_seconds_=seconds;retry_fraction_=fraction;retry_every_=every;retry_pending_=pending;
+}
 void Session::pending_oracle(const std::vector<NativeAction>& path) {
     std::lock_guard lock(mutex_);
     if(path.size()>256)throw std::invalid_argument("oracle path bound");
@@ -376,7 +383,10 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     std::lock_guard lock(mutex_);
     validate_budget(b);
     const bool attempt_capped=attempt_seconds_>0 || attempt_fraction_>0;
+    const bool retry_enabled=retry_seconds_>0 || retry_fraction_>0;
     if(attempt_capped && strategy!="b2" && strategy!="neural")throw std::invalid_argument("attempt limits require B2 or neural search");
+    if(retry_enabled && (!attempt_capped || search_profile_!="audit-lazy" || (strategy!="b2" && strategy!="neural")))
+        throw std::invalid_argument("attempt retries require capped audit-lazy B2 or neural search");
     if(handoff_enabled_ && handoff_on_timeout_ && !attempt_capped)throw std::invalid_argument("on-timeout handoff requires attempt limits");
     if(handoff_enabled_ && (strategy!="neural" || search_profile_!="audit-lazy" || b.catalogue!="v3" || !form.empty()
         || measure!="leaf_count" || scheduler_ || !pending_oracle_.empty()))
@@ -442,13 +452,17 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     std::set<Item> lazy_frontier, baseline_frontier;
     struct Pending {NativeAction action;Item item, baseline_item;};
     std::map<long,Pending> pending;
+    struct Retry {NativeAction action;long ready_after;};
+    std::map<Item,Retry> retries;
+    std::set<std::string> retry_seen; // at most max_actions identities, local to this request
+    long last_retry_action=0;
     // Continuations become eligible after one actual operation, not after
     // scoring/proposing a prefix. Empty/identity-cached prefixes cannot stall.
     std::deque<std::pair<long,Item>> deferred;
     long unfinished_catalogues=0;
     long serial=0;
     auto enqueue=[&](Item item){if(lazy){lazy_frontier.insert(item);if(protected_queue)baseline_frontier.insert(item);}else frontier.push(std::move(item));};
-    auto nonempty=[&](){return lazy?(!lazy_frontier.empty() || !deferred.empty()):!frontier.empty();};
+    auto nonempty=[&](){return lazy?(!lazy_frontier.empty() || !deferred.empty() || !retries.empty()):!frontier.empty();};
     enqueue({out.cost_before,origin->digest,0,-1});
     ExpressionMap<long> visited; visited[initial]=0;
     size_t best=0;
@@ -547,7 +561,17 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
             }
             Item item;
             bool reserved_action=false;
-            if(lazy){
+            bool retry_action=false;
+            NativeAction retry_selected;
+            if(retry_enabled && !retries.empty()) {
+                const bool empty=lazy_frontier.empty();
+                for(auto i=retries.begin();i!=retries.end();++i) {
+                    if(!empty && (out.stats.actions_attempted<i->second.ready_after || out.stats.actions_attempted-last_retry_action<long(retry_every_)))continue;
+                    item=i->first;retry_selected=i->second.action;retries.erase(i);retry_action=true;break;
+                }
+            }
+            if(retry_action) { /* Deferred tickets use their own bounded queue. */ }
+            else if(lazy){
                 const bool reserve_due=protected_queue && neural_active && (out.stats.actions_attempted+1)%baseline_reserve_every_==0;
                 if(reserve_due){
                     auto first=baseline_frontier.begin();auto base=*first;baseline_frontier.erase(first);
@@ -562,12 +586,13 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
             else {item=frontier.top();frontier.pop();}
             auto [priority,id,index,token]=item;
             std::vector<NativeAction> actions;
-            if(token>=0){auto found=pending.find(token);if(found==pending.end())continue;actions.push_back(found->second.action);pending.erase(found);}
+            if(retry_action)actions.push_back(retry_selected);
+            else if(token>=0){auto found=pending.find(token);if(found==pending.end())continue;actions.push_back(found->second.action);pending.erase(found);}
             if (ids.at(snapshot(states[index].expr,b)->digest)!=index) continue;
             auto current=states[index];
             if (current.depth>=b.max_depth) { if (strategy!="b4") out.stats.pruning=true; continue; }
             auto state=snapshot(current.expr,b);
-            event(token==-2?"proposal_resume":token<0?"expand":"select",state->digest,token>=0?id:"","",reserved_action?"baseline_reserve":"queue",
+            event(token==-2?"proposal_resume":token<0?"expand":"select",state->digest,token>=0?id:"","",retry_action?"retry":reserved_action?"baseline_reserve":"queue",
                   current.depth,priority,long(pending.size()),0.,cost(state->stats,measure),"",token<0?current.expr:Expression());
             std::map<std::string,long> learned_priorities;
             if(token<0){
@@ -677,17 +702,39 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 if(audited && out.stats.distinct_children>=long(max_children_))throw std::runtime_error("max_children");
                 if (out.stats.actions_attempted>=b.max_actions) throw std::runtime_error("max_actions");
                 ++out.stats.actions_attempted;
+                if(retry_action){++out.stats.attempt_retries;last_retry_action=out.stats.actions_attempted;}
                 if(reserved_action)++out.stats.baseline_reserved_actions;
                 const std::string action_key=trace_events_?(lazy?id:controller_action_id(action,initial,b)):"";
-                event("attempt",state->digest,action_key,action.operation,"started",current.depth,priority,long(pending.size()),0.,0,"",Expression(),&action);
+                event("attempt",state->digest,action_key,action.operation,retry_action?"retry_started":"started",current.depth,priority,long(pending.size()),0.,0,"",Expression(),&action);
                 Expression child; PendingOperation operation; auto op_start=Time::now();
                 double allowance=b.seconds-since(started);
                 if(attempt_seconds_>0)allowance=std::min(allowance,attempt_seconds_);
                 if(attempt_fraction_>0)allowance=std::min(allowance,attempt_fraction_*(b.seconds-since(started)));
+                if(retry_action) {
+                    double retry_allowance=b.seconds-since(started);
+                    if(retry_seconds_>0)retry_allowance=std::min(retry_allowance,retry_seconds_);
+                    if(retry_fraction_>0)retry_allowance=std::min(retry_allowance,retry_fraction_*(b.seconds-since(started)));
+                    allowance=std::min(b.seconds-since(started),std::max(allowance,retry_allowance));
+                }
                 auto attempt_remaining=[&]{return std::max(1e-9,std::min(b.seconds-since(started),allowance-since(op_start)));};
                 auto observe_attempt=[&]{if(attempt_capped)out.stats.attempt_overrun_seconds=std::max(out.stats.attempt_overrun_seconds,std::max(0.,since(op_start)-allowance));};
                 auto timed_out=[&](const std::string& stage){observe_attempt();++out.stats.attempt_timeouts;out.stats.pruning=true;attempt_stalled=true;
-                    event(stage,state->digest,action_key,action.operation,"attempt_time",current.depth,priority,long(pending.size()),since(op_start));};
+                    if(stage=="exact_check")++out.stats.check_timeouts;else ++out.stats.prepare_timeouts;
+                    event(stage,state->digest,action_key,action.operation,"attempt_time",current.depth,priority,long(pending.size()),since(op_start));
+                    if(!retry_enabled || retry_action || !retry_seen.insert(id).second)return;
+                    Item ticket{priority,id,index,serial++};
+                    if(retries.size()>=retry_pending_) {
+                        auto worst=std::prev(retries.end());
+                        ++out.stats.retry_discarded;
+                        if(!(ticket<worst->first)){event("retry_discard",state->digest,id,action.operation,"queue_bound",current.depth,priority,long(retries.size()));return;}
+                        retries.erase(worst);
+                    }
+                    // Deferred actions never enter either ordinary frontier. Handles
+                    // and immutable source index survive cache eviction; preparation
+                    // reuses the bounded successful-operation cache when available.
+                    retries.emplace(ticket,Retry{action,out.stats.actions_attempted+long(retry_every_)});
+                    ++out.stats.retry_deferred;out.stats.retry_pending_peak=std::max(out.stats.retry_pending_peak,long(retries.size()));
+                    event("retry_defer",state->digest,id,action.operation,"attempt_time",current.depth,priority,long(retries.size()));};
                 try { ScopedDeadline scope(attempt_remaining());
                       operation=prepare_operation(current.expr,action,b);
                       child=KernelBridge::replace_all(current.expr,action.target,operation.value);
@@ -737,10 +784,12 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 std::vector<Expression> recent;
                 if(audited){ExpressionSet old(state->nodes.begin(),state->nodes.end());for(const auto& node:next->nodes)if(!old.count(node))recent.push_back(node);}
                 states.push_back({child,current.depth+1,(long)index,action,std::move(recent)});
+                if(retry_action)++out.stats.retry_successes;
                 ids[next->digest]=new_index;
                 long c=cost(next->stats,measure);
                 event("result",state->digest,action_key,action.operation,"checked_child",current.depth,priority,long(pending.size()),since(op_start),c,next->digest);
                 if (c<out.cost_after) { out.value=child; out.cost_after=c; best=new_index; out.improvements.push_back({since(started),c,next->digest});
+                    if(retry_action)++out.stats.retry_improvements;
                     event("incumbent",state->digest,action_key,action.operation,"exact_only",current.depth+1,priority,long(pending.size()),0.,c,next->digest);emit_incumbent(new_index,c);
                     last_progress=Time::now();last_progress_actions=out.stats.actions_attempted;attempt_stalled=false; }
                 if (form_check(child) && (goal_best<0 || c<goal_cost)) { goal_best=new_index; goal_cost=c; }
