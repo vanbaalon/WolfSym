@@ -48,6 +48,30 @@ def test_composition_changes_only_new_return_labels_and_keeps_sources_immutable(
     assert cm['cases'][1]['masked_source_case']==extra['id']
 
 
+def test_relative_output_reaches_fit_with_module_relative_anchor_reference(tmp_path,monkeypatch):
+    module=tmp_path/'module';module.mkdir();monkeypatch.chdir(tmp_path)
+    save(module/'base-config.json',{'inputs':{}})
+    save(module/'view.json',{'root_holdout':{'roots':{'root':'train'}}})
+    save(module/'rows.json',[]);save(module/'anchors.json',{})
+    config={'inputs':{key:{'path':name,'sha256':sha(module/name)} for key,name in (
+        ('base_config','base-config.json'),('view','view.json'),('rows','rows.json'),('anchors','anchors.json'))},
+        'teacher_budget':{},'maximum_panels':1,'focus_component':'focus','source_cases':['case'],
+        'planned_panels':[{'source_case':'case','operand_role':'role','target_action_id':'action'}]}
+    save(module/'config.json',config)
+    monkeypatch.setattr(C,'plan',lambda *args:([{'source_case':'case','component':'focus','source_root':'root',
+        'operand_role':'role','target_action':{'id':'action'},'row':{}}],[]))
+    monkeypatch.setattr(D,'prepare',lambda *args,**kwargs:{'id':'new','cases':[]})
+    monkeypatch.setattr(C,'compose',lambda base,new,out,**kwargs:save(out/'dataset.json',{}))
+    def fit(module_path,directory,config_path,**kwargs):
+        from wolfsymb_neural.serialization import load_json
+        ref=load_json(config_path)['inputs']['anchors']['path']
+        assert ref=='out/control/anchors/dataset.json' and (module_path/ref).exists()
+        raise RuntimeError('fit reached')
+    monkeypatch.setattr(C.F,'run',fit)
+    with pytest.raises(RuntimeError,match='fit reached'):
+        C.run(module,'module/out',module/'config.json')
+
+
 @pytest.mark.skipif(not available('v3'),reason='native context catalogue optional')
 def test_planner_uses_fit_only_and_preserves_polynomial_and_rational_operand_roles(tmp_path):
     b=Budget(seconds=2,catalogue='v3',max_depth=8,max_actions=512,max_states=128,max_candidates=8,max_subsets=8,max_terms=20000)

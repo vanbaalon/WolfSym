@@ -115,7 +115,7 @@ def compose(base_directory, new_directory, output, *, hide_returns):
 
 
 def run(module,directory,config_path,*,seconds=900,prepare=False):
-    module,directory=Path(module),Path(directory);config=load_json(config_path);started=time.monotonic()
+    module,directory=Path(module).resolve(),Path(directory).resolve();config=load_json(config_path);started=time.monotonic()
     kernel.ws.set_threads(1)
     for ref in config['inputs'].values():
         if sha(module/ref['path'])!=ref['sha256']:raise ValueError('typed coverage input changed: '+ref['path'])
