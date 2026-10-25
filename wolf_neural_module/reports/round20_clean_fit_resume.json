@@ -1,0 +1,37 @@
+{
+  "schema": "clean-fit-large-manifest-resume/1",
+  "date": "2026-10-25",
+  "implementation_commit": "c997847",
+  "primary_receipt": {
+    "path": "reports/round20_clean_fit.json",
+    "sha256": "5f8400e352d5dd991670c3a3c332112bc196c43d191a235a6f38a2e4749c44de"
+  },
+  "issue": "The root-fold view exceeds the small JSON interchange limit; an immutable repeat-run pin previously rejected it before reading the completed report.",
+  "fix": "Optional bounded JSON size, with the original strict duplicate/non-finite validation. Experiment pins use 128 MiB; default interchange and model readers retain 8 MiB.",
+  "view_bytes": 10192668,
+  "default_json_bytes": 8388608,
+  "experiment_manifest_bytes": 134217728,
+  "completed_run_reused": true,
+  "additional_optimizer_updates": 0,
+  "all_primary_artifact_hashes_unchanged": true,
+  "all_six_checkpoint_hashes_unchanged": true,
+  "qualification": {
+    "neural_on": {
+      "passed": 730,
+      "log": {
+        "path": "local/round20-clean-fit-v2/qualification-final-on.log",
+        "sha256": "f2acc45f192cedda9b605dfcdc1c505d818e12f89e2792a63be8080d14fb31e3"
+      }
+    },
+    "neural_off": {
+      "passed": 586,
+      "skipped": 144,
+      "log": {
+        "path": "local/round20-clean-fit-v2/qualification-final-off.log",
+        "sha256": "f4e9d8aa8a94a413d34331b4f5e291179cc5d530c0c4615590f59e0671329067"
+      }
+    }
+  },
+  "production_promoted": false,
+  "selected_runtime_checkpoint_changed": false
+}

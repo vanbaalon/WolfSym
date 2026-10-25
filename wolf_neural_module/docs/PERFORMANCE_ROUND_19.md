@@ -909,3 +909,12 @@ tolerances. Exact interrupted training and frozen-head tests pass. Full module
 tests pass **729 ON / 585 OFF**, with 144 optional OFF skips. Native sources and
 the selected runtime checkpoint are unchanged; no model is production-promoted
 and no failed earlier gate is declared successful.
+
+The final immutable repeat-run check exposed an experiment-view size mismatch:
+the merged metadata manifest exceeds the normal 8 MiB interchange limit. Commit
+`c997847` adds an explicit bounded JSON read size and uses 128 MiB for experiment
+pins, preserving strict duplicate/non-finite validation and the original default
+limit. The [resume receipt](../reports/round20_clean_fit_resume.json) confirms that
+a repeated invocation reuses all six completed fits with zero further updates.
+All original artifact and checkpoint hashes remain unchanged. Final tests pass
+**730 ON / 586 OFF**, with 144 optional skips; the scientific result is unchanged.

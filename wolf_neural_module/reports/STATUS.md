@@ -20,7 +20,9 @@ on fitting states, retaining this negative result and treating further results
 on the now-inspected holdout as exploratory.
 
 All **5,472 NumPy/MLX/native predictions**, paired sampler orders, frozen heads
-and exact resume checks pass. Tests: **729 ON / 585 OFF**, 144 optional skips.
+and exact resume checks pass. Final tests: **730 ON / 586 OFF**, 144 optional
+skips. A [bounded manifest-reader fix](round20_clean_fit_resume.json) makes repeat
+invocations reuse the completed fits without additional updates or hash changes.
 All six checkpoints are diagnostic-only and rejected by the search policy
 loader. The selected runtime checkpoint, reserved transfer groups and failed
 original gates remain unchanged. [Results](../docs/PERFORMANCE_ROUND_19.md).
