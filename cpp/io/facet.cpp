@@ -1210,6 +1210,16 @@ private:
         if (n.text == "ellipticPi" && a.size() == 2) return "\\Pi\\left(" + print(a[0]) + " \\middle| " + print(a[1]) + "\\right)";
         if (n.text == "ellipticPi" && a.size() == 3)
             return "\\Pi\\left(" + print(a[0]) + "; " + print(a[1]) + " \\middle| " + print(a[2]) + "\\right)";
+        static const std::map<std::string, std::string> jacobi = {
+            {"jacobiSN", "\\operatorname{sn}"}, {"jacobiCN", "\\operatorname{cn}"}, {"jacobiDN", "\\operatorname{dn}"},
+            {"jacobiAmplitude", "\\operatorname{am}"}};
+        if (auto jc = jacobi.find(n.text); jc != jacobi.end() && a.size() == 2)
+            return jc->second + "\\left(" + print(a[0]) + " \\middle| " + print(a[1]) + "\\right)";
+        static const std::map<std::string, std::string> weierstrass = {
+            {"weierstrassP", "\\wp"}, {"weierstrassPPrime", "\\wp'"}, {"weierstrassZeta", "\\zeta"},
+            {"weierstrassSigma", "\\sigma"}};
+        if (auto ws = weierstrass.find(n.text); ws != weierstrass.end() && a.size() == 3)
+            return ws->second + "\\left(" + print(a[0]) + "; " + print(a[1]) + ", " + print(a[2]) + "\\right)";
         if (n.text.rfind("carlsonR", 0) == 0 && n.text.size() == 9) return "R_{" + n.text.substr(8) + "}" + paren(args(a));
         if (auto ix = indexed.find(n.text); ix != indexed.end() && a.size() == 2)
             return ix->second + "_{" + print(a[0]) + "}" + paren(print(a[1]));

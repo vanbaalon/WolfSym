@@ -93,6 +93,24 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                 return result;
             }
             case Builtin::Gamma: return gamma_of(build(cn.args[0]));
+            case Builtin::EllipticK: case Builtin::EllipticE: {
+                // At m = 0 (where the derivative formulas divide by m): K = pi/2 sum c_k m^k,
+                // E = pi/2 sum c_k m^k / (1 - 2k), c_k = (binom(2k, k) / 4^k)^2.
+                NodeP a = build(cn.args[0]);
+                if (a->pre != ctx->one() || !is_zero(r.to_expr(regular_constant(a, "an elliptic integral")))) break;
+                Context* c = ctx;
+                bool second = h->builtin == Builtin::EllipticE;
+                return compose(a, [c, second](long k) -> Expr {
+                    fmpz_t bin;
+                    fmpz_init(bin);
+                    fmpz_bin_uiui(bin, (ulong)(2 * k), (ulong)k);
+                    Num ck = Num(bin) / Num(4).pow_si(k);
+                    fmpz_clear(bin);
+                    ck = ck * ck;
+                    if (second) ck = ck / Num(1 - 2 * k);
+                    return mul(number(c, ck * Num(1, 2)), wolfsymb::constant(c, ConstantId::Pi));
+                });
+            }
             case Builtin::PolyGamma: {
                 if (depends(cn.args[0])) throw UnsupportedDomainError("series: polygamma order must not depend on the variable");
                 if (!is_integer_number(cn.args[0]) || num_of(cn.args[0]).is_negative_real())

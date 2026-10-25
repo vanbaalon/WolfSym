@@ -489,6 +489,15 @@ carlsonRD = _arity_builtin("carlsonRD", "Carlson's R_D(x, y, z) = R_J(x, y, z, z
 carlsonRJ = _arity_builtin("carlsonRJ", "Carlson's R_J(x, y, z, p) = 3/2 int_0^inf dt / ((t+p) sqrt((t+x)(t+y)(t+z))).")
 carlsonRC = _arity_builtin("carlsonRC", "Carlson's R_C(x, y) = R_F(x, y, y).")
 carlsonRG = _arity_builtin("carlsonRG", "Carlson's R_G(x, y, z), the symmetric integral of the second kind.")
+jacobiSN = _arity_builtin("jacobiSN", "The Jacobi function sn(u|m), parameter m (Mathematica JacobiSN[u, m]).")
+jacobiCN = _arity_builtin("jacobiCN", "The Jacobi function cn(u|m).")
+jacobiDN = _arity_builtin("jacobiDN", "The Jacobi function dn(u|m).")
+jacobiAmplitude = _arity_builtin("jacobiAmplitude", "The amplitude am(u|m), inverse of ellipticF in its first argument; "
+                                                    "for real m < 1 continuous along real u.")
+weierstrassP = _arity_builtin("weierstrassP", "The Weierstrass function p(u; g2, g3) (Mathematica WeierstrassP[u, {g2, g3}]).")
+weierstrassPPrime = _arity_builtin("weierstrassPPrime", "p'(u; g2, g3), with p'^2 = 4 p^3 - g2 p - g3.")
+weierstrassZeta = _arity_builtin("weierstrassZeta", "The Weierstrass zeta function, zeta' = -p.")
+weierstrassSigma = _arity_builtin("weierstrassSigma", "The Weierstrass sigma function, sigma'/sigma = zeta.")
 
 
 def _order_builtin(name: str, doc: str):

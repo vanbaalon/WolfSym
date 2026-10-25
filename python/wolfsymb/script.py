@@ -3186,7 +3186,9 @@ BUILTINS = {
     **{name: (lambda f: lambda *a: f(*[_num(v) for v in a]))(getattr(api, name))
        for name in ("erf", "erfc", "besselJ", "besselY", "besselI", "besselK", "airyAi", "airyBi", "airyAiPrime",
                     "airyBiPrime", "ellipticK", "ellipticE", "expIntegralEi", "expIntegralE", "ellipticF",
-                    "ellipticPi", "carlsonRF", "carlsonRD", "carlsonRJ", "carlsonRC", "carlsonRG")},
+                    "ellipticPi", "carlsonRF", "carlsonRD", "carlsonRJ", "carlsonRC", "carlsonRG", "jacobiSN",
+                    "jacobiCN", "jacobiDN", "jacobiAmplitude", "weierstrassP", "weierstrassPPrime",
+                    "weierstrassZeta", "weierstrassSigma")},
     # algebra
     "expand": lambda e, *a: _deep(lambda x: api.expand(x, *a), e), "together": lambda e, *a: _deep(lambda x: api.together(x, *a), e), "cancel": lambda e, *a: _deep(lambda x: api.cancel(x, *a), e),
     "factor": lambda e, *a: _deep(lambda x: api.factor(x, *a), e), "apart": lambda e, x=None: api.apart(_num(e), x) if x is not None else api.apart(_num(e)),

@@ -110,6 +110,8 @@ enum class Builtin : uint8_t {
     // ellipticE and ellipticPi exist with 1/2 and 2/3 arguments (complete and incomplete). Carlson's
     // symmetric forms R_F(x,y,z), R_D(x,y,z), R_J(x,y,z,p), R_C(x,y), R_G(x,y,z).
     EllipticF, EllipticEInc, EllipticPi, EllipticPiInc, CarlsonRF, CarlsonRD, CarlsonRJ, CarlsonRC, CarlsonRG,
+    // Jacobi functions of (u, m) and Weierstrass functions of (u, g2, g3) (Mathematica WeierstrassP[u, {g2, g3}]).
+    JacobiSN, JacobiCN, JacobiDN, JacobiAmplitude, WeierstrassP, WeierstrassPPrime, WeierstrassZeta, WeierstrassSigma,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their

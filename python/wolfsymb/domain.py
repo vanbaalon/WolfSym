@@ -296,6 +296,16 @@ def domain_info(expr, real: bool = False) -> DomainInfo:
         elif name.startswith("carlsonR"):
             add("cut", n, "candidate", "principal: arguments on (-inf, 0] (principal values for R_C, R_J)",
                 set_=or_(*[real_axis_below(v, 0) for v in args]))
+        elif name in ("jacobiSN", "jacobiCN", "jacobiDN"):
+            add("pole", n, "known", "poles at u = 2 j K(m) + (2 k + 1) I K(1 - m), shared by sn, cn and dn",
+                set_=eq(api.jacobiSN(args[0], args[1]) ** -1, 0))
+        elif name == "jacobiAmplitude":
+            add("cut", n, "candidate", "am(u|m): branch points where dn(u|m) = 0; continuous along real u for real m < 1",
+                set_=eq(api.jacobiDN(args[0], args[1]), 0))
+        elif name.startswith("weierstrass"):
+            add("pole", n, "known", "poles at the lattice points of the invariants (u = 0 included)"
+                if name != "weierstrassSigma" else "sigma is entire; zeros at the lattice points", set_=eq(args[0], 0))
+            add("undefined", n, "known", "degenerate invariants g2^3 = 27 g3^2", ne(args[1] ** 3 - 27 * args[2] ** 2, 0))
         elif name == "expIntegralEi":
             add("undefined", n, "known", "Ei(0) is infinite", ne(f, 0))
             add("cut", n, "known", "cut z in (-inf, 0), as Mathematica", set_=real_axis_below(f, 0))

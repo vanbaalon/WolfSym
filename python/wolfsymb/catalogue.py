@@ -104,6 +104,15 @@ _SPECIAL_008 = {
     "carlsonRC": _entry("CarlsonRC", 2, "special", "R_F(x, y, y), elementary", "y < 0 <= x: the Cauchy principal value",
                         _ARB, **_NO_C),
     "carlsonRG": _entry("CarlsonRG", 3, "special", "symmetric, degree 1/2", "principal", _ARB, **_NO_C),
+    **{f"jacobi{k}": _entry(f"Jacobi{k}", 2, "special", "(u, m): meromorphic in u", "no cuts (single-valued)",
+                            "Arb theta functions, tau = I K(1 - m)/K(m); d/dm closed form", **_NO_C) for k in ("SN", "CN", "DN")},
+    "jacobiAmplitude": _entry("JacobiAmplitude", 2, "special", "(u, m)", "for real m < 1 continuous along real u, "
+                              "else the principal arg of cn + I sn (as Mathematica on the tested points)",
+                              "Arb theta functions", **_NO_C),
+    **{f"weierstrass{k}": _entry(f"Weierstrass{k}", 3, "special", "(u, g2, g3), Mathematica Weierstrass" + k + "[u, {g2, g3}]",
+                                 "periodic on the lattice of the invariants", "Arb (lattice by Carlson periods, checked by "
+                                 "the invariants); d/dg2, d/dg3 are derivative heads", **_NO_C)
+       for k in ("P", "PPrime", "Zeta", "Sigma")},
     "expIntegralEi": _entry("ExpIntegralEi", 1, "special", "C minus {0} -> C", "cut z in (-inf, 0), as Mathematica",
                             _ARB, **_NO_C),
     "expIntegralE": _entry("ExpIntegralE", 2, "special", "order n, argument z: C x C -> C",

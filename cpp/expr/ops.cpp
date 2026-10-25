@@ -215,6 +215,36 @@ Expr elliptic_partial(const CallNode& c, size_t k, Context* ctx) {
     throw UnsupportedDomainError("diff: '" + c.head->name + "' has no derivative rule");
 }
 
+// Jacobi functions: d/du sn = cn dn, cn' = -sn dn, dn' = -m sn cn, am' = dn; in m (Mathematica's D, with
+// E(am(u|m)|m) for JacobiEpsilon).
+Expr jacobi_partial(const CallNode& c, size_t k, Context* ctx) {
+    const Expr &u = c.args[0], &m = c.args[1];
+    auto J = [&](Builtin b) { return call(ctx->builtin(b), {u, m}, ctx); };
+    auto inv = [&](const Expr& e) { return pow(e, ctx->minus_one()); };
+    Expr sn = J(Builtin::JacobiSN), cn = J(Builtin::JacobiCN), dn = J(Builtin::JacobiDN);
+    Builtin b = c.head->builtin;
+    if (k == 0) {
+        if (b == Builtin::JacobiSN) return mul(cn, dn);
+        if (b == Builtin::JacobiCN) return neg(mul(sn, dn));
+        if (b == Builtin::JacobiDN) return neg(mul(ctx, {m, sn, cn}));
+        return dn;
+    }
+    Expr one = ctx->one(), m1 = sub(m, one);
+    Expr eps = call(ctx->builtin(Builtin::EllipticEInc), {J(Builtin::JacobiAmplitude), m}, ctx);
+    Expr base = add(mul(m1, u), eps);  // (m - 1) u + E(am|m)
+    Expr den = inv(mul(ctx, {integer(ctx, 2), sub(one, m), m}));
+    switch (b) {
+        case Builtin::JacobiSN:  // cn dn ((1 - m) u - eps + m cd sn) / (2 (1 - m) m)
+            return mul(ctx, {cn, dn, sub(mul(ctx, {m, cn, inv(dn), sn}), base), den});
+        case Builtin::JacobiCN:
+            return mul(ctx, {dn, sn, sub(base, mul(ctx, {m, cn, inv(dn), sn})), den});
+        case Builtin::JacobiDN:  // cn sn (base - dn sc) / (2 (1 - m))
+            return mul(ctx, {cn, sn, sub(base, mul(ctx, {dn, sn, inv(cn)})), inv(mul(integer(ctx, 2), sub(one, m)))});
+        default:                 // (dn base - m cn sn) / (2 (m - 1) m)
+            return mul(sub(mul(dn, base), mul(ctx, {m, cn, sn})), inv(mul(ctx, {integer(ctx, 2), m1, m})));
+    }
+}
+
 Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
     const Expr& x = c.args[0];
     auto B = [&](Builtin b, const Expr& a) { return call(ctx->builtin(b), {a}, ctx); };
@@ -268,6 +298,20 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
         case Builtin::CarlsonRF: case Builtin::CarlsonRD: case Builtin::CarlsonRJ: case Builtin::CarlsonRC:
         case Builtin::CarlsonRG:
             return elliptic_partial(c, k, ctx);
+        case Builtin::JacobiSN: case Builtin::JacobiCN: case Builtin::JacobiDN: case Builtin::JacobiAmplitude:
+            return jacobi_partial(c, k, ctx);
+        case Builtin::WeierstrassP: case Builtin::WeierstrassPPrime: case Builtin::WeierstrassZeta:
+        case Builtin::WeierstrassSigma: {
+            if (k != 0) break;  // in the invariants: a derivative head
+            auto W = [&](Builtin b) { return call(ctx->builtin(b), c.args, ctx); };
+            switch (c.head->builtin) {
+                case Builtin::WeierstrassP: return W(Builtin::WeierstrassPPrime);
+                case Builtin::WeierstrassPPrime:  // p'' = 6 p^2 - g2/2
+                    return sub(mul(integer(ctx, 6), pow_si(W(Builtin::WeierstrassP), 2)), mul(half, c.args[1]));
+                case Builtin::WeierstrassZeta: return neg(W(Builtin::WeierstrassP));
+                default: return mul(W(Builtin::WeierstrassZeta), W(Builtin::WeierstrassSigma));
+            }
+        }
         case Builtin::ExpIntegralE:  // d/dz E_n(z) = -E_{n-1}(z)
             if (k == 1) return neg(call(c.head, {sub(x, one), c.args[1]}, ctx));
             break;

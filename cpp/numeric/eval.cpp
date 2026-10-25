@@ -7,6 +7,8 @@
 #include <flint/arb_calc.h>
 #include <flint/acb_elliptic.h>
 #include <flint/acb_hypgeom.h>
+#include <flint/acb_modular.h>
+#include <flint/acb_poly.h>
 #include <flint/arb.h>
 
 #include <cmath>
@@ -70,6 +72,131 @@ bool is_predicate(const Expr& n) {
         case Builtin::True: case Builtin::False: return true;
         default: return false;
     }
+}
+
+// Jacobi sn, cn, dn from theta functions: tau = i K(1 - m)/K(m), z = u/(2 K(m)) (Arb's theta(z) is the
+// classical theta(pi z)); m = 0 and m = 1 directly (circular and hyperbolic).
+void jacobi_sn_cn_dn(acb_t sn, acb_t cn, acb_t dn, const acb_t u, const acb_t m, slong prec) {
+    if (acb_is_zero(m)) {
+        acb_sin_cos(sn, cn, u, prec);
+        acb_one(dn);
+        return;
+    }
+    if (acb_is_one(m)) {
+        acb_tanh(sn, u, prec);
+        acb_sech(cn, u, prec);
+        acb_set(dn, cn);
+        return;
+    }
+    acb_t k, kp, tau, z, t1, t2, t3, t4, z1, z2, z3, z4;
+    for (acb_struct* p : {k, kp, tau, z, t1, t2, t3, t4, z1, z2, z3, z4}) acb_init(p);
+    acb_elliptic_k(k, m, prec);
+    acb_sub_ui(kp, m, 1, prec);
+    acb_neg(kp, kp);
+    acb_elliptic_k(kp, kp, prec);
+    acb_div(tau, kp, k, prec);
+    acb_mul_onei(tau, tau);
+    acb_mul_2exp_si(z, k, 1);
+    acb_div(z, u, z, prec);
+    acb_modular_theta(t1, t2, t3, t4, z, tau, prec);
+    acb_zero(z);
+    acb_modular_theta(z1, z2, z3, z4, z, tau, prec);
+    acb_mul(sn, z3, t1, prec);                      // sn = th3(0) th1(z) / (th2(0) th4(z))
+    acb_mul(z, z2, t4, prec);
+    acb_div(sn, sn, z, prec);
+    acb_mul(cn, z4, t2, prec);                      // cn = th4(0) th2(z) / (th2(0) th4(z))
+    acb_div(cn, cn, z, prec);
+    acb_mul(dn, z4, t3, prec);                      // dn = th4(0) th3(z) / (th3(0) th4(z))
+    acb_mul(z, z3, t4, prec);
+    acb_div(dn, dn, z, prec);
+    for (acb_struct* p : {k, kp, tau, z, t1, t2, t3, t4, z1, z2, z3, z4}) acb_clear(p);
+}
+
+// am(u|m) = arg(cn + I sn), continued along real u when K(m) is real: the branch nearest pi u/(2K).
+void jacobi_am(acb_t r, const acb_t u, const acb_t m, slong prec) {
+    acb_t sn, cn, dn;
+    acb_init(sn);
+    acb_init(cn);
+    acb_init(dn);
+    jacobi_sn_cn_dn(sn, cn, dn, u, m, prec);
+    acb_mul_onei(sn, sn);
+    acb_add(cn, cn, sn, prec);
+    acb_log(r, cn, prec);
+    acb_div_onei(r, r);
+    if (acb_is_real(m) && arf_cmp_si(arb_midref(acb_realref(m)), 1) < 0) {
+        acb_elliptic_k(dn, m, prec);                // linear part pi Re(u) / (2K)
+        arb_const_pi(acb_imagref(sn), prec);
+        arb_mul(acb_realref(sn), acb_realref(u), acb_imagref(sn), prec);
+        arb_div(acb_realref(sn), acb_realref(sn), acb_realref(dn), prec);
+        arb_mul_2exp_si(acb_realref(sn), acb_realref(sn), -1);
+        double d = (arf_get_d(arb_midref(acb_realref(sn)), ARF_RND_NEAR) - arf_get_d(arb_midref(acb_realref(r)), ARF_RND_NEAR)) /
+                   (2 * M_PI);
+        double turns = std::nearbyint(d);
+        if (std::isfinite(turns) && turns != 0) {
+            arb_mul_si(acb_imagref(sn), acb_imagref(sn), 2 * (slong)turns, prec);
+            arb_add(acb_realref(r), acb_realref(r), acb_imagref(sn), prec);
+        }
+    }
+    acb_clear(sn);
+    acb_clear(cn);
+    acb_clear(dn);
+}
+
+// The lattice of invariants g2, g3 as omega (Z + tau Z): half-periods R_F(0, e_j - e_k, e_j - e_l) from the
+// roots e of 4 t^3 - g2 t - g3; a basis is accepted only when Arb's invariants of (1, tau) give back g2, g3.
+void weierstrass_lattice(acb_t omega, acb_t tau, const acb_t g2, const acb_t g3, slong prec) {
+    acb_poly_t p;
+    acb_ptr e = _acb_vec_init(3), w = _acb_vec_init(3);
+    acb_t a, b, G2, G3, d;
+    for (acb_struct* x : {a, b, G2, G3, d}) acb_init(x);
+    acb_poly_init(p);
+    acb_poly_set_coeff_si(p, 3, 4);
+    acb_neg(a, g2);
+    acb_poly_set_coeff_acb(p, 1, a);
+    acb_neg(a, g3);
+    acb_poly_set_coeff_acb(p, 0, a);
+    bool ok = acb_poly_find_roots(e, p, nullptr, 0, prec) == 3;
+    for (int j = 0; ok && j < 3; ++j) {
+        acb_sub(a, e + j, e + (j + 1) % 3, prec);
+        acb_sub(b, e + j, e + (j + 2) % 3, prec);
+        acb_zero(d);
+        acb_elliptic_rf(w + j, d, a, b, 0, prec);
+        ok = acb_is_finite(w + j);
+    }
+    bool found = false;
+    for (int i = 0; ok && !found && i < 3; ++i)
+        for (int j = 0; !found && j < 3; ++j) {
+            if (i == j) continue;
+            acb_div(tau, w + j, w + i, prec);
+            if (arb_contains_zero(acb_imagref(tau))) continue;
+            if (arb_is_negative(acb_imagref(tau))) acb_neg(tau, tau);
+            acb_mul_2exp_si(omega, w + i, 1);
+            acb_elliptic_invariants(G2, G3, tau, prec);
+            acb_pow_ui(a, omega, 4, prec);           // G2 = g2 omega^4, G3 = g3 omega^6 for the right lattice
+            acb_mul(a, a, g2, prec);
+            acb_sub(a, a, G2, prec);
+            acb_pow_ui(b, omega, 6, prec);
+            acb_mul(b, b, g3, prec);
+            acb_sub(b, b, G3, prec);
+            mag_t t;
+            mag_init(t);
+            acb_get_mag(t, a);
+            double ra = mag_get_d(t);
+            acb_get_mag(t, b);
+            double rb = mag_get_d(t);
+            acb_get_mag(t, G2);
+            double s2 = mag_get_d(t);
+            acb_get_mag(t, G3);
+            double s3 = mag_get_d(t);
+            mag_clear(t);
+            double tol = std::ldexp(1.0, -(int)std::min<slong>(prec / 2, 500));
+            found = ra <= tol * (1 + s2 + s3) && rb <= tol * (1 + s2 + s3);
+        }
+    _acb_vec_clear(e, 3);
+    _acb_vec_clear(w, 3);
+    for (acb_struct* x : {a, b, G2, G3, d}) acb_clear(x);
+    acb_poly_clear(p);
+    if (!found) throw NumericalPrecisionError("evaluate: no period lattice for these invariants (g2^3 = 27 g3^2 is degenerate)");
 }
 
 // Post-order that does not enter piecewise/and/or/not nodes: their parts are evaluated lazily.
@@ -288,6 +415,13 @@ private:
         return !outside;
     }
 
+    // Functions real on real arguments (Jacobi, Weierstrass): drop an imaginary part that only encloses 0.
+    void real_for_real(acb_t r, const CallNode& c) {
+        for (const Expr& v : c.args)
+            if (!arb_is_zero(acb_imagref(at(v)))) return;
+        if (arb_contains_zero(acb_imagref(r))) arb_zero(acb_imagref(r));
+    }
+
     // A real ball (exactly) above or below v.
     static bool real_where(const acb_struct* z, long v, bool above) {
         if (!arb_is_zero(acb_imagref(z))) return false;
@@ -363,6 +497,7 @@ private:
                 return amplitude_cut(x, at(c.args[1]));
             case Builtin::EllipticPiInc:
                 return amplitude_cut(at(c.args[1]), at(c.args[2])) || amplitude_cut(at(c.args[1]), x);
+            case Builtin::JacobiAmplitude: return true;      // its branch choice is not analytic everywhere
             case Builtin::CarlsonRF: case Builtin::CarlsonRD: case Builtin::CarlsonRJ: case Builtin::CarlsonRC:
             case Builtin::CarlsonRG:                         // conservative: any argument on (-inf, 0]
                 for (const Expr& v : c.args)
@@ -623,6 +758,63 @@ private:
                         if (real_where(at(c.args[1]), 0, false) && nonnegative(x)) arb_zero(acb_imagref(r));
                         return;
                     case Builtin::CarlsonRG: acb_elliptic_rg(r, x, at(c.args[1]), at(c.args[2]), 0, prec_); return;
+                    case Builtin::JacobiSN: case Builtin::JacobiCN: case Builtin::JacobiDN: {
+                        acb_t s, cc, d;
+                        acb_init(s);
+                        acb_init(cc);
+                        acb_init(d);
+                        jacobi_sn_cn_dn(s, cc, d, x, at(c.args[1]), prec_);
+                        Builtin b = c.head->builtin;
+                        acb_set(r, b == Builtin::JacobiSN ? s : b == Builtin::JacobiCN ? cc : d);
+                        acb_clear(s);
+                        acb_clear(cc);
+                        acb_clear(d);
+                        real_for_real(r, c);
+                        return;
+                    }
+                    case Builtin::JacobiAmplitude:
+                        jacobi_am(r, x, at(c.args[1]), prec_);
+                        real_for_real(r, c);
+                        return;
+                    case Builtin::WeierstrassP: case Builtin::WeierstrassPPrime: case Builtin::WeierstrassZeta:
+                    case Builtin::WeierstrassSigma: {
+                        // on omega (Z + tau Z): p(u) = p(u/omega; tau)/omega^2, p' / omega^3, zeta / omega, sigma * omega
+                        acb_t om, tau, z;
+                        acb_init(om);
+                        acb_init(tau);
+                        acb_init(z);
+                        try {
+                            weierstrass_lattice(om, tau, at(c.args[1]), at(c.args[2]), prec_);
+                        } catch (...) {
+                            acb_clear(om);
+                            acb_clear(tau);
+                            acb_clear(z);
+                            throw;
+                        }
+                        acb_div(z, x, om, prec_);
+                        switch (c.head->builtin) {
+                            case Builtin::WeierstrassP:
+                                acb_elliptic_p(r, z, tau, prec_);
+                                acb_pow_si(om, om, -2, prec_);
+                                break;
+                            case Builtin::WeierstrassPPrime:
+                                acb_elliptic_p_prime(r, z, tau, prec_);
+                                acb_pow_si(om, om, -3, prec_);
+                                break;
+                            case Builtin::WeierstrassZeta:
+                                acb_elliptic_zeta(r, z, tau, prec_);
+                                acb_inv(om, om, prec_);
+                                break;
+                            default:
+                                acb_elliptic_sigma(r, z, tau, prec_);
+                        }
+                        acb_mul(r, r, om, prec_);
+                        acb_clear(om);
+                        acb_clear(tau);
+                        acb_clear(z);
+                        real_for_real(r, c);
+                        return;
+                    }
                     case Builtin::Zeta: acb_zeta(r, x, prec_); return;
                     case Builtin::PolyGamma: acb_polygamma(r, x, at(c.args[1]), prec_); return;
                     case Builtin::StieltjesGamma: {

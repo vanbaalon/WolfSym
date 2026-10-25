@@ -106,6 +106,12 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::CarlsonRF, "carlsonRF", "CarlsonRF", 3}, {Builtin::CarlsonRD, "carlsonRD", "CarlsonRD", 3},
     {Builtin::CarlsonRJ, "carlsonRJ", "CarlsonRJ", 4}, {Builtin::CarlsonRC, "carlsonRC", "CarlsonRC", 2},
     {Builtin::CarlsonRG, "carlsonRG", "CarlsonRG", 3},
+    {Builtin::JacobiSN, "jacobiSN", "JacobiSN", 2}, {Builtin::JacobiCN, "jacobiCN", "JacobiCN", 2},
+    {Builtin::JacobiDN, "jacobiDN", "JacobiDN", 2}, {Builtin::JacobiAmplitude, "jacobiAmplitude", "JacobiAmplitude", 2},
+    {Builtin::WeierstrassP, "weierstrassP", "WeierstrassP", 3},
+    {Builtin::WeierstrassPPrime, "weierstrassPPrime", "WeierstrassPPrime", 3},
+    {Builtin::WeierstrassZeta, "weierstrassZeta", "WeierstrassZeta", 3},
+    {Builtin::WeierstrassSigma, "weierstrassSigma", "WeierstrassSigma", 3},
 };
 const BuiltinInfo* info(Builtin b) {
     for (const auto& i : kBuiltins)

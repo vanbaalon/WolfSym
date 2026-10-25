@@ -611,6 +611,9 @@ std::string mma_input(const F::Ref& r) {
     // hpl(x, m...) <-> HPL[{m...}, x] (Maitre's HPL), mpl(y, a...) <-> G[{a...}, y].
     if ((h == "hpl" || h == "mpl") && !a.empty())
         return std::string(h == "hpl" ? "HPL" : "G") + "[{" + mma_args(a, 1) + "}, " + mma_input(a[0]) + "]";
+    if (h.rfind("weierstrass", 0) == 0 && a.size() == 3)
+        if (const char* name = mma_builtin(h))
+            return std::string(name) + "[" + mma_input(a[0]) + ", {" + mma_args(a, 1) + "}]";
     if (const char* name = mma_builtin(h)) return std::string(name) + "[" + mma_args(a) + "]";
     return h + "[" + mma_args(a) + "]";
 }
@@ -688,6 +691,8 @@ std::string full_form(const Expr& e) {
                 return std::string(c.head->special == Special::HPL ? "HPL" : "G") + "[List[" + join(word) + "], " + args[0] + "]";
             }
             const char* name = mma_builtin(c.head->name);
+            if (name && c.head->name.rfind("weierstrass", 0) == 0 && args.size() == 3)
+                return std::string(name) + "[" + args[0] + ", List[" + args[1] + ", " + args[2] + "]]";
             return std::string(name ? name : c.head->name.c_str()) + "[" + join(args) + "]";
         }
         default: return "Null";
@@ -1121,6 +1126,11 @@ private:
         if (h == "Log" && a.size() == 2)
             return F::compound("/", {F::compound("log", {a[1]}), F::compound("log", {a[0]})});
         if (h == "PolyGamma" && a.size() == 1) return F::compound("polygamma", {F::integer("0"), a[0]});
+        if (h.rfind("Weierstrass", 0) == 0 && a.size() == 2 && a[1]->is("seq") && a[1]->args.size() == 2)
+            if (Builtin wb = builtin_from_mathematica(h); wb != Builtin::None)  // WeierstrassP[u, {g2, g3}]
+                return F::compound(builtin_native_name(wb), {a[0], a[1]->args[0], a[1]->args[1]});
+        if ((h == "InverseJacobiSN" || h == "InverseJacobiCN") && a.size() == 2)  // F(asin v | m), F(acos v | m)
+            return F::compound("ellipticF", {F::compound(h == "InverseJacobiSN" ? "asin" : "acos", {a[0]}), a[1]});
         Builtin b = builtin_from_mathematica(h);
         if (b != Builtin::None) return F::compound(builtin_native_name(b), a);
         return F::compound(h, a);
