@@ -151,9 +151,11 @@ def pack_panel(row, proofs, partition, budget, *, panel_size=12):
             'ns2_benefit':1-penalized['costs'][-1]/penalized['costs'][0]-.01*len(penalized['trace']),
             'terminal_witness':terminal['id'],'ns2_witness':penalized['id']})
     identity=digest_json([VERSION,row['id'],bounds,[a.id for a in chosen],partition['id']])
-    metadata={'id':identity,'component':row['component'],'split':'train','provenance':row['provenance'],
+    metadata={'id':identity,'component':row['component'],'split':'train',
+        'provenance':{**row['provenance'],'source':'checked_route_bound_refresh','bound_source_case':row['id']},
         'inner_split':'fit','inner_partition':partition['id'],'actions':[a.to_dict() for a in chosen],
         'route_bounds_schema':VERSION,'route_bounds':bounds,'catalogue_complete':complete,
+        'route_bound_budget':asdict(budget),
         'observations':[],'point_targets':'none; one-sided bounds only','cost_targets':'masked; no fresh native timing',
         'unknown_alternatives_masked':True,'source_case':row['id']}
     return arrays,metadata
@@ -190,10 +192,12 @@ def validate_case(case, directory, arrays):
                 or proof['inner_partition']!=case['inner_partition'] or proof['first_action']!=proof['trace'][0]['action']['id']
                 or not proof['endpoint_check']['accepted'] or len(proof['trace'])!=len(proof['checks'])
                 or len(proof['costs'])!=len(proof['trace'])+1 or any(type(c) is not int or c<1 for c in proof['costs'])
-                or not 1<=len(proof['trace'])<=proof['budget']['max_depth']):
+                or not 1<=len(proof['trace'])<=min(proof['budget']['max_depth'],proof['budget']['max_actions'])
+                or proof['budget']!=case['route_bound_budget'] or ident in proofs):
             raise ValueError('route proof admission differs')
-        for step,check in zip(proof['trace'],proof['checks']):
+        for index,(step,check) in enumerate(zip(proof['trace'],proof['checks'])):
             if (step['action']!=check['action'] or step['after']!=check['after']
+                    or index>0 and step['action']['source']!=proof['trace'][index-1]['after']
                     or not check['check']['accepted'] or check['guarded_points']<8 or not check['runtime_domain_implied']
                     or check['modular']['status'] not in ('passed','not_sampled')):raise ValueError('route edge evidence differs')
         proofs[ident]=proof

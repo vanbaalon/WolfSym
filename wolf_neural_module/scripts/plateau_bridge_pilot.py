@@ -28,6 +28,132 @@ from wolfsymb_neural.search.native import from_raw_action, native_limits
 MODULE=Path(__file__).resolve().parents[1]
 
 
+def refresh_route_bounds(directory,job_seconds=900):
+    """Compile first-action bounds from existing checked fit observations."""
+    from collections import defaultdict,Counter
+    from wolfsymb_neural.learning import route_bounds as R,controller_data as D,inner_partition as P
+    from wolfsymb_neural.learning.checkpoint import write_tensors
+    from wolfsymb_neural.learning.arithmetic import contract
+    config=load_json(MODULE/'configs/round19_route_bounds.json')
+    for item in config['inputs'].values():
+        if sha(MODULE/item['path'])!=item['sha256']:raise ValueError('route refresh input changed')
+    if kernel.ws._core.neural.version()!=config['native_version']:raise ValueError('route refresh runtime differs')
+    partition=load_json(MODULE/config['inputs']['partition']['path']);P.validate(partition)
+    rows=load_json(MODULE/config['inputs']['teachers']['path']);source_report=load_json(MODULE/config['inputs']['source_report']['path'])
+    source_directory=(MODULE/config['inputs']['source_report']['path']).parent
+    if any(P.role(r,partition)!='fit' for r in rows):raise ValueError('refresh source registry is not fit-only')
+    by_id={r['id']:r for r in rows};pools=defaultdict(dict);raw_count=0;old_costs={}
+
+    def add(row,trace,before,after,kind,evidence):
+        nonlocal raw_count
+        if not trace:return
+        raw_count+=1
+        source=kernel.digest(kernel.decode(row['expression_cbor']))
+        normalized=[{'action':s['action'],'after':s['after']} for s in trace]
+        ident=digest_json([R.VERSION,row['id'],[(R.descriptor(s['action']),s['after']) for s in normalized]])
+        value={'id':ident,'source':source,'before':before,'after':after,'origin_kind':kind,'trace':normalized,'evidence':evidence}
+        old=pools[row['id']].get(ident)
+        rank=lambda v:(v['origin_kind']!='live_search',v['evidence']['path'])
+        if old is None or rank(value)<rank(old):pools[row['id']][ident]=value
+
+    for record in source_report['records']:
+        path=source_directory/record['path']
+        if sha(path)!=record['sha256']:raise ValueError('barrier witness source changed')
+        value=read_checked(path)['record']
+        if value['status']!='checked':continue
+        row=by_id[value['teacher_row']['id']]
+        old_costs[row['id']]=value['costs']
+        add(row,row['teacher_continuation'],value['costs'][0],value['costs'][-1],'stored_witness',
+            {'path':str(path.relative_to(MODULE)),'sha256':sha(path),'kind':'checked_graph_barrier'})
+    for name in ('baseline','oracle'):
+        path=MODULE/config['inputs'][name]['path'];report=load_json(path)
+        for observation in report['observations']:
+            artifact=path.parent/observation['path']
+            if sha(artifact)!=observation['sha256']:raise ValueError('live route observation changed')
+            document=read_checked(artifact)['envelope']['result'];row=by_id[observation['id']]
+            if (document['source_cbor']!=row['expression_cbor'] or not document['check']['accepted']
+                    or document['strategy'] not in ('b2','neural')):raise ValueError('live route source/check differs')
+            add(row,document['trace'],document['complexity_before'],document['complexity_after'],'live_search',
+                {'path':str(artifact.relative_to(MODULE)),'sha256':sha(artifact),
+                 'kind':observation.get('arm','b2'),'observed_budget':document['budget']})
+    identity={'schema':R.VERSION+'/refresh','config':config,'config_sha256':sha(MODULE/'configs/round19_route_bounds.json'),
+        'kernel':kernel.provenance(),'source_sha256':{str(p.relative_to(MODULE)):sha(p) for p in (MODULE/'src').rglob('*.py')},
+        'script_sha256':sha(__file__),'features':contract('v3')[0],'raw_nonidentity_routes':raw_count}
+    _pin(directory/'identity.json',identity)
+    for path in (Path(__file__),Path(R.__file__)):
+        snapshot=directory/'sources'/(sha(path)+'.py')
+        if not snapshot.exists():snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(path.read_bytes())
+        elif sha(snapshot)!=sha(path):raise ValueError('route refresh source snapshot changed')
+    started=time.monotonic();cases=[];records=[];budget=Budget(**config['budget']);kernel.ws.set_threads(1)
+    for row in rows:
+        if P.role(row,partition)!='fit':raise ValueError('route refresh accepts frozen fit rows only')
+        selected=R.select_routes(list(pools[row['id']].values()),penalty=.01)
+        checkpoint=directory/'admissions'/(row['id']+'.json.gz')
+        if checkpoint.exists():result=read_checked(checkpoint)['result']
+        else:
+            if job_seconds-(time.monotonic()-started)<32:
+                save(directory/'progress.json',{'status':'checkpointed','sources':len(records)});return
+            proofs=[];statuses=[];cache={}
+            try:
+                with kernel.ws.time_limit(30):
+                    for item in selected:
+                        admitted=R.admit(row,item['route'],partition,budget,cache)
+                        statuses.append({k:v for k,v in admitted.items() if k!='proof'})
+                        if admitted['status']=='checked':proofs.append(admitted['proof'])
+                    if proofs:
+                        arrays,case=R.pack_panel(row,proofs,partition,budget,panel_size=config['panel_size'])
+                        references=[]
+                        for proof in proofs:
+                            path=directory/'routes'/(proof['id']+'.json.gz')
+                            if path.exists():
+                                if read_checked(path)['proof']!=proof:raise ValueError('route proof collision')
+                            else:write_checked(path,{'proof':proof})
+                            references.append({'id':proof['id'],'sha256':sha(path)})
+                        case['route_proofs']=references
+                        R.validate_case(case,directory,arrays)
+                        tensor=directory/'cases'/(case['id']+'.safetensors');write_tensors(tensor,arrays)
+                        case['tensors']={'sha256':sha(tensor),'shapes':{k:list(v.shape) for k,v in arrays.items()}}
+                    else:case=None
+                result={'source_case':row['id'],'component':row['component'],'status':'checked' if case else 'no_feasible_routes',
+                        'selected_routes':len(selected),'route_statuses':statuses,'case':case,
+                        'pool_routes':len(pools[row['id']])}
+            except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded,*kernel.operation_error_types()) as error:
+                result={'source_case':row['id'],'component':row['component'],'status':'censored','reason':str(error),'case':None}
+            except VerificationError as error:
+                if any(s in str(error) for s in ('inconclusive','not enough defined','insufficient defined')):
+                    result={'source_case':row['id'],'component':row['component'],'status':'inconclusive','reason':str(error),'case':None}
+                else:
+                    save(directory/'QUARANTINED.json',{'source_case':row['id'],'component':row['component'],'reason':str(error)});raise
+            write_checked(checkpoint,{'result':result})
+        if result['case'] is not None:cases.append(result['case'])
+        records.append({k:v for k,v in result.items() if k!='case'})
+        print({'sources':len(records),'status':result['status'],'panels':len(cases)},flush=True)
+    manifest={'schema':D.VERSION,'identity':identity,'cases':cases,'usage':'fit-only bound view; requires resolved anchors and gated validation for training',
+              'promotion_ready':False,'frozen_test_opened':False,'new_search_runs':0,'model_updates':False}
+    manifest['id']=digest_json(manifest);_pin(directory/'dataset.json',manifest)
+    data,_=D.load(directory);batch=data['train'];known=int(batch['witness_floor_mask'].sum())
+    upgrades=[]
+    for case in cases:
+        row=by_id[case['source_case']];old=Action.from_dict(row['teacher_continuation'][0]['action'])
+        bound=next((b for b in case['route_bounds'] if b is not None and b['action_id']==old.id),None)
+        if bound is not None:
+            costs=old_costs[row['id']];before=costs[0];old_benefit=1-costs[-1]/before
+            upgrades.append({'source_case':row['id'],'old_benefit':old_benefit,'refreshed_benefit':bound['benefit'],
+                             'improved':bound['benefit']>old_benefit+1e-7})
+    report={'schema':identity['schema'],'status':'complete','identity':identity,'dataset_id':manifest['id'],
+        'dataset_sha256':sha(directory/'dataset.json'),'raw_nonidentity_routes':raw_count,
+        'unique_route_candidates':sum(len(v) for v in pools.values()),'panels':len(cases),'records':records,
+        'admitted_routes':sum(len(c['route_proofs']) for c in cases),'action_conditioned_bounds':known,
+        'point_targets':int(batch['mask'].sum()),'operation_cost_targets':int(batch['cost_mask'].sum()),
+        'unknown_or_padding_slots':int(batch['witness_floor_mask'].size-known),
+        'old_first_action_upgrades':upgrades,'old_first_actions_strengthened':sum(r['improved'] for r in upgrades),
+        'model_updates':False,'new_search_runs':0,'inner_transfer_access':False,'production_promoted':False,
+        'limits':['only feasible lower bounds, not optimum or negative action labels','no wall-time completion guarantee',
+                  'familiar fit states; original curriculum and independent transfer gates remain open']}
+    save(directory/'report.json',report)
+    print({k:v for k,v in report.items() if k not in ('identity','records','old_first_action_upgrades','limits')},flush=True)
+
+
 def barrier_oracle(directory,job_seconds=900):
     """Matched live ordering controls on all admitted fit barrier decisions."""
     from contextlib import ExitStack
@@ -730,6 +856,7 @@ def main():
     modes.add_argument('--barrier-sources',action='store_true')
     modes.add_argument('--barrier-baseline',action='store_true')
     modes.add_argument('--barrier-oracle',action='store_true')
+    modes.add_argument('--refresh-route-bounds',action='store_true')
     args=parser.parse_args()
     if not 0<args.seconds<=3600:raise ValueError('one-hour job bound')
     if args.reuse_from is not None and not args.longer:raise ValueError('--reuse-from requires --longer')
@@ -743,6 +870,7 @@ def main():
     if args.longer:return collect_longer(args.output,args.seconds,args.reuse_from)
     if args.barrier_sources or args.barrier_baseline:return barrier_sources(args.output,args.seconds,args.barrier_baseline)
     if args.barrier_oracle:return barrier_oracle(args.output,args.seconds)
+    if args.refresh_route_bounds:return refresh_route_bounds(args.output,args.seconds)
     config=load_json(MODULE/'configs/performance_round18.json')
     if kernel.ws._core.neural.version()!=config['native_version']:raise ValueError('bridge native runtime differs')
     prepared=load_json(MODULE/config['prepared']/'prepared.json')

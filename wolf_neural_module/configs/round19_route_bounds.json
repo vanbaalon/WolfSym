@@ -1,0 +1,58 @@
+{
+  "schema": "checked-route-bounds/1/config",
+  "status": "frozen_before_bound_refresh",
+  "native_version": "0.3.10",
+  "inputs": {
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "teachers": {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/teacher-rows.json",
+      "sha256": "2b555694e0c84dc8ae2a7ca8fec679921b27eb18712dc8952d9a96b9bfdf251f"
+    },
+    "source_report": {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/report.json",
+      "sha256": "4632300bac288d2a603a3529b6ec4a30b23a5d48ccc396be974e1e1eff685fd0"
+    },
+    "baseline": {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/baseline-v1/report.json",
+      "sha256": "7b9dd198d6441d694933cd239484cdb9679ce2725f4d2da09e93aad06a4f3af2"
+    },
+    "oracle": {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/oracle-v1/report.json",
+      "sha256": "71d1b4a90cc547a4405114c13d8aa64c15b6f0161b37398ed9cf3ea03c7e1f7d"
+    },
+    "source_receipt": {
+      "path": "reports/round19_barrier_sources.json",
+      "sha256": "7c18f2fd3ad577047246622b0217a4afdfccdc3b72d30e344d8a74d73ab103d9"
+    }
+  },
+  "budget": {
+    "seconds": 30,
+    "catalogue": "v3",
+    "max_states": 128,
+    "max_actions": 512,
+    "max_depth": 8,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "panel_size": 12,
+  "work_penalty": 0.01,
+  "selection": "deduplicate source/typed moves/endpoints; select best terminal and best work-penalized route separately per first action; prefer live evidence then artifact path on identical traces",
+  "masks": "one-sided value bounds only; unknown, point-policy, timing, stop and semantic targets remain masked",
+  "resources": {
+    "workers": 1,
+    "flint_threads": 1,
+    "job_seconds_max": 900,
+    "checkpoint_seconds_max": 30
+  },
+  "source_scope": "all 15 familiar fit barrier states and their 150 prior live observations; unchanged ancestry",
+  "model_updates": false,
+  "new_search_runs": false,
+  "inner_transfer_access": false,
+  "frozen_test_access": false,
+  "production_promoted": false,
+  "training_gate": "standalone bound-only view requires resolved anchors and independent validation; existing curriculum and transfer gates remain open"
+}
