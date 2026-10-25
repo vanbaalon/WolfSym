@@ -4,6 +4,27 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+**A focused coverage repair improves the inspected learning diagnostic.**
+[Receipt](round20_typed_coverage.json): three fitting-only contrast panels on two
+existing states add nine resolved returns, including three `den(expand)`
+observations. The matched hidden-label versus visible-label scratch comparison
+reduces mean held NS2 ranking regret **0.02361 → 0.00333**, improving all three
+seeds; the frozen constant baseline is **0.00500**. Each visible-label model
+repairs the held HMM choice. Other informative held choices are unchanged.
+
+This follow-up uses the already-inspected four resolved holdout panels, so its
+result is exploratory. It does not establish independent generalization or
+solver performance. Both arms use the same inputs, fixed root assignment,
+twenty epochs and 160 updates per seed. All six checkpoints remain diagnostic
+and cannot guide search. The original negative diagnostic remains intact below.
+
+Fresh audits pass **1,598 edge replays / 68 sampled modular checks**, all
+**5,688 NumPy/MLX/native predictions**, paired samplers and frozen heads. Tests:
+**733 ON / 588 OFF**, 145 optional skips. Next freeze systematic fitting-only
+typed-operation/operand-role contrast acquisition, then evaluate on fresh root
+instances before ancestry transfer and equal-wall-time B2/hybrid comparisons.
+No runtime model change or production promotion. [Details](../docs/PERFORMANCE_ROUND_19.md).
+
 **Six clean scratch-learning diagnostics are trained and checked.**
 [Receipt](round20_clean_fit.json): three seeds × feasible-floor weights zero/one,
 140 updates each, with fifteen fitting roots and five held roots. The floor

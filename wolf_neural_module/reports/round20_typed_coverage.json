@@ -1,0 +1,324 @@
+{
+  "schema": "round20-typed-coverage-receipt/1",
+  "date": "2026-10-25",
+  "implementation_commits": [
+    "f732c79",
+    "e2475d4"
+  ],
+  "config": {
+    "path": "configs/round20_typed_coverage.json",
+    "sha256": "04ae51eff886e8a6a51b6ff86e3f611852f5e7ade85f0f2df09ebc343ac77788"
+  },
+  "artifacts": {
+    "identity.json": {
+      "path": "local/round20-typed-coverage-v3/identity.json",
+      "sha256": "955370b6fb1ba3a0c2b937654e72b88637699a35217fb2d006d870ca545f961f"
+    },
+    "plan.json": {
+      "path": "local/round20-typed-coverage-v3/plan.json",
+      "sha256": "d733f77d523fcd48f59aea77ffac1f7e7e32296ce36e250b65989d650d4af9a9"
+    },
+    "report.json": {
+      "path": "local/round20-typed-coverage-v3/report.json",
+      "sha256": "1b5e3b984ff29da267a99b22d52d3b2c0ecc8cfff8890e030b1f7f90818f7477"
+    },
+    "summary.json": {
+      "path": "local/round20-typed-coverage-v3/summary.json",
+      "sha256": "7ccf417fbc94002576fb0c5ebb9a2259a5b968b227a261bd6989a91b0c1116d2"
+    },
+    "diagnosis.json": {
+      "path": "local/round20-typed-coverage-v3/diagnosis.json",
+      "sha256": "2d1831580b77e0dbb0b5d3f4679d6f793d0a7ae1e76c0917e85b8c9600524561"
+    },
+    "parity.json": {
+      "path": "local/round20-typed-coverage-v3/parity.json",
+      "sha256": "568774562b7c50dbfec0b3be37a1d9555affa35a5573c13f6350d2cc72d5c604"
+    },
+    "sampler.json": {
+      "path": "local/round20-typed-coverage-v3/sampler.json",
+      "sha256": "e32c6d2730b6064dcd6a8661da64b8059217693522e485fd12ea12806cf8bb00"
+    },
+    "audit.json": {
+      "path": "local/round20-typed-coverage-v3/audit.json",
+      "sha256": "44acd464a1653404b70e167a72c87b00015a793685abe5091e4550be89cc6dc1"
+    },
+    "qualify.py": {
+      "path": "local/round20-typed-coverage-v3/qualify.py",
+      "sha256": "bd95fb35c219d3f4b0477f8fcb0cef0106f2d4646ed3319e45f29624f37606d0"
+    },
+    "source-snapshots.json": {
+      "path": "local/round20-typed-coverage-v3/source-snapshots.json",
+      "sha256": "a280af9555211565bca76cd181673c19e40779a2203c944f6bf487e48b27d013"
+    },
+    "reuse.log": {
+      "path": "local/round20-typed-coverage-v3/reuse.log",
+      "sha256": "5aa5d11e991c08d48dadd0b9da7996313b89f04b1aac716a34f9384c0c125f5b"
+    },
+    "qualification-on.log": {
+      "path": "local/round20-typed-coverage-v3/qualification-on.log",
+      "sha256": "caadb4f7ee16a12838f79803a18d64f22a38ed1debbb4090b68726040e6091d2"
+    },
+    "qualification-off.log": {
+      "path": "local/round20-typed-coverage-v3/qualification-off.log",
+      "sha256": "acf487771d7b42748cca2d0027d7097c052a8b06f9de6f72db0c015466d54842"
+    },
+    "qualification.log": {
+      "path": "local/round20-typed-coverage-v3/qualification.log",
+      "sha256": "8aba3d46937e5d7b551d156287c6df9ab7e1def44b31fb18f593f2ff67007113"
+    },
+    "control/anchors/dataset.json": {
+      "path": "local/round20-typed-coverage-v3/control/anchors/dataset.json",
+      "sha256": "9b5d48d15fcd80c3bf2c6b88d0ee576cefba2dfd28434856553114762f852ce6"
+    },
+    "control/fit-config.json": {
+      "path": "local/round20-typed-coverage-v3/control/fit-config.json",
+      "sha256": "69842670884fca096205ab70887d685ee874b225ea2a34a411c4025894f4e2ce"
+    },
+    "control/fit/identity.json": {
+      "path": "local/round20-typed-coverage-v3/control/fit/identity.json",
+      "sha256": "cacbf2695d939a81435b17d10519a5b9c36ef21b24b441ab18c492d97ac8ead0"
+    },
+    "control/fit/root-partition.json": {
+      "path": "local/round20-typed-coverage-v3/control/fit/root-partition.json",
+      "sha256": "ecbe129a50c3174d0a96f16df3ced8f2ea2b0af4386e9c4b31bd0b33044761df"
+    },
+    "control/fit/view/dataset.json": {
+      "path": "local/round20-typed-coverage-v3/control/fit/view/dataset.json",
+      "sha256": "786d71e098691cbfa60643b6cfbcbc2a23ff75d2d51ea87c6d7e17c1c6637fb9"
+    },
+    "control/fit/report.json": {
+      "path": "local/round20-typed-coverage-v3/control/fit/report.json",
+      "sha256": "20d485e77612b96d217002e02de652c707029ed638f91c99b46990416c713cdc"
+    },
+    "labels/anchors/dataset.json": {
+      "path": "local/round20-typed-coverage-v3/labels/anchors/dataset.json",
+      "sha256": "03b7f0655b04699c435a3397ff2d41ed9fcf86d6fbe9eecc49f3af1e859cbff8"
+    },
+    "labels/fit-config.json": {
+      "path": "local/round20-typed-coverage-v3/labels/fit-config.json",
+      "sha256": "80d5db1e3ef3d6a53600381eea3255c6a3afd98996186ecfb9c3c3a5a889fe43"
+    },
+    "labels/fit/identity.json": {
+      "path": "local/round20-typed-coverage-v3/labels/fit/identity.json",
+      "sha256": "8aa2a563e2724aebe7ddfc0e905513f4f91de7be258285ac53ba82d56e8d27ef"
+    },
+    "labels/fit/root-partition.json": {
+      "path": "local/round20-typed-coverage-v3/labels/fit/root-partition.json",
+      "sha256": "268810f41e2298c0688eba842e21ac6ebcefe7ba894b3bff3d3db41b753dd6a9"
+    },
+    "labels/fit/view/dataset.json": {
+      "path": "local/round20-typed-coverage-v3/labels/fit/view/dataset.json",
+      "sha256": "daaed3f5ff305743d57ac60eb2eef293716cace3625fadd21750874d05fd9d9a"
+    },
+    "labels/fit/report.json": {
+      "path": "local/round20-typed-coverage-v3/labels/fit/report.json",
+      "sha256": "2697f0b8fc83fdd7de7dddb0a130aff29acd609bf28b19adfb08321705d505ae"
+    },
+    "frozen_teacher_dataset": {
+      "path": "local/round20-typed-coverage-v2/teachers/dataset.json",
+      "sha256": "a946056be6ba76237896b9dfbccce33a28ba9181b03cf8ac09af96fe500d6419"
+    }
+  },
+  "fits": [
+    {
+      "arm": "control",
+      "seed": 0,
+      "steps": 160,
+      "checkpoint": {
+        "path": "local/round20-typed-coverage-v3/control/fit/fits/seed-0/floor-1/checkpoint.json",
+        "sha256": "1649b604309140cac545234443358be50b274ecffc5465c3821e03719a2af04f"
+      },
+      "weights": {
+        "path": "local/round20-typed-coverage-v3/control/fit/fits/seed-0/floor-1/ae1739e06a1952f16d3ab77b57f9d2eff1919800f6586110ce7b151a4f5ed9be.safetensors",
+        "sha256": "ae1739e06a1952f16d3ab77b57f9d2eff1919800f6586110ce7b151a4f5ed9be"
+      },
+      "held_regret": 0.025277776643633842,
+      "frozen_heads_unchanged": true,
+      "search_use_rejected": true
+    },
+    {
+      "arm": "control",
+      "seed": 1,
+      "steps": 160,
+      "checkpoint": {
+        "path": "local/round20-typed-coverage-v3/control/fit/fits/seed-1/floor-1/checkpoint.json",
+        "sha256": "b9d8b07ee15671cfc990fdb77007d7aef25843089205a3d1b2873641f6182a4c"
+      },
+      "weights": {
+        "path": "local/round20-typed-coverage-v3/control/fit/fits/seed-1/floor-1/59b02cd1a48683118d1c44d13c41c8baca023a227796935bc5e47e5496663655.safetensors",
+        "sha256": "59b02cd1a48683118d1c44d13c41c8baca023a227796935bc5e47e5496663655"
+      },
+      "held_regret": 0.022777775302529335,
+      "frozen_heads_unchanged": true,
+      "search_use_rejected": true
+    },
+    {
+      "arm": "control",
+      "seed": 2,
+      "steps": 160,
+      "checkpoint": {
+        "path": "local/round20-typed-coverage-v3/control/fit/fits/seed-2/floor-1/checkpoint.json",
+        "sha256": "e9129292e4e88c199573999eff48fb0fbb9cf67e8019a20146c9c1f6f054f5e9"
+      },
+      "weights": {
+        "path": "local/round20-typed-coverage-v3/control/fit/fits/seed-2/floor-1/129d7f925039257790a8b55fccd92808275dcacadfe313156fb678628092053e.safetensors",
+        "sha256": "129d7f925039257790a8b55fccd92808275dcacadfe313156fb678628092053e"
+      },
+      "held_regret": 0.022777775302529335,
+      "frozen_heads_unchanged": true,
+      "search_use_rejected": true
+    },
+    {
+      "arm": "labels",
+      "seed": 0,
+      "steps": 160,
+      "checkpoint": {
+        "path": "local/round20-typed-coverage-v3/labels/fit/fits/seed-0/floor-1/checkpoint.json",
+        "sha256": "defbb2c6dda6cb7de4fd0c5e45936f8fa0f97344a0ebb9e193321c5c501b713a"
+      },
+      "weights": {
+        "path": "local/round20-typed-coverage-v3/labels/fit/fits/seed-0/floor-1/9386ad67918542318424a0f20bdcc52f072580fd2f563dbc0d6dfbe5c6cfa47c.safetensors",
+        "sha256": "9386ad67918542318424a0f20bdcc52f072580fd2f563dbc0d6dfbe5c6cfa47c"
+      },
+      "held_regret": 0.004999998956918716,
+      "frozen_heads_unchanged": true,
+      "search_use_rejected": true
+    },
+    {
+      "arm": "labels",
+      "seed": 1,
+      "steps": 160,
+      "checkpoint": {
+        "path": "local/round20-typed-coverage-v3/labels/fit/fits/seed-1/floor-1/checkpoint.json",
+        "sha256": "12a43615e3454cd60e5e751655854abd8561adfad66f54b8724abc61c2244a98"
+      },
+      "weights": {
+        "path": "local/round20-typed-coverage-v3/labels/fit/fits/seed-1/floor-1/f05ca6f31345072e50c7d33768f3a86836eba4565b536f744c30e5ad5a0d36f8.safetensors",
+        "sha256": "f05ca6f31345072e50c7d33768f3a86836eba4565b536f744c30e5ad5a0d36f8"
+      },
+      "held_regret": 0.002499997615814209,
+      "frozen_heads_unchanged": true,
+      "search_use_rejected": true
+    },
+    {
+      "arm": "labels",
+      "seed": 2,
+      "steps": 160,
+      "checkpoint": {
+        "path": "local/round20-typed-coverage-v3/labels/fit/fits/seed-2/floor-1/checkpoint.json",
+        "sha256": "d95d63dbe12cdea92e44424aa6e99e1c9b89c11bfc74f2414ee71ddb99214cc5"
+      },
+      "weights": {
+        "path": "local/round20-typed-coverage-v3/labels/fit/fits/seed-2/floor-1/5f718482f7459a002aafcb2933d8b64086be6801c791200714ec652aeb688691.safetensors",
+        "sha256": "5f718482f7459a002aafcb2933d8b64086be6801c791200714ec652aeb688691"
+      },
+      "held_regret": 0.002499997615814209,
+      "frozen_heads_unchanged": true,
+      "search_use_rejected": true
+    }
+  ],
+  "scope": {
+    "fitting_roots": 15,
+    "held_roots": 5,
+    "fitting_panels": 57,
+    "held_panels": 22,
+    "held_resolved_panels": 4,
+    "fitting_resolved_actions_control": 21,
+    "fitting_resolved_actions_labels": 30,
+    "held_resolved_actions": 12,
+    "new_panels": 3,
+    "new_distinct_fitting_states": 2,
+    "new_resolved_den_expand": 3,
+    "same_hmm_state_used_for_both_operand_roles": true,
+    "new_contrast_includes_polynomial_identity_and_changing_rational_target": true,
+    "root_roles_unchanged": true,
+    "held_arrays_identical": true,
+    "fitting_features_identical": true,
+    "teacher": "unguided deterministic B2; no learned nominations",
+    "new_labels_selected_from_fitting_states_only": true,
+    "holdout_previously_inspected": true,
+    "inner_transfer_expression_access": false,
+    "frozen_test_expression_access": false,
+    "checkpoint_selection": "final epoch; no held selection or early stopping"
+  },
+  "summary": {
+    "control": {
+      "mean_best_known_regret": 0.023611109082897503,
+      "prediction_mse": 0.10476556360173404,
+      "mean_floor_shortfall": 0.12287339568138123
+    },
+    "labels": {
+      "mean_best_known_regret": 0.0033333313961823783,
+      "prediction_mse": 0.08422486253152371,
+      "mean_floor_shortfall": 0.12345750381549199
+    },
+    "paired_regret_reduction": {
+      "0": 0.020277777686715126,
+      "1": 0.020277777686715126,
+      "2": 0.020277777686715126
+    }
+  },
+  "constant_baseline_holdout_regret": 0.004999998956918716,
+  "paired_regret_relative_reduction": 0.8588235993286377,
+  "optimizer_updates_total": 960,
+  "epochs_per_fit": 20,
+  "parameters_per_model": 9150,
+  "diagnosis": {
+    "held_hmm_choices_control": "den(expand) in all three seeds",
+    "held_hmm_choices_labels": "collect(coeff=factor) in all three seeds",
+    "other_informative_held_choices_unchanged": true,
+    "floor_shortfall_improved": false,
+    "limitations": [
+      "Only four resolved held panels; improvement is one changed HMM decision.",
+      "The follow-up was designed after inspecting this holdout; its lower regret than constant scores is exploratory.",
+      "All three new contrast panels were added together; no individual-label causal attribution.",
+      "Best-known bounded action returns are neither global optima nor solver wall-time comparisons."
+    ]
+  },
+  "qualification": {
+    "python_on": {
+      "passed": 733,
+      "log": {
+        "path": "local/round20-typed-coverage-v3/qualification-on.log",
+        "sha256": "caadb4f7ee16a12838f79803a18d64f22a38ed1debbb4090b68726040e6091d2"
+      }
+    },
+    "python_off": {
+      "passed": 588,
+      "skipped": 145,
+      "log": {
+        "path": "local/round20-typed-coverage-v3/qualification-off.log",
+        "sha256": "acf487771d7b42748cca2d0027d7097c052a8b06f9de6f72db0c015466d54842"
+      }
+    },
+    "new_graph_families": 2,
+    "new_graph_nodes": 145,
+    "edges_replayed": 1598,
+    "unchecked_edges": 0,
+    "quarantined": 0,
+    "modular": {
+      "not_sampled": 1530,
+      "passed": 68
+    },
+    "independent_endpoint_checks_required_and_reaudited": true,
+    "prediction_rows": 5688,
+    "atol": 1e-05,
+    "rtol": 0.0001,
+    "paired_sampler_orders_and_final_rng_match": true,
+    "frozen_heads_unchanged": true,
+    "all_diagnostic_models_rejected_by_search_loader": true,
+    "completed_run_reused_without_additional_updates": true,
+    "native_sources_changed": false,
+    "path_fix": "Relative output normalization fixed before model updates; revision three reuses frozen revision-two teachers via symlink, with no rerun of timing observations."
+  },
+  "decision": {
+    "targeted_coverage_hypothesis_supported_on_inspected_holdout": true,
+    "independent_learning_advantage_established": false,
+    "solver_advantage_established": false,
+    "original_curriculum_gate_passed": false,
+    "production_promoted": false,
+    "selected_runtime_checkpoint_changed": false,
+    "original_negative_receipt_unchanged": true,
+    "next": "Freeze systematic fitting-only typed-operation and operand-role contrast acquisition; check a final recipe on fresh reserved root instances before transfer groups or equal-wall-time hybrid solver evaluation."
+  }
+}

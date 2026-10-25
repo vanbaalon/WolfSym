@@ -625,3 +625,26 @@ negative result, before architecture enlargement. All 5,472 prediction parity
 rows, exact resume and frozen-head checks pass; tests pass 729 ON / 585 OFF,
 with 144 optional skips. The selected runtime policy and original failed gates
 remain unchanged.
+
+### Focused typed-operation coverage follow-up — 25 October 2026
+
+The [matched coverage receipt](../reports/round20_typed_coverage.json) adds three
+fitting-only contrasts on two existing states: polynomial and rational operand
+roles for HMM denominator expansion, plus another-family counterpart. Nine new
+sibling returns resolve. Six scratch fits compare identical new inputs with the
+new return labels hidden or visible, preserving the original root assignments
+and twenty-epoch schedule. Mean held NS2 ranking regret improves
+**0.02361 to 0.00333**, in all three seeds; the constant baseline is 0.00500.
+All visible-label models repair the HMM choice. Other informative decisions are
+unchanged, and positive-floor shortfall is slightly worse.
+
+This supports typed-operation/operand coverage as a targeted intervention,
+without establishing an independent learning or solver advantage: the same four
+resolved holdout panels had already been inspected. Do not tune further on those
+panels. Freeze systematic fitting-only contrast acquisition next, covering both
+successful and inferior continuations, then check a final recipe on fresh root
+instances before opening ancestry-transfer groups. Search integration requires
+its own equal-wall-time native B2/hybrid comparison. All 1,598 new edges, 68
+sampled modular checks and 5,688 prediction rows pass; tests pass 733 ON / 588
+OFF, with 145 skips. Diagnostic checkpoints remain ineligible for search, the
+selected runtime model is unchanged and original failed gates remain failed.

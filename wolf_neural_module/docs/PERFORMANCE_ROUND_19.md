@@ -943,3 +943,60 @@ resolved decision panels. Retain the original negative diagnostic and compare
 the two new matched arms, rather than attributing differences from the old fits
 to labels alone. Diagnostic checkpoints cannot guide search; neither this study
 nor a favorable outcome clears the original curriculum or production gates.
+
+## Typed-operation coverage result: a specific failure repaired
+
+[Receipt](../reports/round20_typed_coverage.json) records the frozen three-panel
+intervention and six scratch fits at `local/round20-typed-coverage-v3`.
+The panels cover two existing fitting states, not three independent families.
+All nine new sibling returns resolve, including three denominator-expansion
+observations; fitting resolved actions increase from 21 to 30. Two HMM panels
+share the same collection and factoring alternatives. Expansion on the
+polynomial target is an identity; expansion on the rational target changes it.
+Collection remains the better checked continuation in both fitting contrasts.
+
+| Matched follow-up | Mean held best-known NS2 regret | Mean prediction MSE |
+|---|---:|---:|
+| Same added inputs, new return labels hidden | 0.02361 | 0.10477 |
+| Same added inputs, new return labels visible | 0.00333 | 0.08422 |
+| Original frozen constant-score baseline | 0.00500 | 0.32921 |
+
+Both arms run twenty epochs and 160 updates per seed, 960 updates total. Sampler
+orders, input features and held arrays match; the original fifteen/five root
+assignment remains unchanged. Every seed improves by 0.02028 mean regret, an
+85.9% reduction in the paired average. All three visible-label models select
+the better held HMM collection continuation, while all three controls select
+denominator expansion. The other informative held decisions are unchanged:
+seed zero retains the small partition-function error and all seeds retain the
+0.01 wronskian error. Positive-floor shortfall is slightly worse, 0.12287 to
+0.12346; this intervention does not improve every diagnostic.
+
+This supports missing typed-operation/operand coverage as a cause of the HMM
+error on this inspected holdout. The three new labels, their repeated sibling
+alternatives and the extra family control were added together; this experiment
+cannot identify which individual example caused the repair. Four held panels,
+with only one substantive changed choice, do not establish independent
+generalization, confidence bounds or a native B2 solver advantage. Keep the
+original negative result and all diagnostic-only model restrictions.
+
+Fresh graph audits replay all 1,598 edges across two mathematical families,
+with zero unchecked edges or quarantines; all 68 deterministically selected
+modular checks pass. Independent endpoint checks remain required. All 5,688
+NumPy/MLX/native prediction rows pass float32 tolerances. Frozen heads and paired
+RNG states match, all six checkpoints reject normal search loading, and a repeat
+invocation reuses completed results. Full tests pass **733 ON / 588 OFF**, with
+145 optional skips. A relative-output-path defect was fixed before any model
+update; revision three reuses the frozen revision-two teacher artifacts without
+recollecting timing-dependent outcomes. Native code and the runtime policy are
+unchanged.
+
+Next, freeze a systematic fitting-only query policy for typed operations and
+operand roles across families, including both improving and inferior
+continuations. Spend teacher work on unresolved contrasts with enough remaining
+depth; retain censoring and verified feasible bounds. Select any training recipe
+using fitting data, then evaluate once on newly reserved root instances before
+opening the four ancestry-transfer groups. Only after that learning check should
+a search-eligible candidate enter an equal-wall-time native B2 versus hybrid
+comparison, with plateau rescue, inference overhead and checked final endpoints
+included in the allowance. Do not tune again against these four inspected
+panels or infer a solver speedup from action-ranking regret.
