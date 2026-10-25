@@ -152,6 +152,19 @@ std::shared_ptr<Snapshot> Session::snapshot(const Expression& e, const Limits& l
     return result;
 }
 
+std::pair<std::vector<NativeAction>,bool> Session::enumerate_context(const Expression& expression,const Limits& b,const std::string& stage,const std::vector<Expression>& recent,bool root_only) {
+    std::lock_guard lock(mutex_);
+    if(!recent.empty()) {
+        auto state=snapshot(expression,b);
+        if(recent.size()>state->nodes.size())throw std::invalid_argument("recent target bound");
+        ExpressionSet members(state->nodes.begin(),state->nodes.end()),seen;
+        for(const auto& node:recent)
+            if(!members.count(node) || !seen.insert(node).second)
+                throw std::invalid_argument("recent targets must be distinct nodes of the source context");
+    }
+    return enumerate(expression,b,root_only,recent,stage);
+}
+
 std::pair<std::vector<NativeAction>,bool> Session::enumerate(const Expression& expression,const Limits& b,bool root_only,const std::vector<Expression>& recent,const std::string& stage) {
     std::lock_guard lock(mutex_);
     if(stage!="all" && stage!="primitives" && stage!="remainder" && stage!="cheap" && stage!="deferred")throw std::invalid_argument("unknown proposal stage");
@@ -437,7 +450,8 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     auto event=[&](const std::string& kind,const std::string& source,const std::string& action,
                    const std::string& operation,const std::string& outcome,long depth,long priority,
                    long queue_size,double duration=0.,long value_cost=0,const std::string& child="",
-                   const Expression& expression=Expression(),const NativeAction* arguments=nullptr) {
+                   const Expression& expression=Expression(),const NativeAction* arguments=nullptr,
+                   const CandidateContext* context=nullptr) {
         if(!trace_events_)return;
         const size_t sequence=event_sequence++;
         if(out.decision_events.size()>=trace_events_){++out.decision_omitted;return;}
@@ -448,9 +462,12 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
         if(arguments){e.target=KernelBridge::digest(arguments->target);e.subset=arguments->subset;
             e.variable=arguments->variable?KernelBridge::digest(arguments->variable):"";
             e.inner_op=arguments->inner_op;e.coeff_op=arguments->coeff_op;}
-        const size_t bytes=sizeof(DecisionEvent)+e.kind.size()+e.source.size()+e.action.size()+e.operation.size()
+        if(context){e.context=*context;e.has_context=true;}
+        size_t bytes=sizeof(DecisionEvent)+e.kind.size()+e.source.size()+e.action.size()+e.operation.size()
             +e.outcome.size()+e.child.size()+e.state_cbor.size()+e.target.size()+e.variable.size()
             +e.inner_op.size()+e.coeff_op.size()+e.subset.size()*sizeof(int);
+        if(context){bytes+=e.context.parent.size()+e.context.stage.size()+e.context.identity_root.size()+e.context.profile.size()+e.context.catalogue.size();
+            for(const auto& digest:e.context.recent)bytes+=sizeof(std::string)+digest.size();}
         if(bytes>trace_bytes_-out.decision_bytes){++out.decision_omitted;return;}
         out.decision_bytes+=bytes;out.decision_events.push_back(std::move(e));
     };
@@ -620,15 +637,28 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
             if (token!=-2 && out.stats.states_expanded>=b.max_states) throw std::runtime_error("max_states");
             if(staged && token==-1 && b.catalogue!="v1")++unfinished_catalogues;
             auto proposal_started=Time::now();
+            const std::string proposal_stage=typed?(token==-2?"deferred":"cheap"):staged?(token==-2?"remainder":"primitives"):"all";
             auto [proposed,complete]=[&] {
                 ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
                 return enumerate(current.expr,b,strategy=="b1",current.recent,
-                    typed?(token==-2?"deferred":"cheap"):staged?(token==-2?"remainder":"primitives"):"all");
+                    proposal_stage);
             }();
             actions=std::move(proposed);
             out.stats.enumeration_complete &= complete;
             if(staged && token==-2)--unfinished_catalogues;
-            event("enumerate",state->digest,"","",staged && token==-1?(typed?"typed_prefix":"primitive_prefix"):complete?"complete":"truncated",current.depth,priority,long(pending.size()),since(proposal_started),long(actions.size()));
+            CandidateContext context;
+            if(trace_events_){
+                for(const auto& node:current.recent)context.recent.push_back(KernelBridge::digest(node));
+                context.parent=current.parent<0?"":snapshot(states[current.parent].expr,b)->digest;
+                context.identity_root=origin->digest;context.stage=proposal_stage;
+                context.profile=search_profile_;context.catalogue=b.catalogue;
+                context.max_candidates=b.max_candidates;context.max_subsets=b.max_subsets;
+                context.actions_remaining=std::max(0L,b.max_actions-out.stats.actions_attempted);
+                context.states_remaining=std::max(0L,b.max_states-out.stats.states_expanded);
+                context.depth_remaining=std::max(0L,b.max_depth-current.depth);
+                context.complete=complete;context.root_only=strategy=="b1";
+            }
+            event("enumerate",state->digest,"","",staged && token==-1?(typed?"typed_prefix":"primitive_prefix"):complete?"complete":"truncated",current.depth,priority,long(pending.size()),since(proposal_started),long(actions.size()),"",{},nullptr,trace_events_?&context:nullptr);
             std::vector<std::string> action_keys;
             if(lazy){
                 actions.erase(std::remove_if(actions.begin(),actions.end(),[&](const auto& action){if(!cached_noop(action,b))return false;++out.stats.cached_noops_skipped;return true;}),actions.end());
@@ -694,7 +724,7 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                     auto learned=learned_priorities.find(key);if(learned!=learned_priorities.end())value=learned->second;
                     long hint=oracle_index(action);if(hint>=0){value=-1000000000L+hint;++out.stats.oracle_hits;}
                     Item queued{value,key,index,serial++};
-                    event("proposal",state->digest,key,action.operation,"candidate",current.depth,value,long(pending.size()));
+                    event("proposal",state->digest,key,action.operation,"candidate",current.depth,value,long(pending.size()),0.,0,"",{},&action);
                     if(pending.size()>=max_pending_){
                         auto worst=lazy_frontier.end();
                         while(worst!=lazy_frontier.begin()){--worst;if(std::get<3>(*worst)>=0)break;}

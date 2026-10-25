@@ -82,6 +82,7 @@ struct KernelBridge {
     }
     static std::string surface(const Expression& e) { return print_text(e,"surface"); }
     static std::string cbor(const Expression& e) { return serialize(e); }
+    static Expression from_cbor(const std::string& bytes) { return deserialize(bytes,nullptr,16u<<20); }
     static std::vector<Expression> args(const Expression& e) { return args_view(e); }
     static std::string digest(const Expression& e) { return sha256_hex(serialize(e)); }
     static Stats statistics(const Expression& e) { return stats(e); }

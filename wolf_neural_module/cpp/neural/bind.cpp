@@ -62,6 +62,16 @@ nb::dict result_dict(NativeResult& result) {
                       row["target"]=e.target;row["subset"]=e.subset;row["variable"]=e.variable;
                       row["inner_op"]=e.inner_op;row["coeff_op"]=e.coeff_op;
                   }
+                  if(e.has_context){
+                      const auto& c=e.context;nb::dict context;
+                      context["schema"]="native-candidate-context/1";
+                      context["recent"]=c.recent;context["parent"]=c.parent;context["stage"]=c.stage;
+                      context["identity_root"]=c.identity_root;context["complete"]=c.complete;context["root_only"]=c.root_only;
+                      context["profile"]=c.profile;context["catalogue"]=c.catalogue;
+                      context["max_candidates"]=c.max_candidates;context["max_subsets"]=c.max_subsets;
+                      context["actions_remaining"]=c.actions_remaining;context["states_remaining"]=c.states_remaining;
+                      context["depth_remaining"]=c.depth_remaining;row["candidate_context"]=context;
+                  }
                   events.append(row);
               }
               log["schema"]="native-decision-events/1";log["clock"]="native-search-steady-elapsed";
@@ -72,8 +82,8 @@ nb::dict result_dict(NativeResult& result) {
           out["stats"]=stats; return out;
 }
 void bind(nb::module_ m) {
-    m.def("version",[] { return "0.3.9"; });
-    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2","v3"); d["action_version"]="rational-macros/2.1"; d["action_versions"]=nb::make_tuple("rational-macros/1","rational-macros/2.1","rational-macros/3"); d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4","neural"); d["native_inference"]=true; d["controller"]="arithmetic-controller/2"; d["controller_features"]="arithmetic-relations/4"; d["controller_feature_versions"]=nb::make_tuple("arithmetic-relations/4","arithmetic-relations/5"); d["controller_versions"]=nb::make_tuple("arithmetic-controller/2","arithmetic-controller/3","arithmetic-controller/4"); d["timing_version"]="algebra-boundary/1"; d["baseline_reserve"]="retained-b2-periodic/1"; d["decision_trace"]="native-decision-events/1"; d["scheduler"]="joint-witness-scheduler/1"; d["proposal_schedule"]="primitive-prefix/1"; d["typed_proposals"]="structural-polynomial-prefix/1"; d["handoff"]="deterministic-plateau/1"; d["attempt_limits"]="cooperative-per-attempt/1"; d["attempt_retries"]="bounded-deferral/1"; d["proposal_memoization"]="owned-denominators/1"; return d; });
+    m.def("version",[] { return "0.3.10"; });
+    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2","v3"); d["action_version"]="rational-macros/2.1"; d["action_versions"]=nb::make_tuple("rational-macros/1","rational-macros/2.1","rational-macros/3"); d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4","neural"); d["native_inference"]=true; d["controller"]="arithmetic-controller/2"; d["controller_features"]="arithmetic-relations/4"; d["controller_feature_versions"]=nb::make_tuple("arithmetic-relations/4","arithmetic-relations/5"); d["controller_versions"]=nb::make_tuple("arithmetic-controller/2","arithmetic-controller/3","arithmetic-controller/4"); d["timing_version"]="algebra-boundary/1"; d["baseline_reserve"]="retained-b2-periodic/1"; d["decision_trace"]="native-decision-events/1"; d["scheduler"]="joint-witness-scheduler/1"; d["proposal_schedule"]="primitive-prefix/1"; d["typed_proposals"]="structural-polynomial-prefix/1"; d["handoff"]="deterministic-plateau/1"; d["attempt_limits"]="cooperative-per-attempt/1"; d["attempt_retries"]="bounded-deferral/1"; d["proposal_memoization"]="owned-denominators/1"; d["candidate_context"]="native-candidate-context/1"; return d; });
     m.def("controller_predict",[](size_t width,const std::vector<float>& input,const std::vector<float>& bias,const std::vector<float>& output,const std::vector<float>& output_bias,const std::vector<std::vector<float>>& rows) {
         Controller model{width,input,bias,output,output_bias};model.validate();std::vector<std::vector<float>> results;
         for(const auto& row:rows){if(row.size()!=controller_dimension)throw std::invalid_argument("feature dimension mismatch");ControllerFeatures f{};std::copy(row.begin(),row.end(),f.begin());auto y=model.predict(f);results.emplace_back(y.begin(),y.end());}return results;
@@ -160,12 +170,12 @@ void bind(nb::module_ m) {
           }
           d["edges"]=edges; d["attempts"]=attempts; return d;
       },nb::arg("expr"),nb::arg("budget"),nb::arg("max_nodes")=64,nb::arg("policy")="bfs")
-      .def("enumerate",[](Session& session,const Expression& e,const Limits& b,const std::string& stage) {
+      .def("enumerate",[](Session& session,const Expression& e,const Limits& b,const std::string& stage,const std::vector<Expression>& recent,bool root_only) {
           std::pair<std::vector<NativeAction>,bool> result;
-          { nb::gil_scoped_release release; result=session.enumerate(e,b,false,{},stage); }
+          { nb::gil_scoped_release release; result=session.enumerate_context(e,b,stage,recent,root_only); }
           nb::list actions; for (const auto& a:result.first) actions.append(action_dict(a));
           return nb::make_tuple(actions,result.second);
-      },nb::arg("expr"),nb::arg("budget"),nb::arg("stage")="all")
+      },nb::arg("expr"),nb::arg("budget"),nb::arg("stage")="all",nb::arg("recent")=std::vector<Expression>{},nb::arg("root_only")=false)
       .def("apply",[](Session& session,const Expression& e,const Expression& target,const std::string& op,
                       const Limits& b,const std::vector<int>& subset,nb::object variable,const std::string& inner,const std::string& coefficient) {
           NativeAction a{e,target,op,subset,variable.is_none()?Expression():nb::cast<Expression>(variable),inner,coefficient};

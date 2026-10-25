@@ -27,6 +27,70 @@ from wolfsymb_neural.search.native import from_raw_action, native_limits
 MODULE=Path(__file__).resolve().parents[1]
 
 
+def frontier_audit(directory, job_seconds=900):
+    """Revisit existing TRAIN bridges; no new labels, search or model fitting."""
+    from wolfsymb_neural.learning import frontier_context as F
+    config=load_json(MODULE/'configs/performance_round19.json')
+    for name, expected in config['source_sha256'].items():
+        if sha(MODULE/name)!=expected:raise ValueError('staged frontier evidence changed: '+name)
+    if kernel.ws._core.neural.capabilities().get('candidate_context')!='native-candidate-context/1':
+        raise ValueError('frontier audit needs native contextual enumeration')
+    source=MODULE/'local/round18-plateau-bridges-v1';previous=load_json(source/'report.json')
+    identity={'schema':F.VERSION+'/audit','source_report_sha256':sha(source/'report.json'),
+        'plan_sha256':sha(MODULE/'configs/performance_round19.json'),
+        'sources':{'script':sha(__file__),'adapter':sha(F.__file__)},'kernel':kernel.provenance(),
+        'native_source':load_json(MODULE.parent/'.build/round19-source.json'),
+        'no_new_search':True,'model_updates':False,'frozen_test_access':False}
+    for name, path in (('script',Path(__file__)),('adapter',Path(F.__file__))):
+        snapshot=directory/'sources'/(identity['sources'][name]+'.py')
+        if snapshot.exists():
+            if sha(snapshot)!=identity['sources'][name]:raise ValueError('frontier source snapshot changed')
+        else:
+            snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(path.read_bytes())
+    _pin(directory/'identity.json',identity);started=time.monotonic();records=[];teachers=[]
+    kernel.ws.set_threads(1)
+    for row in previous['records']:
+        if not row['bridges']:continue
+        raw_path=source/row['observation'];mined_path=source/row['mined']
+        if sha(raw_path)!=row['observation_sha256'] or sha(mined_path)!=row['mined_sha256']:
+            raise ValueError('historical bridge observation changed')
+        document=read_checked(raw_path)['envelope']['result']
+        for bridge in read_checked(mined_path)['record']['bridges']:
+            path=directory/'cases'/(bridge['id']+'.json.gz')
+            if path.exists():audit=read_checked(path)['audit']
+            else:
+                remaining=job_seconds-(time.monotonic()-started)
+                if remaining<31:
+                    print({'status':'checkpointed','bridges':len(records)},flush=True);return
+                with kernel.ws.time_limit(min(30,remaining)):
+                    audit=F.audit_bridge(bridge,document)
+                write_checked(path,{'audit':audit,'observation_sha256':sha(raw_path),'mined_sha256':sha(mined_path)})
+            artifact=read_checked(path)
+            if artifact['observation_sha256']!=sha(raw_path) or artifact['mined_sha256']!=sha(mined_path):
+                raise ValueError('frontier audit resume input differs')
+            records.append({k:v for k,v in audit.items() if k not in ('pending','prefix_checks','context','live_actions','native_conditions')})
+            records[-1].update(artifact=str(path.relative_to(directory)),sha256=sha(path))
+            teachers.append(F.attach_panel(bridge,audit,Budget(**document['budget'])))
+            print({'bridges':len(records),'covered':audit['covered'],'bridge':bridge['id'][:12]},flush=True)
+    count=len(records);save(directory/'teacher-rows.json',teachers)
+    report={'schema':identity['schema'],'identity':identity,'status':'complete','bridges':count,
+        'covered':sum(r['covered'] for r in records),
+        'legacy_available':sum(r['legacy_expert_available'] for r in records),
+        'audited_fresh_available':sum(r['audited_fresh_expert_available'] for r in records),
+        'contextual_available':sum(r['contextual_expert_available'] for r in records),
+        'prefix_steps_replayed':sum(r['prefix_steps_replayed'] for r in records),
+        'observed_actions_matched':sum(r['observed_panel_size']-len(r['missing_observed_actions']) for r in records),
+        'all_covered':count==previous['verified_bridges'] and all(r['covered'] for r in records),
+        'teacher_rows_sha256':sha(directory/'teacher-rows.json'),
+        'records':records,'model_updates':False,'production_promoted':False,'new_search_runs':0,
+        'limits':['historical inspected TRAIN observations; not transfer evidence',
+                  'legacy contexts derived from independently checked creation prefixes',
+                  'full frontier source expressions are not all reconstructed; not a resume API',
+                  'no end-to-end quality or speedup claim; no partition freeze or P1 labels yet']}
+    save(directory/'report.json',report)
+    print({k:v for k,v in report.items() if k not in ('identity','records','limits')},flush=True)
+
+
 def inventory(directory):
     """Recover additional TRAIN witness bounds without executing any algebra."""
     from wolfsymb_neural.learning import controller_data as D, witness_floors as W
@@ -267,6 +331,7 @@ def main():
     modes.add_argument('--floor-probe',action='store_true')
     modes.add_argument('--inventory',action='store_true')
     modes.add_argument('--confirm-floor',action='store_true')
+    modes.add_argument('--frontier-audit',action='store_true')
     args=parser.parse_args()
     if not 0<args.seconds<=3600:raise ValueError('one-hour job bound')
     if args.probe:return probe(args.output,args.seconds)
@@ -274,6 +339,7 @@ def main():
     if args.floor_probe:return floor_probe(args.output,args.seconds)
     if args.inventory:return inventory(args.output)
     if args.confirm_floor:return confirm_floor(args.output,args.seconds)
+    if args.frontier_audit:return frontier_audit(args.output,args.seconds)
     config=load_json(MODULE/'configs/performance_round18.json')
     if kernel.ws._core.neural.version()!=config['native_version']:raise ValueError('bridge native runtime differs')
     prepared=load_json(MODULE/config['prepared']/'prepared.json')

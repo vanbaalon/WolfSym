@@ -5,6 +5,52 @@
 #include <limits>
 #include <set>
 using namespace wolfsymb::neural;
+TEST_CASE("contextual candidates preserve recent targets and reject foreign nodes", "[neural][candidate-context]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"contextX"),y=wolfsymb::symbol(c,"contextY");
+    auto big=wolfsymb::pow_si(wolfsymb::add(wolfsymb::pow_si(x,2),y),4),small=wolfsymb::pow_si(wolfsymb::sub(y,c->one()),2);
+    auto e=wolfsymb::add(big,small);
+    Limits b;b.seconds=30;b.catalogue="v3";b.max_candidates=2;b.max_subsets=2;
+    Session s;s.search_profile("audit-lazy");
+    auto ids=[&](const auto& panel){std::vector<std::string> out;for(const auto& a:panel.first)out.push_back(controller_action_id(a,e,b));return out;};
+    REQUIRE(ids(s.enumerate_context(e,b))==ids(s.enumerate(e,b)));
+    auto changed=s.enumerate_context(e,b,"all",{small});
+    REQUIRE(ids(changed)==ids(s.enumerate(e,b,false,{small})));
+    REQUIRE(std::any_of(changed.first.begin(),changed.first.end(),[&](const auto& a){return a.target==small;}));
+    auto root=s.enumerate_context(e,b,"all",{small},true);
+    for(const auto& a:root.first)REQUIRE(a.target==e);
+    REQUIRE_THROWS_AS(s.enumerate_context(e,b,"all",{small,small}),std::invalid_argument);
+    REQUIRE_THROWS_AS(s.enumerate_context(e,b,"all",{wolfsymb::symbol(c,"foreignNode")}),std::invalid_argument);
+    s.clear();REQUIRE(ids(s.enumerate_context(e,b,"all",{small}))==ids(changed));
+}
+
+TEST_CASE("traced enumeration context reproduces native catalogue order", "[neural][candidate-context]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"panelX");
+    auto e=wolfsymb::div(wolfsymb::sub(wolfsymb::pow_si(x,2),c->one()),wolfsymb::sub(x,c->one()));
+    Limits b;b.seconds=30;b.catalogue="v3";b.max_actions=24;b.max_candidates=4;b.max_subsets=4;
+    Session s;s.search_profile("audit-lazy",512);s.decision_trace(10000,1u<<20,true);
+    auto out=s.search(e,b);REQUIRE(out.decision_omitted==0);
+    std::map<std::string,Expression> sources;
+    bool context=false,proposal=false;
+    for(const auto& event:out.decision_events){
+        if(event.kind=="expand")sources[event.source]=KernelBridge::from_cbor(event.state_cbor);
+        if(event.kind=="enumerate"){
+            REQUIRE(event.has_context);const auto& observed=event.context;context=true;
+            REQUIRE(observed.identity_root==KernelBridge::digest(e));REQUIRE(observed.stage=="all");
+            REQUIRE(observed.depth_remaining==b.max_depth-event.depth);
+            auto source=sources.at(event.source);Session fresh;
+            fresh.search_profile("audit-lazy");auto snap=fresh.snapshot(source,b);std::vector<Expression> recent;
+            for(const auto& digest:observed.recent){
+                auto found=std::find_if(snap->nodes.begin(),snap->nodes.end(),[&](const auto& n){return KernelBridge::digest(n)==digest;});
+                REQUIRE(found!=snap->nodes.end());recent.push_back(*found);
+            }
+            auto panel=fresh.enumerate_context(source,b,observed.stage,recent,observed.root_only);
+            REQUIRE(panel.second==observed.complete);REQUIRE(long(panel.first.size())==event.cost);
+        }
+        if(event.kind=="proposal"){REQUIRE(event.target.size()==64);proposal=true;}
+    }
+    REQUIRE(context);REQUIRE(proposal);
+}
+
 TEST_CASE("owning denominator memoization preserves actions and fixed-work search", "[neural][proposal-memoization]") {
     auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"memoX"),y=wolfsymb::symbol(c,"memoY"),z=wolfsymb::symbol(c,"memoZ");
     auto a=wolfsymb::div(c->one(),wolfsymb::add(x,y)),d=wolfsymb::div(c->one(),wolfsymb::add(x,z));

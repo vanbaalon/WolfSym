@@ -160,6 +160,10 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
     features,dimension=contract(budget.catalogue)
     if row['split'] not in ('train','validation') or row.get('evaluation_only'):raise ValueError('training/validation provenance required')
     if not 1<=panel_size<=32 or not 1<=maximum<=200:raise ValueError('teacher shape bound')
+    if row.get('candidate_context') is not None:
+        context=row['candidate_context']
+        budget=replace(budget,max_depth=min(budget.max_depth,context['remaining_depth']),
+                       max_actions=min(budget.max_actions,context['remaining_actions']))
     expr=kernel.decode(row['expression_cbor']);items={c['digest']:c for c in (*row.get('conditions',()),*kernel.conditions(expr,budget))};conditions=tuple(items[k] for k in sorted(items))
     for c in conditions:
         guard=kernel.decode(c['expression_cbor'])
@@ -180,7 +184,8 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
             arguments=ActionArguments(tuple(raw['subset']),digest(raw['variable']) if raw['variable'] is not None else '',raw['inner_op'],raw['coeff_op'])
             typed[key]=Action(digest(source),digest(raw['target']),raw['operation'],ACTION_V3 if budget.catalogue=='v3' else ACTION_V2,arguments,domains[source])
         return typed[key]
-    session=module.Session();raw,complete=session.enumerate(expr,native_limits(budget))
+    from .frontier_context import enumerate_panel
+    raw,complete=enumerate_panel(row,budget,expr=expr,conditions=conditions)
     teacher_steps=row.get('teacher_continuation',())
     expert=Action.from_dict(teacher_steps[0]['action']) if teacher_steps else None
     preferred=next((a for a in raw if action_from(a)==expert),None) if expert else None
@@ -291,6 +296,8 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
     metadata={'id':row['id'],'component':row['component'],'split':row['split'],'root':root,'family':family,
               'provenance':row['provenance'],'actions':[a.to_dict() for a in actions],'observations':observations,'catalogue_complete':complete,
               'policy_labels':'matched finite-budget feasible endpoints; alternatives not proven bad','graph_complete':False}
+    if row.get('candidate_context') is not None:
+        metadata['candidate_context']=row['candidate_context']
     return result,metadata,graph_record
 
 

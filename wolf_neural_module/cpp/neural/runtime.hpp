@@ -57,6 +57,15 @@ struct NativeStats {
     std::string budget_limit;
 };
 struct Improvement { double seconds=0; long cost=0; std::string digest; };
+// Structural records only. Search states retain owning expression handles;
+// persisted observations never contain addresses or a resumable budget reset.
+struct CandidateContext {
+    std::vector<std::string> recent;
+    std::string parent, stage, identity_root, profile, catalogue;
+    long actions_remaining=0, states_remaining=0, depth_remaining=0;
+    long max_candidates=0, max_subsets=0;
+    bool complete=false, root_only=false;
+};
 struct DecisionEvent {
     size_t sequence=0;
     std::string kind, source, action, operation, outcome, child, state_cbor;
@@ -64,6 +73,8 @@ struct DecisionEvent {
     std::vector<int> subset;
     long depth=0, priority=0, queue_size=0, cost=0;
     double elapsed=0, remaining=0, duration=0;
+    CandidateContext context;
+    bool has_context=false;
 };
 struct NativeResult {
     Expression value;
@@ -101,6 +112,8 @@ public:
     // primitives/remainder and cheap/deferred each partition the catalogue.
     // Prefix success does not assert that deferred proposals are complete.
     std::pair<std::vector<NativeAction>,bool> enumerate(const Expression&,const Limits&,bool root_only=false,const std::vector<Expression>& recent={},const std::string& stage="all");
+    // Checked public observation boundary; internal search already owns valid recent nodes.
+    std::pair<std::vector<NativeAction>,bool> enumerate_context(const Expression&,const Limits&,const std::string& stage="all",const std::vector<Expression>& recent={},bool root_only=false);
     Expression apply(const Expression&,const NativeAction&,const Limits&,const Expression& initial=Expression());
     NativeGraph graph(const Expression&,const Limits&,size_t max_nodes=64,const std::string& policy="bfs");
     void controller_schedule(bool amortized) { std::lock_guard lock(mutex_);controller_amortized_=amortized; }
