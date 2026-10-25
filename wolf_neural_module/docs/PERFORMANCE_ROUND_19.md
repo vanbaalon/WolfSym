@@ -918,3 +918,28 @@ limit. The [resume receipt](../reports/round20_clean_fit_resume.json) confirms t
 a repeated invocation reuses all six completed fits with zero further updates.
 All original artifact and checkpoint hashes remain unchanged. Final tests pass
 **730 ON / 586 OFF**, with 144 optional skips; the scientific result is unchanged.
+
+## Staged typed-operation coverage follow-up
+
+The frozen `round20_typed_coverage.json` follow-up selects three contrasts using
+fitting states only, before their new teacher returns or model fits. On the
+394-leaf fitting HMM state, compare denominator expansion on the previously
+observed polynomial operand and on the largest proper rational operand. The
+old denominator-factoring example was an identity on a polynomial; it does not
+cover the rational target role of the failed held denominator-expansion choice.
+A small fitting dimer counterpart supplies another-family control. Exact action
+IDs, original parent roots and contexts are frozen; no held input is nominated.
+
+All three panels receive the same unguided B2 continuation budgets. Compare
+six scratch fits: seeds 0, 1, 2 with floor weight one, twenty epochs and batches
+of eight, with the new return labels either hidden or visible. Both arms contain
+the same new feature rows and use identical sampler work; cost, stop and semantic
+heads remain frozen. Preserve the original root fold and verify unchanged held
+arrays. Timing-censored returns remain censored. New graph records require the
+existing exact, independent endpoint and sampled modular checks.
+
+This is an exploratory repair on an already-inspected holdout with only four
+resolved decision panels. Retain the original negative diagnostic and compare
+the two new matched arms, rather than attributing differences from the old fits
+to labels alone. Diagnostic checkpoints cannot guide search; neither this study
+nor a favorable outcome clears the original curriculum or production gates.

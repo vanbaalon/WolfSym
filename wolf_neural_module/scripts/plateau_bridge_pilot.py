@@ -971,10 +971,15 @@ def main():
     modes.add_argument('--prefix-preflight',action='store_true')
     modes.add_argument('--clean-fit',action='store_true')
     modes.add_argument('--clean-fit-preflight',action='store_true')
+    modes.add_argument('--typed-coverage',action='store_true')
+    modes.add_argument('--typed-coverage-preflight',action='store_true')
     args=parser.parse_args()
     if not 0<args.seconds<=3600:raise ValueError('one-hour job bound')
     if args.reuse_from is not None and not (args.longer or args.fresh_confirmation):raise ValueError('--reuse-from requires --longer or --fresh-confirmation')
-    if args.config is not None and not (args.fresh_cohort or args.fresh_confirmation or args.targeted_data or args.targeted_preflight or args.prefix_data or args.prefix_preflight or args.clean_fit or args.clean_fit_preflight):raise ValueError('--config requires a configurable pilot mode')
+    if args.config is not None and not (args.fresh_cohort or args.fresh_confirmation or args.targeted_data or args.targeted_preflight or args.prefix_data or args.prefix_preflight or args.clean_fit or args.clean_fit_preflight or args.typed_coverage or args.typed_coverage_preflight):raise ValueError('--config requires a configurable pilot mode')
+    if args.typed_coverage or args.typed_coverage_preflight:
+        from wolfsymb_neural.learning.typed_coverage import run
+        return run(MODULE,args.output,args.config or MODULE/'configs/round20_typed_coverage.json',seconds=args.seconds,prepare=args.typed_coverage_preflight)
     if args.clean_fit or args.clean_fit_preflight:
         from wolfsymb_neural.learning.clean_fit import run
         return run(MODULE,args.output,args.config or MODULE/'configs/round20_clean_fit.json',seconds=args.seconds,prepare=args.clean_fit_preflight)

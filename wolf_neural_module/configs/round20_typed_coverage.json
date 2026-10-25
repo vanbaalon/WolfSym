@@ -1,0 +1,79 @@
+{
+  "schema": "fit-typed-coverage/1/config",
+  "status": "frozen_before_new_teacher_and_model_outcomes",
+  "inputs": {
+    "view": {
+      "path": "local/round20-clean-fit-v2/view/dataset.json",
+      "sha256": "d6770198b7236555383cd4585d30606142fda7afb479b174ecb46ac29c6db887"
+    },
+    "rows": {
+      "path": "local/round20-prefix-supervision-v2/deterministic/anchor-rows.json",
+      "sha256": "51a898b60c7a33301bf57b6ee79b1e35017d5e7b37fc61884e3b28b03ffaa8db"
+    },
+    "anchors": {
+      "path": "local/round20-prefix-supervision-v2/deterministic/anchors/dataset.json",
+      "sha256": "f14eaafbcc868d623ad894b47b36e73efb0dfef83bcf6d6172edebed2796c92b"
+    },
+    "base_config": {
+      "path": "configs/round20_clean_fit.json",
+      "sha256": "af64d83ab4fb59d9f977d2830006750074b54faee4a6d4fa4ece4504d7f11ce1"
+    },
+    "primary_receipt": {
+      "path": "reports/round20_clean_fit.json",
+      "sha256": "5f8400e352d5dd991670c3a3c332112bc196c43d191a235a6f38a2e4749c44de"
+    }
+  },
+  "teacher_budget": {
+    "seconds": 2,
+    "catalogue": "v3",
+    "max_depth": 8,
+    "max_actions": 512,
+    "max_states": 128,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "maximum_panels": 3,
+  "focus_component": "legacy/bayes_net_posterior",
+  "source_cases": [
+    "7d21ce697f68ea73fef674a0a30bfb1688be7436d721cfaf373666b42cfa880f",
+    "7d21ce697f68ea73fef674a0a30bfb1688be7436d721cfaf373666b42cfa880f",
+    "c5e1bc17649b1404eb7131ee95bfdddbed20889411e9e37a295e2579b6039313"
+  ],
+  "selection": "fitting resolved anchors only; missing den(expand); HMM observed-operand counterpart plus largest proper rational operand; then smallest other-family counterpart; no new teacher outcomes used",
+  "arms": [
+    "new_return_labels_hidden",
+    "new_return_labels_visible"
+  ],
+  "training": "same scratch seeds 0,1,2, floor weight one, 20 epochs, batch eight; identical features, sampler and update counts within pair",
+  "primary": "paired held NS2 ranking regret; previously inspected holdout, exploratory only",
+  "teacher": "same unguided B2 continuation budget for all three siblings; no model nominations or forced suffixes",
+  "scope": "post-hoc fitting-only typed coverage repair; original negative result and root assignment retained",
+  "resources": {
+    "workers": 1,
+    "flint_threads": 1,
+    "job_seconds_max": 900,
+    "mlx_working_set_gib_max": 24
+  },
+  "new_root_collection": false,
+  "production_promoted": false,
+  "inner_transfer_expression_access": false,
+  "frozen_test_expression_access": false,
+  "planned_panels": [
+    {
+      "source_case": "7d21ce697f68ea73fef674a0a30bfb1688be7436d721cfaf373666b42cfa880f",
+      "operand_role": "observed_operand_counterpart",
+      "target_action_id": "cf07ca0574661591add92b11e82efee1d71bce49bb24fabe41c6501dbd2fdfc1"
+    },
+    {
+      "source_case": "7d21ce697f68ea73fef674a0a30bfb1688be7436d721cfaf373666b42cfa880f",
+      "operand_role": "proper_rational_operand",
+      "target_action_id": "4eafba2729ac43b8aed4631ef42d394fc9dcce17dfe4cdb2fb6f6dbd4bc24c13"
+    },
+    {
+      "source_case": "c5e1bc17649b1404eb7131ee95bfdddbed20889411e9e37a295e2579b6039313",
+      "operand_role": "observed_operand_counterpart",
+      "target_action_id": "f83fb58dc3687815055b6a4f7db0da856a2f2dca5166dbfcb729dd0f0a586426"
+    }
+  ]
+}
