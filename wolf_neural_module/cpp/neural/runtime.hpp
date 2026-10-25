@@ -104,7 +104,7 @@ public:
     }
     void search_profile(const std::string&,size_t max_children=64,size_t max_pending=16384);
     void neural_handoff(size_t stall_actions=16,double stall_seconds=.02,double min_remaining=.01,size_t reprice=256);
-    void clear_handoff() { std::lock_guard lock(mutex_);handoff_enabled_=false; }
+    void clear_handoff() { std::lock_guard lock(mutex_);handoff_enabled_=false;handoff_waiting_=false; }
     void proposal_schedule(const std::string& mode="legacy") {
         std::lock_guard lock(mutex_);
         if(mode!="legacy" && mode!="staged" && mode!="typed")throw std::invalid_argument("unknown proposal schedule");
@@ -142,7 +142,7 @@ private:
     bool trace_states_=false;
     std::string search_profile_="legacy";
     std::string proposal_schedule_="legacy";
-    bool handoff_enabled_=false;
+    bool handoff_enabled_=false, handoff_waiting_=false;
     size_t handoff_stall_actions_=16, handoff_reprice_=256;
     double handoff_stall_seconds_=.02, handoff_min_remaining_=.01;
     size_t max_children_=64, max_pending_=16384;

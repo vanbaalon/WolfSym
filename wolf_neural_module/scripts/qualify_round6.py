@@ -23,14 +23,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seconds', type=float, default=3500)
     parser.add_argument('--round', type=int, choices=(6,7,11,13,14,15), default=6)
+    parser.add_argument('--revision',default='')
     args = parser.parse_args()
     if not 0 < args.seconds <= 3600:
         raise ValueError('qualification job bound')
+    if len(args.revision)>16 or any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789-' for c in args.revision):
+        raise ValueError('invalid qualification revision')
     global OUTPUT
-    round_name=f'round{args.round}'
+    base_name=f'round{args.round}'
+    round_name=base_name+('-'+args.revision if args.revision else '')
     OUTPUT=LOCAL/(round_name+'-qualification-v1')
     started = time.monotonic()
-    config = preflight() if args.round==6 else load_json(MODULE/('configs/performance_'+round_name+'.json'))
+    config = preflight() if args.round==6 else load_json(MODULE/('configs/performance_'+base_name+'.json'))
     if args.round==7:
         from wolfsymb_neural import kernel
         if kernel.ws._core.neural.version()!=config['runtime']['native_version'] or kernel.provenance()['binary_sha256']!=config['runtime']['binary_sha256']:
@@ -55,7 +59,7 @@ def main():
     for name, expected in source['module_cpp'].items():
         if sha(MODULE / 'cpp' / name) != expected or sha(Path(source['source']) / 'wolf_neural_module/cpp' / name) != expected:
             raise ValueError('qualified native source changed')
-    identity = {'schema': round_name+'-qualification/1', 'config_sha256': sha(MODULE / ('configs/performance_'+round_name+'.json')),
+    identity = {'schema': round_name+'-qualification/1', 'config_sha256': sha(MODULE / ('configs/performance_'+base_name+'.json')),
                 'native_source': source, 'script_sha256': sha(__file__),
                 'python_sources': {str(p.relative_to(MODULE)): sha(p) for p in (MODULE / 'src').rglob('*.py')},
                 'test_sources': {str(p.relative_to(MODULE)): sha(p) for p in (MODULE / 'tests').glob('*.py')}}

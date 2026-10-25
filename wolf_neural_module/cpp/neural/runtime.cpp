@@ -67,7 +67,7 @@ void Session::neural_handoff(size_t actions,double seconds,double remaining,size
     if(actions<1 || actions>1000000 || !std::isfinite(seconds) || seconds<0 || seconds>3600
         || !std::isfinite(remaining) || remaining<0 || remaining>3600 || reprice<1 || reprice>1024)
         throw std::invalid_argument("invalid neural handoff bounds");
-    handoff_enabled_=true;handoff_stall_actions_=actions;handoff_stall_seconds_=seconds;
+    handoff_enabled_=true;handoff_waiting_=true;handoff_stall_actions_=actions;handoff_stall_seconds_=seconds;
     handoff_min_remaining_=remaining;handoff_reprice_=reprice;
 }
 void Session::pending_oracle(const std::vector<NativeAction>& path) {
@@ -110,7 +110,7 @@ std::shared_ptr<Snapshot> Session::snapshot(const Expression& e, const Limits& l
     result->digest=KernelBridge::digest(e); ++digest_calls_;
     check_limits(*result,limits);
     size_t estimate=sizeof(Snapshot)+result->nodes.size()*sizeof(Expression)+result->digest.size();
-    auto snapshot_budget=controller_?max_bytes_/2:max_bytes_;
+    auto snapshot_budget=controller_ && !handoff_waiting_?max_bytes_/2:max_bytes_;
     if (bytes_+estimate>snapshot_budget) clear();
     if (estimate>snapshot_budget) return result;
     bytes_+=estimate;
@@ -380,6 +380,9 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     if(strategy=="neural" && scheduler_ && (search_profile_!="audit-lazy" || measure!="leaf_count" || !form.empty()))
         throw std::invalid_argument("scheduler requires audit-lazy leaf_count without a hard form");
     auto started=Time::now();
+    // Model installation must not halve B2's snapshot allowance before takeover.
+    handoff_waiting_=handoff_enabled_;
+    struct RestoreHandoffWaiting { bool& waiting; bool enabled; ~RestoreHandoffWaiting(){waiting=enabled;} } restore_waiting{handoff_waiting_,handoff_enabled_};
     AlgebraProfile algebra;
     CheckProfile checks;
     NativeResult out; out.value=initial;out.decision_tracing=trace_events_>0;
@@ -474,10 +477,10 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     auto priority_value=[&](double ratio){return long(std::nearbyint(std::clamp(ratio,-1000.,1e12)*1000000.));};
     auto deterministic_pending=[&] {
         for(auto& [token,p]:pending){lazy_frontier.erase(p.item);p.item=p.baseline_item;lazy_frontier.insert(p.item);}
-        neural_active=false;out.stats.handoff_status="fallback";
+        neural_active=false;handoff_waiting_=true;out.stats.handoff_status="fallback";
     };
     auto activate_handoff=[&] {
-        handoff_attempted=true;neural_active=true;out.stats.handoff_status="active";
+        handoff_attempted=true;neural_active=true;handoff_waiting_=false;out.stats.handoff_status="active";
         out.stats.handoff_actions=out.stats.actions_attempted;out.stats.handoff_seconds=since(started);
         event("handoff",origin->digest,"","","plateau",0,0,long(pending.size()),0.,out.cost_after);
         auto tick=Time::now();AccumulateTime timing{out.stats.network_seconds};

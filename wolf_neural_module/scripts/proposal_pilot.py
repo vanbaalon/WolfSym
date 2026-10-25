@@ -50,7 +50,7 @@ def main():
         'kernel': kernel.provenance(), 'policy': base['identity']['checkpoint'],
         'prepared_sha256': sha(prepared / 'prepared.json'), 'previous_sha256': sha(MODULE / config['previous_runs'] / 'report.json'),
         'cases': [r['id'] for r in cases], 'sources': {'script': sha(__file__), 'deadline': sha(deadline_module.__file__)},
-        'native_source': load_json(MODULE.parent / f'.build/round{args.round}-source.json')}
+        'native_source': load_json(MODULE.parent / config.get('source_manifest',f'.build/round{args.round}-source.json'))}
     _pin(args.output / 'identity.json', identity)
     started = time.monotonic();rows = [];rng = np.random.default_rng(config['order_seed'])
     with GraphArchive(base['garden_directory']) as archive, ExitStack() as stack:

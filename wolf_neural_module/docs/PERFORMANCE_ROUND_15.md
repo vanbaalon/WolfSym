@@ -75,5 +75,10 @@ positive mean gain versus both B2 and neural-from-start at both budgets and no
 lost B2 endpoints on the targeted slice before widening. A pass still cannot
 promote a default or establish neural benefit on independent inputs.
 
-Initial checks pass: 44 native assertions in two cases and four Python tests.
+Initial checks pass: 53 native assertions in two cases and four Python tests.
+The final source also preserves B2's snapshot allowance while the installed
+model is waiting. Fixed-action prefix checks include 1,024 / 8,192 / 65,536-byte
+cache limits. Model cache reservation takes effect on takeover. This refinement
+uses a fresh `round15-r2` source/build/qualification; initial source and logs are
+retained separately.
 Full qualification and measured results follow below.

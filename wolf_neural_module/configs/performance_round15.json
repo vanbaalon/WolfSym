@@ -4,6 +4,8 @@
   "previous_runs": "local/round12-decision-pilot-v1/runs",
   "checkpoint": "local/round7-data-controls-v1/failure/models/fit/seed-0/best",
   "native_version": "0.3.6",
+  "source_manifest": ".build/round15-r2-source.json",
+  "qualification_directory": "local/round15-r2-qualification-v1",
   "profile": "audit-lazy", "max_children": 512, "reserve_every": 4, "reuse_admission": true,
   "budget": {"catalogue": "v3", "max_states": 128, "max_actions": 512, "max_depth": 8, "max_candidates": 8, "max_subsets": 8, "max_terms": 20000},
   "arms": ["b2", "policy", "policy_handoff", "policy_wait"],

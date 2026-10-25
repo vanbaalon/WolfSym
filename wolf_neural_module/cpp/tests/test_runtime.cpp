@@ -18,6 +18,13 @@ TEST_CASE("deterministic-first handoff preserves B2 until a checked-progress pla
     auto unchanged=waiting.search(e,b,"leaf_count","neural");
     REQUIRE(unchanged.stats.handoff_status=="waiting");REQUIRE(unchanged.stats.controller_calls==0);
     REQUIRE(unchanged.stats.baseline_reserved_actions==0);REQUIRE(attempts(unchanged)==attempts(reference));REQUIRE(unchanged.value==reference.value);
+    for(size_t bytes:{size_t(1024),size_t(8192),size_t(65536)}) {
+        Session base(bytes),small(bytes);
+        for(auto* s:{&base,&small}){s->search_profile("audit-lazy",512);s->decision_trace(16384,16u<<20);}
+        small.install_controller(model);small.neural_handoff(1000000,0,0,8);
+        auto a=base.search(e,b),z=small.search(e,b,"leaf_count","neural");
+        REQUIRE(attempts(a)==attempts(z));REQUIRE(a.value==z.value);REQUIRE(z.stats.controller_calls==0);
+    }
     Session hybrid;hybrid.search_profile("audit-lazy",512);hybrid.decision_trace(16384,16u<<20);
     hybrid.install_controller(model);hybrid.neural_handoff(2,0,0,8);auto out=hybrid.search(e,b,"leaf_count","neural");
     REQUIRE(out.stats.handoff_status=="active");REQUIRE(out.stats.handoff_actions>=2);
