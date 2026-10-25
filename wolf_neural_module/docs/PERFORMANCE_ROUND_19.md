@@ -494,3 +494,41 @@ bounds improve data quality, not measured solver quality or independent family
 coverage. Confirm the routing signal on prospectively frozen fresh fit instances,
 then mix the view with resolved anchors only when the earlier curriculum and
 transfer gates permit a matched training experiment.
+
+## Prospective fresh-instance confirmation protocol
+
+The next comparison reuses unused inputs from the existing owned staging pool;
+it creates no new graph corpus. Configuration
+[`round19_fresh_confirmation.json`](../configs/round19_fresh_confirmation.json)
+is frozen before solver outcomes. Two inputs per frozen fit group give 24
+instances. Selection prefers one 100–299-leaf input and then the largest
+available size stratum, ordered by hashed input ID. Isolation excludes stored
+canonical, symbol-renaming and structural keys belonging to all model-referenced
+families, all non-fit staged inputs, and frozen benchmark key indexes. Referenced
+intermediate states inherit their checked family's constructor isolation keys.
+No transfer expression, tensor or graph node is decoded.
+
+Each instance has a same-recipe registered family parent. This is a coefficient
+instance relation, not a claimed algebraic derivation. The confirmation view is
+evaluation-only and is not added to the closed training registry. Original
+global roles and the inner partition remain unchanged. The cohort and complete
+request order are pinned before input requalification and solver execution.
+The selected inputs must freshly regenerate, pass independent guarded checks,
+and retain their stored isolation keys. A qualification failure blocks the
+comparison without replacement.
+
+The existing selected checkpoints for seeds 0, 1 and 2 each receive a paired B2
+control at 0.1 and 1 second: **288 requests / 144 pairs**, randomized within
+paired input/budget blocks with order seed 1901. Requests run sequentially with
+one FLINT thread per private process. Checkpoint loading is measured separately;
+supervised resident requests share native action/depth/catalogue limits and
+include search verification and IPC in their allowance. Every returned path is
+replayed and its endpoint independently checked. Seeds are repeated model and
+timing blocks, not independent families. Confidence intervals resample whole
+ancestry components after averaging within them.
+
+The exploratory confirmation gate requires a positive lower bound of the
+one-second component-clustered 95% interval and a non-negative 0.1-second mean.
+No optimizer steps, default changes or promotion follow this experiment.
+Whatever the outcome, these are familiar-ancestry instances, and the original
+curriculum and independent-transfer gates retain their previous status.
