@@ -194,7 +194,8 @@ across the three retry arms. One short worker observation is unavailable in each
 neural-from-start variant; their identity fallbacks remain in every comparison,
 and their missing telemetry is not evidence of failed actions. All B2 and hybrid
 workers complete. Queue peaks reach seven, below the bound of 64, with no retry
-evictions. Neither queue capacity nor parameter count explains these losses.
+evictions, so queue capacity is not binding. Model parameters are fixed across
+the controls; the observed recoveries come from runtime allocation changes.
 The tiny short-budget endpoint gain over capped hybrid is not a checked retry
 improvement and may reflect timing variation.
 No endpoint-check failures, equality disagreements or controller fallbacks are
