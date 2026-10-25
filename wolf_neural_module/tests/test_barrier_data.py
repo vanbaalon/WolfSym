@@ -44,3 +44,32 @@ def test_fresh_audited_teacher_profile_is_explicit_and_defaults_stay_legacy():
     default,_=enumerate_panel({'expression_cbor':row['expression_cbor']},budget)
     old,_=kernel.ws._core.neural.Session().enumerate(expr,native_limits(budget));assert default==old
     with pytest.raises(ValueError):enumerate_panel({**row,'proposal_profile':'typo'},budget)
+
+
+@pytest.mark.skipif(not available('v3'),reason='native v3 optional')
+def test_ancestral_guard_cannot_make_a_standalone_runtime_route_feasible():
+    from wolfsymb_neural.learning.barrier_data import admit
+    from wolfsymb_neural.learning.inner_partition import freeze,select
+    from wolfsymb_neural.search.native import from_raw_action,native_limits
+    from wolfsymb_neural.actions import execute
+    rows=[{'id':str(i),'component':f'group-{i}','split':'train','family':'f',
+           'provenance':{'external_expression_used':False}} for i in range(16)]
+    partition=freeze([{k:v for k,v in r.items() if k!='family'} for r in rows],{},identity={})
+    parent=select([{k:v for k,v in r.items() if k!='family'} for r in rows],partition,'fit')[0]
+    parent={**parent,'family':'f'}
+    expr=kernel.parse('1/((x-a)*(x-b))');budget=Budget(seconds=30,catalogue='v3',max_candidates=8,max_subsets=8)
+    guards=(*kernel.conditions(expr,budget),*kernel.conditions(kernel.parse('1/(a-b)'),budget))
+    session=kernel.ws._core.neural.Session();session.search_profile('audit-lazy')
+    raw,_=session.enumerate(expr,native_limits(budget))
+    chosen=next(a for a in raw if a['operation']=='apart' and a['target']==expr and a['variable']==kernel.parse('x'))
+    action=from_raw_action(chosen,budget,guards);child=execute(expr,action,budget=budget,conditions=guards)
+    assert not kernel.domain_implied(expr,child,budget,kernel.conditions(expr,budget))
+    edge={'id':'edge','source':'s','target':'t','action':action}
+    graph={'family':'f','split':'train','edges':[edge]}
+    candidate={'id':'candidate','family':'f','source':'s','path':[edge],'before':kernel.ws.leaf_count(expr),'after':kernel.ws.leaf_count(child)}
+    class Archive:
+        def node(self,ident):
+            value=expr if ident=='s' else child
+            return value,guards,kernel.ws.leaf_count(value)
+    result=admit(candidate,graph,parent,partition,Archive(),budget=budget)
+    assert result['status']=='excluded' and result['reason']=='runtime_source_domain_cannot_admit'
