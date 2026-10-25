@@ -3,6 +3,8 @@ docs/
 !wolf_neural_module/docs/
 
 # Build and environment
+.build
+CMakeUserPresets.json
 build/
 build-*/
 .venv/

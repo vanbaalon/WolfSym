@@ -9,22 +9,22 @@ install:
 
 # C++ and Python tests
 test: install
-    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
-    cmake --build build
-    ./build/wolfsymb_tests
+    cmake --preset debug
+    cmake --build --preset debug
+    ./.build/native/debug/wolfsymb_tests
     .venv/bin/python -m pytest
 
 # C++ tests under AddressSanitizer and UndefinedBehaviorSanitizer
 asan:
-    cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DWOLFSYMB_SANITIZE=ON
-    cmake --build build-asan
-    ASAN_OPTIONS=detect_leaks=0:detect_container_overflow=0 ./build-asan/wolfsymb_tests
+    cmake --preset asan
+    cmake --build --preset asan
+    ASAN_OPTIONS=detect_leaks=0:detect_container_overflow=0 ./.build/native/asan/wolfsymb_tests
 
 # Concurrency tests under ThreadSanitizer
 tsan:
-    cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DWOLFSYMB_TSAN=ON
-    cmake --build build-tsan
-    ./build-tsan/wolfsymb_tests "[threads]"
+    cmake --preset tsan
+    cmake --build --preset tsan
+    ./.build/native/tsan/wolfsymb_tests "[threads]"
 
 # Differential tests against recorded Mathematica results
 differential:

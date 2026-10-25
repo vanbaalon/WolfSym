@@ -133,11 +133,14 @@ Python ≥ 3.10.
 ```sh
 uv venv && uv pip install -e ".[test]"   # builds the nanobind module
 pytest                                    # Python tests
-cmake -S . -B build -G Ninja && cmake --build build && ctest --test-dir build   # C++ tests
+cmake --preset release && cmake --build --preset release && ctest --preset release  # C++ tests
 ```
 
 `just` lists the common tasks (`just test`, `just asan`, `just tsan`,
 `just differential`, `just bench`).
+
+Builds use the ignored `.build/` location; it can point to an external cache.
+See [build locations and archived builds](docs_external/builds.md).
 
 ## Author
 

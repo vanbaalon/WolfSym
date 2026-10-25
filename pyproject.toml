@@ -20,9 +20,9 @@ bench = ["sympy>=1.12", "symengine>=0.11", "numpy>=1.24"]
 
 [tool.scikit-build]
 minimum-version = "build-system.requires"
-build-dir = "build/{wheel_tag}"
+build-dir = ".build/python/{wheel_tag}"
 wheel.packages = ["python/wolfsymb"]
-sdist.exclude = ["/wolf_neural_module", "/build*", "/docs", "/.venv", "*.so", "*.dylib"]
+sdist.exclude = ["/wolf_neural_module", "/.build", "/build*", "/docs", "/.venv", "*.so", "*.dylib"]
 cmake.build-type = "Release"
 
 [tool.scikit-build.cmake.define]

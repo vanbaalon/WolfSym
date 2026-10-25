@@ -7,7 +7,7 @@
 
    The library is WolfSymbLink.dylib (.so, .dll) built by CMake
    (target wolfsymb_librarylink); set $WolfSymbLibrary to its path if it
-   is not in build-rel/ next to this package. *)
+   is not in .build/native/librarylink/ next to this package. *)
 
 BeginPackage["WolfSymb`"];
 
@@ -28,7 +28,9 @@ Begin["`Private`"];
 $here = DirectoryName[$InputFileName];
 If[!StringQ[$WolfSymbLibrary],
   $WolfSymbLibrary = SelectFirst[
-    {FileNameJoin[{$here, "..", "build-rel", "WolfSymbLink." <> Internal`DynamicLibraryExtension[]}],
+    {FileNameJoin[{$here, "..", ".build", "native", "librarylink", "WolfSymbLink." <> Internal`DynamicLibraryExtension[]}],
+     FileNameJoin[{$here, "..", ".build", "legacy", "build-rel", "WolfSymbLink." <> Internal`DynamicLibraryExtension[]}],
+     FileNameJoin[{$here, "..", "build-rel", "WolfSymbLink." <> Internal`DynamicLibraryExtension[]}],
      FileNameJoin[{$here, "WolfSymbLink." <> Internal`DynamicLibraryExtension[]}]},
     FileExistsQ, $Failed]];
 

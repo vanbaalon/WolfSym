@@ -1,0 +1,64 @@
+{
+  "version": 5,
+  "cmakeMinimumRequired": {"major": 3, "minor": 24, "patch": 0},
+  "configurePresets": [
+    {
+      "name": "release",
+      "displayName": "Native release tests",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/.build/native/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "WOLFSYMB_BUILD_TESTS": "ON",
+        "WOLFSYMB_BUILD_PYTHON": "OFF",
+        "WOLFSYMB_BUILD_LIBRARYLINK": "OFF",
+        "WOLFSYMB_WITH_NEURAL": "OFF"
+      }
+    },
+    {
+      "name": "librarylink",
+      "inherits": "release",
+      "displayName": "Mathematica LibraryLink bridge",
+      "cacheVariables": {"WOLFSYMB_BUILD_TESTS": "OFF", "WOLFSYMB_BUILD_LIBRARYLINK": "ON"}
+    },
+    {
+      "name": "debug",
+      "inherits": "release",
+      "displayName": "Native debug tests",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug"}
+    },
+    {
+      "name": "neural",
+      "inherits": "release",
+      "displayName": "Native release tests with neural runtime",
+      "cacheVariables": {"WOLFSYMB_WITH_NEURAL": "ON"}
+    },
+    {
+      "name": "asan",
+      "inherits": "release",
+      "displayName": "Address and undefined behaviour sanitizers",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "WOLFSYMB_SANITIZE": "ON"}
+    },
+    {
+      "name": "tsan",
+      "inherits": "release",
+      "displayName": "Thread sanitizer",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "WOLFSYMB_TSAN": "ON"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "release", "configurePreset": "release", "jobs": 8},
+    {"name": "librarylink", "configurePreset": "librarylink", "jobs": 8},
+    {"name": "debug", "configurePreset": "debug", "jobs": 8},
+    {"name": "neural", "configurePreset": "neural", "jobs": 8},
+    {"name": "asan", "configurePreset": "asan", "jobs": 8},
+    {"name": "tsan", "configurePreset": "tsan", "jobs": 8}
+  ],
+  "testPresets": [
+    {"name": "release", "configurePreset": "release", "output": {"outputOnFailure": true}},
+    {"name": "debug", "configurePreset": "debug", "output": {"outputOnFailure": true}},
+    {"name": "neural", "configurePreset": "neural", "output": {"outputOnFailure": true}},
+    {"name": "asan", "configurePreset": "asan", "output": {"outputOnFailure": true}},
+    {"name": "tsan", "configurePreset": "tsan", "output": {"outputOnFailure": true}}
+  ]
+}
