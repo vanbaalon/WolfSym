@@ -1,0 +1,95 @@
+{
+  "schema": "fresh-fit-confirmation/1/config",
+  "status": "frozen_before_high_ceiling_outcomes_after_inspecting_original_cap_exhaustion",
+  "native_version": "0.3.10",
+  "inputs": {
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "staging": {
+      "path": "local/round4-owned-staging-v2/staging.sqlite",
+      "sha256": "12695afe65611c2127941b9e74c59658af78f27c87d507dfb63f5867cb091e5f"
+    },
+    "rows": {
+      "path": "local/round4-owned-staging-v2/rows.json",
+      "sha256": "a2c7e81b2efc98166083812a2d300d97431f34167366c6aeb1dbe29dcb5c2f2c"
+    },
+    "staging_identity": {
+      "path": "local/round4-owned-staging-v2/identity.json",
+      "sha256": "8d9b5969fba68c95a9e370168904dae0734fe011d2e6d38b6bc5f0a7f318b455"
+    },
+    "dataset": {
+      "path": "local/round7-data-controls-v1/views/failure/dataset.json",
+      "sha256": "2edffb7f0f33c150fa061cd922f558ec651b94b3f183a8b87dd5c25b764a8b98"
+    },
+    "checkpoint_0": {
+      "path": "local/round7-data-controls-v1/failure/models/fit/seed-0/best/checkpoint.json",
+      "sha256": "025b1b67ba55f04e34b89b66fc7b0831cd0a8a7eaad7d7126a5d67edf22b9f12"
+    },
+    "checkpoint_1": {
+      "path": "local/round7-data-controls-v1/failure/models/fit/seed-1/best/checkpoint.json",
+      "sha256": "f1fdf70465166f8db0e4c6a20aa8c18582c3f610466b9409aec1275bddda8fcc"
+    },
+    "checkpoint_2": {
+      "path": "local/round7-data-controls-v1/failure/models/fit/seed-2/best/checkpoint.json",
+      "sha256": "4a437404f1abde083f1aa3ee9ebb847df6241e6757628baa480a0816f7f031cc"
+    }
+  },
+  "checkpoints": {
+    "0": "local/round7-data-controls-v1/failure/models/fit/seed-0/best",
+    "1": "local/round7-data-controls-v1/failure/models/fit/seed-1/best",
+    "2": "local/round7-data-controls-v1/failure/models/fit/seed-2/best"
+  },
+  "protected_corpora": [
+    "local/benchmark-candidate-v3",
+    "local/benchmark-coverage-v2-r2"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "seconds": [
+    0.1,
+    1.0
+  ],
+  "order_seed": 1902,
+  "cohort": "two unused non-equivalent instances per frozen fit ancestry group; small then largest available stratum; no outcome selection",
+  "budget": {
+    "seconds": 30,
+    "catalogue": "v3",
+    "max_states": 2048,
+    "max_actions": 8192,
+    "max_depth": 8,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "gate": "positive component-clustered one-second 95% interval and non-negative 0.1-second mean",
+  "resources": {
+    "resident_processes_max": 6,
+    "requests_concurrent": 1,
+    "flint_threads_per_process": 1,
+    "job_seconds_max": 900
+  },
+  "checkpoint_loading": "separate; resident prewarm before every request",
+  "model_updates": false,
+  "training_admitted": false,
+  "inner_transfer_expression_access": false,
+  "frozen_test_expression_access": false,
+  "production_promoted": false,
+  "limits": [
+    "familiar ancestry; three selected historical models; no template-transfer claim",
+    "input rescreen failure blocks comparison without replacement",
+    "original curriculum and transfer gates are unchanged",
+    "same previously inspected cohort; high-ceiling sensitivity, not a new independent confirmation"
+  ],
+  "garden": "local/round4-owned-teachers-v1/garden/garden.sqlite",
+  "garden_metadata_sha256": "31d9966a391dc6717b17ce3a53193913ccb0562afc14771005274159aa34f654",
+  "post_outcome_sensitivity": true,
+  "parent_comparison": {
+    "path": "local/round19-bridge-transfer-v1/fresh-confirmation-v3/report.json",
+    "sha256": "56c721c66b2ac6b6bd6d98b5dfa01f3ae90e7e4657924a65084d4fe825650612"
+  }
+}

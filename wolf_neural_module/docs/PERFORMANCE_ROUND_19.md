@@ -532,3 +532,28 @@ one-second component-clustered 95% interval and a non-negative 0.1-second mean.
 No optimizer steps, default changes or promotion follow this experiment.
 Whatever the outcome, these are familiar-ancestry instances, and the original
 curriculum and independent-transfer gates retain their previous status.
+
+The first execution requalified all 24 inputs. A reporting check using an older
+research trace-domain convention then failed after seven saved observations.
+The corrected runner uses public replay's supported endpoint/path-guard contract
+and independently checks eight guarded endpoint points. It saves timed results
+before reporting audits, journals attempts, and never restarts a lost timed
+request. The resumed view reuses the seven saved results; one missing B2
+observation is explicitly censored. Thus 287 paths and 143 complete pairs are
+available, rather than an invented complete comparison.
+
+Available-pair gains are **+2.44% at 0.1 seconds** (18/46/8 wins/ties/losses;
+component-clustered interval +0.28% to +5.08%) and **+1.14% at one second**
+(17/43/11; interval +0.18% to +2.24%). All three selected model seeds have positive
+mean gains. The missing observation prevents passing the original confirmation
+gate. These are exploratory familiar-ancestry results, not evidence of benefit
+from new training; the weights remain unchanged.
+
+An important timing limitation is that 119 of 143 retained one-second requests
+hit the 512-action ceiling. Median B2/policy wall time is only 0.213/0.242 seconds.
+Before interpreting this as a wall-time result, a separate
+[`round19_fresh_time_budget.json`](../configs/round19_fresh_time_budget.json)
+sensitivity uses the exact same 24 inputs and three selected models, with
+8,192 actions and 2,048 states. Its request order is frozen before its outcomes.
+The earlier results are retained, and the follow-up is explicitly post-outcome
+diagnosis, not a replacement independent confirmation.
