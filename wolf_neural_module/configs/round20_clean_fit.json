@@ -1,0 +1,62 @@
+{
+  "schema": "clean-prefix-fit-diagnostic/1/config",
+  "status": "frozen_before_model_updates",
+  "inputs": {
+    "bounds": {
+      "path": "local/round20-prefix-supervision-v2/deterministic/dataset.json",
+      "sha256": "5996726ca0050b4bb13eb6a37957d13ebe3725142441e4fec6335efdbe665cd8"
+    },
+    "anchors": {
+      "path": "local/round20-prefix-supervision-v2/deterministic/anchors/dataset.json",
+      "sha256": "f14eaafbcc868d623ad894b47b36e73efb0dfef83bcf6d6172edebed2796c92b"
+    },
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "source_receipt": {
+      "path": "reports/round20_prefix_supervision.json",
+      "sha256": "953de689cf328064ca45c5d87c30d96aedcaa27ba4843264b736ab901dc97bd8"
+    },
+    "consistency": {
+      "path": "local/round20-prefix-supervision-v2/target-consistency.json",
+      "sha256": "da6b1dfc16f10664468f2e4261c18597171b374e76c7a10e4ddc7f777f8b4cb9"
+    }
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "floor_weights": [
+    0,
+    1
+  ],
+  "epochs": 20,
+  "batch_size": 8,
+  "architecture": "conditional width-zero arithmetic controller, catalogue v3",
+  "initialization": "scratch, identical paired seed",
+  "optimizer": "AdamW lr=3e-4 weight_decay=0.01, clip norm 1",
+  "mutable_parameters": "benefit projection/bias and conditional policy matrices; cost/stop/semantic fixed",
+  "sampler": "ancestry_uniform, same paired RNG seed and case order",
+  "objective": "ns2 benefit regression + pairwise policy loss; optional one-sided feasible floor",
+  "root_holdout": "SHA256(round20-fit-root-v1:root), lowest floor(N/4) held; prefixes remain together",
+  "checkpoint_evaluation": "final epoch; held roots never select checkpoint; diagnostic checkpoint cannot guide search",
+  "primary": "held resolved-action best-known NS2 regret, reported against scratch/constant/fit-operation-mean baselines",
+  "secondary": [
+    "observed prediction MSE",
+    "positive floor shortfall",
+    "unmasked winner known/unknown coverage"
+  ],
+  "scope": "root-instance diagnostic inside frozen fit ancestry; no solver or independent template-transfer claim",
+  "resources": {
+    "workers": 1,
+    "mlx_working_set_gib_max": 24,
+    "job_seconds_max": 900,
+    "checkpoint_seconds_max": 240
+  },
+  "original_curriculum_gate_passed": false,
+  "inner_transfer_expression_access": false,
+  "frozen_test_expression_access": false,
+  "production_promoted": false
+}

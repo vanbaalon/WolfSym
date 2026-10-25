@@ -818,3 +818,33 @@ and a fit-root diagnostic cannot establish template transfer. Use the current
 architecture, matched seeds and explicit negative-result reporting before model
 enlargement. The mixed view remains an engineering comparison until its target
 semantics and teacher ancestry meet the relevant experiment's requirements.
+
+## Frozen clean scratch-learning diagnostic
+
+[`round20_clean_fit.json`](../configs/round20_clean_fit.json) specifies a small
+learning diagnostic on the deterministic prefix view before optimizer updates.
+The fixed hash salt `round20-fit-root-v1:` assigns the lowest quarter of twenty
+mathematical roots to a local holdout: fifteen fitting roots and five holdout
+roots. Every prefix and anchor follows its original root. Full-state identity
+overlap is rejected. Global `split=train`, the 12/4 ancestry partition and the
+four reserved inner-transfer groups remain unchanged.
+
+The existing MLX trainer gains opt-in root folds, strict clean-teacher loading
+and benefit-only updates for the current linear conditional controller. Cost,
+stop and semantic parameters are frozen, including AdamW decay. Safe resume
+pins fold, loader, lineage and training sources; existing training defaults keep
+their behavior. New tests verify exact interrupted resume and fixed heads.
+
+Three scratch seeds each receive floor weights zero and one, identical sample
+order and initialization, twenty epochs and batch size eight. Train-only
+ancestry sampling, learning rate 3e-4, weight decay 0.01 and gradient clipping
+remain fixed. Final-epoch checkpoints are compared; holdout outcomes never
+select checkpoints or stop updates. All checkpoints are diagnostic-only, so the
+normal policy loader rejects their use in search. Constant scores,
+fit-operation means and the paired scratch initializer are fixed baselines.
+
+Primary reporting uses known-only held-root NS2 ranking regret, alongside
+prediction error, feasible-floor shortfall and unmasked choice coverage. Four
+resolved holdout contrast panels make this a small learning check, not a solver
+or template-transfer experiment. Original failed gates and selected production
+defaults are unchanged, and negative results will be retained.

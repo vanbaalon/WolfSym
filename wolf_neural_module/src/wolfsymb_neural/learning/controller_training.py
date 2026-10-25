@@ -46,18 +46,26 @@ def ranking_metrics(p,b,action_ids):
 
 def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=3500,max_steps=None,
           mode='pairwise',objective='terminal',semantic_weight=.05,representation='full',sampler='ancestry_uniform',
-          components='full',selection_metric=None,fit_case_ids=None,diagnostic=False,conditional=False,witness_floor_weight=0):
+          components='full',selection_metric=None,fit_case_ids=None,diagnostic=False,conditional=False,witness_floor_weight=0,
+          root_holdout=False,require_clean_teacher=False,benefit_only=False):
     if not 0<seconds<=3600 or not 1<=epochs<=20 or not 1<=batch_size<=256 or not 0<=semantic_weight<=1:raise ValueError('training resource bound')
     if type(witness_floor_weight) not in (int,float) or not np.isfinite(witness_floor_weight) or not 0<=witness_floor_weight<=10:raise ValueError('invalid witness floor weight')
     import mlx.core as mx
     mx.set_memory_limit(24<<30)
     if sampler not in ('uniform','ancestry_uniform'):raise ValueError('unknown sampler')
     if representation not in ('full','without_numbers','without_relations'):raise ValueError('unknown feature ablation')
-    data,source=load_data(dataset)
+    if any(type(v) is not bool for v in (root_holdout,require_clean_teacher,benefit_only)):
+        raise ValueError('invalid diagnostic training option')
+    if root_holdout and (not diagnostic or fit_case_ids is not None):raise ValueError('root holdout requires an unfiltered diagnostic')
+    if benefit_only and width!=0:raise ValueError('benefit-only updates require the linear controller')
+    data,source=load_data(dataset,require_clean_teacher=require_clean_teacher)
     selection_metric=CM.selection_metric(selection_metric)
     if components not in ('full','policy_only') or objective not in CM.OBJECTIVES:raise ValueError('training objective/selection')
     if type(diagnostic) is not bool or fit_case_ids is not None and not diagnostic:raise ValueError('fitting subsets are diagnostic only')
     cases={s:[r for r in source['cases'] if r['split']==s and 'tensors' in r] for s in data}
+    if root_holdout:
+        from .root_holdout import apply
+        data,cases=apply(data,source)
     if fit_case_ids is not None:
         requested=list(fit_case_ids)
         eligible={r['id']:i for i,r in enumerate(cases.get('train',()))}
@@ -81,6 +89,10 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
             'sampler':sampler,'selection_metric':selection_metric,'mode':mode,'objective':objective,'semantic_weight':semantic_weight,'representation':representation,'lr':3e-4,'weight_decay':.01,
             'components':components,'diagnostic':diagnostic,'fit_case_ids':list(fit_case_ids) if fit_case_ids is not None else None,
             'conditional':conditional,'witness_floor_weight':witness_floor_weight,'metrics_schema':CM.VERSION,'metrics_sha256':sha(Path(CM.__file__)),
+            'root_holdout':source['root_holdout']['id'] if root_holdout else None,'require_clean_teacher':require_clean_teacher,
+            'root_holdout_sha256':sha(Path(__file__).with_name('root_holdout.py')) if root_holdout else None,
+            'teacher_lineage_sha256':sha(Path(__file__).with_name('teacher_lineage.py')) if require_clean_teacher else None,
+            'benefit_only':benefit_only,
             'loader_sha256':sha(Path(__file__).with_name('controller_data.py')),'reference_convention':'first-root-factor/1','model_sha256':sha(Path(M.__file__)),'training_sha256':sha(Path(__file__))}
     from collections import Counter
     owners=[r['component'] for r in cases['train']]
@@ -103,6 +115,13 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
     initial_weights=M.initialize(seed,width,conditional=conditional,catalogue=catalogue)
     initial_weights['input.w'][disabled]=0
     p={k:mx.array(v) for k,v in weights.items()};start=time.monotonic();last=start;jobs=0
+    masks={k:np.ones_like(value) for k,value in weights.items()}
+    if benefit_only:
+        masks={k:np.zeros_like(value) for k,value in weights.items()}
+        masks['input.w'][:,0]=1;masks['input.b'][0]=1
+        for k in masks:
+            if k.startswith('policy.'):masks[k].fill(1)
+    update_masks={k:mx.array(v) for k,v in masks.items()}
     def checkpoint(best=False):
         state['rng']=rng.bit_generator.state
         return M.save(directory/'best' if best else directory,{k:np.asarray(v) for k,v in p.items()},width=width,training=state,
@@ -121,12 +140,14 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
             indices=state['order'][state['position']:state['position']+batch_size]
             b={k:mx.array(v[indices]) for k,v in data['train'].items()}
             value,grads=mx.value_and_grad(lambda w:M.loss(w,b,xp=mx,mode=mode,objective=objective,semantic_weight=semantic_weight,components=components,witness_floor_weight=witness_floor_weight))(p)
+            if benefit_only:grads={k:g*update_masks[k] for k,g in grads.items()}
             norm=mx.sqrt(sum(mx.sum(g*g) for g in grads.values()));mx.eval(value,norm)
             if not np.isfinite(float(value)) or not np.isfinite(float(norm)):raise ValueError('non-finite training update')
             step=state['step']+1;clip=mx.minimum(1.,1./mx.maximum(norm,1e-12))
             for k in p:
                 g=grads[k]*clip;m[k]=mx.contiguous(.9*m[k]+.1*g);v[k]=mx.contiguous(.999*v[k]+.001*g*g)
-                p[k]=mx.contiguous(p[k]*(1-3e-4*.01)-3e-4*(m[k]/(1-.9**step))/(mx.sqrt(v[k]/(1-.999**step))+1e-6))
+                decay=(1-3e-4*.01*update_masks[k]) if benefit_only else (1-3e-4*.01)
+                p[k]=mx.contiguous(p[k]*decay-3e-4*(m[k]/(1-.9**step))/(mx.sqrt(v[k]/(1-.999**step))+1e-6))
             mx.eval(p,m,v);state['step']=step;state['position']+=len(indices);jobs+=1
             if diagnostic:state['updates'].append({'step':step,'loss':float(value),'gradient_norm':float(norm)})
             if time.monotonic()-last>=240:checkpoint();last=time.monotonic()
