@@ -650,3 +650,77 @@ read-only. Views retain local proof references, owning expression handles and
 unknown masks. Timing-dependent observations retain feasible bounds rather than
 resolved ranking labels. The four original curriculum thresholds and scratch
 transfer gate remain unchanged; this collection performs no optimizer update.
+
+## Second-batch results: mixed teachers supply the missing growth
+
+The final artifacts are under
+`local/round19-bridge-transfer-v1/targeted-fit-batch2-v3` and pinned by
+[`round19_targeted_routes.json`](../reports/round19_targeted_routes.json).
+All 54 timed teacher results persist and replay; no allowance was restarted.
+There are **38 admitted routes, 37 first-action bounds and 21 bound panels**
+across ten fit ancestry groups. Thirty-four routes are multistep; lengths range
+from one to twelve actions. All 157 unique route edges pass exact, guarded,
+runtime-domain and catalogue checks; seven hash-selected modular checks pass.
+
+The 27 contrast panels supply **71 resolved action observations**, 61 with
+multistep endpoints. Nine continuations are timing-censored and one unresolved;
+none becomes a resolved negative. Four positive censored observations retain
+feasible value bounds. There are 243 true padding slots; a separate unknown
+operation cost makes 244 masked cost slots. The original raw report's padding
+field included that unknown cost; the receipt separates them and source commit
+`1985986` fixes future reports without overwriting the old artifact.
+
+Fresh audit regenerates all 27 original constructors and replays **17,275
+edges / 1,793 nodes**, with zero unchecked or quarantined records. All 862
+hash-selected modular edge checks pass. These new graphs are local additions;
+the original garden remains read-only. They are not production certificates.
+
+All four full-path growth witnesses come from the unchanged one-second neural
+teacher:
+
+| Fit construction | Initial leaves | Neural endpoint | Ten-second B2 endpoint | Neural steps |
+|---|---:|---:|---:|---:|
+| HMM | 188 | 136 | 155 | 12 |
+| Linear elimination | 225 | 214 | 214 | 3 |
+| Dimer ladder | 5,441 | 76 | 82 | 7 |
+| Remainder sequence | 195 | 89 | 91 | 8 |
+
+These inspected fitting roots and unequal offline budgets demonstrate useful
+route complementarity, not an independent performance claim. They explain an
+acquisition failure: a B2-only delayed-breakthrough selector misses the growth
+paths that this learned policy supplies. The second batch has eleven qualifying
+B2 plateau routes. Across both batches the original gate reaches **15 routes,
+six groups, six multistep and zero growth**, below 24/8/8/4. It remains failed;
+root-route witnesses are not substituted for delayed routes. Both planned
+collection batches are consumed, so another identical collection batch is not
+the next action.
+
+All **333 feature rows** agree with native C++ within the existing float32
+tolerances (maximum absolute error 5.73e-6). On 48 mixed bound/anchor panels,
+NumPy and MLX give the same float32 policy-plus-floor loss, with finite gradients
+and zero cost/stop-head gradients. This is a dry gradient check with zero
+optimizer steps. Tests pass **724 ON / 583 OFF**, 141 optional OFF skips; native
+sources, selected weights and defaults remain unchanged.
+
+The next separately frozen protocol should use mixed-teacher route supervision
+and prefix decisions where the continuations diverge:
+
+1. Derive decision states from existing admitted paths, with original ancestry,
+   owning expressions, guards and provenance. Crop witnesses to actual remaining
+   action/depth limits. Re-enumerate the available catalogue with recent-target
+   context; unsupported first moves are excluded, never injected. Count prefixes
+   separately from mathematical seed families.
+2. Pair feasible bounds with equal unguided sibling continuations and resolved
+   value anchors. Retain both successful growth routes and counterexamples;
+   unknown or timed-out alternatives remain masked. Keep the 24 confirmation
+   inputs evaluation-only.
+3. Audit the learned teacher as well as the student. R7 was fitted before the
+   inner split and saw its transfer groups. **Scratch initialization alone does
+   not remove this teacher ancestry.** R7-derived targets and its nominated
+   candidate selections can support engineering diagnostics. A clean transfer
+   comparison must use deterministic-only targets/nominations or a teacher
+   trained exclusively on frozen fit groups with an audited scratch lineage.
+4. Freeze this study's acceptance criteria before fitting, preserving the
+   original failed gate and the 12/4 partition. Use the current architecture and
+   matched seeds/budgets; investigate the data-selection mechanism before model
+   enlargement. This result performs no fitting or promotion.

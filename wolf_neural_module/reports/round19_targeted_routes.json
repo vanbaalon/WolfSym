@@ -1,0 +1,273 @@
+{
+  "schema": "round19-targeted-routes-receipt/1",
+  "date": "2026-10-25",
+  "implementation_commits": [
+    "4f5690e",
+    "25b76f9",
+    "a2db17d",
+    "1985986"
+  ],
+  "collection_source_commit": "25b76f9",
+  "native_version": "0.3.10",
+  "native_sources_changed": false,
+  "artifacts": {
+    "identity": {
+      "path": "local/round19-bridge-transfer-v1/targeted-fit-batch2-v3/identity.json",
+      "sha256": "c9c9d64b7206a4b1be424dc347c9f03890a57a96bb68219bf443af8b65e7bc8c"
+    },
+    "selection": {
+      "path": "local/round19-bridge-transfer-v1/targeted-fit-batch2-v3/selection.json",
+      "sha256": "86afec5461e410d1cf745e074852e899a386bd000df0d077a3f955b1f1246468"
+    },
+    "report": {
+      "path": "local/round19-bridge-transfer-v1/targeted-fit-batch2-v3/report.json",
+      "sha256": "89f55da12e5f3c1b87ab0d992619e47fbcc05ea77e03040cb21d4debee37e7d3"
+    },
+    "diagnosis": {
+      "path": "local/round19-bridge-transfer-v1/targeted-fit-batch2-v3/diagnosis.json",
+      "sha256": "f443db063db22758c6e1762e962f8d3f78b3098ca4f561abd86ed15815fab1ca"
+    },
+    "parity": {
+      "path": "local/round19-bridge-transfer-v1/targeted-fit-batch2-v3/parity.json",
+      "sha256": "26adcc1d81e2a22a3299616f13deb573dc5425ce8c13237eddec46b032dad83b"
+    },
+    "anchor-audit": {
+      "path": "local/round19-bridge-transfer-v1/targeted-fit-batch2-v3/anchor-audit.json",
+      "sha256": "0a416a11e80283b20e5f5c8b77bb02407a2714ff31207b5f1112c1423f2f187c"
+    },
+    "dataset": {
+      "path": "local/round19-bridge-transfer-v1/targeted-fit-batch2-v3/dataset.json",
+      "sha256": "3d38479010faa424b0973c9b1b89d5ec5f435d28eb5eb0cd9dad2803a7d73e2d"
+    },
+    "anchor-rows": {
+      "path": "local/round19-bridge-transfer-v1/targeted-fit-batch2-v3/anchor-rows.json",
+      "sha256": "d2d88c1f423a6b0f095997aa73412da0bd24199bddbc2e80c83117b8e04300ac"
+    }
+  },
+  "anchors_dataset": {
+    "path": "local/round19-bridge-transfer-v1/targeted-fit-batch2-v3/anchors/dataset.json",
+    "sha256": "cc05489d92284c4773a8c8aadd1b8e9737781d566f54a960300a17d2fba5ca1b"
+  },
+  "config": {
+    "path": "configs/round19_targeted_routes.json",
+    "sha256": "b8b7a1df5ddb06e630a5fdecf923e96d8af88da23b8a0d49cf1e4e083a74c2b7"
+  },
+  "scope": {
+    "roots": 27,
+    "components": 12,
+    "minimum_leaf_count": 119,
+    "median_leaf_count": 241,
+    "maximum_leaf_count": 6873,
+    "original_collection_batch": 2,
+    "total_collection_roots": 39,
+    "original_root_cap": 64,
+    "confirmation_roots_used_for_training": 0,
+    "inner_partition_unchanged": true,
+    "inner_transfer_expressions_opened": false,
+    "frozen_test_expressions_opened": false,
+    "original_garden_modified": false,
+    "root_selection": "registered original fit siblings; two per group plus HMM/elimination/partition-function extras; input sizes and hashes only",
+    "collection_budget": "B2 up to 10 s; unchanged R7 policy up to 1 s; depth 16, 8192 actions, 2048 states; offline discovery only"
+  },
+  "routes": {
+    "witnesses": 38,
+    "action_specific_bounds": 37,
+    "panels": 21,
+    "ancestry_groups": 10,
+    "multistep_witnesses": 34,
+    "step_counts": {
+      "1": 4,
+      "2": 4,
+      "3": 11,
+      "4": 3,
+      "5": 5,
+      "6": 1,
+      "7": 6,
+      "8": 3,
+      "12": 1
+    },
+    "temporary_growth_witnesses": 4,
+    "unique_edges_checked": 157,
+    "edge_observations": 166,
+    "modular_checks": {
+      "not_sampled": 150,
+      "passed": 7
+    }
+  },
+  "contrast_anchors": {
+    "panels": 27,
+    "resolved_actions": 71,
+    "resolved_multistep_actions": 61,
+    "statuses": {
+      "checked": 71,
+      "timing_censored": 9,
+      "unresolved": 1
+    },
+    "padding_slots": 243,
+    "masked_cost_slots": 244,
+    "timing_censored_positive_bounds": 4,
+    "actions_per_panel": 3,
+    "array_slots_per_panel": 12,
+    "maximum_continuation_states_per_sibling": 63,
+    "teacher_suffix_forcing": false,
+    "continuation_time_per_sibling": 2,
+    "graph_families": 27,
+    "graph_nodes": 1793,
+    "graph_edges": 17275,
+    "graph_edges_freshly_replayed": 17275,
+    "graph_audit_passed": true,
+    "unchecked_edges": 0,
+    "quarantined": 0
+  },
+  "growth_diagnosis": {
+    "routes": [
+      {
+        "source": "1998236a64cf9d43ecc5a5015cfaacb2513db005112aff6fb85b4452ec61b9b1",
+        "component": "legacy/cayley_bezout_quotient",
+        "proof": "e2832d08823377fe39850d7f8cb4bd5775ce9f852f153f2443317afa6693646f",
+        "arm": "policy",
+        "costs": [
+          225,
+          215,
+          218,
+          214
+        ],
+        "steps": 3,
+        "b2_teacher_after": 214,
+        "policy_after": 214,
+        "policy_beats_long_b2": false
+      },
+      {
+        "source": "0cb92a528c475b5bad04aa6c18d7df2684752ca53be6b89a5fdc95409463434a",
+        "component": "legacy/bayes_net_posterior",
+        "proof": "9a43531f6651f3522e6eb261cb7d02df5deeb6dece895fe8c97e576acaf9fe6e",
+        "arm": "policy",
+        "costs": [
+          188,
+          183,
+          180,
+          172,
+          169,
+          155,
+          158,
+          156,
+          148,
+          145,
+          137,
+          139,
+          136
+        ],
+        "steps": 12,
+        "b2_teacher_after": 155,
+        "policy_after": 136,
+        "policy_beats_long_b2": true
+      },
+      {
+        "source": "0b58a2e9d49a9e479fcb0df2c3850fbf1e24161d4e80e0993bb02a60d7b3e972",
+        "component": "legacy/dimer_ladder",
+        "proof": "62f76bd0639046d0d09f62758a6de63674d177efb478738df02c492cd3264ba2",
+        "arm": "policy",
+        "costs": [
+          5441,
+          90,
+          91,
+          84,
+          85,
+          77,
+          83,
+          76
+        ],
+        "steps": 7,
+        "b2_teacher_after": 82,
+        "policy_after": 76,
+        "policy_beats_long_b2": true
+      },
+      {
+        "source": "2760587a20ff37300ecf67cbd79dfe680d9183791968c49fdfe9e08c63845a32",
+        "component": "legacy/remainder_sequence",
+        "proof": "cfce0970e628b0b7ac9db6f67b1a5b6feeee538c23a1e8f6effcfeaed67bd417",
+        "arm": "policy",
+        "costs": [
+          195,
+          139,
+          115,
+          113,
+          111,
+          102,
+          92,
+          99,
+          89
+        ],
+        "steps": 8,
+        "b2_teacher_after": 91,
+        "policy_after": 89,
+        "policy_beats_long_b2": true
+      }
+    ],
+    "all_from_policy": true,
+    "policy_endpoints_better_than_long_b2": 3,
+    "interpretation": "The B2-only delayed-breakthrough selection misses all four demonstrated growth routes. These are inspected fit roots and unequal offline teacher budgets, not a fair solver comparison."
+  },
+  "curriculum": {
+    "routes_this_batch": 11,
+    "combined_counts": {
+      "accepted_routes": 15,
+      "ancestry_components": 6,
+      "multi_step_routes": 6,
+      "temporary_growth_routes": 0
+    },
+    "required": {
+      "accepted_routes": 24,
+      "ancestry_components": 8,
+      "multi_step_routes": 8,
+      "temporary_growth_routes": 4
+    },
+    "passed": false,
+    "root_bounds_count_as_delayed_routes": false,
+    "collection_batches_remaining": 0,
+    "next": "Stage a separate mixed-teacher/prefix-decision protocol. Retain the failed original gate and all frozen partitions."
+  },
+  "qualification": {
+    "selected_paths_checked": 54,
+    "lost_requests": 0,
+    "native_feature_rows": 333,
+    "native_feature_max_absolute_error": 5.7220458984375e-06,
+    "feature_atol": 1e-05,
+    "feature_rtol": 0.0001,
+    "numpy_loss": 1.3789117336273193,
+    "mlx_loss": 1.3789117336273193,
+    "finite_gradients": true,
+    "cost_and_stop_gradients_zero": true,
+    "python_on": {
+      "passed": 724,
+      "log": {
+        "path": "local/round19-bridge-transfer-v1/targeted-fit-batch2-v3/qualification-on.log",
+        "sha256": "c1596de03b4d684a450d320c0ddac30e14d210d0002becdcd8ccb1645b8b65bb"
+      }
+    },
+    "python_off": {
+      "passed": 583,
+      "skipped": 141,
+      "log": {
+        "path": "local/round19-bridge-transfer-v1/targeted-fit-batch2-v3/qualification-off.log",
+        "sha256": "f03ae05db68d9a051a8ffb407afc711c981ab5ca60277d3d205b7329a1d28438"
+      }
+    },
+    "after_reporting_field_fix": "four targeted tests pass; the fix only separates padding and unknown cost counts",
+    "native_builds": "unchanged frozen runtime; prior ON/OFF and sanitizer qualification inherited"
+  },
+  "provenance_limit": "The R7 learned teacher was trained before the inner split and saw all inner groups. Its targets and its nominated candidate selection are engineering-only for claims of clean inner transfer; scratch initialization alone cannot remove teacher ancestry.",
+  "next_clean_transfer_requirements": [
+    "Use deterministic-only teacher routes and candidate nominations, or a learned teacher fitted exclusively to frozen fit groups with an audited scratch lineage.",
+    "Derive prefix decisions from admitted routes with actual remaining depth/action bounds and explicit recent-target catalogue checks; mask unsupported or unresolved actions.",
+    "Keep prefix examples in their existing ancestry groups; report seed-family counts independently of prefix counts."
+  ],
+  "notes": [
+    "Original raw report used anchor_padding_masked for padding plus unresolved cost slots (244). True padding is 243. Source correction 1985986 separates these; the original raw report is retained.",
+    "The preflight trace-option mismatch was rejected before any timed request; snapshots retain the used source bytes.",
+    "New anchor graphs add data locally; no full old corpus or checkpoint is copied."
+  ],
+  "optimizer_steps": 0,
+  "selected_checkpoint_changed": false,
+  "production_promoted": false
+}

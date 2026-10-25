@@ -4,6 +4,24 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+**The failure-directed training-data batch is checked and complete.**
+[Receipt](round19_targeted_routes.json): 27 registered fit siblings produce
+**38 checked routes / 37 first-action bounds in ten groups**, including 34
+multistep and four growth routes. Focused, equal-budget unguided sibling searches
+provide **71 resolved action observations, 61 multistep**. The new graphs pass
+fresh replay of **17,275 edges**. All 333 feature rows match native C++; mixed
+NumPy/MLX loss and gradient checks pass. Tests: **724 ON / 583 OFF**, 141 skips.
+
+All four growth routes come from the unchanged neural teacher; three reach
+smaller results than the longer B2 teacher on those fit roots. This diagnoses
+complementary routes, not a fair timing comparison. The B2-only plateau gate
+still fails at **15 routes / six groups / six multistep / zero growth** across
+both planned batches. No training or promotion runs. Next stage mixed-teacher
+prefix decisions, retaining the failed original gate. For clean inner transfer,
+teacher ancestry must also be fit-only: R7-derived targets and nominations remain
+engineering diagnostics even when the student starts from scratch.
+[Details and next protocol](../docs/PERFORMANCE_ROUND_19.md).
+
 **Unused fit-instance confirmation and wall-time sensitivity are complete.**
 [Receipt](round19_fresh_confirmation.json): 24 new mathematical instances across
 all twelve fit ancestry groups, three unchanged selected checkpoints, and **575

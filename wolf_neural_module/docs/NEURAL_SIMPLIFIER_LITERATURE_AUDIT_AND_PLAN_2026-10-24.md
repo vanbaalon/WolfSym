@@ -568,3 +568,22 @@ and require the existing curriculum gate before matched scratch training. The
 24 confirmation inputs remain evaluation-only. No optimizer update, larger model
 or promotion follows this diagnostic result. Tests pass 720 ON / 581 OFF, with
 139 optional OFF skips; native code remains unchanged.
+
+### Mixed-teacher data diagnosis — 25 October 2026
+
+The [second fit batch](../reports/round19_targeted_routes.json) adds 38 checked
+routes across ten groups and 71 resolved equal-budget sibling observations,
+61 multistep. All four observed growth routes come from the unchanged neural
+teacher; three reach smaller endpoints than the longer B2 teacher on inspected
+fit roots. A B2-only breakthrough filter misses precisely this complementary
+data. Its original curriculum gate remains failed; no fit or promotion runs.
+
+The next protocol should derive prefix decisions from admitted mixed-teacher
+paths, retaining actual resource bounds, catalogue context and unknown masks.
+It must audit teacher ancestry: R7 saw the inner transfer groups before they
+were reserved, so its targets and nominations remain engineering diagnostics.
+Clean transfer needs deterministic-only data selection or a learned teacher
+trained exclusively on the frozen fit groups; a scratch student is insufficient
+by itself. The existing 12/4 partition and 24 evaluation-only confirmations stay
+fixed. Native feature/loss/gradient checks and fresh replay of 17,275 new anchor
+edges pass; tests pass 724 ON / 583 OFF with 141 skips.
