@@ -28,6 +28,72 @@ from wolfsymb_neural.search.native import from_raw_action, native_limits
 MODULE=Path(__file__).resolve().parents[1]
 
 
+def barrier_oracle(directory,job_seconds=900):
+    """Matched live ordering controls on all admitted fit barrier decisions."""
+    from contextlib import ExitStack
+    from collections import Counter
+    from dataclasses import replace
+    from wolfsymb_neural.learning import inner_partition as P
+    config=load_json(MODULE/'configs/round19_barrier_oracle.json')
+    for item in config['inputs'].values():
+        if sha(MODULE/item['path'])!=item['sha256']:raise ValueError('oracle input changed: '+item['path'])
+    partition=load_json(MODULE/config['inputs']['partition']['path']);P.validate(partition)
+    rows=load_json(MODULE/config['inputs']['teachers']['path'])
+    _,checkpoint=M.load(MODULE/config['checkpoint'])
+    output=directory/'oracle-v1';identity={'schema':'checked-graph-barriers/1/oracle-control','config':config,
+        'script_sha256':sha(__file__),'kernel':kernel.provenance(),'checkpoint_id':checkpoint['id']}
+    _pin(output/'identity.json',identity);observations=[];rng=np.random.default_rng(config['order_seed']);started=time.monotonic()
+    with ExitStack() as stack:
+        solvers={}
+        for arm in config['arms']:
+            solvers[arm]=stack.enter_context(DeadlineSolver(None if arm=='b2' else MODULE/config['checkpoint'],
+                profile='audit-lazy',max_children=512,reserve_every=0 if arm=='b2' else 4,reuse_admission=True,
+                oracle_mode='decode_only' if arm=='decode' else 'priority' if arm=='oracle' else 'off'))
+        for row in rows:
+            if P.role(row,partition)!='fit':raise ValueError('oracle probes accept fit only')
+            source=kernel.decode(row['expression_cbor']);current=source;hints=[]
+            for step in row['teacher_continuation']:
+                action=Action.from_dict(step['action']);args=action.arguments
+                nodes={kernel.digest(n):n for n in kernel.validate(current,Budget(**config['budget']))}
+                hints.append({'source':kernel.encode(current),'target':kernel.encode(nodes[action.target]),
+                    'variable':kernel.encode(nodes[args.variable]) if args.variable else None,'operation':action.operation,
+                    'subset':list(args.subset),'inner_op':args.inner_op,'coeff_op':args.coeff_op})
+                current=execute(current,action,budget=Budget(**config['budget']),conditions=row['conditions'])
+                if kernel.digest(current)!=step['after']:raise VerificationError('oracle route replay differs')
+            for seconds in config['seconds']:
+                budget=replace(Budget(**config['budget']),seconds=seconds);hint=pack(source,budget,hints)
+                for i in rng.permutation(len(config['arms'])):
+                    arm=config['arms'][i];path=output/'observations'/(digest_json([row['id'],seconds,arm])+'.json.gz')
+                    if job_seconds-(time.monotonic()-started)<seconds+2:
+                        save(output/'progress.json',{'status':'checkpointed','observations':len(observations)});return
+                    if path.exists():envelope=read_checked(path)['envelope']
+                    else:
+                        options={'_oracle_hint':hint} if arm in ('decode','oracle') else {}
+                        envelope=solvers[arm].solve_resident(source,budget=budget,**options)
+                        if replay(envelope['result'])!=kernel.decode(envelope['result']['output_cbor']):raise VerificationError('oracle result replay differs')
+                        write_checked(path,{'envelope':envelope})
+                    doc=envelope['result']
+                    observations.append({'id':row['id'],'component':row['component'],'seconds':seconds,'arm':arm,
+                        'before':doc['complexity_before'],'after':doc['complexity_after'],
+                        'oracle_hits':doc['stats'].get('oracle_hits',0),'fallback_reason':doc.get('fallback_reason'),
+                        'worker_completed':envelope['worker_completed'],'path_replayed':True,
+                        'path':str(path.relative_to(output)),'sha256':sha(path)})
+    by={(r['id'],r['seconds'],r['arm']):r for r in observations};comparisons={}
+    for better,control in config['pairs']:
+        entry={}
+        for seconds in config['seconds']:
+            group=[r for r in observations if r['seconds']==seconds and r['arm']==better]
+            gains=[(by[r['id'],seconds,control]['after']-r['after'])/r['before'] for r in group]
+            entry[str(seconds)]={'wins':sum(g>0 for g in gains),'ties':sum(g==0 for g in gains),
+                'losses':sum(g<0 for g in gains),'mean_root_normalized_gain':float(np.mean(gains))}
+        comparisons[better+'_vs_'+control]=entry
+    save(output/'report.json',{'identity':identity,'observations':observations,'comparisons':comparisons,
+        'paths_replayed':len(observations),'model_updates':False,'production_promoted':False,
+        'scope':'one randomized block on inspected familiar fit states; not independent transfer',
+        'oracle_scope':'offline route hints only reorder already proposed actions; discovery excluded'})
+    print(comparisons,flush=True)
+
+
 def barrier_sources(directory,job_seconds=900,baseline=False):
     """Source reservation audit plus checked views over existing fit graphs."""
     from collections import Counter,defaultdict
@@ -663,6 +729,7 @@ def main():
     modes.add_argument('--longer',action='store_true')
     modes.add_argument('--barrier-sources',action='store_true')
     modes.add_argument('--barrier-baseline',action='store_true')
+    modes.add_argument('--barrier-oracle',action='store_true')
     args=parser.parse_args()
     if not 0<args.seconds<=3600:raise ValueError('one-hour job bound')
     if args.reuse_from is not None and not args.longer:raise ValueError('--reuse-from requires --longer')
@@ -675,6 +742,7 @@ def main():
     if args.freeze_partition:return freeze_partition(args.output)
     if args.longer:return collect_longer(args.output,args.seconds,args.reuse_from)
     if args.barrier_sources or args.barrier_baseline:return barrier_sources(args.output,args.seconds,args.barrier_baseline)
+    if args.barrier_oracle:return barrier_oracle(args.output,args.seconds)
     config=load_json(MODULE/'configs/performance_round18.json')
     if kernel.ws._core.neural.version()!=config['native_version']:raise ValueError('bridge native runtime differs')
     prepared=load_json(MODULE/config['prepared']/'prepared.json')

@@ -1,0 +1,76 @@
+{
+  "schema": "checked-graph-barriers/1/oracle-config",
+  "status": "frozen_before_neural_oracle_outcomes",
+  "inputs": {
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "teachers": {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/teacher-rows.json",
+      "sha256": "2b555694e0c84dc8ae2a7ca8fec679921b27eb18712dc8952d9a96b9bfdf251f"
+    },
+    "source_report": {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/report.json",
+      "sha256": "4632300bac288d2a603a3529b6ec4a30b23a5d48ccc396be974e1e1eff685fd0"
+    },
+    "b2_control": {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/baseline-v1/report.json",
+      "sha256": "7b9dd198d6441d694933cd239484cdb9679ce2725f4d2da09e93aad06a4f3af2"
+    },
+    "checkpoint": {
+      "path": "local/round7-data-controls-v1/failure/models/fit/seed-0/best/checkpoint.json",
+      "sha256": "025b1b67ba55f04e34b89b66fc7b0831cd0a8a7eaad7d7126a5d67edf22b9f12"
+    }
+  },
+  "checkpoint": "local/round7-data-controls-v1/failure/models/fit/seed-0/best",
+  "arms": [
+    "b2",
+    "policy",
+    "decode",
+    "oracle"
+  ],
+  "pairs": [
+    [
+      "policy",
+      "b2"
+    ],
+    [
+      "oracle",
+      "decode"
+    ],
+    [
+      "oracle",
+      "b2"
+    ]
+  ],
+  "seconds": [
+    0.1,
+    1.0
+  ],
+  "order_seed": 19,
+  "blocks": 1,
+  "cohort": "all 15 checked fit growth barriers; not selected by current model outcomes",
+  "budget": {
+    "seconds": 30,
+    "catalogue": "v3",
+    "max_states": 128,
+    "max_actions": 512,
+    "max_depth": 8,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "resources": {
+    "resident_processes": 4,
+    "flint_threads_per_process": 1,
+    "requests_concurrent": 1,
+    "job_seconds_max": 900
+  },
+  "discovery_in_allowance": false,
+  "model_updates": false,
+  "inner_transfer_access": false,
+  "frozen_test_access": false,
+  "production_promoted": false,
+  "interpretation": "conditional ordering/feature diagnosis only; original curriculum and transfer gates remain unchanged"
+}
