@@ -43,6 +43,7 @@ double deadline_remaining() {
 void interrupt_all() { g_interrupt_epoch.fetch_add(1, std::memory_order_relaxed); }
 
 InterruptScope::InterruptScope() {
+    check_abort();
     if (t_scope_depth++ == 0) t_scope_epoch = g_interrupt_epoch.load(std::memory_order_relaxed);
 }
 
@@ -54,10 +55,12 @@ CancelToken cancel_token() {
     t.deadline_epoch = t_deadline.epoch;
     t.scoped = t_scope_depth > 0;
     t.scope_epoch = t_scope_epoch;
+    t.abort = capture_abort_state();
     return t;
 }
 
-WorkerScope::WorkerScope(const CancelToken& token) : scoped_(token.scoped) {
+WorkerScope::WorkerScope(const CancelToken& token) : scoped_(token.scoped), saved_abort_(capture_abort_state()) {
+    restore_abort_state(token.abort);
     if (token.seconds > 0) {
         set_deadline(token.seconds);
         t_deadline.epoch = token.deadline_epoch;  // an interrupt before the worker started still counts
@@ -68,11 +71,13 @@ WorkerScope::WorkerScope(const CancelToken& token) : scoped_(token.scoped) {
 }
 
 WorkerScope::~WorkerScope() {
+    restore_abort_state(std::move(saved_abort_));
     if (scoped_) --t_scope_depth;
     clear_deadline();
 }
 
 void check_deadline() {
+    check_abort();
     if (!t_deadline.active) {
         if (t_scope_depth > 0 && g_interrupt_epoch.load(std::memory_order_relaxed) != t_scope_epoch)
             throw TimeBudgetExceeded("operation interrupted");

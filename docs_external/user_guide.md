@@ -250,4 +250,6 @@ The bridge needs the `WolfSymbLink` library (`cmake --build build-rel --target w
 
 ## Errors and budgets
 
-Every error is a `WolfSymbError` subclass with a stable `.code` (`E_PARSE`, `E_DIVISION_BY_ZERO`, `E_UNSUPPORTED_DOMAIN`, ...). Long computations honour `with time_limit(seconds):` and `interrupt_all()`; `set_threads(n)` controls parallel kernels, and results are identical for every thread count.
+Ordinary calculation errors are `WolfSymbError` subclasses with a stable `.code` (`E_PARSE`, `E_DIVISION_BY_ZERO`, `E_UNSUPPORTED_DOMAIN`, ...). Long computations honour `with time_limit(seconds):` and `interrupt_all()`; `set_threads(n)` controls parallel kernels, and results are identical for every thread count.
+
+For a context-preserving, targeted stop use [`AbortController` / `abort_scope` and the `abort()` script command](abort-and-continue.md). `OperationAborted` is a KeyboardInterrupt-style cancellation signal; the next evaluation can reuse the same context.

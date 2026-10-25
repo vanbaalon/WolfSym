@@ -817,6 +817,15 @@ NB_MODULE(_core, m) {
     m.def("clear_deadline", &clear_deadline);
     m.def("deadline_remaining", &deadline_remaining);
     m.def("interrupt_all", &interrupt_all);
+    nb::class_<AbortController>(m, "AbortController")
+        .def(nb::init<>())
+        .def("abort", &AbortController::abort)
+        .def_prop_ro("requested", &AbortController::requested);
+    nb::class_<AbortScope>(m, "AbortScope")
+        .def(nb::init<const AbortController&>())
+        .def("close", &AbortScope::close);
+    m.def("check_abort", &check_abort);
+    m.def("abort_current", &abort_current);
     m.def("measure", &measure, Release());
     m.def("default_actions", [](const Expr& e, long max_candidates) {
         std::vector<Action> acts;

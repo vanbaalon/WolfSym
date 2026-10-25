@@ -165,3 +165,5 @@ tests         Catch2 (cpp/), pytest (unit/, property/, fuzz/, golden/), differen
 reference     Mathematica prototype and reference outputs (to be added)
 docs_external semantics.md (the contract) and ADRs
 ```
+
+A calculation can be aborted while retaining its context using `abort_scope` / `AbortController`, or `abort()` in a script. See [abort and continuation](docs_external/abort-and-continue.md).

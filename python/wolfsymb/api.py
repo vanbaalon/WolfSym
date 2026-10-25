@@ -1680,6 +1680,59 @@ def interrupt_all() -> None:
     _core.interrupt_all()
 
 
+class AbortController:
+    """One-shot, thread-safe cancellation handle for a calculation scope.
+
+    ``abort()`` can be called from a UI/control thread. It never kills the
+    process. Create a new handle for the next calculation; do not reset one
+    while native workers may still hold it.
+    """
+
+    def __init__(self):
+        self._native = _core.AbortController()
+
+    def abort(self) -> bool:
+        return self._native.abort()
+
+    @property
+    def requested(self) -> bool:
+        return self._native.requested
+
+
+@_contextlib.contextmanager
+def abort_scope(controller: AbortController | None = None):
+    """Run a calculation with a targeted abort handle; retain kernel context.
+
+    An abort raises ``errors.OperationAborted`` (a KeyboardInterrupt subclass)
+    and unwinds normally. Native parallel workers inherit the handle. Leaving
+    the scope restores the previous cancellation context, even after abort.
+    Completed assignments and external side effects are not rolled back.
+    A single non-cooperative FLINT/Arb call may finish before observing abort.
+    This stops execution; it is not a suspended native stack or a checkpoint.
+    """
+    controller = controller if controller is not None else AbortController()
+    scope = _core.AbortScope(controller._native)
+    try:
+        _core.check_abort()
+        yield controller
+        _core.check_abort()  # Reject a result that raced with an abort request.
+    finally:
+        scope.close()
+
+
+def check_abort() -> None:
+    """Cancellation checkpoint for Python algorithms inside abort_scope()."""
+    _core.check_abort()
+
+
+def abort(controller: AbortController | None = None) -> bool:
+    """Request a targeted stop; without a handle abort the innermost scope now.
+
+    No active scope means False, never a global interrupt of unrelated work.
+    """
+    return controller.abort() if controller is not None else _core.abort_current()
+
+
 def _budgeted(fn, budget, *args, **kwargs):
     if budget is not None and budget.seconds is not None:
         with time_limit(budget.seconds):
@@ -1932,6 +1985,7 @@ _CAPABILITIES = (
     "equivalent", "evaluate", "evaluate_mod", "leaf_count", "stats", "subexpr", "replace_at", "rebuild",
     "is_expanded", "is_together", "is_factored", "is_collected", "is_apart", "time_limit",
     "interrupt_all", "run", "set_threads", "simplify", "default_actions", "apply_action", "measure",
+    "AbortController", "abort_scope", "abort", "check_abort",
     "quotient_ring", "algebra", "commutator", "anticommutator", "weyl_algebra", "lie_algebra",
     "clifford_algebra", "grassmann_algebra", "q_commuting_algebra", "q_oscillator", "shift_algebra",
     "differential_algebra", "virasoro_algebra", "series_weighted",
@@ -1949,6 +2003,13 @@ def capabilities() -> dict:
         "serialization_schema": 1,
         "functions": {name: callable(getattr(_ws, name, None)) for name in _CAPABILITIES},
         "neural_runtime": hasattr(_core, "neural"),
+        "abort": {
+            "request_scoped": hasattr(_core, "AbortController"),
+            "parallel_workers": hasattr(_core, "AbortController"),
+            "preserves_context": True,
+            "resumes_native_stack": False,
+            "hard_interrupts_foreign_calls": False,
+        },
         "limits": {
             "factor": "over Q, over Q(i) with gaussian=True, over F_p with modulus=p",
             "apart": "over Q; parameters as coefficients",

@@ -554,11 +554,21 @@ class Interpreter:
     # ------------------------------------------------------------ running
 
     def run(self, text: str, name: str = "<script>"):
+        # A script is an abortable evaluation even without a notebook host.
+        # An outer host token remains visible through this nested scope.
+        if hasattr(_core, "AbortController"):
+            with api.abort_scope():
+                return self._run_unscoped(text, name)
+        return self._run_unscoped(text, name)
+
+    def _run_unscoped(self, text: str, name: str):
         started = time.perf_counter()
         self.name = name
         if text.lstrip().startswith("# strict"):
             self.strict = True
         for lineno, stmt in _statements(text):
+            if hasattr(_core, "check_abort"):
+                api.check_abort()
             self.lineno = lineno
             t0 = time.perf_counter()
             names, rhs_text = _destructuring(stmt)
@@ -1090,6 +1100,8 @@ class Interpreter:
         return api.symbol(name)
 
     def eval(self, t, env):
+        if hasattr(_core, "check_abort"):
+            api.check_abort()
         if "atom" in t:
             kind, value = t["atom"], t["value"]
             if kind == "int":
@@ -3203,6 +3215,7 @@ def _space(name, dim=None):
 
 
 BUILTINS = {
+    "abort": api.abort,
     **{k: v for k, v in LIBRARY.items() if v is not None},
     # elementary functions
     "sin": api.sin, "cos": api.cos, "tan": api.tan, "exp": api.exp, "log": api.log, "sqrt": api.sqrt,

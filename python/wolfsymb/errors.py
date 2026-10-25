@@ -1,7 +1,8 @@
 """WolfSymb error taxonomy (PLAN-V4 §3.9).
 
-Every error derives from WolfSymbError and carries a stable machine code in
-``.code`` (part of the versioned API). Classes also derive from the closest
+Ordinary errors derive from WolfSymbError and carry a stable machine code in
+``.code`` (part of the versioned API). OperationAborted is a KeyboardInterrupt
+signal, intentionally outside Exception. Ordinary classes also derive from the closest
 built-in exception, so ``except ZeroDivisionError`` keeps working.
 """
 
@@ -90,11 +91,27 @@ class InternalError(WolfSymbError):
     code = "E_INTERNAL"
 
 
+class OperationAborted(KeyboardInterrupt):
+    """An intentional stop, not an ordinary algorithm failure to catch and retry.
+
+    Like KeyboardInterrupt, this bypasses broad ``except Exception`` fallback
+    handlers. Existing expressions and session bindings remain usable.
+    """
+
+    code = "E_ABORTED"
+
+    def __init__(self, message="calculation aborted", code=None):
+        super().__init__(message)
+        if code is not None:
+            self.code = code
+
+
 _BY_NAME = {
     cls.__name__: cls
     for cls in list(globals().values())
     if isinstance(cls, type) and issubclass(cls, WolfSymbError)
 }
+_BY_NAME["OperationAborted"] = OperationAborted
 
 
 def lookup(name):

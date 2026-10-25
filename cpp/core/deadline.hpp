@@ -8,6 +8,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include "core/abort.hpp"
 
 namespace wolfsymb {
 
@@ -44,6 +45,7 @@ struct CancelToken {
     uint64_t deadline_epoch = 0;
     bool scoped = false;        // the parent is inside an InterruptScope
     uint64_t scope_epoch = 0;
+    AbortState abort;
 };
 CancelToken cancel_token();
 
@@ -55,6 +57,7 @@ public:
 
 private:
     bool scoped_;
+    AbortState saved_abort_;
 };
 
 // Sets a deadline for a scope and restores the previous one on exit.
