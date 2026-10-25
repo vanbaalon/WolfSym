@@ -1,0 +1,190 @@
+{
+  "schema": "neural-barrier-source-receipt/1",
+  "date": "2026-10-25",
+  "implementation_commits": [
+    "1a5b01e",
+    "06fbf78",
+    "34ad985",
+    "22a7ffe"
+  ],
+  "source_audit": {
+    "historical_records": 500,
+    "historical_source_snapshot_hashes_verified": true,
+    "current_v3_replays_of_historical_source": 0,
+    "records_by_status": {
+      "excluded_cross_global_partition": 436,
+      "reserved_original_validation": 64
+    },
+    "cause": "Eight Cramer-projection examples connect the entire old 436-record TRAIN component to reserved global validation via the shared Cramer linear-solve mechanism. Original 64 validation records retain their role.",
+    "original_admission_flags_changed": false,
+    "original_global_roles_changed": false,
+    "frozen_inner_assignment_changed": false
+  },
+  "barriers": {
+    "fit_graphs": 275,
+    "graph_states_screened": 4018,
+    "raw_barrier_candidates": 24,
+    "structurally_distinct_selected": 15,
+    "checked_routes": 15,
+    "ancestry_components": 5,
+    "temporary_growth_routes": 15,
+    "edge_checks": 36,
+    "independent_guarded_points_per_edge": 8,
+    "runtime_source_domain_implied_on_every_edge": true,
+    "modular_statuses": {
+      "not_sampled": 36
+    },
+    "source_leaf_range": [
+      115,
+      867
+    ],
+    "source_leaf_median": 263,
+    "steps_histogram": {
+      "2": 9,
+      "3": 6
+    },
+    "source": "read-only views over existing fit garden, no new teacher search during mining"
+  },
+  "controls": {
+    "initial_b2_requests": 30,
+    "witness_beats_b2_by_seconds": {
+      "0.1": 5,
+      "1.0": 1
+    },
+    "matched_ordering_requests": 120,
+    "selected_policy": "unchanged round-seven seed zero",
+    "comparisons": {
+      "policy_vs_b2": {
+        "0.1": {
+          "wins": 4,
+          "ties": 9,
+          "losses": 2,
+          "mean_root_normalized_gain": 0.02038536976041927
+        },
+        "1.0": {
+          "wins": 5,
+          "ties": 7,
+          "losses": 3,
+          "mean_root_normalized_gain": 0.014046775850774592
+        }
+      },
+      "oracle_vs_decode": {
+        "0.1": {
+          "wins": 7,
+          "ties": 1,
+          "losses": 7,
+          "mean_root_normalized_gain": 0.008337419624098582
+        },
+        "1.0": {
+          "wins": 2,
+          "ties": 9,
+          "losses": 4,
+          "mean_root_normalized_gain": -0.014160512714618245
+        }
+      },
+      "oracle_vs_b2": {
+        "0.1": {
+          "wins": 7,
+          "ties": 0,
+          "losses": 8,
+          "mean_root_normalized_gain": 0.028722789384517864
+        },
+        "1.0": {
+          "wins": 6,
+          "ties": 5,
+          "losses": 4,
+          "mean_root_normalized_gain": -0.00011373686384365164
+        }
+      }
+    },
+    "selected_paths_replayed": 150,
+    "explicit_existing_train_queries": 12,
+    "cohort_queries": 15,
+    "one_randomized_block": true,
+    "held_component_transfer_claim": false,
+    "oracle_discovery_in_allowance": false,
+    "stronger_b2_route_observations": 23,
+    "stronger_routes_with_same_first_action": 2
+  },
+  "qualification": {
+    "module_on_passed": 711,
+    "module_off_passed": 573,
+    "module_off_skipped": 138,
+    "native_sources_unchanged": true,
+    "native_qualification_inherited_from": "round19_frontier_context.json"
+  },
+  "artifacts": [
+    {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/identity.json",
+      "sha256": "07bd6ca5dbda6bed084996ecb93df3f89795ff9366e54553429758bf5e5078e4"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/report.json",
+      "sha256": "4632300bac288d2a603a3529b6ec4a30b23a5d48ccc396be974e1e1eff685fd0"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/source-screen.json",
+      "sha256": "f2060010b7dc01a0937a93ede9830ded4db923f0e44ef463b84d385a69382465"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/inventory.json",
+      "sha256": "d1fb35ba9cf85fd898e665643684efa0bb5bbff45dab0e0f9ca5fc376e88469f"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/teacher-rows.json",
+      "sha256": "2b555694e0c84dc8ae2a7ca8fec679921b27eb18712dc8952d9a96b9bfdf251f"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/baseline-v1/report.json",
+      "sha256": "7b9dd198d6441d694933cd239484cdb9679ce2725f4d2da09e93aad06a4f3af2"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/oracle-v1/report.json",
+      "sha256": "71d1b4a90cc547a4405114c13d8aa64c15b6f0161b37398ed9cf3ea03c7e1f7d"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/barrier-sources-v2/diagnosis.json",
+      "sha256": "409616b973e89988ad323262dec07274c897cbede81fc43741e2730c71ff2eeb"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/barrier-qualification-v1/report.json",
+      "sha256": "86e7a50510ba7abdbb15beb45624c70f71cfe9cc9fc0f447613a98ff6421c55b"
+    },
+    {
+      "path": "configs/round19_barrier_sources.json",
+      "sha256": "e6034cf57dd7174701309d7bd8d690413956f9c21fe8ab513f21124114906a9d"
+    },
+    {
+      "path": "configs/round19_barrier_oracle.json",
+      "sha256": "1056303f138f5f800fe654b4f96fddeb10e780d79dffcd0ba0fbf0fa2a3587c8"
+    },
+    {
+      "path": "reports/round19_bridge_curriculum.json",
+      "sha256": "a3c61da35ed5e3616f5db83daf732f7b8d7c1ddf13551a571a11c65c4cfc786b"
+    }
+  ],
+  "gate_decisions": {
+    "original_plateau_curriculum": "still failed; not replaced by these complementary data",
+    "growth_witness_mathematics": "passed for all 15; observed-graph scope only",
+    "neural_independent_advantage": "not established; inspected familiar fit states",
+    "model_fit": "not run",
+    "production_promotion": false
+  },
+  "next_action": "Refresh action-conditioned bounds from stronger live traces, admitting their checks first; then confirm the structural routing signal on fresh fit inputs before any promotion or broad training.",
+  "model_updates": false,
+  "selected_policy_unchanged": true,
+  "default_changes": false,
+  "outer_validation_expression_access": false,
+  "outer_key_metadata_used_for_reservation": true,
+  "inner_transfer_expression_access": false,
+  "frozen_test_access": false,
+  "production_promoted": false,
+  "limits": [
+    "Twelve of fifteen queries were explicit old training cases, and every ancestry component was seen by the selected model.",
+    "Non-increasing-path barriers and shortest routes refer only to the observed finite graph, not the complete live catalogue.",
+    "Offline witness endpoints and oracle hints exclude discovery; ordering gains are conditional, not a deployable speedup guarantee.",
+    "Neural losses remain, and forcing known routes worsens the mean one-second result versus its matched decode control.",
+    "36 edges satisfy exact/independent checks; the unchanged 5% hash selection sampled none for modular checks in this small set.",
+    "The first barrier-sources-v1 directory is retained as a preliminary diagnostic and excluded from this receipt."
+  ]
+}

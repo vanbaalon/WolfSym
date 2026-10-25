@@ -4,6 +4,24 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+**Fifteen checked growth routes now come from existing fit-only graphs.**
+[Source and ordering receipt](round19_barrier_sources.json): 15 routes / five
+reused ancestry groups, 36 exact/independently checked edges, fresh v3 catalogue
+correspondence and standalone runtime-domain checks. No graph corpus is copied.
+The historical authored source stays outside this fit: its 436-record connected
+TRAIN component overlaps the reserved Cramer-solve lineage; 64 records already
+belong to validation. Original source flags and frozen roles stay unchanged.
+
+In one randomized block on these 15 familiar fitting states, the **unchanged
+selected neural model versus B2 is 4/9/2 at 0.1 s and 5/7/3 at one second**,
+with mean normalized gains +2.04%/+1.40%. Twelve states were explicit old
+training queries. This is conditional diagnostic evidence, not transfer or new
+training benefit. Forcing stored routes loses on average at one second against
+its matched control; targets need refreshing per first action. All **150 control
+paths replay**. Tests pass **711 ON / 573 OFF**, 138 optional skips; native code
+is unchanged. No fit or promotion ran, and the original curriculum gate remains
+failed. [Results and next work](../docs/PERFORMANCE_ROUND_19.md).
+
 **The inner split is frozen and the first longer-route batch is complete.**
 [Receipt](round19_bridge_curriculum.json): **12 fit / 4 transfer groups**,
 48/16 prepared roots. Only **13 of 47** old witness bounds may fit; 34 stay

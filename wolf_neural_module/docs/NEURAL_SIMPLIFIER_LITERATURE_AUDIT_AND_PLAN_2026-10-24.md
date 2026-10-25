@@ -515,3 +515,22 @@ coverage shortage. Retain the richer witnesses, keep the second batch unused,
 and audit harder authored constructions for v3 replay, provenance and overlap
 with the frozen groups. No threshold relaxation, model fit, outer validation or
 promotion follows this pilot.
+
+### Growth witnesses and conditional routing — 25 October 2026
+
+[Round nineteen's complementary source audit](PERFORMANCE_ROUND_19.md) excludes
+the historical authored source from this experiment: its connected 436-record
+TRAIN component shares a Cramer construction with global validation, while the
+other 64 records already retain validation roles. Existing fit-only graphs
+instead provide fifteen freshly checked growth paths across five old ancestry
+groups, without copying a graph corpus.
+
+The unchanged selected model beats B2 on average in a small familiar fitting-state
+diagnostic, with retained losses: 4/9/2 short and 5/7/3 long. Twelve of fifteen
+queries already occurred explicitly in training. Forced known routes regress
+against the matched long-budget control. This supports collecting feasible
+bounds and stronger action-conditioned alternatives rather than treating a
+finite-graph path as an exact optimal policy target. Next refresh the bounds,
+admit their checks, and confirm on fresh fit instances with matched seeds and
+budgets. The original curriculum, independent transfer and promotion gates remain
+open; no new model is trained or selected by this result.

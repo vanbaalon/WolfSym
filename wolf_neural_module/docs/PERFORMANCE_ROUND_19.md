@@ -1,10 +1,12 @@
 # Round nineteen: learn bridges that transfer
 
-**25 October 2026: P0 complete; the first fit-only P1 batch fails its curriculum gate.**
-The ancestry split is frozen before new labels. The batch produces four checked
-routes, including two three-step routes, but lacks breadth and growth examples.
-No model fit has started. See the [candidate receipt](../reports/round19_frontier_context.json)
-and [partition/collection receipt](../reports/round19_bridge_curriculum.json).
+**25 October 2026: P0 complete; complementary garden mining supplies 15 checked growth routes.**
+The first plateau batch still fails its original curriculum gate. Source auditing
+and a four-arm diagnostic now identify both a reservation conflict and useful
+neural strengths on familiar fitting states. No model fit has started.
+See the [candidate receipt](../reports/round19_frontier_context.json),
+[first collection](../reports/round19_bridge_curriculum.json) and
+[source/ordering results](../reports/round19_barrier_sources.json).
 The [planning manifest](../configs/performance_round19.json) pins the preceding
 artifacts, controls, resource limits and gates. It is a planning schema, not an
 executable campaign configuration. Freeze executable configurations and source
@@ -195,8 +197,9 @@ future scheduler experiment, not part of the existing one-way handoff mode.
 
 ## Execution and reporting
 
-The next task is **audit a harder authored multi-step construction source** before
-spending the remaining P1 batch. Reuse the
+The next task is **refresh action-conditioned bounds from stronger live traces**,
+then confirm the structural routing signal on fresh fit inputs before spending
+the remaining collection batch or fitting. Reuse the
 existing bridge/data/training entry points and shared garden rather than adding
 another corpus copy. Store new outputs under
 `local/round19-bridge-transfer-v1`; builds stay under `.build`. Use at most eight
@@ -339,3 +342,99 @@ eligible harder constructions, particularly routes with temporary growth. The
 existing authored multi-step collection is a candidate source, subject to its
 original global partition, provenance, v3 replay and overlap with the frozen
 inner groups. No extracted notebook expression becomes training data.
+
+## Source audit and a cheap growth curriculum
+
+Commits `1a5b01e`, `06fbf78` and `34ad985` screen the historical source and reuse
+the existing fit garden. The historical export, all twelve archived source-file
+hashes and its prior derived partition verify without executing archived code or
+decoding historical expressions. Earlier engineering authorization remains
+documented; this experiment enforces the frozen cross-registry reservations.
+
+The authored collection has **436 TRAIN records in one connected construction/
+motif component**, plus 64 previously reserved validation records. Eight Cramer
+projection examples share the concrete column-replacement determinant quotient
+construction with the reserved Cramer-solve group (`legacy/bridge_impedance`).
+This is a specific construction mechanism, not a shared determinant topic.
+The reservation propagates to the whole 436-record component. All 500 records
+remain outside this fit, with their original flags and global assignments intact.
+No fresh v3 replay is attempted for an already excluded source.
+
+Instead, a read-only scan of **275 existing fit graph families** finds 24 growth
+barrier candidates among 4,018 eligible source-state views. A barrier means that
+the best recorded path reaches a lower cost than all recorded non-increasing
+paths within depth eight. It says nothing about missing live actions. Positive
+terminal gain must also exceed the 0.01-per-action work penalty.
+
+The [source configuration](../configs/round19_barrier_sources.json) retains **15
+structurally distinct sources across five existing ancestry groups** after
+structural deduplication and family/component caps. All fifteen replay under
+current v3 fresh audited catalogues. Nine routes have two actions and six have
+three; **all temporarily grow**. Source sizes are 115–867 leaves, median 263;
+there are no new large-stratum examples or independent ancestry groups.
+
+Every selected edge receives exact and independent checks, eight guarded sample
+points, and a standalone runtime-domain implication check. Extra ancestral
+guards cannot make an otherwise inadmissible runtime path eligible. All 36
+edges and all 15 endpoints pass. The unchanged deterministic 5% modular hash
+selection samples no edge in this small set; statuses remain `not_sampled`.
+These remain research checks, not production certificates.
+
+New teacher rows explicitly use `proposal_profile="audit-lazy"`; matched sibling
+branches use the same profile. Rows without that field retain legacy behavior.
+The source graphs and CBOR store are reused; no graph corpus is copied. Fresh
+replay and role checks preserve the frozen fit ancestry. This is a complementary
+data source; it does **not** turn the failed plateau curriculum gate into a pass.
+
+## Live B2 and neural ordering diagnosis
+
+Initial B2 controls use 0.1 and one second on all fifteen fitting decisions.
+The offline witness endpoint beats B2 on **5/15 short** and **1/15 long** cases.
+Discovery is excluded. A graph barrier is often bypassed by a better live route,
+so it cannot be treated as a mandatory growth sequence.
+
+Commit `22a7ffe` freezes a four-arm follow-up on all fifteen states: B2, the
+unchanged selected round-seven policy, that policy with hint decoding only,
+and the same policy with live queue-priority hints. The [configuration](../configs/round19_barrier_oracle.json)
+fixes budgets and randomized order before model/oracle outcomes. Hints only
+reorder already proposed moves; they do not inject absent actions. All **120
+returned paths replay**, alongside 30 from the initial B2 controls.
+
+| Comparison | Budget | Wins / ties / losses | Mean root-normalized gain |
+|---|---:|---:|---:|
+| Selected neural versus B2 | 0.1 s | 4 / 9 / 2 | +2.04% |
+| Selected neural versus B2 | 1 s | 5 / 7 / 3 | +1.40% |
+| Route-priority oracle versus matched decode control | 0.1 s | 7 / 1 / 7 | +0.83% |
+| Route-priority oracle versus matched decode control | 1 s | 2 / 9 / 4 | −1.42% |
+
+The existing model has useful pockets here: elimination cases win twice and tie
+once at one second; sensitivity recursions win twice. Poles are mixed and lose
+on average at one second; Euclidean remainder cases mostly tie and include one
+long-budget loss. These are hypotheses for structural and budget-aware routing,
+not permission to hard-code family names into the solver.
+
+**Twelve of fifteen states are explicit old training queries**, and all five
+ancestry groups were seen by this model. This is one randomized fitting-state
+block, with no new weights, independent transfer claim or promotion. Positive
+means do not cancel the retained losses. Frozen tests and inner-transfer
+expression blobs remain closed.
+
+The follow-up also finds 23 B2 observations with better endpoints than the old
+witness. Only **two** start with the same first action. A better root-level
+endpoint must not be credited to an unrelated growth action. Refresh candidate
+bounds per source **and first action**, replay/check the selected stronger paths,
+and leave unresolved alternatives masked. Stored routes supply feasible bounds;
+forcing them or training their endpoints as exact optimum targets can regress a
+better policy. The current refresh candidates are metadata with
+`training_admitted=false`, pending their per-edge admission checks.
+
+Final Python qualification passes **711 ON / 573 OFF**, with 138 optional OFF
+skips. Native sources and selected weights are unchanged; prior native build,
+sanitizer, linkage and default-trace evidence remains applicable. Final artifacts
+are under `local/round19-bridge-transfer-v1/barrier-sources-v2`; the preliminary
+`barrier-sources-v1` directory is retained and excluded from the final receipt.
+
+The next experiment should refresh those action-conditioned targets, then
+prospectively confirm the routing signal on fresh instances within fit ancestry,
+with matched seeds/budgets. Keep the original breadth, large-input and transfer
+gates open. No larger architecture or broad fit follows this conditional result.

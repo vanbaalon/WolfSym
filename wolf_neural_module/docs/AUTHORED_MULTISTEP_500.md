@@ -1,6 +1,14 @@
 # Notebook-inspired multi-step simplification examples (500)
 
 Status: **checked candidate collection, 24 October 2026.**
+
+Later derived use is recorded in [engineering admission](../reports/multistep_training_admission.json).
+The [round-nineteen cross-registry audit](../reports/round19_barrier_sources.json)
+excludes this source from its frozen fit: the connected 436-record TRAIN component
+shares Cramer-solve ancestry with reserved global validation; the other 64 records
+retain their prior validation role. The original export and flags below remain
+unchanged.
+
 - Every record is `split="unassigned"` and `training_admitted=false`.
 - Human review is pending.
 - Admission to training is a separate decision (§6).
