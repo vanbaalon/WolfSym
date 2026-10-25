@@ -7,7 +7,7 @@
 
 ## Details
 
-- Mathematica: `Count[list, pattern]`. Difference: the second argument is a value compared by equality, not a pattern; to count matches use `length(cases(list, pattern))`.
+- Mathematica: `Count[list, pattern]`. The second argument is a pattern (see `cases`) or a value compared by equality; only the elements of level 1 are counted.
 
 ## Examples
 
@@ -27,10 +27,14 @@ count({1, 2, 1}, 5)
 ```ws
 count({{1}, {1}, {2}}, {1})
 count({1/2, 2/4, 3/4}, 1/2)
+count({1, a, 2, f(x)}, cond(?n, integerQ(n)))
+count({1, a, 2, f(x)}, f(?_))
 ```
 ```text
 2
 2
+2
+1
 ```
 
 ### Properties and relations

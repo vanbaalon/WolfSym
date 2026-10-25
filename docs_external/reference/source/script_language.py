@@ -61,6 +61,7 @@ ENTRIES = [
            ("lhs = rhs", "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."),
            ("x -> v, list(x -> 1, y -> 2)", "rules; a bare name on the left is the symbol."),
            ("e /. rules", "replaces everything matching the rules (Mathematica `ReplaceAll`)."),
+           ("!c", "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."),
            ("e // f, e // f(a)", "postfix application: `f(e)`, `f(e, a)`."),
            ("a && b, a || b", "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."),
            ("a < b, a > b, a <= b, a >= b, a != b", "comparisons: true or false when decided, else an unevaluated predicate."),
@@ -68,13 +69,14 @@ ENTRIES = [
            ("e @ subst(x -> v), f(x) := body @ uses(g)", "options: attributes after `@`, the loosest operator."),
            ("?x, ?x...", "pattern variables in definitions and rules: one argument, and a sequence.")],
           module="wolfsymb.script",
-          aliases=["/.", "//", "->", ":=", "::", "&&", "||", "<", ">", "<=", ">=", "!=", "="],
+          aliases=["/.", "//", "->", ":=", "::", "&&", "||", "<", ">", "<=", ">=", "!=", "=", "!"],
           details=["Mathematica: `:=` is `=` (values here are computed once, on assignment), `=` is `==`, `/.` is `ReplaceAll`, "
                    "`->` is `Rule`, `//` is the postfix `//`, `?x` is `x_`, `?x...` is `x___`.",
                    "Precedence: `/.` binds tighter than `=`, `:=` and `|->`, so `a := e /. x -> 1` assigns the substituted "
                    "value and `check(e /. x -> 1 = 0)` compares after substituting. `//` is the loosest apart from `@`: "
                    "`a := e // f` assigns `f(e)`. `::` binds like a call.",
-                   "There is no prefix `!`: write `not(c)`. Equations written with `=` are values: `x^2 = 4` stays an "
+                   "Prefix `!` is `not`: it binds tighter than `&&` and looser than `=`, so `!a && b` is `not(a) && b` and "
+                   "`!a = b` is `not(a = b)`. Equations written with `=` are values: `x^2 = 4` stays an "
                    "equation, `solve(x^2 = 4, x)` solves it.",
                    "A bare name as the left side of a rule, or as a `diff`/`solve`/`coefficient` variable, is the symbol "
                    "even when it has a value (a warning is printed). A rule list can be written `{x -> 1, y -> 2}`.",
@@ -89,7 +91,7 @@ ENTRIES = [
               "Equations and rules": [
                   "%ws\nx^2 = 4\nsolve(x^2 = 4, x)\nsolve(x - 4 = 0 && y - x = 1, {x, y})\nr := x -> 2\nr"],
               "Logic and comparison": [
-                  "%ws\n1 < 2 && 2 < 3\n1 < 2 || foo\nnot(1 < 2)\n2 >= 3\n2 != 3\nx < y"],
+                  "%ws\n1 < 2 && 2 < 3\n1 < 2 || foo\nnot(1 < 2)\n!(1 < 2)\n!(2 = 3) && 1 < 2\n2 >= 3\n2 != 3\nx < y"],
               "Patterns": [
                   "%ws\nf(?u) := u^2\nf(3)\nh(?x...) := total(list(x))\nh(1, 2, 3)"],
               "Options": [
@@ -98,13 +100,17 @@ ENTRIES = [
 
     entry("assume", [("assume(r > 0, M > 0)", "makes the names positive symbols for the rest of the script.")],
           module="wolfsymb.script",
-          details=["Each argument must have the form `name > 0` or `name >= 0`. Afterwards `simplify`, `sqrt` identities "
-                   "and `integrate` use the assumption: `simplify(sqrt(r^2))` is `r`.",
-                   "Mathematica: `$Assumptions = r > 0`; the scoped version is `assuming`. An isolated function can carry its own "
-                   "assumption: `f(r) := ... @ assume(r > 0)`.",
-                   "Only positivity of a bare name is supported; other conditions raise an error."],
+          details=["Each argument is a condition on a name: `x > 0` or `x >= 0` (positive), `x < 0` or `x <= 0` (negative), the "
+                   "mirrored forms `0 < x`, `element(x, reals)` or `element(x, integers)`. Several conditions are separated by commas "
+                   "or `&&`. Afterwards `simplify`, `sqrt` identities and `integrate` use the assumption: "
+                   "`simplify(sqrt(r^2))` is `r`, and `simplify(sqrt(x^2))` is `-x` after `assume(x < 0)`.",
+                   "Mathematica: `$Assumptions = r > 0`; the scoped version is `assuming`. The attribute `@ assume(...)` works on any expression "
+                   "and follows a function's parameter: after `R(r) := simplify(sqrt(r^2)) @ assume(r > 0)`, `R(q)` is `q` for any argument q.",
+                   "The conditions are on bare names (no `x + y > 0`); anything else raises an error that lists the accepted forms."],
           examples={"Basic examples": ["%ws\nsimplify(sqrt(r^2))\nassume(r > 0)\nsimplify(sqrt(r^2))\nsimplify(sqrt(s^2))"],
-                    "Several names": ["%ws\nassume(M > 0, b > 0)\nsimplify(sqrt(M^2 b^2))"]},
+                    "Several names": ["%ws\nassume(M > 0, b > 0)\nsimplify(sqrt(M^2 b^2))"],
+                    "Other conditions": ["%ws\nassume(x < 0 && element(n, integers))\nsimplify(sqrt(x^2))"],
+                    "As an attribute": ["%ws\nR(r) := simplify(sqrt(r^2)) @ assume(r > 0)\nR(q)\nsimplify(sqrt(q^2))"]},
           related=["assuming", "simplify"], guides=G, setup=S),
 
     entry("assuming", [("assuming(conditions, body)", "the value of body, simplified once more with the conditions' names positive when body ends in `simplify(...)`.")],
@@ -159,10 +165,17 @@ ENTRIES = [
     entry("lam", [("x |-> body", "an anonymous function of one variable."), ("(x, y) |-> body", "an anonymous function of several variables.")],
           module="wolfsymb.script", aliases=["Function"],
           details=["Mathematica: `Function[x, body]`. The internal head `lam` is what `|->` produces; write the arrow.",
+                   "The body extends over comparisons and logic: `x |-> x > 2` is a predicate (`select(l, x |-> x > 2)`) and "
+                   "`map(t |-> t^2, l)` works. Only `//`, `|>` and `@` end a lambda body.",
+                   "A pattern as the parameter makes a delayed pattern rule: `f(?x) |-> x^2` rewrites each `f(a)` to `a^2` "
+                   "(`cases({f(1), g(2), f(3)}, f(?x) |-> x^2)` is `{1, 9}`). Inside `/.` write the rule in parentheses, "
+                   "`e /. (f(?x) |-> x^2)`, because `/.` binds tighter than the left side of the arrow.",
                    "Free names in the body are read when the lambda is called (late binding, as for ordinary definitions): "
                    "a global changed afterwards changes the result.",
                    "`e @ subst(...)` inside a lambda body applies to the body: `s |-> e @ subst(u -> s)`."],
           examples={"Basic examples": ["%ws\nf := t |-> t^2 + 1\nf(3)\nh := (x, y) |-> x - y\nh(5, 2)"],
+                    "Predicates": ["%ws\nselect({1, 2, 3, 4}, x |-> x > 2)\nmap(t |-> t^2, {1, 2, 3})"],
+                    "Pattern rules": ["%ws\ncases({p(1), g(2), p(3)}, p(?x) |-> x^2)\n{p(1), g(2)} /. (p(?x) |-> x^2)"],
                     "Late binding": ["%ws\nk := 5\nc := t |-> t + k\nc(1)\nk := 100\nc(1)"],
                     "As an argument": ["%ws\nsq(x) := x^2\nmap(sq, {1, 2, 3})\nmap((t |-> t^3), {1, 2, 3})"]},
           related=["operators", "subst"], guides=G, setup=S),
@@ -193,8 +206,13 @@ ENTRIES = [
           module="wolfsymb.script",
           details=["`cond` only appears on the left of a definition; it is a guard, not Mathematica's `Which`. Clauses "
                    "are tried in order; a call for which no clause matches stays unevaluated.",
+                   "A guard that cannot be decided for a symbolic argument does not fire (`h(y)` stays unevaluated). A general clause "
+                   "`f(n) := 1` matches every argument, symbolic ones included, so a guarded clause added after it is never reached: "
+                   "put guarded clauses first.",
                    "Use `if` to choose between values in an expression."],
           examples={"Basic examples": ["%ws\ncond(root(x), x > 0) := sqrt(x)\ncond(root(x), x < 0) := I sqrt(-x)\nroot(4)\nroot(-4)\nroot(0)"],
+                    "Undecided guard": ["%ws\ncond(h(x), x > 0) := 2\nh(3)\nh(-3)\nh(y)"],
+                    "General clause": ["%ws\nsgn(0) := 0\nsgn(n) := 1\ncond(sgn(x), x > 0) := 2\nsgn(x)\nsgn(-3)"],
                     "Several arguments": ["%ws\ncond(big(x, y), x > y) := x\ncond(big(x, y), x <= y) := y\nbig(3, 7)\nbig(9, 2)"]},
           related=["if", "operators"], guides=G, setup=S),
 
@@ -241,20 +259,30 @@ ENTRIES = [
     entry("sum", [("sum[k : a .. b](e)", "the sum of e for k = a, ..., b."),
                   ("sum[k : list](e)", "the sum over the elements of a list.")],
           module="wolfsymb.script", aliases=["Sum"],
-          details=["Mathematica: `Sum[e, {k, a, b}]`. With numeric bounds the terms are added exactly. With a symbolic upper "
-                   "bound and a summand polynomial in k the closed form is found by interpolation and verified: "
-                   "`sum[k : 1 .. n](k^2)`. Infinite sums (`inf` as a bound) are not supported.",
+          details=["Mathematica: `Sum[e, {k, a, b}]`. With numeric bounds the terms are added exactly. Symbolic or infinite "
+                   "bounds give closed forms for: polynomial summands (`sum[k : 1 .. n](k^2)`); geometric terms and a polynomial "
+                   "times a geometric term (`sum[k : 1 .. n](k 2^k)`); alternating sums (`sum[k : 0 .. inf]((-1)^k/(2 k + 1))` is "
+                   "pi/4); and rational summands, by partial fractions and polygamma (`sum[k : 1 .. n](1/(k (k + 1)))` is "
+                   "n/(n + 1), `sum[k : 1 .. inf](1/k^2)` is pi^2/6, `sum[k : 1 .. inf](1/k^3)` is zeta(3)).",
+                   "A divergent sum, a pole inside the range or a summand without a closed form is an error that says why "
+                   "(the sum diverges; a pole at k = ...; the denominator does not split into linear factors).",
                    "The variable is local. Sums nest, and also appear in index expressions (`sum[j : 0 .. 2](A[i, j] v[j])`)."],
           examples={"Basic examples": ["%ws\nsum[k : 1 .. 100](k)\nsum[k : 1 .. 4](1/k)\nsum[k : {1, 4, 9}](k)"],
-                    "Symbolic": ["%ws\nsum[k : 1 .. n](k^2)\nsum[k : 1 .. 3](x^k)\nsum[k : 0 .. 2](sum[j : 0 .. k](j))"]},
+                    "Symbolic": ["%ws\nsum[k : 1 .. n](k^2)\nsum[k : 1 .. 3](x^k)\nsum[k : 0 .. 2](sum[j : 0 .. k](j))"],
+                    "Closed forms": ["%ws\nsum[k : 1 .. n](k 2^k)\nsum[k : 1 .. n](1/(k (k + 1)))\nsum[k : 0 .. inf](1/2^k)"],
+                    "Infinite sums": ["%ws\nsum[k : 1 .. inf](1/k^2)\nsum[k : 1 .. inf](1/k^3)\nsum[k : 0 .. inf]((-1)^k/(2 k + 1))\nsum[k : 0 .. inf]((-1)^(k + 1)/(k + 1))"]},
           related=["product", "table"], guides=G, setup=S),
 
     entry("product", [("product[k : a .. b](e)", "the product of e for k = a, ..., b."),
                       ("product[k : list](e)", "the product over the elements of a list.")],
           module="wolfsymb.script", aliases=["Product"],
-          details=["Mathematica: `Product[e, {k, a, b}]`. The bounds must be numbers; an empty range gives 1."],
+          details=["Mathematica: `Product[e, {k, a, b}]`. With numeric bounds the factors are multiplied; an empty range gives 1. "
+                   "With a symbolic upper bound, a rational factor whose numerator and denominator split into linear factors "
+                   "over the rationals gives factorials and Pochhammer symbols: `product[k : 1 .. n](k)` is `factorial(n)`, "
+                   "`product[k : 1 .. n](k + 1/2)` is `pochhammer(3/2, n)`. Otherwise an error says why."],
           examples={"Basic examples": ["%ws\nproduct[k : 1 .. 5](k)\nproduct[k : 1 .. 0](k)"],
-                    "Symbolic body": ["%ws\nproduct[k : 1 .. 3](x + k)\nexpand(product[k : 1 .. 3](x + k))"]},
+                    "Symbolic body": ["%ws\nproduct[k : 1 .. 3](x + k)\nexpand(product[k : 1 .. 3](x + k))"],
+                    "Symbolic bounds": ["%ws\nproduct[k : 1 .. n](k)\nproduct[k : 1 .. n](k + 1/2)"]},
           related=["sum", "table"], guides=G, setup=S),
 
     entry("lim", [("lim[x -> a](e)", "the limit of e as x approaches a (a may be inf).")],

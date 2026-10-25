@@ -8,7 +8,7 @@
 ## Details
 
 - Mathematica: `Inverse[m]`. Gauss-Jordan elimination with the entries brought to canonical rational form; diagonal matrices are inverted entry by entry. A singular matrix is an error.
-- It takes a matrix, not a `metric` object: use `inverse(components(g))` for g^ab.
+- For a `metric` object it gives the inverse metric g^ab (the same as `inverse(components(g))`).
 
 ## Examples
 
@@ -27,9 +27,11 @@ inverse({{a, b}, {c, d}})
 
 ```ws
 g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})
+inverse(g)
 inverse(components(g))
 ```
 ```text
+{{1 / r^2, 0}, {0, 1 / (r^2 * sin(th)^2)}}
 {{1 / r^2, 0}, {0, 1 / (r^2 * sin(th)^2)}}
 ```
 

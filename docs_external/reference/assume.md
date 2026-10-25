@@ -7,9 +7,9 @@
 
 ## Details
 
-- Each argument must have the form `name > 0` or `name >= 0`. Afterwards `simplify`, `sqrt` identities and `integrate` use the assumption: `simplify(sqrt(r^2))` is `r`.
-- Mathematica: `$Assumptions = r > 0`; the scoped version is `assuming`. An isolated function can carry its own assumption: `f(r) := ... @ assume(r > 0)`.
-- Only positivity of a bare name is supported; other conditions raise an error.
+- Each argument is a condition on a name: `x > 0` or `x >= 0` (positive), `x < 0` or `x <= 0` (negative), the mirrored forms `0 < x`, `element(x, reals)` or `element(x, integers)`. Several conditions are separated by commas or `&&`. Afterwards `simplify`, `sqrt` identities and `integrate` use the assumption: `simplify(sqrt(r^2))` is `r`, and `simplify(sqrt(x^2))` is `-x` after `assume(x < 0)`.
+- Mathematica: `$Assumptions = r > 0`; the scoped version is `assuming`. The attribute `@ assume(...)` works on any expression and follows a function's parameter: after `R(r) := simplify(sqrt(r^2)) @ assume(r > 0)`, `R(q)` is `q` for any argument q.
+- The conditions are on bare names (no `x + y > 0`); anything else raises an error that lists the accepted forms.
 
 ## Examples
 
@@ -35,6 +35,28 @@ simplify(sqrt(M^2 b^2))
 ```
 ```text
 M * b
+```
+
+### Other conditions
+
+```ws
+assume(x < 0 && element(n, integers))
+simplify(sqrt(x^2))
+```
+```text
+-x
+```
+
+### As an attribute
+
+```ws
+R(r) := simplify(sqrt(r^2)) @ assume(r > 0)
+R(q)
+simplify(sqrt(q^2))
+```
+```text
+q
+sqrt(q^2)
 ```
 
 ## Related functions

@@ -22,14 +22,16 @@ transforming and counting lists, and for taking expressions apart. A list is wri
 (`evenQ`, `f`), a pure function `x |-> x^2` or `(a, b) |-> a + b`, or a user function `f(x) := ...`.
 
 Conventions shared by the whole library.
-- Equality is structural: `count`, `position`, `memberQ`, `deleteDuplicates`, `union`, `complement` and
-  `intersection` compare elements with `same` equality (`1/2` equals `2/4`; `1` and `x` differ), not with
-  patterns. Patterns are used by `cases`, `deleteCases` and `matchQ` only.
+- Equality is structural: `deleteDuplicates`, `union`, `complement` and `intersection` compare elements with
+  `same` equality (`1/2` equals `2/4`; `1` and `x` differ). `cases`, `deleteCases`, `matchQ`, `count`,
+  `position`, `memberQ` and `freeQ` accept patterns; a pattern without blanks is a literal compared by
+  equality.
 - A sum or product is read as a list of its terms or factors in Mathematica's canonical order by `first`,
   `last`, `rest`, `most`, `reverse`, `map`, `join`, `part` and `length`. The result of `rest(a + b + c)` is the
   list `{b, c}`, not `b + c` as in Mathematica; only `map` rebuilds the head (`map(f, a + b)` is `f(a) + f(b)`).
-- Pure functions whose body is a comparison need parentheses: write `x |-> (x > 2)`. Without them `x |-> x > 2`
-  is read as `(x |-> x) > 2` and fails.
+- A pure function body extends over comparisons and logic: `x |-> x > 2` is a predicate and
+  `map(t |-> t^2, l)` works. Only `//`, `|>` and `@` end the body; parenthesise a pure function that is
+  followed by one of those.
 - Inexact numbers are not accepted (`2.5` is an error): write fractions.
 """,
     sections=[
@@ -43,7 +45,7 @@ Conventions shared by the whole library.
                           "intersection", "sow"]),
         ("Combinatorics", ["subsets", "permutations", "integerPartitions", "tuples"]),
         ("Parts and heads", ["part", "first", "last", "rest", "most", "take", "drop", "length", "dimensions",
-                             "lhs", "rhs", "op", "headQ"]),
+                             "span", "lhs", "rhs", "op", "headQ", "listQ"]),
     ],
 )
 
@@ -56,8 +58,7 @@ ENTRIES = [
       ["Mathematica: `Range[n]`, `Range[a, b]`, `Range[a, b, step]`. `rangeList` is the same function.",
        "The bounds and the step are exact numbers (integers or fractions, `range(0, 1, 1/4)`); the list is empty "
        "when the first element is already above the bound (`range(0)`, `range(5, 1)`).",
-       "Difference from Mathematica: a negative step is not supported and gives the empty list "
-       "(`range(10, 1, -3)` is `{}`, where Mathematica gives `{10, 7, 4, 1}`)."],
+             "A negative step counts down (`range(10, 1, -3)` is `{10, 7, 4, 1}`); a step of 0 is an error."],
       {"Basic examples": ["%ws\nrange(5)\nrange(2, 6)"],
        "Scope": ["%ws\nrange(0, 1, 1/4)\nrange(1/2, 3)\nrange(0)\nrange(10, 1, -3)"],
        "Properties and relations": ["%ws\ntotal(range(100))\ntimesList(range(5))\nmap(k |-> k^2, range(5))"]},
@@ -67,7 +68,7 @@ ENTRIES = [
                     ("rangeList(a, b)", "the list of the values a, a + 1, ... not above b."),
                     ("rangeList(a, b, step)", "the list of the values a, a + step, ... not above b.")],
       ["Range"],
-      ["An alias of `range`, with the same behaviour (including the empty result for a negative step)."],
+      ["An alias of `range`, with the same behaviour (including negative steps)."],
       {"Basic examples": ["%ws\nrangeList(4)\nrangeList(3, 7)"],
        "Properties and relations": ["%ws\nrangeList(1, 3, 1/2)\nrangeList(6) = range(6)"]},
       related=["range"]),
@@ -160,11 +161,12 @@ ENTRIES = [
       ["ArrayFlatten"],
       ["Mathematica: `ArrayFlatten[{{A, B}, {C, D}}]`. Each block is a matrix (a list of rows); the blocks of one row "
        "must have the same height, and the result has the rows of the blocks side by side.",
-       "Difference from Mathematica: a scalar or zero block (`0` standing for a zero matrix) is not supported and "
-       "raises `arrayFlatten: scalar blocks need a known width`; write the zero block with `constantArray(0, {r, c})`."],
+       "A scalar block c (such as `0` for a zero block) is filled with c to the size its block row and block column "
+       "give, as in Mathematica; a row or column made only of scalars has no size and is an error."],
       {"Basic examples": ["%ws\narrayFlatten({{{{1, 2}, {3, 4}}, {{5}, {6}}}})"],
        "Scope": ["%ws\narrayFlatten({{{{1, 2}, {3, 4}}, {{5}, {6}}}, {{{7, 8}}, {{9}}}})",
-                 "%ws\narrayFlatten({{identity(2), constantArray(0, {2, 1})}, {constantArray(0, {1, 2}), {{5}}}})"],
+                 "%ws\narrayFlatten({{identity(2), constantArray(0, {2, 1})}, {constantArray(0, {1, 2}), {{5}}}})",
+                 "%ws\narrayFlatten({{{{1, 0}, {0, 1}}, 5}, {0, {{1, 0}, {0, 1}}}})"],
        "Properties and relations": ["%ws\ndimensions(arrayFlatten({{identity(2), identity(2)}, {identity(2), identity(2)}}))"]},
       related=["identity", "constantArray", "dimensions"]),
 
@@ -183,14 +185,14 @@ ENTRIES = [
                  ("select(list, crit, n)", "the first n such elements.")],
       ["Select"],
       ["Mathematica: `Select[list, crit]` and `Select[list, crit, n]`. `crit` is a predicate name (`evenQ`, `oddQ`, a "
-       "user function) or a pure function returning true or false; a comparison in a pure function body needs "
-       "parentheses, `x |-> (x > 2)`.",
+       "user function) or a pure function returning true or false; a comparison is a valid pure function body, "
+       "`x |-> x > 2`.",
        "The first argument must be a list (or a sum or product, read as its terms); `select(3, evenQ)` is an error."],
       {"Basic examples": ["%ws\nselect({1, 2, 3, 4, 5, 6}, evenQ)",
-                          "%ws\nselect({1, 2, 3, 4, 5}, x |-> (x > 2))"],
-       "Scope": ["%ws\nselect({1, 2, 3, 4, 5, 6, 7, 8}, x |-> (mod(x, 3) = 0))\nselect({1, 2, 3, 4, 5}, x |-> (x > 1), 2)",
+                          "%ws\nselect({1, 2, 3, 4, 5}, x |-> x > 2)"],
+       "Scope": ["%ws\nselect({1, 2, 3, 4, 5, 6, 7, 8}, x |-> mod(x, 3) = 0)\nselect({1, 2, 3, 4, 5}, x |-> x > 1, 2)",
                  "%ws\nsmall(x) := x < 3\nselect({5, 1, 4, 2}, small)\nselect({a, 1, b, 2}, x |-> headQ(x, \"Symbol\"))"],
-       "Properties and relations": ["%ws\nselect({1, 2, 3, 4}, x |-> (x > 5))\nlength(select(range(100), oddQ))"]},
+       "Properties and relations": ["%ws\nselect({1, 2, 3, 4}, x |-> x > 5)\nlength(select(range(100), oddQ))"]},
       related=["cases", "deleteCases", "count", "position"]),
 
     E("cases", [("cases(list, pattern)", "the elements of list that match pattern."),
@@ -202,10 +204,11 @@ ENTRIES = [
        "Patterns are FacetIR patterns: a named blank `?x`, an anonymous `?_`, a sequence `?a...`, "
        "and a conditional `cond(?n, test)` such as `cond(?n, headQ(n, \"Integer\"))`. A literal matches by "
        "equality (`cases({1, a, 2}, 2)` is `{2}`).",
-       "The rule form is written with `->`; `|->` is not accepted there."],
+       "The rule form is written with `->` or `|->`: `f(?x) |-> x^2` is a delayed rule whose right side is evaluated "
+       "for each match."],
       {"Basic examples": ["%ws\ncases({1, a, 2, f(x), 3}, cond(?n, headQ(n, \"Integer\")))",
                           "%ws\ncases({f(1), g(2), f(3)}, f(?x))"],
-       "Scope": ["%ws\ncases({f(1), g(2), f(3)}, f(?x) -> x^2)",
+       "Scope": ["%ws\ncases({f(1), g(2), f(3)}, f(?x) -> x^2)\ncases({f(1), g(2), f(3)}, f(?x) |-> x^2)",
                  "%ws\ncases({G(1, 2), H(3), {G(4)}}, G(?a...))\ncases({G(1, 2), H(3), {G(4)}}, G(?a...), {1, inf})"],
        "Properties and relations": ["%ws\ncases({1, a, 2}, 2)\nlength(cases({f(1), g(2), f(3)}, f(?_)))"]},
       related=["deleteCases", "matchQ", "select", "headQ"]),
@@ -234,43 +237,40 @@ ENTRIES = [
 
     E("count", [("count(list, x)", "the number of elements of list equal to x.")],
       ["Count"],
-      ["Mathematica: `Count[list, pattern]`. Difference: the second argument is a value compared by equality, "
-       "not a pattern; to count matches use `length(cases(list, pattern))`."],
+      ["Mathematica: `Count[list, pattern]`. The second argument is a pattern (see `cases`) or a value compared by "
+       "equality; only the elements of level 1 are counted."],
       {"Basic examples": ["%ws\ncount({1, 2, 1, 3, 1}, 1)\ncount({1, 2, 1}, 5)"],
-       "Scope": ["%ws\ncount({{1}, {1}, {2}}, {1})\ncount({1/2, 2/4, 3/4}, 1/2)"],
+       "Scope": ["%ws\ncount({{1}, {1}, {2}}, {1})\ncount({1/2, 2/4, 3/4}, 1/2)\ncount({1, a, 2, f(x)}, cond(?n, integerQ(n)))\ncount({1, a, 2, f(x)}, f(?_))"],
        "Properties and relations": ["%ws\ncount({a, b, a}, a) = length(position({a, b, a}, a))\n"
                                     "length(cases({1, a, 2, 3}, cond(?n, headQ(n, \"Integer\"))))"]},
       related=["position", "memberQ", "cases"]),
 
-    E("position", [("position(list, x)", "the list of the positions {{k}, ...} of the elements of list equal to x.")],
+    E("position", [("position(expr, p)", "the list of the positions {k1, k2, ...} of the parts of expr that match p (a value or a pattern), at every level.")],
       ["Position"],
-      ["Mathematica: `Position[list, pattern]`. Differences: only the top level of the list is searched "
-       "(`position({{1, 2}, {3, 1}}, 1)` is `{}`), x is compared by equality instead of being a pattern, and "
-       "each position is a one-element list `{k}`. Positions are 1-based; a missing x gives `{}`."],
+      ["Mathematica: `Position[expr, pattern]`. Every level is searched, children before their parents (Mathematica's "
+       "order), and p may be a pattern as for `cases`; a value is compared by equality. Each position is a list of "
+       "indices, 1-based: `position({{1, 2}, {3, 1}}, 1)` is `{{1, 1}, {2, 2}}`. A missing p gives `{}`."],
       {"Basic examples": ["%ws\nposition({a, b, a, c, a}, a)"],
-       "Scope": ["%ws\nposition({f(a), g(b)}, f(a))\nposition({1, 2}, 9)\nposition({{1, 2}, {3, 1}}, 1)"],
+       "Scope": ["%ws\nposition({f(a), g(b)}, f(a))\nposition({1, 2}, 9)\nposition({{1, 2}, {3, 1}}, 1)\nposition({f(1), g(2), {f(3)}}, f(?x))"],
        "Properties and relations": ["%ws\nL := {a, b, a, c}\nmap(p |-> part(L, first(p)), position(L, a))"]},
       related=["count", "memberQ", "part"]),
 
     E("memberQ", [("memberQ(list, x)", "true when x equals one of the elements of list.")],
       ["MemberQ"],
-      ["Mathematica: `MemberQ[list, pattern]`. x is a value compared by equality with the top-level elements "
-       "(for patterns use `matchQ` or `cases`). A sum or product is searched as its list of terms or factors."],
+      ["Mathematica: `MemberQ[list, pattern]`. x is a pattern (see `cases`) or a value compared by equality with the "
+       "top-level elements. A sum or product is searched as its list of terms or factors."],
       {"Basic examples": ["%ws\nmemberQ({1, 2, 3}, 2)\nmemberQ({1, 2, 3}, 5)"],
-       "Scope": ["%ws\nmemberQ({{1, 2}}, {1, 2})\nmemberQ({{1, 2}}, 1)\nmemberQ(a + b, a)"],
+       "Scope": ["%ws\nmemberQ({{1, 2}}, {1, 2})\nmemberQ({{1, 2}}, 1)\nmemberQ(a + b, a)\nmemberQ({1, a}, cond(?n, integerQ(n)))"],
        "Properties and relations": ["%ws\nmemberQ({1, 2, 3}, 2) = (count({1, 2, 3}, 2) > 0)"]},
       related=["freeQ", "count", "position"]),
 
-    E("freeQ", [("freeQ(expr, x)", "true when the symbol x does not occur in the expression expr."),
-                ("freeQ(list, x)", "for a list, true when x is not one of its elements.")],
+    E("freeQ", [("freeQ(expr, p)", "true when no part of expr, at any level, matches p (a symbol, a value or a pattern).")],
       ["FreeQ"],
-      ["Mathematica: `FreeQ[expr, x]`. For an expression the test is on the free symbols of expr, so x should be a "
-       "symbol: `freeQ(x^2 + y, z)` is true and `freeQ(1/x, x)` false, while a head is not a symbol of the "
-       "expression (`freeQ(f(x, y), f)` is true).",
-       "Difference: for a list argument only its top-level elements are examined, like `memberQ` negated "
-       "(`freeQ({a, {b}}, b)` is true)."],
+      ["Mathematica: `FreeQ[expr, p]`. Every level of expr is searched (`freeQ({a, {b}}, b)` is false), and p may be "
+       "a pattern as for `cases`: `freeQ(f(1, g(2)), g(?_))` is false.",
+       "Function heads count, as in Mathematica: `freeQ(f(x, y), f)` is false."],
       {"Basic examples": ["%ws\nfreeQ(x^2 + y, z)\nfreeQ(x^2 + y, y)"],
-       "Scope": ["%ws\nfreeQ({1, 2, 3}, 4)\nfreeQ({a, {b}}, b)\nfreeQ(f(x, y), y)"],
+       "Scope": ["%ws\nfreeQ({1, 2, 3}, 4)\nfreeQ({a, {b}}, b)\nfreeQ(f(x, y), y)\nfreeQ(f(1, g(2)), g(?_))"],
        "Properties and relations": ["%ws\nfreeQ({1, 2, 3}, 2) = not(memberQ({1, 2, 3}, 2))"]},
       related=["memberQ", "matchQ", "headQ"]),
 
@@ -303,9 +303,9 @@ ENTRIES = [
       ["Mathematica: `Map[f, list]` (level 1) and `Map[f, a + b]`. `f` is a name or a pure function. For a "
        "sum or product the head is kept (`map(f, a + b)` is `f(a) + f(b)`); an atom is returned unchanged "
        "(`map(f, x)` is `x`).",
-       "Only level 1 is mapped: `map(f, {{1}, {2}})` is `{{f(1)}, {f(2)}}`."],
+       "Only level 1 is mapped: the function receives each sublist whole, `map(total, {{1, 2}, {3}})` is `{3, 3}`."],
       {"Basic examples": ["%ws\nmap(f, {1, 2, 3})\nmap(x |-> x^2, {1, 2, 3})"],
-       "Scope": ["%ws\nmap(f, a + b)\nmap(f, x)\nmap(f, {{1}, {2}})\nmap(x |-> (x > 2), {1, 2, 3})"],
+       "Scope": ["%ws\nmap(f, a + b)\nmap(f, x)\nmap(total, {{1, 2}, {3}})\nmap(x |-> x > 2, {1, 2, 3})"],
        "Properties and relations": ["%ws\ntotal(map(k |-> 1/k, range(4)))\nmap(f, join({1}, {2})) = join(map(f, {1}), map(f, {2}))"]},
       related=["mapApply", "mapAt", "mapThread", "apply"]),
 
@@ -319,14 +319,14 @@ ENTRIES = [
       related=["applyList", "map", "mapThread"]),
 
     E("mapAt", [("mapAt(f, list, k)", "list with f applied to its k-th element (negative k counts from the end)."),
-                ("mapAt(f, list, {{k1}, {k2}, ...})", "list with f applied to the elements at those positions.")],
+                ("mapAt(f, list, {i, j, ...})", "f applied to the deep part list[[i, j, ...]]."),
+                ("mapAt(f, list, {{p1}, {p2}, ...})", "f applied at several positions, each pi an index or an index list.")],
       ["MapAt"],
-      ["Mathematica: `MapAt[f, list, k]` and `MapAt[f, list, {{k1}, {k2}}]` for a flat list; positions are 1-based.",
-       "Difference: a flat list of integers `{k1, k2}` is read as several positions (f is applied at each; "
-       "repeated positions apply f repeatedly: `mapAt(f, {a, b}, {1, 1})` is `{f(f(a)), b}`), not as a deep position. "
-       "A position out of range is an error."],
+      ["Mathematica: `MapAt[f, list, k]`, `MapAt[f, list, {i, j}]` and `MapAt[f, list, {{i}, {j}}]`; positions are "
+       "1-based. A flat list of integers is one deep position, a list of lists several positions.",
+       "A position out of range is an error that names the valid range (`mapAt: position 5 out of range 1 .. 4`)."],
       {"Basic examples": ["%ws\nmapAt(f, {a, b, c, d}, 2)\nmapAt(f, {a, b, c, d}, -1)"],
-       "Scope": ["%ws\nmapAt(f, {a, b, c, d}, {{1}, {3}})\nmapAt(f, {a, b, c, d}, {1, 1})"],
+       "Scope": ["%ws\nmapAt(f, {a, b, c, d}, {{1}, {3}})\nmapAt(f, {{a, b}, {c, d}}, {2, 1})\nmapAt(f, {{a, b}, {c, d}}, {{1, 2}, {2, 1}})"],
        "Properties and relations": ["%ws\nmapAt(x |-> 0, {1, 2, 3}, 2)\nmapAt(x |-> x^2, range(5), {{2}, {4}})"]},
       related=["map", "part", "delete"]),
 
@@ -341,13 +341,17 @@ ENTRIES = [
                                     "%ws\ntotal(mapThread((x, y) |-> x y, {{1, 2, 3}, {4, 5, 6}}))"]},
       related=["map", "mapApply", "outer", "thread"]),
 
-    E("thread", [("thread(expr)", "returns expr unchanged (arithmetic on lists is already elementwise).")],
+    E("thread", [("thread(f(l1, l2, ...))", "f threaded over its list arguments: {f(l1[1], l2[1], ...), ...}; non-list arguments repeat."),
+                 ("thread(lhs = rhs)", "an equation or rule of two lists as the list of elementwise equations or rules.")],
       ["Thread"],
-      ["Mathematica: `Thread[f[{a, b}, {c, d}]]`. In `.ws` scripts `thread` is the identity function: it does not "
-       "distribute a function over list arguments. Arithmetic does that by itself: `{1, 2} + {3, 4}` is "
-       "`{4, 6}` and `{a, b} c` is `{a c, b c}`. To thread a function use `mapThread(f, {l1, l2})`."],
-      {"Basic examples": ["%ws\nthread({1, 2} + {3, 4})\nthread({a, b} c)"],
-       "Properties and relations": ["%ws\nthread(1)\nmapThread(f, {{a, b}, {c, d}})"]},
+      ["Mathematica: `Thread[f[{a, b}, {c, d}]]`. The list arguments must have the same length; an argument that is "
+       "not a list is repeated: `thread(f({a, b}, c))` is `{f(a, c), f(b, c)}`. Equations and rules of lists thread "
+       "too, which turns `{x, y} = {1, 2}` into the system `{x = 1, y = 2}`. Plain arithmetic on lists is already "
+       "elementwise (`{1, 2} + {3, 4}` is `{4, 6}`), so `thread` is needed only for other heads.",
+       "`mapThread(f, {l1, l2})` is the same with the lists collected in one list."],
+      {"Basic examples": ["%ws\nthread(f({a, b}, {c, d}))\nthread(f({a, b}, c))"],
+       "Scope": ["%ws\nthread({a, b} = {c, d})\nthread({x, y} -> {1, 2})"],
+       "Properties and relations": ["%ws\nthread(f({a, b}, {c, d})) = mapThread(f, {{a, b}, {c, d}})"]},
       related=["mapThread", "map"]),
 
     E("apply", [("apply(A, f)", "the operator A (built with `op`, a sum, product or power of operators) applied to the function f.")],
@@ -380,11 +384,10 @@ ENTRIES = [
       related=["mapApply", "apply", "timesList"]),
 
     E("outer", [("outer(f, l1, l2)", "the matrix {{f(a, b) for b in l2} for a in l1}."),
-                ("outer(f, l1, l2, l3, ...)", "the flat list of f(a, b, c, ...) over all combinations, last list varying fastest.")],
+                ("outer(f, l1, l2, l3, ...)", "the nested list, one level per list, of f(a, b, c, ...) over all combinations.")],
       ["Outer"],
-      ["Mathematica: `Outer[f, l1, l2]`. Difference: with two lists the result is nested (a matrix); with three or "
-       "more lists it is flat, whereas Mathematica nests one level per list. The lists are not flattened further; "
-       "each is used at its top level."],
+      ["Mathematica: `Outer[f, l1, l2]`. The result nests one level per list (a matrix for two lists, a cube "
+       "for three), the last list varying fastest. The lists are not flattened further; each is used at its top level."],
       {"Basic examples": ["%ws\nouter(f, {1, 2}, {a, b, c})\nouter((x, y) |-> x y, {1, 2, 3}, {1, 2, 3})"],
        "Scope": ["%ws\nouter(f, {1, 2}, {3}, {4, 5})"],
        "Properties and relations": ["%ws\ndimensions(outer(f, range(3), range(4)))\nouter((i, j) |-> i + j, {1, 2}, {10, 20}) = array((i, j) |-> i + 10 j, {2, 2})"]},
@@ -489,12 +492,12 @@ ENTRIES = [
        "fractions) first by their numerical value, then the rest by their printed text; lists compare "
        "by their text, so `{{2, 1}, {1, 5}, {1, 2}}` sorts to `{{1, 2}, {1, 5}, {2, 1}}`. This differs in detail "
        "from Mathematica's canonical order for mixed symbolic data.",
-       "The ordering function is a two-argument predicate returning true or false; a comparison body needs "
-       "parentheses, `(a, b) |-> (a > b)`. The sort is stable."],
+       "The ordering function is a two-argument predicate returning true or false; a comparison is a valid "
+       "body, `(a, b) |-> a > b`. The sort is stable."],
       {"Basic examples": ["%ws\nsort({3, 1, 2})\nsort({b, a, c})"],
        "Scope": ["%ws\nsort({pi, 3, 1/2, 2})\nsort({x, 2, y, 1})\nsort({{2, 1}, {1, 5}, {1, 2}})",
-                 "%ws\nsort({3, 1, 2}, (a, b) |-> (a > b))\nsort({3, 1, 2}, (a, b) |-> (a < b))"],
-       "Properties and relations": ["%ws\nreverse(sort({3, 1, 2})) = sort({3, 1, 2}, (a, b) |-> (a > b))\nfirst(sort({5, 2, 8}))"]},
+                 "%ws\nsort({3, 1, 2}, (a, b) |-> a > b)\nsort({3, 1, 2}, (a, b) |-> a < b)"],
+       "Properties and relations": ["%ws\nreverse(sort({3, 1, 2})) = sort({3, 1, 2}, (a, b) |-> a > b)\nfirst(sort({5, 2, 8}))"]},
       related=["reverse", "union", "deleteDuplicates"]),
 
     E("deleteDuplicates", [("deleteDuplicates(list)", "list with repeated elements removed, keeping the first occurrence of each.")],
@@ -571,8 +574,7 @@ ENTRIES = [
                             ("integerPartitions(n, {j, k})", "the partitions with j to k parts.")],
       ["IntegerPartitions"],
       ["Mathematica: `IntegerPartitions[n]`, `[n, k]`, `[n, {k}]`, `[n, {j, k}]`. The partitions are in Mathematica's order "
-       "(largest first part first, i.e. reverse lexicographic). `integerPartitions(0)` is the empty list here "
-       "(Mathematica gives `{{}}`). The part-size restrictions of Mathematica (third argument) are not supported."],
+       "(largest first part first, i.e. reverse lexicographic). `integerPartitions(0)` is `{{}}`, the one empty partition. The part-size restrictions of Mathematica (third argument) are not supported."],
       {"Basic examples": ["%ws\nintegerPartitions(5)\nintegerPartitions(5, 2)"],
        "Scope": ["%ws\nintegerPartitions(6, {3})\nintegerPartitions(4, {1, 2})\nintegerPartitions(3, 5)"],
        "Properties and relations": ["%ws\nmap(total, integerPartitions(5))\nlength(integerPartitions(10))"]},
@@ -582,23 +584,46 @@ ENTRIES = [
     E("part", [("part(expr, i)", "the i-th part of a list or expression (1-based; negative i counts from the end)."),
                ("part(expr, i, j, ...)", "the part at successive levels, as `expr[[i, j, ...]]`."),
                ("part(expr, {i1, i2, ...})", "the list of the parts at those indices."),
-               ("part(expr, All, j)", "the j-th part of every element.")],
+               ("part(expr, All, j)", "the j-th part of every element."),
+               ("part(expr, span(i, j))", "the parts i through j (a span; `span(2, -1)` is from the second to the last)."),
+               ("part(expr, i .. j)", "the same for a positive range.")],
       ["Part", "expr[[i]]"],
       ["Mathematica: `Part[expr, i, j, ...]` (`expr[[i, j]]`). Indices start at 1, negative ones count from the "
        "end, a list of indices selects several parts, `All` takes every element at that level. A sum or product "
        "is addressed by its terms or factors in canonical order (`part(1 + x + x^2, 2)` is `x`); the head `f(a, b)` "
        "has parts a and b; `a -> b` has parts a and b.",
-       "A span `i ;; j` is recognised only as a value (it does not parse inside `part(...)`). An index out of range, "
-       "or 0, is an error (the message may name an inner element, e.g. `part: a has no parts`)."],
+       "Mathematica's `i ;; j` cannot be written in scripts, because `;` separates statements: use `span(i, j)` "
+       "(negative ends allowed) or, for positive ends, `i .. j`. An index out of range, or 0, is an error that names "
+       "the valid range (`part: index 5 out of range 1 .. 2`)."],
       {"Basic examples": ["%ws\npart({a, b, c, d}, 2)\npart({a, b, c, d}, -1)\npart({{1, 2}, {3, 4}}, 2, 1)"],
-       "Scope": ["%ws\npart({a, b, c, d}, {1, 3})\npart({{1, 2}, {3, 4}}, All, 2)\npart(1 + x + x^2, 2)\npart(f(a, b), 1)"],
+       "Scope": ["%ws\npart({a, b, c, d}, {1, 3})\npart({{1, 2}, {3, 4}}, All, 2)\npart(1 + x + x^2, 2)\npart(f(a, b), 1)\npart({a, b, c, d}, span(2, -1))\npart({a, b, c, d}, 2 .. 3)"],
        "Properties and relations": ["%ws\npart({a, b, c}, 1) = first({a, b, c})\npart({a, b, c}, -1) = last({a, b, c})\n"
                                     "part({{1, 2}, {3, 4}}, All, 1) = map(first, {{1, 2}, {3, 4}})"]},
       related=["first", "last", "take", "mapAt"]),
 
+    E("span", [("span(i, j)", "the parts i through j, for use as an index in `part`.")],
+      ["Span", ";;"],
+      ["Mathematica: `i ;; j` (`Span`). Negative ends count from the end: `span(2, -1)` is from the second part to the "
+       "last. `;;` itself cannot be written in a script, because `;` separates statements; use `span`, or `i .. j` "
+       "when both ends are positive. `span` is only meaningful as an argument of `part`; alone it stays an "
+       "unevaluated `Span(i, j)`."],
+      {"Basic examples": ["%ws\npart({a, b, c, d, e}, span(2, 4))\npart({a, b, c, d, e}, span(2, -1))"],
+       "Scope": ["%ws\npart({{1, 2, 3}, {4, 5, 6}}, All, span(2, 3))\nspan(2, 3)"],
+       "Properties and relations": ["%ws\npart({a, b, c, d, e}, 2 .. 4) = part({a, b, c, d, e}, span(2, 4))\npart({a, b, c}, span(1, -1)) = {a, b, c}"]},
+      related=["part", "take", "drop"]),
+
+    E("listQ", [("listQ(e)", "true when e is a list.")],
+      ["ListQ"],
+      ["Mathematica: `ListQ[e]`. True for `{...}` and the empty list, false for a number, a symbol, a call of any "
+       "other head, and a sum or product (which other list functions read as lists of terms but which are not lists)."],
+      {"Basic examples": ["%ws\nlistQ({1, 2})\nlistQ({})\nlistQ(5)"],
+       "Scope": ["%ws\nlistQ(f(x))\nlistQ(a + b)\nlistQ({{1}, {2}})"],
+       "Properties and relations": ["%ws\nselect({1, {2}, 3, {4, 5}}, listQ)"]},
+      related=["integerQ", "numberQ", "headQ", "length"]),
+
     E("first", [("first(list)", "the first element of list (or the first term or factor of a sum or product).")],
       ["First"],
-      ["Mathematica: `First[list]`. An empty list raises an internal index error rather than a clean message. "
+      ["Mathematica: `First[list]`. An empty list is the error `first: the list is empty`. "
        "A sum or product gives its first term or factor in canonical order (`first(a + b)` is `a`); an atom is an "
        "error."],
       {"Basic examples": ["%ws\nfirst({7, 8, 9})\nfirst({{1, 2}, {3}})"],
@@ -608,7 +633,7 @@ ENTRIES = [
 
     E("last", [("last(list)", "the last element of list (or the last term or factor of a sum or product).")],
       ["Last"],
-      ["Mathematica: `Last[list]`. As for `first`, an empty list is an error and a sum or product is read in "
+      ["Mathematica: `Last[list]`. As for `first`, an empty list is the error `last: the list is empty` and a sum or product is read in "
        "canonical order (`last(a b)` is `b`)."],
       {"Basic examples": ["%ws\nlast({7, 8, 9})"],
        "Scope": ["%ws\nlast(a b)\nlast({{1, 2}, {3}})"],

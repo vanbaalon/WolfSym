@@ -1,13 +1,15 @@
 # matrixExp
 
 > `matrixExp(m)`  
-> the matrix exponential, for diagonal or nilpotent matrices (exact).
+> the exact matrix exponential of a square matrix whose characteristic polynomial factors into linear and quadratic factors.
 
 *Module:* `wolfsymb.script`
 
 ## Details
 
-- Mathematica: `MatrixExp[m]`. Supported: diagonal matrices (entrywise exp) and nilpotent matrices (the exponential series terminates and is summed exactly). Any other matrix, e.g. a rotation generator {{0, t}, {-t, 0}}, raises `matrixExp: only nilpotent and diagonal matrices are supported`; diagonalise by hand first.
+- Mathematica: `MatrixExp[m]`. Works for any square matrix whose characteristic polynomial (entries may contain parameters) factors over the rationals into linear and quadratic factors, by Putzer's formula. Real eigenvalues give exponentials, complex-conjugate pairs cos and sin: the rotation generator {{0, 1}, {-1, 0}} gives {{cos(1), sin(1)}, {-sin(1), cos(1)}}. Diagonal and nilpotent matrices are special cases.
+- With symbolic parameters the result may contain unsimplified radicals such as `sqrt(t^2)` (`matrixExp({{0, t}, {-t, 0}})`).
+- An irreducible cubic or higher factor of the characteristic polynomial is an error that names the factor.
 
 ## Examples
 
@@ -16,19 +18,25 @@
 ```ws
 matrixExp({{0, 1}, {0, 0}})
 matrixExp({{a, 0}, {0, b}})
+matrixExp({{0, 1}, {-1, 0}})
 ```
 ```text
 {{1, 1}, {0, 1}}
 {{exp(a), 0}, {0, exp(b)}}
+{{cos(1), sin(1)}, {-sin(1), cos(1)}}
 ```
 
 ### Scope
 
 ```ws
 matrixExp({{0, t, 0}, {0, 0, t}, {0, 0, 0}})
+matrixExp({{0, t}, {-t, 0}})
+matrixExp({{1, 1}, {0, 1}})
 ```
 ```text
 {{1, t, t^2 / 2}, {0, 1, t}, {0, 0, 1}}
+{{cos(sqrt(t^2)), t * sin(sqrt(t^2)) / sqrt(t^2)}, {-t * sin(sqrt(t^2)) / sqrt(t^2), cos(sqrt(t^2))}}
+{{exp(1), exp(1)}, {0, exp(1)}}
 ```
 
 ## Related functions

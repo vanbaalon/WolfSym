@@ -81,8 +81,6 @@ def run_ws(code: str, ns: dict) -> list:
         it = ns["__ws__"] = Interpreter(buf, echo=True)
         it.echo_source = False
     it.out = buf
-    import wolfsymb.script as S
-    S._CURRENT = it                                    # builtins that call back (select, apply) use it
     it.run(text.strip("\n") + "\n", "<example>")
     printed = buf.getvalue().rstrip("\n")
     return [("ws", text.strip("\n"))] + ([("print", printed)] if printed else [])

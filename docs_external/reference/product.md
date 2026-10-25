@@ -10,7 +10,7 @@
 
 ## Details
 
-- Mathematica: `Product[e, {k, a, b}]`. The bounds must be numbers; an empty range gives 1.
+- Mathematica: `Product[e, {k, a, b}]`. With numeric bounds the factors are multiplied; an empty range gives 1. With a symbolic upper bound, a rational factor whose numerator and denominator split into linear factors over the rationals gives factorials and Pochhammer symbols: `product[k : 1 .. n](k)` is `factorial(n)`, `product[k : 1 .. n](k + 1/2)` is `pochhammer(3/2, n)`. Otherwise an error says why.
 
 ## Examples
 
@@ -34,6 +34,17 @@ expand(product[k : 1 .. 3](x + k))
 ```text
 (x + 1) * (x + 2) * (x + 3)
 x^3 + 6 * x^2 + 11 * x + 6
+```
+
+### Symbolic bounds
+
+```ws
+product[k : 1 .. n](k)
+product[k : 1 .. n](k + 1/2)
+```
+```text
+factorial(n)
+pochhammer(3/2, n)
 ```
 
 ## Related functions

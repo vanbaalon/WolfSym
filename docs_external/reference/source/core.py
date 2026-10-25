@@ -129,6 +129,7 @@ ERROR_TABLE = """
 | `NumericalPrecisionError` | `E_NUMERICAL_PRECISION` | `ArithmeticError` | ball arithmetic cannot reach the requested accuracy |
 | `BudgetExceeded` | `E_BUDGET` | — | base of the budget errors; `.partial` holds a valid partial result or `None` |
 | `ExpansionBudgetExceeded` | `E_BUDGET_EXPANSION` | `BudgetExceeded` | `expand` would exceed its term budget |
+| `NodeBudgetExceeded` | `E_BUDGET_NODES` | `BudgetExceeded` | a result has more distinct DAG nodes than `Budget.nodes`; `.partial` is that result |
 | `TimeBudgetExceeded` | `E_BUDGET_TIME` | `BudgetExceeded` | a `time_limit` ran out, or `interrupt_all` was called |
 | `InternalError` | `E_INTERNAL` | — | a kernel invariant failed (a bug: please report it) |
 """
@@ -1097,7 +1098,7 @@ ENTRIES = [
           details=["A convenience constructor for `Budget(...)`.",
                    "`terms` limits the output size of `expand` (it estimates the size first and raises "
                    "`ExpansionBudgetExceeded` before allocating); `seconds` runs the operation under `time_limit`. "
-                   "`nodes` is reserved and not enforced in v0.1.",
+                   "`nodes` bounds the size of the result: more distinct DAG nodes raise `NodeBudgetExceeded`, whose `.partial` is that result.",
                    "Accepted by `expand`, `together`, `cancel`, `factor`, `gcd_poly`, `numerator`, `denominator`, "
                    "`factor_terms`, `collect`, `apart`, `apply_op` and `equivalent`."],
           setup=SETUP,
@@ -1111,11 +1112,13 @@ ENTRIES = [
     entry("Budget", [("Budget(terms=None, seconds=None, nodes=None)", "an immutable resource budget for one operation.")],
           details=["A frozen dataclass with fields `terms`, `seconds` and `nodes` (`None` = unlimited). See `budget` "
                    "for which operations read which field.",
-                   "On a term budget, `ExpansionBudgetExceeded.partial` holds the unexpanded input (a valid expression).",
+                   "On a term budget, `ExpansionBudgetExceeded.partial` holds the unexpanded input (a valid expression). On a node budget, "
+                   "`NodeBudgetExceeded.partial` holds the computed result, which is valid but larger than allowed.",
                    "Mathematica: `TimeConstrained`, `MemoryConstrained` play the same role."],
           setup=SETUP,
           examples={
               "Basic examples": ["Budget(seconds=0.5)",
+                                 "try:\n    expand((x + y)**6, budget=Budget(nodes=10))\nexcept ws.errors.NodeBudgetExceeded as err:\n    out = (err.code, err.partial is not None)\nout",
                                  "try:\n    expand((x + y + z)**20, budget=Budget(terms=100))\nexcept ws.errors.ExpansionBudgetExceeded as err:\n    out = (err.code, err.partial)\nout"],
           },
           related=["budget", "time_limit", "errors", "expand"],
@@ -1269,7 +1272,7 @@ ENTRIES = [
               "Each class also derives from the closest built-in exception, so `except ZeroDivisionError`, "
               "`except ValueError` or `except TypeError` keep working.",
               "Budget errors carry `.partial`: a valid, possibly incompletely reduced result (for "
-              "`ExpansionBudgetExceeded`, the unexpanded input), or `None`.",
+              "`ExpansionBudgetExceeded`, the unexpanded input; for `NodeBudgetExceeded`, the oversized result), or `None`.",
               "The classes:\n\n" + ERROR_TABLE.strip(),
               "`OperationAborted` (`E_ABORTED`) is an intentional cancellation signal and derives from "
               "`KeyboardInterrupt`, not `WolfSymbError`/`Exception`. Catch it at an evaluation boundary. See "

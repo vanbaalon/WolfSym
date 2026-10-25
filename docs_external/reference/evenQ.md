@@ -7,7 +7,7 @@
 
 ## Details
 
-- Mathematica: `EvenQ[n]`. A symbolic argument gives false (no assumptions are consulted). A non-integer rational number is an error.
+- Mathematica: `EvenQ[n]`. A symbolic argument gives false (no assumptions are consulted), and so does a non-integer rational (`evenQ(1/2)`).
 - Usable as a condition in `cond` guards.
 
 ## Examples
@@ -30,10 +30,12 @@ false
 ```ws
 evenQ(10)
 evenQ(-6)
+evenQ(1/2)
 ```
 ```text
 true
 true
+false
 ```
 
 ## Related functions

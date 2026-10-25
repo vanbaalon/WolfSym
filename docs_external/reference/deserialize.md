@@ -70,7 +70,7 @@ deserialize(b'not cbor')
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `validate` | bool | `True` | Accepted for compatibility (default True); the decoder always validates the structure of the input and the argument currently has no effect. |
+| `validate` | bool | `True` | Must be True (default); the decoder always validates the structure of the input, and validate=False raises UnsupportedDomainError. |
 | `max_bytes` | int \| None | `None` | Upper bound on the size of the input in bytes; longer input raises DeserializationError, and None (default) allows up to 256 MiB. |
 | `context` | Context \| None | `None` | the Context to build in (None: the default context) |
 

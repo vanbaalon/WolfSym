@@ -61,7 +61,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`atanh`](atanh.md) — the inverse hyperbolic tangent.
 - [`Ball`](Ball.md) — a numerical value in ball arithmetic returned by `evaluate(..., backend="arb")`: decimal midpoints and a radius.
 - [`besselJ`](besselJ.md) — Bessel functions of the first and second kind.
-- [`binomial`](binomial.md) — the binomial coefficient n choose k (n any expression, k a non-negative integer).
+- [`binomial`](binomial.md) — the binomial coefficient n choose k (n any expression; k an integer, or symbolic and left unevaluated).
 - [`block`](block.md) — evaluates the statements in a new local scope; the value of the last.
 - [`budget`](budget.md) — an immutable `Budget` (None means unlimited).
 - [`Budget`](Budget-class.md) — an immutable resource budget for one operation.
@@ -74,7 +74,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`cases`](cases.md) — the elements of list that match pattern.
 - [`changeCoordinates`](changeCoordinates.md) — the metric g in new coordinates y, given the old coordinates as functions of the new.
 - [`check_certificate`](check_certificate.md) — True when expr − value is the certified combination of identity instances.
-- [`chop`](chop.md) — x, unchanged (exact arithmetic has no round-off to remove).
+- [`chop`](chop.md) — x with numerically tiny real and imaginary parts replaced by 0.
 - [`christoffel`](christoffel.md) — the Christoffel symbols as a nested list G[a][b][c] = Gamma^a_bc.
 - [`clamp`](clamp.md) — x limited to the interval [lo, hi]: min(hi, max(lo, x)).
 - [`class`](class.md) — a class of immutable objects (in scripts).
@@ -180,7 +180,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`Expr.to_python`](Expr.to_python.md) — the value of a real rational number as a Python `int` or `Fraction`.
 - [`factor`](factor.md) — factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator.
 - [`factor_terms`](factor_terms.md) — pulls the rational content and the common monomial out of a sum: 6x² + 4x → 2x(3x + 2).
-- [`factorial`](factorial.md) — n! for a non-negative integer n.
+- [`factorial`](factorial.md) — n! for a non-negative integer n; Gamma(n + 1) for a rational n.
 - [`fderiv`](fderiv.md) — the derivative of u of orders k1, k2, ... at the point (a1, a2, ...).
 - [`fields`](fields.md) — the fields of the object as a list of rules a -> value.
 - [`first`](first.md) — the first element of list (or the first term or factor of a sum or product).
@@ -189,7 +189,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`fold`](fold.md) — f applied successively: f(f(f(x, e1), e2), e3), ...
 - [`fraction`](fraction.md) — the pair (numerator, denominator) of the canonical rational form, both with integer coefficients.
 - [`free_symbols`](free_symbols.md) — the set of symbols occurring in `e`.
-- [`freeQ`](freeQ.md) — true when the symbol x does not occur in the expression expr.
+- [`freeQ`](freeQ.md) — true when no part of expr, at any level, matches p (a symbol, a value or a pattern).
 - [`frobenius`](frobenius.md) — the Frobenius series solutions of a linear ODE about x = 0, up to order n (default 6).
 - [`from_form`](from_form.md) — the expression in FORM output `F = expression;` (or a bare expression).
 - [`from_mathematica`](from_mathematica.md) — the expression written in Mathematica syntax (InputForm or FullForm).
@@ -198,7 +198,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`function_catalogue`](function_catalogue.md) — for every typed function head: identity, arity, domain, branch convention and the evaluators that implement it.
 - [`FunctionHead`](FunctionHead.md) — the class of function heads returned by `function`; calling one builds a call.
 - [`gamma`](gamma.md) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`).
-- [`gcd`](gcd.md) — the greatest common divisor of integers.
+- [`gcd`](gcd.md) — the greatest common divisor of integers or rationals.
 - [`gcd_poly`](gcd_poly.md) — the monic greatest common divisor of two polynomials over Q, or over Q(i) when a coefficient is non-real.
 - [`generate_code`](generate_code.md) — C source of a batch evaluator `void ws_eval(const double* in, double* out, long n)`.
 - [`geodesics`](geodesics.md) — the geodesic equations as a list of expressions, each equal to zero.
@@ -228,6 +228,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`indices`](indices.md) — binds the names to index labels of the index space L.
 - [`info`](info.md) — the help entry of a function as an object: `.usage`, `.options`, `.examples`, `.to_json()`; it renders as the full page in notebooks.
 - [`integerPartitions`](integerPartitions.md) — all partitions of n into positive parts, each in decreasing order.
+- [`integerQ`](integerQ.md) — true when e is an exact integer.
 - [`integrate`](integrate.md) — an antiderivative of f in x (no constant).
 - [`integration.integrate_numeric`](integration.integrate_numeric.md) — the definite integral as a `Ball`, certified by Arb where possible.
 - [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.
@@ -247,7 +248,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`laplacian`](laplacian.md) — the Laplace-Beltrami operator of g applied to the scalar function f.
 - [`last`](last.md) — the last element of list (or the last term or factor of a sum or product).
 - [`latex`](latex.md) — LaTeX source for `e` (output only).
-- [`lcm`](lcm.md) — the least common multiple of integers.
+- [`lcm`](lcm.md) — the least common multiple of integers or rationals.
 - [`leaf_count`](leaf_count.md) — Mathematica's LeafCount of `e`.
 - [`length`](length.md) — the number of elements of a list, or of arguments of an expression (0 for an atom).
 - [`levi_civita`](levi_civita.md) — the Levi-Civita tensor of a space with an integer dimension and a metric.
@@ -256,6 +257,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`lieAlgebra`](lieAlgebra.md) — the universal enveloping algebra (PBW order) of the Lie algebra with [g_i, g_j] = bracket(i, j).
 - [`lim`](lim.md) — the limit of e as x approaches a (a may be inf).
 - [`limit`](limit.md) — the two-sided limit of f as x → a.
+- [`listQ`](listQ.md) — true when e is a list.
 - [`load`](load.md) — restores an object saved with save.
 - [`local`](local.md) — declares names local to the enclosing block, optionally with initial values.
 - [`log`](log.md) — the natural logarithm (principal branch, cut along (−∞, 0]).
@@ -267,7 +269,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`mapThread`](mapThread.md) — the list {f(l1[1], l2[1], ...), f(l1[2], l2[2], ...), ...}.
 - [`matchQ`](matchQ.md) — true when expr matches pattern.
 - [`matrix`](matrix.md) — a matrix from rows given as separate list arguments.
-- [`matrixExp`](matrixExp.md) — the matrix exponential, for diagonal or nilpotent matrices (exact).
+- [`matrixExp`](matrixExp.md) — the exact matrix exponential of a square matrix whose characteristic polynomial factors into linear and quadratic factors.
 - [`measure`](measure.md) — a complexity measure of e: `"leaf_count"` (default), `"tree_size"`, `"dag_size"`, `"term_count"` or `"depth"`.
 - [`memberQ`](memberQ.md) — true when x equals one of the elements of list.
 - [`members`](members.md) — the members (properties and methods) of a class, an object's class or a module.
@@ -276,7 +278,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`metricTensor`](metricTensor.md) — the metric tensor head g of an index space L (for abstract-index computations).
 - [`minimum`](minimum.md) — the least of real values.
 - [`mixed`](mixed.md) — T^a_b from T_ab: the first index raised.
-- [`mod`](mod.md) — a modulo b for integers, with the sign of b (floor convention).
+- [`mod`](mod.md) — a modulo b for integers or rationals, with the sign of b (floor convention).
 - [`module`](module.md) — runs another script and returns its exports as a namespace.
 - [`modulus`](modulus.md) — the modulus |z|; `wolfsymb.abs(z)` is the same for expressions (and Python's `abs` on Python numbers, so `from wolfsymb import *` leaves `abs(-3)` alone).
 - [`most`](most.md) — list without its last element.
@@ -293,6 +295,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`normal`](normal.md) — the polynomial part of a series object, as an ordinary expression.
 - [`not_`](not_.md) — negation of a predicate.
 - [`number`](number.md) — the exact integer `n`.
+- [`numberQ`](numberQ.md) — true when e is an exact number or a numerical enclosure.
 - [`numerator`](numerator.md) — the numerator of the canonical rational form, with integer coefficients.
 - [`oddQ`](oddQ.md) — true if n is an odd integer; false for any non-number.
 - [`oo`](oo.md) — positive infinity, as a limit value and as an expansion point.
@@ -310,7 +313,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`permutations`](permutations.md) — all distinct orderings of list, in lexicographic order of positions.
 - [`pi`](pi.md) — the constant π.
 - [`piecewise`](piecewise.md) — the first value whose condition holds, else the default.
-- [`pochhammer`](pochhammer.md) — the rising factorial a (a + 1) ... (a + n - 1) for an integer n >= 0.
+- [`pochhammer`](pochhammer.md) — the rising factorial a (a + 1) ... (a + n - 1); for a negative integer n, 1/((a - |n|) ... (a - 1)).
 - [`poly_info`](poly_info.md) — degree per variable, total degree, term count, coefficient height and content of a polynomial.
 - [`PolyElement`](PolyElement.md) — an element of a `PolynomialRing`: an expanded polynomial with ring-checked arithmetic.
 - [`PolyElement.degree`](PolyElement.degree.md) — the degree of p in the generator g (an element or a symbol); −1 for 0.
@@ -331,7 +334,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`polylog.stuffle`](polylog.stuffle.md) — the quasi-shuffle product of two signed words.
 - [`polynomial_ring`](polynomial_ring.md) — a polynomial ring over Q with named generators, and its generators.
 - [`PolynomialRing`](PolynomialRing.md) — the typed domain Q[names]: calling it on a value gives a `PolyElement`.
-- [`position`](position.md) — the list of the positions {{k}, ...} of the elements of list equal to x.
+- [`position`](position.md) — the list of the positions {k1, k2, ...} of the parts of expr that match p (a value or a pattern), at every level.
 - [`power_expand`](power_expand.md) — (x y)^p → x^p y^p, (x^a)^p → x^(a p), log(x y) → log x + log y: identities valid for positive quantities.
 - [`power_recurrence`](power_recurrence.md) — {j: c_j(m)} with L[x^m] = Σ_j c_j(m) x^(m+j) for the linear operator L of the equation.
 - [`prepend`](prepend.md) — list with x added as a first element.
@@ -339,7 +342,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`product`](product.md) — the product of e for k = a, ..., b.
 - [`q_commuting_algebra`](q_commuting_algebra.md) — generators with x_i x_j = q x_j x_i for i < j (the quantum plane for two generators).
 - [`q_oscillator`](q_oscillator.md) — the q-deformed oscillator a·ad − q·ad·a = 1.
-- [`quotient`](quotient.md) — the floor of a/b for integers.
+- [`quotient`](quotient.md) — the floor of a/b for integers or rationals.
 - [`quotient_ring`](quotient_ring.md) — the commutative quotient ring K[generators]/(relations) over K = ℚ(i)(parameters).
 - [`QuotientRing`](QuotientRing.md) — a commutative quotient ring over ℚ(i)(parameters); usually built with `quotient_ring`.
 - [`QuotientRing.basis`](QuotientRing.basis.md) — the reduced Gröbner basis of the ideal over K = ℚ(i)(parameters).
@@ -356,7 +359,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`range`](range.md) — the list {1, 2, ..., n}.
 - [`rangeList`](rangeList.md) — the list {1, ..., n}; same as `range(n)`.
 - [`rational`](rational.md) — the normalised exact fraction p/q of two integers.
-- [`rationalize`](rationalize.md) — x, unchanged (script numbers are already exact rationals).
+- [`rationalize`](rationalize.md) — a rational p/q with |x - p/q| < 10^-4/q^2 if one exists, else x unchanged.
 - [`re`](re.md) — the real part of z.
 - [`reap`](reap.md) — list(value of e, list(list(sown values))), the values passed to sow(x) while e ran.
 - [`rebuild`](rebuild.md) — a node of the same kind (and head) as `like` built from a new argument list.
@@ -411,6 +414,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`solveFor`](solveFor.md) — the solution of the equation eq for u: a single value, or a list of values if there are several.
 - [`sort`](sort.md) — list in canonical order: numbers by value, then everything else by printed form.
 - [`sow`](sow.md) — records x in the innermost enclosing `reap` and returns x.
+- [`span`](span.md) — the parts i through j, for use as an index in `part`.
 - [`sqrt`](sqrt.md) — the principal square root z^(1/2) (a power, not a function head).
 - [`sqrtDet`](sqrtDet.md) — sqrt(|det g|), the volume element of the metric g, with the perfect squares taken out.
 - [`stats`](stats.md) — structural statistics of `e` from one traversal, without rendering it.
@@ -439,7 +443,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`TensorExpr`](TensorExpr.md) — sums (equal free indices), scalar multiples and products (repeated labels contract).
 - [`term_count`](term_count.md) — the number of top-level terms of a sum (1 for anything else), in O(1).
 - [`terms`](terms.md) — the first 50 top-level terms of a sum, in canonical order.
-- [`thread`](thread.md) — returns expr unchanged (arithmetic on lists is already elementwise).
+- [`thread`](thread.md) — f threaded over its list arguments: {f(l1[1], l2[1], ...), ...}; non-list arguments repeat.
 - [`time_limit`](time_limit.md) — kernel calls in the block raise `TimeBudgetExceeded` once `seconds` have passed.
 - [`timesList`](timesList.md) — the product of the elements of list (1 for the empty list).
 - [`to_form`](to_form.md) — a FORM program that defines `Local F = e;` and prints it.

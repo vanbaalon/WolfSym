@@ -11,7 +11,7 @@
 ## Details
 
 - Mathematica: `Map[f, list]` (level 1) and `Map[f, a + b]`. `f` is a name or a pure function. For a sum or product the head is kept (`map(f, a + b)` is `f(a) + f(b)`); an atom is returned unchanged (`map(f, x)` is `x`).
-- Only level 1 is mapped: `map(f, {{1}, {2}})` is `{{f(1)}, {f(2)}}`.
+- Only level 1 is mapped: the function receives each sublist whole, `map(total, {{1, 2}, {3}})` is `{3, 3}`.
 
 ## Examples
 
@@ -31,13 +31,13 @@ map(x |-> x^2, {1, 2, 3})
 ```ws
 map(f, a + b)
 map(f, x)
-map(f, {{1}, {2}})
-map(x |-> (x > 2), {1, 2, 3})
+map(total, {{1, 2}, {3}})
+map(x |-> x > 2, {1, 2, 3})
 ```
 ```text
 f(a) + f(b)
 x
-{{f(1)}, {f(2)}}
+{3, 3}
 {false, false, true}
 ```
 

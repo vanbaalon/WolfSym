@@ -440,6 +440,9 @@ def _reassociate(t):
             # (a := e) @ ctx  ->  a := (e @ ctx)
             return _reassociate({"head": left["head"], "args": [left["args"][0],
                                                                 {"head": "@", "args": [left["args"][1], right]}]})
+        if right.get("head") == "assume" and right.get("args") and isinstance(left, dict) and "head" in left:
+            cond = right["args"][0] if len(right["args"]) == 1 else {"head": "&&", "args": right["args"]}
+            return _reassociate({**left, "attrs": {**(left.get("attrs") or {}), "assume": cond}})
         rotated = _rotate(left, right)
         if rotated is not None:
             return _reassociate(rotated)
@@ -555,12 +558,20 @@ class Interpreter:
     # ------------------------------------------------------------ running
 
     def run(self, text: str, name: str = "<script>"):
-        # A script is an abortable evaluation even without a notebook host.
-        # An outer host token remains visible through this nested scope.
-        if hasattr(_core, "AbortController"):
-            with api.abort_scope():
-                return self._run_unscoped(text, name)
-        return self._run_unscoped(text, name)
+        # Builtins that call back into the script (select, map, apply) use _CURRENT; a nested run
+        # (a module import) hands it back to the outer interpreter afterwards.
+        global _CURRENT
+        outer, _CURRENT = _CURRENT, self
+        try:
+            # A script is an abortable evaluation even without a notebook host.
+            # An outer host token remains visible through this nested scope.
+            if hasattr(_core, "AbortController"):
+                with api.abort_scope():
+                    return self._run_unscoped(text, name)
+            return self._run_unscoped(text, name)
+        finally:
+            if outer is not None:
+                _CURRENT = outer
 
     def _run_unscoped(self, text: str, name: str):
         started = time.perf_counter()
@@ -1117,6 +1128,8 @@ class Interpreter:
             return self.value_of(value, env)
         head, args = t["head"], t["args"]
         attrs = t.get("attrs", {})
+        if "assume" in attrs:
+            return self.eval_assuming(t, env)
         special = SPECIAL.get(head)
         if special is not None:
             return special(self, args, env, attrs)
@@ -1144,6 +1157,24 @@ class Interpreter:
         if all(isinstance(v, (Expr, int)) for v in vals):
             return api.function(head, len(vals))(*[_sym_arg(v) for v in vals])
         raise ScriptError(f"unknown function {head}")
+
+    def eval_assuming(self, t, env):
+        """e @ assume(cond): e evaluated with the variables of cond (or the symbols bound to them, a
+        function's arguments) replaced by symbols with those assumptions, then mapped back."""
+        cond = t["attrs"]["assume"]
+        inner = {**t, "attrs": {k: v for k, v in t["attrs"].items() if k != "assume"}}
+        if not inner["attrs"]:
+            inner.pop("attrs")
+        bindings, back = {}, {}
+        for name, kind in _assumption_kinds(cond):
+            value = self.value_of(name, env) if (_bound(env, name) or _global(self, env, name)) else api.symbol(name)
+            if not (isinstance(value, Expr) and value.kind == "symbol"):
+                continue                       # a number or an expression: nothing to assume
+            assumed = api.symbol(value.name, **kind)
+            bindings[name] = assumed
+            back[assumed] = api.symbol(value.name)
+        value = self.eval(inner, Scope(env, bindings) if bindings else env)
+        return _deep(lambda e: api.substitute(e, back), value) if back else value
 
     def apply(self, f, vals, name="function"):
         if isinstance(f, UserFunction):
@@ -1279,9 +1310,53 @@ def _sp_at(it, args, env, attrs):
 
 
 def _sp_lambda(it, args, env, attrs):
+    from .patterns import PatternRule, has_meta
+    params = [b["args"][0] if b.get("head") == "binder" else b for b in args[:-1]]
+    if len(params) == 1 and params[0].get("atom") != "sym" and has_meta(params[0]):
+        # f(?x) |-> x^2: a delayed pattern rule (Mathematica's :>), as in cases(l, f(?x) |-> x^2)
+        return PatternRule(params[0], args[-1], env, it.eval)
+    if any(q.get("atom") != "sym" for q in params):
+        raise ScriptError("a |-> parameter must be a name, (x, y) or a pattern such as f(?x)")
     names = [_binder(b)[0] for b in args[:-1]]
     body = args[-1]
     return UserFunction("lambda", names, body, env if isinstance(env, Scope) else it.env)
+
+
+def _sp_thread(it, args, env, attrs):
+    """thread(f({a, b}, {c, d})) is {f(a, c), f(b, d)}; non-list arguments are repeated; equations and
+    rules of lists thread too: thread({a, b} = {1, 2}) is {a = 1, b = 2} (Mathematica's Thread)."""
+    if len(args) != 1:
+        raise ScriptError("thread(f(args))")
+    t = args[0]
+    if t.get("head") in (None, "=", "->", "list"):
+        return _thread_value(it.eval(t, env))
+    vals = [it.eval(a, env) for a in t["args"]]
+    n = _thread_length(vals)
+    if n is None:
+        return it.eval(t, env)
+    names = [f"thread·{k}" for k in range(len(vals))]
+    call = {"head": t["head"], "args": [{"atom": "sym", "value": q} for q in names]}
+    return [it.eval(call, Scope(env, {q: (v[j] if isinstance(v, list) else v) for q, v in zip(names, vals)}))
+            for j in range(n)]
+
+
+def _thread_length(vals):
+    ns = {len(v) for v in vals if isinstance(v, list)}
+    if len(ns) > 1:
+        raise ScriptError("thread: lists of different lengths")
+    return ns.pop() if ns else None
+
+
+def _thread_value(v):
+    if isinstance(v, Equation):
+        n = _thread_length([v.lhs, v.rhs])
+        pick = lambda x, j: x[j] if isinstance(x, list) else x
+        return v if n is None else [Equation(pick(v.lhs, j), pick(v.rhs, j)) for j in range(n)]
+    if isinstance(v, Rule):
+        n = _thread_length([v[0], v[1]])
+        pick = lambda x, j: x[j] if isinstance(x, list) else x
+        return v if n is None else [Rule((pick(v[0], j), pick(v[1], j))) for j in range(n)]
+    return v
 
 
 def _sp_replace_all(it, args, env, attrs):
@@ -1465,39 +1540,6 @@ def _is_number(v):
     return isinstance(v, int) or (isinstance(v, Expr) and v.is_number())
 
 
-def _symbolic_sum(it, name, body, a, b, env):
-    """sum over i = a .. b with symbolic bounds of a summand polynomial in i: the sum S(n) of the
-    first n terms is a polynomial of degree d + 1, found exactly by interpolating d + 2 values,
-    then verified at two more points; the result is S(b - a + 1) with i -> a + k."""
-    i = api.symbol(name)
-    f = _num(it.eval(body, Scope(env, {name: i})))
-    try:
-        from .api import coefficients
-        d = max(coefficients(api.expand(f), i))
-    except Exception:
-        raise ScriptError(f"sum with symbolic bounds: the summand is not a polynomial in {name}")
-    k, n = api.symbol("wsK"), api.symbol("wsN")
-    g = api.substitute(f, {i: _num(a) + k})        # term k = 0, 1, ...
-    values, s = [], api.number(0)
-    for m in range(d + 4):
-        s = s + api.substitute(g, {k: api.number(m)})
-        values.append(s)
-    # Lagrange interpolation of S(n), n = 1 .. d + 2 (S(n) = sum of the first n terms)
-    pts = list(range(1, d + 3))
-    S = api.number(0)
-    for j, xj in enumerate(pts):
-        term = values[j]
-        for m, xm in enumerate(pts):
-            if m != j:
-                term = term * (n - xm) / (xj - xm)
-        S = S + term
-    S = api.expand(api.together(S))
-    for m in (d + 3, d + 4):
-        if api.together(api.substitute(S, {n: api.number(m)}) - values[m - 1]) != 0:
-            raise ScriptError("sum with symbolic bounds: interpolation check failed")
-    return api.together(api.expand(api.substitute(S, {n: _num(b) - _num(a) + 1})))
-
-
 def _floor_int(v):
     """An iterator bound: integers as they are, other numbers rounded down (as Mathematica's Sum)."""
     try:
@@ -1551,12 +1593,27 @@ def _sp_set_case(it, args, env, attrs):
     return value
 
 
-def _sp_sum(it, args, env, attrs):
+def _closed_form(it, args, env, kind):
+    """sum or product with a symbolic or infinite bound in closed form (wolfsymb/summation.py)."""
     name, dom = _binder(args[0])
-    if dom.get("head") == "range":
-        a, b = _range(it, dom, env)
-        if not (_is_number(a) and _is_number(b)):
-            return _symbolic_sum(it, name, args[1], a, b, env)
+    if dom.get("head") != "range":
+        return None
+    a, b = _range(it, dom, env)
+    if _is_number(a) and _is_number(b) and not (_is_inf(a) or _is_inf(b)):
+        return None
+    from . import summation
+    k = api.symbol(name)
+    f = _num(it.eval(args[1], Scope(env, {name: k})))
+    try:
+        return (summation.closed_sum if kind == "sum" else summation.closed_product)(f, k, _num(a), _num(b))
+    except UnsupportedDomainError as ex:
+        raise ScriptError(f"{kind}: {ex}") from None
+
+
+def _sp_sum(it, args, env, attrs):
+    closed = _closed_form(it, args, env, "sum")
+    if closed is not None:
+        return closed
     total = api.number(0)
     for v in _iterate(it, args, env):
         total = _broadcast("+", total, v)
@@ -1564,6 +1621,9 @@ def _sp_sum(it, args, env, attrs):
 
 
 def _sp_product(it, args, env, attrs):
+    closed = _closed_form(it, args, env, "product")
+    if closed is not None:
+        return closed
     total = api.number(1)
     for v in _iterate(it, args, env):
         total = _broadcast("*", total, v)
@@ -1631,14 +1691,36 @@ def _sp_show(it, args, env, attrs):
 
 
 def _sp_assume(it, args, env, attrs):
-    """assume(r > 0, M > 0): the names become positive symbols."""
+    """assume(r > 0, x < 0, element(n, integers)): the names become symbols with those assumptions."""
     for a in args:
-        if a.get("head") not in (">", ">=") or a["args"][0].get("atom") != "sym":
-            raise ScriptError("assume takes conditions name > 0")
-        name = a["args"][0]["value"]
-        it.assumed[name] = api.symbol(name, positive=True)
-        it.env.pop(name, None)
+        for name, kind in _assumption_kinds(a):
+            it.assumed[name] = api.symbol(name, **kind)
+            it.env.pop(name, None)
     return None
+
+
+_ELEMENT_KINDS = {"reals": {"real": True}, "integers": {"integer": True}}
+
+
+def _assumption_kinds(cond):
+    """[(name, symbol assumptions)] of a condition: x > 0 and x >= 0 (positive), x < 0 and x <= 0
+    (negative), 0 < x and the like, element(x, reals | integers), conjunctions with &&."""
+    if cond.get("head") == "&&":
+        return [p for a in cond["args"] for p in _assumption_kinds(a)]
+    head, args = cond.get("head"), cond.get("args", [])
+    zero = lambda t: t.get("atom") == "int" and t.get("value") == "0"
+    sym = lambda t: t.get("atom") == "sym"
+    if head in (">", ">=", "<", "<=") and len(args) == 2:
+        if sym(args[0]) and zero(args[1]):
+            return [(args[0]["value"], {"positive": True} if head in (">", ">=") else {"negative": True})]
+        if zero(args[0]) and sym(args[1]):
+            return [(args[1]["value"], {"positive": True} if head in ("<", "<=") else {"negative": True})]
+    if head == "element" and len(args) == 2 and args[1].get("atom") == "sym" and args[1]["value"] in _ELEMENT_KINDS:
+        names = args[0]["args"] if args[0].get("head") == "list" else [args[0]]
+        if all(sym(n) for n in names):
+            return [(n["value"], _ELEMENT_KINDS[args[1]["value"]]) for n in names]
+    raise ScriptError("assume takes x > 0, x >= 0, x < 0, x <= 0 or element(x, reals | integers), "
+                      "joined with && or commas")
 
 
 def _sp_algebra(it, args, env, attrs):
@@ -1845,7 +1927,11 @@ def _assign(it, name, value, env):
     return value
 
 
-_NOT_LISTABLE = {"solve", "solveFor", "dsolve", "eliminate", "groebner"}
+_NOT_LISTABLE = {"solve", "solveFor", "dsolve", "eliminate", "groebner",
+                 # structural: a list argument is the object itself, and an error must not be threaded
+                 "part", "first", "last", "flatten", "map", "apply", "get", "det", "dot", "inverse", "matrix",
+                 "transpose", "trace", "diag", "metric", "components", "listPlot", "gridPlot", "overlayPlot",
+                 "savePlot", "publishPlot", "expressionGraph", "tensorNetwork"}
 _FIRST_LISTABLE = {"seriesCoefficient", "coefficient", "coefficientList", "exponent", "taylorCoefficient"}
 
 
@@ -2137,7 +2223,7 @@ SPECIAL = {
     "/.": _sp_replace_all, "//": _sp_pipe, "&&": _sp_and, "||": _sp_or,
     "+": _sp_arith("+"), "-": _sp_arith("-"), "*": _sp_arith("*"), "/": _sp_arith("/"), "^": _sp_arith("^"),
     "neg": _sp_arith("neg"), "=": _sp_equation, "->": _sp_rule, "list": _sp_list, "set": _sp_list, "at": _sp_at,
-    "lam": _sp_lambda, "subst": _sp_subst, "diff": _sp_diff, "integrate": _sp_integrate, "sum": _sp_sum,
+    "lam": _sp_lambda, "thread": _sp_thread, "subst": _sp_subst, "diff": _sp_diff, "integrate": _sp_integrate, "sum": _sp_sum,
     "product": _sp_product, "table": _sp_table, "series": _sp_series, "lim": _sp_lim, "show": _sp_show,
     "print": _sp_show, "assume": _sp_assume, "algebra": _sp_algebra, "indices": _sp_indices, "if": _sp_if,
     "indexRange": _sp_index_range, ":=": _sp_set, "setCase": _sp_set_case,
@@ -2317,6 +2403,13 @@ def _part(v, idx):
 # (Mathematica-style functions used by converted notebooks; lists are Python lists)
 
 def _call(f, *args):
+    if isinstance(f, Expr) and f.kind == "symbol" and any(isinstance(a, list) for a in args) \
+            and not (_CURRENT is not None and (f.name in _CURRENT.env or f.name in BUILTINS)):
+        # an undeclared function applied to lists threads over them: map(f, {{1}, {2}}) is {{f(1)}, {f(2)}}
+        n = {len(a) for a in args if isinstance(a, list)}
+        if len(n) == 1:
+            k = n.pop()
+            return [_call(f, *[a[j] if isinstance(a, list) else a for a in args]) for j in range(k)]
     if _CURRENT is not None:
         return _CURRENT.apply(f, list(args))
     if callable(f):
@@ -2342,9 +2435,12 @@ def _range_list(*a):
         (lo, hi), step = vals, api.number(1)
     else:
         lo, hi, step = vals
+    if calculus.zero_test(step)[0]:
+        raise ScriptError("range: the step must not be 0")
+    down = _less_eq(step, api.number(0))
     out, x = [], lo
     n = 0
-    while calculus.zero_test(x - hi)[0] or _less_eq(x, hi):
+    while calculus.zero_test(x - hi)[0] or (_less_eq(hi, x) if down else _less_eq(x, hi)):
         out.append(x)
         x = x + step
         n += 1
@@ -2462,7 +2558,7 @@ def _same(a, b):
 
 
 def _member(xs, x):
-    return _key(x) in {_key(y) for y in _seq(xs)}
+    return any(_matches(y, x) for y in _seq(xs))
 
 
 def _dedup(xs):
@@ -2496,9 +2592,42 @@ def _tuples(xs, n=None):
     return [list(t) for t in product(_seq(xs), repeat=_int(n))]
 
 
+def _matches(y, x):
+    """y is x, or matches x when x is a pattern."""
+    from .patterns import PatternRule
+    if isinstance(x, (PatternValue, PatternRule)):
+        return _match_q(y, x)
+    return _key(y) == _key(x)
+
+
+def _parts(v):
+    if isinstance(v, list):
+        return v
+    if isinstance(v, Expr) and v.args:
+        return _mma_args(v)
+    if isinstance(v, (Rule, Equation)):
+        return [v[0], v[1]] if isinstance(v, Rule) else [v.lhs, v.rhs]
+    return []
+
+
 def _position(xs, x):
-    kx = _key(x)
-    return [[api.number(k + 1)] for k, y in enumerate(_seq(xs)) if _key(y) == kx]
+    """The positions of the parts matching x at every level, children first (Mathematica's order)."""
+    out = []
+
+    def walk(v, pos):
+        for k, y in enumerate(_parts(v)):
+            walk(y, pos + [api.number(k + 1)])
+        if _matches(v, x):
+            out.append(pos)
+    walk(xs, [])
+    return out
+
+
+def _free_q(e, x):
+    """No part of e at any level is x (or matches the pattern x)."""
+    if isinstance(e, Expr) and isinstance(x, Expr) and x.kind == "symbol":
+        return x not in api.free_symbols(e) and x.name not in _core.function_names(e)    # heads count
+    return not _matches(e, x) and all(_free_q(y, x) for y in _parts(e))
 
 
 def _dimensions(v):
@@ -2562,10 +2691,12 @@ def _partition(xs, n, d=None):
 
 
 def _outer(f, *ls):
-    from itertools import product
-    if len(ls) == 2:
-        return [[_call(f, a, b) for b in _seq(ls[1])] for a in _seq(ls[0])]
-    return [_call(f, *t) for t in product(*[_seq(l) for l in ls])]
+    """outer(f, l1, l2, ...): nested lists, one level per list (Mathematica's Outer)."""
+    def go(done, rest):
+        if not rest:
+            return _call(f, *done)
+        return [go(done + [a], rest[1:]) for a in _seq(rest[0])]
+    return go([], list(ls))
 
 
 def _coefficient_list(e, x):
@@ -2603,6 +2734,142 @@ def _int_fn(f):
     return lambda *a: api.number(f(*[_int(x) for x in a]))
 
 
+def _is_integer(v) -> bool:
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, int):
+        return True
+    return isinstance(v, Expr) and v.is_number() and str(v).lstrip("-").isdigit()
+
+
+def _fraction(v):
+    """A rational number as a Fraction, else None."""
+    from fractions import Fraction
+    if isinstance(v, int) and not isinstance(v, bool):
+        return Fraction(v)
+    if isinstance(v, Expr) and v.is_number():
+        try:
+            return Fraction(str(v))
+        except ValueError:
+            return None             # Gaussian
+    return None
+
+
+def _rational_fn(name, f):
+    """An integer/rational function (mod, quotient, gcd, lcm); with a symbolic argument it stays a call."""
+    def g(*a):
+        fs = [_fraction(x) for x in a]
+        if None in fs:
+            return api.function(name, len(a))(*[_num(x) for x in a])
+        r = f(*fs)
+        return api.rational(r.numerator, r.denominator)
+    return g
+
+
+def _gcd_q(*fs):
+    from math import gcd, lcm
+    from fractions import Fraction
+    return Fraction(gcd(*[x.numerator for x in fs]), lcm(*[x.denominator for x in fs]))
+
+
+def _lcm_q(*fs):
+    from math import gcd, lcm
+    from fractions import Fraction
+    if any(x == 0 for x in fs):
+        return Fraction(0)
+    return Fraction(lcm(*[x.numerator for x in fs]), gcd(*[x.denominator for x in fs]))
+
+
+def _factorial(n):
+    """n! for integers n >= 0; Gamma(n + 1) for other rationals (closed form at half-integers); a
+    symbolic n stays factorial(n)."""
+    from fractions import Fraction
+    from math import factorial
+    q = _fraction(n)
+    if q is None:
+        return api.function("factorial", 1)(_num(n))
+    if q.denominator == 1:
+        if q < 0:
+            raise ScriptError(f"factorial({q}) is infinite (a pole of Gamma)")
+        return api.number(factorial(int(q)))
+    if q.denominator == 2:
+        m = int(q + Fraction(1, 2))      # n! = Gamma(m + 1/2) with m = n + 1/2
+        if m >= 0:
+            c = api.rational(factorial(2 * m), 4 ** m * factorial(m))
+        else:
+            c = api.rational((-4) ** -m * factorial(-m), factorial(-2 * m))
+        return c * api.sqrt(api.pi)
+    return api.gamma(_num(n) + 1)
+
+
+def _numeric_value(v):
+    return v if isinstance(v, api.Ball) else api.evaluate(_num(v), backend="arb", digits=20)
+
+
+def _chop(x, tol):
+    """Approximate real and imaginary parts smaller than tol become 0; exact values are unchanged."""
+    if isinstance(x, list):
+        return [_chop(v, tol) for v in x]
+    if not isinstance(x, api.Ball):
+        return x
+    re0, im0 = abs(x._re) < tol, abs(x._im) < tol
+    if re0 and im0:
+        return api.number(0)
+    if im0 or re0:
+        return api.Ball(x.real if not re0 else "0", "0" if im0 else x.imag, x.radius,
+                        0.0 if re0 else x._re, 0.0 if im0 else x._im, x.certified)
+    return x
+
+
+def _simplest_between(lo, hi):
+    """The rational with the smallest denominator in [lo, hi] (continued fractions)."""
+    from fractions import Fraction
+    from math import floor
+    f = floor(lo)
+    if f == lo:
+        return Fraction(f)
+    if f + 1 <= hi:
+        return Fraction(f + 1)
+    return f + 1 / _simplest_between(1 / (hi - f), 1 / (lo - f))
+
+
+def _rationalize(x, dx=None):
+    """rationalize(x): a rational p/q with |x - p/q| < 10^-4/q^2 if there is one (else x);
+    rationalize(x, dx): the rational with the smallest denominator within dx of x; dx = 0: exactly."""
+    from fractions import Fraction
+    if isinstance(x, list):
+        return [_rationalize(v, dx) for v in x]
+    if not isinstance(x, api.Ball):
+        return x
+    if x._im != 0:
+        raise ScriptError("rationalize: a real number is needed")
+    v = Fraction(x.real)
+    if dx is not None:
+        d = _fraction(dx)
+        if d is None:
+            d = Fraction(str(float(_numeric_value(dx))))
+        r = v if d == 0 else _simplest_between(v - abs(d), v + abs(d))
+        return api.rational(r.numerator, r.denominator)
+    a = v
+    h0, h1, k0, k1 = 0, 1, 1, 0                     # convergents p/q of v
+    for _ in range(64):
+        n = a.numerator // a.denominator
+        h0, h1, k0, k1 = h1, n * h1 + h0, k1, n * k1 + k0
+        if abs(v - Fraction(h1, k1)) < Fraction(1, 10 ** 4) / k1 ** 2:
+            return api.rational(h1, k1)
+        if a == n or k1 > 10 ** 12:
+            break
+        a = 1 / (a - n)
+    return x
+
+
+def _nonempty(v, name):
+    v = _seq(v)
+    if not v:
+        raise ScriptError(f"{name}: the list is empty")
+    return v
+
+
 def _diagonal_matrix(v):
     return geometry.diag(*_seq(v))
 
@@ -2612,18 +2879,34 @@ def _signature(v):
 
 
 def _pochhammer(a, n):
+    """(a)_n = a (a + 1) ... (a + n - 1); for n < 0, 1/((a - 1) (a - 2) ... (a + n)). A symbolic n stays
+    pochhammer(a, n)."""
+    if not _is_integer(n):
+        return api.function("pochhammer", 2)(_num(a), _num(n))
     k = _int(n)
     out = api.number(1)
-    for j in range(k):
-        out = out * (_num(a) + j)
-    return out
+    for j in range(abs(k)):
+        out = out * (_num(a) + j if k > 0 else _num(a) - j - 1)
+    return out if k >= 0 else 1 / out
 
 
 def _binomial(n, k):
-    if isinstance(n, Expr) and n.is_number() and isinstance(k, Expr) and k.is_number():
-        from math import comb
-        return api.number(comb(_int(n), _int(k)))
-    return _pochhammer(_num(n) - _num(k) + 1, k) / api.number(__import__("math").factorial(_int(k)))
+    """binomial(n, k) for an integer k (any n: binomial(-3, 2) = 6, binomial(1/2, 2) = -1/8, 0 for
+    k < 0 unless n is a negative integer); a symbolic k stays binomial(n, k)."""
+    from math import comb, factorial
+    if not _is_integer(k):
+        return api.function("binomial", 2)(_num(n), _num(k))
+    kk = _int(k)
+    if _is_integer(n):
+        nn = _int(n)
+        if nn >= 0:
+            return api.number(comb(nn, kk) if kk >= 0 else 0)
+        if kk >= 0:
+            return api.number((-1) ** kk * comb(kk - nn - 1, kk))
+        return api.number((-1) ** (nn - kk) * comb(-kk - 1, nn - kk) if kk <= nn else 0)
+    if kk < 0:
+        return api.number(0)
+    return _pochhammer(_num(n) - kk + 1, k) / api.number(factorial(kk))
 
 
 def _collect3(e, xs, f=None):
@@ -2731,7 +3014,7 @@ def _integer_partitions(n, k=None):
     """IntegerPartitions[n], [n, k] (at most k parts), [n, list(k)] (exactly k parts): decreasing parts,
     in Mathematica's order (reverse lexicographic)."""
     n = _int(n)
-    lo, hi = 1, n
+    lo, hi = 0, n
     if k is not None:
         if isinstance(k, list):
             lo = hi = _int(k[0]) if len(k) == 1 else None
@@ -2863,13 +3146,30 @@ def _pad(side):
 
 
 def _map_at(f, xs, k):
-    xs = list(_seq(xs))
-    ks = [k] if not isinstance(k, list) else k
-    for kk in ks:
-        j = _int(kk[0] if isinstance(kk, list) else kk)
-        j = j - 1 if j > 0 else len(xs) + j
-        xs[j] = _call(f, xs[j])
-    return xs
+    """mapAt(f, l, i), mapAt(f, l, {i, j}) (the deep position l[[i, j]]), mapAt(f, l, {{i}, {j, k}})."""
+    if not isinstance(k, list):
+        positions = [[k]]
+    elif k and all(isinstance(q, list) for q in k):
+        positions = k
+    else:
+        positions = [k]
+
+    def at(v, pos):
+        if not pos:
+            return _call(f, v)
+        if not isinstance(v, list):
+            raise ScriptError(f"mapAt: {_show(v)} has no parts")
+        j = _int(pos[0])
+        if j == 0 or abs(j) > len(v):
+            raise ScriptError(f"mapAt: position {j} out of range 1 .. {len(v)}")
+        out = list(v)
+        j = j - 1 if j > 0 else len(v) + j
+        out[j] = at(out[j], pos[1:])
+        return out
+    out = list(_seq(xs))
+    for pos in positions:
+        out = at(out, list(pos))
+    return out
 
 
 def _map_thread(f, lists):
@@ -2877,38 +3177,115 @@ def _map_thread(f, lists):
 
 
 def _array_flatten(blocks):
-    """A block matrix list(list(A, B), list(C, D)) as one matrix (a zero block may be written 0)."""
+    """A block matrix list(list(A, B), list(C, D)) as one matrix. A scalar block c is the block of the
+    size its block row and column give, filled with c (Mathematica's ArrayFlatten)."""
+    grid = [list(_seq(r)) for r in _seq(blocks)]
+    if len({len(r) for r in grid}) > 1:
+        raise ScriptError("arrayFlatten: block rows of different lengths")
+    heights = [next((len(b) for b in r if isinstance(b, list)), None) for r in grid]
+    widths = [next((len(r[j][0]) for r in grid if isinstance(r[j], list) and r[j]), None)
+              for j in range(len(grid[0]) if grid else 0)]
+    if None in heights or None in widths:
+        raise ScriptError("arrayFlatten: every block row and column needs one matrix block to fix its size")
     rows = []
-    for brow in _seq(blocks):
-        brow = _seq(brow)
-        height = next((len(b) for b in brow if isinstance(b, list)), 1)
-        widths = [len(b[0]) if isinstance(b, list) else None for b in brow]
-        for i in range(height):
+    for r, h in zip(grid, heights):
+        for i in range(h):
             row = []
-            for b, w in zip(brow, widths):
+            for b, w in zip(r, widths):
                 if isinstance(b, list):
+                    if len(b) != h or len(b[i]) != w:
+                        raise ScriptError("arrayFlatten: blocks of incompatible sizes")
                     row += list(b[i])
                 else:
-                    raise ScriptError("arrayFlatten: scalar blocks need a known width")
+                    row += [b] * w
             rows.append(row)
     return rows
 
 
 def _matrix_exp(m):
-    """exp of a nilpotent or diagonal matrix (the series stops), else unsupported."""
+    """exp(m) for a square matrix whose characteristic polynomial factors (over Q and the parameters)
+    into linear and quadratic factors: Putzer's formula exp(m) = sum_k exp[l1, ..., l(k+1)] P_k with
+    P_k = (m - l1) ... (m - lk) and divided differences of exp at the eigenvalues."""
+    m = [[_num(x) for x in row] for row in _rows(m)]
     n = len(m)
-    if all(_num(m[i][j]) == 0 for i in range(n) for j in range(n) if i != j):
-        return [[api.exp(_num(m[i][i])) if i == j else api.number(0) for j in range(n)] for i in range(n)]
-    out = [[api.number(int(i == j)) for j in range(n)] for i in range(n)]
-    term, k = out, 1
-    while k <= n:
-        term = [[api.together(sum((_num(term[i][l]) * _num(m[l][j]) for l in range(n)), api.number(0)) / k)
-                 for j in range(n)] for i in range(n)]
-        if all(x == 0 for row in term for x in row):
-            return out
-        out = [[out[i][j] + term[i][j] for j in range(n)] for i in range(n)]
-        k += 1
-    raise ScriptError("matrixExp: only nilpotent and diagonal matrices are supported")
+    if any(len(row) != n for row in m):
+        raise ScriptError("matrixExp: a square matrix is needed")
+    zero, one = api.number(0), api.number(1)
+    if all(m[i][j] == 0 for i in range(n) for j in range(n) if i != j):
+        return [[api.exp(m[i][i]) if i == j else zero for j in range(n)] for i in range(n)]
+    lam = _eigenvalues(m)
+    dd = _exp_divided_differences(lam)
+    out = [[zero] * n for _ in range(n)]
+    p = [[one if i == j else zero for j in range(n)] for i in range(n)]
+    for k in range(n):
+        out = [[out[i][j] + dd[k] * p[i][j] for j in range(n)] for i in range(n)]
+        if k + 1 < n:
+            shifted = [[m[i][j] - (lam[k] if i == j else zero) for j in range(n)] for i in range(n)]
+            p = [[api.expand(sum((p[i][l] * shifted[l][j] for l in range(n)), zero)) for j in range(n)]
+                 for i in range(n)]
+    return [[_tidy_exp(x) for x in row] for row in out]
+
+
+def _eigenvalues(m):
+    """The eigenvalues of m with multiplicity, grouped (equal ones adjacent), from the factored
+    characteristic polynomial; factors of degree above 2 are unsupported."""
+    n = len(m)
+    used = {str(v) for row in m for x in row for v in api.free_symbols(x)}
+    t = api.symbol(next(f"eig{k}" for k in range(n + 1) if f"eig{k}" not in used))
+    cp = api.expand(geometry._det([[(t if i == j else 0) - m[i][j] for j in range(n)] for i in range(n)]))
+    f = api.factor(cp)
+    factors = f.args if f.kind == "mul" else [f]
+    lam = []
+    for fac in factors:
+        base, e = (fac.args[0], _int(fac.args[1])) if fac.kind == "pow" and fac.args[1].is_number() else (fac, 1)
+        if t not in api.free_symbols(base):
+            continue
+        d = api.degree(base, t)
+        c = [api.coeff(base, t, k) for k in range(d + 1)]
+        if d == 1:
+            roots = [api.together(-c[0] / c[1])]
+        elif d == 2:
+            # either square root of the discriminant gives the same two roots; i sqrt(-D) is chosen when
+            # -D reads as positive, so that conjugate pairs come out as cos and sin
+            disc = api.expand(c[1] ** 2 - 4 * c[2] * c[0])
+            r = api.I * api.sqrt(-disc) if _looks_negative(disc) else api.sqrt(disc)
+            roots = [api.together((-c[1] - r) / (2 * c[2])), api.together((-c[1] + r) / (2 * c[2]))]
+        else:
+            raise ScriptError(f"matrixExp: the characteristic polynomial has the factor {base} of degree {d} "
+                              "(only linear and quadratic factors are supported)")
+        for r in roots:
+            lam += [r] * e
+    return lam
+
+
+def _looks_negative(d):
+    """A negative number, or an expression whose terms all have negative coefficients (-4 w^2)."""
+    if not api.free_symbols(d):
+        return d.is_number() and calculus.zero_test(d)[0] is False and _less_eq(d, api.number(0))
+    terms = d.args if d.kind == "add" else [d]
+    return all(str(t).startswith("-") for t in terms)
+
+
+def _exp_divided_differences(lam):
+    """exp[l1], exp[l1, l2], ..., exp[l1, ..., ln] (equal nodes adjacent: derivatives at repeats)."""
+    from math import factorial
+    memo = {}
+
+    def dd(i, j):
+        if (i, j) not in memo:
+            if is_zero(lam[j] - lam[i]):         # grouped nodes: all of i..j are equal
+                memo[i, j] = api.exp(lam[i]) / factorial(j - i)
+            else:
+                memo[i, j] = (dd(i + 1, j) - dd(i, j - 1)) / (lam[j] - lam[i])
+        return memo[i, j]
+    return [dd(0, k) for k in range(len(lam))]
+
+
+def _tidy_exp(x):
+    """A matrixExp entry in its simplest form: complex exponentials become sin and cos."""
+    y = simplify_full(x)
+    z = simplify_full(trig.exp_to_trig(y))
+    return z if len(str(z)) < len(str(y)) else y
 
 
 def _string_replace(s, rules):
@@ -2934,23 +3311,26 @@ LIBRARY = {
     "take": lambda v, n: _seq(v)[:_int(n)] if _int(n) >= 0 else _seq(v)[_int(n):],
     "drop": lambda v, n: _seq(v)[_int(n):] if _int(n) >= 0 else _seq(v)[:_int(n)],
     "rest": lambda v: _seq(v)[1:], "most": lambda v: _seq(v)[:-1],
-    "count": lambda v, x: api.number(sum(1 for y in _seq(v) if _key(y) == _key(x))),
-    "memberQ": _member, "freeQ": lambda e, x: x not in api.free_symbols(_num(e)) if isinstance(e, Expr) else not _member(e, x),
+    "count": lambda v, x: api.number(sum(1 for y in _seq(v) if _matches(y, x))),
+    "memberQ": _member, "freeQ": _free_q,
     "deleteDuplicates": _dedup, "union": _union, "complement": _complement, "intersection": _intersection,
     "subsets": _subsets, "permutations": _permutations, "tuples": _tuples, "position": _position,
     "dimensions": _dimensions, "constantArray": _constant_array, "array": _array, "fold": _fold,
     "nest": lambda f, x, n: _nest_list(f, x, n)[-1], "nestList": _nest_list, "accumulate": _accumulate,
     "differences": lambda v: [_broadcast("-", b, a) for a, b in zip(_seq(v), _seq(v)[1:])],
     "riffle": lambda v, x: [y for a in _seq(v) for y in (a, x)][:-1] if _seq(v) else [],
-    "partition": _partition, "outer": _outer, "thread": lambda e: e,
+    "partition": _partition, "outer": _outer,
     "applyList": lambda f, v: _call(f, *_seq(v)),
     "coefficientList": _coefficient_list, "exponent": _exponent, "variables": _variables,
     "binomial": _binomial, "pochhammer": _pochhammer, "signature": _signature,
     "diagonalMatrix": _diagonal_matrix,
-    "mod": _int_fn(lambda a, b: a % b), "quotient": _int_fn(lambda a, b: a // b),
-    "gcd": _int_fn(lambda *a: __import__("math").gcd(*a)), "lcm": _int_fn(lambda *a: __import__("math").lcm(*a)),
-    "evenQ": lambda n: isinstance(n, Expr) and n.is_number() and _int(n) % 2 == 0,
-    "oddQ": lambda n: isinstance(n, Expr) and n.is_number() and _int(n) % 2 == 1,
+    "mod": _rational_fn("mod", lambda a, b: a - b * (a // b)), "quotient": _rational_fn("quotient", lambda a, b: a // b),
+    "gcd": _rational_fn("gcd", _gcd_q), "lcm": _rational_fn("lcm", _lcm_q),
+    "span": lambda i, j=None: api.function("Span", 2)(_num(i), api.symbol("All") if j is None else _num(j)),
+    "integerQ": _is_integer, "numberQ": lambda v: isinstance(v, api.Ball) or (isinstance(v, Expr) and v.is_number()),
+    "listQ": lambda v: isinstance(v, list),
+    "evenQ": lambda n: _is_integer(n) and _int(n) % 2 == 0,
+    "oddQ": lambda n: _is_integer(n) and _int(n) % 2 == 1,
     "max": _max, "min": _min, "not": lambda b: api.not_(b) if _is_predicate(b) else not _truthy(b),
     "piecewise": lambda pairs, default=0: api.piecewise([(_num(p[0]), _as_condition(p[1])) for p in _seq(pairs)],
                                                        default=_num(default)),
@@ -2962,7 +3342,8 @@ LIBRARY = {
     "fractionalPart": _scalar(api.fractionalPart, integer=False),
     "clamp": lambda x, lo, hi: _min(_max(x, lo), hi), "clip": lambda x, b: _min(_max(x, _seq(b)[0]), _seq(b)[1]),
     "stringJoin": lambda *a: "".join(str(x) for x in a), "toString": lambda x: _show(x),
-    "chop": lambda x, *a: x, "rationalize": lambda x, *a: x,
+    "chop": lambda x, tol=None: _chop(x, 1e-10 if tol is None else float(_numeric_value(tol))),
+    "rationalize": lambda x, dx=None: _rationalize(x, dx),
     "seriesCoefficient": lambda e, spec: _taylor_coefficient(e, spec[0], spec[1], spec[2]),
     "collect": _collect3, "N": lambda e, d=20: _numeric_or_symbolic(e, d),
     "length": lambda v: api.number(len(v) if isinstance(v, list) else len(v.args) if isinstance(v, Expr) else 0),
@@ -3193,6 +3574,18 @@ def _metric(g, coords):
     return geometry.Metric(g, coords)
 
 
+def _rows(m):
+    """The matrix of m: a list of rows as is, the components of a metric."""
+    return m.g if isinstance(m, geometry.Metric) else m
+
+
+def _matrix(*rows):
+    """matrix(row1, row2, ...) or matrix({row1, row2, ...})."""
+    if len(rows) == 1 and isinstance(rows[0], list) and rows[0] and all(isinstance(r, list) for r in rows[0]):
+        rows = rows[0]
+    return geometry.matrix(*rows)
+
+
 def _change_coordinates(obj, rules, new=None):
     """changeCoordinates(g, {x -> r cos(t), y -> r sin(t)}, {r, t}): a metric in new coordinates;
     for an expression, the substitution (simplified)."""
@@ -3256,13 +3649,13 @@ BUILTINS = {
     "powerExpand": lambda e: _deep(calculus.power_expand, e),
     "partial": lambda e, node: _partial(e, node),
     "headQ": lambda e, h: _head_q(e, h),
-    "factorial": lambda n: api.number(__import__("math").factorial(_int(n))),
+    "factorial": _factorial,
     # trigonometry
     "trigReduce": lambda e: trig.trig_reduce(_num(e)), "trigExpand": lambda e: trig.trig_expand(_num(e)),
     "trigSimplify": lambda e: trig.trig_simplify(_num(e)), "trigToExp": lambda e: trig.trig_to_exp(_num(e)),
     "expToTrig": lambda e: trig.exp_to_trig(_num(e)),
     # metrics in components
-    "metric": _metric, "diag": geometry.diag, "matrix": geometry.matrix, "inverse": geometry.inverse,
+    "metric": _metric, "diag": geometry.diag, "matrix": _matrix, "inverse": lambda m: geometry.inverse(_rows(m)),
     "det": lambda m: geometry._det(m) if isinstance(m, list) else m.det(),
     "christoffel": lambda g: g.christoffel(), "riemann": lambda g: g.riemann(), "ricci": lambda g: g.ricci(),
     "ricciScalar": lambda g: g.ricci_scalar(), "einstein": lambda g: g.einstein(),
@@ -3284,17 +3677,17 @@ BUILTINS = {
     "riemannTensor": lambda L, name="R": tensor.riemann_tensor(L, name),
     "nabla": tensor.covariant_derivative, "covariantDerivative": tensor.covariant_derivative,
     "tensorReduce": lambda e: tensor.tensor_reduce(e), "canonicalize": tensor.canonicalize_indices,
-    "metricTensor": lambda L: L.metric, "delta": lambda *a: _delta(*a),
+    "metricTensor": lambda L: L.g if isinstance(L, geometry.Metric) else L.metric, "delta": lambda *a: _delta(*a),
     "leviCivita": lambda L, s: tensor.levi_civita(L, _int(s)),
     "tensorBasis": lambda heads, **kw: tensor.tensor_basis(heads),
     # matrices (lists of rows)
-    "dot": lambda *ms: _dot_many(ms), "transpose": lambda m: [list(r) for r in zip(*m)],
-    "trace": lambda m: api.add(*[m[i][i] for i in range(len(m))]) if m else api.number(0),
+    "dot": lambda *ms: _dot_many(ms), "transpose": lambda m: [list(r) for r in zip(*_rows(m))],
+    "trace": lambda m: api.add(*[_rows(m)[i][i] for i in range(len(_rows(m)))]) if _rows(m) else api.number(0),
     "identity": lambda n: geometry.diag(*([1] * _int(n))),
     # lists
     "part": lambda v, *idx: _part(v, idx),
-    "map": lambda f, xs: _map(f, xs), "get": _at_key, "first": lambda v: _seq(v)[0],
-    "last": lambda v: _seq(v)[-1], "flatten": lambda v, n=None: _flatten(v, n),
+    "map": lambda f, xs: _map(f, xs), "get": _at_key, "first": lambda v: _nonempty(v, "first")[0],
+    "last": lambda v: _nonempty(v, "last")[-1], "flatten": lambda v, n=None: _flatten(v, n),
 }
 
 CONSTANTS = {"I": lambda: api.I, "pi": lambda: api.pi, "inf": lambda: api.oo, "EulerGamma": lambda: api.EulerGamma,
@@ -3310,10 +3703,7 @@ def run_text(text: str, out=None, name: str = "<script>", echo: bool = True, tra
     """Runs script text; returns the interpreter (``passed``, ``failed``, ``env``). Unknown
     functions are declared in the default context, as with ``function()``: scripts run in one
     process share those declarations (the command line runs each file in its own process)."""
-    global _CURRENT
-    it = Interpreter(out, echo, trace)
-    _CURRENT = it
-    return it.run(text, name)
+    return Interpreter(out, echo, trace).run(text, name)
 
 
 def run_script(path: str, out=None, echo: bool = True) -> Interpreter:
@@ -3446,9 +3836,7 @@ def main(argv=None) -> int:
     try:
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
-        global _CURRENT
         it = Interpreter(trace="--trace" in flags, keep_going="--keep-going" in flags, strict="--strict" in flags)
-        _CURRENT = it
         it.run(text, path)
         if "--names" in flags:
             print(it.names_report())

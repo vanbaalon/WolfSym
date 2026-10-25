@@ -2,12 +2,15 @@
 
 > `matrix(row1, row2, ...)`  
 > a matrix from rows given as separate list arguments.
+>
+> `matrix({row1, row2, ...})`  
+> the same from one list of rows.
 
 *Module:* `wolfsymb.script`
 
 ## Details
 
-- Matrices in scripts are plain lists of rows, `{{1, 2}, {3, 4}}`, so `matrix` is rarely needed. It takes the rows as separate arguments: `matrix({1, 2}, {3, 4})`. Passing the whole nested list as one argument wraps it once more, giving a 1-row 'matrix' of matrices.
+- Matrices in scripts are plain lists of rows, `{{1, 2}, {3, 4}}`, so `matrix` is rarely needed. It takes the rows as separate arguments, `matrix({1, 2}, {3, 4})`, or as one list of rows, `matrix({{1, 2}, {3, 4}})`; both give the same matrix.
 
 ## Examples
 
@@ -26,9 +29,11 @@ a * d - b * c
 
 ```ws
 matrix({1, 0}, {0, 1}) = identity(2)
+matrix({{1, 2}, {3, 4}})
 ```
 ```text
 [[1, 0], [0, 1]] = [[1, 0], [0, 1]]
+{{1, 2}, {3, 4}}
 ```
 
 ## Related functions

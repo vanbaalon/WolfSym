@@ -8,7 +8,7 @@
 ## Details
 
 - A convenience constructor for `Budget(...)`.
-- `terms` limits the output size of `expand` (it estimates the size first and raises `ExpansionBudgetExceeded` before allocating); `seconds` runs the operation under `time_limit`. `nodes` is reserved and not enforced in v0.1.
+- `terms` limits the output size of `expand` (it estimates the size first and raises `ExpansionBudgetExceeded` before allocating); `seconds` runs the operation under `time_limit`. `nodes` bounds the size of the result: more distinct DAG nodes raise `NodeBudgetExceeded`, whose `.partial` is that result.
 - Accepted by `expand`, `together`, `cancel`, `factor`, `gcd_poly`, `numerator`, `denominator`, `factor_terms`, `collect`, `apart`, `apply_op` and `equivalent`.
 
 ## Examples

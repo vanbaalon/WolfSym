@@ -269,24 +269,38 @@ Expr exp_to_trig(const Expr& input) {
                 std::vector<std::pair<Expr, Num>> parts;
                 Num cst, pic;
                 linear_parts(as<CallNode>(f).args[0], parts, cst, pic);
-                bool imaginary = !parts.empty() && cst.is_zero() && pic.is_zero();
-                for (auto& [m, q] : parts) imaginary = imaginary && fmpq_is_zero(q.re()) && !fmpq_is_zero(q.im());
-                if (imaginary) {
-                    // phi = arg / i; the first atom (canonical order) has the smallest index after sorting
-                    std::sort(parts.begin(), parts.end(), [](auto& a, auto& b) { return compare(a.first, b.first) < 0; });
-                    sign = fmpq_sgn(parts[0].second.im()) > 0 ? 1 : -1;
-                    std::vector<Expr> ps;
-                    for (auto& [m, q] : parts) {
-                        fmpq_t r;
-                        fmpq_init(r);
-                        fmpq_set(r, q.im());
-                        if (sign < 0) fmpq_neg(r, r);
-                        ps.push_back(scale(Num::take_real(r), m));
-                        fmpq_clear(r);
-                    }
-                    phase = add(ctx, ps);
+                // exp(a + i phi) with a, phi real Q-linear combinations of atoms (and pi) plus rational
+                // constants: the factor exp(a) stays, exp(i phi) becomes cos(phi) + i sin(phi)
+                auto part_of = [](const Num& q, bool imag) {
+                    fmpq_t r;
+                    fmpq_init(r);
+                    fmpq_set(r, imag ? q.im() : q.re());
+                    Num out = Num::take_real(r);
+                    fmpq_clear(r);
+                    return out;
+                };
+                if (!pic.is_zero()) parts.push_back({wolfsymb::constant(ctx, ConstantId::Pi), pic});
+                std::vector<std::pair<Expr, Num>> im_parts;
+                std::vector<Expr> re_terms;
+                for (auto& [m, q] : parts) {
+                    if (!fmpq_is_zero(q.re())) re_terms.push_back(scale(part_of(q, false), m));
+                    if (!fmpq_is_zero(q.im())) im_parts.push_back({m, part_of(q, true)});
+                }
+                Num cre = part_of(cst, false), cim = part_of(cst, true);
+                if (im_parts.empty() && cim.is_zero()) {
+                    rest.push_back(f);
                     continue;
                 }
+                // orientation: the first atom (canonical order), else the constant, has a positive coefficient
+                std::sort(im_parts.begin(), im_parts.end(), [](auto& a, auto& b) { return compare(a.first, b.first) < 0; });
+                sign = (im_parts.empty() ? fmpq_sgn(cim.re()) : fmpq_sgn(im_parts[0].second.re())) > 0 ? 1 : -1;
+                std::vector<Expr> ps;
+                if (!cim.is_zero()) ps.push_back(number(ctx, sign > 0 ? cim : -cim));
+                for (auto& [m, q] : im_parts) ps.push_back(scale(sign > 0 ? q : -q, m));
+                phase = add(ctx, ps);
+                if (!cre.is_zero()) re_terms.push_back(number(ctx, cre));
+                if (!re_terms.empty()) rest.push_back(call(ctx->builtin(Builtin::Exp), {add(ctx, re_terms)}, ctx));
+                continue;
             }
             rest.push_back(f);
         }

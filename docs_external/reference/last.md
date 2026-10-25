@@ -7,7 +7,7 @@
 
 ## Details
 
-- Mathematica: `Last[list]`. As for `first`, an empty list is an error and a sum or product is read in canonical order (`last(a b)` is `b`).
+- Mathematica: `Last[list]`. As for `first`, an empty list is the error `last: the list is empty` and a sum or product is read in canonical order (`last(a b)` is `b`).
 
 ## Examples
 

@@ -7,7 +7,7 @@
 
 ## Details
 
-- Mathematica: `Tr[m]`. An empty list gives 0.
+- Mathematica: `Tr[m]`. An empty list gives 0. A `metric` object is read as its component matrix.
 
 ## Examples
 
@@ -27,10 +27,13 @@ a + d
 ```ws
 trace(diag(1, 2, 3))
 trace(dot({{0, 1}, {1, 0}}, {{0, 1}, {1, 0}}))
+g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})
+trace(g)
 ```
 ```text
 6
 2
+r^2 * sin(th)^2 + r^2
 ```
 
 ## Related functions

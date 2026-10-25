@@ -18,6 +18,7 @@ from .errors import (
     AssumptionError,
     DivisionByZeroError,
     ExpansionBudgetExceeded,
+    NodeBudgetExceeded,
     UnsupportedDomainError,
     WolfSymbError,
 )
@@ -81,10 +82,22 @@ def _accepts_budget(fn):
     def wrapper(*args, budget: "Budget | None" = None, **kwargs):
         if budget is not None and budget.seconds is not None:
             with time_limit(budget.seconds):
-                return fn(*args, **kwargs)
-        return fn(*args, **kwargs)
+                return _check_nodes(fn(*args, **kwargs), budget)
+        return _check_nodes(fn(*args, **kwargs), budget)
 
     return wrapper
+
+
+def _check_nodes(result, budget):
+    """Budget.nodes bounds the size of a result: more distinct DAG nodes raise NodeBudgetExceeded
+    (its .partial is the result). The check is on the result, not on intermediate expressions."""
+    if budget is not None and budget.nodes is not None and isinstance(result, Expr):
+        unique = _core.node_stats(result)[0]
+        if unique > budget.nodes:
+            err = NodeBudgetExceeded(f"the result has {unique} distinct nodes (budget {budget.nodes})")
+            err.partial = result
+            raise err
+    return result
 
 
 def budget(terms: int | None = None, seconds: float | None = None, nodes: int | None = None) -> Budget:
@@ -1017,7 +1030,10 @@ def serialize(expr: Expr, format: str = "cbor", schema_version: int = 1) -> byte
 
 def deserialize(data: bytes, validate: bool = True, max_bytes: int | None = None,
                 context: Context | None = None) -> Expr:
-    """Validating, size-bounded decoder that never executes code (catalogue 098)."""
+    """Validating, size-bounded decoder that never executes code (catalogue 098). Decoding always
+    validates: ``validate=False`` is rejected."""
+    if not validate:
+        raise UnsupportedDomainError("deserialize always validates; validate=False is not supported")
     return _core.deserialize(data, context, max_bytes if max_bytes is not None else 256 << 20)
 
 
@@ -1169,6 +1185,9 @@ def _equivalent(lhs, rhs, context, method, evidence):
     non-rational atoms as independent indeterminates. ``False`` is returned
     only with an exact witness point (PLAN-V4 §3.13).
     """
+    if method != "auto":
+        raise UnsupportedDomainError(f"equivalent: method {method!r} is not available (only 'auto', the ladder "
+                                     "L0, canonical form, constant zero test, trigonometric form, witness)")
     lhs = _as_expr(lhs, context)
     rhs = _as_expr(rhs, lhs.context)
 
@@ -1736,8 +1755,8 @@ def abort(controller: AbortController | None = None) -> bool:
 def _budgeted(fn, budget, *args, **kwargs):
     if budget is not None and budget.seconds is not None:
         with time_limit(budget.seconds):
-            return fn(*args, **kwargs)
-    return fn(*args, **kwargs)
+            return _check_nodes(fn(*args, **kwargs), budget)
+    return _check_nodes(fn(*args, **kwargs), budget)
 
 
 # --------------------------------------------------------------------- tools for search and learning

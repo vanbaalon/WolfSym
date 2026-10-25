@@ -1,17 +1,14 @@
 # freeQ
 
-> `freeQ(expr, x)`  
-> true when the symbol x does not occur in the expression expr.
->
-> `freeQ(list, x)`  
-> for a list, true when x is not one of its elements.
+> `freeQ(expr, p)`  
+> true when no part of expr, at any level, matches p (a symbol, a value or a pattern).
 
 *Module:* `wolfsymb.script`
 
 ## Details
 
-- Mathematica: `FreeQ[expr, x]`. For an expression the test is on the free symbols of expr, so x should be a symbol: `freeQ(x^2 + y, z)` is true and `freeQ(1/x, x)` false, while a head is not a symbol of the expression (`freeQ(f(x, y), f)` is true).
-- Difference: for a list argument only its top-level elements are examined, like `memberQ` negated (`freeQ({a, {b}}, b)` is true).
+- Mathematica: `FreeQ[expr, p]`. Every level of expr is searched (`freeQ({a, {b}}, b)` is false), and p may be a pattern as for `cases`: `freeQ(f(1, g(2)), g(?_))` is false.
+- Function heads count, as in Mathematica: `freeQ(f(x, y), f)` is false.
 
 ## Examples
 
@@ -32,10 +29,12 @@ false
 freeQ({1, 2, 3}, 4)
 freeQ({a, {b}}, b)
 freeQ(f(x, y), y)
+freeQ(f(1, g(2)), g(?_))
 ```
 ```text
 true
-true
+false
+false
 false
 ```
 

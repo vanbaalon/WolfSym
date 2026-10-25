@@ -3,15 +3,18 @@
 > `mapAt(f, list, k)`  
 > list with f applied to its k-th element (negative k counts from the end).
 >
-> `mapAt(f, list, {{k1}, {k2}, ...})`  
-> list with f applied to the elements at those positions.
+> `mapAt(f, list, {i, j, ...})`  
+> f applied to the deep part list[[i, j, ...]].
+>
+> `mapAt(f, list, {{p1}, {p2}, ...})`  
+> f applied at several positions, each pi an index or an index list.
 
 *Module:* `wolfsymb.script`
 
 ## Details
 
-- Mathematica: `MapAt[f, list, k]` and `MapAt[f, list, {{k1}, {k2}}]` for a flat list; positions are 1-based.
-- Difference: a flat list of integers `{k1, k2}` is read as several positions (f is applied at each; repeated positions apply f repeatedly: `mapAt(f, {a, b}, {1, 1})` is `{f(f(a)), b}`), not as a deep position. A position out of range is an error.
+- Mathematica: `MapAt[f, list, k]`, `MapAt[f, list, {i, j}]` and `MapAt[f, list, {{i}, {j}}]`; positions are 1-based. A flat list of integers is one deep position, a list of lists several positions.
+- A position out of range is an error that names the valid range (`mapAt: position 5 out of range 1 .. 4`).
 
 ## Examples
 
@@ -30,11 +33,13 @@ mapAt(f, {a, b, c, d}, -1)
 
 ```ws
 mapAt(f, {a, b, c, d}, {{1}, {3}})
-mapAt(f, {a, b, c, d}, {1, 1})
+mapAt(f, {{a, b}, {c, d}}, {2, 1})
+mapAt(f, {{a, b}, {c, d}}, {{1, 2}, {2, 1}})
 ```
 ```text
 {f(a), b, f(c), d}
-{f(f(a)), b, c, d}
+{{a, b}, {f(c), d}}
+{{a, f(b)}, {f(c), d}}
 ```
 
 ### Properties and relations

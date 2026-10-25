@@ -27,7 +27,7 @@ Everything is exact: no floating-point numbers appear unless `N` is asked for th
 """,
     sections=[
         ("Numbers and number theory", ["N", "binomial", "factorial", "pochhammer", "gcd", "lcm", "mod", "quotient",
-                                       "evenQ", "oddQ", "signature", "chop", "clamp", "clip", "rationalize"]),
+                                       "evenQ", "oddQ", "integerQ", "numberQ", "signature", "chop", "clamp", "clip", "rationalize"]),
         ("Polynomials and series", ["coefficient", "coefficientList", "exponent", "variables", "expandNumerator",
                                     "normal", "seriesCoefficient", "taylorCoefficient", "solveFor", "zeroForm",
                                     "frobenius"]),
@@ -56,86 +56,108 @@ ENTRIES = [
                     "Scope": [ws("N(1/3, 10)", "N({pi, 1/3}, 8)", "N(x + pi)")]},
           related=["rational", "evaluate", "pi"], guides=G),
 
-    entry("binomial", [("binomial(n, k)", "the binomial coefficient n choose k (n any expression, k a non-negative integer).")],
+    entry("binomial", [("binomial(n, k)", "the binomial coefficient n choose k (n any expression; k an integer, or symbolic and left unevaluated).")],
           module="wolfsymb.script", aliases=["Binomial"],
           details=["Mathematica: `Binomial[n, k]`.",
-                   "With integer n and k the result is exact (zero when k > n). A symbolic n gives the falling-factorial "
-                   "polynomial n (n - 1) ... (n - k + 1) / k!, so k must be an explicit integer.",
-                   "Negative or non-integer n together with a numeric k is not supported (an error), unlike Mathematica's "
-                   "extension to all complex arguments."],
+                   "With integer n and k the result is exact (zero when k > n). A symbolic n and an integer k give the "
+                   "falling-factorial polynomial n (n - 1) ... (n - k + 1) / k!. Negative and rational n work through "
+                   "that polynomial (`binomial(-3, 2)` is 6, `binomial(1/2, 2)` is -1/8), and a negative integer k "
+                   "follows Mathematica's convention (`binomial(-3, -5)` is 6). A symbolic k stays unevaluated: "
+                   "`binomial(n, k)`."],
           examples={"Basic examples": [ws("binomial(5, 2)", "binomial(5, 7)")],
-                    "Scope": [ws("binomial(n, 3)", "expand(binomial(n, 2))")]},
+                    "Scope": [ws("binomial(n, 3)", "expand(binomial(n, 2))", "binomial(-3, 2)", "binomial(1/2, 2)", "binomial(-3, -5)", "binomial(n, k)")]},
           related=["factorial", "pochhammer", "expand"], guides=G),
 
-    entry("factorial", [("factorial(n)", "n! for a non-negative integer n.")],
+    entry("factorial", [("factorial(n)", "n! for a non-negative integer n; Gamma(n + 1) for a rational n.")],
           module="wolfsymb.script", aliases=["Factorial"],
-          details=["Mathematica: `Factorial[n]` or `n!`. Only explicit non-negative integers are accepted: a symbol or a "
-                   "negative number is an error (use `gamma(n + 1)` for symbolic arguments).",
-                   "The result is an exact big integer."],
+          details=["Mathematica: `Factorial[n]` or `n!`. A non-negative integer gives an exact big integer. A half-integer "
+                   "gives a closed form (`factorial(1/2)` is sqrt(pi)/2), another rational the unevaluated Gamma(x + 1). "
+                   "A symbolic n stays `factorial(n)`; a negative integer is an error (a pole of Gamma)."],
           examples={"Basic examples": [ws("factorial(5)", "factorial(20)")],
-                    "Scope": [ws("f(0) := 1", "f(n) := n f(n - 1)", "f(6) = factorial(6)")]},
+                    "Scope": [ws("f(0) := 1", "f(n) := n f(n - 1)", "f(6) = factorial(6)", "factorial(1/2)", "factorial(-1/2)", "factorial(1/3)", "factorial(n)")]},
           related=["binomial", "pochhammer", "gamma"], guides=G),
 
-    entry("pochhammer", [("pochhammer(a, n)", "the rising factorial a (a + 1) ... (a + n - 1) for an integer n >= 0.")],
+    entry("pochhammer", [("pochhammer(a, n)", "the rising factorial a (a + 1) ... (a + n - 1); for a negative integer n, 1/((a - |n|) ... (a - 1)).")],
           module="wolfsymb.script", aliases=["Pochhammer"],
-          details=["Mathematica: `Pochhammer[a, n]`. The argument a may be symbolic or numeric; n must be an explicit "
-                   "integer and the product is expanded term by term (not in expanded form).",
-                   "`pochhammer(a, 0)` is 1. A negative n is not interpreted (the empty product 1 is returned, unlike "
-                   "Mathematica, which gives 1/((a - 1)(a - 2)...)); symbolic n is an error."],
+          details=["Mathematica: `Pochhammer[a, n]`. The argument a may be symbolic or numeric; for an explicit integer n the "
+                   "product is written out term by term (not in expanded form).",
+                   "`pochhammer(a, 0)` is 1, and a negative n gives the reciprocal product, `pochhammer(x, -2)` = "
+                   "1/((x - 2)(x - 1)). A symbolic n stays `pochhammer(x, n)`."],
           examples={"Basic examples": [ws("pochhammer(3, 4)", "pochhammer(x, 3)")],
-                    "Scope": [ws("pochhammer(1, 5) = factorial(5)", "expand(pochhammer(x, 3))")]},
+                    "Scope": [ws("pochhammer(1, 5) = factorial(5)", "expand(pochhammer(x, 3))", "pochhammer(x, -2)", "pochhammer(x, n)")]},
           related=["factorial", "binomial", "gamma"], guides=G),
 
-    entry("gcd", [("gcd(a, b, ...)", "the greatest common divisor of integers.")],
+    entry("gcd", [("gcd(a, b, ...)", "the greatest common divisor of integers or rationals.")],
           module="wolfsymb.script", aliases=["GCD"],
-          details=["Mathematica: `GCD[a, b, ...]`. Arguments must be explicit integers (a symbol is an error); for "
-                   "polynomials use `gcd_poly` from the Python API.",
+          details=["Mathematica: `GCD[a, b, ...]`. Arguments are integers or rationals (`gcd(1/2, 1/3)` is 1/6); "
+                   "a symbolic argument leaves the call unevaluated. For polynomials use `gcd_poly` from the Python API.",
                    "The result is non-negative."],
           examples={"Basic examples": [ws("gcd(12, 18)", "gcd(12, 18, 30)")],
-                    "Scope": [ws("gcd(-4, 6)", "gcd(0, 5)")]},
+                    "Scope": [ws("gcd(-4, 6)", "gcd(0, 5)", "gcd(1/2, 1/3)", "gcd(x, 2)")]},
           related=["lcm", "mod", "gcd_poly"], guides=G),
 
-    entry("lcm", [("lcm(a, b, ...)", "the least common multiple of integers.")],
+    entry("lcm", [("lcm(a, b, ...)", "the least common multiple of integers or rationals.")],
           module="wolfsymb.script", aliases=["LCM"],
-          details=["Mathematica: `LCM[a, b, ...]`. Arguments must be explicit integers; the result is non-negative and "
-                   "0 if any argument is 0."],
+          details=["Mathematica: `LCM[a, b, ...]`. Arguments are integers or rationals; a symbolic argument leaves "
+                   "the call unevaluated. The result is non-negative and 0 if any argument is 0."],
           examples={"Basic examples": [ws("lcm(4, 6)", "lcm(4, 6, 10)")],
-                    "Scope": [ws("lcm(3, 0)", "gcd(12, 18) lcm(12, 18) = 12 18")]},
+                    "Scope": [ws("lcm(3, 0)", "gcd(12, 18) lcm(12, 18) = 12 18", "lcm(1/2, 1/3)")]},
           related=["gcd", "mod"], guides=G),
 
-    entry("mod", [("mod(a, b)", "a modulo b for integers, with the sign of b (floor convention).")],
+    entry("mod", [("mod(a, b)", "a modulo b for integers or rationals, with the sign of b (floor convention).")],
           module="wolfsymb.script", aliases=["Mod"],
           details=["Mathematica: `Mod[a, b]`. Same floor convention: `mod(-7, 5)` is 3 and `mod(7, -5)` is -3; "
                    "`quotient(a, b)` is the matching floor quotient, so a = b quotient(a, b) + mod(a, b).",
-                   "Only explicit integers; `mod(a, 0)` is an error (ZeroDivisionError)."],
+                   "Rationals work (`mod(7/2, 2)` is 3/2); symbolic arguments stay an unevaluated call, `mod(x, 2)`. "
+                   "`mod(a, 0)` is an error (ZeroDivisionError)."],
           examples={"Basic examples": [ws("mod(17, 5)", "mod(-7, 5)")],
-                    "Scope": [ws("mod(7, -5)", "5 quotient(-7, 5) + mod(-7, 5) = -7")]},
+                    "Scope": [ws("mod(7, -5)", "5 quotient(-7, 5) + mod(-7, 5) = -7", "mod(7/2, 2)", "mod(x, 2)")]},
           related=["quotient", "gcd", "evenQ"], guides=G),
 
-    entry("quotient", [("quotient(a, b)", "the floor of a/b for integers.")],
+    entry("quotient", [("quotient(a, b)", "the floor of a/b for integers or rationals.")],
           module="wolfsymb.script", aliases=["Quotient"],
-          details=["Mathematica: `Quotient[a, b]` (floor). `quotient(-7, 5)` is -2. Only explicit integers; division by "
-                   "zero is an error."],
+          details=["Mathematica: `Quotient[a, b]` (floor). `quotient(-7, 5)` is -2. Rationals work (`quotient(7/2, 2)` is 1); symbolic arguments "
+                   "stay an unevaluated call. Division by zero is an error."],
           examples={"Basic examples": [ws("quotient(17, 5)", "quotient(-7, 5)")],
-                    "Scope": [ws("5 quotient(17, 5) + mod(17, 5)")]},
+                    "Scope": [ws("5 quotient(17, 5) + mod(17, 5)", "quotient(7/2, 2)", "quotient(x, 2)")]},
           related=["mod", "floor"], guides=G),
 
     entry("evenQ", [("evenQ(n)", "true if n is an even integer; false for any non-number.")],
           module="wolfsymb.script", aliases=["EvenQ"],
-          details=["Mathematica: `EvenQ[n]`. A symbolic argument gives false (no assumptions are consulted). A "
-                   "non-integer rational number is an error.",
+          details=["Mathematica: `EvenQ[n]`. A symbolic argument gives false (no assumptions are consulted), "
+                   "and so does a non-integer rational (`evenQ(1/2)`).",
                    "Usable as a condition in `cond` guards."],
           examples={"Basic examples": [ws("evenQ(4)", "evenQ(7)", "evenQ(x)")],
-                    "Scope": [ws("evenQ(10)", "evenQ(-6)")]},
+                    "Scope": [ws("evenQ(10)", "evenQ(-6)", "evenQ(1/2)")]},
           related=["oddQ", "mod"], guides=G),
 
     entry("oddQ", [("oddQ(n)", "true if n is an odd integer; false for any non-number.")],
           module="wolfsymb.script", aliases=["OddQ"],
-          details=["Mathematica: `OddQ[n]`. Negative odd integers are odd (`oddQ(-3)` is true). A symbol gives false; a "
-                   "non-integer rational is an error."],
+          details=["Mathematica: `OddQ[n]`. Negative odd integers are odd (`oddQ(-3)` is true). A symbol gives false, and so does a "
+                   "non-integer rational."],
           examples={"Basic examples": [ws("oddQ(7)", "oddQ(-3)", "oddQ(x)")],
-                    "Scope": [ws("oddQ(10)", "oddQ(2^10 + 1)")]},
+                    "Scope": [ws("oddQ(10)", "oddQ(2^10 + 1)", "oddQ(1/2)")]},
           related=["evenQ", "mod"], guides=G),
+
+    entry("integerQ", [("integerQ(e)", "true when e is an exact integer.")],
+          module="wolfsymb.script", aliases=["IntegerQ"],
+          details=["Mathematica: `IntegerQ[e]`. False for rationals that are not integers, for symbols and for any other "
+                   "expression (no assumptions are consulted): `integerQ(4/2)` is true because 4/2 is 2, and a numerical enclosure is not an exact integer (`integerQ(N(2))` is false).",
+                   "Usable as a condition in `cond` guards and as a test in patterns, `cond(?n, integerQ(n))`."],
+          examples={"Basic examples": [ws("integerQ(4)", "integerQ(1/2)", "integerQ(x)")],
+                    "Scope": [ws("integerQ(4/2)", "integerQ(N(2))", "integerQ(sqrt(2))")],
+                    "Properties and relations": [ws("select({1, 1/2, 2, x, 3}, integerQ)", "count({1, 1/2, 2, x}, cond(?n, integerQ(n)))")]},
+          related=["numberQ", "evenQ", "oddQ", "listQ"], guides=G),
+
+    entry("numberQ", [("numberQ(e)", "true when e is an exact number or a numerical enclosure.")],
+          module="wolfsymb.script", aliases=["NumberQ"],
+          details=["Mathematica: `NumberQ[e]`. True for integers, rationals, Gaussian numbers and the balls produced by "
+                   "`N`; false for symbols and for constants such as `pi` or `sqrt(2)` that are exact but not numbers "
+                   "(`numberQ(N(pi))` is true, `numberQ(pi)` false). Gaussian numbers count (`numberQ(2 + 3 I)`)."],
+          examples={"Basic examples": [ws("numberQ(3)", "numberQ(1/2)", "numberQ(x)")],
+                    "Scope": [ws("numberQ(N(pi))", "numberQ(pi)", "numberQ(2 + 3 I)")],
+                    "Properties and relations": [ws("select({1, x, 1/2, N(pi), pi}, numberQ)")]},
+          related=["integerQ", "N", "listQ"], guides=G),
 
     entry("signature", [("signature(perm)", "the sign (+1, -1 or 0) of a list of integers read as a permutation.")],
           module="wolfsymb.script", aliases=["Signature"],
@@ -146,13 +168,16 @@ ENTRIES = [
                     "Scope": [ws("signature({0, 2, 1})", "epsilon(0, 2, 1)")]},
           related=["epsilon", "delta"], guides=G),
 
-    entry("chop", [("chop(x)", "x, unchanged (exact arithmetic has no round-off to remove).")],
+    entry("chop", [("chop(x)", "x with numerically tiny real and imaginary parts replaced by 0."),
+                ("chop(x, tol)", "the same with tolerance tol (default 10^-10).")],
           module="wolfsymb.script", aliases=["Chop"],
-          details=["Mathematica: `Chop[x]` replaces numbers of tiny magnitude by 0. Scripts compute exactly, so `chop` is "
-                   "the identity function, accepted (with any further arguments) so that Mathematica code ports "
-                   "unchanged. It does not drop small numerical coefficients of a result of `N`."],
-          examples={"Basic examples": [ws("chop(x + 1/3)", "chop(0)")],
-                    "Scope": [ws("chop(N(pi, 5))")]},
+          details=["Mathematica: `Chop[x]` and `Chop[x, tol]`. The real and the imaginary part of an approximate number "
+                   "(a numerical ball from `N`) whose magnitude is below tol become 0. Exact values are never changed, "
+                   "including exact tiny numbers such as 10^-20; lists are threaded.",
+                   "Arithmetic of a ball with an exact number may give back an exact rational, which `chop` then leaves "
+                   "alone: apply `chop` to the direct result of `N`."],
+          examples={"Basic examples": [ws("chop(N(exp(-40) + I))", "chop(N(exp(-40)))")],
+                    "Scope": [ws("chop({N(exp(-40)), 1, N(exp(-5))})", "chop(N(exp(-40) + I), 10^-20)", "chop(x + 1/3)")]},
           related=["N", "rationalize"], guides=G),
 
     entry("clamp", [("clamp(x, lo, hi)", "x limited to the interval [lo, hi]: min(hi, max(lo, x)).")],
@@ -171,13 +196,18 @@ ENTRIES = [
                     "Scope": [ws("clip(-7, {-1, 1})", "clip(y, {0, 1})")]},
           related=["clamp", "minimum"], guides=G),
 
-    entry("rationalize", [("rationalize(x)", "x, unchanged (script numbers are already exact rationals).")],
+    entry("rationalize", [("rationalize(x)", "a rational p/q with |x - p/q| < 10^-4/q^2 if one exists, else x unchanged."),
+                      ("rationalize(x, dx)", "the rational with the smallest denominator within dx of x; dx = 0 converts exactly.")],
           module="wolfsymb.script", aliases=["Rationalize"],
-          details=["Mathematica: `Rationalize[x]` turns approximate numbers into rationals. Decimal literals are "
-                   "rejected by the script parser (exactness), so there is nothing to convert: `rationalize` is the "
-                   "identity, accepted for portability. It does not convert the output of `N`."],
-          examples={"Basic examples": [ws("rationalize(1/3)", "rationalize(x/2)")],
-                    "Scope": [ws("rationalize(sqrt(2))")]},
+          details=["Mathematica: `Rationalize[x]` and `Rationalize[x, dx]`. The input is an approximate number, a numerical "
+                   "ball such as `N(pi)` (decimal literals are rejected by the parser). `rationalize(x)` follows "
+                   "Mathematica's rule: a rational within 10^-4/q^2 exists only if the number really is close to a simple "
+                   "fraction, so `rationalize(N(pi))` stays as it is while `rationalize(N(1/3))` is 1/3.",
+                   "`rationalize(x, dx)` gives the fraction of smallest denominator in [x - dx, x + dx]: "
+                   "`rationalize(N(pi), 1/100)` is 22/7. With dx = 0 the ball is converted exactly. Exact "
+                   "arguments are returned unchanged."],
+          examples={"Basic examples": [ws("rationalize(N(1/3))", "rationalize(N(pi), 1/100)", "rationalize(N(sqrt(2)), 1/100)")],
+                    "Scope": [ws("rationalize(N(pi))", "rationalize(N(pi), 0)", "rationalize(1/3)", "rationalize(sqrt(2))")]},
           related=["chop", "N", "rational"], guides=G),
 
     # ------------------------------------------------------------ polynomials and series
@@ -307,13 +337,14 @@ ENTRIES = [
           related=["diff", "euler_lagrange", "gradient"], guides=G),
 
     # ------------------------------------------------------------ matrices
-    entry("matrix", [("matrix(row1, row2, ...)", "a matrix from rows given as separate list arguments.")],
+    entry("matrix", [("matrix(row1, row2, ...)", "a matrix from rows given as separate list arguments."),
+                   ("matrix({row1, row2, ...})", "the same from one list of rows.")],
           module="wolfsymb.script", aliases=["MatrixForm"],
           details=["Matrices in scripts are plain lists of rows, `{{1, 2}, {3, 4}}`, so `matrix` is rarely needed. "
-                   "It takes the rows as separate arguments: `matrix({1, 2}, {3, 4})`. Passing the whole nested list as "
-                   "one argument wraps it once more, giving a 1-row 'matrix' of matrices."],
+                   "It takes the rows as separate arguments, `matrix({1, 2}, {3, 4})`, or as one list of rows, "
+                   "`matrix({{1, 2}, {3, 4}})`; both give the same matrix."],
           examples={"Basic examples": [ws("matrix({1, 2}, {3, 4})", "det(matrix({a, b}, {c, d}))")],
-                    "Scope": [ws("matrix({1, 0}, {0, 1}) = identity(2)")]},
+                    "Scope": [ws("matrix({1, 0}, {0, 1}) = identity(2)", "matrix({{1, 2}, {3, 4}})")]},
           related=["diag", "diagonalMatrix", "det"], guides=G),
 
     entry("diag", [("diag(a1, a2, ...)", "the diagonal matrix with the given entries.")],
@@ -345,9 +376,9 @@ ENTRIES = [
           module="wolfsymb.script", aliases=["Inverse"],
           details=["Mathematica: `Inverse[m]`. Gauss-Jordan elimination with the entries brought to canonical "
                    "rational form; diagonal matrices are inverted entry by entry. A singular matrix is an error.",
-                   "It takes a matrix, not a `metric` object: use `inverse(components(g))` for g^ab."],
+                   "For a `metric` object it gives the inverse metric g^ab (the same as `inverse(components(g))`)."],
           examples={"Basic examples": [ws("inverse({{1, 2}, {3, 4}})", "inverse({{a, b}, {c, d}})")],
-                    "Scope": [ws(SPH, "inverse(components(g))")]},
+                    "Scope": [ws(SPH, "inverse(g)", "inverse(components(g))")]},
           related=["det", "dot", "components"], guides=G),
 
     entry("dot", [("dot(a, b, ...)", "the matrix, matrix-vector or vector (inner) product of lists, applied left to right."),
@@ -363,26 +394,30 @@ ENTRIES = [
 
     entry("trace", [("trace(m)", "the sum of the diagonal entries of a square matrix.")],
           module="wolfsymb.script", aliases=["Tr"],
-          details=["Mathematica: `Tr[m]`. An empty list gives 0."],
+          details=["Mathematica: `Tr[m]`. An empty list gives 0. A `metric` object is read as its component matrix."],
           examples={"Basic examples": [ws("trace({{1, 2}, {3, 4}})", "trace({{a, b}, {c, d}})")],
-                    "Scope": [ws("trace(diag(1, 2, 3))", "trace(dot({{0, 1}, {1, 0}}, {{0, 1}, {1, 0}}))")]},
+                    "Scope": [ws("trace(diag(1, 2, 3))", "trace(dot({{0, 1}, {1, 0}}, {{0, 1}, {1, 0}}))", SPH, "trace(g)")]},
           related=["det", "dot", "transpose"], guides=G),
 
     entry("transpose", [("transpose(m)", "the transposed matrix; rows of a rectangular matrix become columns.")],
           module="wolfsymb.script", aliases=["Transpose"],
-          details=["Mathematica: `Transpose[m]`. Works for rectangular matrices."],
+          details=["Mathematica: `Transpose[m]`. Works for rectangular matrices. A `metric` object is read as its component matrix."],
           examples={"Basic examples": [ws("transpose({{1, 2}, {3, 4}})", "transpose({{1, 2, 3}, {4, 5, 6}})")],
-                    "Scope": [ws("m := {{a, b}, {c, d}}", "dot(m, transpose(m))")]},
+                    "Scope": [ws("m := {{a, b}, {c, d}}", "dot(m, transpose(m))", SPH, "transpose(g)")]},
           related=["dot", "trace", "det"], guides=G),
 
-    entry("matrixExp", [("matrixExp(m)", "the matrix exponential, for diagonal or nilpotent matrices (exact).")],
+    entry("matrixExp", [("matrixExp(m)", "the exact matrix exponential of a square matrix whose characteristic polynomial factors into linear and quadratic factors.")],
           module="wolfsymb.script", aliases=["MatrixExp"],
-          details=["Mathematica: `MatrixExp[m]`. Supported: diagonal matrices (entrywise exp) and nilpotent matrices "
-                   "(the exponential series terminates and is summed exactly). Any other matrix, e.g. a rotation generator "
-                   "{{0, t}, {-t, 0}}, raises `matrixExp: only nilpotent and diagonal matrices are supported`; "
-                   "diagonalise by hand first."],
-          examples={"Basic examples": [ws("matrixExp({{0, 1}, {0, 0}})", "matrixExp({{a, 0}, {0, b}})")],
-                    "Scope": [ws("matrixExp({{0, t, 0}, {0, 0, t}, {0, 0, 0}})")]},
+          details=["Mathematica: `MatrixExp[m]`. Works for any square matrix whose characteristic polynomial (entries may "
+                   "contain parameters) factors over the rationals into linear and quadratic factors, by Putzer's "
+                   "formula. Real eigenvalues give exponentials, complex-conjugate pairs cos and sin: the rotation "
+                   "generator {{0, 1}, {-1, 0}} gives {{cos(1), sin(1)}, {-sin(1), cos(1)}}. Diagonal and nilpotent "
+                   "matrices are special cases.",
+                   "With symbolic parameters the result may contain unsimplified radicals such as `sqrt(t^2)` (`matrixExp({{0, t}, {-t, 0}})`).",
+                   "An irreducible cubic or higher factor of the characteristic polynomial is an error that names the "
+                   "factor."],
+          examples={"Basic examples": [ws("matrixExp({{0, 1}, {0, 0}})", "matrixExp({{a, 0}, {0, b}})", "matrixExp({{0, 1}, {-1, 0}})")],
+                    "Scope": [ws("matrixExp({{0, t, 0}, {0, 0, t}, {0, 0, 0}})", "matrixExp({{0, t}, {-t, 0}})", "matrixExp({{1, 1}, {0, 1}})")]},
           related=["dot", "exp", "det"], guides=G),
 
     entry("epsilon", [("epsilon(i, j, k, ...)", "the Levi-Civita symbol: +1, -1 or 0 for integer indices (counted from 0 or from 1, any distinct integers).")],
@@ -406,13 +441,14 @@ ENTRIES = [
           related=["epsilon", "index_space", "metricTensor"], guides=G),
 
     # ------------------------------------------------------------ metrics
-    entry("metricTensor", [("metricTensor(L)", "the metric tensor head g of an index space L (for abstract-index computations).")],
+    entry("metricTensor", [("metricTensor(L)", "the metric tensor head g of an index space L (for abstract-index computations)."),
+                       ("metricTensor(g)", "the component matrix of a metric object g made by `metric(...)`.")],
           module="wolfsymb.script", aliases=["MetricTensor"],
           details=["The metric head attached to `indexSpace(name, dim)`, with two lower slots, for use in "
-                   "abstract-index expressions (`tensorReduce`). It does not take the component metric made by "
-                   "`metric(...)`; for the component matrix use `components(g)`."],
+                   "abstract-index expressions (`tensorReduce`). Given a component metric made by `metric(...)` it "
+                   "returns the component matrix, the same as `components(g)`."],
           examples={"Basic examples": [ws('L := indexSpace("L", 4)', "metricTensor(L)")],
-                    "Scope": [ws('S := indexSpace("S", 2)', "metricTensor(S)", "delta(S)")]},
+                    "Scope": [ws('S := indexSpace("S", 2)', "metricTensor(S)", "delta(S)"), ws(SPH, "metricTensor(g)")]},
           related=["delta", "components", "index_space", "tensor_head"], guides=G),
 
     entry("components", [("components(g)", "the matrix of components g_ab of a metric (a list of rows).")],

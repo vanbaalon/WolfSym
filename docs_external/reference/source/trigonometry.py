@@ -59,12 +59,14 @@ ENTRIES = [
           examples={"Basic examples": ["trig_to_exp(sin(x))", "trig_to_exp(cosh(x))", "trig_to_exp(tan(x))"]},
           related=["exp_to_trig", "trig_reduce"], guides=G),
     entry("exp_to_trig", [("exp_to_trig(expr)", "exponentials with imaginary exponents combined into cos and sin.")],
-          details=["Mathematica: `ExpToTrig` (for purely imaginary exponents).",
+          details=["Mathematica: `ExpToTrig`. Handles purely imaginary exponents, constant phases and mixed exponents: "
+                   "`exp(2 - I) + exp(2 + I)` is `2 cos(1) exp(2)` and `exp((1 + I) x)` is `exp(x) cos(x) + I exp(x) sin(x)`.",
                    "c₊ e^{iφ} + c₋ e^{−iφ} = (c₊ + c₋) cos φ + i (c₊ − c₋) sin φ, with φ oriented so that its first monomial has a "
                    "positive coefficient."],
           setup=SETUP,
           examples={"Basic examples": ["exp_to_trig(exp(I*x))", "exp_to_trig((exp(I*x) - exp(-I*x))/(2*I))",
                                        "exp_to_trig(exp(2*I*x) + exp(-2*I*x) + 3)"],
+                    "Scope": ["exp_to_trig((exp(-I) + exp(I))/2)", "exp_to_trig(exp(2 - I) + exp(2 + I))", "exp_to_trig(exp((1 + I)*x))"],
                     "Properties and relations": ["# Round trip:", "exp_to_trig(trig_to_exp(sin(x)*cos(x)))"]},
           related=["trig_to_exp", "trig_reduce"], guides=G),
     entry("trig_simplify", [("trig_simplify(expr)", "the smallest of the expression, its expansion and its reduction; 0 for an identity.")],

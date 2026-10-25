@@ -87,6 +87,12 @@ class TimeBudgetExceeded(BudgetExceeded):
     code = "E_BUDGET_TIME"
 
 
+class NodeBudgetExceeded(BudgetExceeded):
+    """The result has more distinct DAG nodes than ``Budget.nodes``; ``.partial`` is that result."""
+
+    code = "E_BUDGET_NODES"
+
+
 class InternalError(WolfSymbError):
     code = "E_INTERNAL"
 

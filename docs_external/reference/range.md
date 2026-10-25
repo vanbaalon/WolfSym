@@ -15,7 +15,7 @@
 
 - Mathematica: `Range[n]`, `Range[a, b]`, `Range[a, b, step]`. `rangeList` is the same function.
 - The bounds and the step are exact numbers (integers or fractions, `range(0, 1, 1/4)`); the list is empty when the first element is already above the bound (`range(0)`, `range(5, 1)`).
-- Difference from Mathematica: a negative step is not supported and gives the empty list (`range(10, 1, -3)` is `{}`, where Mathematica gives `{10, 7, 4, 1}`).
+- A negative step counts down (`range(10, 1, -3)` is `{10, 7, 4, 1}`); a step of 0 is an error.
 
 ## Examples
 
@@ -42,7 +42,7 @@ range(10, 1, -3)
 {0, 1/4, 1/2, 3/4, 1}
 {1/2, 3/2, 5/2}
 {}
-{}
+{10, 7, 4, 1}
 ```
 
 ### Properties and relations

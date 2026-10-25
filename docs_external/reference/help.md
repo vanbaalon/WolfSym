@@ -75,7 +75,7 @@ More: help('integrate', full=True)
 help('integrat')
 ```
 ```text
-no help for 'integrat'; did you mean integrate, expIntegralEi, Indeterminate, integerPartitions?
+no help for 'integrat'; did you mean integrate, integerQ, expIntegralEi, Indeterminate?
 ```
 
 ## Options

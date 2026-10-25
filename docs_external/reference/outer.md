@@ -4,13 +4,13 @@
 > the matrix {{f(a, b) for b in l2} for a in l1}.
 >
 > `outer(f, l1, l2, l3, ...)`  
-> the flat list of f(a, b, c, ...) over all combinations, last list varying fastest.
+> the nested list, one level per list, of f(a, b, c, ...) over all combinations.
 
 *Module:* `wolfsymb.script`
 
 ## Details
 
-- Mathematica: `Outer[f, l1, l2]`. Difference: with two lists the result is nested (a matrix); with three or more lists it is flat, whereas Mathematica nests one level per list. The lists are not flattened further; each is used at its top level.
+- Mathematica: `Outer[f, l1, l2]`. The result nests one level per list (a matrix for two lists, a cube for three), the last list varying fastest. The lists are not flattened further; each is used at its top level.
 
 ## Examples
 
@@ -31,7 +31,7 @@ outer((x, y) |-> x y, {1, 2, 3}, {1, 2, 3})
 outer(f, {1, 2}, {3}, {4, 5})
 ```
 ```text
-{f(1, 3, 4), f(1, 3, 5), f(2, 3, 4), f(2, 3, 5)}
+{{{f(1, 3, 4), f(1, 3, 5)}}, {{f(2, 3, 4), f(2, 3, 5)}}}
 ```
 
 ### Properties and relations

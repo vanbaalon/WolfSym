@@ -10,7 +10,7 @@ _SIDE = ("Side of a branch cut on which a real argument or letter that lies on i
 
 OPTION_DOCS = {
     "Algebra.check_confluence.label_range": "Largest absolute value of the integer labels of indexed generator families that are tried when overlaps are checked: labels run over [-label_range, label_range] (default 3), so the check on an indexed family is a finite window test, not a proof.",
-    "Budget.nodes": "Intended cap on the number of expression nodes an operation may visit; None (default) means unlimited, but no operation currently enforces it (only terms and seconds take effect).",
+    "Budget.nodes": "Cap on the number of distinct DAG nodes of the result of a budgeted call; a larger result raises NodeBudgetExceeded (code E_BUDGET_NODES, a BudgetExceeded) with the result in its partial attribute. None (default) means unlimited.",
     "Budget.seconds": "Wall-clock limit in seconds for the call that receives the budget (float); exceeding it raises TimeBudgetExceeded, and None (default) means no time limit.",
     "EtaAlgebra.convention": "Sign convention of the summation operator Sigma: 'QSCWeakCoupling' (default) solves Sigma[F](u + I) - Sigma[F](u) = F(u), 'C1' solves Sigma[F](u) - Sigma[F](u + I) = F(u); any other name raises NotImplementedError.",
     "EtaAlgebra.step": "Shift step of the lattice on which the eta functions are defined; only the imaginary unit I is implemented, so None (default) and I are accepted and anything else raises NotImplementedError.",
@@ -32,10 +32,10 @@ OPTION_DOCS = {
     "compile_expressions.jacobian": "When True the compiled function also evaluates the Jacobian d outputs / d inputs and returns the pair (values, jacobian) with jacobian of shape (n, outputs, inputs); False (default) returns the values only.",
     "default_actions.max_candidates": "Maximum number of moves returned (default 64); candidates are collected breadth-first from the root of the expression and the list is cut at this length.",
     "deserialize.max_bytes": "Upper bound on the size of the input in bytes; longer input raises DeserializationError, and None (default) allows up to 256 MiB.",
-    "deserialize.validate": "Accepted for compatibility (default True); the decoder always validates the structure of the input and the argument currently has no effect.",
+    "deserialize.validate": "Must be True (default); the decoder always validates the structure of the input, and validate=False raises UnsupportedDomainError.",
     "domain_info.real": "False (default) reports domain restrictions, poles and branch cuts of the principal complex branches; True treats all variables as real and reports the real-domain conditions instead, such as f > 0 for log(f) or -1 <= f <= 1 for asin(f).",
     "equivalent.evidence": "When True the result is a dictionary {value, trust, witness, method} instead of the bare True, False or Unknown, giving the certification level, a witness point for False, and the decision step used; False (default) returns the bare value.",
-    "equivalent.method": "Accepted for compatibility (default 'auto'); the decision ladder is fixed and the value is currently ignored.",
+    "equivalent.method": "Only 'auto' (default) is available, the fixed decision ladder; any other value raises UnsupportedDomainError.",
     "expand.max_terms": "Upper bound on the number of terms the expansion may produce; a larger result raises ExpansionBudgetExceeded before it is built, with the unexpanded input in its partial attribute; None (default) uses budget.terms if a budget gives one, else no limit.",
     "generate_code.target": "Language of the generated source: 'c' (default) or 'cuda'; any other string raises UnsupportedDomainError, and 'cuda' cannot be combined with complex=True.",
     "index_space.dim": "Dimension of the index space, an integer or a symbolic expression (default None, meaning unspecified); an integer dimension enables the dimension-dependent identities in tensor_reduce and tensor_basis.",

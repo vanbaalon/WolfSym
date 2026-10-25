@@ -6,14 +6,16 @@ transforming and counting lists, and for taking expressions apart. A list is wri
 (`evenQ`, `f`), a pure function `x |-> x^2` or `(a, b) |-> a + b`, or a user function `f(x) := ...`.
 
 Conventions shared by the whole library.
-- Equality is structural: `count`, `position`, `memberQ`, `deleteDuplicates`, `union`, `complement` and
-  `intersection` compare elements with `same` equality (`1/2` equals `2/4`; `1` and `x` differ), not with
-  patterns. Patterns are used by `cases`, `deleteCases` and `matchQ` only.
+- Equality is structural: `deleteDuplicates`, `union`, `complement` and `intersection` compare elements with
+  `same` equality (`1/2` equals `2/4`; `1` and `x` differ). `cases`, `deleteCases`, `matchQ`, `count`,
+  `position`, `memberQ` and `freeQ` accept patterns; a pattern without blanks is a literal compared by
+  equality.
 - A sum or product is read as a list of its terms or factors in Mathematica's canonical order by `first`,
   `last`, `rest`, `most`, `reverse`, `map`, `join`, `part` and `length`. The result of `rest(a + b + c)` is the
   list `{b, c}`, not `b + c` as in Mathematica; only `map` rebuilds the head (`map(f, a + b)` is `f(a) + f(b)`).
-- Pure functions whose body is a comparison need parentheses: write `x |-> (x > 2)`. Without them `x |-> x > 2`
-  is read as `(x |-> x) > 2` and fails.
+- A pure function body extends over comparisons and logic: `x |-> x > 2` is a predicate and
+  `map(t |-> t^2, l)` works. Only `//`, `|>` and `@` end the body; parenthesise a pure function that is
+  followed by one of those.
 - Inexact numbers are not accepted (`2.5` is an error): write fractions.
 
 ## Building lists
@@ -39,9 +41,9 @@ Conventions shared by the whole library.
 - [`deleteCases`](deleteCases.md) — the elements of list that do not match pattern.
 - [`delete`](delete.md) — list without its k-th element (negative k counts from the end).
 - [`count`](count.md) — the number of elements of list equal to x.
-- [`position`](position.md) — the list of the positions {{k}, ...} of the elements of list equal to x.
+- [`position`](position.md) — the list of the positions {k1, k2, ...} of the parts of expr that match p (a value or a pattern), at every level.
 - [`memberQ`](memberQ.md) — true when x equals one of the elements of list.
-- [`freeQ`](freeQ.md) — true when the symbol x does not occur in the expression expr.
+- [`freeQ`](freeQ.md) — true when no part of expr, at any level, matches p (a symbol, a value or a pattern).
 - [`matchQ`](matchQ.md) — true when expr matches pattern.
 - [`headQ`](headQ.md) — true when the head of expr is the named head (a string).
 
@@ -51,7 +53,7 @@ Conventions shared by the whole library.
 - [`mapApply`](mapApply.md) — f applied to the elements of each sublist: {f(x1, x2, ...), ...}.
 - [`mapAt`](mapAt.md) — list with f applied to its k-th element (negative k counts from the end).
 - [`mapThread`](mapThread.md) — the list {f(l1[1], l2[1], ...), f(l1[2], l2[2], ...), ...}.
-- [`thread`](thread.md) — returns expr unchanged (arithmetic on lists is already elementwise).
+- [`thread`](thread.md) — f threaded over its list arguments: {f(l1[1], l2[1], ...), ...}; non-list arguments repeat.
 - [`apply`](apply.md) — the operator A (built with `op`, a sum, product or power of operators) applied to the function f.
 - [`applyList`](applyList.md) — f called with the elements of list as its arguments: f(e1, e2, ...).
 - [`outer`](outer.md) — the matrix {{f(a, b) for b in l2} for a in l1}.
@@ -90,7 +92,9 @@ Conventions shared by the whole library.
 - [`drop`](drop.md) — list without its first n elements.
 - [`length`](length.md) — the number of elements of a list, or of arguments of an expression (0 for an atom).
 - [`dimensions`](dimensions.md) — the list {n1, n2, ...} of the sizes of a nested list along each level.
+- [`span`](span.md) — the parts i through j, for use as an index in `part`.
 - [`lhs`](lhs.md) — the left-hand side of an equation or rule; any other expression is returned unchanged.
 - [`rhs`](rhs.md) — the right-hand side of an equation or rule; any other expression is returned unchanged.
 - [`op`](op.md) — the operator g -> f(g) from a function f (a pure function or a name), usable in sums, products and powers.
 - [`headQ`](headQ.md) — true when the head of expr is the named head (a string).
+- [`listQ`](listQ.md) — true when e is a list.

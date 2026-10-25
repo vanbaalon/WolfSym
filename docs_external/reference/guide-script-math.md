@@ -12,20 +12,22 @@ Everything is exact: no floating-point numbers appear unless `N` is asked for th
 ## Numbers and number theory
 
 - [`N`](N.md) — e as a certified numerical enclosure with 20 digits (symbolic parts stay exact).
-- [`binomial`](binomial.md) — the binomial coefficient n choose k (n any expression, k a non-negative integer).
-- [`factorial`](factorial.md) — n! for a non-negative integer n.
-- [`pochhammer`](pochhammer.md) — the rising factorial a (a + 1) ... (a + n - 1) for an integer n >= 0.
-- [`gcd`](gcd.md) — the greatest common divisor of integers.
-- [`lcm`](lcm.md) — the least common multiple of integers.
-- [`mod`](mod.md) — a modulo b for integers, with the sign of b (floor convention).
-- [`quotient`](quotient.md) — the floor of a/b for integers.
+- [`binomial`](binomial.md) — the binomial coefficient n choose k (n any expression; k an integer, or symbolic and left unevaluated).
+- [`factorial`](factorial.md) — n! for a non-negative integer n; Gamma(n + 1) for a rational n.
+- [`pochhammer`](pochhammer.md) — the rising factorial a (a + 1) ... (a + n - 1); for a negative integer n, 1/((a - |n|) ... (a - 1)).
+- [`gcd`](gcd.md) — the greatest common divisor of integers or rationals.
+- [`lcm`](lcm.md) — the least common multiple of integers or rationals.
+- [`mod`](mod.md) — a modulo b for integers or rationals, with the sign of b (floor convention).
+- [`quotient`](quotient.md) — the floor of a/b for integers or rationals.
 - [`evenQ`](evenQ.md) — true if n is an even integer; false for any non-number.
 - [`oddQ`](oddQ.md) — true if n is an odd integer; false for any non-number.
+- [`integerQ`](integerQ.md) — true when e is an exact integer.
+- [`numberQ`](numberQ.md) — true when e is an exact number or a numerical enclosure.
 - [`signature`](signature.md) — the sign (+1, -1 or 0) of a list of integers read as a permutation.
-- [`chop`](chop.md) — x, unchanged (exact arithmetic has no round-off to remove).
+- [`chop`](chop.md) — x with numerically tiny real and imaginary parts replaced by 0.
 - [`clamp`](clamp.md) — x limited to the interval [lo, hi]: min(hi, max(lo, x)).
 - [`clip`](clip.md) — x limited to the interval [lo, hi] (Mathematica's argument layout).
-- [`rationalize`](rationalize.md) — x, unchanged (script numbers are already exact rationals).
+- [`rationalize`](rationalize.md) — a rational p/q with |x - p/q| < 10^-4/q^2 if one exists, else x unchanged.
 
 ## Polynomials and series
 
@@ -57,7 +59,7 @@ Everything is exact: no floating-point numbers appear unless `N` is asked for th
 - [`dot`](dot.md) — the matrix, matrix-vector or vector (inner) product of lists, applied left to right.
 - [`trace`](trace.md) — the sum of the diagonal entries of a square matrix.
 - [`transpose`](transpose.md) — the transposed matrix; rows of a rectangular matrix become columns.
-- [`matrixExp`](matrixExp.md) — the matrix exponential, for diagonal or nilpotent matrices (exact).
+- [`matrixExp`](matrixExp.md) — the exact matrix exponential of a square matrix whose characteristic polynomial factors into linear and quadratic factors.
 - [`epsilon`](epsilon.md) — the Levi-Civita symbol: +1, -1 or 0 for integer indices (counted from 0 or from 1, any distinct integers).
 - [`delta`](delta.md) — the Kronecker delta of two integers: 1 if equal, else 0.
 

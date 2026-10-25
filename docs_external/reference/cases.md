@@ -15,7 +15,7 @@
 
 - Mathematica: `Cases[list, pattern]`, `Cases[list, pattern -> rhs]` and `Cases[expr, pattern, levels]`.
 - Patterns are FacetIR patterns: a named blank `?x`, an anonymous `?_`, a sequence `?a...`, and a conditional `cond(?n, test)` such as `cond(?n, headQ(n, "Integer"))`. A literal matches by equality (`cases({1, a, 2}, 2)` is `{2}`).
-- The rule form is written with `->`; `|->` is not accepted there.
+- The rule form is written with `->` or `|->`: `f(?x) |-> x^2` is a delayed rule whose right side is evaluated for each match.
 
 ## Examples
 
@@ -39,8 +39,10 @@ cases({f(1), g(2), f(3)}, f(?x))
 
 ```ws
 cases({f(1), g(2), f(3)}, f(?x) -> x^2)
+cases({f(1), g(2), f(3)}, f(?x) |-> x^2)
 ```
 ```text
+{1, 9}
 {1, 9}
 ```
 

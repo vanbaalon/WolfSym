@@ -148,7 +148,7 @@ equivalent(sqrt(x**2), x, evidence=True)
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `context` | Context \| None | `None` | the Context to build in (None: the default context) |
-| `method` | str | `'auto'` | Accepted for compatibility (default 'auto'); the decision ladder is fixed and the value is currently ignored. |
+| `method` | str | `'auto'` | Only 'auto' (default) is available, the fixed decision ladder; any other value raises UnsupportedDomainError. |
 | `budget` | Budget \| None | `None` | a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial` |
 | `evidence` | bool | `False` | When True the result is a dictionary {value, trust, witness, method} instead of the bare True, False or Unknown, giving the certification level, a witness point for False, and the decision step used; False (default) returns the bare value. |
 

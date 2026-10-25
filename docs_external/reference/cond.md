@@ -8,6 +8,7 @@
 ## Details
 
 - `cond` only appears on the left of a definition; it is a guard, not Mathematica's `Which`. Clauses are tried in order; a call for which no clause matches stays unevaluated.
+- A guard that cannot be decided for a symbolic argument does not fire (`h(y)` stays unevaluated). A general clause `f(n) := 1` matches every argument, symbolic ones included, so a guarded clause added after it is never reached: put guarded clauses first.
 - Use `if` to choose between values in an expression.
 
 ## Examples
@@ -25,6 +26,34 @@ root(0)
 2
 2 * I
 root(0)
+```
+
+### Undecided guard
+
+```ws
+cond(h(x), x > 0) := 2
+h(3)
+h(-3)
+h(y)
+```
+```text
+2
+h(-3)
+h(y)
+```
+
+### General clause
+
+```ws
+sgn(0) := 0
+sgn(n) := 1
+cond(sgn(x), x > 0) := 2
+sgn(x)
+sgn(-3)
+```
+```text
+1
+1
 ```
 
 ### Several arguments

@@ -16,7 +16,7 @@
 
 ## Details
 
-- Mathematica: `IntegerPartitions[n]`, `[n, k]`, `[n, {k}]`, `[n, {j, k}]`. The partitions are in Mathematica's order (largest first part first, i.e. reverse lexicographic). `integerPartitions(0)` is the empty list here (Mathematica gives `{{}}`). The part-size restrictions of Mathematica (third argument) are not supported.
+- Mathematica: `IntegerPartitions[n]`, `[n, k]`, `[n, {k}]`, `[n, {j, k}]`. The partitions are in Mathematica's order (largest first part first, i.e. reverse lexicographic). `integerPartitions(0)` is `{{}}`, the one empty partition. The part-size restrictions of Mathematica (third argument) are not supported.
 
 ## Examples
 

@@ -7,7 +7,7 @@
 
 ## Details
 
-- Mathematica: `First[list]`. An empty list raises an internal index error rather than a clean message. A sum or product gives its first term or factor in canonical order (`first(a + b)` is `a`); an atom is an error.
+- Mathematica: `First[list]`. An empty list is the error `first: the list is empty`. A sum or product gives its first term or factor in canonical order (`first(a + b)` is `a`); an atom is an error.
 
 ## Examples
 

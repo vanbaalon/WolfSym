@@ -8,7 +8,7 @@
 ## Details
 
 - Mathematica: `ArrayFlatten[{{A, B}, {C, D}}]`. Each block is a matrix (a list of rows); the blocks of one row must have the same height, and the result has the rows of the blocks side by side.
-- Difference from Mathematica: a scalar or zero block (`0` standing for a zero matrix) is not supported and raises `arrayFlatten: scalar blocks need a known width`; write the zero block with `constantArray(0, {r, c})`.
+- A scalar block c (such as `0` for a zero block) is filled with c to the size its block row and block column give, as in Mathematica; a row or column made only of scalars has no size and is an error.
 
 ## Examples
 
@@ -35,6 +35,13 @@ arrayFlatten({{identity(2), constantArray(0, {2, 1})}, {constantArray(0, {1, 2})
 ```
 ```text
 {{1, 0, 0}, {0, 1, 0}, {0, 0, 5}}
+```
+
+```ws
+arrayFlatten({{{{1, 0}, {0, 1}}, 5}, {0, {{1, 0}, {0, 1}}}})
+```
+```text
+{{1, 0, 5, 5}, {0, 1, 5, 5}, {0, 0, 1, 0}, {0, 0, 0, 1}}
 ```
 
 ### Properties and relations

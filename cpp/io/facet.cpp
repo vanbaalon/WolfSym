@@ -235,7 +235,7 @@ std::vector<Tok> lex(const std::string& in) {
             }
         }
         if (matched) continue;
-        if (std::string("()[]{},;:|+-*/^@=<>._\\'").find(c) != std::string::npos) {
+        if (std::string("()[]{},;:|+-*/^@=<>._\\'!").find(c) != std::string::npos) {
             out.push_back({T::Op, std::string(1, c), start, space});
             ++i;
             continue;
@@ -351,7 +351,8 @@ private:
             } else {
                 ++pos_;
             }
-            Ref right = expr(b.right ? b.prec : b.prec + 1);
+            // A lambda body extends over comparisons and logic (spec §5.4.1): x |-> x > 2 && x < 5.
+            Ref right = expr(op == "|->" ? kLamBody : b.right ? b.prec : b.prec + 1);
             left = combine(op, b, left, right);
         }
         return left;
@@ -413,6 +414,8 @@ private:
 
     // Prefix minus binds below '^' and above '*' (FacetIR §5.2): -x^2 is -(x^2).
     static constexpr int kNegPrec = 65;
+    static constexpr int kLamBody = 20;
+    static constexpr int kNotPrec = 28;
 
     Ref primary() {
         Tok t = next();
@@ -446,6 +449,11 @@ private:
                 if (t.s == "-") {
                     DepthGuard g(depth_, t.pos);
                     return compound("neg", {expr(kNegPrec)});
+                }
+                if (t.s == "!") {
+                    // !p is not(p): above && and ||, below comparisons (!a = b is not(a = b))
+                    DepthGuard g(depth_, t.pos);
+                    return compound("not", {expr(kNotPrec)});
                 }
                 if (t.s == "{") return compound("list", args_until("}"));   // {a, b}: a list
                 // Lenient: strict-style operator call such as +(x, y).
@@ -892,7 +900,7 @@ int prec(const Ref& r) {
             int b = binary_prec(*r);
             if (b >= 0) return b;
             if ((r->text == "neg" || r->text == "-") && r->args.size() == 1) return 65;
-            if (r->text == "lam" && r->args.size() >= 2) return 40;
+            if (r->text == "lam" && r->args.size() >= 2) return 19;  // the body reaches down to 20
             if (r->text == "with" && r->args.size() >= 2) return 26;
             if (!r->attrs.empty()) return 10;
             return 100;
@@ -992,7 +1000,7 @@ private:
                      a[i]->args[1]->tag == Tag::Sym && a[i]->args[1]->text == "_";
                 if (ok) ps += (i ? ", " : "") + a[i]->args[0]->text;
             }
-            if (ok) return "(" + ps + ") |-> " + wrap(a.back(), prec(a.back()) < 40);
+            if (ok) return "(" + ps + ") |-> " + wrap(a.back(), prec(a.back()) < 20);
         }
         if (a.size() == 2 && a[0]->is("binder") && a[0]->args.size() == 2 && simple_ident(n.text)) {
             const Ref& v = a[0]->args[0];
@@ -1000,7 +1008,7 @@ private:
             if (d->is("approach") && d->args.size() == 1)
                 return n.text + "[" + print(v) + " -> " + print(d->args[0]) + "](" + print(a[1]) + ")";
             if (n.text == "lam" && d->tag == Tag::Sym && d->text == "_")
-                return print(v) + " |-> " + wrap(a[1], prec(a[1]) < 40);
+                return print(v) + " |-> " + wrap(a[1], prec(a[1]) < 20);
             return n.text + "[" + print(v) + " : " + print(d) + "](" + print(a[1]) + ")";
         }
         if (n.text == "meta" && a.size() == 1 && a[0]->tag == Tag::Sym) {

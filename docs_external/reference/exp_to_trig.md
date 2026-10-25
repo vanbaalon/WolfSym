@@ -7,7 +7,7 @@
 
 ## Details
 
-- Mathematica: `ExpToTrig` (for purely imaginary exponents).
+- Mathematica: `ExpToTrig`. Handles purely imaginary exponents, constant phases and mixed exponents: `exp(2 - I) + exp(2 + I)` is `2 cos(1) exp(2)` and `exp((1 + I) x)` is `exp(x) cos(x) + I exp(x) sin(x)`.
 - c₊ e^{iφ} + c₋ e^{−iφ} = (c₊ + c₋) cos φ + i (c₊ − c₋) sin φ, with φ oriented so that its first monomial has a positive coefficient.
 
 ## Examples
@@ -33,6 +33,29 @@ exp_to_trig(exp(2*I*x) + exp(-2*I*x) + 3)
 ```
 ```text
 = 2 * cos(2 * x) + 3
+```
+
+### Scope
+
+```python
+exp_to_trig((exp(-I) + exp(I))/2)
+```
+```text
+= cos(1)
+```
+
+```python
+exp_to_trig(exp(2 - I) + exp(2 + I))
+```
+```text
+= 2 * cos(1) * exp(2)
+```
+
+```python
+exp_to_trig(exp((1 + I)*x))
+```
+```text
+= cos(x) * exp(x) + I * exp(x) * sin(x)
 ```
 
 ### Properties and relations

@@ -11,7 +11,7 @@
 ## Details
 
 - Mathematica: `Sort[list]` and `Sort[list, p]`. The default order puts numbers (including `pi` and fractions) first by their numerical value, then the rest by their printed text; lists compare by their text, so `{{2, 1}, {1, 5}, {1, 2}}` sorts to `{{1, 2}, {1, 5}, {2, 1}}`. This differs in detail from Mathematica's canonical order for mixed symbolic data.
-- The ordering function is a two-argument predicate returning true or false; a comparison body needs parentheses, `(a, b) |-> (a > b)`. The sort is stable.
+- The ordering function is a two-argument predicate returning true or false; a comparison is a valid body, `(a, b) |-> a > b`. The sort is stable.
 
 ## Examples
 
@@ -40,8 +40,8 @@ sort({{2, 1}, {1, 5}, {1, 2}})
 ```
 
 ```ws
-sort({3, 1, 2}, (a, b) |-> (a > b))
-sort({3, 1, 2}, (a, b) |-> (a < b))
+sort({3, 1, 2}, (a, b) |-> a > b)
+sort({3, 1, 2}, (a, b) |-> a < b)
 ```
 ```text
 {3, 2, 1}
@@ -51,7 +51,7 @@ sort({3, 1, 2}, (a, b) |-> (a < b))
 ### Properties and relations
 
 ```ws
-reverse(sort({3, 1, 2})) = sort({3, 1, 2}, (a, b) |-> (a > b))
+reverse(sort({3, 1, 2})) = sort({3, 1, 2}, (a, b) |-> a > b)
 first(sort({5, 2, 8}))
 ```
 ```text

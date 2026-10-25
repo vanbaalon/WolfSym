@@ -18,6 +18,9 @@
 > `e /. rules`  
 > replaces everything matching the rules (Mathematica `ReplaceAll`).
 >
+> `!c`  
+> not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`.
+>
 > `e // f, e // f(a)`  
 > postfix application: `f(e)`, `f(e, a)`.
 >
@@ -42,7 +45,7 @@
 
 - Mathematica: `:=` is `=` (values here are computed once, on assignment), `=` is `==`, `/.` is `ReplaceAll`, `->` is `Rule`, `//` is the postfix `//`, `?x` is `x_`, `?x...` is `x___`.
 - Precedence: `/.` binds tighter than `=`, `:=` and `|->`, so `a := e /. x -> 1` assigns the substituted value and `check(e /. x -> 1 = 0)` compares after substituting. `//` is the loosest apart from `@`: `a := e // f` assigns `f(e)`. `::` binds like a call.
-- There is no prefix `!`: write `not(c)`. Equations written with `=` are values: `x^2 = 4` stays an equation, `solve(x^2 = 4, x)` solves it.
+- Prefix `!` is `not`: it binds tighter than `&&` and looser than `=`, so `!a && b` is `not(a) && b` and `!a = b` is `not(a = b)`. Equations written with `=` are values: `x^2 = 4` stays an equation, `solve(x^2 = 4, x)` solves it.
 - A bare name as the left side of a rule, or as a `diff`/`solve`/`coefficient` variable, is the symbol even when it has a value (a warning is printed). A rule list can be written `{x -> 1, y -> 2}`.
 - Definitions: literal clauses are tried first and results are memoised; `f(x)` and `f(x, y)` coexist; a call that no clause matches stays unevaluated. Repeated pattern variables `g(?i, ?i)` require equal arguments, and `h(?x...)` collects a sequence.
 - Comparisons of symbolic quantities stay as predicates (`x < y`); inside `if`, `while` and `&&` a predicate that cannot be decided is an error or a `piecewise` (see `if`).
@@ -119,6 +122,8 @@ x -> 2
 1 < 2 && 2 < 3
 1 < 2 || foo
 not(1 < 2)
+!(1 < 2)
+!(2 = 3) && 1 < 2
 2 >= 3
 2 != 3
 x < y
@@ -127,6 +132,8 @@ x < y
 true
 true
 false
+false
+true
 false
 true
 x < y

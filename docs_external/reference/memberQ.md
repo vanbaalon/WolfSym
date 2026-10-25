@@ -7,7 +7,7 @@
 
 ## Details
 
-- Mathematica: `MemberQ[list, pattern]`. x is a value compared by equality with the top-level elements (for patterns use `matchQ` or `cases`). A sum or product is searched as its list of terms or factors.
+- Mathematica: `MemberQ[list, pattern]`. x is a pattern (see `cases`) or a value compared by equality with the top-level elements. A sum or product is searched as its list of terms or factors.
 
 ## Examples
 
@@ -28,10 +28,12 @@ false
 memberQ({{1, 2}}, {1, 2})
 memberQ({{1, 2}}, 1)
 memberQ(a + b, a)
+memberQ({1, a}, cond(?n, integerQ(n)))
 ```
 ```text
 true
 false
+true
 true
 ```
 

@@ -165,7 +165,7 @@ s = Plus @@ {a, b, c}
 t = Times @@ {a, b, 2}
 mx = Max @@ {1, 5, 2}
 """)
-    assert "cond(k(x), apply(s1 |-> (s1 > 1), x)) := 1" in ws
+    assert "cond(k(x), apply(s1 |-> s1 > 1, x)) := 1" in ws
     out = io.StringIO()
     it = run_text(ws + """check(k(2) = 1)
 check(k(0) = k(0))

@@ -12,7 +12,7 @@
 
 - Every error carries a stable code in `.code`, part of the versioned API: match on the class or the code, not on the message.
 - Each class also derives from the closest built-in exception, so `except ZeroDivisionError`, `except ValueError` or `except TypeError` keep working.
-- Budget errors carry `.partial`: a valid, possibly incompletely reduced result (for `ExpansionBudgetExceeded`, the unexpanded input), or `None`.
+- Budget errors carry `.partial`: a valid, possibly incompletely reduced result (for `ExpansionBudgetExceeded`, the unexpanded input; for `NodeBudgetExceeded`, the oversized result), or `None`.
 - The classes:
 
 | Class | Code | Also a | Raised when |
@@ -32,6 +32,7 @@
 | `NumericalPrecisionError` | `E_NUMERICAL_PRECISION` | `ArithmeticError` | ball arithmetic cannot reach the requested accuracy |
 | `BudgetExceeded` | `E_BUDGET` | — | base of the budget errors; `.partial` holds a valid partial result or `None` |
 | `ExpansionBudgetExceeded` | `E_BUDGET_EXPANSION` | `BudgetExceeded` | `expand` would exceed its term budget |
+| `NodeBudgetExceeded` | `E_BUDGET_NODES` | `BudgetExceeded` | a result has more distinct DAG nodes than `Budget.nodes`; `.partial` is that result |
 | `TimeBudgetExceeded` | `E_BUDGET_TIME` | `BudgetExceeded` | a `time_limit` ran out, or `interrupt_all` was called |
 | `InternalError` | `E_INTERNAL` | — | a kernel invariant failed (a bug: please report it) |
 - `OperationAborted` (`E_ABORTED`) is an intentional cancellation signal and derives from `KeyboardInterrupt`, not `WolfSymbError`/`Exception`. Catch it at an evaluation boundary. See [abort](abort.md).

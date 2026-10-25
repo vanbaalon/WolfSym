@@ -7,7 +7,7 @@
 
 ## Details
 
-- Mathematica: `OddQ[n]`. Negative odd integers are odd (`oddQ(-3)` is true). A symbol gives false; a non-integer rational is an error.
+- Mathematica: `OddQ[n]`. Negative odd integers are odd (`oddQ(-3)` is true). A symbol gives false, and so does a non-integer rational.
 
 ## Examples
 
@@ -29,10 +29,12 @@ false
 ```ws
 oddQ(10)
 oddQ(2^10 + 1)
+oddQ(1/2)
 ```
 ```text
 false
 true
+false
 ```
 
 ## Related functions

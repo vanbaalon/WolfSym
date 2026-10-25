@@ -13,7 +13,7 @@
 
 ## Details
 
-- An alias of `range`, with the same behaviour (including the empty result for a negative step).
+- An alias of `range`, with the same behaviour (including negative steps).
 
 ## Examples
 
