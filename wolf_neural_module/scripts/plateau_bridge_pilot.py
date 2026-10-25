@@ -1,5 +1,6 @@
 """Resumable owned-TRAIN B2 plateau collection and checked teacher export."""
 import argparse
+import json
 from dataclasses import asdict
 from pathlib import Path
 import time
@@ -25,6 +26,68 @@ from wolfsymb_neural.learning.oracle import pack
 from wolfsymb_neural.search.native import from_raw_action, native_limits
 
 MODULE=Path(__file__).resolve().parents[1]
+
+
+def freeze_partition(directory):
+    """Freeze a closed inner TRAIN registry using metadata, without new labels."""
+    from collections import Counter
+    from wolfsymb_neural.learning import inner_partition as P
+    config=load_json(MODULE/'configs/performance_round19.json')
+    for name,expected in config['source_sha256'].items():
+        if sha(MODULE/name)!=expected:raise ValueError('partition source changed: '+name)
+    dataset_path=MODULE/'local/round7-data-controls-v1/views/failure/dataset.json'
+    dataset=_manifest(dataset_path)
+    context_path=MODULE/'local/round19-bridge-transfer-v1/frontier-context-v1'
+    context=load_json(context_path/'report.json')
+    if not context['all_covered'] or sha(context_path/'teacher-rows.json')!=context['teacher_rows_sha256']:
+        raise ValueError('qualified context rows required')
+    teachers=load_json(context_path/'teacher-rows.json')
+    rows=[*dataset['cases'],*teachers]
+    family_ids={r['family'] for r in rows if r.get('family')}
+    family_ids.update(r['provenance']['source_family'] for r in rows if r['provenance'].get('source_family'))
+    families={}
+    with GraphArchive(dataset['garden_directory']) as archive:
+        for ident in sorted(family_ids):
+            result=archive.db.execute('SELECT canonical,split,status,provenance FROM families WHERE id=?',(ident,)).fetchone()
+            if result is None:raise ValueError('referenced partition family missing')
+            meta=json.loads(result[3])
+            families[ident]={'canonical':result[0],'split':result[1],'status':result[2],
+                'provenance':{k:meta[k] for k in ('component','seed_id','root_digest') if k in meta}}
+    identity={'schema':P.VERSION+'/freeze','sources':{
+        'dataset':{'path':str(dataset_path.relative_to(MODULE)),'sha256':sha(dataset_path)},
+        'contexts':{'path':str((context_path/'teacher-rows.json').relative_to(MODULE)),'sha256':sha(context_path/'teacher-rows.json')},
+        'prepared':{'path':'local/round12-decision-pilot-v1/prepared/prepared.json','sha256':sha(MODULE/'local/round12-decision-pilot-v1/prepared/prepared.json')},
+        'witness_inventory':{'path':'local/round18-plateau-bridges-v1/legacy-witness-inventory.json','sha256':sha(MODULE/'local/round18-plateau-bridges-v1/legacy-witness-inventory.json')}},
+        'family_metadata_sha256':digest_json(families),'script_sha256':sha(__file__),'partition_source_sha256':sha(P.__file__),
+        'scope':'base TRAIN plus nine annotated existing bridges; outer partition metadata for exclusion only',
+        'additional_collections':'unadmitted pending separate overlap audit; never reshuffle frozen roles'}
+    result=P.freeze(rows,families,identity=identity);P.validate(result)
+    _pin(directory/'identity.json',identity);_pin(directory/'partition.json',result)
+    # Snapshot the implementation so later campaign work cannot silently repin it.
+    for path in (Path(__file__),Path(P.__file__)):
+        target=directory/'sources'/(sha(path)+'.py')
+        if target.exists() and sha(target)!=sha(path):raise ValueError('partition source snapshot changed')
+        if not target.exists():target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(path.read_bytes())
+    by_id={r['id']:r for r in rows}
+    prepared=load_json(MODULE/'local/round12-decision-pilot-v1/prepared/prepared.json')
+    root_roles={r['id']:P.role(by_id[r['id']],result) for r in prepared['cases']}
+    inventory=load_json(MODULE/'local/round18-plateau-bridges-v1/legacy-witness-inventory.json')
+    bounds=Counter()
+    for r in inventory['panels']:
+        if by_id[r['id']]['component']!=r['component']:raise ValueError('witness ancestry changed')
+        bounds[P.role(by_id[r['id']],result)]+=r['positive_constraints']
+    report={'schema':P.VERSION+'/report','partition_id':result['id'],'status':'frozen',
+        'partition_sha256':sha(directory/'partition.json'),'identity':identity,
+        'eligible_components':result['eligible_components'],'fit_components':result['fit_components'],
+        'transfer_components':result['transfer_components'],'coverage_gate_passed':result['coverage_gate_passed'],
+        'registered_records':len(rows),'referenced_garden_families':len(families),
+        'prepared_root_roles':dict(Counter(root_roles.values())),'prepared_roots':root_roles,
+        'existing_witness_bounds_by_inner_role':dict(bounds),
+        'existing_bridge_roles':dict(Counter(P.role(r,result) for r in teachers)),
+        'outer_expression_blobs_opened':False,'outer_labels_or_tensors_opened':False,
+        'new_labels':False,'model_updates':False,'frozen_test_access':False}
+    _pin(directory/'report.json',report)
+    print({k:v for k,v in report.items() if k not in ('identity','prepared_roots')},flush=True)
 
 
 def frontier_audit(directory, job_seconds=900):
@@ -332,6 +395,7 @@ def main():
     modes.add_argument('--inventory',action='store_true')
     modes.add_argument('--confirm-floor',action='store_true')
     modes.add_argument('--frontier-audit',action='store_true')
+    modes.add_argument('--freeze-partition',action='store_true')
     args=parser.parse_args()
     if not 0<args.seconds<=3600:raise ValueError('one-hour job bound')
     if args.probe:return probe(args.output,args.seconds)
@@ -340,6 +404,7 @@ def main():
     if args.inventory:return inventory(args.output)
     if args.confirm_floor:return confirm_floor(args.output,args.seconds)
     if args.frontier_audit:return frontier_audit(args.output,args.seconds)
+    if args.freeze_partition:return freeze_partition(args.output)
     config=load_json(MODULE/'configs/performance_round18.json')
     if kernel.ws._core.neural.version()!=config['native_version']:raise ValueError('bridge native runtime differs')
     prepared=load_json(MODULE/config['prepared']/'prepared.json')
