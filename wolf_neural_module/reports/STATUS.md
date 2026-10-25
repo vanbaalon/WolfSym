@@ -4,6 +4,20 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+Native **0.3.8** adds bounded deferral and one larger retry within the original
+allowance. [Round seventeen](round17_deferred_retries.json) replays **363 returned
+paths**, including three offline saved-route reachability checks. At one second,
+retry B2 versus capped B2 is **3 / 13 / 0**, and retry neural versus capped neural
+is **3 / 13 / 0**; retry neural nearly restores uncapped endpoint quality. A
+2,957-leaf case reaches **743 with retry B2**, versus 2,957 without caps/retry.
+The hybrid still fails its preservation and neural-comparison gate, and short
+retries report no incumbent improvements. All controls remain opt-in. The
+[optimization contract, results and next tasks](../docs/PERFORMANCE_ROUND_17.md)
+prioritize proposal-work reuse, then incumbent/budget-aware computation selection
+before another model fit. Qualification passes **682 ON / 552 OFF**, 130 optional
+skips, **98 / 74 C++ tests**, and native sanitizers with 5,553 assertions each.
+Default fixed-work traces and selected weights remain unchanged.
+
 Native **0.3.7** adds opt-in per-attempt limits and immediate neural takeover on
 an attempt timeout. The [round-sixteen comparison](round16_attempt_limits.json)
 rejects the blanket 50 ms / quarter-remaining cap: capped hybrid versus ordinary
@@ -11,9 +25,9 @@ hybrid is **0 / 14 / 2** at 0.1 s and **1 / 13 / 2** at one second. It rescues
 the stalled 2,957-leaf case to 2,073, but loses valuable larger-input continuations.
 The [post-hoc action diagnosis](round16_attempt_failure_diagnosis.json) matches
 six censored actions to successful uncapped selected paths: useful factoring
-takes 93–95 ms and numerator work 139–140 ms. Next: bounded deferral and one
-larger retry within the original allowance, then proposal-work reuse and fresh
-budget-aware supervision. [Contract, results and staged next changes](../docs/PERFORMANCE_ROUND_16.md).
+takes 93–95 ms and numerator work 139–140 ms. Bounded deferral/retry is now tested
+above; proposal-work reuse and fresh budget-aware supervision remain open.
+[Contract, results and staged next changes](../docs/PERFORMANCE_ROUND_16.md).
 All **264 returned paths replay**. Qualification passes **679 ON / 551 OFF**,
 128 optional skips, **97 / 74 C++ tests**, and native ASan/UBSan and TSan with
 5,493 assertions each. Default traces and selected weights stay unchanged;

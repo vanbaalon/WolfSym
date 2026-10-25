@@ -25,7 +25,7 @@ def main():
     parser.add_argument('--runs', type=Path, required=True)
     parser.add_argument('--diagnostic', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--round', type=int, choices=(13,14,15,16), default=13)
+    parser.add_argument('--round', type=int, choices=(13,14,15,16,17), default=13)
     args = parser.parse_args()
     args.runs,args.diagnostic,args.output = (p.resolve() for p in (args.runs,args.diagnostic,args.output))
     if args.output.exists():raise FileExistsError('receipt is immutable')
@@ -80,6 +80,11 @@ def main():
                     'attempt_timeouts':sum(r['attempt_timeouts'] for r in group),
                     'max_attempt_overrun_seconds':max(r['attempt_overrun_seconds'] for r in group),
                     'timeout_triggered_handoffs':sum(r['handoff_reason']=='attempt_timeout' for r in group)})
+            if args.round>=17:
+                telemetry[method][str(budget)].update({
+                    **{k:sum(r[k] for r in group) for k in ('prepare_timeouts','check_timeouts','retry_deferred','retry_discarded','attempt_retries','retry_successes','retry_improvements')},
+                    'max_retry_pending':max(r['retry_pending_peak'] for r in group)})
+                if any(r['prepare_timeouts']+r['check_timeouts']!=r['attempt_timeouts'] for r in group):raise ValueError('timeout phase counts differ')
     startup = []
     for row in diagnostic['observations']:
         envelope = full[args.diagnostic, row['case'], row['seconds'], row['method'], row['block']]
@@ -90,12 +95,14 @@ def main():
             'attempts': [{k: e[k] for k in ('operation', 'target', 'elapsed_seconds')} for e in (trace or {}).get('events', []) if e['kind'] == 'attempt'][:2]})
         if args.round>=16:
             events=(trace or {}).get('events',[])
-            timed_out=[e for e in events if e['outcome']=='attempt_time']
+            timed_out=[e for e in events if e['outcome']=='attempt_time' and e['kind'] in ('result','exact_check')]
             startup[-1].update({k:row[k] for k in ('attempt_timeouts','attempt_overrun_seconds','handoff_reason','handoff_status','handoff_actions','handoff_seconds')})
             startup[-1].update({
                 'enumeration_seconds':sum(e['duration_seconds'] for e in events if e['kind']=='enumerate'),
                 'attempt_timeout_operations':dict(Counter(e['operation'] for e in timed_out)),
                 'attempt_timeout_phases':dict(Counter(e['kind'] for e in timed_out))})
+            if args.round>=17:
+                startup[-1].update({k:row[k] for k in ('attempt_retries','retry_successes','retry_improvements','retry_deferred','retry_discarded','retry_pending_peak')})
     cases = []
     failures = []
     for row in rows:
@@ -121,7 +128,7 @@ def main():
         found=re.search(pattern,'\n'.join(qualification['checks'][name]['tail']))
         if not found:raise ValueError('qualification count unavailable: '+name)
         return int(found[1])
-    document = {'schema': f'neural-round{args.round}-proposals/1', 'date': '2026-10-25', 'implementation_commit': {13:'7ee612e',14:'4ab0278',15:'004cea8',16:'c9ecd7a'}[args.round],
+    document = {'schema': f'neural-round{args.round}-proposals/1', 'date': '2026-10-25', 'implementation_commit': {13:'7ee612e',14:'4ab0278',15:'004cea8',16:'c9ecd7a',17:'dcff363'}[args.round],
         'kernel': report['identity']['kernel'], 'artifacts': artifacts, 'inputs': inputs, 'ancestry_components': len({r['component'] for r in rows}),
         'timed_requests': len(rows), 'diagnostic_requests': len(startup), 'paths_replayed': len(rows) + len(startup),
         'comparisons': compact(report['comparisons']), 'large_comparisons': compact(report['large_comparisons']),
@@ -172,6 +179,33 @@ def main():
         document['attempt_limits_opt_in']=True
         document['handoff_opt_in']=True
         document['limits'].extend(['timeouts are censored work, not impossible or bad actions','proposal enumeration is outside the per-attempt cap'])
+    if args.round==17:
+        for name in ('comparisons','large_comparisons','saved_policy_win_comparisons'):
+            for pair,budgets in report[name].items():
+                for budget,item in budgets.items():
+                    document[name][pair][budget]['mean_checked_anytime_gain']=mean(p['anytime_area_difference'] for p in item['pairs'])
+        gate_path=MODULE/'local/round17-retry-paths-v1/report.json';gate=load_json(gate_path)
+        if not gate['passed'] or gate['identity']['kernel']!=report['identity']['kernel']:raise ValueError('saved-route gate missing or runtime differs')
+        artifacts.append({'path':str(gate_path.relative_to(MODULE)),'sha256':sha(gate_path)})
+        for selection,row in zip(config['retry_path_sources'],gate['paths'],strict=True):
+            record=load_json(gate_path.with_name(selection['prefix']+'.json'))
+            if any(record[k]!=v for k,v in row.items()) or not row['path_replayed']:raise ValueError('saved-route record differs')
+            p=gate_path.with_name(selection['prefix']+'.json')
+            artifacts.append({'path':str(p.relative_to(MODULE)),'sha256':sha(p)})
+        by={(r['case'],r['seconds'],r['block'],r['method']):r for r in rows};checks={};lost={}
+        for budget in config['budgets']:
+            gain=document['comparisons']['policy_handoff_retry-vs-policy_handoff_capped'][str(budget)]['mean_root_normalized_gain']
+            checks[f'{budget}-positive-vs-capped-hybrid']=gain>0
+            checks[f'{budget}-no-mean-loss-vs-policy']=document['comparisons']['policy_handoff_retry-vs-policy'][str(budget)]['mean_root_normalized_gain']>=0
+            group=[r for r in rows if r['seconds']==budget and r['method']=='policy_handoff_retry']
+            lost[str(budget)]=sum(r['after']>by[r['case'],r['seconds'],r['block'],'b2']['after'] for r in group)
+            checks[f'{budget}-preserves-uncapped-b2']=lost[str(budget)]==0
+        document['saved_route_gate']={'passed':True,'paths':gate['paths'],'offline_hints':True,'seconds':30}
+        document['paths_replayed']+=len(gate['paths'])
+        document['engineering_gate']={'checks':checks,'uncapped_b2_losses':lost,'passed':all(checks.values()),'scope':'targeted TRAIN screen only'}
+        document['attempt_limits_opt_in']=document['attempt_retries_opt_in']=document['handoff_opt_in']=True
+        document['limits'].extend(['timeouts are censored work; deferred tickets keep priority at deferral',
+            'proposal enumeration is outside per-attempt limits','saved-route hints exclude discovery and use 30 s, not headline timed evidence'])
     save(args.output, document)
 
 
