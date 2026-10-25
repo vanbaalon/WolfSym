@@ -27,9 +27,10 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--seconds', type=float, default=1800)
     parser.add_argument('--diagnostic', action='store_true')
+    parser.add_argument('--round', type=int, choices=(13,14), default=13)
     args = parser.parse_args()
     if not 0 < args.seconds <= 3600:raise ValueError('one-hour job bound')
-    kernel.ws.set_threads(1);config = load_json(MODULE / 'configs/performance_round13.json')
+    kernel.ws.set_threads(1);config = load_json(MODULE / f'configs/performance_round{args.round}.json')
     if kernel.ws._core.neural.version() != config['native_version']:raise ValueError('pilot native version differs')
     prepared = MODULE / config['prepared'];base = load_json(prepared / 'prepared.json')
     previous = load_json(MODULE / config['previous_runs'] / 'report.json')
@@ -37,15 +38,16 @@ def main():
     if P.load(checkpoint)[1]['id'] != base['identity']['checkpoint']:raise ValueError('policy changed')
     if config['budget'] != base['identity']['config']['budget']:raise ValueError('pilot budget changed')
     cases = base['cases']
-    if args.diagnostic:
-        cases = [r for r in cases if any(r['id'].startswith(p) for p in config['diagnostic_roots'])]
-        if len(cases) != len(config['diagnostic_roots']):raise ValueError('diagnostic root missing')
+    selected = config['diagnostic_roots'] if args.diagnostic else config.get('screen_roots')
+    if selected:
+        cases = [r for r in cases if any(r['id'].startswith(p) for p in selected)]
+        if len(cases) != len(selected):raise ValueError('selected root missing or ambiguous')
     if any(r['split'] != 'train' for r in cases):raise ValueError('TRAIN-only input contract')
     identity = {'schema': config['schema'], 'config': config, 'diagnostic': args.diagnostic,
         'kernel': kernel.provenance(), 'policy': base['identity']['checkpoint'],
         'prepared_sha256': sha(prepared / 'prepared.json'), 'previous_sha256': sha(MODULE / config['previous_runs'] / 'report.json'),
         'cases': [r['id'] for r in cases], 'sources': {'script': sha(__file__), 'deadline': sha(deadline_module.__file__)},
-        'native_source': load_json(MODULE.parent / '.build/round13-source.json')}
+        'native_source': load_json(MODULE.parent / f'.build/round{args.round}-source.json')}
     _pin(args.output / 'identity.json', identity)
     started = time.monotonic();rows = [];rng = np.random.default_rng(config['order_seed'])
     with GraphArchive(base['garden_directory']) as archive, ExitStack() as stack:
@@ -55,7 +57,7 @@ def main():
             kwargs = {'trace_events': trace['events'], 'trace_bytes': trace['bytes'], 'capture_states': trace['capture_states']} if args.diagnostic else {}
             solvers[arm] = stack.enter_context(DeadlineSolver(checkpoint if policy else None, profile=config['profile'],
                 max_children=config['max_children'], reserve_every=config['reserve_every'] if policy else 0,
-                reuse_admission=config['reuse_admission'], proposal_schedule='staged' if arm.endswith('_staged') else 'legacy', **kwargs))
+                reuse_admission=config['reuse_admission'], proposal_schedule=arm.split('_',1)[1] if '_' in arm else 'legacy', **kwargs))
         for case in cases:
             path = prepared / case['artifact']
             if sha(path) != case['sha256']:raise ValueError('case changed')
@@ -82,8 +84,8 @@ def main():
                             **{k: stats[k] for k in ('actions_attempted', 'states_expanded', 'identity_results', 'distinct_children', 'network_seconds')}}
                         write_checked(path, {'observation': row, 'envelope': envelope})
                     rows.append({**row, 'artifact': str(path.relative_to(args.output)), 'sha256': sha(path)})
-            print(json.dumps({'roots': len(rows) // 8, 'observations': len(rows)}), flush=True)
-    pairs = [('b2_staged', 'b2'), ('policy_staged', 'policy'), ('policy_staged', 'b2_staged')]
+            print(json.dumps({'roots': len(rows) // (len(config['arms'])*len(config['budgets'])), 'observations': len(rows)}), flush=True)
+    pairs = config.get('pairs', [('b2_staged', 'b2'), ('policy_staged', 'policy'), ('policy_staged', 'b2_staged')])
     def compare(selected):
         budgets = [b for b in config['budgets'] if any(r['seconds'] == b for r in selected)]
         return paired_comparisons(selected, pairs, budgets) if budgets else {}

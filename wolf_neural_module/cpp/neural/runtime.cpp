@@ -112,7 +112,7 @@ std::shared_ptr<Snapshot> Session::snapshot(const Expression& e, const Limits& l
 
 std::pair<std::vector<NativeAction>,bool> Session::enumerate(const Expression& expression,const Limits& b,bool root_only,const std::vector<Expression>& recent,const std::string& stage) {
     std::lock_guard lock(mutex_);
-    if(stage!="all" && stage!="primitives" && stage!="remainder")throw std::invalid_argument("unknown proposal stage");
+    if(stage!="all" && stage!="primitives" && stage!="remainder" && stage!="cheap" && stage!="deferred")throw std::invalid_argument("unknown proposal stage");
     if (b.catalogue!="v1" && b.catalogue!="v2" && b.catalogue!="v3") throw std::invalid_argument("unsupported action catalogue");
     auto state=snapshot(expression,b);
     std::vector<NativeAction> actions;
@@ -154,6 +154,35 @@ std::pair<std::vector<NativeAction>,bool> Session::enumerate(const Expression& e
     if (root_only && targets.size()>1) targets.resize(1);
     bool complete=targets.size()<=(size_t)b.max_candidates;
     if (!complete) targets.resize(b.max_candidates);
+    ExpressionMap<ExpressionSet> proven_collect;
+    if(stage=="cheap" || stage=="deferred") {
+        // A structural polynomial proof is sufficient for collect eligibility:
+        // its reduced denominator cannot contain the polynomial variable.
+        // Failed proofs defer a candidate; they never assert impossibility.
+        for(const auto& target:targets) {
+            auto emit=[&](const std::string& op,Expression variable=Expression(),std::string inner="",std::string coeff="") {
+                if(stage=="cheap")actions.push_back({expression,target,op,{},variable,inner,coeff});
+            };
+            for(const char* op:{"factor","cancel","together","expand"})emit(op);
+            if(b.catalogue=="v1")continue;
+            emit("factor_content");
+            for(const char* part:{"num","den"})for(const char* inner:{"factor","expand","factor_content","together"})emit(part,{},inner);
+            auto target_state=snapshot(target,b);
+            for(const auto& variable:KernelBridge::symbols(target)) {
+                long degree;
+                try { degree=KernelBridge::polynomial_degree(target,variable,std::numeric_limits<long>::max()/2,target_state->nodes); }
+                catch(const UnsupportedDomainError&) { continue; }
+                catch(const std::length_error&) { if(b.catalogue=="v3")complete=false;continue; }
+                proven_collect[target].insert(variable);
+                for(const char* coefficient:{"","factor","together"})emit("collect",variable,"",coefficient);
+                if(b.catalogue=="v3") {
+                    if(degree<=b.max_power)emit("horner",variable);
+                    else complete=false;
+                }
+            }
+        }
+        if(stage=="cheap")return {actions,complete};
+    }
     for (const auto& target:targets) {
         if(stage=="primitives") {
             for(const char* op:{"factor","cancel","together","expand"})actions.push_back({expression,target,op,{},{},"",""});
@@ -232,6 +261,12 @@ std::pair<std::vector<NativeAction>,bool> Session::enumerate(const Expression& e
     if(stage=="remainder")actions.erase(std::remove_if(actions.begin(),actions.end(),[](const auto& action){
         return action.operation=="factor" || action.operation=="cancel" || action.operation=="together"
             || action.operation=="expand" || action.operation=="factor_content";
+    }),actions.end());
+    if(stage=="deferred")actions.erase(std::remove_if(actions.begin(),actions.end(),[&](const auto& action){
+        if(action.operation=="merge_terms" || action.operation=="apart")return false;
+        if(action.operation!="collect")return true;
+        auto found=proven_collect.find(action.target);
+        return found!=proven_collect.end() && found->second.count(action.variable);
     }),actions.end());
     return {actions,complete};
 }
@@ -364,7 +399,8 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     out.stop_reason=strategy=="b0" ? "baseline_complete" : "frontier_exhausted";
     const bool audited=search_profile_!="legacy" && (strategy=="b2" || strategy=="neural");
     const bool lazy=audited && search_profile_=="audit-lazy";
-    const bool staged=lazy && proposal_schedule_=="staged";
+    const bool staged=lazy && proposal_schedule_!="legacy";
+    const bool typed=staged && proposal_schedule_=="typed";
     const bool protected_queue=lazy && strategy=="neural" && baseline_reserve_every_;
     if(strategy=="neural" && baseline_reserve_every_ && !lazy)
         throw std::invalid_argument("baseline reserve requires audit-lazy search");
@@ -456,15 +492,17 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
             std::map<std::string,long> learned_priorities;
             if(token<0){
             if (token!=-2 && out.stats.states_expanded>=b.max_states) throw std::runtime_error("max_states");
+            if(staged && token==-1 && b.catalogue!="v1")++unfinished_catalogues;
             auto proposal_started=Time::now();
             auto [proposed,complete]=[&] {
                 ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
-                return enumerate(current.expr,b,strategy=="b1",current.recent,staged?(token==-2?"remainder":"primitives"):"all");
+                return enumerate(current.expr,b,strategy=="b1",current.recent,
+                    typed?(token==-2?"deferred":"cheap"):staged?(token==-2?"remainder":"primitives"):"all");
             }();
             actions=std::move(proposed);
             out.stats.enumeration_complete &= complete;
             if(staged && token==-2)--unfinished_catalogues;
-            event("enumerate",state->digest,"","",staged && token==-1?"primitive_prefix":complete?"complete":"truncated",current.depth,priority,long(pending.size()),since(proposal_started),long(actions.size()));
+            event("enumerate",state->digest,"","",staged && token==-1?(typed?"typed_prefix":"primitive_prefix"):complete?"complete":"truncated",current.depth,priority,long(pending.size()),since(proposal_started),long(actions.size()));
             std::vector<std::string> action_keys;
             if(lazy){
                 actions.erase(std::remove_if(actions.begin(),actions.end(),[&](const auto& action){if(!cached_noop(action,b))return false;++out.stats.cached_noops_skipped;return true;}),actions.end());
@@ -520,7 +558,6 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
             if(lazy){
                 if(staged && token==-1 && b.catalogue!="v1") {
                     deferred.push_back({out.stats.actions_attempted+1,Item{-2000000000L,state->digest,index,-2}});
-                    ++unfinished_catalogues;
                 }
                 for(size_t position=0;position<actions.size();++position){
                     const auto& action=actions[position];deadline();

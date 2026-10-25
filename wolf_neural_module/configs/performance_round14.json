@@ -1,0 +1,19 @@
+{
+  "schema": "train-cheap-typed-proposals/1",
+  "prepared": "local/round12-decision-pilot-v1/prepared",
+  "previous_runs": "local/round12-decision-pilot-v1/runs",
+  "reference_runs": "local/round13-proposal-pilot-v2",
+  "checkpoint": "local/round7-data-controls-v1/failure/models/fit/seed-0/best",
+  "native_version": "0.3.5",
+  "profile": "audit-lazy", "max_children": 512, "reserve_every": 4, "reuse_admission": true,
+  "budget": {"catalogue": "v3", "max_states": 128, "max_actions": 512, "max_depth": 8, "max_candidates": 8, "max_subsets": 8, "max_terms": 20000},
+  "arms": ["b2", "b2_staged", "b2_typed", "policy", "policy_staged", "policy_typed"],
+  "pairs": [["b2_typed", "b2"], ["b2_typed", "b2_staged"], ["policy_typed", "policy"], ["policy_typed", "policy_staged"], ["policy_typed", "b2_typed"]],
+  "budgets": [0.1, 1.0], "blocks": 1, "order_seed": 0,
+  "screen_roots": ["2c1f068937334190", "0604884eddd6", "172ecf188aa5", "006428c21da8", "004f328776fb", "06ab38898150", "1096f8faa2ac", "15e0e865f6fc", "4ff9b5388ddb", "343ff4c0d9ad", "2fd9b624d33c", "00e5d1132aa7", "1dfe4f6ddc18", "3632b3999987", "0f706038dab4", "2998ffe2c050"],
+  "selection": "targeted TRAIN regression/stall diagnostic based on round13; not an input-only or independent benchmark",
+  "trace": {"events": 8192, "bytes": 1048576, "capture_states": false},
+  "diagnostic_roots": ["2c1f068937334190", "0604884eddd6", "172ecf188aa5", "006428c21da8"],
+  "gate": "Require full catalogue ID parity and replay before timing. Do not widen to 64 roots unless typed proposals beat primitive staging at both budgets and preserve all legacy endpoints in this targeted screen. No model or default promotion from a targeted TRAIN block.",
+  "model_updates": false, "frozen_test_access": false, "production_promoted": false
+}

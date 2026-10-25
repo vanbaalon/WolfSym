@@ -35,6 +35,8 @@ def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,t
             raise ValueError('research oracle requires native pending hints')
         if proposal_schedule!='legacy' and not hasattr(kernel.ws._core.neural.Session,'proposal_schedule'):
             raise ValueError('staged proposals require native runtime 0.3.4+')
+        if proposal_schedule=='typed' and kernel.ws._core.neural.capabilities().get('typed_proposals')!='structural-polynomial-prefix/1':
+            raise ValueError('typed proposals require native runtime 0.3.5+')
         if policy:
             preflight=kernel.ws._core.neural.Session();policy.install(preflight)
             if scheduler:scheduler.install(preflight,parent_policy=policy.manifest['id'],mode=score_mode)
@@ -122,7 +124,7 @@ class DeadlineSolver:
                  scheduler_checkpoint=None,score_mode='legacy',oracle_mode='off',proposal_schedule='legacy'):
         if profile not in ("legacy","audit-eager","audit-lazy") or not 0<=max_children<=1000000 or type(amortized) is not bool:raise ValueError("invalid isolated search configuration")
         self.profile,self.max_children,self.amortized=profile,max_children,amortized
-        if proposal_schedule not in ('legacy','staged') or proposal_schedule!='legacy' and profile!='audit-lazy':
+        if proposal_schedule not in ('legacy','staged','typed') or proposal_schedule!='legacy' and profile!='audit-lazy':
             raise ValueError('staged proposals require audit-lazy')
         self.proposal_schedule=proposal_schedule
         if type(reserve_every) is not int or not 0<=reserve_every<=1024 or reserve_every and (profile!='audit-lazy' or not checkpoint):

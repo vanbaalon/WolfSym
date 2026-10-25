@@ -88,8 +88,8 @@ public:
     NativeResult search(const Expression&, const Limits&, const std::string& measure="leaf_count", const std::string& strategy="b2", const std::string& form="");
     NativeResult parent_search(const Expression&,const Limits&,const std::string& measure="leaf_count",const std::string& form="");
     NativeResult mcts(const Expression&,const Limits&,const std::string&,const std::string&);
-    // The two stages partition the same catalogue. A primitive-stage success
-    // does not assert that the deferred catalogue has been enumerated.
+    // primitives/remainder and cheap/deferred each partition the catalogue.
+    // Prefix success does not assert that deferred proposals are complete.
     std::pair<std::vector<NativeAction>,bool> enumerate(const Expression&,const Limits&,bool root_only=false,const std::vector<Expression>& recent={},const std::string& stage="all");
     Expression apply(const Expression&,const NativeAction&,const Limits&,const Expression& initial=Expression());
     NativeGraph graph(const Expression&,const Limits&,size_t max_nodes=64,const std::string& policy="bfs");
@@ -102,7 +102,7 @@ public:
     void search_profile(const std::string&,size_t max_children=64,size_t max_pending=16384);
     void proposal_schedule(const std::string& mode="legacy") {
         std::lock_guard lock(mutex_);
-        if(mode!="legacy" && mode!="staged")throw std::invalid_argument("unknown proposal schedule");
+        if(mode!="legacy" && mode!="staged" && mode!="typed")throw std::invalid_argument("unknown proposal schedule");
         proposal_schedule_=mode;
     }
     void decision_trace(size_t events=0,size_t bytes=0,bool capture_states=false) {

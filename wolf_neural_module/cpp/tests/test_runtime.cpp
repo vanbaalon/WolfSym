@@ -5,6 +5,51 @@
 #include <limits>
 #include <set>
 using namespace wolfsymb::neural;
+TEST_CASE("cheap typed proposals preserve exact catalogues including cancelled denominators", "[neural][typed-proposals]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"cheapX"),y=wolfsymb::symbol(c,"cheapY");
+    auto one=c->one();
+    auto rational=wolfsymb::add(wolfsymb::div(wolfsymb::pow_si(x,2),wolfsymb::add(y,one)),wolfsymb::div(x,y));
+    auto cancelled=wolfsymb::div(wolfsymb::sub(wolfsymb::pow_si(x,2),one),wolfsymb::sub(x,one));
+    auto high=wolfsymb::mul(wolfsymb::pow_si(x,3),wolfsymb::pow_si(wolfsymb::add(x,one),3));
+    Limits b;b.seconds=30;b.max_subsets=2;b.max_candidates=4;b.max_power=4;
+    for(const auto& e:{rational,cancelled,high})for(const std::string catalogue:{"v1","v2","v3"})for(size_t bytes:{size_t(1),size_t(256u<<20)}) {
+        b.catalogue=catalogue;Session s(bytes);s.search_profile("audit-lazy");
+        std::pair<std::vector<NativeAction>,bool> cheap;
+        {AlgebraProfile algebra;cheap=s.enumerate(e,b,false,{},"cheap");REQUIRE(algebra.seconds==0);}
+        REQUIRE(s.cache_info().at("proposal_entries")==0);
+        auto deferred=s.enumerate(e,b,false,{},"deferred"),all=s.enumerate(e,b);
+        auto keys=[&](const std::vector<NativeAction>& actions){std::set<std::string> ids;
+            for(const auto& a:actions){REQUIRE(a.source==e);REQUIRE(ids.insert(controller_action_id(a,e,b)).second);}return ids;};
+        auto got=keys(cheap.first);for(const auto& id:keys(deferred.first))REQUIRE(got.insert(id).second);
+        REQUIRE(got==keys(all.first));REQUIRE((cheap.second && deferred.second)==all.second);
+        REQUIRE(keys(s.enumerate(e,b,false,{},"deferred").first)==keys(deferred.first));
+        auto has=[&](const auto& actions,const std::string& op){return std::any_of(actions.begin(),actions.end(),[&](const auto& a){return a.target==e && a.variable==x && a.operation==op;});};
+        if(catalogue!="v1") {
+            if(e==cancelled){REQUIRE_FALSE(has(cheap.first,"collect"));REQUIRE(has(deferred.first,"collect"));}
+            else {REQUIRE(has(cheap.first,"collect"));REQUIRE_FALSE(has(deferred.first,"collect"));}
+        }
+        if(catalogue=="v3" && e==rational)REQUIRE(has(cheap.first,"horner"));
+        if(catalogue=="v3" && e==high){REQUIRE_FALSE(has(cheap.first,"horner"));REQUIRE_FALSE(cheap.second);}
+    }
+}
+TEST_CASE("typed proposals allow collect and Horner as the first depth-one move", "[neural][typed-proposals]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"firstTypedX"),y=wolfsymb::symbol(c,"firstTypedY");
+    auto e=wolfsymb::add(wolfsymb::div(wolfsymb::pow_si(x,2),wolfsymb::add(y,c->one())),wolfsymb::div(x,y));
+    Limits b;b.seconds=30;b.catalogue="v3";b.max_actions=1;b.max_depth=1;
+    for(const std::string op:{"collect","horner"}) {
+        Session s;s.search_profile("audit-lazy");s.proposal_schedule("typed");s.decision_trace(4096,1u<<20);
+        s.pending_oracle({NativeAction{e,e,op,{},x,"",""}});
+        auto out=s.search(e,b);REQUIRE(out.stats.actions_attempted==1);REQUIRE(out.stats.oracle_hits==1);
+        auto first=std::find_if(out.decision_events.begin(),out.decision_events.end(),[](const auto& e){return e.kind=="attempt";});
+        REQUIRE(first!=out.decision_events.end());REQUIRE(first->operation==op);REQUIRE(first->depth==0);
+        REQUIRE_FALSE(out.stats.enumeration_complete);REQUIRE(KernelBridge::equal(e,out.value));
+        REQUIRE(std::none_of(out.decision_events.begin(),first,[](const auto& e){return e.kind=="proposal_resume";}));
+    }
+    Session s;s.search_profile("audit-lazy",512,2);s.proposal_schedule("typed");
+    b.max_actions=16;auto bounded=s.search(e,b);REQUIRE(bounded.stats.pending_peak<=2);REQUIRE(bounded.stats.pruning);
+    b.max_actions=0;auto zero=s.search(e,b);REQUIRE(zero.stats.actions_attempted==0);REQUIRE(zero.value==e);
+    s.search_profile("legacy");REQUIRE_THROWS_AS(s.search(e,b),std::invalid_argument);
+}
 TEST_CASE("staged proposals partition the catalogue without eligibility algebra in the prefix", "[neural][proposals]") {
     auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"stageX"),y=wolfsymb::symbol(c,"stageY");
     auto one=c->one();
