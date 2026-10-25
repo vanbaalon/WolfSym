@@ -182,9 +182,13 @@ def _linear_factors(p, x, sample=None, quads=None):
 class _Carlson:
     """Carlson's U-variables for the factors (a_i, b_i), i < 4, on [y, x] (DLMF 19.29.1-19.29.9)."""
 
-    def __init__(self, F, lo, hi):
+    def __init__(self, F, lo, hi, signed=False):
+        # signed: the homogeneous forms with V = (x - y) U and explicit odd powers of x - y, valid for x on
+        # either side of y (Carlson's U-forms hold for x > y): 2 (x - y) R_F(V^2...), (x - y)^3 R_D, R_J, (x - y) R_C
         self.F = F
         self._u2 = {}
+        self.signed = signed and hi is not api.oo and lo is not -api.oo
+        self.L = hi - lo if self.signed else api._as_expr(1)
         self.lo, self.hi = lo, hi
         inf_hi, inf_lo = hi is api.oo, lo is -api.oo
         self.inf = inf_hi or inf_lo
@@ -207,19 +211,19 @@ class _Carlson:
             return X[i] * X[j] * nb(k) * nb(l) + nb(i) * nb(j) * X[k] * X[l]
         return (X[i] * X[j] * Y[k] * Y[l] + Y[i] * Y[j] * X[k] * X[l]) / (self.hi - self.lo)
 
-    def U2(self, i, j):
-        key = (min(i, j), max(i, j)) if {i, j} in ({0, 1}, {2, 3}) or True else None
+    def U2(self, i, j):        # U^2, or V^2 = ((x - y) U)^2 when signed
+        key = (min(i, j), max(i, j))
         if key not in self._u2:
-            self._u2[key] = _simp(self.U(i, j) ** 2)
+            self._u2[key] = _simp(self.U(i, j) ** 2 * self.L ** 2)
         return self._u2[key]
 
     def rf(self):              # int dt / sqrt(s) = 2 R_F(U12^2, U13^2, U23^2)
-        return 2 * api.carlsonRF(self.U2(0, 1), self.U2(0, 2), self.U2(1, 2))
+        return 2 * self.L * api.carlsonRF(self.U2(0, 1), self.U2(0, 2), self.U2(1, 2))
 
     def second(self, al, de):  # 19.29.7: int (a_al + b_al t) / ((a_de + b_de t) sqrt(s)) dt
         be, ga = [m for m in range(4) if m not in (al, de)]
         X, Y = self.X, self.Y
-        return (api.rational(2, 3) * self.d(al, be) * self.d(al, ga) *
+        return (api.rational(2, 3) * self.d(al, be) * self.d(al, ga) * self.L ** 3 *
                 api.carlsonRD(self.U2(al, be), self.U2(al, ga), self.U2(al, de)) +
                 2 * X[al] * Y[al] / (X[de] * Y[de] * self.U(al, de)))
 
@@ -229,11 +233,12 @@ class _Carlson:
         X5, Y5 = api.sqrt(F5[0] + F5[1] * self.hi), api.sqrt(F5[0] + F5[1] * self.lo)
         d = lambda i, j: self.d(i, j, F5)
         da5 = d(al, 4)
-        U52 = api.expand(self.U2(al, be) - d(al, ga) * d(al, de) * d(be, 4) / da5)
-        S = (X[be] * X[ga] * X[de] * Y5 ** 2 / X[al] + Y[be] * Y[ga] * Y[de] * X5 ** 2 / Y[al]) / (self.hi - self.lo)
+        L = self.L
+        U52 = api.expand(self.U2(al, be) - d(al, ga) * d(al, de) * d(be, 4) / da5 * L ** 2)
+        S = (X[be] * X[ga] * X[de] * Y5 ** 2 / X[al] + Y[be] * Y[ga] * Y[de] * X5 ** 2 / Y[al]) / (self.hi - self.lo) * L
         Q2 = X5 ** 2 * Y5 ** 2 * U52 / (X[al] ** 2 * Y[al] ** 2)
-        return (api.rational(2, 3) * d(al, be) * d(al, ga) * d(al, de) / da5 *
-                api.carlsonRJ(self.U2(0, 1), self.U2(0, 2), self.U2(1, 2), U52) + 2 * api.carlsonRC(api.expand(S ** 2), Q2))
+        return (api.rational(2, 3) * d(al, be) * d(al, ga) * d(al, de) / da5 * L ** 3 *
+                api.carlsonRJ(self.U2(0, 1), self.U2(0, 2), self.U2(1, 2), U52) + 2 * L * api.carlsonRC(api.expand(S ** 2), Q2))
 
 
 def _sample_point(lo, hi):
@@ -246,7 +251,7 @@ def _sample_point(lo, hi):
     return (lo + hi) / 2
 
 
-def definite(f, x, lo, hi, sample=None, form="auto", conditions=None):
+def definite(f, x, lo, hi, sample=None, form="auto", conditions=None, signed=False):
     """int_lo^hi f dx when f = R(x) / sqrt(cubic or quartic) (real or complex conjugate roots), or None when
     the integrand is not of this kind. sample: parameter values in the region of validity (they orient the
     factors; the closed form holds where the factors keep their signs). form="auto": the shorter of the
@@ -257,7 +262,15 @@ def definite(f, x, lo, hi, sample=None, form="auto", conditions=None):
     sample = sample or {}
     f = api._as_expr(f)
     lo, hi = (v if v is api.oo or v is -api.oo else api._as_expr(v) for v in (lo, hi))
-    r, conds = _solve(f, x, lo, hi, sample)
+    _SIGNED.append(signed)
+    try:
+        r, conds = _solve(f, x, lo, hi, sample)
+    finally:
+        _SIGNED.pop()
+    if signed:          # valid on both sides of the base point: the Carlson form only
+        if r is None or api.leaf_count(r) > _MAX_LEAVES or not _evaluable(r, sample):
+            return None
+        return r
     if r is None:
         try:            # fourth roots of a quadratic (G&R 3.18): y = Q^(1/4)
             c4 = []
@@ -293,6 +306,7 @@ def definite(f, x, lo, hi, sample=None, form="auto", conditions=None):
 
 
 _MAX_LEAVES = 4000
+_SIGNED = []            # definite(..., signed=True) in progress: Carlson's homogeneous two-sided forms
 
 
 def _definite(f, x, lo, hi, sample, conds=None):
@@ -329,6 +343,9 @@ def _definite(f, x, lo, hi, sample, conds=None):
                 sigma = -sigma if flip else sigma
                 if abs(_value(a, sample).imag) < 1e-30 and abs(_value(b, sample).imag) < 1e-30:
                     nonnegative(a, b, strict=m < 0 and m % 2 == 0)
+                    for end in (lo, hi):
+                        if end is not api.oo and end is not -api.oo:
+                            _register(a + b * end)
                 if m % 2:
                     factors.append((a, b))
             L = api.cancel(g / (lead * sigma))           # g = lead * sigma * L, L = prod (oriented linear factors)
@@ -352,7 +369,8 @@ def _definite(f, x, lo, hi, sample, conds=None):
     F4 = factors + [(api._as_expr(1), api._as_expr(0))] if h == 3 else factors
     if (lo is -api.oo or hi is api.oo) and (set(B) != {"one"} or G != 0):
         return _infinite(f, x, lo, hi, sample, conds, factors)
-    C = _Carlson(F4, lo, hi)
+    signed = bool(_SIGNED and _SIGNED[-1])
+    C = _Carlson(F4, lo, hi, signed)
     total = api._as_expr(0)
     ends = [e for e in (lo, hi) if e is not api.oo and e is not -api.oo]
 
@@ -369,16 +387,14 @@ def _definite(f, x, lo, hi, sample, conds=None):
         I = C.second(al, 3) if h == 3 else C.third(al, one)
         return (I - a * C.rf()) / b
 
-    def boundary(G):
+    def boundary(G):       # [G sqrt(s)]: prod sqrt(a_i + b_i t) = sqrt(s(t)) (conjugate pairs, positive factors)
         if G == 0:
             return api._as_expr(0)
-        Xs, Ys = api._as_expr(1), api._as_expr(1)
-        for a, b in factors:
-            Xs, Ys = Xs * api.sqrt(a + b * hi), Ys * api.sqrt(a + b * lo)
-        return api.substitute(G, {x: hi}) * Xs - api.substitute(G, {x: lo}) * Ys
+        return (api.substitute(G, {x: hi}) * api.sqrt(api.substitute(s, {x: hi})) -
+                api.substitute(G, {x: lo}) * api.sqrt(api.substitute(s, {x: lo})))
 
     def one_term():
-        if quads and lo is not -api.oo:
+        if quads and lo is not -api.oo and not signed:
             real = [(a, b) for a, b in factors if abs(_value(b, sample).imag) < 1e-30 and abs(_value(a, sample).imag) < 1e-30]
             return _rf_quadratic(real, quads, lo, hi)
         return C.rf()
@@ -398,6 +414,9 @@ def _definite(f, x, lo, hi, sample, conds=None):
     def third(c):
         cv = _value(c, sample)
         if abs(cv.imag) < 1e-30:                       # a real pole off the interval
+            for end in (lo, hi):
+                if end is not api.oo and end is not -api.oo:
+                    _register(end - c)
             lv = _value(mid - c, sample).real
             nonnegative(-c if lv > 0 else c, api._as_expr(1) if lv > 0 else api._as_expr(-1), strict=True)
         return _third_kind(C, F4, sample, c, x, s, lo, hi, mid)
@@ -574,10 +593,12 @@ def _reduce(R, s, x, h):
     for k in range(0, degD + max(0, dn - h + 2)):
         P = P + fresh() * x ** k
     G = P / Dg
-    basis = {"one": fresh(), "x": fresh()}
+    basis = {"one": fresh()}                           # polynomials of degree <= h - 2
+    if h >= 3:
+        basis["x"] = fresh()
     if h == 4:
         basis["x2"] = fresh()
-    Bx = basis["one"] + basis["x"] * x + (basis["x2"] * x ** 2 if h == 4 else 0)
+    Bx = basis["one"] + (basis["x"] * x if h >= 3 else 0) + (basis["x2"] * x ** 2 if h == 4 else 0)
     extra = {}
     for g, m, divides in poles:
         if not divides:
@@ -696,8 +717,9 @@ def to_legendre(expr, sample=None, rc=True):
         elif name == "carlsonRJ":
             p = _legendre_parts(new[:3], sample)
             pv = _value(new[3], sample)
-            # p > 0: 1 - n sin^2 phi = P/C > 0; for p < 0 (Cauchy principal value) Pi would cross its pole
-            if p and abs(pv.imag) < 1e-25 and pv.real > 0:
+            # p > 0: 1 - n sin^2 phi = P/C > 0; for p < 0 (Cauchy principal value) Pi would cross its pole.
+            # P must keep its sign on the region (an antiderivative's region: its factors are sign-fixed)
+            if p and abs(pv.imag) < 1e-25 and pv.real > 0 and _sign_fixed_all(new[3], sample):
                 A, B, C, ca, s2, m = p
                 phi = api.asin(api.sqrt(s2))
                 nn = _simp((C - new[3]) / ca)
@@ -705,7 +727,8 @@ def to_legendre(expr, sample=None, rc=True):
         elif name == "carlsonRC" and rc:
             A, B = new
             va, vb = _value(A, sample), _value(B, sample)
-            if abs(va.imag) < 1e-25 and abs(vb.imag) < 1e-25 and va.real >= 0:
+            if (abs(va.imag) < 1e-25 and abs(vb.imag) < 1e-25 and va.real >= 0 and _sign_fixed_all(A, sample)
+                    and _sign_fixed_all(B, sample)):
                 if vb.real > va.real:
                     return api.acos(api.sqrt(_simp(A / B))) / api.sqrt(_simp(B - A))
                 if 0 < vb.real < va.real:
@@ -719,6 +742,81 @@ def to_legendre(expr, sample=None, rc=True):
 # ---------------------------------------------------------------- compact real forms
 
 _ELLIPTIC = ("ellipticF", "ellipticE", "ellipticPi", "ellipticK", "carlsonRF", "carlsonRD", "carlsonRJ", "carlsonRC")
+
+
+# ---------------------------------------------------------------- the region of an antiderivative
+#
+# An indefinite integral holds on the interval of the variable around the sample where the radicand's factors
+# keep their signs. Simplifications that use a sign at the sample (sqrt(g^2) -> +-g, splitting sqrt(g h)) are
+# made only for factors whose sign is fixed there: free of the region's variables, or (up to a constant factor)
+# one of the registered region factors (the oriented radicand factors, real poles, quadratics without real
+# roots).
+
+_REGION = []
+
+
+class region:
+    """Within the block, factors depending on vars count as sign-fixed only when registered."""
+
+    def __init__(self, vars, factors=()):
+        self.vars, self.factors = frozenset(vars), [api.expand(f) for f in factors]
+
+    def __enter__(self):
+        _REGION.append(self)
+        return self
+
+    def __exit__(self, *exc):
+        _REGION.remove(self)
+
+
+def _register(factor):
+    for r in _REGION:
+        if api.free_symbols(factor) & r.vars:
+            r.factors.append(api.expand(factor))
+
+
+def _sign_fixed(g, sample=None):
+    for r in _REGION:
+        if not (api.free_symbols(g) & r.vars):
+            continue
+        ok = False
+        for f in r.factors:
+            try:
+                q = api.cancel(g / f)
+            except Exception:  # noqa: BLE001
+                continue
+            if not (api.free_symbols(q) & r.vars):
+                ok = True
+                break
+        if not ok and len(r.vars) == 1:             # a quadratic in the variable without real roots
+            (v,) = r.vars
+            try:
+                co = api.coefficients(api.expand(g), v)
+                if set(co) <= {0, 1, 2} and 2 in co and sample is not None:
+                    zero = api._as_expr(0)
+                    disc = co.get(1, zero) ** 2 - 4 * co.get(0, zero) * co[2]
+                    ok = _value(disc, sample).real < 0
+            except Exception:  # noqa: BLE001
+                ok = False
+        if not ok:
+            return False
+    return True
+
+
+def _sign_fixed_all(e, sample):
+    """Every factor of e has a fixed sign on the region (always true outside a region block)."""
+    if not _REGION:
+        return True
+    try:
+        t = api.factor(api.together(e))
+    except Exception:  # noqa: BLE001
+        return False
+    for g in (t.args if t.kind == "mul" else [t]):
+        if g.kind == "pow":
+            g = g.args[0]
+        if api.free_symbols(g) and not _sign_fixed(g, sample):
+            return False
+    return True
 
 
 def _split_radicals(e, sample):
@@ -737,7 +835,12 @@ def _split_radicals(e, sample):
             return n
         t = api.factor(api.together(base))
         out, sign = api._as_expr(1), 1
-        for g in (t.args if t.kind == "mul" else [t]):
+        gs = t.args if t.kind == "mul" else [t]
+        for g in gs:                                   # every factor's sign must be fixed on the region
+            gg = g.args[0] if g.kind == "pow" else g
+            if api.free_symbols(gg) and not _sign_fixed(gg, sample):
+                return n
+        for g in gs:
             k = 1
             if g.kind == "pow" and g.args[1].is_number() and api.denominator(g.args[1]) == 1:
                 g, k = g.args[0], int(g.args[1].to_python())
@@ -959,7 +1062,8 @@ def _third_kind(C, F4, sample, c, x, s, lo, hi, mid):
     checked against the numerical integral at the sample point."""
     from .integration import integrate_numeric
     cv = _value(c, sample)
-    complex_case = abs(cv.imag) > 1e-30            # a complex pole: the branches of R_J, R_C are checked
+    # a complex pole or complex factors: the branches of R_J, R_C are checked numerically
+    complex_case = abs(cv.imag) > 1e-30 or any(abs(_value(a, sample).imag) > 1e-30 for a, _ in F4)
     orient = [1, -1] if complex_case else [1 if _value(mid - c, sample).real > 0 else -1]
     target = None
     for o in orient:
@@ -1003,6 +1107,9 @@ def _even_definite(f, x, lo, hi, sample, conds):
     def nonneg(e):
         return e is api.oo or (e is not -api.oo and _value(e, sample).real >= 0)
     if nonneg(lo) and nonneg(hi):
+        for end in (lo, hi):                           # the limits are >= 0 here by construction
+            if end is not api.oo:
+                _register(end)
         t = api.symbol("wsCarlsonS")
         g = api.substitute(f, {x: api.sqrt(t)}) / (2 * api.sqrt(t))
         sq = lambda e: e if e is api.oo else e ** 2
@@ -1105,6 +1212,9 @@ def _psqrt(e, sample, quarter=False):
         k = 1
         if g.kind == "pow" and g.args[1].is_number() and api.denominator(g.args[1]) == 1:
             g, k = g.args[0], int(g.args[1].to_python())
+        if api.free_symbols(g) and not _sign_fixed(g, sample):
+            rest = rest * g ** k                       # its sign may change on the region: stays inside
+            continue
         if api.free_symbols(g) and _value(g, sample).real < 0 and abs(_value(g, sample).imag) < 1e-30 and k % 2 == 0:
             g = -g
         whole, part = (abs(k) // q) * (1 if k > 0 else -1), k - (abs(k) // q) * q * (1 if k > 0 else -1)
@@ -1115,7 +1225,8 @@ def _psqrt(e, sample, quarter=False):
 
 def _solve(f, x, lo, hi, sample):
     """(value or None, conditions): the direct reduction, and for an even integrand also t = x^2 (a quartic in
-    x^2 with complex roots becomes a cubic in t), the smaller result."""
+    x^2 with complex roots becomes a cubic in t; from 0 it gives the canonical x R_F(1 - x^2, 1 - k^2 x^2, 1)),
+    the smaller result."""
     conds, r = [], None
     try:
         r = _definite(f, x, lo, hi, sample, conds)
@@ -1123,7 +1234,7 @@ def _solve(f, x, lo, hi, sample):
             r = None
     except _NotElliptic:
         r = None
-    if (r is None or "I" in str(r)) and _even(f, x):
+    if _even(f, x):
         try:
             c2 = []
             r2 = _even_definite(f, x, lo, hi, sample, c2)
@@ -1132,3 +1243,4 @@ def _solve(f, x, lo, hi, sample):
         except _NotElliptic:
             pass
     return r, conds
+

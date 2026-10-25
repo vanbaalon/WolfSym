@@ -1138,6 +1138,10 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, as
         if e is not None:
             return e
     F = _antiderivative(f, x)
+    if F is None and a is None:
+        F = _algebraic_antiderivative(f, x, assume)
+        if F is not None:
+            return F
     if F is None:
         raise UnsupportedDomainError(f"integrate: no antiderivative found for {f}")
     if not is_zero(diff(F, x) - f, positive=True):
@@ -1251,6 +1255,57 @@ def _assumption_sample(assume, syms):
         if ok(vals):
             return vals
     raise UnsupportedDomainError(f"integrate: no sample point satisfies the assumptions {assume}")
+
+
+def _algebraic_antiderivative(f, x, assume):
+    """Algebraic and trigonometric-algebraic integrands (wolfsymb.algint, elliptic integrals included): an
+    antiderivative valid on the interval of x around a sample point (from assume, else 7/10 for trigonometric
+    integrands or a point where f is real and finite), checked there against the numerical integral."""
+    from .algint import integrate_algebraic, integrate_trig, _TRIG
+    from .api import evaluate
+    from .elliptic import _calls
+    from .integration import integrate_numeric
+    syms = set(free_symbols(f)) - {x}
+    trig = any(n.name in _TRIG for n in _calls(f))
+    if assume is not None:
+        sample = _assumption_sample(assume, syms | {x})
+    else:
+        picks = [rational(1, 2), rational(1, 3), rational(2, 7), rational(3, 7), rational(2, 9), rational(4, 9)]
+        sample = {sy: picks[i % len(picks)] for i, sy in enumerate(sorted(syms, key=str))}   # moduli below 1
+        for xv in ([rational(7, 10), rational(1, 5), rational(6, 5)] if trig else
+                   [rational(1, 3), rational(2, 3), rational(3, 2), rational(5, 2), rational(-1, 3), rational(7, 2)]):
+            try:
+                v = complex(evaluate(substitute(f, {**sample, x: xv}), backend="arb", digits=15))
+            except Exception:  # noqa: BLE001
+                continue
+            if abs(v.imag) < 1e-12:
+                sample[x] = xv
+                break
+        else:
+            return None
+    interval = None
+    if assume is not None:                           # bounds of x in the assumptions: the interval wanted
+        lows = [l for l, r, _ in _relations(assume) if r == x and not free_symbols(l)]
+        highs = [r for l, r, _ in _relations(assume) if l == x and not free_symbols(r)]
+        if lows and highs:
+            interval = (lows[0], highs[0])
+    try:
+        F = integrate_trig(f, x, sample, interval) if trig else integrate_algebraic(f, x, sample)
+    except Exception:  # noqa: BLE001
+        return None
+    if F is None:
+        return None
+    par = {k: v for k, v in sample.items() if k != x}
+    x0, x1 = sample[x] - rational(1, 50), sample[x] + rational(1, 50)
+    try:
+        d = complex(evaluate(substitute(F, {**par, x: x1}) - substitute(F, {**par, x: x0}), backend="arb", digits=20))
+        q = complex(integrate_numeric(substitute(f, par) if par else f, x, x0, x1, 20))
+    except Exception:  # noqa: BLE001
+        return None
+    if abs(d - q) > 1e-12 * max(1.0, abs(q)):
+        raise UnsupportedDomainError(f"integrate: the antiderivative {F} disagrees with the numerical integral "
+                                     "(internal error; please report)")
+    return F
 
 
 def _elliptic_definite(f, x, a, b, assume):
