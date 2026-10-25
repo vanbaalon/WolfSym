@@ -1,0 +1,82 @@
+{
+  "schema": "checked-prefix-supervision/1/config",
+  "status": "frozen_before_prefix_admission_and_sibling_outcomes",
+  "native_version": "0.3.10",
+  "inputs": {
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "source_report": {
+      "path": "local/round19-bridge-transfer-v1/targeted-fit-batch2-v3/report.json",
+      "sha256": "89f55da12e5f3c1b87ab0d992619e47fbcc05ea77e03040cb21d4debee37e7d3"
+    },
+    "source_receipt": {
+      "path": "reports/round19_targeted_routes.json",
+      "sha256": "5153530e2d463fae021258d44aba2a2af4177789888b700b653aa167b7f7d24a"
+    },
+    "confirmation": {
+      "path": "local/round19-bridge-transfer-v1/fresh-confirmation-v3/cohort.json",
+      "sha256": "ac162850a317d79604d4a505bc8ed3c9f9f8fdbc9ff43c876760ab0b98dc9268"
+    },
+    "checkpoint": {
+      "path": "local/round7-data-controls-v1/failure/models/fit/seed-0/best/checkpoint.json",
+      "sha256": "025b1b67ba55f04e34b89b66fc7b0831cd0a8a7eaad7d7126a5d67edf22b9f12"
+    }
+  },
+  "budget": {
+    "seconds": 30,
+    "catalogue": "v3",
+    "max_depth": 8,
+    "max_actions": 512,
+    "max_states": 128,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "anchor_budget": {
+    "seconds": 2,
+    "catalogue": "v3",
+    "max_depth": 8,
+    "max_actions": 512,
+    "max_states": 128,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "prefix_panels_max": 64,
+  "anchor_panels_max": 12,
+  "views": [
+    "deterministic",
+    "engineering"
+  ],
+  "selection": "within each view: growth first, intermediate decisions, first-action diversity, then hashed ID; ancestry round robin; anchor cap two per ancestry and one per original parent",
+  "context": "full locally executable catalogue after replayed prefix; never a historical pending queue or a resumed search",
+  "gate": {
+    "prefix_paths_checked": true,
+    "context_action_correspondence": true,
+    "strict_deterministic_teacher_loader_accepts_deterministic_view": true,
+    "strict_teacher_loader_rejects_legacy_nominations": true,
+    "unknown_and_padding_masked": true
+  },
+  "resources": {
+    "workers": 1,
+    "flint_threads": 1,
+    "job_seconds_max": 900,
+    "checkpoint_seconds_max": 30,
+    "mlx_working_set_gib_max": 24
+  },
+  "new_root_collection": false,
+  "optimizer_steps": 0,
+  "original_curriculum_gate_passed": false,
+  "production_promoted": false,
+  "inner_partition_unchanged": true,
+  "inner_transfer_expression_access": false,
+  "frozen_test_expression_access": false,
+  "limits": [
+    "prefixes inherit existing root ancestry and never add seed-family counts",
+    "suffixes are cropped to min(study horizon, recorded path depth remaining)",
+    "teacher ancestry gate does not itself establish independent transfer",
+    "engineering teachers and candidate nominations retain legacy R7 provenance"
+  ]
+}

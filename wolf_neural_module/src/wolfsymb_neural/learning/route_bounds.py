@@ -73,7 +73,10 @@ def admit(row, candidate, partition, budget, cache):
                 or old.domain_digest!=domain_digest(current,observed_guards,budget)):
             raise VerificationError('observed route action/domain binding differs')
         action=replace(old,domain_digest=domain_digest(current,guards,budget))
-        raw,_=session.enumerate(current,native_limits(budget),recent=recent)
+        if not trace and row.get('path_context') is not None:
+            from .path_context import enumerate_panel
+            raw,_=enumerate_panel(row,budget,expr=current,conditions=guards)
+        else:raw,_=session.enumerate(current,native_limits(budget),recent=recent)
         live=[from_raw_action(a,budget,guards) for a in raw]
         if action not in live:
             return {'status':'excluded','reason':'action_outside_live_recent_catalogue','candidate':candidate['id']}
@@ -110,6 +113,7 @@ def admit(row, candidate, partition, budget, cache):
         'trace':trace,'costs':costs,'checks':checks,'endpoint_check':asdict(endpoint),
         'identity_mappings':mappings,'budget':asdict(budget),'penalty':.01,
         'source_evidence':candidate['evidence'],'scope':'checked feasible route; not optimal or wall-time guaranteed'}
+    if row.get('path_context') is not None:proof['path_context_id']=row['path_context']['id']
     proof['id']=digest_json(proof)
     return {'status':'checked','candidate':candidate['id'],'proof':proof}
 
@@ -120,7 +124,11 @@ def pack_panel(row, proofs, partition, budget, *, panel_size=12):
     if P.role(row,partition)!='fit' or not 1<=panel_size<=64:raise ValueError('route panel provenance/size')
     source=kernel.decode(row['expression_cbor']);guards=row['conditions']
     session=kernel.ws._core.neural.Session();session.search_profile('audit-lazy',512)
-    raw,complete=session.enumerate(source,native_limits(budget));live={}
+    if row.get('path_context') is not None:
+        from .path_context import enumerate_panel
+        raw,complete=enumerate_panel(row,budget,expr=source,conditions=guards)
+    else:raw,complete=session.enumerate(source,native_limits(budget))
+    live={}
     for a in raw:
         typed=from_raw_action(a,budget,guards);live[typed.id]=typed
     groups=defaultdict(list)
@@ -158,6 +166,7 @@ def pack_panel(row, proofs, partition, budget, *, panel_size=12):
         'route_bound_budget':asdict(budget),
         'observations':[],'point_targets':'none; one-sided bounds only','cost_targets':'masked; no fresh native timing',
         'unknown_alternatives_masked':True,'source_case':row['id']}
+    if row.get('path_context') is not None:metadata['path_context']=row['path_context']
     return arrays,metadata
 
 
@@ -195,6 +204,16 @@ def validate_case(case, directory, arrays):
                 or not 1<=len(proof['trace'])<=min(proof['budget']['max_depth'],proof['budget']['max_actions'])
                 or proof['budget']!=case['route_bound_budget'] or ident in proofs):
             raise ValueError('route proof admission differs')
+        if proof.get('path_context_id')!=case.get('path_context',{}).get('id'):
+            raise ValueError('route proof path context differs')
+        if case.get('path_context') is not None:
+            context=dict(case['path_context']);context_id=context.pop('id',None)
+            if digest_json(context)!=context_id or context['source']!=proof['trace'][0]['action']['source']:
+                raise ValueError('route proof path context identity differs')
+        if 'teacher_lineage' in case.get('provenance',{}):
+            from .teacher_lineage import validate_case as validate_lineage
+            lineage=validate_lineage(case)
+            if proof['source_evidence'].get('teacher_lineage')!=lineage:raise ValueError('route proof teacher lineage differs')
         for index,(step,check) in enumerate(zip(proof['trace'],proof['checks'])):
             if (step['action']!=check['action'] or step['after']!=check['after']
                     or index>0 and step['action']['source']!=proof['trace'][index-1]['after']

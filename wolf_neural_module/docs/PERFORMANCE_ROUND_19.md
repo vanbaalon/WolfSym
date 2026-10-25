@@ -724,3 +724,38 @@ and prefix decisions where the continuations diverge:
    original failed gate and the 12/4 partition. Use the current architecture and
    matched seeds/budgets; investigate the data-selection mechanism before model
    enlargement. This result performs no fitting or promotion.
+
+## Prefix supervision protocol staged after the teacher audit
+
+[`round20_prefix_supervision.json`](../configs/round20_prefix_supervision.json)
+freezes a bounded reuse study before prefix admissions or new sibling outcomes.
+It creates no new root collection and performs no optimizer updates. Raw checked
+B2 and R7 paths from the 27 fit roots supply two independently built registries:
+deterministic B2 only, and mixed engineering teachers. Each registry has at most
+64 local panels, balanced by existing ancestry; prefix counts never increase
+the mathematical seed-family count.
+
+Every source is replayed to its decision state. Suffixes are cropped to at most
+eight actions and to the recorded construction path's remaining depth/actions.
+An endpoint beyond that horizon cannot label an earlier action. Each panel
+records its recent changed nodes, source/domain identity, proposal limits and
+complete local catalogue. Live re-enumeration checks exact typed correspondence.
+This is a hypothetical local continuation allowance, not the pending queue or
+remaining global work of the historical search. The old frontier-context schema
+and default enumeration behavior remain unchanged.
+
+All contributing teacher nominations retain their provenance before strongest
+routes are selected. A legacy-model nomination cannot become deterministic
+merely because a B2 witness wins the final comparison. The opt-in
+`controller_data.load(..., require_clean_teacher=True)` fails closed on absent,
+unknown or legacy learned-teacher provenance; the default loader continues to
+accept historical engineering views. Proof loading also binds the context and
+teacher provenance to the admitted witness. Clean teacher ancestry alone is not
+an independent transfer result.
+
+At most twelve intermediate contrast panels per view receive equal unguided
+B2 continuations, with at most two panels per ancestry and one per original
+root. Arrays retain twelve slots and at most three executed siblings. Unknown,
+timing-censored and padding slots preserve their separate masks. Original
+partitions, the 24 evaluation-only confirmation inputs, prior failed gates and
+selected weights remain fixed.

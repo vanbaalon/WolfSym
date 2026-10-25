@@ -233,6 +233,9 @@ def enumerate_panel(row, budget, *, expr=None, conditions=None):
     Historical rows without a context retain the original enumeration behavior.
     No teacher move is appended when it is absent from the captured panel.
     """
+    if row.get('path_context') is not None:
+        from .path_context import enumerate_panel as path_panel
+        return path_panel(row,budget,expr=expr,conditions=conditions)
     source = kernel.decode(row['expression_cbor']) if expr is None else expr
     session = kernel.ws._core.neural.Session()
     context = row.get('candidate_context')

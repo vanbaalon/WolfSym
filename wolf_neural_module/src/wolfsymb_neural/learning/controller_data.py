@@ -160,8 +160,8 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
     features,dimension=contract(budget.catalogue)
     if row['split'] not in ('train','validation') or row.get('evaluation_only'):raise ValueError('training/validation provenance required')
     if not 1<=panel_size<=32 or not 1<=maximum<=200:raise ValueError('teacher shape bound')
-    if row.get('candidate_context') is not None:
-        context=row['candidate_context']
+    if row.get('candidate_context') is not None or row.get('path_context') is not None:
+        context=row.get('candidate_context') or row['path_context']
         budget=replace(budget,max_depth=min(budget.max_depth,context['remaining_depth']),
                        max_actions=min(budget.max_actions,context['remaining_actions']))
     expr=kernel.decode(row['expression_cbor']);items={c['digest']:c for c in (*row.get('conditions',()),*kernel.conditions(expr,budget))};conditions=tuple(items[k] for k in sorted(items))
@@ -316,6 +316,7 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
     if row.get('candidate_context') is not None:
         metadata['candidate_context']=row['candidate_context']
     if row.get('proposal_profile') is not None:metadata['proposal_profile']=row['proposal_profile']
+    if row.get('path_context') is not None:metadata['path_context']=row['path_context']
     if 'required_panel_actions' in row or 'panel_action_limit' in row:
         metadata['contrast_panel']={'required_actions':row.get('required_panel_actions',()),
             'action_limit':row.get('panel_action_limit',panel_size),'continuations':'identical unguided bounded B2',
@@ -388,12 +389,15 @@ def prepare(rows,output,*,budget=DEFAULT,panel_size=8,maximum=64,seconds=3500,wo
     manifest['id']=digest_json(manifest);atomic(output/'dataset.json',(json.dumps(manifest,indent=2)+'\n').encode());return manifest
 
 
-def load(directory,*,allow_legacy=False):
+def load(directory,*,allow_legacy=False,require_clean_teacher=False):
     directory=Path(directory);manifest=_manifest(directory/'dataset.json');body=dict(manifest);ident=body.pop('id')
     if digest_json(body)!=ident or manifest['schema']!=VERSION or manifest['identity']['features'] not in ({FEATURES,'arithmetic-relations/2','arithmetic-relations/3'} if allow_legacy else {FEATURES,contract('v3')[0]}):raise ValueError('dataset identity differs')
     splits={'train':[],'validation':[]};owners={}
     for row in manifest['cases']:
         if row['split'] not in splits or owners.setdefault(row['component'],row['split'])!=row['split']:raise ValueError('dataset ancestry split')
+        if require_clean_teacher or 'teacher_lineage' in row.get('provenance',{}):
+            from .teacher_lineage import validate_case as validate_lineage
+            validate_lineage(row,require_clean=require_clean_teacher)
         if 'tensors' not in row:continue
         if len(row['id'])!=64 or any(c not in '0123456789abcdef' for c in row['id']):raise ValueError('case path identity')
         path=Path(row.get('artifact_directory',directory))/'cases'/f'{row["id"]}.safetensors'
