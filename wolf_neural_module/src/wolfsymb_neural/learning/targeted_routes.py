@@ -28,6 +28,15 @@ FAILURES = {'legacy/bayes_net_posterior': 'hmm_forward',
             'legacy/partition_function_moments': 'partition_function_moments'}
 
 
+def teacher_solvers(checkpoint):
+    """Validate request-worker contracts during preflight, without starting one."""
+    return {arm: DeadlineSolver(checkpoint if arm == 'policy' else None,
+        profile='audit-lazy', max_children=512, reserve_every=4 if arm == 'policy' else 0,
+        trace_events=30000 if arm == 'b2' else 0,
+        trace_bytes=(16 << 20) if arm == 'b2' else 0, reuse_admission=True)
+        for arm in ('b2', 'policy')}
+
+
 def select(cases, partition, costs, index, confirmation, *, exclude=()):
     """Two per fit ancestry, plus one for each named failure recipe; input only."""
     P.validate(partition)
@@ -76,6 +85,7 @@ def run(module, directory, config_path, *, seconds=900, prepare=False):
     chosen = select(base['cases'], partition, costs, staging_index(module/config['inputs']['staging']['path']),
                     confirmation, exclude=config['exclude_roots'])
     if chosen != config['roots']: raise ValueError('post-outcome targeted root selection changed')
+    configured_solvers = teacher_solvers(module/config['checkpoint'])
     identity = {'schema': VERSION, 'config': config, 'kernel': kernel.provenance(),
         'sources': {p.name: sha(p) for p in (Path(__file__), Path(D.__file__), Path(R.__file__), Path(B.__file__))}}
     _pin(directory/'identity.json', identity); _pin(directory/'selection.json', chosen)
@@ -86,11 +96,7 @@ def run(module, directory, config_path, *, seconds=900, prepare=False):
     by_id = {r['id']: r for r in base['cases']}; records = []; cases = []; anchors = []; bridges = []
     long_budget = Budget(**config['teacher_budget']); audit_budget = replace(long_budget, seconds=30)
     with GraphArchive(base['garden_directory']) as archive, ExitStack() as stack:
-        solvers = {arm: stack.enter_context(DeadlineSolver(
-            module/config['checkpoint'] if arm == 'policy' else None,
-            profile='audit-lazy', max_children=512, reserve_every=4 if arm == 'policy' else 0,
-            trace_events=30000 if arm == 'b2' else 0, trace_bytes=16 << 20, reuse_admission=True))
-            for arm in ('b2', 'policy')}
+        solvers = {arm: stack.enter_context(solver) for arm,solver in configured_solvers.items()}
         for source in chosen:
             if seconds-(time.monotonic()-started) < 85:
                 save(directory/'progress.json', {'status': 'checkpointed', 'roots': len(records)}); return

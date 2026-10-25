@@ -11,6 +11,13 @@ from wolfsymb_neural.serialization import digest_json
 from wolfsymb_neural.search.native import available, native_limits, from_raw_action
 
 
+def test_teacher_preflight_validates_coupled_trace_limits_without_launching_workers():
+    solvers=T.teacher_solvers('local/checkpoint')
+    assert all(s.process is None for s in solvers.values())
+    assert solvers['b2'].trace_events and solvers['b2'].trace_bytes
+    assert solvers['policy'].trace_events==solvers['policy'].trace_bytes==0
+
+
 def test_fit_sibling_selection_preserves_reservations_and_targets_named_recipes():
     rows = []; index = {}; costs = {}
     groups = [*T.FAILURES, *(f'group-{i}' for i in range(13))]
