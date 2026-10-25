@@ -1,0 +1,175 @@
+{
+  "schema": "neural-improvement-staging/1",
+  "round": 19,
+  "status": "planned_not_run",
+  "executable": false,
+  "source_commit": "67d75d7",
+  "module_relative_paths": true,
+  "plan": "docs/PERFORMANCE_ROUND_19.md",
+  "source_sha256": {
+    "reports/round18_plateau_bridges.json": "f3349752253269a634602701f56d3af590f7e648492d9ddc75b5d7557bab53df",
+    "configs/performance_round18.json": "c3079f4d821dc222ff607c805f9d120b6d2eea298462e25f7ee8aed2f06b1cb1",
+    "local/round7-data-controls-v1/views/failure/dataset.json": "2edffb7f0f33c150fa061cd922f558ec651b94b3f183a8b87dd5c25b764a8b98",
+    "local/round12-decision-pilot-v1/prepared/prepared.json": "44c0bb9d9dbe0b7d2b6d109d611911bf9cc091ba759a7abeb10aea2555ea90c8",
+    "local/round18-plateau-bridges-v1/legacy-witness-inventory.json": "d93755e129c5f4e81ef24f1fe416cf8bb0f4c285d4be2d33143b7ae39f2c4270"
+  },
+  "reference": {
+    "native_version": "0.3.9",
+    "dataset_id": "74ae5692176d12d65daf87ee920af13011cc75f3c256053afc5e16bc50431955",
+    "checkpoint": "local/round7-data-controls-v1/failure/models/fit/seed-0/best",
+    "catalogue": "v3",
+    "proposal_schedule": "legacy",
+    "profile": "audit-lazy",
+    "optional_attempt_limits": false,
+    "optional_retries": false,
+    "optional_handoff": false,
+    "proposal_memoization": false
+  },
+  "resources": {
+    "cpu_workers_max": 8,
+    "flint_threads_per_worker": 1,
+    "mlx_working_set_gib_max": 24,
+    "job_seconds_max": 3600,
+    "checkpoint_seconds_max": 300,
+    "build_root": ".build",
+    "artifact_root": "local/round19-bridge-transfer-v1"
+  },
+  "stages": [
+    {
+      "id": "P0",
+      "name": "frontier_candidate_correspondence",
+      "depends_on": [],
+      "status": "planned",
+      "inputs": "nine existing checked bridges; diagnostic TRAIN observations only",
+      "gate": "All nine receive live-context coverage or a reproducible exclusion reason. Covered actions match native candidate IDs, arguments, guards, stages and ordering. No future action injection; default fixed-work parity passes. Before P1 labels, audit ancestry closure and freeze the P3 inner partition; insufficient component coverage blocks transfer fitting."
+    },
+    {
+      "id": "P1",
+      "name": "longer_checked_bridge_curriculum",
+      "depends_on": [
+        "P0"
+      ],
+      "status": "planned",
+      "root_cap": 64,
+      "teacher_seconds": 10,
+      "max_actions": 2048,
+      "max_states": 256,
+      "max_depth": 16,
+      "max_candidates": 8,
+      "max_subsets": 8,
+      "max_terms": 20000,
+      "max_routes_per_plateau": 3,
+      "plateau": {
+        "min_attempts": 32,
+        "min_seconds": 0.05,
+        "min_gain": 0.02
+      },
+      "route_selection": "first breakthrough, best later endpoint, and shortest observed route to that endpoint; deduplicate; bounded observations, never global optima",
+      "curriculum_preflight": {
+        "accepted_routes_target": 24,
+        "ancestry_components_target": 8,
+        "multi_step_routes_target": 8,
+        "temporary_growth_routes_target": 4,
+        "maximum_collection_batches": 2
+      },
+      "gate": "Exact edge replay, independent endpoints and deterministic 5% modular edge checks; ancestry and live-candidate coverage audited. Shortages trigger diagnosis, not relaxed checks or another fit."
+    },
+    {
+      "id": "P2",
+      "name": "deterministic_v3_bridge_recipe_control",
+      "depends_on": [
+        "P1"
+      ],
+      "status": "planned",
+      "recipe_steps": [
+        2,
+        4
+      ],
+      "candidates_per_step": 2,
+      "beam_width": 2,
+      "gate": "Typed live-catalogue recipes replay under shared depth, action, memory and wall limits; discovery excluded from online scores. No literal symbols, source IDs or copied expressions in recipes."
+    },
+    {
+      "id": "P3",
+      "name": "matched_witness_loss_transfer",
+      "depends_on": [
+        "P1",
+        "P2"
+      ],
+      "status": "blocked_on_preflights",
+      "split": {
+        "scope": "global TRAIN only; outer validation and test closed",
+        "unit": "ancestry closure across all contributing sources",
+        "assignment": "SHA256(round19-inner-v1:canonical-component-id), lowest quarter transfer, remainder fit; freeze manifest after closure, before new labels or fits",
+        "cross_partition_closure": "exclude from this pilot and report; never move outer validation/test into TRAIN",
+        "minimum_fit_components": 6,
+        "minimum_transfer_components": 4
+      },
+      "initialization": "identical scratch initialization within each paired seed; selected round-seven warm starts are diagnostic only",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "witness_floor_weights": [
+        0.0,
+        1.0
+      ],
+      "architecture": "current conditional width-0 arithmetic controller; no architecture search",
+      "learning_rate": 0.0003,
+      "weight_decay": 0.01,
+      "updates": 256,
+      "batch_size": 64,
+      "sampling": "same saved component-balanced fit-only panel sequence for each paired seed; identical resolved labels and witness panels",
+      "mutable_heads": [
+        "benefit"
+      ],
+      "other_heads": "identical fixed initialization within each pair; round-seven reference runs separately",
+      "evaluation_seconds": [
+        0.1,
+        1.0
+      ],
+      "randomized_blocks": 3,
+      "evaluation_order_seed": 19,
+      "primary_metric": "paired root-normalized final checked LeafCount gain against matched no-floor control on whole inner-transfer components at 1 second",
+      "gate": "Positive component-clustered 95% paired confidence interval at 1 second and nonnegative mean gain at 0.1 second; zero accepted equality failures; full path replay. Otherwise report inconclusive/failure and do not open outer validation.",
+      "oracle_preflight": "Positive mean timed live-candidate oracle headroom over B2 on fit components before fitting; otherwise diagnose coverage or budget feasibility."
+    },
+    {
+      "id": "P4",
+      "name": "parallel_portfolio_follow_up",
+      "depends_on": [
+        "P3"
+      ],
+      "status": "deferred",
+      "arms": [
+        "single B2",
+        "two B2 workers with different deterministic ordering",
+        "B2 plus deterministic recipes",
+        "B2 plus learned search"
+      ],
+      "workers_per_portfolio": 2,
+      "gate": "Retain best checked branch result; account wall time, CPU, contention, loading and checking. No promise against uninterrupted uncontended B2."
+    }
+  ],
+  "evaluation": {
+    "primary": "best checked equivalent LeafCount within original end-to-end allowance",
+    "secondary": [
+      "incumbent area",
+      "time to matched quality",
+      "loss tails",
+      "candidate coverage",
+      "censoring",
+      "CPU and wall time",
+      "inference and proposal overhead"
+    ],
+    "fitting_state_promotion": false,
+    "conditional_probe_is_end_to_end": false,
+    "outer_validation_access": false,
+    "frozen_test_access": false
+  },
+  "model_updates_started": false,
+  "production_promoted": false,
+  "default_changes": false,
+  "next_action": "Implement P0 capture/reconstruction and bounded candidate-correspondence tests before launching P1."
+}

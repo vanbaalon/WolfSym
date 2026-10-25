@@ -471,3 +471,19 @@ correspondence, then matched TRAIN-component transfer. Denominator memoization
 preserves fixed-work behaviour but fails its checked-quality gate; no default
 change. Typed deterministic bridge recipes and parallel portfolios remain
 competitors, with explicit compute accounting.
+
+### Staged transfer experiment — 25 October 2026
+
+[Round nineteen](PERFORMANCE_ROUND_19.md) turns the plateau pilot's failures into
+ordered gates: recover actual-frontier candidate correspondence, collect later
+multi-step/growth continuations, test deterministic v3 bridge recipes, then run
+matched witness-loss transfer experiments. Freeze ancestry-complete inner
+partitions within TRAIN before new labels. Use paired scratch initializations
+for unseen-component claims; round-seven warm starts remain diagnostic because
+that model already saw TRAIN components. Require online oracle headroom on fit
+components before fitting, and full root-to-result timing for solver claims.
+
+The plan and artifact-pinned manifest are staged only. No new jobs, model
+selection, public defaults, outer validation or frozen-test access are authorized
+by a successful fitting-state result. Parallel portfolios remain a later
+two-worker comparison with deterministic compute controls.

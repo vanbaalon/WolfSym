@@ -4,6 +4,16 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+**Next round staged, not run:** [Round nineteen](../docs/PERFORMANCE_ROUND_19.md)
+and its [planning manifest](../configs/performance_round19.json) put actual-frontier
+candidate correspondence first, then longer checked routes, deterministic v3
+bridge recipes, and a matched three-seed witness-loss transfer test. Freeze whole
+TRAIN ancestry components before new labels; scratch-trained paired arms avoid
+claiming unseen-component transfer from a model already trained on those
+components. Parallel portfolios follow only after useful bridge choices emerge.
+The next implementation is P0; this staging changes no weights or defaults and
+launches no collection or training jobs.
+
 [Round eighteen](round18_plateau_bridges.json) implements a checked **B2 plateau
 bridge miner**, opt-in denominator memoization and an optional **one-sided
 witness loss**. Thirty-two owned TRAIN roots yield nine checked bridges / six
