@@ -1,0 +1,518 @@
+# WolfSymb
+
+> WolfSymb is an exact, deterministic symbolic kernel for theoretical physics (C++ core with FLINT, Python package `wolfsymb`) with a scripting language (`.ws`, statements like `integrate(x*sin(x), x)`). Results are exact (rationals, algebraic numbers, special functions); numerics are opt-in and report error bounds.
+
+Get more detail on demand:
+- `wolfsymb help NAME --json` : the full record of one function (usage, options, examples, errors). `wolfsymb help '*pattern*'` lists names.
+- `wolfsymb describe-api` : the whole machine-readable index (schema wolfsymb-api/1) with JSON Schema per function.
+- `wolfsymb mcp` : MCP server (stdio) with tools search, spec, run, check, explain.
+- `wolfsymb explain E_CODE` : what an error code means; errors carry did_you_mean and hint fields.
+- Inspect values without printing them whole: describe, stats, poly_info, domain_info.
+
+## Commutative quotients and noncommutative algebras
+
+- quotient_ring(generators, relations) — the commutative quotient ring K[generators]/(relations) over K = ℚ(i)(parameters)
+- QuotientRing(generators, relations, order="lex", base=None,… — a commutative quotient ring over ℚ(i)(parameters)
+- R.reduce(e) — the canonical normal form of e in the quotient ring R (also `R(e)`)
+- R.is_zero(e) — True when e is zero in the quotient ring R
+- R.equal(a, b) — True when a and b are equal in the quotient ring R
+- R.inverse(e) — the inverse of e in the quotient ring R, in normal form
+- R.minimal_polynomial(e) — the minimal polynomial of e over K = ℚ(i)(parameters), in the variable t
+- R.basis — the reduced Gröbner basis of the ideal over K = ℚ(i)(parameters)
+- R.dimension — the dimension of R as a vector space over K = ℚ(i)(parameters), or None when it is infinite
+- R.standard_monomials() — the monomials not divisible by any leading monomial of the basis
+- R.branch(gen, var, point=oo, leading=L, order=6) — the root of gen's defining polynomial whose expansion starts with L, as a series in the parameter var at point
+- R.series(e, var, point=oo, order=6, branches={gen — the series of the ring element e in var with each listed generator replaced by its chosen branch
+- algebra(generators, relations) — a noncommutative algebra given by generators and relations
+- A.gen(name) — the generator called name
+- A.parse(text) — the element written in text, in normal form (also `A(text)`)
+- NCElement — an element of a noncommutative algebra
+- e.terms() — the terms of e as a list of (word as a list of generators, coefficient), largest word first
+- e.to_expr() — e as an expression
+- weyl_algebra() — the oscillator (Weyl) algebra with [a, ad] = 1
+- lie_algebra(generators, brackets) — the universal enveloping algebra of a Lie algebra, with PBW normal ordering
+- clifford_algebra(metric, name="g") — the Clifford algebra {g_i, g_j} = 2·metric[i][j] on generators g0, g1, …
+- grassmann_algebra(names) — the exterior (Grassmann) algebra on anticommuting generators
+- q_commuting_algebra(names, q="q") — generators with x_i x_j = q x_j x_i for i < j (the quantum plane for two generators)
+- q_oscillator(q="q", names=("ad", "a")) — the q-deformed oscillator a·ad − q·ad·a = 1
+- shift_algebra(var="u") — shift operators S·f(u) = f(u + I)·S with the inverse Si (S·Si = Si·S = 1)
+- differential_algebra(var="x", name="D") — differential operators with D·f(x) = f(x)·D + f′(x)
+- virasoro_algebra(c="c", name="L") — the Virasoro algebra [L(m), L(n)] = (m − n) L(m + n) + c/12 (m³ − m) δ_{m+n,0}
+- commutator(a, b) — the commutator a·b − b·a of two algebra elements, in normal form
+- anticommutator(a, b) — the anticommutator a·b + b·a of two algebra elements, in normal form
+- A.check_confluence(max_degree=6, label_range=3) — reduces every critical overlap two ways and reports whether normal forms are unique
+- A.prove_confluence() — a proof of confluence for all labels of the indexed families
+- A.rules — the word rules as (left-hand word as a list of generators, right-hand side)
+
+## Calculus, series, limits and numerics
+
+- diff(f, x) — the exact derivative ∂f/∂x
+- gradient(f, [x1, ..., xn]) — the list [∂f/∂x₁, …, ∂f/∂xₙ], by reverse-mode differentiation
+- jacobian([f1, ..., fm], [x1, ..., xn]) — the m × n matrix ∂fᵢ/∂xⱼ (rows for functions, columns for variables)
+- hessian(f, [x1, ..., xn]) — the symmetric matrix of second derivatives ∂²f/∂xᵢ∂xⱼ
+- derivatives_at(f, x, a, n) — [f(a), f'(a), …, f⁽ⁿ⁾(a)] from one Taylor expansion at a
+- series(f, x, a, n) — the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`)
+- Series — a truncated series
+- s.coefficient(k) — the coefficient of t^k (k an integer or a Fraction), like Mathematica's `SeriesCoefficient`
+- s.terms() — the nonzero terms as a list of (exponent, coefficient), exponents as Fractions
+- s.truncate() — the series without its O-term, as an expression (prefactor included)
+- s.diff() — the derivative d/dx of the series, term by term (the remainder order drops by one)
+- s.inverse(y) — the series of the inverse function x(y) at y = b₀, for s = b₀ + b₁(x − a) + … with b₁ ≠ 0
+- s.map_coefficients(f) — a series with the same exponents and remainder and the coefficients replaced by f(c)
+- s.to_text(projection="surface") — the series as text
+- SeriesSum — a sum of series with different non-analytic prefactors, returned by `series` when the terms of a sum cannot s…
+- inverse_series(s) — the series of the inverse function, in the same variable (Mathematica's `InverseSeries[s]`)
+- asymptotic(f, x) — the leading term of f as x → +∞ (an expression)
+- series_weighted(f, {x — the multivariate expansion of f keeping the terms of total weight ≤ n
+- GradedSeries — a multivariate expansion truncated by weight, returned by `series_weighted`
+- limit(f, x, a) — the two-sided limit of f as x → a
+- DirectedInfinity(z) — an infinite limit in the complex direction z (a unit number)
+- exp(z) — the exponential function eᶻ
+- log(z) — the natural logarithm (principal branch, cut along (−∞, 0])
+- sqrt(z) — the principal square root z^(1/2) (a power, not a function head)
+- sin(z) — the sine function
+- cos(z) — the cosine function
+- tan(z) — the tangent function
+- sinh(z) — the hyperbolic sine
+- cosh(z) — the hyperbolic cosine
+- tanh(z) — the hyperbolic tangent
+- asin(z) — the inverse sine (principal branch)
+- acos(z) — the inverse cosine (principal branch)
+- atan(z) — the inverse tangent (principal branch)
+- asinh(z) — the inverse hyperbolic sine
+- acosh(z) — the inverse hyperbolic cosine
+- atanh(z) — the inverse hyperbolic tangent
+- gamma(z) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`)
+- polygamma(m, z) — the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹
+- erf(z) — the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire)
+- besselJ(nu, z), besselY(nu, z) — Bessel functions of the first and second kind
+- airyAi(z), airyBi(z) — the Airy functions (entire)
+- ellipticK(m) — the complete elliptic integral of the first kind, parameter m
+- expIntegralEi(z) — the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt
+- re(z) — the real part of z
+- im(z) — the imaginary part of z
+- conjugate(z) — the complex conjugate of z
+- modulus(z) — the modulus |z|
+- arg(z) — the principal argument of z, in (−π, π]
+- atan2(y, x) — the angle of the point (x, y) in (−π, π], for real x, y
+- lt(a, b) — a < b for real values
+- eq(a, b) — the predicate a = b
+- and_(c1, c2, ...) — conjunction
+- not_(c) — negation of a predicate
+- piecewise([(v1, c1), ..., (vk, ck)], default=0) — the first value whose condition holds, else the default
+- truth(c, substitutions=None, digits=30) — True, False or Unknown
+- floor(x) — the greatest integer ≤ x
+- sign(x) — −1, 0 or 1 for real x (not the phase of a complex number)
+- minimum(a1, ..., an), wolfsymb.min(...) — the least of real values
+- discontinuities(e, x) — predicates that hold where e may jump or have a kink in the real variable x
+- evaluate(e, {x — substitutes exact values (backend "exact", the default) and returns an expression
+- Ball — a numerical value in ball arithmetic returned by `evaluate(..., backend="arb")`
+- evaluate_batch(outputs, inputs, points, digits=30, time_lim… — ball values of the outputs at each point (a row of values for the input symbols), with a status per point and…
+- evaluate_box(outputs, inputs, boxes, prec=64, time_limit=No… — outward enclosures of the outputs over whole boxes of inputs
+- function_catalogue() — for every typed function head
+- domain_info(e, real=False) — where e is defined and where its principal branches jump
+
+## Expressions, syntax and contexts
+
+- symbol(name) — the scalar symbol called `name` in the default context
+- symbols("x y z") — a tuple of symbols, in the order given (spaces or commas separate names)
+- function(name, arity) — the user function head `name` taking `arity` arguments (default context)
+- FunctionHead — the class of function heads returned by `function`
+- add(t1, t2, ...) — the sum of the terms in one step
+- mul(f1, f2, ...) — the product of the factors in one step
+- Expr — the class of WolfSymb expressions
+- canonical(e) — the L0 normal form of `e`
+- number(n) — the exact integer `n`
+- rational(p, q) — the normalised exact fraction p/q of two integers
+- I — the imaginary unit i, an exact number with I**2 = −1
+- pi — the constant π
+- E — Euler's number e, represented as the call `exp(1)`
+- EulerGamma — the Euler–Mascheroni constant γ_E = 0.5772…
+- oo — positive infinity, as a limit value and as an expansion point
+- zoo — complex infinity
+- Indeterminate — the limit does not exist (one-sided limits differ, or an oscillation persists)
+- Context — the class of contexts
+- context(**conventions) — the immutable context with these conventions (characteristic 0)
+- default_context() — the context used when no context is given
+- import_(e, context) — the same expression in another context (symbols, functions and constants are re-created there)
+- parse(text) — the expression written in `text` (FacetIR Surface by default)
+- to_text(e) — `e` in the FacetIR Surface projection
+- to_mathematica(e) — `e` in Mathematica InputForm
+- from_mathematica(text) — the expression written in Mathematica syntax (InputForm or FullForm)
+- latex(e) — LaTeX source for `e` (output only)
+- set_syntax("facet") — print expressions in FacetIR Surface (the default) and parse Surface by default
+- get_syntax() — the current display syntax, "facet" or "mathematica"
+- with syntax(name) — switches the display and parse syntax inside the block and restores it afterwards
+- serialize(e) — deterministic bytes (CBOR, schema version 1) encoding `e` and its context
+- deserialize(data) — the expression encoded by `serialize`, in its original context
+- digest(e) — a stable SHA-256 hex digest of the L0 form of `e`
+- e.kind — the node kind of `e`
+- e.args — the list of direct subexpressions of `e`, in canonical order
+- e.head — the `FunctionHead` of a call
+- e.to_python() — the value of a real rational number as a Python `int` or `Fraction`
+- free_symbols(e) — the set of symbols occurring in `e`
+- terms(e) — the first 50 top-level terms of a sum, in canonical order
+- term_count(e) — the number of top-level terms of a sum (1 for anything else), in O(1)
+- leaf_count(e) — Mathematica's LeafCount of `e`
+- describe(e) — a compact summary of `e` as a dict, instead of the full expression
+- stats(e) — structural statistics of `e` from one traversal, without rendering it
+- subexpr(e, path) — the subexpression of `e` at `path`, a sequence of indices into `Expr.args`
+- substitute(e, {s1 — replaces the symbols s1, s2, … by v1, v2, … simultaneously
+- replace(e, old, new) — replaces every occurrence of the subtree `old` in `e` by `new`
+- replace_at(e, path, value) — replaces only the subexpression at `path` by `value`
+- rebuild(like, args) — a node of the same kind (and head) as `like` built from a new argument list
+- equivalent(a, b) — `True` if a = b is proved, `False` if refuted with a witness, `Unknown` otherwise
+- Unknown — the third truth value
+- budget(terms=None, seconds=None, nodes=None) — an immutable `Budget` (None means unlimited)
+- Budget(terms=None, seconds=None, nodes=None) — an immutable resource budget for one operation
+- with time_limit(seconds) — kernel calls in the block raise `TimeBudgetExceeded` once `seconds` have passed
+- interrupt_all() — makes every running kernel operation, in any thread, stop at its next check
+- abort(controller=None) — Requests a targeted cooperative stop of the running calculation
+- set_threads(n) — the number of worker threads used by the parallel kernels (1 ≤ n ≤ 1024)
+- get_threads() — the current number of worker threads
+- capabilities() — a dict describing what the installed version implements (feature detection)
+- wolfsymb.errors.WolfSymbError — the base class of every WolfSymb error
+- help(name) — Prints help on a function, a glob of names, or (for other objects) Python's help
+- info(name) — The help entry of a function as an object (Markdown in notebooks, JSON for programs)
+- names(pattern="*") — Function names matching a glob pattern
+- search(query, limit=10) — Full-text search over the reference
+- options(name) — The options of a function with their types, defaults and meanings
+- guide() — The guides (task-oriented overviews) and their functions
+- explain(code) — The meaning of an error code
+- to_sympy(e) — the expression as a SymPy expression
+- from_sympy(s) — a SymPy expression (or a string SymPy can sympify) as a WolfSymb expression
+- to_form(e) — a FORM program that defines `Local F = e;` and prints it
+- from_form(text) — the expression in FORM output `F = expression;` (or a bare expression)
+
+## Integration, differential equations and variational calculus
+
+- integrate(f, x) — Antiderivative or definite integral of f in x, every result checked
+- dsolve(eq, y(x)) — the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs))
+- power_recurrence(eq, y(x)) — {j
+- euler_lagrange(L, u(x)) — the Euler-Lagrange expression E_u = Σ (−D)^α ∂L/∂u_α (the field equation is E_u = 0)
+- substitute_function(e, y(x), g) — e with the function y replaced by g (an expression in x, or a Python callable), derivatives included
+- power_expand(e) — (x y)^p → x^p y^p, (x^a)^p → x^(a p), log(x y) → log x + log y
+
+## η-functions, zeta values and polylogarithms
+
+- eta(u, s1, ..., sk) — the η-function η_{s1,…,sk}(u)
+- EtaAlgebra(u) — the algebra of rational functions of u times η-functions of u + c, with canonical forms, products, shifts, de…
+- E.canonical(f) — the canonical form of an expression built from rational functions of u and η-functions
+- E.shift(f, d) — F(u + d) in canonical form, for a Gaussian rational d
+- E.product(f, g) — the canonical form of f·g (quasi-shuffle within each shift class)
+- E.diff(f) — the derivative dF/du in canonical form
+- E.Sigma(f) — Σ[F], the inverse of the difference operator
+- E.large_u(f, order=n) — the asymptotic series of f at u → ∞ through u^(−n)
+- E.small_u(f, order=n) — the Laurent series at u = 0 through u^n, with zeta values reduced to the Data Mine basis
+- E.terms(f) — the canonical form as a list of (coefficient, [(shift, word), …])
+- E.summary(f) — a size report
+- E.check_numeric(lhs, rhs=0, points=3, digits=30) — the largest relative difference of lhs and rhs at random complex points (ball arithmetic)
+- stuffle(a, b) — the quasi-shuffle (stuffle) product of two words, as {word
+- zeta(s) — the Riemann zeta function ζ(s)
+- mzv(s1, ..., sk) — the multiple zeta value or Euler sum with indices s (negative = alternating slot)
+- zeta_reduce(e) — rewrites every multiple zeta value in e (expression or series) in the Data Mine basis
+- zeta_basis(w) — the irreducible MZVs of weight ≤ w used by zeta_reduce, as index tuples
+- hpl(x, m1, ..., mk) — the harmonic polylogarithm H(m₁,…,m_k
+- mpl(y, a1, ..., an) — Goncharov's multiple polylogarithm G(a₁,…,a_n
+- polylog.mzv(s1, ..., sk, digits=30) — the multiple zeta value (or Euler sum, negative indices) as a certified ball
+- polylog.euler_sum(s1, ..., sk, signs=(σ1, ..., σk), digits=… — the alternating sum ζ(s
+- polylog.mzv_batch(words, digits=30) — many MZVs / Euler sums at once
+- polylog.mzv_method(words, digits=30) — the evaluator `method="auto"` chooses for a batch, with both predicted costs
+- polylog.hpl(word, x, digits=30) — H(word
+- polylog.hpl_batch(words, x, digits=30) — many HPLs at one argument (shared suffixes evaluated once)
+- polylog.G(a, y, digits=30) — Goncharov's G(a₁,…,a_n
+- polylog.G_batch(words, y, digits=30) — many G functions at one argument
+- polylog.mzv_dual(s) — the dual word
+- polylog.mzv_letters(s) — the G-word of an MZV / Euler sum
+- polylog.stuffle(a, b) — the quasi-shuffle product of two signed words
+- polylog.shuffle(a, b) — the shuffle product of two letter words (G(a) G(b) = Σ n G(w))
+- polylog.clear_cache() — forgets the cached MZV values
+- find_integer_relation(values, digits=100, max_coeff=10**12) — a candidate integer relation Σ aᵢxᵢ = 0 among numerical constants (LLL)
+- check_relation(values, coefficients, digits=100) — "rejected" if the ball of Σ aᵢxᵢ excludes zero (a proof the relation is false), else "consistent"
+- prove_relation(values, coefficients) — tries to prove Σ aᵢxᵢ = 0 exactly (zeta_reduce, then exact expansion)
+- identify(x, basis, digits=100) — x as a rational combination of the basis
+
+## Metrics in components
+
+- Metric(g, coords) — a metric with components g (list of rows) in the coordinates coords
+- diag(a, b, ...) — a diagonal matrix (list of rows)
+
+## Integration and elliptic integrals
+
+- integration.integrate_numeric(f, x, a, b, digits=30) — Numerical definite integral
+- ellipticF(phi, m) — The incomplete elliptic integrals F(φ|m) and E(φ|m), parameter m = k²
+- ellipticPi(n, m) — The elliptic integral of the third kind Π(n
+- carlsonRF(x, y, z) — Carlson's symmetric elliptic integrals R_F, R_D, R_J, R_C, R_G
+- jacobiSN(u, m) — Jacobi's elliptic functions sn, cn, dn and the amplitude am, parameter m
+- weierstrassP(u, g2, g3) — Weierstrass's elliptic functions ℘, ℘', ζ, σ for invariants g2, g3
+- elliptic.definite(f, x, lo, hi, sample=None, form="auto") — Definite elliptic integrals by Carlson's reduction (the engine behind integrate's elliptic route)
+- elliptic.to_carlson(e) — Legendre's elliptic integrals rewritten in Carlson's symmetric forms
+- elliptic.GR.F(phi, k), GR.E(phi, k), GR.Pi(phi, n, k), GR.K… — Gradshteyn-Ryzhik's modulus conventions
+- algint.integrate_algebraic(f, x, sample) — Indefinite integrals of algebraic functions R(x, √P)
+- algint.integrate_trig(f, x, sample, interval=None) — Trigonometric-algebraic integrands by t = sin, cos, tan or tan(x/2), back in G&R's F(x, k), E(x, k)
+
+## Polynomials, rational functions, linear systems and code generation
+
+- expand(e) — distributes products and positive integer powers of sums (over Q(i))
+- together(e) — the canonical rational form
+- cancel(e) — the same canonical rational form as `together(e)`
+- numerator(e) — the numerator of the canonical rational form, with integer coefficients
+- denominator(e) — the denominator of the canonical rational form
+- fraction(e) — the pair (numerator, denominator) of the canonical rational form, both with integer coefficients
+- factor(e) — factorisation over Q (over Q(i) when a coefficient is non-real)
+- factor_terms(e) — pulls the rational content and the common monomial out of a sum
+- gcd_poly(f, g) — the monic greatest common divisor of two polynomials over Q, or over Q(i) when a coefficient is non-real
+- resultant(f, g, x) — the resultant of two polynomials with respect to x
+- discriminant(f, x) — the discriminant of a polynomial with respect to x
+- apart(e, v) — the partial-fraction decomposition of e in the variable v over Q
+- collect(e, v) — groups the expanded expression by powers of v, like Mathematica's `Collect[e, v]`
+- coeff(e, m) — the coefficient of the monomial m (coefficient 1) in the expanded form of e
+- coefficients(e, v) — {n
+- degree(e, v) — the degree of e in the symbol v (−1 for 0)
+- poly_info(e) — degree per variable, total degree, term count, coefficient height and content of a polynomial
+- is_expanded(e) — True when `expand(e)` is e
+- is_together(e) — True when e is in canonical rational form
+- is_factored(e) — True when `factor(e)` is e
+- is_apart(e, v) — True when `apart(e, v)` is e
+- is_collected(e, vars) — True when `collect(e, vars)` is e
+- R, (u, v) = polynomial_ring("u v") — a polynomial ring over Q with named generators, and its generators
+- PolynomialRing(names) — the typed domain Q[names]
+- PolyElement — an element of a `PolynomialRing`
+- p.degree(g) — the degree of p in the generator g (an element or a symbol)
+- p.to_expr() — the underlying expression (expanded), for use with every other WolfSymb function
+- simplify(e) — the simplest equal form found by a deterministic best-first search over exact moves at any subexpression
+- measure(e, name) — a complexity measure of e
+- default_actions(e, max_candidates=64) — the kernel's default candidate moves for e, breadth-first from the root
+- apply_action(e, move) — applies one move (a dict as returned by `default_actions`) with exactly the semantics of `simplify`
+- apply_op(e, op) — applies a named operation
+- merge_terms(e, indices, op="together") — applies `op` to the sum of the chosen terms (indices into `e.args`) of a sum and rebuilds the sum
+- evaluate_mod(e, vars, points, p) — the values of a rational expression at many integer points modulo a prime p < 2⁶²
+- solve_linear(equations, unknowns) — the exact solution of a linear system with coefficients in Q(i)(parameters)
+- groebner_basis(polys, gens) — the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial
+- solve(equations, unknowns) — the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object
+- S.exact() — the solutions as dicts unknown → value (rational, radical or AlgebraicNumber), grouped by the factors of m
+- S.exact() — the generic solutions as dicts unknown → value (free unknowns map to themselves)
+- a.n(digits=30) — a certified ball for the value
+- v.at(values) — the deg f values at {parameter
+- ideal_dimension(polys, gens) — (dimension, independent generators)
+- generate_code(outputs, inputs) — C source of a batch evaluator `void ws_eval(const double* in, double* out, long n)`
+- compile_expressions(outputs, inputs) — compiles expressions with the system C compiler into a `CompiledFunction` for fast batch evaluation in double…
+- codegen.compile(outputs, inputs, complex=False, jacobian=Fa… — the compiler behind `compile_expressions`
+- f(points) — evaluates a compiled function on an array of shape (n, nin) (or one point)
+- run(text) — evaluates text containing operations (series, limits, expand, factor, N, ...) in FacetIR surface syntax
+
+## Scripts: the language
+
+- name := expr — binds a value (immutable
+- assume(r > 0, M > 0) — makes the names positive symbols for the rest of the script
+- assuming(conditions, body) — the value of body, simplified once more with the conditions' names positive when body ends in `simplify(...)`
+- setCase(f(a, b), value) — defines f at the evaluated arguments (a, b) to be value
+- setPart(m, i, v) — m with part i replaced by v, assigned back to m
+- clear(x, f, ...) — the names lose their values and definitions and are plain symbols again
+- deps(f) — the names f imports and the names captured with them, as list(list(imports), captured)
+- x |-> body — an anonymous function of one variable
+- subst(e, x -> v, ...) — e with the rules applied
+- if(c, a, b) — a when the condition c is true, b when false
+- cond(f(x), x > 0) := body — a definition of f that applies only when the guard holds
+- do[k  — evaluates body for k = a, ..., b
+- while(c, body) — evaluates body repeatedly while c is true
+- void(e1, e2, ...) — evaluates the arguments in order and returns nothing
+- table[k  — the list of e for k = a, a+1, ..., b
+- sum[k  — the sum of e for k = a, ..., b
+- product[k  — the product of e for k = a, ..., b
+- lim[x -> a](e) — the limit of e as x approaches a (a may be inf)
+- reap(e) — list(value of e, list(list(sown values))), the values passed to sow(x) while e ran
+- fderiv(u, seq(k1, k2, ...), a1, a2, ...) — the derivative of u of orders k1, k2, 
+- block(s1, s2, ..., result) — evaluates the statements in a new local scope
+- local(a, b := 1, ...) — declares names local to the enclosing block, optionally with initial values
+- dynamicBlock(local(x := v, y), body...) — evaluates the body with the globals x, y temporarily given the values, restoring them afterwards
+- obj with (a := v, ...) — a copy of the object with fields replaced
+- module("file.ws") — runs another script and returns its exports as a namespace
+- import("file.ws", T, E) — binds the names T and E from the module here
+- export(a, b) — in a module file, the names it exports when imported
+- load("file") — restores an object saved with save
+- cached(obj) — the list of members of the object that have been computed
+- fields(obj) — the fields of the object as a list of rules a -> value
+- members(C) — the members (properties and methods) of a class, an object's class or a module
+- save(obj, "file") — writes an object's fields and cached members to a JSON file
+- get(d, k) — the value stored under the key k in a table of coefficients
+- v[i] — element i of a list (indices from 0)
+- print(e, ...) — prints the values, one per line, indented
+- show(e, ...) — prints the values, one per line, indented
+- lieAlgebra({g1, g2, ...}, (i, j) |-> bracket) — the universal enveloping algebra (PBW order) of the Lie algebra with [g_i, g_j] = bracket(i, j)
+- indices(L, a, b, c) — binds the names to index labels of the index space L
+- indexRange(n, i, j, ...) — the named indices run over 0 
+
+## Scripts: lists and structure
+
+- range(n) — the list {1, 2, ..., n}
+- rangeList(n) — the list {1, ..., n}
+- array(f, n) — the list {f(1), ..., f(n)}
+- constantArray(c, n) — the list of n copies of c
+- identity(n) — the n x n identity matrix as a list of rows
+- padLeft(list, n) — list padded with 0 on the left (or cut, keeping the last n elements) to length n
+- padRight(list, n) — list padded with 0 on the right (or cut, keeping the first n elements) to length n
+- join(l1, l2, ...) — the concatenation of the lists (any number, including none empty)
+- append(list, x) — list with x added as a last element
+- prepend(list, x) — list with x added as a first element
+- riffle(list, x) — list with x inserted between consecutive elements
+- arrayFlatten(blocks) — the matrix assembled from a list of rows of matrix blocks
+- tuples(list, n) — all lists of n elements chosen from list with repetition, in lexicographic order
+- select(list, crit) — the elements e of list with crit(e) true, in order
+- cases(list, pattern) — the elements of list that match pattern
+- deleteCases(list, pattern) — the elements of list that do not match pattern
+- delete(list, k) — list without its k-th element (negative k counts from the end)
+- count(list, x) — the number of elements of list equal to x
+- position(expr, p) — the list of the positions {k1, k2, ...} of the parts of expr that match p (a value or a pattern), at every le…
+- memberQ(list, x) — true when x equals one of the elements of list
+- freeQ(expr, p) — true when no part of expr, at any level, matches p (a symbol, a value or a pattern)
+- matchQ(expr, pattern) — true when expr matches pattern
+- headQ(expr, head) — true when the head of expr is the named head (a string)
+- map(f, list) — the list {f(e1), f(e2), ...}
+- mapApply(f, list) — f applied to the elements of each sublist
+- mapAt(f, list, k) — list with f applied to its k-th element (negative k counts from the end)
+- mapThread(f, {l1, l2, ...}) — the list {f(l1[1], l2[1], ...), f(l1[2], l2[2], ...), ...}
+- thread(f(l1, l2, ...)) — f threaded over its list arguments
+- apply(A, f) — the operator A (built with `op`, a sum, product or power of operators) applied to the function f
+- applyList(f, list) — f called with the elements of list as its arguments
+- outer(f, l1, l2) — the matrix {{f(a, b) for b in l2} for a in l1}
+- fold(f, x, list) — f applied successively
+- nest(f, x, n) — f applied n times to x
+- nestList(f, x, n) — the list {x, f(x), f(f(x)), ..., f^n(x)} of n + 1 iterates
+- accumulate(list) — the running sums {e1, e1 + e2, e1 + e2 + e3, ...}
+- differences(list) — the successive differences {e2 - e1, e3 - e2, ...}
+- total(list) — the sum of the elements of list (0 for the empty list)
+- timesList(list) — the product of the elements of list (1 for the empty list)
+- flatten(list) — list with all nested lists spliced into one flat list
+- partition(list, n) — the consecutive non-overlapping sublists of length n (an incomplete tail is dropped)
+- reverse(list) — list in reverse order
+- sort(list) — list in canonical order
+- deleteDuplicates(list) — list with repeated elements removed, keeping the first occurrence of each
+- union(l1, l2, ...) — the sorted list of the distinct elements occurring in any of the lists
+- complement(all, l1, l2, ...) — the sorted distinct elements of `all` that occur in none of the other lists
+- intersection(l1, l2, ...) — the sorted distinct elements common to all the lists
+- sow(x) — records x in the innermost enclosing `reap` and returns x
+- subsets(list) — all sublists (in position order), from the empty one to the whole list
+- permutations(list) — all distinct orderings of list, in lexicographic order of positions
+- integerPartitions(n) — all partitions of n into positive parts, each in decreasing order
+- tuples(list, n) — all lists of n elements chosen from list with repetition, in lexicographic order
+- part(expr, i) — the i-th part of a list or expression (1-based
+- first(list) — the first element of list (or the first term or factor of a sum or product)
+- last(list) — the last element of list (or the last term or factor of a sum or product)
+- rest(list) — list without its first element
+- most(list) — list without its last element
+- take(list, n) — the first n elements of list
+- drop(list, n) — list without its first n elements
+- length(expr) — the number of elements of a list, or of arguments of an expression (0 for an atom)
+- dimensions(list) — the list {n1, n2, ...} of the sizes of a nested list along each level
+- span(i, j) — the parts i through j, for use as an index in `part`
+- lhs(eq) — the left-hand side of an equation or rule
+- rhs(eq) — the right-hand side of an equation or rule
+- op(f) — the operator g -> f(g) from a function f (a pure function or a name), usable in sums, products and powers
+- headQ(expr, head) — true when the head of expr is the named head (a string)
+- listQ(e) — true when e is a list
+
+## Scripts: mathematics, matrices and geometry
+
+- N(e) — e as a certified numerical enclosure with 20 digits (symbolic parts stay exact)
+- binomial(n, k) — the binomial coefficient n choose k (n any expression
+- factorial(n) — n! for a non-negative integer n
+- pochhammer(a, n) — the rising factorial a (a + 1) 
+- gcd(a, b, ...) — the greatest common divisor of integers or rationals
+- lcm(a, b, ...) — the least common multiple of integers or rationals
+- mod(a, b) — a modulo b for integers or rationals, with the sign of b (floor convention)
+- quotient(a, b) — the floor of a/b for integers or rationals
+- evenQ(n) — true if n is an even integer
+- oddQ(n) — true if n is an odd integer
+- integerQ(e) — true when e is an exact integer
+- numberQ(e) — true when e is an exact number or a numerical enclosure
+- signature(perm) — the sign (+1, -1 or 0) of a list of integers read as a permutation
+- chop(x) — x with numerically tiny real and imaginary parts replaced by 0
+- clamp(x, lo, hi) — x limited to the interval [lo, hi]
+- clip(x, {lo, hi}) — x limited to the interval [lo, hi] (Mathematica's argument layout)
+- rationalize(x) — a rational p/q with |x - p/q| < 10^-4/q^2 if one exists, else x unchanged
+- coefficient(e, x, n) — the coefficient of x^n in the expanded e (a polynomial in x)
+- coefficientList(e, x) — the list {c0, c1, ..., cn} of coefficients of x^0 
+- exponent(e, x) — the highest power of x in the expanded polynomial e (0 for e = 0 or free of x)
+- variables(e) — the list of free symbols of e, sorted by name
+- expandNumerator(e) — e with the numerator of each rational part expanded, denominator kept as is
+- normal(s) — the polynomial part of a series object, as an ordinary expression
+- seriesCoefficient(e, {x, a, n}) — the coefficient of (x - a)^n in the Taylor expansion of e about x = a
+- taylorCoefficient(e, x, a, n) — the coefficient of (x - a)^n in the Taylor series of e at x = a
+- solveFor(eq, u) — the solution of the equation eq for u
+- zeroForm(eq) — the expression lhs - rhs of an equation (an expression is returned as is)
+- frobenius(eq, y(x), n) — the Frobenius series solutions of a linear ODE about x = 0, up to order n (default 6)
+- comm(a, b) — the commutator a b - b a of algebra elements or operators
+- anticomm(a, b) — the anticommutator a b + b a of algebra elements or operators
+- partial(e, node) — the partial derivative of e with respect to any subexpression node (a symbol or a derivative)
+- matrix(row1, row2, ...) — a matrix from rows given as separate list arguments
+- diag(a1, a2, ...) — the diagonal matrix with the given entries
+- diagonalMatrix({a1, a2, ...}) — the diagonal matrix whose diagonal is the given list
+- det(m) — the determinant of a square matrix (a list of rows) or of a metric
+- inverse(m) — the inverse of a square matrix of expressions (a list of rows)
+- dot(a, b, ...) — the matrix, matrix-vector or vector (inner) product of lists, applied left to right
+- trace(m) — the sum of the diagonal entries of a square matrix
+- transpose(m) — the transposed matrix
+- matrixExp(m) — the exact matrix exponential of a square matrix whose characteristic polynomial factors into linear and quadr…
+- epsilon(i, j, k, ...) — the Levi-Civita symbol
+- delta(i, j) — the Kronecker delta of two integers
+- metricTensor(L) — the metric tensor head g of an index space L (for abstract-index computations)
+- components(g) — the matrix of components g_ab of a metric (a list of rows)
+- sqrtDet(g) — sqrt(|det g|), the volume element of the metric g, with the perfect squares taken out
+- christoffel(g) — the Christoffel symbols as a nested list G[a][b][c] = Gamma^a_bc
+- riemann(g) — the Riemann tensor as a nested list R[a][b][c][d] = R^a_bcd (first index up)
+- ricci(g) — the Ricci tensor R_bd = R^a_bad as a matrix
+- ricciScalar(g) — the scalar curvature R = g^ab R_ab
+- einstein(g) — the Einstein tensor G_ab = R_ab - R g_ab / 2 as a matrix
+- kretschmann(g) — the Kretschmann scalar R_abcd R^abcd
+- laplacian(g, f) — the Laplace-Beltrami operator of g applied to the scalar function f
+- geodesics(g, {x1(s), x2(s), ...}) — the geodesic equations as a list of expressions, each equal to zero
+- raise(g, T) — T with all its indices raised with g^ab
+- lower(g, T) — T with all its indices lowered with g_ab
+- mixed(g, T) — T^a_b from T_ab
+- changeCoordinates(g, {x -> X(y...), ...}, {y1, y2, ...}) — the metric g in new coordinates y, given the old coordinates as functions of the new
+- stringJoin(a, b, ...) — the concatenation of its arguments written as text
+- stringReplace(s, "a" -> "b") — s with every occurrence of the text a replaced by b
+- stringRiffle(list) — the elements of list joined with a space
+- toString(e) — the text of an expression or list, as printed in a script
+
+## Scripts (.ws): derivations in FacetIR syntax
+
+- run_script(path) — runs a .ws file and returns the interpreter (`passed`, `failed`, `env`)
+- C := class("doc", fields(a, b := default), require(cond, "m… — a class of immutable objects (in scripts)
+
+## Indexed tensors
+
+- index_space(name, dim=None, metric="g") — an index space with a dimension and a symmetric metric (`metric=None`
+- tensor_head(name, slots, symmetry=None) — a tensor head with slots in index spaces and a mono-term symmetry
+- symmetric(n, slots=None) — generators of total symmetry in the given slots (all n by default)
+- antisymmetric(n, slots=None) — generators of total antisymmetry in the given slots (all n by default)
+- riemann_symmetry() — the mono-term symmetries R_abcd = −R_bacd = −R_abdc = R_cdab
+- T + U, c*T, T*U — sums (equal free indices), scalar multiples and products (repeated labels contract)
+- canonicalize_indices(expr) — the canonical form of a tensor expression
+- tensor_components(expr, arrays, dim, metric=None) — numeric components of an expression from component arrays of its heads
+- tensor_reduce(expr) — the normal form modulo the declared multi-term identities
+- cyclic_identity() — the first Bianchi identity R_abcd + R_acdb + R_adbc = 0, for tensor_head(..., identities=[...])
+- check_certificate(expr, value, certificate) — True when expr − value is the certified combination of identity instances
+- riemann_tensor(space, name="R") — the Riemann tensor of the Levi-Civita connection of a space with a metric
+- covariant_derivative(expr, index) — ∇_index expr for the Levi-Civita connection (Leibniz rule)
+- tensor_basis(heads, free=()) — independent contractions of a product of heads modulo the declared identities
+- levi_civita(space, signature) — the Levi-Civita tensor of a space with an integer dimension and a metric
+
+## Trigonometric identities
+
+- trig_expand(expr) — sin, cos and tan of sums and integer multiples written through sin and cos of the atoms
+- trig_reduce(expr) — products and powers of sin and cos written as sums of sin and cos of multiple angles
+- trig_to_exp(expr) — sin, cos, tan, sinh, cosh and tanh written through exp
+- exp_to_trig(expr) — exponentials with imaginary exponents combined into cos and sin
+- trig_simplify(expr) — the smallest of the expression, its expansion and its reduction
+- trig_identity(lhs, rhs=0) — `True` when lhs = rhs follows from the exponential forms, else `None` (undecided here)
+
+## Other
+
+- Gamma — C minus non-positive integers -> C
+- and — Boolean^n -> Boolean
+- ncmul — noncommutative product
+- not — Boolean -> Boolean
+- or — Boolean^n -> Boolean
+- stieltjesGamma — non-negative integer n -> R

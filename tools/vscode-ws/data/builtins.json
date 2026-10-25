@@ -1,0 +1,4969 @@
+{
+ "schema": "wolfsymb-vscode-builtins/1",
+ "builtins": [
+  {
+   "name": "!=",
+   "summary": "binds a value (immutable; a rebinding replaces the name).",
+   "usage": [
+    [
+     "name := expr",
+     "binds a value (immutable; a rebinding replaces the name)."
+    ],
+    [
+     "f(x, y) := body",
+     "defines a function; `f(0) := 1` adds a clause for literal arguments, `f(?u) := ...` a pattern clause."
+    ],
+    [
+     "a, b := list",
+     "destructuring: binds a and b to the elements of a list."
+    ],
+    [
+     "lhs = rhs",
+     "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."
+    ],
+    [
+     "x -> v, list(x -> 1, y -> 2)",
+     "rules; a bare name on the left is the symbol."
+    ],
+    [
+     "e /. rules",
+     "replaces everything matching the rules (Mathematica `ReplaceAll`)."
+    ],
+    [
+     "!c",
+     "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."
+    ],
+    [
+     "e // f, e // f(a)",
+     "postfix application: `f(e)`, `f(e, a)`."
+    ],
+    [
+     "a && b, a || b",
+     "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."
+    ],
+    [
+     "a < b, a > b, a <= b, a >= b, a != b",
+     "comparisons: true or false when decided, else an unevaluated predicate."
+    ],
+    [
+     "obj::m, obj::f(x)",
+     "a member of an object or module (see class, module)."
+    ],
+    [
+     "e @ subst(x -> v), f(x) := body @ uses(g)",
+     "options: attributes after `@`, the loosest operator."
+    ],
+    [
+     "?x, ?x...",
+     "pattern variables in definitions and rules: one argument, and a sequence."
+    ]
+   ],
+   "example": "e := a x^2 + b\ne /. x -> 2\ne /. {a -> 1, b -> 2}\n(x + 1)^2 // expand\nt := (x + 1)^2 // expand\nt",
+   "page": "operators.md"
+  },
+  {
+   "name": "&&",
+   "summary": "binds a value (immutable; a rebinding replaces the name).",
+   "usage": [
+    [
+     "name := expr",
+     "binds a value (immutable; a rebinding replaces the name)."
+    ],
+    [
+     "f(x, y) := body",
+     "defines a function; `f(0) := 1` adds a clause for literal arguments, `f(?u) := ...` a pattern clause."
+    ],
+    [
+     "a, b := list",
+     "destructuring: binds a and b to the elements of a list."
+    ],
+    [
+     "lhs = rhs",
+     "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."
+    ],
+    [
+     "x -> v, list(x -> 1, y -> 2)",
+     "rules; a bare name on the left is the symbol."
+    ],
+    [
+     "e /. rules",
+     "replaces everything matching the rules (Mathematica `ReplaceAll`)."
+    ],
+    [
+     "!c",
+     "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."
+    ],
+    [
+     "e // f, e // f(a)",
+     "postfix application: `f(e)`, `f(e, a)`."
+    ],
+    [
+     "a && b, a || b",
+     "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."
+    ],
+    [
+     "a < b, a > b, a <= b, a >= b, a != b",
+     "comparisons: true or false when decided, else an unevaluated predicate."
+    ],
+    [
+     "obj::m, obj::f(x)",
+     "a member of an object or module (see class, module)."
+    ],
+    [
+     "e @ subst(x -> v), f(x) := body @ uses(g)",
+     "options: attributes after `@`, the loosest operator."
+    ],
+    [
+     "?x, ?x...",
+     "pattern variables in definitions and rules: one argument, and a sequence."
+    ]
+   ],
+   "example": "e := a x^2 + b\ne /. x -> 2\ne /. {a -> 1, b -> 2}\n(x + 1)^2 // expand\nt := (x + 1)^2 // expand\nt",
+   "page": "operators.md"
+  },
+  {
+   "name": "->",
+   "summary": "binds a value (immutable; a rebinding replaces the name).",
+   "usage": [
+    [
+     "name := expr",
+     "binds a value (immutable; a rebinding replaces the name)."
+    ],
+    [
+     "f(x, y) := body",
+     "defines a function; `f(0) := 1` adds a clause for literal arguments, `f(?u) := ...` a pattern clause."
+    ],
+    [
+     "a, b := list",
+     "destructuring: binds a and b to the elements of a list."
+    ],
+    [
+     "lhs = rhs",
+     "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."
+    ],
+    [
+     "x -> v, list(x -> 1, y -> 2)",
+     "rules; a bare name on the left is the symbol."
+    ],
+    [
+     "e /. rules",
+     "replaces everything matching the rules (Mathematica `ReplaceAll`)."
+    ],
+    [
+     "!c",
+     "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."
+    ],
+    [
+     "e // f, e // f(a)",
+     "postfix application: `f(e)`, `f(e, a)`."
+    ],
+    [
+     "a && b, a || b",
+     "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."
+    ],
+    [
+     "a < b, a > b, a <= b, a >= b, a != b",
+     "comparisons: true or false when decided, else an unevaluated predicate."
+    ],
+    [
+     "obj::m, obj::f(x)",
+     "a member of an object or module (see class, module)."
+    ],
+    [
+     "e @ subst(x -> v), f(x) := body @ uses(g)",
+     "options: attributes after `@`, the loosest operator."
+    ],
+    [
+     "?x, ?x...",
+     "pattern variables in definitions and rules: one argument, and a sequence."
+    ]
+   ],
+   "example": "e := a x^2 + b\ne /. x -> 2\ne /. {a -> 1, b -> 2}\n(x + 1)^2 // expand\nt := (x + 1)^2 // expand\nt",
+   "page": "operators.md"
+  },
+  {
+   "name": "/.",
+   "summary": "binds a value (immutable; a rebinding replaces the name).",
+   "usage": [
+    [
+     "name := expr",
+     "binds a value (immutable; a rebinding replaces the name)."
+    ],
+    [
+     "f(x, y) := body",
+     "defines a function; `f(0) := 1` adds a clause for literal arguments, `f(?u) := ...` a pattern clause."
+    ],
+    [
+     "a, b := list",
+     "destructuring: binds a and b to the elements of a list."
+    ],
+    [
+     "lhs = rhs",
+     "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."
+    ],
+    [
+     "x -> v, list(x -> 1, y -> 2)",
+     "rules; a bare name on the left is the symbol."
+    ],
+    [
+     "e /. rules",
+     "replaces everything matching the rules (Mathematica `ReplaceAll`)."
+    ],
+    [
+     "!c",
+     "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."
+    ],
+    [
+     "e // f, e // f(a)",
+     "postfix application: `f(e)`, `f(e, a)`."
+    ],
+    [
+     "a && b, a || b",
+     "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."
+    ],
+    [
+     "a < b, a > b, a <= b, a >= b, a != b",
+     "comparisons: true or false when decided, else an unevaluated predicate."
+    ],
+    [
+     "obj::m, obj::f(x)",
+     "a member of an object or module (see class, module)."
+    ],
+    [
+     "e @ subst(x -> v), f(x) := body @ uses(g)",
+     "options: attributes after `@`, the loosest operator."
+    ],
+    [
+     "?x, ?x...",
+     "pattern variables in definitions and rules: one argument, and a sequence."
+    ]
+   ],
+   "example": "e := a x^2 + b\ne /. x -> 2\ne /. {a -> 1, b -> 2}\n(x + 1)^2 // expand\nt := (x + 1)^2 // expand\nt",
+   "page": "operators.md"
+  },
+  {
+   "name": "//",
+   "summary": "binds a value (immutable; a rebinding replaces the name).",
+   "usage": [
+    [
+     "name := expr",
+     "binds a value (immutable; a rebinding replaces the name)."
+    ],
+    [
+     "f(x, y) := body",
+     "defines a function; `f(0) := 1` adds a clause for literal arguments, `f(?u) := ...` a pattern clause."
+    ],
+    [
+     "a, b := list",
+     "destructuring: binds a and b to the elements of a list."
+    ],
+    [
+     "lhs = rhs",
+     "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."
+    ],
+    [
+     "x -> v, list(x -> 1, y -> 2)",
+     "rules; a bare name on the left is the symbol."
+    ],
+    [
+     "e /. rules",
+     "replaces everything matching the rules (Mathematica `ReplaceAll`)."
+    ],
+    [
+     "!c",
+     "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."
+    ],
+    [
+     "e // f, e // f(a)",
+     "postfix application: `f(e)`, `f(e, a)`."
+    ],
+    [
+     "a && b, a || b",
+     "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."
+    ],
+    [
+     "a < b, a > b, a <= b, a >= b, a != b",
+     "comparisons: true or false when decided, else an unevaluated predicate."
+    ],
+    [
+     "obj::m, obj::f(x)",
+     "a member of an object or module (see class, module)."
+    ],
+    [
+     "e @ subst(x -> v), f(x) := body @ uses(g)",
+     "options: attributes after `@`, the loosest operator."
+    ],
+    [
+     "?x, ?x...",
+     "pattern variables in definitions and rules: one argument, and a sequence."
+    ]
+   ],
+   "example": "e := a x^2 + b\ne /. x -> 2\ne /. {a -> 1, b -> 2}\n(x + 1)^2 // expand\nt := (x + 1)^2 // expand\nt",
+   "page": "operators.md"
+  },
+  {
+   "name": "::",
+   "summary": "binds a value (immutable; a rebinding replaces the name).",
+   "usage": [
+    [
+     "name := expr",
+     "binds a value (immutable; a rebinding replaces the name)."
+    ],
+    [
+     "f(x, y) := body",
+     "defines a function; `f(0) := 1` adds a clause for literal arguments, `f(?u) := ...` a pattern clause."
+    ],
+    [
+     "a, b := list",
+     "destructuring: binds a and b to the elements of a list."
+    ],
+    [
+     "lhs = rhs",
+     "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."
+    ],
+    [
+     "x -> v, list(x -> 1, y -> 2)",
+     "rules; a bare name on the left is the symbol."
+    ],
+    [
+     "e /. rules",
+     "replaces everything matching the rules (Mathematica `ReplaceAll`)."
+    ],
+    [
+     "!c",
+     "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."
+    ],
+    [
+     "e // f, e // f(a)",
+     "postfix application: `f(e)`, `f(e, a)`."
+    ],
+    [
+     "a && b, a || b",
+     "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."
+    ],
+    [
+     "a < b, a > b, a <= b, a >= b, a != b",
+     "comparisons: true or false when decided, else an unevaluated predicate."
+    ],
+    [
+     "obj::m, obj::f(x)",
+     "a member of an object or module (see class, module)."
+    ],
+    [
+     "e @ subst(x -> v), f(x) := body @ uses(g)",
+     "options: attributes after `@`, the loosest operator."
+    ],
+    [
+     "?x, ?x...",
+     "pattern variables in definitions and rules: one argument, and a sequence."
+    ]
+   ],
+   "example": "e := a x^2 + b\ne /. x -> 2\ne /. {a -> 1, b -> 2}\n(x + 1)^2 // expand\nt := (x + 1)^2 // expand\nt",
+   "page": "operators.md"
+  },
+  {
+   "name": ":=",
+   "summary": "binds a value (immutable; a rebinding replaces the name).",
+   "usage": [
+    [
+     "name := expr",
+     "binds a value (immutable; a rebinding replaces the name)."
+    ],
+    [
+     "f(x, y) := body",
+     "defines a function; `f(0) := 1` adds a clause for literal arguments, `f(?u) := ...` a pattern clause."
+    ],
+    [
+     "a, b := list",
+     "destructuring: binds a and b to the elements of a list."
+    ],
+    [
+     "lhs = rhs",
+     "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."
+    ],
+    [
+     "x -> v, list(x -> 1, y -> 2)",
+     "rules; a bare name on the left is the symbol."
+    ],
+    [
+     "e /. rules",
+     "replaces everything matching the rules (Mathematica `ReplaceAll`)."
+    ],
+    [
+     "!c",
+     "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."
+    ],
+    [
+     "e // f, e // f(a)",
+     "postfix application: `f(e)`, `f(e, a)`."
+    ],
+    [
+     "a && b, a || b",
+     "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."
+    ],
+    [
+     "a < b, a > b, a <= b, a >= b, a != b",
+     "comparisons: true or false when decided, else an unevaluated predicate."
+    ],
+    [
+     "obj::m, obj::f(x)",
+     "a member of an object or module (see class, module)."
+    ],
+    [
+     "e @ subst(x -> v), f(x) := body @ uses(g)",
+     "options: attributes after `@`, the loosest operator."
+    ],
+    [
+     "?x, ?x...",
+     "pattern variables in definitions and rules: one argument, and a sequence."
+    ]
+   ],
+   "example": "e := a x^2 + b\ne /. x -> 2\ne /. {a -> 1, b -> 2}\n(x + 1)^2 // expand\nt := (x + 1)^2 // expand\nt",
+   "page": "operators.md"
+  },
+  {
+   "name": "<",
+   "summary": "binds a value (immutable; a rebinding replaces the name).",
+   "usage": [
+    [
+     "name := expr",
+     "binds a value (immutable; a rebinding replaces the name)."
+    ],
+    [
+     "f(x, y) := body",
+     "defines a function; `f(0) := 1` adds a clause for literal arguments, `f(?u) := ...` a pattern clause."
+    ],
+    [
+     "a, b := list",
+     "destructuring: binds a and b to the elements of a list."
+    ],
+    [
+     "lhs = rhs",
+     "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."
+    ],
+    [
+     "x -> v, list(x -> 1, y -> 2)",
+     "rules; a bare name on the left is the symbol."
+    ],
+    [
+     "e /. rules",
+     "replaces everything matching the rules (Mathematica `ReplaceAll`)."
+    ],
+    [
+     "!c",
+     "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."
+    ],
+    [
+     "e // f, e // f(a)",
+     "postfix application: `f(e)`, `f(e, a)`."
+    ],
+    [
+     "a && b, a || b",
+     "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."
+    ],
+    [
+     "a < b, a > b, a <= b, a >= b, a != b",
+     "comparisons: true or false when decided, else an unevaluated predicate."
+    ],
+    [
+     "obj::m, obj::f(x)",
+     "a member of an object or module (see class, module)."
+    ],
+    [
+     "e @ subst(x -> v), f(x) := body @ uses(g)",
+     "options: attributes after `@`, the loosest operator."
+    ],
+    [
+     "?x, ?x...",
+     "pattern variables in definitions and rules: one argument, and a sequence."
+    ]
+   ],
+   "example": "e := a x^2 + b\ne /. x -> 2\ne /. {a -> 1, b -> 2}\n(x + 1)^2 // expand\nt := (x + 1)^2 // expand\nt",
+   "page": "operators.md"
+  },
+  {
+   "name": "<=",
+   "summary": "binds a value (immutable; a rebinding replaces the name).",
+   "usage": [
+    [
+     "name := expr",
+     "binds a value (immutable; a rebinding replaces the name)."
+    ],
+    [
+     "f(x, y) := body",
+     "defines a function; `f(0) := 1` adds a clause for literal arguments, `f(?u) := ...` a pattern clause."
+    ],
+    [
+     "a, b := list",
+     "destructuring: binds a and b to the elements of a list."
+    ],
+    [
+     "lhs = rhs",
+     "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."
+    ],
+    [
+     "x -> v, list(x -> 1, y -> 2)",
+     "rules; a bare name on the left is the symbol."
+    ],
+    [
+     "e /. rules",
+     "replaces everything matching the rules (Mathematica `ReplaceAll`)."
+    ],
+    [
+     "!c",
+     "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."
+    ],
+    [
+     "e // f, e // f(a)",
+     "postfix application: `f(e)`, `f(e, a)`."
+    ],
+    [
+     "a && b, a || b",
+     "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."
+    ],
+    [
+     "a < b, a > b, a <= b, a >= b, a != b",
+     "comparisons: true or false when decided, else an unevaluated predicate."
+    ],
+    [
+     "obj::m, obj::f(x)",
+     "a member of an object or module (see class, module)."
+    ],
+    [
+     "e @ subst(x -> v), f(x) := body @ uses(g)",
+     "options: attributes after `@`, the loosest operator."
+    ],
+    [
+     "?x, ?x...",
+     "pattern variables in definitions and rules: one argument, and a sequence."
+    ]
+   ],
+   "example": "e := a x^2 + b\ne /. x -> 2\ne /. {a -> 1, b -> 2}\n(x + 1)^2 // expand\nt := (x + 1)^2 // expand\nt",
+   "page": "operators.md"
+  },
+  {
+   "name": "=",
+   "summary": "binds a value (immutable; a rebinding replaces the name).",
+   "usage": [
+    [
+     "name := expr",
+     "binds a value (immutable; a rebinding replaces the name)."
+    ],
+    [
+     "f(x, y) := body",
+     "defines a function; `f(0) := 1` adds a clause for literal arguments, `f(?u) := ...` a pattern clause."
+    ],
+    [
+     "a, b := list",
+     "destructuring: binds a and b to the elements of a list."
+    ],
+    [
+     "lhs = rhs",
+     "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."
+    ],
+    [
+     "x -> v, list(x -> 1, y -> 2)",
+     "rules; a bare name on the left is the symbol."
+    ],
+    [
+     "e /. rules",
+     "replaces everything matching the rules (Mathematica `ReplaceAll`)."
+    ],
+    [
+     "!c",
+     "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."
+    ],
+    [
+     "e // f, e // f(a)",
+     "postfix application: `f(e)`, `f(e, a)`."
+    ],
+    [
+     "a && b, a || b",
+     "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."
+    ],
+    [
+     "a < b, a > b, a <= b, a >= b, a != b",
+     "comparisons: true or false when decided, else an unevaluated predicate."
+    ],
+    [
+     "obj::m, obj::f(x)",
+     "a member of an object or module (see class, module)."
+    ],
+    [
+     "e @ subst(x -> v), f(x) := body @ uses(g)",
+     "options: attributes after `@`, the loosest operator."
+    ],
+    [
+     "?x, ?x...",
+     "pattern variables in definitions and rules: one argument, and a sequence."
+    ]
+   ],
+   "example": "e := a x^2 + b\ne /. x -> 2\ne /. {a -> 1, b -> 2}\n(x + 1)^2 // expand\nt := (x + 1)^2 // expand\nt",
+   "page": "operators.md"
+  },
+  {
+   "name": ">",
+   "summary": "binds a value (immutable; a rebinding replaces the name).",
+   "usage": [
+    [
+     "name := expr",
+     "binds a value (immutable; a rebinding replaces the name)."
+    ],
+    [
+     "f(x, y) := body",
+     "defines a function; `f(0) := 1` adds a clause for literal arguments, `f(?u) := ...` a pattern clause."
+    ],
+    [
+     "a, b := list",
+     "destructuring: binds a and b to the elements of a list."
+    ],
+    [
+     "lhs = rhs",
+     "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."
+    ],
+    [
+     "x -> v, list(x -> 1, y -> 2)",
+     "rules; a bare name on the left is the symbol."
+    ],
+    [
+     "e /. rules",
+     "replaces everything matching the rules (Mathematica `ReplaceAll`)."
+    ],
+    [
+     "!c",
+     "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."
+    ],
+    [
+     "e // f, e // f(a)",
+     "postfix application: `f(e)`, `f(e, a)`."
+    ],
+    [
+     "a && b, a || b",
+     "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."
+    ],
+    [
+     "a < b, a > b, a <= b, a >= b, a != b",
+     "comparisons: true or false when decided, else an unevaluated predicate."
+    ],
+    [
+     "obj::m, obj::f(x)",
+     "a member of an object or module (see class, module)."
+    ],
+    [
+     "e @ subst(x -> v), f(x) := body @ uses(g)",
+     "options: attributes after `@`, the loosest operator."
+    ],
+    [
+     "?x, ?x...",
+     "pattern variables in definitions and rules: one argument, and a sequence."
+    ]
+   ],
+   "example": "e := a x^2 + b\ne /. x -> 2\ne /. {a -> 1, b -> 2}\n(x + 1)^2 // expand\nt := (x + 1)^2 // expand\nt",
+   "page": "operators.md"
+  },
+  {
+   "name": ">=",
+   "summary": "binds a value (immutable; a rebinding replaces the name).",
+   "usage": [
+    [
+     "name := expr",
+     "binds a value (immutable; a rebinding replaces the name)."
+    ],
+    [
+     "f(x, y) := body",
+     "defines a function; `f(0) := 1` adds a clause for literal arguments, `f(?u) := ...` a pattern clause."
+    ],
+    [
+     "a, b := list",
+     "destructuring: binds a and b to the elements of a list."
+    ],
+    [
+     "lhs = rhs",
+     "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."
+    ],
+    [
+     "x -> v, list(x -> 1, y -> 2)",
+     "rules; a bare name on the left is the symbol."
+    ],
+    [
+     "e /. rules",
+     "replaces everything matching the rules (Mathematica `ReplaceAll`)."
+    ],
+    [
+     "!c",
+     "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."
+    ],
+    [
+     "e // f, e // f(a)",
+     "postfix application: `f(e)`, `f(e, a)`."
+    ],
+    [
+     "a && b, a || b",
+     "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."
+    ],
+    [
+     "a < b, a > b, a <= b, a >= b, a != b",
+     "comparisons: true or false when decided, else an unevaluated predicate."
+    ],
+    [
+     "obj::m, obj::f(x)",
+     "a member of an object or module (see class, module)."
+    ],
+    [
+     "e @ subst(x -> v), f(x) := body @ uses(g)",
+     "options: attributes after `@`, the loosest operator."
+    ],
+    [
+     "?x, ?x...",
+     "pattern variables in definitions and rules: one argument, and a sequence."
+    ]
+   ],
+   "example": "e := a x^2 + b\ne /. x -> 2\ne /. {a -> 1, b -> 2}\n(x + 1)^2 // expand\nt := (x + 1)^2 // expand\nt",
+   "page": "operators.md"
+  },
+  {
+   "name": "abort",
+   "summary": "Requests a targeted cooperative stop of the running calculation; the session keeps its state.",
+   "usage": [
+    [
+     "abort(controller=None)",
+     "targeted calculation abort that retains session context; see also `AbortController` and `abort_scope`."
+    ]
+   ],
+   "example": "",
+   "page": "abort.md"
+  },
+  {
+   "name": "abs",
+   "summary": "the modulus |z|; `wolfsymb.abs(z)` is the same for expressions (and Python's `abs` on Python numbers, so `from wolfsymb import *` leaves `abs(-3)` alone).",
+   "usage": [
+    [
+     "modulus(z)",
+     "the modulus |z|; `wolfsymb.abs(z)` is the same for expressions (and Python's `abs` on Python numbers, so `from wolfsymb import *` leaves `abs(-3)` alone)."
+    ]
+   ],
+   "example": "",
+   "page": "modulus.md"
+  },
+  {
+   "name": "accumulate",
+   "summary": "the running sums {e1, e1 + e2, e1 + e2 + e3, ...}.",
+   "usage": [
+    [
+     "accumulate(list)",
+     "the running sums {e1, e1 + e2, e1 + e2 + e3, ...}."
+    ]
+   ],
+   "example": "accumulate({1, 2, 3, 4})\naccumulate({a, b, c})",
+   "page": "accumulate.md"
+  },
+  {
+   "name": "acos",
+   "summary": "the inverse cosine (principal branch).",
+   "usage": [
+    [
+     "acos(z)",
+     "the inverse cosine (principal branch)."
+    ]
+   ],
+   "example": "diff(acos(x), x)",
+   "page": "acos.md"
+  },
+  {
+   "name": "acosh",
+   "summary": "the inverse hyperbolic cosine.",
+   "usage": [
+    [
+     "acosh(z)",
+     "the inverse hyperbolic cosine."
+    ]
+   ],
+   "example": "diff(acosh(x), x)",
+   "page": "acosh.md"
+  },
+  {
+   "name": "airyAi",
+   "summary": "the Airy functions (entire).",
+   "usage": [
+    [
+     "airyAi(z), airyBi(z)",
+     "the Airy functions (entire)."
+    ],
+    [
+     "airyAiPrime(z), airyBiPrime(z)",
+     "their derivatives."
+    ]
+   ],
+   "example": "diff(airyAi(x), x, 2)",
+   "page": "airyAi.md"
+  },
+  {
+   "name": "airyAiPrime",
+   "summary": "the Airy functions (entire).",
+   "usage": [
+    [
+     "airyAi(z), airyBi(z)",
+     "the Airy functions (entire)."
+    ],
+    [
+     "airyAiPrime(z), airyBiPrime(z)",
+     "their derivatives."
+    ]
+   ],
+   "example": "diff(airyAi(x), x, 2)",
+   "page": "airyAi.md"
+  },
+  {
+   "name": "airyBi",
+   "summary": "the Airy functions (entire).",
+   "usage": [
+    [
+     "airyAi(z), airyBi(z)",
+     "the Airy functions (entire)."
+    ],
+    [
+     "airyAiPrime(z), airyBiPrime(z)",
+     "their derivatives."
+    ]
+   ],
+   "example": "diff(airyAi(x), x, 2)",
+   "page": "airyAi.md"
+  },
+  {
+   "name": "airyBiPrime",
+   "summary": "the Airy functions (entire).",
+   "usage": [
+    [
+     "airyAi(z), airyBi(z)",
+     "the Airy functions (entire)."
+    ],
+    [
+     "airyAiPrime(z), airyBiPrime(z)",
+     "their derivatives."
+    ]
+   ],
+   "example": "diff(airyAi(x), x, 2)",
+   "page": "airyAi.md"
+  },
+  {
+   "name": "algebra",
+   "summary": "a noncommutative algebra given by generators and relations; elements multiply with `*`.",
+   "usage": [
+    [
+     "algebra(generators, relations)",
+     "a noncommutative algebra given by generators and relations; elements multiply with `*`."
+    ],
+    [
+     "algebra(generators, relations, ore={...}, coefficients=R, characteristic=p)",
+     "adds Ore generators acting on coefficients, coefficients in a quotient ring, or works over 𝔽_p."
+    ],
+    [
+     "algebra(generators, relations, complete=True, max_degree=6, label_range=3, max_new_rules=50)",
+     "runs a bounded Knuth–Bendix completion."
+    ],
+    [
+     "Algebra(generators, relations=(), ...)",
+     "the class of the result (same arguments); the built-in families also return an `Algebra`."
+    ]
+   ],
+   "example": "",
+   "page": "algebra.md"
+  },
+  {
+   "name": "anticomm",
+   "summary": "the anticommutator a b + b a of algebra elements or operators; symbolic for plain expressions.",
+   "usage": [
+    [
+     "anticomm(a, b)",
+     "the anticommutator a b + b a of algebra elements or operators; symbolic for plain expressions."
+    ]
+   ],
+   "example": "algebra({P, Q}, {comm(P, Q) = I})\nanticomm(P, Q)",
+   "page": "anticomm.md"
+  },
+  {
+   "name": "antisymmetric",
+   "summary": "generators of total antisymmetry in the given slots (all n by default).",
+   "usage": [
+    [
+     "antisymmetric(n, slots=None)",
+     "generators of total antisymmetry in the given slots (all n by default)."
+    ]
+   ],
+   "example": "",
+   "page": "antisymmetric.md"
+  },
+  {
+   "name": "apart",
+   "summary": "the partial-fraction decomposition of e in the variable v over Q; other symbols are coefficients.",
+   "usage": [
+    [
+     "apart(e, v)",
+     "the partial-fraction decomposition of e in the variable v over Q; other symbols are coefficients."
+    ]
+   ],
+   "example": "is_apart(apart(e, x), x)",
+   "page": "apart.md"
+  },
+  {
+   "name": "append",
+   "summary": "list with x added as a last element.",
+   "usage": [
+    [
+     "append(list, x)",
+     "list with x added as a last element."
+    ]
+   ],
+   "example": "append({1, 2}, 3)",
+   "page": "append.md"
+  },
+  {
+   "name": "apply",
+   "summary": "the operator A (built with `op`, a sum, product or power of operators) applied to the function f.",
+   "usage": [
+    [
+     "apply(A, f)",
+     "the operator A (built with `op`, a sum, product or power of operators) applied to the function f."
+    ]
+   ],
+   "example": "D := op(g |-> diff[x](g))\napply(D, x^3)",
+   "page": "apply.md"
+  },
+  {
+   "name": "applyList",
+   "summary": "f called with the elements of list as its arguments: f(e1, e2, ...).",
+   "usage": [
+    [
+     "applyList(f, list)",
+     "f called with the elements of list as its arguments: f(e1, e2, ...)."
+    ]
+   ],
+   "example": "applyList(f, {1, 2, 3})\napplyList((a, b) |-> a + b, {1, 2})",
+   "page": "applyList.md"
+  },
+  {
+   "name": "arg",
+   "summary": "the principal argument of z, in (−π, π].",
+   "usage": [
+    [
+     "arg(z)",
+     "the principal argument of z, in (−π, π]."
+    ]
+   ],
+   "example": "arg(0)",
+   "page": "arg.md"
+  },
+  {
+   "name": "array",
+   "summary": "the list {f(1), ..., f(n)}.",
+   "usage": [
+    [
+     "array(f, n)",
+     "the list {f(1), ..., f(n)}."
+    ],
+    [
+     "array(f, {n1, n2, ...})",
+     "the nested list of f(i1, i2, ...) with each index from 1 to its size."
+    ]
+   ],
+   "example": "array(i |-> i^2, 5)\narray(f, 3)",
+   "page": "array.md"
+  },
+  {
+   "name": "arrayFlatten",
+   "summary": "the matrix assembled from a list of rows of matrix blocks.",
+   "usage": [
+    [
+     "arrayFlatten(blocks)",
+     "the matrix assembled from a list of rows of matrix blocks."
+    ]
+   ],
+   "example": "arrayFlatten({{{{1, 2}, {3, 4}}, {{5}, {6}}}})",
+   "page": "arrayFlatten.md"
+  },
+  {
+   "name": "asin",
+   "summary": "the inverse sine (principal branch).",
+   "usage": [
+    [
+     "asin(z)",
+     "the inverse sine (principal branch)."
+    ]
+   ],
+   "example": "diff(asin(x), x)",
+   "page": "asin.md"
+  },
+  {
+   "name": "asinh",
+   "summary": "the inverse hyperbolic sine.",
+   "usage": [
+    [
+     "asinh(z)",
+     "the inverse hyperbolic sine."
+    ]
+   ],
+   "example": "diff(asinh(x), x)",
+   "page": "asinh.md"
+  },
+  {
+   "name": "assume",
+   "summary": "makes the names positive symbols for the rest of the script.",
+   "usage": [
+    [
+     "assume(r > 0, M > 0)",
+     "makes the names positive symbols for the rest of the script."
+    ]
+   ],
+   "example": "R(r) := simplify(sqrt(r^2)) @ assume(r > 0)\nR(q)\nsimplify(sqrt(q^2))",
+   "page": "assume.md"
+  },
+  {
+   "name": "assuming",
+   "summary": "the value of body, simplified once more with the conditions' names positive when body ends in `simplify(...)`.",
+   "usage": [
+    [
+     "assuming(conditions, body)",
+     "the value of body, simplified once more with the conditions' names positive when body ends in `simplify(...)`."
+    ]
+   ],
+   "example": "assuming(x > 0, simplify(sqrt(x^2)))\nsimplify(sqrt(x^2))",
+   "page": "assuming.md"
+  },
+  {
+   "name": "at",
+   "summary": "element i of a list (indices from 0).",
+   "usage": [
+    [
+     "v[i]",
+     "element i of a list (indices from 0)."
+    ],
+    [
+     "A[i, j]",
+     "element (i, j) of a nested list."
+    ]
+   ],
+   "example": "v := {10, 20, 30}\nv[0]\nv[2]\nA := {{1, 2}, {3, 4}}\nA[1, 0]",
+   "page": "at.md"
+  },
+  {
+   "name": "atan",
+   "summary": "the inverse tangent (principal branch).",
+   "usage": [
+    [
+     "atan(z)",
+     "the inverse tangent (principal branch)."
+    ]
+   ],
+   "example": "atan(1 - x)",
+   "page": "atan.md"
+  },
+  {
+   "name": "atan2",
+   "summary": "the angle of the point (x, y) in (−π, π], for real x, y; y first, as C's atan2.",
+   "usage": [
+    [
+     "atan2(y, x)",
+     "the angle of the point (x, y) in (−π, π], for real x, y; y first, as C's atan2."
+    ]
+   ],
+   "example": "to_mathematica(atan2(u, t))",
+   "page": "atan2.md"
+  },
+  {
+   "name": "atanh",
+   "summary": "the inverse hyperbolic tangent.",
+   "usage": [
+    [
+     "atanh(z)",
+     "the inverse hyperbolic tangent."
+    ]
+   ],
+   "example": "diff(atanh(x), x)",
+   "page": "atanh.md"
+  },
+  {
+   "name": "besselI",
+   "summary": "Bessel functions of the first and second kind.",
+   "usage": [
+    [
+     "besselJ(nu, z), besselY(nu, z)",
+     "Bessel functions of the first and second kind."
+    ],
+    [
+     "besselI(nu, z), besselK(nu, z)",
+     "modified Bessel functions."
+    ]
+   ],
+   "example": "series(besselJ(0, x), x, 0, 6)",
+   "page": "besselJ.md"
+  },
+  {
+   "name": "besselJ",
+   "summary": "Bessel functions of the first and second kind.",
+   "usage": [
+    [
+     "besselJ(nu, z), besselY(nu, z)",
+     "Bessel functions of the first and second kind."
+    ],
+    [
+     "besselI(nu, z), besselK(nu, z)",
+     "modified Bessel functions."
+    ]
+   ],
+   "example": "series(besselJ(0, x), x, 0, 6)",
+   "page": "besselJ.md"
+  },
+  {
+   "name": "besselK",
+   "summary": "Bessel functions of the first and second kind.",
+   "usage": [
+    [
+     "besselJ(nu, z), besselY(nu, z)",
+     "Bessel functions of the first and second kind."
+    ],
+    [
+     "besselI(nu, z), besselK(nu, z)",
+     "modified Bessel functions."
+    ]
+   ],
+   "example": "series(besselJ(0, x), x, 0, 6)",
+   "page": "besselJ.md"
+  },
+  {
+   "name": "besselY",
+   "summary": "Bessel functions of the first and second kind.",
+   "usage": [
+    [
+     "besselJ(nu, z), besselY(nu, z)",
+     "Bessel functions of the first and second kind."
+    ],
+    [
+     "besselI(nu, z), besselK(nu, z)",
+     "modified Bessel functions."
+    ]
+   ],
+   "example": "series(besselJ(0, x), x, 0, 6)",
+   "page": "besselJ.md"
+  },
+  {
+   "name": "binomial",
+   "summary": "the binomial coefficient n choose k (n any expression; k an integer, or symbolic and left unevaluated).",
+   "usage": [
+    [
+     "binomial(n, k)",
+     "the binomial coefficient n choose k (n any expression; k an integer, or symbolic and left unevaluated)."
+    ]
+   ],
+   "example": "binomial(5, 2)\nbinomial(5, 7)",
+   "page": "binomial.md"
+  },
+  {
+   "name": "block",
+   "summary": "evaluates the statements in a new local scope; the value of the last.",
+   "usage": [
+    [
+     "block(s1, s2, ..., result)",
+     "evaluates the statements in a new local scope; the value of the last."
+    ]
+   ],
+   "example": "g := 1\nblock(g := g + 1, tmp := 5, g + tmp)\ng\ntmp",
+   "page": "block.md"
+  },
+  {
+   "name": "cached",
+   "summary": "the list of members of the object that have been computed.",
+   "usage": [
+    [
+     "cached(obj)",
+     "the list of members of the object that have been computed."
+    ]
+   ],
+   "example": "Sq := class(\"Squares.\", fields(a, b), sa := a^2, sb := b^2)\np := Sq(a := 3, b := 4)\np::sa\np::sb\ncached(p with (b := 5))",
+   "page": "cached.md"
+  },
+  {
+   "name": "cancel",
+   "summary": "the same canonical rational form as `together(e)`.",
+   "usage": [
+    [
+     "cancel(e)",
+     "the same canonical rational form as `together(e)`."
+    ],
+    [
+     "cancel(e, modulus=p)",
+     "over F_p."
+    ]
+   ],
+   "example": "",
+   "page": "cancel.md"
+  },
+  {
+   "name": "canonicalize",
+   "summary": "the canonical form of a tensor expression.",
+   "usage": [
+    [
+     "canonicalize_indices(expr)",
+     "the canonical form of a tensor expression."
+    ]
+   ],
+   "example": "canonicalize_indices(R(a, b, c, d) * R(-c, -d, -a, -b))",
+   "page": "canonicalize_indices.md"
+  },
+  {
+   "name": "carlsonRC",
+   "summary": "Carlson's symmetric elliptic integrals R_F, R_D, R_J, R_C, R_G.",
+   "usage": [
+    [
+     "carlsonRF(x, y, z)",
+     "Carlson's R_F = ½∫₀^∞ dt/√((t+x)(t+y)(t+z))."
+    ],
+    [
+     "carlsonRD(x, y, z)",
+     "R_D(x, y, z) = R_J(x, y, z, z)."
+    ],
+    [
+     "carlsonRJ(x, y, z, p)",
+     "R_J = (3/2)∫₀^∞ dt/((t+p)√((t+x)(t+y)(t+z)))."
+    ],
+    [
+     "carlsonRC(x, y)",
+     "R_C(x, y) = R_F(x, y, y), elementary."
+    ],
+    [
+     "carlsonRG(x, y, z)",
+     "the symmetric integral of the second kind."
+    ]
+   ],
+   "example": "diff(carlsonRF(x, y, t), x)",
+   "page": "carlsonRF.md"
+  },
+  {
+   "name": "carlsonRD",
+   "summary": "Carlson's symmetric elliptic integrals R_F, R_D, R_J, R_C, R_G.",
+   "usage": [
+    [
+     "carlsonRF(x, y, z)",
+     "Carlson's R_F = ½∫₀^∞ dt/√((t+x)(t+y)(t+z))."
+    ],
+    [
+     "carlsonRD(x, y, z)",
+     "R_D(x, y, z) = R_J(x, y, z, z)."
+    ],
+    [
+     "carlsonRJ(x, y, z, p)",
+     "R_J = (3/2)∫₀^∞ dt/((t+p)√((t+x)(t+y)(t+z)))."
+    ],
+    [
+     "carlsonRC(x, y)",
+     "R_C(x, y) = R_F(x, y, y), elementary."
+    ],
+    [
+     "carlsonRG(x, y, z)",
+     "the symmetric integral of the second kind."
+    ]
+   ],
+   "example": "diff(carlsonRF(x, y, t), x)",
+   "page": "carlsonRF.md"
+  },
+  {
+   "name": "carlsonRF",
+   "summary": "Carlson's symmetric elliptic integrals R_F, R_D, R_J, R_C, R_G.",
+   "usage": [
+    [
+     "carlsonRF(x, y, z)",
+     "Carlson's R_F = ½∫₀^∞ dt/√((t+x)(t+y)(t+z))."
+    ],
+    [
+     "carlsonRD(x, y, z)",
+     "R_D(x, y, z) = R_J(x, y, z, z)."
+    ],
+    [
+     "carlsonRJ(x, y, z, p)",
+     "R_J = (3/2)∫₀^∞ dt/((t+p)√((t+x)(t+y)(t+z)))."
+    ],
+    [
+     "carlsonRC(x, y)",
+     "R_C(x, y) = R_F(x, y, y), elementary."
+    ],
+    [
+     "carlsonRG(x, y, z)",
+     "the symmetric integral of the second kind."
+    ]
+   ],
+   "example": "diff(carlsonRF(x, y, t), x)",
+   "page": "carlsonRF.md"
+  },
+  {
+   "name": "carlsonRG",
+   "summary": "Carlson's symmetric elliptic integrals R_F, R_D, R_J, R_C, R_G.",
+   "usage": [
+    [
+     "carlsonRF(x, y, z)",
+     "Carlson's R_F = ½∫₀^∞ dt/√((t+x)(t+y)(t+z))."
+    ],
+    [
+     "carlsonRD(x, y, z)",
+     "R_D(x, y, z) = R_J(x, y, z, z)."
+    ],
+    [
+     "carlsonRJ(x, y, z, p)",
+     "R_J = (3/2)∫₀^∞ dt/((t+p)√((t+x)(t+y)(t+z)))."
+    ],
+    [
+     "carlsonRC(x, y)",
+     "R_C(x, y) = R_F(x, y, y), elementary."
+    ],
+    [
+     "carlsonRG(x, y, z)",
+     "the symmetric integral of the second kind."
+    ]
+   ],
+   "example": "diff(carlsonRF(x, y, t), x)",
+   "page": "carlsonRF.md"
+  },
+  {
+   "name": "carlsonRJ",
+   "summary": "Carlson's symmetric elliptic integrals R_F, R_D, R_J, R_C, R_G.",
+   "usage": [
+    [
+     "carlsonRF(x, y, z)",
+     "Carlson's R_F = ½∫₀^∞ dt/√((t+x)(t+y)(t+z))."
+    ],
+    [
+     "carlsonRD(x, y, z)",
+     "R_D(x, y, z) = R_J(x, y, z, z)."
+    ],
+    [
+     "carlsonRJ(x, y, z, p)",
+     "R_J = (3/2)∫₀^∞ dt/((t+p)√((t+x)(t+y)(t+z)))."
+    ],
+    [
+     "carlsonRC(x, y)",
+     "R_C(x, y) = R_F(x, y, y), elementary."
+    ],
+    [
+     "carlsonRG(x, y, z)",
+     "the symmetric integral of the second kind."
+    ]
+   ],
+   "example": "diff(carlsonRF(x, y, t), x)",
+   "page": "carlsonRF.md"
+  },
+  {
+   "name": "cases",
+   "summary": "the elements of list that match pattern.",
+   "usage": [
+    [
+     "cases(list, pattern)",
+     "the elements of list that match pattern."
+    ],
+    [
+     "cases(list, pattern -> rhs)",
+     "rhs evaluated with the pattern variables bound, for each matching element."
+    ],
+    [
+     "cases(expr, pattern, levels)",
+     "the matching parts of expr at the levels (an integer n for levels 1..n, or {lo, hi}, hi may be inf), depth first."
+    ]
+   ],
+   "example": "cases({1, a, 2, f(x), 3}, cond(?n, headQ(n, \"Integer\")))",
+   "page": "cases.md"
+  },
+  {
+   "name": "ceil",
+   "summary": "the greatest integer ≤ x.",
+   "usage": [
+    [
+     "floor(x)",
+     "the greatest integer ≤ x."
+    ],
+    [
+     "ceil(x)",
+     "the least integer ≥ x."
+    ],
+    [
+     "truncate(x)",
+     "x rounded towards 0 (Mathematica `IntegerPart`)."
+    ],
+    [
+     "round(x)",
+     "the nearest integer, ties to even: round(5/2) = 2 (as Mathematica's `Round`)."
+    ],
+    [
+     "fractionalPart(x)",
+     "x − truncate(x), with the sign of x."
+    ]
+   ],
+   "example": "",
+   "page": "floor.md"
+  },
+  {
+   "name": "ceiling",
+   "summary": "the greatest integer ≤ x.",
+   "usage": [
+    [
+     "floor(x)",
+     "the greatest integer ≤ x."
+    ],
+    [
+     "ceil(x)",
+     "the least integer ≥ x."
+    ],
+    [
+     "truncate(x)",
+     "x rounded towards 0 (Mathematica `IntegerPart`)."
+    ],
+    [
+     "round(x)",
+     "the nearest integer, ties to even: round(5/2) = 2 (as Mathematica's `Round`)."
+    ],
+    [
+     "fractionalPart(x)",
+     "x − truncate(x), with the sign of x."
+    ]
+   ],
+   "example": "",
+   "page": "floor.md"
+  },
+  {
+   "name": "changeCoordinates",
+   "summary": "the metric g in new coordinates y, given the old coordinates as functions of the new.",
+   "usage": [
+    [
+     "changeCoordinates(g, {x -> X(y...), ...}, {y1, y2, ...})",
+     "the metric g in new coordinates y, given the old coordinates as functions of the new."
+    ],
+    [
+     "changeCoordinates(e, {x -> X(y...), ...})",
+     "an expression or list e with the substitution made and simplified."
+    ]
+   ],
+   "example": "w := metric({{1, 0}, {0, 1}}, {x, y})\nc := changeCoordinates(w, {x -> r cos(t), y -> r sin(t)}, {r, t})\ncomponents(c)",
+   "page": "changeCoordinates.md"
+  },
+  {
+   "name": "chop",
+   "summary": "x with numerically tiny real and imaginary parts replaced by 0.",
+   "usage": [
+    [
+     "chop(x)",
+     "x with numerically tiny real and imaginary parts replaced by 0."
+    ],
+    [
+     "chop(x, tol)",
+     "the same with tolerance tol (default 10^-10)."
+    ]
+   ],
+   "example": "chop(N(exp(-40) + I))\nchop(N(exp(-40)))",
+   "page": "chop.md"
+  },
+  {
+   "name": "christoffel",
+   "summary": "the Christoffel symbols as a nested list G[a][b][c] = Gamma^a_bc.",
+   "usage": [
+    [
+     "christoffel(g)",
+     "the Christoffel symbols as a nested list G[a][b][c] = Gamma^a_bc."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nchristoffel(g)",
+   "page": "christoffel.md"
+  },
+  {
+   "name": "clamp",
+   "summary": "x limited to the interval [lo, hi]: min(hi, max(lo, x)).",
+   "usage": [
+    [
+     "clamp(x, lo, hi)",
+     "x limited to the interval [lo, hi]: min(hi, max(lo, x))."
+    ]
+   ],
+   "example": "clamp(5, 0, 3)\nclamp(-1, 0, 3)",
+   "page": "clamp.md"
+  },
+  {
+   "name": "class",
+   "summary": "a class of immutable objects (in scripts).",
+   "usage": [
+    [
+     "C := class(\"doc\", fields(a, b := default), require(cond, \"msg\"), uses(g), m := body, f(x) := body, alias(new, m[, deprecated]), show := text, call(x) := body)",
+     "a class of immutable objects (in scripts)."
+    ],
+    [
+     "obj := C(a := v, ...)",
+     "an object (named or positional field values)."
+    ],
+    [
+     "obj::m, obj::f(x), m(obj), f(obj, x)",
+     "members; the call forms work when no function m is defined."
+    ],
+    [
+     "obj with (a := v, ...)",
+     "a copy with fields replaced."
+    ]
+   ],
+   "example": "",
+   "page": "class.md"
+  },
+  {
+   "name": "clear",
+   "summary": "the names lose their values and definitions and are plain symbols again.",
+   "usage": [
+    [
+     "clear(x, f, ...)",
+     "the names lose their values and definitions and are plain symbols again."
+    ]
+   ],
+   "example": "x := 1\nx + 1\nclear(x)\nx + 1",
+   "page": "clear.md"
+  },
+  {
+   "name": "clip",
+   "summary": "x limited to the interval [lo, hi] (Mathematica's argument layout).",
+   "usage": [
+    [
+     "clip(x, {lo, hi})",
+     "x limited to the interval [lo, hi] (Mathematica's argument layout)."
+    ]
+   ],
+   "example": "clip(5, {0, 3})\nclip(2, {0, 3})",
+   "page": "clip.md"
+  },
+  {
+   "name": "coefficient",
+   "summary": "the coefficient of x^n in the expanded e (a polynomial in x).",
+   "usage": [
+    [
+     "coefficient(e, x, n)",
+     "the coefficient of x^n in the expanded e (a polynomial in x)."
+    ],
+    [
+     "coefficient(e, x)",
+     "the coefficient of x^1."
+    ]
+   ],
+   "example": "p := (x + 1)^3 (y - 2)\ncoefficient(p, x, 2)\ncoefficient(p, x, 0)",
+   "page": "coefficient.md"
+  },
+  {
+   "name": "coefficientList",
+   "summary": "the list {c0, c1, ..., cn} of coefficients of x^0 ... x^n in e.",
+   "usage": [
+    [
+     "coefficientList(e, x)",
+     "the list {c0, c1, ..., cn} of coefficients of x^0 ... x^n in e."
+    ]
+   ],
+   "example": "coefficientList(x^3 + 2x + 5, x)\ncoefficientList((x + 1)^3, x)",
+   "page": "coefficientList.md"
+  },
+  {
+   "name": "collect",
+   "summary": "groups the expanded expression by powers of v, like Mathematica's `Collect[e, v]`.",
+   "usage": [
+    [
+     "collect(e, v)",
+     "groups the expanded expression by powers of v, like Mathematica's `Collect[e, v]`."
+    ],
+    [
+     "collect(e, [v1, v2, ...])",
+     "collects nested in the order of the variables."
+    ],
+    [
+     "collect(e, vars, coeff_transform=op)",
+     "applies an operation to every coefficient."
+    ]
+   ],
+   "example": "collect(a*sin(x) + b*sin(x) + a, sin(x))",
+   "page": "collect.md"
+  },
+  {
+   "name": "comm",
+   "summary": "the commutator a b - b a of algebra elements or operators; a symbolic comm(a, b) for plain expressions.",
+   "usage": [
+    [
+     "comm(a, b)",
+     "the commutator a b - b a of algebra elements or operators; a symbolic comm(a, b) for plain expressions."
+    ]
+   ],
+   "example": "algebra({P, Q}, {comm(P, Q) = I})\ncomm(P, Q)\ncomm(Q, P)",
+   "page": "comm.md"
+  },
+  {
+   "name": "complement",
+   "summary": "the sorted distinct elements of `all` that occur in none of the other lists.",
+   "usage": [
+    [
+     "complement(all, l1, l2, ...)",
+     "the sorted distinct elements of `all` that occur in none of the other lists."
+    ]
+   ],
+   "example": "complement({1, 2, 3, 4, 5}, {2, 4})\ncomplement({1, 2, 3, 4, 5}, {2}, {5})",
+   "page": "complement.md"
+  },
+  {
+   "name": "components",
+   "summary": "the matrix of components g_ab of a metric (a list of rows).",
+   "usage": [
+    [
+     "components(g)",
+     "the matrix of components g_ab of a metric (a list of rows)."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\ncomponents(g)",
+   "page": "components.md"
+  },
+  {
+   "name": "cond",
+   "summary": "a definition of f that applies only when the guard holds.",
+   "usage": [
+    [
+     "cond(f(x), x > 0) := body",
+     "a definition of f that applies only when the guard holds."
+    ]
+   ],
+   "example": "cond(root(x), x > 0) := sqrt(x)\ncond(root(x), x < 0) := I sqrt(-x)\nroot(4)\nroot(-4)\nroot(0)",
+   "page": "cond.md"
+  },
+  {
+   "name": "conjugate",
+   "summary": "the complex conjugate of z.",
+   "usage": [
+    [
+     "conjugate(z)",
+     "the complex conjugate of z."
+    ]
+   ],
+   "example": "",
+   "page": "conjugate.md"
+  },
+  {
+   "name": "constantArray",
+   "summary": "the list of n copies of c.",
+   "usage": [
+    [
+     "constantArray(c, n)",
+     "the list of n copies of c."
+    ],
+    [
+     "constantArray(c, {n1, n2, ...})",
+     "the nested list of that shape, every entry c."
+    ]
+   ],
+   "example": "constantArray(0, 3)\nconstantArray(a, {2, 3})",
+   "page": "constantArray.md"
+  },
+  {
+   "name": "contourPlot",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "cos",
+   "summary": "the cosine function.",
+   "usage": [
+    [
+     "cos(z)",
+     "the cosine function."
+    ]
+   ],
+   "example": "diff(cos(x), x)",
+   "page": "cos.md"
+  },
+  {
+   "name": "cosh",
+   "summary": "the hyperbolic cosine.",
+   "usage": [
+    [
+     "cosh(z)",
+     "the hyperbolic cosine."
+    ]
+   ],
+   "example": "series(cosh(x), x, 0, 4)",
+   "page": "cosh.md"
+  },
+  {
+   "name": "count",
+   "summary": "the number of elements of list equal to x.",
+   "usage": [
+    [
+     "count(list, x)",
+     "the number of elements of list equal to x."
+    ]
+   ],
+   "example": "count({1, 2, 1, 3, 1}, 1)\ncount({1, 2, 1}, 5)",
+   "page": "count.md"
+  },
+  {
+   "name": "covariantDerivative",
+   "summary": "∇_index expr for the Levi-Civita connection (Leibniz rule).",
+   "usage": [
+    [
+     "covariant_derivative(expr, index)",
+     "∇_index expr for the Levi-Civita connection (Leibniz rule)."
+    ]
+   ],
+   "example": "covariant_derivative(T(a, b), -c)",
+   "page": "covariant_derivative.md"
+  },
+  {
+   "name": "delete",
+   "summary": "list without its k-th element (negative k counts from the end).",
+   "usage": [
+    [
+     "delete(list, k)",
+     "list without its k-th element (negative k counts from the end)."
+    ],
+    [
+     "delete(list, {{k1}, {k2}, ...})",
+     "list without the elements at those positions."
+    ]
+   ],
+   "example": "delete({a, b, c, d}, 2)\ndelete({a, b, c, d}, -1)",
+   "page": "delete.md"
+  },
+  {
+   "name": "deleteCases",
+   "summary": "the elements of list that do not match pattern.",
+   "usage": [
+    [
+     "deleteCases(list, pattern)",
+     "the elements of list that do not match pattern."
+    ]
+   ],
+   "example": "deleteCases({1, 2, 1, 3}, 1)",
+   "page": "deleteCases.md"
+  },
+  {
+   "name": "deleteDuplicates",
+   "summary": "list with repeated elements removed, keeping the first occurrence of each.",
+   "usage": [
+    [
+     "deleteDuplicates(list)",
+     "list with repeated elements removed, keeping the first occurrence of each."
+    ]
+   ],
+   "example": "deleteDuplicates({3, 1, 3, 2, 1})",
+   "page": "deleteDuplicates.md"
+  },
+  {
+   "name": "delta",
+   "summary": "the Kronecker delta of two integers: 1 if equal, else 0.",
+   "usage": [
+    [
+     "delta(i, j)",
+     "the Kronecker delta of two integers: 1 if equal, else 0."
+    ],
+    [
+     "delta(L)",
+     "for an index space L, its Kronecker delta tensor head."
+    ]
+   ],
+   "example": "delta(1, 1)\ndelta(1, 2)",
+   "page": "delta.md"
+  },
+  {
+   "name": "denominator",
+   "summary": "the denominator of the canonical rational form: real, integer coefficients, positive leading coefficient.",
+   "usage": [
+    [
+     "denominator(e)",
+     "the denominator of the canonical rational form: real, integer coefficients, positive leading coefficient."
+    ]
+   ],
+   "example": "denominator(x/2 + 1/y)",
+   "page": "denominator.md"
+  },
+  {
+   "name": "densityPlot",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "deps",
+   "summary": "the names f imports and the names captured with them, as list(list(imports), captured).",
+   "usage": [
+    [
+     "deps(f)",
+     "the names f imports and the names captured with them, as list(list(imports), captured)."
+    ],
+    [
+     "deps(obj::m)",
+     "the fields the member m reads."
+    ]
+   ],
+   "example": "m := 3\nT(v) := m v^2 / 2 @ uses(m)\nT(2)\nm := 100\nT(2)\ndeps(T)",
+   "page": "deps.md"
+  },
+  {
+   "name": "det",
+   "summary": "the determinant of a square matrix (a list of rows) or of a metric.",
+   "usage": [
+    [
+     "det(m)",
+     "the determinant of a square matrix (a list of rows) or of a metric."
+    ],
+    [
+     "det(g)",
+     "for g = metric(...), det g of the components."
+    ]
+   ],
+   "example": "det({{1, 2}, {3, 4}})\ndet({{a, b}, {c, d}})",
+   "page": "det.md"
+  },
+  {
+   "name": "diag",
+   "summary": "the diagonal matrix with the given entries.",
+   "usage": [
+    [
+     "diag(a1, a2, ...)",
+     "the diagonal matrix with the given entries."
+    ]
+   ],
+   "example": "diag(1, 2, 3)\ndet(diag(a, b, c))",
+   "page": "diag.md"
+  },
+  {
+   "name": "diagonalMatrix",
+   "summary": "the diagonal matrix whose diagonal is the given list.",
+   "usage": [
+    [
+     "diagonalMatrix({a1, a2, ...})",
+     "the diagonal matrix whose diagonal is the given list."
+    ]
+   ],
+   "example": "diagonalMatrix({a, b})\ninverse(diagonalMatrix({2, 4}))",
+   "page": "diagonalMatrix.md"
+  },
+  {
+   "name": "diff",
+   "summary": "the exact derivative ∂f/∂x.",
+   "usage": [
+    [
+     "diff(f, x)",
+     "the exact derivative ∂f/∂x."
+    ],
+    [
+     "diff(f, x, n)",
+     "the n-th derivative ∂ⁿf/∂xⁿ (all orders computed at once)."
+    ]
+   ],
+   "example": "diff(exp(x) * sin(x), x, 6)",
+   "page": "diff.md"
+  },
+  {
+   "name": "differences",
+   "summary": "the successive differences {e2 - e1, e3 - e2, ...}.",
+   "usage": [
+    [
+     "differences(list)",
+     "the successive differences {e2 - e1, e3 - e2, ...}."
+    ]
+   ],
+   "example": "differences({1, 4, 9, 16})\ndifferences({1/2, 1/3, 1/6})",
+   "page": "differences.md"
+  },
+  {
+   "name": "dimensions",
+   "summary": "the list {n1, n2, ...} of the sizes of a nested list along each level.",
+   "usage": [
+    [
+     "dimensions(list)",
+     "the list {n1, n2, ...} of the sizes of a nested list along each level."
+    ]
+   ],
+   "example": "dimensions({{1, 2, 3}, {4, 5, 6}})\ndimensions({1, 2, 3})",
+   "page": "dimensions.md"
+  },
+  {
+   "name": "do",
+   "summary": "evaluates body for k = a, ..., b.",
+   "usage": [
+    [
+     "do[k : a .. b](body)",
+     "evaluates body for k = a, ..., b."
+    ],
+    [
+     "do[k : list](body)",
+     "evaluates body for each element of a list."
+    ]
+   ],
+   "example": "s := 0\ndo[i : 1 .. 4](s := s + i)\ns",
+   "page": "do.md"
+  },
+  {
+   "name": "dot",
+   "summary": "the matrix, matrix-vector or vector (inner) product of lists, applied left to right.",
+   "usage": [
+    [
+     "dot(a, b, ...)",
+     "the matrix, matrix-vector or vector (inner) product of lists, applied left to right."
+    ],
+    [
+     "dot(c, m)",
+     "a scalar among lists multiplies."
+    ]
+   ],
+   "example": "m := {{1, 2}, {3, 4}}\ndot(m, m)\ndot(m, {1, 1})\ndot({1, 2}, {3, 4})",
+   "page": "dot.md"
+  },
+  {
+   "name": "drop",
+   "summary": "list without its first n elements.",
+   "usage": [
+    [
+     "drop(list, n)",
+     "list without its first n elements."
+    ],
+    [
+     "drop(list, -n)",
+     "list without its last n elements."
+    ]
+   ],
+   "example": "drop({1, 2, 3, 4, 5}, 2)\ndrop({1, 2, 3, 4, 5}, -2)",
+   "page": "drop.md"
+  },
+  {
+   "name": "dsolve",
+   "summary": "the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).",
+   "usage": [
+    [
+     "dsolve(eq, y(x))",
+     "the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs))."
+    ]
+   ],
+   "example": "dsolve(diff(y(x), x) - y(x), y(x))",
+   "page": "dsolve.md"
+  },
+  {
+   "name": "dynamicBlock",
+   "summary": "evaluates the body with the globals x, y temporarily given the values, restoring them afterwards.",
+   "usage": [
+    [
+     "dynamicBlock(local(x := v, y), body...)",
+     "evaluates the body with the globals x, y temporarily given the values, restoring them afterwards."
+    ]
+   ],
+   "example": "g := 2\ndynamicBlock(local(g := 7), g)\ng",
+   "page": "dynamicBlock.md"
+  },
+  {
+   "name": "einstein",
+   "summary": "the Einstein tensor G_ab = R_ab - R g_ab / 2 as a matrix.",
+   "usage": [
+    [
+     "einstein(g)",
+     "the Einstein tensor G_ab = R_ab - R g_ab / 2 as a matrix."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\neinstein(g)",
+   "page": "einstein.md"
+  },
+  {
+   "name": "ellipticE",
+   "summary": "the complete elliptic integral of the first kind, parameter m.",
+   "usage": [
+    [
+     "ellipticK(m)",
+     "the complete elliptic integral of the first kind, parameter m."
+    ],
+    [
+     "ellipticE(m)",
+     "the complete elliptic integral of the second kind."
+    ]
+   ],
+   "example": "diff(ellipticE(x), x)",
+   "page": "ellipticK.md"
+  },
+  {
+   "name": "ellipticF",
+   "summary": "The incomplete elliptic integrals F(φ|m) and E(φ|m), parameter m = k².",
+   "usage": [
+    [
+     "ellipticF(phi, m)",
+     "the incomplete elliptic integral of the first kind ∫₀^φ dθ/√(1 − m sin²θ)."
+    ],
+    [
+     "ellipticE(phi, m)",
+     "the incomplete integral of the second kind ∫₀^φ √(1 − m sin²θ) dθ (ellipticE(m) is the complete one)."
+    ]
+   ],
+   "example": "diff(ellipticF(phi, m), phi)",
+   "page": "ellipticF.md"
+  },
+  {
+   "name": "ellipticK",
+   "summary": "the complete elliptic integral of the first kind, parameter m.",
+   "usage": [
+    [
+     "ellipticK(m)",
+     "the complete elliptic integral of the first kind, parameter m."
+    ],
+    [
+     "ellipticE(m)",
+     "the complete elliptic integral of the second kind."
+    ]
+   ],
+   "example": "diff(ellipticE(x), x)",
+   "page": "ellipticK.md"
+  },
+  {
+   "name": "ellipticPi",
+   "summary": "The elliptic integral of the third kind Π(n; φ|m).",
+   "usage": [
+    [
+     "ellipticPi(n, m)",
+     "the complete elliptic integral of the third kind Π(n|m)."
+    ],
+    [
+     "ellipticPi(n, phi, m)",
+     "the incomplete integral ∫₀^φ dθ/((1 − n sin²θ)√(1 − m sin²θ))."
+    ]
+   ],
+   "example": "ellipticPi(0, m)",
+   "page": "ellipticPi.md"
+  },
+  {
+   "name": "enclosurePlot",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "epsilon",
+   "summary": "the Levi-Civita symbol: +1, -1 or 0 for integer indices (counted from 0 or from 1, any distinct integers).",
+   "usage": [
+    [
+     "epsilon(i, j, k, ...)",
+     "the Levi-Civita symbol: +1, -1 or 0 for integer indices (counted from 0 or from 1, any distinct integers)."
+    ]
+   ],
+   "example": "epsilon(0, 1, 2)\nepsilon(1, 0, 2)\nepsilon(0, 0, 1)",
+   "page": "epsilon.md"
+  },
+  {
+   "name": "erf",
+   "summary": "the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire).",
+   "usage": [
+    [
+     "erf(z)",
+     "the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire)."
+    ],
+    [
+     "erfc(z)",
+     "1 − erf(z)."
+    ]
+   ],
+   "example": "diff(erf(x), x)",
+   "page": "erf.md"
+  },
+  {
+   "name": "erfc",
+   "summary": "the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire).",
+   "usage": [
+    [
+     "erf(z)",
+     "the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire)."
+    ],
+    [
+     "erfc(z)",
+     "1 − erf(z)."
+    ]
+   ],
+   "example": "diff(erf(x), x)",
+   "page": "erf.md"
+  },
+  {
+   "name": "eulerLagrange",
+   "summary": "the Euler-Lagrange expression E_u = Σ (−D)^α ∂L/∂u_α (the field equation is E_u = 0).",
+   "usage": [
+    [
+     "euler_lagrange(L, u(x))",
+     "the Euler-Lagrange expression E_u = Σ (−D)^α ∂L/∂u_α (the field equation is E_u = 0)."
+    ],
+    [
+     "euler_lagrange(L, [u(x, y), v(x, y)])",
+     "a list, one per field (several independent variables are allowed)."
+    ]
+   ],
+   "example": "",
+   "page": "euler_lagrange.md"
+  },
+  {
+   "name": "evenQ",
+   "summary": "true if n is an even integer; false for any non-number.",
+   "usage": [
+    [
+     "evenQ(n)",
+     "true if n is an even integer; false for any non-number."
+    ]
+   ],
+   "example": "evenQ(4)\nevenQ(7)\nevenQ(x)",
+   "page": "evenQ.md"
+  },
+  {
+   "name": "exp",
+   "summary": "the exponential function eᶻ.",
+   "usage": [
+    [
+     "exp(z)",
+     "the exponential function eᶻ."
+    ]
+   ],
+   "example": "exp(x) * exp(2*x)",
+   "page": "exp.md"
+  },
+  {
+   "name": "expand",
+   "summary": "distributes products and positive integer powers of sums (over Q(i)).",
+   "usage": [
+    [
+     "expand(e)",
+     "distributes products and positive integer powers of sums (over Q(i))."
+    ],
+    [
+     "expand(e, max_terms=n)",
+     "raises `ExpansionBudgetExceeded` instead of producing more than n terms."
+    ],
+    [
+     "expand(e, modulus=p)",
+     "expands over F_p for a word-size prime p."
+    ]
+   ],
+   "example": "# raises: modulo p the expression must be a polynomial\nexpand(1/(x + 1), modulus=7)",
+   "page": "expand.md"
+  },
+  {
+   "name": "expandNumerator",
+   "summary": "e with the numerator of each rational part expanded, denominator kept as is.",
+   "usage": [
+    [
+     "expandNumerator(e)",
+     "e with the numerator of each rational part expanded, denominator kept as is."
+    ]
+   ],
+   "example": "expandNumerator((x + 1)^2/(x - 1)^2)",
+   "page": "expandNumerator.md"
+  },
+  {
+   "name": "expIntegralE",
+   "summary": "the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt.",
+   "usage": [
+    [
+     "expIntegralEi(z)",
+     "the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt."
+    ],
+    [
+     "expIntegralE(n, z)",
+     "E_n(z) = ∫₁^∞ e^(−zt) t^(−n) dt."
+    ]
+   ],
+   "example": "diff(expIntegralE(3, x), x)",
+   "page": "expIntegralEi.md"
+  },
+  {
+   "name": "expIntegralEi",
+   "summary": "the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt.",
+   "usage": [
+    [
+     "expIntegralEi(z)",
+     "the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt."
+    ],
+    [
+     "expIntegralE(n, z)",
+     "E_n(z) = ∫₁^∞ e^(−zt) t^(−n) dt."
+    ]
+   ],
+   "example": "diff(expIntegralE(3, x), x)",
+   "page": "expIntegralEi.md"
+  },
+  {
+   "name": "explain",
+   "summary": "The meaning of an error code.",
+   "usage": [
+    [
+     "explain(code)",
+     "what an error code means and which class raises it."
+    ]
+   ],
+   "example": "",
+   "page": "explain.md"
+  },
+  {
+   "name": "exponent",
+   "summary": "the highest power of x in the expanded polynomial e (0 for e = 0 or free of x).",
+   "usage": [
+    [
+     "exponent(e, x)",
+     "the highest power of x in the expanded polynomial e (0 for e = 0 or free of x)."
+    ]
+   ],
+   "example": "exponent(x^3 + 2x, x)\nexponent(y, x)",
+   "page": "exponent.md"
+  },
+  {
+   "name": "export",
+   "summary": "in a module file, the names it exports when imported.",
+   "usage": [
+    [
+     "export(a, b)",
+     "in a module file, the names it exports when imported."
+    ]
+   ],
+   "example": "mechx := module(\"mechx.ws\")\nmembers(mechx)\nmechx::T(3)",
+   "page": "export.md"
+  },
+  {
+   "name": "expressionGraph",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "expToTrig",
+   "summary": "exponentials with imaginary exponents combined into cos and sin.",
+   "usage": [
+    [
+     "exp_to_trig(expr)",
+     "exponentials with imaginary exponents combined into cos and sin."
+    ]
+   ],
+   "example": "exp_to_trig(exp(I*x))",
+   "page": "exp_to_trig.md"
+  },
+  {
+   "name": "factor",
+   "summary": "factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator.",
+   "usage": [
+    [
+     "factor(e)",
+     "factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator."
+    ],
+    [
+     "factor(e, gaussian=True)",
+     "factorisation over the Gaussian rationals Q(i), like Mathematica's `Factor[e, GaussianIntegers -> True]`."
+    ],
+    [
+     "factor(e, modulus=p)",
+     "factorisation over F_p, like `Factor[e, Modulus -> p]`."
+    ]
+   ],
+   "example": "",
+   "page": "factor.md"
+  },
+  {
+   "name": "factorial",
+   "summary": "n! for a non-negative integer n; Gamma(n + 1) for a rational n.",
+   "usage": [
+    [
+     "factorial(n)",
+     "n! for a non-negative integer n; Gamma(n + 1) for a rational n."
+    ]
+   ],
+   "example": "factorial(5)\nfactorial(20)",
+   "page": "factorial.md"
+  },
+  {
+   "name": "fderiv",
+   "summary": "the derivative of u of orders k1, k2, ... at the point (a1, a2, ...).",
+   "usage": [
+    [
+     "fderiv(u, seq(k1, k2, ...), a1, a2, ...)",
+     "the derivative of u of orders k1, k2, ... at the point (a1, a2, ...)."
+    ]
+   ],
+   "example": "u(x) := x^3\nfderiv(u, seq(1), 2)\nfderiv(u, seq(2), 2)",
+   "page": "fderiv.md"
+  },
+  {
+   "name": "fields",
+   "summary": "the fields of the object as a list of rules a -> value.",
+   "usage": [
+    [
+     "fields(obj)",
+     "the fields of the object as a list of rules a -> value."
+    ]
+   ],
+   "example": "Pair := class(\"Two numbers.\", fields(a, b := 1), ratio := a / b, scaled(k) := k ratio)\np := Pair(a := 3, b := 4)\nfields(p)\nfields(Pair(7))",
+   "page": "fields.md"
+  },
+  {
+   "name": "first",
+   "summary": "the first element of list (or the first term or factor of a sum or product).",
+   "usage": [
+    [
+     "first(list)",
+     "the first element of list (or the first term or factor of a sum or product)."
+    ]
+   ],
+   "example": "first({7, 8, 9})\nfirst({{1, 2}, {3}})",
+   "page": "first.md"
+  },
+  {
+   "name": "flatten",
+   "summary": "list with all nested lists spliced into one flat list.",
+   "usage": [
+    [
+     "flatten(list)",
+     "list with all nested lists spliced into one flat list."
+    ],
+    [
+     "flatten(list, n)",
+     "list flattened to at most n levels."
+    ]
+   ],
+   "example": "flatten({1, {2, {3, {4}}}})\nflatten({1, {2, {3, {4}}}}, 1)",
+   "page": "flatten.md"
+  },
+  {
+   "name": "floor",
+   "summary": "the greatest integer ≤ x.",
+   "usage": [
+    [
+     "floor(x)",
+     "the greatest integer ≤ x."
+    ],
+    [
+     "ceil(x)",
+     "the least integer ≥ x."
+    ],
+    [
+     "truncate(x)",
+     "x rounded towards 0 (Mathematica `IntegerPart`)."
+    ],
+    [
+     "round(x)",
+     "the nearest integer, ties to even: round(5/2) = 2 (as Mathematica's `Round`)."
+    ],
+    [
+     "fractionalPart(x)",
+     "x − truncate(x), with the sign of x."
+    ]
+   ],
+   "example": "",
+   "page": "floor.md"
+  },
+  {
+   "name": "fold",
+   "summary": "f applied successively: f(f(f(x, e1), e2), e3), ...",
+   "usage": [
+    [
+     "fold(f, x, list)",
+     "f applied successively: f(f(f(x, e1), e2), e3), ..."
+    ],
+    [
+     "fold(f, list)",
+     "the same, starting from the first element of list."
+    ]
+   ],
+   "example": "fold(f, x, {1, 2})\nfold((a, b) |-> a + 2 b, 0, {1, 2, 3})",
+   "page": "fold.md"
+  },
+  {
+   "name": "fractionalPart",
+   "summary": "the greatest integer ≤ x.",
+   "usage": [
+    [
+     "floor(x)",
+     "the greatest integer ≤ x."
+    ],
+    [
+     "ceil(x)",
+     "the least integer ≥ x."
+    ],
+    [
+     "truncate(x)",
+     "x rounded towards 0 (Mathematica `IntegerPart`)."
+    ],
+    [
+     "round(x)",
+     "the nearest integer, ties to even: round(5/2) = 2 (as Mathematica's `Round`)."
+    ],
+    [
+     "fractionalPart(x)",
+     "x − truncate(x), with the sign of x."
+    ]
+   ],
+   "example": "",
+   "page": "floor.md"
+  },
+  {
+   "name": "freeQ",
+   "summary": "true when no part of expr, at any level, matches p (a symbol, a value or a pattern).",
+   "usage": [
+    [
+     "freeQ(expr, p)",
+     "true when no part of expr, at any level, matches p (a symbol, a value or a pattern)."
+    ]
+   ],
+   "example": "freeQ(x^2 + y, z)\nfreeQ(x^2 + y, y)",
+   "page": "freeQ.md"
+  },
+  {
+   "name": "frobenius",
+   "summary": "the Frobenius series solutions of a linear ODE about x = 0, up to order n (default 6).",
+   "usage": [
+    [
+     "frobenius(eq, y(x), n)",
+     "the Frobenius series solutions of a linear ODE about x = 0, up to order n (default 6)."
+    ]
+   ],
+   "example": "frobenius(x^2 diff[x, x](y(x)) + x diff[x](y(x)) + (x^2 - 1/4) y(x), y(x), 4)",
+   "page": "frobenius.md"
+  },
+  {
+   "name": "gamma",
+   "summary": "Euler's Gamma function Γ(z) (FacetIR head `Gamma`).",
+   "usage": [
+    [
+     "gamma(z)",
+     "Euler's Gamma function Γ(z) (FacetIR head `Gamma`)."
+    ]
+   ],
+   "example": "diff(gamma(x), x)",
+   "page": "gamma.md"
+  },
+  {
+   "name": "gcd",
+   "summary": "the greatest common divisor of integers or rationals.",
+   "usage": [
+    [
+     "gcd(a, b, ...)",
+     "the greatest common divisor of integers or rationals."
+    ]
+   ],
+   "example": "gcd(12, 18)\ngcd(12, 18, 30)",
+   "page": "gcd.md"
+  },
+  {
+   "name": "geodesics",
+   "summary": "the geodesic equations as a list of expressions, each equal to zero.",
+   "usage": [
+    [
+     "geodesics(g, {x1(s), x2(s), ...})",
+     "the geodesic equations as a list of expressions, each equal to zero."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\ngeodesics(g, {th(s), ph(s)})",
+   "page": "geodesics.md"
+  },
+  {
+   "name": "get",
+   "summary": "the value stored under the key k in a table of coefficients.",
+   "usage": [
+    [
+     "get(d, k)",
+     "the value stored under the key k in a table of coefficients."
+    ]
+   ],
+   "example": "eq := diff[x, x](y(x)) + y(x) = 0\nrec := powerRecurrence(eq, y(x))\nrec\nget(rec, 0)\nget(rec, -2)",
+   "page": "get.md"
+  },
+  {
+   "name": "gridPlot",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "guide",
+   "summary": "The guides (task-oriented overviews) and their functions.",
+   "usage": [
+    [
+     "guide()",
+     "the list of guides."
+    ],
+    [
+     "guide(name)",
+     "one guide: its sections and functions."
+    ]
+   ],
+   "example": "print(guide())",
+   "page": "guide.md"
+  },
+  {
+   "name": "headQ",
+   "summary": "true when the head of expr is the named head (a string).",
+   "usage": [
+    [
+     "headQ(expr, head)",
+     "true when the head of expr is the named head (a string)."
+    ]
+   ],
+   "example": "headQ(5, \"Integer\")\nheadQ(1/2, \"Integer\")\nheadQ(1/2, \"Rational\")",
+   "page": "headQ.md"
+  },
+  {
+   "name": "help",
+   "summary": "Prints help on a function, a glob of names, or (for other objects) Python's help.",
+   "usage": [
+    [
+     "help(name)",
+     "prints the usage card: the call forms, the main options, one example."
+    ],
+    [
+     "help(name, full=True)",
+     "prints everything: details, options, conventions, errors, all examples."
+    ],
+    [
+     "help(\"*pattern*\")",
+     "lists the functions whose names (or aliases) match, with their summaries."
+    ]
+   ],
+   "example": "",
+   "page": "help.md"
+  },
+  {
+   "name": "hpl",
+   "summary": "the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).",
+   "usage": [
+    [
+     "hpl(x, m1, ..., mk)",
+     "the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1)."
+    ]
+   ],
+   "example": "hpl(x, 0, 1)",
+   "page": "hpl.md"
+  },
+  {
+   "name": "identity",
+   "summary": "the n x n identity matrix as a list of rows.",
+   "usage": [
+    [
+     "identity(n)",
+     "the n x n identity matrix as a list of rows."
+    ]
+   ],
+   "example": "identity(3)",
+   "page": "identity.md"
+  },
+  {
+   "name": "if",
+   "summary": "a when the condition c is true, b when false.",
+   "usage": [
+    [
+     "if(c, a, b)",
+     "a when the condition c is true, b when false."
+    ],
+    [
+     "if(c, a)",
+     "a when true, nothing (void) otherwise."
+    ]
+   ],
+   "example": "if(1 < 2, a, b)\nif(2 = 2, yes, no)\nif(2 < 1, a)",
+   "page": "if.md"
+  },
+  {
+   "name": "im",
+   "summary": "the imaginary part of z.",
+   "usage": [
+    [
+     "im(z)",
+     "the imaginary part of z."
+    ]
+   ],
+   "example": "",
+   "page": "im.md"
+  },
+  {
+   "name": "import",
+   "summary": "binds the names T and E from the module here.",
+   "usage": [
+    [
+     "import(\"file.ws\", T, E)",
+     "binds the names T and E from the module here."
+    ],
+    [
+     "import(\"file.ws\")",
+     "binds every exported name."
+    ]
+   ],
+   "example": "import(\"consts.ws\")\na\nb",
+   "page": "import.md"
+  },
+  {
+   "name": "indexRange",
+   "summary": "the named indices run over 0 .. n-1 in Einstein sums.",
+   "usage": [
+    [
+     "indexRange(n, i, j, ...)",
+     "the named indices run over 0 .. n-1 in Einstein sums."
+    ],
+    [
+     "indexRange(n)",
+     "the default range for indices not otherwise determined."
+    ]
+   ],
+   "example": "indexRange(3, i, j)\nv := {1, 2, 3}\nM := {{1, 0, 0}, {0, 2, 0}, {0, 0, 3}}\nv[i] v[i]\nM[i, i]",
+   "page": "indexRange.md"
+  },
+  {
+   "name": "indexSpace",
+   "summary": "an index space with a dimension and a symmetric metric (`metric=None`: no metric).",
+   "usage": [
+    [
+     "index_space(name, dim=None, metric=\"g\")",
+     "an index space with a dimension and a symmetric metric (`metric=None`: no metric)."
+    ]
+   ],
+   "example": "L",
+   "page": "index_space.md"
+  },
+  {
+   "name": "indices",
+   "summary": "binds the names to index labels of the index space L.",
+   "usage": [
+    [
+     "indices(L, a, b, c)",
+     "binds the names to index labels of the index space L."
+    ]
+   ],
+   "example": "L := indexSpace(\"L\", 4)\nindices(L, a, b, c)\ng := metricTensor(L)\ntensorReduce(g(a, -a))\ntensorReduce(g(a, b) g(-b, c))",
+   "page": "indices.md"
+  },
+  {
+   "name": "info",
+   "summary": "The help entry of a function as an object (Markdown in notebooks, JSON for programs).",
+   "usage": [
+    [
+     "info(name)",
+     "the help entry of a function as an object: `.usage`, `.options`, `.examples`, `.to_json()`; it renders as the full page in notebooks."
+    ]
+   ],
+   "example": "",
+   "page": "info.md"
+  },
+  {
+   "name": "integerPartitions",
+   "summary": "all partitions of n into positive parts, each in decreasing order.",
+   "usage": [
+    [
+     "integerPartitions(n)",
+     "all partitions of n into positive parts, each in decreasing order."
+    ],
+    [
+     "integerPartitions(n, k)",
+     "the partitions with at most k parts."
+    ],
+    [
+     "integerPartitions(n, {k})",
+     "the partitions with exactly k parts."
+    ],
+    [
+     "integerPartitions(n, {j, k})",
+     "the partitions with j to k parts."
+    ]
+   ],
+   "example": "integerPartitions(5)\nintegerPartitions(5, 2)",
+   "page": "integerPartitions.md"
+  },
+  {
+   "name": "integerQ",
+   "summary": "true when e is an exact integer.",
+   "usage": [
+    [
+     "integerQ(e)",
+     "true when e is an exact integer."
+    ]
+   ],
+   "example": "integerQ(4)\nintegerQ(1/2)\nintegerQ(x)",
+   "page": "integerQ.md"
+  },
+  {
+   "name": "integrate",
+   "summary": "Antiderivative or definite integral of f in x, every result checked.",
+   "usage": [
+    [
+     "integrate(f, x)",
+     "an antiderivative of f in x (no constant)."
+    ],
+    [
+     "integrate(f, x, a, b)",
+     "the definite integral from a to b (a, b may be -oo, oo)."
+    ],
+    [
+     "integrate(f, x, a, b, assume=\"a > b > u > c\")",
+     "a definite integral with parameters, valid in the stated region."
+    ],
+    [
+     "integrate(f, x, a, b, backend=\"arb\", digits=30)",
+     "the numerical value as a certified `Ball`."
+    ]
+   ],
+   "example": "integrate(x * sin(3*x), x)",
+   "page": "integrate.md"
+  },
+  {
+   "name": "intersection",
+   "summary": "the sorted distinct elements common to all the lists.",
+   "usage": [
+    [
+     "intersection(l1, l2, ...)",
+     "the sorted distinct elements common to all the lists."
+    ]
+   ],
+   "example": "intersection({1, 2, 3, 4}, {3, 4, 5}, {4, 3})\nintersection({1, 2, 3}, {4})",
+   "page": "intersection.md"
+  },
+  {
+   "name": "inverse",
+   "summary": "the inverse of a square matrix of expressions (a list of rows).",
+   "usage": [
+    [
+     "inverse(m)",
+     "the inverse of a square matrix of expressions (a list of rows)."
+    ]
+   ],
+   "example": "inverse({{1, 2}, {3, 4}})\ninverse({{a, b}, {c, d}})",
+   "page": "inverse.md"
+  },
+  {
+   "name": "jacobiAmplitude",
+   "summary": "Jacobi's elliptic functions sn, cn, dn and the amplitude am, parameter m.",
+   "usage": [
+    [
+     "jacobiSN(u, m)",
+     "the Jacobi elliptic function sn(u|m)."
+    ],
+    [
+     "jacobiCN(u, m)",
+     "cn(u|m)."
+    ],
+    [
+     "jacobiDN(u, m)",
+     "dn(u|m)."
+    ],
+    [
+     "jacobiAmplitude(u, m)",
+     "am(u|m), the inverse of ellipticF in φ."
+    ]
+   ],
+   "example": "diff(jacobiSN(u, m), u)",
+   "page": "jacobiSN.md"
+  },
+  {
+   "name": "jacobiCN",
+   "summary": "Jacobi's elliptic functions sn, cn, dn and the amplitude am, parameter m.",
+   "usage": [
+    [
+     "jacobiSN(u, m)",
+     "the Jacobi elliptic function sn(u|m)."
+    ],
+    [
+     "jacobiCN(u, m)",
+     "cn(u|m)."
+    ],
+    [
+     "jacobiDN(u, m)",
+     "dn(u|m)."
+    ],
+    [
+     "jacobiAmplitude(u, m)",
+     "am(u|m), the inverse of ellipticF in φ."
+    ]
+   ],
+   "example": "diff(jacobiSN(u, m), u)",
+   "page": "jacobiSN.md"
+  },
+  {
+   "name": "jacobiDN",
+   "summary": "Jacobi's elliptic functions sn, cn, dn and the amplitude am, parameter m.",
+   "usage": [
+    [
+     "jacobiSN(u, m)",
+     "the Jacobi elliptic function sn(u|m)."
+    ],
+    [
+     "jacobiCN(u, m)",
+     "cn(u|m)."
+    ],
+    [
+     "jacobiDN(u, m)",
+     "dn(u|m)."
+    ],
+    [
+     "jacobiAmplitude(u, m)",
+     "am(u|m), the inverse of ellipticF in φ."
+    ]
+   ],
+   "example": "diff(jacobiSN(u, m), u)",
+   "page": "jacobiSN.md"
+  },
+  {
+   "name": "jacobiSN",
+   "summary": "Jacobi's elliptic functions sn, cn, dn and the amplitude am, parameter m.",
+   "usage": [
+    [
+     "jacobiSN(u, m)",
+     "the Jacobi elliptic function sn(u|m)."
+    ],
+    [
+     "jacobiCN(u, m)",
+     "cn(u|m)."
+    ],
+    [
+     "jacobiDN(u, m)",
+     "dn(u|m)."
+    ],
+    [
+     "jacobiAmplitude(u, m)",
+     "am(u|m), the inverse of ellipticF in φ."
+    ]
+   ],
+   "example": "diff(jacobiSN(u, m), u)",
+   "page": "jacobiSN.md"
+  },
+  {
+   "name": "join",
+   "summary": "the concatenation of the lists (any number, including none empty).",
+   "usage": [
+    [
+     "join(l1, l2, ...)",
+     "the concatenation of the lists (any number, including none empty)."
+    ]
+   ],
+   "example": "join({1, 2}, {3}, {}, {4, 5})",
+   "page": "join.md"
+  },
+  {
+   "name": "kretschmann",
+   "summary": "the Kretschmann scalar R_abcd R^abcd.",
+   "usage": [
+    [
+     "kretschmann(g)",
+     "the Kretschmann scalar R_abcd R^abcd."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nkretschmann(g)",
+   "page": "kretschmann.md"
+  },
+  {
+   "name": "lam",
+   "summary": "an anonymous function of one variable.",
+   "usage": [
+    [
+     "x |-> body",
+     "an anonymous function of one variable."
+    ],
+    [
+     "(x, y) |-> body",
+     "an anonymous function of several variables."
+    ]
+   ],
+   "example": "sq(x) := x^2\nmap(sq, {1, 2, 3})\nmap((t |-> t^3), {1, 2, 3})",
+   "page": "lam.md"
+  },
+  {
+   "name": "laplacian",
+   "summary": "the Laplace-Beltrami operator of g applied to the scalar function f.",
+   "usage": [
+    [
+     "laplacian(g, f)",
+     "the Laplace-Beltrami operator of g applied to the scalar function f."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nlaplacian(g, cos(th))",
+   "page": "laplacian.md"
+  },
+  {
+   "name": "last",
+   "summary": "the last element of list (or the last term or factor of a sum or product).",
+   "usage": [
+    [
+     "last(list)",
+     "the last element of list (or the last term or factor of a sum or product)."
+    ]
+   ],
+   "example": "last({7, 8, 9})",
+   "page": "last.md"
+  },
+  {
+   "name": "lcm",
+   "summary": "the least common multiple of integers or rationals.",
+   "usage": [
+    [
+     "lcm(a, b, ...)",
+     "the least common multiple of integers or rationals."
+    ]
+   ],
+   "example": "lcm(4, 6)\nlcm(4, 6, 10)",
+   "page": "lcm.md"
+  },
+  {
+   "name": "length",
+   "summary": "the number of elements of a list, or of arguments of an expression (0 for an atom).",
+   "usage": [
+    [
+     "length(expr)",
+     "the number of elements of a list, or of arguments of an expression (0 for an atom)."
+    ]
+   ],
+   "example": "length({1, 2, 3})\nlength({})",
+   "page": "length.md"
+  },
+  {
+   "name": "leviCivita",
+   "summary": "the Levi-Civita tensor of a space with an integer dimension and a metric.",
+   "usage": [
+    [
+     "levi_civita(space, signature)",
+     "the Levi-Civita tensor of a space with an integer dimension and a metric."
+    ]
+   ],
+   "example": "",
+   "page": "levi_civita.md"
+  },
+  {
+   "name": "lhs",
+   "summary": "the left-hand side of an equation or rule; any other expression is returned unchanged.",
+   "usage": [
+    [
+     "lhs(eq)",
+     "the left-hand side of an equation or rule; any other expression is returned unchanged."
+    ]
+   ],
+   "example": "lhs(x + 1 = 2)\nlhs(x -> 3)",
+   "page": "lhs.md"
+  },
+  {
+   "name": "lieAlgebra",
+   "summary": "the universal enveloping algebra (PBW order) of the Lie algebra with [g_i, g_j] = bracket(i, j).",
+   "usage": [
+    [
+     "lieAlgebra({g1, g2, ...}, (i, j) |-> bracket)",
+     "the universal enveloping algebra (PBW order) of the Lie algebra with [g_i, g_j] = bracket(i, j)."
+    ]
+   ],
+   "example": "sl2 := lieAlgebra({e, f, h}, (i, j) |-> part({{0, h, -2 e}, {0, 0, 2 f}, {0, 0, 0}}, i + 1, j + 1))\ncomm(e, f)\ncomm(h, e)",
+   "page": "lieAlgebra.md"
+  },
+  {
+   "name": "lim",
+   "summary": "the limit of e as x approaches a (a may be inf).",
+   "usage": [
+    [
+     "lim[x -> a](e)",
+     "the limit of e as x approaches a (a may be inf)."
+    ]
+   ],
+   "example": "lim[x -> 0](sin(x)/x)\nlim[x -> inf]((1 + 1/x)^x)\nlim[x -> 0](1/x)",
+   "page": "lim.md"
+  },
+  {
+   "name": "limit",
+   "summary": "the two-sided limit of f as x → a.",
+   "usage": [
+    [
+     "limit(f, x, a)",
+     "the two-sided limit of f as x → a."
+    ],
+    [
+     "limit(f, x, a, \"+\")",
+     "the limit from above (\"+\" or \"above\"); \"-\" or \"below\" from below."
+    ],
+    [
+     "limit(f, x, oo)",
+     "the limit as x → +∞; `-oo` for x → −∞."
+    ]
+   ],
+   "example": "limit(sin(x) / x, x, 0)",
+   "page": "limit.md"
+  },
+  {
+   "name": "listPlot",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "listQ",
+   "summary": "true when e is a list.",
+   "usage": [
+    [
+     "listQ(e)",
+     "true when e is a list."
+    ]
+   ],
+   "example": "listQ({1, 2})\nlistQ({})\nlistQ(5)",
+   "page": "listQ.md"
+  },
+  {
+   "name": "load",
+   "summary": "restores an object saved with save.",
+   "usage": [
+    [
+     "load(\"file\")",
+     "restores an object saved with save."
+    ]
+   ],
+   "example": "Pair := class(\"Two numbers.\", fields(a, b := 1), ratio := a / b, scaled(k) := k ratio)\np := Pair(a := 3, b := 4)\np::ratio\nsave(p, \"p.json\")\nr := load(\"p.json\")\ncached(r)\nr = p",
+   "page": "load.md"
+  },
+  {
+   "name": "local",
+   "summary": "declares names local to the enclosing block, optionally with initial values.",
+   "usage": [
+    [
+     "local(a, b := 1, ...)",
+     "declares names local to the enclosing block, optionally with initial values."
+    ]
+   ],
+   "example": "x := 10\nblock(local(x := 1), x + 1)\nx",
+   "page": "local.md"
+  },
+  {
+   "name": "log",
+   "summary": "the natural logarithm (principal branch, cut along (−∞, 0]).",
+   "usage": [
+    [
+     "log(z)",
+     "the natural logarithm (principal branch, cut along (−∞, 0])."
+    ]
+   ],
+   "example": "log(Fraction(1, 2))",
+   "page": "log.md"
+  },
+  {
+   "name": "lower",
+   "summary": "T with all its indices lowered with g_ab.",
+   "usage": [
+    [
+     "lower(g, T)",
+     "T with all its indices lowered with g_ab."
+    ],
+    [
+     "lower(g, T, k1, k2, ...)",
+     "only the index slots k1, k2, ... (counted from 0) are lowered."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nlower(g, {1, 2})",
+   "page": "lower.md"
+  },
+  {
+   "name": "map",
+   "summary": "the list {f(e1), f(e2), ...}.",
+   "usage": [
+    [
+     "map(f, list)",
+     "the list {f(e1), f(e2), ...}."
+    ],
+    [
+     "map(f, a + b + ...)",
+     "f applied to each term of a sum or factor of a product, rebuilt with the same head."
+    ]
+   ],
+   "example": "map(f, {1, 2, 3})\nmap(x |-> x^2, {1, 2, 3})",
+   "page": "map.md"
+  },
+  {
+   "name": "mapApply",
+   "summary": "f applied to the elements of each sublist: {f(x1, x2, ...), ...}.",
+   "usage": [
+    [
+     "mapApply(f, list)",
+     "f applied to the elements of each sublist: {f(x1, x2, ...), ...}."
+    ]
+   ],
+   "example": "mapApply(f, {{1, 2}, {3, 4}})",
+   "page": "mapApply.md"
+  },
+  {
+   "name": "mapAt",
+   "summary": "list with f applied to its k-th element (negative k counts from the end).",
+   "usage": [
+    [
+     "mapAt(f, list, k)",
+     "list with f applied to its k-th element (negative k counts from the end)."
+    ],
+    [
+     "mapAt(f, list, {i, j, ...})",
+     "f applied to the deep part list[[i, j, ...]]."
+    ],
+    [
+     "mapAt(f, list, {{p1}, {p2}, ...})",
+     "f applied at several positions, each pi an index or an index list."
+    ]
+   ],
+   "example": "mapAt(f, {a, b, c, d}, 2)\nmapAt(f, {a, b, c, d}, -1)",
+   "page": "mapAt.md"
+  },
+  {
+   "name": "mapThread",
+   "summary": "the list {f(l1[1], l2[1], ...), f(l1[2], l2[2], ...), ...}.",
+   "usage": [
+    [
+     "mapThread(f, {l1, l2, ...})",
+     "the list {f(l1[1], l2[1], ...), f(l1[2], l2[2], ...), ...}."
+    ]
+   ],
+   "example": "mapThread(f, {{a, b}, {c, d}})\nmapThread((x, y) |-> x + y, {{1, 2, 3}, {10, 20, 30}})",
+   "page": "mapThread.md"
+  },
+  {
+   "name": "matchQ",
+   "summary": "true when expr matches pattern.",
+   "usage": [
+    [
+     "matchQ(expr, pattern)",
+     "true when expr matches pattern."
+    ]
+   ],
+   "example": "matchQ(f(1, 2), f(?a, ?b))\nmatchQ(f(1, 2), f(?a))",
+   "page": "matchQ.md"
+  },
+  {
+   "name": "matrix",
+   "summary": "a matrix from rows given as separate list arguments.",
+   "usage": [
+    [
+     "matrix(row1, row2, ...)",
+     "a matrix from rows given as separate list arguments."
+    ],
+    [
+     "matrix({row1, row2, ...})",
+     "the same from one list of rows."
+    ]
+   ],
+   "example": "matrix({1, 2}, {3, 4})\ndet(matrix({a, b}, {c, d}))",
+   "page": "matrix.md"
+  },
+  {
+   "name": "matrixExp",
+   "summary": "the exact matrix exponential of a square matrix whose characteristic polynomial factors into linear and quadratic factors.",
+   "usage": [
+    [
+     "matrixExp(m)",
+     "the exact matrix exponential of a square matrix whose characteristic polynomial factors into linear and quadratic factors."
+    ]
+   ],
+   "example": "matrixExp({{0, 1}, {0, 0}})\nmatrixExp({{a, 0}, {0, b}})\nmatrixExp({{0, 1}, {-1, 0}})",
+   "page": "matrixExp.md"
+  },
+  {
+   "name": "max",
+   "summary": "the least of real values.",
+   "usage": [
+    [
+     "minimum(a1, ..., an), wolfsymb.min(...)",
+     "the least of real values."
+    ],
+    [
+     "maximum(a1, ..., an), wolfsymb.max(...)",
+     "the greatest."
+    ],
+    [
+     "clamp(x, lo, hi)",
+     "min(max(x, lo), hi), as Mathematica's `Clip[x, {lo, hi}]`."
+    ]
+   ],
+   "example": "clamp(x, 0, 1)",
+   "page": "minimum.md"
+  },
+  {
+   "name": "memberQ",
+   "summary": "true when x equals one of the elements of list.",
+   "usage": [
+    [
+     "memberQ(list, x)",
+     "true when x equals one of the elements of list."
+    ]
+   ],
+   "example": "memberQ({1, 2, 3}, 2)\nmemberQ({1, 2, 3}, 5)",
+   "page": "memberQ.md"
+  },
+  {
+   "name": "members",
+   "summary": "the members (properties and methods) of a class, an object's class or a module.",
+   "usage": [
+    [
+     "members(C)",
+     "the members (properties and methods) of a class, an object's class or a module."
+    ]
+   ],
+   "example": "Pair := class(\"Two numbers.\", fields(a, b := 1), ratio := a / b, scaled(k) := k ratio)\nmembers(Pair)\np := Pair(a := 1)\nmembers(p)",
+   "page": "members.md"
+  },
+  {
+   "name": "metric",
+   "summary": "a metric with components g (list of rows) in the coordinates coords.",
+   "usage": [
+    [
+     "Metric(g, coords)",
+     "a metric with components g (list of rows) in the coordinates coords."
+    ],
+    [
+     "m.christoffel(), m.riemann(), m.ricci(), m.ricci_scalar(), m.einstein()",
+     "Γ^a_bc, R^a_bcd, R_ab, R and G_ab as nested lists."
+    ],
+    [
+     "m.kretschmann(), m.riemann_lower()",
+     "R_abcd R^abcd and R_abcd."
+    ],
+    [
+     "m.inverse(), m.det(), m.sqrt_det()",
+     "g^ab, det g and sqrt|det g| (positive root, factor by factor)."
+    ],
+    [
+     "m.laplacian(f), m.geodesic_equations([x1(s), ...])",
+     "the Laplace-Beltrami operator and the geodesic equations."
+    ]
+   ],
+   "example": "",
+   "page": "Metric.md"
+  },
+  {
+   "name": "metricTensor",
+   "summary": "the metric tensor head g of an index space L (for abstract-index computations).",
+   "usage": [
+    [
+     "metricTensor(L)",
+     "the metric tensor head g of an index space L (for abstract-index computations)."
+    ],
+    [
+     "metricTensor(g)",
+     "the component matrix of a metric object g made by `metric(...)`."
+    ]
+   ],
+   "example": "L := indexSpace(\"L\", 4)\nmetricTensor(L)",
+   "page": "metricTensor.md"
+  },
+  {
+   "name": "min",
+   "summary": "the least of real values.",
+   "usage": [
+    [
+     "minimum(a1, ..., an), wolfsymb.min(...)",
+     "the least of real values."
+    ],
+    [
+     "maximum(a1, ..., an), wolfsymb.max(...)",
+     "the greatest."
+    ],
+    [
+     "clamp(x, lo, hi)",
+     "min(max(x, lo), hi), as Mathematica's `Clip[x, {lo, hi}]`."
+    ]
+   ],
+   "example": "clamp(x, 0, 1)",
+   "page": "minimum.md"
+  },
+  {
+   "name": "mixed",
+   "summary": "T^a_b from T_ab: the first index raised.",
+   "usage": [
+    [
+     "mixed(g, T)",
+     "T^a_b from T_ab: the first index raised."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nmixed(g, {{1, 0}, {0, 1}})",
+   "page": "mixed.md"
+  },
+  {
+   "name": "mod",
+   "summary": "a modulo b for integers or rationals, with the sign of b (floor convention).",
+   "usage": [
+    [
+     "mod(a, b)",
+     "a modulo b for integers or rationals, with the sign of b (floor convention)."
+    ]
+   ],
+   "example": "mod(17, 5)\nmod(-7, 5)",
+   "page": "mod.md"
+  },
+  {
+   "name": "module",
+   "summary": "runs another script and returns its exports as a namespace.",
+   "usage": [
+    [
+     "module(\"file.ws\")",
+     "runs another script and returns its exports as a namespace."
+    ]
+   ],
+   "example": "mech := module(\"mech.ws\")\nmech::T(3)\nmech::m\nmembers(mech)",
+   "page": "module.md"
+  },
+  {
+   "name": "most",
+   "summary": "list without its last element.",
+   "usage": [
+    [
+     "most(list)",
+     "list without its last element."
+    ]
+   ],
+   "example": "most({1, 2, 3})\nmost({1})",
+   "page": "most.md"
+  },
+  {
+   "name": "mpl",
+   "summary": "Goncharov's multiple polylogarithm G(a₁,…,a_n; y) as an expression.",
+   "usage": [
+    [
+     "mpl(y, a1, ..., an)",
+     "Goncharov's multiple polylogarithm G(a₁,…,a_n; y) as an expression."
+    ]
+   ],
+   "example": "mpl(y, 1)",
+   "page": "mpl.md"
+  },
+  {
+   "name": "N",
+   "summary": "e as a certified numerical enclosure with 20 digits (symbolic parts stay exact).",
+   "usage": [
+    [
+     "N(e)",
+     "e as a certified numerical enclosure with 20 digits (symbolic parts stay exact)."
+    ],
+    [
+     "N(e, digits)",
+     "the same with the given number of digits."
+    ],
+    [
+     "N({e1, e2, ...}, digits)",
+     "N applied to each element of a list."
+    ]
+   ],
+   "example": "N(pi)\nN(sqrt(2), 40)",
+   "page": "N.md"
+  },
+  {
+   "name": "nabla",
+   "summary": "∇_index expr for the Levi-Civita connection (Leibniz rule).",
+   "usage": [
+    [
+     "covariant_derivative(expr, index)",
+     "∇_index expr for the Levi-Civita connection (Leibniz rule)."
+    ]
+   ],
+   "example": "covariant_derivative(T(a, b), -c)",
+   "page": "covariant_derivative.md"
+  },
+  {
+   "name": "names",
+   "summary": "Function names matching a glob pattern.",
+   "usage": [
+    [
+     "names(pattern=\"*\")",
+     "the function names matching a glob pattern (`*`, `?`), case-insensitive, aliases included."
+    ]
+   ],
+   "example": "",
+   "page": "names.md"
+  },
+  {
+   "name": "nest",
+   "summary": "f applied n times to x.",
+   "usage": [
+    [
+     "nest(f, x, n)",
+     "f applied n times to x."
+    ]
+   ],
+   "example": "nest(f, x, 3)\nnest(x |-> 2 x, 1, 10)",
+   "page": "nest.md"
+  },
+  {
+   "name": "nestList",
+   "summary": "the list {x, f(x), f(f(x)), ..., f^n(x)} of n + 1 iterates.",
+   "usage": [
+    [
+     "nestList(f, x, n)",
+     "the list {x, f(x), f(f(x)), ..., f^n(x)} of n + 1 iterates."
+    ]
+   ],
+   "example": "nestList(f, x, 3)\nnestList(x |-> x^2, 2, 4)",
+   "page": "nestList.md"
+  },
+  {
+   "name": "normal",
+   "summary": "the polynomial part of a series object, as an ordinary expression.",
+   "usage": [
+    [
+     "normal(s)",
+     "the polynomial part of a series object, as an ordinary expression."
+    ]
+   ],
+   "example": "s := series[x -> 0](exp(x))\nnormal(s)",
+   "page": "normal.md"
+  },
+  {
+   "name": "not",
+   "summary": "Boolean -> Boolean",
+   "usage": [],
+   "example": "",
+   "page": "not_.md"
+  },
+  {
+   "name": "numberQ",
+   "summary": "true when e is an exact number or a numerical enclosure.",
+   "usage": [
+    [
+     "numberQ(e)",
+     "true when e is an exact number or a numerical enclosure."
+    ]
+   ],
+   "example": "numberQ(3)\nnumberQ(1/2)\nnumberQ(x)",
+   "page": "numberQ.md"
+  },
+  {
+   "name": "numerator",
+   "summary": "the numerator of the canonical rational form, with integer coefficients.",
+   "usage": [
+    [
+     "numerator(e)",
+     "the numerator of the canonical rational form, with integer coefficients."
+    ]
+   ],
+   "example": "numerator(x/2 + 1/y)",
+   "page": "numerator.md"
+  },
+  {
+   "name": "oddQ",
+   "summary": "true if n is an odd integer; false for any non-number.",
+   "usage": [
+    [
+     "oddQ(n)",
+     "true if n is an odd integer; false for any non-number."
+    ]
+   ],
+   "example": "oddQ(7)\noddQ(-3)\noddQ(x)",
+   "page": "oddQ.md"
+  },
+  {
+   "name": "op",
+   "summary": "the operator g -> f(g) from a function f (a pure function or a name), usable in sums, products and powers.",
+   "usage": [
+    [
+     "op(f)",
+     "the operator g -> f(g) from a function f (a pure function or a name), usable in sums, products and powers."
+    ]
+   ],
+   "example": "D := op(g |-> diff[x](g))\napply(D, x^3)",
+   "page": "op.md"
+  },
+  {
+   "name": "options",
+   "summary": "The options of a function with their types, defaults and meanings.",
+   "usage": [
+    [
+     "options(name)",
+     "the options of a function: {name: {\"type\", \"default\", \"doc\"}}."
+    ]
+   ],
+   "example": "",
+   "page": "options.md"
+  },
+  {
+   "name": "outer",
+   "summary": "the matrix {{f(a, b) for b in l2} for a in l1}.",
+   "usage": [
+    [
+     "outer(f, l1, l2)",
+     "the matrix {{f(a, b) for b in l2} for a in l1}."
+    ],
+    [
+     "outer(f, l1, l2, l3, ...)",
+     "the nested list, one level per list, of f(a, b, c, ...) over all combinations."
+    ]
+   ],
+   "example": "outer(f, {1, 2}, {a, b, c})\nouter((x, y) |-> x y, {1, 2, 3}, {1, 2, 3})",
+   "page": "outer.md"
+  },
+  {
+   "name": "overlayPlot",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "padLeft",
+   "summary": "list padded with 0 on the left (or cut, keeping the last n elements) to length n.",
+   "usage": [
+    [
+     "padLeft(list, n)",
+     "list padded with 0 on the left (or cut, keeping the last n elements) to length n."
+    ],
+    [
+     "padLeft(list, n, x)",
+     "the same, padding with x."
+    ]
+   ],
+   "example": "padLeft({1, 2}, 5)\npadLeft({1, 2}, 5, x)",
+   "page": "padLeft.md"
+  },
+  {
+   "name": "padRight",
+   "summary": "list padded with 0 on the right (or cut, keeping the first n elements) to length n.",
+   "usage": [
+    [
+     "padRight(list, n)",
+     "list padded with 0 on the right (or cut, keeping the first n elements) to length n."
+    ],
+    [
+     "padRight(list, n, x)",
+     "the same, padding with x."
+    ]
+   ],
+   "example": "padRight({1, 2}, 5)\npadRight({1, 2}, 5, x)",
+   "page": "padRight.md"
+  },
+  {
+   "name": "parametricPlot",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "part",
+   "summary": "the i-th part of a list or expression (1-based; negative i counts from the end).",
+   "usage": [
+    [
+     "part(expr, i)",
+     "the i-th part of a list or expression (1-based; negative i counts from the end)."
+    ],
+    [
+     "part(expr, i, j, ...)",
+     "the part at successive levels, as `expr[[i, j, ...]]`."
+    ],
+    [
+     "part(expr, {i1, i2, ...})",
+     "the list of the parts at those indices."
+    ],
+    [
+     "part(expr, All, j)",
+     "the j-th part of every element."
+    ],
+    [
+     "part(expr, span(i, j))",
+     "the parts i through j (a span; `span(2, -1)` is from the second to the last)."
+    ],
+    [
+     "part(expr, i .. j)",
+     "the same for a positive range."
+    ]
+   ],
+   "example": "part({a, b, c, d}, 2)\npart({a, b, c, d}, -1)\npart({{1, 2}, {3, 4}}, 2, 1)",
+   "page": "part.md"
+  },
+  {
+   "name": "partial",
+   "summary": "the partial derivative of e with respect to any subexpression node (a symbol or a derivative).",
+   "usage": [
+    [
+     "partial(e, node)",
+     "the partial derivative of e with respect to any subexpression node (a symbol or a derivative)."
+    ]
+   ],
+   "example": "partial(x^2 y, x)\npartial(diff[s](t(s))^2, diff[s](t(s)))",
+   "page": "partial.md"
+  },
+  {
+   "name": "partition",
+   "summary": "the consecutive non-overlapping sublists of length n (an incomplete tail is dropped).",
+   "usage": [
+    [
+     "partition(list, n)",
+     "the consecutive non-overlapping sublists of length n (an incomplete tail is dropped)."
+    ],
+    [
+     "partition(list, n, d)",
+     "the sublists of length n starting every d elements."
+    ]
+   ],
+   "example": "partition({1, 2, 3, 4, 5, 6, 7}, 3)\npartition({1, 2, 3, 4, 5}, 2, 1)",
+   "page": "partition.md"
+  },
+  {
+   "name": "permutations",
+   "summary": "all distinct orderings of list, in lexicographic order of positions.",
+   "usage": [
+    [
+     "permutations(list)",
+     "all distinct orderings of list, in lexicographic order of positions."
+    ],
+    [
+     "permutations(list, n)",
+     "all distinct arrangements of n elements."
+    ],
+    [
+     "permutations(list, {n})",
+     "the same."
+    ]
+   ],
+   "example": "permutations({a, b, c})\npermutations({a, b, c}, 2)",
+   "page": "permutations.md"
+  },
+  {
+   "name": "piecewise",
+   "summary": "the first value whose condition holds, else the default.",
+   "usage": [
+    [
+     "piecewise([(v1, c1), ..., (vk, ck)], default=0)",
+     "the first value whose condition holds, else the default."
+    ]
+   ],
+   "example": "to_mathematica(pw)",
+   "page": "piecewise.md"
+  },
+  {
+   "name": "plot",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "plot3d",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "pochhammer",
+   "summary": "the rising factorial a (a + 1) ... (a + n - 1); for a negative integer n, 1/((a - |n|) ... (a - 1)).",
+   "usage": [
+    [
+     "pochhammer(a, n)",
+     "the rising factorial a (a + 1) ... (a + n - 1); for a negative integer n, 1/((a - |n|) ... (a - 1))."
+    ]
+   ],
+   "example": "pochhammer(3, 4)\npochhammer(x, 3)",
+   "page": "pochhammer.md"
+  },
+  {
+   "name": "position",
+   "summary": "the list of the positions {k1, k2, ...} of the parts of expr that match p (a value or a pattern), at every level.",
+   "usage": [
+    [
+     "position(expr, p)",
+     "the list of the positions {k1, k2, ...} of the parts of expr that match p (a value or a pattern), at every level."
+    ]
+   ],
+   "example": "position({a, b, a, c, a}, a)",
+   "page": "position.md"
+  },
+  {
+   "name": "powerExpand",
+   "summary": "(x y)^p → x^p y^p, (x^a)^p → x^(a p), log(x y) → log x + log y: identities valid for positive quantities.",
+   "usage": [
+    [
+     "power_expand(e)",
+     "(x y)^p → x^p y^p, (x^a)^p → x^(a p), log(x y) → log x + log y: identities valid for positive quantities."
+    ]
+   ],
+   "example": "",
+   "page": "power_expand.md"
+  },
+  {
+   "name": "powerRecurrence",
+   "summary": "{j: c_j(m)} with L[x^m] = Σ_j c_j(m) x^(m+j) for the linear operator L of the equation.",
+   "usage": [
+    [
+     "power_recurrence(eq, y(x))",
+     "{j: c_j(m)} with L[x^m] = Σ_j c_j(m) x^(m+j) for the linear operator L of the equation."
+    ]
+   ],
+   "example": "# Hermite's equation: c_(k+2)/c_k = 2(k - n)/((k+1)(k+2))\npower_recurrence(diff(y(x), x, 2) - 2*x*diff(y(x), x) + 2*k*y(x), y(x))",
+   "page": "power_recurrence.md"
+  },
+  {
+   "name": "prepend",
+   "summary": "list with x added as a first element.",
+   "usage": [
+    [
+     "prepend(list, x)",
+     "list with x added as a first element."
+    ]
+   ],
+   "example": "prepend({1, 2}, 0)",
+   "page": "prepend.md"
+  },
+  {
+   "name": "print",
+   "summary": "prints the values, one per line, indented.",
+   "usage": [
+    [
+     "print(e, ...)",
+     "prints the values, one per line, indented."
+    ]
+   ],
+   "example": "print(x^2)\nprint(\"a note\", {1, 2})",
+   "page": "print.md"
+  },
+  {
+   "name": "product",
+   "summary": "the product of e for k = a, ..., b.",
+   "usage": [
+    [
+     "product[k : a .. b](e)",
+     "the product of e for k = a, ..., b."
+    ],
+    [
+     "product[k : list](e)",
+     "the product over the elements of a list."
+    ]
+   ],
+   "example": "product[k : 1 .. 5](k)\nproduct[k : 1 .. 0](k)",
+   "page": "product.md"
+  },
+  {
+   "name": "publishPlot",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "quotient",
+   "summary": "the floor of a/b for integers or rationals.",
+   "usage": [
+    [
+     "quotient(a, b)",
+     "the floor of a/b for integers or rationals."
+    ]
+   ],
+   "example": "quotient(17, 5)\nquotient(-7, 5)",
+   "page": "quotient.md"
+  },
+  {
+   "name": "raise",
+   "summary": "T with all its indices raised with g^ab.",
+   "usage": [
+    [
+     "raise(g, T)",
+     "T with all its indices raised with g^ab."
+    ],
+    [
+     "raise(g, T, k1, k2, ...)",
+     "only the index slots k1, k2, ... (counted from 0) are raised."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nraise(g, {1, 1}, 0)\nraise(g, {{1, 0}, {0, 1}})",
+   "page": "raise.md"
+  },
+  {
+   "name": "range",
+   "summary": "the list {1, 2, ..., n}.",
+   "usage": [
+    [
+     "range(n)",
+     "the list {1, 2, ..., n}."
+    ],
+    [
+     "range(a, b)",
+     "the list {a, a + 1, ..., } of the values a + k not above b."
+    ],
+    [
+     "range(a, b, step)",
+     "the list {a, a + step, ...} of the values not above b."
+    ]
+   ],
+   "example": "range(5)\nrange(2, 6)",
+   "page": "range.md"
+  },
+  {
+   "name": "rangeList",
+   "summary": "the list {1, ..., n}; same as `range(n)`.",
+   "usage": [
+    [
+     "rangeList(n)",
+     "the list {1, ..., n}; same as `range(n)`."
+    ],
+    [
+     "rangeList(a, b)",
+     "the list of the values a, a + 1, ... not above b."
+    ],
+    [
+     "rangeList(a, b, step)",
+     "the list of the values a, a + step, ... not above b."
+    ]
+   ],
+   "example": "rangeList(4)\nrangeList(3, 7)",
+   "page": "rangeList.md"
+  },
+  {
+   "name": "rationalize",
+   "summary": "a rational p/q with |x - p/q| < 10^-4/q^2 if one exists, else x unchanged.",
+   "usage": [
+    [
+     "rationalize(x)",
+     "a rational p/q with |x - p/q| < 10^-4/q^2 if one exists, else x unchanged."
+    ],
+    [
+     "rationalize(x, dx)",
+     "the rational with the smallest denominator within dx of x; dx = 0 converts exactly."
+    ]
+   ],
+   "example": "rationalize(N(1/3))\nrationalize(N(pi), 1/100)\nrationalize(N(sqrt(2)), 1/100)",
+   "page": "rationalize.md"
+  },
+  {
+   "name": "re",
+   "summary": "the real part of z.",
+   "usage": [
+    [
+     "re(z)",
+     "the real part of z."
+    ]
+   ],
+   "example": "",
+   "page": "re.md"
+  },
+  {
+   "name": "reap",
+   "summary": "list(value of e, list(list(sown values))), the values passed to sow(x) while e ran.",
+   "usage": [
+    [
+     "reap(e)",
+     "list(value of e, list(list(sown values))), the values passed to sow(x) while e ran."
+    ]
+   ],
+   "example": "reap(sow(1) + sow(2))\nreap(4)",
+   "page": "reap.md"
+  },
+  {
+   "name": "rest",
+   "summary": "list without its first element.",
+   "usage": [
+    [
+     "rest(list)",
+     "list without its first element."
+    ]
+   ],
+   "example": "rest({1, 2, 3})\nrest({1})",
+   "page": "rest.md"
+  },
+  {
+   "name": "reverse",
+   "summary": "list in reverse order.",
+   "usage": [
+    [
+     "reverse(list)",
+     "list in reverse order."
+    ]
+   ],
+   "example": "reverse({1, 2, 3})",
+   "page": "reverse.md"
+  },
+  {
+   "name": "rhs",
+   "summary": "the right-hand side of an equation or rule; any other expression is returned unchanged.",
+   "usage": [
+    [
+     "rhs(eq)",
+     "the right-hand side of an equation or rule; any other expression is returned unchanged."
+    ]
+   ],
+   "example": "rhs(x + 1 = 2)\nrhs(x -> 3)",
+   "page": "rhs.md"
+  },
+  {
+   "name": "ricci",
+   "summary": "the Ricci tensor R_bd = R^a_bad as a matrix.",
+   "usage": [
+    [
+     "ricci(g)",
+     "the Ricci tensor R_bd = R^a_bad as a matrix."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nricci(g)",
+   "page": "ricci.md"
+  },
+  {
+   "name": "ricciScalar",
+   "summary": "the scalar curvature R = g^ab R_ab.",
+   "usage": [
+    [
+     "ricciScalar(g)",
+     "the scalar curvature R = g^ab R_ab."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nricciScalar(g)",
+   "page": "ricciScalar.md"
+  },
+  {
+   "name": "riemann",
+   "summary": "the Riemann tensor as a nested list R[a][b][c][d] = R^a_bcd (first index up).",
+   "usage": [
+    [
+     "riemann(g)",
+     "the Riemann tensor as a nested list R[a][b][c][d] = R^a_bcd (first index up)."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nriemann(g)",
+   "page": "riemann.md"
+  },
+  {
+   "name": "riemannSymmetry",
+   "summary": "the mono-term symmetries R_abcd = −R_bacd = −R_abdc = R_cdab.",
+   "usage": [
+    [
+     "riemann_symmetry()",
+     "the mono-term symmetries R_abcd = −R_bacd = −R_abdc = R_cdab."
+    ]
+   ],
+   "example": "canonicalize_indices(R(a, b, c, d) - R(c, d, a, b))",
+   "page": "riemann_symmetry.md"
+  },
+  {
+   "name": "riemannTensor",
+   "summary": "the Riemann tensor as a nested list R[a][b][c][d] = R^a_bcd (first index up).",
+   "usage": [
+    [
+     "riemann(g)",
+     "the Riemann tensor as a nested list R[a][b][c][d] = R^a_bcd (first index up)."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nriemann(g)",
+   "page": "riemann.md"
+  },
+  {
+   "name": "riffle",
+   "summary": "list with x inserted between consecutive elements.",
+   "usage": [
+    [
+     "riffle(list, x)",
+     "list with x inserted between consecutive elements."
+    ]
+   ],
+   "example": "riffle({a, b, c}, x)",
+   "page": "riffle.md"
+  },
+  {
+   "name": "round",
+   "summary": "the greatest integer ≤ x.",
+   "usage": [
+    [
+     "floor(x)",
+     "the greatest integer ≤ x."
+    ],
+    [
+     "ceil(x)",
+     "the least integer ≥ x."
+    ],
+    [
+     "truncate(x)",
+     "x rounded towards 0 (Mathematica `IntegerPart`)."
+    ],
+    [
+     "round(x)",
+     "the nearest integer, ties to even: round(5/2) = 2 (as Mathematica's `Round`)."
+    ],
+    [
+     "fractionalPart(x)",
+     "x − truncate(x), with the sign of x."
+    ]
+   ],
+   "example": "",
+   "page": "floor.md"
+  },
+  {
+   "name": "samplePlot",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "save",
+   "summary": "writes an object's fields and cached members to a JSON file.",
+   "usage": [
+    [
+     "save(obj, \"file\")",
+     "writes an object's fields and cached members to a JSON file."
+    ]
+   ],
+   "example": "Pair := class(\"Two numbers.\", fields(a, b := 1), ratio := a / b, scaled(k) := k ratio)\np := Pair(a := 3, b := 4)\np::ratio\nsave(p, \"p.json\")\nload(\"p.json\")",
+   "page": "save.md"
+  },
+  {
+   "name": "savePlot",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "search",
+   "summary": "Full-text search over the reference.",
+   "usage": [
+    [
+     "search(query, limit=10)",
+     "the functions ranked by a full-text match: names and aliases first, then summaries, usage, details, options and conventions; [(name, summary)]."
+    ]
+   ],
+   "example": "",
+   "page": "search.md"
+  },
+  {
+   "name": "select",
+   "summary": "the elements e of list with crit(e) true, in order.",
+   "usage": [
+    [
+     "select(list, crit)",
+     "the elements e of list with crit(e) true, in order."
+    ],
+    [
+     "select(list, crit, n)",
+     "the first n such elements."
+    ]
+   ],
+   "example": "select({1, 2, 3, 4, 5, 6}, evenQ)",
+   "page": "select.md"
+  },
+  {
+   "name": "series",
+   "summary": "the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`).",
+   "usage": [
+    [
+     "series(f, x, a, n)",
+     "the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`)."
+    ],
+    [
+     "series(f, x, a, n, side=-1)",
+     "expands for x < a (logarithms as log(a − x))."
+    ],
+    [
+     "series(f, x, oo, n)",
+     "the expansion at x → +∞, in powers of 1/x, through 1/xⁿ."
+    ],
+    [
+     "series(f, x, a, terms=k)",
+     "the first k nonzero terms, however far they are."
+    ],
+    [
+     "series(f, x)",
+     "the series at 0 through x⁶."
+    ]
+   ],
+   "example": "series(gamma(u + Fraction(1, 2)) / gamma(u), u, oo, 2)",
+   "page": "series.md"
+  },
+  {
+   "name": "seriesCoefficient",
+   "summary": "the coefficient of (x - a)^n in the Taylor expansion of e about x = a.",
+   "usage": [
+    [
+     "seriesCoefficient(e, {x, a, n})",
+     "the coefficient of (x - a)^n in the Taylor expansion of e about x = a."
+    ]
+   ],
+   "example": "seriesCoefficient(exp(x), {x, 0, 3})\nseriesCoefficient(1/(1 - x), {x, 0, 5})",
+   "page": "seriesCoefficient.md"
+  },
+  {
+   "name": "setCase",
+   "summary": "defines f at the evaluated arguments (a, b) to be value.",
+   "usage": [
+    [
+     "setCase(f(a, b), value)",
+     "defines f at the evaluated arguments (a, b) to be value."
+    ]
+   ],
+   "example": "fib(0) := 0\nfib(1) := 1\nfib(n) := fib(n - 1) + fib(n - 2)\nfib(10)\nsetCase(fib(10), 0)\nfib(10)\nfib(11)",
+   "page": "setCase.md"
+  },
+  {
+   "name": "setPart",
+   "summary": "m with part i replaced by v, assigned back to m.",
+   "usage": [
+    [
+     "setPart(m, i, v)",
+     "m with part i replaced by v, assigned back to m."
+    ],
+    [
+     "setPart(m, i, j, v)",
+     "the same for part (i, j) of a matrix."
+    ]
+   ],
+   "example": "v := {10, 20, 30}\nsetPart(v, 2, 99)\nv\nsetPart(v, -1, 0)\nv",
+   "page": "setPart.md"
+  },
+  {
+   "name": "show",
+   "summary": "prints the values, one per line, indented.",
+   "usage": [
+    [
+     "show(e, ...)",
+     "prints the values, one per line, indented."
+    ]
+   ],
+   "example": "g := 2\nshow(g, q > 0)\nshow({1, 2}, \"text\")",
+   "page": "show.md"
+  },
+  {
+   "name": "sign",
+   "summary": "−1, 0 or 1 for real x (not the phase of a complex number).",
+   "usage": [
+    [
+     "sign(x)",
+     "−1, 0 or 1 for real x (not the phase of a complex number)."
+    ],
+    [
+     "unitStep(x)",
+     "0 for x < 0 and 1 for x ≥ 0 (unitStep(0) = 1, as Mathematica's `UnitStep`)."
+    ]
+   ],
+   "example": "# raises: sign is not the complex phase\nsign(I)",
+   "page": "sign.md"
+  },
+  {
+   "name": "signature",
+   "summary": "the sign (+1, -1 or 0) of a list of integers read as a permutation.",
+   "usage": [
+    [
+     "signature(perm)",
+     "the sign (+1, -1 or 0) of a list of integers read as a permutation."
+    ]
+   ],
+   "example": "signature({2, 1, 3})\nsignature({3, 1, 2})\nsignature({1, 1, 2})",
+   "page": "signature.md"
+  },
+  {
+   "name": "simplify",
+   "summary": "the simplest equal form found by a deterministic best-first search over exact moves at any subexpression.",
+   "usage": [
+    [
+     "simplify(e)",
+     "the simplest equal form found by a deterministic best-first search over exact moves at any subexpression."
+    ],
+    [
+     "simplify(e, report=True)",
+     "the search report: value, trace, status, trust and the side conditions the result assumes."
+    ],
+    [
+     "simplify(e, propose=f, estimate=h)",
+     "uses a strategy: `f(state)` proposes moves, `h(state)` is added to the cost when ordering the frontier."
+    ]
+   ],
+   "example": "simplify(x/(x + 1) + 1/(x + 1))",
+   "page": "simplify.md"
+  },
+  {
+   "name": "sin",
+   "summary": "the sine function.",
+   "usage": [
+    [
+     "sin(z)",
+     "the sine function."
+    ]
+   ],
+   "example": "diff(sin(x), x)",
+   "page": "sin.md"
+  },
+  {
+   "name": "sinh",
+   "summary": "the hyperbolic sine.",
+   "usage": [
+    [
+     "sinh(z)",
+     "the hyperbolic sine."
+    ]
+   ],
+   "example": "series(sinh(x) / x, x, 0, 4)",
+   "page": "sinh.md"
+  },
+  {
+   "name": "slider",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "solve",
+   "summary": "the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object.",
+   "usage": [
+    [
+     "solve(equations, unknowns)",
+     "the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object."
+    ],
+    [
+     "solve(equations, unknowns)",
+     "with parameters (symbols that are not unknowns) or infinitely many solutions: the generic solutions as `ParametricSolutions`."
+    ]
+   ],
+   "example": "",
+   "page": "solve.md"
+  },
+  {
+   "name": "solveFor",
+   "summary": "the solution of the equation eq for u: a single value, or a list of values if there are several.",
+   "usage": [
+    [
+     "solveFor(eq, u)",
+     "the solution of the equation eq for u: a single value, or a list of values if there are several."
+    ]
+   ],
+   "example": "solveFor(2x + 3 = 7, x)\nsolveFor(a x + b = c, x)",
+   "page": "solveFor.md"
+  },
+  {
+   "name": "sort",
+   "summary": "list in canonical order: numbers by value, then everything else by printed form.",
+   "usage": [
+    [
+     "sort(list)",
+     "list in canonical order: numbers by value, then everything else by printed form."
+    ],
+    [
+     "sort(list, order)",
+     "list sorted so that order(a, b) is true when a comes before b."
+    ]
+   ],
+   "example": "sort({3, 1, 2})\nsort({b, a, c})",
+   "page": "sort.md"
+  },
+  {
+   "name": "sow",
+   "summary": "records x in the innermost enclosing `reap` and returns x.",
+   "usage": [
+    [
+     "sow(x)",
+     "records x in the innermost enclosing `reap` and returns x."
+    ]
+   ],
+   "example": "reap(sow(a))\nreap(map(sow, {1, 2, 3}))",
+   "page": "sow.md"
+  },
+  {
+   "name": "span",
+   "summary": "the parts i through j, for use as an index in `part`.",
+   "usage": [
+    [
+     "span(i, j)",
+     "the parts i through j, for use as an index in `part`."
+    ]
+   ],
+   "example": "part({a, b, c, d, e}, span(2, 4))\npart({a, b, c, d, e}, span(2, -1))",
+   "page": "span.md"
+  },
+  {
+   "name": "sqrt",
+   "summary": "the principal square root z^(1/2) (a power, not a function head).",
+   "usage": [
+    [
+     "sqrt(z)",
+     "the principal square root z^(1/2) (a power, not a function head)."
+    ]
+   ],
+   "example": "diff(sqrt(x), x)",
+   "page": "sqrt.md"
+  },
+  {
+   "name": "sqrtDet",
+   "summary": "sqrt(|det g|), the volume element of the metric g, with the perfect squares taken out.",
+   "usage": [
+    [
+     "sqrtDet(g)",
+     "sqrt(|det g|), the volume element of the metric g, with the perfect squares taken out."
+    ]
+   ],
+   "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nsqrtDet(g)",
+   "page": "sqrtDet.md"
+  },
+  {
+   "name": "stringJoin",
+   "summary": "the concatenation of its arguments written as text.",
+   "usage": [
+    [
+     "stringJoin(a, b, ...)",
+     "the concatenation of its arguments written as text."
+    ]
+   ],
+   "example": "stringJoin(\"a\", \"b\", 3)\nstringJoin(\"x = \", x^2)",
+   "page": "stringJoin.md"
+  },
+  {
+   "name": "stringReplace",
+   "summary": "s with every occurrence of the text a replaced by b.",
+   "usage": [
+    [
+     "stringReplace(s, \"a\" -> \"b\")",
+     "s with every occurrence of the text a replaced by b."
+    ],
+    [
+     "stringReplace(s, {r1, r2, ...})",
+     "the rules applied one after another."
+    ]
+   ],
+   "example": "stringReplace(\"hello world\", \"o\" -> \"0\")",
+   "page": "stringReplace.md"
+  },
+  {
+   "name": "stringRiffle",
+   "summary": "the elements of list joined with a space.",
+   "usage": [
+    [
+     "stringRiffle(list)",
+     "the elements of list joined with a space."
+    ],
+    [
+     "stringRiffle(list, sep)",
+     "joined with the separator sep."
+    ]
+   ],
+   "example": "stringRiffle({1, 2, 3}, \", \")\nstringRiffle({a, b})",
+   "page": "stringRiffle.md"
+  },
+  {
+   "name": "subsets",
+   "summary": "all sublists (in position order), from the empty one to the whole list.",
+   "usage": [
+    [
+     "subsets(list)",
+     "all sublists (in position order), from the empty one to the whole list."
+    ],
+    [
+     "subsets(list, n)",
+     "all sublists of at most n elements."
+    ],
+    [
+     "subsets(list, {n})",
+     "all sublists of exactly n elements."
+    ],
+    [
+     "subsets(list, {m, n})",
+     "all sublists with m to n elements."
+    ]
+   ],
+   "example": "subsets({a, b, c})\nsubsets({a, b, c}, 2)",
+   "page": "subsets.md"
+  },
+  {
+   "name": "subst",
+   "summary": "e with the rules applied.",
+   "usage": [
+    [
+     "subst(e, x -> v, ...)",
+     "e with the rules applied."
+    ],
+    [
+     "e @ subst(x -> v, ...)",
+     "the same, written as an option."
+    ]
+   ],
+   "example": "subst(x^2 + y, x -> 3)\nsubst(x^2 + y, x -> 3, y -> 1)\n(x^2 + y) @ subst(x -> 3, y -> 1)",
+   "page": "subst.md"
+  },
+  {
+   "name": "sum",
+   "summary": "the sum of e for k = a, ..., b.",
+   "usage": [
+    [
+     "sum[k : a .. b](e)",
+     "the sum of e for k = a, ..., b."
+    ],
+    [
+     "sum[k : list](e)",
+     "the sum over the elements of a list."
+    ]
+   ],
+   "example": "sum[k : 1 .. 100](k)\nsum[k : 1 .. 4](1/k)\nsum[k : {1, 4, 9}](k)",
+   "page": "sum.md"
+  },
+  {
+   "name": "symmetric",
+   "summary": "generators of total symmetry in the given slots (all n by default).",
+   "usage": [
+    [
+     "symmetric(n, slots=None)",
+     "generators of total symmetry in the given slots (all n by default)."
+    ]
+   ],
+   "example": "canonicalize_indices(S(a, b) - S(b, a))",
+   "page": "symmetric.md"
+  },
+  {
+   "name": "table",
+   "summary": "the list of e for k = a, a+1, ..., b.",
+   "usage": [
+    [
+     "table[k : a .. b](e)",
+     "the list of e for k = a, a+1, ..., b."
+    ],
+    [
+     "table[k : list](e)",
+     "the list of e for each element of a list."
+    ],
+    [
+     "table[i : ...](table[j : ...](e))",
+     "nested tables give lists of lists."
+    ]
+   ],
+   "example": "table[k : 1 .. 4](k^2)\ntable[k : 0 .. 4](k/4)\ntable[k : 1 .. 0](k)",
+   "page": "table.md"
+  },
+  {
+   "name": "take",
+   "summary": "the first n elements of list.",
+   "usage": [
+    [
+     "take(list, n)",
+     "the first n elements of list."
+    ],
+    [
+     "take(list, -n)",
+     "the last n elements of list."
+    ]
+   ],
+   "example": "take({1, 2, 3, 4, 5}, 2)\ntake({1, 2, 3, 4, 5}, -2)",
+   "page": "take.md"
+  },
+  {
+   "name": "tan",
+   "summary": "the tangent function.",
+   "usage": [
+    [
+     "tan(z)",
+     "the tangent function."
+    ]
+   ],
+   "example": "diff(tan(x), x)",
+   "page": "tan.md"
+  },
+  {
+   "name": "tanh",
+   "summary": "the hyperbolic tangent.",
+   "usage": [
+    [
+     "tanh(z)",
+     "the hyperbolic tangent."
+    ]
+   ],
+   "example": "diff(tanh(x), x)",
+   "page": "tanh.md"
+  },
+  {
+   "name": "taylorCoefficient",
+   "summary": "the coefficient of (x - a)^n in the Taylor series of e at x = a.",
+   "usage": [
+    [
+     "taylorCoefficient(e, x, a, n)",
+     "the coefficient of (x - a)^n in the Taylor series of e at x = a."
+    ]
+   ],
+   "example": "taylorCoefficient(sin(x), x, 0, 3)\ntaylorCoefficient(exp(x), x, 1, 2)",
+   "page": "taylorCoefficient.md"
+  },
+  {
+   "name": "tensorBasis",
+   "summary": "independent contractions of a product of heads modulo the declared identities.",
+   "usage": [
+    [
+     "tensor_basis(heads, free=())",
+     "independent contractions of a product of heads modulo the declared identities."
+    ],
+    [
+     "tensor_basis([heads1, heads2, ...], free=())",
+     "the same for a sector of several products (weight-graded)."
+    ],
+    [
+     "tensor_basis(R, weight=w)",
+     "scalars of weight w in the curvature R and its covariant derivatives (R = 2, ∇ = 1)."
+    ]
+   ],
+   "example": "tensor_basis(Rm, weight=4)",
+   "page": "tensor_basis.md"
+  },
+  {
+   "name": "tensorHead",
+   "summary": "a tensor head with slots in index spaces and a mono-term symmetry.",
+   "usage": [
+    [
+     "tensor_head(name, slots, symmetry=None)",
+     "a tensor head with slots in index spaces and a mono-term symmetry."
+    ]
+   ],
+   "example": "R(a, b, c, d)",
+   "page": "tensor_head.md"
+  },
+  {
+   "name": "tensorNetwork",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "tensorReduce",
+   "summary": "the normal form modulo the declared multi-term identities.",
+   "usage": [
+    [
+     "tensor_reduce(expr)",
+     "the normal form modulo the declared multi-term identities."
+    ],
+    [
+     "tensor_reduce(expr, return_basis=True)",
+     "also the independent monomials of the closed sector."
+    ],
+    [
+     "tensor_reduce(expr, certify=True)",
+     "{\"value\", \"certificate\", \"trust\"}: the normal form with a checked certificate."
+    ]
+   ],
+   "example": "tensor_reduce(R(a, b, c, d) + R(a, c, d, b) + R(a, d, b, c))",
+   "page": "tensor_reduce.md"
+  },
+  {
+   "name": "thread",
+   "summary": "f threaded over its list arguments: {f(l1[1], l2[1], ...), ...}; non-list arguments repeat.",
+   "usage": [
+    [
+     "thread(f(l1, l2, ...))",
+     "f threaded over its list arguments: {f(l1[1], l2[1], ...), ...}; non-list arguments repeat."
+    ],
+    [
+     "thread(lhs = rhs)",
+     "an equation or rule of two lists as the list of elementwise equations or rules."
+    ]
+   ],
+   "example": "thread(f({a, b}, {c, d}))\nthread(f({a, b}, c))",
+   "page": "thread.md"
+  },
+  {
+   "name": "timesList",
+   "summary": "the product of the elements of list (1 for the empty list).",
+   "usage": [
+    [
+     "timesList(list)",
+     "the product of the elements of list (1 for the empty list)."
+    ]
+   ],
+   "example": "timesList({1, 2, 3, 4})\ntimesList({a, b})",
+   "page": "timesList.md"
+  },
+  {
+   "name": "together",
+   "summary": "the canonical rational form: one fraction, numerator and denominator coprime over Q(i).",
+   "usage": [
+    [
+     "together(e)",
+     "the canonical rational form: one fraction, numerator and denominator coprime over Q(i)."
+    ],
+    [
+     "together(e, modulus=p)",
+     "the canonical form over F_p (monic denominator)."
+    ]
+   ],
+   "example": "together(1/x + 1/y)",
+   "page": "together.md"
+  },
+  {
+   "name": "toString",
+   "summary": "the text of an expression or list, as printed in a script.",
+   "usage": [
+    [
+     "toString(e)",
+     "the text of an expression or list, as printed in a script."
+    ]
+   ],
+   "example": "toString(x^2 + 1)\ntoString({1, 2})",
+   "page": "toString.md"
+  },
+  {
+   "name": "total",
+   "summary": "the sum of the elements of list (0 for the empty list).",
+   "usage": [
+    [
+     "total(list)",
+     "the sum of the elements of list (0 for the empty list)."
+    ]
+   ],
+   "example": "total({1, 2, 3})\ntotal({a, b})",
+   "page": "total.md"
+  },
+  {
+   "name": "trace",
+   "summary": "the sum of the diagonal entries of a square matrix.",
+   "usage": [
+    [
+     "trace(m)",
+     "the sum of the diagonal entries of a square matrix."
+    ]
+   ],
+   "example": "trace({{1, 2}, {3, 4}})\ntrace({{a, b}, {c, d}})",
+   "page": "trace.md"
+  },
+  {
+   "name": "transpose",
+   "summary": "the transposed matrix; rows of a rectangular matrix become columns.",
+   "usage": [
+    [
+     "transpose(m)",
+     "the transposed matrix; rows of a rectangular matrix become columns."
+    ]
+   ],
+   "example": "transpose({{1, 2}, {3, 4}})\ntranspose({{1, 2, 3}, {4, 5, 6}})",
+   "page": "transpose.md"
+  },
+  {
+   "name": "trigExpand",
+   "summary": "sin, cos and tan of sums and integer multiples written through sin and cos of the atoms.",
+   "usage": [
+    [
+     "trig_expand(expr)",
+     "sin, cos and tan of sums and integer multiples written through sin and cos of the atoms."
+    ]
+   ],
+   "example": "trig_expand(sin(2*x))",
+   "page": "trig_expand.md"
+  },
+  {
+   "name": "trigReduce",
+   "summary": "products and powers of sin and cos written as sums of sin and cos of multiple angles.",
+   "usage": [
+    [
+     "trig_reduce(expr)",
+     "products and powers of sin and cos written as sums of sin and cos of multiple angles."
+    ]
+   ],
+   "example": "trig_reduce(sin(x)*cos(y))",
+   "page": "trig_reduce.md"
+  },
+  {
+   "name": "trigSimplify",
+   "summary": "the smallest of the expression, its expansion and its reduction; 0 for an identity.",
+   "usage": [
+    [
+     "trig_simplify(expr)",
+     "the smallest of the expression, its expansion and its reduction; 0 for an identity."
+    ]
+   ],
+   "example": "trig_simplify(2*sin(x)*cos(x))",
+   "page": "trig_simplify.md"
+  },
+  {
+   "name": "trigToExp",
+   "summary": "sin, cos, tan, sinh, cosh and tanh written through exp.",
+   "usage": [
+    [
+     "trig_to_exp(expr)",
+     "sin, cos, tan, sinh, cosh and tanh written through exp."
+    ]
+   ],
+   "example": "trig_to_exp(sin(x))",
+   "page": "trig_to_exp.md"
+  },
+  {
+   "name": "truncate",
+   "summary": "the greatest integer ≤ x.",
+   "usage": [
+    [
+     "floor(x)",
+     "the greatest integer ≤ x."
+    ],
+    [
+     "ceil(x)",
+     "the least integer ≥ x."
+    ],
+    [
+     "truncate(x)",
+     "x rounded towards 0 (Mathematica `IntegerPart`)."
+    ],
+    [
+     "round(x)",
+     "the nearest integer, ties to even: round(5/2) = 2 (as Mathematica's `Round`)."
+    ],
+    [
+     "fractionalPart(x)",
+     "x − truncate(x), with the sign of x."
+    ]
+   ],
+   "example": "",
+   "page": "floor.md"
+  },
+  {
+   "name": "tuples",
+   "summary": "all lists of n elements chosen from list with repetition, in lexicographic order.",
+   "usage": [
+    [
+     "tuples(list, n)",
+     "all lists of n elements chosen from list with repetition, in lexicographic order."
+    ],
+    [
+     "tuples({l1, l2, ...})",
+     "the Cartesian product: all lists {x1, x2, ...} with xi taken from li."
+    ]
+   ],
+   "example": "tuples({0, 1}, 3)\ntuples({a, b}, 2)",
+   "page": "tuples.md"
+  },
+  {
+   "name": "union",
+   "summary": "the sorted list of the distinct elements occurring in any of the lists.",
+   "usage": [
+    [
+     "union(l1, l2, ...)",
+     "the sorted list of the distinct elements occurring in any of the lists."
+    ]
+   ],
+   "example": "union({3, 1, 2}, {2, 5})\nunion({b, a, b})",
+   "page": "union.md"
+  },
+  {
+   "name": "unitStep",
+   "summary": "−1, 0 or 1 for real x (not the phase of a complex number).",
+   "usage": [
+    [
+     "sign(x)",
+     "−1, 0 or 1 for real x (not the phase of a complex number)."
+    ],
+    [
+     "unitStep(x)",
+     "0 for x < 0 and 1 for x ≥ 0 (unitStep(0) = 1, as Mathematica's `UnitStep`)."
+    ]
+   ],
+   "example": "# raises: sign is not the complex phase\nsign(I)",
+   "page": "sign.md"
+  },
+  {
+   "name": "variables",
+   "summary": "the list of free symbols of e, sorted by name.",
+   "usage": [
+    [
+     "variables(e)",
+     "the list of free symbols of e, sorted by name."
+    ],
+    [
+     "variables({e1, e2, ...})",
+     "the symbols of all the expressions of a list."
+    ]
+   ],
+   "example": "variables(x^2 y + sin(z))",
+   "page": "variables.md"
+  },
+  {
+   "name": "void",
+   "summary": "evaluates the arguments in order and returns nothing.",
+   "usage": [
+    [
+     "void(e1, e2, ...)",
+     "evaluates the arguments in order and returns nothing."
+    ]
+   ],
+   "example": "v := void(1 + 1)\nvoid(q := 3, q + 1)\nq",
+   "page": "void.md"
+  },
+  {
+   "name": "weierstrassP",
+   "summary": "Weierstrass's elliptic functions ℘, ℘', ζ, σ for invariants g2, g3.",
+   "usage": [
+    [
+     "weierstrassP(u, g2, g3)",
+     "Weierstrass's ℘(u; g2, g3)."
+    ],
+    [
+     "weierstrassPPrime(u, g2, g3)",
+     "℘'(u), with ℘'² = 4℘³ − g2 ℘ − g3."
+    ],
+    [
+     "weierstrassZeta(u, g2, g3)",
+     "ζ(u), ζ' = −℘."
+    ],
+    [
+     "weierstrassSigma(u, g2, g3)",
+     "σ(u), σ'/σ = ζ."
+    ]
+   ],
+   "example": "diff(weierstrassZeta(u, a, b), u)",
+   "page": "weierstrassP.md"
+  },
+  {
+   "name": "weierstrassPPrime",
+   "summary": "Weierstrass's elliptic functions ℘, ℘', ζ, σ for invariants g2, g3.",
+   "usage": [
+    [
+     "weierstrassP(u, g2, g3)",
+     "Weierstrass's ℘(u; g2, g3)."
+    ],
+    [
+     "weierstrassPPrime(u, g2, g3)",
+     "℘'(u), with ℘'² = 4℘³ − g2 ℘ − g3."
+    ],
+    [
+     "weierstrassZeta(u, g2, g3)",
+     "ζ(u), ζ' = −℘."
+    ],
+    [
+     "weierstrassSigma(u, g2, g3)",
+     "σ(u), σ'/σ = ζ."
+    ]
+   ],
+   "example": "diff(weierstrassZeta(u, a, b), u)",
+   "page": "weierstrassP.md"
+  },
+  {
+   "name": "weierstrassSigma",
+   "summary": "Weierstrass's elliptic functions ℘, ℘', ζ, σ for invariants g2, g3.",
+   "usage": [
+    [
+     "weierstrassP(u, g2, g3)",
+     "Weierstrass's ℘(u; g2, g3)."
+    ],
+    [
+     "weierstrassPPrime(u, g2, g3)",
+     "℘'(u), with ℘'² = 4℘³ − g2 ℘ − g3."
+    ],
+    [
+     "weierstrassZeta(u, g2, g3)",
+     "ζ(u), ζ' = −℘."
+    ],
+    [
+     "weierstrassSigma(u, g2, g3)",
+     "σ(u), σ'/σ = ζ."
+    ]
+   ],
+   "example": "diff(weierstrassZeta(u, a, b), u)",
+   "page": "weierstrassP.md"
+  },
+  {
+   "name": "weierstrassZeta",
+   "summary": "Weierstrass's elliptic functions ℘, ℘', ζ, σ for invariants g2, g3.",
+   "usage": [
+    [
+     "weierstrassP(u, g2, g3)",
+     "Weierstrass's ℘(u; g2, g3)."
+    ],
+    [
+     "weierstrassPPrime(u, g2, g3)",
+     "℘'(u), with ℘'² = 4℘³ − g2 ℘ − g3."
+    ],
+    [
+     "weierstrassZeta(u, g2, g3)",
+     "ζ(u), ζ' = −℘."
+    ],
+    [
+     "weierstrassSigma(u, g2, g3)",
+     "σ(u), σ'/σ = ζ."
+    ]
+   ],
+   "example": "diff(weierstrassZeta(u, a, b), u)",
+   "page": "weierstrassP.md"
+  },
+  {
+   "name": "while",
+   "summary": "evaluates body repeatedly while c is true.",
+   "usage": [
+    [
+     "while(c, body)",
+     "evaluates body repeatedly while c is true."
+    ]
+   ],
+   "example": "n := 10\nwhile(n > 1, n := n/2)\nn",
+   "page": "while.md"
+  },
+  {
+   "name": "with",
+   "summary": "a copy of the object with fields replaced.",
+   "usage": [
+    [
+     "obj with (a := v, ...)",
+     "a copy of the object with fields replaced."
+    ]
+   ],
+   "example": "Pair := class(\"Two numbers.\", fields(a, b := 1), ratio := a / b, scaled(k) := k ratio)\np := Pair(a := 3, b := 4)\nq := p with (b := 5)\nq::ratio\np::ratio",
+   "page": "with.md"
+  },
+  {
+   "name": "zeroForm",
+   "summary": "the expression lhs - rhs of an equation (an expression is returned as is).",
+   "usage": [
+    [
+     "zeroForm(eq)",
+     "the expression lhs - rhs of an equation (an expression is returned as is)."
+    ]
+   ],
+   "example": "zeroForm(x = y)\nzeroForm(x^2 = 4)",
+   "page": "zeroForm.md"
+  },
+  {
+   "name": "zeta",
+   "summary": "the Riemann zeta function ζ(s).",
+   "usage": [
+    [
+     "zeta(s)",
+     "the Riemann zeta function ζ(s)."
+    ],
+    [
+     "zeta(s1, s2, ..., sk)",
+     "the multiple zeta value ζ(s₁,…,s_k) (k ≥ 2); a negative index is an alternating slot."
+    ]
+   ],
+   "example": "zeta(3)",
+   "page": "zeta.md"
+  },
+  {
+   "name": "||",
+   "summary": "binds a value (immutable; a rebinding replaces the name).",
+   "usage": [
+    [
+     "name := expr",
+     "binds a value (immutable; a rebinding replaces the name)."
+    ],
+    [
+     "f(x, y) := body",
+     "defines a function; `f(0) := 1` adds a clause for literal arguments, `f(?u) := ...` a pattern clause."
+    ],
+    [
+     "a, b := list",
+     "destructuring: binds a and b to the elements of a list."
+    ],
+    [
+     "lhs = rhs",
+     "an equation (a value that can be solved for or checked); in a condition it is decided by simplification."
+    ],
+    [
+     "x -> v, list(x -> 1, y -> 2)",
+     "rules; a bare name on the left is the symbol."
+    ],
+    [
+     "e /. rules",
+     "replaces everything matching the rules (Mathematica `ReplaceAll`)."
+    ],
+    [
+     "!c",
+     "not c: `!a && b` is `not(a) && b`, `!a = b` is `not(a = b)`."
+    ],
+    [
+     "e // f, e // f(a)",
+     "postfix application: `f(e)`, `f(e, a)`."
+    ],
+    [
+     "a && b, a || b",
+     "logic, short-circuit when decided; `eq1 && eq2` collects equations into a system."
+    ],
+    [
+     "a < b, a > b, a <= b, a >= b, a != b",
+     "comparisons: true or false when decided, else an unevaluated predicate."
+    ],
+    [
+     "obj::m, obj::f(x)",
+     "a member of an object or module (see class, module)."
+    ],
+    [
+     "e @ subst(x -> v), f(x) := body @ uses(g)",
+     "options: attributes after `@`, the loosest operator."
+    ],
+    [
+     "?x, ?x...",
+     "pattern variables in definitions and rules: one argument, and a sequence."
+    ]
+   ],
+   "example": "e := a x^2 + b\ne /. x -> 2\ne /. {a -> 1, b -> 2}\n(x + 1)^2 // expand\nt := (x + 1)^2 // expand\nt",
+   "page": "operators.md"
+  }
+ ]
+}

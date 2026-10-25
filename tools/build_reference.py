@@ -584,6 +584,13 @@ def main(argv):
         print(f"wrote {len(errs) - 1} error pages")
         n = write_index(entries, guides, order, examples)
         print(f"wrote {HELP_JSON.relative_to(ROOT)} ({n} functions)")
+        sys.path.insert(0, str(ROOT / "python"))      # the agent digest (docs_external/llms.txt) from the new index
+        from wolfsymb import reference as _reference
+        _reference.help_index.cache_clear()
+        _reference._aliases.cache_clear()
+        from wolfsymb.agent import digest
+        (ROOT / "docs_external" / "llms.txt").write_text(digest(), encoding="utf-8")
+        print("wrote docs_external/llms.txt")
     print(f"wrote {len(pages)} pages, {len(order)} guides; {len(failures)} failing examples")
     return 1 if failures else 0
 

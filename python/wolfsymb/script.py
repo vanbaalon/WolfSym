@@ -4034,6 +4034,9 @@ def main(argv=None) -> int:
             return 1
     if argv and argv[0] == "check":
         return check_main(argv[1:])
+    if argv and argv[0] in ("describe-api", "digest", "mcp"):
+        from .agent import main as agent_main
+        return agent_main(argv)
     if argv and argv[0] == "run":
         argv = argv[1:]
     flags = [a for a in argv if a.startswith("--")]

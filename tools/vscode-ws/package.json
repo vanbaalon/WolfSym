@@ -3,14 +3,39 @@
  "displayName": "WolfSymb scripts",
  "version": "0.1.0",
  "publisher": "wolfsymb",
- "description": "Syntax highlighting for WolfSymb scripts (.ws, FacetIR Surface syntax)",
+ "description": "WolfSymb scripts (.ws): syntax highlighting, hover, completion, signature help, diagnostics, run",
  "engines": {
   "vscode": "^1.80.0"
  },
  "categories": [
   "Programming Languages"
  ],
+ "main": "./extension.js",
+ "activationEvents": [
+  "onLanguage:wolfsymb"
+ ],
  "contributes": {
+  "commands": [
+   {
+    "command": "wolfsymb.run",
+    "title": "WolfSymb: Run script"
+   }
+  ],
+  "configuration": {
+   "title": "WolfSymb",
+   "properties": {
+    "wolfsymb.pythonPath": {
+     "type": "string",
+     "default": "python3",
+     "description": "Python with the wolfsymb package; a .venv/bin/python in the workspace is preferred when this is the default."
+    },
+    "wolfsymb.checkOnType": {
+     "type": "boolean",
+     "default": true,
+     "description": "Check scripts while typing (debounced); otherwise on open and save only."
+    }
+   }
+  },
   "languages": [
    {
     "id": "wolfsymb",

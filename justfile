@@ -54,6 +54,7 @@ differential-algebra-cases:
 # The function reference (docs_external/reference) and the help index (python/wolfsymb/_help.json)
 docs:
     .venv/bin/python tools/build_reference.py
+    .venv/bin/python tools/make_vscode_grammar.py
 
 docs-check:
     .venv/bin/python tools/build_reference.py --check
