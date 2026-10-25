@@ -119,9 +119,12 @@ def run_block(code: str, ns: dict) -> list:
     return out
 
 
+PRELUDE = "from wolfsymb import *\nimport wolfsymb as ws\nfrom fractions import Fraction"
+
+
 def fresh_namespace():
     ns: dict = {}
-    exec("from wolfsymb import *\nimport wolfsymb as ws\nfrom fractions import Fraction", ns)
+    exec(PRELUDE, ns)
     return ns
 
 
@@ -297,6 +300,7 @@ def index_record(e: Entry, guides: dict, examples: dict) -> dict:
         "guides": e.guides, "related": e.related, "trust": e.trust, "since": e.since,
         "status": e.status or "implemented", "algorithms": e.algorithms.strip(),
         "examples": {sec: [ex(p) for p in plist] for sec, plist in examples.items()},
+        "setup": e.setup,               # hidden code run (after the index's "prelude") before the Python examples
     }
 
 
@@ -462,6 +466,7 @@ def write_index(entries, guides, order, examples, path=None):
     cat = catalogue_records()
     data = {
         "schema": "wolfsymb-help/1", "version": getattr(wolfsymb, "__version__", ""),
+        "prelude": PRELUDE,                 # run before every record's setup and Python examples
         "functions": {}, "guides": {g: {"title": guides[g]["title"], "summary": guides[g]["summary"].strip(),
                                          "sections": [[h, list(n)] for h, n in guides[g]["sections"]]}
                                     for g in order},

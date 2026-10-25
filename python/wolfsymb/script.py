@@ -1230,7 +1230,7 @@ class Interpreter:
         from .diagnostics import suggest
         raise UnknownFunctionError(f"unknown function {head}", where={"function": head},
                                    did_you_mean=suggest(head, extra=list(BUILTINS) + list(self.env)),
-                                   data={"name": head})
+                                   hint=_PYTHON_ONLY.get(head), data={"name": head})
 
     def spell_check(self, head: str, env):
         """W_SPELL once per name: an undefined function name that is a Mathematica spelling of a built-in
@@ -3878,6 +3878,17 @@ def _located(ex, name: str, lineno: int, stmt: str) -> ScriptError:
     out = cls(msg, code=code, where=where, hint=hint, did_you_mean=near, data=dict(getattr(ex, "data", None) or {}))
     out.display = text
     return out
+
+
+# Python constructors that scripts express differently (hints for E_UNKNOWN_FUNCTION).
+_PYTHON_ONLY = {
+    "function": "in scripts an undefined name is already a symbolic function: write f(x); define one with "
+                "f(x) := ... (patterns: f(?x) := ...)",
+    "symbol": "in scripts every undefined name is a symbol: write x directly",
+    "symbols": "in scripts every undefined name is a symbol: write x, y directly",
+    "rational": "write the fraction directly: 1/3",
+    "number": "write the number directly",
+}
 
 
 def _close_builtin(name: str) -> list:
