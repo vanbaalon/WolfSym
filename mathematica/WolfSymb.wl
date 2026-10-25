@@ -1,31 +1,189 @@
 (* ::Package:: *)
-(* WolfSymb LibraryLink bridge: call the WolfSymb kernel from Mathematica.
+(* WolfSymb for Mathematica.
 
    Get["/path/to/WolfSymb/mathematica/WolfSymb.wl"]
-   WSSeries[Exp[Sin[x]], {x, 0, 400}]
-   WolfSymbRun[Together[1/(x + I) + 1/(x - I)]]
 
-   The library is WolfSymbLink.dylib (.so, .dll) built by CMake
-   (target wolfsymb_librarylink); set $WolfSymbLibrary to its path if it
-   is not in .build/native/librarylink/ next to this package. *)
+   WIntegrate[x^2, {x, 0, 1}]                        1/3
+   WSimplify[Sqrt[x^2], Assumptions -> x > 0]          x
+   WSum[1/k^2, {k, 1, Infinity}]                       Pi^2/6
+   WPlot[Sin[x], {x, 0, 2 Pi}]                         an offline WolfSymb figure
+   WolfSymb[f[x_] := x^3; D[f[y], y]]                  any expression, evaluated by WolfSymb
+   WolfSymbHelp["Integrate"]                           the WolfSymb usage card
+
+   Every W-function is the Mathematica function of that name computed by WolfSymb: the arguments are
+   evaluated by Mathematica as usual, the call is translated to WolfSymb (the Mathematica-to-.ws
+   converter), evaluated in one persistent WolfSymb session and read back. WolfSymbFunctions[] lists them.
+   Errors arrive as WolfSymb::err messages with the WolfSymb code, a hint and suggestions.
+
+   The session runs `python -m wolfsymb mathematica-server`; $WolfSymbPython is the Python of a WolfSymb
+   installation (default: .venv/bin/python next to this package, else python3).
+
+   The LibraryLink functions WSSeries, WSLimit, WSTogether, WSCancel, WSFactor, WSExpand, WSD and
+   WolfSymbRun call the C++ kernel directly (library WolfSymbLink, CMake preset librarylink). *)
 
 BeginPackage["WolfSymb`"];
 
-WolfSymbRun::usage = "WolfSymbRun[expr] evaluates expr (Series, Limit, Expand, Together, Cancel, Factor, D, N, Normal, SeriesCoefficient) in the WolfSymb kernel; expr is held unevaluated. WolfSymbRun[\"text\"] sends InputForm text.";
-WSSeries::usage = "WSSeries[f, {x, x0, n}] is Series computed by WolfSymb.";
-WSLimit::usage = "WSLimit[f, x -> x0] is Limit computed by WolfSymb.";
-WSTogether::usage = "WSTogether[e]: Together by WolfSymb.";
-WSCancel::usage = "WSCancel[e]: Cancel by WolfSymb.";
-WSFactor::usage = "WSFactor[e]: Factor by WolfSymb (over Q, or Q(i) for non-real coefficients).";
-WSExpand::usage = "WSExpand[e]: Expand by WolfSymb.";
-WSD::usage = "WSD[f, x] or WSD[f, {x, n}]: derivatives by WolfSymb.";
-WolfSymbVersion::usage = "WolfSymbVersion[] is the version of the loaded WolfSymb library.";
+WolfSymb::usage = "WolfSymb[expr] evaluates expr (held, Mathematica syntax) in the WolfSymb session; WolfSymb[\"text\"] evaluates InputForm text.";
+WolfSymbHelp::usage = "WolfSymbHelp[\"name\"] is the WolfSymb usage card of a function (Mathematica or WolfSymb name); WolfSymbHelp[\"name\", True] the full page.";
+WolfSymbFunctions::usage = "WolfSymbFunctions[] lists the W-functions as {Mathematica name, WolfSymb name} pairs.";
+WolfSymbStart::usage = "WolfSymbStart[] starts the WolfSymb session (done automatically); WolfSymbStart[python] uses that Python.";
+WolfSymbStop::usage = "WolfSymbStop[] ends the WolfSymb session (definitions made in it are lost).";
+$WolfSymbPython::usage = "The Python executable of the WolfSymb installation used by the session.";
+WolfSymb::err = "WolfSymb `1`: `2`";
+WolfSymb::hint = "hint: `1`";
+WolfSymb::dym = "did you mean `1`?";
+WolfSymb::msg = "WolfSymb message `1`: `2`";
+WolfSymb::nostart = "The WolfSymb session could not start with `1`: `2`";
+
+WolfSymbRun::usage = "WolfSymbRun[expr] evaluates expr (Series, Limit, Expand, Together, Cancel, Factor, D, N, Normal, SeriesCoefficient) in the WolfSymb C++ kernel through LibraryLink; WolfSymbRun[\"text\"] sends InputForm text.";
+WSSeries::usage = "WSSeries[f, {x, x0, n}] is Series computed by the WolfSymb C++ kernel (LibraryLink).";
+WSLimit::usage = "WSLimit[f, x -> x0] is Limit computed by the WolfSymb C++ kernel (LibraryLink).";
+WSTogether::usage = "WSTogether[e]: Together by the WolfSymb C++ kernel (LibraryLink).";
+WSCancel::usage = "WSCancel[e]: Cancel by the WolfSymb C++ kernel (LibraryLink).";
+WSFactor::usage = "WSFactor[e]: Factor by the WolfSymb C++ kernel (over Q, or Q(i) for non-real coefficients).";
+WSExpand::usage = "WSExpand[e]: Expand by the WolfSymb C++ kernel (LibraryLink).";
+WSD::usage = "WSD[f, x] or WSD[f, {x, n}]: derivatives by the WolfSymb C++ kernel (LibraryLink).";
+WolfSymbVersion::usage = "WolfSymbVersion[] is the version of the loaded WolfSymb library (LibraryLink).";
 $WolfSymbLibrary::usage = "Path of the WolfSymb LibraryLink library.";
-WolfSymb::err = "WolfSymb error `1`: `2`";
 
 Begin["`Private`"];
 
+(* BEGIN GENERATED W-FUNCTIONS (tools/make_mathematica_package.py) *)
+$wfunctions = {{"Abs", "abs"}, {"Accumulate", "accumulate"}, {"AiryAi", "airyAi"},
+  {"AiryAiPrime", "airyAiPrime"}, {"AiryBi", "airyBi"}, {"AiryBiPrime", "airyBiPrime"}, {"Apart", "apart"},
+  {"Append", "append"}, {"ArcCos", "acos"}, {"ArcCosh", "acosh"}, {"ArcCot", "atan"}, {"ArcSin", "asin"},
+  {"ArcSinh", "asinh"}, {"ArcTan", "atan2"}, {"ArcTanh", "atanh"}, {"Arg", "arg"}, {"Array", "array"},
+  {"ArrayFlatten", "arrayFlatten"}, {"BesselI", "besselI"}, {"BesselJ", "besselJ"}, {"BesselK", "besselK"},
+  {"BesselY", "besselY"}, {"Binomial", "binomial"}, {"Cancel", "cancel"}, {"CarlsonRC", "carlsonRC"},
+  {"CarlsonRD", "carlsonRD"}, {"CarlsonRF", "carlsonRF"}, {"CarlsonRG", "carlsonRG"},
+  {"CarlsonRJ", "carlsonRJ"}, {"Cases", "cases"}, {"Ceiling", "ceiling"}, {"Chop", "chop"}, {"Clip", "clip"},
+  {"Coefficient", "coefficient"}, {"CoefficientList", "coefficientList"}, {"Collect", "collect"},
+  {"Complement", "complement"}, {"Conjugate", "conjugate"}, {"ConstantArray", "constantArray"},
+  {"ContourPlot", "contourPlot"}, {"Cos", "cos"}, {"Cosh", "cosh"}, {"Cot", "/"}, {"Coth", "/"},
+  {"Count", "count"}, {"Csc", "/"}, {"Csch", "/"}, {"D", "diff"}, {"DSolve", "dsolve"}, {"Delete", "delete"},
+  {"DeleteCases", "deleteCases"}, {"DeleteDuplicates", "deleteDuplicates"}, {"Denominator", "denominator"},
+  {"DensityPlot", "densityPlot"}, {"Det", "det"}, {"DiagonalMatrix", "diagonalMatrix"},
+  {"Differences", "differences"}, {"Dimensions", "dimensions"}, {"Dot", "dot"}, {"Drop", "drop"},
+  {"Eigenvalues", "eigenvalues"}, {"Eliminate", "eliminate"}, {"EllipticE", "ellipticE"},
+  {"EllipticF", "ellipticF"}, {"EllipticK", "ellipticK"}, {"EllipticPi", "ellipticPi"}, {"Erf", "erf"},
+  {"Erfc", "erfc"}, {"EvenQ", "evenQ"}, {"Exp", "exp"}, {"ExpIntegralE", "expIntegralE"},
+  {"ExpIntegralEi", "expIntegralEi"}, {"ExpToTrig", "expToTrig"}, {"Expand", "expand"},
+  {"ExpandAll", "expand"}, {"ExpandNumerator", "expandNumerator"}, {"Exponent", "exponent"},
+  {"Factor", "factor"}, {"Factorial", "factorial"}, {"First", "first"}, {"Flatten", "flatten"},
+  {"Floor", "floor"}, {"Fold", "fold"}, {"FractionalPart", "fractionalPart"}, {"FreeQ", "freeQ"},
+  {"FullSimplify", "simplify"}, {"GCD", "gcd"}, {"Gamma", "gamma"}, {"GraphicsGrid", "gridPlot"},
+  {"GroebnerBasis", "groebnerBasis"}, {"IdentityMatrix", "identity"}, {"Im", "im"},
+  {"IntegerPart", "truncate"}, {"IntegerPartitions", "integerPartitions"}, {"Integrate", "integrate"},
+  {"Intersection", "intersection"}, {"Inverse", "inverse"}, {"JacobiAmplitude", "jacobiAmplitude"},
+  {"JacobiCN", "jacobiCN"}, {"JacobiDN", "jacobiDN"}, {"JacobiSN", "jacobiSN"}, {"Join", "join"},
+  {"KroneckerDelta", "delta"}, {"LCM", "lcm"}, {"Last", "last"}, {"Length", "length"}, {"Limit", "lim"},
+  {"ListLinePlot", "listPlot"}, {"ListPlot", "listPlot"}, {"Log", "log"}, {"MapAt", "mapAt"},
+  {"MapThread", "mapThread"}, {"MatchQ", "matchQ"}, {"MatrixExp", "matrixExp"}, {"Max", "max"},
+  {"MemberQ", "memberQ"}, {"Min", "min"}, {"Mod", "mod"}, {"Most", "most"}, {"N", "N"}, {"NSolve", "nsolve"},
+  {"Nest", "nest"}, {"NestList", "nestList"}, {"Normal", "normal"}, {"Numerator", "numerator"},
+  {"OddQ", "oddQ"}, {"Outer", "outer"}, {"PadLeft", "padLeft"}, {"PadRight", "padRight"},
+  {"ParametricPlot", "parametricPlot"}, {"Partition", "partition"}, {"Permutations", "permutations"},
+  {"Piecewise", "piecewise"}, {"Plot", "plot"}, {"Plot3D", "plot3d"}, {"Pochhammer", "pochhammer"},
+  {"Position", "position"}, {"PowerExpand", "powerExpand"}, {"Prepend", "prepend"}, {"Product", "product"},
+  {"Quotient", "quotient"}, {"Range", "range"}, {"Rationalize", "rationalize"}, {"Re", "re"},
+  {"Reap", "reap"}, {"Residue", "residue"}, {"Rest", "rest"}, {"Reverse", "reverse"}, {"Riffle", "riffle"},
+  {"Round", "round"}, {"Sec", "/"}, {"Sech", "/"}, {"Series", "series"},
+  {"SeriesCoefficient", "seriesCoefficient"}, {"Show", "overlayPlot"}, {"Sign", "sign"},
+  {"Signature", "signature"}, {"Simplify", "simplify"}, {"Sin", "sin"}, {"Sinh", "sinh"}, {"Solve", "solve"},
+  {"Sort", "sort"}, {"Sow", "sow"}, {"Sqrt", "sqrt"}, {"StringJoin", "stringJoin"},
+  {"StringReplace", "stringReplace"}, {"StringRiffle", "stringRiffle"}, {"Subsets", "subsets"},
+  {"Sum", "sum"}, {"Take", "take"}, {"Tan", "tan"}, {"Tanh", "tanh"}, {"Thread", "thread"},
+  {"ToString", "toString"}, {"Together", "together"}, {"Total", "total"}, {"Tr", "trace"},
+  {"Transpose", "transpose"}, {"TrigExpand", "trigExpand"}, {"TrigReduce", "trigReduce"},
+  {"TrigToExp", "trigToExp"}, {"Tuples", "tuples"}, {"Union", "union"}, {"UnitStep", "unitStep"},
+  {"Variables", "variables"}, {"Zeta", "zeta"}};
+(* END GENERATED W-FUNCTIONS *)
+
 $here = DirectoryName[$InputFileName];
+Quiet@Get[FileNameJoin[{$here, "WolfViz.wl"}]];
+
+If[!StringQ[$WolfSymbPython],
+  $WolfSymbPython = SelectFirst[{FileNameJoin[{$here, "..", ".venv", "bin", "python"}]}, FileExistsQ, "python3"]];
+
+$proc = None;
+$id = 0;
+
+running[] := MatchQ[$proc, _ProcessObject] && ProcessStatus[$proc] === "Running";
+
+WolfSymbStart[python_String : $WolfSymbPython] := Module[{p, pong},
+  If[running[], KillProcess[$proc]];
+  $WolfSymbPython = python;
+  p = Quiet@StartProcess[{python, "-m", "wolfsymb", "mathematica-server"}];
+  If[!MatchQ[p, _ProcessObject], Message[WolfSymb::nostart, python, p]; Return[$Failed]];
+  $proc = p;
+  pong = request[<|"op" -> "ping"|>];
+  If[!AssociationQ[pong] || !TrueQ[pong["ok"]],
+    Message[WolfSymb::nostart, python, ReadString[ProcessConnection[p, "StandardError"], EndOfBuffer]];
+    $proc = None; Return[$Failed]];
+  pong["output"]];
+
+WolfSymbStop[] := (If[running[], Quiet@WriteLine[$proc, "{\"op\": \"quit\"}"]; Pause[0.1]; KillProcess[$proc]]; $proc = None;);
+
+request[assoc_Association] := Module[{line},
+  If[!running[] && assoc["op"] =!= "ping", If[WolfSymbStart[] === $Failed, Return[$Failed]]];
+  $id++;
+  WriteLine[$proc, ExportString[Append[assoc, "id" -> $id], "RawJSON", "Compact" -> True]];
+  line = ReadLine[$proc];
+  If[!StringQ[line], $proc = None; Return[$Failed]];
+  ImportString[line, "RawJSON"]];
+
+(* Symbols that are not WolfSymb identifiers (Module variables x$123, other contexts) travel under
+   temporary names and are mapped back. *)
+validName[s_Symbol] := StringMatchQ[SymbolName[s], RegularExpression["[A-Za-z][A-Za-z0-9]*"]] &&
+  MemberQ[{"Global`", $Context}, Context[s]];
+rename[held_Hold] := Module[{syms, tmp},
+  syms = DeleteDuplicates@Cases[held, s_Symbol /; Context[s] =!= "System`" && !validName[s], {0, Infinity}, Heads -> True];
+  tmp = Table[Symbol["Global`wsTmp" <> ToString[k] <> "z" <> ToString[$ModuleNumber]], {k, Length[syms]}];
+  {held /. Thread[syms -> tmp], Thread[tmp -> syms]}];
+
+report[r_Association] := (
+  If[StringQ[r["printed"]] && r["printed"] =!= "", Print[r["printed"]]];
+  Scan[Message[WolfSymb::msg, #["code"], #["message"]] &, Lookup[r, "messages", {}]]);
+
+answer[r_, back_List] := Module[{e, v},
+  If[!AssociationQ[r], Message[WolfSymb::err, "E_SESSION", "the WolfSymb session ended"]; Return[$Failed]];
+  report[r];
+  If[TrueQ[r["ok"]],
+    v = ToExpression[r["output"], InputForm] /. back;
+    Quiet[Remove @@ (ToString /@ back[[All, 1]])];
+    v,
+    e = r["error"];
+    Message[WolfSymb::err, e["code"], First@StringSplit[e["message"], "\n"]];
+    If[StringQ[Lookup[e, "hint", Null]], Message[WolfSymb::hint, e["hint"]]];
+    If[Length[Lookup[e, "did_you_mean", {}]] > 0, Message[WolfSymb::dym, StringRiffle[e["did_you_mean"], " or "]]];
+    $Failed]];
+
+send[held_Hold] := Module[{h, back},
+  {h, back} = rename[held];
+  answer[request[<|"op" -> "eval", "input" -> StringTake[ToString[h, InputForm], {6, -2}]|>], back]];
+
+SetAttributes[WolfSymb, HoldAll];
+WolfSymb[s_String] := answer[request[<|"op" -> "eval", "input" -> s|>], {}];
+WolfSymb[e_] := send[Hold[e]];
+
+WolfSymbHelp[name_String, full_ : False] := Module[{r = request[<|"op" -> "help", "name" -> name, "full" -> TrueQ[full]|>]},
+  If[AssociationQ[r] && TrueQ[r["ok"]], r["output"], Message[WolfSymb::err, "E_HELP", Lookup[Lookup[r, "error", <||>], "message", name]]; $Failed]];
+
+WolfSymbFunctions[] := Select[$wfunctions, NameQ["System`" <> #[[1]]] &];
+
+(* WIntegrate[args] is Integrate[args] computed by WolfSymb; the arguments are evaluated first. *)
+Scan[
+  With[{w = Symbol["WolfSymb`W" <> #[[1]]], m = Symbol["System`" <> #[[1]]], ws = #[[2]], name = #[[1]]},
+    w[args___] := send[Hold[m[args]]];
+    MessageName[w, "usage"] = "W" <> name <> "[...] is " <> name <> "[...] computed by WolfSymb (WolfSymb: " <> ws <>
+      "). WolfSymbHelp[\"" <> name <> "\"] shows the WolfSymb card."] &,
+  WolfSymbFunctions[]];
+
+figure[dir_String] := If[NameQ["WolfViz`WolfVizFigure"], Symbol["WolfViz`WolfVizFigure"][dir],
+  Hyperlink["WolfSymb figure", "file://" <> FileNameJoin[{dir, "figure.html"}]]];
+
+(* ---------------------------------------------------------------- LibraryLink (C++ kernel) *)
+
 If[!StringQ[$WolfSymbLibrary],
   $WolfSymbLibrary = SelectFirst[
     {FileNameJoin[{$here, "..", ".build", "native", "librarylink", "WolfSymbLink." <> Internal`DynamicLibraryExtension[]}],
@@ -42,23 +200,14 @@ result[s_String, back_List : {}] := Module[{r = ToExpression[s, InputForm]},
   Quiet[Remove @@ (ToString /@ back[[All, 1]])];
   If[MatchQ[r, $Failed["WolfSymb", _, _]], Message[WolfSymb::err, r[[2]], r[[3]]]; $Failed, r]];
 
-(* Symbols whose names are not WolfSymb identifiers (Module variables like
-   x$123, contexts) travel under temporary names and are mapped back. *)
-validName[s_Symbol] := StringMatchQ[SymbolName[s], RegularExpression["[A-Za-z][A-Za-z0-9]*"]] &&
-  MemberQ[{"Global`", $Context}, Context[s]];
-rename[held_Hold] := Module[{syms, tmp},
-  syms = DeleteDuplicates@Cases[held, s_Symbol /; Context[s] =!= "System`" && !validName[s], {0, Infinity}, Heads -> False];
-  tmp = Table[Symbol["wsTmp" <> ToString[k] <> "z" <> ToString[$ModuleNumber]], {k, Length[syms]}];
-  {held /. Thread[syms -> tmp], Thread[tmp -> syms]}];
-
-send[held_Hold] := Module[{h, back}, {h, back} = rename[held];
-  result[run[StringTake[ToString[h, InputForm], {6, -2}]], back]];  (* drop the Hold[ ] wrapper *)
+lsend[held_Hold] := Module[{h, back}, {h, back} = rename[held];
+  result[run[StringTake[ToString[h, InputForm], {6, -2}]], back]];
 
 SetAttributes[WolfSymbRun, HoldAll];
 WolfSymbRun[s_String] := result[run[s]];
-WolfSymbRun[e_] := send[Hold[e]];
+WolfSymbRun[e_] := lsend[Hold[e]];
 
-call[head_String, args__] := With[{h = Symbol[head]}, send[Hold[h[args]]]];
+call[head_String, args__] := With[{h = Symbol[head]}, lsend[Hold[h[args]]]];
 
 WSSeries[f_, spec_List] := call["Series", f, spec];
 WSLimit[f_, rule_Rule, opts___] := call["Limit", f, rule, opts];

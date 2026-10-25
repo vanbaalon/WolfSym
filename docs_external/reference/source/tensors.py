@@ -245,3 +245,38 @@ ENTRIES = [
                     "Possible issues": ["# raises ConventionRequiredError\nlevi_civita(index_space('L3', dim=3))"]},
           related=["index_space", "tensor_reduce"], guides=G),
 ]
+
+
+# Script (.ws) examples for the names that scripts share with the Python functions.
+WS_SCRIPTS = {
+    'index_space': 'L := indexSpace("L", 3)\nindices(L, a, b)\ng := metricTensor(L)\ncanonicalize(g(a, b) g(-b, -a))',
+    'tensor_head': 'L := indexSpace("L", 3)\nindices(L, a, b)\nT := tensorHead("T", {L, L}, symmetric(2))\ncanonicalize(T(a, b) - T(b, a))',
+    'symmetric': 'L := indexSpace("L", 3)\nindices(L, a, b)\nS := tensorHead("S", {L, L}, symmetric(2))\ncanonicalize(S(a, b) - S(b, a))',
+    'antisymmetric': 'L := indexSpace("L", 3)\nindices(L, a, b)\nA := tensorHead("A", {L, L}, antisymmetric(2))\nS := tensorHead("S", {L, L}, symmetric(2))\ncanonicalize(A(a, b) S(-a, -b))',
+    'canonicalize_indices': 'L := indexSpace("L", 4)\nindices(L, a, b, c, d)\nR := tensorHead("R", {L, L, L, L}, riemannSymmetry())\ncanonicalize(R(a, b, c, d) + R(b, a, c, d))\ncanonicalize(R(a, b, c, d) R(-c, -d, -a, -b))',
+    'riemann_symmetry': 'L := indexSpace("L", 4)\nindices(L, a, b, c, d)\nR := tensorHead("R", {L, L, L, L}, riemannSymmetry())\ncanonicalize(R(a, b, c, d) - R(c, d, a, b))',
+    'levi_civita': 'L := indexSpace("L", 3)\nindices(L, a, b, c, d)\neps := leviCivita(L, 1)\ncanonicalize(eps(a, b, c) eps(-a, -b, -d))',
+    'tensor_reduce': 'L := indexSpace("L", 4)\nindices(L, a, b, c, d)\nR := tensorHead("R", {L, L, L, L}, riemannSymmetry())\ntensorReduce(R(a, b, c, d) + R(a, c, d, b) + R(a, d, b, c))',
+    'tensor_basis': 'L := indexSpace("L", 4)\nR := riemannTensor(L)\ntensorBasis({R, R})',
+    'covariant_derivative': 'L := indexSpace("L", 3)\nindices(L, a, b, c)\nT := tensorHead("T", {L, L}, symmetric(2))\nnabla(T(a, b), -c)\ncovariantDerivative(T(a, b), -c)',
+}
+for _e in ENTRIES:
+    if _e.name in WS_SCRIPTS:
+        _e.examples.setdefault("Scripts", []).append("%ws\n" + WS_SCRIPTS[_e.name])
+
+
+# One explicit call for every documented option (tests/unit/test_reference_examples_coverage.py).
+OPTION_EXAMPLES = {
+    'antisymmetric': ['antisymmetric(3, slots=(0, 1))'],
+    'symmetric': ['symmetric(3, slots=(1, 2))'],
+    'index_space': ["index_space('M', dim=4, metric='h')", "index_space('Flat', metric=None)"],
+    'levi_civita': ["L3 = index_space('L3', dim=3)\nlevi_civita(L3, signature=1, name='eps')"],
+    'riemann_tensor': ["riemann_tensor(index_space('N', dim=4), name='Riem')"],
+    'tensor_basis': ["L4 = index_space('L4', dim=4)\nR4 = riemann_tensor(L4)\n(len(tensor_basis([R4] * 3, dimension_identities=True)), len(tensor_basis([R4] * 3, dimension_identities=False)))"],
+    'tensor_components': ["L = index_space('L', dim=3)\nV = tensor_head('V', [L])\na = L.indices('a')\ntensor_components(V(a) * V(-a), {'V': [1, 2, 3]}, 3, metric=[[1, 0, 0], [0, 1, 0], [0, 0, 1]])"],
+    'tensor_head': ["L = index_space('L', dim=4)\nRiem = tensor_head('Riem', [L] * 4, symmetry=riemann_symmetry(), identities=[cyclic_identity()])\nRiem"],
+    'tensor_reduce': ['tensor_reduce(R(a, b, c, d) + R(a, c, d, b) + R(a, d, b, c), certify=True)', 'tensor_reduce(R(a, b, c, d) * R(-a, -b, -c, -d), dimension_identities=False)'],
+}
+for _e in ENTRIES:
+    if _e.name in OPTION_EXAMPLES:
+        _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])

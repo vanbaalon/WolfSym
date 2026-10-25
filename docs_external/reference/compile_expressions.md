@@ -57,6 +57,14 @@ h([1.0])
 = [0.54030231+0.84147098j]
 ```
 
+```python
+fn = compile_expressions([x**2 + 1], [x], flags=('-O1',))
+fn
+```
+```text
+= CompiledFunction(1 inputs, 1 outputs, 2 operations)
+```
+
 ### Properties and relations
 
 Agrees with exact evaluation:

@@ -16,6 +16,28 @@
 = True
 ```
 
+### Options
+
+```python
+antisymmetric(3, slots=(0, 1))
+```
+```text
+= ('generators', 3, [((1, 0, 2), -1)])
+```
+
+### Scripts
+
+```ws
+L := indexSpace("L", 3)
+indices(L, a, b)
+A := tensorHead("A", {L, L}, antisymmetric(2))
+S := tensorHead("S", {L, L}, symmetric(2))
+canonicalize(A(a, b) S(-a, -b))
+```
+```text
+0
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

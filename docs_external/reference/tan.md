@@ -56,6 +56,17 @@ tan(pi/2)
 = tan(pi / 2)
 ```
 
+### Scripts
+
+```ws
+tan(pi/4)
+diff[x](tan(x))
+```
+```text
+1
+1 / cos(x)^2
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

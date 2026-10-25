@@ -23,6 +23,17 @@ conjugate(3 + 4*I), conjugate(conjugate(u)), conjugate((2 + I)*u)
 = (3 - 4 * I, u, (2 - I) * conjugate(u))
 ```
 
+### Scripts
+
+```ws
+conjugate(3 + 4 I)
+conjugate(conjugate(u))
+```
+```text
+3 - 4 * I
+u
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

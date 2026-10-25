@@ -78,6 +78,19 @@ log(E), log(exp(I))
 = (1, log(exp(I)))
 ```
 
+### Scripts
+
+```ws
+log(1)
+log(I)
+diff[x](log(x))
+```
+```text
+0
+1/2 * I * pi
+1 / x
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

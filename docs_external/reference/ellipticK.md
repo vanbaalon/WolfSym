@@ -40,6 +40,19 @@ evaluate(ellipticK(2), backend='arb', digits=15)
 = 1.31102877714606 + -1.31102877714606*I
 ```
 
+### Scripts
+
+```ws
+ellipticK(0)
+N(ellipticK(1/2), 10)
+N(ellipticE(1/2), 10)
+```
+```text
+pi / 2
+1.854074677
+1.350643881
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

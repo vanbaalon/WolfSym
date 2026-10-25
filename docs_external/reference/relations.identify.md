@@ -23,6 +23,22 @@ identify(mzv(-2, 1), [zeta(3)], digits=40)[2].status
 = proved
 ```
 
+### Options
+
+```python
+identify(pi**2/6, [zeta(2)], digits=40, max_coeff=100, method='lll')
+```
+```text
+= (zeta(2), Relation(status='candidate', coefficients=[1, -1], digits=40, check_digits=70, residual_log10=-88.50281872521047, method='lll'), Proof(status='proved', method='zeta_reduce', residual=None))
+```
+
+```python
+identify(pi**2/6, [zeta(2)], digits=40, method='pslq')
+```
+```text
+= (zeta(2), Relation(status='candidate', coefficients=[1, -1], digits=40, check_digits=70, residual_log10=-79.90499394420227, method='pslq'), Proof(status='proved', method='zeta_reduce', residual=None))
+```
+
 ### Possible issues
 
 zeta(5, 3) is irreducible: no relation is found with zeta(3) zeta(5) and pi^8

@@ -16,6 +16,7 @@ ALIASES = {
     "lt": ["le", "gt", "ge", "ne"],
     "and_": ["or_"],
     "truth": ["true", "false"],
+    "not_": ["not"],
     "evaluate_batch": ["BatchResult", "BATCH_STATUS"],
     "evaluate_box": ["BoxResult", "BOX_STATUS"],
     "domain_info": ["DomainInfo"],

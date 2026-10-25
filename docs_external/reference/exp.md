@@ -79,6 +79,19 @@ exp(I*pi/3)
 = exp(1/3 * I * pi)
 ```
 
+### Scripts
+
+```ws
+exp(0)
+exp(x) exp(2 x)
+diff[x](exp(x^2))
+```
+```text
+1
+exp(3 * x)
+2 * x * exp(x^2)
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

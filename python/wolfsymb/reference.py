@@ -208,32 +208,111 @@ def names(pattern: str = "*") -> list:
     return sorted(out, key=str.lower)
 
 
-def search(query: str, limit: int = 10) -> list:
-    """Functions ranked by a full-text match of the query's words: names and aliases first, then summaries,
-    usage, details, options and conventions. Returns ``[(name, summary)]``."""
+_SYNONYMS = {
+    "ode": ["differential", "equation", "dsolve"], "odes": ["differential", "equation", "dsolve"],
+    "pde": ["partial", "differential", "equation"], "logarithm": ["log"], "ln": ["log"],
+    "derivative": ["diff", "differentiate"], "differentiate": ["diff", "derivative"],
+    "antiderivative": ["integrate", "integral"], "integral": ["integrate"], "integration": ["integrate"],
+    "taylor": ["series"], "expansion": ["series", "expand"], "laurent": ["series"],
+    "root": ["solve", "roots"], "roots": ["solve"], "zeros": ["solve"], "equation": ["solve"],
+    "simplify": ["simplification"], "fraction": ["together", "apart"], "fractions": ["apart", "together"],
+    "matrix": ["matrices"], "determinant": ["det"], "inverse": ["inverse"], "eigenvalue": ["eigenvalues"],
+    "graph": ["plot"], "chart": ["plot"], "draw": ["plot"], "surface": ["plot3d", "surface"],
+    "limit": ["lim", "limit"], "sum": ["sum", "summation"], "product": ["product"],
+    "gamma": ["gamma"], "factorial": ["factorial", "gamma"], "trig": ["trigonometric"],
+    "sine": ["sin"], "cosine": ["cos"], "tangent": ["tan"], "exponential": ["exp"],
+}
+
+
+def _tokens(text: str) -> list:
+    """Lower-case word tokens: camelCase and snake_case split, a light stemmer (plurals, -ing, -ed)."""
     import re
-    words = [w for w in re.findall(r"[\w']+", query.lower()) if len(w) > 1]
-    if not words:
-        return []
-    scored = []
-    for name, r in help_index()["functions"].items():
-        fields = [(name.lower() + " " + " ".join(r.get("aliases", [])).lower(), 6),
-                  (r.get("summary", "").lower(), 3),
-                  (" ".join(c + " " + d for c, d in r.get("usage", [])).lower(), 2),
-                  (" ".join(r.get("details", []) + r.get("conventions", [])).lower() + " " +
-                   " ".join(k + " " + o.get("doc", "") for k, o in (r.get("options") or {}).items()).lower(), 1)]
-        s = 0
-        for w in words:
-            for text, weight in fields:
-                if w in text:
-                    s += weight
-        if all(any(w in t for t, _ in fields) for w in words):
-            s *= 2                                   # every word present somewhere
-        if s:
-            scored.append((s, name))
-    scored.sort(key=lambda p: (-p[0], p[1].lower()))
+    out = []
+    for word in re.findall(r"[A-Za-z][a-z]+|[A-Z]+(?![a-z])|[a-z]+|\d+", text or ""):
+        w = word.lower()
+        for suffix in ("ies", "es", "s", "ing", "ed"):
+            if len(w) > 4 + len(suffix) // 2 and w.endswith(suffix) and not w.endswith("ss"):
+                w = w[: -len(suffix)] + ("y" if suffix == "ies" else "")
+                break
+        out.append(w)
+    return out
+
+
+@lru_cache(maxsize=1)
+def _search_index():
+    """Per function: weighted token counts by field, document lengths, and document frequencies."""
+    from collections import Counter
+    idx = help_index()
+    sections = {}
+    for g in idx.get("guides", {}).values():
+        for heading, names in g.get("sections", []):
+            for n in names:
+                sections.setdefault(n, []).append(g.get("title", "") + " " + heading)
+    fields = (("name", 8.0), ("summary", 4.0), ("usage", 2.0), ("guide", 1.5), ("body", 1.0))
+    docs, df = {}, Counter()
+    for name, r in idx["functions"].items():
+        parts = {
+            "name": _tokens(name.replace(".", " ") + " " + " ".join(r.get("aliases", []))),
+            "summary": _tokens(r.get("summary", "")),
+            "usage": _tokens(" ".join(f"{c} {d}" for c, d in r.get("usage", []))),
+            "guide": _tokens(" ".join(sections.get(name, []))),
+            "body": _tokens(" ".join(r.get("details", []) + r.get("conventions", [])) + " " +
+                            " ".join(f"{k} {o.get('doc', o.get('text', ''))}" for k, o in (r.get("options") or {}).items())),
+        }
+        counts = {f: Counter(parts[f]) for f, _ in fields}
+        docs[name] = (counts, {f: len(parts[f]) or 1 for f, _ in fields})
+        df.update(set(t for f, _ in fields for t in parts[f]))
+    avg = {f: sum(d[1][f] for d in docs.values()) / max(len(docs), 1) for f, _ in fields}
+    return docs, df, avg, dict(fields)
+
+
+def search(query: str, limit: int = 10) -> list:
+    """Functions ranked for a query (plan-help H2, improved for the help browsers): exact names and aliases
+    (Mathematica names too) first, then BM25 over names, summaries, usage, guide sections and details with
+    word stems, a few synonyms (ode, logarithm, derivative, ...), and typo-tolerant name matching. Returns
+    ``[(name, summary)]``."""
+    import difflib
+    import math
+    q = query.strip()
     fns = help_index()["functions"]
-    return [(n, fns[n].get("summary", "")) for _, n in scored[:limit]]
+    if not q:
+        return []
+    docs, df, avg, weights = _search_index()
+    terms = {t: (1.0, t) for t in _tokens(q)}          # token -> (weight, the query word it stands for)
+    for t in list(terms):
+        for syn in _SYNONYMS.get(t, []):
+            for u in _tokens(syn):
+                terms.setdefault(u, (0.8, t))
+    words = {origin for t, (_, origin) in terms.items() if t in df}   # query words the index knows
+    n_docs = len(docs)
+    scores = {}
+    exact = _aliases().get(q.lower()) or (q if q in fns else None)
+    for name, (counts, lengths) in docs.items():
+        s, covered = 0.0, set()
+        for t, (qw, origin) in terms.items():
+            if t not in df:
+                continue
+            idf = math.log(1 + (n_docs - df[t] + 0.5) / (df[t] + 0.5))
+            for f, w in weights.items():
+                tf = counts[f].get(t, 0)
+                if tf:
+                    covered.add(origin)
+                    s += qw * w * idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * lengths[f] / avg[f]))
+        if s:
+            s *= 2 * (1 + len(covered)) / (1 + len(words))   # all query words covered: doubled
+            if "." in name or name[:1].isupper():
+                s *= 0.8                        # classes and module-qualified helpers after the functions
+            scores[name] = s
+    if exact:
+        scores[exact] = scores.get(exact, 0) + 1000
+    if len(_tokens(q)) == 1:                    # a single word: names within a typo or two
+        keys = {n.lower(): n for n in fns}
+        keys.update({a: n for a, n in _aliases().items()})
+        for hit in difflib.get_close_matches(q.lower(), list(keys), n=5, cutoff=0.75):
+            n = keys[hit]
+            scores[n] = scores.get(n, 0) + 40 * difflib.SequenceMatcher(None, q.lower(), hit).ratio()
+    ranked = sorted(scores, key=lambda n: (-scores[n], n.lower()))
+    return [(n, fns[n].get("summary", "")) for n in ranked[:limit]]
 
 
 def options(obj) -> dict:

@@ -137,6 +137,19 @@ diff(zeta(3, x), x)
 ! UnsupportedDomainError: diff: the indices of 'zeta' are integer constants
 ```
 
+### Scripts
+
+```ws
+diff[x](sin(x) exp(x^2))
+diff[x : 2](x^4)
+diff(x^3, x)
+```
+```text
+2 * x * exp(x^2) * sin(x) + cos(x) * exp(x^2)
+12 * x^2
+3 * x^2
+```
+
 ## Algorithms and credits
 
 - Automatic differentiation (forward and reverse mode, Taylor propagation): A. Griewank,

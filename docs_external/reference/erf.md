@@ -39,6 +39,21 @@ series(erf(x), x, 0, 6)
 = 2 * x / sqrt(pi) - 2 * x^3 / (3 * sqrt(pi)) + x^5 / (5 * sqrt(pi)) + O(x^7)
 ```
 
+### Scripts
+
+```ws
+erf(0)
+erfc(0)
+N(erf(1), 12)
+N(erfc(1), 12)
+```
+```text
+0
+1
+0.842700792950
+0.157299207050
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

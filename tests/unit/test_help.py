@@ -83,9 +83,7 @@ def test_cli_help_json():
 
 # ---------------------------------------------------------------- coverage and signatures (plan H1)
 
-_ELSEWHERE = {"plot", "explore", "sample_plot", "enclosure_plot",          # graphics (documented in visualization.md)
-              "slider", "gridPlot", "overlayPlot", "expressionGraph", "tensorNetwork", "listPlot", "savePlot",
-              "publishPlot", "plot3d", "densityPlot", "contourPlot", "parametricPlot", "samplePlot", "enclosurePlot"}
+_ELSEWHERE = set()           # the plotting functions are documented in reference/source/visualization.py
 
 
 def test_every_export_has_a_record():

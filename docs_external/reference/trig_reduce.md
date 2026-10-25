@@ -35,6 +35,15 @@ trig_reduce(sin(x)*cos(y))
 = sin(x - y) / 2 + sin(x + y) / 2
 ```
 
+### Scripts
+
+```ws
+trigReduce(sin(x)^2)
+```
+```text
+1/2 - cos(2 * x) / 2
+```
+
 ## Related functions
 
 [`trig_expand`](trig_expand.md) · [`exp_to_trig`](exp_to_trig.md)

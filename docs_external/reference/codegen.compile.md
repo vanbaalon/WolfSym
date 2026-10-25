@@ -39,6 +39,14 @@ g([[1.0, 2.0]])
 = (array([[2.]]), array([[[4., 1.]]]))
 ```
 
+```python
+f = codegen.compile([x**2 + 1], [x], complex=False)
+f
+```
+```text
+= CompiledFunction(1 inputs, 1 outputs, 2 operations)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

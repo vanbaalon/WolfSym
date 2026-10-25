@@ -20,6 +20,23 @@ E.check_numeric(eta(u, 2) * eta(u, 3), E.canonical(eta(u, 2) * eta(u, 3)))
 = 0.0
 ```
 
+### Options
+
+```python
+F = EtaAlgebra(u)
+F.check_numeric(eta(u, 2), eta(u, 2) + 1, points=2, digits=20, seed=7)
+```
+```text
+= 1.0
+```
+
+```python
+F.check_numeric(eta(u, 2) * eta(u, 3) - F.canonical(eta(u, 2) * eta(u, 3)), rhs=0, points=2)
+```
+```text
+= 0.0
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

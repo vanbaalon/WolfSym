@@ -61,6 +61,17 @@ dsolve(diff(y(t), t) - sqrt(k/y(t)), y(t))
 = 2^(1/3) * 3^(2/3) * k * ((C1 + t) / k)^(2/3) / 2
 ```
 
+### Scripts
+
+```ws
+dsolve(diff[x](y(x)) - y(x), y(x))
+dsolve(diff[x, x](y(x)) + y(x), y(x))
+```
+```text
+C1 * exp(x)
+C1 * cos(x) + C2 * sin(x)
+```
+
 ## Related functions
 
 [`integrate`](integrate.md) · [`power_recurrence`](power_recurrence.md) · [`substitute_function`](substitute_function.md)

@@ -31,6 +31,22 @@ cancel((x**2 + 2*I*x - 1)/(x + I))
 = x + I
 ```
 
+### Options
+
+```python
+cancel((x**2 + 1)/(x + 1))
+```
+```text
+= (x^2 + 1) / (x + 1)
+```
+
+```python
+cancel((x**2 + 1)/(x + 1), modulus=2)
+```
+```text
+= x + 1
+```
+
 ### Properties and relations
 
 ```python
@@ -39,6 +55,15 @@ cancel(e) == together(e)
 ```
 ```text
 = True
+```
+
+### Scripts
+
+```ws
+cancel((x^2 - 1)/(x - 1))
+```
+```text
+x + 1
 ```
 
 ## Options

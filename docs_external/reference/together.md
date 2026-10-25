@@ -129,6 +129,15 @@ together(x/3, modulus=3)
 ! DivisionByZeroError: modular arithmetic: denominator divisible by the modulus
 ```
 
+### Scripts
+
+```ws
+together(1/x + 1/y)
+```
+```text
+(x + y) / (x * y)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

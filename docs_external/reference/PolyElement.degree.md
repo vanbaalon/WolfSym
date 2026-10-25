@@ -23,6 +23,17 @@
 = (3, 4, 4)
 ```
 
+### Options
+
+```python
+R = PolynomialRing(['u', 'v'])
+u, v = R.gens
+((u + v)**3 * v).degree(var=u)
+```
+```text
+= 3
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

@@ -82,7 +82,7 @@ _SAME = {
     "ConstantArray": "constantArray", "Array": "array", "Fold": "fold", "Nest": "nest",
     "NestList": "nestList", "Accumulate": "accumulate", "Differences": "differences", "Riffle": "riffle",
     "Partition": "partition", "Last": "last", "Thread": "thread", "Exponent": "exponent",
-    "SeriesCoefficient": "seriesCoefficient", "Residue": "residue", "MatchQ": "matchQ", "Cases": "cases",
+    "SeriesCoefficient": "seriesCoefficient", "Residue": "residue", "Eliminate": "eliminate", "GroebnerBasis": "groebnerBasis", "NSolve": "nsolve", "MatchQ": "matchQ", "Cases": "cases",
     "DeleteCases": "deleteCases", "Delete": "delete", "PadRight": "padRight", "PadLeft": "padLeft",
     "MapAt": "mapAt", "MapThread": "mapThread", "IntegerPartitions": "integerPartitions", "Reap": "reap",
     "Sow": "sow", "ExpandNumerator": "expandNumerator", "ArrayFlatten": "arrayFlatten",
@@ -109,8 +109,8 @@ _SKIP = {"Needs", "Get", "SetDirectory", "Off", "On", "SetAttributes",
          "SetSystemOptions", "Begin", "End", "BeginPackage", "EndPackage", "Attributes", "Options",
          "Notebook", "NotebookDirectory", "SaveDefinitions", "Save", "DumpSave", "Export", "Import",
          "PrintTemporary", "FileNameJoin", "CloseKernels", "Information", "Definition"}
-_GRAPHICS = {"Plot", "ListPlot", "ListLinePlot", "LogPlot", "LogLogPlot", "LogLinearPlot", "ListLogPlot",
-             "ListLogLogPlot", "ParametricPlot", "ContourPlot", "DensityPlot", "Plot3D", "Show", "Graphics",
+_GRAPHICS = {"LogPlot", "LogLogPlot", "LogLinearPlot", "ListLogPlot",
+             "ListLogLogPlot", "Graphics",
              "Graphics3D", "Legended", "ListPointPlot3D", "RegionPlot", "StreamPlot", "VectorPlot",
              "Histogram", "BarChart", "PieChart", "Manipulate", "Animate", "ArrayPlot", "MatrixPlot",
              "GraphPlot", "Graph", "Export", "ListDensityPlot", "ListContourPlot", "SmoothHistogram"}
@@ -237,9 +237,51 @@ def conv(t, ctx=None):
     fn = _SPECIAL.get(head)
     if fn is not None:
         return fn(args)
+    if head in _PLOTS:
+        return plot_call(head, args)
     if head in _GRAPHICS:
         raise Untranslatable(f"graphics: {head}")
     return C(ident(head), *[conv(a) for a in args])
+
+
+# plots with a script counterpart: same iterator form {x, a, b}; options mapped to the script's names
+_PLOTS = {"Plot": "plot", "Plot3D": "plot3d", "ContourPlot": "contourPlot", "DensityPlot": "densityPlot",
+          "ParametricPlot": "parametricPlot", "ListPlot": "listPlot", "ListLinePlot": "listPlot",
+          "Show": "overlayPlot", "GraphicsGrid": "gridPlot"}
+_PLOT_OPTIONS = {"PlotLabel": "title", "PlotPoints": "samples", "ImageSize": "width"}
+
+
+def plot_call(head, args):
+    """Plot[f, {x, a, b}, opts] -> plot(f, list(x, a, b), "title" -> ...); options without a script
+    counterpart are dropped; Show[p, q] -> overlayPlot(list(p, q)); GraphicsGrid[{{p, q}}] -> gridPlot."""
+    kept, opts = [], []
+    for a in args:
+        if a.get("head") in ("Rule", "RuleDelayed") and a["args"][0].get("atom") == "sym":
+            name = a["args"][0]["value"]
+            if name == "AxesLabel" and a["args"][1].get("head") == "List" and len(a["args"][1]["args"]) == 2:
+                opts += [C("->", {"atom": "str", "value": k}, _label(v))
+                         for k, v in zip(("xlabel", "ylabel"), a["args"][1]["args"])]
+            elif name == "PlotRange" and a["args"][1].get("head") == "List" and len(a["args"][1]["args"]) == 2 \
+                    and all("head" not in v or v["head"] != "List" for v in a["args"][1]["args"]):
+                opts.append(C("->", {"atom": "str", "value": "yrange"}, conv(a["args"][1])))
+            elif name in _PLOT_OPTIONS:
+                key = "resolution" if name == "PlotPoints" and head in ("Plot3D", "ContourPlot", "DensityPlot") \
+                    else _PLOT_OPTIONS[name]
+                opts.append(C("->", {"atom": "str", "value": key},
+                              _label(a["args"][1]) if key == "title" else conv(a["args"][1])))
+            continue
+        kept.append(a)
+    target = _PLOTS[head]
+    if head == "Show":
+        return C(target, C("list", *[conv(a) for a in kept]), *opts)
+    return C(target, *[conv(a) for a in kept], *opts)
+
+
+def _label(t):
+    """A plot label: strings stay, expressions become their InputForm text."""
+    if t.get("atom") == "str":
+        return t
+    return {"atom": "str", "value": _core.facet_convert(json.dumps(conv(t)), "object", "surface")}
 
 
 def _negative(a):
@@ -779,7 +821,7 @@ def convert_tree(t) -> str:
         return f"# needs the package {inner['args'][0]['value']} (not available to WolfSymb scripts)"
     if inner.get("head") in _SKIP:
         return ""
-    if "head" in inner and inner["head"] in _GRAPHICS:
+    if "head" in inner and inner["head"] in _GRAPHICS and inner["head"] not in _PLOTS:
         raise Untranslatable(f"graphics: {inner['head']}")
     tree = conv(t)
     if tree.get("head") == "void" and not tree["args"]:

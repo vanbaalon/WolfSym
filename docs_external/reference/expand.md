@@ -123,6 +123,15 @@ expand(1/(x + 1), modulus=7)
 ! UnsupportedDomainError: expand modulo p: the expression has denominators (use together)
 ```
 
+### Scripts
+
+```ws
+expand((x + 1)^3)
+```
+```text
+x^3 + 3 * x^2 + 3 * x + 1
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

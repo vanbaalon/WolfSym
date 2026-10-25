@@ -42,6 +42,14 @@ virasoro_algebra().check_confluence(label_range=2)['checked']
 = 10
 ```
 
+```python
+B = algebra(['a', 'b'], ['a*a = b', 'b*a = a*b'])
+B.check_confluence(max_degree=4, label_range=1)
+```
+```text
+= {'confluent': True, 'checked': 2, 'complete': True, 'failures': [], 'added': [], 'proved': True, 'proof': 'all critical overlaps (finitely many generators)'}
+```
+
 ### Applications
 
 Brackets that violate the Jacobi identity are detected:

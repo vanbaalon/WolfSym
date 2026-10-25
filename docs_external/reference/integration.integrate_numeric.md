@@ -45,6 +45,15 @@ integrate_numeric(((x - 2)*(x - 1))**Fraction(-3, 4), x, 2, 3, 20)
 = 3.5823226762223646784
 ```
 
+### Options
+
+```python
+integrate_numeric(x**2, x, 0, 1, digits=15)
+```
+```text
+= 0.333333333333333
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

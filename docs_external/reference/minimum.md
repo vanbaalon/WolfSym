@@ -50,6 +50,17 @@ to_mathematica(clamp(x, 0, 1))
 = Min[1, Max[0, x]]
 ```
 
+### Scripts
+
+```ws
+min(3, 1, 2)
+max(3, 1, 2)
+```
+```text
+1
+3
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

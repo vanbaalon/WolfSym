@@ -65,3 +65,12 @@ ENTRIES = [
           examples={"Basic examples": ["diag(1, r**2)", "inverse(matrix([1, r], [r, 2]))"]},
           related=["Metric"], guides=G),
 ]
+
+
+# Script (.ws) examples for the names that scripts share with the Python functions.
+WS_SCRIPTS = {
+    'Metric': 'g := metric({{1, 0}, {0, sin(th)^2}}, {th, ph})\nricciScalar(g)\nkretschmann(g)',
+}
+for _e in ENTRIES:
+    if _e.name in WS_SCRIPTS:
+        _e.examples.setdefault("Scripts", []).append("%ws\n" + WS_SCRIPTS[_e.name])

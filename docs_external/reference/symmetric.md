@@ -16,6 +16,27 @@ canonicalize_indices(S(a, b) - S(b, a))
 = 0
 ```
 
+### Options
+
+```python
+symmetric(3, slots=(1, 2))
+```
+```text
+= ('generators', 3, [((0, 2, 1), 1)])
+```
+
+### Scripts
+
+```ws
+L := indexSpace("L", 3)
+indices(L, a, b)
+S := tensorHead("S", {L, L}, symmetric(2))
+canonicalize(S(a, b) - S(b, a))
+```
+```text
+0
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

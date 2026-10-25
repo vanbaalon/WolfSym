@@ -51,6 +51,19 @@ evaluate(cos(1), backend='arb', digits=25)
 = 0.5403023058681397174009366
 ```
 
+### Scripts
+
+```ws
+cos(pi/3)
+cos(-x)
+diff[x](cos(x))
+```
+```text
+1/2
+cos(x)
+-sin(x)
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

@@ -39,6 +39,22 @@ expand((x + y)**3, budget=budget(terms=100, seconds=1.0))
 = x^3 + 3 * x^2 * y + 3 * x * y^2 + y^3
 ```
 
+### Options
+
+```python
+budget(nodes=1000)
+```
+```text
+= Budget(terms=None, seconds=None, nodes=1000)
+```
+
+```python
+budget(terms=50, seconds=2.0, nodes=10**6)
+```
+```text
+= Budget(terms=50, seconds=2.0, nodes=1000000)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

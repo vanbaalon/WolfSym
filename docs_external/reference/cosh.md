@@ -28,6 +28,17 @@ series(cosh(x), x, 0, 4)
 = 1 + x^2 / 2 + x^4 / 24 + O(x^5)
 ```
 
+### Scripts
+
+```ws
+cosh(0)
+diff[x](cosh(x))
+```
+```text
+1
+sinh(x)
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

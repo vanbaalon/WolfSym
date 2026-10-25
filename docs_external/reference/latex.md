@@ -46,6 +46,15 @@ latex(diff(f(x), x))
 = \frac{\partial}{\partial x} f\left(x\right)
 ```
 
+### Options
+
+```python
+latex(x**2/y, page_width=None)
+```
+```text
+= \frac{x^{2}}{y}
+```
+
 ### Possible issues
 
 E is exp(1) and prints with an explicit exponent:

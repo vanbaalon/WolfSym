@@ -750,3 +750,28 @@ ENTRIES += [
                     "Properties and relations": ["V.check_confluence()['confluent']"]},
           related=["lie_algebra", "algebra", "commutator"], guides=G),
 ]
+
+
+# Script (.ws) examples for the names that scripts share with the Python functions.
+WS_SCRIPTS = {
+    'algebra': 'osc := algebra({a, ad}, {comm(a, ad) = 1})\nosc',
+}
+for _e in ENTRIES:
+    if _e.name in WS_SCRIPTS:
+        _e.examples.setdefault("Scripts", []).append("%ws\n" + WS_SCRIPTS[_e.name])
+
+
+# One explicit call for every documented option (tests/unit/test_reference_examples_coverage.py).
+OPTION_EXAMPLES = {
+    'Algebra.check_confluence': ["B = algebra(['a', 'b'], ['a*a = b', 'b*a = a*b'])\nB.check_confluence(max_degree=4, label_range=1)"],
+    'QuotientRing': ["T = QuotientRing([x], [x**2 - a], base=[a])\nT.reduce(x**3)", "Q1 = QuotientRing([x, y], [x**2 - y, y**2 - 1], order='degrevlex', backend='native')\nQ1.order, Q1.backend", "Q2 = QuotientRing([x, y], [x**2 - y, y**2 - 1], order='lex', backend='buchberger')\nQ2.basis"],
+    'QuotientRing.branch': ['Z2 = quotient_ring([x], [g*x**2 - u*x + g])\nZ2.branch(x, u, point=oo, leading=u/g, order=3)'],
+    'QuotientRing.series': ['Z3 = quotient_ring([x], [g*x**2 - u*x + g])\nZ3.series(x + 1/x, u, point=oo, order=3, branches={x: u/g})'],
+    'clifford_algebra': ["Ce = clifford_algebra([[1, 0], [0, -1]], name='e')\nCe.e1 * Ce.e0"],
+    'differential_algebra': ["y = symbol('y')\nDy = differential_algebra(var=y, name='E')\nDy.E * y**2"],
+    'q_oscillator': ["Qc = q_oscillator(names=('c', 'd'))\nQc.d * Qc.c"],
+    'virasoro_algebra': ["virasoro_algebra(c='c', name='M')"],
+}
+for _e in ENTRIES:
+    if _e.name in OPTION_EXAMPLES:
+        _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])

@@ -40,6 +40,13 @@ find_integer_relation([parse('eta(I, 3, 2)'), zeta(3, 2)], digits=40, gaussian=T
 = Relation(status='candidate', coefficients=[-I, 1], digits=40, check_digits=70, residual_log10=-89.40590871220242, method='lll')
 ```
 
+```python
+find_integer_relation([zeta(2, 1), zeta(3)], digits=40, max_coeff=100)
+```
+```text
+= Relation(status='candidate', coefficients=[1, -1], digits=40, check_digits=70, residual_log10=-88.50281872521047, method='lll')
+```
+
 ### Possible issues
 
 ```python

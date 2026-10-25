@@ -38,6 +38,20 @@ it.env['p'].scaled(2), it.env['q'].ratio, it.env['p'].cached_members()
 = (3/2, 3/5, ['ratio', 'scaled(2)'])
 ```
 
+### Scripts
+
+```ws
+Pair := class("Two numbers.", fields(a, b := 1), ratio := a / b, scaled(k) := k ratio)
+p := Pair(a := 3, b := 4)
+p::scaled(2)
+q := p with (b := 2)
+q::ratio
+```
+```text
+3/2
+3/2
+```
+
 ## Related functions
 
 [`run_script`](run_script.md)

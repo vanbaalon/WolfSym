@@ -38,6 +38,22 @@ R.symbols, R.order
 = ((u, v), 'grevlex')
 ```
 
+### Options
+
+```python
+PolynomialRing(['u', 'v'], order='lex').order
+```
+```text
+= lex
+```
+
+```python
+PolynomialRing(['u', 'v'], coefficients='QQ', order='grevlex').order
+```
+```text
+= grevlex
+```
+
 ### Possible issues
 
 ```python

@@ -45,6 +45,21 @@ to_mathematica(weierstrassP(u, a, b))
 = WeierstrassP[u, {a, b}]
 ```
 
+### Scripts
+
+```ws
+N(weierstrassP(1/2, 2, 3), 10)
+N(weierstrassPPrime(1/2, 2, 3), 10)
+N(weierstrassZeta(1/2, 2, 3), 10)
+N(weierstrassSigma(1/2, 2, 3), 10)
+```
+```text
+4.031760856
+-15.84560226
+1.995159294
+0.4997116317
+```
+
 ## Related functions
 
 [`jacobiSN`](jacobiSN.md) · [`carlsonRF`](carlsonRF.md)

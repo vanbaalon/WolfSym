@@ -16,6 +16,22 @@ polylog.G_batch([[2], [2, 3]], Fraction(1, 2), digits=15)
 = [Ball(real='-0.287682072451781', imag='0', radius=6.776282586426775e-21, _re=-0.2876820724517809, _im=0.0, certified=True), Ball(real='0.0266853535169258', imag='0', radius=4.235177216051022e-22, _re=0.026685353516925803, _im=0.0, certified=True)]
 ```
 
+### Options
+
+```python
+polylog.G_batch([[0, 1], [1, 0]], Fraction(1, 2), digits=15, output='complex')
+```
+```text
+= [(-0.5822405264650125+0j), (1.0626935403832138+0j)]
+```
+
+```python
+polylog.G_batch([[0, 1]], 2, digits=15, side=-1)
+```
+```text
+= [Ball(real='-2.46740110027234', imag='2.17758609030360', radius=5.421383134092849e-20, _re=-2.4674011002723395, _im=2.177586090303602, certified=True)]
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

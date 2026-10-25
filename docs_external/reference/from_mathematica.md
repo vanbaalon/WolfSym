@@ -56,6 +56,15 @@ from_mathematica('\\[Alpha] + E^x + Pi + MZV[3, 5]')
 = pi + alpha + exp(x) + zeta(3, 5)
 ```
 
+### Options
+
+```python
+from_mathematica('a + b', symbols={'a': x}, strict=False)
+```
+```text
+= b + x
+```
+
 ### Possible issues
 
 ```python

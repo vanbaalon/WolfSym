@@ -21,6 +21,15 @@ power_recurrence(diff(y(x), x, 2) - 2*x*diff(y(x), x) + 2*k*y(x), y(x))
 = {-2: m * (m - 1), 0: 2 * (k - m)}
 ```
 
+### Options
+
+```python
+power_recurrence(diff(y(x), x, 2) + y(x), y(x), m=k)
+```
+```text
+= {-2: k * (k - 1), 0: 1}
+```
+
 ### Applications
 
 ```python
@@ -29,6 +38,15 @@ power_recurrence(x**2*diff(y(x), x, 2) + x*diff(y(x), x) + (x**2 - k**2)*y(x), y
 ```
 ```text
 = {0: -(k - m) * (k + m), 2: 1}
+```
+
+### Scripts
+
+```ws
+powerRecurrence(diff[x, x](y(x)) - 2 x diff[x](y(x)) + 2 k y(x), y(x))
+```
+```text
+{-2: m * (m - 1), 0: 2 * (k - m)}
 ```
 
 ## Options

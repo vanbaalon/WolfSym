@@ -1165,8 +1165,10 @@ def validate_scientific(spec):
             if packed_bytes > PACKED_BYTES: raise ValueError("total packed buffer budget exceeded")
         _text(p["id"], 128)
         _text(p["label"])
-        if p["id"] in ids or p["kind"] not in KINDS or p["mode"] not in MODES:
-            raise ValueError("invalid scientific layer")
+        if p["mode"] not in MODES:
+            raise ValueError(f"unknown mode {p['mode']!r}; modes: {', '.join(sorted(MODES))}")
+        if p["id"] in ids or p["kind"] not in KINDS:
+            raise ValueError("invalid scientific layer (duplicate id or unknown kind)")
         ids.add(p["id"])
         color(p["color"])
         finite(p["width"])

@@ -160,3 +160,21 @@ ENTRIES = [
               "it.env['p'].scaled(2), it.env['q'].ratio, it.env['p'].cached_members()"]},
           related=["run_script"], guides=G),
 ]
+
+
+# Script (.ws) examples for the names that scripts share with the Python functions.
+WS_SCRIPTS = {
+    'class': 'Pair := class("Two numbers.", fields(a, b := 1), ratio := a / b, scaled(k) := k ratio)\np := Pair(a := 3, b := 4)\np::scaled(2)\nq := p with (b := 2)\nq::ratio',
+}
+for _e in ENTRIES:
+    if _e.name in WS_SCRIPTS:
+        _e.examples.setdefault("Scripts", []).append("%ws\n" + WS_SCRIPTS[_e.name])
+
+
+# One explicit call for every documented option (tests/unit/test_reference_examples_coverage.py).
+OPTION_EXAMPLES = {
+    'run_script': ["import io, os, tempfile\npath = os.path.join(tempfile.mkdtemp(), 'demo.ws')\nopen(path, 'w').write('2 + 3\\n')\nbuf = io.StringIO()\nrun_script(path, out=buf, echo=True)\nbuf.getvalue()", 'buf2 = io.StringIO()\nrun_script(path, out=buf2, echo=False)\nbuf2.getvalue()'],
+}
+for _e in ENTRIES:
+    if _e.name in OPTION_EXAMPLES:
+        _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])

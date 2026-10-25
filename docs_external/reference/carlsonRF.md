@@ -58,6 +58,23 @@ to_carlson(ellipticK(m))
 = carlsonRF(0, 1 - m, 1)
 ```
 
+### Scripts
+
+```ws
+N(carlsonRF(1, 2, 3), 10)
+N(carlsonRC(1, 2), 10)
+N(carlsonRD(1, 2, 3), 10)
+N(carlsonRG(1, 2, 3), 10)
+N(carlsonRJ(1, 2, 3, 4), 10)
+```
+```text
+0.7269459355
+0.7853981634
+0.2904602810
+1.401847100
+0.2398480997
+```
+
 ## Algorithms and credits
 
 - B. C. Carlson, "Numerical computation of real or complex elliptic integrals", Numer. Algorithms 10 (1995)

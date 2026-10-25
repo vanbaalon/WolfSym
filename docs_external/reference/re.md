@@ -47,6 +47,17 @@ evaluate(re(exp(I)), backend='arb', digits=20)
 = 0.54030230586813971740
 ```
 
+### Scripts
+
+```ws
+re(3 + 4 I)
+re(conjugate(u))
+```
+```text
+3
+u
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

@@ -46,6 +46,17 @@ to_mathematica(pw)
 = Piecewise[{{0, x <= 0}}, Log[x]]
 ```
 
+### Scripts
+
+```ws
+piecewise({{x, x < 0}}, 1)
+if(1 < 2, a, b)
+```
+```text
+piecewise(x, x < 0, 1)
+a
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

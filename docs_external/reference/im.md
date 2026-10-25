@@ -31,6 +31,17 @@ im(x), im(3*I*x**2 + 2*x)
 = (0, 3 * x^2)
 ```
 
+### Scripts
+
+```ws
+im(3 + 4 I)
+im(conjugate(u))
+```
+```text
+4
+0
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

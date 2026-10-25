@@ -32,6 +32,16 @@ O.a * O.ad**2
 = q^2*ad^2**a + (q + 1)*ad
 ```
 
+### Options
+
+```python
+Qc = q_oscillator(names=('c', 'd'))
+Qc.d * Qc.c
+```
+```text
+= q*c**d + 1
+```
+
 ### Properties and relations
 
 ```python

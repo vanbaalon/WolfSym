@@ -414,3 +414,34 @@ ENTRIES += [
                                         "identify(zeta(5, 3), [zeta(3)*zeta(5), pi**8], digits=80)[1].status"]},
           algorithms=REL_CREDITS, related=["relations.find_integer_relation", "relations.prove_relation", "zeta_reduce"], guides=["eta-zeta"]),
 ]
+
+
+# Script (.ws) examples for the names that scripts share with the Python functions.
+WS_SCRIPTS = {
+    'zeta': 'zeta(2)\nzeta(0)\nN(zeta(3), 12)',
+    'hpl': 'hpl(x, 0, 1)\nN(hpl(1/2, 0, 1), 10)',
+    'mpl': 'mpl(y, 1)\nN(mpl(1/2, 0, 1), 10)',
+}
+for _e in ENTRIES:
+    if _e.name in WS_SCRIPTS:
+        _e.examples.setdefault("Scripts", []).append("%ws\n" + WS_SCRIPTS[_e.name])
+
+
+# One explicit call for every documented option (tests/unit/test_reference_examples_coverage.py).
+OPTION_EXAMPLES = {
+    'EtaAlgebra': ["E1 = EtaAlgebra(u, convention='C1')\nE1.conventions['sigma']", "EtaAlgebra(u, step=I).conventions['sigma']"],
+    'EtaAlgebra.check_numeric': ['F = EtaAlgebra(u)\nF.check_numeric(eta(u, 2), eta(u, 2) + 1, points=2, digits=20, seed=7)', 'F.check_numeric(eta(u, 2) * eta(u, 3) - F.canonical(eta(u, 2) * eta(u, 3)), rhs=0, points=2)'],
+    'polylog.G': ["polylog.G([0, 1], Fraction(1, 2), digits=15, output='complex')", 'polylog.G([0, 1], 2, digits=15, side=-1)'],
+    'polylog.G_batch': ["polylog.G_batch([[0, 1], [1, 0]], Fraction(1, 2), digits=15, output='complex')", 'polylog.G_batch([[0, 1]], 2, digits=15, side=-1)'],
+    'polylog.euler_sum': ["polylog.euler_sum(2, 1, digits=15, output='complex')"],
+    'polylog.hpl': ["polylog.hpl([0, 1], Fraction(1, 2), digits=15, output='complex')", 'polylog.hpl([0, 1], 2, digits=15, side=-1)'],
+    'polylog.hpl_batch': ["polylog.hpl_batch([[0, 1], [1, 0]], Fraction(1, 2), digits=15, output='complex')", 'polylog.hpl_batch([[0, 1]], 2, digits=15, side=-1)'],
+    'polylog.mzv': ["polylog.mzv(3, 2, digits=20, method='holder')", "polylog.mzv(3, 2, digits=20, method='akhilesh')"],
+    'polylog.mzv_batch': ["polylog.mzv_batch([(2,), (3, 2)], digits=20, method='holder', output='complex')"],
+    'relations.check_relation': ['check_relation([zeta(2, 1), zeta(3)], [1, -1], digits=40)'],
+    'relations.find_integer_relation': ['find_integer_relation([zeta(2, 1), zeta(3)], digits=40, max_coeff=100)'],
+    'relations.identify': ["identify(pi**2/6, [zeta(2)], digits=40, max_coeff=100, method='lll')", "identify(pi**2/6, [zeta(2)], digits=40, method='pslq')"],
+}
+for _e in ENTRIES:
+    if _e.name in OPTION_EXAMPLES:
+        _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])

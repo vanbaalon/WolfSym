@@ -32,6 +32,31 @@ it = run_text('f(x) := x^3\ncheck(diff[x](f(x)) = 3*x^2)\nintegrate[x : 0 .. 1](
     1/4
 ```
 
+### Options
+
+```python
+import io, os, tempfile
+path = os.path.join(tempfile.mkdtemp(), 'demo.ws')
+open(path, 'w').write('2 + 3\n')
+buf = io.StringIO()
+run_script(path, out=buf, echo=True)
+buf.getvalue()
+```
+```text
+=   » 2 + 3
+    5
+
+```
+
+```python
+buf2 = io.StringIO()
+run_script(path, out=buf2, echo=False)
+buf2.getvalue()
+```
+```text
+= 
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

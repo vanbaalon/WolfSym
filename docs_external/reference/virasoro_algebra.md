@@ -49,6 +49,13 @@ V.L(-1) * V.L(1)
 = L(-2)**L(2) + 4*L(0) + 1/4
 ```
 
+```python
+virasoro_algebra(c='c', name='M')
+```
+```text
+= Algebra(M(1 labels))
+```
+
 ### Applications
 
 Norm of the level-2 state L(-2)|0>: <0|L(2) L(-2)|0> = c/2 (drop terms with L(n>=0) on the right)

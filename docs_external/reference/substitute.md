@@ -54,6 +54,15 @@ substitute(x/(x + y), {y: Fraction(1, 2)})
 = x / (x + 1/2)
 ```
 
+### Options
+
+```python
+substitute(x + y, {x: y, y: x}, simultaneous=True)
+```
+```text
+= x + y
+```
+
 ### Applications
 
 Exact evaluation at a rational point:

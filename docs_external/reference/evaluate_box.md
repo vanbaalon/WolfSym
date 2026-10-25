@@ -54,6 +54,16 @@ evaluate_box([piecewise([(-1, lt(x, 0))], default=x), floor(x)], [x], [[(-1, 1)]
 = (-1.0, 1.0)
 ```
 
+### Options
+
+```python
+res = evaluate_box([x**2], [x], [[(1, 2)], [(3, 4)]], prec=96, time_limit=10)
+res.bounds(1, 0)
+```
+```text
+= (8.499999985098839, 16.00000001490116)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

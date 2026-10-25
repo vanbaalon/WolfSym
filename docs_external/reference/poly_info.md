@@ -42,6 +42,15 @@ poly_info(6*x**2 + 4*x)
 = {'vars': [x], 'degrees': [2], 'total_degree': 2, 'term_count': 2, 'coefficient_bits': 3, 'content': 2, 'numeric_coefficients': True}
 ```
 
+### Options
+
+```python
+poly_info(x**2*y + y, variables=[x])
+```
+```text
+= {'vars': [x], 'degrees': [2], 'total_degree': 2, 'term_count': 2, 'coefficient_bits': 1, 'content': 1, 'numeric_coefficients': False}
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

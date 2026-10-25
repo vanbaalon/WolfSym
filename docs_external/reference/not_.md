@@ -22,6 +22,17 @@ not_(not_(lt(x, 1))), not_(true)
 = (x < 1, false)
 ```
 
+### Scripts
+
+```ws
+not(1 < 0)
+not(2 < 1 && 1 < 2)
+```
+```text
+true
+true
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

@@ -58,7 +58,7 @@ Plot[Sin[x], {x, 0, 1}]
         "f(x) := x^2 + 3 * x", "g(n) := n * g(n - 1)", "setCase(g(0), 1)", "t := table[i : 1..4](f(i))",
         "block(local(a := 1, b), b := a + 1, b^2)", "diff[x, x](sin(x)^2) /. x -> pi / 4",
         "diff[t, t](y(t)) + y(t) = 0", "c(n, x) := n * x^2",
-        "# not converted (graphics: Plot): Plot[Sin[x], List[x, 0, 1]]", "5/4 * x - 2 * y"]
+        "plot(sin(x), {x, 0, 1})", "5/4 * x - 2 * y"]
 
 
 def test_converted_program_runs():

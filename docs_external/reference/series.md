@@ -203,6 +203,27 @@ series(sqrt(x) * (1 + x), x, 0, Fraction(3, 2))
 = sqrt(x) + x^(3/2) + O(x^2)
 ```
 
+```python
+series(exp(x), x, point=0, order=4)
+```
+```text
+= 1 + x + x^2 / 2 + x^3 / 6 + x^4 / 24 + O(x^5)
+```
+
+```python
+series(exp(x), x, terms=3)
+```
+```text
+= 1 + x + x^2 / 2 + O(x^3)
+```
+
+```python
+series(log(1 - x), x, point=1, order=2, side=-1)
+```
+```text
+= log(1 - x) + O((x - 1)^3)
+```
+
 ### Applications
 
 Large-u expansion of a ratio of Gamma functions (Stirling):
@@ -284,6 +305,19 @@ series(exp(log(x)**2), x, 0, 2)
 ```
 ```text
 ! UnsupportedDomainError: series: exp of a power of log t is not a power series
+```
+
+### Scripts
+
+```ws
+series[x -> 0](exp(x)) @ need(order(4))
+series[x -> 0](sin(x))
+normal(series[x -> 0](1/(1 - x)))
+```
+```text
+1 + x + x^2 / 2 + x^3 / 6 + x^4 / 24 + O(x^5)
+x - x^3 / 6 + x^5 / 120 + O(x^7)
+x^6 + x^5 + x^4 + x^3 + x^2 + x + 1
 ```
 
 ## Options

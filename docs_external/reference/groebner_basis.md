@@ -84,6 +84,15 @@ groebner_basis([x**2 + a*y**2 - 1, x - y], [x, y])
 = [y^2 * a + y^2 - 1, x - y]
 ```
 
+### Options
+
+```python
+groebner_basis([x**2 + y, x*y - 1], [x, y], modulus=7, probabilistic=False)
+```
+```text
+= [x^2 + y, x * y + 6, y^2 + x]
+```
+
 ### Applications
 
 Cyclic-5 (20 elements):
@@ -94,6 +103,15 @@ len(groebner_basis([x+y+z+t+b, x*y+y*z+z*t+t*b+b*x, x*y*z+y*z*t+z*t*b+t*b*x+b*x*
 ```
 ```text
 = 20
+```
+
+### Scripts
+
+```ws
+groebnerBasis({x^2 + y, x y - 1}, {x, y})
+```
+```text
+{x^2 + y, x * y - 1, y^2 + x}
 ```
 
 ## Options

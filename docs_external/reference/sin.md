@@ -71,6 +71,19 @@ series(sin(x), x, oo, 2)
 ! UnsupportedDomainError: series: a trigonometric function has an essential singularity at the expansion point
 ```
 
+### Scripts
+
+```ws
+sin(pi/6)
+sin(-x)
+diff[x](sin(x))
+```
+```text
+1/2
+-sin(x)
+cos(x)
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

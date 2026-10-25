@@ -1046,3 +1046,42 @@ ENTRIES = [
                     "Possible issues": ["# raises: unsupported options are errors, not ignored\nrun('Expand[(x + 1)^2, Trig -> True]', dialect='mathematica')"]},
           related=["parse", "series", "limit", "evaluate", "expand", "factor", "set_syntax"], guides=G),
 ]
+
+
+# Script (.ws) examples for the names that scripts share with the Python functions.
+WS_SCRIPTS = {
+    'groebner_basis': 'groebnerBasis({x^2 + y, x y - 1}, {x, y})',
+    'solve': 'solve(x^2 - 3 x + 2, x)',
+    'simplify': 'simplify((x^2 - 1)/(x - 1))',
+    'expand': 'expand((x + 1)^3)',
+    'factor': 'factor(x^2 - 1)',
+    'together': 'together(1/x + 1/y)',
+    'apart': 'apart(1/(x (x + 1)), x)',
+    'cancel': 'cancel((x^2 - 1)/(x - 1))',
+    'collect': 'collect(expand((x + y)^2) + x, x)',
+    'numerator': 'numerator(a/b)',
+    'denominator': 'denominator(a/b)',
+}
+for _e in ENTRIES:
+    if _e.name in WS_SCRIPTS:
+        _e.examples.setdefault("Scripts", []).append("%ws\n" + WS_SCRIPTS[_e.name])
+
+
+# One explicit call for every documented option (tests/unit/test_reference_examples_coverage.py).
+OPTION_EXAMPLES = {
+    'polynomial_ring': ["Rp, (p, q) = polynomial_ring('p q', coefficients='QQ', order='lex')\nRp.order"],
+    'PolyElement.degree': ["R = PolynomialRing(['u', 'v'])\nu, v = R.gens\n((u + v)**3 * v).degree(var=u)"],
+    'PolynomialRing': ["PolynomialRing(['u', 'v'], order='lex').order", "PolynomialRing(['u', 'v'], coefficients='QQ', order='grevlex').order"],
+    'apply_op': ["apply_op(1/(x**2 - 1), 'apart', variable=x)"],
+    'codegen.compile': ['f = codegen.compile([x**2 + 1], [x], complex=False)\nf'],
+    'default_actions': ['len(default_actions(1/x + 1/y + y, max_candidates=3))'],
+    'generate_code': ["generate_code([x**2 + 1], [x], name='square_plus_one')[:120]"],
+    'groebner_basis': ['groebner_basis([x**2 + y, x*y - 1], [x, y], modulus=7, probabilistic=False)'],
+    'poly_info': ['poly_info(x**2*y + y, variables=[x])'],
+    'simplify': ['simplify((x + 1)**2 - x**2 - 2*x, max_states=50, max_candidates=16, patience=10)', 'simplify(1/x + 1/y, estimate=lambda e: 0.0)'],
+    'compile_expressions': ["fn = compile_expressions([x**2 + 1], [x], flags=('-O1',))\nfn"],
+    'cancel': ['cancel((x**2 + 1)/(x + 1))', 'cancel((x**2 + 1)/(x + 1), modulus=2)'],
+}
+for _e in ENTRIES:
+    if _e.name in OPTION_EXAMPLES:
+        _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])

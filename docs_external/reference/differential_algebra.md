@@ -40,6 +40,17 @@ D.D * sin(x)
 = sin(x)*D + cos(x)
 ```
 
+### Options
+
+```python
+y = symbol('y')
+Dy = differential_algebra(var=y, name='E')
+Dy.E * y**2
+```
+```text
+= y^2*E + 2 * y
+```
+
 ### Applications
 
 Euler operator x D: [D, x D] = D

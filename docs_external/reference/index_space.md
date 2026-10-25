@@ -51,6 +51,34 @@ canonicalize_indices(L.delta(i, -A)), canonicalize_indices(L.delta(i, -i))
 = (0, (No))
 ```
 
+### Options
+
+```python
+index_space('M', dim=4, metric='h')
+```
+```text
+= IndexSpace('M', dim=4)
+```
+
+```python
+index_space('Flat', metric=None)
+```
+```text
+= IndexSpace('Flat', dim=None)
+```
+
+### Scripts
+
+```ws
+L := indexSpace("L", 3)
+indices(L, a, b)
+g := metricTensor(L)
+canonicalize(g(a, b) g(-b, -a))
+```
+```text
+(3)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

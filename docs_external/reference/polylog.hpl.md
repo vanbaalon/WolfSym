@@ -40,6 +40,20 @@ polylog.hpl([1], 3, digits=15, side=-1)
 = -0.693147180559945 + -3.14159265358979*I
 ```
 
+```python
+polylog.hpl([0, 1], Fraction(1, 2), digits=15, output='complex')
+```
+```text
+= (0.5822405264650125+0j)
+```
+
+```python
+polylog.hpl([0, 1], 2, digits=15, side=-1)
+```
+```text
+= 2.46740110027234 + -2.17758609030360*I
+```
+
 ### Possible issues
 
 ```python

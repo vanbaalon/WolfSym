@@ -52,6 +52,19 @@ series(sqrt(x + x**2), x, 0, 3)
 = sqrt(x) + x^(3/2) / 2 - x^(5/2) / 8 + O(x^(7/2))
 ```
 
+### Scripts
+
+```ws
+sqrt(12)
+sqrt(-1)
+diff[x](sqrt(x))
+```
+```text
+2 * sqrt(3)
+I
+1 / (2 * sqrt(x))
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

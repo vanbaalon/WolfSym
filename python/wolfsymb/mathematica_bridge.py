@@ -1,0 +1,213 @@
+"""The WolfSymb side of the Mathematica package (mathematica/WolfSymb.wl).
+
+    wolfsymb mathematica-server          (started by the package; JSON lines on stdin/stdout)
+
+Each request {"id": n, "op": "eval", "input": "<Mathematica InputForm>"} is translated by the
+Mathematica-to-.ws converter (wolfsymb.convert), evaluated in one persistent script interpreter (so
+definitions made in Mathematica, f[x_] := ..., stay available) and answered with
+{"id": n, "ok": true, "output": "<InputForm>", "messages": [...], "printed": "..."}; failures answer
+{"ok": false, "error": <payload>} with the code, message, hint and suggestions of wolfsymb.errors.
+Figures are published into a temporary folder and returned as WolfSymb`Private`figure["dir"].
+
+Other ops: {"op": "help", "name": "Integrate"} (the usage card), {"op": "names"} (the W-functions),
+{"op": "ping"}, {"op": "quit"}.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import sys
+import tempfile
+
+__all__ = ["Session", "to_mathematica_text", "wfunctions", "main"]
+
+_NOTHING = object()
+
+
+def to_mathematica_text(v, figure_dir=None) -> str:
+    """A script value as Mathematica InputForm text."""
+    from . import api
+    from .calculus import Equation
+    from .script import Rule
+    if v is None or v is _NOTHING:
+        return "Null"
+    if isinstance(v, bool):
+        return "True" if v else "False"
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, str):
+        return json.dumps(v, ensure_ascii=False)
+    if isinstance(v, api.Expr):
+        return api.to_mathematica(v)
+    if isinstance(v, list):
+        return "{" + ", ".join(to_mathematica_text(x, figure_dir) for x in v) + "}"
+    if isinstance(v, Rule):
+        return f"{to_mathematica_text(v[0], figure_dir)} -> {to_mathematica_text(v[1], figure_dir)}"
+    if isinstance(v, Equation):
+        return f"{to_mathematica_text(v.lhs, figure_dir)} == {to_mathematica_text(v.rhs, figure_dir)}"
+    if isinstance(v, api.Ball):
+        digits = max(len(v.real.lstrip("-").replace(".", "").lstrip("0")), 2)
+        re = f"{v.real}`{digits}"
+        return re if v._im == 0 else f"({re} + {v.imag}`{digits}*I)"
+    kind = type(v).__name__
+    if kind == "Series":
+        return _series(v)
+    if kind == "Figure":
+        folder = tempfile.mkdtemp(prefix="wolfsymb-figure-", dir=figure_dir)
+        v.publish(folder)
+        return f"WolfSymb`Private`figure[{json.dumps(folder)}]"
+    raise TypeError(f"a {kind} has no Mathematica form")
+
+
+def _series(s) -> str:
+    """A truncated series as Normal + O[x]^n (Mathematica reads it back as SeriesData)."""
+    from . import api
+    text = str(s)
+    if "O(" not in text:
+        return api.to_mathematica(s.normal())
+    order = text[text.rindex("O(") + 2:].rstrip(")")
+    base, _, power = order.partition("^")
+    return f"{api.to_mathematica(s.normal())} + O[{base}]^{power or 1}"
+
+
+class Session:
+    """One persistent interpreter fed with Mathematica input."""
+
+    def __init__(self):
+        from .script import Interpreter
+        self.out = io.StringIO()
+        self.it = Interpreter(self.out, echo=True)
+        self.it.echo_source = False
+        self.figure_dir = None
+
+    def eval(self, text: str) -> dict:
+        from . import messages
+        from .convert import Untranslatable, convert_text
+        from .errors import error_payload
+        self.out.seek(0)
+        self.out.truncate()
+        try:
+            ws = convert_text(text).strip()
+        except Exception as ex:  # noqa: BLE001 - reported as a payload
+            return {"ok": False, "error": error_payload(ex)}
+        lines = [ln for ln in ws.splitlines() if ln.strip() and not ln.startswith("# Converted")]
+        untranslated = [ln for ln in lines if ln.startswith("# not converted")]
+        if untranslated:
+            return {"ok": False, "error": {"code": "E_UNSUPPORTED_DOMAIN", "class": "Untranslatable",
+                                           "message": untranslated[0][2:], "where": {}, "hint": None,
+                                           "did_you_mean": [], "doc": "docs_external/errors/E_UNSUPPORTED_DOMAIN.md",
+                                           "data": {}}}
+        self.it.env["previousResult"] = _NOTHING
+        before = len(self.it.warning_payloads)
+        import contextlib
+        with messages.collect() as seen, contextlib.redirect_stderr(io.StringIO()):   # warnings come in the reply
+            try:
+                self.it.run("\n".join(lines) + "\n", "<mathematica>")
+                value = self.it.env.get("previousResult", _NOTHING)
+                output = to_mathematica_text(value, self.figure_dir)
+            except Untranslatable as ex:
+                return {"ok": False, "error": error_payload(ex)}
+            except BaseException as ex:  # noqa: BLE001 - OperationAborted too: the session survives
+                return {"ok": False, "error": error_payload(ex), "messages": self._messages(before, seen),
+                        "printed": self.out.getvalue(), "script": "\n".join(lines)}
+        printed = self.out.getvalue()
+        if value is not _NOTHING:     # the echo of the value itself is not "printed" output
+            printed = "\n".join(printed.splitlines()[:-1])
+        return {"ok": True, "output": output, "messages": self._messages(before, seen), "printed": printed,
+                "script": "\n".join(lines)}
+
+    def _messages(self, before, seen):
+        """Messages of this request: the interpreter's per-statement ones and any raised outside it."""
+        return self.it.warning_payloads[before:] + [m.to_dict() for m in seen]
+
+    def handle(self, req: dict) -> dict:
+        op = req.get("op", "eval")
+        if op == "eval":
+            out = self.eval(req.get("input", ""))
+        elif op == "help":
+            from .reference import help_text
+            try:
+                out = {"ok": True, "output": help_text(name=req.get("name", ""), full=bool(req.get("full")))}
+            except KeyError as ex:
+                out = {"ok": False, "error": {"code": "E_UNKNOWN_FUNCTION", "message": ex.args[0]}}
+        elif op == "names":
+            out = {"ok": True, "output": wfunctions()}
+        elif op == "ping":
+            from . import __version__
+            out = {"ok": True, "output": __version__}
+        else:
+            out = {"ok": False, "error": {"code": "E_USAGE", "message": f"unknown op {op!r}"}}
+        out["id"] = req.get("id")
+        return out
+
+
+# ---------------------------------------------------------------- the W-functions
+
+# Mathematica heads the package does not wrap: structure, assignment, control flow, display.
+_NOT_WRAPPED = {"Plus", "Times", "Power", "Divide", "List", "Equal", "Unequal", "Less", "Greater", "LessEqual",
+                "GreaterEqual", "And", "Or", "Rule", "RuleDelayed", "ReplaceAll", "ReplaceRepeated", "SameQ",
+                "Set", "SetDelayed", "CompoundExpression", "Module", "Block", "With", "Function", "If", "Which",
+                "While", "For", "Do", "AddTo", "SubtractFrom", "TimesBy", "DivideBy", "AppendTo", "PrependTo",
+                "Increment", "PreIncrement", "Decrement", "PreDecrement", "Apply", "Part", "Silent", "Subscript",
+                "Clear", "ClearAll", "Remove", "Unset", "Complex", "Out", "Condition", "MessageName", "Pattern",
+                "Blank", "BlankSequence", "BlankNullSequence", "Return", "MapApply", "ParallelMap",
+                "ParallelTable", "ParallelSum", "ParallelDo", "Not", "Print", "Echo", "Map", "Select", "Table"}
+
+
+def wfunctions() -> list:
+    """[(Mathematica name, WolfSymb name)] for the package's W-functions (WIntegrate, WSimplify, ...):
+    Mathematica heads that the converter maps to a WolfSymb built-in, operation or binder form."""
+    from . import convert
+    from .reference import help_index
+    from .script import BUILTINS, SPECIAL
+    targets = set(BUILTINS) | set(SPECIAL) | {"integrate", "sum", "product", "series", "lim", "diff", "assuming",
+                                              "dsolve"}
+    candidates = set(convert._SAME) | set(convert._SPECIAL) | set(convert._PLOTS)
+    for k in list(BUILTINS) + list(SPECIAL):
+        if k[:1].isalpha():
+            candidates.add(k[0].upper() + k[1:])
+    for name, r in help_index()["functions"].items():
+        for a in r.get("aliases", []):
+            if a[:1].isupper() and a.isidentifier() and "_" not in a:
+                candidates.add(a)
+    x, y = {"atom": "sym", "value": "x"}, {"atom": "sym", "value": "y"}
+    spec = {"head": "List", "args": [x, {"atom": "int", "value": "0"}, {"atom": "int", "value": "1"}]}
+    shapes = [[x, y], [x], [x, spec], [x, spec, {"head": "List", "args": [y] + spec["args"][1:]}],
+              [x, {"head": "Rule", "args": [x, {"atom": "int", "value": "0"}]}], [{"head": "Equal", "args": [x, y]}, x, y]]
+    out = []
+    for m in sorted(candidates - _NOT_WRAPPED):
+        if not m.isidentifier() or "_" in m:
+            continue
+        for args in shapes:                      # the first argument shape the converter accepts
+            try:
+                tree = convert.conv({"head": m, "args": args})
+            except Exception:  # noqa: BLE001
+                continue
+            head = tree.get("head")
+            if head == "assuming":
+                head = tree["args"][1].get("head")
+            if head in targets:
+                out.append((m, head))
+            break
+    return out
+
+
+# ---------------------------------------------------------------- server
+
+def main(argv=None) -> int:
+    """wolfsymb mathematica-server: JSON requests on stdin, one reply line each."""
+    session = Session()
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            req = json.loads(line)
+        except json.JSONDecodeError as ex:
+            print(json.dumps({"ok": False, "error": {"code": "E_PARSE", "message": str(ex)}}), flush=True)
+            continue
+        if req.get("op") == "quit":
+            break
+        print(json.dumps(session.handle(req), ensure_ascii=False), flush=True)
+    return 0

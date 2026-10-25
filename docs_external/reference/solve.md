@@ -125,6 +125,15 @@ S, S[0][y]
 = (ParametricSolutions(3 generic, parameters a, b), AlgebraicFunction(theta^2, theta = root 0 of theta^3 - a * theta + b))
 ```
 
+### Scripts
+
+```ws
+solve(x^2 - 3 x + 2, x)
+```
+```text
+{{x -> 2}, {x -> 1}}
+```
+
 ## Algorithms and credits
 
 - **Rational univariate representation:** F. Rouillier, *Solving zero-dimensional systems through the rational

@@ -37,6 +37,15 @@ integrate_trig(1/sqrt(a + b*sin(x) + c*cos(x)), x, {a: 2, b: 1, c: 1, x: Fractio
 = -2 * ellipticF(asin(sqrt(2) * sqrt(1 - (b * sin(x) + c * cos(x)) / sqrt(b^2 + c^2)) / 2), 2 * sqrt(b^2 + c^2) / (b^2 / sqrt(b^2 + c^2) + c^2 / sqrt(b^2 + c^2) + a)) / sqrt(b^2 / sqrt(b^2 + c^2) + c^2 / sqrt(b^2 + c^2) + a)
 ```
 
+### Options
+
+```python
+integrate_trig(1/sqrt(1 - k**2*sin(x)**2), x, {x: Fraction(7, 10), k: Fraction(1, 2)}, interval=(0, 1))
+```
+```text
+= ellipticF(x, k^2)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

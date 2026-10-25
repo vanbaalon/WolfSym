@@ -92,6 +92,19 @@ zeta_reduce(zeta(4))
 = pi^4 / 90
 ```
 
+### Scripts
+
+```ws
+zeta(2)
+zeta(0)
+N(zeta(3), 12)
+```
+```text
+zeta(2)
+zeta(0)
+1.20205690316
+```
+
 ## Algorithms and credits
 
 - Hölder convolution: J. M. Borwein, D. M. Bradley, D. J. Broadhurst, P. Lisoněk, *Special values of

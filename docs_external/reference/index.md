@@ -18,6 +18,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [η-functions, zeta values and polylogarithms](guide-eta-zeta.md) — The special functions of weak-coupling Quantum Spectral Curve computations: the η-functions
 - [Indexed tensors](guide-tensors.md) — Indexed tensors with dummy indices: index spaces with a dimension and a metric, tensor heads with
 - [Trigonometric identities](guide-trigonometry.md) — Trigonometric and hyperbolic identities: expansion of sums and multiple angles, reduction of powers and
+- [Plotting: scripts and wolfsymb.viz](guide-visualization.md) — Offline 2D and 3D figures built from native WolfSymb expressions or supplied data: no plotting server, Wolfram
 
 ## All functions
 
@@ -98,6 +99,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`constantArray`](constantArray.md) — the list of n copies of c.
 - [`Context`](Context-class.md) — the class of contexts: immutable settings that every expression belongs to.
 - [`context`](context.md) — the immutable context with these conventions (characteristic 0).
+- [`contourPlot`](contourPlot.md) — contour lines of f(x, y) over the rectangle (nine levels).
 - [`cos`](cos.md) — the cosine function.
 - [`cosh`](cosh.md) — the hyperbolic cosine.
 - [`count`](count.md) — the number of elements of list equal to x.
@@ -111,6 +113,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`deleteDuplicates`](deleteDuplicates.md) — list with repeated elements removed, keeping the first occurrence of each.
 - [`delta`](delta.md) — the Kronecker delta of two integers: 1 if equal, else 0.
 - [`denominator`](denominator.md) — the denominator of the canonical rational form: real, integer coefficients, positive leading coefficient.
+- [`densityPlot`](densityPlot.md) — a color map of f(x, y) over the rectangle, with a colorbar.
 - [`deps`](deps.md) — the names f imports and the names captured with them, as list(list(imports), captured).
 - [`derivatives_at`](derivatives_at.md) — [f(a), f'(a), …, f⁽ⁿ⁾(a)] from one Taylor expansion at a.
 - [`describe`](describe.md) — a compact summary of `e` as a dict, instead of the full expression.
@@ -133,13 +136,17 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`dsolve`](dsolve.md) — the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).
 - [`dynamicBlock`](dynamicBlock.md) — evaluates the body with the globals x, y temporarily given the values, restoring them afterwards.
 - [`E`](E.md) — Euler's number e, represented as the call `exp(1)`.
+- [`eigenvalues`](eigenvalues.md) — the eigenvalues of a square matrix, with multiplicity.
 - [`einstein`](einstein.md) — the Einstein tensor G_ab = R_ab - R g_ab / 2 as a matrix.
+- [`eliminate`](eliminate.md) — the equations implied by eqs that do not contain the variables vars.
 - [`elliptic.definite`](elliptic.definite.md) — ∫_lo^hi f dx for f = R(x)/√(cubic or quartic), in Carlson or Legendre form, or None.
 - [`elliptic.GR`](elliptic.GR.md) — Gradshteyn-Ryzhik's elliptic integrals (modulus k) as WolfSymb expressions (parameter k²).
 - [`elliptic.to_carlson`](elliptic.to_carlson.md) — e with K, E, Π and F, E, Π written in R_F, R_D, R_J.
 - [`ellipticF`](ellipticF.md) — the incomplete elliptic integral of the first kind ∫₀^φ dθ/√(1 − m sin²θ).
 - [`ellipticK`](ellipticK.md) — the complete elliptic integral of the first kind, parameter m.
 - [`ellipticPi`](ellipticPi.md) — the complete elliptic integral of the third kind Π(n|m).
+- [`enclosure_plot`](enclosure_plot.md) — certified real enclosures on fixed boxes.
+- [`enclosurePlot`](enclosurePlot.md) — certified real enclosures of f on 32 fixed boxes of [a, b].
 - [`epsilon`](epsilon.md) — the Levi-Civita symbol: +1, -1 or 0 for integer indices (counted from 0 or from 1, any distinct integers).
 - [`eq`](eq.md) — the predicate a = b.
 - [`equivalent`](equivalent.md) — `True` if a = b is proved, `False` if refuted with a witness, `Unknown` otherwise.
@@ -171,6 +178,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`expandNumerator`](expandNumerator.md) — e with the numerator of each rational part expanded, denominator kept as is.
 - [`expIntegralEi`](expIntegralEi.md) — the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt.
 - [`explain`](explain.md) — what an error code means and which class raises it.
+- [`explore`](explore.md) — plot with bounded controls evaluated in the browser.
 - [`exponent`](exponent.md) — the highest power of x in the expanded polynomial e (0 for e = 0 or free of x).
 - [`export`](export.md) — in a module file, the names it exports when imported.
 - [`Expr`](Expr.md) — the class of WolfSymb expressions: immutable, hash-consed nodes of one context.
@@ -178,6 +186,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`Expr.head`](Expr.head.md) — the `FunctionHead` of a call.
 - [`Expr.kind`](Expr.kind.md) — the node kind of `e`: "number", "constant", "symbol", "call", "pow", "mul" or "add".
 - [`Expr.to_python`](Expr.to_python.md) — the value of a real rational number as a Python `int` or `Fraction`.
+- [`expressionGraph`](expressionGraph.md) — the expression as a shared directed acyclic graph.
 - [`factor`](factor.md) — factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator.
 - [`factor_terms`](factor_terms.md) — pulls the rational content and the common monomial out of a sum: 6x² + 4x → 2x(3x + 2).
 - [`factorial`](factorial.md) — n! for a non-negative integer n; Gamma(n + 1) for a rational n.
@@ -209,6 +218,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`GradedSeries`](GradedSeries.md) — a multivariate expansion truncated by weight, returned by `series_weighted`.
 - [`gradient`](gradient.md) — the list [∂f/∂x₁, …, ∂f/∂xₙ], by reverse-mode differentiation.
 - [`grassmann_algebra`](grassmann_algebra.md) — the exterior (Grassmann) algebra on anticommuting generators: θ_i θ_j = −θ_j θ_i, θ_i² = 0.
+- [`gridPlot`](gridPlot.md) — a grid of figures, two columns by default.
 - [`groebner_basis`](groebner_basis.md) — the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial.
 - [`guide`](guide.md) — the list of guides.
 - [`headQ`](headQ.md) — true when the head of expr is the named head (a string).
@@ -257,6 +267,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`lieAlgebra`](lieAlgebra.md) — the universal enveloping algebra (PBW order) of the Lie algebra with [g_i, g_j] = bracket(i, j).
 - [`lim`](lim.md) — the limit of e as x approaches a (a may be inf).
 - [`limit`](limit.md) — the two-sided limit of f as x → a.
+- [`listPlot`](listPlot.md) — scatter plot of the points.
 - [`listQ`](listQ.md) — true when e is a list.
 - [`load`](load.md) — restores an object saved with save.
 - [`local`](local.md) — declares names local to the enclosing block, optionally with initial values.
@@ -294,6 +305,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`nestList`](nestList.md) — the list {x, f(x), f(f(x)), ..., f^n(x)} of n + 1 iterates.
 - [`normal`](normal.md) — the polynomial part of a series object, as an ordinary expression.
 - [`not_`](not_.md) — negation of a predicate.
+- [`nsolve`](nsolve.md) — the solutions of solve(eqs, vars) with numerical values (20 digits).
 - [`number`](number.md) — the exact integer `n`.
 - [`numberQ`](numberQ.md) — true when e is an exact number or a numerical enclosure.
 - [`numerator`](numerator.md) — the numerator of the canonical rational form, with integer coefficients.
@@ -303,8 +315,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`operators`](operators.md) — binds a value (immutable; a rebinding replaces the name).
 - [`options`](options.md) — the options of a function: {name: {"type", "default", "doc"}}.
 - [`outer`](outer.md) — the matrix {{f(a, b) for b in l2} for a in l1}.
+- [`overlayPlot`](overlayPlot.md) — one figure with the curves of all in a single coordinate system.
 - [`padLeft`](padLeft.md) — list padded with 0 on the left (or cut, keeping the last n elements) to length n.
 - [`padRight`](padRight.md) — list padded with 0 on the right (or cut, keeping the first n elements) to length n.
+- [`parametricPlot`](parametricPlot.md) — the plane curve (fx(t), fy(t)).
 - [`ParametricSolutions`](ParametricSolutions.md) — the generic solutions as dicts unknown → value (free unknowns map to themselves).
 - [`parse`](parse.md) — the expression written in `text` (FacetIR Surface by default).
 - [`part`](part.md) — the i-th part of a list or expression (1-based; negative i counts from the end).
@@ -313,6 +327,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`permutations`](permutations.md) — all distinct orderings of list, in lexicographic order of positions.
 - [`pi`](pi.md) — the constant π.
 - [`piecewise`](piecewise.md) — the first value whose condition holds, else the default.
+- [`plot`](plot.md) — the curve y = f(x) over [a, b], as a figure.
+- [`plot3d`](plot3d.md) — the surface z = f(x, y) over the rectangle.
 - [`pochhammer`](pochhammer.md) — the rising factorial a (a + 1) ... (a + n - 1); for a negative integer n, 1/((a - |n|) ... (a - 1)).
 - [`poly_info`](poly_info.md) — degree per variable, total degree, term count, coefficient height and content of a polynomial.
 - [`PolyElement`](PolyElement.md) — an element of a `PolynomialRing`: an expanded polynomial with ring-checked arithmetic.
@@ -340,6 +356,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`prepend`](prepend.md) — list with x added as a first element.
 - [`print`](print.md) — prints the values, one per line, indented.
 - [`product`](product.md) — the product of e for k = a, ..., b.
+- [`publishPlot`](publishPlot.md) — write a publication bundle; returns the path of its manifest.
 - [`q_commuting_algebra`](q_commuting_algebra.md) — generators with x_i x_j = q x_j x_i for i < j (the quantum plane for two generators).
 - [`q_oscillator`](q_oscillator.md) — the q-deformed oscillator a·ad − q·ad·a = 1.
 - [`quotient`](quotient.md) — the floor of a/b for integers or rationals.
@@ -369,6 +386,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`relations.prove_relation`](relations.prove_relation.md) — tries to prove Σ aᵢxᵢ = 0 exactly (zeta_reduce, then exact expansion): "proved" or "unproved".
 - [`replace`](replace.md) — replaces every occurrence of the subtree `old` in `e` by `new`.
 - [`replace_at`](replace_at.md) — replaces only the subexpression at `path` by `value`.
+- [`residue`](residue.md) — the residue of f at x = x0: the coefficient of (x - x0)^-1 in its Laurent series.
 - [`rest`](rest.md) — list without its first element.
 - [`resultant`](resultant.md) — the resultant of two polynomials with respect to x.
 - [`reverse`](reverse.md) — list in reverse order.
@@ -381,7 +399,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`riffle`](riffle.md) — list with x inserted between consecutive elements.
 - [`run`](run.md) — evaluates text containing operations (series, limits, expand, factor, N, ...) in FacetIR surface syntax.
 - [`run_script`](run_script.md) — runs a .ws file and returns the interpreter (`passed`, `failed`, `env`).
+- [`sample_plot`](sample_plot.md) — sample f with the core evaluator into an offline plot.
+- [`samplePlot`](samplePlot.md) — sample f with the core evaluator (257 points, Arb) into an offline plot.
 - [`save`](save.md) — writes an object's fields and cached members to a JSON file.
+- [`savePlot`](savePlot.md) — write the figure to a file; returns the path.
 - [`search`](search.md) — the functions ranked by a full-text match: names and aliases first, then summaries, usage, details, options and conventions; [(name, summary)].
 - [`select`](select.md) — the elements e of list with crit(e) true, in order.
 - [`serialize`](serialize.md) — deterministic bytes (CBOR, schema version 1) encoding `e` and its context.
@@ -408,6 +429,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`simplify`](simplify.md) — the simplest equal form found by a deterministic best-first search over exact moves at any subexpression.
 - [`sin`](sin.md) — the sine function.
 - [`sinh`](sinh.md) — the hyperbolic sine.
+- [`slider`](slider.md) — a bounded numeric control, starting at lower.
 - [`Solutions`](Solutions.md) — the solutions as dicts unknown → value (rational, radical or AlgebraicNumber), grouped by the factors of m.
 - [`solve`](solve.md) — the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object.
 - [`solve_linear`](solve_linear.md) — the exact solution of a linear system with coefficients in Q(i)(parameters).
@@ -441,6 +463,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`tensor_head`](tensor_head.md) — a tensor head with slots in index spaces and a mono-term symmetry.
 - [`tensor_reduce`](tensor_reduce.md) — the normal form modulo the declared multi-term identities.
 - [`TensorExpr`](TensorExpr.md) — sums (equal free indices), scalar multiples and products (repeated labels contract).
+- [`tensorNetwork`](tensorNetwork.md) — the tensor expression as a typed port graph.
 - [`term_count`](term_count.md) — the number of top-level terms of a sum (1 for anything else), in O(1).
 - [`terms`](terms.md) — the first 50 top-level terms of a sum, in canonical order.
 - [`thread`](thread.md) — f threaded over its list arguments: {f(l1[1], l2[1], ...), ...}; non-list arguments repeat.
@@ -466,6 +489,181 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`Unknown`](Unknown.md) — the third truth value: the kernel could not decide.
 - [`variables`](variables.md) — the list of free symbols of e, sorted by name.
 - [`virasoro_algebra`](virasoro_algebra.md) — the Virasoro algebra [L(m), L(n)] = (m − n) L(m + n) + c/12 (m³ − m) δ_{m+n,0}.
+- [`viz.abs_arg`](viz.abs_arg.md) — |f(x)| and arg f(x) in two linked panels.
+- [`viz.animate`](viz.animate.md) — a parameter sweep, started by the viewer's Play button.
+- [`viz.annotation`](viz.annotation.md) — A label and its arrow placed together; the arrow stays aimed at the target.
+- [`viz.area`](viz.area.md) — the region between a line through the points and a baseline.
+- [`viz.arrow`](viz.arrow.md) — A line with a filled arrowhead.
+- [`viz.arrow3d`](viz.arrow3d.md) — A line shaft with a cone head.
+- [`viz.band`](viz.band.md) — a band through rows (x, lower, upper).
+- [`viz.bar`](viz.bar.md) — a bar chart.
+- [`viz.bezier`](viz.bezier.md) — A quadratic (3 points) or cubic (4 points) Bezier curve.
+- [`viz.box`](viz.box.md) — box-and-whisker plots of one or several samples.
+- [`viz.bubble`](viz.bubble.md) — Bubble chart: rows (x, y, size) with radius proportional to the square root of the size.
+- [`viz.calendar_heatmap`](viz.calendar_heatmap.md) — A year of daily values on a Monday-first Gregorian calendar grid.
+- [`viz.camera3d`](viz.camera3d.md) — A typed perspective or orthographic camera (position, target, up, zoom, fov), in normalized scene units.
+- [`viz.categorical_heatmap`](viz.categorical_heatmap.md) — Heatmap of category names with explicit order and palette.
+- [`viz.chord`](viz.chord.md) — Chord diagram of a symmetric nonnegative matrix.
+- [`viz.choropleth`](viz.choropleth.md) — Spatial polygons colored by values keyed by feature id or by a property name.
+- [`viz.circle`](viz.circle.md) — An exact circle (the boundary).
+- [`viz.clip_plane`](viz.clip_plane.md) — A clipping/section plane: keeps normal . position >= offset; sections intersect the original mesh.
+- [`viz.colorbar`](viz.colorbar.md) — a continuous color mapping declaration.
+- [`viz.ColorBar`](viz.ColorBar-class.md) — A declared continuous scalar color mapping; the value of `colorbar`.
+- [`viz.complex_contour`](viz.complex_contour.md) — Contours of a component of a complex function.
+- [`viz.complex_density`](viz.complex_density.md) — A real component (`re`, `im`, `abs`, `logabs`, `arg`) of a complex function as a density plot.
+- [`viz.complex_grid`](viz.complex_grid.md) — The image of the rectangular coordinate grid under a complex function.
+- [`viz.complex_heatmap`](viz.complex_heatmap.md) — Domain coloring of a supplied grid of complex numbers.
+- [`viz.complex_lab`](viz.complex_lab.md) — An offline laboratory for branch cuts: draggable path, independent log/power sheets, linked value views.
+- [`viz.complex_list`](viz.complex_list.md) — Supplied complex numbers as points in the plane (`joined=True` connects them).
+- [`viz.complex_parametric`](viz.complex_parametric.md) — The image of a real parameter interval under a complex expression, as a plane curve.
+- [`viz.complex_plot`](viz.complex_plot.md) — domain coloring of f(z) over the rectangle of the z-plane.
+- [`viz.Condition`](viz.Condition.md) — A native predicate node (`op`, `args`) built by `lt`, `le`, `gt`, `ge`, `eq`; combine with `&`, `|`, `~`.
+- [`viz.cone`](viz.cone.md) — A cone from base to apex.
+- [`viz.ContinuationAdapter`](viz.ContinuationAdapter.md) — A bounded declarative differential system for complex continuation, never a Python callback.
+- [`viz.contour`](viz.contour.md) — contour lines of f(x, y).
+- [`viz.contourf`](viz.contourf.md) — filled contours of f(x, y).
+- [`viz.correlation`](viz.correlation.md) — Correlation matrix of equal-length columns; constant columns are masked.
+- [`viz.covariance_ellipse`](viz.covariance_ellipse.md) — The sample covariance ellipse of points at `sigma` standard deviations.
+- [`viz.cuboid`](viz.cuboid.md) — A box from two opposite corners.
+- [`viz.cylinder`](viz.cylinder.md) — A cylinder between two points.
+- [`viz.dendrogram`](viz.dendrogram.md) — Dendrogram of ascending linkage rows (a, b, distance, size).
+- [`viz.density`](viz.density.md) — a color map of f(x, y) with a colorbar.
+- [`viz.density_histogram`](viz.density_histogram.md) — Two-dimensional histogram normalized to a density.
+- [`viz.diagram_source`](viz.diagram_source.md) — Restore the exact source expression of a portable diagram, with typed slots and binders.
+- [`viz.DiagramStep`](viz.DiagramStep.md) — One recorded step of a rewrite comparison or proof history.
+- [`viz.disk`](viz.disk.md) — A filled disk.
+- [`viz.ecdf`](viz.ecdf.md) — Empirical cumulative distribution: a right-continuous weighted step function.
+- [`viz.ellipse`](viz.ellipse.md) — An exact ellipse with radii (rx, ry); shear and reflection by transform are supported.
+- [`viz.eq`](viz.eq.md) — The native predicate a == b.
+- [`viz.errorbar`](viz.errorbar.md) — points with symmetric or asymmetric error bars.
+- [`viz.expression_graph`](viz.expression_graph.md) — the hash-consed expression DAG.
+- [`viz.Figure`](viz.Figure.md) — an immutable figure: a VisualSpec plus methods to view, save and compose it.
+- [`viz.fill_between`](viz.fill_between.md) — the ribbon between two expressions.
+- [`viz.function_support`](viz.function_support.md) — The native function catalogue with the browser float64 coverage by head name.
+- [`viz.ge`](viz.ge.md) — The native predicate a >= b.
+- [`viz.gpl_continuation`](viz.gpl_continuation.md) — Seed G(a1, ..., an; z) and every suffix with the core ball evaluator for continuation along a path.
+- [`viz.graph`](viz.graph.md) — a node-link diagram.
+- [`viz.graphics`](viz.graphics.md) — a 2D scene from primitives.
+- [`viz.graphics3d`](viz.graphics3d.md) — a 3D scene from primitives.
+- [`viz.grid`](viz.grid.md) — a document of figures in a grid.
+- [`viz.group`](viz.group.md) — A group of primitives sharing style, transform and clip.
+- [`viz.group3d`](viz.group3d.md) — A group of 3D primitives with a hierarchical affine transform and metadata.
+- [`viz.gt`](viz.gt.md) — The native predicate a > b.
+- [`viz.heatmap`](viz.heatmap.md) — a grid of colored cells.
+- [`viz.hexbin`](viz.hexbin.md) — Hexagonal binning of points.
+- [`viz.histogram`](viz.histogram.md) — a histogram of the sample.
+- [`viz.histogram2d`](viz.histogram2d.md) — Two-dimensional histogram of points; counts are checked to be conserved.
+- [`viz.hpl_continuation`](viz.hpl_continuation.md) — The same for HPL a-notation letters (-1, 0, 1), using H(w) = (-1)^count(1) G(w).
+- [`viz.image`](viz.image.md) — An embedded local raster (PNG, JPEG or WebP bytes or path) stretched to an extent; at most 250 KB.
+- [`viz.implicit`](viz.implicit.md) — the sampled curve f(x, y) = level.
+- [`viz.implicit_plot3d`](viz.implicit_plot3d.md) — the surface f(x, y, z) = level.
+- [`viz.inset`](viz.inset.md) — a detail figure inside the base plot area.
+- [`viz.joint_plot`](viz.joint_plot.md) — A scatter plot with the two marginal histograms, as a grid document.
+- [`viz.kde`](viz.kde.md) — a Gaussian kernel density estimate.
+- [`viz.kde2d`](viz.kde2d.md) — Two-dimensional Gaussian kernel density estimate (`contours=True` for contour lines).
+- [`viz.large_heatmap`](viz.large_heatmap.md) — A finite regular grid (up to 1024 x 1024) with semantic zoom: tiles carry exact source-cell means and counts.
+- [`viz.large_list_plot`](viz.large_list_plot.md) — up to 200 000 finite pairs, packed.
+- [`viz.le`](viz.le.md) — The native predicate a <= b.
+- [`viz.lic`](viz.lic.md) — Line integral convolution of a planar field (deterministic seeded noise, 24 steps).
+- [`viz.light3d`](viz.light3d.md) — An ambient, directional or point light in normalized scene units.
+- [`viz.line`](viz.line.md) — An open polyline through the points.
+- [`viz.line3d`](viz.line3d.md) — A 3D polyline.
+- [`viz.list_contour`](viz.list_contour.md) — contour lines of a scalar grid, bilinear interpolation.
+- [`viz.list_contourf`](viz.list_contourf.md) — Filled contours of a supplied scalar grid.
+- [`viz.list_isosurface`](viz.list_isosurface.md) — Isosurface of a supplied uniform scalar grid at `level`.
+- [`viz.list_line`](viz.list_line.md) — the points joined by a line.
+- [`viz.list_plot`](viz.list_plot.md) — scatter plot of coordinate pairs.
+- [`viz.list_plot3d`](viz.list_plot3d.md) — supplied 3D points with stable row identities.
+- [`viz.list_polar`](viz.list_polar.md) — Polar plot of supplied (angle, radius) data; `degrees=True` for degrees.
+- [`viz.list_slice_plot`](viz.list_slice_plot.md) — Slice plane through a supplied uniform scalar grid.
+- [`viz.list_volume_plot`](viz.list_volume_plot.md) — Volume rendering of a supplied uniform grid in [z][y][x] order (`None` marks missing samples).
+- [`viz.locator`](viz.locator.md) — a draggable handle bound to two bounded parameters.
+- [`viz.lt`](viz.lt.md) — The native predicate a < b, for `region`, masks and piecewise.
+- [`viz.matrix_plot`](viz.matrix_plot.md) — a matrix as colored cells, first row on top.
+- [`viz.mesh`](viz.mesh.md) — an indexed triangle mesh.
+- [`viz.mosaic`](viz.mosaic.md) — Mosaic plot of a nonnegative contingency table (areas are proportional to the counts).
+- [`viz.ohlc`](viz.ohlc.md) — Open-high-low-close bars or candlesticks (1 to 128 rows (time, open, high, low, close)).
+- [`viz.overlay`](viz.overlay.md) — figures in one coordinate system.
+- [`viz.parallel`](viz.parallel.md) — Parallel-coordinates plot of rows over axes with explicit ranges.
+- [`viz.parametric`](viz.parametric.md) — the plane curve (fx(t), fy(t)).
+- [`viz.parametric3d`](viz.parametric3d.md) — the space curve.
+- [`viz.parametric_surface`](viz.parametric_surface.md) — the surface (fx, fy, fz)(u, v).
+- [`viz.path`](viz.path.md) — A path of typed commands M, L, Q, C, Z (raw SVG path strings are refused).
+- [`viz.phase_portrait`](viz.phase_portrait.md) — trajectories of the autonomous system x' = dx, y' = dy.
+- [`viz.pie`](viz.pie.md) — a pie chart (donut: inner radius fraction).
+- [`viz.point`](viz.point.md) — A point marker (size is the marker radius).
+- [`viz.point3d`](viz.point3d.md) — 3D points.
+- [`viz.polar`](viz.polar.md) — the curve r(t) in polar coordinates.
+- [`viz.polygon`](viz.polygon.md) — A closed polygon, optionally filled.
+- [`viz.polygon3d`](viz.polygon3d.md) — A planar polygon (boundary triangulation; use `mesh` for explicit triangles).
+- [`viz.pp`](viz.pp.md) — Probability-probability plot against a reference sample or a standard normal model.
+- [`viz.Primitive`](viz.Primitive.md) — An immutable 2D scene primitive: the value of `point`, `line`, `circle`, `text`, `group`, ...
+- [`viz.Primitive3D`](viz.Primitive3D.md) — An immutable 3D scene primitive: the value of `point3d`, `sphere`, `cuboid`, `group3d`, ...
+- [`viz.probe`](viz.probe.md) — A pinned data coordinate (x, y); its values are recomputed from the local program.
+- [`viz.project`](viz.project.md) — Project a point: `identity`, `equirectangular` (degrees) or `mercator` (Web Mercator metres; `inverse=True` reverses).
+- [`viz.proof_history`](viz.proof_history.md) — A scrubbable diagram of recorded steps (at most 64).
+- [`viz.qq`](viz.qq.md) — Quantile-quantile plot against a reference sample or a standard normal model.
+- [`viz.quantile`](viz.quantile.md) — Quantile plot: sorted values against (i + 1/2)/n.
+- [`viz.radar`](viz.radar.md) — Radar chart of rows over axes with explicit ranges.
+- [`viz.re_im`](viz.re_im.md) — Re f(x) and Im f(x) of a complex expression of a real variable.
+- [`viz.recheck_diagram`](viz.recheck_diagram.md) — Re-run a diagram's recorded checks in Python (never done by the browser).
+- [`viz.recheck_enclosures`](viz.recheck_enclosures.md) — Re-evaluate the retained boxes of an `enclosure_plot` at a precision; returns statuses and containment.
+- [`viz.rectangle`](viz.rectangle.md) — A rectangle from two opposite corners.
+- [`viz.region`](viz.region.md) — the region where a condition holds.
+- [`viz.residual`](viz.residual.md) — Residual plot: observed minus predicted against predicted.
+- [`viz.rewrite_diff`](viz.rewrite_diff.md) — A one-step comparison diagram of two expressions.
+- [`viz.rewrite_step`](viz.rewrite_step.md) — Record a before/after pair; it is checked only through a supported core operation (tensor certificate or native action replay).
+- [`viz.rotate`](viz.rotate.md) — A `Transform` rotating by an angle in radians, counterclockwise.
+- [`viz.rotate3d`](viz.rotate3d.md) — A `Transform3D` rotating by an angle (radians) about an axis (default z).
+- [`viz.rug`](viz.rug.md) — Tick marks of the sample values along an axis.
+- [`viz.sankey`](viz.sankey.md) — Sankey diagram of a weighted acyclic flow; internal nodes must conserve the supplied flow.
+- [`viz.scale`](viz.scale.md) — A `Transform` scaling by x (and y; default y = x).
+- [`viz.scale3d`](viz.scale3d.md) — A `Transform3D` scaling by x (and y, z; default all equal).
+- [`viz.selector`](viz.selector.md) — a finite numeric choice control.
+- [`viz.Selector`](viz.Selector-class.md) — A finite numeric choice control (values, optional labels); the value of `selector`.
+- [`viz.slice_plot`](viz.slice_plot.md) — f(x, y, z) on a plane through the box.
+- [`viz.Slider`](viz.Slider.md) — A bounded numeric control value (minimum, maximum, value, step); made by `slider`.
+- [`viz.smith`](viz.smith.md) — Smith chart of impedances, Gamma = (z/Z0 - 1)/(z/Z0 + 1) with an explicit positive reference.
+- [`viz.sparsity`](viz.sparsity.md) — Nonzero pattern of a matrix.
+- [`viz.spatial`](viz.spatial.md) — Supplied GeoJSON (points, lines, polygons with holes) as a plane drawing; no tiles or geocoding.
+- [`viz.sphere`](viz.sphere.md) — A tessellated sphere.
+- [`viz.stacked_area`](viz.stacked_area.md) — Stacked areas of equal-length nonnegative series (`normalize=True` for column fractions).
+- [`viz.stacked_curves`](viz.stacked_curves.md) — Cumulative analytic ribbons of several expressions, resampled from the retained programs.
+- [`viz.stem`](viz.stem.md) — vertical stems from a baseline to each point.
+- [`viz.step`](viz.step.md) — a step function: the previous y until the next x.
+- [`viz.strategy_trace`](viz.strategy_trace.md) — Adapt a `simplify(report=True)` trace into a timeline; missing timings stay 'not recorded'.
+- [`viz.stream`](viz.stream.md) — streamlines of the planar field (u, v).
+- [`viz.stream_density`](viz.stream_density.md) — Stream-density view of a planar field: the speed raster with trajectories on top.
+- [`viz.stream_plot3d`](viz.stream_plot3d.md) — streamlines of a 3D field.
+- [`viz.Style`](viz.Style-class.md) — A partial drawing style (stroke, fill, width, opacity, dash, ...); unspecified properties inherit from the group.
+- [`viz.style`](viz.style.md) — A `Style` value: stroke, fill, width, opacity, dash, linecap, linejoin, size, font_size.
+- [`viz.surface`](viz.surface.md) — the surface z = f(x, y).
+- [`viz.survival`](viz.survival.md) — Empirical survival function, `ecdf(..., survival=True)`.
+- [`viz.tensor_network`](viz.tensor_network.md) — a typed tensor network diagram.
+- [`viz.ternary`](viz.ternary.md) — Points in a ternary diagram (nonnegative triples normalized to sum 1).
+- [`viz.text`](viz.text.md) — Text at a position; `math=True` typesets LaTeX as vector paths.
+- [`viz.text3d`](viz.text3d.md) — Text (plain or TeX) projected from a world-space anchor.
+- [`viz.time_series`](viz.time_series.md) — Values against Unix-second times; naive dates use an explicit timezone (UTC by default).
+- [`viz.timeline`](viz.timeline.md) — Events (label, start, end[, lane]) as bars on a time axis.
+- [`viz.Transform`](viz.Transform.md) — An SVG-style affine matrix (a, b, c, d, e, f); `A @ B` applies B first.
+- [`viz.Transform3D`](viz.Transform3D.md) — A row-major 4 x 4 affine matrix for 3D groups; `A @ B` applies B first.
+- [`viz.translate`](viz.translate.md) — A `Transform` translating by (x, y).
+- [`viz.translate3d`](viz.translate3d.md) — A `Transform3D` translating by (x, y, z).
+- [`viz.tree`](viz.tree.md) — a rooted tree layout.
+- [`viz.triangulation`](viz.triangulation.md) — Triangle-mesh view of (x, y, value) vertices; `mode=` is tripcolor, tricontour or tricontourf.
+- [`viz.tricontour`](viz.tricontour.md) — Contour lines on a triangle mesh.
+- [`viz.tricontourf`](viz.tricontourf.md) — Filled contours on a triangle mesh.
+- [`viz.tripcolor`](viz.tripcolor.md) — Colors triangles of (x, y, value) vertices (supplied triangles or Delaunay, at most 500 points).
+- [`viz.unpack_data`](viz.unpack_data.md) — The original rows of a packed figure, never the display aggregation.
+- [`viz.vector`](viz.vector.md) — arrows of the planar field (u, v).
+- [`viz.vector_data`](viz.vector_data.md) — Vector or stream view of a supplied field on a rectangular grid with explicit node coordinates (`mode=`).
+- [`viz.vector_plot3d`](viz.vector_plot3d.md) — arrows of a 3D field on a lattice.
+- [`viz.verify_publication`](viz.verify_publication.md) — Check a published bundle directory offline, without executing its HTML or loading a kernel.
+- [`viz.violin`](viz.violin.md) — Violin plots: a Gaussian kernel density per group, with the kernel and bandwidth recorded.
+- [`viz.VisualSpec`](viz.VisualSpec.md) — The immutable canonical JSON value of a figure; `to_dict()` returns a copy, `to_json()` the text.
+- [`viz.volume_plot`](viz.volume_plot.md) — a ray-marched volume of f(x, y, z).
+- [`viz.with_numeric_backend`](viz.with_numeric_backend.md) — Request the optional bounded WASM arithmetic backend; unsupported programs keep the JavaScript interpreter.
+- [`viz.wolfbook_adapter`](viz.wolfbook_adapter.md) — The path of the installed Wolfram/Wolfbook adapter file (`WolfViz.wl`); load it with `Get[path]`.
 - [`void`](void.md) — evaluates the arguments in order and returns nothing.
 - [`weierstrassP`](weierstrassP.md) — Weierstrass's ℘(u; g2, g3).
 - [`weyl_algebra`](weyl_algebra.md) — the oscillator (Weyl) algebra with [a, ad] = 1; normal ordering puts ad before a.

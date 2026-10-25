@@ -49,6 +49,21 @@ evaluate(besselJ(Fraction(1, 3), -2), backend='arb', digits=15)
 = 0.221469909074288 + 0.383597134864327*I
 ```
 
+### Scripts
+
+```ws
+N(besselJ(0, 1), 10)
+N(besselY(0, 1), 10)
+N(besselI(0, 1), 10)
+N(besselK(0, 1), 10)
+```
+```text
+0.7651976866
+0.08825696422
+1.266065878
+0.4210244382
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

@@ -70,6 +70,15 @@ exp_to_trig(trig_to_exp(sin(x)*cos(x)))
 = sin(2 * x) / 2
 ```
 
+### Scripts
+
+```ws
+expToTrig(exp(I x))
+```
+```text
+cos(x) + I * sin(x)
+```
+
 ## Related functions
 
 [`trig_to_exp`](trig_to_exp.md) · [`trig_reduce`](trig_reduce.md)

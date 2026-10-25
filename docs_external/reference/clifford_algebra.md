@@ -53,6 +53,16 @@ S.g0 * S.g0
 = m
 ```
 
+### Options
+
+```python
+Ce = clifford_algebra([[1, 0], [0, -1]], name='e')
+Ce.e1 * Ce.e0
+```
+```text
+= -e0**e1
+```
+
 ### Applications
 
 Dirac matrices in 4d, mostly-minus metric; gamma5 = I g0 g1 g2 g3 squares to 1

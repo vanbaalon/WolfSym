@@ -199,3 +199,27 @@ ENTRIES = [
                     "Scope": ["integrate_trig(1/sqrt(a + b*sin(x) + c*cos(x)), x, {a: 2, b: 1, c: 1, x: Fraction(-3, 4)})"]},
           related=["algint.integrate_algebraic", "integrate"], guides=G),
 ]
+
+
+# Script (.ws) examples for the names that scripts share with the Python functions.
+WS_SCRIPTS = {
+    'ellipticF': 'N(ellipticF(1, 1/2), 10)',
+    'ellipticPi': 'N(ellipticPi(1/3, 1/2), 10)',
+    'jacobiSN': 'N(jacobiSN(1/2, 1/2), 10)\nN(jacobiCN(1/2, 1/2), 10)\nN(jacobiDN(1/2, 1/2), 10)\nN(jacobiAmplitude(1/2, 1/2), 10)',
+    'weierstrassP': 'N(weierstrassP(1/2, 2, 3), 10)\nN(weierstrassPPrime(1/2, 2, 3), 10)\nN(weierstrassZeta(1/2, 2, 3), 10)\nN(weierstrassSigma(1/2, 2, 3), 10)',
+    'carlsonRF': 'N(carlsonRF(1, 2, 3), 10)\nN(carlsonRC(1, 2), 10)\nN(carlsonRD(1, 2, 3), 10)\nN(carlsonRG(1, 2, 3), 10)\nN(carlsonRJ(1, 2, 3, 4), 10)',
+}
+for _e in ENTRIES:
+    if _e.name in WS_SCRIPTS:
+        _e.examples.setdefault("Scripts", []).append("%ws\n" + WS_SCRIPTS[_e.name])
+
+
+# One explicit call for every documented option (tests/unit/test_reference_examples_coverage.py).
+OPTION_EXAMPLES = {
+    'algint.integrate_trig': ['integrate_trig(1/sqrt(1 - k**2*sin(x)**2), x, {x: Fraction(7, 10), k: Fraction(1, 2)}, interval=(0, 1))'],
+    'elliptic.definite': ["definite(1/sqrt(1 - x**3), x, 0, 1, sample=None, form='auto', conditions=None, signed=False)"],
+    'integration.integrate_numeric': ['integrate_numeric(x**2, x, 0, 1, digits=15)'],
+}
+for _e in ENTRIES:
+    if _e.name in OPTION_EXAMPLES:
+        _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])

@@ -62,6 +62,23 @@ E.summary(eta(u, 2) * eta(u + I/2, 3) * eta(u, 1))
 = {'terms': 3, 'words': 3, 'max_weight': 3, 'max_depth': 2, 'shift_classes': ['0', '1/2 * I']}
 ```
 
+### Options
+
+```python
+E1 = EtaAlgebra(u, convention='C1')
+E1.conventions['sigma']
+```
+```text
+= Sigma[F](u) - Sigma[F](u + I) = F(u); Sigma[u^-s] = eta(u, s); rational part without constant term at u = oo
+```
+
+```python
+EtaAlgebra(u, step=I).conventions['sigma']
+```
+```text
+= Sigma[F](u + I) - Sigma[F](u) = F(u); Sigma[u^-s] = -eta(u, s); rational part without constant term at u = oo
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

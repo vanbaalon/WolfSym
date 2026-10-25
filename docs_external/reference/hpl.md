@@ -63,6 +63,17 @@ hpl(x, 0, 0)
 = log(x)^2 / 2
 ```
 
+### Scripts
+
+```ws
+hpl(x, 0, 1)
+N(hpl(1/2, 0, 1), 10)
+```
+```text
+hpl(x, 0, 1)
+0.5822405265
+```
+
 ## Algorithms and credits
 
 - Hölder convolution: J. M. Borwein, D. M. Bradley, D. J. Broadhurst, P. Lisoněk, *Special values of

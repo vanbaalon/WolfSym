@@ -30,6 +30,16 @@ R
 = PolynomialRing(QQ, [p, q])
 ```
 
+### Options
+
+```python
+Rp, (p, q) = polynomial_ring('p q', coefficients='QQ', order='lex')
+Rp.order
+```
+```text
+= lex
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

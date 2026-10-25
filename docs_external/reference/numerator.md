@@ -38,6 +38,15 @@ numerator(e) / denominator(e) == together(e)
 = False
 ```
 
+### Scripts
+
+```ws
+numerator(a/b)
+```
+```text
+a
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

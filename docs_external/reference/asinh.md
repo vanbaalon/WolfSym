@@ -28,6 +28,17 @@ series(asinh(x), x, 0, 5)
 = x - x^3 / 6 + 3 * x^5 / 40 + O(x^6)
 ```
 
+### Scripts
+
+```ws
+asinh(0)
+diff[x](asinh(x))
+```
+```text
+0
+1 / sqrt(x^2 + 1)
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

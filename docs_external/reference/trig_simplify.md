@@ -34,6 +34,15 @@ trig_simplify(sin(x)**2 + cos(x)**2 + sin(2*x) - 2*sin(x)*cos(x))
 = 1
 ```
 
+### Scripts
+
+```ws
+trigSimplify(sin(x)^2 + cos(x)^2)
+```
+```text
+1
+```
+
 ## Related functions
 
 [`simplify`](simplify.md) · [`trig_expand`](trig_expand.md) · [`trig_reduce`](trig_reduce.md)

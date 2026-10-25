@@ -45,6 +45,19 @@ arg(0)
 = arg(0)
 ```
 
+### Scripts
+
+```ws
+arg(I)
+arg(-1)
+arg(1 + I)
+```
+```text
+pi / 2
+pi
+pi / 4
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

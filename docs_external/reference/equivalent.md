@@ -88,6 +88,13 @@ equivalent(1/(x - 1) - 1/(x + 1), 2/(x**2 - 1), evidence=True)['method']
 = rational canonical form
 ```
 
+```python
+equivalent((x + 1)**2, x**2 + 2*x + 1, method='auto')
+```
+```text
+= True
+```
+
 ### Applications
 
 Test with `is`, because Unknown has no truth value:

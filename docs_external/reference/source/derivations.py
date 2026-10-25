@@ -135,3 +135,27 @@ ENTRIES = [
           examples={"Basic examples": ["power_expand(sqrt(x**2 * k))", "power_expand(log(x * k**2))"]},
           related=["simplify", "dsolve"], guides=G),
 ]
+
+
+# Script (.ws) examples for the names that scripts share with the Python functions.
+WS_SCRIPTS = {
+    'integrate': 'integrate[x : 0 .. 1](x^2)\nintegrate(x exp(x), x)\nintegrate(1/(1 + x^2), x, 0, 1)',
+    'dsolve': 'dsolve(diff[x](y(x)) - y(x), y(x))\ndsolve(diff[x, x](y(x)) + y(x), y(x))',
+    'power_expand': 'powerExpand(sqrt(x^2))',
+    'euler_lagrange': 'eulerLagrange(diff[t](y(t))^2/2 - k y(t)^2/2, y(t))',
+    'power_recurrence': 'powerRecurrence(diff[x, x](y(x)) - 2 x diff[x](y(x)) + 2 k y(x), y(x))',
+}
+for _e in ENTRIES:
+    if _e.name in WS_SCRIPTS:
+        _e.examples.setdefault("Scripts", []).append("%ws\n" + WS_SCRIPTS[_e.name])
+
+
+# One explicit call for every documented option (tests/unit/test_reference_examples_coverage.py).
+OPTION_EXAMPLES = {
+    'euler_lagrange': ["X, Y = symbols('X Y')\nuf = function('uf', 2)\neuler_lagrange(diff(uf(X, Y), X)**2 + diff(uf(X, Y), Y)**2, uf(X, Y), variables=[X, Y])"],
+    'integrate': ["a, b, c, u = symbols('a b c u')\nintegrate(1/sqrt((a - x)*(b - x)*(x - c)), x, c, u, assume='a > b > u > c')"],
+    'power_recurrence': ['power_recurrence(diff(y(x), x, 2) + y(x), y(x), m=k)'],
+}
+for _e in ENTRIES:
+    if _e.name in OPTION_EXAMPLES:
+        _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])

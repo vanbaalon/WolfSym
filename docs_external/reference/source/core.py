@@ -1385,3 +1385,38 @@ ENTRIES += [
                     "Possible issues": ["# raises: without import_, expressions of two contexts do not combine\nsymbol('x', context=context(gauge='Feynman')) + symbol('x')"]},
           related=["context", "serialize", "deserialize", "Context"], guides=["core"]),
 ]
+
+
+# Script (.ws) examples for the names that scripts share with the Python functions.
+WS_SCRIPTS = {
+    'abort': 'help("abort")',
+    'explain': 'explain("E_ARITY")',
+    'guide': 'guide("scripts")',
+    'help': 'help("diff")',
+    'info': 'info("integrate")',
+    'names': 'names("series")',
+    'options': 'options("integrate")',
+    'search': 'search("bessel")',
+}
+for _e in ENTRIES:
+    if _e.name in WS_SCRIPTS:
+        _e.examples.setdefault("Scripts", []).append("%ws\n" + WS_SCRIPTS[_e.name])
+
+
+# One explicit call for every documented option (tests/unit/test_reference_examples_coverage.py).
+OPTION_EXAMPLES = {
+    'deserialize': ['deserialize(serialize(x + 1), validate=True)'],
+    'equivalent': ["equivalent((x + 1)**2, x**2 + 2*x + 1, method='auto')"],
+    'from_mathematica': ["from_mathematica('a + b', symbols={'a': x}, strict=False)"],
+    'help': ["help('diff', full=False)", 'help(obj=None)'],
+    'latex': ['latex(x**2/y, page_width=None)'],
+    'names': ["names(pattern='*Series*')"],
+    'search': ["search('bessel', limit=1)"],
+    'serialize': ['len(serialize(x + 1, schema_version=1))'],
+    'substitute': ['substitute(x + y, {x: y, y: x}, simultaneous=True)'],
+    'budget': ['budget(nodes=1000)', 'budget(terms=50, seconds=2.0, nodes=10**6)'],
+    'abort': ['ctl = AbortController()\ntry:\n    with abort_scope(ctl):\n        abort(controller=ctl)\nexcept KeyboardInterrupt as err:\n    outcome = type(err).__name__\n(outcome, ctl.requested)'],
+}
+for _e in ENTRIES:
+    if _e.name in OPTION_EXAMPLES:
+        _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])

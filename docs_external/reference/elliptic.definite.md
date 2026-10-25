@@ -39,6 +39,15 @@ definite(1/((5 - x)*sqrt((a - x)*(b - x)*(x - c))), x, c, u, {a: 3, b: 2, c: 1, 
 = -2 * ellipticPi(-(b - c) / (c - 5), asin(sqrt(-(c - u) / (b - c))), (b - c) / (a - c)) / (sqrt(a - c) * (c - 5))
 ```
 
+### Options
+
+```python
+definite(1/sqrt(1 - x**3), x, 0, 1, sample=None, form='auto', conditions=None, signed=False)
+```
+```text
+= 4 * carlsonRF(2 * sqrt(3) + 3, 4 * sqrt(3) + 6, 6)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

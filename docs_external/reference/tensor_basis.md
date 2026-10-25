@@ -55,6 +55,28 @@ len(tensor_basis([Rm, Rm], free=(-a, -b)))
 = 4
 ```
 
+### Options
+
+```python
+L4 = index_space('L4', dim=4)
+R4 = riemann_tensor(L4)
+(len(tensor_basis([R4] * 3, dimension_identities=True)), len(tensor_basis([R4] * 3, dimension_identities=False)))
+```
+```text
+= (6, 8)
+```
+
+### Scripts
+
+```ws
+L := indexSpace("L", 4)
+R := riemannTensor(L)
+tensorBasis({R, R})
+```
+```text
+{R(d0, d1, d2, d3) * R(-d0, -d1, -d2, -d3), R(d0, d1, -d0, d2) * R(-d1, d3, -d2, -d3), R(d0, d1, -d0, -d1) * R(d2, d3, -d2, -d3)}
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

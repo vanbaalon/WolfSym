@@ -27,6 +27,18 @@ canonicalize_indices(R(a, b, c, d) - R(c, d, a, b))
 = True
 ```
 
+### Scripts
+
+```ws
+L := indexSpace("L", 4)
+indices(L, a, b, c, d)
+R := tensorHead("R", {L, L, L, L}, riemannSymmetry())
+canonicalize(R(a, b, c, d) - R(c, d, a, b))
+```
+```text
+0
+```
+
 ## Related functions
 
 [`tensor_head`](tensor_head.md)

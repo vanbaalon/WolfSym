@@ -420,6 +420,37 @@ ENTRIES = [
                     "Scope": [ws("matrixExp({{0, t, 0}, {0, 0, t}, {0, 0, 0}})", "matrixExp({{0, t}, {-t, 0}})", "matrixExp({{1, 1}, {0, 1}})")]},
           related=["dot", "exp", "det"], guides=G),
 
+    entry("eigenvalues", [("eigenvalues(m)", "the eigenvalues of a square matrix, with multiplicity.")],
+          module="wolfsymb.script", aliases=["Eigenvalues"],
+          details=["Mathematica: `Eigenvalues[m]`. The roots of the characteristic polynomial factored over the "
+                   "rationals (entries may contain parameters); linear and quadratic factors give exact values, "
+                   "repeated factors repeat their roots. An irreducible cubic or higher factor is an error that names it.",
+                   "Order: factor by factor as the factorisation lists them, not sorted by absolute value as in Mathematica."],
+          examples={"Basic examples": [ws("eigenvalues({{2, 1}, {1, 2}})", "eigenvalues({{0, 1}, {-1, 0}})")],
+                    "Scope": [ws("eigenvalues({{1, 1}, {0, 1}})", "eigenvalues({{a, b}, {b, a}})")]},
+          related=["matrixExp", "det"], guides=G),
+
+    entry("eliminate", [("eliminate(eqs, vars)", "the equations implied by eqs that do not contain the variables vars.")],
+          module="wolfsymb.script", aliases=["Eliminate"],
+          details=["Mathematica: `Eliminate[eqns, vars]`. From a lexicographic Groebner basis with the eliminated "
+                   "variables first: the basis elements free of them, as equations `g = 0` (one equation, or a list)."],
+          examples={"Basic examples": [ws("eliminate({x = y + 1, y = z^2}, y)", "eliminate({x = t^2, y = t^3}, t)")]},
+          related=["groebner_basis", "solve"], guides=G),
+
+    entry("nsolve", [("nsolve(eqs, vars)", "the solutions of solve(eqs, vars) with numerical values (20 digits).")],
+          module="wolfsymb.script", aliases=["NSolve"],
+          details=["Mathematica: `NSolve[eqns, vars]`. The exact solutions of `solve`, each value evaluated with `N`; "
+                   "values containing other symbols stay exact."],
+          examples={"Basic examples": [ws("nsolve(x^2 = 2, x)", "nsolve({x + y = 1, x - y = 1/3}, {x, y})")]},
+          related=["solve", "N"], guides=G),
+
+    entry("residue", [("residue(f, {x, x0})", "the residue of f at x = x0: the coefficient of (x - x0)^-1 in its Laurent series.")],
+          module="wolfsymb.script", aliases=["Residue"],
+          details=["Mathematica: `Residue[f, {x, x0}]`. From the series of f at x0 (poles of any order)."],
+          examples={"Basic examples": [ws("residue(1/(x (x - 1)), {x, 0})", "residue(exp(x)/(x - 1)^2, {x, 1})",
+                                          "residue(cos(x)/x^3, {x, 0})")]},
+          related=["series", "limit"], guides=G),
+
     entry("epsilon", [("epsilon(i, j, k, ...)", "the Levi-Civita symbol: +1, -1 or 0 for integer indices (counted from 0 or from 1, any distinct integers).")],
           module="wolfsymb.script", aliases=["LeviCivitaTensor"],
           details=["Mathematica: `Signature[{i, j, k}]`. The sign of the permutation sorting the arguments, 0 if two are "

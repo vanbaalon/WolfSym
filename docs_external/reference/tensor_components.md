@@ -21,6 +21,18 @@ tensor_components(V(a) * V(-a), {'V': [1, 2, 3]}, 3, [[1, 0, 0], [0, 1, 0], [0, 
 = {(): Fraction(14, 1)}
 ```
 
+### Options
+
+```python
+L = index_space('L', dim=3)
+V = tensor_head('V', [L])
+a = L.indices('a')
+tensor_components(V(a) * V(-a), {'V': [1, 2, 3]}, 3, metric=[[1, 0, 0], [0, 1, 0], [0, 0, 1]])
+```
+```text
+= {(): Fraction(14, 1)}
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

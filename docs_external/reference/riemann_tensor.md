@@ -22,6 +22,15 @@ tensor_reduce(Rm(a, b, c, d) + Rm(a, c, d, b) + Rm(a, d, b, c))
 = 0
 ```
 
+### Options
+
+```python
+riemann_tensor(index_space('N', dim=4), name='Riem')
+```
+```text
+= TensorHead('Riem', ['N', 'N', 'N', 'N'])
+```
+
 ### Applications
 
 the contracted Bianchi identity: nabla^a R_ab = (1/2) nabla_b R

@@ -32,6 +32,15 @@ apply_op(x/2 + 1/y, 'denominator')
 = 2 * y
 ```
 
+### Options
+
+```python
+apply_op(1/(x**2 - 1), 'apart', variable=x)
+```
+```text
+= 1 / (2 * (x - 1)) - 1 / (2 * (x + 1))
+```
+
 ### Possible issues
 
 ```python

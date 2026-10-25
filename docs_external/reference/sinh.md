@@ -37,6 +37,17 @@ series(sinh(log(x)), x, 0, 2)
 = -1 / (2 * x) + x / 2 + O(x^3)
 ```
 
+### Scripts
+
+```ws
+sinh(0)
+diff[x](sinh(x))
+```
+```text
+0
+cosh(x)
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

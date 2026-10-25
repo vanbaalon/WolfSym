@@ -92,6 +92,14 @@ integrate(besselK(0, x), x, 0, oo, backend='arb', digits=20)
 = 1.5707963267948966192
 ```
 
+```python
+a, b, c, u = symbols('a b c u')
+integrate(1/sqrt((a - x)*(b - x)*(x - c)), x, c, u, assume='a > b > u > c')
+```
+```text
+= 2 * ellipticF(asin(sqrt(-(c - u) / (b - c))), (b - c) / (a - c)) / sqrt(a - c)
+```
+
 ### Applications
 
 ```python
@@ -113,6 +121,19 @@ integrate(sqrt(x**2 + x + 1), x)
 
 no elementary antiderivative is found: raises UnsupportedDomainError integrate(exp(x**3), x)
 
+
+### Scripts
+
+```ws
+integrate[x : 0 .. 1](x^2)
+integrate(x exp(x), x)
+integrate(1/(1 + x^2), x, 0, 1)
+```
+```text
+1/3
+exp(x) * (x - 1)
+atan(1)
+```
 
 ## Options
 

@@ -23,6 +23,17 @@ euler_lagrange(diff(y(t), t)**2/2 - k*y(t)**2/2, y(t))
 = -k * y(t) - diff[t, t](y(t))
 ```
 
+### Options
+
+```python
+X, Y = symbols('X Y')
+uf = function('uf', 2)
+euler_lagrange(diff(uf(X, Y), X)**2 + diff(uf(X, Y), Y)**2, uf(X, Y), variables=[X, Y])
+```
+```text
+= -2 * diff[Y, Y](uf(X, Y)) - 2 * diff[X, X](uf(X, Y))
+```
+
 ### Applications
 
 ```python
@@ -32,6 +43,15 @@ euler_lagrange(diff(R(t), t)**2 + R(t)**2*diff(P(t), t)**2, [R(t), P(t)])
 ```
 ```text
 = [2 * diff[t](P(t))^2 * R(t) - 2 * diff[t, t](R(t)), -4 * diff[t](P(t)) * R(t) * diff[t](R(t)) - 2 * diff[t, t](P(t)) * R(t)^2]
+```
+
+### Scripts
+
+```ws
+eulerLagrange(diff[t](y(t))^2/2 - k y(t)^2/2, y(t))
+```
+```text
+-k * y(t) - diff[t, t](y(t))
 ```
 
 ## Options

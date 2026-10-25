@@ -37,6 +37,22 @@ nf
 = (1/2) * R(d0, d1, d2, d3) * R(-d0, -d1, -d2, -d3)
 ```
 
+### Options
+
+```python
+tensor_reduce(R(a, b, c, d) + R(a, c, d, b) + R(a, d, b, c), certify=True)
+```
+```text
+= {'value': 0, 'certificate': [(1, ((TensorHead('R', ['L', 'L', 'L', 'L']), (a, d, b, c)),), ('identity', 0, 0))], 'trust': 'certified'}
+```
+
+```python
+tensor_reduce(R(a, b, c, d) * R(-a, -b, -c, -d), dimension_identities=False)
+```
+```text
+= R(d0, d1, d2, d3) * R(-d0, -d1, -d2, -d3)
+```
+
 ### Applications
 
 In three dimensions the Weyl tensor vanishes: Riem^2 - 4 Ric^2 + R^2 = 0
@@ -51,6 +67,18 @@ tensor_reduce(R3(p, q, r, s) * R3(-p, -q, -r, -s) - 4 * R3(r, p, -r, q) * R3(s, 
 ```
 ```text
 = 0
+```
+
+### Scripts
+
+```ws
+L := indexSpace("L", 4)
+indices(L, a, b, c, d)
+R := tensorHead("R", {L, L, L, L}, riemannSymmetry())
+tensorReduce(R(a, b, c, d) + R(a, c, d, b) + R(a, d, b, c))
+```
+```text
+R(a, d, b, c) - R(a, c, b, d) + R(a, b, c, d)
 ```
 
 ## Options

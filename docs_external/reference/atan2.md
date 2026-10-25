@@ -52,6 +52,17 @@ atan2(0, 0)
 = atan2(0, 0)
 ```
 
+### Scripts
+
+```ws
+atan2(1, 1)
+atan2(0, -1)
+```
+```text
+pi / 4
+pi
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

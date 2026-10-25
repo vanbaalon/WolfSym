@@ -52,6 +52,15 @@ deserialize(serialize(symbol('p', positive=True))).assumptions
 = 27
 ```
 
+### Options
+
+```python
+len(serialize(x + 1, schema_version=1))
+```
+```text
+= 96
+```
+
 ### Properties and relations
 
 ```python

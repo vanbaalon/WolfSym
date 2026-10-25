@@ -168,6 +168,15 @@ factor(x**2 + 1, modulus=4)
 ! UnsupportedDomainError: modulus must be a word-size prime
 ```
 
+### Scripts
+
+```ws
+factor(x^2 - 1)
+```
+```text
+(x - 1) * (x + 1)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

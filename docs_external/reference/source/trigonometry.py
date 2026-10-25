@@ -83,3 +83,25 @@ ENTRIES = [
                                        "trig_identity(sin(x)**2 * cos(x)**2, (1 - cos(4*x))/8)", "trig_identity(sin(x), cos(x))"]},
           algorithms=ALG, related=["equivalent", "trig_simplify"], guides=G),
 ]
+
+
+# Script (.ws) examples for the names that scripts share with the Python functions.
+WS_SCRIPTS = {
+    'trig_expand': 'trigExpand(sin(2 x))',
+    'trig_reduce': 'trigReduce(sin(x)^2)',
+    'trig_simplify': 'trigSimplify(sin(x)^2 + cos(x)^2)',
+    'trig_to_exp': 'trigToExp(cos(x))',
+    'exp_to_trig': 'expToTrig(exp(I x))',
+}
+for _e in ENTRIES:
+    if _e.name in WS_SCRIPTS:
+        _e.examples.setdefault("Scripts", []).append("%ws\n" + WS_SCRIPTS[_e.name])
+
+
+# One explicit call for every documented option (tests/unit/test_reference_examples_coverage.py).
+OPTION_EXAMPLES = {
+    'trig_identity': ['trig_identity(sin(x)**2, 1 - cos(x)**2)', 'trig_identity(sin(x)**2 + cos(x)**2, rhs=1)'],
+}
+for _e in ENTRIES:
+    if _e.name in OPTION_EXAMPLES:
+        _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])

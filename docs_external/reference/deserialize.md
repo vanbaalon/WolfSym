@@ -48,6 +48,13 @@ deserialize(b, max_bytes=10)
 ! DeserializationError: input exceeds max_bytes
 ```
 
+```python
+deserialize(serialize(x + 1), validate=True)
+```
+```text
+= x + 1
+```
+
 ### Possible issues
 
 ```python

@@ -121,6 +121,20 @@ limit(exp(1/x), x, 0, '+'), limit(exp(1/x), x, 0, '-')
 = (oo, 0)
 ```
 
+```python
+limit(1/x, x, 0, direction='+')
+```
+```text
+= oo
+```
+
+```python
+limit(1/x, x, 0, direction='-')
+```
+```text
+= -oo
+```
+
 ### Properties and relations
 
 Exponential growth beats any power:
@@ -177,6 +191,19 @@ limit(sin(x) + sin(2*x), x, oo)
 ```
 ```text
 = Unknown
+```
+
+### Scripts
+
+```ws
+limit(sin(3 x)/x, x, 0)
+limit(x exp(-x), x, oo)
+limit(1/x, x, 0, "+")
+```
+```text
+3
+0
+oo
 ```
 
 ## Options

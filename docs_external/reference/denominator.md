@@ -37,6 +37,15 @@ denominator(x**2 + 1)
 = 1
 ```
 
+### Scripts
+
+```ws
+denominator(a/b)
+```
+```text
+b
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

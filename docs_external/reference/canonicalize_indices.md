@@ -42,6 +42,20 @@ The four quadratic Riemann scalars before the cyclic identity:
 = [R(d0, d1, -d0, -d1) * R(d2, d3, -d2, -d3), R(d0, d1, -d0, d2) * R(-d1, d3, -d2, -d3), R(d0, d1, d2, d3) * R(-d0, -d1, -d2, -d3), R(d0, d1, d2, d3) * R(-d0, -d2, -d1, -d3)]
 ```
 
+### Scripts
+
+```ws
+L := indexSpace("L", 4)
+indices(L, a, b, c, d)
+R := tensorHead("R", {L, L, L, L}, riemannSymmetry())
+canonicalize(R(a, b, c, d) + R(b, a, c, d))
+canonicalize(R(a, b, c, d) R(-c, -d, -a, -b))
+```
+```text
+0
+R(d0, d1, d2, d3) * R(-d0, -d1, -d2, -d3)
+```
+
 ## Algorithms and credits
 
 - **Canonical form:** branch and bound for the lexicographically least representative under slot symmetries

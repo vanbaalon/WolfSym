@@ -40,6 +40,17 @@ series(acosh(x), x, 1, 2)
 = sqrt(2) * sqrt(x - 1) - sqrt(2) * (x - 1)^(3/2) / 12 + O((x - 1)^(5/2))
 ```
 
+### Scripts
+
+```ws
+acosh(1)
+diff[x](acosh(x))
+```
+```text
+0
+1 / (sqrt(x - 1) * sqrt(x + 1))
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

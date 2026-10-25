@@ -88,6 +88,15 @@ collect(x*a, x, coeff_transform='simplify')
 ! ValueError: coeff_transform must be one of ['cancel', 'expand', 'factor', 'factor_terms', 'together']
 ```
 
+### Scripts
+
+```ws
+collect(expand((x + y)^2) + x, x)
+```
+```text
+x^2 + x * (2 * y + 1) + y^2
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

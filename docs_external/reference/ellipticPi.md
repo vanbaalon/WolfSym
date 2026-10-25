@@ -48,6 +48,15 @@ evaluate(ellipticPi(2, Fraction(1, 3)), backend='arb', digits=15)
 = -0.174275320752608
 ```
 
+### Scripts
+
+```ws
+N(ellipticPi(1/3, 1/2), 10)
+```
+```text
+2.310794991
+```
+
 ## Conventions
 
 - parameter m = k^2; characteristic n with 1 - n sin^2 in the denominator

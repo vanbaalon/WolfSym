@@ -117,6 +117,15 @@ apart((2*x + 3)/(x**2 + x + 1)**2, x)
 = (2 * x + 3) / (x^2 + x + 1)^2
 ```
 
+### Scripts
+
+```ws
+apart(1/(x (x + 1)), x)
+```
+```text
+1 / x - 1 / (x + 1)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

@@ -89,6 +89,15 @@ evaluate(hpl(Fraction(1, 2), 0, 1), backend='arb', digits=20)
 = 0.58224052646501250590
 ```
 
+### Options
+
+```python
+evaluate(x + 1, substitutions={x: 2}, backend='exact')
+```
+```text
+= 3
+```
+
 ### Properties and relations
 
 Cancellations to zero are recognised within the requested accuracy:

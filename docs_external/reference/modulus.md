@@ -40,6 +40,17 @@ diff(abs(x**2 + I*x), x)
 = re((x^2 - I * x) * (2 * x + I)) / abs(x^2 + I * x)
 ```
 
+### Scripts
+
+```ws
+abs(3 + 4 I)
+abs(-2 u)
+```
+```text
+5
+2 * abs(u)
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

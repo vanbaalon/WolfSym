@@ -49,6 +49,13 @@ series_weighted(exp(t**2 + 1/u), {t: Fraction(1, 2), u: 1}, 2, points={u: oo})
 = [1] + [(t^2 * u + 1) / u] + [(t^4 * u^2 / 2 + t^2 * u + 1/2) / u^2] + O(weight > 2)
 ```
 
+```python
+series_weighted(exp(x + y), {x: 1, y: 1}, order=2)
+```
+```text
+= [1] + [x + y] + [x^2 / 2 + x * y + y^2 / 2] + O(weight > 2)
+```
+
 ### Properties and relations
 
 Equal weights reproduce the total-degree truncation:

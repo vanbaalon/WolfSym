@@ -30,6 +30,15 @@ polylog.euler_sum(-2, 1, digits=25)
 = 0.1502571128949492856749673
 ```
 
+### Options
+
+```python
+polylog.euler_sum(2, 1, digits=15, output='complex')
+```
+```text
+= (1.2020569031595942+0j)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

@@ -30,6 +30,7 @@ script-math: Scripts: mathematics, matrices and geometry
 scripts: Scripts (.ws): derivations in FacetIR syntax
 tensors: Indexed tensors
 trigonometry: Trigonometric identities
+visualization: Plotting: scripts and wolfsymb.viz
 ```
 
 ```python
@@ -67,6 +68,41 @@ Reduction and conversion
   elliptic.GR              Gradshteyn-Ryzhik's modulus conventions: F(φ, k) = ellipticF(φ, k²), Π(φ, n, k) = ellipticPi(n, φ, k²).
   algint.integrate_algebraic Indefinite integrals of algebraic functions R(x, √P): elementary, or with elliptic integrals.
   algint.integrate_trig    Trigonometric-algebraic integrands by t = sin, cos, tan or tan(x/2), back in G&R's F(x, k), E(x, k).
+```
+
+### Scripts
+
+```ws
+guide("scripts")
+```
+```text
+Scripts (.ws): derivations in FacetIR syntax
+
+A WolfSymb script is a derivation written in the FacetIR Surface syntax, one statement per line, and run
+with `wolfsymb run file.ws` (or `python -m wolfsymb file.ws`). Statements bind values (`name := expr`),
+define functions (`f(x) := ...`), print narration (`"text"`) and results (bare expressions), and verify claims
+(`check(lhs = rhs)`: the difference must simplify to zero, and a failure makes the run fail). The
+vocabulary covers algebra, calculus (`integrate`, `dsolve`, `eulerLagrange`, `powerRecurrence`), metrics in
+components (`metric`, `ricci`, `einstein`, `laplacian`, `geodesics`), abstract-index tensors (`indexSpace`,
+`riemannTensor`, `nabla`, `tensorReduce`), noncommutative algebras (`algebra`, `comm`) and trigonometry.
+
+Ten worked derivations in examples/physics:
+01 Einstein's equations from the Einstein-Hilbert action (Jacobi's formula, the Palatini identity proved in
+components, the variation in abstract indices, the contracted Bianchi identity, Gauss-Bonnet trivial in 4D);
+02 Schwarzschild from the reduced action and from G_ab = 0; 03 Reissner-Nordström from the Einstein-Maxwell
+equations; 04 Friedmann cosmology (equations, continuity, dust, radiation, de Sitter, the closed cycloid);
+05 geodesics: perihelion precession (Mercury, 43″ per century), light bending (4M/b) and the ISCO at 6M;
+06 hydrogen from the Schrödinger equation (separation, Frobenius recurrence, quantisation, Laguerre
+functions, <r>, virial theorem); 07 hydrogen from so(4) (Runge-Lenz commutators as differential operators,
+su(2)⊕su(2), Pauli's spectrum); 08 the harmonic oscillator (ladder algebra, position representation,
+Hermite series); 09 angular momentum (su(2), spherical harmonics, Legendre polynomials); 10 Maxwell's
+equations from the action (gauge invariance, charge conservation, waves, Poynting's theorem).
+
+Running scripts
+  run_script               runs a .ws file and returns the interpreter (`passed`, `failed`, `env`).
+
+Objects
+  class                    a class of immutable objects (in scripts).
 ```
 
 ## Related functions

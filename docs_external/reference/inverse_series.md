@@ -58,6 +58,15 @@ inverse_series(series(exp(x), x, 0, 3), y)
 = y - 1 - (y - 1)^2 / 2 + (y - 1)^3 / 3 + O((y - 1)^4)
 ```
 
+### Options
+
+```python
+inverse_series(series(sin(x), x, 0, 5), var=y)
+```
+```text
+= y + y^3 / 6 + 3 * y^5 / 40 + O(y^6)
+```
+
 ### Applications
 
 Lambert W: the inverse of x e^x; coefficients (-n)^(n-1)/n!

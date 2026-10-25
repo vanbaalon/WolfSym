@@ -156,7 +156,27 @@ void weierstrass_lattice(acb_t omega, acb_t tau, const acb_t g2, const acb_t g3,
     acb_neg(a, g3);
     acb_poly_set_coeff_acb(p, 0, a);
     bool ok = acb_poly_find_roots(e, p, nullptr, 0, prec) == 3;
-    for (int j = 0; ok && j < 3; ++j) {
+    bool real_roots = ok && acb_is_real(g2) && acb_is_real(g3);
+    for (int j = 0; real_roots && j < 3; ++j) real_roots = arb_contains_zero(acb_imagref(e + j));
+    if (real_roots) {
+        // Three real roots e1 > e2 > e3 (positive discriminant): the general formula puts R_F's arguments on
+        // its branch cut. omega1 = R_F(0, e1 - e2, e1 - e3) and omega3 = i R_F(0, e1 - e3, e2 - e3) instead.
+        for (int j = 0; j < 3; ++j) arb_zero(acb_imagref(e + j));
+        for (int i = 0; i < 3; ++i)
+            for (int j = i + 1; j < 3; ++j)
+                if (arf_cmp(arb_midref(acb_realref(e + i)), arb_midref(acb_realref(e + j))) < 0) acb_swap(e + i, e + j);
+        acb_zero(d);
+        acb_sub(a, e + 0, e + 1, prec);
+        acb_sub(b, e + 0, e + 2, prec);
+        acb_elliptic_rf(w + 0, d, a, b, 0, prec);
+        acb_sub(a, e + 0, e + 2, prec);
+        acb_sub(b, e + 1, e + 2, prec);
+        acb_elliptic_rf(w + 1, d, a, b, 0, prec);
+        acb_mul_onei(w + 1, w + 1);
+        acb_add(w + 2, w + 0, w + 1, prec);
+        ok = acb_is_finite(w + 0) && acb_is_finite(w + 1);
+    }
+    for (int j = 0; ok && !real_roots && j < 3; ++j) {
         acb_sub(a, e + j, e + (j + 1) % 3, prec);
         acb_sub(b, e + j, e + (j + 2) % 3, prec);
         acb_zero(d);

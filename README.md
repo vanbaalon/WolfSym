@@ -164,6 +164,23 @@ viz.explore(sin(a*x), x=(-6, 6),
             parameters={a: viz.slider(.1, 4, value=1)}).show()
 ```
 
+## In Mathematica
+
+`mathematica/WolfSymb.wl` loads WolfSymb as a Mathematica package: every `W`-function is the Mathematica
+function of that name computed by WolfSymb (188 of them, generated from the converter's name table).
+
+```wolfram
+Get["mathematica/WolfSymb.wl"]
+WIntegrate[x^2, {x, 0, 1}]                    (* 1/3 *)
+WSum[1/k^2, {k, 1, Infinity}]                 (* Pi^2/6 *)
+WMatrixExp[{{0, 1}, {-1, 0}}]                 (* {{Cos[1], Sin[1]}, {-Sin[1], Cos[1]}} *)
+WPlot[Sin[x], {x, 0, 2 Pi}]                   (* an offline interactive figure *)
+```
+
+See [WolfSymb in Mathematica](docs_external/mathematica.md) for the session, errors and the full
+Mathematica ↔ WolfSymb translation table. For agents: `wolfsymb mcp`, `wolfsymb describe-api` and
+[docs_external/agents.md](docs_external/agents.md).
+
 ## Build
 
 Requirements: a C++20 compiler, CMake ≥ 3.24, FLINT 3 (`brew install flint`),

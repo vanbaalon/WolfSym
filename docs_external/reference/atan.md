@@ -51,6 +51,19 @@ evaluate(4*atan(1), backend='arb', digits=25)
 = 3.141592653589793238462643
 ```
 
+### Scripts
+
+```ws
+atan(1 - x)
+atan(0)
+diff[x](atan(x))
+```
+```text
+-atan(x - 1)
+0
+1 / (x^2 + 1)
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

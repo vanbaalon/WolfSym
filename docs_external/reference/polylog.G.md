@@ -23,6 +23,22 @@ polylog.G([1, 0], 2, digits=15)
 = 2.46740110027234 + 0e-23*I
 ```
 
+### Options
+
+```python
+polylog.G([0, 1], Fraction(1, 2), digits=15, output='complex')
+```
+```text
+= (-0.5822405264650125+0j)
+```
+
+```python
+polylog.G([0, 1], 2, digits=15, side=-1)
+```
+```text
+= -2.46740110027234 + 2.17758609030360*I
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

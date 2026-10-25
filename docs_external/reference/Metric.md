@@ -79,6 +79,18 @@ dsolve(numerator(G[0][0]), B(r))
 = -r / (C1 - r)
 ```
 
+### Scripts
+
+```ws
+g := metric({{1, 0}, {0, sin(th)^2}}, {th, ph})
+ricciScalar(g)
+kretschmann(g)
+```
+```text
+2
+4
+```
+
 ## Related functions
 
 [`geometry.diag`](geometry.diag.md) · [`dsolve`](dsolve.md) · [`euler_lagrange`](euler_lagrange.md)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 
 def _options(values):
     from ..script import Rule, ScriptError, _int
@@ -56,8 +58,38 @@ def _options(values):
                 v = _int(v)
             if key == "parameters":
                 v = {r[0]: r[1] for r in v}
+            if key in ("xrange", "yrange"):
+                v = _float_pair(v, rule[0])
             options[key] = v
     return options
+
+
+def _float_pair(v, name):
+    """A script range {a, b} as two floats (figure specs are JSON)."""
+    from .. import api
+    from ..script import ScriptError, _num
+    if not isinstance(v, (list, tuple)) or len(v) != 2:
+        raise ScriptError(f'plot option "{name}" needs a list {{lower, upper}}')
+    try:
+        return tuple(float(api.evaluate(_num(x), backend="arb", digits=17)) for x in v)
+    except Exception:  # noqa: BLE001 - symbolic bounds
+        raise ScriptError(f'plot option "{name}" needs numeric bounds') from None
+
+
+def _build(kind, make, *args, **options):
+    """make(*args, **options) with the constructor's own complaints as script errors that name the plot and
+    the option (an option the plot kind does not take, an unknown mode)."""
+    from ..script import ScriptError
+    try:
+        return make(*args, **options)
+    except TypeError as ex:
+        bad = re.search(r"unexpected keyword argument '(\w+)'", str(ex))
+        if bad:
+            raise ScriptError(f'{kind} does not take the option "{bad.group(1)}"', code="E_USAGE",
+                              where={"function": kind}, data={"option": bad.group(1)}) from None
+        raise
+    except ValueError as ex:
+        raise ScriptError(f"{kind}: {ex}", where={"function": kind}) from None
 
 
 def remember(it, figure):
@@ -118,20 +150,18 @@ def plotting(kind):
             opts = _options(vals[needed + 1 :])
         if kind == "plot":
             x, a, b = axes[0]
-            figure = plot(expression, variable=x, domain=(a, b), **opts)
+            figure = _build(kind, plot, expression, variable=x, domain=(a, b), **opts)
         elif kind == "plot3d":
-            figure = surface(expression, x=axes[0], y=axes[1], **opts)
+            figure = _build(kind, surface, expression, x=axes[0], y=axes[1], **opts)
         elif kind in ("densityPlot", "contourPlot"):
-            figure = (density if kind == "densityPlot" else contour)(
-                expression, x=axes[0], y=axes[1], **opts
-            )
+            figure = _build(kind, density if kind == "densityPlot" else contour,
+                            expression, x=axes[0], y=axes[1], **opts)
         elif kind == "parametricPlot":
             x, a, b = axes[0]
-            figure = parametric(expression, variable=x, t=(a, b), **opts)
+            figure = _build(kind, parametric, expression, variable=x, t=(a, b), **opts)
         else:
-            figure = (sample_plot if kind == "samplePlot" else enclosure_plot)(
-                expression, axes[0], **opts
-            )
+            figure = _build(kind, sample_plot if kind == "samplePlot" else enclosure_plot,
+                            expression, axes[0], **opts)
         return remember(it, figure)
 
     return call
@@ -141,7 +171,7 @@ def list_plot(points, *options):
     from ..script import _CURRENT
     from . import list_plot as make
 
-    return remember(_CURRENT, make(points, **_options(options)))
+    return remember(_CURRENT, _build("listPlot", make, points, **_options(options)))
 
 
 def save_plot(figure, path):
@@ -168,7 +198,8 @@ def compose(kind):
         from . import grid, overlay
 
         opts = _options(options)
-        result = grid(figures, **opts) if kind == "grid" else overlay(*figures, **opts)
+        name = "gridPlot" if kind == "grid" else "overlayPlot"
+        result = _build(name, grid, figures, **opts) if kind == "grid" else _build(name, overlay, *figures, **opts)
         return remember(_CURRENT, result)
 
     return call
@@ -180,7 +211,8 @@ def diagram(kind):
         from . import expression_graph, tensor_network
 
         make = expression_graph if kind == "expression" else tensor_network
-        return remember(_CURRENT, make(expression, **_options(options)))
+        name = "expressionGraph" if kind == "expression" else "tensorNetwork"
+        return remember(_CURRENT, _build(name, make, expression, **_options(options)))
 
     return call
 

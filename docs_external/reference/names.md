@@ -23,6 +23,24 @@ names('*sqrt*')
 = ['sqrt', 'sqrtDet']
 ```
 
+### Options
+
+```python
+names(pattern='*Series*')
+```
+```text
+= ['GradedSeries', 'inverse_series', 'QuotientRing.series', 'series', 'Series', 'Series.coefficient', 'Series.diff', 'Series.inverse', 'Series.map_coefficients', 'Series.terms', 'Series.to_text', 'Series.truncate', 'series_weighted', 'seriesCoefficient', 'SeriesSum', 'viz.time_series']
+```
+
+### Scripts
+
+```ws
+names("series")
+```
+```text
+{Series, series}
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

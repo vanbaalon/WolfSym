@@ -23,6 +23,15 @@ check_relation([zeta(2, 1), zeta(3)], [1, -1])
 = Check(status='consistent', check_digits=100, residual_log10=-110.4646328989971)
 ```
 
+### Options
+
+```python
+check_relation([zeta(2, 1), zeta(3)], [1, -1], digits=40)
+```
+```text
+= Check(status='consistent', check_digits=40, residual_log10=-50.25864531197361)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

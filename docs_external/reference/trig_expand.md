@@ -51,6 +51,15 @@ trig_expand(tan(x + y))
 = cos(x) * sin(y) / (cos(x) * cos(y) - sin(x) * sin(y)) + cos(y) * sin(x) / (cos(x) * cos(y) - sin(x) * sin(y))
 ```
 
+### Scripts
+
+```ws
+trigExpand(sin(2 x))
+```
+```text
+2 * cos(x) * sin(x)
+```
+
 ## Related functions
 
 [`trig_reduce`](trig_reduce.md) · [`trig_simplify`](trig_simplify.md)

@@ -67,6 +67,25 @@ evaluate(floor(sin(pi / 7)**2 + cos(pi / 7)**2), backend='arb')
 ! NumericalPrecisionError: evaluate: could not reach 30 digits (the value may be exactly zero, singular or ill-conditioned)
 ```
 
+### Scripts
+
+```ws
+floor(7/2)
+ceil(7/2)
+ceiling(7/2)
+round(7/2)
+truncate(-7/2)
+fractionalPart(7/2)
+```
+```text
+3
+4
+4
+4
+-3
+1/2
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

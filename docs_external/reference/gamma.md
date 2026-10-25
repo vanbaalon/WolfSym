@@ -100,6 +100,17 @@ series(gamma(u + a) / gamma(u), u, oo, 1)
 = u^(-(1/2 - a)) * (sqrt(u) + (a^2 / 2 - a / 2) / sqrt(u) + O(1 / u^(3/2)))
 ```
 
+### Scripts
+
+```ws
+gamma(5)
+N(gamma(1/3), 12)
+```
+```text
+24
+2.67893853471
+```
+
 ## Algorithms and credits
 
 - Stirling's series log Γ(a) = (a − ½) log a − a + ½ log 2π + Σ B₂ₖ/(2k(2k−1) a^(2k−1)), the asymptotic

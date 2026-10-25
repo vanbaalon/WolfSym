@@ -27,6 +27,15 @@ truth(lt(x, 1)), truth(lt(x, 1), {x: 0})
 = (Unknown, True)
 ```
 
+### Options
+
+```python
+truth(lt(x, 1), substitutions={x: 0}, digits=20)
+```
+```text
+= True
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

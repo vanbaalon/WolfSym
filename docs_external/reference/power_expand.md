@@ -27,6 +27,15 @@ power_expand(log(x * k**2))
 = 2 * log(k) + log(x)
 ```
 
+### Scripts
+
+```ws
+powerExpand(sqrt(x^2))
+```
+```text
+x
+```
+
 ## Related functions
 
 [`simplify`](simplify.md) · [`dsolve`](dsolve.md)

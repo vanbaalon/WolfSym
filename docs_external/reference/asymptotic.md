@@ -54,6 +54,15 @@ asymptotic(gamma(u + a) / gamma(u + b), u)
 = u^(a - b)
 ```
 
+### Options
+
+```python
+asymptotic(gamma(u), u, point=oo, terms=2)
+```
+```text
+= exp(u * (log(u) - 1)) * (sqrt(2) * sqrt(pi) / sqrt(u) + sqrt(2) * sqrt(pi) / (12 * u^(3/2)))
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

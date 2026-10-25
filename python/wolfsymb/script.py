@@ -1243,7 +1243,7 @@ class Interpreter:
         alias = _aliases().get(head.lower())
         near = [alias] if alias and alias != head and alias in BUILTINS else []
         if not near and len(head) >= 5:
-            near = difflib.get_close_matches(head, list(BUILTINS) + list(SPECIAL), n=1, cutoff=0.85)
+            near = _close_builtin(head)
         if near:
             self.warn(f"{head} is not defined, so {head}(...) stays a symbolic function; did you mean {near[0]}?",
                       "W_SPELL")
@@ -3353,6 +3353,28 @@ def _eigenvalues(m):
     return lam
 
 
+def _groebner_basis():
+    from wolfsymb import groebner_basis
+    return groebner_basis
+
+
+def _eliminate(eqs, xs):
+    """eliminate(equations, variables): the equations implied by eqs without the variables (Mathematica's
+    Eliminate), from a lexicographic Groebner basis with the variables first."""
+    polys = [_num(calculus._as_zero_form(e)) if isinstance(e, Equation) else _num(e) for e in _seq(eqs)]
+    gone = [_num(v) for v in (_seq(xs) if isinstance(xs, list) else [xs])]
+    rest = sorted({s for p in polys for s in api.free_symbols(p)} - set(gone), key=str)
+    basis = _groebner_basis()(polys, gone + rest, order="lex")
+    kept = [Equation(g, api.number(0)) for g in basis if not (set(gone) & api.free_symbols(g))]
+    return kept[0] if len(kept) == 1 else kept
+
+
+def _residue(f, spec):
+    """residue(f, {x, x0}): the coefficient of (x - x0)^-1 in the Laurent expansion at x0."""
+    x, x0 = (_seq(spec) + [api.number(0)])[:2] if isinstance(spec, list) else (spec, api.number(0))
+    return api.series(_num(f), _num(x), _num(x0), 0).coefficient(-1)
+
+
 def _looks_negative(d):
     """A negative number, or an expression whose terms all have negative coefficients (-4 w^2)."""
     if not api.free_symbols(d):
@@ -3733,6 +3755,11 @@ BUILTINS = {
     "simplify": lambda e: _deep(simplify_full, e),
     "numerator": _builtin("numerator"), "denominator": _builtin("denominator"),
     "coefficient": _coefficient,
+    "groebnerBasis": lambda ps, xs, order="degrevlex": _groebner_basis()(
+        [_num(calculus._as_zero_form(p)) if isinstance(p, Equation) else _num(p) for p in _seq(ps)],
+        [_num(v) for v in _seq(xs)], order=order),
+    "eliminate": _eliminate, "eigenvalues": lambda m: _eigenvalues([[_num(x) for x in r] for r in _rows(m)]),
+    "residue": _residue, "nsolve": lambda eqs, xs: [[Rule((r[0], _numeric_or_symbolic(r[1]))) for r in sol] for sol in _solve(eqs, xs)],
     "solve": _solve, "solveFor": _solve_for, "lhs": _lhs, "rhs": _rhs, "zeroForm": lambda eq: calculus._as_zero_form(eq),
     # calculus
     "dsolve": lambda eq, f, *conds: calculus.dsolve(eq, f, *conds),
@@ -3853,6 +3880,14 @@ def _located(ex, name: str, lineno: int, stmt: str) -> ScriptError:
     return out
 
 
+def _close_builtin(name: str) -> list:
+    """The built-in within a letter or two of name, ignoring case (Integrat, integrat -> integrate)."""
+    import difflib
+    lower = {k.lower(): k for k in list(BUILTINS) + list(SPECIAL) if k[:1].isalpha()}
+    hit = difflib.get_close_matches(name.lower(), list(lower), n=1, cutoff=0.85)
+    return [lower[hit[0]]] if hit and lower[hit[0]] != name else []
+
+
 def check_text(text: str, name: str = "<script>") -> list:
     """Diagnostics of a script without running it (wolfsymb check, the VS Code extension): parse errors
     (E_PARSE with line and column) and W_SPELL for undefined names close to built-ins. Each item:
@@ -3893,8 +3928,7 @@ def check_text(text: str, name: str = "<script>") -> list:
             if h in known or h in warned or not isinstance(h, str) or not h[:1].isalpha():
                 continue
             alias = aliases.get(h.lower())
-            near = [alias] if alias and alias != h and alias in BUILTINS else (
-                difflib.get_close_matches(h, list(BUILTINS) + list(SPECIAL), n=1, cutoff=0.85) if len(h) >= 5 else [])
+            near = [alias] if alias and alias != h and alias in BUILTINS else (_close_builtin(h) if len(h) >= 5 else [])
             if near:
                 warned.add(h)
                 i = stmt.find(h + "(")
@@ -4034,6 +4068,9 @@ def main(argv=None) -> int:
             return 1
     if argv and argv[0] == "check":
         return check_main(argv[1:])
+    if argv and argv[0] == "mathematica-server":
+        from .mathematica_bridge import main as bridge_main
+        return bridge_main(argv[1:])
     if argv and argv[0] in ("describe-api", "digest", "mcp"):
         from .agent import main as agent_main
         return agent_main(argv)
@@ -4122,15 +4159,18 @@ def _run_json(path: str, flags) -> int:
 
 
 def check_main(argv) -> int:
-    """wolfsymb check [--json] file.ws ..."""
+    """wolfsymb check [--json] file.ws ... (- reads the script from stdin)"""
     paths = [a for a in argv if not a.startswith("--")]
     if not paths:
         print("usage: wolfsymb check [--json] file.ws ...", file=sys.stderr)
         return 2
     status = 0
     for path in paths:
-        with open(path, encoding="utf-8") as fh:
-            diags = check_text(fh.read(), path)
+        if path == "-":                      # the text on stdin (editors check unsaved buffers so)
+            diags = check_text(sys.stdin.read(), "<stdin>")
+        else:
+            with open(path, encoding="utf-8") as fh:
+                diags = check_text(fh.read(), path)
         for d in diags:
             if "--json" in argv:
                 print(json.dumps({"file": path, **d}, ensure_ascii=False))

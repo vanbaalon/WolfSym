@@ -95,6 +95,20 @@ simplify(x**2 + 2*x + 1, propose=lambda s: [{'path': [], 'op': 'factor', 'prior'
 = (x + 1)^2
 ```
 
+```python
+simplify((x + 1)**2 - x**2 - 2*x, max_states=50, max_candidates=16, patience=10)
+```
+```text
+= 1
+```
+
+```python
+simplify(1/x + 1/y, estimate=lambda e: 0.0)
+```
+```text
+= 1 / x + 1 / y
+```
+
 ### Properties and relations
 
 The trace replays exactly with apply_action:
@@ -140,6 +154,15 @@ simplify(log(p**3))
 ```
 ```text
 = log(p^3)
+```
+
+### Scripts
+
+```ws
+simplify((x^2 - 1)/(x - 1))
+```
+```text
+x + 1
 ```
 
 ## Options

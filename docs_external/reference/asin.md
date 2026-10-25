@@ -37,6 +37,17 @@ inverse_series(series(sin(x), x, 0, 7)) - series(asin(x), x, 0, 7)
 = O(x^8)
 ```
 
+### Scripts
+
+```ws
+asin(0)
+diff[x](asin(x))
+```
+```text
+0
+1 / sqrt(1 - x^2)
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

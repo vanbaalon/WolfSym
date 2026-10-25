@@ -54,6 +54,21 @@ evaluate(jacobiSN(Fraction(1, 3), Fraction(1, 2))**2 + jacobiCN(Fraction(1, 3), 
 = 1.00000000000000
 ```
 
+### Scripts
+
+```ws
+N(jacobiSN(1/2, 1/2), 10)
+N(jacobiCN(1/2, 1/2), 10)
+N(jacobiDN(1/2, 1/2), 10)
+N(jacobiAmplitude(1/2, 1/2), 10)
+```
+```text
+0.4707504737
+0.8822663949
+0.9429724258
+0.4901412054
+```
+
 ## Related functions
 
 [`ellipticF`](ellipticF.md) · [`weierstrassP`](weierstrassP.md)

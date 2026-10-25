@@ -80,6 +80,16 @@ Z.branch(x, g, 0, leading=u/g, order=3)
 = u / g - g / u - g^3 / u^3 + O(g^4)
 ```
 
+### Options
+
+```python
+Z2 = quotient_ring([x], [g*x**2 - u*x + g])
+Z2.branch(x, u, point=oo, leading=u/g, order=3)
+```
+```text
+= u / g - g / u - g^3 / u^3 + O(1 / u^4)
+```
+
 ### Possible issues
 
 ```python

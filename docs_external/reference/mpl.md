@@ -39,6 +39,17 @@ evaluate(mpl(Fraction(1, 2), 2, 3), backend='arb', digits=20)
 = 0.026685353516925802732
 ```
 
+### Scripts
+
+```ws
+mpl(y, 1)
+N(mpl(1/2, 0, 1), 10)
+```
+```text
+log(1 - y)
+-0.5822405265
+```
+
 ## Algorithms and credits
 
 - Hölder convolution: J. M. Borwein, D. M. Bradley, D. J. Broadhurst, P. Lisoněk, *Special values of

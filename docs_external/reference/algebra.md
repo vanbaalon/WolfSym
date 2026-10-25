@@ -201,6 +201,16 @@ algebra(['x', 'y'], ['y**x = x**y + 1'], dialect='mathematica')
 ! ParseError: Mathematica input: unsupported character '=' at offset 4
 ```
 
+### Scripts
+
+```ws
+osc := algebra({a, ad}, {comm(a, ad) = 1})
+osc
+```
+```text
+Algebra(a, ad)
+```
+
 ## Algorithms and credits
 
 - Word rules are matched with an Aho–Corasick automaton: A. V. Aho, M. J. Corasick, *Efficient string

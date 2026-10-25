@@ -944,3 +944,62 @@ ENTRIES += [
           algorithms=ARB_CREDITS,
           related=["evaluate", "Ball", "codegen.compile"], guides=G),
 ]
+
+
+# Script (.ws) examples for the names that scripts share with the Python functions.
+WS_SCRIPTS = {
+    'modulus': 'abs(3 + 4 I)\nabs(-2 u)',
+    'acos': 'acos(1)\ndiff[x](acos(x))',
+    'acosh': 'acosh(1)\ndiff[x](acosh(x))',
+    'asin': 'asin(0)\ndiff[x](asin(x))',
+    'asinh': 'asinh(0)\ndiff[x](asinh(x))',
+    'atan': 'atan(1 - x)\natan(0)\ndiff[x](atan(x))',
+    'atanh': 'atanh(0)\ndiff[x](atanh(x))',
+    'atan2': 'atan2(1, 1)\natan2(0, -1)',
+    'sin': 'sin(pi/6)\nsin(-x)\ndiff[x](sin(x))',
+    'cos': 'cos(pi/3)\ncos(-x)\ndiff[x](cos(x))',
+    'tan': 'tan(pi/4)\ndiff[x](tan(x))',
+    'sinh': 'sinh(0)\ndiff[x](sinh(x))',
+    'cosh': 'cosh(0)\ndiff[x](cosh(x))',
+    'tanh': 'tanh(0)\ndiff[x](tanh(x))',
+    'exp': 'exp(0)\nexp(x) exp(2 x)\ndiff[x](exp(x^2))',
+    'log': 'log(1)\nlog(I)\ndiff[x](log(x))',
+    'sqrt': 'sqrt(12)\nsqrt(-1)\ndiff[x](sqrt(x))',
+    're': 're(3 + 4 I)\nre(conjugate(u))',
+    'im': 'im(3 + 4 I)\nim(conjugate(u))',
+    'conjugate': 'conjugate(3 + 4 I)\nconjugate(conjugate(u))',
+    'arg': 'arg(I)\narg(-1)\narg(1 + I)',
+    'sign': 'sign(-3)\nunitStep(2)\nunitStep(-2)',
+    'floor': 'floor(7/2)\nceil(7/2)\nceiling(7/2)\nround(7/2)\ntruncate(-7/2)\nfractionalPart(7/2)',
+    'minimum': 'min(3, 1, 2)\nmax(3, 1, 2)',
+    'not_': 'not(1 < 0)\nnot(2 < 1 && 1 < 2)',
+    'piecewise': 'piecewise({{x, x < 0}}, 1)\nif(1 < 2, a, b)',
+    'gamma': 'gamma(5)\nN(gamma(1/3), 12)',
+    'erf': 'erf(0)\nerfc(0)\nN(erf(1), 12)\nN(erfc(1), 12)',
+    'airyAi': 'N(airyAi(0), 10)\nN(airyAiPrime(0), 10)\nN(airyBi(0), 10)\nN(airyBiPrime(0), 10)',
+    'besselJ': 'N(besselJ(0, 1), 10)\nN(besselY(0, 1), 10)\nN(besselI(0, 1), 10)\nN(besselK(0, 1), 10)',
+    'ellipticK': 'ellipticK(0)\nN(ellipticK(1/2), 10)\nN(ellipticE(1/2), 10)',
+    'expIntegralEi': 'N(expIntegralEi(1), 10)\nN(expIntegralE(2, 1), 10)',
+    'diff': 'diff[x](sin(x) exp(x^2))\ndiff[x : 2](x^4)\ndiff(x^3, x)',
+    'limit': 'limit(sin(3 x)/x, x, 0)\nlimit(x exp(-x), x, oo)\nlimit(1/x, x, 0, "+")',
+    'series': 'series[x -> 0](exp(x)) @ need(order(4))\nseries[x -> 0](sin(x))\nnormal(series[x -> 0](1/(1 - x)))',
+}
+for _e in ENTRIES:
+    if _e.name in WS_SCRIPTS:
+        _e.examples.setdefault("Scripts", []).append("%ws\n" + WS_SCRIPTS[_e.name])
+
+
+# One explicit call for every documented option (tests/unit/test_reference_examples_coverage.py).
+OPTION_EXAMPLES = {
+    'asymptotic': ['asymptotic(gamma(u), u, point=oo, terms=2)'],
+    'evaluate': ["evaluate(x + 1, substitutions={x: 2}, backend='exact')"],
+    'evaluate_box': ['res = evaluate_box([x**2], [x], [[(1, 2)], [(3, 4)]], prec=96, time_limit=10)\nres.bounds(1, 0)'],
+    'inverse_series': ['inverse_series(series(sin(x), x, 0, 5), var=y)'],
+    'limit': ["limit(1/x, x, 0, direction='+')", "limit(1/x, x, 0, direction='-')"],
+    'series': ['series(exp(x), x, point=0, order=4)', 'series(exp(x), x, terms=3)', 'series(log(1 - x), x, point=1, order=2, side=-1)'],
+    'series_weighted': ['series_weighted(exp(x + y), {x: 1, y: 1}, order=2)'],
+    'truth': ['truth(lt(x, 1), substitutions={x: 0}, digits=20)'],
+}
+for _e in ENTRIES:
+    if _e.name in OPTION_EXAMPLES:
+        _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])

@@ -730,7 +730,7 @@
      "targeted calculation abort that retains session context; see also `AbortController` and `abort_scope`."
     ]
    ],
-   "example": "",
+   "example": "help(\"abort\")",
    "page": "abort.md"
   },
   {
@@ -742,7 +742,7 @@
      "the modulus |z|; `wolfsymb.abs(z)` is the same for expressions (and Python's `abs` on Python numbers, so `from wolfsymb import *` leaves `abs(-3)` alone)."
     ]
    ],
-   "example": "",
+   "example": "abs(3 + 4 I)\nabs(-2 u)",
    "page": "modulus.md"
   },
   {
@@ -866,7 +866,7 @@
      "the class of the result (same arguments); the built-in families also return an `Algebra`."
     ]
    ],
-   "example": "",
+   "example": "osc := algebra({a, ad}, {comm(a, ad) = 1})\nosc",
    "page": "algebra.md"
   },
   {
@@ -890,7 +890,7 @@
      "generators of total antisymmetry in the given slots (all n by default)."
     ]
    ],
-   "example": "",
+   "example": "L := indexSpace(\"L\", 3)\nindices(L, a, b)\nA := tensorHead(\"A\", {L, L}, antisymmetric(2))\nS := tensorHead(\"S\", {L, L}, symmetric(2))\ncanonicalize(A(a, b) S(-a, -b))",
    "page": "antisymmetric.md"
   },
   {
@@ -1194,7 +1194,7 @@
      "over F_p."
     ]
    ],
-   "example": "",
+   "example": "cancel((x^2 - 1)/(x - 1))",
    "page": "cancel.md"
   },
   {
@@ -1394,7 +1394,7 @@
      "x − truncate(x), with the sign of x."
     ]
    ],
-   "example": "",
+   "example": "floor(7/2)\nceil(7/2)\nceiling(7/2)\nround(7/2)\ntruncate(-7/2)\nfractionalPart(7/2)",
    "page": "floor.md"
   },
   {
@@ -1422,7 +1422,7 @@
      "x − truncate(x), with the sign of x."
     ]
    ],
-   "example": "",
+   "example": "floor(7/2)\nceil(7/2)\nceiling(7/2)\nround(7/2)\ntruncate(-7/2)\nfractionalPart(7/2)",
    "page": "floor.md"
   },
   {
@@ -1502,7 +1502,7 @@
      "a copy with fields replaced."
     ]
    ],
-   "example": "",
+   "example": "Pair := class(\"Two numbers.\", fields(a, b := 1), ratio := a / b, scaled(k) := k ratio)\np := Pair(a := 3, b := 4)\np::scaled(2)\nq := p with (b := 2)\nq::ratio",
    "page": "class.md"
   },
   {
@@ -1634,7 +1634,7 @@
      "the complex conjugate of z."
     ]
    ],
-   "example": "",
+   "example": "conjugate(3 + 4 I)\nconjugate(conjugate(u))",
    "page": "conjugate.md"
   },
   {
@@ -1655,10 +1655,19 @@
   },
   {
    "name": "contourPlot",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "contour lines of f(x, y) over the rectangle (nine levels).",
+   "usage": [
+    [
+     "contourPlot(f, {x, a, b}, {y, c, d})",
+     "contour lines of f(x, y) over the rectangle (nine levels)."
+    ],
+    [
+     "contourPlot(f, {x, a, b}, {y, c, d}, \"resolution\" -> n, ...)",
+     "with options as string rules."
+    ]
+   ],
+   "example": "contourPlot(x^2 + y^2, {x, -3, 3}, {y, -3, 3})",
+   "page": "contourPlot.md"
   },
   {
    "name": "cos",
@@ -1778,10 +1787,19 @@
   },
   {
    "name": "densityPlot",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "a color map of f(x, y) over the rectangle, with a colorbar.",
+   "usage": [
+    [
+     "densityPlot(f, {x, a, b}, {y, c, d})",
+     "a color map of f(x, y) over the rectangle, with a colorbar."
+    ],
+    [
+     "densityPlot(f, {x, a, b}, {y, c, d}, \"resolution\" -> n, ...)",
+     "with options as string rules."
+    ]
+   ],
+   "example": "densityPlot(sin(x y), {x, -3, 3}, {y, -3, 3})",
+   "page": "densityPlot.md"
   },
   {
    "name": "deps",
@@ -1952,6 +1970,18 @@
    "page": "dynamicBlock.md"
   },
   {
+   "name": "eigenvalues",
+   "summary": "the eigenvalues of a square matrix, with multiplicity.",
+   "usage": [
+    [
+     "eigenvalues(m)",
+     "the eigenvalues of a square matrix, with multiplicity."
+    ]
+   ],
+   "example": "eigenvalues({{2, 1}, {1, 2}})\neigenvalues({{0, 1}, {-1, 0}})",
+   "page": "eigenvalues.md"
+  },
+  {
    "name": "einstein",
    "summary": "the Einstein tensor G_ab = R_ab - R g_ab / 2 as a matrix.",
    "usage": [
@@ -1962,6 +1992,18 @@
    ],
    "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\neinstein(g)",
    "page": "einstein.md"
+  },
+  {
+   "name": "eliminate",
+   "summary": "the equations implied by eqs that do not contain the variables vars.",
+   "usage": [
+    [
+     "eliminate(eqs, vars)",
+     "the equations implied by eqs that do not contain the variables vars."
+    ]
+   ],
+   "example": "eliminate({x = y + 1, y = z^2}, y)\neliminate({x = t^2, y = t^3}, t)",
+   "page": "eliminate.md"
   },
   {
    "name": "ellipticE",
@@ -2029,10 +2071,19 @@
   },
   {
    "name": "enclosurePlot",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "certified real enclosures of f on 32 fixed boxes of [a, b].",
+   "usage": [
+    [
+     "enclosurePlot(f, {x, a, b})",
+     "certified real enclosures of f on 32 fixed boxes of [a, b]."
+    ],
+    [
+     "enclosurePlot(f, {x, a, b}, \"cells\" -> n, \"prec\" -> p)",
+     "the number of boxes and the working precision in bits."
+    ]
+   ],
+   "example": "enclosurePlot(sin(x), {x, 0, 6}, \"cells\" -> 16)",
+   "page": "enclosurePlot.md"
   },
   {
    "name": "epsilon",
@@ -2091,7 +2142,7 @@
      "a list, one per field (several independent variables are allowed)."
     ]
    ],
-   "example": "",
+   "example": "eulerLagrange(diff[t](y(t))^2/2 - k y(t)^2/2, y(t))",
    "page": "euler_lagrange.md"
   },
   {
@@ -2191,7 +2242,7 @@
      "what an error code means and which class raises it."
     ]
    ],
-   "example": "",
+   "example": "explain(\"E_ARITY\")",
    "page": "explain.md"
   },
   {
@@ -2220,10 +2271,19 @@
   },
   {
    "name": "expressionGraph",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "The hash-consed expression DAG of an expression, as an inspectable diagram.",
+   "usage": [
+    [
+     "expressionGraph(expr)",
+     "the expression as a shared directed acyclic graph."
+    ],
+    [
+     "expressionGraph(expr, \"title\" -> t)",
+     "with a title."
+    ]
+   ],
+   "example": "expressionGraph(sin(x)^2 + cos(x))",
+   "page": "expressionGraph.md"
   },
   {
    "name": "expToTrig",
@@ -2254,7 +2314,7 @@
      "factorisation over F_p, like `Factor[e, Modulus -> p]`."
     ]
    ],
-   "example": "",
+   "example": "factor(x^2 - 1)",
    "page": "factor.md"
   },
   {
@@ -2346,7 +2406,7 @@
      "x − truncate(x), with the sign of x."
     ]
    ],
-   "example": "",
+   "example": "floor(7/2)\nceil(7/2)\nceiling(7/2)\nround(7/2)\ntruncate(-7/2)\nfractionalPart(7/2)",
    "page": "floor.md"
   },
   {
@@ -2390,7 +2450,7 @@
      "x − truncate(x), with the sign of x."
     ]
    ],
-   "example": "",
+   "example": "floor(7/2)\nceil(7/2)\nceiling(7/2)\nround(7/2)\ntruncate(-7/2)\nfractionalPart(7/2)",
    "page": "floor.md"
   },
   {
@@ -2467,10 +2527,47 @@
   },
   {
    "name": "gridPlot",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "Arrange figures in a grid document (several panels, shared controls).",
+   "usage": [
+    [
+     "gridPlot({fig1, fig2, ...})",
+     "a grid of figures, two columns by default."
+    ],
+    [
+     "gridPlot({{fig1, fig2}, {fig3, fig4}})",
+     "explicit rows."
+    ],
+    [
+     "gridPlot(figures, \"title\" -> t, \"width\" -> w, ...)",
+     "options as string rules."
+    ]
+   ],
+   "example": "a := plot(sin(x), {x, 0, 6})\nb := plot(cos(x), {x, 0, 6})\ngridPlot({{a, b}})",
+   "page": "gridPlot.md"
+  },
+  {
+   "name": "groebnerBasis",
+   "summary": "the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial.",
+   "usage": [
+    [
+     "groebner_basis(polys, gens)",
+     "the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial."
+    ],
+    [
+     "groebner_basis(polys, gens, order)",
+     "with order `\"lex\"`, `\"deglex\"` or `\"degrevlex\"`; the first generator is the largest."
+    ],
+    [
+     "groebner_basis(polys, gens, modulus=p)",
+     "over F_p (p < 2³¹, rational coefficients)."
+    ],
+    [
+     "groebner_basis(polys, gens, modulus=p, probabilistic=False)",
+     "over F_p with exact linear algebra."
+    ]
+   ],
+   "example": "groebnerBasis({x^2 + y, x y - 1}, {x, y})",
+   "page": "groebner_basis.md"
   },
   {
    "name": "guide",
@@ -2517,7 +2614,7 @@
      "lists the functions whose names (or aliases) match, with their summaries."
     ]
    ],
-   "example": "",
+   "example": "help(obj=None)",
    "page": "help.md"
   },
   {
@@ -2569,7 +2666,7 @@
      "the imaginary part of z."
     ]
    ],
-   "example": "",
+   "example": "im(3 + 4 I)\nim(conjugate(u))",
    "page": "im.md"
   },
   {
@@ -2637,7 +2734,7 @@
      "the help entry of a function as an object: `.usage`, `.options`, `.examples`, `.to_json()`; it renders as the full page in notebooks."
     ]
    ],
-   "example": "",
+   "example": "info(\"integrate\")",
    "page": "info.md"
   },
   {
@@ -2917,7 +3014,7 @@
      "the Levi-Civita tensor of a space with an integer dimension and a metric."
     ]
    ],
-   "example": "",
+   "example": "L := indexSpace(\"L\", 3)\nindices(L, a, b, c, d)\neps := leviCivita(L, 1)\ncanonicalize(eps(a, b, c) eps(-a, -b, -d))",
    "page": "levi_civita.md"
   },
   {
@@ -2978,10 +3075,23 @@
   },
   {
    "name": "listPlot",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "scatter plot of the points.",
+   "usage": [
+    [
+     "listPlot({{x1, y1}, {x2, y2}, ...})",
+     "scatter plot of the points."
+    ],
+    [
+     "listPlot({y1, y2, ...})",
+     "the values against 1, 2, ...."
+    ],
+    [
+     "listPlot(data, \"mode\" -> m, \"color\" -> c, \"label\" -> l, ...)",
+     "mode and styling as string rules."
+    ]
+   ],
+   "example": "listPlot({{1, 2}, {2, 5}, {3, 4}})\nlistPlot({3, 1, 2})",
+   "page": "listPlot.md"
   },
   {
    "name": "listQ",
@@ -3216,7 +3326,7 @@
      "the Laplace-Beltrami operator and the geodesic equations."
     ]
    ],
-   "example": "",
+   "example": "g := metric({{1, 0}, {0, sin(th)^2}}, {th, ph})\nricciScalar(g)\nkretschmann(g)",
    "page": "Metric.md"
   },
   {
@@ -3356,7 +3466,7 @@
      "the function names matching a glob pattern (`*`, `?`), case-insensitive, aliases included."
     ]
    ],
-   "example": "",
+   "example": "names(\"series\")",
    "page": "names.md"
   },
   {
@@ -3397,10 +3507,27 @@
   },
   {
    "name": "not",
-   "summary": "Boolean -> Boolean",
-   "usage": [],
-   "example": "",
+   "summary": "negation of a predicate.",
+   "usage": [
+    [
+     "not_(c)",
+     "negation of a predicate."
+    ]
+   ],
+   "example": "not(1 < 0)\nnot(2 < 1 && 1 < 2)",
    "page": "not_.md"
+  },
+  {
+   "name": "nsolve",
+   "summary": "the solutions of solve(eqs, vars) with numerical values (20 digits).",
+   "usage": [
+    [
+     "nsolve(eqs, vars)",
+     "the solutions of solve(eqs, vars) with numerical values (20 digits)."
+    ]
+   ],
+   "example": "nsolve(x^2 = 2, x)\nnsolve({x + y = 1, x - y = 1/3}, {x, y})",
+   "page": "nsolve.md"
   },
   {
    "name": "numberQ",
@@ -3459,7 +3586,7 @@
      "the options of a function: {name: {\"type\", \"default\", \"doc\"}}."
     ]
    ],
-   "example": "",
+   "example": "options(\"integrate\")",
    "page": "options.md"
   },
   {
@@ -3480,10 +3607,19 @@
   },
   {
    "name": "overlayPlot",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "Draw figures on top of each other in one coordinate system.",
+   "usage": [
+    [
+     "overlayPlot({fig1, fig2, ...})",
+     "one figure with the curves of all in a single coordinate system."
+    ],
+    [
+     "overlayPlot(figures, \"title\" -> t, ...)",
+     "options as string rules."
+    ]
+   ],
+   "example": "a := plot(sin(x), {x, 0, 6})\nb := plot(cos(x), {x, 0, 6})\noverlayPlot({a, b})",
+   "page": "overlayPlot.md"
   },
   {
    "name": "padLeft",
@@ -3519,10 +3655,19 @@
   },
   {
    "name": "parametricPlot",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the plane curve (fx(t), fy(t)).",
+   "usage": [
+    [
+     "parametricPlot({fx, fy}, {t, a, b})",
+     "the plane curve (fx(t), fy(t))."
+    ],
+    [
+     "parametricPlot({fx, fy}, {t, a, b}, \"resolution\" -> n, ...)",
+     "with options as string rules."
+    ]
+   ],
+   "example": "parametricPlot({cos(t), sin(t)}, {t, 0, 2 pi})",
+   "page": "parametricPlot.md"
   },
   {
    "name": "part",
@@ -3618,17 +3763,51 @@
   },
   {
    "name": "plot",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "Plot native expressions of one real variable: adaptive sampling, guards, exclusions, parameters.",
+   "usage": [
+    [
+     "plot(f, {x, a, b})",
+     "the curve y = f(x) over [a, b], as a figure."
+    ],
+    [
+     "plot({f, g, ...}, {x, a, b})",
+     "several curves in one figure."
+    ],
+    [
+     "plot[x : a .. b](f)",
+     "the same, with the range as a binder (one variable, one body)."
+    ],
+    [
+     "plot(f, {x, a, b}, \"title\" -> t, ...)",
+     "with options as string rules."
+    ],
+    [
+     "plot(f, x=(a, b), ...)  # Python",
+     "the Python function `wolfsymb.plot` (`viz.plot`): keyword options."
+    ],
+    [
+     "plot(f, variable=x, domain=(a, b), parameters={p: viz.slider(lo, hi)})  # Python",
+     "an explicit variable and controls."
+    ]
+   ],
+   "example": "f := plot(sin(x), {x, 0, 2 pi})\nf",
+   "page": "plot.md"
   },
   {
    "name": "plot3d",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the surface z = f(x, y) over the rectangle.",
+   "usage": [
+    [
+     "plot3d(f, {x, a, b}, {y, c, d})",
+     "the surface z = f(x, y) over the rectangle."
+    ],
+    [
+     "plot3d(f, {x, a, b}, {y, c, d}, \"resolution\" -> n, ...)",
+     "with options as string rules."
+    ]
+   ],
+   "example": "plot3d(sin(x) cos(y), {x, -3, 3}, {y, -3, 3})",
+   "page": "plot3d.md"
   },
   {
    "name": "pochhammer",
@@ -3663,7 +3842,7 @@
      "(x y)^p → x^p y^p, (x^a)^p → x^(a p), log(x y) → log x + log y: identities valid for positive quantities."
     ]
    ],
-   "example": "",
+   "example": "powerExpand(sqrt(x^2))",
    "page": "power_expand.md"
   },
   {
@@ -3720,10 +3899,15 @@
   },
   {
    "name": "publishPlot",
-   "summary": "",
-   "usage": [],
+   "summary": "Write a reproducible publication bundle: HTML, JSON, SVG and a manifest.",
+   "usage": [
+    [
+     "publishPlot(fig, directory)",
+     "write a publication bundle; returns the path of its manifest."
+    ]
+   ],
    "example": "",
-   "page": ""
+   "page": "publishPlot.md"
   },
   {
    "name": "quotient",
@@ -3818,7 +4002,7 @@
      "the real part of z."
     ]
    ],
-   "example": "",
+   "example": "re(3 + 4 I)\nre(conjugate(u))",
    "page": "re.md"
   },
   {
@@ -3832,6 +4016,18 @@
    ],
    "example": "reap(sow(1) + sow(2))\nreap(4)",
    "page": "reap.md"
+  },
+  {
+   "name": "residue",
+   "summary": "the residue of f at x = x0: the coefficient of (x - x0)^-1 in its Laurent series.",
+   "usage": [
+    [
+     "residue(f, {x, x0})",
+     "the residue of f at x = x0: the coefficient of (x - x0)^-1 in its Laurent series."
+    ]
+   ],
+   "example": "residue(1/(x (x - 1)), {x, 0})\nresidue(exp(x)/(x - 1)^2, {x, 1})\nresidue(cos(x)/x^3, {x, 0})",
+   "page": "residue.md"
   },
   {
    "name": "rest",
@@ -3966,15 +4162,24 @@
      "x − truncate(x), with the sign of x."
     ]
    ],
-   "example": "",
+   "example": "floor(7/2)\nceil(7/2)\nceiling(7/2)\nround(7/2)\ntruncate(-7/2)\nfractionalPart(7/2)",
    "page": "floor.md"
   },
   {
    "name": "samplePlot",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "sample f with the core evaluator (257 points, Arb) into an offline plot.",
+   "usage": [
+    [
+     "samplePlot(f, {x, a, b})",
+     "sample f with the core evaluator (257 points, Arb) into an offline plot."
+    ],
+    [
+     "samplePlot(f, {x, a, b}, \"samples\" -> n, \"digits\" -> d, \"backend\" -> b, \"component\" -> c)",
+     "choose the number of points, the digits, the backend and the component."
+    ]
+   ],
+   "example": "samplePlot(besselJ(0, x), {x, 0, 20}, \"samples\" -> 65)",
+   "page": "samplePlot.md"
   },
   {
    "name": "save",
@@ -3990,10 +4195,15 @@
   },
   {
    "name": "savePlot",
-   "summary": "",
-   "usage": [],
+   "summary": "Write a figure to .html, .json, .svg, .pdf or .png.",
+   "usage": [
+    [
+     "savePlot(fig, path)",
+     "write the figure to a file; returns the path."
+    ]
+   ],
    "example": "",
-   "page": ""
+   "page": "savePlot.md"
   },
   {
    "name": "search",
@@ -4004,7 +4214,7 @@
      "the functions ranked by a full-text match: names and aliases first, then summaries, usage, details, options and conventions; [(name, summary)]."
     ]
    ],
-   "example": "",
+   "example": "search(\"bessel\")",
    "page": "search.md"
   },
   {
@@ -4177,10 +4387,27 @@
   },
   {
    "name": "slider",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "A bounded numeric parameter control, used in the `parameters` option of plots.",
+   "usage": [
+    [
+     "slider(lower, upper)",
+     "a bounded numeric control, starting at lower."
+    ],
+    [
+     "slider(lower, upper, value)",
+     "starting at value."
+    ],
+    [
+     "slider(lower, upper, value, step)",
+     "with a step."
+    ],
+    [
+     "viz.slider(lower, upper, value=None, step=None)  # Python",
+     "the same, `wolfsymb.viz.slider`."
+    ]
+   ],
+   "example": "slider(0, 1)\nslider(1, 3, 2, 1/2)",
+   "page": "slider.md"
   },
   {
    "name": "solve",
@@ -4195,7 +4422,7 @@
      "with parameters (symbols that are not unknowns) or infinitely many solutions: the generic solutions as `ParametricSolutions`."
     ]
    ],
-   "example": "",
+   "example": "solve(x^2 - 3 x + 2, x)",
    "page": "solve.md"
   },
   {
@@ -4492,10 +4719,19 @@
   },
   {
    "name": "tensorNetwork",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "A typed tensor network diagram of an abstract-index tensor expression.",
+   "usage": [
+    [
+     "tensorNetwork(expr)",
+     "the tensor expression as a typed port graph."
+    ],
+    [
+     "tensorNetwork(expr, \"title\" -> t, ...)",
+     "options as string rules."
+    ]
+   ],
+   "example": "L := indexSpace(\"L\", 4)\nindices(L, a, b)\nT := tensorHead(\"T\", {L, L})\nV := tensorHead(\"V\", {L})\ntensorNetwork(T(a, -b) V(b))",
+   "page": "tensorNetwork.md"
   },
   {
    "name": "tensorReduce",
@@ -4682,7 +4918,7 @@
      "x − truncate(x), with the sign of x."
     ]
    ],
-   "example": "",
+   "example": "floor(7/2)\nceil(7/2)\nceiling(7/2)\nround(7/2)\ntruncate(-7/2)\nfractionalPart(7/2)",
    "page": "floor.md"
   },
   {

@@ -39,6 +39,15 @@ len(default_actions(exp((x**2 - 1)/(x - 1)) + y**2 + 2*y + 1))
 = 51
 ```
 
+### Options
+
+```python
+len(default_actions(1/x + 1/y + y, max_candidates=3))
+```
+```text
+= 3
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

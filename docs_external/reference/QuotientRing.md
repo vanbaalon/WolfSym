@@ -62,6 +62,32 @@ T.trivial, T.basis, T.reduce(x + 5)
 = (True, [1], 0)
 ```
 
+### Options
+
+```python
+T = QuotientRing([x], [x**2 - a], base=[a])
+T.reduce(x**3)
+```
+```text
+= x * a
+```
+
+```python
+Q1 = QuotientRing([x, y], [x**2 - y, y**2 - 1], order='degrevlex', backend='native')
+Q1.order, Q1.backend
+```
+```text
+= ('degrevlex', 'buchberger')
+```
+
+```python
+Q2 = QuotientRing([x, y], [x**2 - y, y**2 - 1], order='lex', backend='buchberger')
+Q2.basis
+```
+```text
+= [x^2 - y, y^2 - 1]
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

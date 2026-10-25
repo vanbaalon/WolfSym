@@ -55,6 +55,15 @@ diff(ellipticE(phi, m), m)
 = (ellipticE(phi, m) - ellipticF(phi, m)) / (2 * m)
 ```
 
+### Scripts
+
+```ws
+N(ellipticF(1, 1/2), 10)
+```
+```text
+1.083216773
+```
+
 ## Conventions
 
 - parameter m = k^2, not the modulus k

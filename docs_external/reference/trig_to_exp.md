@@ -35,6 +35,15 @@ trig_to_exp(tan(x))
 = -I * (exp(I * x) - exp(-I * x)) / (exp(-I * x) + exp(I * x))
 ```
 
+### Scripts
+
+```ws
+trigToExp(cos(x))
+```
+```text
+(exp(-I * x) + exp(I * x)) / 2
+```
+
 ## Related functions
 
 [`exp_to_trig`](exp_to_trig.md) · [`trig_reduce`](trig_reduce.md)

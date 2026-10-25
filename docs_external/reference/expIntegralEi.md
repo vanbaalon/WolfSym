@@ -39,6 +39,17 @@ evaluate(expIntegralEi(-1), backend='arb', digits=15)
 = -0.219383934395520
 ```
 
+### Scripts
+
+```ws
+N(expIntegralEi(1), 10)
+N(expIntegralE(2, 1), 10)
+```
+```text
+1.895117816
+0.1484955068
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

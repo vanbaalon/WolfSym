@@ -39,6 +39,21 @@ series(airyBi(x), x, 0, 4)
 = airyBi(0) + x * airyBiPrime(0) + x^3 * airyBi(0) / 6 + x^4 * airyBiPrime(0) / 12 + O(x^5)
 ```
 
+### Scripts
+
+```ws
+N(airyAi(0), 10)
+N(airyAiPrime(0), 10)
+N(airyBi(0), 10)
+N(airyBiPrime(0), 10)
+```
+```text
+0.3550280539
+-0.2588194038
+0.6149266274
+0.4482883574
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

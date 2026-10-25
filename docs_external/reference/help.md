@@ -78,6 +78,43 @@ help('integrat')
 no help for 'integrat'; did you mean integrate, integerQ, expIntegralEi, Indeterminate?
 ```
 
+### Options
+
+```python
+help('diff', full=False)
+```
+```text
+diff(f, x)
+    the exact derivative ∂f/∂x.
+
+diff(f, x, n)
+    the n-th derivative ∂ⁿf/∂xⁿ (all orders computed at once).
+
+More: help('diff', full=True)
+```
+
+```python
+help(obj=None)
+```
+```text
+help(name) · help(name, full=True) · help('*pattern*') · search('words') · info(name) · options(name) · guide() · explain('E_CODE')
+```
+
+### Scripts
+
+```ws
+help("diff")
+```
+```text
+diff(f, x)
+    the exact derivative ∂f/∂x.
+
+diff(f, x, n)
+    the n-th derivative ∂ⁿf/∂xⁿ (all orders computed at once).
+
+More: help('diff', full=True)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

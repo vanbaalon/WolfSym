@@ -28,6 +28,29 @@ canonicalize_indices(A(b, a))
 = -A(a, b)
 ```
 
+### Options
+
+```python
+L = index_space('L', dim=4)
+Riem = tensor_head('Riem', [L] * 4, symmetry=riemann_symmetry(), identities=[cyclic_identity()])
+Riem
+```
+```text
+= TensorHead('Riem', ['L', 'L', 'L', 'L'])
+```
+
+### Scripts
+
+```ws
+L := indexSpace("L", 3)
+indices(L, a, b)
+T := tensorHead("T", {L, L}, symmetric(2))
+canonicalize(T(a, b) - T(b, a))
+```
+```text
+0
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

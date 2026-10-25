@@ -28,6 +28,17 @@ series(tanh(x), x, 0, 5)
 = x - x^3 / 3 + 2 * x^5 / 15 + O(x^6)
 ```
 
+### Scripts
+
+```ws
+tanh(0)
+diff[x](tanh(x))
+```
+```text
+0
+1 / cosh(x)^2
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

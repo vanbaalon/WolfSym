@@ -38,6 +38,22 @@ trig_identity(sin(x)**2 * cos(x)**2, (1 - cos(4*x))/8)
 trig_identity(sin(x), cos(x))
 ```
 
+### Options
+
+```python
+trig_identity(sin(x)**2, 1 - cos(x)**2)
+```
+```text
+= True
+```
+
+```python
+trig_identity(sin(x)**2 + cos(x)**2, rhs=1)
+```
+```text
+= True
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

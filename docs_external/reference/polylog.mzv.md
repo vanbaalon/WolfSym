@@ -70,6 +70,20 @@ polylog.mzv_method([(3, 5, 3)], digits=1000)
 = {'method': 'holder', 'cost_holder': 12276113.4375, 'cost_akhilesh': 18147330.68825067}
 ```
 
+```python
+polylog.mzv(3, 2, digits=20, method='holder')
+```
+```text
+= 0.22881039760335375977
+```
+
+```python
+polylog.mzv(3, 2, digits=20, method='akhilesh')
+```
+```text
+= 0.22881039760335375977
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

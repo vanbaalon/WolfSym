@@ -44,6 +44,19 @@ sign(I)
 ! UnsupportedDomainError: 'sign' takes real values; a non-real number was given
 ```
 
+### Scripts
+
+```ws
+sign(-3)
+unitStep(2)
+unitStep(-2)
+```
+```text
+-1
+1
+0
+```
+
 ## Algorithms and credits
 
 - Exact values (L0): sin, cos and tan at rational multiples of π with denominator 1, 2, 3, 4 or 6;

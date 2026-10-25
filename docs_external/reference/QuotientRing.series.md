@@ -51,6 +51,16 @@ R.series(xp*xm, u, oo, order=2, branches={xp: u/g, xm: g/u})
 = 1 + I / u - 1 / (2 * u^2) + O(1 / u^3)
 ```
 
+### Options
+
+```python
+Z3 = quotient_ring([x], [g*x**2 - u*x + g])
+Z3.series(x + 1/x, u, point=oo, order=3, branches={x: u/g})
+```
+```text
+= u / g + O(1 / u^4)
+```
+
 ### Properties and relations
 
 x + 1/x = u/g holds on the branch to all orders:

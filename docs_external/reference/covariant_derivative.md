@@ -32,6 +32,20 @@ tensor_reduce(covariant_derivative(covariant_derivative(ric(c, -b, d), -a), -c)
 = -Rm(-a, d0, -d0, d1) * Rm(-b, d2, -d1, -d2) - Rm(-a, d0, -b, d1) * Rm(-d0, d2, -d1, -d2)
 ```
 
+### Scripts
+
+```ws
+L := indexSpace("L", 3)
+indices(L, a, b, c)
+T := tensorHead("T", {L, L}, symmetric(2))
+nabla(T(a, b), -c)
+covariantDerivative(T(a, b), -c)
+```
+```text
+∇T(-c, a, b)
+∇T(-c, a, b)
+```
+
 ## Related functions
 
 [`riemann_tensor`](riemann_tensor.md) · [`tensor_reduce`](tensor_reduce.md)
