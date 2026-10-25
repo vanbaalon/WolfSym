@@ -118,6 +118,103 @@ Expr variadic_partial(const CallNode& c, size_t k, Context* ctx) {
     throw UnsupportedDomainError("diff: '" + c.head->name + "' has no derivative rule");
 }
 
+// Partial derivatives of the incomplete elliptic integrals and Carlson's forms (generic formulas, as
+// Mathematica's D for distinct arguments; DLMF 19.4, 19.18).
+Expr elliptic_partial(const CallNode& c, size_t k, Context* ctx) {
+    const auto& a = c.args;
+    auto one = ctx->one();
+    auto half = ctx->half();
+    auto inv = [&](const Expr& e) { return pow(e, ctx->minus_one()); };
+    auto q = [&](long p, long r) { return number(ctx, Num(p, r)); };
+    auto B = [&](Builtin b, std::vector<Expr> args) { return call(ctx->builtin(b), std::move(args), ctx); };
+    auto sin2 = [&](const Expr& phi) { return pow_si(B(Builtin::Sin, {phi}), 2); };
+    auto sin2phi = [&](const Expr& phi) { return B(Builtin::Sin, {mul(integer(ctx, 2), phi)}); };
+    auto rd = [&](const Expr& u, const Expr& v, const Expr& w) { return B(Builtin::CarlsonRD, {u, v, w}); };
+    switch (c.head->builtin) {
+        case Builtin::EllipticF: case Builtin::EllipticEInc: {
+            const Expr &phi = a[0], &m = a[1];
+            Expr delta = sub(one, mul(m, sin2(phi)));
+            Expr F = B(Builtin::EllipticF, {phi, m}), E = B(Builtin::EllipticEInc, {phi, m});
+            if (c.head->builtin == Builtin::EllipticEInc)
+                return k == 0 ? pow(delta, half) : mul(sub(E, F), inv(mul(integer(ctx, 2), m)));
+            if (k == 0) return pow(delta, number(ctx, Num(-1, 2)));
+            Expr m1 = sub(m, one);
+            return add(ctx, {neg(mul(E, inv(mul(ctx, {integer(ctx, 2), m1, m})))), neg(mul(F, inv(mul(integer(ctx, 2), m)))),
+                             mul(sin2phi(phi), inv(mul(ctx, {integer(ctx, 4), m1, pow(delta, half)})))});
+        }
+        case Builtin::EllipticPi: case Builtin::EllipticPiInc: {
+            bool inc = c.head->builtin == Builtin::EllipticPiInc;
+            const Expr& n = a[0];
+            const Expr& m = a.back();
+            Expr E = inc ? B(Builtin::EllipticEInc, {a[1], m}) : B(Builtin::EllipticE, {m});
+            Expr F = inc ? B(Builtin::EllipticF, {a[1], m}) : B(Builtin::EllipticK, {m});
+            Expr P = call(c.head, a, ctx);
+            Expr delta = inc ? sub(one, mul(m, sin2(a[1]))) : one;
+            Expr nd = inc ? sub(one, mul(n, sin2(a[1]))) : one;
+            if (k == 0) {
+                std::vector<Expr> s = {E, mul(sub(m, n), mul(F, inv(n))), mul(sub(pow_si(n, 2), m), mul(P, inv(n)))};
+                if (inc) s.push_back(neg(mul(ctx, {n, pow(delta, half), sin2phi(a[1]), inv(mul(integer(ctx, 2), nd))})));
+                return mul(add(ctx, s), inv(mul(ctx, {integer(ctx, 2), sub(m, n), sub(n, one)})));
+            }
+            if (inc && k == 1) return inv(mul(pow(delta, half), nd));
+            std::vector<Expr> s = {mul(E, inv(sub(m, one))), P};
+            if (inc) s.push_back(neg(mul(ctx, {m, sin2phi(a[1]), inv(mul(ctx, {integer(ctx, 2), sub(m, one), pow(delta, half)}))})));
+            return mul(add(ctx, s), inv(mul(integer(ctx, 2), sub(n, m))));
+        }
+        case Builtin::CarlsonRF: {  // d/dx_k R_F = -R_D(others, x_k)/6
+            std::vector<Expr> o;
+            for (size_t i = 0; i < 3; ++i)
+                if (i != k) o.push_back(a[i]);
+            return mul(q(-1, 6), rd(o[0], o[1], a[k]));
+        }
+        case Builtin::CarlsonRG: {  // d/dx_k R_G = (3 R_F - x_k R_D(others, x_k))/12
+            std::vector<Expr> o;
+            for (size_t i = 0; i < 3; ++i)
+                if (i != k) o.push_back(a[i]);
+            return mul(q(1, 12), sub(mul(integer(ctx, 3), B(Builtin::CarlsonRF, {a[0], a[1], a[2]})),
+                                     mul(a[k], rd(o[0], o[1], a[k]))));
+        }
+        case Builtin::CarlsonRD: {
+            const Expr &x = a[0], &y = a[1], &z = a[2];
+            Expr D = call(c.head, a, ctx);
+            if (k < 2) {  // (R_D(other, z, x_k) - R_D)/(2 (x_k - z))
+                const Expr& o = a[1 - k];
+                return mul(sub(rd(o, z, a[k]), D), inv(mul(integer(ctx, 2), sub(a[k], z))));
+            }
+            Expr zx = sub(z, x), zy = sub(z, y);
+            return add(ctx, {neg(mul(ctx, {q(3, 2), pow(x, half), pow(y, half), pow(z, q(-3, 2)), inv(zx), inv(zy)})),
+                             neg(mul(add(inv(zx), inv(zy)), D)),
+                             mul(ctx, {q(3, 2), B(Builtin::CarlsonRF, {x, y, z}), inv(zx), inv(zy)})});
+        }
+        case Builtin::CarlsonRJ: {
+            const Expr &x = a[0], &y = a[1], &z = a[2], &p = a[3];
+            Expr J = call(c.head, a, ctx);
+            if (k < 3) {  // (R_J - R_D(others, x_k))/(2 (p - x_k))
+                std::vector<Expr> o;
+                for (size_t i = 0; i < 3; ++i)
+                    if (i != k) o.push_back(a[i]);
+                return mul(sub(J, rd(o[0], o[1], a[k])), inv(mul(integer(ctx, 2), sub(p, a[k]))));
+            }
+            Expr px = sub(p, x), py = sub(p, y), pz = sub(p, z);
+            Expr t = mul(ctx, {integer(ctx, 3),
+                               add(ctx, {mul(ctx, {pow(x, half), pow(y, half), pow(z, half), inv(p)}),
+                                         mul(p, B(Builtin::CarlsonRF, {x, y, z})),
+                                         mul(integer(ctx, -2), B(Builtin::CarlsonRG, {x, y, z}))}),
+                               inv(px), inv(py), inv(pz)});
+            return mul(half, sub(t, mul(add(ctx, {inv(px), inv(py), inv(pz)}), J)));
+        }
+        case Builtin::CarlsonRC: {  // dx: (1/sqrt x - R_C)/(2 (x - y)), dy: (R_C - sqrt(x)/y)/(2 (x - y))
+            const Expr &x = a[0], &y = a[1];
+            Expr C = call(c.head, a, ctx);
+            Expr d = inv(mul(integer(ctx, 2), sub(x, y)));
+            return k == 0 ? mul(sub(pow(x, number(ctx, Num(-1, 2))), C), d) : mul(sub(C, mul(pow(x, half), inv(y))), d);
+        }
+        default:
+            break;
+    }
+    throw UnsupportedDomainError("diff: '" + c.head->name + "' has no derivative rule");
+}
+
 Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
     const Expr& x = c.args[0];
     auto B = [&](Builtin b, const Expr& a) { return call(ctx->builtin(b), {a}, ctx); };
@@ -167,6 +264,10 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
         case Builtin::EllipticE:  // E'(m) = (E - K) / (2 m)
             return mul(sub(B(Builtin::EllipticE, x), B(Builtin::EllipticK, x)), pow(mul(integer(ctx, 2), x), ctx->minus_one()));
         case Builtin::ExpIntegralEi: return mul(B(Builtin::Exp, x), pow(x, ctx->minus_one()));
+        case Builtin::EllipticF: case Builtin::EllipticEInc: case Builtin::EllipticPi: case Builtin::EllipticPiInc:
+        case Builtin::CarlsonRF: case Builtin::CarlsonRD: case Builtin::CarlsonRJ: case Builtin::CarlsonRC:
+        case Builtin::CarlsonRG:
+            return elliptic_partial(c, k, ctx);
         case Builtin::ExpIntegralE:  // d/dz E_n(z) = -E_{n-1}(z)
             if (k == 1) return neg(call(c.head, {sub(x, one), c.args[1]}, ctx));
             break;

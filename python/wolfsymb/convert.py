@@ -74,6 +74,8 @@ _SAME = {
     "UnitStep": "unitStep", "Clip": "clip", "Erf": "erf", "Erfc": "erfc", "BesselJ": "besselJ",
     "BesselY": "besselY", "BesselI": "besselI", "BesselK": "besselK", "AiryAi": "airyAi", "AiryBi": "airyBi",
     "AiryAiPrime": "airyAiPrime", "AiryBiPrime": "airyBiPrime", "EllipticK": "ellipticK", "EllipticE": "ellipticE",
+    "EllipticF": "ellipticF", "EllipticPi": "ellipticPi", "CarlsonRF": "carlsonRF", "CarlsonRD": "carlsonRD",
+    "CarlsonRJ": "carlsonRJ", "CarlsonRC": "carlsonRC", "CarlsonRG": "carlsonRG",
     "ExpIntegralEi": "expIntegralEi", "ExpIntegralE": "expIntegralE", "Quotient": "quotient", "GCD": "gcd", "LCM": "lcm",
     "StringJoin": "stringJoin", "ToString": "toString", "Not": "not", "Outer": "outer",
     "ConstantArray": "constantArray", "Array": "array", "Fold": "fold", "Nest": "nest",

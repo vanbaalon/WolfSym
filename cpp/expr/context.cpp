@@ -101,6 +101,11 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::AiryAiPrime, "airyAiPrime", "AiryAiPrime", 1}, {Builtin::AiryBiPrime, "airyBiPrime", "AiryBiPrime", 1},
     {Builtin::EllipticK, "ellipticK", "EllipticK", 1}, {Builtin::EllipticE, "ellipticE", "EllipticE", 1},
     {Builtin::ExpIntegralEi, "expIntegralEi", "ExpIntegralEi", 1}, {Builtin::ExpIntegralE, "expIntegralE", "ExpIntegralE", 2},
+    {Builtin::EllipticF, "ellipticF", "EllipticF", 2}, {Builtin::EllipticEInc, "ellipticE", "EllipticE", 2},
+    {Builtin::EllipticPi, "ellipticPi", "EllipticPi", 2}, {Builtin::EllipticPiInc, "ellipticPi", "EllipticPi", 3},
+    {Builtin::CarlsonRF, "carlsonRF", "CarlsonRF", 3}, {Builtin::CarlsonRD, "carlsonRD", "CarlsonRD", 3},
+    {Builtin::CarlsonRJ, "carlsonRJ", "CarlsonRJ", 4}, {Builtin::CarlsonRC, "carlsonRC", "CarlsonRC", 2},
+    {Builtin::CarlsonRG, "carlsonRG", "CarlsonRG", 3},
 };
 const BuiltinInfo* info(Builtin b) {
     for (const auto& i : kBuiltins)
@@ -117,6 +122,16 @@ Builtin builtin_from_native(const std::string& name) {
     for (const auto& i : kBuiltins)
         if (name == i.native) return i.b;
     return Builtin::None;
+}
+
+Builtin builtin_from_native(const std::string& name, int arity) {
+    Builtin first = Builtin::None;
+    for (const auto& i : kBuiltins)
+        if (name == i.native) {
+            if (i.arity == arity) return i.b;
+            if (first == Builtin::None) first = i.b;
+        }
+    return first;
 }
 
 Builtin builtin_from_mathematica(const std::string& name) {
@@ -319,6 +334,8 @@ static void validate_name(const std::string& name, const char* what) {
 const Head* Context::builtin(Builtin b) {
     std::lock_guard<std::mutex> lock(heads_mu_);
     std::string key = std::string("builtin:") + builtin_native_name(b);
+    if (builtin_from_native(builtin_native_name(b)) != b)  // a name shared by arity: the later entries
+        key += "/" + std::to_string(builtin_arity(b));
     auto it = heads_.find(key);
     if (it != heads_.end()) return it->second.get();
     auto h = std::make_unique<Head>();
@@ -349,7 +366,7 @@ Special special_from_name(const std::string& name) {
 bool is_variadic_head_name(const std::string& name) { return special_from_name(name) != Special::None; }
 
 const Head* Context::function(const std::string& name, int arity) {
-    Builtin b = builtin_from_native(name);
+    Builtin b = builtin_from_native(name, arity);
     if (b != Builtin::None) {
         if (arity != builtin_arity(b))
             throw DeclarationConflictError("'" + name + "' is a built-in function of arity " +
@@ -391,7 +408,7 @@ const Head* Context::function(const std::string& name, int arity) {
 }
 
 const Head* Context::find_function(const std::string& name, int arity) const {
-    Builtin b = builtin_from_native(name);
+    Builtin b = builtin_from_native(name, arity);
     if (b != Builtin::None) return const_cast<Context*>(this)->builtin(b);
     std::lock_guard<std::mutex> lock(heads_mu_);
     auto it = heads_.find("fn:" + name + "/" + std::to_string(arity));

@@ -106,6 +106,10 @@ enum class Builtin : uint8_t {
     // parameter m, expIntegralE (n, z); the Airy derivatives close Ai'' = z Ai.
     Erf, Erfc, BesselJ, BesselY, BesselI, BesselK, AiryAi, AiryBi, AiryAiPrime, AiryBiPrime, EllipticK, EllipticE,
     ExpIntegralEi, ExpIntegralE,
+    // Elliptic integrals (integration plan P1), Mathematica's conventions: parameter m, amplitude phi;
+    // ellipticE and ellipticPi exist with 1/2 and 2/3 arguments (complete and incomplete). Carlson's
+    // symmetric forms R_F(x,y,z), R_D(x,y,z), R_J(x,y,z,p), R_C(x,y), R_G(x,y,z).
+    EllipticF, EllipticEInc, EllipticPi, EllipticPiInc, CarlsonRF, CarlsonRD, CarlsonRJ, CarlsonRC, CarlsonRG,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their
@@ -132,6 +136,9 @@ Special special_from_name(const std::string& name);  // the reserved variadic he
 const char* builtin_mathematica_name(Builtin b);
 const char* builtin_native_name(Builtin b);
 Builtin builtin_from_native(const std::string& name);
+// The built-in of that name and arity (names may be shared by arity: ellipticE(m), ellipticE(phi, m));
+// a name with no entry of that arity gives its first entry (so the arity error is reported).
+Builtin builtin_from_native(const std::string& name, int arity);
 Builtin builtin_from_mathematica(const std::string& name);
 int builtin_arity(Builtin b);
 // The reserved variadic heads ncmul, eta, mzv, hpl, mpl (declared with arity -1 only).

@@ -1205,6 +1205,12 @@ private:
         if (auto sp = special.find(n.text); sp != special.end() && a.size() == 1) return sp->second + paren(print(a[0]));
         static const std::map<std::string, std::string> indexed = {
             {"besselJ", "J"}, {"besselY", "Y"}, {"besselI", "I"}, {"besselK", "K"}, {"expIntegralE", "E"}};
+        if (n.text == "ellipticF" && a.size() == 2) return "F\\left(" + print(a[0]) + " \\middle| " + print(a[1]) + "\\right)";
+        if (n.text == "ellipticE" && a.size() == 2) return "E\\left(" + print(a[0]) + " \\middle| " + print(a[1]) + "\\right)";
+        if (n.text == "ellipticPi" && a.size() == 2) return "\\Pi\\left(" + print(a[0]) + " \\middle| " + print(a[1]) + "\\right)";
+        if (n.text == "ellipticPi" && a.size() == 3)
+            return "\\Pi\\left(" + print(a[0]) + "; " + print(a[1]) + " \\middle| " + print(a[2]) + "\\right)";
+        if (n.text.rfind("carlsonR", 0) == 0 && n.text.size() == 9) return "R_{" + n.text.substr(8) + "}" + paren(args(a));
         if (auto ix = indexed.find(n.text); ix != indexed.end() && a.size() == 2)
             return ix->second + "_{" + print(a[0]) + "}" + paren(print(a[1]));
         if (n.text == "floor" && a.size() == 1) return "\\left\\lfloor " + print(a[0]) + " \\right\\rfloor";

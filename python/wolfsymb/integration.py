@@ -55,7 +55,8 @@ def _value(e) -> float:
     return float(b.real)
 
 
-_BRANCHED = {"log", "asin", "acos", "atanh", "acosh", "besselY", "besselK", "ellipticK", "ellipticE",
+_BRANCHED = {"log", "asin", "acos", "atanh", "acosh", "besselY", "besselK", "ellipticK", "ellipticE", "ellipticF",
+             "ellipticPi", "carlsonRF", "carlsonRD", "carlsonRJ", "carlsonRC", "carlsonRG",
              "expIntegralEi", "expIntegralE", "hpl", "mpl"}
 
 

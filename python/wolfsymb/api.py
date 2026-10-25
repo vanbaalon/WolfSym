@@ -465,8 +465,30 @@ airyBi = _builtin("airyBi")
 airyAiPrime = _builtin("airyAiPrime")
 airyBiPrime = _builtin("airyBiPrime")
 ellipticK = _builtin("ellipticK")
-ellipticE = _builtin("ellipticE")
 expIntegralEi = _builtin("expIntegralEi")
+
+
+def _arity_builtin(name: str, doc: str):
+    # a built-in taking all its arguments in one context; names shared by arity (ellipticE, ellipticPi)
+    def f(*args):
+        ctx = next((a.context for a in args if isinstance(a, Expr)), None)
+        xs = [_as_expr(a, ctx) for a in args]
+        return _core.builtin_function(name, xs[0].context, len(xs))(*xs)
+    f.__name__, f.__doc__ = name, doc
+    return f
+
+
+# Elliptic integrals (integration plan P1), Mathematica's conventions: parameter m = k^2, amplitude phi.
+ellipticE = _arity_builtin("ellipticE", "ellipticE(m): the complete elliptic integral E(m), cut m in (1, inf); "
+                                        "ellipticE(phi, m) = int_0^phi sqrt(1 - m sin^2 t) dt (Mathematica EllipticE).")
+ellipticF = _arity_builtin("ellipticF", "ellipticF(phi, m) = int_0^phi dt / sqrt(1 - m sin^2 t) (Mathematica EllipticF).")
+ellipticPi = _arity_builtin("ellipticPi", "ellipticPi(n, m) = Pi(n|m), complete; ellipticPi(n, phi, m) = int_0^phi dt / "
+                                          "((1 - n sin^2 t) sqrt(1 - m sin^2 t)) (Mathematica EllipticPi).")
+carlsonRF = _arity_builtin("carlsonRF", "Carlson's R_F(x, y, z) = 1/2 int_0^inf dt / sqrt((t+x)(t+y)(t+z)).")
+carlsonRD = _arity_builtin("carlsonRD", "Carlson's R_D(x, y, z) = R_J(x, y, z, z).")
+carlsonRJ = _arity_builtin("carlsonRJ", "Carlson's R_J(x, y, z, p) = 3/2 int_0^inf dt / ((t+p) sqrt((t+x)(t+y)(t+z))).")
+carlsonRC = _arity_builtin("carlsonRC", "Carlson's R_C(x, y) = R_F(x, y, y).")
+carlsonRG = _arity_builtin("carlsonRG", "Carlson's R_G(x, y, z), the symmetric integral of the second kind.")
 
 
 def _order_builtin(name: str, doc: str):
@@ -487,7 +509,6 @@ erfc.__doc__ = "1 - erf(z) (entire)."
 airyAi.__doc__ = "The Airy function Ai(z) (entire); airyAiPrime is Ai'(z)."
 airyBi.__doc__ = "The Airy function Bi(z) (entire); airyBiPrime is Bi'(z)."
 ellipticK.__doc__ = "The complete elliptic integral K(m), parameter m (Mathematica EllipticK[m]); cut m in [1, inf)."
-ellipticE.__doc__ = "The complete elliptic integral E(m), parameter m; cut m in (1, inf)."
 expIntegralEi.__doc__ = "The exponential integral Ei(z) = -PV int_{-z}^inf exp(-t)/t dt; cut z in (-inf, 0)."
 
 

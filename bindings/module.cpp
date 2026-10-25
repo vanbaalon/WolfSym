@@ -291,12 +291,12 @@ NB_MODULE(_core, m) {
         nb::arg("name"), nb::arg("arity"), nb::arg("context").none() = nb::none(), nb::rv_policy::reference);
     m.def(
         "builtin_function",
-        [](const std::string& name, Context* ctx) {
-            Builtin b = builtin_from_native(name);
+        [](const std::string& name, Context* ctx, int arity) {
+            Builtin b = arity < 0 ? builtin_from_native(name) : builtin_from_native(name, arity);
             if (b == Builtin::None) throw nb::value_error("not a built-in function");
             return (ctx ? ctx : default_ctx())->builtin(b);
         },
-        nb::arg("name"), nb::arg("context").none() = nb::none(), nb::rv_policy::reference);
+        nb::arg("name"), nb::arg("context").none() = nb::none(), nb::arg("arity") = -1, nb::rv_policy::reference);
 
     // ---------------------------------------------------------------- Expr
     nb::class_<Expr>(m, "Expr")

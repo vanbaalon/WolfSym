@@ -1068,6 +1068,16 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
             if (at(0)) return mul(ctx->half(), constant(ctx, ConstantId::Pi));
             if (head->builtin == Builtin::EllipticE && at(1)) return ctx->one();
             break;
+        case Builtin::EllipticF: case Builtin::EllipticEInc:  // F(0|m) = E(0|m) = 0, F(phi|0) = E(phi|0) = phi
+            if (at(0)) return ctx->zero();
+            if (is_zero(args[1])) return x;
+            break;
+        case Builtin::EllipticPiInc:  // Pi(n; 0|m) = 0
+            if (is_zero(args[1])) return ctx->zero();
+            break;
+        case Builtin::EllipticPi:  // Pi(0|m) = K(m)
+            if (at(0)) return call(ctx->builtin(Builtin::EllipticK), {args[1]}, ctx);
+            break;
         case Builtin::BesselJ: case Builtin::BesselI:  // J_n(0) = I_n(0) = [n = 0] for integer n
             if (is_zero(args[1]) && is_integer_number(x)) return is_zero(x) ? ctx->one() : ctx->zero();
             break;

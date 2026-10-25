@@ -459,7 +459,7 @@ private:
             throw UnsupportedInterchangeError("FacetIR head '" + h + "' is not supported by this WolfSymb version");
         if ((h == "zeta" && n.args.size() >= 2) || h == "mzv")  // multiple zeta value (mzv(-1): alternating, depth 1)
             return call(ctx_->function("mzv", -1), lower_args(n), ctx_);
-        Builtin b = builtin_from_native(h);
+        Builtin b = builtin_from_native(h, (int)n.args.size());
         if (b != Builtin::None) {
             arity(n, (size_t)builtin_arity(b));
             return call(ctx_->builtin(b), lower_args(n), ctx_);

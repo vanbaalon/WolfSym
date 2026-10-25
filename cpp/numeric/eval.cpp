@@ -288,6 +288,44 @@ private:
         return !outside;
     }
 
+    // A real ball (exactly) above or below v.
+    static bool real_where(const acb_struct* z, long v, bool above) {
+        if (!arb_is_zero(acb_imagref(z))) return false;
+        arb_t t;
+        arb_init(t);
+        arb_sub_si(t, acb_realref(z), v, 64);
+        bool r = above ? arb_is_positive(t) : arb_is_negative(t);
+        arb_clear(t);
+        return r;
+    }
+    static bool nonnegative(const acb_struct* z) { return arb_is_zero(acb_imagref(z)) && arb_is_nonnegative(acb_realref(z)); }
+
+    // Incomplete integrals with amplitude phi and parameter m: 1 - m sin^2 phi on (-inf, 0], or (for complex
+    // phi) Re phi at pi/2 + k pi, where the reduction of the amplitude may jump.
+    bool amplitude_cut(const acb_struct* phi, const acb_struct* m) {
+        acb_t t;
+        arb_t u;
+        acb_init(t);
+        arb_init(u);
+        acb_sin(t, phi, prec_);
+        acb_sqr(t, t, prec_);
+        acb_mul(t, t, m, prec_);
+        acb_neg(t, t);
+        acb_add_ui(t, t, 1, prec_);
+        bool hit = touches_real(t, -INFINITY, 0);
+        if (!hit && !arb_is_zero(acb_imagref(phi))) {
+            arb_const_pi(u, prec_);
+            arb_div(u, acb_realref(phi), u, prec_);
+            arb_mul_2exp_si(u, u, 1);                       // 2 Re(phi)/pi: odd integers are the jumps
+            arb_sub_ui(u, u, 1, prec_);
+            arb_mul_2exp_si(u, u, -1);
+            hit = arb_contains_int(u);
+        }
+        acb_clear(t);
+        arb_clear(u);
+        return hit;
+    }
+
     // On the current balls, may this call fail to be holomorphic (a cut, a non-holomorphic function)?
     bool maybe_not_holomorphic(const CallNode& c) {
         if (c.head->is_derivative()) return false;
@@ -320,6 +358,16 @@ private:
             case Builtin::EllipticK: case Builtin::EllipticE: return touches_real(x, 1, INFINITY);
             case Builtin::ExpIntegralEi: return touches_real(x, -INFINITY, 0);
             case Builtin::ExpIntegralE: return touches_real(at(c.args[1]), -INFINITY, 0);
+            case Builtin::EllipticPi: return touches_real(x, 1, INFINITY) || touches_real(at(c.args[1]), 1, INFINITY);
+            case Builtin::EllipticF: case Builtin::EllipticEInc:
+                return amplitude_cut(x, at(c.args[1]));
+            case Builtin::EllipticPiInc:
+                return amplitude_cut(at(c.args[1]), at(c.args[2])) || amplitude_cut(at(c.args[1]), x);
+            case Builtin::CarlsonRF: case Builtin::CarlsonRD: case Builtin::CarlsonRJ: case Builtin::CarlsonRC:
+            case Builtin::CarlsonRG:                         // conservative: any argument on (-inf, 0]
+                for (const Expr& v : c.args)
+                    if (touches_real(at(v), -INFINITY, 0)) return true;
+                return false;
             default: return false;
         }
     }
@@ -555,6 +603,26 @@ private:
                     case Builtin::EllipticE: acb_elliptic_e(r, x, prec_); return;
                     case Builtin::ExpIntegralEi: acb_hypgeom_ei(r, x, prec_); return;
                     case Builtin::ExpIntegralE: acb_hypgeom_expint(r, x, at(c.args[1]), prec_); return;
+                    case Builtin::EllipticF: acb_elliptic_f(r, x, at(c.args[1]), 0, prec_); return;
+                    case Builtin::EllipticEInc: acb_elliptic_e_inc(r, x, at(c.args[1]), 0, prec_); return;
+                    case Builtin::EllipticPi:  // n > 1 > m real: the Cauchy principal value (as Mathematica)
+                        acb_elliptic_pi(r, x, at(c.args[1]), prec_);
+                        if (real_where(x, 1, true) && real_where(at(c.args[1]), 1, false)) arb_zero(acb_imagref(r));
+                        return;
+                    case Builtin::EllipticPiInc: acb_elliptic_pi_inc(r, x, at(c.args[1]), at(c.args[2]), 0, prec_); return;
+                    case Builtin::CarlsonRF: acb_elliptic_rf(r, x, at(c.args[1]), at(c.args[2]), 0, prec_); return;
+                    case Builtin::CarlsonRD: acb_elliptic_rj(r, x, at(c.args[1]), at(c.args[2]), at(c.args[2]), 0, prec_); return;
+                    case Builtin::CarlsonRJ:  // p < 0 with x, y, z >= 0: the principal value
+                        acb_elliptic_rj(r, x, at(c.args[1]), at(c.args[2]), at(c.args[3]), 0, prec_);
+                        if (real_where(at(c.args[3]), 0, false) && nonnegative(x) && nonnegative(at(c.args[1])) &&
+                            nonnegative(at(c.args[2])))
+                            arb_zero(acb_imagref(r));
+                        return;
+                    case Builtin::CarlsonRC:  // y < 0 <= x: the principal value
+                        acb_elliptic_rf(r, x, at(c.args[1]), at(c.args[1]), 0, prec_);
+                        if (real_where(at(c.args[1]), 0, false) && nonnegative(x)) arb_zero(acb_imagref(r));
+                        return;
+                    case Builtin::CarlsonRG: acb_elliptic_rg(r, x, at(c.args[1]), at(c.args[2]), 0, prec_); return;
                     case Builtin::Zeta: acb_zeta(r, x, prec_); return;
                     case Builtin::PolyGamma: acb_polygamma(r, x, at(c.args[1]), prec_); return;
                     case Builtin::StieltjesGamma: {

@@ -28,6 +28,7 @@ _TO_SYMPY = {
     "besselJ": "besselj", "besselY": "bessely", "besselI": "besseli", "besselK": "besselk",
     "airyAi": "airyai", "airyBi": "airybi", "airyAiPrime": "airyaiprime", "airyBiPrime": "airybiprime",
     "ellipticK": "elliptic_k", "ellipticE": "elliptic_e", "expIntegralEi": "Ei", "expIntegralE": "expint",
+    "ellipticF": "elliptic_f", "ellipticPi": "elliptic_pi",  # parameter m, as Mathematica
 }
 _FROM_SYMPY = {v: k for k, v in _TO_SYMPY.items()}
 # round (ties to even), truncate and fractionalPart (x - truncate x) have no SymPy function with the same

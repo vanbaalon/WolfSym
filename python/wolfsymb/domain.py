@@ -275,11 +275,27 @@ def domain_info(expr, real: bool = False) -> DomainInfo:
             if name in ("besselY", "besselK") or not integer:
                 add("cut", n, "known", "principal, cut z in (-inf, 0] (values on it as Mathematica and Arb)",
                     set_=real_axis_below(arg, 0))
-        elif name == "ellipticK" or name == "ellipticE":
+        elif name in ("ellipticK", "ellipticE") and len(args) == 1:
             if name == "ellipticK":
                 add("undefined", n, "known", "K(1) is infinite", ne(f, 1))
             add("cut", n, "known", "cut m in (1, inf) (values on it as Mathematica)",
                 set_=and_(eq(im(f), 0), lt(1, re(f))))
+        elif name in ("ellipticE", "ellipticF", "ellipticPi") and len(args) >= 2:
+            if name == "ellipticPi" and len(args) == 2:
+                add("undefined", n, "known", "Pi(n|m) is infinite at n = 1", ne(args[0], 1))
+                add("cut", n, "known", "cut m in (1, inf); n > 1: the Cauchy principal value",
+                    set_=and_(eq(im(args[1]), 0), lt(1, re(args[1]))))
+            else:
+                amp, par = args[-2], args[-1]
+                d = 1 - par * api.sin(amp) ** 2
+                add("cut", n, "known", "branch points where 1 - m sin^2 phi = 0 (values as Mathematica)",
+                    set_=and_(eq(im(d), 0), le(re(d), 0)))
+                if name == "ellipticPi":
+                    add("pole", n, "known", "1 - n sin^2 phi = 0: a logarithmic singularity",
+                        set_=eq(1 - args[0] * api.sin(amp) ** 2, 0))
+        elif name.startswith("carlsonR"):
+            add("cut", n, "candidate", "principal: arguments on (-inf, 0] (principal values for R_C, R_J)",
+                set_=or_(*[real_axis_below(v, 0) for v in args]))
         elif name == "expIntegralEi":
             add("undefined", n, "known", "Ei(0) is infinite", ne(f, 0))
             add("cut", n, "known", "cut z in (-inf, 0), as Mathematica", set_=real_axis_below(f, 0))
