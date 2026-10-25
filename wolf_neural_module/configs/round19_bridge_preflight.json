@@ -1,0 +1,76 @@
+{
+  "schema": "checked-plateau-bridges/2/preflight-config",
+  "status": "frozen_before_collection",
+  "batch": 1,
+  "native_version": "0.3.10",
+  "inputs": {
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "partition_report": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/report.json",
+      "sha256": "5ca9be083a9a08d8bb6414c93372c4390d4d67d05ca13fef256aca904cb3fbe4"
+    },
+    "dataset": {
+      "path": "local/round7-data-controls-v1/views/failure/dataset.json",
+      "sha256": "2edffb7f0f33c150fa061cd922f558ec651b94b3f183a8b87dd5c25b764a8b98"
+    },
+    "prepared": {
+      "path": "local/round12-decision-pilot-v1/prepared/prepared.json",
+      "sha256": "44c0bb9d9dbe0b7d2b6d109d611911bf9cc091ba759a7abeb10aea2555ea90c8"
+    },
+    "correspondence_receipt": {
+      "path": "reports/round19_frontier_context.json",
+      "sha256": "cf6e0e40e992522541cbbd9411e28427b228f63cbd28713abda388c78643ee2d"
+    }
+  },
+  "roots": [
+    "2c1f0689373341908247f7daf283cd2448678d328ef1026dd662ea6bb7cbdcd2",
+    "0f706038dab417ab15755b4905ee76c9939602488db0e69d8f7e072451ab40e9",
+    "06ab38898150cd476b73ff6e8bb1463ba82256d87d2605f6832e6494e38891eb",
+    "1d20d575ee0d244ac84c7b7598b323623a9acb9e3561d3692fd06df2a188052d",
+    "144f550b9d3c2f7d390ac1521b80be13f6217e10fde38b1baf255ad21bcc6a4f",
+    "631cc1e9d042ce2021242859233f6700f6dea7692e7832adb1a501db9c2eab0a",
+    "0d34a2ce6fa5171a10c482680d2b80feb33b24fd2e3f07d650bc6a8f3c99f364",
+    "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+    "24e4e05c150a49d278769e4b9bac395df8fdf03d42f27969cfede3ed28d3eca6",
+    "2d4bf5f56ef1133148ee15e9075f67b6cccef80afe6ffb730fb81f0152d33f3f",
+    "354ebefaa18007a1e8f92ef3128a86f29f14a7f6d393361c22ed57f51398358b",
+    "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79"
+  ],
+  "selection": "largest prepared input per fitting ancestry component; fixed by input LeafCount before new outcomes; transfer roots excluded",
+  "budget": {
+    "seconds": 10,
+    "max_states": 256,
+    "max_actions": 2048,
+    "max_depth": 16,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000,
+    "catalogue": "v3"
+  },
+  "plateau": {
+    "min_attempts": 32,
+    "min_seconds": 0.05,
+    "min_gain": 0.02,
+    "maximum": 2
+  },
+  "curriculum_targets": {
+    "accepted_routes": 24,
+    "ancestry_components": 8,
+    "multi_step_routes": 8,
+    "temporary_growth_routes": 4
+  },
+  "resources": {
+    "workers": 1,
+    "flint_threads": 1,
+    "job_seconds_max": 900,
+    "checkpoint": "after each root, at most 40 seconds per root"
+  },
+  "remaining_batches_max": 1,
+  "model_updates": false,
+  "outer_validation_access": false,
+  "frozen_test_access": false,
+  "production_promoted": false
+}

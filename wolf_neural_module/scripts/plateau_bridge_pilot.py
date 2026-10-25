@@ -28,6 +28,101 @@ from wolfsymb_neural.search.native import from_raw_action, native_limits
 MODULE=Path(__file__).resolve().parents[1]
 
 
+def collect_longer(directory,job_seconds=900):
+    """Bounded P1 first batch: fit roots only, preserving the frozen partition."""
+    from collections import Counter
+    from wolfsymb_neural.learning import inner_partition as P
+    config=load_json(MODULE/'configs/round19_bridge_preflight.json')
+    for reference in config['inputs'].values():
+        if sha(MODULE/reference['path'])!=reference['sha256']:raise ValueError('longer bridge input changed')
+    if kernel.ws._core.neural.version()!=config['native_version']:raise ValueError('longer bridge runtime differs')
+    partition=load_json(MODULE/config['inputs']['partition']['path']);P.validate(partition)
+    if not partition['coverage_gate_passed']:raise ValueError('inner partition coverage gate failed')
+    dataset=_manifest(MODULE/config['inputs']['dataset']['path']);sources={r['id']:r for r in dataset['cases']}
+    prepared=load_json(MODULE/config['inputs']['prepared']['path'])
+    by_id={r['id']:r for r in prepared['cases']};cases=[by_id[k] for k in config['roots']]
+    for case in cases:
+        row=sources[case['id']]
+        if (P.role(row,partition)!='fit' or row['provenance']['source']!='original_constructor'
+                or row['root']!=case['root']):raise ValueError('collection root is not registered owned fit ancestry')
+    identity={'schema':'checked-plateau-bridges/2/preflight','config':config,
+        'config_sha256':sha(MODULE/'configs/round19_bridge_preflight.json'),'kernel':kernel.provenance(),
+        'source_sha256':{str(p.relative_to(MODULE)):sha(p) for p in (MODULE/'src').rglob('*.py')},
+        'script_sha256':sha(__file__),'native_source':load_json(MODULE.parent/'.build/round19-source.json')}
+    _pin(directory/'identity.json',identity)
+    for path in (Path(__file__),Path(B.__file__)):
+        snapshot=directory/'sources'/(sha(path)+'.py')
+        if not snapshot.exists():snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(path.read_bytes())
+        elif sha(snapshot)!=sha(path):raise ValueError('collection source snapshot changed')
+    budget=Budget(**config['budget']);started=time.monotonic();records=[];teachers={};bridges=[]
+    kernel.ws.set_threads(1)
+    with GraphArchive(prepared['garden_directory']) as archive, DeadlineSolver(profile='audit-lazy',max_children=512,
+            trace_events=30000,trace_bytes=16<<20,reuse_admission=True) as solver:
+        for case in cases:
+            if time.monotonic()-started+budget.seconds+32>=job_seconds:
+                save(directory/'progress.json',{'status':'checkpointed','roots':len(records),'teacher_rows':len(teachers)})
+                print({'status':'checkpointed','roots':len(records)},flush=True);return
+            ident=case['id'];raw_path=directory/'observations'/(ident+'.json.gz')
+            value,conditions,_=archive.node(case['root'])
+            source=sources[ident]
+            row={k:source[k] for k in ('id','component','split','provenance')}
+            row.update(expression_cbor=kernel.encode(value),conditions=conditions,
+                       inner_partition=partition['id'],inner_split='fit')
+            if raw_path.exists():envelope=read_checked(raw_path)['envelope']
+            else:
+                envelope=solver.solve_resident(value,budget=budget)
+                if replay(envelope['result'])!=kernel.decode(envelope['result']['output_cbor']):
+                    raise VerificationError('long teacher selected path differs')
+                write_checked(raw_path,{'envelope':envelope,'selected_path_replayed':True})
+            path=directory/'mined'/(ident+'.json.gz')
+            if path.exists():record=read_checked(path)['record']
+            else:
+                try:
+                    if not envelope['result']['stats'].get('decision_trace'):
+                        record={'case':ident,'component':row['component'],'bridges':[],'episodes':0,'audit_status':'no_final_trace'}
+                    else:
+                        with kernel.ws.time_limit(min(30,job_seconds-(time.monotonic()-started))):
+                            record=B.longer(row,envelope,maximum_per_plateau=3,**config['plateau'])
+                        record['audit_status']='checked'
+                except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded,*kernel.operation_error_types()) as error:
+                    record={'case':ident,'component':row['component'],'bridges':[],'episodes':0,'audit_status':'censored','reason':str(error)}
+                except VerificationError as error:
+                    if any(s in str(error) for s in ('inconclusive','not enough defined','insufficient defined')):
+                        record={'case':ident,'component':row['component'],'bridges':[],'episodes':0,'audit_status':'inconclusive','reason':str(error)}
+                    else:
+                        save(directory/'QUARANTINED.json',{'case':ident,'reason':str(error)})
+                        raise
+                write_checked(path,{'record':record,'raw_sha256':sha(raw_path)})
+            if read_checked(path)['raw_sha256']!=sha(raw_path):raise ValueError('long bridge resume input differs')
+            for bridge in record['bridges']:
+                teacher=bridge['teacher_row']
+                if P.role(teacher,partition)!='fit':raise ValueError('derived teacher crossed inner partition')
+                teachers.setdefault(teacher['id'],teacher);bridges.append(bridge)
+            records.append({'case':ident,'component':row['component'],'before':case['before'],
+                'after':envelope['result']['complexity_after'],'worker_completed':envelope['worker_completed'],
+                'episodes':record['episodes'],'routes':len(record['bridges']),'audit_status':record['audit_status'],
+                'reason':record.get('reason'),'trace_omitted':envelope['result']['stats'].get('decision_trace',{}).get('omitted_events'),
+                'observation':str(raw_path.relative_to(directory)),'observation_sha256':sha(raw_path),
+                'mined':str(path.relative_to(directory)),'mined_sha256':sha(path)})
+            print({'roots':len(records),'routes':len(teachers),'audit_status':record['audit_status'],'case':ident[:12]},flush=True)
+    save(directory/'teacher-rows.json',list(teachers.values()))
+    counts={'accepted_routes':len(teachers),'ancestry_components':len({r['component'] for r in teachers.values()}),
+        'multi_step_routes':sum(b['bridge_steps']>1 for b in bridges),
+        'temporary_growth_routes':sum(b['teacher_row']['provenance']['temporary_growth'] for b in bridges)}
+    gates={k:counts[k]>=v for k,v in config['curriculum_targets'].items()}
+    report={'schema':identity['schema'],'status':'complete','identity':identity,'counts':counts,'gates':gates,
+        'curriculum_gate_passed':all(gates.values()),'root_count':len(records),'records':records,
+        'audit_status_counts':dict(Counter(r['audit_status'] for r in records)),
+        'route_kinds':dict(Counter(b['route_selection'] for b in bridges)),
+        'paths_replayed':len(records),'teacher_rows_sha256':sha(directory/'teacher-rows.json'),
+        'inner_transfer_roots_opened':0,'model_updates':False,'production_promoted':False,'frozen_test_access':False,
+        'limits':['fit-only timing-selected observations, not transfer or independent families',
+                  'shortest routes are confined to the observed checked graph; discovery excluded',
+                  'unknown and timed-out alternatives are not negative labels; shortages are explicit']}
+    save(directory/'report.json',report)
+    print({k:v for k,v in report.items() if k not in ('identity','records','limits')},flush=True)
+
+
 def freeze_partition(directory):
     """Freeze a closed inner TRAIN registry using metadata, without new labels."""
     from collections import Counter
@@ -396,6 +491,7 @@ def main():
     modes.add_argument('--confirm-floor',action='store_true')
     modes.add_argument('--frontier-audit',action='store_true')
     modes.add_argument('--freeze-partition',action='store_true')
+    modes.add_argument('--longer',action='store_true')
     args=parser.parse_args()
     if not 0<args.seconds<=3600:raise ValueError('one-hour job bound')
     if args.probe:return probe(args.output,args.seconds)
@@ -405,6 +501,7 @@ def main():
     if args.confirm_floor:return confirm_floor(args.output,args.seconds)
     if args.frontier_audit:return frontier_audit(args.output,args.seconds)
     if args.freeze_partition:return freeze_partition(args.output)
+    if args.longer:return collect_longer(args.output,args.seconds)
     config=load_json(MODULE/'configs/performance_round18.json')
     if kernel.ws._core.neural.version()!=config['native_version']:raise ValueError('bridge native runtime differs')
     prepared=load_json(MODULE/config['prepared']/'prepared.json')
