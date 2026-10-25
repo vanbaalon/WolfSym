@@ -28,6 +28,144 @@ from wolfsymb_neural.search.native import from_raw_action, native_limits
 MODULE=Path(__file__).resolve().parents[1]
 
 
+def barrier_sources(directory,job_seconds=900,baseline=False):
+    """Source reservation audit plus checked views over existing fit graphs."""
+    from collections import Counter,defaultdict
+    from wolfsymb_neural.learning import corpus_screen as S, barrier_data as G, inner_partition as P
+    config=load_json(MODULE/'configs/round19_barrier_sources.json')
+    if kernel.ws._core.neural.version()!=config['native_version']:raise ValueError('barrier runtime differs')
+    for item in config['inputs'].values():
+        if sha(MODULE/item['path'])!=item['sha256']:raise ValueError('barrier source input changed: '+item['path'])
+    partition=load_json(MODULE/config['inputs']['partition']['path']);P.validate(partition)
+    dataset=_manifest(MODULE/config['inputs']['dataset']['path'])
+    base=dataset['cases'];roles={c:g['inner_split'] for g in partition['groups'] for c in g['members']}
+    if baseline:
+        return barrier_baseline(directory,config,partition,job_seconds)
+    admission=load_json(MODULE/config['inputs']['admission']['path'])
+    old_identity=load_json(MODULE/config['inputs']['old_teacher_identity']['path'])
+    rows,old_roles=S.archived_rows(MODULE/config['historical_source'],MODULE/config['historical_snapshot'],admission,old_identity)
+    family_owners=defaultdict(set)
+    for row in base:family_owners[row['family']].add((row['component'],row['split']))
+    canonical=defaultdict(set);structural=defaultdict(set);graphs={};parents={};graph_hashes={};candidates=[]
+    with GraphArchive(dataset['garden_directory']) as archive:
+        # Key-only outer metadata checks. No held expression blob is decoded.
+        for family,owners in sorted(family_owners.items()):
+            key,status=archive.db.execute('SELECT canonical,status FROM families WHERE id=?',(family,)).fetchone()
+            if status!='admitted':raise ValueError('source family is unadmitted')
+            canonical[key].update(owners)
+            for (blob,) in archive.db.execute('SELECT blob FROM nodes WHERE id IN (SELECT root FROM seeds WHERE family=? UNION SELECT source FROM edges WHERE family=? UNION SELECT target FROM edges WHERE family=?)',(family,family,family)):
+                structural[blob].update(owners)
+        screen=S.screen(rows,old_roles,base,canonical_owners=canonical,structural_owners=structural,
+                        mechanism_links=config['mechanism_links'])
+        for row in sorted(base,key=lambda r:r['id']):
+            if row['split']=='train' and roles[row['component']]=='fit':parents.setdefault(row['family'],row)
+        for family,parent in sorted(parents.items()):
+            if P.role(parent,partition)!='fit':raise ValueError('barrier family is not fit-only')
+            graph=archive.graph(family);graphs[family]=graph
+            graph_hashes[family]=digest_json({'root':graph['root'],'edges':[e['id'] for e in graph['edges']],'costs':graph['costs']})
+            for candidate in G.candidates(graph,**config['mining']):
+                candidate['component']=parent['component'];candidates.append(candidate)
+        counts=Counter();per_family=Counter();selected=[];seen=set()
+        for candidate in sorted(candidates,key=lambda c:(-c['before'],c['id'])):
+            component=candidate['component'];family=candidate['family']
+            blob=archive.db.execute('SELECT blob FROM nodes WHERE id=?',(candidate['source'],)).fetchone()[0]
+            if (blob in seen or counts[component]>=config['max_per_component']
+                    or per_family[family]>=config['max_per_family']):continue
+            selected.append(candidate);seen.add(blob);counts[component]+=1;per_family[family]+=1
+            if len(selected)>=config['maximum']:break
+        identity={'schema':G.VERSION+'/pilot','config':config,'config_sha256':sha(MODULE/'configs/round19_barrier_sources.json'),
+            'partition_id':partition['id'],'graph_hashes':graph_hashes,'kernel':kernel.provenance(),
+            'key_registry_sha256':digest_json({'canonical':{k:sorted(v) for k,v in canonical.items()},'structural':{k:sorted(v) for k,v in structural.items()}}),
+            'source_sha256':{str(p.relative_to(MODULE)):sha(p) for p in (MODULE/'src').rglob('*.py')},'script_sha256':sha(__file__)}
+        _pin(directory/'identity.json',identity)
+        _pin(directory/'source-screen.json',{**screen,'identity':identity['config_sha256'],
+            'base_canonical_keys':len(canonical),'base_full_state_keys':len(structural),
+            'original_source_and_prior_global_roles_preserved':True})
+        inventory={'schema':G.VERSION+'/inventory','raw_barriers':len(candidates),'fit_graphs':len(graphs),
+            'raw_by_component':dict(Counter(c['component'] for c in candidates)),
+            'selected':[{k:c[k] for k in ('id','family','source','component','before','after','steps','monotone_best')} for c in selected],
+            'structural_sources_deduplicated':True,'outer_expression_blobs_opened':False}
+        _pin(directory/'inventory.json',inventory)
+        for path in (Path(__file__),Path(G.__file__),Path(S.__file__)):
+            snapshot=directory/'sources'/(sha(path)+'.py')
+            if not snapshot.exists():snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(path.read_bytes())
+            elif sha(snapshot)!=sha(path):raise ValueError('barrier source snapshot changed')
+        started=time.monotonic();records=[];teachers=[];kernel.ws.set_threads(1)
+        for candidate in selected:
+            if job_seconds-(time.monotonic()-started)<32:
+                save(directory/'progress.json',{'status':'checkpointed','candidates':len(records)});return
+            path=directory/'cases'/(candidate['id']+'.json.gz')
+            if path.exists():record=read_checked(path)['record']
+            else:
+                try:
+                    with kernel.ws.time_limit(30):
+                        record=G.admit(candidate,graphs[candidate['family']],parents[candidate['family']],partition,archive,
+                                       budget=Budget(**config['replay_budget']))
+                except (ResourceLimit,kernel.ws.errors.TimeBudgetExceeded,*kernel.operation_error_types()) as error:
+                    record={'status':'censored','candidate':candidate['id'],'reason':str(error)}
+                except VerificationError as error:
+                    if any(s in str(error) for s in ('inconclusive','not enough defined','insufficient defined')):
+                        record={'status':'inconclusive','candidate':candidate['id'],'reason':str(error)}
+                    else:
+                        save(directory/'QUARANTINED.json',{'candidate':candidate['id'],'reason':str(error)});raise
+                write_checked(path,{'record':record})
+            if record['status']=='checked':teachers.append(record['teacher_row'])
+            records.append({'id':candidate['id'],'component':candidate['component'],'status':record['status'],
+                'reason':record.get('reason'),'costs':record.get('costs'),'path':str(path.relative_to(directory)),'sha256':sha(path)})
+            print({'barriers':len(records),'checked':len(teachers),'status':record['status']},flush=True)
+    save(directory/'teacher-rows.json',teachers)
+    report={'schema':G.VERSION+'/pilot','status':'complete','identity':identity,'source_screen_sha256':sha(directory/'source-screen.json'),
+        'inventory_sha256':sha(directory/'inventory.json'),'raw_barriers':len(candidates),'selected':len(selected),
+        'checked_routes':len(teachers),'checked_components':len({r['component'] for r in teachers}),
+        'statuses':dict(Counter(r['status'] for r in records)),'records':records,
+        'teacher_rows_sha256':sha(directory/'teacher-rows.json'),'model_updates':False,'production_promoted':False,
+        'frozen_test_access':False,'inner_transfer_expression_blobs_opened':False,
+        'original_plateau_curriculum_gate':'unchanged; failed first batch',
+        'limits':['strict growth barriers refer only to the observed finite graph',
+                  'no fresh search run during mining; live B2 difficulty is not established',
+                  'all annotations retain their old fit ancestry; component counts do not increase']}
+    save(directory/'report.json',report)
+    print({k:v for k,v in report.items() if k not in ('identity','records','limits')},flush=True)
+
+
+def barrier_baseline(directory,config,partition,job_seconds):
+    """Checked B2 controls on fitting-state barrier witnesses; no training."""
+    from wolfsymb_neural.learning import inner_partition as P
+    report=load_json(directory/'report.json');rows=load_json(directory/'teacher-rows.json')
+    if sha(directory/'teacher-rows.json')!=report['teacher_rows_sha256']:raise ValueError('barrier teachers changed')
+    output=directory/'baseline-v1';identity={'schema':'checked-graph-barriers/1/b2-control',
+        'source_report_sha256':sha(directory/'report.json'),'source_sha256':sha(__file__),
+        'kernel':kernel.provenance(),'budgets':[.1,1.0],'discovery_in_allowance':False}
+    _pin(output/'identity.json',identity);started=time.monotonic();observations=[]
+    targets={}
+    for record in report['records']:
+        if sha(directory/record['path'])!=record['sha256']:raise ValueError('barrier source record changed')
+        checked=read_checked(directory/record['path'])['record']
+        if checked['status']=='checked':targets[checked['teacher_row']['id']]=checked['costs'][-1]
+    with DeadlineSolver(profile='audit-lazy',max_children=512,reuse_admission=True) as solver:
+        for row in rows:
+            if P.role(row,partition)!='fit':raise ValueError('barrier baseline accepts fit only')
+            value=kernel.decode(row['expression_cbor'])
+            for seconds in (.1,1.0):
+                if job_seconds-(time.monotonic()-started)<seconds+2:return
+                path=output/'observations'/(digest_json([row['id'],seconds])+'.json.gz')
+                if path.exists():envelope=read_checked(path)['envelope']
+                else:
+                    budget=Budget(**{**config['replay_budget'],'seconds':seconds,'max_actions':512,'max_states':128})
+                    envelope=solver.solve_resident(value,budget=budget)
+                    if replay(envelope['result'])!=kernel.decode(envelope['result']['output_cbor']):raise VerificationError('barrier B2 replay differs')
+                    write_checked(path,{'envelope':envelope})
+                target=targets[row['id']]
+                observations.append({'id':row['id'],'component':row['component'],'seconds':seconds,'before':envelope['result']['complexity_before'],
+                    'after':envelope['result']['complexity_after'],'witness_after':target,
+                    'witness_beats_b2':target<envelope['result']['complexity_after'],
+                    'worker_completed':envelope['worker_completed'],'path_replayed':True,
+                    'path':str(path.relative_to(output)),'sha256':sha(path)})
+    save(output/'report.json',{'identity':identity,'observations':observations,
+        'witness_beats_b2':{str(s):sum(r['witness_beats_b2'] for r in observations if r['seconds']==s) for s in (.1,1.0)},
+        'model_updates':False,'production_promoted':False,'scope':'fit-only conditional witness headroom; discovery excluded'})
+
+
 def collect_longer(directory,job_seconds=900,reuse_from=None):
     """Bounded P1 first batch: fit roots only, preserving the frozen partition."""
     from collections import Counter
@@ -523,6 +661,8 @@ def main():
     modes.add_argument('--frontier-audit',action='store_true')
     modes.add_argument('--freeze-partition',action='store_true')
     modes.add_argument('--longer',action='store_true')
+    modes.add_argument('--barrier-sources',action='store_true')
+    modes.add_argument('--barrier-baseline',action='store_true')
     args=parser.parse_args()
     if not 0<args.seconds<=3600:raise ValueError('one-hour job bound')
     if args.reuse_from is not None and not args.longer:raise ValueError('--reuse-from requires --longer')
@@ -534,6 +674,7 @@ def main():
     if args.frontier_audit:return frontier_audit(args.output,args.seconds)
     if args.freeze_partition:return freeze_partition(args.output)
     if args.longer:return collect_longer(args.output,args.seconds,args.reuse_from)
+    if args.barrier_sources or args.barrier_baseline:return barrier_sources(args.output,args.seconds,args.barrier_baseline)
     config=load_json(MODULE/'configs/performance_round18.json')
     if kernel.ws._core.neural.version()!=config['native_version']:raise ValueError('bridge native runtime differs')
     prepared=load_json(MODULE/config['prepared']/'prepared.json')

@@ -91,8 +91,8 @@ def screen(rows, prior_roles, base_rows, *, canonical_owners, structural_owners,
             'matches': dict(matches), 'metadata_uphill_records': sum(r['strategy']['uphill_steps'] > 0 for r in members),
             'record_ids_sha256': digest_json(sorted(r['id'] for r in members))})
     return {'schema': VERSION, 'source_records': len(rows), 'components': result,
-            'records_by_status': dict(Counter({status: sum(g['records'] for g in result if g['status'] == status)
-                                              for status in sorted({g['status'] for g in result})})),
+            'records_by_status': {status: sum(g['records'] for g in result if g['status'] == status)
+                                 for status in sorted({g['status'] for g in result})},
             'fitting_admitted': 0, 'expression_decodes': 0, 'v3_replays': 0,
             'global_roles_changed': False, 'original_exports_modified': False,
             'limits': ['A clean key match is not complete ancestry/renaming isolation.',

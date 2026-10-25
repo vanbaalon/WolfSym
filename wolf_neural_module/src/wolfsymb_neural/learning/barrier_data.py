@@ -51,6 +51,8 @@ def admit(candidate, graph, parent, partition, archive, *, budget=None):
     budget=budget or Budget(seconds=30,catalogue='v3',max_candidates=8,max_subsets=8,max_depth=8,max_terms=20000)
     if budget.catalogue!='v3' or len(candidate['path'])>budget.max_depth:raise ValueError('barrier catalogue/depth differs')
     source,guards,scale=archive.node(candidate['source']);current=source
+    if scale!=candidate['before']:raise VerificationError('barrier source cost differs')
+    initial_nodes=int(kernel.node_stats(source)[0])
     guard_values=[kernel.decode(c['expression_cbor']) for c in guards]
     checker=GuardedChecker(source,guard_values,budget)
     session=kernel.ws._core.neural.Session();session.search_profile('audit-lazy',512)
@@ -69,6 +71,8 @@ def admit(candidate, graph, parent, partition, archive, *, budget=None):
         seconds=time.monotonic()-tick
         expected,_,cost=archive.node(edge['target'])
         if child!=expected or kernel.ws.leaf_count(child)!=cost:raise VerificationError('barrier replay endpoint differs')
+        if int(kernel.node_stats(child)[0])>initial_nodes*budget.growth_factor:
+            return {'status':'excluded','reason':'configured_growth_limit','candidate':candidate['id']}
         exact=verify(current,child,budget=budget)
         if not exact.accepted:raise VerificationError('barrier edge exact/independent check disagrees')
         checker.check(child)

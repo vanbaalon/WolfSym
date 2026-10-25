@@ -1,0 +1,97 @@
+{
+  "schema": "checked-graph-barriers/1/source-config",
+  "status": "frozen_before_current_replay",
+  "native_version": "0.3.10",
+  "inputs": {
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "dataset": {
+      "path": "local/round7-data-controls-v1/views/failure/dataset.json",
+      "sha256": "2edffb7f0f33c150fa061cd922f558ec651b94b3f183a8b87dd5c25b764a8b98"
+    },
+    "admission": {
+      "path": "reports/multistep_training_admission.json",
+      "sha256": "ed668d8bcfa1872c29209da580227f8b512860aa296414aab11cf9b88c9c6f75"
+    },
+    "old_teacher_identity": {
+      "path": "local/neural-multistep-teacher-v1/identity.json",
+      "sha256": "c887110ae203406d5065db2d75871a10c0e2daf9a597091c60c037433dcd6133"
+    },
+    "historical_export": {
+      "path": "local/authored-multistep-500-v3/export/authored_multistep_500.jsonl.gz",
+      "sha256": "91417baff6e0642d8b91e1292e095c16eefc366ccd22668b581d12b0f476fcde"
+    },
+    "historical_manifest": {
+      "path": "local/authored-multistep-500-v3/export/manifest.json",
+      "sha256": "2e0e138c5369fbc8e2d920646efa19dcec6ba3090eab8f3992e89704f629d148"
+    },
+    "historical_identity": {
+      "path": "local/authored-multistep-500-v3/identity.json",
+      "sha256": "337219083b911830582ce2306d7bcb29076428b8f1f8a1bc510951e5640d7add"
+    },
+    "mechanism_registry": {
+      "path": "src/wolfsymb_neural/data/search_seeds.py",
+      "sha256": "29a7fdebf7fdb0ab0aee4e7e2e3c1d7650379b755c6abcd1721413d3f3d315e0"
+    },
+    "candidate_constructors": {
+      "path": "src/wolfsymb_neural/data/multistep_families.py",
+      "sha256": "0f18383a103dd911c90f45804b16509bf978423b6255b62e85e4d1098b1614d3"
+    }
+  },
+  "historical_source": "local/authored-multistep-500-v3",
+  "historical_snapshot": "local/neural-multistep-teacher-v1/source_snapshot/wolfsymb_neural",
+  "mechanism_links": [
+    {
+      "relation": "shared_construction_mechanism",
+      "mechanism": "cramer_linear_solve",
+      "candidate_families": [
+        "cramer_projection"
+      ],
+      "base_families": [
+        "pade_reconstruction",
+        "markov_stationary",
+        "hitting_probability",
+        "mixed_equilibrium",
+        "quadratic_programme",
+        "bridge_impedance",
+        "least_squares_fit"
+      ],
+      "evidence": [
+        "data/search_seeds.py:SHARED_MECHANISMS.cramer_solve",
+        "data/multistep_families.py:fam_cramer_projection uses the same column-replacement determinant quotient, not just a shared determinant topic"
+      ]
+    }
+  ],
+  "mining": {
+    "min_leaves": 100,
+    "max_leaves": 10000,
+    "max_depth": 8,
+    "work_penalty": 0.01
+  },
+  "maximum": 24,
+  "max_per_component": 6,
+  "max_per_family": 2,
+  "selection": "descending source LeafCount then candidate ID, structural-source deduplication, whole frozen fit ancestry; outcome-selected existing TRAIN graphs",
+  "replay_budget": {
+    "seconds": 30,
+    "catalogue": "v3",
+    "max_depth": 8,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "profile": "audit-lazy",
+  "resources": {
+    "workers": 1,
+    "flint_threads": 1,
+    "job_seconds_max": 900,
+    "checkpoint_seconds_max": 30
+  },
+  "control": "unchanged resident native B2 at 0.1 and 1 second on checked fit decision states; offline witness discovery excluded",
+  "original_plateau_curriculum_gate": "unchanged; this is a complementary source diagnosis, not a passing substitute",
+  "model_updates": false,
+  "frozen_test_access": false,
+  "production_promoted": false
+}
