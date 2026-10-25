@@ -1,0 +1,460 @@
+{
+  "schema": "attempt-failure-diagnosis/1",
+  "date": "2026-10-25",
+  "artifacts": [
+    {
+      "path": "wolf_neural_module/local/round16-loss-diagnostic-v1/report.json",
+      "sha256": "dfd60d6a4b5ce6ddaa3265067692dcc08bc21d34f91f6c1faf1f99fdc042acaf"
+    },
+    {
+      "path": "wolf_neural_module/reports/round16_attempt_limits.json",
+      "sha256": "8c128b64fa48370c696a9a89b00d2f5f05bb4eddf8770fa39d68fb037bab66b2"
+    }
+  ],
+  "requests": 24,
+  "paths_replayed": 24,
+  "observations": [
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "method": "policy_capped",
+      "seconds": 0.1,
+      "block": 0,
+      "before": 1859,
+      "after": 1859,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": false,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "method": "policy",
+      "seconds": 0.1,
+      "block": 0,
+      "before": 1859,
+      "after": 1859,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": false,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "method": "policy_handoff_capped",
+      "seconds": 0.1,
+      "block": 0,
+      "before": 1859,
+      "after": 1523,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "method": "policy_handoff",
+      "seconds": 0.1,
+      "block": 0,
+      "before": 1859,
+      "after": 1523,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "method": "b2",
+      "seconds": 0.1,
+      "block": 0,
+      "before": 1859,
+      "after": 1523,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "method": "b2_capped",
+      "seconds": 0.1,
+      "block": 0,
+      "before": 1859,
+      "after": 1523,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "method": "policy_handoff",
+      "seconds": 1.0,
+      "block": 0,
+      "before": 1859,
+      "after": 157,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": false,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "method": "policy_handoff_capped",
+      "seconds": 1.0,
+      "block": 0,
+      "before": 1859,
+      "after": 987,
+      "attempt_timeouts": 15,
+      "path_replayed": true,
+      "trace_complete": false,
+      "observed_timeout_operations": {
+        "factor": 2
+      },
+      "observed_timeout_phases": {
+        "result": 2
+      }
+    },
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "method": "b2_capped",
+      "seconds": 1.0,
+      "block": 0,
+      "before": 1859,
+      "after": 985,
+      "attempt_timeouts": 4,
+      "path_replayed": true,
+      "trace_complete": false,
+      "observed_timeout_operations": {
+        "factor": 1
+      },
+      "observed_timeout_phases": {
+        "result": 1
+      }
+    },
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "method": "policy",
+      "seconds": 1.0,
+      "block": 0,
+      "before": 1859,
+      "after": 149,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": false,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "method": "b2",
+      "seconds": 1.0,
+      "block": 0,
+      "before": 1859,
+      "after": 157,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": false,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "method": "policy_capped",
+      "seconds": 1.0,
+      "block": 0,
+      "before": 1859,
+      "after": 987,
+      "attempt_timeouts": 7,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {
+        "factor": 6,
+        "apart": 1
+      },
+      "observed_timeout_phases": {
+        "result": 7
+      }
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "method": "policy_capped",
+      "seconds": 0.1,
+      "block": 0,
+      "before": 6695,
+      "after": 6695,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "method": "policy",
+      "seconds": 0.1,
+      "block": 0,
+      "before": 6695,
+      "after": 6695,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "method": "b2",
+      "seconds": 0.1,
+      "block": 0,
+      "before": 6695,
+      "after": 6695,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "method": "policy_handoff_capped",
+      "seconds": 0.1,
+      "block": 0,
+      "before": 6695,
+      "after": 6695,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "method": "policy_handoff",
+      "seconds": 0.1,
+      "block": 0,
+      "before": 6695,
+      "after": 6695,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "method": "b2_capped",
+      "seconds": 0.1,
+      "block": 0,
+      "before": 6695,
+      "after": 6695,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "method": "policy_handoff_capped",
+      "seconds": 1.0,
+      "block": 0,
+      "before": 6695,
+      "after": 6695,
+      "attempt_timeouts": 6,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {
+        "num": 1,
+        "factor": 3,
+        "apart": 2
+      },
+      "observed_timeout_phases": {
+        "result": 6
+      }
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "method": "policy_handoff",
+      "seconds": 1.0,
+      "block": 0,
+      "before": 6695,
+      "after": 972,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "method": "policy",
+      "seconds": 1.0,
+      "block": 0,
+      "before": 6695,
+      "after": 1715,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": false,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "method": "b2_capped",
+      "seconds": 1.0,
+      "block": 0,
+      "before": 6695,
+      "after": 6695,
+      "attempt_timeouts": 8,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {
+        "num": 3,
+        "apart": 1,
+        "den": 3,
+        "factor": 1
+      },
+      "observed_timeout_phases": {
+        "result": 8
+      }
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "method": "policy_capped",
+      "seconds": 1.0,
+      "block": 0,
+      "before": 6695,
+      "after": 6695,
+      "attempt_timeouts": 6,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {
+        "factor": 4,
+        "apart": 2
+      },
+      "observed_timeout_phases": {
+        "result": 6
+      }
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "method": "b2",
+      "seconds": 1.0,
+      "block": 0,
+      "before": 6695,
+      "after": 972,
+      "attempt_timeouts": 0,
+      "path_replayed": true,
+      "trace_complete": true,
+      "observed_timeout_operations": {},
+      "observed_timeout_phases": {}
+    }
+  ],
+  "matched_censored_successes": [
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "seconds": 1.0,
+      "block": 0,
+      "method": "policy_handoff_capped",
+      "action_id": "309bb1461be9b7493afc284698400ec80a486622c5e072aec8b0a73b8045767d",
+      "source": "7c94bba9cc0d840c92f9b92dece5d9e10a9256480e12e7bb801b02c9828aad07",
+      "operation": "factor",
+      "censored_phase": "result",
+      "capped_seconds": 0.09127775,
+      "uncapped_seconds": 0.094312084,
+      "on_uncapped_selected_path": true,
+      "capped_after": 987,
+      "uncapped_after": 157
+    },
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "seconds": 1.0,
+      "block": 0,
+      "method": "b2_capped",
+      "action_id": "309bb1461be9b7493afc284698400ec80a486622c5e072aec8b0a73b8045767d",
+      "source": "7c94bba9cc0d840c92f9b92dece5d9e10a9256480e12e7bb801b02c9828aad07",
+      "operation": "factor",
+      "censored_phase": "result",
+      "capped_seconds": 0.090834,
+      "uncapped_seconds": 0.093029417,
+      "on_uncapped_selected_path": true,
+      "capped_after": 985,
+      "uncapped_after": 157
+    },
+    {
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "seconds": 1.0,
+      "block": 0,
+      "method": "policy_capped",
+      "action_id": "bb5ad74b65ff8f47b664d27fd6d2817eacb20fe9bfecc4d534f833b1dea2c0ce",
+      "source": "19265301c87b0c382f43a7f149c5a9ec0ad1db3453883c55cef02b9800a226fd",
+      "operation": "factor",
+      "censored_phase": "result",
+      "capped_seconds": 0.092002042,
+      "uncapped_seconds": 0.0950915,
+      "on_uncapped_selected_path": true,
+      "capped_after": 987,
+      "uncapped_after": 149
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "seconds": 1.0,
+      "block": 0,
+      "method": "policy_handoff_capped",
+      "action_id": "183f86249a3e8523fd645a932204f6a81b4285ab17fca9fac011fedd44737ab0",
+      "source": "c9fb8e74eda7481943acb4375e0df17f52051afaa655c4ef47b76da622df0334",
+      "operation": "num",
+      "censored_phase": "result",
+      "capped_seconds": 0.050869833,
+      "uncapped_seconds": 0.14030975,
+      "on_uncapped_selected_path": true,
+      "capped_after": 6695,
+      "uncapped_after": 972
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "seconds": 1.0,
+      "block": 0,
+      "method": "b2_capped",
+      "action_id": "183f86249a3e8523fd645a932204f6a81b4285ab17fca9fac011fedd44737ab0",
+      "source": "c9fb8e74eda7481943acb4375e0df17f52051afaa655c4ef47b76da622df0334",
+      "operation": "num",
+      "censored_phase": "result",
+      "capped_seconds": 0.050168167,
+      "uncapped_seconds": 0.139391875,
+      "on_uncapped_selected_path": true,
+      "capped_after": 6695,
+      "uncapped_after": 972
+    },
+    {
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "seconds": 1.0,
+      "block": 0,
+      "method": "policy_capped",
+      "action_id": "627b11d466d654d992f8a1f74aeed678dfa1bf1e702613bf61bf977eb25dc854",
+      "source": "c9fb8e74eda7481943acb4375e0df17f52051afaa655c4ef47b76da622df0334",
+      "operation": "factor",
+      "censored_phase": "result",
+      "capped_seconds": 0.050450875,
+      "uncapped_seconds": 0.134895958,
+      "on_uncapped_selected_path": true,
+      "capped_after": 6695,
+      "uncapped_after": 1715
+    }
+  ],
+  "production_promoted": false,
+  "frozen_test_access": false,
+  "limits": [
+    "post-hoc outcome-selected TRAIN diagnosis, no promotion evidence",
+    "event counts and matches are lower bounds when traces truncate",
+    "uncapped timings include full preparation and checking, not a recommended cap"
+  ]
+}

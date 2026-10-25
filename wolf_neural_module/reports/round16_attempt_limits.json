@@ -1,0 +1,3253 @@
+{
+  "schema": "neural-round16-proposals/1",
+  "date": "2026-10-25",
+  "implementation_commit": "c9ecd7a",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "76e1abf800b8d41dbce44b349db0f856484f6216f20d43c55f3dc07f6e7f9a36"
+  },
+  "artifacts": [
+    {
+      "path": "local/round16-attempt-screen-v1/report.json",
+      "sha256": "867bb6980139b5191daed4c17b5fbac7426bcdbd9a7834b6f9476f96d848c1af"
+    },
+    {
+      "path": "local/round16-attempt-diagnostic-v1/report.json",
+      "sha256": "6f7bd98d4bb0c0755644dbc039b573d819a5b69b052fe4c2660bf8dcdf04cf27"
+    },
+    {
+      "path": "configs/performance_round16.json",
+      "sha256": "71d18c42cf1db8586258164939ba14a8de23193ca05c99cd6e9a7d0c2bdf9ed1"
+    },
+    {
+      "path": "local/round16-qualification-v1/report.json",
+      "sha256": "e47a4be7d64158cb0d098cb8082dabd4962e5a6e017458f9fb6c285b37285cb2"
+    }
+  ],
+  "inputs": 16,
+  "ancestry_components": 10,
+  "timed_requests": 192,
+  "diagnostic_requests": 48,
+  "paths_replayed": 240,
+  "comparisons": {
+    "b2_capped-vs-b2": {
+      "0.1": {
+        "wins": 0,
+        "ties": 14,
+        "losses": 2,
+        "component_interval": [
+          -0.0464603134713966,
+          0.0
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 16,
+        "paired_observations": 16,
+        "components": 10,
+        "mean_root_normalized_gain": -0.0323185075487126
+      },
+      "1.0": {
+        "wins": 1,
+        "ties": 13,
+        "losses": 2,
+        "component_interval": [
+          -0.1527759469805773,
+          0.023199188366587756
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 16,
+        "paired_observations": 16,
+        "components": 10,
+        "mean_root_normalized_gain": -0.05971609355724289
+      }
+    },
+    "policy_capped-vs-policy": {
+      "0.1": {
+        "wins": 0,
+        "ties": 16,
+        "losses": 0,
+        "component_interval": [
+          0.0,
+          0.0
+        ],
+        "censored_time_to_quality": 0,
+        "inputs": 16,
+        "paired_observations": 16,
+        "components": 10,
+        "mean_root_normalized_gain": 0.0
+      },
+      "1.0": {
+        "wins": 0,
+        "ties": 13,
+        "losses": 3,
+        "component_interval": [
+          -0.15754768106480718,
+          0.0
+        ],
+        "censored_time_to_quality": 3,
+        "inputs": 16,
+        "paired_observations": 16,
+        "components": 10,
+        "mean_root_normalized_gain": -0.10369627286089925
+      }
+    },
+    "policy_handoff_capped-vs-policy_handoff": {
+      "0.1": {
+        "wins": 0,
+        "ties": 14,
+        "losses": 2,
+        "component_interval": [
+          -0.01825997373573552,
+          0.0
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 16,
+        "paired_observations": 16,
+        "components": 10,
+        "mean_root_normalized_gain": -0.011029632262812575
+      },
+      "1.0": {
+        "wins": 1,
+        "ties": 13,
+        "losses": 2,
+        "component_interval": [
+          -0.1529373240650313,
+          0.019930109345056925
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 16,
+        "paired_observations": 16,
+        "components": 10,
+        "mean_root_normalized_gain": -0.06284809559178388
+      }
+    },
+    "policy_handoff_capped-vs-b2_capped": {
+      "0.1": {
+        "wins": 2,
+        "ties": 13,
+        "losses": 1,
+        "component_interval": [
+          -0.0067988887173946605,
+          0.009091693466154207
+        ],
+        "censored_time_to_quality": 1,
+        "inputs": 16,
+        "paired_observations": 16,
+        "components": 10,
+        "mean_root_normalized_gain": -0.002255521622189217
+      },
+      "1.0": {
+        "wins": 0,
+        "ties": 14,
+        "losses": 2,
+        "component_interval": [
+          -0.005011203255265584,
+          0.0
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 16,
+        "paired_observations": 16,
+        "components": 10,
+        "mean_root_normalized_gain": -0.0031320020345409903
+      }
+    },
+    "policy_handoff_capped-vs-policy_capped": {
+      "0.1": {
+        "wins": 7,
+        "ties": 7,
+        "losses": 2,
+        "component_interval": [
+          -0.058457879387825755,
+          0.032545228360076235
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 16,
+        "paired_observations": 16,
+        "components": 10,
+        "mean_root_normalized_gain": -0.02314891926168128
+      },
+      "1.0": {
+        "wins": 3,
+        "ties": 11,
+        "losses": 2,
+        "component_interval": [
+          -0.004952894310700403,
+          0.007733340261472295
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 16,
+        "paired_observations": 16,
+        "components": 10,
+        "mean_root_normalized_gain": -0.0023574550459188126
+      }
+    }
+  },
+  "large_comparisons": {
+    "b2_capped-vs-b2": {
+      "0.1": {
+        "wins": 0,
+        "ties": 6,
+        "losses": 1,
+        "component_interval": [
+          -0.03182786536003408,
+          0.0
+        ],
+        "censored_time_to_quality": 1,
+        "inputs": 7,
+        "paired_observations": 7,
+        "components": 5,
+        "mean_root_normalized_gain": -0.015156126361920994
+      },
+      "1.0": {
+        "wins": 1,
+        "ties": 4,
+        "losses": 2,
+        "component_interval": [
+          -0.3546586796325407,
+          0.06959756509976327
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 7,
+        "paired_observations": 7,
+        "components": 5,
+        "mean_root_normalized_gain": -0.13649392813084088
+      }
+    },
+    "policy_capped-vs-policy": {
+      "0.1": {
+        "wins": 0,
+        "ties": 7,
+        "losses": 0,
+        "component_interval": [
+          0.0,
+          0.0
+        ],
+        "censored_time_to_quality": 0,
+        "inputs": 7,
+        "paired_observations": 7,
+        "components": 5,
+        "mean_root_normalized_gain": 0.0
+      },
+      "1.0": {
+        "wins": 0,
+        "ties": 4,
+        "losses": 3,
+        "component_interval": [
+          -0.37569327899297694,
+          -0.04639837673317552
+        ],
+        "censored_time_to_quality": 3,
+        "inputs": 7,
+        "paired_observations": 7,
+        "components": 5,
+        "mean_root_normalized_gain": -0.237020052253484
+      }
+    },
+    "policy_handoff_capped-vs-policy_handoff": {
+      "0.1": {
+        "wins": 0,
+        "ties": 6,
+        "losses": 1,
+        "component_interval": [
+          -0.03182786536003408,
+          0.0
+        ],
+        "censored_time_to_quality": 1,
+        "inputs": 7,
+        "paired_observations": 7,
+        "components": 5,
+        "mean_root_normalized_gain": -0.015156126361920994
+      },
+      "1.0": {
+        "wins": 1,
+        "ties": 4,
+        "losses": 2,
+        "component_interval": [
+          -0.3553041879703568,
+          0.05979032803517078
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 7,
+        "paired_observations": 7,
+        "components": 5,
+        "mean_root_normalized_gain": -0.14365278992407743
+      }
+    },
+    "policy_handoff_capped-vs-b2_capped": {
+      "0.1": {
+        "wins": 0,
+        "ties": 7,
+        "losses": 0,
+        "component_interval": [
+          0.0,
+          0.0
+        ],
+        "censored_time_to_quality": 0,
+        "inputs": 7,
+        "paired_observations": 7,
+        "components": 5,
+        "mean_root_normalized_gain": 0.0
+      },
+      "1.0": {
+        "wins": 0,
+        "ties": 5,
+        "losses": 2,
+        "component_interval": [
+          -0.014926025042827414,
+          0.0
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 7,
+        "paired_observations": 7,
+        "components": 5,
+        "mean_root_normalized_gain": -0.00715886179323655
+      }
+    },
+    "policy_handoff_capped-vs-policy_capped": {
+      "0.1": {
+        "wins": 1,
+        "ties": 5,
+        "losses": 1,
+        "component_interval": [
+          -0.07784405624201107,
+          0.10844540075309306
+        ],
+        "censored_time_to_quality": 1,
+        "inputs": 7,
+        "paired_observations": 7,
+        "components": 5,
+        "mean_root_normalized_gain": -0.011248264697840262
+      },
+      "1.0": {
+        "wins": 0,
+        "ties": 6,
+        "losses": 1,
+        "component_interval": [
+          -0.018655097613882864,
+          0.0
+        ],
+        "censored_time_to_quality": 1,
+        "inputs": 7,
+        "paired_observations": 7,
+        "components": 5,
+        "mean_root_normalized_gain": -0.008883379816134697
+      }
+    }
+  },
+  "saved_policy_win_comparisons": {
+    "b2_capped-vs-b2": {
+      "0.1": {
+        "wins": 0,
+        "ties": 2,
+        "losses": 2,
+        "component_interval": [
+          -0.308252427184466,
+          0.0
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 4,
+        "paired_observations": 4,
+        "components": 4,
+        "mean_root_normalized_gain": -0.1292740301948504
+      },
+      "1.0": {
+        "wins": 1,
+        "ties": 2,
+        "losses": 1,
+        "component_interval": [
+          -0.44862829478214095,
+          0.1739939127494082
+        ],
+        "censored_time_to_quality": 1,
+        "inputs": 4,
+        "paired_observations": 4,
+        "components": 3,
+        "mean_root_normalized_gain": -0.02516011732083115
+      }
+    },
+    "policy_capped-vs-policy": {
+      "0.1": {
+        "wins": 0,
+        "ties": 4,
+        "losses": 0,
+        "component_interval": [
+          0.0,
+          0.0
+        ],
+        "censored_time_to_quality": 0,
+        "inputs": 4,
+        "paired_observations": 4,
+        "components": 4,
+        "mean_root_normalized_gain": 0.0
+      },
+      "1.0": {
+        "wins": 0,
+        "ties": 2,
+        "losses": 2,
+        "component_interval": [
+          -0.4513179128563744,
+          0.0
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 4,
+        "paired_observations": 4,
+        "components": 3,
+        "mean_root_normalized_gain": -0.22882542004703238
+      }
+    },
+    "policy_handoff_capped-vs-policy_handoff": {
+      "0.1": {
+        "wins": 0,
+        "ties": 3,
+        "losses": 1,
+        "component_interval": [
+          -0.07956966340008521,
+          0.0
+        ],
+        "censored_time_to_quality": 1,
+        "inputs": 4,
+        "paired_observations": 4,
+        "components": 4,
+        "mean_root_normalized_gain": -0.026523221133361738
+      },
+      "1.0": {
+        "wins": 1,
+        "ties": 2,
+        "losses": 1,
+        "component_interval": [
+          -0.44970414201183434,
+          0.14947582008792695
+        ],
+        "censored_time_to_quality": 1,
+        "inputs": 4,
+        "paired_observations": 4,
+        "components": 3,
+        "mean_root_normalized_gain": -0.03768812545899511
+      }
+    },
+    "policy_handoff_capped-vs-b2_capped": {
+      "0.1": {
+        "wins": 2,
+        "ties": 2,
+        "losses": 0,
+        "component_interval": [
+          0.0,
+          0.02213114754098361
+        ],
+        "censored_time_to_quality": 0,
+        "inputs": 4,
+        "paired_observations": 4,
+        "components": 4,
+        "mean_root_normalized_gain": 0.008573221429131696
+      },
+      "1.0": {
+        "wins": 0,
+        "ties": 2,
+        "losses": 2,
+        "component_interval": [
+          -0.024518092661481233,
+          0.0
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 4,
+        "paired_observations": 4,
+        "components": 3,
+        "mean_root_normalized_gain": -0.012528008138163961
+      }
+    },
+    "policy_handoff_capped-vs-policy_capped": {
+      "0.1": {
+        "wins": 1,
+        "ties": 1,
+        "losses": 2,
+        "component_interval": [
+          -0.37731290927066574,
+          0.003278688524590164
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 4,
+        "paired_observations": 4,
+        "components": 4,
+        "mean_root_normalized_gain": -0.18701711037303778
+      },
+      "1.0": {
+        "wins": 0,
+        "ties": 2,
+        "losses": 2,
+        "component_interval": [
+          -0.03109182935647144,
+          0.0
+        ],
+        "censored_time_to_quality": 2,
+        "inputs": 4,
+        "paired_observations": 4,
+        "components": 3,
+        "mean_root_normalized_gain": -0.023297852662731842
+      }
+    }
+  },
+  "telemetry": {
+    "b2": {
+      "0.1": {
+        "worker_completed": 16,
+        "unavailable_worker_observations": 0,
+        "mean_actions_attempted": 116.8125,
+        "mean_states_expanded": 17.0625,
+        "mean_network_seconds": 0.0,
+        "max_supervisor_overrun_seconds": 0.0,
+        "active_handoffs": 0,
+        "waiting": 0,
+        "censored_waiting_telemetry": 0,
+        "handoff_fallbacks": 0,
+        "mean_takeover_seconds": null,
+        "max_handoff_candidates_scored": 0,
+        "attempt_timeouts": 0,
+        "max_attempt_overrun_seconds": 0.0,
+        "timeout_triggered_handoffs": 0
+      },
+      "1.0": {
+        "worker_completed": 16,
+        "unavailable_worker_observations": 0,
+        "mean_actions_attempted": 356.4375,
+        "mean_states_expanded": 46,
+        "mean_network_seconds": 0.0,
+        "max_supervisor_overrun_seconds": 0.0,
+        "active_handoffs": 0,
+        "waiting": 0,
+        "censored_waiting_telemetry": 0,
+        "handoff_fallbacks": 0,
+        "mean_takeover_seconds": null,
+        "max_handoff_candidates_scored": 0,
+        "attempt_timeouts": 0,
+        "max_attempt_overrun_seconds": 0.0,
+        "timeout_triggered_handoffs": 0
+      }
+    },
+    "b2_capped": {
+      "0.1": {
+        "worker_completed": 16,
+        "unavailable_worker_observations": 0,
+        "mean_actions_attempted": 124.6875,
+        "mean_states_expanded": 17,
+        "mean_network_seconds": 0.0,
+        "max_supervisor_overrun_seconds": 0.0,
+        "active_handoffs": 0,
+        "waiting": 0,
+        "censored_waiting_telemetry": 0,
+        "handoff_fallbacks": 0,
+        "mean_takeover_seconds": null,
+        "max_handoff_candidates_scored": 0,
+        "attempt_timeouts": 40,
+        "max_attempt_overrun_seconds": 0.0011205653725374562,
+        "timeout_triggered_handoffs": 0
+      },
+      "1.0": {
+        "worker_completed": 16,
+        "unavailable_worker_observations": 0,
+        "mean_actions_attempted": 361.625,
+        "mean_states_expanded": 45.375,
+        "mean_network_seconds": 0.0,
+        "max_supervisor_overrun_seconds": 0.0,
+        "active_handoffs": 0,
+        "waiting": 0,
+        "censored_waiting_telemetry": 0,
+        "handoff_fallbacks": 0,
+        "mean_takeover_seconds": null,
+        "max_handoff_candidates_scored": 0,
+        "attempt_timeouts": 67,
+        "max_attempt_overrun_seconds": 0.0425455,
+        "timeout_triggered_handoffs": 0
+      }
+    },
+    "policy": {
+      "0.1": {
+        "worker_completed": 15,
+        "unavailable_worker_observations": 1,
+        "mean_actions_attempted": 113.3125,
+        "mean_states_expanded": 15.9375,
+        "mean_network_seconds": 0.003417630625,
+        "max_supervisor_overrun_seconds": 0.0017991250846534912,
+        "active_handoffs": 0,
+        "waiting": 0,
+        "censored_waiting_telemetry": 0,
+        "handoff_fallbacks": 0,
+        "mean_takeover_seconds": null,
+        "max_handoff_candidates_scored": 0,
+        "attempt_timeouts": 0,
+        "max_attempt_overrun_seconds": 0.0,
+        "timeout_triggered_handoffs": 0
+      },
+      "1.0": {
+        "worker_completed": 16,
+        "unavailable_worker_observations": 0,
+        "mean_actions_attempted": 372.25,
+        "mean_states_expanded": 45.8125,
+        "mean_network_seconds": 0.013858754625,
+        "max_supervisor_overrun_seconds": 0.0,
+        "active_handoffs": 0,
+        "waiting": 0,
+        "censored_waiting_telemetry": 0,
+        "handoff_fallbacks": 0,
+        "mean_takeover_seconds": null,
+        "max_handoff_candidates_scored": 0,
+        "attempt_timeouts": 0,
+        "max_attempt_overrun_seconds": 0.0,
+        "timeout_triggered_handoffs": 0
+      }
+    },
+    "policy_capped": {
+      "0.1": {
+        "worker_completed": 15,
+        "unavailable_worker_observations": 1,
+        "mean_actions_attempted": 117.1875,
+        "mean_states_expanded": 16.0625,
+        "mean_network_seconds": 0.00342228425,
+        "max_supervisor_overrun_seconds": 0.001742333965376014,
+        "active_handoffs": 0,
+        "waiting": 0,
+        "censored_waiting_telemetry": 0,
+        "handoff_fallbacks": 0,
+        "mean_takeover_seconds": null,
+        "max_handoff_candidates_scored": 0,
+        "attempt_timeouts": 41,
+        "max_attempt_overrun_seconds": 0.0008603411919602148,
+        "timeout_triggered_handoffs": 0
+      },
+      "1.0": {
+        "worker_completed": 16,
+        "unavailable_worker_observations": 0,
+        "mean_actions_attempted": 367.375,
+        "mean_states_expanded": 43.6875,
+        "mean_network_seconds": 0.0121864011875,
+        "max_supervisor_overrun_seconds": 0.0,
+        "active_handoffs": 0,
+        "waiting": 0,
+        "censored_waiting_telemetry": 0,
+        "handoff_fallbacks": 0,
+        "mean_takeover_seconds": null,
+        "max_handoff_candidates_scored": 0,
+        "attempt_timeouts": 26,
+        "max_attempt_overrun_seconds": 0.08297401573635498,
+        "timeout_triggered_handoffs": 0
+      }
+    },
+    "policy_handoff": {
+      "0.1": {
+        "worker_completed": 16,
+        "unavailable_worker_observations": 0,
+        "mean_actions_attempted": 117.875,
+        "mean_states_expanded": 16.9375,
+        "mean_network_seconds": 0.0010277914374999999,
+        "max_supervisor_overrun_seconds": 0.0,
+        "active_handoffs": 6,
+        "waiting": 10,
+        "censored_waiting_telemetry": 0,
+        "handoff_fallbacks": 0,
+        "mean_takeover_seconds": 0.042293201333333336,
+        "max_handoff_candidates_scored": 256,
+        "attempt_timeouts": 0,
+        "max_attempt_overrun_seconds": 0.0,
+        "timeout_triggered_handoffs": 0
+      },
+      "1.0": {
+        "worker_completed": 16,
+        "unavailable_worker_observations": 0,
+        "mean_actions_attempted": 367.4375,
+        "mean_states_expanded": 42.875,
+        "mean_network_seconds": 0.00811152875,
+        "max_supervisor_overrun_seconds": 0.0,
+        "active_handoffs": 13,
+        "waiting": 3,
+        "censored_waiting_telemetry": 0,
+        "handoff_fallbacks": 0,
+        "mean_takeover_seconds": 0.11408969869230769,
+        "max_handoff_candidates_scored": 256,
+        "attempt_timeouts": 0,
+        "max_attempt_overrun_seconds": 0.0,
+        "timeout_triggered_handoffs": 0
+      }
+    },
+    "policy_handoff_capped": {
+      "0.1": {
+        "worker_completed": 16,
+        "unavailable_worker_observations": 0,
+        "mean_actions_attempted": 123.375,
+        "mean_states_expanded": 17.25,
+        "mean_network_seconds": 0.0012212630625,
+        "max_supervisor_overrun_seconds": 0.0,
+        "active_handoffs": 8,
+        "waiting": 8,
+        "censored_waiting_telemetry": 0,
+        "handoff_fallbacks": 0,
+        "mean_takeover_seconds": 0.045207801875,
+        "max_handoff_candidates_scored": 256,
+        "attempt_timeouts": 51,
+        "max_attempt_overrun_seconds": 0.001201551926695458,
+        "timeout_triggered_handoffs": 2
+      },
+      "1.0": {
+        "worker_completed": 16,
+        "unavailable_worker_observations": 0,
+        "mean_actions_attempted": 376.75,
+        "mean_states_expanded": 42.4375,
+        "mean_network_seconds": 0.0084520496875,
+        "max_supervisor_overrun_seconds": 0.0,
+        "active_handoffs": 15,
+        "waiting": 1,
+        "censored_waiting_telemetry": 0,
+        "handoff_fallbacks": 0,
+        "mean_takeover_seconds": 0.13193395006666667,
+        "max_handoff_candidates_scored": 256,
+        "attempt_timeouts": 41,
+        "max_attempt_overrun_seconds": 0.048204333,
+        "timeout_triggered_handoffs": 2
+      }
+    }
+  },
+  "startup_diagnostic": [
+    {
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "method": "policy_capped",
+      "seconds": 0.1,
+      "before": 341,
+      "after": 198,
+      "actions_attempted": 79,
+      "first_proposal_seconds": 0.002428625,
+      "first_attempt_seconds": 0.002535417,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "horner",
+          "target": "3cf6a479af83b25834b5da014ef14381b912b941c362326bdc0a5f8a34c88973",
+          "elapsed_seconds": 0.002535417
+        },
+        {
+          "operation": "merge_terms",
+          "target": "ba6144177aaabdaa747ad17c04a4d626df3809f78cd7fc0ed26dd8982a04ad58",
+          "elapsed_seconds": 0.009217875
+        }
+      ],
+      "attempt_timeouts": 1,
+      "attempt_overrun_seconds": 5.518212814135072e-05,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.006349498,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "method": "policy",
+      "seconds": 0.1,
+      "before": 341,
+      "after": 198,
+      "actions_attempted": 76,
+      "first_proposal_seconds": 0.002437083,
+      "first_attempt_seconds": 0.002547208,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "horner",
+          "target": "3cf6a479af83b25834b5da014ef14381b912b941c362326bdc0a5f8a34c88973",
+          "elapsed_seconds": 0.002547208
+        },
+        {
+          "operation": "merge_terms",
+          "target": "ba6144177aaabdaa747ad17c04a4d626df3809f78cd7fc0ed26dd8982a04ad58",
+          "elapsed_seconds": 0.008995917
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.0065652489999999996,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "method": "policy_handoff_capped",
+      "seconds": 0.1,
+      "before": 341,
+      "after": 153,
+      "actions_attempted": 65,
+      "first_proposal_seconds": 0.002115125,
+      "first_attempt_seconds": 0.002200167,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "collect",
+          "target": "3cf6a479af83b25834b5da014ef14381b912b941c362326bdc0a5f8a34c88973",
+          "elapsed_seconds": 0.002200167
+        },
+        {
+          "operation": "horner",
+          "target": "d13d8e3f63c8228e903733c8f970666c7b4d41773fd703ec2d63f06e84f4a053",
+          "elapsed_seconds": 0.008016959
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 2.9018382380716364e-05,
+      "handoff_reason": "plateau",
+      "handoff_status": "active",
+      "handoff_actions": 18,
+      "handoff_seconds": 0.034191292,
+      "enumeration_seconds": 0.009079334,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "method": "policy_handoff",
+      "seconds": 0.1,
+      "before": 341,
+      "after": 153,
+      "actions_attempted": 67,
+      "first_proposal_seconds": 0.002040875,
+      "first_attempt_seconds": 0.00212775,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "collect",
+          "target": "3cf6a479af83b25834b5da014ef14381b912b941c362326bdc0a5f8a34c88973",
+          "elapsed_seconds": 0.00212775
+        },
+        {
+          "operation": "horner",
+          "target": "d13d8e3f63c8228e903733c8f970666c7b4d41773fd703ec2d63f06e84f4a053",
+          "elapsed_seconds": 0.007797542
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "plateau",
+      "handoff_status": "active",
+      "handoff_actions": 18,
+      "handoff_seconds": 0.034900167,
+      "enumeration_seconds": 0.009426,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "method": "b2",
+      "seconds": 0.1,
+      "before": 341,
+      "after": 163,
+      "actions_attempted": 61,
+      "first_proposal_seconds": 0.002383209,
+      "first_attempt_seconds": 0.002456709,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "collect",
+          "target": "3cf6a479af83b25834b5da014ef14381b912b941c362326bdc0a5f8a34c88973",
+          "elapsed_seconds": 0.002456709
+        },
+        {
+          "operation": "horner",
+          "target": "d13d8e3f63c8228e903733c8f970666c7b4d41773fd703ec2d63f06e84f4a053",
+          "elapsed_seconds": 0.008629417
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.009051165,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "method": "b2_capped",
+      "seconds": 0.1,
+      "before": 341,
+      "after": 143,
+      "actions_attempted": 69,
+      "first_proposal_seconds": 0.002098917,
+      "first_attempt_seconds": 0.002166875,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "collect",
+          "target": "3cf6a479af83b25834b5da014ef14381b912b941c362326bdc0a5f8a34c88973",
+          "elapsed_seconds": 0.002166875
+        },
+        {
+          "operation": "horner",
+          "target": "d13d8e3f63c8228e903733c8f970666c7b4d41773fd703ec2d63f06e84f4a053",
+          "elapsed_seconds": 0.007916333
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.008824875,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "method": "policy_handoff",
+      "seconds": 1.0,
+      "before": 341,
+      "after": 106,
+      "actions_attempted": 512,
+      "first_proposal_seconds": 0.002033375,
+      "first_attempt_seconds": 0.002127084,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "collect",
+          "target": "3cf6a479af83b25834b5da014ef14381b912b941c362326bdc0a5f8a34c88973",
+          "elapsed_seconds": 0.002127084
+        },
+        {
+          "operation": "horner",
+          "target": "d13d8e3f63c8228e903733c8f970666c7b4d41773fd703ec2d63f06e84f4a053",
+          "elapsed_seconds": 0.007288125
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "plateau",
+      "handoff_status": "active",
+      "handoff_actions": 18,
+      "handoff_seconds": 0.03285025,
+      "enumeration_seconds": 0.008894962,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "method": "policy_handoff_capped",
+      "seconds": 1.0,
+      "before": 341,
+      "after": 106,
+      "actions_attempted": 512,
+      "first_proposal_seconds": 0.001958792,
+      "first_attempt_seconds": 0.002041625,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "collect",
+          "target": "3cf6a479af83b25834b5da014ef14381b912b941c362326bdc0a5f8a34c88973",
+          "elapsed_seconds": 0.002041625
+        },
+        {
+          "operation": "horner",
+          "target": "d13d8e3f63c8228e903733c8f970666c7b4d41773fd703ec2d63f06e84f4a053",
+          "elapsed_seconds": 0.00779825
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "plateau",
+      "handoff_status": "active",
+      "handoff_actions": 18,
+      "handoff_seconds": 0.037223042,
+      "enumeration_seconds": 0.010193875,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "method": "b2_capped",
+      "seconds": 1.0,
+      "before": 341,
+      "after": 106,
+      "actions_attempted": 512,
+      "first_proposal_seconds": 0.001937708,
+      "first_attempt_seconds": 0.002000875,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "collect",
+          "target": "3cf6a479af83b25834b5da014ef14381b912b941c362326bdc0a5f8a34c88973",
+          "elapsed_seconds": 0.002000875
+        },
+        {
+          "operation": "horner",
+          "target": "d13d8e3f63c8228e903733c8f970666c7b4d41773fd703ec2d63f06e84f4a053",
+          "elapsed_seconds": 0.007433917
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.009007166,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "method": "policy",
+      "seconds": 1.0,
+      "before": 341,
+      "after": 108,
+      "actions_attempted": 512,
+      "first_proposal_seconds": 0.002350958,
+      "first_attempt_seconds": 0.002465875,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "horner",
+          "target": "3cf6a479af83b25834b5da014ef14381b912b941c362326bdc0a5f8a34c88973",
+          "elapsed_seconds": 0.002465875
+        },
+        {
+          "operation": "merge_terms",
+          "target": "ba6144177aaabdaa747ad17c04a4d626df3809f78cd7fc0ed26dd8982a04ad58",
+          "elapsed_seconds": 0.008661333
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.006331042,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "method": "b2",
+      "seconds": 1.0,
+      "before": 341,
+      "after": 106,
+      "actions_attempted": 512,
+      "first_proposal_seconds": 0.001886125,
+      "first_attempt_seconds": 0.0019485,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "collect",
+          "target": "3cf6a479af83b25834b5da014ef14381b912b941c362326bdc0a5f8a34c88973",
+          "elapsed_seconds": 0.0019485
+        },
+        {
+          "operation": "horner",
+          "target": "d13d8e3f63c8228e903733c8f970666c7b4d41773fd703ec2d63f06e84f4a053",
+          "elapsed_seconds": 0.007139833
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.008998999,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "method": "policy_capped",
+      "seconds": 1.0,
+      "before": 341,
+      "after": 108,
+      "actions_attempted": 512,
+      "first_proposal_seconds": 0.002271292,
+      "first_attempt_seconds": 0.002372417,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "horner",
+          "target": "3cf6a479af83b25834b5da014ef14381b912b941c362326bdc0a5f8a34c88973",
+          "elapsed_seconds": 0.002372417
+        },
+        {
+          "operation": "merge_terms",
+          "target": "ba6144177aaabdaa747ad17c04a4d626df3809f78cd7fc0ed26dd8982a04ad58",
+          "elapsed_seconds": 0.008528792
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.006226332,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "00e5d1132aa7271d577c5b743d1f2fe3830011c588b3a979347cffc30a37ee87",
+      "method": "policy_capped",
+      "seconds": 0.1,
+      "before": 209,
+      "after": 78,
+      "actions_attempted": 100,
+      "first_proposal_seconds": 0.002771625,
+      "first_attempt_seconds": 0.002841834,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "factor",
+          "target": "413f9b643fca16f9e13c060230d6b869f46199aad0480a43b1100f1304812fc6",
+          "elapsed_seconds": 0.002841834
+        },
+        {
+          "operation": "num",
+          "target": "a952a7c143cfef9e1ad89f5a1561dcb8322aa8c2c026fff60cb5f42e087a9329",
+          "elapsed_seconds": 0.008286709
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.006224917,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "00e5d1132aa7271d577c5b743d1f2fe3830011c588b3a979347cffc30a37ee87",
+      "method": "policy",
+      "seconds": 0.1,
+      "before": 209,
+      "after": 78,
+      "actions_attempted": 100,
+      "first_proposal_seconds": 0.002646959,
+      "first_attempt_seconds": 0.002717625,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "factor",
+          "target": "413f9b643fca16f9e13c060230d6b869f46199aad0480a43b1100f1304812fc6",
+          "elapsed_seconds": 0.002717625
+        },
+        {
+          "operation": "num",
+          "target": "a952a7c143cfef9e1ad89f5a1561dcb8322aa8c2c026fff60cb5f42e087a9329",
+          "elapsed_seconds": 0.008083167
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.005879039,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "00e5d1132aa7271d577c5b743d1f2fe3830011c588b3a979347cffc30a37ee87",
+      "method": "b2",
+      "seconds": 0.1,
+      "before": 209,
+      "after": 166,
+      "actions_attempted": 79,
+      "first_proposal_seconds": 0.002484375,
+      "first_attempt_seconds": 0.002526792,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "cancel",
+          "target": "413f9b643fca16f9e13c060230d6b869f46199aad0480a43b1100f1304812fc6",
+          "elapsed_seconds": 0.002526792
+        },
+        {
+          "operation": "den",
+          "target": "9d2713563407fd3a2e23086e2763ca5cedc51fddf90f7e305a3e8334fb00f94d",
+          "elapsed_seconds": 0.005756042
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.012018457,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "00e5d1132aa7271d577c5b743d1f2fe3830011c588b3a979347cffc30a37ee87",
+      "method": "policy_handoff_capped",
+      "seconds": 0.1,
+      "before": 209,
+      "after": 79,
+      "actions_attempted": 70,
+      "first_proposal_seconds": 0.0025425,
+      "first_attempt_seconds": 0.002604708,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "cancel",
+          "target": "413f9b643fca16f9e13c060230d6b869f46199aad0480a43b1100f1304812fc6",
+          "elapsed_seconds": 0.002604708
+        },
+        {
+          "operation": "den",
+          "target": "9d2713563407fd3a2e23086e2763ca5cedc51fddf90f7e305a3e8334fb00f94d",
+          "elapsed_seconds": 0.005874125
+        }
+      ],
+      "attempt_timeouts": 3,
+      "attempt_overrun_seconds": 3.559101978349218e-05,
+      "handoff_reason": "plateau",
+      "handoff_status": "active",
+      "handoff_actions": 57,
+      "handoff_seconds": 0.054068458,
+      "enumeration_seconds": 0.012588252999999999,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "00e5d1132aa7271d577c5b743d1f2fe3830011c588b3a979347cffc30a37ee87",
+      "method": "policy_handoff",
+      "seconds": 0.1,
+      "before": 209,
+      "after": 79,
+      "actions_attempted": 64,
+      "first_proposal_seconds": 0.0025115,
+      "first_attempt_seconds": 0.002569333,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "cancel",
+          "target": "413f9b643fca16f9e13c060230d6b869f46199aad0480a43b1100f1304812fc6",
+          "elapsed_seconds": 0.002569333
+        },
+        {
+          "operation": "den",
+          "target": "9d2713563407fd3a2e23086e2763ca5cedc51fddf90f7e305a3e8334fb00f94d",
+          "elapsed_seconds": 0.005776166
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "plateau",
+      "handoff_status": "active",
+      "handoff_actions": 58,
+      "handoff_seconds": 0.054614625,
+      "enumeration_seconds": 0.012329708,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "00e5d1132aa7271d577c5b743d1f2fe3830011c588b3a979347cffc30a37ee87",
+      "method": "b2_capped",
+      "seconds": 0.1,
+      "before": 209,
+      "after": 166,
+      "actions_attempted": 79,
+      "first_proposal_seconds": 0.00274025,
+      "first_attempt_seconds": 0.002784583,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "cancel",
+          "target": "413f9b643fca16f9e13c060230d6b869f46199aad0480a43b1100f1304812fc6",
+          "elapsed_seconds": 0.002784583
+        },
+        {
+          "operation": "den",
+          "target": "9d2713563407fd3a2e23086e2763ca5cedc51fddf90f7e305a3e8334fb00f94d",
+          "elapsed_seconds": 0.006265666
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.012501667000000001,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "00e5d1132aa7271d577c5b743d1f2fe3830011c588b3a979347cffc30a37ee87",
+      "method": "policy_handoff_capped",
+      "seconds": 1.0,
+      "before": 209,
+      "after": 63,
+      "actions_attempted": 512,
+      "first_proposal_seconds": 0.002413916,
+      "first_attempt_seconds": 0.002471916,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "cancel",
+          "target": "413f9b643fca16f9e13c060230d6b869f46199aad0480a43b1100f1304812fc6",
+          "elapsed_seconds": 0.002471916
+        },
+        {
+          "operation": "den",
+          "target": "9d2713563407fd3a2e23086e2763ca5cedc51fddf90f7e305a3e8334fb00f94d",
+          "elapsed_seconds": 0.005690541
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "plateau",
+      "handoff_status": "active",
+      "handoff_actions": 58,
+      "handoff_seconds": 0.054015458,
+      "enumeration_seconds": 0.012006459,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "00e5d1132aa7271d577c5b743d1f2fe3830011c588b3a979347cffc30a37ee87",
+      "method": "policy_handoff",
+      "seconds": 1.0,
+      "before": 209,
+      "after": 63,
+      "actions_attempted": 512,
+      "first_proposal_seconds": 0.0027225,
+      "first_attempt_seconds": 0.002790625,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "cancel",
+          "target": "413f9b643fca16f9e13c060230d6b869f46199aad0480a43b1100f1304812fc6",
+          "elapsed_seconds": 0.002790625
+        },
+        {
+          "operation": "den",
+          "target": "9d2713563407fd3a2e23086e2763ca5cedc51fddf90f7e305a3e8334fb00f94d",
+          "elapsed_seconds": 0.006432958
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "plateau",
+      "handoff_status": "active",
+      "handoff_actions": 58,
+      "handoff_seconds": 0.055695625,
+      "enumeration_seconds": 0.012783459,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "00e5d1132aa7271d577c5b743d1f2fe3830011c588b3a979347cffc30a37ee87",
+      "method": "policy",
+      "seconds": 1.0,
+      "before": 209,
+      "after": 63,
+      "actions_attempted": 512,
+      "first_proposal_seconds": 0.002612208,
+      "first_attempt_seconds": 0.002684666,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "factor",
+          "target": "413f9b643fca16f9e13c060230d6b869f46199aad0480a43b1100f1304812fc6",
+          "elapsed_seconds": 0.002684666
+        },
+        {
+          "operation": "num",
+          "target": "a952a7c143cfef9e1ad89f5a1561dcb8322aa8c2c026fff60cb5f42e087a9329",
+          "elapsed_seconds": 0.008181916
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.0059970019999999995,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "00e5d1132aa7271d577c5b743d1f2fe3830011c588b3a979347cffc30a37ee87",
+      "method": "b2_capped",
+      "seconds": 1.0,
+      "before": 209,
+      "after": 63,
+      "actions_attempted": 512,
+      "first_proposal_seconds": 0.002461083,
+      "first_attempt_seconds": 0.002503458,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "cancel",
+          "target": "413f9b643fca16f9e13c060230d6b869f46199aad0480a43b1100f1304812fc6",
+          "elapsed_seconds": 0.002503458
+        },
+        {
+          "operation": "den",
+          "target": "9d2713563407fd3a2e23086e2763ca5cedc51fddf90f7e305a3e8334fb00f94d",
+          "elapsed_seconds": 0.005683708
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.012265709,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "00e5d1132aa7271d577c5b743d1f2fe3830011c588b3a979347cffc30a37ee87",
+      "method": "policy_capped",
+      "seconds": 1.0,
+      "before": 209,
+      "after": 63,
+      "actions_attempted": 512,
+      "first_proposal_seconds": 0.002866042,
+      "first_attempt_seconds": 0.002953584,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "factor",
+          "target": "413f9b643fca16f9e13c060230d6b869f46199aad0480a43b1100f1304812fc6",
+          "elapsed_seconds": 0.002953584
+        },
+        {
+          "operation": "num",
+          "target": "a952a7c143cfef9e1ad89f5a1561dcb8322aa8c2c026fff60cb5f42e087a9329",
+          "elapsed_seconds": 0.0085195
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.0057882490000000005,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "00e5d1132aa7271d577c5b743d1f2fe3830011c588b3a979347cffc30a37ee87",
+      "method": "b2",
+      "seconds": 1.0,
+      "before": 209,
+      "after": 63,
+      "actions_attempted": 512,
+      "first_proposal_seconds": 0.002505917,
+      "first_attempt_seconds": 0.002548084,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "cancel",
+          "target": "413f9b643fca16f9e13c060230d6b869f46199aad0480a43b1100f1304812fc6",
+          "elapsed_seconds": 0.002548084
+        },
+        {
+          "operation": "den",
+          "target": "9d2713563407fd3a2e23086e2763ca5cedc51fddf90f7e305a3e8334fb00f94d",
+          "elapsed_seconds": 0.005803084
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.012477959,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "method": "policy_handoff_capped",
+      "seconds": 0.1,
+      "before": 2957,
+      "after": 2957,
+      "actions_attempted": 0,
+      "first_proposal_seconds": null,
+      "first_attempt_seconds": null,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "waiting",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "method": "policy_handoff",
+      "seconds": 0.1,
+      "before": 2957,
+      "after": 2957,
+      "actions_attempted": 0,
+      "first_proposal_seconds": null,
+      "first_attempt_seconds": null,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "waiting",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "method": "policy_capped",
+      "seconds": 0.1,
+      "before": 2957,
+      "after": 2957,
+      "actions_attempted": 0,
+      "first_proposal_seconds": null,
+      "first_attempt_seconds": null,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "method": "b2",
+      "seconds": 0.1,
+      "before": 2957,
+      "after": 2957,
+      "actions_attempted": 0,
+      "first_proposal_seconds": null,
+      "first_attempt_seconds": null,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "method": "b2_capped",
+      "seconds": 0.1,
+      "before": 2957,
+      "after": 2957,
+      "actions_attempted": 0,
+      "first_proposal_seconds": null,
+      "first_attempt_seconds": null,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "method": "policy",
+      "seconds": 0.1,
+      "before": 2957,
+      "after": 2957,
+      "actions_attempted": 0,
+      "first_proposal_seconds": null,
+      "first_attempt_seconds": null,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "method": "policy",
+      "seconds": 1.0,
+      "before": 2957,
+      "after": 701,
+      "actions_attempted": 13,
+      "first_proposal_seconds": 0.143145625,
+      "first_attempt_seconds": 0.143201583,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [
+        {
+          "operation": "factor",
+          "target": "bcc4e01852821d27cf02f3d2e0c459ceb1df9349a1679549624ca833db5a3871",
+          "elapsed_seconds": 0.143201583
+        },
+        {
+          "operation": "factor",
+          "target": "915a03ebc06136980348c1b70aa0011f71f9d4aa7d5ea0f310ae145f7197ed4d",
+          "elapsed_seconds": 0.277114708
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.344152083,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "method": "b2_capped",
+      "seconds": 1.0,
+      "before": 2957,
+      "after": 1928,
+      "actions_attempted": 34,
+      "first_proposal_seconds": 0.145020084,
+      "first_attempt_seconds": 0.145057334,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [
+        {
+          "operation": "apart",
+          "target": "9756d80efa73029c387cb0de32d08eeed7f0f99929813bf5521f2871bf24eb92",
+          "elapsed_seconds": 0.145057334
+        },
+        {
+          "operation": "den",
+          "target": "915a03ebc06136980348c1b70aa0011f71f9d4aa7d5ea0f310ae145f7197ed4d",
+          "elapsed_seconds": 0.195236667
+        }
+      ],
+      "attempt_timeouts": 5,
+      "attempt_overrun_seconds": 0.0026654999999999943,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.385282708,
+      "attempt_timeout_operations": {
+        "apart": 3,
+        "num": 1,
+        "den": 1
+      },
+      "attempt_timeout_phases": {
+        "result": 3,
+        "exact_check": 2
+      }
+    },
+    {
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "method": "policy_capped",
+      "seconds": 1.0,
+      "before": 2957,
+      "after": 2073,
+      "actions_attempted": 14,
+      "first_proposal_seconds": 0.142778083,
+      "first_attempt_seconds": 0.142832041,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [
+        {
+          "operation": "factor",
+          "target": "bcc4e01852821d27cf02f3d2e0c459ceb1df9349a1679549624ca833db5a3871",
+          "elapsed_seconds": 0.142832041
+        },
+        {
+          "operation": "factor",
+          "target": "915a03ebc06136980348c1b70aa0011f71f9d4aa7d5ea0f310ae145f7197ed4d",
+          "elapsed_seconds": 0.197522583
+        }
+      ],
+      "attempt_timeouts": 6,
+      "attempt_overrun_seconds": 0.0046667909999999965,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.339337334,
+      "attempt_timeout_operations": {
+        "factor": 5,
+        "apart": 1
+      },
+      "attempt_timeout_phases": {
+        "exact_check": 4,
+        "result": 2
+      }
+    },
+    {
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "method": "policy_handoff_capped",
+      "seconds": 1.0,
+      "before": 2957,
+      "after": 2073,
+      "actions_attempted": 29,
+      "first_proposal_seconds": 0.140920375,
+      "first_attempt_seconds": 0.140969,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [
+        {
+          "operation": "apart",
+          "target": "9756d80efa73029c387cb0de32d08eeed7f0f99929813bf5521f2871bf24eb92",
+          "elapsed_seconds": 0.140969
+        },
+        {
+          "operation": "factor",
+          "target": "bcc4e01852821d27cf02f3d2e0c459ceb1df9349a1679549624ca833db5a3871",
+          "elapsed_seconds": 0.191367167
+        }
+      ],
+      "attempt_timeouts": 18,
+      "attempt_overrun_seconds": 0.005692051968554029,
+      "handoff_reason": "attempt_timeout",
+      "handoff_status": "active",
+      "handoff_actions": 1,
+      "handoff_seconds": 0.191179083,
+      "enumeration_seconds": 0.331321833,
+      "attempt_timeout_operations": {
+        "apart": 5,
+        "factor": 9,
+        "num": 2,
+        "collect": 2
+      },
+      "attempt_timeout_phases": {
+        "result": 11,
+        "exact_check": 7
+      }
+    },
+    {
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "method": "b2",
+      "seconds": 1.0,
+      "before": 2957,
+      "after": 2957,
+      "actions_attempted": 1,
+      "first_proposal_seconds": 0.146059667,
+      "first_attempt_seconds": 0.1460925,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [
+        {
+          "operation": "apart",
+          "target": "9756d80efa73029c387cb0de32d08eeed7f0f99929813bf5521f2871bf24eb92",
+          "elapsed_seconds": 0.1460925
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.144189958,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "method": "policy_handoff",
+      "seconds": 1.0,
+      "before": 2957,
+      "after": 2957,
+      "actions_attempted": 1,
+      "first_proposal_seconds": 0.141521917,
+      "first_attempt_seconds": 0.141575792,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [
+        {
+          "operation": "apart",
+          "target": "9756d80efa73029c387cb0de32d08eeed7f0f99929813bf5521f2871bf24eb92",
+          "elapsed_seconds": 0.141575792
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "waiting",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.13966375,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858",
+      "method": "policy_handoff",
+      "seconds": 0.1,
+      "before": 1383,
+      "after": 1383,
+      "actions_attempted": 4,
+      "first_proposal_seconds": 0.059407833,
+      "first_attempt_seconds": 0.05945575,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [
+        {
+          "operation": "den",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.05945575
+        },
+        {
+          "operation": "num",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.063735416
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "waiting",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.057965291,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858",
+      "method": "policy_handoff_capped",
+      "seconds": 0.1,
+      "before": 1383,
+      "after": 1383,
+      "actions_attempted": 4,
+      "first_proposal_seconds": 0.057892292,
+      "first_attempt_seconds": 0.057936583,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [
+        {
+          "operation": "den",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.057936583
+        },
+        {
+          "operation": "num",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.061969458
+        }
+      ],
+      "attempt_timeouts": 1,
+      "attempt_overrun_seconds": 0.00021761999721871782,
+      "handoff_reason": "",
+      "handoff_status": "waiting",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.056499791,
+      "attempt_timeout_operations": {
+        "num": 1
+      },
+      "attempt_timeout_phases": {
+        "result": 1
+      }
+    },
+    {
+      "case": "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858",
+      "method": "b2",
+      "seconds": 0.1,
+      "before": 1383,
+      "after": 1383,
+      "actions_attempted": 4,
+      "first_proposal_seconds": 0.057762333,
+      "first_attempt_seconds": 0.057796416,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [
+        {
+          "operation": "den",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.057796416
+        },
+        {
+          "operation": "num",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.061936666
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.056348625,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858",
+      "method": "b2_capped",
+      "seconds": 0.1,
+      "before": 1383,
+      "after": 1383,
+      "actions_attempted": 4,
+      "first_proposal_seconds": 0.058287542,
+      "first_attempt_seconds": 0.058329709,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [
+        {
+          "operation": "den",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.058329709
+        },
+        {
+          "operation": "num",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.062437875
+        }
+      ],
+      "attempt_timeouts": 1,
+      "attempt_overrun_seconds": 0.0002971435210237308,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.05687475,
+      "attempt_timeout_operations": {
+        "num": 1
+      },
+      "attempt_timeout_phases": {
+        "result": 1
+      }
+    },
+    {
+      "case": "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858",
+      "method": "policy",
+      "seconds": 0.1,
+      "before": 1383,
+      "after": 1383,
+      "actions_attempted": 1,
+      "first_proposal_seconds": 0.061500875,
+      "first_attempt_seconds": 0.061553125,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [
+        {
+          "operation": "factor",
+          "target": "a20d3bba4cf2afeca49ecb32633f959d31b5d2fdb75cde44109d4a0feaf908f6",
+          "elapsed_seconds": 0.061553125
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.0599525,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858",
+      "method": "policy_capped",
+      "seconds": 0.1,
+      "before": 1383,
+      "after": 1383,
+      "actions_attempted": 15,
+      "first_proposal_seconds": 0.058631708,
+      "first_attempt_seconds": 0.058684875,
+      "worker_completed": true,
+      "trace_complete": true,
+      "attempts": [
+        {
+          "operation": "factor",
+          "target": "a20d3bba4cf2afeca49ecb32633f959d31b5d2fdb75cde44109d4a0feaf908f6",
+          "elapsed_seconds": 0.058684875
+        },
+        {
+          "operation": "factor",
+          "target": "d6a059936806a6e30eacbb5bc445d90c165fa98ddeaec8fdca5502d41cbb81fe",
+          "elapsed_seconds": 0.063441833
+        }
+      ],
+      "attempt_timeouts": 13,
+      "attempt_overrun_seconds": 0.001030273364807337,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.05703475,
+      "attempt_timeout_operations": {
+        "factor": 8,
+        "den": 1,
+        "num": 1,
+        "apart": 3
+      },
+      "attempt_timeout_phases": {
+        "result": 13
+      }
+    },
+    {
+      "case": "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858",
+      "method": "b2",
+      "seconds": 1.0,
+      "before": 1383,
+      "after": 496,
+      "actions_attempted": 151,
+      "first_proposal_seconds": 0.060059291,
+      "first_attempt_seconds": 0.060110875,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "den",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.060110875
+        },
+        {
+          "operation": "num",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.064379291
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.222249709,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858",
+      "method": "policy_handoff_capped",
+      "seconds": 1.0,
+      "before": 1383,
+      "after": 496,
+      "actions_attempted": 498,
+      "first_proposal_seconds": 0.057091042,
+      "first_attempt_seconds": 0.057136958,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "den",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.057136958
+        },
+        {
+          "operation": "num",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.061101042
+        }
+      ],
+      "attempt_timeouts": 6,
+      "attempt_overrun_seconds": 0.0017128072758740773,
+      "handoff_reason": "plateau",
+      "handoff_status": "active",
+      "handoff_actions": 75,
+      "handoff_seconds": 0.540179542,
+      "enumeration_seconds": 0.207176417,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858",
+      "method": "policy_handoff",
+      "seconds": 1.0,
+      "before": 1383,
+      "after": 496,
+      "actions_attempted": 312,
+      "first_proposal_seconds": 0.05692,
+      "first_attempt_seconds": 0.05696875,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "den",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.05696875
+        },
+        {
+          "operation": "num",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.061125625
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "plateau",
+      "handoff_status": "active",
+      "handoff_actions": 75,
+      "handoff_seconds": 0.543929375,
+      "enumeration_seconds": 0.207656166,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858",
+      "method": "b2_capped",
+      "seconds": 1.0,
+      "before": 1383,
+      "after": 496,
+      "actions_attempted": 345,
+      "first_proposal_seconds": 0.0583875,
+      "first_attempt_seconds": 0.058424834,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "den",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.058424834
+        },
+        {
+          "operation": "num",
+          "target": "38dcc71e4db3dc0b9d4e1cb4a7028a707b2c17838eb9c88df3fb6f30641e522d",
+          "elapsed_seconds": 0.062461167
+        }
+      ],
+      "attempt_timeouts": 8,
+      "attempt_overrun_seconds": 0.0025347084298097886,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.208558956,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858",
+      "method": "policy",
+      "seconds": 1.0,
+      "before": 1383,
+      "after": 410,
+      "actions_attempted": 207,
+      "first_proposal_seconds": 0.058204375,
+      "first_attempt_seconds": 0.058257667,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "factor",
+          "target": "a20d3bba4cf2afeca49ecb32633f959d31b5d2fdb75cde44109d4a0feaf908f6",
+          "elapsed_seconds": 0.058257667
+        },
+        {
+          "operation": "factor",
+          "target": "d6a059936806a6e30eacbb5bc445d90c165fa98ddeaec8fdca5502d41cbb81fe",
+          "elapsed_seconds": 0.123919667
+        }
+      ],
+      "attempt_timeouts": 0,
+      "attempt_overrun_seconds": 0.0,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.08963420899999999,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    },
+    {
+      "case": "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858",
+      "method": "policy_capped",
+      "seconds": 1.0,
+      "before": 1383,
+      "after": 410,
+      "actions_attempted": 512,
+      "first_proposal_seconds": 0.057618042,
+      "first_attempt_seconds": 0.057668667,
+      "worker_completed": true,
+      "trace_complete": false,
+      "attempts": [
+        {
+          "operation": "factor",
+          "target": "a20d3bba4cf2afeca49ecb32633f959d31b5d2fdb75cde44109d4a0feaf908f6",
+          "elapsed_seconds": 0.057668667
+        },
+        {
+          "operation": "factor",
+          "target": "d6a059936806a6e30eacbb5bc445d90c165fa98ddeaec8fdca5502d41cbb81fe",
+          "elapsed_seconds": 0.122554667
+        }
+      ],
+      "attempt_timeouts": 1,
+      "attempt_overrun_seconds": 0.0005121669999999939,
+      "handoff_reason": "",
+      "handoff_status": "disabled",
+      "handoff_actions": 0,
+      "handoff_seconds": 0.0,
+      "enumeration_seconds": 0.088250581,
+      "attempt_timeout_operations": {},
+      "attempt_timeout_phases": {}
+    }
+  ],
+  "changed_case_examples": [
+    {
+      "comparison": "b2_capped-vs-b2",
+      "case": "3632b39999879b0872ace30b2015b8e5ff05fd7fa523fa89b7d4a69c213c26f7",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": -0.4110032362459547,
+      "paths": {
+        "b2": {
+          "after": 364,
+          "trace": [
+            "den"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "b2_capped": {
+          "after": 618,
+          "trace": [],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "b2_capped-vs-b2",
+      "case": "1dfe4f6ddc18001a74ee2bb0c0e0ed1f2cd34507dc71b68e7e35d2f07f2be087",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": -0.10609288453344695,
+      "paths": {
+        "b2": {
+          "after": 447,
+          "trace": [
+            "num",
+            "collect",
+            "apart"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "b2_capped": {
+          "after": 696,
+          "trace": [
+            "num",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "b2_capped-vs-b2",
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": -0.8548170276325616,
+      "paths": {
+        "b2": {
+          "after": 972,
+          "trace": [
+            "num",
+            "collect",
+            "apart"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "b2_capped": {
+          "after": 6695,
+          "trace": [],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "b2_capped-vs-b2",
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": -0.44862829478214095,
+      "paths": {
+        "b2": {
+          "after": 151,
+          "trace": [
+            "factor",
+            "horner",
+            "apart",
+            "factor",
+            "collect",
+            "collect",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "b2_capped": {
+          "after": 985,
+          "trace": [
+            "factor",
+            "horner",
+            "apart",
+            "factor_content"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "b2_capped-vs-b2",
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": 0.34798782549881635,
+      "paths": {
+        "b2": {
+          "after": 2957,
+          "trace": [],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "b2_capped": {
+          "after": 1928,
+          "trace": [
+            "den",
+            "collect",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_capped-vs-policy",
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": -0.7438386855862584,
+      "paths": {
+        "policy": {
+          "after": 1715,
+          "trace": [
+            "factor",
+            "collect",
+            "horner",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_capped": {
+          "after": 6695,
+          "trace": [],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_capped-vs-policy",
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": -0.46398376733175517,
+      "paths": {
+        "policy": {
+          "after": 701,
+          "trace": [
+            "factor",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_capped": {
+          "after": 2073,
+          "trace": [
+            "factor"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_capped-vs-policy",
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": -0.4513179128563744,
+      "paths": {
+        "policy": {
+          "after": 148,
+          "trace": [
+            "factor",
+            "collect",
+            "collect",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_capped": {
+          "after": 987,
+          "trace": [
+            "factor",
+            "apart"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_handoff",
+      "case": "1dfe4f6ddc18001a74ee2bb0c0e0ed1f2cd34507dc71b68e7e35d2f07f2be087",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": -0.10609288453344695,
+      "paths": {
+        "policy_handoff": {
+          "after": 447,
+          "trace": [
+            "num",
+            "collect",
+            "apart"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 696,
+          "trace": [
+            "num",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_handoff",
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": -0.07038123167155426,
+      "paths": {
+        "policy_handoff": {
+          "after": 119,
+          "trace": [
+            "collect",
+            "num",
+            "horner",
+            "collect",
+            "factor",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 143,
+          "trace": [
+            "collect",
+            "num",
+            "horner",
+            "collect",
+            "factor"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_handoff",
+      "case": "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": -0.8548170276325616,
+      "paths": {
+        "policy_handoff": {
+          "after": 972,
+          "trace": [
+            "num",
+            "collect",
+            "apart"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 6695,
+          "trace": [],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_handoff",
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": -0.44970414201183434,
+      "paths": {
+        "policy_handoff": {
+          "after": 151,
+          "trace": [
+            "factor",
+            "horner",
+            "apart",
+            "factor",
+            "collect",
+            "collect",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 987,
+          "trace": [
+            "factor",
+            "horner",
+            "apart"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_handoff",
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": 0.2989516401758539,
+      "paths": {
+        "policy_handoff": {
+          "after": 2957,
+          "trace": [],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 2073,
+          "trace": [
+            "factor"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-b2_capped",
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": -0.07038123167155426,
+      "paths": {
+        "b2_capped": {
+          "after": 119,
+          "trace": [
+            "collect",
+            "num",
+            "horner",
+            "collect",
+            "factor",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 143,
+          "trace": [
+            "collect",
+            "num",
+            "horner",
+            "collect",
+            "factor"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-b2_capped",
+      "case": "00e5d1132aa7271d577c5b743d1f2fe3830011c588b3a979347cffc30a37ee87",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": 0.004784688995215311,
+      "paths": {
+        "b2_capped": {
+          "after": 79,
+          "trace": [
+            "factor",
+            "factor",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 78,
+          "trace": [
+            "factor",
+            "factor",
+            "collect",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-b2_capped",
+      "case": "1096f8faa2ac43396cc1b4c01114d06016d4ecec42501d00bce826bb4d11378f",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": 0.029508196721311476,
+      "paths": {
+        "b2_capped": {
+          "after": 219,
+          "trace": [
+            "collect",
+            "num"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 210,
+          "trace": [
+            "collect",
+            "num",
+            "factor",
+            "apart"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-b2_capped",
+      "case": "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": -0.049036185322962465,
+      "paths": {
+        "b2_capped": {
+          "after": 1928,
+          "trace": [
+            "den",
+            "collect",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 2073,
+          "trace": [
+            "factor"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-b2_capped",
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": -0.0010758472296933835,
+      "paths": {
+        "b2_capped": {
+          "after": 985,
+          "trace": [
+            "factor",
+            "horner",
+            "apart",
+            "factor_content"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 987,
+          "trace": [
+            "factor",
+            "horner",
+            "apart"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "3632b39999879b0872ace30b2015b8e5ff05fd7fa523fa89b7d4a69c213c26f7",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": -0.49514563106796117,
+      "paths": {
+        "policy_capped": {
+          "after": 312,
+          "trace": [
+            "factor",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 618,
+          "trace": [],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "1dfe4f6ddc18001a74ee2bb0c0e0ed1f2cd34507dc71b68e7e35d2f07f2be087",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": -0.25948018747337026,
+      "paths": {
+        "policy_capped": {
+          "after": 87,
+          "trace": [
+            "factor",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 696,
+          "trace": [
+            "num",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "06ab38898150cd476b73ff6e8bb1463ba82256d87d2605f6832e6494e38891eb",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": 0.0033277870216306157,
+      "paths": {
+        "policy_capped": {
+          "after": 89,
+          "trace": [
+            "collect",
+            "horner",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 87,
+          "trace": [
+            "factor",
+            "collect",
+            "horner",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "1096f8faa2ac43396cc1b4c01114d06016d4ecec42501d00bce826bb4d11378f",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": 0.006557377049180328,
+      "paths": {
+        "policy_capped": {
+          "after": 212,
+          "trace": [
+            "collect",
+            "num",
+            "factor",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 210,
+          "trace": [
+            "collect",
+            "num",
+            "factor",
+            "apart"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "2998ffe2c05086d33e507dbed19eca101c41057a42ceece55141e2c8c7903a1a",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": 0.023809523809523808,
+      "paths": {
+        "policy_capped": {
+          "after": 110,
+          "trace": [
+            "factor",
+            "collect",
+            "horner",
+            "factor"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 100,
+          "trace": [
+            "apart",
+            "den",
+            "collect",
+            "factor_content",
+            "collect",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": 0.18074233458848843,
+      "paths": {
+        "policy_capped": {
+          "after": 1859,
+          "trace": [],
+          "stop_reason": "supervisor_deadline",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 1523,
+          "trace": [
+            "factor",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": 0.07038123167155426,
+      "paths": {
+        "policy_capped": {
+          "after": 167,
+          "trace": [
+            "horner",
+            "collect",
+            "collect",
+            "num",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 143,
+          "trace": [
+            "collect",
+            "num",
+            "horner",
+            "collect",
+            "factor"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "4ff9b5388ddb16ba5305dfc252a310b71bc6fb25b2cb96f9bc49ce47c4d0c651",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": 0.05426356589147287,
+      "paths": {
+        "policy_capped": {
+          "after": 84,
+          "trace": [
+            "horner",
+            "collect",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 77,
+          "trace": [
+            "collect",
+            "factor",
+            "num",
+            "collect",
+            "factor"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "15e0e865f6fcb3b3b17db967bc0fb8f39e53728aeef6dbb96a231108a758e2a1",
+      "block": 0,
+      "seconds": 0.1,
+      "root_normalized_gain": 0.04516129032258064,
+      "paths": {
+        "policy_capped": {
+          "after": 63,
+          "trace": [
+            "apart",
+            "horner",
+            "apart"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 56,
+          "trace": [
+            "collect",
+            "collect",
+            "den",
+            "collect",
+            "horner",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": -0.06218365871294288,
+      "paths": {
+        "policy_capped": {
+          "after": 410,
+          "trace": [
+            "factor",
+            "collect",
+            "merge_terms",
+            "collect",
+            "horner",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 496,
+          "trace": [
+            "factor",
+            "collect",
+            "den",
+            "collect",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "4ff9b5388ddb16ba5305dfc252a310b71bc6fb25b2cb96f9bc49ce47c4d0c651",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": -0.031007751937984496,
+      "paths": {
+        "policy_capped": {
+          "after": 69,
+          "trace": [
+            "horner",
+            "collect",
+            "collect",
+            "collect",
+            "collect",
+            "collect",
+            "num",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 73,
+          "trace": [
+            "collect",
+            "factor",
+            "num",
+            "collect",
+            "factor",
+            "collect",
+            "collect",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "004f328776fb251561e5b66bfc99a39fce24fa90bab44033742161ae08d9b168",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": 0.005865102639296188,
+      "paths": {
+        "policy_capped": {
+          "after": 108,
+          "trace": [
+            "horner",
+            "collect",
+            "collect",
+            "num",
+            "horner",
+            "collect",
+            "factor",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 106,
+          "trace": [
+            "collect",
+            "num",
+            "horner",
+            "collect",
+            "factor",
+            "collect",
+            "collect",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "3632b39999879b0872ace30b2015b8e5ff05fd7fa523fa89b7d4a69c213c26f7",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": 0.021035598705501618,
+      "paths": {
+        "policy_capped": {
+          "after": 268,
+          "trace": [
+            "factor",
+            "collect",
+            "merge_terms",
+            "collect",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 255,
+          "trace": [
+            "den",
+            "horner",
+            "factor_content",
+            "collect",
+            "horner",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    },
+    {
+      "comparison": "policy_handoff_capped-vs-policy_capped",
+      "case": "2998ffe2c05086d33e507dbed19eca101c41057a42ceece55141e2c8c7903a1a",
+      "block": 0,
+      "seconds": 1.0,
+      "root_normalized_gain": 0.02857142857142857,
+      "paths": {
+        "policy_capped": {
+          "after": 107,
+          "trace": [
+            "factor",
+            "collect",
+            "apart",
+            "collect",
+            "horner",
+            "collect"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        },
+        "policy_handoff_capped": {
+          "after": 95,
+          "trace": [
+            "apart",
+            "den",
+            "collect",
+            "factor_content",
+            "collect",
+            "horner",
+            "horner"
+          ],
+          "stop_reason": "budget_exhausted",
+          "failures": []
+        }
+      }
+    }
+  ],
+  "failure_records": [],
+  "qualification": {
+    "on_cpp": 97,
+    "off_cpp": 74,
+    "asan_ubsan_assertions": 5493,
+    "tsan_assertions": 5493,
+    "native_cases": 23,
+    "module_on": 679,
+    "module_off": 551,
+    "module_off_skipped": 128,
+    "unchanged_default_trace_cases": 9,
+    "fresh_wheels_built": false,
+    "moving_parent_qualified": false
+  },
+  "selected_policy_unchanged": true,
+  "default_schedule": "legacy",
+  "new_schedule_opt_in": true,
+  "model_updates": false,
+  "frozen_test_access": false,
+  "production_promoted": false,
+  "limits": [
+    "1 reused TRAIN blocks and one policy seed",
+    "traced startup runs are diagnostic only",
+    "early proposals alone do not imply cheaper transformations or better endpoints",
+    "timeouts are censored work, not impossible or bad actions",
+    "proposal enumeration is outside the per-attempt cap"
+  ],
+  "engineering_gate": {
+    "checks": {
+      "0.1-positive-vs-policy_handoff": false,
+      "0.1-positive-vs-b2_capped": false,
+      "0.1-positive-vs-policy_capped": false,
+      "0.1-preserves-uncapped-b2": false,
+      "1.0-positive-vs-policy_handoff": false,
+      "1.0-positive-vs-b2_capped": false,
+      "1.0-positive-vs-policy_capped": false,
+      "1.0-preserves-uncapped-b2": false
+    },
+    "uncapped_b2_losses": {
+      "0.1": 3,
+      "1.0": 2
+    },
+    "passed": false,
+    "scope": "targeted TRAIN screen only"
+  },
+  "attempt_limits_opt_in": true,
+  "handoff_opt_in": true
+}

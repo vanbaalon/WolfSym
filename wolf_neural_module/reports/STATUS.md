@@ -4,13 +4,28 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+Native **0.3.7** adds opt-in per-attempt limits and immediate neural takeover on
+an attempt timeout. The [round-sixteen comparison](round16_attempt_limits.json)
+rejects the blanket 50 ms / quarter-remaining cap: capped hybrid versus ordinary
+hybrid is **0 / 14 / 2** at 0.1 s and **1 / 13 / 2** at one second. It rescues
+the stalled 2,957-leaf case to 2,073, but loses valuable larger-input continuations.
+The [post-hoc action diagnosis](round16_attempt_failure_diagnosis.json) matches
+six censored actions to successful uncapped selected paths: useful factoring
+takes 93–95 ms and numerator work 139–140 ms. Next: bounded deferral and one
+larger retry within the original allowance, then proposal-work reuse and fresh
+budget-aware supervision. [Contract, results and staged next changes](../docs/PERFORMANCE_ROUND_16.md).
+All **264 returned paths replay**. Qualification passes **679 ON / 551 OFF**,
+128 optional skips, **97 / 74 C++ tests**, and native ASan/UBSan and TSan with
+5,493 assertions each. Default traces and selected weights stay unchanged;
+attempt limits and handoff remain opt-in, with no wider or frozen evaluation.
+
 The user's **deterministic-first, neural-on-plateau** mode is implemented in
 native 0.3.6 and the public API (`handoff=True`). The [round-fifteen screen](round15_handoff.json)
 replays 288 returned paths. Handoff versus B2 is **6 / 23 / 3** at 0.1 s and
 **1 / 31 / 0** at one second; one-second quality is worse than neural-from-start.
 The gate fails, so handoff stays opt-in. It escapes some plateaus, but a long
-deterministic operation can prevent takeover. Next: bounded attempts within the
-same allowance, then proposal-work reuse and budget-specific supervision.
+deterministic operation can prevent takeover. Bounded attempts are now tested
+above; proposal-work reuse and budget-specific supervision remain open.
 [Contract, use and results](../docs/PERFORMANCE_ROUND_15.md). Qualification passes
 **676 ON / 550 OFF**, 126 optional skips, native sanitizers and unchanged default
 B2 traces. No selected weights, public default or frozen-test access changes.

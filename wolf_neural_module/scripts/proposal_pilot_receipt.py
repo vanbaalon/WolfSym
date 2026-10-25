@@ -1,5 +1,6 @@
 """Publish a compact, hash-linked receipt for the completed TRAIN screen."""
 import argparse
+from collections import Counter
 import re
 from pathlib import Path
 from statistics import mean
@@ -24,7 +25,7 @@ def main():
     parser.add_argument('--runs', type=Path, required=True)
     parser.add_argument('--diagnostic', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--round', type=int, choices=(13,14,15), default=13)
+    parser.add_argument('--round', type=int, choices=(13,14,15,16), default=13)
     args = parser.parse_args()
     args.runs,args.diagnostic,args.output = (p.resolve() for p in (args.runs,args.diagnostic,args.output))
     if args.output.exists():raise FileExistsError('receipt is immutable')
@@ -66,7 +67,7 @@ def main():
                 'mean_states_expanded': mean(r['states_expanded'] for r in group),
                 'mean_network_seconds': mean(r['network_seconds'] for r in group),
                 'max_supervisor_overrun_seconds': max(r['overrun'] for r in group)}
-            if args.round==15:
+            if args.round>=15:
                 telemetry[method][str(budget)].update({
                     'active_handoffs':sum(r['handoff_status']=='active' for r in group),
                     'waiting':sum(r['handoff_status']=='waiting' and r['worker_completed'] for r in group),
@@ -74,6 +75,11 @@ def main():
                     'handoff_fallbacks':sum(r['handoff_status']=='fallback' for r in group),
                     'mean_takeover_seconds':mean([r['handoff_seconds'] for r in group if r['handoff_actions']]) if any(r['handoff_actions'] for r in group) else None,
                     'max_handoff_candidates_scored':max(r['handoff_scored'] for r in group)})
+            if args.round>=16:
+                telemetry[method][str(budget)].update({
+                    'attempt_timeouts':sum(r['attempt_timeouts'] for r in group),
+                    'max_attempt_overrun_seconds':max(r['attempt_overrun_seconds'] for r in group),
+                    'timeout_triggered_handoffs':sum(r['handoff_reason']=='attempt_timeout' for r in group)})
     startup = []
     for row in diagnostic['observations']:
         envelope = full[args.diagnostic, row['case'], row['seconds'], row['method'], row['block']]
@@ -82,6 +88,14 @@ def main():
             'first_proposal_seconds', 'first_attempt_seconds', 'worker_completed')} | {
             'trace_complete': bool(row['worker_completed'] and trace and not trace['omitted_events']),
             'attempts': [{k: e[k] for k in ('operation', 'target', 'elapsed_seconds')} for e in (trace or {}).get('events', []) if e['kind'] == 'attempt'][:2]})
+        if args.round>=16:
+            events=(trace or {}).get('events',[])
+            timed_out=[e for e in events if e['outcome']=='attempt_time']
+            startup[-1].update({k:row[k] for k in ('attempt_timeouts','attempt_overrun_seconds','handoff_reason','handoff_status','handoff_actions','handoff_seconds')})
+            startup[-1].update({
+                'enumeration_seconds':sum(e['duration_seconds'] for e in events if e['kind']=='enumerate'),
+                'attempt_timeout_operations':dict(Counter(e['operation'] for e in timed_out)),
+                'attempt_timeout_phases':dict(Counter(e['kind'] for e in timed_out))})
     cases = []
     failures = []
     for row in rows:
@@ -90,7 +104,7 @@ def main():
             failures.append({k: row[k] for k in ('case', 'method', 'seconds','block')} | {
                 'failures': result['stats']['failures'], 'returned_check': result['check'], 'stop_reason': result['stop_reason']})
     contrasts = [('policy_staged','policy')] if args.round==13 else [('policy_typed','policy'),('policy_typed','policy_staged'),('b2_typed','b2')]
-    if args.round==15:contrasts=config['pairs']
+    if args.round>=15:contrasts=config['pairs']
     for left,right in contrasts:
         for budget, comparison in report['comparisons'][left+'-vs-'+right].items():
             changed = [r for r in comparison['pairs'] if r['delta']]
@@ -107,7 +121,7 @@ def main():
         found=re.search(pattern,'\n'.join(qualification['checks'][name]['tail']))
         if not found:raise ValueError('qualification count unavailable: '+name)
         return int(found[1])
-    document = {'schema': f'neural-round{args.round}-proposals/1', 'date': '2026-10-25', 'implementation_commit': {13:'7ee612e',14:'4ab0278',15:'004cea8'}[args.round],
+    document = {'schema': f'neural-round{args.round}-proposals/1', 'date': '2026-10-25', 'implementation_commit': {13:'7ee612e',14:'4ab0278',15:'004cea8',16:'c9ecd7a'}[args.round],
         'kernel': report['identity']['kernel'], 'artifacts': artifacts, 'inputs': inputs, 'ancestry_components': len({r['component'] for r in rows}),
         'timed_requests': len(rows), 'diagnostic_requests': len(startup), 'paths_replayed': len(rows) + len(startup),
         'comparisons': compact(report['comparisons']), 'large_comparisons': compact(report['large_comparisons']),
@@ -145,6 +159,19 @@ def main():
         document['engineering_gate']={'checks':checks,'passed':all(checks.values()),'scope':'targeted TRAIN screen only'}
         document['handoff_opt_in']=True
         document['limits'].append('outcome-selected TRAIN slice; handoff cannot interrupt an in-flight operation')
+    if args.round==16:
+        checks={};by={(r['case'],r['seconds'],r['block'],r['method']):r for r in rows};lost={}
+        for budget in config['budgets']:
+            for comparator in ('policy_handoff','b2_capped','policy_capped'):
+                item=document['comparisons']['policy_handoff_capped-vs-'+comparator][str(budget)]
+                checks[f'{budget}-positive-vs-{comparator}']=item['mean_root_normalized_gain']>0
+            group=[r for r in rows if r['seconds']==budget and r['method']=='policy_handoff_capped']
+            lost[str(budget)]=sum(r['after']>by[r['case'],r['seconds'],r['block'],'b2']['after'] for r in group)
+            checks[f'{budget}-preserves-uncapped-b2']=lost[str(budget)]==0
+        document['engineering_gate']={'checks':checks,'uncapped_b2_losses':lost,'passed':all(checks.values()),'scope':'targeted TRAIN screen only'}
+        document['attempt_limits_opt_in']=True
+        document['handoff_opt_in']=True
+        document['limits'].extend(['timeouts are censored work, not impossible or bad actions','proposal enumeration is outside the per-attempt cap'])
     save(args.output, document)
 
 
