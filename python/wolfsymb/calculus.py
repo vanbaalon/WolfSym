@@ -665,6 +665,25 @@ def _int_exp_poly(e: Expr, x: Expr):
     return total
 
 
+def _rational_in(e: Expr, x: Expr) -> bool:
+    """e is a rational function of x itself: x enters only through sums, products and integer powers
+    (no exp(x), log(x), sin(x) as atoms)."""
+    stack = [e]
+    while stack:
+        n = stack.pop()
+        if not _depends(n, x):
+            continue
+        if n.kind == "symbol":
+            continue
+        if n.kind in ("add", "mul"):
+            stack.extend(n.args)
+        elif n.kind == "pow" and n.args[1].is_number() and _int_value(n.args[1]) == n.args[1]:
+            stack.append(n.args[0])
+        else:
+            return False
+    return True
+
+
 def _int_special(e: Expr, x: Expr):
     """Antiderivatives with erf and Ei: P(x) exp(A x^2 + B x + C) (completing the square, then the
     reduction 2A I_n = x^(n-1) e^q - (n-1) I_(n-2) - B I_(n-1)), and R(x) exp(alpha x + beta) for
@@ -679,7 +698,7 @@ def _int_special(e: Expr, x: Expr):
                 arg = arg + f.args[0]
             elif f.kind == "pow" and f.args[0].kind == "call" and f.args[0].name == "exp" and f.args[1].is_number():
                 arg = arg + f.args[1] * f.args[0].args[0]
-            elif _depends(f, x) and not _is_rational(f, x):
+            elif _depends(f, x) and not _rational_in(f, x):
                 return None
             else:
                 R = R * f
@@ -817,7 +836,7 @@ def _candidates(e: Expr, x: Expr):
 
 
 def _int_substitution(e: Expr, x: Expr, depth: int):
-    t = symbol("wsSubst")
+    t = symbol(f"wsSubst{depth}")          # one name per depth: a nested substitution must not reuse it
     for u in _candidates(e, x):
         du = diff(u, x)
         if du == 0:
@@ -1014,14 +1033,63 @@ def _limit(F: Expr, x: Expr, point, side: str = "both"):
     return None
 
 
-def _at(F: Expr, x: Expr, point, side: str):
+def _known_positive(e: Expr) -> bool:
+    """e is positive by its form: positive numbers, positive-assumed symbols, sums and products of them."""
+    if e.kind == "number":
+        from .api import im as im_part
+        return im_part(e) == 0 and e.to_python() > 0
+    if e.kind == "symbol":
+        return bool(e.assumptions & (1 << 1))
+    if e.kind == "constant":
+        return True
+    if e.kind in ("add", "mul"):
+        return all(_known_positive(t) for t in e.args)
+    return False
+
+
+def _decaying_exponentials(F: Expr, x: Expr, sign: int, conditions: list) -> Expr:
+    """F with each exp(s x + c) whose slope s is symbolic replaced by 0 at x -> sign oo, recording
+    Re(s sign) < 0 (int_0^oo exp(-a x) dx = 1/a when Re a > 0)."""
+    from .api import lt, re as re_part
+    def visit(n, new):
+        if n.kind == "call" and n.name == "exp" and _depends(n.args[0], x):
+            lin = _linear(n.args[0], x)
+            if lin is not None and not lin[0].is_number():
+                slope = lin[0] * sign
+                if not _known_positive(-slope):
+                    conditions.append(lt(number(0), re_part(-slope)))
+                return number(0)
+        return rebuild_node(n, new) if new else n
+    return _walk(F, visit, {})
+
+
+def _zero_powers(v: Expr, conditions: list) -> Expr:
+    """0^e with a symbolic exponent: 0 when Re e > 0 (the condition is recorded), as at the endpoint of
+    int_0^1 x^a dx."""
+    from .api import lt, re as re_part
+    def visit(n, new):
+        if n.kind == "pow" and n.args[0] == 0 and not n.args[1].is_number():
+            if not _known_positive(n.args[1]):
+                conditions.append(lt(number(0), re_part(n.args[1])))
+            return number(0)
+        return rebuild_node(n, new) if new else n
+    return _walk(v, visit, {})
+
+
+def _at(F: Expr, x: Expr, point, side: str, conditions=None):
     if _is_inf(point):
         v = _limit(F, x, point)
+        if v is None and conditions is not None:
+            sign = 1 if str(point) == "oo" else -1
+            v = _limit(_decaying_exponentials(F, x, sign, conditions), x, point)
         if v is None:
             raise UnsupportedDomainError(f"integrate: the limit at {point} is not decided")
         return v
     try:
-        v = together(substitute(F, {x: point}))
+        v = substitute(F, {x: point})
+        if conditions is not None:
+            v = _zero_powers(v, conditions)
+        v = together(v)
         if "zoo" not in str(v) and "Indeterminate" not in str(v):
             return v
     except Exception:
@@ -1032,7 +1100,7 @@ def _at(F: Expr, x: Expr, point, side: str):
     return v
 
 
-def integrate(f, x, a=None, b=None):
+def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30):
     """The antiderivative of f in x (no constant), or the definite integral from a to b
     (a, b may be -oo, oo). Rules: powers and polynomials, rational functions (partial
     fractions with Hermite reduction of repeated factors: logarithms and arctangents),
@@ -1040,14 +1108,27 @@ def integrate(f, x, a=None, b=None):
     times exp(linear) with linear denominators (Ei), sines and cosines
     of linear arguments (and their products), polynomials times logarithms, derivatives of
     unknown functions, the substitution rule, and Gaussian moments over the real line. The
-    antiderivative is differentiated and compared with f before it is used."""
+    antiderivative is differentiated and compared with f before it is used; a definite result is
+    compared with the numerical integral (with sample values for parameters) before it is returned.
+    A result valid only under a convergence condition is piecewise(value, condition, divergent()).
+
+    backend="arb": the numerical integral as a Ball (wolfsymb.integration.integrate_numeric:
+    certified by Arb's integrator where possible, else a double-exponential estimate with
+    certified=False)."""
     f, x = _as_expr(f), _as_expr(x)
+    if backend == "arb":
+        if a is None or b is None:
+            raise UnsupportedDomainError("integrate(..., backend='arb') needs limits a and b")
+        from .integration import integrate_numeric
+        return integrate_numeric(f, x, a, b, digits)
+    if backend != "exact":
+        raise UnsupportedDomainError(f"integrate: unknown backend {backend!r}")
     if a is not None:
         a = a if _is_inf(a) else _as_expr(a)
         b = b if _is_inf(b) else _as_expr(b)
         g = _gaussian(f, x, a, b)
         if g is not None:
-            return simplify_full(g)
+            return _verified(simplify_full(g), f, x, a, b)
     F = _antiderivative(f, x)
     if F is None:
         raise UnsupportedDomainError(f"integrate: no antiderivative found for {f}")
@@ -1056,7 +1137,46 @@ def integrate(f, x, a=None, b=None):
     F = simplify_full(F)
     if a is None:
         return F
-    return simplify_full(_at(F, x, b, "-") - _at(F, x, a, "+"))
+    conditions = []
+    value = simplify_full(_at(F, x, b, "-", conditions) - _at(F, x, a, "+", conditions))
+    value = _verified(value, f, x, a, b)
+    if conditions:
+        from .api import and_, function, piecewise
+        return piecewise([(value, and_(*conditions))], default=function("divergent", 0)())
+    return value
+
+
+def _sample_values(e: Expr):
+    """Rational sample values for the parameters of e (positive ones where the symbol is declared so)."""
+    vals = {}
+    picks = [rational(7, 5), rational(11, 6), rational(13, 9), rational(17, 7), rational(5, 3)]
+    for k, s in enumerate(sorted(free_symbols(e), key=str)):
+        v = picks[k % len(picks)]
+        vals[s] = -v if (s.assumptions & (1 << 2)) else v      # bit 2: negative
+    return vals
+
+
+def _verified(value: Expr, f: Expr, x: Expr, a, b) -> Expr:
+    """value, after comparing it with the numerical integral (parameters given sample values). A
+    disagreement raises; when the numerical integral cannot be computed the value is returned as is."""
+    from .api import evaluate
+    from .errors import WolfSymbError
+    from .integration import integrate_numeric
+    params = _sample_values(f) if free_symbols(f) - {x} else {}
+    params.pop(x, None)
+    try:
+        fv = substitute(f, params) if params else f
+        av = a if _is_inf(a) else (substitute(a, params) if params else a)
+        bv = b if _is_inf(b) else (substitute(b, params) if params else b)
+        num = integrate_numeric(fv, x, av, bv, 20)
+        got = evaluate(substitute(value, params) if params else value, backend="arb", digits=20)
+    except (WolfSymbError, ValueError, ZeroDivisionError):
+        return value
+    scale = max(1.0, abs(complex(num)))
+    if abs(complex(got) - complex(num)) > 1e-12 * scale + 10 * num.radius:
+        raise UnsupportedDomainError(f"integrate: the result {value} disagrees with the numerical integral "
+                                     f"{num} (internal error; please report)")
+    return value
 
 
 # ---------------------------------------------------------------- ordinary differential equations

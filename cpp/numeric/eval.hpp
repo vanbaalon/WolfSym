@@ -30,6 +30,22 @@ struct BallResult {
 // numerical implementation, NumericalPrecisionError if accuracy is not reached.
 BallResult evaluate_arb(const Expr& e, long digits);
 
+// Certified definite integral of f over the segment [a, b] in the complex plane (closed endpoints, a
+// straight path), by Arb's adaptive Gauss-Legendre integrator with certified holomorphy checks:
+// accurate = the enclosure reaches `digits` digits; converged = the integrator met its goal. Endpoint
+// singularities and infinite intervals are handled by the caller (substitutions).
+struct IntegralResult {
+    BallResult ball;
+    bool accurate = false;
+    bool converged = false;
+};
+IntegralResult integrate_arb(const Expr& f, const Expr& x, const Expr& a, const Expr& b, long digits);
+// Double-exponential estimates (not certified; the radius is the difference of the last two levels):
+// tanh-sinh on [a, b], exp-sinh on [a, oo). They never evaluate f at an endpoint, so logarithmic and
+// removable endpoint singularities and exponentially decaying tails are fine.
+IntegralResult integrate_de(const Expr& f, const Expr& x, const Expr& a, const Expr& b, long digits);
+IntegralResult integrate_de_infinite(const Expr& f, const Expr& x, const Expr& a, long digits);
+
 // Batch evaluation (GFX-CORE-005): the outputs at each point, a point giving values (closed
 // expressions, usually numbers) to the input symbols. One evaluator per point and precision serves
 // all outputs, so shared subexpressions are evaluated once; the precision is raised per point for

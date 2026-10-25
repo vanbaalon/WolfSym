@@ -3,6 +3,8 @@
 
 #include <flint/acb.h>
 #include <flint/acb_dirichlet.h>
+#include <flint/acb_calc.h>
+#include <flint/arb_calc.h>
 #include <flint/acb_elliptic.h>
 #include <flint/acb_hypgeom.h>
 #include <flint/arb.h>
@@ -93,6 +95,9 @@ public:
     // box: inputs are enclosures of whole boxes (GFX-CORE-007); undecided conditions and jumps then give
     // the hull of the possible values instead of Undecided.
     explicit Evaluator(slong prec, bool box = false) : prec_(prec), box_(box) {}
+    // analytic: the value must also certify holomorphy on the input balls (Arb's integrator, order 1);
+    // a function that may not be holomorphic there gives a non-finite value.
+    void set_analytic(bool a) { analytic_ = a; }
 
     // Truth of a predicate: 1 true, 0 false, -1 not decided at this precision (Kleene logic for
     // and/or/not; ordering needs real values; non-finite values are undecided).
@@ -271,7 +276,64 @@ private:
         throw UnsupportedDomainError("evaluate: '" + name + "' takes real values");
     }
 
+    // z touches the real interval [lo, hi] (lo, hi may be infinite): a branch cut along the real axis.
+    static bool touches_real(const acb_struct* z, double lo, double hi) {
+        if (!arb_contains_zero(acb_imagref(z))) return false;
+        arb_t b;
+        arb_init(b);
+        bool outside = false;
+        if (std::isfinite(hi)) { arb_set_d(b, hi); outside = arb_gt(acb_realref(z), b); }
+        if (!outside && std::isfinite(lo)) { arb_set_d(b, lo); outside = arb_lt(acb_realref(z), b); }
+        arb_clear(b);
+        return !outside;
+    }
+
+    // On the current balls, may this call fail to be holomorphic (a cut, a non-holomorphic function)?
+    bool maybe_not_holomorphic(const CallNode& c) {
+        if (c.head->is_derivative()) return false;
+        if (c.head->special == Special::Min || c.head->special == Special::Max) return true;
+        if (c.head->special == Special::MPL) return true;                   // conservative
+        if (c.head->special == Special::HPL)
+            return touches_real(at(c.args[0]), -INFINITY, 0) || touches_real(at(c.args[0]), 1, INFINITY);
+        if (c.head->special != Special::None) return false;
+        const acb_struct* x = c.args.empty() ? nullptr : at(c.args[0]);
+        auto integer_order = [&]() { return is_integer_number(c.args[0]); };
+        switch (c.head->builtin) {
+            case Builtin::Re: case Builtin::Im: case Builtin::Conjugate: case Builtin::Abs: case Builtin::Arg:
+            case Builtin::ATan2: case Builtin::Floor: case Builtin::Ceil: case Builtin::Truncate: case Builtin::Round:
+            case Builtin::FractionalPart: case Builtin::Sign: case Builtin::UnitStep:
+                return true;
+            case Builtin::ASin: case Builtin::ACos: case Builtin::ATanh:
+                return touches_real(x, -INFINITY, -1) || touches_real(x, 1, INFINITY);
+            case Builtin::ACosh: return touches_real(x, -INFINITY, 1);
+            case Builtin::ATan: case Builtin::ASinh: {          // cuts on the imaginary axis, |Im| >= 1
+                acb_t t;
+                acb_init(t);
+                acb_mul_onei(t, x);
+                bool hit = touches_real(t, -INFINITY, -1) || touches_real(t, 1, INFINITY);
+                acb_clear(t);
+                return hit;
+            }
+            case Builtin::BesselY: case Builtin::BesselK: return touches_real(at(c.args[1]), -INFINITY, 0);
+            case Builtin::BesselJ: case Builtin::BesselI:
+                return !integer_order() && touches_real(at(c.args[1]), -INFINITY, 0);
+            case Builtin::EllipticK: case Builtin::EllipticE: return touches_real(x, 1, INFINITY);
+            case Builtin::ExpIntegralEi: return touches_real(x, -INFINITY, 0);
+            case Builtin::ExpIntegralE: return touches_real(at(c.args[1]), -INFINITY, 0);
+            default: return false;
+        }
+    }
+
     void step(const Expr& n, acb_t r) {
+        if (analytic_ && (is_predicate(n) || (n.kind() == Kind::Call &&
+                                              as<CallNode>(n).head->special == Special::Piecewise))) {
+            acb_indeterminate(r);           // conditions: not holomorphic across their boundaries
+            return;
+        }
+        if (analytic_ && n.kind() == Kind::Call && maybe_not_holomorphic(as<CallNode>(n))) {
+            acb_indeterminate(r);
+            return;
+        }
         if (is_predicate(n)) {  // a predicate as a value: 1 or 0
             int t = truth(n);
             if (t < 0 && !box_) throw Undecided{};
@@ -332,7 +394,7 @@ private:
             case Kind::Pow: {
                 auto& p = as<PowNode>(n);
                 if (is_integer_number(p.exp)) acb_pow_fmpz(r, at(p.base), fmpq_numref(num_of(p.exp).re()), prec_);
-                else acb_pow(r, at(p.base), at(p.exp), prec_);
+                else acb_pow_analytic(r, at(p.base), at(p.exp), analytic_, prec_);
                 return;
             }
             case Kind::Call: {
@@ -393,7 +455,7 @@ private:
                 const acb_struct* x = at(c.args[0]);
                 switch (c.head->builtin) {
                     case Builtin::Exp: acb_exp(r, x, prec_); return;
-                    case Builtin::Log: acb_log(r, x, prec_); return;
+                    case Builtin::Log: acb_log_analytic(r, x, analytic_, prec_); return;
                     case Builtin::Sin: acb_sin(r, x, prec_); return;
                     case Builtin::Cos: acb_cos(r, x, prec_); return;
                     case Builtin::Tan: acb_tan(r, x, prec_); return;
@@ -517,6 +579,7 @@ private:
 
     slong prec_;
     bool box_ = false;
+    bool analytic_ = false;
     std::deque<Ball> balls_;
     ExprMap<size_t> index_;
     ExprMap<int> truth_;
@@ -823,6 +886,254 @@ BoxResult evaluate_box(const std::vector<Expr>& outputs, const std::vector<Expr>
         // boxes not reached keep the status Unresolved
     }
     return res;
+}
+
+namespace {
+
+struct Integrand {
+    Expr f, x;
+};
+
+// The integrand at a ball for Arb's integrator; order 1 asks for certified holomorphy as well. A failure
+// (an undefined value, an error) is a non-finite value: the integrator then subdivides or bounds directly.
+int integrand_callback(acb_ptr out, const acb_t inp, void* param, slong order, slong prec) {
+    auto* in = static_cast<Integrand*>(param);
+    try {
+        Evaluator ev(prec);
+        ev.set_analytic(order == 1);
+        ev.bind_ball(in->x, inp);
+        acb_set(out, ev.value(in->f));
+    } catch (...) {
+        acb_indeterminate(out);
+    }
+    return 0;
+}
+
+}  // namespace
+
+IntegralResult integrate_arb(const Expr& f, const Expr& x, const Expr& a, const Expr& b, long digits) {
+    if (digits < 1 || digits > 10000) throw UnsupportedDomainError("integrate: digits must be between 1 and 10000");
+    if (x.kind() != Kind::Symbol) throw UnsupportedDomainError("integrate: the variable must be a symbol");
+    const slong want = (slong)std::ceil(digits * 3.3219280948873623) + 4;
+    Integrand in{f, x};
+    IntegralResult out;
+    slong prec = want + 32;
+    for (int attempt = 0; attempt < 4; ++attempt, prec *= 2) {
+        check_deadline();
+        Ball A, B, r;
+        evaluate_acb_at(a, A.v, prec);
+        evaluate_acb_at(b, B.v, prec);
+        mag_t tol;
+        mag_init(tol);
+        mag_set_ui_2exp_si(tol, 1, -want);
+        acb_calc_integrate_opt_t opt;
+        acb_calc_integrate_opt_init(opt);
+        opt->eval_limit = 100000 << attempt;     // a non-holomorphic or singular integrand fails fast
+        opt->depth_limit = 120;
+        int status = acb_calc_integrate(r.v, integrand_callback, &in, A.v, B.v, want, tol, opt, prec);
+        mag_clear(tol);
+        out.converged = status == ARB_CALC_SUCCESS;
+        if (acb_is_finite(r.v) && ball_accurate(r.v, want)) {
+            out.ball = ball_result(r.v, digits);
+            out.accurate = true;
+            return out;
+        }
+        if (acb_is_finite(r.v)) out.ball = ball_result(r.v, digits);
+    }
+    out.accurate = false;
+    return out;
+}
+
+namespace {
+
+// |f| |w| < 2^-cut for the enclosures f and w.
+bool negligible(const acb_t f, const acb_t w, slong cut) {
+    mag_t mf, mw;
+    mag_init(mf);
+    mag_init(mw);
+    acb_get_mag(mf, f);
+    acb_get_mag(mw, w);
+    mag_mul(mf, mf, mw);
+    bool small = mag_cmp_2exp_si(mf, -cut) < 0;
+    mag_clear(mf);
+    mag_clear(mw);
+    return small;
+}
+
+// Double-exponential quadrature (not certified): the sum over t = k h of w(t) f(x(t)), refining h until two
+// levels agree. `point` sets x and the weight w for a given t; a term whose weight is below 2^-cut is
+// dropped (also when f is not finite there: an endpoint singularity too close to evaluate).
+template <class Point>
+IntegralResult de_quadrature(const Expr& f, const Expr& x, long digits, Point point) {
+    const slong want = (slong)std::ceil(digits * 3.3219280948873623) + 4;
+    const slong prec = want + 64;
+    const slong cut = want + 40;
+    IntegralResult out;
+    Ball sum, prev, I, term, xt, wt, fv, diff;
+    acb_zero(sum.v);
+    bool have_prev = false;
+    for (int level = 0; level <= 12; ++level) {
+        check_deadline();
+        arb_t h, t;
+        arb_init(h);
+        arb_init(t);
+        arb_one(h);
+        arb_mul_2exp_si(h, h, -level - 1);                 // h = 2^-(level+1)
+        bool failed = false;
+        for (int dir : {1, -1}) {
+            int quiet = 0;
+            for (long k = (level == 0 ? (dir > 0 ? 0 : 1) : 1); k < 200000; k += (level == 0 ? 1 : 2)) {
+                arb_mul_si(t, h, dir * k, prec);
+                point(xt.v, wt.v, t, prec);
+                bool tiny = false;                   // the weight is negligible: |w| < 2^-cut
+                if (acb_is_finite(wt.v)) {
+                    mag_t mw;
+                    mag_init(mw);
+                    acb_get_mag(mw, wt.v);
+                    tiny = mag_cmp_2exp_si(mw, -cut) < 0;
+                    mag_clear(mw);
+                }
+                bool ok = true;
+                try {
+                    // more precision for a value that lost accuracy (cancellation inside a special
+                    // function), up to 4x
+                    // the node at its exact midpoint: some functions have poor enclosures on balls (Arb's
+                    // Bessel K and Y at large arguments), and moving a node by 2^-prec is negligible here
+                    acb_get_mid(xt.v, xt.v);
+                    for (slong p2 = prec; p2 <= 8 * prec; p2 *= 2) {
+                        Evaluator ev(p2);
+                        ev.bind_ball(x, xt.v);
+                        acb_set(fv.v, ev.value(f));
+                        ok = acb_is_finite(fv.v);
+                        if (!ok || acb_rel_accuracy_bits(fv.v) >= want + 8) break;
+                        if (acb_contains_zero(fv.v) && negligible(fv.v, wt.v, cut)) break;
+                    }
+                } catch (...) {
+                    ok = false;
+                }
+                if (!ok) {
+                    if (tiny) break;                                  // the endpoint is reached
+                    failed = true;
+                    break;
+                }
+                if (acb_contains_zero(fv.v) && negligible(fv.v, wt.v, cut)) {
+                    // f indistinguishable from 0 and the term below 2^-cut (a decayed tail with a loose
+                    // enclosure, K0(10^30) = [0 +- 1e-51]): no contribution, and quiet
+                    quiet += 1;
+                    if (quiet >= 3) break;
+                    continue;
+                }
+                acb_mul(term.v, wt.v, fv.v, prec);
+                acb_add(sum.v, sum.v, term.v, prec);
+                mag_t m;
+                mag_init(m);
+                acb_get_mag(m, term.v);
+                bool small = mag_cmp_2exp_si(m, -cut) < 0;
+                mag_clear(m);
+                quiet = small ? quiet + 1 : 0;
+                if (quiet >= 3) break;
+            }
+            if (failed) break;
+        }
+        if (failed) {
+            arb_clear(h);
+            arb_clear(t);
+            out.converged = false;
+            return out;
+        }
+        acb_mul_arb(I.v, sum.v, h, prec);
+        if (have_prev) {
+            acb_sub(diff.v, I.v, prev.v, prec);
+            mag_t e, scale;
+            mag_init(e);
+            mag_init(scale);
+            acb_get_mag(e, diff.v);
+            acb_get_mag(scale, I.v);
+            if (mag_cmp_2exp_si(scale, 0) < 0) mag_one(scale);
+            mag_mul_2exp_si(scale, scale, -want);
+            bool done = mag_cmp(e, scale) <= 0;
+            if (done) {
+                // the next refinement error is about the square of this one: report |diff| as the radius
+                mag_add(arb_radref(acb_realref(I.v)), arb_radref(acb_realref(I.v)), e);
+                out.ball = ball_result(I.v, digits);
+                out.accurate = true;
+                out.converged = true;
+                mag_clear(e);
+                mag_clear(scale);
+                arb_clear(h);
+                arb_clear(t);
+                return out;
+            }
+            mag_clear(e);
+            mag_clear(scale);
+        }
+        acb_set(prev.v, I.v);
+        have_prev = true;
+        arb_clear(h);
+        arb_clear(t);
+    }
+    if (acb_is_finite(I.v)) out.ball = ball_result(I.v, digits);
+    return out;
+}
+
+}  // namespace
+
+IntegralResult integrate_de(const Expr& f, const Expr& x, const Expr& a, const Expr& b, long digits) {
+    const slong prec = (slong)std::ceil(digits * 3.3219280948873623) + 68;
+    Ball A, B, D;
+    evaluate_acb_at(a, A.v, prec);
+    evaluate_acb_at(b, B.v, prec);
+    acb_sub(D.v, B.v, A.v, prec);
+    // tanh-sinh: u = pi/2 sinh t, sigma = 1/(1 + e^(-2u)), x = a + (b - a) sigma,
+    // dx/dt = (b - a) sigma (1 - sigma) * 2 * pi/2 cosh t
+    return de_quadrature(f, x, digits, [&](acb_t xt, acb_t wt, const arb_t t, slong p) {
+        arb_t u, e, sg, w, c;
+        arb_init(u); arb_init(e); arb_init(sg); arb_init(w); arb_init(c);
+        arb_sinh(u, t, p);
+        arb_const_pi(c, p);
+        arb_mul(u, u, c, p);
+        arb_mul_2exp_si(u, u, -1);
+        arb_mul_2exp_si(e, u, 1);
+        arb_neg(e, e);
+        arb_exp(e, e, p);                       // e^(-2u)
+        arb_add_ui(sg, e, 1, p);
+        arb_inv(sg, sg, p);                     // sigma
+        arb_sub_ui(w, sg, 1, p);
+        arb_neg(w, w);                          // 1 - sigma
+        arb_mul(w, w, sg, p);
+        arb_cosh(c, t, p);
+        arb_mul(w, w, c, p);
+        arb_const_pi(c, p);
+        arb_mul(w, w, c, p);                    // sigma (1 - sigma) pi cosh t
+        acb_mul_arb(xt, D.v, sg, p);
+        acb_add(xt, xt, A.v, p);
+        acb_mul_arb(wt, D.v, w, p);
+        arb_clear(u); arb_clear(e); arb_clear(sg); arb_clear(w); arb_clear(c);
+    });
+}
+
+IntegralResult integrate_de_infinite(const Expr& f, const Expr& x, const Expr& a, long digits) {
+    const slong prec = (slong)std::ceil(digits * 3.3219280948873623) + 68;
+    Ball A;
+    evaluate_acb_at(a, A.v, prec);
+    // exp-sinh: x = a + exp(pi/2 sinh t), dx/dt = pi/2 cosh t exp(pi/2 sinh t)
+    return de_quadrature(f, x, digits, [&](acb_t xt, acb_t wt, const arb_t t, slong p) {
+        arb_t u, c, w;
+        arb_init(u); arb_init(c); arb_init(w);
+        arb_sinh(u, t, p);
+        arb_const_pi(c, p);
+        arb_mul(u, u, c, p);
+        arb_mul_2exp_si(u, u, -1);
+        arb_exp(u, u, p);
+        acb_set_arb(xt, u);
+        acb_add(xt, xt, A.v, p);
+        arb_cosh(w, t, p);
+        arb_mul(w, w, c, p);
+        arb_mul_2exp_si(w, w, -1);
+        arb_mul(w, w, u, p);
+        acb_set_arb(wt, w);
+        arb_clear(u); arb_clear(c); arb_clear(w);
+    });
 }
 
 BallResult evaluate_arb(const Expr& e, long digits) {

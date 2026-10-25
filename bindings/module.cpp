@@ -471,6 +471,30 @@ NB_MODULE(_core, m) {
     m.def("truth_arb", [](const Expr& e, long digits) { return truth_arb(e, digits); }, nb::arg("expr"),
           nb::arg("digits") = 30, Release());
     m.def(
+        "integrate_arb",
+        [](const Expr& f, const Expr& x, const Expr& a, const Expr& b, long digits) {
+            IntegralResult r = integrate_arb(f, x, a, b, digits);
+            return std::make_tuple(r.ball.real, r.ball.imag, r.ball.real_d, r.ball.imag_d, r.ball.radius, r.accurate,
+                                   r.converged);
+        },
+        nb::arg("f"), nb::arg("x"), nb::arg("a"), nb::arg("b"), nb::arg("digits") = 30, Release());
+    m.def(
+        "integrate_de",
+        [](const Expr& f, const Expr& x, const Expr& a, const Expr& b, long digits) {
+            IntegralResult r = integrate_de(f, x, a, b, digits);
+            return std::make_tuple(r.ball.real, r.ball.imag, r.ball.real_d, r.ball.imag_d, r.ball.radius, false,
+                                   r.converged);
+        },
+        nb::arg("f"), nb::arg("x"), nb::arg("a"), nb::arg("b"), nb::arg("digits") = 30, Release());
+    m.def(
+        "integrate_de_infinite",
+        [](const Expr& f, const Expr& x, const Expr& a, long digits) {
+            IntegralResult r = integrate_de_infinite(f, x, a, digits);
+            return std::make_tuple(r.ball.real, r.ball.imag, r.ball.real_d, r.ball.imag_d, r.ball.radius, false,
+                                   r.converged);
+        },
+        nb::arg("f"), nb::arg("x"), nb::arg("a"), nb::arg("digits") = 30, Release());
+    m.def(
         "evaluate_box",
         [](const std::vector<Expr>& outputs, const std::vector<Expr>& inputs,
            const std::vector<std::vector<std::vector<Expr>>>& boxes, long prec) {
