@@ -4,6 +4,27 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+**Six clean scratch-learning diagnostics are trained and checked.**
+[Receipt](round20_clean_fit.json): three seeds × feasible-floor weights zero/one,
+140 updates each, with fifteen fitting roots and five held roots. The floor
+term improves held teacher-action NS2 regret in every paired seed: mean
+**0.02694 → 0.01519**. Constant scores still do better at **0.00500** on the four
+resolved holdout panels. This fails the small learning comparison; it is not a
+native B2 solver comparison or a model promotion.
+
+The floor term repairs the partition-function Horner choice in all seeds.
+One HMM collect-versus-denominator-expansion decision accounts for **89%** of
+remaining floor-arm regret. Fitting labels have two `num(expand)` examples and
+no resolved `den(expand)` example. Next acquire matched typed-operation contrasts
+on fitting states, retaining this negative result and treating further results
+on the now-inspected holdout as exploratory.
+
+All **5,472 NumPy/MLX/native predictions**, paired sampler orders, frozen heads
+and exact resume checks pass. Tests: **729 ON / 585 OFF**, 144 optional skips.
+All six checkpoints are diagnostic-only and rejected by the search policy
+loader. The selected runtime checkpoint, reserved transfer groups and failed
+original gates remain unchanged. [Results](../docs/PERFORMANCE_ROUND_19.md).
+
 **Intermediate decisions now have checked supervision and teacher-lineage gates.**
 [Receipt](round20_prefix_supervision.json): two independently compiled views have
 64 local panels each, reusing the same 20 fit roots across ten ancestry groups.

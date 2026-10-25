@@ -37,9 +37,9 @@ def test_root_folds_keep_prefixes_and_global_roles_and_reject_crossings():
     assert all(r['split']=='train' for v in rows.values() for r in v)
     bad=deepcopy(cases);bad[0]['provenance']['source_root_id']=next(r for r,v in fold['roots'].items() if v!=fold['case_roles'][bad[0]['id']])
     with pytest.raises(ValueError,match='prefix crossed'):H.apply(data,{'cases':bad,'root_holdout':fold})
-    bad=deepcopy(cases);bad[-1]['path_context']['source']=bad[0]['path_context']['source']
-    if fold['case_roles'][bad[-1]['id']]!=fold['case_roles'][bad[0]['id']]:
-        with pytest.raises(ValueError,match='full state crosses'):H.freeze(bad,partition)
+    bad=deepcopy(cases);other=next(c for c in bad if fold['case_roles'][c['id']]!=fold['case_roles'][bad[0]['id']])
+    other['path_context']['source']=bad[0]['path_context']['source']
+    with pytest.raises(ValueError,match='full state crosses'):H.freeze(bad,partition)
     held=deepcopy(cases);held[0]['split']='validation'
     with pytest.raises(ValueError,match='outer validation'):H.apply(data,{'cases':held,'root_holdout':fold})
     changed=deepcopy(fold);first=next(iter(changed['roots']));changed['roots'][first]='changed'

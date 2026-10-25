@@ -1,0 +1,249 @@
+{
+  "schema": "round20-clean-fit-receipt/1",
+  "date": "2026-10-25",
+  "implementation_commits": [
+    "ae8a207"
+  ],
+  "artifacts": {
+    "identity.json": {
+      "path": "local/round20-clean-fit-v2/identity.json",
+      "sha256": "7a530b69939ad2df8ce837dc74e594d4728cfb805a2ff1d0d84ab9e01f83910d"
+    },
+    "root-partition.json": {
+      "path": "local/round20-clean-fit-v2/root-partition.json",
+      "sha256": "c485f0c3bdb545f8d018c2a8fa58b85f217b3aaf56ab00a75ec77ea3d0a09065"
+    },
+    "view/dataset.json": {
+      "path": "local/round20-clean-fit-v2/view/dataset.json",
+      "sha256": "d6770198b7236555383cd4585d30606142fda7afb479b174ecb46ac29c6db887"
+    },
+    "report.json": {
+      "path": "local/round20-clean-fit-v2/report.json",
+      "sha256": "0fee27d6a453ea01371149b93c18c9c3798b6b8b9158c62ef8c1f41686567b2f"
+    },
+    "diagnosis.json": {
+      "path": "local/round20-clean-fit-v2/diagnosis.json",
+      "sha256": "102b548c35389846fb755a72ea0d8c6f00b7324a264323e29ebc2168645a19ee"
+    },
+    "parity.json": {
+      "path": "local/round20-clean-fit-v2/parity.json",
+      "sha256": "c4034ab71a31f778a8296d3b019d30403d280ce8e7313422b94dea91817bc486"
+    }
+  },
+  "config": {
+    "path": "configs/round20_clean_fit.json",
+    "sha256": "af64d83ab4fb59d9f977d2830006750074b54faee4a6d4fa4ece4504d7f11ce1"
+  },
+  "scope": {
+    "fitting_roots": 15,
+    "held_roots": 5,
+    "fitting_panels": 54,
+    "held_panels": 22,
+    "fitting_resolved_actions": 21,
+    "held_resolved_actions": 12,
+    "held_resolved_panels": 4,
+    "global_splits_preserved": true,
+    "inner_partition_unchanged": true,
+    "inner_transfer_expressions_opened": false,
+    "frozen_test_expressions_opened": false,
+    "teacher_provenance": "deterministic B2 only; strict clean loader required",
+    "checkpoint_selection": "final epoch; held roots unused for optimization, stopping or checkpoint selection"
+  },
+  "fits": [
+    {
+      "seed": 0,
+      "floor_weight": 0,
+      "steps": 140,
+      "checkpoint": {
+        "path": "local/round20-clean-fit-v2/fits/seed-0/floor-0/checkpoint.json",
+        "sha256": "d8d65c621814290442644eb5d29ca6153f0168179a08f08fa464d74060b5798a"
+      },
+      "checkpoint_id": "5fa92ab357fecf1f5f8e0d359819899bbd02c898e1cc7f43979e8d865ae3e95f",
+      "train_regret": 0.011490222025063954,
+      "holdout_regret": 0.025277776643633842,
+      "holdout_prediction_mse": 0.24956941678254388,
+      "holdout_floor_shortfall": 0.328476220369339,
+      "scratch_holdout_regret": 0.004999998956918716,
+      "frozen_heads_unchanged": true,
+      "search_use_rejected": true
+    },
+    {
+      "seed": 0,
+      "floor_weight": 1,
+      "steps": 140,
+      "checkpoint": {
+        "path": "local/round20-clean-fit-v2/fits/seed-0/floor-1/checkpoint.json",
+        "sha256": "04a44bff1db7a27bd8cb7257f7d978b3d1dfa331a86aa37bba4624235c680244"
+      },
+      "checkpoint_id": "56164075681e98aba58644c685e64eb0ea45eb09670dc32cf69ee7f2353179d9",
+      "train_regret": 0.012833118663235967,
+      "holdout_regret": 0.020277777686715126,
+      "holdout_prediction_mse": 0.15048858763090076,
+      "holdout_floor_shortfall": 0.05883278697729111,
+      "scratch_holdout_regret": 0.004999998956918716,
+      "frozen_heads_unchanged": true,
+      "search_use_rejected": true
+    },
+    {
+      "seed": 1,
+      "floor_weight": 0,
+      "steps": 140,
+      "checkpoint": {
+        "path": "local/round20-clean-fit-v2/fits/seed-1/floor-0/checkpoint.json",
+        "sha256": "9eff76b9b801f4eb893700ae1b94d0e0cc0e02d788d3914301fca6ac55ea811a"
+      },
+      "checkpoint_id": "085d4ccd08eede956771cfe1e8eb0d1728972e7bba3ec0580222ab93a753b29c",
+      "train_regret": 0.00598757656657004,
+      "holdout_regret": 0.02777777425944805,
+      "holdout_prediction_mse": 0.0840222248832335,
+      "holdout_floor_shortfall": 0.1448550820350647,
+      "scratch_holdout_regret": 0.002499997615814209,
+      "frozen_heads_unchanged": true,
+      "search_use_rejected": true
+    },
+    {
+      "seed": 1,
+      "floor_weight": 1,
+      "steps": 140,
+      "checkpoint": {
+        "path": "local/round20-clean-fit-v2/fits/seed-1/floor-1/checkpoint.json",
+        "sha256": "c0e6dda7f1ddef54b7a30c8f2b3a8474eace9e91572549050341d2816636723d"
+      },
+      "checkpoint_id": "2db6678ed593a23105eab5386cadc3b9be5a610eda04cb5697b3885af2e86c35",
+      "train_regret": 0.004559006500390491,
+      "holdout_regret": 0.002499997615814209,
+      "holdout_prediction_mse": 0.14565620186387765,
+      "holdout_floor_shortfall": 0.06284229457378387,
+      "scratch_holdout_regret": 0.002499997615814209,
+      "frozen_heads_unchanged": true,
+      "search_use_rejected": true
+    },
+    {
+      "seed": 2,
+      "floor_weight": 0,
+      "steps": 140,
+      "checkpoint": {
+        "path": "local/round20-clean-fit-v2/fits/seed-2/floor-0/checkpoint.json",
+        "sha256": "a8bf875fc4fc442f23cde1842b05412b01ab43a9ed463351760fd55e363c955a"
+      },
+      "checkpoint_id": "378a2436dc02955b92482fd1f6fff49480fa83a8757af0f12379781bb403148b",
+      "train_regret": 0.00598757656657004,
+      "holdout_regret": 0.02777777425944805,
+      "holdout_prediction_mse": 0.08648899237787457,
+      "holdout_floor_shortfall": 0.2280130535364151,
+      "scratch_holdout_regret": 0.0336111094802618,
+      "frozen_heads_unchanged": true,
+      "search_use_rejected": true
+    },
+    {
+      "seed": 2,
+      "floor_weight": 1,
+      "steps": 140,
+      "checkpoint": {
+        "path": "local/round20-clean-fit-v2/fits/seed-2/floor-1/checkpoint.json",
+        "sha256": "b1019f06ed9e38ed3ef6101ed69c5dfe120e9d378470a422c7acf849a6bb247b"
+      },
+      "checkpoint_id": "a7020f699e3f8705dacbc0a2731a8811c979c2db213675112f34e3276046ef5d",
+      "train_regret": 0.009975974539494408,
+      "holdout_regret": 0.022777775302529335,
+      "holdout_prediction_mse": 0.09324772537062358,
+      "holdout_floor_shortfall": 0.12147341668605804,
+      "scratch_holdout_regret": 0.0336111094802618,
+      "frozen_heads_unchanged": true,
+      "search_use_rejected": true
+    }
+  ],
+  "optimizer_updates_total": 840,
+  "parameters_per_model": 9150,
+  "epochs_per_fit": 20,
+  "sampler_orders_match_paired_arms": true,
+  "sampler_receipts": {
+    "0": {
+      "paired_order_sha256": "942f0a0b6038fdd27a6b42ad1f7ab89621bdd8d1af5bc6cbcca2ac047f3f5f3a",
+      "epochs": 20,
+      "examples_per_epoch": 54,
+      "final_rng_matches_both_arms": true
+    },
+    "1": {
+      "paired_order_sha256": "1e4c0e7fac104d5c87794bf9daa8f777bca31c3f6e341c6abecb43fa14eda5a8",
+      "epochs": 20,
+      "examples_per_epoch": 54,
+      "final_rng_matches_both_arms": true
+    },
+    "2": {
+      "paired_order_sha256": "19227e244d65043a24ef828aef9cbe9d255225f0103b96f02399ca0257b6ecf9",
+      "epochs": 20,
+      "examples_per_epoch": 54,
+      "final_rng_matches_both_arms": true
+    }
+  },
+  "summary_by_floor_weight": {
+    "0": {
+      "mean_best_known_regret": 0.026944441720843315,
+      "prediction_mse": 0.14002687801455063,
+      "mean_floor_shortfall": 0.23378145198027292
+    },
+    "1": {
+      "mean_best_known_regret": 0.015185183535019556,
+      "prediction_mse": 0.129797504955134,
+      "mean_floor_shortfall": 0.08104949941237767
+    }
+  },
+  "constant_baseline_holdout_regret": 0.004999998956918716,
+  "fit_operation_mean_holdout_regret": 0.0336111094802618,
+  "regret_reduction_vs_paired_control": {
+    "absolute": 0.011759258185823759,
+    "relative": 0.4364261211145151,
+    "positive_seeds": 3,
+    "seeds": 3
+  },
+  "diagnosis": {
+    "floor_repairs_partition_horner_choice_in_all_seeds": true,
+    "hmm_share_of_residual_floor_arm_regret": 0.8902439951834717,
+    "held_hmm_best": "collect(coeff_op=factor)",
+    "held_hmm_common_error": "den(inner_op=expand)",
+    "resolved_fit_den_expand_examples": 0,
+    "resolved_fit_num_expand_examples": 2,
+    "scope": "post-fit explanation of the same inspected four holdout panels; no new validation claim"
+  },
+  "qualification": {
+    "safe_resume": "new interrupted-training test matches uninterrupted weights exactly",
+    "frozen_cost_stop_semantic_heads": true,
+    "all_diagnostic_checkpoints_rejected_by_policy_loader": true,
+    "prediction_parity_rows": 5472,
+    "numpy_mlx_native_atol": 1e-05,
+    "numpy_mlx_native_rtol": 0.0001,
+    "python_on": {
+      "passed": 729,
+      "log": {
+        "path": "local/round20-clean-fit-v2/qualification-on.log",
+        "sha256": "196327cab95431de1c8938d044c72e7a5ee4fe881417c7a1ea0304e72c89bc46"
+      }
+    },
+    "python_off": {
+      "passed": 585,
+      "skipped": 144,
+      "log": {
+        "path": "local/round20-clean-fit-v2/qualification-off.log",
+        "sha256": "4383ea6b0c80e92f49851a0248feee5bda37a096166bad40fd4b387d84961834"
+      }
+    },
+    "native_sources_changed": false,
+    "native_qualification": "inherit unchanged frozen adapter build/sanitizer evidence"
+  },
+  "decision": {
+    "learning_preflight_beats_constant_baseline": false,
+    "original_curriculum_gate_passed": false,
+    "selected_runtime_checkpoint_changed": false,
+    "production_promoted": false,
+    "new_checkpoints_diagnostic_only": true,
+    "finding": "The feasible-route term improves paired held-root ranking regret in all three seeds and reduces floor shortfall; trained ranking still loses to constant scores on this tiny holdout.",
+    "next": "Use fitting-only unresolved-catalogue coverage to acquire matched operation/inner-operation contrasts, especially den(expand) versus collect(factor). Freeze a controlled follow-up before fitting; retain this original negative result and identify the holdout as already inspected.",
+    "limits": [
+      "Only four resolved held panels; two are nearly tied and one HMM decision dominates the loss.",
+      "Panel best-known NS2 regret is not native B2 solver performance or a global optimum.",
+      "The constant scorer uses deterministic action-ID tie-breaking; its good performance on four panels is not a broad baseline estimate.",
+      "The diagnostic checkpoints cannot guide search and no solver improvement is claimed."
+    ]
+  }
+}

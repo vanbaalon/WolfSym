@@ -606,3 +606,22 @@ scratch-learning diagnostic next, using fit-root holdouts; reconcile mixed value
 targets before fitting them. No optimizer update or promotion runs, no transfer
 advantage is established, and the original failed gate remains failed. Tests
 pass 727 ON / 584 OFF with 143 optional skips.
+
+### Clean scratch-learning diagnostic — 25 October 2026
+
+[Six scratch fits](../reports/round20_clean_fit.json) now compare floor weights
+zero/one across three paired seeds, with 15 fitting and five held roots inside
+fit ancestry. The floor term improves mean held best-known NS2 ranking regret
+from 0.02694 to 0.01519, but constant scores remain better at 0.00500 on just
+four resolved holdout panels. Return calibration improves; ranking does not yet
+beat the frozen trivial baseline. Diagnostic checkpoints cannot guide search,
+and the result establishes no solver or independent-transfer advantage.
+
+One HMM collect-versus-denominator-expansion decision drives 89% of remaining
+floor-arm regret. There are no resolved `den(expand)` fitting examples, despite
+two `num(expand)` examples. The next controlled intervention is fitting-only
+typed-operation contrast coverage, preserving the inspected holdout and original
+negative result, before architecture enlargement. All 5,472 prediction parity
+rows, exact resume and frozen-head checks pass; tests pass 729 ON / 585 OFF,
+with 144 optional skips. The selected runtime policy and original failed gates
+remain unchanged.

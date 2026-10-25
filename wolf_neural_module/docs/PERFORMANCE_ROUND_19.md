@@ -848,3 +848,64 @@ prediction error, feasible-floor shortfall and unmasked choice coverage. Four
 resolved holdout contrast panels make this a small learning check, not a solver
 or template-transfer experiment. Original failed gates and selected production
 defaults are unchanged, and negative results will be retained.
+
+## Clean learning result: floor supervision helps, ranking still needs coverage
+
+The [receipt](../reports/round20_clean_fit.json) pins the six final checkpoints at
+`local/round20-clean-fit-v2`, their 840 optimizer updates, exact source snapshots,
+root fold and diagnosis. Fifteen roots provide 54 fitting panels / 21 resolved
+actions; five held roots provide 22 panels / twelve resolved actions. Only four
+held panels have resolved sibling returns. All serialized global roles remain
+TRAIN, and the original inner-transfer groups remain unopened.
+
+Each of the six 9,150-parameter controllers runs twenty epochs and 140 updates.
+Reconstructed sampler orders match both arms in each seed, and checkpoint RNG
+states match the reconstruction. Cost, stop and semantic parameters remain
+identical to scratch initialization. Checkpoints are evaluated at the final
+epoch and retain `diagnostic=true`; normal policy loading rejects all six.
+Holdout scores do not select a checkpoint, training duration or winning seed.
+
+| Frozen diagnostic | Mean held best-known NS2 regret | Mean held prediction MSE |
+|---|---:|---:|
+| Constant scores, action-ID tie-break | 0.00500 | 0.32921 |
+| Fitting-only operation means | 0.03361 | 0.19348 |
+| Scratch training, no floor term | 0.02694 | 0.14003 |
+| Paired scratch training, floor weight one | 0.01519 | 0.12980 |
+
+The floor term reduces paired mean regret by 43.6%, with improvement in all
+three seeds, and reduces average positive-floor shortfall from 0.23378 to
+0.08105. It also improves return calibration relative to constant scores.
+However, both trained arms lose the frozen constant-score ranking comparison.
+This is an explicit negative learning preflight, not a solver-speed or LeafCount
+comparison against native B2. Four observed panels cannot support a broad
+generalization or significance claim. A post-hoc uniform-choice diagnostic is
+stored separately and does not replace the frozen constant baseline.
+
+The per-case outcomes narrow the next intervention:
+
+- The floor term changes the partition-function choice from root factoring to
+  the better Horner continuation in all three seeds, removing 0.02 local regret.
+- The wronskian alternatives differ by only 0.01; two seeds retain that small
+  error. The log-product-derivative alternatives tie at the observed return.
+- An HMM decision accounts for 89% of the floor arm's remaining regret. Its
+  checked `collect(coeff_op=factor)` return is 0.16; `den(inner_op=expand)` is
+  0.07889. Two floor-arm seeds choose denominator expansion. The fitting HMM
+  contrast includes denominator **factoring**, while the whole fitting set has
+  two numerator-expansion examples and **no resolved denominator-expansion
+  example**. Missing typed-operation coverage is a concrete hypothesis, not a
+  demonstrated encoder limitation.
+
+The next bounded data repair should use fitting states and their unresolved
+catalogues to select missing `(operation, inner_op, coeff_op)` contrasts.
+Compare denominator expansion against collection and reference actions under
+identical unguided budgets. No held expression or answer enters fitting; root
+roles remain fixed. Freeze the follow-up before its new teacher/model outcomes,
+retain the original result, and label any repeated use of these inspected
+holdouts as exploratory. Test this focused intervention before increasing model
+size or collecting another broad corpus.
+
+All 5,472 final NumPy/MLX/native prediction rows pass the existing float32
+tolerances. Exact interrupted training and frozen-head tests pass. Full module
+tests pass **729 ON / 585 OFF**, with 144 optional OFF skips. Native sources and
+the selected runtime checkpoint are unchanged; no model is production-promoted
+and no failed earlier gate is declared successful.
