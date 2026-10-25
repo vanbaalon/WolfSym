@@ -205,6 +205,9 @@ class Statistics:
     handoff_seconds: float = 0.0
     handoff_scored: int = 0
     handoff_repriced: int = 0
+    handoff_reason: str = ""
+    attempt_timeouts: int = 0
+    attempt_overrun_seconds: float = 0.0
     actions_attempted: int = 0
     states_checked: int = 0
     duplicate_states: int = 0

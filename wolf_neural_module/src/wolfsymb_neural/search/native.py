@@ -51,7 +51,7 @@ def from_raw_action(raw, budget, conditions=()):
 
 
 def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbent_callback=None, engine="module",
-           _checked_incumbent_callback=None):
+           _checked_incumbent_callback=None, attempt_limit=None):
     if incumbent_callback is not None and _checked_incumbent_callback is not None:
         raise ValueError('choose one incumbent callback contract')
     if engine not in ("module","parent"):raise ValueError("engine must be module or parent")
@@ -66,6 +66,10 @@ def search(expr, *, goal=None, budget=None, strategy="b2", session=None, incumbe
     limits = native_limits(budget)
     started = time.monotonic()
     session = session if session is not None else module.Session()
+    if attempt_limit is not None:
+        from ..learning.attempts import normalize,install
+        if strategy not in ('b2','neural') or engine!='module':raise ValueError('attempt limits require module B2 or neural search')
+        install(session,normalize(attempt_limit))
     # Prepare the identity fallback once, inside the same public allowance.
     # Previously conditions walked the original input three times, including
     # after verification had consumed the entire allowance.

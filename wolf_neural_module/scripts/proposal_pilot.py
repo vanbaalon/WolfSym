@@ -27,7 +27,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--seconds', type=float, default=1800)
     parser.add_argument('--diagnostic', action='store_true')
-    parser.add_argument('--round', type=int, choices=(13,14,15), default=13)
+    parser.add_argument('--round', type=int, choices=(13,14,15,16), default=13)
     parser.add_argument('--config', type=Path)
     args = parser.parse_args()
     if not 0 < args.seconds <= 3600:raise ValueError('one-hour job bound')
@@ -63,7 +63,7 @@ def main():
             kwargs = {'trace_events': trace['events'], 'trace_bytes': trace['bytes'], 'capture_states': trace['capture_states']} if args.diagnostic else {}
             solvers[arm] = stack.enter_context(DeadlineSolver(checkpoint if policy else None, profile=config['profile'],
                 max_children=config['max_children'], reserve_every=config['reserve_every'] if policy else 0,
-                reuse_admission=config['reuse_admission'], proposal_schedule=proposal,handoff=options.get('handoff'), **kwargs))
+                reuse_admission=config['reuse_admission'], proposal_schedule=proposal,handoff=options.get('handoff'),attempt_limit=options.get('attempt_limit'), **kwargs))
         for case in cases:
             path = prepared / case['artifact']
             if sha(path) != case['sha256']:raise ValueError('case changed')
@@ -89,8 +89,10 @@ def main():
                                 'path_replayed': True, 'elapsed': envelope['wall_seconds'], 'overrun': envelope['overrun_seconds'],
                                 'first_proposal_seconds': proposals[0] if proposals else None, 'first_attempt_seconds': attempts[0] if attempts else None,
                                 **{k: stats[k] for k in ('actions_attempted', 'states_expanded', 'identity_results', 'distinct_children', 'network_seconds')}}
-                            if args.round==15:
+                            if args.round>=15:
                                 row.update({k:stats[k] for k in ('handoff_status','handoff_actions','handoff_seconds','handoff_scored','handoff_repriced')})
+                            if args.round>=16:
+                                row.update({k:stats[k] for k in ('handoff_reason','attempt_timeouts','attempt_overrun_seconds')})
                             write_checked(path, {'observation': row, 'envelope': envelope})
                         rows.append({**row, 'artifact': str(path.relative_to(args.output)), 'sha256': sha(path)})
             print(json.dumps({'roots': len(rows) // (len(config['arms'])*len(config['budgets'])*blocks), 'observations': len(rows)}), flush=True)

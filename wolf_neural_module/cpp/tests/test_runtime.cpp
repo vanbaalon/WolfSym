@@ -5,6 +5,32 @@
 #include <limits>
 #include <set>
 using namespace wolfsymb::neural;
+TEST_CASE("attempt limits censor work without caching mathematical impossibility", "[neural][attempt-limits]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"attemptX");
+    auto e=wolfsymb::div(wolfsymb::sub(wolfsymb::pow_si(x,2),c->one()),wolfsymb::sub(x,c->one()));
+    Limits b;b.seconds=30;b.catalogue="v3";b.max_actions=1;
+    Session s;s.search_profile("audit-lazy");s.attempt_limits(1e-9,0);
+    NativeAction factor{e,e,"factor",{},{},"",""};s.pending_oracle({factor});
+    auto limited=s.search(e,b);REQUIRE(limited.stats.attempt_timeouts==1);REQUIRE(limited.value==e);REQUIRE_FALSE(limited.complete);
+    REQUIRE(limited.stats.actions_attempted==1);REQUIRE(limited.stats.pruning);REQUIRE(limited.stats.attempt_overrun_seconds>=0);
+    s.attempt_limits(0,0);auto retried=s.apply(e,factor,b);REQUIRE(KernelBridge::equal(e,retried));
+    REQUIRE(KernelBridge::statistics(retried).leaf_count<KernelBridge::statistics(e).leaf_count);
+    REQUIRE_THROWS_AS(s.attempt_limits(-1,0),std::invalid_argument);
+    REQUIRE_THROWS_AS(s.attempt_limits(0,1.1),std::invalid_argument);
+    s.attempt_limits(1,0);REQUIRE_THROWS_AS(s.search(e,b,"leaf_count","b4"),std::invalid_argument);
+}
+TEST_CASE("a capped attempt can hand off before the ordinary plateau threshold", "[neural][attempt-limits]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"timeoutHandoffX"),y=wolfsymb::symbol(c,"timeoutHandoffY");
+    auto e=wolfsymb::pow_si(wolfsymb::add(x,y),3);
+    auto model=std::make_shared<Controller>();model->dimension=413;model->input.assign(413*3,0);model->bias={1,-30,0};model->validate();
+    Limits b;b.seconds=30;b.catalogue="v3";b.max_actions=2;
+    Session s;s.search_profile("audit-lazy");s.install_controller(model);s.neural_handoff(1000000,3600,0,8,true);
+    REQUIRE_THROWS_AS(s.search(e,b,"leaf_count","neural"),std::invalid_argument);
+    s.attempt_limits(1e-9,.25);auto out=s.search(e,b,"leaf_count","neural");
+    REQUIRE(out.stats.handoff_status=="active");REQUIRE(out.stats.handoff_reason=="attempt_timeout");
+    REQUIRE(out.stats.handoff_actions==1);REQUIRE(out.stats.actions_attempted==2);REQUIRE(out.stats.attempt_timeouts==2);
+    REQUIRE(out.stats.handoff_scored>0);REQUIRE(out.stats.handoff_scored<=8);REQUIRE(out.value==e);
+}
 TEST_CASE("deterministic-first handoff preserves B2 until a checked-progress plateau", "[neural][handoff]") {
     auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"handoffX"),y=wolfsymb::symbol(c,"handoffY");
     auto e=wolfsymb::add(wolfsymb::pow_si(wolfsymb::add(x,y),3),wolfsymb::div(c->one(),wolfsymb::add(x,c->one())));

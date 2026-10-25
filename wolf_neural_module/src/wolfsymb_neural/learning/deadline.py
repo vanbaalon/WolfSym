@@ -13,7 +13,7 @@ from ..serialization import MAX_JSON_BYTES
 
 
 def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,trace_events,trace_bytes,capture_states,reuse_admission,
-            scheduler_checkpoint=None,score_mode='legacy',oracle_mode='off',proposal_schedule='legacy',handoff=None):
+            scheduler_checkpoint=None,score_mode='legacy',oracle_mode='off',proposal_schedule='legacy',handoff=None,attempt_limit=None):
     from .. import kernel
     from ..contracts import Budget,Goal,Statistics,SimplifyResult,Step
     from ..check import verify,domain_conditions
@@ -22,6 +22,9 @@ def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,t
     from .controller import ControllerPolicy
     started=time.monotonic();kernel.ws.set_threads(1)
     try:
+        if attempt_limit is not None:
+            from .attempts import install as install_attempts
+            install_attempts(kernel.ws._core.neural.Session(),attempt_limit)
         policy=ControllerPolicy(checkpoint,amortized=amortized) if checkpoint else None
         scheduler=None
         if scheduler_checkpoint:
@@ -56,6 +59,7 @@ def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,t
         if trace_events:session.decision_trace(trace_events,trace_bytes,capture_states)
         if policy:policy.install(session)
         if handoff is not None:install(session,handoff)
+        if attempt_limit is not None:install_attempts(session,attempt_limit)
         if scheduler:scheduler.install(session,parent_policy=policy.manifest['id'],mode=score_mode)
         if reserve_every:session.baseline_reserve(reserve_every)
         repeat_calls=0;repeat_seconds=0.
@@ -125,7 +129,7 @@ def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,t
 class DeadlineSolver:
     def __init__(self,checkpoint=None,*,profile="legacy",max_children=64,amortized=True,reserve_every=0,
                  trace_events=0,trace_bytes=0,capture_states=False,reuse_admission=False,
-                 scheduler_checkpoint=None,score_mode='legacy',oracle_mode='off',proposal_schedule='legacy',handoff=None):
+                 scheduler_checkpoint=None,score_mode='legacy',oracle_mode='off',proposal_schedule='legacy',handoff=None,attempt_limit=None):
         if profile not in ("legacy","audit-eager","audit-lazy") or not 0<=max_children<=1000000 or type(amortized) is not bool:raise ValueError("invalid isolated search configuration")
         self.profile,self.max_children,self.amortized=profile,max_children,amortized
         if proposal_schedule not in ('legacy','staged','typed') or proposal_schedule!='legacy' and profile!='audit-lazy':
@@ -152,6 +156,10 @@ class DeadlineSolver:
         self.oracle_mode=oracle_mode
         from .handoff import normalize
         self.handoff=normalize(handoff)
+        from .attempts import normalize as normalize_attempts
+        self.attempt_limit=normalize_attempts(attempt_limit)
+        if self.handoff is not None and self.handoff['on_timeout'] and (self.attempt_limit is None or not any(self.attempt_limit.values())):
+            raise ValueError('on-timeout handoff requires attempt limits')
         if self.handoff is not None and (not checkpoint or profile!='audit-lazy' or scheduler_checkpoint or oracle_mode!='off'):
             raise ValueError('handoff requires an audit-lazy checkpoint without a scheduler or oracle')
         self.checkpoint=str(checkpoint) if checkpoint else None;self.process=self.connection=None
@@ -160,7 +168,7 @@ class DeadlineSolver:
     def warm(self,seconds=30):
         if self.process and self.process.is_alive():return
         ctx=multiprocessing.get_context('spawn');parent,child=ctx.Pipe()
-        process=ctx.Process(target=_worker,args=(child,self.checkpoint,self.profile,self.max_children,self.amortized,self.reserve_every,self.trace_events,self.trace_bytes,self.capture_states,self.reuse_admission,self.scheduler_checkpoint,self.score_mode,self.oracle_mode,self.proposal_schedule,self.handoff),daemon=True);process.start();child.close()
+        process=ctx.Process(target=_worker,args=(child,self.checkpoint,self.profile,self.max_children,self.amortized,self.reserve_every,self.trace_events,self.trace_bytes,self.capture_states,self.reuse_admission,self.scheduler_checkpoint,self.score_mode,self.oracle_mode,self.proposal_schedule,self.handoff,self.attempt_limit),daemon=True);process.start();child.close()
         self.process,self.connection=process,parent
         if not parent.poll(max(0.,seconds)):
             self._retire();raise TimeoutError('worker startup exceeded allowance')
@@ -240,6 +248,7 @@ class DeadlineSolver:
                 'oracle_mode':self.oracle_mode,'oracle_hint_id':_oracle_hint.get('id') if _oracle_hint is not None else None,
                 'proposal_schedule':self.proposal_schedule,
                 'handoff_config':self.handoff,
+                'attempt_limit':self.attempt_limit,
                 'startup_seconds':startup,'checkpoint_loading_seconds':self.loading_seconds,'worker_replacements':self.replacements,
                 'incumbents':incumbents,'incumbent_clock':'supervisor_admission',
                 'protocol':'isolated_native_incumbents/1','production_promoted':False}
