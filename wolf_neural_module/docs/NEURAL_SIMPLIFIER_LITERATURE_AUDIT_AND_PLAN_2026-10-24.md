@@ -487,3 +487,16 @@ The plan and artifact-pinned manifest are staged only. No new jobs, model
 selection, public defaults, outer validation or frozen-test access are authorized
 by a successful fitting-state result. Parallel portfolios remain a later
 two-worker comparison with deterministic compute controls.
+
+### Candidate correspondence result — 25 October 2026
+
+[Round nineteen](PERFORMANCE_ROUND_19.md) implements bounded native candidate
+context capture, recent-target enumeration and context-aware teacher panels.
+All nine inspected bridge panels match, with 27 checked creation steps and
+1,524 observed action-ID matches. The earlier three exclusions came from using
+a legacy fresh catalogue while searching with audit-lazy, rather than missing
+recent targets. Additional ancestral teacher guards require explicit action-ID
+rebinding on three bridges. This corrects the pilot diagnosis; it supplies no
+new timed quality or transfer evidence. Defaults and selected weights remain
+unchanged. Freeze ancestry-complete inner TRAIN partitions before new route
+labels, then proceed to the bounded longer/growth bridge preflight.

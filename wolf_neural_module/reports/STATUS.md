@@ -4,15 +4,21 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
-**Next round staged, not run:** [Round nineteen](../docs/PERFORMANCE_ROUND_19.md)
-and its [planning manifest](../configs/performance_round19.json) put actual-frontier
-candidate correspondence first, then longer checked routes, deterministic v3
-bridge recipes, and a matched three-seed witness-loss transfer test. Freeze whole
-TRAIN ancestry components before new labels; scratch-trained paired arms avoid
-claiming unseen-component transfer from a model already trained on those
-components. Parallel portfolios follow only after useful bridge choices emerge.
-The next implementation is P0; this staging changes no weights or defaults and
-launches no collection or training jobs.
+**Round nineteen candidate correspondence passes.** Native **0.3.10** captures
+bounded enumeration context and exposes recent-target enumeration. All nine
+existing TRAIN bridge panels match **1,524 observed action IDs** in order;
+27 creation steps replay and nine serialized panels validate 1,091 pending
+actions. The three old coverage exclusions were caused by enumerating with the
+legacy profile while searching with audit-lazy. Three additional teacher guard
+identities are mapped explicitly. Matched teachers now honor captured panels.
+[Receipt](round19_frontier_context.json), [implementation and correction](../docs/PERFORMANCE_ROUND_19.md).
+
+Qualification: **695 ON / 561 OFF**, 134 optional skips, **101 / 74 C++ tests**,
+ASan/UBSan and TSan at 5,696 assertions each, and nine unchanged default traces.
+No new search, training or model promotion ran. **Next: freeze whole TRAIN
+ancestry and inner partitions before collecting longer/growth bridge labels.**
+Deterministic v3 recipes, matched three-seed scratch transfer experiments and
+parallel portfolios remain queued in the original planning manifest.
 
 [Round eighteen](round18_plateau_bridges.json) implements a checked **B2 plateau
 bridge miner**, opt-in denominator memoization and an optional **one-sided

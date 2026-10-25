@@ -1,0 +1,96 @@
+{
+  "schema": "neural-frontier-context-receipt/1",
+  "date": "2026-10-25",
+  "implementation_commits": [
+    "4144134"
+  ],
+  "runtime_version": "0.3.10",
+  "candidate_context_version": "native-candidate-context/1",
+  "stages": {
+    "P0_candidate_correspondence": "passed",
+    "P0_inner_partition": "pending_before_P1_labels",
+    "P1": "not_started",
+    "P2": "not_started",
+    "P3": "not_started",
+    "P4": "deferred"
+  },
+  "audit": {
+    "bridges": 9,
+    "covered": 9,
+    "legacy_available": 6,
+    "audited_fresh_available": 9,
+    "contextual_available": 9,
+    "observed_actions_matched": 1524,
+    "prefix_steps_replayed": 27
+  },
+  "guard_rebound_bridges": 3,
+  "export": {
+    "annotated_existing_teacher_rows": 9,
+    "live_actions_validated": 1091,
+    "new_independent_ancestry": 0,
+    "new_route_labels": false
+  },
+  "correction": "All three old fresh-root exclusions are recovered by using the recorded audit-lazy profile; no additional expert coverage gain from recent targets on these nine cases. Native and stronger teacher guard IDs remain distinct and explicitly mapped.",
+  "qualification": {
+    "module_on_passed": 695,
+    "module_off_passed": 561,
+    "module_off_skipped": 134,
+    "cpp_on_passed": 101,
+    "cpp_off_passed": 74,
+    "asan_ubsan_assertions": 5696,
+    "tsan_assertions": 5696,
+    "native_cases": 27,
+    "unchanged_default_trace_cases": 9,
+    "default_traces_identical": true,
+    "moving_parent_qualified": false,
+    "fresh_wheels_built": false
+  },
+  "artifacts": [
+    {
+      "path": "local/round19-bridge-transfer-v1/frontier-context-v1/report.json",
+      "sha256": "08142aff6adabf9df00d9ac51ea434c4fb4def0a73d43cb0a0413d86e504ca1b"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/frontier-context-v1/identity.json",
+      "sha256": "c6572e0633a77904b6b1965992a018c29a8d0db453b0f154f1d3e2b6c352c265"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/frontier-context-v1/teacher-rows.json",
+      "sha256": "9681f0848ebe30299fbfb907d35d51f4d14252da68c7a06f3851c4111491ac5e"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/frontier-context-v1/panel-validation.json",
+      "sha256": "61c915af3b9275d631e01e6e9ee43559fed928fd9161481005929c3dde80fd13"
+    },
+    {
+      "path": "local/round19-data-qualification-v1/report.json",
+      "sha256": "9b92d65abb8cb3fc3f590829617c4ab8e123449594b00400b768b75a1ba21e71"
+    },
+    {
+      "path": "local/round19-data-qualification-v1/identity.json",
+      "sha256": "f592406ccc26426dd5f289e9dd98098aea9dd75135086b34225e2a0cdb8ef745"
+    },
+    {
+      "path": "local/round19-data-qualification-v1/source.json",
+      "sha256": "0cd6947ffb69ea21349d2dbdd07fe79fd741440ba1e126064d6a306872dc7d3c"
+    },
+    {
+      "path": "configs/performance_round19.json",
+      "sha256": "d0515ff4f52270272a39c71f9e3e043e79fd7fec9fc0c4fa4fac907e3c18a655"
+    }
+  ],
+  "no_new_search_runs": true,
+  "model_updates": false,
+  "selected_policy_unchanged": true,
+  "default_changes": false,
+  "outer_validation_access": false,
+  "frozen_test_access": false,
+  "production_promoted": false,
+  "limits": [
+    "Inspected historical TRAIN observations only; no transfer or timed end-to-end quality evidence.",
+    "Captured source panels preserve pending moves; this is not a full frontier resume API.",
+    "Round eighteen six-state timing comparisons remain historical and were not rerun.",
+    "Earlier frontier-audit, frontier-audit-v2 and frontier-audit-final diagnostics are retained but excluded from this receipt."
+  ],
+  "next_action": "Freeze ancestry closure and inner TRAIN partition before longer/growth bridge labels, then bounded P1 preflight."
+}

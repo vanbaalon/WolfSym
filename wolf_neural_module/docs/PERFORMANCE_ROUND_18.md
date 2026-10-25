@@ -183,6 +183,13 @@ redundant-work savings as a stronger algebraic simplifier.
 
 ### Data quality and neural headroom
 
+**Correction from [round nineteen](PERFORMANCE_ROUND_19.md):** the original
+fresh-panel probe used the legacy enumeration profile rather than the search's
+audit-lazy profile. All nine experts are available with the audited profile;
+recent-target context does not add expert coverage on these cases. The three
+exclusions below remain historical probe outcomes, but their attribution to
+recent targets was incorrect. Six-state timing numbers remain as recorded.
+
 The 32 long B2 runs yield **nine checked bridges across six components**. Six
 leave a non-incumbent frontier branch; eight are one-step and one is two-step.
 None requires temporary growth. Recorded B2 attempts between plateau and

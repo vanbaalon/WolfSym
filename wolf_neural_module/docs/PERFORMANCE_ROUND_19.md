@@ -1,6 +1,8 @@
 # Round nineteen: learn bridges that transfer
 
-**Staged on 25 October 2026; implementation and experiments have not started.**
+**25 October 2026: P0 candidate correspondence implemented and qualified.**
+The inner ancestry partition is still pending before P1 labels; later experiments
+have not started. See the [implementation receipt](../reports/round19_frontier_context.json).
 The [planning manifest](../configs/performance_round19.json) pins the preceding
 artifacts, controls, resource limits and gates. It is a planning schema, not an
 executable campaign configuration. Freeze executable configurations and source
@@ -191,7 +193,7 @@ future scheduler experiment, not part of the existing one-way handoff mode.
 
 ## Execution and reporting
 
-The next implementation is **P0**, followed by a bounded P1 preflight. Reuse the
+The next task is **ancestry closure and the inner partition**, followed by a bounded P1 preflight. Reuse the
 existing bridge/data/training entry points and shared garden rather than adding
 another corpus copy. Store new outputs under
 `local/round19-bridge-transfer-v1`; builds stay under `.build`. Use at most eight
@@ -200,5 +202,55 @@ CPU workers, one FLINT thread each and a 24 GiB MLX working-set limit.
 Each stage records source/configuration hashes, explicit gate decisions and
 checked raw observations. Native edits require ON/OFF qualification, native
 ownership/sanitizer checks and default-trace parity; learning edits require safe
-resume and NumPy/MLX/native parity. This staging change launches no jobs, changes
-no weights or defaults, and makes no claim of new experimental results.
+resume and NumPy/MLX/native parity. The original planning manifest remains an
+immutable staging input; the implementation receipt records execution status.
+
+## P0 implementation and correction
+
+Commit `4144134` adds native **0.3.10**, exposing checked recent-target and
+root-only enumeration arguments. Trace enumeration records include profile,
+catalogue, proposal stage, recent-target hashes, creation parent, identity root,
+target/subset bounds and remaining action/state/depth counters. Proposal events
+now include typed arguments. Storage stays within the existing event/byte limits;
+foreign, duplicate and stale recent nodes are rejected. Internal untraced search
+does not incur the new public argument-validation walk.
+
+The bounded Python reconstruction follows proposal admission, eviction, discard
+and selection across source states up to the decision boundary. It excludes
+future actions and fails clearly for unsupported retry/repricing/staged traces.
+Legacy creation contexts are derived from independently checked prefix replay;
+new traces capture the context directly. This is an observed pending-action
+snapshot, not a complete resumable frontier.
+
+All **nine** inspected TRAIN bridges match their source panels: **1,524 observed
+action IDs** in order, with **27 creation steps** replayed and independently
+checked. These are counts across panels, not new independent examples.
+
+The original attribution of three coverage exclusions to recent-target ordering
+was incorrect. The round-eighteen probe used a default **legacy** session to
+enumerate fresh panels, while its actual search used **audit-lazy**. Legacy fresh
+enumeration covers six experts; audited fresh enumeration covers all nine;
+including the actual recent targets also covers all nine. Recent context remains
+necessary for faithful panel correspondence, but yields no further expert
+coverage gain in this tranche. Historical six-state timings have not been rerun.
+
+Three teachers retain additional ancestral guards, so their action IDs differ
+from the original native search IDs. Both identities are preserved and validated;
+matching ignores neither the guards nor the typed arguments.
+
+Nine existing teacher rows are annotated with bounded source panels under
+`local/round19-bridge-transfer-v1/frontier-context-v1`. Their serialized panels
+validate **1,091 still-pending actions**. Matched teachers now honor those panels
+instead of reconstructing a fresh legacy catalogue, retain original ancestry and
+guard conditions, and cap continuation depth/actions by the recorded remainder.
+Missing experts fail admission; they are never appended. Annotated rows have new
+content identities to prevent accidental reuse of earlier teacher artifacts.
+This annotates existing routes; no new search, teacher labels or model fit ran.
+
+Qualification passes **695 ON / 561 OFF** module tests with 134 optional OFF
+skips, **101 / 74** C++ tests, and ASan/UBSan and TSan at **5,696 assertions in
+27 cases each**. All nine fixed-work default B2 traces are identical. Native-only
+linkage stays free of Python, nanobind and MLX. The frozen parent adapter is
+qualified; the moving parent and new wheels are not qualified by this receipt.
+Selected weights and public defaults remain unchanged. The earlier exploratory
+audit directories are retained and excluded from the final receipt.
