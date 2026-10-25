@@ -27,6 +27,24 @@ from wolfsymb_neural.search.native import from_raw_action, native_limits
 MODULE=Path(__file__).resolve().parents[1]
 
 
+def inventory(directory):
+    """Recover additional TRAIN witness bounds without executing any algebra."""
+    from wolfsymb_neural.learning import controller_data as D, witness_floors as W
+    from wolfsymb_neural.learning.checkpoint import read_tensors
+    config=load_json(MODULE/'configs/performance_round18.json');base=MODULE/config['dataset'];manifest=D._manifest(base/'dataset.json')
+    panels=[];read=0
+    for row in manifest['cases']:
+        if row['split']!='train' or 'tensors' not in row or not any(o.get('status')=='timing_censored' for o in row.get('observations',())):continue
+        path=Path(row.get('artifact_directory',base))/'cases'/(row['id']+'.safetensors')
+        if sha(path)!=row['tensors']['sha256']:raise ValueError('inventory tensor changed')
+        arrays=read_tensors(path,row['tensors']['shapes']);bounds=W.from_case(row,arrays);count=int(bounds['witness_floor_mask'].sum());read+=1
+        if count:panels.append({'id':row['id'],'component':row['component'],'positive_constraints':count,'tensors_sha256':row['tensors']['sha256']})
+    save(directory/'legacy-witness-inventory.json',{'schema':W.VERSION+'/inventory','source_sha256':sha(__file__),
+        'source_dataset':manifest['id'],'dataset_sha256':sha(base/'dataset.json'),'train_tensors_read':read,'panels':panels,
+        'positive_floor_panels':len(panels),'positive_constraints':sum(p['positive_constraints'] for p in panels),
+        'components':len({p['component'] for p in panels}),'validation_tensors_read':False,'new_algebra_calls':0})
+
+
 def probe(directory,job_seconds=900):
     """Conditional offline-hint headroom on admitted TRAIN decisions; no fit."""
     report=load_json(directory/'report.json');config=report['identity']['config']
@@ -199,18 +217,63 @@ def floor_probe(directory,job_seconds=900):
         'frozen_test_access':False,'production_promoted':False,'limits':['all decisions reused from fitting; no transfer evidence','positive witness bounds ignore wall feasibility; latency is measured separately']})
 
 
+def confirm_floor(directory,job_seconds=900):
+    """Fresh matched block includes the selected parent; no new fitting."""
+    from contextlib import ExitStack
+    source=load_json(directory/'report.json');config=source['identity']['config']
+    fit=load_json(directory/'floor-probe-v1/report.json');output=directory/'floor-confirmation-v1'
+    paths={'parent':MODULE/config['checkpoint'],'control':directory/'floor-probe-v1/control','floor':directory/'floor-probe-v1/floor'}
+    identity={'schema':'checked-witness-floors/1/confirmation','source_sha256':sha(__file__),
+        'fit_report_sha256':sha(directory/'floor-probe-v1/report.json'),'kernel':kernel.provenance(),
+        'checkpoints':{k:M.load(v)[1]['id'] for k,v in paths.items()},'order_seed':1,
+        'scope':'post-hoc repeat on six fitting decisions; no independent validation'}
+    _pin(output/'identity.json',identity);rng=np.random.default_rng(1);observations=[];started=time.monotonic()
+    rows=load_json(directory/'teacher-rows.json');eligible={r['id'] for r in fit['observations']}
+    kernel.ws.set_threads(1)
+    with ExitStack() as stack:
+        solvers={k:stack.enter_context(DeadlineSolver(v,profile='audit-lazy',max_children=512,reserve_every=4,reuse_admission=True)) for k,v in paths.items()}
+        for row in rows:
+            if row['id'] not in eligible:continue
+            expr=kernel.decode(row['expression_cbor'])
+            for seconds in (.1,1.0):
+                for method in rng.permutation(list(paths)):
+                    method=str(method);path=output/'observations'/(digest_json([row['id'],seconds,method])+'.json.gz')
+                    if path.exists():envelope=read_checked(path)['envelope']
+                    else:
+                        if time.monotonic()-started+3>=job_seconds:return
+                        envelope=solvers[method].solve_resident(expr,budget=Budget(seconds=seconds,**config['budget']))
+                        if replay(envelope['result'])!=kernel.decode(envelope['result']['output_cbor']):raise VerificationError('floor repeat replay differs')
+                        write_checked(path,{'envelope':envelope})
+                    observations.append({'id':row['id'],'method':method,'seconds':seconds,'before':envelope['result']['complexity_before'],
+                        'after':envelope['result']['complexity_after'],'path_replayed':True,'artifact':str(path.relative_to(output)),'sha256':sha(path)})
+    by={(r['id'],r['seconds'],r['method']):r for r in observations};comparisons={}
+    for comparator in ('parent','control'):
+        comparisons[comparator]={}
+        for seconds in (.1,1.0):
+            group=[r for r in observations if r['method']=='floor' and r['seconds']==seconds]
+            delta=[(by[r['id'],seconds,comparator]['after']-r['after'])/r['before'] for r in group]
+            comparisons[comparator][str(seconds)]={'wins':sum(d>0 for d in delta),'ties':sum(d==0 for d in delta),'losses':sum(d<0 for d in delta),'mean_root_normalized_gain':float(np.mean(delta))}
+    save(output/'report.json',{'identity':identity,'observations':observations,'comparisons':comparisons,'paths_replayed':len(observations),
+        'model_updates':False,'frozen_test_access':False,'production_promoted':False})
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--seconds',type=float,default=900)
-    parser.add_argument('--probe',action='store_true')
-    parser.add_argument('--teachers',action='store_true')
-    parser.add_argument('--floor-probe',action='store_true')
+    modes=parser.add_mutually_exclusive_group()
+    modes.add_argument('--probe',action='store_true')
+    modes.add_argument('--teachers',action='store_true')
+    modes.add_argument('--floor-probe',action='store_true')
+    modes.add_argument('--inventory',action='store_true')
+    modes.add_argument('--confirm-floor',action='store_true')
     args=parser.parse_args()
     if not 0<args.seconds<=3600:raise ValueError('one-hour job bound')
     if args.probe:return probe(args.output,args.seconds)
     if args.teachers:return prepare_teachers(args.output,args.seconds)
     if args.floor_probe:return floor_probe(args.output,args.seconds)
+    if args.inventory:return inventory(args.output)
+    if args.confirm_floor:return confirm_floor(args.output,args.seconds)
     config=load_json(MODULE/'configs/performance_round18.json')
     if kernel.ws._core.neural.version()!=config['native_version']:raise ValueError('bridge native runtime differs')
     prepared=load_json(MODULE/config['prepared']/'prepared.json')

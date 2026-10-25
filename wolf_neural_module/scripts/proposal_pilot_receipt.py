@@ -25,7 +25,7 @@ def main():
     parser.add_argument('--runs', type=Path, required=True)
     parser.add_argument('--diagnostic', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--round', type=int, choices=(13,14,15,16,17), default=13)
+    parser.add_argument('--round', type=int, choices=(13,14,15,16,17,18), default=13)
     args = parser.parse_args()
     args.runs,args.diagnostic,args.output = (p.resolve() for p in (args.runs,args.diagnostic,args.output))
     if args.output.exists():raise FileExistsError('receipt is immutable')
@@ -85,6 +85,8 @@ def main():
                     **{k:sum(r[k] for r in group) for k in ('prepare_timeouts','check_timeouts','retry_deferred','retry_discarded','attempt_retries','retry_successes','retry_improvements')},
                     'max_retry_pending':max(r['retry_pending_peak'] for r in group)})
                 if any(r['prepare_timeouts']+r['check_timeouts']!=r['attempt_timeouts'] for r in group):raise ValueError('timeout phase counts differ')
+            if args.round>=18:
+                telemetry[method][str(budget)].update({k:sum(r[k] for r in group) for k in ('denominator_calls','denominator_cache_hits')})
     startup = []
     for row in diagnostic['observations']:
         envelope = full[args.diagnostic, row['case'], row['seconds'], row['method'], row['block']]
@@ -128,7 +130,7 @@ def main():
         found=re.search(pattern,'\n'.join(qualification['checks'][name]['tail']))
         if not found:raise ValueError('qualification count unavailable: '+name)
         return int(found[1])
-    document = {'schema': f'neural-round{args.round}-proposals/1', 'date': '2026-10-25', 'implementation_commit': {13:'7ee612e',14:'4ab0278',15:'004cea8',16:'c9ecd7a',17:'dcff363'}[args.round],
+    document = {'schema': f'neural-round{args.round}-proposals/1', 'date': '2026-10-25', 'implementation_commit': {13:'7ee612e',14:'4ab0278',15:'004cea8',16:'c9ecd7a',17:'dcff363',18:'91a51ea'}[args.round],
         'kernel': report['identity']['kernel'], 'artifacts': artifacts, 'inputs': inputs, 'ancestry_components': len({r['component'] for r in rows}),
         'timed_requests': len(rows), 'diagnostic_requests': len(startup), 'paths_replayed': len(rows) + len(startup),
         'comparisons': compact(report['comparisons']), 'large_comparisons': compact(report['large_comparisons']),
@@ -206,6 +208,58 @@ def main():
         document['attempt_limits_opt_in']=document['attempt_retries_opt_in']=document['handoff_opt_in']=True
         document['limits'].extend(['timeouts are censored work; deferred tickets keep priority at deferral',
             'proposal enumeration is outside per-attempt limits','saved-route hints exclude discovery and use 30 s, not headline timed evidence'])
+    if args.round==18:
+        document['implementation_commits']=['91a51ea','e648ec3']
+        checks={}
+        for arm in ('b2','policy'):
+            for budget in config['budgets']:
+                item=document['comparisons'][arm+'_memo-vs-'+arm][str(budget)]
+                checks[f'{arm}-{budget}-preserves-control']=item['losses']==0
+                checks[f'{arm}-{budget}-positive-mean']=item['mean_root_normalized_gain']>0
+        document['engineering_gate']={'checks':checks,'passed':all(checks.values()),'scope':'reused TRAIN engineering screen only'}
+        directory=MODULE/'local/round18-plateau-bridges-v1'
+        bridge=load_json(directory/'report.json');probe=load_json(directory/'probe-v2/report.json')
+        teacher=load_json(directory/'matched-teachers-v1/bridge-report.json')
+        floor=load_json(directory/'floor-probe-v1/report.json');confirmation=load_json(directory/'floor-confirmation-v1/report.json')
+        inventory=load_json(directory/'legacy-witness-inventory.json')
+        learning_qualified=MODULE/'local/round18-floors-qualification-v1/report.json';learning=load_json(learning_qualified)
+        if not learning['passed'] or not learning['default_traces_identical']:raise ValueError('learning qualification incomplete')
+        if bridge['identity']['kernel']!=report['identity']['kernel'] or probe['identity']['kernel']!=report['identity']['kernel']:
+            raise ValueError('bridge runtime differs')
+        if sha(directory/'teacher-rows.json')!=bridge['teacher_rows_sha256']:raise ValueError('bridge export differs')
+        for record in bridge['records']:
+            for field in ('observation','mined'):
+                path=directory/record[field]
+                if sha(path)!=record[field+'_sha256']:raise ValueError('bridge artifact changed')
+                read_checked(path)
+            if not read_checked(directory/record['observation'])['selected_path_replayed']:raise ValueError('bridge source replay missing')
+        for row in probe['observations']:
+            path=directory/'probe-v2'/row['artifact']
+            if sha(path)!=row['sha256'] or not row['path_replayed']:raise ValueError('bridge probe artifact changed')
+            read_checked(path)
+        for name,run in (('floor-probe-v1',floor),('floor-confirmation-v1',confirmation)):
+            for row in run['observations']:
+                path=directory/name/row['artifact']
+                if sha(path)!=row['sha256'] or not row['path_replayed']:raise ValueError('floor probe artifact changed')
+                read_checked(path)
+        for path in (directory/'report.json',directory/'teacher-rows.json',directory/'probe-v2/report.json',directory/'matched-teachers-v1/bridge-report.json',directory/'matched-teachers-v1/dataset.json',directory/'floor-probe-v1/report.json',directory/'floor-confirmation-v1/report.json',directory/'legacy-witness-inventory.json',learning_qualified):
+            artifacts.append({'path':str(path.relative_to(MODULE)),'sha256':sha(path)})
+        document['bridge_collection']={k:bridge[k] for k in ('roots','components','episodes','verified_bridges','bridge_components','multi_step_bridges','temporary_growth_bridges','frontier_branch_bridges','observed_attempts_avoided')}
+        document['bridge_probe']={k:probe[k] for k in ('ranks','comparisons','paths_replayed','limits')}
+        document['bridge_matched_teachers']={k:teacher[k] for k in ('dataset_id','panels','admitted','informative','shared_expression_store','model_updates')}
+        document['witness_floor_probe']={k:floor[k] for k in ('identity','fits','ranks','witness_constraints','resolved_actions','paths_replayed','limits')}
+        document['witness_floor_confirmation']={k:confirmation[k] for k in ('identity','comparisons','paths_replayed')}
+        document['witness_inventory']={k:inventory[k] for k in ('source_dataset','train_tensors_read','positive_floor_panels','positive_constraints','components','validation_tensors_read','new_algebra_calls')}
+        document['learning_qualification']={'module_on':int(re.search(r'(\d+) passed','\n'.join(learning['checks']['module-on']['tail']))[1]),
+            'module_off':int(re.search(r'(\d+) passed','\n'.join(learning['checks']['module-off']['tail']))[1]),
+            'same_native_source_manifest':learning['native_source_manifest_sha256']==qualification['native_source_manifest_sha256'],
+            'default_traces_identical':True,'numpy_mlx_floor_parity_tested':True}
+        document['paths_replayed']+=bridge['roots']+probe['paths_replayed']+floor['paths_replayed']+confirmation['paths_replayed']
+        document['model_updates']=True
+        document['new_models_scope']='64-update post-hoc TRAIN mechanism probe; selected policy unchanged'
+        document['proposal_memoization_opt_in']=True
+        document['limits'].extend(['one-step bridge routes are ranking examples, not long detour evidence',
+            'bridge probes use offline hints and omit prefix/discovery time; no end-to-end speedup claim'])
     save(args.output, document)
 
 

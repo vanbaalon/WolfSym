@@ -4,6 +4,26 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+[Round eighteen](round18_plateau_bridges.json) implements a checked **B2 plateau
+bridge miner**, opt-in denominator memoization and an optional **one-sided
+witness loss**. Thirty-two owned TRAIN roots yield nine checked bridges / six
+components, mostly one-step and with no growth routes. Six remain in a fresh-root
+catalogue; a conditional offline oracle beats B2 on 4/6 short decisions, exposing
+specific poor neural ranks and three target-coverage exclusions. Matched teachers
+produce 39 resolved action targets. Censored checked witnesses add one bound;
+a cheap old-TRAIN scan recovers **47 more bounds** without new algebra.
+
+Two experimental 64-update fits compare witness loss on/off. A post-hoc repeat
+on six fitting states gives **2 / 4 / 0 at one second against the selected parent**,
+but includes a short-budget regression and supplies no transfer evidence. No
+checkpoint is promoted. Memoization avoids about 47% of repeated denominator
+requests but fails the final-quality gate, so remains off by default. All **416
+returned paths replay**. Final tests: **691 ON / 559 OFF**, 132 optional skips,
+99/74 C++ tests, ASan/UBSan and TSan at 5,568 assertions each; default traces stay
+unchanged. [Results, limits and next targeted experiment](../docs/PERFORMANCE_ROUND_18.md)
+prioritize actual-frontier data, longer/growth bridges, and TRAIN-component
+transfer with matched witness-loss updates before outer validation.
+
 Native **0.3.8** adds bounded deferral and one larger retry within the original
 allowance. [Round seventeen](round17_deferred_retries.json) replays **363 returned
 paths**, including three offline saved-route reachability checks. At one second,

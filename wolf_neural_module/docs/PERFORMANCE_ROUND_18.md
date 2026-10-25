@@ -156,3 +156,121 @@ source/test identities. `scripts/plateau_bridge_pilot.py --floor-probe` owns the
 diagnostic fit and its safe checkpoints. Historical collector and probe script
 snapshots remain under their local `sources/` directories; raw observations are
 immutable.
+
+## Results and decisions
+
+Receipt: [round18_plateau_bridges.json](../reports/round18_plateau_bridges.json).
+Implementation commits: `91a51ea`, `e648ec3`. All **416 returned selected paths
+replay**: 256 primary memoization requests, 32 separate diagnostics, 32 longer
+B2 teachers, 36 conditional oracle probes, 24 fitted-control comparisons and
+36 post-hoc repeats including the selected parent. None are frozen-test results.
+
+### Deterministic comparison
+
+| Memoized versus unchanged control | Budget | Wins / ties / losses | Mean root-normalized gain |
+|---|---:|---:|---:|
+| B2 | 0.1 s | 0 / 31 / 1 | −0.012% |
+| B2 | 1 s | 0 / 32 / 0 | 0% |
+| Neural | 0.1 s | 1 / 30 / 1 | −0.147% |
+| Neural | 1 s | 1 / 31 / 0 | +0.005% |
+
+About **47%** of denominator requests in the one-second memoized arms hit the
+cache. This does not translate into a material checked-quality improvement;
+three short B2 requests still finish without attempting an action. The
+predeclared preservation/quality gate **fails**, so memoization remains optional.
+Fixed-work catalogue/trace parity and bounded ownership pass. Do not reinterpret
+redundant-work savings as a stronger algebraic simplifier.
+
+### Data quality and neural headroom
+
+The 32 long B2 runs yield **nine checked bridges across six components**. Six
+leave a non-incumbent frontier branch; eight are one-step and one is two-step.
+None requires temporary growth. Recorded B2 attempts between plateau and
+breakthrough exceed the known bridge length by 1–151 attempts, but discovery is
+offline, so these differences are not claimed runtime speedups.
+
+Six first moves remain in the fresh-root catalogue; three are outside it because
+the original search prioritized recently modified targets. They are excluded,
+not forcibly inserted. In the six-state conditional oracle probe, forcing known
+live bridges versus B2 gives **4 / 1 / 1 at 0.1 s** and **3 / 2 / 1 at 1 s**.
+Against the selected neural policy it gives **3 / 1 / 2** and **2 / 3 / 1**.
+There is exploitable local headroom, with losses and incomplete coverage.
+The selected model ranks two bridge moves **145/204** and **148/148**. The native
+frontier and fresh-root candidate catalogues must be distinguished in subsequent
+training; an unavailable target cannot be fixed by a better score.
+
+Matched sibling teachers admit six panels in the shared garden, with **39
+resolved action targets and three informative panels**. The large Bayes panel
+has zero resolved point targets because all continuations are timing-censored.
+The new adapter recovers one positive checked-witness constraint there. A
+TRAIN-only scan of the existing reference dataset recovers another **47 positive
+constraints in eight panels / three components**, reading 17 tensor files and
+performing no new algebra. Original tensors and masks are unchanged.
+
+This is evidence for targeted supervision, not adequate breadth for a claimed
+general bridge learner. The natural plateau tranche mostly supplies ranking
+examples. Expand verified multi-step and growth factories, and evaluate later
+endpoints beyond the first breakthrough, rather than multiplying these nine
+mostly one-step examples.
+
+### Optional witness-loss learning probe
+
+Both matched fits perform 64 updates on the same six reused TRAIN panels. The
+witness-trained checkpoint satisfies its extra lower-bound constraint; the
+control leaves a shortfall MSE of **0.0171**. The Bayes bridge's benefit-head rank
+is **72/204**, versus **97/204** for the fitted control and 145/204 for the selected
+parent. It remains too low to solve this case within the timed allowance: all
+three return 6,873 leaves. Satisfying a feasible-value bound is not sufficient
+for correct relative ordering or useful budget allocation.
+
+A fresh randomized block repeats the six fitting decisions with the unchanged
+parent included:
+
+| Witness-trained versus | Budget | Wins / ties / losses | Mean root-normalized gain |
+|---|---:|---:|---:|
+| Selected parent | 0.1 s | 4 / 1 / 1 | +1.05% |
+| Selected parent | 1 s | 2 / 4 / 0 | +1.44% |
+| Matched fitted control | 0.1 s | 0 / 5 / 1 | −0.052% |
+| Matched fitted control | 1 s | 2 / 4 / 0 | +14.75% |
+
+The large gain over the fitted control includes a control regression: the
+principal-specialisation decision returns 980 with that control, while both
+parent and witness model return 122. The actual one-second improvements over
+the parent are smaller: **385 → 378** for Erlang and **301 → 277** for Mason.
+The short comparison loses three leaves on Wronskian. These are positive local
+learning-mechanism results on fitting states, **not held-component transfer,
+end-to-end input improvement or established neural advantage**. Do not promote
+either experimental checkpoint or sweep the loss weight on these states.
+
+The safe experimental checkpoints are local:
+`local/round18-plateau-bridges-v1/floor-probe-v1/{control,floor}`. The selected
+round-seven checkpoint and all public defaults stay unchanged. Scripts and raw
+reports live under the corresponding collection, `probe-v2`,
+`matched-teachers-v1`, `floor-probe-v1` and `floor-confirmation-v1` directories.
+The incomplete initial `probe` checkpoint is retained and excluded from receipts.
+
+Final learning qualification passes **691 ON / 559 OFF module tests**, with 132
+optional OFF skips, plus the same 99/74 C++ tests, native sanitizers and nine
+unchanged default traces. Training uses non-executable checkpoints and
+NumPy/MLX float32 parity. Positive witness bounds are cost witnesses, not a
+guarantee of completion under live wall-time, growth or memory limits.
+Both fitted checkpoints also pass NumPy/C++ parity on all 48 panel feature rows,
+with maximum absolute errors below 4.2e-7; the local receipt is
+`floor-checkpoint-parity.json` under the bridge pilot directory.
+
+## Next bounded experiment
+
+1. Preserve the actual frontier candidate set in bridge training. Resolve the
+   three fresh-root coverage exclusions before learning another root ranker.
+2. Mine longer continuations from each plateau and controlled hard constructions,
+   reporting multi-step/growth shortages. Keep all variants of an ancestry
+   together; extracted research expressions remain evaluation-only.
+3. Mix the 47 recoverable old witnesses and new checked routes with the existing
+   resolved data. Compare matched updates with/without witness bounds, with
+   incumbent/remaining-budget context and separate feasible-value/cost semantics.
+   Reserve whole TRAIN components for transfer before any outer validation.
+4. Evaluate typed 2–4-step deterministic bridge recipes from these same witnesses
+   as a competitor to the learned selector. A recipe must generalize operation
+   descriptors and regions, not memorize source IDs or literal symbols.
+5. Return to parallel B2/neural portfolios after these choices improve, with
+   explicit CPU accounting and the B2 branch's checked incumbent protected.

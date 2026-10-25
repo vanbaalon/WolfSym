@@ -453,3 +453,21 @@ constraints, default behavior and the current NS-2 supervised reference.
 The document connects the intervention to anytime search, rational computation
 selection, learned local rewriting and equality saturation, and records gates
 for reachability, checked timed quality and future budget-aware supervision.
+
+### Plateau learning addendum — 25 October 2026
+
+The user proposes learning shortcuts from B2's delayed breakthroughs.
+[Round eighteen](PERFORMANCE_ROUND_18.md) implements that data source, preserving
+the actual frontier branch, typed actions, guards, exact replay and independent
+checks. The first pilot exposes weak ranks, fresh-root target exclusions, and a
+loss of useful supervision when every teacher continuation times out.
+
+An optional one-sided witness loss now preserves verified feasible cost bounds
+from censored teachers without labeling unknown alternatives bad. A small
+matched fit shows local one-second improvements on fitting decisions, with a
+short-budget regression and no transfer evidence. The selected model remains
+unchanged. Prioritize longer/growth bridges and actual-frontier candidate
+correspondence, then matched TRAIN-component transfer. Denominator memoization
+preserves fixed-work behaviour but fails its checked-quality gate; no default
+change. Typed deterministic bridge recipes and parallel portfolios remain
+competitors, with explicit compute accounting.
