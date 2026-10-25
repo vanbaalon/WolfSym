@@ -28,13 +28,12 @@ from wolfsymb_neural.search.native import from_raw_action, native_limits
 MODULE=Path(__file__).resolve().parents[1]
 
 
-def fresh_confirmation(directory,job_seconds=900,prepare=False):
+def fresh_confirmation(directory,job_seconds=900,prepare=False,reuse_from=None):
     """Prospectively frozen unused fit instances; no training or transfer access."""
     import sqlite3
     from contextlib import ExitStack
     from dataclasses import replace
     from wolfsymb_neural.learning import fresh_confirmation as F
-    from wolfsymb_neural.learning.search_diagnostics import replay_guarded
     from wolfsymb_neural.data import owned_staging as S
     config=load_json(MODULE/'configs/round19_fresh_confirmation.json')
     for item in config['inputs'].values():
@@ -56,6 +55,20 @@ def fresh_confirmation(directory,job_seconds=900,prepare=False):
     _pin(directory/'cohort.json',cohort)
     requests=F.schedule(cohort,config['seeds'],config['seconds'],config['order_seed'])
     _pin(directory/'schedule.json',requests)
+    if reuse_from is not None:
+        import os
+        previous=load_json(reuse_from/'identity.json');old=load_json(reuse_from/'cohort.json')
+        if (previous['config']!=config or previous['kernel']!=identity['kernel']
+                or old['cases']!=cohort['cases'] or load_json(reuse_from/'schedule.json')!=requests):
+            raise ValueError('fresh confirmation reuse must preserve inputs, model, runtime and complete request order')
+        for subdir in ('screens','observations','attempts'):
+            for source in (reuse_from/subdir).glob('*.json.gz'):
+                read_checked(source)
+                target=directory/subdir/source.name;target.parent.mkdir(parents=True,exist_ok=True)
+                if not target.exists():os.link(source,target)
+                elif sha(target)!=sha(source):raise ValueError('fresh reuse artifact differs')
+        _pin(directory/'reuse.json',{'source':str(reuse_from),'identity_sha256':sha(reuse_from/'identity.json'),
+            'cohort_sha256':sha(reuse_from/'cohort.json'),'timed_requests_restarted':False})
     if prepare:
         print({'cohort':cohort['id'],'cases':len(cohort['cases']),'requests':len(requests)},flush=True);return
     # The same input-only selection is recomputed and pinned above. An unresolved
@@ -71,14 +84,18 @@ def fresh_confirmation(directory,job_seconds=900,prepare=False):
         if (result['status']!='screened' or result['row']!=by_id[case['id']]
                 or any(result[k]!=case[k] for k in ('leaves','stratum','canonical','renaming','digest'))):
             save(directory/'progress.json',{'status':'blocked_input_qualification','case':case['id']});return
-    observations=[]
+    observations=[];censored=[]
     with ExitStack() as stack:
         solvers={}
         for request in requests:
             path=directory/'observations'/(digest_json(request)+'.json.gz')
+            attempt=directory/'attempts'/(digest_json(request)+'.json.gz')
             if time.monotonic()-started+request['seconds']+2>=job_seconds:
                 save(directory/'progress.json',{'status':'checkpointed','observations':len(observations)});return
             if path.exists():payload=read_checked(path)
+            elif attempt.exists():
+                if read_checked(attempt)['request']!=request:raise ValueError('attempt request differs')
+                censored.append({**request,'reason':'interrupted_request_result_not_retained'});continue
             else:
                 key=(request['seed'],request['arm'])
                 if key not in solvers:
@@ -86,14 +103,15 @@ def fresh_confirmation(directory,job_seconds=900,prepare=False):
                     solvers[key]=stack.enter_context(DeadlineSolver(checkpoint,profile='audit-lazy',max_children=512,
                         reserve_every=4 if checkpoint else 0,reuse_admission=True))
                 value=kernel.decode(by_id[request['case']]['expression_cbor'])
+                write_checked(attempt,{'request':request,'status':'allowance_consumed_if_result_missing'})
                 envelope=solvers[key].solve_resident(value,budget=replace(Budget(**config['budget']),seconds=request['seconds']))
                 doc=envelope['result']
-                if replay(doc)!=kernel.decode(doc['output_cbor']):raise VerificationError('fresh result replay differs')
-                replay_guarded({'result':doc,'initial_conditions':kernel.conditions(value,Budget(**config['budget']))})
-                payload={'request':request,'envelope':envelope,'guarded_replay':{'independent_points':8,'passed':True}}
+                # Persist the timed result before untimed audit/reporting work.
+                payload={'request':request,'envelope':envelope}
                 write_checked(path,payload)
             if payload['request']!=request:raise ValueError('fresh observation request differs')
             envelope=payload['envelope'];doc=envelope['result']
+            F.qualify_result(doc)
             observations.append({**request,'before':doc['complexity_before'],'after':doc['complexity_after'],
                 'path_replayed':True,'worker_completed':envelope['worker_completed'],
                 'fallback_reason':doc.get('fallback_reason'),'wall_seconds':envelope['wall_seconds'],
@@ -103,11 +121,11 @@ def fresh_confirmation(directory,job_seconds=900,prepare=False):
             if len(observations)%24==0:
                 save(directory/'progress.json',{'status':'running','observations':len(observations)})
                 print({'observations':len(observations),'requests':len(requests)},flush=True)
-    report=F.summarize(cohort,observations,requests)
+    report=F.summarize(cohort,observations,requests,censored=censored)
     one=report['comparisons']['1.0'];short=report['comparisons']['0.1']
     report.update({'identity':identity,'cohort_sha256':sha(directory/'cohort.json'),
         'schedule_sha256':sha(directory/'schedule.json'),'observations':observations,
-        'confirmation_gate_passed':one['component_clustered_95_ci'][0]>0 and short['mean_root_normalized_gain']>=0,
+        'confirmation_gate_passed':not censored and one['component_clustered_95_ci'][0]>0 and short['mean_root_normalized_gain']>=0,
         'gate':'positive component-clustered one-second interval and non-negative 0.1-second mean',
         'original_curriculum_gate_passed':False,'transfer_established':False,'scope':cohort['scope']})
     save(directory/'report.json',report);print(report['comparisons'],flush=True)
@@ -946,7 +964,7 @@ def main():
     modes.add_argument('--fresh-confirmation',action='store_true')
     args=parser.parse_args()
     if not 0<args.seconds<=3600:raise ValueError('one-hour job bound')
-    if args.reuse_from is not None and not args.longer:raise ValueError('--reuse-from requires --longer')
+    if args.reuse_from is not None and not (args.longer or args.fresh_confirmation):raise ValueError('--reuse-from requires --longer or --fresh-confirmation')
     if args.probe:return probe(args.output,args.seconds)
     if args.teachers:return prepare_teachers(args.output,args.seconds)
     if args.floor_probe:return floor_probe(args.output,args.seconds)
@@ -958,7 +976,7 @@ def main():
     if args.barrier_sources or args.barrier_baseline:return barrier_sources(args.output,args.seconds,args.barrier_baseline)
     if args.barrier_oracle:return barrier_oracle(args.output,args.seconds)
     if args.refresh_route_bounds:return refresh_route_bounds(args.output,args.seconds)
-    if args.fresh_cohort or args.fresh_confirmation:return fresh_confirmation(args.output,args.seconds,args.fresh_cohort)
+    if args.fresh_cohort or args.fresh_confirmation:return fresh_confirmation(args.output,args.seconds,args.fresh_cohort,args.reuse_from)
     config=load_json(MODULE/'configs/performance_round18.json')
     if kernel.ws._core.neural.version()!=config['native_version']:raise ValueError('bridge native runtime differs')
     prepared=load_json(MODULE/config['prepared']/'prepared.json')

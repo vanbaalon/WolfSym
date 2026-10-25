@@ -116,3 +116,19 @@ def test_paired_schedule_and_grouped_summary_do_not_count_seeds_as_families():
         F.summarize(cohort, bad, requests)
     with pytest.raises(ValueError, match='incomplete or duplicate'):
         F.summarize(cohort, observations+[observations[0]], requests)
+    partial = F.summarize(cohort, observations[1:], requests, censored=[requests[0]])
+    assert len(partial['pairs']) == 143 and len(partial['incomplete_pairs']) == 1
+    assert partial['paths_replayed'] == 287
+    with pytest.raises(ValueError, match='incomplete or duplicate'):
+        F.summarize(cohort, observations, requests, censored=[requests[0]])
+
+
+def test_public_trace_qualification_checks_identity_independently_and_rejects_mutation():
+    from wolfsymb_neural import simplify, Budget, kernel
+    value = kernel.parse('(x^2-1)/(x-1)')
+    result = simplify(value, strategy='b2', backend='python', budget=Budget(seconds=0, catalogue='v3'))
+    document = result.to_dict()
+    assert F.qualify_result(document) == {'public_trace_replay': True, 'independent_points': 8, 'passed': True}
+    document['output_digest'] = '0'*64
+    with pytest.raises(Exception, match='output endpoint mismatch'):
+        F.qualify_result(document)

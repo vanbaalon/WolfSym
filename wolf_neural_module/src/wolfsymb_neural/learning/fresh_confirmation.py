@@ -17,6 +17,24 @@ VERSION = 'fresh-fit-confirmation/1'
 STRATA = ('100_299', '300_999', '1000_10000')
 
 
+def qualify_result(document):
+    """Use public replay's domain contract, then eight guarded endpoint points.
+
+    Native admission can retain guards from intermediate states as well as the
+    endpoints. Public replay validates both supported trace-domain encodings.
+    The older research-only guarded replay expects endpoint guards exclusively.
+    """
+    from .. import kernel
+    from ..contracts import Budget
+    from ..check import replay
+    from .multistep import GuardedChecker
+    budget = Budget(**document['budget']); source = kernel.decode(document['source_cbor'])
+    value = replay(document)
+    guards = [kernel.decode(c['expression_cbor']) for c in kernel.conditions(source, budget)]
+    GuardedChecker(source, guards, budget, point_count=32).check(value)
+    return {'public_trace_replay': True, 'independent_points': 8, 'passed': True}
+
+
 def staging_index(path):
     """Read scalar metadata columns, without retrieving expression CBOR."""
     with sqlite3.connect(f'{path.resolve().as_uri()}?mode=ro', uri=True) as db:
@@ -138,7 +156,7 @@ def schedule(cohort, seeds, seconds, order_seed):
     return requests
 
 
-def summarize(cohort, observations, requests, *, bootstrap_samples=4000):
+def summarize(cohort, observations, requests, *, bootstrap_samples=4000, censored=()):
     """Average paired blocks within instances, then cluster by ancestry group.
 
     Confidence intervals resample whole components. Seeds are repeated model /
@@ -146,10 +164,14 @@ def summarize(cohort, observations, requests, *, bootstrap_samples=4000):
     """
     key = lambda r: (r['case'], r['seconds'], r['seed'], r['arm'])
     expected = {key(r) for r in requests}; by = {key(r): r for r in observations}
-    if len(by) != len(observations) or set(by) != expected:
+    missing = {key(r) for r in censored}
+    if (len(by) != len(observations) or len(missing) != len(censored) or missing & by.keys()
+            or set(by) | missing != expected):
         raise ValueError('incomplete or duplicate paired observations')
-    cases = {r['id']: r for r in cohort['cases']}; pairs = []
+    cases = {r['id']: r for r in cohort['cases']}; pairs = []; incomplete = []
     for ident, seconds, seed in sorted({k[:3] for k in expected}):
+        if any((ident, seconds, seed, arm) in missing for arm in ('b2', 'policy')):
+            incomplete.append({'case': ident, 'seconds': seconds, 'seed': seed}); continue
         b2, policy = (by[ident, seconds, seed, arm] for arm in ('b2', 'policy'))
         if (b2['before'] != policy['before'] or b2['before'] != cases[ident]['leaves']
                 or not all(r['path_replayed'] for r in (b2, policy))):
@@ -160,8 +182,9 @@ def summarize(cohort, observations, requests, *, bootstrap_samples=4000):
             'b2_after': b2['after'], 'policy_after': policy['after']})
     comparisons = {}
     for seconds in sorted({r['seconds'] for r in pairs}):
-        rows = [r for r in pairs if r['seconds'] == seconds]; groups = defaultdict(list)
-        for r in rows: groups[r['component']].append(r['root_normalized_gain'])
+        rows = [r for r in pairs if r['seconds'] == seconds]; groups = defaultdict(list); instances = defaultdict(list)
+        for r in rows: instances[r['component'], r['case']].append(r['root_normalized_gain'])
+        for (component, _), values in instances.items(): groups[component].append(float(np.mean(values)))
         means = np.array([np.mean(v) for _, v in sorted(groups.items())])
         boot = np.random.default_rng(0).choice(means, (bootstrap_samples, len(means)), replace=True).mean(axis=1)
         comparisons[str(seconds)] = {'pairs': len(rows), 'components': len(groups),
@@ -174,5 +197,6 @@ def summarize(cohort, observations, requests, *, bootstrap_samples=4000):
             'by_seed': {str(s): float(np.mean([r['root_normalized_gain'] for r in rows if r['seed'] == s]))
                         for s in sorted({r['seed'] for r in rows})}}
     return {'comparisons': comparisons, 'pairs': pairs,
+        'censored_requests': list(censored), 'incomplete_pairs': incomplete,
         'confidence_scope': 'component-clustered exploratory interval on familiar ancestry; model seeds averaged within groups',
         'paths_replayed': len(observations), 'model_updates': False, 'production_promoted': False}
