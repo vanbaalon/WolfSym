@@ -1,0 +1,433 @@
+{
+  "schema": "round19-fresh-fit-confirmation/1",
+  "date": "2026-10-25",
+  "implementation_commits": [
+    "b7ef023",
+    "c7b16ac",
+    "3a99547"
+  ],
+  "native_version": "0.3.10",
+  "native_sources_changed": false,
+  "qualification_scope": "Python/data orchestration; native ON/OFF and sanitizer evidence inherited from the unchanged frozen adapter",
+  "scope": "24 new instances within 12 familiar fit ancestry groups; selected historical models unchanged; frozen inner partition retained",
+  "experiments": [
+    {
+      "name": "fresh-confirmation-v3",
+      "artifacts": {
+        "identity": {
+          "path": "local/round19-bridge-transfer-v1/fresh-confirmation-v3/identity.json",
+          "sha256": "bccb9ff10ed53eaaa1434c529c04b6962579700de9eee05d6208dfd7d86d92c5"
+        },
+        "cohort": {
+          "path": "local/round19-bridge-transfer-v1/fresh-confirmation-v3/cohort.json",
+          "sha256": "ac162850a317d79604d4a505bc8ed3c9f9f8fdbc9ff43c876760ab0b98dc9268"
+        },
+        "schedule": {
+          "path": "local/round19-bridge-transfer-v1/fresh-confirmation-v3/schedule.json",
+          "sha256": "57d45fa5bee782a7738efb0290cad4eb5deaa65272d262059396c04fc077df47"
+        },
+        "report": {
+          "path": "local/round19-bridge-transfer-v1/fresh-confirmation-v3/report.json",
+          "sha256": "56c721c66b2ac6b6bd6d98b5dfa01f3ae90e7e4657924a65084d4fe825650612"
+        },
+        "diagnosis": {
+          "path": "local/round19-bridge-transfer-v1/fresh-confirmation-v3/diagnosis.json",
+          "sha256": "0c42641b101ab99515c7d9b653df44a5293659b60a26cb989d987adfccc2c67b"
+        }
+      },
+      "comparisons": {
+        "0.1": {
+          "pairs": 72,
+          "components": 12,
+          "wins": 18,
+          "ties": 46,
+          "losses": 8,
+          "mean_root_normalized_gain": 0.0243957807001273,
+          "component_clustered_95_ci": [
+            0.0028351239891938524,
+            0.05082233827439591
+          ],
+          "by_component": {
+            "legacy/annuity_sums": 0.1072463768115942,
+            "legacy/bayes_net_posterior": 0.00823335384194695,
+            "legacy/cayley_bezout_quotient": 0.0,
+            "legacy/dimer_ladder": 0.0,
+            "legacy/mason_gain_formula": 0.1146033847410214,
+            "legacy/partition_function_moments": 0.05911290322580645,
+            "legacy/remainder_sequence": 0.011117392123610327,
+            "legacy/wronskian": 0.0,
+            "owned-curriculum/1/discrete_correlation": 0.0,
+            "owned-curriculum/1/log_product_derivative": 0.0,
+            "owned-curriculum/1/pole_residues": 0.01581508515815085,
+            "owned-curriculum/1/sensitivity_recursion": -0.023379127500602555
+          },
+          "by_seed": {
+            "0": 0.029948732472522208,
+            "1": 0.018085961755707564,
+            "2": 0.025152647872152132
+          }
+        },
+        "1.0": {
+          "pairs": 71,
+          "components": 12,
+          "wins": 17,
+          "ties": 43,
+          "losses": 11,
+          "mean_root_normalized_gain": 0.01143703798371625,
+          "component_clustered_95_ci": [
+            0.001795977456924864,
+            0.02242150609777202
+          ],
+          "by_component": {
+            "legacy/annuity_sums": 0.0024154589371980675,
+            "legacy/bayes_net_posterior": -0.008352987421383648,
+            "legacy/cayley_bezout_quotient": -0.004557291666666667,
+            "legacy/dimer_ladder": 0.0,
+            "legacy/mason_gain_formula": 0.04450049328048005,
+            "legacy/partition_function_moments": 0.012258064516129031,
+            "legacy/remainder_sequence": 0.00819672131147541,
+            "legacy/wronskian": 0.0,
+            "owned-curriculum/1/discrete_correlation": 0.0,
+            "owned-curriculum/1/log_product_derivative": 0.0,
+            "owned-curriculum/1/pole_residues": 0.037712895377128956,
+            "owned-curriculum/1/sensitivity_recursion": 0.04507110147023379
+          },
+          "by_seed": {
+            "0": 0.010714694108058467,
+            "1": 0.01202147561390107,
+            "2": 0.012021389817024976
+          }
+        }
+      },
+      "paths_replayed": 287,
+      "complete_pairs": 143,
+      "censored_requests": [
+        {
+          "case": "2f8aff5727a99c4a79d7523f022ab08acb5d3da48148ef9958adb6a91804aec8",
+          "seconds": 1.0,
+          "seed": 0,
+          "arm": "b2",
+          "reason": "interrupted_request_result_not_retained"
+        }
+      ],
+      "confirmation_gate_passed": false,
+      "quality_gate_passed": false,
+      "timing": [
+        {
+          "arm": "b2",
+          "seconds": 0.1,
+          "requests": 72,
+          "median_wall_seconds": 0.07646739605115727,
+          "median_states_expanded": 18.0,
+          "median_actions_attempted": 102.0,
+          "median_path_depth": 1.0,
+          "maximum_path_depth": 6,
+          "budget_limits": {
+            "wall_time": 62,
+            "max_actions": 10
+          },
+          "worker_completed": 72,
+          "maximum_overrun_seconds": 0.0,
+          "policy_fallbacks": null,
+          "median_checkpoint_loading_seconds": 0.0001490419963374734
+        },
+        {
+          "arm": "b2",
+          "seconds": 1.0,
+          "requests": 71,
+          "median_wall_seconds": 0.21303595893550664,
+          "median_states_expanded": 57,
+          "median_actions_attempted": 512,
+          "median_path_depth": 3,
+          "maximum_path_depth": 8,
+          "budget_limits": {
+            "wall_time": 12,
+            "max_actions": 59
+          },
+          "worker_completed": 71,
+          "maximum_overrun_seconds": 0.0,
+          "policy_fallbacks": null,
+          "median_checkpoint_loading_seconds": 0.0001490419963374734
+        },
+        {
+          "arm": "policy",
+          "seconds": 0.1,
+          "requests": 72,
+          "median_wall_seconds": 0.07660852104891092,
+          "median_states_expanded": 18.0,
+          "median_actions_attempted": 102.5,
+          "median_path_depth": 1.5,
+          "maximum_path_depth": 5,
+          "budget_limits": {
+            "wall_time": 59,
+            "max_actions": 13
+          },
+          "worker_completed": 72,
+          "maximum_overrun_seconds": 0.0,
+          "policy_fallbacks": 0,
+          "median_checkpoint_loading_seconds": 0.009368415921926498
+        },
+        {
+          "arm": "policy",
+          "seconds": 1.0,
+          "requests": 72,
+          "median_wall_seconds": 0.24158289650222287,
+          "median_states_expanded": 51.5,
+          "median_actions_attempted": 512.0,
+          "median_path_depth": 3.0,
+          "maximum_path_depth": 8,
+          "budget_limits": {
+            "wall_time": 11,
+            "max_actions": 60,
+            "max_states": 1
+          },
+          "worker_completed": 72,
+          "maximum_overrun_seconds": 0.0,
+          "policy_fallbacks": 0,
+          "median_checkpoint_loading_seconds": 0.009368415921926498
+        }
+      ],
+      "scope": "new mathematical instances within familiar constructor ancestry; not template transfer",
+      "post_outcome_sensitivity": false
+    },
+    {
+      "name": "fresh-time-budget-v1",
+      "artifacts": {
+        "identity": {
+          "path": "local/round19-bridge-transfer-v1/fresh-time-budget-v1/identity.json",
+          "sha256": "34e502257f5264d89e167817b4c265f51d5305600b01f802430b0f681b803c28"
+        },
+        "cohort": {
+          "path": "local/round19-bridge-transfer-v1/fresh-time-budget-v1/cohort.json",
+          "sha256": "1043ad2335cb2c759600fbaaf35c200a06752d1c16330bcd51410d64b42802bd"
+        },
+        "schedule": {
+          "path": "local/round19-bridge-transfer-v1/fresh-time-budget-v1/schedule.json",
+          "sha256": "236d16bc46fa8e561779e3aaa5f993dba655bc0cd242932e8e964f3e9178782f"
+        },
+        "report": {
+          "path": "local/round19-bridge-transfer-v1/fresh-time-budget-v1/report.json",
+          "sha256": "69a7f389c082c5dd98274ad62b61c600aab2dbb7e26e2871f327b1f2b3d3bcba"
+        },
+        "diagnosis": {
+          "path": "local/round19-bridge-transfer-v1/fresh-time-budget-v1/diagnosis.json",
+          "sha256": "3c453a99203677380b3190be6a9d86255d0342772b47166a94b38783928b7cbc"
+        }
+      },
+      "comparisons": {
+        "0.1": {
+          "pairs": 72,
+          "components": 12,
+          "wins": 18,
+          "ties": 47,
+          "losses": 7,
+          "mean_root_normalized_gain": 0.020883212846308268,
+          "component_clustered_95_ci": [
+            -0.0001034490420248179,
+            0.049228898149333476
+          ],
+          "by_component": {
+            "legacy/annuity_sums": 0.1072463768115942,
+            "legacy/bayes_net_posterior": 0.007665094339622642,
+            "legacy/cayley_bezout_quotient": 0.0,
+            "legacy/dimer_ladder": 0.0,
+            "legacy/mason_gain_formula": 0.12554178428045723,
+            "legacy/partition_function_moments": 0.008279569892473117,
+            "legacy/remainder_sequence": 0.01064631618616921,
+            "legacy/wronskian": 0.0,
+            "owned-curriculum/1/discrete_correlation": 0.0,
+            "owned-curriculum/1/log_product_derivative": 0.0,
+            "owned-curriculum/1/pole_residues": 0.014598540145985403,
+            "owned-curriculum/1/sensitivity_recursion": -0.023379127500602555
+          },
+          "by_seed": {
+            "0": 0.019779543062008506,
+            "1": 0.017717447604764167,
+            "2": 0.025152647872152132
+          }
+        },
+        "1.0": {
+          "pairs": 72,
+          "components": 12,
+          "wins": 15,
+          "ties": 43,
+          "losses": 14,
+          "mean_root_normalized_gain": 0.010413099439381316,
+          "component_clustered_95_ci": [
+            -0.002369378509845805,
+            0.02972170035140094
+          ],
+          "by_component": {
+            "legacy/annuity_sums": 0.0024154589371980675,
+            "legacy/bayes_net_posterior": -0.00845125786163522,
+            "legacy/cayley_bezout_quotient": -0.004557291666666667,
+            "legacy/dimer_ladder": 0.0,
+            "legacy/mason_gain_formula": 0.009967055457913918,
+            "legacy/partition_function_moments": -0.013467741935483873,
+            "legacy/remainder_sequence": 0.004538740677255238,
+            "legacy/wronskian": 0.0,
+            "owned-curriculum/1/discrete_correlation": 0.0,
+            "owned-curriculum/1/log_product_derivative": 0.0,
+            "owned-curriculum/1/pole_residues": 0.027980535279805357,
+            "owned-curriculum/1/sensitivity_recursion": 0.10653169438418897
+          },
+          "by_seed": {
+            "0": 0.02108636344011412,
+            "1": 0.0022618205219524287,
+            "2": 0.007891114356077396
+          }
+        }
+      },
+      "paths_replayed": 288,
+      "complete_pairs": 144,
+      "censored_requests": [],
+      "confirmation_gate_passed": false,
+      "quality_gate_passed": false,
+      "timing": [
+        {
+          "arm": "b2",
+          "seconds": 0.1,
+          "requests": 72,
+          "median_wall_seconds": 0.07654343754984438,
+          "median_states_expanded": 20.0,
+          "median_actions_attempted": 102.5,
+          "median_path_depth": 1.5,
+          "maximum_path_depth": 6,
+          "budget_limits": {
+            "wall_time": 72
+          },
+          "worker_completed": 72,
+          "maximum_overrun_seconds": 0.0,
+          "policy_fallbacks": null,
+          "median_checkpoint_loading_seconds": 0.00013104197569191456
+        },
+        {
+          "arm": "b2",
+          "seconds": 1.0,
+          "requests": 72,
+          "median_wall_seconds": 0.7529127500019968,
+          "median_states_expanded": 140.0,
+          "median_actions_attempted": 2407.0,
+          "median_path_depth": 4.0,
+          "maximum_path_depth": 8,
+          "budget_limits": {
+            "wall_time": 58,
+            "max_actions": 12,
+            "max_children": 2
+          },
+          "worker_completed": 72,
+          "maximum_overrun_seconds": 0.0,
+          "policy_fallbacks": null,
+          "median_checkpoint_loading_seconds": 0.00013104197569191456
+        },
+        {
+          "arm": "policy",
+          "seconds": 0.1,
+          "requests": 72,
+          "median_wall_seconds": 0.07678789552301168,
+          "median_states_expanded": 19.0,
+          "median_actions_attempted": 105.5,
+          "median_path_depth": 2.0,
+          "maximum_path_depth": 5,
+          "budget_limits": {
+            "wall_time": 72
+          },
+          "worker_completed": 72,
+          "maximum_overrun_seconds": 0.0,
+          "policy_fallbacks": 0,
+          "median_checkpoint_loading_seconds": 0.009538082988001406
+        },
+        {
+          "arm": "policy",
+          "seconds": 1.0,
+          "requests": 72,
+          "median_wall_seconds": 0.7540664999978617,
+          "median_states_expanded": 143.5,
+          "median_actions_attempted": 2742.0,
+          "median_path_depth": 3.0,
+          "maximum_path_depth": 8,
+          "budget_limits": {
+            "wall_time": 66,
+            "max_actions": 6
+          },
+          "worker_completed": 72,
+          "maximum_overrun_seconds": 0.0,
+          "policy_fallbacks": 0,
+          "median_checkpoint_loading_seconds": 0.009538082988001406
+        }
+      ],
+      "scope": "new mathematical instances within familiar constructor ancestry; not template transfer",
+      "post_outcome_sensitivity": true
+    }
+  ],
+  "total_checked_search_paths": 575,
+  "training_updates": 0,
+  "selected_checkpoint_changed": false,
+  "production_promoted": false,
+  "inner_transfer_expressions_opened": false,
+  "frozen_test_expressions_opened": false,
+  "cohort": {
+    "instances": 24,
+    "components": 12,
+    "min_leaves": 104,
+    "median_leaves": 211.5,
+    "max_leaves": 1999,
+    "strata": {
+      "100_299": 15,
+      "300_999": 4,
+      "1000_10000": 5
+    },
+    "evaluation_only": true,
+    "training_admitted": false,
+    "isolation": "canonical, renaming and structural keys of all model-referenced garden families, non-fit staged roots and frozen benchmark key-only indexes",
+    "same_inputs_both_runs": true,
+    "checkpoint_seeds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "interruption": {
+    "saved_observations_reused": 7,
+    "missing_observations": 1,
+    "missing_method": "b2",
+    "missing_seed": 0,
+    "missing_seconds": 1.0,
+    "missing_component": "legacy/dimer_ladder",
+    "lost_result_reason": "extra research-domain-format audit after public replay; timed result was not persisted",
+    "repair": "public replay domain contract plus eight independent guarded endpoint checks; persist raw timed results before audits; journal attempts; missing allowances never rerun",
+    "preliminary_directory": "local/round19-bridge-transfer-v1/fresh-confirmation-v2",
+    "resumed_directory": "local/round19-bridge-transfer-v1/fresh-confirmation-v3"
+  },
+  "decision": {
+    "original_confirmation_gate_passed": false,
+    "high_ceiling_quality_gate_passed": false,
+    "original_curriculum_gate_passed": false,
+    "finding": "Mean improvement persists under larger resource ceilings, but both high-ceiling component-clustered intervals include zero; no overall or independent-transfer advantage established.",
+    "next": "Collect checked action-conditioned continuations and matched resolved anchors from owned fit siblings of HMM, elimination and partition-function failures; retain positive-control coverage, then require curriculum breadth and matched scratch transfer before scaling."
+  },
+  "tests": {
+    "neural_on": {
+      "passed": 720,
+      "log": {
+        "path": "local/round19-bridge-transfer-v1/fresh-time-budget-v1/qualification-on.log",
+        "sha256": "bb7a22a892e1117e074e1ba3db9dcb467bb44ceaccb7611c60282c1601e13614"
+      }
+    },
+    "neural_off": {
+      "passed": 581,
+      "skipped": 139,
+      "log": {
+        "path": "local/round19-bridge-transfer-v1/fresh-time-budget-v1/qualification-off.log",
+        "sha256": "16df516dbe1f76754a7bdeaf5a6b7a46ca7b0999a71a26eb6a5d11cb67b7d938"
+      }
+    }
+  },
+  "limitations": [
+    "Only two inputs per ancestry group; five inputs exceed 1000 leaves.",
+    "Three checkpoints share historical training ancestry; seeds are not new families.",
+    "Second run was motivated by first-run cap exhaustion and is an inspected-cohort sensitivity.",
+    "Finite action/child/depth limits remain; equal best endpoints do not establish optima.",
+    "One missing first-run result is explicit censoring, never an imputed solver outcome."
+  ]
+}

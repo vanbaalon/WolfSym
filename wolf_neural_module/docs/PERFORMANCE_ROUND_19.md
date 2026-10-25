@@ -557,3 +557,59 @@ sensitivity uses the exact same 24 inputs and three selected models, with
 8,192 actions and 2,048 states. Its request order is frozen before its outcomes.
 The earlier results are retained, and the follow-up is explicitly post-outcome
 diagnosis, not a replacement independent confirmation.
+
+## High-ceiling result and failure-directed next batch
+
+The sensitivity completes all **288 paths / 144 pairs**, with eight-point
+independent endpoint checks, no policy fallbacks and no supervisor overruns.
+The same 24 inputs span 104–1,999 leaves (median 211.5): fifteen small, four
+medium and five large inputs. All twelve fit groups retain two instances. They
+remain evaluation-only; no new mathematical instance is added to training.
+
+| Allowance | Neural wins / ties / losses | Mean root-normalized gain | Component-clustered 95% interval |
+|---|---:|---:|---:|
+| 0.1 s | 18 / 47 / 7 | +2.09% | −0.01% to +4.92% |
+| 1 s | 15 / 43 / 14 | +1.04% | −0.24% to +2.97% |
+
+The mean signal persists, but neither interval establishes an overall advantage.
+All three model seeds retain positive averages. This is the same inspected
+cohort, not another independent confirmation; the quality and promotion gates
+remain unpassed. At one second, 124 of 144 requests stop on wall time, eighteen
+on action limits and two on child limits. Median B2/policy time is 0.753/0.754 s;
+median expanded states increase to 140/143.5. The remaining allowance and actual
+timing are recorded rather than presented as a full second of useful algebra.
+
+Family means show where to work. At one second the strongest gains are
+sensitivity **+10.65%** and poles **+2.80%**. HMM/Bayes (**−0.85%**), elimination
+(**−0.46%**) and partition functions (**−1.35%**) lose on average. Four groups
+tie at the observed checked cost; that is not a proof of exhaustion or optimum.
+The five large inputs average +4.19% at one second, a small descriptive sample
+dominated by particular mechanisms, not a large-input generalization claim.
+
+The saved traces identify concrete continuations for the next data batch:
+
+1. Collect owned fit siblings of partition-function failures with competing
+   `merge_terms → collect(factor)` and factor/collect/Horner routes. On a
+   310-leaf instance, the first run's B2 route reaches 208 leaves while the
+   selected policy repeatedly reaches 219. Preserve typed subset/variable
+   correspondence; credit only the route's actual first action.
+2. Collect siblings of larger HMM and elimination failures, retaining competing
+   collection, numerator and Horner continuations. Use the observed loss as a
+   hypothesis about ordering; compare feasible alternatives under matched
+   continuation budgets before assigning ranking labels.
+3. Retain poles and sensitivity as positive controls and cover the remaining
+   fit groups. Meet the earlier breadth, multistep and growth requirements;
+   unknown alternatives remain masked. The 24 confirmation expressions and
+   their observed answers must stay outside the new fitting view.
+4. Mix checked route bounds with resolved sibling anchors. Once the curriculum
+   gate passes, run a small matched scratch-training ablation using the frozen
+   inner split. The three historical checkpoints already saw all inner ancestry
+   groups, so they cannot supply an independent transfer result through warm
+   starts. Model enlargement remains gated on evidence of representation limits.
+
+[`round19_fresh_confirmation.json`](../reports/round19_fresh_confirmation.json)
+pins both comparisons, their timing and per-instance diagnoses, immutable reuse,
+censoring and qualification logs. Tests pass **720 ON / 581 OFF**, with 139
+optional OFF skips. Native code, selected weights and defaults are unchanged;
+the frozen adapter's earlier native ON/OFF and sanitizer evidence still applies.
+No training or promotion ran, and earlier failed gates remain failed.

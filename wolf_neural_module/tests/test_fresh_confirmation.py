@@ -125,10 +125,11 @@ def test_paired_schedule_and_grouped_summary_do_not_count_seeds_as_families():
 
 def test_public_trace_qualification_checks_identity_independently_and_rejects_mutation():
     from wolfsymb_neural import simplify, Budget, kernel
+    from wolfsymb_neural.errors import InvalidTrace
     value = kernel.parse('(x^2-1)/(x-1)')
     result = simplify(value, strategy='b2', backend='python', budget=Budget(seconds=0, catalogue='v3'))
     document = result.to_dict()
     assert F.qualify_result(document) == {'public_trace_replay': True, 'independent_points': 8, 'passed': True}
     document['output_digest'] = '0'*64
-    with pytest.raises(Exception, match='output endpoint mismatch'):
+    with pytest.raises(InvalidTrace, match='output endpoint mismatch'):
         F.qualify_result(document)

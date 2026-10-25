@@ -4,6 +4,24 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+**Unused fit-instance confirmation and wall-time sensitivity are complete.**
+[Receipt](round19_fresh_confirmation.json): 24 new mathematical instances across
+all twelve fit ancestry groups, three unchanged selected checkpoints, and **575
+replayed search paths**. The first comparison retains 143 complete pairs and
+explicitly censors one lost B2 result; its allowance was not rerun. A separate
+high-ceiling comparison has all 144 pairs. Its mean neural gains versus B2 are
+**+2.09% at 0.1 s / +1.04% at 1 s**, but both component-clustered intervals include
+zero. No overall advantage or independent transfer is established.
+
+The higher ceilings move most one-second requests from action limits to wall
+time. Pole and sensitivity cases improve most; HMM, elimination and some
+partition-function cases expose inferior continuations. Next collect checked
+routes and resolved sibling-action anchors for those failure mechanisms, with
+positive controls and the existing breadth/transfer gates. The 24 confirmation
+inputs remain evaluation-only. Tests pass **720 ON / 581 OFF**, 139 optional
+skips. No optimizer step, selected weight, default or native source changes.
+[Results and next work](../docs/PERFORMANCE_ROUND_19.md).
+
 **The route targets are refreshed and loadable by the training pipeline.**
 [Receipt](round19_route_bound_refresh.json): 157 non-identity observations become
 71 unique candidates, **42 admitted routes and 40 first-action-conditioned
@@ -15,9 +33,9 @@ and wrong-action credit. All 161 unique edges pass the required checks.
 Tests pass **714 ON / 575 OFF**, 139 optional skips. All 180 feature rows match
 native C++; NumPy/MLX loss parity and finite gradients pass. Zero optimizer steps
 run, and no new search, selected model, default or frozen role changes. These are
-familiar fit states, so original breadth/transfer gates remain open. Next:
-prospectively frozen fresh-fit confirmation before matched training with resolved
-anchors. [Implementation and limits](../docs/PERFORMANCE_ROUND_19.md).
+familiar fit states, so original breadth/transfer gates remain open. The fresh-fit
+confirmation above follows this refresh; matched training still requires resolved
+anchors and the earlier curriculum gates. [Implementation and limits](../docs/PERFORMANCE_ROUND_19.md).
 
 **Fifteen checked growth routes now come from existing fit-only graphs.**
 [Source and ordering receipt](round19_barrier_sources.json): 15 routes / five

@@ -548,3 +548,23 @@ checks pass without an optimizer update.
 This completes the target-refresh step. Fresh fit-instance confirmation and
 resolved anchors remain necessary before a matched learning experiment; the
 fifteen familiar states add no independent ancestry coverage or promotion evidence.
+
+### Fresh-instance routing diagnosis — 25 October 2026
+
+[Round nineteen's fresh-instance receipt](../reports/round19_fresh_confirmation.json)
+now covers two unused inputs in each of twelve frozen fit groups and all three
+selected checkpoint seeds. The initial capped comparison has one explicitly
+censored lost B2 observation. A separate higher-ceiling sensitivity completes
+144 paired comparisons: mean gains persist at +2.09% (0.1 s) and +1.04% (1 s),
+but both component-clustered intervals include zero. These are familiar ancestry
+groups, and the sensitivity uses the already inspected cohort; neither provides
+independent transfer or establishes overall neural advantage.
+
+The evidence narrows the next intervention to route supervision: poles and
+sensitivity benefit, while HMM, elimination and partition-function continuations
+need checked sibling alternatives, including merge-then-collect paths. Preserve
+positive controls and breadth, combine feasible bounds with resolved anchors,
+and require the existing curriculum gate before matched scratch training. The
+24 confirmation inputs remain evaluation-only. No optimizer update, larger model
+or promotion follows this diagnostic result. Tests pass 720 ON / 581 OFF, with
+139 optional OFF skips; native code remains unchanged.
