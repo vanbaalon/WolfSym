@@ -69,7 +69,8 @@ def main():
             if args.round==15:
                 telemetry[method][str(budget)].update({
                     'active_handoffs':sum(r['handoff_status']=='active' for r in group),
-                    'waiting':sum(r['handoff_status']=='waiting' for r in group),
+                    'waiting':sum(r['handoff_status']=='waiting' and r['worker_completed'] for r in group),
+                    'censored_waiting_telemetry':sum(r['handoff_status']=='waiting' and not r['worker_completed'] for r in group),
                     'handoff_fallbacks':sum(r['handoff_status']=='fallback' for r in group),
                     'mean_takeover_seconds':mean([r['handoff_seconds'] for r in group if r['handoff_actions']]) if any(r['handoff_actions'] for r in group) else None,
                     'max_handoff_candidates_scored':max(r['handoff_scored'] for r in group)})
@@ -131,6 +132,7 @@ def main():
         document['engineering_gate']={'checks':checks,'passed':all(checks.values()),'scope':'targeted TRAIN screen only'}
         document['limits'].append('outcome-selected TRAIN regression/stall slice; not an independent benchmark')
     if args.round==15:
+        document['implementation_commits']=['004cea8','3964606']
         checks={}
         for budget in config['budgets']:
             for comparator in ('b2','policy'):

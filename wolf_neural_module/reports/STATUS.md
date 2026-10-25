@@ -4,6 +4,17 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+The user's **deterministic-first, neural-on-plateau** mode is implemented in
+native 0.3.6 and the public API (`handoff=True`). The [round-fifteen screen](round15_handoff.json)
+replays 288 returned paths. Handoff versus B2 is **6 / 23 / 3** at 0.1 s and
+**1 / 31 / 0** at one second; one-second quality is worse than neural-from-start.
+The gate fails, so handoff stays opt-in. It escapes some plateaus, but a long
+deterministic operation can prevent takeover. Next: bounded attempts within the
+same allowance, then proposal-work reuse and budget-specific supervision.
+[Contract, use and results](../docs/PERFORMANCE_ROUND_15.md). Qualification passes
+**676 ON / 550 OFF**, 126 optional skips, native sanitizers and unchanged default
+B2 traces. No selected weights, public default or frozen-test access changes.
+
 The [round-fourteen typed-proposal screen](round14_typed_proposals.json) passes
 catalogue parity and saved-path replay, then runs 192 targeted TRAIN requests
 and 48 separate trace diagnostics. A 96-request repeatability check confirms
@@ -162,7 +173,7 @@ TRAIN seeds, reach depth five, and temporarily grow on eight seeds. This improve
 the seed curriculum but leaves temporary-growth coverage thin. These paths are
 offline observations, not optimum certificates.
 
-Next: follow the [round-fourteen revised intervention](../docs/PERFORMANCE_ROUND_14.md)
+Next: follow the [round-fifteen revised intervention](../docs/PERFORMANCE_ROUND_15.md)
 and [case-driven screening gates](../docs/NEURAL_CASE_ANALYSIS_2026-10-25.md).
 The [round-twelve screen](../docs/PERFORMANCE_ROUND_12.md) diagnoses TRAIN mistakes,
 conditional headroom and a passed small capacity fixture. Fix incremental proposal
