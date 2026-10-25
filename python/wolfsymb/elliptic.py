@@ -255,11 +255,19 @@ def definite(f, x, lo, hi, sample=None, form="auto", conditions=None):
     R_D, R_J, R_C as Carlson's reduction gives them. conditions: a list that receives the region of validity
     (each oriented factor nonnegative at the finite limits, the poles off the interval, lo < hi)."""
     sample = sample or {}
-    conds = []
-    try:
-        lo, hi = (v if v is api.oo or v is -api.oo else api._as_expr(v) for v in (lo, hi))
-        r = _definite(api._as_expr(f), x, lo, hi, sample, conds)
-    except _NotElliptic:
+    f = api._as_expr(f)
+    lo, hi = (v if v is api.oo or v is -api.oo else api._as_expr(v) for v in (lo, hi))
+    r, conds = _solve(f, x, lo, hi, sample)
+    if r is None:
+        try:            # fourth roots of a quadratic (G&R 3.18): y = Q^(1/4)
+            c4 = []
+            r = _quartic_root_definite(f, x, lo, hi, sample, c4)
+            conds = c4
+            if r is not None and api.leaf_count(r) > _MAX_LEAVES:
+                r = None
+        except _NotElliptic:
+            r = None
+    if r is None:
         return None
     if conditions is not None:
         seen = set()
@@ -449,10 +457,10 @@ def _split_factor(g, x, sample, mid, quads=None):
         h4 = co[4]
         p, q = co.get(2, zero) / h4, co.get(0, zero) / h4
         if _value(q, sample).real > 0:
-            be = api.sqrt(q)
+            be = _psqrt(q, sample)
             al2 = 2 * be - p
             if _value(al2, sample).real > 0:
-                al = api.sqrt(al2)
+                al = _psqrt(al2, sample)
                 out = _split_quadratic(be, al, x, sample, mid, quads) + _split_quadratic(be, -al, x, sample, mid, quads)
                 return out, h4
     raise _NotElliptic()
@@ -466,9 +474,9 @@ def _split_quadratic(f0, g1, x, sample, mid, quads):
     if _value(disc, sample).real < 0:
         if quads is not None:
             quads.append((f0, g1))
-        root = api.I * api.sqrt(-disc)
+        root = api.I * _psqrt(-disc, sample)
         return [((g1 - sg * root) / 2, one, False) for sg in (1, -1)]
-    root = api.sqrt(disc)
+    root = _psqrt(disc, sample)
     out = []
     for sg in (1, -1):
         a = (g1 - sg * root) / 2                      # x + a with a = (g1 -+ sqrt(disc))/2
@@ -946,12 +954,12 @@ def _positive(e, sample):
 
 
 def _third_kind(C, F4, sample, c, x, s, lo, hi, mid):
-    """int dt / ((t - c) sqrt(s)) by 19.29.8 and 19.29.15. For a complex pole with complex roots Carlson's
-    formula holds only for some choices of the factor al and the orientation of t - c (branches of R_J, R_C):
-    the candidates are checked against the numerical integral at the sample point."""
+    """int dt / ((t - c) sqrt(s)) by 19.29.8 and 19.29.15. For a complex pole Carlson's formula holds only for
+    some choices of the factor al and the orientation of t - c (branches of R_J, R_C): the candidates are
+    checked against the numerical integral at the sample point."""
     from .integration import integrate_numeric
     cv = _value(c, sample)
-    complex_case = abs(cv.imag) > 1e-30 and any(abs(_value(a, sample).imag) > 1e-30 for a, _ in F4)
+    complex_case = abs(cv.imag) > 1e-30            # a complex pole: the branches of R_J, R_C are checked
     orient = [1, -1] if complex_case else [1 if _value(mid - c, sample).real > 0 else -1]
     target = None
     for o in orient:
@@ -981,3 +989,146 @@ def _third_kind(C, F4, sample, c, x, s, lo, hi, mid):
             except Exception:  # noqa: BLE001 - a singular choice: the next one
                 continue
     raise _NotElliptic()
+
+
+def _even(f, x):
+    try:
+        return api.together(api.substitute(f, {x: -x}) - f) == 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _even_definite(f, x, lo, hi, sample, conds):
+    """f even in x: int_lo^hi through t = x^2 on [0, oo) (the interval split at 0, or mirrored)."""
+    def nonneg(e):
+        return e is api.oo or (e is not -api.oo and _value(e, sample).real >= 0)
+    if nonneg(lo) and nonneg(hi):
+        t = api.symbol("wsCarlsonS")
+        g = api.substitute(f, {x: api.sqrt(t)}) / (2 * api.sqrt(t))
+        sq = lambda e: e if e is api.oo else e ** 2
+        conds.append(api.le(0, lo) if lo is not api.oo and api.free_symbols(lo) else api.true)
+        return _definite(_regular(g, t), t, sq(lo), sq(hi), sample, conds)
+    if not nonneg(lo) and not nonneg(hi):              # mirrored onto [-hi, -lo]
+        neg = lambda e: api.oo if e is -api.oo else -e
+        return _even_definite(f, x, neg(hi), neg(lo), sample, conds)
+    zero = api._as_expr(0)                             # lo < 0 < hi
+    neg = api.oo if lo is -api.oo else -lo
+    return _even_definite(f, x, zero, neg, sample, conds) + _even_definite(f, x, zero, hi, sample, conds)
+
+
+def _quarter_base(f, x):
+    """The quadratic Q of the powers Q^(k/4) (k odd) in f, if all share one; else None."""
+    Q = None
+    for n in _calls(f) + _pows(f):
+        if n.kind == "pow" and n.args[1].is_number() and api.denominator(n.args[1]) == 4 and x in api.free_symbols(n.args[0]):
+            b = api.expand(n.args[0])
+            if Q is None:
+                Q = b
+            elif api.expand(b - Q) != 0:
+                return None
+    if Q is None:
+        return None
+    co = api.coefficients(Q, x)
+    return Q if max(co) == 2 and set(co) <= {0, 1, 2} else None
+
+
+def _pows(e):
+    stack, seen, out = [e], set(), []
+    while stack:
+        n = stack.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        if n.kind == "pow":
+            out.append(n)
+        stack.extend(n.args)
+    return out
+
+
+def _quartic_root_definite(f, x, lo, hi, sample, conds):
+    """int R(x, Q^(1/4)) dx, Q = al (x - x0)^2 + be: on each side of x0, x = x0 + sg sqrt((y^4 - be)/al) with
+    y = Q^(1/4) > 0 gives R(y, sqrt(quartic in y)) dy (Gradshteyn-Ryzhik 3.18)."""
+    Q = _quarter_base(f, x)
+    if Q is None:
+        return None
+    co = api.coefficients(Q, x)
+    zero = api._as_expr(0)
+    al, g1, c0 = co[2], co.get(1, zero), co.get(0, zero)
+    x0 = api.cancel(-g1 / (2 * al))
+    be = api.cancel(c0 - g1 ** 2 / (4 * al))
+    x0v = _value(x0, sample).real
+    val = lambda e: (float("inf") if e is api.oo else float("-inf") if e is -api.oo else _value(e, sample).real)
+    if val(lo) < x0v - 1e-12 < x0v + 1e-12 < val(hi):             # split at the vertex
+        a1 = _quartic_root_definite(f, x, lo, x0, sample, conds)
+        a2 = _quartic_root_definite(f, x, x0, hi, sample, conds)
+        return None if a1 is None or a2 is None else a1 + a2
+    sg = 1 if val(lo) >= x0v - 1e-12 else -1
+    y = api.symbol("wsCarlsonY")
+    w = api.sqrt((y ** 4 - be) / al)
+    if _value(al, sample).real < 0:                              # keep the quotient's factors oriented
+        w = api.sqrt((be - y ** 4) / -al)
+
+    def replace(n, new):                                         # Q^(k/4) -> y^k, then x -> x0 + sg w
+        n = api.rebuild(n, new) if new else n
+        if n.kind == "pow" and n.args[1].is_number() and x in api.free_symbols(n.args[0]):
+            if api.expand(n.args[0] - Q) == 0 and api.denominator(4 * n.args[1]) == 1:
+                return y ** (4 * n.args[1])
+        return n
+    from .calculus import _walk
+    g = _walk(f, replace, {})
+    g = api.substitute(g, {x: x0 + sg * w})
+    g = g * sg * 2 * y ** 3 / (al * w)                            # dx/dy
+    def ylim(e):
+        if e is api.oo or e is -api.oo:
+            return api.oo
+        v = _simp(api.substitute(Q, {x: e}))
+        return v if v == 0 else _psqrt(v, sample, quarter=True)
+    ylo, yhi = ylim(lo), ylim(hi)
+    if (api.oo if yhi is api.oo else None) is None and ylo is not api.oo and _value(yhi, sample).real < _value(ylo, sample).real:
+        ylo, yhi, g = yhi, ylo, -g
+    elif ylo is api.oo:
+        ylo, yhi, g = yhi, ylo, -g
+    r, c = _solve(_regular(g, y), y, ylo, yhi, sample)
+    if r is None:
+        raise _NotElliptic()
+    conds.extend(c)
+    return r
+
+
+def _psqrt(e, sample, quarter=False):
+    """sqrt(e) (or e^(1/4)) for e > 0 at the sample, with square (fourth-power) factors taken out with the sign
+    they have at the sample: sqrt((a - b)^2/4) -> (a - b)/2 when a > b there."""
+    q = 4 if quarter else 2
+    t = api.factor(api.together(e))
+    out, rest = api._as_expr(1), api._as_expr(1)
+    for g in (t.args if t.kind == "mul" else [t]):
+        k = 1
+        if g.kind == "pow" and g.args[1].is_number() and api.denominator(g.args[1]) == 1:
+            g, k = g.args[0], int(g.args[1].to_python())
+        if api.free_symbols(g) and _value(g, sample).real < 0 and abs(_value(g, sample).imag) < 1e-30 and k % 2 == 0:
+            g = -g
+        whole, part = (abs(k) // q) * (1 if k > 0 else -1), k - (abs(k) // q) * q * (1 if k > 0 else -1)
+        out = out * g ** whole
+        rest = rest * g ** part
+    return out * (rest ** api.rational(1, q) if rest != 1 else 1)
+
+
+def _solve(f, x, lo, hi, sample):
+    """(value or None, conditions): the direct reduction, and for an even integrand also t = x^2 (a quartic in
+    x^2 with complex roots becomes a cubic in t), the smaller result."""
+    conds, r = [], None
+    try:
+        r = _definite(f, x, lo, hi, sample, conds)
+        if api.leaf_count(r) > _MAX_LEAVES:
+            r = None
+    except _NotElliptic:
+        r = None
+    if (r is None or "I" in str(r)) and _even(f, x):
+        try:
+            c2 = []
+            r2 = _even_definite(f, x, lo, hi, sample, c2)
+            if api.leaf_count(r2) <= _MAX_LEAVES and (r is None or api.leaf_count(r2) < api.leaf_count(r)):
+                r, conds = r2, c2
+        except _NotElliptic:
+            pass
+    return r, conds
