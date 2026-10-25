@@ -1,0 +1,16 @@
+{
+  "name": "large-heatmap",
+  "file": "stage9-10-large-heatmap.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "dfa5c6a56d4b830307d32c1a56756b250ad53140d6d036a366bd872f6578a81a",
+  "specSha256": "3bf6499fe8a34922bef4e0b5638317892a965096d6e658095fdf7726175c93d7",
+  "pngSha256": "24b13eb597d0a8eb448259be3cda7d4dfc888da893dab9992990c7998c770150",
+  "renderer": "offline-browser"
+}

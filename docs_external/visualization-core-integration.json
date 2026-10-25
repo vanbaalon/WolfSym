@@ -1,0 +1,1834 @@
+{
+  "date": "2026-10-24",
+  "core_capabilities": {
+    "version": "0.1.0",
+    "digest_scheme": "wolfsymb-digest-v1",
+    "function_catalogue": "wolfsymb.function_catalogue()",
+    "serialization_schema": 1,
+    "functions": {
+      "parse": true,
+      "to_text": true,
+      "to_mathematica": true,
+      "from_mathematica": true,
+      "serialize": true,
+      "deserialize": true,
+      "digest": true,
+      "expand": true,
+      "together": true,
+      "cancel": true,
+      "factor": true,
+      "factor_terms": true,
+      "gcd_poly": true,
+      "resultant": true,
+      "discriminant": true,
+      "collect": true,
+      "apart": true,
+      "numerator": true,
+      "denominator": true,
+      "merge_terms": true,
+      "apply_op": true,
+      "coeff": true,
+      "coefficients": true,
+      "degree": true,
+      "poly_info": true,
+      "diff": true,
+      "gradient": true,
+      "jacobian": true,
+      "hessian": true,
+      "derivatives_at": true,
+      "series": true,
+      "asymptotic": true,
+      "limit": true,
+      "equivalent": true,
+      "evaluate": true,
+      "evaluate_mod": true,
+      "leaf_count": true,
+      "stats": true,
+      "subexpr": true,
+      "replace_at": true,
+      "rebuild": true,
+      "is_expanded": true,
+      "is_together": true,
+      "is_factored": true,
+      "is_collected": true,
+      "is_apart": true,
+      "time_limit": true,
+      "interrupt_all": true,
+      "run": true,
+      "set_threads": true,
+      "simplify": true,
+      "default_actions": true,
+      "apply_action": true,
+      "measure": true,
+      "quotient_ring": true,
+      "algebra": true,
+      "commutator": true,
+      "anticommutator": true,
+      "weyl_algebra": true,
+      "lie_algebra": true,
+      "clifford_algebra": true,
+      "grassmann_algebra": true,
+      "q_commuting_algebra": true,
+      "q_oscillator": true,
+      "shift_algebra": true,
+      "differential_algebra": true,
+      "virasoro_algebra": true,
+      "series_weighted": true
+    },
+    "neural_runtime": false,
+    "limits": {
+      "factor": "over Q, over Q(i) with gaussian=True, over F_p with modulus=p",
+      "apart": "over Q; parameters as coefficients",
+      "time_limit": "cooperative; single FLINT calls are not interrupted",
+      "quotient_ring": "Buchberger over Q(i)(parameters); inverses need a zero-dimensional or elimination quotient",
+      "algebra": "unique normal forms when confluent; family confluence checked on a label window"
+    }
+  },
+  "function_catalogue": {
+    "exp": {
+      "mathematica": "Exp",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "log": {
+      "mathematica": "Log",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C \\ {0} -> C",
+      "branch": "principal: Im in (-pi, pi], log(-1) = I pi",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "sin": {
+      "mathematica": "Sin",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "cos": {
+      "mathematica": "Cos",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "tan": {
+      "mathematica": "Tan",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C minus poles -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "sinh": {
+      "mathematica": "Sinh",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "cosh": {
+      "mathematica": "Cosh",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "tanh": {
+      "mathematica": "Tanh",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C minus poles -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "asin": {
+      "mathematica": "ArcSin",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "principal branch (cut on (-inf, 0] for log, sqrt; as Mathematica and C99)",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "acos": {
+      "mathematica": "ArcCos",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "principal branch (cut on (-inf, 0] for log, sqrt; as Mathematica and C99)",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "atan": {
+      "mathematica": "ArcTan",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C minus {I, -I} -> C",
+      "branch": "principal branch (cut on (-inf, 0] for log, sqrt; as Mathematica and C99)",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "asinh": {
+      "mathematica": "ArcSinh",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "principal branch (cut on (-inf, 0] for log, sqrt; as Mathematica and C99)",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "acosh": {
+      "mathematica": "ArcCosh",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "principal branch (cut on (-inf, 0] for log, sqrt; as Mathematica and C99)",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "atanh": {
+      "mathematica": "ArcTanh",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C minus {1, -1} -> C",
+      "branch": "principal branch (cut on (-inf, 0] for log, sqrt; as Mathematica and C99)",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      }
+    },
+    "Gamma": {
+      "mathematica": "Gamma",
+      "arity": 1,
+      "kind": "special",
+      "domain": "C minus non-positive integers -> C",
+      "branch": "",
+      "trust": "Python name gamma (FacetIR head Gamma)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": false,
+        "series": true,
+        "diff": true
+      }
+    },
+    "zeta": {
+      "mathematica": "Zeta",
+      "arity": 1,
+      "kind": "special",
+      "domain": "C minus {1} -> C",
+      "branch": "",
+      "trust": "no closed form for zeta'",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": true,
+        "diff": "derivative head"
+      }
+    },
+    "polygamma": {
+      "mathematica": "PolyGamma",
+      "arity": 2,
+      "kind": "special",
+      "domain": "order: non-negative integer; argument: C minus poles",
+      "branch": "",
+      "trust": "series in the order is unsupported",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": true,
+        "diff": true
+      }
+    },
+    "stieltjesGamma": {
+      "mathematica": "StieltjesGamma",
+      "arity": 1,
+      "kind": "special",
+      "domain": "non-negative integer n -> R",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": false,
+        "diff": false
+      }
+    },
+    "re": {
+      "mathematica": "Re",
+      "arity": 1,
+      "kind": "projection",
+      "domain": "C -> R",
+      "branch": "",
+      "trust": "not holomorphic",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "real-variable"
+      }
+    },
+    "im": {
+      "mathematica": "Im",
+      "arity": 1,
+      "kind": "projection",
+      "domain": "C -> R",
+      "branch": "",
+      "trust": "not holomorphic",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "real-variable"
+      }
+    },
+    "conjugate": {
+      "mathematica": "Conjugate",
+      "arity": 1,
+      "kind": "projection",
+      "domain": "C -> C",
+      "branch": "",
+      "trust": "not holomorphic",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "real-variable"
+      }
+    },
+    "abs": {
+      "mathematica": "Abs",
+      "arity": 1,
+      "kind": "projection",
+      "domain": "C -> [0, inf)",
+      "branch": "",
+      "trust": "not holomorphic; Python wolfsymb.abs / modulus",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "real-variable"
+      }
+    },
+    "arg": {
+      "mathematica": "Arg",
+      "arity": 1,
+      "kind": "projection",
+      "domain": "C \\ {0} -> (-pi, pi]",
+      "branch": "principal; arg(-1) = pi (the negative real axis belongs to the upper side); arg(0) undefined (UndefinedValueError, NAN in C); C keeps signed zeros (carg(-1 - 0i) = -pi)",
+      "trust": "not holomorphic",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "real-variable"
+      }
+    },
+    "atan2": {
+      "mathematica": "ArcTan",
+      "arity": 2,
+      "kind": "projection",
+      "domain": "R x R \\ {(0, 0)} -> (-pi, pi]",
+      "branch": "atan2(y, x), y first (Mathematica ArcTan[x, y]); atan2(0, x < 0) = pi; atan2(0, 0) undefined",
+      "trust": "real arguments only (NAN in complex C for non-real input)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": true
+      }
+    },
+    "lt": {
+      "mathematica": "Less",
+      "arity": 2,
+      "kind": "predicate",
+      "domain": "R x R -> Boolean",
+      "branch": "gt(a, b) is stored as lt(b, a)",
+      "trust": "a predicate as a value is 1 or 0; undecided raises (Arb) or is NAN (C); ordering a non-real value is an error",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      }
+    },
+    "le": {
+      "mathematica": "LessEqual",
+      "arity": 2,
+      "kind": "predicate",
+      "domain": "R x R -> Boolean",
+      "branch": "ge(a, b) is stored as le(b, a)",
+      "trust": "a predicate as a value is 1 or 0; undecided raises (Arb) or is NAN (C); ordering a non-real value is an error",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      }
+    },
+    "eq": {
+      "mathematica": "Equal",
+      "arity": 2,
+      "kind": "predicate",
+      "domain": "C x C -> Boolean",
+      "branch": "symmetric (canonical argument order)",
+      "trust": "a predicate as a value is 1 or 0; undecided raises (Arb) or is NAN (C); truth() falls back to the exact zero test",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      }
+    },
+    "ne": {
+      "mathematica": "Unequal",
+      "arity": 2,
+      "kind": "predicate",
+      "domain": "C x C -> Boolean",
+      "branch": "symmetric",
+      "trust": "a predicate as a value is 1 or 0; undecided raises (Arb) or is NAN (C)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      }
+    },
+    "not": {
+      "mathematica": "Not",
+      "arity": 1,
+      "kind": "logic",
+      "domain": "Boolean -> Boolean",
+      "branch": "",
+      "trust": "Kleene logic",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      }
+    },
+    "true": {
+      "mathematica": "True",
+      "arity": 0,
+      "kind": "logic",
+      "domain": "Boolean",
+      "branch": "nullary, printed true",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      }
+    },
+    "false": {
+      "mathematica": "False",
+      "arity": 0,
+      "kind": "logic",
+      "domain": "Boolean",
+      "branch": "nullary, printed false",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      }
+    },
+    "floor": {
+      "mathematica": "Floor",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> Z",
+      "branch": "jumps at the integers",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      }
+    },
+    "ceil": {
+      "mathematica": "Ceiling",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> Z",
+      "branch": "jumps at the integers",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      }
+    },
+    "truncate": {
+      "mathematica": "IntegerPart",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> Z",
+      "branch": "towards 0; jumps at the non-zero integers",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      }
+    },
+    "round": {
+      "mathematica": "Round",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> Z",
+      "branch": "ties to even (round(5/2) = 2); C rint",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError; Python wolfsymb.round",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      }
+    },
+    "fractionalPart": {
+      "mathematica": "FractionalPart",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> (-1, 1)",
+      "branch": "x - truncate(x): the sign of x (fractionalPart(-7/2) = -1/2)",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      }
+    },
+    "sign": {
+      "mathematica": "Sign",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> {-1, 0, 1}",
+      "branch": "sign(0) = 0; not the phase of a complex number",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      }
+    },
+    "unitStep": {
+      "mathematica": "UnitStep",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> {0, 1}",
+      "branch": "unitStep(0) = 1 (as Mathematica)",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      }
+    },
+    "min": {
+      "mathematica": "Min",
+      "arity": -1,
+      "kind": "real helper",
+      "domain": "R^n -> R",
+      "branch": "flattened, numbers reduced, sorted; clamp(x, lo, hi) = min(max(x, lo), hi) (Mathematica Clip[x, {lo, hi}])",
+      "trust": "real arguments only; C propagates NAN (unlike fmin); derivative piecewise (undefined at ties)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": true
+      }
+    },
+    "max": {
+      "mathematica": "Max",
+      "arity": -1,
+      "kind": "real helper",
+      "domain": "R^n -> R",
+      "branch": "flattened, numbers reduced, sorted",
+      "trust": "real arguments only; C propagates NAN (unlike fmax); derivative piecewise (undefined at ties)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": true
+      }
+    },
+    "and": {
+      "mathematica": "And",
+      "arity": -1,
+      "kind": "logic",
+      "domain": "Boolean^n -> Boolean",
+      "branch": "flattened, sorted; and() = true",
+      "trust": "Kleene logic; evaluated lazily",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      }
+    },
+    "or": {
+      "mathematica": "Or",
+      "arity": -1,
+      "kind": "logic",
+      "domain": "Boolean^n -> Boolean",
+      "branch": "flattened, sorted; or() = false",
+      "trust": "Kleene logic; evaluated lazily",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      }
+    },
+    "piecewise": {
+      "mathematica": "Piecewise",
+      "arity": -1,
+      "kind": "logic",
+      "domain": "values and conditions -> value",
+      "branch": "piecewise(v1, c1, ..., default); first true condition wins",
+      "trust": "only the chosen branch is evaluated; derivative branchwise (undefined on boundaries)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": true
+      }
+    },
+    "eta": {
+      "mathematica": "eta",
+      "arity": -1,
+      "kind": "variadic",
+      "domain": "eta(u, s1, ..., sk)",
+      "branch": "",
+      "trust": "depth >= 2: an estimated tail (certified=False)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": true,
+        "diff": true
+      }
+    },
+    "mzv": {
+      "mathematica": "MZV",
+      "arity": -1,
+      "kind": "variadic",
+      "domain": "zeta(s1, ..., sk), integer indices",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": false,
+        "diff": false
+      }
+    },
+    "hpl": {
+      "mathematica": "HPL",
+      "arity": -1,
+      "kind": "variadic",
+      "domain": "hpl(x, m1, ..., mk)",
+      "branch": "on the cut x > 1 the value is read at x + i0",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": true,
+        "diff": true
+      }
+    },
+    "mpl": {
+      "mathematica": "G",
+      "arity": -1,
+      "kind": "variadic",
+      "domain": "mpl(y, a1, ..., an)",
+      "branch": "straight path from 0 to y; a letter on it as y + i0",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": false,
+        "diff": true
+      }
+    },
+    "ncmul": {
+      "mathematica": "NonCommutativeMultiply",
+      "arity": -1,
+      "kind": "variadic",
+      "domain": "noncommutative product",
+      "branch": "",
+      "trust": "symbolic only",
+      "evaluators": {
+        "exact": true,
+        "arb_real": false,
+        "arb_complex": false,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": false,
+        "diff": true
+      }
+    },
+    "declared": {
+      "mathematica": "",
+      "arity": null,
+      "kind": "declared",
+      "domain": "any",
+      "branch": "",
+      "trust": "a symbolic object without a numerical implementation",
+      "evaluators": {
+        "exact": false,
+        "arb_real": false,
+        "arb_complex": false,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": "derivative heads",
+        "diff": "derivative head"
+      }
+    }
+  },
+  "browser_function_support": {
+    "exp": {
+      "mathematica": "Exp",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "log": {
+      "mathematica": "Log",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C \\ {0} -> C",
+      "branch": "principal: Im in (-pi, pi], log(-1) = I pi",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "sin": {
+      "mathematica": "Sin",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "cos": {
+      "mathematica": "Cos",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "tan": {
+      "mathematica": "Tan",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C minus poles -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "sinh": {
+      "mathematica": "Sinh",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "cosh": {
+      "mathematica": "Cosh",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "tanh": {
+      "mathematica": "Tanh",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C minus poles -> C",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "asin": {
+      "mathematica": "ArcSin",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "principal branch (cut on (-inf, 0] for log, sqrt; as Mathematica and C99)",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "acos": {
+      "mathematica": "ArcCos",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "principal branch (cut on (-inf, 0] for log, sqrt; as Mathematica and C99)",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "atan": {
+      "mathematica": "ArcTan",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C minus {I, -I} -> C",
+      "branch": "principal branch (cut on (-inf, 0] for log, sqrt; as Mathematica and C99)",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "asinh": {
+      "mathematica": "ArcSinh",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "principal branch (cut on (-inf, 0] for log, sqrt; as Mathematica and C99)",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "acosh": {
+      "mathematica": "ArcCosh",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C -> C",
+      "branch": "principal branch (cut on (-inf, 0] for log, sqrt; as Mathematica and C99)",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "atanh": {
+      "mathematica": "ArcTanh",
+      "arity": 1,
+      "kind": "elementary",
+      "domain": "C minus {1, -1} -> C",
+      "branch": "principal branch (cut on (-inf, 0] for log, sqrt; as Mathematica and C99)",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "Gamma": {
+      "mathematica": "Gamma",
+      "arity": 1,
+      "kind": "special",
+      "domain": "C minus non-positive integers -> C",
+      "branch": "",
+      "trust": "Python name gamma (FacetIR head Gamma)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": false,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": false
+    },
+    "zeta": {
+      "mathematica": "Zeta",
+      "arity": 1,
+      "kind": "special",
+      "domain": "C minus {1} -> C",
+      "branch": "",
+      "trust": "no closed form for zeta'",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": true,
+        "diff": "derivative head"
+      },
+      "browser_float64": false
+    },
+    "polygamma": {
+      "mathematica": "PolyGamma",
+      "arity": 2,
+      "kind": "special",
+      "domain": "order: non-negative integer; argument: C minus poles",
+      "branch": "",
+      "trust": "series in the order is unsupported",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": false
+    },
+    "stieltjesGamma": {
+      "mathematica": "StieltjesGamma",
+      "arity": 1,
+      "kind": "special",
+      "domain": "non-negative integer n -> R",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": false,
+        "diff": false
+      },
+      "browser_float64": false
+    },
+    "re": {
+      "mathematica": "Re",
+      "arity": 1,
+      "kind": "projection",
+      "domain": "C -> R",
+      "branch": "",
+      "trust": "not holomorphic",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "real-variable"
+      },
+      "browser_float64": true
+    },
+    "im": {
+      "mathematica": "Im",
+      "arity": 1,
+      "kind": "projection",
+      "domain": "C -> R",
+      "branch": "",
+      "trust": "not holomorphic",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "real-variable"
+      },
+      "browser_float64": true
+    },
+    "conjugate": {
+      "mathematica": "Conjugate",
+      "arity": 1,
+      "kind": "projection",
+      "domain": "C -> C",
+      "branch": "",
+      "trust": "not holomorphic",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "real-variable"
+      },
+      "browser_float64": true
+    },
+    "abs": {
+      "mathematica": "Abs",
+      "arity": 1,
+      "kind": "projection",
+      "domain": "C -> [0, inf)",
+      "branch": "",
+      "trust": "not holomorphic; Python wolfsymb.abs / modulus",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "real-variable"
+      },
+      "browser_float64": true
+    },
+    "arg": {
+      "mathematica": "Arg",
+      "arity": 1,
+      "kind": "projection",
+      "domain": "C \\ {0} -> (-pi, pi]",
+      "branch": "principal; arg(-1) = pi (the negative real axis belongs to the upper side); arg(0) undefined (UndefinedValueError, NAN in C); C keeps signed zeros (carg(-1 - 0i) = -pi)",
+      "trust": "not holomorphic",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "real-variable"
+      },
+      "browser_float64": true
+    },
+    "atan2": {
+      "mathematica": "ArcTan",
+      "arity": 2,
+      "kind": "projection",
+      "domain": "R x R \\ {(0, 0)} -> (-pi, pi]",
+      "branch": "atan2(y, x), y first (Mathematica ArcTan[x, y]); atan2(0, x < 0) = pi; atan2(0, 0) undefined",
+      "trust": "real arguments only (NAN in complex C for non-real input)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "lt": {
+      "mathematica": "Less",
+      "arity": 2,
+      "kind": "predicate",
+      "domain": "R x R -> Boolean",
+      "branch": "gt(a, b) is stored as lt(b, a)",
+      "trust": "a predicate as a value is 1 or 0; undecided raises (Arb) or is NAN (C); ordering a non-real value is an error",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      },
+      "browser_float64": true
+    },
+    "le": {
+      "mathematica": "LessEqual",
+      "arity": 2,
+      "kind": "predicate",
+      "domain": "R x R -> Boolean",
+      "branch": "ge(a, b) is stored as le(b, a)",
+      "trust": "a predicate as a value is 1 or 0; undecided raises (Arb) or is NAN (C); ordering a non-real value is an error",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      },
+      "browser_float64": true
+    },
+    "eq": {
+      "mathematica": "Equal",
+      "arity": 2,
+      "kind": "predicate",
+      "domain": "C x C -> Boolean",
+      "branch": "symmetric (canonical argument order)",
+      "trust": "a predicate as a value is 1 or 0; undecided raises (Arb) or is NAN (C); truth() falls back to the exact zero test",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      },
+      "browser_float64": true
+    },
+    "ne": {
+      "mathematica": "Unequal",
+      "arity": 2,
+      "kind": "predicate",
+      "domain": "C x C -> Boolean",
+      "branch": "symmetric",
+      "trust": "a predicate as a value is 1 or 0; undecided raises (Arb) or is NAN (C)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      },
+      "browser_float64": true
+    },
+    "not": {
+      "mathematica": "Not",
+      "arity": 1,
+      "kind": "logic",
+      "domain": "Boolean -> Boolean",
+      "branch": "",
+      "trust": "Kleene logic",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      },
+      "browser_float64": true
+    },
+    "true": {
+      "mathematica": "True",
+      "arity": 0,
+      "kind": "logic",
+      "domain": "Boolean",
+      "branch": "nullary, printed true",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      },
+      "browser_float64": true
+    },
+    "false": {
+      "mathematica": "False",
+      "arity": 0,
+      "kind": "logic",
+      "domain": "Boolean",
+      "branch": "nullary, printed false",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      },
+      "browser_float64": true
+    },
+    "floor": {
+      "mathematica": "Floor",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> Z",
+      "branch": "jumps at the integers",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      },
+      "browser_float64": true
+    },
+    "ceil": {
+      "mathematica": "Ceiling",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> Z",
+      "branch": "jumps at the integers",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      },
+      "browser_float64": true
+    },
+    "truncate": {
+      "mathematica": "IntegerPart",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> Z",
+      "branch": "towards 0; jumps at the non-zero integers",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      },
+      "browser_float64": false
+    },
+    "round": {
+      "mathematica": "Round",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> Z",
+      "branch": "ties to even (round(5/2) = 2); C rint",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError; Python wolfsymb.round",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      },
+      "browser_float64": false
+    },
+    "fractionalPart": {
+      "mathematica": "FractionalPart",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> (-1, 1)",
+      "branch": "x - truncate(x): the sign of x (fractionalPart(-7/2) = -1/2)",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      },
+      "browser_float64": false
+    },
+    "sign": {
+      "mathematica": "Sign",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> {-1, 0, 1}",
+      "branch": "sign(0) = 0; not the phase of a complex number",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      },
+      "browser_float64": true
+    },
+    "unitStep": {
+      "mathematica": "UnitStep",
+      "arity": 1,
+      "kind": "real helper",
+      "domain": "R -> {0, 1}",
+      "branch": "unitStep(0) = 1 (as Mathematica)",
+      "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": "derivative head"
+      },
+      "browser_float64": false
+    },
+    "min": {
+      "mathematica": "Min",
+      "arity": -1,
+      "kind": "real helper",
+      "domain": "R^n -> R",
+      "branch": "flattened, numbers reduced, sorted; clamp(x, lo, hi) = min(max(x, lo), hi) (Mathematica Clip[x, {lo, hi}])",
+      "trust": "real arguments only; C propagates NAN (unlike fmin); derivative piecewise (undefined at ties)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "max": {
+      "mathematica": "Max",
+      "arity": -1,
+      "kind": "real helper",
+      "domain": "R^n -> R",
+      "branch": "flattened, numbers reduced, sorted",
+      "trust": "real arguments only; C propagates NAN (unlike fmax); derivative piecewise (undefined at ties)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "and": {
+      "mathematica": "And",
+      "arity": -1,
+      "kind": "logic",
+      "domain": "Boolean^n -> Boolean",
+      "branch": "flattened, sorted; and() = true",
+      "trust": "Kleene logic; evaluated lazily",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      },
+      "browser_float64": true
+    },
+    "or": {
+      "mathematica": "Or",
+      "arity": -1,
+      "kind": "logic",
+      "domain": "Boolean^n -> Boolean",
+      "branch": "flattened, sorted; or() = false",
+      "trust": "Kleene logic; evaluated lazily",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": false
+      },
+      "browser_float64": true
+    },
+    "piecewise": {
+      "mathematica": "Piecewise",
+      "arity": -1,
+      "kind": "logic",
+      "domain": "values and conditions -> value",
+      "branch": "piecewise(v1, c1, ..., default); first true condition wins",
+      "trust": "only the chosen branch is evaluated; derivative branchwise (undefined on boundaries)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": true,
+        "codegen_complex": true,
+        "series": false,
+        "diff": true
+      },
+      "browser_float64": true
+    },
+    "eta": {
+      "mathematica": "eta",
+      "arity": -1,
+      "kind": "variadic",
+      "domain": "eta(u, s1, ..., sk)",
+      "branch": "",
+      "trust": "depth >= 2: an estimated tail (certified=False)",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": false
+    },
+    "mzv": {
+      "mathematica": "MZV",
+      "arity": -1,
+      "kind": "variadic",
+      "domain": "zeta(s1, ..., sk), integer indices",
+      "branch": "",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": false,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": false,
+        "diff": false
+      },
+      "browser_float64": false
+    },
+    "hpl": {
+      "mathematica": "HPL",
+      "arity": -1,
+      "kind": "variadic",
+      "domain": "hpl(x, m1, ..., mk)",
+      "branch": "on the cut x > 1 the value is read at x + i0",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": true,
+        "diff": true
+      },
+      "browser_float64": false
+    },
+    "mpl": {
+      "mathematica": "G",
+      "arity": -1,
+      "kind": "variadic",
+      "domain": "mpl(y, a1, ..., an)",
+      "branch": "straight path from 0 to y; a letter on it as y + i0",
+      "trust": "",
+      "evaluators": {
+        "exact": true,
+        "arb_real": true,
+        "arb_complex": true,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": false,
+        "diff": true
+      },
+      "browser_float64": false
+    },
+    "ncmul": {
+      "mathematica": "NonCommutativeMultiply",
+      "arity": -1,
+      "kind": "variadic",
+      "domain": "noncommutative product",
+      "branch": "",
+      "trust": "symbolic only",
+      "evaluators": {
+        "exact": true,
+        "arb_real": false,
+        "arb_complex": false,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": false,
+        "diff": true
+      },
+      "browser_float64": false
+    },
+    "declared": {
+      "mathematica": "",
+      "arity": null,
+      "kind": "declared",
+      "domain": "any",
+      "branch": "",
+      "trust": "a symbolic object without a numerical implementation",
+      "evaluators": {
+        "exact": false,
+        "arb_real": false,
+        "arb_complex": false,
+        "codegen_real": false,
+        "codegen_complex": false,
+        "series": "derivative heads",
+        "diff": "derivative head"
+      },
+      "browser_float64": false
+    }
+  },
+  "public_api": {
+    "re": true,
+    "im": true,
+    "conjugate": true,
+    "abs": true,
+    "arg": true,
+    "atan2": true,
+    "lt": true,
+    "le": true,
+    "gt": true,
+    "ge": true,
+    "eq": true,
+    "ne": true,
+    "and_": true,
+    "or_": true,
+    "not_": true,
+    "piecewise": true,
+    "function_catalogue": true,
+    "floor": true,
+    "ceil": true,
+    "sign": true,
+    "min": true,
+    "max": true,
+    "erf": false,
+    "besselj": false,
+    "airy_ai": false,
+    "evaluate_batch": false
+  }
+}

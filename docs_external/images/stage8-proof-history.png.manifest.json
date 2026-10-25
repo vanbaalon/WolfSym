@@ -1,0 +1,16 @@
+{
+  "name": "proof-history",
+  "file": "stage8-proof-history.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "002d89d32032586904b681f9b15d923e336cfbb6c18c7914bcf19742e387fa84",
+  "specSha256": "20d3814b328290e449971ad41b4059cdba076e70fc74bf558c172a7e9c750201",
+  "pngSha256": "359a362238543552509edc5e6730523c73c7a7b32dc999b2c5eae5a2d81e2eb5",
+  "renderer": "offline-browser"
+}

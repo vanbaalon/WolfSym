@@ -1,0 +1,17 @@
+{
+  "name": "oblique-slice",
+  "file": "stage6-oblique-slice.png",
+  "backend": "webgl2",
+  "viewport": {
+    "width": 904,
+    "height": 850
+  },
+  "figureWidth": 840,
+  "width": 838,
+  "height": 649,
+  "htmlSha256": "f05a5467d6d3d156bd12c58903412d4e2061c07cbda1479701e7e30624200aeb",
+  "specSha256": "737df7c8debceb45ada71cc5d3907abdba7fd4043f67fb53f63428ed4844801d",
+  "pngSha256": "2007c538f319b60c0f2010dd3b7319bdb1c217adf02ce6c8f55d60a24eb95007",
+  "renderer": "offline-browser",
+  "representation": "webgl2-raster"
+}

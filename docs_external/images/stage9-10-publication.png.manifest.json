@@ -1,0 +1,16 @@
+{
+  "name": "publication",
+  "file": "stage9-10-publication.png",
+  "backend": "webgl2",
+  "viewport": {
+    "width": 1264,
+    "height": 674
+  },
+  "figureWidth": 1200,
+  "width": 1198,
+  "height": 474,
+  "htmlSha256": "abcc96307c05a53c8e363417eb2b3ce5a3d9ba11b8faeb10962373ce263beee4",
+  "specSha256": "c1c1ebeb245eeb906224944266605959d44e79164e3190bb79d65ae7f0103ac1",
+  "pngSha256": "7278d2aef10919c63905a95d9b356c8579eceb447f76ddd5f922070b04cdc4c0",
+  "renderer": "offline-browser"
+}

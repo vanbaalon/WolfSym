@@ -1,0 +1,17 @@
+{
+  "name": "streamlines",
+  "file": "stage6-streamlines.png",
+  "backend": "webgl2",
+  "viewport": {
+    "width": 904,
+    "height": 850
+  },
+  "figureWidth": 840,
+  "width": 838,
+  "height": 649,
+  "htmlSha256": "4ca050a53e17c788da19af0130636cf17999df5da4ca471d0c56e7c5ee46e12b",
+  "specSha256": "eb7cd8795425663e6b2d4464ec19e578370028d99025ff0c4797f12a69691284",
+  "pngSha256": "c022e6c6b33f82e3f11196ce93109ea8c3dccec641d52bdd8dfe9f617fd327eb",
+  "renderer": "offline-browser",
+  "representation": "webgl2-raster"
+}

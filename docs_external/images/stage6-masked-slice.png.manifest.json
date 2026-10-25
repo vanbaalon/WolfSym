@@ -1,0 +1,17 @@
+{
+  "name": "masked-slice",
+  "file": "stage6-masked-slice.png",
+  "backend": "webgl2",
+  "viewport": {
+    "width": 904,
+    "height": 850
+  },
+  "figureWidth": 840,
+  "width": 838,
+  "height": 649,
+  "htmlSha256": "15e183c5c8b0589da9e768935f2afaae7109446febf3c242d4d6c447c1f13b45",
+  "specSha256": "59ce0ab949e048dda61b0efa145108c3b3ee4148f0310f850afce9fde2980d98",
+  "pngSha256": "b70e8018b60700fa9727d26e0d1f4d6c6473d5fcd4e03a1d3c6f78445a516046",
+  "renderer": "offline-browser",
+  "representation": "webgl2-raster"
+}

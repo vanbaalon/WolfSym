@@ -1,0 +1,35 @@
+{
+  "format": "wolfviz.core-integration/1",
+  "date": "2026-10-25",
+  "source": "native WolfSymb Expr/context/CBOR; no intermediary algebra system",
+  "existing_core_apis": {
+    "evaluate_batch": true,
+    "evaluate_box": true,
+    "serialize": true,
+    "deserialize": true,
+    "digest": true
+  },
+  "compiled_backend": "existing wolfsymb.codegen.compile; explicit float64 estimates",
+  "script_entry_points": [
+    "plot",
+    "plot3d",
+    "densityPlot",
+    "contourPlot",
+    "parametricPlot",
+    "listPlot",
+    "samplePlot",
+    "enclosurePlot",
+    "gridPlot",
+    "overlayPlot",
+    "expressionGraph",
+    "tensorNetwork",
+    "slider",
+    "savePlot",
+    "publishPlot"
+  ],
+  "generated_script_figures": 9,
+  "script_checks_passed": 1,
+  "source_expression_hash": "39e187d6c817fe8d92a1fbd5d6755a6316a62bd4c8c8cf1f01ff9a4b6c08d561",
+  "browser_kernel_calls": 0,
+  "limits": "Core services prepare fixed points/boxes; browser zoom does not call the core."
+}

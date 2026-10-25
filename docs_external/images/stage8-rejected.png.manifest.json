@@ -1,0 +1,16 @@
+{
+  "name": "rejected",
+  "file": "stage8-rejected.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "2349c70740de50fca9253117444613cd118d4cc08855ec94eb39d09fed43a752",
+  "specSha256": "8ec04ae15462f1bca988adce6bd2207ceffdecab4daf543a54c29254c78d1e8e",
+  "pngSha256": "04b279f7e1f1b8ca9fdeb97381feee9d328b6e8e449a09fa5a238f1eeea9ce7a",
+  "renderer": "offline-browser"
+}

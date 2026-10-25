@@ -1,0 +1,16 @@
+{
+  "name": "enclosures",
+  "file": "stage9-10-enclosures.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "27059ad8b4e3e0ffc973883f8faed0309ba54d6ae2e126fefe8c7bfcf69e3436",
+  "specSha256": "7ead29c8ecfd779575396581b9b80186f1faf0d909475ef9be1bcebd83265cdd",
+  "pngSha256": "606408d7288ed77760dcc3416a1dac91459928e76c965688d066abeceac9bb4f",
+  "renderer": "offline-browser"
+}

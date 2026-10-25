@@ -1,0 +1,16 @@
+{
+  "name": "two-cuts",
+  "file": "stage7-two-cuts.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "9e97cf1e0242da3bfd45c3675cf5c9a428fab5b7a705d8710af636a9326d7904",
+  "specSha256": "6e237e7d83556dba587acc29ccbd76ab460b1df36a6e1c74cce1a34439a3bdb5",
+  "pngSha256": "c9b282112cdad983ea23aa6e85dfab600d86925f0007f894e00f5731cd9219c7",
+  "renderer": "offline-browser"
+}

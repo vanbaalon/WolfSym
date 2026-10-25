@@ -1,0 +1,16 @@
+{
+  "name": "large-scatter",
+  "file": "stage9-10-large-scatter.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "1f8547419e1416bb5700b4b1e14fa4f6c439ae0759fb53087d7745a198a49b2d",
+  "specSha256": "800d4ffd90a2104817ad0c645e60e9341c4fc17631d2dd82da3feb7aa76ececf",
+  "pngSha256": "7d6e90b6e63c1b653c8bec486e6ca83770a959100766bb0d82bcc76df4362e89",
+  "renderer": "offline-browser"
+}

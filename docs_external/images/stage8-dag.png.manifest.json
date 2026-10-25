@@ -1,0 +1,16 @@
+{
+  "name": "dag",
+  "file": "stage8-dag.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "3db7fd4daf5af45ff10551a37816e8b218ab022901fb16f60c33d19bb0e7364c",
+  "specSha256": "32fafa4fe81e91ca2977e4f16fda3b3ebb29faada5b4e2158e645e09f8f8c532",
+  "pngSha256": "9a6f0c640c7c84831fed29ddb956271f82a3c71f0f7e5290e68d232f23bab9d4",
+  "renderer": "offline-browser"
+}

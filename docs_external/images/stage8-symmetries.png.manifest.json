@@ -1,0 +1,16 @@
+{
+  "name": "symmetries",
+  "file": "stage8-symmetries.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "3d42ab1f60e763ff868168980a413bf0ca86a9e67e68a142d02a89cf81ec85d9",
+  "specSha256": "8f93be3952b74c523d46923a8269999cc06ab165e97f356b81dbedbe69254613",
+  "pngSha256": "5727d388138928644e4357debaf99a462ca5639674daa5500e8975362f188fd2",
+  "renderer": "offline-browser"
+}

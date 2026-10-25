@@ -1,0 +1,16 @@
+{
+  "name": "pole-enclosures",
+  "file": "stage9-10-pole-enclosures.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "26cc18790d022541b03373bdbc09695fcb4624aafcd6b4890c12c52d2bc101a5",
+  "specSha256": "d03a7d27cfcac6efa515c599c21a7ff6d5000ebcb175bbe65869f0aa7f04946e",
+  "pngSha256": "177d116190beb2e91237da92d947ecfd9ac40906b9a2529e270ee65564d07733",
+  "renderer": "offline-browser"
+}

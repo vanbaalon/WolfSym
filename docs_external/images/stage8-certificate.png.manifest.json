@@ -1,0 +1,16 @@
+{
+  "name": "certificate",
+  "file": "stage8-certificate.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "484a1e7cc4310fc6fada957bacf1d6a9d3c7d34f639ffadafc5a5071d5af1d00",
+  "specSha256": "e3faa3659ee1d04a30de9f2a9d21b12e0f20b3be0525368b7fd70490a64fc5d5",
+  "pngSha256": "aae74cc0d93ae02e2ecc78360416dd4cc82788086de9276baa96b24912700963",
+  "renderer": "offline-browser"
+}

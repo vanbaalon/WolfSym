@@ -1,0 +1,639 @@
+{
+  "stage": 6,
+  "status": "complete",
+  "date": "2026-10-25",
+  "checks": {
+    "python_graphics_and_examples": 221,
+    "runtime": 66,
+    "browser": 50,
+    "total": 337,
+    "typecheck": "pass",
+    "ruff_new_python": "pass",
+    "installed_wheel_api": "pass",
+    "installed_wheel_browser": "pass",
+    "wheel_assets_and_licenses": "identical",
+    "desktop_and_narrow_visual_review": "pass",
+    "pdf_poppler_visual_review": "pass"
+  },
+  "gallery_pages": 13,
+  "documentation_images": 14,
+  "features": [
+    "world-coordinate half-space clipping",
+    "source-qualified sampled mesh sections",
+    "native and supplied marching-tetrahedra isosurfaces",
+    "arbitrary scalar planes",
+    "conservative masked trilinear interpolation",
+    "batched normalized 3D vector arrows with magnitude colors",
+    "forward fixed-step RK4 streamlines with termination metadata",
+    "native and supplied WebGL2 maximum-intensity and threshold volumes",
+    "portable clipping/slice/level/mode controls with undo and replay",
+    "shared scalar color scales",
+    "composed GPU raster SVG and PNG exports",
+    "volume context-loss recovery with visibly labeled vector previews",
+    "NumPy volume and seed-array inputs"
+  ],
+  "limits": {
+    "spec_bytes": 1000000,
+    "nodes": 128,
+    "clipping_planes": 4,
+    "source_samples_vertices": 32768,
+    "source_triangles": 65536,
+    "generated_field_vertices": 32768,
+    "generated_field_triangles": 65536,
+    "native_implicit_cells_per_axis": [
+      2,
+      24
+    ],
+    "native_slice_cells_per_axis": [
+      2,
+      64
+    ],
+    "vector_cells_per_axis": [
+      2,
+      10
+    ],
+    "native_volume_cells_per_axis": [
+      2,
+      31
+    ],
+    "supplied_grid_samples_per_axis": [
+      2,
+      32
+    ],
+    "volumes_per_leaf": 2,
+    "stream_seeds": 32,
+    "stream_steps": [
+      8,
+      512
+    ],
+    "stream_time_step": [
+      1e-05,
+      1
+    ],
+    "visible_leaf_color_scales": 2,
+    "sampled_grid_cache_entries": 3,
+    "sampled_grid_cache_bytes": 8388608,
+    "world_geometry_cache_entries": 3,
+    "world_geometry_cache_bytes": 16777216,
+    "ray_march_canvas_pixels": 1500000,
+    "webgl_contexts_per_view": 4
+  },
+  "precision": {
+    "native_sampling_and_data": "float64",
+    "normalized_mesh_buffers": "float32",
+    "volume_scalar_and_validity_channels": "8-bit each; scalar data-normalized; original CPU values retained"
+  },
+  "worker_stress": {
+    "rendering": {
+      "frames": 8,
+      "interactive_frames": 0,
+      "full_label_layouts": 8,
+      "geometry_builds": 2,
+      "last_frame_ms": 10,
+      "max_frame_ms": 12.5
+    },
+    "jobs": {
+      "started": 23,
+      "cancelled": 21,
+      "completed": 2,
+      "cache_hits": 0,
+      "cache_bytes": 4484688,
+      "backend": "worker",
+      "pending": false
+    },
+    "three": {
+      "evaluations": 9261,
+      "invalid_samples": 0,
+      "skipped_cells": 0,
+      "vertices": 3554,
+      "triangles": 7104,
+      "degenerate_triangles": 0,
+      "warnings": [
+        "Float64 sampled geometry or supplied data; no global completeness or topology certificate."
+      ]
+    },
+    "backend": "webgl2",
+    "contexts": {
+      "created": 1,
+      "losses": 0,
+      "restores": 0,
+      "suspensions": 0,
+      "pool_size": 1,
+      "pool_limit": 4
+    },
+    "quality": "sampled-or-supplied-data",
+    "evaluations": [
+      9261
+    ],
+    "unresolved_intervals": [
+      []
+    ],
+    "exclusions": [
+      []
+    ],
+    "warnings": [
+      [
+        "Float64 sampled geometry or supplied data; no global completeness or topology certificate."
+      ]
+    ],
+    "label_layout": [
+      {
+        "id": "axis:0",
+        "x": 449.1192484645565,
+        "y": 519.4049492612376,
+        "preferred": [
+          449.1192484645565,
+          519.4049492612376
+        ],
+        "box": {
+          "x": 441.54308952415914,
+          "y": 513.4049492612376,
+          "width": 15.152317880794701,
+          "height": 12
+        },
+        "placement": "auto",
+        "moved": false,
+        "conflicts": 0,
+        "outside": false
+      },
+      {
+        "id": "tick:0:0",
+        "x": 258.61659805838576,
+        "y": 423.37102510594855,
+        "preferred": [
+          267.10059805838574,
+          414.88702510594857
+        ],
+        "box": {
+          "x": 246.61659805838576,
+          "y": 416.87102510594855,
+          "width": 24,
+          "height": 13
+        },
+        "placement": "auto",
+        "moved": true,
+        "conflicts": 0,
+        "outside": false
+      },
+      {
+        "id": "tick:0:0.5",
+        "x": 347.1706762738672,
+        "y": 454.96145720651856,
+        "preferred": [
+          347.1706762738672,
+          454.96145720651856
+        ],
+        "box": {
+          "x": 344.1706762738672,
+          "y": 448.46145720651856,
+          "width": 6,
+          "height": 13
+        },
+        "placement": "auto",
+        "moved": false,
+        "conflicts": 0,
+        "outside": false
+      },
+      {
+        "id": "tick:0:1",
+        "x": 481.97051880607995,
+        "y": 502.4080182361961,
+        "preferred": [
+          441.97051880607995,
+          502.4080182361961
+        ],
+        "box": {
+          "x": 472.97051880607995,
+          "y": 495.9080182361961,
+          "width": 18,
+          "height": 13
+        },
+        "placement": "auto",
+        "moved": true,
+        "conflicts": 0,
+        "outside": false
+      },
+      {
+        "id": "axis:1",
+        "x": 587.1112257414972,
+        "y": 381.187832246153,
+        "preferred": [
+          587.1112257414972,
+          381.187832246153
+        ],
+        "box": {
+          "x": 582.5671762824554,
+          "y": 375.187832246153,
+          "width": 9.088098918083462,
+          "height": 12
+        },
+        "placement": "auto",
+        "moved": false,
+        "conflicts": 0,
+        "outside": false
+      },
+      {
+        "id": "tick:1:0",
+        "x": 452.34935240398426,
+        "y": 490.5278386684274,
+        "preferred": [
+          460.83335240398424,
+          499.0118386684274
+        ],
+        "box": {
+          "x": 440.34935240398426,
+          "y": 484.0278386684274,
+          "width": 24,
+          "height": 13
+        },
+        "placement": "auto",
+        "moved": true,
+        "conflicts": 3,
+        "outside": false
+      },
+      {
+        "id": "tick:1:0.5",
+        "x": 520.9923172121968,
+        "y": 434.4977539710767,
+        "preferred": [
+          520.9923172121968,
+          434.4977539710767
+        ],
+        "box": {
+          "x": 517.9923172121968,
+          "y": 427.9977539710767,
+          "width": 6,
+          "height": 13
+        },
+        "placement": "auto",
+        "moved": false,
+        "conflicts": 0,
+        "outside": false
+      },
+      {
+        "id": "tick:1:1",
+        "x": 585.75502800639,
+        "y": 400.2110152951043,
+        "preferred": [
+          568.7870280063901,
+          383.24301529510427
+        ],
+        "box": {
+          "x": 576.75502800639,
+          "y": 393.7110152951043,
+          "width": 18,
+          "height": 13
+        },
+        "placement": "auto",
+        "moved": true,
+        "conflicts": 0,
+        "outside": false
+      },
+      {
+        "id": "axis:2",
+        "x": 219.8830132651841,
+        "y": 192.86697529955342,
+        "preferred": [
+          219.8830132651841,
+          192.86697529955342
+        ],
+        "box": {
+          "x": 213.72407286783312,
+          "y": 186.86697529955342,
+          "width": 12.317880794701987,
+          "height": 12
+        },
+        "placement": "auto",
+        "moved": false,
+        "conflicts": 0,
+        "outside": false
+      },
+      {
+        "id": "tick:2:0",
+        "x": 249.90302703542025,
+        "y": 394.09412123676833,
+        "preferred": [
+          258.38702703542026,
+          402.5781212367683
+        ],
+        "box": {
+          "x": 237.90302703542025,
+          "y": 387.59412123676833,
+          "width": 24,
+          "height": 13
+        },
+        "placement": "auto",
+        "moved": true,
+        "conflicts": 0,
+        "outside": false
+      },
+      {
+        "id": "tick:2:0.5",
+        "x": 246.93860963211932,
+        "y": 311.6682302151819,
+        "preferred": [
+          246.93860963211932,
+          311.6682302151819
+        ],
+        "box": {
+          "x": 243.93860963211932,
+          "y": 305.1682302151819,
+          "width": 6,
+          "height": 13
+        },
+        "placement": "auto",
+        "moved": false,
+        "conflicts": 0,
+        "outside": false
+      },
+      {
+        "id": "tick:2:1",
+        "x": 225.05420290174234,
+        "y": 213.74193151728065,
+        "preferred": [
+          233.53820290174235,
+          205.25793151728064
+        ],
+        "box": {
+          "x": 216.05420290174234,
+          "y": 207.24193151728065,
+          "width": 18,
+          "height": 13
+        },
+        "placement": "auto",
+        "moved": true,
+        "conflicts": 0,
+        "outside": false
+      }
+    ],
+    "sources": []
+  },
+  "volume_context_recovery": {
+    "camera": true,
+    "planes": true,
+    "fields": true,
+    "report": {
+      "rendering": {
+        "frames": 3,
+        "interactive_frames": 0,
+        "full_label_layouts": 3,
+        "geometry_builds": 1,
+        "last_frame_ms": 6.899999976158142,
+        "max_frame_ms": 17.200000047683716
+      },
+      "jobs": {
+        "started": 1,
+        "cancelled": 0,
+        "completed": 1,
+        "cache_hits": 0,
+        "cache_bytes": 4040276,
+        "backend": "worker",
+        "pending": false
+      },
+      "three": {
+        "evaluations": 12167,
+        "invalid_samples": 0,
+        "skipped_cells": 0,
+        "vertices": 1587,
+        "triangles": 2904,
+        "degenerate_triangles": 0,
+        "warnings": [
+          "Float64 sampled geometry or supplied data; no global completeness or topology certificate.",
+          "Volume GPU rendering uses 8-bit scalar textures; projected-vector export shows three orthogonal slice previews."
+        ]
+      },
+      "backend": "webgl2",
+      "contexts": {
+        "created": 1,
+        "losses": 1,
+        "restores": 1,
+        "suspensions": 0,
+        "pool_size": 1,
+        "pool_limit": 4
+      },
+      "quality": "sampled-or-supplied-data",
+      "evaluations": [
+        12167
+      ],
+      "unresolved_intervals": [
+        []
+      ],
+      "exclusions": [
+        []
+      ],
+      "warnings": [
+        [
+          "Float64 sampled geometry or supplied data; no global completeness or topology certificate.",
+          "Volume GPU rendering uses 8-bit scalar textures; projected-vector export shows three orthogonal slice previews."
+        ]
+      ],
+      "label_layout": [
+        {
+          "id": "axis:0",
+          "x": 449.1192484645565,
+          "y": 519.4049492612376,
+          "preferred": [
+            449.1192484645565,
+            519.4049492612376
+          ],
+          "box": {
+            "x": 441.54308952415914,
+            "y": 513.4049492612376,
+            "width": 15.152317880794701,
+            "height": 12
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:0:0.5",
+          "x": 347.1706762738672,
+          "y": 454.96145720651856,
+          "preferred": [
+            347.1706762738672,
+            454.96145720651856
+          ],
+          "box": {
+            "x": 344.1706762738672,
+            "y": 448.46145720651856,
+            "width": 6,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:0:1",
+          "x": 429.97051880607995,
+          "y": 502.4080182361961,
+          "preferred": [
+            441.97051880607995,
+            502.4080182361961
+          ],
+          "box": {
+            "x": 426.97051880607995,
+            "y": 495.9080182361961,
+            "width": 6,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "axis:1",
+          "x": 587.1112257414972,
+          "y": 381.187832246153,
+          "preferred": [
+            587.1112257414972,
+            381.187832246153
+          ],
+          "box": {
+            "x": 582.5671762824554,
+            "y": 375.187832246153,
+            "width": 9.088098918083462,
+            "height": 12
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:1:0",
+          "x": 469.3173524039842,
+          "y": 507.4958386684274,
+          "preferred": [
+            460.83335240398424,
+            499.0118386684274
+          ],
+          "box": {
+            "x": 463.3173524039842,
+            "y": 500.9958386684274,
+            "width": 12,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:1:0.5",
+          "x": 520.9923172121968,
+          "y": 434.4977539710767,
+          "preferred": [
+            520.9923172121968,
+            434.4977539710767
+          ],
+          "box": {
+            "x": 517.9923172121968,
+            "y": 427.9977539710767,
+            "width": 6,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:1:1",
+          "x": 568.7870280063901,
+          "y": 383.24301529510427,
+          "preferred": [
+            568.7870280063901,
+            383.24301529510427
+          ],
+          "box": {
+            "x": 565.7870280063901,
+            "y": 376.74301529510427,
+            "width": 6,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        }
+      ],
+      "sources": []
+    }
+  },
+  "visual_review": {
+    "desktop": true,
+    "narrow": true,
+    "volume_gpu": true,
+    "volume_composition_gpu": true,
+    "volume_vector_preview": true,
+    "errors": [],
+    "requests": []
+  },
+  "installed_wheel_smoke": {
+    "package": "/Users/k0959535/Documents/Codex/2026-10-24/fi/work/stage6-wheel-smoke/lib/python3.14/site-packages/wolfsymb/viz/__init__.py",
+    "native_fields": "pass",
+    "implicit_slice_vector_stream_volume": "pass",
+    "clipping": "pass",
+    "vector_preview": "explicit",
+    "mixed_document": "pass",
+    "html_json_svg": "pass",
+    "extra_python_dependencies": "none"
+  },
+  "installed_wheel_browser": {
+    "offline": true,
+    "volume_gpu": "pass",
+    "mode_and_threshold": "pass",
+    "plane_offset": "pass",
+    "saved_state": "pass",
+    "mixed_gpu_export": "pass",
+    "errors": [],
+    "requests": []
+  },
+  "analytical_fixtures": {
+    "sphere_radius_max_error": "<0.016 at 16 cells/axis",
+    "section_plane_residual": "<1e-12",
+    "oblique_slice_plane_residual": "<1e-10; reaches box boundary",
+    "trilinear_center_fixture": 3.5,
+    "oscillator_radius_error": "<1e-6 after 256 RK4 steps of 0.04",
+    "guarded_reciprocal_isosurface": "no false zero sheet"
+  },
+  "export_contract": {
+    "vector_svg_pdf_png": "projected meshes/lines; volume becomes visibly labeled three-plane scalar-slice preview",
+    "browser_raster_svg_png": "GPU view where available, vector math overlay, explicit panel-qualified rasterized layers",
+    "html_json": "semantic source, supplied arrays, camera, parameters, planes, levels, mode and bounded replay"
+  },
+  "remaining_limits": [
+    "Fixed-grid fields and finite ray steps do not certify completeness, topology, watertightness or analytic intersections.",
+    "Mesh clipping leaves open cuts and does not construct caps; coplanar triangles do not define unique section lines.",
+    "Volume textures use 8-bit scalar precision; vector export shows slices rather than the volume projection.",
+    "Volume ray-march headlighting differs from mesh scene lights; compositing with intersecting opaque geometry or multiple volumes is approximate.",
+    "RK4 uses fixed physical time steps and forward integration, without an adaptive error certificate.",
+    "WebGL acceptance uses Chromium; cross-browser and host integration remain Stage 10."
+  ],
+  "browser_bundle_sha256": "bd964f5c9a7412d77eccdb7d82827ef12e1eab6f4b603c939c4a5b8d64333919",
+  "wheel_sha256": "caad4ebf889003667060e7a0671fb7ae4a239e72388767580e7f7a536b039158",
+  "thumbnail_followup": {
+    "date": "2026-10-25",
+    "status": "pass",
+    "gallery_gpu_captures": 13,
+    "browser_regression_tests": 1,
+    "pixel_comparisons": [
+      "implicit-torus",
+      "volume-mip",
+      "volume-comparison"
+    ],
+    "maximum_changed_pixel_fraction": 0.0005,
+    "maximum_mean_rgb_channel_error": 0.1,
+    "source_and_image_hash_validation": "all 13 scenes",
+    "typecheck": "pass",
+    "ruff_example": "pass",
+    "visual_review": "all 13 gallery cards; torus shading and GPU volume projections",
+    "documentation_pngs": "8 regenerated from the live browser renderer with corrected manifests",
+    "baseline_suite": "The 337 checks above were completed before this gallery-only follow-up."
+  }
+}

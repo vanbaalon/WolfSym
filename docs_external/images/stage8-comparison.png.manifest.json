@@ -1,0 +1,16 @@
+{
+  "name": "comparison",
+  "file": "stage8-comparison.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1196,
+    "height": 1550
+  },
+  "figureWidth": 1132,
+  "width": 1130,
+  "height": 1348,
+  "htmlSha256": "bba006920cc59016a75372a5fbb1da7a6651081876cac77d6d1d416ad663875b",
+  "specSha256": "e5ad356a5b02e1d931fca5c40fb5cbe9ea65ade2b33341d23cf8ae8662d27ed2",
+  "pngSha256": "2c23fd864b7f13615c0fe26e6ac27a23db457b9d688eae8c607b4300af4abae3",
+  "renderer": "offline-browser"
+}

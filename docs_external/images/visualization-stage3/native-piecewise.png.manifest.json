@@ -1,0 +1,341 @@
+{
+  "schema": "wolfsymb.visual/4",
+  "renderer": "wolfviz-svg/0.4",
+  "quality": "sampled-or-supplied-data",
+  "precision_bits": 53,
+  "sampling_algorithm": null,
+  "sampling_budget": 0,
+  "evaluations": [],
+  "unresolved_intervals": [],
+  "exclusions": [],
+  "figure_size_px": [
+    840,
+    500
+  ],
+  "theme": "paper",
+  "hidden_layers": [],
+  "parameters": {},
+  "domain": [
+    -2,
+    3
+  ],
+  "yrange": [
+    -3.785240276202475,
+    1.4181166620708583
+  ],
+  "aspect": "auto",
+  "scene": [],
+  "scientific": [
+    {
+      "id": "plot:0",
+      "kind": "parametric",
+      "mode": "curve",
+      "quality": "sampled",
+      "precision_bits": 53,
+      "evaluations": 513,
+      "invalid_samples": 0,
+      "unresolved_cells": [],
+      "warnings": [
+        "Float64 sampled geometry; no global completeness or topology certificate."
+      ],
+      "sources": [
+        {
+          "context_hash": "ctx:e603fb8652fd524e",
+          "expression": "x",
+          "expression_hash": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+          "latex": "x",
+          "symbols": [
+            {
+              "assumptions": 0,
+              "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+              "name": "x"
+            }
+          ]
+        },
+        {
+          "context_hash": "ctx:e603fb8652fd524e",
+          "expression": "(piecewise (floor x) (<= x 0) (log x))",
+          "expression_hash": "faa4da4598d728e661f4f1778b9492581b00d7f896938d56b0b0196cd4eec1aa",
+          "latex": "\\begin{cases} \\left\\lfloor x \\right\\rfloor & x \\le 0 \\\\ \\log\\left(x\\right) & \\text{otherwise} \\end{cases}",
+          "symbols": [
+            {
+              "assumptions": 0,
+              "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+              "name": "x"
+            }
+          ]
+        }
+      ],
+      "function_semantics": [
+        {
+          "arity": 1,
+          "branch": "jumps at the integers",
+          "browser_evaluator": "float64",
+          "domain": "R -> Z",
+          "head": "floor",
+          "native_evaluators": {
+            "arb_complex": false,
+            "arb_real": true,
+            "codegen_complex": true,
+            "codegen_real": true,
+            "diff": "derivative head",
+            "exact": true,
+            "series": false
+          },
+          "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError"
+        },
+        {
+          "arity": 2,
+          "branch": "ge(a, b) is stored as le(b, a)",
+          "browser_evaluator": "float64",
+          "domain": "R x R -> Boolean",
+          "head": "le",
+          "native_evaluators": {
+            "arb_complex": false,
+            "arb_real": true,
+            "codegen_complex": true,
+            "codegen_real": true,
+            "diff": false,
+            "exact": true,
+            "series": false
+          },
+          "trust": "a predicate as a value is 1 or 0; undecided raises (Arb) or is NAN (C); ordering a non-real value is an error"
+        },
+        {
+          "arity": 1,
+          "branch": "principal: Im in (-pi, pi], log(-1) = I pi",
+          "browser_evaluator": "float64",
+          "domain": "C \\ {0} -> C",
+          "head": "log",
+          "native_evaluators": {
+            "arb_complex": true,
+            "arb_real": true,
+            "codegen_complex": true,
+            "codegen_real": true,
+            "diff": true,
+            "exact": true,
+            "series": true
+          },
+          "trust": ""
+        },
+        {
+          "arity": -1,
+          "branch": "piecewise(v1, c1, ..., default); first true condition wins",
+          "browser_evaluator": "float64",
+          "domain": "values and conditions -> value",
+          "head": "piecewise",
+          "native_evaluators": {
+            "arb_complex": true,
+            "arb_real": true,
+            "codegen_complex": true,
+            "codegen_real": true,
+            "diff": true,
+            "exact": true,
+            "series": false
+          },
+          "trust": "only the chosen branch is evaluated; derivative branchwise (undefined on boundaries)"
+        }
+      ],
+      "branch": "principal; negative real axis approached from +i0",
+      "vertices": 513,
+      "termination": [],
+      "branch_breaks": 2
+    }
+  ],
+  "plots": [
+    {
+      "color": "#3067c9",
+      "component": "re",
+      "id": "plot:0",
+      "kind": "parametric",
+      "label": "\\begin{cases} \\left\\lfloor x \\right\\rfloor & x \\le 0 \\\\ \\log\\left(x\\right) & \\text{otherwise} \\end{cases}",
+      "markers": false,
+      "mode": "curve",
+      "orientation": false,
+      "parameter_domain": [
+        -2,
+        3
+      ],
+      "path_color": false,
+      "program": {
+        "branch": "principal; negative real axis approached from +i0",
+        "dtype": "complex",
+        "function_semantics": [
+          {
+            "arity": 1,
+            "branch": "jumps at the integers",
+            "browser_evaluator": "float64",
+            "domain": "R -> Z",
+            "head": "floor",
+            "native_evaluators": {
+              "arb_complex": false,
+              "arb_real": true,
+              "codegen_complex": true,
+              "codegen_real": true,
+              "diff": "derivative head",
+              "exact": true,
+              "series": false
+            },
+            "trust": "real arguments only (a non-real number raises; NAN in complex C for non-real input); Arb decides a value next to a jump at higher precision or raises NumericalPrecisionError"
+          },
+          {
+            "arity": 2,
+            "branch": "ge(a, b) is stored as le(b, a)",
+            "browser_evaluator": "float64",
+            "domain": "R x R -> Boolean",
+            "head": "le",
+            "native_evaluators": {
+              "arb_complex": false,
+              "arb_real": true,
+              "codegen_complex": true,
+              "codegen_real": true,
+              "diff": false,
+              "exact": true,
+              "series": false
+            },
+            "trust": "a predicate as a value is 1 or 0; undecided raises (Arb) or is NAN (C); ordering a non-real value is an error"
+          },
+          {
+            "arity": 1,
+            "branch": "principal: Im in (-pi, pi], log(-1) = I pi",
+            "browser_evaluator": "float64",
+            "domain": "C \\ {0} -> C",
+            "head": "log",
+            "native_evaluators": {
+              "arb_complex": true,
+              "arb_real": true,
+              "codegen_complex": true,
+              "codegen_real": true,
+              "diff": true,
+              "exact": true,
+              "series": true
+            },
+            "trust": ""
+          },
+          {
+            "arity": -1,
+            "branch": "piecewise(v1, c1, ..., default); first true condition wins",
+            "browser_evaluator": "float64",
+            "domain": "values and conditions -> value",
+            "head": "piecewise",
+            "native_evaluators": {
+              "arb_complex": true,
+              "arb_real": true,
+              "codegen_complex": true,
+              "codegen_real": true,
+              "diff": true,
+              "exact": true,
+              "series": false
+            },
+            "trust": "only the chosen branch is evaluated; derivative branchwise (undefined on boundaries)"
+          }
+        ],
+        "guards": [],
+        "instructions": [
+          {
+            "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+            "op": "input"
+          },
+          {
+            "args": [
+              0
+            ],
+            "op": "floor"
+          },
+          {
+            "exact": "0",
+            "op": "number",
+            "value": [
+              0,
+              0
+            ]
+          },
+          {
+            "args": [
+              0,
+              2
+            ],
+            "op": "le"
+          },
+          {
+            "args": [
+              0
+            ],
+            "op": "log"
+          },
+          {
+            "args": [
+              3,
+              1,
+              4
+            ],
+            "op": "select"
+          }
+        ],
+        "outputs": [
+          0,
+          5
+        ],
+        "sources": [
+          {
+            "context_hash": "ctx:e603fb8652fd524e",
+            "expression": "x",
+            "expression_hash": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+            "latex": "x",
+            "symbols": [
+              {
+                "assumptions": 0,
+                "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                "name": "x"
+              }
+            ]
+          },
+          {
+            "context_hash": "ctx:e603fb8652fd524e",
+            "expression": "(piecewise (floor x) (<= x 0) (log x))",
+            "expression_hash": "faa4da4598d728e661f4f1778b9492581b00d7f896938d56b0b0196cd4eec1aa",
+            "latex": "\\begin{cases} \\left\\lfloor x \\right\\rfloor & x \\le 0 \\\\ \\log\\left(x\\right) & \\text{otherwise} \\end{cases}",
+            "symbols": [
+              {
+                "assumptions": 0,
+                "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                "name": "x"
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+            "latex": "x",
+            "name": "x"
+          }
+        ]
+      },
+      "resolution": 256,
+      "viewport_parameter": true,
+      "width": 2
+    }
+  ],
+  "scales": {
+    "x": {
+      "type": "linear"
+    },
+    "y": {
+      "type": "linear"
+    }
+  },
+  "data_context": {},
+  "sources": [],
+  "rasterized_layers": [
+    "figure"
+  ],
+  "label_layout": {
+    "algorithm": "candidates-grid-v2",
+    "placements": []
+  },
+  "math_fonts": "MathJax TeX SVG paths",
+  "warnings": [],
+  "spec_digest": "6d03e260eb9303edb5cf42125c27843606da9f768c0dff5d6d2b2c76c01f1062",
+  "format": "png"
+}

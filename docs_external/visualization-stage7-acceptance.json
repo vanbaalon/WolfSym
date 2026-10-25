@@ -1,0 +1,177 @@
+{
+  "stage": 7,
+  "status": "complete",
+  "date": "2026-10-25",
+  "checks": {
+    "python_graphics_and_examples_unique": 257,
+    "python_stage7_final": 35,
+    "runtime_full": 80,
+    "browser_unique": 65,
+    "browser_stage7_final": 14,
+    "total_unique": 402,
+    "coverage_note": "After sheet-occlusion changes: complete 80-test runtime suite, 35 Python complex tests, 14 complex browser tests, and typecheck pass. Previous full graphics/examples Python and remaining browser suites are retained; changes are confined to Riemann rendering. GPU pixel checks verify a visible front curve, a hidden rear curve and marker, and a visible front marker; vector tests verify edge splitting and changed camera visibility.",
+    "typecheck": "pass",
+    "ruff_new_python": "pass",
+    "leaf_and_document_json_schemas": "all 12 gallery specifications pass",
+    "offline_browser": "no HTTP requests or page errors in the gallery test",
+    "desktop_and_narrow_visual_review": "pass",
+    "thumbnail_and_source_hashes": "all 12 regenerated gallery captures pass",
+    "documentation_image_hashes": "all 14 pass; 13 captures have current gallery source hashes, unchanged 2D controls image retains its original capture manifest",
+    "direct_component_switch": "Typecheck passes. All 13 complex browser scenarios pass across the final run and isolated rerun of an existing timing-sensitive cancellation-metric assertion. Direct Re/Im switching updates the marker height, preserves camera, and synchronizes the advanced height menu.",
+    "riemann_occlusion": "Pass: analytic occluder fixture, front/rear camera reversal, split curve at sheet edges, hidden and visible square-root markers, GPU red-pixel checks away from the marker, ordinary SVG and lost-context fallback."
+  },
+  "gallery_pages": 12,
+  "documentation_images": 14,
+  "features": [
+    "native log/power DAG continuation with per-node sheet state and source formulas",
+    "rotatable principal-cut convention and affine cut rays",
+    "draggable and keyboard-editable paths, exact point controls, fit, scrub, undo and portable replay",
+    "linked complex-input, value-plane and imaginary-history views",
+    "numerical zero/pole net-order scan with residuals and unresolved-cell reporting",
+    "core G_batch/Arb seeds and adaptive GPL/HPL suffix-system integration",
+    "worker cancellation, stale-result fencing and bounded independent caches",
+    "composed laboratory controls, saved independent paths and explicit vector/raster metadata",
+    "optional connected affine log/power Riemann meshes with a linked lifted path and cursor",
+    "Re/Im/Abs height, one-to-five turn window, finite pure-root period cap and sampled multi-cut patches",
+    "explicitly local quadratic GPL/HPL continuation ribbon from suffix derivatives",
+    "persistent orbit/zoom camera and GPU meshes, shared four-context pool, recoverable vector fallback and matching GPU raster SVG/PNG",
+    "direct Re/Im segmented switch beside the 3D selector, synchronized with saved height state and the advanced height menu",
+    "nearer opaque sheets occlude the lifted curve and marker in WebGL, vector fallback and exports; depth bias prevents coplanar flicker"
+  ],
+  "analytical_fixtures": {
+    "log_two_turns": {
+      "net_sheets": [
+        2
+      ],
+      "delta": [
+        0,
+        12.566370614359172
+      ],
+      "error": 0.0
+    },
+    "sqrt_one_turn": {
+      "net_sheets": [
+        1
+      ],
+      "value_error": 1.3415333537390075e-16
+    },
+    "nested_log_sqrt": {
+      "net_sheets": [
+        1,
+        0
+      ],
+      "delta_error": 0.0
+    },
+    "rational_zero_pole_candidates": [
+      {
+        "position": [
+          0.2299622716572278,
+          -0.6101151380315494
+        ],
+        "order": -2,
+        "residual": 9.189343803810926e-09,
+        "box": [
+          0.20000000000000018,
+          0.2500000000000002,
+          -0.6499999999999999,
+          -0.6
+        ]
+      },
+      {
+        "position": [
+          0.7100000000043358,
+          0.1900000000019022
+        ],
+        "order": 1,
+        "residual": 1.0093959801107654e-11,
+        "box": [
+          0.7,
+          0.7499999999999999,
+          0.15000000000000013,
+          0.20000000000000018
+        ]
+      },
+      {
+        "position": [
+          -1.129999998943179,
+          0.429999999908292
+        ],
+        "order": 1,
+        "residual": 6.715310558404672e-10,
+        "box": [
+          -1.15,
+          -1.1,
+          0.40000000000000036,
+          0.4500000000000003
+        ]
+      }
+    ],
+    "li2_loop_about_one": {
+      "delta": [
+        2.9131837796583486,
+        5.056198395632616
+      ],
+      "monodromy_error": 9.808408127329269e-08,
+      "step_doubling_estimate": 1.496179795033162e-07
+    },
+    "gpl_independent_core_open_endpoints": "2 fixtures, absolute difference <1e-6",
+    "singularity_clearance": "branch origin, affine reciprocal pole, GPL letters and unsampled tangent pole checked"
+  },
+  "budgets": {
+    "source_bytes": 1000000,
+    "native_instructions": 128,
+    "branch_nodes": 16,
+    "path_points": 32,
+    "gpl_letters": 6,
+    "continuation_steps": 4096,
+    "path_samples": 4096,
+    "scan_evaluations": 30000,
+    "recorded_unresolved_cells": 128,
+    "coloring_resolution": 128,
+    "riemann_polar_radial_cells": 20,
+    "riemann_polar_angular_cells_per_turn": 48,
+    "riemann_turns": 5,
+    "riemann_cartesian_cells_per_axis": 28,
+    "riemann_local_ribbon_max_rows": 257,
+    "riemann_geometry_cache": 3,
+    "riemann_vector_cache": 3,
+    "vector_visibility_tile_px": 32,
+    "vector_visibility_step_px": 2,
+    "vector_visibility_max_substeps_per_path_segment": 512,
+    "vector_visibility_transition_bisections": 8
+  },
+  "remaining_limits": [
+    "Continuation, sheets and scans are float64 numerical estimates, not certificates or a complete analytic atlas.",
+    "Finite sampling can miss rapid phase excursions, small features and cancelling zero/pole pairs.",
+    "Explicit cut rays require structurally affine arguments; nonlinear cut preimages are only sampled.",
+    "Core GPL seed balls are rounded to float64; no browser enclosure or global rigorous RK4 error bound is retained.",
+    "GPL/HPL words and anchors are fixed; numerical region scanning is unavailable for path-only adapters.",
+    "Inverse/nonholomorphic and arbitrary special-function continuation adapters fail explicitly.",
+    "Laboratory panels need 760\u00d7600 pixels; combine with grid using adequate dimensions rather than overlay.",
+    "Cross-browser and host integration remain Stage 10.",
+    "Riemann views are selected-component height graphs; projected sheets can coincide. Nearer sheets occlude the lifted path and marker, with a small depth bias for coplanar samples.",
+    "Connected polar meshes require one structurally affine log/power branch argument. General native branches use bounded sampled patches, not a complete global atlas.",
+    "GPL/HPL Riemann views show local quadratic ribbons, with no rigorous off-path truncation bound.",
+    "Projected vector triangle sorting/shading can differ from GPU rendering. Browser Raster SVG/PNG retains the actual GPU image."
+  ],
+  "browser_bundle_sha256": "8b561c294e6346965947286d4f2f3b56ad8a3e7db90d41ad04544d4fcf2e9beb",
+  "node_export_sha256": "fe302a7830d8f0250ec92428ff7f025a623b44c748ecda1f3510b7d7f57a1870",
+  "riemann_examples": {
+    "riemann-log": {
+      "backend": "webgl2",
+      "png_sha256": "528bc50c01577c6bde9eb6b3b57e88a5f4313c1deca6cece50d4c90821e3645f"
+    },
+    "riemann-sqrt": {
+      "backend": "webgl2",
+      "png_sha256": "d10441775350e905dba06aa574029af82d6a06a84c09c4933923c25c6c9e0e67"
+    },
+    "riemann-two-cuts": {
+      "backend": "webgl2",
+      "png_sha256": "29cf56102c7d3b36eb14e9286c286b9256a2666e9cc2b4d290141b40d88c96ba"
+    },
+    "riemann-hpl": {
+      "backend": "webgl2",
+      "png_sha256": "8627872ee13da026bd5bf86dbf2c2efd36ceedafb62a5db08dc42ebda3061ff3"
+    }
+  }
+}

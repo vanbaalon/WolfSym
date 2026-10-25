@@ -1,0 +1,5144 @@
+{
+  "schema": "wolfsymb.visual/3",
+  "renderer": "wolfviz-document/0.3",
+  "precision_bits": 53,
+  "figure_size_px": [
+    1200,
+    1192
+  ],
+  "theme": "paper",
+  "trust": "sampled-and-user-geometry",
+  "bindings": [],
+  "links": {
+    "x": [],
+    "y": []
+  },
+  "colorbars": [],
+  "legend": "none",
+  "legend_entries": [],
+  "active": "panel:0",
+  "rasterized_layers": [
+    "figure"
+  ],
+  "panels": [
+    {
+      "id": "panel:0",
+      "name": "panel:0",
+      "rect": [
+        16,
+        48,
+        576,
+        360
+      ],
+      "domain": [
+        -2.7630088495575222,
+        2.7630088495575222
+      ],
+      "yrange": [
+        -1.34,
+        1.34
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "head_size": 6,
+          "id": "scene:0",
+          "kind": "arrow",
+          "metadata": {
+            "edge": "0",
+            "quality": "derived_from_supplied_data",
+            "source": "A",
+            "source_kind": "graph",
+            "target": "B",
+            "weight": 1
+          },
+          "name": "arrow",
+          "points": [
+            [
+              1,
+              0
+            ],
+            [
+              0.03535533905932744,
+              0.9646446609406726
+            ]
+          ],
+          "style": {
+            "stroke": "#8295ad",
+            "width": 1
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "head_size": 6,
+          "id": "scene:1",
+          "kind": "arrow",
+          "metadata": {
+            "edge": "1",
+            "quality": "derived_from_supplied_data",
+            "source": "A",
+            "source_kind": "graph",
+            "target": "C",
+            "weight": 1
+          },
+          "name": "arrow",
+          "points": [
+            [
+              1,
+              0
+            ],
+            [
+              -0.95,
+              1.1940306291686693e-16
+            ]
+          ],
+          "style": {
+            "stroke": "#8295ad",
+            "width": 1
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "head_size": 6,
+          "id": "scene:2",
+          "kind": "arrow",
+          "metadata": {
+            "edge": "2",
+            "quality": "derived_from_supplied_data",
+            "source": "B",
+            "source_kind": "graph",
+            "target": "D",
+            "weight": 1
+          },
+          "name": "arrow",
+          "points": [
+            [
+              6.123233995736766e-17,
+              1
+            ],
+            [
+              -1.775737858763662e-16,
+              -0.95
+            ]
+          ],
+          "style": {
+            "stroke": "#8295ad",
+            "width": 1
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "head_size": 6,
+          "id": "scene:3",
+          "kind": "arrow",
+          "metadata": {
+            "edge": "3",
+            "quality": "derived_from_supplied_data",
+            "source": "C",
+            "source_kind": "graph",
+            "target": "D",
+            "weight": 1
+          },
+          "name": "arrow",
+          "points": [
+            [
+              -1,
+              1.2246467991473532e-16
+            ],
+            [
+              -0.03535533905932755,
+              -0.9646446609406726
+            ]
+          ],
+          "style": {
+            "stroke": "#8295ad",
+            "width": 1
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:4",
+          "kind": "point",
+          "metadata": {
+            "node": "A",
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "A",
+          "position": [
+            1,
+            0
+          ],
+          "style": {
+            "fill": "#3067c9",
+            "size": 7,
+            "stroke": "white"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:5",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            -14
+          ],
+          "position": [
+            1,
+            0
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "A",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:6",
+          "kind": "point",
+          "metadata": {
+            "node": "B",
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "B",
+          "position": [
+            6.123233995736766e-17,
+            1
+          ],
+          "style": {
+            "fill": "#3067c9",
+            "size": 7,
+            "stroke": "white"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:7",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            -14
+          ],
+          "position": [
+            6.123233995736766e-17,
+            1
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "B",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:8",
+          "kind": "point",
+          "metadata": {
+            "node": "C",
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "C",
+          "position": [
+            -1,
+            1.2246467991473532e-16
+          ],
+          "style": {
+            "fill": "#3067c9",
+            "size": 7,
+            "stroke": "white"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:9",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            -14
+          ],
+          "position": [
+            -1,
+            1.2246467991473532e-16
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "C",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:10",
+          "kind": "point",
+          "metadata": {
+            "node": "D",
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "D",
+          "position": [
+            -1.8369701987210297e-16,
+            -1
+          ],
+          "style": {
+            "fill": "#3067c9",
+            "size": 7,
+            "stroke": "white"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:11",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            -14
+          ],
+          "position": [
+            -1.8369701987210297e-16,
+            -1
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "D",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "plots": [
+        {
+          "baseline": 0,
+          "color": "#3067c9",
+          "data": [],
+          "errors": {},
+          "fill": "#b8cdf0",
+          "id": "plot:0",
+          "ids": [],
+          "kind": "series",
+          "label": "",
+          "marker_size": 3,
+          "mode": "scatter",
+          "width": 2
+        }
+      ],
+      "data_context": {
+        "directed": true,
+        "edges": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "A",
+            "C"
+          ],
+          [
+            "B",
+            "D"
+          ],
+          [
+            "C",
+            "D"
+          ]
+        ],
+        "kind": "graph",
+        "layout": "circle",
+        "nodes": {
+          "A": "A",
+          "B": "B",
+          "C": "C",
+          "D": "D"
+        },
+        "positions": {
+          "A": [
+            1,
+            0
+          ],
+          "B": [
+            6.123233995736766e-17,
+            1
+          ],
+          "C": [
+            -1,
+            1.2246467991473532e-16
+          ],
+          "D": [
+            -1.8369701987210297e-16,
+            -1
+          ]
+        }
+      },
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "series",
+          "mode": "scatter",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 0,
+          "termination": []
+        }
+      ],
+      "label_layout": [
+        {
+          "id": "scene:5",
+          "x": 407.81235820895523,
+          "y": 160.516,
+          "preferred": [
+            399.32835820895525,
+            169
+          ],
+          "box": {
+            "x": 404.2123582089552,
+            "y": 152.71599999999998,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "scene:7",
+          "x": 291,
+          "y": 84.6716417910448,
+          "preferred": [
+            315,
+            84.6716417910448
+          ],
+          "box": {
+            "x": 287.4,
+            "y": 76.87164179104481,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "scene:9",
+          "x": 222.18764179104477,
+          "y": 160.51599999999996,
+          "preferred": [
+            230.67164179104478,
+            168.99999999999997
+          ],
+          "box": {
+            "x": 218.58764179104477,
+            "y": 152.71599999999995,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "scene:11",
+          "x": 331.968,
+          "y": 236.3603582089552,
+          "preferred": [
+            315,
+            253.3283582089552
+          ],
+          "box": {
+            "x": 328.368,
+            "y": 228.5603582089552,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        }
+      ]
+    },
+    {
+      "id": "panel:1",
+      "name": "panel:1",
+      "rect": [
+        608,
+        48,
+        576,
+        360
+      ],
+      "domain": [
+        -1.763008849557522,
+        3.7630088495575222
+      ],
+      "yrange": [
+        -2.3400000000000003,
+        0.33999999999999986
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "head_size": 6,
+          "id": "scene:0",
+          "kind": "arrow",
+          "metadata": {
+            "edge": "0",
+            "quality": "derived_from_supplied_data",
+            "source": "root",
+            "source_kind": "graph",
+            "target": "A",
+            "weight": 1
+          },
+          "name": "arrow",
+          "points": [
+            [
+              1.25,
+              0
+            ],
+            [
+              0.53,
+              -0.96
+            ]
+          ],
+          "style": {
+            "stroke": "#8295ad",
+            "width": 1
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "head_size": 6,
+          "id": "scene:1",
+          "kind": "arrow",
+          "metadata": {
+            "edge": "1",
+            "quality": "derived_from_supplied_data",
+            "source": "root",
+            "source_kind": "graph",
+            "target": "B",
+            "weight": 1
+          },
+          "name": "arrow",
+          "points": [
+            [
+              1.25,
+              0
+            ],
+            [
+              1.97,
+              -0.96
+            ]
+          ],
+          "style": {
+            "stroke": "#8295ad",
+            "width": 1
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "head_size": 6,
+          "id": "scene:2",
+          "kind": "arrow",
+          "metadata": {
+            "edge": "2",
+            "quality": "derived_from_supplied_data",
+            "source": "A",
+            "source_kind": "graph",
+            "target": "C",
+            "weight": 1
+          },
+          "name": "arrow",
+          "points": [
+            [
+              0.5,
+              -1
+            ],
+            [
+              0.022360679774997897,
+              -1.9552786404500042
+            ]
+          ],
+          "style": {
+            "stroke": "#8295ad",
+            "width": 1
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "head_size": 6,
+          "id": "scene:3",
+          "kind": "arrow",
+          "metadata": {
+            "edge": "3",
+            "quality": "derived_from_supplied_data",
+            "source": "A",
+            "source_kind": "graph",
+            "target": "D",
+            "weight": 1
+          },
+          "name": "arrow",
+          "points": [
+            [
+              0.5,
+              -1
+            ],
+            [
+              0.9776393202250021,
+              -1.9552786404500042
+            ]
+          ],
+          "style": {
+            "stroke": "#8295ad",
+            "width": 1
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:4",
+          "kind": "point",
+          "metadata": {
+            "node": "root",
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "root",
+          "position": [
+            1.25,
+            0
+          ],
+          "style": {
+            "fill": "#3067c9",
+            "size": 7,
+            "stroke": "white"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:5",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            -14
+          ],
+          "position": [
+            1.25,
+            0
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "root",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:6",
+          "kind": "point",
+          "metadata": {
+            "node": "A",
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "A",
+          "position": [
+            0.5,
+            -1
+          ],
+          "style": {
+            "fill": "#3067c9",
+            "size": 7,
+            "stroke": "white"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:7",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            -14
+          ],
+          "position": [
+            0.5,
+            -1
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "A",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:8",
+          "kind": "point",
+          "metadata": {
+            "node": "B",
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "B",
+          "position": [
+            2,
+            -1
+          ],
+          "style": {
+            "fill": "#3067c9",
+            "size": 7,
+            "stroke": "white"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:9",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            -14
+          ],
+          "position": [
+            2,
+            -1
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "B",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:10",
+          "kind": "point",
+          "metadata": {
+            "node": "C",
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "C",
+          "position": [
+            0,
+            -2
+          ],
+          "style": {
+            "fill": "#3067c9",
+            "size": 7,
+            "stroke": "white"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:11",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            -14
+          ],
+          "position": [
+            0,
+            -2
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "C",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:12",
+          "kind": "point",
+          "metadata": {
+            "node": "D",
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "D",
+          "position": [
+            1,
+            -2
+          ],
+          "style": {
+            "fill": "#3067c9",
+            "size": 7,
+            "stroke": "white"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:13",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "graph"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            -14
+          ],
+          "position": [
+            1,
+            -2
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "D",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "plots": [
+        {
+          "baseline": 0,
+          "color": "#3067c9",
+          "data": [],
+          "errors": {},
+          "fill": "#b8cdf0",
+          "id": "plot:0",
+          "ids": [],
+          "kind": "series",
+          "label": "",
+          "marker_size": 3,
+          "mode": "scatter",
+          "width": 2
+        }
+      ],
+      "data_context": {
+        "directed": true,
+        "edges": [
+          [
+            "root",
+            "A"
+          ],
+          [
+            "root",
+            "B"
+          ],
+          [
+            "A",
+            "C"
+          ],
+          [
+            "A",
+            "D"
+          ]
+        ],
+        "kind": "graph",
+        "layout": "tree mean-child x",
+        "nodes": {
+          "A": "A",
+          "B": "B",
+          "C": "C",
+          "D": "D",
+          "root": "root"
+        },
+        "positions": {
+          "A": [
+            0.5,
+            -1
+          ],
+          "B": [
+            2,
+            -1
+          ],
+          "C": [
+            0,
+            -2
+          ],
+          "D": [
+            1,
+            -2
+          ],
+          "root": [
+            1.25,
+            0
+          ]
+        }
+      },
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "series",
+          "mode": "scatter",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 0,
+          "termination": []
+        }
+      ],
+      "label_layout": [
+        {
+          "id": "scene:5",
+          "x": 296.0820895522388,
+          "y": 84.67164179104475,
+          "preferred": [
+            336.0820895522388,
+            84.67164179104475
+          ],
+          "box": {
+            "x": 281.68208955223884,
+            "y": 76.87164179104475,
+            "width": 28.799999999999997,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "scene:7",
+          "x": 264.3518208955224,
+          "y": 160.51599999999996,
+          "preferred": [
+            272.8358208955224,
+            168.99999999999997
+          ],
+          "box": {
+            "x": 260.75182089552237,
+            "y": 152.71599999999995,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "scene:9",
+          "x": 407.81235820895523,
+          "y": 160.51599999999996,
+          "preferred": [
+            399.32835820895525,
+            168.99999999999997
+          ],
+          "box": {
+            "x": 404.2123582089552,
+            "y": 152.71599999999995,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "scene:11",
+          "x": 222.18764179104474,
+          "y": 244.84435820895519,
+          "preferred": [
+            230.67164179104475,
+            253.3283582089552
+          ],
+          "box": {
+            "x": 218.58764179104475,
+            "y": 237.04435820895517,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "scene:13",
+          "x": 323.484,
+          "y": 244.84435820895519,
+          "preferred": [
+            315,
+            253.3283582089552
+          ],
+          "box": {
+            "x": 319.88399999999996,
+            "y": 237.04435820895517,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        }
+      ]
+    },
+    {
+      "id": "panel:2",
+      "name": "panel:2",
+      "rect": [
+        16,
+        424,
+        576,
+        360
+      ],
+      "domain": [
+        -0.5,
+        3.5
+      ],
+      "yrange": [
+        -0.05,
+        1.32
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:0",
+          "kind": "line",
+          "metadata": {
+            "height": 0.4,
+            "left": 0,
+            "merge": 0,
+            "quality": "derived_from_supplied_data",
+            "right": 1,
+            "source_kind": "dendrogram"
+          },
+          "name": "line",
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0.4
+            ],
+            [
+              1,
+              0.4
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "style": {
+            "stroke": "#3067c9",
+            "width": 1.5
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:1",
+          "kind": "line",
+          "metadata": {
+            "height": 0.7,
+            "left": 2,
+            "merge": 1,
+            "quality": "derived_from_supplied_data",
+            "right": 3,
+            "source_kind": "dendrogram"
+          },
+          "name": "line",
+          "points": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              0.7
+            ],
+            [
+              3,
+              0.7
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "style": {
+            "stroke": "#3067c9",
+            "width": 1.5
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:2",
+          "kind": "line",
+          "metadata": {
+            "height": 1.2,
+            "left": 4,
+            "merge": 2,
+            "quality": "derived_from_supplied_data",
+            "right": 5,
+            "source_kind": "dendrogram"
+          },
+          "name": "line",
+          "points": [
+            [
+              0.5,
+              0.4
+            ],
+            [
+              0.5,
+              1.2
+            ],
+            [
+              2.5,
+              1.2
+            ],
+            [
+              2.5,
+              0.7
+            ]
+          ],
+          "style": {
+            "stroke": "#3067c9",
+            "width": 1.5
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "plots": [
+        {
+          "baseline": 0,
+          "color": "#3067c9",
+          "data": [],
+          "errors": {},
+          "fill": "#b8cdf0",
+          "id": "plot:0",
+          "ids": [],
+          "kind": "series",
+          "label": "",
+          "marker_size": 3,
+          "mode": "scatter",
+          "width": 2
+        }
+      ],
+      "data_context": {
+        "kind": "dendrogram",
+        "labels": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "layout": "midpoint of merged children",
+        "linkage": [
+          [
+            0,
+            1,
+            0.4
+          ],
+          [
+            2,
+            3,
+            0.7
+          ],
+          [
+            4,
+            5,
+            1.2
+          ]
+        ]
+      },
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "series",
+          "mode": "scatter",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 0,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:3",
+      "name": "panel:3",
+      "rect": [
+        608,
+        424,
+        576,
+        360
+      ],
+      "domain": [
+        -0.5,
+        2.5
+      ],
+      "yrange": [
+        -0.05,
+        1.23
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:0",
+          "kind": "polygon",
+          "metadata": {
+            "edge": 0,
+            "quality": "derived_from_supplied_data",
+            "source": "A",
+            "source_kind": "Sankey",
+            "target": "C",
+            "thickness": 0.6000000000000001,
+            "weight": 3
+          },
+          "name": "polygon",
+          "points": [
+            [
+              0.1,
+              0
+            ],
+            [
+              0.13333333333333333,
+              0
+            ],
+            [
+              0.16666666666666669,
+              0
+            ],
+            [
+              0.2,
+              0
+            ],
+            [
+              0.23333333333333334,
+              0
+            ],
+            [
+              0.2666666666666667,
+              0
+            ],
+            [
+              0.30000000000000004,
+              0
+            ],
+            [
+              0.33333333333333337,
+              0
+            ],
+            [
+              0.3666666666666667,
+              0
+            ],
+            [
+              0.4,
+              0
+            ],
+            [
+              0.43333333333333335,
+              0
+            ],
+            [
+              0.4666666666666667,
+              0
+            ],
+            [
+              0.5,
+              0
+            ],
+            [
+              0.5333333333333333,
+              0
+            ],
+            [
+              0.5666666666666668,
+              0
+            ],
+            [
+              0.6,
+              0
+            ],
+            [
+              0.6333333333333333,
+              0
+            ],
+            [
+              0.6666666666666667,
+              0
+            ],
+            [
+              0.7000000000000001,
+              0
+            ],
+            [
+              0.7333333333333333,
+              0
+            ],
+            [
+              0.7666666666666667,
+              0
+            ],
+            [
+              0.8,
+              0
+            ],
+            [
+              0.8333333333333334,
+              0
+            ],
+            [
+              0.8666666666666667,
+              0
+            ],
+            [
+              0.9,
+              0
+            ],
+            [
+              0.9,
+              0.6000000000000001
+            ],
+            [
+              0.8666666666666667,
+              0.6000000000000001
+            ],
+            [
+              0.8333333333333334,
+              0.6000000000000001
+            ],
+            [
+              0.8,
+              0.6000000000000001
+            ],
+            [
+              0.7666666666666667,
+              0.6000000000000001
+            ],
+            [
+              0.7333333333333333,
+              0.6000000000000001
+            ],
+            [
+              0.7000000000000001,
+              0.6000000000000001
+            ],
+            [
+              0.6666666666666667,
+              0.6000000000000001
+            ],
+            [
+              0.6333333333333333,
+              0.6000000000000001
+            ],
+            [
+              0.6,
+              0.6000000000000001
+            ],
+            [
+              0.5666666666666668,
+              0.6000000000000001
+            ],
+            [
+              0.5333333333333333,
+              0.6000000000000001
+            ],
+            [
+              0.5,
+              0.6000000000000001
+            ],
+            [
+              0.4666666666666667,
+              0.6000000000000001
+            ],
+            [
+              0.43333333333333335,
+              0.6000000000000001
+            ],
+            [
+              0.4,
+              0.6000000000000001
+            ],
+            [
+              0.3666666666666667,
+              0.6000000000000001
+            ],
+            [
+              0.33333333333333337,
+              0.6000000000000001
+            ],
+            [
+              0.30000000000000004,
+              0.6000000000000001
+            ],
+            [
+              0.2666666666666667,
+              0.6000000000000001
+            ],
+            [
+              0.23333333333333334,
+              0.6000000000000001
+            ],
+            [
+              0.2,
+              0.6000000000000001
+            ],
+            [
+              0.16666666666666669,
+              0.6000000000000001
+            ],
+            [
+              0.13333333333333333,
+              0.6000000000000001
+            ],
+            [
+              0.1,
+              0.6000000000000001
+            ]
+          ],
+          "style": {
+            "fill": "#3067c9",
+            "opacity": 0.4,
+            "stroke": "none"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:1",
+          "kind": "polygon",
+          "metadata": {
+            "edge": 1,
+            "quality": "derived_from_supplied_data",
+            "source": "B",
+            "source_kind": "Sankey",
+            "target": "C",
+            "thickness": 0.4,
+            "weight": 2
+          },
+          "name": "polygon",
+          "points": [
+            [
+              0.1,
+              0.68
+            ],
+            [
+              0.13333333333333333,
+              0.6795949074074074
+            ],
+            [
+              0.16666666666666669,
+              0.6784259259259259
+            ],
+            [
+              0.2,
+              0.6765625000000001
+            ],
+            [
+              0.23333333333333334,
+              0.674074074074074
+            ],
+            [
+              0.2666666666666667,
+              0.6710300925925927
+            ],
+            [
+              0.30000000000000004,
+              0.6675000000000001
+            ],
+            [
+              0.33333333333333337,
+              0.6635532407407407
+            ],
+            [
+              0.3666666666666667,
+              0.6592592592592593
+            ],
+            [
+              0.4,
+              0.6546875000000001
+            ],
+            [
+              0.43333333333333335,
+              0.6499074074074075
+            ],
+            [
+              0.4666666666666667,
+              0.644988425925926
+            ],
+            [
+              0.5,
+              0.6400000000000001
+            ],
+            [
+              0.5333333333333333,
+              0.635011574074074
+            ],
+            [
+              0.5666666666666668,
+              0.6300925925925926
+            ],
+            [
+              0.6,
+              0.6253125
+            ],
+            [
+              0.6333333333333333,
+              0.6207407407407408
+            ],
+            [
+              0.6666666666666667,
+              0.6164467592592593
+            ],
+            [
+              0.7000000000000001,
+              0.6125
+            ],
+            [
+              0.7333333333333333,
+              0.6089699074074075
+            ],
+            [
+              0.7666666666666667,
+              0.605925925925926
+            ],
+            [
+              0.8,
+              0.6034375000000001
+            ],
+            [
+              0.8333333333333334,
+              0.6015740740740743
+            ],
+            [
+              0.8666666666666667,
+              0.6004050925925927
+            ],
+            [
+              0.9,
+              0.6000000000000001
+            ],
+            [
+              0.9,
+              1
+            ],
+            [
+              0.8666666666666667,
+              1.0004050925925927
+            ],
+            [
+              0.8333333333333334,
+              1.0015740740740742
+            ],
+            [
+              0.8,
+              1.0034375
+            ],
+            [
+              0.7666666666666667,
+              1.0059259259259261
+            ],
+            [
+              0.7333333333333333,
+              1.0089699074074074
+            ],
+            [
+              0.7000000000000001,
+              1.0125000000000002
+            ],
+            [
+              0.6666666666666667,
+              1.0164467592592592
+            ],
+            [
+              0.6333333333333333,
+              1.0207407407407407
+            ],
+            [
+              0.6,
+              1.0253125
+            ],
+            [
+              0.5666666666666668,
+              1.0300925925925926
+            ],
+            [
+              0.5333333333333333,
+              1.035011574074074
+            ],
+            [
+              0.5,
+              1.04
+            ],
+            [
+              0.4666666666666667,
+              1.0449884259259261
+            ],
+            [
+              0.43333333333333335,
+              1.0499074074074075
+            ],
+            [
+              0.4,
+              1.0546875
+            ],
+            [
+              0.3666666666666667,
+              1.0592592592592593
+            ],
+            [
+              0.33333333333333337,
+              1.0635532407407409
+            ],
+            [
+              0.30000000000000004,
+              1.0675000000000001
+            ],
+            [
+              0.2666666666666667,
+              1.0710300925925926
+            ],
+            [
+              0.23333333333333334,
+              1.074074074074074
+            ],
+            [
+              0.2,
+              1.0765625
+            ],
+            [
+              0.16666666666666669,
+              1.078425925925926
+            ],
+            [
+              0.13333333333333333,
+              1.0795949074074074
+            ],
+            [
+              0.1,
+              1.08
+            ]
+          ],
+          "style": {
+            "fill": "#168574",
+            "opacity": 0.4,
+            "stroke": "none"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:2",
+          "kind": "polygon",
+          "metadata": {
+            "edge": 2,
+            "quality": "derived_from_supplied_data",
+            "source": "C",
+            "source_kind": "Sankey",
+            "target": "D",
+            "thickness": 0.8,
+            "weight": 4
+          },
+          "name": "polygon",
+          "points": [
+            [
+              1.1,
+              0
+            ],
+            [
+              1.1333333333333335,
+              0
+            ],
+            [
+              1.1666666666666667,
+              0
+            ],
+            [
+              1.2000000000000002,
+              0
+            ],
+            [
+              1.2333333333333334,
+              0
+            ],
+            [
+              1.2666666666666668,
+              0
+            ],
+            [
+              1.3,
+              0
+            ],
+            [
+              1.3333333333333335,
+              0
+            ],
+            [
+              1.3666666666666667,
+              0
+            ],
+            [
+              1.4000000000000001,
+              0
+            ],
+            [
+              1.4333333333333336,
+              0
+            ],
+            [
+              1.4666666666666668,
+              0
+            ],
+            [
+              1.5,
+              0
+            ],
+            [
+              1.5333333333333334,
+              0
+            ],
+            [
+              1.5666666666666669,
+              0
+            ],
+            [
+              1.6,
+              0
+            ],
+            [
+              1.6333333333333333,
+              0
+            ],
+            [
+              1.666666666666667,
+              0
+            ],
+            [
+              1.7000000000000002,
+              0
+            ],
+            [
+              1.7333333333333334,
+              0
+            ],
+            [
+              1.7666666666666668,
+              0
+            ],
+            [
+              1.8000000000000003,
+              0
+            ],
+            [
+              1.8333333333333335,
+              0
+            ],
+            [
+              1.8666666666666667,
+              0
+            ],
+            [
+              1.9000000000000001,
+              0
+            ],
+            [
+              1.9000000000000001,
+              0.8
+            ],
+            [
+              1.8666666666666667,
+              0.8
+            ],
+            [
+              1.8333333333333335,
+              0.8
+            ],
+            [
+              1.8000000000000003,
+              0.8
+            ],
+            [
+              1.7666666666666668,
+              0.8
+            ],
+            [
+              1.7333333333333334,
+              0.8
+            ],
+            [
+              1.7000000000000002,
+              0.8
+            ],
+            [
+              1.666666666666667,
+              0.8
+            ],
+            [
+              1.6333333333333333,
+              0.8
+            ],
+            [
+              1.6,
+              0.8
+            ],
+            [
+              1.5666666666666669,
+              0.8
+            ],
+            [
+              1.5333333333333334,
+              0.8
+            ],
+            [
+              1.5,
+              0.8
+            ],
+            [
+              1.4666666666666668,
+              0.8
+            ],
+            [
+              1.4333333333333336,
+              0.8
+            ],
+            [
+              1.4000000000000001,
+              0.8
+            ],
+            [
+              1.3666666666666667,
+              0.8
+            ],
+            [
+              1.3333333333333335,
+              0.8
+            ],
+            [
+              1.3,
+              0.8
+            ],
+            [
+              1.2666666666666668,
+              0.8
+            ],
+            [
+              1.2333333333333334,
+              0.8
+            ],
+            [
+              1.2000000000000002,
+              0.8
+            ],
+            [
+              1.1666666666666667,
+              0.8
+            ],
+            [
+              1.1333333333333335,
+              0.8
+            ],
+            [
+              1.1,
+              0.8
+            ]
+          ],
+          "style": {
+            "fill": "#b94d31",
+            "opacity": 0.4,
+            "stroke": "none"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:3",
+          "kind": "polygon",
+          "metadata": {
+            "edge": 3,
+            "quality": "derived_from_supplied_data",
+            "source": "C",
+            "source_kind": "Sankey",
+            "target": "E",
+            "thickness": 0.2,
+            "weight": 1
+          },
+          "name": "polygon",
+          "points": [
+            [
+              1.1,
+              0.8
+            ],
+            [
+              1.1333333333333335,
+              0.8004050925925926
+            ],
+            [
+              1.1666666666666667,
+              0.8015740740740741
+            ],
+            [
+              1.2000000000000002,
+              0.8034375
+            ],
+            [
+              1.2333333333333334,
+              0.8059259259259259
+            ],
+            [
+              1.2666666666666668,
+              0.8089699074074075
+            ],
+            [
+              1.3,
+              0.8125
+            ],
+            [
+              1.3333333333333335,
+              0.8164467592592592
+            ],
+            [
+              1.3666666666666667,
+              0.8207407407407407
+            ],
+            [
+              1.4000000000000001,
+              0.8253125
+            ],
+            [
+              1.4333333333333336,
+              0.8300925925925926
+            ],
+            [
+              1.4666666666666668,
+              0.8350115740740741
+            ],
+            [
+              1.5,
+              0.8400000000000001
+            ],
+            [
+              1.5333333333333334,
+              0.8449884259259259
+            ],
+            [
+              1.5666666666666669,
+              0.8499074074074073
+            ],
+            [
+              1.6,
+              0.8546875
+            ],
+            [
+              1.6333333333333333,
+              0.8592592592592593
+            ],
+            [
+              1.666666666666667,
+              0.8635532407407408
+            ],
+            [
+              1.7000000000000002,
+              0.8675
+            ],
+            [
+              1.7333333333333334,
+              0.8710300925925927
+            ],
+            [
+              1.7666666666666668,
+              0.874074074074074
+            ],
+            [
+              1.8000000000000003,
+              0.8765625
+            ],
+            [
+              1.8333333333333335,
+              0.8784259259259259
+            ],
+            [
+              1.8666666666666667,
+              0.8795949074074074
+            ],
+            [
+              1.9000000000000001,
+              0.88
+            ],
+            [
+              1.9000000000000001,
+              1.08
+            ],
+            [
+              1.8666666666666667,
+              1.0795949074074074
+            ],
+            [
+              1.8333333333333335,
+              1.078425925925926
+            ],
+            [
+              1.8000000000000003,
+              1.0765625
+            ],
+            [
+              1.7666666666666668,
+              1.074074074074074
+            ],
+            [
+              1.7333333333333334,
+              1.0710300925925926
+            ],
+            [
+              1.7000000000000002,
+              1.0675000000000001
+            ],
+            [
+              1.666666666666667,
+              1.0635532407407409
+            ],
+            [
+              1.6333333333333333,
+              1.0592592592592593
+            ],
+            [
+              1.6,
+              1.0546875
+            ],
+            [
+              1.5666666666666669,
+              1.0499074074074073
+            ],
+            [
+              1.5333333333333334,
+              1.044988425925926
+            ],
+            [
+              1.5,
+              1.04
+            ],
+            [
+              1.4666666666666668,
+              1.0350115740740742
+            ],
+            [
+              1.4333333333333336,
+              1.0300925925925926
+            ],
+            [
+              1.4000000000000001,
+              1.0253125
+            ],
+            [
+              1.3666666666666667,
+              1.0207407407407407
+            ],
+            [
+              1.3333333333333335,
+              1.0164467592592592
+            ],
+            [
+              1.3,
+              1.0125
+            ],
+            [
+              1.2666666666666668,
+              1.0089699074074074
+            ],
+            [
+              1.2333333333333334,
+              1.005925925925926
+            ],
+            [
+              1.2000000000000002,
+              1.0034375
+            ],
+            [
+              1.1666666666666667,
+              1.0015740740740742
+            ],
+            [
+              1.1333333333333335,
+              1.0004050925925927
+            ],
+            [
+              1.1,
+              1
+            ]
+          ],
+          "style": {
+            "fill": "#b94d31",
+            "opacity": 0.4,
+            "stroke": "none"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "bounds": [
+            -0.1,
+            0,
+            0.1,
+            0.6000000000000001
+          ],
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:4",
+          "kind": "rectangle",
+          "metadata": {
+            "incoming": 0,
+            "node": "A",
+            "outgoing": 3,
+            "quality": "derived_from_supplied_data",
+            "source_kind": "Sankey"
+          },
+          "name": "rectangle",
+          "style": {
+            "fill": "#3067c9",
+            "stroke": "none"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:5",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "Sankey"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            0,
+            0.6250000000000001
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "A",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "bounds": [
+            -0.1,
+            0.68,
+            0.1,
+            1.08
+          ],
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:6",
+          "kind": "rectangle",
+          "metadata": {
+            "incoming": 0,
+            "node": "B",
+            "outgoing": 2,
+            "quality": "derived_from_supplied_data",
+            "source_kind": "Sankey"
+          },
+          "name": "rectangle",
+          "style": {
+            "fill": "#168574",
+            "stroke": "none"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:7",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "Sankey"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            0,
+            1.105
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "B",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "bounds": [
+            0.9,
+            0,
+            1.1,
+            1
+          ],
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:8",
+          "kind": "rectangle",
+          "metadata": {
+            "incoming": 5,
+            "node": "C",
+            "outgoing": 5,
+            "quality": "derived_from_supplied_data",
+            "source_kind": "Sankey"
+          },
+          "name": "rectangle",
+          "style": {
+            "fill": "#b94d31",
+            "stroke": "none"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:9",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "Sankey"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            1,
+            1.025
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "C",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "bounds": [
+            1.9,
+            0,
+            2.1,
+            0.8
+          ],
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:10",
+          "kind": "rectangle",
+          "metadata": {
+            "incoming": 4,
+            "node": "D",
+            "outgoing": 0,
+            "quality": "derived_from_supplied_data",
+            "source_kind": "Sankey"
+          },
+          "name": "rectangle",
+          "style": {
+            "fill": "#8354ac",
+            "stroke": "none"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:11",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "Sankey"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            2,
+            0.8250000000000001
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "D",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "bounds": [
+            1.9,
+            0.88,
+            2.1,
+            1.08
+          ],
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:12",
+          "kind": "rectangle",
+          "metadata": {
+            "incoming": 1,
+            "node": "E",
+            "outgoing": 0,
+            "quality": "derived_from_supplied_data",
+            "source_kind": "Sankey"
+          },
+          "name": "rectangle",
+          "style": {
+            "fill": "#a17e17",
+            "stroke": "none"
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:13",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "Sankey"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            2,
+            1.105
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "E",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "plots": [
+        {
+          "baseline": 0,
+          "color": "#3067c9",
+          "data": [],
+          "errors": {},
+          "fill": "#b8cdf0",
+          "id": "plot:0",
+          "ids": [],
+          "kind": "series",
+          "label": "",
+          "marker_size": 3,
+          "mode": "scatter",
+          "width": 2
+        }
+      ],
+      "data_context": {
+        "edges": [
+          [
+            "A",
+            "C",
+            3
+          ],
+          [
+            "B",
+            "C",
+            2
+          ],
+          [
+            "C",
+            "D",
+            4
+          ],
+          [
+            "C",
+            "E",
+            1
+          ]
+        ],
+        "internal_flow": "conserved",
+        "kind": "Sankey",
+        "layout": "topological columns, stable input order",
+        "weight_to_height": 0.2
+      },
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "series",
+          "mode": "scatter",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 0,
+          "termination": []
+        }
+      ],
+      "label_layout": [
+        {
+          "id": "scene:5",
+          "x": 159.66666666666666,
+          "y": 176.82031249999997,
+          "preferred": [
+            159.66666666666666,
+            176.82031249999997
+          ],
+          "box": {
+            "x": 156.06666666666666,
+            "y": 169.02031249999996,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "scene:7",
+          "x": 159.66666666666666,
+          "y": 92.0703125,
+          "preferred": [
+            159.66666666666666,
+            92.0703125
+          ],
+          "box": {
+            "x": 156.06666666666666,
+            "y": 84.2703125,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "scene:9",
+          "x": 315,
+          "y": 106.1953125,
+          "preferred": [
+            315,
+            106.1953125
+          ],
+          "box": {
+            "x": 311.4,
+            "y": 98.3953125,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "scene:11",
+          "x": 470.33333333333337,
+          "y": 141.50781249999997,
+          "preferred": [
+            470.33333333333337,
+            141.50781249999997
+          ],
+          "box": {
+            "x": 466.73333333333335,
+            "y": 133.70781249999996,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "scene:13",
+          "x": 470.33333333333337,
+          "y": 92.0703125,
+          "preferred": [
+            470.33333333333337,
+            92.0703125
+          ],
+          "box": {
+            "x": 466.73333333333335,
+            "y": 84.2703125,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        }
+      ]
+    },
+    {
+      "id": "panel:4",
+      "name": "panel:4",
+      "rect": [
+        16,
+        800,
+        576,
+        360
+      ],
+      "domain": [
+        -3.092920353982301,
+        3.092920353982301
+      ],
+      "yrange": [
+        -1.5,
+        1.5
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:0",
+          "kind": "polygon",
+          "metadata": {
+            "group": 0,
+            "quality": "derived_from_supplied_data",
+            "source_kind": "chord",
+            "total": 3
+          },
+          "name": "polygon",
+          "points": [
+            [
+              1,
+              0
+            ],
+            [
+              0.9987954562051724,
+              0.049067674327418015
+            ],
+            [
+              0.9951847266721969,
+              0.0980171403295606
+            ],
+            [
+              0.989176509964781,
+              0.14673047445536175
+            ],
+            [
+              0.9807852804032304,
+              0.19509032201612825
+            ],
+            [
+              0.970031253194544,
+              0.24298017990326387
+            ],
+            [
+              0.9569403357322088,
+              0.29028467725446233
+            ],
+            [
+              0.9415440651830208,
+              0.33688985339222005
+            ],
+            [
+              0.9238795325112867,
+              0.3826834323650898
+            ],
+            [
+              0.9039892931234433,
+              0.4275550934302821
+            ],
+            [
+              0.881921264348355,
+              0.47139673682599764
+            ],
+            [
+              0.8577286100002721,
+              0.5141027441932217
+            ],
+            [
+              0.8314696123025452,
+              0.5555702330196022
+            ],
+            [
+              0.8032075314806449,
+              0.5956993044924334
+            ],
+            [
+              0.773010453362737,
+              0.6343932841636455
+            ],
+            [
+              0.7409511253549592,
+              0.6715589548470183
+            ],
+            [
+              0.7071067811865476,
+              0.7071067811865475
+            ],
+            [
+              0.6715589548470183,
+              0.7409511253549591
+            ],
+            [
+              0.6343932841636455,
+              0.773010453362737
+            ],
+            [
+              0.5956993044924335,
+              0.8032075314806448
+            ],
+            [
+              0.5555702330196023,
+              0.8314696123025452
+            ],
+            [
+              0.5141027441932217,
+              0.8577286100002721
+            ],
+            [
+              0.4713967368259978,
+              0.8819212643483549
+            ],
+            [
+              0.4275550934302822,
+              0.9039892931234433
+            ],
+            [
+              0.38268343236508984,
+              0.9238795325112867
+            ],
+            [
+              0.33688985339222005,
+              0.9415440651830208
+            ],
+            [
+              0.29028467725446233,
+              0.9569403357322088
+            ],
+            [
+              0.24298017990326398,
+              0.970031253194544
+            ],
+            [
+              0.19509032201612833,
+              0.9807852804032304
+            ],
+            [
+              0.14673047445536175,
+              0.989176509964781
+            ],
+            [
+              0.09801714032956077,
+              0.9951847266721968
+            ],
+            [
+              0.049067674327418126,
+              0.9987954562051724
+            ],
+            [
+              6.123233995736766e-17,
+              1
+            ],
+            [
+              6.490628035480972e-17,
+              1.06
+            ],
+            [
+              0.05201173478706322,
+              1.0587231835774829
+            ],
+            [
+              0.10389816874933443,
+              1.0548958102725288
+            ],
+            [
+              0.15553430292268347,
+              1.048527100562668
+            ],
+            [
+              0.20679574133709605,
+              1.0396323972274244
+            ],
+            [
+              0.25755899069745986,
+              1.0282331283862167
+            ],
+            [
+              0.3077017578897301,
+              1.0143567558761415
+            ],
+            [
+              0.35710324459575327,
+              0.9980367090940021
+            ],
+            [
+              0.40564443830699526,
+              0.979312304461964
+            ],
+            [
+              0.45320839903609916,
+              0.95822865071085
+            ],
+            [
+              0.4996805410355577,
+              0.9348365402092563
+            ],
+            [
+              0.544948908844815,
+              0.9091923266002885
+            ],
+            [
+              0.5889044470007785,
+              0.881357789040698
+            ],
+            [
+              0.6314412627619795,
+              0.8513999833694835
+            ],
+            [
+              0.6724568812134643,
+              0.8193910805645013
+            ],
+            [
+              0.7118524921378395,
+              0.7854081928762567
+            ],
+            [
+              0.7495331880577405,
+              0.7495331880577404
+            ],
+            [
+              0.7854081928762568,
+              0.7118524921378395
+            ],
+            [
+              0.8193910805645013,
+              0.6724568812134643
+            ],
+            [
+              0.8513999833694836,
+              0.6314412627619794
+            ],
+            [
+              0.881357789040698,
+              0.5889044470007784
+            ],
+            [
+              0.9091923266002885,
+              0.544948908844815
+            ],
+            [
+              0.9348365402092564,
+              0.49968054103555753
+            ],
+            [
+              0.95822865071085,
+              0.45320839903609905
+            ],
+            [
+              0.979312304461964,
+              0.4056444383069952
+            ],
+            [
+              0.9980367090940021,
+              0.35710324459575327
+            ],
+            [
+              1.0143567558761415,
+              0.3077017578897301
+            ],
+            [
+              1.0282331283862167,
+              0.2575589906974597
+            ],
+            [
+              1.0396323972274244,
+              0.20679574133709594
+            ],
+            [
+              1.048527100562668,
+              0.15553430292268347
+            ],
+            [
+              1.0548958102725288,
+              0.10389816874933425
+            ],
+            [
+              1.0587231835774829,
+              0.0520117347870631
+            ],
+            [
+              1.06,
+              0
+            ]
+          ],
+          "style": {
+            "fill": "#3067c9",
+            "stroke": "white",
+            "width": 0.5
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:1",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "chord"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            0.848528137423857,
+            0.8485281374238569
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "A",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:2",
+          "kind": "polygon",
+          "metadata": {
+            "group": 1,
+            "quality": "derived_from_supplied_data",
+            "source_kind": "chord",
+            "total": 5
+          },
+          "name": "polygon",
+          "points": [
+            [
+              6.123233995736766e-17,
+              1
+            ],
+            [
+              -0.08172107413366818,
+              0.9966552393091803
+            ],
+            [
+              -0.1628954733945887,
+              0.986643332084879
+            ],
+            [
+              -0.24298017990326387,
+              0.970031253194544
+            ],
+            [
+              -0.3214394653031616,
+              0.9469301294951057
+            ],
+            [
+              -0.39774847452701106,
+              0.9174944964474913
+            ],
+            [
+              -0.4713967368259977,
+              0.881921264348355
+            ],
+            [
+              -0.5418915805747517,
+              0.840448401094438
+            ],
+            [
+              -0.6087614290087207,
+              0.7933533402912352
+            ],
+            [
+              -0.6715589548470184,
+              0.7409511253549591
+            ],
+            [
+              -0.7298640726978357,
+              0.6835923020228712
+            ],
+            [
+              -0.7832867492286502,
+              0.6216605733700776
+            ],
+            [
+              -0.831469612302545,
+              0.5555702330196025
+            ],
+            [
+              -0.8740903416267587,
+              0.4857633937163403
+            ],
+            [
+              -0.9108638249211757,
+              0.412707029804395
+            ],
+            [
+              -0.9415440651830207,
+              0.33688985339222033
+            ],
+            [
+              -0.9659258262890682,
+              0.258819045102521
+            ],
+            [
+              -0.9838460059270774,
+              0.1790168612766329
+            ],
+            [
+              -0.9951847266721968,
+              0.09801714032956083
+            ],
+            [
+              -0.9998661379095618,
+              0.016361731626486995
+            ],
+            [
+              -0.9978589232386035,
+              -0.06540312923014287
+            ],
+            [
+              -0.989176509964781,
+              -0.14673047445536114
+            ],
+            [
+              -0.9738769792773337,
+              -0.22707626303437262
+            ],
+            [
+              -0.9520626777139244,
+              -0.3059030200965529
+            ],
+            [
+              -0.923879532511287,
+              -0.3826834323650892
+            ],
+            [
+              -0.8895160754218563,
+              -0.4569038756304202
+            ],
+            [
+              -0.8492021815265792,
+              -0.5280678506503675
+            ],
+            [
+              -0.8032075314806453,
+              -0.5956993044924329
+            ],
+            [
+              -0.7518398074789777,
+              -0.6593458151000685
+            ],
+            [
+              -0.695442635009612,
+              -0.7185816177796978
+            ],
+            [
+              -0.6343932841636458,
+              -0.7730104533627367
+            ],
+            [
+              -0.5691001458788986,
+              -0.8222682189897749
+            ],
+            [
+              -0.5000000000000004,
+              -0.8660254037844384
+            ],
+            [
+              -0.5300000000000005,
+              -0.9179869280115047
+            ],
+            [
+              -0.6032461546316326,
+              -0.8716043121291615
+            ],
+            [
+              -0.6724568812134646,
+              -0.8193910805645009
+            ],
+            [
+              -0.7371691931101888,
+              -0.7616965148464797
+            ],
+            [
+              -0.7969501959277164,
+              -0.6989065640060727
+            ],
+            [
+              -0.8513999833694841,
+              -0.6314412627619789
+            ],
+            [
+              -0.900154312418174,
+              -0.5597519216893896
+            ],
+            [
+              -0.9428870399471677,
+              -0.4843181081682454
+            ],
+            [
+              -0.9793123044619643,
+              -0.4056444383069946
+            ],
+            [
+              -1.00918643837676,
+              -0.3242572013023461
+            ],
+            [
+              -1.0323095980339738,
+              -0.24070083881643498
+            ],
+            [
+              -1.048527100562668,
+              -0.1555343029226828
+            ],
+            [
+              -1.0577304586329197,
+              -0.06932731698395145
+            ],
+            [
+              -1.0598581061841357,
+              0.017343435524076217
+            ],
+            [
+              -1.0548958102725288,
+              0.10389816874933448
+            ],
+            [
+              -1.042876766282702,
+              0.1897578729532309
+            ],
+            [
+              -1.0238813758664123,
+              0.2743481878086723
+            ],
+            [
+              -0.998036709094002,
+              0.35710324459575354
+            ],
+            [
+              -0.9655156544164463,
+              0.4374694515926587
+            ],
+            [
+              -0.9265357621243643,
+              0.5149091973393207
+            ],
+            [
+              -0.8813577890406977,
+              0.5889044470007787
+            ],
+            [
+              -0.8302839541823692,
+              0.6589602077722824
+            ],
+            [
+              -0.7736559170597059,
+              0.7246078401442435
+            ],
+            [
+              -0.7118524921378396,
+              0.7854081928762567
+            ],
+            [
+              -0.6452871147492439,
+              0.8409545407087093
+            ],
+            [
+              -0.5744050754092369,
+              0.8908753051601043
+            ],
+            [
+              -0.4996805410355576,
+              0.9348365402092564
+            ],
+            [
+              -0.42161338299863177,
+              0.9725441662343408
+            ],
+            [
+              -0.3407258332213513,
+              1.003745937264812
+            ],
+            [
+              -0.2575589906974597,
+              1.0282331283862167
+            ],
+            [
+              -0.17266920179826403,
+              1.0458419320099717
+            ],
+            [
+              -0.08662433858168828,
+              1.0564545536677312
+            ],
+            [
+              6.490628035480972e-17,
+              1.06
+            ]
+          ],
+          "style": {
+            "fill": "#b94d31",
+            "stroke": "white",
+            "width": 0.5
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:3",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "chord"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            -1.1591109915468818,
+            0.3105828541230252
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "B",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:4",
+          "kind": "polygon",
+          "metadata": {
+            "group": 2,
+            "quality": "derived_from_supplied_data",
+            "source_kind": "chord",
+            "total": 4
+          },
+          "name": "polygon",
+          "points": [
+            [
+              -0.5000000000000004,
+              -0.8660254037844384
+            ],
+            [
+              -0.44228869021900136,
+              -0.8968727415326883
+            ],
+            [
+              -0.38268343236509034,
+              -0.9238795325112865
+            ],
+            [
+              -0.3214394653031618,
+              -0.9469301294951056
+            ],
+            [
+              -0.2588190451025215,
+              -0.9659258262890681
+            ],
+            [
+              -0.19509032201612866,
+              -0.9807852804032303
+            ],
+            [
+              -0.13052619222005163,
+              -0.9914448613738104
+            ],
+            [
+              -0.06540312923014362,
+              -0.9978589232386035
+            ],
+            [
+              -1.8369701987210297e-16,
+              -1
+            ],
+            [
+              0.06540312923014237,
+              -0.9978589232386036
+            ],
+            [
+              0.13052619222005127,
+              -0.9914448613738105
+            ],
+            [
+              0.19509032201612742,
+              -0.9807852804032307
+            ],
+            [
+              0.2588190451025203,
+              -0.9659258262890684
+            ],
+            [
+              0.3214394653031615,
+              -0.9469301294951057
+            ],
+            [
+              0.38268343236508917,
+              -0.923879532511287
+            ],
+            [
+              0.442288690219001,
+              -0.8968727415326885
+            ],
+            [
+              0.49999999999999933,
+              -0.866025403784439
+            ],
+            [
+              0.5555702330196018,
+              -0.8314696123025455
+            ],
+            [
+              0.6087614290087207,
+              -0.7933533402912352
+            ],
+            [
+              0.6593458151000684,
+              -0.7518398074789778
+            ],
+            [
+              0.7071067811865474,
+              -0.7071067811865477
+            ],
+            [
+              0.7518398074789769,
+              -0.6593458151000694
+            ],
+            [
+              0.7933533402912349,
+              -0.6087614290087209
+            ],
+            [
+              0.8314696123025452,
+              -0.5555702330196022
+            ],
+            [
+              0.8660254037844384,
+              -0.5000000000000004
+            ],
+            [
+              0.8968727415326883,
+              -0.4422886902190014
+            ],
+            [
+              0.9238795325112865,
+              -0.3826834323650904
+            ],
+            [
+              0.9469301294951056,
+              -0.32143946530316186
+            ],
+            [
+              0.9659258262890683,
+              -0.2588190451025207
+            ],
+            [
+              0.9807852804032303,
+              -0.19509032201612872
+            ],
+            [
+              0.9914448613738104,
+              -0.13052619222005168
+            ],
+            [
+              0.9978589232386035,
+              -0.06540312923014367
+            ],
+            [
+              1,
+              -2.4492935982947064e-16
+            ],
+            [
+              1.06,
+              -2.596251214192389e-16
+            ],
+            [
+              1.0577304586329197,
+              -0.0693273169839523
+            ],
+            [
+              1.050931553056239,
+              -0.1383577637532548
+            ],
+            [
+              1.0396323972274242,
+              -0.20679574133709647
+            ],
+            [
+              1.0238813758664125,
+              -0.27434818780867193
+            ],
+            [
+              1.0037459372648119,
+              -0.3407258332213516
+            ],
+            [
+              0.9793123044619637,
+              -0.4056444383069958
+            ],
+            [
+              0.9506851060246496,
+              -0.46882601163214155
+            ],
+            [
+              0.9179869280115047,
+              -0.5300000000000005
+            ],
+            [
+              0.881357789040698,
+              -0.5889044470007784
+            ],
+            [
+              0.8409545407087091,
+              -0.6452871147492442
+            ],
+            [
+              0.7969501959277155,
+              -0.6989065640060736
+            ],
+            [
+              0.7495331880577403,
+              -0.7495331880577406
+            ],
+            [
+              0.6989065640060725,
+              -0.7969501959277165
+            ],
+            [
+              0.6452871147492439,
+              -0.8409545407087093
+            ],
+            [
+              0.5889044470007779,
+              -0.8813577890406983
+            ],
+            [
+              0.5299999999999994,
+              -0.9179869280115054
+            ],
+            [
+              0.4688260116321411,
+              -0.9506851060246498
+            ],
+            [
+              0.40564443830699454,
+              -0.9793123044619643
+            ],
+            [
+              0.3407258332213512,
+              -1.003745937264812
+            ],
+            [
+              0.27434818780867154,
+              -1.0238813758664125
+            ],
+            [
+              0.20679574133709508,
+              -1.0396323972274246
+            ],
+            [
+              0.13835776375325434,
+              -1.050931553056239
+            ],
+            [
+              0.0693273169839509,
+              -1.05773045863292
+            ],
+            [
+              -1.9471884106442915e-16,
+              -1.06
+            ],
+            [
+              -0.06932731698395224,
+              -1.0577304586329197
+            ],
+            [
+              -0.13835776375325473,
+              -1.050931553056239
+            ],
+            [
+              -0.20679574133709638,
+              -1.0396323972274242
+            ],
+            [
+              -0.2743481878086728,
+              -1.0238813758664123
+            ],
+            [
+              -0.3407258332213515,
+              -1.0037459372648119
+            ],
+            [
+              -0.40564443830699576,
+              -0.9793123044619637
+            ],
+            [
+              -0.46882601163214144,
+              -0.9506851060246496
+            ],
+            [
+              -0.5300000000000005,
+              -0.9179869280115047
+            ]
+          ],
+          "style": {
+            "fill": "#168574",
+            "stroke": "white",
+            "width": 0.5
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "middle",
+          "clip": null,
+          "coordinates": "inherit",
+          "id": "scene:5",
+          "kind": "text",
+          "math": false,
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source_kind": "chord"
+          },
+          "name": "text",
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            0.5999999999999992,
+            -1.0392304845413267
+          ],
+          "style": {
+            "font_size": 12
+          },
+          "text": "C",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "commands": [
+            [
+              "M",
+              1,
+              0
+            ],
+            [
+              "L",
+              0.9978589232386035,
+              0.06540312923014306
+            ],
+            [
+              "L",
+              0.9914448613738104,
+              0.13052619222005157
+            ],
+            [
+              "L",
+              0.9807852804032304,
+              0.19509032201612825
+            ],
+            [
+              "L",
+              0.9659258262890683,
+              0.25881904510252074
+            ],
+            [
+              "L",
+              0.9469301294951057,
+              0.32143946530316153
+            ],
+            [
+              "L",
+              0.9238795325112867,
+              0.3826834323650898
+            ],
+            [
+              "L",
+              0.8968727415326884,
+              0.44228869021900125
+            ],
+            [
+              "L",
+              0.8660254037844387,
+              0.49999999999999994
+            ],
+            [
+              "L",
+              0.8314696123025452,
+              0.5555702330196022
+            ],
+            [
+              "L",
+              0.7933533402912353,
+              0.6087614290087205
+            ],
+            [
+              "L",
+              0.7518398074789775,
+              0.6593458151000688
+            ],
+            [
+              "L",
+              0.7071067811865476,
+              0.7071067811865475
+            ],
+            [
+              "L",
+              0.659345815100069,
+              0.7518398074789774
+            ],
+            [
+              "L",
+              0.6087614290087207,
+              0.7933533402912352
+            ],
+            [
+              "L",
+              0.5555702330196024,
+              0.8314696123025451
+            ],
+            [
+              "L",
+              0.5000000000000001,
+              0.8660254037844386
+            ],
+            [
+              "Q",
+              0,
+              0,
+              6.123233995736766e-17,
+              1
+            ],
+            [
+              "L",
+              -0.06540312923014292,
+              0.9978589232386035
+            ],
+            [
+              "L",
+              -0.13052619222005138,
+              0.9914448613738105
+            ],
+            [
+              "L",
+              -0.1950903220161282,
+              0.9807852804032304
+            ],
+            [
+              "L",
+              -0.25881904510252063,
+              0.9659258262890683
+            ],
+            [
+              "L",
+              -0.32143946530316136,
+              0.9469301294951057
+            ],
+            [
+              "L",
+              -0.3826834323650897,
+              0.9238795325112867
+            ],
+            [
+              "L",
+              -0.44228869021900113,
+              0.8968727415326884
+            ],
+            [
+              "L",
+              -0.49999999999999983,
+              0.8660254037844387
+            ],
+            [
+              "L",
+              -0.555570233019602,
+              0.8314696123025453
+            ],
+            [
+              "L",
+              -0.6087614290087203,
+              0.7933533402912354
+            ],
+            [
+              "L",
+              -0.6593458151000685,
+              0.7518398074789777
+            ],
+            [
+              "L",
+              -0.7071067811865475,
+              0.7071067811865476
+            ],
+            [
+              "L",
+              -0.7518398074789769,
+              0.6593458151000693
+            ],
+            [
+              "L",
+              -0.793353340291235,
+              0.6087614290087209
+            ],
+            [
+              "L",
+              -0.831469612302545,
+              0.5555702330196025
+            ],
+            [
+              "L",
+              -0.8660254037844385,
+              0.5000000000000003
+            ],
+            [
+              "Q",
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              "Z"
+            ]
+          ],
+          "coordinates": "inherit",
+          "id": "scene:6",
+          "kind": "path",
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source": 0,
+            "source_kind": "chord",
+            "target": 1,
+            "weight": 2
+          },
+          "name": "path",
+          "style": {
+            "fill": "#3067c9",
+            "opacity": 0.45,
+            "stroke": "white",
+            "width": 0.4
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "commands": [
+            [
+              "M",
+              0.5000000000000001,
+              0.8660254037844386
+            ],
+            [
+              "L",
+              0.4713967368259978,
+              0.8819212643483549
+            ],
+            [
+              "L",
+              0.44228869021900147,
+              0.8968727415326883
+            ],
+            [
+              "L",
+              0.4127070298043947,
+              0.9108638249211758
+            ],
+            [
+              "L",
+              0.38268343236508984,
+              0.9238795325112867
+            ],
+            [
+              "L",
+              0.3522500479212336,
+              0.9359059267573256
+            ],
+            [
+              "L",
+              0.3214394653031617,
+              0.9469301294951056
+            ],
+            [
+              "L",
+              0.2902846772544625,
+              0.9569403357322088
+            ],
+            [
+              "L",
+              0.25881904510252096,
+              0.9659258262890682
+            ],
+            [
+              "L",
+              0.22707626303437323,
+              0.9738769792773336
+            ],
+            [
+              "L",
+              0.19509032201612833,
+              0.9807852804032304
+            ],
+            [
+              "L",
+              0.16289547339458882,
+              0.986643332084879
+            ],
+            [
+              "L",
+              0.1305261922200517,
+              0.9914448613738104
+            ],
+            [
+              "L",
+              0.09801714032956077,
+              0.9951847266721968
+            ],
+            [
+              "L",
+              0.06540312923014305,
+              0.9978589232386035
+            ],
+            [
+              "L",
+              0.032719082821776165,
+              0.9994645874763657
+            ],
+            [
+              "L",
+              6.123233995736766e-17,
+              1
+            ],
+            [
+              "Q",
+              0,
+              0,
+              -0.5000000000000004,
+              -0.8660254037844384
+            ],
+            [
+              "L",
+              -0.4713967368259979,
+              -0.8819212643483549
+            ],
+            [
+              "L",
+              -0.44228869021900136,
+              -0.8968727415326883
+            ],
+            [
+              "L",
+              -0.41270702980439544,
+              -0.9108638249211755
+            ],
+            [
+              "L",
+              -0.38268343236509034,
+              -0.9238795325112865
+            ],
+            [
+              "L",
+              -0.35225004792123393,
+              -0.9359059267573255
+            ],
+            [
+              "L",
+              -0.3214394653031618,
+              -0.9469301294951056
+            ],
+            [
+              "L",
+              -0.29028467725446244,
+              -0.9569403357322088
+            ],
+            [
+              "L",
+              -0.25881904510252063,
+              -0.9659258262890683
+            ],
+            [
+              "L",
+              -0.22707626303437378,
+              -0.9738769792773335
+            ],
+            [
+              "L",
+              -0.19509032201612866,
+              -0.9807852804032303
+            ],
+            [
+              "L",
+              -0.16289547339458896,
+              -0.986643332084879
+            ],
+            [
+              "L",
+              -0.13052619222005163,
+              -0.9914448613738104
+            ],
+            [
+              "L",
+              -0.09801714032956045,
+              -0.9951847266721969
+            ],
+            [
+              "L",
+              -0.06540312923014362,
+              -0.9978589232386035
+            ],
+            [
+              "L",
+              -0.03271908282177651,
+              -0.9994645874763657
+            ],
+            [
+              "L",
+              -1.8369701987210297e-16,
+              -1
+            ],
+            [
+              "Q",
+              0,
+              0,
+              0.5000000000000001,
+              0.8660254037844386
+            ],
+            [
+              "Z"
+            ]
+          ],
+          "coordinates": "inherit",
+          "id": "scene:7",
+          "kind": "path",
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source": 0,
+            "source_kind": "chord",
+            "target": 2,
+            "weight": 1
+          },
+          "name": "path",
+          "style": {
+            "fill": "#3067c9",
+            "opacity": 0.45,
+            "stroke": "white",
+            "width": 0.4
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "commands": [
+            [
+              "M",
+              -0.8660254037844385,
+              0.5000000000000003
+            ],
+            [
+              "L",
+              -0.9108638249211757,
+              0.412707029804395
+            ],
+            [
+              "L",
+              -0.9469301294951056,
+              0.32143946530316175
+            ],
+            [
+              "L",
+              -0.9738769792773335,
+              0.22707626303437373
+            ],
+            [
+              "L",
+              -0.9914448613738104,
+              0.130526192220052
+            ],
+            [
+              "L",
+              -0.9994645874763657,
+              0.03271908282177645
+            ],
+            [
+              "L",
+              -0.9978589232386036,
+              -0.06540312923014242
+            ],
+            [
+              "L",
+              -0.9866433320848791,
+              -0.1628954733945882
+            ],
+            [
+              "L",
+              -0.9659258262890684,
+              -0.25881904510252035
+            ],
+            [
+              "L",
+              -0.9359059267573259,
+              -0.3522500479212332
+            ],
+            [
+              "L",
+              -0.8968727415326884,
+              -0.4422886902190011
+            ],
+            [
+              "L",
+              -0.8492021815265792,
+              -0.5280678506503675
+            ],
+            [
+              "L",
+              -0.7933533402912354,
+              -0.6087614290087203
+            ],
+            [
+              "L",
+              -0.7298640726978358,
+              -0.683592302022871
+            ],
+            [
+              "L",
+              -0.6593458151000694,
+              -0.7518398074789769
+            ],
+            [
+              "L",
+              -0.5824776968678029,
+              -0.8128466845916147
+            ],
+            [
+              "L",
+              -0.5000000000000004,
+              -0.8660254037844384
+            ],
+            [
+              "Q",
+              0,
+              0,
+              -1.8369701987210297e-16,
+              -1
+            ],
+            [
+              "L",
+              0.09801714032956009,
+              -0.9951847266721969
+            ],
+            [
+              "L",
+              0.1950903220161283,
+              -0.9807852804032304
+            ],
+            [
+              "L",
+              0.29028467725446205,
+              -0.9569403357322089
+            ],
+            [
+              "L",
+              0.38268343236509,
+              -0.9238795325112866
+            ],
+            [
+              "L",
+              0.4713967368259976,
+              -0.881921264348355
+            ],
+            [
+              "L",
+              0.5555702330196018,
+              -0.8314696123025455
+            ],
+            [
+              "L",
+              0.6343932841636456,
+              -0.7730104533627369
+            ],
+            [
+              "L",
+              0.7071067811865474,
+              -0.7071067811865477
+            ],
+            [
+              "L",
+              0.7730104533627367,
+              -0.6343932841636459
+            ],
+            [
+              "L",
+              0.8314696123025452,
+              -0.5555702330196022
+            ],
+            [
+              "L",
+              0.8819212643483548,
+              -0.471396736825998
+            ],
+            [
+              "L",
+              0.9238795325112865,
+              -0.3826834323650904
+            ],
+            [
+              "L",
+              0.9569403357322088,
+              -0.2902846772544625
+            ],
+            [
+              "L",
+              0.9807852804032303,
+              -0.19509032201612872
+            ],
+            [
+              "L",
+              0.9951847266721969,
+              -0.0980171403295605
+            ],
+            [
+              "L",
+              1,
+              -2.4492935982947064e-16
+            ],
+            [
+              "Q",
+              0,
+              0,
+              -0.8660254037844385,
+              0.5000000000000003
+            ],
+            [
+              "Z"
+            ]
+          ],
+          "coordinates": "inherit",
+          "id": "scene:8",
+          "kind": "path",
+          "metadata": {
+            "quality": "derived_from_supplied_data",
+            "source": 1,
+            "source_kind": "chord",
+            "target": 2,
+            "weight": 3
+          },
+          "name": "path",
+          "style": {
+            "fill": "#b94d31",
+            "opacity": 0.45,
+            "stroke": "white",
+            "width": 0.4
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "plots": [
+        {
+          "baseline": 0,
+          "color": "#3067c9",
+          "data": [],
+          "errors": {},
+          "fill": "#b8cdf0",
+          "id": "plot:0",
+          "ids": [],
+          "kind": "series",
+          "label": "",
+          "marker_size": 3,
+          "mode": "scatter",
+          "width": 2
+        }
+      ],
+      "data_context": {
+        "angle": "row sum / total matrix mass",
+        "kind": "chord",
+        "labels": [
+          "A",
+          "B",
+          "C"
+        ],
+        "matrix": [
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            0,
+            3
+          ],
+          [
+            1,
+            3,
+            0
+          ]
+        ],
+        "symmetry": "undirected"
+      },
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "series",
+          "mode": "scatter",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 0,
+          "termination": []
+        }
+      ],
+      "label_layout": [
+        {
+          "id": "scene:1",
+          "x": 387.4064530192639,
+          "y": 110.59354698073612,
+          "preferred": [
+            378.9224530192639,
+            119.07754698073612
+          ],
+          "box": {
+            "x": 383.80645301926387,
+            "y": 102.79354698073612,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "scene:3",
+          "x": 219.19630530346822,
+          "y": 151.11875832273208,
+          "preferred": [
+            227.68030530346823,
+            159.6027583227321
+          ],
+          "box": {
+            "x": 215.59630530346823,
+            "y": 143.31875832273207,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "scene:5",
+          "x": 368.6839999999999,
+          "y": 269.77269650211326,
+          "preferred": [
+            360.19999999999993,
+            261.2886965021133
+          ],
+          "box": {
+            "x": 365.0839999999999,
+            "y": 261.97269650211325,
+            "width": 7.199999999999999,
+            "height": 15.600000000000001
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        }
+      ]
+    },
+    {
+      "id": "panel:5",
+      "name": "panel:5",
+      "rect": [
+        608,
+        800,
+        576,
+        360
+      ],
+      "domain": [
+        -0.21000000000000002,
+        3.21
+      ],
+      "yrange": [
+        -0.07,
+        1.07
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [
+        {
+          "clip": null,
+          "commands": [
+            [
+              "M",
+              0,
+              0
+            ],
+            [
+              "L",
+              1,
+              0
+            ],
+            [
+              "L",
+              1,
+              1
+            ],
+            [
+              "L",
+              0,
+              1
+            ],
+            [
+              "L",
+              0,
+              0
+            ],
+            [
+              "Z"
+            ]
+          ],
+          "coordinates": "inherit",
+          "id": "scene:0",
+          "kind": "path",
+          "metadata": {
+            "feature": "0",
+            "projection": "identity",
+            "properties": {
+              "name": "0"
+            },
+            "quality": "derived_from_supplied_data",
+            "source_kind": "choropleth",
+            "value": 1
+          },
+          "name": "path",
+          "style": {
+            "fill": "#440154",
+            "stroke": "#62758b",
+            "width": 0.8
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "commands": [
+            [
+              "M",
+              1,
+              0
+            ],
+            [
+              "L",
+              2,
+              0
+            ],
+            [
+              "L",
+              2,
+              1
+            ],
+            [
+              "L",
+              1,
+              1
+            ],
+            [
+              "L",
+              1,
+              0
+            ],
+            [
+              "Z"
+            ]
+          ],
+          "coordinates": "inherit",
+          "id": "scene:1",
+          "kind": "path",
+          "metadata": {
+            "feature": "1",
+            "projection": "identity",
+            "properties": {
+              "name": "1"
+            },
+            "quality": "derived_from_supplied_data",
+            "source_kind": "choropleth",
+            "value": 2
+          },
+          "name": "path",
+          "style": {
+            "fill": "#32678b",
+            "stroke": "#62758b",
+            "width": 0.8
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "clip": null,
+          "commands": [
+            [
+              "M",
+              2,
+              0
+            ],
+            [
+              "L",
+              3,
+              0
+            ],
+            [
+              "L",
+              3,
+              1
+            ],
+            [
+              "L",
+              2,
+              1
+            ],
+            [
+              "L",
+              2,
+              0
+            ],
+            [
+              "Z"
+            ]
+          ],
+          "coordinates": "inherit",
+          "id": "scene:2",
+          "kind": "path",
+          "metadata": {
+            "feature": "2",
+            "projection": "identity",
+            "properties": {
+              "name": "2"
+            },
+            "quality": "derived_from_supplied_data",
+            "source_kind": "choropleth",
+            "value": 4
+          },
+          "name": "path",
+          "style": {
+            "fill": "#fde725",
+            "stroke": "#62758b",
+            "width": 0.8
+          },
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "plots": [
+        {
+          "baseline": 0,
+          "color": "#3067c9",
+          "color_scale": {
+            "colors": [
+              "#440154",
+              "#3b528b",
+              "#21918c",
+              "#5ec962",
+              "#fde725"
+            ],
+            "domain": [
+              1,
+              4
+            ],
+            "norm": "linear",
+            "threshold": 1
+          },
+          "data": [],
+          "errors": {},
+          "fill": "#b8cdf0",
+          "id": "plot:0",
+          "ids": [],
+          "kind": "series",
+          "label": "",
+          "marker_size": 3,
+          "mode": "scatter",
+          "show_colorbar": true,
+          "width": 2
+        }
+      ],
+      "data_context": {
+        "color_scale": {
+          "colors": [
+            "#440154",
+            "#3b528b",
+            "#21918c",
+            "#5ec962",
+            "#fde725"
+          ],
+          "domain": [
+            1,
+            4
+          ],
+          "norm": "linear",
+          "threshold": 1
+        },
+        "features": [
+          {
+            "geometry": {
+              "coordinates": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "type": "Polygon"
+            },
+            "id": "0",
+            "properties": {
+              "name": "0"
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "coordinates": [
+                [
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ]
+              ],
+              "type": "Polygon"
+            },
+            "id": "1",
+            "properties": {
+              "name": "1"
+            },
+            "type": "Feature"
+          },
+          {
+            "geometry": {
+              "coordinates": [
+                [
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "type": "Polygon"
+            },
+            "id": "2",
+            "properties": {
+              "name": "2"
+            },
+            "type": "Feature"
+          }
+        ],
+        "kind": "choropleth",
+        "projection": "identity",
+        "seam": "lines split; polygon pre-splitting required",
+        "tiles": "none",
+        "values": [
+          1,
+          2,
+          4
+        ]
+      },
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "series",
+          "mode": "scatter",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 0,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    }
+  ],
+  "spec_digest": "247a479006fccee14cde1bf34b6934c3a38a96a47b50195cd0451b0a38d0eccd",
+  "format": "png"
+}

@@ -1,0 +1,317 @@
+{
+  "schema": "wolfsymb.visual/4",
+  "renderer": "wolfviz-svg/0.4",
+  "quality": "sampled-or-supplied-data",
+  "precision_bits": 53,
+  "sampling_algorithm": null,
+  "sampling_budget": 0,
+  "evaluations": [],
+  "unresolved_intervals": [],
+  "exclusions": [],
+  "figure_size_px": [
+    840,
+    560
+  ],
+  "theme": "paper",
+  "hidden_layers": [],
+  "parameters": {
+    "f5438dd1906c2a3b71a12cf537905e9a193486c10cc130d20062351420a07ea0": 1
+  },
+  "domain": [
+    -5,
+    5
+  ],
+  "yrange": [
+    -5,
+    5
+  ],
+  "aspect": "auto",
+  "scene": [],
+  "scientific": [
+    {
+      "id": "plot:0",
+      "kind": "field",
+      "mode": "density",
+      "quality": "sampled",
+      "precision_bits": 53,
+      "evaluations": 18625,
+      "invalid_samples": 0,
+      "unresolved_cells": [],
+      "warnings": [
+        "Float64 sampled geometry; no global completeness or topology certificate."
+      ],
+      "sources": [
+        {
+          "context_hash": "ctx:e603fb8652fd524e",
+          "expression": "(* (sin (^ y 2)) (sin (* k (^ x 2))))",
+          "expression_hash": "130f79039a3b08bf28d39b7e410e1c14391c82b21852358b8590540358d2deb6",
+          "latex": "\\sin\\left(y^{2}\\right) \\sin\\left(k x^{2}\\right)",
+          "symbols": [
+            {
+              "assumptions": 0,
+              "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+              "name": "y"
+            },
+            {
+              "assumptions": 0,
+              "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+              "name": "x"
+            },
+            {
+              "assumptions": 0,
+              "id": "f5438dd1906c2a3b71a12cf537905e9a193486c10cc130d20062351420a07ea0",
+              "name": "k"
+            }
+          ]
+        }
+      ],
+      "function_semantics": [
+        {
+          "arity": 1,
+          "branch": "",
+          "browser_evaluator": "float64",
+          "domain": "C -> C",
+          "head": "sin",
+          "native_evaluators": {
+            "arb_complex": true,
+            "arb_real": true,
+            "codegen_complex": true,
+            "codegen_real": true,
+            "diff": true,
+            "exact": true,
+            "series": true
+          },
+          "trust": ""
+        }
+      ],
+      "branch": "principal; negative real axis approached from +i0",
+      "vertices": 0,
+      "termination": [],
+      "raster": true,
+      "raster_resolution": [
+        96,
+        96
+      ]
+    }
+  ],
+  "plots": [
+    {
+      "color": "#3067c9",
+      "color_scale": {
+        "colors": [
+          "#440154",
+          "#3b528b",
+          "#21918c",
+          "#5ec962",
+          "#fde725"
+        ],
+        "domain": [
+          -0.13234719530206085,
+          0.9999311725408433
+        ],
+        "norm": "linear",
+        "threshold": 1
+      },
+      "complex_input": false,
+      "component": "re",
+      "contour_labels": false,
+      "duration": 10,
+      "flow_arrows": true,
+      "flow_color": false,
+      "hatch": false,
+      "id": "plot:0",
+      "kind": "field",
+      "label": "\\sin\\left(y^{2}\\right) \\sin\\left(k x^{2}\\right)",
+      "levels": [
+        -0.01911935851777044,
+        0.09410847826651997,
+        0.20733631505081035,
+        0.3205641518351008,
+        0.43379198861939117,
+        0.5470198254036815,
+        0.6602476621879719,
+        0.7734754989722624,
+        0.8867033357565527
+      ],
+      "mode": "density",
+      "normalize": false,
+      "program": {
+        "branch": "principal; negative real axis approached from +i0",
+        "dtype": "real",
+        "function_semantics": [
+          {
+            "arity": 1,
+            "branch": "",
+            "browser_evaluator": "float64",
+            "domain": "C -> C",
+            "head": "sin",
+            "native_evaluators": {
+              "arb_complex": true,
+              "arb_real": true,
+              "codegen_complex": true,
+              "codegen_real": true,
+              "diff": true,
+              "exact": true,
+              "series": true
+            },
+            "trust": ""
+          }
+        ],
+        "guards": [],
+        "instructions": [
+          {
+            "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+            "op": "input"
+          },
+          {
+            "exact": "2",
+            "op": "number",
+            "value": [
+              2,
+              0
+            ]
+          },
+          {
+            "args": [
+              0,
+              1
+            ],
+            "op": "pow"
+          },
+          {
+            "args": [
+              2
+            ],
+            "op": "sin"
+          },
+          {
+            "id": "f5438dd1906c2a3b71a12cf537905e9a193486c10cc130d20062351420a07ea0",
+            "op": "input"
+          },
+          {
+            "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+            "op": "input"
+          },
+          {
+            "args": [
+              5,
+              1
+            ],
+            "op": "pow"
+          },
+          {
+            "args": [
+              4,
+              6
+            ],
+            "op": "mul"
+          },
+          {
+            "args": [
+              7
+            ],
+            "op": "sin"
+          },
+          {
+            "args": [
+              3,
+              8
+            ],
+            "op": "mul"
+          }
+        ],
+        "outputs": [
+          9
+        ],
+        "sources": [
+          {
+            "context_hash": "ctx:e603fb8652fd524e",
+            "expression": "(* (sin (^ y 2)) (sin (* k (^ x 2))))",
+            "expression_hash": "130f79039a3b08bf28d39b7e410e1c14391c82b21852358b8590540358d2deb6",
+            "latex": "\\sin\\left(y^{2}\\right) \\sin\\left(k x^{2}\\right)",
+            "symbols": [
+              {
+                "assumptions": 0,
+                "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+                "name": "y"
+              },
+              {
+                "assumptions": 0,
+                "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                "name": "x"
+              },
+              {
+                "assumptions": 0,
+                "id": "f5438dd1906c2a3b71a12cf537905e9a193486c10cc130d20062351420a07ea0",
+                "name": "k"
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+            "latex": "x",
+            "name": "x"
+          },
+          {
+            "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+            "latex": "y",
+            "name": "y"
+          }
+        ]
+      },
+      "resolution": 96,
+      "seed": 17,
+      "seeds": [],
+      "show_colorbar": true,
+      "steps": 400,
+      "width": 1.7
+    }
+  ],
+  "scales": {
+    "x": {
+      "type": "linear"
+    },
+    "y": {
+      "type": "linear"
+    }
+  },
+  "data_context": {},
+  "interaction": {
+    "selection": null,
+    "probes": [
+      {
+        "id": "Sample",
+        "x": 1,
+        "y": 1
+      }
+    ]
+  },
+  "interaction_config": {
+    "animation": {
+      "input": "f5438dd1906c2a3b71a12cf537905e9a193486c10cc130d20062351420a07ea0",
+      "loop": true,
+      "seconds": 6
+    },
+    "probes": [
+      {
+        "id": "Sample",
+        "x": 1,
+        "y": 1
+      }
+    ]
+  },
+  "sources": [],
+  "rasterized_layers": [
+    "figure"
+  ],
+  "label_layout": {
+    "algorithm": "candidates-grid-v2",
+    "placements": []
+  },
+  "math_fonts": "MathJax TeX SVG paths",
+  "warnings": [],
+  "spec_digest": "8566847de9cca1a0fc5bd1d6acb47d7dc95c47e8b4fc3fefa195ca76971ef1b5",
+  "format": "png"
+}

@@ -1,0 +1,279 @@
+{
+  "schema": "wolfsymb.visual/3",
+  "renderer": "wolfviz-document/0.3",
+  "precision_bits": 53,
+  "figure_size_px": [
+    1200,
+    530
+  ],
+  "theme": "paper",
+  "trust": "sampled-and-user-geometry",
+  "bindings": [],
+  "links": {
+    "x": [],
+    "y": []
+  },
+  "colorbars": [],
+  "legend": "none",
+  "legend_entries": [
+    {
+      "id": "legend:0",
+      "label": "\\text{Data}",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:0",
+          "layer": "plot:0"
+        },
+        {
+          "panel": "panel:1",
+          "layer": "plot:0"
+        }
+      ]
+    }
+  ],
+  "active": "panel:0",
+  "rasterized_layers": [
+    "figure"
+  ],
+  "panels": [
+    {
+      "id": "panel:0",
+      "name": "Original",
+      "rect": [
+        16,
+        16,
+        576,
+        482
+      ],
+      "domain": [
+        -2.5,
+        2.5
+      ],
+      "yrange": [
+        -2,
+        2
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "baseline": 0,
+          "color": "#3067c9",
+          "data": [
+            [
+              -2,
+              -1
+            ],
+            [
+              -1.5,
+              0.2
+            ],
+            [
+              -1,
+              1.2
+            ],
+            [
+              -0.5,
+              -0.8
+            ],
+            [
+              0,
+              0.5
+            ],
+            [
+              0.5,
+              1.6
+            ],
+            [
+              1,
+              -0.5
+            ],
+            [
+              1.5,
+              0.8
+            ],
+            [
+              2,
+              -1.4
+            ]
+          ],
+          "errors": {},
+          "fill": "#b8cdf0",
+          "id": "plot:0",
+          "ids": [
+            "row:0",
+            "row:1",
+            "row:2",
+            "row:3",
+            "row:4",
+            "row:5",
+            "row:6",
+            "row:7",
+            "row:8"
+          ],
+          "kind": "series",
+          "label": "\\text{Data}",
+          "marker_size": 3,
+          "mode": "scatter",
+          "width": 2
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "series",
+          "mode": "scatter",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 0,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:1",
+      "name": "Transformed",
+      "rect": [
+        608,
+        16,
+        576,
+        482
+      ],
+      "domain": [
+        -2,
+        2
+      ],
+      "yrange": [
+        -1.5,
+        3.5
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "baseline": 0,
+          "color": "#3067c9",
+          "data": [
+            [
+              -1,
+              3
+            ],
+            [
+              0.2,
+              1.25
+            ],
+            [
+              1.2,
+              0
+            ],
+            [
+              -0.8,
+              -0.75
+            ],
+            [
+              0.5,
+              -1
+            ],
+            [
+              1.6,
+              -0.75
+            ],
+            [
+              -0.5,
+              0
+            ],
+            [
+              0.8,
+              1.25
+            ],
+            [
+              -1.4,
+              3
+            ]
+          ],
+          "errors": {},
+          "fill": "#b8cdf0",
+          "id": "plot:0",
+          "ids": [
+            "row:0",
+            "row:1",
+            "row:2",
+            "row:3",
+            "row:4",
+            "row:5",
+            "row:6",
+            "row:7",
+            "row:8"
+          ],
+          "kind": "series",
+          "label": "\\text{Data}",
+          "marker_size": 3,
+          "mode": "scatter",
+          "width": 2
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "series",
+          "mode": "scatter",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 0,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    }
+  ],
+  "spec_digest": "c277a9fab7b638aa9b0ebd297f670d03faef24dba06179fe60b1e15209d8cd24",
+  "format": "png"
+}

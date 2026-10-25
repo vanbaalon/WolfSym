@@ -1,0 +1,16 @@
+{
+  "name": "core-special",
+  "file": "stage9-10-core-special.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "66aa24edb498643095fbd565622f6a2f247e8719e2bd8a13e4ca90a54da999f4",
+  "specSha256": "767db2c437f2f458c5c96d2f9ce6d74a97a6ea822dd804770c9fe7550abb3a82",
+  "pngSha256": "4a4a64143305e2716965664ee86ffefab90b9f9d465d103b2b670f362a632607",
+  "renderer": "offline-browser"
+}

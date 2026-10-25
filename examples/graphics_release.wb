@@ -1,0 +1,57 @@
+{
+ "cells": [
+  {
+   "kind": 1,
+   "value": "# Portable WolfSymb graphics\n\nCore scripts generate portable figures. The saved bundle contains an interactive HTML viewer, vector preview, source specification and verified manifest. Opening the HTML needs no kernel.",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "Get[\"/Users/k0959535/Dropbox/Programming/2026 WolfSymb/mathematica/WolfViz.wl\"]; WolfViz`WolfVizFigure[\"/Users/k0959535/Documents/Codex/2026-10-24/fi/outputs/stage9-10/publication-bundle\"]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"729035\" data-output-id=\"0\" data-out-n=\"1\" data-sub-idx=\"0\" data-output-format=\"Auto\" data-output-is-graphics=\"1\" data-cell-idx=\"1\" data-sub-start=\"0\" data-sub-end=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[1]=</span></div><div class=\"wl-output-content\"><span class=\"vscode-wolfram-gfx-marker\" style=\"display:none;\"></span><img class=\"vscode-wolfram-svg-output\" data-wl-img=\"/Users/k0959535/Dropbox/Programming/2026 WolfSymb/examples/img/graphics_release/wl_cmgrix5bxfv2.svg\" width=\"608\" height=\"217\" src=\"img/graphics_release/wl_cmgrix5bxfv2.svg\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "(* output: graphics *)\nGet[\"/Users/k0959535/Dropbox/Programming/2026 WolfSymb/mathematica/WolfViz.wl\"]; WolfViz`WolfVizFigure[\"/Users/k0959535/Documents/Codex/2026-10-24/fi/outputs/stage9-10/publication-bundle\"]",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "653ec2d5-e4a0-4479-a56b-8a1cf799a8b9"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "Module[{result = WolfViz`WolfVizScript[\"/Users/k0959535/Documents/Codex/2026-10-24/fi/outputs/stage9-10/examples/graphics_script.ws\", \"/Users/k0959535/Dropbox/Programming/2026 WolfSymb/.venv/bin/python\"]}, Grid[{{\"Core script completed\", Head[result] === Grid}, {\"Interactive figures\", Hyperlink[\"Open generated gallery\", \"file:///Users/k0959535/Documents/Codex/2026-10-24/fi/outputs/stage9-10/examples/graphics_script-figures/index.html\"]}}, Frame -> All, Alignment -> Left]]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"729035\" data-output-id=\"1\" data-out-n=\"2\" data-sub-idx=\"0\" data-output-format=\"WLLatex\" data-output-is-graphics=\"0\" data-cell-idx=\"2\" data-sub-start=\"0\" data-sub-end=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[2]=</span></div><div class=\"wl-output-content\"><div class=\"vscode-wolfram-wllatex-prerendered\" data-page-width-em=\"80\" data-latex-b64=\"XGJlZ2lue2FycmF5fXt8Y3xjfH1caGxpbmVcdGV4dHtDb3JlIHNjcmlwdCBjb21wbGV0ZWR9ICYgXG1hdGhybXtUcnVlfVxcXGhsaW5lXHRleHR7SW50ZXJhY3RpdmUgZmlndXJlc30gJiBcdGV4dHtPcGVuIGdlbmVyYXRlZCBnYWxsZXJ5fVxcXGhsaW5lXGVuZHthcnJheX0=\"><span class=\"katex-display\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:2.44em;vertical-align:-0.95em;\"></span><span class=\"mord\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.49em;\"><span style=\"top:-3.45em;\"><span class=\"pstrut\" style=\"height:3.45em;\"></span><span class=\"mtable\"><span class=\"vertical-separator\" style=\"height:2.4em;border-right-width:0.04em;border-right-style:solid;margin:0 -0.02em;vertical-align:-0.95em;\"></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"col-align-c\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.45em;\"><span style=\"top:-3.61em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord text\"><span class=\"mord\">Core script completed</span></span></span></span><span style=\"top:-2.41em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord text\"><span class=\"mord\">Interactive figures</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.95em;\"><span></span></span></span></span></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"vertical-separator\" style=\"height:2.4em;border-right-width:0.04em;border-right-style:solid;margin:0 -0.02em;vertical-align:-0.95em;\"></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"col-align-c\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:1.45em;\"><span style=\"top:-3.61em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\"><span class=\"mord mathrm\">True</span></span></span></span><span style=\"top:-2.41em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord text\"><span class=\"mord\">Open generated gallery</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.95em;\"><span></span></span></span></span></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"vertical-separator\" style=\"height:2.4em;border-right-width:0.04em;border-right-style:solid;margin:0 -0.02em;vertical-align:-0.95em;\"></span></span></span><span style=\"top:-2.5em;\"><span class=\"pstrut\" style=\"height:3.45em;\"></span><span class=\"hline\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.7em;\"><span class=\"pstrut\" style=\"height:3.45em;\"></span><span class=\"hline\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-4.9em;\"><span class=\"pstrut\" style=\"height:3.45em;\"></span><span class=\"hline\" style=\"border-bottom-width:0.04em;\"></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.95em;\"><span></span></span></span></span></span></span></span></span></span></div></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "Out[2]= \\begin{array}{|c|c|}\\hline\\text{Core script completed} & \\mathrm{True}\\\\\\hline\\text{Interactive figures} & \\text{Open generated gallery}\\\\\\hline\\end{array}",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "ff0e95a4-0d8e-4868-a85d-886af6e13204"
+    }
+   ],
+   "metadata": {}
+  }
+ ],
+ "metadata": {
+  "createdBy": "wolfbook_newNotebook",
+  "createdAt": "2026-10-25T02:12:21.630Z"
+ }
+}

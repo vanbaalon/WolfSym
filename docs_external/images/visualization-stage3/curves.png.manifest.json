@@ -1,0 +1,1778 @@
+{
+  "schema": "wolfsymb.visual/3",
+  "renderer": "wolfviz-document/0.3",
+  "precision_bits": 53,
+  "figure_size_px": [
+    1200,
+    1568
+  ],
+  "theme": "paper",
+  "trust": "sampled-and-user-geometry",
+  "bindings": [],
+  "links": {
+    "x": [],
+    "y": []
+  },
+  "colorbars": [],
+  "legend": "none",
+  "legend_entries": [
+    {
+      "id": "legend:0",
+      "label": "\\cos\\left(3 t\\right)",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:0",
+          "layer": "plot:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:1",
+      "label": "\\cos\\left(5 t\\right) + 1",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:1",
+          "layer": "plot:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:2",
+      "label": "\\sin\\left(x\\right)",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:2",
+          "layer": "plot:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:3",
+      "label": "\\text{Data}",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:3",
+          "layer": "plot:0"
+        },
+        {
+          "panel": "panel:4",
+          "layer": "plot:0"
+        },
+        {
+          "panel": "panel:5",
+          "layer": "plot:0"
+        },
+        {
+          "panel": "panel:7",
+          "layer": "plot:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:4",
+      "label": "\\text{Series 1}",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:6",
+          "layer": "plot:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:5",
+      "label": "\\text{Series 2}",
+      "color": "#b94d31",
+      "targets": [
+        {
+          "panel": "panel:6",
+          "layer": "plot:1"
+        }
+      ]
+    }
+  ],
+  "active": "panel:0",
+  "rasterized_layers": [
+    "figure"
+  ],
+  "panels": [
+    {
+      "id": "panel:0",
+      "name": "panel:0",
+      "rect": [
+        16,
+        48,
+        576,
+        360
+      ],
+      "domain": [
+        -1.9874336283185843,
+        1.9874336283185843
+      ],
+      "yrange": [
+        -1.1400000000000001,
+        1.1400000000000001
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "color": "#3067c9",
+          "color_scale": {
+            "colors": [
+              "#440154",
+              "#3b528b",
+              "#21918c",
+              "#5ec962",
+              "#fde725"
+            ],
+            "domain": [
+              0,
+              6.283185307179586
+            ],
+            "norm": "linear",
+            "threshold": 1
+          },
+          "component": "re",
+          "id": "plot:0",
+          "kind": "parametric",
+          "label": "\\cos\\left(3 t\\right)",
+          "markers": false,
+          "mode": "curve",
+          "orientation": true,
+          "parameter_domain": [
+            0,
+            6.283185307179586
+          ],
+          "path_color": true,
+          "program": {
+            "branch": "principal; negative real axis approached from +i0",
+            "dtype": "real",
+            "function_semantics": [
+              {
+                "arity": 1,
+                "branch": "",
+                "browser_evaluator": "float64",
+                "domain": "C -> C",
+                "head": "cos",
+                "native_evaluators": {
+                  "arb_complex": true,
+                  "arb_real": true,
+                  "codegen_complex": true,
+                  "codegen_real": true,
+                  "diff": true,
+                  "exact": true,
+                  "series": true
+                },
+                "trust": ""
+              },
+              {
+                "arity": 1,
+                "branch": "",
+                "browser_evaluator": "float64",
+                "domain": "C -> C",
+                "head": "sin",
+                "native_evaluators": {
+                  "arb_complex": true,
+                  "arb_real": true,
+                  "codegen_complex": true,
+                  "codegen_real": true,
+                  "diff": true,
+                  "exact": true,
+                  "series": true
+                },
+                "trust": ""
+              }
+            ],
+            "guards": [],
+            "instructions": [
+              {
+                "exact": "3",
+                "op": "number",
+                "value": [
+                  3,
+                  0
+                ]
+              },
+              {
+                "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                "op": "input"
+              },
+              {
+                "args": [
+                  0,
+                  1
+                ],
+                "op": "mul"
+              },
+              {
+                "args": [
+                  2
+                ],
+                "op": "cos"
+              },
+              {
+                "exact": "2",
+                "op": "number",
+                "value": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "args": [
+                  4,
+                  1
+                ],
+                "op": "mul"
+              },
+              {
+                "args": [
+                  5
+                ],
+                "op": "sin"
+              }
+            ],
+            "outputs": [
+              3,
+              6,
+              1
+            ],
+            "sources": [
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "(cos (* 3 t))",
+                "expression_hash": "0fe8e8d5875e0d7bee13f9e443387a49f024c2512727c8b8e370b9fdbc589fac",
+                "latex": "\\cos\\left(3 t\\right)",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                    "name": "t"
+                  }
+                ]
+              },
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "(sin (* 2 t))",
+                "expression_hash": "577f5b67300416fd3e5364bba206638fdc8bdef1d09265cbf2bb90803dabf990",
+                "latex": "\\sin\\left(2 t\\right)",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                    "name": "t"
+                  }
+                ]
+              },
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "t",
+                "expression_hash": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                "latex": "t",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                    "name": "t"
+                  }
+                ]
+              }
+            ],
+            "variables": [
+              {
+                "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                "latex": "t",
+                "name": "t"
+              }
+            ]
+          },
+          "resolution": 256,
+          "show_colorbar": true,
+          "viewport_parameter": false,
+          "width": 2
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "parametric",
+          "mode": "curve",
+          "quality": "sampled",
+          "precision_bits": 53,
+          "evaluations": 513,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [
+            "Float64 sampled geometry; no global completeness or topology certificate."
+          ],
+          "sources": [
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "(cos (* 3 t))",
+              "expression_hash": "0fe8e8d5875e0d7bee13f9e443387a49f024c2512727c8b8e370b9fdbc589fac",
+              "latex": "\\cos\\left(3 t\\right)",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                  "name": "t"
+                }
+              ]
+            },
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "(sin (* 2 t))",
+              "expression_hash": "577f5b67300416fd3e5364bba206638fdc8bdef1d09265cbf2bb90803dabf990",
+              "latex": "\\sin\\left(2 t\\right)",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                  "name": "t"
+                }
+              ]
+            },
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "t",
+              "expression_hash": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+              "latex": "t",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                  "name": "t"
+                }
+              ]
+            }
+          ],
+          "function_semantics": [
+            {
+              "arity": 1,
+              "branch": "",
+              "browser_evaluator": "float64",
+              "domain": "C -> C",
+              "head": "cos",
+              "native_evaluators": {
+                "arb_complex": true,
+                "arb_real": true,
+                "codegen_complex": true,
+                "codegen_real": true,
+                "diff": true,
+                "exact": true,
+                "series": true
+              },
+              "trust": ""
+            },
+            {
+              "arity": 1,
+              "branch": "",
+              "browser_evaluator": "float64",
+              "domain": "C -> C",
+              "head": "sin",
+              "native_evaluators": {
+                "arb_complex": true,
+                "arb_real": true,
+                "codegen_complex": true,
+                "codegen_real": true,
+                "diff": true,
+                "exact": true,
+                "series": true
+              },
+              "trust": ""
+            }
+          ],
+          "branch": "principal; negative real axis approached from +i0",
+          "vertices": 1024,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:1",
+      "name": "panel:1",
+      "rect": [
+        608,
+        48,
+        576,
+        360
+      ],
+      "domain": [
+        -4.311455064047999,
+        4.664492294896537
+      ],
+      "yrange": [
+        -2.1765709260959927,
+        2.1765709260959927
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "color": "#3067c9",
+          "component": "re",
+          "id": "plot:0",
+          "kind": "parametric",
+          "label": "\\cos\\left(5 t\\right) + 1",
+          "markers": false,
+          "mode": "polar",
+          "orientation": false,
+          "parameter_domain": [
+            0,
+            6.283185307179586
+          ],
+          "path_color": false,
+          "program": {
+            "branch": "principal; negative real axis approached from +i0",
+            "dtype": "real",
+            "function_semantics": [
+              {
+                "arity": 1,
+                "branch": "",
+                "browser_evaluator": "float64",
+                "domain": "C -> C",
+                "head": "cos",
+                "native_evaluators": {
+                  "arb_complex": true,
+                  "arb_real": true,
+                  "codegen_complex": true,
+                  "codegen_real": true,
+                  "diff": true,
+                  "exact": true,
+                  "series": true
+                },
+                "trust": ""
+              }
+            ],
+            "guards": [],
+            "instructions": [
+              {
+                "exact": "1",
+                "op": "number",
+                "value": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "exact": "5",
+                "op": "number",
+                "value": [
+                  5,
+                  0
+                ]
+              },
+              {
+                "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                "op": "input"
+              },
+              {
+                "args": [
+                  1,
+                  2
+                ],
+                "op": "mul"
+              },
+              {
+                "args": [
+                  3
+                ],
+                "op": "cos"
+              },
+              {
+                "args": [
+                  0,
+                  4
+                ],
+                "op": "add"
+              }
+            ],
+            "outputs": [
+              5
+            ],
+            "sources": [
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "(+ (cos (* 5 t)) 1)",
+                "expression_hash": "1d0c11c962ed5745ecfa9c86dec2ad0fb4aee9ea9dff0951dbcd9f5b91f5805b",
+                "latex": "\\cos\\left(5 t\\right) + 1",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                    "name": "t"
+                  }
+                ]
+              }
+            ],
+            "variables": [
+              {
+                "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                "latex": "t",
+                "name": "t"
+              }
+            ]
+          },
+          "resolution": 256,
+          "viewport_parameter": false,
+          "width": 2
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "parametric",
+          "mode": "polar",
+          "quality": "sampled",
+          "precision_bits": 53,
+          "evaluations": 513,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [
+            "Float64 sampled geometry; no global completeness or topology certificate."
+          ],
+          "sources": [
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "(+ (cos (* 5 t)) 1)",
+              "expression_hash": "1d0c11c962ed5745ecfa9c86dec2ad0fb4aee9ea9dff0951dbcd9f5b91f5805b",
+              "latex": "\\cos\\left(5 t\\right) + 1",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                  "name": "t"
+                }
+              ]
+            }
+          ],
+          "function_semantics": [
+            {
+              "arity": 1,
+              "branch": "",
+              "browser_evaluator": "float64",
+              "domain": "C -> C",
+              "head": "cos",
+              "native_evaluators": {
+                "arb_complex": true,
+                "arb_real": true,
+                "codegen_complex": true,
+                "codegen_real": true,
+                "diff": true,
+                "exact": true,
+                "series": true
+              },
+              "trust": ""
+            }
+          ],
+          "branch": "principal; negative real axis approached from +i0",
+          "vertices": 513,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:2",
+      "name": "panel:2",
+      "rect": [
+        16,
+        424,
+        576,
+        360
+      ],
+      "domain": [
+        -4,
+        4
+      ],
+      "yrange": [
+        -1.1399631766757263,
+        1.1399975909974773
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "color": "#3067c9",
+          "component": "re",
+          "fill": "#b8cdf0",
+          "id": "plot:0",
+          "kind": "parametric",
+          "label": "\\sin\\left(x\\right)",
+          "mode": "fill-between",
+          "parameter_domain": [
+            -4,
+            4
+          ],
+          "program": {
+            "branch": "principal; negative real axis approached from +i0",
+            "dtype": "real",
+            "function_semantics": [
+              {
+                "arity": 1,
+                "branch": "",
+                "browser_evaluator": "float64",
+                "domain": "C -> C",
+                "head": "cos",
+                "native_evaluators": {
+                  "arb_complex": true,
+                  "arb_real": true,
+                  "codegen_complex": true,
+                  "codegen_real": true,
+                  "diff": true,
+                  "exact": true,
+                  "series": true
+                },
+                "trust": ""
+              },
+              {
+                "arity": 1,
+                "branch": "",
+                "browser_evaluator": "float64",
+                "domain": "C -> C",
+                "head": "sin",
+                "native_evaluators": {
+                  "arb_complex": true,
+                  "arb_real": true,
+                  "codegen_complex": true,
+                  "codegen_real": true,
+                  "diff": true,
+                  "exact": true,
+                  "series": true
+                },
+                "trust": ""
+              }
+            ],
+            "guards": [],
+            "instructions": [
+              {
+                "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                "op": "input"
+              },
+              {
+                "args": [
+                  0
+                ],
+                "op": "sin"
+              },
+              {
+                "args": [
+                  0
+                ],
+                "op": "cos"
+              }
+            ],
+            "outputs": [
+              1,
+              2
+            ],
+            "sources": [
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "(sin x)",
+                "expression_hash": "13a7ea20a0d18fea43540eb2e66fd49c976e1b891bb93f56b6cec6aa6b35994e",
+                "latex": "\\sin\\left(x\\right)",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                    "name": "x"
+                  }
+                ]
+              },
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "(cos x)",
+                "expression_hash": "994deb0da4094dad2d8d00496ac1573a012a18ae2dc4fa24b0f5c4377aadfc60",
+                "latex": "\\cos\\left(x\\right)",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                    "name": "x"
+                  }
+                ]
+              }
+            ],
+            "variables": [
+              {
+                "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                "latex": "x",
+                "name": "x"
+              }
+            ]
+          },
+          "resolution": 256,
+          "width": 1.5
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "parametric",
+          "mode": "fill-between",
+          "quality": "sampled",
+          "precision_bits": 53,
+          "evaluations": 513,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [
+            "Float64 sampled geometry; no global completeness or topology certificate."
+          ],
+          "sources": [
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "(sin x)",
+              "expression_hash": "13a7ea20a0d18fea43540eb2e66fd49c976e1b891bb93f56b6cec6aa6b35994e",
+              "latex": "\\sin\\left(x\\right)",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                  "name": "x"
+                }
+              ]
+            },
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "(cos x)",
+              "expression_hash": "994deb0da4094dad2d8d00496ac1573a012a18ae2dc4fa24b0f5c4377aadfc60",
+              "latex": "\\cos\\left(x\\right)",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                  "name": "x"
+                }
+              ]
+            }
+          ],
+          "function_semantics": [
+            {
+              "arity": 1,
+              "branch": "",
+              "browser_evaluator": "float64",
+              "domain": "C -> C",
+              "head": "cos",
+              "native_evaluators": {
+                "arb_complex": true,
+                "arb_real": true,
+                "codegen_complex": true,
+                "codegen_real": true,
+                "diff": true,
+                "exact": true,
+                "series": true
+              },
+              "trust": ""
+            },
+            {
+              "arity": 1,
+              "branch": "",
+              "browser_evaluator": "float64",
+              "domain": "C -> C",
+              "head": "sin",
+              "native_evaluators": {
+                "arb_complex": true,
+                "arb_real": true,
+                "codegen_complex": true,
+                "codegen_real": true,
+                "diff": true,
+                "exact": true,
+                "series": true
+              },
+              "trust": ""
+            }
+          ],
+          "branch": "principal; negative real axis approached from +i0",
+          "vertices": 1026,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:3",
+      "name": "panel:3",
+      "rect": [
+        608,
+        424,
+        576,
+        360
+      ],
+      "domain": [
+        -0.21000000000000002,
+        3.21
+      ],
+      "yrange": [
+        0.6635,
+        2.8865
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "baseline": 0,
+          "color": "#3067c9",
+          "data": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1.5
+            ],
+            [
+              3,
+              2.5
+            ]
+          ],
+          "errors": {
+            "y": [
+              [
+                0.2,
+                0.2
+              ],
+              [
+                0.4,
+                0.4
+              ],
+              [
+                0.3,
+                0.3
+              ],
+              [
+                0.25,
+                0.25
+              ]
+            ]
+          },
+          "fill": "#b8cdf0",
+          "id": "plot:0",
+          "ids": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "kind": "series",
+          "label": "\\text{Data}",
+          "marker_size": 3,
+          "mode": "scatter",
+          "width": 2
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "series",
+          "mode": "scatter",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 24,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:4",
+      "name": "panel:4",
+      "rect": [
+        16,
+        800,
+        576,
+        360
+      ],
+      "domain": [
+        -0.42000000000000004,
+        6.42
+      ],
+      "yrange": [
+        -1.4248880378064932,
+        1.4245383832838974
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "baseline": 0,
+          "color": "#3067c9",
+          "data": [
+            [
+              0,
+              -0.25,
+              0.25
+            ],
+            [
+              0.1,
+              -0.15016658335317185,
+              0.34983341664682815
+            ],
+            [
+              0.2,
+              -0.051330669204938784,
+              0.4486693307950612
+            ],
+            [
+              0.3,
+              0.045520206661339546,
+              0.5455202066613396
+            ],
+            [
+              0.4,
+              0.13941834230865052,
+              0.6394183423086506
+            ],
+            [
+              0.5,
+              0.229425538604203,
+              0.729425538604203
+            ],
+            [
+              0.6,
+              0.31464247339503537,
+              0.8146424733950354
+            ],
+            [
+              0.7,
+              0.394217687237691,
+              0.894217687237691
+            ],
+            [
+              0.8,
+              0.4673560908995228,
+              0.9673560908995228
+            ],
+            [
+              0.9,
+              0.5333269096274834,
+              1.0333269096274833
+            ],
+            [
+              1,
+              0.5914709848078965,
+              1.0914709848078965
+            ],
+            [
+              1.1,
+              0.6412073600614354,
+              1.1412073600614354
+            ],
+            [
+              1.2,
+              0.6820390859672263,
+              1.1820390859672263
+            ],
+            [
+              1.3,
+              0.713558185417193,
+              1.213558185417193
+            ],
+            [
+              1.4,
+              0.7354497299884601,
+              1.2354497299884601
+            ],
+            [
+              1.5,
+              0.7474949866040544,
+              1.2474949866040546
+            ],
+            [
+              1.6,
+              0.7495736030415051,
+              1.249573603041505
+            ],
+            [
+              1.7,
+              0.7416648104524686,
+              1.2416648104524686
+            ],
+            [
+              1.8,
+              0.7238476308781951,
+              1.2238476308781951
+            ],
+            [
+              1.9,
+              0.6963000876874145,
+              1.1963000876874146
+            ],
+            [
+              2,
+              0.6592974268256817,
+              1.1592974268256817
+            ],
+            [
+              2.1,
+              0.6132093666488737,
+              1.1132093666488738
+            ],
+            [
+              2.2,
+              0.5584964038195901,
+              1.05849640381959
+            ],
+            [
+              2.3,
+              0.49570521217672037,
+              0.9957052121767204
+            ],
+            [
+              2.4,
+              0.42546318055115107,
+              0.9254631805511511
+            ],
+            [
+              2.5,
+              0.34847214410395644,
+              0.8484721441039564
+            ],
+            [
+              2.6,
+              0.26550137182146416,
+              0.7655013718214642
+            ],
+            [
+              2.7,
+              0.17737988023382978,
+              0.6773798802338298
+            ],
+            [
+              2.8,
+              0.0849881501559051,
+              0.5849881501559051
+            ],
+            [
+              2.9,
+              -0.010750670786017574,
+              0.48924932921398245
+            ],
+            [
+              3,
+              -0.10887999194013279,
+              0.39112000805986724
+            ],
+            [
+              3.1,
+              -0.2084193375667095,
+              0.2915806624332905
+            ],
+            [
+              3.2,
+              -0.30837414342758007,
+              0.19162585657241993
+            ],
+            [
+              3.3,
+              -0.40774569414324824,
+              0.09225430585675179
+            ],
+            [
+              3.4,
+              -0.5055411020268312,
+              -0.005541102026831224
+            ],
+            [
+              3.5,
+              -0.6007832276896199,
+              -0.10078322768961984
+            ],
+            [
+              3.6,
+              -0.6925204432948524,
+              -0.19252044329485246
+            ],
+            [
+              3.7,
+              -0.7798361409084934,
+              -0.2798361409084934
+            ],
+            [
+              3.8,
+              -0.8618578909427189,
+              -0.3618578909427189
+            ],
+            [
+              3.9,
+              -0.9377661591839738,
+              -0.43776615918397377
+            ],
+            [
+              4,
+              -1.0068024953079284,
+              -0.5068024953079283
+            ],
+            [
+              4.1,
+              -1.0682771110644103,
+              -0.5682771110644103
+            ],
+            [
+              4.2,
+              -1.1215757724135882,
+              -0.6215757724135882
+            ],
+            [
+              4.3,
+              -1.1661659367494548,
+              -0.6661659367494549
+            ],
+            [
+              4.4,
+              -1.2016020738895161,
+              -0.7016020738895161
+            ],
+            [
+              4.5,
+              -1.227530117665097,
+              -0.727530117665097
+            ],
+            [
+              4.6,
+              -1.2436910036334643,
+              -0.7436910036334644
+            ],
+            [
+              4.7,
+              -1.2499232575641008,
+              -0.7499232575641008
+            ],
+            [
+              4.8,
+              -1.2461646088358407,
+              -0.7461646088358407
+            ],
+            [
+              4.9,
+              -1.2324526126243325,
+              -0.7324526126243325
+            ],
+            [
+              5,
+              -1.2089242746631386,
+              -0.7089242746631385
+            ],
+            [
+              5.1,
+              -1.1758146823277325,
+              -0.6758146823277325
+            ],
+            [
+              5.2,
+              -1.1334546557201532,
+              -0.6334546557201531
+            ],
+            [
+              5.3,
+              -1.0822674422239014,
+              -0.5822674422239013
+            ],
+            [
+              5.4,
+              -1.0227644875559871,
+              -0.5227644875559871
+            ],
+            [
+              5.5,
+              -0.9555403255703919,
+              -0.4555403255703919
+            ],
+            [
+              5.6,
+              -0.8812666378723216,
+              -0.3812666378723216
+            ],
+            [
+              5.7,
+              -0.8006855425976376,
+              -0.3006855425976376
+            ],
+            [
+              5.8,
+              -0.7146021794137574,
+              -0.21460217941375737
+            ],
+            [
+              5.9,
+              -0.6238766648302361,
+              -0.12387666483023602
+            ],
+            [
+              6,
+              -0.5294154981989259,
+              -0.02941549819892586
+            ]
+          ],
+          "errors": {},
+          "fill": "#b8cdf0",
+          "id": "plot:0",
+          "ids": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32",
+            "33",
+            "34",
+            "35",
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46",
+            "47",
+            "48",
+            "49",
+            "50",
+            "51",
+            "52",
+            "53",
+            "54",
+            "55",
+            "56",
+            "57",
+            "58",
+            "59",
+            "60"
+          ],
+          "kind": "series",
+          "label": "\\text{Data}",
+          "marker_size": 3,
+          "mode": "band",
+          "width": 2
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "series",
+          "mode": "band",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 122,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:5",
+      "name": "panel:5",
+      "rect": [
+        608,
+        800,
+        576,
+        360
+      ],
+      "domain": [
+        0.8645372313078652,
+        9.253505471242299
+      ],
+      "yrange": [
+        0.7474246243174691,
+        85.62736350631117
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "baseline": 0,
+          "color": "#3067c9",
+          "data": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              16
+            ],
+            [
+              8,
+              64
+            ]
+          ],
+          "errors": {},
+          "fill": "#b8cdf0",
+          "id": "plot:0",
+          "ids": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "kind": "series",
+          "label": "\\text{Data}",
+          "marker_size": 3,
+          "mode": "line",
+          "width": 2
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "log"
+        },
+        "y": {
+          "type": "log"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "series",
+          "mode": "line",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 4,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:6",
+      "name": "panel:6",
+      "rect": [
+        16,
+        1176,
+        576,
+        360
+      ],
+      "domain": [
+        -0.28,
+        4.28
+      ],
+      "yrange": [
+        -0.21000000000000002,
+        5.28
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "overlay_sources": [
+        {
+          "data_context": {},
+          "figure_digest": "0428ee62abcf43dceb79e0370d543c9e51097f58ef62d60e63c67eea8cf217b6",
+          "inputs": {},
+          "layers": {},
+          "plots": {
+            "plot:0": "plot:0"
+          },
+          "scene": {}
+        },
+        {
+          "data_context": {},
+          "figure_digest": "45e70d5c0242cd1b3ec0f748147b1d51af91bbcbc83b7be2b7ee93c29fae0736",
+          "inputs": {},
+          "layers": {},
+          "plots": {
+            "plot:0": "plot:1"
+          },
+          "scene": {}
+        }
+      ],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "baseline": 0,
+          "color": "#3067c9",
+          "data": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              2
+            ],
+            [
+              2,
+              0,
+              3
+            ],
+            [
+              3,
+              0,
+              2
+            ],
+            [
+              4,
+              0,
+              1
+            ]
+          ],
+          "errors": {},
+          "fill": "#3067c9",
+          "id": "plot:0",
+          "ids": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "kind": "series",
+          "label": "\\text{Series 1}",
+          "marker_size": 3,
+          "mode": "band",
+          "width": 2
+        },
+        {
+          "baseline": 0,
+          "color": "#b94d31",
+          "data": [
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              2,
+              3,
+              5
+            ],
+            [
+              3,
+              2,
+              3
+            ],
+            [
+              4,
+              1,
+              3
+            ]
+          ],
+          "errors": {},
+          "fill": "#b94d31",
+          "id": "plot:1",
+          "ids": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "kind": "series",
+          "label": "\\text{Series 2}",
+          "marker_size": 3,
+          "mode": "band",
+          "width": 2
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "series",
+          "mode": "band",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 10,
+          "termination": []
+        },
+        {
+          "id": "plot:1",
+          "kind": "series",
+          "mode": "band",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 10,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:7",
+      "name": "panel:7",
+      "rect": [
+        608,
+        1176,
+        576,
+        360
+      ],
+      "domain": [
+        -0.21000000000000002,
+        3.21
+      ],
+      "yrange": [
+        -0.21000000000000002,
+        3.21
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "baseline": 0,
+          "color": "#3067c9",
+          "data": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "errors": {},
+          "fill": "#b8cdf0",
+          "id": "plot:0",
+          "ids": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "kind": "series",
+          "label": "\\text{Data}",
+          "marker_size": 3,
+          "mode": "step",
+          "width": 2
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "series",
+          "mode": "step",
+          "quality": "supplied_data",
+          "precision_bits": 53,
+          "evaluations": 0,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [],
+          "sources": [],
+          "vertices": 7,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    }
+  ],
+  "spec_digest": "5bfcc52f3deaa026ee97170e85d46ff8addfb65b88dc3400676a79162639775b",
+  "format": "png"
+}

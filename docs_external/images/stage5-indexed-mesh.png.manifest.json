@@ -1,0 +1,540 @@
+{
+  "lights": [
+    {
+      "color": "#ffffff",
+      "intensity": 0.32,
+      "kind": "ambient",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "color": "#ffe0b2",
+      "intensity": 2,
+      "kind": "directional",
+      "position": [
+        3,
+        -4,
+        6
+      ]
+    },
+    {
+      "color": "#91b9ff",
+      "intensity": 1.15,
+      "kind": "directional",
+      "position": [
+        -4,
+        -1,
+        2
+      ]
+    },
+    {
+      "color": "#ffc5d6",
+      "intensity": 1.1,
+      "kind": "directional",
+      "position": [
+        1,
+        4,
+        3
+      ]
+    }
+  ],
+  "schema": "wolfsymb.visual/5",
+  "renderer": "three-svg/0.186.1",
+  "quality": "sampled_or_supplied_or_user_geometry",
+  "precision_bits": 53,
+  "render_geometry_precision_bits": 32,
+  "coordinate_normalization": "uniform centered scene units",
+  "backend": "projected-vector",
+  "rasterized_layers": [
+    "figure"
+  ],
+  "vector_limitations": [
+    "Painter triangle depth sorting; intersections and transparency may differ from depth-buffered WebGL. No textures, shadows or advanced shading."
+  ],
+  "bounds": [
+    [
+      -1.1,
+      1.1
+    ],
+    [
+      -1.1,
+      1.1
+    ],
+    [
+      -0.9025000000000001,
+      1.3525
+    ]
+  ],
+  "camera": {
+    "fov": 42,
+    "position": [
+      3.2,
+      -4.5,
+      3
+    ],
+    "projection": "perspective",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "up": [
+      0,
+      0,
+      1
+    ],
+    "zoom": 1.0905601596890167
+  },
+  "parameters": {},
+  "hidden_layers": [],
+  "selection3d": null,
+  "geometry": {
+    "evaluations": 0,
+    "invalid_samples": 0,
+    "skipped_cells": 0,
+    "vertices": 6,
+    "triangles": 8,
+    "degenerate_triangles": 0,
+    "warnings": [
+      "Float64 sampled geometry or supplied data; no global completeness or topology certificate."
+    ]
+  },
+  "scene3d": [
+    {
+      "faces": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          2,
+          3
+        ],
+        [
+          0,
+          3,
+          4
+        ],
+        [
+          0,
+          4,
+          1
+        ],
+        [
+          5,
+          2,
+          1
+        ],
+        [
+          5,
+          3,
+          2
+        ],
+        [
+          5,
+          4,
+          3
+        ],
+        [
+          5,
+          1,
+          4
+        ]
+      ],
+      "id": "object:0",
+      "ids": [
+        "face:0",
+        "face:1",
+        "face:2",
+        "face:3",
+        "face:4",
+        "face:5",
+        "face:6",
+        "face:7"
+      ],
+      "kind": "mesh",
+      "label": "\\text{eight identified faces}",
+      "metadata": {},
+      "name": "mesh",
+      "style": {
+        "color": "#8354ac",
+        "opacity": 1,
+        "size": 5,
+        "width": 2,
+        "wireframe": false
+      },
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "vertices": [
+        [
+          0,
+          0,
+          1.25
+        ],
+        [
+          -1,
+          -1,
+          0
+        ],
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          -1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          -0.8
+        ]
+      ]
+    },
+    {
+      "font_size": 15,
+      "id": "object:1",
+      "kind": "text",
+      "label": "",
+      "math": true,
+      "metadata": {},
+      "name": "text",
+      "occlude": false,
+      "position": [
+        0,
+        0,
+        1.25
+      ],
+      "style": {
+        "color": "#8354ac",
+        "opacity": 1,
+        "size": 5,
+        "width": 2,
+        "wireframe": false
+      },
+      "text": "v_0",
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "figure_size_px": [
+    840,
+    570
+  ],
+  "math_fonts": "MathJax TeX SVG paths",
+  "label_layout": [
+    {
+      "id": "object:1",
+      "x": 426.516,
+      "y": 175.80134012180628,
+      "preferred": [
+        435,
+        184.28534012180629
+      ],
+      "box": {
+        "x": 426.516,
+        "y": 169.80134012180628,
+        "width": 18.171541242195204,
+        "height": 12
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false,
+      "leader": {
+        "points": [
+          [
+            427.27490496315545,
+            187.80134012180628
+          ],
+          [
+            421.71029109593,
+            195.8206080132025
+          ]
+        ],
+        "target": [
+          420,
+          198.28534012180629
+        ],
+        "headSize": 0,
+        "gap": 3,
+        "padding": 2
+      },
+      "leaderConflicts": 0
+    },
+    {
+      "id": "axis:0",
+      "x": 448.0650408992255,
+      "y": 508.72491870164953,
+      "preferred": [
+        448.0650408992255,
+        508.72491870164953
+      ],
+      "box": {
+        "x": 440.48888195882813,
+        "y": 502.72491870164953,
+        "width": 15.152317880794701,
+        "height": 12
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:0:0",
+      "x": 263.5576338426742,
+      "y": 416.1096935556503,
+      "preferred": [
+        272.0416338426742,
+        407.62569355565034
+      ],
+      "box": {
+        "x": 251.5576338426742,
+        "y": 409.6096935556503,
+        "width": 24,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:0:0.5",
+      "x": 349.5456598981957,
+      "y": 446.23717454058954,
+      "preferred": [
+        349.5456598981957,
+        446.23717454058954
+      ],
+      "box": {
+        "x": 346.5456598981957,
+        "y": 439.73717454058954,
+        "width": 6,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:0:1",
+      "x": 480.88496175245626,
+      "y": 491.74120699171607,
+      "preferred": [
+        440.88496175245626,
+        491.74120699171607
+      ],
+      "box": {
+        "x": 471.88496175245626,
+        "y": 485.24120699171607,
+        "width": 18,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "axis:1",
+      "x": 582.6552004722205,
+      "y": 374.951302715129,
+      "preferred": [
+        582.6552004722205,
+        374.951302715129
+      ],
+      "box": {
+        "x": 578.1111510131788,
+        "y": 368.951302715129,
+        "width": 9.088098918083462,
+        "height": 12
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:1:0",
+      "x": 451.199064220949,
+      "y": 479.8887872724628,
+      "preferred": [
+        459.683064220949,
+        488.3727872724628
+      ],
+      "box": {
+        "x": 439.199064220949,
+        "y": 473.3887872724628,
+        "width": 24,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 3,
+      "outside": false
+    },
+    {
+      "id": "tick:1:0.5",
+      "x": 517.8381541182575,
+      "y": 426.444263841282,
+      "preferred": [
+        517.8381541182575,
+        426.444263841282
+      ],
+      "box": {
+        "x": 514.8381541182575,
+        "y": 419.944263841282,
+        "width": 6,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:1:1",
+      "x": 581.2919117284283,
+      "y": 393.9102454545667,
+      "preferred": [
+        564.3239117284284,
+        376.94224545456666
+      ],
+      "box": {
+        "x": 572.2919117284283,
+        "y": 387.4102454545667,
+        "width": 18,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "axis:2",
+      "x": 225.690153540959,
+      "y": 187.3505727092314,
+      "preferred": [
+        225.690153540959,
+        187.3505727092314
+      ],
+      "box": {
+        "x": 219.531213143608,
+        "y": 181.3505727092314,
+        "width": 12.317880794701987,
+        "height": 12
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:2:0",
+      "x": 263.2954202030393,
+      "y": 395.2534903997871,
+      "preferred": [
+        263.2954202030393,
+        395.2534903997871
+      ],
+      "box": {
+        "x": 242.29542020303933,
+        "y": 388.7534903997871,
+        "width": 42,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 3,
+      "outside": false
+    },
+    {
+      "id": "tick:2:0.5",
+      "x": 243.7582459666458,
+      "y": 296.70614910093303,
+      "preferred": [
+        252.2422459666458,
+        305.190149100933
+      ],
+      "box": {
+        "x": 228.7582459666458,
+        "y": 290.20614910093303,
+        "width": 30,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:2:1",
+      "x": 230.82216909803898,
+      "y": 208.2685632331684,
+      "preferred": [
+        239.306169098039,
+        199.7845632331684
+      ],
+      "box": {
+        "x": 215.82216909803898,
+        "y": 201.7685632331684,
+        "width": 30,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    }
+  ],
+  "spec_digest": "4dbb4522b84d3b9d74edaf216ce019a172510043fdea89e6cc2ecba7ff76c28d",
+  "format": "png"
+}

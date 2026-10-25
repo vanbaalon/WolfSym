@@ -231,6 +231,7 @@ from .api import (
 )
 from .eta import EtaAlgebra
 from .api import eta  # the function, not the submodule wolfsymb.eta
+from . import viz  # portable browser graphics; no renderer process at import time
 from . import polylog  # numerics: wolfsymb.polylog.mzv, hpl, G, ...
 
 try:  # single source: the version in pyproject.toml, through the installed metadata
@@ -282,6 +283,10 @@ def max(*args, **kwargs):
 from .reference import show_help as help, info, names, search, options, guide, explain   # plan H2
 
 __all__ = [name for name in dir() if not name.startswith("_") and name not in ("api", "reference")]
+
+# Core scripts and Python share exactly the same portable graphics constructors.
+from .viz import plot, explore, sample_plot, enclosure_plot
+__all__ += ["plot", "explore", "sample_plot", "enclosure_plot"]
 
 # Exports without a docstring get their usage card from the reference index (plan H0).
 from .reference import fill_docstrings as _fill_docstrings

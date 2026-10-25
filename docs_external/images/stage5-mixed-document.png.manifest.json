@@ -1,0 +1,811 @@
+{
+  "schema": "wolfsymb.visual/3",
+  "renderer": "wolfviz-document/0.3",
+  "precision_bits": 53,
+  "figure_size_px": [
+    1200,
+    640
+  ],
+  "theme": "paper",
+  "trust": "sampled-and-user-geometry",
+  "bindings": [
+    {
+      "fixed": false,
+      "id": "control:0",
+      "identity": "5f3458dcd6ff2fa97f2f64cd2051957f17f24b6707d369526b156fbb73402199",
+      "latex": "a",
+      "max": 2.5,
+      "min": 0.25,
+      "name": "a",
+      "shared": true,
+      "step": null,
+      "targets": [
+        {
+          "input": "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb",
+          "panel": "panel:0"
+        },
+        {
+          "input": "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb",
+          "panel": "panel:1"
+        }
+      ],
+      "value": 1
+    }
+  ],
+  "links": {
+    "x": [],
+    "y": []
+  },
+  "colorbars": [],
+  "legend": "shared",
+  "legend_entries": [
+    {
+      "id": "legend:0",
+      "label": "\\cos\\left(y\\right) \\sin\\left(a x\\right)",
+      "color": "#326bc4",
+      "targets": [
+        {
+          "panel": "panel:0",
+          "layer": "object:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:1",
+      "label": "\\sin\\left(a x\\right)",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:1",
+          "layer": "curve:0"
+        }
+      ]
+    }
+  ],
+  "active": "panel:0",
+  "rasterized_layers": [
+    "figure"
+  ],
+  "panels": [
+    {
+      "id": "panel:0",
+      "name": "3D surface",
+      "rect": [
+        16,
+        16,
+        576,
+        558
+      ],
+      "domain": [
+        -3,
+        3
+      ],
+      "yrange": [
+        -3,
+        3
+      ],
+      "parameters": {
+        "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb": 1
+      },
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "three": {
+        "lights": [
+          {
+            "color": "#ffffff",
+            "intensity": 0.32,
+            "kind": "ambient",
+            "position": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "color": "#ffe0b2",
+            "intensity": 2,
+            "kind": "directional",
+            "position": [
+              3,
+              -4,
+              6
+            ]
+          },
+          {
+            "color": "#91b9ff",
+            "intensity": 1.15,
+            "kind": "directional",
+            "position": [
+              -4,
+              -1,
+              2
+            ]
+          },
+          {
+            "color": "#ffc5d6",
+            "intensity": 1.1,
+            "kind": "directional",
+            "position": [
+              1,
+              4,
+              3
+            ]
+          }
+        ],
+        "schema": "wolfsymb.visual/5",
+        "renderer": "three-svg/0.186.1",
+        "quality": "sampled_or_supplied_or_user_geometry",
+        "precision_bits": 53,
+        "render_geometry_precision_bits": 32,
+        "coordinate_normalization": "uniform centered scene units",
+        "backend": "projected-vector",
+        "rasterized_layers": [],
+        "vector_limitations": [
+          "Painter triangle depth sorting; intersections and transparency may differ from depth-buffered WebGL. No textures, shadows or advanced shading."
+        ],
+        "bounds": [
+          [
+            -3,
+            3
+          ],
+          [
+            -3,
+            3
+          ],
+          [
+            -1.0972444852644598,
+            1.0972444852644598
+          ]
+        ],
+        "camera": {
+          "fov": 42,
+          "position": [
+            3.2,
+            -4.5,
+            3
+          ],
+          "projection": "perspective",
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ],
+          "zoom": 1.5874373089531537
+        },
+        "parameters": {
+          "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb": 1
+        },
+        "hidden_layers": [],
+        "selection3d": null,
+        "geometry": {
+          "evaluations": 1681,
+          "invalid_samples": 0,
+          "skipped_cells": 0,
+          "vertices": 1681,
+          "triangles": 3200,
+          "degenerate_triangles": 0,
+          "warnings": [
+            "Float64 sampled geometry or supplied data; no global completeness or topology certificate."
+          ]
+        },
+        "scene3d": [
+          {
+            "id": "object:0",
+            "kind": "surface",
+            "label": "\\cos\\left(y\\right) \\sin\\left(a x\\right)",
+            "metadata": {},
+            "name": "surface",
+            "program": {
+              "branch": "principal; negative real axis approached from +i0",
+              "dtype": "real",
+              "function_semantics": [
+                {
+                  "arity": 1,
+                  "branch": "",
+                  "browser_evaluator": "float64",
+                  "domain": "C -> C",
+                  "head": "cos",
+                  "native_evaluators": {
+                    "arb_complex": true,
+                    "arb_real": true,
+                    "codegen_complex": true,
+                    "codegen_real": true,
+                    "diff": true,
+                    "exact": true,
+                    "series": true
+                  },
+                  "trust": ""
+                },
+                {
+                  "arity": 1,
+                  "branch": "",
+                  "browser_evaluator": "float64",
+                  "domain": "C -> C",
+                  "head": "sin",
+                  "native_evaluators": {
+                    "arb_complex": true,
+                    "arb_real": true,
+                    "codegen_complex": true,
+                    "codegen_real": true,
+                    "diff": true,
+                    "exact": true,
+                    "series": true
+                  },
+                  "trust": ""
+                }
+              ],
+              "guards": [],
+              "instructions": [
+                {
+                  "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                  "op": "input"
+                },
+                {
+                  "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+                  "op": "input"
+                },
+                {
+                  "args": [
+                    1
+                  ],
+                  "op": "cos"
+                },
+                {
+                  "id": "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb",
+                  "op": "input"
+                },
+                {
+                  "args": [
+                    3,
+                    0
+                  ],
+                  "op": "mul"
+                },
+                {
+                  "args": [
+                    4
+                  ],
+                  "op": "sin"
+                },
+                {
+                  "args": [
+                    2,
+                    5
+                  ],
+                  "op": "mul"
+                }
+              ],
+              "outputs": [
+                0,
+                1,
+                6
+              ],
+              "sources": [
+                {
+                  "context_hash": "ctx:e603fb8652fd524e",
+                  "expression": "x",
+                  "expression_hash": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                  "latex": "x",
+                  "symbols": [
+                    {
+                      "assumptions": 0,
+                      "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                      "name": "x"
+                    }
+                  ]
+                },
+                {
+                  "context_hash": "ctx:e603fb8652fd524e",
+                  "expression": "y",
+                  "expression_hash": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+                  "latex": "y",
+                  "symbols": [
+                    {
+                      "assumptions": 0,
+                      "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+                      "name": "y"
+                    }
+                  ]
+                },
+                {
+                  "context_hash": "ctx:e603fb8652fd524e",
+                  "expression": "(* (cos y) (sin (* a x)))",
+                  "expression_hash": "82fde2b7b8b23cc50e967d766f5bc8afacca8db6c3acff7470b4c222a9011c8a",
+                  "latex": "\\cos\\left(y\\right) \\sin\\left(a x\\right)",
+                  "symbols": [
+                    {
+                      "assumptions": 0,
+                      "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+                      "name": "y"
+                    },
+                    {
+                      "assumptions": 0,
+                      "id": "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb",
+                      "name": "a"
+                    },
+                    {
+                      "assumptions": 0,
+                      "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                      "name": "x"
+                    }
+                  ]
+                }
+              ],
+              "variables": [
+                {
+                  "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                  "latex": "x",
+                  "name": "x"
+                },
+                {
+                  "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+                  "latex": "y",
+                  "name": "y"
+                }
+              ]
+            },
+            "ranges": [
+              [
+                -3,
+                3
+              ],
+              [
+                -3,
+                3
+              ]
+            ],
+            "resolution": 40,
+            "style": {
+              "color": "#326bc4",
+              "opacity": 1,
+              "size": 5,
+              "width": 2,
+              "wireframe": false
+            },
+            "transform": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "font_size": 15,
+            "id": "object:1",
+            "kind": "text",
+            "label": "",
+            "math": true,
+            "metadata": {},
+            "name": "text",
+            "occlude": false,
+            "position": [
+              1.9,
+              1.9,
+              1.05
+            ],
+            "style": {
+              "color": "#b94d31",
+              "opacity": 1,
+              "size": 5,
+              "width": 2,
+              "wireframe": false
+            },
+            "text": "\\sin(ax)\\cos(y)",
+            "transform": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "figure_size_px": [
+          576,
+          558
+        ],
+        "math_fonts": "MathJax TeX SVG paths"
+      },
+      "label_layout": [
+        {
+          "id": "object:1",
+          "x": 430.7156021828646,
+          "y": 204.1104470158038,
+          "preferred": [
+            439.19960218286457,
+            212.5944470158038
+          ],
+          "box": {
+            "x": 430.7156021828646,
+            "y": 196.6104470158038,
+            "width": 88.1955,
+            "height": 15
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 1,
+          "outside": false,
+          "leader": {
+            "points": [
+              [
+                444.4234916153499,
+                217.6104470158038
+              ],
+              [
+                426.9412579238528,
+                225.37652920334418
+              ]
+            ],
+            "target": [
+              424.19960218286457,
+              226.5944470158038
+            ],
+            "headSize": 0,
+            "gap": 3,
+            "padding": 2
+          },
+          "leaderConflicts": 0
+        },
+        {
+          "id": "axis:0",
+          "x": 332.75804768731746,
+          "y": 498.01311992925724,
+          "preferred": [
+            332.75804768731746,
+            498.01311992925724
+          ],
+          "box": {
+            "x": 325.1818887469201,
+            "y": 492.01311992925724,
+            "width": 15.152317880794701,
+            "height": 12
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:0:0",
+          "x": 58.09193908367116,
+          "y": 357.9891662990885,
+          "preferred": [
+            66.57593908367116,
+            366.47316629908846
+          ],
+          "box": {
+            "x": 52.09193908367116,
+            "y": 351.4891662990885,
+            "width": 12,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:0:0.5",
+          "x": 184.25901791533195,
+          "y": 418.8223369635552,
+          "preferred": [
+            184.25901791533195,
+            418.8223369635552
+          ],
+          "box": {
+            "x": 181.25901791533195,
+            "y": 412.3223369635552,
+            "width": 6,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:0:1",
+          "x": 312.8437328162626,
+          "y": 481.3588826269429,
+          "preferred": [
+            324.8437328162626,
+            481.3588826269429
+          ],
+          "box": {
+            "x": 309.8437328162626,
+            "y": 474.8588826269429,
+            "width": 6,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "axis:1",
+          "x": 519.0579942061282,
+          "y": 325.74987329244084,
+          "preferred": [
+            519.0579942061282,
+            325.74987329244084
+          ],
+          "box": {
+            "x": 514.5139447470865,
+            "y": 319.74987329244084,
+            "width": 9.088098918083462,
+            "height": 12
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:1:0",
+          "x": 354.4129355836731,
+          "y": 478.29585998525494,
+          "preferred": [
+            342.4129355836731,
+            478.29585998525494
+          ],
+          "box": {
+            "x": 348.4129355836731,
+            "y": 471.79585998525494,
+            "width": 12,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:1:0.5",
+          "x": 431.05260091772413,
+          "y": 393.41169363553405,
+          "preferred": [
+            431.05260091772413,
+            393.41169363553405
+          ],
+          "box": {
+            "x": 428.05260091772413,
+            "y": 386.91169363553405,
+            "width": 6,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:1:1",
+          "x": 500.6469220709924,
+          "y": 326.7659553928766,
+          "preferred": [
+            500.6469220709924,
+            326.7659553928766
+          ],
+          "box": {
+            "x": 497.6469220709924,
+            "y": 320.2659553928766,
+            "width": 6,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "axis:2",
+          "x": 30.83386740332328,
+          "y": 240.49320403757503,
+          "preferred": [
+            30.83386740332328,
+            240.49320403757503
+          ],
+          "box": {
+            "x": 24.674927005972286,
+            "y": 234.49320403757503,
+            "width": 12.317880794701987,
+            "height": 12
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:2:0",
+          "x": 57.20426289980591,
+          "y": 377.8533980391613,
+          "preferred": [
+            57.20426289980591,
+            353.8533980391613
+          ],
+          "box": {
+            "x": 39.20426289980591,
+            "y": 371.3533980391613,
+            "width": 36,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:2:0.5",
+          "x": 51.02932152403076,
+          "y": 304.8192627730461,
+          "preferred": [
+            51.02932152403076,
+            304.8192627730461
+          ],
+          "box": {
+            "x": 48.02932152403076,
+            "y": 298.3192627730461,
+            "width": 6,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": false,
+          "conflicts": 0,
+          "outside": false
+        },
+        {
+          "id": "tick:2:1",
+          "x": 36.005057039881514,
+          "y": 261.36816025530226,
+          "preferred": [
+            44.489057039881516,
+            252.88416025530225
+          ],
+          "box": {
+            "x": 21.005057039881514,
+            "y": 254.86816025530226,
+            "width": 30,
+            "height": 13
+          },
+          "placement": "auto",
+          "moved": true,
+          "conflicts": 0,
+          "outside": false
+        }
+      ]
+    },
+    {
+      "id": "panel:1",
+      "name": "2D cross-section",
+      "rect": [
+        608,
+        16,
+        576,
+        558
+      ],
+      "domain": [
+        -3,
+        3
+      ],
+      "yrange": [
+        -1.198237608647798,
+        1.198237608647798
+      ],
+      "parameters": {
+        "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb": 1
+      },
+      "hidden_layers": [],
+      "sources": [
+        {
+          "context": {
+            "characteristic": 0,
+            "conventions": {}
+          },
+          "context_hash": "ctx:e603fb8652fd524e",
+          "expression": "(sin (* a x))",
+          "expression_hash": "d643ffcf85974e311d8ec0cc35e630e73b0c3cb2ccee9e806c3755ab7f6d49a0",
+          "latex": "\\sin\\left(a x\\right)",
+          "symbols": [
+            {
+              "assumptions": 0,
+              "id": "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb",
+              "name": "a"
+            },
+            {
+              "assumptions": 0,
+              "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+              "name": "x"
+            }
+          ]
+        }
+      ],
+      "layers": [
+        {
+          "id": "curve:0",
+          "label": "\\sin\\left(a x\\right)",
+          "color": "#3067c9",
+          "source": {
+            "context": {
+              "characteristic": 0,
+              "conventions": {}
+            },
+            "context_hash": "ctx:e603fb8652fd524e",
+            "expression": "(sin (* a x))",
+            "expression_hash": "d643ffcf85974e311d8ec0cc35e630e73b0c3cb2ccee9e806c3755ab7f6d49a0",
+            "latex": "\\sin\\left(a x\\right)",
+            "symbols": [
+              {
+                "assumptions": 0,
+                "id": "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb",
+                "name": "a"
+              },
+              {
+                "assumptions": 0,
+                "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                "name": "x"
+              }
+            ]
+          }
+        }
+      ],
+      "scene": [],
+      "quality": "sampled",
+      "sampling_algorithm": "adaptive1d-v1",
+      "exclusions": [
+        []
+      ],
+      "evaluations": [
+        193
+      ],
+      "warnings": [
+        [
+          "Heuristic float64 samples; no enclosure or global completeness guarantee."
+        ]
+      ],
+      "unresolved_intervals": [
+        []
+      ],
+      "label_layout": []
+    }
+  ],
+  "spec_digest": "bb1707db6a7eba17ce7de520c1711382675e8ded16eceaf1f7db5a827af8f783",
+  "format": "png"
+}

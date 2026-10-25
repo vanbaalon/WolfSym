@@ -1,0 +1,22 @@
+WolfViz includes MathJax 3.2.2 (mathjax-full), including its TeX SVG font data.
+MathJax is distributed under the Apache License, Version 2.0.
+Upstream: https://github.com/mathjax/MathJax-src/tree/3.2.2
+Full license: MATHJAX-LICENSE in this directory.
+The published npm package contains no separate NOTICE file. Copyright/license
+comments from bundled source files are preserved by the bundler.
+
+Only the browser-independent lite adaptor, base, AMS and bold-symbol TeX processors, SVG
+output processor and their imported MathJax support modules enter these bundles.
+No external font files, CDN loader, or HTML/link TeX extension is included.
+
+WolfViz also includes Three.js 0.186.1, its OrbitControls, SVGRenderer, LineSegments2,
+VolumeRenderShader1 and geometry utilities, distributed under the MIT License (THREE-LICENSE).
+Upstream: https://github.com/mrdoob/three.js/tree/r186
+
+The Node/worker SVG adapter includes @xmldom/xmldom 0.9.12 under the MIT
+License (XMLDOM-LICENSE). Upstream: https://github.com/xmldom/xmldom
+
+Build-time tool licenses (not shipped as runtime dependencies):
+esbuild: MIT; TypeScript: Apache-2.0; Playwright: Apache-2.0.
+The exact dependency graph and resolved integrity hashes are recorded in
+graphics/package-lock.json. See graphics/dependencies.json for the inventory.

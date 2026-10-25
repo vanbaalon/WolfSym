@@ -1,0 +1,71 @@
+{
+  "stage": 4,
+  "status": "complete",
+  "date": "2026-10-24",
+  "checks": {
+    "python_graphics_and_examples": 158,
+    "runtime": 49,
+    "browser": 26,
+    "total": 233,
+    "typecheck": "pass",
+    "installed_wheel": "pass",
+    "installed_wheel_browser": "pass",
+    "desktop_and_mobile_visual_review": "pass",
+    "ruff_new_python": "pass"
+  },
+  "features": [
+    "numeric selectors",
+    "bounded native-parameter locators",
+    "pinned analytic probes",
+    "linked supplied-row selection",
+    "parameter animation and scrubbing",
+    "undo/redo",
+    "portable bounded replay journal",
+    "offline Blob render workers",
+    "hard cancellation and result fencing",
+    "bounded LRU render cache"
+  ],
+  "gallery_pages": 4,
+  "documentation_images": 6,
+  "worker_stress": {
+    "stale_render_events": 0,
+    "requests": 15,
+    "cancellations": 10,
+    "completions": 5,
+    "cache_bytes": 763930,
+    "ui_timer_ticks_10ms": 47,
+    "last_render_revision": 17,
+    "requested_revision": 17,
+    "final_parameter": 7.7,
+    "cache_reuse": "pass"
+  },
+  "limits": {
+    "journal_states": 64,
+    "journal_bytes": 131072,
+    "single_replay_state_bytes": 120000,
+    "panel_mark_bytes": 4096,
+    "selection_ids": 256,
+    "selection_id_payload_bytes": 2048,
+    "probes_per_panel": 16,
+    "locators_per_panel": 8,
+    "cache_entries_per_panel": 8,
+    "cache_bytes_per_panel": 16777216,
+    "max_panels": 16
+  },
+  "numerical_contract": "Float64 sampled or supplied data; no certified enclosure or topology guarantee",
+  "remaining_limits": [
+    "Initial shared-y fitting and static export use the synchronous common renderer.",
+    "Selection links supplied series by explicit row group and stable IDs. Analytic samples and aggregates are not row identities.",
+    "Probe interpolation is not invented for supplied datasets.",
+    "Chromium is the browser used for automated acceptance; cross-browser host review remains Stage 10."
+  ],
+  "browser_bundle_sha256": "465be710f7137de6c5499bd0a42b69f63832d6db4985513c58e096cf5e29a407",
+  "installed_wheel_smoke": {
+    "offline": true,
+    "worker_rendering": "pass",
+    "shared_selector": "pass",
+    "undo": "pass",
+    "errors": [],
+    "requests": []
+  }
+}

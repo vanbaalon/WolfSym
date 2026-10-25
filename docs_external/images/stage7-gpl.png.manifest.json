@@ -1,0 +1,16 @@
+{
+  "name": "gpl",
+  "file": "stage7-gpl.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "b37f5050a392f6c7fde7c4f2f3aeb7809af3069fc106e4f146c519c4b8b3479f",
+  "specSha256": "00497668c3466893f62a5084dc5de47aadfab9585e22061242cb7a7a889e745c",
+  "pngSha256": "8f7bfdff41e6622b7ed694fc6ae0105abc1422d7e3160629c276d800d2f9e127",
+  "renderer": "offline-browser"
+}

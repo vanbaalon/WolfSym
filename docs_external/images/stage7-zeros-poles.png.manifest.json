@@ -1,0 +1,16 @@
+{
+  "name": "zeros-poles",
+  "file": "stage7-zeros-poles.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "3b871aeb632bb61c0c664bf84f56eb9a25faa035826dbdb0f672b57ae56dc00e",
+  "specSha256": "1a03709598c32147995c9857518b9852376447947c46e9fb85e34e26f2104011",
+  "pngSha256": "228c95cd606f3968fa925005a5830a48bfcec7bd3d76b5d245e3269419b9b521",
+  "renderer": "offline-browser"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "canonical",
+  "file": "stage8-canonical.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "39f89f4e7434f4014c4470d27951c0fd171dcdc9db51d970322d47fea366464c",
+  "specSha256": "3fe2d7035b4e7d9acee86768d4e05912f6c6604742f7e640348e7a49b96ce547",
+  "pngSha256": "924ce2a66f6057a80e2e9d44f48d0568fc509e79be75032c6be591cbc193a966",
+  "renderer": "offline-browser"
+}

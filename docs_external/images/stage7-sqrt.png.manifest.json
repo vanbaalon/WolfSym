@@ -1,0 +1,16 @@
+{
+  "name": "sqrt",
+  "file": "stage7-sqrt.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "e8a794eee751569beeb5450275750c304be955ff6207e176c58a7bea3f0d1141",
+  "specSha256": "a786e8f5d0722abc53b819d0f228c28ce6d7572a705254c642181f3fc95ab628",
+  "pngSha256": "6b71cedf242619d07cc74cb2f3c675608e4aa127cf9cff7ced2d069e03f58361",
+  "renderer": "offline-browser"
+}

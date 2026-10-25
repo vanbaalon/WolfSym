@@ -1,0 +1,16 @@
+{
+  "name": "notebook",
+  "file": "stage9-10-notebook.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 800,
+    "height": 640
+  },
+  "figureWidth": 640,
+  "width": 638,
+  "height": 439,
+  "htmlSha256": "3bdf92dd5b0f5d768f7774601bfa96d3598a18cfef49a1717b4fa87f7cfc3b1d",
+  "specSha256": "b347668d4923b1e1c7d4267765dc5f502ba5ec17b478043ccce70882574b7500",
+  "pngSha256": "015ac476e729ba3017f6521d6c5d7accb71fec4e434db724722b97389b57b9be",
+  "renderer": "offline-browser"
+}

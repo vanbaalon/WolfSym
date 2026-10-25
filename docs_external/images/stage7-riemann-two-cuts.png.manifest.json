@@ -1,0 +1,16 @@
+{
+  "name": "riemann-two-cuts",
+  "file": "stage7-riemann-two-cuts.png",
+  "backend": "webgl2",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "e881c30401bc827d8665e336f47986e380d5efd1a9d838c3ab2468727b61a94e",
+  "specSha256": "5a9bbbf0b64d4bb5c2d3ea9e162e77d1e8fa9a748420192239c8caf3b6264b19",
+  "pngSha256": "29cf56102c7d3b36eb14e9286c286b9256a2666e9cc2b4d290141b40d88c96ba",
+  "renderer": "offline-browser"
+}

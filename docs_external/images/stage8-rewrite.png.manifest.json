@@ -1,0 +1,16 @@
+{
+  "name": "rewrite",
+  "file": "stage8-rewrite.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "7f10145cd4981c9cbc1b7d95619ab9e9f2490432b3ba95712829a6b48ce786bf",
+  "specSha256": "c007fd95b35a29622360010215193a46e828ee9936c6228205d965d260322401",
+  "pngSha256": "4ecd4a91eca6560bfd381ab2ddebbc9ad1b224c7a74fe5975497f6f1402c7bac",
+  "renderer": "offline-browser"
+}

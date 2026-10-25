@@ -1,0 +1,16 @@
+{
+  "name": "riemann-sqrt",
+  "file": "stage7-riemann-sqrt.png",
+  "backend": "webgl2",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "9a36ec4496efb8a8edd73b4d5b4064f01039b2e104d4aaed31dd63b067c8efbe",
+  "specSha256": "21f964bf34b3ee7a5ac6acacb5d95b3bac6e1a7580072198659248f759da9f7f",
+  "pngSha256": "d10441775350e905dba06aa574029af82d6a06a84c09c4933923c25c6c9e0e67",
+  "renderer": "offline-browser"
+}

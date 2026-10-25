@@ -1,0 +1,16 @@
+{
+  "name": "log",
+  "file": "stage7-log.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "f12763a2ef50fb773a41d6df2cde9a939d4aa1f55517dc9d7ab0c5eee395daad",
+  "specSha256": "82fae790b79a20343ee899ab72bb1b783829774dcec234c8f75562628443bd87",
+  "pngSha256": "47b5a1bbd4bedc5d2b8e604744e9160d240393c004f143e52ad5c62a6892ba40",
+  "renderer": "offline-browser"
+}

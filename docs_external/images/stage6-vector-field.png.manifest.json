@@ -1,0 +1,17 @@
+{
+  "name": "vector-field",
+  "file": "stage6-vector-field.png",
+  "backend": "webgl2",
+  "viewport": {
+    "width": 904,
+    "height": 850
+  },
+  "figureWidth": 840,
+  "width": 838,
+  "height": 649,
+  "htmlSha256": "74a535a21c1d38d3a6309802c8b53d144e4aa66eeae759c3dca6c2f8516b26fd",
+  "specSha256": "80d03999703aadf50704a28c145d524f408fceb94242a034939611c2591c37ad",
+  "pngSha256": "806ed5ee0adff09bc75e747e227da2d2d2bd306e39153ec3454f92d7418b4c3d",
+  "renderer": "offline-browser",
+  "representation": "webgl2-raster"
+}

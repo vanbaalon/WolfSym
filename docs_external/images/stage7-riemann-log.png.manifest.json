@@ -1,0 +1,16 @@
+{
+  "name": "riemann-log",
+  "file": "stage7-riemann-log.png",
+  "backend": "webgl2",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "24c71b20fc52cc994d8b535d7bd7bf3581124a968ff42d566641e26c3037898d",
+  "specSha256": "fef5cec70ce27100ded91c9b4ae977a5cf56484a3dc8315ddf69ee620fc734ad",
+  "pngSha256": "528bc50c01577c6bde9eb6b3b57e88a5f4313c1deca6cece50d4c90821e3645f",
+  "renderer": "offline-browser"
+}

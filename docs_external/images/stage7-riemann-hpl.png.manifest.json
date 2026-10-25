@@ -1,0 +1,16 @@
+{
+  "name": "riemann-hpl",
+  "file": "stage7-riemann-hpl.png",
+  "backend": "webgl2",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "4c80008a33cc95c5a32b245c977ba2f5aad785bdc01557369737ec4c3a9b26e2",
+  "specSha256": "8036b5d150b3e86f96c6ab1be0d8c7c8dd8f42a9521e2afaaa393d04f8ddf67b",
+  "pngSha256": "8627872ee13da026bd5bf86dbf2c2efd36ceedafb62a5db08dc42ebda3061ff3",
+  "renderer": "offline-browser"
+}

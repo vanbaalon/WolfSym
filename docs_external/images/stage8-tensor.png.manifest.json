@@ -1,0 +1,16 @@
+{
+  "name": "tensor",
+  "file": "stage8-tensor.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "ddbae3b6ff3fc91ed9a758b3e5a2139cada3ab4a71d192d9ce5ee2743e25cf67",
+  "specSha256": "9f816d771309080da812833241d7ba01738845afd51f2c7e5972b758872aeab1",
+  "pngSha256": "0f3e176cc43ff9a456d1856f4ac3f801bcd2d4d7be0d30923cbd3f1d49559906",
+  "renderer": "offline-browser"
+}

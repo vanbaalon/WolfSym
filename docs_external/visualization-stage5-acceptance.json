@@ -1,0 +1,286 @@
+{
+  "stage": 5,
+  "status": "complete",
+  "date": "2026-10-24",
+  "checks": {
+    "python_graphics_and_examples": 195,
+    "runtime": 56,
+    "browser": 39,
+    "total": 290,
+    "typecheck": "pass",
+    "ruff_new_python": "pass",
+    "installed_wheel": "pass",
+    "installed_wheel_browser": "pass",
+    "wheel_asset_and_license_parity": "pass",
+    "desktop_and_narrow_visual_review": "pass",
+    "pdf_poppler_visual_review": "pass",
+    "colored_lights_undo_export": "pass",
+    "camera_motion_no_geometry_rebuild": "pass",
+    "gpu_curve_visible_pixels": "pass"
+  },
+  "features": [
+    "native-expression surfaces",
+    "parametric curves and surfaces",
+    "indexed meshes and supplied point clouds",
+    "3D primitives and affine groups",
+    "orthographic and perspective cameras",
+    "orbit/pan/zoom and editable ranges",
+    "stable object and supplied-element picking",
+    "offline vector math",
+    "3D overlays and mixed 2D/3D grids",
+    "shared native controls and replay",
+    "cancellable geometry workers",
+    "WebGL loss recovery and projected-vector fallback",
+    "explicit projected-vector versus GPU-raster export",
+    "colored ambient/directional/point lights",
+    "portable lighting with undo and compact color/intensity controls",
+    "deferred collision routing during camera motion",
+    "screen-space wide lines with depth occlusion and bias"
+  ],
+  "gallery_pages": 9,
+  "documentation_images": 11,
+  "worker_stress": {
+    "ui_timer_ticks_10ms": 33,
+    "started": 16,
+    "cancelled": 14,
+    "completed": 2,
+    "cache_hits": 0,
+    "cache_bytes": 4147776,
+    "backend": "worker",
+    "pending": false,
+    "final_parameter": 2.3,
+    "latest_parameter_and_camera_preserved": true
+  },
+  "context_recovery": {
+    "camera_preserved": true,
+    "parameters_preserved": true,
+    "contexts": {
+      "created": 1,
+      "losses": 1,
+      "restores": 1,
+      "suspensions": 0,
+      "pool_size": 1,
+      "pool_limit": 4
+    },
+    "errors": []
+  },
+  "visual_review": {
+    "desktop": true,
+    "narrow": true,
+    "range_enter_leaf": true,
+    "range_enter_mixed": true,
+    "no_webgl_fallback": true,
+    "errors": [],
+    "requests": []
+  },
+  "installed_wheel_smoke": {
+    "package": "/Users/k0959535/Documents/Codex/2026-10-24/fi/work/stage5-wheel-smoke/lib/python3.14/site-packages/wolfsymb/viz/__init__.py",
+    "stage5_api": "pass",
+    "standalone_html_svg_json": "pass",
+    "mixed_document": "pass",
+    "bundled_licenses": [
+      "MATHJAX-LICENSE",
+      "XMLDOM-LICENSE",
+      "THREE-LICENSE"
+    ],
+    "optional_dependencies": "none"
+  },
+  "installed_wheel_browser": {
+    "offline": true,
+    "gpu_rendering": "pass",
+    "parameter_worker": "pass",
+    "camera_and_ranges": "pass",
+    "shared_control": "pass",
+    "document_enter": "pass",
+    "undo": "pass",
+    "errors": [],
+    "requests": []
+  },
+  "limits": {
+    "scene_nodes": 128,
+    "text_labels": 32,
+    "group_depth": 8,
+    "source_sample_vertices": 32768,
+    "source_triangles": 65536,
+    "surface_resolution_cells": [
+      4,
+      96
+    ],
+    "curve_segments": [
+      8,
+      2048
+    ],
+    "spec_bytes": 1000000,
+    "webgl_contexts_per_view": 4,
+    "render_cache_bytes_per_panel": 16777216,
+    "world_geometry_cache_entries": 3,
+    "world_geometry_cache_bytes": 16777216,
+    "png_pixels": 16000000
+  },
+  "numerical_contract": {
+    "sampling": "float64",
+    "normalized_render_buffers": "float32",
+    "source_data": "retained in semantic spec",
+    "guarantees": "Sampled or supplied geometry; no global enclosure/completeness/topology certificate."
+  },
+  "export_contract": {
+    "vector_svg": "Three.js SVGRenderer projected paths and vector math, no rasterized scene layers",
+    "raster_svg": "Current WebGL scene embedded as PNG with vector labels and explicit rasterized object IDs",
+    "pdf": "CairoSVG from projected vector SVG with companion manifest"
+  },
+  "remaining_limits": [
+    "Projected SVG uses painter sorting: intersecting surfaces, transparency and lighting can differ from the GPU depth-buffer view.",
+    "Cross-browser/host-wide GPU coordination remains Stage 10; acceptance uses Chromium.",
+    "Advanced fields, arbitrary clipping planes, slices, implicit surfaces and volumes remain Stage 6.",
+    "Point-light attenuation and specular shading differ in the projected SVG painter; raster SVG retains GPU appearance."
+  ],
+  "browser_bundle_sha256": "1ee0afa9c4b9f3750673b1897ca6e4110c87a76bf9e1995a8902e4e054839154",
+  "wheel_sha256": "a265b938b46e7f966c688996a21edec43e74834032fa5c68594dda376e39ce2c",
+  "camera_motion": {
+    "date": "2026-10-24",
+    "fixture": "840x570 native sine/cosine surface; 3200 triangles; 1100x930 headless Chromium viewport",
+    "method": "65 requestAnimationFrame camera updates; omit first 5 frames; same machine and fixture before/after; CDP CPU sampling at 500us",
+    "before": {
+      "median_frame_ms": 146.69999992847443,
+      "p95_frame_ms": 157.39999997615814,
+      "max_frame_ms": 159.60000002384186,
+      "elapsed_ms": 9205.399999976158,
+      "backend": "webgl2",
+      "cpu_top": [
+        [
+          "lineHits",
+          5386.5200000000295
+        ],
+        [
+          "hits",
+          862.3429999999947
+        ],
+        [
+          "oG",
+          812.5599999999963
+        ],
+        [
+          "(program)",
+          653.9009999999978
+        ],
+        [
+          "m0",
+          458.07299999999907
+        ],
+        [
+          "add",
+          396.3819999999992
+        ],
+        [
+          "lG",
+          245.47499999999982
+        ],
+        [
+          "o",
+          241.41499999999982
+        ],
+        [
+          "(garbage collector)",
+          110.25800000000001
+        ],
+        [
+          "(anonymous)",
+          42.649000000000015
+        ],
+        [
+          "G",
+          27.593999999999998
+        ],
+        [
+          "da",
+          16.021999999999995
+        ],
+        [
+          "(idle)",
+          13.877000000000002
+        ],
+        [
+          "Il",
+          8.257000000000001
+        ]
+      ]
+    },
+    "after": {
+      "median_frame_ms": 16.699999928474426,
+      "p95_frame_ms": 17.200000047683716,
+      "max_frame_ms": 17.5,
+      "elapsed_ms": 1082.6999999284744,
+      "backend": "webgl2",
+      "cpu_top": [
+        [
+          "(idle)",
+          728.0259999999985
+        ],
+        [
+          "(program)",
+          417.2729999999994
+        ],
+        [
+          "Lt",
+          29.357000000000006
+        ],
+        [
+          "mu",
+          2.56
+        ],
+        [
+          "render",
+          1.276
+        ],
+        [
+          "_6",
+          1.2730000000000001
+        ],
+        [
+          "hits",
+          1.262
+        ],
+        [
+          "l",
+          0.755
+        ],
+        [
+          "bindVertexArray",
+          0.654
+        ],
+        [
+          "n",
+          0.652
+        ],
+        [
+          "vw",
+          0.651
+        ],
+        [
+          "Zu",
+          0.647
+        ],
+        [
+          "disconnect",
+          0.647
+        ],
+        [
+          "setFromProjectionMatrix",
+          0.646
+        ]
+      ]
+    },
+    "changes": [
+      "Fast label/axis projection during camera motion; collision routing/occlusion after 150ms idle",
+      "Hidden inspector serialization skipped during motion",
+      "Bounded projected edge sampling for settled routing",
+      "Screen-space triangle-strip curves with depth testing and small surface/line bias",
+      "Warm/cool/rim lighting with portable local edits"
+    ],
+    "limits": [
+      "Fixture-specific timings are not a cross-device frame-rate guarantee.",
+      "Vector fallback remains CPU rendered."
+    ]
+  },
+  "installed_light_constructor_and_overlay": "pass"
+}

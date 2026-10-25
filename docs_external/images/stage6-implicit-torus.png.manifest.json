@@ -1,0 +1,17 @@
+{
+  "name": "implicit-torus",
+  "file": "stage6-implicit-torus.png",
+  "backend": "webgl2",
+  "viewport": {
+    "width": 904,
+    "height": 850
+  },
+  "figureWidth": 840,
+  "width": 838,
+  "height": 649,
+  "htmlSha256": "c1ed61db4c4fa310d71ab1679c41fdb753ee8bcf1fdeb735b0465780093a1033",
+  "specSha256": "ae3786dcb16a875572068da7fe209efbaf65925a4aa0679ac9b08c50150a8e50",
+  "pngSha256": "a48f0f5bf4b6a340a739e488ee4fcd2fcee251f9dddaf2782b4521cd6b306b8e",
+  "renderer": "offline-browser",
+  "representation": "webgl2-raster"
+}

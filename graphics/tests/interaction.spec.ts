@@ -1,0 +1,141 @@
+import { test, expect, type Page } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+const gallery = resolve('build/interaction-gallery');
+test.beforeAll(() => { execFileSync('../.venv/bin/python', ['../examples/graphics_interaction.py', '--output', gallery]); execFileSync('../.venv/bin/python', ['-c', `import runpy;from wolfsymb import viz;f=runpy.run_path('../examples/graphics_interaction.py')['figures']()['locator'];viz.grid([f,f],width=1200,height=600).save(${JSON.stringify(resolve('build/interaction-gallery/shared-locator.html'))})`]); });
+async function open(page: Page, name: string) { await page.goto('file://' + gallery + '/' + name + '.html'); await expect(page.locator('.plot>svg').first()).toBeVisible(); }
+async function interact(page: Page) { await page.locator('.interact-menu>summary').filter({ visible: true }).click(); }
+async function save(page: Page, format: string) { const event = page.waitForEvent('download'); await page.locator('.export-menu>summary').filter({ visible: true }).click(); await page.getByRole('button', { name: format, exact: true }).click(); return await event; }
+async function state(page: Page) { return page.locator('.plot metadata').first().evaluate(el => JSON.parse(el.textContent!)); }
+async function remount(page: Page) { await page.evaluate(() => { const spec = JSON.parse(document.querySelector('script[data-wolfviz]')!.textContent!); document.querySelectorAll('[data-wolfviz-host]').forEach(e => e.remove()); const host = document.createElement('div'); document.body.append(host); (window as any).handle = (window as any).WolfViz.mount(host, spec); }); await expect(page.locator('.plot>svg').first()).toBeVisible(); }
+test('selectors, undo/redo, replay and exported journal work offline', async ({ page }) => {
+    const errors: string[] = [], network: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('request', r => { if (/^https?:/.test(r.url()))
+        network.push(r.url()); });
+    await open(page, 'selector-animation');
+    const choice = page.getByRole('combobox', { name: 'k', exact: true });
+    await choice.selectOption('2');
+    await expect(page.locator('output')).toHaveText('2');
+    await expect.poll(async () => Object.values((await state(page)).parameters)).toEqual([2]);
+    await interact(page);
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect(choice).toHaveValue('1');
+    await page.getByRole('button', { name: 'Redo', exact: true }).click();
+    await expect(choice).toHaveValue('2');
+    const json = await save(page, 'JSON'), data = JSON.parse(readFileSync((await json.path())!, 'utf8'));
+    expect(data.interaction_history.entries.length).toBeGreaterThan(1);
+    expect(data.inputs[1].value).toBe(2);
+    execFileSync('../.venv/bin/python', ['-c', 'import sys;from wolfsymb import viz;viz.Figure.from_json(sys.stdin.read())'], { input: JSON.stringify(data) });
+    const html = await save(page, 'HTML'), path = resolve('build/reopened-interaction.html');
+    await html.saveAs(path);
+    await page.goto('file://' + path);
+    await expect(page.locator('.plot>svg').first()).toBeVisible();
+    await expect(choice).toHaveValue('2');
+    await interact(page);
+    await page.getByRole('button', { name: 'Replay', exact: true }).click();
+    await expect(choice).toHaveValue('1');
+    await expect.poll(() => choice.inputValue()).toBe('2');
+    expect(errors).toEqual([]);
+    expect(network).toEqual([]);
+});
+test('locators drag and use keyboard bounds; probes recompute and persist in SVG', async ({ page }) => {
+    await open(page, 'locator');
+    const loc = page.locator('[data-locator-id]'), before = await loc.getAttribute('aria-valuetext'), box = await loc.boundingBox();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box!.x + box!.width / 2 + 65, box!.y + box!.height / 2 - 35, { steps: 4 });
+    await page.mouse.up();
+    await expect(loc).not.toHaveAttribute('aria-valuetext', before!);
+    const v = Number(await page.getByRole('slider', { name: 'a', exact: true }).inputValue());
+    expect(v).toBeGreaterThan(.5);
+    expect(Math.abs((v + 2) / .05 - Math.round((v + 2) / .05))).toBeLessThan(1e-8);
+    await loc.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect.poll(async () => Number(await page.getByRole('slider', { name: 'a', exact: true }).inputValue())).toBeCloseTo(v - .05, 8);
+    await interact(page);
+    await expect(page.getByLabel('Pinned probe values')).toContainText('f =');
+    await page.getByLabel('Pointer mode').selectOption('probe');
+    const plot = await page.locator('.plot').boundingBox();
+    await page.mouse.click(plot!.x + plot!.width * .55, plot!.y + plot!.height * .55);
+    await expect(page.locator('[data-probe-id]')).toHaveCount(2);
+    const svg = await save(page, 'SVG'), text = readFileSync((await svg.path())!, 'utf8');
+    expect(text).toContain('data-probe-id');
+    expect(text).toContain('data-locator-id');
+    expect(text).toContain('sampled-or-supplied-data');
+    const json = await save(page, 'JSON');
+    expect(JSON.parse(readFileSync((await json.path())!, 'utf8')).interaction_state.probes).toHaveLength(2);
+});
+test('brush selection links exact row IDs across transformed panels and undoes atomically', async ({ page }) => {
+    await open(page, 'linked-selection');
+    await expect(page.locator('.document-panel .plot>svg')).toHaveCount(2);
+    await interact(page);
+    await page.getByLabel('Pointer mode').filter({ visible: true }).selectOption('select');
+    await page.locator('.interact-menu>summary').filter({ visible: true }).click();
+    const p = page.locator('.document-panel').first(), box = await p.locator('.plot').boundingBox();
+    await page.mouse.move(box!.x + box!.width * .12, box!.y + box!.height * .14);
+    await page.mouse.down();
+    await page.mouse.move(box!.x + box!.width * .65, box!.y + box!.height * .82, { steps: 3 });
+    await page.mouse.up();
+    await expect.poll(() => p.locator('[data-selected-id]').count()).toBeGreaterThan(0);
+    const ids = await p.locator('[data-selected-id]').evaluateAll(es => es.map(e => e.getAttribute('data-selected-id')).sort());
+    await expect.poll(() => page.locator('.document-panel').nth(1).locator('[data-selected-id]').evaluateAll(es => es.map(e => e.getAttribute('data-selected-id')).sort())).toEqual(ids);
+    await interact(page);
+    await page.getByRole('button', { name: 'Undo', exact: true }).filter({ visible: true }).click();
+    await expect(page.locator('[data-selected-id]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Redo', exact: true }).filter({ visible: true }).click();
+    await expect(page.locator('[data-selected-id]')).toHaveCount(ids.length * 2);
+    const j = await save(page, 'JSON'), data = JSON.parse(readFileSync((await j.path())!, 'utf8'));
+    execFileSync('../.venv/bin/python', ['-c', 'import sys;from wolfsymb import viz;viz.Figure.from_json(sys.stdin.read())'], { input: JSON.stringify(data) });
+});
+test('animation starts explicitly, scrubs bounded values and stops on Escape', async ({ page }) => {
+    await open(page, 'selector-animation');
+    await interact(page);
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+    await expect.poll(() => page.getByRole('combobox', { name: 'k', exact: true }).inputValue(), { timeout: 5000 }).not.toBe('1');
+    await page.keyboard.press('Escape');
+    await interact(page);
+    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+    await page.getByLabel('Animation position').fill('1');
+    await expect(page.getByRole('combobox', { name: 'k', exact: true })).toHaveValue('4');
+});
+test('worker cancellation fences stale results, keeps events responsive and reuses bounded cache', async ({ page }) => {
+    await open(page, 'worker-stress');
+    await remount(page);
+    await page.evaluate(() => { const w = window as any; w.frames = 0; w.timer = setInterval(() => w.frames++, 10); w.rendered = [];w.stale=0; document.addEventListener('wolfviz:rendered', (e: any) => {w.rendered.push(e.detail.revision);const host=document.querySelector('[data-wolfviz-host]')!;const visible=JSON.parse(host.shadowRoot!.querySelector('.plot metadata')!.textContent!);if(JSON.stringify(visible.parameters)!==JSON.stringify(w.handle.state.parameters))w.stale++;}); });
+    await page.evaluate(async () => { const h = (window as any).handle, id = Object.keys(h.state.parameters)[0]; for (let i = 0; i < 16; i++) {
+        h.setParameter(id, .3 + i * .31);
+        await new Promise(r => setTimeout(r, 12));
+    } h.setParameter(id, 7.7, false); });
+    await expect.poll(async () => Object.values((await state(page)).parameters), { timeout: 15000 }).toEqual([7.7]);
+    await page.waitForTimeout(150);
+    const m = await page.evaluate(() => { const w = window as any; clearInterval(w.timer); return { stale:w.stale,frames: w.frames, report: w.handle.report(), revision: w.handle.state.revision, rendered: w.rendered }; });
+    writeFileSync(resolve('build/stage4-worker-metrics.json'), JSON.stringify(m, null, 2));
+    expect(m.stale).toBe(0);expect(m.frames).toBeGreaterThan(8);
+    expect(m.report.jobs.cancelled).toBeGreaterThan(0);
+    expect(m.report.jobs.backend).toBe('worker');
+    expect(m.report.jobs.cache_bytes).toBeLessThanOrEqual(16 * 1024 * 1024);
+    expect(m.rendered.at(-1)).toBe(m.revision);
+    await page.evaluate(() => { const h = (window as any).handle, id = Object.keys(h.state.parameters)[0]; h.setParameter(id, 1, false); });
+    await expect.poll(async () => Object.values((await state(page)).parameters)).toEqual([1]);
+    await page.evaluate(() => { const h = (window as any).handle, id = Object.keys(h.state.parameters)[0]; h.setParameter(id, 7.7, false); });
+    await expect.poll(async () => Object.values((await state(page)).parameters)).toEqual([7.7]);
+    expect(await page.evaluate(() => (window as any).handle.report().jobs.cache_hits)).toBeGreaterThan(0);
+});
+test('a shared locator updates document controls and both panels with one undo', async ({ page }) => {
+    await open(page, 'shared-locator');
+    await expect(page.locator('.plot>svg')).toHaveCount(2);
+    const loc = page.locator('[data-locator-id]').first(), box = await loc.boundingBox();
+    await page.mouse.move(box!.x + 10, box!.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(box!.x + 65, box!.y - 15, { steps: 4 });
+    await page.mouse.up();
+    await expect.poll(async () => { const p = await page.locator('.plot metadata').evaluateAll(es => es.map(e => JSON.parse(e.textContent!).parameters)); return JSON.stringify(p[0]) === JSON.stringify(p[1]); }).toBe(true);
+    const input = page.locator('.document-controls input[aria-label="a"]');
+    await expect.poll(async () => Number(await input.inputValue())).toBeGreaterThan(.5);
+    await interact(page);
+    await page.getByRole('button', { name: 'Undo', exact: true }).filter({ visible: true }).click();
+    await expect(input).toHaveValue('0.5');
+});

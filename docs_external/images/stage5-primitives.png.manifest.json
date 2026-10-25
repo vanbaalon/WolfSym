@@ -1,0 +1,790 @@
+{
+  "lights": [
+    {
+      "color": "#ffffff",
+      "intensity": 0.32,
+      "kind": "ambient",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "color": "#ffe0b2",
+      "intensity": 2,
+      "kind": "directional",
+      "position": [
+        3,
+        -4,
+        6
+      ]
+    },
+    {
+      "color": "#91b9ff",
+      "intensity": 1.15,
+      "kind": "directional",
+      "position": [
+        -4,
+        -1,
+        2
+      ]
+    },
+    {
+      "color": "#ffc5d6",
+      "intensity": 1.1,
+      "kind": "directional",
+      "position": [
+        1,
+        4,
+        3
+      ]
+    }
+  ],
+  "schema": "wolfsymb.visual/5",
+  "renderer": "three-svg/0.186.1",
+  "quality": "sampled_or_supplied_or_user_geometry",
+  "precision_bits": 53,
+  "render_geometry_precision_bits": 32,
+  "coordinate_normalization": "uniform centered scene units",
+  "backend": "projected-vector",
+  "rasterized_layers": [
+    "figure"
+  ],
+  "vector_limitations": [
+    "Painter triangle depth sorting; intersections and transparency may differ from depth-buffered WebGL. No textures, shadows or advanced shading."
+  ],
+  "bounds": [
+    [
+      -2.2424999999999997,
+      1.9925000000000002
+    ],
+    [
+      -1.695,
+      2.5949999999999998
+    ],
+    [
+      -1.1600000000000001,
+      1.26
+    ]
+  ],
+  "camera": {
+    "fov": 42,
+    "position": [
+      3.2,
+      -4.5,
+      3
+    ],
+    "projection": "perspective",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "up": [
+      0,
+      0,
+      1
+    ],
+    "zoom": 1.3795161981141575
+  },
+  "parameters": {},
+  "hidden_layers": [],
+  "selection3d": null,
+  "geometry": {
+    "evaluations": 0,
+    "invalid_samples": 0,
+    "skipped_cells": 0,
+    "vertices": 675,
+    "triangles": 719,
+    "degenerate_triangles": 0,
+    "warnings": [
+      "Float64 sampled geometry or supplied data; no global completeness or topology certificate."
+    ]
+  },
+  "scene3d": [
+    {
+      "center": [
+        -1.4,
+        0,
+        0.15
+      ],
+      "id": "object:0",
+      "kind": "sphere",
+      "label": "\\text{sphere}",
+      "metadata": {},
+      "name": "Sphere",
+      "radius": 0.65,
+      "style": {
+        "color": "#168574",
+        "opacity": 1,
+        "size": 5,
+        "width": 2,
+        "wireframe": false
+      },
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "object:1",
+      "kind": "box",
+      "label": "\\text{cuboid}",
+      "lower": [
+        -0.4,
+        -0.55,
+        -0.5
+      ],
+      "metadata": {},
+      "name": "Cuboid",
+      "style": {
+        "color": "#326bc4",
+        "opacity": 1,
+        "size": 5,
+        "width": 2,
+        "wireframe": false
+      },
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "upper": [
+        0.6,
+        0.45,
+        0.5
+      ]
+    },
+    {
+      "id": "object:2",
+      "kind": "cylinder",
+      "label": "",
+      "metadata": {},
+      "name": "Cylinder",
+      "points": [
+        [
+          1.3,
+          0,
+          -0.55
+        ],
+        [
+          1.3,
+          0,
+          0.55
+        ]
+      ],
+      "radius": 0.35,
+      "style": {
+        "color": "#8354ac",
+        "opacity": 1,
+        "size": 5,
+        "width": 2,
+        "wireframe": false
+      },
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "object:3",
+      "kind": "cone",
+      "label": "",
+      "metadata": {},
+      "name": "Cone",
+      "points": [
+        [
+          -0.9,
+          1.6,
+          -0.6
+        ],
+        [
+          -0.9,
+          1.6,
+          0.7
+        ]
+      ],
+      "radius": 0.45,
+      "style": {
+        "color": "#bd7b19",
+        "opacity": 1,
+        "size": 5,
+        "width": 2,
+        "wireframe": false
+      },
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "object:4",
+      "kind": "polygon",
+      "label": "",
+      "metadata": {},
+      "name": "Planar polygon",
+      "points": [
+        [
+          0,
+          1.2,
+          -0.5
+        ],
+        [
+          1.2,
+          1.2,
+          -0.5
+        ],
+        [
+          1.35,
+          2,
+          -0.5
+        ],
+        [
+          0.5,
+          2.4,
+          -0.5
+        ],
+        [
+          -0.2,
+          1.8,
+          -0.5
+        ]
+      ],
+      "style": {
+        "color": "#bf4f70",
+        "opacity": 1,
+        "size": 5,
+        "width": 2,
+        "wireframe": false
+      },
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "object:5",
+      "kind": "line",
+      "label": "",
+      "metadata": {},
+      "name": "Polyline",
+      "points": [
+        [
+          -2,
+          -1.5,
+          -0.7
+        ],
+        [
+          -1,
+          -1.5,
+          0.5
+        ],
+        [
+          0,
+          -1.5,
+          -0.7
+        ],
+        [
+          1,
+          -1.5,
+          0.5
+        ]
+      ],
+      "style": {
+        "color": "#b94d31",
+        "opacity": 1,
+        "size": 5,
+        "width": 2,
+        "wireframe": false
+      },
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "object:6",
+      "kind": "arrow",
+      "label": "",
+      "metadata": {},
+      "name": "Arrow",
+      "points": [
+        [
+          1.8,
+          1.5,
+          -0.5
+        ],
+        [
+          1.8,
+          1.5,
+          1
+        ]
+      ],
+      "style": {
+        "color": "#168574",
+        "opacity": 1,
+        "size": 5,
+        "width": 2,
+        "wireframe": false
+      },
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "object:7",
+      "kind": "points",
+      "label": "",
+      "metadata": {},
+      "name": "Point",
+      "points": [
+        [
+          -1.5,
+          1.5,
+          0.9
+        ]
+      ],
+      "style": {
+        "color": "#b94d31",
+        "opacity": 1,
+        "size": 6,
+        "width": 2,
+        "wireframe": false
+      },
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "font_size": 15,
+      "id": "object:8",
+      "kind": "text",
+      "label": "",
+      "math": true,
+      "metadata": {},
+      "name": "text",
+      "occlude": false,
+      "position": [
+        -1.4,
+        0,
+        0.9
+      ],
+      "style": {
+        "color": "#168574",
+        "opacity": 1,
+        "size": 5,
+        "width": 2,
+        "wireframe": false
+      },
+      "text": "\\alpha^2+\\beta^2",
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "figure_size_px": [
+    840,
+    620
+  ],
+  "math_fonts": "MathJax TeX SVG paths",
+  "label_layout": [
+    {
+      "id": "object:8",
+      "x": 334.48751334610904,
+      "y": 228.05838486479058,
+      "preferred": [
+        342.971513346109,
+        236.5423848647906
+      ],
+      "box": {
+        "x": 334.48751334610904,
+        "y": 220.34913486479059,
+        "width": 49.523999999999994,
+        "height": 15.4185
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false,
+      "leader": {
+        "points": [
+          [
+            340.1782661703396,
+            241.76763486479058
+          ],
+          [
+            330.4074510349599,
+            248.79132587776704
+          ]
+        ],
+        "target": [
+          327.971513346109,
+          250.5423848647906
+        ],
+        "headSize": 0,
+        "gap": 3,
+        "padding": 2
+      },
+      "leaderConflicts": 0
+    },
+    {
+      "id": "axis:0",
+      "x": 460.95559953835277,
+      "y": 553.2107548171055,
+      "preferred": [
+        460.95559953835277,
+        553.2107548171055
+      ],
+      "box": {
+        "x": 453.3794405979554,
+        "y": 547.2107548171055,
+        "width": 15.152317880794701,
+        "height": 12
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:0:0",
+      "x": 197.68080954251707,
+      "y": 430.5286917412436,
+      "preferred": [
+        206.16480954251708,
+        422.04469174124364
+      ],
+      "box": {
+        "x": 179.68080954251707,
+        "y": 424.0286917412436,
+        "width": 36,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:0:0.5",
+      "x": 310.6033193716689,
+      "y": 482.80056547361954,
+      "preferred": [
+        319.08731937166885,
+        474.31656547361956
+      ],
+      "box": {
+        "x": 292.6033193716689,
+        "y": 476.30056547361954,
+        "width": 36,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:0:1",
+      "x": 444.8076814291982,
+      "y": 527.9558168822083,
+      "preferred": [
+        453.2916814291982,
+        536.4398168822083
+      ],
+      "box": {
+        "x": 429.8076814291982,
+        "y": 521.4558168822083,
+        "width": 30,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 3,
+      "outside": false
+    },
+    {
+      "id": "axis:1",
+      "x": 643.7051170959074,
+      "y": 379.27172896134476,
+      "preferred": [
+        643.7051170959074,
+        379.27172896134476
+      ],
+      "box": {
+        "x": 639.1610676368657,
+        "y": 373.27172896134476,
+        "width": 9.088098918083462,
+        "height": 12
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:1:0",
+      "x": 442.99639276801565,
+      "y": 505.00371255282994,
+      "preferred": [
+        471.2763927680156,
+        533.2837125528299
+      ],
+      "box": {
+        "x": 424.99639276801565,
+        "y": 498.50371255282994,
+        "width": 36,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 3,
+      "outside": false
+    },
+    {
+      "id": "tick:1:0.5",
+      "x": 565.8943907992293,
+      "y": 456.39343270343835,
+      "preferred": [
+        557.4103907992293,
+        447.90943270343837
+      ],
+      "box": {
+        "x": 553.8943907992293,
+        "y": 449.89343270343835,
+        "width": 24,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:1:1",
+      "x": 616.830256770846,
+      "y": 389.0884916949465,
+      "preferred": [
+        625.314256770846,
+        380.60449169494655
+      ],
+      "box": {
+        "x": 601.830256770846,
+        "y": 382.5884916949465,
+        "width": 30,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 1,
+      "outside": false
+    },
+    {
+      "id": "axis:2",
+      "x": 164.13575331862134,
+      "y": 243.48539513964056,
+      "preferred": [
+        164.13575331862134,
+        243.48539513964056
+      ],
+      "box": {
+        "x": 157.97681292127035,
+        "y": 237.48539513964056,
+        "width": 12.317880794701987,
+        "height": 12
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:2:0",
+      "x": 188.52591277445111,
+      "y": 401.0279919389323,
+      "preferred": [
+        197.00991277445112,
+        409.5119919389323
+      ],
+      "box": {
+        "x": 173.52591277445111,
+        "y": 394.5279919389323,
+        "width": 30,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:2:0.5",
+      "x": 179.33823325632085,
+      "y": 327.622777946419,
+      "preferred": [
+        187.82223325632086,
+        336.10677794641896
+      ],
+      "box": {
+        "x": 167.33823325632085,
+        "y": 321.122777946419,
+        "width": 24,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:2:1",
+      "x": 169.29757500235863,
+      "y": 264.3706672750162,
+      "preferred": [
+        177.78157500235864,
+        255.8866672750162
+      ],
+      "box": {
+        "x": 157.29757500235863,
+        "y": 257.8706672750162,
+        "width": 24,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    }
+  ],
+  "spec_digest": "79b939221032b6d23dab91f1bac115c08ade1ad48532352b413bfc8dc7cf65a4",
+  "format": "png"
+}

@@ -1,0 +1,13 @@
+{
+  "file": "stage7-controls.png",
+  "renderer": "offline-browser",
+  "backend": "svg",
+  "viewport": {
+    "width": 1250,
+    "height": 1050
+  },
+  "htmlSha256": "3c9891c0657e98fed4eff156a08fec5650763d2761ea21b182afa1116ac490da",
+  "specSha256": "6e237e7d83556dba587acc29ccbd76ab460b1df36a6e1c74cce1a34439a3bdb5",
+  "pngSha256": "2aa57b3479f1db1b7757a3838641c0c33acbc0df4d9abc12ccd792fc4b419458",
+  "capture_note": "2D controls reference image retained from the Riemann-view implementation; original source hashes preserved. The direct Re/Im switch is visible only in 3D mode."
+}

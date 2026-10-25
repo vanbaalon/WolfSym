@@ -1,0 +1,16 @@
+{
+  "name": "nested",
+  "file": "stage7-nested.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "f6237e2ccf23402fd6f40d5ac06b4f70936e95cf42b3f4f789cb386810b43b8a",
+  "specSha256": "acc00003b2a8fb021585fd612f736d27d9a0af0a05645b0de0cc546a03d6e510",
+  "pngSha256": "13c4ce2d83cab7c4ce83a67a140c40b460311072012c0f1efd3bf5721f9b7fd1",
+  "renderer": "offline-browser"
+}

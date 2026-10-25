@@ -1,0 +1,230 @@
+{
+  "stages": [
+    9,
+    10
+  ],
+  "status": "complete for the documented supported interfaces",
+  "date": "2026-10-25",
+  "checks": {
+    "python_graphics_examples_scripts_unique": 319,
+    "python_release_final": 25,
+    "python_script_regression": 12,
+    "runtime_full": 91,
+    "chromium_browser_full": 82,
+    "cross_browser_release": {
+      "chromium": 10,
+      "firefox": 10,
+      "webkit": 10
+    },
+    "browser_unique_target_cases": 102,
+    "total_unique_target_cases": 512,
+    "coverage_note": "Full graphics/examples/scripts Python run passed 313 cases with one newly added example argv fixture failure; that example passed after its fixture update. All 25 final release tests and 12 script regression tests pass, including five cases added after the full run. Full 91-test runtime suite and 82-test Chromium suite pass. Thirty release cases passed across three browsers; final 3D keyboard/camera changes additionally passed on all three targets. Duplicate reruns are not added to totals.",
+    "typecheck": "pass",
+    "ruff_new_python": "pass",
+    "gallery_schema_and_hash_validation": "all 9 pass",
+    "documentation_images": "all 9 have matching PNG and current HTML/spec hashes",
+    "offline": "release tests report zero HTTP requests/page errors; opaque notebook frame remains interactive",
+    "enclosure_recheck": "all 32 saved sine boxes remain certified and higher-precision bounds are contained",
+    "core_script": "9 generated figures; native slider, composition and scoped binder check pass",
+    "installed_wheel": {
+      "module": "installed wheel; outside repository source tree",
+      "python": "3.14.6",
+      "ipython": "9.17.1",
+      "mime": [
+        "application/vnd.wolfsymb.visual+json",
+        "text/html",
+        "text/plain"
+      ],
+      "packed_roundtrip_rows": 60000,
+      "publication": "verified",
+      "core_services": "batch and interval checks pass",
+      "script_cli": "native slider + publication passes",
+      "wolfbook_asset": "present",
+      "wheel_sha256": "2d634ee4580bce7d8342abd87b4821eeb64c6b431e8aa092b46537bfef9f696c"
+    },
+    "wolfbook": {
+      "preview_verified": true,
+      "core_script_generation": true,
+      "file_hyperlink": true,
+      "tool": "Wolfbook live private notebook; no terminal Wolfram process",
+      "notebook": "examples/graphics_release.wb",
+      "preview_assertion_operation": "4089ce99-0f17-44be-940b-d1e1b1eda393",
+      "script_operation": "f3567843-f355-47d7-94c2-fb3467ed6f4e"
+    },
+    "visual_review": [
+      "enclosures",
+      "large scatter",
+      "large heatmap",
+      "mixed 2D/3D publication"
+    ]
+  },
+  "gallery_pages": 9,
+  "documentation_images": 9,
+  "features": [
+    "checksummed little-endian finite XY/grid buffers",
+    "line extrema retention, counted scatter bins and visible grid means",
+    "semantic refinement with original row identities; no aggregate point identity",
+    "independent bounded decoded/result caches and immutable worker source reuse",
+    "existing core batch/compiled/box services with scope, status, precision and cancellation",
+    "bounded optional local arithmetic WASM with actual-backend reporting and fallback",
+    "direct Python and .ws plotting, native sliders, composition, save/publish and CLI galleries",
+    "standard notebook MIME, real installed IPython formatting and opaque browser sandbox",
+    "shipped Wolfbook bundle preview/core-script adapter with linked interactive viewer",
+    "reproducible default publication bundles, physical SVG sizing and actual-view browser manifests",
+    "status live regions, visible focus, reduced-motion CSS, 3D keyboard orbit and cross-browser review"
+  ],
+  "budgets": {
+    "ordinary_spec_bytes": 1000000,
+    "packed_spec_bytes": 12582912,
+    "combined_binary_bytes_per_figure_or_document": 8388608,
+    "xy_rows_per_layer": 200000,
+    "regular_grid_axis_cells": 1024,
+    "display_original_row_threshold": 2000,
+    "viewport_grid_tile_axis": 64,
+    "worker_decoded_entries": 4,
+    "worker_decoded_float64_bytes": 8388608,
+    "python_decoded_entries": 1,
+    "result_cache_entries": 8,
+    "result_cache_bytes": 16777216,
+    "point_samples": 2048,
+    "box_cells": 128,
+    "point_chunk": 32,
+    "box_chunk": 16,
+    "wasm_instructions": 128,
+    "wasm_modules": 8,
+    "script_figures": 64
+  },
+  "remaining_limits": [
+    "Packed sources support finite XY pairs and regular scalar grids, not packed 3D meshes, remote tile servers or arbitrary streaming.",
+    "Point balls apply only at retained input points. Box bounds apply to retained fixed boxes, not topology or contour connectivity.",
+    "Core cancellation is cooperative; one underlying Arb operation runs until it returns.",
+    "WASM supports small unguarded real arithmetic only; complex/guarded/transcendental programs and blocked WASM retain JavaScript.",
+    "Wolfbook shows a native verified SVG preview and opens the interactive HTML; it does not install a custom interactive output renderer.",
+    "Jupyter transport was checked with actual IPython formatting and an opaque browser frame; no standalone Jupyter server UI was launched.",
+    "Browser export manifest names projected-vector JSON/SVG files; GPU raster exports retain their separate embedded representation records.",
+    "Default JSON/HTML/SVG publication is reproducible for a fixed renderer; optional PDF may carry exporter metadata and differ across times/versions.",
+    "Accessibility was tested across the documented cases; formal WCAG or every assistive-device pairing is not certified.",
+    "Caches/payloads are bounded; process memory also includes JSON, temporary copies, math glyphs and GPU resources.",
+    "Hashes detect changes but do not authenticate authorship or make arbitrary edited evidence mathematically valid."
+  ],
+  "browser_bundle_sha256": "370bd3cc4763bea57ef8dfd511c8dc0700aa684107048ba45784fa4123bbfc68",
+  "node_export_sha256": "22303f4864b8e93dbe27d155ed75c49e9311a8ac8579f8a69a846c577bb27d27",
+  "gallery_manifest_sha256": "faa1662b5e9be91b1b343599e9c90f056a8da9b0c362da4a2a715c2ed432917e",
+  "performance": {
+    "browser": "141.0.7390.37",
+    "fixture": "release gallery; local file; headless Chromium; timings are this machine only",
+    "cases": {
+      "large-line": {
+        "initial_navigation_to_render_ms": 425,
+        "warm_zoom_median_ms": 13.799999952316284,
+        "warm_zoom_max_ms": 19.200000047683716,
+        "zoom_samples": 6,
+        "zoom_samples_ms": [
+          19.200000047683716,
+          16.100000023841858,
+          14,
+          13.599999904632568,
+          11.400000095367432,
+          11.799999952316284
+        ],
+        "representation": "pixel-minmax-envelope",
+        "source_rows": 180000,
+        "visible_rows": 72088,
+        "display_rows": 2001,
+        "source_shape": [
+          180000,
+          2
+        ],
+        "decoded_cache": {
+          "entries": 1,
+          "decoded_bytes": 2880000,
+          "byte_budget": 8388608
+        },
+        "result_cache_bytes": 5391958,
+        "source_spec_sha256": "689190f8a9ebff688bdaac6baf8c3baf20734c328f6459874dd553a738781a42"
+      },
+      "large-scatter": {
+        "initial_navigation_to_render_ms": 323,
+        "warm_zoom_median_ms": 37.39999997615814,
+        "warm_zoom_max_ms": 49.5,
+        "zoom_samples": 6,
+        "zoom_samples_ms": [
+          34.299999952316284,
+          49.5,
+          40.5,
+          41.60000002384186,
+          34.10000002384186,
+          31.899999976158142
+        ],
+        "representation": "screen-cell-counts",
+        "source_rows": 120000,
+        "visible_rows": 56365,
+        "display_rows": 2310,
+        "source_shape": [
+          120000,
+          2
+        ],
+        "decoded_cache": {
+          "entries": 1,
+          "decoded_bytes": 1920000,
+          "byte_budget": 8388608
+        },
+        "result_cache_bytes": 16023924,
+        "source_spec_sha256": "800d4ffd90a2104817ad0c645e60e9341c4fc17631d2dd82da3feb7aa76ececf"
+      },
+      "large-heatmap": {
+        "initial_navigation_to_render_ms": 329,
+        "warm_zoom_median_ms": 15.849999964237213,
+        "warm_zoom_max_ms": 17.200000047683716,
+        "zoom_samples": 6,
+        "zoom_samples_ms": [
+          8.100000023841858,
+          15.5,
+          16.300000071525574,
+          15.699999928474426,
+          17.200000047683716,
+          16
+        ],
+        "representation": "visible-cell-means",
+        "source_shape": [
+          512,
+          512
+        ],
+        "decoded_cache": {
+          "entries": 1,
+          "decoded_bytes": 2097152,
+          "byte_budget": 8388608
+        },
+        "result_cache_bytes": 12759740,
+        "source_spec_sha256": "3bf6499fe8a34922bef4e0b5638317892a965096d6e658095fdf7726175c93d7"
+      },
+      "wasm": {
+        "initial_navigation_to_render_ms": 150,
+        "warm_zoom_median_ms": 16.19999998807907,
+        "warm_zoom_max_ms": 17.299999952316284,
+        "zoom_samples": 6,
+        "zoom_samples_ms": [
+          4.700000047683716,
+          17.200000047683716,
+          17.299999952316284,
+          16.100000023841858,
+          15.600000023841858,
+          16.299999952316284
+        ],
+        "result_cache_bytes": 847706,
+        "numeric_backend": {
+          "requested": "wasm",
+          "actual": "wasm",
+          "wasm_evaluations": 28375,
+          "fallback_evaluations": 0,
+          "reason": "wasm real arithmetic",
+          "module_bytes": 147,
+          "counter_scope": "cumulative for cached program"
+        },
+        "source_spec_sha256": "a683ba64d5b85b7267e9ea2b8d37c5284433e1fed5b0b373c3227721d2747352"
+      }
+    },
+    "renderer_sha256": "370bd3cc4763bea57ef8dfd511c8dc0700aa684107048ba45784fa4123bbfc68",
+    "method": "Six sequential 0.84-factor zoom operations after remount; elapsed from zoom call to wolfviz:rendered event. Cold navigation-to-render is separate. No cross-machine speed guarantee."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@wolfsymb/viz",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portable WolfSymb SVG renderer and restricted numeric runtime",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node build.mjs && node --test build/engine.test.cjs",
+    "test:browser": "playwright test",
+    "test:release": "playwright test --config playwright.release.config.ts"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "0.9.12",
+    "mathjax-full": "3.2.2",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "@types/node": "22.19.1",
+    "@types/three": "0.186.0",
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "@xmldom/xmldom": "0.9.12"
+  }
+}

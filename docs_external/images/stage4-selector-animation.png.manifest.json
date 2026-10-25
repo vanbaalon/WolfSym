@@ -1,0 +1,99 @@
+{
+  "schema": "wolfsymb.visual/1",
+  "renderer": "wolfviz-svg/0.1",
+  "quality": "sampled",
+  "precision_bits": 53,
+  "sampling_algorithm": "adaptive1d-v1",
+  "sampling_budget": 8192,
+  "evaluations": [
+    353
+  ],
+  "unresolved_intervals": [
+    []
+  ],
+  "exclusions": [
+    []
+  ],
+  "figure_size_px": [
+    840,
+    500
+  ],
+  "theme": "paper",
+  "hidden_layers": [],
+  "parameters": {
+    "f5438dd1906c2a3b71a12cf537905e9a193486c10cc130d20062351420a07ea0": 1
+  },
+  "domain": [
+    -6,
+    6
+  ],
+  "yrange": [
+    -1.5,
+    1.5
+  ],
+  "aspect": "auto",
+  "scene": [],
+  "interaction": {
+    "selection": null,
+    "probes": [
+      {
+        "id": "At x=1",
+        "x": 1,
+        "y": 0
+      }
+    ]
+  },
+  "interaction_config": {
+    "animation": {
+      "input": "f5438dd1906c2a3b71a12cf537905e9a193486c10cc130d20062351420a07ea0",
+      "loop": true,
+      "seconds": 4
+    },
+    "probes": [
+      {
+        "id": "At x=1",
+        "x": 1,
+        "y": 0
+      }
+    ]
+  },
+  "sources": [
+    {
+      "context": {
+        "characteristic": 0,
+        "conventions": {}
+      },
+      "context_hash": "ctx:e603fb8652fd524e",
+      "expression": "(sin (* k x))",
+      "expression_hash": "aa15c72b37e4bd84d6a6c90a723da1a6d5e4b939629b42cc589b37abf3c88773",
+      "latex": "\\sin\\left(k x\\right)",
+      "symbols": [
+        {
+          "assumptions": 0,
+          "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+          "name": "x"
+        },
+        {
+          "assumptions": 0,
+          "id": "f5438dd1906c2a3b71a12cf537905e9a193486c10cc130d20062351420a07ea0",
+          "name": "k"
+        }
+      ]
+    }
+  ],
+  "rasterized_layers": [
+    "figure"
+  ],
+  "label_layout": {
+    "algorithm": "candidates-grid-v2",
+    "placements": []
+  },
+  "math_fonts": "MathJax TeX SVG paths",
+  "warnings": [
+    [
+      "Heuristic float64 samples; no enclosure or global completeness guarantee."
+    ]
+  ],
+  "spec_digest": "012a0daedea9b7d930635d265c5cddef163d0cf3bbf8752a96dffc20ac4833ba",
+  "format": "png"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "wasm",
+  "file": "stage9-10-wasm.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "bc6686b5724dc9aa33d58a5b73e89de5c5dcde098d7dd0882607613a68337114",
+  "specSha256": "a683ba64d5b85b7267e9ea2b8d37c5284433e1fed5b0b373c3227721d2747352",
+  "pngSha256": "ee3292040aa8b28b36419084d0242e77720fae4e9b63f4278f8421f943c6c494",
+  "renderer": "offline-browser"
+}

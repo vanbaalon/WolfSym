@@ -1,0 +1,16 @@
+{
+  "name": "strategy",
+  "file": "stage8-strategy.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "6061dfa2e16abcf2134aece4fcecaa7b5f6772d90abdeec6496d302a2af43255",
+  "specSha256": "afc7a21d655ab782bcdd7022e69357565459dd1bf9fe19a52dd25b3fc447163a",
+  "pngSha256": "cf1b20bc588d3c590b4bef59cc6bbab3de9012543f0fa7d4dba64192d2a362b8",
+  "renderer": "offline-browser"
+}

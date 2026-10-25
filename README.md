@@ -125,6 +125,45 @@ The very large ratios are algorithmic: lazy series against Mathematica's `Series
 - [Function reference](docs_external/reference/index.md): one page per function with usage, details, definition, executed examples, algorithms and credits, related functions.
 - [User guide](docs_external/user_guide.md) and [semantics](docs_external/semantics.md) (the precise contract).
 
+## Interactive graphics
+
+`wolfsymb.viz` provides portable 2D and 3D plots with browser-side sliders, pan/zoom,
+source inspection, immutable 2D graphics primitives, offline HTML and vector math labels. No kernel is needed
+once an HTML figure is created. See the [graphics guide](docs_external/visualization.md)
+and [runnable gallery](examples/visual_system.py) for supported functions,
+export dependencies and current limits. The [primitive gallery](examples/graphics_primitives.py)
+and [composition gallery](examples/graphics_composition.py) cover primitives,
+overlays, nested grids, insets, shared controls/axes and vector legends/colorbars.
+The [ten-stage roadmap](docs_external/visualization-roadmap.md) records completed
+Stages 1–10 and their supported interfaces and limits. The [scientific 2D guide](docs_external/visualization-2d.md) and [58-panel gallery](examples/graphics_2d.py) cover density, contours, complex views, fields, statistics and supplied spatial data.
+The [local interaction guide](docs_external/visualization-interaction.md) and
+[interaction gallery](examples/graphics_interaction.py) cover bounded selectors, draggable
+locators, pinned probes, linked row selection, playback, undo/replay and cancellable workers.
+The [3D guide](docs_external/visualization-3d.md) and [3D gallery](examples/graphics_3d.py) cover
+surfaces, parametric curves and surfaces, meshes, primitives, cameras and picking.
+3D views include configurable colored lighting and screen-width curves, with
+fast label projection during orbit/pan/zoom and settled collision routing.
+The [advanced 3D guide](docs_external/visualization-advanced3d.md) and
+[advanced gallery](examples/graphics_advanced3d.py) cover clipping and sections,
+implicit surfaces, scalar slices, vector fields, streamlines, volumes and shared scales.
+The [complex-analysis guide](docs_external/visualization-complex.md) and
+[complex gallery](examples/graphics_complex.py) add editable paths/cuts, optional interactive 3D Riemann sheet views, log/power sheets,
+linked value views, numerical zero/pole estimates and offline core-seeded HPL/GPL continuation.
+The [algebra/proof guide](docs_external/visualization-algebra.md) and
+[algebra gallery](examples/graphics_algebra.py) cover shared expression DAGs, typed tensor ports,
+rewrite comparisons, core-checked tensor certificate records and native strategy timelines.
+Stage 3's [2D coverage contract](docs_external/visualization-stage3.md) and
+[core-agent handoff](docs_external/upstream-graphics-stage3-tasks.md) track the
+expanded plot families and missing mathematical interfaces separately.
+
+```python
+from wolfsymb import symbols, sin
+from wolfsymb import viz
+x, a = symbols("x a")
+viz.explore(sin(a*x), x=(-6, 6),
+            parameters={a: viz.slider(.1, 4, value=1)}).show()
+```
+
 ## Build
 
 Requirements: a C++20 compiler, CMake ≥ 3.24, FLINT 3 (`brew install flint`),
@@ -165,5 +204,11 @@ tests         Catch2 (cpp/), pytest (unit/, property/, fuzz/, golden/), differen
 reference     Mathematica prototype and reference outputs (to be added)
 docs_external semantics.md (the contract) and ADRs
 ```
+
+The [scale and release guide](docs_external/visualization-release.md) covers
+packed data, core numeric services, optional WASM, notebook output and reproducible
+publication. Core scripts can generate plots directly; run
+`wolfsymb run --figures examples/graphics_script.ws` for a portable gallery.
+
 
 A calculation can be aborted while retaining its context using `abort_scope` / `AbortController`, or `abort()` in a script. See [abort and continuation](docs_external/abort-and-continue.md).

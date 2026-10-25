@@ -1,0 +1,16 @@
+{
+  "name": "hpl",
+  "file": "stage7-hpl.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "f1d3e7313f56224bf828851eeebe668d547778587bb46845c7ca2759eb878635",
+  "specSha256": "d6b4e6c02a31cec175c5185350aa17452b7f36bc3ec14a25114b4dd8916bff70",
+  "pngSha256": "8be54050e3554fd490d3b0aa48b0028e956a0ab7d852ddbd3f3550df39093aea",
+  "renderer": "offline-browser"
+}

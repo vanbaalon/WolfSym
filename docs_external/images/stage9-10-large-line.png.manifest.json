@@ -1,0 +1,16 @@
+{
+  "name": "large-line",
+  "file": "stage9-10-large-line.png",
+  "backend": "svg",
+  "viewport": {
+    "width": 1164,
+    "height": 850
+  },
+  "figureWidth": 1100,
+  "width": 1098,
+  "height": 649,
+  "htmlSha256": "f117e635a119a33ff5c6427e92e45a6378ea4b9e1182918dbe51e52733f75e84",
+  "specSha256": "689190f8a9ebff688bdaac6baf8c3baf20734c328f6459874dd553a738781a42",
+  "pngSha256": "385c683805121d5fdb12cb793e88ba0b324c91d3a8dbbfb5b1980491df64e387",
+  "renderer": "offline-browser"
+}

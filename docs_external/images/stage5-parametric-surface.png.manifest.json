@@ -1,0 +1,581 @@
+{
+  "lights": [
+    {
+      "color": "#ffffff",
+      "intensity": 0.32,
+      "kind": "ambient",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "color": "#ffe0b2",
+      "intensity": 2,
+      "kind": "directional",
+      "position": [
+        3,
+        -4,
+        6
+      ]
+    },
+    {
+      "color": "#91b9ff",
+      "intensity": 1.15,
+      "kind": "directional",
+      "position": [
+        -4,
+        -1,
+        2
+      ]
+    },
+    {
+      "color": "#ffc5d6",
+      "intensity": 1.1,
+      "kind": "directional",
+      "position": [
+        1,
+        4,
+        3
+      ]
+    }
+  ],
+  "schema": "wolfsymb.visual/5",
+  "renderer": "three-svg/0.186.1",
+  "quality": "sampled_or_supplied_or_user_geometry",
+  "precision_bits": 53,
+  "render_geometry_precision_bits": 32,
+  "coordinate_normalization": "uniform centered scene units",
+  "backend": "projected-vector",
+  "rasterized_layers": [
+    "figure"
+  ],
+  "vector_limitations": [
+    "Painter triangle depth sorting; intersections and transparency may differ from depth-buffered WebGL. No textures, shadows or advanced shading."
+  ],
+  "bounds": [
+    [
+      -2.8600000000000003,
+      2.8600000000000003
+    ],
+    [
+      -2.8600000000000003,
+      2.8600000000000003
+    ],
+    [
+      -0.6599999999999999,
+      0.6599999999999999
+    ]
+  ],
+  "camera": {
+    "fov": 42,
+    "position": [
+      3.2,
+      -4.5,
+      3
+    ],
+    "projection": "perspective",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "up": [
+      0,
+      0,
+      1
+    ],
+    "zoom": 1.7820085796398877
+  },
+  "parameters": {},
+  "hidden_layers": [],
+  "selection3d": null,
+  "geometry": {
+    "evaluations": 1681,
+    "invalid_samples": 0,
+    "skipped_cells": 0,
+    "vertices": 1681,
+    "triangles": 3200,
+    "degenerate_triangles": 0,
+    "warnings": [
+      "Float64 sampled geometry or supplied data; no global completeness or topology certificate."
+    ]
+  },
+  "scene3d": [
+    {
+      "id": "object:0",
+      "kind": "parametric_surface",
+      "label": "(2+.6\\cos v)(\\cos u,\\sin u),\\ .6\\sin v",
+      "metadata": {},
+      "name": "parametric_surface",
+      "program": {
+        "branch": "principal; negative real axis approached from +i0",
+        "dtype": "real",
+        "function_semantics": [
+          {
+            "arity": 1,
+            "branch": "",
+            "browser_evaluator": "float64",
+            "domain": "C -> C",
+            "head": "cos",
+            "native_evaluators": {
+              "arb_complex": true,
+              "arb_real": true,
+              "codegen_complex": true,
+              "codegen_real": true,
+              "diff": true,
+              "exact": true,
+              "series": true
+            },
+            "trust": ""
+          },
+          {
+            "arity": 1,
+            "branch": "",
+            "browser_evaluator": "float64",
+            "domain": "C -> C",
+            "head": "sin",
+            "native_evaluators": {
+              "arb_complex": true,
+              "arb_real": true,
+              "codegen_complex": true,
+              "codegen_real": true,
+              "diff": true,
+              "exact": true,
+              "series": true
+            },
+            "trust": ""
+          }
+        ],
+        "guards": [],
+        "instructions": [
+          {
+            "id": "56febf1aa7f65a920f8b220182bee29a828de4e4a07ac85ff9adbfc37f2eb225",
+            "op": "input"
+          },
+          {
+            "args": [
+              0
+            ],
+            "op": "cos"
+          },
+          {
+            "exact": "2",
+            "op": "number",
+            "value": [
+              2,
+              0
+            ]
+          },
+          {
+            "exact": "3/5",
+            "op": "number",
+            "value": [
+              0.6,
+              0
+            ]
+          },
+          {
+            "id": "4e24959573af4b519f431ad375c0c95ab1fb1ab3d22401a9224f89ccd3167b31",
+            "op": "input"
+          },
+          {
+            "args": [
+              4
+            ],
+            "op": "cos"
+          },
+          {
+            "args": [
+              3,
+              5
+            ],
+            "op": "mul"
+          },
+          {
+            "args": [
+              2,
+              6
+            ],
+            "op": "add"
+          },
+          {
+            "args": [
+              1,
+              7
+            ],
+            "op": "mul"
+          },
+          {
+            "args": [
+              0
+            ],
+            "op": "sin"
+          },
+          {
+            "args": [
+              9,
+              7
+            ],
+            "op": "mul"
+          },
+          {
+            "args": [
+              4
+            ],
+            "op": "sin"
+          },
+          {
+            "args": [
+              3,
+              11
+            ],
+            "op": "mul"
+          }
+        ],
+        "outputs": [
+          8,
+          10,
+          12
+        ],
+        "sources": [
+          {
+            "context_hash": "ctx:e603fb8652fd524e",
+            "expression": "(* (cos u) (+ (* 3/5 (cos v)) 2))",
+            "expression_hash": "142662d87ff212b5a87a1bea22bde6b891385d7020bcf50e45a2aee1427a9d1c",
+            "latex": "\\cos\\left(u\\right) \\left(\\frac{3 \\cos\\left(v\\right)}{5} + 2\\right)",
+            "symbols": [
+              {
+                "assumptions": 0,
+                "id": "4e24959573af4b519f431ad375c0c95ab1fb1ab3d22401a9224f89ccd3167b31",
+                "name": "v"
+              },
+              {
+                "assumptions": 0,
+                "id": "56febf1aa7f65a920f8b220182bee29a828de4e4a07ac85ff9adbfc37f2eb225",
+                "name": "u"
+              }
+            ]
+          },
+          {
+            "context_hash": "ctx:e603fb8652fd524e",
+            "expression": "(* (sin u) (+ (* 3/5 (cos v)) 2))",
+            "expression_hash": "de8b2dbd3dddf5ce11d1a7965316026241d256604e61403c29a2dded7a84e9e6",
+            "latex": "\\sin\\left(u\\right) \\left(\\frac{3 \\cos\\left(v\\right)}{5} + 2\\right)",
+            "symbols": [
+              {
+                "assumptions": 0,
+                "id": "4e24959573af4b519f431ad375c0c95ab1fb1ab3d22401a9224f89ccd3167b31",
+                "name": "v"
+              },
+              {
+                "assumptions": 0,
+                "id": "56febf1aa7f65a920f8b220182bee29a828de4e4a07ac85ff9adbfc37f2eb225",
+                "name": "u"
+              }
+            ]
+          },
+          {
+            "context_hash": "ctx:e603fb8652fd524e",
+            "expression": "(* 3/5 (sin v))",
+            "expression_hash": "efe0a8b14d880d349e8834d56ed2903d1733a2609d7e49842da0f69ff439dab6",
+            "latex": "\\frac{3 \\sin\\left(v\\right)}{5}",
+            "symbols": [
+              {
+                "assumptions": 0,
+                "id": "4e24959573af4b519f431ad375c0c95ab1fb1ab3d22401a9224f89ccd3167b31",
+                "name": "v"
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "id": "56febf1aa7f65a920f8b220182bee29a828de4e4a07ac85ff9adbfc37f2eb225",
+            "latex": "u",
+            "name": "u"
+          },
+          {
+            "id": "4e24959573af4b519f431ad375c0c95ab1fb1ab3d22401a9224f89ccd3167b31",
+            "latex": "v",
+            "name": "v"
+          }
+        ]
+      },
+      "ranges": [
+        [
+          0,
+          6.283185307179586
+        ],
+        [
+          0,
+          6.283185307179586
+        ]
+      ],
+      "resolution": 40,
+      "style": {
+        "color": "#168574",
+        "opacity": 1,
+        "size": 5,
+        "width": 2,
+        "wireframe": false
+      },
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "figure_size_px": [
+    840,
+    570
+  ],
+  "math_fonts": "MathJax TeX SVG paths",
+  "label_layout": [
+    {
+      "id": "axis:0",
+      "x": 472.278369129478,
+      "y": 508.6763656176734,
+      "preferred": [
+        472.278369129478,
+        508.6763656176734
+      ],
+      "box": {
+        "x": 464.70221018908063,
+        "y": 502.6763656176734,
+        "width": 15.152317880794701,
+        "height": 12
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:0:0",
+      "x": 155.1146874433358,
+      "y": 370.686178796418,
+      "preferred": [
+        163.59868744333582,
+        362.202178796418
+      ],
+      "box": {
+        "x": 140.1146874433358,
+        "y": 364.186178796418,
+        "width": 30,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:0:0.5",
+      "x": 300.41469849774205,
+      "y": 421.3296954207869,
+      "preferred": [
+        300.41469849774205,
+        421.3296954207869
+      ],
+      "box": {
+        "x": 297.41469849774205,
+        "y": 414.8296954207869,
+        "width": 6,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:0:1",
+      "x": 455.7036141859765,
+      "y": 483.6231265149202,
+      "preferred": [
+        464.1876141859765,
+        492.1071265149202
+      ],
+      "box": {
+        "x": 443.7036141859765,
+        "y": 477.1231265149202,
+        "width": 24,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 3,
+      "outside": false
+    },
+    {
+      "id": "axis:1",
+      "x": 683.709492109516,
+      "y": 317.1388875694762,
+      "preferred": [
+        683.709492109516,
+        317.1388875694762
+      ],
+      "box": {
+        "x": 679.1654426504742,
+        "y": 311.1388875694762,
+        "width": 9.088098918083462,
+        "height": 12
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:1:0",
+      "x": 493.43972315548774,
+      "y": 489.1283435528087,
+      "preferred": [
+        481.43972315548774,
+        489.1283435528087
+      ],
+      "box": {
+        "x": 478.43972315548774,
+        "y": 482.6283435528087,
+        "width": 30,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:1:0.5",
+      "x": 584.5481019379057,
+      "y": 393.09628084132476,
+      "preferred": [
+        584.5481019379057,
+        393.09628084132476
+      ],
+      "box": {
+        "x": 581.5481019379057,
+        "y": 386.59628084132476,
+        "width": 6,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:1:1",
+      "x": 656.8020905307286,
+      "y": 326.38333103662893,
+      "preferred": [
+        665.2860905307286,
+        317.89933103662895
+      ],
+      "box": {
+        "x": 644.8020905307286,
+        "y": 319.88333103662893,
+        "width": 24,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 1,
+      "outside": false
+    },
+    {
+      "id": "axis:2",
+      "x": 131.1828546001477,
+      "y": 263.80293152939464,
+      "preferred": [
+        131.1828546001477,
+        263.80293152939464
+      ],
+      "box": {
+        "x": 125.0239142027967,
+        "y": 257.80293152939464,
+        "width": 12.317880794701987,
+        "height": 12
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:2:0",
+      "x": 145.58737569884863,
+      "y": 341.03016664851356,
+      "preferred": [
+        154.07137569884864,
+        349.51416664851354
+      ],
+      "box": {
+        "x": 130.58737569884863,
+        "y": 334.53016664851356,
+        "width": 30,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:2:0.5",
+      "x": 149.53840080827047,
+      "y": 313.5186016032324,
+      "preferred": [
+        149.53840080827047,
+        313.5186016032324
+      ],
+      "box": {
+        "x": 146.53840080827047,
+        "y": 307.0186016032324,
+        "width": 6,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:2:1",
+      "x": 136.35404423670593,
+      "y": 284.6778877471218,
+      "preferred": [
+        144.83804423670594,
+        276.19388774712183
+      ],
+      "box": {
+        "x": 124.35404423670593,
+        "y": 278.1778877471218,
+        "width": 24,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    }
+  ],
+  "spec_digest": "9ef2559254767473bc0d22c13fccbbf2469356ad34cf2b956d9de2c2d7e81b43",
+  "format": "png"
+}

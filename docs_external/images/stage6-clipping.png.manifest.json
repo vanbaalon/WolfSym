@@ -1,0 +1,17 @@
+{
+  "name": "clipping",
+  "file": "stage6-clipping.png",
+  "backend": "webgl2",
+  "viewport": {
+    "width": 904,
+    "height": 850
+  },
+  "figureWidth": 840,
+  "width": 838,
+  "height": 649,
+  "htmlSha256": "7d0423f298cba499d0f6fc7907c13913c1ec27b52be36872608c189b1a0906c3",
+  "specSha256": "39bf42db9910b274f7c2bf14813ddba35dd8f203c3203b7a9e71faed2fbf0b73",
+  "pngSha256": "c6d3f9b10129542d8db2b23adc5b18bfed0d854608d591661bedda0a00e405a2",
+  "renderer": "offline-browser",
+  "representation": "webgl2-raster"
+}

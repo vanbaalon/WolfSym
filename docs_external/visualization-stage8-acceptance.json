@@ -1,0 +1,82 @@
+{
+  "stage": 8,
+  "status": "complete",
+  "date": "2026-10-25",
+  "checks": {
+    "python_graphics_and_examples": 281,
+    "runtime_full": 84,
+    "browser_full": 72,
+    "total_unique": 437,
+    "python_stage8": 23,
+    "browser_stage8": 7,
+    "typecheck": "pass",
+    "ruff_new_python": "pass",
+    "coverage_note": "Complete Python graphics/examples, runtime and browser regression suites passed. After final diagram spacing and timeline label changes, runtime and seven algebra browser tests passed again. Final one-frame control hiding was typechecked, built and exercised by all ten regenerated gallery captures.",
+    "saved_spec_schema_validation": "all 10 pass",
+    "thumbnail_and_source_hashes": "all 10 pass",
+    "documentation_image_and_source_hashes": "all 10 pass",
+    "python_recheck_from_saved_json": {
+      "proof-history": [
+        true,
+        true
+      ],
+      "certificate": [
+        true
+      ],
+      "rejected": [
+        false
+      ],
+      "strategy": [
+        true
+      ],
+      "rewrite": [
+        null
+      ]
+    },
+    "visual_review": "DAG, tensor ports, rewrite certificate and timeline reviewed; tensor port slot and index labels separated."
+  },
+  "gallery_pages": 10,
+  "documentation_images": 10,
+  "features": [
+    "native expression DAGs with stable hashes, context and argument paths",
+    "collapse with shared-descendant preservation, keyboard selection and source inspection",
+    "typed tensor ports, free legs, typed zero, variance, term-local binding and ordered slots",
+    "signed prepared slot symmetries and existing core canonical views",
+    "structural before/after diffs and continuous proof histories",
+    "existing simplify report adapter with real costs, recorded conditions and strategy timelines",
+    "independently checked tensor certificates, exact native action replay and explicit unchecked/rejected statuses",
+    "exact portable source, offline SVG math, pan/zoom/fit, shared undo and composed documents"
+  ],
+  "budgets": {
+    "spec_bytes": 1000000,
+    "source_bytes": 262144,
+    "graphs": 65,
+    "steps": 64,
+    "nodes_per_graph": 256,
+    "edges_per_graph": 1024,
+    "total_nodes": 2048,
+    "total_edges": 8192,
+    "native_source_occurrences": 4096,
+    "native_source_depth": 48,
+    "tensor_terms": 16,
+    "tensor_factors": 64,
+    "tensor_spaces": 32,
+    "tensor_heads": 64,
+    "tensor_slots": 16,
+    "declared_symmetries": 128,
+    "prepared_permutations": 16,
+    "certificate_entries": 64
+  },
+  "remaining_limits": [
+    "The kernel-free browser displays checks recorded at export; Python recheck_diagram reruns supported checks.",
+    "Payload checksums detect changes but do not authenticate files or certify arbitrary edits to diagram graphics.",
+    "Structural comparisons are explanatory diagrams, not algebraic proofs.",
+    "Native Expr and TensorExpr models are supported. NCElement.to_expr() exists; complete NC declaration/reduction-trace transport is a follow-up.",
+    "Arbitrary custom-head binder semantics are not inferred. Typed tensor binders and slots are explicit.",
+    "Layouts are bounded and deterministic, without globally optimal edge routing; dense graphs need collapse and zoom.",
+    "Elapsed time is absent when the existing core report does not record it."
+  ],
+  "browser_bundle_sha256": "14bc123a2d947884af2afdfcf89722f8fb157559d0bb549fca4a5a84aa4a9596",
+  "node_export_sha256": "87c16f6b36bc547def3e43c24f5597c6dab0213a56862e0da4355cf60c909f94",
+  "gallery_manifest_sha256": "75cac834bbce192ee3acd05f7bc1b0dbd76462e95d5ec384f81779b6bfc99b11"
+}

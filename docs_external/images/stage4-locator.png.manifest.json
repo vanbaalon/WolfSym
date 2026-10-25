@@ -1,0 +1,386 @@
+{
+  "schema": "wolfsymb.visual/4",
+  "renderer": "wolfviz-svg/0.4",
+  "quality": "sampled-or-supplied-data",
+  "precision_bits": 53,
+  "sampling_algorithm": null,
+  "sampling_budget": 0,
+  "evaluations": [],
+  "unresolved_intervals": [],
+  "exclusions": [],
+  "figure_size_px": [
+    840,
+    580
+  ],
+  "theme": "paper",
+  "hidden_layers": [],
+  "parameters": {
+    "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb": 0.5,
+    "481ea1eee5dc75252a68fcff557d676fa9cdeced3721b5b581a0088cd38954c5": 0,
+    "f5438dd1906c2a3b71a12cf537905e9a193486c10cc130d20062351420a07ea0": 1
+  },
+  "domain": [
+    -3,
+    3
+  ],
+  "yrange": [
+    -3,
+    3
+  ],
+  "aspect": "auto",
+  "scene": [],
+  "scientific": [
+    {
+      "id": "plot:0",
+      "kind": "field",
+      "mode": "density",
+      "quality": "sampled",
+      "precision_bits": 53,
+      "evaluations": 4705,
+      "invalid_samples": 0,
+      "unresolved_cells": [],
+      "warnings": [
+        "Float64 sampled geometry; no global completeness or topology certificate."
+      ],
+      "sources": [
+        {
+          "context_hash": "ctx:e603fb8652fd524e",
+          "expression": "(exp (* -1 k (+ (^ (+ (* -1 a) x) 2) (^ (+ (* -1 b) y) 2))))",
+          "expression_hash": "ab991887d23c79adc5a88dee5d88d89f4273f84779fbe59da864880f204556d8",
+          "latex": "e^{-k \\left(\\left(x - a\\right)^{2} + \\left(y - b\\right)^{2}\\right)}",
+          "symbols": [
+            {
+              "assumptions": 0,
+              "id": "481ea1eee5dc75252a68fcff557d676fa9cdeced3721b5b581a0088cd38954c5",
+              "name": "b"
+            },
+            {
+              "assumptions": 0,
+              "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+              "name": "y"
+            },
+            {
+              "assumptions": 0,
+              "id": "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb",
+              "name": "a"
+            },
+            {
+              "assumptions": 0,
+              "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+              "name": "x"
+            },
+            {
+              "assumptions": 0,
+              "id": "f5438dd1906c2a3b71a12cf537905e9a193486c10cc130d20062351420a07ea0",
+              "name": "k"
+            }
+          ]
+        }
+      ],
+      "function_semantics": [
+        {
+          "arity": 1,
+          "branch": "",
+          "browser_evaluator": "float64",
+          "domain": "C -> C",
+          "head": "exp",
+          "native_evaluators": {
+            "arb_complex": true,
+            "arb_real": true,
+            "codegen_complex": true,
+            "codegen_real": true,
+            "diff": true,
+            "exact": true,
+            "series": true
+          },
+          "trust": ""
+        }
+      ],
+      "branch": "principal; negative real axis approached from +i0",
+      "vertices": 0,
+      "termination": [],
+      "raster": true,
+      "raster_resolution": [
+        48,
+        48
+      ]
+    }
+  ],
+  "plots": [
+    {
+      "color": "#3067c9",
+      "color_scale": {
+        "colors": [
+          "#440154",
+          "#3b528b",
+          "#21918c",
+          "#5ec962",
+          "#fde725"
+        ],
+        "domain": [
+          5.905303998944039e-10,
+          0.9394130628134758
+        ],
+        "norm": "linear",
+        "threshold": 1
+      },
+      "complex_input": false,
+      "component": "re",
+      "contour_labels": false,
+      "duration": 10,
+      "flow_arrows": true,
+      "flow_color": false,
+      "hatch": false,
+      "id": "plot:0",
+      "kind": "field",
+      "label": "e^{-k \\left(\\left(x - a\\right)^{2} + \\left(y - b\\right)^{2}\\right)}",
+      "levels": [
+        0.09394130681282495,
+        0.1878826130351195,
+        0.281823919257414,
+        0.3757652254797086,
+        0.4697065317020031,
+        0.5636478379242976,
+        0.6575891441465922,
+        0.7515304503688868,
+        0.8454717565911813
+      ],
+      "mode": "density",
+      "normalize": false,
+      "program": {
+        "branch": "principal; negative real axis approached from +i0",
+        "dtype": "real",
+        "function_semantics": [
+          {
+            "arity": 1,
+            "branch": "",
+            "browser_evaluator": "float64",
+            "domain": "C -> C",
+            "head": "exp",
+            "native_evaluators": {
+              "arb_complex": true,
+              "arb_real": true,
+              "codegen_complex": true,
+              "codegen_real": true,
+              "diff": true,
+              "exact": true,
+              "series": true
+            },
+            "trust": ""
+          }
+        ],
+        "guards": [],
+        "instructions": [
+          {
+            "exact": "-1",
+            "op": "number",
+            "value": [
+              -1,
+              0
+            ]
+          },
+          {
+            "id": "f5438dd1906c2a3b71a12cf537905e9a193486c10cc130d20062351420a07ea0",
+            "op": "input"
+          },
+          {
+            "id": "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb",
+            "op": "input"
+          },
+          {
+            "args": [
+              0,
+              2
+            ],
+            "op": "mul"
+          },
+          {
+            "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+            "op": "input"
+          },
+          {
+            "args": [
+              3,
+              4
+            ],
+            "op": "add"
+          },
+          {
+            "exact": "2",
+            "op": "number",
+            "value": [
+              2,
+              0
+            ]
+          },
+          {
+            "args": [
+              5,
+              6
+            ],
+            "op": "pow"
+          },
+          {
+            "id": "481ea1eee5dc75252a68fcff557d676fa9cdeced3721b5b581a0088cd38954c5",
+            "op": "input"
+          },
+          {
+            "args": [
+              0,
+              8
+            ],
+            "op": "mul"
+          },
+          {
+            "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+            "op": "input"
+          },
+          {
+            "args": [
+              9,
+              10
+            ],
+            "op": "add"
+          },
+          {
+            "args": [
+              11,
+              6
+            ],
+            "op": "pow"
+          },
+          {
+            "args": [
+              7,
+              12
+            ],
+            "op": "add"
+          },
+          {
+            "args": [
+              0,
+              1,
+              13
+            ],
+            "op": "mul"
+          },
+          {
+            "args": [
+              14
+            ],
+            "op": "exp"
+          }
+        ],
+        "outputs": [
+          15
+        ],
+        "sources": [
+          {
+            "context_hash": "ctx:e603fb8652fd524e",
+            "expression": "(exp (* -1 k (+ (^ (+ (* -1 a) x) 2) (^ (+ (* -1 b) y) 2))))",
+            "expression_hash": "ab991887d23c79adc5a88dee5d88d89f4273f84779fbe59da864880f204556d8",
+            "latex": "e^{-k \\left(\\left(x - a\\right)^{2} + \\left(y - b\\right)^{2}\\right)}",
+            "symbols": [
+              {
+                "assumptions": 0,
+                "id": "481ea1eee5dc75252a68fcff557d676fa9cdeced3721b5b581a0088cd38954c5",
+                "name": "b"
+              },
+              {
+                "assumptions": 0,
+                "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+                "name": "y"
+              },
+              {
+                "assumptions": 0,
+                "id": "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb",
+                "name": "a"
+              },
+              {
+                "assumptions": 0,
+                "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                "name": "x"
+              },
+              {
+                "assumptions": 0,
+                "id": "f5438dd1906c2a3b71a12cf537905e9a193486c10cc130d20062351420a07ea0",
+                "name": "k"
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+            "latex": "x",
+            "name": "x"
+          },
+          {
+            "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+            "latex": "y",
+            "name": "y"
+          }
+        ]
+      },
+      "resolution": 48,
+      "seed": 17,
+      "seeds": [],
+      "show_colorbar": true,
+      "steps": 400,
+      "width": 1.7
+    }
+  ],
+  "scales": {
+    "x": {
+      "type": "linear"
+    },
+    "y": {
+      "type": "linear"
+    }
+  },
+  "data_context": {},
+  "interaction": {
+    "selection": null,
+    "probes": [
+      {
+        "id": "Origin",
+        "x": 0,
+        "y": 0
+      }
+    ]
+  },
+  "interaction_config": {
+    "animation": {
+      "input": "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb",
+      "loop": false,
+      "seconds": 5
+    },
+    "locators": [
+      {
+        "id": "locator:0",
+        "label": "Gaussian centre",
+        "x": "a72cfe1484ce00b749c4f12446819365d96b3dc4d6d48bb58c7385b0888f91eb",
+        "y": "481ea1eee5dc75252a68fcff557d676fa9cdeced3721b5b581a0088cd38954c5"
+      }
+    ],
+    "probes": [
+      {
+        "id": "Origin",
+        "x": 0,
+        "y": 0
+      }
+    ]
+  },
+  "sources": [],
+  "rasterized_layers": [
+    "figure"
+  ],
+  "label_layout": {
+    "algorithm": "candidates-grid-v2",
+    "placements": []
+  },
+  "math_fonts": "MathJax TeX SVG paths",
+  "warnings": [],
+  "spec_digest": "704f4149aa4aaa33413fa40bebb0ffc9c39414786b273c43a496d91089868b90",
+  "format": "png"
+}

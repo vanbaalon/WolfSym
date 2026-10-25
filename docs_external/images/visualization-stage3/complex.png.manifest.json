@@ -1,0 +1,1832 @@
+{
+  "schema": "wolfsymb.visual/3",
+  "renderer": "wolfviz-document/0.3",
+  "precision_bits": 53,
+  "figure_size_px": [
+    1200,
+    1568
+  ],
+  "theme": "paper",
+  "trust": "sampled-and-user-geometry",
+  "bindings": [],
+  "links": {
+    "x": [],
+    "y": []
+  },
+  "colorbars": [],
+  "legend": "none",
+  "legend_entries": [
+    {
+      "id": "legend:0",
+      "label": "z",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:0",
+          "layer": "plot:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:1",
+      "label": "\\frac{1}{z}",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:1",
+          "layer": "plot:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:2",
+      "label": "\\log\\left(z\\right)",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:2",
+          "layer": "plot:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:3",
+      "label": "\\sqrt{z}",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:3",
+          "layer": "plot:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:4",
+      "label": "e^{z}",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:4",
+          "layer": "plot:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:5",
+      "label": "z^{2}",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:5",
+          "layer": "plot:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:6",
+      "label": "e^{\\mathrm{i} t} \\left(\\frac{t}{10} + 1\\right)",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:6",
+          "layer": "plot:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:7",
+      "label": "\\Re f",
+      "color": "#3067c9",
+      "targets": [
+        {
+          "panel": "panel:7",
+          "layer": "plot:0"
+        }
+      ]
+    },
+    {
+      "id": "legend:8",
+      "label": "\\Im f",
+      "color": "#b94d31",
+      "targets": [
+        {
+          "panel": "panel:7",
+          "layer": "plot:1"
+        }
+      ]
+    }
+  ],
+  "active": "panel:0",
+  "rasterized_layers": [
+    "figure"
+  ],
+  "panels": [
+    {
+      "id": "panel:0",
+      "name": "panel:0",
+      "rect": [
+        16,
+        48,
+        576,
+        360
+      ],
+      "domain": [
+        -2,
+        2
+      ],
+      "yrange": [
+        -2,
+        2
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "color": "#3067c9",
+          "color_scale": {
+            "colors": [
+              "#ff3030",
+              "#ffff30",
+              "#30ff30",
+              "#30ffff",
+              "#3030ff",
+              "#ff30ff",
+              "#ff3030"
+            ],
+            "domain": [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            "norm": "cyclic",
+            "threshold": 1
+          },
+          "complex_input": true,
+          "component": "re",
+          "contour_labels": false,
+          "duration": 10,
+          "flow_arrows": true,
+          "flow_color": false,
+          "hatch": false,
+          "id": "plot:0",
+          "kind": "field",
+          "label": "z",
+          "levels": [
+            -2.5132741228718345,
+            -1.8849555921538759,
+            -1.2566370614359172,
+            -0.6283185307179586,
+            0,
+            0.6283185307179586,
+            1.2566370614359172,
+            1.8849555921538759,
+            2.5132741228718345
+          ],
+          "mode": "domain-color",
+          "normalize": false,
+          "program": {
+            "branch": "principal; negative real axis approached from +i0",
+            "dtype": "complex",
+            "function_semantics": [],
+            "guards": [],
+            "instructions": [
+              {
+                "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                "op": "input"
+              }
+            ],
+            "outputs": [
+              0
+            ],
+            "sources": [
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "z",
+                "expression_hash": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                "latex": "z",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                    "name": "z"
+                  }
+                ]
+              }
+            ],
+            "variables": [
+              {
+                "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                "latex": "z",
+                "name": "z"
+              }
+            ]
+          },
+          "resolution": 64,
+          "seed": 17,
+          "seeds": [],
+          "show_colorbar": true,
+          "steps": 400,
+          "width": 1.7
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "field",
+          "mode": "domain-color",
+          "quality": "sampled",
+          "precision_bits": 53,
+          "evaluations": 8321,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [
+            "Float64 sampled geometry; no global completeness or topology certificate."
+          ],
+          "sources": [
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "z",
+              "expression_hash": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+              "latex": "z",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                  "name": "z"
+                }
+              ]
+            }
+          ],
+          "function_semantics": [],
+          "branch": "principal; negative real axis approached from +i0",
+          "vertices": 0,
+          "termination": [],
+          "raster": true,
+          "raster_resolution": [
+            64,
+            64
+          ]
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:1",
+      "name": "panel:1",
+      "rect": [
+        608,
+        48,
+        576,
+        360
+      ],
+      "domain": [
+        -2,
+        2
+      ],
+      "yrange": [
+        -2,
+        2
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "color": "#3067c9",
+          "color_scale": {
+            "colors": [
+              "#ff3030",
+              "#ffff30",
+              "#30ff30",
+              "#30ffff",
+              "#3030ff",
+              "#ff30ff",
+              "#ff3030"
+            ],
+            "domain": [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            "norm": "cyclic",
+            "threshold": 1
+          },
+          "complex_input": true,
+          "component": "re",
+          "contour_labels": false,
+          "duration": 10,
+          "flow_arrows": true,
+          "flow_color": false,
+          "hatch": false,
+          "id": "plot:0",
+          "kind": "field",
+          "label": "\\frac{1}{z}",
+          "levels": [
+            -2.5132741228718345,
+            -1.8849555921538759,
+            -1.2566370614359172,
+            -0.6283185307179586,
+            0,
+            0.6283185307179586,
+            1.2566370614359172,
+            1.8849555921538759,
+            2.5132741228718345
+          ],
+          "mode": "domain-color",
+          "normalize": false,
+          "program": {
+            "branch": "principal; negative real axis approached from +i0",
+            "dtype": "complex",
+            "function_semantics": [],
+            "guards": [
+              {
+                "kind": "nonzero",
+                "node": 0,
+                "owner": 2
+              }
+            ],
+            "instructions": [
+              {
+                "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                "op": "input"
+              },
+              {
+                "exact": "-1",
+                "op": "number",
+                "value": [
+                  -1,
+                  0
+                ]
+              },
+              {
+                "args": [
+                  0,
+                  1
+                ],
+                "op": "pow"
+              }
+            ],
+            "outputs": [
+              2
+            ],
+            "sources": [
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "(^ z -1)",
+                "expression_hash": "ae4cd53f8280be3173fb5d292e315ecaea809f1c6b2818a63b5f6b072390477e",
+                "latex": "\\frac{1}{z}",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                    "name": "z"
+                  }
+                ]
+              }
+            ],
+            "variables": [
+              {
+                "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                "latex": "z",
+                "name": "z"
+              }
+            ]
+          },
+          "resolution": 64,
+          "seed": 17,
+          "seeds": [],
+          "show_colorbar": true,
+          "steps": 400,
+          "width": 1.7
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "field",
+          "mode": "domain-color",
+          "quality": "sampled",
+          "precision_bits": 53,
+          "evaluations": 8321,
+          "invalid_samples": 5,
+          "unresolved_cells": [],
+          "warnings": [
+            "Float64 sampled geometry; no global completeness or topology certificate."
+          ],
+          "sources": [
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "(^ z -1)",
+              "expression_hash": "ae4cd53f8280be3173fb5d292e315ecaea809f1c6b2818a63b5f6b072390477e",
+              "latex": "\\frac{1}{z}",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                  "name": "z"
+                }
+              ]
+            }
+          ],
+          "function_semantics": [],
+          "branch": "principal; negative real axis approached from +i0",
+          "vertices": 0,
+          "termination": [],
+          "raster": true,
+          "raster_resolution": [
+            64,
+            64
+          ]
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:2",
+      "name": "panel:2",
+      "rect": [
+        16,
+        424,
+        576,
+        360
+      ],
+      "domain": [
+        -2,
+        2
+      ],
+      "yrange": [
+        -2,
+        2
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "color": "#3067c9",
+          "color_scale": {
+            "colors": [
+              "#ff3030",
+              "#ffff30",
+              "#30ff30",
+              "#30ffff",
+              "#3030ff",
+              "#ff30ff",
+              "#ff3030"
+            ],
+            "domain": [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            "norm": "cyclic",
+            "threshold": 1
+          },
+          "complex_input": true,
+          "component": "re",
+          "contour_labels": false,
+          "duration": 10,
+          "flow_arrows": true,
+          "flow_color": false,
+          "hatch": false,
+          "id": "plot:0",
+          "kind": "field",
+          "label": "\\log\\left(z\\right)",
+          "levels": [
+            -2.5132741228718345,
+            -1.8849555921538759,
+            -1.2566370614359172,
+            -0.6283185307179586,
+            0,
+            0.6283185307179586,
+            1.2566370614359172,
+            1.8849555921538759,
+            2.5132741228718345
+          ],
+          "mode": "domain-color",
+          "normalize": false,
+          "program": {
+            "branch": "principal; negative real axis approached from +i0",
+            "dtype": "complex",
+            "function_semantics": [
+              {
+                "arity": 1,
+                "branch": "principal: Im in (-pi, pi], log(-1) = I pi",
+                "browser_evaluator": "float64",
+                "domain": "C \\ {0} -> C",
+                "head": "log",
+                "native_evaluators": {
+                  "arb_complex": true,
+                  "arb_real": true,
+                  "codegen_complex": true,
+                  "codegen_real": true,
+                  "diff": true,
+                  "exact": true,
+                  "series": true
+                },
+                "trust": ""
+              }
+            ],
+            "guards": [],
+            "instructions": [
+              {
+                "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                "op": "input"
+              },
+              {
+                "args": [
+                  0
+                ],
+                "op": "log"
+              }
+            ],
+            "outputs": [
+              1
+            ],
+            "sources": [
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "(log z)",
+                "expression_hash": "eac4d20c6c04d6272aea5f43964bf9a2429585816da2f419912229a3445810ca",
+                "latex": "\\log\\left(z\\right)",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                    "name": "z"
+                  }
+                ]
+              }
+            ],
+            "variables": [
+              {
+                "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                "latex": "z",
+                "name": "z"
+              }
+            ]
+          },
+          "resolution": 64,
+          "seed": 17,
+          "seeds": [],
+          "show_colorbar": true,
+          "steps": 400,
+          "width": 1.7
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "field",
+          "mode": "domain-color",
+          "quality": "sampled",
+          "precision_bits": 53,
+          "evaluations": 8321,
+          "invalid_samples": 36,
+          "unresolved_cells": [],
+          "warnings": [
+            "Float64 sampled geometry; no global completeness or topology certificate."
+          ],
+          "sources": [
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "(log z)",
+              "expression_hash": "eac4d20c6c04d6272aea5f43964bf9a2429585816da2f419912229a3445810ca",
+              "latex": "\\log\\left(z\\right)",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                  "name": "z"
+                }
+              ]
+            }
+          ],
+          "function_semantics": [
+            {
+              "arity": 1,
+              "branch": "principal: Im in (-pi, pi], log(-1) = I pi",
+              "browser_evaluator": "float64",
+              "domain": "C \\ {0} -> C",
+              "head": "log",
+              "native_evaluators": {
+                "arb_complex": true,
+                "arb_real": true,
+                "codegen_complex": true,
+                "codegen_real": true,
+                "diff": true,
+                "exact": true,
+                "series": true
+              },
+              "trust": ""
+            }
+          ],
+          "branch": "principal; negative real axis approached from +i0",
+          "vertices": 0,
+          "termination": [],
+          "raster": true,
+          "raster_resolution": [
+            64,
+            64
+          ]
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:3",
+      "name": "panel:3",
+      "rect": [
+        608,
+        424,
+        576,
+        360
+      ],
+      "domain": [
+        -2,
+        2
+      ],
+      "yrange": [
+        -2,
+        2
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "color": "#3067c9",
+          "color_scale": {
+            "colors": [
+              "#ff3030",
+              "#ffff30",
+              "#30ff30",
+              "#30ffff",
+              "#3030ff",
+              "#ff30ff",
+              "#ff3030"
+            ],
+            "domain": [
+              -3.141592653589793,
+              3.141592653589793
+            ],
+            "norm": "cyclic",
+            "threshold": 1
+          },
+          "complex_input": true,
+          "component": "re",
+          "contour_labels": false,
+          "duration": 10,
+          "flow_arrows": true,
+          "flow_color": false,
+          "hatch": false,
+          "id": "plot:0",
+          "kind": "field",
+          "label": "\\sqrt{z}",
+          "levels": [
+            -2.5132741228718345,
+            -1.8849555921538759,
+            -1.2566370614359172,
+            -0.6283185307179586,
+            0,
+            0.6283185307179586,
+            1.2566370614359172,
+            1.8849555921538759,
+            2.5132741228718345
+          ],
+          "mode": "domain-color",
+          "normalize": false,
+          "program": {
+            "branch": "principal; negative real axis approached from +i0",
+            "dtype": "complex",
+            "function_semantics": [],
+            "guards": [],
+            "instructions": [
+              {
+                "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                "op": "input"
+              },
+              {
+                "exact": "1/2",
+                "op": "number",
+                "value": [
+                  0.5,
+                  0
+                ]
+              },
+              {
+                "args": [
+                  0,
+                  1
+                ],
+                "op": "pow"
+              }
+            ],
+            "outputs": [
+              2
+            ],
+            "sources": [
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "(^ z 1/2)",
+                "expression_hash": "02b438249e384beeac679ec1e0544f5ba1ec3de1cfbf7311d2dd040b3edc08f5",
+                "latex": "\\sqrt{z}",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                    "name": "z"
+                  }
+                ]
+              }
+            ],
+            "variables": [
+              {
+                "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                "latex": "z",
+                "name": "z"
+              }
+            ]
+          },
+          "resolution": 64,
+          "seed": 17,
+          "seeds": [],
+          "show_colorbar": true,
+          "steps": 400,
+          "width": 1.7
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "field",
+          "mode": "domain-color",
+          "quality": "sampled",
+          "precision_bits": 53,
+          "evaluations": 8321,
+          "invalid_samples": 32,
+          "unresolved_cells": [],
+          "warnings": [
+            "Float64 sampled geometry; no global completeness or topology certificate."
+          ],
+          "sources": [
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "(^ z 1/2)",
+              "expression_hash": "02b438249e384beeac679ec1e0544f5ba1ec3de1cfbf7311d2dd040b3edc08f5",
+              "latex": "\\sqrt{z}",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                  "name": "z"
+                }
+              ]
+            }
+          ],
+          "function_semantics": [],
+          "branch": "principal; negative real axis approached from +i0",
+          "vertices": 0,
+          "termination": [],
+          "raster": true,
+          "raster_resolution": [
+            64,
+            64
+          ]
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:4",
+      "name": "panel:4",
+      "rect": [
+        16,
+        800,
+        576,
+        360
+      ],
+      "domain": [
+        -2,
+        2
+      ],
+      "yrange": [
+        -2,
+        2
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "color": "#3067c9",
+          "color_scale": {
+            "colors": [
+              "#440154",
+              "#3b528b",
+              "#21918c",
+              "#5ec962",
+              "#fde725"
+            ],
+            "domain": [
+              0.1353352832366127,
+              7.389056098930651
+            ],
+            "norm": "linear",
+            "threshold": 1
+          },
+          "complex_input": true,
+          "component": "abs",
+          "contour_labels": false,
+          "duration": 10,
+          "flow_arrows": true,
+          "flow_color": false,
+          "hatch": false,
+          "id": "plot:0",
+          "kind": "field",
+          "label": "e^{z}",
+          "levels": [
+            0.8607073648060166,
+            1.5860794463754204,
+            2.3114515279448247,
+            3.0368236095142285,
+            3.7621956910836327,
+            4.487567772653036,
+            5.21293985422244,
+            5.938311935791844,
+            6.663684017361248
+          ],
+          "mode": "contour",
+          "normalize": false,
+          "program": {
+            "branch": "principal; negative real axis approached from +i0",
+            "dtype": "complex",
+            "function_semantics": [
+              {
+                "arity": 1,
+                "branch": "",
+                "browser_evaluator": "float64",
+                "domain": "C -> C",
+                "head": "exp",
+                "native_evaluators": {
+                  "arb_complex": true,
+                  "arb_real": true,
+                  "codegen_complex": true,
+                  "codegen_real": true,
+                  "diff": true,
+                  "exact": true,
+                  "series": true
+                },
+                "trust": ""
+              }
+            ],
+            "guards": [],
+            "instructions": [
+              {
+                "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                "op": "input"
+              },
+              {
+                "args": [
+                  0
+                ],
+                "op": "exp"
+              }
+            ],
+            "outputs": [
+              1
+            ],
+            "sources": [
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "(exp z)",
+                "expression_hash": "7f97cb61596aeff6858a12c1fb06135a72d9c1443b0d6534cff576a1cc7a284d",
+                "latex": "e^{z}",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                    "name": "z"
+                  }
+                ]
+              }
+            ],
+            "variables": [
+              {
+                "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                "latex": "z",
+                "name": "z"
+              }
+            ]
+          },
+          "resolution": 48,
+          "seed": 17,
+          "seeds": [],
+          "show_colorbar": true,
+          "steps": 400,
+          "width": 1.7
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "field",
+          "mode": "contour",
+          "quality": "sampled",
+          "precision_bits": 53,
+          "evaluations": 4705,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [
+            "Float64 sampled geometry; no global completeness or topology certificate."
+          ],
+          "sources": [
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "(exp z)",
+              "expression_hash": "7f97cb61596aeff6858a12c1fb06135a72d9c1443b0d6534cff576a1cc7a284d",
+              "latex": "e^{z}",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                  "name": "z"
+                }
+              ]
+            }
+          ],
+          "function_semantics": [
+            {
+              "arity": 1,
+              "branch": "",
+              "browser_evaluator": "float64",
+              "domain": "C -> C",
+              "head": "exp",
+              "native_evaluators": {
+                "arb_complex": true,
+                "arb_real": true,
+                "codegen_complex": true,
+                "codegen_real": true,
+                "diff": true,
+                "exact": true,
+                "series": true
+              },
+              "trust": ""
+            }
+          ],
+          "branch": "principal; negative real axis approached from +i0",
+          "vertices": 2592,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:5",
+      "name": "panel:5",
+      "rect": [
+        608,
+        800,
+        576,
+        360
+      ],
+      "domain": [
+        -1.1400000000000001,
+        1.1400000000000001
+      ],
+      "yrange": [
+        -2.2800000000000002,
+        2.2800000000000002
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "color": "#3067c9",
+          "color_scale": {
+            "colors": [
+              "#440154",
+              "#3b528b",
+              "#21918c",
+              "#5ec962",
+              "#fde725"
+            ],
+            "domain": [
+              -1,
+              1
+            ],
+            "norm": "linear",
+            "threshold": 1
+          },
+          "complex_input": true,
+          "component": "re",
+          "contour_labels": false,
+          "duration": 10,
+          "flow_arrows": true,
+          "flow_color": false,
+          "grid_lines": 9,
+          "hatch": false,
+          "id": "plot:0",
+          "input_domain": [
+            -1,
+            1,
+            -1,
+            1
+          ],
+          "kind": "parametric",
+          "label": "z^{2}",
+          "levels": [
+            -0.8,
+            -0.6,
+            -0.4,
+            -0.19999999999999996,
+            0,
+            0.19999999999999996,
+            0.3999999999999999,
+            0.6000000000000001,
+            0.8
+          ],
+          "mode": "complex-grid",
+          "normalize": false,
+          "parameter_domain": [
+            0,
+            1
+          ],
+          "program": {
+            "branch": "principal; negative real axis approached from +i0",
+            "dtype": "complex",
+            "function_semantics": [],
+            "guards": [],
+            "instructions": [
+              {
+                "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                "op": "input"
+              },
+              {
+                "exact": "2",
+                "op": "number",
+                "value": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "args": [
+                  0,
+                  1
+                ],
+                "op": "pow"
+              }
+            ],
+            "outputs": [
+              2
+            ],
+            "sources": [
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "(^ z 2)",
+                "expression_hash": "c7780e2a55f1564c929c8d1f350fe1c53e9ca7688ebe9be2018eeb6097456e5b",
+                "latex": "z^{2}",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                    "name": "z"
+                  }
+                ]
+              }
+            ],
+            "variables": [
+              {
+                "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                "latex": "z",
+                "name": "z"
+              }
+            ]
+          },
+          "resolution": 128,
+          "seed": 17,
+          "seeds": [],
+          "show_colorbar": false,
+          "steps": 400,
+          "width": 1.7
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "parametric",
+          "mode": "complex-grid",
+          "quality": "sampled",
+          "precision_bits": 53,
+          "evaluations": 4626,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [
+            "Float64 sampled geometry; no global completeness or topology certificate."
+          ],
+          "sources": [
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "(^ z 2)",
+              "expression_hash": "c7780e2a55f1564c929c8d1f350fe1c53e9ca7688ebe9be2018eeb6097456e5b",
+              "latex": "z^{2}",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "5c294bbb35d861ea507b3ebe889c4a41c6d48d41a3666a0079fcd8f08edf3557",
+                  "name": "z"
+                }
+              ]
+            }
+          ],
+          "function_semantics": [],
+          "branch": "principal; negative real axis approached from +i0",
+          "vertices": 4626,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:6",
+      "name": "panel:6",
+      "rect": [
+        16,
+        1176,
+        576,
+        360
+      ],
+      "domain": [
+        -2.2368616427066654,
+        2.5506042663798247
+      ],
+      "yrange": [
+        -2.371586431820797,
+        2.058600189513221
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "color": "#3067c9",
+          "component": "re",
+          "id": "plot:0",
+          "kind": "parametric",
+          "label": "e^{\\mathrm{i} t} \\left(\\frac{t}{10} + 1\\right)",
+          "markers": false,
+          "mode": "complex",
+          "orientation": false,
+          "parameter_domain": [
+            0,
+            12.566370614359172
+          ],
+          "path_color": false,
+          "program": {
+            "branch": "principal; negative real axis approached from +i0",
+            "dtype": "complex",
+            "function_semantics": [
+              {
+                "arity": 1,
+                "branch": "",
+                "browser_evaluator": "float64",
+                "domain": "C -> C",
+                "head": "exp",
+                "native_evaluators": {
+                  "arb_complex": true,
+                  "arb_real": true,
+                  "codegen_complex": true,
+                  "codegen_real": true,
+                  "diff": true,
+                  "exact": true,
+                  "series": true
+                },
+                "trust": ""
+              }
+            ],
+            "guards": [],
+            "instructions": [
+              {
+                "exact": "I",
+                "op": "number",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                "op": "input"
+              },
+              {
+                "args": [
+                  0,
+                  1
+                ],
+                "op": "mul"
+              },
+              {
+                "args": [
+                  2
+                ],
+                "op": "exp"
+              },
+              {
+                "exact": "1",
+                "op": "number",
+                "value": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "exact": "1/10",
+                "op": "number",
+                "value": [
+                  0.1,
+                  0
+                ]
+              },
+              {
+                "args": [
+                  5,
+                  1
+                ],
+                "op": "mul"
+              },
+              {
+                "args": [
+                  4,
+                  6
+                ],
+                "op": "add"
+              },
+              {
+                "args": [
+                  3,
+                  7
+                ],
+                "op": "mul"
+              }
+            ],
+            "outputs": [
+              8
+            ],
+            "sources": [
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "(* (exp (* I t)) (+ (* 1/10 t) 1))",
+                "expression_hash": "54e11a3ca98e5595ed0ee3f99dee4e64a5d2822914ca61707987ce3c12e037d1",
+                "latex": "e^{\\mathrm{i} t} \\left(\\frac{t}{10} + 1\\right)",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                    "name": "t"
+                  }
+                ]
+              }
+            ],
+            "variables": [
+              {
+                "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                "latex": "t",
+                "name": "t"
+              }
+            ]
+          },
+          "resolution": 256,
+          "viewport_parameter": false,
+          "width": 2
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "parametric",
+          "mode": "complex",
+          "quality": "sampled",
+          "precision_bits": 53,
+          "evaluations": 513,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [
+            "Float64 sampled geometry; no global completeness or topology certificate."
+          ],
+          "sources": [
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "(* (exp (* I t)) (+ (* 1/10 t) 1))",
+              "expression_hash": "54e11a3ca98e5595ed0ee3f99dee4e64a5d2822914ca61707987ce3c12e037d1",
+              "latex": "e^{\\mathrm{i} t} \\left(\\frac{t}{10} + 1\\right)",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "cbe1731a46e210aba31a02be2b35e7490a4e649ffcdcb9807bfc458619e28f5b",
+                  "name": "t"
+                }
+              ]
+            }
+          ],
+          "function_semantics": [
+            {
+              "arity": 1,
+              "branch": "",
+              "browser_evaluator": "float64",
+              "domain": "C -> C",
+              "head": "exp",
+              "native_evaluators": {
+                "arb_complex": true,
+                "arb_real": true,
+                "codegen_complex": true,
+                "codegen_real": true,
+                "diff": true,
+                "exact": true,
+                "series": true
+              },
+              "trust": ""
+            }
+          ],
+          "branch": "principal; negative real axis approached from +i0",
+          "vertices": 513,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    },
+    {
+      "id": "panel:7",
+      "name": "panel:7",
+      "rect": [
+        608,
+        1176,
+        576,
+        360
+      ],
+      "domain": [
+        -4,
+        4
+      ],
+      "yrange": [
+        -1.1399607676732038,
+        1.139990364155718
+      ],
+      "parameters": {},
+      "hidden_layers": [],
+      "overlay_sources": [
+        {
+          "data_context": {},
+          "figure_digest": "c0d8a372b14654c8425a98a98940cb6765f209ea051545cff43aa826968c8952",
+          "inputs": {},
+          "layers": {},
+          "plots": {
+            "plot:0": "plot:0"
+          },
+          "scene": {}
+        },
+        {
+          "data_context": {},
+          "figure_digest": "95816f985d755618b7b5ff4a56fde95e7f841cfc96a4ff882d6918131b48ba09",
+          "inputs": {},
+          "layers": {},
+          "plots": {
+            "plot:0": "plot:1"
+          },
+          "scene": {}
+        }
+      ],
+      "sources": [],
+      "layers": [],
+      "scene": [],
+      "plots": [
+        {
+          "color": "#3067c9",
+          "component": "re",
+          "id": "plot:0",
+          "kind": "parametric",
+          "label": "\\Re f",
+          "markers": false,
+          "mode": "component",
+          "orientation": false,
+          "parameter_domain": [
+            -4,
+            4
+          ],
+          "path_color": false,
+          "program": {
+            "branch": "principal; negative real axis approached from +i0",
+            "dtype": "complex",
+            "function_semantics": [
+              {
+                "arity": 1,
+                "branch": "",
+                "browser_evaluator": "float64",
+                "domain": "C -> C",
+                "head": "exp",
+                "native_evaluators": {
+                  "arb_complex": true,
+                  "arb_real": true,
+                  "codegen_complex": true,
+                  "codegen_real": true,
+                  "diff": true,
+                  "exact": true,
+                  "series": true
+                },
+                "trust": ""
+              }
+            ],
+            "guards": [],
+            "instructions": [
+              {
+                "exact": "I",
+                "op": "number",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                "op": "input"
+              },
+              {
+                "args": [
+                  0,
+                  1
+                ],
+                "op": "mul"
+              },
+              {
+                "args": [
+                  2
+                ],
+                "op": "exp"
+              }
+            ],
+            "outputs": [
+              3
+            ],
+            "sources": [
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "(exp (* I x))",
+                "expression_hash": "9d51f1302d820c93b98e8142afac15612aa6ae8b4e6b6b2567953f42dd47df5c",
+                "latex": "e^{\\mathrm{i} x}",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                    "name": "x"
+                  }
+                ]
+              }
+            ],
+            "variables": [
+              {
+                "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                "latex": "x",
+                "name": "x"
+              }
+            ]
+          },
+          "resolution": 256,
+          "viewport_parameter": false,
+          "width": 2
+        },
+        {
+          "color": "#b94d31",
+          "component": "im",
+          "id": "plot:1",
+          "kind": "parametric",
+          "label": "\\Im f",
+          "markers": false,
+          "mode": "component",
+          "orientation": false,
+          "parameter_domain": [
+            -4,
+            4
+          ],
+          "path_color": false,
+          "program": {
+            "branch": "principal; negative real axis approached from +i0",
+            "dtype": "complex",
+            "function_semantics": [
+              {
+                "arity": 1,
+                "branch": "",
+                "browser_evaluator": "float64",
+                "domain": "C -> C",
+                "head": "exp",
+                "native_evaluators": {
+                  "arb_complex": true,
+                  "arb_real": true,
+                  "codegen_complex": true,
+                  "codegen_real": true,
+                  "diff": true,
+                  "exact": true,
+                  "series": true
+                },
+                "trust": ""
+              }
+            ],
+            "guards": [],
+            "instructions": [
+              {
+                "exact": "I",
+                "op": "number",
+                "value": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                "op": "input"
+              },
+              {
+                "args": [
+                  0,
+                  1
+                ],
+                "op": "mul"
+              },
+              {
+                "args": [
+                  2
+                ],
+                "op": "exp"
+              }
+            ],
+            "outputs": [
+              3
+            ],
+            "sources": [
+              {
+                "context_hash": "ctx:e603fb8652fd524e",
+                "expression": "(exp (* I x))",
+                "expression_hash": "9d51f1302d820c93b98e8142afac15612aa6ae8b4e6b6b2567953f42dd47df5c",
+                "latex": "e^{\\mathrm{i} x}",
+                "symbols": [
+                  {
+                    "assumptions": 0,
+                    "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                    "name": "x"
+                  }
+                ]
+              }
+            ],
+            "variables": [
+              {
+                "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                "latex": "x",
+                "name": "x"
+              }
+            ]
+          },
+          "resolution": 256,
+          "viewport_parameter": false,
+          "width": 2
+        }
+      ],
+      "data_context": {},
+      "scales": {
+        "x": {
+          "type": "linear"
+        },
+        "y": {
+          "type": "linear"
+        }
+      },
+      "quality": "user_geometry",
+      "sampling_algorithm": null,
+      "exclusions": [],
+      "evaluations": [],
+      "warnings": [],
+      "unresolved_intervals": [],
+      "scientific": [
+        {
+          "id": "plot:0",
+          "kind": "parametric",
+          "mode": "component",
+          "quality": "sampled",
+          "precision_bits": 53,
+          "evaluations": 513,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [
+            "Float64 sampled geometry; no global completeness or topology certificate."
+          ],
+          "sources": [
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "(exp (* I x))",
+              "expression_hash": "9d51f1302d820c93b98e8142afac15612aa6ae8b4e6b6b2567953f42dd47df5c",
+              "latex": "e^{\\mathrm{i} x}",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                  "name": "x"
+                }
+              ]
+            }
+          ],
+          "function_semantics": [
+            {
+              "arity": 1,
+              "branch": "",
+              "browser_evaluator": "float64",
+              "domain": "C -> C",
+              "head": "exp",
+              "native_evaluators": {
+                "arb_complex": true,
+                "arb_real": true,
+                "codegen_complex": true,
+                "codegen_real": true,
+                "diff": true,
+                "exact": true,
+                "series": true
+              },
+              "trust": ""
+            }
+          ],
+          "branch": "principal; negative real axis approached from +i0",
+          "vertices": 513,
+          "termination": []
+        },
+        {
+          "id": "plot:1",
+          "kind": "parametric",
+          "mode": "component",
+          "quality": "sampled",
+          "precision_bits": 53,
+          "evaluations": 513,
+          "invalid_samples": 0,
+          "unresolved_cells": [],
+          "warnings": [
+            "Float64 sampled geometry; no global completeness or topology certificate."
+          ],
+          "sources": [
+            {
+              "context_hash": "ctx:e603fb8652fd524e",
+              "expression": "(exp (* I x))",
+              "expression_hash": "9d51f1302d820c93b98e8142afac15612aa6ae8b4e6b6b2567953f42dd47df5c",
+              "latex": "e^{\\mathrm{i} x}",
+              "symbols": [
+                {
+                  "assumptions": 0,
+                  "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                  "name": "x"
+                }
+              ]
+            }
+          ],
+          "function_semantics": [
+            {
+              "arity": 1,
+              "branch": "",
+              "browser_evaluator": "float64",
+              "domain": "C -> C",
+              "head": "exp",
+              "native_evaluators": {
+                "arb_complex": true,
+                "arb_real": true,
+                "codegen_complex": true,
+                "codegen_real": true,
+                "diff": true,
+                "exact": true,
+                "series": true
+              },
+              "trust": ""
+            }
+          ],
+          "branch": "principal; negative real axis approached from +i0",
+          "vertices": 513,
+          "termination": []
+        }
+      ],
+      "label_layout": []
+    }
+  ],
+  "spec_digest": "15bd13412658702f427785661d2455cae753c898924a277d3eb148586a8198b8",
+  "format": "png"
+}

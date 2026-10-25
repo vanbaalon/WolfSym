@@ -54,6 +54,22 @@ jobs:
           uv venv
           uv pip install -e ".[test]"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Graphics build and runtime tests
+        if: matrix.os == 'macos-14' && matrix.python == '3.12'
+        working-directory: graphics
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npx playwright install chromium firefox webkit
+          npm run test:browser
+          npm run test:release -- --project firefox --project webkit
+          git diff --exit-code -- ../python/wolfsymb/viz/_assets dependencies.json
+
       - name: Python tests
         run: .venv/bin/python -m pytest -q
 

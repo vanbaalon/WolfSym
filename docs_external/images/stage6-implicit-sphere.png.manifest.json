@@ -1,0 +1,17 @@
+{
+  "name": "implicit-sphere",
+  "file": "stage6-implicit-sphere.png",
+  "backend": "webgl2",
+  "viewport": {
+    "width": 904,
+    "height": 850
+  },
+  "figureWidth": 840,
+  "width": 838,
+  "height": 649,
+  "htmlSha256": "a39e4aa078d40095e43b3679c91ba1d6c2ff534b967dc88e016fd5395d4ddf42",
+  "specSha256": "96471bcd23f8e3eecebbbd500412116b032afd669a67780f289601b875518007",
+  "pngSha256": "b4041513e015a73bd8c5191d9e6c9280ef0d0ba22191000a7a1e5f785bedd2d4",
+  "renderer": "offline-browser",
+  "representation": "webgl2-raster"
+}

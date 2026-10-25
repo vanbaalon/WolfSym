@@ -1,0 +1,17 @@
+{
+  "name": "shared-scales",
+  "file": "stage6-shared-scales.png",
+  "backend": "webgl2",
+  "viewport": {
+    "width": 1264,
+    "height": 850
+  },
+  "figureWidth": 1200,
+  "width": 1198,
+  "height": 649,
+  "htmlSha256": "20f24d343e2b851c50f9a1abe961e191ef23b9979517cdfe68f437aa395aba5f",
+  "specSha256": "b4aaf418c8f3de9869fac545d31589d2b80b292bc474ab275710e92afaf74f93",
+  "pngSha256": "d1a5e0f7b5c3811118cde7e31f1240c8335c8580701334f8dde4d50498e5e9b8",
+  "renderer": "offline-browser",
+  "representation": "webgl2-raster"
+}

@@ -1,0 +1,501 @@
+{
+  "lights": [
+    {
+      "color": "#ffffff",
+      "intensity": 0.32,
+      "kind": "ambient",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "color": "#ffe0b2",
+      "intensity": 2,
+      "kind": "directional",
+      "position": [
+        3,
+        -4,
+        6
+      ]
+    },
+    {
+      "color": "#91b9ff",
+      "intensity": 1.15,
+      "kind": "directional",
+      "position": [
+        -4,
+        -1,
+        2
+      ]
+    },
+    {
+      "color": "#ffc5d6",
+      "intensity": 1.1,
+      "kind": "directional",
+      "position": [
+        1,
+        4,
+        3
+      ]
+    }
+  ],
+  "schema": "wolfsymb.visual/5",
+  "renderer": "three-svg/0.186.1",
+  "quality": "sampled_or_supplied_or_user_geometry",
+  "precision_bits": 53,
+  "render_geometry_precision_bits": 32,
+  "coordinate_normalization": "uniform centered scene units",
+  "backend": "projected-vector",
+  "rasterized_layers": [
+    "figure"
+  ],
+  "vector_limitations": [
+    "Painter triangle depth sorting; intersections and transparency may differ from depth-buffered WebGL. No textures, shadows or advanced shading."
+  ],
+  "bounds": [
+    [
+      -2,
+      2
+    ],
+    [
+      -2,
+      2
+    ],
+    [
+      -4,
+      4
+    ]
+  ],
+  "camera": {
+    "fov": 42,
+    "position": [
+      3.2,
+      -4.5,
+      3
+    ],
+    "projection": "perspective",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "up": [
+      0,
+      0,
+      1
+    ],
+    "zoom": 1.5195855299564296
+  },
+  "parameters": {},
+  "hidden_layers": [],
+  "selection3d": null,
+  "geometry": {
+    "evaluations": 2401,
+    "invalid_samples": 49,
+    "skipped_cells": 142,
+    "vertices": 2352,
+    "triangles": 4324,
+    "degenerate_triangles": 0,
+    "warnings": [
+      "Float64 sampled geometry or supplied data; no global completeness or topology certificate."
+    ]
+  },
+  "scene3d": [
+    {
+      "id": "object:0",
+      "kind": "surface",
+      "label": "\\text{guarded pole; sampled gaps}",
+      "metadata": {},
+      "name": "surface",
+      "program": {
+        "branch": "principal; negative real axis approached from +i0",
+        "dtype": "real",
+        "function_semantics": [],
+        "guards": [
+          {
+            "kind": "nonzero",
+            "node": 4,
+            "owner": 5
+          }
+        ],
+        "instructions": [
+          {
+            "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+            "op": "input"
+          },
+          {
+            "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+            "op": "input"
+          },
+          {
+            "exact": "-1",
+            "op": "number",
+            "value": [
+              -1,
+              0
+            ]
+          },
+          {
+            "args": [
+              2,
+              1
+            ],
+            "op": "mul"
+          },
+          {
+            "args": [
+              0,
+              3
+            ],
+            "op": "add"
+          },
+          {
+            "args": [
+              4,
+              2
+            ],
+            "op": "pow"
+          }
+        ],
+        "outputs": [
+          0,
+          1,
+          5
+        ],
+        "sources": [
+          {
+            "context_hash": "ctx:e603fb8652fd524e",
+            "expression": "x",
+            "expression_hash": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+            "latex": "x",
+            "symbols": [
+              {
+                "assumptions": 0,
+                "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                "name": "x"
+              }
+            ]
+          },
+          {
+            "context_hash": "ctx:e603fb8652fd524e",
+            "expression": "y",
+            "expression_hash": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+            "latex": "y",
+            "symbols": [
+              {
+                "assumptions": 0,
+                "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+                "name": "y"
+              }
+            ]
+          },
+          {
+            "context_hash": "ctx:e603fb8652fd524e",
+            "expression": "(^ (+ x (* -1 y)) -1)",
+            "expression_hash": "21dc8609d9bdcb3b3b44e7021e8ab6157b889c3d7f7b6d5e5a1d5e903d92f4a5",
+            "latex": "\\frac{1}{x - y}",
+            "symbols": [
+              {
+                "assumptions": 0,
+                "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+                "name": "y"
+              },
+              {
+                "assumptions": 0,
+                "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+                "name": "x"
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "id": "f11c7b0704b5ce6ae23ac4010bb4ef55d85061b1d17b12e7733b625f62ef2510",
+            "latex": "x",
+            "name": "x"
+          },
+          {
+            "id": "710fcef6221ddef512a8488520f145ef4eea313bf46bbfb1417c24dad6045c0b",
+            "latex": "y",
+            "name": "y"
+          }
+        ]
+      },
+      "ranges": [
+        [
+          -2,
+          2
+        ],
+        [
+          -2,
+          2
+        ]
+      ],
+      "resolution": 48,
+      "style": {
+        "color": "#4e7c91",
+        "opacity": 1,
+        "size": 5,
+        "width": 2,
+        "wireframe": false
+      },
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "figure_size_px": [
+    840,
+    570
+  ],
+  "math_fonts": "MathJax TeX SVG paths",
+  "label_layout": [
+    {
+      "id": "axis:0",
+      "x": 439.20455296142643,
+      "y": 508.705910218494,
+      "preferred": [
+        439.20455296142643,
+        508.705910218494
+      ],
+      "box": {
+        "x": 431.62839402102907,
+        "y": 502.705910218494,
+        "width": 15.152317880794701,
+        "height": 12
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:0:0",
+      "x": 305.78547491058714,
+      "y": 429.91598836995195,
+      "preferred": [
+        314.2694749105871,
+        438.3999883699519
+      ],
+      "box": {
+        "x": 299.78547491058714,
+        "y": 423.41598836995195,
+        "width": 12,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:0:0.5",
+      "x": 370.5353128032957,
+      "y": 464.12078253132717,
+      "preferred": [
+        370.5353128032957,
+        464.12078253132717
+      ],
+      "box": {
+        "x": 367.5353128032957,
+        "y": 457.62078253132717,
+        "width": 6,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:0:1",
+      "x": 419.4608474158973,
+      "y": 491.9716631656941,
+      "preferred": [
+        431.4608474158973,
+        491.9716631656941
+      ],
+      "box": {
+        "x": 416.4608474158973,
+        "y": 485.4716631656941,
+        "width": 6,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "axis:1",
+      "x": 545.4536629651749,
+      "y": 415.2151540860061,
+      "preferred": [
+        545.4536629651749,
+        415.2151540860061
+      ],
+      "box": {
+        "x": 540.9096135061332,
+        "y": 409.2151540860061,
+        "width": 9.088098918083462,
+        "height": 12
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:1:0",
+      "x": 461.0526161317249,
+      "y": 489.095677813547,
+      "preferred": [
+        449.0526161317249,
+        489.095677813547
+      ],
+      "box": {
+        "x": 455.0526161317249,
+        "y": 482.595677813547,
+        "width": 12,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:1:0.5",
+      "x": 490.18806836259415,
+      "y": 450.5529605746808,
+      "preferred": [
+        490.18806836259415,
+        450.5529605746808
+      ],
+      "box": {
+        "x": 487.18806836259415,
+        "y": 444.0529605746808,
+        "width": 6,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:1:1",
+      "x": 527.0326180659039,
+      "y": 416.0306936736657,
+      "preferred": [
+        527.0326180659039,
+        416.0306936736657
+      ],
+      "box": {
+        "x": 524.0326180659039,
+        "y": 409.5306936736657,
+        "width": 6,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "axis:2",
+      "x": 275.5269437035284,
+      "y": 142.30434646618096,
+      "preferred": [
+        275.5269437035284,
+        142.30434646618096
+      ],
+      "box": {
+        "x": 269.3680033061774,
+        "y": 136.30434646618096,
+        "width": 12.317880794701987,
+        "height": 12
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:2:0",
+      "x": 287.98373918890655,
+      "y": 407.8639677786171,
+      "preferred": [
+        304.9517391889066,
+        424.8319677786171
+      ],
+      "box": {
+        "x": 281.98373918890655,
+        "y": 401.3639677786171,
+        "width": 12,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:2:0.5",
+      "x": 297.2989179641273,
+      "y": 300.5860954881162,
+      "preferred": [
+        297.2989179641273,
+        300.5860954881162
+      ],
+      "box": {
+        "x": 294.2989179641273,
+        "y": 294.0860954881162,
+        "width": 6,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": false,
+      "conflicts": 0,
+      "outside": false
+    },
+    {
+      "id": "tick:2:1",
+      "x": 279.880932471807,
+      "y": 164.02413297041085,
+      "preferred": [
+        288.364932471807,
+        155.54013297041084
+      ],
+      "box": {
+        "x": 276.880932471807,
+        "y": 157.52413297041085,
+        "width": 6,
+        "height": 13
+      },
+      "placement": "auto",
+      "moved": true,
+      "conflicts": 0,
+      "outside": false
+    }
+  ],
+  "spec_digest": "f09518fb0be7b89e887436916b5b31291104b334464e0a006f13182b14ba4091",
+  "format": "png"
+}
