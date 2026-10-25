@@ -23,6 +23,7 @@ integrator's estimate. ``NumericalPrecisionError`` when the integrator cannot re
 from __future__ import annotations
 
 from fractions import Fraction
+from math import gcd
 
 from . import _core, api
 from ._core import Expr
@@ -262,15 +263,32 @@ def _segment(f, x, lo, hi, digits):
         mid = (lo + hi) / 2
         r1, r2 = _segment(f, x, lo, mid, digits), _segment(f, x, mid, hi, digits)
         return _combine(r1, r2)
+    n = _endpoint_power(f, x, lo if sing_lo else hi)
     if sing_lo:
-        g = api.substitute(f, {x: lo + (hi - lo) * s ** 2}) * 2 * (hi - lo) * s
+        g = api.substitute(f, {x: lo + (hi - lo) * s ** n}) * n * (hi - lo) * s ** (n - 1)
     else:
-        g = api.substitute(f, {x: hi - (hi - lo) * s ** 2}) * 2 * (hi - lo) * s
+        g = api.substitute(f, {x: hi - (hi - lo) * s ** n}) * n * (hi - lo) * s ** (n - 1)
     g = _regularize(g, s)
     if not _regular_at(g, s, api.number(0)):
         # a logarithmic or removable singularity remains: the double-exponential estimate directly
         return _core.integrate_de(f, x, lo, hi, digits)
     return _arb(g, s, api.number(0), api.number(1), digits)
+
+
+def _endpoint_power(f, x, point):
+    """n for the substitution x = point + c s^n: the lcm of the denominators of the fractional powers whose
+    base vanishes at the point ((x - a)^(-3/4) needs s^4), at least 2."""
+    n = 2
+    for e in _nodes(f):
+        if e.kind == "pow" and e.args[1].is_number() and api.floor(e.args[1]) != e.args[1]:
+            try:
+                zero = api.together(api.substitute(e.args[0], {x: point})) == 0
+            except Exception:  # noqa: BLE001 - a singular base: not this kind
+                zero = False
+            if zero:
+                q = int(api.denominator(e.args[1]).to_python())
+                n = n * q // gcd(n, q)
+    return min(n, 12)
 
 
 def _combine(r1, r2):

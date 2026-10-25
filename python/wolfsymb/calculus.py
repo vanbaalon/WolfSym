@@ -1100,7 +1100,7 @@ def _at(F: Expr, x: Expr, point, side: str, conditions=None):
     return v
 
 
-def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30):
+def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, assume=None):
     """The antiderivative of f in x (no constant), or the definite integral from a to b
     (a, b may be -oo, oo). Rules: powers and polynomials, rational functions (partial
     fractions with Hermite reduction of repeated factors: logarithms and arctangents),
@@ -1111,6 +1111,11 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30):
     antiderivative is differentiated and compared with f before it is used; a definite result is
     compared with the numerical integral (with sample values for parameters) before it is returned.
     A result valid only under a convergence condition is piecewise(value, condition, divergent()).
+
+    Definite integrals of R(x)/sqrt(cubic or quartic) go through Carlson's reduction (wolfsymb.elliptic):
+    Legendre F, E, Pi or Carlson R_F, R_D, R_J. assume: the region of the parameters, as a string of
+    inequality chains ("a > b > u > c", "0 < k < 1 && p > 0") or comparison expressions; without it the
+    result is piecewise(value, region, integral(...)) on the region of default sample values.
 
     backend="arb": the numerical integral as a Ball (wolfsymb.integration.integrate_numeric:
     certified by Arb's integrator where possible, else a double-exponential estimate with
@@ -1129,6 +1134,9 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30):
         g = _gaussian(f, x, a, b)
         if g is not None:
             return _verified(simplify_full(g), f, x, a, b)
+        e = _elliptic_definite(f, x, a, b, assume)
+        if e is not None:
+            return e
     F = _antiderivative(f, x)
     if F is None:
         raise UnsupportedDomainError(f"integrate: no antiderivative found for {f}")
@@ -1156,13 +1164,26 @@ def _sample_values(e: Expr):
     return vals
 
 
-def _verified(value: Expr, f: Expr, x: Expr, a, b) -> Expr:
-    """value, after comparing it with the numerical integral (parameters given sample values). A
-    disagreement raises; when the numerical integral cannot be computed the value is returned as is."""
+def _limit_symbols(f, x, a, b):
+    out = set(free_symbols(f))
+    for v in (a, b):
+        if not _is_inf(v):
+            out |= set(free_symbols(v))
+    out.discard(x)
+    return out
+
+
+def _verified(value: Expr, f: Expr, x: Expr, a, b, params=None) -> Expr:
+    """value, after comparing it with the numerical integral (parameters given sample values, also those in
+    the limits; params: the values to use). A disagreement raises; when the numerical integral cannot be
+    computed the value is returned as is."""
     from .api import evaluate
     from .errors import WolfSymbError
     from .integration import integrate_numeric
-    params = _sample_values(f) if free_symbols(f) - {x} else {}
+    if params is None:
+        syms = _limit_symbols(f, x, a, b)
+        params = _sample_values(sum(syms, rational(0, 1))) if syms else {}
+    params = dict(params)
     params.pop(x, None)
     try:
         fv = substitute(f, params) if params else f
@@ -1177,6 +1198,77 @@ def _verified(value: Expr, f: Expr, x: Expr, a, b) -> Expr:
         raise UnsupportedDomainError(f"integrate: the result {value} disagrees with the numerical integral "
                                      f"{num} (internal error; please report)")
     return value
+
+
+def _relations(assume):
+    """[(lhs, rhs, strict)] meaning lhs < rhs (or <=) from a string of chains or comparison expressions."""
+    import re
+    from .api import parse
+    out = []
+    if isinstance(assume, str):
+        for part in re.split(r"&&|,| and ", assume):
+            toks = re.split(r"(<=|>=|<|>)", part)
+            for i in range(1, len(toks) - 1, 2):
+                l, op, r = parse(toks[i - 1]), toks[i], parse(toks[i + 1])
+                if op in ("<", "<="):
+                    out.append((l, r, op == "<"))
+                else:
+                    out.append((r, l, op == ">"))
+        return out
+    items = assume if isinstance(assume, (list, tuple)) else [assume]
+    stack = list(items)
+    while stack:
+        e = stack.pop()
+        if e.kind == "call" and e.name == "and":
+            stack.extend(e.args)
+        elif e.kind == "call" and e.name in ("lt", "le"):
+            for l, r in zip(e.args, e.args[1:]):
+                out.append((l, r, e.name == "lt"))
+        else:
+            raise UnsupportedDomainError(f"integrate: assume needs inequalities, got {e}")
+    return out
+
+
+def _assumption_sample(assume, syms):
+    """Rational values of syms satisfying the assumed inequalities (deterministic search)."""
+    import random
+    from .api import evaluate
+    rels = _relations(assume)
+    syms = sorted(syms, key=str)
+    rng = random.Random(20261025)
+    def ok(vals):
+        for l, r, strict in rels:
+            try:
+                d = complex(evaluate(substitute(r - l, vals), backend="arb", digits=15))
+            except Exception:  # noqa: BLE001
+                return False
+            if d.real < 0 or (strict and d.real == 0) or abs(d.imag) > 1e-12:
+                return False
+        return True
+    for trial in range(4000):
+        span = 4 + trial // 400
+        vals = {s: rational(rng.randint(-12 * span, 12 * span), 12) for s in syms}
+        if ok(vals):
+            return vals
+    raise UnsupportedDomainError(f"integrate: no sample point satisfies the assumptions {assume}")
+
+
+def _elliptic_definite(f, x, a, b, assume):
+    """Carlson's reduction for int_a^b R(x)/sqrt(cubic or quartic): the verified value (piecewise with its
+    region when no assumption was given), or None."""
+    from .api import and_, function, piecewise
+    from .elliptic import definite
+    syms = _limit_symbols(f, x, a, b)
+    sample = _assumption_sample(assume, syms) if (assume is not None and syms) else (
+        _sample_values(sum(syms, rational(0, 1))) if syms else {})
+    conds = []
+    r = definite(f, x, a, b, sample, conditions=conds)
+    if r is None:
+        return None
+    r = _verified(r, f, x, a, b, sample)
+    if conds and assume is None:
+        return piecewise([(r, and_(*conds))], default=function("integral", 4)(f, x, a, b))
+    return r
 
 
 # ---------------------------------------------------------------- ordinary differential equations
