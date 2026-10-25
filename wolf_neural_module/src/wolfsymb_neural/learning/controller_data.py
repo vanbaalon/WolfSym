@@ -380,6 +380,9 @@ def load(directory,*,allow_legacy=False):
         path=Path(row.get('artifact_directory',directory))/'cases'/f'{row["id"]}.safetensors'
         if sha(path)!=row['tensors']['sha256']:raise ValueError('case checksum')
         arrays=read_tensors(path,row['tensors']['shapes'])
+        if row.get('route_bounds_schema') is not None:
+            from .route_bounds import validate_case
+            validate_case(row,Path(row.get('artifact_directory',directory)),arrays)
         from .witness_floors import from_case
         arrays.update(from_case(row,arrays))
         reference=next((i for i,a in enumerate(row['actions']) if a['operation']=='factor' and a['target']==a['source']),None)

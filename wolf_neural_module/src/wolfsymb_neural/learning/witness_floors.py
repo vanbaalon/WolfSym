@@ -10,6 +10,9 @@ VERSION='checked-witness-floors/1'
 
 
 def from_case(case, arrays):
+    if case.get('route_bounds_schema') is not None:
+        from .route_bounds import floors
+        return floors(case,arrays)
     mask=np.zeros_like(arrays['mask'],dtype=np.float32)
     terminal=np.zeros_like(mask);penalized=np.zeros_like(mask)
     for i,observation in enumerate(case.get('observations',())):
