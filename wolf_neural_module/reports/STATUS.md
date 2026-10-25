@@ -4,6 +4,19 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+The [round-fourteen typed-proposal screen](round14_typed_proposals.json) passes
+catalogue parity and saved-path replay, then runs 192 targeted TRAIN requests
+and 48 separate trace diagnostics. A 96-request repeatability check confirms
+two local gains: a 341-leaf policy case reaches **119 versus 163–167** at 0.1 s;
+typed B2 reaches **713 versus 2,957** at one second on a large case. A short B2
+regression (**166 versus 79**) also repeats. The predeclared preservation gate
+fails, so no wider screen, new model or default promotion follows. The
+[results and next patch](../docs/PERFORMANCE_ROUND_14.md) prioritize reusing work
+across proposal batches and bounding individual attempts, then budget-specific
+relative supervision. Tests pass **672 ON / 549 OFF**, with 123 optional skips;
+ON/OFF C++, ASan/UBSan and TSan pass, and default B2 traces stay identical.
+Endpoint timeouts retain identity fallbacks; no equality disagreement is reported.
+
 The [round-thirteen proposal screen](round13_proposals.json) implements an opt-in
 staged catalogue in native 0.3.4 and replays 544 returned paths. Four known startup
 failures now reach a first action in about **1–3 ms**. Final quality does not pass
@@ -149,7 +162,7 @@ TRAIN seeds, reach depth five, and temporarily grow on eight seeds. This improve
 the seed curriculum but leaves temporary-growth coverage thin. These paths are
 offline observations, not optimum certificates.
 
-Next: follow the [round-thirteen revised intervention](../docs/PERFORMANCE_ROUND_13.md)
+Next: follow the [round-fourteen revised intervention](../docs/PERFORMANCE_ROUND_14.md)
 and [case-driven screening gates](../docs/NEURAL_CASE_ANALYSIS_2026-10-25.md).
 The [round-twelve screen](../docs/PERFORMANCE_ROUND_12.md) diagnoses TRAIN mistakes,
 conditional headroom and a passed small capacity fixture. Fix incremental proposal

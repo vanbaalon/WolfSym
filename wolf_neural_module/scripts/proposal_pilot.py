@@ -28,9 +28,12 @@ def main():
     parser.add_argument('--seconds', type=float, default=1800)
     parser.add_argument('--diagnostic', action='store_true')
     parser.add_argument('--round', type=int, choices=(13,14), default=13)
+    parser.add_argument('--config', type=Path)
     args = parser.parse_args()
     if not 0 < args.seconds <= 3600:raise ValueError('one-hour job bound')
-    kernel.ws.set_threads(1);config = load_json(MODULE / f'configs/performance_round{args.round}.json')
+    kernel.ws.set_threads(1);config = load_json(args.config or MODULE / f'configs/performance_round{args.round}.json')
+    blocks = config.get('blocks',1)
+    if type(blocks) is not int or not 1<=blocks<=8:raise ValueError('pilot block bound')
     if kernel.ws._core.neural.version() != config['native_version']:raise ValueError('pilot native version differs')
     prepared = MODULE / config['prepared'];base = load_json(prepared / 'prepared.json')
     previous = load_json(MODULE / config['previous_runs'] / 'report.json')
@@ -62,29 +65,30 @@ def main():
             path = prepared / case['artifact']
             if sha(path) != case['sha256']:raise ValueError('case changed')
             read_checked(path);expr = archive.node(case['root'])[0]
-            for allowance in config['budgets']:
-                for arm in rng.permutation(config['arms']):
-                    arm = str(arm);key = digest_json([case['id'], allowance, arm]);path = args.output / 'observations' / (key + '.json.gz')
-                    if path.exists():row = read_checked(path)['observation']
-                    else:
-                        if time.monotonic() - started + allowance + 2 >= args.seconds:
-                            print(json.dumps({'status': 'checkpointed', 'observations': len(rows)}));return
-                        envelope = solvers[arm].solve_resident(expr, budget=Budget(seconds=allowance, **config['budget']))
-                        document = envelope['result'];stats = document['stats']
-                        if replay(document) != kernel.decode(document['output_cbor']):raise ValueError('selected path replay differs')
-                        events = (stats.get('decision_trace') or {}).get('events', [])
-                        attempts = [e['elapsed_seconds'] for e in events if e['kind'] == 'attempt']
-                        proposals = [e['elapsed_seconds'] for e in events if e['kind'] == 'proposal']
-                        row = {'case': case['id'], 'component': case['component'], 'seed': 0, 'block': 0, 'method': arm,
-                            'seconds': allowance, 'before': case['before'], 'after': document['complexity_after'],
-                            'worker_completed': envelope['worker_completed'], 'worker_observation_available': envelope['worker_observation_available'],
-                            'incumbents': envelope['incumbents'],
-                            'path_replayed': True, 'elapsed': envelope['wall_seconds'], 'overrun': envelope['overrun_seconds'],
-                            'first_proposal_seconds': proposals[0] if proposals else None, 'first_attempt_seconds': attempts[0] if attempts else None,
-                            **{k: stats[k] for k in ('actions_attempted', 'states_expanded', 'identity_results', 'distinct_children', 'network_seconds')}}
-                        write_checked(path, {'observation': row, 'envelope': envelope})
-                    rows.append({**row, 'artifact': str(path.relative_to(args.output)), 'sha256': sha(path)})
-            print(json.dumps({'roots': len(rows) // (len(config['arms'])*len(config['budgets'])), 'observations': len(rows)}), flush=True)
+            for block in range(blocks):
+                for allowance in config['budgets']:
+                    for arm in rng.permutation(config['arms']):
+                        arm = str(arm);key = digest_json([case['id'], allowance, arm, block] if block else [case['id'], allowance, arm]);path = args.output / 'observations' / (key + '.json.gz')
+                        if path.exists():row = read_checked(path)['observation']
+                        else:
+                            if time.monotonic() - started + allowance + 2 >= args.seconds:
+                                print(json.dumps({'status': 'checkpointed', 'observations': len(rows)}));return
+                            envelope = solvers[arm].solve_resident(expr, budget=Budget(seconds=allowance, **config['budget']))
+                            document = envelope['result'];stats = document['stats']
+                            if replay(document) != kernel.decode(document['output_cbor']):raise ValueError('selected path replay differs')
+                            events = (stats.get('decision_trace') or {}).get('events', [])
+                            attempts = [e['elapsed_seconds'] for e in events if e['kind'] == 'attempt']
+                            proposals = [e['elapsed_seconds'] for e in events if e['kind'] == 'proposal']
+                            row = {'case': case['id'], 'component': case['component'], 'seed': 0, 'block': block, 'method': arm,
+                                'seconds': allowance, 'before': case['before'], 'after': document['complexity_after'],
+                                'worker_completed': envelope['worker_completed'], 'worker_observation_available': envelope['worker_observation_available'],
+                                'incumbents': envelope['incumbents'],
+                                'path_replayed': True, 'elapsed': envelope['wall_seconds'], 'overrun': envelope['overrun_seconds'],
+                                'first_proposal_seconds': proposals[0] if proposals else None, 'first_attempt_seconds': attempts[0] if attempts else None,
+                                **{k: stats[k] for k in ('actions_attempted', 'states_expanded', 'identity_results', 'distinct_children', 'network_seconds')}}
+                            write_checked(path, {'observation': row, 'envelope': envelope})
+                        rows.append({**row, 'artifact': str(path.relative_to(args.output)), 'sha256': sha(path)})
+            print(json.dumps({'roots': len(rows) // (len(config['arms'])*len(config['budgets'])*blocks), 'observations': len(rows)}), flush=True)
     pairs = config.get('pairs', [('b2_staged', 'b2'), ('policy_staged', 'policy'), ('policy_staged', 'b2_staged')])
     def compare(selected):
         budgets = [b for b in config['budgets'] if any(r['seconds'] == b for r in selected)]

@@ -1,0 +1,65 @@
+{
+  "schema": "train-cheap-typed-repeatability/1",
+  "prepared": "local/round12-decision-pilot-v1/prepared",
+  "previous_runs": "local/round12-decision-pilot-v1/runs",
+  "reference_runs": "local/round13-proposal-pilot-v2",
+  "checkpoint": "local/round7-data-controls-v1/failure/models/fit/seed-0/best",
+  "native_version": "0.3.5",
+  "profile": "audit-lazy",
+  "max_children": 512,
+  "reserve_every": 4,
+  "reuse_admission": true,
+  "budget": {
+    "catalogue": "v3",
+    "max_states": 128,
+    "max_actions": 512,
+    "max_depth": 8,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "arms": [
+    "b2",
+    "b2_typed",
+    "policy",
+    "policy_typed"
+  ],
+  "pairs": [
+    [
+      "b2_typed",
+      "b2"
+    ],
+    [
+      "policy_typed",
+      "policy"
+    ]
+  ],
+  "budgets": [
+    0.1,
+    1.0
+  ],
+  "blocks": 3,
+  "order_seed": 0,
+  "screen_roots": [
+    "004f328776fb",
+    "172ecf188aa5",
+    "1096f8faa2ac",
+    "00e5d1132aa7"
+  ],
+  "selection": "Post-hoc TRAIN repeatability: two observed wins and two substantial regressions from the completed round14 screen; outcomes selected, no independent confirmation claim.",
+  "trace": {
+    "events": 8192,
+    "bytes": 1048576,
+    "capture_states": false
+  },
+  "diagnostic_roots": [
+    "2c1f068937334190",
+    "0604884eddd6",
+    "172ecf188aa5",
+    "006428c21da8"
+  ],
+  "gate": "Repeat each case at both budgets in three interleaved blocks. Report every result including reversals; do not widen or promote based on this post-hoc check.",
+  "model_updates": false,
+  "frozen_test_access": false,
+  "production_promoted": false
+}

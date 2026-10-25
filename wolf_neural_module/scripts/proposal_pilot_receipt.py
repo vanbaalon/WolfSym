@@ -1,5 +1,6 @@
 """Publish a compact, hash-linked receipt for the completed TRAIN screen."""
 import argparse
+import re
 from pathlib import Path
 from statistics import mean
 
@@ -23,16 +24,20 @@ def main():
     parser.add_argument('--runs', type=Path, required=True)
     parser.add_argument('--diagnostic', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--round', type=int, choices=(13,14), default=13)
     args = parser.parse_args()
     args.runs,args.diagnostic,args.output = (p.resolve() for p in (args.runs,args.diagnostic,args.output))
     if args.output.exists():raise FileExistsError('receipt is immutable')
     report = load_json(args.runs / 'report.json');diagnostic = load_json(args.diagnostic / 'report.json')
-    qualified = MODULE / 'local/round13-qualification-v1/report.json';qualification = load_json(qualified)
+    qualified = MODULE / f'local/round{args.round}-qualification-v1/report.json';qualification = load_json(qualified)
     if not qualification['passed'] or not qualification['default_traces_identical']:raise ValueError('qualification incomplete')
     if report['identity']['kernel'] != diagnostic['identity']['kernel']:raise ValueError('diagnostic runtime differs')
-    if qualification['native_source_manifest_sha256'] != sha(MODULE.parent / '.build/round13-source.json'):raise ValueError('native manifest differs')
+    if qualification['native_source_manifest_sha256'] != sha(MODULE.parent / f'.build/round{args.round}-source.json'):raise ValueError('native manifest differs')
+    if load_json(qualified.with_name('identity.json'))['kernel'] != report['identity']['kernel']:raise ValueError('qualified runtime differs')
     rows = report['observations']
-    if len(rows) != 512 or len(diagnostic['observations']) != 32:raise ValueError('incomplete pilot')
+    config = report['identity']['config'];inputs = len(config.get('screen_roots', [])) or 64
+    per_input = len(config['arms'])*len(config['budgets'])
+    if len(rows) != inputs*per_input or len(diagnostic['observations']) != len(config['diagnostic_roots'])*per_input:raise ValueError('incomplete pilot')
     full = {}
     artifacts = []
     for directory, run in ((args.runs, report), (args.diagnostic, diagnostic)):
@@ -43,8 +48,12 @@ def main():
             item = read_checked(path)
             if not row['path_replayed']:raise ValueError('unreplayed path')
             full[directory, row['case'], row['seconds'], row['method']] = item['envelope']
-    for p in (MODULE / 'configs/performance_round13.json', qualified):
+    for p in (MODULE / f'configs/performance_round{args.round}.json', qualified):
         artifacts.append({'path': str(p.relative_to(MODULE)), 'sha256': sha(p)})
+    if args.round==14:
+        p=MODULE/'local/round14-typed-gate-v1.json';gate=load_json(p)
+        if not gate['passed'] or gate['kernel']!=report['identity']['kernel']:raise ValueError('typed catalogue gate missing')
+        artifacts.append({'path':str(p.relative_to(MODULE)),'sha256':sha(p)})
     telemetry = {}
     for method in report['identity']['config']['arms']:
         telemetry[method] = {}
@@ -71,31 +80,47 @@ def main():
         if result['stats']['failures']:
             failures.append({k: row[k] for k in ('case', 'method', 'seconds')} | {
                 'failures': result['stats']['failures'], 'returned_check': result['check'], 'stop_reason': result['stop_reason']})
-    for budget, comparison in report['comparisons']['policy_staged-vs-policy'].items():
-        changed = [r for r in comparison['pairs'] if r['delta']]
-        for row in sorted(changed, key=lambda r: r['delta'])[:5] + sorted(changed, key=lambda r: -r['delta'])[:5]:
-            key = row['case'], float(budget)
-            if any((c['case'], c['seconds']) == key for c in cases):continue
-            paths = {}
-            for arm in ('policy', 'policy_staged'):
-                result = full[args.runs, *key, arm]['result']
-                paths[arm] = {'after': result['complexity_after'], 'trace': [s['action']['operation'] for s in result['trace']],
-                    'stop_reason': result['stop_reason'], 'failures': result['stats']['failures']}
-            cases.append({'case': row['case'], 'seconds': float(budget), 'root_normalized_gain': row['delta'], 'paths': paths})
-    document = {'schema': 'neural-round13-proposals/1', 'date': '2026-10-25', 'implementation_commit': '7ee612e',
-        'kernel': report['identity']['kernel'], 'artifacts': artifacts, 'inputs': 64, 'ancestry_components': 16,
+    contrasts = [('policy_staged','policy')] if args.round==13 else [('policy_typed','policy'),('policy_typed','policy_staged'),('b2_typed','b2')]
+    for left,right in contrasts:
+        for budget, comparison in report['comparisons'][left+'-vs-'+right].items():
+            changed = [r for r in comparison['pairs'] if r['delta']]
+            for row in sorted(changed, key=lambda r: r['delta'])[:5] + sorted(changed, key=lambda r: -r['delta'])[:5]:
+                key = row['case'], float(budget)
+                if any((c['case'], c['seconds'], c['comparison']) == (*key,left+'-vs-'+right) for c in cases):continue
+                paths = {}
+                for arm in (right,left):
+                    result = full[args.runs, *key, arm]['result']
+                    paths[arm] = {'after': result['complexity_after'], 'trace': [s['action']['operation'] for s in result['trace']],
+                        'stop_reason': result['stop_reason'], 'failures': result['stats']['failures']}
+                cases.append({'comparison':left+'-vs-'+right,'case': row['case'], 'seconds': float(budget), 'root_normalized_gain': row['delta'], 'paths': paths})
+    def count(name,pattern):
+        found=re.search(pattern,'\n'.join(qualification['checks'][name]['tail']))
+        if not found:raise ValueError('qualification count unavailable: '+name)
+        return int(found[1])
+    document = {'schema': f'neural-round{args.round}-proposals/1', 'date': '2026-10-25', 'implementation_commit': '7ee612e' if args.round==13 else '4ab0278',
+        'kernel': report['identity']['kernel'], 'artifacts': artifacts, 'inputs': inputs, 'ancestry_components': len({r['component'] for r in rows}),
         'timed_requests': len(rows), 'diagnostic_requests': len(startup), 'paths_replayed': len(rows) + len(startup),
         'comparisons': compact(report['comparisons']), 'large_comparisons': compact(report['large_comparisons']),
         'saved_policy_win_comparisons': compact(report['saved_policy_win_comparisons']), 'telemetry': telemetry,
         'startup_diagnostic': startup, 'changed_case_examples': cases,
         'failure_records': failures,
-        'qualification': {'on_cpp': 91, 'off_cpp': 74, 'asan_ubsan_assertions': 1507, 'tsan_assertions': 1507,
-            'native_cases': 17, 'module_on': 669, 'module_off': 549, 'module_off_skipped': 120,
-            'unchanged_default_trace_cases': 9, 'fresh_wheels_built': False, 'moving_parent_qualified': False},
+        'qualification': {'on_cpp':count('on-ctest',r'out of (\d+)'), 'off_cpp':count('off-ctest',r'out of (\d+)'),
+            'asan_ubsan_assertions':count('asan-native',r'\((\d+) assertions'), 'tsan_assertions':count('tsan-native',r'\((\d+) assertions'),
+            'native_cases':count('asan-native',r'assertions in (\d+) test'), 'module_on':count('module-on',r'(\d+) passed'),
+            'module_off':count('module-off',r'(\d+) passed'), 'module_off_skipped':count('module-off',r'(\d+) skipped'),
+            'unchanged_default_trace_cases':qualification['default_trace_cases'], 'fresh_wheels_built': False, 'moving_parent_qualified': False},
         'selected_policy_unchanged': True, 'default_schedule': 'legacy', 'new_schedule_opt_in': True,
         'model_updates': False, 'frozen_test_access': False, 'production_promoted': False,
         'limits': ['one reused TRAIN block and one policy seed', 'traced startup runs are diagnostic only',
             'early proposals alone do not imply cheaper transformations or better endpoints']}
+    if args.round==14:
+        checks={}
+        for arm in ('b2','policy'):
+            for budget in config['budgets']:
+                checks[f'{arm}-{budget}-preserves-legacy']=report['comparisons'][arm+'_typed-vs-'+arm][str(budget)]['losses']==0
+                checks[f'{arm}-{budget}-improves-staging']=document['comparisons'][arm+'_typed-vs-'+arm+'_staged'][str(budget)]['mean_root_normalized_gain']>0
+        document['engineering_gate']={'checks':checks,'passed':all(checks.values()),'scope':'targeted TRAIN screen only'}
+        document['limits'].append('outcome-selected TRAIN regression/stall slice; not an independent benchmark')
     save(args.output, document)
 
 
