@@ -73,3 +73,15 @@ def test_contrast_first_moves_get_identical_unguided_deep_budgets_and_masked_pad
     bad=deepcopy(row);bad['teacher_continuation']=[{'action':required[0],'after':'0'*64}]
     with pytest.raises(ValueError,match='cannot force'):
         D.matched(bad,budget=budget,panel_size=12,maximum=192)
+
+
+@pytest.mark.skipif(not available('v3'),reason='native contrast teachers optional')
+def test_empty_optional_contrast_selection_preserves_the_default_fixed_work_panel():
+    row=next(D.contrast_seeds(1))
+    budget=replace(D.DEFAULT,catalogue='v3',seconds=2,max_actions=4,max_depth=3,max_candidates=2,max_subsets=2)
+    left,a,_=D.matched(row,budget=budget,panel_size=12,maximum=32)
+    right,b,_=D.matched({**row,'required_panel_actions':[],'panel_action_limit':12},
+                       budget=budget,panel_size=12,maximum=32)
+    assert a['actions']==b['actions']
+    for key in ('x','mask','benefit','steps','ns2_benefit'):
+        np.testing.assert_array_equal(left[key],right[key])
