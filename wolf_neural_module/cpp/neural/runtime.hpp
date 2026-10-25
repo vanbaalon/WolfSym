@@ -45,6 +45,7 @@ struct NativeStats {
     long prepare_timeouts=0, check_timeouts=0;
     long retry_deferred=0, retry_discarded=0, retry_pending_peak=0;
     long attempt_retries=0, retry_successes=0, retry_improvements=0;
+    long denominator_calls=0, denominator_cache_hits=0;
     double attempt_overrun_seconds=0;
     double handoff_seconds=0;
     std::string handoff_status="disabled";
@@ -112,6 +113,7 @@ public:
     void neural_handoff(size_t stall_actions=16,double stall_seconds=.02,double min_remaining=.01,size_t reprice=256,bool on_timeout=false);
     void attempt_limits(double seconds=0,double fraction=0);
     void attempt_retries(double seconds=0,double fraction=0,size_t every=4,size_t max_pending=64);
+    void proposal_memoization(bool enabled=false) { std::lock_guard lock(mutex_);if(enabled!=memo_denominators_)clear();memo_denominators_=enabled; }
     void clear_handoff() { std::lock_guard lock(mutex_);handoff_enabled_=false;handoff_waiting_=false; }
     void proposal_schedule(const std::string& mode="legacy") {
         std::lock_guard lock(mutex_);
@@ -139,6 +141,11 @@ private:
     std::string operation_key(const NativeAction&,const Limits&);
     bool cached_noop(const NativeAction&,const Limits&);
     void certify(const NativeAction&,const PendingOperation&);
+    Expression proposal_denominator(const Expression&,const Limits&);
+    ExpressionMap<Expression> denominators_;
+    bool memo_denominators_=false;
+    size_t denominator_bytes_=0;
+    long denominator_calls_=0, denominator_hits_=0;
     ExpressionMap<std::shared_ptr<Snapshot>> snapshots_;
     ExpressionMap<bool> validated_;
     std::map<std::string,Operation> operations_;

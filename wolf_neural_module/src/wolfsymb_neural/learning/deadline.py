@@ -13,7 +13,7 @@ from ..serialization import MAX_JSON_BYTES
 
 
 def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,trace_events,trace_bytes,capture_states,reuse_admission,
-            scheduler_checkpoint=None,score_mode='legacy',oracle_mode='off',proposal_schedule='legacy',handoff=None,attempt_limit=None):
+            scheduler_checkpoint=None,score_mode='legacy',oracle_mode='off',proposal_schedule='legacy',handoff=None,attempt_limit=None,proposal_memoization=False):
     from .. import kernel
     from ..contracts import Budget,Goal,Statistics,SimplifyResult,Step
     from ..check import verify,domain_conditions
@@ -22,6 +22,8 @@ def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,t
     from .controller import ControllerPolicy
     started=time.monotonic();kernel.ws.set_threads(1)
     try:
+        if proposal_memoization and kernel.ws._core.neural.capabilities().get('proposal_memoization')!='owned-denominators/1':
+            raise ValueError('proposal memoization requires native runtime 0.3.9+')
         if attempt_limit is not None:
             from .attempts import install as install_attempts
             install_attempts(kernel.ws._core.neural.Session(),attempt_limit)
@@ -55,6 +57,7 @@ def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,t
         if request.get('close'):return
         expr=kernel.decode(request['expression']);budget=Budget(**request['budget']);deadline_at=request['deadline'];initial=kernel.conditions(expr,budget)
         session=kernel.ws._core.neural.Session();session.search_profile(profile,max_children);quarantined=[False]
+        if proposal_memoization:session.proposal_memoization(True)
         if proposal_schedule!='legacy':session.proposal_schedule(proposal_schedule)
         if trace_events:session.decision_trace(trace_events,trace_bytes,capture_states)
         if policy:policy.install(session)
@@ -129,9 +132,11 @@ def _worker(connection,checkpoint,profile,max_children,amortized,reserve_every,t
 class DeadlineSolver:
     def __init__(self,checkpoint=None,*,profile="legacy",max_children=64,amortized=True,reserve_every=0,
                  trace_events=0,trace_bytes=0,capture_states=False,reuse_admission=False,
-                 scheduler_checkpoint=None,score_mode='legacy',oracle_mode='off',proposal_schedule='legacy',handoff=None,attempt_limit=None):
+                 scheduler_checkpoint=None,score_mode='legacy',oracle_mode='off',proposal_schedule='legacy',handoff=None,attempt_limit=None,proposal_memoization=False):
         if profile not in ("legacy","audit-eager","audit-lazy") or not 0<=max_children<=1000000 or type(amortized) is not bool:raise ValueError("invalid isolated search configuration")
         self.profile,self.max_children,self.amortized=profile,max_children,amortized
+        if type(proposal_memoization) is not bool:raise ValueError('proposal_memoization must be boolean')
+        self.proposal_memoization=proposal_memoization
         if proposal_schedule not in ('legacy','staged','typed') or proposal_schedule!='legacy' and profile!='audit-lazy':
             raise ValueError('staged proposals require audit-lazy')
         self.proposal_schedule=proposal_schedule
@@ -170,7 +175,7 @@ class DeadlineSolver:
     def warm(self,seconds=30):
         if self.process and self.process.is_alive():return
         ctx=multiprocessing.get_context('spawn');parent,child=ctx.Pipe()
-        process=ctx.Process(target=_worker,args=(child,self.checkpoint,self.profile,self.max_children,self.amortized,self.reserve_every,self.trace_events,self.trace_bytes,self.capture_states,self.reuse_admission,self.scheduler_checkpoint,self.score_mode,self.oracle_mode,self.proposal_schedule,self.handoff,self.attempt_limit),daemon=True);process.start();child.close()
+        process=ctx.Process(target=_worker,args=(child,self.checkpoint,self.profile,self.max_children,self.amortized,self.reserve_every,self.trace_events,self.trace_bytes,self.capture_states,self.reuse_admission,self.scheduler_checkpoint,self.score_mode,self.oracle_mode,self.proposal_schedule,self.handoff,self.attempt_limit,self.proposal_memoization),daemon=True);process.start();child.close()
         self.process,self.connection=process,parent
         if not parent.poll(max(0.,seconds)):
             self._retire();raise TimeoutError('worker startup exceeded allowance')
@@ -251,6 +256,7 @@ class DeadlineSolver:
                 'proposal_schedule':self.proposal_schedule,
                 'handoff_config':self.handoff,
                 'attempt_limit':self.attempt_limit,
+                'proposal_memoization':self.proposal_memoization,
                 'startup_seconds':startup,'checkpoint_loading_seconds':self.loading_seconds,'worker_replacements':self.replacements,
                 'incumbents':incumbents,'incumbent_clock':'supervisor_admission',
                 'protocol':'isolated_native_incumbents/1','production_promoted':False}

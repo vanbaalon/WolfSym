@@ -90,11 +90,31 @@ void Session::pending_oracle(const std::vector<NativeAction>& path) {
     for(const auto& a:path)if(!a.source || !a.target)throw std::invalid_argument("empty oracle action");
     pending_oracle_=path; // owning research hints; not proofs or learned scores
 }
-void Session::clear() { std::lock_guard lock(mutex_); snapshots_.clear(); validated_.clear(); operations_.clear(); proposals_.clear();if(controller_features_)controller_features_->clear(); bytes_=0; }
+void Session::clear() { std::lock_guard lock(mutex_); snapshots_.clear(); validated_.clear(); operations_.clear(); proposals_.clear();denominators_.clear();denominator_bytes_=0;if(controller_features_)controller_features_->clear(); bytes_=0; }
 std::map<std::string,size_t> Session::cache_info() const {
     std::lock_guard lock(mutex_);
-    return {{"controller_feature_entries",controller_features_?controller_features_->size():0},{"snapshots",snapshots_.size()},{"owned_nodes",validated_.size()},{"proposal_entries",proposals_.size()},{"bytes_estimate",bytes_},
+    return {{"controller_feature_entries",controller_features_?controller_features_->size():0},{"snapshots",snapshots_.size()},{"owned_nodes",validated_.size()},{"proposal_entries",proposals_.size()},{"denominator_entries",denominators_.size()},{"denominator_bytes",denominator_bytes_},{"denominator_hits",size_t(denominator_hits_)},{"bytes_estimate",bytes_},
             {"max_bytes",max_bytes_},{"traversals",traversals_},{"digest_calls",digest_calls_},{"hits",hits_}};
+}
+
+Expression Session::proposal_denominator(const Expression& e,const Limits& b) {
+    ++denominator_calls_;
+    if(memo_denominators_) {
+        auto found=denominators_.find(e);
+        if(found!=denominators_.end()){++denominator_hits_;return found->second;}
+    }
+    auto value=KernelBridge::denominator_of(e); // Only successful exact outputs are retained.
+    if(!memo_denominators_)return value;
+    auto source=snapshot(e,b);auto result=KernelBridge::statistics(value);
+    const size_t budget=max_bytes_/8;
+    const size_t scale=192+(std::max(source->stats.max_coefficient_bits,result.max_coefficient_bits)+7)/8;
+    const size_t nodes=source->nodes.size()+result.unique_nodes;
+    if(budget<128 || nodes>(budget-128)/scale)return value;
+    const size_t retained=128+nodes*scale; // Count both owning input and output graphs.
+    if(denominator_bytes_+retained>budget){bytes_-=denominator_bytes_;denominators_.clear();denominator_bytes_=0;}
+    if(bytes_+retained>max_bytes_)clear();
+    denominators_[e]=value;denominator_bytes_+=retained;bytes_+=retained;
+    return value;
 }
 
 std::shared_ptr<Snapshot> Session::snapshot(const Expression& e, const Limits& limits) {
@@ -241,7 +261,7 @@ std::pair<std::vector<NativeAction>,bool> Session::enumerate(const Expression& e
             auto terms=KernelBridge::args(target);
             ExpressionMap<std::vector<int>> denominators,variables;
             for (size_t i=0;i<terms.size();++i) {
-                auto den=KernelBridge::denominator_of(terms[i]);
+                auto den=proposal_denominator(terms[i],b);
                 auto factors=search_profile_=="legacy" ? KernelBridge::factors(KernelBridge::factor_of(den)) : KernelBridge::denominator_bases(den);
                 for (const auto& factor:factors)
                     if (!KernelBridge::one(factor)) denominators[factor].push_back(i);
@@ -266,7 +286,7 @@ std::pair<std::vector<NativeAction>,bool> Session::enumerate(const Expression& e
         }
         for (const char* part:{"num","den"})
             for (const char* inner:{"factor","expand","factor_content","together"}) emit(part,{},Expression(),inner);
-        auto denominator_symbols=KernelBridge::symbols(KernelBridge::denominator_of(target));
+        auto denominator_symbols=KernelBridge::symbols(proposal_denominator(target,b));
         for (const auto& symbol:KernelBridge::symbols(target)) {
             if (std::find(denominator_symbols.begin(),denominator_symbols.end(),symbol)!=denominator_symbols.end()) emit("apart",{},symbol);
             else for (const char* coefficient:{"","factor","together"}) emit("collect",{},symbol,"",coefficient);
@@ -406,6 +426,7 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     AlgebraProfile algebra;
     CheckProfile checks;
     NativeResult out; out.value=initial;out.decision_tracing=trace_events_>0;
+    const auto denominator_calls_before=denominator_calls_,denominator_hits_before=denominator_hits_;
     if(handoff_enabled_)out.stats.handoff_status="waiting";
     bool neural_active=!handoff_enabled_;
     bool handoff_attempted=false;
@@ -809,6 +830,8 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
         out.trace.push_back({states[i].action,states[i].expr});
     std::reverse(out.trace.begin(),out.trace.end());
     out.stats.elapsed_seconds=since(started);
+    out.stats.denominator_calls=denominator_calls_-denominator_calls_before;
+    out.stats.denominator_cache_hits=denominator_hits_-denominator_hits_before;
     out.stats.kernel_seconds=algebra.seconds;
     out.stats.checker_seconds=checks.seconds;
     out.stats.native_call_overrun_seconds=std::max(out.stats.native_call_overrun_seconds,std::max(0.,out.stats.elapsed_seconds-b.seconds));

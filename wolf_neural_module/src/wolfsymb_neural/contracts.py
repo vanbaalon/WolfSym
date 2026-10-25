@@ -215,6 +215,8 @@ class Statistics:
     attempt_retries: int = 0
     retry_successes: int = 0
     retry_improvements: int = 0
+    denominator_calls: int = 0
+    denominator_cache_hits: int = 0
     attempt_overrun_seconds: float = 0.0
     actions_attempted: int = 0
     states_checked: int = 0

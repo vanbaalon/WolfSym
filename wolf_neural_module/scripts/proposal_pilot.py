@@ -27,7 +27,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--seconds', type=float, default=1800)
     parser.add_argument('--diagnostic', action='store_true')
-    parser.add_argument('--round', type=int, choices=(13,14,15,16,17), default=13)
+    parser.add_argument('--round', type=int, choices=(13,14,15,16,17,18), default=13)
     parser.add_argument('--config', type=Path)
     args = parser.parse_args()
     if not 0 < args.seconds <= 3600:raise ValueError('one-hour job bound')
@@ -63,7 +63,7 @@ def main():
             kwargs = {'trace_events': trace['events'], 'trace_bytes': trace['bytes'], 'capture_states': trace['capture_states']} if args.diagnostic else {}
             solvers[arm] = stack.enter_context(DeadlineSolver(checkpoint if policy else None, profile=config['profile'],
                 max_children=config['max_children'], reserve_every=config['reserve_every'] if policy else 0,
-                reuse_admission=config['reuse_admission'], proposal_schedule=proposal,handoff=options.get('handoff'),attempt_limit=options.get('attempt_limit'), **kwargs))
+                reuse_admission=config['reuse_admission'], proposal_schedule=proposal,handoff=options.get('handoff'),attempt_limit=options.get('attempt_limit'),proposal_memoization=options.get('proposal_memoization',False), **kwargs))
         for case in cases:
             path = prepared / case['artifact']
             if sha(path) != case['sha256']:raise ValueError('case changed')
@@ -95,6 +95,8 @@ def main():
                                 row.update({k:stats[k] for k in ('handoff_reason','attempt_timeouts','attempt_overrun_seconds')})
                             if args.round>=17:
                                 row.update({k:stats[k] for k in ('prepare_timeouts','check_timeouts','retry_deferred','retry_discarded','retry_pending_peak','attempt_retries','retry_successes','retry_improvements')})
+                            if args.round>=18:
+                                row.update({k:stats[k] for k in ('denominator_calls','denominator_cache_hits')})
                             write_checked(path, {'observation': row, 'envelope': envelope})
                         rows.append({**row, 'artifact': str(path.relative_to(args.output)), 'sha256': sha(path)})
             print(json.dumps({'roots': len(rows) // (len(config['arms'])*len(config['budgets'])*blocks), 'observations': len(rows)}), flush=True)

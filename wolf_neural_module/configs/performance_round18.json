@@ -1,0 +1,114 @@
+{
+  "schema": "train-plateau-bridge-pilot/1",
+  "dataset": "local/round7-data-controls-v1/views/failure",
+  "prepared": "local/round12-decision-pilot-v1/prepared",
+  "previous_runs": "local/round12-decision-pilot-v1/runs",
+  "checkpoint": "local/round7-data-controls-v1/failure/models/fit/seed-0/best",
+  "native_version": "0.3.9",
+  "profile": "audit-lazy",
+  "max_children": 512,
+  "reserve_every": 4,
+  "reuse_admission": true,
+  "budget": {
+    "catalogue": "v3",
+    "max_states": 128,
+    "max_actions": 512,
+    "max_depth": 8,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "screen_roots": [
+    "2c1f0689373341908247f7daf283cd2448678d328ef1026dd662ea6bb7cbdcd2",
+    "10b7da6305abc5dfe6cc40ec149628b2f35c892bb336ab3b126414dede33a50b",
+    "0f706038dab417ab15755b4905ee76c9939602488db0e69d8f7e072451ab40e9",
+    "2f80a43ae7478cfad1e364c99bf61ce262f55d0e3cdefad0c3c527ec500e2c48",
+    "019b2dff36d63ef157e61a64c62e53b799add36c70e9337327bbe0d3a7420ef3",
+    "02a39ead7f8403d9559d2b5104e6364cf6fddc9b53304081918a65360e7dd9eb",
+    "06ab38898150cd476b73ff6e8bb1463ba82256d87d2605f6832e6494e38891eb",
+    "0035aeb2741a3e900a457192e39d8b99a6126cc3055326f4ffe4e5bd2e5ae02d",
+    "1d20d575ee0d244ac84c7b7598b323623a9acb9e3561d3692fd06df2a188052d",
+    "2998ffe2c05086d33e507dbed19eca101c41057a42ceece55141e2c8c7903a1a",
+    "151af50b7c02d076a7fa726e710c87cbbb13247ce02ae333b2218b718bf06b70",
+    "2e5b468ba5ea83d8e825dda058d86ff99106921f60457c0f1241f39286fb14ca",
+    "144f550b9d3c2f7d390ac1521b80be13f6217e10fde38b1baf255ad21bcc6a4f",
+    "0151a89fe13fd3fbc599793a5a73a987527010a5cd5b478515c94def0ea8e4ed",
+    "0eb19139cfd9a75bb15212d10280c52291b10dea84ed2bcd24c4d5bee61e13b3",
+    "2e1288ae8f62b81cb7ce9f2277fcfe44532335f35e06eec012a309dfb9c64c54",
+    "631cc1e9d042ce2021242859233f6700f6dea7692e7832adb1a501db9c2eab0a",
+    "02dcc0fe6d18b57301318a62613fe45eea958965756c30437d2ff1e8ef5155ec",
+    "2fd9b624d33c01061ba13628f6cf60b25169d1b336b7c897109ce21edd195973",
+    "14fbd1888d6288b142b00bf60cd21ad56a14d698f7b14799a4bd8452d27807e0",
+    "0d34a2ce6fa5171a10c482680d2b80feb33b24fd2e3f07d650bc6a8f3c99f364",
+    "15e0e865f6fcb3b3b17db967bc0fb8f39e53728aeef6dbb96a231108a758e2a1",
+    "0604884eddd6bdd6d7f0bcc7adabb9693273dcd7de3f6d305bfdd8a0a3ee5c87",
+    "1dfe4f6ddc18001a74ee2bb0c0e0ed1f2cd34507dc71b68e7e35d2f07f2be087",
+    "00decf64a22dae0616bb4602f5ff40f33c5eca77179d378f83c0091dd4a66d18",
+    "24e4e05c150a49d278769e4b9bac395df8fdf03d42f27969cfede3ed28d3eca6",
+    "2d4bf5f56ef1133148ee15e9075f67b6cccef80afe6ffb730fb81f0152d33f3f",
+    "0379268a86916e312d31614bb3454f03a98ff17f2faa683b503fb4b16e4c71dc",
+    "354ebefaa18007a1e8f92ef3128a86f29f14a7f6d393361c22ed57f51398358b",
+    "011933c9beb15dd9cf5bf4a93ab5529cb6fb2e321c27ac7d565b5f565f257fc8",
+    "172ecf188aa506de162d3a4595e3039ea30e0281520b0ce8235733cfe12ebe79",
+    "006428c21da86cc7638a3cc4fdf81a82e8e2a14139ff864f7441a9fdc9ea9858"
+  ],
+  "diagnostic_roots": [
+    "172ecf188aa5",
+    "0604884eddd6",
+    "2fd9b624d33c",
+    "006428c21da8"
+  ],
+  "arms": [
+    "b2",
+    "b2_memo",
+    "policy",
+    "policy_memo"
+  ],
+  "arm_options": {
+    "b2_memo": {
+      "proposal_memoization": true
+    },
+    "policy_memo": {
+      "proposal_memoization": true
+    }
+  },
+  "pairs": [
+    [
+      "b2_memo",
+      "b2"
+    ],
+    [
+      "policy_memo",
+      "policy"
+    ]
+  ],
+  "budgets": [
+    0.1,
+    1.0
+  ],
+  "blocks": 1,
+  "diagnostic_blocks": 1,
+  "order_seed": 0,
+  "trace": {
+    "events": 30000,
+    "bytes": 16777216,
+    "capture_states": false
+  },
+  "bridge_teacher": {
+    "seconds": 3,
+    "max_actions": 2048,
+    "max_states": 128,
+    "max_depth": 12
+  },
+  "plateau": {
+    "min_attempts": 32,
+    "min_seconds": 0.05,
+    "min_gain": 0.02,
+    "maximum": 2
+  },
+  "selection": "largest two input sizes per existing owned TRAIN ancestry component, no current outcomes consulted",
+  "gate": "Same actions and fixed-work traces; bounded ownership. Memoized B2 and neural require positive mean checked quality gain and no endpoint losses versus matched controls at both budgets before any default change. Bridge teachers require exact replay plus independent checks, same ancestry and prospective frontier availability; shortages reported. No frozen access.",
+  "model_updates": false,
+  "frozen_test_access": false,
+  "production_promoted": false
+}

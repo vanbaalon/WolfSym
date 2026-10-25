@@ -5,6 +5,28 @@
 #include <limits>
 #include <set>
 using namespace wolfsymb::neural;
+TEST_CASE("owning denominator memoization preserves actions and fixed-work search", "[neural][proposal-memoization]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"memoX"),y=wolfsymb::symbol(c,"memoY"),z=wolfsymb::symbol(c,"memoZ");
+    auto a=wolfsymb::div(c->one(),wolfsymb::add(x,y)),d=wolfsymb::div(c->one(),wolfsymb::add(x,z));
+    auto e=wolfsymb::add(a,d),f=wolfsymb::add(e,c->one());
+    Limits b;b.seconds=30;b.catalogue="v3";b.max_candidates=8;b.max_subsets=8;b.max_actions=64;
+    Session plain,memo;plain.search_profile("audit-lazy");memo.search_profile("audit-lazy");memo.proposal_memoization(true);
+    auto keys=[&](Session& s,const Expression& value){auto [actions,complete]=s.enumerate(value,b);std::vector<std::string> ids;
+        for(const auto& action:actions)ids.push_back(controller_action_id(action,value,b));return std::make_pair(ids,complete);};
+    REQUIRE(keys(plain,e)==keys(memo,e));REQUIRE(keys(plain,f)==keys(memo,f));
+    REQUIRE(memo.cache_info().at("denominator_hits")>0);REQUIRE(memo.cache_info().at("denominator_entries")>0);
+    REQUIRE(memo.cache_info().at("denominator_bytes")<=memo.cache_info().at("max_bytes")/8);
+    REQUIRE(memo.cache_info().at("bytes_estimate")<=memo.cache_info().at("max_bytes"));
+    plain.clear();memo.clear();REQUIRE(memo.cache_info().at("denominator_entries")==0);
+    for(auto* s:{&plain,&memo})s->decision_trace(10000,8u<<20);
+    auto p=plain.search(f,b),m=memo.search(f,b);REQUIRE(p.value==m.value);REQUIRE(p.stats.actions_attempted==m.stats.actions_attempted);
+    std::vector<std::string> left,right;for(const auto& event:p.decision_events)if(event.kind=="attempt")left.push_back(event.action);
+    for(const auto& event:m.decision_events)if(event.kind=="attempt")right.push_back(event.action);REQUIRE(left==right);
+    REQUIRE(m.stats.denominator_cache_hits>0);REQUIRE(m.stats.denominator_calls>=m.stats.denominator_cache_hits);
+    memo.proposal_memoization(false);REQUIRE(memo.cache_info().at("denominator_entries")==0);
+    Session tiny(1024);tiny.search_profile("audit-lazy");tiny.proposal_memoization(true);auto t=tiny.search(f,b);
+    REQUIRE(KernelBridge::equal(f,t.value));REQUIRE(tiny.cache_info().at("denominator_bytes")<=128);
+}
 TEST_CASE("deferred attempts retry once within original action depth and queue bounds", "[neural][attempt-retries]") {
     auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"retryX");
     auto e=wolfsymb::div(wolfsymb::sub(wolfsymb::pow_si(x,2),c->one()),wolfsymb::sub(x,c->one()));
