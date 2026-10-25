@@ -962,7 +962,30 @@ def _int_rules(f: Expr, x: Expr, depth: int):
         F = _antiderivative(ex, x, depth + 1)
         if F is not None:
             return c * F
+    r = _int_elementary_hook(g, x)
+    if r is not None:
+        return c * r
     return None
+
+
+def _int_elementary_hook(g: Expr, x: Expr):
+    """Integration plan P7 (wolfsymb.risch): Risch-Norman, the transcendental Risch algorithm and
+    special-function answers, after the table rules. None when the module is absent or finds nothing."""
+    try:
+        from .risch import integrate_elementary
+    except ImportError:
+        return None
+    return integrate_elementary(g, x)
+
+
+def _definite_hook(f: Expr, x: Expr, a, b, assume):
+    """Integration plan P8 (wolfsymb.definite): residues, hyperlogarithms, creative telescoping for
+    definite integrals, before the antiderivative route. None when absent or not applicable."""
+    try:
+        from .definite import integrate_definite
+    except ImportError:
+        return None
+    return integrate_definite(f, x, a, b, assume)
 
 
 def _is_inf(v) -> bool:
@@ -1137,6 +1160,9 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, as
         e = _elliptic_definite(f, x, a, b, assume)
         if e is not None:
             return e
+        d = _definite_hook(f, x, a, b, assume)
+        if d is not None:
+            return d
     F = _antiderivative(f, x)
     if F is None and a is None:
         F = _algebraic_antiderivative(f, x, assume)

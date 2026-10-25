@@ -3343,7 +3343,13 @@ def _eigenvalues(m):
             # either square root of the discriminant gives the same two roots; i sqrt(-D) is chosen when
             # -D reads as positive, so that conjugate pairs come out as cos and sin
             disc = api.expand(c[1] ** 2 - 4 * c[2] * c[0])
-            r = api.I * api.sqrt(-disc) if _looks_negative(disc) else api.sqrt(disc)
+            root = _square_root_polynomial(disc)
+            if root is not None:                 # disc = p^2: the two roots are (-c1 -+ p)/(2 c2), no radical
+                r = root
+            elif (root := _square_root_polynomial(-disc)) is not None:
+                r = api.I * root
+            else:
+                r = api.I * api.sqrt(-disc) if _looks_negative(disc) else api.sqrt(disc)
             roots = [api.together((-c[1] - r) / (2 * c[2])), api.together((-c[1] + r) / (2 * c[2]))]
         else:
             raise ScriptError(f"matrixExp: the characteristic polynomial has the factor {base} of degree {d} "
@@ -3373,6 +3379,28 @@ def _residue(f, spec):
     """residue(f, {x, x0}): the coefficient of (x - x0)^-1 in the Laurent expansion at x0."""
     x, x0 = (_seq(spec) + [api.number(0)])[:2] if isinstance(spec, list) else (spec, api.number(0))
     return api.series(_num(f), _num(x), _num(x0), 0).coefficient(-1)
+
+
+def _square_root_polynomial(d):
+    """p with p^2 = d when d is the square of a polynomial times a rational square (4 w^2 -> 2 w), else None."""
+    if d == 0:
+        return api.number(0)
+    f = api.factor(d)
+    p = api.number(1)
+    for g in (f.args if f.kind == "mul" else [f]):
+        if g.is_number():
+            q = _fraction(g)
+            if q is None or q < 0:
+                return None
+            from math import isqrt
+            if isqrt(q.numerator) ** 2 != q.numerator or isqrt(q.denominator) ** 2 != q.denominator:
+                return None
+            p = p * api.rational(isqrt(q.numerator), isqrt(q.denominator))
+        elif g.kind == "pow" and _is_integer(g.args[1]) and _int(g.args[1]) % 2 == 0:
+            p = p * g.args[0] ** (_int(g.args[1]) // 2)
+        else:
+            return None
+    return api.expand(p)
 
 
 def _looks_negative(d):

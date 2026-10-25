@@ -65,7 +65,13 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                         if (!is_number(lead) || !num_of(lead).is_real())
                             throw UnsupportedDomainError("series: atan of a singular argument with a non-real leading term");
                         Expr half_pi = mul(ctx->half(), wolfsymb::constant(ctx, ConstantId::Pi));
-                        Expr side = num_of(lead).is_positive_real() ? half_pi : neg(half_pi);
+                        // the sign of a near the point: the leading coefficient times the sign of t^va, which
+                        // is negative on the left of a finite point for odd integer valuations (atan(1/x), x < 0)
+                        bool positive = num_of(lead).is_positive_real();
+                        if (left() && den == 1 && (va % 2 != 0)) positive = !positive;
+                        if (left() && den != 1)
+                            throw UnsupportedDomainError("series: atan of a singular argument with a fractional power from the left");
+                        Expr side = positive ? half_pi : neg(half_pi);
                         Expr inner = pow(cn.args[0], ctx->minus_one());
                         return add_const(scaled(build(call(B(Builtin::ATan), {inner}, ctx)), r.neg(r.one())),
                                          r.from_expr(side));

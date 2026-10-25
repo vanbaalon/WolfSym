@@ -452,6 +452,30 @@ def _data(points):
     return result
 
 
+def _error_bars(errors, n):
+    """Error bars as {"x"|"y": [[minus, plus], ...]}: a list means y errors, a number or a pair per point
+    (symmetric or [minus, plus]); a dict gives x and y."""
+    if errors is None:
+        return None
+    if not isinstance(errors, dict):
+        errors = {"y": errors}
+    out = {}
+    for axis, values in errors.items():
+        if axis not in ("x", "y"):
+            raise ValueError('error bars are given for "x" and "y"')
+        values = list(values)
+        if len(values) != n:
+            raise ValueError(f"error bars need one entry per point ({n}), got {len(values)}")
+        pairs = []
+        for v in values:
+            pair = list(v) if isinstance(v, (list, tuple)) else [v, v]
+            if len(pair) != 2:
+                raise ValueError("an error bar is a number or a pair (minus, plus)")
+            pairs.append([float(_coordinate(pair[0])), float(_coordinate(pair[1]))])
+        out[axis] = pairs
+    return out
+
+
 def list_plot(
     points,
     *,
@@ -472,6 +496,7 @@ def list_plot(
     first = next((p for p in points if p is not None), None)
     if points and (first is None or not hasattr(first, "__iter__")):
         points = list(enumerate(points))
+    errors = _error_bars(errors, len(points))
     data = _data(points)
     bounds = []
     for i, p in enumerate(data):
@@ -965,11 +990,20 @@ def heatmap(
     show_colorbar=True,
     label=r"\text{Values}",
     interpolation=None,
+    labels=False,
+    mask=None,
     **options,
 ):
+    """A data grid as a field: density, contour or contourf mode. labels: label the isolines (contour modes);
+    mask: a matrix of booleans of the same shape, True for cells to leave out."""
     values = [list(row) for row in values]
     if not values or not values[0] or len({len(row) for row in values}) != 1:
         raise ValueError("heatmap requires a rectangular matrix")
+    if mask is not None:
+        mask = [list(row) for row in mask]
+        if len(mask) != len(values) or any(len(m) != len(v) for m, v in zip(mask, values)):
+            raise ValueError("heatmap mask must be a matrix of booleans with the shape of the values")
+        values = [[None if bool(m) else v for m, v in zip(mrow, vrow)] for mrow, vrow in zip(mask, values)]
     ny = len(values)
     nx = len(values[0])
     data = []
@@ -1033,6 +1067,7 @@ def heatmap(
                 "levels": list(levels),
                 "resolution": resolution,
                 "show_colorbar": show_colorbar,
+                "contour_labels": bool(labels),
             }
         ],
         xr,

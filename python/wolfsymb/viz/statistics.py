@@ -658,8 +658,11 @@ def kde2d(points, *, bandwidth=None, resolution=32, contours=False, **options):
     xs, _ = _sample([p[0] for p in points])
     ys, _ = _sample([p[1] for p in points])
     n = len(points)
-    if not 16 <= resolution <= 64 or n * resolution**2 > 2500000:
-        raise ValueError("2D KDE budget exceeded")
+    if not 16 <= resolution <= 64:
+        raise ValueError(f"kde2d resolution must be between 16 and 64, got {resolution}")
+    if n * resolution**2 > 2500000:
+        raise ValueError(f"2D KDE budget exceeded: {n} points x {resolution}^2 cells is above 2.5 million "
+                         "(use fewer points or a lower resolution)")
     hx = bandwidth or max(
         1e-9, (__import__("statistics").pstdev(xs) or 1) * n ** (-1 / 6)
     )

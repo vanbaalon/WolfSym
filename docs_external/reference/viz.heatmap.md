@@ -63,6 +63,15 @@ p = fig.spec.to_dict()['plots'][0]
 = ('V', False, 16)
 ```
 
+```python
+fig = viz.heatmap([[1, 2], [3, 4]], mode='contour', labels=True, mask=[[False, True], [False, False]])
+p = fig.spec.to_dict()['plots'][0]
+(p['contour_labels'], p['grid'])
+```
+```text
+= (True, [[1.0, None], [3.0, 4.0]])
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |
@@ -78,6 +87,8 @@ p = fig.spec.to_dict()['plots'][0]
 | `show_colorbar` | bool | `True` | draw the colorbar (at most two per leaf) |
 | `label` |  | `'\\text{Values}'` |  |
 | `interpolation` |  | `None` |  |
+| `labels` | bool | `False` | label the isolines |
+| `mask` | matrix of bool | `None` | True for cells to leave out (same shape as values) |
 
 ## Related functions
 

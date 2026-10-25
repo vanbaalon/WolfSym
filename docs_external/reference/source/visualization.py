@@ -593,7 +593,8 @@ HAND = [
       ["fig = viz.heatmap([[1, 2], [3, 4]])\n" + KIND2,
        "fig = viz.heatmap([[1, 2], [3, None]], x=[0, 1, 4], y=[0, 2, 3])\n" + KIND2],
       aliases=["ArrayPlot", "ListDensityPlot"],
-      options={k: v for k, v in FIELD_OPTS.items() if k not in ("mask", "labels", "parameters")},  # not accepted for supplied grids
+      options={**{k: v for k, v in FIELD_OPTS.items() if k not in ("mask", "parameters")},   # a supplied grid has no parameters
+               "mask": dict(type="matrix of bool", default=None, doc="True for cells to leave out (same shape as values)")},
       details=["`x` and `y` give nonuniform cell edges (length n + 1). Nearest-cell sampling; the colorbar uses the actual "
                "mapping. For category names see `viz.categorical_heatmap`, for very large grids `viz.large_heatmap`."],
       related=["viz.matrix_plot", "viz.density", "viz.large_heatmap"]),
@@ -1283,6 +1284,8 @@ OPTION_EXAMPLES = {
         + "(p['mode'], p['levels'], p['interpolation'])",
         _OM + "fig = viz.heatmap(M, label='V', show_colorbar=False, resolution=16)\n" + _OS
         + "(p['label'], p['show_colorbar'], p['resolution'])",
+        "fig = viz.heatmap([[1, 2], [3, 4]], mode='contour', labels=True, mask=[[False, True], [False, False]])\n"
+        "p = fig.spec.to_dict()['plots'][0]\n(p['contour_labels'], p['grid'])",
     ],
     "viz.large_heatmap": [
         "fig = viz.large_heatmap([[1, 2], [3, 4]], x=(0, 3), y=(0, 3), colors='heat', color_range=(0, 20))\n" + _OD
