@@ -93,14 +93,124 @@ def probe(directory,job_seconds=900):
                   'fresh-root target selection differs from the original non-root frontier catalogue']})
 
 
+def prepare_teachers(directory,job_seconds=900):
+    """Use the existing matched sibling engine and its single shared garden."""
+    from wolfsymb_neural.learning import controller_data as D
+    from wolfsymb_neural.learning.checkpoint import read_tensors
+    source=load_json(directory/'report.json');diagnostic=load_json(directory/'probe-v2/report.json')
+    rows=load_json(directory/'teacher-rows.json')
+    if sha(directory/'teacher-rows.json')!=source['teacher_rows_sha256']:raise ValueError('bridge teachers changed')
+    eligible={r['id'] for r in diagnostic['ranks'] if 'rank' in r}
+    rows=[r for r in rows if r['id'] in eligible]
+    output=directory/'matched-teachers-v1';prepared=load_json(MODULE/source['identity']['config']['prepared']/'prepared.json')
+    budget=Budget(seconds=3,catalogue='v3',max_actions=32,max_states=64,max_depth=6,max_candidates=8,max_subsets=8,max_terms=20000)
+    identity={'schema':B.VERSION+'/matched','script_sha256':sha(__file__),'source_sha256':sha(directory/'report.json'),
+        'probe_sha256':sha(directory/'probe-v2/report.json'),'rows':digest_json(rows),'budget':asdict(budget),
+        'panel_size':8,'maximum_states':96,'workers':4,'inner_train_only':True}
+    _pin(output/'bridge-identity.json',identity)
+    manifest=D.prepare(rows,output,budget=budget,panel_size=8,maximum=96,seconds=job_seconds,workers=4,garden_directory=prepared['garden_directory'])
+    if manifest.get('status')=='checkpointed':print(manifest,flush=True);return
+    panels=[]
+    for case in manifest['cases']:
+        if 'tensors' not in case:
+            panels.append({'id':case['id'],'component':case['component'],'status':'unadmitted','reason':case.get('unresolved','duplicate or unreachable source')});continue
+        values=read_tensors(output/'cases'/(case['id']+'.safetensors'),case['tensors']['shapes'])
+        mask=values['mask']>0;known=values['ns2_benefit'][mask]
+        panels.append({'id':case['id'],'component':case['component'],'status':'admitted','known_actions':int(mask.sum()),
+            'informative':bool(len(known)>=2 and np.ptp(known)>.01),'censored_actions':int(values['censored'].sum()),
+            'expert_executed':any(o.get('offline_teacher_proposed') and o['status']=='checked' for o in case['observations'])})
+    save(output/'bridge-report.json',{'identity':identity,'dataset_id':manifest['id'],'panels':panels,
+        'admitted':sum(p['status']=='admitted' for p in panels),'informative':sum(p.get('informative',False) for p in panels),
+        'shared_expression_store':True,'model_updates':False,'frozen_test_access':False,'production_promoted':False})
+
+
+def floor_probe(directory,job_seconds=900):
+    """Matched small warm-start loss probe; fitting/evaluation are both TRAIN."""
+    import mlx.core as mx
+    from wolfsymb_neural.learning import controller_data as D, witness_floors as W
+    source=load_json(directory/'report.json');config=source['identity']['config']
+    data,manifest=D.load(directory/'matched-teachers-v1');batch=data['train']
+    parent,policy=M.load(MODULE/config['checkpoint'])
+    if policy['width']!=0:raise ValueError('floor probe requires the selected conditional linear policy')
+    output=directory/'floor-probe-v1'
+    identity={'schema':W.VERSION+'/probe','source_sha256':sha(__file__),'dataset_id':manifest['id'],
+        'parent_checkpoint':policy['id'],'loss_sha256':sha(M.__file__),'floors_sha256':sha(W.__file__),
+        'steps':64,'lr':.0003,'weight_decay':.01,'anchor_weight':.01,'floor_weights':[0,1],
+        'scope':'post-hoc TRAIN loss mechanism and memorization only; no independent validation'}
+    _pin(output/'identity.json',identity);mx.set_memory_limit(24<<30);started=time.monotonic()
+    converted={k:mx.array(v) for k,v in batch.items()};parent_scores=mx.array(M.forward(parent,batch['x'])[:,:,0])
+    fits={}
+    for weight in (0,1):
+        destination=output/('floor' if weight else 'control')
+        if not (destination/'checkpoint.json').exists():
+            p={k:mx.array(v) for k,v in parent.items()};mom={k:mx.zeros_like(v) for k,v in p.items()};var={k:mx.zeros_like(v) for k,v in p.items()};history=[]
+            def objective(w):
+                scores=M.forward(w,converted['x'],xp=mx)
+                return M.loss(w,converted,xp=mx,objective='ns2',mode='near_best',semantic_weight=0,
+                    components='policy_only',predictions=scores,witness_floor_weight=weight)+.01*mx.mean((scores[:,:,0]-parent_scores)**2)
+            for step in range(1,65):
+                if time.monotonic()-started>job_seconds-30:raise TimeoutError('floor-probe job boundary')
+                value,grad=mx.value_and_grad(objective)(p);norm=mx.sqrt(sum(mx.sum(g*g) for g in grad.values()));mx.eval(value,norm)
+                if not np.isfinite(float(value)) or not np.isfinite(float(norm)):raise ValueError('non-finite floor probe')
+                clip=mx.minimum(1.,1./mx.maximum(norm,1e-12))
+                for k in p:
+                    g=grad[k]*clip;mom[k]=mx.contiguous(.9*mom[k]+.1*g);var[k]=mx.contiguous(.999*var[k]+.001*g*g)
+                    p[k]=mx.contiguous(p[k]*(1-.0003*.01)-.0003*(mom[k]/(1-.9**step))/(mx.sqrt(var[k]/(1-.999**step))+1e-6))
+                mx.eval(p,mom,var);history.append({'step':step,'loss':float(value),'gradient_norm':float(norm)})
+            fitted={k:np.asarray(v).copy() for k,v in p.items()}
+            # This probe changes the benefit scorer only; retain cost/stop exactly.
+            fitted['input.w'][:,1:]=parent['input.w'][:,1:];fitted['input.b'][1:]=parent['input.b'][1:]
+            fitted['semantic.w']=parent['semantic.w'].copy()
+            if not np.allclose(M.forward(fitted,batch['x']),np.asarray(M.forward({k:mx.array(v) for k,v in fitted.items()},converted['x'],xp=mx)),atol=1e-5,rtol=1e-4):raise ValueError('floor checkpoint parity')
+            M.save(destination,fitted,width=0,training={'configuration':identity,'witness_floor_weight':weight,'parent':policy['id'],
+                'step':64,'updates':history,'rng':'deterministic full batch; no random sampling','diagnostic_only':True},
+                optimizer={**{'m.'+k:np.asarray(v) for k,v in mom.items()},**{'v.'+k:np.asarray(v) for k,v in var.items()}})
+        fitted,checkpoint=M.load(destination)
+        fits['floor' if weight else 'control']={'id':checkpoint['id'],'floor_shortfall':float(W.loss(M.forward(fitted,batch['x'])[:,:,0],batch,objective='ns2'))}
+    # All six states are reused fitting decisions, so this is a mechanism probe.
+    rows=load_json(directory/'teacher-rows.json');ids={r['id'] for r in manifest['cases'] if 'tensors' in r}
+    observations=[];ranks=[]
+    with DeadlineSolver(output/'control',profile='audit-lazy',max_children=512,reserve_every=4,reuse_admission=True) as control, \
+         DeadlineSolver(output/'floor',profile='audit-lazy',max_children=512,reserve_every=4,reuse_admission=True) as floor:
+        for row in rows:
+            if row['id'] not in ids:continue
+            expr=kernel.decode(row['expression_cbor']);budget=Budget(seconds=1,**config['budget'])
+            raw,_=kernel.ws._core.neural.Session().enumerate(expr,native_limits(budget));actions=[from_raw_action(a,budget,row['conditions']) for a in raw]
+            expert=Action.from_dict(row['teacher_continuation'][0]['action'])
+            if expert not in actions:continue
+            features=Encoder().prepare(expr,budget=budget).actions(actions,budget=budget,conditions=row['conditions'])
+            for name in ('control','floor'):
+                weights,_=M.load(output/name);scores=M.forward(weights,features)[:,0]
+                order=sorted(range(len(actions)),key=lambda i:(-int(np.rint(scores[i]/.001)),actions[i].id))
+                ranks.append({'id':row['id'],'method':name,'rank':order.index(actions.index(expert))+1,'candidates':len(actions)})
+            for seconds in (.1,1.0):
+                for name,solver in ([('control',control),('floor',floor)] if int(row['id'][:2],16)%2 else [('floor',floor),('control',control)]):
+                    path=output/'observations'/(digest_json([row['id'],seconds,name])+'.json.gz')
+                    if path.exists():envelope=read_checked(path)['envelope']
+                    else:
+                        envelope=solver.solve_resident(expr,budget=Budget(seconds=seconds,**config['budget']))
+                        if replay(envelope['result'])!=kernel.decode(envelope['result']['output_cbor']):raise VerificationError('floor search replay')
+                        write_checked(path,{'envelope':envelope})
+                    observations.append({'id':row['id'],'method':name,'seconds':seconds,'before':envelope['result']['complexity_before'],
+                        'after':envelope['result']['complexity_after'],'path_replayed':True,'artifact':str(path.relative_to(output)),'sha256':sha(path)})
+    save(output/'report.json',{'identity':identity,'fits':fits,'ranks':ranks,'observations':observations,
+        'witness_constraints':int(batch['witness_floor_mask'].sum()),'resolved_actions':int(batch['mask'].sum()),
+        'paths_replayed':len(observations),'new_checkpoints_experimental':True,'selected_policy_unchanged':True,
+        'frozen_test_access':False,'production_promoted':False,'limits':['all decisions reused from fitting; no transfer evidence','positive witness bounds ignore wall feasibility; latency is measured separately']})
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--seconds',type=float,default=900)
     parser.add_argument('--probe',action='store_true')
+    parser.add_argument('--teachers',action='store_true')
+    parser.add_argument('--floor-probe',action='store_true')
     args=parser.parse_args()
     if not 0<args.seconds<=3600:raise ValueError('one-hour job bound')
     if args.probe:return probe(args.output,args.seconds)
+    if args.teachers:return prepare_teachers(args.output,args.seconds)
+    if args.floor_probe:return floor_probe(args.output,args.seconds)
     config=load_json(MODULE/'configs/performance_round18.json')
     if kernel.ws._core.neural.version()!=config['native_version']:raise ValueError('bridge native runtime differs')
     prepared=load_json(MODULE/config['prepared']/'prepared.json')

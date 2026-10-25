@@ -51,9 +51,13 @@ def forward(p,x,*,xp=np):
     return out
 
 
-def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,predictions=None,components='full'):
+def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,predictions=None,components='full',witness_floor_weight=0):
     if mode not in ('pairwise','soft_ce','near_best','imitation') or objective not in ('terminal','ns2','b2_advantage') or components not in ('full','policy_only'):raise ValueError('invalid controller objective')
     out=forward(p,b['x'],xp=xp) if predictions is None else predictions;mask=b['mask'];count=xp.maximum(xp.sum(mask),1)
+    floor=0
+    if witness_floor_weight:
+        from .witness_floors import loss as floor_loss
+        floor=witness_floor_weight*floor_loss(out[:,:,0],b,xp=xp,objective=objective)
     target=b['ns2_benefit'] if objective=='ns2' else b['benefit']
     regression_mask=mask
     if objective=='b2_advantage':
@@ -96,20 +100,20 @@ def loss(p,b,*,xp=np,mode='pairwise',objective='terminal',semantic_weight=.05,pr
         errors=xp.maximum(-margin,0)+xp.log(1+xp.exp(-xp.abs(margin)))
         weight=valid*xp.minimum(delta,1)*informative[:,None,None]
         policy=xp.sum(errors*weight)/xp.maximum(xp.sum(weight),1)
-    if components=='policy_only':return policy
+    if components=='policy_only':return policy+floor
     residual=out[:,:,1]-b['log_seconds'];residual=xp.where(b['censored']>0,xp.minimum(residual,0),residual)
     cost=xp.sum(residual*residual*b['cost_mask'])/xp.maximum(xp.sum(b['cost_mask']),1)
     stop_target=(target<=0).astype(xp.float32);z=out[:,:,2]
     stop=xp.sum((xp.maximum(z,0)-z*stop_target+xp.log(1+xp.exp(-xp.abs(z))))*regression_mask)/xp.maximum(xp.sum(regression_mask),1)
     if semantic_weight==0:
-        return benefit+policy+.01*cost+.1*stop
+        return benefit+policy+.01*cost+.1*stop+floor
     # Share the root projection with the policy, while its unregularized
     # target/subset form inputs remain available to distinguish equivalent forms.
     semantic=lambda x:xp.tanh(x@p['input.w'][:NODE_DIM]+p['input.b'])@p['semantic.w']
     left=semantic(b['semantic_left']);right=semantic(b['semantic_right'])
     distance=xp.mean((left-right)**2,axis=-1)
     semantic=xp.sum(xp.where(b['semantic_equal']>0,distance,xp.maximum(1-xp.sqrt(distance+1e-6),0)**2)*b['semantic_mask'])/xp.maximum(xp.sum(b['semantic_mask']),1)
-    return benefit+policy+.01*cost+.1*stop+semantic_weight*semantic
+    return benefit+policy+.01*cost+.1*stop+semantic_weight*semantic+floor
 
 
 def save(directory,p,*,width=32,training=None,optimizer=None):

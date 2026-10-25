@@ -116,3 +116,43 @@ The next neural objective is useful checked progress relative to the current
 incumbent and remaining allowance. The network should learn which delayed route
 is worth opening, including temporarily larger states. No claim that a plateau
 means B2 can never improve, or that a GPU executes the symbolic transformations.
+
+## Follow-up: preserve checked value witnesses after teacher timeouts
+
+The six live-catalogue bridge decisions were passed through the existing
+matched-sibling teacher engine, with eight candidates, 32 actions, depth six,
+96 states and three seconds per branch. All expression graphs stay in the one
+shared garden. Five panels have 39 resolved actions; only three panels have
+informative relative targets. Every continuation on the large Bayes panel is
+timing-censored, despite a checked useful endpoint from its proposed bridge.
+
+Add versioned `learning/witness_floors.py`. For an admitted `timing_censored`
+observation with a checked first action and a positive verified feasible-route
+benefit, derive a **lower bound** on the best reachable benefit. Existing tensors
+and point/ranking masks remain unchanged. Unknown, failed and unexecuted actions
+produce no bound. Retain terminal and NS-2 bounds separately. These are reachable
+cost bounds under recorded action/depth limits, **not wall-time feasibility
+predictions**; latency still needs measurement and separate cost supervision.
+
+The optional loss is `mean(max(bound - predicted_benefit, 0)^2)` on floor masks.
+It never pushes a prediction down to a weak teacher's bound and never uses the
+bound to label other actions bad. `controller.loss` and the resumable MLX trainer
+accept `witness_floor_weight=0` by default. A checkpoint records the explicit
+opt-in weight. Inference architecture and the selected checkpoint are unchanged.
+NumPy/MLX parity, one-sided gradients and unknown-mask behaviour are tested.
+
+This pilot supplies one additional positive witness constraint on top of the
+39 resolved action observations. A **matched 64-update warm-start probe** compares
+floor weight zero and one on the same six panels, with AdamW at 3e-4, weight decay
+0.01, a 0.01 anchor to parent predictions, fixed cost/stop heads and no stochastic
+sampling. Both start from the same selected checkpoint. Report fitting-state
+rankings and 24 replayed timed requests separately. This is TRAIN memorization
+and loss-mechanism evidence, not held-family transfer or promotion. The weight is
+fixed before the probe; no sweep follows its outcome.
+
+Full learning qualification uses `local/round18-floors-qualification-v1`, with the
+same native source and binary as the original qualification and fresh Python
+source/test identities. `scripts/plateau_bridge_pilot.py --floor-probe` owns the
+diagnostic fit and its safe checkpoints. Historical collector and probe script
+snapshots remain under their local `sources/` directories; raw observations are
+immutable.

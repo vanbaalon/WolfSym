@@ -370,6 +370,8 @@ def load(directory,*,allow_legacy=False):
         path=Path(row.get('artifact_directory',directory))/'cases'/f'{row["id"]}.safetensors'
         if sha(path)!=row['tensors']['sha256']:raise ValueError('case checksum')
         arrays=read_tensors(path,row['tensors']['shapes'])
+        from .witness_floors import from_case
+        arrays.update(from_case(row,arrays))
         reference=next((i for i,a in enumerate(row['actions']) if a['operation']=='factor' and a['target']==a['source']),None)
         known=reference is not None and bool(arrays['mask'][reference])
         arrays['reference_gain']=np.array(arrays['benefit'][reference] if known else 0,np.float32)
