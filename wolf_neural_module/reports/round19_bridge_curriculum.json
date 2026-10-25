@@ -1,0 +1,164 @@
+{
+  "schema": "neural-bridge-curriculum-receipt/1",
+  "date": "2026-10-25",
+  "implementation_commits": [
+    "fc44e10",
+    "b7b004d",
+    "30f448c"
+  ],
+  "stages": {
+    "P0_candidate_correspondence": "passed previously",
+    "P0_inner_partition": "passed",
+    "P1_batch1": "complete; curriculum gate failed",
+    "P1_batch2": "unused pending harder source audit",
+    "P2": "not_started",
+    "P3": "not_started",
+    "P4": "deferred"
+  },
+  "partition": {
+    "id": "3ab74aa44916a39944aa6a8fa78c13281a045ea5d513f6d99e7b214794665fda",
+    "registry_records": 1256,
+    "garden_families_checked": 513,
+    "fit_components": 12,
+    "transfer_components": 4,
+    "prepared_root_roles": {
+      "fit": 48,
+      "transfer": 16
+    },
+    "old_witness_bounds_by_role": {
+      "transfer": 34,
+      "fit": 13
+    },
+    "old_bridge_roles": {
+      "fit": 7,
+      "transfer": 2
+    },
+    "global_splits_preserved": true,
+    "assignment_changed_after_outcomes": false,
+    "outer_expression_blobs_opened": false
+  },
+  "collection": {
+    "roots": 12,
+    "request_seconds": 10,
+    "unique_teacher_requests": 12,
+    "reused_requests_after_reporting_fix": 9,
+    "reused_immutable_artifacts": 18,
+    "counts": {
+      "accepted_routes": 4,
+      "ancestry_components": 2,
+      "multi_step_routes": 2,
+      "temporary_growth_routes": 0
+    },
+    "gates": {
+      "accepted_routes": false,
+      "ancestry_components": false,
+      "multi_step_routes": false,
+      "temporary_growth_routes": false
+    },
+    "curriculum_gate_passed": false,
+    "diagnosis": {
+      "no_observed_incumbent_improvement": 1,
+      "checked_plateau_routes": 2,
+      "improvements_without_qualifying_plateau_breakthrough": 8,
+      "no_final_trace": 1
+    },
+    "selected_paths_replayed": 12,
+    "serialized_teacher_panels_validated": 4,
+    "inner_transfer_roots_opened": 0,
+    "longer_routes": [
+      {
+        "component": "legacy/bayes_net_posterior",
+        "costs": [
+          6873,
+          5539,
+          5388,
+          5302
+        ],
+        "operations": [
+          "collect",
+          "horner",
+          "collect"
+        ]
+      },
+      {
+        "component": "legacy/mason_gain_formula",
+        "costs": [
+          417,
+          384,
+          361,
+          351
+        ],
+        "operations": [
+          "collect",
+          "collect",
+          "collect"
+        ]
+      }
+    ]
+  },
+  "qualification": {
+    "module_on_passed": 703,
+    "module_off_passed": 567,
+    "module_off_skipped": 136,
+    "native_sources_unchanged": true,
+    "native_qualification": "inherited from round19_frontier_context.json; no redundant native rebuild",
+    "campaign_absent_trace_fix": "completed new reporting revision with nine reused checked observations; thresholds and budgets unchanged"
+  },
+  "artifacts": [
+    {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/report.json",
+      "sha256": "5ca9be083a9a08d8bb6414c93372c4390d4d67d05ca13fef256aca904cb3fbe4"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/identity.json",
+      "sha256": "9fb5dcf6072ff79946f56744347097a174c8c562d05a333a8c59f4828f4969b8"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/longer-fit-batch1-v2/identity.json",
+      "sha256": "975e8c6204b045559c16db03c16da8683129a3633c41db30e45075fbd266394d"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/longer-fit-batch1-v2/report.json",
+      "sha256": "3bd2ab8719bf1edc3ea15353195afcc9b1d9b3fb7ac1381eb08c0dc4b91ffffc"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/longer-fit-batch1-v2/diagnosis.json",
+      "sha256": "88fd9b66fefee850355411630057c36108430fa9485e63a3968805958932865f"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/longer-fit-batch1-v2/teacher-rows.json",
+      "sha256": "71f019c2f60dc23d8dc2cd8071e465899a546990fb83e3a953458b5190373878"
+    },
+    {
+      "path": "local/round19-bridge-transfer-v1/python-qualification-v1/report.json",
+      "sha256": "57dabefd54835c0e2729eb014c326702d400ebead5de9c889e49303d7afb8d3c"
+    },
+    {
+      "path": "configs/round19_bridge_preflight.json",
+      "sha256": "75c87bbc2f2b07ac0e1b6157ce7a3c91008c7bd19b7d736ceac5fc8ff8605cce"
+    },
+    {
+      "path": "reports/round19_frontier_context.json",
+      "sha256": "cf6e0e40e992522541cbbd9411e28427b228f63cbd28713abda388c78643ee2d"
+    }
+  ],
+  "decision": "Keep the split fixed. Four route witnesses from two groups fail curriculum breadth/growth gates. Audit a harder authored multi-step construction source before spending the remaining batch; no fit or outer validation.",
+  "model_updates": false,
+  "selected_policy_unchanged": true,
+  "default_changes": false,
+  "outer_validation_access": false,
+  "outer_partition_metadata_used_for_exclusion": true,
+  "frozen_test_access": false,
+  "production_promoted": false,
+  "limits": [
+    "All route observations are timing-selected global-TRAIN fit data, not independent test inputs.",
+    "Shortest-path claims are restricted to the recorded checked graph and exclude discovery costs.",
+    "Eight improving inputs lack a qualifying delayed breakthrough; they are not negative labels.",
+    "One absent final trace is censored; no mathematical impossibility follows.",
+    "The first batch directory is retained as an interrupted reporting run; only linked immutable observations are reused."
+  ]
+}

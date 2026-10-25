@@ -1,8 +1,10 @@
 # Round nineteen: learn bridges that transfer
 
-**25 October 2026: P0 candidate correspondence implemented and qualified.**
-The inner ancestry partition is still pending before P1 labels; later experiments
-have not started. See the [implementation receipt](../reports/round19_frontier_context.json).
+**25 October 2026: P0 complete; the first fit-only P1 batch fails its curriculum gate.**
+The ancestry split is frozen before new labels. The batch produces four checked
+routes, including two three-step routes, but lacks breadth and growth examples.
+No model fit has started. See the [candidate receipt](../reports/round19_frontier_context.json)
+and [partition/collection receipt](../reports/round19_bridge_curriculum.json).
 The [planning manifest](../configs/performance_round19.json) pins the preceding
 artifacts, controls, resource limits and gates. It is a planning schema, not an
 executable campaign configuration. Freeze executable configurations and source
@@ -193,7 +195,8 @@ future scheduler experiment, not part of the existing one-way handoff mode.
 
 ## Execution and reporting
 
-The next task is **ancestry closure and the inner partition**, followed by a bounded P1 preflight. Reuse the
+The next task is **audit a harder authored multi-step construction source** before
+spending the remaining P1 batch. Reuse the
 existing bridge/data/training entry points and shared garden rather than adding
 another corpus copy. Store new outputs under
 `local/round19-bridge-transfer-v1`; builds stay under `.build`. Use at most eight
@@ -254,3 +257,85 @@ linkage stays free of Python, nanobind and MLX. The frozen parent adapter is
 qualified; the moving parent and new wheels are not qualified by this receipt.
 Selected weights and public defaults remain unchanged. The earlier exploratory
 audit directories are retained and excluded from the final receipt.
+
+## Frozen inner ancestry and first P1 batch
+
+Commit `fc44e10` adds metadata-only ancestry closure and inner-role enforcement.
+The closed registry contains 1,247 existing cases and nine annotated bridge rows,
+with 513 referenced garden families. Links include declared/inherited components,
+full-state identities, canonical family hashes and explicit creation ancestry.
+Subexpression targets and shared operation names never join unrelated families.
+Outer partition metadata is used for exclusion; no held expression blobs,
+labels, tensors or frozen-test shards are opened.
+
+The frozen hash rule selects **12 fit / 4 transfer components** from the 16
+eligible global-TRAIN groups, giving **48 fit / 16 transfer prepared roots**.
+Global roles stay unchanged; transfer is an inner role within TRAIN. New or
+conflicting parents fail role assignment. The manifest is local at
+`local/round19-bridge-transfer-v1/inner-partition-v1/partition.json`, identity
+`3ab74aa44916a39944aa6a8fa78c13281a045ea5d513f6d99e7b214794665fda`.
+Additional collections need their own overlap audit against this assignment.
+
+This partition changes what may be used for fitting: **34 of the 47 old witness
+bounds belong to transfer components; only 13 belong to fit components**.
+Seven annotated old bridges belong to fit and two to transfer. Do not pool all
+47 bounds or all nine bridges into the next fit. The split is not reshuffled to
+recover those labels. Scratch initialization remains required for an
+unseen-component claim; the selected round-seven model already saw TRAIN.
+
+Commit `b7b004d` extends mining to keep the first breakthrough, a better later
+creation route, and a shorter route inside the observed checked post-cut graph
+when distinct. Every first move must be pending at the cut; action/depth
+remainders and guards are retained. All exported edges receive exact and
+independent checks, with the deterministic 5% modular selection kept separate.
+Later routes annotate the actual pending candidate panel rather than inserting
+the expert. Unknown alternatives remain masked.
+
+The [frozen batch configuration](../configs/round19_bridge_preflight.json) selects
+the largest prepared input in each fitting group before new outcomes: **12
+roots, 119–9,081 leaves**, with ten seconds per request, 2,048 actions, 256 states
+and depth 16. It opens **zero inner-transfer roots**. The results are:
+
+| Curriculum quantity | Observed | Frozen target |
+|---|---:|---:|
+| Checked routes | 4 | 24 |
+| Ancestry components | 2 | 8 |
+| Multi-step routes | 2 | 8 |
+| Temporary-growth routes | 0 | 4 |
+
+The two longer routes are real improvements over their first breakthrough
+witnesses, starting from captured decision sources:
+
+| Ancestry | Operations | LeafCounts along the route |
+|---|---|---|
+| Bayes posterior | collect → Horner → collect | 6,873 → 5,539 → 5,388 → 5,302 |
+| Mason gain formula | collect → collect → collect | 417 → 384 → 361 → 351 |
+
+These are stronger continuation targets, not new independent families or an
+online neural performance gain. All 12 returned paths replay; all four serialized
+teacher panels validate. The shortest-path claim is limited to the observed
+graph and excludes discovery time.
+
+Diagnosis explains the shortage: eight inputs improve without a qualifying
+delayed breakthrough; one has no observed incumbent improvement; one lacks a
+final decision trace. That last request's internal work cannot be inferred from
+fallback counters. None supplies mathematical negative labels. Do not lower the
+32-attempt/50-ms/2%-gain criterion after seeing these outcomes or use more variants
+of the same two groups as evidence of breadth.
+
+A reporting bug initially assumed a non-null final trace. Commit `30f448c`
+fixes it and supports checked artifact reuse across reporting revisions. Nine
+completed requests and their audits are reused through immutable hard links;
+only three remaining teacher requests are new. Configurations, miner, native
+code, thresholds and per-request budgets match. The interrupted directory is
+retained; the completed report is under
+`local/round19-bridge-transfer-v1/longer-fit-batch1-v2`.
+
+Final Python qualification passes **703 ON / 567 OFF**, with 136 optional OFF
+skips. Native sources are unchanged and retain the previous ON/OFF, sanitizer,
+linkage and default-trace qualification. No new fit, model selection or promotion
+ran. Keep the second collection batch unused until the source audit identifies
+eligible harder constructions, particularly routes with temporary growth. The
+existing authored multi-step collection is a candidate source, subject to its
+original global partition, provenance, v3 replay and overlap with the frozen
+inner groups. No extracted notebook expression becomes training data.

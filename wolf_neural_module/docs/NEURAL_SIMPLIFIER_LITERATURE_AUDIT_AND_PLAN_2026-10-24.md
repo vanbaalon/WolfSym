@@ -500,3 +500,18 @@ rebinding on three bridges. This corrects the pilot diagnosis; it supplies no
 new timed quality or transfer evidence. Defaults and selected weights remain
 unchanged. Freeze ancestry-complete inner TRAIN partitions before new route
 labels, then proceed to the bounded longer/growth bridge preflight.
+
+### Ancestry and curriculum result — 25 October 2026
+
+[Round nineteen's first collection](PERFORMANCE_ROUND_19.md) freezes 12 fitting
+and four inner-transfer groups before new labels. This reserves 34 of the 47 old
+witness bounds; only 13 may enter fitting. A fit-only twelve-root batch produces
+four checked witnesses, including two three-action routes to better endpoints,
+but only two ancestry groups and no temporary growth. The curriculum gate fails.
+
+Eight inputs already improve without a qualifying delayed breakthrough, so
+collecting more of the same plateau observations is unlikely to solve the
+coverage shortage. Retain the richer witnesses, keep the second batch unused,
+and audit harder authored constructions for v3 replay, provenance and overlap
+with the frozen groups. No threshold relaxation, model fit, outer validation or
+promotion follows this pilot.

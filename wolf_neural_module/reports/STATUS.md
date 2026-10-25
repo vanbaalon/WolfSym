@@ -4,6 +4,21 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+**The inner split is frozen and the first longer-route batch is complete.**
+[Receipt](round19_bridge_curriculum.json): **12 fit / 4 transfer groups**,
+48/16 prepared roots. Only **13 of 47** old witness bounds may fit; 34 stay
+reserved. A fit-only batch of 12 larger inputs yields four checked routes in two
+groups, including two three-action continuations and no growth routes. It fails
+the frozen breadth/growth gate, so no model fit runs. Twelve returned paths replay
+and four source panels validate; all 16 transfer roots stay outside collection.
+
+Eight inputs improve without a qualifying delayed breakthrough; one has no
+observed improvement and one lacks a final trace. Audit a harder authored
+construction source before spending the second batch. Do not relax the gate or
+reshuffle roles. Final Python checks pass **703 ON / 567 OFF**, 136 optional skips;
+native code and its prior qualification are unchanged.
+[Detailed results and next action](../docs/PERFORMANCE_ROUND_19.md).
+
 **Round nineteen candidate correspondence passes.** Native **0.3.10** captures
 bounded enumeration context and exposes recent-target enumeration. All nine
 existing TRAIN bridge panels match **1,524 observed action IDs** in order;
@@ -15,8 +30,8 @@ identities are mapped explicitly. Matched teachers now honor captured panels.
 
 Qualification: **695 ON / 561 OFF**, 134 optional skips, **101 / 74 C++ tests**,
 ASan/UBSan and TSan at 5,696 assertions each, and nine unchanged default traces.
-No new search, training or model promotion ran. **Next: freeze whole TRAIN
-ancestry and inner partitions before collecting longer/growth bridge labels.**
+This earlier candidate-only receipt runs no new search or training. The split
+and first collection results are now recorded above.
 Deterministic v3 recipes, matched three-seed scratch transfer experiments and
 parallel portfolios remain queued in the original planning manifest.
 
