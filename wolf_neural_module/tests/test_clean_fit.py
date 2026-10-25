@@ -10,6 +10,17 @@ from wolfsymb_neural.serialization import digest_json
 from wolfsymb_neural.search.native import available
 
 
+def test_large_frozen_view_pin_reuses_metadata_without_relaxing_small_json_limits(tmp_path):
+    from wolfsymb_neural.learning.failure_coverage import _pin
+    from wolfsymb_neural.serialization import load_json
+    path=tmp_path/'view.json';body={'metadata':'x'*(9<<20)}
+    _pin(path,body);_pin(path,body)
+    with pytest.raises(ValueError,match='JSON exceeds'):load_json(path)
+    assert load_json(path,max_bytes=128<<20)==body
+    with pytest.raises(ValueError,match='configuration changed'):_pin(path,{'metadata':'different'})
+    assert load_json(path,max_bytes=128<<20)==body
+
+
 def fixture():
     roots=[{'id':str(i),'component':f'g-{i}','split':'train','provenance':{'external_expression_used':False}}
            for i in range(16)]

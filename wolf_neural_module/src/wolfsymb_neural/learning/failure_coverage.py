@@ -40,7 +40,9 @@ def read_observation(path):
 
 
 def _pin(path, identity):
-    if path.exists() and load_json(path) != identity:
+    # Experiment views include bounded context/catalogue metadata and can exceed
+    # the small interchange-message limit. Keep strict JSON validation intact.
+    if path.exists() and load_json(path,max_bytes=128<<20) != identity:
         raise ValueError('coverage sources/configuration changed; choose a new run')
     save(path, identity)
 
