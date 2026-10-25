@@ -965,10 +965,15 @@ def main():
     modes.add_argument('--refresh-route-bounds',action='store_true')
     modes.add_argument('--fresh-cohort',action='store_true')
     modes.add_argument('--fresh-confirmation',action='store_true')
+    modes.add_argument('--targeted-data',action='store_true')
+    modes.add_argument('--targeted-preflight',action='store_true')
     args=parser.parse_args()
     if not 0<args.seconds<=3600:raise ValueError('one-hour job bound')
     if args.reuse_from is not None and not (args.longer or args.fresh_confirmation):raise ValueError('--reuse-from requires --longer or --fresh-confirmation')
-    if args.config is not None and not (args.fresh_cohort or args.fresh_confirmation):raise ValueError('--config requires a fresh-instance confirmation mode')
+    if args.config is not None and not (args.fresh_cohort or args.fresh_confirmation or args.targeted_data or args.targeted_preflight):raise ValueError('--config requires a configurable pilot mode')
+    if args.targeted_data or args.targeted_preflight:
+        from wolfsymb_neural.learning.targeted_routes import run
+        return run(MODULE,args.output,args.config or MODULE/'configs/round19_targeted_routes.json',seconds=args.seconds,prepare=args.targeted_preflight)
     if args.probe:return probe(args.output,args.seconds)
     if args.teachers:return prepare_teachers(args.output,args.seconds)
     if args.floor_probe:return floor_probe(args.output,args.seconds)

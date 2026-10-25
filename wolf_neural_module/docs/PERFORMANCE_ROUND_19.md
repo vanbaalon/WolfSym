@@ -613,3 +613,40 @@ censoring and qualification logs. Tests pass **720 ON / 581 OFF**, with 139
 optional OFF skips. Native code, selected weights and defaults are unchanged;
 the frozen adapter's earlier native ON/OFF and sanitizer evidence still applies.
 No training or promotion ran, and earlier failed gates remain failed.
+
+## Failure-directed second collection batch
+
+[`round19_targeted_routes.json`](../configs/round19_targeted_routes.json) freezes
+27 registered original fit roots before new teacher outcomes: two per ancestry
+group, plus an extra HMM, linear-elimination and partition-function instance.
+Input-only selection prefers a roughly 200-leaf root, the largest remaining
+root, then a roughly 500-leaf extra failure case. Root sizes are 119–6,873 leaves.
+The first twelve collection roots and all canonical, renaming and structural
+keys of the 24 evaluation-only confirmation instances are excluded. No inner
+transfer expression is decoded or repartitioned.
+
+This consumes the second planned collection batch, for 39 of the original
+64-root cap. Measured cap exhaustion motivates 8,192 actions and 2,048 states;
+the B2 teacher retains ten seconds and depth sixteen. An unchanged seed-zero
+policy supplies a separate one-second feasible route. Raw observations persist
+before auditing, attempts are journaled, and a missing result never restarts its
+allowance. Exact replay, independent endpoints, runtime-domain feasibility,
+current recent-target catalogue correspondence and deterministic modular edge
+sampling govern every admitted route. Root-route bounds and timing-selected
+plateau routes remain separate: the former cannot satisfy the latter's gate.
+
+The optional contrast-panel profile keeps up to three first actions from the
+admitted routes and an operation-diverse reference. Arrays retain twelve slots,
+with unused slots masked. The 192-state panel allowance gives each of three
+siblings up to 63 continuation states, with the same selected-plus-continuation
+time, action and depth limits. All continuations use unguided B2; no supplied
+teacher suffix receives preferential execution in these ranking observations.
+Distinct case IDs bind these contrasts to the original same-expression parent,
+so later views can reference them without colliding with old source tensors.
+The existing twelve-action default remains unchanged.
+
+New bounded anchor graphs are stored separately; the frozen original garden is
+read-only. Views retain local proof references, owning expression handles and
+unknown masks. Timing-dependent observations retain feasible bounds rather than
+resolved ranking labels. The four original curriculum thresholds and scratch
+transfer gate remain unchanged; this collection performs no optimizer update.

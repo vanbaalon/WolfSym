@@ -204,6 +204,21 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
         # offline, and all executed siblings retain identical work allowances.
         chosen=chosen[:max(0,panel_size-1)]+[preferred]
     chosen=chosen[:max(0,maximum-1)] if budget.max_actions and budget.max_depth else []
+    if 'required_panel_actions' in row or 'panel_action_limit' in row:
+        # Opt-in contrast panels retain a small set of observed first moves.
+        # They receive identical unguided continuations, not supplied suffixes.
+        if teacher_steps:raise ValueError('contrast panels cannot force teacher continuations')
+        limit=row.get('panel_action_limit',panel_size)
+        if type(limit) is not int or not 1<=limit<=min(panel_size,maximum-1):raise ValueError('contrast panel action limit')
+        required=[Action.from_dict(a) for a in row.get('required_panel_actions',())]
+        if len(set(required))!=len(required) or len(required)>limit:raise ValueError('duplicate or oversized contrast actions')
+        live={action_from(a):a for a in raw}
+        if any(a not in live for a in required):raise VerificationError('contrast action outside live catalogue/domain')
+        selected=[live[a] for a in required]
+        for candidate in chosen:
+            if len(selected)>=limit:break
+            if candidate not in selected:selected.append(candidate)
+        chosen=selected if budget.max_actions and budget.max_depth else []
     per_branch_states=max(1,(maximum-1)//max(1,len(chosen)))
     continuation=replace(budget,max_actions=max(0,budget.max_actions-1),max_depth=max(0,budget.max_depth-1),max_states=min(budget.max_states,per_branch_states))
     actions=[action_from(a) for a in chosen]
@@ -301,6 +316,10 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
     if row.get('candidate_context') is not None:
         metadata['candidate_context']=row['candidate_context']
     if row.get('proposal_profile') is not None:metadata['proposal_profile']=row['proposal_profile']
+    if 'required_panel_actions' in row or 'panel_action_limit' in row:
+        metadata['contrast_panel']={'required_actions':row.get('required_panel_actions',()),
+            'action_limit':row.get('panel_action_limit',panel_size),'continuations':'identical unguided bounded B2',
+            'padding_masked':panel_size-len(chosen)}
     return result,metadata,graph_record
 
 
