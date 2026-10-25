@@ -8,14 +8,44 @@ built-in exception, so ``except ZeroDivisionError`` keeps working.
 
 
 class WolfSymbError(Exception):
-    """Base class of all WolfSymb errors."""
+    """Base class of all WolfSymb errors.
+
+    Besides the message and ``.code``, an error may carry a structured payload (plan-help §4):
+    ``where`` (function, argument, file, line, column, statement), ``hint`` (what to do, generated from
+    the function's spec), ``did_you_mean`` (nearest names) and ``data``. ``to_dict()`` is the payload
+    the CLI (``--json``), scripts and agents report; ``doc`` names the error's page.
+    """
 
     code = "E_UNKNOWN"
+    where, hint, did_you_mean, data = {}, None, (), {}     # until __init__ sets them
 
-    def __init__(self, message="", code=None):
+    def __init__(self, message="", code=None, *, where=None, hint=None, did_you_mean=None, data=None):
         super().__init__(message)
         if code is not None:
             self.code = code
+        self.where = dict(where or {})
+        self.hint = hint
+        self.did_you_mean = list(did_you_mean or [])
+        self.data = dict(data or {})
+
+    @property
+    def message(self) -> str:
+        return str(self.args[0]) if self.args else ""
+
+    def __str__(self):
+        text = self.message
+        if self.did_you_mean and "did you mean" not in text:
+            text += f"\n  did you mean {' or '.join(self.did_you_mean)}?"
+        if self.hint and "hint:" not in text:
+            text += f"\n  hint: {self.hint}"
+        return text
+
+    @property
+    def doc(self) -> str:
+        return f"docs_external/errors/{self.code}.md"
+
+    def to_dict(self) -> dict:
+        return error_payload(self)
 
 
 class ParseError(WolfSymbError, ValueError):
@@ -28,6 +58,29 @@ class DeserializationError(WolfSymbError, ValueError):
 
 class ArityError(WolfSymbError, TypeError):
     code = "E_ARITY"
+
+
+class UsageError(WolfSymbError, TypeError):
+    """A call that does not match the function's signature: unknown option, missing or extra argument."""
+
+    code = "E_USAGE"
+
+
+class ScriptError(WolfSymbError):
+    """An error in a .ws script. ``where`` holds file, line, column and the statement; ``.code`` is the
+    code of the underlying error (E_ARITY, E_PARSE, ...) or E_SCRIPT for the interpreter's own checks."""
+
+    code = "E_SCRIPT"
+    display = None          # the located text: file:line: message, the statement, a caret, hints
+
+    def __str__(self):
+        return self.display if self.display is not None else super().__str__()
+
+
+class UnknownFunctionError(ScriptError):
+    """A script calls a name that is neither a built-in nor defined; ``did_you_mean`` has the nearest names."""
+
+    code = "E_UNKNOWN_FUNCTION"
 
 
 class DeclarationConflictError(WolfSymbError, ValueError):
@@ -120,9 +173,26 @@ _BY_NAME = {
 _BY_NAME["OperationAborted"] = OperationAborted
 
 
+def error_payload(ex: BaseException) -> dict:
+    """The structured payload of any exception: WolfSymb errors with their fields, others as
+    E_PYTHON with the exception class (for --json output and agents)."""
+    code = getattr(ex, "code", None) or "E_PYTHON"
+    where = getattr(ex, "where", None) or {}
+    return {
+        "code": code,
+        "class": type(ex).__name__,
+        "message": str(ex.args[0]) if ex.args else str(ex),
+        "where": {k: v for k, v in where.items() if v is not None},
+        "hint": getattr(ex, "hint", None),
+        "did_you_mean": list(getattr(ex, "did_you_mean", None) or []),
+        "doc": f"docs_external/errors/{code}.md",
+        "data": dict(getattr(ex, "data", None) or {}),
+    }
+
+
 def lookup(name):
     """Exception class for a kernel error class name (used by the C++ bindings)."""
     return _BY_NAME.get(name, WolfSymbError)
 
 
-__all__ = sorted(_BY_NAME)
+__all__ = sorted(_BY_NAME) + ["error_payload"]

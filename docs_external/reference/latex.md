@@ -58,6 +58,12 @@ latex(E)
 = e^{1}
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `page_width` | float \| None | `None` | Omit ``page_width`` for the original canonical single-line projection. For pagination use ``wolfsymb.math_layout.layout_latex`` on that projection. |
+
 ## Related functions
 
 [`to_text`](to_text.md) · [`to_mathematica`](to_mathematica.md) · [`Expr`](Expr.md)

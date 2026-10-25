@@ -32,6 +32,7 @@ come from the lists indexed, from ``epsilon``'s arity, from ``T[i : 3] := ...`` 
 
 from __future__ import annotations
 
+import io
 import json
 import sys
 import time
@@ -45,8 +46,7 @@ from .errors import UnsupportedDomainError, WolfSymbError
 __all__ = ["run_script", "run_text", "main", "BUILTINS", "ScriptError"]
 
 
-class ScriptError(Exception):
-    """An error in a script, with the statement's line number."""
+from .errors import ScriptError, UnknownFunctionError   # noqa: E402 - WolfSymbError subclasses (plan H3)
 
 
 class Rule(tuple):
@@ -499,6 +499,11 @@ class Interpreter:
         self.sown = []            # reap(...) collectors, innermost last
         self.failed = []
         self.warnings = []
+        self.warning_payloads = []
+        self._source_lines = []
+        self._seen = None         # the messages of the running statement (wolfsymb.messages.collect)
+        self.records = None       # a list: one JSON record per statement (wolfsymb run --json)
+        self.spell_checked = set()
         self.report = []          # (kind, payload) for the markdown report
         self.generation = 0       # bumped on every global binding (invalidates memoised calls)
         self.name, self.lineno = "<script>", 0
@@ -508,16 +513,25 @@ class Interpreter:
     def emit(self, text: str = ""):
         print(text, file=self.out)
 
-    def warn(self, message: str):
-        text = f"warning: {self.name}:{self.lineno}: {message}"
-        self.warnings.append(text)
-        print(text, file=sys.stderr)
+    def warn(self, message: str, code: str = "W_SCRIPT"):
+        """A coded message (wolfsymb.messages): collected per statement and printed once, with its code."""
+        from . import messages
+        w = messages.message(code, message, where={"file": self.name, "line": self.lineno})
+        if w is not None and self._seen is None:
+            self._print_warning(w)          # outside a statement (object loading): at once
 
-    def clash(self, message: str):
+    def _print_warning(self, w):
+        text = f"warning: {self.name}:{w.where.get('line', self.lineno)}: {w.code}: {w.text}"
+        self.warnings.append(text)
+        self.warning_payloads.append(w.to_dict())
+        if self.records is None:
+            print(text, file=sys.stderr)
+
+    def clash(self, message: str, code: str = "W_SYMBOL_CAPTURE"):
         """A name clash: an error in strict mode, else a warning."""
         if self.strict:
             raise ScriptError(f"strict: {message}")
-        self.warn(message)
+        self.warn(message, code)
 
     def track(self, name: str, value):
         """Name diagnostics for a new global binding (scoping plan S3)."""
@@ -529,7 +543,7 @@ class Interpreter:
         if name in self.late_reads and name in self.env:
             for fname, at in self.late_reads.pop(name):
                 self.clash(f"{fname} (line {at}) reads {name} when called: it now sees the new value "
-                           f"(define {fname} with @ uses({name}) to keep the value it had)")
+                           f"(define {fname} with @ uses({name}) to keep the value it had)", "W_LATE_BINDING")
         stack, seen = [value], 0
         while stack and seen < 64:
             v = stack.pop()
@@ -547,11 +561,11 @@ class Interpreter:
         if not isinstance(value, UserFunction):
             self.track(name, value)
         if name in BUILTINS or name in SPECIAL:
-            self.warn(f"'{name}' hides the built-in function of that name")
+            self.warn(f"'{name}' hides the built-in function of that name", "W_SHADOW")
         elif name in CONSTANTS:
-            self.warn(f"'{name}' hides the constant {name}")
+            self.warn(f"'{name}' hides the constant {name}", "W_SHADOW")
         elif name in self.generators and not isinstance(value, NCElement):
-            self.warn(f"'{name}' hides an algebra generator")
+            self.warn(f"'{name}' hides an algebra generator", "W_SHADOW")
         self.env[name] = value
         self.generation += 1
 
@@ -576,6 +590,7 @@ class Interpreter:
     def _run_unscoped(self, text: str, name: str):
         started = time.perf_counter()
         self.name = name
+        self._source_lines = text.splitlines()
         if text.lstrip().startswith("# strict"):
             self.strict = True
         for lineno, stmt in _statements(text):
@@ -583,37 +598,83 @@ class Interpreter:
                 api.check_abort()
             self.lineno = lineno
             t0 = time.perf_counter()
-            names, rhs_text = _destructuring(stmt)
-            try:
-                stmt_parsed, self.local_ranges = _index_annotations(stmt) if not names else (stmt, {})
-            except ScriptError as ex:
-                raise ScriptError(f"{name}:{lineno}: {ex}\n  in: {stmt}") from None
-            try:
-                tree = _reassociate(json.loads(_core.facet_convert(rhs_text if names else stmt_parsed, "surface", "object")))
-            except Exception as ex:
-                raise ScriptError(f"{name}:{lineno}: cannot parse: {stmt}\n  {ex}") from None
-            try:
-                if names:
-                    self.destructure(names, tree)
-                else:
-                    self.statement(tree, stmt)
-            except Exception as ex:  # noqa: BLE001 - reported with the statement
-                msg = str(ex) if isinstance(ex, ScriptError) else f"{type(ex).__name__}: {ex}"
-                if self.keep_going:
-                    self.errors.append((lineno, msg))
-                    lhs = tree.get("args", [{}])[0] if isinstance(tree, dict) and tree.get("head") == ":=" else {}
-                    if lhs.get("head") == "cond":
-                        lhs = lhs["args"][0]
-                    target = lhs.get("value") if lhs.get("atom") == "sym" else lhs.get("head")
-                    for n in (names or ([target] if target else [])):
-                        self.failed_names[n] = lineno       # its statement failed: n stays unbound
-                    self.emit(f"  ! {name}:{lineno}: {msg.splitlines()[0]}")
+            if self.records is not None:
+                saved_out, self.out = self.out, io.StringIO()
+            from . import messages
+            error = None
+            with messages.collect() as seen:
+                self._seen = seen
+                try:
+                    tree = self._execute(stmt, name, lineno)
+                except ScriptError as ex:
+                    error, tree = ex, getattr(ex, "tree", None)
+                finally:
+                    self._seen = None
+            shown = set()
+            for w in seen:                      # each message once per statement, with its code
+                if (w.code, w.text) not in shown:
+                    shown.add((w.code, w.text))
+                    self._print_warning(w)
+            if self.records is not None:
+                captured, self.out = self.out.getvalue(), saved_out
+                self.records.append(_statement_record(lineno, stmt, captured, error, seen))
+            if error is not None:
+                if self.keep_going or self.records is not None:
+                    self.errors.append((lineno, error.message))
+                    self._mark_failed(tree, stmt)
+                    if self.records is None:
+                        self.emit(f"  ! {str(error).splitlines()[0]}")
                     continue
-                raise ScriptError(f"{name}:{lineno}: {msg}\n  in: {stmt}") from None
+                raise error
             if self.trace:
                 print(f"trace: {name}:{lineno}: {time.perf_counter() - t0:.3f} s  {stmt[:70]}", file=sys.stderr)
         self.elapsed = time.perf_counter() - started
         return self
+
+    def _locate_in_source(self, err):
+        """The payload's line and column in the source file (the caret stays under the statement)."""
+        col = err.where.get("column")
+        if col is not None and self._source_lines:
+            err.where["offset"] = col
+            err.where["line"], err.where["column"] = _source_position(self._source_lines, err.where["line"], col)
+        return err
+
+    def _execute(self, stmt: str, name: str, lineno: int):
+        """Parses and runs one statement; every failure becomes a ScriptError with the payload."""
+        names, rhs_text = _destructuring(stmt)
+        try:
+            stmt_parsed, self.local_ranges = _index_annotations(stmt) if not names else (stmt, {})
+        except ScriptError as ex:
+            raise self._locate_in_source(_located(ex, name, lineno, stmt)) from None
+        source = rhs_text if names else stmt_parsed
+        try:
+            tree = _reassociate(json.loads(_core.facet_convert(source, "surface", "object")))
+        except Exception as ex:
+            err = ScriptError(f"cannot parse: {stmt}\n  {ex}", code="E_PARSE")
+            offset = _parse_offset(str(ex))
+            if offset is not None and source == stmt:
+                err.where = {"column": offset + 1}
+            raise self._locate_in_source(_located(err, name, lineno, stmt)) from None
+        try:
+            if names:
+                self.destructure(names, tree)
+            else:
+                self.statement(tree, stmt)
+        except (ScriptError, Exception) as ex:  # noqa: BLE001 - reported with the statement
+            err = self._locate_in_source(_located(ex, name, lineno, stmt))
+            err.tree = tree
+            raise err from None
+        return tree
+
+    def _mark_failed(self, tree, stmt):
+        tree = tree if tree is not None else None
+        names, _ = _destructuring(stmt)
+        lhs = tree.get("args", [{}])[0] if isinstance(tree, dict) and tree.get("head") == ":=" else {}
+        if lhs.get("head") == "cond":
+            lhs = lhs["args"][0]
+        target = lhs.get("value") if lhs.get("atom") == "sym" else lhs.get("head")
+        for n in (names or ([target] if target else [])):
+            self.failed_names[n] = self.lineno      # its statement failed: n stays unbound
 
     def destructure(self, names, tree):
         value = self.eval(tree, self.env)
@@ -781,7 +842,7 @@ class Interpreter:
                 if n in self.failed_names and not self.strict:
                     # a cascade, not a typo: the statement that should have bound n failed
                     self.warn(f"{name} uses {n}, whose statement failed (line {self.failed_names[n]}); "
-                              f"inside {name} it is the symbol {n}")
+                              f"inside {name} it is the symbol {n}", "W_FAILED_DEPENDENCY")
                     continue
                 raise ScriptError(f"{name} uses {n}, which is not defined (a symbol needs no import)")
             dict.__setitem__(home, n, self.snapshot(self.lookup(n, outer), memo, captured, n))
@@ -790,7 +851,7 @@ class Interpreter:
         for n in sorted(free - params - set(names) - {name}):
             if n in self.env and not isinstance(self.env[n], api.Ball):
                 self.warn(f"{name} does not import {n}: inside {name} it is the symbol {n} "
-                          f"(add it to uses(...) to use its value)")
+                          f"(add it to uses(...) to use its value)", "W_NOT_IMPORTED")
         home.imports = names
         home.captured = captured
         self._pending_seal = (home, name)
@@ -1082,7 +1143,7 @@ class Interpreter:
             return self.value_of(name, env)
         if numbers and isinstance(v, Expr) and v.is_number():
             return v          # diff(f, x, n) with n := 2: an order
-        self.clash(f"{name} has the value {_show(v)[:40]}; {where} uses the symbol {name}")
+        self.clash(f"{name} has the value {_show(v)[:40]}; {where} uses the symbol {name}", "W_RULE_SYMBOL")
         return api.symbol(name)
 
     def value_of(self, name, env):
@@ -1144,7 +1205,16 @@ class Interpreter:
             where = _VARIABLE_POSITIONS.get(head, ())
             vals = _splice([self.variable(a, env, head) if k in where else self.eval(a, env)
                             for k, a in enumerate(args)])
-            return _listable(head, vals)
+            try:
+                return _listable(head, vals)
+            except TypeError:
+                from .diagnostics import check_call, usage_hint
+                usage = check_call(BUILTINS[head], head, vals, {})
+                if usage is None:
+                    raise
+                forms = usage_hint(head)
+                raise ScriptError(f"{head}: {usage.message.split(': ', 1)[-1]}", code="E_ARITY",
+                                  where={"function": head}, hint=f"forms: {forms}" if forms else None) from None
         if head == "meta":
             return PatternValue(t, env)
         vals = _splice([self.eval(a, env) for a in args])
@@ -1155,8 +1225,28 @@ class Interpreter:
             if hit is not None:
                 return hit[0]
         if all(isinstance(v, (Expr, int)) for v in vals):
+            self.spell_check(head, env)
             return api.function(head, len(vals))(*[_sym_arg(v) for v in vals])
-        raise ScriptError(f"unknown function {head}")
+        from .diagnostics import suggest
+        raise UnknownFunctionError(f"unknown function {head}", where={"function": head},
+                                   did_you_mean=suggest(head, extra=list(BUILTINS) + list(self.env)),
+                                   data={"name": head})
+
+    def spell_check(self, head: str, env):
+        """W_SPELL once per name: an undefined function name that is a Mathematica spelling of a built-in
+        (Integrate) or within one or two letters of a built-in name (integrat); the call stays symbolic."""
+        if head in self.spell_checked:
+            return
+        self.spell_checked.add(head)
+        import difflib
+        from .reference import _aliases
+        alias = _aliases().get(head.lower())
+        near = [alias] if alias and alias != head and alias in BUILTINS else []
+        if not near and len(head) >= 5:
+            near = difflib.get_close_matches(head, list(BUILTINS) + list(SPECIAL), n=1, cutoff=0.85)
+        if near:
+            self.warn(f"{head} is not defined, so {head}(...) stays a symbolic function; did you mean {near[0]}?",
+                      "W_SPELL")
 
     def eval_assuming(self, t, env):
         """e @ assume(cond): e evaluated with the variables of cond (or the symbols bound to them, a
@@ -1188,7 +1278,9 @@ class Interpreter:
                     if all(isinstance(v, (Expr, int)) for v in vals):
                         return api.function(f.name, len(vals))(*[_num(v) for v in vals])
                     raise ScriptError(f"{f.name} has no definition for these arguments")
-                raise ScriptError(f"{f.name} takes {len(f.params)} arguments")
+                raise ScriptError(f"{f.name} takes {len(f.params)} argument{'s' if len(f.params) != 1 else ''}, "
+                                  f"got {len(vals)}", code="E_ARITY", where={"function": f.name},
+                                  hint=f"{f.name}({', '.join(f.params)})")
             key = None
             if f.env is self.env:
                 try:
@@ -2428,6 +2520,9 @@ def _seq(v):
 
 
 def _range_list(*a):
+    if not 1 <= len(a) <= 3:
+        raise ScriptError(f"range takes 1 to 3 arguments, got {len(a)}", code="E_ARITY", where={"function": "range"},
+                          hint="forms: range(n) · range(a, b) · range(a, b, step)")
     vals = [_num(x) for x in a]
     if len(vals) == 1:
         lo, hi, step = api.number(1), vals[0], api.number(1)
@@ -3697,6 +3792,132 @@ CONSTANTS = {"I": lambda: api.I, "pi": lambda: api.pi, "inf": lambda: api.oo, "E
 _CURRENT = None
 
 
+# ---------------------------------------------------------------- error payloads (plan H3)
+
+def _source_position(lines, start: int, column: int):
+    """(line, column) in the source of a 1-based column of the statement starting at line `start`:
+    statements join their lines with single spaces after stripping them (_statements)."""
+    pos, line = column - 1, start
+    while line <= len(lines):
+        raw = lines[line - 1].split("#", 1)[0] if '"' not in lines[line - 1] else lines[line - 1]
+        piece = raw.strip()
+        if not piece:
+            line += 1
+            continue
+        if pos <= len(piece):
+            return line, len(raw) - len(raw.lstrip()) + pos + 1
+        pos -= len(piece) + 1
+        line += 1
+    return start, column
+
+
+def _parse_offset(text: str):
+    import re
+    m = re.search(r"at offset (\d+)", text)
+    return int(m.group(1)) if m else None
+
+
+def _located(ex, name: str, lineno: int, stmt: str) -> ScriptError:
+    """ex as a ScriptError with where (file, line, column, statement), a caret line under the column,
+    did-you-mean and hint lines; the code of a WolfSymb error is kept, other exceptions are E_PYTHON."""
+    from .errors import WolfSymbError
+    if isinstance(ex, ScriptError) and ex.where.get("line") is not None:
+        return ex                                   # already located (a nested run, a module)
+    msg = str(ex.args[0]) if isinstance(ex, ScriptError) and ex.args else (
+        f"{type(ex).__name__}: {ex.args[0] if isinstance(ex, WolfSymbError) and ex.args else ex}")
+    code = getattr(ex, "code", None) if isinstance(ex, WolfSymbError) else "E_PYTHON"
+    where = dict(getattr(ex, "where", None) or {})
+    hint = getattr(ex, "hint", None)
+    near = list(getattr(ex, "did_you_mean", None) or [])
+    if hint is None and code in ("E_ARITY", "E_USAGE") and where.get("function"):
+        from .diagnostics import usage_hint
+        forms = usage_hint(where["function"])
+        hint = f"forms: {forms}" if forms else None
+    column = where.get("column")
+    if column is None:
+        target = where.get("function")
+        if target:
+            i = stmt.find(target + "(")
+            column = i + 1 if i >= 0 else None
+    where.update({"file": name, "line": lineno, "column": column, "statement": stmt})
+    text = f"{name}:{lineno}: {msg}\n  in: {stmt}"
+    if column is not None and "\n" not in stmt[:column]:
+        text += "\n" + " " * (5 + column) + "^"
+    if near:
+        text += f"\n  did you mean {' or '.join(near)}?"
+    if hint:
+        text += f"\n  hint: {hint}"
+    cls = UnknownFunctionError if code == "E_UNKNOWN_FUNCTION" else ScriptError
+    out = cls(msg, code=code, where=where, hint=hint, did_you_mean=near, data=dict(getattr(ex, "data", None) or {}))
+    out.display = text
+    return out
+
+
+def check_text(text: str, name: str = "<script>") -> list:
+    """Diagnostics of a script without running it (wolfsymb check, the VS Code extension): parse errors
+    (E_PARSE with line and column) and W_SPELL for undefined names close to built-ins. Each item:
+    severity, code, message, line, column, end_column, hint, did_you_mean."""
+    import difflib
+    from .reference import _aliases
+    lines = text.splitlines()
+    out, trees = [], []
+    for lineno, stmt in _statements(text):
+        names, rhs = _destructuring(stmt)
+        try:
+            src = rhs if names else _index_annotations(stmt)[0]
+            trees.append((lineno, stmt, json.loads(_core.facet_convert(src, "surface", "object"))))
+        except Exception as ex:   # noqa: BLE001 - every parse failure is a diagnostic
+            offset = _parse_offset(str(ex))
+            line, col = _source_position(lines, lineno, offset + 1) if offset is not None else (lineno, 1)
+            out.append({"severity": "error", "code": "E_PARSE", "message": str(ex), "line": line, "column": col,
+                        "end_column": col + 1, "hint": None, "did_you_mean": []})
+    defined = set()
+    for _, _, t in trees:
+        if t.get("head") == ":=":
+            lhs = t["args"][0]
+            lhs = lhs["args"][0] if lhs.get("head") == "cond" else lhs
+            defined.add(lhs.get("value") or lhs.get("head"))
+    known = set(BUILTINS) | set(SPECIAL) | defined | set(CONSTANTS)
+    aliases = _aliases()
+    warned = set()
+
+    def heads(t):
+        if isinstance(t, dict) and "head" in t:
+            yield t["head"]
+            for a in t.get("args", []):
+                yield from heads(a)
+            for a in (t.get("attrs") or {}).values():
+                yield from heads(a)
+    for lineno, stmt, t in trees:
+        for h in heads(t):
+            if h in known or h in warned or not isinstance(h, str) or not h[:1].isalpha():
+                continue
+            alias = aliases.get(h.lower())
+            near = [alias] if alias and alias != h and alias in BUILTINS else (
+                difflib.get_close_matches(h, list(BUILTINS) + list(SPECIAL), n=1, cutoff=0.85) if len(h) >= 5 else [])
+            if near:
+                warned.add(h)
+                i = stmt.find(h + "(")
+                line, col = _source_position(lines, lineno, i + 1) if i >= 0 else (lineno, 1)
+                out.append({"severity": "warning", "code": "W_SPELL",
+                            "message": f"{h} is not defined, so {h}(...) stays a symbolic function; did you mean {near[0]}?",
+                            "line": line, "column": col, "end_column": col + len(h), "hint": None, "did_you_mean": near})
+    return sorted(out, key=lambda d: (d["line"], d["column"]))
+
+
+def _statement_record(lineno: int, stmt: str, captured: str, error, seen) -> dict:
+    """One JSON line of wolfsymb run --json: the statement, its printed output (without the echo),
+    its messages and its error payload."""
+    lines = [ln[4:] if ln.startswith("    ") else ln for ln in captured.splitlines()
+             if not ln.lstrip().startswith("»")]
+    out = {"line": lineno, "statement": stmt, "ok": error is None, "output": "\n".join(lines)}
+    if seen:
+        out["messages"] = [w.to_dict() for w in seen]
+    if error is not None:
+        out["error"] = error.to_dict()
+    return out
+
+
 # ---------------------------------------------------------------- entry points
 
 def run_text(text: str, out=None, name: str = "<script>", echo: bool = True, trace: bool = False) -> Interpreter:
@@ -3800,18 +4021,24 @@ def main(argv=None) -> int:
     if argv and argv[0] == "help" and len(argv) > 1:
         return help_main(argv[1:])
     if argv and argv[0] == "explain" and len(argv) > 1:
-        from . import reference
+        from .diagnostics import explain_text, ERRORS
         try:
-            print(reference.explain(argv[1]))
+            if "--json" in argv:
+                code = next(a for a in argv[1:] if not a.startswith("--"))
+                print(json.dumps({"code": code, "text": explain_text(code), **ERRORS.get(code, {})}))
+            else:
+                print(explain_text(argv[1]))
             return 0
         except KeyError as ex:
             print(ex.args[0], file=sys.stderr)
             return 1
+    if argv and argv[0] == "check":
+        return check_main(argv[1:])
     if argv and argv[0] == "run":
         argv = argv[1:]
     flags = [a for a in argv if a.startswith("--")]
     paths = [a for a in argv if not a.startswith("--")]
-    unknown = set(flags) - {"--md", "--trace", "--help", "--keep-going", "--strict", "--names", "--figures"}
+    unknown = set(flags) - {"--md", "--trace", "--help", "--keep-going", "--strict", "--names", "--figures", "--json"}
     if unknown:
         print(f"unknown option {sorted(unknown)[0]}", file=sys.stderr)
         return 2
@@ -3819,6 +4046,8 @@ def main(argv=None) -> int:
         print(__doc__)
         print("Options: --figures (publish generated plots beside the script), --md (write a markdown report next to each script), --trace (time per statement),")
         print("  --keep-going (continue past failing statements), --names (table of names and clashes),")
+        print("  --json (one JSON record per statement: output, messages, error payload; then a summary)")
+        print("wolfsymb check [--json] file.ws: parse errors and likely typos without running the script")
         print("  --strict (name clashes are errors; definitions declare @ uses(...) or @ isolated; or start with # strict)")
         print("Built-in functions:", ", ".join(sorted(set(BUILTINS) | set(SPECIAL) - set("+-*/^"))))
         return 0
@@ -3833,6 +4062,8 @@ def main(argv=None) -> int:
             status = max(status, code)
         return status
     path = paths[0]
+    if "--json" in flags:
+        return _run_json(path, flags)
     try:
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
@@ -3867,6 +4098,42 @@ def main(argv=None) -> int:
         summary += f", {len(it.errors)} statements failed"
         status = max(status, 1)
     print(summary + f" ({it.elapsed:.1f} s)")
+    return status
+
+
+def _run_json(path: str, flags) -> int:
+    """wolfsymb run --json: one JSON line per statement, then {"summary": ...}; a failing statement does
+    not stop the run (its record has the error payload)."""
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    it = Interpreter(io.StringIO(), strict="--strict" in flags)
+    it.records = []
+    it.run(text, path)
+    for r in it.records:
+        print(json.dumps(r, ensure_ascii=False))
+    summary = {"file": path, "statements": len(it.records), "checks_passed": it.passed,
+               "checks_failed": len(it.failed), "errors": len(it.errors), "messages": len(it.warning_payloads),
+               "seconds": round(it.elapsed, 3)}
+    print(json.dumps({"summary": summary}))
+    return 1 if it.failed or it.errors else 0
+
+
+def check_main(argv) -> int:
+    """wolfsymb check [--json] file.ws ..."""
+    paths = [a for a in argv if not a.startswith("--")]
+    if not paths:
+        print("usage: wolfsymb check [--json] file.ws ...", file=sys.stderr)
+        return 2
+    status = 0
+    for path in paths:
+        with open(path, encoding="utf-8") as fh:
+            diags = check_text(fh.read(), path)
+        for d in diags:
+            if "--json" in argv:
+                print(json.dumps({"file": path, **d}, ensure_ascii=False))
+            else:
+                print(f"{path}:{d['line']}:{d['column']}: {d['severity']} {d['code']}: {d['message']}")
+        status = max(status, 1 if any(d["severity"] == "error" for d in diags) else 0)
     return status
 
 

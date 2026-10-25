@@ -117,6 +117,9 @@ run('Expand[(x + 1)^2, Trig -> True]', dialect='mathematica')
 ```
 ```text
 ! ParseError: Mathematica input: Expand: option Trig is not supported at offset 31
+  hint: 
+    Expand[(x + 1)^2, Trig -> True]
+                                   ^
 ```
 
 ## Options

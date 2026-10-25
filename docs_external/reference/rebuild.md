@@ -46,6 +46,7 @@ rebuild(x, [y])
 ```
 ```text
 ! ArityError: atoms have no arguments
+  hint: forms: rebuild(like, args)
 ```
 
 ## Related functions

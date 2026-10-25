@@ -131,7 +131,7 @@ class ScriptClass:
         if name in self.aliases:
             target, deprecated = self.aliases[name]
             if deprecated:
-                self.it.warn(f"{self.name}::{name} is deprecated: use {self.name}::{target}")
+                self.it.warn(f"{self.name}::{name} is deprecated: use {self.name}::{target}", "W_DEPRECATED")
             name = target
         m = self.members.get(name)
         if m is None:
@@ -432,7 +432,7 @@ def sp_class(it, args, env, attrs):
         for n in sorted(free - known):
             if n in it.env and not isinstance(it.env[n], api.Ball):
                 it.warn(f"member {m.name} does not import {n}: inside the class it is the symbol {n} "
-                        f"(add uses({n}))")
+                        f"(add uses({n}))", "W_NOT_IMPORTED")
     fingerprint = hashlib.sha256(json.dumps(args, sort_keys=True).encode()).hexdigest()[:16]
     return ScriptClass(it, doc, fields, requires, members, aliases, imports, fingerprint)
 
@@ -604,7 +604,7 @@ def _object_from(it, rec):
             key = (c["member"], tuple(freeze(_decode(it, a)) for a in c["args"]))
             obj.cache.setdefault(key, _decode(it, c["value"]))
     else:
-        it.warn(f"load: the class {cls.name} changed since the object was saved; cached members are recomputed")
+        it.warn(f"load: the class {cls.name} changed since the object was saved; cached members are recomputed", "W_CLASS_CHANGED")
     return obj
 
 

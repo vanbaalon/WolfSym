@@ -14,8 +14,13 @@ print(explain('E_ARITY'))
 ```
 ```text
 E_ARITY: ArityError (WolfSymbError, TypeError, Exception, BaseException)
-
-See: reference/errors.md
+A function was called with a number of arguments it does not accept.
+Causes:
+  - A declared function (`function("f", 2)`) called with another count.
+  - A script built-in or user function called with the wrong number of arguments.
+Fixes:
+  - The hint lists the accepted forms (`help(name)` shows them with meanings).
+See: docs_external/errors/E_ARITY.md
 ```
 
 ## Related functions

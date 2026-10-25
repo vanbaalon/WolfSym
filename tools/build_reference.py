@@ -491,6 +491,51 @@ def write_index(entries, guides, order, examples, path=None):
     return len(data["functions"])
 
 
+ERRORS_DIR = ROOT / "docs_external" / "errors"
+
+
+def trigger(example: str):
+    """Runs an error page's example; returns the exception it raises (None if it raises nothing)."""
+    import wolfsymb as w
+    from wolfsymb.script import run_text
+    try:
+        if example.startswith("%ws"):
+            run_text(example.split("\n", 1)[1] + "\n", out=io.StringIO())
+        else:
+            exec(compile(example, "<example>", "exec"), {"w": w})
+    except BaseException as ex:  # noqa: BLE001 - OperationAborted is a KeyboardInterrupt
+        return ex
+    return None
+
+
+def error_pages(failures: list) -> dict:
+    """docs_external/errors/<code>.md for every code in wolfsymb.diagnostics.ERRORS, plus index.md with the
+    error and message codes; each example must raise its code."""
+    from wolfsymb import messages
+    from wolfsymb.diagnostics import ERRORS, error_page
+    pages = {}
+    for code, info in ERRORS.items():
+        output = None
+        if info["example"]:
+            ex = trigger(info["example"])
+            got = getattr(ex, "code", None)
+            if got != code:
+                failures.append((f"errors/{code}", info["example"], f"raised {type(ex).__name__ if ex else 'nothing'} "
+                                                                     f"with code {got}, expected {code}"))
+            elif ex is not None:
+                output = f"{type(ex).__name__} ({code}): {ex}"
+        pages[code] = error_page(code, output)
+    rows = ["# Error and message codes", "", "Every WolfSymb error has a stable `.code` and a payload "
+            "(`err.to_dict()`; `wolfsymb run --json` for scripts); `explain(code)` prints the page's summary.", "",
+            "## Errors", "", "| Code | Meaning |", "|---|---|"]
+    rows += [f"| [{c}]({c}.md) | {i['meaning']} |" for c, i in ERRORS.items()]
+    rows += ["", "## Messages (warnings)", "", "Suppress with `messages.off(code)` or `with messages.quiet(code):`; "
+             "Mathematica tags are accepted as aliases.", "", "| Code | Meaning | Mathematica |", "|---|---|---|"]
+    rows += [f"| {c} | {m} | {', '.join(t)} |" for c, (m, t) in messages.MESSAGES.items()]
+    pages["index"] = "\n".join(rows) + "\n"
+    return pages
+
+
 def main(argv):
     check = "--check" in argv
     only = [a for a in argv[1:] if not a.startswith("--")]
@@ -515,6 +560,7 @@ def main(argv):
             continue
         examples[name] = {}
         pages[name] = render(e, guides, failures, examples[name])
+    errs = error_pages(failures) if not only else {}
     # Related links must point to existing pages.
     missing = sorted({r for e in entries.values() for r in e.related if r not in entries})
     if failures:
@@ -532,6 +578,10 @@ def main(argv):
         for g in order:
             (REF / f"guide-{g}.md").write_text(render_guide(guides[g], entries))
         (REF / "index.md").write_text(render_index(guides, entries, order))
+        ERRORS_DIR.mkdir(parents=True, exist_ok=True)
+        for code, text in errs.items():
+            (ERRORS_DIR / f"{code}.md").write_text(text)
+        print(f"wrote {len(errs) - 1} error pages")
         n = write_index(entries, guides, order, examples)
         print(f"wrote {HELP_JSON.relative_to(ROOT)} ({n} functions)")
     print(f"wrote {len(pages)} pages, {len(order)} guides; {len(failures)} failing examples")

@@ -259,16 +259,10 @@ def guide(name: str | None = None) -> str:
 
 
 def explain(code: str) -> str:
-    """What an error code means, which class raises it, and where it is documented."""
-    from . import errors
-    code = code.strip()
-    for n in errors.__all__:
-        cls = getattr(errors, n, None)
-        if isinstance(cls, type) and getattr(cls, "code", None) == code:
-            doc = (cls.__doc__ or "").strip()
-            bases = ", ".join(b.__name__ for b in cls.__mro__[1:] if b is not object)
-            return f"{code}: {n} ({bases})\n{doc}\nSee: reference/errors.md"
-    raise KeyError(f"unknown error code '{code}'")
+    """What an error or message code means: class, causes, fixes and its page (W_* codes and Mathematica
+    tags such as General::spell1 explain messages)."""
+    from .diagnostics import explain_text
+    return explain_text(code)
 
 
 def help_text(obj=None, full: bool = False, name: str | None = None) -> str:

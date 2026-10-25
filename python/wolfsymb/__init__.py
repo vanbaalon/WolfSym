@@ -280,6 +280,8 @@ def max(*args, **kwargs):
     return _builtins.max(*args, **kwargs)
 
 
+import inspect as _inspect
+from . import messages   # coded warnings: messages.off("W_SPELL"), messages.quiet(...) (plan H3)
 from .reference import show_help as help, info, names, search, options, guide, explain   # plan H2
 
 __all__ = [name for name in dir() if not name.startswith("_") and name not in ("api", "reference")]
@@ -287,6 +289,16 @@ __all__ = [name for name in dir() if not name.startswith("_") and name not in ("
 # Core scripts and Python share exactly the same portable graphics constructors.
 from .viz import plot, explore, sample_plot, enclosure_plot
 __all__ += ["plot", "explore", "sample_plot", "enclosure_plot"]
+
+# Exported functions report errors with a payload (plan H3): the function's name, a hint from its spec,
+# and a UsageError (E_USAGE, with the valid options) for calls that do not match the signature.
+from .diagnostics import guard as _guard
+for _name in __all__:
+    _obj = globals()[_name]
+    if _name not in ("help", "info", "names", "search", "options", "guide", "explain", "min", "max") \
+            and (_inspect.isfunction(_obj) or _inspect.isbuiltin(_obj)):
+        globals()[_name] = _guard(_obj, _name)
+del _name, _obj
 
 # Exports without a docstring get their usage card from the reference index (plan H0).
 from .reference import fill_docstrings as _fill_docstrings
