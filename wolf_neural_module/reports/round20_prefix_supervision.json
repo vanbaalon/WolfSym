@@ -1,0 +1,287 @@
+{
+  "schema": "round20-prefix-supervision-receipt/1",
+  "date": "2026-10-25",
+  "implementation_commits": [
+    "2392a55"
+  ],
+  "native_version": "0.3.10",
+  "native_sources_changed": false,
+  "views": {
+    "deterministic": {
+      "selected_prefixes": 64,
+      "source_roots": 20,
+      "ancestry_groups": 10,
+      "intermediate_prefixes": 60,
+      "growth_first_prefixes": 0,
+      "proofs": 86,
+      "multistep_proofs": 62,
+      "proof_step_counts": {
+        "1": 24,
+        "3": 17,
+        "2": 22,
+        "6": 6,
+        "5": 7,
+        "4": 8,
+        "7": 2
+      },
+      "action_bounds": 64,
+      "unique_route_edges_checked": 179,
+      "route_modular_status": {
+        "not_sampled": 168,
+        "passed": 11
+      },
+      "anchor_statuses": {
+        "checked": 33,
+        "timing_censored": 3
+      },
+      "padding_slots": 108,
+      "tainted_bound_panels": 0,
+      "tainted_anchor_panels": 0,
+      "decision_leaves": {
+        "min": 49,
+        "median": 235.5,
+        "max": 5657
+      },
+      "anchor_audit": {
+        "families": 12,
+        "nodes": 870,
+        "edges": 8750,
+        "queries": 0,
+        "labels": 0,
+        "attempts": 17639,
+        "splits": {
+          "train": 12
+        },
+        "quarantined": 0,
+        "unchecked_edges": 0,
+        "schema": "garden-audit/1",
+        "passed": true,
+        "edges_replayed": 8750,
+        "template_overlap": 0,
+        "synthetic_seed_regeneration": true,
+        "trust": "exact; independent sampling; no production certificate"
+      },
+      "qualification": {
+        "native_feature_rows": 804,
+        "native_feature_max_absolute_error": 5.7220458984375e-06,
+        "recent_only_feature_rows": 15,
+        "panels_requiring_wider_feature_probe": 15,
+        "tainted_panels_including_anchors": 0,
+        "strict_clean_loader_accepts": true,
+        "numpy_loss": 0.9765787720680237,
+        "mlx_loss": 0.9765788912773132,
+        "finite_gradients": true,
+        "cost_and_stop_gradients_zero": true,
+        "optimizer_steps": 0,
+        "resolved_actions": 33,
+        "feasible_floor_slots": 67
+      },
+      "target_consistency": {
+        "overlapping_resolved_actions": 11,
+        "stronger_terminal_witnesses": 0,
+        "stronger_ns2_witnesses": 0
+      },
+      "artifacts": {
+        "dataset.json": {
+          "path": "local/round20-prefix-supervision-v2/deterministic/dataset.json",
+          "sha256": "5996726ca0050b4bb13eb6a37957d13ebe3725142441e4fec6335efdbe665cd8"
+        },
+        "report.json": {
+          "path": "local/round20-prefix-supervision-v2/deterministic/report.json",
+          "sha256": "5c79089c31497082b2450a18447c10cf7635b80541b1ae58f8751f75d4e93ba4"
+        },
+        "anchor-rows.json": {
+          "path": "local/round20-prefix-supervision-v2/deterministic/anchor-rows.json",
+          "sha256": "51a898b60c7a33301bf57b6ee79b1e35017d5e7b37fc61884e3b28b03ffaa8db"
+        },
+        "anchors/dataset.json": {
+          "path": "local/round20-prefix-supervision-v2/deterministic/anchors/dataset.json",
+          "sha256": "f14eaafbcc868d623ad894b47b36e73efb0dfef83bcf6d6172edebed2796c92b"
+        }
+      }
+    },
+    "engineering": {
+      "selected_prefixes": 64,
+      "source_roots": 20,
+      "ancestry_groups": 10,
+      "intermediate_prefixes": 62,
+      "growth_first_prefixes": 7,
+      "proofs": 91,
+      "multistep_proofs": 64,
+      "proof_step_counts": {
+        "2": 25,
+        "1": 27,
+        "4": 10,
+        "6": 8,
+        "3": 11,
+        "8": 2,
+        "5": 6,
+        "7": 2
+      },
+      "action_bounds": 69,
+      "unique_route_edges_checked": 194,
+      "route_modular_status": {
+        "not_sampled": 184,
+        "passed": 10
+      },
+      "anchor_statuses": {
+        "checked": 32,
+        "unresolved": 1,
+        "timing_censored": 3
+      },
+      "padding_slots": 108,
+      "tainted_bound_panels": 35,
+      "tainted_anchor_panels": 6,
+      "decision_leaves": {
+        "min": 49,
+        "median": 215.5,
+        "max": 5657
+      },
+      "anchor_audit": {
+        "families": 12,
+        "nodes": 772,
+        "edges": 7918,
+        "queries": 0,
+        "labels": 0,
+        "attempts": 17138,
+        "splits": {
+          "train": 12
+        },
+        "quarantined": 0,
+        "unchecked_edges": 0,
+        "schema": "garden-audit/1",
+        "passed": true,
+        "edges_replayed": 7918,
+        "template_overlap": 0,
+        "synthetic_seed_regeneration": true,
+        "trust": "exact; independent sampling; no production certificate"
+      },
+      "qualification": {
+        "native_feature_rows": 804,
+        "native_feature_max_absolute_error": 3.2186508178710938e-06,
+        "recent_only_feature_rows": 17,
+        "panels_requiring_wider_feature_probe": 15,
+        "tainted_panels_including_anchors": 41,
+        "strict_clean_loader_accepts": false,
+        "numpy_loss": 0.7934759855270386,
+        "mlx_loss": 0.7934759855270386,
+        "finite_gradients": true,
+        "cost_and_stop_gradients_zero": true,
+        "optimizer_steps": 0,
+        "resolved_actions": 32,
+        "feasible_floor_slots": 72
+      },
+      "target_consistency": {
+        "overlapping_resolved_actions": 12,
+        "stronger_terminal_witnesses": 3,
+        "stronger_ns2_witnesses": 3
+      },
+      "artifacts": {
+        "dataset.json": {
+          "path": "local/round20-prefix-supervision-v2/engineering/dataset.json",
+          "sha256": "081f1325077614a15688cee7d77699fbe49b91c29e2d211a70276da9c5831f85"
+        },
+        "report.json": {
+          "path": "local/round20-prefix-supervision-v2/engineering/report.json",
+          "sha256": "d51f6f5e4bbc260790cd54b8cd8b2ef8ddec2d5a00bec1f96ae8bf21a4900aa0"
+        },
+        "anchor-rows.json": {
+          "path": "local/round20-prefix-supervision-v2/engineering/anchor-rows.json",
+          "sha256": "1bd85ef10605bd6200f7c6c9faa93008da07ba510c7fef7e2a0e9b7638ced715"
+        },
+        "anchors/dataset.json": {
+          "path": "local/round20-prefix-supervision-v2/engineering/anchors/dataset.json",
+          "sha256": "86ebb3357fd19c03ee52c494b7509b325b4328d00fe4e13c2db5ba8ed668ff27"
+        }
+      }
+    }
+  },
+  "artifacts": {
+    "identity.json": {
+      "path": "local/round20-prefix-supervision-v2/identity.json",
+      "sha256": "21244cab836430ab221c76fa73f5bbcd35d7804aaabc66f8a85f5c0299caff20"
+    },
+    "registry.json.gz": {
+      "path": "local/round20-prefix-supervision-v2/registry.json.gz",
+      "sha256": "6e11163601875bdfdc9e22ba1a20ab9a213ad69eb1b2164dba029ea55db9bb0b"
+    },
+    "report.json": {
+      "path": "local/round20-prefix-supervision-v2/report.json",
+      "sha256": "125bc4fd60fa8d6f032ad2c8bea6f24b2e6f336260c8e7f0933fe16c9fc5f8a8"
+    },
+    "diagnosis.json": {
+      "path": "local/round20-prefix-supervision-v2/diagnosis.json",
+      "sha256": "4257712c691ecdd961d012c63a9299a33a84b534044d6434d8595e4b7f235c2f"
+    },
+    "parity.json": {
+      "path": "local/round20-prefix-supervision-v2/parity.json",
+      "sha256": "bc431aeba28788f7603cf67b1431ef056a8689ca2b6f1d5b677657eef5ede6ad"
+    },
+    "anchor-audits.json": {
+      "path": "local/round20-prefix-supervision-v2/anchor-audits.json",
+      "sha256": "340626172848e388bbf0579613cf685e6cf56eeba394de38b1cec05327f937ac"
+    },
+    "target-consistency.json": {
+      "path": "local/round20-prefix-supervision-v2/target-consistency.json",
+      "sha256": "da6b1dfc16f10664468f2e4261c18597171b374e76c7a10e4ddc7f777f8b4cb9"
+    }
+  },
+  "config": {
+    "path": "configs/round20_prefix_supervision.json",
+    "sha256": "5e4c61edf8c924668be3846379dc57c9b305ca157dd5094b0a524f12c1e85083"
+  },
+  "provenance": {
+    "unique_existing_roots_across_views": 20,
+    "ancestry_groups": 10,
+    "new_root_collection": false,
+    "inner_partition_unchanged": true,
+    "original_curriculum_gate_passed": false,
+    "inner_transfer_expressions_opened": false,
+    "frozen_test_expressions_opened": false,
+    "confirmation_inputs_still_evaluation_only": true,
+    "legacy_teacher_nomination_provenance_preserved": true,
+    "strict_clean_loader": "accepts deterministic view; rejects 41 engineering panels with legacy-derived targets or nominations",
+    "context_scope": "full local catalogue after a checked prefix; not the historical pending queue or a global search resume"
+  },
+  "checks": {
+    "prefix_panels": 128,
+    "resolved_action_observations": 65,
+    "resolved_multistep_action_observations": 55,
+    "native_feature_rows": 1608,
+    "native_feature_atol": 1e-05,
+    "native_feature_rtol": 0.0001,
+    "feature_probe": "32 rows needed wider target enumeration for independent native feature comparison; benefit features do not depend on resource limits; no new action admitted by this probe",
+    "all_gradients_finite": true,
+    "cost_and_stop_gradients_zero": true,
+    "fresh_anchor_edge_replays": 16668,
+    "python_on": {
+      "passed": 727,
+      "log": {
+        "path": "local/round20-prefix-supervision-v2/qualification-on.log",
+        "sha256": "2df9aae41474a903bb73221321d4f5b5a2f52a7ee0cf27c82c47a445665b25b3"
+      }
+    },
+    "python_off": {
+      "passed": 584,
+      "skipped": 143,
+      "log": {
+        "path": "local/round20-prefix-supervision-v2/qualification-off.log",
+        "sha256": "2f81ba7d11ce8e2e1cad59370cdc75223237eeae7adfd0ad6c71ce160cd97643"
+      }
+    },
+    "native_qualification": "unchanged frozen adapter; inherit previous ON/OFF and sanitizer checks"
+  },
+  "decision": {
+    "optimizer_steps": 0,
+    "selected_checkpoint_changed": false,
+    "production_promoted": false,
+    "next": "Freeze a small scratch-learning diagnostic using deterministic-only data and fit-root holdouts. Reconcile the three weaker mixed teacher point targets before fitting mixed value targets; retain their original observations.",
+    "limits": [
+      "The two views overlap in original roots; panel and edge counts are not independent sample counts.",
+      "Passing deterministic teacher ancestry does not establish independent model transfer.",
+      "All values are best-known checked finite-graph returns or feasible bounds; no global optimum claim.",
+      "Mixed engineering teachers retain the legacy checkpoint ancestry even if the final selected witness came from B2.",
+      "The original curriculum gate remains failed; this study does not promote a model."
+    ]
+  }
+}

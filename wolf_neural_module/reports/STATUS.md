@@ -4,6 +4,24 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+**Intermediate decisions now have checked supervision and teacher-lineage gates.**
+[Receipt](round20_prefix_supervision.json): two independently compiled views have
+64 local panels each, reusing the same 20 fit roots across ten ancestry groups.
+The deterministic view provides 33 resolved sibling observations (27 multistep);
+the mixed view provides 32 (28 multistep) and seven growth-first decisions.
+Suffix horizons and recent targets are checked; prefixes are not new families
+or historical search resumes. The strict clean-teacher loader accepts the
+deterministic data and rejects 41 legacy-derived engineering panels.
+
+All **1,608 feature rows**, NumPy/MLX loss/gradients and **16,668 fresh anchor
+edge replays** pass. Tests: **727 ON / 584 OFF**, 143 optional skips. The mixed
+view has three finite-teacher point targets weaker than their checked route
+bounds; those need reconciliation before mixed value fitting. Deterministic
+overlaps have no such conflicts. Next freeze a small scratch-learning diagnostic
+on deterministic data with fit-root holdouts. Zero optimizer steps or promotion
+run here, and the original failed curriculum gate remains failed.
+[Implementation and limits](../docs/PERFORMANCE_ROUND_19.md).
+
 **The failure-directed training-data batch is checked and complete.**
 [Receipt](round19_targeted_routes.json): 27 registered fit siblings produce
 **38 checked routes / 37 first-action bounds in ten groups**, including 34

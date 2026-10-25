@@ -759,3 +759,62 @@ root. Arrays retain twelve slots and at most three executed siblings. Unknown,
 timing-censored and padding slots preserve their separate masks. Original
 partitions, the 24 evaluation-only confirmation inputs, prior failed gates and
 selected weights remain fixed.
+
+## Prefix study results and the next learning preflight
+
+[`round20_prefix_supervision.json`](../reports/round20_prefix_supervision.json)
+pins the final artifacts at `local/round20-prefix-supervision-v2`. There is no
+additional root collection: both views reuse the same twenty mathematical roots
+in ten existing fit ancestry groups. Each selected panel passes live context
+correspondence and route admission; no first move is injected.
+
+| Evidence | Deterministic teacher | Mixed engineering teachers |
+|---|---:|---:|
+| Local bound panels | 64 | 64 |
+| Intermediate panels | 60 | 62 |
+| Growth-first decisions | 0 | 7 |
+| Checked route witnesses | 86 | 91 |
+| First-action bounds | 64 | 69 |
+| Resolved sibling observations | 33 | 32 |
+| Multistep sibling observations | 27 | 28 |
+| Strict clean-teacher loading | Pass | Reject |
+
+Thirty-five mixed bound panels and six mixed anchor panels retain legacy R7
+teacher or nomination ancestry. All deterministic panels pass strict loading.
+The gate checks provenance before discarding unresolved/tensorless rows;
+unknown historical provenance also fails closed when clean loading is requested.
+Default historical engineering loading remains compatible.
+
+The two anchor gardens freshly regenerate their constructors and replay
+**8,750 / 7,918 edges**, with zero unchecked or quarantined records. All
+**441 / 408** hash-selected modular checks pass. Route admissions independently
+check 179 / 194 unique edges, including 11 / 10 modular samples. Counts describe
+the two views and must not be added as independent mathematical families.
+
+All **1,608 feature rows** agree with native C++ within the existing float32
+tolerances. Thirty-two rows require widening target enumeration only for the
+independent native feature probe; their training availability is still checked
+against the original recent-target catalogue. Benefit features do not encode
+resource budgets, so this probe changes no feature semantics and admits no
+additional training action. Maximum absolute errors are 5.73e-6 / 3.22e-6.
+NumPy/MLX losses agree, gradients are finite, and cost/stop gradients stay zero.
+Tests pass **727 ON / 584 OFF**, with 143 optional OFF skips. Native sources,
+selected weights and defaults remain unchanged; optimizer steps are zero.
+
+A target-consistency audit joins resolved sibling returns with route witnesses
+under the **same context and typed first action**. All eleven deterministic
+overlaps are consistent. Three of twelve mixed overlaps have a stronger feasible
+route than the bounded sibling teacher found. Both are valid observations, but
+using the weaker return as a precise value target would conflict with the
+stronger floor. Retain the original observations and reconcile the mixed target
+definition before value fitting; do not relabel an unexplored action as bad.
+
+The next action is a separately frozen small scratch-learning diagnostic on the
+deterministic view, with mathematical root holdouts drawn only from fit ancestry.
+This can check whether the current representation learns the stronger targets
+without teacher contamination. It is not the original P3 transfer/promotion
+gate: that gate remains failed, the four inner-transfer groups stay reserved,
+and a fit-root diagnostic cannot establish template transfer. Use the current
+architecture, matched seeds and explicit negative-result reporting before model
+enlargement. The mixed view remains an engineering comparison until its target
+semantics and teacher ancestry meet the relevant experiment's requirements.

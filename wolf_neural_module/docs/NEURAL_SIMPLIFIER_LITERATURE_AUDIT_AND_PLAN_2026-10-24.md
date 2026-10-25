@@ -587,3 +587,22 @@ trained exclusively on the frozen fit groups; a scratch student is insufficient
 by itself. The existing 12/4 partition and 24 evaluation-only confirmations stay
 fixed. Native feature/loss/gradient checks and fresh replay of 17,275 new anchor
 edges pass; tests pass 724 ON / 583 OFF with 141 skips.
+
+### Checked prefix supervision and teacher isolation — 25 October 2026
+
+The [prefix receipt](../reports/round20_prefix_supervision.json) now records two
+64-panel views from the same twenty fit roots: deterministic-only and mixed
+engineering teachers. Recent-target catalogues and cropped path horizons bind
+every first move. The strict loader accepts deterministic teacher ancestry and
+rejects 41 legacy-derived mixed panels, preserving nomination ancestry even
+where a B2 witness wins. Prefixes are not new independent families or historical
+search resumes.
+
+The views provide 33/32 resolved sibling observations, 27/28 multistep. All
+1,608 native feature rows, NumPy/MLX losses/gradients and 16,668 fresh anchor-edge
+replays pass. Three mixed finite-teacher point targets are weaker than admitted
+route bounds; deterministic overlaps are consistent. Freeze a small clean
+scratch-learning diagnostic next, using fit-root holdouts; reconcile mixed value
+targets before fitting them. No optimizer update or promotion runs, no transfer
+advantage is established, and the original failed gate remains failed. Tests
+pass 727 ON / 584 OFF with 143 optional skips.
