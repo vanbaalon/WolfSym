@@ -22,7 +22,7 @@ OUTPUT = LOCAL / 'round6-qualification-v1'
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seconds', type=float, default=3500)
-    parser.add_argument('--round', type=int, choices=(6,7,11,13,14), default=6)
+    parser.add_argument('--round', type=int, choices=(6,7,11,13,14,15), default=6)
     args = parser.parse_args()
     if not 0 < args.seconds <= 3600:
         raise ValueError('qualification job bound')
@@ -47,6 +47,10 @@ def main():
         from wolfsymb_neural import kernel
         if kernel.ws._core.neural.version()!='0.3.5' or kernel.ws._core.neural.capabilities().get('typed_proposals')!='structural-polynomial-prefix/1':
             raise ValueError('round-fourteen typed runtime differs')
+    if args.round==15:
+        from wolfsymb_neural import kernel
+        if kernel.ws._core.neural.version()!='0.3.6' or kernel.ws._core.neural.capabilities().get('handoff')!='deterministic-plateau/1':
+            raise ValueError('round-fifteen handoff runtime differs')
     source = load_json(CACHE / (round_name+'-source.json'))
     for name, expected in source['module_cpp'].items():
         if sha(MODULE / 'cpp' / name) != expected or sha(Path(source['source']) / 'wolf_neural_module/cpp' / name) != expected:
@@ -55,7 +59,7 @@ def main():
                 'native_source': source, 'script_sha256': sha(__file__),
                 'python_sources': {str(p.relative_to(MODULE)): sha(p) for p in (MODULE / 'src').rglob('*.py')},
                 'test_sources': {str(p.relative_to(MODULE)): sha(p) for p in (MODULE / 'tests').glob('*.py')}}
-    if args.round in (11,13,14):identity['kernel']=kernel.provenance()
+    if args.round in (11,13,14,15):identity['kernel']=kernel.provenance()
     pin = OUTPUT / 'identity.json'
     if pin.exists() and load_json(pin) != identity:
         raise ValueError('qualification inputs changed; use a new round')

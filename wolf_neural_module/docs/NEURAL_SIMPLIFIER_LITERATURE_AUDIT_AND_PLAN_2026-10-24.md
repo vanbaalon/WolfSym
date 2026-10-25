@@ -425,3 +425,14 @@ Revisit the NS-2 pivot rule using valid scalar headroom evidence. The current Ma
 For each deliverable, retain one machine-readable manifest, the necessary raw observations/traces and one short decision entry stating the hypothesis, matched controls, result and next action. Preserve historical provenance, but consolidate active entry points instead of creating another campaign script for every ablation.
 
 The immediate next implementation should be **P0 measurement/objective alignment followed by P1 TRAIN failure coverage**. Keep the round-six work-penalized controller and opt-in reserve-four scheduler as reference arms. The project has progressed far enough that the next useful question is which controlled change produces independent end-to-end benefit, not whether a neural model can be connected to the search.
+
+### Implementation addendum — 25 October 2026
+
+Add the user's **deterministic-first, neural-on-plateau** proposal to the active
+work list. [Round fifteen](PERFORMANCE_ROUND_15.md) implements one native search
+that starts with B2 ordering, then re-ranks untried actions after checked progress
+stalls. It retains the incumbent, frontier, caches and original remaining budget.
+Compare it against B2 and neural-from-start, including a non-triggering control,
+before promotion. This complements the round-fourteen tasks of reusing proposal
+work, bounding expensive attempts and gathering budget-specific preferences;
+those tasks remain open. The current selected research checkpoint is round seven.

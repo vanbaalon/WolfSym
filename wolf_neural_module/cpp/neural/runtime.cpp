@@ -62,6 +62,14 @@ void Session::search_profile(const std::string& profile,size_t children,size_t p
     if (pending<1 || pending>16384 || children>1000000) throw std::invalid_argument("pending/children bound");
     clear(); search_profile_=profile;max_children_=children;max_pending_=pending;
 }
+void Session::neural_handoff(size_t actions,double seconds,double remaining,size_t reprice) {
+    std::lock_guard lock(mutex_);
+    if(actions<1 || actions>1000000 || !std::isfinite(seconds) || seconds<0 || seconds>3600
+        || !std::isfinite(remaining) || remaining<0 || remaining>3600 || reprice<1 || reprice>1024)
+        throw std::invalid_argument("invalid neural handoff bounds");
+    handoff_enabled_=true;handoff_stall_actions_=actions;handoff_stall_seconds_=seconds;
+    handoff_min_remaining_=remaining;handoff_reprice_=reprice;
+}
 void Session::pending_oracle(const std::vector<NativeAction>& path) {
     std::lock_guard lock(mutex_);
     if(path.size()>256)throw std::invalid_argument("oracle path bound");
@@ -360,6 +368,9 @@ NativeResult Session::parent_search(const Expression& initial,const Limits& b,co
 NativeResult Session::search(const Expression& initial, const Limits& b, const std::string& measure, const std::string& strategy, const std::string& form) {
     std::lock_guard lock(mutex_);
     validate_budget(b);
+    if(handoff_enabled_ && (strategy!="neural" || search_profile_!="audit-lazy" || b.catalogue!="v3" || !form.empty()
+        || measure!="leaf_count" || scheduler_ || !pending_oracle_.empty()))
+        throw std::invalid_argument("handoff requires audit-lazy v3 neural LeafCount search without a hard form, scheduler or oracle");
     if(proposal_schedule_!="legacy" && (search_profile_!="audit-lazy" || (strategy!="b2" && strategy!="neural")))
         throw std::invalid_argument("staged proposals require audit-lazy B2 or neural search");
     if (strategy=="neural" && controller_ && (b.catalogue=="v3")!=(controller_->dimension==413)) throw std::invalid_argument("controller catalogue mismatch");
@@ -372,6 +383,11 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
     AlgebraProfile algebra;
     CheckProfile checks;
     NativeResult out; out.value=initial;out.decision_tracing=trace_events_>0;
+    if(handoff_enabled_)out.stats.handoff_status="waiting";
+    bool neural_active=!handoff_enabled_;
+    bool handoff_attempted=false;
+    auto last_progress=started;
+    long last_progress_actions=0;
     size_t event_sequence=0;
     auto event=[&](const std::string& kind,const std::string& source,const std::string& action,
                    const std::string& operation,const std::string& outcome,long depth,long priority,
@@ -456,11 +472,59 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
         return -1;
     };
     auto priority_value=[&](double ratio){return long(std::nearbyint(std::clamp(ratio,-1000.,1e12)*1000000.));};
+    auto deterministic_pending=[&] {
+        for(auto& [token,p]:pending){lazy_frontier.erase(p.item);p.item=p.baseline_item;lazy_frontier.insert(p.item);}
+        neural_active=false;out.stats.handoff_status="fallback";
+    };
+    auto activate_handoff=[&] {
+        handoff_attempted=true;neural_active=true;out.stats.handoff_status="active";
+        out.stats.handoff_actions=out.stats.actions_attempted;out.stats.handoff_seconds=since(started);
+        event("handoff",origin->digest,"","","plateau",0,0,long(pending.size()),0.,out.cost_after);
+        auto tick=Time::now();AccumulateTime timing{out.stats.network_seconds};
+        try {
+            ScopedDeadline scope(std::max(1e-9,b.seconds-since(started)));
+            std::map<size_t,std::vector<long>> groups;
+            size_t count=0;
+            for(const auto& item:lazy_frontier){auto token=std::get<3>(item);if(token<0)continue;
+                if(count++>=handoff_reprice_)break;groups[std::get<2>(item)].push_back(token);}
+            std::vector<std::pair<long,Item>> updates;
+            for(const auto& [index,tokens]:groups) {
+                deadline();const auto& current=states[index];auto state=snapshot(current.expr,b);
+                std::vector<NativeAction> actions;for(long token:tokens)actions.push_back(pending.at(token).action);
+                ++out.stats.controller_calls;
+                auto features=controller_features(current.expr,actions,b,measure,form,controller_features_.get(),&state->nodes);
+                std::vector<std::array<float,3>> predictions;float maximum=0;
+                for(const auto& f:features){deadline();auto p=controller_->predict(f);
+                    for(float v:p)if(!std::isfinite(v))throw std::runtime_error("non-finite handoff prediction");
+                    maximum=std::max(maximum,p[0]);predictions.push_back(p);++out.stats.handoff_scored;}
+                if(maximum<=0){++out.stats.controller_abstentions;continue;}
+                const double ratio=double(cost(state->stats,measure))/std::max(1L,out.cost_before);
+                const double remaining=std::max(1e-6,b.seconds-since(started));
+                for(size_t i=0;i<tokens.size();++i){auto queued=pending.at(tokens[i]).item;
+                    const auto& p=predictions[i];std::get<0>(queued)=priority_value(ratio*(1-std::clamp(double(p[0]),0.,1.))
+                        +.01*(current.depth+1)+.1*std::exp2(std::clamp(double(p[1]),-30.,30.))/remaining);
+                    updates.push_back({tokens[i],std::move(queued)});}
+            }
+            deadline();
+            for(const auto& [token,item]:updates){auto& p=pending.at(token);lazy_frontier.erase(p.item);
+                if(p.item!=item)++out.stats.handoff_repriced;p.item=item;lazy_frontier.insert(p.item);}
+            event("guidance",origin->digest,"","","handoff_scored",0,0,long(pending.size()),since(tick),out.stats.handoff_scored);
+        } catch(const TimeBudgetExceeded&){throw;}
+          catch(const std::length_error& error){out.stats.controller_fallback=error.what();deterministic_pending();
+              event("handoff_fallback",origin->digest,"","",error.what(),0,0,long(pending.size()),since(tick));}
+          catch(const std::runtime_error& error){out.stats.controller_fallback=error.what();deterministic_pending();
+              event("handoff_fallback",origin->digest,"","",error.what(),0,0,long(pending.size()),since(tick));}
+    };
     try {
         goal_best=form_check(initial)?0:-1;
         out.initial_goal_satisfied=goal_best>=0;
         while (strategy!="b0" && nonempty()) {
             deadline();
+            if(handoff_enabled_ && neural_active && !out.stats.controller_fallback.empty())deterministic_pending();
+            if(handoff_enabled_ && !handoff_attempted && out.stats.actions_attempted<b.max_actions
+                && out.stats.actions_attempted-last_progress_actions>=long(handoff_stall_actions_)
+                && since(last_progress)>=handoff_stall_seconds_ && b.seconds-since(started)>=handoff_min_remaining_)
+                activate_handoff();
             if(staged && out.stats.actions_attempted>=b.max_actions)throw std::runtime_error("max_actions");
             if(staged)while(!deferred.empty() && (deferred.front().first<=out.stats.actions_attempted || lazy_frontier.empty())) {
                 enqueue(deferred.front().second);deferred.pop_front();
@@ -468,7 +532,7 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
             Item item;
             bool reserved_action=false;
             if(lazy){
-                const bool reserve_due=protected_queue && (out.stats.actions_attempted+1)%baseline_reserve_every_==0;
+                const bool reserve_due=protected_queue && neural_active && (out.stats.actions_attempted+1)%baseline_reserve_every_==0;
                 if(reserve_due){
                     auto first=baseline_frontier.begin();auto base=*first;baseline_frontier.erase(first);
                     auto token=std::get<3>(base);
@@ -516,7 +580,8 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 ? remaining_for_guide>5*predicted_call && ((out.stats.controller_calls==0 && current.depth==0 && predicted_call<=.2*remaining_for_guide)
                     || out.stats.network_seconds+predicted_call<=.2*since(started))
                 : algebra.seconds>=.002 && out.stats.network_seconds+predicted_call<=.05*algebra.seconds && remaining_for_guide>20*predicted_call;
-            if(strategy=="neural" && out.stats.controller_fallback.empty() && actions.size()>1 && (!controller_amortized_ || guide_allowed)) {
+            const bool handoff_first_guide=handoff_enabled_ && neural_active && out.stats.controller_calls==0 && remaining_for_guide>5*predicted_call;
+            if(strategy=="neural" && neural_active && out.stats.controller_fallback.empty() && actions.size()>1 && (!controller_amortized_ || guide_allowed || handoff_first_guide)) {
                 auto controller_started=Time::now();
                 ++out.stats.controller_calls;
                 AccumulateTime timing{out.stats.network_seconds};
@@ -581,7 +646,7 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                         pending.erase(std::get<3>(*worst));lazy_frontier.erase(worst);
                         ++out.stats.pending_discarded;out.stats.pruning=true;
                     }
-                    Item base_queued=protected_queue?Item{base_value,key,index,std::get<3>(queued)}:Item{};
+                    Item base_queued=(protected_queue || handoff_enabled_)?Item{base_value,key,index,std::get<3>(queued)}:Item{};
                     pending.emplace(std::get<3>(queued),Pending{action,queued,base_queued});lazy_frontier.insert(queued);
                     if(protected_queue)baseline_frontier.insert(base_queued);
                     ++out.stats.pending_queued;out.stats.pending_peak=std::max(out.stats.pending_peak,long(pending.size()));
@@ -643,7 +708,8 @@ NativeResult Session::search(const Expression& initial, const Limits& b, const s
                 long c=cost(next->stats,measure);
                 event("result",state->digest,action_key,action.operation,"checked_child",current.depth,priority,long(pending.size()),since(op_start),c,next->digest);
                 if (c<out.cost_after) { out.value=child; out.cost_after=c; best=new_index; out.improvements.push_back({since(started),c,next->digest});
-                    event("incumbent",state->digest,action_key,action.operation,"exact_only",current.depth+1,priority,long(pending.size()),0.,c,next->digest);emit_incumbent(new_index,c); }
+                    event("incumbent",state->digest,action_key,action.operation,"exact_only",current.depth+1,priority,long(pending.size()),0.,c,next->digest);emit_incumbent(new_index,c);
+                    last_progress=Time::now();last_progress_actions=out.stats.actions_attempted; }
                 if (form_check(child) && (goal_best<0 || c<goal_cost)) { goal_best=new_index; goal_cost=c; }
                 if (strategy=="b2" || strategy=="b4" || strategy=="neural") enqueue({lazy?-2000000000L:strategy=="b4"?current.depth+1:c,next->digest,new_index,-1});
             }

@@ -200,6 +200,11 @@ class Statistics:
     controller_skips: int = 0
     controller_abstentions: int = 0
     oracle_hits: int = 0
+    handoff_status: str = "disabled"
+    handoff_actions: int = 0
+    handoff_seconds: float = 0.0
+    handoff_scored: int = 0
+    handoff_repriced: int = 0
     actions_attempted: int = 0
     states_checked: int = 0
     duplicate_states: int = 0

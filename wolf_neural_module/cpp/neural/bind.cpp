@@ -35,6 +35,8 @@ nb::dict result_dict(NativeResult& result) {
           stats["cached_noops_skipped"]=s.cached_noops_skipped;stats["identity_results"]=s.identity_results;stats["distinct_children"]=s.distinct_children;
           stats["pending_queued"]=s.pending_queued;stats["pending_peak"]=s.pending_peak;stats["pending_discarded"]=s.pending_discarded;
           stats["baseline_reserved_actions"]=s.baseline_reserved_actions;
+          stats["handoff_status"]=s.handoff_status;stats["handoff_actions"]=s.handoff_actions;
+          stats["handoff_seconds"]=s.handoff_seconds;stats["handoff_scored"]=s.handoff_scored;stats["handoff_repriced"]=s.handoff_repriced;
           stats["controller_calls"]=s.controller_calls;stats["controller_skips"]=s.controller_skips;stats["controller_abstentions"]=s.controller_abstentions;stats["oracle_hits"]=s.oracle_hits;
           stats["states_checked"]=s.states_checked; stats["duplicate_states"]=s.duplicate_states;
           stats["operation_failures"]=s.operation_failures; stats["enumeration_complete"]=s.enumeration_complete;
@@ -65,8 +67,8 @@ nb::dict result_dict(NativeResult& result) {
           out["stats"]=stats; return out;
 }
 void bind(nb::module_ m) {
-    m.def("version",[] { return "0.3.5"; });
-    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2","v3"); d["action_version"]="rational-macros/2.1"; d["action_versions"]=nb::make_tuple("rational-macros/1","rational-macros/2.1","rational-macros/3"); d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4","neural"); d["native_inference"]=true; d["controller"]="arithmetic-controller/2"; d["controller_features"]="arithmetic-relations/4"; d["controller_feature_versions"]=nb::make_tuple("arithmetic-relations/4","arithmetic-relations/5"); d["controller_versions"]=nb::make_tuple("arithmetic-controller/2","arithmetic-controller/3","arithmetic-controller/4"); d["timing_version"]="algebra-boundary/1"; d["baseline_reserve"]="retained-b2-periodic/1"; d["decision_trace"]="native-decision-events/1"; d["scheduler"]="joint-witness-scheduler/1"; d["proposal_schedule"]="primitive-prefix/1"; d["typed_proposals"]="structural-polynomial-prefix/1"; return d; });
+    m.def("version",[] { return "0.3.6"; });
+    m.def("capabilities",[] { nb::dict d; d["catalogues"]=nb::make_tuple("v1","v2","v3"); d["action_version"]="rational-macros/2.1"; d["action_versions"]=nb::make_tuple("rational-macros/1","rational-macros/2.1","rational-macros/3"); d["strategies"]=nb::make_tuple("b0","b1","b2","b3","b4","neural"); d["native_inference"]=true; d["controller"]="arithmetic-controller/2"; d["controller_features"]="arithmetic-relations/4"; d["controller_feature_versions"]=nb::make_tuple("arithmetic-relations/4","arithmetic-relations/5"); d["controller_versions"]=nb::make_tuple("arithmetic-controller/2","arithmetic-controller/3","arithmetic-controller/4"); d["timing_version"]="algebra-boundary/1"; d["baseline_reserve"]="retained-b2-periodic/1"; d["decision_trace"]="native-decision-events/1"; d["scheduler"]="joint-witness-scheduler/1"; d["proposal_schedule"]="primitive-prefix/1"; d["typed_proposals"]="structural-polynomial-prefix/1"; d["handoff"]="deterministic-plateau/1"; return d; });
     m.def("controller_predict",[](size_t width,const std::vector<float>& input,const std::vector<float>& bias,const std::vector<float>& output,const std::vector<float>& output_bias,const std::vector<std::vector<float>>& rows) {
         Controller model{width,input,bias,output,output_bias};model.validate();std::vector<std::vector<float>> results;
         for(const auto& row:rows){if(row.size()!=controller_dimension)throw std::invalid_argument("feature dimension mismatch");ControllerFeatures f{};std::copy(row.begin(),row.end(),f.begin());auto y=model.predict(f);results.emplace_back(y.begin(),y.end());}return results;
@@ -115,6 +117,8 @@ void bind(nb::module_ m) {
       .def("decision_trace",&Session::decision_trace,nb::arg("events")=0,nb::arg("bytes")=0,nb::arg("capture_states")=false)
       .def("search_profile",&Session::search_profile,nb::arg("profile"),nb::arg("max_children")=64,nb::arg("max_pending")=16384)
       .def("proposal_schedule",&Session::proposal_schedule,nb::arg("mode")="legacy")
+      .def("neural_handoff",&Session::neural_handoff,nb::arg("stall_actions")=16,nb::arg("stall_seconds")=.02,nb::arg("min_remaining")=.01,nb::arg("reprice")=256)
+      .def("clear_handoff",&Session::clear_handoff)
       .def("pending_oracle",[](Session& session,nb::list path){
           std::vector<NativeAction> actions;
           for(auto item:path){auto d=nb::cast<nb::dict>(item);NativeAction a;

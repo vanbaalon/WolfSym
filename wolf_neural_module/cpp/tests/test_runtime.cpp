@@ -5,6 +5,58 @@
 #include <limits>
 #include <set>
 using namespace wolfsymb::neural;
+TEST_CASE("deterministic-first handoff preserves B2 until a checked-progress plateau", "[neural][handoff]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"handoffX"),y=wolfsymb::symbol(c,"handoffY");
+    auto e=wolfsymb::add(wolfsymb::pow_si(wolfsymb::add(x,y),3),wolfsymb::div(c->one(),wolfsymb::add(x,c->one())));
+    auto model=std::make_shared<Controller>();model->dimension=413;model->input.assign(413*3,0);
+    model->bias={.05f,-30,0};model->input[(384+3)*3]=.8f;model->validate();
+    Limits b;b.seconds=30;b.catalogue="v3";b.max_actions=48;b.max_states=128;b.max_candidates=4;b.max_subsets=4;b.max_depth=5;
+    auto attempts=[](const NativeResult& out){std::vector<std::string> ids;for(const auto& e:out.decision_events)if(e.kind=="attempt")ids.push_back(e.action);return ids;};
+    Session baseline;baseline.search_profile("audit-lazy",512);baseline.decision_trace(16384,16u<<20);auto reference=baseline.search(e,b);
+    Session waiting;waiting.search_profile("audit-lazy",512);waiting.decision_trace(16384,16u<<20);
+    waiting.install_controller(model);waiting.baseline_reserve(4);waiting.neural_handoff(1000000,0,0,8);
+    auto unchanged=waiting.search(e,b,"leaf_count","neural");
+    REQUIRE(unchanged.stats.handoff_status=="waiting");REQUIRE(unchanged.stats.controller_calls==0);
+    REQUIRE(unchanged.stats.baseline_reserved_actions==0);REQUIRE(attempts(unchanged)==attempts(reference));REQUIRE(unchanged.value==reference.value);
+    Session hybrid;hybrid.search_profile("audit-lazy",512);hybrid.decision_trace(16384,16u<<20);
+    hybrid.install_controller(model);hybrid.neural_handoff(2,0,0,8);auto out=hybrid.search(e,b,"leaf_count","neural");
+    REQUIRE(out.stats.handoff_status=="active");REQUIRE(out.stats.handoff_actions>=2);
+    REQUIRE(out.stats.handoff_scored>0);REQUIRE(out.stats.handoff_scored<=8);REQUIRE(out.stats.handoff_repriced>0);
+    REQUIRE(out.stats.actions_attempted<=b.max_actions);REQUIRE(KernelBridge::equal(e,out.value));REQUIRE(out.cost_after<=out.cost_before);
+    auto before=attempts(out),expected=attempts(reference);REQUIRE(before.size()>=size_t(out.stats.handoff_actions));
+    REQUIRE(std::equal(before.begin(),before.begin()+out.stats.handoff_actions,expected.begin()));
+    long actions=0,last_improvement=0;bool switched=false;
+    for(const auto& event:out.decision_events){
+        if(event.kind=="attempt")++actions;
+        if(event.kind=="incumbent")last_improvement=actions;
+        if(event.kind=="guidance")REQUIRE(switched);
+        if(event.kind=="handoff"){REQUIRE_FALSE(switched);switched=true;REQUIRE(actions-last_improvement>=2);}
+    }
+    REQUIRE(switched);REQUIRE(out.decision_omitted==0);
+    hybrid.clear();b.seconds=0;auto zero=hybrid.search(e,b,"leaf_count","neural");
+    REQUIRE(zero.stats.handoff_status=="waiting");REQUIRE(zero.stats.controller_calls==0);REQUIRE(zero.value==e);
+    b.seconds=30;hybrid.neural_handoff(1,0,3600,8);auto insufficient=hybrid.search(e,b,"leaf_count","neural");
+    REQUIRE(insufficient.stats.handoff_status=="waiting");REQUIRE(insufficient.stats.controller_calls==0);
+    hybrid.clear_handoff();REQUIRE(hybrid.search(e,b,"leaf_count","neural").stats.handoff_status=="disabled");
+}
+TEST_CASE("handoff restores deterministic pending priorities after nonfinite inference", "[neural][handoff]") {
+    auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"badHandoffX"),y=wolfsymb::symbol(c,"badHandoffY");
+    auto e=wolfsymb::add(wolfsymb::pow_si(wolfsymb::add(x,y),3),wolfsymb::div(c->one(),wolfsymb::add(x,c->one())));
+    Limits b;b.seconds=30;b.catalogue="v3";b.max_actions=32;b.max_candidates=4;b.max_subsets=4;
+    auto model=std::make_shared<Controller>();model->dimension=413;model->input.assign(413*3,0);
+    model->bias={std::numeric_limits<float>::max(),-30,0};model->input[411*3]=std::numeric_limits<float>::max();model->validate();
+    Session base,bad;for(auto* s:{&base,&bad}){s->search_profile("audit-lazy",512);s->decision_trace(16384,16u<<20);}
+    auto reference=base.search(e,b);bad.install_controller(model);bad.neural_handoff(1,0,0,16);bad.baseline_reserve(4);
+    auto out=bad.search(e,b,"leaf_count","neural");REQUIRE(out.stats.handoff_status=="fallback");
+    REQUIRE_FALSE(out.stats.controller_fallback.empty());REQUIRE(out.stats.handoff_repriced==0);REQUIRE(out.value==reference.value);
+    std::vector<std::string> want,got;for(const auto& e:reference.decision_events)if(e.kind=="attempt")want.push_back(e.action);
+    for(const auto& e:out.decision_events)if(e.kind=="attempt")got.push_back(e.action);REQUIRE(got==want);
+    REQUIRE_THROWS_AS(bad.neural_handoff(0),std::invalid_argument);
+    REQUIRE_THROWS_AS(bad.neural_handoff(1,-1),std::invalid_argument);
+    REQUIRE_THROWS_AS(bad.neural_handoff(1,0,0,1025),std::invalid_argument);
+    REQUIRE_THROWS_AS(bad.search(e,b),std::invalid_argument);
+    b.catalogue="v2";REQUIRE_THROWS_AS(bad.search(e,b,"leaf_count","neural"),std::invalid_argument);
+}
 TEST_CASE("cheap typed proposals preserve exact catalogues including cancelled denominators", "[neural][typed-proposals]") {
     auto c=wolfsymb::Context::default_context();auto x=wolfsymb::symbol(c,"cheapX"),y=wolfsymb::symbol(c,"cheapY");
     auto one=c->one();

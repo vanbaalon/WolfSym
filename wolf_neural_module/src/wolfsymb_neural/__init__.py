@@ -6,7 +6,7 @@ __version__ = "0.1.0.dev0"
 __all__ = ["Budget", "Goal", "simplify", "__version__"]
 
 
-def simplify(expr, *, goal=None, budget=None, strategy="b2", model=None, backend="auto"):
+def simplify(expr, *, goal=None, budget=None, strategy="b2", model=None, backend="auto", handoff=None):
     """Return the best checked form found by an explicitly selected search.
 
     ``b0`` preserves the input, ``b1`` sweeps root operations, and ``b2``
@@ -14,6 +14,8 @@ def simplify(expr, *, goal=None, budget=None, strategy="b2", model=None, backend
     enumerates the configured finite depth. Neural checkpoints are explicitly
     selected engineering models; algebra and endpoint checks remain exact.
     """
+    if handoff is not None and (strategy != 'neural' or backend == 'python'):
+        raise ValueError('handoff requires native neural search and a compatible checkpoint')
     if strategy == "neural":
         from time import monotonic
         started = monotonic()
@@ -31,7 +33,8 @@ def simplify(expr, *, goal=None, budget=None, strategy="b2", model=None, backend
             except (OSError,ValueError): pass
         if controller:
             from .learning.controller import search
-            return search(expr,model=model,goal=goal,budget=budget,backend=backend,_started=started)
+            return search(expr,model=model,goal=goal,budget=budget,backend=backend,_started=started,handoff=handoff)
+        if handoff is not None:raise ValueError('handoff requires a compatible arithmetic-controller checkpoint')
         if backend == "native":
             raise ValueError("native neural inference is not implemented; select auto or python")
         from .learning.search import search

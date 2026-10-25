@@ -163,11 +163,15 @@ class ControllerPolicy:
         session.use_controller(self._native)
 
 
-def search(expr,*,model,goal=None,budget=None,_started=None,backend="auto"):
+def search(expr,*,model,goal=None,budget=None,_started=None,backend="auto",handoff=None):
     from ..search.native import search as native_search,available
     from .search import NeuralResult
     started=time.monotonic() if _started is None else _started;goal,budget=goal or Goal(),budget or Budget()
+    from .handoff import normalize,install
+    handoff=normalize(handoff)
     native_ready=available(budget.catalogue) and hasattr(kernel.ws._core.neural,'Controller') and kernel.ws._core.neural.capabilities().get('controller_features')==FEATURES
+    if handoff is not None and (not native_ready or backend=='python' or budget.catalogue!='v3' or goal!=Goal()):
+        raise ValueError('handoff requires native v3 LeafCount search')
     if backend=='python' or backend=='auto' and not native_ready:return search_python(expr,model=model,goal=goal,budget=budget,_started=started)
     if not native_ready:
         raise ValueError('arithmetic controller requires arithmetic-relations/4 native features (runtime 0.2.2+)')
@@ -179,9 +183,12 @@ def search(expr,*,model,goal=None,budget=None,_started=None,backend="auto"):
         policy.install(session)
     except (ValueError,OSError,KeyError,TypeError,OverflowError) as e:reason=f'incompatible_controller: {type(e).__name__}: {e}'
     if reason:session.search_profile('legacy')
+    elif handoff is not None:
+        install(session,handoff);session.baseline_reserve(4)
     loading=time.monotonic()-started
     result=native_search(expr,goal=goal,budget=replace(budget,seconds=max(0.,budget.seconds-loading)),
                          strategy='neural' if reason is None else 'b2',session=session)
+    if handoff is not None and reason:result.stats.handoff_status='model_unavailable'
     elapsed=time.monotonic()-started;result.stats.elapsed_seconds=elapsed;result.stats.budget_overrun_seconds=max(0.,elapsed-budget.seconds)
     reason=reason or next((f["reason"] for f in result.stats.failures if f.get("stage")=="controller_fallback"),None)
     result=replace(result,budget=budget,strategy='neural',search_complete=False,optimality='not_claimed')
