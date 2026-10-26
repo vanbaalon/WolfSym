@@ -11,6 +11,7 @@
 #include "expr/expr.hpp"
 #include "expr/traits.hpp"
 #include "integrate/rational.hpp"
+#include "hypergeom/heads.hpp"
 
 namespace wolfsymb {
 
@@ -938,6 +939,10 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         return c.is_one() ? body : scale(c, body);
     }
     if (head->is_derivative() || head->builtin == Builtin::None) return raw_call(ctx, head, args);
+    if (hypergeom::is_hyper_head(head)) {  // hypergeom/heads.cpp: z = 0, a zero upper parameter, U(0, b, z)
+        if (Expr v = hypergeom::fixed_l0(ctx, head, args)) return v;
+        return raw_call(ctx, head, args);
+    }
     if (head->builtin == Builtin::ATan2) {
         if (is_number(args[0]) && is_number(args[1]) && num_of(args[0]).is_real() && num_of(args[1]).is_real())
             if (auto r = atan2_numbers(ctx, num_of(args[0]), num_of(args[1]))) return *r;

@@ -2714,6 +2714,158 @@
    "page": "hpl.md"
   },
   {
+   "name": "hyper",
+   "summary": "Builds the hypergeometric head for given upper and lower parameters.",
+   "usage": [
+    [
+     "hyper(a_list, b_list, z)",
+     "the hypergeometric function pFq(a; b; z) as a head (0F1, 1F1, 2F1 or hypergeometricPFQ)."
+    ],
+    [
+     "hyper(a_list, b_list, z, regularized=True)",
+     "the regularized form pFq/∏Γ(b)."
+    ]
+   ],
+   "example": "hyper({1, 1}, {2}, x)\nhyper({1, 1}, {0}, x, true)",
+   "page": "hyper.md"
+  },
+  {
+   "name": "hyperEval",
+   "summary": "Certified evaluation of hypergeometric expressions with a trust label and an explainable plan.",
+   "usage": [
+    [
+     "hyper_eval(expr, z=None, digits=30, substitutions=None)",
+     "a HyperResult: the value (a certified ball, or the exact number), its trust label, the plan."
+    ]
+   ],
+   "example": "# raises: the ordinary function at a pole raises; the regularized one is finite\nhyper_eval(hypergeometric2F1(1, 1, 0, x), z=Fraction(1, 2))",
+   "page": "hyper_eval.md"
+  },
+  {
+   "name": "hypergeometric0F1",
+   "summary": "the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!).",
+   "usage": [
+    [
+     "hypergeometric0F1(b, z)",
+     "the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!)."
+    ]
+   ],
+   "example": "hypergeometric0F1(b, 0)",
+   "page": "hypergeometric0F1.md"
+  },
+  {
+   "name": "hypergeometric0F1Regularized",
+   "summary": "₀F₁(; b; z)/Γ(b), entire in b and z.",
+   "usage": [
+    [
+     "hypergeometric0F1Regularized(b, z)",
+     "₀F₁(; b; z)/Γ(b), entire in b and z."
+    ]
+   ],
+   "example": "hypergeometric0F1Regularized(-2, 0)",
+   "page": "hypergeometric0F1Regularized.md"
+  },
+  {
+   "name": "hypergeometric1F1",
+   "summary": "Kummer's confluent hypergeometric function M(a, b, z) = ₁F₁(a; b; z).",
+   "usage": [
+    [
+     "hypergeometric1F1(a, b, z)",
+     "Kummer's confluent hypergeometric function M(a, b, z) = ₁F₁(a; b; z)."
+    ]
+   ],
+   "example": "diff(hypergeometric1F1(a, b, x), x)",
+   "page": "hypergeometric1F1.md"
+  },
+  {
+   "name": "hypergeometric1F1Regularized",
+   "summary": "₁F₁(a; b; z)/Γ(b), entire in a, b and z.",
+   "usage": [
+    [
+     "hypergeometric1F1Regularized(a, b, z)",
+     "₁F₁(a; b; z)/Γ(b), entire in a, b and z."
+    ]
+   ],
+   "example": "diff(hypergeometric1F1Regularized(a, b, x), x)",
+   "page": "hypergeometric1F1Regularized.md"
+  },
+  {
+   "name": "hypergeometric2F1",
+   "summary": "Gauss's hypergeometric function ₂F₁(a, b; c; z) = Σ (a)ₖ(b)ₖ/(c)ₖ zᵏ/k!.",
+   "usage": [
+    [
+     "hypergeometric2F1(a, b, c, z)",
+     "Gauss's hypergeometric function ₂F₁(a, b; c; z) = Σ (a)ₖ(b)ₖ/(c)ₖ zᵏ/k!."
+    ]
+   ],
+   "example": "hypergeometric2F1(a, b, c, 0)",
+   "page": "hypergeometric2F1.md"
+  },
+  {
+   "name": "hypergeometric2F1Regularized",
+   "summary": "₂F₁(a, b; c; z)/Γ(c), entire in a, b and c.",
+   "usage": [
+    [
+     "hypergeometric2F1Regularized(a, b, c, z)",
+     "₂F₁(a, b; c; z)/Γ(c), entire in a, b and c."
+    ]
+   ],
+   "example": "hypergeometric2F1Regularized(a, b, -2, 0)",
+   "page": "hypergeometric2F1Regularized.md"
+  },
+  {
+   "name": "hypergeometricPFQ",
+   "summary": "the generalized hypergeometric function ₚF_q(a₁…aₚ; b₁…b_q; z) = Σ ∏(aᵢ)ₖ/∏(bⱼ)ₖ zᵏ/k!.",
+   "usage": [
+    [
+     "hypergeometricPFQ(a_list, b_list, z)",
+     "the generalized hypergeometric function ₚF_q(a₁…aₚ; b₁…b_q; z) = Σ ∏(aᵢ)ₖ/∏(bⱼ)ₖ zᵏ/k!."
+    ]
+   ],
+   "example": "hypergeometricPFQ({1, 2, 3}, {4, 5}, x)\nN(hypergeometricPFQ({1, 2, 3}, {5/2, 7/2}, 1/3), 15)",
+   "page": "hypergeometricPFQ.md"
+  },
+  {
+   "name": "hypergeometricPFQRegularized",
+   "summary": "ₚF_q(a; b; z)/∏Γ(bⱼ), finite at the lower-parameter poles.",
+   "usage": [
+    [
+     "hypergeometricPFQRegularized(a_list, b_list, z)",
+     "ₚF_q(a; b; z)/∏Γ(bⱼ), finite at the lower-parameter poles."
+    ]
+   ],
+   "example": "N(hypergeometricPFQRegularized({1, 2, 3}, {4, -1}, 1/2), 15)",
+   "page": "hypergeometricPFQRegularized.md"
+  },
+  {
+   "name": "hypergeometricU",
+   "summary": "Tricomi's confluent hypergeometric function U(a, b, z), the solution of Kummer's ODE with U ~ z^(−a) at infinity.",
+   "usage": [
+    [
+     "hypergeometricU(a, b, z)",
+     "Tricomi's confluent hypergeometric function U(a, b, z), the solution of Kummer's ODE with U ~ z^(−a) at infinity."
+    ]
+   ],
+   "example": "diff(hypergeometricU(a, b, x), x)",
+   "page": "hypergeometricU.md"
+  },
+  {
+   "name": "hyperSimplify",
+   "summary": "Special cases of hypergeometric functions with checked preconditions.",
+   "usage": [
+    [
+     "hyper_simplify(expr)",
+     "expr with hypergeometric heads replaced by closed forms where a special case applies and its precondition is decided."
+    ],
+    [
+     "hyper_simplify(expr, explain=True)",
+     "(expr, [(head, rules), ...])."
+    ]
+   ],
+   "example": "hyper_simplify(hypergeometricU(Fraction(1, 2), Fraction(1, 2), x))",
+   "page": "hyper_simplify.md"
+  },
+  {
    "name": "identity",
    "summary": "the n x n identity matrix as a list of rows.",
    "usage": [

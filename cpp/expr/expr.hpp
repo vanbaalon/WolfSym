@@ -118,11 +118,18 @@ enum class Builtin : uint8_t {
     // Special-function answers of integration (plan P7), as Mathematica: Si, Ci, Shi, Chi, li, erfi, the
     // normalized Fresnel S, C (sin(pi t^2/2)), and the polylogarithm PolyLog[s, z] (order first).
     SinIntegral, CosIntegral, SinhIntegral, CoshIntegral, LogIntegral, Erfi, FresnelS, FresnelC, PolyLog,
+    // Hypergeometric functions (HG-01, docs/hypergeom-contract.md), Mathematica's names and principal values:
+    // 0F1(b; z), 1F1(a; b; z), U(a, b, z), 2F1(a, b; c; z) and their regularized forms (divided by prod Gamma(b_j)).
+    // The variadic pFq is the reserved head hypergeometricPFQ (Special::PFQ). Rules in hypergeom/heads.cpp.
+    Hypergeometric0F1, Hypergeometric0F1Regularized, Hypergeometric1F1, Hypergeometric1F1Regularized, HypergeometricU,
+    Hypergeometric2F1, Hypergeometric2F1Regularized,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their
 // rules (L0, derivatives) live in the domain modules and are found through expr/traits.hpp.
-enum class Special : uint8_t { None = 0, NCMul, Eta, MZV, HPL, MPL, And, Or, Piecewise, Min, Max };
+// PFQ, PFQRegularized: hypergeometricPFQ(p, q, a1..ap, b1..bq, z) and its regularized form (HG-01; the layout
+// p, q, a..., b..., z is version 1 of the head in CBOR and FacetIR).
+enum class Special : uint8_t { None = 0, NCMul, Eta, MZV, HPL, MPL, And, Or, Piecewise, Min, Max, PFQ, PFQRegularized };
 
 // A declared function head. Heads are declarations: owned by their context,
 // never freed, and identified by (name, arity) or by (base head, orders) for

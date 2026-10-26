@@ -319,6 +319,38 @@ def domain_info(expr, real: bool = False) -> DomainInfo:
             order, arg = args
             add("cut", n, "known", "cut z in (1, inf) (Li_s(1) infinite for s <= 1)",
                 set_=and_(eq(im(arg), 0), lt(1, re(arg))))
+        elif name.startswith("hypergeometric"):
+            # HG-01: the cuts in z and the lower-parameter poles of the ordinary functions
+            if name.startswith("hypergeometricPFQ"):
+                p, q = int(args[0].to_python()), int(args[1].to_python())
+                upper, lower, arg = args[2:2 + p], args[2 + p:-1], args[-1]
+            elif name.startswith("hypergeometric0F1"):
+                upper, lower, arg = [], [args[0]], args[1]
+            elif name == "hypergeometricU" or name.startswith("hypergeometric1F1"):
+                upper, lower, arg = [args[0]], [args[1]], args[2]
+            else:
+                upper, lower, arg = list(args[:2]), [args[2]], args[3]
+            def _nonpos_int(v):
+                try:
+                    q = v.to_python() if v.kind == "number" else None
+                except TypeError:          # a non-real number
+                    q = None
+                return q is not None and q <= 0 and q == int(q)
+            terminating = any(_nonpos_int(a) for a in upper)
+            if name == "hypergeometricU":
+                add("cut", n, "known", "principal, cut z in (-inf, 0] (values on it as Mathematica)",
+                    set_=real_axis_below(arg, 0))
+                add("branchPoint", n, "known", "z = 0 (U is finite there only for Re(b) < 1)", set_=eq(arg, 0))
+            elif len(upper) == len(lower) + 1 and not terminating:
+                add("cut", n, "known", "cut z in (1, inf), continuous from below (as Mathematica)",
+                    set_=and_(eq(im(arg), 0), lt(1, re(arg))))
+                add("branchPoint", n, "known", "z = 1 (finite there only when Re(sum b - sum a) > 0)", set_=eq(arg, 1))
+            elif len(upper) > len(lower) + 1 and not terminating:
+                add("undefined", n, "known", "p > q + 1: a divergent series without a stated summation", api.false)
+            if not name.endswith("Regularized") and name != "hypergeometricU" and not terminating:
+                for b in lower:
+                    add("pole", n, "known", "a lower parameter at 0, -1, -2, ... is a pole of the ordinary function "
+                        "(the Regularized form is finite)", set_=eq(api.gamma(b) ** -1, 0))
         elif name == "expIntegralE":
             order, arg = args
             add("undefined", n, "candidate", "E_n(z) is singular at z = 0 for n <= 1", ne(arg, 0))

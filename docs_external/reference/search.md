@@ -38,7 +38,7 @@ search('bessel', limit=1)
 search("bessel")
 ```
 ```text
-{besselJ: Bessel functions of the first and second kind., airyAi: the Airy functions (entire)., erf: the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire)., expIntegralEi: the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt., help: Prints help on a function, a glob of names, or (for other objects) Python's help., ellipticK: the complete elliptic integral of the first kind, parameter m., samplePlot: sample f with the core evaluator (257 points, Arb) into an offline plot.}
+{besselJ: Bessel functions of the first and second kind., airyAi: the Airy functions (entire)., erf: the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire)., expIntegralEi: the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt., help: Prints help on a function, a glob of names, or (for other objects) Python's help., ellipticK: the complete elliptic integral of the first kind, parameter m., samplePlot: sample f with the core evaluator (257 points, Arb) into an offline plot., hypergeometric0F1: the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!)., hyper_simplify: Special cases of hypergeometric functions with checked preconditions.}
 ```
 
 ## Options

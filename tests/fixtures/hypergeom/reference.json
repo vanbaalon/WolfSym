@@ -1,0 +1,4086 @@
+{
+ "schema": "wolfsymb-hypergeom-reference/1",
+ "description": "HG-01 oracle corpus: exact inputs (WolfSymb surface text and Mathematica InputForm) with 50-digit values N[expr, 50] from Mathematica (retried with $MaxExtraPrecision = 2000 where the default gave fewer digits); 'expect' names the error WolfSymb raises instead of a value (ParameterPole where Mathematica gives ComplexInfinity; NoCertifiedMethod where continuation is HG3/HG4 work).",
+ "mathematica_version": "15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+ "computed": "2026-10-26",
+ "generator": "random.Random(2026), categories as listed (HG-01 corpus script)",
+ "points": [
+  {
+   "id": 0,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(7/5, 25/6, 14/5, 1/13)",
+   "mathematica": "Hypergeometric2F1[7/5, 25/6, 14/5, 1/13]",
+   "value": {
+    "re": "1.1828837924772904283029944634232499202864440451768",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 1,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(27/7, -23/7, 27/7, -3/7)",
+   "mathematica": "Hypergeometric2F1[27/7, -23/7, 27/7, -3/7]",
+   "value": {
+    "re": "3.2282234119558578801611770390186112920774920753853",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 2,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(14/3, 10/3, -13/3, -5/7)",
+   "mathematica": "Hypergeometric2F1[14/3, 10/3, -13/3, -5/7]",
+   "value": {
+    "re": "-1.7764724610507446544151330662198248782224046003279",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 3,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(9/5, -11/4, 5/2, -3/13)",
+   "mathematica": "Hypergeometric2F1[9/5, -11/4, 5/2, -3/13]",
+   "value": {
+    "re": "1.5342865316433682982204632469533615994609222924311",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 4,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-1/3, -15/4, 17/4, 3/13)",
+   "mathematica": "Hypergeometric2F1[-1/3, -15/4, 17/4, 3/13]",
+   "value": {
+    "re": "1.0652350838644553987777238313643816005168786372072",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 5,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(27/7, 13/4, -24/5, -5/13)",
+   "mathematica": "Hypergeometric2F1[27/7, 13/4, -24/5, -5/13]",
+   "value": {
+    "re": "-8.4714209487403850609506876621576330216152986705652e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 6,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-19/7, -29/7, 1/2, 2/3)",
+   "mathematica": "Hypergeometric2F1[-19/7, -29/7, 1/2, 2/3]",
+   "value": {
+    "re": "3.6348794329165720119445966597491920199498246916374e+1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 7,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(5/2, 5/2, -7/2, 5/11)",
+   "mathematica": "Hypergeometric2F1[5/2, 5/2, -7/2, 5/11]",
+   "value": {
+    "re": "8.9409520719830194263570186802311475608428951487757e+3",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 8,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(29/6, -9/5, -11/6, 8/13)",
+   "mathematica": "Hypergeometric2F1[29/6, -9/5, -11/6, 8/13]",
+   "value": {
+    "re": "1.1961985021812273560506719325867027651981569417411e+2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 9,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(19/5, 5/4, 11/3, -6/7)",
+   "mathematica": "Hypergeometric2F1[19/5, 5/4, 11/3, -6/7]",
+   "value": {
+    "re": "4.5045051337601493396499960057282892478173616973482e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 10,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(13/3, 4/5, 31/7, 1/11)",
+   "mathematica": "Hypergeometric2F1[13/3, 4/5, 31/7, 1/11]",
+   "value": {
+    "re": "1.0774063326257739945406474434483282396178447690929",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 11,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-1/3, -23/7, -1/3, 2/5)",
+   "mathematica": "Hypergeometric2F1[-1/3, -23/7, -1/3, 2/5]",
+   "value": {
+    "re": "1.8666736375675699578037799657656741033310352037774e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 12,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(26/7, 13/3, 3/4, -1/3)",
+   "mathematica": "Hypergeometric2F1[26/7, 13/3, 3/4, -1/3]",
+   "value": {
+    "re": "-1.936236134743301031932599527232799078029292637911e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 13,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-11/4, 17/4, -3/2, 2/3)",
+   "mathematica": "Hypergeometric2F1[-11/4, 17/4, -3/2, 2/3]",
+   "value": {
+    "re": "-6.6519793035321220918392456333479256856803421735268e+1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 14,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(10/7, 11/5, 27/7, 4/5)",
+   "mathematica": "Hypergeometric2F1[10/7, 11/5, 27/7, 4/5]",
+   "value": {
+    "re": "2.9677478331686746593683227091139243210993424459073",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 15,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(5/2, -17/5, 19/5, -3/13)",
+   "mathematica": "Hypergeometric2F1[5/2, -17/5, 19/5, -3/13]",
+   "value": {
+    "re": "1.6292938687561431269728655785688564732639114628611",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 16,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-10/3, 1/3, -16/7, -6/13)",
+   "mathematica": "Hypergeometric2F1[-10/3, 1/3, -16/7, -6/13]",
+   "value": {
+    "re": "6.5809606400879423612588443979870517446411265102273e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 17,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(9/7, -4/3, -32/7, 2/3)",
+   "mathematica": "Hypergeometric2F1[9/7, -4/3, -32/7, 2/3]",
+   "value": {
+    "re": "-2.5552058038753077144257706434943635553697023232815",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 18,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-11/6, -12/5, 19/4, 1/7)",
+   "mathematica": "Hypergeometric2F1[-11/6, -12/5, 19/4, 1/7]",
+   "value": {
+    "re": "1.1342477602164209596962805597749777972594217927825",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 19,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-11/5, 5/2, -9/2, -2/5)",
+   "mathematica": "Hypergeometric2F1[-11/5, 5/2, -9/2, -2/5]",
+   "value": {
+    "re": "6.2142020410962736229200722133711863313817761798614e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 20,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-22/5, -19/4, -12/5, -8/13)",
+   "mathematica": "Hypergeometric2F1[-22/5, -19/4, -12/5, -8/13]",
+   "value": {
+    "re": "4.100556245931067769657060466599833257907004695148e+1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 21,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-5/2, -3/4, 7/2, -8/11)",
+   "mathematica": "Hypergeometric2F1[-5/2, -3/4, 7/2, -8/11]",
+   "value": {
+    "re": "5.9826738052920482080804900580796779376953500278528e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 22,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-1/4, 1/2, 11/4, -1/11)",
+   "mathematica": "Hypergeometric2F1[-1/4, 1/2, 11/4, -1/11]",
+   "value": {
+    "re": "1.0040773982791953997999496550083261584177523539884",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 23,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-9/4, 1/3, 32/7, -5/7)",
+   "mathematica": "Hypergeometric2F1[-9/4, 1/3, 32/7, -5/7]",
+   "value": {
+    "re": "1.1299582215888158504741285357944348527947028038679",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 24,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-8/7, -3/2, 7/2, -4/5)",
+   "mathematica": "Hypergeometric2F1[-8/7, -3/2, 7/2, -4/5]",
+   "value": {
+    "re": "6.1060329182497789205969985736285034243042023463247e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 25,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/2, 18/5, -12/5, 2/3)",
+   "mathematica": "Hypergeometric2F1[1/2, 18/5, -12/5, 2/3]",
+   "value": {
+    "re": "-1.6727602162235680737714235977415621698315503203729e+4",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 26,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-8/5, 5/6, -7/2, -5/7)",
+   "mathematica": "Hypergeometric2F1[-8/5, 5/6, -7/2, -5/7]",
+   "value": {
+    "re": "7.7694025227986195841764575478773721274935920787928e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 27,
+   "category": "2F1 real, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-5/2, 7/2, -27/7, -1/7)",
+   "mathematica": "Hypergeometric2F1[-5/2, 7/2, -27/7, -1/7]",
+   "value": {
+    "re": "7.2701906393996126771403747650636225120076178781101e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 28,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-7/3 * I, 2 - 5/7 * I, -4 - 3 * I, -1/2 - 1/3 * I)",
+   "mathematica": "Hypergeometric2F1[-7/3*I, 2 - 5/7*I, -4 - 3*I, -1/2 - 1/3*I]",
+   "value": {
+    "re": "6.2023091334689725131566366326106016298658554414072e-1",
+    "im": "-3.1129659588263795420742070648374125619963843362733e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 29,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(4 + 14/5 * I, -6/7 + 5/3 * I, 4 - 8/3 * I, -2/5 * I)",
+   "mathematica": "Hypergeometric2F1[4 + 14/5*I, -6/7 + 5/3*I, 4 - 8/3*I, -2/5*I]",
+   "value": {
+    "re": "6.1546173925603288289239001298979334057867494073847e-1",
+    "im": "9.2808777086452181762647206809829561155844273406053e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 30,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(9/5 + 9/4 * I, 1 + 11/7 * I, -4/3 - 3/4 * I, 1/7)",
+   "mathematica": "Hypergeometric2F1[9/5 + 9/4*I, 1 + 11/7*I, -4/3 - 3/4*I, 1/7]",
+   "value": {
+    "re": "6.7832179172629289716809467539312694947870984795975e-1",
+    "im": "-3.2468552260449070506809524949134283014567176905249e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 31,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/2 * I, 11/3 - 2 * I, 4 - 1/2 * I, -3/5 - 1/5 * I)",
+   "mathematica": "Hypergeometric2F1[1/2*I, 11/3 - 2*I, 4 - 1/2*I, -3/5 - 1/5*I]",
+   "value": {
+    "re": "9.552738652846380355284612944420998633063354878282e-1",
+    "im": "-2.4835979137520324524109156249397522037117390037021e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 32,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-7/2 - 11/6 * I, -5/2 - 3 * I, 4, -2/5 * I)",
+   "mathematica": "Hypergeometric2F1[-7/2 - 11/6*I, -5/2 - 3*I, 4, -2/5*I]",
+   "value": {
+    "re": "3.224853401313186053542928814230083010610002220202",
+    "im": "-2.8169370753650987594277569896133958832100157860993e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 33,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/3, 5/2 - 2/3 * I, -20/7 + I, -1/3 * I)",
+   "mathematica": "Hypergeometric2F1[1/3, 5/2 - 2/3*I, -20/7 + I, -1/3*I]",
+   "value": {
+    "re": "9.7586823362344000595488808563968801569520443294061e-1",
+    "im": "7.9372008462567644493006213565283823275092334919963e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 34,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-4 - I, 2 - I, -8/3 - 13/6 * I, -2/7 - 3/5 * I)",
+   "mathematica": "Hypergeometric2F1[-4 - I, 2 - I, -8/3 - 13/6*I, -2/7 - 3/5*I]",
+   "value": {
+    "re": "2.5054935284842988845470183854714560746406853263042e-1",
+    "im": "-9.6278631993008631882211268161759686442510446523584e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 35,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(4/3 - 5/7 * I, 8/3 + 9/5 * I, -2/3 + 2 * I, -4/7 - 1/3 * I)",
+   "mathematica": "Hypergeometric2F1[4/3 - 5/7*I, 8/3 + 9/5*I, -2/3 + 2*I, -4/7 - 1/3*I]",
+   "value": {
+    "re": "4.4328540865981728461961419884406426542161224203513e-1",
+    "im": "4.5989153861192941809836002414420500628287039872909e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 36,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-13/4 + 2 * I, -11/5 + 7/6 * I, -1/6 - I, 3/5)",
+   "mathematica": "Hypergeometric2F1[-13/4 + 2*I, -11/5 + 7/6*I, -1/6 - I, 3/5]",
+   "value": {
+    "re": "1.1427579617272846876492590986269365249493274763641e+1",
+    "im": "2.633419001768814205580409994794389913645135319896"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 37,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1 + 12/7 * I, 1/3 - 19/7 * I, -13/6 - I, 1/3 - 1/6 * I)",
+   "mathematica": "Hypergeometric2F1[1 + 12/7*I, 1/3 - 19/7*I, -13/6 - I, 1/3 - 1/6*I]",
+   "value": {
+    "re": "-4.0065132523628115522529549504514071850550398413814",
+    "im": "-4.5464995976740476536017433220047643348458167684572"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 38,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-5/2 + I, 1/2 - 14/5 * I, 2 + 3 * I, 3/5 + 1/3 * I)",
+   "mathematica": "Hypergeometric2F1[-5/2 + I, 1/2 - 14/5*I, 2 + 3*I, 3/5 + 1/3*I]",
+   "value": {
+    "re": "1.4306639045430582127797564423187384837573170271864",
+    "im": "1.7111202466085664819581137544189450292824866580833"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 39,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(4 - 3 * I, 2 + 8/3 * I, -1 + 2 * I, 2/5 - 1/7 * I)",
+   "mathematica": "Hypergeometric2F1[4 - 3*I, 2 + 8/3*I, -1 + 2*I, 2/5 - 1/7*I]",
+   "value": {
+    "re": "-2.7369474626335272145393660037036627649888200157895e+1",
+    "im": "-2.8631398497805351829077653889192682094641647303607e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 40,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(3 + 13/7 * I, 4 - 2 * I, 5/3 - 2 * I, 2/5 * I)",
+   "mathematica": "Hypergeometric2F1[3 + 13/7*I, 4 - 2*I, 5/3 - 2*I, 2/5*I]",
+   "value": {
+    "re": "1.2144890574206920035273912924519209179044533932701e-1",
+    "im": "2.5515840965952212436720315528125460470917995974874e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 41,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(17/6 - 3 * I, -5/7 - I, -2 - 11/5 * I, 1/5 - 1/2 * I)",
+   "mathematica": "Hypergeometric2F1[17/6 - 3*I, -5/7 - I, -2 - 11/5*I, 1/5 - 1/2*I]",
+   "value": {
+    "re": "2.377285992055600951868656215965835823218422520217e-1",
+    "im": "-4.6865627661957472229234107249370875293060756989086e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 42,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1 - 9/4 * I, 25/7 - 7/3 * I, -6/5 * I, -1/2)",
+   "mathematica": "Hypergeometric2F1[1 - 9/4*I, 25/7 - 7/3*I, -6/5*I, -1/2]",
+   "value": {
+    "re": "2.5277027835914071586402805518732773510873674616999e-1",
+    "im": "-4.2997791243247166660991661239409262275890926016853e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 43,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-9/4 + 1/5 * I, 3/2 + 11/6 * I, 2/5 - 3 * I, -3/7 + 3/7 * I)",
+   "mathematica": "Hypergeometric2F1[-9/4 + 1/5*I, 3/2 + 11/6*I, 2/5 - 3*I, -3/7 + 3/7*I]",
+   "value": {
+    "re": "8.6910133667855229729374523216752835103239502480019e-1",
+    "im": "1.3774914553163371184750829559180302047597327653086"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 44,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-9/7 - 2/3 * I, 1 + I, 1/5 + 2 * I, -1/2 * I)",
+   "mathematica": "Hypergeometric2F1[-9/7 - 2/3*I, 1 + I, 1/5 + 2*I, -1/2*I]",
+   "value": {
+    "re": "1.0334094486055920990859868148434457939259139034287",
+    "im": "4.7249504558913981471618199830015993183683396070341e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 45,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/7 + 5/2 * I, 4 + 1/7 * I, 2 - 2 * I, 1/2 + 1/3 * I)",
+   "mathematica": "Hypergeometric2F1[1/7 + 5/2*I, 4 + 1/7*I, 2 - 2*I, 1/2 + 1/3*I]",
+   "value": {
+    "re": "1.6327750074644484417470895802336490803215526310212e-1",
+    "im": "-1.0686384763994403687442946994836634784047391125188e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 46,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(5/2 + 1/3 * I, -3 - 1/3 * I, 27/7 - I, 1/2 - 1/6 * I)",
+   "mathematica": "Hypergeometric2F1[5/2 + 1/3*I, -3 - 1/3*I, 27/7 - I, 1/2 - 1/6*I]",
+   "value": {
+    "re": "3.247040449707077320398524207063809014539174277957e-1",
+    "im": "-8.3298767508606091488180918908375319092830024661058e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 47,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1 + I, -3, 9/5 + 7/6 * I, -1/2 + 2/5 * I)",
+   "mathematica": "Hypergeometric2F1[1 + I, -3, 9/5 + 7/6*I, -1/2 + 2/5*I]",
+   "value": {
+    "re": "2.4039886430476323188890055364463500061204992390494",
+    "im": "-1.1920858070596638197976844737585387556349366870243"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 48,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(3 - 1/2 * I, 3 + 8/3 * I, -7/5 - 1/4 * I, -1/6)",
+   "mathematica": "Hypergeometric2F1[3 - 1/2*I, 3 + 8/3*I, -7/5 - 1/4*I, -1/6]",
+   "value": {
+    "re": "2.7576943263513184977707956272557935595430895595332",
+    "im": "-1.5698512453442175161242747650001940560810794804586"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 49,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-13/6 - I, -4/5 - 1/2 * I, 19/5 + 3 * I, 3/7 + 3/7 * I)",
+   "mathematica": "Hypergeometric2F1[-13/6 - I, -4/5 - 1/2*I, 19/5 + 3*I, 3/7 + 3/7*I]",
+   "value": {
+    "re": "1.1172998370521096127743965295194237812767089626933",
+    "im": "2.4324062830546646488326307580382894177348507629331e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 50,
+   "category": "2F1 complex, |z|<1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-4 + 3 * I, -5/2 - 1/6 * I, -4 - 8/7 * I, 3/7 - 1/5 * I)",
+   "mathematica": "Hypergeometric2F1[-4 + 3*I, -5/2 - 1/6*I, -4 - 8/7*I, 3/7 - 1/5*I]",
+   "value": {
+    "re": "6.4880400342158007180640393534225984435005038584726e-3",
+    "im": "1.0469235515112057432634508779559664434995623123632"
+   },
+   "mathematica_precision": 49.999999999999986
+  },
+  {
+   "id": 51,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(19/5, -4 - I, -8/3, 2 - 13/3 * I)",
+   "mathematica": "Hypergeometric2F1[19/5, -4 - I, -8/3, 2 - 13/3*I]",
+   "value": {
+    "re": "-3.9610455361506860292199834365139267216606445872071e+4",
+    "im": "7.6188539586852920391058599791431034984708841535213e+4"
+   },
+   "mathematica_precision": 49.999999999999986
+  },
+  {
+   "id": 52,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-1/2, 2 + 2/3 * I, 7/6, -11/4 + 13/5 * I)",
+   "mathematica": "Hypergeometric2F1[-1/2, 2 + 2/3*I, 7/6, -11/4 + 13/5*I]",
+   "value": {
+    "re": "2.8391087281299409180696517485637740439507946043103",
+    "im": "-5.2195562434522836874998296825549374661082351277089e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 53,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-9/2, 4 + 3/2 * I, -5/3, -22/5 - 6 * I)",
+   "mathematica": "Hypergeometric2F1[-9/2, 4 + 3/2*I, -5/3, -22/5 - 6*I]",
+   "value": {
+    "re": "1.9078607483984176076643214503949266696762009071518e+7",
+    "im": "-2.886174627438693569234150821734943404996582392787e+7"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 54,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(11/3, -11/3 + 1/2 * I, 3/4, 11/3 + 1/3 * I)",
+   "mathematica": "Hypergeometric2F1[11/3, -11/3 + 1/2*I, 3/4, 11/3 + 1/3*I]",
+   "value": {
+    "re": "4.6850648137882008599892350479784339820865507716069e+2",
+    "im": "3.4840741445066048022919368814957395519604285545309e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 55,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/3, 18/7 + 1/4 * I, -27/7, 11/3 - 1/2 * I)",
+   "mathematica": "Hypergeometric2F1[1/3, 18/7 + 1/4*I, -27/7, 11/3 - 1/2*I]",
+   "value": {
+    "re": "-7.6388723102435550302418999661264506217060897666107",
+    "im": "-4.1643569058176979969231431311601289034062720497441e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 56,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(3/7, -11/4 + 2/7 * I, 13/5, 29/6 + 16/3 * I)",
+   "mathematica": "Hypergeometric2F1[3/7, -11/4 + 2/7*I, 13/5, 29/6 + 16/3*I]",
+   "value": {
+    "re": "3.1745371573210555529054789132265579798128175107868",
+    "im": "3.7785636476938987345024282477908520761272077043039e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 57,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-10/3, 4 + 11/7 * I, 32/7, 13/3 + I)",
+   "mathematica": "Hypergeometric2F1[-10/3, 4 + 11/7*I, 32/7, 13/3 + I]",
+   "value": {
+    "re": "-2.1411716629477511996989359350812994032885200957581e+1",
+    "im": "-5.0114743644702312411151786708820810129009036098834e+1"
+   },
+   "mathematica_precision": 50.00000000000001
+  },
+  {
+   "id": 58,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-5/4, 5/2 + 6/5 * I, 27/7, 5 + 4 * I)",
+   "mathematica": "Hypergeometric2F1[-5/4, 5/2 + 6/5*I, 27/7, 5 + 4*I]",
+   "value": {
+    "re": "-4.0138955021632348459803858525467508383775877310614",
+    "im": "-4.6311250780885013365599440004988669911198646247373"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 59,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(5/3, -1 + 2 * I, -7/2, 5/2 + 5/6 * I)",
+   "mathematica": "Hypergeometric2F1[5/3, -1 + 2*I, -7/2, 5/2 + 5/6*I]",
+   "value": {
+    "re": "6.3784238490545998549053798058664760982374821658622e-1",
+    "im": "-1.1048111750127234163501045629794236074638774225802"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 60,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-22/5, 2 - 13/7 * I, 10/3, -3 + 9/2 * I)",
+   "mathematica": "Hypergeometric2F1[-22/5, 2 - 13/7*I, 10/3, -3 + 9/2*I]",
+   "value": {
+    "re": "8.2124804985945717968082798928986209476027447142738e+2",
+    "im": "5.581755440074158204240225451073160283483127541414e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 61,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(19/5, -8/3 - 3/4 * I, -9/2, -7/3 - 2 * I)",
+   "mathematica": "Hypergeometric2F1[19/5, -8/3 - 3/4*I, -9/2, -7/3 - 2*I]",
+   "value": {
+    "re": "-6.6553545292386138888593362080954728106218508534636",
+    "im": "7.2857849698577169411108762427548918556055605991178e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 62,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(19/4, -15/4 - I, -2/5, -19/7 - 17/6 * I)",
+   "mathematica": "Hypergeometric2F1[19/4, -15/4 - I, -2/5, -19/7 - 17/6*I]",
+   "value": {
+    "re": "-7.3408553371602330374144440573072654941138153905736e+4",
+    "im": "1.0310172738007670069890041239465871371393301825524e+5"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 63,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-2/3, 1 + 2 * I, 11/3, -5 + 19/4 * I)",
+   "mathematica": "Hypergeometric2F1[-2/3, 1 + 2*I, 11/3, -5 + 19/4*I]",
+   "value": {
+    "re": "2.9118389482710819472634176757832178066448967166941",
+    "im": "6.3779579628720547848093414480147810491528445672119e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 64,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(7/4, -3/2 - 1/2 * I, 1/6, -10/7 - 17/3 * I)",
+   "mathematica": "Hypergeometric2F1[7/4, -3/2 - 1/2*I, 1/6, -10/7 - 17/3*I]",
+   "value": {
+    "re": "-1.4231859100477972163927420663611600781771710483599e+2",
+    "im": "-1.2355221536950026991082548880481054673080591303274e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 65,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(19/7, 1/2 + 3/4 * I, -17/6, -1/2 + 5/2 * I)",
+   "mathematica": "Hypergeometric2F1[19/7, 1/2 + 3/4*I, -17/6, -1/2 + 5/2*I]",
+   "value": {
+    "re": "-9.6943902146311457393689621125391704886317737572687e-1",
+    "im": "-2.4107190498659649718255559458172816067296354058411"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 66,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-15/4, -1 - 2 * I, 7/3, 10/3 + 8/5 * I)",
+   "mathematica": "Hypergeometric2F1[-15/4, -1 - 2*I, 7/3, 10/3 + 8/5*I]",
+   "value": {
+    "re": "-8.7723183165503093894981376186037006947520610115128",
+    "im": "-4.1149539277003727847010837198774489899430842030932"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 67,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-19/4, -11/5 + 4/3 * I, -1/7, -8/3 - 4 * I)",
+   "mathematica": "Hypergeometric2F1[-19/4, -11/5 + 4/3*I, -1/7, -8/3 - 4*I]",
+   "value": {
+    "re": "-6.9833957365537812261448136866832900391761452851989e+3",
+    "im": "1.7243697299239137176659187481215234340785180337261e+4"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 68,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(13/4, 1/4 - 3/7 * I, -11/5, 5/3 - 6 * I)",
+   "mathematica": "Hypergeometric2F1[13/4, 1/4 - 3/7*I, -11/5, 5/3 - 6*I]",
+   "value": {
+    "re": "8.6669410253427150166728162345375559235980164804072e-1",
+    "im": "1.6542591232355652654115832003703281123508971334454e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 69,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(7/6, 4 + 2 * I, -25/6, 11/3 + 7/2 * I)",
+   "mathematica": "Hypergeometric2F1[7/6, 4 + 2*I, -25/6, 11/3 + 7/2*I]",
+   "value": {
+    "re": "2.6266124029753850324438058513769842489671176702174e-1",
+    "im": "4.3720234424020653841736325175299776038457188767291e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 70,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(32/7, 5/7, -14/3, 5/4 + 16/3 * I)",
+   "mathematica": "Hypergeometric2F1[32/7, 5/7, -14/3, 5/4 + 16/3*I]",
+   "value": {
+    "re": "1.1042994286062884094172593501515590389842808682778e-1",
+    "im": "3.185450445401412164076025804143501596256927836169e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 71,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(3/5, -14/5 + 3/2 * I, -24/5, 3 - 5 * I)",
+   "mathematica": "Hypergeometric2F1[3/5, -14/5 + 3/2*I, -24/5, 3 - 5*I]",
+   "value": {
+    "re": "3.4404138650541032397950668881320204738907684425111e+3",
+    "im": "-5.2662564561550685771927593120508339276076819027701e+3"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 72,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-9/5, -4 - 5/3 * I, 31/7, -1 - 6 * I)",
+   "mathematica": "Hypergeometric2F1[-9/5, -4 - 5/3*I, 31/7, -1 - 6*I]",
+   "value": {
+    "re": "-8.4392623781275035576627164623523174453173761284442",
+    "im": "-1.9801289575999070069824800214658725019022762522411e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 73,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-7/2, 1 + 1/2 * I, 9/2, 5 + 1/3 * I)",
+   "mathematica": "Hypergeometric2F1[-7/2, 1 + 1/2*I, 9/2, 5 + 1/3*I]",
+   "value": {
+    "re": "-1.867809648309861880748187976542742764615561531497",
+    "im": "2.823791632567018423884206819484314311149028549757e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 74,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(5/7, -7/2 - 1/4 * I, -14/5, 5 + 1/3 * I)",
+   "mathematica": "Hypergeometric2F1[5/7, -7/2 - 1/4*I, -14/5, 5 + 1/3*I]",
+   "value": {
+    "re": "3.535708957481765568754702018377279874449130189246e+3",
+    "im": "-1.430461536328552469701030802577800620666612968829e+3"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 75,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-1/5, -15/4 - 1/2 * I, -9/2, -3 - 4 * I)",
+   "mathematica": "Hypergeometric2F1[-1/5, -15/4 - 1/2*I, -9/2, -3 - 4*I]",
+   "value": {
+    "re": "-3.0444883833434992678221432893666278645291777516094",
+    "im": "2.1151036026192282059265164204372289840508125473934"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 76,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-8/3, 5/7 - 2/3 * I, 20/7, -1/5 - 25/7 * I)",
+   "mathematica": "Hypergeometric2F1[-8/3, 5/7 - 2/3*I, 20/7, -1/5 - 25/7*I]",
+   "value": {
+    "re": "-1.2250780821869922556937614530439405207398975235867e-1",
+    "im": "6.7999561299993127963366273927523579384696820254709"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 77,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(8/5, 4 + 2 * I, 10/3, 32/7 - I)",
+   "mathematica": "Hypergeometric2F1[8/5, 4 + 2*I, 10/3, 32/7 - I]",
+   "value": {
+    "re": "-3.7531696255204801048941071718568310144015039252568e-1",
+    "im": "3.4513276788656017854434868448174035050092607157414e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 78,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-13/4, -22/7 - 1/7 * I, -8/5, 3 + 2 * I)",
+   "mathematica": "Hypergeometric2F1[-13/4, -22/7 - 1/7*I, -8/5, 3 + 2*I]",
+   "value": {
+    "re": "-5.761543163895595894213253412005480595401689792202e+2",
+    "im": "1.6011279571404127109150537527544804139826418967143e+3"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 79,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(23/6, 7/2 - 7/5 * I, 15/4, -13/3 - 8/3 * I)",
+   "mathematica": "Hypergeometric2F1[23/6, 7/2 - 7/5*I, 15/4, -13/3 - 8/3*I]",
+   "value": {
+    "re": "5.1311134418857012160380195706220741977695662981332e-4",
+    "im": "7.2491458456752486907346829023475427861856118870896e-4"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 80,
+   "category": "2F1 |z|>1 off the cut",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(30/7, -11/3 - 8/7 * I, 11/6, -16/3 + 11/3 * I)",
+   "mathematica": "Hypergeometric2F1[30/7, -11/3 - 8/7*I, 11/6, -16/3 + 11/3*I]",
+   "value": {
+    "re": "1.7865917668738592657555603216564921709116977854026e+4",
+    "im": "1.4432164274057863005560406860246677275240351786456e+4"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 81,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-13/4, -10/3, -18/5, 23/7)",
+   "mathematica": "Hypergeometric2F1[-13/4, -10/3, -18/5, 23/7]",
+   "value": {
+    "re": "-9.2244504833174376653368060752800282848633740947225",
+    "im": "-7.0369781131347015260477739967228489281378222987669"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 82,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(14/5, 7/2, -25/7, 19/5)",
+   "mathematica": "Hypergeometric2F1[14/5, 7/2, -25/7, 19/5]",
+   "value": {
+    "re": "5.2716643443348988992287747408204225237392584145229e+2",
+    "im": "2.253332361407460503072780717489565375545977869662e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 83,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-11/4, -7/2, -11/4, 50/7)",
+   "mathematica": "Hypergeometric2F1[-11/4, -7/2, -11/4, 50/7]",
+   "value": {
+    "re": "0",
+    "im": "-5.7450849458823795880330000832212596694443141750569e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 84,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-9/5, -1/2, 1/5, 24/7)",
+   "mathematica": "Hypergeometric2F1[-9/5, -1/2, 1/5, 24/7]",
+   "value": {
+    "re": "6.4793363358553130139275017461291781052169019708713",
+    "im": "1.9951980747808542259542726844692001218042311390302"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 85,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(17/6, -10/3, -13/7, 62/7)",
+   "mathematica": "Hypergeometric2F1[17/6, -10/3, -13/7, 62/7]",
+   "value": {
+    "re": "-2.9856227616540989846588789263871910919969863083351e+5",
+    "im": "-5.1712502814154854778317037275666199313569249552993e+5"
+   },
+   "mathematica_precision": 49.999999999999986
+  },
+  {
+   "id": 86,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-5/2, -2/3, 7/2, 3)",
+   "mathematica": "Hypergeometric2F1[-5/2, -2/3, 7/2, 3]",
+   "value": {
+    "re": "2.2259762222037848940933075896270841922589900510639",
+    "im": "-2.5211978450670795449652531738111346874187454659286e-3"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 87,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/3, 4/3, -10/3, 5)",
+   "mathematica": "Hypergeometric2F1[1/3, 4/3, -10/3, 5]",
+   "value": {
+    "re": "-2.4515747003470976786674130087981400196476091875918",
+    "im": "-6.514654743012412712402309384056819650320411638377e-1"
+   },
+   "mathematica_precision": 49.999999999999986
+  },
+  {
+   "id": 88,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-5/2, -1/4, 7/3, 4)",
+   "mathematica": "Hypergeometric2F1[-5/2, -1/4, 7/3, 4]",
+   "value": {
+    "re": "1.6014118049034359371512223839144513798568423521525",
+    "im": "-7.4751067863043559172674472718066782392714412033724e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 89,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(5/3, 11/3, -14/5, 8)",
+   "mathematica": "Hypergeometric2F1[5/3, 11/3, -14/5, 8]",
+   "value": {
+    "re": "-1.6012180748923648633829998696068087213210415774885",
+    "im": "7.9683689831300972166330568460741434320891479986641e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 90,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-3/2, 12/5, 13/5, 14/5)",
+   "mathematica": "Hypergeometric2F1[-3/2, 12/5, 13/5, 14/5]",
+   "value": {
+    "re": "1.9853060545416151442881947072399102049249970851509e-3",
+    "im": "-2.0501674201667081798285227547105244475721759556448"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 91,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-2/5, 8/3, -13/5, 9/2)",
+   "mathematica": "Hypergeometric2F1[-2/5, 8/3, -13/5, 9/2]",
+   "value": {
+    "re": "2.975207942471447705186084503008233639220637071638e-2",
+    "im": "9.59297372483945291585588277775986708043080310576e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 92,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-8/7, -4/7, 2/3, 53/7)",
+   "mathematica": "Hypergeometric2F1[-8/7, -4/7, 2/3, 53/7]",
+   "value": {
+    "re": "7.8789963108136957411417904427457730620341699480732",
+    "im": "1.0243914345388377608894128846134679338973305996166"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 93,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-9/7, 2/3, 5/2, 37/7)",
+   "mathematica": "Hypergeometric2F1[-9/7, 2/3, 5/2, 37/7]",
+   "value": {
+    "re": "-2.6004575821441033602582977582547522520486468123491e-1",
+    "im": "-6.6625177629876918756687621814635674535545084602392e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 94,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-2/3, -18/7, 1/2, 3)",
+   "mathematica": "Hypergeometric2F1[-2/3, -18/7, 1/2, 3]",
+   "value": {
+    "re": "8.0090290226313191664849192112389186926010950272621",
+    "im": "-5.0208792379156507088646438666036882259418741525557e-1"
+   },
+   "mathematica_precision": 49.999999999999986
+  },
+  {
+   "id": 95,
+   "category": "2F1 on the cut z>1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(16/7, -2/3, -5/2, 5)",
+   "mathematica": "Hypergeometric2F1[16/7, -2/3, -5/2, 5]",
+   "value": {
+    "re": "9.1439734652626495350865405119671393328118823049842e-1",
+    "im": "-1.3496510418041140820605352476956273440483058234032"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 96,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(3/2, 8/3, -3/2, 99/100)",
+   "mathematica": "Hypergeometric2F1[3/2, 8/3, -3/2, 99/100]",
+   "value": {
+    "re": "2.5518810313882580749529349649070988657614221932741e+13",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 97,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(2/5, 8/3, 9/5, 999/1000)",
+   "mathematica": "Hypergeometric2F1[2/5, 8/3, 9/5, 999/1000]",
+   "value": {
+    "re": "1.5970205125048551332460388822599869935809460816412e+3",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 98,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-1/3, 5/3, 4/5, 101/100)",
+   "mathematica": "Hypergeometric2F1[-1/3, 5/3, 4/5, 101/100]",
+   "value": {
+    "re": "1.202734467189489344191980939626892434939536447384",
+    "im": "6.2562181725783436842964398606408326523859795962071"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 99,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(11/5, -5/3, 13/6, 1001/1000)",
+   "mathematica": "Hypergeometric2F1[11/5, -5/3, 13/6, 1001/1000]",
+   "value": {
+    "re": "-6.4533699614944895201780987615926358238852870977202e-3",
+    "im": "-1.0990526497860910945753341937371934324973786121584e-5"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 100,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-5/2, -6/5, -8/3, 1 + 1/100 * I)",
+   "mathematica": "Hypergeometric2F1[-5/2, -6/5, -8/3, 1 + 1/100*I]",
+   "value": {
+    "re": "5.128822680447347380489819354703323093661992282064e-2",
+    "im": "-1.5194107714137213403990222607042082631883830309544e-3"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 101,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(17/7, -6/5, 5/7, 1 - 1/100 * I)",
+   "mathematica": "Hypergeometric2F1[17/7, -6/5, 5/7, 1 - 1/100*I]",
+   "value": {
+    "re": "6.3638880900760113337252353735560292938069020409172e-1",
+    "im": "-2.9082727396964140679330960382134055320550792885756"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 102,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(5/2, 8/3, 11/7, 99/100 + 1/1000 * I)",
+   "mathematica": "Hypergeometric2F1[5/2, 8/3, 11/7, 99/100 + 1/1000*I]",
+   "value": {
+    "re": "2.3384498503018157766439025395651569167704620408282e+7",
+    "im": "8.7679946410283656453535613515598861530259553013898e+6"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 103,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(7/3, 2/3, 3/7, 101/100 - 1/1000 * I)",
+   "mathematica": "Hypergeometric2F1[7/3, 2/3, 3/7, 101/100 - 1/1000*I]",
+   "value": {
+    "re": "7.8029243246234068163448271349676343022085101314859e+3",
+    "im": "-2.4678883024085219310894278700775137738070986707785e+5"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 104,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-8/5, -2/5, 7/4, 1/2 + 1/2 * I)",
+   "mathematica": "Hypergeometric2F1[-8/5, -2/5, 7/4, 1/2 + 1/2*I]",
+   "value": {
+    "re": "1.1832712337055662529704439262801108532809280978562",
+    "im": "1.70562102902220531961268452174597038811490590215e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 105,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-2/3, 3/5, -1/4, 1/2 - 433/500 * I)",
+   "mathematica": "Hypergeometric2F1[-2/3, 3/5, -1/4, 1/2 - 433/500*I]",
+   "value": {
+    "re": "1.2399436839633612003512011060291650095474859414883",
+    "im": "-1.5930869192368726320393555838640544822379386354579"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 106,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-20/7, 7/4, 3/4, 9999/10000)",
+   "mathematica": "Hypergeometric2F1[-20/7, 7/4, 3/4, 9999/10000]",
+   "value": {
+    "re": "-1.4198564234696192018958138409651790554864506882974e-7",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 107,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-11/7, -1/2, 7/5, 1001/1000 + 1/10000 * I)",
+   "mathematica": "Hypergeometric2F1[-11/7, -1/2, 7/5, 1001/1000 + 1/10000*I]",
+   "value": {
+    "re": "1.5255203875362297518293441111231301716330893163715",
+    "im": "4.8474368832408467002896176241549193275303328794492e-5"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 108,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(5/2, -5/4, -3/2, -999/1000)",
+   "mathematica": "Hypergeometric2F1[5/2, -5/4, -3/2, -999/1000]",
+   "value": {
+    "re": "-7.321116629525571006578537519193284300558196299407e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 109,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-9/4, -9/7, 10/7, 1/2 + 87/100 * I)",
+   "mathematica": "Hypergeometric2F1[-9/4, -9/7, 10/7, 1/2 + 87/100*I]",
+   "value": {
+    "re": "1.9397034828685850207628779798379236463494273259642",
+    "im": "1.8914967308250068977851217169011043524143707478187"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 110,
+   "category": "2F1 near z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-4/3, -2/3, 1/2, 19/20)",
+   "mathematica": "Hypergeometric2F1[-4/3, -2/3, 1/2, 19/20]",
+   "value": {
+    "re": "2.6196208680481492446016352668292515726280114884169",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 111,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-5/2, -5/2, 3/2, 6/7)",
+   "mathematica": "Hypergeometric2F1[-5/2, -5/2, 3/2, 6/7]",
+   "value": {
+    "re": "5.9774551433390053956109368575717116495987805381026",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 112,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-4/3, -2/3, 8/3, 6/7)",
+   "mathematica": "Hypergeometric2F1[-4/3, -2/3, 8/3, 6/7]",
+   "value": {
+    "re": "1.2817620493650322219349692047888025179001731322636",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 113,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(11/7, 18/7, 36/7, -3/7)",
+   "mathematica": "Hypergeometric2F1[11/7, 18/7, 36/7, -3/7]",
+   "value": {
+    "re": "7.4471740637882755264729374508125364776098631977225e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 114,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(3/2, 7/2, 11/3, -4 + 26/7 * I)",
+   "mathematica": "Hypergeometric2F1[3/2, 7/2, 11/3, -4 + 26/7*I]",
+   "value": {
+    "re": "4.1040639214213536811916500378857613462433785366938e-2",
+    "im": "5.6624020415937759216700509773244097562728212567782e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 115,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-17/6, 4/5, -91/30, -1/2 + 19/5 * I)",
+   "mathematica": "Hypergeometric2F1[-17/6, 4/5, -91/30, -1/2 + 19/5*I]",
+   "value": {
+    "re": "3.5760544811477661600777423391526858878489137987097e+1",
+    "im": "-1.0695373101130061258516064498007269627268017523842e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 116,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(3/2, 5/3, 5/2, -5 + 3 * I)",
+   "mathematica": "Hypergeometric2F1[3/2, 5/3, 5/2, -5 + 3*I]",
+   "value": {
+    "re": "1.0845910156037772051891770762042464647645558009003e-1",
+    "im": "6.5762013810422660709297057607117181711238420985361e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 117,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(3/4, 7/4, 9/2, -2 + I)",
+   "mathematica": "Hypergeometric2F1[3/4, 7/4, 9/2, -2 + I]",
+   "value": {
+    "re": "6.5617807549744655139922174132364777642895011954107e-1",
+    "im": "9.2243677904199394111102104030099786742017476890251e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 118,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-17/5, -32/5, -23/6, 2)",
+   "mathematica": "Hypergeometric2F1[-17/5, -32/5, -23/6, 2]",
+   "value": {
+    "re": "-1.3611303836257560498670702360731513505539956253922e+2",
+    "im": "2.5504127623864623015597194952169223116435476194868"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 119,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-10/7, 5/3, -37/21, 3/2)",
+   "mathematica": "Hypergeometric2F1[-10/7, 5/3, -37/21, 3/2]",
+   "value": {
+    "re": "7.8579161422661757297451723564484838625948235853115",
+    "im": "5.1196712893001456319437138390992276935890679589599"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 120,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-7/2, -22/7, -3/2, 14/3)",
+   "mathematica": "Hypergeometric2F1[-7/2, -22/7, -3/2, 14/3]",
+   "value": {
+    "re": "5.6892438518313277678077631608980575749780275891818e+3",
+    "im": "-4.7260312716392691987928925146836579006919131888984e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 121,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(11/3, 14/3, 31/3, 7/2)",
+   "mathematica": "Hypergeometric2F1[11/3, 14/3, 31/3, 7/2]",
+   "value": {
+    "re": "2.0225612328634962422614475541066549273196657472599",
+    "im": "-2.1769361545649262866293076391350688030819981784952"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 122,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-19/6, -7/6, 2/5, 6/5)",
+   "mathematica": "Hypergeometric2F1[-19/6, -7/6, 2/5, 6/5]",
+   "value": {
+    "re": "1.3529585243930336539290777385093627740545771659541e+1",
+    "im": "-7.5892750860988334606640977346842098151767631198578e-6"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 123,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(22/7, -3/2, 9/14, 4/3 - 1/3 * I)",
+   "mathematica": "Hypergeometric2F1[22/7, -3/2, 9/14, 4/3 - 1/3*I]",
+   "value": {
+    "re": "-4.1406557262581462983915415356325462478525533559406",
+    "im": "-7.8835165657904318444060747966253156206586834580579"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 124,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(7/3, -7/2, 16/3, 2/3 - 1/6 * I)",
+   "mathematica": "Hypergeometric2F1[7/3, -7/2, 16/3, 2/3 - 1/6*I]",
+   "value": {
+    "re": "3.3030628634149017677104451044317048715040437482048e-1",
+    "im": "9.1426569033804737270650723175793641668947007240573e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 125,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(9/4, 13/4, 9/2, 1 - 1/3 * I)",
+   "mathematica": "Hypergeometric2F1[9/4, 13/4, 9/2, 1 - 1/3*I]",
+   "value": {
+    "re": "-4.0187904046470359392897128481952468787909339350447",
+    "im": "-5.248565196660806608798760910836516396923589787246"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 126,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-1/7, -8/7, 5/2, -1/3)",
+   "mathematica": "Hypergeometric2F1[-1/7, -8/7, 5/2, -1/3]",
+   "value": {
+    "re": "9.781089890658309415147925668637325275411333421909e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 127,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-1/2, -5/7, -45/14, -2/3)",
+   "mathematica": "Hypergeometric2F1[-1/2, -5/7, -45/14, -2/3]",
+   "value": {
+    "re": "1.0766925132963682303240006055347946775578687748808",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 128,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-4/5, 7/2, 16/5, 6/7)",
+   "mathematica": "Hypergeometric2F1[-4/5, 7/2, 16/5, 6/7]",
+   "value": {
+    "re": "1.2198078899807479403335998493238943401431381628975e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 129,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-16/7, -37/7, -5/7, 3 + 2 * I)",
+   "mathematica": "Hypergeometric2F1[-16/7, -37/7, -5/7, 3 + 2*I]",
+   "value": {
+    "re": "-8.4139684729159504680790388533655714488347674418034e+2",
+    "im": "-3.127006392713687589914508437625782220166050373587e+3"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 130,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-15/7, -5/4, -151/28, 5/7 + 13/6 * I)",
+   "mathematica": "Hypergeometric2F1[-15/7, -5/4, -151/28, 5/7 + 13/6*I]",
+   "value": {
+    "re": "5.7151735373219032777220936719658155151945307030451e-1",
+    "im": "-1.0273076733757918999473378120478730159019536811506"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 131,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-5/3, -11/3, 4/3, 9/4 + 3 * I)",
+   "mathematica": "Hypergeometric2F1[-5/3, -11/3, 4/3, 9/4 + 3*I]",
+   "value": {
+    "re": "8.4367895628963156043570041627178598075099542107162",
+    "im": "3.4885014529789968628902313392951292474870048565931e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 132,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/7, 8/7, 16/7, -27/7 + 19/7 * I)",
+   "mathematica": "Hypergeometric2F1[1/7, 8/7, 16/7, -27/7 + 19/7*I]",
+   "value": {
+    "re": "8.5674122200729112762189647309898532519643834722599e-1",
+    "im": "4.7311889791389176924039493656456212743506044107025e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 133,
+   "category": "2F1 integer parameter differences",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-12/5, -17/5, 2/7, 4/3)",
+   "mathematica": "Hypergeometric2F1[-12/5, -17/5, 2/7, 4/3]",
+   "value": {
+    "re": "1.1245872830522960478547595090123238412600975269978e+2",
+    "im": "2.6651077976855957039364295118144763769163309248336e-5"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 134,
+   "category": "2F1 terminating with a negative-integer lower parameter",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-2, 5/3, -5, 8)",
+   "mathematica": "Hypergeometric2F1[-2, 5/3, -5, 8]",
+   "value": {
+    "re": "2.0555555555555555555555555555555555555555555555556e+1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 135,
+   "category": "2F1 terminating with a negative-integer lower parameter",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-3, -4/7, -3, -62/7)",
+   "mathematica": "Hypergeometric2F1[-3, -4/7, -3, -62/7]",
+   "value": {
+    "re": "3.6970318489744919208833054254604799020816156533417e+1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 136,
+   "category": "2F1 terminating with a negative-integer lower parameter",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-1, 17/6, -4, -7)",
+   "mathematica": "Hypergeometric2F1[-1, 17/6, -4, -7]",
+   "value": {
+    "re": "-3.9583333333333333333333333333333333333333333333333",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 137,
+   "category": "2F1 terminating with a negative-integer lower parameter",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-4, -8/3, -7, 13/3)",
+   "mathematica": "Hypergeometric2F1[-4, -8/3, -7, 13/3]",
+   "value": {
+    "re": "1.3123072121700379587896734673140708806003730557914",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 138,
+   "category": "2F1 terminating with a negative-integer lower parameter",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-5, -18/7, -5, -9/2)",
+   "mathematica": "Hypergeometric2F1[-5, -18/7, -5, -9/2]",
+   "value": {
+    "re": "9.3384073600285595287677753317070268340572380555721e+1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 139,
+   "category": "2F1 terminating with a negative-integer lower parameter",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-2, -3/2, -2, -8)",
+   "mathematica": "Hypergeometric2F1[-2, -3/2, -2, -8]",
+   "value": {
+    "re": "3.7e+1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 140,
+   "category": "2F1 terminating with a negative-integer lower parameter",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-3, 5/3, -8, -3)",
+   "mathematica": "Hypergeometric2F1[-3, 5/3, -8, -3]",
+   "value": {
+    "re": "-4.1666666666666666666666666666666666666666666666667e-2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 141,
+   "category": "2F1 terminating with a negative-integer lower parameter",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-6, 1/5, -9, -6/7)",
+   "mathematica": "Hypergeometric2F1[-6, 1/5, -9, -6/7]",
+   "value": {
+    "re": "9.1271740404763321405196814252564832680260775697201e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 142,
+   "category": "2F1 terminating with a negative-integer lower parameter",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-7, 7/6, -7, -6)",
+   "mathematica": "Hypergeometric2F1[-7, 7/6, -7, -6]",
+   "value": {
+    "re": "-3.6375033333333333333333333333333333333333333333333e+5",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 143,
+   "category": "2F1 genuine lower-parameter pole",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-6, -1/2, -5, -5/2)",
+   "mathematica": "Hypergeometric2F1[-6, -1/2, -5, -5/2]",
+   "expect": "ParameterPole",
+   "value": null,
+   "mathematica_status": "ComplexInfinity"
+  },
+  {
+   "id": 144,
+   "category": "2F1 genuine lower-parameter pole",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-3, -8/5, -1, -3)",
+   "mathematica": "Hypergeometric2F1[-3, -8/5, -1, -3]",
+   "expect": "ParameterPole",
+   "value": null,
+   "mathematica_status": "ComplexInfinity"
+  },
+  {
+   "id": 145,
+   "category": "2F1 genuine lower-parameter pole",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-4, -2/7, 0, 2)",
+   "mathematica": "Hypergeometric2F1[-4, -2/7, 0, 2]",
+   "expect": "ParameterPole",
+   "value": null,
+   "mathematica_status": "ComplexInfinity"
+  },
+  {
+   "id": 146,
+   "category": "2F1 genuine lower-parameter pole",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-9, -5/2, -2, 2)",
+   "mathematica": "Hypergeometric2F1[-9, -5/2, -2, 2]",
+   "expect": "ParameterPole",
+   "value": null,
+   "mathematica_status": "ComplexInfinity"
+  },
+  {
+   "id": 147,
+   "category": "2F1 genuine lower-parameter pole",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/3, 1/2, -2, 1/3)",
+   "mathematica": "Hypergeometric2F1[1/3, 1/2, -2, 1/3]",
+   "expect": "ParameterPole",
+   "value": null,
+   "mathematica_status": "ComplexInfinity"
+  },
+  {
+   "id": 148,
+   "category": "2F1 Gauss sum z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/2, 1/2, 2, 1)",
+   "mathematica": "Hypergeometric2F1[1/2, 1/2, 2, 1]",
+   "value": {
+    "re": "1.2732395447351626861510701069801148962756771659237",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 149,
+   "category": "2F1 Gauss sum z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/3, 1/4, 5/2, 1)",
+   "mathematica": "Hypergeometric2F1[1/3, 1/4, 5/2, 1]",
+   "value": {
+    "re": "1.0488914416579734241365999740303289025726737974647",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 150,
+   "category": "2F1 Gauss sum z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-7/3, 1/2, 1/5, 1)",
+   "mathematica": "Hypergeometric2F1[-7/3, 1/2, 1/5, 1]",
+   "value": {
+    "re": "-7.907922487848599784508000065683169539657355220113e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 151,
+   "category": "2F1 Gauss sum z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(2, 1/3, 9/2, 1)",
+   "mathematica": "Hypergeometric2F1[2, 1/3, 9/2, 1]",
+   "value": {
+    "re": "1.2753036437246963562753036437246963562753036437247",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 152,
+   "category": "2F1 Gauss sum z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-1/2, -1/2, 1/3, 1)",
+   "mathematica": "Hypergeometric2F1[-1/2, -1/2, 1/3, 1]",
+   "value": {
+    "re": "1.8775011975995451915330419797769925915216380308912",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 153,
+   "category": "2F1 Gauss sum z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(3/2, 5/4, 13/3, 1)",
+   "mathematica": "Hypergeometric2F1[3/2, 5/4, 13/3, 1]",
+   "value": {
+    "re": "2.2140599015456878297407970280980416381337877956299",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 154,
+   "category": "2F1 Gauss sum z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/7, 2/7, 1, 1)",
+   "mathematica": "Hypergeometric2F1[1/7, 2/7, 1, 1]",
+   "value": {
+    "re": "1.104631826872280051661610408287546526567735911238",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 155,
+   "category": "2F1 Gauss sum z=1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/2 + I, 1/3, 3, 1)",
+   "mathematica": "Hypergeometric2F1[1/2 + I, 1/3, 3, 1]",
+   "value": {
+    "re": "1.0243715826933497763769384859866845313411680589739",
+    "im": "1.6969207774252652841418028848291438008276319172299e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 156,
+   "category": "2F1 Kummer z=-1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/3, 1/2, 5/6, -1)",
+   "mathematica": "Hypergeometric2F1[1/3, 1/2, 5/6, -1]",
+   "value": {
+    "re": "8.6602540378443864676372317075293618347140262690519e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 157,
+   "category": "2F1 Kummer z=-1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-5/2, 1/3, -11/6, -1)",
+   "mathematica": "Hypergeometric2F1[-5/2, 1/3, -11/6, -1]",
+   "value": {
+    "re": "2.071921803545800414416894412734228885154805401963",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 158,
+   "category": "2F1 Kummer z=-1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(7/3, -2/5, 56/15, -1)",
+   "mathematica": "Hypergeometric2F1[7/3, -2/5, 56/15, -1]",
+   "value": {
+    "re": "1.2114854803297351502774593205068654193188729603657",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 159,
+   "category": "2F1 Kummer z=-1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(1/2, 3/4, 3/4, -1)",
+   "mathematica": "Hypergeometric2F1[1/2, 3/4, 3/4, -1]",
+   "value": {
+    "re": "7.0710678118654752440084436210484903928483593768847e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 160,
+   "category": "2F1 Kummer z=-1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(2/3, 1/6, 3/2, -1)",
+   "mathematica": "Hypergeometric2F1[2/3, 1/6, 3/2, -1]",
+   "value": {
+    "re": "9.4494078742115487357540795545867126292768859852613e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 161,
+   "category": "2F1 Kummer z=-1",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(-1/3, -1/4, 11/12, -1)",
+   "mathematica": "Hypergeometric2F1[-1/3, -1/4, 11/12, -1]",
+   "value": {
+    "re": "9.1820132739180500080969887114473109250419445080942e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 162,
+   "category": "2F1 large parameters",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(106, -268/3, 651/5, -3/5)",
+   "mathematica": "Hypergeometric2F1[106, -268/3, 651/5, -3/5]",
+   "value": {
+    "re": "5.1998268297349196168654770031732449165286949142768e+15",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 163,
+   "category": "2F1 large parameters",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(127, -407/3, 341/5, 3/5)",
+   "mathematica": "Hypergeometric2F1[127, -407/3, 341/5, 3/5]",
+   "value": {
+    "re": "2.1904997973839388006611522844611834411912646323706e-55",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 164,
+   "category": "2F1 large parameters",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(25, 355/3, 369/2, -1/3)",
+   "mathematica": "Hypergeometric2F1[25, 355/3, 369/2, -1/3]",
+   "value": {
+    "re": "8.1232895343534108200658700410284278823990370714584e-3",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 165,
+   "category": "2F1 large parameters",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(233/3, 110, 218, -1/5)",
+   "mathematica": "Hypergeometric2F1[233/3, 110, 218, -1/5]",
+   "value": {
+    "re": "6.4145991759952484609858094007319630644888131475917e-4",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 166,
+   "category": "2F1 large parameters",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(71/2, 99, 356/5, 5/9)",
+   "mathematica": "Hypergeometric2F1[71/2, 99, 356/5, 5/9]",
+   "value": {
+    "re": "4.619500671639410634211431415366190699050655526193e+18",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 167,
+   "category": "2F1 large parameters",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(114, -559/7, 238, -5/9)",
+   "mathematica": "Hypergeometric2F1[114, -559/7, 238, -5/9]",
+   "value": {
+    "re": "2.8449430422476948276795055714449275195179023583454e+8",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 168,
+   "category": "2F1 large parameters",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(145, 56, 481/2, -1/7)",
+   "mathematica": "Hypergeometric2F1[145, 56, 481/2, -1/7]",
+   "value": {
+    "re": "1.0059259067242823404758213075129393712814262264285e-2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 169,
+   "category": "2F1 large parameters",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(159, -131, 131, 1/5)",
+   "mathematica": "Hypergeometric2F1[159, -131, 131, 1/5]",
+   "value": {
+    "re": "2.9170812959869174302893143014867232808114487340649e-17",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 170,
+   "category": "2F1 large parameters",
+   "head": "hypergeometric2F1",
+   "input": "hypergeometric2F1(121, -26/3, 90, 3/7)",
+   "mathematica": "Hypergeometric2F1[121, -26/3, 90, 3/7]",
+   "value": {
+    "re": "4.8203796235404498217232260546568739643346398300897e-4",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 171,
+   "category": "2F1Regularized generic",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(2, -4/3, 3/2, -2 + 2 * I)",
+   "mathematica": "Hypergeometric2F1Regularized[2, -4/3, 3/2, -2 + 2*I]",
+   "value": {
+    "re": "5.6040618114349033445104831865305873731049250583702",
+    "im": "-6.1554574943039469661858475822580671332874171679113"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 172,
+   "category": "2F1Regularized generic",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(4, 2 + 5/7 * I, -13/7, 1 - 5/3 * I)",
+   "mathematica": "Hypergeometric2F1Regularized[4, 2 + 5/7*I, -13/7, 1 - 5/3*I]",
+   "value": {
+    "re": "-3.9291874675823109210593175646859858131686324056274e+2",
+    "im": "-2.7121061562345295295584917234858076239228600091728e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 173,
+   "category": "2F1Regularized generic",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(8/3, -5/3 - 4/3 * I, -29/6, 17/7 + 5/6 * I)",
+   "mathematica": "Hypergeometric2F1Regularized[8/3, -5/3 - 4/3*I, -29/6, 17/7 + 5/6*I]",
+   "value": {
+    "re": "-7.9816302587010013795673571865007588725915565470703e+4",
+    "im": "2.7145038516638775525793145569617477106929772643039e+5"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 174,
+   "category": "2F1Regularized generic",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(1, 2 + 2 * I, 12/5, 17/6 - 3 * I)",
+   "mathematica": "Hypergeometric2F1Regularized[1, 2 + 2*I, 12/5, 17/6 - 3*I]",
+   "value": {
+    "re": "-6.9827958317777459058709017680484864419994005424871e-1",
+    "im": "1.4428881960934762156691269463577082641170813640652"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 175,
+   "category": "2F1Regularized generic",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(-4, -2 - 7/4 * I, -22/7, -3/2 - 3/2 * I)",
+   "mathematica": "Hypergeometric2F1Regularized[-4, -2 - 7/4*I, -22/7, -3/2 - 3/2*I]",
+   "value": {
+    "re": "-2.0876696483677454846341258725569465940813213520966e+2",
+    "im": "2.3771019749527213847159596043683815075429757464508e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 176,
+   "category": "2F1Regularized generic",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(4, 1/5 * I, -1/2, -1 + 2 * I)",
+   "mathematica": "Hypergeometric2F1Regularized[4, 1/5*I, -1/2, -1 + 2*I]",
+   "value": {
+    "re": "-2.3069649113458577812904587207362824473132941086917e-1",
+    "im": "1.0047770823213159791229964915285722248587755064987e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 177,
+   "category": "2F1Regularized generic",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(-17/5, -11/6 * I, 1/3, -5/2 + 7/6 * I)",
+   "mathematica": "Hypergeometric2F1Regularized[-17/5, -11/6*I, 1/3, -5/2 + 7/6*I]",
+   "value": {
+    "re": "-7.7246940998679875747717524206709028103337225143542e+1",
+    "im": "1.9303597067420559064646275584116814799700014458586e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 178,
+   "category": "2F1Regularized generic",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(-4, -5/2 + 2 * I, 7/2, 3 + 7/6 * I)",
+   "mathematica": "Hypergeometric2F1Regularized[-4, -5/2 + 2*I, 7/2, 3 + 7/6*I]",
+   "value": {
+    "re": "6.0948749561610290513192818605388987398395326566725",
+    "im": "-1.5454386451780906004750352821887620981263589942062e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 179,
+   "category": "2F1Regularized generic",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(-4/5, -1 - I, -1/2, 4/7 - 1/7 * I)",
+   "mathematica": "Hypergeometric2F1Regularized[-4/5, -1 - I, -1/2, 4/7 - 1/7*I]",
+   "value": {
+    "re": "4.2693353879137548075084768133689476405763722330435e-2",
+    "im": "1.4434929643715831015944212235112655345087219385936e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 180,
+   "category": "2F1Regularized generic",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(6/7, -3 + 1/2 * I, 5/2, -18/7 - 3/2 * I)",
+   "mathematica": "Hypergeometric2F1Regularized[6/7, -3 + 1/2*I, 5/2, -18/7 - 3/2*I]",
+   "value": {
+    "re": "8.45580724357213230259636638334021696670036504831",
+    "im": "4.5595242430155304437846462522778375129900399410818"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 181,
+   "category": "2F1Regularized at a lower pole",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(-3, -1/2, -5, -5/7)",
+   "mathematica": "Hypergeometric2F1Regularized[-3, -1/2, -5, -5/7]",
+   "value": {
+    "re": "0",
+    "im": "0"
+   },
+   "mathematica_precision": "Infinity"
+  },
+  {
+   "id": 182,
+   "category": "2F1Regularized at a lower pole",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(1/3, -19/5, -6, -1 + 2 * I)",
+   "mathematica": "Hypergeometric2F1Regularized[1/3, -19/5, -6, -1 + 2*I]",
+   "value": {
+    "re": "-6.1611624873875776476980362690453743256168087166433",
+    "im": "-8.3498632404458364093551577403428742247748626327893"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 183,
+   "category": "2F1Regularized at a lower pole",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(-3/2, -5/2, -2, 5)",
+   "mathematica": "Hypergeometric2F1Regularized[-3/2, -5/2, -2, 5]",
+   "value": {
+    "re": "-8.2245598394397559631273720238167194268198338687189",
+    "im": "1.4217484765503217608304540546914019032548882846293e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 184,
+   "category": "2F1Regularized at a lower pole",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(-2, 4/7, -1, -5/7)",
+   "mathematica": "Hypergeometric2F1Regularized[-2, 4/7, -1, -5/7]",
+   "value": {
+    "re": "4.5814244064972927946688879633486047480216576426489e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 185,
+   "category": "2F1Regularized at a lower pole",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(8/3, -8/3, -5, -2 + 3 * I)",
+   "mathematica": "Hypergeometric2F1Regularized[8/3, -8/3, -5, -2 + 3*I]",
+   "value": {
+    "re": "4.48817689175182814842711247739381576563167763707e+2",
+    "im": "2.7210507379661268603761641071899690316098864238105e+1"
+   },
+   "mathematica_precision": 49.999999999999986
+  },
+  {
+   "id": 186,
+   "category": "2F1Regularized at a lower pole",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(13/4, 9/4, 0, 4)",
+   "mathematica": "Hypergeometric2F1Regularized[13/4, 9/4, 0, 4]",
+   "value": {
+    "re": "-1.8191991960717059006665864839363828189000314650096e-3",
+    "im": "5.3494868642429611444370843923554550712327344439561e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 187,
+   "category": "2F1Regularized at a lower pole",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(-2, 1/4, -6, -2/5)",
+   "mathematica": "Hypergeometric2F1Regularized[-2, 1/4, -6, -2/5]",
+   "value": {
+    "re": "0",
+    "im": "0"
+   },
+   "mathematica_precision": "Infinity"
+  },
+  {
+   "id": 188,
+   "category": "2F1Regularized at a lower pole",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(11/3, 2/3, -3, 5/3 + I)",
+   "mathematica": "Hypergeometric2F1Regularized[11/3, 2/3, -3, 5/3 + I]",
+   "value": {
+    "re": "4.7153983731165997434998557649023067114286786642558e+2",
+    "im": "-6.8801831969495967167018157570445633857444382533289e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 189,
+   "category": "2F1Regularized at a lower pole",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(-7/2, -1/6, -2, 5)",
+   "mathematica": "Hypergeometric2F1Regularized[-7/2, -1/6, -2, 5]",
+   "value": {
+    "re": "4.4033649156289712690389466315769130745046677512191e-1",
+    "im": "1.0766360768991389243197688194863774589812072426062e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 190,
+   "category": "2F1Regularized at a lower pole",
+   "head": "hypergeometric2F1Regularized",
+   "input": "hypergeometric2F1Regularized(-3, -5/3, -1, 4/5)",
+   "mathematica": "Hypergeometric2F1Regularized[-3, -5/3, -1, 4/5]",
+   "value": {
+    "re": "1.9437037037037037037037037037037037037037037037037",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 191,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(7/2, -16/3, 23/3)",
+   "mathematica": "Hypergeometric1F1[7/2, -16/3, 23/3]",
+   "value": {
+    "re": "4.5358182366612428771579877950721250538616630699848e+9",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 192,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-26/7, 11/7, -19/2 - 4/3 * I)",
+   "mathematica": "Hypergeometric1F1[-26/7, 11/7, -19/2 - 4/3*I]",
+   "value": {
+    "re": "3.4689644771194138315207062790112792013818085775821e+2",
+    "im": "1.3815597873891997088528339400489881532096663341271e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 193,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(1/3, -27/5, -15)",
+   "mathematica": "Hypergeometric1F1[1/3, -27/5, -15]",
+   "value": {
+    "re": "7.3660294113083767193024553656119660958129300819325e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 194,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-19/7, 16/3, 35/3)",
+   "mathematica": "Hypergeometric1F1[-19/7, 16/3, 35/3]",
+   "value": {
+    "re": "3.1985736546110584083952055610451187016477260416153e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 195,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(3/5, 1/2, -8/5 + 19/2 * I)",
+   "mathematica": "Hypergeometric1F1[3/5, 1/2, -8/5 + 19/2*I]",
+   "value": {
+    "re": "-3.1825366348778960856851544956034347254437958238747e-1",
+    "im": "-1.0921911036961971953270008523850270419920171845455e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 196,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-41/7, -21/5, -39)",
+   "mathematica": "Hypergeometric1F1[-41/7, -21/5, -39]",
+   "value": {
+    "re": "-4.1624236676777410937300976089940776891583540304689e+8",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 197,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-17/6, -1/3, 7)",
+   "mathematica": "Hypergeometric1F1[-17/6, -1/3, 7]",
+   "value": {
+    "re": "2.9984963666933743646224678730669152871959756533107e+2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 198,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-5/3, -9/2, 7 + 6 * I)",
+   "mathematica": "Hypergeometric1F1[-5/3, -9/2, 7 + 6*I]",
+   "value": {
+    "re": "5.0100224061988128292750939754226985592475817413817e+3",
+    "im": "-5.9000872235528566376242340866583866378558676177459e+3"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 199,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-5/3, -5/7, -24)",
+   "mathematica": "Hypergeometric1F1[-5/3, -5/7, -24]",
+   "value": {
+    "re": "-8.5208845261020327123401995418185382655560204255038e+2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 200,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-7/3, 6/5, 20/3)",
+   "mathematica": "Hypergeometric1F1[-7/3, 6/5, 20/3]",
+   "value": {
+    "re": "5.2526636420070654964018157713324526866617579148998",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 201,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(13/4, -7/2, -5 - 6 * I)",
+   "mathematica": "Hypergeometric1F1[13/4, -7/2, -5 - 6*I]",
+   "value": {
+    "re": "5.1881916364719450215749557876480611286051003275459e+2",
+    "im": "-1.9091920562424780696749546610804817859744242399139e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 202,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-13/5, 13/3, 52)",
+   "mathematica": "Hypergeometric1F1[-13/5, 13/3, 52]",
+   "value": {
+    "re": "-8.730427604463072076683261617918254635164956789604e+11",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 203,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-19/5, -8/3, -1)",
+   "mathematica": "Hypergeometric1F1[-19/5, -8/3, -1]",
+   "value": {
+    "re": "-9.3380730246088047125468367098345235305499813455243e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 204,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(5/2, -3/2, 1/3 + 14/5 * I)",
+   "mathematica": "Hypergeometric1F1[5/2, -3/2, 1/3 + 14/5*I]",
+   "value": {
+    "re": "1.844147263855174811906706952153952377523424435442e+2",
+    "im": "3.3143808239424531957338896805596405344054453585936e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 205,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-11/2, 31/7, -20)",
+   "mathematica": "Hypergeometric1F1[-11/2, 31/7, -20]",
+   "value": {
+    "re": "3.2733867432912930999300610046910289784852827030386e+3",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 206,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-11/3, 16/3, 10/3)",
+   "mathematica": "Hypergeometric1F1[-11/3, 16/3, 10/3]",
+   "value": {
+    "re": "-6.1817601689014164534511845453872521541071679151383e-2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 207,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(5/7, -11/2, -4 - 10/7 * I)",
+   "mathematica": "Hypergeometric1F1[5/7, -11/2, -4 - 10/7*I]",
+   "value": {
+    "re": "2.3585762921562545037283938697460071946590335090314",
+    "im": "5.7368766740727321622830890497561891665581953695431e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 208,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-9/2, -9/5, 5)",
+   "mathematica": "Hypergeometric1F1[-9/2, -9/5, 5]",
+   "value": {
+    "re": "5.6094351694025067893203705293101748508431656227059e+2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 209,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(1/7, 1/3, 75/7)",
+   "mathematica": "Hypergeometric1F1[1/7, 1/3, 75/7]",
+   "value": {
+    "re": "1.1919936188517739018426819679564164281789086375149e+4",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 210,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-5/6, -19/6, -8 + 29/3 * I)",
+   "mathematica": "Hypergeometric1F1[-5/6, -19/6, -8 + 29/3*I]",
+   "value": {
+    "re": "-2.76528412449453721990732775697094818402042585317",
+    "im": "3.765683825948779131815828748973554562531568293584"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 211,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-5/2, -14/3, 49)",
+   "mathematica": "Hypergeometric1F1[-5/2, -14/3, 49]",
+   "value": {
+    "re": "4.1792363126050379425784114691802887568670502297256e+23",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 212,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-9/5, -4/7, 80/7)",
+   "mathematica": "Hypergeometric1F1[-9/5, -4/7, 80/7]",
+   "value": {
+    "re": "-8.2855143070450985406769633988174593389476001666282e+3",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 213,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(18/5, 9/4, 10 - 7/2 * I)",
+   "mathematica": "Hypergeometric1F1[18/5, 9/4, 10 - 7/2*I]",
+   "value": {
+    "re": "-1.6093691118216514760309078650811757695049713641121e+5",
+    "im": "1.4290611144315995452121883123593740741926539740882e+5"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 214,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(29/6, -13/5, 55)",
+   "mathematica": "Hypergeometric1F1[29/6, -13/5, 55]",
+   "value": {
+    "re": "-5.0781355369845827048856094935767906206900040269611e+35",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 215,
+   "category": "1F1 generic",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(23/4, -25/7, 44/7)",
+   "mathematica": "Hypergeometric1F1[23/4, -25/7, 44/7]",
+   "value": {
+    "re": "2.5243984455746230614137518661899874271127206191551e+9",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 216,
+   "category": "1F1Regularized at a lower pole",
+   "head": "hypergeometric1F1Regularized",
+   "input": "hypergeometric1F1Regularized(-8/7, -1, -6/5)",
+   "mathematica": "Hypergeometric1F1Regularized[-8/7, -1, -6/5]",
+   "value": {
+    "re": "8.6332049764874015464596949411648639303716402936423e-2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 217,
+   "category": "1F1Regularized at a lower pole",
+   "head": "hypergeometric1F1Regularized",
+   "input": "hypergeometric1F1Regularized(6/5, -5, 5 - I)",
+   "mathematica": "Hypergeometric1F1Regularized[6/5, -5, 5 - I]",
+   "value": {
+    "re": "-2.7291777269305003995176984748104947245230507732447e+6",
+    "im": "-3.7378687763776117734367460843910802041279672714998e+6"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 218,
+   "category": "1F1Regularized at a lower pole",
+   "head": "hypergeometric1F1Regularized",
+   "input": "hypergeometric1F1Regularized(-5/7, 0, 1)",
+   "mathematica": "Hypergeometric1F1Regularized[-5/7, 0, 1]",
+   "value": {
+    "re": "-8.4315317443239626668400566360548981225938568157017e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 219,
+   "category": "1F1Regularized at a lower pole",
+   "head": "hypergeometric1F1Regularized",
+   "input": "hypergeometric1F1Regularized(5/2, -4, -11/6 - 17/6 * I)",
+   "mathematica": "Hypergeometric1F1Regularized[5/2, -4, -11/6 - 17/6*I]",
+   "value": {
+    "re": "-2.0211985803823030294616395519603588194880184143962e+2",
+    "im": "-6.1461981839095416512165113773809084786038492887749e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 220,
+   "category": "1F1Regularized at a lower pole",
+   "head": "hypergeometric1F1Regularized",
+   "input": "hypergeometric1F1Regularized(-11/4, -2, -15/2)",
+   "mathematica": "Hypergeometric1F1Regularized[-11/4, -2, -15/2]",
+   "value": {
+    "re": "1.915300360822681918575508016090940900986730420274e+2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 221,
+   "category": "1F1Regularized at a lower pole",
+   "head": "hypergeometric1F1Regularized",
+   "input": "hypergeometric1F1Regularized(1/6, -5, -5 + 8/3 * I)",
+   "mathematica": "Hypergeometric1F1Regularized[1/6, -5, -5 + 8/3*I]",
+   "value": {
+    "re": "1.1972695297878477547462543077588836966580265794142e+1",
+    "im": "-1.3630854349860023833179488216433342938510602429451e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 222,
+   "category": "1F1Regularized at a lower pole",
+   "head": "hypergeometric1F1Regularized",
+   "input": "hypergeometric1F1Regularized(26/7, -5, -20/3)",
+   "mathematica": "Hypergeometric1F1Regularized[26/7, -5, -20/3]",
+   "value": {
+    "re": "-5.8052297145607438275760259041980768615773962882137e+2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 223,
+   "category": "1F1Regularized at a lower pole",
+   "head": "hypergeometric1F1Regularized",
+   "input": "hypergeometric1F1Regularized(17/6, -2, 3 - 2/3 * I)",
+   "mathematica": "Hypergeometric1F1Regularized[17/6, -2, 3 - 2/3*I]",
+   "value": {
+    "re": "1.135657758139239233676101290541553167826369370372e+3",
+    "im": "-1.3889369975817225127541741325394316231161413642314e+4"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 224,
+   "category": "1F1 large parameters",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(46, 58, -50/3)",
+   "mathematica": "Hypergeometric1F1[46, 58, -50/3]",
+   "value": {
+    "re": "2.7940212282372935502893124103278232221372538270338e-6",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 225,
+   "category": "1F1 large parameters",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(448/3, 140, 17)",
+   "mathematica": "Hypergeometric1F1[448/3, 140, 17]",
+   "value": {
+    "re": "7.0169174547014675280739557942416677287425318440082e+7",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 226,
+   "category": "1F1 large parameters",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(85, 146, 23)",
+   "mathematica": "Hypergeometric1F1[85, 146, 23]",
+   "value": {
+    "re": "1.0040665982676480145133629955769757854607697940302e+6",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 227,
+   "category": "1F1 large parameters",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(91, 864/7, -15)",
+   "mathematica": "Hypergeometric1F1[91, 864/7, -15]",
+   "value": {
+    "re": "1.8882923131141787064962673079309712655949494270676e-5",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 228,
+   "category": "1F1 large parameters",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(63, 13, 24)",
+   "mathematica": "Hypergeometric1F1[63, 13, 24]",
+   "value": {
+    "re": "7.1448665386055140789376653465245352801412293441346e+25",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 229,
+   "category": "1F1 large parameters",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(340/3, 85/2, 30)",
+   "mathematica": "Hypergeometric1F1[340/3, 85/2, 30]",
+   "value": {
+    "re": "4.7656288923641039745291756485712556103753431240741e+26",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 230,
+   "category": "1F1 terminating with a negative-integer lower parameter",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-3, -5, -26/3)",
+   "mathematica": "Hypergeometric1F1[-3, -5, -26/3]",
+   "value": {
+    "re": "-3.7827160493827160493827160493827160493827160493827",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 231,
+   "category": "1F1 terminating with a negative-integer lower parameter",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-2, -2, 2)",
+   "mathematica": "Hypergeometric1F1[-2, -2, 2]",
+   "value": {
+    "re": "5.0",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 232,
+   "category": "1F1 terminating with a negative-integer lower parameter",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-4, -9, 2/3)",
+   "mathematica": "Hypergeometric1F1[-4, -9, 2/3]",
+   "value": {
+    "re": "1.3357502122934221699653798419230517995950094715527",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 233,
+   "category": "1F1 genuine lower-parameter pole",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(1/3, -3, 1/2)",
+   "mathematica": "Hypergeometric1F1[1/3, -3, 1/2]",
+   "expect": "ParameterPole",
+   "value": null,
+   "mathematica_status": "ComplexInfinity"
+  },
+  {
+   "id": 234,
+   "category": "1F1 genuine lower-parameter pole",
+   "head": "hypergeometric1F1",
+   "input": "hypergeometric1F1(-5, -3, 1/2)",
+   "mathematica": "Hypergeometric1F1[-5, -3, 1/2]",
+   "expect": "ParameterPole",
+   "value": null,
+   "mathematica_status": "ComplexInfinity"
+  },
+  {
+   "id": 235,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(18/7 + I, 23)",
+   "mathematica": "Hypergeometric0F1[18/7 + I, 23]",
+   "value": {
+    "re": "9.4613355320199813558948626176175176418615266163385e+1",
+    "im": "-1.375691882351081659402791476151014601731185392261e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 236,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(7/5, 11 + 17/5 * I)",
+   "mathematica": "Hypergeometric0F1[7/5, 11 + 17/5*I]",
+   "value": {
+    "re": "4.4040970160543630495954445321431743416899622189361e+1",
+    "im": "5.2982904158409113748218352838573896677035950750455e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 237,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(4/3, 35/3)",
+   "mathematica": "Hypergeometric0F1[4/3, 35/3]",
+   "value": {
+    "re": "8.4776228997379049910083028009726277988601164562465e+1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 238,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(11/6, 5/2 + 6 * I)",
+   "mathematica": "Hypergeometric0F1[11/6, 5/2 + 6*I]",
+   "value": {
+    "re": "-2.4591543672406099390144099633307447065049863431657",
+    "im": "4.475807838092748201136967706364981689308251929891"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 239,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(-11/4 + 2/5 * I, 38/3)",
+   "mathematica": "Hypergeometric0F1[-11/4 + 2/5*I, 38/3]",
+   "value": {
+    "re": "-2.8138142679171917920136106461016139517478748680054e+3",
+    "im": "1.6236225897803423698299400505665975843467485750199e+3"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 240,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(-4/7, 35/4 + 2 * I)",
+   "mathematica": "Hypergeometric0F1[-4/7, 35/4 + 2*I]",
+   "value": {
+    "re": "-7.1350585227692805012222383156192535903247563932935e+2",
+    "im": "-7.6010827856528678850571337007828812040405604601963e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 241,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(1/2, -80/3)",
+   "mathematica": "Hypergeometric0F1[1/2, -80/3]",
+   "value": {
+    "re": "-6.1911771176650604967103703988734735585327463305721e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 242,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(-27/5, -2/3 - 56/3 * I)",
+   "mathematica": "Hypergeometric0F1[-27/5, -2/3 - 56/3*I]",
+   "value": {
+    "re": "1.5466844341787938060814929771290156922462551294377e+3",
+    "im": "-2.312171979797851227893212322250588370904158039368e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 243,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(7/3, 29/3)",
+   "mathematica": "Hypergeometric0F1[7/3, 29/3]",
+   "value": {
+    "re": "1.8420236809276618537677004702599153672804720177889e+1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 244,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(27/5, -46/5 + 34/3 * I)",
+   "mathematica": "Hypergeometric0F1[27/5, -46/5 + 34/3*I]",
+   "value": {
+    "re": "-2.417407019379692708956947102283978440811644847119e-1",
+    "im": "1.4935964690487682153137895512476099251894022127314e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 245,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(-18/5, -2)",
+   "mathematica": "Hypergeometric0F1[-18/5, -2]",
+   "value": {
+    "re": "1.8739711882109971978477054194078946381207856072958",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 246,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(-11/3, 50/3 - 13 * I)",
+   "mathematica": "Hypergeometric0F1[-11/3, 50/3 - 13*I]",
+   "value": {
+    "re": "4.2861851544107564989938422193983195023972717746722e+3",
+    "im": "7.6045911837505025776350080029189273753028858360711e+4"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 247,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(3 + 1/2 * I, -14)",
+   "mathematica": "Hypergeometric0F1[3 + 1/2*I, -14]",
+   "value": {
+    "re": "-4.1675509622570676903414137231473359022293368240863e-2",
+    "im": "-9.4359939052281716905389503402586870356631787124644e-3"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 248,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(11/3, -29/2 - 3 * I)",
+   "mathematica": "Hypergeometric0F1[11/3, -29/2 - 3*I]",
+   "value": {
+    "re": "-3.9870149166804806352621354840594056710745864381175e-2",
+    "im": "1.3174917919294210239195996071945154702403606375242e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 249,
+   "category": "0F1 generic",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(-10/3, 32/3)",
+   "mathematica": "Hypergeometric0F1[-10/3, 32/3]",
+   "value": {
+    "re": "1.6228663133612333660872312547133996406013339524322e+3",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 250,
+   "category": "0F1Regularized",
+   "head": "hypergeometric0F1Regularized",
+   "input": "hypergeometric0F1Regularized(-7/3, -2)",
+   "mathematica": "Hypergeometric0F1Regularized[-7/3, -2]",
+   "value": {
+    "re": "-2.3174813892750829988246247666569238149818202688485",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 251,
+   "category": "0F1Regularized",
+   "head": "hypergeometric0F1Regularized",
+   "input": "hypergeometric0F1Regularized(-2, 1/2 - 37/7 * I)",
+   "mathematica": "Hypergeometric0F1Regularized[-2, 1/2 - 37/7*I]",
+   "value": {
+    "re": "2.6926588862384891189476433820698915058044471389441e+1",
+    "im": "1.8565180647930066050913582672460530542348271566483e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 252,
+   "category": "0F1Regularized",
+   "head": "hypergeometric0F1Regularized",
+   "input": "hypergeometric0F1Regularized(-20/7, 46/3)",
+   "mathematica": "Hypergeometric0F1Regularized[-20/7, 46/3]",
+   "value": {
+    "re": "2.6160132972451713651514295530472686167042947625126e+4",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 253,
+   "category": "0F1Regularized",
+   "head": "hypergeometric0F1Regularized",
+   "input": "hypergeometric0F1Regularized(0, 4 * I)",
+   "mathematica": "Hypergeometric0F1Regularized[0, 4*I]",
+   "value": {
+    "re": "-6.2693079256772868011635825941680409731907969003358",
+    "im": "-9.8227488126144522983474869961279018960622260478684e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 254,
+   "category": "0F1Regularized",
+   "head": "hypergeometric0F1Regularized",
+   "input": "hypergeometric0F1Regularized(10/3, -8)",
+   "mathematica": "Hypergeometric0F1Regularized[10/3, -8]",
+   "value": {
+    "re": "-2.8722859644317353095982379911053963138398357311754e-3",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 255,
+   "category": "0F1Regularized",
+   "head": "hypergeometric0F1Regularized",
+   "input": "hypergeometric0F1Regularized(-2, 6 - 5 * I)",
+   "mathematica": "Hypergeometric0F1Regularized[-2, 6 - 5*I]",
+   "value": {
+    "re": "-3.2083160381791446200178738002628000236800643900571e+2",
+    "im": "-2.3361382162560372563138545211851722359915814676106e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 256,
+   "category": "0F1 genuine lower-parameter pole",
+   "head": "hypergeometric0F1",
+   "input": "hypergeometric0F1(-2, 1/3)",
+   "mathematica": "Hypergeometric0F1[-2, 1/3]",
+   "expect": "ParameterPole",
+   "value": null,
+   "mathematica_status": "ComplexInfinity"
+  },
+  {
+   "id": 257,
+   "category": "U z>0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(7/3, -5, 90/7)",
+   "mathematica": "HypergeometricU[7/3, -5, 90/7]",
+   "value": {
+    "re": "8.6109481319706274007375781680014714600226175370505e-4",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 258,
+   "category": "U z>0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(5/3, 1, 4/3)",
+   "mathematica": "HypergeometricU[5/3, 1, 4/3]",
+   "value": {
+    "re": "2.2046635643447109146410420207739614210058565695642e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 259,
+   "category": "U z>0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(10/3, -1, 12)",
+   "mathematica": "HypergeometricU[10/3, -1, 12]",
+   "value": {
+    "re": "8.3185271490674269576545029207583202591782893316342e-5",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 260,
+   "category": "U z>0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(8/7, -2, 13)",
+   "mathematica": "HypergeometricU[8/7, -2, 13]",
+   "value": {
+    "re": "3.9494579278277222887545750750561934123330235872972e-2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 261,
+   "category": "U z>0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(7/2, 15/7, 37/3)",
+   "mathematica": "HypergeometricU[7/2, 15/7, 37/3]",
+   "value": {
+    "re": "8.8462141302561405145305292932552100706993868767584e-5",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 262,
+   "category": "U z>0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-2/3, 0, 5/3)",
+   "mathematica": "HypergeometricU[-2/3, 0, 5/3]",
+   "value": {
+    "re": "1.5762264232166613414245394466973835223054768779307",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 263,
+   "category": "U z>0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(30/7, -9/2, 1)",
+   "mathematica": "HypergeometricU[30/7, -9/2, 1]",
+   "value": {
+    "re": "1.0647875800703829188656087166188578132135186723023e-4",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 264,
+   "category": "U z>0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(11/3, 0, 7)",
+   "mathematica": "HypergeometricU[11/3, 0, 7]",
+   "value": {
+    "re": "1.5773322626218721226982192933861461492441351194704e-4",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 265,
+   "category": "U z>0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-9/4, -10/3, 8)",
+   "mathematica": "HypergeometricU[-9/4, -10/3, 8]",
+   "value": {
+    "re": "1.8647809120440142326614155149175762150948986665434e+2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 266,
+   "category": "U z>0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(9/5, -11/5, 5)",
+   "mathematica": "HypergeometricU[9/5, -11/5, 5]",
+   "value": {
+    "re": "1.7780050787788130804415777293519697239957944576906e-2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 267,
+   "category": "U complex z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-1/3 * I, 4/3, -52/7 + 7 * I)",
+   "mathematica": "HypergeometricU[-1/3*I, 4/3, -52/7 + 7*I]",
+   "value": {
+    "re": "3.1740239413687329598387389075248073198329452754351e-1",
+    "im": "3.1075868408840678625908399091609345284752905403655e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 268,
+   "category": "U complex z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-2 - 1/2 * I, -8/5, -8 - 13/7 * I)",
+   "mathematica": "HypergeometricU[-2 - 1/2*I, -8/5, -8 - 13/7*I]",
+   "value": {
+    "re": "-1.5627808756102736193060012869139550947530364871713e+1",
+    "im": "2.5112176237424938152610477374957673951078517303199e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 269,
+   "category": "U complex z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(16/7 - 2 * I, -1/2, -4 + 6 * I)",
+   "mathematica": "HypergeometricU[16/7 - 2*I, -1/2, -4 + 6*I]",
+   "value": {
+    "re": "1.1516080069786990881463947418941800269302090016086e-3",
+    "im": "-9.8039869334082734382924231230674875141006872194264e-5"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 270,
+   "category": "U complex z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(1/3 + 1/2 * I, 2/3, -26/7 - 23/7 * I)",
+   "mathematica": "HypergeometricU[1/3 + 1/2*I, 2/3, -26/7 - 23/7*I]",
+   "value": {
+    "re": "1.9186642851149436258255298446969271791121074399814e-1",
+    "im": "1.7706088044593948551927230583732969340876695693292e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 271,
+   "category": "U complex z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(2 - 2/3 * I, -4/3, 2 + 37/7 * I)",
+   "mathematica": "HypergeometricU[2 - 2/3*I, -4/3, 2 + 37/7*I]",
+   "value": {
+    "re": "9.9697119703721028680016438820047971232531055658966e-3",
+    "im": "-6.361279341409510134120384805797358139922289878882e-4"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 272,
+   "category": "U complex z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(2/7 + 2 * I, 9/2, -5 + 29/5 * I)",
+   "mathematica": "HypergeometricU[2/7 + 2*I, 9/2, -5 + 29/5*I]",
+   "value": {
+    "re": "4.4867790686039188303745172310892278436724332233161e+1",
+    "im": "4.3859411512761788575246738156680806875983455242133e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 273,
+   "category": "U complex z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-I, -2/3, -2 + 23/6 * I)",
+   "mathematica": "HypergeometricU[-I, -2/3, -2 + 23/6*I]",
+   "value": {
+    "re": "8.9649509068949765049906483304454786585819085516376e-2",
+    "im": "1.8769102828031307817301960415976754171160109928427e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 274,
+   "category": "U complex z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-3/2 - I, 3/4, 5 - 8 * I)",
+   "mathematica": "HypergeometricU[-3/2 - I, 3/4, 5 - 8*I]",
+   "value": {
+    "re": "8.5200068904900906679957663489450800986845030114021e+1",
+    "im": "4.9807892762619380106291149307518929614935569588764e+1"
+   },
+   "mathematica_precision": 49.999999999999986
+  },
+  {
+   "id": 275,
+   "category": "U complex z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(2 + 3/5 * I, 5/2, -9/2 + 5/2 * I)",
+   "mathematica": "HypergeometricU[2 + 3/5*I, 5/2, -9/2 + 5/2*I]",
+   "value": {
+    "re": "1.4731515601091474330917304798076379421382566426269e-1",
+    "im": "5.1940351441508270055358544041433952806879803768822e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 276,
+   "category": "U complex z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(3/2 + 3/7 * I, -12/7, -13/7 + 9/4 * I)",
+   "mathematica": "HypergeometricU[3/2 + 3/7*I, -12/7, -13/7 + 9/4*I]",
+   "value": {
+    "re": "-1.4955945962792988873221755401158275521676573430789e-1",
+    "im": "-1.7848705375933502730175658952127661807832457249768e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 277,
+   "category": "U on the cut z<0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-3/2, -7/2, -13/5)",
+   "mathematica": "HypergeometricU[-3/2, -7/2, -13/5]",
+   "value": {
+    "re": "1.4074655332887438380911499691416223872187744546786",
+    "im": "-5.1590163679540485326096741222849089874560098937168e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 278,
+   "category": "U on the cut z<0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(4/5, -1/2, -6)",
+   "mathematica": "HypergeometricU[4/5, -1/2, -6]",
+   "value": {
+    "re": "-2.75007061931554190235267583916804901977043022603e-1",
+    "im": "-2.7582734399694286250753032938226077011634646501053e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 279,
+   "category": "U on the cut z<0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-4/3, -7/3, -6)",
+   "mathematica": "HypergeometricU[-4/3, -7/3, -6]",
+   "value": {
+    "re": "-3.2627893203032462030610761986121168378001912724117",
+    "im": "-5.6939152216246876705323387286170278265848168028226"
+   },
+   "mathematica_precision": 49.999999999999986
+  },
+  {
+   "id": 280,
+   "category": "U on the cut z<0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(5/2, 11/6, -8)",
+   "mathematica": "HypergeometricU[5/2, 11/6, -8]",
+   "value": {
+    "re": "3.0692354494222323293670096731870702099767598942509e-3",
+    "im": "-1.2453568122273251066723935916256991558037482049077e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 281,
+   "category": "U on the cut z<0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-5/2, 10/3, -5)",
+   "mathematica": "HypergeometricU[-5/2, 10/3, -5]",
+   "value": {
+    "re": "-2.5676126229591437473500812518672631308049657791974e-6",
+    "im": "2.7569482536855387124549094985016181745252446030115e+2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 282,
+   "category": "U on the cut z<0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(19/6, -3/2, -10)",
+   "mathematica": "HypergeometricU[19/6, -3/2, -10]",
+   "value": {
+    "re": "-1.8207847581514481545788630159513483692373450740731e-3",
+    "im": "-8.5322725346400997396049968772901010786747222933222e-3"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 283,
+   "category": "U on the cut z<0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-8/3, -1/2, -11/3)",
+   "mathematica": "HypergeometricU[-8/3, -1/2, -11/3]",
+   "value": {
+    "re": "-3.0032851221159346496271360109323848587054654198081e+1",
+    "im": "5.2018924914953915866414439461772685465435733101587e+1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 284,
+   "category": "U on the cut z<0",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(3/2, -5/2, -35/3)",
+   "mathematica": "HypergeometricU[3/2, -5/2, -35/3]",
+   "value": {
+    "re": "-1.9160099787629648698848481919702712286933287564323e-2",
+    "im": "7.1768169089381609739612028770954216957178170890821e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 285,
+   "category": "U large z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(17/3, -25/6, 518/3)",
+   "mathematica": "HypergeometricU[17/3, -25/6, 518/3]",
+   "value": {
+    "re": "1.4972791700303000893154641403589391159646349406881e-13",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 286,
+   "category": "U large z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-16/5, -22/7, 268)",
+   "mathematica": "HypergeometricU[-16/5, -22/7, 268]",
+   "value": {
+    "re": "5.9556892878366690011518151651454547427883532357737e+7",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 287,
+   "category": "U large z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-11/2, -24/5, 84)",
+   "mathematica": "HypergeometricU[-11/2, -24/5, 84]",
+   "value": {
+    "re": "3.9109739243212076390353835239265393253920488690356e+10",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 288,
+   "category": "U large z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-3/4, -23/4, 72)",
+   "mathematica": "HypergeometricU[-3/4, -23/4, 72]",
+   "value": {
+    "re": "2.6244070201055406189790913562178729705488634693323e+1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 289,
+   "category": "U large z",
+   "head": "hypergeometricU",
+   "input": "hypergeometricU(-6/5, 0, 223)",
+   "mathematica": "HypergeometricU[-6/5, 0, 223]",
+   "value": {
+    "re": "6.5689811301389786419249148863496330918979357006521e+2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 290,
+   "category": "1F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(1, 2, 11/4, 17/5, -17/6, 41/3)",
+   "mathematica": "HypergeometricPFQ[{11/4}, {17/5, -17/6}, 41/3]",
+   "value": {
+    "re": "-7.7500479958678733511020799366439792390593244621307e+3",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 291,
+   "category": "1F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(1, 2, 1/2, -1/4, 5/4, -7 - 3 * I)",
+   "mathematica": "HypergeometricPFQ[{1/2}, {-1/4, 5/4}, -7 - 3*I]",
+   "value": {
+    "re": "-1.6021016249999665762098987569163695308330466730168",
+    "im": "-1.2202746859667053314413036070239916144047048825489"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 292,
+   "category": "1F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(1, 2, 7/2, 1/2, 4/7, -12)",
+   "mathematica": "HypergeometricPFQ[{7/2}, {1/2, 4/7}, -12]",
+   "value": {
+    "re": "-2.2513598835171049168398083508479852729454364791899e+1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 293,
+   "category": "1F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(1, 2, 23/6, -5/6, -13/5, -6 + 7 * I)",
+   "mathematica": "HypergeometricPFQ[{23/6}, {-5/6, -13/5}, -6 + 7*I]",
+   "value": {
+    "re": "1.8827347269375096762503707689457864436547775978611e+5",
+    "im": "1.4522931865958802109564171783987629574535150880299e+4"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 294,
+   "category": "1F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(1, 2, -15/4, -4/3, -1/2, 47/3)",
+   "mathematica": "HypergeometricPFQ[{-15/4}, {-4/3, -1/2}, 47/3]",
+   "value": {
+    "re": "1.1565426221669751216573248149144251731796778378227e+4",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 295,
+   "category": "1F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(1, 2, 3/7, -7/3, -1/3, -20/3 + 3/4 * I)",
+   "mathematica": "HypergeometricPFQ[{3/7}, {-7/3, -1/3}, -20/3 + 3/4*I]",
+   "value": {
+    "re": "2.376639427894718418568725951416102363434001187965e+1",
+    "im": "-1.3816394935785765327781167176743763296766148325891e+1"
+   },
+   "mathematica_precision": 49.999999999999986
+  },
+  {
+   "id": 296,
+   "category": "1F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(1, 2, 3/7, 5/2, -26/7, -20)",
+   "mathematica": "HypergeometricPFQ[{3/7}, {5/2, -26/7}, -20]",
+   "value": {
+    "re": "-1.9743142084021684318410542806366807320079851669378",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 297,
+   "category": "1F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(1, 2, -5/4, 13/4, 5/2, 9/2 + 16/5 * I)",
+   "mathematica": "HypergeometricPFQ[{-5/4}, {13/4, 5/2}, 9/2 + 16/5*I]",
+   "value": {
+    "re": "3.1985102612061296993328827595826710003036361847017e-1",
+    "im": "-4.5276251765306534615757594085095380473080140884335e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 298,
+   "category": "0F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(0, 2, -16/7, 7/2, 3)",
+   "mathematica": "HypergeometricPFQ[{}, {-16/7, 7/2}, 3]",
+   "value": {
+    "re": "6.4988273681808412810610978305481615482481838017117e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 299,
+   "category": "0F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(0, 2, -14/5, 1/3, 10)",
+   "mathematica": "HypergeometricPFQ[{}, {-14/5, 1/3}, 10]",
+   "value": {
+    "re": "-2.4298212605186643293076023529134853398559844849087e+2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 300,
+   "category": "0F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(0, 2, 9/5, 10/3, 53/3)",
+   "mathematica": "HypergeometricPFQ[{}, {9/5, 10/3}, 53/3]",
+   "value": {
+    "re": "6.8093528832357797008783860656108763521888108681126",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 301,
+   "category": "0F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(0, 2, -1/3, 1/2, -1)",
+   "mathematica": "HypergeometricPFQ[{}, {-1/3, 1/2}, -1]",
+   "value": {
+    "re": "4.2336488466193935534329503828973668581908052946417",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 302,
+   "category": "0F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(0, 2, 8/3, 4, 6)",
+   "mathematica": "HypergeometricPFQ[{}, {8/3, 4}, 6]",
+   "value": {
+    "re": "1.6613744279251854560514158859136584342468547998227",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 303,
+   "category": "2F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(2, 2, 10/7, -1/3, 7/2, -12/7, -44/3)",
+   "mathematica": "HypergeometricPFQ[{10/7, -1/3}, {7/2, -12/7}, -44/3]",
+   "value": {
+    "re": "1.3593336886199616693851751041761534622666274998546",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 304,
+   "category": "2F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(2, 2, 7/5, -1/4, 7/5, 7/3, -21/4 + 4 * I)",
+   "mathematica": "HypergeometricPFQ[{7/5, -1/4}, {7/5, 7/3}, -21/4 + 4*I]",
+   "value": {
+    "re": "1.4042641893279888691192640094624106679776324347035",
+    "im": "-1.8354514497742628746283057708624362171795161787178e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 305,
+   "category": "2F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(2, 2, 5/2, -23/7, -3/2, 5/4, -7)",
+   "mathematica": "HypergeometricPFQ[{5/2, -23/7}, {-3/2, 5/4}, -7]",
+   "value": {
+    "re": "8.9968643902272100338464189494245213164996940281022e+3",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 306,
+   "category": "2F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(2, 2, 13/6, -5/4, -5/2, 2/3, 26/5 + 16/5 * I)",
+   "mathematica": "HypergeometricPFQ[{13/6, -5/4}, {-5/2, 2/3}, 26/5 + 16/5*I]",
+   "value": {
+    "re": "-1.0154940124356104210770565612871662488479043263879e+2",
+    "im": "8.4588961183660401752656588576874502567773637759259e+3"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 307,
+   "category": "2F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(2, 2, 3/4, 11/3, -8/3, 10/3, -29/3)",
+   "mathematica": "HypergeometricPFQ[{3/4, 11/3}, {-8/3, 10/3}, -29/3]",
+   "value": {
+    "re": "-8.0092575752993985537524033639838989401479040772188e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 308,
+   "category": "2F2",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(2, 2, -7/2, 19/5, -13/5, -7/3, -2/5 - 2 * I)",
+   "mathematica": "HypergeometricPFQ[{-7/2, 19/5}, {-13/5, -7/3}, -2/5 - 2*I]",
+   "value": {
+    "re": "4.581616839253226137691391677811753333121415897418e+2",
+    "im": "-4.0556790675485467656209822844314507607108897010848e+3"
+   },
+   "mathematica_precision": 49.999999999999986
+  },
+  {
+   "id": 309,
+   "category": "3F2 |z|<1",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, -8/3, 5/2, 19/7, 8/7, 5/3, 2/7)",
+   "mathematica": "HypergeometricPFQ[{-8/3, 5/2, 19/7}, {8/7, 5/3}, 2/7]",
+   "value": {
+    "re": "-4.2345059200895752059021816854746893586932012431986e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 310,
+   "category": "3F2 |z|<1",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, -12/5, -5/6, -1/3, 3/4, 1/2, 4/7)",
+   "mathematica": "HypergeometricPFQ[{-12/5, -5/6, -1/3}, {3/4, 1/2}, 4/7]",
+   "value": {
+    "re": "9.4067107188330673156484600670354409716204262550629e-4",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 311,
+   "category": "3F2 |z|<1",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, 20/7, -10/7, 2/3, -6/7, -5/2, -5/7)",
+   "mathematica": "HypergeometricPFQ[{20/7, -10/7, 2/3}, {-6/7, -5/2}, -5/7]",
+   "value": {
+    "re": "9.8815477019670749662607313242511437589518622986912e-3",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 312,
+   "category": "3F2 |z|<1",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, -2/7, -9/7, 1/2, -5/2, -9/4, -1/6 + 1/3 * I)",
+   "mathematica": "HypergeometricPFQ[{-2/7, -9/7, 1/2}, {-5/2, -9/4}, -1/6 + 1/3*I]",
+   "value": {
+    "re": "9.9579667666324584825518779435456033147091531711478e-1",
+    "im": "1.056612497422072438792459737758058503465847795003e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 313,
+   "category": "3F2 |z|<1",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, -1/4, -5/3, 17/6, -7/6, 7/3, -1/3 - 1/2 * I)",
+   "mathematica": "HypergeometricPFQ[{-1/4, -5/3, 17/6}, {-7/6, 7/3}, -1/3 - 1/2*I]",
+   "value": {
+    "re": "1.2164381015400923460642517399238225061222892301281",
+    "im": "-1.8828160964718043425042579371106772811503621933827e-2"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 314,
+   "category": "3F2 |z|<1",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, 11/4, -9/7, 3/2, 3/2, -4/3, -2/7)",
+   "mathematica": "HypergeometricPFQ[{11/4, -9/7, 3/2}, {3/2, -4/3}, -2/7]",
+   "value": {
+    "re": "4.7255918705407075670133294064183866560749242559024e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 315,
+   "category": "3F2 |z|<1",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, -1/2, 11/4, -6/7, 1/2, 11/4, 3/5 - 1/2 * I)",
+   "mathematica": "HypergeometricPFQ[{-1/2, 11/4, -6/7}, {1/2, 11/4}, 3/5 - 1/2*I]",
+   "value": {
+    "re": "1.5145689219218504673923022757216942866786185908038",
+    "im": "-4.4274889318242614942720507124792947300658151478697e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 316,
+   "category": "3F2 |z|<1",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, 12/5, 1/3, 12/5, 2/3, -5/2, -6/11)",
+   "mathematica": "HypergeometricPFQ[{12/5, 1/3, 12/5}, {2/3, -5/2}, -6/11]",
+   "value": {
+    "re": "1.2618308407122879022291025857457741641251424217647",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 317,
+   "category": "3F2 |z|<1",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, 5/2, 1/3, -8/3, 4/3, -7/4, -3/7)",
+   "mathematica": "HypergeometricPFQ[{5/2, 1/3, -8/3}, {4/3, -7/4}, -3/7]",
+   "value": {
+    "re": "1.4021399582881912708383553162160266747029798827455",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 318,
+   "category": "4F3 |z|<1",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(4, 3, 5/4, 2/3, -1/3, -7/3, 8/5, 8/3, 4/3, 4/5)",
+   "mathematica": "HypergeometricPFQ[{5/4, 2/3, -1/3, -7/3}, {8/5, 8/3, 4/3}, 4/5]",
+   "value": {
+    "re": "1.0858148724005831397286330662493618255880841477801",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 319,
+   "category": "4F3 |z|<1",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(4, 3, 5/2, 12/5, -2/3, 1/6, 1/3, 7/3, 1/3, 2/7)",
+   "mathematica": "HypergeometricPFQ[{5/2, 12/5, -2/3, 1/6}, {1/3, 7/3, 1/3}, 2/7]",
+   "value": {
+    "re": "1.5746680840919977854895958360494486023080912677506e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 320,
+   "category": "4F3 |z|<1",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(4, 3, -7/5, -3/7, -20/7, -3/7, 8/3, 5/3, 5/3, -3/5)",
+   "mathematica": "HypergeometricPFQ[{-7/5, -3/7, -20/7, -3/7}, {8/3, 5/3, 5/3}, -3/5]",
+   "value": {
+    "re": "9.4065655306870300322137416017095063487815149876402e-1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 321,
+   "category": "4F3 |z|<1",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(4, 3, -12/5, 16/7, 3/7, -5/3, 0, 4/3, 9/5, -3/7)",
+   "mathematica": "HypergeometricPFQ[{-12/5, 16/7, 3/7, -5/3}, {0, 4/3, 9/5}, -3/7]",
+   "value": null,
+   "mathematica_status": "ComplexInfinity",
+   "expect": "ParameterPole"
+  },
+  {
+   "id": 322,
+   "category": "3F2 terminating, any z",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, -1, -5/3, 1/2, -3/2, -1/2, -9/2)",
+   "mathematica": "HypergeometricPFQ[{-1, -5/3, 1/2}, {-3/2, -1/2}, -9/2]",
+   "value": {
+    "re": "-4.0",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 323,
+   "category": "3F2 terminating, any z",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, -6, -18/7, 12/5, -1/2, -11/6, -5/2)",
+   "mathematica": "HypergeometricPFQ[{-6, -18/7, 12/5}, {-1/2, -11/6}, -5/2]",
+   "value": {
+    "re": "1.4091968852459058181483310340864642346487444915501e+6",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 324,
+   "category": "3F2 terminating, any z",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, -4, 12/5, 1/2, -7/4, 1/3, 8)",
+   "mathematica": "HypergeometricPFQ[{-4, 12/5, 1/2}, {-7/4, 1/3}, 8]",
+   "value": {
+    "re": "3.2746518020506122448979591836734693877551020408163e+6",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 325,
+   "category": "3F2 terminating, any z",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, -5, -18/7, 2/3, 3/2, -1/2, -22/3)",
+   "mathematica": "HypergeometricPFQ[{-5, -18/7, 2/3}, {3/2, -1/2}, -22/3]",
+   "value": {
+    "re": "7.2250011859569822582073331086711582516239721410773e+3",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 326,
+   "category": "3F2 terminating, any z",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, -2, -3/2, -1/6, -12/5, -2/5, -2)",
+   "mathematica": "HypergeometricPFQ[{-2, -3/2, -1/6}, {-12/5, -2/5}, -2]",
+   "value": {
+    "re": "2.5583664021164021164021164021164021164021164021164",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 327,
+   "category": "3F2 terminating, any z",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, -6, 4/7, -4/7, 8/5, 3/7, -5/3)",
+   "mathematica": "HypergeometricPFQ[{-6, 4/7, -4/7}, {8/5, 3/7}, -5/3]",
+   "value": {
+    "re": "-1.4186787429387617038873403670793889718185477552352e+1",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 328,
+   "category": "3F2Regularized at a lower pole",
+   "head": "hypergeometricPFQRegularized",
+   "input": "hypergeometricPFQRegularized(3, 2, 4/3, 13/6, 3/5, -2, 3/2, 1/7)",
+   "mathematica": "HypergeometricPFQRegularized[{4/3, 13/6, 3/5}, {-2, 3/2}, 1/7]",
+   "value": {
+    "re": "6.1720729161030247761246446726187778942539291548577e-2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 329,
+   "category": "3F2Regularized at a lower pole",
+   "head": "hypergeometricPFQRegularized",
+   "input": "hypergeometricPFQRegularized(3, 2, -2/3, -5/2, -8/3, -3, 8/7, 1/5)",
+   "mathematica": "HypergeometricPFQRegularized[{-2/3, -5/2, -8/3}, {-3, 8/7}, 1/5]",
+   "value": {
+    "re": "-1.5104907114443427739040995431629881412502149805211e-6",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 330,
+   "category": "3F2Regularized at a lower pole",
+   "head": "hypergeometricPFQRegularized",
+   "input": "hypergeometricPFQRegularized(3, 2, 10/7, 2/3, -8/3, 0, -1/3, 1/5)",
+   "mathematica": "HypergeometricPFQRegularized[{10/7, 2/3, -8/3}, {0, -1/3}, 1/5]",
+   "value": {
+    "re": "-4.3535835256212734676703897881954775631509320003548e-2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 331,
+   "category": "3F2Regularized at a lower pole",
+   "head": "hypergeometricPFQRegularized",
+   "input": "hypergeometricPFQRegularized(3, 2, 3/2, -1/2, 1/2, -1, -7/5, -5/7)",
+   "mathematica": "HypergeometricPFQRegularized[{3/2, -1/2, 1/2}, {-1, -7/5}, -5/7]",
+   "value": {
+    "re": "2.3566923856864513362555652747255876070563863755376e-2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 332,
+   "category": "3F2Regularized at a lower pole",
+   "head": "hypergeometricPFQRegularized",
+   "input": "hypergeometricPFQRegularized(3, 2, -12/5, -7/3, -1/6, 0, -1/2, -2/5)",
+   "mathematica": "HypergeometricPFQRegularized[{-12/5, -7/3, -1/6}, {0, -1/2}, -2/5]",
+   "value": {
+    "re": "8.0975110082639356874776232327466992858379592046339e-2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 333,
+   "category": "1F2Regularized",
+   "head": "hypergeometricPFQRegularized",
+   "input": "hypergeometricPFQRegularized(1, 2, -17/6, -2, 6/7, -2)",
+   "mathematica": "HypergeometricPFQRegularized[{-17/6}, {-2, 6/7}, -2]",
+   "value": {
+    "re": "1.1239807286291996908261140708861495517140445084559",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 334,
+   "category": "1F2Regularized",
+   "head": "hypergeometricPFQRegularized",
+   "input": "hypergeometricPFQRegularized(1, 2, -12/7, -3, 3, 19/3)",
+   "mathematica": "HypergeometricPFQRegularized[{-12/7}, {-3, 3}, 19/3]",
+   "value": {
+    "re": "6.3558605718748356532789135884157792042070567928451e-2",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 335,
+   "category": "3F2 |z|>1 (continuation, HG3/HG4)",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, 11/6, -5/2, 1/2, 3, 2/5, 10/3 + 5/2 * I)",
+   "mathematica": "HypergeometricPFQ[{11/6, -5/2, 1/2}, {3, 2/5}, 10/3 + 5/2*I]",
+   "expect": "NoCertifiedMethod",
+   "value": {
+    "re": "7.7829612842282761017148799632086603958493891811477",
+    "im": "5.624386818087033704620712910531659708344854158607"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 336,
+   "category": "3F2 |z|>1 (continuation, HG3/HG4)",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, -7/3, 5/3, 3/2, 7/5, 3, 3/4 + 7/5 * I)",
+   "mathematica": "HypergeometricPFQ[{-7/3, 5/3, 3/2}, {7/5, 3}, 3/4 + 7/5*I]",
+   "expect": "NoCertifiedMethod",
+   "value": {
+    "re": "-7.2750576342462002325625410650453462419988185497848e-1",
+    "im": "-5.2587414726947461588439591071306046512726527469478e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 337,
+   "category": "3F2 |z|>1 (continuation, HG3/HG4)",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, 1/2, 8/3, -5/6, 3, 8/3, -1/3 + I)",
+   "mathematica": "HypergeometricPFQ[{1/2, 8/3, -5/6}, {3, 8/3}, -1/3 + I]",
+   "expect": "NoCertifiedMethod",
+   "value": {
+    "re": "1.0493524667792466344067725410741306266086055922373",
+    "im": "-1.3570396686612642661199505491501477381453171933614e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 338,
+   "category": "3F2 |z|>1 (continuation, HG3/HG4)",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, -8/7, -5/7, -2/5, 1, 8/3, 2 + 17/7 * I)",
+   "mathematica": "HypergeometricPFQ[{-8/7, -5/7, -2/5}, {1, 8/3}, 2 + 17/7*I]",
+   "expect": "NoCertifiedMethod",
+   "value": {
+    "re": "7.5442178347316373239097194091426808089990187640029e-1",
+    "im": "-2.9535965995564367982727051534061015242381332601902e-1"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 339,
+   "category": "3F2 at z=1 (HG4)",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(3, 2, 1/3, 1/2, 1/4, 3/2, 7/4, 1)",
+   "mathematica": "HypergeometricPFQ[{1/3, 1/2, 1/4}, {3/2, 7/4}, 1]",
+   "expect": "NoCertifiedMethod",
+   "value": {
+    "re": "1.020829733063658052827017703892711296756305121882",
+    "im": "0"
+   },
+   "mathematica_precision": 50.0
+  },
+  {
+   "id": 340,
+   "category": "2F0 divergent (HG4)",
+   "head": "hypergeometricPFQ",
+   "input": "hypergeometricPFQ(2, 0, 1/3, 1/2, 1/10)",
+   "mathematica": "HypergeometricPFQ[{1/3, 1/2}, {}, 1/10]",
+   "expect": "NoCertifiedMethod",
+   "value": null,
+   "mathematica_status": "ComplexInfinity"
+  }
+ ]
+}

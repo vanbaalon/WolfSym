@@ -1218,6 +1218,36 @@ private:
         static const std::map<std::string, std::string> indexed = {
             {"besselJ", "J"}, {"besselY", "Y"}, {"besselI", "I"}, {"besselK", "K"}, {"expIntegralE", "E"},
             {"polyLog", "\\operatorname{Li}"}};
+        {  // hypergeometric functions: {}_pF_q(a; b; z), regularized {}_p\tilde{F}_q, Tricomi U(a, b, z)
+            static const std::map<std::string, std::pair<int, int>> fixed = {
+                {"hypergeometric0F1", {0, 1}}, {"hypergeometric0F1Regularized", {0, 1}}, {"hypergeometric1F1", {1, 1}},
+                {"hypergeometric1F1Regularized", {1, 1}}, {"hypergeometric2F1", {2, 1}},
+                {"hypergeometric2F1Regularized", {2, 1}}};
+            size_t p = 0, q = 0, first = 0;
+            bool hyper = false;
+            if (auto fx = fixed.find(n.text); fx != fixed.end() && a.size() == (size_t)(fx->second.first + fx->second.second + 1)) {
+                p = (size_t)fx->second.first;
+                q = (size_t)fx->second.second;
+                hyper = true;
+            } else if ((n.text == "hypergeometricPFQ" || n.text == "hypergeometricPFQRegularized") && a.size() >= 3 &&
+                       a[0]->tag == Tag::Int && a[1]->tag == Tag::Int) {
+                p = std::stoul(a[0]->text);
+                q = std::stoul(a[1]->text);
+                first = 2;
+                hyper = a.size() == p + q + 3;
+            }
+            if (hyper) {
+                bool reg = n.text.size() > 11 && n.text.compare(n.text.size() - 11, 11, "Regularized") == 0;
+                auto list = [&](size_t from, size_t k) {
+                    std::string out;
+                    for (size_t i = 0; i < k; ++i) out += (i ? ", " : "") + print(a[from + i]);
+                    return out;
+                };
+                return "{}_{" + std::to_string(p) + "}" + (reg ? "\\tilde{F}" : "F") + "_{" + std::to_string(q) +
+                       "}\\left(" + list(first, p) + "; " + list(first + p, q) + "; " + print(a.back()) + "\\right)";
+            }
+            if (n.text == "hypergeometricU" && a.size() == 3) return "U" + paren(args(a));
+        }
         if (n.text == "ellipticF" && a.size() == 2) return "F\\left(" + print(a[0]) + " \\middle| " + print(a[1]) + "\\right)";
         if (n.text == "ellipticE" && a.size() == 2) return "E\\left(" + print(a[0]) + " \\middle| " + print(a[1]) + "\\right)";
         if (n.text == "ellipticPi" && a.size() == 2) return "\\Pi\\left(" + print(a[0]) + " \\middle| " + print(a[1]) + "\\right)";

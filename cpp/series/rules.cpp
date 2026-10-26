@@ -2,6 +2,7 @@
 // trigonometric and hyperbolic functions, Gamma, polygamma, zeta, eta-functions, HPLs,
 // polylogarithms, user functions with known derivatives).
 #include "series/engine.hpp"
+#include "hypergeom/heads.hpp"
 
 namespace wolfsymb::series_detail {
 
@@ -418,6 +419,46 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
             return out;
         };
         return compose(a, [c, Dp, w](long k) { return mul((*Dp)(w.size(), k), number(c, Num(1) / factorial(k))); });
+    }
+    if (hypergeom::is_hyper_head(h)) {
+        // Hypergeometric heads (HG-02), parameters constant: the series coefficients at z = 0, Taylor
+        // coefficients from d/dz at other regular points; branch points and cuts are refused (germs: HG3).
+        auto hc = std::make_shared<hypergeom::HyperCall>(*hypergeom::describe(e));
+        bool params = false;
+        for (const Expr& p : hc->upper) params = params || depends(p);
+        for (const Expr& p : hc->lower) params = params || depends(p);
+        if (!params) {
+            NodeP a = build(hc->z);
+            if (infinite(a))
+                throw UnsupportedDomainError("series: '" + h->name + "' at infinity is an asymptotic expansion (HG3)");
+            Expr a0 = r.to_expr(regular_constant(a, "a hypergeometric function"));
+            Context* c = ctx;
+            int cut = hypergeom::cut_kind(*hc);
+            if (is_zero(a0)) {
+                if (hc->tricomi)
+                    throw UnsupportedDomainError("series: hypergeometricU has a branch point at z = 0");
+                if (cut == 3)
+                    throw UnsupportedDomainError("series: '" + h->name + "' with p > q + 1 is a divergent series");
+                return compose(a, [c, hc](long k) { return hypergeom::taylor_coefficient(c, *hc, k); });
+            }
+            bool real = is_number(a0) && num_of(a0).is_real();
+            if (cut == 3 || (cut == 1 && real && fmpq_cmp_si(num_of(a0).re(), 1) >= 0) ||
+                (cut == 2 && real && fmpq_sgn(num_of(a0).re()) <= 0))
+                throw UnsupportedDomainError("series: the expansion point is a branch point or lies on the cut of '" +
+                                             h->name + "' (a local germ: HG3)");
+            Expr s = fresh_symbol(ctx, e, "s");
+            std::vector<Expr> args_s = cn.args;
+            args_s.back() = s;
+            auto ders = std::make_shared<std::vector<Expr>>(1, call(h, args_s, ctx));
+            return compose(a, [c, s, a0, ders](long k) -> Expr {
+                while ((long)ders->size() <= k) ders->push_back(diff(ders->back(), s));
+                ExprMap<Expr> at;
+                at.emplace(s, a0);
+                return mul(substitute((*ders)[k], at), number(c, Num(1) / factorial(k)));
+            });
+        }
+        if (h->arity < 0)
+            throw UnsupportedDomainError("series: '" + h->name + "' in its parameters is not available yet (HG4)");
     }
     if (h->arity < 0) throw UnsupportedDomainError("series: unsupported function '" + h->name + "'");
     if (!h->is_derivative()) {

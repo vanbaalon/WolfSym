@@ -60,7 +60,7 @@ polylog.mzv(2, -1, digits=25)
 polylog.mzv(5, 3, digits=40, output='mpmath')
 ```
 ```text
-= 0.0377076729848475
+= 0.0377076729848475440113047822936599148226
 ```
 
 ```python

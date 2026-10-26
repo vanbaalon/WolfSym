@@ -53,6 +53,28 @@ _ELEM = {
     "acosh": _entry("ArcCosh", 1, "elementary", "C -> C", _PRINCIPAL),
     "atanh": _entry("ArcTanh", 1, "elementary", "C minus {1, -1} -> C", _PRINCIPAL),
 }
+_HYP = dict(codegen_real=False, codegen_complex=False, diff="derivative head")
+_HYP_TRUST = ("certified by Arb (acb_hypgeom_0f1/1f1/u/2f1/pfq; 2F1 with the exact-integer-difference flags); "
+              "terminating series summed exactly; the claims concern z: d/dz is a closed form, d/d(parameter) a "
+              "derivative head; series in z at 0 from the coefficients, elsewhere from d/dz")
+_HYP_POLE = "; the ordinary function raises ParameterPole at a lower parameter 0, -1, -2, ... (unless the series terminates first)"
+_HYPERGEOMETRIC = [
+    ("hypergeometric0F1", "Hypergeometric0F1", 2, "(b, z): entire in z" + _HYP_POLE, ""),
+    ("hypergeometric0F1Regularized", "Hypergeometric0F1Regularized", 2, "(b, z): entire in b and z", ""),
+    ("hypergeometric1F1", "Hypergeometric1F1", 3, "(a, b, z): Kummer M, entire in z" + _HYP_POLE, ""),
+    ("hypergeometric1F1Regularized", "Hypergeometric1F1Regularized", 3, "(a, b, z): entire in a, b, z", ""),
+    ("hypergeometricU", "HypergeometricU", 3, "(a, b, z): Tricomi U, entire in a and b",
+     "principal: cut z in (-inf, 0], as Mathematica"),
+    ("hypergeometric2F1", "Hypergeometric2F1", 4, "(a, b, c, z)" + _HYP_POLE,
+     "principal: cut z in (1, inf), continuous from below, as Mathematica"),
+    ("hypergeometric2F1Regularized", "Hypergeometric2F1Regularized", 4, "(a, b, c, z): entire in a, b, c",
+     "principal: cut z in (1, inf), as Mathematica"),
+    ("hypergeometricPFQ", "HypergeometricPFQ", -1, "hypergeometricPFQ(p, q, a1..ap, b1..bq, z) (Python: "
+     "hypergeometricPFQ(a_list, b_list, z)); p <= q entire in z, p = q + 1 |z| < 1 (continuation: HG3/HG4)" + _HYP_POLE,
+     "p = q + 1: cut z in (1, inf); p > q + 1 only terminating (NoCertifiedMethod otherwise)"),
+    ("hypergeometricPFQRegularized", "HypergeometricPFQRegularized", -1, "pFq / prod Gamma(b_j), same layout",
+     "p = q + 1: cut z in (1, inf)"),
+]
 _SPECIAL = {
     "Gamma": _entry("Gamma", 1, "special", "C minus non-positive integers -> C",
                     trust="Python name gamma (FacetIR head Gamma)", codegen_complex=False),
@@ -131,6 +153,9 @@ _SPECIAL_008 = {
     "fresnelC": _entry("FresnelC", 1, "special", "C -> C (entire)", "int_0^z cos(pi t^2/2) dt", _ARB, **_NO_C),
     "polyLog": _entry("PolyLog", 2, "special", "order s, argument z: C x C -> C", "principal: cut z in (1, inf)",
                       _ARB + " (acb_polylog); d/ds is a derivative head", **_NO_C),
+    # hypergeometric functions (HG-01, docs/hypergeom-contract.md): parameters first, the argument z last
+    **{name: _entry(mma, arity, "special", domain, branch, _HYP_TRUST, **_HYP)
+       for name, mma, arity, domain, branch in _HYPERGEOMETRIC},
 }
 _PROJ_NOTE = "not holomorphic"
 _PROJ = {

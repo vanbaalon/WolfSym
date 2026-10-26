@@ -9,6 +9,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Expressions, syntax and contexts](guide-core.md) — The scalar kernel: immutable, hash-consed expressions over exact numbers in Q(i), built through
 - [Integration, differential equations and variational calculus](guide-derivations.md) — The calculus used in derivations: antiderivatives and definite integrals, ordinary differential equations
 - [Metrics in components](guide-geometry.md) — Riemannian and Lorentzian geometry from a metric given as a matrix of expressions in coordinates: inverse,
+- [Hypergeometric continuation, monodromy and asymptotics](guide-hypergeometric-continuation.md) — The branch of a hypergeometric value is part of the value. A germ is (ODE, point, certified jet, path class):
+- [Hypergeometric shifts, poles and limits](guide-hypergeometric-symbolic.md) — The exact layer under the hypergeometric heads: one declaration of a family (its term ratio) generates the
+- [Hypergeometric functions](guide-hypergeometric.md) — The hypergeometric heads 0F1, 1F1 (Kummer M), U (Tricomi), 2F1 (Gauss) with their regularized forms and the
 - [Integration and elliptic integrals](guide-integration.md) — Antiderivatives and definite integrals, exact where possible and always checked: an antiderivative is
 - [Polynomials, rational functions, linear systems and code generation](guide-polynomials.md) — Exact algebra on polynomials and rational functions with coefficients in Q(i): expansion, the canonical
 - [Scripts: the language](guide-script-language.md) — The forms of the .ws script language, one page each. A form is an ordinary call in the FacetIR Surface
@@ -228,6 +231,43 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`help`](help.md) — prints the usage card: the call forms, the main options, one example.
 - [`hessian`](hessian.md) — the symmetric matrix of second derivatives ∂²f/∂xᵢ∂xⱼ.
 - [`hpl`](hpl.md) — the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).
+- [`hyper`](hyper.md) — the hypergeometric function pFq(a; b; z) as a head (0F1, 1F1, 2F1 or hypergeometricPFQ).
+- [`hyper_eval`](hyper_eval.md) — a HyperResult: the value (a certified ball, or the exact number), its trust label, the plan.
+- [`hyper_simplify`](hyper_simplify.md) — expr with hypergeometric heads replaced by closed forms where a special case applies and its precondition is decided.
+- [`hypergeom.analyse_recurrence`](hypergeom.analyse_recurrence.md) — the Poincaré-Perron characteristic data: y(n+1)/y(n) ~ t n^κ (1 + μ/n) per solution class, and which class is minimal.
+- [`hypergeom.annihilator`](hypergeom.annihilator.md) — the θ-operator L (θ = z d/dz) with L F = 0: θ ∏(θ + b_j − 1) − z ∏(θ + a_i) for pFq.
+- [`hypergeom.connection_matrix`](hypergeom.connection_matrix.md) — Φ_dst⁻¹ T(path) Φ_src for local bases src/dst (or jets at the ends).
+- [`hypergeom.contiguous_relation`](hypergeom.contiguous_relation.md) — the linear relation with polynomial coefficients among r + 1 contiguous functions (default a − 1, a, a + 1), certified.
+- [`hypergeom.ContinuationPath`](hypergeom.ContinuationPath.md) — an exact polygonal path (Gaussian rational waypoints).
+- [`hypergeom.Germ`](hypergeom.Germ.md) — a certified germ: spec, system, point, jet, value, path, sheet, digits, trust, explain(), as_result(), continue_along(path).
+- [`hypergeom.hyper_asymptotic`](hypergeom.hyper_asymptotic.md) — the expansion of F as z → limit along ph z = direction: formal series, leading term, sector, connection constants, Stokes lines and a remainder bound (certified or heuristic).
+- [`hypergeom.hyper_connection_matrix`](hypergeom.hyper_connection_matrix.md) — the certified matrix expressing the local basis at from_ in the local basis at to (Frobenius bases at singular points, jets at ordinary points).
+- [`hypergeom.hyper_continue`](hypergeom.hyper_continue.md) — the germ continued along an exact ContinuationPath starting at its point; the sheet records the path class (germs at the same point with non-homotopic paths are unequal).
+- [`hypergeom.hyper_family`](hypergeom.hyper_family.md) — the declaration of pFq(upper; lower; z): a `Family` that generates the series, recurrence, θ-ODE, local exponents, rank and divisors.
+- [`hypergeom.hyper_germ`](hypergeom.hyper_germ.md) — the principal germ of the hypergeometric function F at the exact point z0: the certified jet (F, F', …), its path from the root and its sheet.
+- [`hypergeom.hyper_laurent`](hypergeom.hyper_laurent.md) — the Laurent jet of F in ε = parameter − around: coefficients (functions of z) with closed forms where known, exact series and numerical values.
+- [`hypergeom.hyper_monodromy`](hypergeom.hyper_monodromy.md) — the monodromy matrix of a loop around 0, 1 or 'infinity' (positive orientation), in jets at the base point or in the local Frobenius basis (basis='local').
+- [`hypergeom.hyper_parameter_limit`](hypergeom.hyper_parameter_limit.md) — the limit at a parameter point: the value, the cancelled series (removable) or the closed form of a regularized family at a lower pole; ParameterPole for an ordinary function at a pole.
+- [`hypergeom.hyper_poles`](hypergeom.hyper_poles.md) — the pole families of F in the parameter c; `.at(c0)` classifies a point as Regular, Removable, Pole(order) or Unknown.
+- [`hypergeom.hyper_shift_evaluate`](hypergeom.hyper_shift_evaluate.md) — F(params + N·direction) by the stable recurrence, with anchors from mpmath.
+- [`hypergeom.hyper_shift_recurrence`](hypergeom.hyper_shift_recurrence.md) — the three-term recurrence A(n) y(n+1) + B(n) y(n) + C(n) y(n−1) = 0 of y(n) = F(params + n·direction).
+- [`hypergeom.hyper_shift_reduce`](hypergeom.hyper_shift_reduce.md) — F(params + shift) = Σ r_k θ^k F with rational coefficients r_k, the lattice path, its singular divisor and an exact certificate.
+- [`hypergeom.hyper_transform`](hypergeom.hyper_transform.md) — 2F1 rewritten by an edge of the transformation graph: 'euler', 'pfaff', '1-z', '1/z', '1/(1-z)', '1-1/z', with Gamma coefficients and principal branch factors.
+- [`hypergeom.hyper_transformations`](hypergeom.hyper_transformations.md) — the edges of the 2F1 graph that apply to F (non-resonant).
+- [`hypergeom.LinearODE`](hypergeom.LinearODE.md) — the operator Σ p_k(z) D^k with exact polynomial coefficients (coefficient lists or polynomials with variable=).
+- [`hypergeom.LocalBasis`](hypergeom.LocalBasis.md) — the canonical Frobenius basis at a regular singular point: elements t^(λ+n) log^k(t)/k! + …, coordinate t = σ(z − s) or σ/z, principal branch where the basis meets a path.
+- [`hypergeom.monodromy_matrix`](hypergeom.monodromy_matrix.md) — the monodromy of a closed path, in jets at its base point or in a local basis.
+- [`hypergeom.propagate_recurrence`](hypergeom.propagate_recurrence.md) — y(target) from anchor values in the stable direction: forward for dominant or neutral solutions (precision raised by the estimated loss), Olver's backward algorithm (checked by Miller) for the minimal solution.
+- [`hypergeom.transition_matrix`](hypergeom.transition_matrix.md) — the certified transition matrix of the jets (f, …, f^(r−1)) along a path of ordinary points.
+- [`hypergeometric0F1`](hypergeometric0F1.md) — the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!).
+- [`hypergeometric0F1Regularized`](hypergeometric0F1Regularized.md) — ₀F₁(; b; z)/Γ(b), entire in b and z.
+- [`hypergeometric1F1`](hypergeometric1F1.md) — Kummer's confluent hypergeometric function M(a, b, z) = ₁F₁(a; b; z).
+- [`hypergeometric1F1Regularized`](hypergeometric1F1Regularized.md) — ₁F₁(a; b; z)/Γ(b), entire in a, b and z.
+- [`hypergeometric2F1`](hypergeometric2F1.md) — Gauss's hypergeometric function ₂F₁(a, b; c; z) = Σ (a)ₖ(b)ₖ/(c)ₖ zᵏ/k!.
+- [`hypergeometric2F1Regularized`](hypergeometric2F1Regularized.md) — ₂F₁(a, b; c; z)/Γ(c), entire in a, b and c.
+- [`hypergeometricPFQ`](hypergeometricPFQ.md) — the generalized hypergeometric function ₚF_q(a₁…aₚ; b₁…b_q; z) = Σ ∏(aᵢ)ₖ/∏(bⱼ)ₖ zᵏ/k!.
+- [`hypergeometricPFQRegularized`](hypergeometricPFQRegularized.md) — ₚF_q(a; b; z)/∏Γ(bⱼ), finite at the lower-parameter poles.
+- [`hypergeometricU`](hypergeometricU.md) — Tricomi's confluent hypergeometric function U(a, b, z), the solution of Kummer's ODE with U ~ z^(−a) at infinity.
 - [`I`](I.md) — the imaginary unit i, an exact number with I**2 = −1.
 - [`ideal_dimension`](ideal_dimension.md) — (dimension, independent generators): the dimension of the solution set and a maximal independent set.
 - [`identity`](identity.md) — the n x n identity matrix as a list of rows.

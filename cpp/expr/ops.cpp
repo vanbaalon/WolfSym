@@ -8,6 +8,7 @@
 #include "core/threads.hpp"
 #include "expr/traits.hpp"
 #include "integrate/rational.hpp"
+#include "hypergeom/heads.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -361,6 +362,11 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
                 default: return mul(W(Builtin::WeierstrassZeta), W(Builtin::WeierstrassSigma));
             }
         }
+        case Builtin::Hypergeometric0F1: case Builtin::Hypergeometric0F1Regularized: case Builtin::Hypergeometric1F1:
+        case Builtin::Hypergeometric1F1Regularized: case Builtin::HypergeometricU: case Builtin::Hypergeometric2F1:
+        case Builtin::Hypergeometric2F1Regularized:  // d/dz (hypergeom/heads.cpp); parameters: a derivative head
+            if (k + 1 == c.args.size()) return hypergeom::z_derivative(c, ctx);
+            break;
         case Builtin::ExpIntegralE:  // d/dz E_n(z) = -E_{n-1}(z)
             if (k == 1) return neg(call(c.head, {sub(x, one), c.args[1]}, ctx));
             break;

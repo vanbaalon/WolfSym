@@ -615,6 +615,20 @@ std::string mma_input(const F::Ref& r) {
     // hpl(x, m...) <-> HPL[{m...}, x] (Maitre's HPL), mpl(y, a...) <-> G[{a...}, y].
     if ((h == "hpl" || h == "mpl") && !a.empty())
         return std::string(h == "hpl" ? "HPL" : "G") + "[{" + mma_args(a, 1) + "}, " + mma_input(a[0]) + "]";
+    // hypergeometricPFQ(p, q, a..., b..., z) <-> HypergeometricPFQ[{a...}, {b...}, z]
+    if ((h == "hypergeometricPFQ" || h == "hypergeometricPFQRegularized") && a.size() >= 3 && a[0]->tag == F::Tag::Int &&
+        a[1]->tag == F::Tag::Int) {
+        size_t p = std::stoul(a[0]->text), q = std::stoul(a[1]->text);
+        if (a.size() == p + q + 3) {
+            auto list = [&](size_t from, size_t n) {
+                std::string out;
+                for (size_t i = 0; i < n; ++i) out += (i ? ", " : "") + mma_input(a[from + i]);
+                return "{" + out + "}";
+            };
+            return std::string(h == "hypergeometricPFQ" ? "HypergeometricPFQ" : "HypergeometricPFQRegularized") + "[" +
+                   list(2, p) + ", " + list(2 + p, q) + ", " + mma_input(a.back()) + "]";
+        }
+    }
     if (h.rfind("weierstrass", 0) == 0 && a.size() == 3)
         if (const char* name = mma_builtin(h))
             return std::string(name) + "[" + mma_input(a[0]) + ", {" + mma_args(a, 1) + "}]";
@@ -693,6 +707,16 @@ std::string full_form(const Expr& e) {
             if (c.head->special == Special::HPL || c.head->special == Special::MPL) {
                 std::vector<std::string> word(args.begin() + 1, args.end());
                 return std::string(c.head->special == Special::HPL ? "HPL" : "G") + "[List[" + join(word) + "], " + args[0] + "]";
+            }
+            if ((c.head->special == Special::PFQ || c.head->special == Special::PFQRegularized) && args.size() >= 3 &&
+                is_integer_number(c.args[0]) && is_integer_number(c.args[1])) {
+                size_t p = (size_t)num_of(c.args[0]).get_si(), q = (size_t)num_of(c.args[1]).get_si();
+                if (args.size() == p + q + 3) {
+                    std::vector<std::string> up(args.begin() + 2, args.begin() + 2 + (long)p);
+                    std::vector<std::string> lo(args.begin() + 2 + (long)p, args.end() - 1);
+                    return std::string(c.head->special == Special::PFQ ? "HypergeometricPFQ" : "HypergeometricPFQRegularized") +
+                           "[List[" + join(up) + "], List[" + join(lo) + "], " + args.back() + "]";
+                }
             }
             if (c.head->builtin == Builtin::RootSum && args.size() == 3)
                 return "RootSum[Function[" + args[2] + ", " + args[0] + "], Function[" + args[2] + ", " + args[1] + "]]";
@@ -1078,6 +1102,14 @@ private:
         if (h == "Clip" && a.size() == 2 && a[1]->is("seq") && a[1]->args.size() == 2)   // Clip[x, {lo, hi}]
             return F::compound("clamp", {a[0], a[1]->args[0], a[1]->args[1]});
         if (h == "Clip") fail("Clip[x, {lo, hi}] is supported; Clip[x] and replacement values are not");
+        if ((h == "HypergeometricPFQ" || h == "HypergeometricPFQRegularized") && a.size() == 3) {
+            if (!a[0]->is("seq") || !a[1]->is("seq")) fail(h + "[{a1, ..., ap}, {b1, ..., bq}, z]");
+            std::vector<F::Ref> args{F::integer(std::to_string(a[0]->args.size())), F::integer(std::to_string(a[1]->args.size()))};
+            args.insert(args.end(), a[0]->args.begin(), a[0]->args.end());
+            args.insert(args.end(), a[1]->args.begin(), a[1]->args.end());
+            args.push_back(a[2]);
+            return F::compound(h == "HypergeometricPFQ" ? "hypergeometricPFQ" : "hypergeometricPFQRegularized", args);
+        }
         if ((h == "HPL" || h == "G") && a.size() == 2 && a[0]->is("seq")) {
             std::vector<F::Ref> args{a[1]};
             args.insert(args.end(), a[0]->args.begin(), a[0]->args.end());

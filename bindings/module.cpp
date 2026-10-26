@@ -34,6 +34,7 @@
 #include "numeric/eval.hpp"
 #include "poly/poly.hpp"
 #include "integrate/rational.hpp"
+#include "holonomic/sources.hpp"  // HG3 holonomic continuation
 
 namespace nb = nanobind;
 using namespace wolfsymb;
@@ -956,6 +957,105 @@ NB_MODULE(_core, m) {
             return deserialize(s, ctx, max_bytes);
         },
         nb::arg("data"), nb::arg("context").none() = nb::none(), nb::arg("max_bytes") = (size_t)256 << 20);
+
+    // ---------------------------------------------------------------- HG3: holonomic continuation
+    // (cpp/holonomic; Python: wolfsymb.hypergeom.continuation). Numbers cross as "sources": an Expr or a
+    // Python number (evaluated at each working precision) or an exact ball dump string.
+    {
+        namespace H = wolfsymb::holo;
+        auto src_of = [](nb::handle h) -> H::Source {
+            if (nb::isinstance<nb::str>(h)) return H::ball_source(nb::cast<std::string>(h));
+            return H::expr_source(need(h, default_ctx()));
+        };
+        auto srcs_of = [src_of](nb::handle h) {
+            std::vector<H::Source> v;
+            for (auto x : h) v.push_back(src_of(x));
+            return v;
+        };
+        auto ode_of = [srcs_of](nb::handle h) {
+            H::Ode o;
+            for (auto row : h) o.p.push_back(srcs_of(row));
+            return o;
+        };
+        auto basis_of = [src_of, srcs_of](nb::handle h) {
+            nb::dict d = nb::cast<nb::dict>(h);
+            H::LocalBasis b;
+            for (auto row : d["Q"]) b.Q.push_back(srcs_of(row));
+            for (auto g : d["groups"]) {
+                nb::tuple t = nb::cast<nb::tuple>(g);
+                H::FrobGroup G;
+                G.leader = src_of(t[0]);
+                G.offsets = nb::cast<std::vector<long>>(t[1]);
+                G.mult = nb::cast<std::vector<int>>(t[2]);
+                b.groups.push_back(G);
+            }
+            b.at_infinity = nb::cast<bool>(d["infinity"]);
+            b.sigma = src_of(d["sigma"]);
+            if (!b.at_infinity) b.point = src_of(d["point"]);
+            return b;
+        };
+        auto mat_dict = [](const H::BallMatrix& B) {
+            nb::dict d;
+            d["rows"] = B.rows;
+            d["cols"] = B.cols;
+            d["dump"] = B.dump;
+            d["display"] = B.display;
+            d["prec"] = B.prec;
+            d["steps"] = B.steps;
+            d["terms"] = B.terms;
+            return d;
+        };
+        m.def(
+            "holo_connect",
+            [=](nb::handle ode, nb::handle path, nb::handle src, nb::handle dst, nb::handle right, long digits,
+                long max_prec, double safety) {
+                H::Ode o = ode_of(ode);
+                std::vector<H::Source> pts = srcs_of(path);
+                std::optional<H::LocalBasis> sb, db;
+                if (!src.is_none()) sb = basis_of(src);
+                if (!dst.is_none()) db = basis_of(dst);
+                std::optional<std::vector<std::vector<H::Source>>> rt;
+                if (!right.is_none()) {
+                    rt.emplace();
+                    for (auto row : right) rt->push_back(srcs_of(row));
+                }
+                H::ConnectOptions opt;
+                opt.digits = digits;
+                opt.max_prec = max_prec;
+                opt.safety = safety;
+                H::BallMatrix B;
+                {
+                    InterruptScope guard;
+                    B = H::connect(o, pts, sb ? &*sb : nullptr, db ? &*db : nullptr, rt ? &*rt : nullptr, opt);
+                }
+                return mat_dict(B);
+            },
+            nb::arg("ode"), nb::arg("path"), nb::arg("src").none(), nb::arg("dst").none(), nb::arg("right").none(),
+            nb::arg("digits") = 30, nb::arg("max_prec") = 1 << 16, nb::arg("safety") = 0.5);
+        m.def("holo_frobenius_coefficients", [=](nb::handle basis, long nterms, long digits) {
+            return H::frobenius_coefficients(basis_of(basis), nterms, digits);
+        });
+        m.def("holo_frobenius_radius", [=](nb::handle basis) { return H::frobenius_radius(basis_of(basis)); });
+        m.def("holo_frobenius_remainder", [=](nb::handle basis, long N, double tau, double logbound, long digits) {
+            return H::frobenius_remainder(basis_of(basis), N, tau, logbound, digits);
+        });
+        m.def("holo_singular_disks", [=](nb::handle ode, long digits) { return H::singular_disks(ode_of(ode), digits); });
+        m.def(
+            "holo_arb_jet",
+            [=](const std::string& kind, nb::handle params, long p, nb::handle z, long order, long digits, bool regularized,
+                int flags) { return H::arb_hyp_jet(kind, srcs_of(params), p, src_of(z), order, digits, regularized, flags); },
+            nb::arg("kind"), nb::arg("params"), nb::arg("p"), nb::arg("z"), nb::arg("order"), nb::arg("digits"),
+            nb::arg("regularized"), nb::arg("flags") = 0);
+        m.def("holo_eval_2f1_terms", [=](nb::handle terms, long digits) {
+            std::vector<std::vector<H::Source>> t;
+            for (auto row : terms) t.push_back(srcs_of(row));
+            return H::eval_2f1_terms(t, digits);
+        });
+        m.def("holo_matrix_op", [=](const std::string& op, long n1, long m1, const std::vector<std::string>& a, long n2,
+                                    long m2, const std::vector<std::string>& b, long digits) {
+            return mat_dict(H::matrix_op(op, n1, m1, a, n2, m2, b, digits));
+        });
+    }
 
 #ifdef WOLFSYMB_WITH_NEURAL
     // Neural simplifier runtime (wolf_neural_module/cpp), when built in.

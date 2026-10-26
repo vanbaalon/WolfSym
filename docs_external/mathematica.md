@@ -129,6 +129,15 @@ column names the `wolfsymb` function when there is one with that name.
 | `Gamma` | `WGamma` | `gamma` | `gamma` | Euler's Gamma function Γ(z) (FacetIR head `Gamma`). |
 | `GraphicsGrid` | `WGraphicsGrid` | `gridPlot` |  | Arrange figures in a grid document (several panels, shared controls). |
 | `GroebnerBasis` | `WGroebnerBasis` | `groebnerBasis` | `groebner_basis` | the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial. |
+| `Hypergeometric0F1` | `WHypergeometric0F1` | `hypergeometric0F1` | `hypergeometric0F1` | the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!). |
+| `Hypergeometric0F1Regularized` | `WHypergeometric0F1Regularized` | `hypergeometric0F1Regularized` | `hypergeometric0F1Regularized` | ₀F₁(; b; z)/Γ(b), entire in b and z. |
+| `Hypergeometric1F1` | `WHypergeometric1F1` | `hypergeometric1F1` | `hypergeometric1F1` | Kummer's confluent hypergeometric function M(a, b, z) = ₁F₁(a; b; z). |
+| `Hypergeometric1F1Regularized` | `WHypergeometric1F1Regularized` | `hypergeometric1F1Regularized` | `hypergeometric1F1Regularized` | ₁F₁(a; b; z)/Γ(b), entire in a, b and z. |
+| `Hypergeometric2F1` | `WHypergeometric2F1` | `hypergeometric2F1` | `hypergeometric2F1` | Gauss's hypergeometric function ₂F₁(a, b; c; z) = Σ (a)ₖ(b)ₖ/(c)ₖ zᵏ/k!. |
+| `Hypergeometric2F1Regularized` | `WHypergeometric2F1Regularized` | `hypergeometric2F1Regularized` | `hypergeometric2F1Regularized` | ₂F₁(a, b; c; z)/Γ(c), entire in a, b and c. |
+| `HypergeometricPFQ` | `WHypergeometricPFQ` | `hypergeometricPFQ` | `hypergeometricPFQ` | the generalized hypergeometric function ₚF_q(a₁…aₚ; b₁…b_q; z) = Σ ∏(aᵢ)ₖ/∏(bⱼ)ₖ zᵏ/k!. |
+| `HypergeometricPFQRegularized` | `WHypergeometricPFQRegularized` | `hypergeometricPFQRegularized` | `hypergeometricPFQRegularized` | ₚF_q(a; b; z)/∏Γ(bⱼ), finite at the lower-parameter poles. |
+| `HypergeometricU` | `WHypergeometricU` | `hypergeometricU` | `hypergeometricU` | Tricomi's confluent hypergeometric function U(a, b, z), the solution of Kummer's ODE with U ~ z^(−a) at infinity. |
 | `IdentityMatrix` | `WIdentityMatrix` | `identity` |  | the n x n identity matrix as a list of rows. |
 | `Im` | `WIm` | `im` | `im` | the imaginary part of z. |
 | `IntegerPart` | `WIntegerPart` | `truncate` | `truncate` | the greatest integer ≤ x. |

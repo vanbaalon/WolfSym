@@ -159,6 +159,15 @@ from .api import (
     fresnelS,
     fresnelC,
     polyLog,
+    hypergeometric0F1,
+    hypergeometric0F1Regularized,
+    hypergeometric1F1,
+    hypergeometric1F1Regularized,
+    hypergeometricU,
+    hypergeometric2F1,
+    hypergeometric2F1Regularized,
+    hypergeometricPFQ,
+    hypergeometricPFQRegularized,
     floor,
     ceil,
     truncate,
@@ -243,6 +252,7 @@ from .eta import EtaAlgebra
 from .api import eta  # the function, not the submodule wolfsymb.eta
 from . import viz  # portable browser graphics; no renderer process at import time
 from . import polylog  # numerics: wolfsymb.polylog.mzv, hpl, G, ...
+from .hypergeom import hyper, hyper_eval, hyper_simplify  # the hypergeometric engine (HG-01..HG-03)
 
 try:  # single source: the version in pyproject.toml, through the installed metadata
     from importlib.metadata import version as _version

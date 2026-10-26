@@ -24,6 +24,7 @@
 #include "poly/poly.hpp"
 #include "polylog/polylog.hpp"
 #include "polylog/rules.hpp"
+#include "hypergeom/heads.hpp"
 
 namespace wolfsymb {
 
@@ -573,6 +574,15 @@ private:
         if (c.head->special == Special::MPL) return true;                   // conservative
         if (c.head->special == Special::HPL)
             return touches_real(at(c.args[0]), -INFINITY, 0) || touches_real(at(c.args[0]), 1, INFINITY);
+        if (hypergeom::is_hyper_head(c.head)) {  // cuts in z: (1, inf) for q+1Fq, (-inf, 0] for U
+            auto h = hypergeom::describe(c);
+            switch (hypergeom::cut_kind(*h)) {
+                case 0: return false;
+                case 1: return touches_real(at(h->z), 1, INFINITY);
+                case 2: return touches_real(at(h->z), -INFINITY, 0);
+                default: return true;
+            }
+        }
         if (c.head->special != Special::None) return false;
         const acb_struct* x = c.args.empty() ? nullptr : at(c.args[0]);
         auto integer_order = [&]() { return is_integer_number(c.args[0]); };
@@ -744,6 +754,10 @@ private:
                         if (is_min) arb_min(acb_realref(r), acb_realref(r), acb_realref(a), prec_);
                         else arb_max(acb_realref(r), acb_realref(r), acb_realref(a), prec_);
                     }
+                    return;
+                }
+                if (hypergeom::is_hyper_head(c.head)) {  // hypergeom/numeric.cpp
+                    hypergeom::evaluate(r, c, [this](const Expr& v) { return at(v); }, prec_);
                     return;
                 }
                 if (c.head->is_derivative() || c.head->builtin == Builtin::None)
@@ -1143,6 +1157,10 @@ std::vector<std::vector<BatchValue>> evaluate_batch(const std::vector<Expr>& out
                     } catch (const NumericalPrecisionError& e) {
                         if (last) give_up(row[j], nullptr, BatchStatus::PrecisionExhausted, e.what());
                         else still.push_back(j);
+                    } catch (const ParameterPole& e) {       // a pole in a parameter (hypergeometric heads)
+                        give_up(row[j], nullptr, BatchStatus::Nonfinite, e.what());
+                    } catch (const NoCertifiedMethod& e) {   // no certified method at this point (HG3/HG4)
+                        give_up(row[j], nullptr, BatchStatus::Unsupported, e.what());
                     } catch (const Error& e) {   // undefined value (arg(0)), a real-only function at a non-real value, ...
                         give_up(row[j], nullptr, BatchStatus::DomainInvalid, e.what());
                     }

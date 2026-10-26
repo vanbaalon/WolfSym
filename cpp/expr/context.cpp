@@ -118,6 +118,13 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::LogIntegral, "logIntegral", "LogIntegral", 1}, {Builtin::Erfi, "erfi", "Erfi", 1},
     {Builtin::FresnelS, "fresnelS", "FresnelS", 1}, {Builtin::FresnelC, "fresnelC", "FresnelC", 1},
     {Builtin::PolyLog, "polyLog", "PolyLog", 2},
+    {Builtin::Hypergeometric0F1, "hypergeometric0F1", "Hypergeometric0F1", 2},
+    {Builtin::Hypergeometric0F1Regularized, "hypergeometric0F1Regularized", "Hypergeometric0F1Regularized", 2},
+    {Builtin::Hypergeometric1F1, "hypergeometric1F1", "Hypergeometric1F1", 3},
+    {Builtin::Hypergeometric1F1Regularized, "hypergeometric1F1Regularized", "Hypergeometric1F1Regularized", 3},
+    {Builtin::HypergeometricU, "hypergeometricU", "HypergeometricU", 3},
+    {Builtin::Hypergeometric2F1, "hypergeometric2F1", "Hypergeometric2F1", 4},
+    {Builtin::Hypergeometric2F1Regularized, "hypergeometric2F1Regularized", "Hypergeometric2F1Regularized", 4},
 };
 const BuiltinInfo* info(Builtin b) {
     for (const auto& i : kBuiltins)
@@ -372,6 +379,8 @@ Special special_from_name(const std::string& name) {
     if (name == "piecewise") return Special::Piecewise;
     if (name == "min") return Special::Min;
     if (name == "max") return Special::Max;
+    if (name == "hypergeometricPFQ") return Special::PFQ;
+    if (name == "hypergeometricPFQRegularized") return Special::PFQRegularized;
     return Special::None;
 }
 

@@ -169,3 +169,36 @@ def test_catalogue_is_json_and_covers_the_builtins():
     assert data["atan2"]["mathematica"] == "ArcTan" and "y first" in data["atan2"]["branch"]
     assert data["Gamma"]["evaluators"]["codegen_complex"] is False
     assert w.capabilities()["function_catalogue"] == "wolfsymb.function_catalogue()"
+
+
+HYPERGEOMETRIC = {   # head -> (constructor taking (params..., z), parameters)
+    "hypergeometric0F1": (w.hypergeometric0F1, [r(1, 3)]),
+    "hypergeometric0F1Regularized": (w.hypergeometric0F1Regularized, [r(1, 3)]),
+    "hypergeometric1F1": (w.hypergeometric1F1, [r(1, 3), r(2, 5)]),
+    "hypergeometric1F1Regularized": (w.hypergeometric1F1Regularized, [r(1, 3), r(2, 5)]),
+    "hypergeometricU": (w.hypergeometricU, [r(1, 3), r(2, 5)]),
+    "hypergeometric2F1": (w.hypergeometric2F1, [r(1, 3), r(1, 2), r(2, 5)]),
+    "hypergeometric2F1Regularized": (w.hypergeometric2F1Regularized, [r(1, 3), r(1, 2), r(2, 5)]),
+    "hypergeometricPFQ": (lambda *a: w.hypergeometricPFQ(a[:2], a[2:-1], a[-1]), [r(1, 3), r(1, 2), r(2, 5), r(7, 4)]),
+    "hypergeometricPFQRegularized": (lambda *a: w.hypergeometricPFQRegularized(a[:2], a[2:-1], a[-1]),
+                                     [r(1, 3), r(1, 2), r(2, 5), r(7, 4)]),
+}
+
+
+@pytest.mark.parametrize("name", sorted(HYPERGEOMETRIC))
+def test_hypergeometric_heads(name):
+    """Parameters first, the argument z last: the claims concern z (HG-01)."""
+    ctor, params = HYPERGEOMETRIC[name]
+    ev = CAT[name]["evaluators"]
+    z, xr, t, p = w.symbol("z"), w.symbol("x", real=True), w.symbol("t"), w.symbol("p")
+    assert ok(lambda: w.evaluate(ctor(*params, r(1, 3)), backend="arb")) == ev["arb_real"]
+    assert ok(lambda: w.evaluate(ctor(*params, r(1, 3) + I / 2), backend="arb")) == ev["arb_complex"]
+    assert ok(lambda: codegen.compile([ctor(*params, xr)], [xr])(np.array([[0.25]]))) == bool(ev["codegen_real"])
+    assert ok(lambda: codegen.compile([ctor(*params, z)], [z], complex=True)) == ev["codegen_complex"]
+    # at z = 0 from the series coefficients (U has a branch point there: refused), elsewhere from d/dz
+    assert ok(lambda: w.series(ctor(*params, t), t, 0, 3)) == (bool(ev["series"]) and name != "hypergeometricU")
+    assert ok(lambda: w.series(ctor(*params, r(1, 4) + t), t, 0, 2)) == bool(ev["series"])
+    assert not has_derivative_head(w.diff(ctor(*params, z), z))                        # closed form in z
+    if CAT[name]["arity"] > 0:
+        assert has_derivative_head(w.diff(ctor(p, *params[1:], z), p))                # a parameter: a head
+    assert w.capabilities() and CAT[name]["mathematica"].startswith("Hypergeometric")

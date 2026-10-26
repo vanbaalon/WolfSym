@@ -553,6 +553,43 @@ erfi.__doc__ = "The imaginary error function erfi(z) = -I erf(I z) = 2/sqrt(pi) 
 fresnelS.__doc__ = "The Fresnel integral S(z) = int_0^z sin(pi t^2/2) dt (entire)."
 fresnelC.__doc__ = "The Fresnel integral C(z) = int_0^z cos(pi t^2/2) dt (entire)."
 
+# Hypergeometric functions (HG-01, docs/hypergeom-contract.md), Mathematica's names, argument order and
+# principal values; certified values by Arb (acb_hypgeom). The regularized forms divide by prod Gamma(b_j)
+# and are finite at the lower-parameter poles where the ordinary functions raise errors.ParameterPole.
+hypergeometric0F1 = _arity_builtin("hypergeometric0F1", "The confluent hypergeometric limit function 0F1(; b; z) = "
+                                   "sum_k z^k / ((b)_k k!) (Mathematica Hypergeometric0F1[b, z]); entire in z.")
+hypergeometric0F1Regularized = _arity_builtin("hypergeometric0F1Regularized", "0F1(; b; z)/Gamma(b), entire in b and z "
+                                              "(Mathematica Hypergeometric0F1Regularized[b, z]).")
+hypergeometric1F1 = _arity_builtin("hypergeometric1F1", "Kummer's function M(a, b, z) = 1F1(a; b; z) = sum_k (a)_k z^k / "
+                                   "((b)_k k!) (Mathematica Hypergeometric1F1[a, b, z]); entire in z.")
+hypergeometric1F1Regularized = _arity_builtin("hypergeometric1F1Regularized", "1F1(a; b; z)/Gamma(b), entire in a, b, z "
+                                              "(Mathematica Hypergeometric1F1Regularized[a, b, z]).")
+hypergeometricU = _arity_builtin("hypergeometricU", "Tricomi's confluent hypergeometric function U(a, b, z) "
+                                 "(Mathematica HypergeometricU[a, b, z]); cut z in (-inf, 0].")
+hypergeometric2F1 = _arity_builtin("hypergeometric2F1", "Gauss's hypergeometric function 2F1(a, b; c; z) = sum_k (a)_k "
+                                   "(b)_k z^k / ((c)_k k!) (Mathematica Hypergeometric2F1[a, b, c, z]); cut z in (1, inf).")
+hypergeometric2F1Regularized = _arity_builtin("hypergeometric2F1Regularized", "2F1(a, b; c; z)/Gamma(c), entire in the "
+                                              "parameters (Mathematica Hypergeometric2F1Regularized[a, b, c, z]).")
+
+
+def _pfq(name, a_list, b_list, z):
+    a_list, b_list = list(a_list), list(b_list)
+    ctx = next((v.context for v in [*a_list, *b_list, z] if isinstance(v, Expr)), None)
+    args = [_as_expr(v, ctx) for v in [len(a_list), len(b_list), *a_list, *b_list, z]]
+    return _core.function(name, -1, args[0].context)(*args)
+
+
+def hypergeometricPFQ(a_list, b_list, z):
+    """The generalized hypergeometric function pFq(a1..ap; b1..bq; z) = sum_k prod (a_i)_k / prod (b_j)_k z^k/k!
+    (Mathematica HypergeometricPFQ[{a..}, {b..}, z]). Stored as the variadic head hypergeometricPFQ(p, q, a.., b.., z);
+    (p, q) = (0, 1), (1, 1), (2, 1) give the fixed heads 0F1, 1F1, 2F1."""
+    return _pfq("hypergeometricPFQ", a_list, b_list, z)
+
+
+def hypergeometricPFQRegularized(a_list, b_list, z):
+    """pFq(a; b; z)/prod Gamma(b_j), finite at the lower-parameter poles (Mathematica HypergeometricPFQRegularized)."""
+    return _pfq("hypergeometricPFQRegularized", a_list, b_list, z)
+
 
 def sqrt(x):
     x = _as_expr(x)

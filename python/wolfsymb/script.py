@@ -3794,7 +3794,19 @@ BUILTINS = {
                     "ellipticPi", "carlsonRF", "carlsonRD", "carlsonRJ", "carlsonRC", "carlsonRG", "jacobiSN",
                     "jacobiCN", "jacobiDN", "jacobiAmplitude", "weierstrassP", "weierstrassPPrime",
                     "weierstrassZeta", "weierstrassSigma", "sinIntegral", "cosIntegral", "sinhIntegral",
-                    "coshIntegral", "logIntegral", "erfi", "fresnelS", "fresnelC", "polyLog")},
+                    "coshIntegral", "logIntegral", "erfi", "fresnelS", "fresnelC", "polyLog",
+                    "hypergeometric0F1", "hypergeometric0F1Regularized", "hypergeometric1F1",
+                    "hypergeometric1F1Regularized", "hypergeometricU", "hypergeometric2F1",
+                    "hypergeometric2F1Regularized")},
+    "hypergeometricPFQ": lambda a, b, z: api.hypergeometricPFQ([_num(v) for v in a], [_num(v) for v in b], _num(z)),
+    "hypergeometricPFQRegularized": lambda a, b, z: api.hypergeometricPFQRegularized(
+        [_num(v) for v in a], [_num(v) for v in b], _num(z)),
+    # the hypergeometric engine (wolfsymb.hypergeom, HG-01..HG-03)
+    "hyper": lambda a, b, z, regularized=False: __import__("wolfsymb.hypergeom", fromlist=["hyper"]).hyper(
+        [_num(v) for v in a], [_num(v) for v in b], _num(z), regularized=bool(regularized)),
+    "hyperSimplify": lambda e, *a: __import__("wolfsymb.hypergeom", fromlist=["hyper_simplify"]).hyper_simplify(_num(e), *a),
+    "hyperEval": lambda e, digits=30: __import__("wolfsymb.hypergeom", fromlist=["hyper_eval"]).hyper_eval(
+        _num(e), digits=int(digits)).value,
     "rootSum": lambda p, form, t: __import__("wolfsymb.rootsum", fromlist=["root_sum"]).root_sum(_num(p), _num(form), t),
     # algebra
     "expand": lambda e, *a: _deep(lambda x: api.expand(x, *a), e), "together": lambda e, *a: _deep(lambda x: api.together(x, *a), e), "cancel": lambda e, *a: _deep(lambda x: api.cancel(x, *a), e),

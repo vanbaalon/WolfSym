@@ -33,6 +33,20 @@ _TO_SYMPY = {
     "erfi": "erfi", "fresnelS": "fresnels", "fresnelC": "fresnelc", "polyLog": "polylog",
 }
 _FROM_SYMPY = {v: k for k, v in _TO_SYMPY.items()}
+
+
+def _hyper_parts(name, args):
+    """(upper, lower, z, regularized) of a hypergeometric head (SymPy arguments), or None."""
+    reg = name.endswith("Regularized")
+    base = name[:-len("Regularized")] if reg else name
+    if base == "hypergeometricPFQ":
+        p, q = int(args[0]), int(args[1])
+        return list(args[2:2 + p]), list(args[2 + p:-1]), args[-1], reg
+    shape = {"hypergeometric0F1": (0, 1), "hypergeometric1F1": (1, 1), "hypergeometric2F1": (2, 1)}.get(base)
+    if shape is None:
+        return None
+    p = shape[0]
+    return list(args[:p]), list(args[p:-1]), args[-1], reg
 # round (ties to even), truncate and fractionalPart (x - truncate x) have no SymPy function with the same
 # convention: they travel as undefined functions of those names.
 _RELATIONS = {"lt": "StrictLessThan", "le": "LessThan", "eq": "Equality", "ne": "Unequality"}
@@ -85,6 +99,11 @@ def to_sympy(e: Expr):
             elif h.is_builtin and h.name in ("true", "false", "not", "unitStep"):
                 r = {"true": lambda: sp.true, "false": lambda: sp.false, "not": lambda: sp.Not(*args),
                      "unitStep": lambda: sp.Heaviside(args[0], 1)}[h.name]()
+            elif h.name.startswith("hypergeometric") and h.name != "hypergeometricU" and _hyper_parts(h.name, args):
+                up, lo, z, reg = _hyper_parts(h.name, args)  # SymPy hyper (HG-02); regularized / prod gamma(b)
+                r = sp.hyper(up, lo, z)
+                if reg:
+                    r = r / sp.Mul(*[sp.gamma(b) for b in lo])
             elif h.is_builtin and h.name in _TO_SYMPY:
                 r = getattr(sp, _TO_SYMPY[h.name])(*args)
             elif h.name in ("and", "or", "min", "max"):
@@ -167,6 +186,8 @@ def from_sympy(s, context=None) -> Expr:
                sp.GreaterThan: api.ge, sp.Equality: api.eq, sp.Unequality: api.ne}.get(type(t))
         if rel is not None:
             return rel(conv(t.lhs), conv(t.rhs))
+        if isinstance(t, sp.hyper):
+            return api.hypergeometricPFQ([conv(a) for a in t.ap], [conv(b) for b in t.bq], conv(t.argument))
         name = t.func.__name__
         if name in _FROM_SYMPY:
             # function() returns the built-in head for built-in names.
