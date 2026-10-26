@@ -1175,3 +1175,33 @@ already-declared minimum**. If they do, run the same paired three-seed
 scratch-fitting and retention protocol. The change tests representation
 diversity as a cheap automatic data source before adding model capacity or
 spending more held inputs. Preserve the first failed probe and all masks.
+
+### Constructor-mechanism coverage audit
+
+The failed reversal probes expose a finer data distinction: both current
+Cayley–Bézout fitting roots declare `linear_elimination`, `nested=False`
+(degrees seven and eleven). The two retired failing inputs declare nested
+linear elimination and `coordinate_pullback/1`. These are different mechanisms
+inside a conservatively shared ancestry component; they are not just new
+coefficients of the mechanisms actually fitted. Factoring and representation
+fanout on the two flat roots does not supply either missing mechanism.
+
+`learning/mechanism_coverage.py` now audits declared recipe/kind/family and
+boolean structural flags, while grouping numeric degree/index/variant as
+instance parameters. It reads metadata only, keeps all existing partitions and
+deduplicates original roots. Against the existing R21 cohort, only **17 of 23**
+records have an ancestry component represented in the actual fitting view,
+and **11 of 23** have a matching declared mechanism. Membership in the frozen
+twelve-group inner-fit allocation is distinct from observed supervision in
+that group. The old measured scores remain unchanged; describe this comparison
+as including mechanism and component shifts within inner-fit ancestry.
+
+Future admission and reports must show these coverage levels before fitting
+or evaluation. Supply new owned **mathematical roots** from the missing nested
+elimination and coordinate-pullback constructors, then vary representations.
+Select unused construction instances with the existing protected equivalence,
+renaming and evaluation-cohort exclusions; do not relabel retired inputs as
+training. Preserve original recipe ancestry and report numeric size coverage
+separately. Require opposite-direction data and the held-free fitting test
+before another evaluation cohort. Do not enlarge the network based on the
+current one-direction probes.
