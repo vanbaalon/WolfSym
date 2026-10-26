@@ -1,0 +1,71 @@
+{
+  "schema": "systematic-fit-contrasts/1/config",
+  "status": "frozen_before_new_teacher_fit_or_fresh_outcomes",
+  "inputs": {
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "staging": {
+      "path": "local/round4-owned-staging-v2/staging.sqlite",
+      "sha256": "12695afe65611c2127941b9e74c59658af78f27c87d507dfb63f5867cb091e5f"
+    },
+    "view": {
+      "path": "local/round20-typed-coverage-v3/labels/fit/view/dataset.json",
+      "sha256": "daaed3f5ff305743d57ac60eb2eef293716cace3625fadd21750874d05fd9d9a"
+    },
+    "registry": {
+      "path": "local/round20-prefix-supervision-v2/registry.json.gz",
+      "sha256": "6e11163601875bdfdc9e22ba1a20ab9a213ad69eb1b2164dba029ea55db9bb0b"
+    },
+    "historical_dataset": {
+      "path": "local/round7-data-controls-v1/views/failure/dataset.json",
+      "sha256": "2edffb7f0f33c150fa061cd922f558ec651b94b3f183a8b87dd5c25b764a8b98"
+    },
+    "previous_confirmation": {
+      "path": "local/round19-bridge-transfer-v1/fresh-confirmation-v3/cohort.json",
+      "sha256": "ac162850a317d79604d4a505bc8ed3c9f9f8fdbc9ff43c876760ab0b98dc9268"
+    }
+  },
+  "historical_garden": "local/round4-owned-teachers-v1/garden/garden.sqlite",
+  "historical_garden_metadata_sha256": "31d9966a391dc6717b17ce3a53193913ccb0562afc14771005274159aa34f654",
+  "protected_corpora": [
+    "local/benchmark-candidate-v3",
+    "local/benchmark-coverage-v2-r2"
+  ],
+  "teacher_budget": {
+    "seconds": 2,
+    "catalogue": "v3",
+    "max_depth": 8,
+    "max_actions": 512,
+    "max_states": 128,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "maximum_panels": 24,
+  "per_component": 3,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "fit_selection": "round robin familiar fit components; least resolved operation/inner/coeff/operand role; at most one query per existing prefix state and three per original fitting root; no return-driven filtering",
+  "training": "scratch paired hidden/visible new return labels; original fitting-only bounds and previous labels; floor weight one; width-zero conditional controller; twenty epochs, batch eight, AdamW 3e-4 wd .01; frozen cost/stop/semantic heads",
+  "fresh_selection": "two unused screened mathematical instances per frozen fitting ancestry group, small then largest available; exclude registered and prefix roots, all historical trained equivalence families, prior confirmation and reserved global validation/test keys; no replacement for failures; report group shortages without relaxing equivalence exclusion, minimum sixteen inputs in eight groups",
+  "evaluation": "same four operation-diverse actions per fresh root, unguided bounded B2 teacher; final models pinned before fresh expressions; masked unresolved returns; no old held tensor access",
+  "primary": "mean fresh resolved-action best-known NS2 regret averaged over all three seeds; compare matched control and constant; component-level paired report, no winner seed selection",
+  "gate": "labels must beat both matched control and constant on fresh ranking; no production or solver gate is cleared",
+  "resources": {
+    "job_seconds_max": 900,
+    "workers": 1,
+    "flint_threads": 1,
+    "mlx_memory_gib": 24
+  },
+  "production_promoted": false,
+  "inner_transfer_expression_access": false,
+  "frozen_test_expression_access": false,
+  "old_holdout_reused_for_selection": false,
+  "minimum_fresh_inputs": 16,
+  "minimum_fresh_components": 8
+}

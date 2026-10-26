@@ -53,7 +53,7 @@ def staging_index(path):
     return index
 
 
-def select(rows, index, base_cases, families, partition, *, identity, protected_keys=(), protected_digests=()):
+def select(rows, index, base_cases, families, partition, *, identity, protected_keys=(), protected_digests=(),allow_shortages=False):
     """Freeze two unused inputs per fit group; fail closed on unknown lineage.
 
     One input is small, one prefers a larger available stratum. All choices are
@@ -121,7 +121,7 @@ def select(rows, index, base_cases, families, partition, *, identity, protected_
             'component': row['component'], 'family_parent_id': min(parent),
             'parent_relation': 'same_constructor_recipe; different instance, not an algebraic derivation',
             'source_split': 'train', 'evaluation_only': True, 'training_admitted': False})
-    selected = []; seen = {k: set(v) for k, v in blocked.items()}; coverage = {}
+    selected = []; seen = {k: set(v) for k, v in blocked.items()}; coverage = {};shortages={}
     groups = sorted({g['canonical_component'] for g in fit.values()})
     for group in groups:
         choices = sorted(candidates[group], key=lambda r: digest_json([VERSION, r['id']]))
@@ -129,7 +129,9 @@ def select(rows, index, base_cases, families, partition, *, identity, protected_
         for preferences in (('100_299', '300_999', '1000_10000'), ('1000_10000', '300_999', '100_299')):
             available = [r for r in choices if all(r[k] not in seen[k] for k in seen)]
             winner = next((r for s in preferences for r in available if r['stratum'] == s), None)
-            if winner is None: raise ValueError('insufficient unused fit inputs: '+group)
+            if winner is None:
+                if not allow_shortages:raise ValueError('insufficient unused fit inputs: '+group)
+                shortages[group]=shortages.get(group,0)+1;continue
             selected.append(winner)
             for k in seen: seen[k].add(winner[k])
     result = {'schema': VERSION, 'identity': identity, 'inner_partition': partition['id'],
@@ -138,6 +140,7 @@ def select(rows, index, base_cases, families, partition, *, identity, protected_
         'training_admitted': False, 'evaluation_only': True, 'frozen_test_expression_access': False,
         'inner_transfer_expression_access': False, 'solver_outcomes_used': False,
         'scope': 'new mathematical instances within familiar constructor ancestry; not template transfer'}
+    if allow_shortages:result['shortages']=shortages
     result['id'] = digest_json(result)
     return result
 

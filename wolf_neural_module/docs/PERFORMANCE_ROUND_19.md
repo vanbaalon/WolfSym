@@ -1000,3 +1000,39 @@ a search-eligible candidate enter an equal-wall-time native B2 versus hybrid
 comparison, with plateau rescue, inference overhead and checked final endpoints
 included in the allowance. Do not tune again against these four inspected
 panels or infer a solver speedup from action-ranking regret.
+
+## Staged systematic contrast and fresh-instance check
+
+`configs/round21_contrast_coverage.json` freezes a fitting-only extension and a
+fresh-instance check before new teacher or model outcomes. Nominate 24 local
+contrasts across nine existing fitting components, balancing underrepresented
+operation/inner-operation/coefficient-operation and syntactic operand roles.
+Use at most one query per prefix state and three per original fitting root;
+exclude resolved duplicate actions and polynomial denominator identity queries.
+All continuations use the same unguided B2 bounds; no outcome filters nominees.
+
+Retain the previous fitting supervision, including the three-panel repair, and
+compare three scratch seeds with the new return labels hidden or visible. Both
+arms use identical inputs, twenty epochs, batches of eight and floor weight one.
+Remove the old held cases before tensor loading or fitting; preserve their fixed
+root-role metadata. Final diagnostic models are pinned before any fresh input is
+decoded or scored. All six models remain ineligible for search.
+
+Metadata selection reserves **23 unused inputs across twelve familiar fitting
+ancestry groups**: thirteen 100–299 leaves, five 300–999, five 1,000–10,000.
+Equivalence and renaming isolation exclude historical trained families, all
+registered and prefix roots, prior confirmations, and reserved global keys.
+Wronskian has only one eligible unique input rather than two; record that
+shortage without relaxing eligibility. A failed input check is not replaced.
+Each input receives four fixed operation-diverse action comparisons with the
+same bounded deterministic teacher. Unresolved actions stay masked. Persist
+evaluation-only markers, and require explicit loader opt-in so these records
+cannot enter a training view through its ordinary loader.
+
+The primary is fresh best-known NS2 ranking regret averaged over all three
+seeds, against the matched control and constant scores. Both comparisons must
+improve to pass this local learning check. Report component-level paired results
+and action-resolution coverage, including shortages and censoring. This is a
+fresh-instance check within familiar ancestry, not a template-transfer or solver
+timing claim. The original closed transfer groups, frozen test set and failed
+curriculum gate remain unchanged.

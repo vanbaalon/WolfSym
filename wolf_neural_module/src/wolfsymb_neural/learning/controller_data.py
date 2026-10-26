@@ -158,7 +158,8 @@ def student_seeds(source_rows,policy,*,maximum=60,budget=None):
 
 def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
     features,dimension=contract(budget.catalogue)
-    if row['split'] not in ('train','validation') or row.get('evaluation_only'):raise ValueError('training/validation provenance required')
+    if row['split'] not in ('train','validation') or (row.get('evaluation_only') and row.get('usage')!='evaluation'):
+        raise ValueError('training/validation provenance or explicit evaluation usage required')
     if not 1<=panel_size<=32 or not 1<=maximum<=200:raise ValueError('teacher shape bound')
     if row.get('candidate_context') is not None or row.get('path_context') is not None:
         context=row.get('candidate_context') or row['path_context']
@@ -313,6 +314,7 @@ def matched(row,*,budget=DEFAULT,panel_size=8,maximum=64):
     metadata={'id':row['id'],'component':row['component'],'split':row['split'],'root':root,'family':family,
               'provenance':row['provenance'],'actions':[a.to_dict() for a in actions],'observations':observations,'catalogue_complete':complete,
               'policy_labels':'matched finite-budget feasible endpoints; alternatives not proven bad','graph_complete':False}
+    if row.get('evaluation_only'):metadata.update(evaluation_only=True,usage='evaluation')
     if row.get('candidate_context') is not None:
         metadata['candidate_context']=row['candidate_context']
     if row.get('proposal_profile') is not None:metadata['proposal_profile']=row['proposal_profile']
@@ -331,6 +333,9 @@ def prepare(rows,output,*,budget=DEFAULT,panel_size=8,maximum=64,seconds=3500,wo
     output=Path(output);output.mkdir(parents=True,exist_ok=True);started=time.monotonic();rows=list(rows)
     if (output/'dataset.json').exists() and not (output/'identity.json').exists():raise FileExistsError('frozen derived view; use a new output directory')
     if len({r['id'] for r in rows})!=len(rows):raise ValueError('duplicate source rows')
+    evaluation=any(r.get('evaluation_only') for r in rows)
+    if evaluation and not all(r.get('evaluation_only') is True and r.get('usage')=='evaluation' for r in rows):
+        raise ValueError('evaluation-only teachers require a separate evaluation dataset')
     components={}
     for r in rows:
         previous=components.setdefault(r['component'],r['split'])
@@ -340,7 +345,7 @@ def prepare(rows,output,*,budget=DEFAULT,panel_size=8,maximum=64,seconds=3500,wo
     pin=output/'identity.json'
     if pin.exists() and load_json(pin)!=identity:raise ValueError('resume identity differs')
     if (output/'dataset.json').exists():
-        _,frozen=load(output)
+        _,frozen=load(output,allow_evaluation=evaluation)
         if frozen['identity']!=identity:raise ValueError('frozen dataset identity differs')
         return frozen
     atomic(pin,(json.dumps(identity,indent=2)+'\n').encode())
@@ -362,6 +367,7 @@ def prepare(rows,output,*,budget=DEFAULT,panel_size=8,maximum=64,seconds=3500,wo
                 metadata={'id':row['id'],'split':row['split'],'component':row['component'],'unresolved':str(e),
                           'provenance':row['provenance'],'teacher_cpu_seconds':computed.get('teacher_cpu_seconds',0),
                           'teacher_wall_seconds':computed.get('teacher_wall_seconds',0)}
+                if evaluation:metadata.update(evaluation_only=True,usage='evaluation')
                 atomic(path,json.dumps(metadata).encode());cases.append(metadata);continue
             _domain_slot(store,graph)
             admitted=store.admit(graph)
@@ -386,12 +392,16 @@ def prepare(rows,output,*,budget=DEFAULT,panel_size=8,maximum=64,seconds=3500,wo
     if len(cases)!=len(rows):return {'status':'checkpointed','completed':len(cases),'total':len(rows)}
     manifest={'schema':VERSION,'identity':identity,'cases':cases,'garden':summary,'frozen_test_opened':False,
               'promotion_ready':False,'source_rows_count':len(rows),'garden_directory':str(Path(garden_directory).resolve()) if garden_directory else str((output/'garden').resolve()),'seconds':time.monotonic()-started}
+    if evaluation:manifest.update(evaluation_only=True,usage='evaluation')
     manifest['id']=digest_json(manifest);atomic(output/'dataset.json',(json.dumps(manifest,indent=2)+'\n').encode());return manifest
 
 
-def load(directory,*,allow_legacy=False,require_clean_teacher=False):
+def load(directory,*,allow_legacy=False,require_clean_teacher=False,allow_evaluation=False):
     directory=Path(directory);manifest=_manifest(directory/'dataset.json');body=dict(manifest);ident=body.pop('id')
     if digest_json(body)!=ident or manifest['schema']!=VERSION or manifest['identity']['features'] not in ({FEATURES,'arithmetic-relations/2','arithmetic-relations/3'} if allow_legacy else {FEATURES,contract('v3')[0]}):raise ValueError('dataset identity differs')
+    if not allow_evaluation and (manifest.get('evaluation_only') or any(r.get('evaluation_only') or
+            r.get('provenance',{}).get('evaluation_only') for r in manifest['cases'])):
+        raise ValueError('evaluation-only data cannot enter a training loader')
     splits={'train':[],'validation':[]};owners={}
     for row in manifest['cases']:
         if row['split'] not in splits or owners.setdefault(row['component'],row['split'])!=row['split']:raise ValueError('dataset ancestry split')
