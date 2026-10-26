@@ -1,0 +1,81 @@
+{
+  "schema": "owned-mechanism-admission/1/config",
+  "status": "frozen_before_rescreen_teacher_and_fit_outcomes",
+  "inputs": {
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "staging": {
+      "path": "local/round4-owned-staging-v2/staging.sqlite",
+      "sha256": "12695afe65611c2127941b9e74c59658af78f27c87d507dfb63f5867cb091e5f"
+    },
+    "view": {
+      "path": "local/round21-contrast-coverage-v5/labels/fit-view/dataset.json",
+      "sha256": "b7584d96308f0d7fa7c4144225e6175aea4c5ca9178af2d3441e755e9a8fc97a"
+    },
+    "candidates": {
+      "path": "local/round22-representation-probe-v1/next-fit-candidates.json",
+      "sha256": "2743a7bbf219926329fd3a9501b07d52cf84c4ffdff8d3b90e6dc8ffc5a72b46"
+    },
+    "old_confirmation": {
+      "path": "local/round19-bridge-transfer-v1/fresh-confirmation-v3/cohort.json",
+      "sha256": "ac162850a317d79604d4a505bc8ed3c9f9f8fdbc9ff43c876760ab0b98dc9268"
+    },
+    "recent_confirmation": {
+      "path": "local/round21-contrast-coverage-v5/fresh-cohort.json",
+      "sha256": "7571eca957b6e3b44e2327492aced9d4b714fc529d5dd8f4ce74d923d734ed76"
+    },
+    "prior_receipt": {
+      "path": "reports/round22_factoring_probes.json",
+      "sha256": "2a634ea9e2b928bd55f037c9e17c3a162e649a551441d3761481342a3df39b1c"
+    }
+  },
+  "evaluation_cohort_inputs": [
+    "old_confirmation",
+    "recent_confirmation"
+  ],
+  "protected_corpora": [
+    "local/benchmark-candidate-v3",
+    "local/benchmark-coverage-v2-r2"
+  ],
+  "mechanisms": [
+    "nested_elimination",
+    "coordinate_pullback"
+  ],
+  "minimum_roots_per_mechanism": 4,
+  "admission": "same registered constructor schema/kind/family within existing fit ancestry; current-runtime source, guard, canonical, renaming and structural checks; distinct root IDs; no replacement for failed inputs; original partition and holdout unchanged",
+  "teacher_budget": {
+    "seconds": 2,
+    "catalogue": "v3",
+    "max_depth": 8,
+    "max_actions": 512,
+    "max_states": 128,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "teacher": "all admitted original roots, factor/num(factor)/den(factor) at root, identical unguided B2 continuation budgets; no return filtering",
+  "direction_margin": 0.01,
+  "minimum_direction_panels": 2,
+  "maximum_probe_regret": 0.01,
+  "maximum_retention_regret_increase": 0.01,
+  "training": "only after direction coverage; same old fitting-only view plus new hidden/visible labels; all three scratch seeds; width-zero conditional controller; twenty epochs, batch eight, floor weight one, benefit-only heads",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "capacity_diagnostic": "NumPy minimum-norm least-squares on observed root-minus-num fitting pairs using exact conditional benefit design; not a trained search model or generalization evidence",
+  "gate": "at least two resolved examples of each factoring direction; every visible-label seed new-panel regret <= .01 and old-fitting regret <= paired control + .01; diagnostic fitting adequacy only",
+  "resources": {
+    "job_seconds_max": 900,
+    "workers": 1,
+    "flint_threads": 1,
+    "mlx_working_set_gib": 24
+  },
+  "evaluation_expressions_opened": false,
+  "inner_transfer_expressions_opened": false,
+  "frozen_test_expressions_opened": false,
+  "production_promoted": false
+}

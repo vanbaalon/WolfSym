@@ -1247,3 +1247,37 @@ instances of these mechanisms, not the retired evaluation inputs; run the paired
 action teacher and require both useful factoring directions before retraining.
 Report mechanism coverage before spending another evaluation cohort. This
 changes data acquisition; it does not claim model or solver improvement.
+
+## Staged admission of missing constructor mechanisms — 26 October 2026
+
+`configs/round23_mechanism_admission.json` freezes current-runtime rescreening
+and paired factoring teachers for the twelve staged candidates before new
+source, teacher or fitting outcomes. Recheck source descriptors, canonical,
+renaming and structural keys, guarded independent arithmetic, previous
+evaluation cohorts and protected global keys. Exclude reused current fitting
+roots and any non-fit ancestry. Failures are recorded without replacement;
+require at least four admitted roots per mechanism before collecting teachers.
+
+An admission supplement binds every new mathematical root to an original
+registered anchor with the same constructor schema/kind/family inside frozen
+fitting ancestry. The relation explicitly records constructor ancestry, not an
+algebraic derivation. Keep the new `source_root_id`, original partition and
+original twenty-root holdout unchanged. Ordinary controller training still
+rejects evaluation-only records. The fitting view contains prior fitting data
+and newly admitted roots only; these diagnostic checkpoints remain ineligible
+for search.
+
+At every admitted original root compare `factor`, `num(factor)` and
+`den(factor)` under equal unguided B2 budgets. Retain masks and best-known
+returns. Two resolved examples of each root-versus-numerator factoring direction
+above the quantized 0.01 margin are required before training. If covered, compare
+hidden/visible new labels in three matched scratch seeds, twenty epochs and
+batches of eight. Every visible-label seed must attain new-panel regret at most
+0.01 and old-fitting regret no more than 0.01 above its paired control. This
+tests fitting adequacy, not generalization or solver performance.
+
+A separate NumPy least-squares diagnostic uses the exact linear benefit-head
+feature design on the new fitting pairs. It can expose aliased opposite labels
+or demonstrate linear fitting capacity when the mixed optimizer fails. It is
+not a search checkpoint, training recipe or held result. No previous evaluation
+expression, reserved transfer expression or frozen test expression is reopened.
