@@ -2,8 +2,9 @@
 // complex double inputs, for plotting and batch evaluation. A polyalgorithm per point (power series, the
 // 2F1 transformation graph chosen by region and degeneracy, Taylor transport of the Gauss ODE where every
 // transformation converges slowly -- near e^(+-i pi/3) and at integer parameter differences --, large-|z|
-// asymptotics for 1F1/U/0F1) with a running error estimate per point; points whose estimated relative error
-// exceeds the tolerance are recomputed with Arb (acb_hypgeom at escalating precision) or flagged. Never silently
+// asymptotics for 1F1/U/0F1, Taylor transport of Kummer's equation for U between the small- and large-|z|
+// regions, inward for Re z >= 0 and outward for Re z < 0) with a running error estimate per point; points whose
+// estimated relative error exceeds the tolerance are recomputed with Arb (acb_hypgeom at escalating precision) or flagged. Never silently
 // wrong: every value carries its status and an error estimate (an Arb radius for the fallback points).
 //
 // Branches are those of the heads (docs/hypergeom-contract.md): 2F1/q+1Fq cut (1, inf) continuous from below,
@@ -38,7 +39,7 @@ enum Method : int8_t {
     mInvZ = 4,           // 1/z connection (DLMF 15.8.2)
     mInvOneMinusZ = 5,   // 1/(1 - z) connection (DLMF 15.8.3)
     mOneMinusInvZ = 6,   // 1 - 1/z connection (A&S 15.3.9)
-    mODE = 7,            // Taylor transport of the Gauss ODE
+    mODE = 7,            // Taylor transport of the Gauss ODE (2F1), of Kummer's equation (U) or of the q+1Fq equation
     mAsymptotic = 8,     // large-|z| expansion (DLMF 13.7.2, 13.7.3, 10.40.5)
     mKummer = 9,         // Kummer's transformation M(a,b,z) = e^z M(b-a,b,-z)
     mConnection = 10,    // U through two M's (DLMF 13.2.42)

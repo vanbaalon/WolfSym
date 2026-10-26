@@ -89,6 +89,13 @@ def plot(expressions, *, variable=None, domain=None, parameters=None, exclusions
         variable = next(iter(candidates)) if candidates else api.symbol(name, context=exprs[0].context if isinstance(exprs[0], Expr) else None)
     if not isinstance(variable, Expr) or not variable.is_symbol() or domain is None:
         raise ValueError('supply a native variable and finite domain')
+    if len(exprs) == 1 and not parameters:
+        from .hypergeometric import delegate_plot
+        delegated = delegate_plot(exprs, variable, domain, {
+            'title': title or None, 'width': width if width != 840 else None,
+            'height': height if height != 500 else None, 'exclusions': list(exclusions) or None})
+        if delegated is not None:  # a hypergeometric head: sampled by the fast path (the browser cannot evaluate it)
+            return delegated
     parameters = parameters or {}
     inputs = {variable: api.digest(variable)}
     records = [{'id': inputs[variable], 'name': variable.name, 'latex': api.latex(variable)}]

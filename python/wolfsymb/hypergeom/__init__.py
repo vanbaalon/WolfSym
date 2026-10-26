@@ -101,6 +101,11 @@ __all__ += ["UnitArgument", "hyper_unit_argument", "pfq_near_one", "buhring_coef
             "hyper_mb_value", "hyper_divergent", "hyper_formal_series", "FormalSeries", "DivergentValue",
             "EpsilonExpansion", "hyper_epsilon_expand", "hyper_parameter_derivative", "pfq_parameter_derivative",
             "hyper_parameter_series"]
+# mixed and directional parameter derivatives beyond the unit disk (pderiv.py: the block system of the derivative
+# family, certified Pfaffian transport)
+from .pderiv import pfq_mixed_derivative, pfq_directional_series
+
+__all__ += ["pfq_mixed_derivative", "pfq_directional_series"]
 
 # ---- integration: Appell heads appellF1..appellF4 in the core (C++ heads; values: double series or the HG5 Pfaffian
 # continuation through the evaluator's numeric hook), their reductions in hyper_simplify and their planner graph

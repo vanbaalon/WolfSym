@@ -1818,6 +1818,46 @@
    "page": "sinIntegral.md"
   },
   {
+   "name": "cot",
+   "summary": "the secant 1/cos(z).",
+   "usage": [
+    [
+     "sec(z)",
+     "the secant 1/cos(z)."
+    ],
+    [
+     "csc(z)",
+     "the cosecant 1/sin(z)."
+    ],
+    [
+     "cot(z)",
+     "the cotangent cos(z)/sin(z)."
+    ]
+   ],
+   "example": "series(sec(x), x, 0, 6)",
+   "page": "sec.md"
+  },
+  {
+   "name": "coth",
+   "summary": "the hyperbolic secant 1/cosh(z).",
+   "usage": [
+    [
+     "sech(z)",
+     "the hyperbolic secant 1/cosh(z)."
+    ],
+    [
+     "csch(z)",
+     "the hyperbolic cosecant 1/sinh(z)."
+    ],
+    [
+     "coth(z)",
+     "the hyperbolic cotangent cosh(z)/sinh(z)."
+    ]
+   ],
+   "example": "series(sech(x), x, 0, 4)",
+   "page": "sech.md"
+  },
+  {
    "name": "count",
    "summary": "the number of elements of list equal to x.",
    "usage": [
@@ -1840,6 +1880,46 @@
    ],
    "example": "covariant_derivative(T(a, b), -c)",
    "page": "covariant_derivative.md"
+  },
+  {
+   "name": "csc",
+   "summary": "the secant 1/cos(z).",
+   "usage": [
+    [
+     "sec(z)",
+     "the secant 1/cos(z)."
+    ],
+    [
+     "csc(z)",
+     "the cosecant 1/sin(z)."
+    ],
+    [
+     "cot(z)",
+     "the cotangent cos(z)/sin(z)."
+    ]
+   ],
+   "example": "series(sec(x), x, 0, 6)",
+   "page": "sec.md"
+  },
+  {
+   "name": "csch",
+   "summary": "the hyperbolic secant 1/cosh(z).",
+   "usage": [
+    [
+     "sech(z)",
+     "the hyperbolic secant 1/cosh(z)."
+    ],
+    [
+     "csch(z)",
+     "the hyperbolic cosecant 1/sinh(z)."
+    ],
+    [
+     "coth(z)",
+     "the hyperbolic cotangent cosh(z)/sinh(z)."
+    ]
+   ],
+   "example": "series(sech(x), x, 0, 4)",
+   "page": "sech.md"
   },
   {
    "name": "delete",
@@ -2847,7 +2927,7 @@
    "usage": [
     [
      "hypergeom.hyper_epsilon_expand(F, eps, order)",
-     "the Laurent expansion in eps of pFq with parameters a_i0 + α_i eps, b_j0 + β_j eps: HPL coefficients (MZVs at z = 1) for integer base points, else a holonomic answer with certified numerics."
+     "the Laurent expansion in eps of pFq with parameters a_i0 + α_i eps, b_j0 + β_j eps: HPL coefficients (MZVs at z = 1) for integer base points; at half-integer base points HPLs/MPLs of an algebraic cover (u = (1 − √(1−z))/(1 + √(1−z)), u = √z or u = 2z − 2√(z² − z): letters {0, ±1} or {0, 1, 2}) where the family is polylogarithmic; else a holonomic answer with certified numerics (also beyond |z| < 1)."
     ]
    ],
    "example": "hyperEpsilonExpand(hypergeometric2F1(1, e, 1 + e, z), e, 2)",
@@ -4828,6 +4908,46 @@
    ],
    "example": "search(\"bessel\")",
    "page": "search.md"
+  },
+  {
+   "name": "sec",
+   "summary": "the secant 1/cos(z).",
+   "usage": [
+    [
+     "sec(z)",
+     "the secant 1/cos(z)."
+    ],
+    [
+     "csc(z)",
+     "the cosecant 1/sin(z)."
+    ],
+    [
+     "cot(z)",
+     "the cotangent cos(z)/sin(z)."
+    ]
+   ],
+   "example": "series(sec(x), x, 0, 6)",
+   "page": "sec.md"
+  },
+  {
+   "name": "sech",
+   "summary": "the hyperbolic secant 1/cosh(z).",
+   "usage": [
+    [
+     "sech(z)",
+     "the hyperbolic secant 1/cosh(z)."
+    ],
+    [
+     "csch(z)",
+     "the hyperbolic cosecant 1/sinh(z)."
+    ],
+    [
+     "coth(z)",
+     "the hyperbolic cotangent cosh(z)/sinh(z)."
+    ]
+   ],
+   "example": "series(sech(x), x, 0, 4)",
+   "page": "sech.md"
   },
   {
    "name": "select",

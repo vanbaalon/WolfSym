@@ -42,8 +42,17 @@ _MAX_DEPTH = 6
 def _integrate_algebraic_top(f, x, sample):
     f = api._as_expr(f)
     f, back, sample = _constant_radicals(f, x, sample)
+    back2 = {}
     with E.region({x}):
         F = _integrate_algebraic(f, x, sample)
+        if F is None:
+            # second try: irreducible quartic radicands split into real quadratics over Q(sqrt d) (r = sqrt d a
+            # parameter: the torsion test does not decide with it, so only after the plain attempt)
+            f2, back2, sample2 = _split_quartics(f, x, sample)
+            if back2:
+                f, sample = f2, sample2
+                back = {**back, **back2}
+                F = _integrate_algebraic(f, x, sample)
         if F is None:
             return None
         if back:
@@ -56,7 +65,120 @@ def _integrate_algebraic_top(f, x, sample):
                 F = C
         except Exception:  # noqa: BLE001
             pass
+    if back2 and api.leaf_count(F) > 1500:
+        return None          # a quartic split over Q(sqrt d) with a third-kind part: complex Carlson forms, huge and local
     return F
+
+
+def _quartic_over_field(g, x):
+    """For an irreducible quartic g in x with rational coefficients: (d, F1, F2) with g = lc F1 F2, F1, F2 monic
+    quadratics with coefficients in Q(sqrt d) written with r = sqrt(d) as (polynomials in x and the symbol
+    returned), found from a rational root y0 of the resolvent cubic y^3 - b y^2 + (a c - 4 e) y - (a^2 e - 4 b e + c^2)
+    of the monic quartic x^4 + a x^3 + b x^2 + c x + e; None otherwise."""
+    from fractions import Fraction
+    try:
+        cs = api.coefficients(api.expand(g), x)
+        lc = Fraction(str(cs[4]))
+        a, b, c, e = (Fraction(str(cs.get(k, 0))) / lc for k in (3, 2, 1, 0))
+    except Exception:  # noqa: BLE001
+        return None
+    if max(cs) != 4:
+        return None
+    # rational roots of the resolvent (rational root theorem on the integer-scaled cubic)
+    k1, k2, k3 = -b, a * c - 4 * e, -(a * a * e - 4 * b * e + c * c)
+    roots = []
+    y = api.symbol("wsResY")
+    cub = api.rational(1) * y ** 3 + api.rational(k1.numerator, k1.denominator) * y ** 2 + \
+        api.rational(k2.numerator, k2.denominator) * y + api.rational(k3.numerator, k3.denominator)
+    try:
+        fl = api.factor(cub)
+    except Exception:  # noqa: BLE001
+        return None
+    for fac in (fl.args if fl.kind == "mul" else [fl]):
+        base = fac.args[0] if fac.kind == "pow" else fac
+        if y in api.free_symbols(base) and api.degree(api.expand(base), y) == 1:
+            cc = api.coefficients(api.expand(base), y)
+            roots.append(-Fraction(str(cc.get(0, 0))) / Fraction(str(cc[1])))
+
+    def sqfree(q):
+        """(m, d) with q = m^2 d, d a squarefree integer (q rational)."""
+        n = q.numerator * q.denominator
+        sgn = -1 if n < 0 else 1
+        n = abs(n)
+        m, p = 1, 2
+        while p * p <= n:
+            while n % (p * p) == 0:
+                n //= p * p
+                m *= p
+            p += 1
+        return Fraction(m, q.denominator), sgn * n
+    for y0 in roots:
+        D1 = a * a - 4 * b + 4 * y0          # (p - p')^2
+        D2 = y0 * y0 - 4 * e                 # (q - q')^2
+        parts = [sqfree(D) if D != 0 else (Fraction(0), 1) for D in (D1, D2)]
+        ds = {dd for (m, dd), D in zip(parts, (D1, D2)) if D != 0 and dd != 1}
+        if len(ds) != 1:
+            continue
+        d = ds.pop()
+        if d < 0:
+            continue                         # imaginary quadratic field: no real factorisation
+        r = api.symbol(f"wsQuarticR{d}")
+        m1, d1 = parts[0]
+        m2, d2 = parts[1]
+        u = api.rational(m1.numerator, m1.denominator) * (r if d1 == d else 1) if D1 != 0 else api.number(0)
+        v = api.rational(m2.numerator, m2.denominator) * (r if d2 == d else 1) if D2 != 0 else api.number(0)
+        A = api.rational(a.numerator, a.denominator)
+        Y = api.rational(y0.numerator, y0.denominator)
+        C = api.rational(c.numerator, c.denominator)
+        for sgn in (1, -1):                  # p q' + p' q = c fixes the relative sign
+            p1, p2 = (A + u) / 2, (A - u) / 2
+            q1, q2 = (Y + sgn * v) / 2, (Y - sgn * v) / 2
+            chk = api.expand(p1 * q2 + p2 * q1 - C)
+            chk = api.expand(api.substitute(chk, {r: api.sqrt(d)}))
+            if chk == 0:
+                F1, F2 = x ** 2 + p1 * x + q1, x ** 2 + p2 * x + q2
+                return d, r, api.rational(lc.numerator, lc.denominator), F1, F2
+    return None
+
+
+def _split_quartics(f, x, sample):
+    """Square roots of irreducible quartics that split into real quadratics over a real quadratic field Q(sqrt d)
+    (x^4 + x^3 + x^2 + x + 1 over Q(sqrt 5)): the radicand written as the product of the two quadratics with
+    r = sqrt(d) a parameter (the reduction over Q(r) is valid at r = sqrt(d)); (f, {r: sqrt(d)}, sample)."""
+    from .calculus import _walk
+    reps = {}
+    for n in E._pows(f):
+        if n.kind == "pow" and E._half_integer(n.args[1]) and x in api.free_symbols(n.args[0]):
+            base = api.factor(api.together(n.args[0]))
+            for g in (base.args if base.kind == "mul" else [base]):
+                gg = g.args[0] if g.kind == "pow" else g
+                if x not in api.free_symbols(gg) or api.free_symbols(gg) != {x} or str(gg) in reps:
+                    continue
+                try:
+                    if api.degree(api.expand(gg), x) != 4:
+                        continue
+                except Exception:  # noqa: BLE001
+                    continue
+                q = _quartic_over_field(gg, x)
+                if q is not None:
+                    reps[str(gg)] = (gg, q)
+    if not reps:
+        return f, {}, sample
+    sub = {}
+    smp = dict(sample)
+    back = {}
+    for gg, (d, r, lc, F1, F2) in reps.values():
+        sub[gg] = lc * F1 * F2
+        smp[r] = api.sqrt(d)
+        back[r] = api.sqrt(d)
+
+    def rep(m, new):
+        m = api.rebuild(m, new) if new else m
+        if m in sub:
+            return sub[m]
+        return m
+    g = _walk(f, rep, {})
+    return g, back, smp
 
 
 def _constant_radicals(f, x, sample):

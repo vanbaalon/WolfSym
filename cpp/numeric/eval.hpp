@@ -16,7 +16,9 @@ struct BallResult {
     std::string real;  // midpoints with the requested number of digits
     std::string imag;
     double real_d = 0, imag_d = 0;
-    double radius = 0;  // max of the real and imaginary radii (as a double)
+    double radius = 0;  // max of the real and imaginary radii (as a double: an upper bound, saturating at 2^-1000
+                        // for tiny radii and inf beyond the double range)
+    std::string radius_exact;  // the same radius exactly, "m e" = m * 2^e (decimal integers; "0 0"; "inf")
     // False when a truncation error was only estimated, not bounded (eta words
     // of depth >= 2 use the last term of an asymptotic series): the ball is then
     // strong evidence, not a certified enclosure.

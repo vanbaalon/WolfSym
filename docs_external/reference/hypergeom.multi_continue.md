@@ -9,6 +9,7 @@
 
 - Every segment is checked against the singular locus: a segment meeting it is refused (UnsupportedDomainError), never stepped through.
 - Germs carry winding numbers around each component (the abelian class of the path); ``same_class`` compares them. Equal winding vectors are necessary, not sufficient, for homotopy.
+- For the F1 arrangement ``germ.path_class()`` is the exact homotopy class of the path relative to the principal one (``.local``: certified principal sheet of F) and ``germ.same_sheet(other)`` decides whether two germs agree (hypergeom.sheets).
 
 ## Examples
 
@@ -20,7 +21,7 @@ down = multi_continue(H, [b, ((1, R(-1, 2)), R(1, 4)), (R(3, 2), R(1, 4))], digi
 up.value, down.value
 ```
 ```text
-= (CBall([1.24190062899153644665553414924168844403346714 +/- 9.08e-45] + [0.44108676879766275479841788528318593553156646 +/- 9.08e-45]*I), CBall([1.24190062899153644665553414924168844403346714 +/- 9.08e-45] + [-0.44108676879766275479841788528318593553156646 +/- 9.08e-45]*I))
+= (CBall([1.24190062899153644665553414924168844403346714 +/- 9.09e-45] + [0.44108676879766275479841788528318593553156646 +/- 9.09e-45]*I), CBall([1.24190062899153644665553414924168844403346714 +/- 9.09e-45] + [-0.44108676879766275479841788528318593553156646 +/- 9.09e-45]*I))
 ```
 
 ```python
@@ -28,6 +29,13 @@ up.winding['x - 1'], down.winding['x - 1'], up.same_class(down)
 ```
 ```text
 = (-0.5, 0.5, False)
+```
+
+```python
+up.path_class(), down.path_class(), up.same_sheet(down).verdict
+```
+```text
+= (PathClass(x1^-1), PathClass(1 (trivial)), 'different')
 ```
 
 ### Options
@@ -38,7 +46,7 @@ F = appell_f1()
 multi_continue(F, [(R(1, 2), R(1, 4)), ((1, R(1, 2)), R(1, 4)), (R(3, 2), R(1, 4))], digits=20, values=vals).value
 ```
 ```text
-= [1.24190062899153644665553414924168844403346714 +/- 9.08e-45] + [0.44108676879766275479841788528318593553156646 +/- 9.08e-45]*I
+= [1.24190062899153644665553414924168844403346714 +/- 9.09e-45] + [0.44108676879766275479841788528318593553156646 +/- 9.09e-45]*I
 ```
 
 ### Possible issues

@@ -112,16 +112,19 @@ class HyperResult:
         a = self._cball()
         b = other._cball() if isinstance(other, HyperResult) else None
         with mp.workdps(digits + 30):
+            def fr(x):
+                return mp.mpf(x.numerator) / x.denominator
+
             def mid(r, cb):
                 if cb is not None:
-                    return cb.to_mpc(digits + 30), mp.mpf(float(cb.re_rad)) + mp.mpf(float(cb.im_rad))
+                    return cb.to_mpc(digits + 30), fr(cb.re_rad) + fr(cb.im_rad)
                 v = r.value
                 return mp.mpc(mp.mpf(v.real), mp.mpf(v.imag)), mp.mpf(0)
             m1, r1 = mid(self, a)
             if isinstance(other, HyperResult):
                 m2, r2 = mid(other, b)
             elif isinstance(other, CBall):
-                m2, r2 = other.to_mpc(digits + 30), mp.mpf(float(other.re_rad)) + mp.mpf(float(other.im_rad))
+                m2, r2 = other.to_mpc(digits + 30), fr(other.re_rad) + fr(other.im_rad)
             else:
                 m2, r2 = mp.mpc(other), mp.mpf(0)
             return bool(abs(m1 - m2) + r1 + r2 <= mp.mpf(10) ** (-digits) * abs(m1))
@@ -208,7 +211,7 @@ def _prepare(expr, z, substitutions):
 def hyper_eval(expr, z=None, digits: int = 30, substitutions=None, *, certified: bool = True, path=None,
                method: str = "auto", goal: str = "certified", allow=None, anchor="auto", plan=None,
                cache: bool = False, crosscheck: bool = False, summation: str | None = None,
-               direction=None) -> HyperResult:
+               direction=None, convention: str = "principal") -> HyperResult:
     """Evaluate a hypergeometric expression through the representation planner (hypergeom.planner).
 
     Returns a HyperResult: ``value`` (a certified Ball, or the exact number when the expression folds),
@@ -221,7 +224,8 @@ def hyper_eval(expr, z=None, digits: int = 30, substitutions=None, *, certified:
     independent checks (Euler quadrature of a shift anchor, the symbolic certificate, the resonant formula).
     ``summation`` ("mb" or "borel") and ``direction``: the only way to a value of a divergent pFq (p > q + 1).
     Appell heads (appellF1..F4) and parameter-derivative nodes (hypergeometricPFQDerivative, derivative heads of
-    0F1/1F1/2F1) are planned by their own graphs (hyper_plan).
+    0F1/1F1/2F1) are planned by their own graphs (hyper_plan); ``convention="mathematica"`` selects Mathematica's
+    AppellF3 where its rule is known (appell.plan_appell; default "principal").
     ``certified=True`` (default) never returns an unenclosed value: NoCertifiedMethod is raised when no certified
     route exists; ``certified=False`` admits a heuristic value (trust "heuristic", warning W_HEURISTIC).
     Raises errors.ParameterPole at a pole of the ordinary function."""
@@ -240,6 +244,8 @@ def hyper_eval(expr, z=None, digits: int = 30, substitutions=None, *, certified:
                 cache=cache)
     if summation is not None or direction is not None:
         opts.update(summation=summation, direction=direction)
+    if convention != "principal":
+        opts.update(convention=convention)
     if not heads:
         ep = EvalPlan(steps=["no hypergeometric head: Arb evaluation of the expression"], precision_digits=digits)
         ball = api.evaluate(e, backend="arb", digits=digits)

@@ -235,6 +235,33 @@ def _dyadic_dump(x: Fraction, rad: Fraction) -> str:
     return f"{enc(mid)} {enc(rad)}"
 
 
+def _flog10(x: Fraction) -> float:
+    """log10 of a positive Fraction of any size."""
+    return math.log10(x.numerator) - math.log10(x.denominator)
+
+
+def _fsafe(x) -> float:
+    """float(x) without OverflowError (beyond the double range: +-inf; display fields only)."""
+    try:
+        return float(x)
+    except OverflowError:
+        return math.inf if x > 0 else -math.inf
+
+
+def rad_text(r: Fraction) -> str:
+    """A radius (>= 0) as the exact-radius text of api.Ball: "m e" = m * 2^e, exact for dyadic radii, else rounded
+    up to 64 significant bits."""
+    r = Fraction(r)
+    if r == 0:
+        return "0 0"
+    d = r.denominator
+    if d & (d - 1) == 0:
+        return f"{r.numerator} {-(d.bit_length() - 1)}"
+    e = r.numerator.bit_length() - d.bit_length() - 64
+    m = -((-r.numerator << max(0, -e)) // (d << max(0, e)))      # ceil(r / 2^e)
+    return f"{m} {e}"
+
+
 class CBall:
     """A complex ball [re +- re_rad] + [im +- im_rad] i with exact (Fraction) midpoints and radii.
 
@@ -319,20 +346,34 @@ class CBall:
 
     @property
     def radius(self) -> float:
-        return float(max(self.re_rad, self.im_rad))
+        """max of the radii as a double upper bound (the smallest subnormal for nonzero radii below the double range,
+        inf above it); ``radius_exact`` is the exact Fraction."""
+        r = max(self.re_rad, self.im_rad)
+        if r == 0:
+            return 0.0
+        try:
+            f = float(r)
+        except OverflowError:
+            return math.inf
+        return f if f > 0 else 5e-324
+
+    @property
+    def radius_exact(self) -> Fraction:
+        return max(self.re_rad, self.im_rad)
 
     def abs_upper(self) -> float:
         return math.hypot(float(abs(self.re) + self.re_rad), float(abs(self.im) + self.im_rad))
 
     def accuracy_digits(self) -> float:
-        """log10(|mid| / radius) (inf for exact balls)."""
-        r = self.radius
-        m = math.hypot(float(self.re), float(self.im))
+        """log10(|mid| / radius) (inf for exact balls), exact in the exponents: radii and midpoints far outside the
+        double range (very high precision, huge or tiny values) give the right number of digits."""
+        r = max(self.re_rad, self.im_rad)
         if r == 0:
             return math.inf
-        if m == 0:
+        m2 = self.re * self.re + self.im * self.im
+        if m2 == 0:
             return -math.inf
-        return math.log10(m / r)
+        return 0.5 * _flog10(m2) - _flog10(r)
 
     def to_mpc(self, dps: int = 60):
         import mpmath
@@ -350,7 +391,8 @@ class CBall:
                 ref = ref.to_mpc(dps)
             r = mpmath.mpc(ref)
             m = self.to_mpc(dps)
-            err = abs(m - r) + mpmath.mpf(float(self.re_rad)) + mpmath.mpf(float(self.im_rad))
+            err = (abs(m - r) + mpmath.mpf(self.re_rad.numerator) / self.re_rad.denominator
+                   + mpmath.mpf(self.im_rad.numerator) / self.im_rad.denominator)
             return bool(err <= mpmath.mpf(10) ** (-digits) * abs(r))
 
     def __complex__(self):
@@ -362,9 +404,10 @@ class CBall:
 
     def ball(self):
         """The value as a wolfsymb Ball (decimal midpoints, float radius)."""
-        digits = max(5, min(2000, int(self.accuracy_digits()) + 2 if math.isfinite(self.accuracy_digits()) else 50))
-        return api.Ball(self._fmt(self.re, digits), self._fmt(self.im, digits), self.radius, float(self.re),
-                        float(self.im), True)
+        acc = self.accuracy_digits()
+        digits = max(5, min(20000, int(acc) + 2 if math.isfinite(acc) else 50))
+        return api.Ball(self._fmt(self.re, digits), self._fmt(self.im, digits), self.radius, _fsafe(self.re),
+                        _fsafe(self.im), True, rad_text(self.radius_exact))
 
     @staticmethod
     def _fmt(x: Fraction, digits: int) -> str:
@@ -373,15 +416,18 @@ class CBall:
             return mpmath.nstr(mpmath.mpf(x.numerator) / x.denominator, digits, min_fixed=-5, max_fixed=5)
 
     def __str__(self):
+        def rtxt(r):
+            return api.Ball("0", "0", 0.0, 0.0, 0.0, True, rad_text(r)).radius_text
+
         def part(m, r):
             if r == 0:
                 return self._fmt(m, 30)
             if abs(m) <= r:
-                return f"[+/- {float(abs(m) + r):.2e}]"
+                return f"[+/- {rtxt(abs(m) + r)}]"
             d = 4
             if m != 0:
-                d = max(4, min(1000, int(math.log10(abs(float(m)) / float(r))) + 1 if float(r) > 0 else 30))
-            return f"[{self._fmt(m, d)} +/- {float(r):.2e}]"
+                d = max(4, min(1000, int(_flog10(abs(m)) - _flog10(r)) + 1))
+            return f"[{self._fmt(m, d)} +/- {rtxt(r)}]"
         if self.im == 0 and self.im_rad == 0:
             return part(self.re, self.re_rad)
         return f"{part(self.re, self.re_rad)} + {part(self.im, self.im_rad)}*I"

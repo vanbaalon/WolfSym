@@ -18,8 +18,10 @@ namespace wolfsymb {
 
 namespace {
 
+// The word caches below are immortal (never destroyed): threads that released the GIL may still use them while
+// exit() runs the static destructors.
 std::mutex& words_mu() {
-    static std::mutex m;
+    static std::mutex& m = *new std::mutex;
     return m;
 }
 
@@ -91,7 +93,7 @@ long eta_weight(const EtaWord& w) {
 std::vector<std::pair<EtaWord, long>> stuffle(const EtaWord& a, const EtaWord& b) {
     // (a1 A) * (b1 B) = a1 (A * b) + b1 (a * B) + (a1 + b1)(A * B), memoised;
     // for twisted letters the indices add and the twists multiply.
-    static std::map<std::pair<EtaWord, EtaWord>, std::vector<std::pair<EtaWord, long>>> cache;
+    static auto& cache = *new std::map<std::pair<EtaWord, EtaWord>, std::vector<std::pair<EtaWord, long>>>;
     if (a.empty()) return {{b, 1}};
     if (b.empty()) return {{a, 1}};
     auto key = a < b ? std::make_pair(a, b) : std::make_pair(b, a);  // the product is commutative
@@ -121,7 +123,7 @@ std::vector<std::pair<EtaWord, long>> stuffle(const EtaWord& a, const EtaWord& b
 }
 
 std::vector<std::map<EtaWord, Num>> eta_regularize(const EtaWord& w) {
-    static std::map<EtaWord, std::vector<std::map<EtaWord, Num>>> cache;
+    static auto& cache = *new std::map<EtaWord, std::vector<std::map<EtaWord, Num>>>;
     if (w.empty() || w[0] != 1) return {{{w, Num(1)}}};
     {
         std::lock_guard<std::mutex> lock(words_mu());
@@ -189,7 +191,7 @@ Expr mzv_expr(Context* ctx, const EtaWord& w) {
 //   Z_V = 1:  G = -[(i∂)^-1 f - f/2 + sum_k B_2k/(2k)! D^(2k-1) f]  (Euler–Maclaurin);
 //   Z_V = -1: G = (1 + e^D)^-1 f = sum_k c_k D^k f  (Boole), 1/(1 + e^t) = sum_k c_k t^k.
 std::vector<Num> eta_asymptotic(const EtaWord& w, long count) {
-    static std::map<EtaWord, std::vector<Num>> cache;
+    static auto& cache = *new std::map<EtaWord, std::vector<Num>>;
     if (w.empty()) {
         std::vector<Num> one(std::max<long>(count, 1), Num(0));
         one[0] = Num(1);

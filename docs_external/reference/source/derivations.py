@@ -63,9 +63,20 @@ ENTRIES = [
                    "algorithm (C++ on FLINT). The logarithmic part is written with real logarithms and arctangents of "
                    "polynomials (Rioboo's algorithm: no spurious jumps on the real line, ∫(x² + 1)/(x⁴ − x² + 1) = "
                    "atan(x) + atan(x³)) when its roots have compact radicals: degree ≤ 2, pure cubics, quartics that "
-                   "split over a real quadratic or biquadratic field (∫1/(x⁴ + 1), ∫1/(x⁵ + 1)); otherwise it stays a "
-                   "`rootSum` (∫1/(x³ + x + 1), as Mathematica's RootSum). Rational functions with parameters use "
-                   "partial fractions (logarithms and arctangents).",
+                   "split over a real quadratic or biquadratic field (∫1/(x⁴ + 1), ∫1/(x⁵ + 1)); poles on circles "
+                   "(binomials a xⁿ + b and cyclotomic denominators: ∫1/(x⁸ + 1), ∫1/(x⁷ + 1)) give real logarithms and "
+                   "arctangents with the constants cos(qπ), sin(qπ), as Mathematica writes them; otherwise it stays a "
+                   "`rootSum` over the poles (∫1/(x³ + x + 1), as Mathematica's RootSum), real and continuous between "
+                   "real poles. Rational functions with parameters use partial fractions (logarithms and arctangents).",
+                   "Real and continuous answers (`wolfsymb.realform`): for real integrands, logarithms of sign-changing "
+                   "transcendental or algebraic functions are written log(B²)/2 (log|B| without abs), reduced to multiple "
+                   "angles, and (1/2) log((1 + sin x)/(1 − sin x)) becomes atanh(sin x): ∫sec x = atanh(sin x), "
+                   "∫cot x = log(sin(x)²)/2. Arctangents that jump where t = tan(x/2) passes through infinity although "
+                   "the integrand is finite are rewritten by Rioboo's LogToAtan and Jeffrey and Rich's atan(k tan u) = "
+                   "u + atan(a sin 2u/(1 − a cos 2u)): ∫1/(2 + cos x) = (x + 2 atan((√3 − 2) sin x/(1 − (√3 − 2) cos x)))/√3, "
+                   "continuous on the whole line. Logarithms of polynomials keep the usual form (log x for 1/x). sec, "
+                   "csc, cot (and sech, csch, coth) are integrated through sin and cos and written back with the "
+                   "reciprocal heads where shorter.",
                    "Rules: powers and polynomials; rational functions (above); "
                    "polynomials times exponentials, sines and cosines of linear arguments and their products (through "
                    "exponentials, results written back with cos and sin); polynomials times logarithms (by parts); "
@@ -84,7 +95,10 @@ ENTRIES = [
                    "∫log(x)/(1 − x) = Li₂(1 − x), ∫exp(eˣ) = Ei(eˣ). `special=False` allows only elementary answers. "
                    "Algebraic integrands outside the elementary tower (asin and acosh by parts aside) are not decided.",
                    "Definite integrals use the antiderivative and limits at the endpoints (termwise when the whole limit "
-                   "is not decided); Gaussian moments P(x) exp(-c x^2) over (-oo, oo) or (0, oo) are evaluated directly.",
+                   "is not decided; rootSum terms at ±∞ by their finite parts, log(x − t) taking the branch "
+                   "iπ (1 − 2[Im t > 0]) at −∞, so ∫_{−∞}^{∞} 1/(x⁴ + x + 1) = −rootSum(t⁴ + t + 1, −iπ sign(Im t)/(4t³ + 1), t)); "
+                   "Gaussian moments P(x) exp(-c x^2) over (-oo, oo) or (0, oo) are evaluated directly. A pole of the "
+                   "integrand inside the interval is refused (the integral diverges), never integrated over.",
                    "The antiderivative is differentiated and compared with f before it is used; otherwise "
                    "UnsupportedDomainError is raised.",
                    "Algebraic integrands R(x, √P), deg P ≤ 4, and algebraic functions of sin and cos go through "
@@ -99,7 +113,17 @@ ENTRIES = [
                    "[0, ∞) (`hyperint`: results in multiple zeta values reduced to the Data Mine basis, alternating sums, "
                    "Catalan's G and dilogarithm values). After the antiderivative route: parametric integrals by "
                    "creative telescoping (an ODE in the parameter, solved with initial values: ∫₀^∞ e^(−x²) cos(tx) dx), "
-                   "differentiation under the integral sign, Γ-function and shifted Gaussian integrals.",
+                   "for holonomic integrands — products of a hyperexponential factor and Bessel, Airy, complete elliptic "
+                   "or 1F1/2F1/0F1 functions of rational arguments — by Chyzak's algorithm in Koutschan's ansatz form "
+                   "(`telescoping.holonomicTelescoping`: a Pfaffian system in (x, t), a telescoper and a certificate by "
+                   "exact linear algebra over Q(t)): ∫₀^∞ e^(−ax) J₀(bx) dx = 1/√(a² + b²), ∫₀^∞ e^(−ax²) J₀(bx) dx = "
+                   "√π e^(−b²/8a) I₀(b²/8a)/(2√a); constants of the ODE from values or limits at a point (Laurent "
+                   "coefficients); differentiation under the integral sign, Γ-function and shifted Gaussian integrals; "
+                   "∫₀^∞ x^(p−1)/(xⁿ + b) dx = b^(p/n − 1) π/(n sin(pπ/n)) directly.",
+                   "When every method fails, the most specific refusal is reported instead of \"no antiderivative "
+                   "found\": a divergence shown by a route (∫₀^∞ e^(−x)/x: \"the integral diverges at 0 … (Euler "
+                   "integrals)\"; a pole of order ≥ 2 on the axis), then failed conditions; all refusals are in "
+                   "`err.data[\"refusals\"]`.",
                    "Hypergeometric answers (HG-11, `wolfsymb.hypergeom.recognize`): when the elementary and special-function "
                    "stages find nothing, x^α(A + B x^β)^γ is integrated as the incomplete Beta function "
                    "x^(α+1)/(α+1) 2F1(−γ, s; s + 1; −B x^β/A), s = (α + 1)/β, and (a + bx)^p (c + dx)^q through u = a + bx "
@@ -115,7 +139,7 @@ ENTRIES = [
                    "computed to 80+ digits and matched by an integer relation (PSLQ at 50 digits over π, log 2, ζ(3), "
                    "G, γ, √2, √3, Γ(1/4), …), accepted only when it agrees to 80 digits; it carries the message "
                    "W_IDENTIFIED (trust \"identified (numerical)\", not a proof). `definite.lastMethod()` names the "
-                   "method of the last such result. Catalan's constant appears as (ψ′(1/4) − π²)/8 (`definite.catalan()`)."],
+                   "method of the last such result. Catalan's constant is the constant `Catalan`."],
           setup=SETUP,
           examples={"Basic examples": ["integrate(x * sin(3*x), x)", "integrate((2*x + 3)/(x**2 + 2*x + 5), x)",
                                        "integrate(x**2 * exp(-x), x, 0, oo)"],
@@ -136,6 +160,13 @@ ENTRIES = [
                                      "integrate(log(1 + x)/(1 + x**2), x, 0, 1)",
                                      "integrate(exp(-x**2)*cos(t*x), x, 0, oo)",
                                      "integrate(ellipticK(x**2), x, 0, 1)"],
+                    "Real and continuous forms": [
+                        "integrate(sec(x), x)", "integrate(cot(x), x)", "integrate(1/(2 + cos(x)), x)",
+                        "integrate(1/(x**8 + 1), x)", "integrate(1/(x**4 + x + 1), x, -oo, oo)",
+                        "integrate(1/(x**8 + 1), x, 0, oo)"],
+                    "Holonomic integrands": [
+                        "a, b = symbols('a b')\nintegrate(exp(-a*x)*besselJ(0, b*x), x, 0, oo, assume='a > 0 && b > 0')",
+                        "a, b = symbols('a b')\nintegrate(exp(-a*x**2)*besselJ(0, b*x), x, 0, oo, assume='a > 0 && b > 0')"],
                     "Elementary and special-function answers": [
                         "integrate(log(x)**2, x)", "integrate(1/cos(x)**3, x)", "integrate(exp(x)/(1 + exp(2*x)), x)",
                         "integrate(log(log(x))/x, x)", "integrate(exp(x)/x, x)", "integrate(sin(x)/x, x)",
@@ -155,7 +186,9 @@ ENTRIES = [
                                         "# a principal value is returned with the message W_PRINCIPAL\n"
                                         "integrate(cos(x)/(x - 1), x, -oo, oo)",
                                         "# a numerically identified value carries the message W_IDENTIFIED\n"
-                                        "integrate(log(sin(x)), x, 0, pi/2)"]},
+                                        "integrate(log(sin(x)), x, 0, pi/2)",
+                                        "# a divergent integral: the reason of the method that showed it\n"
+                                        "try:\n    integrate(exp(-x)/x, x, 0, oo)\nexcept Exception as err:\n    print(err)"]},
           related=["dsolve", "diff", "limit", "integration.integrate_numeric", "elliptic.definite", "root_sum"],
           guides=G + ["integration"]),
     entry("root_sum", [("root_sum(p, form, t)", "the sum of form over the roots t of the polynomial p, with multiplicity "
@@ -175,16 +208,20 @@ ENTRIES = [
                    "t is bound: free_symbols does not list it and substitute does not replace it.",
                    "integrate returns rootSum for logarithmic parts whose roots have no compact radicals, over the "
                    "poles as Mathematica (rootSum(t^3 + t + 1, log(x - t)/(3 t^2 + 1), t)): conjugate poles pair up, "
-                   "so the value is real (up to i pi from real poles) and continuous between real poles. When several "
-                   "poles share a residue the Lazard-Rioboo-Trager form rootSum(R, t log S(t, x), t) is kept (fewer "
-                   "terms; complex logarithms with branch jumps). root_sum_explicit writes the real form where it "
-                   "exists."],
+                   "so the value is real (up to i pi from real poles) and continuous between real poles. A "
+                   "Lazard-Rioboo-Trager part rootSum(R, t log S(t, x), t) with deg_x S >= 2 and non-real roots of R "
+                   "(complex logarithms with branch jumps) is rewritten over its poles as well. root_sum_explicit writes "
+                   "the real form where it exists.",
+                   "limit decides rootSum terms at ±∞ (their finite parts and the log|x| parts, which cancel for "
+                   "convergent integrals) and at finite points where they are continuous: limit(integrate(1/(x^4 + x + 1), x), "
+                   "x, -oo) is rootSum(t^4 + t + 1, -I pi sign(im(t))/(4 t^3 + 1), t)."],
           setup=SETUP,
           examples={"Basic examples": ["root_sum(t**2 + 1, 1/(x - t), t)", "root_sum(t**3 - 2*t + 5, t**2, t)"],
                     "Scope": ["R = root_sum(t**3 + t + 1, log(x - t)/(3*t**2 + 1), t)\nR",
                               "R = root_sum(t**3 + t + 1, log(x - t)/(3*t**2 + 1), t)\ndiff(R, x)",
                               "R = root_sum(t**3 + t + 1, log(x - t)/(3*t**2 + 1), t)\nevaluate(substitute(R, {x: 2}), backend='arb', digits=20)",
-                              "to_mathematica(integrate(1/(x**3 + x + 1), x))"]},
+                              "to_mathematica(integrate(1/(x**3 + x + 1), x))",
+                              "F = integrate(1/(x**4 + x + 1), x)\nlimit(F, x, oo), limit(F, x, -oo)"]},
           related=["root_sum_explicit", "integrate"], guides=G + ["integration"]),
     entry("root_sum_explicit", [("root_sum_explicit(expr)", "expr with its rootSum terms written explicitly where possible."),
                                 ("root_sum_explicit(expr, max_leaves=600)", "explicit forms only up to that leaf count.")],

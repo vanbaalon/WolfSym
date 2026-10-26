@@ -23,8 +23,8 @@ GUIDE = dict(
     name="hypergeometric-visual",
     title="Hypergeometric functions: fast batches, plots and visual analysis",
     summary="""
-Two layers on top of the certified engine. **The fast path** evaluates 2F1, 1F1, U, 0F1 (and pFq where a series is
-cheap) on numpy arrays of complex doubles by a polyalgorithm in C++: the power series where |z| is small, otherwise
+Two layers on top of the certified engine. **The fast path** evaluates 2F1, 1F1, U, 0F1 and pFq (q+1Fq on the whole
+plane: the expansion at infinity and ODE transport beyond the disk) on numpy arrays of complex doubles by a polyalgorithm in C++: the power series where |z| is small, otherwise
 the cheapest convergent member of the 2F1 transformation graph (Pfaff, 1−z, 1−1/z, 1/z, 1/(1−z), ranked by the
 predicted number of terms, connection formulas excluded within 0.02 of their degenerate integer differences), and
 Taylor transport of the Gauss ODE where every transformed argument is near the unit circle (around e^(±iπ/3)) or
@@ -81,6 +81,12 @@ FAST_ALG = """
   the conformal-mapping method of Jacobs, Piret and Fornberg for the region no transformation covers
   (D. Jacobs, P. Piret, B. Fornberg, *Fast and accurate computation of the Gauss hypergeometric function*, 2022 —
   not implemented as such).
+- q+1Fq beyond |z| = 0.75 (Arb has no method there): the convergent expansion at infinity (DLMF 16.8.8, |z| ≥ 1.8,
+  upper parameters not differing by integers, Gamma coefficients by Arb once per batch), else Taylor transport of the
+  order-(q+1) generalized hypergeometric equation from 0.45 z/|z| (steps of half the distance to 0 and 1, z = 1
+  passed on the side of Im z), the local errors carried to z by the backward product of the transfer matrices; points
+  still above ``tol`` go to the certified planner (hyper_eval) when at most ``certified_limit`` of them, else are
+  flagged. H-B01-PFQ (120 points vs the planner at 20 digits): max error 5.9e-15, 96 % fast.
 - 1F1: series, Kummer's transformation for Re z < 0, DLMF 13.7.2 for large |z|; U: DLMF 13.7.3 (exact when it
   terminates), DLMF 13.2.42 for small |z|; 0F1: series, the Hankel expansion DLMF 10.40.5 of I_(b−1)(2√z).
 - Error estimate per point: eps Σ (2 + w_k)|t_k| plus a geometric tail for series; coefficient, power and
@@ -122,7 +128,11 @@ ENTRIES = [
                    "`masked()` (NaN where not ok), `seconds`, `throughput`.",
                    "Branches as the heads: 2F1/q+1Fq cut (1, ∞) continuous from below, U cut (−∞, 0] continuous from "
                    "above; doubles are their exact binary values. Lower-parameter poles are `nonfinite` (as "
-                   "`evaluate_batch`), q+1Fq with |z| ≥ 1 and divergent p > q + 1 `unsupported`."],
+                   "`evaluate_batch`), divergent p > q + 1 `unsupported`.",
+                   "q+1Fq beyond the unit disk (Arb has no method): the expansion at infinity or ODE transport in "
+                   "double precision; points still above `tol` are recomputed by the certified planner when there "
+                   "are at most `certified_limit` (default 64) of them (status arb, method planner), else flagged "
+                   "inexact."],
           setup=SETUP,
           examples={"Basic examples": [
               "r = hyper_fast('2f1', (1/3, 1/2, 5/4), np.array([0.5, 2.0, 0.5 + 0.866j, 1e4 + 3j]))\n"
@@ -138,6 +148,10 @@ ENTRIES = [
               "Options": [opt("r = hyper_fast('2f1', (1, 2, 3), np.array([0.25, 0.9j]), regularized=True, tol=1e-10,",
                               "               fallback='flag', threads=1, max_prec=512)", "r.values, r.counts()"),
                           "hyper_fast('pfq', (1/2, 3/2, 9/4), 0.3, p=1, q=2).values",
+                          "# q+1Fq beyond the disk: flagged points recomputed by the certified planner (at most 4 here)\n"
+                          "r = hyper_fast('pfq', (1, 1, 1, 2, 2), np.array([1.0, 2.0, 191.5 + 13j]), p=3, q=2,\n"
+                          "               certified_limit=4)\n"
+                          "list(r.method_names()), r.values[0]          # 3F2(1, 1, 1; 2, 2; 1) = zeta(2)",
                           "# method= forces a 2F1 route (testing): the ODE transport at a point near e^(i pi/3)\n"
                           "hyper_fast('2f1', (1/3, 1/2, 5/4), 0.5 + 0.86j, method='ode').values"],
               "Possible issues": ["# a pole of the ordinary function, Gauss's divergent sum at z = 1\n"
@@ -236,7 +250,11 @@ ENTRIES = [
           module=MV, impl=f"{MV}.hyper_complex_plot",
           summary="Complex plot of a hypergeometric head by the fast path (HG6).",
           details=["Points whose fast estimate exceeds `tol` are recomputed by Arb; points that reach neither (poles, "
-                   "no method) stay blank. `data_context` records the counts of statuses and routes.",
+                   "no method) stay blank. `data_context` records the counts of statuses and routes (plus "
+                   "`metadata`). q+1Fq (3F2, 4F3, …) fills the whole plane.",
+                   "`viz.complex_plot` / `viz.complex_density` of a single hypergeometric head with numeric "
+                   "parameters and a symbolic argument delegate to this function (the browser cannot evaluate the "
+                   "heads); `viz.plot` of such a head delegates to `hyper_plot`.",
                    "The scene marks each singular point of the ODE (metadata: branch point of the principal branch "
                    "or not, local exponents) and each principal cut (dashed)."],
           setup=SETUP,
@@ -245,8 +263,14 @@ ENTRIES = [
                                        "[n['metadata'] for n in fig.spec.to_dict()['scene'] if n['metadata'].get('kind') == 'singular_point']"],
                     "Options": [opt("fig = viz.hyper_complex_plot(hypergeometricU(rational(1, 3), rational(1, 2), z),",
                                     "    x=(-3, 3), y=(-2, 2), resolution=24, component='abs', tol=1e-9, threads=1,",
-                                    "    cuts=True, singular=False, title='U', width=760, height=600)",
-                                    "fig.spec.to_dict()['plots'][0]['mode']")]},
+                                    "    cuts=True, singular=False, title='U', width=760, height=600,",
+                                    "    metadata={'note': 'example'})",
+                                    "fig.spec.to_dict()['plots'][0]['mode']"),
+                                "# delegation: viz.complex_plot of a head is drawn here (3F2 fills the plane)\n"
+                                "P = hypergeometricPFQ([rational(1, 3), rational(1, 2), rational(1, 4)], "
+                                "[rational(3, 2), rational(7, 4)], z)\n"
+                                "viz.complex_plot(P, x=(-3, 3), y=(-3, 3), resolution=24).spec.to_dict()['data_context']"
+                                "['status']"]},
           related=["viz.hyper_plane", "hypergeom.fast.hyper_fast"], guides=G),
     entry("viz.hyper_plot",
           [("viz.hyper_plot(F, x=(-1, 0.95))", "F along a real interval by the fast path (one line per component).")],
@@ -254,7 +278,9 @@ ENTRIES = [
           setup=SETUP,
           examples={"Basic examples": ["viz.hyper_plot(G, x=(-3, 3))"],
                     "Options": [opt("viz.hyper_plot(G, x=(-1, 3), samples=60, components=('re', 'im', 'abs'), tol=1e-10,",
-                                    "               threads=1, title='2F1', width=700, height=400)")]},
+                                    "               threads=1, title='2F1', width=700, height=400, metadata={})"),
+                                "# viz.plot of a head delegates here (Re and Im: the cut z > 1 lies in the interval)\n"
+                                "viz.plot(F, z=(-2, 3)).spec.to_dict()['data_context']['delegated_from']"]},
           related=["viz.hyper_complex_plot"], guides=G),
     entry("viz.hyper_path",
           [("viz.hyper_path(F, path)", "F continued along a ContinuationPath: certified knots, a dense FP64 curve, "

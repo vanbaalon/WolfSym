@@ -9,7 +9,11 @@ Values are certified: the multiple series near the origin with a rigorous tail b
 Pfaffian system along a polygon that avoids the singular locus (majorant bounds, as for univariate holonomic
 continuation). The principal value is the continuation along the radial path (the Mittag-Leffler star); a germ
 records its path and the winding numbers around every component, so loops give monodromy and non-homotopic
-paths give different sheets. Research release (HGE-1 §16): two and three variables, rank ≤ 5. The heads
+paths give different sheets. For the Appell F1 arrangement x y (x − 1)(y − 1)(x − y) = 0 paths also get their exact
+homotopy class (a pure braid on the points 0, 1, x, y; Artin's faithful action on F_4 decides equality, and the
+class is printed as a word in π1 = F_3 ⋊ F_2), and sheet equality is decided: "same" (homotopic, or differing by a
+loop near the origin where F1 is analytic), "different" (certified disjoint germ vectors or transport matrices) or
+"undecided". Research release (HGE-1 §16): two and three variables, rank ≤ 5. The heads
 appellF1..appellF4 (Mathematica AppellF1..AppellF4) use this layer for their values outside the double series'
 region (evaluate, hyper_eval), with the cuts approached from below as in Mathematica.
 Gates: F1(x, 0) and F1(x, x) equal 2F1 to 60 digits inside and outside the unit polydisk; special-parameter
@@ -44,6 +48,13 @@ the published F2 values of HyperPrecision (2026) and the four F3 sheets of Bezug
 - [`hypergeom.multi_transport`](hypergeom.multi_transport.md) — the certified transport matrix T(path) of the Pfaffian system of H (Y(end) = T Y(start)).
 - [`hypergeom.multi_loop`](hypergeom.multi_loop.md) — a lasso in one coordinate (the others fixed at base): to the circle around ``around``, once around (counterclockwise), and back.
 - [`hypergeom.multi_path`](hypergeom.multi_path.md) — an exact polygon (list of points of exact Gaussian rationals).
+
+## Sheets and homotopy classes (F1)
+
+- [`hypergeom.sheets.loop_class`](hypergeom.sheets.loop_class.md) — the homotopy class (PathClass) of a closed exact polygon in the complement of the Appell F1 arrangement, conjugated to the base point b* = (i/8, 1/16 + i/4).
+- [`hypergeom.sheets.PathClass`](hypergeom.sheets.PathClass.md) — the class of a loop at b*: ``images`` (Artin automorphism, the exact invariant compared by ==), ``fiber``/``base`` words, ``text``, ``trivial``, ``local``, ``braid``.
+- [`hypergeom.sheets.compare_germs`](hypergeom.sheets.compare_germs.md) — decide whether two germs of F1 at the same point are the same germ (also ``g1.same_sheet(g2)``): a SheetDecision.
+- [`hypergeom.sheets.same_continuation`](hypergeom.sheets.same_continuation.md) — do two exact polygons with common endpoints continue the whole solution space of the Appell F1 system in the same way? A SheetDecision (verdict, reason, homotopic, loop, digits).
 
 ## Tutorial
 

@@ -7,7 +7,7 @@
 
 ## Details
 
-- L0: asin(0) = 0, odd. Series as the integral of a'/(1 − a²)^(1/2).
+- L0: asin(0) = 0, odd; asin(1/2) = π/6, asin(√2/2) = π/4, asin(√3/2) = π/3, asin(1) = π/2. simplify: the nested radicals of sin(π/5), sin(π/8), ... (asin((√5 − 1)/4) = π/10). Series as the integral of a'/(1 − a²)^(1/2).
 - Mathematica: `ArcSin[z]`.
 
 ## Examples

@@ -69,6 +69,8 @@ bool known_real(const Expr& e) {
             switch (c.head->builtin) {
                 case Builtin::Exp: case Builtin::Sin: case Builtin::Cos: case Builtin::Tan: case Builtin::Sinh:
                 case Builtin::Cosh: case Builtin::Tanh: case Builtin::ATan: case Builtin::ASinh:
+                case Builtin::Sec: case Builtin::Csc: case Builtin::Cot: case Builtin::Sech: case Builtin::Csch:
+                case Builtin::Coth:
                     return known_real(c.args[0]);
                 case Builtin::Log: return known_sign(c.args[0]) > 0;
                 default: return false;

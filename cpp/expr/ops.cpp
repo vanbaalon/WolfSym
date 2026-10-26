@@ -296,6 +296,12 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
         case Builtin::Sinh: return B(Builtin::Cosh, x);
         case Builtin::Cosh: return B(Builtin::Sinh, x);
         case Builtin::Tanh: return pow(B(Builtin::Cosh, x), integer(ctx, -2));
+        case Builtin::Sec: return mul(B(Builtin::Sec, x), B(Builtin::Tan, x));            // sec' = sec tan
+        case Builtin::Csc: return neg(mul(B(Builtin::Csc, x), B(Builtin::Cot, x)));       // csc' = -csc cot
+        case Builtin::Cot: return neg(pow(B(Builtin::Csc, x), integer(ctx, 2)));          // cot' = -csc^2
+        case Builtin::Sech: return neg(mul(B(Builtin::Sech, x), B(Builtin::Tanh, x)));    // sech' = -sech tanh
+        case Builtin::Csch: return neg(mul(B(Builtin::Csch, x), B(Builtin::Coth, x)));    // csch' = -csch coth
+        case Builtin::Coth: return neg(pow(B(Builtin::Csch, x), integer(ctx, 2)));        // coth' = -csch^2
         case Builtin::ASin: return pow(sub(one, pow_si(x, 2)), mhalf);
         case Builtin::ACos: return neg(pow(sub(one, pow_si(x, 2)), mhalf));
         case Builtin::ATan: return pow(add(one, pow_si(x, 2)), ctx->minus_one());

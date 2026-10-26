@@ -5,13 +5,20 @@
 >
 > `hypergeom.pfq_parameter_derivative(a, b, z, wrt, order)`  
 > a certified value, also outside the disk of convergence (path transport).
+>
+> `hypergeom.pfq_mixed_derivative(a, b, z, mu, nu, kz=0)`  
+> a certified mixed derivative ∂^μ/∂a^μ ∂^ν/∂b^ν (∂/∂z)^kz of q+1Fq at |z| ≥ 1/2 (kz < p).
+>
+> `hypergeom.pfq_directional_series(a, b, z, direction, order)`  
+> the certified Taylor coefficients [t^k] pFq(a + v_a t; b + v_b t; z), k ≤ order, of q+1Fq at |z| ≥ 1/2 (the eps-expansion numerics beyond the disk).
 
 *Module:* `wolfsymb.hypergeom`
 
 ## Details
 
 - Mathematica: Derivative[{m..}, {n..}, 0][HypergeometricPFQ][{a..}, {b..}, z].
-- Arb power series in the parameters inside |z| < 1 (q+1Fq) or everywhere (p ≤ q); outside, the annihilator R_k of the k-th derivative is transported along the principal path.
+- Arb power series in the parameters inside |z| < 1 (q+1Fq) or everywhere (p ≤ q); outside, the annihilator R_k of the k-th derivative is transported along the principal path (one parameter), or for mixed orders and directional derivatives the block system of all Taylor coefficients G_β = [t^β] F(x0 + V t), β ≤ α: Σ_(γ ≤ β) L_γ G_(β−γ) = 0, a first-order system of rank (q + 1) Π(α_l + 1) with initial data inside the disk (Arb) and certified Pfaffian transport (hypergeom.pderiv). `hyper_eval` plans mixed derivative nodes at |z| ≥ 1 through it (method parameter_derivative); `hyper_parameter_series` uses the directional system at |z| ≥ 1.
+- Checked against Mathematica's Derivative[...][HypergeometricPFQ] at z = 2, −3, 3 (the cut, from below) and a 4F3 at −5 to 33–35 digits, and against Arb's polarization inside the disk.
 
 ## Examples
 
@@ -38,12 +45,47 @@ evaluate(substitute(D, {a: r(1, 3), b: r(1, 2), c: r(2, 3), z: r(1, 2)}), backen
 pfq_parameter_derivative([r(1, 3), r(1, 2), r(1, 5)], [r(3, 2), r(7, 4)], r(3, 2), ('a', 0), digits=20)
 ```
 ```text
-= [0.09825658210115265983351216831762707102075094657003725546746532 +/- 5.27e-62] + [-0.0270075410959935403852381715027138965505150326560663175415368 +/- 5.27e-62]*I
+= [0.09825658210115265983351216831762707102075094657003725546746532 +/- 5.28e-62] + [-0.0270075410959935403852381715027138965505150326560663175415368 +/- 5.28e-62]*I
+```
+
+```python
+# mixed orders beyond the disk: d^2 F / da1 db1 of 3F2 at z = 2
+pfq_mixed_derivative([r(1, 3), r(1, 2), r(1, 4)], [r(3, 2), r(7, 4)], 2, [1, 0, 0], [1, 0], digits=20)
+```
+```text
+= [-0.08050937615590483646520243671438687 +/- 8.67e-36] + [0.12562871592103896823761639360662687 +/- 9.74e-36]*I
+```
+
+```python
+# through the planner
+D2 = substitute(diff(diff(hypergeometricPFQ([a, b, r(1, 4)], [r(3, 2), r(7, 4)], 2), a), b), {a: r(1, 3), b: r(1, 2)})
+hyper_eval(D2, digits=20).method
+```
+```text
+= parameter_derivative
+```
+
+```python
+# eps-coefficients beyond the disk: F(1/3 + t, 1/2 + 2t, 1/4; 3/2 - t, 7/4; -3)
+pfq_directional_series([r(1, 3), r(1, 2), r(1, 4)], [r(3, 2), r(7, 4)], -3, [1, 2, 0, -1, 0], 2, digits=15)
+```
+```text
+= [CBall([0.96647648201599692492259292095415503999612 +/- 8.51e-41] + [+/- 2.25e-45]*I), CBall([-0.2323609974335593236204505435821824096905 +/- 3.02e-41] + [+/- 6.04e-44]*I), CBall([-0.3811554948321785488994341390251137724919 +/- 9.62e-41] + [+/- 8.60e-43]*I)]
+```
+
+### Options
+
+```python
+# kz: a z-derivative (below the order of the equation) on top of the parameter derivative
+pfq_mixed_derivative([r(1, 3), r(1, 2), r(1, 4)], [r(3, 2), r(7, 4)], 2, [1, 0, 0], [0, 0], digits=15, kz=1)
+```
+```text
+= [0.024981623871469628279519203682806 +/- 1.25e-33] + [-0.10809129744222366504720847657032 +/- 1.03e-32]*I
 ```
 
 ## Errors
 
-- `E_NO_CERTIFIED_METHOD`: evaluate of a q+1Fq derivative node at |z| ≥ 1 (use pfq_parameter_derivative)
+- `E_NO_CERTIFIED_METHOD`: evaluate of a q+1Fq derivative node at |z| ≥ 1 (plain evaluate; use hyper_eval or pfq_mixed_derivative)
 
 ## Algorithms and credits
 

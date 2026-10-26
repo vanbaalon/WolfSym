@@ -70,17 +70,27 @@ ENTRIES = [
                     "Properties and relations": ["# Round trip:", "exp_to_trig(trig_to_exp(sin(x)*cos(x)))"]},
           related=["trig_to_exp", "trig_reduce"], guides=G),
     entry("trig_simplify", [("trig_simplify(expr)", "the smallest of the expression, its expansion and its reduction; 0 for an identity.")],
-          details=["Measured by leaf count. `simplify` calls it when its result contains trigonometric functions."],
+          details=["Measured by leaf count. `simplify` calls it when its result contains trigonometric functions.",
+                   "A constant function is recognised: its value at π/3, π/4 or 1/3 (when exact) is tested by "
+                   "`trig_identity`, so sec(x)² − tan(x)² gives 1. sec, csc, cot and the hyperbolic reciprocals are "
+                   "understood (through exponentials)."],
           setup=SETUP,
-          examples={"Basic examples": ["trig_simplify(cos(x)**4 - sin(x)**4)", "trig_simplify(2*sin(x)*cos(x))",
+          examples={"Scope": ["trig_simplify(sec(x)**2 - tan(x)**2)"],
+                    "Basic examples": ["trig_simplify(cos(x)**4 - sin(x)**4)", "trig_simplify(2*sin(x)*cos(x))",
                                        "trig_simplify(sin(x)**2 + cos(x)**2 + sin(2*x) - 2*sin(x)*cos(x))"]},
           related=["simplify", "trig_expand", "trig_reduce"], guides=G),
     entry("trig_identity", [("trig_identity(lhs, rhs=0)", "`True` when lhs = rhs follows from the exponential forms, else `None` (undecided here).")],
           details=["The step `equivalent` uses for trigonometric expressions. `None` is not a refutation; `equivalent` refutes with a "
-                   "witness point."],
+                   "witness point.",
+                   "Constants cos(qπ), sin(qπ) become powers of z = exp(iπ/L), a primitive 2L-th root of unity: the "
+                   "numerator is reduced modulo the cyclotomic polynomial Φ_2L(z) (with i = z^(L/2) and √2, √3, √5 written "
+                   "through z as well), so identities between such constants are decided: cos(π/7) + cos(3π/7) + "
+                   "cos(5π/7) = 1/2."],
           setup=SETUP,
           examples={"Basic examples": ["trig_identity(sin(2*x), 2*sin(x)*cos(x))", "trig_identity(cosh(x)**2 - sinh(x)**2, 1)",
-                                       "trig_identity(sin(x)**2 * cos(x)**2, (1 - cos(4*x))/8)", "trig_identity(sin(x), cos(x))"]},
+                                       "trig_identity(sin(x)**2 * cos(x)**2, (1 - cos(4*x))/8)", "trig_identity(sin(x), cos(x))"],
+                    "Constants": ["trig_identity(cos(pi/7) + cos(3*pi/7) + cos(5*pi/7), Fraction(1, 2))",
+                                  "trig_identity(cos(pi/12), (sqrt(6) + sqrt(2))/4)"]},
           algorithms=ALG, related=["equivalent", "trig_simplify"], guides=G),
 ]
 

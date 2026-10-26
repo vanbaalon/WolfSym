@@ -30,7 +30,20 @@ from .api import I, _as_expr, cos, exp, expand, free_symbols, number, pi, rebuil
 
 __all__ = ["trig_expand", "trig_reduce", "trig_to_exp", "exp_to_trig", "trig_simplify", "trig_identity"]
 
-_TRIG = ("sin", "cos", "tan", "sinh", "cosh", "tanh", "exp")
+_TRIG = ("sin", "cos", "tan", "sinh", "cosh", "tanh", "exp", "sec", "csc", "cot", "sech", "csch", "coth")
+_CIRCULAR = ("sin", "cos", "tan", "sec", "csc", "cot")
+
+
+def _circular_exp(name, ep, em):
+    """sin, cos, tan, sec, csc, cot through ep = exp(i a), em = exp(-i a)."""
+    return {"sin": (ep - em) / (2 * I), "cos": (ep + em) / 2, "tan": (ep - em) / (I * (ep + em)),
+            "sec": 2 / (ep + em), "csc": 2 * I / (ep - em), "cot": I * (ep + em) / (ep - em)}[name]
+
+
+def _hyperbolic_exp(name, ep, em):
+    """sinh, cosh, tanh, sech, csch, coth through ep = exp(a), em = exp(-a)."""
+    return {"sinh": (ep - em) / 2, "cosh": (ep + em) / 2, "tanh": (ep - em) / (ep + em),
+            "sech": 2 / (ep + em), "csch": 2 / (ep - em), "coth": (ep + em) / (ep - em)}[name]
 
 
 # ---------------------------------------------------------------- numbers and linear arguments
@@ -151,10 +164,10 @@ def trig_expand(expr):
     def walk(x):
         if x in memo:
             return memo[x]
-        if x.kind == "call" and x.head.name in ("sin", "cos", "tan") and len(x.args) == 1:
+        if x.kind == "call" and x.head.name in _CIRCULAR and len(x.args) == 1:
             arg = walk(x.args[0])
             c, s = _cos_sin(arg)
-            out = {"sin": s, "cos": c, "tan": s / c}[x.head.name]
+            out = {"sin": s, "cos": c, "tan": s / c, "sec": 1 / c, "csc": 1 / s, "cot": c / s}[x.head.name]
         elif x.args and x.kind in ("add", "mul", "pow", "call"):
             out = rebuild(x, [walk(a) for a in x.args])
         else:
@@ -168,22 +181,20 @@ def trig_expand(expr):
 # ---------------------------------------------------------------- exponential forms
 
 def trig_to_exp(expr):
-    """sin, cos, tan (and sinh, cosh, tanh) written through exp (Mathematica: TrigToExp)."""
+    """sin, cos, tan, sec, csc, cot (and the hyperbolic functions) written through exp (Mathematica: TrigToExp)."""
     e = _as_expr(expr)
     memo = {}
 
     def walk(x):
         if x in memo:
             return memo[x]
-        if x.kind == "call" and x.head.name in ("sin", "cos", "tan", "sinh", "cosh", "tanh") and len(x.args) == 1:
+        if x.kind == "call" and x.head.name in _TRIG and x.head.name != "exp" and len(x.args) == 1:
             a = walk(x.args[0])
             name = x.head.name
-            if name in ("sin", "cos", "tan"):
-                ep, em = exp(I * a), exp(-I * a)
-                out = {"sin": (ep - em) / (2 * I), "cos": (ep + em) / 2, "tan": (ep - em) / (I * (ep + em))}[name]
+            if name in _CIRCULAR:
+                out = _circular_exp(name, exp(I * a), exp(-I * a))
             else:
-                ep, em = exp(a), exp(-a)
-                out = {"sinh": (ep - em) / 2, "cosh": (ep + em) / 2, "tanh": (ep - em) / (ep + em)}[name]
+                out = _hyperbolic_exp(name, exp(a), exp(-a))
         elif x.args and x.kind in ("add", "mul", "pow", "call"):
             out = rebuild(x, [walk(a) for a in x.args])
         else:
@@ -230,10 +241,11 @@ def trig_reduce(expr):
 
 # ---------------------------------------------------------------- decision procedure
 
-def _exp_variables(expr):
+def _exp_variables(expr, info=None):
     """The expression with every sin, cos, tan, sinh, cosh, tanh and exp of a Q(i)-linear argument
     written as a rational function of variables w_m = exp(m/L), z_m = exp(i m/L); None when
-    there is nothing to substitute."""
+    there is nothing to substitute. info (a dict) receives "pi": (z, L) when z = exp(i pi/L) occurs (a
+    primitive 2L-th root of unity)."""
     e = _as_expr(expr)
     args = []
 
@@ -252,7 +264,7 @@ def _exp_variables(expr):
         dens[(m, kind)] = lcm(dens.get((m, kind), 1), q.denominator)
     for name, arg in args:
         parts, const, pic = _linear(arg)
-        trig = name in ("sin", "cos", "tan")
+        trig = name in _CIRCULAR
         for m, c in list(parts.items()) + ([(number(1), const)] if const != 0 else []):
             re_c, im_c = _gauss(c)
             # exponent of exp is i*arg (trig) or arg (hyperbolic, exp)
@@ -268,6 +280,20 @@ def _exp_variables(expr):
                 note(pi, "w", er)
             if ei and (2 * ei).denominator != 1:
                 note(pi, "z", ei)
+    # square roots of 2, 3, 5 next to constants cos(q pi): written through roots of unity as well
+    # (sqrt 2 = 2 cos(pi/4), sqrt 3 = 2 cos(pi/6), sqrt 5 = 4 cos(pi/5) - 1), so identities mixing them reduce
+    rads = {}
+    if (pi, "z") in dens:
+        def scan(x):
+            if x.kind == "pow" and x.args[0].is_number() and x.args[1].is_number():
+                b, q = str(x.args[0]), str(x.args[1])
+                if b in ("2", "3", "5") and q.endswith("/2"):
+                    rads[x] = (int(b), Fraction(q))
+            for a in x.args if x.kind in ("add", "mul", "pow", "call") else ():
+                scan(a)
+        scan(e)
+        for b, _ in rads.values():
+            note(pi, "z", Fraction(1, {2: 4, 3: 6, 5: 5}[b]))
     taken = {str(s) for s in free_symbols(e)}
     names, var = {}, {}
     k = 0
@@ -276,6 +302,8 @@ def _exp_variables(expr):
             k += 1
         var[key] = symbol(f"tz{k}")
         k += 1
+    if info is not None and (pi, "z") in var:
+        info["pi"] = (var[(pi, "z")], dens[(pi, "z")])
 
     def E(beta: Expr) -> Expr:
         """exp(beta) as a product of the variables (beta Q(i)-linear)."""
@@ -303,17 +331,22 @@ def _exp_variables(expr):
     def walk(x):
         if x in memo:
             return memo[x]
-        if x.kind == "call" and x.head.name in _TRIG and len(x.args) == 1:
+        if x in rads:
+            b, q = rads[x]
+            c = {2: pi / 4, 3: pi / 6, 5: pi / 5}[b]
+            root = E(I * c) + E(-I * c)                 # 2 cos(c)
+            root = root if b != 5 else 2 * root - 1
+            k = int(q * 2)                               # b^(k/2) = b^((k - 1)/2) sqrt(b)
+            out = number(b) ** ((k - 1) // 2) * root
+        elif x.kind == "call" and x.head.name in _TRIG and len(x.args) == 1:
             a = x.args[0]
             name = x.head.name
-            if name in ("sin", "cos", "tan"):
-                ep, em = E(I * a), E(-I * a)
-                out = {"sin": (ep - em) / (2 * I), "cos": (ep + em) / 2, "tan": (ep - em) / (I * (ep + em))}[name]
+            if name in _CIRCULAR:
+                out = _circular_exp(name, E(I * a), E(-I * a))
             elif name == "exp":
                 out = E(a)
             else:
-                ep, em = E(a), E(-a)
-                out = {"sinh": (ep - em) / 2, "cosh": (ep + em) / 2, "tanh": (ep - em) / (ep + em)}[name]
+                out = _hyperbolic_exp(name, E(a), E(-a))
         elif x.args and x.kind in ("add", "mul", "pow", "call"):
             out = rebuild(x, [walk(a) for a in x.args])
         else:
@@ -330,13 +363,103 @@ def trig_identity(lhs, rhs=0):
     d = _as_expr(lhs) - _as_expr(rhs)
     if d == 0 or together(d) == 0:
         return True
-    r = _exp_variables(d)
+    info = {}
+    r = _exp_variables(d, info)
     if r is None:
         return None
     try:
-        return True if together(r) == 0 else None
+        t = together(r)
+        if t == 0:
+            return True
+        if "pi" in info:
+            # constants cos(q pi), sin(q pi): z = exp(i pi/L) is a primitive 2L-th root of unity, so the
+            # identity holds iff the numerator vanishes modulo the cyclotomic polynomial Phi_2L(z)
+            z, L = info["pi"]
+            return True if _cyclotomic_zero(_numerator(t), z, 2 * L) else None
+        return None
     except Exception:
         return None
+
+
+def _numerator(e: Expr) -> Expr:
+    from .api import numerator
+    return numerator(e)
+
+
+@lru_cache(maxsize=64)
+def _cyclotomic_coeffs(m: int):
+    """Integer coefficients [c_0, ..., c_d] of the cyclotomic polynomial Phi_m."""
+    def div(a, b):                      # exact division of integer coefficient lists (low degree first)
+        a = list(a)
+        q = [0] * (len(a) - len(b) + 1)
+        for i in range(len(q) - 1, -1, -1):
+            q[i] = a[i + len(b) - 1] // b[-1]
+            for j, c in enumerate(b):
+                a[i + j] -= q[i] * c
+        return q
+    num = [-1] + [0] * (m - 1) + [1]   # t^m - 1
+    for dd in range(1, m):
+        if m % dd == 0:
+            num = div(num, list(_cyclotomic_coeffs(dd)))
+    return tuple(num)
+
+
+def _cyclotomic_zero(N: Expr, z: Expr, m: int) -> bool:
+    """N (a polynomial in z with other symbols in its coefficients) vanishes modulo Phi_m(z)."""
+    from .api import coefficients, substitute
+    if _core.has_imaginary(N):
+        # I is a power of z as well: I = z^(m/4) (after z = w^2 when 4 does not divide m)
+        from .risch import _split_ri
+        if m % 4:
+            w = symbol("wsCycloW")
+            N = substitute(N, {z: w ** 2})
+            z, m = w, 2 * m
+        re_, im_ = _split_ri(expand(N))
+        N = expand(re_ + z ** (m // 4) * im_)
+    phi = _cyclotomic_coeffs(m)
+    D = len(phi) - 1
+    cs = coefficients(expand(N), z) if z in free_symbols(N) else {0: N}
+    top = max(cs)
+    acc = {k: v for k, v in cs.items()}
+    for k in range(top, D - 1, -1):         # z^k = z^(k-D) z^D, z^D = -sum_{j<D} phi_j z^j
+        c = acc.pop(k, None)
+        if c is None:
+            continue
+        for j in range(D):
+            if phi[j]:
+                acc[k - D + j] = acc.get(k - D + j, number(0)) - phi[j] * c
+    return all(together(v) == 0 for v in acc.values())
+
+
+def _constant_value(e: Expr):
+    """The value of e when e is a constant function of its symbols (shown by trig_identity against its value at
+    a point), else None."""
+    from .api import rational, substitute
+    syms = list(free_symbols(e))
+    if not syms:
+        return None
+    for pt in (pi / 3, pi / 4, rational(1, 3)):
+        try:
+            c = together(substitute(e, {s: pt for s in syms}))
+        except Exception:  # noqa: BLE001 - a pole at the point: try another
+            continue
+        if free_symbols(c) or any(n.kind == "call" for n in _calls(c)):
+            continue                    # no exact algebraic value at this point
+        return c if trig_identity(e, c) is True else None
+    return None
+
+
+def _calls(e):
+    stack, seen = [e], set()
+    while stack:
+        x = stack.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        if x.kind == "call":
+            yield x
+        if x.kind in ("add", "mul", "pow", "call"):
+            stack.extend(x.args)
 
 
 def trig_simplify(expr):
@@ -346,6 +469,9 @@ def trig_simplify(expr):
     e = _as_expr(expr)
     if trig_identity(e) is True:
         return number(0)
+    c = _constant_value(e)
+    if c is not None:
+        return c
     cands = [e]
     for f in (trig_expand, trig_reduce):
         try:
@@ -353,3 +479,151 @@ def trig_simplify(expr):
         except Exception:
             pass
     return min(cands, key=lambda c: (leaf_count(c), str(c)))
+
+
+# ---------------------------------------------------------------- exact values (simplify level)
+#
+# L0 (the constructors) folds sin, cos, tan, sec, csc, cot at rational multiples of pi with denominators 1, 2, 3, 4
+# and 6, and asin, acos, atan at the corresponding values (0, 1/2, sqrt(2)/2, sqrt(3)/2, 1; sqrt(3)/3, 1, sqrt(3)):
+# a cheap structural match. The values with denominators 5, 8, 10 and 12 involve nested radicals (sqrt(2 - sqrt(2)),
+# sqrt(10 - 2 sqrt(5))): they are produced here, by ``exact_values`` (called by ``simplify``), together with the
+# inverse functions at these values (atan(2 - sqrt(3)) = pi/12), polygamma(1, 1/4) = pi^2 + 8 Catalan and
+# polygamma(1, 3/4) = pi^2 - 8 Catalan.
+
+def _sin_table():
+    """{j: sin(j pi/120)} for the first-quadrant angles with denominators 1, 2, 3, 4, 5, 6, 8, 10, 12."""
+    from .api import sqrt
+    s2, s3, s5, s6 = sqrt(2), sqrt(3), sqrt(5), sqrt(6)
+    return {0: number(0), 10: (s6 - s2) / 4, 12: (s5 - 1) / 4, 15: sqrt(2 - s2) / 2, 20: number(1) / 2,
+            24: sqrt(10 - 2 * s5) / 4, 30: s2 / 2, 36: (1 + s5) / 4, 40: s3 / 2, 45: sqrt(2 + s2) / 2,
+            48: sqrt(10 + 2 * s5) / 4, 50: (s6 + s2) / 4, 60: number(1)}
+
+
+def _tan_table():
+    """{j: tan(j pi/120)} for 0 <= j < 60 (same angles)."""
+    from .api import sqrt
+    s2, s3, s5 = sqrt(2), sqrt(3), sqrt(5)
+    return {0: number(0), 10: 2 - s3, 12: sqrt(25 - 10 * s5) / 5, 15: s2 - 1, 20: s3 / 3, 24: sqrt(5 - 2 * s5),
+            30: number(1), 36: sqrt(25 + 10 * s5) / 5, 40: s3, 45: s2 + 1, 48: sqrt(5 + 2 * s5), 50: 2 + s3}
+
+
+_TABLES: dict = {}
+
+
+def _tables():
+    if not _TABLES:
+        _TABLES["sin"] = _sin_table()
+        _TABLES["tan"] = _tan_table()
+        _TABLES["asin"] = {expand(v): j for j, v in _TABLES["sin"].items()}
+        _TABLES["atan"] = {expand(v): j for j, v in _TABLES["tan"].items()}
+    return _TABLES
+
+
+def _pi_fraction(arg: Expr):
+    """q with arg = q pi (q rational), else None."""
+    parts, const, pic = _linear(arg)
+    if parts or const != 0:
+        return None
+    try:
+        re_p, im_p = _gauss(pic)
+    except (ValueError, ZeroDivisionError):
+        return None
+    return re_p if im_p == 0 else None
+
+
+def _circular_value(name: str, q: Fraction):
+    """sin, cos, tan, sec, csc, cot at q pi from the tables (None when q pi is not a tabulated angle or a pole)."""
+    t = _tables()
+    j = q * 120
+    if j.denominator != 1:
+        return None
+    j = int(j) % 240
+
+    def sin_j(m):                      # sin(m pi/120), m in [0, 240)
+        sign = 1
+        if m >= 120:
+            sign, m = -1, m - 120
+        if m > 60:
+            m = 120 - m
+        v = t["sin"].get(m)
+        return None if v is None else sign * v
+    s, c = sin_j(j), sin_j((j + 60) % 240)
+    if s is None or c is None:
+        return None
+    if name in ("tan", "cot"):
+        m = j % 120                     # tan has period pi
+        if m == 60:
+            return None if name == "tan" else number(0)
+        if m == 0:
+            return number(0) if name == "tan" else None
+        if name == "cot":                # cot(m) = tan(60 - m)
+            m = (60 - m) % 120
+        tv = t["tan"].get(m) if m < 60 else (None if 120 - m not in t["tan"] else -t["tan"][120 - m])
+        return tv
+    if name == "sin":
+        return s
+    if name == "cos":
+        return c
+    if name == "sec":
+        return None if c == 0 else together(1 / c)
+    if name == "csc":
+        return None if s == 0 else together(1 / s)
+    return None
+
+
+def _inverse_value(name: str, v: Expr):
+    """asin, acos, atan of a tabulated value (as a rational multiple of pi), else None."""
+    t = _tables()["atan" if name == "atan" else "asin"]
+    w = expand(v)
+    j, neg = t.get(w), False
+    if j is None:
+        j, neg = t.get(expand(-w)), True
+    if j is None:
+        return None
+    angle = Fraction(-j if neg else j, 120)
+    if name == "acos":
+        angle = Fraction(1, 2) - angle
+    from .api import rational
+    return rational(angle.numerator, angle.denominator) * pi if angle else number(0)
+
+
+def exact_values(expr):
+    """expr with the exact values of sin, cos, tan, sec, csc, cot at rational multiples of pi with denominators
+    5, 8, 10, 12 (nested radicals; the denominators 1, 2, 3, 4, 6 are folded when built), asin, acos and atan of
+    these values (atan(2 - sqrt(3)) = pi/12, asin((sqrt(5) - 1)/4) = pi/10), and polygamma(1, 1/4) =
+    pi^2 + 8 Catalan, polygamma(1, 3/4) = pi^2 - 8 Catalan (the simplify level of exact values; see
+    docs_external/semantics.md section 4)."""
+    from .api import Catalan
+    e = _as_expr(expr)
+    memo = {}
+
+    def walk(x):
+        if x in memo:
+            return memo[x]
+        out = x
+        if x.args and x.kind in ("add", "mul", "pow", "call"):
+            new = [walk(a) for a in x.args]
+            if any(a is not b for a, b in zip(new, x.args)):
+                out = rebuild(x, new)
+        if out.kind == "call" and len(out.args) == 1:
+            name = out.head.name
+            if name in _CIRCULAR:
+                q = _pi_fraction(out.args[0])
+                if q is not None:
+                    v = _circular_value(name, q)
+                    if v is not None:
+                        out = v
+            elif name in ("asin", "acos", "atan") and out.args[0].kind != "symbol":
+                v = _inverse_value(name, out.args[0])
+                if v is not None:
+                    out = v
+        elif out.kind == "call" and out.head.name == "polygamma" and len(out.args) == 2 and out.args[0] == 1:
+            from .api import rational
+            if out.args[1] == rational(1, 4):
+                out = pi ** 2 + 8 * Catalan
+            elif out.args[1] == rational(3, 4):
+                out = pi ** 2 - 8 * Catalan
+        memo[x] = out
+        return out
+
+    return walk(e)

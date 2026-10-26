@@ -193,6 +193,20 @@ atan = _builtin("atan")
 asinh = _builtin("asinh")
 acosh = _builtin("acosh")
 atanh = _builtin("atanh")
+# Reciprocal trigonometric and hyperbolic functions (Mathematica Sec, Csc, Cot, Sech, Csch, Coth): heads of their own,
+# not rewritten to 1/cos(x) etc. when built; integrate, trig_to_exp and the zero test go through sin and cos.
+sec = _builtin("sec")
+csc = _builtin("csc")
+cot = _builtin("cot")
+sech = _builtin("sech")
+csch = _builtin("csch")
+coth = _builtin("coth")
+sec.__doc__ = "The secant sec(z) = 1/cos(z) (meromorphic; poles at pi/2 + k pi)."
+csc.__doc__ = "The cosecant csc(z) = 1/sin(z) (meromorphic; poles at k pi)."
+cot.__doc__ = "The cotangent cot(z) = cos(z)/sin(z) (meromorphic; poles at k pi)."
+sech.__doc__ = "The hyperbolic secant sech(z) = 1/cosh(z)."
+csch.__doc__ = "The hyperbolic cosecant csch(z) = 1/sinh(z)."
+coth.__doc__ = "The hyperbolic cotangent coth(z) = cosh(z)/sinh(z)."
 gamma = _builtin("Gamma")  # FacetIR head Gamma(x); `gamma` stays free as a symbol name
 _zeta1 = _builtin("zeta")
 
@@ -621,6 +635,7 @@ I = _core.imaginary_unit(None)
 pi = _core.constant("pi", None)
 E = _core.constant("E", None)  # represented as exp(1)
 EulerGamma = _core.constant("EulerGamma", None)
+Catalan = _core.constant("Catalan", None)  # Catalan's constant G = beta(2) = 0.915965594177...
 
 # --------------------------------------------------------------------- text
 
@@ -844,6 +859,12 @@ def degree(expr, var: Expr) -> int:
 # --------------------------------------------------------------------- evaluation
 
 
+def _flog10(x: Fraction) -> float:
+    """log10 of a positive Fraction of any size."""
+    import math
+    return math.log10(x.numerator) - math.log10(x.denominator)
+
+
 @dataclass(frozen=True)
 class Ball:
     """A numerical value in ball arithmetic: midpoints as decimal strings, plus a radius.
@@ -858,6 +879,56 @@ class Ball:
     _re: float
     _im: float
     certified: bool = True
+    rad: str = ""   # the radius exactly, "m e" = m * 2^e (decimal integers), "inf"; "" = only the float is known
+
+    # ``radius`` is a double: an upper bound that saturates for tiny radii (2^-1000 from Arb) and is inf beyond the
+    # double range; ``radius_exact`` / ``radius_log10`` / ``radius_text`` carry the radius at any magnitude.
+
+    @property
+    def radius_exact(self):
+        """The radius as an exact Fraction (any magnitude); None when infinite or unknown (NaN)."""
+        if self.rad:
+            if self.rad == "inf":
+                return None
+            m, e = (int(t) for t in self.rad.split())
+            return Fraction(m) * Fraction(2) ** e
+        if self.radius != self.radius or self.radius == float("inf"):
+            return None
+        return Fraction(self.radius)
+
+    @property
+    def radius_log10(self) -> float:
+        """log10 of the radius (-inf for an exact ball, inf when infinite/unknown), also far outside the double
+        range."""
+        r = self.radius_exact
+        if r is None:
+            return float("inf")
+        if r == 0:
+            return float("-inf")
+        return _flog10(r)
+
+    @property
+    def radius_text(self) -> str:
+        """The radius as a short decimal upper bound ("2.41e-1003"), any magnitude."""
+        r = self.radius_exact
+        if r is None:
+            return "inf" if self.radius == float("inf") or self.rad == "inf" else "nan"
+        if r == 0:
+            return "0"
+        e = int(_flog10(r) // 1)
+        m = r / Fraction(10) ** e
+        while m >= 10:
+            m, e = m / 10, e + 1
+        while m < 1:
+            m, e = m * 10, e - 1
+        k = -((-m * 100).numerator // (m * 100).denominator)     # ceil(100 m): 3 significant digits, rounded up
+        if k >= 1000:
+            k, e = 100, e + 1
+        return f"{k // 100}.{k % 100:02d}e{e:+d}"
+
+    def __repr__(self):
+        return (f"Ball(real={self.real!r}, imag={self.imag!r}, radius={self.radius_text}, "
+                f"certified={self.certified})")
 
     def __complex__(self):
         return complex(self._re, self._im)
@@ -887,8 +958,8 @@ def evaluate(expr, substitutions: Mapping | None = None, backend: str = "exact",
     if backend == "exact":
         return expr
     if backend == "arb":
-        re, im, re_d, im_d, rad, certified = _core.evaluate_arb(expr, digits)
-        return Ball(re, im, rad, re_d, im_d, certified)
+        re, im, re_d, im_d, rad, certified, rad_exact = _core.evaluate_arb(expr, digits)
+        return Ball(re, im, rad, re_d, im_d, certified, rad_exact)
     raise UnsupportedDomainError(f"unknown backend '{backend}'")
 
 
@@ -1691,8 +1762,16 @@ def limit(expr, x: Expr, point, direction: str = "both"):
     if direction not in dirs:
         raise ValueError("direction must be 'both', '+' or '-'")
     if point is oo or point is _minus_oo:
-        return _limit_value(_core.limit(expr, x, 0, 1 if point is oo else -1, 0))
-    return _limit_value(_core.limit(expr, x, _as_expr(point, x.context), 0, dirs[direction]))
+        v = _limit_value(_core.limit(expr, x, 0, 1 if point is oo else -1, 0))
+    else:
+        v = _limit_value(_core.limit(expr, x, _as_expr(point, x.context), 0, dirs[direction]))
+    if v is Unknown and "rootSum" in _core.function_names(expr):
+        # sums over the roots of a polynomial (antiderivatives of rational functions): wolfsymb.calculus
+        from .calculus import rootsum_limit
+        r = rootsum_limit(expr, x, point, direction)
+        if r is not None:
+            return r
+    return v
 
 
 # --------------------------------------------------------------------- derivatives
@@ -2024,8 +2103,71 @@ def _denominator_factors(e: Expr) -> set:
     return out
 
 
+_EXACT_VALUE_HEADS = frozenset(("sin", "cos", "tan", "sec", "csc", "cot", "asin", "acos", "atan", "polygamma"))
+_RECIPROCAL_TRIG = frozenset(("sec", "csc", "cot", "sech", "csch", "coth"))
+
+
+def _has_heads(e, names) -> bool:
+    stack, seen = [e], set()
+    while stack:
+        x = stack.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        if x.kind == "call" and x.head.name in names:
+            return True
+        if x.kind in ("add", "mul", "pow", "call"):
+            stack.extend(x.args)
+    return False
+
+
+def _reciprocal_to_sin_cos(e):
+    """e with sec, csc, cot, sech, csch, coth (and tan, tanh) written through sin, cos, sinh, cosh."""
+    memo = {}
+
+    def walk(x):
+        if x in memo:
+            return memo[x]
+        out = x
+        if x.args and x.kind in ("add", "mul", "pow", "call"):
+            new = [walk(a) for a in x.args]
+            if any(a is not b for a, b in zip(new, x.args)):
+                out = rebuild(x, new)
+        if out.kind == "call" and out.head.name in _RECIPROCAL_TRIG | {"tan", "tanh"} and len(out.args) == 1:
+            a = out.args[0]
+            out = {"sec": lambda: 1 / cos(a), "csc": lambda: 1 / sin(a), "cot": lambda: cos(a) / sin(a),
+                   "tan": lambda: sin(a) / cos(a), "tanh": lambda: sinh(a) / cosh(a),
+                   "sech": lambda: 1 / cosh(a), "csch": lambda: 1 / sinh(a),
+                   "coth": lambda: cosh(a) / sinh(a)}[out.head.name]()
+        memo[x] = out
+        return out
+    return walk(e)
+
+
+def _reciprocal_to_sin_cos_only(e):
+    """e with only sec, csc, cot, sech, csch, coth rewritten (tan, tanh kept)."""
+    memo = {}
+
+    def walk(x):
+        if x in memo:
+            return memo[x]
+        out = x
+        if x.args and x.kind in ("add", "mul", "pow", "call"):
+            new = [walk(a) for a in x.args]
+            if any(a is not b for a, b in zip(new, x.args)):
+                out = rebuild(x, new)
+        if out.kind == "call" and out.head.name in _RECIPROCAL_TRIG and len(out.args) == 1:
+            a = out.args[0]
+            out = {"sec": lambda: 1 / cos(a), "csc": lambda: 1 / sin(a), "cot": lambda: 1 / tan(a),
+                   "sech": lambda: 1 / cosh(a), "csch": lambda: 1 / sinh(a),
+                   "coth": lambda: 1 / tanh(a)}[out.head.name]()
+        memo[x] = out
+        return out
+    return walk(e)
+
+
 def _has_trig(e) -> bool:
-    names = ("sin", "cos", "tan", "sinh", "cosh", "tanh", "exp")
+    names = ("sin", "cos", "tan", "sinh", "cosh", "tanh", "exp", "sec", "csc", "cot", "sech", "csch", "coth")
     stack, seen = [e], set()
     while stack:
         x = stack.pop()
@@ -2064,8 +2206,23 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
     """
     e = _as_expr(expr)
     seconds = budget.seconds if budget is not None and budget.seconds is not None else 60.0
+    if _has_heads(e, _EXACT_VALUE_HEADS):
+        # exact values with nested radicals (sin(pi/12), atan(2 - sqrt(3)), polygamma(1, 1/4)): wolfsymb.trig
+        from .trig import exact_values
+        e = exact_values(e)
     r = _core.simplify(e, propose, estimate, measure, float(seconds),
                        int(max_states), int(max_candidates), int(patience))
+    if measure == "leaf_count" and _has_heads(r["value"], _RECIPROCAL_TRIG):
+        # sec, csc, cot (and the hyperbolic ones) through sin and cos for the search; kept when shorter
+        alt = _core.simplify(_reciprocal_to_sin_cos(r["value"]), propose, estimate, measure, float(seconds),
+                             int(max_states), int(max_candidates), int(patience))["value"]
+        if _has_trig(alt):
+            from .trig import trig_simplify
+            t = trig_simplify(alt)
+            alt = t if leaf_count(t) < leaf_count(alt) else alt
+        if leaf_count(alt) < leaf_count(r["value"]):
+            r["trace"] = list(r["trace"]) + [{"action": "reciprocal_trig", "result": alt}]
+            r["value"] = alt
     if measure == "leaf_count" and _has_trig(r["value"]):
         # Trigonometric forms: expansion, reduction and the exponential zero test (wolfsymb.trig).
         from .trig import trig_simplify

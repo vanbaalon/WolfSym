@@ -321,8 +321,13 @@ def test_crossing_the_locus_is_refused(F1):
         multi.multi_transport(F1, [(Fr(-1), Fr(1, 3)), (Fr(1, 2), Fr(1, 3))])  # through x = 0 and x = y
     with pytest.raises(BranchRequired):
         multi.multi_eval(F1, (Fr(2), Fr(1, 4)))                             # on the cut x > 1
-    with pytest.raises(NoCertifiedMethod):
-        multi.multi_eval(F1, (Fr(1), Fr(1, 4)))                             # on x = 1 (not through 0)
+    # on x = 1 (not through 0): the limit (exponent c - a - b1 = 5/12 > 0), Gauss's sum termwise
+    r = multi.multi_eval(F1, (Fr(1), Fr(1, 4)), digits=30)
+    G = api.gamma
+    ref = arb(G(C) * G(C - A - B1) / (G(C - A) * G(C - B1)) * api.hypergeometric2F1(A, B2, C - B1, R(1, 4)), 60)
+    assert r.ball.agrees(ref, 28)
+    with pytest.raises(NoCertifiedMethod):                                  # exponent c - a - b1 = -1/12 < 0
+        multi.multi_eval(horn.appell_f1(A, B1, B2, R(3, 4)), (Fr(1), Fr(1, 4)), digits=20)
 
 
 # ---------------------------------------------------------------------------------------------- resonance, errors

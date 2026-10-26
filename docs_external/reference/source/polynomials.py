@@ -641,6 +641,12 @@ ENTRIES = [
                    "assumption-guarded rules (`sqrt` and `log` of quantities known positive or negative from the symbols' "
                    "declarations, exp(log z) = z, log(exp z) = z for real z) and the Pythagorean rewrites "
                    "(sin² + cos² = 1, cosh² − sinh² = 1).",
+                   "Exact values first (`trig.exact_values`, the simplify level of the L0 rules): sin, cos, tan, sec, csc, "
+                   "cot at rational multiples of π with denominators 5, 8, 10, 12 (nested radicals; 1, 2, 3, 4, 6 are "
+                   "folded when built), asin, acos, atan at those values (atan(2 − √3) = π/12), polygamma(1, 1/4) = "
+                   "π² + 8 Catalan and polygamma(1, 3/4) = π² − 8 Catalan. Expressions with sec, csc, cot (sech, csch, "
+                   "coth) are also searched through sin and cos (and tan through sin/cos), and trigonometric results go "
+                   "through `trig_simplify` (constants detected: sec² − tan² → 1).",
                    "Deterministic: the search is bounded by `max_states` (200) expanded states and `patience` (50 expansions "
                    "without improvement), never by the clock, so the result is the same on every machine. "
                    "`budget=Budget(seconds=s)` is only a hard abort (default 60 s), reported as status `\"time\"`.",
@@ -657,6 +663,8 @@ ENTRIES = [
           setup=SETUP + "p = symbol('p', positive=True)\nn = symbol('n', negative=True)\n",
           examples={"Basic examples": ["simplify(x/(x + 1) + 1/(x + 1))", "simplify(a*x + b*x + a*y + b*y)",
                                        "simplify(sin(x)**2 + cos(x)**2)"],
+                    "Exact values": ["simplify(sin(pi/12)), simplify(cos(pi/5)), simplify(atan(2 - sqrt(3)))",
+                                     "simplify(sec(x)**2 - tan(x)**2)", "simplify(polygamma(1, Fraction(1, 4)) - pi**2)"],
                     "Scope": ["# Assumption-guarded rules:", "simplify(sqrt(p**2)), simplify(sqrt(n**2)), simplify(exp(log(x + 1)))",
                               "# Moves act inside function arguments and on selected terms of a sum:",
                               "e = exp((x**2 - 1)/(x - 1)) + y**2 + 2*y + 1\nr = simplify(e, report=True)\nr['value'], r['conditions']",

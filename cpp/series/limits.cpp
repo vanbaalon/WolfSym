@@ -264,6 +264,9 @@ Behaviour behaviour(const Expr& e, const Expr& var, const Expr& point, bool inf,
                 case Builtin::Sin: case Builtin::Cos:
                     if (to_inf || a.kind == Behaviour::Oscillating) return oscillating(true);
                     return b;
+                case Builtin::Sec: case Builtin::Csc: case Builtin::Cot:
+                    if (to_inf || a.kind == Behaviour::Oscillating) return oscillating(false);
+                    return b;
                 case Builtin::Exp: case Builtin::Log: case Builtin::ATan: case Builtin::Tanh:
                 case Builtin::Sinh: case Builtin::Cosh:
                     if (a.kind == Behaviour::Oscillating) {

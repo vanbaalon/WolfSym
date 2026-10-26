@@ -82,11 +82,11 @@ column names the `wolfsymb` function when there is one with that name.
 | `CosIntegral` | `WCosIntegral` | `cosIntegral` | `cosIntegral` | the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire). |
 | `Cosh` | `WCosh` | `cosh` | `cosh` | the hyperbolic cosine. |
 | `CoshIntegral` | `WCoshIntegral` | `coshIntegral` | `coshIntegral` | the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire). |
-| `Cot` | `WCot` | `/` |  |  |
-| `Coth` | `WCoth` | `/` |  |  |
+| `Cot` | `WCot` | `cot` | `cot` | the secant 1/cos(z). |
+| `Coth` | `WCoth` | `coth` | `coth` | the hyperbolic secant 1/cosh(z). |
 | `Count` | `WCount` | `count` |  | the number of elements of list equal to x. |
-| `Csc` | `WCsc` | `/` |  |  |
-| `Csch` | `WCsch` | `/` |  |  |
+| `Csc` | `WCsc` | `csc` | `csc` | the secant 1/cos(z). |
+| `Csch` | `WCsch` | `csch` | `csch` | the hyperbolic secant 1/cosh(z). |
 | `D` | `WD` | `diff` | `diff` | the exact derivative ∂f/∂x. |
 | `DSolve` | `WDSolve` | `dsolve` | `dsolve` | the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)). |
 | `Delete` | `WDelete` | `delete` |  | list without its k-th element (negative k counts from the end). |
@@ -204,8 +204,8 @@ column names the `wolfsymb` function when there is one with that name.
 | `Reverse` | `WReverse` | `reverse` |  | list in reverse order. |
 | `Riffle` | `WRiffle` | `riffle` |  | list with x inserted between consecutive elements. |
 | `Round` | `WRound` | `round` | `round` | the greatest integer ≤ x. |
-| `Sec` | `WSec` | `/` |  |  |
-| `Sech` | `WSech` | `/` |  |  |
+| `Sec` | `WSec` | `sec` | `sec` | the secant 1/cos(z). |
+| `Sech` | `WSech` | `sech` | `sech` | the hyperbolic secant 1/cosh(z). |
 | `Series` | `WSeries` | `series` | `series` | the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`). |
 | `SeriesCoefficient` | `WSeriesCoefficient` | `seriesCoefficient` |  | the coefficient of (x - a)^n in the Taylor expansion of e about x = a. |
 | `Show` | `WShow` | `overlayPlot` |  | Draw figures on top of each other in one coordinate system. |

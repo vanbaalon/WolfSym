@@ -679,6 +679,7 @@ private:
                     case ConstantId::Pi: arb_const_pi(acb_realref(r), prec_); return;
                     case ConstantId::E: arb_const_e(acb_realref(r), prec_); return;
                     case ConstantId::EulerGamma: arb_const_euler(acb_realref(r), prec_); return;
+                    case ConstantId::Catalan: arb_const_catalan(acb_realref(r), prec_); return;
                 }
                 return;
             case Kind::Symbol:
@@ -786,6 +787,12 @@ private:
                     case Builtin::Sinh: acb_sinh(r, x, prec_); return;
                     case Builtin::Cosh: acb_cosh(r, x, prec_); return;
                     case Builtin::Tanh: acb_tanh(r, x, prec_); return;
+                    case Builtin::Sec: acb_sec(r, x, prec_); return;
+                    case Builtin::Csc: acb_csc(r, x, prec_); return;
+                    case Builtin::Cot: acb_cot(r, x, prec_); return;
+                    case Builtin::Sech: acb_sech(r, x, prec_); return;
+                    case Builtin::Csch: acb_csch(r, x, prec_); return;
+                    case Builtin::Coth: acb_coth(r, x, prec_); return;
                     case Builtin::ASin: acb_asin(r, x, prec_); return;
                     case Builtin::ACos: acb_acos(r, x, prec_); return;
                     case Builtin::ATan: acb_atan(r, x, prec_); return;
@@ -1042,6 +1049,37 @@ int truth_arb(const Expr& e, long digits) {
     return -1;
 }
 
+// max(rad re, rad im) exactly as "m e" (= m * 2^e) -- radii of any magnitude (a double saturates)
+static std::string radius_exact_str(const acb_t z) {
+    mag_t m;
+    mag_init(m);
+    mag_max(m, arb_radref(acb_realref(z)), arb_radref(acb_imagref(z)));
+    std::string out;
+    if (mag_is_inf(m)) {
+        out = "inf";
+    } else if (mag_is_zero(m)) {
+        out = "0 0";
+    } else {
+        arf_t f;
+        fmpz_t man, ex;
+        arf_init(f);
+        fmpz_init(man);
+        fmpz_init(ex);
+        arf_set_mag(f, m);
+        arf_get_fmpz_2exp(man, ex, f);
+        char* a = fmpz_get_str(nullptr, 10, man);
+        char* b = fmpz_get_str(nullptr, 10, ex);
+        out = std::string(a) + " " + b;
+        flint_free(a);
+        flint_free(b);
+        fmpz_clear(man);
+        fmpz_clear(ex);
+        arf_clear(f);
+    }
+    mag_clear(m);
+    return out;
+}
+
 BallResult ball_result(const acb_t z, long digits) {
     BallResult r;
     r.digits = digits;
@@ -1050,6 +1088,7 @@ BallResult ball_result(const acb_t z, long digits) {
     r.real_d = arf_get_d(arb_midref(acb_realref(z)), ARF_RND_NEAR);
     r.imag_d = arf_get_d(arb_midref(acb_imagref(z)), ARF_RND_NEAR);
     r.radius = std::max(mag_get_d(arb_radref(acb_realref(z))), mag_get_d(arb_radref(acb_imagref(z))));
+    r.radius_exact = radius_exact_str(z);
     return r;
 }
 

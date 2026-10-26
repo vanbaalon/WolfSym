@@ -52,6 +52,12 @@ _ELEM = {
     "asinh": _entry("ArcSinh", 1, "elementary", "C -> C", _PRINCIPAL),
     "acosh": _entry("ArcCosh", 1, "elementary", "C -> C", _PRINCIPAL),
     "atanh": _entry("ArcTanh", 1, "elementary", "C minus {1, -1} -> C", _PRINCIPAL),
+    "sec": _entry("Sec", 1, "elementary", "C minus poles -> C"),
+    "csc": _entry("Csc", 1, "elementary", "C minus poles -> C"),
+    "cot": _entry("Cot", 1, "elementary", "C minus poles -> C"),
+    "sech": _entry("Sech", 1, "elementary", "C minus poles -> C"),
+    "csch": _entry("Csch", 1, "elementary", "C minus poles -> C"),
+    "coth": _entry("Coth", 1, "elementary", "C minus poles -> C"),
 }
 _HYP = dict(codegen_real=False, codegen_complex=False, diff="derivative head")
 _HYP_TRUST = ("certified by Arb (acb_hypgeom_0f1/1f1/u/2f1/pfq; 2F1 with the exact-integer-difference flags); "

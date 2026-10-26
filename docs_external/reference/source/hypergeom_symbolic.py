@@ -428,24 +428,51 @@ ENTRIES += [
             "∂^order F/∂(parameter)^order as the derivative node hypergeometricPFQDerivative (fixed heads: their "
             "derivative heads); `diff(F, a)` gives the same node."),
            ("hypergeom.pfq_parameter_derivative(a, b, z, wrt, order)",
-            "a certified value, also outside the disk of convergence (path transport).")],
+            "a certified value, also outside the disk of convergence (path transport)."),
+           ("hypergeom.pfq_mixed_derivative(a, b, z, mu, nu, kz=0)",
+            "a certified mixed derivative ∂^μ/∂a^μ ∂^ν/∂b^ν (∂/∂z)^kz of q+1Fq at |z| ≥ 1/2 (kz < p)."),
+           ("hypergeom.pfq_directional_series(a, b, z, direction, order)",
+            "the certified Taylor coefficients [t^k] pFq(a + v_a t; b + v_b t; z), k ≤ order, of q+1Fq at "
+            "|z| ≥ 1/2 (the eps-expansion numerics beyond the disk).")],
           module=M,
           summary="Parameter derivatives of pFq (HG4): exact nodes, certified numerics, Mathematica Derivative[...] form.",
           details=["Mathematica: Derivative[{m..}, {n..}, 0][HypergeometricPFQ][{a..}, {b..}, z].",
                    "Arb power series in the parameters inside |z| < 1 (q+1Fq) or everywhere (p ≤ q); outside, the "
-                   "annihilator R_k of the k-th derivative is transported along the principal path."],
+                   "annihilator R_k of the k-th derivative is transported along the principal path (one parameter), "
+                   "or for mixed orders and directional derivatives the block system of all Taylor coefficients "
+                   "G_β = [t^β] F(x0 + V t), β ≤ α: Σ_(γ ≤ β) L_γ G_(β−γ) = 0, a first-order system of rank "
+                   "(q + 1) Π(α_l + 1) with initial data inside the disk (Arb) and certified Pfaffian transport "
+                   "(hypergeom.pderiv). `hyper_eval` plans mixed derivative nodes at |z| ≥ 1 through it "
+                   "(method parameter_derivative); `hyper_parameter_series` uses the directional system at |z| ≥ 1.",
+                   "Checked against Mathematica's Derivative[...][HypergeometricPFQ] at z = 2, −3, 3 (the cut, from "
+                   "below) and a 4F3 at −5 to 33–35 digits, and against Arb's polarization inside the disk."],
           setup=HG4_SETUP,
           examples={"Basic examples": ["D = diff(hypergeometricPFQ([a, b, c], [2, 3], z), c)\nto_mathematica(D)",
                                        "evaluate(substitute(D, {a: r(1, 3), b: r(1, 2), c: r(2, 3), z: r(1, 2)}), "
                                        "backend='arb', digits=20)"],
                     "Scope": ["pfq_parameter_derivative([r(1, 3), r(1, 2), r(1, 5)], [r(3, 2), r(7, 4)], r(3, 2), "
-                              "('a', 0), digits=20)"]},
-          errors={"E_NO_CERTIFIED_METHOD": "evaluate of a q+1Fq derivative node at |z| ≥ 1 (use pfq_parameter_derivative)"},
+                              "('a', 0), digits=20)",
+                              "# mixed orders beyond the disk: d^2 F / da1 db1 of 3F2 at z = 2\n"
+                              "pfq_mixed_derivative([r(1, 3), r(1, 2), r(1, 4)], [r(3, 2), r(7, 4)], 2, [1, 0, 0], "
+                              "[1, 0], digits=20)",
+                              "# through the planner\n"
+                              "D2 = substitute(diff(diff(hypergeometricPFQ([a, b, r(1, 4)], [r(3, 2), r(7, 4)], 2), a), b),"
+                              " {a: r(1, 3), b: r(1, 2)})\nhyper_eval(D2, digits=20).method",
+                              "# eps-coefficients beyond the disk: F(1/3 + t, 1/2 + 2t, 1/4; 3/2 - t, 7/4; -3)\n"
+                              "pfq_directional_series([r(1, 3), r(1, 2), r(1, 4)], [r(3, 2), r(7, 4)], -3, "
+                              "[1, 2, 0, -1, 0], 2, digits=15)"],
+                    "Options": ["# kz: a z-derivative (below the order of the equation) on top of the parameter "
+                                "derivative\npfq_mixed_derivative([r(1, 3), r(1, 2), r(1, 4)], [r(3, 2), r(7, 4)], 2, "
+                                "[1, 0, 0], [0, 0], digits=15, kz=1)"]},
+          errors={"E_NO_CERTIFIED_METHOD": "evaluate of a q+1Fq derivative node at |z| ≥ 1 (plain evaluate; use "
+                                           "hyper_eval or pfq_mixed_derivative)"},
           algorithms=EPS_ALG, related=["hypergeom.hyper_epsilon_expand"], guides=G),
     entry("hypergeom.hyper_epsilon_expand",
           [("hypergeom.hyper_epsilon_expand(F, eps, order)",
             "the Laurent expansion in eps of pFq with parameters a_i0 + α_i eps, b_j0 + β_j eps: HPL coefficients "
-            "(MZVs at z = 1) for integer base points, else a holonomic answer with certified numerics.")],
+            "(MZVs at z = 1) for integer base points; at half-integer base points HPLs/MPLs of an algebraic cover "
+            "(u = (1 − √(1−z))/(1 + √(1−z)), u = √z or u = 2z − 2√(z² − z): letters {0, ±1} or {0, 1, 2}) where the "
+            "family is polylogarithmic; else a holonomic answer with certified numerics (also beyond |z| < 1).")],
           module=M,
           summary="eps-expansions of pFq into HPLs, MPLs and MZVs (HG4, H-B16).",
           details=["Trust: symbolically_certified when the eps-hierarchy identity is proved (numeric directions, or "
@@ -456,10 +483,13 @@ ENTRIES += [
           examples={"Basic examples": ["hyper_epsilon_expand(hypergeometric2F1(1, e, 1 + e, z), e, 3).coefficients",
                                        "hyper_epsilon_expand(hypergeometric2F1(a*e, b*e, 1 + c*e, z), e, 3).coefficients[3]"],
                     "Scope": ["hyper_epsilon_expand(hypergeometricPFQ([e, e, e], [1, 1], 1), e, 4).coefficients",
-                              "hyper_epsilon_expand(hypergeometric2F1(1, 1 + e, e, z), e, 1).coefficients"],
+                              "hyper_epsilon_expand(hypergeometric2F1(1, 1 + e, e, z), e, 1).coefficients",
+                              "# a half-integer family: coefficients in u = 2z - 2 sqrt(z^2 - z)\n"
+                              "hyper_epsilon_expand(hypergeometric2F1(a*e, b*e, r(1, 2) + c*e, z), e, 2).u_coefficients"],
                     "Options": ["x = symbol('x')\nE = hyper_epsilon_expand(hypergeometric2F1(1, e, 1 + e, x), e, 2, "
                                 "variable=x, max_weight=3, certify=False)\nE.trust, E.coefficients[2]"],
-                    "Possible issues": ["E = hyper_epsilon_expand(hypergeometric2F1(r(1, 2) + e, 1, r(3, 2), z), e, 1)\n"
+                    "Possible issues": ["# the elliptic family stays holonomic (certified numerics only)\n"
+                                        "E = hyper_epsilon_expand(hypergeometric2F1(r(1, 2), r(1, 2), 1 + e, z), e, 1)\n"
                                         "E.trust, E.evaluate(r(1, 4), digits=15)[0]"]},
           algorithms=EPS_ALG, related=["hypergeom.hyper_parameter_derivative", "zeta_reduce", "hpl"], guides=G),
 ]

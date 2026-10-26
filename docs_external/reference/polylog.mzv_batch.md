@@ -13,7 +13,7 @@
 polylog.mzv_batch([(2, 1), (3,), (2, 2)], digits=20)
 ```
 ```text
-= [Ball(real='1.2020569031595942854', imag='0', radius=2.067951535234429e-25, _re=1.2020569031595942, _im=0.0, certified=True), Ball(real='1.2020569031595942854', imag='0', radius=1.2927852538836066e-26, _re=1.2020569031595942, _im=0.0, certified=True), Ball(real='0.81174242528335364364', imag='0', radius=1.0350638487023153e-25, _re=0.8117424252833536, _im=0.0, certified=True)]
+= [Ball(real='1.2020569031595942854', imag='0', radius=2.07e-25, certified=True), Ball(real='1.2020569031595942854', imag='0', radius=1.30e-26, certified=True), Ball(real='0.81174242528335364364', imag='0', radius=1.04e-25, certified=True)]
 ```
 
 ### Options

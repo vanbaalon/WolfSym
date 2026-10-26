@@ -7,7 +7,8 @@
 
 ## Details
 
-- Points whose fast estimate exceeds `tol` are recomputed by Arb; points that reach neither (poles, no method) stay blank. `data_context` records the counts of statuses and routes.
+- Points whose fast estimate exceeds `tol` are recomputed by Arb; points that reach neither (poles, no method) stay blank. `data_context` records the counts of statuses and routes (plus `metadata`). q+1Fq (3F2, 4F3, …) fills the whole plane.
+- `viz.complex_plot` / `viz.complex_density` of a single hypergeometric head with numeric parameters and a symbolic argument delegate to this function (the browser cannot evaluate the heads); `viz.plot` of such a head delegates to `hyper_plot`.
 - The scene marks each singular point of the ODE (metadata: branch point of the principal branch or not, local exponents) and each principal cut (dashed).
 
 ## Examples
@@ -34,11 +35,21 @@ fig.spec.to_dict()['data_context']['status']
 ```python
 fig = viz.hyper_complex_plot(hypergeometricU(rational(1, 3), rational(1, 2), z),
     x=(-3, 3), y=(-2, 2), resolution=24, component='abs', tol=1e-9, threads=1,
-    cuts=True, singular=False, title='U', width=760, height=600)
+    cuts=True, singular=False, title='U', width=760, height=600,
+    metadata={'note': 'example'})
 fig.spec.to_dict()['plots'][0]['mode']
 ```
 ```text
 = density
+```
+
+```python
+# delegation: viz.complex_plot of a head is drawn here (3F2 fills the plane)
+P = hypergeometricPFQ([rational(1, 3), rational(1, 2), rational(1, 4)], [rational(3, 2), rational(7, 4)], z)
+viz.complex_plot(P, x=(-3, 3), y=(-3, 3), resolution=24).spec.to_dict()['data_context']['status']
+```
+```text
+= {'arb': 0, 'fast': 576, 'inexact': 0, 'nonfinite': 0, 'unsupported': 0}
 ```
 
 ### Scripts
@@ -65,6 +76,7 @@ p = Figure(wolfsymb.visual/4, 760×600, f343afa7378a)
 | `title` |  | `None` |  |
 | `width` |  | `760` |  |
 | `height` |  | `600` |  |
+| `metadata` |  | `None` | The figure's data_context records the counts of statuses and routes (plus ``metadata``, a dict of extra entries). |
 
 ## Related functions
 

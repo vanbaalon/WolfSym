@@ -209,6 +209,10 @@ def domain_info(expr, real: bool = False) -> DomainInfo:
         elif name == "tan" or (name == "tanh" and not real):
             c = api.cos(f) if name == "tan" else api.cosh(f)
             add("pole", n, "known", f"{name} has poles where {'cos' if name == 'tan' else 'cosh'}(f) = 0", ne(c, 0))
+        elif name in ("sec", "csc", "cot", "csch", "coth") or (name == "sech" and not real):
+            den = {"sec": api.cos, "csc": api.sin, "cot": api.sin, "sech": api.cosh, "csch": api.sinh,
+                   "coth": api.sinh}[name]
+            add("pole", n, "known", f"{name} has poles where {den.__name__}(f) = 0", ne(den(f), 0))
         elif name in ("Gamma", "polygamma"):
             z = args[-1]
             poles = (and_(le(z, 0), eq(api.fractionalPart(z), 0)) if real else
@@ -362,7 +366,7 @@ def domain_info(expr, real: bool = False) -> DomainInfo:
         elif name not in ("exp", "sin", "cos", "sinh", "cosh", "re", "im", "conjugate", "abs", "not", "and", "or",
                           "true", "false", "mzv", "ncmul", "stieltjesGamma", "tanh", "atan", "asinh", "erf",
                           "erfc", "airyAi", "airyBi", "airyAiPrime", "airyBiPrime", "sinIntegral", "sinhIntegral",
-                          "erfi", "fresnelS", "fresnelC"):
+                          "erfi", "fresnelS", "fresnelC", "sech"):
             add("unknown", n, "unknown", f"no domain information for '{name}' (a declared function or derivative "
                 "head): its restrictions are not known", set_=api.true)
     return DomainInfo(e, real, entries)

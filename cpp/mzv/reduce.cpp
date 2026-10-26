@@ -113,8 +113,8 @@ bool alternating(const ZetaWord& w) {
 // The MZV Data Mine basis (Blümlein, Broadhurst, Vermaseren) through weight 13,
 // as in the z13 tables of the QSC prototypes; preferred over every heuristic.
 int datamine_rank(const ZetaWord& w) {
-    static const std::vector<ZetaWord> basis = {{2}, {3}, {5}, {7}, {5, 3}, {9}, {7, 3}, {11}, {5, 3, 3}, {9, 3},
-                                                {6, 4, 1, 1}, {13}, {7, 3, 3}, {5, 5, 3}};
+    static const std::vector<ZetaWord>& basis = *new std::vector<ZetaWord>{  // immortal (see reduce_mu)
+        {2}, {3}, {5}, {7}, {5, 3}, {9}, {7, 3}, {11}, {5, 3, 3}, {9, 3}, {6, 4, 1, 1}, {13}, {7, 3, 3}, {5, 5, 3}};
     auto it = std::find(basis.begin(), basis.end(), w);
     return it == basis.end() ? -1 : (int)(it - basis.begin());
 }
@@ -142,13 +142,16 @@ struct State {
     std::map<ZetaWord, std::vector<ZetaTerm>> red;  // reductions of every convergent word computed
 };
 
+// The tables are immortal (never destroyed): threads that released the GIL may still reduce while exit() runs the
+// static destructors.
 std::mutex& reduce_mu() {
-    static std::mutex m;
+    static std::mutex& m = *new std::mutex;
     return m;
 }
 
 State& state(int level) {
-    static State s1, s2;
+    static State& s1 = *new State;
+    static State& s2 = *new State;
     s2.level = 2;
     return level == 1 ? s1 : s2;
 }

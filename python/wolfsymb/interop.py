@@ -31,6 +31,7 @@ _TO_SYMPY = {
     "ellipticF": "elliptic_f", "ellipticPi": "elliptic_pi",  # parameter m, as Mathematica
     "sinIntegral": "Si", "cosIntegral": "Ci", "sinhIntegral": "Shi", "coshIntegral": "Chi", "logIntegral": "li",
     "erfi": "erfi", "fresnelS": "fresnels", "fresnelC": "fresnelc", "polyLog": "polylog",
+    "sec": "sec", "csc": "csc", "cot": "cot", "sech": "sech", "csch": "csch", "coth": "coth",
 }
 _FROM_SYMPY = {v: k for k, v in _TO_SYMPY.items()}
 
@@ -76,7 +77,7 @@ def to_sympy(e: Expr):
         elif k == "symbol":
             r = sp.Symbol(n.name)
         elif k == "constant":
-            r = {"pi": sp.pi, "EulerGamma": sp.EulerGamma}[_core.to_text(n, "surface")]
+            r = {"pi": sp.pi, "EulerGamma": sp.EulerGamma, "Catalan": sp.Catalan}[_core.to_text(n, "surface")]
         elif k == "add":
             r = sp.Add(*[conv(a) for a in n.args])
         elif k == "mul":
@@ -145,6 +146,8 @@ def from_sympy(s, context=None) -> Expr:
             return api.E
         if t is sp.EulerGamma:
             return api.EulerGamma
+        if t is sp.Catalan:
+            return api.Catalan
         if t.is_Symbol:
             return api.symbol(t.name, context)
         if t.is_Add:

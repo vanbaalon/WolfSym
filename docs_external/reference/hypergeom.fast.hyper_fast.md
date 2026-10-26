@@ -9,7 +9,8 @@
 
 - `kind`: "2f1" (a, b, c), "1f1" (a, b), "u" (a, b), "0f1" (b), "pfq" (upper then lower, with `p`, `q`). Parameters may be arrays broadcast against z (nearby parameters per point).
 - Returns a `FastResult`: `values`, `error` (absolute estimate; for Arb points the radius plus the rounding of the midpoint), `status`, `method`, `ok`, `certified`, `counts()`, `method_counts()`, `masked()` (NaN where not ok), `seconds`, `throughput`.
-- Branches as the heads: 2F1/q+1Fq cut (1, ∞) continuous from below, U cut (−∞, 0] continuous from above; doubles are their exact binary values. Lower-parameter poles are `nonfinite` (as `evaluate_batch`), q+1Fq with |z| ≥ 1 and divergent p > q + 1 `unsupported`.
+- Branches as the heads: 2F1/q+1Fq cut (1, ∞) continuous from below, U cut (−∞, 0] continuous from above; doubles are their exact binary values. Lower-parameter poles are `nonfinite` (as `evaluate_batch`), divergent p > q + 1 `unsupported`.
+- q+1Fq beyond the unit disk (Arb has no method): the expansion at infinity or ODE transport in double precision; points still above `tol` are recomputed by the certified planner when there are at most `certified_limit` (default 64) of them (status arb, method planner), else flagged inexact.
 
 ## Examples
 
@@ -53,7 +54,7 @@ hyper_fast('u', (1/3, 1/2), np.array([-2.0, 30.0, 0.5 + 4j])).values
 hyper_fast('pfq', (1/2, 1/4, 1/3, 3/2, 7/4), np.array([0.5, 2.0]), p=3, q=2).counts()
 ```
 ```text
-= {'fast': 1, 'arb': 0, 'inexact': 0, 'nonfinite': 0, 'unsupported': 1}
+= {'fast': 2, 'arb': 0, 'inexact': 0, 'nonfinite': 0, 'unsupported': 0}
 ```
 
 ```python
@@ -81,6 +82,16 @@ hyper_fast('pfq', (1/2, 3/2, 9/4), 0.3, p=1, q=2).values
 ```
 ```text
 = (1.0456961305237293+0j)
+```
+
+```python
+# q+1Fq beyond the disk: flagged points recomputed by the certified planner (at most 4 here)
+r = hyper_fast('pfq', (1, 1, 1, 2, 2), np.array([1.0, 2.0, 191.5 + 13j]), p=3, q=2,
+               certified_limit=4)
+list(r.method_names()), r.values[0]          # 3F2(1, 1, 1; 2, 2; 1) = zeta(2)
+```
+```text
+= (['planner', 'ode', 'planner'], np.complex128(1.6449340668482264+0j))
 ```
 
 ```python
@@ -120,7 +131,8 @@ hyper_fast('2f1', (0.25, 0.5, 2.0), np.array([1.0, 0.5]), fallback='flag').maske
 | `p` | int \| None | `None` | ``kind``: "2f1" (params a, b, c), "1f1" (a, b), "u" (a, b), "0f1" (b) or "pfq" (upper then lower, with ``p``, ``q``). |
 | `q` | int \| None | `None` | ``kind``: "2f1" (params a, b, c), "1f1" (a, b), "u" (a, b), "0f1" (b) or "pfq" (upper then lower, with ``p``, ``q``). |
 | `max_prec` | int | `2048` |  |
-| `method` | str \| None | `None` | ``method``: force a 2F1 route (one of FAST_METHODS; testing). |
+| `method` | str \| None | `None` | ``method``: force a 2F1 route (one of FAST_METHODS; testing). ``certified_limit``: q+1Fq points outside the disk (and z = 1) that the fast routes do not resolve to ``tol`` are recomputed by the certified planner when there are at most this many (status ``arb``, method ``planner``; with ``fallback="arb"`` only), else they stay ``inexact``. |
+| `certified_limit` | int | `64` | ``method``: force a 2F1 route (one of FAST_METHODS; testing). ``certified_limit``: q+1Fq points outside the disk (and z = 1) that the fast routes do not resolve to ``tol`` are recomputed by the certified planner when there are at most this many (status ``arb``, method ``planner``; with ``fallback="arb"`` only), else they stay ``inexact``. |
 
 ## Algorithms and credits
 
@@ -135,6 +147,12 @@ hyper_fast('2f1', (0.25, 0.5, 2.0), np.array([1.0, 0.5]), fallback='flag').maske
   the conformal-mapping method of Jacobs, Piret and Fornberg for the region no transformation covers
   (D. Jacobs, P. Piret, B. Fornberg, *Fast and accurate computation of the Gauss hypergeometric function*, 2022 —
   not implemented as such).
+- q+1Fq beyond |z| = 0.75 (Arb has no method there): the convergent expansion at infinity (DLMF 16.8.8, |z| ≥ 1.8,
+  upper parameters not differing by integers, Gamma coefficients by Arb once per batch), else Taylor transport of the
+  order-(q+1) generalized hypergeometric equation from 0.45 z/|z| (steps of half the distance to 0 and 1, z = 1
+  passed on the side of Im z), the local errors carried to z by the backward product of the transfer matrices; points
+  still above ``tol`` go to the certified planner (hyper_eval) when at most ``certified_limit`` of them, else are
+  flagged. H-B01-PFQ (120 points vs the planner at 20 digits): max error 5.9e-15, 96 % fast.
 - 1F1: series, Kummer's transformation for Re z < 0, DLMF 13.7.2 for large |z|; U: DLMF 13.7.3 (exact when it
   terminates), DLMF 13.2.42 for small |z|; 0F1: series, the Hankel expansion DLMF 10.40.5 of I_(b−1)(2√z).
 - Error estimate per point: eps Σ (2 + w_k)|t_k| plus a geometric tail for series; coefficient, power and

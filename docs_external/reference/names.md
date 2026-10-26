@@ -38,7 +38,7 @@ names(pattern='*Series*')
 names("series")
 ```
 ```text
-{series, Series}
+{Series, series}
 ```
 
 ## Options

@@ -21,8 +21,8 @@ and numerical evaluation in certified ball arithmetic (Arb).
                     "Series.inverse", "Series.map_coefficients", "Series.to_text", "SeriesSum", "inverse_series",
                     "asymptotic", "series_weighted", "GradedSeries"]),
         ("Limits", ["limit", "DirectedInfinity"]),
-        ("Elementary and special functions", ["exp", "log", "sqrt", "sin", "cos", "tan", "sinh", "cosh", "tanh",
-                                              "asin", "acos", "atan", "asinh", "acosh", "atanh", "gamma",
+        ("Elementary and special functions", ["exp", "log", "sqrt", "sin", "cos", "tan", "sec", "sinh", "cosh", "tanh",
+                                              "sech", "asin", "acos", "atan", "asinh", "acosh", "atanh", "gamma",
                                               "polygamma"]),
         ("Error, Bessel, Airy, elliptic and exponential integrals", ["erf", "besselJ", "airyAi", "ellipticK", "expIntegralEi"]),
         ("Special functions of integration (Si, Ci, li, erfi, Fresnel, Li₂)", ["sinIntegral", "logIntegral", "erfi",
@@ -438,6 +438,11 @@ ENTRIES += [
               "Anything else is `Unknown`.",
               "Mathematica: `Limit[f, x -> a]`, `Direction -> \"FromAbove\"` is \"+\", `\"FromBelow\"` is \"-\". "
               "A pole of odd order gives `Indeterminate` (the one-sided limits ±∞ differ), as Mathematica's default real two-sided `Limit`.",
+              "Sums over roots (`rootSum(p, c(t) log S(t, x), t)`, from antiderivatives of rational functions) are taken "
+              "termwise over the roots (wolfsymb.calculus): at ±∞ the finite part Σ c(r) log(lc(r)) plus the log|x| part "
+              "combined with the rest of f (log(x − t) at −∞ takes the branch iπ (1 − 2[Im t > 0]), written with "
+              "sign(im(t)) or unitStep); at a finite point each rootSum continuous there is replaced by its value. "
+              "Differentiation is not needed and no root is computed.",
           ],
           setup=SETUP,
           examples={
@@ -448,6 +453,7 @@ ENTRIES += [
                         "limit(x * sin(1/x), x, 0)", "limit(exp(-x) * sin(x), x, oo)", "limit(sin(x) + x, x, oo)"],
               "Options": ["limit(1/x, x, 0, '+'), limit(1/x, x, 0, '-'), limit(1/x, x, 0)",
                           "limit(exp(1/x), x, 0, '+'), limit(exp(1/x), x, 0, '-')"],
+              "Sums over roots": ["F = integrate(1/(x**4 + x + 1), x)\nlimit(F, x, oo), limit(F, x, -oo), limit(F, x, 1)"],
               "Properties and relations": ["# Exponential growth beats any power:", "limit(exp(x) - x**10, x, oo)",
                                            "# Complex directions:", "limit(I / x**2, x, 0)", "limit(I * x, x, oo)"],
               "Possible issues": ["# Oscillation without a limit:", "limit(sin(x), x, oo)",
@@ -513,10 +519,14 @@ ENTRIES += [
         scope=["series(sqrt(u**2 + 1), u, oo, 3)", "series(sqrt(x + x**2), x, 0, 3)"],
         mma="Sqrt[z]"),
     fun("sin", [("sin(z)", "the sine function.")],
-        ["L0: exact values at rational multiples of π with denominator 1, 2, 3, 4, 6; sin(0) = 0. " + TRIG_RULE],
+        ["L0: exact values at rational multiples of π with denominator 1, 2, 3, 4, 6; sin(0) = 0. " + TRIG_RULE,
+         "simplify (trig.exact_values) gives the nested radicals at the denominators 5, 8, 10, 12: sin(π/12) = "
+         "(√6 − √2)/4, sin(π/5) = √(10 − 2√5)/4."],
         ["sin(pi/6), sin(2*pi/3), sin(-x)", "diff(sin(x), x)", "series(sin(x), x, 0, 7)"],
-        scope=["series(sin(x), x, pi/6, 2)", "evaluate(sin(1), backend='arb', digits=25)"],
-        issues=["# Other multiples of pi stay symbolic:", "sin(pi/5)",
+        scope=["series(sin(x), x, pi/6, 2)", "evaluate(sin(1), backend='arb', digits=25)",
+               "simplify(sin(pi/12)), simplify(sin(pi/5))"],
+        issues=["# Other multiples of pi stay symbolic when built (simplify writes the denominators 5, 8, 10, 12):",
+                "sin(pi/5), sin(pi/7)",
                 "# raises: essential singularity at infinity\nseries(sin(x), x, oo, 2)"],
         mma="Sin[z]"),
     fun("cos", [("cos(z)", "the cosine function.")],
@@ -544,20 +554,49 @@ ENTRIES += [
         ["diff(tanh(x), x)", "series(tanh(x), x, 0, 5)"],
         mma="Tanh[z]"),
     fun("asin", [("asin(z)", "the inverse sine (principal branch).")],
-        ["L0: asin(0) = 0, odd. Series as the integral of a'/(1 − a²)^(1/2)."],
+        ["L0: asin(0) = 0, odd; asin(1/2) = π/6, asin(√2/2) = π/4, asin(√3/2) = π/3, asin(1) = π/2. simplify: the "
+         "nested radicals of sin(π/5), sin(π/8), ... (asin((√5 − 1)/4) = π/10). Series as the integral of "
+         "a'/(1 − a²)^(1/2)."],
         ["diff(asin(x), x)", "series(asin(x), x, 0, 5)"],
         props=["inverse_series(series(sin(x), x, 0, 7)) - series(asin(x), x, 0, 7)"],
         mma="ArcSin[z]"),
     fun("acos", [("acos(z)", "the inverse cosine (principal branch).")],
-        ["L0: acos(1) = 0. Series as π/2 − asin."],
+        ["L0: acos(1) = 0, and acos(v) = π/2 − asin(v) at the values of asin folded at construction (acos(0) = π/2, "
+         "acos(−1/2) = 2π/3). Series as π/2 − asin."],
         ["diff(acos(x), x)", "series(acos(x), x, 0, 3)"],
-        issues=["# acos(0) is not evaluated:", "acos(0)"],
+        props=["acos(0), acos(Fraction(-1, 2)), acos(sqrt(3)/2)"],
         mma="ArcCos[z]"),
     fun("atan", [("atan(z)", "the inverse tangent (principal branch).")],
-        ["L0: atan(0) = 0, odd (atan(1 − x) → −atan(x − 1)). At a singular argument, series use atan(a) = ±π/2 − atan(1/a)."],
-        ["atan(1 - x)", "diff(atan(x), x)", "series(atan(x), x, 0, 7)"],
+        ["L0: atan(0) = 0, odd (atan(1 − x) → −atan(x − 1)); atan(1) = π/4, atan(√3) = π/3, atan(√3/3) = π/6 (a "
+         "structural match on canonical radicals: cheap and terminating, so an L0 rule). simplify gives the values at "
+         "the tangents of multiples of π/8, π/10, π/12 (atan(2 − √3) = π/12). At a singular argument, series use "
+         "atan(a) = ±π/2 − atan(1/a)."],
+        ["atan(1 - x)", "atan(1), atan(sqrt(3)), simplify(atan(2 - sqrt(3)))", "diff(atan(x), x)",
+         "series(atan(x), x, 0, 7)"],
         scope=["series(atan(x), x, oo, 3)", "evaluate(4*atan(1), backend='arb', digits=25)"],
         mma="ArcTan[z]"),
+    fun("sec", [("sec(z)", "the secant 1/cos(z)."), ("csc(z)", "the cosecant 1/sin(z)."),
+                ("cot(z)", "the cotangent cos(z)/sin(z).")],
+        ["Heads of their own (Mathematica Sec, Csc, Cot, which the converter maps to them; LaTeX \\sec, \\csc, \\cot): "
+         "sec(x) is not rewritten to 1/cos(x) when built.",
+         "L0: values at rational multiples of π with denominator 1, 2, 3, 4, 6 where finite (sec(π/3) = 2); sec is even, "
+         "csc and cot are odd. Derivatives sec' = sec tan, csc' = −csc cot, cot' = −csc². Certified values by Arb; "
+         "series through sin and cos; real for real arguments.",
+         "integrate goes through sin and cos and writes the answer with sec, csc, cot again where that is not longer: "
+         "∫sec = atanh(sin x) (real and continuous wherever sec is finite), ∫sec³ = sec x tan x/2 + atanh(sin x)/2, "
+         "∫csc² = −cot x. trig_to_exp, the zero test (equivalent) and simplify know them (sec² − tan² → 1)."],
+        ["sec(pi/3), csc(pi/6), cot(pi/4)", "diff(sec(x), x), diff(cot(x), x)", "series(sec(x), x, 0, 6)"],
+        scope=["integrate(sec(x), x)", "integrate(sec(x)**3, x)", "simplify(sec(x)**2 - tan(x)**2)",
+               "evaluate(csc(Fraction(1, 3)), backend='arb', digits=20)", "to_mathematica(cot(x)), latex(sec(x))"],
+        props=["equivalent(cot(x)*tan(x), 1)", "trig_to_exp(sec(x))"],
+        mma="Sec[z], Csc[z], Cot[z]"),
+    fun("sech", [("sech(z)", "the hyperbolic secant 1/cosh(z)."), ("csch(z)", "the hyperbolic cosecant 1/sinh(z)."),
+                 ("coth(z)", "the hyperbolic cotangent cosh(z)/sinh(z).")],
+        ["Heads of their own (Mathematica Sech, Csch, Coth). sech is even, csch and coth are odd; sech(0) = 1. Derivatives "
+         "sech' = −sech tanh, csch' = −csch coth, coth' = −csch². Certified values by Arb, series through sinh and cosh."],
+        ["sech(-x), coth(-x)", "diff(sech(x), x), diff(coth(x), x)", "series(sech(x), x, 0, 4)"],
+        scope=["integrate(sech(x), x)", "equivalent(coth(x)**2 - csch(x)**2, 1)"],
+        mma="Sech[z], Csch[z], Coth[z]"),
     fun("asinh", [("asinh(z)", "the inverse hyperbolic sine.")],
         ["L0: asinh(0) = 0, odd."],
         ["diff(asinh(x), x)", "series(asinh(x), x, 0, 5)"],
@@ -903,13 +942,20 @@ ENTRIES += [
 
     entry("Ball", [("Ball", "a numerical value in ball arithmetic returned by `evaluate(..., backend=\"arb\")`: decimal midpoints and a radius.")],
           details=["Fields: `real`, `imag` (midpoints as decimal strings with the requested significant digits), `radius` (a float: "
-                   "the larger of the real and imaginary radii), `certified` (True when every truncation error is bounded).",
+                   "the larger of the real and imaginary radii, an upper bound that saturates at 2^-1000 for tiny radii and is inf "
+                   "beyond the double range), `certified` (True when every truncation error is bounded), `rad` (the same radius "
+                   "exactly, \"m e\" = m·2^e).",
+                   "`radius_exact` (a Fraction), `radius_log10` and `radius_text` (\"1.01e-1004\", rounded up) give the radius at any "
+                   "magnitude; the repr shows `radius_text`.",
                    "`str(b)` gives the midpoint (`re + im*I` when complex); `complex(b)` and `float(b)` (real values only; "
                    "`TypeError` otherwise) give double-precision approximations."],
           setup=SETUP,
           examples={"Basic examples": ["b = evaluate(gamma(Fraction(1, 3)), backend='arb', digits=25)\nstr(b)",
                                        "b.radius < 1e-25, b.certified", "float(b)"],
-                    "Scope": ["c = evaluate(log(-2), backend='arb', digits=15)\nc.real, c.imag, complex(c)"],
+                    "Scope": ["c = evaluate(log(-2), backend='arb', digits=15)\nc.real, c.imag, complex(c)",
+                              "# radii far outside the double range\n"
+                              "h = evaluate(exp(1000), backend='arb', digits=20)\nh.radius, h.radius_text, h.radius_log10",
+                              "evaluate(gamma(Fraction(1, 3)), backend='arb', digits=400).radius_text"],
                     "Possible issues": ["# raises: the value is not real\nfloat(evaluate(log(-2), backend='arb'))"]},
           algorithms=ARB_CREDITS,
           related=["evaluate"], guides=G),
@@ -1014,6 +1060,8 @@ WS_SCRIPTS = {
     'sinh': 'sinh(0)\ndiff[x](sinh(x))',
     'cosh': 'cosh(0)\ndiff[x](cosh(x))',
     'tanh': 'tanh(0)\ndiff[x](tanh(x))',
+    'sec': 'sec(pi/3)\ndiff[x](sec(x))\nintegrate(sec(x), x)\ncot(pi/4)\ncsc(pi/6)',
+    'sech': 'sech(0)\ndiff[x](coth(x))\ncsch(-x)',
     'exp': 'exp(0)\nexp(x) exp(2 x)\ndiff[x](exp(x^2))',
     'log': 'log(1)\nlog(I)\ndiff[x](log(x))',
     'sqrt': 'sqrt(12)\nsqrt(-1)\ndiff[x](sqrt(x))',

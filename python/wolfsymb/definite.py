@@ -25,8 +25,8 @@ Every value is compared with the numerical integral at sample values of the para
 quadrature; mpmath for oscillatory tails and logarithmic endpoint singularities) before it is returned.
 ``lastMethod()`` describes the last result (method, trust, principal value).
 
-Catalan's constant G is written (polygamma(1, 1/4) - pi^2)/8 (``catalan()``); the kernel has no constant
-for it yet.
+Catalan's constant G is the kernel constant ``Catalan`` (``catalan()``); polygamma(1, 1/4) and polygamma(1, 3/4)
+in results are written through it (pi^2 +- 8 Catalan).
 """
 
 from __future__ import annotations
@@ -48,15 +48,28 @@ _LAST: dict = {}
 
 
 class NotApplicable(Exception):
-    """A route does not apply to the integral (internal)."""
+    """A route does not apply to the integral (internal). specificity: how much the reason says about the
+    integral itself (0: the method's limits; 2: a precondition of the integral; 3: a proof of divergence); the
+    most specific reason is reported when every method fails."""
+    specificity = 0
+
+
+class Refused(NotApplicable):
+    """A route refuses the integral for a reason about the integral (a condition that fails)."""
+    specificity = 2
+
+
+class Divergent(Refused):
+    """A route has shown that the integral diverges."""
+    specificity = 3
 
 
 # ---------------------------------------------------------------------------------------------- constants
 
 
 def catalan() -> Expr:
-    """Catalan's constant G = beta(2) = 0.9159655941..., as (polygamma(1, 1/4) - pi^2)/8."""
-    return (api.polygamma(1, rational(1, 4)) - pi ** 2) / 8
+    """Catalan's constant G = beta(2) = 0.9159655941... (the kernel constant Catalan)."""
+    return api.Catalan
 
 
 def dirichletBeta(n: int) -> Expr:
@@ -355,6 +368,9 @@ def simp(e):
     rationalised denominators and zeta_reduce)."""
     if not isinstance(e, Expr):
         return e
+    if any(c.name == "polygamma" for c in calls(e)):
+        from .trig import exact_values
+        e = exact_values(e)              # polygamma(1, 1/4) = pi^2 + 8 Catalan, polygamma(1, 3/4) = pi^2 - 8 Catalan
     cands = [e]
     for fn in (together, simplify, radsimp, lambda v: simplify(radsimp(v)), lambda v: expand(radsimp(v))):
         try:
@@ -758,6 +774,7 @@ class Problem:
         self.pv = None              # [(pole, residue)] for a principal value
         self.method = ""
         self.trust = "verified (numerical check)"
+        self.refusals = []          # (specificity, route, reason) of the routes that refused
 
     def sign(self, e) -> int:
         """The sign of the real constant e at the sample, recording the condition."""
@@ -846,6 +863,10 @@ def _try(prob, routes, defer=False):
         prob.trust = "verified (numerical check)"
         try:
             value = route(prob)
+        except NotApplicable as ex:
+            if str(ex):
+                prob.refusals.append((ex.specificity, name, str(ex)))
+            value = None
         except _ERRORS:
             value = None
         if value is None:
@@ -889,13 +910,34 @@ def _integrate(f, x, a, b, assume):
         if r is not None:
             return r
         if prob.params or len(_ACTIVE.get()) > 1:  # D5 only for top-level integrals without parameters
-            raise err
+            raise _reason(prob, err)
         if (isinf(a) or isinf(b)) and _frequencies(f, x) and not _damped(f, x):
-            raise err                              # no certified value for undamped oscillatory tails
+            raise _reason(prob, err)               # no certified value for undamped oscillatory tails
+        if any(sp >= 3 for sp, _, _ in prob.refusals):
+            raise _reason(prob, err)               # divergent: nothing to identify
         r = _identified(prob)
         if r is None:
-            raise err
+            raise _reason(prob, err)
         return r
+
+
+def _reason(prob, err):
+    """The error to report when every method failed: the most specific route refusal (a divergence proof, a
+    failed condition) when there is one, else err; every refusal is in the error's data["refusals"]."""
+    refusals = sorted(prob.refusals, key=lambda r: -r[0])
+    data = dict(getattr(err, "data", None) or {})
+    data["refusals"] = [{"method": m, "reason": why} for _, m, why in refusals]
+    antider = str(err)
+    specific = "diverges" in antider or "not elementary" in antider
+    if refusals and refusals[0][0] >= 2 and not (specific and refusals[0][0] < 3):
+        sp, m, why = refusals[0]
+        new = UnsupportedDomainError(f"integrate: {why} ({m}); the antiderivative route: {antider}", data=data)
+        return new
+    try:
+        err.data = data
+    except Exception:  # noqa: BLE001
+        pass
+    return err
 
 
 def _finish(prob, value):

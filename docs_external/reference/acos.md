@@ -7,7 +7,7 @@
 
 ## Details
 
-- L0: acos(1) = 0. Series as π/2 − asin.
+- L0: acos(1) = 0, and acos(v) = π/2 − asin(v) at the values of asin folded at construction (acos(0) = π/2, acos(−1/2) = 2π/3). Series as π/2 − asin.
 - Mathematica: `ArcCos[z]`.
 
 ## Examples
@@ -28,16 +28,13 @@ series(acos(x), x, 0, 3)
 = pi / 2 - x - x^3 / 6 + O(x^4)
 ```
 
-### Possible issues
-
-acos(0) is not evaluated:
-
+### Properties and relations
 
 ```python
-acos(0)
+acos(0), acos(Fraction(-1, 2)), acos(sqrt(3)/2)
 ```
 ```text
-= acos(0)
+= (pi / 2, 2 * pi / 3, pi / 6)
 ```
 
 ### Scripts

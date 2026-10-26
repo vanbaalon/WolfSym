@@ -55,8 +55,64 @@ def _num(q: Fraction) -> Expr:
 
 # ---------------------------------------------------------------- sums
 
-def closed_sum(f, k, a, b):
-    """sum_{k = a}^{b} f with symbolic a, b, or b = oo."""
+def closed_sum(f, k, a, b, assume=None):
+    """sum_{k = a}^{b} f with symbolic a, b, or b = oo. assume: conditions on the parameters (a string such as
+    "n > 1" or comparison expressions) used to decide the convergence of classical summation theorems."""
+    a = a if _is_inf(a) or isinstance(a, Expr) else api._as_expr(a)
+    b = b if _is_inf(b) or isinstance(b, Expr) else api._as_expr(b)
+    bounds = _assumption_bounds(assume) if assume is not None else _symbol_bounds(f)
+    if bounds:
+        from .hypergeom import recognize
+        tok = recognize.ASSUME.set(bounds)
+        try:
+            r = _closed_sum(f, k, a, b, assume)
+        finally:
+            recognize.ASSUME.reset(tok)
+    else:
+        r = _closed_sum(f, k, a, b, assume)
+    if isinstance(r, Expr) and api._core.has_imaginary(r) and not api._core.has_imaginary(api._as_expr(f)):
+        try:
+            rr = _polar_real(r)                 # (1 + I)^n/2 + (1 - I)^n/2 -> 2^(n/2) cos(pi n/4)
+        except Exception:  # noqa: BLE001
+            rr = None
+        if rr is not None and not api._core.has_imaginary(rr):
+            r = rr
+    if isinstance(r, Expr) and "polygamma" in api._core.function_names(r):
+        from .trig import exact_values
+        e = exact_values(r)                     # polygamma(1, 1/4) = pi^2 + 8 Catalan, polygamma(1, 3/4) = pi^2 - 8 Catalan
+        if e is not r:
+            r = api.together(e)
+    return r
+
+
+def _symbol_bounds(f) -> dict:
+    """{symbol: (0, strict)} for the symbols of f declared positive (symbol(..., positive=True), script assume)."""
+    out = {}
+    try:
+        for sym in api.free_symbols(api._as_expr(f)):
+            if sym.assumptions & (1 << 1):
+                out[sym] = (Fraction(0), True)
+    except Exception:  # noqa: BLE001
+        return {}
+    return out
+
+
+def _assumption_bounds(assume) -> dict:
+    """{symbol: (lower bound, strict)} from assumptions of the form s > c, s >= c, c < s (c a rational number)."""
+    from .calculus import _relations
+    out, forms = {}, []
+    for lhs, rhs, strict in _relations(assume):
+        if rhs.kind == "symbol" and _q(lhs) is not None:          # c < s
+            c = _q(lhs)
+            old = out.get(rhs)
+            if old is None or c > old[0] or (c == old[0] and strict):
+                out[rhs] = (c, strict)
+        forms.append((api.together(rhs - lhs), strict))         # rhs - lhs > 0 (or >= 0)
+    out["forms"] = forms
+    return out
+
+
+def _closed_sum(f, k, a, b, assume=None):
     f = api.together(f)
     if _free(f, k):
         if _is_inf(b):
@@ -72,7 +128,17 @@ def closed_sum(f, k, a, b):
         hit = _polynomial_geometric(f, k, a, b, r)
         if hit is not None:
             return hit
-        hit = _hypergeometric(f, k, a, b)
+        try:
+            hit = _hypergeometric(f, k, a, b)
+        except UnsupportedDomainError:
+            if _k_multiplier(f, k) is None:
+                raise
+            hit = None
+        names = api._core.function_names(hit) if hit is not None else ()
+        if hit is None or any(nm.startswith("hypergeometric") or nm in ("piecewise", "sum") for nm in names):
+            alt = _multisection(f, k, a, b)       # binomial(n, 3k): the series multisection with roots of unity
+            if alt is not None:
+                return alt
         if hit is not None:
             return hit
         raise UnsupportedDomainError(f"no closed form for this sum: the summand is not rational in {k}, "
@@ -83,6 +149,194 @@ def closed_sum(f, k, a, b):
             raise UnsupportedDomainError("the sum diverges (a polynomial summand)")
         return _polynomial_sum(f, k, a, b)
     return _rational_sum(f, k, a, b)
+
+
+_SPECIAL_TERMS = ("binomial", "factorial", "pochhammer", "Gamma")
+
+
+def _k_multiplier(f, k):
+    """m >= 2 when every factorial-like argument depends on k only through m k (binomial(n, 2k), (3k)!), else
+    None."""
+    from math import gcd
+    m = 0
+    stack, seen = [f], set()
+    while stack:
+        e = stack.pop()
+        if e in seen:
+            continue
+        seen.add(e)
+        if e.kind == "call" and e.name in _SPECIAL_TERMS:
+            for arg in e.args:
+                if k in api.free_symbols(arg):
+                    try:
+                        cs = api.coefficients(api.expand(arg), k)
+                    except Exception:  # noqa: BLE001
+                        return None
+                    if set(cs) - {0, 1}:
+                        return None
+                    c = _q(cs[1])
+                    if c is None or c.denominator != 1:
+                        return None
+                    m = gcd(m, abs(int(c)))
+        if e.kind in ("add", "mul", "pow", "call"):
+            stack.extend(e.args)
+    return m if m >= 2 else None
+
+
+def _multisection(f, k, a, b):
+    """sum_k f(k) with factorial-like arguments in m k (m >= 2: binomial(n, 2k), binomial(n, 3k + 1)): the series
+    multisection sum_{j = 0 mod m} g(j) = (1/m) sum_s G(w^s), w = exp(2 pi I/m), G(z) = sum_j g(j) z^j with
+    g(j) = f(j/m) (polynomial factors in j applied as (z d/dz)^p); the roots of unity are written in polar form, so
+    (1 + w)^n becomes 2^n cos(n pi/m)-type terms. None when G has no closed form; the result is checked."""
+    m = _k_multiplier(f, k)
+    if m is None or _is_inf(a) or _q(a) is None:
+        return None
+    j, z = api.symbol("sumMsJ"), api.symbol("sumMsZ")
+    g = api.together(api.substitute(f, {k: j / m}))
+    poly, rest = api.number(1), api.number(1)
+    for fac in (g.args if g.kind == "mul" else [g]):
+        if _polynomial(fac, j) and j in api.free_symbols(fac):
+            poly = poly * fac
+        else:
+            rest = rest * fac
+    hi = b if _is_inf(b) else api.expand(m * b)
+    try:
+        H = closed_sum(rest * z ** j, j, api.expand(m * a), hi)
+    except (UnsupportedDomainError, ArithmeticError, ZeroDivisionError):
+        return None
+    if any(n in api._core.function_names(H) for n in ("hypergeometric2F1", "hypergeometricPFQ", "Gamma", "sum")):
+        return None
+    # P(theta) H with theta = z d/dz
+    P = api.expand(poly)
+    G = api.number(0)
+    cs = api.coefficients(P, j) if j in api.free_symbols(P) else {0: P}
+    D = H
+    for p in range(max(cs) + 1):
+        if p in cs:
+            G = G + cs[p] * D
+        D = api.together(z * api.diff(D, z))
+    total = api.number(0)
+    for sidx in range(m):
+        w = api.cos(2 * api.pi * sidx / m) + api.I * api.sin(2 * api.pi * sidx / m)
+        total = total + api.substitute(G, {z: w})
+    val = _polar_real(api.together(total / m))
+    if val is None:
+        return None
+    val, start = _drop_shifted_zero_powers(val)
+    if start == 0:
+        return val if _check_multisection(val, f, k, a, b) else None
+    # 0^(n - j) (j >= 1) vanish for n > j and are undefined below: the value holds from n = start on
+    if not _check_multisection(val, f, k, a, b, start):
+        return None
+    syms = sorted(api.free_symbols(f) - {k}, key=str)
+    if len(syms) != 1:
+        return None
+    return api.piecewise([(val, api.ge(syms[0], start))], default=api.function("sum", 4)(f, k, a, b))
+
+
+def _drop_shifted_zero_powers(e):
+    """(e without its terms carrying 0^(s - j) with j >= 1, the smallest s from which that is exact (0 when
+    nothing was dropped)); 0^s itself (= [s = 0] for integers s >= 0) is kept."""
+    ex = api.expand(e)
+    terms = ex.args if ex.kind == "add" else [ex]
+    keep, start = [], 0
+    for t_ in terms:
+        fs = t_.args if t_.kind == "mul" else [t_]
+        drop = False
+        for fc in fs:
+            if fc.kind == "pow" and fc.args[0] == 0 and api.free_symbols(fc.args[1]):
+                c0 = None
+                try:
+                    sym = next(iter(api.free_symbols(fc.args[1])))
+                    cs = api.coefficients(api.expand(fc.args[1]), sym)
+                    c0 = _q(cs.get(0, api.number(0)))
+                    c1 = _q(cs.get(1, api.number(0)))
+                except Exception:  # noqa: BLE001
+                    c0 = None
+                if c0 is not None and c0 < 0 and c1 == 1:
+                    drop = True
+                    start = max(start, int(-c0) + 1)
+        if not drop:
+            keep.append(t_)
+    if start == 0:
+        return e, 0
+    return api.simplify(api.together(sum(keep, api.number(0)))), start
+
+
+def _polar_real(e):
+    """e with powers (u + I v)^E (u, v real constants, E symbolic) written |w|^E (cos(E t) + I sin(E t)), t the
+    argument from the exact tables, then the imaginary part (zero) dropped; None when an argument is not exact."""
+    from .trig import _inverse_value
+    from .risch import _conj
+    memo = {}
+
+    def walk(x):
+        if x in memo:
+            return memo[x]
+        out = x
+        if x.args and x.kind in ("add", "mul", "pow", "call"):
+            new = [walk(t) for t in x.args]
+            if any(p is not q for p, q in zip(new, x.args)):
+                out = api.rebuild(x, new)
+        if out.kind == "pow" and not api.free_symbols(out.args[0]) and api.free_symbols(out.args[1]) \
+                and api._core.has_imaginary(out.args[0]):
+            base, E = out.args
+            u = api.together((base + _conj(base)) / 2)
+            v = api.together((base - _conj(base)) / (2 * api.I))
+            mod2 = api.together(u ** 2 + v ** 2)
+            if mod2 == 0:
+                out = api.number(0) ** E
+            else:
+                uv = complex(api.evaluate(u, backend="arb", digits=20)).real
+                if abs(uv) < 1e-30:
+                    vv = complex(api.evaluate(v, backend="arb", digits=20)).real
+                    theta = api.pi / 2 if vv > 0 else -api.pi / 2
+                else:
+                    t0 = _inverse_value("atan", api.together(v / u))
+                    if t0 is None:
+                        raise ValueError("argument")
+                    theta = t0 if uv > 0 else t0 + api.pi
+                out = api.sqrt(mod2) ** E * (api.cos(E * theta) + api.I * api.sin(E * theta))
+        memo[x] = out
+        return out
+    try:
+        r = api.expand(walk(e))
+    except ValueError:
+        return None
+    re_ = api.together((r + _conj(r)) / 2)
+    im_ = api.together((r - _conj(r)) / (2 * api.I))
+    if im_ != 0:
+        from .api import simplify
+        if simplify(im_) != 0:
+            return None
+    return api.simplify(re_)
+
+
+def _check_multisection(val, f, k, a, b, start: int = 0) -> bool:
+    """val equals the sum at sample values: the bound symbol (if any) and the parameters at small integers
+    (from start on)."""
+    from .hypergeom.recognize import fold
+    syms = sorted(api.free_symbols(f) - {k}, key=str)
+    if not syms:
+        return True
+    ok = 0
+    for nv in range(start, start + 9):
+        sub = {s_: api.number(nv + i) for i, s_ in enumerate(syms)}
+        try:
+            hi = None if _is_inf(b) else int(str(api.together(api.substitute(b, sub))))
+            lo = int(str(api.substitute(a, sub)))
+            top = hi if hi is not None else lo + 60
+            direct = api.number(0)
+            for kk in range(lo, top + 1):
+                direct = direct + fold(api.substitute(f, {**sub, k: api.number(kk)}))
+            v = api.substitute(val, sub)
+            dv = complex(api.evaluate(direct - v, backend="arb", digits=30))
+        except Exception:  # noqa: BLE001
+            continue
+        if abs(dv) > 1e-20:
+            return False
+        ok += 1
+    return ok >= 4
 
 
 def _hypergeometric(f, k, a, b):

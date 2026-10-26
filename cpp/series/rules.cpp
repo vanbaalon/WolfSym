@@ -3,6 +3,7 @@
 // polylogarithms, user functions with known derivatives).
 #include "series/engine.hpp"
 #include "hypergeom/heads.hpp"
+#include "numeric/eval.hpp"
 
 namespace wolfsymb::series_detail {
 
@@ -54,6 +55,23 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                 NodeP c = make<TrigNode<R>>(a, hyp ? TrigKind::Cosh : TrigKind::Cos);
                 return times(s, inverse(c));
             }
+            case Builtin::RootSum:
+                // a sum over the roots of p with a bound symbol: no series rule (its limits are taken termwise over
+                // the roots in wolfsymb.calculus); treating it as an ordinary function would lose the sum
+                throw UnsupportedDomainError("series: rootSum depending on the expansion variable is not supported");
+            case Builtin::Sec: case Builtin::Csc: case Builtin::Cot: case Builtin::Sech: case Builtin::Csch:
+            case Builtin::Coth: {
+                // the reciprocal functions through sin, cos (sinh, cosh): sec = 1/cos, cot = cos/sin, ...
+                Builtin b = h->builtin;
+                bool hyp = b == Builtin::Sech || b == Builtin::Csch || b == Builtin::Coth;
+                Builtin s = hyp ? Builtin::Sinh : Builtin::Sin, c = hyp ? Builtin::Cosh : Builtin::Cos;
+                Expr x = cn.args[0];
+                Expr alt;
+                if (b == Builtin::Sec || b == Builtin::Sech) alt = pow(call(B(c), {x}, ctx), ctx->minus_one());
+                else if (b == Builtin::Csc || b == Builtin::Csch) alt = pow(call(B(s), {x}, ctx), ctx->minus_one());
+                else alt = mul(call(B(c), {x}, ctx), pow(call(B(s), {x}, ctx), ctx->minus_one()));
+                return build(alt);
+            }
             case Builtin::ATan: case Builtin::ATanh: case Builtin::ASin: case Builtin::ACos:
             case Builtin::ASinh: case Builtin::ACosh: {
                 NodeP a = build(cn.args[0]);
@@ -63,12 +81,26 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                     long va = a->valuation();
                     if (va < 0) {
                         Expr lead = r.to_expr(a->at(va));
-                        if (!is_number(lead) || !num_of(lead).is_real())
+                        bool positive = false;
+                        if (is_number(lead) && num_of(lead).is_real()) {
+                            positive = num_of(lead).is_positive_real();
+                        } else if (free_symbols(lead).empty()) {
+                            // a real constant (sqrt(3), pi/2): its sign from a certified ball (exactly real)
+                            acb_t z;
+                            acb_init(z);
+                            evaluate_acb(z, lead, 15);
+                            bool real = is_known_real(lead) || arb_is_zero(acb_imagref(z));
+                            bool pos = real && arb_is_positive(acb_realref(z)), neg = real && arb_is_negative(acb_realref(z));
+                            acb_clear(z);
+                            if (!pos && !neg)
+                                throw UnsupportedDomainError("series: atan of a singular argument with a leading term of unknown sign");
+                            positive = pos;
+                        } else {
                             throw UnsupportedDomainError("series: atan of a singular argument with a non-real leading term");
+                        }
                         Expr half_pi = mul(ctx->half(), wolfsymb::constant(ctx, ConstantId::Pi));
                         // the sign of a near the point: the leading coefficient times the sign of t^va, which
                         // is negative on the left of a finite point for odd integer valuations (atan(1/x), x < 0)
-                        bool positive = num_of(lead).is_positive_real();
                         if (left() && den == 1 && (va % 2 != 0)) positive = !positive;
                         if (left() && den != 1)
                             throw UnsupportedDomainError("series: atan of a singular argument with a fractional power from the left");

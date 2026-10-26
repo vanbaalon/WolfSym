@@ -51,6 +51,9 @@ SAMPLES = {
     "airyBiPrime": (w.airyBiPrime, [r(1, 3)], [r(1, 3) + I / 2]),
     "ellipticK": (w.ellipticK, [r(1, 3)], [r(1, 3) + I / 2]), "ellipticE": (w.ellipticE, [r(1, 3)], [r(1, 3) + I / 2]),
     "expIntegralEi": (w.expIntegralEi, [r(1, 3)], [r(1, 3) + I / 2]),
+    "sec": (w.sec, [r(1, 3)], [r(1, 3) + I / 2]), "csc": (w.csc, [r(1, 3)], [r(1, 3) + I / 2]),
+    "cot": (w.cot, [r(1, 3)], [r(1, 3) + I / 2]), "sech": (w.sech, [r(1, 3)], [r(1, 3) + I / 2]),
+    "csch": (w.csch, [r(1, 3)], [r(1, 3) + I / 2]), "coth": (w.coth, [r(1, 3)], [r(1, 3) + I / 2]),
     "min": (w.minimum, [r(7, 3), r(1, 2)], [r(7, 3) + I / 2, r(1, 2)]),
     "max": (w.maximum, [r(7, 3), r(1, 2)], [r(7, 3) + I / 2, r(1, 2)]),
 }

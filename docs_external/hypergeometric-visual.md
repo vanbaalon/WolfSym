@@ -2,7 +2,7 @@
 
 Two layers on top of the certified hypergeometric engine (`wolfsymb.hypergeom`, docs/hypergeom-contract.md):
 
-- **`wolfsymb.hypergeom.fast`**: double-precision evaluation of 2F1, 1F1, U, 0F1 (and pFq where a series is cheap)
+- **`wolfsymb.hypergeom.fast`**: double-precision evaluation of 2F1, 1F1, U, 0F1 and pFq (q+1Fq on the whole plane)
   on numpy arrays, each value with an error estimate and a status, with Arb as the fallback.
 - **`wolfsymb.viz` hypergeometric views**: complex plots sampled by the fast path, branch cuts, continuation paths
   with their winding words and certainty, values along the path, sheets after loops, monodromy matrices,
@@ -26,10 +26,12 @@ hyper_fast("u", (1/3, 1/2), z_array)            # also "1f1", "0f1", "pfq" (with
 hyper_fast("2f1", (a_array, 1/2, 5/4), z_array) # parameters per point broadcast against z
 ```
 
-**Statuses.** `fast` (estimated relative error ≤ `tol`, default 1e-12), `arb` (recomputed by Arb: a certified
-ball, midpoint rounded to double), `inexact` (no route reached `tol`; only with `fallback="flag"` or when Arb
-also stops short), `nonfinite` (a pole: lower nonpositive-integer parameters exactly as `evaluate_batch`,
-Gauss's divergent sum at z = 1), `unsupported` (q+1Fq with |z| ≥ 1, divergent p > q + 1). A value is never
+**Statuses.** `fast` (estimated relative error ≤ `tol`, default 1e-12), `arb` (recomputed by Arb, or for q+1Fq
+beyond the disk by the certified planner (method `planner`): a certified ball, midpoint rounded to double),
+`inexact` (no route reached `tol`; with `fallback="flag"`, when Arb also stops short, or for q+1Fq points beyond the
+disk when more than `certified_limit` = 64 of them miss `tol`), `nonfinite` (a pole: lower nonpositive-integer
+parameters exactly as `evaluate_batch`, Gauss's divergent sum at z = 1), `unsupported` (divergent p > q + 1, q+1Fq
+at z = 1 when the series diverges there). A value is never
 silently wrong: a point is either within the estimate, an Arb ball, or flagged.
 
 **Branches** are those of the heads: 2F1 / q+1Fq cut (1, ∞) continuous from below, U cut (−∞, 0] continuous from
@@ -43,7 +45,7 @@ above. Doubles are their exact binary values.
 | 1F1 | series, Kummer's transformation for Re z < 0, DLMF 13.7.2 for large \|z\| |
 | U | DLMF 13.7.3 (exact when terminating), DLMF 13.2.42 for small \|z\|; Arb in between |
 | 0F1 | series; the Hankel expansion of I_(b−1)(2√z) (DLMF 10.40.5) for large \|z\| |
-| pFq | the series for p ≤ q and for p = q + 1 with \|z\| ≤ 0.9; Arb elsewhere |
+| pFq | the series for p ≤ q and for p = q + 1 with \|z\| ≤ 0.75; q+1Fq beyond: the convergent expansion at infinity (DLMF 16.8.8, \|z\| ≥ 1.8, upper parameters not differing by integers) or Taylor transport of the order-(q+1) equation from 0.45 z/\|z\| (local errors carried by the backward product of the transfer matrices); flagged points: the certified planner (at most 64 per call) |
 
 The Gamma coefficients of the connection formulas are computed once by Arb when the parameters are shared by the
 batch (the plotting case), else by a Lanczos approximation with a conditioning term in the estimate. The error
@@ -108,8 +110,11 @@ viz.appell_f1_slice(1/3, 1/2, 1/4, 3/2)                 # Appell F1: real slice 
 - **Complex plot.** Domain coloring (or `component="abs"`, `"logabs"`, `"re"`, `"im"`, `"arg"`) of the principal
   branch, sampled by the fast path with Arb fallback; points that reach neither are blank. The scene marks the
   singular points of the ODE (metadata: branch point of the principal branch or not, local exponents) and the
-  principal cuts (dashed, with the convention). The browser cannot evaluate hypergeometric heads
-  (`viz.complex_plot` refuses them); these figures carry sampled data.
+  principal cuts (dashed, with the convention). The browser cannot evaluate hypergeometric heads, so these figures
+  carry sampled data; `viz.complex_plot`, `viz.complex_density` (`norm="log"` → `"logabs"`) and `viz.plot` of a single
+  head with numeric parameters and a symbolic argument delegate here (`data_context["delegated_from"]`; options
+  without a meaning for sampled data raise ValueError). q+1Fq plots fill the plane (3F2, 4F3, 5F4 on [−3, 3]²: every
+  point fast).
 - **Paths.** `hyper_path` carries the principal germ at the first vertex along the path with the engine's
   certified transition matrices (one per segment, applied to the jet in exact ball arithmetic); between the
   knots an FP64 RK4 curve starts from each knot (`dense_mismatch` reports its agreement with the next knot). The

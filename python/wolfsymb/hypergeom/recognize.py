@@ -24,6 +24,7 @@ ODEs (``ode_basis``, called by ``dsolve``): see the section "linear ODEs" below.
 
 from __future__ import annotations
 
+import contextvars
 import itertools
 from fractions import Fraction
 from math import comb, factorial
@@ -178,12 +179,47 @@ def _may_be_nonpos_int(e, facts) -> bool:
     return m is None or m <= 0
 
 
+# Assumptions on the parameters (closed_sum(..., assume=...)): {symbol: (lower bound, strict)} for real symbols.
+# They decide convergence conditions and the preconditions of summation theorems (Gauss: Re(c - a - b) > 0), and
+# are never used for integer-valuedness (facts).
+ASSUME: contextvars.ContextVar = contextvars.ContextVar("wolfsymb_hypergeom_assume", default={})
+
+
+def _assumed_positive(e, facts) -> bool:
+    """e > 0 for every value allowed by the assumptions (and the facts): a linear form with nonnegative
+    coefficients on bounded-below symbols whose minimum is positive (or zero with a strict bound used)."""
+    bounds = dict(ASSUME.get())
+    if not bounds:
+        return False
+    for P, strict in bounds.pop("forms", ()):          # e = c P with c > 0 for a form P > 0 (>= 0)
+        q = _frac(T(e / P))
+        if q is not None and q > 0 and strict:
+            return True
+    for s_, lo in facts.items():
+        bounds.setdefault(s_, (Fraction(lo), False))
+    lin = _lin(e, {s_: 0 for s_ in bounds})
+    if lin is None:
+        return False
+    m, strict = lin[0], False
+    for s_, c in lin[1].items():
+        if c < 0:
+            return False
+        if c > 0:
+            b, st = bounds[s_]
+            m += c * b
+            strict = strict or st
+    return m > 0 or (m == 0 and strict)
+
+
 def _positive_decided(e, facts) -> bool:
-    """Re(e) > 0 decided: an exact number, or a linear form in the facts whose minimum is positive."""
+    """Re(e) > 0 decided: an exact number, or a linear form in the facts whose minimum is positive (or decided
+    by the assumptions)."""
     r = api.re(e) if not free(e) else e
     q = _frac(r)
     if q is not None:
         return q > 0
+    if _assumed_positive(e, facts):
+        return True
     if not free(e) <= set(facts):
         return False
     lin = _lin(e, facts)
@@ -1589,6 +1625,8 @@ def _infinite(f, k, a, ratio):
     r = closed_pfq(up, lo, X, {})
     if r is not None and _check_closed(r[0], up, lo, X) is not False:
         val = T(t0 * r[0] - extras)
+        if r[1] == "gauss" and ASSUME.get():
+            val = pretty(val, {})
     else:
         from . import hyper
         ex = _extra_closed(up, lo, X)
@@ -1624,13 +1662,31 @@ def _finite(f, k, a, b, ratio):
             up = None
     if up is not None:
         span = T(E(b) - a2)
-        for u in up:
-            # the series stops at j = -u <= span: -u and span + u nonnegative integers
-            if _nonneg_int(T(-u), facts) and _nonneg_int(T(span + u), facts):
-                tail_ok = _eq(span + u, 0) or not any(_int_valued(T(bb + span), facts) for bb in low)
-                if tail_ok:
-                    natural = True
-                    break
+        for bump in (0, 2):                     # bump: two small values of s may fail (direct values check them)
+            fb = {s: lo + bump}
+            for u in up:
+                # the series stops at j = -u <= span: -u and span + u nonnegative integers
+                if _nonneg_int(T(-u), fb) and _nonneg_int(T(span + u), fb):
+                    tail_ok = _eq(span + u, 0) or not any(_int_valued(T(bb + span), fb) for bb in low)
+                    if tail_ok:
+                        natural = True
+                        break
+            if natural:
+                break
+    # 1a. a series that terminates inside the range for every residue class of the bound symbol (binomial(n, 2k):
+    #     the term vanishes beyond k = n/2 or (n - 1)/2): the infinite sum (checked on direct values)
+    if up is not None and not natural and _terminates_by_classes(up, T(E(b) - a2), s, lo):
+        try:
+            whole = _infinite(f, k, a, ratio)
+        except (UnsupportedDomainError, NotHypergeometric, WolfSymbError, ArithmeticError):
+            whole = None
+        if whole is not None and not _has_head(whole):
+            val = pretty(whole, facts)
+            if _check_finite(val, f, k, a, b, s, lo):
+                return val
+        val = _parity_split(f, k, a, b, s, lo, up)
+        if val is not None:
+            return val
     # 1. a terminating series that ends inside the range: the whole pFq, closed form by a summation theorem
     if natural:
         starts = [(t0, up, low, X, extras)]
@@ -1686,6 +1742,89 @@ def _finite(f, k, a, b, ratio):
         val = whole - u0 * hyper(uup, ulo, uX)
         if _check_finite(val, f, k, a, b, s, lo, count=3):
             return val
+    return None
+
+
+def _terminates_by_classes(up, span, s, lo) -> bool:
+    """For every residue class of the integer s modulo L (L the lcm of the denominators of s in the upper
+    parameters), some upper parameter u is a nonpositive integer with -u <= span (the series stops in the range)."""
+    from math import lcm
+    L = 1
+    for u in up:
+        cs = poly_coeffs(T(u), s)
+        if not cs or set(cs) - {0, 1}:
+            continue
+        q = _frac(cs.get(1, api.number(0)))
+        if q is None:
+            return False
+        L = lcm(L, q.denominator)
+    if L == 1:
+        return False
+    t_ = _fresh("hgpar", *up, span)
+    for rho in range(L):
+        sub = {s: L * t_ + rho}
+        # s = L t + rho >= lo (two more values of t are allowed to fail: the closed form is checked on direct sums
+        # from s = lo on)
+        facts = {t_: -((rho - lo) // L) + 2}
+        ok = False
+        for u in up:
+            uu = T(api.substitute(u, sub))
+            if _nonneg_int(T(-uu), facts) and _nonneg_int(T(api.substitute(span, sub) + uu), facts):
+                ok = True
+                break
+        if not ok:
+            return False
+    return True
+
+
+def _drop_zero_powers(e, t_):
+    """e without its terms carrying a factor 0^(c t) (c > 0): they vanish for t >= 1. (e', dropped)."""
+    if e.kind != "add":
+        return e, False
+    keep, dropped = [], False
+    for term in e.args:
+        fs = term.args if term.kind == "mul" else [term]
+        if any(fc.kind == "pow" and fc.args[0] == 0 and depends(fc.args[1], t_) for fc in fs):
+            dropped = True
+            continue
+        keep.append(term)
+    return T(sum(keep, api.number(0))), dropped
+
+
+def _parity_split(f, k, a, b, s, lo, up):
+    """sum_{k=a}^{b(s)} f split by the parity of s: each half summed in closed form (edge terms 0^(2t), which
+    vanish for t >= 1, dropped), then joined as (E0 + E1)/2 + (-1)^s (E0 - E1)/2 (one expression when E0 = E1);
+    checked on direct values, with piecewise(value, s >= s0) when it holds only from s0 on."""
+    t_ = _fresh("hgpar", f, b)
+    parts = []
+    for rho in (0, 1):
+        sub = {s: 2 * t_ + rho}
+        fr, br = T(api.substitute(f, sub)), T(api.substitute(E(b), sub))
+        try:
+            r = hypergeometric_sum(fr, k, a, br)
+        except (UnsupportedDomainError, WolfSymbError, ArithmeticError, NotHypergeometric):
+            return None
+        if r is None or _has_head(r):
+            return None
+        r, _ = _drop_zero_powers(T(r), t_)
+        parts.append(T(api.substitute(r, {t_: (s - rho) / 2})))
+    e0, e1 = parts
+
+    def same(nv):
+        try:
+            return T(fold(api.substitute(e0 - e1, {s: nv}))) == 0
+        except (ArithmeticError, ZeroDivisionError, WolfSymbError):
+            return False
+    if T(e0 - e1) == 0 or all(same(nv) for nv in range(lo + 3, lo + 13)):
+        val = e0                                 # the halves agree (an identity of exponential polynomials)
+    else:
+        val = T((e0 + e1) / 2) + api.number(-1) ** s * T((e0 - e1) / 2)
+    val = pretty(val, {s: lo})
+    for s0 in range(lo, lo + 4):
+        if _check_finite(val, f, k, a, b, s, s0):
+            if s0 == lo:
+                return val
+            return api.piecewise([(val, api.ge(s, s0))], default=api.function("sum", 4)(f, k, a, b))
     return None
 
 

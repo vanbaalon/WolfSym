@@ -51,6 +51,7 @@ public:
             switch (as<ConstantNode>(e).id) {
                 case ConstantId::Pi: return "(3.141592653589793)";
                 case ConstantId::EulerGamma: return "(0.5772156649015329)";
+                case ConstantId::Catalan: return "(0.915965594177219)";
                 default: return "(2.718281828459045)";
             }
         }
@@ -331,6 +332,12 @@ public:
                     case Builtin::Sinh: rn = "sinh"; cn = "csinh"; break;
                     case Builtin::Cosh: rn = "cosh"; cn = "ccosh"; break;
                     case Builtin::Tanh: rn = "tanh"; cn = "ctanh"; break;
+                    case Builtin::Sec: rn = "1.0/cos"; cn = "1.0/ccos"; break;
+                    case Builtin::Csc: rn = "1.0/sin"; cn = "1.0/csin"; break;
+                    case Builtin::Cot: rn = "1.0/tan"; cn = "1.0/ctan"; break;
+                    case Builtin::Sech: rn = "1.0/cosh"; cn = "1.0/ccosh"; break;
+                    case Builtin::Csch: rn = "1.0/sinh"; cn = "1.0/csinh"; break;
+                    case Builtin::Coth: rn = "1.0/tanh"; cn = "1.0/ctanh"; break;
                     case Builtin::ASin: rn = "asin"; cn = "casin"; break;
                     case Builtin::ACos: rn = "acos"; cn = "cacos"; break;
                     case Builtin::ATan: rn = "atan"; cn = "catan"; break;

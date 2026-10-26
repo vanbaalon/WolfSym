@@ -20,10 +20,18 @@ viz.hyper_plot(G, x=(-3, 3))
 
 ```python
 viz.hyper_plot(G, x=(-1, 3), samples=60, components=('re', 'im', 'abs'), tol=1e-10,
-               threads=1, title='2F1', width=700, height=400)
+               threads=1, title='2F1', width=700, height=400, metadata={})
 ```
 ```text
 = Figure(wolfsymb.visual/4, 700×400, 372826fac6f3)
+```
+
+```python
+# viz.plot of a head delegates here (Re and Im: the cut z > 1 lies in the interval)
+viz.plot(F, z=(-2, 3)).spec.to_dict()['data_context']['delegated_from']
+```
+```text
+= viz.plot
 ```
 
 ## Options
@@ -38,6 +46,7 @@ viz.hyper_plot(G, x=(-1, 3), samples=60, components=('re', 'im', 'abs'), tol=1e-
 | `title` |  | `None` |  |
 | `width` |  | `760` |  |
 | `height` |  | `480` |  |
+| `metadata` |  | `None` |  |
 
 ## Related functions
 

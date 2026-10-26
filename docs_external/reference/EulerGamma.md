@@ -39,7 +39,7 @@ latex(EulerGamma + 1)
 
 ## Related functions
 
-[`pi`](pi.md) · [`E`](E.md) · [`gamma`](gamma.md) · [`polygamma`](polygamma.md) · [`series`](series.md)
+[`pi`](pi.md) · [`E`](E.md) · [`Catalan`](Catalan.md) · [`gamma`](gamma.md) · [`polygamma`](polygamma.md) · [`series`](series.md)
 
 ## Guides
 

@@ -521,7 +521,21 @@ ENTRIES = [
               "Basic examples": ["series(gamma(1 + x), x, 0, 2)", "evaluate(EulerGamma, backend='arb', digits=30).real"],
               "Scope": ["latex(EulerGamma + 1)"],
           },
-          related=["pi", "E", "gamma", "polygamma", "series"],
+          related=["pi", "E", "Catalan", "gamma", "polygamma", "series"],
+          guides=G),
+
+    entry("Catalan", [("Catalan", "Catalan's constant G = β(2) = Σ (−1)^k/(2k + 1)² = 0.9159655941…")],
+          details=["A `constant` node (like `pi` and `EulerGamma`): FacetIR and Mathematica `Catalan`, LaTeX `G`, SymPy "
+                   "`Catalan`, certified values by Arb (`arb_const_catalan`). The name is protected.",
+                   "Results of definite integrals (hyperlogarithms, moments of K and E, creative telescoping) and of sums "
+                   "use it: ∫₀¹ atan(x)/x dx = Catalan, ∫₀¹ K(k²) dk = 2 Catalan, Σ (−1)^k/(2k + 1)² = Catalan; "
+                   "simplify writes polygamma(1, 1/4) = π² + 8 Catalan and polygamma(1, 3/4) = π² − 8 Catalan."],
+          setup=SETUP,
+          examples={
+              "Basic examples": ["evaluate(Catalan, backend='arb', digits=30).real", "latex(Catalan), to_mathematica(Catalan)"],
+              "Scope": ["integrate(atan(x)/x, x, 0, 1)", "simplify(polygamma(1, Fraction(1, 4)) - pi**2)"],
+          },
+          related=["pi", "EulerGamma", "polygamma", "integrate"],
           guides=G),
 
     entry("oo", [("oo", "positive infinity, as a limit value and as an expansion point."),

@@ -8,6 +8,7 @@
 ## Details
 
 - The step `equivalent` uses for trigonometric expressions. `None` is not a refutation; `equivalent` refutes with a witness point.
+- Constants cos(qπ), sin(qπ) become powers of z = exp(iπ/L), a primitive 2L-th root of unity: the numerator is reduced modulo the cyclotomic polynomial Φ_2L(z) (with i = z^(L/2) and √2, √3, √5 written through z as well), so identities between such constants are decided: cos(π/7) + cos(3π/7) + cos(5π/7) = 1/2.
 
 ## Examples
 
@@ -49,6 +50,22 @@ trig_identity(sin(x)**2, 1 - cos(x)**2)
 
 ```python
 trig_identity(sin(x)**2 + cos(x)**2, rhs=1)
+```
+```text
+= True
+```
+
+### Constants
+
+```python
+trig_identity(cos(pi/7) + cos(3*pi/7) + cos(5*pi/7), Fraction(1, 2))
+```
+```text
+= True
+```
+
+```python
+trig_identity(cos(pi/12), (sqrt(6) + sqrt(2))/4)
 ```
 ```text
 = True

@@ -17,7 +17,9 @@ Conventions:
   every component f_k of the singular locus (sum of the argument changes of f_k(z(t)) / 2 pi): the abelian
   class in H_1 of the complement. Different winding vectors mean non-homotopic paths; equal vectors do not prove
   homotopy (the fundamental group of the complement is not abelian in general) - the value is always computed
-  along the actual path;
+  along the actual path; for the Appell F1 arrangement ``MultiGerm.path_class`` gives the exact homotopy class (a
+  word in pi_1 of the complement, braid-group decision) and ``MultiGerm.same_sheet`` decides sheet equality
+  (wolfsymb.hypergeom.sheets);
 - monodromy: transporting the identity around a closed path gives M with Y(end) = M Y(start) (column vectors in
   the basis Y = (theta^s F)); the continued F is (M Y)_0;
 - points on a component through the origin (x = 0, y = 0, x = y for F1, ...) where the germ is analytic:
@@ -324,6 +326,20 @@ class MultiGerm:
         return all(abs(self.winding.get(k, 0) - other.winding.get(k, 0)) < 1e-6
                    for k in set(self.winding) | set(other.winding))
 
+    def path_class(self):
+        """The homotopy class (sheets.PathClass) of the germ's path followed by the principal path back, for the
+        Appell F1 arrangement: a word in pi_1 of the complement; ``.local`` certifies the principal sheet of F
+        (UnsupportedDomainError for other arrangements; see wolfsymb.hypergeom.sheets)."""
+        from .sheets import germ_class
+        return germ_class(self)
+
+    def same_sheet(self, other: "MultiGerm"):
+        """Decide whether two germs at the same point are the same germ of F (sheets.SheetDecision): "same" when
+        their paths differ by a loop that fixes F (homotopic, or local at the origin; exact, F1 arrangement),
+        "different" when the certified germ vectors are disjoint, else "undecided"."""
+        from .sheets import compare_germs
+        return compare_germs(self, other)
+
     def __repr__(self):
         return f"MultiGerm({self.series.name or 'Horn'} at {self.point}: {self.value}, winding={self.winding})"
 
@@ -412,6 +428,10 @@ def multi_continue(germ_or_H, path, digits: int | None = None, values=None) -> M
                                          "is not supported")
         full = g.path + pts[1:]
         ns = numeric_system(H, vals)
+        if len(full) > 1 and ns.on_locus(full[-1]):
+            # the path ends on the singular locus: the limit along its last segment (locus.py)
+            from .locus import limit_along_path
+            return limit_along_path(H, vals, ns, full, digits, g.trace + [f"continued along {pts}"])
         return _germ_from_path(H, vals, ns, full, digits, g.trace + [f"continued along {pts}"])
     H = germ_or_H
     vals = _values(H, values)
@@ -445,6 +465,11 @@ def _restricted_germ(H, vals, ns: NumericSystem, z, comps, digits) -> MultiGerm:
     """F at a point of a component through the origin, by the restricted system along that line."""
     zs = ns.variables
     d = len(zs)
+    zero0 = {v: number(0) for v in zs}
+    if all(together(substitute(c, zero0)) != 0 for c in comps):
+        # components not through the origin: the limit along the radial path (locus.py)
+        from .locus import principal_limit_germ
+        return principal_limit_germ(H, vals, ns, z, comps, digits)
     if d != 2:
         raise NoCertifiedMethod("values on the singular locus: only two-variable systems are supported")
     if len(comps) > 1:
@@ -538,9 +563,11 @@ class MultiMonodromy:
     base: tuple
     before: CBall | None = None
     after: CBall | None = None
+    word: object = None        # sheets.PathClass of the loop (F1 arrangement), else None
 
     def __repr__(self):
-        return f"MultiMonodromy(base={self.base}, winding={self.winding}, F: {self.before} -> {self.after})"
+        w = f", word={self.word}" if self.word is not None else ""
+        return f"MultiMonodromy(base={self.base}, winding={self.winding}{w}, F: {self.before} -> {self.after})"
 
 
 def multi_transport(H: HornSeries, path, digits: int = 30, values=None) -> BallMatrix:
@@ -564,7 +591,11 @@ def multi_monodromy(H: HornSeries, loop, digits: int = 30, values=None, germ: Mu
     w = {api.to_text(f): v for f, v in zip(ns.locus, wind)}
     g = germ or multi_germ(H, pts[0], digits, vals)
     after = sum((M[0, j] * g.Y[j] for j in range(M.cols)), CBall(0))
-    return MultiMonodromy(M, w, pts[0], g.value, after)
+    word = None
+    from .sheets import is_f1_arrangement, loop_class
+    if is_f1_arrangement(ns.locus, ns.variables):
+        word = loop_class(pts)
+    return MultiMonodromy(M, w, pts[0], g.value, after, word)
 
 
 def multi_path(*points) -> list:

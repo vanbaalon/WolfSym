@@ -16,6 +16,12 @@ AppellF2, AppellF4 off their cuts and with AppellF3 on the real plane; off the r
 on another sheet (Bezuglov et al. 2026, eq. 6.38: at (2 - i, 3 + i) Mathematica's value is the radial one continued
 once more around y = 1). On the cuts (the radial path through the singular locus) the head raises BranchRequired;
 ``hyper_eval(..., path=...)`` / ``multi_eval(H, point, path=...)`` fix a side.
+
+Points on singular components not through the origin (F1/F2/F3 on x = 1, y = 1, F2 on x + y = 1, F4 on the conic):
+the limit of the principal value (rules ``appell_f1_unit``, ``appell_f3_unit``; otherwise the certified limit of
+hypergeom/locus.py), finite when the other local exponents have positive real part. ``convention="mathematica"``
+(plan_appell, hyper_eval): Mathematica's AppellF3 where its rule is known (|x| < 1: principal; real x > 1, y > 0:
+the F3 -> F2 formula ``appell_f3_mathematica``), NoCertifiedMethod elsewhere.
 """
 
 from __future__ import annotations
@@ -28,7 +34,7 @@ from ..api import Expr, number
 from ..errors import BranchRequired, NoCertifiedMethod, ParameterPole, UnsupportedDomainError
 
 __all__ = ["APPELL_HEADS", "RULES", "describe_appell", "appell_series", "numeric_hook", "reduce_head",
-           "simplify_appell", "plan_appell", "is_appell"]
+           "simplify_appell", "plan_appell", "is_appell", "appell_f3_mathematica", "CONVENTIONS"]
 
 # head name -> (kind, number of parameters, Horn family constructor name)
 APPELL_HEADS = {"appellF1": (1, 4, "appell_f1"), "appellF2": (2, 5, "appell_f2"), "appellF3": (3, 5, "appell_f3"),
@@ -44,6 +50,17 @@ RULES = {
     "appell_f1_a_eq_c": "F1(a; b1, b2; a; x, y) = (1 - x)^(-b1) (1 - y)^(-b2) (product of the binomial series)",
     "appell_f2_b_eq_c": "F2(a; b1, b2; b1, c2; x, y) = (1 - x)^(-a) 2F1(a, b2; c2; y/(1 - x)) (and symmetrically); "
                         "y/(1 - x) avoids [1, oo) on F2's principal sheet",
+    "appell_f1_unit": "F1(a; b1, b2; c; 1, y) = Gamma(c) Gamma(c - a - b1)/(Gamma(c - a) Gamma(c - b1)) 2F1(a, b2; c - b1; y) "
+                      "if Re(c - a - b1) > 0 (and symmetrically at y = 1): the limit of the principal value on the "
+                      "component x = 1 (Gauss's sum termwise; checked against the certified limit, locus.py)",
+    "appell_f3_unit": "F3(a1, a2, b1, b2; c; 1, y) = Gamma(c) Gamma(c - a1 - b1)/(Gamma(c - a1) Gamma(c - b1)) "
+                      "3F2(a2, b2, c - a1 - b1; c - a1, c - b1; y) if Re(c - a1 - b1) > 0 (at y = 1 also "
+                      "Re(c - a2 - b2) > 0; symmetrically at y = 1): Gauss's sum termwise in "
+                      "F3 = sum_n (a2)_n (b2)_n/((c)_n n!) y^n 2F1(a1, b1; c + n; x)",
+    "mathematica_f3_f2": "Mathematica's AppellF3 for real x > 1, y > 0: F3 = sum over (al, be) in {(a1, b1), (b1, a1)}, "
+                         "(al', be') in {(a2, b2), (b2, a2)} of Gamma(c) Gamma(be - al) Gamma(be' - al')/(Gamma(be) "
+                         "Gamma(be') Gamma(c - al - al')) (-x)^(-al) (-y)^(-al') F2(1 + al + al' - c; al, al'; 1 + al - "
+                         "be, 1 + al' - be'; 1/x, 1/y), principal powers and F2 values (convention='mathematica')",
     "appell_f4_bailey": "Bailey: F4(a, b; c, a + b - c + 1; X(1 - Y), Y(1 - X)) = 2F1(a, b; c; X) 2F1(a, b; a + b - c + 1; "
                         "Y), X, Y = (1 +- (x - y) - sqrt((1 - x - y)^2 - 4 x y))/2 (DLMF 16.16.6); applied for real "
                         "rational x, y on the principal sheet (the discriminant stays positive on the radial path)",
@@ -120,7 +137,11 @@ def numeric_hook(kind: int, args, digits: int) -> str:
     _check_lower(kind, list(e.args)[:-2])
     red = reduce_head(e)
     if red is not None:      # an exact 2F1 form (the axes x = 0, y = 0 are singular lines of the Pfaffian system)
-        dump = _ball_dump(api.evaluate(red[0], backend="arb", digits=int(digits)))
+        try:
+            dump = _ball_dump(api.evaluate(red[0], backend="arb", digits=int(digits)))
+        except NoCertifiedMethod:        # e.g. 3F2 beyond the unit disk (F3 on x = 1): the planner continues it
+            from .numeric import hyper_eval
+            dump = _result_cball(hyper_eval(red[0], digits=int(digits))).dump
         _HOOK_CACHE[key] = dump
         return dump
     H, pt = appell_series(e)
@@ -164,6 +185,13 @@ def principal_value(H, pt, digits: int):
         return r
 
 
+def _result_cball(r):
+    """The exact CBall of a HyperResult (its enclosure, or its Ball widened by the printed digits)."""
+    from .planner import ball_to_cball
+    cb = r._cball()
+    return cb if cb is not None else ball_to_cball(r.value)
+
+
 def _ball_dump(b) -> str:
     from .planner import ball_to_cball
     return ball_to_cball(b).dump
@@ -187,6 +215,24 @@ def _zero(e) -> bool:
     return isinstance(e, Expr) and e.kind == "number" and e == 0
 
 
+def _one(e) -> bool:
+    return isinstance(e, Expr) and e.kind == "number" and e == 1
+
+
+def _re_pos(e):
+    """True when e is an exact Gaussian rational with positive real part (decided exactly), else False."""
+    from .continuation import qqi
+    q = qqi(api.expand(e)) if isinstance(e, Expr) else qqi(e)
+    return q is not None and q.re > 0
+
+
+def _not_npi(e) -> bool:
+    """e is an exact number that is not a non-positive integer (so Gamma(e) is finite)."""
+    from .continuation import qqi
+    q = qqi(api.expand(e))
+    return q is not None and not (q.im == 0 and q.re.denominator == 1 and q.re <= 0)
+
+
 def reduce_head(e):
     """(closed form, [rule names]) for one Appell head, or None. Only identities valid on the whole principal sheet
     where they are applied (RULES)."""
@@ -205,6 +251,11 @@ def reduce_head(e):
             return F21(a, b1 + b2, c, x), ["appell_f1_diagonal"]
         if api.expand(a - c) == 0:
             return (1 - x) ** (-b1) * (1 - y) ** (-b2), ["appell_f1_a_eq_c"]
+        for xx, yy, bb1, bb2 in ((x, y, b1, b2), (y, x, b2, b1)):
+            if _one(xx) and _re_pos(c - a - bb1) and _not_npi(c - a) and _not_npi(c - bb1):
+                G = api.gamma
+                return (G(c) * G(c - a - bb1) / (G(c - a) * G(c - bb1)) * F21(a, bb2, c - bb1, yy),
+                        ["appell_f1_unit"])
         return None
     if kind == 2:
         a, b1, b2, c1, c2 = p
@@ -223,6 +274,12 @@ def reduce_head(e):
             return F21(a1, b1, c, x), ["appell_axis" if _zero(y) else "appell_zero_parameter"]
         if _zero(x) or _zero(a1) or _zero(b1):
             return F21(a2, b2, c, y), ["appell_axis" if _zero(x) else "appell_zero_parameter"]
+        for xx, yy, p1, q1, p2, q2 in ((x, y, a1, b1, a2, b2), (y, x, a2, b2, a1, b1)):
+            if _one(xx) and _re_pos(c - p1 - q1) and _not_npi(c - p1) and _not_npi(c - q1) and \
+                    (not _one(yy) or _re_pos(c - p2 - q2)):
+                G = api.gamma
+                return (G(c) * G(c - p1 - q1) / (G(c - p1) * G(c - q1)) *
+                        api.hypergeometricPFQ([p2, q2, c - p1 - q1], [c - p1, c - q1], yy), ["appell_f3_unit"])
         return None
     a, b, c1, c2 = p
     if _zero(y):
@@ -251,6 +308,45 @@ def _bailey(a, b, c1, c2, x, y):
     Y = (1 - x + y - s) / 2
     F21 = api.hypergeometric2F1          # c1 + c2 = a + b + 1 (the condition is symmetric in c1, c2)
     return F21(a, b, c1, X) * F21(a, b, c2, Y)
+
+
+CONVENTIONS = ("principal", "mathematica")
+
+
+def appell_f3_mathematica(a1, a2, b1, b2, c, x, y) -> Expr:
+    """The four-term F3 -> F2 connection formula that Mathematica's AppellF3 applies outside the unit bidisk (seen with
+    Trace in Mathematica 15.0): sum of Gamma(c) Gamma(be - al) Gamma(be' - al')/(Gamma(be) Gamma(be') Gamma(c - al -
+    al')) (-x)^(-al) (-y)^(-al') F2(1 + al + al' - c; al, al'; 1 + al - be, 1 + al' - be'; 1/x, 1/y) over
+    al in {a1, b1}, al' in {a2, b2} (be, be' the other parameter of each pair). Raises NoCertifiedMethod when a1 - b1
+    or a2 - b2 is an integer (the Gamma factors are singular: a limit would be needed)."""
+    from .continuation import qqi
+    a1, a2, b1, b2, c, x, y = (api._as_expr(v) for v in (a1, a2, b1, b2, c, x, y))
+    for d in (a1 - b1, a2 - b2):
+        q = qqi(api.expand(d))
+        if q is not None and q.im == 0 and q.re.denominator == 1:
+            raise NoCertifiedMethod("the F3 -> F2 formula is singular when a1 - b1 or a2 - b2 is an integer")
+    G = api.gamma
+    tot = number(0)
+    for al, be in ((a1, b1), (b1, a1)):
+        for ap, bp in ((a2, b2), (b2, a2)):
+            coef = G(c) * G(be - al) * G(bp - ap) / (G(be) * G(bp) * G(c - al - ap))
+            tot = tot + coef * (-x) ** (-al) * (-y) ** (-ap) * api.appellF2(1 + al + ap - c, al, ap, 1 + al - be,
+                                                                              1 + ap - bp, 1 / x, 1 / y)
+    return tot
+
+
+def _mathematica_f3_region(x, y) -> str:
+    """'principal' (Mathematica's AppellF3 agrees with the principal value: |x| < 1), 'formula' (real x > 1, y > 0:
+    the F3 -> F2 formula) or 'unknown' (Mathematica's numerical AppellF1Dump scheme, no consistent sheet)."""
+    from .continuation import qqi
+    qx, qy = qqi(x), qqi(y)
+    if qx is None or qy is None:
+        return "unknown"
+    if qx.abs2() < 1:
+        return "principal"
+    if qx.im == 0 and qy.im == 0 and qx.re > 1 and qy.re > 0:
+        return "formula"
+    return "unknown"
 
 
 def simplify_appell(expr, explain: bool = False):
@@ -295,14 +391,49 @@ def _cx(e) -> complex:
 
 
 def plan_appell(e, digits: int = 30, method: str = "auto", goal: str = "certified", allow=None,
-                certified: bool = True, path=None):
+                certified: bool = True, path=None, convention: str = "principal"):
     """The plan of an Appell head with numerical arguments (see hypergeom.planner): candidates ``special_case`` (a
     reduction to 2F1, RULES), ``appell_series`` (the double series in C++ with a certified tail bound, near the
     origin), ``pfaffian_transport`` (HG5: the series at a scaled point, then certified Pfaffian transport along the
-    radial path or the given path), ``mpmath`` (heuristic)."""
+    radial path or the given path), ``mpmath`` (heuristic).
+
+    ``convention``: "principal" (default: the radial continuation, limit from below on cuts) or "mathematica":
+    Mathematica's AppellF3 where its rule is known - |x| < 1: the principal value; real x > 1, y > 0: the F3 -> F2
+    connection formula Mathematica applies (appell_f3_mathematica, reproduced to >= 22 digits at 32 points);
+    elsewhere NoCertifiedMethod (Mathematica's numerical scheme there is not on a consistent sheet; see
+    docs_external/hypergeometric.md). For F1, F2, F4 Mathematica's convention is the principal one."""
     from .planner import Candidate, Plan, PlanNode, ENCLOSED, _canon, _fmt_cost
+    if convention not in CONVENTIONS:
+        raise ValueError(f"convention must be one of {CONVENTIONS}")
     d = describe_appell(e)
     kind, params, x, y = d
+    if convention == "mathematica" and kind == 3 and path is None:
+        region = _mathematica_f3_region(x, y)
+        if region == "unknown":
+            raise NoCertifiedMethod(
+                f"convention='mathematica': at ({api.to_text(x)}, {api.to_text(y)}) Mathematica's AppellF3 uses a "
+                "numerical scheme whose values are not on a consistent sheet of F3 (spurious jumps across |x| = 1, "
+                "complex values at real points of the negative quadrant); its rule is known for |x| < 1 (the "
+                "principal value) and real x > 1, y > 0 (the F3 -> F2 formula)",
+                hint="use the principal value (convention='principal') or an explicit path")
+        if region == "formula":
+            _check_lower(kind, params)
+            closed = appell_f3_mathematica(*params, x, y)
+            cost = 1.0e5
+            c = Candidate("special_case", cost=cost, trust="numerically_enclosed",
+                          nodes=[PlanNode("closed_form", f"Mathematica's rule: {api.to_text(e)} = the F3 -> F2 "
+                                                         "connection formula (four F2(1/x, 1/y) terms)",
+                                          identity=RULES["mathematica_f3_f2"],
+                                          branch="principal powers (-x)^(-al), (-y)^(-al'); F2 principal (limit "
+                                                 "from below on its cuts)", cost=cost),
+                                 PlanNode("evaluate", "certified values of the four F2 heads (Pfaffian transport)")],
+                          params={"closed": closed, "rules": ["mathematica_f3_f2"]},
+                          reason="convention='mathematica' (Mathematica's AppellF3 outside the unit bidisk)")
+            c.status = "chosen"
+            plan = Plan(e, None, digits, goal, "auto", allow, certified, path, "auto", [c], c, [],
+                        signature=("appell", kind, "mathematica"))
+            plan.runner = _run_appell
+            return plan
     for v in (*params, x, y):
         if api.free_symbols(v):
             raise UnsupportedDomainError(f"hyper_plan needs numerical parameters and arguments: {api.to_text(e)}",
@@ -366,6 +497,16 @@ def plan_appell(e, digits: int = 30, method: str = "auto", goal: str = "certifie
             cost *= 0.5     # no transport segment, only the series vector
         br = ("the given path (its winding vector is the sheet label)" if path is not None else
               "the radial path s (x, y), 0 < s <= 1 (principal sheet; BranchRequired if it meets the singular locus)")
+        try:
+            from .multi import numeric_system
+            Hs, pts = appell_series(e)
+            on = numeric_system(Hs).on_locus(pts) if pts is not None else []
+        except Exception:  # noqa: BLE001 - only for the explanation
+            on = []
+        if on:
+            br += ("; the point lies on " + ", ".join(api.to_text(f) + " = 0" for f in on) + ": the value is the "
+                   "limit along the last segment (restricted scalar equation, certified connection to its Frobenius "
+                   "basis at the point; finite when the other local exponents have Re > 0; hypergeom/locus.py)")
         cands.append(Candidate("pfaffian_transport", cost=cost, trust="numerically_enclosed",
                                nodes=[PlanNode("series", "theta-vector (theta^s F) over the standard monomials at a "
                                                          "scaled start point, certified tail bound"),
@@ -419,7 +560,11 @@ def _run_appell(plan, cand, digits: int, crosscheck: bool = False):
     steps = [n.text for n in cand.nodes]
     if cand.method == "special_case":
         closed = cand.params["closed"]
-        b, _ = _escalate(lambda dd: _ball(closed, dd), digits, tries=3)
+        try:
+            b, _ = _escalate(lambda dd: _ball(closed, dd), digits, tries=3)
+        except NoCertifiedMethod:        # a q+1Fq beyond the disk (F3 on x = 1): the planner continues it
+            from .numeric import hyper_eval
+            b = _result_cball(hyper_eval(closed, digits=digits))
         out = _Out(b, steps)
         out.relation = closed
         return out

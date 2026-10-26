@@ -396,6 +396,7 @@ NB_MODULE(_core, m) {
             if (name == "pi") return constant(c, ConstantId::Pi);
             if (name == "E") return constant(c, ConstantId::E);
             if (name == "EulerGamma") return constant(c, ConstantId::EulerGamma);
+            if (name == "Catalan") return constant(c, ConstantId::Catalan);
             throw nb::value_error("unknown constant");
         },
         nb::arg("name"), nb::arg("context").none() = nb::none());
@@ -529,7 +530,7 @@ NB_MODULE(_core, m) {
         "evaluate_arb",
         [](const Expr& e, long digits) {
             BallResult r = evaluate_arb(e, digits);
-            return std::make_tuple(r.real, r.imag, r.real_d, r.imag_d, r.radius, r.certified);
+            return std::make_tuple(r.real, r.imag, r.real_d, r.imag_d, r.radius, r.certified, r.radius_exact);
         },
         Release());
     m.def("node_stats", [](const Expr& e) {

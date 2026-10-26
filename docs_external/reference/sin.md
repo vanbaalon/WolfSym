@@ -8,6 +8,7 @@
 ## Details
 
 - L0: exact values at rational multiples of π with denominator 1, 2, 3, 4, 6; sin(0) = 0. Odd functions take the sign out of the argument (sin(−x) → −sin(x)) by a deterministic sign convention: a sum is negative by the coefficient of its leading term, so atan(1 − x) → −atan(x − 1).
+- simplify (trig.exact_values) gives the nested radicals at the denominators 5, 8, 10, 12: sin(π/12) = (√6 − √2)/4, sin(π/5) = √(10 − 2√5)/4.
 - Mathematica: `Sin[z]`.
 
 ## Examples
@@ -51,16 +52,23 @@ evaluate(sin(1), backend='arb', digits=25)
 = 0.8414709848078965066525023
 ```
 
+```python
+simplify(sin(pi/12)), simplify(sin(pi/5))
+```
+```text
+= (sqrt(2) * (sqrt(3) - 1) / 4, sqrt(10 - 2 * sqrt(5)) / 4)
+```
+
 ### Possible issues
 
-Other multiples of pi stay symbolic:
+Other multiples of pi stay symbolic when built (simplify writes the denominators 5, 8, 10, 12):
 
 
 ```python
-sin(pi/5)
+sin(pi/5), sin(pi/7)
 ```
 ```text
-= sin(pi / 5)
+= (sin(pi / 5), sin(pi / 7))
 ```
 
 ```python

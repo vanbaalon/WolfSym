@@ -275,6 +275,13 @@ ENTRIES = [
                    "(`sum[k : 0 .. 2 n]((-1)^k binomial(2 n, k)^3)` is (-1)^n (3n)!/(n!)^3, Dixon); a partial sum of a "
                    "convergent series without a closed form is the series minus its tail. Every such closed form is checked: "
                    "exactly at six values of the bound, or numerically against mpmath.",
+                   "Sums whose factorial-like arguments depend on m k (m >= 2) use the series multisection with roots of "
+                   "unity: `sum[k : 0 .. inf](binomial(n, 3 k))` is (2^n + 2 cos(n pi/3))/3, `sum[k : 0 .. n](k binomial(n, 2 k))` "
+                   "is n 2^(n - 3) for n >= 2 (piecewise below); terminating sums that stop at n/2 or (n - 1)/2 by parity "
+                   "are summed to infinity or split by parity, (-1)^k binomial(n, 2 k) gives 2^(n/2) cos(pi n/4). Symbols "
+                   "declared positive (and `summation.closed_sum(..., assume=\"n > 1\")`) decide the convergence conditions "
+                   "of the summation theorems (Gauss: Re(c - a - b) > 0). Results with polygamma(1, 1/4) are written with "
+                   "Catalan (`sum[k : 0 .. inf]((-1)^k/(2 k + 1)^2)` is Catalan).",
                    "A divergent sum, a pole inside the range or a summand without a closed form is an error that says why "
                    "(the sum diverges; a pole at k = ...; the denominator does not split into linear factors).",
                    "The variable is local. Sums nest, and also appear in index expressions (`sum[j : 0 .. 2](A[i, j] v[j])`)."],
@@ -282,6 +289,8 @@ ENTRIES = [
                     "Symbolic": ["%ws\nsum[k : 1 .. n](k^2)\nsum[k : 1 .. 3](x^k)\nsum[k : 0 .. 2](sum[j : 0 .. k](j))"],
                     "Closed forms": ["%ws\nsum[k : 1 .. n](k 2^k)\nsum[k : 1 .. n](1/(k (k + 1)))\nsum[k : 0 .. inf](1/2^k)"],
                     "Infinite sums": ["%ws\nsum[k : 1 .. inf](1/k^2)\nsum[k : 1 .. inf](1/k^3)\nsum[k : 0 .. inf]((-1)^k/(2 k + 1))\nsum[k : 0 .. inf]((-1)^(k + 1)/(k + 1))"],
+                    "Parity and multisection": ["%ws\nsum[k : 0 .. n](binomial(n, 2 k))\nsum[k : 0 .. inf](binomial(n, 3 k))\n"
+                                                "sum[k : 0 .. inf]((-1)^k/(2 k + 1)^2)"],
                     "Hypergeometric terms": ["%ws\nsum[k : 0 .. n](binomial(n, k)^2)\nsum[k : 0 .. n]((-1)^k binomial(n, k)/(k + 1))\n"
                                              "sum[k : 0 .. 2 n]((-1)^k binomial(2 n, k)^3)\nsum[k : 0 .. n](binomial(n + k, k)/2^k)",
                                              "%ws\nsum[k : 0 .. inf](1/(factorial(k) factorial(k + 1)))\n"

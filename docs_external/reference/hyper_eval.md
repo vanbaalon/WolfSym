@@ -24,7 +24,7 @@ res = hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(1, 5
 res.value, res.trust, res.method
 ```
 ```text
-= (Ball(real='-0.73275796813053285948800209151307214', imag='-0.67516669032238510231906146221824008', radius=1.0000000245623657e-35, _re=-0.7327579681305328, _im=-0.6751666903223851, certified=True), 'numerically_enclosed', 'arb_direct')
+= (Ball(real='-0.73275796813053285948800209151307214', imag='-0.67516669032238510231906146221824008', radius=1.01e-35, certified=True), 'numerically_enclosed', 'arb_direct')
 ```
 
 ```python
@@ -32,7 +32,7 @@ print(hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(4, 3), Fraction(1, 5
 ```
 ```text
 plan for hypergeometric2F1(1/3, 4/3, 1/5, 1/2): 30 digits, goal=certified, method=auto
-chosen: arb_direct - predicted cost 31 us, digits lost ~0.0, trust numerically_enclosed
+chosen: arb_direct - predicted cost 81 us, digits lost ~0.0, trust numerically_enclosed
   why: Arb covers this regime with a certified ball (plan decision 2: Arb first)
   1. [evaluate] hypergeometric2F1(1/3, 4/3, 1/5, 1/2): acb_hypgeom_2f1 with the exact-integer-difference flags AB; transformations and continuation chosen by Arb (cut z in (1, inf), continuous from below)
       identity: Arb (Johansson, ACM TOMS 45, 2019): series, transformations or asymptotics chosen inside Arb, every truncation bounded
@@ -45,8 +45,8 @@ alternatives:
   - unit_argument: not_applicable: q+1Fq with p >= 3 near z = 1 (2F1: Arb and the transformation graph)
   - resonant_limit: not_applicable: z is not in the convergence region of the resonant expansion (|1 - z| < 0.8 at 1, |z| > 1.25 at infinity)
   - asymptotic: not_applicable: |z| = 0.5 < 2: the expansion at infinity converges too slowly here
-  - transport: applicable, cost 1.4 ms: costlier than arb_direct: certified ODE continuation (germ); score 1.39e+03 vs 30.7
-  - parameter_shifts: pruned, cost 961 us (lower bound): two anchor values plus the reduction cost more than the best route; the target needs no shift for Arb
+  - transport: applicable, cost 463 us: costlier than arb_direct: certified ODE continuation (germ); score 463 vs 80.7
+  - parameter_shifts: pruned, cost 1.1 ms (lower bound): two anchor values plus the reduction cost more than the best route; the target needs no shift for Arb
   - divergent_summation: not_applicable: only for divergent series (p > q + 1)
   - mpmath: rejected, cost 490 us: no enclosure (trust heuristic): needs certified=False
 ```
@@ -59,7 +59,7 @@ r = hyper_eval(hyper([Fraction(11, 6), Fraction(-5, 2), Fraction(1, 2)], [3, Fra
 r.value, r.method
 ```
 ```text
-= (Ball(real='0.52981918501745673527506347520042597404653435277416374', imag='-2.5543507289081434314970892783708595003115934633809077', radius=5.052868592772646e-46, _re=0.5298191850174567, _im=-2.5543507289081435, certified=True), 'transport')
+= (Ball(real='0.52981918501745673527506347520042597404653435277416374', imag='-2.5543507289081434314970892783708595003115934633809077', radius=5.06e-46, certified=True), 'transport')
 ```
 
 ```python
@@ -85,7 +85,7 @@ r = hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4),
 r.value, r.sheet
 ```
 ```text
-= (Ball(real='0.708176743133058186413051962927980218490139183128435370839720928911523', imag='1.69219763921201461287935664155336101007537722599332924929081027239549', radius=2.5689388672444885e-62, _re=0.7081767431330582, _im=1.6921976392120146, certified=True), 'z = 1/2, g[1]^-1')
+= (Ball(real='0.708176743133058186413051962927980218490139183128435370839720928911523', imag='1.69219763921201461287935664155336101007537722599332924929081027239549', radius=2.57e-62, certified=True), 'z = 1/2, g[1]^-1')
 ```
 
 ### Options
@@ -95,6 +95,14 @@ hyper_eval(hyper([1, 1], [0], x, regularized=True), z=0, digits=80).equals_exact
 ```
 ```text
 = True
+```
+
+```python
+# convention: 'principal' (default) or 'mathematica' (Appell heads whose sheet differs)
+hyper_eval(appellF1(Fraction(1, 3), Fraction(1, 2), Fraction(2, 7), Fraction(5, 4), -2, Fraction(-3, 2)), digits=15, convention='principal').value
+```
+```text
+= 0.79205923395561415479241071881010309542971
 ```
 
 ```python
@@ -206,6 +214,7 @@ hyperEval(hyper({1/2, 1/2}, {1}, 1/3), 20)
 | `crosscheck` | bool | `False` | independent checks (Euler quadrature of an anchor, the symbolic certificate, the resonant formula) |
 | `summation` | str \| None | `None` | 'mb' or 'borel': the only door to a divergent pFq (p > q + 1) |
 | `direction` | str \| float \| None | `None` | 'above'/'below' on the Stokes line (MB), the ray angle (Borel) |
+| `convention` | str | `'principal'` | ``z`` sets the heads' argument; ``substitutions`` maps symbols to values first; ``method``, ``goal``, ``allow``, ``anchor``, ``cache``: see hyper_plan; ``plan`` replays a recorded Plan; ``crosscheck=True`` adds independent checks (Euler quadrature of a shift anchor, the symbolic certificate, the resonant formula). ``summation`` ("mb" or "borel") and ``direction``: the only way to a value of a divergent pFq (p > q + 1). Appell heads (appellF1..F4) and parameter-derivative nodes (hypergeometricPFQDerivative, derivative heads of 0F1/1F1/2F1) are planned by their own graphs (hyper_plan); ``convention="mathematica"`` selects Mathematica's AppellF3 where its rule is known (appell.plan_appell; default "principal"). ``certified=True`` (default) never returns an unenclosed value: NoCertifiedMethod is raised when no certified route exists; ``certified=False`` admits a heuristic value (trust "heuristic", warning W_HEURISTIC). Raises errors.ParameterPole at a pole of the ordinary function. |
 
 ## Returns
 

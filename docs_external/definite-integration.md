@@ -16,6 +16,7 @@ logarithmic endpoint singularities). Parameters get sample values first, from `a
 | poles on the real axis | the average of the contours just above and just below the axis | ∫ sin²x/x² = π |
 | even integrands on (0, ∞) | half of the real line | ∫₀^∞ sin x/x = π/2 |
 | x^(a−1) R(x) on (0, ∞), a not an integer | keyhole: π/sin(πa) Σ Res (−z)^(a−1) R | ∫₀^∞ x^(−1/2)/(1 + x) = π |
+| c x^p/(xⁿ + b) on (0, ∞), b > 0 | b^((p+1)/n − 1) π/(n sin((p+1)π/n)) directly (G&R 3.241.2) | ∫₀^∞ dx/(x⁸ + 1) = π/(8 sin(π/8)) |
 | R(x) logⁿx on (0, ∞) | residues of R(z) log(−z)ⁿ⁺¹ | ∫₀^∞ log²x/(1 + x²) = π³/8 |
 | rational in sin t, cos t over a period | z = e^{it}, residues inside the unit circle | ∫₀^{2π} dt/(a + b cos t) = 2π/√(a² − b²) |
 
@@ -36,7 +37,7 @@ the regularised value at 1 minus the regularised value at 0.
 
 The constants that come out are:
 - multiple zeta values and alternating sums, reduced to the Data Mine basis with `zeta_reduce`;
-- Dirichlet β values, so Catalan's constant G, written as (ψ′(1/4) − π²)/8;
+- Dirichlet β values, so Catalan's constant G (the constant `Catalan`);
 - dilogarithms at points of Q(i) such as (1 ± i)/2;
 - otherwise `mpl(1, …)`.
 
@@ -67,8 +68,27 @@ reducible here (`NotReducible`); an example is an irreducible cubic denominator.
 - **Moments of K and E** (G&R 6.14x) use K(m) = ∫₀¹ dt/√((1 − t²)(1 − mt²)). The inner integral is
   elementary and the outer one is done by hyperlogarithms: ∫₀¹ K(k²) dk = 2G, ∫₀¹ k K(k²) dk = 1,
   ∫₀¹ E(k²) dk = 1/2 + G.
+- **Holonomic integrands** (Chyzak's algorithm, in the form of Koutschan's ansatz; `telescoping.holonomicTelescoping`):
+  products of a hyperexponential factor and Bessel J, Y, I, K, Airy, complete elliptic K, E or 0F1/1F1/2F1
+  functions of rational arguments (integer powers up to 3). The integrand is the first component of a vector F
+  with a Pfaffian system ∂ₓF = A F, ∂ₜF = B F (the vector (g(u), g′(u)) of each special factor, products by
+  Kronecker sums). A telescoper Σ cⱼ(t) Dₜʲ and a certificate Q = q·F with Σ cⱼ vⱼ = ∂ₓq + q A (vⱼ the
+  coordinates of Dₜʲ f) are found by exact linear algebra over Q(t, parameters); the ODE Σ cⱼ Y⁽ʲ⁾ = [Q]ₐᵇ is
+  solved by `dsolve`, and its constants come from values of the integral at a point, or from limits there (the
+  Laurent coefficients of the basis must reproduce the value; basis functions singular at the point are
+  excluded). Examples (G&R 6.611.1, 6.611.4, 6.618.1, 6.631.4, 6.612.3):
+  ∫₀^∞ e^(−ax) J₀(bx) dx = 1/√(a² + b²), ∫₀^∞ e^(−ax) J₁(bx) dx = (1 − a/√(a² + b²))/b,
+  ∫₀^∞ e^(−ax²) J₀(bx) dx = √π e^(−b²/8a) I₀(b²/8a)/(2√a), ∫₀^∞ e^(−ax) J₀(bx)² dx = 2K(−4b²/a²)/(πa).
+  `holonomicODE(f, x, a, b, t)` returns the equation when it is not solved.
 - **Euler integrals** come last: x^s e^(−cx) and x^s e^(−cx²) on (0, ∞) give Γ values, and polynomials
   times e^(quadratic) on the real line are done by shifting the contour.
+
+## When no method applies
+
+The error then names the most specific refusal of a method instead of "no antiderivative found": a divergence
+shown by a route (∫₀^∞ e^(−x)/x: "the integral diverges at 0: the integrand behaves like x^(−1) …
+(Euler integrals)"; a pole of order ≥ 2 on the real axis, which has no principal value; a pole inside a finite
+interval), then failed conditions. Every refusal is listed in `err.data["refusals"]`.
 
 ## Numerical identification (last resort)
 

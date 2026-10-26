@@ -13,7 +13,7 @@
 polylog.hpl_batch([[0, 1], [1, 1], [0, 0, 1]], Fraction(1, 3), digits=15)
 ```
 ```text
-= [Ball(real='0.366213229977063', imag='0', radius=6.776277626069403e-21, _re=0.3662132299770635, _im=0.0, certified=True), Ball(real='0.0822009769465827', imag='0', radius=1.6940713660478393e-21, _re=0.08220097694658271, _im=0.0, certified=True), Ball(real='0.348827861154840', imag='0', radius=6.77627685614116e-21, _re=0.3488278611548401, _im=0.0, certified=True)]
+= [Ball(real='0.366213229977063', imag='0', radius=6.78e-21, certified=True), Ball(real='0.0822009769465827', imag='0', radius=1.70e-21, certified=True), Ball(real='0.348827861154840', imag='0', radius=6.78e-21, certified=True)]
 ```
 
 ### Options
@@ -29,7 +29,7 @@ polylog.hpl_batch([[0, 1], [1, 0]], Fraction(1, 2), digits=15, output='complex')
 polylog.hpl_batch([[0, 1]], 2, digits=15, side=-1)
 ```
 ```text
-= [Ball(real='2.46740110027234', imag='-2.17758609030360', radius=5.421383134092849e-20, _re=2.4674011002723395, _im=-2.177586090303602, certified=True)]
+= [Ball(real='2.46740110027234', imag='-2.17758609030360', radius=5.43e-20, certified=True)]
 ```
 
 ## Options

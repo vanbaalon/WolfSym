@@ -25,7 +25,7 @@ print(hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4
 ```
 ```text
 plan for hypergeometric2F1(1/3, 1/2, 3/4, 3 + I): 30 digits, goal=certified, method=auto
-chosen: arb_direct - predicted cost 76 us, digits lost ~0.0, trust numerically_enclosed
+chosen: arb_direct - predicted cost 126 us, digits lost ~0.0, trust numerically_enclosed
   why: Arb covers this regime with a certified ball (plan decision 2: Arb first)
   1. [evaluate] hypergeometric2F1(1/3, 1/2, 3/4, 3 + I): acb_hypgeom_2f1; transformations and continuation chosen by Arb (cut z in (1, inf), continuous from below)
       identity: Arb (Johansson, ACM TOMS 45, 2019): series, transformations or asymptotics chosen inside Arb, every truncation bounded
@@ -37,9 +37,9 @@ alternatives:
   - connection_value: not_applicable: only for q+1Fq exactly at z = 1
   - unit_argument: not_applicable: q+1Fq with p >= 3 near z = 1 (2F1: Arb and the transformation graph)
   - resonant_limit: not_applicable: not resonant (c - a - b and a - b are not integers)
-  - asymptotic: applicable, cost 15.8 ms: costlier than arb_direct: convergent expansion at infinity with certified constants and remainder; score 1.58e+04 vs 76.2
-  - transport: applicable, cost 26.4 ms: costlier than arb_direct: certified ODE continuation (germ); score 2.64e+04 vs 76.2
-  - parameter_shifts: pruned, cost 1.1 ms (lower bound): two anchor values plus the reduction cost more than the best route; the target needs no shift for Arb
+  - asymptotic: applicable, cost 39.2 ms: costlier than arb_direct: convergent expansion at infinity with certified constants and remainder; score 3.92e+04 vs 126
+  - transport: applicable, cost 21.0 ms: costlier than arb_direct: certified ODE continuation (germ); score 2.1e+04 vs 126
+  - parameter_shifts: pruned, cost 1.2 ms (lower bound): two anchor values plus the reduction cost more than the best route; the target needs no shift for Arb
   - divergent_summation: not_applicable: only for divergent series (p > q + 1)
   - mpmath: rejected, cost 490 us: no enclosure (trust heuristic): needs certified=False
 ```
@@ -61,7 +61,7 @@ p = hyper_plan(recurrent_hypergeom_case('minimal_solution'), method='parameter_s
 p.direction, p.predicted_condition > 1e100, p.execute().value
 ```
 ```text
-= ('olver', True, Ball(real='1.00013813977355355253228407652988754316241639879410133564099634926108060099008982', imag='0', radius=5.312829244191045e-74, _re=1.0001381397735536, _im=0.0, certified=True))
+= ('olver', True, Ball(real='1.00013813977355355253228407652988754316241639879410133564099634926108060099008982', imag='0', radius=5.32e-74, certified=True))
 ```
 
 ```python
@@ -115,6 +115,14 @@ hyper_plan(appellF4(Fraction(1, 3), Fraction(2, 5), Fraction(3, 4), Fraction(5, 
 ```
 
 ### Options
+
+```python
+# Mathematica's AppellF3 rule outside the unit bidisk (x > 1, y > 0: four F2(1/x, 1/y) terms)
+hyper_plan(appellF3(Fraction(1, 3), Fraction(1, 2), Fraction(1, 4), Fraction(1, 5), Fraction(5, 4), Fraction(7, 2), Fraction(1, 4)), convention='mathematica').method
+```
+```text
+= special_case
+```
 
 ```python
 hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(17, 6), Fraction(99, 100)),
@@ -208,8 +216,8 @@ alternatives:
   - connection_value: not_applicable: only for q+1Fq exactly at z = 1
   - resonant_limit: not_applicable: resonant limits are implemented for the ordinary 2F1
   - asymptotic: not_applicable: |z| = 0.999 < 2: the expansion at infinity converges too slowly here
-  - transport: applicable, cost 62.2 ms: costlier than unit_argument: certified ODE continuation (germ); score 6.22e+04 vs 1.1e+04
-  - parameter_shifts: pruned, cost 150.4 ms (lower bound): two anchor values plus the reduction cost more than the best route; the target needs no shift for Arb
+  - transport: applicable, cost 42.8 ms: costlier than unit_argument: certified ODE continuation (germ); score 4.28e+04 vs 1.1e+04
+  - parameter_shifts: pruned, cost 150.5 ms (lower bound): two anchor values plus the reduction cost more than the best route; the target needs no shift for Arb
   - divergent_summation: not_applicable: only for divergent series (p > q + 1)
   - mpmath: rejected, cost 460 us: no enclosure (trust heuristic): needs certified=False
 ```
@@ -230,6 +238,7 @@ alternatives:
 | `cache` | bool | `False` | reuse cached plans |
 | `summation` | str \| None | `None` | 'mb' or 'borel' (divergent pFq) |
 | `direction` | str \| float \| None | `None` | the side of the Stokes line (MB) or the Borel ray |
+| `convention` | str | `'principal'` | ``method``: "auto" or one of METHODS (aliases: "flint"/"arb" -> arb_direct, "ode" -> transport, "contiguous" -> parameter_shifts, ...); ``goal``: "certified", "fast_float", "continuation", "symbolic_relation"; ``allow``: restrict to these methods; ``certified=False`` admits heuristic routes (mpmath, uncertified asymptotics); ``path``: a ContinuationPath (or list of exact points) ending at z - the value on that sheet (transport); ``anchor`` for parameter shifts: "auto", "euler_integral", "convergent", an explicit shift vector/dict, or a RecurrenceCase (``F`` may also be one); ``cache=True`` reuses the method of a cached plan with the same signature; ``convention`` ("principal" or "mathematica", Appell heads only: see appell.plan_appell). Raises ParameterPole at a genuine pole; a plan without a route has status "no_certified_method" (Plan.execute raises NoCertifiedMethod). |
 
 ## Returns
 

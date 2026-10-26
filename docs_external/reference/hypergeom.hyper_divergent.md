@@ -22,14 +22,14 @@ F = hypergeometricPFQ([r(1, 3), r(1, 2)], [], r(-1, 5))
 hyper_divergent(F, summation='mb')
 ```
 ```text
-= DivergentValue([0.971628652042142579488060985373 +/- 1.00e-30] + [+/- 7.92e-38]*I, mb, numerically_enclosed)
+= DivergentValue([0.971628652042142579488060985373 +/- 1.01e-30] + [+/- 7.93e-38]*I, mb, numerically_enclosed)
 ```
 
 ```python
 hyper_divergent(F, summation='borel')
 ```
 ```text
-= DivergentValue([0.971628652042142579488060985373 +/- 1.00e-30] + [+/- 1.15e-41]*I, borel, heuristic)
+= DivergentValue([0.971628652042142579488060985373 +/- 1.01e-30] + [+/- 1.15e-41]*I, borel, heuristic)
 ```
 
 ### Scope
@@ -39,7 +39,7 @@ F3 = hypergeometricPFQ([r(1, 3), r(1, 2)], [], r(1, 5))
 hyper_divergent(F3, summation='mb', direction='above')
 ```
 ```text
-= DivergentValue([1.04503440290605882367965907692 +/- 1.00e-29] + [0.00322264141225731369536572915471 +/- 1.00e-32]*I, mb, numerically_enclosed)
+= DivergentValue([1.04503440290605882367965907692 +/- 1.01e-29] + [0.00322264141225731369536572915471 +/- 1.01e-32]*I, mb, numerically_enclosed)
 ```
 
 ### Options
@@ -48,7 +48,7 @@ hyper_divergent(F3, summation='mb', direction='above')
 hyper_divergent(hypergeometricPFQ([r(1, 3), r(1, 2)], [], z), z=r(-1, 2), summation='mb', digits=15)
 ```
 ```text
-= DivergentValue([0.940022366391523 +/- 1.00e-15] + [+/- 8.29e-23]*I, mb, numerically_enclosed)
+= DivergentValue([0.940022366391523 +/- 1.01e-15] + [+/- 8.29e-23]*I, mb, numerically_enclosed)
 ```
 
 ### Possible issues

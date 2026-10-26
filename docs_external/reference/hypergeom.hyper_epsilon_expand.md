@@ -1,7 +1,7 @@
 # hypergeom.hyper_epsilon_expand
 
 > `hypergeom.hyper_epsilon_expand(F, eps, order)`  
-> the Laurent expansion in eps of pFq with parameters a_i0 + α_i eps, b_j0 + β_j eps: HPL coefficients (MZVs at z = 1) for integer base points, else a holonomic answer with certified numerics.
+> the Laurent expansion in eps of pFq with parameters a_i0 + α_i eps, b_j0 + β_j eps: HPL coefficients (MZVs at z = 1) for integer base points; at half-integer base points HPLs/MPLs of an algebraic cover (u = (1 − √(1−z))/(1 + √(1−z)), u = √z or u = 2z − 2√(z² − z): letters {0, ±1} or {0, 1, 2}) where the family is polylogarithmic; else a holonomic answer with certified numerics (also beyond |z| < 1).
 
 *Module:* `wolfsymb.hypergeom`
 
@@ -44,6 +44,14 @@ hyper_epsilon_expand(hypergeometric2F1(1, 1 + e, e, z), e, 1).coefficients
 = {-1: 1 / (1 - z)^2 - 1 / (1 - z), 0: 1 / (1 - z), 1: 0}
 ```
 
+```python
+# a half-integer family: coefficients in u = 2z - 2 sqrt(z^2 - z)
+hyper_epsilon_expand(hypergeometric2F1(a*e, b*e, r(1, 2) + c*e, z), e, 2).u_coefficients
+```
+```text
+= {0: 1, 1: 0, 2: -a * b * hpl(u, 1, 1)}
+```
+
 ### Options
 
 ```python
@@ -58,11 +66,12 @@ E.trust, E.coefficients[2]
 ### Possible issues
 
 ```python
-E = hyper_epsilon_expand(hypergeometric2F1(r(1, 2) + e, 1, r(3, 2), z), e, 1)
+# the elliptic family stays holonomic (certified numerics only)
+E = hyper_epsilon_expand(hypergeometric2F1(r(1, 2), r(1, 2), 1 + e, z), e, 1)
 E.trust, E.evaluate(r(1, 4), digits=15)[0]
 ```
 ```text
-= ('holonomic', CBall([1.0986122886681096913952452 +/- 6.97e-26]))
+= ('holonomic', CBall([1.0731820071493643750528417 +/- 4.53e-26]))
 ```
 
 ### Scripts

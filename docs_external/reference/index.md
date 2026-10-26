@@ -12,7 +12,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Hypergeometric continuation, monodromy and asymptotics](guide-hypergeometric-continuation.md) — The branch of a hypergeometric value is part of the value. A germ is (ODE, point, certified jet, path class):
 - [Multivariate hypergeometric functions (Appell, Lauricella, Horn)](guide-hypergeometric-multivariate.md) — A Horn series sum c_n z^n is given by its rational coefficient ratios c_{n+e_i}/c_n. From them WolfSymb builds
 - [Hypergeometric shifts, poles and limits](guide-hypergeometric-symbolic.md) — The exact layer under the hypergeometric heads: one declaration of a family (its term ratio) generates the
-- [Hypergeometric functions: fast batches, plots and visual analysis](guide-hypergeometric-visual.md) — Two layers on top of the certified engine. **The fast path** evaluates 2F1, 1F1, U, 0F1 (and pFq where a series is
+- [Hypergeometric functions: fast batches, plots and visual analysis](guide-hypergeometric-visual.md) — Two layers on top of the certified engine. **The fast path** evaluates 2F1, 1F1, U, 0F1 and pFq (q+1Fq on the whole
 - [Hypergeometric functions](guide-hypergeometric.md) — The hypergeometric heads 0F1, 1F1 (Kummer M), U (Tricomi), 2F1 (Gauss) with their regularized forms and the
 - [Integration and elliptic integrals](guide-integration.md) — Antiderivatives and definite integrals, exact where possible and always checked: an antiderivative is
 - [Polynomials, rational functions, linear systems and code generation](guide-polynomials.md) — Exact algebra on polynomials and rational functions with coefficients in Q(i): expansion, the canonical
@@ -83,6 +83,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`capabilities`](capabilities.md) — a dict describing what the installed version implements (feature detection).
 - [`carlsonRF`](carlsonRF.md) — Carlson's R_F = ½∫₀^∞ dt/√((t+x)(t+y)(t+z)).
 - [`cases`](cases.md) — the elements of list that match pattern.
+- [`Catalan`](Catalan.md) — Catalan's constant G = β(2) = Σ (−1)^k/(2k + 1)² = 0.9159655941…
 - [`changeCoordinates`](changeCoordinates.md) — the metric g in new coordinates y, given the old coordinates as functions of the new.
 - [`check_certificate`](check_certificate.md) — True when expr − value is the certified combination of identity instances.
 - [`chop`](chop.md) — x with numerically tiny real and imaginary parts replaced by 0.
@@ -269,7 +270,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hypergeom.hyper_connection_matrix`](hypergeom.hyper_connection_matrix.md) — the certified matrix expressing the local basis at from_ in the local basis at to (Frobenius bases at singular points, jets at ordinary points).
 - [`hypergeom.hyper_continue`](hypergeom.hyper_continue.md) — the germ continued along an exact ContinuationPath starting at its point; the sheet records the path class (germs at the same point with non-homotopic paths are unequal).
 - [`hypergeom.hyper_divergent`](hypergeom.hyper_divergent.md) — the value of a divergent pFq (p > q + 1) under the Mellin–Barnes prescription (principal (−z)^s).
-- [`hypergeom.hyper_epsilon_expand`](hypergeom.hyper_epsilon_expand.md) — the Laurent expansion in eps of pFq with parameters a_i0 + α_i eps, b_j0 + β_j eps: HPL coefficients (MZVs at z = 1) for integer base points, else a holonomic answer with certified numerics.
+- [`hypergeom.hyper_epsilon_expand`](hypergeom.hyper_epsilon_expand.md) — the Laurent expansion in eps of pFq with parameters a_i0 + α_i eps, b_j0 + β_j eps: HPL coefficients (MZVs at z = 1) for integer base points; at half-integer base points HPLs/MPLs of an algebraic cover (u = (1 − √(1−z))/(1 + √(1−z)), u = √z or u = 2z − 2√(z² − z): letters {0, ±1} or {0, 1, 2}) where the family is polylogarithmic; else a holonomic answer with certified numerics (also beyond |z| < 1).
 - [`hypergeom.hyper_family`](hypergeom.hyper_family.md) — the declaration of pFq(upper; lower; z): a `Family` that generates the series, recurrence, θ-ODE, local exponents, rank and divisors.
 - [`hypergeom.hyper_germ`](hypergeom.hyper_germ.md) — the principal germ of the hypergeometric function F at the exact point z0: the certified jet (F, F', …), its path from the root and its sheet.
 - [`hypergeom.hyper_laurent`](hypergeom.hyper_laurent.md) — the Laurent jet of F in ε = parameter − around: coefficients (functions of z) with closed forms where known, exact series and numerical values.
@@ -302,6 +303,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hypergeom.pfq_derivative_node`](hypergeom.pfq_derivative_node.md) — ∂^μ1/∂a1^μ1 ⋯ ∂^νq/∂bq^νq pFq(a; b; z) as the derivative node hypergeometricPFQDerivative (the fixed heads' derivative heads for 0F1, 1F1, 2F1).
 - [`hypergeom.pfq_near_one`](hypergeom.pfq_near_one.md) — a certified ball for q+1Fq(a; b; z) on, near and across |z| = 1, including z = 1 itself when Re(Σb − Σa) > 0 (principal branch, continuous from below on z > 1).
 - [`hypergeom.propagate_recurrence`](hypergeom.propagate_recurrence.md) — y(target) from anchor values in the stable direction: forward for dominant or neutral solutions (precision raised by the estimated loss), Olver's backward algorithm (checked by Miller) for the minimal solution.
+- [`hypergeom.sheets.compare_germs`](hypergeom.sheets.compare_germs.md) — decide whether two germs of F1 at the same point are the same germ (also ``g1.same_sheet(g2)``): a SheetDecision.
+- [`hypergeom.sheets.loop_class`](hypergeom.sheets.loop_class.md) — the homotopy class (PathClass) of a closed exact polygon in the complement of the Appell F1 arrangement, conjugated to the base point b* = (i/8, 1/16 + i/4).
+- [`hypergeom.sheets.PathClass`](hypergeom.sheets.PathClass.md) — the class of a loop at b*: ``images`` (Artin automorphism, the exact invariant compared by ==), ``fiber``/``base`` words, ``text``, ``trivial``, ``local``, ``braid``.
+- [`hypergeom.sheets.same_continuation`](hypergeom.sheets.same_continuation.md) — do two exact polygons with common endpoints continue the whole solution space of the Appell F1 system in the same way? A SheetDecision (verdict, reason, homotopic, loop, digits).
 - [`hypergeom.transition_matrix`](hypergeom.transition_matrix.md) — the certified transition matrix of the jets (f, …, f^(r−1)) along a path of ordinary points.
 - [`hypergeometric0F1`](hypergeometric0F1.md) — the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!).
 - [`hypergeometric0F1Regularized`](hypergeometric0F1Regularized.md) — ₀F₁(; b; z)/Γ(b), entire in b and z.
@@ -495,6 +500,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`save`](save.md) — writes an object's fields and cached members to a JSON file.
 - [`savePlot`](savePlot.md) — write the figure to a file; returns the path.
 - [`search`](search.md) — the functions ranked by a full-text match: names and aliases first, then summaries, usage, details, options and conventions; [(name, summary)].
+- [`sec`](sec.md) — the secant 1/cos(z).
+- [`sech`](sech.md) — the hyperbolic secant 1/cosh(z).
 - [`select`](select.md) — the elements e of list with crit(e) true, in order.
 - [`serialize`](serialize.md) — deterministic bytes (CBOR, schema version 1) encoding `e` and its context.
 - [`series`](series.md) — the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`).

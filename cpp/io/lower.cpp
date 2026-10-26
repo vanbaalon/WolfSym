@@ -100,6 +100,7 @@ private:
                 switch (as<ConstantNode>(e).id) {
                     case ConstantId::Pi: return F::sym("pi");
                     case ConstantId::EulerGamma: return F::sym("EulerGamma");
+                    case ConstantId::Catalan: return F::sym("Catalan");
                     case ConstantId::E: return F::compound("exp", {F::integer("1")});
                 }
                 break;
@@ -292,6 +293,7 @@ private:
             return call(ctx_->builtin(name == "true" ? Builtin::True : Builtin::False), {}, ctx_);
         if (name == "pi") return constant(ctx_, ConstantId::Pi);
         if (name == "EulerGamma") return constant(ctx_, ConstantId::EulerGamma);
+        if (name == "Catalan") return constant(ctx_, ConstantId::Catalan);
         if (name == "inf") throw UnsupportedInterchangeError("infinity (inf) is not supported by this WolfSymb version");
         if (o_.strict) throw ParseError("unknown symbol '" + name + "'");
         if (!valid_identifier(name))
@@ -700,6 +702,7 @@ std::string full_form(const Expr& e) {
             switch (as<ConstantNode>(e).id) {
                 case ConstantId::Pi: return "Pi";
                 case ConstantId::EulerGamma: return "EulerGamma";
+                case ConstantId::Catalan: return "Catalan";
                 case ConstantId::E: return "E";
             }
             return "E";
@@ -1202,14 +1205,7 @@ private:
             return F::compound("/", a);
         }
         if (h == "Complex") { need(2); return F::compound("+", {a[0], F::compound("*", {a[1], F::sym("I")})}); }
-        // Reciprocal trigonometric functions: Sec[x] = 1/Cos[x], ...
-        static const std::map<std::string, std::string> reciprocal = {
-            {"Sec", "cos"}, {"Csc", "sin"}, {"Cot", "tan"}, {"Sech", "cosh"}, {"Csch", "sinh"}, {"Coth", "tanh"}};
-        auto rec = reciprocal.find(h);
-        if (rec != reciprocal.end()) {
-            need(1);
-            return F::compound("^", {F::compound(rec->second, a), F::integer("-1")});
-        }
+        // Sec, Csc, Cot, Sech, Csch, Coth are heads of their own (sec, csc, ...), through the built-in name table.
         if (h == "ArcCot") { need(1); return F::compound("atan", {F::compound("^", {a[0], F::integer("-1")})}); }
         if (h == "ArcTan" && a.size() == 2) return F::compound("atan2", {a[1], a[0]});  // ArcTan[x, y]
         static const std::map<std::string, std::string> logic = {

@@ -18,6 +18,7 @@
 - In a sum whose terms tend to opposite infinities, a term with exponential growth beats any power.
 - When the expansion fails (essential singularities such as sin(x) at ∞), a small sound analysis applies: bounded + (→ ±∞) gives ±∞, bounded × (→ 0) gives 0, an oscillation plus terms with finite limits has no limit (Indeterminate). Anything else is `Unknown`.
 - Mathematica: `Limit[f, x -> a]`, `Direction -> "FromAbove"` is "+", `"FromBelow"` is "-". A pole of odd order gives `Indeterminate` (the one-sided limits ±∞ differ), as Mathematica's default real two-sided `Limit`.
+- Sums over roots (`rootSum(p, c(t) log S(t, x), t)`, from antiderivatives of rational functions) are taken termwise over the roots (wolfsymb.calculus): at ±∞ the finite part Σ c(r) log(lc(r)) plus the log|x| part combined with the rest of f (log(x − t) at −∞ takes the branch iπ (1 − 2[Im t > 0]), written with sign(im(t)) or unitStep); at a finite point each rootSum continuous there is replaced by its value. Differentiation is not needed and no root is computed.
 
 ## Examples
 
@@ -191,6 +192,16 @@ limit(sin(x) + sin(2*x), x, oo)
 ```
 ```text
 = Unknown
+```
+
+### Sums over roots
+
+```python
+F = integrate(1/(x**4 + x + 1), x)
+limit(F, x, oo), limit(F, x, -oo), limit(F, x, 1)
+```
+```text
+= (0, rootSum(t^4 + t + 1, -I * pi * sign(im(t)) / (4 * t^3 + 1), t), rootSum(t^4 + t + 1, log(1 - t) / (4 * t^3 + 1), t))
 ```
 
 ### Scripts

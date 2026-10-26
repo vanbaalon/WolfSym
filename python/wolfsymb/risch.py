@@ -2272,7 +2272,7 @@ def _trig_compact(R: Expr) -> Expr:
     return min(cands, key=_core.leaf_count)
 
 
-def _check(F: Expr, f: Expr, x: Expr, seconds: float = 4.0) -> bool:
+def _check(F: Expr, f: Expr, x: Expr, seconds: float = 1.5) -> bool:
     """F' = f: numerically at sample points first (cheap rejection), then by the exact zero test of
     integrate's verifier (under a time limit; integrate repeats it)."""
     from .api import evaluate, time_limit

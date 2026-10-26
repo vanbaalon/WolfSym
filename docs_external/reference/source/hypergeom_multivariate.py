@@ -11,6 +11,7 @@ SETUP = ("from wolfsymb.hypergeom import *\n"
          "import mpmath\n"
          "R = rational\n")
 M = "wolfsymb.hypergeom"
+MS = "wolfsymb.hypergeom.sheets"
 
 GUIDE = dict(
     name="hypergeometric-multivariate",
@@ -25,7 +26,11 @@ Values are certified: the multiple series near the origin with a rigorous tail b
 Pfaffian system along a polygon that avoids the singular locus (majorant bounds, as for univariate holonomic
 continuation). The principal value is the continuation along the radial path (the Mittag-Leffler star); a germ
 records its path and the winding numbers around every component, so loops give monodromy and non-homotopic
-paths give different sheets. Research release (HGE-1 §16): two and three variables, rank ≤ 5. The heads
+paths give different sheets. For the Appell F1 arrangement x y (x − 1)(y − 1)(x − y) = 0 paths also get their exact
+homotopy class (a pure braid on the points 0, 1, x, y; Artin's faithful action on F_4 decides equality, and the
+class is printed as a word in π1 = F_3 ⋊ F_2), and sheet equality is decided: "same" (homotopic, or differing by a
+loop near the origin where F1 is analytic), "different" (certified disjoint germ vectors or transport matrices) or
+"undecided". Research release (HGE-1 §16): two and three variables, rank ≤ 5. The heads
 appellF1..appellF4 (Mathematica AppellF1..AppellF4) use this layer for their values outside the double series'
 region (evaluate, hyper_eval), with the cuts approached from below as in Mathematica.
 Gates: F1(x, 0) and F1(x, x) equal 2F1 to 60 digits inside and outside the unit polydisk; special-parameter
@@ -40,6 +45,8 @@ the published F2 values of HyperPrecision (2026) and the four F3 sheets of Bezug
                                      "hypergeom.MultiGerm"]),
         ("Monodromy and paths", ["hypergeom.multi_monodromy", "hypergeom.multi_transport", "hypergeom.multi_loop",
                                  "hypergeom.multi_path"]),
+        ("Sheets and homotopy classes (F1)", ["hypergeom.sheets.loop_class", "hypergeom.sheets.PathClass",
+                                              "hypergeom.sheets.compare_germs", "hypergeom.sheets.same_continuation"]),
     ],
     tutorial="""
 ```python
@@ -286,12 +293,16 @@ ENTRIES = [
           details=["Every segment is checked against the singular locus: a segment meeting it is refused "
                    "(UnsupportedDomainError), never stepped through.",
                    "Germs carry winding numbers around each component (the abelian class of the path); "
-                   "``same_class`` compares them. Equal winding vectors are necessary, not sufficient, for homotopy."],
+                   "``same_class`` compares them. Equal winding vectors are necessary, not sufficient, for homotopy.",
+                   "For the F1 arrangement ``germ.path_class()`` is the exact homotopy class of the path relative to "
+                   "the principal one (``.local``: certified principal sheet of F) and ``germ.same_sheet(other)`` "
+                   "decides whether two germs agree (hypergeom.sheets)."],
           setup=SETUP + "H = appell_f1(R(1, 3), R(1, 2), R(2, 7), R(5, 4))\nb = (R(1, 2), R(1, 4))\n",
           examples={"Basic examples": ["up = multi_continue(H, [b, ((1, R(1, 2)), R(1, 4)), (R(3, 2), R(1, 4))], "
                                        "digits=20)\ndown = multi_continue(H, [b, ((1, R(-1, 2)), R(1, 4)), "
                                        "(R(3, 2), R(1, 4))], digits=20)\nup.value, down.value",
-                                       "up.winding['x - 1'], down.winding['x - 1'], up.same_class(down)"],
+                                       "up.winding['x - 1'], down.winding['x - 1'], up.same_class(down)",
+                                       "up.path_class(), down.path_class(), up.same_sheet(down).verdict"],
                     "Possible issues": ["# raises: the segment crosses x = 1\nmulti_continue(H, [b, (R(3, 2), R(1, 4))])"]},
           errors=ERR, trust="numerically_enclosed", algorithms=ALG, status="experimental",
           related=["hypergeom.multi_eval", "hypergeom.multi_monodromy"], guides=G),
@@ -339,6 +350,87 @@ ENTRIES = [
           setup=SETUP,
           examples={"Basic examples": ["multi_path((0, R(1, 2)), ((1, 1), R(1, 3)))"]},
           status="experimental", related=["hypergeom.multi_continue"], guides=G),
+    entry("hypergeom.sheets.loop_class",
+          [("loop_class(loop)", "the homotopy class (PathClass) of a closed exact polygon in the complement of the "
+                                "Appell F1 arrangement, conjugated to the base point b* = (i/8, 1/16 + i/4).")],
+          module=MS, impl=f"{MS}.loop_class", summary="Homotopy classes of loops for the Appell F1 arrangement.",
+          details=["The complement of x y (x − 1)(y − 1)(x − y) = 0 is M_{0,5}; a path is a pure braid of the points "
+                   "0, 1, x, y. The braid word comes from an exact generic projection (crossing times are rationals "
+                   "on every segment); two loops are homotopic iff Artin's action on F_4 agrees (Artin's "
+                   "representation is faithful): an exact decision.",
+                   "The class prints as the combed word l = l_y . l_x of π1 = F_3 ⋊ F_2: l_x in x1, x0 (x around 1, "
+                   "0), l_y in y1, y0, yx (y around 1, 0, x). The generators are the straight counter-clockwise "
+                   "lassos from b*.",
+                   "Loops at other base points are joined to b* by a canonical connector; a path through the locus "
+                   "raises UnsupportedDomainError."],
+          setup=SETUP + "from wolfsymb.hypergeom.sheets import *\nH = appell_f1(R(1, 3), R(1, 2), R(2, 7), R(5, 4))\n" + "b = BASE_POINT\n",
+          examples={"Basic examples": ["loop_class(multi_loop(b, 0, 1, radius=R(1, 4)))",
+                                       "X1, Y1 = multi_loop(b, 0, 1, radius=R(1, 4)), multi_loop(b, 1, 1, radius=R(1, 4))\n"
+                                       "loop_class(X1 + Y1[1:])"],
+                    "Scope": ["# a commutator: abelian winding 0, but not null-homotopic\n"
+                              "X1, Y1 = multi_loop(b, 0, 1, radius=R(1, 4)), multi_loop(b, 1, 1, radius=R(1, 4))\n"
+                              "c = loop_class(X1 + Y1[1:] + X1[::-1][1:] + Y1[::-1][1:])\nc, c.trivial",
+                              "# homotopic polygons have equal classes\n"
+                              "loop_class(multi_loop(b, 0, 1, radius=R(1, 4))) == "
+                              "loop_class(multi_loop(b, 0, 1, radius=R(1, 3), vertices=5))"],
+                    "Possible issues": ["# raises: the segment passes through x = 1\n"
+                                        "loop_class([(R(1, 2), R(1, 4)), (R(3, 2), R(1, 4)), (R(1, 2), R(1, 4))])"]},
+          errors=ERR, trust="exact (braid-group decision; no numerics)", status="experimental",
+          related=["hypergeom.sheets.same_continuation", "hypergeom.multi_monodromy"], guides=G),
+    entry("hypergeom.sheets.PathClass",
+          [("PathClass", "the class of a loop at b*: ``images`` (Artin automorphism, the exact invariant compared by "
+                         "==), ``fiber``/``base`` words, ``text``, ``trivial``, ``local``, ``braid``.")],
+          module=MS, impl=f"{MS}.PathClass", summary="Homotopy classes in the complement of the F1 arrangement.",
+          details=["``trivial``: null-homotopic, so the continuation of the whole solution space is the identity.",
+                   "``local``: the loop lies in the local fundamental group of the origin (loops of x and y near 0: "
+                   "around x = 0, y = 0, x = y), decided as the stabilizer of the curve around the cluster {0, x, y}; "
+                   "F1 is analytic there, so such a loop does not change F (it may change the other solutions)."],
+          setup=SETUP + "from wolfsymb.hypergeom.sheets import *\nH = appell_f1(R(1, 3), R(1, 2), R(2, 7), R(5, 4))\n",
+          examples={"Basic examples": ["c = loop_class(multi_loop(BASE_POINT, 1, 0, radius=R(1, 32)))\n"
+                                       "c.text, c.trivial, c.local"]},
+          trust="exact", status="experimental", related=["hypergeom.sheets.loop_class"], guides=G),
+    entry("hypergeom.sheets.compare_germs",
+          [("compare_germs(g1, g2)", "decide whether two germs of F1 at the same point are the same germ "
+                                     "(also ``g1.same_sheet(g2)``): a SheetDecision.")],
+          module=MS, impl=f"{MS}.compare_germs", summary="Sheet equality of multivariate germs.",
+          details=["\"same\": the paths differ by a loop in the local group of the origin (homotopic paths "
+                   "included): certified without numerics. \"different\": the certified germ vectors Y = (θ^s F) "
+                   "are disjoint balls in some entry. \"undecided\": non-homotopic paths whose germs agree to the "
+                   "working precision (the monodromy may fix this germ, e.g. finite monodromy at rational "
+                   "parameters).",
+                   "Outside the F1 arrangement only the numerical comparison is available (never \"same\")."],
+          setup=SETUP + "from wolfsymb.hypergeom.sheets import *\nH = appell_f1(R(1, 3), R(1, 2), R(2, 7), R(5, 4))\n" + "b = (R(1, 2), R(1, 4))\n",
+          examples={"Basic examples": ["up = multi_continue(H, [b, ((1, R(1, 2)), R(1, 4)), (R(3, 2), R(1, 4))], digits=20)\n"
+                                       "down = multi_continue(H, [b, ((1, R(-1, 2)), R(1, 4)), (R(3, 2), R(1, 4))], digits=20)\n"
+                                       "compare_germs(up, down)",
+                                       "# a loop of y around x = y near the origin does not change F\n"
+                                       "p = (R(1, 4), R(1, 8))\ng0 = multi_germ(H, p, digits=20)\n"
+                                       "g1 = multi_continue(g0, multi_loop(p, 1, R(1, 4), radius=R(1, 16)), digits=20)\n"
+                                       "compare_germs(g1, g0)"]},
+          errors=ERR, trust="exact (same) / numerically_enclosed (different)", status="experimental",
+          related=["hypergeom.multi_continue", "hypergeom.sheets.same_continuation"], guides=G),
+    entry("hypergeom.sheets.same_continuation",
+          [("same_continuation(H, path1, path2, digits=30, values=None)",
+            "do two exact polygons with common endpoints continue the whole solution space of the Appell F1 "
+            "system in the same way? A SheetDecision (verdict, reason, homotopic, loop, digits).")],
+          module=MS, impl=f"{MS}.same_continuation", summary="Sheet equality by homotopy and certified monodromy.",
+          details=["\"same\" iff the paths are homotopic (exact); \"different\" when the certified transport "
+                   "matrices T(path1), T(path2) have disjoint balls in some entry; otherwise \"undecided\" "
+                   "(non-homotopic, monodromy of the loop trivial to the working precision)."],
+          setup=SETUP + "from wolfsymb.hypergeom.sheets import *\nH = appell_f1(R(1, 3), R(1, 2), R(2, 7), R(5, 4))\n" + "b = (R(1, 2), R(1, 4))\n",
+          examples={"Basic examples": ["lp = multi_loop(b, 1, R(1, 2), radius=R(1, 8))   # y around x\n"
+                                       "same_continuation(H, lp, [b], digits=20)",
+                                       "same_continuation(H, multi_loop(b, 0, 1, radius=R(1, 4)), "
+                                       "multi_loop(b, 0, 1, radius=R(1, 3), vertices=8), digits=20)"],
+                    "Scope": ["# c - a - b1 = 1/2: twice around x = 1 is the identity matrix, but not homotopic\n"
+                              "H2 = appell_f1(R(1, 8), R(1, 8), R(2, 7), R(3, 4))\n"
+                              "one = multi_loop(b, 0, 1, radius=R(1, 4))\n"
+                              "same_continuation(H2, one + one[1:], [b], digits=20)"],
+                    "Options": ["F = appell_f1()\nvals = {'a': R(1, 3), 'b1': R(1, 2), 'b2': R(2, 7), 'c': R(5, 4)}\n"
+                                "same_continuation(F, multi_loop(b, 0, 1, radius=R(1, 4)), [b], digits=15, "
+                                "values=vals).verdict"]},
+          errors=ERR, trust="exact (same) / numerically_enclosed (different)", status="experimental",
+          related=["hypergeom.sheets.compare_germs", "hypergeom.multi_monodromy"], guides=G),
 ]
 
 

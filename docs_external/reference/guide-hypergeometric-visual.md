@@ -1,7 +1,7 @@
 # Hypergeometric functions: fast batches, plots and visual analysis
 
-Two layers on top of the certified engine. **The fast path** evaluates 2F1, 1F1, U, 0F1 (and pFq where a series is
-cheap) on numpy arrays of complex doubles by a polyalgorithm in C++: the power series where |z| is small, otherwise
+Two layers on top of the certified engine. **The fast path** evaluates 2F1, 1F1, U, 0F1 and pFq (q+1Fq on the whole
+plane: the expansion at infinity and ODE transport beyond the disk) on numpy arrays of complex doubles by a polyalgorithm in C++: the power series where |z| is small, otherwise
 the cheapest convergent member of the 2F1 transformation graph (Pfaff, 1−z, 1−1/z, 1/z, 1/(1−z), ranked by the
 predicted number of terms, connection formulas excluded within 0.02 of their degenerate integer differences), and
 Taylor transport of the Gauss ODE where every transformed argument is near the unit circle (around e^(±iπ/3)) or

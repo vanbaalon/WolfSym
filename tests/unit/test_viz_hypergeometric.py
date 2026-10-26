@@ -186,3 +186,24 @@ def test_appell_f1_slice_values_and_locus():
     cx = panels[1]["figure"]
     pts = [n["metadata"]["point"] for n in cx["scene"] if n["metadata"].get("kind") == "singular_point"]
     assert pts == ["x = 0", "x = 1", "x = y0"]
+
+
+def test_complex_plot_and_plot_delegate_hypergeometric_heads():
+    """Gap 8: viz.complex_plot / complex_density / plot of one hypergeometric head with numeric parameters are drawn
+    from fast-path samples (the browser cannot evaluate the heads); 3F2 fills the plane (gap 1)."""
+    from wolfsymb import hypergeometricPFQ, viz
+    fig = viz.complex_plot(hypergeometric2F1(1, 1, 2, z), x=(-2, 2), y=(-2, 2), resolution=30)
+    ctx = fig.spec.to_dict()["data_context"]
+    assert ctx["delegated_from"] == "viz.complex_plot" and ctx["status"]["fast"] == 900
+    P = hypergeometricPFQ([rational(1, 3), rational(1, 2), rational(1, 4)], [rational(3, 2), rational(7, 4)], z)
+    ctx = viz.complex_density(P, x=(-3, 3), y=(-3, 3), resolution=30, norm="log").spec.to_dict()["data_context"]
+    assert ctx["delegated_from"] == "viz.complex_density" and ctx["status"]["fast"] == 900
+    assert {"inv_z", "ode"} <= set(ctx["methods"])
+    line = viz.plot(hypergeometric2F1(1, 1, 2, z), z=(-2, 3))
+    d = line.spec.to_dict()
+    assert d["data_context"]["delegated_from"] == "viz.plot" and len(d["plots"]) == 2    # Re and Im (cut z > 1)
+    assert len(viz.plot(hypergeometric2F1(1, 1, 2, z), z=(-2, 0.9)).spec.to_dict()["plots"]) == 1
+    with pytest.raises(ValueError, match="unsupported options: levels"):
+        viz.complex_plot(hypergeometric2F1(1, 1, 2, z), x=(-2, 2), y=(-2, 2), levels=5)
+    with pytest.raises(ValueError, match="browser lowering"):       # not a single head: unchanged behaviour
+        viz.complex_plot(hypergeometric2F1(1, 1, 2, z) + z, x=(-2, 2), y=(-2, 2))

@@ -158,9 +158,11 @@ def _region_ok(prob, t, p0, strict):
     from .calculus import _relations
     if prob.assume is None:
         return not (strict and p0 == 0)
+    smp = getattr(prob, "sample", None) or getattr(getattr(prob, "prob", None), "sample", None) or {}
+    others = {k: v for k, v in smp.items() if k != t}
     for l, r, _ in _relations(prob.assume):
         try:
-            d = complex(api.evaluate(substitute(r - l, {t: p0}), backend="arb", digits=15))
+            d = complex(api.evaluate(substitute(r - l, {**others, t: p0}), backend="arb", digits=15))
         except Exception:  # noqa: BLE001
             return False
         if d.real < 0 or (strict and d.real <= 0):
@@ -204,7 +206,8 @@ def _value_at(prob, f, t, t0, order):
             v = prob.recurse(substitute(g, {t: t0}), prob.x, prob.a, prob.b)
         except (WolfSymbError, ValueError, ZeroDivisionError):
             return None
-        v = unwrap(v, {})
+        smp = getattr(prob, "sample", None) or getattr(getattr(prob, "prob", None), "sample", None) or {}
+        v = unwrap(v, {k: val for k, val in smp.items() if k != t})
         if v is None:
             return None
         vals.append(v)
@@ -239,6 +242,9 @@ def _fix_constants(prob, sol, t, f, order):
         vals = _value_at(prob, f, t, t0, len(consts) if interior else 1)
         if vals is None:
             continue
+        lim = _fix_by_series(prob, sol, t, t0, vals[0], consts)
+        if lim is not None:
+            return lim
         eqs = []
         g = sol
         try:
@@ -256,6 +262,57 @@ def _fix_constants(prob, sol, t, f, order):
             continue
         return substitute(sol, {c: ls[c] for c in consts})
     return None
+
+
+def _fix_by_series(prob, sol, t, t0, val, consts):
+    """The particular solution with lim_(t -> t0+) sol = val: in sol = sum C_i phi_i + phi_p, the Laurent
+    coefficients of negative order cancel and the constant terms give val; a basis function whose expansion
+    fails or is infinite at t0 (log terms, K_0 at 0) gets C_i = 0. None when this does not fix the constants."""
+    smp = getattr(prob, "sample", None) or getattr(getattr(prob, "prob", None), "sample", None) or {}
+    others = {k: v for k, v in smp.items() if k != t}
+    zero = {c: number(0) for c in consts}
+    parts = {c: together(diff(sol, c)) for c in consts}
+    parts[None] = substitute(sol, zero)
+
+    def expansion(e):
+        try:
+            ser = api.series(e, t, t0, 1)
+        except Exception:  # noqa: BLE001
+            return None
+        if not hasattr(ser, "terms"):
+            return None
+        out = {}
+        for k, c in ser.terms():
+            out[k] = c
+            if k <= 0:
+                try:
+                    v = complex(api.evaluate(substitute(c, others), backend="arb", digits=15))
+                    if v != v or abs(v) > 1e300:
+                        return None
+                except Exception:  # noqa: BLE001
+                    return None
+        return out
+    exps = {c: expansion(e) for c, e in parts.items()}
+    if exps[None] is None:
+        return None
+    eqs = [c for c in consts if exps[c] is None]          # singular basis functions: excluded
+    orders = set()
+    for c, ex in exps.items():
+        if ex is not None:
+            orders |= {k for k in ex if k <= 0}
+    for k in sorted(orders):
+        lhs = sum((cc * exps[cc].get(k, number(0)) for cc in consts if exps[cc] is not None), number(0)) + \
+            exps[None].get(k, number(0))
+        eqs.append(together(lhs - (val if k == 0 else number(0))))
+    if not eqs:
+        return None
+    try:
+        ls = solve_linear(eqs, consts)
+    except (WolfSymbError, ValueError, ZeroDivisionError):
+        return None
+    if not ls.consistent or ls.free:
+        return None
+    return substitute(sol, {c: ls[c] for c in consts})
 
 
 def _solve_ode(prob, info, t, f):
@@ -346,7 +403,25 @@ def _feynman(prob, t):
 
 
 def route(prob):
-    """D3 route: one parameter t, limits free of t."""
+    """D3 route: one parameter t, limits free of t (holonomic integrands: any parameter as t)."""
+    if any(c.name in _HOLONOMIC_HEADS for c in calls(prob.f) if depends(c, prob.x)) and prob.params:
+        depth = _DEPTH.get()
+        if depth >= 2:
+            return None
+        tok = _DEPTH.set(depth + 1)
+        try:
+            for t in sorted(prob.params, key=str, reverse=True):
+                if any(depends(v, t) for v in (prob.a, prob.b) if not isinf(v)):
+                    continue
+                try:
+                    v = _holonomic(prob, t)
+                except (WolfSymbError, NotApplicable, ValueError, ZeroDivisionError, TypeError, KeyError):
+                    v = None
+                if v is not None:
+                    return v
+        finally:
+            _DEPTH.reset(tok)
+        return None
     if len(prob.params) != 1:
         return None
     t = next(iter(prob.params))
@@ -430,3 +505,277 @@ def ellipticroute(prob):
         else:
             return None
     return total
+
+
+# ---------------------------------------------------------------------------------------------- holonomic (Chyzak)
+#
+# Creative telescoping for holonomic integrands (Chyzak's algorithm in the form of Koutschan's ansatz): the
+# integrand f(x, t) is the first component of a vector F of functions with a Pfaffian system
+#     d/dx F = A(x, t) F,   d/dt F = B(x, t) F       (A, B matrices of rational functions),
+# built by closure from hyperexponential factors and special functions g(u) of a rational argument u(x, t) that
+# satisfy a second-order linear ODE (Bessel J, Y, I, K, Airy, the complete elliptic integrals K, E, 2F1, 1F1,
+# 0F1): the vector (g(u), g'(u)) of each factor, products by Kronecker sums. In the module spanned by the
+# components, D_t^j f = v_j . F with v_0 = e_0, v_(j+1) = d/dt v_j + v_j B. A telescoper sum_j c_j(t) D_t^j and a
+# certificate Q = q . F (q rational in x) satisfy
+#     sum_j c_j v_j = d/dx q + q A          (componentwise),
+# a linear system for the c_j and the numerators of q (a denominator guessed from those of A, B and the v_j,
+# numerator degree increasing) over Q(t, parameters). Then int_a^b f dx = Y(t) solves sum_j c_j Y^(j) = [Q]_a^b.
+
+def _second_order(name, args, u):
+    """(p, q, derivative expression) with g'' = p(u) g' + q(u) g for the special function g(u) = name(args...,
+    u), or None. u is a fresh symbol standing for the argument."""
+    one = number(1)
+    if name in ("besselJ", "besselY", "besselI", "besselK"):
+        nu = args[0]
+        g = getattr(api, name)(nu, u)
+        dg = diff(g, u)
+        if name in ("besselJ", "besselY"):          # g'' = -g'/u - (1 - nu^2/u^2) g
+            return together(-1 / u), together(nu ** 2 / u ** 2 - one), dg
+        return together(-1 / u), together(one + nu ** 2 / u ** 2), dg     # I, K: g'' = -g'/u + (1 + nu^2/u^2) g
+    if name in ("airyAi", "airyBi"):
+        g = getattr(api, name)(u)
+        return number(0), u, diff(g, u)
+    if name == "ellipticK":
+        # m (1 - m) K'' + (1 - 2 m) K' - K/4 = 0
+        g = api.ellipticK(u)
+        return together(-(1 - 2 * u) / (u * (1 - u))), together(one / (4 * u * (1 - u))), diff(g, u)
+    if name == "ellipticE" and len(args) == 0:
+        # m (1 - m) E'' + (1 - m) E' + E/4 = 0
+        g = api.ellipticE(u)
+        return together(-(1 - u) / (u * (1 - u))), together(-one / (4 * u * (1 - u))), diff(g, u)
+    if name == "hypergeometric2F1":
+        a, b, c = args
+        g = api.hypergeometric2F1(a, b, c, u)
+        return together(-(c - (a + b + 1) * u) / (u * (1 - u))), together(a * b / (u * (1 - u))), diff(g, u)
+    if name == "hypergeometric1F1":
+        a, b = args
+        g = api.hypergeometric1F1(a, b, u)
+        return together(-(b - u) / u), together(a / u), diff(g, u)
+    if name == "hypergeometric0F1":
+        (b,) = args
+        g = api.hypergeometric0F1(b, u)
+        return together(-b / u), together(one / u), diff(g, u)
+    return None
+
+
+_HOLONOMIC_HEADS = ("besselJ", "besselY", "besselI", "besselK", "airyAi", "airyBi", "ellipticK", "ellipticE",
+                    "hypergeometric2F1", "hypergeometric1F1", "hypergeometric0F1")
+
+
+def _kron(A, B):
+    n, m = len(A), len(B)
+    return [[A[i // m][j // m] * B[i % m][j % m] for j in range(n * m)] for i in range(n * m)]
+
+
+def _eye(n):
+    return [[number(1) if i == j else number(0) for j in range(n)] for i in range(n)]
+
+
+def _ksum(A, B):
+    """A (x) I + I (x) B."""
+    n, m = len(A), len(B)
+    K1, K2 = _kron(A, _eye(m)), _kron(_eye(n), B)
+    return [[together(K1[i][j] + K2[i][j]) for j in range(n * m)] for i in range(n * m)]
+
+
+def holonomicSystem(f, x, t):
+    """(F, A, B): a vector F of functions with F[0] = f, d/dx F = A F and d/dt F = B F (matrices of rational
+    functions in x, t and the parameters), for f a product of a hyperexponential factor and special functions of
+    rational arguments with second-order ODEs; None otherwise."""
+    f = api._as_expr(f)
+    hyper, specials = number(1), []
+    for fac in factors(f):
+        base, k = (fac.args[0], fac.args[1]) if fac.kind == "pow" else (fac, number(1))
+        if base.kind == "call" and base.name in _HOLONOMIC_HEADS and (depends(base, x) or depends(base, t)):
+            from .definite import intvalue
+            m = intvalue(k)
+            if m is None or not 1 <= m <= 3:
+                return None
+            specials += [base] * m                 # g^m: the product system of m copies
+        else:
+            hyper = hyper * fac
+    # the hyperexponential part
+    hx, ht = together(diff(hyper, x) / hyper), together(diff(hyper, t) / hyper)
+    for r in (hx, ht):
+        if not (isrational(r, x) and isrational(r, t)):
+            return None
+    F, A, B = [hyper], [[hx]], [[ht]]
+    us = api.symbol("holou")
+    for s in specials:
+        arg = s.args[-1]
+        if not (isrational(arg, x) and isrational(arg, t)):
+            return None
+        info = _second_order(s.name, list(s.args[:-1]), us)
+        if info is None:
+            return None
+        p, q, dg = info
+        if any(depends(c, x) or depends(c, t) for c in s.args[:-1]):
+            return None
+        pu, qu = substitute(p, {us: arg}), substitute(q, {us: arg})
+        M = [[number(0), number(1)], [qu, pu]]
+        ux, ut = together(diff(arg, x)), together(diff(arg, t))
+        Mx = [[together(ux * e) for e in row] for row in M]
+        Mt = [[together(ut * e) for e in row] for row in M]
+        G = [s, substitute(dg, {us: arg})]
+        F = [a * g for a in F for g in G]
+        A, B = _ksum(A, Mx), _ksum(B, Mt)
+    return F, A, B
+
+
+def _rowmat(v, M):
+    n = len(v)
+    return [together(sum((v[a] * M[a][b] for a in range(n)), number(0))) for b in range(n)]
+
+
+def holonomicTelescoping(f, x, t, maxorder: int = 3, maxdegree: int = 6):
+    """For a holonomic f(x, t) (see holonomicSystem): (coefficients [c_0, ..., c_r] in t, certificate Q) with
+    sum c_j D_t^j f = D_x Q, of the smallest order found (Chyzak's algorithm by Koutschan's ansatz); None when
+    none is found within the bounds."""
+    sysm = holonomicSystem(f, x, t)
+    if sysm is None:
+        return None
+    F, A, B = sysm
+    n = len(F)
+    vs = [[number(1)] + [number(0)] * (n - 1)]
+    for _ in range(maxorder):
+        v = vs[-1]
+        dv = [together(diff(c, t)) for c in v]
+        vb = _rowmat(v, B)
+        vs.append([together(dv[i] + vb[i]) for i in range(n)])
+    from .api import fraction as _fr
+    for r in range(1, maxorder + 1):
+        den = number(1)
+        for row in A:
+            for e in row:
+                den = _lcm(den, _xpart(_fr(e)[1], x), x)
+        for j in range(r + 1):
+            for e in vs[j]:
+                den = _lcm(den, _xpart(_fr(e)[1], x), x)
+        dd = max(pcoeffs(den, x)) if depends(den, x) else 0
+        for deg in range(0, maxdegree + dd + 1):
+            cs = [api.symbol(f"chzc{j}") for j in range(r + 1)]
+            qs = [[api.symbol(f"chzq{b}x{k}") for k in range(deg + 1)] for b in range(n)]
+            q = [together(sum((qq * x ** k for k, qq in enumerate(qs[b])), number(0)) / den) for b in range(n)]
+            qA = _rowmat(q, A)
+            eqs = []
+            for b in range(n):
+                E = sum((cs[j] * vs[j][b] for j in range(r + 1)), number(0)) - diff(q[b], x) - qA[b]
+                num = _fr(together(E))[0]
+                if num != 0:
+                    eqs += list(api.coefficients(expand(num), x).values()) if depends(num, x) else [num]
+            unknowns = cs + [s for row in qs for s in row]
+            try:
+                sol = solve_linear(eqs, unknowns)
+            except WolfSymbError:
+                continue
+            if not sol.consistent or not sol.free:
+                continue
+            for fr in sol.free:
+                assign = {s: (number(1) if s == fr else number(0)) for s in sol.free}
+                cv = [simp(substitute(sol[c], assign)) if c in sol else assign.get(c, number(0)) for c in cs]
+                if all(c == 0 for c in cv) or cv[-1] == 0:
+                    continue
+                lead = cv[-1]
+                cv = [simp(c / lead) for c in cv]
+                qv = []
+                for b in range(n):
+                    coeffs = [substitute(sol[s], assign) if s in sol else assign.get(s, number(0)) for s in qs[b]]
+                    qv.append(together(sum((c * x ** k for k, c in enumerate(coeffs)), number(0)) / den / lead))
+                Q = sum((simp(qv[b]) * F[b] for b in range(n)), number(0))
+                return cv, Q
+    return None
+
+
+def _holonomic(prob, t):
+    """int f by holonomic creative telescoping: the telescoper's ODE with the boundary terms of the
+    certificate, solved by dsolve, constants from values of the integral at points t0 (computed by the
+    integrator) or growth conditions."""
+    f, x, a, b = prob.f, prob.x, prob.a, prob.b
+    ct = holonomicTelescoping(f, x, t)
+    if ct is None:
+        return None
+    cs, Q = ct
+    sample = dict(prob.sample)
+    try:
+        h = simp(_boundary(Q, x, b, "-", sample) - _boundary(Q, x, a, "+", sample))
+    except (WolfSymbError, ValueError):
+        return None
+    y = api.function("y", 1)
+    eq = sum((c * diff(y(t), t, j) if j else c * y(t) for j, c in enumerate(cs)), number(0)) - h
+    info = {"operator": cs, "inhomogeneity": h, "certificate": Q, "equation": eq}
+    _LAST_HOLONOMIC.clear()
+    _LAST_HOLONOMIC.update(info)
+    _decay_conditions(prob, f, x)
+    v = _solve_ode(prob, info, t, f)
+    return None if v is None else _square_roots_at_sample(prob, v)
+
+
+def _decay_conditions(prob, f, x):
+    """Record Re(c) > 0 for the exponential factors exp(-c x^k + ...) that make the integral converge at an
+    infinite endpoint (the boundary terms were decided at the sample)."""
+    if not (isinf(prob.a) or isinf(prob.b)):
+        return
+    for e in calls(f, ("exp",)):
+        arg = expand(e.args[0])
+        if not depends(arg, x):
+            continue
+        try:
+            cs = pcoeffs(arg, x)
+        except Exception:  # noqa: BLE001
+            continue
+        k = max(cs)
+        if k >= 1 and api.free_symbols(cs[k]) & prob.params:
+            prob.sign(api.re(-cs[k]))
+
+
+def _square_roots_at_sample(prob, v):
+    """sqrt(p^2) -> p sign(p at the sample) for parameter polynomials p (the condition is recorded)."""
+    from .definite import rewrite
+
+    def fn(n):
+        if n.kind == "call" and n.name in ("besselI", "besselJ") and len(n.args) == 2:
+            from .definite import intvalue
+            nu = intvalue(n.args[0])
+            arg = n.args[1]
+            if nu is not None and arg.kind == "mul" and str(arg).startswith("-"):
+                # I_nu(-z) = (-1)^nu I_nu(z), J_nu(-z) = (-1)^nu J_nu(z) for integer nu
+                return (-1) ** (nu % 2) * getattr(api, n.name)(n.args[0], -arg)
+            return n
+        if n.kind == "pow" and api.free_symbols(n.args[0]) & prob.params:
+            from .definite import ratvalue
+            q = ratvalue(n.args[1])
+            if q is None or q.denominator != 2:
+                return n
+            fac = api.factor(n.args[0])
+            if fac.kind == "pow" and fac.args[1] == 2:
+                p = fac.args[0]
+                try:
+                    sg = prob.sign(p)
+                except Exception:  # noqa: BLE001
+                    return n
+                return (sg * p) ** q.numerator if sg else n
+        return n
+    return simp(rewrite(v, fn))
+
+
+_LAST_HOLONOMIC: dict = {}
+
+
+def holonomicODE(f, x, a, b, t, assume=None):
+    """{"operator", "inhomogeneity", "certificate", "equation"} of int_a^b f dx for a holonomic integrand (see
+    holonomicTelescoping), or None."""
+    f = api._as_expr(f)
+    ct = holonomicTelescoping(f, x, t)
+    if ct is None:
+        return None
+    cs, Q = ct
+    from .calculus import _assumption_sample, _sample_values
+    syms = set(api.free_symbols(f)) - {x}
+    sample = _assumption_sample(assume, syms) if assume is not None else _sample_values(sum(syms, number(0)))
+    try:
+        h = simp(_boundary(Q, x, b, "-", sample) - _boundary(Q, x, a, "+", sample))
+    except (WolfSymbError, ValueError):
+        return None
+    y = api.function("y", 1)
+    eq = sum((c * diff(y(t), t, j) if j else c * y(t) for j, c in enumerate(cs)), number(0)) - h
+    return {"operator": cs, "inhomogeneity": h, "certificate": Q, "equation": eq}

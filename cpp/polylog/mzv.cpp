@@ -443,12 +443,14 @@ struct CacheEntry {
     ~CacheEntry() { arb_clear(v); }
 };
 
+// Immortal (never destroyed): a thread that released the GIL (a daemon thread, a pool worker) may still be
+// evaluating while exit() runs the static destructors; destroying the cache under it crashed at shutdown.
 std::mutex& cache_mu() {
-    static std::mutex m;
+    static std::mutex& m = *new std::mutex;
     return m;
 }
 std::map<SignedWord, std::unique_ptr<CacheEntry>>& cache() {
-    static std::map<SignedWord, std::unique_ptr<CacheEntry>> c;
+    static auto& c = *new std::map<SignedWord, std::unique_ptr<CacheEntry>>;
     return c;
 }
 

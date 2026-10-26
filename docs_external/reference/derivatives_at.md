@@ -25,7 +25,7 @@ derivatives_at(exp(sin(x)), x, 0, 5)
 derivatives_at(atan(x), x, 1, 3)
 ```
 ```text
-= [atan(1), 1/2, -1/2, 1/2]
+= [pi / 4, 1/2, -1/2, 1/2]
 ```
 
 ### Scope

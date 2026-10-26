@@ -7,7 +7,8 @@
 
 ## Details
 
-- Fields: `real`, `imag` (midpoints as decimal strings with the requested significant digits), `radius` (a float: the larger of the real and imaginary radii), `certified` (True when every truncation error is bounded).
+- Fields: `real`, `imag` (midpoints as decimal strings with the requested significant digits), `radius` (a float: the larger of the real and imaginary radii, an upper bound that saturates at 2^-1000 for tiny radii and is inf beyond the double range), `certified` (True when every truncation error is bounded), `rad` (the same radius exactly, "m e" = m·2^e).
+- `radius_exact` (a Fraction), `radius_log10` and `radius_text` ("1.01e-1004", rounded up) give the radius at any magnitude; the repr shows `radius_text`.
 - `str(b)` gives the midpoint (`re + im*I` when complex); `complex(b)` and `float(b)` (real values only; `TypeError` otherwise) give double-precision approximations.
 
 ## Examples
@@ -46,6 +47,22 @@ c.real, c.imag, complex(c)
 = ('0.693147180559945', '3.14159265358979', (0.6931471805599453+3.141592653589793j))
 ```
 
+```python
+# radii far outside the double range
+h = evaluate(exp(1000), backend='arb', digits=20)
+h.radius, h.radius_text, h.radius_log10
+```
+```text
+= (inf, '2.41e+403', 403.3818876064124)
+```
+
+```python
+evaluate(gamma(Fraction(1, 3)), backend='arb', digits=400).radius_text
+```
+```text
+= 1.54e-410
+```
+
 ### Possible issues
 
 ```python
@@ -61,6 +78,7 @@ float(evaluate(log(-2), backend='arb'))
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `certified` | bool | `True` | ``certified`` is True when the ball is a proved enclosure (every truncation error bounded); False when a tail was only estimated (eta words of depth >= 2). |
+| `rad` | str | `''` |  |
 
 ## Algorithms and credits
 

@@ -313,7 +313,7 @@ Expr deserialize(const std::string& bytes, Context* ctx, size_t max_bytes) {
             case 0: built.push_back(number(ctx, to_num(a[1]))); break;
             case 1: {
                 uint64_t id = as_uint(a[1]);
-                if (id > 2) Reader::bad("unknown constant");
+                if (id > 3) Reader::bad("unknown constant");
                 built.push_back(constant(ctx, (ConstantId)id));
                 break;
             }

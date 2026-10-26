@@ -94,10 +94,15 @@ def test_parameter_derivative_route():
     # inside the disk Arb's parameter series is cheaper
     D3 = api.substitute(api.diff(api.hypergeometric2F1(a, R(1, 2), R(7, 4), R(1, 3)), a), {a: R(1, 3)})
     assert hg.hyper_plan(D3).method == "arb_direct"
-    # mixed derivatives beyond the disk: no route
+    # mixed derivatives beyond the disk: the block system of the derivative family (gap 2; values against
+    # Mathematica in test_hypergeom_pderiv.py); checked here by the polarization of directional series
     D4 = hg.pfq_derivative_node([1, 0, 0], [1, 0], [R(1, 3), R(1, 2), R(1, 4)], [R(3, 2), R(7, 4)], 2)
-    with pytest.raises(NoCertifiedMethod):
-        hg.hyper_eval(D4)
+    r4 = hg.hyper_eval(D4, digits=20)
+    assert r4.method == "parameter_derivative" and r4.trust == "numerically_enclosed"
+    A, B = [R(1, 3), R(1, 2), R(1, 4)], [R(3, 2), R(7, 4)]
+    s = [hg.pfq_directional_series(A, B, 2, v, 2, digits=20)[2]
+         for v in ([1, 0, 0, 1, 0], [1, 0, 0, 0, 0], [0, 0, 0, 1, 0])]
+    assert r4.enclosure.overlaps(s[0] - s[1] - s[2])
 
 
 def test_divergent_summation_only_when_requested():

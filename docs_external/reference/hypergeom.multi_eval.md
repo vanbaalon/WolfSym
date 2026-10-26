@@ -94,7 +94,7 @@ multi_eval(H, (2, R(1, 4)))
 multi_eval(H, (1, R(1, 4)))
 ```
 ```text
-! NoCertifiedMethod: the point lies on the component x - 1 = 0, which does not pass through the origin: its value needs a local Frobenius analysis (not implemented)
+= HyperResult(value=Ball(real='1.54514904944893055086094153037639723685837713291311629001278675549', imag='0.0', radius=6.39e-65, certified=True), trust='numerically_enclosed', digits=30, method='')
 ```
 
 ## Options

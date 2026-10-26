@@ -29,6 +29,8 @@ COMMON_OPTIONS = {
 }
 OPTION_ALLOWLIST = {
     ("Ball", "certified"): "a field of a result object that only the evaluators construct; it is read, not passed",
+    ("Ball", "rad"): "the exact radius field of a result object that only the evaluators construct; read through "
+                     "radius_exact / radius_text",
     ("ParametricSolutions", "form"): "constructor field filled by `solve`; read-only for users, no public attribute",
     ("ParametricSolutions", "given"): "constructor field filled by `solve`; the parameters are passed to `solve` instead",
 }

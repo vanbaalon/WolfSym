@@ -120,7 +120,11 @@ def ball_to_cball(b) -> CBall:
     in the last printed place is added to Arb's radius."""
     re, ure = _dec_frac(b.real)
     im, uim = _dec_frac(b.imag)
-    rad = Fraction(b.radius) if math.isfinite(b.radius) else Fraction(10) ** 300
+    rad = getattr(b, "radius_exact", None)        # the exact radius (any magnitude) when the Ball carries it
+    if rad is None:
+        rad = Fraction(b.radius) if math.isfinite(b.radius) else Fraction(10) ** 300
+        if math.isinf(b.radius):
+            rad = max(rad, Fraction(10) ** 300 * (abs(re) + abs(im)))
     return CBall(re, im, rad + ure, rad + uim)
 
 
@@ -164,8 +168,11 @@ def cball_to_ball(c: CBall, digits: int):
         im = mp.mpf(c.im.numerator) / c.im.denominator
         rs, ims = mp.nstr(re, D, min_fixed=-5, max_fixed=5), mp.nstr(im, D, min_fixed=-5, max_fixed=5)
     err = max(abs(c.re - Fraction(rs)), abs(c.im - Fraction(ims)))
-    rad = _fsafe(max(c.re_rad, c.im_rad) + err) * (1 + 1e-15) if (c.re_rad or c.im_rad or err) else 0.0
-    return api.Ball(rs, ims if c.im != 0 or c.im_rad else "0", rad, _fsafe(c.re), _fsafe(c.im), True)
+    exact_rad = max(c.re_rad, c.im_rad) + err
+    rad = CBall(0, 0, exact_rad).radius * (1 + 1e-15) if exact_rad else 0.0
+    from .continuation import rad_text
+    return api.Ball(rs, ims if c.im != 0 or c.im_rad else "0", rad, _fsafe(c.re), _fsafe(c.im), True,
+                    rad_text(exact_rad))
 
 
 def _generic_head(d) -> bool:
@@ -330,6 +337,7 @@ class Plan:
         self.signature = signature
         self.crosscheck = False
         self.failures = []            # routes that failed at run time (execute() then used the next best)
+        self.planning_us = None       # measured planning time (hyper_plan sets it)
         self.executed = None
 
     # ---- HGE-style properties
@@ -716,6 +724,10 @@ def _param_scale(T: _Target) -> float:
 
 
 def _arb_cost(T: _Target, d: int) -> float:
+    return 50 + _arb_cost0(T, d)      # + the conversion of Arb's ball to an exact enclosure (measured ~50 us)
+
+
+def _arb_cost0(T: _Target, d: int) -> float:
     z = T.zc
     r = abs(z)
     if T.kind == "u":
@@ -778,12 +790,25 @@ def _transport_steps(T: _Target, pts: list) -> int:
     return steps
 
 
+_RANK_FACTOR = {1: 0.4, 2: 1.0, 3: 2.55, 4: 10.3, 5: 45.3}
+
+
 def _transport_cost(T: _Target, d: int, path=None) -> float:
-    """Fitted on 40 uncached transports (2F1..4F3, 1F1; |z| up to 50; 30 and 80 digits): within a factor ~2-3."""
+    """Least-squares fit (log space) on 102 uncached transports (2026-10-26; 1F1, 2F1, 3F2, 4F3, 5F4 at 11 points
+    from |z| = 1/2 to 20 incl. 0.9, 0.99, 0.999, 1.01 - i/10, 30 and 80 digits; tests/benchmarks/hypergeom_bench.py
+    h_cost): 86 % of the predictions within a factor 2 of the measured time, 96 % within 3 (the previous formula:
+    48 % within 2, range 0.16 .. 7.2; near z = 1 it over-predicted 3F2 by 2.4 - 2.9). Cost per rank measured, not a
+    power law (the jet recurrences and the matrix products jump at rank 4); the local Frobenius evaluation alone
+    (no Taylor step) and the entire functions (one finite singular point) are cheaper."""
     pts = _transport_points(T, path)
     steps = _transport_steps(T, pts)
-    far = max(abs(p) for p in pts)
-    return 300 + 2.5 * steps ** 1.3 * T.rank ** 3 * (d + 20) * (1 + 0.15 * math.log2(1 + far))
+    rf = _RANK_FACTOR.get(T.rank) or 45.3 * (T.rank / 5) ** 8
+    cost = 5.36 * (steps + 1) ** 1.832 * (d + 20) ** 0.991 * rf
+    if T.kind == "pfq" and T.p <= T.q:
+        cost *= 0.435
+    if steps <= 1:
+        cost *= 0.437
+    return 60 + cost
 
 
 def _u_recessive_loss(T: _Target) -> float:
@@ -1067,7 +1092,8 @@ def _cand_asymptotic(T: _Target, ctx, budget) -> Candidate:
                                                          "too slowly here")
     n = _expansion_terms(T, "infinity", d)
     have = _constants_cached(T.spec, "infinity")
-    const_cost = 0.0 if have else 0.8 * _transport_cost(_far_target(T), d + 10)
+    # the connection 0 -> infinity (local Frobenius bases at both ends): ~4x a transport to z = -2 (measured)
+    const_cost = 0.0 if have else 4 * _transport_cost(_far_target(T), d + 10)
     cost = 120 + const_cost + n * T.rank * 28 * (1 + d / 150)
     nodes = [PlanNode("connection", "constants C_j of F in the canonical Frobenius basis at infinity, by certified "
                                     "transport 0 -> infinity along the negative real axis" +
@@ -1116,7 +1142,7 @@ def _cand_resonant(T: _Target, ctx, budget) -> Candidate:
     have = _constants_cached(T.spec, limit)
     far = _far_target(T) if limit == "infinity" else _Target(T.head, T.spec, T.kind, T.p, T.q, T.reg, T.a, T.b,
                                                              api.rational(1, 2), QQi(Fraction(1, 2)), 0.5 + 0j, T.term)
-    const_cost = 0.0 if have else 0.8 * _transport_cost(far, d + 10) + 2000
+    const_cost = 0.0 if have else 4 * _transport_cost(far, d + 10) + 2000
     cost = 150 + const_cost + n * 2 * 28 * (1 + d / 150)
     pt = "1" if limit == 1 else "infinity"
     nodes = [PlanNode("limit", f"the {pt} connection formula is resonant ({what} = {m}): its two coefficients are "
@@ -1352,13 +1378,13 @@ def _cand_shifts_u(T: _Target, ctx, budget) -> Candidate:
     tot, big = abs(sum(terms)), sum(abs(t) for t in terms)
     loss = max(0.0, math.log10(big / tot)) if tot > 0 else 30.0
     steps = len(red.path)
-    cost = 2 * _arb_cost(T, d + 10) + 900 * steps + 40
+    cost = 2 * _arb_cost(T, d + 10) + 200 * steps + 40      # ~200 us per gauged U step (measured 2026-10-26)
     nodes = [PlanNode("anchor", f"U({api.to_text(a2)}, {api.to_text(b2)}, z) and theta U = -a z U(a+1, b+1, z) by Arb; "
                                 f"{desc}", identity="DLMF 13.4.4 (integral) / 13.3.22 (derivative)",
                       cost=4 * _arb_cost(T, d)),
              PlanNode("shift", f"U(target) = r0 U(anchor) + r1 theta U(anchor): {steps} lattice steps, exact rational "
                                "r_k at this z", identity="U contiguity relations (DLMF 13.3.7-13.3.10, 13.3.22) as "
-                               "gauge-conjugated steps of the Kummer-U family", cost=900 * steps),
+                               "gauge-conjugated steps of the Kummer-U family", cost=200 * steps),
              PlanNode("combine", f"exact coefficients x anchor balls; predicted cancellation {loss:.1f} digits",
                       condition=loss)]
     params = dict(base, mode="reduction_u", direction="forward", avoids_poles=True, no_singular_step=True,
@@ -1394,6 +1420,11 @@ def _cand_shifts(T: _Target, ctx, budget) -> Candidate:
     if not opts:
         return Candidate("parameter_shifts", "not_applicable", "no Euler-integral anchor (needs q >= 1)")
     best, notes = None, []
+    # branch and bound over the anchors: the shortest shifts first; an anchor whose cheap lower bound (the anchor
+    # values plus the steps at their minimal cost) cannot beat the best one is not built (building a 1000-step
+    # reduction or a recurrence analysis costs far more than evaluating the chosen route)
+    opts = sorted(opts, key=lambda o: sum(abs(k) for k in o[0]))
+    pruned = 0
     for vec, desc, pair in opts:
         ua = [x + k for x, k in zip(T.a, vec[:T.p])]
         lb_ = [y + k for y, k in zip(T.b, vec[T.p:])]
@@ -1401,6 +1432,13 @@ def _cand_shifts(T: _Target, ctx, budget) -> Candidate:
         if why:
             notes.append(f"anchor {vec}: {why}")
             continue
+        if best is not None:
+            n_steps = sum(abs(k) for k in vec)
+            dv, nn = _single_direction(tuple(-k for k in vec))
+            per = 45 if (nn >= 12 and dv is not None and T.rank == 2) else 100
+            if 2 * _arb_cost(T, d + 10) * T.rank / 2 + per * n_steps >= best[0]:
+                pruned += 1
+                continue
         try:
             c = _shift_candidate(T, ctx, vec, desc, pair, ua, lb_)
         except (SingularShiftOperator, NoStableRecurrence, InsufficientBoundaryData, ZeroDivisionError,
@@ -1414,7 +1452,8 @@ def _cand_shifts(T: _Target, ctx, budget) -> Candidate:
         return Candidate("parameter_shifts", "not_applicable", "; ".join(notes) or "no admissible anchor")
     c = best[1]
     if len(opts) > 1:
-        c.reason += f" (best of {len(opts)} anchors by steps and predicted cancellation)"
+        c.reason += f" (best of {len(opts)} anchors by steps and predicted cancellation" + \
+            (f"; {pruned} pruned by their lower bound)" if pruned else ")")
     return c
 
 
@@ -1441,7 +1480,7 @@ def _shift_candidate(T: _Target, ctx, vec, desc, pair, ua, lb) -> Candidate:
     red = hyper_shift_reduce(G, shift, goal="divisors", certify=False)
     loss, _ = _reduction_condition(T, red, ua, lb)
     steps = len(red.path)
-    cost = anc_cost + 350 * steps + 0.02 * steps ** 2 * d + 40
+    cost = anc_cost + 100 * steps + 0.02 * steps ** 2 * d + 40      # ~100 us per exact step (measured)
     divs = sorted({api.to_text(x.expr) for st in red.path for x in st.divisors if not _num_only(x.expr)})
     path_text = ", ".join(f"{s.kind}[{s.index}]" for s in red.path)
     nodes = [PlanNode("anchor", f"{api.to_text(anchor_expr)} and theta^k of it (k < {T.rank}) by Arb: certified "
@@ -1511,7 +1550,14 @@ def _recurrence_candidate(T: _Target, ctx, base, dvec, N, anc_cost) -> Candidate
     if minimal and loss > 3000:
         direction = "fallback"
     P = d + 10 + (int(loss) + 5 if minimal else int(loss) + 2)
-    cost = anc_cost * (1 + P / max(d, 1)) / 2 + N * (20 + 0.06 * P) + (N * 15 if minimal else 0)
+    # execution: the mpmath propagation (forward ~ 25 us/step; Olver + Miller ~ 2.5x) and the interval product at P
+    # digits (~ 20 us + 0.05 P us per step); the same mpmath propagation also runs once while planning (in
+    # plan.planning_cost). Measured 2026-10-26 (h_cost): forward N = 30 .. 1000 at 30 / 60 digits, minimal N = 30 ..
+    # 1000 (P up to ~1000 digits).
+    per_step = 45 + 0.05 * P + (35 + 0.02 * P if minimal else 0)
+    cost = anc_cost * (1 + P / max(d, 1)) / 2 + N * per_step
+    if direction == "fallback":          # the loss exceeds 3000 digits: execution is Arb at the target
+        cost = _arb_cost(T, d)
     nodes = [PlanNode("anchor", f"y(0) = {api.to_text(base['anchor_expr'])}, y(1) = the next lattice point, by Arb "
                                 f"(certified balls, {P} digits); {base['anchor_desc']}", cost=anc_cost),
              PlanNode("analysis", f"y(n) = F(anchor + n {dvec}) solves A y(n+1) + B y(n) + C y(n-1) = 0; "
@@ -1523,11 +1569,11 @@ def _recurrence_candidate(T: _Target, ctx, base, dvec, N, anc_cost) -> Candidate
              PlanNode("propagate", ("Olver's algorithm (backward, automatic end index), checked by Miller's backward "
                                     "recurrence" if minimal else "forward recurrence") + f" over {N} steps (mpmath)",
                       identity="Olver (1967), Gautschi (1967)" if minimal else "stable forward recurrence",
-                      cost=N * 15 if minimal else 0),
+                      cost=N * (25 + (35 + 0.02 * P if minimal else 0))),
              PlanNode("certify", f"interval transfer-matrix product (exact coefficient matrices x Arb balls, outward "
                                  f"dyadic rounding) at {P} digits: a rigorous enclosure; the "
                                  f"{'Olver' if minimal else 'forward'} value must lie inside it",
-                      identity="interval arithmetic on y(n+1) = -(B/A) y(n) - (C/A) y(n-1)", cost=N * (20 + 0.06 * P),
+                      identity="interval arithmetic on y(n+1) = -(B/A) y(n) - (C/A) y(n-1)", cost=N * (20 + 0.05 * P),
                       condition=loss)]
     params = dict(base, mode="recurrence", direction=direction, dvec=dvec, N=N, work_digits=P,
                   avoids_poles=True, no_singular_step=True, _rec=rec, propagation=method,
@@ -1686,7 +1732,7 @@ def _cheap_view(T: _Target, ctx, m: str) -> Candidate:
 
 def hyper_plan(F, z=None, *, digits: int = 30, method: str = "auto", goal: str = "certified", allow=None,
                certified: bool = True, path=None, anchor="auto", substitutions=None, cache: bool = False,
-               summation: str | None = None, direction=None) -> Plan:
+               summation: str | None = None, direction=None, convention: str = "principal") -> Plan:
     """The evaluation plan of one hypergeometric head with numerical parameters (HGE §10).
 
     ``method``: "auto" or one of METHODS (aliases: "flint"/"arb" -> arb_direct, "ode" -> transport, "contiguous"
@@ -1695,8 +1741,24 @@ def hyper_plan(F, z=None, *, digits: int = 30, method: str = "auto", goal: str =
     asymptotics); ``path``: a ContinuationPath (or list of exact points) ending at z - the value on that sheet
     (transport); ``anchor`` for parameter shifts: "auto", "euler_integral", "convergent", an explicit shift
     vector/dict, or a RecurrenceCase (``F`` may also be one); ``cache=True`` reuses the method of a cached plan with
-    the same signature. Raises ParameterPole at a genuine pole; a plan without a route has status
-    "no_certified_method" (Plan.execute raises NoCertifiedMethod)."""
+    the same signature; ``convention`` ("principal" or "mathematica", Appell heads only: see appell.plan_appell).
+    Raises ParameterPole at a genuine pole; a plan without a route has status
+    "no_certified_method" (Plan.execute raises NoCertifiedMethod). ``plan.estimated_cost`` predicts the execution
+    (microseconds); ``plan.planning_us`` is the measured time spent planning (anchor search, recurrence analysis)."""
+    import time as _time
+    t0 = _time.perf_counter()
+    plan = _hyper_plan(F, z, digits=digits, method=method, goal=goal, allow=allow, certified=certified, path=path,
+                       anchor=anchor, substitutions=substitutions, cache=cache, summation=summation,
+                       direction=direction, convention=convention)
+    try:
+        plan.planning_us = 1e6 * (_time.perf_counter() - t0)
+    except AttributeError:
+        pass
+    return plan
+
+
+def _hyper_plan(F, z=None, *, digits, method, goal, allow, certified, path, anchor, substitutions, cache, summation,
+                direction, convention) -> Plan:
     goal = str(goal)
     if goal not in GOALS:
         raise ValueError(f"goal must be one of {GOALS}")
@@ -1715,7 +1777,10 @@ def hyper_plan(F, z=None, *, digits: int = 30, method: str = "auto", goal: str =
         if z is not None:
             raise UnsupportedDomainError("z= is for univariate heads; substitute x and y")
         return plan_appell(e, digits=int(digits), method=m or "auto", goal=goal, allow=allow, certified=certified,
-                           path=path)
+                           path=path, convention=convention)
+    if convention != "principal":
+        raise ValueError("convention= applies to Appell heads (appell.CONVENTIONS); univariate heads follow "
+                         "Mathematica's principal values")
     if derivative_target(e) is not None:       # parameter derivatives (HG4)
         if z is not None:
             e = api.rebuild(e, list(e.args[:-1]) + [api._as_expr(z)])
@@ -1815,7 +1880,7 @@ def _escalate(fn, digits: int, tries: int = 4):
         b = fn(work)
         last = b
         acc = _acc(b)
-        if acc >= digits or b.contains_zero() and b.radius < 10.0 ** (-digits):
+        if acc >= digits or b.contains_zero() and max(b.re_rad, b.im_rad) < Fraction(1, 10 ** digits):
             return b, work
         short = digits - acc if math.isfinite(acc) else digits
         work = int(work + short + 10)
@@ -2081,8 +2146,15 @@ def _run_recurrence(T, c, digits, plan, crosscheck) -> _Out:
         return _ball_recurrence(polys, b0, b1, N, bits)
     ball, _ = _escalate(f, digits, tries=3)
     if not ball.agrees(pr.value, max(5, digits - 8)) and not ball.contains(_mp_qqi(pr.value)):
-        raise NoCertifiedMethod("the Olver/forward value lies outside the interval enclosure (a-posteriori check "
-                                "failed)", data={"direction": p.get("direction")})
+        # the interval product is a rigorous enclosure by itself (exact coefficients, outward rounding); a
+        # floating-point Olver/forward value outside it is a wrong heuristic, not a wrong ball
+        if _acc(ball) < digits - 0.5:
+            raise NoCertifiedMethod("the Olver/forward value lies outside the interval enclosure and the enclosure "
+                                    "is not accurate (a-posteriori check failed)",
+                                    data={"direction": p.get("direction")})
+        out.crosscheck["mp_value_outside_enclosure"] = True
+        out.steps.append("note: the mpmath " + str(pr.method) + " value lies outside the certified enclosure (a "
+                         "heuristic failure); the enclosure is returned")
     out.ball = ball
     return out
 
@@ -2439,9 +2511,9 @@ def _plan_derivative(e, ctx) -> Plan:
     if p != q + 1:
         cands.append(Candidate("parameter_derivative", "not_applicable", "path transport of the derivative's "
                                                                          "annihilator: q+1Fq only"))
-    elif len(nonzero) != 1 or kz:
-        cands.append(Candidate("parameter_derivative", "not_applicable", "one parameter at a time (mixed "
-                                                                         "derivatives: not implemented)"))
+    elif (len(nonzero) != 1 or kz) and kz >= p:
+        cands.append(Candidate("parameter_derivative", "not_applicable", f"z-derivative order {kz} >= {p}: "
+                                                                         "differentiate the expression first"))
     elif zq is None or any(qqi(x) is None for x in (*a, *b)):
         cands.append(Candidate("parameter_derivative", "not_applicable", "needs exact rational parameters and a "
                                                                          "Gaussian rational z"))
@@ -2449,6 +2521,31 @@ def _plan_derivative(e, ctx) -> Plan:
         cands.append(Candidate("parameter_derivative", "not_applicable", "z = 1 is a singular point"))
     elif ctx.path is not None:
         cands.append(Candidate("parameter_derivative", "not_applicable", "the principal branch only"))
+    elif len(nonzero) != 1 or kz or all(qqi(x).im == 0 for x in (*a, *b)):
+        # the block system of all d^beta F, beta <= alpha (mixed orders, z-derivatives below the order; for real
+        # parameters also single ones: ~15x faster than the annihilator R_k, whose order grows as (k + 1) r)
+        if any(qqi(x).im != 0 for x in (*a, *b)):
+            cands.append(Candidate("parameter_derivative", "not_applicable", "mixed derivatives beyond the disk: "
+                                                                             "real rational parameters"))
+        else:
+            T0 = _Target(api.hypergeometricPFQ(a, b, z), hyper_spec((list(a), list(b), z)), "pfq", p, q, False,
+                         list(a), list(b), z, zq, zc, None)
+            box = math.prod(m + 1 for _, m in nonzero)
+            cost = 4000 + _transport_cost(T0, ctx.digits) * box ** 2 + 3000 * box * p
+            orders = "".join(f"d{('a' if i < p else 'b')}{(i if i < p else i - p) + 1}^{m}" for i, m in nonzero)
+            cands.append(Candidate("parameter_derivative", cost=cost, trust="numerically_enclosed",
+                                   nodes=[PlanNode("system", f"the {box * p}-dimensional block system of theta^m "
+                                                             f"d^beta F, beta <= ({orders}), m < {p} "
+                                                             "(sum_gamma L_gamma G_(beta - gamma) = 0)",
+                                                   identity="pderiv.pfq_derivative_box"),
+                                          PlanNode("transport", "initial vector inside the disk (Arb's parameter "
+                                                                "series), certified Pfaffian transport along the "
+                                                                "principal path",
+                                                   branch="principal: cut z in (1, oo), continuous from below",
+                                                   cost=cost)],
+                                   params={"mixed": True, "kz": kz},
+                                   reason="mixed parameter derivatives beyond Arb's disk by transport of the "
+                                          "derivative family (gap 2)"))
     else:
         i, m = nonzero[0]
         wrt = ("a", i) if i < p else ("b", i - p)
@@ -2493,6 +2590,13 @@ def _run_derivative(plan, c, digits, crosscheck=False) -> _Out:
         return _Out(b, steps)
     from .epsilon import pfq_parameter_derivative
     a, b, z, mu, nu, kz = derivative_target(e)
+    if c.params.get("mixed"):
+        from .pderiv import pfq_mixed_derivative
+        fa = [qqi(x).re for x in a]
+        fb = [qqi(x).re for x in b]
+        ball, _ = _escalate(lambda dd: pfq_mixed_derivative(fa, fb, qqi(z), mu, nu, digits=dd, kz=kz), digits,
+                            tries=2)
+        return _Out(ball, steps)
     ball, _ = _escalate(lambda dd: pfq_parameter_derivative(a, b, z, c.params["wrt"], c.params["order"], digits=dd),
                         digits, tries=3)
     return _Out(ball, steps)

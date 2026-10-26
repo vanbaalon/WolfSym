@@ -45,9 +45,11 @@ and numerical evaluation in certified ball arithmetic (Arb).
 - [`sin`](sin.md) — the sine function.
 - [`cos`](cos.md) — the cosine function.
 - [`tan`](tan.md) — the tangent function.
+- [`sec`](sec.md) — the secant 1/cos(z).
 - [`sinh`](sinh.md) — the hyperbolic sine.
 - [`cosh`](cosh.md) — the hyperbolic cosine.
 - [`tanh`](tanh.md) — the hyperbolic tangent.
+- [`sech`](sech.md) — the hyperbolic secant 1/cosh(z).
 - [`asin`](asin.md) — the inverse sine (principal branch).
 - [`acos`](acos.md) — the inverse cosine (principal branch).
 - [`atan`](atan.md) — the inverse tangent (principal branch).

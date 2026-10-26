@@ -35,7 +35,7 @@ rep.residue(rep.poles('left', 1)[0]).value
 hyper_mb_value(hypergeometric2F1(r(1, 3), r(1, 3), r(1, 2), -3), digits=20)
 ```
 ```text
-= (CBall([0.7290711188651634896469728 +/- 1.00e-25] + [+/- 9.04e-33]*I), 'left residue series (48 poles, colliding ones merged; heuristic tail)')
+= (CBall([0.7290711188651634896469728 +/- 1.01e-25] + [+/- 9.05e-33]*I), 'left residue series (48 poles, colliding ones merged; heuristic tail)')
 ```
 
 ```python
@@ -43,7 +43,7 @@ B = MBRepresentation([(r(1, 3), 1), (r(1, 3), 1), (r(1, 4), -1), (r(1, 4), -1)],
 B.deform(r(-5, 2)).value(15)[0]
 ```
 ```text
-= [5.8868491372580431304 +/- 1.20e-19] + [+/- 2.00e-20]*I
+= [5.8868491372580431304 +/- 1.21e-19] + [+/- 2.01e-20]*I
 ```
 
 ### Options

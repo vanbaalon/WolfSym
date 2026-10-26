@@ -40,7 +40,7 @@ import numpy as np
 from .. import api
 from ..hypergeom.fast import FAST_METHODS, FAST_STATUS, hyper_fast
 
-__all__ = ["hyper_complex_plot", "hyper_plot", "hyper_path", "HyperPath", "hyper_plane", "hyper_path_values",
+__all__ = ["hyper_complex_plot", "hyper_plot", "delegate_complex", "delegate_plot", "hyper_path", "HyperPath", "hyper_plane", "hyper_path_values",
            "hyper_certainty", "hyper_monodromy_figure", "hyper_sheets", "hyper_riemann", "hyper_explorer",
            "appell_f1_slice", "appell_f1_values", "sheet_values"]
 
@@ -221,13 +221,13 @@ def _heat_figure(values, ok, xr, yr, component, *, title, label, metadata, width
 # ================================================================================================== complex plot
 
 def hyper_complex_plot(F, *, x=(-2.5, 2.5), y=(-2.0, 2.0), resolution=80, component="phase", tol=1e-10,
-                       threads=None, cuts=True, singular=True, title=None, width=760, height=600):
+                       threads=None, cuts=True, singular=True, title=None, width=760, height=600, metadata=None):
     """The principal branch of a hypergeometric head over a rectangle, sampled by the fast path.
 
     ``component``: "phase" (domain coloring), "abs", "logabs", "re", "im" or "arg". Points whose fast estimate
     exceeds ``tol`` are recomputed by Arb; points that reach neither (or poles) stay blank. ``cuts``/``singular``
     draw the principal cuts and the singular points of the ODE. The figure's data_context records the counts of
-    statuses and routes."""
+    statuses and routes (plus ``metadata``, a dict of extra entries)."""
     info = _info(F)
     xr, yr = (float(x[0]), float(x[1])), (float(y[0]), float(y[1]))
     _, _, Z = _grid(xr, yr, resolution)
@@ -236,7 +236,7 @@ def hyper_complex_plot(F, *, x=(-2.5, 2.5), y=(-2.0, 2.0), resolution=80, compon
             "sampler": "wolfsymb.hypergeom.fast (FP64 polyalgorithm, Arb fallback)", "tol": tol,
             "status": r.counts(), "methods": r.method_counts(),
             "trust": "fast points: estimated error <= tol (not a proof); Arb points: certified balls; blank: "
-                     "neither (pole, no method)"}
+                     "neither (pole, no method)", **(metadata or {})}
     fig = _heat_figure(r.values, r.ok, xr, yr, component, title=title if title is not None else info.label,
                        label=info.label, metadata=meta, width=width, height=height)
     prims = (_cut_primitives(info, xr, yr) if cuts else []) + (_singular_primitives(info, xr, yr) if singular else [])
@@ -244,7 +244,7 @@ def hyper_complex_plot(F, *, x=(-2.5, 2.5), y=(-2.0, 2.0), resolution=80, compon
 
 
 def hyper_plot(F, *, x=(-1.0, 0.95), samples=400, components=("re", "im"), tol=1e-10, threads=None, title=None,
-               width=760, height=480):
+               width=760, height=480, metadata=None):
     """F along a real interval by the fast path: one line per component ("re", "im", "abs", "arg"); points that
     fail are gaps (None)."""
     from .composition import overlay
@@ -255,7 +255,8 @@ def hyper_plot(F, *, x=(-1.0, 0.95), samples=400, components=("re", "im"), tol=1
     figs = []
     fn = {"re": lambda v: v.real, "im": lambda v: v.imag, "abs": abs, "arg": cmath.phase}
     names = {"re": r"\Re", "im": r"\Im", "abs": r"\left|\cdot\right|", "arg": r"\arg"}
-    meta = {"kind": "hypergeometric line plot", "function": info.label, "status": r.counts(), "tol": tol}
+    meta = {"kind": "hypergeometric line plot", "function": info.label, "status": r.counts(), "tol": tol,
+            **(metadata or {})}
     for i, c in enumerate(components):
         pts = [[float(t), float(fn[c](v))] if (o and abs(v) < _LIMIT) else None
                for t, v, o in zip(xs, r.values, r.ok)]
@@ -263,6 +264,82 @@ def hyper_plot(F, *, x=(-1.0, 0.95), samples=400, components=("re", "im"), tol=1
                               xlabel=api.latex(info.variable), ylabel="F", width=width, height=height,
                               title=title if title is not None else info.label))
     return figs[0] if len(figs) == 1 else overlay(*figs, title=title if title is not None else info.label)
+
+
+# ================================================================================================== delegation
+
+# viz.complex_plot / complex_density / plot of a single hypergeometric head with numeric parameters: the browser
+# cannot evaluate the heads, so these figures are drawn here from fast-path samples (data, not a program).
+_DELEGATE_COMMON = {"title", "width", "height", "tol", "threads"}
+_DELEGATE_COSMETIC = {"colors", "show_colorbar", "label", "theme", "quality", "xlabel", "ylabel", "labels"}
+
+
+def _delegable(expression, variable=None):
+    """The head if ``expression`` is one hypergeometric head (2F1, 1F1, U, 0F1, pFq, regularized forms) with numeric
+    parameters whose argument is a symbol (``variable`` when given); else None."""
+    from ..hypergeom.fast import fast_head
+    if isinstance(expression, (list, tuple)):
+        if len(expression) != 1:
+            return None
+        expression = expression[0]
+    if not isinstance(expression, api.Expr) or expression.kind != "call":
+        return None
+    try:
+        d = fast_head(expression)
+    except Exception:  # noqa: BLE001 - not a head we can sample
+        return None
+    if d is None or d[4] is None or d[4].kind != "symbol":
+        return None
+    if variable is not None and d[4] != variable:
+        return None
+    return expression
+
+
+def _check_options(options, allowed, what):
+    extra = sorted(set(options) - allowed - _DELEGATE_COSMETIC)
+    if extra:
+        raise ValueError(f"{what} of a hypergeometric head is drawn by viz.hypergeometric from fast-path samples "
+                         f"(the browser cannot evaluate the head); unsupported options: {', '.join(extra)}")
+
+
+def delegate_complex(expression, component, options):
+    """The figure for viz.complex_plot (``component="phase"``) / complex_density (``"abs"``, ``"re"``, ``"im"``,
+    ``"arg"``; ``norm="log"`` with "abs" gives ``"logabs"``) when ``expression`` is a single hypergeometric head with
+    numeric parameters and a symbolic argument: ``hyper_complex_plot`` (principal branch, cuts, singular points).
+    None when the expression is not such a head (or sliders are requested), so the caller proceeds as before."""
+    options = dict(options)
+    if options.get("parameters"):
+        return None
+    F = _delegable(expression, options.pop("variable", None))
+    if F is None:
+        return None
+    if options.pop("norm", "linear") == "log" and component == "abs":
+        component = "logabs"
+    _check_options(options, {"x", "y", "resolution"} | _DELEGATE_COMMON, "complex_plot")
+    kw = {k: options[k] for k in ("x", "y", "resolution", "title", "width", "height", "tol", "threads")
+          if k in options}
+    src = "viz.complex_plot" if component == "phase" else "viz.complex_density"
+    return hyper_complex_plot(F, component=component, metadata={"delegated_from": src}, **kw)
+
+
+def delegate_plot(expressions, variable, domain, options):
+    """The figure for viz.plot of a single hypergeometric head over a real interval: ``hyper_plot`` (fast-path
+    samples; Re, and Im where F is not real on the interval). None when not applicable."""
+    if options.get("parameters"):
+        return None
+    F = _delegable(expressions, variable)
+    if F is None or domain is None:
+        return None
+    opts = {k: v for k, v in options.items() if k != "parameters" and v is not None}
+    _check_options(opts, {"samples", "exclusions"} | _DELEGATE_COMMON, "plot")
+    info = _info(F)
+    x = (float(domain[0]), float(domain[1]))
+    probe = _fast(info, np.linspace(x[0], x[1], 97).astype(complex))
+    vals = probe.values[probe.ok]
+    real = vals.size == 0 or bool(np.all(np.abs(vals.imag) <= 1e-12 * np.maximum(1.0, np.abs(vals))))
+    kw = {k: opts[k] for k in ("samples", "title", "width", "height", "tol", "threads") if k in opts}
+    return hyper_plot(F, x=x, components=("re",) if real else ("re", "im"), metadata={"delegated_from": "viz.plot"},
+                      **kw)
 
 
 # ================================================================================================== FP64 transport

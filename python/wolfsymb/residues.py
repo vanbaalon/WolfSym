@@ -206,7 +206,9 @@ def _laurent_total(parts, x, r, prob):
     for order in range(m, 0, -1):
         c = sum((_residue(n, lc, rts, i, ex, x, order) for n, lc, rts, i, ex in data), number(0))
         if order >= 2 and not iszero(c, prob.sample):
-            return None
+            from .definite import Divergent
+            raise Divergent(f"the integrand has a pole of order {order} on the real axis at x = {r}: the integral "
+                            "diverges (it has no principal value)")
         if order == 1:
             c = simp(c)
             return None if c is None else (0 if iszero(c, prob.sample) else c)
@@ -256,6 +258,46 @@ def _keyhole_parts(f, x):
         key = (frac, n)
         out[key] = out.get(key, number(0)) + rat
     return {k: together(v) for k, v in out.items() if together(v) != 0}
+
+
+def _binomial_moment(prob, f):
+    """int_0^oo c x^p/(x^n + b) dx = c b^((p + 1)/n - 1) pi/(n sin(pi (p + 1)/n)) for b > 0 and 0 < p + 1 < n
+    (G&R 3.241.2): the direct formula instead of n residues in radicals."""
+    x = prob.x
+    num, den = fraction(together(f))
+    if depends(den, x) is False:
+        return None
+    try:
+        dc = pcoeffs(den, x)
+    except Exception:  # noqa: BLE001
+        return None
+    if set(dc) - {0} == set() or len([k for k in dc if dc[k] != 0]) != 2 or 0 not in dc:
+        return None
+    n = max(dc)
+    lc, b0 = dc[n], dc[0]
+    # numerator: c x^p (a monomial)
+    numx = [fac for fac in factors(num) if depends(fac, x)]
+    c = together(num / numx[0]) if len(numx) == 1 else (num if not numx else None)
+    if c is None or depends(c, x):
+        return None
+    if numx:
+        m = numx[0]
+        if m == x:
+            p = Fraction(1)
+        elif m.kind == "pow" and m.args[0] == x and ratvalue(m.args[1]) is not None:
+            p = ratvalue(m.args[1])
+        else:
+            return None
+    else:
+        p = Fraction(0)
+    q = (p + 1) / n
+    if not (0 < q < 1):
+        return None
+    bb = together(b0 / lc)
+    if prob.sign(bb) <= 0:
+        return None
+    qe = rational(q.numerator, q.denominator)
+    return simp(c / lc * bb ** (qe - 1) * pi / (n * api.sin(pi * qe)))
 
 
 def _halfline(prob, f):
@@ -394,6 +436,9 @@ def route(prob):
             return _realline(prob, f)
         return None
     if not isinf(a) and a == 0 and isinf(b) and str(b) == "oo":
+        v = _binomial_moment(prob, f)
+        if v is not None:
+            return v
         if not calls(f, ("log",)) and _even(f, x, prob):
             v = _realline(prob, f)
             if prob.pv:
@@ -473,6 +518,8 @@ def eulerroute(prob):
     half = not isinf(a) and a == 0 and isinf(b) and str(b) == "oo"
     if not (full or half):
         return None
+    if half:
+        _euler_divergence(prob, ts)
     total = number(0)
     for coef, s, c2, c1 in ts:
         if full:
@@ -508,6 +555,38 @@ def eulerroute(prob):
                     return None
                 total = total + coef * _gamma(s + 1) / c ** (s + 1)
     return total
+
+
+def _euler_divergence(prob, ts):
+    """Raise Divergent when sum coef x^s exp(-c2 x^2 - c1 x) over (0, oo) diverges at 0 (the terms with the
+    smallest Re s <= -1 do not cancel there) or at oo (a term without decay that does not cancel)."""
+    from .definite import Divergent
+    vals = []
+    for coef, sv, c2, c1 in ts:
+        try:
+            se = complex(numval(sv, prob.sample)).real
+            cv = complex(numval(coef, prob.sample))
+        except Exception:  # noqa: BLE001
+            return
+        vals.append((se, cv, sv))
+    if not vals:
+        return
+    smin = min(v[0] for v in vals)
+    if smin <= -1 + 1e-12:
+        lead = sum(cv for se, cv, _ in vals if abs(se - smin) < 1e-12)
+        if abs(lead) > 1e-12:
+            sv = next(sv for se, _, sv in vals if abs(se - smin) < 1e-12)
+            raise Divergent(f"the integral diverges at 0: the integrand behaves like x^({sv}) with Re <= -1 there "
+                            f"(Gamma({api.expand(sv + 1)}) is infinite)")
+    for coef, sv, c2, c1 in ts:
+        try:
+            d2 = complex(numval(c2, prob.sample)).real if c2 != 0 else 0.0
+            d1 = complex(numval(c1, prob.sample)).real if c1 != 0 else 0.0
+        except Exception:  # noqa: BLE001
+            return
+        if d2 > 1e-12 or (d2 == 0 and d1 > 1e-12):
+            if len(ts) == 1:
+                raise Divergent("the integral diverges at oo: the exponential factor grows")
 
 
 def _gamma(z):

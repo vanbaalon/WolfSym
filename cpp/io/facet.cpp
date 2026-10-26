@@ -1109,7 +1109,7 @@ const std::map<std::string, std::string>& greek() {
         {"phi", "\\phi"}, {"psi", "\\psi"}, {"chi", "\\chi"}, {"rho", "\\rho"}, {"tau", "\\tau"},
         {"kappa", "\\kappa"}, {"xi", "\\xi"}, {"zeta", "\\zeta"}, {"Gamma", "\\Gamma"}, {"Delta", "\\Delta"},
         {"Lambda", "\\Lambda"}, {"Omega", "\\Omega"}, {"Phi", "\\Phi"}, {"Psi", "\\Psi"}, {"Sigma", "\\Sigma"},
-        {"I", "\\mathrm{i}"}, {"EulerGamma", "\\gamma_{E}"},
+        {"I", "\\mathrm{i}"}, {"EulerGamma", "\\gamma_{E}"}, {"Catalan", "G"},
     };
     return g;
 }
@@ -1153,7 +1153,9 @@ private:
             {"sin", "\\sin"}, {"cos", "\\cos"}, {"tan", "\\tan"}, {"sinh", "\\sinh"}, {"cosh", "\\cosh"},
             {"tanh", "\\tanh"}, {"log", "\\log"}, {"asin", "\\arcsin"}, {"acos", "\\arccos"},
             {"atan", "\\arctan"}, {"asinh", "\\operatorname{arsinh}"}, {"acosh", "\\operatorname{arcosh}"},
-            {"atanh", "\\operatorname{artanh}"}, {"Gamma", "\\Gamma"}, {"zeta", "\\zeta"}};
+            {"atanh", "\\operatorname{artanh}"}, {"Gamma", "\\Gamma"}, {"zeta", "\\zeta"},
+            {"sec", "\\sec"}, {"csc", "\\csc"}, {"cot", "\\cot"}, {"sech", "\\operatorname{sech}"},
+            {"csch", "\\operatorname{csch}"}, {"coth", "\\coth"}};
         if (n.text == "+" && a.size() >= 2) {
             std::string s = print(a[0]);
             for (size_t i = 1; i < a.size(); ++i) {

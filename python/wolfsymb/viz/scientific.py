@@ -957,10 +957,20 @@ def phase_portrait(expressions, *, initial_conditions=(), **options):
 
 
 def complex_plot(expression, **options):
+    from .hypergeometric import delegate_complex
+
+    delegated = delegate_complex(expression, "phase", options)
+    if delegated is not None:  # a hypergeometric head: sampled by the fast path
+        return delegated
     return _field(expression, mode="domain-color", **options)
 
 
 def complex_density(expression, *, component="abs", **options):
+    from .hypergeometric import delegate_complex
+
+    delegated = delegate_complex(expression, component, options)
+    if delegated is not None:  # a hypergeometric head: sampled by the fast path
+        return delegated
     return _field(
         expression, mode="density", component=component, _complex=True, **options
     )

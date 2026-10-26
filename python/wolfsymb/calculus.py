@@ -52,7 +52,7 @@ def _as_zero_form(eq) -> Expr:
     return _as_expr(eq)
 
 
-_TRIG_NAMES = frozenset(("sin", "cos", "tan", "sinh", "cosh"))
+_TRIG_NAMES = frozenset(("sin", "cos", "tan", "sinh", "cosh", "sec", "csc", "cot", "sech", "csch", "coth"))
 
 
 def _names(e) -> frozenset:
@@ -63,6 +63,13 @@ def _names(e) -> frozenset:
 
 def _has_I(e) -> bool:
     return isinstance(e, Expr) and _core.has_imaginary(e)
+
+
+_RECIPROCAL_NAMES = frozenset(("sec", "csc", "cot", "sech", "csch", "coth"))
+
+
+def _has_reciprocal_trig(e: Expr) -> bool:
+    return not _RECIPROCAL_NAMES.isdisjoint(_names(e))
 
 
 def _has_trig(e: Expr) -> bool:
@@ -552,6 +559,14 @@ def _int_rational_lrt(e: Expr, x: Expr):
              if n not in names)
     try:
         F = _core.integrate_rational(e, x, t)
+        if F is not None and "rootSum" in _names(F):
+            F = _rootsum_over_poles(F, x, t)
+            # roots on circles (binomials, cyclotomic polynomials: 1/(x^8 + 1)): real logs and arctangents with
+            # cos(q pi), sin(q pi), as Mathematica writes them; kept when verified
+            from .rootsum import explicit_circles
+            G = explicit_circles(expand(F), x)
+            if G is not F and is_zero(diff(G, x) - e):
+                return G
         if F is None or is_zero(diff(F, x) - e):
             return F
         # an explicit part with nested radicals the zero test cannot decide: such parts stay rootSum
@@ -563,6 +578,60 @@ def _int_rational_lrt(e: Expr, x: Expr):
         return total
     except Exception:      # noqa: BLE001 - the partial-fraction rules below remain
         return None
+
+
+def _rootsum_over_poles(F: Expr, x: Expr, t: Expr) -> Expr:
+    """F with each rootSum(R, c(t) log S(t, x), t) whose S has degree >= 2 in x and whose R has non-real roots
+    written over the poles, rootSum(d, a(z)/d'(z) log(x - z), z) with a/d its derivative: conjugate poles pair
+    up, so the values are real and continuous between real poles (the form over R jumps where some S(r, x)
+    crosses the negative real axis)."""
+    from .api import coefficients
+    from .rootsum import root_sum
+    out = number(0)
+    for term in (F.args if F.kind == "add" else [F]):
+        rs = [fac for fac in (term.args if term.kind == "mul" else [term]) if fac.kind == "call" and fac.name == "rootSum"]
+        if len(rs) != 1:
+            out = out + term
+            continue
+        p, form, tt = rs[0].args
+        logs = [n for n in _core_nodes(form) if n.kind == "call" and n.name == "log"]
+        try:
+            deg_s = max(max(coefficients(expand(n.args[0]), x)) for n in logs) if logs else 0
+        except Exception:  # noqa: BLE001
+            deg_s = 0
+        nreal = _sturm_real_roots(p, tt)
+        if deg_s < 2 or nreal is None or nreal == degree_of(p, tt):
+            out = out + term
+            continue
+        try:
+            g = together(diff(term, x))
+            from .api import fraction
+            a, d = fraction(g)
+            if _depends(a, t) or _depends(d, t) or "rootSum" in _names(g):
+                out = out + term
+                continue
+            z = t
+            pole = root_sum(substitute(d, {x: z}), substitute(a, {x: z}) / substitute(diff(d, x), {x: z}) * log(x - z), z)
+            out = out + pole
+        except Exception:  # noqa: BLE001
+            out = out + term
+    return out
+
+
+def _core_nodes(e: Expr):
+    stack, seen = [e], set()
+    while stack:
+        n = stack.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        yield n
+        stack.extend(n.args)
+
+
+def degree_of(p: Expr, t: Expr) -> int:
+    from .api import coefficients
+    return max(coefficients(expand(p), t))
 
 
 def _int_rational(e: Expr, x: Expr):
@@ -1014,6 +1083,8 @@ def _elementary_route(f: Expr, x: Expr, F):
         from .risch import SPECIAL, decide, has_special
     except ImportError:
         return F
+    if F is not None and free_symbols(f) <= {x} and _is_rational(f, x) and not _has_I(F):
+        return F                                     # the rational integrator's real form (plan P4)
     if F is not None and (SPECIAL.get() or not has_special(F)):
         big = _core.leaf_count(F) > 6 * _core.leaf_count(f) + 20
         if (_has_I(F) and not _has_I(f)) or big:    # a real form for a real integrand (erfi, not erf(i x)),
@@ -1088,8 +1159,182 @@ def pi_():
     return pi
 
 
+import contextvars as _contextvars
+_IN_RS_LIMIT = _contextvars.ContextVar("wolfsymb_rootsum_limit", default=False)
+
+
+def _sturm_real_roots(p: Expr, t: Expr) -> int | None:
+    """The number of distinct real roots of the polynomial p in t with rational coefficients (Sturm), or None."""
+    from fractions import Fraction
+    from .api import coefficients
+    try:
+        cs = coefficients(expand(p), t)
+        P = [Fraction(str(cs.get(k, 0))) for k in range(max(cs), -1, -1)]
+    except Exception:  # noqa: BLE001
+        return None
+
+    def strip(a):
+        while a and a[0] == 0:
+            a = a[1:]
+        return a
+
+    def rem(a, b):
+        a = list(a)
+        while len(a) >= len(b) and a:
+            q = a[0] / b[0]
+            for i in range(len(b)):
+                a[i] -= q * b[i]
+            a = strip(a[1:]) if a[0] == 0 else strip(a)
+        return a
+    n = len(P) - 1
+    dP = [c * (n - i) for i, c in enumerate(P[:-1])]
+    seq = [P, dP]
+    while len(seq[-1]) > 1:
+        r = rem(seq[-2], seq[-1])
+        if not r:
+            break
+        seq.append([-c for c in r])
+
+    def changes(vals):
+        vals = [v for v in vals if v != 0]
+        return sum(1 for a, b in zip(vals, vals[1:]) if (a > 0) != (b > 0))
+    at_pos = [q[0] for q in seq]
+    at_neg = [q[0] * (-1) ** (len(q) - 1) for q in seq]
+    return changes(at_neg) - changes(at_pos)
+
+
+def _rootsum_at_infinity(rs: Expr, x: Expr, sign: int):
+    """(finite part, coefficient L of log|x|) of rootSum(p, sum a_j(t) log S_j(t, x), t) as x -> sign oo, or
+    None. A linear S = x - t at -oo gives the branch I pi (1 - 2 [Im t > 0]) of log(x - t)."""
+    from .api import coefficients, im, sign as sgn, unitStep
+    from .rootsum import root_sum as root_sum_raw
+    p, form, t = rs.args
+    total, L = number(0), number(0)
+    real_roots = _sturm_real_roots(p, t)
+    for term in (expand(form).args if expand(form).kind == "add" else [expand(form)]):
+        a, logs = number(1), []
+        for fac in (term.args if term.kind == "mul" else [term]):
+            if _depends(fac, x):
+                logs.append(fac)
+            else:
+                a = a * fac
+        if len(logs) != 1 or logs[0].kind != "call" or logs[0].name != "log":
+            return None
+        S = expand(logs[0].args[0])
+        try:
+            cs = coefficients(S, x)
+        except Exception:  # noqa: BLE001
+            return None
+        d = max(cs)
+        lc = cs[d]
+        if any(_depends(c, x) for c in cs.values()):
+            return None
+        L = L + root_sum_raw(p, a * d, t)
+        m = together(lc * (-1) ** d) if sign < 0 else lc
+        if m.is_number() and x not in free_symbols(m) and t not in free_symbols(m):
+            from .api import evaluate
+            mv = complex(evaluate(m, backend="arb", digits=20))
+            if abs(mv.imag) < 1e-30 and mv.real < 0:
+                # on the cut: the side is that of the next coefficient w = s_(d-1)/lc (S = lc x^d (1 + w/x + ...))
+                w = together(cs.get(d - 1, number(0)) / lc)
+                if real_roots == 0 and t in free_symbols(w):
+                    sigma = -sgn(im(expand(-w)))    # x -> -oo: Im(1 + w/x) has the sign of -Im w; m < 0 flips it
+                else:
+                    sigma = 2 * unitStep(im(w)) - 1
+                total = total + root_sum_raw(p, a * (log(-m) + _I() * pi_() * sigma), t)
+            elif m != 1:
+                total = total + root_sum_raw(p, a * log(m), t)
+        else:
+            if real_roots != 0:
+                return None                         # a root where the leading coefficient may be on the cut
+            total = total + root_sum_raw(p, a * log(m), t)
+    return total, L
+
+
+def _rootsum_limit(F: Expr, x: Expr, point):
+    """The limit of F with rootSum terms at +-oo: their finite parts plus the limit of the rest with the
+    log|x| parts moved over (they cancel for convergent integrals), or None."""
+    sign = 1 if str(point) == "oo" else -1
+    ex = expand(F)
+    fin, rest = number(0), number(0)
+    for term in (ex.args if ex.kind == "add" else [ex]):
+        c, rs = number(1), []
+        for fac in (term.args if term.kind == "mul" else [term]):
+            if fac.kind == "call" and fac.name == "rootSum":
+                rs.append(fac)
+            else:
+                c = c * fac
+        if not rs:
+            lg = [fac for fac in (term.args if term.kind == "mul" else [term]) if _depends(fac, x)]
+            if len(lg) == 1 and lg[0].kind == "call" and lg[0].name == "log" and _is_polynomial(lg[0].args[0], x) \
+                    and free_symbols(lg[0].args[0]) <= {x}:
+                # c log(P(x)) = c log(m) + c d log|x| + o(1), m = lc (sign)^d; P real: log of a negative = log|.| + I pi
+                from .api import coefficients
+                cs = coefficients(expand(lg[0].args[0]), x)
+                d = max(cs)
+                m = cs[d] * sign ** d
+                c = together(term / lg[0])
+                from .api import evaluate
+                mv = complex(evaluate(m, backend="arb", digits=20)).real
+                fin = fin + c * (log(m) if mv > 0 else log(-m) + _I() * pi_())
+                rest = rest + c * d * log(sign * x)
+                continue
+            rest = rest + term
+            continue
+        if len(rs) != 1:
+            return None
+        r = _rootsum_at_infinity(rs[0], x, sign)
+        if r is None:
+            return None
+        if _depends(c, x):
+            # rootSum = r0 + L log|x| + o(1): with a bounded cofactor c the o(1) part vanishes
+            cl = limit(c, x, point)
+            if not isinstance(cl, Expr):
+                return None
+            fin = fin + cl * r[0]
+        else:
+            fin = fin + c * r[0]
+        rest = rest + c * r[1] * log(sign * x)
+    rest = together(rest) if _depends(rest, x) and "log" not in _names(together(rest)) else rest
+    v = _limit(rest, x, point) if _depends(rest, x) else rest
+    if not isinstance(v, Expr):
+        return None
+    return _merge_rootsums(fin + v)
+
+
+def _merge_rootsums(e: Expr) -> Expr:
+    """c1 rootSum(p, A, t) + c2 rootSum(p, B, t) -> rootSum(p, c1 A + c2 B, t) (same p and t)."""
+    from .rootsum import root_sum
+    if e.kind != "add":
+        return e
+    groups, rest = {}, number(0)
+    for term in e.args:
+        fs = term.args if term.kind == "mul" else [term]
+        rs = [f for f in fs if f.kind == "call" and f.name == "rootSum"]
+        if len(rs) != 1:
+            rest = rest + term
+            continue
+        c = together(term / rs[0])
+        if "rootSum" in _names(c):
+            rest = rest + term
+            continue
+        key = (rs[0].args[0], rs[0].args[2])
+        groups[key] = groups.get(key, number(0)) + c * rs[0].args[1]
+    for (p, t), form in groups.items():
+        rest = rest + root_sum(p, form, t)
+    return rest
+
+
 def _limit(F: Expr, x: Expr, point, side: str = "both"):
     """The limit, termwise over the expanded sum when the whole is not decided."""
+    if _is_inf(point) and "rootSum" in _names(F) and not _IN_RS_LIMIT.get():
+        tok = _IN_RS_LIMIT.set(True)
+        try:
+            r = _rootsum_limit(F, x, point)
+        finally:
+            _IN_RS_LIMIT.reset(tok)
+        if r is not None:
+            return r
     v = limit(F, x, point, side)
     if isinstance(v, Expr):
         return v
@@ -1217,6 +1462,16 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, as
     Ci, Shi, Chi, Fresnel, Li2). An indefinite integral proved not elementary raises NonElementaryError
     with the proof; special=False allows elementary answers only."""
     f, x = _as_expr(f), _as_expr(x)
+    if _has_reciprocal_trig(f):
+        # sec, csc, cot (and sech, csch, coth) are integrated through sin and cos; the answer is written with
+        # the reciprocal heads again where that is not longer
+        from .api import _reciprocal_to_sin_cos_only
+        g = _reciprocal_to_sin_cos_only(f)
+        r = integrate(g, x, a, b, backend, digits, assume, special)
+        if a is None and isinstance(r, Expr):
+            from .realform import present_reciprocal
+            r = present_reciprocal(r)
+        return r
     if not special:
         from .risch import SPECIAL
         token = SPECIAL.set(False)
@@ -1249,6 +1504,9 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, as
     if F is None and a is None:
         F = _algebraic_antiderivative(f, x, assume)
         if F is not None:
+            if not _has_I(f) and "log" in _names(F):
+                from .realform import real_continuous
+                F = real_continuous(F, f, x)     # logarithms of sign-changing algebraic functions made real
             return F
     if F is None:
         raise UnsupportedDomainError(f"integrate: no antiderivative found for {f}")
@@ -1258,15 +1516,48 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, as
             raise UnsupportedDomainError(f"integrate: the antiderivative of {f} could not be verified")
     if not (free_symbols(f) <= {x} and _is_rational(f, x)):
         F = simplify_full(F)       # rational functions keep the Lazard-Rioboo-Trager form (plan P4)
+    if not _has_I(f) and not _is_rational(f, x) and (_has_trig(F) or not {"exp", "log", "atan"}.isdisjoint(_names(F))):
+        # real and continuous where f is: log|u| forms and arctangents without jumps (wolfsymb.realform)
+        from .realform import real_continuous
+        F = real_continuous(F, f, x)
     if a is None:
         return F
+    _interior_poles(f, x, a, b)
     conditions = []
     value = simplify_full(_at(F, x, b, "-", conditions) - _at(F, x, a, "+", conditions))
+    if "rootSum" in _names(value):
+        value = _merge_rootsums(expand(value))
     value = _verified(value, f, x, a, b)
     if conditions:
         from .api import and_, function, piecewise
         return piecewise([(value, and_(*conditions))], default=function("divergent", 0)())
     return value
+
+
+def _interior_poles(f: Expr, x: Expr, a, b):
+    """Raise when f (without parameters) has a pole inside (a, b): the antiderivative's values at the endpoints
+    do not give the integral there (it diverges; a principal value is not taken on this route)."""
+    if free_symbols(f) - {x}:
+        return
+    import mpmath as mp
+    from .api import coefficients, denominator, evaluate
+    try:
+        d = denominator(together(f))
+        if not _is_polynomial(d, x) or x not in free_symbols(d):
+            return
+        cs = coefficients(expand(d), x)
+        n = max(cs)
+        coeffs = [complex(evaluate(cs.get(k, number(0)), backend="arb", digits=40)) for k in range(n, -1, -1)]
+        lo = -mp.inf if _is_inf(a) else complex(evaluate(a, backend="arb", digits=20)).real
+        hi = mp.inf if _is_inf(b) else complex(evaluate(b, backend="arb", digits=20)).real
+        with mp.workdps(50):
+            roots = mp.polyroots([mp.mpc(c) for c in coeffs], maxsteps=300, extraprec=200)
+    except Exception:  # noqa: BLE001
+        return
+    for r in roots:
+        if abs(mp.im(r)) < mp.mpf(10) ** -30 * max(1, abs(r)) and lo < mp.re(r) < hi:
+            raise UnsupportedDomainError(f"integrate: the integrand has a pole at x = {mp.nstr(mp.re(r), 15)} inside "
+                                         "the interval: the integral diverges (a principal value is not taken here)")
 
 
 def _sample_values(e: Expr):
@@ -1943,3 +2234,48 @@ def power_recurrence(eq, func, m=None):
     from .api import coefficients
     cs = coefficients(q, x)
     return {k: factor(v) for k, v in sorted(cs.items())}
+
+
+def _I():
+    from .api import I
+    return I
+
+
+def rootsum_limit(expr: Expr, x: Expr, point, direction: str = "both"):
+    """The limit of an expression with rootSum terms depending on x (api.limit falls back to it): at +-oo the
+    finite parts of the sums over the roots (log(x - t) at -oo takes the branch I pi (1 - 2 [Im t > 0])) and the
+    log|x| parts combined with the rest; at a finite point each rootSum continuous there (its value matches the
+    values just beside the point) is replaced by its value. None when not decided."""
+    from .api import evaluate, rational
+    expr = _as_expr(expr)
+    if _is_inf(point):
+        tok = _IN_RS_LIMIT.set(True)
+        try:
+            return _rootsum_limit(expr, x, point)
+        finally:
+            _IN_RS_LIMIT.reset(tok)
+    point = _as_expr(point)
+    sums = [n for n in _core_nodes(expr) if n.kind == "call" and n.name == "rootSum" and _depends(n, x)]
+    if not sums:
+        return None
+    repl = {}
+    for k, rs in enumerate(sums):
+        try:
+            v = substitute(rs, {x: point})
+            c = complex(evaluate(v, backend="arb", digits=20))
+            eps = rational(1, 10 ** 8)
+            for side in (point - eps, point + eps):
+                w = complex(evaluate(substitute(rs, {x: side}), backend="arb", digits=20))
+                if abs(w - c) > 1e-5 * max(1.0, abs(c)):
+                    return None
+        except Exception:  # noqa: BLE001 - a root at the point (a pole or a logarithmic singularity)
+            return None
+        repl[rs] = (symbol(f"wsRootSumValue{k}"), v)
+    from .api import replace
+    e2 = expr
+    for rs, (sym, _) in repl.items():
+        e2 = replace(e2, rs, sym)
+    w = limit(e2, x, point, direction) if _depends(e2, x) else e2
+    if not isinstance(w, Expr):
+        return None
+    return substitute(w, {sym: v for sym, v in repl.values()})

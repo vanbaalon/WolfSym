@@ -183,6 +183,10 @@ struct Consts {
     bool have_reg = false;
     cd rprod;                     // prod 1/Gamma(b_j)
     double e_reg = 0;
+    // q+1Fq: the connection coefficients of the expansion at infinity (DLMF 16.8.8), one per upper parameter
+    bool have_inf = false, ok_inf = false;
+    std::vector<cd> cinf;
+    std::vector<double> einf;
 };
 
 // Exact (to double) constants by Arb for parameters shared by a batch.
@@ -310,6 +314,40 @@ void arb_consts(Kind kind, int p, int q, const cd* par, Consts& K) {
         }
         if (!get(r.v, K.rprod, K.e_reg)) K.rprod = cd(kInf, 0);
     }
+    if (kind == kPFQ && p == q + 1) {
+        // C_j = prod_(k != j) Gamma(a_k - a_j) / Gamma(a_k) * prod_l Gamma(b_l) / Gamma(b_l - a_j)
+        K.have_inf = true;
+        K.ok_inf = true;
+        for (int j = 0; j < p && K.ok_inf; ++j)
+            for (int k = 0; k < p; ++k)
+                if (k != j && (exact_int_diff(par[k], par[j]) || int_dist(par[k] - par[j]) < 0.02)) K.ok_inf = false;
+        if (K.ok_inf) {
+            K.cinf.assign(p, cd(0.0));
+            K.einf.assign(p, 0.0);
+            for (int j = 0; j < p && K.ok_inf; ++j) {
+                acb_one(r.v);
+                acb_set_cd(a.v, par[j]);
+                for (int k = 0; k < p; ++k) {
+                    if (k == j) continue;
+                    acb_set_cd(b.v, par[k]);
+                    acb_sub(t.v, b.v, a.v, prec);
+                    acb_gamma(t.v, t.v, prec);
+                    acb_mul(r.v, r.v, t.v, prec);
+                    acb_rgamma(t.v, b.v, prec);
+                    acb_mul(r.v, r.v, t.v, prec);
+                }
+                for (int l = 0; l < q; ++l) {
+                    acb_set_cd(b.v, par[p + l]);
+                    acb_gamma(t.v, b.v, prec);
+                    acb_mul(r.v, r.v, t.v, prec);
+                    acb_sub(t.v, b.v, a.v, prec);
+                    acb_rgamma(t.v, t.v, prec);
+                    acb_mul(r.v, r.v, t.v, prec);
+                }
+                if (!get(r.v, K.cinf[j], K.einf[j])) K.ok_inf = false;
+            }
+        }
+    }
 }
 
 void ensure_c(const cd* par, Consts& K) {
@@ -365,6 +403,23 @@ void ensure_m(cd a, cd b, Consts& K) {
     K.e_m = gamma_relerr(a) + gamma_relerr(b) + gamma_relerr(b - a);
 }
 
+// |fl(x + y) - (x + y)|, exactly (TwoSum on each part)
+double sum_rounding(cd x, cd y) {
+    auto two = [](double p, double q) {
+        double s = p + q, bp = s - p;
+        return std::fabs((p - (s - bp)) + (q - bp));
+    };
+    return std::hypot(two(x.real(), y.real()), two(x.imag(), y.imag()));
+}
+
+// relative error of Gamma(x) or 1/Gamma(x) caused by an absolute error dx of the argument: dx |psi(x)|, with
+// |psi(x)| <= log(|x| + 3) + 2 + pi + 1/dist(x, nonpositive integers) (the reflection formula near the poles)
+double gamma_arg_relerr(cd x, double dx) {
+    if (dx == 0) return 0;
+    double pole = x.real() < 0.5 ? 1.0 / std::max(int_dist(x), 1e-300) : 0.0;
+    return dx * (std::log(cabs(x) + 3.0) + 2.0 + kPi + pole);
+}
+
 void ensure_u(cd a, cd b, Consts& K) {
     if (K.have_u) return;
     K.have_u = true;
@@ -373,6 +428,9 @@ void ensure_u(cd a, cd b, Consts& K) {
     K.u1 = gamma_d(1.0 - b) * rgamma_d(a - b + 1.0);
     K.u2 = gamma_d(b - 1.0) * rgamma_d(a);
     K.e_u = gamma_relerr(1.0 - b) + gamma_relerr(a - b + 1.0) + gamma_relerr(b - 1.0) + gamma_relerr(a);
+    // the shifted arguments are rounded: near a pole of Gamma that dominates
+    K.e_u += gamma_arg_relerr(1.0 - b, sum_rounding(1.0, -b)) + gamma_arg_relerr(b - 1.0, sum_rounding(b, -1.0)) +
+             gamma_arg_relerr(a - b + 1.0, sum_rounding(a, -b) + sum_rounding(a - b, 1.0));
     K.ok_u = std::isfinite(cabs(K.u1)) && std::isfinite(cabs(K.u2));
 }
 
@@ -834,48 +892,275 @@ Point f11_point(const cd* par, cd z, const Options& opt, Consts& K) {
     return finish(best, bm);
 }
 
-Point u_point(const cd* par, cd z, const Options& opt, Consts& K) {
-    cd a = par[0], b = par[1];
-    if (z.imag() == 0 && z.real() < 0) z = cd(z.real(), 0.0);  // the cut: continuous from above
-    auto finish = [&](Val v, int m) -> Point {
-        if (!v.ok()) return {0.0, kInf, kInexact, (int8_t)m};
-        return {v.v, v.err, v.rel() <= opt.tol ? kFast : kInexact, (int8_t)m};
-    };
-    if (z == 0.0) return {0.0, kInf, kInexact, mNone};
+// U(a, b, z) for large |z| (DLMF 13.7.3): z^-a sum_s (a)_s (a1)_s / s! (-z)^-s with a1 = a - b + 1; `factor` times
+// the first omitted term estimates the remainder.
+Val u_asym(cd a, cd a1, cd z, double factor) {
+    cd mz = -z;
+    Val S = asymptotic_sum([&](int s) { return (a + double(s)) * (a1 + double(s)) / (double(s + 1) * mz); }, factor);
+    if (!S.ok()) return S;
+    cd P = cpow(z, -a);
+    return Val{P * S.v, cabs(P) * S.err + cabs(P * S.v) * (pow_relerr(z, -a) + 2 * kEps)};
+}
+
+double u_asym_factor(cd z) { return std::fabs(std::arg(z)) <= kPi / 2 ? 16.0 : 100.0; }
+
+// One Taylor step of Kummer's equation z w'' + (b - z) w' - a w = 0 from x by h: the transfer matrix T of the jet
+// (w, w') and the rounding / truncation error (E0, E1) of applying it to the jet (y0, y1), with the term weights of
+// ode_step (the series at x converges for |h| < |x|). The jet is advanced in place.
+struct KummerStep {
+    cd T[2][2];
+    double E0, E1;
+};
+
+bool kummer_step(cd a, cd b, cd x, cd h, cd& y0, cd& y1, KummerStep& st) {
+    cd q0 = b - x;
+    cd h2 = h * h;
+    double ah = cabs(h);
+    double AT[2][2];
+    for (int col = 0; col < 2; ++col) {
+        cd g0 = col == 0 ? cd(1.0) : cd(0.0);
+        cd g1 = col == 0 ? cd(0.0) : h;
+        cd S = g0 + g1, D = g1;
+        double aS = cabs(g0) * 2 + cabs(g1) * 3, aD = cabs(g1) * 3;
+        bool conv = false;
+        double tail = 0;
+        for (int n = 0; n < 800; ++n) {
+            double dn = n;
+            // c_{n+2} = -[(n+1)(n+b-x) c_{n+1} - (n+a) c_n] / (x (n+1)(n+2)), scaled g_n = c_n h^n
+            cd g2 = -((dn + 1) * (dn + q0) * g1 * h - (dn + a) * g0 * h2) / (x * ((dn + 1) * (dn + 2)));
+            S += g2;
+            D += (dn + 2) * g2;
+            double ag2 = cabs(g2);
+            aS += ag2 * (3.0 + 2.0 * dn);
+            aD += ag2 * (dn + 2) * (3.0 + 2.0 * dn);
+            double small = (cabs(g1) + ag2) * (dn + 3);
+            if (n >= 4 && small <= 0.05 * kEps * std::max(cabs(S) + cabs(D), 1e-300)) {
+                tail = 4 * small;
+                conv = true;
+                break;
+            }
+            g0 = g1;
+            g1 = g2;
+        }
+        if (!conv) return false;
+        st.T[0][col] = S;
+        st.T[1][col] = D / h;
+        AT[0][col] = aS + tail;
+        AT[1][col] = (aD + tail) / ah;
+    }
+    cd n0 = st.T[0][0] * y0 + st.T[0][1] * y1;
+    cd n1 = st.T[1][0] * y0 + st.T[1][1] * y1;
+    double ay0 = cabs(y0), ay1 = cabs(y1);
+    st.E0 = kEps * (AT[0][0] * ay0 + AT[0][1] * ay1 + 2 * cabs(n0));
+    st.E1 = kEps * (AT[1][0] * ay0 + AT[1][1] * ay1 + 2 * cabs(n1));
+    y0 = n0;
+    y1 = n1;
+    return std::isfinite(st.E0) && std::isfinite(st.E1) && std::isfinite(cabs(n0)) && std::isfinite(cabs(n1));
+}
+
+constexpr double kKummerStep = 2.0;  // step cap: the e^z solution makes the Taylor terms grow like |h|^n / n!
+
+// Taylor transport of the jet of U along the segment z0 -> z (both on one ray from 0, so the path never meets the
+// singular point or the cut). Error: every local error (E0, E1), and the anchor error (e0, e1), is carried to z by
+// the product of the later transfer matrices -- computed backwards as the first row of T_N ... T_k --, not by the
+// product of their absolute values: that would let the solution that shrinks along the path (U decreasing like
+// |z|^-a inward, or the e^z solution) inflate the relative error of the other. Safety factor 2 as for the Gauss ODE.
+Val kummer_transport(cd a, cd b, cd z0, cd z, cd y0, double e0, cd y1, double e1) {
+    Val r;
+    std::vector<KummerStep> steps;
+    steps.reserve(32);
+    cd cur = z0;
+    while (true) {
+        if (steps.size() > 400) return r;
+        cd h = z - cur;
+        double hmax = std::min(0.5 * cabs(cur), kKummerStep);
+        double ah = cabs(h);
+        bool last = ah <= hmax;
+        if (!last) h *= hmax / ah;
+        KummerStep st;
+        if (!kummer_step(a, b, cur, h, y0, y1, st)) return r;
+        if (!last) {
+            cd x1 = cur + h;
+            double dpos = 2.0 * kEps * cabs(x1);  // the jet sits at cur + h, the next centre is fl(cur + h)
+            cd y2 = (a * y0 - (b - x1) * y1) / x1;
+            st.E0 += dpos * cabs(y1);
+            st.E1 += dpos * cabs(y2);
+            cur = x1;
+        }
+        steps.push_back(st);
+        if (last) break;
+    }
+    cd r0 = 1.0, r1 = 0.0;  // first row of the product of the transfer matrices after the current step
+    double err = 0;
+    for (size_t k = steps.size(); k-- > 0;) {
+        const KummerStep& st = steps[k];
+        err += cabs(r0) * st.E0 + cabs(r1) * st.E1;
+        cd n0 = r0 * st.T[0][0] + r1 * st.T[1][0];
+        cd n1 = r0 * st.T[0][1] + r1 * st.T[1][1];
+        r0 = n0;
+        r1 = n1;
+    }
+    err += cabs(r0) * e0 + cabs(r1) * e1;
+    // the backward products are themselves rounded: a relative eps per step on the bound
+    err *= 1.0 + 4.0 * kEps * (double)steps.size();
+    if (!std::isfinite(err)) return r;
+    return Val{y0, 2.0 * err};
+}
+
+// Inward route: the jet (U, U' = -a U(a+1, b+1, .)) from the asymptotic series at z0 = R z/|z| far enough out for
+// the anchor to sit below tol / 5, transported in to z. Stable for Re z >= 0, where the other solution (~ e^z)
+// decays inwards, so errors in its direction shrink relative to U.
+Val u_inward(cd a, cd b, cd a1, cd z, double tol) {
+    Val none;
+    double rz = cabs(z);
+    double R = std::max(36.0, 2.5 * (cabs(a) + cabs(a1)) + 14.0);
+    for (int tries = 0; tries < 3; ++tries, R *= 1.5) {
+        if (rz >= R) continue;
+        cd z0 = z * (R / rz);
+        double f = u_asym_factor(z0);
+        Val U0 = u_asym(a, a1, z0, f);
+        if (!U0.ok() || U0.rel() > 0.2 * tol) continue;
+        Val V0 = u_asym(a + 1.0, a1, z0, f);
+        if (!V0.ok()) continue;
+        V0.err += cabs(V0.v) * kEps * cabs(a + 1.0) * (4.0 + cabs(std::log(z0)));  // rounding of a + 1
+        if (V0.rel() > 0.2 * tol) continue;
+        cd y1 = -a * V0.v;
+        return kummer_transport(a, b, z0, z, U0.v, U0.err, y1, cabs(a) * V0.err + 2 * kEps * cabs(y1));
+    }
+    return none;
+}
+
+constexpr double kOutwardRadius = 4.0;
+
+// Outward route: the jet from the connection formula (DLMF 13.2.42, and U' = -a U(a+1, b+1, .) through the same
+// constants) at z0 = 4 z/|z|, transported out to z. Stable for Re z < 0, where U is the dominant solution and the
+// other one (~ e^z) decays outwards. Needs b not an integer.
+Val u_outward(cd a, cd b, cd a1, cd z, Consts& K) {
+    Val none;
+    double rz = cabs(z);
+    if (rz <= kOutwardRadius || rz > kOutwardRadius + 150.0 * kKummerStep) return none;
+    ensure_u(a, b, K);
+    if (!K.ok_u) return none;
+    cd z0 = z * (kOutwardRadius / rz);
+    Val U0 = tf_pair(K.u1, K.e_u, 1.0, 0.0, series11(a, b, z0), K.u2, K.e_u, cpow(z0, 1.0 - b),
+                     pow_relerr(z0, 1.0 - b), series11(a1, 2.0 - b, z0));
+    if (!U0.ok()) return none;
+    // U' = (a/b) Gamma(1-b)/Gamma(a1) M(a+1, b+1, z) - (b-1) Gamma(b-1)/Gamma(a) z^-b M(a1, 1-b, z)
+    Val D0 = tf_pair(K.u1 * (a / b), K.e_u + 2 * kEps, 1.0, 0.0, series11(a + 1.0, b + 1.0, z0),
+                     -(b - 1.0) * K.u2, K.e_u + 2 * kEps, cpow(z0, -b), pow_relerr(z0, -b),
+                     series11(a1, 1.0 - b, z0));
+    if (!D0.ok()) return none;
+    return kummer_transport(a, b, z0, z, U0.v, U0.err, D0.v, D0.err);
+}
+
+Val u_value(cd a, cd b, cd z, const Options& opt, Consts& K, bool reflect, int& bm);
+
+// Reflection route for Re z < 0: DLMF 13.2.41 solved for U, with sigma = +1 for Im z >= 0 and -1 below,
+//   U(a, b, z) = Gamma(b - a) e^(-sigma pi i a) [M~(a, b, z) - e^(-sigma pi i (b - a)) e^z U(b - a, b, -z) / Gamma(a)].
+// There M~ (Kummer's transformation or its asymptotics) is dominated by its U part and the subtracted e^z solution
+// is the small one, so nothing cancels; U(b - a, b, -z) lies in the right half-plane (asymptotics, connection or the
+// inward route). Any b; needs b - a not a nonpositive integer.
+Val u_reflect(cd a, cd b, cd z, const Options& opt, Consts& K) {
+    Val none;
+    ensure_m(a, b, K);
+    if (K.rgba == 0.0 || !std::isfinite(cabs(K.rgba)) || !std::isfinite(cabs(K.rga))) return none;
+    Point m;
+    long nb;
+    if (is_nonpos_int(b, &nb)) {
+        if (nb > 60) return none;
+        // DLMF 13.2.5 and Kummer's transformation: M~(a, -n, z) = (a)_(n+1) z^(n+1) / (n+1)! e^z M(1 - a, n + 2, -z).
+        // Not M(a + n + 1, n + 2, z): rounding a + n + 1 would perturb the difference of the parameters, to which M
+        // is sensitive when it is small. The rounding of 1 - a (relative) costs eps |1 - a| d(log M)/d(param).
+        Options mo = opt;
+        mo.regularized = false;
+        cd par[2] = {1.0 - a, double(nb + 2)};
+        Consts K3;
+        m = f11_point(par, -z, mo, K3);
+        cd c = std::exp(z);
+        for (long k = 0; k <= nb; ++k) c *= (a + double(k)) * z / double(k + 1);
+        m.err = cabs(c) * m.err + cabs(c * m.v) * kEps *
+                                      (4.0 + cabs(z) + 3.0 * double(nb + 1) + cabs(1.0 - a) * (4.0 + cabs(std::log(-z))));
+        m.v *= c;
+    } else {
+        Options ro = opt;
+        ro.regularized = true;
+        cd par[2] = {a, b};
+        m = f11_point(par, z, ro, K);
+    }
+    if (!std::isfinite(m.err) || !std::isfinite(cabs(m.v))) return none;
+    Consts K2;
+    int m2;
+    Val W = u_value(b - a, b, -z, opt, K2, false, m2);
+    if (!W.ok()) return none;
+    // b - a is rounded: it perturbs 1/Gamma(b - a) (unless the batch constants came exactly from Arb), the phase
+    // and U(b - a, b, -z) -- bounded by |d log U / d a| <= 4 + |log z| + 1/dist(b - a, nonpositive integers)
+    cd d = b - a;
+    double dd = sum_rounding(b, -a);
+    double ed = gamma_arg_relerr(d, dd);
+    W.err += cabs(W.v) * dd * (4.0 + cabs(std::log(-z)) + 1.0 / std::max(int_dist(d), 1e-300));
+    double sg = std::signbit(z.imag()) ? -1.0 : 1.0;
+    cd ph = std::exp(cd(0, -sg * kPi) * d) * std::exp(z) * K.rga;
+    cd corr = ph * W.v;
+    double ecorr = cabs(ph) * W.err + cabs(corr) * (K.e_m + kPi * dd + kEps * (6 + kPi * cabs(d) + cabs(z)));
+    cd D = m.v - corr;
+    double eD = m.err + ecorr + kEps * cabs(D);
+    cd f = std::exp(cd(0, -sg * kPi) * a) / K.rgba;
+    cd v = f * D;
+    return Val{v, cabs(f) * eD + cabs(v) * (K.e_m + ed + kEps * (4 + kPi * cabs(a)))};
+}
+
+// U by the first route that reaches opt.tol (else the best estimate); bm receives the route.
+Val u_value(cd a, cd b, cd z, const Options& opt, Consts& K, bool reflect, int& bm) {
     double rz = cabs(z);
     cd a1 = a - b + 1.0;
-    auto asym = [&](double factor) {
-        cd mz = -z;
-        Val S = asymptotic_sum([&](int s) { return (a + double(s)) * (a1 + double(s)) / (double(s + 1) * mz); },
-                               factor);
-        if (!S.ok()) return S;
-        cd P = cpow(z, -a);
-        return Val{P * S.v, cabs(P) * S.err + cabs(P * S.v) * (pow_relerr(z, -a) + 2 * kEps)};
-    };
-    if (is_nonpos_int(a) || is_nonpos_int(a1)) return finish(asym(0.0), mTerminating);
+    bm = mNone;
+    if (is_nonpos_int(a) || is_nonpos_int(a1)) {
+        bm = mTerminating;
+        return u_asym(a, a1, z, 0.0);
+    }
     double rasy = std::max(22.0, 2.5 * (cabs(a) + cabs(a1)));
     Val best;
-    int bm = mNone;
-    if (rz >= rasy) {
-        double ph = std::fabs(std::arg(z));
-        best = asym(ph <= kPi / 2 ? 16.0 : 100.0);
-        bm = mAsymptotic;
-        if (best.ok() && best.rel() <= opt.tol) return finish(best, bm);
-    }
-    if (rz <= 4.0) {
+    auto consider = [&](const Val& v, int m) {
+        if (v.ok() && (!best.ok() || v.rel() < best.rel())) {
+            best = v;
+            bm = m;
+        }
+        return best.ok() && best.rel() <= opt.tol;
+    };
+    if (rz >= rasy && consider(u_asym(a, a1, z, u_asym_factor(z)), mAsymptotic)) return best;
+    if (rz <= kOutwardRadius) {
         ensure_u(a, b, K);
         if (K.ok_u) {
             Val M1 = series11(a, b, z);
             Val M2 = series11(a1, 2.0 - b, z);
             cd P2 = cpow(z, 1.0 - b);
-            Val v = tf_pair(K.u1, K.e_u, 1.0, 0.0, M1, K.u2, K.e_u, P2, pow_relerr(z, 1.0 - b), M2);
-            if (v.ok() && (!best.ok() || v.rel() < best.rel())) {
-                best = v;
-                bm = mConnection;
-            }
+            if (consider(tf_pair(K.u1, K.e_u, 1.0, 0.0, M1, K.u2, K.e_u, P2, pow_relerr(z, 1.0 - b), M2), mConnection))
+                return best;
         }
     }
-    return finish(best, bm);
+    // Routes that keep U clear of the e^z solution: for Re z >= 0 the inward transport; for Re z < 0 the reflection
+    // to -z, then the outward transport. Near the imaginary axis (|cos ph z| < 1/2), where neither direction
+    // amplifies much, the other side's route is tried as well.
+    double cs = z.real() / rz;
+    bool near_axis = std::fabs(cs) < 0.5;
+    if (cs >= 0) {
+        if (consider(u_inward(a, b, a1, z, opt.tol), mODE)) return best;
+        if (reflect && near_axis && consider(u_reflect(a, b, z, opt, K), mConnection)) return best;
+    } else {
+        if (reflect && consider(u_reflect(a, b, z, opt, K), mConnection)) return best;
+        if (consider(u_outward(a, b, a1, z, K), mODE)) return best;
+        if (near_axis && consider(u_inward(a, b, a1, z, opt.tol), mODE)) return best;
+    }
+    return best;
+}
+
+Point u_point(const cd* par, cd z, const Options& opt, Consts& K) {
+    if (z.imag() == 0 && z.real() < 0) z = cd(z.real(), 0.0);  // the cut: continuous from above
+    if (z == 0.0) return {0.0, kInf, kInexact, mNone};
+    int m;
+    Val v = u_value(par[0], par[1], z, opt, K, true, m);
+    if (!v.ok()) return {0.0, kInf, kInexact, (int8_t)m};
+    return {v.v, v.err, v.rel() <= opt.tol ? kFast : kInexact, (int8_t)m};
 }
 
 Point f01_point(const cd* par, cd z, const Options& opt, Consts& K) {
@@ -935,6 +1220,338 @@ Point f01_point(const cd* par, cd z, const Options& opt, Consts& K) {
     return finish(best, bm);
 }
 
+// ---------------------------------------------------------------- q+1Fq outside the disk: ODE transport
+
+// The generalized hypergeometric operator theta prod_j (theta + b_j - 1) - x prod_i (theta + a_i) (order r = p = q + 1)
+// in the D = d/dx form sum_k (al[k] x^k - be[k] x^(k+1)) D^k, from theta^n = sum_k S(n, k) x^k D^k (Stirling numbers
+// of the second kind). Leading coefficient x^r (1 - x): singular points 0, 1 (and infinity).
+struct PfqOde {
+    int r = 0;
+    std::vector<cd> al, be;
+};
+
+PfqOde make_pfq_ode(const cd* a, int p, const cd* b, int q) {
+    std::vector<cd> P0{0.0, 1.0}, P1{1.0};
+    auto mul = [](std::vector<cd>& P, cd c) {  // P(theta) *= (theta + c)
+        std::vector<cd> R(P.size() + 1, cd(0.0));
+        for (size_t i = 0; i < P.size(); ++i) {
+            R[i] += c * P[i];
+            R[i + 1] += P[i];
+        }
+        P.swap(R);
+    };
+    for (int j = 0; j < q; ++j) mul(P0, b[j] - 1.0);
+    for (int i = 0; i < p; ++i) mul(P1, a[i]);
+    const int r = p;
+    std::vector<std::vector<double>> S(r + 1, std::vector<double>(r + 1, 0.0));
+    S[0][0] = 1;
+    for (int n = 1; n <= r; ++n)
+        for (int k = 1; k <= n; ++k) S[n][k] = k * S[n - 1][k] + S[n - 1][k - 1];
+    PfqOde L;
+    L.r = r;
+    L.al.assign(r + 1, cd(0.0));
+    L.be.assign(r + 1, cd(0.0));
+    for (int n = 0; n <= r; ++n)
+        for (int k = 0; k <= n; ++k) {
+            L.al[k] += P0[n] * S[n][k];
+            L.be[k] += P1[n] * S[n][k];
+        }
+    return L;
+}
+
+// One Taylor step from x by h: the transfer matrix Tu of the jet u (u[i] = y^(i)(x) / i!, i < r; u' = Tu u at x + h)
+// and the local rounding / truncation error E (absolute, per component) of applying it to u. The recurrence runs on
+// scaled coefficients G_n = g_n h^n of the local expansion y(x + t) = sum g_n t^n: for every N,
+//   sum_k sum_j chat[k][j] ff(N + k - j, k) G_(N+k-j) = 0,  chat[k][j] = [t^j] c_k(x + t) h^(r - k + j),
+// solved for G_(N+r) (chat[r][0] = x^r (1 - x) != 0 inside the disk of convergence |h| < min(|x|, |x - 1|)).
+struct PfqStep {
+    std::vector<cd> T;  // r x r, row-major, unscaled: u'_m = sum_c T[m r + c] u_c
+    std::vector<double> E;
+};
+
+bool pfq_ode_step(const PfqOde& L, cd x, cd h, std::vector<cd>& u, PfqStep& st) {
+    const int r = L.r;
+    // shifted, scaled coefficients
+    std::vector<std::vector<cd>> C(r + 1);
+    std::vector<cd> xp(r + 2, cd(1.0)), hp(2 * r + 3, cd(1.0));
+    for (int i = 1; i < (int)xp.size(); ++i) xp[i] = xp[i - 1] * x;
+    for (int i = 1; i < (int)hp.size(); ++i) hp[i] = hp[i - 1] * h;
+    for (int k = 0; k <= r; ++k) {
+        C[k].assign(k + 2, cd(0.0));
+        double bin = 1;  // C(k, j)
+        double bin1 = 1;  // C(k + 1, j)
+        for (int j = 0; j <= k + 1; ++j) {
+            cd c = 0.0;
+            if (j <= k) c += L.al[k] * bin * xp[k - j];
+            c -= L.be[k] * bin1 * xp[k + 1 - j];
+            C[k][j] = c * hp[r - k + j];
+            bin = bin * (k - j) / (j + 1);
+            bin1 = bin1 * (k + 1 - j) / (j + 1);
+        }
+    }
+    const cd lead = C[r][0];
+    if (lead == 0.0) return false;
+    auto ff = [](long m, int k) {  // m (m - 1) ... (m - k + 1)
+        double v = 1;
+        for (int i = 0; i < k; ++i) v *= double(m - i);
+        return v;
+    };
+    st.T.assign((size_t)r * r, cd(0.0));
+    std::vector<double> AT((size_t)r * r, 0.0);
+    // all r columns at once: column c starts from G_i = delta_(i c), i < r; the recurrence coefficients of G_(N+d)
+    // (d = -1 .. r - 1) are shared: K_d(N) = sum_k chat[k][k - d] ff(N + d, k)
+    std::vector<std::vector<cd>> G(r);
+    std::vector<std::vector<cd>> out(r, std::vector<cd>(r, cd(0.0)));     // out[col][m]
+    std::vector<std::vector<double>> aout(r, std::vector<double>(r, 0.0));
+    std::vector<char> done(r, 0);
+    for (int col = 0; col < r; ++col) {
+        G[col].assign(r, cd(0.0));
+        G[col].reserve(160);
+        G[col][col] = 1.0;
+        double bin = 1;  // C(col, m): the initial term G_col = 1 contributes to every derivative m <= col
+        for (int m = 0; m <= col; ++m) {
+            out[col][m] = bin;
+            aout[col][m] = 2.0 * bin;
+            bin = bin * double(col - m) / double(m + 1);
+        }
+    }
+    std::vector<cd> Kd(r + 1);
+    int ndone = 0;
+    for (long N = 0; N < 900 && ndone < r; ++N) {
+        for (int d = -1; d < r; ++d) {
+            cd kd = 0.0;
+            long m = N + d;
+            if (m >= 0)
+                for (int k = std::max(0, d); k <= r; ++k) {
+                    int j = k - d;
+                    if (j > k + 1 || (k == r && j == 0)) continue;
+                    double f = ff(m, k);
+                    if (f != 0) kd += C[k][j] * f;
+                }
+            Kd[d + 1] = kd;
+        }
+        long n = N + r;
+        cd ld = lead * ff(n, r);
+        for (int col = 0; col < r; ++col) {
+            if (done[col]) continue;
+            std::vector<cd>& Gc = G[col];
+            cd sum = 0.0;
+            for (int d = -1; d < r; ++d)
+                if (N + d >= 0) sum += Kd[d + 1] * Gc[N + d];
+            cd g = -sum / ld;
+            Gc.push_back(g);
+            double ag = cabs(g);
+            double bin = 1;  // C(n, m)
+            for (int m = 0; m < r; ++m) {
+                out[col][m] += bin * g;
+                aout[col][m] += bin * ag * (3.0 + 2.0 * double(n) + 2.0 * r);
+                bin = bin * double(n - m) / double(m + 1);
+            }
+            // converged: the last r + 1 terms, weighted by the binomials of the derivatives, are negligible
+            if (N >= 4) {
+                double big = 0;
+                for (int i = 0; i <= r; ++i) big = std::max(big, cabs(Gc[n - i]));
+                double small = big * std::pow(double(n + 1), r - 1) * (r + 1);
+                double tot = 0;
+                for (int m = 0; m < r; ++m) tot += cabs(out[col][m]);
+                if (small <= 0.05 * kEps * std::max(tot, 1e-300)) {
+                    // tail of U'_m (absolute, scaled coordinates): ~ the last terms times C(n + 1, m), geometric
+                    double bin2 = 1;
+                    for (int m = 0; m < r; ++m) {
+                        aout[col][m] += 4 * big * bin2 * (r + 1) / kEps;
+                        bin2 = bin2 * double(n + 1 - m) / double(m + 1);
+                    }
+                    done[col] = 1;
+                    ++ndone;
+                }
+            }
+        }
+    }
+    if (ndone < r) return false;
+    // unscale: input u_col = U_col / h^col, output u'_m = U'_m / h^m
+    for (int col = 0; col < r; ++col)
+        for (int m = 0; m < r; ++m) {
+            cd f = hp[col] / hp[m];
+            st.T[(size_t)m * r + col] = out[col][m] * f;
+            AT[(size_t)m * r + col] = aout[col][m] * cabs(f);
+        }
+    std::vector<cd> nu(r, cd(0.0));
+    st.E.assign(r, 0.0);
+    for (int m = 0; m < r; ++m) {
+        double e = 0;
+        for (int c = 0; c < r; ++c) {
+            nu[m] += st.T[(size_t)m * r + c] * u[c];
+            e += AT[(size_t)m * r + c] * cabs(u[c]);
+        }
+        st.E[m] = kEps * (e + 2 * cabs(nu[m]));
+    }
+    for (int m = 0; m < r; ++m)
+        if (!std::isfinite(nu[m].real()) || !std::isfinite(nu[m].imag()) || !std::isfinite(st.E[m])) return false;
+    u.swap(nu);
+    return true;
+}
+
+// The connection coefficients of the expansion at infinity by Lanczos (parameters per point), when not from Arb.
+void ensure_inf(int p, int q, const cd* par, Consts& K) {
+    if (K.have_inf) return;
+    K.have_inf = true;
+    K.ok_inf = false;
+    if (p != q + 1) return;
+    for (int j = 0; j < p; ++j)
+        for (int k = 0; k < p; ++k)
+            if (k != j && (exact_int_diff(par[k], par[j]) || int_dist(par[k] - par[j]) < 0.02)) return;
+    K.cinf.assign(p, cd(0.0));
+    K.einf.assign(p, 0.0);
+    for (int j = 0; j < p; ++j) {
+        cd C = 1.0;
+        double e = 2 * kEps;
+        for (int k = 0; k < p; ++k) {
+            if (k == j) continue;
+            C *= gamma_d(par[k] - par[j]) * rgamma_d(par[k]);
+            e += gamma_relerr(par[k] - par[j]) + gamma_relerr(par[k]) + 2 * kEps;
+        }
+        for (int l = 0; l < q; ++l) {
+            C *= gamma_d(par[p + l]) * rgamma_d(par[p + l] - par[j]);
+            e += gamma_relerr(par[p + l]) + gamma_relerr(par[p + l] - par[j]) + 2 * kEps;
+        }
+        if (!std::isfinite(cabs(C))) return;
+        K.cinf[j] = C;
+        K.einf[j] = e;
+    }
+    K.ok_inf = true;
+}
+
+// q+1Fq for large |z| by the convergent expansion at infinity (DLMF 16.8.8; a_j - a_k not integers):
+//   sum_j C_j (-z)^(-a_j) q+1Fq(a_j, 1 + a_j - b_1, ..; 1 + a_j - a_k (k != j); 1/z),
+// (-z)^(-a_j) principal (z on the cut from below: ph(-z) = +pi). Cancellation between the terms shows in the estimate.
+Val pfq_infinity(const cd* par, int p, int q, cd z, Consts& K) {
+    Val none;
+    ensure_inf(p, q, par, K);
+    if (!K.ok_inf) return none;
+    cd w = 1.0 / z, mz = -z;
+    std::vector<cd> up(p), lo(q);
+    cd v = 0.0;
+    double e = 0;
+    for (int j = 0; j < p; ++j) {
+        if (K.cinf[j] == 0.0) continue;
+        cd aj = par[j];
+        up[0] = aj;
+        for (int l = 0; l < q; ++l) up[l + 1] = 1.0 + aj - par[p + l];
+        int m = 0;
+        for (int k = 0; k < p; ++k)
+            if (k != j) lo[m++] = 1.0 + aj - par[k];
+        Val S = series_pq(up.data(), p, lo.data(), q, w);
+        if (!S.ok()) return none;
+        cd P = cpow(mz, -aj);
+        cd t = K.cinf[j] * P * S.v;
+        double ep = pow_relerr(mz, -aj);
+        // the shifted parameters are rounded: the series' sensitivity is covered by the term weights of series_pq
+        e += cabs(K.cinf[j] * P) * S.err + cabs(t) * (K.einf[j] + ep + 3 * kEps);
+        v += t;
+    }
+    return Val{v, e + kEps * cabs(v)};
+}
+
+// q+1Fq(a; b; z) for |z| > 0.9 by Taylor transport of its ODE from s0 = 0.45 z/|z| (the series), with steps of half
+// the distance to the singular points 0 and 1, passing z = 1 on the side of Im z (below for z on the cut: the principal
+// branch, continuous from below). Error: every local error and the error of the initial jet carried to z by the first
+// row of the product of the later transfer matrices (computed backwards, as for Kummer's equation), not by products of
+// absolute values (which would let the solutions that are small at z inflate the error of F); safety factor 2.
+Val pfq_ode_transport(const cd* a, int p, const cd* b, int q, cd z) {
+    Val none;
+    const int r = p;
+    double rz = cabs(z);
+    cd s0 = rz > 0.45 ? z * (0.45 / rz) : z;
+    if (s0.imag() == 0 && z.imag() == 0 && std::signbit(z.imag())) s0 = cd(s0.real(), -0.0);
+    // initial jet: u_i = F^(i)(s0)/i! = prod (a)_i / (prod (b)_i i!) pFq(a + i; b + i; s0)
+    std::vector<cd> u(r), ai(p), bi(q);
+    std::vector<double> e(r);
+    cd coef = 1.0;
+    for (int i = 0; i < r; ++i) {
+        if (i > 0) {
+            cd num = 1.0, den = double(i);
+            for (int k = 0; k < p; ++k) num *= a[k] + double(i - 1);
+            for (int k = 0; k < q; ++k) den *= b[k] + double(i - 1);
+            if (den == 0.0) return none;
+            coef *= num / den;
+        }
+        if (coef == 0.0) {
+            u[i] = 0.0;
+            e[i] = 0.0;
+            continue;
+        }
+        for (int k = 0; k < p; ++k) ai[k] = a[k] + double(i);
+        for (int k = 0; k < q; ++k) bi[k] = b[k] + double(i);
+        Val S = series_pq(ai.data(), p, bi.data(), q, s0);
+        if (!S.ok()) return none;
+        u[i] = coef * S.v;
+        e[i] = cabs(coef) * S.err + 2.0 * double(i + 1) * kEps * cabs(u[i]);
+    }
+    if (s0 == z) return Val{u[0], e[0]};
+    PfqOde L = make_pfq_ode(a, p, b, q);
+    double sigma = std::signbit(z.imag()) ? -1.0 : 1.0;
+    cd wps[2];
+    int nw = 0;
+    if (z.real() > 1.0 && dist_point_segment(1.0, s0, z) < 0.4) wps[nw++] = cd(1.0, 0.5 * sigma);
+    wps[nw++] = z;
+    std::vector<PfqStep> steps;
+    steps.reserve(64);
+    cd cur = s0;
+    for (int w = 0; w < nw; ++w) {
+        cd target = wps[w];
+        while (true) {
+            cd h = target - cur;
+            double R = std::min(cabs(cur), cabs(cur - 1.0));
+            double hmax = 0.5 * R;
+            double ah = cabs(h);
+            bool last = ah <= 1.25 * hmax;  // no tiny last steps (the series still converges with ratio 0.625)
+            if (!last) h *= hmax / ah;
+            PfqStep st;
+            if (!pfq_ode_step(L, cur, h, u, st)) return none;
+            if (steps.size() > 3000) return none;
+            bool final_step = last && w == nw - 1;
+            if (!final_step) {
+                // the jet sits at cur + h exactly, the next centre is fl(cur + h): position drift times the slope
+                cd x1 = cur + h;
+                double dpos = 2.0 * kEps * cabs(x1);
+                // u_r from the ODE at x1: c_r(x1) r! u_r = -sum_k c_k(x1) k! u_k
+                cd s = 0.0, xk = 1.0;
+                double fk = 1;
+                for (int k = 0; k < r; ++k) {
+                    if (k > 0) fk *= k;
+                    s += (L.al[k] - L.be[k] * x1) * xk * fk * u[k];
+                    xk *= x1;
+                }
+                cd ur = -s / ((L.al[r] - L.be[r] * x1) * xk * (fk * r));
+                for (int m = 0; m < r; ++m) st.E[m] += dpos * double(m + 1) * cabs(m + 1 < r ? u[m + 1] : ur);
+            }
+            steps.push_back(std::move(st));
+            if (last) {
+                cur = target;
+                break;
+            }
+            cur += h;
+        }
+    }
+    std::vector<cd> row(r, cd(0.0)), nrow(r);
+    row[0] = 1.0;
+    double err = 0;
+    for (size_t k = steps.size(); k-- > 0;) {
+        const PfqStep& st = steps[k];
+        for (int m = 0; m < r; ++m) err += cabs(row[m]) * st.E[m];
+        for (int c = 0; c < r; ++c) {
+            cd s = 0.0;
+            for (int m = 0; m < r; ++m) s += row[m] * st.T[(size_t)m * r + c];
+            nrow[c] = s;
+        }
+        row.swap(nrow);
+    }
+    for (int m = 0; m < r; ++m) err += cabs(row[m]) * e[m];
+    err *= 1.0 + 4.0 * kEps * (double)steps.size() * r;
+    if (!std::isfinite(err)) return none;
+    return Val{u[0], 2.0 * err};
+}
+
 Point pfq_point(int p, int q, const cd* par, cd z, const Options& opt, Consts& K) {
     if (z.imag() == 0 && z.real() > 1.0) z = cd(z.real(), -0.0);
     for (int j = 0; j < q; ++j)
@@ -942,16 +1559,34 @@ Point pfq_point(int p, int q, const cd* par, cd z, const Options& opt, Consts& K
     if (z == 0.0 && !opt.regularized) return {1.0, 0.0, kFast, mExact};
     bool term = false;
     for (int i = 0; i < p; ++i) term = term || is_nonpos_int(par[i]);
-    if (!term && p == q + 1 && cabs(z) > 0.9) return {0.0, kInf, kInexact, mNone};
     if (!term && p > q + 1) return {0.0, kInf, kUnsupported, mNone};
-    Val v = series_pq(par, p, par + p, q, z, term ? (1 << 20) : 6000);
-    if (!v.ok()) return {0.0, kInf, kInexact, mNone};
+    bool ode = !term && p == q + 1 && cabs(z) > 0.75;  // the series stops converging fast beyond 0.75
+    if (ode && z == 1.0) return {0.0, kInf, kInexact, mNone};  // the singular point: the certified planner decides
+    int pm = term ? mTerminating : mDirect;
+    Val v;
+    if (ode) {
+        pm = mODE;
+        if (cabs(z) >= 1.8) {
+            v = pfq_infinity(par, p, q, z, K);
+            pm = mInvZ;
+        }
+        if (!v.ok() || v.rel() > opt.tol) {
+            Val w = pfq_ode_transport(par, p, par + p, q, z);
+            if (w.ok() && (!v.ok() || w.rel() < v.rel())) {
+                v = w;
+                pm = mODE;
+            }
+        }
+    } else {
+        v = series_pq(par, p, par + p, q, z, term ? (1 << 20) : 6000);
+    }
+    if (!v.ok()) return {0.0, kInf, kInexact, (int8_t)(ode ? mODE : mNone)};
     if (opt.regularized) {
         ensure_reg(p, q, par, K);
         v.err = cabs(K.rprod) * v.err + cabs(v.v * K.rprod) * (K.e_reg + kEps);
         v.v *= K.rprod;
     }
-    return {v.v, v.err, v.rel() <= opt.tol ? kFast : kInexact, (int8_t)(term ? mTerminating : mDirect)};
+    return {v.v, v.err, v.rel() <= opt.tol ? kFast : kInexact, (int8_t)pm};
 }
 
 // ---------------------------------------------------------------- Arb fallback / reference
@@ -1068,6 +1703,8 @@ Point eval_point(Kind kind, int p, int q, const cd* par, cd z, const Options& op
             r = pfq_point(p, q, par, z, opt, K);
     }
     if (r.status == kFast || opt.fallback == 0 || r.status == kUnsupported) return r;
+    // q+1Fq with |z| >= 1 is outside Arb's domain: keep the ODE estimate (flagged inexact)
+    if (kind == kPFQ && p == q + 1 && cabs(z) >= 1.0 && (r.method == mODE || r.method == mInvZ)) return r;
     Point a = arb_point(kind, p, q, par, z, opt, opt.tol);
     if (a.status == kInexact && std::isfinite(r.err) && r.err < a.err) return r;  // keep the better estimate
     return a;

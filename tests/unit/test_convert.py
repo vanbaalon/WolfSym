@@ -269,7 +269,7 @@ c = b /. b0 -> 1
 d = Re[Exp[I t]]
 l = PolyLog[2, 1/2] + Cot[x] + ArcSinh[y]
 """)
-    assert "polyLog(2, 1 / 2)" in ws and "1 / tan(x)" in ws
+    assert "polyLog(2, 1 / 2)" in ws and "cot(x)" in ws        # Cot is a head of its own (gap 6)
     out = io.StringIO()
     it = run_text(ws + """check(a = 2 y)
 check(d = cos(t))

@@ -127,6 +127,9 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::Hypergeometric2F1Regularized, "hypergeometric2F1Regularized", "Hypergeometric2F1Regularized", 4},
     {Builtin::AppellF1, "appellF1", "AppellF1", 6}, {Builtin::AppellF2, "appellF2", "AppellF2", 7},
     {Builtin::AppellF3, "appellF3", "AppellF3", 7}, {Builtin::AppellF4, "appellF4", "AppellF4", 6},
+    {Builtin::Sec, "sec", "Sec", 1},       {Builtin::Csc, "csc", "Csc", 1},
+    {Builtin::Cot, "cot", "Cot", 1},       {Builtin::Sech, "sech", "Sech", 1},
+    {Builtin::Csch, "csch", "Csch", 1},    {Builtin::Coth, "coth", "Coth", 1},
 };
 const BuiltinInfo* info(Builtin b) {
     for (const auto& i : kBuiltins)
@@ -260,8 +263,10 @@ Context::Context(ContextSettings s) : settings_(std::move(s)), shards_(new Shard
 Context* Context::get(const ContextSettings& s) {
     if (s.characteristic != 0 && (s.characteristic < 2 || !n_is_prime((ulong)s.characteristic)))
         throw UnsupportedDomainError("the characteristic must be 0 or a word-size prime");
-    static std::mutex mu;
-    static std::map<std::string, Context*> registry;  // contexts are immortal
+    // contexts are immortal, and so is the registry: threads that released the GIL may still look contexts up
+    // while exit() runs the static destructors
+    static std::mutex& mu = *new std::mutex;
+    static auto& registry = *new std::map<std::string, Context*>;
     std::lock_guard<std::mutex> lock(mu);
     std::string key = settings_key(s);
     auto it = registry.find(key);
@@ -398,7 +403,7 @@ const Head* Context::function(const std::string& name, int arity) {
         return builtin(b);
     }
     validate_name(name, "function");
-    if (name == "I" || name == "pi" || name == "inf" || name == "EulerGamma")  // protected names (FacetIR)
+    if (name == "I" || name == "pi" || name == "inf" || name == "EulerGamma" || name == "Catalan")  // protected names (FacetIR)
         throw DeclarationConflictError("'" + name + "' is a protected name");
     // Variadic heads: the noncommutative product, eta(u, s1, ..., sk), the
     // multiple zeta value mzv(s1, ..., sk) (written zeta(s1, ..., sk)), the

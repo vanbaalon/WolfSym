@@ -31,9 +31,9 @@ Expr raw_call(Context* ctx, const Head* h, std::vector<Expr> args) {
 }
 
 // Protected names: FacetIR reserves I and pi (v3 spec §5) and inf (infinity,
-// as in 0..inf); EulerGamma is WolfSymb's constant gamma_E.
+// as in 0..inf); EulerGamma is WolfSymb's constant gamma_E, Catalan Catalan's constant G.
 bool is_reserved_symbol_name(const std::string& n) {
-    return n == "I" || n == "pi" || n == "inf" || n == "EulerGamma";
+    return n == "I" || n == "pi" || n == "inf" || n == "EulerGamma" || n == "Catalan";
 }
 
 // floor of a rational, and the remainder in [0, 1).
@@ -475,6 +475,53 @@ static bool sin_pi_multiple(Context* ctx, const Num& q, Expr& out) {
     return true;
 }
 
+// asin(v), acos(v), atan(v) for v = q or q*sqrt(n) (q rational, n a positive integer) whose angle is a multiple of
+// pi/12 with denominator 1, 2, 3, 4 or 6: v^2 in {0, 1/4, 1/2, 3/4, 1} (sine) or {0, 1/3, 1, 3} (tangent).
+// Cheap and terminating (a structural match on canonical radicals), so an L0 rule.
+static bool inverse_trig_value(Context* ctx, Builtin b, const Expr& x, Expr& out) {
+    Num q, n(1);
+    if (x.kind() == Kind::Number) {
+        q = num_of(x);
+    } else if (x.kind() == Kind::Pow) {
+        auto& p = as<PowNode>(x);
+        if (!is_integer_number(p.base) || !is_number(p.exp) || num_of(p.exp) != Num(1, 2)) return false;
+        q = Num(1);
+        n = num_of(p.base);
+        if (!n.is_positive_real()) return false;
+    } else if (x.kind() == Kind::Mul) {
+        auto& m = as<MulNode>(x);
+        if (m.factors.size() != 1 || m.factors[0].kind() != Kind::Pow) return false;
+        auto& p = as<PowNode>(m.factors[0]);
+        if (!is_integer_number(p.base) || !is_number(p.exp) || num_of(p.exp) != Num(1, 2)) return false;
+        q = m.coeff;
+        n = num_of(p.base);
+        if (!n.is_positive_real()) return false;
+    } else {
+        return false;
+    }
+    if (!q.is_real()) return false;
+    int sign = q.is_negative_real() ? -1 : 1;
+    Num v2 = q * q * n;
+    long twelfths = -1;
+    if (b == Builtin::ATan) {
+        if (v2.is_zero()) twelfths = 0;
+        else if (v2 == Num(1, 3)) twelfths = 2;
+        else if (v2 == Num(1)) twelfths = 3;
+        else if (v2 == Num(3)) twelfths = 4;
+    } else {
+        if (v2.is_zero()) twelfths = 0;
+        else if (v2 == Num(1, 4)) twelfths = 2;
+        else if (v2 == Num(1, 2)) twelfths = 3;
+        else if (v2 == Num(3, 4)) twelfths = 4;
+        else if (v2 == Num(1)) twelfths = 6;
+    }
+    if (twelfths < 0) return false;
+    Num angle = Num(sign * twelfths, 12);              // asin / atan, in units of pi
+    if (b == Builtin::ACos) angle = Num(1, 2) - angle;  // acos(v) = pi/2 - asin(v)
+    out = angle.is_zero() ? ctx->zero() : mul(number(ctx, angle), constant(ctx, ConstantId::Pi));
+    return true;
+}
+
 // -u with a sum negated term by term (neg() of a sum is the product -1*(sum)).
 static Expr negated(const Expr& u) {
     return u.kind() == Kind::Add ? add(u.ctx(), {neg(u)}) : neg(u);
@@ -539,6 +586,8 @@ bool is_known_real(const Expr& e, int depth) {
                 case Builtin::Erf: case Builtin::Erfc: case Builtin::AiryAi: case Builtin::AiryBi:
                 case Builtin::AiryAiPrime: case Builtin::AiryBiPrime: case Builtin::SinIntegral:
                 case Builtin::SinhIntegral: case Builtin::Erfi: case Builtin::FresnelS: case Builtin::FresnelC:
+                case Builtin::Sec: case Builtin::Csc: case Builtin::Cot: case Builtin::Sech: case Builtin::Csch:
+                case Builtin::Coth:
                     return is_known_real(c.args[0], depth + 1);
                 default: return false;
             }
@@ -973,9 +1022,10 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         // all of C with the principal branches.
         case Builtin::Sin: case Builtin::Tan: case Builtin::Sinh: case Builtin::Tanh:
         case Builtin::ASin: case Builtin::ATan: case Builtin::ASinh: case Builtin::ATanh:
+        case Builtin::Csc: case Builtin::Cot: case Builtin::Csch: case Builtin::Coth:
             if (looks_negative(x)) return neg(call(head, {negated(x)}, ctx));
             break;
-        case Builtin::Cos: case Builtin::Cosh:
+        case Builtin::Cos: case Builtin::Cosh: case Builtin::Sec: case Builtin::Sech:
             if (looks_negative(x)) return call(head, {negated(x)}, ctx);
             break;
         case Builtin::Exp: {
@@ -1011,6 +1061,21 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         if (head->builtin == Builtin::Sin && have_s) return sv;
         if (head->builtin == Builtin::Cos && have_c) return cv;
         if (head->builtin == Builtin::Tan && have_s && have_c && !is_zero(cv)) return div(sv, cv);
+    }
+    // sec, csc, cot at the same multiples of pi (where finite): 1/cos, 1/sin, cos/sin.
+    if ((head->builtin == Builtin::Sec || head->builtin == Builtin::Csc || head->builtin == Builtin::Cot) &&
+        pi_multiple(x, q)) {
+        Expr sv, cv;
+        bool have_s = sin_pi_multiple(ctx, q, sv);
+        bool have_c = sin_pi_multiple(ctx, q + Num(1, 2), cv);
+        if (head->builtin == Builtin::Sec && have_c && !is_zero(cv)) return pow(cv, ctx->minus_one());
+        if (head->builtin == Builtin::Csc && have_s && !is_zero(sv)) return pow(sv, ctx->minus_one());
+        if (head->builtin == Builtin::Cot && have_s && have_c && !is_zero(sv)) return div(cv, sv);
+    }
+    // asin, acos, atan at the values of sin and tan at multiples of pi/12 folded above (L0: a structural match).
+    if (head->builtin == Builtin::ASin || head->builtin == Builtin::ACos || head->builtin == Builtin::ATan) {
+        Expr v;
+        if (inverse_trig_value(ctx, head->builtin, x, v)) return v;
     }
     switch (head->builtin) {
         case Builtin::Exp: {
@@ -1066,7 +1131,7 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         case Builtin::ASin: case Builtin::ATan: case Builtin::ASinh: case Builtin::ATanh:
             if (at(0)) return ctx->zero();
             break;
-        case Builtin::Cos: case Builtin::Cosh:
+        case Builtin::Cos: case Builtin::Cosh: case Builtin::Sec: case Builtin::Sech:
             if (at(0)) return ctx->one();
             break;
         case Builtin::ACos: case Builtin::ACosh:

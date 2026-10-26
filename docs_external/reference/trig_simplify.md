@@ -8,6 +8,7 @@
 ## Details
 
 - Measured by leaf count. `simplify` calls it when its result contains trigonometric functions.
+- A constant function is recognised: its value at π/3, π/4 or 1/3 (when exact) is tested by `trig_identity`, so sec(x)² − tan(x)² gives 1. sec, csc, cot and the hyperbolic reciprocals are understood (through exponentials).
 
 ## Examples
 
@@ -29,6 +30,15 @@ trig_simplify(2*sin(x)*cos(x))
 
 ```python
 trig_simplify(sin(x)**2 + cos(x)**2 + sin(2*x) - 2*sin(x)*cos(x))
+```
+```text
+= 1
+```
+
+### Scope
+
+```python
+trig_simplify(sec(x)**2 - tan(x)**2)
 ```
 ```text
 = 1

@@ -13,7 +13,12 @@ namespace wolfsymb::hypergeom {
 
 namespace {
 
-std::mutex g_hook_mutex;
+// Immortal (allocated once, never destroyed): evaluator threads that released the GIL may still take the lock while
+// the interpreter shuts down and static destructors run (the pattern of cpp/eta/eta.cpp; tests/unit/test_shutdown.py).
+std::mutex& hook_mutex() {
+    static std::mutex& m = *new std::mutex;
+    return m;
+}
 AppellHook* g_hook = nullptr;  // never freed (it may hold a Python object; freeing at exit is unsafe)
 
 // Index layout: number of parameters before (x, y).
@@ -162,7 +167,7 @@ void appell_evaluate(acb_t res, const CallNode& c, const std::function<const acb
     }
     AppellHook hook;
     {
-        std::lock_guard<std::mutex> lock(g_hook_mutex);
+        std::lock_guard<std::mutex> lock(hook_mutex());
         if (g_hook) hook = *g_hook;
     }
     if (!hook)
@@ -177,13 +182,13 @@ void appell_evaluate(acb_t res, const CallNode& c, const std::function<const acb
 }
 
 void set_appell_hook(AppellHook hook) {
-    std::lock_guard<std::mutex> lock(g_hook_mutex);
+    std::lock_guard<std::mutex> lock(hook_mutex());
     if (!g_hook) g_hook = new AppellHook();
     *g_hook = std::move(hook);
 }
 
 bool has_appell_hook() {
-    std::lock_guard<std::mutex> lock(g_hook_mutex);
+    std::lock_guard<std::mutex> lock(hook_mutex());
     return g_hook && *g_hook;
 }
 

@@ -2411,7 +2411,7 @@ def _delta(*a):
     raise ScriptError("delta(L) or delta(i, j)")
 
 
-_MMA_CONSTANTS = {"pi": "Pi", "EulerGamma": "EulerGamma"}
+_MMA_CONSTANTS = {"pi": "Pi", "EulerGamma": "EulerGamma", "Catalan": "Catalan"}
 
 
 def _mma_base_key(b):
@@ -3519,7 +3519,8 @@ LIBRARY = {
 }
 
 
-_REAL_OF_REAL = {"exp", "sin", "cos", "tan", "sinh", "cosh", "tanh", "atan", "asinh"}
+_REAL_OF_REAL = {"exp", "sin", "cos", "tan", "sinh", "cosh", "tanh", "atan", "asinh", "sec", "csc", "cot", "sech",
+                 "csch", "coth"}
 
 
 def _real_safe(e) -> bool:
@@ -3859,6 +3860,7 @@ BUILTINS = {
     "sin": api.sin, "cos": api.cos, "tan": api.tan, "exp": api.exp, "log": api.log, "sqrt": api.sqrt,
     "sinh": api.sinh, "cosh": api.cosh, "tanh": api.tanh, "asin": api.asin, "acos": api.acos, "atan": api.atan,
     "asinh": api.asinh, "acosh": api.acosh, "atanh": api.atanh, "hpl": api.hpl, "mpl": api.mpl,
+    "sec": api.sec, "csc": api.csc, "cot": api.cot, "sech": api.sech, "csch": api.csch, "coth": api.coth,
     "arg": _numeric_aware(lambda z: api.arg(_num(z))), "atan2": lambda y, x: api.atan2(_num(y), _num(x)),
     "gamma": api.gamma, "zeta": api.zeta,
     **{name: (lambda f: lambda *a: f(*[_num(v) for v in a]))(getattr(api, name))
@@ -3979,6 +3981,7 @@ BUILTINS = {
 }
 
 CONSTANTS = {"I": lambda: api.I, "pi": lambda: api.pi, "inf": lambda: api.oo, "EulerGamma": lambda: api.EulerGamma,
+             "Catalan": lambda: api.Catalan,
              "All": lambda: api.symbol("All"),
              "oo": lambda: api.oo, "true": lambda: True, "false": lambda: False}
 

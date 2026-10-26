@@ -14,6 +14,7 @@
 ## Details
 
 - Moves: expand, together, cancel, factor, factor_terms, apart, collect, pairwise merges of terms, the assumption-guarded rules (`sqrt` and `log` of quantities known positive or negative from the symbols' declarations, exp(log z) = z, log(exp z) = z for real z) and the Pythagorean rewrites (sin² + cos² = 1, cosh² − sinh² = 1).
+- Exact values first (`trig.exact_values`, the simplify level of the L0 rules): sin, cos, tan, sec, csc, cot at rational multiples of π with denominators 5, 8, 10, 12 (nested radicals; 1, 2, 3, 4, 6 are folded when built), asin, acos, atan at those values (atan(2 − √3) = π/12), polygamma(1, 1/4) = π² + 8 Catalan and polygamma(1, 3/4) = π² − 8 Catalan. Expressions with sec, csc, cot (sech, csch, coth) are also searched through sin and cos (and tan through sin/cos), and trigonometric results go through `trig_simplify` (constants detected: sec² − tan² → 1).
 - Deterministic: the search is bounded by `max_states` (200) expanded states and `patience` (50 expansions without improvement), never by the clock, so the result is the same on every machine. `budget=Budget(seconds=s)` is only a hard abort (default 60 s), reported as status `"time"`.
 - Domain conditions: cancelling a common factor drops points where it vanishes; `report=True` lists those factors in `conditions` (the result equals the input wherever they are nonzero).
 - Report keys: `value`, `cost_before`, `cost_after`, `trace` (`{action, result, cost}` from the input to `value`), `states`, `status` (`"complete"`, `"stalled"`, `"budget"`, `"time"`), `trust` (`"certified"`: every step is an exact kernel operation) and `conditions`.
@@ -154,6 +155,29 @@ simplify(log(p**3))
 ```
 ```text
 = log(p^3)
+```
+
+### Exact values
+
+```python
+simplify(sin(pi/12)), simplify(cos(pi/5)), simplify(atan(2 - sqrt(3)))
+```
+```text
+= (sqrt(2) * (sqrt(3) - 1) / 4, (sqrt(5) + 1) / 4, pi / 12)
+```
+
+```python
+simplify(sec(x)**2 - tan(x)**2)
+```
+```text
+= 1
+```
+
+```python
+simplify(polygamma(1, Fraction(1, 4)) - pi**2)
+```
+```text
+= 8 * Catalan
 ```
 
 ### Scripts

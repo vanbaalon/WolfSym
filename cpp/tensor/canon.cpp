@@ -11,8 +11,9 @@ namespace wolfsymb::tensor {
 
 namespace {
 
-std::mutex groups_mutex;
-std::vector<std::shared_ptr<const Group>> groups;
+// immortal: threads that released the GIL may still canonicalize while exit() runs the static destructors
+std::mutex& groups_mutex = *new std::mutex;
+std::vector<std::shared_ptr<const Group>>& groups = *new std::vector<std::shared_ptr<const Group>>;
 
 struct State {
     std::vector<char> used;

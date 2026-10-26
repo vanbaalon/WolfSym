@@ -81,6 +81,7 @@ _SAME = {
     "SinIntegral": "sinIntegral", "CosIntegral": "cosIntegral", "SinhIntegral": "sinhIntegral",
     "CoshIntegral": "coshIntegral", "LogIntegral": "logIntegral", "Erfi": "erfi", "FresnelS": "fresnelS",
     "FresnelC": "fresnelC", "PolyLog": "polyLog",
+    "Sec": "sec", "Csc": "csc", "Cot": "cot", "Sech": "sech", "Csch": "csch", "Coth": "coth",
     "Hypergeometric0F1": "hypergeometric0F1", "Hypergeometric0F1Regularized": "hypergeometric0F1Regularized",
     "Hypergeometric1F1": "hypergeometric1F1", "Hypergeometric1F1Regularized": "hypergeometric1F1Regularized",
     "HypergeometricU": "hypergeometricU", "Hypergeometric2F1": "hypergeometric2F1",
@@ -124,7 +125,8 @@ _GRAPHICS = {"LogPlot", "LogLogPlot", "LogLinearPlot", "ListLogPlot",
              "Histogram", "BarChart", "PieChart", "Manipulate", "Animate", "ArrayPlot", "MatrixPlot",
              "GraphPlot", "Graph", "Export", "ListDensityPlot", "ListContourPlot", "SmoothHistogram"}
 _CONSTANTS = {"Pi": S("pi"), "I": S("I"), "Infinity": S("inf"), "True": S("true"), "False": S("false"),
-              "EulerGamma": S("EulerGamma"), "E": C("exp", I_(1)), "Degree": C("/", S("pi"), I_(180))}
+              "EulerGamma": S("EulerGamma"), "Catalan": S("Catalan"), "E": C("exp", I_(1)),
+              "Degree": C("/", S("pi"), I_(180))}
 
 _GREEK = {}
 for _ch in "αβγδεζηθικλμνξοπρστυφχψωϵϑϕϖϱςΓΔΘΛΞΠΣΥΦΨΩ":
@@ -164,7 +166,7 @@ def ident(name: str) -> str:
     s = "".join(out) or "x"
     if not s[0].isalpha():
         s = "v" + s
-    if s in ("I", "pi", "inf", "EulerGamma") or s in _reserved():
+    if s in ("I", "pi", "inf", "EulerGamma", "Catalan") or s in _reserved():
         s = s + "X"       # a notebook's own name that is a script word (eta, delta, sum, table, ...)
     return s
 
@@ -803,10 +805,6 @@ _SPECIAL = {
     "Set": assignment, "SetDelayed": assignment, "CompoundExpression": compound,
     "Module": scoping, "Block": lambda a: scoping(a, "dynamicBlock"), "With": scoping, "Function": function,
     "Table": lambda a: binder_form("table", a[0], a[1:]), "Sum": lambda a: binder_form("sum", a[0], a[1:]),
-    # reciprocal trigonometric functions: Cot[x] -> 1/tan(x), ...
-    **{h: (lambda f: lambda a: C("/", I_(1), C(f, conv(a[0]))))(f)
-       for h, f in (("Cot", "tan"), ("Sec", "cos"), ("Csc", "sin"), ("Coth", "tanh"), ("Sech", "cosh"),
-                    ("Csch", "sinh"))},
     "ArcCot": lambda a: C("atan", C("/", I_(1), conv(a[0]))),
     # ArcTan[x, y] is atan2(y, x)
     "ArcTan": lambda a: C("atan2", conv(a[1]), conv(a[0])) if len(a) == 2 else C("atan", *[conv(x) for x in a]),

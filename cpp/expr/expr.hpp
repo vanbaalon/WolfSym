@@ -37,7 +37,8 @@ enum class Kind : uint8_t {
     SuperMul = 8,    // reserved for supercommutative products
 };
 
-enum class ConstantId : uint8_t { Pi = 0, E = 1, EulerGamma = 2 };
+// Catalan: Catalan's constant G = beta(2) = 0.9159655941... (Mathematica Catalan, LaTeX G).
+enum class ConstantId : uint8_t { Pi = 0, E = 1, EulerGamma = 2, Catalan = 3 };
 
 // Symbol assumptions, closed under implication by normalize_assumptions().
 enum Assumption : uint32_t {
@@ -127,6 +128,9 @@ enum class Builtin : uint8_t {
     // F1(a, b1, b2, c, x, y), F2(a, b1, b2, c1, c2, x, y), F3(a1, a2, b1, b2, c, x, y), F4(a, b, c1, c2, x, y).
     // Rules in hypergeom/appell.cpp.
     AppellF1, AppellF2, AppellF3, AppellF4,
+    // Reciprocal trigonometric and hyperbolic functions (Mathematica Sec, Csc, Cot, Sech, Csch, Coth): real heads
+    // with their own derivatives and numerics; sec(x) is not rewritten to 1/cos(x) at L0 (integrate does it).
+    Sec, Csc, Cot, Sech, Csch, Coth,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their

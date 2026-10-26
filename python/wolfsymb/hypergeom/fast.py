@@ -14,7 +14,12 @@ complex doubles by a polyalgorithm in C++ (cpp/hypergeom/fast.cpp):
 - 1F1: series (Kummer's transformation for Re z < 0), DLMF 13.7.2 for large |z|.
 - U: DLMF 13.7.3 for large |z| (exact when terminating), DLMF 13.2.42 for small |z|.
 - 0F1: series, the Hankel expansion of I_(b-1)(2 sqrt z) (DLMF 10.40.5) for large |z|.
-- pFq: the series for p <= q, and for p = q + 1 with |z| <= 0.9.
+- pFq: the series for p <= q, and for p = q + 1 with |z| <= 0.75; beyond, for q+1Fq, the convergent expansion at
+  infinity (DLMF 16.8.8, |z| >= 1.8, upper parameters not differing by integers) and Taylor transport of the
+  generalized hypergeometric equation (order q + 1) from 0.45 z/|z| (steps of half the distance to 0 and 1, z = 1
+  passed on the side of Im z: the principal branch, continuous from below on the cut). Arb has no method there, so
+  points whose estimate exceeds ``tol`` are recomputed by the certified planner (``hyper_eval``) when there are at
+  most ``certified_limit`` of them (a coarse subset), else flagged ``inexact`` (z = 1 itself: the planner).
 
 Every point carries an error estimate (rounding + truncation + cancellation, see fast.cpp). Points whose
 estimated relative error exceeds ``tol`` are recomputed by Arb at escalating precision (``fallback="arb"``: a
@@ -38,7 +43,7 @@ __all__ = ["FastResult", "FAST_STATUS", "FAST_METHODS", "hyper_fast", "hyp2f1_fa
 
 FAST_STATUS = ("fast", "arb", "inexact", "nonfinite", "unsupported")
 FAST_METHODS = ("exact", "direct", "pfaff", "one_minus_z", "inv_z", "inv_one_minus_z", "one_minus_inv_z", "ode",
-                "asymptotic", "kummer", "connection", "terminating", "arb", "none")
+                "asymptotic", "kummer", "connection", "terminating", "arb", "none", "planner")
 _FALLBACK = {"flag": 0, "none": 0, "arb": 1, "reference": 2}
 _KINDS = {"2f1": (2, 1), "1f1": (1, 1), "u": (1, 1), "0f1": (0, 1)}
 
@@ -116,7 +121,7 @@ def _complex_array(x) -> np.ndarray:
 
 def hyper_fast(kind: str, params, z, *, regularized: bool = False, tol: float = 1e-12, fallback: str = "arb",
                threads=None, p: int | None = None, q: int | None = None, max_prec: int = 2048,
-               method: str | None = None) -> FastResult:
+               method: str | None = None, certified_limit: int = 64) -> FastResult:
     """Evaluate a hypergeometric function at many complex double points.
 
     ``kind``: "2f1" (params a, b, c), "1f1" (a, b), "u" (a, b), "0f1" (b) or "pfq" (upper then lower, with ``p``,
@@ -125,6 +130,9 @@ def hyper_fast(kind: str, params, z, *, regularized: bool = False, tol: float = 
     ``tol``: relative tolerance of the error estimate; ``fallback``: "arb" (recompute failing points by Arb),
     "flag" (only mark them inexact) or "reference" (Arb for every point: reference values). ``threads``: worker
     threads (None: automatic for large batches). ``method``: force a 2F1 route (one of FAST_METHODS; testing).
+    ``certified_limit``: q+1Fq points outside the disk (and z = 1) that the fast routes do not resolve to ``tol``
+    are recomputed by the certified planner when there are at most this many (status ``arb``, method
+    ``planner``; with ``fallback="arb"`` only), else they stay ``inexact``.
     """
     kind = kind.lower()
     if kind not in _KINDS and kind != "pfq":
@@ -164,9 +172,60 @@ def hyper_fast(kind: str, params, z, *, regularized: bool = False, tol: float = 
         _core.hyp_fast_eval(kind, int(p), int(q), pmat.view(np.float64).reshape(-1), zflat.view(np.float64),
                             bool(regularized), float(tol), _FALLBACK[fallback], _threads(threads), int(max_prec),
                             force, values.view(np.float64), err, status, meth)
+    if n and kind == "pfq" and p == q + 1 and fallback == "arb" and certified_limit > 0:
+        _planner_fallback(p, q, pmat, zflat, bool(regularized), float(tol), int(certified_limit), values, err,
+                          status, meth)
     dt = time.perf_counter() - t0
     return FastResult(values.reshape(shape), err.reshape(shape), status.reshape(shape), meth.reshape(shape),
                       float(tol), kind, dt, tuple(params))
+
+
+def _exact_number(v: complex):
+    """The exact binary value of a complex double as an expression."""
+    from fractions import Fraction
+    from .. import api
+    re, im = Fraction(v.real), Fraction(v.imag)
+    e = api.rational(re.numerator, re.denominator)
+    if im:
+        e = e + api.rational(im.numerator, im.denominator) * api.I
+    return e
+
+
+def _planner_fallback(p, q, pmat, zflat, regularized, tol, limit, values, err, status, meth):
+    """q+1Fq points beyond Arb's disk that the fast routes left inexact: the certified planner, if few."""
+    idx = [i for i in range(zflat.size) if (status[i] == 2 or (status[i] == 4 and zflat[i] == 1))
+           and abs(zflat[i]) >= 0.75
+           and math.isfinite(zflat[i].real) and math.isfinite(zflat[i].imag)]
+    if not idx or len(idx) > limit:
+        return
+    from .. import api
+    from ..errors import ParameterPole, WolfSymbError
+    from .numeric import hyper_eval
+    digits = max(17, int(math.ceil(-math.log10(max(tol, 1e-300)))) + 3)
+    for i in idx:
+        row = pmat[0] if pmat.shape[0] == 1 else pmat[i]
+        a = [_exact_number(complex(v)) for v in row[:p]]
+        b = [_exact_number(complex(v)) for v in row[p:]]
+        z = zflat[i]
+        if z.imag == 0 and z.real > 1:        # the cut: continuous from below (the head's principal value)
+            z = complex(z.real, 0.0)
+        fn = api.hypergeometricPFQRegularized if regularized else api.hypergeometricPFQ
+        F = fn(a, b, _exact_number(z))
+        try:
+            r = hyper_eval(F, digits=digits)
+        except ParameterPole:
+            status[i] = 3
+            continue
+        except WolfSymbError:
+            continue
+        v = r.value
+        c = complex(v)
+        if not (math.isfinite(c.real) and math.isfinite(c.imag)):
+            continue
+        values[i] = c
+        err[i] = float(v.radius) + 2.3e-16 * abs(c)
+        status[i] = 1
+        meth[i] = FAST_METHODS.index("planner")
 
 
 def hyp2f1_fast(a, b, c, z, **kw) -> FastResult:

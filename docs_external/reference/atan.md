@@ -7,7 +7,7 @@
 
 ## Details
 
-- L0: atan(0) = 0, odd (atan(1 − x) → −atan(x − 1)). At a singular argument, series use atan(a) = ±π/2 − atan(1/a).
+- L0: atan(0) = 0, odd (atan(1 − x) → −atan(x − 1)); atan(1) = π/4, atan(√3) = π/3, atan(√3/3) = π/6 (a structural match on canonical radicals: cheap and terminating, so an L0 rule). simplify gives the values at the tangents of multiples of π/8, π/10, π/12 (atan(2 − √3) = π/12). At a singular argument, series use atan(a) = ±π/2 − atan(1/a).
 - Mathematica: `ArcTan[z]`.
 
 ## Examples
@@ -19,6 +19,13 @@ atan(1 - x)
 ```
 ```text
 = -atan(x - 1)
+```
+
+```python
+atan(1), atan(sqrt(3)), simplify(atan(2 - sqrt(3)))
+```
+```text
+= (pi / 4, pi / 3, pi / 12)
 ```
 
 ```python

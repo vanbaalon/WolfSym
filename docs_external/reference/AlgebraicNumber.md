@@ -31,7 +31,7 @@ a
 a.n(20), a.minimal_polynomial(t)
 ```
 ```text
-= (Ball(real='1.3247179572447460260', imag='0', radius=2.6534067356591678e-34, _re=1.324717957244746, _im=0.0, certified=True), t^3 - t - 1)
+= (Ball(real='1.3247179572447460260', imag='0', radius=2.66e-34, certified=True), t^3 - t - 1)
 ```
 
 ## Related functions

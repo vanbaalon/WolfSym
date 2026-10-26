@@ -110,6 +110,8 @@ def _real_roots(h, x, lo, hi):
     flo, fhi = _value(lo), _value(hi)
     for s in sols:
         r = s[x]
+        if not isinstance(r, Expr):
+            return None                       # an AlgebraicNumber (degree >= 3 factor): not an exact expression
         b = api.evaluate(r, backend="arb", digits=20)
         if b.imag and abs(float(b.imag)) > 1e-30:
             continue
@@ -124,6 +126,14 @@ def _breakpoints(f, x, lo, hi):
     found exactly."""
     pts = []
     for n in _nodes(f):
+        if n.kind == "pow" and x in api.free_symbols(n.args[0]) and n.args[1].is_number() \
+                and api.floor(n.args[1]) != n.args[1]:
+            # a branch point of a fractional power inside the interval: split there (each piece then has an
+            # endpoint singularity, which _segment removes by a substitution)
+            rs = _real_roots(n.args[0], x, lo, hi)
+            if rs:
+                pts.extend(rs)
+            continue
         if n.kind != "call" or x not in api.free_symbols(n):
             continue
         hs = []
@@ -167,6 +177,19 @@ def _resolve(f, x, mid):
     def resolve(n):
         if n.kind in ("number", "symbol", "constant") or x not in api.free_symbols(n):
             return n
+        if n.kind == "pow" and n.args[1].is_number() and api.floor(n.args[1]) != n.args[1] \
+                and not _core.has_imaginary(n.args[0]):
+            # a real base that is negative on the piece sits on the cut of the principal power: B^e =
+            # exp(I pi e) (-B)^e there (exact on the piece; Arb then integrates away from the cut)
+            base = resolve(n.args[0])
+            try:
+                bv = complex(api.evaluate(at(base), backend="arb", digits=15))
+            except Exception:  # noqa: BLE001
+                bv = None
+            if bv is not None and abs(bv.imag) < 1e-30 and bv.real < 0:
+                e = n.args[1]
+                return api.exp(api.I * api.pi * e) * (-base) ** e
+            return api.rebuild(n, [base, n.args[1]])
         if n.kind != "call":
             return api.rebuild(n, [resolve(a) for a in n.args])
         name = n.name
@@ -309,8 +332,25 @@ def _to_infinity(f, x, a, digits):
     s = api.symbol("wsQuadS")
     if _has_exp_decay(f, x):
         return _core.integrate_de_infinite(f, x, a, digits)      # exp-sinh: never evaluated at infinity
+    if not _regular_at(f, x, a):
+        # a branch point at a (x^(1/3) at 0): [a, a + 1] with the endpoint substitution, then the tail; one map
+        # for both ends leaves Arb's integrator a singular endpoint (seconds instead of milliseconds)
+        a1 = a + 1
+        return _combine(_segment(f, x, a, a1, digits), _to_infinity(f, x, a1, digits))
+    # [a, a + 1] directly and the tail by x = a + 1/u: for rational decay the integrand stays analytic with its
+    # poles where they were (the map x = a + (1 - s^2)/s^2 crowds them near the interval: seconds for Arb)
+    gi = _regularize(api.substitute(f, {x: a + 1 / s}) / s ** 2, s)
+    if _finite_at(gi, s, api.number(0)) and _regular_at(gi, s, api.number(0)):
+        head = _segment(f, x, a, a + 1, digits)
+        tail = _arb(gi, s, api.number(0), api.number(1), digits)
+        if tail[5] or tail[6]:
+            return _combine(head, tail)
     g = _regularize(api.substitute(f, {x: a + (1 - s ** 2) / s ** 2}) * 2 / s ** 3, s)
     if _finite_at(g, s, api.number(0)):
+        if not _regular_at(g, s, api.number(0)):
+            # a fractional power left at s = 0 (x^(1/3) decay): the endpoint substitution of _segment
+            u = api.symbol("wsQuadU")
+            return _segment(api.substitute(g, {s: u}), u, api.number(0), api.number(1), digits)
         return _arb(g, s, api.number(0), api.number(1), digits)
     return _core.integrate_de_infinite(f, x, a, digits)
 

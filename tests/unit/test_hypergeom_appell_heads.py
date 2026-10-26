@@ -281,3 +281,142 @@ def test_mathematica_reference_points(head):
     for p in agree:
         v = arb(_expr(p), 27)
         assert close(v, _mma(p), 25), (p["id"], p["x"], p["y"])
+
+
+# ---------------------------------------------------------------------------------------------- singular components
+# Points on components not through the origin (gap closure: hypergeom/locus.py and the unit-argument rules)
+
+G = api.gamma
+P1 = (R(1, 3), R(1, 2), R(2, 7), R(9, 4))            # F1: c - a - b1 = 17/12 > 0
+
+
+def _f1_unit(yv):
+    A, B1, B2, C = P1
+    return G(C) * G(C - A - B1) / (G(C - A) * G(C - B1)) * api.hypergeometric2F1(A, B2, C - B1, yv)
+
+
+@pytest.mark.parametrize("yv", [R(1, 2), R(-3), 2, R(1, 2) - 2 * I, 5])
+def test_f1_on_x_equal_1_closed_form(yv):
+    # the rule appell_f1_unit (evaluator hook) and the generic certified limit (multi_eval) agree with Gauss's sum
+    ref = arb(_f1_unit(yv), 40)
+    assert close(arb(api.appellF1(*P1, 1, yv), 30), ref, 28)
+    if yv not in (2, 5):     # on the cut y > 1 the generic route needs the below path (tested through the hook)
+        H = horn.appell_f1(*P1)
+        r = multi.multi_eval(H, (Fr(1), multi.qqi(yv)), digits=30)
+        assert r.ball.agrees(ref, 28)
+        assert any("limit" in t for t in r.germ.trace)
+
+
+def test_f1_generic_limit_complex_and_y_equal_1():
+    H = horn.appell_f1(*P1)
+    for yv in (1 + I, R(3, 2) + R(1, 2) * I):
+        r = multi.multi_eval(H, (Fr(1), multi.qqi(yv)), digits=30)
+        assert r.ball.agrees(arb(_f1_unit(yv), 40), 28)
+    A, B1, B2, C = P1         # y = 1 (symmetric rule), c - a - b2 > 0
+    ref = arb(G(C) * G(C - A - B2) / (G(C - A) * G(C - B2)) * api.hypergeometric2F1(A, B1, C - B2, R(1, 2)), 40)
+    assert close(arb(api.appellF1(*P1, R(1, 2), 1), 30), ref, 28)
+    assert reduce_head(api.appellF1(*P1, R(1, 2), 1))[1] == ["appell_f1_unit"]
+    assert reduce_head(api.appellF1(a, R(1, 2), R(2, 7), R(9, 4), 1, y)) is None   # condition not decided
+
+
+def test_limit_raises_when_infinite():
+    with pytest.raises(w.errors.NoCertifiedMethod, match="no finite limit"):
+        api.evaluate(api.appellF1(R(1, 3), R(1, 2), R(2, 7), R(3, 4), 1, R(1, 2)), backend="arb", digits=20)
+    with pytest.raises(w.errors.NoCertifiedMethod, match="no finite limit"):      # F4: exponent -17/6 on the conic
+        api.evaluate(api.appellF4(R(3, 2), R(5, 3), R(1, 2), R(1, 3), R(1, 4), R(1, 4)), backend="arb", digits=20)
+
+
+def test_f2_on_x_equal_1_and_x_plus_y_equal_1():
+    p = (R(1, 3), R(1, 2), R(2, 7), R(9, 4), R(5, 3))
+    v1 = arb(api.appellF2(*p, 1, R(-1, 5)), 30)
+    v2 = arb(api.appellF2(*p, R(1, 2), R(1, 2)), 30)
+    # Euler double integrals (Mathematica NIntegrate, ~12 digits)
+    assert close(v1, mp.mpf("1.10863130916925"), 11)
+    assert close(v2, mp.mpf("1.0890893696862254"), 12)
+    # convergence of the principal values toward the limit (deviation ~ delta: the analytic part)
+    near = arb(api.appellF2(*p, 1 - R(1, 10 ** 8), R(-1, 5)), 25)
+    assert abs(near - v1) < 1e-8 and abs(near - v1) > 1e-10
+
+
+def test_f3_on_x_equal_1():
+    p = (R(1, 3), R(1, 2), R(2, 7), R(1, 5), R(9, 4))
+    a1, a2, b1, b2, C = p
+    H = horn.appell_f3(*p)
+    for yv in (R(1, 5), R(-3), R(1, 2) + I, R(3, 2)):
+        closed = G(C) * G(C - a1 - b1) / (G(C - a1) * G(C - b1)) * api.hypergeometricPFQ([a2, b2, C - a1 - b1],
+                                                                                       [C - a1, C - b1], yv)
+        ref = __import__("wolfsymb.hypergeom.appell", fromlist=["x"])._result_cball(hyper_eval(closed, digits=35))
+        assert close(arb(api.appellF3(*p, 1, yv), 30), ref.to_mpc(60), 28)
+        if yv in (R(1, 5), R(1, 2) + I):     # (the radial path to (1, -3) crosses xy = x + y: a cut for multi_eval)
+            assert multi.multi_eval(H, (Fr(1), multi.qqi(yv)), digits=30).ball.agrees(ref, 28)
+    assert reduce_head(api.appellF3(*p, 1, R(1, 5)))[1] == ["appell_f3_unit"]
+    # (1, 1): both unit rules' conditions hold
+    assert close(arb(api.appellF3(*p, 1, 1), 25), mp.mpf("1.14066761774810489816093862556810511"), 23)
+
+
+@pytest.mark.parametrize("X", [R(1, 3), R(1, 5), R(1, 2) + R(1, 4) * I])
+def test_f4_on_the_conic_bailey(X):
+    # F4(a, b; c, a + b - c + 1; X^2, (1 - X)^2): the conic sqrt(x) + sqrt(y) = 1 (exponent c1 + c2 - a - b - 1/2)
+    A, B, C1 = R(1, 3), R(1, 2), R(5, 4)
+    C2 = A + B - C1 + 1
+    xv, yv = api.expand(X ** 2), api.expand((1 - X) ** 2)
+    ref = arb(api.hypergeometric2F1(A, B, C1, X) * api.hypergeometric2F1(A, B, C2, 1 - X), 40)
+    assert close(arb(api.appellF4(A, B, C1, C2, xv, yv), 30), ref, 28)
+
+
+def test_f4_conic_generic_parameters_converge():
+    p = (R(1, 3), R(1, 2), R(9, 4), R(5, 3))
+    lim = arb(api.appellF4(*p, R(1, 4), R(1, 4)), 25)
+    near = arb(api.appellF4(*p, R(1, 4) * (1 - R(1, 10 ** 8)), R(1, 4) * (1 - R(1, 10 ** 8))), 25)
+    assert abs(near - lim) < 1e-8
+    assert "limit" in hyper_plan(api.appellF4(*p, R(1, 4), R(1, 4))).explain()
+
+
+# ---------------------------------------------------------------------------------------------- convention="mathematica"
+
+F3M = json.loads((Path(__file__).resolve().parents[1] / "fixtures" / "hypergeom" /
+                  "appell_f3_mathematica.json").read_text())
+F3P = [R(*map(int, s.split("/"))) if "/" in s else R(int(s)) for s in F3M["params"]]
+
+
+def _qr(s):
+    return R(*map(int, s.split("/"))) if "/" in s else R(int(s))
+
+
+def _f3_mathematica_points(fast_only):
+    pts = [(p["x"], p["y"], p["re"], p["im"], 20, F3P) for p in F3M["quadrant"]]
+    pts += [(q["x"][0], q["y"][0], q["mathematica"]["re"], q["mathematica"]["im"], 40, [_qr(s) for s in q["params"]])
+            for q in FIXTURE["points"] if q["id"] in (121, 122, 156, 161)]
+    if fast_only:
+        keep = {("9/2", "27/8"), ("23/8", "19/4"), ("23/4", "13/4"), ("17/8", "19/8"), ("45/8", "5/2"), ("2", "3"),
+                ("13/4", "5/4")}
+        pts = [p for p in pts if (p[0], p[1]) in keep]
+    return pts
+
+
+def _check_f3_mathematica(pts):
+    for xs, ys, re, im, dig, par in pts:
+        r = hyper_eval(api.appellF3(*par, _qr(xs), _qr(ys)), digits=dig + 3, convention="mathematica")
+        assert close(mpv(r.value), mp.mpc(re, im), dig), (xs, ys)
+
+
+def test_f3_mathematica_convention():
+    _check_f3_mathematica(_f3_mathematica_points(True))
+    # |x| < 1: Mathematica's value is the principal one
+    q = next(p for p in FIXTURE["points"] if p["id"] == 120)
+    r = hyper_eval(api.appellF3(*F3P, R(1, 4), R(11, 4)), digits=30, convention="mathematica")
+    assert close(mpv(r.value), mp.mpc(q["mathematica"]["re"], q["mathematica"]["im"]), 28)
+    # the rule is unknown where Mathematica uses its numerical scheme
+    with pytest.raises(w.errors.NoCertifiedMethod, match="consistent sheet"):
+        hyper_eval(api.appellF3(*F3P, -3, R(-7, 2)), digits=20, convention="mathematica")
+    # other heads: Mathematica's convention is the principal one
+    e = api.appellF1(R(1, 3), R(1, 2), R(2, 7), R(5, 4), -2, R(-3, 2))
+    assert close(mpv(hyper_eval(e, digits=20, convention="mathematica").value), mpv(hyper_eval(e, digits=20).value),
+                 19)
+    with pytest.raises(ValueError):
+        hyper_eval(api.appellF1(R(1, 3), R(1, 2), R(2, 7), R(5, 4), -2, R(-3, 2)), convention="maple")
+
+
+@pytest.mark.skipif(not __import__("os").environ.get("WOLFSYMB_SLOW"), reason="32 points, ~2 min (WOLFSYMB_SLOW=1)")
+def test_f3_mathematica_convention_full_corpus():
+    _check_f3_mathematica(_f3_mathematica_points(False))

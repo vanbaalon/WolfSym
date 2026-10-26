@@ -5,6 +5,8 @@ script names that call a documented function are added automatically."""
 
 ALIASES = {
     "besselJ": ["besselY", "besselI", "besselK"],
+    "sec": ["csc", "cot"],
+    "sech": ["csch", "coth"],
     "airyAi": ["airyBi", "airyAiPrime", "airyBiPrime"],
     "ellipticK": ["ellipticE"],
     "erf": ["erfc"],

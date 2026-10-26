@@ -289,6 +289,9 @@ ENTRIES = [
                               "r = hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), Fraction(1, 2)), path=loop)\n"
                               "r.value, r.sheet"],
                     "Options": ["hyper_eval(hyper([1, 1], [0], x, regularized=True), z=0, digits=80).equals_exact(0)",
+                                "# convention: 'principal' (default) or 'mathematica' (Appell heads whose sheet differs)\n"
+                                "hyper_eval(appellF1(Fraction(1, 3), Fraction(1, 2), Fraction(2, 7), Fraction(5, 4), -2, "
+                                "Fraction(-3, 2)), digits=15, convention='principal').value",
                                 "hyper_eval(hyper([a, 1], [2], x), substitutions={a: 1, x: Fraction(1, 2)}, digits=20).value",
                                 "r = hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), 3 + I), goal='symbolic_relation')\n"
                                 "r.method, r.relation",
@@ -369,7 +372,10 @@ ENTRIES = [
                               "# where a recurrence beats Arb: a whole parameter ladder in one interval pass\n"
                               "L = parameter_ladder(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), Fraction(1, 2)), (1, 0, 0), 200, digits=40)\n"
                               "L['method'], len(L['values'])"],
-                    "Options": ["hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(17, 6), Fraction(99, 100)),\n"
+                    "Options": ["# Mathematica's AppellF3 rule outside the unit bidisk (x > 1, y > 0: four F2(1/x, 1/y) terms)\n"
+                                "hyper_plan(appellF3(Fraction(1, 3), Fraction(1, 2), Fraction(1, 4), Fraction(1, 5), "
+                                "Fraction(5, 4), Fraction(7, 2), Fraction(1, 4)), convention='mathematica').method",
+                                "hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(17, 6), Fraction(99, 100)),\n"
                                 "           allow=['transformation', 'resonant_limit', 'transport']).method",
                                 "hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), 3 + I), goal='symbolic_relation').method",
                                 "hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), x), z=Fraction(1, 2), certified=False, method='mpmath').method",

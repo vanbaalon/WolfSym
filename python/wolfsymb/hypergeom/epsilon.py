@@ -32,8 +32,17 @@ polynomials in other symbols):
    root at 0 — so it IS the coefficient (trust "symbolically_certified"); with symbolic alpha, beta the identity is
    checked on the Taylor coefficients only ("numerically_crosschecked");
 4. at z = 1 (convergent cases) the regularized limit of the HPLs gives MZVs, reduced by zeta_reduce;
-5. otherwise (half-integer base points, a failed fit) the answer is holonomic: the eps-hierarchy of operators and
-   certified numerics of each coefficient (Arb power series in eps, |z| < 1 for q+1Fq, any z for p <= q).
+5. half-integer base points (eps_algebraic.py): the same ansatz on the double cover where sqrt(1 - z), sqrt(z) or
+   sqrt(z (1 - z)) is rational (z = 4u/(1 + u)^2, z = u^2, z = -u^2/(4(1 - u)); Goncharov G-functions in the letters
+   {0, 1, -1} or {0, 1, 2}, optionally times sqrt(1 - z)), certified by the eps-hierarchy as an identity in u; at
+   z = 1 (maps u = 1) Euler sums;
+6. otherwise (elliptic families such as 2F1(1/2, 1/2; 1; z), other rational base points, a failed fit) the answer is
+   holonomic: the eps-hierarchy of operators and certified numerics of each coefficient (Arb power series in eps,
+   |z| < 1 for q+1Fq, any z for p <= q).
+
+The linear algebra is modular (eps_algebraic.fit_ansatz: elimination mod word-size primes, CRT, rational
+reconstruction); a candidate is verified exactly on the Taylor coefficients up beyond every indicial root at 0 and
+modulo a further prime on all of them; with the exact hierarchy identity that proves it (weights 5-6 in seconds).
 """
 
 from __future__ import annotations
@@ -297,8 +306,9 @@ def pfq_parameter_derivative(a, b, z, wrt, order: int = 1, digits: int = 30) -> 
 
 def hyper_parameter_series(F, epsilon, order: int, z=None, digits: int = 30) -> tuple:
     """(valuation, [CBall]) : certified Laurent coefficients eps^v .. eps^order of F(a0 + alpha eps; b0 + beta eps; z)
-    at a numeric z (Arb power series in eps: q+1Fq needs |z| < 1; p <= q any z). Parameters linear in eps with
-    numeric coefficients."""
+    at a numeric z (Arb power series in eps for p <= q and for q+1Fq with |z| < 1; q+1Fq at |z| >= 1 (z != 1, no
+    eps-pole, not terminating, rational parameters): the directional derivative system of pderiv along the principal
+    path). Parameters linear in eps with numeric coefficients."""
     spec = hyper_spec(F)
     data = _linear_parameters(spec, epsilon)
     zz = _as_expr(spec.z if z is None else z)
@@ -321,6 +331,15 @@ def hyper_parameter_series(F, epsilon, order: int, z=None, digits: int = 30) -> 
             nterms = int(-a0) + 1 if nterms < 0 else min(nterms, int(-a0) + 1)
     P = sum(1 for m in poles if m >= 0)
     length = order + P + 1
+    zq = qqi(zz)
+    if (spec.p == spec.q + 1 and P == 0 and nterms < 0 and zq is not None and zq.abs2() >= 1
+            and zq != QQi(1)):
+        # beyond Arb's disk: the directional derivative system (pderiv; certified transport of the derivative
+        # family along the principal path)
+        from .pderiv import pfq_directional_series
+        coeffs = pfq_directional_series([x for x, _ in data["a"]], [x for x, _ in data["b"]], zq,
+                                        [y for _, y in data["a"]] + [y for _, y in data["b"]], order, digits)
+        return 0, coeffs
     fr = lambda x: api.rational(x.numerator, x.denominator)   # noqa: E731
     val, dumps = _core.hyp_parameter_series([fr(x) for x, _ in data["a"]], [fr(y) for _, y in data["a"]],
                                             [fr(x) for x, _ in data["b"]], [fr(y) for _, y in data["b"]], zz,
@@ -611,21 +630,33 @@ def _ratrec(a, m):
 
 def _solve_rational(rows, rhs):
     """Exact rational solution of the (overdetermined, consistent) system rows x = rhs (Fractions), by modular
-    elimination + CRT + rational reconstruction, verified exactly; None if no solution / not found."""
+    elimination + CRT + rational reconstruction, verified exactly (integer arithmetic); None if no solution / not
+    found."""
     m = len(rows)
     if m == 0:
         return None
-    # integer rows
+    # integer rows (scaled by the lcm of the row's denominators)
     A, B = [], []
     for r, b in zip(rows, rhs):
-        den = 1
+        den = b.denominator
         for x in r:
-            den = den * x.denominator // math.gcd(den, x.denominator)
-        den = den * b.denominator // math.gcd(den, b.denominator)
-        A.append([int(x * den) for x in r])
-        B.append(int(b * den))
+            d = x.denominator
+            if d != 1:
+                den = den * d // math.gcd(den, d)
+        A.append([x.numerator * (den // x.denominator) if x else 0 for x in r])
+        B.append(b.numerator * (den // b.denominator))
+    nz = [[(j, v) for j, v in enumerate(row) if v] for row in A]
+
+    def verify(cand):
+        D = 1
+        for c in cand:
+            d = c.denominator
+            if d != 1:
+                D = D * d // math.gcd(D, d)
+        num = [c.numerator * (D // c.denominator) for c in cand]
+        return all(sum(v * num[j] for j, v in row) == b * D for row, b in zip(nz, B))
+
     sols, mod, piv0 = None, 1, None
-    last = None
     for p in _PRIMES:
         res = _solve_mod(A, B, p)
         if res is None:
@@ -645,35 +676,84 @@ def _solve_rational(rows, rhs):
         cand = [_ratrec(s, mod) for s in sols]
         if any(c is None for c in cand):
             continue
-        if cand == last or True:
-            ok = all(sum((rr[j] * cand[j] for j in range(len(cand)) if rr[j] and cand[j]), Fraction(0)) == b
-                     for rr, b in zip(rows, rhs))
-            if ok:
-                return cand
-        last = cand
+        if verify(cand):
+            return cand
     return None
 
 
-def _fit(target: list, lo: int, N: int, words, prefs, htab, cache=None):
+def _hpl_taylor_mod(words, N: int, p: int) -> dict:
+    """_hpl_taylor modulo the prime p."""
+    inv = [0, 1] + [0] * max(0, N - 2)
+    for n in range(2, N):
+        inv[n] = (p - (p // n) * inv[p % n] % p) % p
+    memo = {(): [1] + [0] * (N - 1)}
+
+    def get(w):
+        if w in memo:
+            return memo[w]
+        inner = get(w[1:])
+        h = [0] * N
+        if w[0] == 0:
+            for n in range(1, N):
+                h[n] = inner[n] * inv[n] % p
+        else:
+            acc = 0
+            for n in range(1, N):
+                acc += inner[n - 1]
+                h[n] = acc % p * inv[n] % p
+        memo[w] = h
+        return h
+    return {w: get(w) for w in words}
+
+
+def _basis_laurent_mod(pref, h, lo: int, N: int, p: int) -> list:
+    kind, m = pref
+    if kind == "z":
+        return [h[n - m] if 0 <= n - m < len(h) else 0 for n in range(lo, N)]
+    g = list(h[:N]) + [0] * max(0, N - len(h))
+    for _ in range(m):
+        acc = 0
+        for i in range(N):
+            acc = (acc + g[i]) % p
+            g[i] = acc
+    return [0] * (-lo if lo < 0 else 0) + g[max(lo, 0):N]
+
+
+def _fit(target: list, lo: int, N: int, words, prefs, htab, cache=None, ncheck: int | None = None):
     """Coefficients (rational) of the ansatz sum c_(r,w) r(z) H(w; z) matching the Laurent coefficients target[n - lo]
-    (n = lo .. N-1); None if no fit."""
-    cols, keys = [], []
+    (n = lo .. N-1); None if no fit. Modular elimination + CRT + rational reconstruction (eps_algebraic.fit_ansatz);
+    the candidate is verified exactly on the first ``ncheck`` rows (htab needs only those) and modulo a further
+    prime on all rows. The certification of hyper_epsilon_expand (the exact eps-hierarchy identity) together with
+    the exact agreement beyond every indicial root proves the result."""
+    from .eps_algebraic import _Arith, fit_ansatz
     cache = {} if cache is None else cache
-    for pr in prefs:
-        for w in words:
-            key = (pr, w, lo, N)
-            if key not in cache:
-                cache[key] = _basis_laurent(pr, htab[w], lo, N)
-            cols.append(cache[key])
-            keys.append((pr, w))
-    rows = [[cols[j][i] for j in range(len(cols))] for i in range(N - lo)]
-    # drop all-zero columns (cannot be determined, never needed)
-    keep = [j for j in range(len(cols)) if any(cols[j])]
-    rows = [[r[j] for j in keep] for r in rows]
-    sol = _solve_rational(rows, target)
+    keys = [(pr, w) for pr in prefs for w in words]
+    nrows = N - lo
+    nchk = min(nrows, ncheck if ncheck is not None else nrows)
+    hlen = min(len(next(iter(htab.values()))) if htab else 0, N + 2 - lo)
+    exact_cols = []
+    for pr, w in keys:
+        key = (pr, w, lo, nchk, "x")
+        if key not in cache:
+            cache[key] = _basis_laurent(pr, htab[w][:max(hlen, 1)], lo, lo + nchk)
+        exact_cols.append(cache[key])
+
+    def columns_fn(q):
+        hk = ("hmod", q, N, tuple(words))
+        tab = cache.get(hk)
+        if tab is None:
+            tab = cache[hk] = _hpl_taylor_mod(words, N - lo + 2, q)
+        cols = [_basis_laurent_mod(pr, tab[w], lo, N, q) for pr, w in keys]
+        return [[cols[j][i] for j in range(len(keys))] for i in range(nrows)]
+
+    def targets_fn(q):
+        ar = _Arith(q)
+        return [[ar.k(t) for t in target[:nrows]]]
+
+    sol = fit_ansatz(targets_fn, columns_fn, len(keys), nchk, [target[:nchk]], exact_cols)
     if sol is None:
         return None
-    return {keys[j]: c for j, c in zip(keep, sol) if c != 0}
+    return {keys[j]: c for j, c in enumerate(sol[0]) if c != 0}
 
 
 # ============================================================================================== exact ODE check
@@ -867,6 +947,9 @@ class EpsilonExpansion:
     hierarchy: object = None
     data: object = None
     notes: list = field(default_factory=list)
+    change: object = None             # (u, u(z)) for half-integer base points (eps_algebraic), else None
+    u_coefficients: dict = None       # the coefficients in the variable u of ``change``
+    algebraic_map: str = None         # "y", "t" or "w" (eps_algebraic.MAPS)
 
     def series(self) -> Expr:
         terms = [self.epsilon ** k * c for k, c in sorted(self.coefficients.items()) if c is not None]
@@ -934,8 +1017,10 @@ def hyper_epsilon_expand(F, epsilon, order: int = 2, variable=None, max_weight: 
 
     Integer base points: every coefficient as HPLs H(w; z) (letters 0, 1) with rational prefactors, found exactly
     and (numeric directions) certified by the eps-hierarchy of the hypergeometric equation; at a numeric z = 1 the
-    regularized HPL values (MZVs, zeta_reduce). Otherwise a holonomic answer (the hierarchy) with certified numerics
-    (``evaluate``). See the module docstring for the method and the trust labels.
+    regularized HPL values (MZVs, zeta_reduce). Half-integer base points: polylogarithms of u(z) on the square-root
+    cover (``change`` = (u, u(z)), ``u_coefficients``, ``algebraic_map``; module eps_algebraic), valid on the cut
+    plane off the cut. Otherwise a holonomic answer (the hierarchy) with certified numerics (``evaluate``). See the
+    module docstring for the method and the trust labels.
 
     >>> e, z = symbols("e z")
     >>> hyper_epsilon_expand(hypergeometric2F1(1, e, 1 + e, z), e, 3)    # 1 - e H(0,1) ... = 1 + sum (-1)^(k+1) e^k Li_k(z)
@@ -986,9 +1071,10 @@ def hyper_epsilon_expand(F, epsilon, order: int = 2, variable=None, max_weight: 
                 prefs = _prefactors(I, 1, J)
                 U = len(words) * len(prefs)
                 N = U + 25
+                nchk = I + 40 + max([int(1 - b0) for b0, _ in data["b"]] + [0])
                 if N > Nmax:
                     cs = _coefficient_series(data, N, top)
-                    htab = _hpl_taylor(_words(Wmax), N + I + 2)   # z^(-m) shifts read h[n + m]
+                    htab = _hpl_taylor(words, min(N, nchk) + I + 2)   # exact rows for the check only
                     Nmax = N
                     colcache = {}
                 monos = set()
@@ -1001,7 +1087,7 @@ def hyper_epsilon_expand(F, epsilon, order: int = 2, variable=None, max_weight: 
                 ok = True
                 for mon in sorted(monos):
                     target = [Fraction(0)] * I + [c.coeff(k).d.get(mon, Fraction(0)) for c in cs[:N]]
-                    fit = _fit(target, -I, N, words, prefs, htab, colcache)
+                    fit = _fit(target, -I, N, words, prefs, htab, colcache, ncheck=nchk)
                     if fit is None:
                         ok = False
                         break
@@ -1039,12 +1125,54 @@ def hyper_epsilon_expand(F, epsilon, order: int = 2, variable=None, max_weight: 
                     notes.append("symbolic eps-directions: the identity is checked on the Taylor coefficients only "
                                  "(crosschecked)")
     else:
-        notes.append("half-integer (non-integer) base points: holonomic answer (HPLs in the letters 0, 1 do not "
-                     "suffice; cyclotomic/algebraic letters are not implemented)")
-        for k in range(val, order + 1):
-            coeffs[k] = None
-            method[k] = "holonomic: the eps-hierarchy with certified numerics (evaluate)"
+        half_base = all((2 * x0).denominator == 1 for x0, _ in data["a"] + data["b"])
+        res = None
+        if half_base:
+            from . import eps_algebraic
+            res = eps_algebraic.expand(data, val, order, syms, max_weight=max_weight, certify=certify)
+        if res is not None:
+            mp, sigma = res["map"], res["sigma"]
+            u = mp.u_expr(z)
+            uS = api.symbol("u")
+            change = (uS, u)
+            ucoeffs = {}
+            for k in range(val, order + 1):
+                if k not in res["fits"]:
+                    coeffs[k] = None
+                    method[k] = "holonomic: beyond the size limit of the ansatz (see notes; evaluate)"
+                    continue
+                f = res["fits"][k]
+                eu = number(0)
+                for mon, fit in f.items():
+                    eu = eu + _mon_expr(mon, syms) * eps_algebraic.fit_expr(fit, mp, uS)
+                if sigma:
+                    eu = api.sqrt(1 - z) * eu
+                ucoeffs[k] = eu
+                coeffs[k] = api.substitute(eu, {uS: u})
+                method[k] = (f"G-polylogarithm ansatz in u (letters {', '.join(str(a) for a in mp.letters)}) fitted "
+                             "exactly on Taylor coefficients")
+            trust = res["trust"]
+            if trust == "symbolically_certified":
+                for k in res["fits"]:
+                    method[k] += "; certified: exact eps-hierarchy identity in u + initial data"
+            if len(res["fits"]) < order - val + 1:
+                trust = "holonomic"           # some coefficients only numerically (the found ones keep `method`)
+            notes.extend(res["notes"])
+            notes.append("half-integer base points: coefficients on the double cover (Kalmykov-Ward-Yost); "
+                         "u_coefficients holds them in the variable u")
+        else:
+            notes.append("half-integer (non-integer) base points: holonomic answer (no polylogarithmic form found "
+                         "with the letters of the sqrt(z), sqrt(1 - z), sqrt(z (1 - z)) covers, e.g. an elliptic "
+                         "family, or a non-half-integer base point)")
+            for k in range(val, order + 1):
+                coeffs[k] = None
+                method[k] = "holonomic: the eps-hierarchy with certified numerics (evaluate)"
     exp = EpsilonExpansion(F, eps, z, order, val, coeffs, method, trust, (P_ops, Q_ops), data, notes)
+    if not integer_base and res is not None:
+        exp.change = change
+        exp.u_coefficients = ucoeffs
+        exp.algebraic_map = res["map"].name
+        exp._algebraic = res
     if numeric_z is not None:
         exp = _at_point(exp, numeric_z)
     return exp
@@ -1055,11 +1183,26 @@ def _at_point(exp: EpsilonExpansion, z0) -> EpsilonExpansion:
     z = exp.variable
     out = {}
     one = _is0(_simp(_as_expr(z0) - 1))
+    alg = getattr(exp, "_algebraic", None)
+    q0 = qqi(_as_expr(z0))
+    on_cut = alg is not None and alg["map"].name != "y" and q0 is not None and q0.im == 0 and q0.re > 1
+    if on_cut:
+        exp.notes.append(f"z = {z0} lies on the cut (1, oo): the closed forms in u = u(z) hold off the cut (their "
+                         "polylogarithms and square roots follow other side conventions there); the coefficients "
+                         "are left to the numerics (evaluate at z - i0)")
     for k, c in exp.coefficients.items():
-        if c is None:
+        if c is None or on_cut:
             out[k] = None
             continue
-        if one:
+        if one and alg is not None:
+            from . import eps_algebraic
+            v = None if alg["sigma"] else eps_algebraic.limit_at_one(alg["fits"].get(k, {}), alg["map"],
+                                                                      exp.data["syms"], exp.change[0])
+            if v is None:
+                exp.notes.append(f"no closed form at z = 1 for F_{k} (map {alg['map'].name}"
+                                 + (" with the sqrt(1 - z) factor)" if alg["sigma"] else ")"))
+            out[k] = v
+        elif one:
             out[k] = _limit_at_one(c, z)
         else:
             out[k] = _simp(api.substitute(c, {z: _as_expr(z0)}))
