@@ -33,6 +33,10 @@ MESSAGES = {
     "W_CLASS_CHANGED": ("A loaded object's class changed since it was saved; cached members are recomputed.", ()),
     "W_UNVERIFIED": ("A result could not be checked numerically (verification skipped or inconclusive).", ()),
     "W_REGION": ("A result holds on a region only (branch choices, assumptions taken from samples).", ()),
+    "W_IDENTIFIED": ("A closed form was identified numerically (integer relation found at 50 digits, re-checked "
+                     "to 80); it is a candidate, not a proof.", ()),
+    "W_PRINCIPAL": ("An integral diverges at simple poles on the path; the result is its Cauchy principal value.",
+                    ("Integrate::idiv",)),
     "W_PRECISION": ("A numerical value lost precision; fewer correct digits than requested.", ("N::meprec",)),
     "W_SCRIPT": ("Another interpreter diagnostic.", ()),
 }

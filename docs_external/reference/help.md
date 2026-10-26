@@ -39,6 +39,7 @@ More: help('ellipticK', full=True)
 help('*elliptic*')
 ```
 ```text
+algint.pseudoelliptic        Decides whether an integral of R(x, √P) (deg P = 3, 4, rational coefficients) is elementary.
 elliptic.definite            Definite elliptic integrals by Carlson's reduction (the engine behind integrate's elliptic route).
 elliptic.GR                  Gradshteyn-Ryzhik's modulus conventions: F(φ, k) = ellipticF(φ, k²), Π(φ, n, k) = ellipticPi(n, φ, k²).
 elliptic.to_carlson          Legendre's elliptic integrals rewritten in Carlson's symmetric forms.
@@ -66,7 +67,10 @@ integrate(f, x, a, b, assume="a > b > u > c")
 integrate(f, x, a, b, backend="arb", digits=30)
     the numerical value as a certified `Ball`.
 
-Options: assume=None, backend='exact', digits=30
+integrate(f, x, special=False)
+    an elementary antiderivative only; NonElementaryError with a proof when none exists.
+
+Options: assume=None, backend='exact', digits=30, special=True
 
 More: help('integrate', full=True)
 ```
@@ -75,7 +79,7 @@ More: help('integrate', full=True)
 help('integrat')
 ```
 ```text
-no help for 'integrat'; did you mean integrate, integerQ, expIntegralEi, Indeterminate?
+no help for 'integrat'; did you mean integrate, integerQ, sinIntegral, logIntegral?
 ```
 
 ### Options

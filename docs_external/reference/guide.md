@@ -43,8 +43,10 @@ Antiderivatives and definite integrals, exact where possible and always checked:
 differentiated (or compared with certified quadrature), a definite result is compared with the numerical
 integral at sample values of the parameters. Integrands R(x, sqrt(P)) with P of degree 3 or 4 are reduced by
 Carlson's method to R_F, R_D, R_J and written in Legendre's F, E, Pi; trigonometric forms such as
-1/sqrt(1 - k^2 sin^2 x) give G&R's F(x, k), E(x, k), Pi(x, n, k). On Gradshteyn-Ryzhik 3.13-3.18 (583 definite
-entries) 575 are solved, all correct, in a median 6 ms; on 2.58-2.62 (298 indefinite entries) 290.
+1/sqrt(1 - k^2 sin^2 x) give G&R's F(x, k), E(x, k), Pi(x, n, k). Pseudo-elliptic integrals are decided by the
+torsion test: an elementary answer (logarithms of algebraic functions) when the residue divisor is torsion on the
+elliptic curve, else "not elementary" (`algint.pseudoelliptic`). On Gradshteyn-Ryzhik 3.13-3.18 (583 definite
+entries) all are solved, all correct, in a median 6 ms; on 2.58-2.62 (298 indefinite entries) all.
 Conventions: Mathematica's parameter m = k^2 (ellipticF(phi, m)); wolfsymb.elliptic.GR converts from G&R's
 modulus k.
 
@@ -68,6 +70,7 @@ Reduction and conversion
   elliptic.GR              Gradshteyn-Ryzhik's modulus conventions: F(φ, k) = ellipticF(φ, k²), Π(φ, n, k) = ellipticPi(n, φ, k²).
   algint.integrate_algebraic Indefinite integrals of algebraic functions R(x, √P): elementary, or with elliptic integrals.
   algint.integrate_trig    Trigonometric-algebraic integrands by t = sin, cos, tan or tan(x/2), back in G&R's F(x, k), E(x, k).
+  algint.pseudoelliptic    Decides whether an integral of R(x, √P) (deg P = 3, 4, rational coefficients) is elementary.
 ```
 
 ### Scripts

@@ -37,6 +37,7 @@ from ._core import Context, Expr, FunctionHead
 from .solve import AlgebraicFunction, AlgebraicNumber, ParametricSolutions, Solutions, solve
 from .trig import exp_to_trig, trig_expand, trig_identity, trig_reduce, trig_simplify, trig_to_exp
 from .calculus import dsolve, euler_lagrange, integrate, power_expand, power_recurrence, substitute_function
+from .rootsum import root_sum, root_sum_explicit   # integration plan P4
 from .geometry import Metric
 from .script import run_script
 from .api import (
@@ -149,6 +150,15 @@ from .api import (
     weierstrassSigma,
     expIntegralEi,
     expIntegralE,
+    sinIntegral,
+    cosIntegral,
+    sinhIntegral,
+    coshIntegral,
+    logIntegral,
+    erfi,
+    fresnelS,
+    fresnelC,
+    polyLog,
     floor,
     ceil,
     truncate,

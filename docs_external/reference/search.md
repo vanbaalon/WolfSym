@@ -13,7 +13,7 @@
 search('natural logarithm', 3)
 ```
 ```text
-= [('log', 'the natural logarithm (principal branch, cut along (−∞, 0]).'), ('power_expand', '(x y)^p → x^p y^p, (x^a)^p → x^(a p), log(x y) → log x + log y: identities valid for positive quantities.'), ('polygamma', 'the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z).')]
+= [('log', 'the natural logarithm (principal branch, cut along (−∞, 0]).'), ('logIntegral', 'the logarithmic integral li(z) = Ei(log z) = PV∫₀ᶻ dt/log t.'), ('polyLog', 'the polylogarithm Li_s(z) = Σ_{k≥1} zᵏ/kˢ, order first; polyLog(2, z) is the dilogarithm.')]
 ```
 
 ```python

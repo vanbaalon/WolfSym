@@ -75,7 +75,9 @@ column names the `wolfsymb` function when there is one with that name.
 | `ConstantArray` | `WConstantArray` | `constantArray` |  | the list of n copies of c. |
 | `ContourPlot` | `WContourPlot` | `contourPlot` |  | contour lines of f(x, y) over the rectangle (nine levels). |
 | `Cos` | `WCos` | `cos` | `cos` | the cosine function. |
+| `CosIntegral` | `WCosIntegral` | `cosIntegral` | `cosIntegral` | the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire). |
 | `Cosh` | `WCosh` | `cosh` | `cosh` | the hyperbolic cosine. |
+| `CoshIntegral` | `WCoshIntegral` | `coshIntegral` | `coshIntegral` | the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire). |
 | `Cot` | `WCot` | `/` |  |  |
 | `Coth` | `WCoth` | `/` |  |  |
 | `Count` | `WCount` | `count` |  | the number of elements of list equal to x. |
@@ -102,6 +104,7 @@ column names the `wolfsymb` function when there is one with that name.
 | `EllipticPi` | `WEllipticPi` | `ellipticPi` | `ellipticPi` | The elliptic integral of the third kind Π(n; φ\|m). |
 | `Erf` | `WErf` | `erf` | `erf` | the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire). |
 | `Erfc` | `WErfc` | `erfc` | `erfc` | the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire). |
+| `Erfi` | `WErfi` | `erfi` | `erfi` | the imaginary error function erfi(z) = −i erf(iz) = 2/√π ∫₀ᶻ e^(t²) dt (entire). |
 | `EvenQ` | `WEvenQ` | `evenQ` |  | true if n is an even integer; false for any non-number. |
 | `Exp` | `WExp` | `exp` | `exp` | the exponential function eᶻ. |
 | `ExpIntegralE` | `WExpIntegralE` | `expIntegralE` | `expIntegralE` | the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt. |
@@ -119,6 +122,8 @@ column names the `wolfsymb` function when there is one with that name.
 | `Fold` | `WFold` | `fold` |  | f applied successively: f(f(f(x, e1), e2), e3), ... |
 | `FractionalPart` | `WFractionalPart` | `fractionalPart` | `fractionalPart` | the greatest integer ≤ x. |
 | `FreeQ` | `WFreeQ` | `freeQ` |  | true when no part of expr, at any level, matches p (a symbol, a value or a pattern). |
+| `FresnelC` | `WFresnelC` | `fresnelC` | `fresnelC` | the Fresnel integral S(z) = ∫₀ᶻ sin(πt²/2) dt (entire). |
+| `FresnelS` | `WFresnelS` | `fresnelS` | `fresnelS` | the Fresnel integral S(z) = ∫₀ᶻ sin(πt²/2) dt (entire). |
 | `FullSimplify` | `WFullSimplify` | `simplify` | `simplify` | the simplest equal form found by a deterministic best-first search over exact moves at any subexpression. |
 | `GCD` | `WGCD` | `gcd` |  | the greatest common divisor of integers or rationals. |
 | `Gamma` | `WGamma` | `gamma` | `gamma` | Euler's Gamma function Γ(z) (FacetIR head `Gamma`). |
@@ -144,6 +149,7 @@ column names the `wolfsymb` function when there is one with that name.
 | `ListLinePlot` | `WListLinePlot` | `listPlot` |  | scatter plot of the points. |
 | `ListPlot` | `WListPlot` | `listPlot` |  | scatter plot of the points. |
 | `Log` | `WLog` | `log` | `log` | the natural logarithm (principal branch, cut along (−∞, 0]). |
+| `LogIntegral` | `WLogIntegral` | `logIntegral` | `logIntegral` | the logarithmic integral li(z) = Ei(log z) = PV∫₀ᶻ dt/log t. |
 | `MapAt` | `WMapAt` | `mapAt` |  | list with f applied to its k-th element (negative k counts from the end). |
 | `MapThread` | `WMapThread` | `mapThread` |  | the list {f(l1[1], l2[1], ...), f(l1[2], l2[2], ...), ...}. |
 | `MatchQ` | `WMatchQ` | `matchQ` |  | true when expr matches pattern. |
@@ -170,6 +176,7 @@ column names the `wolfsymb` function when there is one with that name.
 | `Plot` | `WPlot` | `plot` | `plot` | Plot native expressions of one real variable: adaptive sampling, guards, exclusions, parameters. |
 | `Plot3D` | `WPlot3D` | `plot3d` |  | the surface z = f(x, y) over the rectangle. |
 | `Pochhammer` | `WPochhammer` | `pochhammer` |  | the rising factorial a (a + 1) .. |
+| `PolyLog` | `WPolyLog` | `polyLog` | `polyLog` | the polylogarithm Li_s(z) = Σ_{k≥1} zᵏ/kˢ, order first; polyLog(2, z) is the dilogarithm. |
 | `Position` | `WPosition` | `position` |  | the list of the positions {k1, k2, ...} of the parts of expr that match p (a value or a pattern), at every level. |
 | `PowerExpand` | `WPowerExpand` | `powerExpand` | `power_expand` | (x y)^p → x^p y^p, (x^a)^p → x^(a p), log(x y) → log x + log y: identities valid for positive quantities. |
 | `Prepend` | `WPrepend` | `prepend` |  | list with x added as a first element. |
@@ -193,7 +200,9 @@ column names the `wolfsymb` function when there is one with that name.
 | `Signature` | `WSignature` | `signature` |  | the sign (+1, -1 or 0) of a list of integers read as a permutation. |
 | `Simplify` | `WSimplify` | `simplify` | `simplify` | the simplest equal form found by a deterministic best-first search over exact moves at any subexpression. |
 | `Sin` | `WSin` | `sin` | `sin` | the sine function. |
+| `SinIntegral` | `WSinIntegral` | `sinIntegral` | `sinIntegral` | the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire). |
 | `Sinh` | `WSinh` | `sinh` | `sinh` | the hyperbolic sine. |
+| `SinhIntegral` | `WSinhIntegral` | `sinhIntegral` | `sinhIntegral` | the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire). |
 | `Solve` | `WSolve` | `solve` | `solve` | the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object. |
 | `Sort` | `WSort` | `sort` |  | list in canonical order: numbers by value, then everything else by printed form. |
 | `Sow` | `WSow` | `sow` |  | records x in the innermost enclosing `reap` and returns x. |

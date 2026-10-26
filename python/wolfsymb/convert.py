@@ -78,6 +78,9 @@ _SAME = {
     "CarlsonRJ": "carlsonRJ", "CarlsonRC": "carlsonRC", "CarlsonRG": "carlsonRG", "JacobiSN": "jacobiSN",
     "JacobiCN": "jacobiCN", "JacobiDN": "jacobiDN", "JacobiAmplitude": "jacobiAmplitude",
     "ExpIntegralEi": "expIntegralEi", "ExpIntegralE": "expIntegralE", "Quotient": "quotient", "GCD": "gcd", "LCM": "lcm",
+    "SinIntegral": "sinIntegral", "CosIntegral": "cosIntegral", "SinhIntegral": "sinhIntegral",
+    "CoshIntegral": "coshIntegral", "LogIntegral": "logIntegral", "Erfi": "erfi", "FresnelS": "fresnelS",
+    "FresnelC": "fresnelC", "PolyLog": "polyLog",
     "StringJoin": "stringJoin", "ToString": "toString", "Not": "not", "Outer": "outer",
     "ConstantArray": "constantArray", "Array": "array", "Fold": "fold", "Nest": "nest",
     "NestList": "nestList", "Accumulate": "accumulate", "Differences": "differences", "Riffle": "riffle",
@@ -706,11 +709,9 @@ def apply_(args):
 
 
 def polylog_(args):
-    """PolyLog[n, x] with a literal n >= 1: Li_n(x) = H(0, ..., 0, 1; x), the harmonic polylogarithm
-    hpl(x, 0, ..., 0, 1) (n - 1 zeros), which has numerical values."""
-    if len(args) == 2 and args[0].get("atom") == "int" and int(args[0]["value"]) >= 1:
-        n = int(args[0]["value"])
-        return C("hpl", conv(args[1]), *[I_(0)] * (n - 1), I_(1))
+    """PolyLog[s, z] -> polyLog(s, z) (the native head, Arb values); the Nielsen form PolyLog[n, p, z] stays."""
+    if len(args) == 2:
+        return C("polyLog", *[conv(a) for a in args])
     return C("PolyLog", *[conv(a) for a in args])
 
 

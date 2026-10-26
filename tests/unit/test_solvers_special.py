@@ -53,8 +53,9 @@ def test_bessel_and_airy_equations():
 def test_polynomial_solutions_and_reduction_of_order():
     s = dsolve((1 - x ** 2) * D(y(x), 2) - 2 * x * D(y(x)) + 6 * y(x), y(x))      # Legendre l = 2
     assert "log" in w.to_text(s) and w.leaf_count(s) < 80
-    with pytest.raises(UnsupportedDomainError, match="one solution is .*not elementary"):
-        dsolve(D(y(x), 2) - 2 * x * D(y(x)) + 6 * y(x), y(x))                        # Hermite n = 3
+    s = dsolve(D(y(x), 2) - 2 * x * D(y(x)) + 6 * y(x), y(x))                    # Hermite n = 3: H_3 and erfi
+    assert "erfi(x)" in w.to_text(s)                                              # (special answers, plan P7)
+    assert w.simplify(w.diff(s, x, 2) - 2 * x * w.diff(s, x) + 6 * s) == 0
 
 
 def test_frobenius_series():

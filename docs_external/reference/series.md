@@ -20,6 +20,7 @@
 ## Details
 
 - Returns a `Series`, or a `SeriesSum` when the terms of a sum have different non-analytic prefactors.
+- In WolfSymb scripts and notebook cells, `series(f, x)`, `series(f, x, a)` and `series(f, x, a, n)` use the same core engine as Python. The binder form `series[x -> a](f) @ need(order(n))` is also supported. Python keyword options such as `terms=k` and `side=-1` belong to Python examples; select the Python kernel for those forms.
 - `n` may be a rational (`Fraction(5, 2)`); with a prefactor the order applies to the series part.
 - Coefficients are exact and canonical; logarithmic terms appear as log(x) in the coefficients; fractional exponents give Puiseux series. Expansions assume t → 0⁺ along the real axis with principal branches.
 - Laziness: coefficients are computed on demand; when leading terms cancel (sin(x) − x, x/(eˣ − 1)), more terms are computed — no order guessing and no restart.
@@ -310,11 +311,13 @@ series(exp(log(x)**2), x, 0, 2)
 ### Scripts
 
 ```ws
+series(sin(x) / x, x, 0, 6)
 series[x -> 0](exp(x)) @ need(order(4))
 series[x -> 0](sin(x))
 normal(series[x -> 0](1/(1 - x)))
 ```
 ```text
+1 - x^2 / 6 + x^4 / 120 - x^6 / 5040 + O(x^7)
 1 + x + x^2 / 2 + x^3 / 6 + x^4 / 24 + O(x^5)
 x - x^3 / 6 + x^5 / 120 + O(x^7)
 x^6 + x^5 + x^4 + x^3 + x^2 + x + 1

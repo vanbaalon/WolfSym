@@ -43,3 +43,10 @@ def test_matrix_exp_without_radicals_for_square_discriminants():
     assert one("matrixExp({{0, w}, {-w, 0}})") == "{{cos(w), sin(w)}, {-sin(w), cos(w)}}"
     assert one("eigenvalues({{0, w}, {-w, 0}})") == "{-I * w, I * w}"
     assert one("eigenvalues({{a, b}, {b, a}})") == "{a - b, a + b}"
+
+
+def test_divergent_endpoint_is_reported_not_returned():
+    x = w.symbol("x")
+    with pytest.raises(w.errors.UnsupportedDomainError, match="diverges at 0"):
+        w.integrate(w.log(x) / x, x, 0, 1)
+    assert w.integrate(w.log(x), x, 0, 1) == -1

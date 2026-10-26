@@ -309,6 +309,16 @@ def domain_info(expr, real: bool = False) -> DomainInfo:
         elif name == "expIntegralEi":
             add("undefined", n, "known", "Ei(0) is infinite", ne(f, 0))
             add("cut", n, "known", "cut z in (-inf, 0), as Mathematica", set_=real_axis_below(f, 0))
+        elif name in ("cosIntegral", "coshIntegral"):
+            add("undefined", n, "known", f"{name}(0) is infinite", ne(args[0], 0))
+            add("cut", n, "known", "cut z in (-inf, 0], as Mathematica", set_=real_axis_below(args[0], 0))
+        elif name == "logIntegral":
+            add("undefined", n, "known", "li(1) is infinite", ne(args[0], 1))
+            add("cut", n, "known", "cut z in (-inf, 0], as Mathematica", set_=real_axis_below(args[0], 0))
+        elif name == "polyLog":
+            order, arg = args
+            add("cut", n, "known", "cut z in (1, inf) (Li_s(1) infinite for s <= 1)",
+                set_=and_(eq(im(arg), 0), lt(1, re(arg))))
         elif name == "expIntegralE":
             order, arg = args
             add("undefined", n, "candidate", "E_n(z) is singular at z = 0 for n <= 1", ne(arg, 0))
@@ -319,7 +329,8 @@ def domain_info(expr, real: bool = False) -> DomainInfo:
                     add("boundary", n, "known", "a piecewise boundary: the value may jump here", set_=eq(c.args[0], c.args[1]))
         elif name not in ("exp", "sin", "cos", "sinh", "cosh", "re", "im", "conjugate", "abs", "not", "and", "or",
                           "true", "false", "mzv", "ncmul", "stieltjesGamma", "tanh", "atan", "asinh", "erf",
-                          "erfc", "airyAi", "airyBi", "airyAiPrime", "airyBiPrime"):
+                          "erfc", "airyAi", "airyBi", "airyAiPrime", "airyBiPrime", "sinIntegral", "sinhIntegral",
+                          "erfi", "fresnelS", "fresnelC"):
             add("unknown", n, "unknown", f"no domain information for '{name}' (a declared function or derivative "
                 "head): its restrictions are not known", set_=api.true)
     return DomainInfo(e, real, entries)

@@ -1757,6 +1757,23 @@ def _expansion_body(it, body_tree, env, binds, x, target):
 
 
 def _sp_series(it, args, env, attrs):
+    # The reference's ordinary call and the script binder share the same core
+    # series engine. Keep the binder unevaluated; it establishes local symbols.
+    if not args or args[0].get("head") != "binder":
+        if not 2 <= len(args) <= 4:
+            raise ScriptError("series expects series(f, x[, a[, n]]) or series[x -> a](f)", code="E_ARITY")
+        x = it.variable(args[1], env, "series")
+        if not isinstance(x, Expr) or x.kind != "symbol":
+            raise ScriptError("series: the expansion variable must be a symbol")
+        binds = {args[1]["value"]: x} if args[1].get("atom") == "sym" else {}
+        point = it.eval(args[2], env) if len(args) >= 3 else 0
+        order = it.eval(args[3], env) if len(args) == 4 else 6
+        need = attrs.get("need")
+        if need is not None and need.get("head") == "order":
+            order = it.eval(need["args"][0], env)
+        return api.series(_expansion_body(it, args[0], env, binds, x, None), x, point, _num(order))
+    if len(args) != 2:
+        raise ScriptError("series[x -> a] expects one expression", code="E_ARITY")
     x, binds, target, dom = _expansion_variable(it, args[0], env)
     point = _approach(it, dom, env)
     order = 6
@@ -3776,7 +3793,9 @@ BUILTINS = {
                     "airyBiPrime", "ellipticK", "ellipticE", "expIntegralEi", "expIntegralE", "ellipticF",
                     "ellipticPi", "carlsonRF", "carlsonRD", "carlsonRJ", "carlsonRC", "carlsonRG", "jacobiSN",
                     "jacobiCN", "jacobiDN", "jacobiAmplitude", "weierstrassP", "weierstrassPPrime",
-                    "weierstrassZeta", "weierstrassSigma")},
+                    "weierstrassZeta", "weierstrassSigma", "sinIntegral", "cosIntegral", "sinhIntegral",
+                    "coshIntegral", "logIntegral", "erfi", "fresnelS", "fresnelC", "polyLog")},
+    "rootSum": lambda p, form, t: __import__("wolfsymb.rootsum", fromlist=["root_sum"]).root_sum(_num(p), _num(form), t),
     # algebra
     "expand": lambda e, *a: _deep(lambda x: api.expand(x, *a), e), "together": lambda e, *a: _deep(lambda x: api.together(x, *a), e), "cancel": lambda e, *a: _deep(lambda x: api.cancel(x, *a), e),
     "factor": lambda e, *a: _deep(lambda x: api.factor(x, *a), e), "apart": lambda e, x=None: api.apart(_num(e), x) if x is not None else api.apart(_num(e)),

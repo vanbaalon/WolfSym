@@ -8,7 +8,9 @@
 ## Details
 
 - By the degree of the radicand: rational; √(a + bx) made rational; quadratic: elementary (log, asin); cubic and quartic: the algebraic part G√s plus the basis part integrated from the nearest root (a boundary of the region, so the antiderivative holds on all of it).
-- Odd integrands with even radicands by u = x² (pseudo-elliptic cases become elementary); from 0 the canonical F(asin x|m), E(asin x|m).
+- Third-kind parts with rational coefficients go through the torsion test (`algint.pseudoelliptic`): a torsion residue divisor gives logarithms (or arctangents) of algebraic functions instead of Π.
+- Quartics without real roots: forms continuous on the whole real line when there is no third-kind part (Legendre's substitution through the common harmonic pair of the two root pairs; F(2 atan(x/b)|m), E(2 atan(x/b)|m) for even quartics, G&R 3.165); with a third-kind part the antiderivative holds above a base point below the sample.
+- Odd integrands with even radicands by u = x² (pseudo-elliptic cases become elementary); even ones from 0 as odd functions (F(asin x|m), E(asin x|m), x·R_F(...)), valid on both sides of 0.
 - `sample`: a value of x (and of the parameters) inside the interval wanted. Used by `integrate(f, x)` when its rules give nothing.
 
 ## Examples

@@ -1,4 +1,4 @@
-"""Reference sources: integration, elliptic integrals and their functions (integration plan P0-P5)."""
+"""Reference sources: integration, elliptic integrals and their functions (integration plan P0-P6)."""
 
 from build_reference import entry
 
@@ -13,8 +13,10 @@ Antiderivatives and definite integrals, exact where possible and always checked:
 differentiated (or compared with certified quadrature), a definite result is compared with the numerical
 integral at sample values of the parameters. Integrands R(x, sqrt(P)) with P of degree 3 or 4 are reduced by
 Carlson's method to R_F, R_D, R_J and written in Legendre's F, E, Pi; trigonometric forms such as
-1/sqrt(1 - k^2 sin^2 x) give G&R's F(x, k), E(x, k), Pi(x, n, k). On Gradshteyn-Ryzhik 3.13-3.18 (583 definite
-entries) 575 are solved, all correct, in a median 6 ms; on 2.58-2.62 (298 indefinite entries) 290.
+1/sqrt(1 - k^2 sin^2 x) give G&R's F(x, k), E(x, k), Pi(x, n, k). Pseudo-elliptic integrals are decided by the
+torsion test: an elementary answer (logarithms of algebraic functions) when the residue divisor is torsion on the
+elliptic curve, else "not elementary" (`algint.pseudoelliptic`). On Gradshteyn-Ryzhik 3.13-3.18 (583 definite
+entries) all are solved, all correct, in a median 6 ms; on 2.58-2.62 (298 indefinite entries) all.
 Conventions: Mathematica's parameter m = k^2 (ellipticF(phi, m)); wolfsymb.elliptic.GR converts from G&R's
 modulus k.
 """,
@@ -23,7 +25,8 @@ modulus k.
         ("Elliptic integrals", ["ellipticK", "ellipticF", "ellipticPi", "carlsonRF"]),
         ("Elliptic functions", ["jacobiSN", "weierstrassP"]),
         ("Reduction and conversion", ["elliptic.definite", "elliptic.to_carlson", "elliptic.GR",
-                                      "algint.integrate_algebraic", "algint.integrate_trig"]),
+                                      "algint.integrate_algebraic", "algint.integrate_trig",
+                                      "algint.pseudoelliptic"]),
     ],
     tutorial="""
 ```python
@@ -33,6 +36,8 @@ integrate(1/sqrt(1 - k**2*sin(x)**2), x)                                 # ellip
 integrate(sqrt((a - x)/((b - x)*(x - c))), x, c, u, assume="a > b > u > c")  # 2 sqrt(a-c) E(gamma, q)
 integrate(1/sqrt(1 - x**3), x, 0, 1)                                     # 4 R_F(...), manifestly real
 integrate(sqrt(x**2 + x + 1), x)                                         # elementary
+integrate(x/sqrt(x**4 + 10*x**2 - 96*x - 71), x)                        # Chebyshev: log(p + q sqrt(...))/8
+integrate(x**2/sqrt(x**4 + x**2 + 1), x)                                 # continuous on the real line
 integrate(besselK(0, x), x, 0, oo, backend="arb")                        # certified quadrature: pi/2
 ```
 """,
@@ -174,8 +179,14 @@ ENTRIES = [
           details=["By the degree of the radicand: rational; √(a + bx) made rational; quadratic: elementary (log, "
                    "asin); cubic and quartic: the algebraic part G√s plus the basis part integrated from the nearest "
                    "root (a boundary of the region, so the antiderivative holds on all of it).",
-                   "Odd integrands with even radicands by u = x² (pseudo-elliptic cases become elementary); from 0 the "
-                   "canonical F(asin x|m), E(asin x|m).",
+                   "Third-kind parts with rational coefficients go through the torsion test (`algint.pseudoelliptic`): "
+                   "a torsion residue divisor gives logarithms (or arctangents) of algebraic functions instead of Π.",
+                   "Quartics without real roots: forms continuous on the whole real line when there is no third-kind "
+                   "part (Legendre's substitution through the common harmonic pair of the two root pairs; "
+                   "F(2 atan(x/b)|m), E(2 atan(x/b)|m) for even quartics, G&R 3.165); with a third-kind part the "
+                   "antiderivative holds above a base point below the sample.",
+                   "Odd integrands with even radicands by u = x² (pseudo-elliptic cases become elementary); even ones "
+                   "from 0 as odd functions (F(asin x|m), E(asin x|m), x·R_F(...)), valid on both sides of 0.",
                    "`sample`: a value of x (and of the parameters) inside the interval wanted. Used by `integrate(f, x)` "
                    "when its rules give nothing."],
           setup=SETUP + "from wolfsymb.algint import integrate_algebraic\n",
@@ -198,6 +209,38 @@ ENTRIES = [
                                        "integrate_trig(sin(x)**2/sqrt(1 - k**2*sin(x)**2), x, {x: Fraction(7, 10), k: Fraction(1, 2)})"],
                     "Scope": ["integrate_trig(1/sqrt(a + b*sin(x) + c*cos(x)), x, {a: 2, b: 1, c: 1, x: Fraction(-3, 4)})"]},
           related=["algint.integrate_algebraic", "integrate"], guides=G),
+    entry("algint.pseudoelliptic", [("algint.pseudoelliptic(f, x, sample=None)",
+                                     "the pseudo-elliptic decision for ∫ R(x, √P) dx, deg P = 3 or 4: elementary or not, "
+                                     "the torsion orders, an antiderivative.")],
+          module="wolfsymb.algint",
+          summary="Decides whether an integral of R(x, √P) (deg P = 3, 4, rational coefficients) is elementary.",
+          details=["After the algebraic Hermite reduction the third-kind part's residues are grouped into classes of "
+                   "Q-proportional values; each class gives a divisor D = Σ eᵢ([uᵢ, vᵢ] − [uᵢ, −vᵢ]) in Mumford's "
+                   "form over Q(θ). The integral is elementary iff every D is torsion on the elliptic curve "
+                   "y² = P and the remainder after the logarithms is exact (Abel, Chebyshev, Risch, Trager).",
+                   "Torsion: the order of D modulo several good primes (points of a Weierstrass model over F_p, the "
+                   "group law); different orders prove infinite order. With an order n, f = (a + b√P)/∏uᵢ^(n|eᵢ|) "
+                   "with div f = nD is found by linear algebra over Q(θ) (none: not torsion), and the answer is "
+                   "(θ/n) log f, written as a real log or arctangent.",
+                   "Returns {\"elementary\": True | False | None, \"orders\": [...], \"antiderivative\": F}; None "
+                   "means not decided (parameters, residue fields of degree > 4).",
+                   "`sample`: a value of x (and of the parameters) for the region of the antiderivative; by default "
+                   "the one `integrate` picks."],
+          options={"sample": {"type": "dict | None", "default": None,
+                              "doc": "values of x and of the parameters inside the interval wanted"}},
+          setup=SETUP + "from wolfsymb.algint import pseudoelliptic\n",
+          examples={"Basic examples": ["pseudoelliptic(x/sqrt(x**4 + 10*x**2 - 96*x - 71), x)",
+                                       "pseudoelliptic((x**2 - 1)/((x**2 + 1)*sqrt(x**4 + 1)), x)"],
+                    "Scope": ["pseudoelliptic(1/((x - 2)*sqrt(x**3 + 1)), x)['orders']",
+                              "pseudoelliptic(x**2/sqrt(x**4 + x + 1), x)['elementary']"]},
+          algorithms="""
+- P. L. Chebyshev, "Sur l'intégration des différentielles qui contiennent une racine carrée d'un polynome du
+  troisième ou du quatrième degré", J. Math. Pures Appl. 2 (1857) 1-42.
+- J. H. Davenport, On the Integration of Algebraic Functions, LNCS 102, Springer 1981; B. M. Trager, PhD thesis,
+  MIT 1984; M. Bronstein, Symbolic Integration I, Springer 2005 (the algebraic case).
+- Torsion of reductions: J. H. Silverman, The Arithmetic of Elliptic Curves, VII.3.
+""",
+          related=["algint.integrate_algebraic", "integrate"], guides=G),
 ]
 
 
@@ -217,6 +260,7 @@ for _e in ENTRIES:
 # One explicit call for every documented option (tests/unit/test_reference_examples_coverage.py).
 OPTION_EXAMPLES = {
     'algint.integrate_trig': ['integrate_trig(1/sqrt(1 - k**2*sin(x)**2), x, {x: Fraction(7, 10), k: Fraction(1, 2)}, interval=(0, 1))'],
+    'algint.pseudoelliptic': ['pseudoelliptic(1/(x*sqrt(x**3 + 1)), x, sample={x: Fraction(1, 2)})'],
     'elliptic.definite': ["definite(1/sqrt(1 - x**3), x, 0, 1, sample=None, form='auto', conditions=None, signed=False)"],
     'integration.integrate_numeric': ['integrate_numeric(x**2, x, 0, 1, digits=15)'],
 }

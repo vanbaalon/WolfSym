@@ -25,6 +25,8 @@ and numerical evaluation in certified ball arithmetic (Arb).
                                               "asin", "acos", "atan", "asinh", "acosh", "atanh", "gamma",
                                               "polygamma"]),
         ("Error, Bessel, Airy, elliptic and exponential integrals", ["erf", "besselJ", "airyAi", "ellipticK", "expIntegralEi"]),
+        ("Special functions of integration (Si, Ci, li, erfi, Fresnel, Li₂)", ["sinIntegral", "logIntegral", "erfi",
+                                                                             "fresnelS", "polyLog"]),
         ("Complex parts and phase", ["re", "im", "conjugate", "modulus", "arg", "atan2"]),
         ("Predicates and piecewise", ["lt", "eq", "and_", "not_", "piecewise", "truth"]),
         ("Real scalar helpers", ["floor", "sign", "minimum", "discontinuities"]),
@@ -213,6 +215,9 @@ ENTRIES += [
                      ("series(f, x)", "the series at 0 through x⁶.")],
           details=[
               "Returns a `Series`, or a `SeriesSum` when the terms of a sum have different non-analytic prefactors.",
+              "In WolfSymb scripts and notebook cells, `series(f, x)`, `series(f, x, a)` and `series(f, x, a, n)` "
+              "use the same core engine as Python. The binder form `series[x -> a](f) @ need(order(n))` is also supported. "
+              "Python keyword options such as `terms=k` and `side=-1` belong to Python examples; select the Python kernel for those forms.",
               "`n` may be a rational (`Fraction(5, 2)`); with a prefactor the order applies to the series part.",
               "Coefficients are exact and canonical; logarithmic terms appear as log(x) in the coefficients; fractional exponents "
               "give Puiseux series. Expansions assume t → 0⁺ along the real axis with principal branches.",
@@ -717,6 +722,43 @@ ENTRIES += [
         ["evaluate(expIntegralEi(1), backend='arb', digits=20)", "diff(expIntegralE(3, x), x)",
          "evaluate(expIntegralEi(-1), backend='arb', digits=15)"],
         mma="ExpIntegralEi[z]"),
+    fun("sinIntegral", [("sinIntegral(z)", "the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire)."),
+                        ("cosIntegral(z)", "the cosine integral Ci(z) = γ + log z + ∫₀ᶻ (cos t − 1)/t dt."),
+                        ("sinhIntegral(z), coshIntegral(z)", "the hyperbolic sine and cosine integrals Shi, Chi.")],
+        ["Answers of `integrate` (plan P7): ∫sin(x)/x = Si(x), ∫cos(x)/x = Ci(x), ∫sinh(x)/x = Shi(x). Cut z ∈ (−∞, 0] "
+         "for Ci and Chi (Ci(−x) = Ci(x) + iπ), as Mathematica; Si and Shi are entire, odd and real on the real line. "
+         "L0: Si(0) = Shi(0) = 0. Derivatives sin(z)/z, cos(z)/z, sinh(z)/z, cosh(z)/z. Mathematica `SinIntegral`, "
+         "`CosIntegral`, `SinhIntegral`, `CoshIntegral`; LaTeX Si, Ci, Shi, Chi. No C code.", SPECIAL_CODE],
+        ["evaluate(sinIntegral(1), backend='arb', digits=20)", "integrate(sin(x)/x, x)", "diff(cosIntegral(x**2), x)",
+         "evaluate(cosIntegral(-1), backend='arb', digits=15)"],
+        scope=["integrate(cosh(x)/x, x)", "series(sinIntegral(x), x, 1, 3)"],
+        mma="SinIntegral[z]"),
+    fun("logIntegral", [("logIntegral(z)", "the logarithmic integral li(z) = Ei(log z) = PV∫₀ᶻ dt/log t.")],
+        ["∫1/log(x) = li(x). Cut z ∈ (−∞, 0]; li(1) is infinite; real on (0, 1) and (1, ∞) (the principal value "
+         "across 1), as Mathematica `LogIntegral`. L0: li(0) = 0. Derivative 1/log z. LaTeX li. No C code.", SPECIAL_CODE],
+        ["evaluate(logIntegral(2), backend='arb', digits=20)", "integrate(1/log(x), x)", "diff(logIntegral(x), x)"],
+        mma="LogIntegral[z]"),
+    fun("erfi", [("erfi(z)", "the imaginary error function erfi(z) = −i erf(iz) = 2/√π ∫₀ᶻ e^(t²) dt (entire).")],
+        ["∫e^(x²) = √π erfi(x)/2. L0: erfi(0) = 0. Derivative 2/√π e^(z²). Mathematica `Erfi`; LaTeX erfi. No C code.",
+         SPECIAL_CODE],
+        ["evaluate(erfi(1), backend='arb', digits=20)", "integrate(exp(x**2), x)", "diff(erfi(x), x)"],
+        mma="Erfi[z]"),
+    fun("fresnelS", [("fresnelS(z)", "the Fresnel integral S(z) = ∫₀ᶻ sin(πt²/2) dt (entire)."),
+                     ("fresnelC(z)", "C(z) = ∫₀ᶻ cos(πt²/2) dt.")],
+        ["Mathematica's normalisation (`FresnelS`, `FresnelC`, as Arb with normalized = 1). ∫sin(x²) = √(π/2) S(√(2/π) x). "
+         "L0: S(0) = C(0) = 0. LaTeX S, C. No C code.", SPECIAL_CODE],
+        ["evaluate(fresnelS(1), backend='arb', digits=20)", "integrate(sin(x**2), x)", "diff(fresnelC(x), x)"],
+        mma="FresnelS[z]"),
+    fun("polyLog", [("polyLog(s, z)", "the polylogarithm Li_s(z) = Σ_{k≥1} zᵏ/kˢ, order first; polyLog(2, z) is the dilogarithm.")],
+        ["Order first, as Mathematica's `PolyLog[s, z]` (the 3-argument Nielsen form is not a head). Cut z ∈ (1, ∞). "
+         "L0: Li_s(0) = 0, Li₁(z) = −log(1 − z), Li₀(z) = z/(1 − z), Li_s(1) = ζ(s) for integer s ≥ 2. d/dz Li_s = "
+         "Li_{s−1}(z)/z (so d/dz Li₂(z) = −log(1 − z)/z); d/ds is a derivative head. Values: Arb `acb_polylog`. "
+         "Answers of `integrate`: ∫log(x)/(1 − x) = Li₂(1 − x), ∫log(1 + x)/x = −Li₂(−x). LaTeX Li_s. Harmonic "
+         "polylogarithms: `hpl` (Li₂(x) = H(0, 1; x)).", SPECIAL_CODE],
+        ["polyLog(2, 1)", "evaluate(polyLog(2, Fraction(1, 2)), backend='arb', digits=20)", "diff(polyLog(3, x), x)",
+         "integrate(log(x)/(1 - x), x)"],
+        scope=["polyLog(1, x)", "integrate(x*exp(x)/(1 + exp(x)), x)", "evaluate(polyLog(2, 3), backend='arb', digits=15)"],
+        mma="PolyLog[s, z]"),
 ]
 
 STEP_CODE = ("Real arguments only: a non-real number raises `UnsupportedDomainError`. Arb: a value next to a jump is decided "
@@ -980,9 +1022,14 @@ WS_SCRIPTS = {
     'besselJ': 'N(besselJ(0, 1), 10)\nN(besselY(0, 1), 10)\nN(besselI(0, 1), 10)\nN(besselK(0, 1), 10)',
     'ellipticK': 'ellipticK(0)\nN(ellipticK(1/2), 10)\nN(ellipticE(1/2), 10)',
     'expIntegralEi': 'N(expIntegralEi(1), 10)\nN(expIntegralE(2, 1), 10)',
+    'sinIntegral': 'N(sinIntegral(1), 10)\nN(cosIntegral(1), 10)\nN(sinhIntegral(1), 10)\nN(coshIntegral(1), 10)',
+    'logIntegral': 'N(logIntegral(2), 10)',
+    'erfi': 'erfi(0)\nN(erfi(1), 10)',
+    'fresnelS': 'N(fresnelS(1), 10)\nN(fresnelC(1), 10)',
+    'polyLog': 'polyLog(2, 1)\nN(polyLog(2, 1/2), 10)',
     'diff': 'diff[x](sin(x) exp(x^2))\ndiff[x : 2](x^4)\ndiff(x^3, x)',
     'limit': 'limit(sin(3 x)/x, x, 0)\nlimit(x exp(-x), x, oo)\nlimit(1/x, x, 0, "+")',
-    'series': 'series[x -> 0](exp(x)) @ need(order(4))\nseries[x -> 0](sin(x))\nnormal(series[x -> 0](1/(1 - x)))',
+    'series': 'series(sin(x) / x, x, 0, 6)\nseries[x -> 0](exp(x)) @ need(order(4))\nseries[x -> 0](sin(x))\nnormal(series[x -> 0](1/(1 - x)))',
 }
 for _e in ENTRIES:
     if _e.name in WS_SCRIPTS:

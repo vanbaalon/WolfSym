@@ -35,7 +35,7 @@ matrixExp({{1, 1}, {0, 1}})
 ```
 ```text
 {{1, t, t^2 / 2}, {0, 1, t}, {0, 0, 1}}
-{{cos(sqrt(t^2)), t * sin(sqrt(t^2)) / sqrt(t^2)}, {-t * sin(sqrt(t^2)) / sqrt(t^2), cos(sqrt(t^2))}}
+{{cos(t), sin(t)}, {-sin(t), cos(t)}}
 {{exp(1), exp(1)}, {0, exp(1)}}
 ```
 

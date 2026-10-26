@@ -65,6 +65,14 @@ and numerical evaluation in certified ball arithmetic (Arb).
 - [`ellipticK`](ellipticK.md) — the complete elliptic integral of the first kind, parameter m.
 - [`expIntegralEi`](expIntegralEi.md) — the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt.
 
+## Special functions of integration (Si, Ci, li, erfi, Fresnel, Li₂)
+
+- [`sinIntegral`](sinIntegral.md) — the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire).
+- [`logIntegral`](logIntegral.md) — the logarithmic integral li(z) = Ei(log z) = PV∫₀ᶻ dt/log t.
+- [`erfi`](erfi.md) — the imaginary error function erfi(z) = −i erf(iz) = 2/√π ∫₀ᶻ e^(t²) dt (entire).
+- [`fresnelS`](fresnelS.md) — the Fresnel integral S(z) = ∫₀ᶻ sin(πt²/2) dt (entire).
+- [`polyLog`](polyLog.md) — the polylogarithm Li_s(z) = Σ_{k≥1} zᵏ/kˢ, order first; polyLog(2, z) is the dilogarithm.
+
 ## Complex parts and phase
 
 - [`re`](re.md) — the real part of z.

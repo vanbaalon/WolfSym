@@ -1,0 +1,1036 @@
+"""Definite integrals beyond antiderivatives (integration plan P8).
+
+``integrate_definite(f, x, a, b, assume)`` is called by ``integrate(f, x, a, b)`` after the Gaussian and
+elliptic routes. It tries:
+
+1. Before the antiderivative route:
+   - D4 contour integration (``wolfsymb.residues``): rational functions over the real line, rational
+     functions times cos(k x), sin(k x), exp(I k x) (Jordan's lemma; poles on the axis by indented contours,
+     principal values flagged with W_PRINCIPAL), rational functions of sin and cos over a period
+     (z = exp(I theta)), the keyhole contour for x^(a - 1) R(x) and R(x) log(x)^n over (0, oo);
+   - moments of the complete elliptic integrals (``wolfsymb.telescoping.ellipticMoment``);
+   - D2 hyperlogarithms (``wolfsymb.hyperint``) for parameter-free integrands: rational functions times
+     logarithms and polylogarithms over [0, 1], [a, b] or [0, oo) when they are linearly reducible; values
+     exactly in multiple zeta values and alternating sums (reduced to the Data Mine basis), Dirichlet beta
+     values, dilogarithms and G(...; 1).
+2. The antiderivative route (``integrate`` itself, with this hook skipped).
+3. When it fails: D2 for parametric integrands, D3 creative telescoping (Almkvist-Zeilberger) and
+   differentiation under the integral sign (``wolfsymb.telescoping``), Gamma-function and shifted Gaussian
+   integrals.
+4. D5, for integrals without parameters: the value to about 100 digits, an integer relation over a basis of
+   constants at 50 digits, returned only when it agrees to 80 digits, with the message W_IDENTIFIED (trust
+   "identified (numerical)").
+
+Every value is compared with the numerical integral at sample values of the parameters (certified Arb
+quadrature; mpmath for oscillatory tails and logarithmic endpoint singularities) before it is returned.
+``lastMethod()`` describes the last result (method, trust, principal value).
+
+Catalan's constant G is written (polygamma(1, 1/4) - pi^2)/8 (``catalan()``); the kernel has no constant
+for it yet.
+"""
+
+from __future__ import annotations
+
+import contextvars
+import math
+from fractions import Fraction
+
+from . import api
+from ._core import Expr
+from .api import (I, coefficients, diff, evaluate, expand, factor, fraction, free_symbols, number, pi,
+                  rational, replace, simplify, sqrt, substitute, together)
+from .errors import UnsupportedDomainError, WolfSymbError
+
+__all__ = ["integrate_definite", "identifyIntegral", "catalan", "dirichletBeta", "lastMethod"]
+
+_ACTIVE: contextvars.ContextVar = contextvars.ContextVar("wolfsymb_definite_active", default=frozenset())
+_LAST: dict = {}
+
+
+class NotApplicable(Exception):
+    """A route does not apply to the integral (internal)."""
+
+
+# ---------------------------------------------------------------------------------------------- constants
+
+
+def catalan() -> Expr:
+    """Catalan's constant G = beta(2) = 0.9159655941..., as (polygamma(1, 1/4) - pi^2)/8."""
+    return (api.polygamma(1, rational(1, 4)) - pi ** 2) / 8
+
+
+def dirichletBeta(n: int) -> Expr:
+    """beta(n) = sum_k (-1)^k/(2k + 1)^n for an integer n >= 1: a rational multiple of pi^n for odd n (Euler
+    numbers), polygamma values at 1/4 for even n (beta(2) = Catalan's constant)."""
+    n = int(n)
+    if n < 1:
+        raise ValueError("dirichletBeta: n >= 1")
+    if n == 2:
+        return catalan()
+    if n % 2:
+        # beta(2m + 1) = (-1)^m E_(2m) pi^(2m + 1) / (4^(m + 1) (2m)!)
+        m = (n - 1) // 2
+        return rational((-1) ** m * _euler_number(2 * m), 4 ** (m + 1) * math.factorial(2 * m)) * pi ** n
+    # zeta(n, 1/4) = (-1)^n psi^(n-1)(1/4) / (n-1)!, zeta(n, 1/4) + zeta(n, 3/4) = (4^n - 2^n) zeta(n)
+    hz = api.polygamma(n - 1, rational(1, 4)) * rational((-1) ** n, math.factorial(n - 1))
+    return (2 * hz - (4 ** n - 2 ** n) * _zeta_even(n)) / 4 ** n
+
+
+def _euler_number(n: int) -> int:
+    """Euler numbers E_n (E_0 = 1, E_2 = -1, E_4 = 5, ...)."""
+    if n % 2:
+        return 0
+    E = [0] * (n + 1)
+    E[0] = 1
+    for k in range(2, n + 1, 2):
+        E[k] = -sum(math.comb(k, j) * E[j] for j in range(0, k, 2))
+    return E[n]
+
+
+def _zeta_even(n: int) -> Expr:
+    """zeta(n) for even n as a rational multiple of pi^n (Bernoulli numbers)."""
+    B = _bernoulli(n)
+    return rational(abs(B.numerator) * 2 ** (n - 1), B.denominator * math.factorial(n)) * pi ** n
+
+
+def _bernoulli(n: int) -> Fraction:
+    A = [Fraction(0)] * (n + 1)
+    for m in range(n + 1):
+        A[m] = Fraction(1, m + 1)
+        for j in range(m, 0, -1):
+            A[j - 1] = j * (A[j - 1] - A[j])
+    return A[0]
+
+
+def lastMethod() -> dict:
+    """How the last definite integral was obtained by this module: {"method", "trust", "principal value",
+    "conditions"}; empty when it came from another route (the antiderivative, Gaussian or elliptic one)."""
+    return dict(_LAST)
+
+
+# ---------------------------------------------------------------------------------------------- helpers
+
+
+def isinf(v) -> bool:
+    return not isinstance(v, Expr) and str(v) in ("oo", "-oo")
+
+
+def depends(e, x) -> bool:
+    return isinstance(e, Expr) and x in free_symbols(e)
+
+
+def nodes(e):
+    out, seen, stack = [], set(), [e]
+    while stack:
+        n = stack.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        out.append(n)
+        stack.extend(n.args)
+    return out
+
+
+def calls(e, names=None):
+    return [n for n in nodes(e) if n.kind == "call" and (names is None or n.name in names)]
+
+
+def terms(e):
+    return list(e.args) if e.kind == "add" else [e]
+
+
+def factors(e):
+    return list(e.args) if e.kind == "mul" else [e]
+
+
+def intvalue(e):
+    """The Python int of an integer number expression, else None."""
+    if not isinstance(e, Expr) or not e.is_number():
+        return None
+    try:
+        v = e.to_python()
+    except Exception:  # noqa: BLE001
+        return None
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, int):
+        return v
+    if isinstance(v, Fraction) and v.denominator == 1:
+        return int(v)
+    return None
+
+
+def ratvalue(e):
+    """The Fraction of a rational number expression, else None."""
+    if not isinstance(e, Expr) or not e.is_number():
+        return None
+    try:
+        v = e.to_python()
+    except Exception:  # noqa: BLE001
+        return None
+    if isinstance(v, (int, Fraction)) and not isinstance(v, bool):
+        return Fraction(v)
+    return None
+
+
+def isrational(e, x) -> bool:
+    """e is a rational function of x (constants may be anything free of x)."""
+    if not depends(e, x):
+        return True
+    k = e.kind
+    if k == "symbol":
+        return e == x
+    if k in ("add", "mul"):
+        return all(isrational(t, x) for t in e.args)
+    if k == "pow":
+        return isrational(e.args[0], x) and intvalue(e.args[1]) is not None
+    return False
+
+
+def pcoeffs(p, x) -> dict:
+    """{power: coefficient} of a polynomial in x."""
+    return {k: v for k, v in coefficients(expand(p), x).items() if v != 0}
+
+
+def numval(e, sample=None, digits: int = 20) -> complex:
+    """A complex float of a constant expression (after substituting sample values)."""
+    if sample:
+        e = substitute(e, sample)
+    return complex(evaluate(e, backend="arb", digits=digits))
+
+
+def csqrt(c):
+    """A square root of c (either branch): exact radicals for Gaussian rationals, squares taken out
+    for symbolic c."""
+    q = None
+    if isinstance(c, Expr) and c.is_number():
+        try:
+            v = c.to_python()
+        except Exception:  # noqa: BLE001
+            v = None
+        if isinstance(v, (int, Fraction)) and not isinstance(v, bool):
+            q = (Fraction(v), Fraction(0))
+        elif isinstance(v, complex) or v is None:
+            re_, im_ = ratvalue(together(api.re(c))), ratvalue(together(api.im(c)))
+            if re_ is not None and im_ is not None:
+                q = (re_, im_)
+    if q is not None:
+        p_, s_ = q
+        if s_ == 0:
+            r = rational(abs(p_.numerator), abs(p_.denominator)) if p_ >= 0 else rational(-p_.numerator, p_.denominator)
+            return sqrt(r) if p_ >= 0 else I * sqrt(r)
+        mod = sqrt(rational((p_ * p_ + s_ * s_).numerator, (p_ * p_ + s_ * s_).denominator))
+        P, S = rational(p_.numerator, p_.denominator), rational(s_.numerator, s_.denominator)
+        re_part = sqrt(together((mod + P) / 2))
+        im_part = sqrt(together((mod - P) / 2))
+        return expand(re_part + (1 if s_ > 0 else -1) * I * im_part)
+    from .calculus import _root
+    try:
+        f = factor(together(c))
+        num, rest = number(1), number(1)
+        for fac in factors(f):
+            if fac.is_number():
+                num = num * fac
+            else:
+                rest = rest * fac
+        if num != 1 and rest != 1:
+            return expand(csqrt(num) * _root(rest))
+        return _root(c)
+    except Exception:  # noqa: BLE001
+        return sqrt(c)
+
+
+def nthroots(c, n: int):
+    """All n-th roots of c in radicals for n a power of 2, 3 or 6, else None."""
+    if n == 1:
+        return [c]
+    if n % 2 == 0:
+        half = nthroots(c, n // 2)
+        if half is None:
+            return None
+        out = []
+        for h in half:
+            r = csqrt(h)
+            out += [r, expand(-r)]
+        return out
+    if n == 3:
+        v = ratvalue(c)
+        if v is not None:
+            r = (1 if v > 0 else -1) * rational(abs(v.numerator), v.denominator) ** rational(1, 3)
+        else:
+            r = c ** rational(1, 3)
+        w = (-1 + I * sqrt(3)) / 2
+        return [r, expand(r * w), expand(r * (-1 - I * sqrt(3)) / 2)]
+    return None
+
+
+def roots(p, x):
+    """[(root, multiplicity)] of the polynomial p in x, in radicals (factors over Q(i) of degree <= 2,
+    binomials and biquadratics), or None."""
+    p = expand(p)
+    if not depends(p, x):
+        return []
+    try:
+        f = factor(p, gaussian=True)
+    except Exception:  # noqa: BLE001
+        f = factor(p)
+    out = []
+    for fac in factors(f):
+        base, m = fac, 1
+        if fac.kind == "pow" and intvalue(fac.args[1]) is not None:
+            base, m = fac.args[0], intvalue(fac.args[1])
+        if not depends(base, x):
+            continue
+        rs = _factor_roots(base, x)
+        if rs is None:
+            return None
+        for r in rs:
+            for i, (q, mq) in enumerate(out):
+                if simp(r - q) == 0:
+                    out[i] = (q, mq + m)
+                    break
+            else:
+                out.append((simp(r), m))
+    return out
+
+
+def _factor_roots(base, x):
+    cs = pcoeffs(base, x)
+    d = max(cs)
+    if d == 1:
+        return [together(-cs.get(0, 0) / cs[1])]
+    if d == 2:
+        a2, a1, a0 = cs[2], cs.get(1, 0), cs.get(0, 0)
+        disc = together(a1 ** 2 - 4 * a2 * a0)
+        s = csqrt(disc)
+        return [together((-a1 + s) / (2 * a2)), together((-a1 - s) / (2 * a2))]
+    if set(cs) == {0, d}:
+        rs = nthroots(together(-cs[0] / cs[d]), d)
+        return rs
+    if d % 2 == 0 and all(k % 2 == 0 for k in cs):
+        y = api.symbol("ysqrq")
+        sub = sum((c * y ** (k // 2) for k, c in cs.items()), number(0))
+        inner = _factor_roots(sub, y) if max(pcoeffs(sub, y)) <= 2 else None
+        if inner is None:
+            inner_roots = roots(sub, y)
+            if inner_roots is None:
+                return None
+            inner = [r for r, m in inner_roots for _ in range(m)]
+        out = []
+        for r in inner:
+            s = csqrt(r)
+            out += [s, expand(-s)]
+        return out
+    return None
+
+
+def radsimp(e):
+    """Rationalise denominators that contain square roots of numbers."""
+    try:
+        e = together(e)
+        n, d = fraction(e)
+        for _ in range(6):
+            sq = [s for s in nodes(d) if s.kind == "pow" and s.args[0].is_number()
+                  and ratvalue(s.args[1]) is not None and ratvalue(s.args[1]).denominator == 2]
+            if not sq:
+                break
+            s = sq[0]
+            if s.args[1] != rational(1, 2):
+                s = s.args[0] ** rational(1, 2)
+            conj = replace(d, s, -s)
+            if conj == d:
+                break
+            n, d = expand(n * conj), expand(d * conj)
+        return together(n / d)
+    except Exception:  # noqa: BLE001
+        return e
+
+
+def _has_zeta(e) -> bool:
+    return any(c.name in ("mzv", "zeta") for c in calls(e))
+
+
+def simp(e):
+    """A compact exact form of a constant or rational expression (smallest leaf count among simplify,
+    rationalised denominators and zeta_reduce)."""
+    if not isinstance(e, Expr):
+        return e
+    cands = [e]
+    for fn in (together, simplify, radsimp, lambda v: simplify(radsimp(v)), lambda v: expand(radsimp(v))):
+        try:
+            cands.append(fn(e))
+        except Exception:  # noqa: BLE001
+            pass
+    if _has_zeta(e):
+        try:
+            z = api.zeta_reduce(expand(e))
+            zc = [z]
+            for fn in (simplify, radsimp):
+                try:
+                    zc.append(fn(z))
+                except Exception:  # noqa: BLE001
+                    pass
+            cands = zc                       # the Data Mine basis is preferred over raw words
+        except Exception:  # noqa: BLE001
+            pass
+    best = min(cands, key=lambda v: (api.leaf_count(v), len(str(v))))
+    return best
+
+
+def iszero(e, sample=None) -> bool:
+    """Exact zero test with zeta_reduce, then a 40-digit numerical test at the sample."""
+    try:
+        if simp(e) == 0:
+            return True
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        v = evaluate(substitute(e, sample) if sample else e, backend="arb", digits=40)
+        return abs(complex(v)) < 1e-30
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def laurent(R, x, point, upto: int):
+    """{power: coefficient} of the Laurent expansion of the rational function R about x = point
+    (powers below or equal to upto)."""
+    s = api.symbol("lsvarq")
+    Rs = together(substitute(R, {x: point + s}))
+    n, d = fraction(Rs)
+    nc, dc = pcoeffs(n, s), pcoeffs(d, s)
+    if not dc:
+        raise ZeroDivisionError("laurent: zero denominator")
+    v = min(dc)
+    nv = min(nc) if nc else 0
+    if not nc:
+        return {}
+    shift = nv - v
+    N = max(0, upto - shift + 1)
+    a = [nc.get(nv + k, number(0)) for k in range(N + 1)]
+    b = [dc.get(v + k, number(0)) for k in range(N + 1)]
+    q = []
+    for k in range(N + 1):
+        acc = a[k] - sum((b[j] * q[k - j] for j in range(1, k + 1)), number(0))
+        q.append(together(acc / b[0]))
+    return {shift + k: q[k] for k in range(N + 1) if shift + k <= upto}
+
+
+def apartfull(R, x):
+    """Full partial fractions of a rational function over its radical roots: (polynomial coefficients
+    {j: c}, poles {root: {k: c}} for c/(x - root)^k), or None when a root is not found."""
+    R = together(R)
+    n, d = fraction(R)
+    rts = roots(d, x)
+    if rts is None:
+        return None
+    dc = pcoeffs(d, x)
+    lc = dc[max(dc)]
+    poles = {}
+    for i, (r, m) in enumerate(rts):
+        rest = lc
+        for j, (q, mq) in enumerate(rts):
+            if j != i:
+                rest = rest * (x - q) ** mq
+        h = n / rest
+        ks = {}
+        g = h
+        fact = 1
+        for j in range(m):
+            if j:
+                g = diff(g, x)
+                fact *= j
+            c = simp(substitute(g, {x: r}) / fact)
+            if c != 0:
+                ks[m - j] = c
+        if ks:
+            poles[r] = ks
+    principal = sum((c / (x - r) ** k for r, ks in poles.items() for k, c in ks.items()), number(0))
+    poly = together(R - principal)
+    pn, pd = fraction(poly)
+    if depends(pd, x):
+        pd_c = pcoeffs(pd, x)
+        if max(pd_c) > 0:
+            # numerically small leftovers from radical arithmetic: simplify harder
+            poly = simp(poly)
+            pn, pd = fraction(together(poly))
+            if depends(pd, x):
+                return None
+    pc = {k: simp(v / pd) for k, v in pcoeffs(pn, x).items()}
+    return pc, poles
+
+
+# ---------------------------------------------------------------------------------------------- numerics
+
+
+_MP1 = {"exp": "exp", "log": "log", "sin": "sin", "cos": "cos", "tan": "tan", "sinh": "sinh", "cosh": "cosh",
+        "tanh": "tanh", "asin": "asin", "acos": "acos", "atan": "atan", "asinh": "asinh", "acosh": "acosh",
+        "atanh": "atanh", "erf": "erf", "erfc": "erfc", "Gamma": "gamma", "gamma": "gamma",
+        "ellipticK": "ellipk", "abs": "fabs", "airyAi": "airyai", "airyBi": "airybi"}
+
+
+def mpcallable(e, x):
+    """A Python function t -> e(x = t) in mpmath (for numerical checks that Arb cannot certify)."""
+    import mpmath as mp
+
+    cache = {}
+
+    def build(n):
+        if n in cache:
+            return cache[n]
+        if not depends(n, x):
+            v = evaluate(n, backend="arb", digits=max(30, mp.mp.dps + 5))
+            c = mp.mpc(str(v.real), str(v.imag)) if float(v.imag) != 0 else mp.mpf(str(v.real))
+            fn = lambda t, c=c: c  # noqa: E731
+        elif n.kind == "symbol":
+            fn = lambda t: t  # noqa: E731
+        elif n.kind == "add":
+            parts = [build(a) for a in n.args]
+            fn = lambda t, parts=parts: mp.fsum(p(t) for p in parts)  # noqa: E731
+        elif n.kind == "mul":
+            parts = [build(a) for a in n.args]
+
+            def fn(t, parts=parts):
+                r = mp.mpf(1)
+                for p in parts:
+                    r *= p(t)
+                return r
+        elif n.kind == "pow":
+            bse, ex = build(n.args[0]), build(n.args[1])
+            k = intvalue(n.args[1])
+            if k is not None:
+                fn = lambda t, bse=bse, k=k: bse(t) ** k  # noqa: E731
+            else:
+                fn = lambda t, bse=bse, ex=ex: mp.power(bse(t), ex(t))  # noqa: E731
+        elif n.kind == "call" and n.name in _MP1 and len(n.args) == 1:
+            g, a0 = getattr(mp, _MP1[n.name]), build(n.args[0])
+            fn = lambda t, g=g, a0=a0: g(a0(t))  # noqa: E731
+        elif n.kind == "call" and n.name == "ellipticE" and len(n.args) == 1:
+            a0 = build(n.args[0])
+            fn = lambda t, a0=a0: mp.ellipe(a0(t))  # noqa: E731
+        elif n.kind == "call" and n.name in ("hpl", "mpl", "PolyLog", "polyLog", "polygamma", "zeta",
+                                              "besselJ", "besselK", "besselI", "besselY"):
+            args = [build(a) for a in n.args]
+            name = n.name
+
+            def fn(t, args=args, name=name):
+                vals = [a(t) for a in args]
+                if name == "PolyLog" or name == "polyLog":
+                    return mp.polylog(int(vals[0]), vals[1])
+                if name == "polygamma":
+                    return mp.psi(int(vals[0]), vals[1])
+                if name == "zeta":
+                    return mp.zeta(vals[0])
+                if name in ("besselJ", "besselK", "besselI", "besselY"):
+                    return {"besselJ": mp.besselj, "besselK": mp.besselk, "besselI": mp.besseli,
+                            "besselY": mp.bessely}[name](vals[0], vals[1])
+                from . import polylog as pl
+                y = vals[0]
+                yy = complex(y)
+                if name == "hpl":
+                    return mp.mpmathify(pl.hpl([int(v) for v in vals[1:]], yy, digits=20, output="complex"))
+                return mp.mpmathify(pl.G([complex(v) for v in vals[1:]], yy, digits=20, output="complex"))
+        else:
+            raise UnsupportedDomainError(f"mpcallable: no mpmath counterpart for {n}")
+        cache[n] = fn
+        return fn
+
+    return build(e)
+
+
+def _frequencies(f, x):
+    """The |k| of sin(k x + c), cos(k x + c), exp(I k x + c) factors (numbers), or []."""
+    out = []
+    for c in calls(f, ("sin", "cos", "exp")):
+        arg = c.args[0]
+        if not depends(arg, x):
+            continue
+        try:
+            k = together(diff(arg, x))
+            if depends(k, x):
+                continue
+            kv = numval(k)
+            w = abs(kv.imag) if c.name == "exp" else abs(kv.real)
+            if c.name == "exp" and abs(kv.real) > 1e-12:
+                continue
+            if w > 0:
+                out.append(w)
+        except Exception:  # noqa: BLE001
+            continue
+    return out
+
+
+def mpintegral(f, x, a, b, dps: int = 20):
+    """A non-certified numerical integral (mpmath tanh-sinh; quadosc for oscillatory infinite tails)."""
+    import mpmath as mp
+
+    with mp.workdps(dps + 10):
+        fn = mpcallable(f, x)
+        lo = -mp.inf if (isinf(a) and str(a) == "-oo") else (mp.inf if isinf(a) else mp.mpmathify(numval(a)))
+        hi = mp.inf if (isinf(b) and str(b) == "oo") else (-mp.inf if isinf(b) else mp.mpmathify(numval(b)))
+        if isinstance(lo, mp.mpc) and lo.imag == 0:
+            lo = lo.real
+        if isinstance(hi, mp.mpc) and hi.imag == 0:
+            hi = hi.real
+        freqs = _frequencies(f, x)
+        if freqs and (mp.isinf(lo) or mp.isinf(hi)):
+            v = _oscillatory(f, x, lo, hi, dps)
+            if v is not None:
+                return v
+        if freqs and (mp.isinf(lo) or mp.isinf(hi)):
+            om = min(freqs)
+            parts = []
+            if mp.isinf(lo) and mp.isinf(hi):
+                parts.append(mp.quadosc(lambda t: fn(t) + fn(-t), [0, mp.inf], omega=om))
+            elif mp.isinf(hi):
+                parts.append(mp.quadosc(fn, [lo, mp.inf], omega=om))
+            else:
+                parts.append(mp.quadosc(lambda t: fn(-t), [-hi, mp.inf], omega=om))
+            v = mp.fsum(parts)
+        else:
+            v = mp.quad(_safe(fn), [lo, hi] if not (mp.isinf(lo) or mp.isinf(hi)) else
+                        ([lo, 0, hi] if (mp.isinf(lo) and mp.isinf(hi)) else [lo, hi]))
+        return complex(v)
+
+
+def rewrite(e, fn):
+    """Bottom-up rewrite of an expression: fn(node with rewritten children) -> node."""
+    memo = {}
+
+    def go(n):
+        if n in memo:
+            return memo[n]
+        m = n
+        if n.args:
+            new = [go(a) for a in n.args]
+            if any(p != q for p, q in zip(new, n.args)):
+                m = api.rebuild(n, new)
+        r = fn(m)
+        memo[n] = r
+        return r
+
+    return go(e)
+
+
+_LI_NAMES = ("PolyLog", "polyLog", "polylog", "Li2", "Li3")
+
+
+def evaluable(e):
+    """e with polylogarithm heads written as hpl (which Arb evaluates): PolyLog(n, z) = hpl(z, 0, ..., 0, 1)."""
+    def fn(n):
+        if n.kind == "call" and n.name in _LI_NAMES:
+            if n.name in ("Li2", "Li3"):
+                k, z = int(n.name[2]), n.args[0]
+            else:
+                k, z = intvalue(n.args[0]), n.args[1]
+            if k is not None and k >= 1:
+                return api.hpl(z, *([0] * (k - 1) + [1]))
+        return n
+    return rewrite(e, fn) if calls(e, _LI_NAMES) else e
+
+
+def _safe(fn):
+    """fn, evaluated next to t where it divides by zero (removable singularities hit by a node)."""
+    import mpmath as mp
+
+    def g(t):
+        try:
+            return fn(t)
+        except ZeroDivisionError:
+            e = mp.mpf(10) ** (-mp.mp.dps // 2)
+            return (fn(t + e) + fn(t - e)) / 2
+    return g
+
+
+def _oscillatory(f, x, lo, hi, dps):
+    """sum R_k(x) exp(I k x) over an infinite interval: the core [-L, L] (or [lo, L]) by quadrature of f,
+    each tail component by mpmath.quadosc (k != 0) or quad (k = 0)."""
+    import mpmath as mp
+
+    from .residues import fourierParts
+    parts = fourierParts(f, x)
+    if not parts:
+        return None
+    L = mp.mpf(12)
+    a0 = -L if mp.isinf(lo) else lo
+    b0 = L if mp.isinf(hi) else hi
+    if a0 >= b0:
+        return None
+    nodes_ = [a0] + [a0 + (b0 - a0) * (j + mp.mpf("0.0137")) / 12 for j in range(1, 12)] + [b0]
+    core = complex(mp.quad(_safe(mpcallable(f, x)), nodes_))
+    tail = mp.mpf(0)
+    for k, R in parts.items():
+        g = mpcallable(R * api.exp(I * k * x), x)
+        kv = abs(numval(k))
+        for side in ([1] if not mp.isinf(lo) else ([-1] if not mp.isinf(hi) else [1, -1])):
+            if side == 1:
+                h, start = g, b0
+            else:
+                h, start = (lambda t, g=g: g(-t)), -a0
+            if kv == 0:
+                tail += mp.quad(h, [start, mp.inf])
+            else:
+                tail += mp.quadosc(h, [start, mp.inf], omega=kv)
+    return core + complex(tail)
+
+
+def _damped(f, x) -> bool:
+    """f has an exponential factor exp(c x + ...) with Re c != 0 (Arb handles such tails)."""
+    for c in calls(f, ("exp",)):
+        arg = c.args[0]
+        if not depends(arg, x):
+            continue
+        try:
+            k = together(diff(arg, x))
+            if depends(k, x):
+                return True                      # exp(-x^2) and the like
+            if abs(numval(k).real) > 1e-12:
+                return True
+        except Exception:  # noqa: BLE001
+            continue
+    return False
+
+
+def numeric(f, x, a, b, digits: int = 20):
+    """(value, tolerance, certified) of the numerical integral: Arb first, mpmath when Arb fails."""
+    from .integration import integrate_numeric
+    f = evaluable(f)
+    if (isinf(a) or isinf(b)) and _frequencies(f, x) and not _damped(f, x):
+        try:
+            import mpmath as mp
+            with mp.workdps(max(15, digits - 5)):
+                lo = -mp.inf if (isinf(a) and str(a) == "-oo") else mp.mpf(numval(a).real) if not isinf(a) else mp.inf
+                hi = mp.inf if (isinf(b) and str(b) == "oo") else mp.mpf(numval(b).real) if not isinf(b) else -mp.inf
+                v = _oscillatory(f, x, lo, hi, max(15, digits - 5))
+            if v is not None and v == v:
+                return v, 1e-9 * max(1.0, abs(v)), False
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        r = integrate_numeric(f, x, a, b, digits)
+        v = complex(r)
+        return v, 1e-12 * max(1.0, abs(v)) + 10 * r.radius, bool(getattr(r, "certified", True))
+    except (WolfSymbError, ValueError, ZeroDivisionError, OverflowError, RecursionError):
+        pass
+    v = mpintegral(f, x, a, b, digits)
+    if v != v:  # NaN
+        raise UnsupportedDomainError("numeric: NaN")
+    return v, 1e-9 * max(1.0, abs(v)), False
+
+
+def verify(value, f, x, a, b, sample=None, pvpoles=None) -> bool:
+    """value agrees with the numerical integral of f (parameters at sample). pvpoles: [(pole, residue)] of
+    a principal value; the integrand is then regularised by subtracting c/((x - p)(1 + (x - p)^2)), whose
+    principal value vanishes."""
+    sample = dict(sample or {})
+    sample.pop(x, None)
+    try:
+        fv = substitute(f, sample) if sample else f
+        if pvpoles:
+            for p, c in pvpoles:
+                pp, cc = (substitute(p, sample), substitute(c, sample)) if sample else (p, c)
+                fv = fv - cc / ((x - pp) * (1 + (x - pp) ** 2))
+        av = a if isinf(a) else (substitute(a, sample) if sample else a)
+        bv = b if isinf(b) else (substitute(b, sample) if sample else b)
+        num, tol, _ = numeric(fv, x, av, bv, 20)
+        got = numval(evaluable(value), sample, 20)
+    except Exception:  # noqa: BLE001
+        return False
+    return abs(got - num) <= tol
+
+
+# ---------------------------------------------------------------------------------------------- problem
+
+
+class Problem:
+    """An integral with its parameters and a sample point of the parameters."""
+
+    def __init__(self, f, x, a, b, assume):
+        from .calculus import _assumption_sample, _limit_symbols, _sample_values
+        self.f, self.x, self.a, self.b, self.assume = f, x, a, b, assume
+        self.params = _limit_symbols(f, x, a, b)
+        if self.params and assume is not None:
+            self.sample = _assumption_sample(assume, self.params)
+        elif self.params:
+            self.sample = _sample_values(sum(self.params, rational(0, 1)))
+        else:
+            self.sample = {}
+        self.conditions = []        # region conditions taken from the sample (when no assumption)
+        self.pv = None              # [(pole, residue)] for a principal value
+        self.method = ""
+        self.trust = "verified (numerical check)"
+
+    def sign(self, e) -> int:
+        """The sign of the real constant e at the sample, recording the condition."""
+        v = numval(e, self.sample)
+        if abs(v.imag) > 1e-12 * max(1.0, abs(v)):
+            raise NotApplicable("sign of a non-real quantity")
+        if abs(v.real) < 1e-14:
+            return 0
+        s = 1 if v.real > 0 else -1
+        if free_symbols(e) & self.params:
+            self.conditions.append(api.lt(0, s * e))
+        return s
+
+    def recurse(self, f, x, a, b, assume=None):
+        """integrate(f, x, a, b) (the full integrator; may raise)."""
+        from .calculus import integrate
+        return integrate(f, x, a, b, assume=assume)
+
+
+# ---------------------------------------------------------------------------------------------- entry
+
+
+def integrate_definite(f, x, a, b, assume=None):
+    """The definite integral of f over (a, b) by contour integration, hyperlogarithms, parametric methods
+    or (last) numerical identification; None when no method applies (the caller continues)."""
+    key = (f, x, str(a), str(b), str(assume))
+    active = _ACTIVE.get()
+    if key in active:
+        return None
+    if not active:
+        _LAST.clear()
+    tok = _ACTIVE.set(active | {key})
+    try:
+        return _integrate(f, x, a, b, assume)
+    finally:
+        _ACTIVE.reset(tok)
+
+
+def _routes():
+    """(early routes, tried before the antiderivative route; late routes, tried after it failed)."""
+    from . import hyperint, residues, telescoping
+
+    def hyper_early(prob):
+        return None if prob.params else hyperint.route(prob)
+
+    def hyper_late(prob):
+        return hyperint.route(prob) if prob.params else None
+
+    early = [("residues", residues.route), ("elliptic moments", telescoping.ellipticroute),
+             ("hyperlogarithms", hyper_early)]
+    late = [("hyperlogarithms", hyper_late), ("creative telescoping", telescoping.route),
+            ("Euler integrals", residues.eulerroute)]
+    return early, late
+
+
+_ERRORS = (WolfSymbError, NotApplicable, ValueError, ZeroDivisionError, ArithmeticError, TypeError,
+           KeyError, IndexError, RecursionError, NotImplementedError)
+
+
+def realform(value, sample, params):
+    """sqrt(P) with P < 0 at the sample written I sqrt(-P) (P depending on the parameters; the sign of P is
+    taken to be that of the sample on the region), then simplified."""
+    def fn(n):
+        q = ratvalue(n.args[1]) if n.kind == "pow" else None
+        if q is not None and q.denominator == 2 and (free_symbols(n.args[0]) & params):
+            try:
+                v = numval(n.args[0], sample)
+            except Exception:  # noqa: BLE001
+                return n
+            if abs(v.imag) < 1e-14 and v.real < 0:
+                return (I * sqrt(expand(-n.args[0]))) ** q.numerator
+        return n
+    new = rewrite(value, fn)
+    return simp(new) if new != value else value
+
+
+def _try(prob, routes, defer=False):
+    f, x, a, b = prob.f, prob.x, prob.a, prob.b
+    for name, route in routes:
+        prob.conditions, prob.pv, prob.method = [], None, name
+        prob.trust = "verified (numerical check)"
+        try:
+            value = route(prob)
+        except _ERRORS:
+            value = None
+        if value is None:
+            continue
+        try:
+            value = simp(value)
+            if prob.params:
+                value = realform(value, prob.sample, prob.params)
+        except _ERRORS:
+            pass
+        if not verify(value, f, x, a, b, prob.sample, prob.pv):
+            continue
+        if calls(value, ("mpl",)) and not prob.params:
+            value = _present(prob, value)
+        if defer and calls(value, ("mpl",)):
+            # unreduced G(...; 1) constants: the antiderivative route may give a more familiar form
+            return ("deferred", value, (prob.method, prob.trust, list(prob.conditions), prob.pv))
+        return _finish(prob, value)
+    return None
+
+
+def _integrate(f, x, a, b, assume):
+    try:
+        prob = Problem(f, x, a, b, assume)
+    except WolfSymbError:
+        return None
+    early, late = _routes()
+    r = _try(prob, early, defer=True)
+    deferred = None
+    if isinstance(r, tuple):
+        deferred, r = r, None
+    if r is not None:
+        return r
+    try:                                           # the antiderivative route (this hook is skipped inside)
+        return prob.recurse(f, x, a, b, assume)
+    except WolfSymbError as err:
+        if deferred is not None:
+            _, value, (prob.method, prob.trust, prob.conditions, prob.pv) = deferred
+            return _finish(prob, value)
+        r = _try(prob, late)
+        if r is not None:
+            return r
+        if prob.params or len(_ACTIVE.get()) > 1:  # D5 only for top-level integrals without parameters
+            raise err
+        if (isinf(a) or isinf(b)) and _frequencies(f, x) and not _damped(f, x):
+            raise err                              # no certified value for undamped oscillatory tails
+        r = _identified(prob)
+        if r is None:
+            raise err
+        return r
+
+
+def _finish(prob, value):
+    from .messages import message
+    _LAST.clear()
+    _LAST.update({"method": prob.method, "trust": prob.trust, "principal value": bool(prob.pv),
+                  "conditions": list(prob.conditions)})
+    if prob.pv:
+        message("W_PRINCIPAL", f"integrate: the integral of {prob.f} diverges at the real poles "
+                f"{[str(p) for p, _ in prob.pv]}; the result is its Cauchy principal value",
+                principal_value=True)
+    conds = []
+    for c in prob.conditions:
+        try:
+            ct = api.truth(c, prob.sample)
+        except Exception:  # noqa: BLE001
+            ct = None
+        if str(c) not in [str(q) for q in conds] and not (c.kind == "call" and c.name == "true"):
+            conds.append(c)
+    if conds and prob.assume is None:
+        from .api import and_, function, piecewise
+        lims = [(-api.symbol("oo") if str(v) == "-oo" else api.symbol("oo")) if isinf(v) else v
+                for v in (prob.a, prob.b)]
+        return piecewise([(value, and_(*conds))],
+                         default=function("integral", 4)(prob.f, prob.x, *lims))
+    return value
+
+
+def _present(prob, value):
+    """An exact value with unreduced G(...; 1) constants: a simpler form identified numerically (PSLQ at 50
+    digits, agreement to 80 digits), with the exact form kept in the W_IDENTIFIED message; else the value."""
+    cand = identifyConstant(value)
+    if cand is None:
+        return value
+    from .messages import message
+    prob.trust = "identified (numerical); exact form in the message data"
+    message("W_IDENTIFIED", f"integrate: the exact value {value} (hyperlogarithms) equals {cand} numerically "
+            "(integer relation at 50 digits, checked to 80 digits); the simpler form is not proved",
+            trust="identified (numerical)", exact=str(value))
+    return cand
+
+
+def identifyConstant(c, digits: int = 50, check_digits: int = 80):
+    """A combination of the basis constants (see identifyIntegral) equal to the constant expression c to
+    check_digits digits, or None (a numerical identification)."""
+    from .relations import find_integer_relation
+    try:
+        v = evaluate(c, backend="arb", digits=check_digits + 20)
+    except WolfSymbError:
+        return None
+    vc = complex(v)
+    if abs(vc.imag) > 1e-40 * max(1.0, abs(vc)) or abs(vc) < 1e-40:
+        return None
+    val = api.parse(_decimal(v.real))
+    for basis in _bases():
+        rel = find_integer_relation([val] + basis, digits=digits, max_coeff=10 ** 5, method="pslq")
+        if rel.status != "candidate" or rel.coefficients[0] == 0 or rel.check_digits < check_digits:
+            continue
+        a0 = rel.coefficients[0]
+        return simp(sum((rational(-k, a0) * bb for k, bb in zip(rel.coefficients[1:], basis) if k), number(0)))
+    return None
+
+
+def _identified(prob):
+    """D5: numerical identification of a parameter-free integral (None when nothing is found)."""
+    try:
+        r = identifyIntegral(prob.f, prob.x, prob.a, prob.b)
+    except _ERRORS:
+        r = None
+    if r is None:
+        return None
+    from .messages import message
+    _LAST.clear()
+    _LAST.update({"method": "identification (PSLQ)", "trust": "identified (numerical)",
+                  "principal value": False, "conditions": []})
+    message("W_IDENTIFIED", f"integrate: {r} was identified numerically (integer relation at 50 digits, "
+            "re-checked to 80 digits); it is not proved", trust="identified (numerical)")
+    return r
+
+
+# ---------------------------------------------------------------------------------------------- D5
+
+
+def _bases():
+    from .api import EulerGamma, gamma, log, zeta
+    L2, G = log(2), catalan()
+    s2, s3 = sqrt(2), sqrt(3)
+    one = number(1)
+    return [
+        [one, pi, pi ** 2, pi ** 3, pi ** 4],
+        [one, pi, pi ** 2, L2, pi * L2, L2 ** 2, zeta(3)],
+        [one, pi, G, pi * L2, L2, pi ** 2, zeta(3)],
+        [one, pi ** 2, pi * L2, pi ** 2 * L2, L2 ** 3, zeta(3), pi * G],
+        [one, s2, s3, pi, pi * s2, pi * s3, log(1 + s2), log(3), pi * log(1 + s2)],
+        [one, EulerGamma, pi, L2, log(pi), EulerGamma ** 2, pi ** 2],
+        [one, gamma(rational(1, 4)) ** 2 / sqrt(pi), pi ** rational(3, 2) / gamma(rational(1, 4)) ** 2, pi],
+        [one, pi ** 4, pi ** 2 * L2 ** 2, L2 ** 4, zeta(3) * L2, pi ** 2 * zeta(3), zeta(5)],
+    ]
+
+
+def identifyIntegral(f, x, a, b, digits: int = 50, check_digits: int = 80):
+    """A closed form for the numerical integral of a parameter-free f: an integer relation (PSLQ) over a
+    basis of constants (pi, log 2, zeta(3), Catalan's G, sqrt 2, sqrt 3, EulerGamma, Gamma(1/4), ...) found at
+    `digits` digits and returned only when it agrees with the integral to `check_digits` digits; None
+    otherwise. The result is a numerical identification, not a proof."""
+    from .integration import integrate_numeric
+    from .relations import find_integer_relation
+    work = check_digits + 20                       # the relation search re-checks at digits + 30
+    try:
+        v = integrate_numeric(f, x, a, b, work)
+    except WolfSymbError:
+        return None
+    vc = complex(v)
+    if abs(vc.imag) > 1e-30 * max(1.0, abs(vc)) or v.radius > 10.0 ** (-check_digits - 5):
+        return None
+    if abs(vc) < 1e-40:
+        return None
+    val = api.parse(_decimal(v.real))
+    for basis in _bases():
+        rel = find_integer_relation([val] + basis, digits=digits, max_coeff=10 ** 5, method="pslq")
+        if rel.status != "candidate" or rel.coefficients[0] == 0 or rel.check_digits < check_digits:
+            continue
+        a0 = rel.coefficients[0]
+        cand = sum((rational(-c, a0) * bb for c, bb in zip(rel.coefficients[1:], basis) if c), number(0))
+        cand = simp(cand)
+        try:
+            got = evaluate(cand - val, backend="arb", digits=check_digits + 10)
+        except WolfSymbError:
+            continue
+        if abs(complex(got)) < 10.0 ** (-check_digits) * max(1.0, abs(vc)):
+            return cand
+    return None
+
+
+def _decimal(s) -> str:
+    """A decimal string as an exact rational expression text."""
+    s = str(s).strip()
+    if "e" in s or "E" in s:
+        m, e = s.lower().split("e")
+        q = Fraction(m) * Fraction(10) ** int(e)
+    else:
+        q = Fraction(s)
+    return f"({q.numerator})/({q.denominator})"

@@ -539,7 +539,36 @@ def _int_polynomial(e: Expr, x: Expr):
     return total
 
 
+def _int_rational_lrt(e: Expr, x: Expr):
+    """Integration plan P4: rational functions with rational coefficients by Hermite reduction and
+    Lazard-Rioboo-Trager in C++ (cpp/integrate/rational.cpp). The logarithmic part is written with real
+    logarithms and Rioboo's arctangents of polynomials (continuous on the real line) when its roots have
+    compact radicals, else as rootSum(R, t log S, t). None for other coefficients (parameters, radicals)."""
+    syms = free_symbols(e)
+    if syms - {x}:
+        return None
+    names = {str(s) for s in syms}
+    t = next(symbol(n, x.context) for n in ("t", "s", "u", "v", "w") + tuple(f"t{k}" for k in range(1, 99))
+             if n not in names)
+    try:
+        F = _core.integrate_rational(e, x, t)
+        if F is None or is_zero(diff(F, x) - e):
+            return F
+        # an explicit part with nested radicals the zero test cannot decide: such parts stay rootSum
+        poly, rat, logs = _core.integrate_rational_parts(e, x, t)
+        total = poly + rat
+        for R, C, S, rs in logs:
+            E = _core.log_part_explicit(R, C, S, x, t)
+            total = total + (E if E is not None and is_zero(diff(E, x) - diff(rs, x)) else rs)
+        return total
+    except Exception:      # noqa: BLE001 - the partial-fraction rules below remain
+        return None
+
+
 def _int_rational(e: Expr, x: Expr):
+    F = _int_rational_lrt(e, x)
+    if F is not None:
+        return F
     from .api import coefficients, denominator, numerator
     total = number(0)
     parts = apart(together(e), x)
@@ -978,6 +1007,26 @@ def _int_elementary_hook(g: Expr, x: Expr):
     return integrate_elementary(g, x)
 
 
+def _elementary_route(f: Expr, x: Expr, F):
+    """Integration plan P7 on the whole integrand when the rules found nothing (or, with special=False,
+    only a special-function answer): an antiderivative, None, or NonElementaryError with the proof."""
+    try:
+        from .risch import SPECIAL, decide, has_special
+    except ImportError:
+        return F
+    if F is not None and (SPECIAL.get() or not has_special(F)):
+        big = _core.leaf_count(F) > 6 * _core.leaf_count(f) + 20
+        if (_has_I(F) and not _has_I(f)) or big:    # a real form for a real integrand (erfi, not erf(i x)),
+            try:                                     # or the whole integrand at once when termwise is bulky
+                G = decide(f, x)
+            except UnsupportedDomainError:
+                G = None
+            if G is not None and not _has_I(G) and (not big or _core.leaf_count(G) < _core.leaf_count(F)):
+                return G
+        return F
+    return decide(f, x)
+
+
 def _definite_hook(f: Expr, x: Expr, a, b, assume):
     """Integration plan P8 (wolfsymb.definite): residues, hyperlogarithms, creative telescoping for
     definite integrals, before the antiderivative route. None when absent or not applicable."""
@@ -1099,6 +1148,20 @@ def _zero_powers(v: Expr, conditions: list) -> Expr:
     return _walk(v, visit, {})
 
 
+def _singular_value(v: Expr) -> bool:
+    """A substituted endpoint value with a logarithmic singularity (log(0)): the limit decides instead."""
+    seen, stack = set(), [v]
+    while stack:
+        e = stack.pop()
+        if e in seen:
+            continue
+        seen.add(e)
+        if e.kind == "call" and e.head.name == "log" and e.args and e.args[0] == 0:
+            return True
+        stack.extend(e.args)
+    return False
+
+
 def _at(F: Expr, x: Expr, point, side: str, conditions=None):
     if _is_inf(point):
         v = _limit(F, x, point)
@@ -1113,20 +1176,25 @@ def _at(F: Expr, x: Expr, point, side: str, conditions=None):
         if conditions is not None:
             v = _zero_powers(v, conditions)
         v = together(v)
-        if "zoo" not in str(v) and "Indeterminate" not in str(v):
+        if "zoo" not in str(v) and "Indeterminate" not in str(v) and not _singular_value(v):
             return v
     except Exception:
         pass
     v = _limit(F, x, point, side)
     if v is None:
+        whole = limit(F, x, point, side)
+        if _is_inf(whole):
+            raise UnsupportedDomainError(f"integrate: the integral diverges at {point} "
+                                         f"(the antiderivative {F} tends to {whole})")
         raise UnsupportedDomainError(f"integrate: the limit at {point} is not decided")
     return v
 
 
-def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, assume=None):
+def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, assume=None, special: bool = True):
     """The antiderivative of f in x (no constant), or the definite integral from a to b
-    (a, b may be -oo, oo). Rules: powers and polynomials, rational functions (partial
-    fractions with Hermite reduction of repeated factors: logarithms and arctangents),
+    (a, b may be -oo, oo). Rules: powers and polynomials, rational functions (Hermite reduction
+    and Lazard-Rioboo-Trager in C++: real logarithms and Rioboo's arctangents of polynomials, or
+    rootSum when the roots have no compact radicals; partial fractions with parameters),
     polynomials times exponentials, polynomials times exp(quadratic) (erf), rational functions
     times exp(linear) with linear denominators (Ei), sines and cosines
     of linear arguments (and their products), polynomials times logarithms, derivatives of
@@ -1142,8 +1210,20 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, as
 
     backend="arb": the numerical integral as a Ball (wolfsymb.integration.integrate_numeric:
     certified by Arb's integrator where possible, else a double-exponential estimate with
-    certified=False)."""
+    certified=False).
+
+    After the rules (plan P7, wolfsymb.risch): Risch-Norman, the transcendental Risch algorithm for exp/log
+    towers (trigonometric functions through exp(i x)) and special-function answers (Ei, li, erf, erfi, Si,
+    Ci, Shi, Chi, Fresnel, Li2). An indefinite integral proved not elementary raises NonElementaryError
+    with the proof; special=False allows elementary answers only."""
     f, x = _as_expr(f), _as_expr(x)
+    if not special:
+        from .risch import SPECIAL
+        token = SPECIAL.set(False)
+        try:
+            return integrate(f, x, a, b, backend, digits, assume)
+        finally:
+            SPECIAL.reset(token)
     if backend == "arb":
         if a is None or b is None:
             raise UnsupportedDomainError("integrate(..., backend='arb') needs limits a and b")
@@ -1164,6 +1244,8 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, as
         if d is not None:
             return d
     F = _antiderivative(f, x)
+    if a is None:
+        F = _elementary_route(f, x, F)
     if F is None and a is None:
         F = _algebraic_antiderivative(f, x, assume)
         if F is not None:
@@ -1171,8 +1253,11 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, as
     if F is None:
         raise UnsupportedDomainError(f"integrate: no antiderivative found for {f}")
     if not is_zero(diff(F, x) - f, positive=True):
-        raise UnsupportedDomainError(f"integrate: the antiderivative of {f} could not be verified")
-    F = simplify_full(F)
+        F = _elementary_route(f, x, None) if a is None else None
+        if F is None:
+            raise UnsupportedDomainError(f"integrate: the antiderivative of {f} could not be verified")
+    if not (free_symbols(f) <= {x} and _is_rational(f, x)):
+        F = simplify_full(F)       # rational functions keep the Lazard-Rioboo-Trager form (plan P4)
     if a is None:
         return F
     conditions = []
@@ -1299,7 +1384,8 @@ def _algebraic_antiderivative(f, x, assume):
         picks = [rational(1, 2), rational(1, 3), rational(2, 7), rational(3, 7), rational(2, 9), rational(4, 9)]
         sample = {sy: picks[i % len(picks)] for i, sy in enumerate(sorted(syms, key=str))}   # moduli below 1
         for xv in ([rational(7, 10), rational(1, 5), rational(6, 5)] if trig else
-                   [rational(1, 3), rational(2, 3), rational(3, 2), rational(5, 2), rational(-1, 3), rational(7, 2)]):
+                   [rational(1, 3), rational(2, 3), rational(3, 2), rational(5, 2), rational(-1, 3), rational(7, 2), rational(-3, 2),
+                    rational(11, 2), rational(-7, 2), rational(19, 2), rational(-19, 2), rational(41, 2), rational(-41, 2)]):
             try:
                 v = complex(evaluate(substitute(f, {**sample, x: xv}), backend="arb", digits=15))
             except Exception:  # noqa: BLE001

@@ -58,7 +58,7 @@ def _value(e) -> float:
 
 _BRANCHED = {"log", "asin", "acos", "atanh", "acosh", "besselY", "besselK", "ellipticK", "ellipticE", "ellipticF",
              "ellipticPi", "carlsonRF", "carlsonRD", "carlsonRJ", "carlsonRC", "carlsonRG",
-             "expIntegralEi", "expIntegralE", "hpl", "mpl"}
+             "expIntegralEi", "expIntegralE", "hpl", "mpl", "cosIntegral", "coshIntegral", "logIntegral", "polyLog"}
 
 
 def _regular_at(f, x, point) -> bool:

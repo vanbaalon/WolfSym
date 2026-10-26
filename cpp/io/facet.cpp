@@ -1209,10 +1209,15 @@ private:
         static const std::map<std::string, std::string> special = {
             {"erf", "\\operatorname{erf}"}, {"erfc", "\\operatorname{erfc}"}, {"airyAi", "\\operatorname{Ai}"},
             {"airyBi", "\\operatorname{Bi}"}, {"airyAiPrime", "\\operatorname{Ai}'"}, {"airyBiPrime", "\\operatorname{Bi}'"},
-            {"ellipticK", "K"}, {"ellipticE", "E"}, {"expIntegralEi", "\\operatorname{Ei}"}};
+            {"ellipticK", "K"}, {"ellipticE", "E"}, {"expIntegralEi", "\\operatorname{Ei}"},
+            {"sinIntegral", "\\operatorname{Si}"}, {"cosIntegral", "\\operatorname{Ci}"},
+            {"sinhIntegral", "\\operatorname{Shi}"}, {"coshIntegral", "\\operatorname{Chi}"},
+            {"logIntegral", "\\operatorname{li}"}, {"erfi", "\\operatorname{erfi}"}, {"fresnelS", "S"},
+            {"fresnelC", "C"}};
         if (auto sp = special.find(n.text); sp != special.end() && a.size() == 1) return sp->second + paren(print(a[0]));
         static const std::map<std::string, std::string> indexed = {
-            {"besselJ", "J"}, {"besselY", "Y"}, {"besselI", "I"}, {"besselK", "K"}, {"expIntegralE", "E"}};
+            {"besselJ", "J"}, {"besselY", "Y"}, {"besselI", "I"}, {"besselK", "K"}, {"expIntegralE", "E"},
+            {"polyLog", "\\operatorname{Li}"}};
         if (n.text == "ellipticF" && a.size() == 2) return "F\\left(" + print(a[0]) + " \\middle| " + print(a[1]) + "\\right)";
         if (n.text == "ellipticE" && a.size() == 2) return "E\\left(" + print(a[0]) + " \\middle| " + print(a[1]) + "\\right)";
         if (n.text == "ellipticPi" && a.size() == 2) return "\\Pi\\left(" + print(a[0]) + " \\middle| " + print(a[1]) + "\\right)";

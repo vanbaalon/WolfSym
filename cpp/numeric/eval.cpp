@@ -9,6 +9,10 @@
 #include <flint/acb_hypgeom.h>
 #include <flint/acb_modular.h>
 #include <flint/acb_poly.h>
+#include <flint/arb_fmpz_poly.h>
+#include <flint/fmpq_poly.h>
+#include <flint/fmpz_poly.h>
+#include <flint/fmpz_poly_factor.h>
 #include <flint/arb.h>
 
 #include <cmath>
@@ -17,6 +21,7 @@
 
 #include "eta/eta.hpp"
 #include "expr/ops.hpp"
+#include "poly/poly.hpp"
 #include "polylog/polylog.hpp"
 #include "polylog/rules.hpp"
 
@@ -219,6 +224,11 @@ void weierstrass_lattice(acb_t omega, acb_t tau, const acb_t g2, const acb_t g3,
     if (!found) throw NumericalPrecisionError("evaluate: no period lattice for these invariants (g2^3 = 27 g3^2 is degenerate)");
 }
 
+bool is_root_sum_node(const Expr& n) {
+    return n.kind() == Kind::Call && as<CallNode>(n).head->builtin == Builtin::RootSum &&
+           !as<CallNode>(n).head->is_derivative();
+}
+
 // Post-order that does not enter piecewise/and/or/not nodes: their parts are evaluated lazily.
 std::vector<Expr> lazy_postorder(const Expr& root) {
     std::vector<Expr> out;
@@ -231,6 +241,7 @@ std::vector<Expr> lazy_postorder(const Expr& root) {
         if (!seen.insert(n).second) continue;
         stack.push_back({n, true});
         if (is_logic(n)) continue;
+        if (is_root_sum_node(n)) continue;  // its form is evaluated at the roots (root_sum)
         std::vector<Expr> kids = children(n);
         for (auto it = kids.rbegin(); it != kids.rend(); ++it) stack.push_back({*it, false});
     }
@@ -292,6 +303,81 @@ public:
 
 private:
     const acb_struct* at(const Expr& e) { return balls_[index_.at(e)].v; }
+
+    // rootSum(p, form, t) (integrate/rational.hpp): form summed over the roots of p (with multiplicity). Exact
+    // rational coefficients: squarefree factors and FLINT's certified complex roots; otherwise the roots of
+    // the evaluated polynomial (an indeterminate value when they are not isolated at this precision).
+    void root_sum(const CallNode& c, acb_t r) {
+        const Expr &p = c.args[0], &form = c.args[1], &t = c.args[2];
+        std::vector<std::pair<std::vector<long>, Expr>> cs = coefficients(p, {t});
+        long n = -1;
+        bool exact = true;
+        for (auto& [k, v] : cs) {
+            if (k[0] < 0) throw UnsupportedDomainError("rootSum: the first argument must be a polynomial in the bound symbol");
+            n = std::max(n, k[0]);
+            if (!is_number(v) || !num_of(v).is_real()) exact = false;
+        }
+        acb_zero(r);
+        if (n < 1) return;
+        std::vector<std::pair<std::vector<Ball>, long>> groups;  // roots and their multiplicity
+        if (exact) {
+            fmpq_poly_t q;
+            fmpz_poly_t z;
+            fmpq_poly_init(q);
+            fmpz_poly_init(z);
+            for (auto& [k, v] : cs) fmpq_poly_set_coeff_fmpq(q, k[0], num_of(v).re());
+            fmpq_poly_get_numerator(z, q);
+            fmpz_poly_factor_t f;
+            fmpz_poly_factor_init(f);
+            fmpz_poly_factor_squarefree(f, z);
+            for (slong i = 0; i < f->num; ++i) {
+                slong d = fmpz_poly_degree(f->p + i);
+                acb_ptr roots = _acb_vec_init(d);
+                arb_fmpz_poly_complex_roots(roots, f->p + i, 0, prec_);
+                std::vector<Ball> rs(d);
+                for (slong j = 0; j < d; ++j) acb_set(rs[j].v, roots + j);
+                _acb_vec_clear(roots, d);
+                groups.push_back({std::move(rs), (long)f->exp[i]});
+            }
+            fmpz_poly_factor_clear(f);
+            fmpz_poly_clear(z);
+            fmpq_poly_clear(q);
+        } else {
+            acb_poly_t P;
+            acb_poly_init(P);
+            for (auto& [k, v] : cs) {
+                ensure(v);
+                acb_poly_set_coeff_acb(P, k[0], at(v));
+            }
+            acb_ptr roots = _acb_vec_init(n);
+            slong found = acb_poly_find_roots(roots, P, nullptr, 0, prec_);
+            std::vector<Ball> rs(n);
+            for (slong j = 0; j < n; ++j) acb_set(rs[j].v, roots + j);
+            _acb_vec_clear(roots, n);
+            acb_poly_clear(P);
+            if (found < n) {
+                acb_indeterminate(r);
+                return;
+            }
+            groups.push_back({std::move(rs), 1});
+        }
+        std::vector<Expr> others;
+        for (const Expr& s : free_symbols(form))
+            if (s != t) others.push_back(s);
+        for (auto& [rs, mult] : groups)
+            for (auto& rho : rs) {
+                Evaluator ev(prec_, box_);
+                ev.set_analytic(analytic_);
+                ev.bind_ball(t, rho.v);
+                for (const Expr& s : others) ev.bind_ball(s, value(s));
+                ev.prepare(form);
+                Ball v;
+                acb_set(v.v, ev.value(form));
+                if (!ev.certified()) certified_ = false;
+                acb_mul_si(v.v, v.v, mult, prec_);
+                acb_add(r, r, v.v, prec_);
+            }
+    }
 
     // Values of e and of everything it needs (piecewise branches only when chosen).
     void ensure(const Expr& e) {
@@ -511,6 +597,9 @@ private:
                 return !integer_order() && touches_real(at(c.args[1]), -INFINITY, 0);
             case Builtin::EllipticK: case Builtin::EllipticE: return touches_real(x, 1, INFINITY);
             case Builtin::ExpIntegralEi: return touches_real(x, -INFINITY, 0);
+            case Builtin::CosIntegral: case Builtin::CoshIntegral: case Builtin::LogIntegral:
+                return touches_real(x, -INFINITY, 0);
+            case Builtin::PolyLog: return touches_real(at(c.args[1]), 1, INFINITY);
             case Builtin::ExpIntegralE: return touches_real(at(c.args[1]), -INFINITY, 0);
             case Builtin::EllipticPi: return touches_real(x, 1, INFINITY) || touches_real(at(c.args[1]), 1, INFINITY);
             case Builtin::EllipticF: case Builtin::EllipticEInc:
@@ -562,6 +651,10 @@ private:
                 if (t == 1) return;
             }
             take(a.back());
+            return;
+        }
+        if (is_root_sum_node(n)) {
+            root_sum(as<CallNode>(n), r);
             return;
         }
         switch (n.kind()) {
@@ -757,6 +850,15 @@ private:
                     case Builtin::EllipticK: acb_elliptic_k(r, x, prec_); return;
                     case Builtin::EllipticE: acb_elliptic_e(r, x, prec_); return;
                     case Builtin::ExpIntegralEi: acb_hypgeom_ei(r, x, prec_); return;
+                    case Builtin::SinIntegral: acb_hypgeom_si(r, x, prec_); return;
+                    case Builtin::CosIntegral: acb_hypgeom_ci(r, x, prec_); return;
+                    case Builtin::SinhIntegral: acb_hypgeom_shi(r, x, prec_); return;
+                    case Builtin::CoshIntegral: acb_hypgeom_chi(r, x, prec_); return;
+                    case Builtin::LogIntegral: acb_hypgeom_li(r, x, 0, prec_); return;
+                    case Builtin::Erfi: acb_hypgeom_erfi(r, x, prec_); return;
+                    case Builtin::FresnelS: acb_hypgeom_fresnel(r, nullptr, x, 1, prec_); return;
+                    case Builtin::FresnelC: acb_hypgeom_fresnel(nullptr, r, x, 1, prec_); return;
+                    case Builtin::PolyLog: acb_polylog(r, x, at(c.args[1]), prec_); return;
                     case Builtin::ExpIntegralE: acb_hypgeom_expint(r, x, at(c.args[1]), prec_); return;
                     case Builtin::EllipticF: acb_elliptic_f(r, x, at(c.args[1]), 0, prec_); return;
                     case Builtin::EllipticEInc: acb_elliptic_e_inc(r, x, at(c.args[1]), 0, prec_); return;
@@ -940,9 +1042,9 @@ namespace {
 // Why an output has no numerical value at any point: a symbol that is not an input, a declared
 // function, a derivative head or a noncommutative product (empty if it has one).
 std::string unsupported_reason(const Expr& out, const ExprSet& inputs) {
+    for (const Expr& n : free_symbols(out))  // (not the symbols bound by rootSum)
+        if (!inputs.count(n)) return "free symbol '" + as<SymbolNode>(n).name + "' is not an input";
     for (const Expr& n : postorder(out)) {
-        if (n.kind() == Kind::Symbol && !inputs.count(n))
-            return "free symbol '" + as<SymbolNode>(n).name + "' is not an input";
         if (n.kind() != Kind::Call) continue;
         const Head* h = as<CallNode>(n).head;
         if (h->is_derivative()) return "no numerical value for the derivative of '" + h->name + "'";

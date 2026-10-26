@@ -69,7 +69,7 @@ out
 {n: getattr(ws.errors, n).code for n in ws.errors.__all__ if n.endswith('Error')}
 ```
 ```text
-= {'ArityError': 'E_ARITY', 'AssumptionError': 'E_ASSUMPTION', 'ContextMismatchError': 'E_CONTEXT_MISMATCH', 'ConventionRequiredError': 'E_CONVENTION_REQUIRED', 'DeclarationConflictError': 'E_DECLARATION_CONFLICT', 'DeserializationError': 'E_DESERIALIZATION', 'DivisionByZeroError': 'E_DIVISION_BY_ZERO', 'ExactnessError': 'E_EXACTNESS', 'InternalError': 'E_INTERNAL', 'NumericalPrecisionError': 'E_NUMERICAL_PRECISION', 'ParseError': 'E_PARSE', 'ScriptError': 'E_SCRIPT', 'UndefinedValueError': 'E_UNDEFINED', 'UnknownFunctionError': 'E_UNKNOWN_FUNCTION', 'UnsupportedDomainError': 'E_UNSUPPORTED_DOMAIN', 'UnsupportedInterchangeError': 'E_UNSUPPORTED_INTERCHANGE', 'UsageError': 'E_USAGE', 'WolfSymbError': 'E_UNKNOWN'}
+= {'ArityError': 'E_ARITY', 'AssumptionError': 'E_ASSUMPTION', 'ContextMismatchError': 'E_CONTEXT_MISMATCH', 'ConventionRequiredError': 'E_CONVENTION_REQUIRED', 'DeclarationConflictError': 'E_DECLARATION_CONFLICT', 'DeserializationError': 'E_DESERIALIZATION', 'DivisionByZeroError': 'E_DIVISION_BY_ZERO', 'ExactnessError': 'E_EXACTNESS', 'InternalError': 'E_INTERNAL', 'NonElementaryError': 'E_NOT_ELEMENTARY', 'NumericalPrecisionError': 'E_NUMERICAL_PRECISION', 'ParseError': 'E_PARSE', 'ScriptError': 'E_SCRIPT', 'UndefinedValueError': 'E_UNDEFINED', 'UnknownFunctionError': 'E_UNKNOWN_FUNCTION', 'UnsupportedDomainError': 'E_UNSUPPORTED_DOMAIN', 'UnsupportedInterchangeError': 'E_UNSUPPORTED_INTERCHANGE', 'UsageError': 'E_USAGE', 'WolfSymbError': 'E_UNKNOWN'}
 ```
 
 ### Applications

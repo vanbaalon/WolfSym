@@ -21,7 +21,7 @@ w.integrate(w.symbol("x"), w.symbol("x"), asume=None)
 
 ```text
 UsageError (E_USAGE): integrate: unknown option 'asume'; did you mean assume?
-  hint: integrate accepts: f, x, a, b, backend, digits, assume
+  hint: integrate accepts: f, x, a, b, backend, digits, assume, special
 ```
 
 ## Payload

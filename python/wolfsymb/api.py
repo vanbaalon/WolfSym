@@ -533,6 +533,26 @@ airyBi.__doc__ = "The Airy function Bi(z) (entire); airyBiPrime is Bi'(z)."
 ellipticK.__doc__ = "The complete elliptic integral K(m), parameter m (Mathematica EllipticK[m]); cut m in [1, inf)."
 expIntegralEi.__doc__ = "The exponential integral Ei(z) = -PV int_{-z}^inf exp(-t)/t dt; cut z in (-inf, 0)."
 
+# Special-function answers of integration (plan P7), Mathematica's conventions; values by Arb.
+sinIntegral = _builtin("sinIntegral")
+cosIntegral = _builtin("cosIntegral")
+sinhIntegral = _builtin("sinhIntegral")
+coshIntegral = _builtin("coshIntegral")
+logIntegral = _builtin("logIntegral")
+erfi = _builtin("erfi")
+fresnelS = _builtin("fresnelS")
+fresnelC = _builtin("fresnelC")
+polyLog = _order_builtin("polyLog", "The polylogarithm Li_s(z) = sum_{k>=1} z^k/k^s (Mathematica PolyLog[s, z]); "
+                                    "polyLog(2, z) is the dilogarithm; cut z in [1, inf).")
+sinIntegral.__doc__ = "The sine integral Si(z) = int_0^z sin(t)/t dt (entire)."
+cosIntegral.__doc__ = "The cosine integral Ci(z) = EulerGamma + log(z) + int_0^z (cos(t) - 1)/t dt; cut z in (-inf, 0]."
+sinhIntegral.__doc__ = "The hyperbolic sine integral Shi(z) = int_0^z sinh(t)/t dt (entire)."
+coshIntegral.__doc__ = "The hyperbolic cosine integral Chi(z) = EulerGamma + log(z) + int_0^z (cosh(t) - 1)/t dt; cut z in (-inf, 0]."
+logIntegral.__doc__ = "The logarithmic integral li(z) = Ei(log z) (principal value across z = 1); cut z in (-inf, 0]."
+erfi.__doc__ = "The imaginary error function erfi(z) = -I erf(I z) = 2/sqrt(pi) int_0^z exp(t^2) dt (entire)."
+fresnelS.__doc__ = "The Fresnel integral S(z) = int_0^z sin(pi t^2/2) dt (entire)."
+fresnelC.__doc__ = "The Fresnel integral C(z) = int_0^z cos(pi t^2/2) dt (entire)."
+
 
 def sqrt(x):
     x = _as_expr(x)

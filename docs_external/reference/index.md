@@ -38,6 +38,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`AlgebraicNumber`](AlgebraicNumber.md) — a certified ball for the value.
 - [`algint.integrate_algebraic`](algint.integrate_algebraic.md) — an antiderivative of a sum of R(x)·√P terms (deg P ≤ 4), valid around the sample.
 - [`algint.integrate_trig`](algint.integrate_trig.md) — an antiderivative of an algebraic function of sin, cos (tan, …) of c·x.
+- [`algint.pseudoelliptic`](algint.pseudoelliptic.md) — the pseudo-elliptic decision for ∫ R(x, √P) dx, deg P = 3 or 4: elementary or not, the torsion orders, an antiderivative.
 - [`and_`](and_.md) — conjunction.
 - [`anticomm`](anticomm.md) — the anticommutator a b + b a of algebra elements or operators; symbolic for plain expressions.
 - [`anticommutator`](anticommutator.md) — the anticommutator a·b + b·a of two algebra elements, in normal form.
@@ -151,6 +152,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`eq`](eq.md) — the predicate a = b.
 - [`equivalent`](equivalent.md) — `True` if a = b is proved, `False` if refuted with a witness, `Unknown` otherwise.
 - [`erf`](erf.md) — the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire).
+- [`erfi`](erfi.md) — the imaginary error function erfi(z) = −i erf(iz) = 2/√π ∫₀ᶻ e^(t²) dt (entire).
 - [`errors`](errors.md) — the base class of every WolfSymb error; `.code` is a stable machine code.
 - [`eta`](eta.md) — the η-function η_{s1,…,sk}(u); a negative index is a twisted (alternating) slot.
 - [`eta.stuffle`](eta.stuffle.md) — the quasi-shuffle (stuffle) product of two words, as {word: multiplicity}.
@@ -199,6 +201,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`fraction`](fraction.md) — the pair (numerator, denominator) of the canonical rational form, both with integer coefficients.
 - [`free_symbols`](free_symbols.md) — the set of symbols occurring in `e`.
 - [`freeQ`](freeQ.md) — true when no part of expr, at any level, matches p (a symbol, a value or a pattern).
+- [`fresnelS`](fresnelS.md) — the Fresnel integral S(z) = ∫₀ᶻ sin(πt²/2) dt (entire).
 - [`frobenius`](frobenius.md) — the Frobenius series solutions of a linear ODE about x = 0, up to order n (default 6).
 - [`from_form`](from_form.md) — the expression in FORM output `F = expression;` (or a bare expression).
 - [`from_mathematica`](from_mathematica.md) — the expression written in Mathematica syntax (InputForm or FullForm).
@@ -272,6 +275,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`load`](load.md) — restores an object saved with save.
 - [`local`](local.md) — declares names local to the enclosing block, optionally with initial values.
 - [`log`](log.md) — the natural logarithm (principal branch, cut along (−∞, 0]).
+- [`logIntegral`](logIntegral.md) — the logarithmic integral li(z) = Ei(log z) = PV∫₀ᶻ dt/log t.
 - [`lower`](lower.md) — T with all its indices lowered with g_ab.
 - [`lt`](lt.md) — a < b for real values.
 - [`map`](map.md) — the list {f(e1), f(e2), ...}.
@@ -335,6 +339,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`PolyElement.degree`](PolyElement.degree.md) — the degree of p in the generator g (an element or a symbol); −1 for 0.
 - [`PolyElement.to_expr`](PolyElement.to_expr.md) — the underlying expression (expanded), for use with every other WolfSymb function.
 - [`polygamma`](polygamma.md) — the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z).
+- [`polyLog`](polyLog.md) — the polylogarithm Li_s(z) = Σ_{k≥1} zᵏ/kˢ, order first; polyLog(2, z) is the dilogarithm.
 - [`polylog.clear_cache`](polylog.clear_cache.md) — forgets the cached MZV values.
 - [`polylog.euler_sum`](polylog.euler_sum.md) — the alternating sum ζ(s; σ), from separate signs or signed indices.
 - [`polylog.G`](polylog.G.md) — Goncharov's G(a₁,…,a_n; y) for complex letters and argument, as a certified ball.
@@ -397,6 +402,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`riemann_symmetry`](riemann_symmetry.md) — the mono-term symmetries R_abcd = −R_bacd = −R_abdc = R_cdab.
 - [`riemann_tensor`](riemann_tensor.md) — the Riemann tensor of the Levi-Civita connection of a space with a metric.
 - [`riffle`](riffle.md) — list with x inserted between consecutive elements.
+- [`root_sum`](root_sum.md) — the sum of form over the roots t of the polynomial p, with multiplicity (t is bound).
+- [`root_sum_explicit`](root_sum_explicit.md) — expr with its rootSum terms written explicitly where possible.
 - [`run`](run.md) — evaluates text containing operations (series, limits, expand, factor, N, ...) in FacetIR surface syntax.
 - [`run_script`](run_script.md) — runs a .ws file and returns the interpreter (`passed`, `failed`, `env`).
 - [`sample_plot`](sample_plot.md) — sample f with the core evaluator into an offline plot.
@@ -429,6 +436,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`simplify`](simplify.md) — the simplest equal form found by a deterministic best-first search over exact moves at any subexpression.
 - [`sin`](sin.md) — the sine function.
 - [`sinh`](sinh.md) — the hyperbolic sine.
+- [`sinIntegral`](sinIntegral.md) — the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire).
 - [`slider`](slider.md) — a bounded numeric control, starting at lower.
 - [`Solutions`](Solutions.md) — the solutions as dicts unknown → value (rational, radical or AlgebraicNumber), grouped by the factors of m.
 - [`solve`](solve.md) — the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object.

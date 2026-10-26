@@ -51,20 +51,28 @@ a definite integral with parameters, valid in the stated region.
 `integrate(f, x, a, b, backend="arb", digits=30)`  
 the numerical value as a certified `Ball`.
 
+`integrate(f, x, special=False)`  
+an elementary antiderivative only; NonElementaryError with a proof when none exists.
+
 ## Details
 
-- Rules: powers and polynomials; rational functions by partial fractions (logarithms and arctangents); polynomials times exponentials, sines and cosines of linear arguments and their products (through exponentials, results written back with cos and sin); polynomials times logarithms (by parts); derivatives of unknown functions; the substitution rule, forwards (f(u) u') and inverse (x = x(u) for a linear-fractional u).
+- Rational functions with rational coefficients: Hermite reduction and the Lazard-Rioboo-Trager algorithm (C++ on FLINT). The logarithmic part is written with real logarithms and arctangents of polynomials (Rioboo's algorithm: no spurious jumps on the real line, ∫(x² + 1)/(x⁴ − x² + 1) = atan(x) + atan(x³)) when its roots have compact radicals: degree ≤ 2, pure cubics, quartics that split over a real quadratic or biquadratic field (∫1/(x⁴ + 1), ∫1/(x⁵ + 1)); otherwise it stays a `rootSum` (∫1/(x³ + x + 1), as Mathematica's RootSum). Rational functions with parameters use partial fractions (logarithms and arctangents).
+- Rules: powers and polynomials; rational functions (above); polynomials times exponentials, sines and cosines of linear arguments and their products (through exponentials, results written back with cos and sin); polynomials times logarithms (by parts); derivatives of unknown functions; the substitution rule, forwards (f(u) u') and inverse (x = x(u) for a linear-fractional u).
+- Elementary integration beyond the rules (plan P7, module `wolfsymb.risch`): Risch-Norman (parallel integration over a tower of x, exp, log, tan(x/2) or tan(x), atan: ∫log(x)², ∫x atan(x), ∫sec x, ∫1/(1 + eˣ)); the transcendental Risch algorithm of Bronstein for towers of exp and log over Q(i)(x), trigonometric functions through exp(ix) and back to real form (Hermite reduction, the residue criterion with Lazard-Rioboo-Trager logarithms and Rioboo arctangents, limited integration, the Risch differential equation). It is a decision procedure in the transcendental case: an indefinite integral proved not elementary raises NonElementaryError whose message (and `err.data["proof"]`) states the proof, e.g. ∫x^x: y' + (log x + 1) y = 1 has no solution in Q(x, log x). With parameters the proof holds for generic values. Then special-function answers (an extended Liouville ansatz): Ei, li, erf, erfi, Si, Ci, Shi, Chi, Fresnel S and C, Li₂: ∫eˣ/x = Ei(x), ∫1/log x = li(x), ∫sin(x)/x = Si(x), ∫log(x)/(1 − x) = Li₂(1 − x), ∫exp(eˣ) = Ei(eˣ). `special=False` allows only elementary answers. Algebraic integrands outside the elementary tower (asin and acosh by parts aside) are not decided.
 - Definite integrals use the antiderivative and limits at the endpoints (termwise when the whole limit is not decided); Gaussian moments P(x) exp(-c x^2) over (-oo, oo) or (0, oo) are evaluated directly.
 - The antiderivative is differentiated and compared with f before it is used; otherwise UnsupportedDomainError is raised.
 - Algebraic integrands R(x, √P), deg P ≤ 4, and algebraic functions of sin and cos go through `algint` (elliptic integrals in Legendre form: ∫dx/√(1 − k² sin²x) = F(x|k²)); definite integrals of R(x)/√(cubic or quartic) through Carlson's reduction (`elliptic.definite`); see the integration guide.
+- Definite integrals beyond antiderivatives (module `wolfsymb.definite`, tried before the antiderivative route): contour integration — rational functions over the real line, rational functions times cos(kx), sin(kx), exp(ikx) (Jordan's lemma; ∫sin(x)/x, ∫sin²x/x² through indented contours), rational functions of sin and cos over a period (z = e^{iθ}), the keyhole contour for x^(a−1) R(x) and R(x) logⁿx over (0, ∞); moments of the complete elliptic integrals (∫₀¹ K(k²) dk = 2G); hyperlogarithms for rational functions times logarithms and polylogarithms over [0, 1], [a, b] or [0, ∞) (`hyperint`: results in multiple zeta values reduced to the Data Mine basis, alternating sums, Catalan's G and dilogarithm values). After the antiderivative route: parametric integrals by creative telescoping (an ODE in the parameter, solved with initial values: ∫₀^∞ e^(−x²) cos(tx) dx), differentiation under the integral sign, Γ-function and shifted Gaussian integrals.
+- An integral that exists only as a Cauchy principal value (simple poles on the real line) is returned as that value with the message W_PRINCIPAL. A parameter-free integral that no method closes is computed to 80+ digits and matched by an integer relation (PSLQ at 50 digits over π, log 2, ζ(3), G, γ, √2, √3, Γ(1/4), …), accepted only when it agrees to 80 digits; it carries the message W_IDENTIFIED (trust "identified (numerical)", not a proof). `definite.lastMethod()` names the method of the last such result. Catalan's constant appears as (ψ′(1/4) − π²)/8 (`definite.catalan()`).
 
 ## Options
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `assume` |  | `None` | Region of the parameters in which an elliptic or algebraic integral is evaluated, as a string of inequality chains such as 'a > b > u > c' or '0 < k < 1 && p > 0', or comparison expressions; with None (default) the result is piecewise(value, region, integral(...)) on the region of default sample values. |
-| `backend` | str | `'exact'` | backend="arb": the numerical integral as a Ball (wolfsymb.integration.integrate_numeric: certified by Arb's integrator where possible, else a double-exponential estimate with certified=False). |
+| `backend` | str | `'exact'` | backend="arb": the numerical integral as a Ball (wolfsymb.integration.integrate_numeric: certified by Arb's integrator where possible, else a double-exponential estimate with certified=False). After the rules (plan P7, wolfsymb.risch): Risch-Norman, the transcendental Risch algorithm for exp/log towers (trigonometric functions through exp(i x)) and special-function answers (Ei, li, erf, erfi, Si, Ci, Shi, Chi, Fresnel, Li2). |
 | `digits` | int | `30` | correct significant digits of numerical results |
+| `special` | bool | `True` | An indefinite integral proved not elementary raises NonElementaryError with the proof; special=False allows elementary answers only. |
 
 ## Returns
 
@@ -78,11 +86,12 @@ An expression. Without `assume`, a definite integral whose value depends on the 
 ## Errors
 
 - `E_BUDGET_TIME`: a time budget ran out
+- `E_NOT_ELEMENTARY`: the transcendental Risch algorithm proves that the indefinite integral is not elementary (and no special-function answer was found or allowed)
 - `E_UNSUPPORTED_DOMAIN`: no antiderivative found, or a result that disagrees with the numerical integral
 
 ## Related
 
-`dsolve` · `diff` · `limit` · `integration.integrate_numeric` · `elliptic.definite`
+`dsolve` · `diff` · `limit` · `integration.integrate_numeric` · `elliptic.definite` · `root_sum`
 ```
 
 ## Related functions

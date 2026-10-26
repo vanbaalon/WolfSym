@@ -19,6 +19,7 @@ Every WolfSymb error has a stable `.code` and a payload (`err.to_dict()`; `wolfs
 | [E_EXACTNESS](E_EXACTNESS.md) | A Python float or complex was given where an exact number is needed. |
 | [E_DIVISION_BY_ZERO](E_DIVISION_BY_ZERO.md) | An exact division by zero. |
 | [E_UNSUPPORTED_DOMAIN](E_UNSUPPORTED_DOMAIN.md) | The operation is not supported for this input or option value. |
+| [E_NOT_ELEMENTARY](E_NOT_ELEMENTARY.md) | The antiderivative is proved not to be elementary (by the transcendental Risch algorithm), and no special-function answer was found or allowed. |
 | [E_UNSUPPORTED_INTERCHANGE](E_UNSUPPORTED_INTERCHANGE.md) | A format or projection cannot represent the value, or is unknown. |
 | [E_CONVENTION_REQUIRED](E_CONVENTION_REQUIRED.md) | A result depends on a convention that must be stated (no silent defaults, PLAN-V4 §3.6). |
 | [E_NUMERICAL_PRECISION](E_NUMERICAL_PRECISION.md) | A numerical evaluation could not reach the requested accuracy, or is ill-posed. |
@@ -48,5 +49,7 @@ Suppress with `messages.off(code)` or `with messages.quiet(code):`; Mathematica 
 | W_CLASS_CHANGED | A loaded object's class changed since it was saved; cached members are recomputed. |  |
 | W_UNVERIFIED | A result could not be checked numerically (verification skipped or inconclusive). |  |
 | W_REGION | A result holds on a region only (branch choices, assumptions taken from samples). |  |
+| W_IDENTIFIED | A closed form was identified numerically (integer relation found at 50 digits, re-checked to 80); it is a candidate, not a proof. |  |
+| W_PRINCIPAL | An integral diverges at simple poles on the path; the result is its Cauchy principal value. | Integrate::idiv |
 | W_PRECISION | A numerical value lost precision; fewer correct digits than requested. | N::meprec |
 | W_SCRIPT | Another interpreter diagnostic. |  |

@@ -7,6 +7,7 @@
 
 #include "core/threads.hpp"
 #include "expr/traits.hpp"
+#include "integrate/rational.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -53,10 +54,37 @@ Expr map_bottom_up(const Expr& root, const std::function<Expr(const Expr&, std::
     return memo.at(root);
 }
 
+namespace {
+// rootSum(p, form, t) binds its symbol t (integrate/rational.hpp)
+bool binds_symbol(const Expr& n) {
+    return n.kind() == Kind::Call && as<CallNode>(n).head->builtin == Builtin::RootSum &&
+           !as<CallNode>(n).head->is_derivative();
+}
+}  // namespace
+
 std::vector<Expr> free_symbols(const Expr& e) {
     std::vector<Expr> out;
-    for (const Expr& n : postorder(e))
+    bool bound = false;
+    for (const Expr& n : postorder(e)) {
         if (n.kind() == Kind::Symbol) out.push_back(n);
+        else if (binds_symbol(n)) bound = true;
+    }
+    if (bound) {  // free symbols node by node, without the bound ones
+        ExprMap<ExprSet> fs;
+        for (const Expr& n : postorder(e)) {
+            ExprSet s;
+            if (n.kind() == Kind::Symbol) s.insert(n);
+            std::vector<Expr> kids = children(n);
+            if (binds_symbol(n)) kids.pop_back();
+            for (const Expr& k : kids) {
+                const ExprSet& ks = fs.at(k);
+                s.insert(ks.begin(), ks.end());
+            }
+            if (binds_symbol(n)) s.erase(as<CallNode>(n).args[2]);
+            fs.emplace(n, std::move(s));
+        }
+        out.assign(fs.at(e).begin(), fs.at(e).end());
+    }
     std::sort(out.begin(), out.end(), [](const Expr& a, const Expr& b) { return compare(a, b) < 0; });
     return out;
 }
@@ -85,6 +113,12 @@ Expr substitute(const Expr& e, const ExprMap<Expr>& mapping) {
         if (n.kind() == Kind::Symbol) {
             auto it = mapping.find(n);
             return it == mapping.end() ? n : it->second;
+        }
+        if (binds_symbol(n) && mapping.count(as<CallNode>(n).args[2])) {  // the bound symbol is not replaced
+            auto& a = as<CallNode>(n).args;
+            ExprMap<Expr> inner = mapping;
+            inner.erase(a[2]);
+            return rebuild(n, {substitute(a[0], inner), substitute(a[1], inner), a[2]});
         }
         return kids.empty() ? n : rebuild(n, kids);
     });
@@ -294,6 +328,21 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
         case Builtin::EllipticE:  // E'(m) = (E - K) / (2 m)
             return mul(sub(B(Builtin::EllipticE, x), B(Builtin::EllipticK, x)), pow(mul(integer(ctx, 2), x), ctx->minus_one()));
         case Builtin::ExpIntegralEi: return mul(B(Builtin::Exp, x), pow(x, ctx->minus_one()));
+        case Builtin::SinIntegral: return mul(B(Builtin::Sin, x), pow(x, ctx->minus_one()));
+        case Builtin::CosIntegral: return mul(B(Builtin::Cos, x), pow(x, ctx->minus_one()));
+        case Builtin::SinhIntegral: return mul(B(Builtin::Sinh, x), pow(x, ctx->minus_one()));
+        case Builtin::CoshIntegral: return mul(B(Builtin::Cosh, x), pow(x, ctx->minus_one()));
+        case Builtin::LogIntegral: return pow(B(Builtin::Log, x), ctx->minus_one());
+        case Builtin::Erfi:  // erfi' = 2/sqrt(pi) exp(x^2)
+            return mul(ctx, {integer(ctx, 2), pow(constant(ctx, ConstantId::Pi), mhalf), B(Builtin::Exp, pow_si(x, 2))});
+        case Builtin::FresnelS: case Builtin::FresnelC: {  // S' = sin(pi x^2/2), C' = cos(pi x^2/2)
+            Expr a = mul(ctx, {half, constant(ctx, ConstantId::Pi), pow_si(x, 2)});
+            return B(c.head->builtin == Builtin::FresnelS ? Builtin::Sin : Builtin::Cos, a);
+        }
+        case Builtin::PolyLog:  // d/dz Li_s(z) = Li_{s-1}(z)/z; the order: a derivative head
+            if (k == 1)
+                return mul(call(c.head, {sub(x, one), c.args[1]}, ctx), pow(c.args[1], ctx->minus_one()));
+            break;
         case Builtin::EllipticF: case Builtin::EllipticEInc: case Builtin::EllipticPi: case Builtin::EllipticPiInc:
         case Builtin::CarlsonRF: case Builtin::CarlsonRD: case Builtin::CarlsonRJ: case Builtin::CarlsonRC:
         case Builtin::CarlsonRG:
@@ -430,6 +479,7 @@ private:
                 throw UnsupportedDomainError("diff: a predicate depending on the variable is a step function "
                                              "without a derivative here; write the expression with piecewise");
         if (!any_child_dep(n)) return ctx_->zero();
+        if (binds_symbol(n)) return ratint::root_sum_diff(n, x_);
         switch (n.kind()) {
             case Kind::Add: {
                 auto& a = as<AddNode>(n);
@@ -577,6 +627,7 @@ std::vector<Expr> gradient(const Expr& f, const std::vector<Expr>& vars) {
             }
             case Kind::Call: {
                 auto& c = as<CallNode>(n);
+                if (binds_symbol(n)) throw UnsupportedDomainError("gradient: rootSum needs diff");
                 if (c.head->special == Special::NCMul) {  // the forward rule keeps the order
                     for (size_t k = 0; k < c.args.size(); ++k)
                         if (dep[c.args[k]])

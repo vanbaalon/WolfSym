@@ -112,6 +112,12 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::WeierstrassPPrime, "weierstrassPPrime", "WeierstrassPPrime", 3},
     {Builtin::WeierstrassZeta, "weierstrassZeta", "WeierstrassZeta", 3},
     {Builtin::WeierstrassSigma, "weierstrassSigma", "WeierstrassSigma", 3},
+    {Builtin::RootSum, "rootSum", "RootSum", 3},
+    {Builtin::SinIntegral, "sinIntegral", "SinIntegral", 1}, {Builtin::CosIntegral, "cosIntegral", "CosIntegral", 1},
+    {Builtin::SinhIntegral, "sinhIntegral", "SinhIntegral", 1}, {Builtin::CoshIntegral, "coshIntegral", "CoshIntegral", 1},
+    {Builtin::LogIntegral, "logIntegral", "LogIntegral", 1}, {Builtin::Erfi, "erfi", "Erfi", 1},
+    {Builtin::FresnelS, "fresnelS", "FresnelS", 1}, {Builtin::FresnelC, "fresnelC", "FresnelC", 1},
+    {Builtin::PolyLog, "polyLog", "PolyLog", 2},
 };
 const BuiltinInfo* info(Builtin b) {
     for (const auto& i : kBuiltins)

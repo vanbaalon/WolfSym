@@ -33,6 +33,7 @@
 #include "io/lower.hpp"
 #include "numeric/eval.hpp"
 #include "poly/poly.hpp"
+#include "integrate/rational.hpp"
 
 namespace nb = nanobind;
 using namespace wolfsymb;
@@ -781,6 +782,22 @@ NB_MODULE(_core, m) {
     m.def("factor_terms", &factor_terms, Release());
     m.def("collect", &collect, nb::arg("expr"), nb::arg("vars"), nb::arg("coeff_op") = "", Release());
     m.def("apart", &apart, Release());
+    // integration of rational functions (integration plan P4, integrate/rational.hpp)
+    m.def("integrate_rational", [](const Expr& f, const Expr& x, const Expr& t, long max_leaves) {
+        return ratint::integrate_rational_expr(f, x, t, max_leaves);
+    }, nb::arg("f"), nb::arg("x"), nb::arg("t"), nb::arg("max_leaves") = 600, Release());
+    m.def("integrate_rational_parts", [](const Expr& f, const Expr& x, const Expr& t)
+              -> std::optional<std::tuple<Expr, Expr, std::vector<std::tuple<Expr, Expr, Expr, Expr>>>> {
+        auto r = ratint::integrate_rational(f, x, t);
+        if (!r) return std::nullopt;
+        std::vector<std::tuple<Expr, Expr, Expr, Expr>> logs;  // (R, C, S, the part as rootSum)
+        for (auto& p : r->logs) logs.emplace_back(p.R, p.C, p.S, ratint::log_part_root_sum(p, t));
+        return std::make_tuple(r->polynomial, r->rational, logs);
+    }, nb::arg("f"), nb::arg("x"), nb::arg("t"), Release());
+    m.def("root_sum_explicit", &ratint::root_sum_explicit, nb::arg("expr"), nb::arg("max_leaves") = 600, Release());
+    m.def("log_part_explicit", [](const Expr& R, const Expr& C, const Expr& S, const Expr& x, const Expr& t,
+                                  long max_leaves) { return ratint::log_part_explicit({R, C, S, Expr(), Expr()}, x, t, max_leaves); },
+          nb::arg("R"), nb::arg("C"), nb::arg("S"), nb::arg("x"), nb::arg("t"), nb::arg("max_leaves") = 600, Release());
     m.def(
         "merge_terms",
         [](const Expr& e, const std::vector<int>& idx, const std::string& op, std::optional<Expr> var) {

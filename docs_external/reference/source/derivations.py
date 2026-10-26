@@ -23,7 +23,7 @@ antiderivative, dsolve substitutes its solution into the equation; when the chec
 is made for positive variables (power_expand). Unsupported cases raise instead of guessing.
 """,
     sections=[
-        ("Integration", ["integrate"]),
+        ("Integration", ["integrate", "root_sum", "root_sum_explicit"]),
         ("Differential equations", ["dsolve", "power_recurrence"]),
         ("Variational calculus and functions", ["euler_lagrange", "substitute_function", "power_expand"]),
     ],
@@ -42,7 +42,9 @@ ENTRIES = [
     entry("integrate", [("integrate(f, x)", "an antiderivative of f in x (no constant)."),
                         ("integrate(f, x, a, b)", "the definite integral from a to b (a, b may be -oo, oo)."),
                         ("integrate(f, x, a, b, assume=\"a > b > u > c\")", "a definite integral with parameters, valid in the stated region."),
-                        ("integrate(f, x, a, b, backend=\"arb\", digits=30)", "the numerical value as a certified `Ball`.")],
+                        ("integrate(f, x, a, b, backend=\"arb\", digits=30)", "the numerical value as a certified `Ball`."),
+                        ("integrate(f, x, special=False)", "an elementary antiderivative only; NonElementaryError with "
+                                                           "a proof when none exists.")],
           module="wolfsymb",
           summary="Antiderivative or definite integral of f in x, every result checked.",
           returns="An expression. Without `assume`, a definite integral whose value depends on the region of its "
@@ -52,33 +54,135 @@ ENTRIES = [
                        "principal branches; an antiderivative holds on the interval around the sample point it was "
                        "built at (between singularities and branch points of the integrand)"],
           errors={"E_UNSUPPORTED_DOMAIN": "no antiderivative found, or a result that disagrees with the numerical integral",
+                  "E_NOT_ELEMENTARY": "the transcendental Risch algorithm proves that the indefinite integral is not "
+                                      "elementary (and no special-function answer was found or allowed)",
                   "E_BUDGET_TIME": "a time budget ran out"},
           trust="every antiderivative is differentiated or compared with certified quadrature; every definite result "
                 "is compared with the numerical integral at sample values",
-          details=["Rules: powers and polynomials; rational functions by partial fractions (logarithms and arctangents); "
+          details=["Rational functions with rational coefficients: Hermite reduction and the Lazard-Rioboo-Trager "
+                   "algorithm (C++ on FLINT). The logarithmic part is written with real logarithms and arctangents of "
+                   "polynomials (Rioboo's algorithm: no spurious jumps on the real line, ∫(x² + 1)/(x⁴ − x² + 1) = "
+                   "atan(x) + atan(x³)) when its roots have compact radicals: degree ≤ 2, pure cubics, quartics that "
+                   "split over a real quadratic or biquadratic field (∫1/(x⁴ + 1), ∫1/(x⁵ + 1)); otherwise it stays a "
+                   "`rootSum` (∫1/(x³ + x + 1), as Mathematica's RootSum). Rational functions with parameters use "
+                   "partial fractions (logarithms and arctangents).",
+                   "Rules: powers and polynomials; rational functions (above); "
                    "polynomials times exponentials, sines and cosines of linear arguments and their products (through "
                    "exponentials, results written back with cos and sin); polynomials times logarithms (by parts); "
                    "derivatives of unknown functions; the substitution rule, forwards (f(u) u') and inverse "
                    "(x = x(u) for a linear-fractional u).",
+                   "Elementary integration beyond the rules (plan P7, module `wolfsymb.risch`): Risch-Norman (parallel "
+                   "integration over a tower of x, exp, log, tan(x/2) or tan(x), atan: ∫log(x)², ∫x atan(x), ∫sec x, "
+                   "∫1/(1 + eˣ)); the transcendental Risch algorithm of Bronstein for towers of exp and log over Q(i)(x), "
+                   "trigonometric functions through exp(ix) and back to real form (Hermite reduction, the residue "
+                   "criterion with Lazard-Rioboo-Trager logarithms and Rioboo arctangents, limited integration, the Risch "
+                   "differential equation). It is a decision procedure in the transcendental case: an indefinite integral "
+                   "proved not elementary raises NonElementaryError whose message (and `err.data[\"proof\"]`) states "
+                   "the proof, e.g. ∫x^x: y' + (log x + 1) y = 1 has no solution in Q(x, log x). With parameters the proof "
+                   "holds for generic values. Then special-function answers (an extended Liouville ansatz): Ei, li, erf, "
+                   "erfi, Si, Ci, Shi, Chi, Fresnel S and C, Li₂: ∫eˣ/x = Ei(x), ∫1/log x = li(x), ∫sin(x)/x = Si(x), "
+                   "∫log(x)/(1 − x) = Li₂(1 − x), ∫exp(eˣ) = Ei(eˣ). `special=False` allows only elementary answers. "
+                   "Algebraic integrands outside the elementary tower (asin and acosh by parts aside) are not decided.",
                    "Definite integrals use the antiderivative and limits at the endpoints (termwise when the whole limit "
                    "is not decided); Gaussian moments P(x) exp(-c x^2) over (-oo, oo) or (0, oo) are evaluated directly.",
                    "The antiderivative is differentiated and compared with f before it is used; otherwise "
                    "UnsupportedDomainError is raised.",
                    "Algebraic integrands R(x, √P), deg P ≤ 4, and algebraic functions of sin and cos go through "
                    "`algint` (elliptic integrals in Legendre form: ∫dx/√(1 − k² sin²x) = F(x|k²)); definite integrals of "
-                   "R(x)/√(cubic or quartic) through Carlson's reduction (`elliptic.definite`); see the integration guide."],
+                   "R(x)/√(cubic or quartic) through Carlson's reduction (`elliptic.definite`); see the integration guide.",
+                   "Definite integrals beyond antiderivatives (module `wolfsymb.definite`, tried before the antiderivative "
+                   "route): contour integration — rational functions over the real line, rational functions times "
+                   "cos(kx), sin(kx), exp(ikx) (Jordan's lemma; ∫sin(x)/x, ∫sin²x/x² through indented contours), "
+                   "rational functions of sin and cos over a period (z = e^{iθ}), the keyhole contour for x^(a−1) R(x) "
+                   "and R(x) logⁿx over (0, ∞); moments of the complete elliptic integrals (∫₀¹ K(k²) dk = 2G); "
+                   "hyperlogarithms for rational functions times logarithms and polylogarithms over [0, 1], [a, b] or "
+                   "[0, ∞) (`hyperint`: results in multiple zeta values reduced to the Data Mine basis, alternating sums, "
+                   "Catalan's G and dilogarithm values). After the antiderivative route: parametric integrals by "
+                   "creative telescoping (an ODE in the parameter, solved with initial values: ∫₀^∞ e^(−x²) cos(tx) dx), "
+                   "differentiation under the integral sign, Γ-function and shifted Gaussian integrals.",
+                   "An integral that exists only as a Cauchy principal value (simple poles on the real line) is returned "
+                   "as that value with the message W_PRINCIPAL. A parameter-free integral that no method closes is "
+                   "computed to 80+ digits and matched by an integer relation (PSLQ at 50 digits over π, log 2, ζ(3), "
+                   "G, γ, √2, √3, Γ(1/4), …), accepted only when it agrees to 80 digits; it carries the message "
+                   "W_IDENTIFIED (trust \"identified (numerical)\", not a proof). `definite.lastMethod()` names the "
+                   "method of the last such result. Catalan's constant appears as (ψ′(1/4) − π²)/8 (`definite.catalan()`)."],
           setup=SETUP,
           examples={"Basic examples": ["integrate(x * sin(3*x), x)", "integrate((2*x + 3)/(x**2 + 2*x + 5), x)",
                                        "integrate(x**2 * exp(-x), x, 0, oo)"],
-                    "Scope": ["integrate(sin(x)**2 * cos(x)**3, x)", "integrate(exp(-x) * cos(x), x)",
+                    "Scope": ["integrate(1/(x**4 + 1), x)", "integrate((x**2 + 1)/(x**4 - x**2 + 1), x)",
+                              "integrate(1/(x**3 + x + 1), x)",
+                              "integrate(sin(x)**2 * cos(x)**3, x)", "integrate(exp(-x) * cos(x), x)",
                               "integrate(diff(A(r), r) / A(r), r)", "integrate(x**2 * exp(-a*x**2), x, -oo, oo)"],
                     "Options": ["integrate(1/sqrt((3 - x)*(2 - x)*(x - 1)), x, 1, Fraction(3, 2))",
                                 "integrate(besselK(0, x), x, 0, oo, backend='arb', digits=20)"],
                     "Applications": ["k = symbol('k')\nintegrate(1/sqrt(1 - k**2*sin(x)**2), x)",
-                                     "integrate(sqrt(x**2 + x + 1), x)"],
-                    "Possible issues": ["# no elementary antiderivative is found: raises UnsupportedDomainError\n"
-                                        "# integrate(exp(x**3), x)"]},
-          related=["dsolve", "diff", "limit", "integration.integrate_numeric", "elliptic.definite"], guides=G + ["integration"]),
+                                     "integrate(sqrt(x**2 + x + 1), x)",
+                                     "# definite integrals by residues, hyperlogarithms, creative telescoping\n"
+                                     "integrate(1/(x**4 + 1), x, -oo, oo)",
+                                     "integrate(sin(x)**2/x**2, x, -oo, oo)",
+                                     "integrate(1/(2 + cos(x)), x, 0, 2*pi)",
+                                     "integrate(log(x)*log(1 - x)/x, x, 0, 1)",
+                                     "integrate(hpl(x, 0, 1)**2/x, x, 0, 1)",
+                                     "integrate(log(1 + x)/(1 + x**2), x, 0, 1)",
+                                     "integrate(exp(-x**2)*cos(t*x), x, 0, oo)",
+                                     "integrate(ellipticK(x**2), x, 0, 1)"],
+                    "Elementary and special-function answers": [
+                        "integrate(log(x)**2, x)", "integrate(1/cos(x)**3, x)", "integrate(exp(x)/(1 + exp(2*x)), x)",
+                        "integrate(log(log(x))/x, x)", "integrate(exp(x)/x, x)", "integrate(sin(x)/x, x)",
+                        "integrate(log(x)/(1 - x), x)", "integrate(exp(exp(x)), x)"],
+                    "Possible issues": ["# an integral proved not elementary raises NonElementaryError with the proof\n"
+                                        "from wolfsymb.errors import NonElementaryError\n"
+                                        "try:\n    integrate(x**x, x)\nexcept NonElementaryError as err:\n"
+                                        "    print(err.data['proof'])",
+                                        "# a principal value is returned with the message W_PRINCIPAL\n"
+                                        "integrate(cos(x)/(x - 1), x, -oo, oo)",
+                                        "# a numerically identified value carries the message W_IDENTIFIED\n"
+                                        "integrate(log(sin(x)), x, 0, pi/2)"]},
+          related=["dsolve", "diff", "limit", "integration.integrate_numeric", "elliptic.definite", "root_sum"],
+          guides=G + ["integration"]),
+    entry("root_sum", [("root_sum(p, form, t)", "the sum of form over the roots t of the polynomial p, with multiplicity "
+                                                 "(t is bound).")],
+          module="wolfsymb",
+          summary="Sum over the roots of a polynomial (Mathematica's RootSum).",
+          returns="An expression: the value when it is decided exactly, else rootSum(p, form, t).",
+          conventions=["Mathematica RootSum[Function[t, p], Function[t, form]] (to_mathematica and the reader use "
+                       "named variables)", "the roots are counted with multiplicity"],
+          details=["A form that is a rational function of t (and at most one other symbol) with rational coefficients "
+                   "is summed exactly at once: reduction modulo p and Newton's power sums. Forms free of t give "
+                   "deg(p) form; linear p substitutes its root.",
+                   "Otherwise rootSum(p, form, t) stays. Its numerical value sums form over all complex roots of p "
+                   "(FLINT's certified roots for rational coefficients); its derivative in x is rootSum(p, d form/dx, t) "
+                   "(with the motion of the roots when p depends on x), which is again summed exactly when rational, so "
+                   "antiderivatives containing rootSum are verified by differentiation.",
+                   "t is bound: free_symbols does not list it and substitute does not replace it.",
+                   "integrate returns rootSum for logarithmic parts whose roots have no compact radicals, over the "
+                   "poles as Mathematica (rootSum(t^3 + t + 1, log(x - t)/(3 t^2 + 1), t)): conjugate poles pair up, "
+                   "so the value is real (up to i pi from real poles) and continuous between real poles. When several "
+                   "poles share a residue the Lazard-Rioboo-Trager form rootSum(R, t log S(t, x), t) is kept (fewer "
+                   "terms; complex logarithms with branch jumps). root_sum_explicit writes the real form where it "
+                   "exists."],
+          setup=SETUP,
+          examples={"Basic examples": ["root_sum(t**2 + 1, 1/(x - t), t)", "root_sum(t**3 - 2*t + 5, t**2, t)"],
+                    "Scope": ["R = root_sum(t**3 + t + 1, log(x - t)/(3*t**2 + 1), t)\nR",
+                              "R = root_sum(t**3 + t + 1, log(x - t)/(3*t**2 + 1), t)\ndiff(R, x)",
+                              "R = root_sum(t**3 + t + 1, log(x - t)/(3*t**2 + 1), t)\nevaluate(substitute(R, {x: 2}), backend='arb', digits=20)",
+                              "to_mathematica(integrate(1/(x**3 + x + 1), x))"]},
+          related=["root_sum_explicit", "integrate"], guides=G + ["integration"]),
+    entry("root_sum_explicit", [("root_sum_explicit(expr)", "expr with its rootSum terms written explicitly where possible."),
+                                ("root_sum_explicit(expr, max_leaves=600)", "explicit forms only up to that leaf count.")],
+          module="wolfsymb",
+          summary="rootSum terms as explicit logarithms and arctangents (real form) or root values.",
+          returns="An expression; rootSum terms without a compact explicit form are kept.",
+          details=["Factors of p over Q of degree 1 are replaced by their root (exactly equal).",
+                   "A form c(t) log(S(t, x)) is converted with Rioboo's algorithm to real logarithms and arctangents of "
+                   "polynomials, continuous on the real line, when the roots have radicals (degree ≤ 2, pure cubics, "
+                   "quartics splitting over a real quadratic or biquadratic field). This real form has the same "
+                   "derivative and differs from the rootSum by a locally constant function."],
+          setup=SETUP,
+          examples={"Basic examples": ["root_sum_explicit(root_sum(t**3 + 2, log(x - t)/(3*t**2), t))",
+                                       "root_sum_explicit(root_sum(t**2 - 2, t*log(x - 2*t), t))"],
+                    "Options": ["root_sum_explicit(root_sum(t**4 + 1, t*log(x - t), t), max_leaves=40)"]},
+          related=["root_sum", "integrate"], guides=G + ["integration"]),
     entry("dsolve", [("dsolve(eq, y(x))", "the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).")],
           module="wolfsymb",
           details=["First order: y' = G(x) (integration), linear (integrating factor), separable; the implicit relation is "
@@ -144,6 +248,7 @@ WS_SCRIPTS = {
     'power_expand': 'powerExpand(sqrt(x^2))',
     'euler_lagrange': 'eulerLagrange(diff[t](y(t))^2/2 - k y(t)^2/2, y(t))',
     'power_recurrence': 'powerRecurrence(diff[x, x](y(x)) - 2 x diff[x](y(x)) + 2 k y(x), y(x))',
+    'root_sum': 'rootSum(t^2 - 3 t + 2, t^3, t)\nintegrate(1/(x^3 + x + 1), x)',
 }
 for _e in ENTRIES:
     if _e.name in WS_SCRIPTS:
@@ -153,7 +258,9 @@ for _e in ENTRIES:
 # One explicit call for every documented option (tests/unit/test_reference_examples_coverage.py).
 OPTION_EXAMPLES = {
     'euler_lagrange': ["X, Y = symbols('X Y')\nuf = function('uf', 2)\neuler_lagrange(diff(uf(X, Y), X)**2 + diff(uf(X, Y), Y)**2, uf(X, Y), variables=[X, Y])"],
-    'integrate': ["a, b, c, u = symbols('a b c u')\nintegrate(1/sqrt((a - x)*(b - x)*(x - c)), x, c, u, assume='a > b > u > c')"],
+    'integrate': ["a, b, c, u = symbols('a b c u')\nintegrate(1/sqrt((a - x)*(b - x)*(x - c)), x, c, u, assume='a > b > u > c')",
+                  "from wolfsymb.errors import NonElementaryError\ntry:\n    integrate(exp(x**2), x, special=False)\n"
+                  "except NonElementaryError as err:\n    print(err.code)"],
     'power_recurrence': ['power_recurrence(diff(y(x), x, 2) + y(x), y(x), m=k)'],
 }
 for _e in ENTRIES:

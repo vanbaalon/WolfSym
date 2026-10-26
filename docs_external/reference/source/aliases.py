@@ -9,6 +9,8 @@ ALIASES = {
     "ellipticK": ["ellipticE"],
     "erf": ["erfc"],
     "expIntegralEi": ["expIntegralE"],
+    "sinIntegral": ["cosIntegral", "sinhIntegral", "coshIntegral"],
+    "fresnelS": ["fresnelC"],
     "floor": ["ceil", "ceiling", "round", "truncate", "fractionalPart"],
     "sign": ["unitStep"],
     "minimum": ["maximum", "min", "max"],
@@ -25,4 +27,5 @@ ALIASES = {
     "carlsonRF": ["carlsonRD", "carlsonRJ", "carlsonRC", "carlsonRG"],
     "jacobiSN": ["jacobiCN", "jacobiDN", "jacobiAmplitude"],
     "weierstrassP": ["weierstrassPPrime", "weierstrassZeta", "weierstrassSigma"],
+    "root_sum": ["rootSum", "RootSum"],
 }

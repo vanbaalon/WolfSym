@@ -590,6 +590,10 @@ std::string mma_input(const F::Ref& r) {
         for (size_t i = 0; i + 1 < a.size(); i += 2) s += std::string(i ? ", " : "") + "{" + mma_input(a[i]) + ", " + mma_input(a[i + 1]) + "}";
         return s + "}, " + mma_input(a.back()) + "]";
     }
+    if (h == "rootSum" && a.size() == 3) {  // RootSum[Function[t, p], Function[t, form]]
+        std::string t = mma_input(a[2]);
+        return "RootSum[Function[" + t + ", " + mma_input(a[0]) + "], Function[" + t + ", " + mma_input(a[1]) + "]]";
+    }
     // atan2(y, x) is Mathematica's ArcTan[x, y] (x first)
     if (h == "atan2" && a.size() == 2) return "ArcTan[" + mma_input(a[1]) + ", " + mma_input(a[0]) + "]";
     if (h == "diff" && a.size() >= 2 && a[0]->is_compound()) {
@@ -690,6 +694,8 @@ std::string full_form(const Expr& e) {
                 std::vector<std::string> word(args.begin() + 1, args.end());
                 return std::string(c.head->special == Special::HPL ? "HPL" : "G") + "[List[" + join(word) + "], " + args[0] + "]";
             }
+            if (c.head->builtin == Builtin::RootSum && args.size() == 3)
+                return "RootSum[Function[" + args[2] + ", " + args[0] + "], Function[" + args[2] + ", " + args[1] + "]]";
             const char* name = mma_builtin(c.head->name);
             if (name && c.head->name.rfind("weierstrass", 0) == 0 && args.size() == 3)
                 return std::string(name) + "[" + args[0] + ", List[" + args[1] + ", " + args[2] + "]]";
@@ -1131,6 +1137,20 @@ private:
                 return F::compound(builtin_native_name(wb), {a[0], a[1]->args[0], a[1]->args[1]});
         if ((h == "InverseJacobiSN" || h == "InverseJacobiCN") && a.size() == 2)  // F(asin v | m), F(acos v | m)
             return F::compound("ellipticF", {F::compound(h == "InverseJacobiSN" ? "asin" : "acos", {a[0]}), a[1]});
+        if (h == "RootSum" && a.size() == 2) {  // RootSum[Function[t, p], Function[s, form]] -> rootSum(p, form, t)
+            auto fn = [](const F::Ref& r) {
+                return r->is("Function") && r->args.size() == 2 && r->args[0]->tag == F::Tag::Sym;
+            };
+            if (!fn(a[0]) || !fn(a[1])) fail("RootSum[Function[t, p], Function[t, form]] (named variables, not slots)");
+            std::function<F::Ref(const F::Ref&)> rename = [&](const F::Ref& r) -> F::Ref {
+                if (r->tag == F::Tag::Sym) return r->text == a[1]->args[0]->text ? a[0]->args[0] : r;
+                if (r->tag != F::Tag::Compound) return r;
+                std::vector<F::Ref> kids;
+                for (auto& k : r->args) kids.push_back(rename(k));
+                return F::compound(r->text, kids);
+            };
+            return F::compound("rootSum", {a[0]->args[1], rename(a[1]->args[1]), a[0]->args[0]});
+        }
         Builtin b = builtin_from_mathematica(h);
         if (b != Builtin::None) return F::compound(builtin_native_name(b), a);
         return F::compound(h, a);

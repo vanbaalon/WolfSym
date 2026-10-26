@@ -11,6 +11,8 @@ is made for positive variables (power_expand). Unsupported cases raise instead o
 ## Integration
 
 - [`integrate`](integrate.md) — an antiderivative of f in x (no constant).
+- [`root_sum`](root_sum.md) — the sum of form over the roots t of the polynomial p, with multiplicity (t is bound).
+- [`root_sum_explicit`](root_sum_explicit.md) — expr with its rootSum terms written explicitly where possible.
 
 ## Differential equations
 

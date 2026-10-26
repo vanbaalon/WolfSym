@@ -10,6 +10,7 @@
 #include "core/utf8.hpp"
 #include "expr/expr.hpp"
 #include "expr/traits.hpp"
+#include "integrate/rational.hpp"
 
 namespace wolfsymb {
 
@@ -534,7 +535,8 @@ bool is_known_real(const Expr& e, int depth) {
                 case Builtin::Exp: case Builtin::Sin: case Builtin::Cos: case Builtin::Tan: case Builtin::Sinh:
                 case Builtin::Cosh: case Builtin::Tanh: case Builtin::ATan: case Builtin::ASinh:
                 case Builtin::Erf: case Builtin::Erfc: case Builtin::AiryAi: case Builtin::AiryBi:
-                case Builtin::AiryAiPrime: case Builtin::AiryBiPrime:
+                case Builtin::AiryAiPrime: case Builtin::AiryBiPrime: case Builtin::SinIntegral:
+                case Builtin::SinhIntegral: case Builtin::Erfi: case Builtin::FresnelS: case Builtin::FresnelC:
                     return is_known_real(c.args[0], depth + 1);
                 default: return false;
             }
@@ -897,6 +899,11 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         if (args.empty()) throw ArityError("piecewise needs at least a default value");
         return piecewise_call(head, args, ctx);
     }
+    if (head->builtin == Builtin::RootSum && !head->is_derivative()) {  // integrate/rational.hpp
+        if (args[2].kind() != Kind::Symbol) throw UnsupportedDomainError("rootSum: the third argument must be a symbol");
+        if (auto v = ratint::root_sum_value(args[0], args[1], args[2])) return *v;
+        return raw_call(ctx, head, args);
+    }
     if (head->arity < 0 && head->special != Special::NCMul) {
         // eta, mzv, hpl, mpl: the L0 rules of their modules (expr/traits.hpp).
         if (args.empty()) throw ArityError("'" + head->name + "' needs at least one argument");
@@ -1064,6 +1071,23 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         case Builtin::Erfc:
             if (at(0)) return ctx->one();
             break;
+        case Builtin::SinIntegral: case Builtin::SinhIntegral: case Builtin::Erfi: case Builtin::FresnelS:
+        case Builtin::FresnelC:
+            if (at(0)) return ctx->zero();
+            break;
+        case Builtin::LogIntegral:  // li(0) = 0
+            if (at(0)) return ctx->zero();
+            break;
+        case Builtin::PolyLog: {  // Li_s(0) = 0, Li_1(z) = -log(1 - z), Li_0(z) = z/(1 - z), Li_s(1) = zeta(s) (s >= 2)
+            const Expr& z = args[1];
+            if (is_zero(z)) return ctx->zero();
+            if (is_integer_number(x) && num_of(x) == Num(1))
+                return neg(call(ctx->builtin(Builtin::Log), {sub(ctx->one(), z)}, ctx));
+            if (is_integer_number(x) && num_of(x) == Num(0)) return div(z, sub(ctx->one(), z));
+            if (is_integer_number(x) && num_of(x).fits_si() && num_of(x).get_si() >= 2 && is_number(z) && num_of(z) == Num(1))
+                return call(ctx->builtin(Builtin::Zeta), {x}, ctx);
+            break;
+        }
         case Builtin::EllipticK: case Builtin::EllipticE:  // K(0) = E(0) = pi/2, E(1) = 1
             if (at(0)) return mul(ctx->half(), constant(ctx, ConstantId::Pi));
             if (head->builtin == Builtin::EllipticE && at(1)) return ctx->one();

@@ -112,6 +112,12 @@ enum class Builtin : uint8_t {
     EllipticF, EllipticEInc, EllipticPi, EllipticPiInc, CarlsonRF, CarlsonRD, CarlsonRJ, CarlsonRC, CarlsonRG,
     // Jacobi functions of (u, m) and Weierstrass functions of (u, g2, g3) (Mathematica WeierstrassP[u, {g2, g3}]).
     JacobiSN, JacobiCN, JacobiDN, JacobiAmplitude, WeierstrassP, WeierstrassPPrime, WeierstrassZeta, WeierstrassSigma,
+    // rootSum(p, form, t): the sum of form over the roots t of the polynomial p (integration plan P4; t is bound,
+    // Mathematica RootSum[Function[t, p], Function[t, form]]). Rules in integrate/rational.hpp.
+    RootSum,
+    // Special-function answers of integration (plan P7), as Mathematica: Si, Ci, Shi, Chi, li, erfi, the
+    // normalized Fresnel S, C (sin(pi t^2/2)), and the polylogarithm PolyLog[s, z] (order first).
+    SinIntegral, CosIntegral, SinhIntegral, CoshIntegral, LogIntegral, Erfi, FresnelS, FresnelC, PolyLog,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their

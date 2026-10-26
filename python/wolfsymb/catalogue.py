@@ -117,6 +117,20 @@ _SPECIAL_008 = {
                             _ARB, **_NO_C),
     "expIntegralE": _entry("ExpIntegralE", 2, "special", "order n, argument z: C x C -> C",
                            "principal: cut z in (-inf, 0]", _ARB + "; d/dn is a derivative head", **_NO_C),
+    # special-function answers of integration (plan P7)
+    "sinIntegral": _entry("SinIntegral", 1, "special", "C -> C (entire)", "", _ARB, **_NO_C),
+    "cosIntegral": _entry("CosIntegral", 1, "special", "C minus {0} -> C", "principal: cut z in (-inf, 0], "
+                          "as Mathematica", _ARB, **_NO_C),
+    "sinhIntegral": _entry("SinhIntegral", 1, "special", "C -> C (entire)", "", _ARB, **_NO_C),
+    "coshIntegral": _entry("CoshIntegral", 1, "special", "C minus {0} -> C", "principal: cut z in (-inf, 0], "
+                           "as Mathematica", _ARB, **_NO_C),
+    "logIntegral": _entry("LogIntegral", 1, "special", "C minus {1} -> C", "li(z) = Ei(log z): cut z in (-inf, 0]; "
+                          "real on (0, 1) and (1, inf), as Mathematica", _ARB, **_NO_C),
+    "erfi": _entry("Erfi", 1, "special", "C -> C (entire)", "", _ARB, **_NO_C),
+    "fresnelS": _entry("FresnelS", 1, "special", "C -> C (entire)", "int_0^z sin(pi t^2/2) dt", _ARB, **_NO_C),
+    "fresnelC": _entry("FresnelC", 1, "special", "C -> C (entire)", "int_0^z cos(pi t^2/2) dt", _ARB, **_NO_C),
+    "polyLog": _entry("PolyLog", 2, "special", "order s, argument z: C x C -> C", "principal: cut z in (1, inf)",
+                      _ARB + " (acb_polylog); d/ds is a derivative head", **_NO_C),
 }
 _PROJ_NOTE = "not holomorphic"
 _PROJ = {

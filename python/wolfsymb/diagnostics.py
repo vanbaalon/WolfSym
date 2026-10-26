@@ -90,6 +90,14 @@ ERRORS = {
                 "A problem class the algorithm does not cover (the message says which)."],
         fixes=["The message names what is supported; a numerical alternative is often `backend=\"arb\"`."],
         example='w.serialize(w.symbol("x"), format="json")'),
+    "E_NOT_ELEMENTARY": dict(
+        meaning="The antiderivative is proved not to be elementary (by the transcendental Risch algorithm), and "
+                "no special-function answer was found or allowed.",
+        causes=["An integrand such as `x^x` or `exp(exp(x)) * x`, whose integral is not an elementary function.",
+                "`integrate(f, x, special=False)` for an integral that needs erf, Ei, li, Si, Ci or Li2."],
+        fixes=["Integrate with limits (a definite integral), numerically with `backend=\"arb\"`, or allow "
+               "special functions (the default `special=True`).", "`err.data[\"proof\"]` states the proof."],
+        example='w.integrate(w.parse("x^x"), w.symbol("x"))'),
     "E_UNSUPPORTED_INTERCHANGE": dict(
         meaning="A format or projection cannot represent the value, or is unknown.",
         causes=["An unknown FacetIR projection name.", "A node kind with no serialised form."],

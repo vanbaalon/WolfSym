@@ -17,18 +17,38 @@ from __future__ import annotations
 
 from . import api
 from . import elliptic as E
+from . import torsion as T
 from .elliptic import _NotElliptic, _value
 
-__all__ = ["integrate_algebraic"]
+__all__ = ["integrate_algebraic", "integrate_trig", "pseudoelliptic"]
 
 
 def integrate_algebraic(f, x, sample):
     """An antiderivative of f (a sum of R(x) prod sqrt(P_j)^(+-1) terms) valid around the sample point
     (a dict with a value for x and the parameters); None when f is not of this kind."""
+    if len(_DEPTH) >= _MAX_DEPTH:                     # substitutions recurse (trig -> algebraic -> definite -> ...)
+        return None
+    _DEPTH.append(True)
+    try:
+        return _integrate_algebraic_top(f, x, sample)
+    finally:
+        _DEPTH.pop()
+
+
+_DEPTH = []
+_MAX_DEPTH = 6
+
+
+def _integrate_algebraic_top(f, x, sample):
+    f = api._as_expr(f)
+    f, back, sample = _constant_radicals(f, x, sample)
     with E.region({x}):
-        F = _integrate_algebraic(api._as_expr(f), x, sample)
+        F = _integrate_algebraic(f, x, sample)
         if F is None:
             return None
+        if back:
+            F = api.substitute(F, back)
+            sample = {k: v for k, v in sample.items() if k not in back}
         F = _drop_constants(F, x)
         try:
             C = _drop_constants(E.compact(F, sample), x)
@@ -37,6 +57,42 @@ def integrate_algebraic(f, x, sample):
         except Exception:  # noqa: BLE001
             pass
     return F
+
+
+def _constant_radicals(f, x, sample):
+    """Square roots of parametric quantities free of x (sqrt(b^2 + c^2)) as new parameters r: the reduction over
+    Q(parameters) does not know r^2 = b^2 + c^2, and the integrand is valid for an independent r. (f with r,
+    {r: sqrt(...)} to substitute back, the sample with r's value)."""
+    from .calculus import _walk
+    reps = {}
+    for n in E._pows(f):
+        if (n.kind == "pow" and E._half_integer(n.args[1]) and api.free_symbols(n.args[0])
+                and x not in api.free_symbols(n.args[0])):
+            base = n.args[0]
+            key = str(base)
+            if key in reps:
+                continue
+            try:
+                v = _value(base, sample)
+            except Exception:  # noqa: BLE001
+                return f, {}, sample
+            if abs(v.imag) > 1e-30 or v.real <= 0:
+                return f, {}, sample
+            reps[key] = (base, api.symbol(f"wsCst{len(reps) + 1}"))
+    if not reps:
+        return f, {}, sample
+
+    def rep(m, new):
+        m = api.rebuild(m, new) if new else m
+        if m.kind == "pow" and E._half_integer(m.args[1]) and str(m.args[0]) in reps:
+            return reps[str(m.args[0])][1] ** int(2 * m.args[1].to_python())
+        return m
+    g = _walk(f, rep, {})
+    back = {r: api.sqrt(base) for base, r in reps.values()}
+    smp = dict(sample)
+    for base, r in reps.values():
+        smp[r] = api.sqrt(api.substitute(base, sample))
+    return g, back, smp
 
 
 def _integrate_algebraic(f, x, sample):
@@ -101,6 +157,36 @@ def _integrate_part(f, x, sample):
     from .calculus import _int_rational
     if E._rational_in(f, x):
         return _int_rational(api.together(f), x)
+    if f.kind == "add":                              # one radical part: R(x) / prod sqrt(base)
+        try:
+            R0, bases0 = E._split(f.args[0], x)
+            rad = api._as_expr(1)
+            for b in bases0:
+                rad = rad * api.sqrt(b)
+            num = [api.expand(t * rad) for t in f.args]
+            if all(E._rational_in(n, x) for n in num):
+                f = api.together(sum(num, api._as_expr(0))) / rad
+        except _NotElliptic:
+            pass
+    if _odd(f, x):                                   # x R(x^2)/sqrt(S(x^2)): u = x^2 halves the degree
+        try:
+            G = _odd_reduce(f, x, sample)
+        except _NotElliptic:
+            G = None
+        if G is not None:
+            return G
+    try:
+        P = _pseudo_elliptic(f, x, sample)
+    except (T.Undecided, _NotElliptic):
+        P = None
+    if P is not None:
+        return P
+    try:
+        P = _complex_quartic(f, x, sample)
+    except (T.Undecided, _NotElliptic, ZeroDivisionError):
+        P = None
+    if P is not None:
+        return P
     R, s, const, factors, quads = _normalize(f, x, sample)
     h = api.degree(s, x)
     if h == 1:
@@ -274,6 +360,8 @@ def _elliptic(f, x, sample, factors):
     smp = {k: v for k, v in sample.items() if k != x}
     smp[x] = xs
     best = None
+    region = (max([p[0] for p in points if p[0] < xv - 1e-12], default=float("-inf")),
+              min([p[0] for p in points if p[0] > xv + 1e-12], default=float("inf")))
     for side in (-1, 1):
         near = [p for p in points if side * (p[0] - xv) > 1e-12]
         if not near:
@@ -284,12 +372,14 @@ def _elliptic(f, x, sample, factors):
         lo, hi, sgn = (r0, x, 1) if side < 0 else (x, r0, -1)
         try:
             v = E.definite(g, t, lo, hi, smp)
+            if v is not None and not _amplitudes_ok(v, x, region, sample):
+                v = E.definite(g, t, lo, hi, smp, form="carlson")   # Legendre's amplitude passes pi/2 there
         except Exception:  # noqa: BLE001 - the other side
             v = None
         if v is not None and (best is None or api.leaf_count(v) < api.leaf_count(best)):
             best = sgn * v
-    if E._even(g, t):                                   # base 0: the even route gives an odd function of x,
-        try:                                            # valid on both sides of 0 (F(asin x | m), E(asin x | m))
+    if E._even(g, t):                                   # base 0: an odd function of x, valid on both sides of 0
+        try:                                            # (F(asin x | m), E(asin x | m))
             between = [p for p in points if min(0, xv) - 1e-12 <= p[0] <= max(0, xv) + 1e-12]
             if not between and abs(_value(api.substitute(g, {t: 0}), sample)) < float("inf"):
                 if _value(xs, sample).real > 0:
@@ -297,25 +387,140 @@ def _elliptic(f, x, sample, factors):
                 else:
                     v = E.definite(g, t, x, api._as_expr(0), smp)
                     v = None if v is None else -v
-                if v is not None and (best is None or api.leaf_count(v) < api.leaf_count(best)):
+                v = None if v is None else _oddify(v, x, sample)
+                # the region (between the nearest roots and poles) contains 0: forms from a root on one side of 0
+                # (through t = x^2) are even in x and hold on that side only; the odd form holds on all of it
+                if v is not None:
                     best = v
         except Exception:  # noqa: BLE001
             pass
-    if best is None and not points:
-        # no real root (complex roots only): from a rational point below the sample; valid above it
+    if best is None and not any(p[2] for p in points):
+        # no real root (complex roots only): from a rational point below the sample (above the real poles
+        # below it); valid above it
         import math
-        x0 = api.rational(math.floor(xv * 64) - 1, 64)
+        from fractions import Fraction
+        below = [p[0] for p in points if p[0] < xv]
+        x0 = Fraction(math.floor(xv * 64) - 1, 64)
+        if below and max(below) >= x0:
+            x0 = Fraction((max(below) + xv) / 2).limit_denominator(1 << 20)
+        x0 = api.rational(x0.numerator, x0.denominator)
         best = E.definite(g, t, x0, x, smp, signed=True)       # two-sided Carlson forms
     if best is None:
         return None
     return alg + const * best
 
 
+def _amplitudes_ok(v, x, region, sample, N=64):
+    """Legendre forms F(asin(sqrt S)), E(...), Pi(...) hold while the amplitude stays below pi/2: S < 1 on the
+    open region (lo, hi) of x (sampled; infinite ends by a geometric grid)."""
+    import math
+    amps = [n.args[-2] for n in E._calls(v) if n.name in ("ellipticF", "ellipticE", "ellipticPi") and len(n.args) >= 2]
+    amps = [a for a in amps if x in api.free_symbols(a) and a.kind == "call" and a.name == "asin"]
+    if not amps:
+        return True
+    lo, hi = region
+    xv = _value(sample[x], sample).real
+    pts = []
+    for k in range(1, N):
+        f = k / N
+        if math.isfinite(lo) and math.isfinite(hi):
+            pts.append(lo + (hi - lo) * f)
+        elif math.isfinite(lo):
+            pts.append(lo + (xv - lo) * f if k < N // 2 else xv + 2.0 ** (k - N // 2) - 1)
+        elif math.isfinite(hi):
+            pts.append(hi - (hi - xv) * f if k < N // 2 else xv - 2.0 ** (k - N // 2) + 1)
+        else:
+            pts.append(xv + (2.0 ** (abs(k - N // 2) / 4) - 1) * (1 if k > N // 2 else -1))
+    par = {kk: vv for kk, vv in sample.items() if kk != x}
+    from fractions import Fraction
+    for a in amps:
+        S = api.expand(a.args[0] ** 2)
+        for p in pts:
+            if not (lo < p < hi):
+                continue
+            pq = Fraction(p).limit_denominator(1 << 20)
+            try:
+                sv = _value(api.substitute(S, {**par, x: api.rational(pq.numerator, pq.denominator)}), {})
+            except Exception:  # noqa: BLE001
+                continue
+            if abs(sv.imag) < 1e-9 and sv.real >= 1 - 1e-12:
+                return False
+    return True
+
+
+def _oddify(v, x, sample):
+    """v (an integral from 0 to x of an even integrand, valid on the side of 0 of the sample) as an odd function
+    of x: sqrt(x^(2k) C) -> sgn x^k sqrt(C) with the sign at the sample; None unless the result is odd."""
+    from .calculus import _walk
+    xv = _value(sample[x], sample).real
+    sg = 1 if xv > 0 else -1
+
+    def xpower(e):
+        tb = api.factor(api.together(e))
+        k, rest = 0, api._as_expr(1)
+        for g in (tb.args if tb.kind == "mul" else [tb]):
+            p = 1
+            if g.kind == "pow" and g.args[1].is_number():
+                g, p = g.args[0], int(g.args[1].to_python())
+            if g == x:
+                k += p
+            else:
+                rest = rest * g ** p
+        return k, rest
+
+    def visit(n, new):
+        n = api.rebuild(n, new) if new else n
+        if n.kind == "call" and n.name in ("carlsonRF", "carlsonRC", "carlsonRD", "carlsonRJ"):
+            # homogeneity: R(x^e a) = |x|^(e deg) R(a), deg -1/2 (R_F, R_C) or -3/2 (R_D, R_J)
+            parts = [xpower(a) for a in n.args]
+            e = parts[0][0]
+            if e and e % 2 == 0 and all(p[0] == e for p in parts):
+                deg2 = -1 if n.name in ("carlsonRF", "carlsonRC") else -3
+                return (sg * x) ** (e * deg2 // 2) * api.rebuild(n, [p[1] for p in parts])
+            return n
+        if n.kind == "pow" and E._half_integer(n.args[1]) and x in api.free_symbols(n.args[0]):
+            base, q = n.args
+            tb = api.factor(api.together(base))
+            k = 0
+            rest = api._as_expr(1)
+            for g in (tb.args if tb.kind == "mul" else [tb]):
+                e = 1
+                if g.kind == "pow" and g.args[1].is_number():
+                    g, e = g.args[0], int(g.args[1].to_python())
+                if g == x:
+                    k += e
+                else:
+                    rest = rest * g ** e
+            if k and k % 2 == 0:
+                return (sg * x) ** (k * q) * rest ** q if (k * q).is_number() and api.denominator(k * q) == 1 else n
+        return n
+    w = _walk(v, visit, {})
+    try:
+        par = {kk: vv for kk, vv in sample.items() if kk != x}
+        a = _value(api.substitute(w, {**par, x: sample[x]}), {})
+        b = _value(api.substitute(w, {**par, x: -sample[x]}), {})
+        if abs(a + b) > 1e-12 * max(1, abs(a)) or abs(a - _value(api.substitute(v, {**par, x: sample[x]}), {})) > 1e-12 * max(1, abs(a)):
+            return None
+    except Exception:  # noqa: BLE001
+        return None
+    return w
+
+
 def _odd_reduce(f, x, sample):
     """f odd in x with an even radicand: int f dx = int f(sqrt(u))/(2 sqrt(u)) du at u = x^2 (half the degree),
     or None."""
     u = api.symbol("wsAlgW")
-    g = api.substitute(f / x, {x: api.sqrt(u)}) / 2
+    try:                                              # R(x)/x is even: a rational function of u = x^2
+        R, bases = E._split(f, x)
+        Rc = api.cancel(api.together(R / x))
+        g = api.cancel(api.substitute(Rc, {x: api.sqrt(u)})) / 2
+        for b in bases:
+            g = g / api.sqrt(api.expand(api.substitute(b, {x: api.sqrt(u)})))
+        if any(n.kind == "pow" and api.free_symbols(n.args[0]) == {u} and n.args[0] == u and E._half_integer(n.args[1])
+               for n in E._pows(g)):
+            raise _NotElliptic()
+    except _NotElliptic:
+        g = api.substitute(f / x, {x: api.sqrt(u)}) / 2
     smp = dict(sample)
     smp[u] = sample[x] ** 2
     try:
@@ -338,6 +543,821 @@ def _drop_constants(F, x):
     if F.kind != "add":
         return F
     return sum((t for t in F.args if x in api.free_symbols(t)), api._as_expr(0))
+
+
+# ---------------------------------------------------------------- pseudo-elliptic integrals (the torsion test)
+
+_DECISIONS = []         # pseudoelliptic() in progress: lists receiving the decisions of the parts
+
+
+def pseudoelliptic(f, x, sample=None):
+    """The pseudo-elliptic decision for int f dx, f = R(x, sqrt(P)) with deg P = 3 or 4 (rational
+    coefficients): {"elementary": True | False | None, "orders": torsion orders of the residue classes,
+    "antiderivative": an antiderivative or None}. True: elementary (logarithms of algebraic functions plus an
+    algebraic part); False: not elementary (a residue divisor of infinite order, or a first- or second-kind
+    part left after the logarithms); None: not decided (parameters, residue fields beyond degree 4)."""
+    from .calculus import _algebraic_antiderivative
+    f, x = api._as_expr(f), api._as_expr(x)
+    rec = []
+    _DECISIONS.append(rec)
+    try:
+        if sample is None:
+            F = _algebraic_antiderivative(f, x, None)
+        else:
+            F = integrate_algebraic(f, x, sample)
+    finally:
+        _DECISIONS.remove(rec)
+    decisions = [d for d in rec if d["degree"] in (3, 4)]
+    if not decisions:
+        elementary = None
+    elif any(d["elementary"] is False for d in decisions):
+        elementary = False
+    elif all(d["elementary"] is True for d in decisions):
+        elementary = True
+    else:
+        elementary = None
+    orders = [n for d in decisions for n in d.get("orders", [])]
+    return {"elementary": elementary, "orders": orders, "antiderivative": F}
+
+
+def _decide(s, x, elementary, orders=()):
+    for rec in _DECISIONS:
+        rec.append({"radicand": s, "degree": api.degree(s, x), "elementary": elementary, "orders": list(orders)})
+
+
+def _rational_radicand(f, x, sample):
+    """f = const * R(x) / sqrt(s), s squarefree with rational coefficients, positive at the sample (its irreducible
+    factors oriented and registered as region factors), R rational over Q: (R, s, const), or None."""
+    R, bases = E._split(f, x)
+    if api.free_symbols(R) - {x}:
+        return None
+    const = api._as_expr(1)
+    s = api._as_expr(1)
+    for base in bases:
+        if api.free_symbols(base) - {x}:
+            return None
+        k = api._as_expr(1)
+        t = api.factor(api.together(base))
+        for g in (t.args if t.kind == "mul" else [t]):
+            m = 1
+            if g.kind == "pow" and g.args[1].is_number() and api.denominator(g.args[1]) == 1:
+                g, m = g.args[0], int(g.args[1].to_python())
+            if x not in api.free_symbols(g):
+                k = k * g ** m
+                continue
+            gv = _value(g, sample)
+            if abs(gv.imag) > 1e-30 or gv.real == 0:
+                return None
+            sig = 1 if gv.real > 0 else -1
+            gg = api.expand(sig * g)
+            E._register(gg)
+            k = k * api._as_expr(sig) ** m
+            R = R * gg ** ((1 - m) // 2 if m % 2 else -m // 2)
+            if m % 2:
+                s = s * gg
+        kv = _value(k, sample)
+        const = const / (api.sqrt(k) if kv.real > 0 else api.I * api.sqrt(-k))
+    s = api.expand(s)
+    try:
+        co = api.coefficients(s, x)
+        if not all(c.is_number() and api.denominator(c).is_number() and _is_rational(c) for c in co.values()):
+            return None
+    except Exception:  # noqa: BLE001
+        return None
+    return api.together(R), s, const
+
+
+def _is_rational(c):
+    try:
+        v = c.to_python()
+    except Exception:  # noqa: BLE001
+        return False
+    from fractions import Fraction
+    return isinstance(v, (int, Fraction))
+
+
+def _qlist(p, x):
+    from fractions import Fraction
+    co = api.coefficients(api.expand(p), x)
+    if not co:
+        return [Fraction(0)]
+    return [Fraction(co[k].to_python()) if k in co else Fraction(0) for k in range(max(co) + 1)]
+
+
+def _qexpr(c, x):
+    return sum((api.rational(v.numerator, v.denominator) * x ** k for k, v in enumerate(c) if v), api._as_expr(0))
+
+
+def _pseudo_elliptic(f, x, sample):
+    """int f dx by the torsion test (deg s = 3, 4, rational coefficients): the algebraic part, the logarithms
+    of the torsion classes, and (when the remainder is not exact) its first- and second-kind part; None when
+    the test does not apply or finds no logarithmic part."""
+    data = _rational_radicand(f, x, sample)
+    if data is None:
+        return None
+    R, s, const = data
+    h = api.degree(s, x)
+    if h not in (3, 4):
+        return None
+    B, G = E._reduce(R, s, x, h)
+    from fractions import Fraction
+    sl = _qlist(s, x)
+    alphas, extras = {}, []
+    try:
+        for kind, coef in B.items():
+            if kind in ("one", "x", "x2"):
+                alphas[{"one": 0, "x": 1, "x2": 2}[kind]] = Fraction(coef.to_python())
+            else:
+                extras.append((_qlist(coef, x), _qlist(kind[1], x)))
+    except Exception:  # noqa: BLE001 - not rational
+        return None
+    try:
+        parts = T.logarithmic_part(sl, alphas, extras)
+    except T.NotTorsion:
+        _decide(s, x, False)
+        return None
+    except T.Undecided:
+        _decide(s, x, None)
+        return None
+    if not parts:                                    # no residues: elementary iff nothing is left
+        _decide(s, x, not B)
+        return None
+    qall = [Fraction(1)]
+    for A, q in extras:
+        qall = T._qmul(qall, q)
+    H = [Fraction(0)]
+    for C, n, scale, a, b in parts:
+        H = T._qsub(H, [-c for c in T.log_derivative(C, n, scale, a, b, sl, qall)])
+    htot = sum((api._as_expr(1) * coef * (x ** {"one": 0, "x": 1, "x2": 2}[kind]) if kind in ("one", "x", "x2")
+                else coef / kind[1] for kind, coef in B.items()), api._as_expr(0))
+    rem = api.together(htot - _qexpr(H, x) / _qexpr(qall, x))
+    B2, G2 = E._reduce(rem, s, x, h) if rem != 0 else ({}, api._as_expr(0))
+    if any(kind not in ("one", "x", "x2") for kind in B2):
+        return None
+    region = _region_bounds(s, [q for A, q in extras], x, sample)
+    logs = api._as_expr(0)
+    for C, n, scale, a, b in parts:
+        L = _log_terms(C, n, scale, a, b, sl, s, x, sample, region)
+        if L is None:
+            _decide(s, x, not B2, [p[1] for p in parts])
+            return None
+        logs = logs + L
+    _decide(s, x, not B2, [p[1] for p in parts])
+    alg = const * (G + G2) * api.sqrt(s)
+    if not B2:
+        return alg + const * logs
+    Bt = sum((coef * x ** {"one": 0, "x": 1, "x2": 2}[kind] for kind, coef in B2.items()), api._as_expr(0))
+    try:
+        rest = _complex_quartic(Bt / api.sqrt(s), x, sample)
+        if rest is None:
+            rest = _elliptic(Bt / api.sqrt(s), x, sample, None)
+    except _NotElliptic:
+        return None
+    if rest is None:
+        return None
+    return alg + const * logs + const * rest
+
+
+# ---------------------------------------------------------------- quartics without real roots: continuous forms
+
+def _complex_quartic(f, x, sample):
+    """int f dx for f = R(x)/sqrt(s), s a quartic without real roots, when the reduced basis part has no residues
+    (alpha0 + alpha1 x + alpha2 x^2 with zero residue at infinity): an antiderivative continuous on the whole
+    real line. s = lead Q1 Q2 (real positive definite quadratics); the Moebius map x = (mu + nu T)/(1 + T)
+    with {mu, nu} the common harmonic pair of the roots of Q1 and Q2 makes s even in T (an affine shift when
+    Q1, Q2 have the same centre), and T = sqrt(p1/q1) tan(phi) gives Legendre's form; the amplitude
+    phi = atan(1/c) + atan(((c^2 + 1) x - c^2 mu - nu)/(c (nu - mu))), tan(phi) = c T, is continuous in x."""
+    data = _radicand(f, x, sample)
+    if data is None:
+        return None
+    R, s, const = data
+    if api.degree(s, x) != 4:
+        return None
+    co = api.coefficients(s, x)
+    zero = api._as_expr(0)
+    try:
+        num = [complex(_value(co.get(k, zero), sample)) for k in range(5)]
+    except Exception:  # noqa: BLE001
+        return None
+    if any(abs(r.imag) < 1e-12 * max(1, abs(r)) for r in T._roots(num)):
+        return None
+    B, G = E._reduce(R, s, x, 4)
+    if any(kind not in ("one", "x", "x2") for kind in B):
+        return None
+    a0, a1, a2 = (B.get(k, zero) for k in ("one", "x", "x2"))
+    a4, a3 = co[4], co.get(3, zero)
+    I = _even_complex_quartic(a0, a1, a2, s, co, x, sample)
+    if I is not None:
+        return const * (G * api.sqrt(s) + I)
+    if abs(_value(a1 - a2 * a3 / (2 * a4), sample)) > 1e-25 * max(1.0, abs(_value(a1, sample))):
+        return None                                    # a residue at infinity: third kind
+    cands = []
+    try:
+        I = _weierstrass_quartic(a0, a1, a2, s, x, sample)
+        if I is not None:
+            cands.append(I)
+    except (_NotElliptic, ZeroDivisionError):
+        pass
+    quads = _real_quadratics(s, x, sample)
+    if quads is not None:
+        lead, (g1, f1), (g2, f2) = quads
+        I = _quartic_legendre(a0, a1, a2, lead, g1, f1, g2, f2, x, sample, s)
+        if I is not None:
+            cands.append(I)
+    cands = [I for I in cands if api.leaf_count(I) <= 4000]   # resolvent radicals can be too large
+    if not cands:
+        return None
+    I = min(cands, key=api.leaf_count)
+    return const * (G * api.sqrt(s) + I)
+
+
+def _even_complex_quartic(a0, a1, a2, s, co, x, sample):
+    """s = lead (y^4 + P y^2 + b^4), y = x + d, P^2 < 4 b^4 (G&R 3.165): with theta = 2 atan(y/b),
+    m = (2 b^2 - P)/(4 b^2), Y = y^4 + P y^2 + b^4,
+      int dy/sqrt(Y) = F(theta, m)/(2 b),  int y dy/sqrt(Y) = log(y^2 + P/2 + sqrt(Y))/2,
+      int y^2 dy/sqrt(Y) = b (F(theta, m) - 2 E(theta, m))/2 + y sqrt(Y)/(y^2 + b^2),
+    continuous on the real line (theta jumps only at y = oo). None when s is not of this form."""
+    zero = api._as_expr(0)
+    lead = co[4]
+    d = api.cancel(co.get(3, zero) / (4 * lead))
+    y = api.symbol("wsEvY")
+    dep = api.expand(api.substitute(s, {x: y - d}) / lead)
+    dc = api.coefficients(dep, y)
+    if dc.get(3, zero) != 0 or dc.get(1, zero) != 0:
+        return None
+    P, R = dc.get(2, zero), dc.get(0, zero)
+    if _value(P ** 2 - 4 * R, sample).real >= 0:
+        return None
+    b2 = E._psqrt(R, sample)
+    b = E._psqrt(b2, sample)
+    m = E._simp((2 * b2 - P) / (4 * b2))
+    yx = x + d
+    th = 2 * api.atan(yx / b)
+    Y = api.sqrt(s) / E._psqrt(lead, sample)
+    # a0 + a1 x + a2 x^2 in y = x + d
+    c0 = a0 - a1 * d + a2 * d ** 2
+    c1 = a1 - 2 * a2 * d
+    c2 = a2
+    F, Ee = api.ellipticF(th, m), api.ellipticE(th, m)
+    out = api._as_expr(0)
+    if c0 != 0 or c2 != 0:
+        out = out + api.factor(api.together(c0 / (2 * b) + c2 * b / 2)) * F
+    if c2 != 0:
+        out = out - c2 * b * Ee + c2 * yx * api.sqrt(s) / (E._psqrt(lead, sample) * api.expand(yx ** 2 + b2))
+    if c1 != 0:
+        out = out + c1 * api.log(api.expand(yx ** 2 + P / 2) + Y) / 2
+    return out / E._psqrt(lead, sample)
+
+
+def _weierstrass_quartic(a0, a1, a2, s, x, sample):
+    """int (a0 + a1 x + a2 x^2)/sqrt(s) dx for a quartic s without real roots, rational coefficients, leading
+    coefficient lam^2 (lam rational) and zero residue at infinity: through the Weierstrass model with inf+ as
+    origin, so that only the roots e1 > e2 > e3 of a cubic with rational coefficients appear (no resolvent pairing,
+    no nested radicals). With s = lam^2 (x^4 + b x^3 + c x^2 + d x + e), q = x^2 + b x/2 + beta (beta = c/2 - b^2/8),
+    s/lam^2 - q^2 = r1 x + r0:
+        Z = sqrt(s)/lam + q,  V = (4x + b) Z + r1,  V^2 = 8 Z^3 + (b^2 - 16 beta) Z^2 + (2 b r1 - 8 r0) Z + r1^2,
+        dx / sqrt(s) = (2/lam) dZ / V,  x = (V - b Z - r1)/(4 Z).
+    The real points of the upper sheet form the identity component Z >= e1 (a loop through inf+); with
+    m = (e2 - e3)/(e1 - e3) and the amplitude phi = pi/2 + atan(V/sqrt(8 (e1 - e3)(Z - e2)(Z - e3))) in (0, pi),
+    continuous in x:
+        int dZ/V = F(phi, m)/sqrt(2 (e1 - e3)),
+        int Z dZ/V = (e1 F(phi, m) - (e1 - e3) E(phi, m))/sqrt(2 (e1 - e3)) + V/(4 (Z - e3)).
+    None when s is not of this kind (or the cubic has one real root)."""
+    zero = api._as_expr(0)
+    co = api.coefficients(s, x)
+    if any(api.free_symbols(v) for v in co.values()):
+        return None
+    a4 = co[4]
+    lam = E._psqrt(a4, sample)
+    if not _is_rational(lam):
+        return None
+    b, c, d, e = (co.get(k, zero) / a4 for k in (3, 2, 1, 0))
+    if api.cancel(a1 - a2 * b / 2) != 0:
+        return None
+    beta = c / 2 - b ** 2 / 8
+    r1, r0 = d - b * beta, e - beta ** 2
+    if r1 == 0:
+        return None
+    Zs = api.symbol("wsWeZ")
+    c2, c1, c0 = b ** 2 - 16 * beta, 2 * b * r1 - 8 * r0, r1 ** 2
+    roots = _cubic_real_roots([c0 / 8, c1 / 8, c2 / 8], sample, diffs=True)
+    if roots is None:
+        return None
+    (e1, e2, e3), dif = roots
+    w = b * Zs + r1
+    Cz = 8 * Zs ** 3 + c2 * Zs ** 2 + c1 * Zs + c0
+    RZ = a0 - a1 * w / (4 * Zs) + a2 * (Cz + w ** 2) / (16 * Zs ** 2)
+    BZ, GZ = E._reduce(api.together(RZ), api.expand(Cz), Zs, 3)
+    if any(kind not in ("one", "x") for kind in BZ):
+        return None
+    b0, b1 = BZ.get("one", zero), BZ.get("x", zero)
+    D13 = dif(0, 2)
+    m = dif(1, 2) / D13
+    Zx = api.sqrt(s) / lam + x ** 2 + b * x / 2 + beta
+    Vx = api.expand((4 * x + b) * Zx + r1)
+    Qz = (Zx - e2) * (Zx - e3)
+    phi = api.pi / 2 + api.atan(Vx / api.sqrt(8 * D13 * Qz))
+    F, Ee = api.ellipticF(phi, m), api.ellipticE(phi, m)
+    k = api.sqrt(2 * D13)
+    out = (b0 + b1 * e1) / k * F - b1 * D13 / k * Ee
+    E3 = api.symbol("wsWeE3")
+    Vs = (4 * x + b) * Zs + r1
+    algZ = api.together(GZ * Vs + b1 * Vs / (4 * (Zs - E3)) + a2 * r1 / (8 * Zs))
+    num, den = api.numerator(algZ), api.denominator(algZ)
+    if Zs in api.free_symbols(num) and api.degree(api.expand(num), Zs) >= api.degree(api.expand(den), Zs):
+        # the polynomial part in Z (sqrt(s) appears only in the proper fraction)
+        co = api.coefficients(api.expand(num), Zs)
+        algZ = api.expand(api.cancel(algZ))
+    alg = api.substitute(api.substitute(algZ, {Zs: Zx}), {E3: e3})
+    alt = api.substitute(GZ, {Zs: Zx}) * Vx + b1 * Vx / (4 * (Zx - e3)) + a2 * r1 / (8 * Zx)
+    if api.leaf_count(alt) < api.leaf_count(alg):
+        alg = alt
+    return 2 / lam * (out + alg)
+
+
+def _cubic_real_roots(c, sample, diffs=False):
+    """The three real roots e1 > e2 > e3 of c0 + c1 z + c2 z^2 + z^3 (rational coefficients) in radicals (rational
+    roots exactly, else the trigonometric form), or None with one real root. diffs: also a function giving
+    e_i - e_j compactly (-sqrt(3) rho sin(psi - pi (k_i + k_j)/3) sgn(k_j - k_i) in the trigonometric form)."""
+    z = api.symbol("wsCubZ")
+    poly = _qpoly(list(c) + [api._as_expr(1)], z)
+    t = api.factor(poly)
+    rat, rest = [], []
+    for g in (t.args if t.kind == "mul" else [t]):
+        e = 1
+        if g.kind == "pow" and g.args[1].is_number():
+            g, e = g.args[0], int(g.args[1].to_python())
+        if z not in api.free_symbols(g):
+            continue
+        co = api.coefficients(api.expand(g), z)
+        if max(co) == 1:
+            rat.extend([api.cancel(-co.get(0, api._as_expr(0)) / co[1])] * e)
+        else:
+            rest.append((g, co))
+    zero = api._as_expr(0)
+    if len(rat) == 3:
+        roots = rat
+    elif len(rat) == 1:
+        g, co = rest[0]
+        A, B, C = co[2], co.get(1, zero), co.get(0, zero)
+        disc = B ** 2 - 4 * A * C
+        if _value(disc, sample).real <= 0:
+            return None
+        sd = api.sqrt(disc)
+        roots = rat + [(-B + sd) / (2 * A), (-B - sd) / (2 * A)]
+    else:
+        c0, c1, c2 = c
+        sh = c2 / 3
+        P = api.cancel(c1 - c2 ** 2 / 3)
+        Q = api.cancel(2 * c2 ** 3 / 27 - c2 * c1 / 3 + c0)
+        if _value(Q ** 2 / 4 + P ** 3 / 27, sample).real >= 0:
+            return None
+        rho = 2 * api.sqrt(-P / 3)
+        ang = api.acos(3 * Q / (2 * P) * api.sqrt(-3 / P)) / 3
+        roots = [(rho * api.cos(ang - 2 * k * api.pi / 3) - sh, k) for k in range(3)]
+        roots.sort(key=lambda r: -_value(r[0], sample).real)
+        ks = [k for r, k in roots]
+
+        def dif(i, j):
+            ki, kj = ks[i], ks[j]
+            # cos A - cos B = -2 sin((A + B)/2) sin((A - B)/2); sin(pi n/3) = +-sqrt(3)/2
+            sgn = 1 if kj > ki else -1
+            return -sgn * api.sqrt(3) * rho * api.sin(ang - (ki + kj) * api.pi / 3)
+        out = [r for r, k in roots]
+        return (out, dif) if diffs else out
+    roots.sort(key=lambda r: -_value(r, sample).real)
+    if diffs:
+        return roots, (lambda i, j: E._simp(roots[i] - roots[j]))
+    return roots
+
+
+def _radicand(f, x, sample):
+    """f = const * R(x) / sqrt(s), s squarefree, positive at the sample: (R, s, const) (parameters allowed)."""
+    R, bases = E._split(f, x)
+    const = api._as_expr(1)
+    s = api._as_expr(1)
+    for base in bases:
+        k = api._as_expr(1)
+        t = api.factor(api.together(base))
+        for g in (t.args if t.kind == "mul" else [t]):
+            m = 1
+            if g.kind == "pow" and g.args[1].is_number() and api.denominator(g.args[1]) == 1:
+                g, m = g.args[0], int(g.args[1].to_python())
+            if x not in api.free_symbols(g):
+                k = k * g ** m
+                continue
+            gv = _value(g, sample)
+            if abs(gv.imag) > 1e-30 or gv.real == 0:
+                return None
+            sig = 1 if gv.real > 0 else -1
+            gg = api.expand(sig * g)
+            E._register(gg)
+            k = k * api._as_expr(sig) ** m
+            R = R * gg ** ((1 - m) // 2 if m % 2 else -m // 2)
+            if m % 2:
+                s = s * gg
+        kv = _value(k, sample)
+        const = const / (api.sqrt(k) if kv.real > 0 else api.I * api.sqrt(-k))
+    return api.together(R), api.expand(s), const
+
+
+def _real_quadratics(s, x, sample):
+    """s = lead (x^2 + g1 x + f1)(x^2 + g2 x + f2), real quadratics with negative discriminants: (lead, (g1, f1),
+    (g2, f2)), or None. From the factorisation over Q(parameters), an even quartic, or (rational coefficients)
+    the resolvent cubic in radicals."""
+    zero = api._as_expr(0)
+    t = api.factor(s)
+    lead = api._as_expr(1)
+    qs = []
+    for g in (t.args if t.kind == "mul" else [t]):
+        m = 1
+        if g.kind == "pow" and g.args[1].is_number():
+            g, m = g.args[0], int(g.args[1].to_python())
+        if x not in api.free_symbols(g):
+            lead = lead * g ** m
+            continue
+        co = api.coefficients(api.expand(g), x)
+        lc = co[max(co)]
+        lead = lead * lc ** m
+        qs.extend([[co.get(k, zero) / lc for k in range(max(co) + 1)]] * m)
+    if len(qs) == 2 and all(len(q) == 3 for q in qs):
+        return lead, (qs[0][1], qs[0][0]), (qs[1][1], qs[1][0])
+    if len(qs) != 1 or len(qs[0]) != 5:
+        return None
+    c = qs[0]                                          # monic quartic
+    if c[3] == 0 and c[1] == 0:                        # x^4 + p x^2 + q
+        p, q = c[2], c[0]
+        disc = p ** 2 - 4 * q
+        if _value(disc, sample).real >= 0:
+            r = E._psqrt(disc, sample)
+            return lead, (zero, (p + r) / 2), (zero, (p - r) / 2)
+        be = E._psqrt(q, sample)
+        al = E._psqrt(2 * be - p, sample)
+        return lead, (al, be), (-al, be)
+    if any(api.free_symbols(v) for v in c):
+        return None
+    # depressed y^4 + P y^2 + Qy + Rr, x = y - c3/4; resolvent A^3 + 2P A^2 + (P^2 - 4 Rr) A - Q^2 = 0, A = alpha^2
+    d = c[3] / 4
+    y = api.symbol("wsResY")
+    dep = api.expand(api.substitute(_qpoly(c, x), {x: y - d}))
+    dc = api.coefficients(dep, y)
+    P, Qc, Rr = dc.get(2, zero), dc.get(1, zero), dc.get(0, zero)
+    if Qc == 0:                                        # even in y = x + d
+        disc = P ** 2 - 4 * Rr
+        if _value(disc, sample).real >= 0:
+            r = E._psqrt(disc, sample)
+            return lead, (2 * d, d ** 2 + (P + r) / 2), (2 * d, d ** 2 + (P - r) / 2)
+        be = E._psqrt(Rr, sample)
+        al = E._psqrt(2 * be - P, sample)
+        return lead, (2 * d + al, d ** 2 + al * d + be), (2 * d - al, d ** 2 - al * d + be)
+    A = _positive_cubic_root([-(Qc ** 2), P ** 2 - 4 * Rr, 2 * P, api._as_expr(1)], sample)
+    if A is None:
+        return None
+    al = api.sqrt(A)
+    be = (P + A - Qc / al) / 2
+    ga = (P + A + Qc / al) / 2
+    # y^2 + al y + be with y = x + d: x^2 + (2 d + al) x + d^2 + al d + be
+    return lead, (2 * d + al, d ** 2 + al * d + be), (2 * d - al, d ** 2 - al * d + ga)
+
+
+def _qpoly(c, x):
+    return sum((v * x ** k for k, v in enumerate(c)), api._as_expr(0))
+
+
+def _positive_cubic_root(c, sample):
+    """A positive real root of c0 + c1 z + c2 z^2 + z^3 (numerical coefficients) in radicals (Cardano, or the
+    trigonometric form for three real roots); a rational root when there is one."""
+    z = api.symbol("wsCubZ")
+    poly = _qpoly(c, z)
+    t = api.factor(poly)
+    for g in (t.args if t.kind == "mul" else [t]):
+        if g.kind == "pow":
+            g = g.args[0]
+        co = api.coefficients(api.expand(g), z) if z in api.free_symbols(g) else {}
+        if co and max(co) == 1:
+            r = api.cancel(-co.get(0, api._as_expr(0)) / co[1])
+            if _value(r, sample).real > 0:
+                return r
+    c0, c1, c2 = c[0], c[1], c[2]
+    sh = c2 / 3                                        # z = w - c2/3: w^3 + Pw + Q
+    P = api.cancel(c1 - c2 ** 2 / 3)
+    Q = api.cancel(2 * c2 ** 3 / 27 - c2 * c1 / 3 + c0)
+    D = api.cancel(Q ** 2 / 4 + P ** 3 / 27)
+    Dv = _value(D, sample).real
+    cands = []
+    if Dv < 0:                                         # three real roots
+        rho = 2 * api.sqrt(-P / 3)
+        ang = api.acos(3 * Q / (2 * P) * api.sqrt(-3 / P)) / 3
+        for k in range(3):
+            cands.append(rho * api.cos(ang - 2 * k * api.pi / 3) - sh)
+    else:
+        sd = api.sqrt(D)
+        def cbrt(e):
+            v = _value(e, sample).real
+            return e ** api.rational(1, 3) if v >= 0 else -((-e) ** api.rational(1, 3))
+        cands.append(cbrt(-Q / 2 + sd) + cbrt(-Q / 2 - sd) - sh)
+    best = None
+    for r in cands:
+        v = _value(r, sample).real
+        if v > 0 and (best is None or v > best[0]):
+            best = (v, r)
+    return None if best is None else best[1]
+
+
+def _quartic_legendre(a0, a1, a2, lead, g1, f1, g2, f2, x, sample, s):
+    """int (a0 + a1 x + a2 x^2) / sqrt(s) dx, s = lead Q1 Q2 (zero residue at infinity), continuous on the real
+    line. The reduction in T and the algebraic part are computed with symbols for mu, nu, Q_i(mu), Q_i(nu) and
+    the coefficients of Q1 (their relations are not needed: the integrand in T is valid for independent values);
+    the algebraic part, regular at x = nu, is divided by (nu - x)^j formally; the values are substituted last."""
+    zero = api._as_expr(0)
+    Tt = api.symbol("wsQuaT")
+    Mu, Nu, P1, Q1, P2, Q2, G1, F1 = (api.symbol(n) for n in ("wsQuaMu", "wsQuaNu", "wsQuaP1", "wsQuaQ1",
+                                                            "wsQuaP2", "wsQuaQ2", "wsQuaG1", "wsQuaF1"))
+    same = abs(_value(g1 - g2, sample)) < 1e-25
+    if same:                                           # x = T - g/2, Q_i = T^2 + p_i
+        mu = nu = None
+        p1, q1 = api.cancel(f1 - g1 ** 2 / 4), api._as_expr(1)
+        p2, q2 = api.cancel(f2 - g2 ** 2 / 4), api._as_expr(1)
+        lab = [(g1, f1), (g2, f2)]
+    else:
+        sig = api.cancel(2 * (f2 - f1) / (g1 - g2))
+        pi_ = api.cancel(-f1 - g1 * sig / 2)
+        rd = E._psqrt(api.cancel(sig ** 2 - 4 * pi_), sample)
+        mu, nu = (sig - rd) / 2, (sig + rd) / 2
+        Qa = lambda gg, ff, v: v ** 2 + gg * v + ff
+        p1, q1 = Qa(g1, f1, mu), Qa(g1, f1, nu)
+        p2, q2 = Qa(g2, f2, mu), Qa(g2, f2, nu)
+        lab = [(g1, f1), (g2, f2)]
+    if _value(q2 * p1 / (q1 * p2), sample).real > 1:   # labels with 0 <= m = 1 - q2 p1 / (q1 p2) < 1
+        p1, p2, q1, q2 = p2, p1, q2, q1
+        lab = lab[::-1]
+    vals = {P1: p1, Q1: q1, P2: p2, Q2: q2, G1: lab[0][0], F1: lab[0][1]}
+    if same:
+        RT = a0 + a1 * (Tt - G1 / 2) + a2 * (Tt - G1 / 2) ** 2
+    else:
+        vals.update({Mu: mu, Nu: nu})
+        xT = (Mu + Nu * Tt) / (1 + Tt)
+        RT = (Nu - Mu) * (a0 + a1 * xT + a2 * xT ** 2)
+    PT = (P1 + Q1 * Tt ** 2) * (P2 + Q2 * Tt ** 2)
+    BT, GT = E._reduce(api.together(RT), api.expand(PT), Tt, 4)
+    out = {}
+    for kind, coef in BT.items():
+        try:
+            val = _value(api.substitute(coef, vals), sample)
+        except Exception:  # noqa: BLE001
+            return None
+        if abs(val) < 1e-22:
+            continue
+        if kind not in ("one", "x2"):
+            return None                                # a T term or a pole at T = -1: a residue
+        out[kind] = coef
+    # transcendental part: int dT/sqrt(P) = k1 F(phi, m); int T^2 dT/sqrt(P) = (p1/q1) k1 (Delta tan(phi) - E)/(1 - m)
+    # with Delta tan(phi) = sqrt(q1/p2) T sqrt(P)/(p1 + q1 T^2); (p1/q1) k1 sqrt(q1/p2)/(1 - m) = 1/q2
+    algT = GT
+    if "x2" in out:
+        algT = algT + out["x2"] / Q2 * Tt / (P1 + Q1 * Tt ** 2)
+    Q1x = x ** 2 + G1 * x + F1
+    if same:
+        algx = api.together(api.substitute(algT, {Tt: x + G1 / 2}))
+    else:
+        # sqrt(P) = sqrt(s/lead) (1 + T)^2; T/(p1 + q1 T^2) (1 + T)^2 = T / Q1(x)
+        algx = api.substitute(GT, {Tt: (x - Mu) / (Nu - x)}) * (Nu - Mu) ** 2 / (Nu - x) ** 2
+        if "x2" in out:
+            algx = algx + out["x2"] / Q2 * (x - Mu) / ((Nu - x) * Q1x)
+        algx = api.together(algx)
+        num, den = api.numerator(algx), api.factor(api.denominator(algx))
+        # the algebraic part is regular at x = nu: divide the numerator by the powers of (nu - x) formally
+        j, rest = 0, api._as_expr(1)
+        for g in (den.args if den.kind == "mul" else [den]):
+            e = 1
+            if g.kind == "pow" and g.args[1].is_number():
+                g, e = g.args[0], int(g.args[1].to_python())
+            if api.expand(g - (Nu - x)) == 0 or api.expand(g + (Nu - x)) == 0:
+                j += e
+                rest = rest * (g / (Nu - x)) ** e
+            else:
+                rest = rest * g ** e
+        if j:
+            quo, rem = _synthetic(api.expand(num), x, Nu, j)
+            if abs(_value(api.substitute(api.substitute(rem, vals), {x: sample[x]}), sample)) > 1e-18:
+                return None
+            algx = quo / rest
+    m = 1 - q2 * p1 / (q1 * p2)
+    m = _simp_num(m, sample) if not api.free_symbols(m) - set(sample) or True else m
+    cc = E._psqrt(api.cancel(q1 / p1), sample)
+    k1 = 1 / E._psqrt(api.cancel(q1 * p2), sample)
+    if same:
+        phi = api.atan(cc * (x + lab[0][0] / 2))
+    else:
+        phi = api.atan(1 / cc) + api.atan(((cc ** 2 + 1) * x - cc ** 2 * mu - nu) / (cc * (nu - mu)))
+    res = api._as_expr(0)
+    if "one" in out:
+        res = res + api.substitute(out["one"], vals) * k1 * api.ellipticF(phi, m)
+    if "x2" in out:
+        res = res - api.substitute(out["x2"], vals) * p1 / q1 * k1 / (1 - m) * api.ellipticE(phi, m)
+    sl = E._psqrt(lead, sample)
+    alg = api.substitute(algx, vals)
+    return res / sl + alg / lead * api.sqrt(s)
+
+
+def _synthetic(p, x, c, j):
+    """p(x) / (c - x)^j as (quotient, remainder) by formal division (c a symbol)."""
+    co = api.coefficients(p, x)
+    n = max(co)
+    a = [co.get(k, api._as_expr(0)) for k in range(n + 1)]
+    for _ in range(j):                                  # divide by (x - c), then flip the sign
+        if len(a) <= 1:
+            return api._as_expr(0), sum((v * x ** k for k, v in enumerate(a)), api._as_expr(0))
+        q = [api._as_expr(0)] * (len(a) - 1)
+        acc = a[-1]
+        q[-1] = acc
+        for k in range(len(a) - 2, 0, -1):
+            acc = a[k] + c * acc
+            q[k - 1] = acc
+        rem = a[0] + c * acc
+        a = [-v for v in q]
+    quo = sum((v * x ** k for k, v in enumerate(a)), api._as_expr(0))
+    return quo, rem
+
+
+def _simp_num(e, sample):
+    try:
+        return E._simp(e)
+    except Exception:  # noqa: BLE001
+        return e
+
+
+def _region_bounds(s, qs, x, sample):
+    """(lo, hi): the nearest real roots of s and of the poles q around the sample value of x (floats)."""
+    xv = _value(sample[x], sample).real
+    pts = []
+    for p in [_qlist(s, x)] + list(qs):
+        for r in T._roots(p):
+            if abs(r.imag) < 1e-9 * max(1, abs(r)):
+                pts.append(r.real)
+    lo = max([p for p in pts if p < xv - 1e-12], default=float("-inf"))
+    hi = min([p for p in pts if p > xv + 1e-12], default=float("inf"))
+    return lo, hi
+
+
+def _kexpr(F, c, theta):
+    """An element of K = Q(theta) as an expression, theta an expression."""
+    return sum((api.rational(v.numerator, v.denominator) * theta ** k for k, v in enumerate(c) if v), api._as_expr(0))
+
+
+def _kpoly(F, a, theta, x):
+    return sum((_kexpr(F, c, theta) * x ** k for k, c in enumerate(a)), api._as_expr(0))
+
+
+def _even_odd(F, a):
+    """a in K[x], K = Q(theta) with theta^2 = tau: (even, odd) parts as polynomials over Q(tau) (lists of
+    lists: coefficient k of x is a polynomial in tau)."""
+    ev, od = [], []
+    for c in a:
+        ev.append([c[i] for i in range(0, F.d, 2)])
+        od.append([c[i] for i in range(1, F.d, 2)])
+    return ev, od
+
+
+def _taupoly(p, tau, x):
+    return sum((sum((api.rational(v.numerator, v.denominator) * tau ** j for j, v in enumerate(c) if v), api._as_expr(0))
+                * x ** k for k, c in enumerate(p)), api._as_expr(0))
+
+
+def _normalise_ab(C, a, b):
+    """(a, b) scaled by an element of K: b monic, then rational denominators cleared."""
+    F, P = C.F, C.P
+    from fractions import Fraction
+    from math import gcd
+    c = F.inv(b[-1])
+    a, b = P.scale(c, a), P.scale(c, b)
+    den, num = 1, 0
+    for e in a + b:
+        for v in e:
+            den = den * v.denominator // gcd(den, v.denominator)
+    for e in a + b:
+        for v in e:
+            num = gcd(num, abs((v * den).numerator))
+    k = F.el(Fraction(den, num or 1))
+    return P.scale(k, a), P.scale(k, b)
+
+
+def _log_terms(C, n, scale, a, b, sl, s, x, sample, region):
+    """The real form of sum over the conjugate classes of (theta / scale) (1 / n) log f, f = (a + b y) / U:
+    (theta / (2 scale n)) log((a + b y) / (a - b y)) for real theta, -(beta / (scale n)) arg(a + b y) for
+    theta = i beta (an atan with no jump on the region). None when the residue field is not supported."""
+    from fractions import Fraction
+    F = C.F
+    a, b = _normalise_ab(C, a, b)
+    y = api.sqrt(s)
+    out = api._as_expr(0)
+    if F.d == 1:
+        th = api.rational(F.gen()[0].numerator, F.gen()[0].denominator)
+        A, Bp = _kpoly(F, a, api._as_expr(0), x), _kpoly(F, b, api._as_expr(0), x)
+        return th / (scale * n) * _real_log(A, Bp, y, x, sample)
+    if not T._even(C.psi):
+        return None
+    # theta^2 = tau, tau a root of phi(Z) = psi(sqrt(Z)) (degree 1 or 2)
+    phi = [C.psi[k] for k in range(0, len(C.psi), 2)]
+    taus = []
+    if len(phi) == 2:
+        taus.append(api.rational((-phi[0]).numerator, (-phi[0]).denominator))
+    elif len(phi) == 3:
+        p0, p1 = phi[0] / phi[2], phi[1] / phi[2]
+        disc = p1 * p1 - 4 * p0
+        if disc < 0:
+            return None
+        rq = lambda v: api.rational(v.numerator, v.denominator)
+        for sg in (1, -1):
+            taus.append(rq(-p1 / 2) + sg * api.sqrt(rq(disc)) / 2)
+    else:
+        return None
+    ev_a, od_a = _even_odd(F, a)
+    ev_b, od_b = _even_odd(F, b)
+    for tau in taus:
+        tv = _value(tau, {}).real
+        A0, A1 = _taupoly(ev_a, tau, x), _taupoly(od_a, tau, x)
+        B0, B1 = _taupoly(ev_b, tau, x), _taupoly(od_b, tau, x)
+        if tv > 0:
+            th = api.sqrt(tau)
+            out = out + th / (scale * n) * _real_log(A0 + th * A1, B0 + th * B1, y, x, sample)
+        else:
+            beta = api.sqrt(-tau)
+            P = A0 + B0 * y
+            Qp = beta * (A1 + B1 * y)
+            arg = _continuous_arg(P, Qp, x, sample, region)
+            if arg is None:
+                return None
+            out = out - beta / (scale * n) * arg
+    return out
+
+
+def _real_log(A, Bp, y, x, sample):
+    """(1/2) log((A + B y) / (A - B y)) up to a constant, real at the sample: the shorter of the quotient form and
+    log(A + B y) - sum (m/2) log(g) over the factors g^m of A^2 - B^2 y^2 (each oriented positive)."""
+    A, Bp = _short(api.expand(A)), _short(api.expand(Bp))
+    num, den = A + Bp * y, A - Bp * y
+    q = num / den
+    sg = 1 if _value(q, sample).real > 0 else -1
+    first = api.log(sg * q) / 2
+    norm = api.factor(api.expand(A ** 2 - Bp ** 2 * y ** 2))
+    sn = 1 if _value(num, sample).real > 0 else -1
+    alt = api.log(sn * num)
+    for g in (norm.args if norm.kind == "mul" else [norm]):
+        m = 1
+        if g.kind == "pow" and g.args[1].is_number():
+            g, m = g.args[0], g.args[1]
+        if x not in api.free_symbols(g):
+            continue
+        sgn = 1 if _value(g, sample).real > 0 else -1
+        alt = alt - m * api.log(api.expand(sgn * g)) / 2
+    return alt if api.leaf_count(alt) < api.leaf_count(first) else first
+
+
+def _short(p):
+    """The shorter of p and its factored form."""
+    try:
+        f = api.factor(p)
+        return f if api.leaf_count(f) < api.leaf_count(p) else p
+    except Exception:  # noqa: BLE001
+        return p
+
+
+def _continuous_arg(P, Qp, x, sample, region):
+    """arg(P + i Qp) up to a constant, as an atan without a jump on the region (lo, hi) of x: atan(Qp/P) when P
+    has no zero there, -atan(P/Qp) when Qp has none, else None."""
+    for form, den in ((lambda: api.atan(Qp / P), P), (lambda: -api.atan(P / Qp), Qp)):
+        if not _zero_in(den, x, sample, region):
+            return form()
+    return None
+
+
+def _zero_in(e, x, sample, region):
+    """Whether e (a polynomial in x and sqrt(s)) vanishes somewhere in the open interval region (sampled)."""
+    lo, hi = region
+    xv = _value(sample[x], sample).real
+    import math
+    lo = lo if math.isfinite(lo) else xv - 50.0
+    hi = hi if math.isfinite(hi) else xv + 50.0
+    N = 400
+    prev = None
+    par = {k: v for k, v in sample.items() if k != x}
+    for i in range(1, N):
+        t = lo + (hi - lo) * i / N
+        try:
+            v = _value(e, {**par, x: api.rational(*_float_fraction(t))}).real
+        except Exception:  # noqa: BLE001
+            return True
+        if v == 0 or (prev is not None and (v > 0) != (prev > 0)):
+            return True
+        prev = v
+    return False
+
+
+def _float_fraction(t):
+    from fractions import Fraction
+    q = Fraction(t).limit_denominator(10 ** 6)
+    return q.numerator, q.denominator
 
 
 # ---------------------------------------------------------------- trigonometric integrands (G&R 2.58-2.62)
@@ -469,6 +1489,8 @@ def _trig_substitute(f, x, arg, c, t, kind, sample, sv, cv):
         return api.rebuild(n, new) if new else n
     from .calculus import _walk
     g = _walk(f, visit, {}) * dx
+    if x in api.free_symbols(g):                        # x outside the trigonometric functions (sin(x)/x): not this route
+        return None
     smp = dict(sample)
     smp[t] = tv if not sample else api.substitute(tv, sample)
     G = integrate_algebraic(g, t, smp)
@@ -580,6 +1602,21 @@ def _back_in(G, t, tv, kind, arg, sample, smp):
                 k = math.floor((av - lo) / math.pi)
                 if lo + k * math.pi < av < hi + k * math.pi and (k == 0 or n.name == "atan"):
                     return arg - k * api.pi
+                if lo + k * math.pi < av < hi + k * math.pi:        # the branch k of asin(sin), acos(cos)
+                    return (arg - k * api.pi) if k % 2 == 0 else ((k + 1) * api.pi - arg if n.name == "acos"
+                                                                  else k * api.pi - arg)
+            if n.name == "atan" and inner.name == "tan":     # atan(tan(c arg)) = c arg - k pi on the branch
+                u = inner.args[0]
+                try:
+                    cq = api.cancel(u / arg)
+                except Exception:  # noqa: BLE001
+                    cq = None
+                if cq is not None and cq.is_number():
+                    import math
+                    uv = _value(u, sample).real
+                    k = math.floor((uv + math.pi / 2) / math.pi)
+                    if abs(uv - k * math.pi) < math.pi / 2:
+                        return u - k * api.pi
         return n
     G = _walk(G, inverse, {})
     return _tidy(G, sample)
@@ -634,9 +1671,13 @@ def _phase_shift(f, x, arg, c, sample):
     R = E._psqrt(bb ** 2 + cc ** 2, sample)
     y = api.symbol("wsPhY")
     delta = 2 * api.atan(cc / (R + bb))
-    rep = {"sin": (bb * api.sin(y) - cc * api.cos(y)) / R, "cos": (bb * api.cos(y) + cc * api.sin(y)) / R}
+    rho = api.symbol("wsPhR")                       # R as a parameter (rho^2 = b^2 + c^2 is not needed)
+    rep = {"sin": (bb * api.sin(y) - cc * api.cos(y)) / rho, "cos": (bb * api.cos(y) + cc * api.sin(y)) / rho}
+    a0 = co.get((0, 0), zero)
 
     def visit(n, new):
+        if n.kind == "pow" and E._half_integer(n.args[1]) and api.expand(n.args[0] - base) == 0:
+            return (a0 + rho * api.sin(y)) ** n.args[1]          # a + b sin + c cos = a + R sin y
         n = api.rebuild(n, new) if new else n
         if n.kind == "call" and n.name in ("sin", "cos", "tan", "cot", "sec", "csc") and api.expand(n.args[0] - arg) == 0:
             sn, cn = rep["sin"], rep["cos"]
@@ -645,14 +1686,17 @@ def _phase_shift(f, x, arg, c, sample):
             return api.together(api.expand(n.args[0])) ** n.args[1]
         return n
     g = _walk(f, visit, {}) / c                     # dx = dy / c
+    g = api.expand(g)                               # the cos y terms of b sin + c cos cancel
     if any(n.kind == "pow" and E._half_integer(n.args[1]) and
            {m.name for m in E._calls(n.args[0]) if m.name in ("sin", "cos")} == {"sin", "cos"} for n in E._pows(g)):
         return None                                 # still mixed: not of this form
     smp = dict(sample)
     smp[y] = api.substitute(arg + delta, sample)
+    smp[rho] = api.substitute(R, sample) if sample else R
     G = integrate_trig(g, y, smp)
     if G is None:
         return None
+    G = api.substitute(G, {rho: R})
 
     def back(n, new):
         n = api.rebuild(n, new) if new else n
@@ -660,5 +1704,12 @@ def _phase_shift(f, x, arg, c, sample):
             sx, cx = api.sin(arg), api.cos(arg)
             return (bb * sx + cc * cx) / R if n.name == "sin" else (bb * cx - cc * sx) / R
         return n
-    G = _walk(G, back, {})
-    return api.substitute(G, {y: arg + delta})
+    G = api.substitute(_walk(G, back, {}), {y: arg + delta})
+    try:
+        with E.region({x}):
+            C = E.compact(G, sample)
+        if api.leaf_count(C) < api.leaf_count(G) and E._evaluable(C, sample):
+            G = C
+    except Exception:  # noqa: BLE001
+        pass
+    return G

@@ -107,6 +107,13 @@ class UnsupportedDomainError(WolfSymbError, ValueError):
     code = "E_UNSUPPORTED_DOMAIN"
 
 
+class NonElementaryError(UnsupportedDomainError):
+    """A proof that an antiderivative is not elementary (the transcendental Risch algorithm, integration plan
+    P7). The message states the proof; ``data["proof"]`` holds it alone. Not raised for definite integrals."""
+
+    code = "E_NOT_ELEMENTARY"
+
+
 class UnsupportedInterchangeError(WolfSymbError, ValueError):
     code = "E_UNSUPPORTED_INTERCHANGE"
 

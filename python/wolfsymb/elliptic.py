@@ -252,6 +252,43 @@ def _sample_point(lo, hi):
 
 
 def definite(f, x, lo, hi, sample=None, form="auto", conditions=None, signed=False):
+    """(see _definite_main) The Carlson reduction, compared with Legendre's substitutions (an even quartic with
+    complex roots, a cubic with one real root) on the integrand as given, the shorter verified form."""
+    r = _definite_main(f, x, lo, hi, sample, form, conditions, signed)
+    if signed or form == "carlson" or _THETA or (r is not None and (api.leaf_count(r) < 120 or _in_antiderivative())):
+        return r
+    sample = sample or {}
+    f = api._as_expr(f)
+    lo, hi = (v if v is api.oo or v is -api.oo else api._as_expr(v) for v in (lo, hi))
+    _THETA.append(True)
+    try:
+        rt = _theta_definite(f, x, lo, hi, sample)
+        if rt is None:
+            rt = _phi_cubic_definite(f, x, lo, hi, sample)
+        if rt is not None:
+            rt = compact(rt, sample)
+    except Exception:  # noqa: BLE001
+        rt = None
+    finally:
+        _THETA.pop()
+    if rt is None or not _evaluable(rt, sample):
+        return r
+    if r is None:
+        from .integration import integrate_numeric
+        try:                                           # no Carlson form to compare with: quadrature
+            sub = lambda e: e if e is api.oo or e is -api.oo else (api.substitute(e, sample) if sample else e)
+            n = complex(integrate_numeric(sub(f), x, sub(lo), sub(hi), 15))
+            if abs(_value(rt, sample) - n) > 1e-10 * max(1.0, abs(n)):
+                return None
+        except Exception:  # noqa: BLE001
+            return None
+        return rt
+    if api.leaf_count(rt) < api.leaf_count(r) and _theta_agrees(rt, r, sample):
+        return rt
+    return r
+
+
+def _definite_main(f, x, lo, hi, sample=None, form="auto", conditions=None, signed=False):
     """int_lo^hi f dx when f = R(x) / sqrt(cubic or quartic) (real or complex conjugate roots), or None when
     the integrand is not of this kind. sample: parameter values in the region of validity (they orient the
     factors; the closed form holds where the factors keep their signs). form="auto": the shorter of the
@@ -262,11 +299,51 @@ def definite(f, x, lo, hi, sample=None, form="auto", conditions=None, signed=Fal
     sample = sample or {}
     f = api._as_expr(f)
     lo, hi = (v if v is api.oo or v is -api.oo else api._as_expr(v) for v in (lo, hi))
+    rad = _radical_symbols(f, x)
+    if rad is not None:
+        # square roots of rationals in the coefficients: a parameter r with r^2 = n (the reduction over
+        # Q(parameters) does not know the relation; the radicand split over Q(sqrt n) against the poles)
+        f2, r, root = rad
+        c2 = [] if conditions is not None else None
+        try:
+            v = definite(f2, x, lo, hi, {**sample, r: root}, form, c2, signed)
+        except Exception:  # noqa: BLE001
+            v = None
+        if v is not None:
+            v = api.substitute(v, {r: root})
+            if form != "carlson":
+                try:
+                    c = compact(to_legendre(v, sample), sample)
+                    if api.leaf_count(c) < api.leaf_count(v) and _evaluable(c, sample):
+                        v = c
+                except Exception:  # noqa: BLE001
+                    pass
+            if conditions is not None:
+                conditions.extend(api.substitute(c, {r: root}) for c in c2 if api.free_symbols(api.substitute(c, {r: root})))
+            return v
     _SIGNED.append(signed)
     try:
         r, conds = _solve(f, x, lo, hi, sample)
     finally:
         _SIGNED.pop()
+    if not signed and form != "carlson" and not _THETA and (r is None or (api.leaf_count(r) >= 120
+                                                                         and not _in_antiderivative())):
+        _THETA.append(True)                            # no nested theta routes (the trig integral recurses here)
+        try:
+            rt = _theta_definite(f, x, lo, hi, sample)
+            if rt is None:
+                rt = _phi_cubic_definite(f, x, lo, hi, sample)
+            if rt is not None:
+                rt = compact(rt, sample)
+        except Exception:  # noqa: BLE001
+            rt = None
+        finally:
+            _THETA.pop()
+        if rt is not None and _evaluable(rt, sample) and (r is None or api.leaf_count(rt) < api.leaf_count(r)):
+            if r is None or _theta_agrees(rt, r, sample):
+                if r is None:
+                    conds = [api.lt(lo, hi)] if lo is not -api.oo and hi is not api.oo else []
+                return rt
     if signed:          # valid on both sides of the base point: the Carlson form only
         if r is None or api.leaf_count(r) > _MAX_LEAVES or not _evaluable(r, sample):
             return None
@@ -305,8 +382,558 @@ def definite(f, x, lo, hi, sample=None, form="auto", conditions=None, signed=Fal
     return c if api.leaf_count(c) <= api.leaf_count(r) else r
 
 
-_MAX_LEAVES = 4000
+_MAX_LEAVES = 12000
 _SIGNED = []            # definite(..., signed=True) in progress: Carlson's homogeneous two-sided forms
+_THETA = []             # the theta route (an even quartic with complex roots) in progress
+
+
+def _even_poly(p, y, sq):
+    """A polynomial even in y as a polynomial in sq = y^2 (_NotElliptic otherwise)."""
+    if y not in api.free_symbols(p):
+        return p
+    co = api.coefficients(p, y)
+    if any(k % 2 for k in co):
+        raise _NotElliptic()
+    return sum((v * sq ** (k // 2) for k, v in co.items()), api._as_expr(0))
+
+
+def _sin2_legendre(gs, S, th, m):
+    """int R(sin^2 theta) Delta^(-1 or -3) dtheta (gs: the integrand with sin theta = S, a function of S^2) by
+    partial fractions in sin^2 (G&R 2.58x): q0 F + q1 (F - E)/m + sum A Pi(n, theta, m); the pole n = m (from
+    Delta^-3) by Pi(m, theta, m) = (E - m sin cos / Delta)/(1 - m). None outside this form."""
+    zero = api._as_expr(0)
+    D2 = 1 - m * S ** 2
+    q = None
+    for n in _pows(gs):
+        if n.kind == "pow" and _half_integer(n.args[1]) and S in api.free_symbols(n.args[0]):
+            if api.free_symbols(api.cancel(n.args[0] / D2)) & {S}:
+                return None
+            q = n.args[1] if q is None else q
+    if q is None or q not in (api.rational(-1, 2), api.rational(-3, 2)):
+        return None
+    k = int(api.rational(-1, 2) - q)                    # extra powers of 1/(1 - m S^2)
+    R = api.together(gs * api.sqrt(D2) ** (2 * k + 1))
+    if any(n.kind == "pow" and _half_integer(n.args[1]) and S in api.free_symbols(n.args[0]) for n in _pows(R)):
+        # the radical node differs from sqrt(D2) by a constant: normalise through the value of the ratio
+        return None
+    Sq = api.symbol("wsThSq")
+    try:
+        num = _even_poly(api.expand(api.numerator(R)), S, Sq)
+        den = _even_poly(api.expand(api.denominator(R)), S, Sq) * (1 - m * Sq) ** k
+    except _NotElliptic:
+        return None
+    den = api.factor(api.expand(den))
+    lc = api._as_expr(1)
+    poles = []
+    for g in (den.args if den.kind == "mul" else [den]):
+        e = 1
+        if g.kind == "pow" and g.args[1].is_number():
+            g, e = g.args[0], int(g.args[1].to_python())
+        if Sq not in api.free_symbols(g):
+            lc = lc * g ** e
+            continue
+        co = api.coefficients(api.expand(g), Sq)
+        if max(co) != 1 or e != 1:
+            return None
+        a0, a1 = co.get(0, zero), co[1]
+        poles.append((a0, a1))                         # a0 + a1 S = a0 (1 - n S), n = -a1/a0
+    numc = api.coefficients(api.expand(num), Sq) if Sq in api.free_symbols(num) else {0: num}
+    if max(numc) > len(poles) + 1:
+        return None
+    full = api.together(num / den)
+    out = api._as_expr(0)
+    rest = full
+    s_, c_ = api.sin(th), api.cos(th)
+    Dl = api.sqrt(1 - m * s_ ** 2)
+    for a0, a1 in poles:
+        n = api.cancel(-a1 / a0)
+        A = api.cancel(api.substitute(api.together(full * (1 - n * Sq)), {Sq: 1 / n}))
+        rest = api.together(rest - A / (1 - n * Sq))
+        if api.cancel(n - m) == 0:
+            out = out + A * (api.ellipticE(th, m) - m * s_ * c_ / Dl) / (1 - m)
+        else:
+            out = out + A * api.ellipticPi(n, th, m)
+    rest = api.cancel(rest)
+    if Sq in api.free_symbols(api.denominator(rest)):
+        return None
+    rc = api.coefficients(api.expand(rest), Sq) if Sq in api.free_symbols(rest) else {0: rest}
+    if max(rc) > 1:
+        return None
+    q0, q1 = rc.get(0, zero), rc.get(1, zero)
+    out = out + q0 * api.ellipticF(th, m) + q1 * (api.ellipticF(th, m) - api.ellipticE(th, m)) / m
+    return out
+
+
+def _analytic_in(G, th, D2):
+    """G involves th only through sin, cos, sqrt(c D2) and F, E, Pi with amplitude th (analytic for real th)."""
+    bad = []
+
+    def visit(n):
+        if th not in api.free_symbols(n) or n == th:
+            return
+        if n.kind == "call":
+            if n.name in ("sin", "cos") and n.args[0] == th:
+                return
+            if n.name in ("ellipticF", "ellipticE", "ellipticPi") and n.args[-2] == th and \
+                    all(th not in api.free_symbols(a) for a in n.args[:-2] + n.args[-1:]):
+                return
+            bad.append(n)
+            return
+        if n.kind == "pow" and not (n.args[1].is_number() and api.denominator(n.args[1]) == 1):
+            q = api.cancel(n.args[0] / D2)
+            if th in api.free_symbols(q) or not _half_integer(n.args[1]):
+                bad.append(n)
+            return
+        for a in n.args:
+            visit(a)
+    visit(G)
+    return not bad
+
+
+def _reflect(G, th, top, fallback):
+    """sum c T(pi) - c T(theta_lo) as c T(top) (top = pi - theta_lo) for the elliptic terms; the algebraic part from
+    fallback (the difference already evaluated)."""
+    terms = api.expand(G)
+    ell = api._as_expr(0)
+    for t0 in (terms.args if terms.kind == "add" else [terms]):
+        atoms = [n for n in (t0.args if t0.kind == "mul" else [t0]) if n.kind == "call" and n.name in _ELLIPTIC]
+        if atoms:
+            T0 = atoms[0]
+            ell = ell + t0 / T0 * api.rebuild(T0, list(T0.args[:-2]) + [top, T0.args[-1]])
+    # the algebraic part of the difference: the fallback minus its elliptic terms
+    fb = api.expand(fallback)
+    alg = api._as_expr(0)
+    for t0 in (fb.args if fb.kind == "add" else [fb]):
+        if not any(n.kind == "call" and n.name in _ELLIPTIC for n in _calls(t0)):
+            alg = alg + t0
+    return ell + alg
+
+
+def _shifted_amplitude(a, th):
+    """s when a = s theta + k pi (s = +-1, k an integer), else None."""
+    try:
+        for s in (1, -1):
+            k = api.cancel((a - s * th) / api.pi)
+            if not api.free_symbols(k) and k.is_number() and api.denominator(k) == 1:
+                return s
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def _in_antiderivative():
+    """Called from wolfsymb.algint (an antiderivative's basis part): Legendre's substitutions only as a fallback
+    (they cost a trigonometric integration each)."""
+    from . import algint
+    return bool(algint._DEPTH)
+
+
+def _theta_agrees(a, b, sample):
+    try:
+        va, vb = _value(a, sample), _value(b, sample)
+    except Exception:  # noqa: BLE001
+        return False
+    return abs(va - vb) < 1e-14 * max(1.0, abs(vb))
+
+
+def _theta_definite(f, x, lo, hi, sample):
+    """int_lo^hi R(x)/sqrt(s) dx for s = lead (y^4 + P y^2 + b^4), y = x + d, P^2 < 4 b^4 (complex roots in y^2;
+    G&R 3.164-3.166): theta = 2 atan(y/b) makes it
+    int R(b sin/(1 + cos)) dtheta / (2 b sqrt(lead) sqrt(1 - m sin^2 theta)), m = (2 b^2 - P)/(4 b^2), a
+    trigonometric integral (wolfsymb.algint.integrate_trig) in G&R's F(theta, k), E(theta, k), Pi(theta, n, k);
+    an infinite limit is theta = +-pi, and F(pi) - F(phi) = F(pi - phi) gives G&R's single terms."""
+    from .calculus import _walk
+    from .algint import integrate_trig
+    try:
+        R, bases = _split(f, x)
+    except _NotElliptic:
+        return None
+    if len(bases) != 1:
+        return None
+    base = api.together(bases[0])
+    if x in api.free_symbols(api.denominator(base)):
+        return None
+    base = api.expand(api.numerator(base) / api.denominator(base))
+    co = api.coefficients(base, x)
+    if max(co) != 4:
+        return None
+    zero = api._as_expr(0)
+    lead = co[4]
+    if _value(lead, sample).real <= 0:
+        return None
+    d = api.cancel(co.get(3, zero) / (4 * lead))
+    yv = api.symbol("wsThY")
+    dep = api.coefficients(api.expand(api.substitute(base, {x: yv - d}) / lead), yv)
+    if api.cancel(dep.get(3, zero)) != 0 or api.cancel(dep.get(1, zero)) != 0:
+        return None
+    P, Rr = dep.get(2, zero), dep.get(0, zero)
+    if _value(P ** 2 - 4 * Rr, sample).real >= 0:
+        return None
+    b2 = _psqrt(Rr, sample)
+    b = _psqrt(b2, sample)
+    Ry = api.together(api.substitute(R, {x: yv - d}))
+    m = _simp((2 * b2 - P) / (4 * b2))
+    th = api.symbol("wsTheta")
+    # R(y) = Re(y^2) + y Ro(y^2); y^2 = b^2 (1 - cos)/(1 + cos), y = b sin/(1 + cos): rational in cos (and sin)
+    Cs = api.symbol("wsThC")
+    Rm = api.substitute(Ry, {yv: -yv})
+    Re_, Ro_ = api.together((Ry + Rm) / 2), api.together((Ry - Rm) / (2 * yv))
+    y2 = b2 * (1 - Cs) / (1 + Cs)
+
+    def in_c(e):                                       # a rational function of y^2 as one of cos
+        e = api.together(e)
+        num, den = api.numerator(e), api.denominator(e)
+        sq = api.symbol("wsThY2")
+        tosq = lambda p: api.substitute(_even_poly(api.expand(p), yv, sq), {sq: y2})
+        return api.cancel(api.together(tosq(num) / tosq(den)))
+    try:
+        ge = in_c(Re_) if Re_ != 0 else api._as_expr(0)
+        go = in_c(Ro_) * b / (1 + Cs) if Ro_ != 0 else api._as_expr(0)
+    except _NotElliptic:
+        return None
+    def trig(e):                                       # even in cos: through sin^2 = 1 - cos^2 (G&R's Pi(n sin^2))
+        if e == 0:
+            return e
+        if api.together(api.substitute(e, {Cs: -Cs}) - e) == 0:
+            try:
+                e = api.together(e)
+                sq = api.symbol("wsThC2")
+                nu = api.substitute(_even_poly(api.expand(api.numerator(e)), Cs, sq), {sq: 1 - api.sin(th) ** 2})
+                de = api.substitute(_even_poly(api.expand(api.denominator(e)), Cs, sq), {sq: 1 - api.sin(th) ** 2})
+                return api.expand(nu) / api.expand(de)
+            except _NotElliptic:
+                pass
+        return api.substitute(e, {Cs: api.cos(th)})
+    g = trig(ge) + api.sin(th) * trig(go)
+    g = g / (2 * b * _psqrt(lead, sample) * api.sqrt(1 - m * api.sin(th) ** 2))
+
+    def theta(e):
+        if e is api.oo:
+            return api.pi
+        if e is -api.oo:
+            return -api.pi
+        return 2 * api.atan((e + d) / b)
+    tlo, thi = theta(lo), theta(hi)
+    from fractions import Fraction
+    import math
+
+    def at_sample(a, bnd):
+        tq = Fraction((_value(a, sample).real + _value(bnd, sample).real) / 2).limit_denominator(1 << 16)
+        return {**sample, th: api.rational(tq.numerator, tq.denominator)}
+    # g a function of sin^2: int_{theta}^{pi} g = int_0^{pi - theta} g (and the mirror for -oo), inside the
+    # window |phi| < pi/2 of t = sin phi when |y| > b at the finite limit
+    Ss = api.symbol("wsThS")
+    gs = api.replace(g, api.sin(th), Ss)
+    sym = th not in api.free_symbols(gs) and api.together(api.substitute(gs, {Ss: -Ss}) - gs) == 0
+    # an antiderivative built only from sin, cos, Delta and F, E, Pi of amplitude theta is analytic for all real
+    # theta: computed near 0, it holds on any interval
+    G0 = _sin2_legendre(gs, Ss, th, m) if sym else None
+    s0 = {**sample, th: api.rational(1, 3)}
+    for kind in (("sin", "tan", None) if G0 is None else ()):   # t = sin theta: G&R's amplitude theta
+        try:
+            if kind is None:
+                G1 = integrate_trig(g, th, s0)
+            else:
+                from .algint import _trig_substitute
+                sv, cv = _value(api.sin(th), s0).real, _value(api.cos(th), s0).real
+                G1 = _trig_substitute(g, th, th, api._as_expr(1), api.symbol("wsTrigT"), kind, s0, sv, cv)
+        except Exception:  # noqa: BLE001
+            G1 = None
+        if G1 is not None and _analytic_in(G1, th, 1 - m * api.sin(th) ** 2):
+            G0 = G1
+            break
+    if G0 is not None and _analytic_in(G0, th, 1 - m * api.sin(th) ** 2):
+        def ev(tv_):
+            if tv_ == api.pi or tv_ == -api.pi:
+                sgn = 1 if tv_ == api.pi else -1
+                out = api._as_expr(0)
+                terms0 = api.expand(G0)
+                for t0 in (terms0.args if terms0.kind == "add" else [terms0]):
+                    atoms = [n for n in (t0.args if t0.kind == "mul" else [t0]) if n.kind == "call" and n.name in _ELLIPTIC]
+                    if atoms:
+                        T0 = atoms[0]
+                        out = out + t0 / T0 * api.rebuild(T0, list(T0.args[:-2]) + [tv_, T0.args[-1]])
+                    else:
+                        out = out + api.substitute(api.replace(api.replace(t0, api.sin(th), api._as_expr(0)), api.cos(th), api._as_expr(-1)), {th: tv_})
+                return out
+            return api.substitute(G0, {th: tv_})
+        try:
+            if hi is api.oo and lo is not -api.oo:
+                # F(pi) - F(theta) = F(pi - theta): G&R's single terms
+                top = (2 * api.atan(b / (lo + d))) if _value(lo + d, sample).real > 0 else api.pi - tlo
+                val = _reflect(G0, th, top, ev(api.pi) - ev(tlo))
+            else:
+                val = ev(thi) - ev(tlo)
+            _value(val, sample)
+            return val
+        except Exception:  # noqa: BLE001
+            pass
+    if sym and (hi is api.oo) != (lo is -api.oo):
+        top = (2 * api.atan(b / (lo + d))) if hi is api.oo else (-2 * api.atan(b / (hi + d)))
+        tv = _value(top, sample).real
+        if 0 < abs(tv) < math.pi / 2:
+            z = api._as_expr(0)
+            a1, a2 = (z, top) if tv > 0 else (top, z)
+            G = integrate_trig(g, th, at_sample(a1, a2), (a1, a2))
+            if G is not None:
+                val = api.substitute(G, {th: a2}) - api.substitute(G, {th: a1})
+                try:
+                    _value(val, sample)
+                    return val
+                except Exception:  # noqa: BLE001
+                    pass
+    G = integrate_trig(g, th, at_sample(tlo, thi), (tlo, thi))
+    if G is None:
+        return None
+    # transcendental terms with amplitude theta and the algebraic rest
+    terms = api.expand(G)
+    tpart, apart = [], api._as_expr(0)
+    for t in (terms.args if terms.kind == "add" else [terms]):
+        atoms = [n for n in (t.args if t.kind == "mul" else [t]) if n.kind == "call" and n.name in _ELLIPTIC]
+        sg = _shifted_amplitude(atoms[0].args[-2], th) if (len(atoms) == 1 and atoms[0].name in
+                                                            ("ellipticF", "ellipticE", "ellipticPi")) else None
+        if sg is not None:
+            # T(k pi + s theta) = 2 k T_complete + s T(theta): the constant drops out of differences
+            T0 = api.rebuild(atoms[0], list(atoms[0].args[:-2]) + [th, atoms[0].args[-1]])
+            tpart.append((sg * t / atoms[0], T0))
+        elif th in api.free_symbols(t) and any(n.kind == "call" and n.name in _ELLIPTIC for n in _calls(t)):
+            return None
+        else:
+            apart = apart + t
+
+    def amp(e):                                        # the amplitude as a short expression
+        return e
+    if hi is api.oo and lo is not -api.oo:
+        top = api.pi - tlo                             # = 2 atan(b/(lo + d)) for lo + d > 0
+        if _value(lo + d, sample).real > 0:
+            top = 2 * api.atan(b / (lo + d))
+        val = sum((c * api.rebuild(T, list(T.args[:-2]) + [top, T.args[-1]]) for c, T in tpart), api._as_expr(0))
+    elif lo is -api.oo and hi is not api.oo:
+        top = api.pi + thi
+        if _value(hi + d, sample).real < 0:
+            top = -2 * api.atan(b / (hi + d))
+        val = sum((c * api.rebuild(T, list(T.args[:-2]) + [top, T.args[-1]]) for c, T in tpart), api._as_expr(0))
+    else:
+        val = sum((c * (api.rebuild(T, list(T.args[:-2]) + [thi, T.args[-1]]) -
+                        api.rebuild(T, list(T.args[:-2]) + [tlo, T.args[-1]])) for c, T in tpart), api._as_expr(0))
+    if apart != 0:
+        def at(tv_):
+            if tv_ is api.pi or tv_ == api.pi:
+                return api.substitute(api.replace(api.replace(apart, api.sin(th), api._as_expr(0)), api.cos(th), api._as_expr(-1)), {th: api.pi})
+            return api.substitute(apart, {th: tv_})
+        try:
+            A = at(thi) - at(tlo)
+            _value(A, sample)
+        except Exception:  # noqa: BLE001
+            return None
+        val = val + A
+    return val
+
+
+def _phi_cubic_definite(f, x, lo, hi, sample):
+    """int_lo^hi R(x)/sqrt(s) dx for a cubic s = K (x - e1) Q(x) with one real root e1 (Q without real roots), the
+    interval on one side sigma of e1 (G&R 3.139, Byrd-Friedman 239-241): with u = sigma (x - e1),
+    A^2 = Q(e1), beta = -sigma (e1 + g/2) (Q = x^2 + g x + f), m = (A + beta)/(2 A),
+    cos(phi) = (A - u)/(A + u):  dx / sqrt(s) = sigma dphi / (sqrt(K sigma A) sqrt(1 - m sin^2 phi)), and R(x) is
+    rational in cos(phi); a function of sin^2 gives F, E, Pi(n, phi, m) directly (pencils of quadratic poles
+    become one Pi, as in G&R)."""
+    from .algint import integrate_trig
+    try:
+        R, bases = _split(f, x)
+    except _NotElliptic:
+        return None
+    if len(bases) != 1:
+        return None
+    base = api.together(bases[0])
+    if x in api.free_symbols(api.denominator(base)):
+        return None
+    base = api.factor(api.expand(api.numerator(base) / api.denominator(base)))
+    zero = api._as_expr(0)
+    K, lin, quad = api._as_expr(1), None, None
+    for g in (base.args if base.kind == "mul" else [base]):
+        if g.kind == "pow":
+            return None
+        if x not in api.free_symbols(g):
+            K = K * g
+            continue
+        co = api.coefficients(api.expand(g), x)
+        if max(co) == 1 and lin is None:
+            lin = co
+        elif max(co) == 2 and quad is None:
+            quad = co
+        else:
+            return None
+    if lin is None or quad is None:
+        return None
+    K = K * lin[1] * quad[2]
+    e1 = api.cancel(-lin.get(0, zero) / lin[1])
+    gq, fq = api.cancel(quad.get(1, zero) / quad[2]), api.cancel(quad.get(0, zero) / quad[2])
+    if _value(gq ** 2 - 4 * fq, sample).real >= 0:
+        return None
+    ends = [e for e in (lo, hi) if e is not api.oo and e is not -api.oo]
+    mid = _sample_point(lo, hi)
+    sig = 1 if _value(mid - e1, sample).real > 0 else -1
+    for e in ends:
+        if sig * _value(e - e1, sample).real < -1e-12:
+            return None
+    lead = K * sig
+    if _value(lead, sample).real <= 0:
+        return None
+    A2 = api.cancel(e1 ** 2 + gq * e1 + fq)
+    A = _psqrt(A2, sample)
+    beta = -sig * (e1 + gq / 2)
+    m = _simp((A + beta) / (2 * A))
+    th = api.symbol("wsPhiC")
+    Cs = api.symbol("wsPhiCs")
+    xc = e1 + sig * A * (1 - Cs) / (1 + Cs)
+    Rc = api.cancel(api.together(api.substitute(R, {x: xc})))
+    g = _cos_to_trig(Rc, Cs, th) * sig / (_psqrt(lead * A, sample) * api.sqrt(1 - m * api.sin(th) ** 2))
+
+    def phi(e):
+        if e is api.oo or e is -api.oo:
+            return api.pi
+        u = sig * (e - e1)
+        return api.acos(api.cancel((A - u) / (A + u)))
+    plo, phi_ = phi(lo), phi(hi)
+    G0 = _analytic_antiderivative(g, th, m, sample)
+    if G0 is None:
+        return None
+    return _amplitude_difference(G0, th, plo, phi_, sample)
+
+
+def _cos_to_trig(e, Cs, th):
+    """A rational function of cos (the symbol Cs) as an expression in theta: through sin^2 = 1 - cos^2 when it is
+    even in cos."""
+    if e == 0:
+        return e
+    if api.together(api.substitute(e, {Cs: -Cs}) - e) == 0:
+        try:
+            e = api.together(e)
+            sq = api.symbol("wsThC2")
+            nu = api.substitute(_even_poly(api.expand(api.numerator(e)), Cs, sq), {sq: 1 - api.sin(th) ** 2})
+            de = api.substitute(_even_poly(api.expand(api.denominator(e)), Cs, sq), {sq: 1 - api.sin(th) ** 2})
+            return api.expand(nu) / api.expand(de)
+        except _NotElliptic:
+            pass
+    return api.substitute(e, {Cs: api.cos(th)})
+
+
+def _analytic_antiderivative(g, th, m, sample):
+    """An antiderivative of g(theta) built only from sin, cos, Delta and F, E, Pi of amplitude theta (analytic for
+    all real theta): partial fractions in sin^2, else the trigonometric route by t = sin, tan; None otherwise."""
+    from .algint import integrate_trig, _trig_substitute
+    Ss = api.symbol("wsThS")
+    gs = api.replace(g, api.sin(th), Ss)
+    sym = th not in api.free_symbols(gs) and api.together(api.substitute(gs, {Ss: -Ss}) - gs) == 0
+    G0 = _sin2_legendre(gs, Ss, th, m) if sym else None
+    if G0 is not None:
+        return G0
+    s0 = {**sample, th: api.rational(1, 3)}
+    for kind in ("sin", "tan", None):
+        try:
+            if kind is None:
+                G1 = integrate_trig(g, th, s0)
+            else:
+                sv, cv = _value(api.sin(th), s0).real, _value(api.cos(th), s0).real
+                G1 = _trig_substitute(g, th, th, api._as_expr(1), api.symbol("wsTrigT"), kind, s0, sv, cv)
+        except Exception:  # noqa: BLE001
+            G1 = None
+        if G1 is not None and _analytic_in(G1, th, 1 - m * api.sin(th) ** 2):
+            return G1
+    return None
+
+
+def _amplitude_difference(G0, th, a, b, sample):
+    """G0(b) - G0(a) for an analytic antiderivative in theta; an amplitude pi (an infinite limit) by
+    T(pi) - T(phi) = T(pi - phi) on the elliptic terms (pi - acos z = acos(-z))."""
+    def at_pi(t0):
+        return api.substitute(api.replace(api.replace(t0, api.sin(th), api._as_expr(0)), api.cos(th),
+                                          api._as_expr(-1)), {th: api.pi})
+    terms = api.expand(G0)
+    ell, alg = [], api._as_expr(0)
+    for t0 in (terms.args if terms.kind == "add" else [terms]):
+        atoms = [n for n in (t0.args if t0.kind == "mul" else [t0]) if n.kind == "call" and n.name in _ELLIPTIC]
+        if atoms:
+            ell.append((t0 / atoms[0], atoms[0]))
+        else:
+            alg = alg + t0
+
+    def amp_sub(T, v):
+        return api.rebuild(T, list(T.args[:-2]) + [v, T.args[-1]])
+
+    def refl(v):                                       # pi - v, short for v = acos(z)
+        if v.kind == "call" and v.name == "acos":
+            return api.acos(-v.args[0])
+        return api.pi - v
+    val = api._as_expr(0)
+    if b == api.pi and a != api.pi:
+        val = sum((c * amp_sub(T, refl(a)) for c, T in ell), api._as_expr(0))
+        val = val + at_pi(alg) - api.substitute(alg, {th: a})
+    elif a == api.pi and b != api.pi:
+        val = -sum((c * amp_sub(T, refl(b)) for c, T in ell), api._as_expr(0))
+        val = val + api.substitute(alg, {th: b}) - at_pi(alg)
+    else:
+        val = sum((c * (amp_sub(T, b) - amp_sub(T, a)) for c, T in ell), api._as_expr(0))
+        val = val + api.substitute(alg, {th: b}) - api.substitute(alg, {th: a})
+    _value(val, sample)
+    return val
+
+
+def _radical_symbols(f, x):
+    """f with its square roots of a positive rational n (one value of n) replaced by a symbol r, and each
+    radicand B with rational coefficients written as g(r) g(-r) B / N_g when a pole factor g(r) of f has a norm
+    N_g = g(r) g(-r) (at r^2 = n) dividing B: (f2, r, sqrt(n)), or None."""
+    from .calculus import _walk
+    ns = set()
+    for n in _pows(f):
+        if (n.kind == "pow" and n.args[0].is_number() and _half_integer(n.args[1]) and not api.free_symbols(n.args[0])):
+            try:
+                v = n.args[0].to_python()
+            except Exception:  # noqa: BLE001
+                return None
+            from fractions import Fraction
+            if not isinstance(v, (int, Fraction)) or v <= 0:
+                return None
+            ns.add(Fraction(v))
+    if len(ns) != 1:
+        return None
+    (nv,) = ns
+    nn = api.rational(nv.numerator, nv.denominator)
+    r = api.symbol(f"wsRad{nv.numerator}x{nv.denominator}")
+    root = api.sqrt(nn)
+
+    def rep(m, new):
+        m = api.rebuild(m, new) if new else m
+        if m.kind == "pow" and m.args[0].is_number() and not api.free_symbols(m.args[0]) and _half_integer(m.args[1]):
+            return r ** int(2 * m.args[1].to_python())
+        return m
+    f2 = _walk(f, rep, {})
+    try:
+        R, bases = _split(f2, x)
+    except _NotElliptic:
+        return f2, r, root
+    den = api.factor(api.denominator(api.together(R)))
+    poles = [g.args[0] if g.kind == "pow" else g for g in (den.args if den.kind == "mul" else [den])
+             if r in api.free_symbols(g) and x in api.free_symbols(g)]
+    out = R
+    changed = False
+    for B in bases:
+        if r in api.free_symbols(B):
+            out = out / api.sqrt(B)
+            continue
+        parts = api._as_expr(1)
+        rest = api.together(B)
+        for g in poles:
+            gb = api.substitute(g, {r: -r})
+            N = api.expand(api.substitute(api.expand(g * gb), {r: root}))
+            if r in api.free_symbols(N) or x not in api.free_symbols(N):
+                continue
+            q = api.cancel(rest / N)
+            if x not in api.free_symbols(api.denominator(q)):
+                parts, rest = parts * g * gb, q
+                changed = True
+        out = out / api.sqrt(parts * rest)
+    return (out if changed else f2), r, root
 
 
 def _definite(f, x, lo, hi, sample, conds=None):
@@ -901,9 +1528,55 @@ def compact(expr, sample=None):
         c = api.factor(api.together(groups[key]))
         if c == 0:
             continue
+        try:
+            c2 = _radical_simplify(groups[key])
+            if c2 == 0:
+                continue
+            if api.leaf_count(c2) < api.leaf_count(c):
+                c = c2
+        except Exception:  # noqa: BLE001
+            pass
         c = _merge_radicals(c, sample)
         out = out + (c * key if key is not None else c)
     return _merge_radicals(out, sample)
+
+
+def _radical_simplify(c):
+    """c with each square root of a non-numeric quantity B as a symbol rho, rho^2 reduced to B (an identity):
+    the rational kernel then cancels common factors of radicands and rational parts
+    (2 a b^2 / (b^2 + c^2) + 2 a c^2 / (b^2 + c^2) - 2 sqrt(b^2 + c^2) -> 2 (a - sqrt(b^2 + c^2)))."""
+    from .calculus import _walk
+    reps = {}
+
+    def visit(n, new):
+        n = api.rebuild(n, new) if new else n
+        if n.kind == "pow" and _half_integer(n.args[1]) and api.free_symbols(n.args[0]):
+            key = str(n.args[0])
+            if key not in reps:
+                reps[key] = (n.args[0], api.symbol(f"wsRho{len(reps) + 1}"))
+            return reps[key][1] ** int(2 * n.args[1].to_python())
+        return n
+    e = _walk(api._as_expr(c), visit, {})
+    if not reps:
+        return api.factor(api.together(c))
+    t = api.together(e)
+
+    def reduce(p):
+        p = api.expand(p)
+        for base, r in reps.values():
+            if r not in api.free_symbols(p):
+                continue
+            co = api.coefficients(p, r)
+            p = api.expand(sum((v * base ** (k // 2) * r ** (k % 2) for k, v in co.items()), api._as_expr(0)))
+        return p
+    num, den = reduce(api.numerator(t)), reduce(api.denominator(t))
+    t = api.factor(api.cancel(num / den))
+    back = {r: api.sqrt(base) for base, r in reps.values()}
+    for _ in range(len(reps)):                        # nested radicals: substitute until no rho is left
+        t = api.substitute(t, back)
+        if not (api.free_symbols(t) & set(back)):
+            break
+    return t
 
 
 # ---------------------------------------------------------------- characteristic transformations of Pi
@@ -1056,6 +1729,41 @@ def _positive(e, sample):
     return abs(v.imag) <= 1e-25 * max(1.0, abs(v.real)) and v.real > 0
 
 
+def _quick_quad(f, x, a, b, n=60, h=0.0625):
+    """A double-exponential (tanh-sinh) estimate of int_a^b f dx on a finite interval, about 8 digits even with
+    inverse square-root singularities at the ends (to choose among closed-form branches that differ by
+    periods); None when it cannot be computed."""
+    import math
+    from fractions import Fraction
+    if a is api.oo or a is -api.oo or b is api.oo or b is -api.oo:
+        return None
+    try:
+        av, bv = _value(a, {}).real, _value(b, {}).real
+    except Exception:  # noqa: BLE001
+        return None
+    half = (bv - av) / 2
+    hexpr = (b - a) / 2
+    total = 0j
+    for k in range(-n, n + 1):
+        tk = k * h
+        u = math.pi / 2 * math.sinh(tk)
+        wk = math.pi / 2 * math.cosh(tk) / math.cosh(u) ** 2
+        if wk < 1e-16:
+            continue
+        e = math.exp(-2 * abs(u))
+        dist = Fraction(2 * e / (1 + e))               # 1 - |tanh u|, without cancellation
+        if dist == 0:
+            continue
+        r = api.rational(dist.numerator, dist.denominator)
+        pt = (b - hexpr * r) if u > 0 else (a + hexpr * r)
+        try:
+            v = complex(api.evaluate(api.substitute(f, {x: pt}), backend="arb", digits=12))
+        except Exception:  # noqa: BLE001
+            return None
+        total += wk * v
+    return total * half * h
+
+
 def _third_kind(C, F4, sample, c, x, s, lo, hi, mid):
     """int dt / ((t - c) sqrt(s)) by 19.29.8 and 19.29.15. For a complex pole Carlson's formula holds only for
     some choices of the factor al and the orientation of t - c (branches of R_J, R_C): the candidates are
@@ -1084,9 +1792,11 @@ def _third_kind(C, F4, sample, c, x, s, lo, hi, mid):
                     return Ie
                 if target is None:
                     sub = lambda e: api.substitute(e, sample) if sample else e
-                    v = integrate_numeric(sub(1 / ((x - c) * api.sqrt(s))), x, sub(lo), sub(hi), 20)
-                    target = complex(v)
-                if abs(_value(Ie, sample) - target) < 1e-12 * max(1, abs(target)):
+                    # the candidates differ by multiples of the periods: a few digits decide
+                    target = _quick_quad(sub(1 / ((x - c) * api.sqrt(s))), x, sub(lo), sub(hi))
+                    if target is None:
+                        target = complex(integrate_numeric(sub(1 / ((x - c) * api.sqrt(s))), x, sub(lo), sub(hi), 10))
+                if abs(_value(Ie, sample) - target) < 1e-7 * max(1, abs(target)):
                     return Ie
             except _NotElliptic:
                 raise
@@ -1242,5 +1952,44 @@ def _solve(f, x, lo, hi, sample):
                 r, conds = r2, c2
         except _NotElliptic:
             pass
+    else:
+        # even about the centre of the radicand's roots (x = t + c): t = (x - c)^2 halves the degree and keeps
+        # complex roots in real forms (G&R 3.144: x (x - 1)(x^2 - x + 1) about 1/2)
+        sh = _even_shift(f, x)
+        if sh is not None:
+            g, t, c = sh
+            try:
+                c2 = []
+                mv = lambda e: e if e is api.oo or e is -api.oo else e - c
+                r2 = _even_definite(g, t, mv(lo), mv(hi), sample, c2)
+                if api.leaf_count(r2) <= _MAX_LEAVES and (r is None or api.leaf_count(r2) < api.leaf_count(r)):
+                    r, conds = r2, c2
+            except _NotElliptic:
+                pass
     return r, conds
+
+
+def _even_shift(f, x):
+    """(f(t + c), t, c) when f is even in t = x - c, c the centre of the roots of the radicand; else None."""
+    try:
+        R, bases = _split(f, x)
+    except _NotElliptic:
+        return None
+    s = api._as_expr(1)
+    for b in bases:
+        s = s * b
+    try:
+        num = api.expand(api.numerator(api.together(s)))
+        co = api.coefficients(num, x)
+    except Exception:  # noqa: BLE001
+        return None
+    n = max(co)
+    if n < 2 or n - 1 not in co:
+        return None
+    c = api.cancel(-co[n - 1] / (n * co[n]))
+    if c == 0:
+        return None
+    t = api.symbol("wsCarlsonC")
+    g = _regular(api.substitute(f, {x: t + c}), t)
+    return (g, t, c) if _even(g, t) else None
 
