@@ -18,7 +18,7 @@ These functions serve simplifier search, training-data generation and learned po
 | `leaf_count(e)` | Mathematica's `LeafCount` of the expression's own structure, which is its held FullForm (`to_mathematica(e, full_form=True)`). Heads count as leaves; `Rational[p, q]` and `Complex[a, b]` are decomposed; `exp(x)` is `Power[E, x]`. Verified on 40 random cases against `LeafCount[ToExpression[ff, InputForm, Hold]] - 1`. On real rational expressions it equals the `args`-based count used by `wolfsymb_neural.measures`. Where Mathematica's evaluation would restructure (for example by distributing `-(a + b)`), Mathematica's count differs. |
 | `digest(e)` | SHA-256 (hex) of `"wolfsymb-digest-v1"` followed by the schema-1 CBOR encoding. It covers structure, exact numbers, symbol names and assumptions, function heads and context settings. Equal L0 forms in equal contexts give equal digests in every process and on every platform. |
 | `stats(e)` | One traversal, no rendering. Returns `unique_nodes`, `tree_size`, `depth`, `term_count`, `leaf_count`, `rational_in_symbols`, `polynomial`, `gaussian`, `max_coefficient_bits`, `symbols`, `calls`. |
-| `poly_info(e, vars=None)` | Degree per variable, total degree, term count, coefficient height in bits, rational content, and whether all coefficients are numeric. The input is expanded first (an already-expanded input is returned unchanged). |
+| `poly_info(e, variables=None)` | Degree per variable, total degree, term count, coefficient height in bits, rational content, and whether all coefficients are numeric. The input is expanded first (an already-expanded input is returned unchanged). |
 
 ## Operations (macro-actions)
 
@@ -73,11 +73,12 @@ These functions serve simplifier search, training-data generation and learned po
 - `with time_limit(seconds):` sets a per-thread deadline for kernel calls; a nested limit can only shorten an outer one. Kernel loops check it and raise `TimeBudgetExceeded` (code `E_BUDGET_TIME`).
 - `budget=Budget(seconds=...)` does the same for one call of `simplify`, `together`, `cancel`, `factor`, `gcd_poly`, `expand`, `equivalent`, `collect`, `apart`, `merge_terms`, `apply_op`, `numerator`, `denominator` and `factor_terms`.
 - `interrupt_all()` makes every running operation, in any thread, stop at its next check.
+- `with abort_scope(controller):` stops only one calculation when `controller.abort()` is called (from any thread) and keeps the session; see [abort and continuation](abort-and-continue.md).
 - The checks are cooperative: a single large FLINT call (one big product or factorisation) runs to completion.
 
 ## Self-description
 
-`capabilities()` reports the installed version, the digest scheme, the serialisation schema, which functions exist, whether the neural runtime is built in (`wolfsymb._core.neural`), and the known limits.
+`capabilities()` reports the installed version, the digest scheme, the serialisation schema, which functions exist, whether the neural runtime is built in (`wolfsymb._core.neural`), the properties of the abort API, and the known limits. Help on any of these functions: `help(name)` ([help and errors](help-and-errors.md)); their reference pages are in the [core guide](reference/guide-core.md) and the [polynomials guide](reference/guide-polynomials.md).
 
 ## Building the neural runtime into the kernel
 

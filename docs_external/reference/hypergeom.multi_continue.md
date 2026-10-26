@@ -63,8 +63,8 @@ multi_continue(H, [b, (R(3, 2), R(1, 4))])
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `digits` | int \| None | `None` | correct significant digits of numerical results |
-| `values` |  | `None` |  |
+| `digits` | int \| None | `None` | correct digits at the end (default: the germ's digits) |
+| `values` |  | `None` | parameter values {name or symbol: number} that override those stored in H (symbolic parameters must get values for the numerics) |
 
 ## Errors
 

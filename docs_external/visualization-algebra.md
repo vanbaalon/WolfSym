@@ -1,11 +1,12 @@
 # Algebra, tensor networks and recorded proofs
 
-Stage 8 adds expression DAGs, typed tensor-port diagrams, structural rewrite
+The algebra views (Stage 8) draw expression DAGs, typed tensor-port diagrams, structural rewrite
 comparisons, recorded proof histories and strategy timelines. The figures run
 in standalone offline HTML, use vector LaTeX labels, and export the current
 view to SVG/PNG and portable JSON/HTML. The toolbar retains three camera
 buttons. Selection, subtree collapse, step choice, camera and timeline mode
 survive undo, saved state and composed-document export.
+Every function named here has a reference page with its options and executed examples: see the [plotting reference](reference/guide-visualization.md).
 
 The reference generator is [`graphics_algebra.py`](../examples/graphics_algebra.py).
 Its ten reference pages and this guide's images are actual browser captures:

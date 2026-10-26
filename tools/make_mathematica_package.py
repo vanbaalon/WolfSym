@@ -38,6 +38,38 @@ def render(text: str) -> str:
 
 TABLE = ROOT / "docs_external" / "mathematica.md"
 
+# Rows whose conversion is not a plain renaming: (script column, summary).
+SPECIAL_ROWS = {
+    "ArcCot": ("atan", "the inverse cotangent, converted to `atan(1/x)`."),
+    "ArcTan": ("atan, atan2", "`ArcTan[z]` is `atan(z)`; `ArcTan[x, y]` is `atan2(y, x)`, the angle of the point (x, y)."),
+    "ListLinePlot": ("listPlot", "the points, drawn by `listPlot`."),
+    "Limit": ("lim", "the limit of f as x approaches a, by `lim[x -> a](f)`."),
+    "D": ("diff", "the derivative, by `diff[x](f)`; `D[f, {x, n}]` is the n-th derivative."),
+    "Print": ("show", "prints its arguments (the same as `print`)."),
+}
+
+
+def _summary(record: dict, script: str) -> str:
+    """The meaning of `script` on its reference page: the usage line that names it (pages document siblings
+    together, e.g. sec, csc and cot), else the page's summary; one sentence."""
+    usage = record.get("usage") or []
+    pick = None
+    for call, desc in usage:
+        if re.search(r"(^|[\s,.(])" + re.escape(script) + r"\s*[(\[]", call):
+            pick = desc
+            break
+    if pick is None:                           # ceiling is documented as ceil
+        for call, desc in usage:
+            head = re.match(r"\s*([A-Za-z0-9]+)", call)
+            if head and len(head.group(1)) >= 4 and script.startswith(head.group(1)) and head.group(1) != script:
+                pick = desc
+                break
+    if pick and re.match(r"(their|its)\b", pick) and usage and usage[0][1] != pick:    # "airyAiPrime: their derivatives"
+        pick = usage[0][1].rstrip(".") + ": " + pick
+    text = pick or record.get("summary") or (usage[0][1] if usage else "")
+    text = re.split(r"(?<=[a-z0-9)`])\.\s+(?=[A-Z`])", text.strip())[0]
+    return text.rstrip(".") + "." if text else ""
+
 
 def translation_page() -> str:
     """docs_external/mathematica.md: the package and the Mathematica <-> WolfSymb name table."""
@@ -49,8 +81,9 @@ def translation_page() -> str:
         r = help_record(w) or help_record(m) or {}
         snake = re.sub(r"(?<!^)(?=[A-Z])", "_", w).lower()
         py = next((n for n in (w, snake) if n in wolfsymb.__all__), "")
-        summary = (r.get("summary") or "").split(". ")[0].replace("|", "\\|")
-        rows.append(f"| `{m}` | `W{m}` | `{w}` | {f'`{py}`' if py else ''} | {summary} |")
+        script, summary = SPECIAL_ROWS.get(m, (w, _summary(r, w)))
+        summary = summary.replace("|", "\\|")
+        rows.append(f"| `{m}` | `W{m}` | `{script}` | {f'`{py}`' if py else ''} | {summary} |")
     head = [
         "# WolfSymb in Mathematica",
         "",
@@ -70,21 +103,54 @@ def translation_page() -> str:
         'WolfSymbHelp["Integrate"]                          (* the WolfSymb usage card *)',
         "```",
         "",
-        "- The session runs `python -m wolfsymb mathematica-server` with `$WolfSymbPython` (default: the",
-        "  `.venv` next to the package, else `python3`); `WolfSymbStart[python]`, `WolfSymbStop[]`.",
-        "- Definitions made through `WolfSymb[...]` (or a W-call such as `WolfSymb[f[x_] := ...]`) stay in the",
-        "  session; Mathematica's own definitions of a symbol are substituted before the call, as for any function.",
-        "- Errors print `WolfSymb::err` with the WolfSymb code (see [error codes](errors/index.md)), a hint",
-        "  and suggestions, and return `$Failed`; WolfSymb messages (warnings) print as `WolfSymb::msg`.",
-        "- Plots (`WPlot`, `WPlot3D`, `WContourPlot`, `WDensityPlot`, `WParametricPlot`, `WListPlot`, `WShow`)",
-        "  return the published figure (SVG preview and a link to the interactive HTML).",
-        "- The LibraryLink functions `WSSeries`, `WSLimit`, `WSTogether`, `WSCancel`, `WSFactor`, `WSExpand`,",
-        "  `WSD` call the C++ kernel directly (library `WolfSymbLink`, CMake preset `librarylink`).",
+        "## The session",
+        "",
+        "- The package starts `python -m wolfsymb mathematica-server` with `$WolfSymbPython` (default: the",
+        "  `.venv` next to the package, else `python3`) on first use; `WolfSymbStart[python]` starts it with another",
+        "  Python and `WolfSymbStop[]` ends it (definitions made in it are lost).",
+        "- One persistent WolfSymb script interpreter serves every call: definitions made through `WolfSymb[...]`",
+        "  (`WolfSymb[f[x_] := x^3]`) stay available to later calls. Symbols that are not WolfSymb identifiers",
+        "  (`Module` variables `x$123`, other contexts) travel under temporary names and are mapped back.",
+        "  Mathematica's own definitions of a symbol are substituted by Mathematica before the call,",
+        "  as for any function.",
+        "- `WolfSymb[expr]` holds `expr` and evaluates the whole of it in WolfSymb; `WolfSymb[\"text\"]` sends",
+        "  InputForm text. `WolfSymbFunctions[]` lists the W-functions as {Mathematica name, WolfSymb name} pairs.",
+        "- `WolfSymbHelp[\"name\"]` is the usage card of a function (Mathematica or WolfSymb name, the same records",
+        "  as `help` in Python, see [help and errors](help-and-errors.md)); `WolfSymbHelp[\"name\", True]` the full page.",
+        "- The server protocol (for other front ends): one JSON request per line on stdin,",
+        "  `{\"id\": 1, \"op\": \"eval\", \"input\": \"Integrate[x^2, x]\"}`, answered by",
+        "  `{\"id\": 1, \"ok\": true, \"output\": \"x^3/3\", \"messages\": [...], \"printed\": \"...\"}` or",
+        "  `{\"ok\": false, \"error\": <payload>}`; other ops are `help` (`name`, `full`), `names`, `ping` and `quit`.",
+        "",
+        "## Errors and messages",
+        "",
+        "- An error prints `WolfSymb::err` with the WolfSymb code (see [error codes](errors/index.md); `explain`",
+        "  in Python gives causes and fixes) and its first line of text, then `WolfSymb::hint` (the hint) and",
+        "  `WolfSymb::dym` (did you mean) when the payload has them, and returns `$Failed`. Two codes are the",
+        "  package's own: `E_SESSION` (the WolfSymb process ended; the next call restarts it) and `E_HELP`",
+        "  (no help record for that name).",
+        "- WolfSymb messages (warnings such as `W_PRINCIPAL` or `W_IDENTIFIED`) print as `WolfSymb::msg` with",
+        "  their code and the result is returned.",
+        "- A Mathematica construct the converter cannot translate is reported as `E_UNSUPPORTED_DOMAIN` with",
+        "  the untranslated statement; nothing is evaluated.",
+        "",
+        "## Figures and the kernel library",
+        "",
+        "- Plots (`WPlot`, `WPlot3D`, `WContourPlot`, `WDensityPlot`, `WParametricPlot`, `WListPlot`, `WShow`,",
+        "  `WGraphicsGrid`) return the published figure, shown by `WolfViz` (`mathematica/WolfViz.wl`) as an SVG",
+        "  preview with a link to the offline interactive HTML ([graphics guide](visualization.md)).",
+        "- The LibraryLink functions `WSSeries`, `WSLimit`, `WSTogether`, `WSCancel`, `WSFactor`, `WSExpand`, `WSD`",
+        "  and `WolfSymbRun` call the C++ kernel directly, without Python (library `WolfSymbLink`, CMake preset",
+        "  `librarylink`; see [builds](builds.md)).",
+        "- `mathematica/TestWolfSymb.wl` is the package's test file (run it in a kernel).",
         "",
         "## Translation table",
         "",
-        "Generated by `tools/make_mathematica_package.py`. Script names are the `.ws` vocabulary; the Python",
-        "column names the `wolfsymb` function when there is one with that name.",
+        "Generated by `tools/make_mathematica_package.py` from the converter's name table. Script names are the",
+        "`.ws` vocabulary; the Python column names the `wolfsymb` function when there is one with that name; the",
+        "summary is the WolfSymb meaning from the [function reference](reference/index.md) (conventions such as",
+        "the elliptic parameter m = k² are Mathematica's). The converter itself (`wolfsymb convert file.m`) also",
+        "translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have no W-function.",
         "",
         "| Mathematica | Package | Script | Python | Summary |",
         "|---|---|---|---|---|",

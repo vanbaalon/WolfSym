@@ -35,8 +35,8 @@ fig.spec.to_dict()['data_context']['kind']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `labels` |  | `None` |  |
-| `donut` |  | `0` |  |
+| `labels` |  | `None` | category labels, one per position (default "1", "2", ...); a dict input supplies them from its keys |
+| `donut` |  | `0` | inner radius as a fraction of the outer radius, 0 <= donut < 0.9 (0: a full pie) |
 
 ## Related functions
 

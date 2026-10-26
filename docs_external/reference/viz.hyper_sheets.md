@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- The values F after k loops come from certified transport along the k-fold lasso; the constant step between neighbouring sheets is labelled when it is recognized.
+- Returns a Figure (`save('name.html')`, `show()`, `to_svg()`, `spec.to_dict()`).
+
 ## Examples
 
 ### Basic examples
@@ -39,10 +44,10 @@ s = Figure(wolfsymb.visual/4, 840×540, 17e6cb819c95)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `basepoint` |  | `None` |  |
-| `loops` |  | `2` |  |
+| `basepoint` |  | `None` | the exact base point of the loops (default: 1/2 for the points 0 and 1) |
+| `loops` |  | `2` | loops k = -loops..loops are drawn (default 2) |
 | `digits` |  | `20` | correct significant digits of numerical results |
-| `title` |  | `None` |  |
+| `title` |  | `None` | the figure title (None: generated from F) |
 
 ## Related functions
 

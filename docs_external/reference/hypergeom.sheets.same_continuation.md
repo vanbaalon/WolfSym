@@ -56,7 +56,7 @@ same_continuation(F, multi_loop(b, 0, 1, radius=R(1, 4)), [b], digits=15, values
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `digits` | int | `30` | correct significant digits of numerical results |
-| `values` |  | `None` |  |
+| `values` |  | `None` | parameter values {name or symbol: number} that override those stored in H (symbolic parameters must get values for the numerics) |
 
 ## Errors
 

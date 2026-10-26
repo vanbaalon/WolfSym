@@ -184,22 +184,28 @@ ENTRIES = [
          ["Stored as the reserved variadic head hypergeometricPFQ(p, q, a₁…aₚ, b₁…b_q, z) (version 1 of the head in "
           "CBOR and FacetIR); (p, q) = (0, 1), (1, 1), (2, 1) normalise to the fixed heads. Printed in Mathematica "
           "as HypergeometricPFQ[{a…}, {b…}, z].",
-          "Values: p ≤ q entire (acb_hypgeom_pfq); p = q + 1 for |z| < 1 (and 1F0 = (1 − z)^(−a) everywhere); "
-          "continuation of q+1Fq beyond the unit disc and the value at z = 1 are HG3/HG4 work and raise "
-          "`NoCertifiedMethod`, as do non-terminating p > q + 1 series (no value without a stated summation).",
+          "Values by `evaluate(..., backend='arb')`: p ≤ q entire (acb_hypgeom_pfq); p = q + 1 for |z| < 1 (and "
+          "1F0 = (1 − z)^(−a) everywhere). `evaluate` raises `NoCertifiedMethod` for q+1Fq at |z| ≥ 1 (its message "
+          "still says the continuation is not available): `hyper_eval` evaluates there, by certified ODE transport, "
+          "the convergent expansion at infinity or the value at z = 1 (hypergeom.pfq_near_one). Non-terminating "
+          "p > q + 1 series have no value without a stated summation (`hyper_eval(..., summation='mb')`).",
           COMMON, POLE,
-          "d/dz in closed form; a derivative in a parameter raises (HG4: parameter jets). Series in z at 0."],
+          "d/dz in closed form; a derivative in a parameter is the node hypergeometricPFQDerivative "
+          "(hypergeom.pfq_derivative_node). Series in z at 0."],
          ["hypergeometricPFQ([1, 2, 3], [4, 5], x)", "hypergeometricPFQ([a, b], [c], x)",
           "evaluate(hypergeometricPFQ([1, 2, 3], [Fraction(5, 2), Fraction(7, 2)], Fraction(1, 3)), backend='arb', digits=25)",
           "diff(hypergeometricPFQ([1, a, 2], [b, 3], x), x)"],
          scope=["to_mathematica(hypergeometricPFQ([1, 2, 3], [4, 5], x))", "series(hypergeometricPFQ([1, 2, 3], [4, 5], x), x, 0, 2)",
                 "evaluate(hypergeometricPFQ([-2, 1, 1], [], 5), backend='arb')"],
-         issues=["# raises: 3F2 beyond the unit disc needs analytic continuation (HG3/HG4)\n"
-                 "evaluate(hypergeometricPFQ([1, 2, 3], [4, 5], 2), backend='arb')"],
+         issues=["# raises: plain evaluate stops at |z| >= 1 for 3F2 ...\n"
+                 "evaluate(hypergeometricPFQ([1, 2, 3], [4, 5], 2), backend='arb')",
+                 "# ... hyper_eval continues it (certified transport or the expansion at infinity)\n"
+                 "r = hyper_eval(hypergeometricPFQ([1, 2, 3], [4, 5], 2), digits=15)\nr.value, r.method"],
          ws="hypergeometricPFQ({1, 2, 3}, {4, 5}, x)\nN(hypergeometricPFQ({1, 2, 3}, {5/2, 7/2}, 1/3), 15)",
          mma="HypergeometricPFQ[{a..}, {b..}, z]", tex="ₚF_q(a; b; z)", aliases=["HypergeometricPFQ"],
          errors={"E_PARAMETER_POLE": "a lower parameter at a pole of the ordinary function",
-                 "E_NO_CERTIFIED_METHOD": "q+1Fq with |z| >= 1, or a divergent p > q + 1 series"}),
+                 "E_NO_CERTIFIED_METHOD": "evaluate of q+1Fq with |z| >= 1 (use hyper_eval), or a divergent p > q + 1 "
+                                          "series without a summation"}),
     head("hypergeometricPFQRegularized",
          [("hypergeometricPFQRegularized(a_list, b_list, z)", "ₚF_q(a; b; z)/∏Γ(bⱼ), finite at the lower-parameter poles.")],
          ["With lower poles −mⱼ the series starts at K = max mⱼ + 1: z^K ∏(a)_K/(K! ∏Γ(b+K)) times a (p+1)F(q+1). Same "
@@ -587,3 +593,169 @@ for _e in ENTRIES:
             "hyper_plan(appellF4(Fraction(1, 3), Fraction(2, 5), Fraction(3, 4), Fraction(5, 6), -3, -2)).method"])
         _e.examples["Scripts"] = ["%ws\nhyperPlan(hypergeometricPFQ({1/3, 1/2, 1/4}, {3/2, 7/4}, 999/1000), 20)"]
 del _e
+
+# ---- option texts (the docstrings state several options in one paragraph; these are the per-option texts)
+_CONVENTION = ("'principal' (default): the radial continuation of the series (the Mittag-Leffler star), cuts approached "
+               "from below; 'mathematica': Mathematica's AppellF3 sheet where its rule is known (|x| < 1, or real "
+               "x > 1, y > 0 through the four-term F3 -> F2 formula), NoCertifiedMethod elsewhere. Only Appell heads "
+               "take 'mathematica'; univariate heads raise ValueError for it (they already follow Mathematica's "
+               "branches).")
+OPTION_TEXT = {
+    "hyper_eval": {"convention": _CONVENTION},
+    "hypergeom.hyper_plan": {
+        "z": "the value of the head's argument, substituted before planning (None: F's own argument)",
+        "substitutions": "values {symbol: number} substituted into F before planning",
+        "convention": _CONVENTION},
+}
+for _e in ENTRIES:
+    for _k, _v in OPTION_TEXT.get(_e.name, {}).items():
+        _o = _e.options.get(_k)
+        _e.options[_k] = dict(_o, doc=_v) if isinstance(_o, dict) else _v
+del _e
+
+# ---- result and plan objects, batches, the Appell planner (records for the remaining wolfsymb.hypergeom exports)
+_HSETUP = SETUP + "from wolfsymb.hypergeom import *\nR = Fraction\n"
+ENTRIES += [
+    entry("hypergeom.HyperResult",
+          [("HyperResult", "the result of hyper_eval: value, trust, plan, digits, sheet, path, warnings, enclosure, "
+                           "relation, method, crosscheck.")],
+          module="wolfsymb.hypergeom", aliases=["HyperResult", "EvalPlan"],
+          summary="The result object of hyper_eval: a certified value with its trust label, route and sheet.",
+          details=["`value`: a Ball (certified enclosure), or an exact Expr when the expression folds to a number; "
+                   "`enclosure`: the exact complex ball behind the Ball; `digits`: the requested digits.",
+                   "`trust`: 'symbolically_certified' (exact fold), 'numerically_enclosed' (certified ball) or "
+                   "'heuristic' (only with certified=False; warning W_HEURISTIC). `warnings` lists message codes "
+                   "(W_HEURISTIC, W_NEAR_SINGULAR).",
+                   "`plan`: a hypergeom.Plan (planned heads) or an EvalPlan (exact folds, head-free expressions, "
+                   "germs); both have `explain()`. `method` names the route, `sheet` is 'principal' or the sheet "
+                   "of the given path, `relation` the exact identity used (goal='symbolic_relation'), `crosscheck` "
+                   "the independent checks (crosscheck=True).",
+                   "Comparisons: `equals_exact(v)`, `agrees_with(other, digits)` (balls agree to digits), "
+                   "`overlaps(other)`."],
+          setup=_HSETUP,
+          examples={"Basic examples": ["r = hyper_eval(hypergeometric2F1(R(1, 3), R(1, 2), R(1, 5), z), z=3, digits=20)\n"
+                                       "r.value, r.trust, r.method, r.sheet",
+                                       "r.agrees_with(hyper_eval(hypergeometric2F1(R(1, 3), R(1, 2), R(1, 5), 3), digits=25), 18)",
+                                       "# an exact fold: z = 0 gives 1, symbolically certified, with an EvalPlan\n"
+                                       "r0 = hyper_eval(hypergeometric2F1(a, b, c, 0))\nr0.value, r0.trust, type(r0.plan).__name__"]},
+          related=["hyper_eval", "hypergeom.Plan", "Ball"], guides=G,
+          trust="the trust label is part of the result"),
+    entry("hypergeom.Plan",
+          [("Plan", "an evaluation plan from hyper_plan: the chosen route, the candidates with status and reason, "
+                    "cost and condition estimates; explain(), execute(digits), replay(), to_dict().")],
+          module="wolfsymb.hypergeom", aliases=["Plan"],
+          summary="The plan object of the hypergeometric planner: chosen route, rejected alternatives and costs.",
+          details=["`method` (the chosen edge), `nodes`/`edges` (the route), `candidates` (each with `method`, "
+                   "`status` - chosen, pruned, rejected, not_applicable - and `reason`), `estimated_cost` "
+                   "(microseconds, a deterministic model), `predicted_condition`, `trust`, `status` ('ok' or "
+                   "'no_certified_method'), `cached` (the method came from the plan cache).",
+                   "Parameter-shift plans also carry `anchor`, `anchor_shift`, `direction` (forward, backward_miller, "
+                   "olver, boundary_value, fallback), `avoids_parameter_poles` and `anchor_satisfies(condition)`.",
+                   "`execute(digits)` runs the route and returns a HyperResult (NoCertifiedMethod when the status is "
+                   "'no_certified_method'); `replay()` runs it again at the recorded digits; `to_dict()` is a "
+                   "JSON-able record; plans are deterministic functions of the input and the options."],
+          setup=_HSETUP,
+          examples={"Basic examples": ["p = hyper_plan(hypergeometric2F1(R(1, 3), R(1, 2), R(3, 4), 3 + I))\n"
+                                       "p.method, p.status, p.trust",
+                                       "[(c.method, c.status) for c in p.candidates][:4]",
+                                       "p.execute(20).value"]},
+          related=["hypergeom.hyper_plan", "hyper_eval", "hypergeom.HyperResult"], guides=G),
+    entry("hypergeom.hyper_eval_batch",
+          [("hypergeom.hyper_eval_batch(exprs, digits=30, **options)",
+            "hyper_eval of every expression with the plan cache on: nearby inputs with the same signature reuse the "
+            "method of the first plan.")],
+          module="wolfsymb.hypergeom",
+          summary="Certified evaluation of many hypergeometric expressions with cached plans (H-B17).",
+          details=["The plan signature is the region of the argument, the integer-difference flags of the parameters "
+                   "and the options; a cached method is still executed and certified for each input (only the "
+                   "planning is skipped). Other options are passed to hyper_eval.",
+                   "For many double-precision values use the fast path instead (hypergeom.fast.hyper_fast, "
+                   "evaluate_batch)."],
+          setup=_HSETUP,
+          examples={"Basic examples": ["rs = hyper_eval_batch([hypergeometric2F1(R(1, 3) + R(k, 100), R(1, 2), R(3, 4), 3) "
+                                       "for k in range(5)], digits=20)\n[r.plan.cached for r in rs], rs[0].value"]},
+          related=["hyper_eval", "hypergeom.hyper_plan", "hypergeom.fast.fast_evaluate_batch", "evaluate_batch"],
+          guides=G, trust="numerically_enclosed (each value certified)"),
+    entry("hypergeom.plan_appell",
+          [("hypergeom.plan_appell(e, digits=30, method='auto', goal='certified', allow=None, certified=True, "
+            "path=None, convention='principal')",
+            "the plan of an Appell head with numerical arguments: special_case, appell_series, pfaffian_transport or "
+            "mpmath (what hyper_plan does for appellF1..F4)."),
+           ("hypergeom.describe_appell(e)", "(kind, parameters, x, y) of an Appell call, or None."),
+           ("hypergeom.appell_series(e)", "(HornSeries with the head's parameters, the point (x, y) as exact "
+                                          "Gaussian rationals or None).")],
+          module="wolfsymb.hypergeom", aliases=["describe_appell", "appell_series", "APPELL_HEADS"],
+          summary="The planner of the Appell heads and its helpers (the bridge from appellF1..F4 to the Horn layer).",
+          details=["Candidates: `special_case` (an exact reduction to 2F1, hypergeom.appell.RULES), `appell_series` "
+                   "(the double series in C++ with a certified tail bound, near the origin), `pfaffian_transport` "
+                   "(the series at a scaled point, then certified Pfaffian transport along the radial path or the "
+                   "given path), `mpmath` (heuristic, certified=False only).",
+                   "`convention`: 'principal' (default: the radial continuation, limit from below on the cuts) or "
+                   "'mathematica' (Mathematica's AppellF3 sheet where its rule is known: the principal value for "
+                   "|x| < 1, the four-term F3 -> F2 formula for real x > 1, y > 0; NoCertifiedMethod elsewhere).",
+                   "`APPELL_HEADS` maps each head name to (kind, number of parameters, Horn constructor name)."],
+          options={"digits": "target digits", "method": "force one candidate", "goal": "as in hyper_plan",
+                   "allow": "restrict the candidates", "certified": "False admits the heuristic mpmath route",
+                   "path": "an exact polygon (points (x, y)) from near the origin: the value on that sheet",
+                   "convention": _CONVENTION},
+          setup=_HSETUP,
+          examples={"Basic examples": ["A = appellF1(R(1, 3), R(1, 2), R(2, 7), R(5, 4), -2, R(-3, 2))\n"
+                                       "describe_appell(A)",
+                                       "p = plan_appell(A, digits=15)\np.method, [(c.method, c.status) for c in p.candidates]",
+                                       "H, point = appell_series(A)\npoint, H.rank"],
+                    "Options": ["plan_appell(A, digits=15, method='auto', goal='certified', allow=None, certified=True, "
+                                "path=None, convention='principal').method"]},
+          related=["appellF1", "hypergeom.hyper_plan", "hypergeom.multi_eval"], guides=G),
+]
+for _e in ENTRIES:
+    if _e.name == "hypergeom.pfq_derivative_node":
+        _e.aliases = sorted(set(_e.aliases) | {"derivative_target"})
+        _e.usage = list(_e.usage) + [("hypergeom.derivative_target(e)",
+                                      "(a list, b list, z, mu orders, nu orders, z order) of a parameter-derivative "
+                                      "node, or None.")]
+        _e.examples.setdefault("Scope", []).append(
+            "from wolfsymb.hypergeom import derivative_target\n"
+            "derivative_target(diff(hypergeometric2F1(a, R(1, 2), R(3, 4), z), a))")
+del _e
+
+GUIDE["sections"] = list(GUIDE["sections"]) + [
+    ("Results, plans and batches", ["hypergeom.HyperResult", "hypergeom.Plan", "hypergeom.hyper_eval_batch",
+                                    "hypergeom.plan_appell"])]
+
+# ---- the fields of the result objects (constructor parameters; normally filled by hyper_eval / hyper_plan)
+for _e in ENTRIES:
+    if _e.name == "hypergeom.HyperResult":
+        _e.options = {
+            "sheet": "'principal' or the sheet (homotopy class) of the given path",
+            "path": "the continuation path when one was given (None otherwise)",
+            "warnings": "message codes raised on the way (W_HEURISTIC, W_NEAR_SINGULAR, W_PRECISION)",
+            "exact": "the exact value when the expression folded to a number (None otherwise)",
+            "enclosure": "the exact complex ball (CBall) behind `value`",
+            "relation": "the exact identity used by the route, when it has one (goal='symbolic_relation')",
+            "method": "the route that produced the value (arb_direct, transport, parameter_shifts, ...)",
+            "crosscheck": "results of the independent checks requested with crosscheck=True"}
+        _e.examples["Options"] = [
+            "# the fields are filled by hyper_eval; dataclasses.replace makes a modified copy\n"
+            "import dataclasses\n"
+            "r2 = dataclasses.replace(r, sheet=r.sheet, path=r.path, warnings=list(r.warnings), exact=r.exact,\n"
+            "                         enclosure=r.enclosure, relation=r.relation, method=r.method,\n"
+            "                         crosscheck=dict(r.crosscheck))\nr2.value == r.value, r2.enclosure is r.enclosure"]
+    if _e.name == "hypergeom.Plan":
+        _e.options = {
+            "warnings": "message codes attached while planning",
+            "cached": "True when the method came from the plan cache (cache=True)",
+            "signature": "the cache key: kind, region of the argument, integer-difference flags and options",
+            "prefactor": "accepted for compatibility and ignored"}
+        _e.examples["Options"] = [
+            "# plans are built by hyper_plan; the constructor takes the same fields\n"
+            "q = Plan(p.target, p.spec, p.digits, p.goal, p.requested_method, p.allow, p.certified, p.path,\n"
+            "         p.anchor_request, p.candidates, p.chosen, warnings=p.warnings, cached=p.cached,\n"
+            "         signature=p.signature, prefactor=None)\nq.method, q.signature[:5]"]
+del _e
+
+GUIDE["summary"] = GUIDE["summary"].rstrip() + (
+    " `evaluate(..., backend='arb')` is Arb's direct method; `hyper_eval` plans a certified route also where it "
+    "stops (q+1Fq at |z| >= 1 and at z = 1, far parameter shifts, resonant limits, divergent series under a stated "
+    "summation) and says how (`plan.explain()`). Appell heads take `convention='principal'` (the radial "
+    "continuation, cuts from below; default) or `'mathematica'` (Mathematica's AppellF3 sheet where its rule is "
+    "known). User guide: docs_external/hypergeometric.md.\n")

@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- Differentiates term by term: rational coefficients by the ordinary rule, each η-word by raising one index at a time (d/du η_s(u) = −s η_{s+1}(u) for depth 1), so the result stays in the algebra.
+- The result is canonical (`E.canonical`).
+
 ## Examples
 
 ### Basic examples

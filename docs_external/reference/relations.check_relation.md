@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.relations`
 
+## Details
+
+- The values are evaluated as balls at `digits` digits; "rejected" means the ball of Σ aᵢxᵢ excludes 0, which proves the relation false.
+- "consistent" is not a proof: use `prove_relation` for an exact proof.
+
 ## Examples
 
 ### Basic examples

@@ -84,7 +84,7 @@ EtaAlgebra(u, step=I).conventions['sigma']
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `step` |  | `None` | Shift step of the lattice on which the eta functions are defined; only the imaginary unit I is implemented, so None (default) and I are accepted and anything else raises NotImplementedError. |
-| `convention` | str | `'QSCWeakCoupling'` | Sign convention of the summation operator Sigma: 'QSCWeakCoupling' (default) solves Sigma[F](u + I) - Sigma[F](u) = F(u), 'C1' solves Sigma[F](u) - Sigma[F](u + I) = F(u); any other name raises NotImplementedError. |
+| `convention` | str | `'QSCWeakCoupling'` | Sign convention of the summation operator Sigma: 'QSCWeakCoupling' (default) solves `Sigma[F](u + I) - Sigma[F](u) = F(u)`, 'C1' solves `Sigma[F](u) - Sigma[F](u + I) = F(u)`; any other name raises NotImplementedError. |
 
 ## Algorithms and credits
 

@@ -13,9 +13,8 @@
 
 ## Details
 
-- `"mode"` is one of `"scatter"` (default), `"line"`, `"step"`, `"stem"`, `"area"`, `"lollipop"`...: see `viz.list_plot`. Other options: `"title"`, `"xlabel"`, `"ylabel"`, `"width"`, `"height"`, `"theme"`, `"color"` (a CSS color string), `"label"`. (`"quality"` is rejected: internal `TypeError`.)
+- `"mode"` is one of `"scatter"` (default), `"line"`, `"step"`, `"stem"`, `"area"`, `"lollipop"`...: see `viz.list_plot`. Other options: `"title"`, `"xlabel"`, `"ylabel"`, `"width"`, `"height"`, `"theme"`, `"color"` (a CSS color string), `"label"`, `"xrange"` and `"yrange"` (two-element lists). Other options (`"quality"`, ...) are a script error.
 - The data are exact numbers (integers, fractions) or float values from the script; rows have stable identities (`ids` in Python).
-- `"xrange"` and `"yrange"` are listed as options but fail here (`Object of type Expr is not JSON serializable`): use `viz.list_plot(..., xrange=(lo, hi))` from Python.
 - The value is a `Figure`; the echo is `Figure(<schema>, <width>x<height>, <hash>)` (the hash identifies the specification). It is stored in the script's figure list (at most 64 per script, used by `wolfsymb run --figures` and `--md`).
 - Mathematica: `ListPlot` (points) and `ListLinePlot` (`"mode" -> "line"`).
 
@@ -46,10 +45,12 @@ d = fig.spec.to_dict()
 ```ws
 listPlot({{1, 2}, {2, 5}, {3, 4}}, "mode" -> "line", "title" -> "trend")
 listPlot({{1, 2}, {2, 5}}, "color" -> "#b94d31", "label" -> "d")
+listPlot({{1, 2}, {2, 5}}, "xrange" -> {0, 3}, "yrange" -> {0, 6})
 ```
 ```text
 Figure(wolfsymb.visual/4, 840×540, 590b8b16ad91)
 Figure(wolfsymb.visual/4, 840×540, 9e2f2413bebf)
+Figure(wolfsymb.visual/4, 840×540, 6ef8a6614aae)
 ```
 
 ## Related functions

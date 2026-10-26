@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Analytic cumulative ribbons, resampled from retained boundary expressions.
+
 ## Examples
 
 ### Basic examples
@@ -33,7 +37,11 @@ fig = viz.stacked_curves([a*x, x*x], variable=x, x=(0, 1), parameters={a: viz.sl
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `variable` |  | `None` | the variable the operation acts in |
-| `parameters` |  | `None` |  |
+| `parameters` |  | `None` | a mapping symbol -> `viz.slider(...)`, `viz.selector(...)` or a fixed number for the parameters of the expressions |
+
+## Related functions
+
+[`viz.fill_between`](viz.fill_between.md) · [`viz.recheck_enclosures`](viz.recheck_enclosures.md) · [`viz.polar`](viz.polar.md) · [`viz.parametric`](viz.parametric.md) · [`enclosure_plot`](enclosure_plot.md)
 
 ## Guides
 

@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.list_plot`: extra keyword options set the series style (`color`, `label`, `ids`, `marker_size`, ...) and the figure (`title`, `xlabel`, `ylabel`, `width`, `height`, `theme`, scales and ticks).
+
 ## Examples
 
 ### Basic examples
@@ -32,7 +36,11 @@ fig.spec.to_dict()['data_context']['angular_unit']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `degrees` |  | `False` |  |
+| `degrees` |  | `False` | angles are in degrees (default: radians) |
+
+## Related functions
+
+[`viz.errorbar`](viz.errorbar.md) · [`viz.stacked_area`](viz.stacked_area.md) · [`viz.band`](viz.band.md) · [`viz.bubble`](viz.bubble.md) · [`viz.area`](viz.area.md)
 
 ## Guides
 

@@ -44,9 +44,9 @@ L, L.singular_points()
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `variable` | Expr \| None | `None` | in p_k (numbers or closed expressions), or a polynomial Expr in ``variable``. |
-| `singular` |  | `None` | ``singular`` optionally lists the finite singular points exactly (they are otherwise isolated numerically, and identified with exact Gaussian rationals when p_r vanishes there). |
-| `name` | str | `''` | the display name of the result |
+| `variable` | Expr \| None | `None` | the variable when the coefficients are given as polynomial expressions instead of coefficient lists |
+| `singular` |  | `None` | the finite singular points, exactly (otherwise isolated numerically from the leading coefficient) |
+| `name` | str | `''` | a display name |
 
 ## Related functions
 

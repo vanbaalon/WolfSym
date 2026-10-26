@@ -48,8 +48,8 @@ multi_eval(H, (R(-9, 4), R(-11, 6)), digits=20).value
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `x` |  | `None` |  |
-| `y` |  | `None` |  |
+| `x` |  | `None` | the symbol of the first variable (default: the symbol x) |
+| `y` |  | `None` | the symbol of the second variable (default: the symbol y) |
 
 ## Algorithms and credits
 

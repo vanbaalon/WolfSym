@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- method 'lab' needs an elementary closed form (hyper_simplify); 'transport' works for any germ: F_k = e₀ Φ(b → z) T^k Y(b) over the plane slit along rays from the singular points.
+- Returns a Figure (`save('name.html')`, `show()`, `to_svg()`, `spec.to_dict()`).
+
 ## Examples
 
 ### Basic examples
@@ -49,18 +54,18 @@ u = Figure(wolfsymb.visual/5, 840×600, 12cc7197c72b)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `around` |  | `None` | ``method="transport"``: ``sheets`` sheets F_k (k = 0, 1, ...; loops around ``around``) from sheet_values as 3D meshes (height = Re, Im or \|F\| by ``component``; color = sheet) over the slit plane, with the continuation path lifted onto its sheets. |
-| `sheets` |  | `3` | ``method="lab"``: the complex laboratory of viz.complex_lab with ``riemann=True`` on F's elementary closed form (hyper_simplify), with ``path`` (complex points) and ``sheets`` (1-5) -- the existing log/power sheet machinery. |
-| `component` |  | `'im'` | ``method="transport"``: ``sheets`` sheets F_k (k = 0, 1, ...; loops around ``around``) from sheet_values as 3D meshes (height = Re, Im or \|F\| by ``component``; color = sheet) over the slit plane, with the continuation path lifted onto its sheets. |
-| `x` |  | `'(-2.0, 3.0)'` |  |
-| `y` |  | `'(-2.0, 2.0)'` |  |
-| `resolution` |  | `33` |  |
-| `path` |  | `None` | ``method="lab"``: the complex laboratory of viz.complex_lab with ``riemann=True`` on F's elementary closed form (hyper_simplify), with ``path`` (complex points) and ``sheets`` (1-5) -- the existing log/power sheet machinery. |
-| `basepoint` |  | `None` |  |
+| `around` |  | `None` | the singular point the sheets wind around (default: the branch point) |
+| `sheets` |  | `3` | number of sheets (1-5 for method 'lab'; default 3) |
+| `component` |  | `'im'` | the height of the 3D sheets: 're', 'im' (default) or 'abs' |
+| `x` |  | `'(-2.0, 3.0)'` | the real-part range (min, max) of the sampled rectangle |
+| `y` |  | `'(-2.0, 2.0)'` | the imaginary-part range (min, max) of the sampled rectangle |
+| `resolution` |  | `33` | grid points per axis |
+| `path` |  | `None` | a continuation path (complex points) lifted onto its sheets |
+| `basepoint` |  | `None` | the exact base point of the loops (default: 1/2 for the points 0 and 1) |
 | `digits` |  | `20` | correct significant digits of numerical results |
-| `method` |  | `'auto'` | ``method="lab"``: the complex laboratory of viz.complex_lab with ``riemann=True`` on F's elementary closed form (hyper_simplify), with ``path`` (complex points) and ``sheets`` (1-5) -- the existing log/power sheet machinery. |
-| `clip` |  | `None` |  |
-| `title` |  | `None` |  |
+| `method` |  | `'auto'` | 'lab' (viz.complex_lab with riemann=True on F's elementary closed form), 'transport' (3D sheets from the certified monodromy and FP64 transport) or 'auto' (default: the laboratory when hyper_simplify finds a closed form) |
+| `clip` |  | `None` | the height range (min, max) kept in the 3D view (default: the central range plus a margin) |
+| `title` |  | `None` | the figure title (None: generated from F) |
 
 ## Algorithms and credits
 

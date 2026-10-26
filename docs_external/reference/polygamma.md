@@ -70,6 +70,19 @@ series(polygamma(0, x), x, 0, 1)
 ! UnsupportedDomainError: series: polygamma at a pole is not supported yet
 ```
 
+### Scripts
+
+```ws
+polygamma(0, 1)
+N(polygamma(1, 1/4), 20)
+diff[x](polygamma(0, x))
+```
+```text
+polygamma(0, 1)
+17.197329154507110739
+polygamma(1, x)
+```
+
 ## Algorithms and credits
 
 - Stirling's series log Γ(a) = (a − ½) log a − a + ½ log 2π + Σ B₂ₖ/(2k(2k−1) a^(2k−1)), the asymptotic

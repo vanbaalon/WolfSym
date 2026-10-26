@@ -45,17 +45,17 @@ w = Figure(wolfsymb.visual/3, 1200×474, c754685bd6f5)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `x` |  | `'(-1.5, 1.5)'` |  |
-| `y` |  | `'(-1.5, 1.5)'` |  |
-| `y0` |  | `0.5` | Appell F1(a; b1, b2; c; x, y): (1) a real (x, y) slice (``component`` "re", "im" or "abs") with the singular locus x y (x-1)(y-1)(x-y) = 0 and the convergence square max(\|x\|, \|y\|) < 1; (2) the complex x-plane at y = ``y0`` (\|y0\| < 1, domain coloring) with the singular points x = 0, 1, y0 and the cut x in (1, inf). Values by single sums of the fast 2F1 (appell_f1_values); blank where neither sum applies. |
-| `resolution` |  | `41` |  |
-| `component` |  | `'re'` | Appell F1(a; b1, b2; c; x, y): (1) a real (x, y) slice (``component`` "re", "im" or "abs") with the singular locus x y (x-1)(y-1)(x-y) = 0 and the convergence square max(\|x\|, \|y\|) < 1; (2) the complex x-plane at y = ``y0`` (\|y0\| < 1, domain coloring) with the singular points x = 0, 1, y0 and the cut x in (1, inf). Values by single sums of the fast 2F1 (appell_f1_values); blank where neither sum applies. |
-| `complex_x` |  | `'(-2.0, 3.0)'` |  |
-| `complex_y` |  | `'(-2.0, 2.0)'` |  |
-| `tol` |  | `1e-10` |  |
-| `threads` |  | `None` |  |
-| `title` |  | `None` |  |
-| `width` |  | `1200` |  |
+| `x` |  | `'(-1.5, 1.5)'` | the x range of the real slice |
+| `y` |  | `'(-1.5, 1.5)'` | the y range of the real slice |
+| `y0` |  | `0.5` | the fixed y of the complex x-plane panel (\|y0\| < 1) |
+| `resolution` |  | `41` | grid points per axis |
+| `component` |  | `'re'` | the real-slice value shown: 're' (default), 'im' or 'abs' |
+| `complex_x` |  | `'(-2.0, 3.0)'` | the real-part range of the complex x-plane |
+| `complex_y` |  | `'(-2.0, 2.0)'` | the imaginary-part range of the complex x-plane |
+| `tol` |  | `1e-10` | relative tolerance of the fast path's error estimate; points above it are recomputed by Arb (default 1e-10) |
+| `threads` |  | `None` | worker threads of the fast path (None: automatic for large batches) |
+| `title` |  | `None` | the figure title (None: generated from F) |
+| `width` |  | `1200` | the figure width in pixels |
 
 ## Related functions
 

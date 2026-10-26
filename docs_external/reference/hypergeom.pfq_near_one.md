@@ -64,7 +64,7 @@ UndefinedValueError
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `digits` | int | `30` | correct significant digits of numerical results |
-| `crosscheck` | bool | `False` | ``crosscheck=True`` also computes the value by the other route and requires overlap. |
+| `crosscheck` | bool | `False` | True also computes the value by an independent route (Buhring's formula or mpmath at z = 1, the other transport route elsewhere) and raises NoCertifiedMethod when they disagree |
 
 ## Errors
 

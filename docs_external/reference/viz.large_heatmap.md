@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Finite regular grid; viewport tiles use exact source-cell means and counts.
+
 ## Examples
 
 ### Basic examples
@@ -33,10 +37,14 @@ d = fig.spec.to_dict()
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `x` |  | `'(0, 1)'` |  |
-| `y` |  | `'(0, 1)'` |  |
-| `colors` |  | `'viridis'` |  |
-| `color_range` |  | `None` |  |
+| `x` |  | `'(0, 1)'` | (lo, hi) of the grid along x |
+| `y` |  | `'(0, 1)'` | (lo, hi) of the grid along y |
+| `colors` |  | `'viridis'` | a palette name ("viridis", "diverging", "gray", "heat", "phase") or a list of colors |
+| `color_range` |  | `None` | (lo, hi) of the color scale (default: the range of the values) |
+
+## Related functions
+
+[`viz.large_list_plot`](viz.large_list_plot.md) · [`viz.unpack_data`](viz.unpack_data.md) · [`viz.VisualSpec`](viz.VisualSpec.md) · [`viz.verify_publication`](viz.verify_publication.md) · [`viz.Figure`](viz.Figure.md)
 
 ## Guides
 

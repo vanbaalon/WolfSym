@@ -8,10 +8,10 @@
 ## Details
 
 - Stored as the reserved variadic head hypergeometricPFQ(p, q, a₁…aₚ, b₁…b_q, z) (version 1 of the head in CBOR and FacetIR); (p, q) = (0, 1), (1, 1), (2, 1) normalise to the fixed heads. Printed in Mathematica as HypergeometricPFQ[{a…}, {b…}, z].
-- Values: p ≤ q entire (acb_hypgeom_pfq); p = q + 1 for |z| < 1 (and 1F0 = (1 − z)^(−a) everywhere); continuation of q+1Fq beyond the unit disc and the value at z = 1 are HG3/HG4 work and raise `NoCertifiedMethod`, as do non-terminating p > q + 1 series (no value without a stated summation).
+- Values by `evaluate(..., backend='arb')`: p ≤ q entire (acb_hypgeom_pfq); p = q + 1 for |z| < 1 (and 1F0 = (1 − z)^(−a) everywhere). `evaluate` raises `NoCertifiedMethod` for q+1Fq at |z| ≥ 1 (its message still says the continuation is not available): `hyper_eval` evaluates there, by certified ODE transport, the convergent expansion at infinity or the value at z = 1 (hypergeom.pfq_near_one). Non-terminating p > q + 1 series have no value without a stated summation (`hyper_eval(..., summation='mb')`).
 - Values: certified balls by Arb (`evaluate(..., backend='arb')`, `evaluate_batch`), precision escalated until the requested digits hold; a terminating series (an upper parameter −n) is summed exactly as a polynomial, also when a lower parameter −m with m ≥ n would be a pole of the infinite series (Mathematica's convention). L0 folds only trivial values: z = 0 → 1 (regularized: 1/∏Γ(b), 0 at a pole) and a zero upper parameter; nothing else is expanded (`hyper_simplify` does that).
 - The ordinary function raises `ParameterPole` (E_PARAMETER_POLE) at a lower parameter 0, −1, −2, … unless the series terminates first; the Regularized form is finite there. In batches a parameter pole is `nonfinite`.
-- d/dz in closed form; a derivative in a parameter raises (HG4: parameter jets). Series in z at 0.
+- d/dz in closed form; a derivative in a parameter is the node hypergeometricPFQDerivative (hypergeom.pfq_derivative_node). Series in z at 0.
 - Mathematica `HypergeometricPFQ[{a..}, {b..}, z]`; LaTeX ₚF_q(a; b; z); FacetIR, CBOR and scripts use the native name; the converter maps the Mathematica name and mathematica/WolfSymb.wl defines `WHypergeometricPFQ`.
 
 ## Examples
@@ -72,11 +72,20 @@ evaluate(hypergeometricPFQ([-2, 1, 1], [], 5), backend='arb')
 ### Possible issues
 
 ```python
-# raises: 3F2 beyond the unit disc needs analytic continuation (HG3/HG4)
+# raises: plain evaluate stops at |z| >= 1 for 3F2 ...
 evaluate(hypergeometricPFQ([1, 2, 3], [4, 5], 2), backend='arb')
 ```
 ```text
-! NoCertifiedMethod: hypergeometricPFQ: |z| >= 1 for a q+1Fq series needs analytic continuation (not available yet: HG3/HG4)
+! NoCertifiedMethod: hypergeometricPFQ: |z| >= 1 for a q+1Fq series needs analytic continuation: use hyper_eval (the planner continues it: transport, expansion at infinity, unit argument)
+```
+
+```python
+# ... hyper_eval continues it (certified transport or the expansion at infinity)
+r = hyper_eval(hypergeometricPFQ([1, 2, 3], [4, 5], 2), digits=15)
+r.value, r.method
+```
+```text
+= (Ball(real='1.7933900975489431076223952502786599455', imag='-1.6074755989986851851166427529981189423', radius=5.10e-31, certified=True), 'transport')
 ```
 
 ### Scripts
@@ -93,7 +102,7 @@ hypergeometricPFQ(3, 2, 1, 2, 3, 4, 5, x)
 ## Errors
 
 - `E_PARAMETER_POLE`: a lower parameter at a pole of the ordinary function
-- `E_NO_CERTIFIED_METHOD`: q+1Fq with |z| >= 1, or a divergent p > q + 1 series
+- `E_NO_CERTIFIED_METHOD`: evaluate of q+1Fq with |z| >= 1 (use hyper_eval), or a divergent p > q + 1 series without a summation
 
 ## Algorithms and credits
 

@@ -66,4 +66,4 @@ N(weierstrassSigma(1/2, 2, 3), 10)
 
 ## Guides
 
-[Integration and elliptic integrals](guide-integration.md)
+[Integration, summation and elliptic integrals](guide-integration.md)

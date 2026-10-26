@@ -258,6 +258,7 @@ WS_SCRIPTS = {
     'levi_civita': 'L := indexSpace("L", 3)\nindices(L, a, b, c, d)\neps := leviCivita(L, 1)\ncanonicalize(eps(a, b, c) eps(-a, -b, -d))',
     'tensor_reduce': 'L := indexSpace("L", 4)\nindices(L, a, b, c, d)\nR := tensorHead("R", {L, L, L, L}, riemannSymmetry())\ntensorReduce(R(a, b, c, d) + R(a, c, d, b) + R(a, d, b, c))',
     'tensor_basis': 'L := indexSpace("L", 4)\nR := riemannTensor(L)\ntensorBasis({R, R})',
+    'riemann_tensor': 'L := indexSpace("L", 4)\nindices(L, a, b, c, d)\nR := riemannTensor(L)\ntensorReduce(R(a, b, c, d) + R(a, c, d, b) + R(a, d, b, c))',
     'covariant_derivative': 'L := indexSpace("L", 3)\nindices(L, a, b, c)\nT := tensorHead("T", {L, L}, symmetric(2))\nnabla(T(a, b), -c)\ncovariantDerivative(T(a, b), -c)',
 }
 for _e in ENTRIES:
@@ -280,3 +281,16 @@ OPTION_EXAMPLES = {
 for _e in ENTRIES:
     if _e.name in OPTION_EXAMPLES:
         _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])
+
+
+DETAILS = {
+    "symmetric": ["Slots are zero-based positions among the n slots of a tensor head; the generators (transpositions "
+                  "of neighbouring slots) are passed as the `symmetry` of `tensor_head`.",
+                  "`canonicalize_indices` then sorts the symmetric slots."],
+    "antisymmetric": ["Slots are zero-based positions among the n slots; each transposition of two of them changes "
+                      "the sign, so a term with two equal or contracted symmetric indices in those slots is zero.",
+                      "Pass the result as the `symmetry` of `tensor_head`."],
+}
+for _e in ENTRIES:
+    if _e.name in DETAILS and not _e.details:
+        _e.details = DETAILS[_e.name]

@@ -10,7 +10,7 @@
 
 ## Details
 
-- Parameter m, as Mathematica's `EllipticK[m]` (not the modulus k = √m). Cut m ∈ (1, ∞); on it the values agree with Mathematica (K(2) = 1.3110… − 1.3110… i). K(1) is infinite. Only the complete integrals (`EllipticE[phi, m]` is not supported).
+- Parameter m, as Mathematica's `EllipticK[m]` (not the modulus k = √m). Cut m ∈ (1, ∞); on it the values agree with Mathematica (K(2) = 1.3110… − 1.3110… i). K(1) is infinite. ellipticE has two forms by arity, as in Mathematica: ellipticE(m) is the complete integral, ellipticE(phi, m) the incomplete one (see `ellipticF`); Π is `ellipticPi`.
 - L0: K(0) = E(0) = π/2, E(1) = 1. K′(m) = (E − (1 − m)K)/(2m(1 − m)), E′(m) = (E − K)/(2m). No C code.
 - Values: certified by Arb (`acb_hypgeom_*`, `acb_elliptic_*`), also through `evaluate_batch`. Singular points (Y₀(0), K(1), Ei(0)) give `nonfinite` in batches. The catalogue (`function_catalogue()`) lists the backends: real C code only where libm has the function.
 - Mathematica: `EllipticK[m]`.

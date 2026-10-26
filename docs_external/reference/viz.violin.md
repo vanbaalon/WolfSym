@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Drawn as a scene of primitives derived from the supplied data; extra keyword options are figure options such as `title`, `xlabel`, `ylabel`, `width`, `height` and `theme`. Each primitive carries its source values as metadata (shown on hover).
+
 ## Examples
 
 ### Basic examples
@@ -31,8 +35,12 @@ fig.spec.to_dict()['data_context']['groups'][0]['bandwidth']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `labels` |  | `None` |  |
-| `bandwidth` |  | `None` |  |
+| `labels` |  | `None` | category labels, one per position (default "1", "2", ...); a dict input supplies them from its keys |
+| `bandwidth` |  | `None` | Gaussian kernel bandwidth (default: Silverman's rule 1.06 sigma n^(-1/5) with the effective sample size) |
+
+## Related functions
+
+[`viz.box`](viz.box.md) · [`viz.quantile`](viz.quantile.md) · [`viz.rug`](viz.rug.md) · [`viz.qq`](viz.qq.md) · [`viz.kde`](viz.kde.md)
 
 ## Guides
 

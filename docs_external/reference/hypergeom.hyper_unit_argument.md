@@ -52,8 +52,8 @@ hyper_unit_argument([r(1, 3), r(1, 2), r(2, 3)], b=[r(3, 2), 1], variable=x, dig
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `b` |  | `None` |  |
-| `variable` |  | `None` | the variable the operation acts in |
+| `b` |  | `None` | the lower parameters when F is given as the list of upper parameters |
+| `variable` |  | `None` | the variable of the leading term (default: the head's symbolic argument, else z) |
 | `digits` | int | `30` | correct significant digits of numerical results |
 
 ## Algorithms and credits

@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Re-evaluate retained boxes; return statuses and containment of new bounds.
+
 ## Examples
 
 ### Options
@@ -22,6 +26,10 @@ viz.recheck_enclosures(fig, prec=64)[0]
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `prec` |  | `128` | working precision in bits |
+
+## Related functions
+
+[`viz.stacked_curves`](viz.stacked_curves.md) · [`viz.fill_between`](viz.fill_between.md) · [`viz.polar`](viz.polar.md) · [`viz.parametric`](viz.parametric.md) · [`enclosure_plot`](enclosure_plot.md)
 
 ## Guides
 

@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Panels: plane with path, values, argument, certainty, sheets and monodromy (when F has a branch point), Riemann sheets with riemann=True. One linked offline HTML document (`save('germ.html')`).
+
 ## Examples
 
 ### Basic examples
@@ -41,16 +45,16 @@ v = Figure(wolfsymb.visual/3, 1200×1294, b1143b374125)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `around` |  | `None` |  |
-| `loops` |  | `2` |  |
-| `x` |  | `None` |  |
-| `y` |  | `None` |  |
-| `resolution` |  | `64` |  |
+| `around` |  | `None` | the singular point for the sheets and monodromy panels (default: the branch point) |
+| `loops` |  | `2` | loops k = -loops..loops in the sheets panel (default 2) |
+| `x` |  | `None` | the real-part range (min, max) of the sampled rectangle of the plane panel |
+| `y` |  | `None` | the imaginary-part range (min, max) of the sampled rectangle of the plane panel |
+| `resolution` |  | `64` | grid points per axis |
 | `digits` |  | `20` | correct significant digits of numerical results |
-| `samples` |  | `10` |  |
-| `riemann` |  | `False` |  |
-| `title` |  | `None` |  |
-| `width` |  | `1200` |  |
+| `samples` |  | `10` | FP64 points per path segment |
+| `riemann` |  | `False` | True adds the Riemann-sheet panel |
+| `title` |  | `None` | the figure title (None: generated from F) |
+| `width` |  | `1200` | the figure width in pixels |
 
 ## Related functions
 

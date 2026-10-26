@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Every 2D primitive takes the style options `stroke`, `fill`, `width`, `opacity`, `dash`, `linecap`, `linejoin`, `size`, `font_size` (or `style=viz.style(...)`), and `id`, `name`, `transform` (a `viz.Transform`), `coordinates` ("inherit", "data", "panel" or "pixel"), `clip` (xmin, ymin, xmax, ymax) and `metadata` (a JSON object). Show primitives with `viz.graphics([...])` or add them to a figure with `fig.with_primitives(...)`.
+
 ## Examples
 
 ### Basic examples
@@ -15,6 +19,10 @@
 ```text
 = ['path']
 ```
+
+## Related functions
+
+[`viz.path`](viz.path.md) · [`viz.text`](viz.text.md) · [`viz.disk`](viz.disk.md) · [`viz.annotation`](viz.annotation.md) · [`viz.ellipse`](viz.ellipse.md)
 
 ## Guides
 

@@ -37,7 +37,7 @@ fig = viz.abs_arg(exp(I*a*x), variable=x, x=(0, 6), parameters={a: viz.slider(0,
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `variable` |  | `None` | the variable the operation acts in |
-| `parameters` |  | `None` |  |
+| `parameters` |  | `None` | a mapping symbol -> `viz.slider(...)`, `viz.selector(...)` or a fixed number for the parameters of the expressions |
 
 ## Related functions
 

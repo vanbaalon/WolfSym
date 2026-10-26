@@ -95,19 +95,20 @@ $wfunctions = {{"Abs", "abs"}, {"Accumulate", "accumulate"}, {"AiryAi", "airyAi"
   {"OddQ", "oddQ"}, {"Outer", "outer"}, {"PadLeft", "padLeft"}, {"PadRight", "padRight"},
   {"ParametricPlot", "parametricPlot"}, {"Partition", "partition"}, {"Permutations", "permutations"},
   {"Piecewise", "piecewise"}, {"Plot", "plot"}, {"Plot3D", "plot3d"}, {"Pochhammer", "pochhammer"},
-  {"PolyLog", "polyLog"}, {"Position", "position"}, {"PowerExpand", "powerExpand"}, {"Prepend", "prepend"},
-  {"Product", "product"}, {"Quotient", "quotient"}, {"Range", "range"}, {"Rationalize", "rationalize"},
-  {"Re", "re"}, {"Reap", "reap"}, {"Residue", "residue"}, {"Rest", "rest"}, {"Reverse", "reverse"},
-  {"Riffle", "riffle"}, {"Round", "round"}, {"Sec", "sec"}, {"Sech", "sech"}, {"Series", "series"},
-  {"SeriesCoefficient", "seriesCoefficient"}, {"Show", "overlayPlot"}, {"Sign", "sign"},
-  {"Signature", "signature"}, {"Simplify", "simplify"}, {"Sin", "sin"}, {"SinIntegral", "sinIntegral"},
-  {"Sinh", "sinh"}, {"SinhIntegral", "sinhIntegral"}, {"Solve", "solve"}, {"Sort", "sort"}, {"Sow", "sow"},
-  {"Sqrt", "sqrt"}, {"StringJoin", "stringJoin"}, {"StringReplace", "stringReplace"},
-  {"StringRiffle", "stringRiffle"}, {"Subsets", "subsets"}, {"Sum", "sum"}, {"Take", "take"}, {"Tan", "tan"},
-  {"Tanh", "tanh"}, {"Thread", "thread"}, {"ToString", "toString"}, {"Together", "together"},
-  {"Total", "total"}, {"Tr", "trace"}, {"Transpose", "transpose"}, {"TrigExpand", "trigExpand"},
-  {"TrigReduce", "trigReduce"}, {"TrigToExp", "trigToExp"}, {"Tuples", "tuples"}, {"Union", "union"},
-  {"UnitStep", "unitStep"}, {"Variables", "variables"}, {"Zeta", "zeta"}};
+  {"PolyGamma", "polygamma"}, {"PolyLog", "polyLog"}, {"Position", "position"},
+  {"PowerExpand", "powerExpand"}, {"Prepend", "prepend"}, {"Product", "product"}, {"Quotient", "quotient"},
+  {"Range", "range"}, {"Rationalize", "rationalize"}, {"Re", "re"}, {"Reap", "reap"}, {"Residue", "residue"},
+  {"Rest", "rest"}, {"Reverse", "reverse"}, {"Riffle", "riffle"}, {"Round", "round"}, {"Sec", "sec"},
+  {"Sech", "sech"}, {"Series", "series"}, {"SeriesCoefficient", "seriesCoefficient"},
+  {"Show", "overlayPlot"}, {"Sign", "sign"}, {"Signature", "signature"}, {"Simplify", "simplify"},
+  {"Sin", "sin"}, {"SinIntegral", "sinIntegral"}, {"Sinh", "sinh"}, {"SinhIntegral", "sinhIntegral"},
+  {"Solve", "solve"}, {"Sort", "sort"}, {"Sow", "sow"}, {"Sqrt", "sqrt"}, {"StringJoin", "stringJoin"},
+  {"StringReplace", "stringReplace"}, {"StringRiffle", "stringRiffle"}, {"Subsets", "subsets"},
+  {"Sum", "sum"}, {"Take", "take"}, {"Tan", "tan"}, {"Tanh", "tanh"}, {"Thread", "thread"},
+  {"ToString", "toString"}, {"Together", "together"}, {"Total", "total"}, {"Tr", "trace"},
+  {"Transpose", "transpose"}, {"TrigExpand", "trigExpand"}, {"TrigReduce", "trigReduce"},
+  {"TrigToExp", "trigToExp"}, {"Tuples", "tuples"}, {"Union", "union"}, {"UnitStep", "unitStep"},
+  {"Variables", "variables"}, {"Zeta", "zeta"}};
 (* END GENERATED W-FUNCTIONS *)
 
 $here = DirectoryName[$InputFileName];

@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom`
 
+## Details
+
+- The series is summed at a scaled point s·point with a certified tail bound, then carried to the point by Pfaffian transport along the radial segment; points on a component through the origin use the restricted system. Equivalent to multi_eval(H, point).germ.
+
 ## Examples
 
 ### Basic examples
@@ -40,7 +44,7 @@ multi_germ(F, (R(1, 2), R(1, 4)), digits=20, values=vals).value
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `digits` | int | `30` | correct significant digits of numerical results |
-| `values` |  | `None` |  |
+| `values` |  | `None` | parameter values {name or symbol: number} that override those stored in H (symbolic parameters must get values for the numerics) |
 
 ## Errors
 

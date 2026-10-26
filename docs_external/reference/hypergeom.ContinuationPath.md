@@ -69,7 +69,8 @@ ContinuationPath(0, waypoints=[1 + I, 3 + I], end=3)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `waypoints` |  | `'()'` | ``ContinuationPath(start, waypoints=(...), end=...)`` or ``ContinuationPath([z0, z1, ...])``. |
+| `waypoints` |  | `'()'` | intermediate vertices when the path is given as ContinuationPath(start, waypoints=..., end=...) |
+| `end` |  | `None` | the last vertex in the start/waypoints/end form |
 
 ## Related functions
 

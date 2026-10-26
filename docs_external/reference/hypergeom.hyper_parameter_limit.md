@@ -82,13 +82,13 @@ a * b * z * hypergeometric2F1Regularized(a + 1, b + 1, 2, z)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `values` |  | `None` | The limit of F as parameters approach ``values`` ({parameter: value}). - Regular point: the function there; Removable: the cancelled series (a ParameterLimit with the jet); a regularized family at a lower-parameter pole: the closed form prod (a)_{m+1} X^{m+1} pFq~(a+m+1; b'+m+1, m+2; X); an ordinary function at a pole raises ParameterPole (with the order and the residue in ``data``) — never silently replaced by the regularized family (HGE §12.2). - ``at=1`` / ``at=oo`` (2F1): the resonant limit of the connection formula at z = 1 (c - a - b -> m) or z = oo (a - b -> m), expanded as a whole (a ResonantLimit; ``order`` > 0 also gives the higher coefficients in delta). |
-| `constraint` |  | `None` | ``constraint=c - a - b, value=m`` is the same request in HGE §12.2's form. |
-| `value` |  | `None` | ``constraint=c - a - b, value=m`` is the same request in HGE §12.2's form. |
-| `at` |  | `None` | - Regular point: the function there; Removable: the cancelled series (a ParameterLimit with the jet); a regularized family at a lower-parameter pole: the closed form prod (a)_{m+1} X^{m+1} pFq~(a+m+1; b'+m+1, m+2; X); an ordinary function at a pole raises ParameterPole (with the order and the residue in ``data``) — never silently replaced by the regularized family (HGE §12.2). - ``at=1`` / ``at=oo`` (2F1): the resonant limit of the connection formula at z = 1 (c - a - b -> m) or z = oo (a - b -> m), expanded as a whole (a ResonantLimit; ``order`` > 0 also gives the higher coefficients in delta). |
-| `order` | int | `0` | - Regular point: the function there; Removable: the cancelled series (a ParameterLimit with the jet); a regularized family at a lower-parameter pole: the closed form prod (a)_{m+1} X^{m+1} pFq~(a+m+1; b'+m+1, m+2; X); an ordinary function at a pole raises ParameterPole (with the order and the residue in ``data``) — never silently replaced by the regularized family (HGE §12.2). - ``at=1`` / ``at=oo`` (2F1): the resonant limit of the connection formula at z = 1 (c - a - b -> m) or z = oo (a - b -> m), expanded as a whole (a ResonantLimit; ``order`` > 0 also gives the higher coefficients in delta). |
-| `approach` | str | `'analytic'` |  |
-| `branch` | str | `'principal'` |  |
+| `values` |  | `None` | the parameter point {parameter: value} |
+| `constraint` |  | `None` | the resonant combination (c - a - b for z = 1, b - a for z = oo) that tends to `value` |
+| `value` |  | `None` | the integer value m of `constraint` at the resonance |
+| `at` |  | `None` | 1 or oo: the singular point of 2F1 whose connection formula is expanded at the resonance |
+| `order` | int | `0` | number of higher coefficients in delta of the resonant limit (default 0: the limit only) |
+| `approach` | str | `'analytic'` | how the limit is taken; only 'analytic' (along the parameter, the function analytic in it) is implemented |
+| `branch` | str | `'principal'` | the branch of the result; only 'principal' is implemented |
 
 ## Errors
 

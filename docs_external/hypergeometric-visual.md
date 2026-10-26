@@ -1,6 +1,7 @@
 # Hypergeometric functions: fast batches, plots and visual analysis (HG6)
 
-Two layers on top of the certified hypergeometric engine (`wolfsymb.hypergeom`, docs/hypergeom-contract.md):
+Two layers on top of the certified hypergeometric engine (`wolfsymb.hypergeom`; user guide:
+[hypergeometric.md](hypergeometric.md)):
 
 - **`wolfsymb.hypergeom.fast`**: double-precision evaluation of 2F1, 1F1, U, 0F1 and pFq (q+1Fq on the whole plane)
   on numpy arrays, each value with an error estimate and a status, with Arb as the fallback.
@@ -8,13 +9,17 @@ Two layers on top of the certified hypergeometric engine (`wolfsymb.hypergeom`, 
   with their winding words and certainty, values along the path, sheets after loops, monodromy matrices,
   Riemann sheets, and Appell F1 slices.
 
-Reference pages: guide `hypergeometric-visual` (docs_external/reference/guide-hypergeometric-visual.md).
+Reference pages: [Hypergeometric functions: fast batches, plots and visual analysis](reference/guide-hypergeometric-visual.md)
+(one page per function and option, e.g. [`hyper_fast`](reference/hypergeom.fast.hyper_fast.md),
+[`viz.hyper_explorer`](reference/viz.hyper_explorer.md)).
 
 ## The fast path
 
 ```python
 import numpy as np
 from wolfsymb.hypergeom.fast import hyp2f1_fast, hyper_fast, FAST_STATUS
+z_array = np.linspace(-3, 3, 7) + 0.5j          # any array of complex doubles
+a_array = 1/3 + np.linspace(0, 1e-3, 7)          # one parameter value per point
 
 r = hyp2f1_fast(1/3, 1/2, 5/4, np.array([0.5, 2.0, 0.5 + 0.866j, 1e4 + 3j]))
 r.values                  # complex128
@@ -139,11 +144,24 @@ Every figure records how its numbers were obtained in `data_context` (fast estim
 transport). Tests (`tests/unit/test_viz_hypergeometric.py`) check the specs — layers, scene metadata, data —
 without rendering.
 
+## Scripts
+
+The views have script names (`.ws`): `hyperFast` (hyper_fast_eval), `hyperPlot` (hyper_complex_plot),
+`hyperPlane`, `hyperPathPlot` (hyper_path_values), `hyperSheets`, `hyperMonodromyPlot` (hyper_monodromy_figure),
+`hyperRiemann`, `hyperExplorer` and `appellF1Slice`; `wolfsymb run --figures` writes the figures.
+
+```ws
+hyperFast(hypergeometric2F1(1/3, 1/2, 5/4, z), {1/2, 2 + I, -3})
+p = hyperPlot(hypergeometric2F1(1/3, 1/2, 5/4, z), {-2, 2}, {-1, 1})
+s = hyperSheets(hypergeometric2F1(1/3, 1/2, 5/4, z), 1)
+```
+
 ## Limits
 
 - The fast path covers moderate parameters; large parameters fall back to Arb more often (e.g. the shifted
-  parameters a + m of Appell sums near the cut). U for 4 < |z| < ~25 and 1F1/0F1 with heavy cancellation go to Arb.
+  parameters a + m of Appell sums near the cut). 1F1/0F1 with heavy cancellation go to Arb, and so does U for
+  Re z < 0 with large 2a − b (U is recessive there and neither transport direction is stable); elsewhere U in
+  4 < |z| < 25 is now transported from an asymptotic anchor (H-B01-U: Arb recomputes 5 % of the points).
 - The ODE route is not the conformal-mapping method of Jacobs–Piret–Fornberg; it serves the same region (around
   e^(±iπ/3)) at ~2–4 times the cost of a transformation.
 - The fast estimates are estimates; only Arb points (and the certified knots of paths) are enclosures.
-- Script builtins for these views are not wired yet (script.py).

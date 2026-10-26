@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom`
 
+## Details
+
+- Right action: continuing the basis around the loop gives basis · M. With a LocalBasis at the encircled point the matrix is diagonal e^(2πiλ) blocks times the unipotent logarithmic part.
+
 ## Examples
 
 ### Basic examples
@@ -23,7 +27,7 @@ monodromy_matrix(L, ContinuationPath.circle(centre=0, through=1), basis=L.local_
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `basis` | LocalBasis \| None | `None` |  |
+| `basis` | LocalBasis \| None | `None` | a LocalBasis to express the monodromy in (None: the jets at the base point) |
 | `digits` | int | `30` | correct significant digits of numerical results |
 
 ## Related functions

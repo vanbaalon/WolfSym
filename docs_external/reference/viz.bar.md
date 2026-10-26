@@ -43,9 +43,9 @@ fig.spec.to_dict()['data_context']['horizontal']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `labels` |  | `None` |  |
-| `mode` |  | `'grouped'` |  |
-| `horizontal` |  | `False` |  |
+| `labels` |  | `None` | category labels, one per position (default "1", "2", ...); a dict input supplies them from its keys |
+| `mode` |  | `'grouped'` | "grouped" (side by side, default), "stacked" or "normalized" (stacked, every category scaled to sum 1; nonnegative data) |
+| `horizontal` |  | `False` | draw horizontal bars |
 
 ## Related functions
 

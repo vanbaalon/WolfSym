@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Drawn as a scene of primitives derived from the supplied data; extra keyword options are figure options such as `title`, `xlabel`, `ylabel`, `width`, `height` and `theme`. Each primitive carries its source values as metadata (shown on hover).
+
 ## Examples
 
 ### Basic examples
@@ -32,8 +36,12 @@ d = fig.spec.to_dict()['data_context']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `timezone` |  | `'UTC'` |  |
-| `candlestick` |  | `True` |  |
+| `timezone` |  | `'UTC'` | IANA time zone (e.g. "Europe/Berlin") in which naive dates and times are read; times are stored as Unix seconds |
+| `candlestick` |  | `True` | draw candle bodies between open and close (False: open and close ticks) |
+
+## Related functions
+
+[`viz.timeline`](viz.timeline.md) · [`viz.calendar_heatmap`](viz.calendar_heatmap.md) · [`viz.time_series`](viz.time_series.md) · [`viz.ternary`](viz.ternary.md) · [`viz.radar`](viz.radar.md)
 
 ## Guides
 

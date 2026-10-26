@@ -35,8 +35,8 @@ fig = viz.box([[1, 2, 3, 4], [2, 3, 4, 9]], labels=['p', 'q'], color='#ff0000')
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `labels` |  | `None` |  |
-| `color` |  | `'#3067c9'` |  |
+| `labels` |  | `None` | category labels, one per position (default "1", "2", ...); a dict input supplies them from its keys |
+| `color` |  | `'#3067c9'` | stroke color of the boxes, whiskers and medians |
 
 ## Related functions
 

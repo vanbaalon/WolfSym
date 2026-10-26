@@ -629,6 +629,10 @@ ENTRIES = [
           related=["degree", "PolyElement"], guides=G),
 
     entry("PolyElement.to_expr", [("p.to_expr()", "the underlying expression (expanded), for use with every other WolfSymb function.")],
+          details=["A `PolyElement` is a native polynomial of its ring; `to_expr()` converts it to an ordinary expanded "
+                   "`Expr` (the inverse is `R(expr)`).",
+                   "Arithmetic between elements stays native and fast; convert only to call functions that take "
+                   "expressions (factor, series, substitute, ...)."],
           setup="R, (u, v) = polynomial_ring('u v')\n",
           examples={"Basic examples": ["p = (u - v)*(u + v)\np.to_expr(), factor(p.to_expr())"]},
           related=["PolyElement", "PolynomialRing"], guides=G),

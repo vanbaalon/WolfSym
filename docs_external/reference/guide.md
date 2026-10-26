@@ -8,6 +8,11 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- `guide()` returns one line per guide, `name: title`; `guide(name)` returns the guide's title, summary and sections with every function and its summary, as text.
+- The guides are the same as the reference's guide pages (docs_external/reference/guide-*.md). An unknown name raises `KeyError` listing the guides.
+
 ## Examples
 
 ### Basic examples
@@ -27,7 +32,7 @@ hypergeometric-continuation: Hypergeometric continuation, monodromy and asymptot
 hypergeometric-multivariate: Multivariate hypergeometric functions (Appell, Lauricella, Horn)
 hypergeometric-symbolic: Hypergeometric shifts, poles and limits
 hypergeometric-visual: Hypergeometric functions: fast batches, plots and visual analysis
-integration: Integration and elliptic integrals
+integration: Integration, summation and elliptic integrals
 polynomials: Polynomials, rational functions, linear systems and code generation
 script-language: Scripts: the language
 script-lists: Scripts: lists and structure
@@ -42,22 +47,35 @@ visualization: Plotting: scripts and wolfsymb.viz
 print(guide('integration'))
 ```
 ```text
-Integration and elliptic integrals
+Integration, summation and elliptic integrals
 
-Antiderivatives and definite integrals, exact where possible and always checked: an antiderivative is
-differentiated (or compared with certified quadrature), a definite result is compared with the numerical
-integral at sample values of the parameters. Integrands R(x, sqrt(P)) with P of degree 3 or 4 are reduced by
-Carlson's method to R_F, R_D, R_J and written in Legendre's F, E, Pi; trigonometric forms such as
-1/sqrt(1 - k^2 sin^2 x) give G&R's F(x, k), E(x, k), Pi(x, n, k). Pseudo-elliptic integrals are decided by the
-torsion test: an elementary answer (logarithms of algebraic functions) when the residue divisor is torsion on the
-elliptic curve, else "not elementary" (`algint.pseudoelliptic`). On Gradshteyn-Ryzhik 3.13-3.18 (583 definite
-entries) all are solved, all correct, in a median 6 ms; on 2.58-2.62 (298 indefinite entries) all.
+Antiderivatives, definite integrals and sums in closed form, exact where possible and always checked: an
+antiderivative is differentiated (or compared with certified quadrature), a definite result is compared with the
+numerical integral at sample values of the parameters. Rational functions go through Hermite reduction and
+Lazard-Rioboo-Trager (real logarithms and arctangents, or `rootSum`); elementary transcendental integrands through
+Risch-Norman and the transcendental Risch algorithm, which proves "not elementary" (NonElementaryError) where no
+special-function answer (Ei, li, erf, Si, Ci, Fresnel, Li₂, 2F1) exists. Integrands R(x, sqrt(P)) with P of degree 3
+or 4 are reduced by Carlson's method to R_F, R_D, R_J and written in Legendre's F, E, Pi; trigonometric forms such
+as 1/sqrt(1 - k^2 sin^2 x) give G&R's F(x, k), E(x, k), Pi(x, n, k). Pseudo-elliptic integrals are decided by the
+torsion test (`algint.pseudoelliptic`). Definite integrals also use residues, hyperlogarithms (MZVs), creative
+telescoping (hyperexponential and holonomic integrands) and, last, numerical identification by PSLQ (message
+W_IDENTIFIED: not a proof). On Gradshteyn-Ryzhik 3.13-3.18 (583 definite entries) and 2.58-2.62 (298 indefinite
+entries) all are solved and correct. Sums with symbolic or infinite bounds: polynomial, geometric, rational
+(polygamma), hypergeometric terms (summation theorems, Gosper, Zeilberger with Hyper) and multisection.
 Conventions: Mathematica's parameter m = k^2 (ellipticF(phi, m)); wolfsymb.elliptic.GR converts from G&R's
-modulus k.
+modulus k. The guide docs_external/definite-integration.md walks through all routes.
 
 Integration
-  integrate                Antiderivative or definite integral of f in x, every result checked.
+  integrate                Antiderivative or definite integral of f in x; every result is checked before it is returned.
   integration.integrate_numeric Numerical definite integral: certified ball arithmetic, else a double-exponential estimate.
+  root_sum                 Sum over the roots of a polynomial (Mathematica's RootSum).
+  root_sum_explicit        rootSum terms as explicit logarithms and arctangents (real form) or root values.
+
+Elementary and special-function antiderivatives
+  risch.decide             Elementary integration as a decision procedure (Risch-Norman, transcendental Risch, special functions).
+  risch.risch_integrate    The transcendental Risch algorithm alone, with its verdict and proof.
+  risch.risch_norman       The Risch-Norman (parallel integration) ansatz, optionally with special-function kernels.
+  realform.real_continuous Rewrites an antiderivative into a real form without spurious jumps (applied by integrate).
 
 Elliptic integrals
   ellipticK                the complete elliptic integral of the first kind, parameter m.
@@ -76,6 +94,33 @@ Reduction and conversion
   algint.integrate_algebraic Indefinite integrals of algebraic functions R(x, √P): elementary, or with elliptic integrals.
   algint.integrate_trig    Trigonometric-algebraic integrands by t = sin, cos, tan or tan(x/2), back in G&R's F(x, k), E(x, k).
   algint.pseudoelliptic    Decides whether an integral of R(x, √P) (deg P = 3, 4, rational coefficients) is elementary.
+
+Definite integrals: residues and hyperlogarithms
+  residues.residueIntegral Definite integrals by residues: real line, Fourier type, keyhole and periodic integrands.
+  residues.fourierParts    Splits an integrand into rational functions times exponentials e^{ikx} (the Fourier parts).
+  hyperint.hyperlogIntegrate Definite integrals of rational functions times logarithms and polylogarithms, in MZVs and related constants.
+  hyperint.iteratedIntegral Multiple (iterated) integrals, one variable at a time, with hyperlogarithms for the parametric steps.
+  hyperint.toHyperlogs     An integrand written in hyperlogarithms G(w; x) with rational coefficients.
+  hyperint.hyperlogValue   The regularised value of a hyperlogarithm at 1 (G(0; 1) = G(1; 1) = 0) in MZVs and related constants.
+
+Definite integrals: parametric methods
+  telescoping.creativeTelescoping Almkvist-Zeilberger creative telescoping for hyperexponential integrands.
+  telescoping.parametricODE The differential equation in a parameter satisfied by a definite integral (creative telescoping).
+  telescoping.holonomicSystem The Pfaffian system of a holonomic integrand (hyperexponential factor times special functions).
+  telescoping.holonomicTelescoping Creative telescoping for holonomic integrands (Chyzak's algorithm in Koutschan's ansatz form).
+  telescoping.holonomicODE The parameter ODE of a definite integral of a holonomic integrand (Bessel, Airy, K, E, pFq kernels).
+  telescoping.ellipticMoment Moments of the complete elliptic integrals over the modulus (G&R 6.14x), exactly.
+
+Identification and diagnostics
+  definite.identifyIntegral Numerical identification of a definite integral by PSLQ over small bases of constants (not a proof).
+  definite.lastMethod      The method and trust level of the last definite integral computed by the definite routes.
+  definite.dirichletBeta   Dirichlet's beta function at positive integers: π powers for odd n, Catalan and polygamma for even n.
+
+Sums and products
+  sum                      the sum of e for k = a, ..., b.
+  product                  the product of e for k = a, ..., b.
+  summation.closed_sum     Closed forms of sums with symbolic or infinite bounds (the engine of script `sum` and Mathematica's Sum).
+  summation.closed_product Closed forms of products whose factor splits into linear factors over Q (script `product`).
 ```
 
 ### Scripts

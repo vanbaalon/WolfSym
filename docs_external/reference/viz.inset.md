@@ -60,10 +60,10 @@ fig.spec.to_dict()['colorbars']
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `bounds` |  | `'(0.55, 0.08, 0.4, 0.55)'` | bounds=(left,bottom,width,height) in the base plot area. |
-| `shared_parameters` |  | `True` |  |
-| `legend` |  | `'shared'` |  |
-| `title` |  | `''` |  |
-| `colorbars` |  | `'()'` |  |
+| `shared_parameters` |  | `True` | controls with the same parameter identity and settings drive both panels together |
+| `legend` |  | `'shared'` | "shared" (one legend under the document), "panel" or "none" |
+| `title` |  | `''` | figure title (LaTeX allowed; empty: no title) |
+| `colorbars` |  | `'()'` | additional `viz.colorbar(...)` values drawn under the document |
 
 ## Related functions
 

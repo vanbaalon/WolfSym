@@ -31,7 +31,8 @@ kernel, Python process or network is needed to view the result. A figure is an i
 canonical JSON `VisualSpec`; `fig.save("f.html")` writes a self-contained interactive page (sliders, pan and
 zoom, hover, export), `.json` the spec, `.svg` a vector image (needs Node), `.pdf` and `.png` the optional
 CairoSVG export. Expressions are compiled to a small bounded program and evaluated in float64 in the browser;
-`samplePlot` and `enclosurePlot` use the core (Arb) instead. Plots are sampled evidence, not proofs: see
+`samplePlot` and `enclosurePlot` use the core (Arb) instead, and are the way to plot special functions and other heads
+without a browser evaluator (`viz.function_support()` lists the coverage). Plots are sampled evidence, not proofs: see
 `diagnostics()` for exclusions, unresolved intervals and warnings.
 
 Plotting in scripts: `plot`, `plot3d`, `densityPlot`, `contourPlot`, `parametricPlot`, `samplePlot`,
@@ -42,8 +43,8 @@ can be assigned and composed, and a script keeps at most 64 of them. `wolfsymb r
 publishes every figure beside the script.
 
 Plotting from Python: `wolfsymb.plot`, `explore`, `sample_plot`, `enclosure_plot` and the functions of
-`wolfsymb.viz` (180 names: scientific 2D, statistics, complex analysis, 3D, composition, interaction,
-diagrams, large data). Ranges are keyword arguments, `x=(-3, 3)`, or `variable=x, domain=(-3, 3)`; controls are
+`wolfsymb.viz` (191 names: scientific 2D, statistics, complex analysis, 3D, composition, interaction,
+diagrams, large data, hypergeometric visual analysis). Ranges are keyword arguments, `x=(-3, 3)`, or `variable=x, domain=(-3, 3)`; controls are
 `parameters={a: viz.slider(0, 3, value=1)}`. Python `viz.<name>` pages here carry the executed examples.
 
 Mathematica correspondence: names in the Mathematica plot families are listed as aliases on each page. The
@@ -61,7 +62,7 @@ fig = viz.explore(sin(a*x), x=(-6, 6), parameters={a: viz.slider(0.2, 5, value=1
 fig.save("sine.html")          # interactive, offline
 ```
 
-```
+```ws
 f := plot(sin(a x), {x, -6, 6}, "parameters" -> {a -> slider(1/5, 5, 3/2)})
 savePlot(f, "sine.html")
 ```
@@ -80,6 +81,13 @@ FIG_NOTE = ("The value is a `Figure`; the echo is `Figure(<schema>, <width>x<hei
 RANGE_NOTE = ("A range is `{x, a, b}` (also `list(x, a, b)`); a native range such as `{x, 0, 2 pi}` takes exact "
               "bounds (`pi`, fractions), converted to float64. The variable is bound for the expression only: an "
               "existing value of `x` in the script is not used and not changed.")
+
+
+# Setup for script examples that write files: a script interpreter whose variable `tmp` names a fresh temporary
+# directory (tools/build_reference.py reuses the interpreter stored as __ws__).
+WS_TMP = SETUP + ("import io, tempfile\nfrom wolfsymb.script import Interpreter\n"
+                  "__ws__ = Interpreter(io.StringIO(), echo=True)\n__ws__.echo_source = False\n"
+                  "__ws__.run('tmp := \"%s\"\\n' % tempfile.mkdtemp(), '<setup>')\n")
 
 
 def S(name, usage, details, examples, related=(), options=None, aliases=(), conventions=(), **kw):
@@ -118,7 +126,11 @@ SCRIPT = [
                    "`p -> slider(lo, hi, value)` or `p -> number`).",
                    "Supported mathematics: real constants, sums, products, real powers, `sin`, `cos`, `tan`, `exp`, "
                    "`log`, `abs`, inverse trigonometric and hyperbolic functions, and the real helpers `floor`, `ceil`, "
-                   "`sign`, `min`, `max`, piecewise. An unsupported head is an error, never a callback or a kernel call.",
+                   "`sign`, `min`, `max`, piecewise. An unsupported head is an error, never a callback or a kernel call: "
+                   "special functions (Bessel, `gamma`, `erf`, elliptic, `zeta`, ...) and `sec`, `csc`, `cot`, `sech`, "
+                   "`csch`, `coth` have no browser evaluator (write `1/cos(x)`, or use `samplePlot` / `sample_plot` "
+                   "for core Arb samples). A single hypergeometric head (2F1, 1F1, U, 0F1, pFq) without parameters is "
+                   "sampled in Python by the FP64 fast path instead (`viz.hyper_plot`).",
                    "Singular points: reciprocal, log and power guards kept in the expression split the curve; sign "
                    "changes found numerically split it too. A hollow marker is an excluded point with an estimated "
                    "finite limit (not a certified removable singularity); amber bands and gaps mark unresolved "
@@ -180,7 +192,7 @@ SCRIPT = [
        ("densityPlot(f, {x, a, b}, {y, c, d}, \"resolution\" -> n, ...)", "with options as string rules.")],
       ["Options: `\"resolution\"` (16 to 256 cells per axis, default 64; a value outside is an error), `\"title\"`, "
        "`\"xlabel\"`, `\"ylabel\"`, `\"width\"`, `\"height\"`, `\"theme\"`, `\"parameters\"`, `\"label\"` (the colorbar label), "
-       "`\"component\"`. `\"quality\"` is rejected here (internal `TypeError`). Colors, levels and masks are not options in scripts: use "
+       "`\"component\"`. Any other option, `\"quality\"` included, is a script error naming the accepted forms. Colors, levels and masks are not options in scripts: use "
        "`viz.density` from Python.",
        "The color range is estimated from a 9 x 9 grid at creation and then kept. Nonfinite cells are masked. The "
        "field is a raster layer in exports; axes and text stay vector.", FIG_NOTE,
@@ -210,8 +222,8 @@ SCRIPT = [
        ("parametricPlot({fx, fy}, {t, a, b}, \"resolution\" -> n, ...)", "with options as string rules.")],
       [RANGE_NOTE, "The expressions form a list of two; a curve is closed or self-intersecting without special handling. "
        "`\"resolution\"` is 16 to 256 (default 64) and the other options are `\"title\"`, `\"xlabel\"`, `\"ylabel\"`, `\"width\"`, "
-       "`\"height\"`, `\"theme\"`, `\"parameters\"`, `\"label\"`, `\"color\"`. `\"samples\"` and `\"quality\"` are rejected here "
-       "(internal `TypeError` from the constructor).",
+       "`\"height\"`, `\"theme\"`, `\"parameters\"`, `\"label\"`, `\"color\"`. Other options (`\"samples\"`, `\"quality\"`, ...) "
+       "are a script error (\"parametricPlot does not take the option ...\").",
        "Orientation arrows and coloring by a second expression (`orientation`, `color_by`) are Python options of "
        "`viz.parametric`.", FIG_NOTE, "Mathematica: `ParametricPlot[{fx, fy}, {t, a, b}]`."],
       {"Basic examples": [ws("parametricPlot({cos(t), sin(t)}, {t, 0, 2 pi})"),
@@ -256,18 +268,17 @@ SCRIPT = [
        ("listPlot(data, \"mode\" -> m, \"color\" -> c, \"label\" -> l, ...)", "mode and styling as string rules.")],
       ["`\"mode\"` is one of `\"scatter\"` (default), `\"line\"`, `\"step\"`, `\"stem\"`, `\"area\"`, `\"lollipop\"`...: see `viz.list_plot`. "
        "Other options: `\"title\"`, `\"xlabel\"`, `\"ylabel\"`, `\"width\"`, `\"height\"`, `\"theme\"`, `\"color\"` (a CSS color string), "
-       "`\"label\"`. (`\"quality\"` is rejected: internal `TypeError`.)",
+       "`\"label\"`, `\"xrange\"` and `\"yrange\"` (two-element lists). Other options (`\"quality\"`, ...) are a script error.",
        "The data are exact numbers (integers, fractions) or float values from the script; rows have stable "
        "identities (`ids` in Python).",
-       "`\"xrange\"` and `\"yrange\"` are listed as options but fail here (`Object of type Expr is not JSON serializable`): "
-       "use `viz.list_plot(..., xrange=(lo, hi))` from Python.",
        FIG_NOTE, "Mathematica: `ListPlot` (points) and `ListLinePlot` (`\"mode\" -> \"line\"`)."],
       {"Basic examples": [ws("listPlot({{1, 2}, {2, 5}, {3, 4}})", "listPlot({3, 1, 2})"),
                           "fig = viz.list_plot([(1, 2), (2, 5), (3, 4)])\n"
                           "d = fig.spec.to_dict()\n[(p['kind'], p['mode'], len(p['data'])) for p in d['plots']]"],
        "Scope": [ws("listPlot({{1, 2}, {2, 5}, {3, 4}}, \"mode\" -> \"line\", \"title\" -> \"trend\")",
-                    "listPlot({{1, 2}, {2, 5}}, \"color\" -> \"#b94d31\", \"label\" -> \"d\")")]},
-      related=["viz.list_plot", "viz.list_line", "plot"]),
+                    "listPlot({{1, 2}, {2, 5}}, \"color\" -> \"#b94d31\", \"label\" -> \"d\")",
+                    "listPlot({{1, 2}, {2, 5}}, \"xrange\" -> {0, 3}, \"yrange\" -> {0, 6})")]},
+      related=["viz.list_plot", "viz.list_line", "plot"], aliases=["ListPlot", "ListLinePlot"]),
 
     entry("slider",
           [("slider(lower, upper)", "a bounded numeric control, starting at lower."),
@@ -373,8 +384,12 @@ SCRIPT = [
               "import io, os, tempfile\nfrom wolfsymb.script import run_text\nd = tempfile.mkdtemp()\n"
               "out = io.StringIO()\nrun_text(f'f := plot(sin(x), {{x, 0, 6}})\\nsavePlot(f, \"{d}/sine.json\")\\n', out=out)\n"
               "sorted(os.listdir(d))"],
-              "Scope": ["# In a script, `savePlot(f, \"sine.html\")` writes the interactive page into the current directory."]},
-          related=["publishPlot", "plot"], setup=SETUP, guides=GV),
+              "Scope": ["# In a script, `savePlot(f, \"sine.html\")` writes the interactive page into the current directory. "
+                        "Here `tmp` holds the name of a temporary directory; `void` suppresses the echo of the path.",
+                        ws("f := plot(sin(x), {x, 0, 6}, \"title\" -> \"sine\")",
+                           "void(savePlot(f, stringJoin(tmp, \"/sine.html\")))",
+                           "void(savePlot(f, stringJoin(tmp, \"/sine.json\")))", "f")]},
+          related=["publishPlot", "plot", "viz.Figure"], setup=WS_TMP, guides=GV),
 
     entry("publishPlot",
           [("publishPlot(fig, directory)", "write a publication bundle; returns the path of its manifest.")],
@@ -388,8 +403,11 @@ SCRIPT = [
               "# The call writes a directory, so the example runs in a temporary one.",
               "import io, os, tempfile\nfrom wolfsymb.script import run_text\nd = tempfile.mkdtemp()\n"
               "out = io.StringIO()\nrun_text(f'f := plot(sin(x), {{x, 0, 6}})\\npublishPlot(f, \"{d}/pub\")\\n', out=out)\n"
-              "sorted(os.listdir(d + '/pub'))"]},
-          related=["savePlot", "viz.verify_publication"], setup=SETUP, guides=GV),
+              "sorted(os.listdir(d + '/pub'))"],
+              "Scope": ["# The same in a script; `tmp` holds the name of a temporary directory and `void` suppresses the "
+                        "echo of the manifest path.",
+                        ws("f := plot(sin(x), {x, 0, 6})", "void(publishPlot(f, stringJoin(tmp, \"/pub\")))", "f")]},
+          related=["savePlot", "viz.verify_publication", "viz.Figure"], setup=WS_TMP, guides=GV),
 ]
 
 # ---------------------------------------------------------------------------------------------- Python exports
@@ -694,8 +712,8 @@ HAND = [
       "A parametric space curve.",
       ["fig = viz.parametric3d([cos(t), sin(t), t], t=(t, 0, 6))\n" + KIND3,
        "fig = viz.parametric3d([cos(t), sin(t), t], variable=t)\n" + KIND3], aliases=["ParametricPlot3D"],
-      details=["The range is `t=(symbol, lo, hi)`, or `variable=symbol` with the default `t=(0, 2 pi)`; `(lo, hi)` alone does not name the "
-               "variable and fails (`undeclared/unsupported expression`). Surfaces: `viz.parametric_surface`."],
+      details=["The range is `t=(lo, hi)` when the parameter is the free symbol named `t`, `t=(symbol, lo, hi)` for another symbol, "
+               "or `variable=symbol` with the default range 0 to 2 pi. Surfaces: `viz.parametric_surface`."],
       related=["viz.parametric_surface", "viz.line3d", "viz.surface"]),
     V("parametric_surface", [("viz.parametric_surface([fx, fy, fz], u=(lo, hi), v=(lo, hi))", "the surface (fx, fy, fz)(u, v).")],
       "A parametric surface from three expressions of two variables.",
@@ -891,20 +909,28 @@ _GEN = {
     "Slider": ("A bounded numeric control value (minimum, maximum, value, step); made by `slider`.", "viz.Slider(0, 1, 0.5, None)", []),
     "VisualSpec": ("The immutable canonical JSON value of a figure; `to_dict()` returns a copy, `to_json()` the text.",
                    "viz.plot(sin(x), x=(0, 1)).spec.to_json()[:40]", []),
-    "Primitive": ("An immutable 2D scene primitive: the value of `point`, `line`, `circle`, `text`, `group`, ...", None, []),
+    "Primitive": ("An immutable 2D scene primitive: the value of `point`, `line`, `circle`, `text`, `group`, ...",
+                  "p = viz.circle((0, 0), 1, stroke='#b94d31')\nq = p.with_style(width=2).transformed(viz.translate(1, 0))\n"
+                  "q.to_dict()['kind'], q.to_dict()['style'], q.to_dict()['transform'], p.to_dict()['style']", []),
     "Style": ("A partial drawing style (stroke, fill, width, opacity, dash, ...); unspecified properties inherit from the group.",
               "viz.style(stroke='#b94d31', width=2).width", []),
     "Transform": ("An SVG-style affine matrix (a, b, c, d, e, f); `A @ B` applies B first.",
                   "(viz.translate(1, 2) @ viz.scale(2)).matrix", []),
-    "ColorBar": ("A declared continuous scalar color mapping; the value of `colorbar`.", None, []),
+    "ColorBar": ("A declared continuous scalar color mapping; the value of `colorbar`.",
+                 "viz.colorbar(0, 1, label=r'|f|').to_dict()", []),
     "Condition": ("A native predicate node (`op`, `args`) built by `lt`, `le`, `gt`, `ge`, `eq`; combine with `&`, `|`, `~`.",
                   "c = viz.lt(x, 1) & viz.gt(x, -1)\nc.op, len(c.args)", []),
-    "Selector": ("A finite numeric choice control (values, optional labels); the value of `selector`.", None, []),
+    "Selector": ("A finite numeric choice control (values, optional labels); the value of `selector`.",
+                 "s = viz.selector([1, 2, 4], labels=['one', 'two', 'four'])\ns.minimum, s.maximum, s.value, [c['label'] for c in s.choices]", []),
     "Transform3D": ("A row-major 4 x 4 affine matrix for 3D groups; `A @ B` applies B first.",
                     "(viz.translate3d(1, 0, 0) @ viz.scale3d(2)).matrix[:4]", []),
-    "Primitive3D": ("An immutable 3D scene primitive: the value of `point3d`, `sphere`, `cuboid`, `group3d`, ...", None, []),
-    "ContinuationAdapter": ("A bounded declarative differential system for complex continuation, never a Python callback.", None, []),
-    "DiagramStep": ("One recorded step of a rewrite comparison or proof history.", None, []),
+    "Primitive3D": ("An immutable 3D scene primitive: the value of `point3d`, `sphere`, `cuboid`, `group3d`, ...",
+                    "s = viz.sphere((0, 0, 0), 2, color='#b94d31')\nd = s.to_dict()\nd['kind'], d['radius'], d['style']['color']", []),
+    "ContinuationAdapter": ("A bounded declarative differential system for complex continuation, never a Python callback.",
+                            "a = viz.hpl_continuation([0, 1])\nd = a.to_dict()\nd['kind'], d['letters'], d['base'], d['seed']['backend']", []),
+    "DiagramStep": ("One recorded step of a rewrite comparison or proof history; the value of `rewrite_step`.",
+                    "step = viz.rewrite_step((x + 1)**2, expand((x + 1)**2), action={'op': 'expand', 'path': []})\n"
+                    "d = step.to_dict()\nd['rule'], d['check']['status'], d['check']['checker']", []),
     # style, transforms
     "style": ("A `Style` value: stroke, fill, width, opacity, dash, linecap, linejoin, size, font_size.",
               "viz.style(stroke='#b94d31', width=2, dash=(4, 2)).stroke", []),
@@ -920,14 +946,19 @@ _GEN = {
     "circle": ("An exact circle (the boundary).", _prim2("viz.circle((0, 0), 1)"), ["Circle"]),
     "ellipse": ("An exact ellipse with radii (rx, ry); shear and reflection by transform are supported.",
                 _prim2("viz.ellipse((0, 0), (2, 1))"), []),
-    "disk": ("A filled disk.", _prim2("viz.disk((0, 0), 1)"), ["Disk"]),
+    "disk": ("A filled disk (the interior of a circle) with a center and a radius.", _prim2("viz.disk((0, 0), 1)"), ["Disk"]),
     "path": ("A path of typed commands M, L, Q, C, Z (raw SVG path strings are refused).",
              _prim2("viz.path([('M', 0, 0), ('L', 1, 1), ('Z',)])"), []),
     "bezier": ("A quadratic (3 points) or cubic (4 points) Bezier curve.", _prim2("viz.bezier([(0, 0), (1, 2), (2, 0)])"), ["BezierCurve"]),
     "text": ("Text at a position; `math=True` typesets LaTeX as vector paths.", _prim2("viz.text(r'\\alpha_1', (0, 0))"), ["Text"]),
     "annotation": ("A label and its arrow placed together; the arrow stays aimed at the target.",
                    _prim2("viz.annotation('zero', (0, 0), position=(1, 1))"), []),
-    "image": ("An embedded local raster (PNG, JPEG or WebP bytes or path) stretched to an extent; at most 250 KB.", None, []),
+    "image": ("An embedded local raster (PNG, JPEG or WebP bytes or path) stretched to an extent; at most 250 KB.",
+              "import struct, zlib\n"
+              "def chunk(tag, data):\n    return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data))\n"
+              "png = (b'\\x89PNG\\r\\n\\x1a\\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 2, 2, 8, 2, 0, 0, 0))\n"
+              "       + chunk(b'IDAT', zlib.compress((b'\\x00' + b'\\xff\\x00\\x00' * 2) * 2)) + chunk(b'IEND', b''))  # a 2 x 2 red PNG\n"
+              "im = viz.image(png, (0, 0), (1, 1))\n" + _prim2("im") + ", im.to_dict()['data'][:22]", []),
     "group": ("A group of primitives sharing style, transform and clip.",
               _prim2("viz.group([viz.point((0, 0)), viz.circle((0, 0), 1)], transform=viz.translate(1, 0))"), []),
     # series
@@ -1043,8 +1074,8 @@ _GEN = {
     "scale3d": ("A `Transform3D` scaling by x (and y, z; default all equal).", "viz.scale3d(2).matrix[:4]", []),
     "camera3d": ("A typed perspective or orthographic camera (position, target, up, zoom, fov), in normalized scene units.",
                  "viz.camera3d(projection='orthographic')['projection']", []),
-    "point3d": ("3D points.", _prim3("viz.point3d((0, 0, 0))"), []),
-    "line3d": ("A 3D polyline.", _prim3("viz.line3d([(0, 0, 0), (1, 1, 1)])"), []),
+    "point3d": ("A point marker at a 3D position (size and color through the style options).", _prim3("viz.point3d((0, 0, 0))"), []),
+    "line3d": ("A 3D polyline through a list of points, drawn with a screen-width stroke.", _prim3("viz.line3d([(0, 0, 0), (1, 1, 1)])"), []),
     "arrow3d": ("A line shaft with a cone head.", _prim3("viz.arrow3d((0, 0, 0), (1, 1, 1))"), []),
     "sphere": ("A tessellated sphere.", _prim3("viz.sphere((0, 0, 0), 1)"), ["Sphere"]),
     "cuboid": ("A box from two opposite corners.", _prim3("viz.cuboid()"), ["Cuboid"]),
@@ -1066,17 +1097,24 @@ _GEN = {
     # algebra and diagrams
     "rewrite_step": ("Record a before/after pair; it is checked only through a supported core operation (tensor certificate or native action replay).", None, []),
     "rewrite_diff": ("A one-step comparison diagram of two expressions.", None, []),
-    "proof_history": ("A scrubbable diagram of recorded steps (at most 64).", None, []),
+    "proof_history": ("A scrubbable diagram of recorded steps (at most 64).",
+                      "s1 = viz.rewrite_step((x + 1)**2, expand((x + 1)**2), action={'op': 'expand', 'path': []})\n"
+                      "s2 = viz.rewrite_step(expand((x + 1)**2), (x + 1)**2, rule='factor by hand')\n"
+                      "fig = viz.proof_history([s1, s2])\n[(s['rule'], s['check']['status']) for s in fig.spec.to_dict()['algebra']['steps']]", []),
     "strategy_trace": ("Adapt a `simplify(report=True)` trace into a timeline; missing timings stay 'not recorded'.", None, []),
     "diagram_source": ("Restore the exact source expression of a portable diagram, with typed slots and binders.", None, []),
-    "recheck_diagram": ("Re-run a diagram's recorded checks in Python (never done by the browser).", None, []),
+    "recheck_diagram": ("Re-run a diagram's recorded checks in Python (never done by the browser); one boolean per step.",
+                        "step = viz.rewrite_step((x + 1)**2, expand((x + 1)**2), action={'op': 'expand', 'path': []})\n"
+                        "viz.recheck_diagram(viz.proof_history([step]))", []),
     # data, services, publication
     "large_heatmap": ("A finite regular grid (up to 1024 x 1024) with semantic zoom: tiles carry exact source-cell means and counts.",
                       "fig = viz.large_heatmap([[1, 2], [3, 4]])\n" + _F2, []),
     "unpack_data": ("The original rows of a packed figure, never the display aggregation.",
                     "viz.unpack_data(viz.large_list_plot([(0, 0), (1, 1)]))", []),
     "recheck_enclosures": ("Re-evaluate the retained boxes of an `enclosure_plot` at a precision; returns statuses and containment.", None, []),
-    "verify_publication": ("Check a published bundle directory offline, without executing its HTML or loading a kernel.", None, []),
+    "verify_publication": ("Check a published bundle directory offline, without executing its HTML or loading a kernel.",
+                           "import tempfile\nd = tempfile.mkdtemp()\nviz.plot(sin(x), x=(0, 1)).publish(d)\n"
+                           "r = viz.verify_publication(d)\nr['format'], sorted(r['files']), r['trust']", []),
     "with_numeric_backend": ("Request the optional bounded WASM arithmetic backend; unsupported programs keep the JavaScript interpreter.",
                              "viz.with_numeric_backend(viz.plot(sin(x), x=(0, 1)), 'javascript').spec.to_dict()['schema']", []),
     "wolfbook_adapter": ("The path of the installed Wolfram/Wolfbook adapter file (`WolfViz.wl`); load it with `Get[path]`.",
@@ -1465,3 +1503,424 @@ OPTION_EXAMPLES = {
 for _e in ENTRIES:
     if _e.name in OPTION_EXAMPLES:
         _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])
+
+
+# ---------------------------------------------------------------------------------------------- option texts
+# Texts for the options that the builder takes from the signatures (tools/build_reference.py, auto_options) and for
+# which neither the docstring nor the common table has a sentence. Keys are "<viz name>.<option>" (the name without
+# the "viz." prefix) or a bare option name for texts that hold for every function of this file that has the option.
+# Only options that exist in a signature are filled in (the build checks that documented options exist).
+
+_PAL = "a palette name (\"viridis\", \"diverging\", \"gray\", \"heat\", \"phase\") or a list of colors"
+_PARAMS = "a mapping symbol -> `viz.slider(...)`, `viz.selector(...)` or a fixed number for the parameters of the expressions"
+_RANGE = "(lo, hi) of the range, or (symbol, lo, hi) when the variable is not the free symbol of that name"
+_TZ = "IANA time zone (e.g. \"Europe/Berlin\") in which naive dates and times are read; times are stored as Unix seconds"
+_W = "nonnegative weights of the observations, one per value (default: 1 each; the total must be positive)"
+_BW_SILVERMAN = "Gaussian kernel bandwidth (default: Silverman's rule 1.06 sigma n^(-1/5) with the effective sample size)"
+_JOINED = "join the points by a line in input order (False: markers only)"
+_CAT = "category labels, one per position (default \"1\", \"2\", ...); a dict input supplies them from its keys"
+_MATH = "typeset the text as LaTeX math (False: plain text)"
+_ANCHOR = "horizontal anchor of the text at its position: \"start\", \"middle\" or \"end\""
+_CANCEL = "a callable checked between bounded chunks; when it returns True the computation stops and the figure keeps the finished part (it is never saved)"
+_TRI = "triangles as triples of point indices (default: a Delaunay triangulation of the points)"
+
+VIZ_OPTION_TEXT = {
+    # shared by every function of this file that has the option
+    "title": "figure title (LaTeX allowed; empty: no title)",
+    "width": "figure width in pixels",
+    "height": "figure height in pixels",
+    "theme": "\"paper\", \"explore\", \"talk\" or \"dark\"",
+    "parameters": _PARAMS,
+    # Python entry points
+    "slider.value": "initial value (default: the minimum); with `step` it must lie on the step grid",
+    "slider.step": "step of the control (positive); None (default): a continuous slider",
+    "sample_plot.samples": "number of sample points, an integer from 2 to 2048",
+    "sample_plot.component": "the part of the sampled value that is plotted: \"re\", \"im\" or \"abs\"",
+    "sample_plot.cancel": _CANCEL,
+    "enclosure_plot.cells": "number of boxes into which the range is cut, an integer from 2 to 128",
+    "enclosure_plot.cancel": _CANCEL,
+    # scene primitives and styles
+    "Style.stroke": "stroke color: a hexadecimal (#rgb, #rrggbb, #rrggbbaa) or named color",
+    "Style.fill": "fill color: a hexadecimal or named color (\"none\" for no fill)",
+    "Style.width": "stroke width in pixels (0 to 100)",
+    "Style.opacity": "opacity from 0 (transparent) to 1",
+    "Style.dash": "dash pattern: 1 to 16 nonnegative lengths in pixels, at least one positive",
+    "Style.linecap": "line ends: \"butt\", \"round\" or \"square\"",
+    "Style.linejoin": "line joins: \"round\", \"miter\" or \"bevel\"",
+    "Style.size": "marker size of points in pixels (positive)",
+    "Style.font_size": "font size of text in pixels (positive, at most 160)",
+    "Transform.matrix": "the six affine coefficients (a, b, c, d, e, f), as in SVG: x' = a x + c y + e, y' = b x + d y + f",
+    "arrow.head_size": "arrow head size in pixels (1 to 100)",
+    "circle.radius": "radius in the units of the coordinate frame (positive)",
+    "disk.radius": "radius in the units of the coordinate frame (positive)",
+    "text.math": _MATH,
+    "text.offset": "displacement of the text from its position, in pixels (x, y)",
+    "text.anchor": _ANCHOR,
+    "text.placement": "\"auto\" lets the label layout move the text to avoid collisions, \"fixed\" keeps it; None (default) records nothing, which the renderer treats as \"auto\"",
+    "annotation.position": "position of the label in the containing frame (default: the target, displaced by `offset`)",
+    "annotation.offset": "displacement of the label in pixels (default (64, -48) when no position is given, else (0, 0))",
+    "annotation.math": _MATH,
+    "annotation.anchor": _ANCHOR,
+    "annotation.placement": "\"auto\" (default) lets the layout move the label and turn the arrow (never the target); \"fixed\" keeps the label where it is",
+    "annotation.head_size": "arrow head size in pixels (1 to 100)",
+    "annotation.target_gap": "gap in pixels between the arrow tip and the target (0 to 100)",
+    "graphics.x": "(lo, hi) of the visible x range in data coordinates",
+    "graphics.y": "(lo, hi) of the visible y range in data coordinates",
+    "graphics.xlabel": "x axis label (LaTeX allowed)",
+    "graphics.ylabel": "y axis label (LaTeX allowed)",
+    "graphics.axes": "draw the axes and ticks",
+    "graphics.aspect": "\"equal\" (one data unit has the same length on both axes) or \"auto\" (fill the plot area)",
+    "graphics.clip_to_view": "clip the primitives to the plot area",
+    # composition and interaction
+    "grid.columns": "number of columns of a flat list (default min(2, n), at most 16); omit it for a nested list of rows",
+    "grid.sharex": "share the x axis between panels: False, True, \"row\" or \"column\"",
+    "grid.sharey": "share the y axis between panels: False, True, \"row\" or \"column\"",
+    "grid.shared_parameters": "controls with the same parameter identity and settings drive all panels together",
+    "grid.legend": "\"shared\" (one legend under the document), \"panel\" (legends inside the panels) or \"none\"",
+    "grid.colorbars": "additional `viz.colorbar(...)` values drawn under the document",
+    "grid.names": "one display name per nonempty cell",
+    "grid.width": "width of the whole document in pixels (240 to 4800)",
+    "grid.height": "height of the whole document in pixels (default: from the number of rows)",
+    "grid.gap": "gap between cells in pixels (0 to 100)",
+    "grid.theme": "document theme: \"paper\", \"explore\", \"talk\" or \"dark\" (default: the theme of the first panel)",
+    "inset.shared_parameters": "controls with the same parameter identity and settings drive both panels together",
+    "inset.legend": "\"shared\" (one legend under the document), \"panel\" or \"none\"",
+    "inset.colorbars": "additional `viz.colorbar(...)` values drawn under the document",
+    "colorbar.label": "label of the colorbar (LaTeX allowed)",
+    "colorbar.colors": "color stops from the minimum to the maximum",
+    "colorbar.panels": "ids of the panels the colorbar describes (empty: the whole document)",
+    "selector.labels": "display labels of the choices, one per value (default: the values)",
+    "selector.value": "initially selected value (default: the first value)",
+    "animate.seconds": "duration of one sweep of the parameter range, in seconds",
+    "animate.loop": "restart the sweep at the end (False: stop)",
+    # curves and fields of expressions
+    "polar.theta": "angle range in radians: " + _RANGE,
+    "fill_between.lower": "the lower boundary: an expression or a number (default 0)",
+    "fill_between.color": "color of the two boundary curves",
+    "fill_between.fill": "fill color of the ribbon",
+    "fill_between.yrange": "(lo, hi) of the y axis (default: from 129 samples of both boundaries)",
+    "implicit.level": "the curve drawn is f(x, y) = level",
+    "complex_density.component": "scalar shown: \"abs\" (default), \"re\", \"im\", \"arg\" or \"logabs\"",
+    "complex_contour.component": "scalar whose isolines are drawn: \"abs\" (default), \"re\", \"im\", \"arg\" or \"logabs\"",
+    "phase_portrait.initial_conditions": "seed points (x, y) from which trajectories are drawn",
+    # supplied data
+    "list_plot.mode": "\"scatter\" (default), \"line\", \"step\", \"stem\", \"lollipop\", \"area\", \"band\" or \"bubble\"",
+    "list_plot.ids": "row identities, one per point (default \"0\", \"1\", ...), used by selection, probes and linked views",
+    "list_plot.color": "color of the markers and lines",
+    "list_plot.label": "legend label (LaTeX allowed)",
+    "list_plot.baseline": "y value from which stems, lollipops and areas are drawn",
+    "list_plot.marker_size": "marker size in pixels",
+    "list_plot.errors": "error bars {\"x\": ..., \"y\": ...}, each a number or one value or (minus, plus) pair per point (as `viz.errorbar`)",
+    "list_plot.fill": "fill color of areas and bands",
+    "list_plot.xrange": "(lo, hi) of the x axis (default: from the data)",
+    "list_plot.yrange": "(lo, hi) of the y axis (default: from the data)",
+    "list_plot.metadata": "a JSON object stored with the figure's data context",
+    "list_polar.degrees": "angles are in degrees (default: radians)",
+    "complex_list.joined": _JOINED,
+    "errorbar.xerr": "x errors: a number for every point, or per point a value or a (minus, plus) pair",
+    "errorbar.yerr": "y errors: a number for every point, or per point a value or a (minus, plus) pair",
+    "stacked_area.x": "x coordinates, one per column (default 0, 1, ...)",
+    "stacked_area.normalize": "scale every column so that the series sum to 1",
+    "heatmap.x": "cell edges along x, or (lo, hi) for evenly spaced cells (default: 0 to the number of columns)",
+    "heatmap.y": "cell edges along y, or (lo, hi) for evenly spaced cells (default: 0 to the number of rows)",
+    "heatmap.mode": "\"density\" (default), \"contour\" or \"contourf\"",
+    "heatmap.label": "colorbar label (LaTeX allowed)",
+    "heatmap.interpolation": "\"nearest\" (cells; default for density) or \"linear\" (default for the contour modes)",
+    "complex_heatmap.x": "cell edges along x, or (lo, hi) for evenly spaced cells",
+    "complex_heatmap.y": "cell edges along y, or (lo, hi) for evenly spaced cells",
+    "complex_heatmap.component": "scalar shown when domain_coloring=False: \"abs\" (default), \"re\", \"im\", \"arg\" or \"logabs\"",
+    "complex_heatmap.domain_coloring": "color by the phase with a cyclic palette (True, default); False: a scalar color map of `component`",
+    "categorical_heatmap.categories": "category names in display order, 1 to 32 distinct strings (default: in order of appearance)",
+    "categorical_heatmap.colors": "one color per category (default: the categorical palette)",
+    "vector_data.mode": "\"vector\" (arrows, default), \"stream\", \"stream-density\" or \"lic\" (line-integral convolution)",
+    "triangulation.triangles": _TRI,
+    "triangulation.mode": "\"tripcolor\" (default), \"tricontour\" or \"tricontourf\"",
+    "triangulation.levels": "number of contour levels or an explicit list of levels",
+    "triangulation.colors": _PAL,
+    "triangulation.color_range": "(lo, hi) of the color scale (default: the range of the values)",
+    "triangulation.show_colorbar": "draw the colorbar",
+    "tripcolor.triangles": _TRI,
+    "tricontour.triangles": _TRI,
+    "tricontourf.triangles": _TRI,
+    # statistics
+    "histogram.bins": "number of equal bins (1 to 128) or a list of 2 to 129 increasing edges",
+    "histogram.weights": _W,
+    "histogram.normalization": "\"count\" (default), \"probability\" (heights sum to 1) or \"density\" (areas sum to 1)",
+    "histogram.range": "(lo, hi) of the bins (default: the data range); observations outside are reported as excluded weight",
+    "histogram.color": "fill color of the bars",
+    "histogram2d.bins": "bins per axis: an integer, or a pair (x bins, y bins), each an integer or a list of edges",
+    "histogram2d.weights": _W,
+    "histogram2d.normalization": "\"count\" (default), \"probability\" or \"density\"",
+    "histogram2d.xrange": "(lo, hi) of the x bins (default: the data range)",
+    "histogram2d.yrange": "(lo, hi) of the y bins (default: the data range)",
+    "ecdf.weights": _W,
+    "ecdf.survival": "plot the survival function 1 - F instead of the distribution F",
+    "kde.weights": _W,
+    "kde.bandwidth": _BW_SILVERMAN,
+    "kde2d.bandwidth": "Gaussian kernel bandwidth used on both axes (default: sigma n^(-1/6) for each axis)",
+    "kde2d.resolution": "grid points per axis (16 to 64)",
+    "kde2d.contours": "draw contour lines instead of a density",
+    "violin.labels": _CAT,
+    "violin.bandwidth": _BW_SILVERMAN,
+    "hexbin.gridsize": "number of hexagons across the x range (2 to 64)",
+    "hexbin.weights": _W,
+    "bar.labels": _CAT,
+    "bar.mode": "\"grouped\" (side by side, default), \"stacked\" or \"normalized\" (stacked, every category scaled to sum 1; nonnegative data)",
+    "bar.horizontal": "draw horizontal bars",
+    "box.labels": _CAT,
+    "box.color": "stroke color of the boxes, whiskers and medians",
+    "pie.labels": _CAT,
+    "pie.donut": "inner radius as a fraction of the outer radius, 0 <= donut < 0.9 (0: a full pie)",
+    "correlation.labels": "column labels shown on both axes (default \"1\", \"2\", ...; a dict input supplies them)",
+    "covariance_ellipse.sigma": "the ellipse is the sigma contour of the sample covariance (0 < sigma <= 10); no distributional confidence is claimed",
+    "rug.height": "length of the rug ticks in y units",
+    "qq.reference": "reference observations whose quantiles are compared (default: the standard normal model)",
+    "qq.model": "\"normal\", the only model, used when no reference is given",
+    "pp.reference": "reference observations whose empirical distribution is compared (default: the standard normal model)",
+    "pp.model": "\"normal\", the only model, used when no reference is given",
+    "mosaic.row_labels": "labels of the rows, recorded in the figure metadata",
+    "mosaic.column_labels": "labels of the columns, recorded in the figure metadata",
+    # time, coordinates, relations, maps
+    "time_series.timezone": _TZ,
+    "timeline.timezone": _TZ,
+    "ohlc.timezone": _TZ,
+    "ohlc.candlestick": "draw candle bodies between open and close (False: open and close ticks)",
+    "calendar_heatmap.colors": _PAL,
+    "ternary.labels": "labels of the three vertices",
+    "ternary.joined": _JOINED,
+    "radar.labels": "axis labels (default \"1\", \"2\", ...)",
+    "radar.ranges": "(lo, hi) per axis (default: (0, max(1, largest value)))",
+    "parallel.labels": "axis labels (default \"1\", \"2\", ...)",
+    "parallel.ranges": "(lo, hi) per axis (default: the data range of each axis)",
+    "smith.reference": "reference impedance Z0 > 0; impedances z are drawn at Gamma = (z/Z0 - 1)/(z/Z0 + 1)",
+    "smith.joined": _JOINED,
+    "graph.positions": "mapping node -> (x, y); required unless layout=\"circle\"",
+    "graph.layout": "\"circle\", the automatic layout used when no positions are given",
+    "graph.directed": "draw the edges as arrows",
+    "tree.root": "the root node (default: the unique node without a parent)",
+    "tree.labels": "mapping node -> display label (default: the node itself)",
+    "dendrogram.labels": "leaf labels (default \"0\", \"1\", ...)",
+    "sankey.labels": "mapping node -> display label (default: the node itself)",
+    "chord.labels": "group labels (default \"1\", \"2\", ...)",
+    "project.projection": "\"identity\", \"equirectangular\" (degrees, unchanged) or \"mercator\" (Web Mercator, metres)",
+    "project.inverse": "map Web Mercator metres back to degrees (only with projection=\"mercator\")",
+    "spatial.projection": "\"identity\", \"equirectangular\" or \"mercator\" (Web Mercator)",
+    "spatial.values": "mapping feature id -> number for the color scale",
+    "spatial.value_key": "property of each feature read as its value when `values` is not given",
+    "spatial.colors": _PAL,
+    "choropleth.values": "mapping feature id -> number for the color scale (give this or value_key)",
+    "choropleth.value_key": "property of each feature read as its value when `values` is not given",
+    # complex analysis
+    "complex_lab.path": "the initial path as a list of complex points (default: the unit circle through 16 vertices; required for a GPL/HPL adapter, starting at its seed base)",
+    "complex_lab.closed": "the path is a closed loop",
+    "complex_lab.sheet": "starting sheet of the branch points (|sheet| <= 16; 0 for a function without branch points)",
+    "complex_lab.cut_angle": "angle of the principal branch cuts (default -pi, the negative real axis); fixed for GPL/HPL adapters",
+    "complex_lab.cursor": "index of the path vertex where the value cursor starts",
+    "complex_lab.scan": "show the numerical zero/pole scan (default: on for native functions without branch points)",
+    "complex_lab.xrange": "(lo, hi) of the visible real axis",
+    "complex_lab.yrange": "(lo, hi) of the visible imaginary axis",
+    "complex_lab.resolution": "cells per axis of the background field",
+    "complex_lab.scan_resolution": "cells per axis of the zero/pole scan",
+    "complex_lab.parameters": _PARAMS + " (not allowed with a GPL/HPL adapter)",
+    "gpl_continuation.base": "seed point at which the core evaluates G and its suffixes; it must avoid every letter",
+    "hpl_continuation.base": "seed point at which the core evaluates the HPL and its suffixes; it must avoid 0 and +-1",
+    # 3D
+    "surface.x": "x range: " + _RANGE,
+    "surface.y": "y range: " + _RANGE,
+    "surface.resolution": "grid points per axis",
+    "surface.variable_x": "the native symbol used as x (default: the free symbol named x)",
+    "surface.variable_y": "the native symbol used as y (default: the free symbol named y)",
+    "surface.label": "legend label (default: the LaTeX form of the expression)",
+    "parametric3d.t": "parameter range: " + _RANGE,
+    "parametric3d.resolution": "samples along the curve",
+    "parametric3d.label": "legend label (LaTeX allowed)",
+    "parametric_surface.u": "range of the first parameter: " + _RANGE,
+    "parametric_surface.v": "range of the second parameter: " + _RANGE,
+    "parametric_surface.resolution": "grid points per parameter axis",
+    "parametric_surface.variable_u": "the native symbol used as u (default: the free symbol named u)",
+    "parametric_surface.variable_v": "the native symbol used as v (default: the free symbol named v)",
+    "parametric_surface.label": "legend label (LaTeX allowed)",
+    "list_plot3d.ids": "point identities, one per point (default \"0\", \"1\", ...)",
+    "mesh.ids": "face identities, one per face (default \"0\", \"1\", ...)",
+    "camera3d.projection": "\"perspective\" or \"orthographic\"",
+    "camera3d.position": "camera position in normalized scene units",
+    "camera3d.target": "the point the camera looks at",
+    "camera3d.up": "the up direction of the view (default: +z)",
+    "camera3d.zoom": "zoom factor (1: the scene fits the view)",
+    "camera3d.fov": "vertical field of view in degrees (perspective projection)",
+    "light3d.kind": "\"ambient\", \"directional\" or \"point\"",
+    "light3d.color": "light color",
+    "light3d.intensity": "intensity factor",
+    "light3d.position": "position of a point light, or the point a directional light shines from, in normalized scene units",
+    "clip_plane.normal": "normal of the plane (normalized); the kept half-space is normal . p >= offset",
+    "clip_plane.offset": "offset of the plane along the normal",
+    "clip_plane.enabled": "the plane is active when the figure opens (it can be toggled in the viewer)",
+    "clip_plane.clip": "cut away the half-space normal . p < offset",
+    "clip_plane.section": "draw the section where the plane cuts meshes",
+    "clip_plane.color": "color of the section",
+    "rotate3d.axis": "rotation axis (nonzero; it is normalized)",
+    "scale3d.y": "scale factor along y (default: x, a uniform scale when z is also omitted)",
+    "scale3d.z": "scale factor along z (default: x, a uniform scale when y is also omitted)",
+    "sphere.center": "center of the sphere",
+    "sphere.radius": "radius of the sphere",
+    "cuboid.lower": "corner with the smallest coordinates",
+    "cuboid.upper": "corner with the largest coordinates",
+    "cylinder.start": "center of the first end face",
+    "cylinder.end": "center of the second end face",
+    "cylinder.radius": "radius of the cylinder",
+    "cone.start": "start point of the axis",
+    "cone.end": "end point of the axis",
+    "cone.radius": "radius of the cone",
+    "text3d.math": _MATH,
+    "text3d.occlude": "hide the label when scene geometry is in front of it",
+    "text3d.font_size": "font size in pixels",
+    # large data
+    "large_heatmap.x": "(lo, hi) of the grid along x",
+    "large_heatmap.y": "(lo, hi) of the grid along y",
+    "large_heatmap.colors": _PAL,
+    "large_heatmap.color_range": "(lo, hi) of the color scale (default: the range of the values)",
+    "large_list_plot.mode": "\"scatter\" (default) or \"line\" (x must be nondecreasing)",
+    "large_list_plot.label": "legend label (LaTeX allowed)",
+    "large_list_plot.color": "color of the markers or the line",
+    "large_list_plot.xrange": "(lo, hi) of the x axis (default: from the data)",
+    "large_list_plot.yrange": "(lo, hi) of the y axis (default: from the data)",
+    "unpack_data.plot": "index of the packed plot in the figure",
+    # algebra and proof diagrams
+    "expression_graph.max_nodes": "largest number of DAG nodes drawn, 1 to 256",
+    "tensor_network.canonical": "add a frame with the core's canonical index form (canonicalize_indices)",
+    "tensor_network.symmetry": "(term, factor): add one frame per slot permutation of that factor's symmetry group (at most 16)",
+    "diagram_source.graph": "index of the graph in the figure whose source is restored",
+    "diagram_source.spaces": "mapping space id -> IndexSpace, to restore tensors over the original index spaces",
+    "diagram_source.heads": "mapping head id -> tensor head, to restore tensors with the original heads",
+    "rewrite_step.rule": "label of the transformation (at most 256 characters)",
+    "rewrite_step.certificate": "tensor identity certificate entries; checked by tensor.check_certificate (TensorExpr endpoints)",
+    "rewrite_step.action": "a native action (as for apply_action) that the core replays to check the step",
+    "rewrite_step.elapsed_ms": "recorded duration of the step in milliseconds (nonnegative)",
+    "rewrite_step.conditions": "side conditions shown with the step (expressions)",
+    "rewrite_step.cost_before": "recorded cost of the expression before the step (a finite number)",
+    "rewrite_step.cost_after": "recorded cost of the expression after the step (a finite number)",
+    "rewrite_diff.rule": "label of the comparison (at most 256 characters)",
+    "rewrite_diff.action": "a native action (as for apply_action) that the core replays to check the pair",
+    "rewrite_diff.certificate": "tensor identity certificate entries; checked by tensor.check_certificate (TensorExpr endpoints)",
+}
+
+
+def _fill_option_texts(entries):
+    import build_reference as _br
+    for e in entries:
+        short = e.name[4:] if e.name.startswith("viz.") else e.name
+        try:
+            options = _br.auto_options(e)
+        except Exception:  # noqa: BLE001 - a record without a resolvable implementation keeps its options
+            continue
+        for opt, o in options.items():
+            if len(o.get("doc") or "") >= 8:
+                continue
+            text = VIZ_OPTION_TEXT.get(f"{short}.{opt}") or VIZ_OPTION_TEXT.get(opt)
+            if text:
+                prev = e.options.get(opt)
+                e.options[opt] = dict(prev, doc=text) if isinstance(prev, dict) else {"doc": text}
+
+
+_fill_option_texts(ENTRIES)
+
+
+# ---------------------------------------------------------------------------------------------- related links, details
+# Records without hand-written related functions link to their neighbours in the guide section (the functions of the
+# same family); generated records take their details from the implementation's docstring when it has one.
+
+def _complete_records(entries):
+    import inspect as _inspect
+    names = {e.name for e in entries}
+    for e in entries:
+        if not e.related:
+            for _, section in _SECTIONS:
+                if e.name in section:
+                    i = section.index(e.name)
+                    near = sorted((n for n in section if n != e.name and n in names),
+                                  key=lambda n: (abs(section.index(n) - i), section.index(n)))
+                    e.related = near[:5]
+                    break
+        if not e.details and e.name.startswith("viz."):
+            import wolfsymb.viz as _viz
+            obj = getattr(_viz, e.name[4:], None)
+            doc = _inspect.getdoc(obj) if obj is not None else None
+            if doc and not (_inspect.isclass(obj) and doc.startswith(obj.__name__ + "(")):
+                e.details = [" ".join(p.split()) for p in doc.split("\n\n") if p.strip()]
+
+
+_LP = ("Built on `viz.list_plot`: extra keyword options set the series style (`color`, `label`, `ids`, `marker_size`, "
+       "...) and the figure (`title`, `xlabel`, `ylabel`, `width`, `height`, `theme`, scales and ticks).")
+_SC = ("Drawn as a scene of primitives derived from the supplied data; extra keyword options are figure options such as "
+       "`title`, `xlabel`, `ylabel`, `width`, `height` and `theme`. Each primitive carries its source values as metadata "
+       "(shown on hover).")
+_HM = ("Built on `viz.heatmap`: extra keyword options such as `norm`, `levels`, `show_colorbar`, `label`, `mask` and the "
+       "figure options (`title`, `width`, `height`, `theme`, ...) apply.")
+_FD = ("Sampled on a grid in the browser like `viz.density`: the field options (`x=`, `y=` ranges, `resolution`, `colors`, "
+       "`color_range`, `norm`, `levels`, `show_colorbar`, `mask`, `parameters`) and the figure options apply. " + NATIVE)
+_TRIANG = ("`viz.triangulation` with a fixed `mode`; `triangles` (index triples) default to a Delaunay triangulation of the "
+           "(x, y) points; the options of `viz.triangulation` (`levels`, `colors`, `color_range`, `show_colorbar`) apply.")
+_P2 = ("Every 2D primitive takes the style options `stroke`, `fill`, `width`, `opacity`, `dash`, `linecap`, `linejoin`, "
+       "`size`, `font_size` (or `style=viz.style(...)`), and `id`, `name`, `transform` (a `viz.Transform`), `coordinates` "
+       "(\"inherit\", \"data\", \"panel\" or \"pixel\"), `clip` (xmin, ymin, xmax, ymax) and `metadata` (a JSON object). "
+       "Show primitives with `viz.graphics([...])` or add them to a figure with `fig.with_primitives(...)`.")
+_P3 = ("Every 3D primitive takes `name`, `label`, `color`, `opacity`, `wireframe`, `size`, `width`, `transform` (a "
+       "`viz.Transform3D`) and `metadata`; positions are in scene units. Show primitives with `viz.graphics3d([...])`.")
+_T2 = "Compose transforms with `@` (`A @ B` applies B first); apply one with `transform=` or `Primitive.transformed(T)`."
+_T3 = "Compose with `@` (`A @ B` applies B first); apply with `transform=` on 3D primitives and groups."
+_PRED = ("Conditions are native predicates evaluated in the browser; combine them with `&`, `|` and `~`. They define "
+         "`viz.region` plots and the `mask=` of field plots.")
+_STEP = ("A step is checked only through a core operation: a tensor certificate (`tensor.check_certificate`) or the replay of "
+         "a native action (`apply_action`); otherwise it is recorded as unverified. No trust flag can be set by hand; "
+         "`viz.recheck_diagram` re-runs the checks in Python.")
+
+_DETAILS = {
+    "list_line": [_LP], "step": [_LP], "stem": [_LP + " Stems start at `baseline`."],
+    "area": [_LP + " The area is filled down to `baseline`."], "band": ["Rows are (x, lower, upper). " + _LP],
+    "bubble": [_LP], "list_polar": [_LP], "complex_list": [_LP], "quantile": [_LP], "qq": [_LP], "pp": [_LP],
+    "residual": [_LP], "ecdf": [_LP], "survival": [_LP], "time_series": [_LP], "ternary": [_LP], "smith": [_LP],
+    "covariance_ellipse": [_LP],
+    "rug": [_SC], "violin": [_SC], "hexbin": [_SC], "mosaic": [_SC], "ohlc": [_SC], "calendar_heatmap": [_SC],
+    "radar": [_SC], "parallel": [_SC], "dendrogram": [_SC], "chord": [_SC],
+    "tree": ["Built on `viz.graph` with a layered layout (leaves spaced evenly, parents centred over their children). " + _SC],
+    "sparsity": [_HM], "list_contourf": [_HM], "kde2d": [_HM], "correlation": [_HM], "histogram2d": [_HM],
+    "density_histogram": ["`viz.histogram2d(..., normalization=\"density\")`. " + _HM], "complex_heatmap": [_HM],
+    "joint_plot": ["A grid document: the scatter plot (extra keyword options go to `viz.list_plot`) and the histograms of "
+                   "the x and y values."],
+    "stacked_area": ["Each series is a `viz.band` between the running totals; extra keyword options go to every band."],
+    "choropleth": ["`viz.spatial` with a color scale: give `values` (feature id -> number) or `value_key` (a feature "
+                   "property); the options of `viz.spatial` apply."],
+    "stream_density": [_FD], "lic": [_FD], "complex_density": [_FD], "complex_contour": [_FD], "complex_grid": [_FD],
+    "complex_parametric": ["The image of the real parameter interval `t=(t, lo, hi)` under a complex expression, as a "
+                           "curve in the plane. " + NATIVE],
+    "triangulation": ["Points are (x, y, value). " + _TRIANG.replace("`viz.triangulation` with a fixed `mode`; ", "")],
+    "tripcolor": [_TRIANG], "tricontour": [_TRIANG], "tricontourf": [_TRIANG],
+    "list_isosurface": ["A supplied uniform scalar grid in [z][y][x] order (`None` marks missing samples); options as for "
+                        "`viz.list_volume_plot`."],
+    "list_slice_plot": ["A supplied uniform scalar grid in [z][y][x] order (`None` marks missing samples); options as for "
+                        "`viz.list_volume_plot` (resolution 32 by default)."],
+    "Primitive": ["Primitives are immutable: `with_style(...)` and `transformed(T)` return new primitives. " + _P2],
+    "point": [_P2], "line": [_P2], "arrow": [_P2], "polygon": [_P2], "rectangle": [_P2], "circle": [_P2],
+    "ellipse": [_P2], "disk": [_P2], "bezier": [_P2], "text": [_P2], "group": ["Children inherit the group's style, "
+                                                                                "transform, clip and coordinate frame. " + _P2],
+    "style": ["Unspecified properties inherit from the containing group. Colors are hexadecimal or named; widths and "
+              "sizes are in screen pixels."],
+    "translate": [_T2], "scale": [_T2],
+    "Condition": [_PRED], "lt": [_PRED], "le": [_PRED], "gt": [_PRED], "ge": [_PRED], "eq": [_PRED],
+    "Slider": ["Made by `slider(minimum, maximum, value=..., step=...)`; used as a value in `parameters=`."],
+    "Selector": ["Made by `viz.selector(values, labels=..., value=...)`; used as a value in `parameters=`."],
+    "ColorBar": ["Made by `viz.colorbar(minimum, maximum, label=..., colors=..., panels=...)`; passed to `viz.grid` and "
+                 "`viz.inset` through `colorbars=`."],
+    "Transform3D": [_T3], "translate3d": [_T3], "rotate3d": [_T3], "scale3d": [_T3],
+    "Primitive3D": [_P3], "point3d": [_P3], "line3d": [_P3], "arrow3d": [_P3], "sphere": [_P3], "cuboid": [_P3],
+    "cylinder": [_P3], "cone": [_P3], "polygon3d": [_P3], "text3d": [_P3], "group3d": [_P3],
+    "list_plot3d": ["Points are (x, y, z); `name`, `label`, `color`, `opacity`, `size`, `metadata` and `transform` style the "
+                    "point cloud, the other options go to `viz.graphics3d`."],
+    "DiagramStep": [_STEP], "rewrite_diff": [_STEP], "proof_history": [_STEP],
+}
+
+
+_complete_records(ENTRIES)
+for _e in ENTRIES:
+    if not _e.details and _e.name.startswith("viz.") and _e.name[4:] in _DETAILS:
+        _e.details = list(_DETAILS[_e.name[4:]])

@@ -54,8 +54,8 @@ c = fig.spec.to_dict()['algebra']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `canonical` |  | `False` |  |
-| `symmetry` |  | `None` |  |
+| `canonical` |  | `False` | add a frame with the core's canonical index form (canonicalize_indices) |
+| `symmetry` |  | `None` | (term, factor): add one frame per slot permutation of that factor's symmetry group (at most 16) |
 
 ## Related functions
 

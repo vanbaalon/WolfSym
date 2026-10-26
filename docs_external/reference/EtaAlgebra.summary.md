@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- A cheap size report of the canonical form (a dict): number of terms, distinct words, the largest weight and depth, and the shift classes that occur.
+- Nothing is expanded beyond the canonical form.
+
 ## Examples
 
 ### Basic examples

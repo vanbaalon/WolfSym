@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.list_plot`: extra keyword options set the series style (`color`, `label`, `ids`, `marker_size`, ...) and the figure (`title`, `xlabel`, `ylabel`, `width`, `height`, `theme`, scales and ticks).
+
 ## Examples
 
 ### Basic examples
@@ -33,8 +37,12 @@ d = fig.spec.to_dict()['data_context']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `weights` |  | `None` |  |
-| `survival` |  | `False` |  |
+| `weights` |  | `None` | nonnegative weights of the observations, one per value (default: 1 each; the total must be positive) |
+| `survival` |  | `False` | plot the survival function 1 - F instead of the distribution F |
+
+## Related functions
+
+[`viz.histogram`](viz.histogram.md) · [`viz.survival`](viz.survival.md) · [`viz.kde`](viz.kde.md) · [`viz.rug`](viz.rug.md) · [`viz.box`](viz.box.md)
 
 ## Guides
 

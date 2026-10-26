@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Every 3D primitive takes `name`, `label`, `color`, `opacity`, `wireframe`, `size`, `width`, `transform` (a `viz.Transform3D`) and `metadata`; positions are in scene units. Show primitives with `viz.graphics3d([...])`.
+
 ## Examples
 
 ### Basic examples
@@ -15,6 +19,10 @@
 ```text
 = ['polygon']
 ```
+
+## Related functions
+
+[`viz.cone`](viz.cone.md) · [`viz.text3d`](viz.text3d.md) · [`viz.cylinder`](viz.cylinder.md) · [`viz.group3d`](viz.group3d.md) · [`viz.cuboid`](viz.cuboid.md)
 
 ## Guides
 

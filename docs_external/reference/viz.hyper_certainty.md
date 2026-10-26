@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- The ball radii come from the certified transport at the knots of a HyperPath (viz.hyper_path).
+- Returns a Figure (`save('name.html')`, `show()`, `to_svg()`, `spec.to_dict()`).
+
 ## Examples
 
 ### Basic examples
@@ -29,9 +34,9 @@ viz.hyper_certainty(viz.hyper_path(F, samples=4), title='radius', width=700, hei
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `title` |  | `None` |  |
-| `width` |  | `760` |  |
-| `height` |  | `360` |  |
+| `title` |  | `None` | the figure title (None: generated from F) |
+| `width` |  | `760` | the figure width in pixels |
+| `height` |  | `360` | the figure height in pixels |
 
 ## Related functions
 

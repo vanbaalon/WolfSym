@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom`
 
+## Details
+
+- Returns an MBDeformation: `original` = `moved` integral + Σ weight · residue over `residues`; double poles (colliding families) give log X and polygamma terms. `value(digits)` evaluates the moved integral by quadrature plus the exact residues; `explain()` lists the crossed poles.
+
 ## Examples
 
 ### Basic examples
@@ -32,8 +36,8 @@ len(hyper_mb_deform(hypergeometric2F1(r(1, 3), r(1, 3), r(1, 2), z), -2, z=-3, k
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `z` |  | `None` |  |
-| `kmax` | int | `60` |  |
+| `z` |  | `None` | a value for the head's argument (X = -z in the integrand) |
+| `kmax` | int | `60` | how many poles per family are considered when collecting the crossed residues (default 60) |
 
 ## Algorithms and credits
 

@@ -13,7 +13,7 @@
 - `x` must be a symbol (`UnsupportedDomainError` otherwise); `n = 0` returns f. Mathematica: `D[f, x]`, `D[f, {x, n}]`.
 - First derivatives are computed bottom-up over the shared expression graph (forward mode): each distinct subexpression is differentiated once, so the cost is linear in the size of the DAG, not of the printed tree.
 - For n ≥ 2 all orders 0…n are propagated together: Leibniz' rule for products, and for bᵉ, exp, log, sin and cos the recurrences from their first-order ODEs (b h' = e b' h, h' = u' h, u h' = u', s' = u' c, c' = −u' s). Other nodes fall back to repeated first derivatives. The results are compact, like Mathematica's `D[f, {x, n}]`.
-- Built-in rules: the elementary functions, Γ' = Γ ψ, ∂ₓ polygamma(m, x) = polygamma(m+1, x); η-functions (∂η_w = −Σⱼ sⱼ η_{w+eⱼ}, twist kept), harmonic and multiple polylogarithms. A user function (`function`) gives a derivative head (printed `fderiv(f, seq{1}, x)`); so does `zeta` (no closed form for ζ').
+- Built-in rules: the elementary functions, Γ' = Γ ψ, ∂ₓ polygamma(m, x) = polygamma(m+1, x); η-functions (∂η_w = −Σⱼ sⱼ η_{w+eⱼ}, twist kept), harmonic and multiple polylogarithms. A user function (`function`) gives a derivative head: printed `diff[x](f(x))` at a symbol argument and `f'(x^2)` at another argument (FacetIR Strict `fderiv(f, seq(1), x^2)`, Mathematica `Derivative[1][f][x^2]`); so does `zeta` (no closed form for ζ').
 - Noncommutative products (`ncmul`) use the ordered product rule.
 - The result is in L0 form, not simplified: apply `together`, `expand` or `simplify` as needed.
 

@@ -29,9 +29,23 @@ sorted(os.listdir(d + '/pub'))
 = ['figure.html', 'figure.json', 'figure.svg', 'index.html', 'manifest.json']
 ```
 
+### Scope
+
+The same in a script; `tmp` holds the name of a temporary directory and `void` suppresses the echo of the manifest path.
+
+
+```ws
+f := plot(sin(x), {x, 0, 6})
+void(publishPlot(f, stringJoin(tmp, "/pub")))
+f
+```
+```text
+Figure(wolfsymb.visual/1, 840×500, e96d6476b809)
+```
+
 ## Related functions
 
-[`savePlot`](savePlot.md) · [`viz.verify_publication`](viz.verify_publication.md)
+[`savePlot`](savePlot.md) · [`viz.verify_publication`](viz.verify_publication.md) · [`viz.Figure`](viz.Figure.md)
 
 ## Guides
 

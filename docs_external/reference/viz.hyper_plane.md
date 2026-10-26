@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Without `path` the default loop around the branch point is drawn (as viz.hyper_path).
+- Returns a Figure (`save('name.html')`, `show()`, `to_svg()`, `spec.to_dict()`).
+
 ## Examples
 
 ### Basic examples
@@ -42,16 +47,16 @@ q = Figure(wolfsymb.visual/4, 760×600, 81945b2956c2)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `x` |  | `None` |  |
-| `y` |  | `None` |  |
-| `resolution` |  | `72` |  |
-| `component` |  | `'phase'` |  |
-| `digits` |  | `20` | The complex plane of a germ: the principal branch (fast path) with the singular points, the principal cuts and a continuation path drawn with its winding word; path segments are colored by the certified ball radius at their knots (green: >= ``digits`` digits, amber: >= 60%, red: fewer). |
-| `samples` |  | `10` |  |
-| `tol` |  | `1e-10` |  |
-| `threads` |  | `None` |  |
-| `title` |  | `None` |  |
-| `hp` | HyperPath \| None | `None` |  |
+| `x` |  | `None` | the real-part range (min, max) of the sampled rectangle (default: around the path and the singular points) |
+| `y` |  | `None` | the imaginary-part range (min, max) of the sampled rectangle (default: around the path and the singular points) |
+| `resolution` |  | `72` | grid points per axis |
+| `component` |  | `'phase'` | 'phase' (domain coloring, default), 'abs', 'logabs', 're', 'im' or 'arg' |
+| `digits` |  | `20` | target digits of the certified knots; segments are green at >= digits, amber at >= 60% of them, red below |
+| `samples` |  | `10` | FP64 points per path segment |
+| `tol` |  | `1e-10` | relative tolerance of the fast path's error estimate; points above it are recomputed by Arb (default 1e-10) |
+| `threads` |  | `None` | worker threads of the fast path (None: automatic for large batches) |
+| `title` |  | `None` | the figure title (None: generated from F) |
+| `hp` | HyperPath \| None | `None` | a precomputed HyperPath (viz.hyper_path) to draw instead of computing one |
 
 ## Algorithms and credits
 

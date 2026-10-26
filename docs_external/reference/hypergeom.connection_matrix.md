@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom`
 
+## Details
+
+- Columns: the source basis elements expressed in the target basis. A LocalBasis at a regular singular point may be an end of the path (the path starts or ends at the singular point); jets are used at ordinary points.
+
 ## Examples
 
 ### Basic examples
@@ -33,8 +37,8 @@ connection_matrix(L, [1, 0], dst=B, digits=15)   # jets at 1 in the basis (1, lo
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `src` | LocalBasis \| None | `None` | Phi_dst^(-1) T(path) Phi_src: from the local basis ``src`` (or the jets at the start) to the local basis ``dst`` (or the jets at the end). |
-| `dst` | LocalBasis \| None | `None` | Phi_dst^(-1) T(path) Phi_src: from the local basis ``src`` (or the jets at the start) to the local basis ``dst`` (or the jets at the end). |
+| `src` | LocalBasis \| None | `None` | the LocalBasis at the start (None: the jets there) |
+| `dst` | LocalBasis \| None | `None` | the LocalBasis at the end (None: the jets there) |
 | `digits` | int | `30` | correct significant digits of numerical results |
 
 ## Related functions

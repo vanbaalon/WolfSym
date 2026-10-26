@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- SVG-style affine matrix (a,b,c,d,e,f); A @ B applies B first.
+
 ## Examples
 
 ### Basic examples
@@ -29,7 +33,11 @@ viz.Transform(matrix=(1, 0, 0, 1, 5, -2))
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `matrix` | tuple | `'(1, 0, 0, 1, 0, 0)'` |  |
+| `matrix` | tuple | `'(1, 0, 0, 1, 0, 0)'` | the six affine coefficients (a, b, c, d, e, f), as in SVG: x' = a x + c y + e, y' = b x + d y + f |
+
+## Related functions
+
+[`viz.style`](viz.style.md) · [`viz.translate`](viz.translate.md) · [`viz.Style`](viz.Style-class.md) · [`viz.rotate`](viz.rotate.md) · [`viz.Primitive`](viz.Primitive.md)
 
 ## Guides
 

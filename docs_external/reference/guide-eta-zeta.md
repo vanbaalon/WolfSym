@@ -13,7 +13,7 @@ integer-relation discovery with explicit trust levels.
 - [`EtaAlgebra.shift`](EtaAlgebra.shift.md) — F(u + d) in canonical form, for a Gaussian rational d.
 - [`EtaAlgebra.product`](EtaAlgebra.product.md) — the canonical form of f·g (quasi-shuffle within each shift class).
 - [`EtaAlgebra.diff`](EtaAlgebra.diff.md) — the derivative dF/du in canonical form.
-- [`EtaAlgebra.Sigma`](EtaAlgebra.Sigma.md) — Σ[F], the inverse of the difference operator: Σ[F](u + i) − Σ[F](u) = F(u) (default convention).
+- [`EtaAlgebra.Sigma`](EtaAlgebra.Sigma.md) — Σ[F], the inverse of the difference operator: `Σ[F](u + i) − Σ[F](u) = F(u)` (default convention).
 - [`EtaAlgebra.large_u`](EtaAlgebra.large_u.md) — the asymptotic series of f at u → ∞ through u^(−n).
 - [`EtaAlgebra.small_u`](EtaAlgebra.small_u.md) — the Laurent series at u = 0 through u^n, with zeta values reduced to the Data Mine basis.
 - [`EtaAlgebra.terms`](EtaAlgebra.terms.md) — the canonical form as a list of (coefficient, [(shift, word), …]).

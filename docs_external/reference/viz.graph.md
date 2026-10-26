@@ -36,9 +36,9 @@ d = fig.spec.to_dict()['data_context']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `positions` |  | `None` |  |
-| `layout` |  | `'circle'` |  |
-| `directed` |  | `False` |  |
+| `positions` |  | `None` | mapping node -> (x, y); required unless layout="circle" |
+| `layout` |  | `'circle'` | "circle", the automatic layout used when no positions are given |
+| `directed` |  | `False` | draw the edges as arrows |
 
 ## Related functions
 

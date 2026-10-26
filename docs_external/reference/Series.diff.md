@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- Laurent and Puiseux exponents are lowered by one (1/x → −1/x²); the series stays lazy, so further terms are computed on demand.
+
 ## Examples
 
 ### Basic examples

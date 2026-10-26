@@ -6,11 +6,12 @@ A value off the principal sheet was asked for without a continuation path.
 
 ## Causes
 
-- hyper_eval at a point on a branch cut with sheet= but no path.
+- An Appell or Horn function at a point whose radial path from the origin meets the singular locus (the point is on a cut of the principal sheet) and the side is not fixed.
+- A germ, transport or asymptotic expansion asked for another sheet without `path=`.
 
 ## Fixes
 
-- Pass a ContinuationPath (or continue a germ along one); plain calls use the principal branch.
+- Pass a ContinuationPath (`path=`, `hyper_continue`, `hypergeom.multi_continue`) that fixes the side of the cut; plain calls use the principal branch.
 
 ## Payload
 

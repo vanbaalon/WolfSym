@@ -727,10 +727,22 @@
    "usage": [
     [
      "abort(controller=None)",
-     "targeted calculation abort that retains session context; see also `AbortController` and `abort_scope`."
+     "requests a stop of the scope of `controller`, or without one of the innermost running scope; True when a request was made."
+    ],
+    [
+     "AbortController()",
+     "a one-shot, thread-safe handle; `.abort()` requests the stop, `.requested` tells whether it was requested."
+    ],
+    [
+     "with abort_scope(controller): ...",
+     "runs the block so that `controller.abort()` (from any thread) stops it with `OperationAborted`."
+    ],
+    [
+     "check_abort()",
+     "a cancellation checkpoint for Python code running inside a scope."
     ]
    ],
-   "example": "help(\"abort\")",
+   "example": "abort()   # no running scope: nothing to stop",
    "page": "abort.md"
   },
   {
@@ -2151,7 +2163,7 @@
   },
   {
    "name": "dsolve",
-   "summary": "the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).",
+   "summary": "Solves an ordinary differential equation (ODE) for y(x): the general solution, with constants C1, C2, ….",
    "usage": [
     [
      "dsolve(eq, y(x))",
@@ -2451,11 +2463,15 @@
   },
   {
    "name": "explain",
-   "summary": "The meaning of an error code.",
+   "summary": "The meaning, causes and fixes of an error code (E_*) or a message code (W_*).",
    "usage": [
     [
      "explain(code)",
-     "what an error code means and which class raises it."
+     "what an error or message code means: its class, causes, fixes and page."
+    ],
+    [
+     "explain(\"General::spell1\")",
+     "Mathematica message tags are accepted for the message codes."
     ]
    ],
    "example": "explain(\"E_ARITY\")",
@@ -3064,6 +3080,10 @@
     [
      "hypergeom.pfq_derivative_node(mu, nu, a_list, b_list, z)",
      "∂^μ1/∂a1^μ1 ⋯ ∂^νq/∂bq^νq pFq(a; b; z) as the derivative node hypergeometricPFQDerivative (the fixed heads' derivative heads for 0F1, 1F1, 2F1)."
+    ],
+    [
+     "hypergeom.derivative_target(e)",
+     "(a list, b list, z, mu orders, nu orders, z order) of a parameter-derivative node, or None."
     ]
    ],
    "example": "to_mathematica(D)",
@@ -3384,6 +3404,10 @@
     [
      "info(name)",
      "the help entry of a function as an object: `.usage`, `.options`, `.examples`, `.to_json()`; it renders as the full page in notebooks."
+    ],
+    [
+     "info(f)",
+     "the same for a function object (`info(integrate)`); its name is looked up."
     ]
    ],
    "example": "info(\"integrate\")",
@@ -3427,7 +3451,7 @@
   },
   {
    "name": "integrate",
-   "summary": "Antiderivative or definite integral of f in x, every result checked.",
+   "summary": "Antiderivative or definite integral of f in x; every result is checked before it is returned.",
    "usage": [
     [
      "integrate(f, x)",
@@ -4490,6 +4514,18 @@
    "page": "pochhammer.md"
   },
   {
+   "name": "polygamma",
+   "summary": "the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z).",
+   "usage": [
+    [
+     "polygamma(m, z)",
+     "the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z)."
+    ]
+   ],
+   "example": "polygamma(0, 1)",
+   "page": "polygamma.md"
+  },
+  {
    "name": "polyLog",
    "summary": "the polylogarithm Li_s(z) = Σ_{k≥1} zᵏ/kˢ, order first; polyLog(2, z) is the dilogarithm.",
    "usage": [
@@ -4586,7 +4622,7 @@
      "write a publication bundle; returns the path of its manifest."
     ]
    ],
-   "example": "",
+   "example": "f := plot(sin(x), {x, 0, 6})\nvoid(publishPlot(f, stringJoin(tmp, \"/pub\")))\nf",
    "page": "publishPlot.md"
   },
   {
@@ -4894,7 +4930,7 @@
      "write the figure to a file; returns the path."
     ]
    ],
-   "example": "",
+   "example": "f := plot(sin(x), {x, 0, 6}, \"title\" -> \"sine\")\nvoid(savePlot(f, stringJoin(tmp, \"/sine.html\")))\nvoid(savePlot(f, stringJoin(tmp, \"/sine.json\")))\nf",
    "page": "savePlot.md"
   },
   {
@@ -5655,11 +5691,11 @@
   },
   {
    "name": "trigToExp",
-   "summary": "sin, cos, tan, sinh, cosh and tanh written through exp.",
+   "summary": "sin, cos, tan, sec, csc, cot and their hyperbolic versions written through exp.",
    "usage": [
     [
      "trig_to_exp(expr)",
-     "sin, cos, tan, sinh, cosh and tanh written through exp."
+     "sin, cos, tan, sec, csc, cot and their hyperbolic versions written through exp."
     ]
    ],
    "example": "trig_to_exp(sin(x))",

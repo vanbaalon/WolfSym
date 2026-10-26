@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- `viz.triangulation` with a fixed `mode`; `triangles` (index triples) default to a Delaunay triangulation of the (x, y) points; the options of `viz.triangulation` (`levels`, `colors`, `color_range`, `show_colorbar`) apply.
+
 ## Examples
 
 ### Basic examples
@@ -34,7 +38,11 @@ fig.spec.to_dict()['plots'][0]['triangles']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `triangles` |  | `None` |  |
+| `triangles` |  | `None` | triangles as triples of point indices (default: a Delaunay triangulation of the points) |
+
+## Related functions
+
+[`viz.triangulation`](viz.triangulation.md) · [`viz.tricontour`](viz.tricontour.md) · [`viz.list_contourf`](viz.list_contourf.md) · [`viz.tricontourf`](viz.tricontourf.md) · [`viz.list_contour`](viz.list_contour.md)
 
 ## Guides
 

@@ -1,9 +1,13 @@
 # viz.line3d
 
 > `viz.line3d(points, **options)`  
-> A 3D polyline.
+> A 3D polyline through a list of points, drawn with a screen-width stroke.
 
 *Module:* `wolfsymb.viz`
+
+## Details
+
+- Every 3D primitive takes `name`, `label`, `color`, `opacity`, `wireframe`, `size`, `width`, `transform` (a `viz.Transform3D`) and `metadata`; positions are in scene units. Show primitives with `viz.graphics3d([...])`.
 
 ## Examples
 
@@ -15,6 +19,10 @@
 ```text
 = ['line']
 ```
+
+## Related functions
+
+[`viz.point3d`](viz.point3d.md) · [`viz.arrow3d`](viz.arrow3d.md) · [`viz.clip_plane`](viz.clip_plane.md) · [`viz.sphere`](viz.sphere.md) · [`viz.light3d`](viz.light3d.md)
 
 ## Guides
 

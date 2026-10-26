@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.polylog`
 
+## Details
+
+- The words are lists of letters −1, 0, 1 (Maître's notation); all values at one argument x share the path continuation and their common suffixes.
+- `side` selects x + i0 (+1, default) or x − i0 (−1) on the cuts, as in `polylog.hpl`.
+
 ## Examples
 
 ### Basic examples

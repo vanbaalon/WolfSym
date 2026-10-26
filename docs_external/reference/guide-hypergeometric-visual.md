@@ -27,6 +27,7 @@ closed forms, else 3D sheets F_k = e₀ Φ(b→z) T^k Y(b)), and Appell F1 on a 
 - [`hypergeom.fast.hyp0f1_fast`](hypergeom.fast.hyp0f1_fast.md) — 0F1(; b; z) on arrays.
 - [`hypergeom.fast.hyppfq_fast`](hypergeom.fast.hyppfq_fast.md) — pFq on arrays.
 - [`hypergeom.fast.fast_reference`](hypergeom.fast.fast_reference.md) — Arb values of every point (relative radius ≤ 10^-digits), rounded to double: the oracle of H-B01.
+- [`hypergeom.fast.FastResult`](hypergeom.fast.FastResult.md) — the result of the fast path: values, error estimates, statuses and routes per point (numpy arrays of the broadcast shape of z).
 
 ## Heads, batches and plans
 

@@ -1212,7 +1212,7 @@ std::vector<std::vector<BatchValue>> evaluate_batch(const std::vector<Expr>& out
                         else still.push_back(j);
                     } catch (const ParameterPole& e) {       // a pole in a parameter (hypergeometric heads)
                         give_up(row[j], nullptr, BatchStatus::Nonfinite, e.what());
-                    } catch (const NoCertifiedMethod& e) {   // no certified method at this point (HG3/HG4)
+                    } catch (const NoCertifiedMethod& e) {   // no certified method at this point (hyper_eval's planner may have one)
                         give_up(row[j], nullptr, BatchStatus::Unsupported, e.what());
                     } catch (const Error& e) {   // undefined value (arg(0)), a real-only function at a non-real value, ...
                         give_up(row[j], nullptr, BatchStatus::DomainInvalid, e.what());

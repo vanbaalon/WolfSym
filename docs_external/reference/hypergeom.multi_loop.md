@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom`
 
+## Details
+
+- Returns a list of exact points: base, then a straight segment to the circle of `radius` around `around` in coordinate `coordinate`, once around, and back; the other coordinates stay fixed. Use as `path`/`loop` of multi_continue, multi_monodromy, loop_class.
+
 ## Examples
 
 ### Basic examples
@@ -29,9 +33,9 @@ multi_loop((R(1, 4), R(1, 4)), 0, R(3, 4), radius=R(1, 8), vertices=4, orientati
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `radius` |  | `None` | A lasso in one coordinate: the other coordinates stay at ``base``; coordinate ``coordinate`` goes from its base value to the circle around ``around`` (of ``radius``), once around, and back (ContinuationPath.loop). |
-| `vertices` | int | `16` |  |
-| `orientation` | str | `'ccw'` |  |
+| `radius` |  | `None` | the radius of the circle around `around` (default, or a radius not smaller than the distance: the circle through the base point itself) |
+| `vertices` | int | `16` | number of vertices of the circle polygon (default 16) |
+| `orientation` | str | `'ccw'` | 'ccw' (default, positive) or 'cw' |
 
 ## Related functions
 

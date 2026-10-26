@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Entries are shown as midpoints, recognized as rationals or rational multiples of 2πi (to 1e−9) where they are; the radii are in the metadata. `basis`: 'local' (Frobenius basis at the point) or 'jets' (at the base point).
+- Returns a Figure (`save('name.html')`, `show()`, `to_svg()`, `spec.to_dict()`).
+
 ## Examples
 
 ### Basic examples
@@ -47,10 +52,10 @@ t = Figure(wolfsymb.visual/2, 840×500, 88205e313464)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `basepoint` |  | `None` |  |
+| `basepoint` |  | `None` | the exact base point of the loops (default: 1/2 for the points 0 and 1) |
 | `basis` |  | `'local'` | ``basis``: "local" (Frobenius basis at the point) or "jets" (at the base point). |
 | `digits` |  | `20` | correct significant digits of numerical results |
-| `title` |  | `None` |  |
+| `title` |  | `None` | the figure title (None: generated from F) |
 
 ## Related functions
 

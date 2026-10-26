@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Native catalogue plus graphics-owned browser Float64 coverage by stable head name.
+
 ## Examples
 
 ### Basic examples
@@ -15,6 +19,10 @@
 ```text
 = True
 ```
+
+## Related functions
+
+[`viz.wolfbook_adapter`](viz.wolfbook_adapter.md) · [`viz.with_numeric_backend`](viz.with_numeric_backend.md) · [`viz.verify_publication`](viz.verify_publication.md) · [`viz.unpack_data`](viz.unpack_data.md) · [`viz.large_heatmap`](viz.large_heatmap.md)
 
 ## Guides
 

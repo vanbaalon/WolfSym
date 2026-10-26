@@ -36,13 +36,13 @@ n = fig.spec.to_dict()['three']['nodes'][0]
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `u` |  | `'(0, 6.283185307179586)'` |  |
-| `v` |  | `'(0, 3.141592653589793)'` |  |
-| `parameters` |  | `None` |  |
-| `resolution` |  | `32` |  |
-| `variable_u` |  | `None` |  |
-| `variable_v` |  | `None` |  |
-| `label` |  | `''` |  |
+| `u` |  | `'(0, 6.283185307179586)'` | range of the first parameter: (lo, hi) of the range, or (symbol, lo, hi) when the variable is not the free symbol of that name |
+| `v` |  | `'(0, 3.141592653589793)'` | range of the second parameter: (lo, hi) of the range, or (symbol, lo, hi) when the variable is not the free symbol of that name |
+| `parameters` |  | `None` | a mapping symbol -> `viz.slider(...)`, `viz.selector(...)` or a fixed number for the parameters of the expressions |
+| `resolution` |  | `32` | grid points per parameter axis |
+| `variable_u` |  | `None` | the native symbol used as u (default: the free symbol named u) |
+| `variable_v` |  | `None` | the native symbol used as v (default: the free symbol named v) |
+| `label` |  | `''` | legend label (LaTeX allowed) |
 
 ## Related functions
 

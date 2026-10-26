@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom.fast`
 
+## Details
+
+- `plan(expr)` parses a head once (counted in `hits`/`misses`); `evaluate(exprs, **options)` groups heads with numeric arguments by (kind, p, q, regularized) and makes one vectorised hyper_fast call per group.
+
 ## Examples
 
 ### Basic examples
@@ -23,7 +27,7 @@ cache.evaluate(exprs + exprs).values, cache.hits, cache.misses
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `maxsize` | int | `4096` |  |
+| `maxsize` | int | `4096` | the number of parsed heads kept (oldest dropped first; default 4096) |
 
 ## Related functions
 

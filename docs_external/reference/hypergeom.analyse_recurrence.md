@@ -25,7 +25,7 @@ analyse_recurrence(rec, values={a: Fraction(1, 3), b: Fraction(1, 2), c: Fractio
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `values` |  | `None` | Characteristic roots of A y(n+1) + B y(n) + C y(n-1) = 0 as n -> +oo (coefficients polynomial in n after clearing denominators; numerical after ``values``). |
+| `values` |  | `None` | values {symbol: number} of the remaining symbols (parameters, z) of the recurrence coefficients |
 
 ## Algorithms and credits
 

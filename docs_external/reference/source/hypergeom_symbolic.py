@@ -515,3 +515,252 @@ for _e in ENTRIES:
         _e.aliases = sorted(set(_e.aliases) | set(_al))
         _e.examples.setdefault("Scripts", []).append("%ws\n" + _ws)
 del _e, _al, _ws
+
+# ---- option texts (several options share one docstring paragraph; these are the per-option texts)
+_VALUES = "values {symbol: number} of the parameters (and z), substituted first"
+_PATH_VALUES = ("parameter values {symbol: number} at which the lattice path must avoid singular steps (default: the "
+                "family's own numerical parameters)")
+OPTION_TEXT = {
+    "hypergeom.hyper_family": {
+        "regularized": "True declares the regularized family pFq / prod Gamma(b_j) (finite at lower-parameter poles)",
+        "argument": "the series argument X as an expression in the variable z (for example 1 - z or z^2); None "
+                    "(default): X = z. An expression passed as z is split into its variable and the argument"},
+    "hypergeom.annihilator": {"variable": "the variable of theta = variable d/dvariable when the argument is not z "
+                                          "itself (default: the family's variable)"},
+    "hypergeom.hyper_shift_reduce": {
+        "basis": "'jet' (default): the basis F, theta F, ...; or a list of r shift vectors: the result in those r "
+                 "shifted functions",
+        "goal": "'size' (default: fewest steps, direct steps first), 'divisors' (also no step singular at `values` or "
+                "on an `avoid` divisor) or 'conditioning' (least summed log10 condition number of the step matrices "
+                "at numerical parameters and `z`)",
+        "values": _PATH_VALUES,
+        "avoid": "extra divisors (expressions e, meaning e = 0) on which no step of the path may be singular",
+        "z": "a numerical argument for goal='conditioning'",
+        "certify": "True (default) attaches the exact series certificate (and the Ore-algebra operator certificate for "
+                   "direct steps); False skips it",
+        "pad": "how many lattice steps beyond the box spanned by the target the path search may go (default 2)"},
+    "hypergeom.contiguous_relation": {
+        "shifts": "the r + 1 shift vectors (upper then lower parameters; default for rank 2: a - 1, a, a + 1)",
+        "values": _PATH_VALUES,
+        "certify": "True (default) attaches the exact series certificate of the relation; False skips it"},
+    "hypergeom.hyper_shift_recurrence": {"n": "the index symbol of the recurrence (default: the symbol n)"},
+    "hypergeom.analyse_recurrence": {"values": "values {symbol: number} of the remaining symbols (parameters, z) of "
+                                               "the recurrence coefficients"},
+    "hypergeom.propagate_recurrence": {
+        "values": "values {symbol: number} of the remaining symbols (parameters, z) of the recurrence coefficients",
+        "digits": "correct digits required of y(target)",
+        "solution": "'auto' (default: minimal when the anchors' ratio agrees with the minimal solution's), 'minimal' "
+                    "(one anchor suffices; Olver's backward algorithm, checked by Miller's) or 'dominant' (forward)",
+        "max_loss": "largest estimated digit loss accepted for the forward recurrence (default digits/2); beyond it "
+                    "the minimal solution is computed backward, or NoStableRecurrence is raised",
+        "nmax": "how far beyond the target Olver's backward algorithm may look before it gives up (default 100000)"},
+    "hypergeom.hyper_shift_evaluate": {
+        "values": _VALUES,
+        "z": "the numerical argument",
+        "digits": "correct digits required of the result",
+        "solution": "'auto', 'minimal' or 'dominant', passed to propagate_recurrence"},
+    "hypergeom.hyper_laurent": {"order": "the highest power of eps = parameter - around (default 2)"},
+    "hypergeom.hyper_parameter_limit": {
+        "values": "the parameter point {parameter: value}",
+        "constraint": "the resonant combination (c - a - b for z = 1, b - a for z = oo) that tends to `value`",
+        "value": "the integer value m of `constraint` at the resonance",
+        "at": "1 or oo: the singular point of 2F1 whose connection formula is expanded at the resonance",
+        "order": "number of higher coefficients in delta of the resonant limit (default 0: the limit only)",
+        "approach": "how the limit is taken; only 'analytic' (along the parameter, the function analytic in it) is "
+                    "implemented",
+        "branch": "the branch of the result; only 'principal' is implemented"},
+    "hypergeom.pfq_near_one": {"crosscheck": "True also computes the value by an independent route (Buhring's formula "
+                                             "or mpmath at z = 1, the other transport route elsewhere) and raises "
+                                             "NoCertifiedMethod when they disagree"},
+    "hypergeom.hyper_unit_argument": {
+        "b": "the lower parameters when F is given as the list of upper parameters",
+        "variable": "the variable of the leading term (default: the head's symbolic argument, else z)"},
+    "hypergeom.hyper_mb_representation": {"z": "a value for the head's argument (X = -z in the integrand)"},
+    "hypergeom.hyper_mb_deform": {
+        "z": "a value for the head's argument (X = -z in the integrand)",
+        "kmax": "how many poles per family are considered when collecting the crossed residues (default 60)"},
+    "hypergeom.hyper_divergent": {
+        "z": "a value for the head's argument",
+        "summation": "'mb' (Mellin-Barnes integral with principal (-z)^s; certified for p = q + 2) or 'borel' "
+                     "(Borel-Laplace, p = q + 2, mpmath, heuristic); None raises NoCertifiedMethod",
+        "direction": "'above' or 'below' on the Stokes line z > 0 (summation='mb'); the ray angle in radians "
+                     "(summation='borel', default 0)"},
+    "hypergeom.hyper_epsilon_expand": {
+        "variable": "the variable of the coefficients (default: the head's symbolic argument)",
+        "max_weight": "the largest HPL weight tried in the ansatz of each coefficient (default: k - v + q + 2 for "
+                      "the coefficient of eps^k, v the leading order of the expansion)",
+        "certify": "True (default) proves the coefficients by the eps-hierarchy of the hypergeometric operator; "
+                   "False skips the proof (trust numerically_crosschecked)"},
+}
+for _e in ENTRIES:
+    for _k, _v in OPTION_TEXT.get(_e.name, {}).items():
+        _o = _e.options.get(_k)
+        _e.options[_k] = dict(_o, doc=_v) if isinstance(_o, dict) else _v
+del _e
+
+# ---- result classes as aliases of the functions that return them; records for the remaining exports
+_ALIASES = {
+    "hypergeom.hyper_family": ["Family"],
+    "hypergeom.annihilator": ["ThetaOperator"],
+    "hypergeom.hyper_laurent": ["ParameterJet"],
+    "hypergeom.hyper_parameter_limit": ["ResonantLimit"],
+    "hypergeom.hyper_unit_argument": ["UnitArgument"],
+    "hypergeom.hyper_mb_representation": ["MBRepresentation"],
+    "hypergeom.hyper_mb_deform": ["MBDeformation"],
+    "hypergeom.hyper_divergent": ["DivergentValue"],
+    "hypergeom.hyper_epsilon_expand": ["EpsilonExpansion"],
+    "hypergeom.hyper_parameter_derivative": ["pfq_parameter_derivative", "pfq_mixed_derivative",
+                                             "pfq_directional_series", "hyper_parameter_series"],
+}
+_MORE_DETAILS = {
+    "hypergeom.hyper_mb_deform": [
+        "Returns an MBDeformation: `original` = `moved` integral + Σ weight · residue over `residues`; double "
+        "poles (colliding families) give log X and polygamma terms. `value(digits)` evaluates the moved integral "
+        "by quadrature plus the exact residues; `explain()` lists the crossed poles."],
+    "hypergeom.hyper_parameter_derivative": [
+        "`hyper_parameter_series(F, eps, order, z=z0)`: certified Laurent coefficients eps^v..eps^order of "
+        "F(a0 + α eps; b0 + β eps; z0) as (v, [balls]) - Arb inside the disk, the directional system beyond it."],
+}
+for _e in ENTRIES:
+    if _e.name in _ALIASES:
+        _e.aliases = sorted(set(_e.aliases) | set(_ALIASES[_e.name]))
+    _e.details = list(_e.details) + _MORE_DETAILS.get(_e.name, [])
+    if _e.name == "hypergeom.hyper_parameter_derivative":
+        _e.usage = list(_e.usage) + [("hypergeom.hyper_parameter_series(F, eps, order, z=z0)",
+                                      "(valuation, [ball, ...]): certified eps-coefficients of F with parameters "
+                                      "linear in eps, at a numerical z0 (also |z0| ≥ 1).")]
+        _e.examples.setdefault("Scope", []).append(
+            "hyper_parameter_series(hypergeometricPFQ([r(1, 3) + e, r(1, 2), r(1, 4)], [r(3, 2), r(7, 4)], z), e, 2, "
+            "z=-3, digits=15)")
+del _e
+
+ENTRIES += [
+    entry("hypergeom.HolonomicSystem",
+          [("F.system()", "the HolonomicSystem of a family: annihilating θ-operator, singular points, local exponents, "
+                          "rank, irregular points and exceptional parameter divisors.")],
+          module=M, aliases=["HolonomicSystem", "Divisor"],
+          summary="The univariate holonomic system of a hypergeometric family, with its local data and divisors.",
+          details=["`operator` (a ThetaOperator), `variable`, `parameters`, `singular_points` (oo for infinity), "
+                   "`exponents[point]` (regular singular points; at infinity the ρ of solutions ~ z^(−ρ)), "
+                   "`irregular`, `rank` (the generic dimension of the solution space), `divisors`.",
+                   "A `Divisor` is a parameter locus {expr ∈ condition} where a generic statement can fail: "
+                   "`condition` in zero, integer, nonpositive_integer, positive_integer, nonnegative_integer; "
+                   "`kind` says what fails (lower_pole, reducible, log_resonance_1, shift_step, ...); `note` "
+                   "explains it."],
+          setup=SETUP,
+          examples={"Basic examples": ["S = F.system()\nS.rank, S.singular_points, S.exponents",
+                                       "[str(d) for d in S.divisors][:3]", "S.divisors[0].kind"]},
+          related=["hypergeom.hyper_family", "hypergeom.annihilator", "hypergeom.hyper_poles"], guides=G,
+          trust="exact"),
+    entry("hypergeom.recurrent_hypergeom_case",
+          [("hypergeom.recurrent_hypergeom_case(name='minimal_solution')",
+            "a RecurrenceCase: a target head, anchor shift, recurrence direction and length (the HGE §12.5 "
+            "fixtures 'minimal_solution' and 'dominant_solution').")],
+          module=M, aliases=["RecurrenceCase"],
+          summary="Benchmark cases of parameter recurrences (minimal and dominant solutions) for the planner.",
+          details=["'minimal_solution': y(n) = 2F1(1/3, 1/2; 3/4 + n; 1/10), n = 120, anchors at n = 0, 1; the "
+                   "characteristic roots are 1 and (z − 1)/z = −9, so the wanted solution is minimal and naive forward "
+                   "recurrence loses about 114 digits. 'dominant_solution': y(n) = 2F1(1/3 + n, 1/2; 3/4; 1/2), "
+                   "n = 60 (forward recurrence is stable).",
+                   "hyper_plan and hyper_eval accept a RecurrenceCase as F or as anchor=."],
+          setup=SETUP,
+          examples={"Basic examples": ["rc = recurrent_hypergeom_case('minimal_solution')\nrc.target, rc.anchor_shift, rc.N",
+                                       "p = hyper_plan(rc, method='parameter_shifts', digits=40)\np.direction"]},
+          related=["hypergeom.hyper_plan", "hypergeom.propagate_recurrence"], guides=G),
+    entry("hypergeom.hyper_mb_residues",
+          [("hypergeom.hyper_mb_residues(F, side='left', n=10, z=None)",
+            "the first n residues (exact, merged at colliding poles) of the Mellin–Barnes representation of F on "
+            "the left or right side.")],
+          module=M,
+          summary="Exact residues of the Mellin–Barnes integrand of a hypergeometric head.",
+          details=["Each MBResidue carries its pole (position, order, side) and the exact value; coincident poles "
+                   "of two families form a double pole whose residue has log(−z) and polygamma terms.",
+                   "The right residues sum to the series at 0 (|z| < 1 for q+1Fq), the left ones to the expansion at "
+                   "infinity."],
+          options={"side": "'left' (the families s = −a_i − k) or 'right' (s = k)", "n": "number of residues",
+                   "z": "a value for the head's argument"},
+          setup=HG4_SETUP,
+          examples={"Basic examples": ["F = hypergeometric2F1(r(1, 3), r(1, 3), r(1, 2), z)\n"
+                                       "hyper_mb_residues(F, side='left', n=1)",
+                                       "hyper_mb_residues(F, side='right', n=2, z=-3)"]},
+          algorithms=MB_ALG, related=["hypergeom.hyper_mb_representation", "hypergeom.hyper_mb_value"], guides=G,
+          trust="exact"),
+    entry("hypergeom.hyper_mb_value",
+          [("hypergeom.hyper_mb_value(F, z=None, digits=20, method='auto')",
+            "(value, how): F through its Mellin–Barnes representation - the residue series that converges at z, "
+            "the holonomic transport on the boundary circle, or quadrature on a vertical line.")],
+          module=M,
+          summary="Values of hypergeometric heads from their Mellin–Barnes representation (a cross-check route).",
+          details=["`method`: 'auto' (the convergent residue series: right for |z| < 1 (q+1Fq) and every z (p ≤ q), "
+                   "left for |z| > 1 (q+1Fq) and z ≠ 0 (p ≥ q + 2); on |z| = 1 the holonomic path transport), "
+                   "'left', 'right', 'integral' (Arb quadrature on a vertical line, estimated tails).",
+                   "The residue series are truncated with an estimated (not certified) tail, as `how` says; certified "
+                   "values come from hyper_eval."],
+          options={"z": "a value for the head's argument", "digits": "target digits",
+                   "method": "'auto', 'left', 'right' or 'integral'"},
+          setup=HG4_SETUP,
+          examples={"Basic examples": ["hyper_mb_value(hypergeometric2F1(r(1, 3), r(1, 3), r(1, 2), z), z=-3, digits=20)"],
+                    "Options": ["hyper_mb_value(hypergeometric2F1(r(1, 3), r(1, 3), r(1, 2), r(-1, 3)), digits=15, "
+                                "method='right')"]},
+          algorithms=MB_ALG, related=["hypergeom.hyper_mb_representation", "hyper_eval"], guides=G,
+          trust="residue series with an estimated tail (heuristic); compare with hyper_eval"),
+    entry("hypergeom.hyper_formal_series",
+          [("hypergeom.hyper_formal_series(F)",
+            "the formal (divergent) series of a pFq with p > q + 1: exact coefficients, optimal truncation and "
+            "Stokes lines, but no value.")],
+          module=M, aliases=["FormalSeries"],
+          summary="Formal divergent hypergeometric series (p > q + 1) without a value.",
+          details=["`coefficient(n)` exact; `optimal_terms(z)` the index of the smallest term (classical optimal "
+                   "truncation); `stokes_lines` the directions ph z of the Borel singularity (ph z = 0 for p = q + 2).",
+                   "A value needs a stated summation: hyper_divergent or hyper_eval(..., summation='mb' | 'borel')."],
+          setup=HG4_SETUP,
+          examples={"Basic examples": ["fs = hyper_formal_series(hypergeometricPFQ([r(1, 3), r(1, 2)], [], z))\n"
+                                       "fs.coefficient(3), fs.optimal_terms(r(1, 10)), fs.stokes_lines"]},
+          related=["hypergeom.hyper_divergent"], guides=G, trust="exact"),
+    entry("hypergeom.buhring_value_at_one",
+          [("hypergeom.buhring_value_at_one(a_list, b=b_list, digits=20)",
+            "F(1) of q+1Fq by Bühring's generalized Gauss formula with Levin acceleration (mpmath; a heuristic "
+            "cross-check), or None where it does not apply."),
+           ("hypergeom.buhring_coefficients(a_list, b=b_list, nmax=3, digits=20)",
+            "the coefficients g_n(0), g_n(s) of Bühring's continuation formula at z = 1.")],
+          module=M, aliases=["buhring_coefficients"],
+          summary="Bühring's formulas for q+1Fq at unit argument (independent, non-certified cross-checks).",
+          details=["buhring_value_at_one: None when Re s ≤ 0 or Re a_j ≤ 0 for j ≥ 3; for q ≥ 3 the k-series mixes "
+                   "several algebraic rates and Levin's transform is unreliable, so None unless force=True.",
+                   "buhring_coefficients: g_n(s) terminate exactly; g_n(0) by the k-series with Levin's u-transform "
+                   "(kmax terms; for q = 2 the closed form through a 3F2 at unit argument). The certified values are "
+                   "the connection constants of hyper_unit_argument and pfq_near_one."],
+          options={"b": "the lower parameters (when F is the list of upper parameters)", "digits": "working digits",
+                   "force": "True also tries q ≥ 3, where the acceleration is unreliable"},
+          setup=HG4_SETUP,
+          examples={"Basic examples": ["buhring_value_at_one([r(1, 3), r(1, 2), r(1, 5)], b=[r(3, 2), r(7, 4)], digits=15)",
+                                       "pfq_near_one([r(1, 3), r(1, 2), r(1, 5)], [r(3, 2), r(7, 4)], 1, digits=15)",
+                                       "buhring_coefficients([r(1, 3), r(1, 2), r(1, 5)], b=[r(3, 2), r(4, 3)], nmax=2, digits=10)['gs']"],
+                    "Options": ["buhring_value_at_one([r(1, 3), r(1, 2), r(1, 5), r(1, 7)], b=[r(3, 2), r(7, 4), r(5, 4)], "
+                                "digits=10, force=True)"]},
+          algorithms=UNIT_ALG, related=["hypergeom.pfq_near_one", "hypergeom.hyper_unit_argument"], guides=G,
+          trust="heuristic (mpmath, Levin acceleration; no remainder bound)"),
+]
+
+GUIDE["sections"] = [
+    ("Declarations", ["hypergeom.hyper_family", "hypergeom.annihilator", "hypergeom.HolonomicSystem"]),
+    ("Shifts", ["hypergeom.hyper_shift_reduce", "hypergeom.contiguous_relation"]),
+    ("Stable recurrences", ["hypergeom.hyper_shift_recurrence", "hypergeom.analyse_recurrence",
+                            "hypergeom.propagate_recurrence", "hypergeom.hyper_shift_evaluate",
+                            "hypergeom.recurrent_hypergeom_case"]),
+    ("Poles and limits", ["hypergeom.hyper_poles", "hypergeom.hyper_laurent", "hypergeom.hyper_parameter_limit"]),
+    ("Unit argument", ["hypergeom.pfq_near_one", "hypergeom.hyper_unit_argument", "hypergeom.buhring_value_at_one"]),
+    ("Mellin–Barnes and divergent series", ["hypergeom.hyper_mb_representation", "hypergeom.hyper_mb_deform",
+                                            "hypergeom.hyper_mb_residues", "hypergeom.hyper_mb_value",
+                                            "hypergeom.hyper_divergent", "hypergeom.hyper_formal_series"]),
+    ("Parameter derivatives and ε-expansions", ["hypergeom.hyper_parameter_derivative",
+                                                "hypergeom.hyper_epsilon_expand"]),
+]
+
+for _e in ENTRIES:
+    if _e.name == "hypergeom.HolonomicSystem":
+        _e.impl = "wolfsymb.hypergeom.declare.Family.system"     # documented through F.system()
+    if _e.name == "hypergeom.recurrent_hypergeom_case":
+        _e.options = {"name": "'minimal_solution' (default) or 'dominant_solution'"}
+        _e.examples["Options"] = ["recurrent_hypergeom_case(name='dominant_solution').target"]
+del _e

@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom`
 
+## Details
+
+- Y(end) = T Y(start) for every solution vector Y = (θ^s F); each segment must avoid the singular locus (UnsupportedDomainError otherwise). The result is a BallMatrix.
+
 ## Examples
 
 ### Basic examples
@@ -33,7 +37,7 @@ multi_transport(F, [(R(1, 2), R(1, 4)), ((R(1, 2), R(1, 2)), R(1, 4))], digits=1
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `digits` | int | `30` | correct significant digits of numerical results |
-| `values` |  | `None` |  |
+| `values` |  | `None` | parameter values {name or symbol: number} that override those stored in H (symbolic parameters must get values for the numerics) |
 
 ## Errors
 

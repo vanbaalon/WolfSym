@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- A grid document: the scatter plot (extra keyword options go to `viz.list_plot`) and the histograms of the x and y values.
+
 ## Examples
 
 ### Basic examples
@@ -16,6 +20,10 @@ len(fig.spec.to_dict()['panels'])
 ```text
 = 3
 ```
+
+## Related functions
+
+[`viz.kde2d`](viz.kde2d.md) · [`viz.correlation`](viz.correlation.md) · [`viz.hexbin`](viz.hexbin.md) · [`viz.bar`](viz.bar.md) · [`viz.density_histogram`](viz.density_histogram.md)
 
 ## Guides
 

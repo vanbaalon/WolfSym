@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.polylog`
 
+## Details
+
+- The MZV evaluators cache values by word and precision; the cache is shared by the process and lives until this call (or exit).
+- Only needed to bound memory in long runs, or to time cold evaluations.
+
 ## Examples
 
 ### Basic examples

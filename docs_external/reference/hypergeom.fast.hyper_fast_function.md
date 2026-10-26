@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom.fast`
 
+## Details
+
+- The callable has the attribute `kind` and accepts arrays; it is the sampling hook of viz.hyper_complex_plot and viz.hyper_plot.
+
 ## Examples
 
 ### Basic examples

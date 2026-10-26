@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Weighted acyclic flow. Internal nodes must conserve supplied flow.
+
 ## Examples
 
 ### Basic examples
@@ -31,7 +35,11 @@ len(fig.spec.to_dict()['scene'])
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `labels` |  | `None` |  |
+| `labels` |  | `None` | mapping node -> display label (default: the node itself) |
+
+## Related functions
+
+[`viz.dendrogram`](viz.dendrogram.md) · [`viz.chord`](viz.chord.md) · [`viz.tree`](viz.tree.md) · [`viz.project`](viz.project.md) · [`viz.graph`](viz.graph.md)
 
 ## Guides
 

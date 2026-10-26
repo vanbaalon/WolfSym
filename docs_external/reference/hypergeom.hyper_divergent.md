@@ -67,9 +67,9 @@ NoCertifiedMethod
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `z` |  | `None` |  |
-| `summation` |  | `None` | ``summation="mb"``: the Mellin–Barnes integral (DLMF 16.5.1) with principal (-z)^s, analytic in \|ph(-z)\| < pi (continued to (p - q + 1) pi/2); equal to the convergent left residue series for p >= q + 2. |
-| `direction` |  | `None` | On the Stokes line z > 0 give ``direction`` = "above"/"below" (the lateral sums z +- i0). ``summation="borel"``: Borel–Laplace along the ray ph u = ``direction`` (radians, default 0): int e^(-u) pF(q+1)(a; b, 1; z u) du, p = q + 2 (mpmath; heuristic, a cross-check of the MB value off the Stokes line). |
+| `z` |  | `None` | a value for the head's argument |
+| `summation` |  | `None` | 'mb' (Mellin-Barnes integral with principal (-z)^s; certified for p = q + 2) or 'borel' (Borel-Laplace, p = q + 2, mpmath, heuristic); None raises NoCertifiedMethod |
+| `direction` |  | `None` | 'above' or 'below' on the Stokes line z > 0 (summation='mb'); the ray angle in radians (summation='borel', default 0) |
 | `digits` | int | `30` | correct significant digits of numerical results |
 
 ## Errors

@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Record a pair and check only through a supported real core operation.
+- Tensor certificates are independently checked. Native actions are replayed; absent either, the pair is explicitly unverified. No trust flag is accepted.
+
 ## Examples
 
 ### Options
@@ -37,13 +42,17 @@ viz.proof_history([step]).spec.to_dict()['algebra']['steps'][0]['check']['status
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `rule` |  | `'Recorded transformation'` |  |
-| `certificate` |  | `None` |  |
-| `action` |  | `None` |  |
-| `elapsed_ms` |  | `None` |  |
-| `conditions` |  | `'()'` |  |
-| `cost_before` |  | `None` |  |
-| `cost_after` |  | `None` |  |
+| `rule` |  | `'Recorded transformation'` | label of the transformation (at most 256 characters) |
+| `certificate` |  | `None` | tensor identity certificate entries; checked by tensor.check_certificate (TensorExpr endpoints) |
+| `action` |  | `None` | a native action (as for apply_action) that the core replays to check the step |
+| `elapsed_ms` |  | `None` | recorded duration of the step in milliseconds (nonnegative) |
+| `conditions` |  | `'()'` | side conditions shown with the step (expressions) |
+| `cost_before` |  | `None` | recorded cost of the expression before the step (a finite number) |
+| `cost_after` |  | `None` | recorded cost of the expression after the step (a finite number) |
+
+## Related functions
+
+[`viz.tensor_network`](viz.tensor_network.md) · [`viz.rewrite_diff`](viz.rewrite_diff.md) · [`viz.expression_graph`](viz.expression_graph.md) · [`viz.proof_history`](viz.proof_history.md) · [`viz.strategy_trace`](viz.strategy_trace.md)
 
 ## Guides
 

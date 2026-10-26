@@ -40,4 +40,4 @@ GR.D(phi, k)
 
 ## Guides
 
-[Integration and elliptic integrals](guide-integration.md)
+[Integration, summation and elliptic integrals](guide-integration.md)

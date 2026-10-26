@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- Words in the same shift class (shifts differing by a multiple of i) are multiplied by the quasi-shuffle (stuffle) product; words from different classes stay as a product.
+- The result is in the canonical form of `E.canonical`, so equal products print identically.
+
 ## Examples
 
 ### Basic examples

@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.polylog`
 
+## Details
+
+- Returns {word: multiplicity}: ζ(a) ζ(b) = Σ n ζ(w). Merged letters add their indices and multiply their signs (signed words as in `mzv`).
+- The same product as the η-word product of `eta.stuffle`.
+
 ## Examples
 
 ### Basic examples

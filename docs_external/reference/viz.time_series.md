@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.list_plot`: extra keyword options set the series style (`color`, `label`, `ids`, `marker_size`, ...) and the figure (`title`, `xlabel`, `ylabel`, `width`, `height`, `theme`, scales and ticks).
+
 ## Examples
 
 ### Basic examples
@@ -32,7 +36,11 @@ fig.spec.to_dict()['scales']['x']['timezone']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `timezone` |  | `'UTC'` |  |
+| `timezone` |  | `'UTC'` | IANA time zone (e.g. "Europe/Berlin") in which naive dates and times are read; times are stored as Unix seconds |
+
+## Related functions
+
+[`viz.timeline`](viz.timeline.md) · [`viz.ohlc`](viz.ohlc.md) · [`viz.calendar_heatmap`](viz.calendar_heatmap.md) · [`viz.ternary`](viz.ternary.md) · [`viz.radar`](viz.radar.md)
 
 ## Guides
 

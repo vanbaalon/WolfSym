@@ -11,11 +11,16 @@ GUIDE = dict(
     summary="""
 Trigonometric and hyperbolic identities: expansion of sums and multiple angles, reduction of powers and
 products to multiple angles, conversion to and from exponentials, simplification, and an exact decision
-procedure for identities through exponential forms (used by equivalent and simplify).
+procedure for identities through exponential forms (used by equivalent and simplify). Exact values: sin, cos,
+tan, sec, csc and cot at rational multiples of π with denominators 1, 2, 3, 4, 6 fold when built (L0), and the
+inverse functions at those values (asin(1/2) = π/6, atan(√3) = π/3); simplify adds the nested radicals at the
+denominators 5, 8, 10, 12, their inverses (atan(2 − √3) = π/12) and polygamma(1, 1/4) = π² + 8 Catalan
+(`trig.exact_values`; the rules are in docs_external/semantics.md §4).
 """,
     sections=[
         ("Transformations", ["trig_expand", "trig_reduce", "trig_to_exp", "exp_to_trig", "trig_simplify"]),
         ("Deciding identities", ["trig_identity"]),
+        ("Exact values", ["trig.exact_values", "sin", "sec", "Catalan"]),
     ],
     tutorial="""
 ```python
@@ -52,9 +57,10 @@ ENTRIES = [
           setup=SETUP,
           examples={"Basic examples": ["trig_reduce(sin(x)**2)", "trig_reduce(sin(x)**4)", "trig_reduce(sin(x)*cos(y))"]},
           related=["trig_expand", "exp_to_trig"], guides=G),
-    entry("trig_to_exp", [("trig_to_exp(expr)", "sin, cos, tan, sinh, cosh and tanh written through exp.")],
-          details=["Mathematica: `TrigToExp`.", "sin a = (e^{ia} − e^{−ia})/(2i), cos a = (e^{ia} + e^{−ia})/2, tan = sin/cos; "
-                   "sinh, cosh and tanh with real exponents."],
+    entry("trig_to_exp", [("trig_to_exp(expr)", "sin, cos, tan, sec, csc, cot and their hyperbolic versions written "
+                                                 "through exp.")],
+          details=["Mathematica: `TrigToExp`.", "sin a = (e^{ia} − e^{−ia})/(2i), cos a = (e^{ia} + e^{−ia})/2, tan = sin/cos, "
+                   "sec = 1/cos, csc = 1/sin, cot = cos/sin; sinh, cosh, tanh, sech, csch and coth with real exponents."],
           setup=SETUP,
           examples={"Basic examples": ["trig_to_exp(sin(x))", "trig_to_exp(cosh(x))", "trig_to_exp(tan(x))"]},
           related=["exp_to_trig", "trig_reduce"], guides=G),
@@ -79,6 +85,24 @@ ENTRIES = [
                     "Basic examples": ["trig_simplify(cos(x)**4 - sin(x)**4)", "trig_simplify(2*sin(x)*cos(x))",
                                        "trig_simplify(sin(x)**2 + cos(x)**2 + sin(2*x) - 2*sin(x)*cos(x))"]},
           related=["simplify", "trig_expand", "trig_reduce"], guides=G),
+    entry("trig.exact_values", [("trig.exact_values(expr)", "expr with the exact values of trigonometric functions at "
+                                                             "rational multiples of π with denominators 5, 8, 10, 12, of "
+                                                             "their inverses, and of polygamma(1, 1/4), polygamma(1, 3/4).")],
+          module="wolfsymb.trig",
+          summary="The simplify level of exact trigonometric values: nested radicals, inverse values and Catalan.",
+          details=["Denominators 1, 2, 3, 4, 6 fold at construction (L0: sin(π/6) = 1/2, sec(π/3) = 2, asin(√2/2) = π/4, "
+                   "atan(√3) = π/3). exact_values adds the nested radicals at 5, 8, 10, 12 (sin(π/5) = √(10 − 2√5)/4, "
+                   "cos(π/12) = (√6 + √2)/4), the inverse functions at those values (atan(2 − √3) = π/12, "
+                   "asin((√5 − 1)/4) = π/10), and polygamma(1, 1/4) = π² + 8 Catalan, polygamma(1, 3/4) = π² − 8 Catalan.",
+                   "`simplify` applies it; it is not an L0 rule because nested radicals would make construction expensive "
+                   "(see docs_external/semantics.md §4). Other denominators (π/7) stay symbolic."],
+          setup=SETUP + "from wolfsymb.trig import exact_values\n",
+          examples={"Basic examples": ["exact_values(sin(pi/5))", "exact_values(cos(pi/12) + tan(pi/8))",
+                                       "exact_values(atan(2 - sqrt(3))), exact_values(asin((sqrt(5) - 1)/4))"],
+                    "Scope": ["exact_values(polygamma(1, Fraction(1, 4)))", "exact_values(sec(pi/5)), exact_values(cot(pi/12))"],
+                    "Properties and relations": ["# denominators 1, 2, 3, 4, 6 fold when built\nsin(pi/6), sec(pi/3), atan(sqrt(3))",
+                                                 "simplify(sin(pi/12))", "sin(pi/7), exact_values(sin(pi/7))"]},
+          related=["simplify", "sin", "sec", "asin", "atan", "Catalan", "polygamma"], guides=G),
     entry("trig_identity", [("trig_identity(lhs, rhs=0)", "`True` when lhs = rhs follows from the exponential forms, else `None` (undecided here).")],
           details=["The step `equivalent` uses for trigonometric expressions. `None` is not a refutation; `equivalent` refutes with a "
                    "witness point.",

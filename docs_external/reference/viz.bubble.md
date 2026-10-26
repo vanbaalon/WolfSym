@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.list_plot`: extra keyword options set the series style (`color`, `label`, `ids`, `marker_size`, ...) and the figure (`title`, `xlabel`, `ylabel`, `width`, `height`, `theme`, scales and ticks).
+
 ## Examples
 
 ### Basic examples
@@ -17,6 +21,10 @@ d = fig.spec.to_dict()
 ```text
 = [('series', 'bubble')]
 ```
+
+## Related functions
+
+[`viz.area`](viz.area.md) · [`viz.band`](viz.band.md) · [`viz.stem`](viz.stem.md) · [`viz.errorbar`](viz.errorbar.md) · [`viz.step`](viz.step.md)
 
 ## Guides
 

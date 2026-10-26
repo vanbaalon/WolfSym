@@ -37,8 +37,8 @@ d = fig.spec.to_dict()['data_context']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `weights` |  | `None` |  |
-| `bandwidth` |  | `None` |  |
+| `weights` |  | `None` | nonnegative weights of the observations, one per value (default: 1 each; the total must be positive) |
+| `bandwidth` |  | `None` | Gaussian kernel bandwidth (default: Silverman's rule 1.06 sigma n^(-1/5) with the effective sample size) |
 
 ## Related functions
 

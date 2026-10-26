@@ -72,8 +72,8 @@ Family.from_ratio(-z**2/(4*(n + 1)*(n + s + 1)), n, z)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `regularized` | bool | `False` |  |
-| `argument` |  | `None` |  |
+| `regularized` | bool | `False` | True declares the regularized family pFq / prod Gamma(b_j) (finite at lower-parameter poles) |
+| `argument` |  | `None` | the series argument X as an expression in the variable z (for example 1 - z or z^2); None (default): X = z. An expression passed as z is split into its variable and the argument |
 
 ## Related functions
 

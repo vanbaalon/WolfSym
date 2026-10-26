@@ -96,14 +96,14 @@ x^(-a) * ((a^2 - 2 * a * b + b^2 + 3 * a - 3 * b + 2) * (a^2 + a) / (2 * x^2) - 
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `variable` |  | `None` | Returns an AsymptoticExpansion: ``formal_series`` (an Expr in ``variable``), ``leading``, ``sector``, ``connection_constants`` (exact where known, else certified balls), ``remainder_bound`` (kind "certified" or "heuristic"), ``stokes_lines``/``anti_stokes_lines`` (Kummer), ``validity``, ``evaluate(z)``. ``require_remainder_bound=True`` raises NoCertifiedMethod when no proved bound applies. |
-| `limit` |  | `'infinity'` | The expansion of a hypergeometric function as its argument tends to ``limit`` ("infinity"/oo, or 1 for q+1Fq) along ``direction`` (ph z, radians), with ``terms`` terms per series. Returns an AsymptoticExpansion: ``formal_series`` (an Expr in ``variable``), ``leading``, ``sector``, ``connection_constants`` (exact where known, else certified balls), ``remainder_bound`` (kind "certified" or "heuristic"), ``stokes_lines``/``anti_stokes_lines`` (Kummer), ``validity``, ``evaluate(z)``. ``require_remainder_bound=True`` raises NoCertifiedMethod when no proved bound applies. |
-| `direction` |  | `0` | The expansion of a hypergeometric function as its argument tends to ``limit`` ("infinity"/oo, or 1 for q+1Fq) along ``direction`` (ph z, radians), with ``terms`` terms per series. Returns an AsymptoticExpansion: ``formal_series`` (an Expr in ``variable``), ``leading``, ``sector``, ``connection_constants`` (exact where known, else certified balls), ``remainder_bound`` (kind "certified" or "heuristic"), ``stokes_lines``/``anti_stokes_lines`` (Kummer), ``validity``, ``evaluate(z)``. ``require_remainder_bound=True`` raises NoCertifiedMethod when no proved bound applies. |
-| `terms` | int | `8` | The expansion of a hypergeometric function as its argument tends to ``limit`` ("infinity"/oo, or 1 for q+1Fq) along ``direction`` (ph z, radians), with ``terms`` terms per series. Returns an AsymptoticExpansion: ``formal_series`` (an Expr in ``variable``), ``leading``, ``sector``, ``connection_constants`` (exact where known, else certified balls), ``remainder_bound`` (kind "certified" or "heuristic"), ``stokes_lines``/``anti_stokes_lines`` (Kummer), ``validity``, ``evaluate(z)``. ``require_remainder_bound=True`` raises NoCertifiedMethod when no proved bound applies. |
-| `parameters` | str | `'fixed'` |  |
-| `branch` |  | `None` | Only principal branches (branch=None) are implemented; continued sheets go through hyper_continue. |
-| `require_remainder_bound` | bool | `False` | Returns an AsymptoticExpansion: ``formal_series`` (an Expr in ``variable``), ``leading``, ``sector``, ``connection_constants`` (exact where known, else certified balls), ``remainder_bound`` (kind "certified" or "heuristic"), ``stokes_lines``/``anti_stokes_lines`` (Kummer), ``validity``, ``evaluate(z)``. ``require_remainder_bound=True`` raises NoCertifiedMethod when no proved bound applies. |
-| `digits` | int | `30` | correct significant digits of numerical results |
+| `variable` |  | `None` | the variable that tends to the limit (default: the head's symbolic argument) |
+| `limit` |  | `'infinity'` | 'infinity' (or oo; default) or 1 (q+1Fq only) |
+| `direction` |  | `0` | the ray ph z = direction (radians) along which the limit is taken (default 0) |
+| `terms` | int | `8` | number of terms of the formal series (default 8) |
+| `parameters` | str | `'fixed'` | only 'fixed' parameters are implemented (large-parameter asymptotics raise) |
+| `branch` |  | `None` | only None (the principal branch); continued sheets go through hyper_continue |
+| `require_remainder_bound` | bool | `False` | True refuses an expansion whose remainder bound is only heuristic (NoCertifiedMethod) |
+| `digits` | int | `30` | digits of the numerical connection constants and of evaluate() |
 
 ## Errors
 

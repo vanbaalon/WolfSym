@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Drawn as a scene of primitives derived from the supplied data; extra keyword options are figure options such as `title`, `xlabel`, `ylabel`, `width`, `height` and `theme`. Each primitive carries its source values as metadata (shown on hover).
+
 ## Examples
 
 ### Basic examples
@@ -31,7 +35,11 @@ fig.spec.to_dict()['data_context']['labels']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `labels` |  | `None` |  |
+| `labels` |  | `None` | group labels (default "1", "2", ...) |
+
+## Related functions
+
+[`viz.sankey`](viz.sankey.md) · [`viz.project`](viz.project.md) · [`viz.dendrogram`](viz.dendrogram.md) · [`viz.spatial`](viz.spatial.md) · [`viz.tree`](viz.tree.md)
 
 ## Guides
 

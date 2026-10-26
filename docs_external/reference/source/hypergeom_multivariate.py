@@ -475,3 +475,102 @@ OPTION_EXAMPLES = {
 for _e in ENTRIES:
     if _e.name in OPTION_EXAMPLES:
         _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])
+
+# ---- option texts (per option; the docstrings state several in one paragraph)
+_VALS = ("parameter values {name or symbol: number} that override those stored in H (symbolic parameters must get "
+         "values for the numerics)")
+_XY = lambda k: f"the symbol of the {k} variable (default: the symbol {'x' if k == 'first' else 'y'})"
+OPTION_TEXT = {
+    "hypergeom.horn_series": {
+        "base_coefficient": "c_0, the coefficient of z^0 (default 1)",
+        "parameters": "the symbols that are parameters (default: every free symbol of the ratios other than the indices)",
+        "name": "a display name"},
+    "hypergeom.HornSeries": {
+        "base": "c_0, the coefficient of z^0 (default 1)",
+        "parameters": "the symbols that are parameters (default: every free symbol of the ratios other than the indices)",
+        "name": "a display name",
+        "values": "numbers for the parameters, used by the numerics (multi_eval, multi_germ, ...)"},
+    "hypergeom.PfaffianSystem": {
+        "basis": "the standard monomials theta^s of the basis Y_s = theta^s F",
+        "B": "the theta-form matrices (theta_i Y = B[i] Y)",
+        "parameters": "the parameter symbols of the matrices"},
+    "hypergeom.MultiGerm": {
+        "trust": "the trust label (multi_germ and multi_continue set 'numerically_enclosed')",
+        "trace": "the log of the steps that produced the germ (series point, segments, precision)",
+        "restricted": "for a point on a singular component through the origin: the data of the restricted system on "
+                      "that line (None otherwise); such a germ cannot be continued"},
+    **{f"hypergeom.appell_f{k}": {"x": _XY("first"), "y": _XY("second")} for k in (1, 2, 3, 4)},
+    "hypergeom.lauricella_fd": {
+        "variables": "the d variable symbols (default z1, ..., zd)",
+        "d": "the number of variables (default: len(b), else len(variables), else 3)"},
+    "hypergeom.multi_eval": {
+        "values": _VALS,
+        "path": "an exact polygon from a point near the origin to the target: the value on that sheet (point may then "
+                "be None)"},
+    "hypergeom.multi_germ": {"values": _VALS},
+    "hypergeom.multi_continue": {"values": _VALS, "digits": "correct digits at the end (default: the germ's digits)"},
+    "hypergeom.multi_monodromy": {
+        "values": _VALS,
+        "germ": "the germ at the base point to carry around the loop (default: the principal germ there), for "
+                "`before` and `after`"},
+    "hypergeom.multi_transport": {"values": _VALS},
+    "hypergeom.multi_loop": {
+        "radius": "the radius of the circle around `around` (default, or a radius not smaller than the distance: "
+                  "the circle through the base point itself)",
+        "vertices": "number of vertices of the circle polygon (default 16)",
+        "orientation": "'ccw' (default, positive) or 'cw'"},
+    "hypergeom.sheets.same_continuation": {"values": _VALS},
+}
+for _e in ENTRIES:
+    for _k, _v in OPTION_TEXT.get(_e.name, {}).items():
+        _o = _e.options.get(_k)
+        _e.options[_k] = dict(_o, doc=_v) if isinstance(_o, dict) else _v
+del _e
+
+# ---- details and sharper summaries for the shorter records
+_MORE_DETAILS = {
+    "hypergeom.PfaffianSystem": [
+        "Fields `A` (dY/dz_i = A_i Y), `B` (θ-form), `basis`, `variables`, `parameters`, `rank`; methods "
+        "`integrability(sign=-1)`, `curvature(i, j)`, `singular_locus()`, `residue(f)`, `residue_at_infinity()`, `gauge(G)`, `substitute(values)`. "
+        "Usually obtained from a Horn series (`H.pfaffian()`, horn_pfaffian_system)."],
+    "hypergeom.lauricella_fd": [
+        "Singular locus: z_i = 0, z_i = 1, z_i = z_j; for d = 2 F_D is Appell's F1. Parameters left out stay "
+        "symbolic (a, b1..bd, c); `b` is a list whose entries may be None."],
+    "hypergeom.multi_germ": [
+        "The series is summed at a scaled point s·point with a certified tail bound, then carried to the point by "
+        "Pfaffian transport along the radial segment; points on a component through the origin use the restricted "
+        "system. Equivalent to multi_eval(H, point).germ."],
+    "hypergeom.MultiGerm": [
+        "Fields: `point`, `Y` (balls θ^s F over `basis`), `value` (= Y[0] = F), `path` (exact points from the "
+        "series point), `winding` ({component: winding number}, the abelian sheet label), `digits`, `trust`, "
+        "`trace` (the steps). Methods `same_class(other)` (equal winding vectors), and for the F1 arrangement "
+        "`path_class()` and `same_sheet(other)` (hypergeom.sheets)."],
+    "hypergeom.multi_transport": [
+        "Y(end) = T Y(start) for every solution vector Y = (θ^s F); each segment must avoid the singular locus "
+        "(UnsupportedDomainError otherwise). The result is a BallMatrix."],
+    "hypergeom.multi_loop": [
+        "Returns a list of exact points: base, then a straight segment to the circle of `radius` around `around` in "
+        "coordinate `coordinate`, once around, and back; the other coordinates stay fixed. Use as `path`/`loop` "
+        "of multi_continue, multi_monodromy, loop_class."],
+    "hypergeom.multi_path": [
+        "Points are tuples with one entry per variable; an entry is a number or an exact (re, im) pair of "
+        "rationals. Floats are taken at their exact binary values."],
+}
+_SUMMARIES = {
+    "hypergeom.HornSeries": "The Horn series object: operators, Gröbner basis, Pfaffian system, convergence, local "
+                            "exponents and resonant loci of a multiple hypergeometric series.",
+    "hypergeom.PfaffianSystem": "An integrable Pfaffian system dY/dz_i = A_i Y (from a Horn series or explicit "
+                                "matrices).",
+    "hypergeom.multi_germ": "The principal germ (certified jet vector and path) of a multivariate Horn function at a "
+                            "point.",
+    "hypergeom.MultiGerm": "A certified germ of a multivariate Horn function: values θ^s F, path and winding numbers.",
+    "hypergeom.multi_transport": "The certified transport matrix of the Pfaffian system of a Horn series along a "
+                                 "path.",
+    "hypergeom.multi_loop": "A closed exact polygon (lasso) around a singular value in one coordinate, for "
+                            "multivariate monodromy.",
+    "hypergeom.multi_path": "An exact polygon in C^d for multivariate continuation.",
+}
+for _e in ENTRIES:
+    _e.details = list(_e.details) + _MORE_DETAILS.get(_e.name, [])
+    _e.summary = _SUMMARIES.get(_e.name, _e.summary)
+del _e

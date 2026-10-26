@@ -11,7 +11,7 @@
 ## Details
 
 - A range is `{x, a, b}` (also `list(x, a, b)`); a native range such as `{x, 0, 2 pi}` takes exact bounds (`pi`, fractions), converted to float64. The variable is bound for the expression only: an existing value of `x` in the script is not used and not changed.
-- The expressions form a list of two; a curve is closed or self-intersecting without special handling. `"resolution"` is 16 to 256 (default 64) and the other options are `"title"`, `"xlabel"`, `"ylabel"`, `"width"`, `"height"`, `"theme"`, `"parameters"`, `"label"`, `"color"`. `"samples"` and `"quality"` are rejected here (internal `TypeError` from the constructor).
+- The expressions form a list of two; a curve is closed or self-intersecting without special handling. `"resolution"` is 16 to 256 (default 64) and the other options are `"title"`, `"xlabel"`, `"ylabel"`, `"width"`, `"height"`, `"theme"`, `"parameters"`, `"label"`, `"color"`. Other options (`"samples"`, `"quality"`, ...) are a script error ("parametricPlot does not take the option ...").
 - Orientation arrows and coloring by a second expression (`orientation`, `color_by`) are Python options of `viz.parametric`.
 - The value is a `Figure`; the echo is `Figure(<schema>, <width>x<height>, <hash>)` (the hash identifies the specification). It is stored in the script's figure list (at most 64 per script, used by `wolfsymb run --figures` and `--md`).
 - Mathematica: `ParametricPlot[{fx, fy}, {t, a, b}]`.

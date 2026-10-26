@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- The value set by `set_syntax`, or inside a `with syntax(...)` block the block's syntax. The default is "facet" (FacetIR Surface).
+- It decides how `str`/`repr` print expressions and which dialect `parse` and `run` read when no dialect is given; `to_text(e)` and `to_mathematica(e)` are independent of it.
+
 ## Examples
 
 ### Basic examples

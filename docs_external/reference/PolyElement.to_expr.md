@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- A `PolyElement` is a native polynomial of its ring; `to_expr()` converts it to an ordinary expanded `Expr` (the inverse is `R(expr)`).
+- Arithmetic between elements stays native and fast; convert only to call functions that take expressions (factor, series, substitute, ...).
+
 ## Examples
 
 ### Basic examples

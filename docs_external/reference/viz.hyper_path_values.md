@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Returns the pair (values figure, argument figure); the argument is unwrapped (continuous along the path).
+
 ## Examples
 
 ### Basic examples
@@ -39,9 +43,9 @@ r = [Figure(wolfsymb.visual/4, 760×420, 69189dcb9bcd), Figure(wolfsymb.visual/4
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `title` |  | `None` |  |
-| `width` |  | `760` |  |
-| `height` |  | `420` |  |
+| `title` |  | `None` | the figure title (None: generated from F) |
+| `width` |  | `760` | the figure width in pixels |
+| `height` |  | `420` | the figure height in pixels |
 
 ## Related functions
 

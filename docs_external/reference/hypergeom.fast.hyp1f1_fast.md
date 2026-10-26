@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.hypergeom.fast`
 
+## Details
+
+- A thin wrapper of hyper_fast with the kind fixed; options (`regularized`, `tol`, `fallback`, `threads`, `max_prec`, ...) are passed through. Returns a FastResult; branches as the heads.
+- 1F1 is entire in z; large |z| by DLMF 13.7.2, Re z < 0 by Kummer's transformation.
+
 ## Examples
 
 ### Basic examples

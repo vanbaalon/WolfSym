@@ -44,4 +44,4 @@ integrate_algebraic(x/sqrt(1 - x**4), x, {x: Fraction(1, 3)})
 
 ## Guides
 
-[Integration and elliptic integrals](guide-integration.md)
+[Integration, summation and elliptic integrals](guide-integration.md)

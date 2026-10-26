@@ -88,7 +88,7 @@ and numerical evaluation in certified ball arithmetic (Arb).
 
 - [`lt`](lt.md) — a < b for real values.
 - [`eq`](eq.md) — the predicate a = b.
-- [`and_`](and_.md) — conjunction.
+- [`and_`](and_.md) — the conjunction c1 ∧ c2 ∧ … of conditions (three-valued).
 - [`not_`](not_.md) — negation of a predicate.
 - [`piecewise`](piecewise.md) — the first value whose condition holds, else the default.
 - [`truth`](truth.md) — True, False or Unknown.

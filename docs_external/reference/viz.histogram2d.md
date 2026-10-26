@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.heatmap`: extra keyword options such as `norm`, `levels`, `show_colorbar`, `label`, `mask` and the figure options (`title`, `width`, `height`, `theme`, ...) apply.
+
 ## Examples
 
 ### Basic examples
@@ -33,11 +37,15 @@ fig.spec.to_dict()['data_context'].get('normalization')
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `bins` |  | `16` |  |
-| `weights` |  | `None` |  |
-| `normalization` |  | `'count'` |  |
-| `xrange` |  | `None` |  |
-| `yrange` |  | `None` |  |
+| `bins` |  | `16` | bins per axis: an integer, or a pair (x bins, y bins), each an integer or a list of edges |
+| `weights` |  | `None` | nonnegative weights of the observations, one per value (default: 1 each; the total must be positive) |
+| `normalization` |  | `'count'` | "count" (default), "probability" or "density" |
+| `xrange` |  | `None` | (lo, hi) of the x bins (default: the data range) |
+| `yrange` |  | `None` | (lo, hi) of the y bins (default: the data range) |
+
+## Related functions
+
+[`viz.covariance_ellipse`](viz.covariance_ellipse.md) · [`viz.density_histogram`](viz.density_histogram.md) · [`viz.residual`](viz.residual.md) · [`viz.hexbin`](viz.hexbin.md) · [`viz.pp`](viz.pp.md)
 
 ## Guides
 

@@ -35,7 +35,7 @@ fig.spec.to_dict()['three']['nodes'][0]['ids']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `ids` |  | `None` |  |
+| `ids` |  | `None` | face identities, one per face (default "0", "1", ...) |
 
 ## Related functions
 

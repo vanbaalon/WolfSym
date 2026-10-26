@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.hypergeom.fast`
 
+## Details
+
+- A thin wrapper of hyper_fast with the kind fixed; options (`regularized`, `tol`, `fallback`, `threads`, `max_prec`, ...) are passed through. Returns a FastResult; branches as the heads.
+- 0F1 is entire in z; large |z| by the Hankel expansion of I_(b−1)(2√z).
+
 ## Examples
 
 ### Basic examples

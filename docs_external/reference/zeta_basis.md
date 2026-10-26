@@ -8,6 +8,11 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- The basis is the one zeta_reduce reduces to (the Data Mine basis, weights up to 18 for MZVs); an index tuple (s1, …, sk) stands for ζ(s1, …, sk), a negative index for an alternating slot.
+- Of the single zeta values only ζ(2) appears: ζ(2k) is a rational multiple of ζ(2)^k.
+
 ## Examples
 
 ### Basic examples

@@ -25,10 +25,10 @@ r.method
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `values` |  | `None` |  |
-| `z` |  | `None` |  |
-| `digits` | int | `30` | correct significant digits of numerical results |
-| `solution` |  | `'auto'` |  |
+| `values` |  | `None` | values {symbol: number} of the parameters (and z), substituted first |
+| `z` |  | `None` | the numerical argument |
+| `digits` | int | `30` | correct digits required of the result |
+| `solution` |  | `'auto'` | 'auto', 'minimal' or 'dominant', passed to propagate_recurrence |
 
 ## Related functions
 

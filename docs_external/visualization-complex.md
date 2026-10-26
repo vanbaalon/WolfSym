@@ -1,11 +1,12 @@
 # Complex analysis: cuts, paths, sheets and iterated integrals
 
-Stage 7 adds an offline complex laboratory with editable paths, explicit starting
+The complex-analysis layer (Stage 7) is an offline laboratory with editable paths, explicit starting
 sheets, rotatable log/power cuts, linked value/history views and numerical
 zero/pole exploration. The toolbar retains its three camera buttons. A
 Path slider with a compact **2D / 3D surface** selector scrubs the linked views; detailed controls live in **View → Complex
 analysis**. Existing wheel zoom, pan, numeric range editing, undo/redo and HTML,
 JSON, SVG and PNG exports remain available.
+Every function named here has a reference page with its options and executed examples: see the [plotting reference](reference/guide-visualization.md).
 
 The reference generator is [`graphics_complex.py`](../examples/graphics_complex.py).
 Its gallery thumbnails and this guide's PNGs are captures of the actual offline

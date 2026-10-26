@@ -102,8 +102,8 @@ multi_eval(H, (1, R(1, 4)))
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `digits` | int | `30` | correct significant digits of numerical results |
-| `values` |  | `None` | The certified value F(point) as a HyperResult (principal sheet, or along ``path`` from the principal germ at path[0]; ``point`` is then ignored); ``result.germ`` is the MultiGerm, ``result.ball`` its exact CBall. ``values`` gives parameter values (a dict {name or symbol: number}) that override those stored in H. |
-| `path` |  | `None` | The certified value F(point) as a HyperResult (principal sheet, or along ``path`` from the principal germ at path[0]; ``point`` is then ignored); ``result.germ`` is the MultiGerm, ``result.ball`` its exact CBall. ``values`` gives parameter values (a dict {name or symbol: number}) that override those stored in H. |
+| `values` |  | `None` | parameter values {name or symbol: number} that override those stored in H (symbolic parameters must get values for the numerics) |
+| `path` |  | `None` | an exact polygon from a point near the origin to the target: the value on that sheet (point may then be None) |
 
 ## Errors
 

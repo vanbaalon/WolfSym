@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Every 2D primitive takes the style options `stroke`, `fill`, `width`, `opacity`, `dash`, `linecap`, `linejoin`, `size`, `font_size` (or `style=viz.style(...)`), and `id`, `name`, `transform` (a `viz.Transform`), `coordinates` ("inherit", "data", "panel" or "pixel"), `clip` (xmin, ymin, xmax, ymax) and `metadata` (a JSON object). Show primitives with `viz.graphics([...])` or add them to a figure with `fig.with_primitives(...)`.
+
 ## Examples
 
 ### Basic examples
@@ -31,10 +35,14 @@ n = viz.graphics([p]).spec.to_dict()['scene'][0]
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `math` |  | `True` |  |
-| `offset` |  | `'(0, 0)'` |  |
-| `anchor` |  | `'middle'` |  |
-| `placement` |  | `None` |  |
+| `math` |  | `True` | typeset the text as LaTeX math (False: plain text) |
+| `offset` |  | `'(0, 0)'` | displacement of the text from its position, in pixels (x, y) |
+| `anchor` |  | `'middle'` | horizontal anchor of the text at its position: "start", "middle" or "end" |
+| `placement` |  | `None` | "auto" lets the label layout move the text to avoid collisions, "fixed" keeps it; None (default) records nothing, which the renderer treats as "auto" |
+
+## Related functions
+
+[`viz.bezier`](viz.bezier.md) · [`viz.annotation`](viz.annotation.md) · [`viz.path`](viz.path.md) · [`viz.image`](viz.image.md) · [`viz.disk`](viz.disk.md)
 
 ## Guides
 

@@ -82,7 +82,7 @@ interchange with SymPy and FORM.
 - [`Budget`](Budget-class.md) — an immutable resource budget for one operation.
 - [`time_limit`](time_limit.md) — kernel calls in the block raise `TimeBudgetExceeded` once `seconds` have passed.
 - [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.
-- [`abort`](abort.md) — targeted calculation abort that retains session context; see also `AbortController` and `abort_scope`.
+- [`abort`](abort.md) — requests a stop of the scope of `controller`, or without one of the innermost running scope; True when a request was made.
 - [`set_threads`](set_threads.md) — the number of worker threads used by the parallel kernels (1 ≤ n ≤ 1024).
 - [`get_threads`](get_threads.md) — the current number of worker threads.
 - [`capabilities`](capabilities.md) — a dict describing what the installed version implements (feature detection).
@@ -99,7 +99,7 @@ interchange with SymPy and FORM.
 - [`search`](search.md) — the functions ranked by a full-text match: names and aliases first, then summaries, usage, details, options and conventions; [(name, summary)].
 - [`options`](options.md) — the options of a function: {name: {"type", "default", "doc"}}.
 - [`guide`](guide.md) — the list of guides.
-- [`explain`](explain.md) — what an error code means and which class raises it.
+- [`explain`](explain.md) — what an error or message code means: its class, causes, fixes and page.
 
 ## Interchange with SymPy and FORM
 

@@ -1,9 +1,13 @@
 # viz.disk
 
 > `viz.disk(center, radius=1, **options)`  
-> A filled disk.
+> A filled disk (the interior of a circle) with a center and a radius.
 
 *Module:* `wolfsymb.viz`
+
+## Details
+
+- Every 2D primitive takes the style options `stroke`, `fill`, `width`, `opacity`, `dash`, `linecap`, `linejoin`, `size`, `font_size` (or `style=viz.style(...)`), and `id`, `name`, `transform` (a `viz.Transform`), `coordinates` ("inherit", "data", "panel" or "pixel"), `clip` (xmin, ymin, xmax, ymax) and `metadata` (a JSON object). Show primitives with `viz.graphics([...])` or add them to a figure with `fig.with_primitives(...)`.
 
 ## Examples
 
@@ -29,7 +33,11 @@ viz.graphics([viz.disk((0, 0), radius=3)]).spec.to_dict()['scene'][0]['radii']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `radius` |  | `1` |  |
+| `radius` |  | `1` | radius in the units of the coordinate frame (positive) |
+
+## Related functions
+
+[`viz.ellipse`](viz.ellipse.md) · [`viz.path`](viz.path.md) · [`viz.circle`](viz.circle.md) · [`viz.bezier`](viz.bezier.md) · [`viz.rectangle`](viz.rectangle.md)
 
 ## Guides
 

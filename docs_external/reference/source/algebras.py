@@ -530,6 +530,10 @@ ENTRIES += [
 
     entry("NCElement.terms",
           [("e.terms()", "the terms of e as a list of (word as a list of generators, coefficient), largest word first.")],
+          details=["Each word is the list of generator names of a normal-ordered monomial (the order fixed by the "
+                   "algebra's rewriting rules); the empty word is the scalar part.",
+                   "Coefficients are expressions in the algebra's parameters, so `terms()` is the way to read a result "
+                   "without parsing its printed form."],
           setup="W = weyl_algebra()\na, ad = W.a, W.ad\n",
           examples={"Basic examples": ["(a**2 * ad**2).terms()", "(symbol('h') * a * ad).terms()"]},
           related=["NCElement", "NCElement.to_expr", "Algebra.rules"], guides=G),
@@ -563,6 +567,9 @@ ENTRIES += [
 
     entry("anticommutator",
           [("anticommutator(a, b)", "the anticommutator a·b + b·a of two algebra elements, in normal form.")],
+          details=["Both arguments must belong to the same algebra; the result is reduced by its rewriting rules like "
+                   "any product.",
+                   "Script name `anticomm` (on algebra elements); `commutator` gives a·b − b·a."],
           setup="W = weyl_algebra()\na, ad = W.a, W.ad\n",
           examples={"Basic examples": ["anticommutator(a, ad)",
                                        "Cl = clifford_algebra([[1, 0], [0, -1]])\nanticommutator(Cl.g0, Cl.g1)",

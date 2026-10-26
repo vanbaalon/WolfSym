@@ -6,11 +6,11 @@ Too few anchor values for the order of the recurrence or ODE.
 
 ## Causes
 
-- A second-order recurrence with one anchor.
+- A second-order recurrence with one anchor (and no declared minimal solution).
 
 ## Fixes
 
-- Give as many independent anchors as the order (or let the planner compute them).
+- Give as many independent anchors as the order, e.g. y(n0) and y(n0 + 1), declare `solution="minimal"` with one anchor, or let the planner compute them (`hyper_eval`).
 
 ## Payload
 

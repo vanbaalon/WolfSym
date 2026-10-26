@@ -13,12 +13,12 @@ ALIASES = {
     "expIntegralEi": ["expIntegralE"],
     "sinIntegral": ["cosIntegral", "sinhIntegral", "coshIntegral"],
     "fresnelS": ["fresnelC"],
-    "floor": ["ceil", "ceiling", "round", "truncate", "fractionalPart"],
+    "floor": ["ceil", "ceiling", "round", "truncate", "fractionalPart", "IntegerPart"],
     "sign": ["unitStep"],
     "minimum": ["maximum", "min", "max"],
     "modulus": ["abs"],
     "lt": ["le", "gt", "ge", "ne"],
-    "and_": ["or_"],
+    "and_": ["or_", "and", "or"],
     "truth": ["true", "false"],
     "not_": ["not"],
     "evaluate_batch": ["BatchResult", "BATCH_STATUS"],
@@ -30,4 +30,7 @@ ALIASES = {
     "jacobiSN": ["jacobiCN", "jacobiDN", "jacobiAmplitude"],
     "weierstrassP": ["weierstrassPPrime", "weierstrassZeta", "weierstrassSigma"],
     "root_sum": ["rootSum", "RootSum"],
+    "gamma": ["Gamma"],                       # the FacetIR head of gamma (catalogue name)
+    "simplify": ["FullSimplify"],             # the converter maps both Simplify and FullSimplify to simplify
+    "expand": ["ExpandAll"],                  # the converter maps ExpandAll to expand
 }

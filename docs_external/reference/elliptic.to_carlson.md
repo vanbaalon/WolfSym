@@ -33,4 +33,4 @@ to_carlson(ellipticE(5, Fraction(1, 3)))
 
 ## Guides
 
-[Integration and elliptic integrals](guide-integration.md)
+[Integration, summation and elliptic integrals](guide-integration.md)

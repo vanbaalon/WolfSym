@@ -226,7 +226,7 @@ alternatives:
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `z` |  | `None` |  |
+| `z` |  | `None` | the value of the head's argument, substituted before planning (None: F's own argument) |
 | `digits` | int | `30` | target digits |
 | `method` | str | `'auto'` | force one edge (aliases: flint/arb, ode, contiguous, limit, ...) |
 | `goal` | str | `'certified'` | certified \| fast_float \| continuation \| symbolic_relation |
@@ -234,11 +234,11 @@ alternatives:
 | `certified` | bool | `True` | False admits heuristic edges |
 | `path` | ContinuationPath \| None | `None` | the sheet (transport only) |
 | `anchor` | str \| tuple \| dict \| RecurrenceCase | `'auto'` | parameter-shift anchor: 'euler_integral', 'convergent', a shift vector/dict |
-| `substitutions` |  | `None` | a mapping symbol -> value applied first |
+| `substitutions` |  | `None` | values {symbol: number} substituted into F before planning |
 | `cache` | bool | `False` | reuse cached plans |
 | `summation` | str \| None | `None` | 'mb' or 'borel' (divergent pFq) |
 | `direction` | str \| float \| None | `None` | the side of the Stokes line (MB) or the Borel ray |
-| `convention` | str | `'principal'` | ``method``: "auto" or one of METHODS (aliases: "flint"/"arb" -> arb_direct, "ode" -> transport, "contiguous" -> parameter_shifts, ...); ``goal``: "certified", "fast_float", "continuation", "symbolic_relation"; ``allow``: restrict to these methods; ``certified=False`` admits heuristic routes (mpmath, uncertified asymptotics); ``path``: a ContinuationPath (or list of exact points) ending at z - the value on that sheet (transport); ``anchor`` for parameter shifts: "auto", "euler_integral", "convergent", an explicit shift vector/dict, or a RecurrenceCase (``F`` may also be one); ``cache=True`` reuses the method of a cached plan with the same signature; ``convention`` ("principal" or "mathematica", Appell heads only: see appell.plan_appell). Raises ParameterPole at a genuine pole; a plan without a route has status "no_certified_method" (Plan.execute raises NoCertifiedMethod). |
+| `convention` | str | `'principal'` | 'principal' (default): the radial continuation of the series (the Mittag-Leffler star), cuts approached from below; 'mathematica': Mathematica's AppellF3 sheet where its rule is known (\|x\| < 1, or real x > 1, y > 0 through the four-term F3 -> F2 formula), NoCertifiedMethod elsewhere. Only Appell heads take 'mathematica'; univariate heads raise ValueError for it (they already follow Mathematica's branches). |
 
 ## Returns
 

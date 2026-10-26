@@ -98,4 +98,4 @@ An expression: the value when it is decided exactly, else rootSum(p, form, t).
 
 ## Guides
 
-[Integration, differential equations and variational calculus](guide-derivations.md) · [Integration and elliptic integrals](guide-integration.md)
+[Integration, differential equations and variational calculus](guide-derivations.md) · [Integration, summation and elliptic integrals](guide-integration.md)

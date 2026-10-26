@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.list_plot`: extra keyword options set the series style (`color`, `label`, `ids`, `marker_size`, ...) and the figure (`title`, `xlabel`, `ylabel`, `width`, `height`, `theme`, scales and ticks).
+
 ## Examples
 
 ### Basic examples
@@ -32,7 +36,11 @@ fig.spec.to_dict()['plots'][0]['mode']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `joined` |  | `False` |  |
+| `joined` |  | `False` | join the points by a line in input order (False: markers only) |
+
+## Related functions
+
+[`viz.complex_heatmap`](viz.complex_heatmap.md) · [`viz.complex_parametric`](viz.complex_parametric.md) · [`viz.complex_grid`](viz.complex_grid.md) · [`viz.re_im`](viz.re_im.md) · [`viz.complex_contour`](viz.complex_contour.md)
 
 ## Guides
 

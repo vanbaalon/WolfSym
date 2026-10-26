@@ -181,7 +181,7 @@ ENTRIES = [
           related=["N", "rationalize"], guides=G),
 
     entry("clamp", [("clamp(x, lo, hi)", "x limited to the interval [lo, hi]: min(hi, max(lo, x)).")],
-          module="wolfsymb.script", aliases=["Clip"],
+          module="wolfsymb.script",
           details=["Mathematica: `Clip[x, {lo, hi}]`; see `clip` for that spelling. For a number the result is the "
                    "number; for a symbolic x the nested min/max expression is returned."],
           examples={"Basic examples": [ws("clamp(5, 0, 3)", "clamp(-1, 0, 3)")],
@@ -348,7 +348,7 @@ ENTRIES = [
           related=["diag", "diagonalMatrix", "det"], guides=G),
 
     entry("diag", [("diag(a1, a2, ...)", "the diagonal matrix with the given entries.")],
-          module="wolfsymb.script", aliases=["DiagonalMatrix"],
+          module="wolfsymb.script",
           details=["Mathematica: `DiagonalMatrix[{a1, a2, ...}]`, but the entries are separate arguments. Used for "
                    "diagonal metrics: `metric(diag(-1, 1, 1), {t, x, y})`. See `diagonalMatrix` for a list argument."],
           examples={"Basic examples": [ws("diag(1, 2, 3)", "det(diag(a, b, c))")],

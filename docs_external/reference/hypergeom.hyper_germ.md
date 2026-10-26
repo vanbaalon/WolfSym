@@ -119,9 +119,9 @@ hyperGerm(hypergeometric2F1(1/3, 1/2, 1/5, z), 1/2, 20)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `at` |  | `None` | ``at``: the exact point (default: F's own argument when it is a number). |
-| `path` |  | `None` | ``path``: continue the principal germ at path.start along it (same as hyper_continue). |
-| `branch` | str | `'principal'` | ``branch= "principal"``: the principal value (continuous from below on the cut of q+1Fq, from above for U). |
+| `at` |  | `None` | the exact point z0 (default: F's own argument when it is a number) |
+| `path` |  | `None` | continue the principal germ at path.start along this ContinuationPath (as hyper_continue) |
+| `branch` | str | `'principal'` | only 'principal' without a path: the value continuous from below on the cut of q+1Fq (from above for U); other sheets need a path |
 | `digits` | int | `30` | correct significant digits of numerical results |
 
 ## Errors

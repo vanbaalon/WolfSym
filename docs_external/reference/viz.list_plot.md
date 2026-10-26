@@ -61,17 +61,17 @@ fig.spec.to_dict()['plots'][0]['ids']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `mode` |  | `'scatter'` |  |
-| `ids` |  | `None` |  |
-| `color` |  | `'#3067c9'` |  |
-| `label` |  | `'\\text{Data}'` |  |
-| `baseline` |  | `0` |  |
-| `marker_size` |  | `3` |  |
-| `errors` |  | `None` |  |
-| `fill` |  | `'#b8cdf0'` |  |
-| `xrange` |  | `None` |  |
-| `yrange` |  | `None` |  |
-| `metadata` |  | `None` |  |
+| `mode` |  | `'scatter'` | "scatter" (default), "line", "step", "stem", "lollipop", "area", "band" or "bubble" |
+| `ids` |  | `None` | row identities, one per point (default "0", "1", ...), used by selection, probes and linked views |
+| `color` |  | `'#3067c9'` | color of the markers and lines |
+| `label` |  | `'\\text{Data}'` | legend label (LaTeX allowed) |
+| `baseline` |  | `0` | y value from which stems, lollipops and areas are drawn |
+| `marker_size` |  | `3` | marker size in pixels |
+| `errors` |  | `None` | error bars {"x": ..., "y": ...}, each a number or one value or (minus, plus) pair per point (as `viz.errorbar`) |
+| `fill` |  | `'#b8cdf0'` | fill color of areas and bands |
+| `xrange` |  | `None` | (lo, hi) of the x axis (default: from the data) |
+| `yrange` |  | `None` | (lo, hi) of the y axis (default: from the data) |
+| `metadata` |  | `None` | a JSON object stored with the figure's data context |
 
 ## Related functions
 

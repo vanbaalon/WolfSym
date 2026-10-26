@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom.fast`
 
+## Details
+
+- With `z_values` the head's argument must be a symbol; with z_values=None the argument must be numeric. Other options are passed to hyper_fast. Script name `hyperFast`.
+
 ## Examples
 
 ### Basic examples

@@ -124,15 +124,15 @@ hyper_fast('2f1', (0.25, 0.5, 2.0), np.array([1.0, 0.5]), fallback='flag').maske
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `regularized` | bool | `False` | ``regularized``: the regularized form (not for U). ``tol``: relative tolerance of the error estimate; ``fallback``: "arb" (recompute failing points by Arb), "flag" (only mark them inexact) or "reference" (Arb for every point: reference values). |
-| `tol` | float | `1e-12` | ``regularized``: the regularized form (not for U). ``tol``: relative tolerance of the error estimate; ``fallback``: "arb" (recompute failing points by Arb), "flag" (only mark them inexact) or "reference" (Arb for every point: reference values). |
-| `fallback` | str | `'arb'` | ``regularized``: the regularized form (not for U). ``tol``: relative tolerance of the error estimate; ``fallback``: "arb" (recompute failing points by Arb), "flag" (only mark them inexact) or "reference" (Arb for every point: reference values). |
-| `threads` |  | `None` | ``threads``: worker threads (None: automatic for large batches). |
-| `p` | int \| None | `None` | ``kind``: "2f1" (params a, b, c), "1f1" (a, b), "u" (a, b), "0f1" (b) or "pfq" (upper then lower, with ``p``, ``q``). |
-| `q` | int \| None | `None` | ``kind``: "2f1" (params a, b, c), "1f1" (a, b), "u" (a, b), "0f1" (b) or "pfq" (upper then lower, with ``p``, ``q``). |
-| `max_prec` | int | `2048` |  |
-| `method` | str \| None | `None` | ``method``: force a 2F1 route (one of FAST_METHODS; testing). ``certified_limit``: q+1Fq points outside the disk (and z = 1) that the fast routes do not resolve to ``tol`` are recomputed by the certified planner when there are at most this many (status ``arb``, method ``planner``; with ``fallback="arb"`` only), else they stay ``inexact``. |
-| `certified_limit` | int | `64` | ``method``: force a 2F1 route (one of FAST_METHODS; testing). ``certified_limit``: q+1Fq points outside the disk (and z = 1) that the fast routes do not resolve to ``tol`` are recomputed by the certified planner when there are at most this many (status ``arb``, method ``planner``; with ``fallback="arb"`` only), else they stay ``inexact``. |
+| `regularized` | bool | `False` | True: the regularized form pFq / prod Gamma(b_j) (not for U) |
+| `tol` | float | `1e-12` | relative tolerance of the error estimate; points above it go to the fallback (default 1e-12) |
+| `fallback` | str | `'arb'` | 'arb' (default: recompute failing points by Arb at 64, 128, ... bits), 'flag' (only mark them inexact) or 'reference' (Arb for every point) |
+| `threads` |  | `None` | worker threads of the fast path (None: automatic for large batches) |
+| `p` | int \| None | `None` | number of upper parameters (kind 'pfq') |
+| `q` | int \| None | `None` | number of lower parameters (kind 'pfq') |
+| `max_prec` | int | `2048` | the largest Arb precision in bits tried by the fallback before a point is flagged (default 2048) |
+| `method` | str \| None | `None` | force one 2F1 route (one of FAST_METHODS; for testing) |
+| `certified_limit` | int | `64` | q+1Fq points beyond the disk that the fast routes do not resolve are recomputed by the certified planner when there are at most this many (default 64; fallback='arb' only), else they stay inexact |
 
 ## Algorithms and credits
 

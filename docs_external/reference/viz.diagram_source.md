@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Restore exact source from a portable diagram, preserving typed slots/binders.
+
 ## Examples
 
 ### Options
@@ -28,9 +32,13 @@ viz.diagram_source(fig, graph=1, spaces={'s:0': L}, heads={'h:0': A, 'h:1': V, '
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `graph` |  | `0` |  |
-| `spaces` |  | `None` |  |
-| `heads` |  | `None` |  |
+| `graph` |  | `0` | index of the graph in the figure whose source is restored |
+| `spaces` |  | `None` | mapping space id -> IndexSpace, to restore tensors over the original index spaces |
+| `heads` |  | `None` | mapping head id -> tensor head, to restore tensors with the original heads |
+
+## Related functions
+
+[`viz.strategy_trace`](viz.strategy_trace.md) · [`viz.recheck_diagram`](viz.recheck_diagram.md) · [`viz.proof_history`](viz.proof_history.md) · [`viz.DiagramStep`](viz.DiagramStep.md) · [`viz.rewrite_diff`](viz.rewrite_diff.md)
 
 ## Guides
 

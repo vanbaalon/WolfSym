@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom`
 
+## Details
+
+- Fields `A` (dY/dz_i = A_i Y), `B` (θ-form), `basis`, `variables`, `parameters`, `rank`; methods `integrability(sign=-1)`, `curvature(i, j)`, `singular_locus()`, `residue(f)`, `residue_at_infinity()`, `gauge(G)`, `substitute(values)`. Usually obtained from a Horn series (`H.pfaffian()`, horn_pfaffian_system).
+
 ## Examples
 
 ### Basic examples
@@ -33,9 +37,9 @@ T.rank, T.integrability()
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `basis` | list | `'<factory>'` | ``basis``: the standard monomials theta^s (Y_s = theta^s F), ``B``: the theta-form matrices (theta_i Y = B[i] Y, A[i] = B[i] / z_i), ``variables``, ``parameters`` (symbols left free). Built by ``HornSeries.pfaffian()`` or directly from explicit matrices (``from_matrices``). |
-| `B` | list | `'<factory>'` | ``basis``: the standard monomials theta^s (Y_s = theta^s F), ``B``: the theta-form matrices (theta_i Y = B[i] Y, A[i] = B[i] / z_i), ``variables``, ``parameters`` (symbols left free). Built by ``HornSeries.pfaffian()`` or directly from explicit matrices (``from_matrices``). |
-| `parameters` | tuple | `'()'` | ``basis``: the standard monomials theta^s (Y_s = theta^s F), ``B``: the theta-form matrices (theta_i Y = B[i] Y, A[i] = B[i] / z_i), ``variables``, ``parameters`` (symbols left free). Built by ``HornSeries.pfaffian()`` or directly from explicit matrices (``from_matrices``). |
+| `basis` | list | `'<factory>'` | the standard monomials theta^s of the basis Y_s = theta^s F |
+| `B` | list | `'<factory>'` | the theta-form matrices (theta_i Y = B[i] Y) |
+| `parameters` | tuple | `'()'` | the parameter symbols of the matrices |
 
 ## Algorithms and credits
 

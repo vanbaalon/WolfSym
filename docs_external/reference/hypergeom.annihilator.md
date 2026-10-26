@@ -64,7 +64,7 @@ theta^2 * (1 - z) - a * b * z + theta * (c - a * z - b * z - 1)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `variable` |  | `None` | the variable the operation acts in |
+| `variable` |  | `None` | the variable of theta = variable d/dvariable when the argument is not z itself (default: the family's variable) |
 
 ## Algorithms and credits
 

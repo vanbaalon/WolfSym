@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Conditions are native predicates evaluated in the browser; combine them with `&`, `|` and `~`. They define `viz.region` plots and the `mask=` of field plots.
+
 ## Examples
 
 ### Basic examples
@@ -16,6 +20,10 @@ c.op, len(c.args)
 ```text
 = ('and', 2)
 ```
+
+## Related functions
+
+[`viz.eq`](viz.eq.md) · [`viz.ge`](viz.ge.md) · [`viz.gt`](viz.gt.md) · [`viz.le`](viz.le.md) · [`viz.lt`](viz.lt.md)
 
 ## Guides
 

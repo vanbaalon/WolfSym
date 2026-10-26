@@ -77,12 +77,12 @@ hyperMonodromy(hypergeometric2F1(1, 1, 2, z), 1, 15)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `around` |  | `1` | ``basis="jets"``: the transition matrix of the jets at the base point; ``basis="local"``: in the Frobenius basis at ``around`` (diagonal e^(2 pi i lambda) blocks times the unipotent log part). |
-| `basepoint` |  | `None` | ``basepoint`` (exact; default 1/2 for 0 and 1, 2i for infinity); ``loop`` overrides the lasso ``ContinuationPath.loop(around, basepoint)``. |
-| `basis` | str | `'jets'` | ``basis="jets"``: the transition matrix of the jets at the base point; ``basis="local"``: in the Frobenius basis at ``around`` (diagonal e^(2 pi i lambda) blocks times the unipotent log part). |
-| `loop` |  | `None` | ``basepoint`` (exact; default 1/2 for 0 and 1, 2i for infinity); ``loop`` overrides the lasso ``ContinuationPath.loop(around, basepoint)``. |
+| `around` |  | `1` | the singular point encircled: 0, 1 or 'infinity' |
+| `basepoint` |  | `None` | the exact base point of the lasso (default 1/2 for 0 and 1, 2i for infinity) |
+| `basis` | str | `'jets'` | 'jets' (default): the transition matrix of the jets at the base point; 'local': in the Frobenius basis at the point |
+| `loop` |  | `None` | a closed ContinuationPath used instead of the default lasso |
 | `digits` | int | `30` | correct significant digits of numerical results |
-| `orientation` | str | `'ccw'` |  |
+| `orientation` | str | `'ccw'` | 'ccw' (default, positive) or 'cw' |
 
 ## Algorithms and credits
 

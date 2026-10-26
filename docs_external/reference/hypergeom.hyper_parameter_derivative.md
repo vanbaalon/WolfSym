@@ -11,6 +11,9 @@
 >
 > `hypergeom.pfq_directional_series(a, b, z, direction, order)`  
 > the certified Taylor coefficients [t^k] pFq(a + v_a t; b + v_b t; z), k ≤ order, of q+1Fq at |z| ≥ 1/2 (the eps-expansion numerics beyond the disk).
+>
+> `hypergeom.hyper_parameter_series(F, eps, order, z=z0)`  
+> (valuation, [ball, ...]): certified eps-coefficients of F with parameters linear in eps, at a numerical z0 (also |z0| ≥ 1).
 
 *Module:* `wolfsymb.hypergeom`
 
@@ -19,6 +22,7 @@
 - Mathematica: Derivative[{m..}, {n..}, 0][HypergeometricPFQ][{a..}, {b..}, z].
 - Arb power series in the parameters inside |z| < 1 (q+1Fq) or everywhere (p ≤ q); outside, the annihilator R_k of the k-th derivative is transported along the principal path (one parameter), or for mixed orders and directional derivatives the block system of all Taylor coefficients G_β = [t^β] F(x0 + V t), β ≤ α: Σ_(γ ≤ β) L_γ G_(β−γ) = 0, a first-order system of rank (q + 1) Π(α_l + 1) with initial data inside the disk (Arb) and certified Pfaffian transport (hypergeom.pderiv). `hyper_eval` plans mixed derivative nodes at |z| ≥ 1 through it (method parameter_derivative); `hyper_parameter_series` uses the directional system at |z| ≥ 1.
 - Checked against Mathematica's Derivative[...][HypergeometricPFQ] at z = 2, −3, 3 (the cut, from below) and a 4F3 at −5 to 33–35 digits, and against Arb's polarization inside the disk.
+- `hyper_parameter_series(F, eps, order, z=z0)`: certified Laurent coefficients eps^v..eps^order of F(a0 + α eps; b0 + β eps; z0) as (v, [balls]) - Arb inside the disk, the directional system beyond it.
 
 ## Examples
 
@@ -71,6 +75,13 @@ pfq_directional_series([r(1, 3), r(1, 2), r(1, 4)], [r(3, 2), r(7, 4)], -3, [1, 
 ```
 ```text
 = [CBall([0.96647648201599692492259292095415503999612 +/- 8.51e-41] + [+/- 2.25e-45]*I), CBall([-0.2323609974335593236204505435821824096905 +/- 3.02e-41] + [+/- 6.04e-44]*I), CBall([-0.3811554948321785488994341390251137724919 +/- 9.62e-41] + [+/- 8.60e-43]*I)]
+```
+
+```python
+hyper_parameter_series(hypergeometricPFQ([r(1, 3) + e, r(1, 2), r(1, 4)], [r(3, 2), r(7, 4)], z), e, 2, z=-3, digits=15)
+```
+```text
+= (0, [CBall([0.96647648201599692492259292095415503999612 +/- 8.51e-41] + [+/- 1.45e-45]*I), CBall([-0.09297239283615586122060886126335268049554 +/- 1.23e-41] + [+/- 1.82e-44]*I), CBall([0.0211296463040402670253353208763377593116 +/- 5.21e-42] + [+/- 1.29e-43]*I)])
 ```
 
 ### Options

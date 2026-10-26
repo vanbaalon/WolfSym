@@ -44,9 +44,22 @@ simplify(polygamma(1, Fraction(1, 4)) - pi**2)
 = 8 * Catalan
 ```
 
+### Scripts
+
+```ws
+N(Catalan, 20)
+sum[k : 0 .. inf]((-1)^k/(2 k + 1)^2)
+integrate(atan(x)/x, x, 0, 1)
+```
+```text
+0.91596559417721901505
+Catalan
+Catalan
+```
+
 ## Related functions
 
-[`pi`](pi.md) · [`EulerGamma`](EulerGamma.md) · [`polygamma`](polygamma.md) · [`integrate`](integrate.md)
+[`pi`](pi.md) · [`EulerGamma`](EulerGamma.md) · [`polygamma`](polygamma.md) · [`integrate`](integrate.md) · [`trig.exact_values`](trig.exact_values.md) · [`definite.dirichletBeta`](definite.dirichletBeta.md) · [`summation.closed_sum`](summation.closed_sum.md)
 
 ## Guides
 

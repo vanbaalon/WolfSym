@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Explicit offline identity, equirectangular (degrees), Web Mercator (metres).
+
 ## Examples
 
 ### Basic examples
@@ -30,8 +34,12 @@ m = viz.project((10, 20), projection='mercator')
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `projection` |  | `'identity'` |  |
-| `inverse` |  | `False` |  |
+| `projection` |  | `'identity'` | "identity", "equirectangular" (degrees, unchanged) or "mercator" (Web Mercator, metres) |
+| `inverse` |  | `False` | map Web Mercator metres back to degrees (only with projection="mercator") |
+
+## Related functions
+
+[`viz.chord`](viz.chord.md) · [`viz.spatial`](viz.spatial.md) · [`viz.sankey`](viz.sankey.md) · [`viz.choropleth`](viz.choropleth.md) · [`viz.dendrogram`](viz.dendrogram.md)
 
 ## Guides
 

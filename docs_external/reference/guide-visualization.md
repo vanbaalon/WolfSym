@@ -5,7 +5,8 @@ kernel, Python process or network is needed to view the result. A figure is an i
 canonical JSON `VisualSpec`; `fig.save("f.html")` writes a self-contained interactive page (sliders, pan and
 zoom, hover, export), `.json` the spec, `.svg` a vector image (needs Node), `.pdf` and `.png` the optional
 CairoSVG export. Expressions are compiled to a small bounded program and evaluated in float64 in the browser;
-`samplePlot` and `enclosurePlot` use the core (Arb) instead. Plots are sampled evidence, not proofs: see
+`samplePlot` and `enclosurePlot` use the core (Arb) instead, and are the way to plot special functions and other heads
+without a browser evaluator (`viz.function_support()` lists the coverage). Plots are sampled evidence, not proofs: see
 `diagnostics()` for exclusions, unresolved intervals and warnings.
 
 Plotting in scripts: `plot`, `plot3d`, `densityPlot`, `contourPlot`, `parametricPlot`, `samplePlot`,
@@ -16,8 +17,8 @@ can be assigned and composed, and a script keeps at most 64 of them. `wolfsymb r
 publishes every figure beside the script.
 
 Plotting from Python: `wolfsymb.plot`, `explore`, `sample_plot`, `enclosure_plot` and the functions of
-`wolfsymb.viz` (180 names: scientific 2D, statistics, complex analysis, 3D, composition, interaction,
-diagrams, large data). Ranges are keyword arguments, `x=(-3, 3)`, or `variable=x, domain=(-3, 3)`; controls are
+`wolfsymb.viz` (191 names: scientific 2D, statistics, complex analysis, 3D, composition, interaction,
+diagrams, large data, hypergeometric visual analysis). Ranges are keyword arguments, `x=(-3, 3)`, or `variable=x, domain=(-3, 3)`; controls are
 `parameters={a: viz.slider(0, 3, value=1)}`. Python `viz.<name>` pages here carry the executed examples.
 
 Mathematica correspondence: names in the Mathematica plot families are listed as aliases on each page. The
@@ -205,7 +206,7 @@ argument is always a native expression (no callbacks); a plot of a parameter fam
 - [`viz.rectangle`](viz.rectangle.md) — A rectangle from two opposite corners.
 - [`viz.circle`](viz.circle.md) — An exact circle (the boundary).
 - [`viz.ellipse`](viz.ellipse.md) — An exact ellipse with radii (rx, ry); shear and reflection by transform are supported.
-- [`viz.disk`](viz.disk.md) — A filled disk.
+- [`viz.disk`](viz.disk.md) — A filled disk (the interior of a circle) with a center and a radius.
 - [`viz.path`](viz.path.md) — A path of typed commands M, L, Q, C, Z (raw SVG path strings are refused).
 - [`viz.bezier`](viz.bezier.md) — A quadratic (3 points) or cubic (4 points) Bezier curve.
 - [`viz.text`](viz.text.md) — Text at a position; `math=True` typesets LaTeX as vector paths.
@@ -224,8 +225,8 @@ argument is always a native expression (no callbacks); a plot of a parameter fam
 - [`viz.camera3d`](viz.camera3d.md) — A typed perspective or orthographic camera (position, target, up, zoom, fov), in normalized scene units.
 - [`viz.light3d`](viz.light3d.md) — An ambient, directional or point light in normalized scene units.
 - [`viz.clip_plane`](viz.clip_plane.md) — A clipping/section plane: keeps normal . position >= offset; sections intersect the original mesh.
-- [`viz.point3d`](viz.point3d.md) — 3D points.
-- [`viz.line3d`](viz.line3d.md) — A 3D polyline.
+- [`viz.point3d`](viz.point3d.md) — A point marker at a 3D position (size and color through the style options).
+- [`viz.line3d`](viz.line3d.md) — A 3D polyline through a list of points, drawn with a screen-width stroke.
 - [`viz.arrow3d`](viz.arrow3d.md) — A line shaft with a cone head.
 - [`viz.sphere`](viz.sphere.md) — A tessellated sphere.
 - [`viz.cuboid`](viz.cuboid.md) — A box from two opposite corners.
@@ -259,8 +260,8 @@ argument is always a native expression (no callbacks); a plot of a parameter fam
 - [`viz.proof_history`](viz.proof_history.md) — A scrubbable diagram of recorded steps (at most 64).
 - [`viz.strategy_trace`](viz.strategy_trace.md) — Adapt a `simplify(report=True)` trace into a timeline; missing timings stay 'not recorded'.
 - [`viz.diagram_source`](viz.diagram_source.md) — Restore the exact source expression of a portable diagram, with typed slots and binders.
-- [`viz.recheck_diagram`](viz.recheck_diagram.md) — Re-run a diagram's recorded checks in Python (never done by the browser).
-- [`viz.DiagramStep`](viz.DiagramStep.md) — One recorded step of a rewrite comparison or proof history.
+- [`viz.recheck_diagram`](viz.recheck_diagram.md) — Re-run a diagram's recorded checks in Python (never done by the browser); one boolean per step.
+- [`viz.DiagramStep`](viz.DiagramStep.md) — One recorded step of a rewrite comparison or proof history; the value of `rewrite_step`.
 
 ## Python: figures, large data and publication
 
@@ -283,7 +284,7 @@ fig = viz.explore(sin(a*x), x=(-6, 6), parameters={a: viz.slider(0.2, 5, value=1
 fig.save("sine.html")          # interactive, offline
 ```
 
-```
+```ws
 f := plot(sin(a x), {x, -6, 6}, "parameters" -> {a -> slider(1/5, 5, 3/2)})
 savePlot(f, "sine.html")
 ```

@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.hypergeom`
 
+## Details
+
+- T maps the jet (f, f', ..., f^(r−1)) at path[0] to the jet at path[−1] for every solution; the path must avoid the singular points (UnsupportedDomainError otherwise). Entries are certified complex balls (a BallMatrix: `[i, j]`, `@`, `to_lists()`, `max_radius()`, `contains_identity()`).
+- Works for any LinearODE with polynomial coefficients, not only hypergeometric equations.
+
 ## Examples
 
 ### Basic examples

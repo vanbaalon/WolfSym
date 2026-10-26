@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom`
 
+## Details
+
+- Each item is a transformation edge (`name`, `dlmf`, `region`, `terms` with the Gamma coefficients, `branch_action`); edges that would need Γ at a pole (resonant parameters) are omitted - hyper_parameter_limit handles those cases.
+
 ## Examples
 
 ### Basic examples

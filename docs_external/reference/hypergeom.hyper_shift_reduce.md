@@ -113,13 +113,13 @@ b * z * hypergeometric2F1(a + 1, b + 1, c + 1, z) / c + hypergeometric2F1(a, b, 
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `basis` |  | `'jet'` |  |
-| `goal` | str | `'size'` | ``goal``, ``values``, ``avoid``, ``z``, ``pad``: see plan_shift_path. |
-| `values` |  | `None` | ``goal``, ``values``, ``avoid``, ``z``, ``pad``: see plan_shift_path. |
-| `avoid` |  | `'()'` | ``goal``, ``values``, ``avoid``, ``z``, ``pad``: see plan_shift_path. |
-| `z` |  | `None` | ``goal``, ``values``, ``avoid``, ``z``, ``pad``: see plan_shift_path. |
-| `certify` | bool | `True` | Returns a ShiftReduction with rational coefficients, the lattice path, its singular divisor, the divisor of the coefficients and an exact SeriesCertificate (``certify=False`` skips it). |
-| `pad` | int | `2` | ``goal``, ``values``, ``avoid``, ``z``, ``pad``: see plan_shift_path. |
+| `basis` |  | `'jet'` | 'jet' (default): the basis F, theta F, ...; or a list of r shift vectors: the result in those r shifted functions |
+| `goal` | str | `'size'` | 'size' (default: fewest steps, direct steps first), 'divisors' (also no step singular at `values` or on an `avoid` divisor) or 'conditioning' (least summed log10 condition number of the step matrices at numerical parameters and `z`) |
+| `values` |  | `None` | parameter values {symbol: number} at which the lattice path must avoid singular steps (default: the family's own numerical parameters) |
+| `avoid` |  | `'()'` | extra divisors (expressions e, meaning e = 0) on which no step of the path may be singular |
+| `z` |  | `None` | a numerical argument for goal='conditioning' |
+| `certify` | bool | `True` | True (default) attaches the exact series certificate (and the Ore-algebra operator certificate for direct steps); False skips it |
+| `pad` | int | `2` | how many lattice steps beyond the box spanned by the target the path search may go (default 2) |
 
 ## Errors
 

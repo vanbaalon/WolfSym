@@ -37,12 +37,12 @@ d = fig.spec.to_dict()
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `lower` |  | `0` |  |
+| `lower` |  | `0` | the lower boundary: an expression or a number (default 0) |
 | `variable` |  | `None` | the variable the operation acts in |
-| `parameters` |  | `None` |  |
-| `color` |  | `'#3067c9'` |  |
-| `fill` |  | `'#b8cdf0'` |  |
-| `yrange` |  | `None` |  |
+| `parameters` |  | `None` | a mapping symbol -> `viz.slider(...)`, `viz.selector(...)` or a fixed number for the parameters of the expressions |
+| `color` |  | `'#3067c9'` | color of the two boundary curves |
+| `fill` |  | `'#b8cdf0'` | fill color of the ribbon |
+| `yrange` |  | `None` | (lo, hi) of the y axis (default: from 129 samples of both boundaries) |
 
 ## Related functions
 

@@ -1,10 +1,10 @@
 # and_
 
 > `and_(c1, c2, ...)`  
-> conjunction.
+> the conjunction c1 ∧ c2 ∧ … of conditions (three-valued).
 >
 > `or_(c1, c2, ...)`  
-> disjunction.
+> the disjunction c1 ∨ c2 ∨ … of conditions (three-valued).
 
 *Module:* `wolfsymb`
 

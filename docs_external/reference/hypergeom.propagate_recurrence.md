@@ -53,11 +53,11 @@ InsufficientBoundaryData
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `values` |  | `None` |  |
-| `digits` | int | `30` | y(target) for y(n) solving A y(n+1) + B y(n) + C y(n-1) = 0 from anchor values (a dict {n: value}, mpmath numbers or exact numbers) at ``digits`` digits, in a numerically stable way. ``solution``: "auto" (decide from the anchors: minimal when their ratio agrees with the minimal solution's to the anchors' precision), "minimal" (one anchor suffices), "dominant". |
-| `solution` | str | `'auto'` | ``solution``: "auto" (decide from the anchors: minimal when their ratio agrees with the minimal solution's to the anchors' precision), "minimal" (one anchor suffices), "dominant". |
-| `max_loss` | float \| None | `None` | Forward recurrence is used when its estimated loss stays below ``max_loss`` digits (default digits/2) after the working precision is raised by that loss; otherwise the minimal solution is computed backward (Olver, checked by Miller). |
-| `nmax` | int | `100000` |  |
+| `values` |  | `None` | values {symbol: number} of the remaining symbols (parameters, z) of the recurrence coefficients |
+| `digits` | int | `30` | correct digits required of y(target) |
+| `solution` | str | `'auto'` | 'auto' (default: minimal when the anchors' ratio agrees with the minimal solution's), 'minimal' (one anchor suffices; Olver's backward algorithm, checked by Miller's) or 'dominant' (forward) |
+| `max_loss` | float \| None | `None` | largest estimated digit loss accepted for the forward recurrence (default digits/2); beyond it the minimal solution is computed backward, or NoStableRecurrence is raised |
+| `nmax` | int | `100000` | how far beyond the target Olver's backward algorithm may look before it gives up (default 100000) |
 
 ## Errors
 

@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Camera position/target use normalized scene units; z points up by default.
+
 ## Examples
 
 ### Basic examples
@@ -29,12 +33,16 @@ viz.camera3d(position=(1, 2, 3), target=(0, 0, 1), up=(0, 1, 0), zoom=2, fov=30)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `projection` |  | `'perspective'` |  |
-| `position` |  | `'(3.2, -4.5, 3)'` |  |
-| `target` |  | `'(0, 0, 0)'` |  |
-| `up` |  | `'(0, 0, 1)'` |  |
-| `zoom` |  | `1` |  |
-| `fov` |  | `42` |  |
+| `projection` |  | `'perspective'` | "perspective" or "orthographic" |
+| `position` |  | `'(3.2, -4.5, 3)'` | camera position in normalized scene units |
+| `target` |  | `'(0, 0, 0)'` | the point the camera looks at |
+| `up` |  | `'(0, 0, 1)'` | the up direction of the view (default: +z) |
+| `zoom` |  | `1` | zoom factor (1: the scene fits the view) |
+| `fov` |  | `42` | vertical field of view in degrees (perspective projection) |
+
+## Related functions
+
+[`viz.scale3d`](viz.scale3d.md) · [`viz.light3d`](viz.light3d.md) · [`viz.rotate3d`](viz.rotate3d.md) · [`viz.clip_plane`](viz.clip_plane.md) · [`viz.translate3d`](viz.translate3d.md)
 
 ## Guides
 

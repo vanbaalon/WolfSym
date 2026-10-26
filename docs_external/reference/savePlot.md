@@ -32,12 +32,22 @@ sorted(os.listdir(d))
 
 ### Scope
 
-In a script, `savePlot(f, "sine.html")` writes the interactive page into the current directory.
+In a script, `savePlot(f, "sine.html")` writes the interactive page into the current directory. Here `tmp` holds the name of a temporary directory; `void` suppresses the echo of the path.
 
+
+```ws
+f := plot(sin(x), {x, 0, 6}, "title" -> "sine")
+void(savePlot(f, stringJoin(tmp, "/sine.html")))
+void(savePlot(f, stringJoin(tmp, "/sine.json")))
+f
+```
+```text
+Figure(wolfsymb.visual/1, 840×500, 53a39fec7300)
+```
 
 ## Related functions
 
-[`publishPlot`](publishPlot.md) · [`plot`](plot.md)
+[`publishPlot`](publishPlot.md) · [`plot`](plot.md) · [`viz.Figure`](viz.Figure.md)
 
 ## Guides
 

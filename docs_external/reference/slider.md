@@ -63,8 +63,8 @@ fig.spec.to_dict()['inputs']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `value` |  | `None` |  |
-| `step` |  | `None` |  |
+| `value` |  | `None` | initial value (default: the minimum); with `step` it must lie on the step grid |
+| `step` |  | `None` | step of the control (positive); None (default): a continuous slider |
 
 ## Related functions
 

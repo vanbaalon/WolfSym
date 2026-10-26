@@ -36,8 +36,8 @@ list(fig.spec.to_dict()['plots'][0]['errors'])
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `xerr` |  | `None` |  |
-| `yerr` |  | `None` |  |
+| `xerr` |  | `None` | x errors: a number for every point, or per point a value or a (minus, plus) pair |
+| `yerr` |  | `None` | y errors: a number for every point, or per point a value or a (minus, plus) pair |
 
 ## Related functions
 

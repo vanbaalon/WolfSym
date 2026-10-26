@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Adapt an existing simplify(report=True) trace; never invent elapsed times.
+
 ## Examples
 
 ### Options
@@ -24,6 +28,10 @@ fig.spec.to_dict()['algebra']['steps'][0]['rule']
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `report` |  | `None` | Adapt an existing simplify(report=True) trace; never invent elapsed times. |
+
+## Related functions
+
+[`viz.proof_history`](viz.proof_history.md) · [`viz.diagram_source`](viz.diagram_source.md) · [`viz.rewrite_diff`](viz.rewrite_diff.md) · [`viz.recheck_diagram`](viz.recheck_diagram.md) · [`viz.rewrite_step`](viz.rewrite_step.md)
 
 ## Guides
 

@@ -87,10 +87,10 @@ hyperEpsilonExpand(hypergeometric2F1(1, e, 1 + e, z), e, 2)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `variable` |  | `None` | the variable the operation acts in |
-| `max_weight` | int \| None | `None` |  |
+| `variable` |  | `None` | the variable of the coefficients (default: the head's symbolic argument) |
+| `max_weight` | int \| None | `None` | the largest HPL weight tried in the ansatz of each coefficient (default: k - v + q + 2 for the coefficient of eps^k, v the leading order of the expansion) |
 | `digits` | int | `30` | correct significant digits of numerical results |
-| `certify` | bool | `True` |  |
+| `certify` | bool | `True` | True (default) proves the coefficients by the eps-hierarchy of the hypergeometric operator; False skips the proof (trust numerically_crosschecked) |
 
 ## Algorithms and credits
 

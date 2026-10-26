@@ -3489,6 +3489,7 @@ LIBRARY = {
     "mod": _rational_fn("mod", lambda a, b: a - b * (a // b)), "quotient": _rational_fn("quotient", lambda a, b: a // b),
     "gcd": _rational_fn("gcd", _gcd_q), "lcm": _rational_fn("lcm", _lcm_q),
     "span": lambda i, j=None: api.function("Span", 2)(_num(i), api.symbol("All") if j is None else _num(j)),
+    "polygamma": lambda n, z: api.polygamma(_num(n), _num(z)),
     "integerQ": _is_integer, "numberQ": lambda v: isinstance(v, api.Ball) or (isinstance(v, Expr) and v.is_number()),
     "listQ": lambda v: isinstance(v, list),
     "evenQ": lambda n: _is_integer(n) and _int(n) % 2 == 0,
@@ -4025,6 +4026,11 @@ def _located(ex, name: str, lineno: int, stmt: str) -> ScriptError:
     where = dict(getattr(ex, "where", None) or {})
     hint = getattr(ex, "hint", None)
     near = list(getattr(ex, "did_you_mean", None) or [])
+    if code == "E_ARITY" and not where.get("function"):
+        import re
+        named = re.search(r"'(\w+)' takes", msg)          # a head's arity error from the core names the head
+        if named:
+            where["function"] = named.group(1)
     if hint is None and code in ("E_ARITY", "E_USAGE") and where.get("function"):
         from .diagnostics import usage_hint
         forms = usage_hint(where["function"])

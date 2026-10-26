@@ -14,7 +14,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Hypergeometric shifts, poles and limits](guide-hypergeometric-symbolic.md) — The exact layer under the hypergeometric heads: one declaration of a family (its term ratio) generates the
 - [Hypergeometric functions: fast batches, plots and visual analysis](guide-hypergeometric-visual.md) — Two layers on top of the certified engine. **The fast path** evaluates 2F1, 1F1, U, 0F1 and pFq (q+1Fq on the whole
 - [Hypergeometric functions](guide-hypergeometric.md) — The hypergeometric heads 0F1, 1F1 (Kummer M), U (Tricomi), 2F1 (Gauss) with their regularized forms and the
-- [Integration and elliptic integrals](guide-integration.md) — Antiderivatives and definite integrals, exact where possible and always checked: an antiderivative is
+- [Integration, summation and elliptic integrals](guide-integration.md) — Antiderivatives, definite integrals and sums in closed form, exact where possible and always checked: an
 - [Polynomials, rational functions, linear systems and code generation](guide-polynomials.md) — Exact algebra on polynomials and rational functions with coefficients in Q(i): expansion, the canonical
 - [Scripts: the language](guide-script-language.md) — The forms of the .ws script language, one page each. A form is an ordinary call in the FacetIR Surface
 - [Scripts: lists and structure](guide-script-lists.md) — The list and structure library of `.ws` scripts: the Mathematica-style functions for building, selecting,
@@ -27,11 +27,13 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 
 ## All functions
 
-- [`abort`](abort.md) — targeted calculation abort that retains session context; see also `AbortController` and `abort_scope`.
+- [`abort`](abort.md) — requests a stop of the scope of `controller`, or without one of the innermost running scope; True when a request was made.
 - [`accumulate`](accumulate.md) — the running sums {e1, e1 + e2, e1 + e2 + e3, ...}.
 - [`acos`](acos.md) — the inverse cosine (principal branch).
 - [`acosh`](acosh.md) — the inverse hyperbolic cosine.
 - [`add`](add.md) — the sum of the terms in one step.
+- [`agent.describe_api`](agent.describe_api.md) — the machine-readable API index (schema `wolfsymb-api/1`) as a dict; CLI: `wolfsymb describe-api [-o api.json]`.
+- [`agent.digest`](agent.digest.md) — the compact agent digest (`llms.txt`): one line per function, grouped by guide, under 40 KB; CLI: `wolfsymb digest [-o FILE]`.
 - [`airyAi`](airyAi.md) — the Airy functions (entire).
 - [`algebra`](algebra.md) — a noncommutative algebra given by generators and relations; elements multiply with `*`.
 - [`Algebra.check_confluence`](Algebra.check_confluence.md) — reduces every critical overlap two ways and reports whether normal forms are unique: {confluent, checked, failures, complete, added, proved, proof}.
@@ -44,7 +46,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`algint.integrate_algebraic`](algint.integrate_algebraic.md) — an antiderivative of a sum of R(x)·√P terms (deg P ≤ 4), valid around the sample.
 - [`algint.integrate_trig`](algint.integrate_trig.md) — an antiderivative of an algebraic function of sin, cos (tan, …) of c·x.
 - [`algint.pseudoelliptic`](algint.pseudoelliptic.md) — the pseudo-elliptic decision for ∫ R(x, √P) dx, deg P = 3 or 4: elementary or not, the torsion orders, an antiderivative.
-- [`and_`](and_.md) — conjunction.
+- [`and_`](and_.md) — the conjunction c1 ∧ c2 ∧ … of conditions (three-valued).
 - [`anticomm`](anticomm.md) — the anticommutator a b + b a of algebra elements or operators; symbolic for plain expressions.
 - [`anticommutator`](anticommutator.md) — the anticommutator a·b + b·a of two algebra elements, in normal form.
 - [`antisymmetric`](antisymmetric.md) — generators of total antisymmetry in the given slots (all n by default).
@@ -118,6 +120,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`cyclic_identity`](cyclic_identity.md) — the first Bianchi identity R_abcd + R_acdb + R_adbc = 0, for tensor_head(..., identities=[...]).
 - [`default_actions`](default_actions.md) — the kernel's default candidate moves for e, breadth-first from the root.
 - [`default_context`](default_context.md) — the context used when no context is given.
+- [`definite.dirichletBeta`](definite.dirichletBeta.md) — Dirichlet's β(n) = Σ_{k≥0} (−1)^k/(2k + 1)ⁿ for an integer n ≥ 1, exactly.
+- [`definite.identifyIntegral`](definite.identifyIntegral.md) — a closed form of a parameter-free definite integral found by an integer relation, or None.
+- [`definite.lastMethod`](definite.lastMethod.md) — how the last definite integral of the definite routes was obtained: method, trust, principal value, conditions.
 - [`degree`](degree.md) — the degree of e in the symbol v (−1 for 0).
 - [`delete`](delete.md) — list without its k-th element (negative k counts from the end).
 - [`deleteCases`](deleteCases.md) — the elements of list that do not match pattern.
@@ -173,7 +178,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`EtaAlgebra.large_u`](EtaAlgebra.large_u.md) — the asymptotic series of f at u → ∞ through u^(−n).
 - [`EtaAlgebra.product`](EtaAlgebra.product.md) — the canonical form of f·g (quasi-shuffle within each shift class).
 - [`EtaAlgebra.shift`](EtaAlgebra.shift.md) — F(u + d) in canonical form, for a Gaussian rational d.
-- [`EtaAlgebra.Sigma`](EtaAlgebra.Sigma.md) — Σ[F], the inverse of the difference operator: Σ[F](u + i) − Σ[F](u) = F(u) (default convention).
+- [`EtaAlgebra.Sigma`](EtaAlgebra.Sigma.md) — Σ[F], the inverse of the difference operator: `Σ[F](u + i) − Σ[F](u) = F(u)` (default convention).
 - [`EtaAlgebra.small_u`](EtaAlgebra.small_u.md) — the Laurent series at u = 0 through u^n, with zeta values reduced to the Data Mine basis.
 - [`EtaAlgebra.summary`](EtaAlgebra.summary.md) — a size report: terms, distinct words, maximal weight and depth, shift classes.
 - [`EtaAlgebra.terms`](EtaAlgebra.terms.md) — the canonical form as a list of (coefficient, [(shift, word), …]).
@@ -189,7 +194,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`expand`](expand.md) — distributes products and positive integer powers of sums (over Q(i)).
 - [`expandNumerator`](expandNumerator.md) — e with the numerator of each rational part expanded, denominator kept as is.
 - [`expIntegralEi`](expIntegralEi.md) — the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt.
-- [`explain`](explain.md) — what an error code means and which class raises it.
+- [`explain`](explain.md) — what an error or message code means: its class, causes, fixes and page.
 - [`explore`](explore.md) — plot with bounded controls evaluated in the browser.
 - [`exponent`](exponent.md) — the highest power of x in the expanded polynomial e (0 for e = 0 or free of x).
 - [`export`](export.md) — in a module file, the names it exports when imported.
@@ -247,6 +252,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hypergeom.appell_f2`](hypergeom.appell_f2.md) — Appell F2(a; b1, b2; c1, c2; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c1)_m(c2)_n m! n!) x^m y^n.
 - [`hypergeom.appell_f3`](hypergeom.appell_f3.md) — Appell F3(a1, a2; b1, b2; c; x, y) = Σ (a1)_m(a2)_n(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n.
 - [`hypergeom.appell_f4`](hypergeom.appell_f4.md) — Appell F4(a, b; c1, c2; x, y) = Σ (a)_{m+n}(b)_{m+n}/((c1)_m(c2)_n m! n!) x^m y^n.
+- [`hypergeom.buhring_value_at_one`](hypergeom.buhring_value_at_one.md) — F(1) of q+1Fq by Bühring's generalized Gauss formula with Levin acceleration (mpmath; a heuristic cross-check), or None where it does not apply.
 - [`hypergeom.connection_matrix`](hypergeom.connection_matrix.md) — Φ_dst⁻¹ T(path) Φ_src for local bases src/dst (or jets at the ends).
 - [`hypergeom.contiguous_relation`](hypergeom.contiguous_relation.md) — the linear relation with polynomial coefficients among r + 1 contiguous functions (default a − 1, a, a + 1), certified.
 - [`hypergeom.ContinuationPath`](hypergeom.ContinuationPath.md) — an exact polygonal path (Gaussian rational waypoints).
@@ -254,6 +260,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hypergeom.fast.fast_head`](hypergeom.fast.fast_head.md) — (kind, p, q, parameters, z, regularized) of a hypergeometric head with numeric parameters, or None.
 - [`hypergeom.fast.fast_reference`](hypergeom.fast.fast_reference.md) — Arb values of every point (relative radius ≤ 10^-digits), rounded to double: the oracle of H-B01.
 - [`hypergeom.fast.FastPlanCache`](hypergeom.fast.FastPlanCache.md) — plans (parsed heads) for nearby evaluations; `evaluate(exprs)` groups the heads by kind and evaluates each group in one vectorised call.
+- [`hypergeom.fast.FastResult`](hypergeom.fast.FastResult.md) — the result of the fast path: values, error estimates, statuses and routes per point (numpy arrays of the broadcast shape of z).
 - [`hypergeom.fast.hyp0f1_fast`](hypergeom.fast.hyp0f1_fast.md) — 0F1(; b; z) on arrays.
 - [`hypergeom.fast.hyp1f1_fast`](hypergeom.fast.hyp1f1_fast.md) — Kummer's 1F1(a; b; z) on arrays.
 - [`hypergeom.fast.hyp2f1_fast`](hypergeom.fast.hyp2f1_fast.md) — 2F1(a, b; c; z) on arrays.
@@ -263,6 +270,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hypergeom.fast.hyppfq_fast`](hypergeom.fast.hyppfq_fast.md) — pFq on arrays.
 - [`hypergeom.fast.hypu_fast`](hypergeom.fast.hypu_fast.md) — Tricomi's U(a, b, z) on arrays.
 - [`hypergeom.Germ`](hypergeom.Germ.md) — a certified germ: spec, system, point, jet, value, path, sheet, digits, trust, explain(), as_result(), continue_along(path).
+- [`hypergeom.HolonomicSystem`](hypergeom.HolonomicSystem.md) — the HolonomicSystem of a family: annihilating θ-operator, singular points, local exponents, rank, irregular points and exceptional parameter divisors.
 - [`hypergeom.horn_pfaffian_system`](hypergeom.horn_pfaffian_system.md) — the Pfaffian system dY/dz_i = A_i Y of the Horn series H for Y = (θ^s F) over the standard monomials.
 - [`hypergeom.horn_series`](hypergeom.horn_series.md) — the Horn series Σ c_n z^n with c_0 = base_coefficient and c_{n+e_i}/c_n = coefficient_ratio[n_i].
 - [`hypergeom.HornSeries`](hypergeom.HornSeries.md) — the Horn series object (see horn_series); holds the operators, Gröbner basis and Pfaffian system.
@@ -271,11 +279,15 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hypergeom.hyper_continue`](hypergeom.hyper_continue.md) — the germ continued along an exact ContinuationPath starting at its point; the sheet records the path class (germs at the same point with non-homotopic paths are unequal).
 - [`hypergeom.hyper_divergent`](hypergeom.hyper_divergent.md) — the value of a divergent pFq (p > q + 1) under the Mellin–Barnes prescription (principal (−z)^s).
 - [`hypergeom.hyper_epsilon_expand`](hypergeom.hyper_epsilon_expand.md) — the Laurent expansion in eps of pFq with parameters a_i0 + α_i eps, b_j0 + β_j eps: HPL coefficients (MZVs at z = 1) for integer base points; at half-integer base points HPLs/MPLs of an algebraic cover (u = (1 − √(1−z))/(1 + √(1−z)), u = √z or u = 2z − 2√(z² − z): letters {0, ±1} or {0, 1, 2}) where the family is polylogarithmic; else a holonomic answer with certified numerics (also beyond |z| < 1).
+- [`hypergeom.hyper_eval_batch`](hypergeom.hyper_eval_batch.md) — hyper_eval of every expression with the plan cache on: nearby inputs with the same signature reuse the method of the first plan.
 - [`hypergeom.hyper_family`](hypergeom.hyper_family.md) — the declaration of pFq(upper; lower; z): a `Family` that generates the series, recurrence, θ-ODE, local exponents, rank and divisors.
+- [`hypergeom.hyper_formal_series`](hypergeom.hyper_formal_series.md) — the formal (divergent) series of a pFq with p > q + 1: exact coefficients, optimal truncation and Stokes lines, but no value.
 - [`hypergeom.hyper_germ`](hypergeom.hyper_germ.md) — the principal germ of the hypergeometric function F at the exact point z0: the certified jet (F, F', …), its path from the root and its sheet.
 - [`hypergeom.hyper_laurent`](hypergeom.hyper_laurent.md) — the Laurent jet of F in ε = parameter − around: coefficients (functions of z) with closed forms where known, exact series and numerical values.
 - [`hypergeom.hyper_mb_deform`](hypergeom.hyper_mb_deform.md) — moves the contour to Re s = c and returns the moved integral plus the crossed residues (value = moved integral + Σ weight · residue).
 - [`hypergeom.hyper_mb_representation`](hypergeom.hyper_mb_representation.md) — the Mellin–Barnes integral of a pFq (or U) head with its pole families, strip, convergence and residue bookkeeping (an MBRepresentation).
+- [`hypergeom.hyper_mb_residues`](hypergeom.hyper_mb_residues.md) — the first n residues (exact, merged at colliding poles) of the Mellin–Barnes representation of F on the left or right side.
+- [`hypergeom.hyper_mb_value`](hypergeom.hyper_mb_value.md) — (value, how): F through its Mellin–Barnes representation - the residue series that converges at z, the holonomic transport on the boundary circle, or quadrature on a vertical line.
 - [`hypergeom.hyper_monodromy`](hypergeom.hyper_monodromy.md) — the monodromy matrix of a loop around 0, 1 or 'infinity' (positive orientation), in jets at the base point or in the local Frobenius basis (basis='local').
 - [`hypergeom.hyper_parameter_derivative`](hypergeom.hyper_parameter_derivative.md) — ∂^order F/∂(parameter)^order as the derivative node hypergeometricPFQDerivative (fixed heads: their derivative heads); `diff(F, a)` gives the same node.
 - [`hypergeom.hyper_parameter_limit`](hypergeom.hyper_parameter_limit.md) — the limit at a parameter point: the value, the cancelled series (removable) or the closed form of a regularized family at a lower pole; ParameterPole for an ordinary function at a pole.
@@ -287,6 +299,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hypergeom.hyper_transform`](hypergeom.hyper_transform.md) — 2F1 rewritten by an edge of the transformation graph: 'euler', 'pfaff', '1-z', '1/z', '1/(1-z)', '1-1/z', with Gamma coefficients and principal branch factors.
 - [`hypergeom.hyper_transformations`](hypergeom.hyper_transformations.md) — the edges of the 2F1 graph that apply to F (non-resonant).
 - [`hypergeom.hyper_unit_argument`](hypergeom.hyper_unit_argument.md) — the behaviour of q+1Fq at z = 1: s, the case (generic / zero-balanced / integer-balanced), the exact leading term, F(1) and the certified connection constants with closed forms.
+- [`hypergeom.HyperResult`](hypergeom.HyperResult.md) — the result of hyper_eval: value, trust, plan, digits, sheet, path, warnings, enclosure, relation, method, crosscheck.
 - [`hypergeom.lauricella_fd`](hypergeom.lauricella_fd.md) — Lauricella F_D^(d)(a; b_1..b_d; c; z_1..z_d) = Σ (a)_{|n|} Π(b_i)_{n_i}/((c)_{|n|} Π n_i!) z^n (b a list of d parameters).
 - [`hypergeom.LinearODE`](hypergeom.LinearODE.md) — the operator Σ p_k(z) D^k with exact polynomial coefficients (coefficient lists or polynomials with variable=).
 - [`hypergeom.LocalBasis`](hypergeom.LocalBasis.md) — the canonical Frobenius basis at a regular singular point: elements t^(λ+n) log^k(t)/k! + …, coordinate t = σ(z − s) or σ/z, principal branch where the basis meets a path.
@@ -302,7 +315,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hypergeom.PfaffianSystem`](hypergeom.PfaffianSystem.md) — a Pfaffian system from explicit matrices A_i (dY/dz_i = A_i Y), for systems not built from ratios.
 - [`hypergeom.pfq_derivative_node`](hypergeom.pfq_derivative_node.md) — ∂^μ1/∂a1^μ1 ⋯ ∂^νq/∂bq^νq pFq(a; b; z) as the derivative node hypergeometricPFQDerivative (the fixed heads' derivative heads for 0F1, 1F1, 2F1).
 - [`hypergeom.pfq_near_one`](hypergeom.pfq_near_one.md) — a certified ball for q+1Fq(a; b; z) on, near and across |z| = 1, including z = 1 itself when Re(Σb − Σa) > 0 (principal branch, continuous from below on z > 1).
+- [`hypergeom.Plan`](hypergeom.Plan.md) — an evaluation plan from hyper_plan: the chosen route, the candidates with status and reason, cost and condition estimates; explain(), execute(digits), replay(), to_dict().
+- [`hypergeom.plan_appell`](hypergeom.plan_appell.md) — the plan of an Appell head with numerical arguments: special_case, appell_series, pfaffian_transport or mpmath (what hyper_plan does for appellF1..F4).
 - [`hypergeom.propagate_recurrence`](hypergeom.propagate_recurrence.md) — y(target) from anchor values in the stable direction: forward for dominant or neutral solutions (precision raised by the estimated loss), Olver's backward algorithm (checked by Miller) for the minimal solution.
+- [`hypergeom.recurrent_hypergeom_case`](hypergeom.recurrent_hypergeom_case.md) — a RecurrenceCase: a target head, anchor shift, recurrence direction and length (the HGE §12.5 fixtures 'minimal_solution' and 'dominant_solution').
 - [`hypergeom.sheets.compare_germs`](hypergeom.sheets.compare_germs.md) — decide whether two germs of F1 at the same point are the same germ (also ``g1.same_sheet(g2)``): a SheetDecision.
 - [`hypergeom.sheets.loop_class`](hypergeom.sheets.loop_class.md) — the homotopy class (PathClass) of a closed exact polygon in the complement of the Appell F1 arrangement, conjugated to the base point b* = (i/8, 1/16 + i/4).
 - [`hypergeom.sheets.PathClass`](hypergeom.sheets.PathClass.md) — the class of a loop at b*: ``images`` (Artin automorphism, the exact invariant compared by ==), ``fiber``/``base`` words, ``text``, ``trivial``, ``local``, ``braid``.
@@ -317,6 +333,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hypergeometricPFQ`](hypergeometricPFQ.md) — the generalized hypergeometric function ₚF_q(a₁…aₚ; b₁…b_q; z) = Σ ∏(aᵢ)ₖ/∏(bⱼ)ₖ zᵏ/k!.
 - [`hypergeometricPFQRegularized`](hypergeometricPFQRegularized.md) — ₚF_q(a; b; z)/∏Γ(bⱼ), finite at the lower-parameter poles.
 - [`hypergeometricU`](hypergeometricU.md) — Tricomi's confluent hypergeometric function U(a, b, z), the solution of Kummer's ODE with U ~ z^(−a) at infinity.
+- [`hyperint.hyperlogIntegrate`](hyperint.hyperlogIntegrate.md) — ∫₀¹ f dx by hyperlogarithms.
+- [`hyperint.hyperlogValue`](hyperint.hyperlogValue.md) — the shuffle-regularised value G(word; 1) as an exact expression.
+- [`hyperint.iteratedIntegral`](hyperint.iteratedIntegral.md) — the multiple integral, innermost variable first (each range a pair of numbers or oo).
+- [`hyperint.toHyperlogs`](hyperint.toHyperlogs.md) — f on (0, 1) as {word: rational coefficient} meaning Σ R(x) G(word; x).
 - [`I`](I.md) — the imaginary unit i, an exact number with I**2 = −1.
 - [`ideal_dimension`](ideal_dimension.md) — (dimension, independent generators): the dimension of the solution set and a maximal independent set.
 - [`identity`](identity.md) — the n x n identity matrix as a list of rows.
@@ -378,6 +398,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`memberQ`](memberQ.md) — true when x equals one of the elements of list.
 - [`members`](members.md) — the members (properties and methods) of a class, an object's class or a module.
 - [`merge_terms`](merge_terms.md) — applies `op` to the sum of the chosen terms (indices into `e.args`) of a sum and rebuilds the sum.
+- [`messages`](messages.md) — suppresses these messages from now on (codes `W_*` or Mathematica tags).
 - [`Metric`](Metric.md) — a metric with components g (list of rows) in the coordinates coords.
 - [`metricTensor`](metricTensor.md) — the metric tensor head g of an index space L (for abstract-index computations).
 - [`minimum`](minimum.md) — the least of real values.
@@ -394,6 +415,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`NCElement`](NCElement.md) — an element of a noncommutative algebra: a sum of coefficient × word, always in normal form.
 - [`NCElement.terms`](NCElement.terms.md) — the terms of e as a list of (word as a list of generators, coefficient), largest word first.
 - [`NCElement.to_expr`](NCElement.to_expr.md) — e as an expression: a sum of coefficient * ncmul(generators...).
+- [`ncmul`](ncmul.md) — the noncommutative product a·b·… (FacetIR head; Mathematica `a ** b`).
 - [`nest`](nest.md) — f applied n times to x.
 - [`nestList`](nestList.md) — the list {x, f(x), f(f(x)), ..., f^n(x)} of n + 1 iterates.
 - [`normal`](normal.md) — the polynomial part of a series object, as an ordinary expression.
@@ -472,6 +494,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`rational`](rational.md) — the normalised exact fraction p/q of two integers.
 - [`rationalize`](rationalize.md) — a rational p/q with |x - p/q| < 10^-4/q^2 if one exists, else x unchanged.
 - [`re`](re.md) — the real part of z.
+- [`realform.real_continuous`](realform.real_continuous.md) — the antiderivative F of a real integrand f, made real and continuous where f is.
 - [`reap`](reap.md) — list(value of e, list(list(sown values))), the values passed to sow(x) while e ran.
 - [`rebuild`](rebuild.md) — a node of the same kind (and head) as `like` built from a new argument list.
 - [`relations.check_relation`](relations.check_relation.md) — "rejected" if the ball of Σ aᵢxᵢ excludes zero (a proof the relation is false), else "consistent".
@@ -481,6 +504,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`replace`](replace.md) — replaces every occurrence of the subtree `old` in `e` by `new`.
 - [`replace_at`](replace_at.md) — replaces only the subexpression at `path` by `value`.
 - [`residue`](residue.md) — the residue of f at x = x0: the coefficient of (x - x0)^-1 in its Laurent series.
+- [`residues.fourierParts`](residues.fourierParts.md) — {k: R_k} with f = Σ R_k(x) e^{ikx} (R_k rational in x, k free of x), or None.
+- [`residues.residueIntegral`](residues.residueIntegral.md) — the value of ∫_a^b f dx by contour integration, or None when the method does not apply.
 - [`rest`](rest.md) — list without its first element.
 - [`resultant`](resultant.md) — the resultant of two polynomials with respect to x.
 - [`reverse`](reverse.md) — list in reverse order.
@@ -491,6 +516,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`riemann_symmetry`](riemann_symmetry.md) — the mono-term symmetries R_abcd = −R_bacd = −R_abdc = R_cdab.
 - [`riemann_tensor`](riemann_tensor.md) — the Riemann tensor of the Levi-Civita connection of a space with a metric.
 - [`riffle`](riffle.md) — list with x inserted between consecutive elements.
+- [`risch.decide`](risch.decide.md) — an antiderivative of f, None when nothing is found and nothing decided; raises NonElementaryError with a proof.
+- [`risch.risch_integrate`](risch.risch_integrate.md) — ("elementary", F), ("nonelementary", proof) or ("undecided", reason).
+- [`risch.risch_norman`](risch.risch_norman.md) — an antiderivative from the Risch-Norman ansatz, or None (unverified).
 - [`root_sum`](root_sum.md) — the sum of form over the roots t of the polynomial p, with multiplicity (t is bound).
 - [`root_sum_explicit`](root_sum_explicit.md) — expr with its rootSum terms written explicitly where possible.
 - [`run`](run.md) — evaluates text containing operations (series, limits, expand, factor, N, ...) in FacetIR surface syntax.
@@ -539,6 +567,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`sqrt`](sqrt.md) — the principal square root z^(1/2) (a power, not a function head).
 - [`sqrtDet`](sqrtDet.md) — sqrt(|det g|), the volume element of the metric g, with the perfect squares taken out.
 - [`stats`](stats.md) — structural statistics of `e` from one traversal, without rendering it.
+- [`stieltjesGamma`](stieltjesGamma.md) — the Stieltjes constant γ_n, the coefficients of the Laurent series ζ(s) = 1/(s − 1) + Σ (−1)^n γ_n (s − 1)^n / n!.
 - [`stringJoin`](stringJoin.md) — the concatenation of its arguments written as text.
 - [`stringReplace`](stringReplace.md) — s with every occurrence of the text a replaced by b.
 - [`stringRiffle`](stringRiffle.md) — the elements of list joined with a space.
@@ -548,6 +577,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`substitute`](substitute.md) — replaces the symbols s1, s2, … by v1, v2, … simultaneously.
 - [`substitute_function`](substitute_function.md) — e with the function y replaced by g (an expression in x, or a Python callable), derivatives included.
 - [`sum`](sum.md) — the sum of e for k = a, ..., b.
+- [`summation.closed_product`](summation.closed_product.md) — Π_{k=a}^{b} f with a symbolic upper bound, as factorials and Pochhammer symbols.
+- [`summation.closed_sum`](summation.closed_sum.md) — Σ_{k=a}^{b} f in closed form, with symbolic a, b or b = oo.
 - [`symbol`](symbol.md) — the scalar symbol called `name` in the default context.
 - [`symbols`](symbols.md) — a tuple of symbols, in the order given (spaces or commas separate names).
 - [`symmetric`](symmetric.md) — generators of total symmetry in the given slots (all n by default).
@@ -557,6 +588,12 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`tan`](tan.md) — the tangent function.
 - [`tanh`](tanh.md) — the hyperbolic tangent.
 - [`taylorCoefficient`](taylorCoefficient.md) — the coefficient of (x - a)^n in the Taylor series of e at x = a.
+- [`telescoping.creativeTelescoping`](telescoping.creativeTelescoping.md) — (coefficients [c_0, ..., c_r], certificate G) with Σ c_j(t) D_tʲ f = D_x G for a hyperexponential f(x, t), or None.
+- [`telescoping.ellipticMoment`](telescoping.ellipticMoment.md) — ∫₀¹ g(x) K(x²) dx (or E with kind="E") for a polynomial g, exactly.
+- [`telescoping.holonomicODE`](telescoping.holonomicODE.md) — the ODE of F(t) = ∫_a^b f dx for a holonomic integrand, or None.
+- [`telescoping.holonomicSystem`](telescoping.holonomicSystem.md) — (F, A, B): a vector F with F[0] = f, ∂ₓF = A F, ∂ₜF = B F, or None.
+- [`telescoping.holonomicTelescoping`](telescoping.holonomicTelescoping.md) — (coefficients [c_0, ..., c_r], certificate Q) with Σ c_j D_tʲ f = D_x Q for a holonomic f(x, t), or None.
+- [`telescoping.parametricODE`](telescoping.parametricODE.md) — the linear ODE Σ c_j F⁽ʲ⁾(t) = h(t) satisfied by F(t) = ∫_a^b f dx, or None.
 - [`tensor_basis`](tensor_basis.md) — independent contractions of a product of heads modulo the declared identities.
 - [`tensor_components`](tensor_components.md) — numeric components of an expression from component arrays of its heads.
 - [`tensor_head`](tensor_head.md) — a tensor head with slots in index spaces and a mono-term symmetry.
@@ -577,11 +614,12 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`total`](total.md) — the sum of the elements of list (0 for the empty list).
 - [`trace`](trace.md) — the sum of the diagonal entries of a square matrix.
 - [`transpose`](transpose.md) — the transposed matrix; rows of a rectangular matrix become columns.
+- [`trig.exact_values`](trig.exact_values.md) — expr with the exact values of trigonometric functions at rational multiples of π with denominators 5, 8, 10, 12, of their inverses, and of polygamma(1, 1/4), polygamma(1, 3/4).
 - [`trig_expand`](trig_expand.md) — sin, cos and tan of sums and integer multiples written through sin and cos of the atoms.
 - [`trig_identity`](trig_identity.md) — `True` when lhs = rhs follows from the exponential forms, else `None` (undecided here).
 - [`trig_reduce`](trig_reduce.md) — products and powers of sin and cos written as sums of sin and cos of multiple angles.
 - [`trig_simplify`](trig_simplify.md) — the smallest of the expression, its expansion and its reduction; 0 for an identity.
-- [`trig_to_exp`](trig_to_exp.md) — sin, cos, tan, sinh, cosh and tanh written through exp.
+- [`trig_to_exp`](trig_to_exp.md) — sin, cos, tan, sec, csc, cot and their hyperbolic versions written through exp.
 - [`truth`](truth.md) — True, False or Unknown.
 - [`tuples`](tuples.md) — all lists of n elements chosen from list with repetition, in lexicographic order.
 - [`union`](union.md) — the sorted list of the distinct elements occurring in any of the lists.
@@ -630,8 +668,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`viz.density`](viz.density.md) — a color map of f(x, y) with a colorbar.
 - [`viz.density_histogram`](viz.density_histogram.md) — Two-dimensional histogram normalized to a density.
 - [`viz.diagram_source`](viz.diagram_source.md) — Restore the exact source expression of a portable diagram, with typed slots and binders.
-- [`viz.DiagramStep`](viz.DiagramStep.md) — One recorded step of a rewrite comparison or proof history.
-- [`viz.disk`](viz.disk.md) — A filled disk.
+- [`viz.DiagramStep`](viz.DiagramStep.md) — One recorded step of a rewrite comparison or proof history; the value of `rewrite_step`.
+- [`viz.disk`](viz.disk.md) — A filled disk (the interior of a circle) with a center and a radius.
 - [`viz.ecdf`](viz.ecdf.md) — Empirical cumulative distribution: a right-continuous weighted step function.
 - [`viz.ellipse`](viz.ellipse.md) — An exact ellipse with radii (rx, ry); shear and reflection by transform are supported.
 - [`viz.eq`](viz.eq.md) — The native predicate a == b.
@@ -677,7 +715,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`viz.lic`](viz.lic.md) — Line integral convolution of a planar field (deterministic seeded noise, 24 steps).
 - [`viz.light3d`](viz.light3d.md) — An ambient, directional or point light in normalized scene units.
 - [`viz.line`](viz.line.md) — An open polyline through the points.
-- [`viz.line3d`](viz.line3d.md) — A 3D polyline.
+- [`viz.line3d`](viz.line3d.md) — A 3D polyline through a list of points, drawn with a screen-width stroke.
 - [`viz.list_contour`](viz.list_contour.md) — contour lines of a scalar grid, bilinear interpolation.
 - [`viz.list_contourf`](viz.list_contourf.md) — Filled contours of a supplied scalar grid.
 - [`viz.list_isosurface`](viz.list_isosurface.md) — Isosurface of a supplied uniform scalar grid at `level`.
@@ -702,7 +740,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`viz.phase_portrait`](viz.phase_portrait.md) — trajectories of the autonomous system x' = dx, y' = dy.
 - [`viz.pie`](viz.pie.md) — a pie chart (donut: inner radius fraction).
 - [`viz.point`](viz.point.md) — A point marker (size is the marker radius).
-- [`viz.point3d`](viz.point3d.md) — 3D points.
+- [`viz.point3d`](viz.point3d.md) — A point marker at a 3D position (size and color through the style options).
 - [`viz.polar`](viz.polar.md) — the curve r(t) in polar coordinates.
 - [`viz.polygon`](viz.polygon.md) — A closed polygon, optionally filled.
 - [`viz.polygon3d`](viz.polygon3d.md) — A planar polygon (boundary triangulation; use `mesh` for explicit triangles).
@@ -716,7 +754,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`viz.quantile`](viz.quantile.md) — Quantile plot: sorted values against (i + 1/2)/n.
 - [`viz.radar`](viz.radar.md) — Radar chart of rows over axes with explicit ranges.
 - [`viz.re_im`](viz.re_im.md) — Re f(x) and Im f(x) of a complex expression of a real variable.
-- [`viz.recheck_diagram`](viz.recheck_diagram.md) — Re-run a diagram's recorded checks in Python (never done by the browser).
+- [`viz.recheck_diagram`](viz.recheck_diagram.md) — Re-run a diagram's recorded checks in Python (never done by the browser); one boolean per step.
 - [`viz.recheck_enclosures`](viz.recheck_enclosures.md) — Re-evaluate the retained boxes of an `enclosure_plot` at a precision; returns statuses and containment.
 - [`viz.rectangle`](viz.rectangle.md) — A rectangle from two opposite corners.
 - [`viz.region`](viz.region.md) — the region where a condition holds.

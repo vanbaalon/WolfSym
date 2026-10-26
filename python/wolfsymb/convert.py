@@ -69,7 +69,7 @@ _SAME = {
     "FreeQ": "freeQ", "DeleteDuplicates": "deleteDuplicates", "Union": "union", "Complement": "complement",
     "Intersection": "intersection", "Subsets": "subsets", "Permutations": "permutations", "Tuples": "tuples",
     "Position": "position", "Dimensions": "dimensions", "Det": "det", "Eigenvalues": "eigenvalues",
-    "MatrixRank": "matrixRank", "NullSpace": "nullSpace", "Sign": "sign", "Floor": "floor",
+    "Sign": "sign", "Floor": "floor",
     "Ceiling": "ceiling", "Round": "round", "IntegerPart": "truncate", "FractionalPart": "fractionalPart",
     "UnitStep": "unitStep", "Clip": "clip", "Erf": "erf", "Erfc": "erfc", "BesselJ": "besselJ",
     "BesselY": "besselY", "BesselI": "besselI", "BesselK": "besselK", "AiryAi": "airyAi", "AiryBi": "airyBi",

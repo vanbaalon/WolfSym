@@ -37,7 +37,7 @@ d = fig.spec.to_dict()
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `level` |  | `0` |  |
+| `level` |  | `0` | the curve drawn is f(x, y) = level |
 
 ## Related functions
 

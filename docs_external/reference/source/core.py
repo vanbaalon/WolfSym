@@ -534,8 +534,10 @@ ENTRIES = [
           examples={
               "Basic examples": ["evaluate(Catalan, backend='arb', digits=30).real", "latex(Catalan), to_mathematica(Catalan)"],
               "Scope": ["integrate(atan(x)/x, x, 0, 1)", "simplify(polygamma(1, Fraction(1, 4)) - pi**2)"],
+              "Scripts": ["%ws\nN(Catalan, 20)\nsum[k : 0 .. inf]((-1)^k/(2 k + 1)^2)\nintegrate(atan(x)/x, x, 0, 1)"],
           },
-          related=["pi", "EulerGamma", "polygamma", "integrate"],
+          related=["pi", "EulerGamma", "polygamma", "integrate", "trig.exact_values", "definite.dirichletBeta",
+                   "summation.closed_sum"],
           guides=G),
 
     entry("oo", [("oo", "positive infinity, as a limit value and as an expansion point."),
@@ -790,6 +792,10 @@ ENTRIES = [
           guides=G),
 
     entry("get_syntax", [("get_syntax()", "the current display syntax, \"facet\" or \"mathematica\".")],
+          details=["The value set by `set_syntax`, or inside a `with syntax(...)` block the block's syntax. The default "
+                   "is \"facet\" (FacetIR Surface).",
+                   "It decides how `str`/`repr` print expressions and which dialect `parse` and `run` read when no "
+                   "dialect is given; `to_text(e)` and `to_mathematica(e)` are independent of it."],
           setup=SETUP,
           examples={"Basic examples": ["get_syntax()", "with syntax('mathematica'):\n    inner = get_syntax()\ninner, get_syntax()"]},
           related=["set_syntax", "syntax"],
@@ -1056,10 +1062,10 @@ ENTRIES = [
               "(`witness` maps symbol names to integers; points come from a deterministic pseudo-random sequence).",
               "Otherwise the answer is `Unknown` — never a guess: identities between other atoms (Γ(x + 1) = x Γ(x)) give "
               "`Unknown`, never a wrong `False`.",
-              "`trust` is `\"exact\"` for answers proved by the kernel's exact arithmetic (a separate trusted "
-              "checker does not exist yet), `\"certified\"` for a `False` from a witness point checked again in the "
-              "symbols' assumption domain (and by ball arithmetic when the values are not rational), and "
-              "`\"none\"` for `Unknown`.",
+              "With `evidence=True` the answer is a dict {value, trust, witness, method}: `trust` is `\"certified\"` "
+              "for every decision (`True` by exact computation, `False` from a witness point checked in the symbols' "
+              "assumption domain or a ball that excludes zero; a separate trusted checker does not exist yet) and "
+              "`None` for `Unknown`; `method` names the step of the ladder that decided.",
               "`budget=Budget(seconds=s)` bounds the time (raises `TimeBudgetExceeded`). Numerical evaluation never "
               "decides `True`; it decides `False` only through a ball that excludes zero.",
               "Mathematica: `PossibleZeroQ[a - b]` or `Simplify[a == b]`, but with three explicit outcomes.",
@@ -1202,13 +1208,18 @@ ENTRIES = [
           guides=G),
 
     entry("get_threads", [("get_threads()", "the current number of worker threads.")],
+          details=["The value set by `set_threads(n)`; by default min(hardware threads, 4).",
+                   "Results never depend on it (see `set_threads`), so it is safe to save, change and restore."],
           examples={"Basic examples": ["get_threads() >= 1"]},
           related=["set_threads"],
           guides=G),
 
     entry("capabilities", [("capabilities()", "a dict describing what the installed version implements (feature detection).")],
           details=["Keys: `version`, `digest_scheme` (`wolfsymb-digest-v1`), `serialization_schema` (1), `functions` "
-                   "(name → available), `neural_runtime` (bool) and `limits` (short notes on known limitations).",
+                   "(name → available), `function_catalogue` (where the catalogue of built-in heads is: "
+                   "`wolfsymb.function_catalogue()`), `neural_runtime` (bool), `abort` (the properties of the abort "
+                   "API: request-scoped, inherited by parallel workers, context preserved, no resumption of a native "
+                   "stack, no hard interruption of foreign calls) and `limits` (short notes on known limitations).",
                    "Clients (notebooks, the Mathematica bridge, agents) should test `capabilities()['functions']` "
                    "rather than the version number."],
           examples={
@@ -1235,45 +1246,140 @@ ENTRIES = [
                     "Scope": ["help('Integrate')  # the Mathematica name", "help('integrat')"]},
           related=["info", "names", "search", "options", "guide", "explain"], guides=G),
     entry("info", [("info(name)", "the help entry of a function as an object: `.usage`, `.options`, `.examples`, "
-                                  "`.to_json()`; it renders as the full page in notebooks.")],
+                                  "`.to_json()`; it renders as the full page in notebooks."),
+                   ("info(f)", "the same for a function object (`info(integrate)`); its name is looked up.")],
           summary="The help entry of a function as an object (Markdown in notebooks, JSON for programs).",
+          details=["The result is a `HelpEntry`. Its attributes are the fields of the reference record: `name`, `summary`, "
+                   "`usage` (a list of [form, meaning]), `details`, `options` ({name: {type, default, doc}}), `returns`, "
+                   "`conventions`, `errors` ({code: when}), `aliases`, `category`, `related`, `status`, `trust`, "
+                   "`examples` (by section, with the real outputs) and `numerics` (domain, branch and evaluators of "
+                   "built-in heads).",
+                   "`print(e)` and `repr(e)` give the usage card; `e.markdown()` (and the notebook display) the full "
+                   "page; `e.to_json()` the record as a dict, the same data as `wolfsymb help NAME --json`.",
+                   "Names resolve as in `help`: case-insensitively, through script names, Mathematica names and "
+                   "siblings documented on one page. An unknown name raises `KeyError` whose message lists the "
+                   "nearest names.",
+                   "In scripts `info(name)` returns the full page as text."],
           examples={"Basic examples": ["e = info('integrate')\ne.summary", "sorted(info('series').options)",
-                                       "info('besselY').name  # documented with besselJ"]},
-          related=["help", "options"], guides=G),
+                                       "info('besselY').name  # documented with besselJ"],
+                    "Scope": ["info(integrate).usage[0]", "info('Integrate').name  # the Mathematica name",
+                              "sorted(info('integrate').to_json())[:6]"],
+                    "Possible issues": ["# raises: an unknown name lists the nearest ones\ninfo('integrat')"]},
+          related=["help", "options", "search"], guides=G),
     entry("names", [("names(pattern=\"*\")", "the function names matching a glob pattern (`*`, `?`), case-insensitive, aliases included.")],
           summary="Function names matching a glob pattern.",
+          details=["Matches the names of the reference records and their WolfSymb-style aliases (script names and "
+                   "siblings such as `besselY`), case-insensitively; `*` matches any run of characters and `?` one "
+                   "character. The result is sorted.",
+                   "Mathematica names (`Integrate`) resolve in `help` and `info` but are not listed by `names`, so the "
+                   "list contains each WolfSymb spelling once.",
+                   "Module functions are listed with their module (`hypergeom.hyper_plan`, `polylog.hpl`).",
+                   "REPL: `?*pattern*`; CLI: `wolfsymb help '*pattern*'`."],
           aliases=["Names"],
-          examples={"Basic examples": ["names('elliptic*')", "names('*sqrt*')"]},
-          related=["help", "search"], guides=G),
+          examples={"Basic examples": ["names('elliptic*')", "names('*sqrt*')"],
+                    "Scope": ["names('hypergeom.hyper_s*')", "names('carlsonR?')"]},
+          related=["help", "search", "info"], guides=G),
     entry("search", [("search(query, limit=10)", "the functions ranked by a full-text match: names and aliases first, then "
                                                  "summaries, usage, details, options and conventions; [(name, summary)].")],
           summary="Full-text search over the reference.",
-          examples={"Basic examples": ["search('natural logarithm', 3)", "search('elliptic integral third kind', 3)"]},
-          related=["help", "names"], guides=G),
+          details=["An exact name or alias (including Mathematica names) ranks first. The rest is ranked by BM25 over "
+                   "names, summaries, usage forms, guide sections, details and option texts, with word stems "
+                   "(plurals, -ing, -ed), a few synonyms (`ode` → dsolve, `logarithm` → log, `antiderivative` → "
+                   "integrate, `taylor` → series) and typo-tolerant matching of single words.",
+                   "Results that cover all query words rank higher; module-qualified helpers and classes come after "
+                   "the plain functions.",
+                   "The same ranking answers the REPL's `?? words`, `wolfsymb help --search WORDS` and the MCP "
+                   "server's `search` tool."],
+          examples={"Basic examples": ["search('natural logarithm', 3)", "search('elliptic integral third kind', 3)"],
+                    "Scope": ["search('Integrate', 1)  # a Mathematica name", "search('taylor', 2)",
+                              "search('besel', 2)  # a typo"]},
+          related=["help", "names", "info"], guides=G),
     entry("options", [("options(name)", "the options of a function: {name: {\"type\", \"default\", \"doc\"}}.")],
           summary="The options of a function with their types, defaults and meanings.",
+          details=["Options are the keyword parameters that have defaults, read from the implementation's signature "
+                   "and documented in the reference; positional arguments shown in the usage forms are not options.",
+                   "Each value is a dict with `type` (may be empty), `default` (JSON-compatible, or its repr) and "
+                   "`doc`.",
+                   "Passing an unknown option to an exported function raises `UsageError` (`E_USAGE`) whose hint "
+                   "lists the valid options and the nearest one.",
+                   "Accepts a name, an alias or the function object; unknown names raise `KeyError`."],
           aliases=["Options"],
-          examples={"Basic examples": ["options('integrate')['backend']", "sorted(options('series'))"]},
-          related=["help", "info"], guides=G),
+          examples={"Basic examples": ["options('integrate')['backend']", "sorted(options('series'))"],
+                    "Possible issues": ["# raises: a misspelt option is a UsageError with the valid ones in its hint\n"
+                                        "x = symbol('x')\nintegrate(x, x, asume='x > 0')"]},
+          related=["help", "info", "errors"], guides=G),
     entry("guide", [("guide()", "the list of guides."), ("guide(name)", "one guide: its sections and functions.")],
           summary="The guides (task-oriented overviews) and their functions.",
+          details=["`guide()` returns one line per guide, `name: title`; `guide(name)` returns the guide's title, "
+                   "summary and sections with every function and its summary, as text.",
+                   "The guides are the same as the reference's guide pages (docs_external/reference/guide-*.md). "
+                   "An unknown name raises `KeyError` listing the guides."],
           examples={"Basic examples": ["print(guide())", "print(guide('integration'))"]},
           related=["help", "names"], guides=G),
-    entry("explain", [("explain(code)", "what an error code means and which class raises it.")],
-          summary="The meaning of an error code.",
-          examples={"Basic examples": ["print(explain('E_ARITY'))"]},
-          related=["errors", "help"], guides=G),
+    entry("explain", [("explain(code)", "what an error or message code means: its class, causes, fixes and page."),
+                      ("explain(\"General::spell1\")", "Mathematica message tags are accepted for the message codes.")],
+          summary="The meaning, causes and fixes of an error code (E_*) or a message code (W_*).",
+          details=["Error codes (`E_ARITY`, `E_NOT_ELEMENTARY`, …) come from the registry `wolfsymb.diagnostics.ERRORS`: "
+                   "the text gives the class with its bases, the meaning, typical causes, fixes and the page "
+                   "docs_external/errors/<code>.md.",
+                   "Message (warning) codes (`W_SPELL`, `W_PRINCIPAL`, …) and their Mathematica tags give the meaning "
+                   "and how to suppress the message (`messages.off(code)`, `messages.quiet(code)`).",
+                   "Every error payload names its code (`err.code`, `err.to_dict()['code']`), so `explain` is the step "
+                   "after catching an error. CLI: `wolfsymb explain CODE [--json]`; the MCP server has an `explain` "
+                   "tool.",
+                   "An unknown code raises `KeyError`."],
+          examples={"Basic examples": ["print(explain('E_ARITY'))"],
+                    "Scope": ["print(explain('W_PRINCIPAL'))", "print(explain('General::spell1'))"],
+                    "Applications": ["try:\n    parse('x +')\nexcept ws.errors.WolfSymbError as err:\n    "
+                                     "text = explain(err.code)\nprint(text)"]},
+          related=["errors", "messages", "help"], guides=G),
 
-    entry("abort", [("abort(controller=None)", "targeted calculation abort that retains session context; see also "
-                                                 "`AbortController` and `abort_scope`.")],
+    entry("abort", [("abort(controller=None)", "requests a stop of the scope of `controller`, or without one of the "
+                                                 "innermost running scope; True when a request was made."),
+                    ("AbortController()", "a one-shot, thread-safe handle; `.abort()` requests the stop, `.requested` "
+                                          "tells whether it was requested."),
+                    ("with abort_scope(controller): ...", "runs the block so that `controller.abort()` (from any "
+                                                          "thread) stops it with `OperationAborted`."),
+                    ("check_abort()", "a cancellation checkpoint for Python code running inside a scope.")],
           summary="Requests a targeted cooperative stop of the running calculation; the session keeps its state.",
-          details=["`.ws` scripts use `abort()`.",
-                   "See [abort and continuation](../abort-and-continue.md) for Python/C++ scope APIs, notebook "
-                   "controls, retained state, exception semantics and non-cooperative call limits.",
-                   "The stop raises `OperationAborted` (`E_ABORTED`), which derives from `KeyboardInterrupt`."],
+          details=["Aborting unwinds the current calculation only: the kernel, immutable expressions, declarations and "
+                   "completed assignments stay usable, and the next calculation runs in the same context. It is not a "
+                   "process kill and not a pause: an aborted calculation cannot be resumed.",
+                   "The stop raises `OperationAborted` (`E_ABORTED`), which derives from `KeyboardInterrupt`, not from "
+                   "`Exception`, so ordinary `except Exception` fallbacks inside algorithms do not swallow it. Catch it "
+                   "at an evaluation boundary.",
+                   "A handle is one-shot: create a new `AbortController` for each calculation. A request made before "
+                   "the scope is entered is seen when it starts. Nested scopes inherit the outer cancellation and "
+                   "restore the previous scope on exit. Native parallel workers inherit the handle.",
+                   "`abort()` without a handle outside any scope returns False and never interrupts unrelated work "
+                   "(unlike the process-wide `interrupt_all()`). Deadlines are separate: `time_limit` and "
+                   "`Budget(seconds=...)` raise `TimeBudgetExceeded` (`E_BUDGET_TIME`).",
+                   "Cancellation is cooperative: a single FLINT/Arb call without checkpoints may finish before the "
+                   "stop is seen. Completed side effects (files, mutable containers) are not rolled back.",
+                   "`.ws` scripts use `abort()`; every `Interpreter.run` has its own scope, so the statements before "
+                   "`abort()` keep their bindings. In WFolio the Stop button of a persistent WolfSymb cell uses the "
+                   "same mechanism.",
+                   "See [abort and continuation](../abort-and-continue.md) for the C++ API, notebook controls and limits."],
           options={"controller": {"type": "AbortController | None", "default": None,
-                                  "doc": "the scope to stop; None stops the current one"}},
-          errors={"E_ABORTED": "raised in the stopped calculation"},
+                                  "doc": "the scope to stop; None stops the innermost running scope"}},
+          returns="`abort`: True when a stop was requested, False when there is no scope to stop. `abort_scope` yields "
+                  "its controller.",
+          errors={"E_ABORTED": "raised in the stopped calculation (an `OperationAborted`, a `KeyboardInterrupt`)"},
+          examples={
+              "Basic examples": ["ctl = AbortController()\nctl.abort()   # requested before the scope: seen when it starts\n"
+                                 "try:\n    with abort_scope(ctl):\n        expand((1 + symbol('x'))**200)\n"
+                                 "except errors.OperationAborted as err:\n    result = err.code\nresult",
+                                 "abort()   # no running scope: nothing to stop"],
+              "Scope": ["# From another thread: the calculation stops at its next checkpoint.",
+                        "import threading, time\nx, y = symbols('x y')\nctl = AbortController()\n"
+                        "threading.Timer(0.05, ctl.abort).start()\ntry:\n    with abort_scope(ctl):\n"
+                        "        while True:\n            check_abort()\n            time.sleep(0.01)\n"
+                        "except errors.OperationAborted:\n    stopped = True\nstopped, ctl.requested",
+                        "# The session continues with the same symbols:",
+                        "diff(x**3 * y, x)"],
+              "Properties and relations": ["issubclass(errors.OperationAborted, KeyboardInterrupt), "
+                                           "issubclass(errors.OperationAborted, Exception)"],
+          },
           related=["interrupt_all", "time_limit", "budget", "errors"],
           guides=G),
 
@@ -1398,6 +1504,106 @@ ENTRIES += [
                                        "(import_(sin(symbol('y')) + 1, c)).context == c"],
                     "Possible issues": ["# raises: without import_, expressions of two contexts do not combine\nsymbol('x', context=context(gauge='Feynman')) + symbol('x')"]},
           related=["context", "serialize", "deserialize", "Context"], guides=["core"]),
+]
+
+ENTRIES += [
+    entry("messages", [("messages.off(code, ...)", "suppresses these messages from now on (codes `W_*` or Mathematica tags)."),
+                       ("messages.on(code, ...)", "shows them again."),
+                       ("with messages.quiet(code, ...): ...", "suppresses them inside the block (all messages without arguments)."),
+                       ("with messages.collect() as seen: ...", "collects the messages raised inside the block as "
+                                                                "`WolfSymbWarning` objects instead of warning.")],
+          module="wolfsymb.messages", impl="wolfsymb.messages",
+          summary="Warnings (messages) with stable codes such as W_SPELL or W_PRINCIPAL, and how to silence or collect them.",
+          details=["A message is a `WolfSymbWarning` (a `UserWarning`) with `.code`, `.text`, `.where`, `.data` and "
+                   "`.to_dict()` (the payload `{code, message, where, data}`). It reports something the result depends "
+                   "on without being an error: a principal value, a numerically identified closed form, a heuristic "
+                   "value, a likely typo.",
+                   "Without a collector a message goes to Python's `warnings` module, so `warnings.filterwarnings` and "
+                   "pytest's `-W` apply. Scripts collect the messages per statement and print each once with its code "
+                   "(`warning: file:line: W_SPELL: ...`); `wolfsymb run --json` puts them in the statement records.",
+                   "Codes are plain (`W_SPELL`); Mathematica tags are accepted as aliases (`General::spell1`, "
+                   "`Integrate::idiv`, `N::meprec`). `explain(code)` gives the meaning. The table of codes is in "
+                   "[the error and message codes](../errors/index.md).",
+                   "`messages.MESSAGES` maps each code to (meaning, Mathematica tags); `messages.resolve(tag)` gives the "
+                   "plain code and raises `KeyError` for unknown codes.",
+                   "`off` is global to the process; `quiet` is scoped and nests."],
+          examples={
+              "Basic examples": ["sorted(messages.MESSAGES)[:6]",
+                                 "with messages.collect() as seen:\n    integrate(cos(symbol('t'))/(symbol('t') - 1), "
+                                 "symbol('t'), -oo, oo)\n[m.code for m in seen]"],
+              "Scope": ["messages.resolve('General::spell1'), messages.resolve('Integrate::idiv')",
+                        "import warnings\nwith warnings.catch_warnings(record=True) as caught:\n    warnings.simplefilter('always')\n"
+                        "    with messages.quiet('W_PRINCIPAL'):\n        integrate(cos(symbol('t'))/(symbol('t') - 1), symbol('t'), -oo, oo)\n"
+                        "[str(w.message) for w in caught]",
+                        "messages.off('W_SPELL'); messages.is_on('W_SPELL')",
+                        "messages.on('W_SPELL'); messages.is_on('W_SPELL')"],
+              "Properties and relations": ["print(explain('W_IDENTIFIED'))"],
+          },
+          aliases=["messages.off", "messages.on", "messages.quiet", "messages.collect", "WolfSymbWarning"],
+          related=["explain", "errors", "help"], guides=G),
+
+    entry("stieltjesGamma", [("stieltjesGamma(n)", "the Stieltjes constant γ_n, the coefficients of the Laurent "
+                                                   "series ζ(s) = 1/(s − 1) + Σ (−1)^n γ_n (s − 1)^n / n!.")],
+          summary="The Stieltjes constants γ_n (Laurent coefficients of ζ at s = 1); γ_0 is Euler's constant.",
+          details=["A built-in head without a Python constructor: write it as `parse(\"stieltjesGamma(n)\")`, in "
+                   "scripts as `stieltjesGamma(n)`; Mathematica: `StieltjesGamma[n]`.",
+                   "`stieltjesGamma(0)` is `EulerGamma` at L0; other values stay symbolic. Numerical values (real, "
+                   "certified) come from Arb.",
+                   "It appears in the series of `zeta` at s = 1."],
+          examples={"Basic examples": ["parse('stieltjesGamma(0)'), parse('stieltjesGamma(1)')",
+                                       "evaluate(parse('stieltjesGamma(1)'), backend='arb', digits=20)"],
+                    "Applications": ["s = symbol('s')\nseries(zeta(s), s, 1, 2)"],
+                    "Properties and relations": ["from_mathematica('StieltjesGamma[2]'), to_mathematica(parse('stieltjesGamma(2)'))"]},
+          algorithms="Numerical values: Arb's `acb_dirichlet_stieltjes` (F. Johansson, I. V. Blagouchine, "
+                     "\"Computing Stieltjes constants using complex integration\", Math. Comp. 88 (2019)).",
+          related=["EulerGamma", "zeta", "series", "evaluate"], guides=G),
+
+    entry("ncmul", [("ncmul(a, b, ...)", "the noncommutative product a·b·… (FacetIR head; Mathematica `a ** b`).")],
+          summary="The noncommutative product head: the order of the factors is kept.",
+          details=["A built-in variadic head of the kernel: build it with `parse(\"ncmul(a, b)\")` or "
+                   "`from_mathematica(\"a ** b\")`; Mathematica's `NonCommutativeMultiply`. It is not a script "
+                   "builtin (scripts declare nothing named `ncmul`).",
+                   "`diff` applies the ordered product rule; `substitute` and `replace` keep the order. Products are "
+                   "flattened but never reordered, so `ncmul(a, b)` and `ncmul(b, a)` differ.",
+                   "Algebras with relations (`algebra`, `weyl_algebra`, …) use their own elements (`NCElement`) with "
+                   "rewriting to a normal form; `ncmul` is the plain, relation-free product (it is what `NCElement.to_expr` "
+                   "returns)."],
+          examples={"Basic examples": ["e = parse('ncmul(a, b)')\ne, to_mathematica(e)",
+                                       "parse('ncmul(a, b)') == parse('ncmul(b, a)')"],
+                    "Scope": ["x = symbol('x')\nf, g = function('f', 1), function('g', 1)\n"
+                              "diff(parse('ncmul(f(x), g(x))', symbols={'x': x}), x)",
+                              "from_mathematica('a ** b ** c')"]},
+          related=["mul", "algebra", "NCElement", "diff"], guides=G),
+
+    entry("agent.describe_api", [("describe_api()", "the machine-readable API index (schema `wolfsymb-api/1`) as a dict; "
+                                                    "CLI: `wolfsymb describe-api [-o api.json]`.")],
+          module="wolfsymb.agent",
+          summary="The whole API as data for programs and AI agents: functions with JSON Schemas, script builtins, error and message codes.",
+          details=["Keys: `schema` (\"wolfsymb-api/1\"), `version`, `functions` (every reference record with "
+                   "`parameters`, a JSON Schema of its arguments and options, its `surfaces` `python`/`script`, usage, "
+                   "examples, error codes, aliases, status and trust), `guides`, `script` (the builtin table), "
+                   "`errors` (the error registry with classes), `messages` (the warning codes), `error_payload` (the "
+                   "fields of an error payload) and `introspection` (`describe`, `stats`, `poly_info`, `domain_info`: "
+                   "how to inspect values without printing them).",
+                   "Generated from the same records as `help` and the reference pages (`_help.json`), so it never "
+                   "disagrees with them.",
+                   "See [WolfSymb for AI agents](../agents.md) for the digest, the MCP server and the recovery pattern."],
+          examples={"Basic examples": ["from wolfsymb.agent import describe_api\napi = describe_api()\napi['schema'], len(api['functions']) > 400",
+                                       "sorted(api['functions']['integrate'])[:8]"]},
+          related=["agent.digest", "help", "info", "capabilities"], guides=G),
+
+    entry("agent.digest", [("digest()", "the compact agent digest (`llms.txt`): one line per function, grouped by guide, "
+                                        "under 40 KB; CLI: `wolfsymb digest [-o FILE]`.")],
+          module="wolfsymb.agent",
+          summary="The compact text digest of the API (docs_external/llms.txt) for an agent's context.",
+          details=["Each line is `signature — summary`, grouped by the reference guides, with a short header on how to "
+                   "get full cards (`wolfsymb help NAME --json`, the MCP `spec` tool) and on the error payload.",
+                   "Not to be confused with `wolfsymb.digest(e)`, the stable hash of an expression.",
+                   "`tools/build_reference.py` writes it to docs_external/llms.txt."],
+          examples={"Basic examples": ["from wolfsymb.agent import digest as api_digest\ntext = api_digest()\n"
+                                       "len(text.encode()) < 40_000, text.splitlines()[0]"],
+                    "Options": ["len(api_digest(limit=20_000).encode()) < 20_000"]},
+          related=["agent.describe_api", "digest", "help"], guides=G),
 ]
 
 

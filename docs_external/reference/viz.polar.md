@@ -38,7 +38,7 @@ d = fig.spec.to_dict()
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `theta` |  | `'(0, 6.283185307179586)'` |  |
+| `theta` |  | `'(0, 6.283185307179586)'` | angle range in radians: (lo, hi) of the range, or (symbol, lo, hi) when the variable is not the free symbol of that name |
 | `variable` |  | `None` | the variable the operation acts in |
 
 ## Related functions

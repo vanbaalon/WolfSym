@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom`
 
+## Details
+
+- Fields: `point`, `Y` (balls θ^s F over `basis`), `value` (= Y[0] = F), `path` (exact points from the series point), `winding` ({component: winding number}, the abelian sheet label), `digits`, `trust`, `trace` (the steps). Methods `same_class(other)` (equal winding vectors), and for the F1 arrangement `path_class()` and `same_sheet(other)` (hypergeom.sheets).
+
 ## Examples
 
 ### Basic examples
@@ -42,9 +46,9 @@ g2.value, g2.trust
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `trust` | str | `'numerically_enclosed'` | A certified germ of a multivariate Horn function: ``point``, ``Y`` (CBalls theta^s F over ``basis``), ``value`` (= Y[0] = F), ``path`` (exact points from the series point), ``winding`` ({component text: winding number} of the path; the abelian sheet label), ``digits``, ``trust`` ("numerically_enclosed"), ``trace``. |
-| `trace` | list | `'<factory>'` | A certified germ of a multivariate Horn function: ``point``, ``Y`` (CBalls theta^s F over ``basis``), ``value`` (= Y[0] = F), ``path`` (exact points from the series point), ``winding`` ({component text: winding number} of the path; the abelian sheet label), ``digits``, ``trust`` ("numerically_enclosed"), ``trace``. |
-| `restricted` | object | `None` |  |
+| `trust` | str | `'numerically_enclosed'` | the trust label (multi_germ and multi_continue set 'numerically_enclosed') |
+| `trace` | list | `'<factory>'` | the log of the steps that produced the germ (series point, segments, precision) |
+| `restricted` | object | `None` | for a point on a singular component through the origin: the data of the restricted system on that line (None otherwise); such a germ cannot be continued |
 
 ## Related functions
 

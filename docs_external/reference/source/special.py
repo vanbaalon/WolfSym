@@ -183,13 +183,13 @@ ENTRIES = [
           examples={"Basic examples": ["E.diff(eta(u, 2, 1))", "E.diff(u**2 * eta(u, -2))"]},
           related=["eta", "EtaAlgebra.canonical"], guides=["eta-zeta"]),
 
-    entry("EtaAlgebra.Sigma", [("E.Sigma(f)", "Σ[F], the inverse of the difference operator: Σ[F](u + i) − Σ[F](u) = F(u) (default convention)."),
+    entry("EtaAlgebra.Sigma", [("E.Sigma(f)", "Σ[F], the inverse of the difference operator: `Σ[F](u + i) − Σ[F](u) = F(u)` (default convention)."),
                                ("EtaAlgebra(u, convention=\"C1\").Sigma(f)", "inverts F(u) − F(u + i) instead.")],
           details=["Closed form: Bernoulli polynomials for polynomial parts (Euler polynomials when the total twist is −1), "
                    "new η-words for poles, summation by parts for polynomial × η.",
                    "Zero-mode: the purely rational part of the result has no constant term at u = ∞, so the result does not depend on how the input is written.",
                    "Poles must lie on the lattice of the word's shift class; products of words from different classes are not summed."],
-          definition=r"With the default convention, $\Sigma[F](u+i) - \Sigma[F](u) = F(u)$; e.g. $\Sigma[u^{-s}] = -\eta_s(u)$ and $\Sigma[u^{-t}\eta_w(u+i)] = -Z_w\,\eta_{w,(t,Z_w)}(u)$.",
+          definition=r"With the default convention, $\Sigma[F]\,(u+i) - \Sigma[F]\,(u) = F(u)$; e.g. $\Sigma[u^{-s}] = -\eta_s(u)$ and $\Sigma[u^{-t}\eta_w(u+i)] = -Z_w\,\eta_{w,(t,Z_w)}(u)$.",
           setup=SETUP,
           examples={"Basic examples": ["E.Sigma(1/u**2)", "E.Sigma(u**2)", "E.Sigma(eta(u + I, 2)/u**3)"],
                     "Scope": ["E.Sigma(u * eta(u, 2))", "E.Sigma(eta(u, -2)/u**2)", "E.Sigma(eta(u, 2)/(u + 2*I))"],
@@ -445,3 +445,70 @@ OPTION_EXAMPLES = {
 for _e in ENTRIES:
     if _e.name in OPTION_EXAMPLES:
         _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])
+
+# Details for records whose usage line is the whole story otherwise (documentation audit 2026-10-26).
+DETAILS = {
+    "EtaAlgebra.product": ["Words in the same shift class (shifts differing by a multiple of i) are multiplied by the "
+                           "quasi-shuffle (stuffle) product; words from different classes stay as a product.",
+                           "The result is in the canonical form of `E.canonical`, so equal products print identically."],
+    "EtaAlgebra.diff": ["Differentiates term by term: rational coefficients by the ordinary rule, each η-word by raising one index "
+                        "at a time (d/du η_s(u) = −s η_{s+1}(u) for depth 1), so the result stays in the algebra.",
+                        "The result is canonical (`E.canonical`)."],
+    "EtaAlgebra.terms": ["The data view of the canonical form: each term is (coefficient, [(shift, word), …]) with the "
+                         "word as a tuple of signed indices; the empty list stands for the rational part.",
+                         "Use it to iterate over a large result instead of printing it."],
+    "EtaAlgebra.summary": ["A cheap size report of the canonical form (a dict): number of terms, distinct words, the "
+                           "largest weight and depth, and the shift classes that occur.",
+                           "Nothing is expanded beyond the canonical form."],
+    "zeta_basis": ["The basis is the one zeta_reduce reduces to (the Data Mine basis, weights up to 18 for MZVs); an "
+                   "index tuple (s1, …, sk) stands for ζ(s1, …, sk), a negative index for an alternating slot.",
+                   "Of the single zeta values only ζ(2) appears: ζ(2k) is a rational multiple of ζ(2)^k."],
+    "polylog.euler_sum": ["Two equivalent inputs: signed indices (−2 means index 2 with sign −1), or positive indices "
+                          "with `signs=(±1, …)`, one sign per index.",
+                          "The value is a certified ball (`output='ball'`, default); divergent words (s1 = 1 with sign +1) raise."],
+    "polylog.mzv_batch": ["Words are tuples of indices (negative = alternating). Words sharing suffixes share their "
+                          "nested sums, so a batch is cheaper than separate calls.",
+                          "`method='auto'` picks Hölder convolution or Akhilesh's double tails by predicted cost "
+                          "(`polylog.mzv_method` shows the choice)."],
+    "polylog.mzv_method": ["Returns a dict with the chosen method ('holder' or 'akhilesh') and both predicted costs; "
+                           "nothing is evaluated.",
+                           "Akhilesh's double tails win at high precision, Hölder convolution at low precision and depth."],
+    "polylog.hpl_batch": ["The words are lists of letters −1, 0, 1 (Maître's notation); all values at one argument x "
+                          "share the path continuation and their common suffixes.",
+                          "`side` selects x + i0 (+1, default) or x − i0 (−1) on the cuts, as in `polylog.hpl`."],
+    "polylog.G": ["Letters and the argument are exact complex numbers (integers, Fractions, Gaussian rationals or "
+                  "exact expressions); trailing-zero words are regularised as usual (G(0,…,0; y) = logⁿ y / n!).",
+                  "Values come from Taylor path continuation with certified error bounds; on a cut `side` chooses "
+                  "y + i0 (+1, default) or y − i0 (−1).",
+                  "`mpl(y, a1, …)` is the expression head of the same function."],
+    "polylog.G_batch": ["The words are lists of letters, all at the same argument y; letters are identified by exact "
+                        "value, so common letters and suffixes are evaluated once.",
+                        "Options as in `polylog.G` (`digits`, `side`, `output`)."],
+    "polylog.mzv_dual": ["Duality ζ(s) = ζ(dual s) holds for positive indices with s1 ≥ 2: the 0/1 word of s is "
+                         "reversed and 0 ↔ 1 exchanged.",
+                         "Useful for checks and for choosing the cheaper of the two words."],
+    "polylog.mzv_letters": ["The iterated-integral form: ζ(s1, …, sk) = (−1)ᵏ G(a; 1) with letters 0 and ±1 "
+                            "(signs of alternating indices become letters −1).",
+                            "Pair it with `polylog.shuffle` to multiply MZVs as iterated integrals."],
+    "polylog.stuffle": ["Returns {word: multiplicity}: ζ(a) ζ(b) = Σ n ζ(w). Merged letters add their indices and "
+                        "multiply their signs (signed words as in `mzv`).",
+                        "The same product as the η-word product of `eta.stuffle`."],
+    "polylog.shuffle": ["Returns {word: multiplicity}: G(a; y) G(b; y) = Σ n G(w; y) over the shuffles of the two "
+                        "letter words.",
+                        "Together with `polylog.stuffle` it gives the double-shuffle relations between MZVs."],
+    "polylog.clear_cache": ["The MZV evaluators cache values by word and precision; the cache is shared by the "
+                            "process and lives until this call (or exit).",
+                            "Only needed to bound memory in long runs, or to time cold evaluations."],
+    "relations.check_relation": ["The values are evaluated as balls at `digits` digits; \"rejected\" means the ball "
+                                 "of Σ aᵢxᵢ excludes 0, which proves the relation false.",
+                                 "\"consistent\" is not a proof: use `prove_relation` for an exact proof."],
+    "relations.identify": ["Finds an integer relation between x and the basis (LLL by default, `method='pslq'` "
+                           "for PSLQ) and solves it for x; returns (expression, Relation, Proof).",
+                           "The expression is a numerical candidate unless `Proof.status == 'proved'` (the "
+                           "relation was proved exactly by `prove_relation`, e.g. by zeta_reduce).",
+                           "`integrate` uses the same machinery for definite integrals it identifies numerically "
+                           "(message W_IDENTIFIED)."],
+}
+for _e in ENTRIES:
+    if _e.name in DETAILS and not _e.details:
+        _e.details = DETAILS[_e.name]

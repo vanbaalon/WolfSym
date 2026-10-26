@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.list_plot`: extra keyword options set the series style (`color`, `label`, `ids`, `marker_size`, ...) and the figure (`title`, `xlabel`, `ylabel`, `width`, `height`, `theme`, scales and ticks).
+
 ## Examples
 
 ### Basic examples
@@ -32,8 +36,12 @@ fig.spec.to_dict()['data_context']['reference_count']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `reference` |  | `None` |  |
-| `model` |  | `'normal'` |  |
+| `reference` |  | `None` | reference observations whose empirical distribution is compared (default: the standard normal model) |
+| `model` |  | `'normal'` | "normal", the only model, used when no reference is given |
+
+## Related functions
+
+[`viz.qq`](viz.qq.md) · [`viz.residual`](viz.residual.md) · [`viz.quantile`](viz.quantile.md) · [`viz.covariance_ellipse`](viz.covariance_ellipse.md) · [`viz.violin`](viz.violin.md)
 
 ## Guides
 

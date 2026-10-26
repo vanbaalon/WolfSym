@@ -65,17 +65,17 @@ p = Figure(wolfsymb.visual/4, 760×600, f343afa7378a)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `x` |  | `'(-2.5, 2.5)'` |  |
-| `y` |  | `'(-2.0, 2.0)'` |  |
-| `resolution` |  | `80` |  |
+| `x` |  | `'(-2.5, 2.5)'` | the real-part range (min, max) of the sampled rectangle |
+| `y` |  | `'(-2.0, 2.0)'` | the imaginary-part range (min, max) of the sampled rectangle |
+| `resolution` |  | `80` | grid points per axis |
 | `component` |  | `'phase'` | ``component``: "phase" (domain coloring), "abs", "logabs", "re", "im" or "arg". |
 | `tol` |  | `1e-10` | Points whose fast estimate exceeds ``tol`` are recomputed by Arb; points that reach neither (or poles) stay blank. |
-| `threads` |  | `None` |  |
+| `threads` |  | `None` | worker threads of the fast path (None: automatic for large batches) |
 | `cuts` |  | `True` | ``cuts``/``singular`` draw the principal cuts and the singular points of the ODE. |
 | `singular` |  | `True` | ``cuts``/``singular`` draw the principal cuts and the singular points of the ODE. |
-| `title` |  | `None` |  |
-| `width` |  | `760` |  |
-| `height` |  | `600` |  |
+| `title` |  | `None` | the figure title (None: generated from F) |
+| `width` |  | `760` | the figure width in pixels |
+| `height` |  | `600` | the figure height in pixels |
 | `metadata` |  | `None` | The figure's data_context records the counts of statuses and routes (plus ``metadata``, a dict of extra entries). |
 
 ## Related functions

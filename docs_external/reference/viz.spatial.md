@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Supplied GeoJSON only; retains polygon holes using even-odd compound paths.
+- Antimeridian-crossing lines are split; polygon rings must be pre-split at that seam to avoid implying a global polygon topology repair.
+
 ## Examples
 
 ### Options
@@ -32,10 +37,14 @@ fig.spec.to_dict()['data_context']['values']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `projection` |  | `'identity'` |  |
-| `values` |  | `None` |  |
-| `value_key` |  | `None` |  |
-| `colors` |  | `'viridis'` |  |
+| `projection` |  | `'identity'` | "identity", "equirectangular" or "mercator" (Web Mercator) |
+| `values` |  | `None` | mapping feature id -> number for the color scale |
+| `value_key` |  | `None` | property of each feature read as its value when `values` is not given |
+| `colors` |  | `'viridis'` | a palette name ("viridis", "diverging", "gray", "heat", "phase") or a list of colors |
+
+## Related functions
+
+[`viz.project`](viz.project.md) · [`viz.choropleth`](viz.choropleth.md) · [`viz.chord`](viz.chord.md) · [`viz.sankey`](viz.sankey.md) · [`viz.dendrogram`](viz.dendrogram.md)
 
 ## Guides
 

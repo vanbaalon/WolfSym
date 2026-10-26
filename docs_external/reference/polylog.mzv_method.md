@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.polylog`
 
+## Details
+
+- Returns a dict with the chosen method ('holder' or 'akhilesh') and both predicted costs; nothing is evaluated.
+- Akhilesh's double tails win at high precision, Hölder convolution at low precision and depth.
+
 ## Examples
 
 ### Basic examples

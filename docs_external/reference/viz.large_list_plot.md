@@ -37,11 +37,11 @@ d = fig.spec.to_dict()
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `mode` |  | `'scatter'` |  |
-| `label` |  | `'\\text{Data}'` |  |
-| `color` |  | `'#3067c9'` |  |
-| `xrange` |  | `None` |  |
-| `yrange` |  | `None` |  |
+| `mode` |  | `'scatter'` | "scatter" (default) or "line" (x must be nondecreasing) |
+| `label` |  | `'\\text{Data}'` | legend label (LaTeX allowed) |
+| `color` |  | `'#3067c9'` | color of the markers or the line |
+| `xrange` |  | `None` | (lo, hi) of the x axis (default: from the data) |
+| `yrange` |  | `None` | (lo, hi) of the y axis (default: from the data) |
 
 ## Related functions
 

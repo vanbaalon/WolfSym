@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Points that fail (pole, no method) are gaps. `viz.plot` of a single hypergeometric head delegates here.
+- Returns a Figure (`save('name.html')`, `show()`, `to_svg()`, `spec.to_dict()`).
+
 ## Examples
 
 ### Basic examples
@@ -38,15 +43,15 @@ viz.plot(F, z=(-2, 3)).spec.to_dict()['data_context']['delegated_from']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `x` |  | `'(-1.0, 0.95)'` |  |
-| `samples` |  | `400` |  |
-| `components` |  | `"('re', 'im')"` |  |
-| `tol` |  | `1e-10` |  |
-| `threads` |  | `None` |  |
-| `title` |  | `None` |  |
-| `width` |  | `760` |  |
-| `height` |  | `480` |  |
-| `metadata` |  | `None` |  |
+| `x` |  | `'(-1.0, 0.95)'` | the real interval (min, max) |
+| `samples` |  | `400` | number of sample points (default 400) |
+| `components` |  | `"('re', 'im')"` | the lines drawn: any of 're', 'im', 'abs', 'arg' (default ('re', 'im')) |
+| `tol` |  | `1e-10` | relative tolerance of the fast path's error estimate; points above it are recomputed by Arb (default 1e-10) |
+| `threads` |  | `None` | worker threads of the fast path (None: automatic for large batches) |
+| `title` |  | `None` | the figure title (None: generated from F) |
+| `width` |  | `760` | the figure width in pixels |
+| `height` |  | `480` | the figure height in pixels |
+| `metadata` |  | `None` | a dict of extra entries for the figure's data_context |
 
 ## Related functions
 

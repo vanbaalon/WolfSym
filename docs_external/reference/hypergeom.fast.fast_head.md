@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom.fast`
 
+## Details
+
+- Parameters must be numeric (exact or closed numeric expressions); the argument may be symbolic. Parameters are returned as complex doubles.
+
 ## Examples
 
 ### Basic examples

@@ -50,10 +50,10 @@ r = viz.recheck_enclosures(fig, prec=128)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `cells` |  | `32` |  |
+| `cells` |  | `32` | number of boxes into which the range is cut, an integer from 2 to 128 |
 | `prec` |  | `80` | working precision in bits |
 | `time_limit` |  | `None` | seconds before the evaluation stops with `TimeBudgetExceeded` (None: no limit) |
-| `cancel` |  | `None` |  |
+| `cancel` |  | `None` | a callable checked between bounded chunks; when it returns True the computation stops and the figure keeps the finished part (it is never saved) |
 
 ## Related functions
 

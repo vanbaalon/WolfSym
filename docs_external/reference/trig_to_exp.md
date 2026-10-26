@@ -1,14 +1,14 @@
 # trig_to_exp
 
 > `trig_to_exp(expr)`  
-> sin, cos, tan, sinh, cosh and tanh written through exp.
+> sin, cos, tan, sec, csc, cot and their hyperbolic versions written through exp.
 
 *Module:* `wolfsymb`
 
 ## Details
 
 - Mathematica: `TrigToExp`.
-- sin a = (e^{ia} − e^{−ia})/(2i), cos a = (e^{ia} + e^{−ia})/2, tan = sin/cos; sinh, cosh and tanh with real exponents.
+- sin a = (e^{ia} − e^{−ia})/(2i), cos a = (e^{ia} + e^{−ia})/2, tan = sin/cos, sec = 1/cos, csc = 1/sin, cot = cos/sin; sinh, cosh, tanh, sech, csch and coth with real exponents.
 
 ## Examples
 

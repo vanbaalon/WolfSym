@@ -8,6 +8,10 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- The prefactor (x^α, exp(P)) is multiplied back in; only the O-term is dropped. Script `normal(s)` does the same.
+
 ## Examples
 
 ### Basic examples

@@ -66,4 +66,4 @@ integrate_numeric(x**2, x, 0, 1, digits=15)
 
 ## Guides
 
-[Integration and elliptic integrals](guide-integration.md)
+[Integration, summation and elliptic integrals](guide-integration.md)

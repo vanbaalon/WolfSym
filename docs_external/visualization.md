@@ -1,8 +1,28 @@
 # Web-first graphics
 
-WolfSymb's graphics system provides offline 2D/3D plots, algebra diagrams and local numeric
-controls. It needs no plotting server, Wolfram kernel, Python process, CDN, TeX
-installation or font download after the HTML has been created.
+WolfSymb's graphics system (`wolfsymb.viz`, and the plotting builtins of `.ws` scripts) provides offline
+2D/3D plots, algebra diagrams and local numeric controls. It needs no plotting server, Wolfram kernel,
+Python process, CDN, TeX installation or font download after the HTML has been created. A figure is an
+immutable value (`viz.Figure`) holding a canonical JSON specification; nothing is rendered until it is
+shown, saved or displayed in a notebook.
+
+## Where to find what
+
+| Topic | Page |
+|---|---|
+| Every `viz.*` function and plotting builtin: usage, options, executed examples | [Plotting reference](reference/guide-visualization.md) (e.g. [`plot`](reference/plot.md), [`viz.Figure`](reference/viz.Figure.md)) |
+| Plotting from `.ws` scripts and `wolfsymb run --figures` | [Plotting from scripts](#plotting-from-scripts) below, [release guide](visualization-release.md) |
+| Primitives, annotations, composition (overlay, grid, inset, colorbars) | this page: [Stage 1](#stage-1-graphic-primitives-and-scene-objects), [composing figures](#composing-figures-stage-2) |
+| Density, contours, regions, vector fields, supplied data, statistics, maps, complex plots | [Scientific 2D guide](visualization-2d.md) |
+| Selectors, locators, probes, linked selection, animation | [Local interaction](visualization-interaction.md) |
+| Surfaces, parametric curves and surfaces, meshes, 3D primitives, cameras | [3D guide](visualization-3d.md) |
+| Clipping, slices, implicit surfaces, 3D vector fields, volumes | [Advanced 3D](visualization-advanced3d.md) |
+| Branch cuts, paths, Riemann sheets, HPL/GPL continuation | [Complex analysis](visualization-complex.md) |
+| Expression DAGs, tensor networks, rewrite and proof histories | [Algebra and proof views](visualization-algebra.md) |
+| Hypergeometric functions: fast sampling, cuts, sheets, monodromy | [Hypergeometric visual analysis](hypergeometric-visual.md) |
+| Large data, core numeric services (Arb samples, enclosures), WASM, notebooks, publication | [Scale and release](visualization-release.md) |
+| Plots from Mathematica (`WPlot`, `WPlot3D`, ...) | [WolfSymb in Mathematica](mathematica.md) |
+| Development history and acceptance records | [roadmap](visualization-roadmap.md), [Stage 3 coverage](visualization-stage3.md) |
 
 ```python
 from wolfsymb import symbols, sin
@@ -38,11 +58,41 @@ shows a verified SVG preview and links to the offline interactive viewer.
 [The release guide](visualization-release.md) covers direct core script plotting,
 packed data, numeric services, host boundaries and reproducible publication.
 
+## Plotting from scripts
+
+The script builtins `plot`, `plot3d`, `densityPlot`, `contourPlot`, `parametricPlot`, `listPlot`,
+`samplePlot`, `enclosurePlot`, `gridPlot`, `overlayPlot`, `expressionGraph`, `tensorNetwork`, `savePlot`
+and `publishPlot` call the same functions. A range is `{x, a, b}` (or the binder `plot[x : a .. b](f)`),
+options are string rules, and controls are `"parameters" -> {a -> slider(lo, hi, value)}`:
+
+```ws
+f := plot(sin(a x), {x, -6, 6}, "parameters" -> {a -> slider(1/5, 5, 3/2)}, "title" -> "sine")
+g := plot3d(sin(x) cos(y), {x, -3, 3}, {y, -3, 3})
+savePlot(gridPlot({f, g}), "figures.html")
+```
+
+`wolfsymb run --figures file.ws` publishes every figure of a script beside it, with an index page. The
+Python names are `wolfsymb.plot` (= `viz.plot`), `viz.surface`, `viz.density`, `viz.contour`,
+`viz.parametric`, `viz.list_plot`, `sample_plot`, `enclosure_plot`, `viz.grid`, `viz.overlay`,
+`viz.expression_graph`, `viz.tensor_network`, `Figure.save` and `Figure.publish`.
+
 ## Supported mathematics
 
-Real constants, sums, products, real powers, `sin`, `cos`, `tan`, `exp`, `log`,
-`abs`, inverse trig and hyperbolic functions. The source must be a native
-WolfSymb expression. Axis/control bounds may be numerical values or native real
+Curves and fields are compiled to a small bounded program and evaluated in float64 in the browser. The
+heads it evaluates are real and complex constants, sums, products, powers, `exp`, `log`, `sin`, `cos`,
+`tan`, `sinh`, `cosh`, `tanh`, the inverse trigonometric and hyperbolic functions, `atan2`, `abs`, `sign`,
+`floor`, `ceil`, `min`, `max`, `piecewise` with comparisons and logic, and `re`, `im`, `arg`,
+`conjugate` for complex views (`viz.function_support()` lists the coverage of every head). The source
+must be a native WolfSymb expression.
+
+Other heads fail at construction with "no kernel-free evaluator": special functions (Bessel, Airy,
+`gamma`, `erf`, elliptic integrals, `zeta`, polylogarithms, ...) and also `sec`, `csc`, `cot`, `sech`,
+`csch`, `coth` (write `1/cos(x)`, ...). Plot those with `sample_plot` / `samplePlot` (core Arb point
+samples) or `enclosure_plot` / `enclosurePlot` (certified boxes); see the
+[release guide](visualization-release.md#existing-core-numeric-services). Hypergeometric heads
+(`hypergeometric2F1`, `hypergeometric1F1`, `hypergeometricU`, `hypergeometric0F1`, `hypergeometricPFQ`)
+are the exception: `viz.plot` and `viz.complex_density` of a single such head are sampled in Python by
+the FP64 fast path with error estimates ([hypergeometric visual analysis](hypergeometric-visual.md)). Axis/control bounds may be numerical values or native real
 constants such as `-pi` and `2*pi`; bounds are converted to float64 at creation. Parameters are keyed by native symbols; fixed numeric
 parameters do not get a slider. Use `variable=x, domain=(-3,3)` when a named
 range could be ambiguous between symbols with different assumptions.
@@ -192,9 +242,8 @@ manifests; vector geometry and math are preserved around those images.
 User-drawn geometry is tagged `user_geometry`, not sampled evidence or proof.
 
 Run `examples/graphics_primitives.py --output /path/to/gallery` for all primitive
-families and an annotated native expression. Independent-figure overlay, grids,
-insets and shared axes are Stage 2; a geometric diagram built from groups does
-not implement subplot layout. See the [ten-stage roadmap](visualization-roadmap.md).
+families and an annotated native expression. A geometric diagram built from groups is one panel; for
+several plots side by side, overlays, insets and shared axes use the composition functions below.
 
 ## Minimal interactive controls
 
@@ -328,8 +377,9 @@ Colorbars declare continuous, piecewise-linear scalar color mappings. Use
 `panels=['panel:0']` to scope a bar to particular document panel IDs; an empty
 scope means shared. Colorbars are vector SVG gradients with numeric ticks and
 LaTeX labels. They describe the caller's color mapping; they do not infer scalar
-values from line colors. Scientific plot families will consume these mappings
-in Stage 3. At most four bars are supported per document.
+values from line colors. Scientific plot families (density, contour, heatmap, ...) draw their own
+colorbars from their color scales (`show_colorbar`, `colors`, `color_range`); `viz.colorbar` declares an
+additional one. At most four declared bars are supported per document.
 
 Layouts use `wolfsymb.visual/3`; v1/v2 leaf figures remain unchanged and readable.
 The v3 JSON Schema is `graphics/visualspec-v3.schema.json`. Runtime validators

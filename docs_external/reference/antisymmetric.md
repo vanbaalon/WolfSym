@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.tensor`
 
+## Details
+
+- Slots are zero-based positions among the n slots; each transposition of two of them changes the sign, so a term with two equal or contracted symmetric indices in those slots is zero.
+- Pass the result as the `symmetry` of `tensor_head`.
+
 ## Examples
 
 ### Basic examples

@@ -75,4 +75,4 @@ pseudoelliptic(1/(x*sqrt(x**3 + 1)), x, sample={x: Fraction(1, 2)})
 
 ## Guides
 
-[Integration and elliptic integrals](guide-integration.md)
+[Integration, summation and elliptic integrals](guide-integration.md)

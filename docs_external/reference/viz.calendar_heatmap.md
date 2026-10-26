@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Drawn as a scene of primitives derived from the supplied data; extra keyword options are figure options such as `title`, `xlabel`, `ylabel`, `width`, `height` and `theme`. Each primitive carries its source values as metadata (shown on hover).
+
 ## Examples
 
 ### Basic examples
@@ -32,7 +36,11 @@ p['color_scale']['colors'][0]
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `colors` |  | `'viridis'` |  |
+| `colors` |  | `'viridis'` | a palette name ("viridis", "diverging", "gray", "heat", "phase") or a list of colors |
+
+## Related functions
+
+[`viz.ohlc`](viz.ohlc.md) · [`viz.ternary`](viz.ternary.md) · [`viz.timeline`](viz.timeline.md) · [`viz.radar`](viz.radar.md) · [`viz.time_series`](viz.time_series.md)
 
 ## Guides
 

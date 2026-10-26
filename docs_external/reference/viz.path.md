@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Typed M/L/Q/C/Z commands; raw SVG path strings are never accepted.
+
 ## Examples
 
 ### Basic examples
@@ -15,6 +19,10 @@
 ```text
 = ['path']
 ```
+
+## Related functions
+
+[`viz.disk`](viz.disk.md) · [`viz.bezier`](viz.bezier.md) · [`viz.ellipse`](viz.ellipse.md) · [`viz.text`](viz.text.md) · [`viz.circle`](viz.circle.md)
 
 ## Guides
 

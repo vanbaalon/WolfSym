@@ -52,7 +52,7 @@ fig.spec.to_dict()['title']
 |---|---|---|---|
 | `shared_parameters` |  | `True` | Parameter controls share only matching identities and settings; shared_parameters=False isolates them. |
 | `variable` |  | `'position'` | Use variable='identity' to require the same native independent symbol. |
-| `title` |  | `None` |  |
+| `title` |  | `None` | figure title (LaTeX allowed; empty: no title) |
 
 ## Related functions
 

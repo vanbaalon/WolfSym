@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.hypergeom.fast`
 
+## Details
+
+- A thin wrapper of hyper_fast with the kind fixed; options (`regularized`, `tol`, `fallback`, `threads`, `max_prec`, ...) are passed through. Returns a FastResult; branches as the heads.
+- (p, q) = (0, 1), (1, 1), (2, 1) go to the dedicated kinds; q+1Fq beyond |z| = 0.75 by the expansion at infinity or ODE transport; p > q + 1 non-terminating is `unsupported`.
+
 ## Examples
 
 ### Basic examples

@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.heatmap`: extra keyword options such as `norm`, `levels`, `show_colorbar`, `label`, `mask` and the figure options (`title`, `width`, `height`, `theme`, ...) apply.
+
 ## Examples
 
 ### Basic examples
@@ -33,9 +37,13 @@ fig.spec.to_dict()['data_context']['bandwidth']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `bandwidth` |  | `None` |  |
-| `resolution` |  | `32` |  |
-| `contours` |  | `False` |  |
+| `bandwidth` |  | `None` | Gaussian kernel bandwidth used on both axes (default: sigma n^(-1/6) for each axis) |
+| `resolution` |  | `32` | grid points per axis (16 to 64) |
+| `contours` |  | `False` | draw contour lines instead of a density |
+
+## Related functions
+
+[`viz.hexbin`](viz.hexbin.md) · [`viz.joint_plot`](viz.joint_plot.md) · [`viz.density_histogram`](viz.density_histogram.md) · [`viz.correlation`](viz.correlation.md) · [`viz.histogram2d`](viz.histogram2d.md)
 
 ## Guides
 

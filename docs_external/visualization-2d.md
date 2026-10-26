@@ -1,9 +1,10 @@
 # Scientific 2D graphics
 
-WolfSymb Stage 3 adds scientific, statistical and supplied-data views to the
-scene and composition system. Every saved HTML page includes its evaluator,
+This guide covers the scientific, statistical and supplied-data views of the
+scene and composition system (built in Stage 3 of the [roadmap](visualization-roadmap.md)). Every saved HTML page includes its evaluator,
 MathJax SVG glyphs and data. Ordinary interactions require no kernel, network,
 CDN, Python server or map service.
+Every function named here has a reference page with its options and executed examples: see the [plotting reference](reference/guide-visualization.md).
 
 The runnable reference is [`examples/graphics_2d.py`](../examples/graphics_2d.py).
 It generates **58 panels on eight offline pages**, plus a standalone density /

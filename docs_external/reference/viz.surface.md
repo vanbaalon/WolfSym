@@ -43,13 +43,13 @@ fig.spec.to_dict()['three']['nodes'][0]['label']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `x` |  | `'(-3, 3)'` |  |
-| `y` |  | `'(-3, 3)'` |  |
-| `parameters` |  | `None` |  |
-| `resolution` |  | `32` |  |
-| `variable_x` |  | `None` |  |
-| `variable_y` |  | `None` |  |
-| `label` |  | `None` |  |
+| `x` |  | `'(-3, 3)'` | x range: (lo, hi) of the range, or (symbol, lo, hi) when the variable is not the free symbol of that name |
+| `y` |  | `'(-3, 3)'` | y range: (lo, hi) of the range, or (symbol, lo, hi) when the variable is not the free symbol of that name |
+| `parameters` |  | `None` | a mapping symbol -> `viz.slider(...)`, `viz.selector(...)` or a fixed number for the parameters of the expressions |
+| `resolution` |  | `32` | grid points per axis |
+| `variable_x` |  | `None` | the native symbol used as x (default: the free symbol named x) |
+| `variable_y` |  | `None` | the native symbol used as y (default: the free symbol named y) |
+| `label` |  | `None` | legend label (default: the LaTeX form of the expression) |
 
 ## Related functions
 

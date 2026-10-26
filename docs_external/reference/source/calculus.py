@@ -116,7 +116,9 @@ ENTRIES = [
               "Other nodes fall back to repeated first derivatives. The results are compact, like Mathematica's `D[f, {x, n}]`.",
               "Built-in rules: the elementary functions, Γ' = Γ ψ, ∂ₓ polygamma(m, x) = polygamma(m+1, x); η-functions "
               "(∂η_w = −Σⱼ sⱼ η_{w+eⱼ}, twist kept), harmonic and multiple polylogarithms. A user function (`function`) gives a "
-              "derivative head (printed `fderiv(f, seq{1}, x)`); so does `zeta` (no closed form for ζ').",
+              "derivative head: printed `diff[x](f(x))` at a symbol argument and `f'(x^2)` at another argument "
+              "(FacetIR Strict `fderiv(f, seq(1), x^2)`, Mathematica `Derivative[1][f][x^2]`); so does `zeta` (no closed "
+              "form for ζ').",
               "Noncommutative products (`ncmul`) use the ordered product rule.",
               "The result is in L0 form, not simplified: apply `together`, `expand` or `simplify` as needed.",
           ],
@@ -311,18 +313,25 @@ ENTRIES += [
           related=["Series", "Series.terms", "derivatives_at"], guides=G),
 
     entry("Series.terms", [("s.terms()", "the nonzero terms as a list of (exponent, coefficient), exponents as Fractions.")],
+          details=["Exponents are powers of (x − a), or of 1/x for an expansion at ∞; a prefactor x^α or exp(P) is not "
+                   "included (it multiplies every term). Only the terms below the O-term are listed; "
+                   "`Series.coefficient` reads one exponent."],
           setup=SETUP,
           examples={"Basic examples": ["series(atan(x), x, 0, 7).terms()", "series(sqrt(x + x**2), x, 0, 3).terms()"]},
           related=["Series", "Series.coefficient"], guides=G),
 
     entry("Series.truncate", [("s.truncate()", "the series without its O-term, as an expression (prefactor included)."),
                               ("s.normal()", "the same (Mathematica's `Normal`).")],
+          details=["The prefactor (x^α, exp(P)) is multiplied back in; only the O-term is dropped. Script `normal(s)` "
+                   "does the same."],
           setup=SETUP,
           examples={"Basic examples": ["series(exp(x), x, 0, 4).truncate()", "series(gamma(u), u, oo, 1).normal()"],
                     "Scope": ["series(sin(x), x, pi/4, 2).truncate()"]},
           related=["Series", "asymptotic", "SeriesSum"], guides=G),
 
     entry("Series.diff", [("s.diff()", "the derivative d/dx of the series, term by term (the remainder order drops by one).")],
+          details=["Laurent and Puiseux exponents are lowered by one (1/x → −1/x²); the series stays lazy, so further "
+                   "terms are computed on demand."],
           setup=SETUP,
           examples={"Basic examples": ["series(exp(x), x, 0, 5).diff()", "series(atan(x), x, 0, 7).diff()"],
                     "Properties and relations": ["series(log(1 + x), x, 0, 5).diff() - series(1/(1 + x), x, 0, 4)"]},
@@ -342,6 +351,8 @@ ENTRIES += [
           related=["Series", "zeta_reduce"], guides=G),
 
     entry("Series.to_text", [("s.to_text(projection=\"surface\")", "the series as text: \"surface\" (default), \"mathematica\" (`SeriesData[...]`) or \"latex\".")],
+          details=["`repr(s)` and `str(s)` follow the current syntax (`set_syntax`, `syntax(...)`); to_text chooses the "
+                   "projection explicitly."],
           setup=SETUP,
           examples={"Basic examples": ["series(sin(x), x, 0, 5).to_text('mathematica')",
                                        "series(exp(x), x, 0, 3).to_text('latex')"],
@@ -691,7 +702,7 @@ ENTRIES += [
          "Mathematica `Equal`, `Unequal`; FacetIR `eq(a, b)`, `a != b`.", PRED_CODE],
         ["eq(y, x), ne(3, 3)", "truth(eq((sqrt(2) + 1)**2, 3 + 2*sqrt(2)))"],
         mma="Equal[a, b]"),
-    fun("and_", [("and_(c1, c2, ...)", "conjunction."), ("or_(c1, c2, ...)", "disjunction.")],
+    fun("and_", [("and_(c1, c2, ...)", "the conjunction c1 ∧ c2 ∧ … of conditions (three-valued)."), ("or_(c1, c2, ...)", "the disjunction c1 ∨ c2 ∨ … of conditions (three-valued).")],
         ["Flattened, sorted, duplicates and identity elements removed, decided by an absorbing element; and_() = true, "
          "or_() = false. Evaluation is Kleene's three-valued logic: one false part decides and_, otherwise an undecided part "
          "leaves it undecided.", "FacetIR `a && b`, `a || b`; Mathematica `And`, `Or`.", PRED_CODE],
@@ -748,8 +759,9 @@ ENTRIES += [
     fun("ellipticK", [("ellipticK(m)", "the complete elliptic integral of the first kind, parameter m."),
                       ("ellipticE(m)", "the complete elliptic integral of the second kind.")],
         ["Parameter m, as Mathematica's `EllipticK[m]` (not the modulus k = √m). Cut m ∈ (1, ∞); on it the values agree "
-         "with Mathematica (K(2) = 1.3110… − 1.3110… i). K(1) is infinite. Only the complete integrals "
-         "(`EllipticE[phi, m]` is not supported).",
+         "with Mathematica (K(2) = 1.3110… − 1.3110… i). K(1) is infinite. ellipticE has two forms by arity, as in "
+         "Mathematica: ellipticE(m) is the complete integral, ellipticE(phi, m) the incomplete one (see `ellipticF`); "
+         "Π is `ellipticPi`.",
          "L0: K(0) = E(0) = π/2, E(1) = 1. K′(m) = (E − (1 − m)K)/(2m(1 − m)), E′(m) = (E − K)/(2m). No C code.", SPECIAL_CODE],
         ["evaluate(ellipticK(Fraction(1, 2)), backend='arb', digits=20)", "diff(ellipticE(x), x)",
          "evaluate(ellipticK(2), backend='arb', digits=15)"],
@@ -1046,6 +1058,7 @@ ENTRIES += [
 
 # Script (.ws) examples for the names that scripts share with the Python functions.
 WS_SCRIPTS = {
+    'polygamma': 'polygamma(0, 1)\nN(polygamma(1, 1/4), 20)\ndiff[x](polygamma(0, x))',
     'modulus': 'abs(3 + 4 I)\nabs(-2 u)',
     'acos': 'acos(1)\ndiff[x](acos(x))',
     'acosh': 'acosh(1)\ndiff[x](acosh(x))',

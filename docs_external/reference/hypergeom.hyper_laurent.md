@@ -72,7 +72,7 @@ a * b * z * hypergeometric2F1(a + 1, b + 1, 2, z) / eps
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `order` | int | `2` | jet = hyper_laurent(hyper_family([a, b], [c], z), parameter=c, around=0, order=1) jet.pole_order, jet[-1].closed_form # 1, a b z 2F1(a+1, b+1; 2; z) |
+| `order` | int | `2` | the highest power of eps = parameter - around (default 2) |
 
 ## Errors
 

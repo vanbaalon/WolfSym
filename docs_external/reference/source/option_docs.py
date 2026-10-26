@@ -9,10 +9,14 @@ _SIDE = ("Side of a branch cut on which a real argument or letter that lies on i
          "x + i*0 (from above), -1 means x - i*0 (from below); any other value raises UnsupportedDomainError.")
 
 OPTION_DOCS = {
+    "help.obj": "What to show: a function name, alias or Mathematica name ('ellipticK', 'Integrate'), a glob pattern with * or ? ('*elliptic*', listing the matching names), or a function object; any other object falls back to Python's help(), and None (default) prints the overview of the help commands.",
+    "help.full": "False (default) prints the usage card (forms, options, one example); True prints the whole page: details, options table, conventions, errors, numerics, all examples and related functions.",
+    "names.pattern": "Glob pattern matched case-insensitively against function names and their WolfSymb aliases: '*' matches any run of characters, '?' one character; the default '*' lists every name.",
+    "search.limit": "Maximum number of (name, summary) pairs returned, best first (default 10).",
     "Algebra.check_confluence.label_range": "Largest absolute value of the integer labels of indexed generator families that are tried when overlaps are checked: labels run over [-label_range, label_range] (default 3), so the check on an indexed family is a finite window test, not a proof.",
     "Budget.nodes": "Cap on the number of distinct DAG nodes of the result of a budgeted call; a larger result raises NodeBudgetExceeded (code E_BUDGET_NODES, a BudgetExceeded) with the result in its partial attribute. None (default) means unlimited.",
     "Budget.seconds": "Wall-clock limit in seconds for the call that receives the budget (float); exceeding it raises TimeBudgetExceeded, and None (default) means no time limit.",
-    "EtaAlgebra.convention": "Sign convention of the summation operator Sigma: 'QSCWeakCoupling' (default) solves Sigma[F](u + I) - Sigma[F](u) = F(u), 'C1' solves Sigma[F](u) - Sigma[F](u + I) = F(u); any other name raises NotImplementedError.",
+    "EtaAlgebra.convention": "Sign convention of the summation operator Sigma: 'QSCWeakCoupling' (default) solves `Sigma[F](u + I) - Sigma[F](u) = F(u)`, 'C1' solves `Sigma[F](u) - Sigma[F](u + I) = F(u)`; any other name raises NotImplementedError.",
     "EtaAlgebra.step": "Shift step of the lattice on which the eta functions are defined; only the imaginary unit I is implemented, so None (default) and I are accepted and anything else raises NotImplementedError.",
     "EtaAlgebra.check_numeric.points": "Number of random complex test points u at which lhs - rhs is evaluated in ball arithmetic (default 3); the largest relative deviation over the points is returned.",
     "EtaAlgebra.check_numeric.rhs": "Right-hand side compared with lhs (expression or number, default 0); the check measures |lhs - rhs| relative to max(1, |lhs|).",

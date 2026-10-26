@@ -58,7 +58,7 @@ chosen: 1-1/z (|w| = 0.0909)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `to` | str | `'1-z'` | F = 2F1(a, b; c; z) rewritten by the edge ``to`` ("euler", "pfaff", "1-z", "1/z", "1/(1-z)", "1-1/z") as a sum of 2F1 heads with Gamma coefficients and principal branch factors. |
+| `to` | str | `'1-z'` | the edge: 'euler', 'pfaff', '1-z', '1/z', '1/(1-z)' or '1-1/z' |
 
 ## Errors
 

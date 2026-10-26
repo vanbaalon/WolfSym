@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Each series is a `viz.band` between the running totals; extra keyword options go to every band.
+
 ## Examples
 
 ### Basic examples
@@ -32,8 +36,12 @@ fig.spec.to_dict()['plots'][-1]['data']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `x` |  | `None` |  |
-| `normalize` |  | `False` |  |
+| `x` |  | `None` | x coordinates, one per column (default 0, 1, ...) |
+| `normalize` |  | `False` | scale every column so that the series sum to 1 |
+
+## Related functions
+
+[`viz.list_polar`](viz.list_polar.md) · [`viz.errorbar`](viz.errorbar.md) · [`viz.band`](viz.band.md) · [`viz.bubble`](viz.bubble.md) · [`viz.area`](viz.area.md)
 
 ## Guides
 

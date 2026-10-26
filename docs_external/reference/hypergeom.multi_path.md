@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom`
 
+## Details
+
+- Points are tuples with one entry per variable; an entry is a number or an exact (re, im) pair of rationals. Floats are taken at their exact binary values.
+
 ## Examples
 
 ### Basic examples

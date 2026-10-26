@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.polylog`
 
+## Details
+
+- Two equivalent inputs: signed indices (−2 means index 2 with sign −1), or positive indices with `signs=(±1, …)`, one sign per index.
+- The value is a certified ball (`output='ball'`, default); divergent words (s1 = 1 with sign +1) raise.
+
 ## Definition
 
 $$\zeta(s_1,\ldots,s_k) = \sum_{n_1 > \cdots > n_k \ge 1} \prod_{j=1}^{k} \frac{\sigma_j^{\,n_j}}{n_j^{|s_j|}},\qquad \sigma_j = \operatorname{sign}(s_j),$$

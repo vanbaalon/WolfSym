@@ -1,10 +1,11 @@
 # Local interaction
 
-Stage 4 adds selectors, direct locators, pinned probes, linked row selection,
+The interaction layer (Stage 4) provides selectors, direct locators, pinned probes, linked row selection,
 parameter animation, undo/redo and replay. HTML runs offline without Python,
 a kernel, a server, a CDN or a TeX installation. The existing zoom buttons,
 wheel/pinch zoom, pan and direct axis ranges remain available. One **Interact**
 menu contains the extra controls. A composed document uses one menu for all panels.
+Every function named here has a reference page with its options and executed examples: see the [plotting reference](reference/guide-visualization.md).
 
 ![A moving Gaussian with a bounded locator](images/stage4-locator-controls.png)
 

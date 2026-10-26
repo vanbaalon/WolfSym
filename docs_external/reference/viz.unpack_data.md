@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Recover original binary rows, never the display aggregation.
+
 ## Examples
 
 ### Basic examples
@@ -31,7 +35,11 @@ viz.unpack_data(viz.overlay(lp, lq), plot=1)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `plot` |  | `0` |  |
+| `plot` |  | `0` | index of the packed plot in the figure |
+
+## Related functions
+
+[`viz.large_heatmap`](viz.large_heatmap.md) · [`viz.verify_publication`](viz.verify_publication.md) · [`viz.large_list_plot`](viz.large_list_plot.md) · [`viz.with_numeric_backend`](viz.with_numeric_backend.md) · [`viz.VisualSpec`](viz.VisualSpec.md)
 
 ## Guides
 

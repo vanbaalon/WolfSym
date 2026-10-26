@@ -7,7 +7,7 @@ flags of 2F1 and terminating series summed exactly; the ordinary functions raise
 lower-parameter pole, where the regularized forms are finite. Derivatives and series in z are closed forms;
 hyper_simplify rewrites special cases (polynomials, elementary, Bessel, erf, incomplete gamma, elliptic K/E,
 Gauss/Kummer/Bailey values) only when their preconditions are decided. 341 reference points agree with
-Mathematica 15 to at least 45 digits, including the points on the cuts.
+Mathematica 15 to at least 45 digits, including the points on the cuts. `evaluate(..., backend='arb')` is Arb's direct method; `hyper_eval` plans a certified route also where it stops (q+1Fq at |z| >= 1 and at z = 1, far parameter shifts, resonant limits, divergent series under a stated summation) and says how (`plan.explain()`). Appell heads take `convention='principal'` (the radial continuation, cuts from below; default) or `'mathematica'` (Mathematica's AppellF3 sheet where its rule is known). User guide: docs_external/hypergeometric.md.
 
 ## Heads
 
@@ -41,6 +41,13 @@ Mathematica 15 to at least 45 digits, including the points on the cuts.
 ## Parameter derivatives
 
 - [`hypergeom.pfq_derivative_node`](hypergeom.pfq_derivative_node.md) — ∂^μ1/∂a1^μ1 ⋯ ∂^νq/∂bq^νq pFq(a; b; z) as the derivative node hypergeometricPFQDerivative (the fixed heads' derivative heads for 0F1, 1F1, 2F1).
+
+## Results, plans and batches
+
+- [`hypergeom.HyperResult`](hypergeom.HyperResult.md) — the result of hyper_eval: value, trust, plan, digits, sheet, path, warnings, enclosure, relation, method, crosscheck.
+- [`hypergeom.Plan`](hypergeom.Plan.md) — an evaluation plan from hyper_plan: the chosen route, the candidates with status and reason, cost and condition estimates; explain(), execute(digits), replay(), to_dict().
+- [`hypergeom.hyper_eval_batch`](hypergeom.hyper_eval_batch.md) — hyper_eval of every expression with the plan cache on: nearby inputs with the same signature reuse the method of the first plan.
+- [`hypergeom.plan_appell`](hypergeom.plan_appell.md) — the plan of an Appell head with numerical arguments: special_case, appell_series, pfaffian_transport or mpmath (what hyper_plan does for appellF1..F4).
 
 ## Tutorial
 

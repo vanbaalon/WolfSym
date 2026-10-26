@@ -59,7 +59,7 @@ hyper_mb_representation(hypergeometric2F1(r(1, 3), r(1, 3), r(1, 2), z), z=-3).X
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `z` |  | `None` |  |
+| `z` |  | `None` | a value for the head's argument (X = -z in the integrand) |
 
 ## Algorithms and credits
 

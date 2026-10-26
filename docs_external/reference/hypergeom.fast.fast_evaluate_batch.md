@@ -45,10 +45,10 @@ fast_evaluate_batch([G], [z], [[0.5], [3.0]], digits=10, tol=1e-11, threads=1,
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `digits` | int | `12` | Statuses: fast points are ``finite`` with ``certified=False`` and the error estimate as radius; Arb points are ``finite`` with ``certified=True`` (the Arb radius plus the rounding of the midpoint); points that reach neither are ``precisionExhausted`` (value and estimate kept), poles ``nonfinite``, no method ``unsupported``. ``digits`` (at most 15) sets tol = 10^-digits unless ``tol`` is given. |
-| `tol` | float \| None | `None` | Statuses: fast points are ``finite`` with ``certified=False`` and the error estimate as radius; Arb points are ``finite`` with ``certified=True`` (the Arb radius plus the rounding of the midpoint); points that reach neither are ``precisionExhausted`` (value and estimate kept), poles ``nonfinite``, no method ``unsupported``. ``digits`` (at most 15) sets tol = 10^-digits unless ``tol`` is given. |
-| `threads` |  | `None` |  |
-| `fallback` | str | `'arb'` |  |
+| `digits` | int | `12` | requested digits, at most 15 (sets tol = 10^-digits unless tol is given; above 15 the function returns None) |
+| `tol` | float \| None | `None` | relative tolerance of the error estimate (overrides digits) |
+| `threads` |  | `None` | worker threads of the fast path (None: automatic for large batches) |
+| `fallback` | str | `'arb'` | 'arb' (default), 'flag' or 'reference', as in hyper_fast |
 
 ## Related functions
 

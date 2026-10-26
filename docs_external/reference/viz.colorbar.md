@@ -33,9 +33,9 @@ viz.colorbar(0, 10, label='v', colors=('#ff0000', '#0000ff'), panels=['panel:0',
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `label` |  | `''` |  |
-| `colors` |  | `"('#3067c9', '#f7f9fc', '#b94d31')"` |  |
-| `panels` |  | `'()'` |  |
+| `label` |  | `''` | label of the colorbar (LaTeX allowed) |
+| `colors` |  | `"('#3067c9', '#f7f9fc', '#b94d31')"` | color stops from the minimum to the maximum |
+| `panels` |  | `'()'` | ids of the panels the colorbar describes (empty: the whole document) |
 
 ## Related functions
 

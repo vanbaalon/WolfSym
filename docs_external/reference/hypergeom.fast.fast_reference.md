@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom.fast`
 
+## Details
+
+- hyper_fast with fallback='reference': every point by Arb at a relative radius ≤ 10^−digits, midpoints rounded to double (status `arb`). Used as the oracle of the fast-path benchmarks.
+
 ## Examples
 
 ### Basic examples

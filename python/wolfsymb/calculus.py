@@ -1556,7 +1556,10 @@ def _interior_poles(f: Expr, x: Expr, a, b):
         return
     for r in roots:
         if abs(mp.im(r)) < mp.mpf(10) ** -30 * max(1, abs(r)) and lo < mp.re(r) < hi:
-            raise UnsupportedDomainError(f"integrate: the integrand has a pole at x = {mp.nstr(mp.re(r), 15)} inside "
+            from fractions import Fraction
+            q = Fraction(mp.nstr(mp.re(r), 40)).limit_denominator(10 ** 6)
+            shown = str(q) if abs(mp.re(r) - mp.mpf(q.numerator) / q.denominator) < mp.mpf(10) ** -25 else mp.nstr(mp.re(r), 15)
+            raise UnsupportedDomainError(f"integrate: the integrand has a pole at x = {shown} inside "
                                          "the interval: the integral diverges (a principal value is not taken here)")
 
 

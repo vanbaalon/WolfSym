@@ -85,8 +85,8 @@ F.resonant_locus()['conditions']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `x` |  | `None` |  |
-| `y` |  | `None` |  |
+| `x` |  | `None` | the symbol of the first variable (default: the symbol x) |
+| `y` |  | `None` | the symbol of the second variable (default: the symbol y) |
 
 ## Algorithms and credits
 

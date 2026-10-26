@@ -10,7 +10,7 @@
 
 ## Details
 
-- Options: `"resolution"` (16 to 256 cells per axis, default 64; a value outside is an error), `"title"`, `"xlabel"`, `"ylabel"`, `"width"`, `"height"`, `"theme"`, `"parameters"`, `"label"` (the colorbar label), `"component"`. `"quality"` is rejected here (internal `TypeError`). Colors, levels and masks are not options in scripts: use `viz.density` from Python.
+- Options: `"resolution"` (16 to 256 cells per axis, default 64; a value outside is an error), `"title"`, `"xlabel"`, `"ylabel"`, `"width"`, `"height"`, `"theme"`, `"parameters"`, `"label"` (the colorbar label), `"component"`. Any other option, `"quality"` included, is a script error naming the accepted forms. Colors, levels and masks are not options in scripts: use `viz.density` from Python.
 - The color range is estimated from a 9 x 9 grid at creation and then kept. Nonfinite cells are masked. The field is a raster layer in exports; axes and text stay vector.
 - The value is a `Figure`; the echo is `Figure(<schema>, <width>x<height>, <hash>)` (the hash identifies the specification). It is stored in the script's figure list (at most 64 per script, used by `wolfsymb run --figures` and `--md`).
 - Mathematica: `DensityPlot[f, {x, a, b}, {y, c, d}]`.

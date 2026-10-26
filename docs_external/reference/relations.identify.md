@@ -5,6 +5,12 @@
 
 *Module:* `wolfsymb.relations`
 
+## Details
+
+- Finds an integer relation between x and the basis (LLL by default, `method='pslq'` for PSLQ) and solves it for x; returns (expression, Relation, Proof).
+- The expression is a numerical candidate unless `Proof.status == 'proved'` (the relation was proved exactly by `prove_relation`, e.g. by zeta_reduce).
+- `integrate` uses the same machinery for definite integrals it identifies numerically (message W_IDENTIFIED).
+
 ## Examples
 
 ### Basic examples

@@ -46,10 +46,10 @@ multi_eval(H, (R(1, 10), R(1, 20)), digits=20).value
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `base` |  | `1` |  |
-| `parameters` |  | `None` | ``parameters``: symbols that are parameters (default: every free symbol of the ratios other than the indices); ``values``: optional {parameter: exact number} used by the numerics. |
-| `name` |  | `''` | ``name`` is for display. |
-| `values` |  | `None` | ``parameters``: symbols that are parameters (default: every free symbol of the ratios other than the indices); ``values``: optional {parameter: exact number} used by the numerics. |
+| `base` |  | `1` | c_0, the coefficient of z^0 (default 1) |
+| `parameters` |  | `None` | the symbols that are parameters (default: every free symbol of the ratios other than the indices) |
+| `name` |  | `''` | a display name |
+| `values` |  | `None` | numbers for the parameters, used by the numerics (multi_eval, multi_germ, ...) |
 
 ## Algorithms and credits
 

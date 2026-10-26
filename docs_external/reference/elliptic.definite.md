@@ -52,10 +52,10 @@ definite(1/sqrt(1 - x**3), x, 0, 1, sample=None, form='auto', conditions=None, s
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `sample` | dict | `None` | parameter values inside the region of validity |
-| `form` | str | `'auto'` | "auto", "legendre" or "carlson" |
-| `conditions` |  | `None` |  |
-| `signed` |  | `False` |  |
+| `sample` | dict | `None` | parameter values inside the region of validity; they orient the factors of the radicand |
+| `form` | str | `'auto'` | "auto" (the shorter verified form), "legendre" (F, E, Π) or "carlson" (R_F, R_D, R_J, R_C) |
+| `conditions` | list \| None | `None` | a list that receives the region of validity (each oriented factor nonnegative at the finite limits, the poles off the interval, lo < hi); None: not reported |
+| `signed` | bool | `False` | True: Carlson's homogeneous forms with explicit odd powers of (hi − lo), valid for hi on either side of lo (used for antiderivatives with a root as base point); False: the ordinary U-forms, valid for lo < hi |
 
 ## Algorithms and credits
 
@@ -70,4 +70,4 @@ definite(1/sqrt(1 - x**3), x, 0, 1, sample=None, form='auto', conditions=None, s
 
 ## Guides
 
-[Integration and elliptic integrals](guide-integration.md)
+[Integration, summation and elliptic integrals](guide-integration.md)

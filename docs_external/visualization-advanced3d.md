@@ -1,12 +1,13 @@
 # Advanced 3D fields, sections and volumes
 
-Stage 6 extends the offline 3D scene with arbitrary half-space clipping,
+The advanced 3D layer (Stage 6) extends the offline 3D scene with arbitrary half-space clipping,
 mesh sections, scalar slices, sampled implicit surfaces, vector fields,
 streamlines and regular scalar volumes. It retains the compact three-button
 camera toolbar, offline vector mathematics, local workers, undo/replay,
 composition and explicit export provenance. No running kernel or remote service
 is used after HTML export. The reference generator is
 [`graphics_advanced3d.py`](../examples/graphics_advanced3d.py).
+Every function named here has a reference page with its options and executed examples: see the [plotting reference](reference/guide-visualization.md).
 
 Gallery thumbnails and the reference generator's `--images` PNGs are captured
 from the offline browser renderer. They retain the initial camera, colored

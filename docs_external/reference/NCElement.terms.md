@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- Each word is the list of generator names of a normal-ordered monomial (the order fixed by the algebra's rewriting rules); the empty word is the scalar part.
+- Coefficients are expressions in the algebra's parameters, so `terms()` is the way to read a result without parsing its printed form.
+
 ## Examples
 
 ### Basic examples

@@ -59,9 +59,9 @@ True
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `from_` |  | `0` | ``from_``/``to``: a singular point (0, 1, "infinity") — its canonical Frobenius basis (``hyper_system(F) .local_basis(point)``) — or an ordinary point (the jet basis there). |
-| `to` |  | `1` | ``from_``/``to``: a singular point (0, 1, "infinity") — its canonical Frobenius basis (``hyper_system(F) .local_basis(point)``) — or an ordinary point (the jet basis there). |
-| `path` |  | `None` |  |
+| `from_` |  | `0` | the source: a singular point (0, 1, 'infinity': its Frobenius basis) or an ordinary point (the jets) |
+| `to` |  | `1` | the target point, as from_ |
+| `path` |  | `None` | an exact polygon from from_ to to (default: the segment; to or from infinity along the negative real axis); Infinity(direction) marks the end at infinity |
 | `digits` | int | `30` | correct significant digits of numerical results |
 
 ## Algorithms and credits

@@ -1,7 +1,7 @@
 # EtaAlgebra.Sigma
 
 > `E.Sigma(f)`  
-> Σ[F], the inverse of the difference operator: Σ[F](u + i) − Σ[F](u) = F(u) (default convention).
+> Σ[F], the inverse of the difference operator: `Σ[F](u + i) − Σ[F](u) = F(u)` (default convention).
 >
 > `EtaAlgebra(u, convention="C1").Sigma(f)`  
 > inverts F(u) − F(u + i) instead.
@@ -16,7 +16,7 @@
 
 ## Definition
 
-With the default convention, $\Sigma[F](u+i) - \Sigma[F](u) = F(u)$; e.g. $\Sigma[u^{-s}] = -\eta_s(u)$ and $\Sigma[u^{-t}\eta_w(u+i)] = -Z_w\,\eta_{w,(t,Z_w)}(u)$.
+With the default convention, $\Sigma[F]\,(u+i) - \Sigma[F]\,(u) = F(u)$; e.g. $\Sigma[u^{-s}] = -\eta_s(u)$ and $\Sigma[u^{-t}\eta_w(u+i)] = -Z_w\,\eta_{w,(t,Z_w)}(u)$.
 
 ## Examples
 

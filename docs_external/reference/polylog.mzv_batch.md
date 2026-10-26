@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.polylog`
 
+## Details
+
+- Words are tuples of indices (negative = alternating). Words sharing suffixes share their nested sums, so a batch is cheaper than separate calls.
+- `method='auto'` picks Hölder convolution or Akhilesh's double tails by predicted cost (`polylog.mzv_method` shows the choice).
+
 ## Examples
 
 ### Basic examples

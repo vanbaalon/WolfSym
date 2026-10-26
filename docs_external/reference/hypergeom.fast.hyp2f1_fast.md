@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.hypergeom.fast`
 
+## Details
+
+- A thin wrapper of hyper_fast with the kind fixed; options (`regularized`, `tol`, `fallback`, `threads`, `max_prec`, ...) are passed through. Returns a FastResult; branches as the heads.
+- 2F1: cut (1, ∞), continuous from below (as Mathematica).
+
 ## Examples
 
 ### Basic examples

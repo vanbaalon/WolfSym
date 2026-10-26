@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.hypergeom`
 
+## Details
+
+- Singular locus: z_i = 0, z_i = 1, z_i = z_j; for d = 2 F_D is Appell's F1. Parameters left out stay symbolic (a, b1..bd, c); `b` is a list whose entries may be None.
+
 ## Examples
 
 ### Basic examples
@@ -39,8 +43,8 @@ lauricella_fd(variables=symbols('p q'), d=2).rank
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `variables` |  | `None` | the variables (None: the free symbols) |
-| `d` | int \| None | `None` |  |
+| `variables` |  | `None` | the d variable symbols (default z1, ..., zd) |
+| `d` | int \| None | `None` | the number of variables (default: len(b), else len(variables), else 3) |
 
 ## Algorithms and credits
 

@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Drawn as a scene of primitives derived from the supplied data; extra keyword options are figure options such as `title`, `xlabel`, `ylabel`, `width`, `height` and `theme`. Each primitive carries its source values as metadata (shown on hover).
+
 ## Examples
 
 ### Basic examples
@@ -31,7 +35,11 @@ fig.spec.to_dict()['yrange']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `height` |  | `0.08` |  |
+| `height` |  | `0.08` | length of the rug ticks in y units |
+
+## Related functions
+
+[`viz.kde`](viz.kde.md) · [`viz.box`](viz.box.md) · [`viz.survival`](viz.survival.md) · [`viz.violin`](viz.violin.md) · [`viz.ecdf`](viz.ecdf.md)
 
 ## Guides
 

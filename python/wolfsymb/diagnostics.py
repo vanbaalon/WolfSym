@@ -141,18 +141,25 @@ ERRORS = {
         example='w.expand((w.symbol("x") + w.symbol("y"))**10, budget=w.Budget(nodes=5))'),
     "E_BRANCH_REQUIRED": dict(
         meaning="A value off the principal sheet was asked for without a continuation path.",
-        causes=["hyper_eval at a point on a branch cut with sheet= but no path."],
-        fixes=["Pass a ContinuationPath (or continue a germ along one); plain calls use the principal branch."],
+        causes=["An Appell or Horn function at a point whose radial path from the origin meets the singular locus "
+                "(the point is on a cut of the principal sheet) and the side is not fixed.",
+                "A germ, transport or asymptotic expansion asked for another sheet without `path=`."],
+        fixes=["Pass a ContinuationPath (`path=`, `hyper_continue`, `hypergeom.multi_continue`) that fixes the side "
+               "of the cut; plain calls use the principal branch."],
         example=None),
     "E_PARAMETER_POLE": dict(
         meaning="The function has a pole at these parameter values (e.g. 2F1 with c = 0, -1, -2, ...).",
-        causes=["A lower parameter at a non-positive integer without a terminating upper parameter."],
-        fixes=["Use the regularized function (hypergeometric2F1Regularized) or hyper_laurent for the jet."],
-        example=None),
+        causes=["A lower parameter at a non-positive integer without a terminating upper parameter.",
+                "2F1 at z = 1 with Re(c - a - b) <= 0 (the series diverges there)."],
+        fixes=["Use the regularized function (hypergeometric2F1Regularized), `hypergeom.hyper_laurent` for the "
+               "Laurent jet in the parameter, or `hypergeom.hyper_parameter_limit` for a combined limit."],
+        example='w.hyper_eval(w.parse("hypergeometric2F1(1, 1, -1, 1/2)"))'),
     "E_RESONANCE": dict(
         meaning="Parameters on a resonant locus: separate connection terms diverge, only their combined limit exists.",
-        causes=["c - a - b or a - b an integer in a connection formula."],
-        fixes=["hyper_parameter_limit computes the combined Laurent limit (logarithmic terms)."],
+        causes=["c - a - b or a - b an integer in a connection formula of 2F1.",
+                "A Horn system whose rank drops at these parameters."],
+        fixes=["`hypergeom.hyper_parameter_limit(F, at=1)` computes the combined limit (with its logarithmic terms); "
+               "evaluation by `hyper_eval` chooses such routes itself."],
         example=None),
     "E_SINGULAR_SHIFT": dict(
         meaning="A parameter-shift step crosses a singular divisor of the contiguity operators.",
@@ -161,18 +168,26 @@ ERRORS = {
         example=None),
     "E_NO_STABLE_RECURRENCE": dict(
         meaning="No numerically stable direction for the parameter recurrence was found.",
-        causes=["The wanted solution is dominant in both directions' analysis, or the analysis is inconclusive."],
-        fixes=["Use method='auto' or 'flint'; the planner falls back to direct evaluation or continuation."],
+        causes=["Forward recurrence would lose too many digits and no minimal solution is decided.",
+                "The requested solution is dominant but forward recurrence is ill-conditioned, or Olver's algorithm "
+                "did not reach the accuracy.", "A degenerate recurrence (a leading or trailing coefficient vanishes)."],
+        fixes=["Compute independent anchors near the target, or evaluate the target directly (`hyper_eval`, whose "
+               "planner chooses another route); `solution=\"minimal\"` when the minimal solution is meant."],
         example=None),
     "E_NO_CERTIFIED_METHOD": dict(
         meaning="No method certifies an enclosure here.",
-        causes=["A regime outside Arb's coverage and without a bounded continuation."],
-        fixes=["Ask for certified=False to get a heuristic value marked W_HEURISTIC."],
-        example=None),
+        causes=["A regime outside Arb's coverage and without a bounded continuation.",
+                "A divergent pFq (p > q + 1) evaluated without a summation prescription."],
+        fixes=["`hyper_plan(...).explain()` lists the routes and why each failed.",
+               "For a divergent series pass `summation=\"mb\"` (Mellin-Barnes, certified for p = q + 2) or "
+               "`summation=\"borel\"` (heuristic).",
+               "`certified=False` admits heuristic values, marked with the message W_HEURISTIC."],
+        example='w.hyper_eval(w.hyper([1, 1, 1], [], w.rational(1, 2)))'),
     "E_BOUNDARY_DATA": dict(
         meaning="Too few anchor values for the order of the recurrence or ODE.",
-        causes=["A second-order recurrence with one anchor."],
-        fixes=["Give as many independent anchors as the order (or let the planner compute them)."],
+        causes=["A second-order recurrence with one anchor (and no declared minimal solution)."],
+        fixes=["Give as many independent anchors as the order, e.g. y(n0) and y(n0 + 1), declare "
+               "`solution=\"minimal\"` with one anchor, or let the planner compute them (`hyper_eval`)."],
         example=None),
     "E_INTERNAL": dict(
         meaning="An internal invariant failed: a bug in WolfSymb.",

@@ -61,12 +61,12 @@ len(fig.spec.to_dict()['plots'][0]['data'])
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `samples` |  | `257` |  |
+| `samples` |  | `257` | number of sample points, an integer from 2 to 2048 |
 | `backend` |  | `'arb'` | how the result is computed (see the forms above) |
 | `digits` |  | `30` | correct significant digits of numerical results |
-| `component` |  | `'re'` |  |
+| `component` |  | `'re'` | the part of the sampled value that is plotted: "re", "im" or "abs" |
 | `time_limit` |  | `None` | seconds before the evaluation stops with `TimeBudgetExceeded` (None: no limit) |
-| `cancel` |  | `None` |  |
+| `cancel` |  | `None` | a callable checked between bounded chunks; when it returns True the computation stops and the figure keeps the finished part (it is never saved) |
 
 ## Related functions
 

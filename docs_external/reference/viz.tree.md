@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.graph` with a layered layout (leaves spaced evenly, parents centred over their children). Drawn as a scene of primitives derived from the supplied data; extra keyword options are figure options such as `title`, `xlabel`, `ylabel`, `width`, `height` and `theme`. Each primitive carries its source values as metadata (shown on hover).
+
 ## Examples
 
 ### Basic examples
@@ -31,8 +35,8 @@ fig.spec.to_dict()['data_context']['nodes']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `root` |  | `None` |  |
-| `labels` |  | `None` |  |
+| `root` |  | `None` | the root node (default: the unique node without a parent) |
+| `labels` |  | `None` | mapping node -> display label (default: the node itself) |
 
 ## Related functions
 

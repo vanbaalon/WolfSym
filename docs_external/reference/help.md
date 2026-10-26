@@ -47,6 +47,7 @@ ellipticE                    the complete elliptic integral of the first kind, p
 ellipticF                    The incomplete elliptic integrals F(φ|m) and E(φ|m), parameter m = k².
 ellipticK                    the complete elliptic integral of the first kind, parameter m.
 ellipticPi                   The elliptic integral of the third kind Π(n; φ|m).
+telescoping.ellipticMoment   Moments of the complete elliptic integrals over the modulus (G&R 6.14x), exactly.
 ```
 
 ### Scope
@@ -79,7 +80,7 @@ More: help('integrate', full=True)
 help('integrat')
 ```
 ```text
-no help for 'integrat'; did you mean integrate, integerQ, sinIntegral, logIntegral?
+no help for 'integrat'; did you mean integrate, floor, integerQ, sinIntegral, logIntegral?
 ```
 
 ### Options
@@ -123,8 +124,8 @@ More: help('diff', full=True)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `obj` |  | `None` |  |
-| `full` | bool | `False` | Prints help: the usage card, the full page (full=True), or for a pattern with * or ? the matching names with their summaries; any other object falls back to Python's help. |
+| `obj` |  | `None` | What to show: a function name, alias or Mathematica name ('ellipticK', 'Integrate'), a glob pattern with * or ? ('*elliptic*', listing the matching names), or a function object; any other object falls back to Python's help(), and None (default) prints the overview of the help commands. |
+| `full` | bool | `False` | False (default) prints the usage card (forms, options, one example); True prints the whole page: details, options table, conventions, errors, numerics, all examples and related functions. |
 
 ## Related functions
 

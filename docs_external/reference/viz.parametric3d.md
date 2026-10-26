@@ -10,7 +10,7 @@
 
 ## Details
 
-- The range is `t=(symbol, lo, hi)`, or `variable=symbol` with the default `t=(0, 2 pi)`; `(lo, hi)` alone does not name the variable and fails (`undeclared/unsupported expression`). Surfaces: `viz.parametric_surface`.
+- The range is `t=(lo, hi)` when the parameter is the free symbol named `t`, `t=(symbol, lo, hi)` for another symbol, or `variable=symbol` with the default range 0 to 2 pi. Surfaces: `viz.parametric_surface`.
 
 ## Examples
 
@@ -47,11 +47,11 @@ n = fig.spec.to_dict()['three']['nodes'][0]
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `t` |  | `'(0, 6.283185307179586)'` |  |
+| `t` |  | `'(0, 6.283185307179586)'` | parameter range: (lo, hi) of the range, or (symbol, lo, hi) when the variable is not the free symbol of that name |
 | `variable` |  | `None` | the variable the operation acts in |
-| `parameters` |  | `None` |  |
-| `resolution` |  | `256` |  |
-| `label` |  | `''` |  |
+| `parameters` |  | `None` | a mapping symbol -> `viz.slider(...)`, `viz.selector(...)` or a fixed number for the parameters of the expressions |
+| `resolution` |  | `256` | samples along the curve |
+| `label` |  | `''` | legend label (LaTeX allowed) |
 
 ## Related functions
 

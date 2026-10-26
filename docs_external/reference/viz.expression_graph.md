@@ -35,7 +35,7 @@ len(fig.spec.to_dict()['algebra']['graphs'][0]['nodes'])
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `max_nodes` |  | `256` |  |
+| `max_nodes` |  | `256` | largest number of DAG nodes drawn, 1 to 256 |
 
 ## Related functions
 

@@ -13,13 +13,11 @@ import pytest
 
 HELP = Path(__file__).resolve().parents[2] / "python" / "wolfsymb" / "_help.json"
 
-# Script names without a ws example: operators and plotting names (documented with the plotting reference).
+# Script names without a ws example: the operators (documented in the scripts guide). The plotting names have ws
+# examples on their pages (visualization.py).
 WS_ALLOWLIST = {
     **{op: "operator key of the interpreter, documented in the scripts guide" for op in
        ("+", "-", "*", "/", "^", "neg", "list", "set")},
-    **{n: "plotting name, documented by the plotting reference (visualization.py)" for n in
-       ("plot", "plot3d", "listPlot", "contourPlot", "densityPlot", "parametricPlot", "gridPlot", "overlayPlot",
-        "samplePlot", "enclosurePlot", "savePlot", "publishPlot", "slider", "expressionGraph", "tensorNetwork")},
 }
 
 # Options that are not demonstrated by an explicit call.

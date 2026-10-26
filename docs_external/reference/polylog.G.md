@@ -5,6 +5,12 @@
 
 *Module:* `wolfsymb.polylog`
 
+## Details
+
+- Letters and the argument are exact complex numbers (integers, Fractions, Gaussian rationals or exact expressions); trailing-zero words are regularised as usual (G(0,…,0; y) = logⁿ y / n!).
+- Values come from Taylor path continuation with certified error bounds; on a cut `side` chooses y + i0 (+1, default) or y − i0 (−1).
+- `mpl(y, a1, …)` is the expression head of the same function.
+
 ## Examples
 
 ### Basic examples

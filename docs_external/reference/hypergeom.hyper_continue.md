@@ -88,8 +88,8 @@ hyperContinue(hypergeometric2F1(1, 1, 2, z), {1/2, 1 - I, 2}, 20)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `digits` | int \| None | `None` | correct significant digits of numerical results |
-| `precision_bits` | int \| None | `None` |  |
+| `digits` | int \| None | `None` | correct digits of the jet at the end (default: the germ's digits) |
+| `precision_bits` | int \| None | `None` | the same target in bits (used when digits is not given) |
 
 ## Errors
 

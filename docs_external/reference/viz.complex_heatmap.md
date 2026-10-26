@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.heatmap`: extra keyword options such as `norm`, `levels`, `show_colorbar`, `label`, `mask` and the figure options (`title`, `width`, `height`, `theme`, ...) apply.
+
 ## Examples
 
 ### Basic examples
@@ -33,10 +37,14 @@ p = fig.spec.to_dict()['plots'][0]
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `x` |  | `None` |  |
-| `y` |  | `None` |  |
-| `component` |  | `'abs'` |  |
-| `domain_coloring` |  | `True` |  |
+| `x` |  | `None` | cell edges along x, or (lo, hi) for evenly spaced cells |
+| `y` |  | `None` | cell edges along y, or (lo, hi) for evenly spaced cells |
+| `component` |  | `'abs'` | scalar shown when domain_coloring=False: "abs" (default), "re", "im", "arg" or "logabs" |
+| `domain_coloring` |  | `True` | color by the phase with a cyclic palette (True, default); False: a scalar color map of `component` |
+
+## Related functions
+
+[`viz.complex_grid`](viz.complex_grid.md) · [`viz.complex_list`](viz.complex_list.md) · [`viz.complex_contour`](viz.complex_contour.md) · [`viz.complex_parametric`](viz.complex_parametric.md) · [`viz.complex_density`](viz.complex_density.md)
 
 ## Guides
 

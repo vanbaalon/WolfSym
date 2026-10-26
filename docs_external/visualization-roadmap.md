@@ -4,6 +4,9 @@ The existing curve renderer is the starting point. Every stage must retain
 standalone offline HTML, explicit numerical trust, native expression provenance,
 LaTeX labels, portable specifications and regression coverage.
 
+All ten stages are complete. This page records the stage contracts and acceptance evidence; for usage start
+from the [graphics guide](visualization.md) and the [plotting reference](reference/guide-visualization.md).
+
 | Stage | Deliverable | Completion gate | Status |
 |---|---|---|---|
 | 1 | Immutable 2D scene model and primitives: points, lines, arrows, polygons, rectangles, circles/ellipses/disks, typed Bézier paths, LaTeX/plain text, embedded raster images; styles, groups, affine transforms, clipping, coordinate frames, primitive inspection and compact interactive camera/range controls. | All primitives render from Python and JSON in offline HTML and SVG; curve annotations work; export parity, validation and browser tests pass. | Complete |

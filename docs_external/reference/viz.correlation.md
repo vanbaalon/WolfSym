@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.heatmap`: extra keyword options such as `norm`, `levels`, `show_colorbar`, `label`, `mask` and the figure options (`title`, `width`, `height`, `theme`, ...) apply.
+
 ## Examples
 
 ### Basic examples
@@ -32,7 +36,11 @@ fig.spec.to_dict()['data_context']['labels']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `labels` |  | `None` |  |
+| `labels` |  | `None` | column labels shown on both axes (default "1", "2", ...; a dict input supplies them) |
+
+## Related functions
+
+[`viz.joint_plot`](viz.joint_plot.md) · [`viz.bar`](viz.bar.md) · [`viz.kde2d`](viz.kde2d.md) · [`viz.pie`](viz.pie.md) · [`viz.hexbin`](viz.hexbin.md)
 
 ## Guides
 

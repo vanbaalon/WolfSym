@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Events are (label,start,end[,lane]); naive dates use the explicit timezone.
+
 ## Examples
 
 ### Basic examples
@@ -31,7 +35,11 @@ fig.spec.to_dict()['scales']['x']['timezone']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `timezone` |  | `'UTC'` |  |
+| `timezone` |  | `'UTC'` | IANA time zone (e.g. "Europe/Berlin") in which naive dates and times are read; times are stored as Unix seconds |
+
+## Related functions
+
+[`viz.time_series`](viz.time_series.md) · [`viz.ohlc`](viz.ohlc.md) · [`viz.calendar_heatmap`](viz.calendar_heatmap.md) · [`viz.ternary`](viz.ternary.md) · [`viz.radar`](viz.radar.md)
 
 ## Guides
 

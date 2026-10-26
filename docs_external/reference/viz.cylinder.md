@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Every 3D primitive takes `name`, `label`, `color`, `opacity`, `wireframe`, `size`, `width`, `transform` (a `viz.Transform3D`) and `metadata`; positions are in scene units. Show primitives with `viz.graphics3d([...])`.
+
 ## Examples
 
 ### Basic examples
@@ -29,9 +33,13 @@ viz.graphics3d([viz.cylinder(start=(0, 0, 0), end=(0, 0, 2), radius=0.5)]).spec.
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `start` |  | `'(0, 0, -1)'` |  |
-| `end` |  | `'(0, 0, 1)'` |  |
-| `radius` |  | `0.3` |  |
+| `start` |  | `'(0, 0, -1)'` | center of the first end face |
+| `end` |  | `'(0, 0, 1)'` | center of the second end face |
+| `radius` |  | `0.3` | radius of the cylinder |
+
+## Related functions
+
+[`viz.cuboid`](viz.cuboid.md) · [`viz.cone`](viz.cone.md) · [`viz.sphere`](viz.sphere.md) · [`viz.polygon3d`](viz.polygon3d.md) · [`viz.arrow3d`](viz.arrow3d.md)
 
 ## Guides
 

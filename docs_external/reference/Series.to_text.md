@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- `repr(s)` and `str(s)` follow the current syntax (`set_syntax`, `syntax(...)`); to_text chooses the projection explicitly.
+
 ## Examples
 
 ### Basic examples

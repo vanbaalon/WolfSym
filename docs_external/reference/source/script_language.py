@@ -279,7 +279,7 @@ ENTRIES = [
                    "unity: `sum[k : 0 .. inf](binomial(n, 3 k))` is (2^n + 2 cos(n pi/3))/3, `sum[k : 0 .. n](k binomial(n, 2 k))` "
                    "is n 2^(n - 3) for n >= 2 (piecewise below); terminating sums that stop at n/2 or (n - 1)/2 by parity "
                    "are summed to infinity or split by parity, (-1)^k binomial(n, 2 k) gives 2^(n/2) cos(pi n/4). Symbols "
-                   "declared positive (and `summation.closed_sum(..., assume=\"n > 1\")`) decide the convergence conditions "
+                   "declared positive (`assume(n > 0)` in scripts; `summation.closed_sum(..., assume=\"n > 1\")` in Python) decide the convergence conditions "
                    "of the summation theorems (Gauss: Re(c - a - b) > 0). Results with polygamma(1, 1/4) are written with "
                    "Catalan (`sum[k : 0 .. inf]((-1)^k/(2 k + 1)^2)` is Catalan).",
                    "A divergent sum, a pole inside the range or a summand without a closed form is an error that says why "
@@ -296,7 +296,7 @@ ENTRIES = [
                                              "%ws\nsum[k : 0 .. inf](1/(factorial(k) factorial(k + 1)))\n"
                                              "sum[k : 0 .. inf](pochhammer(a, k) pochhammer(b, k)/(pochhammer(c, k) factorial(k)) z^k)\n"
                                              "sum[k : 0 .. inf]((-1)^k/factorial(2 k + 1))\nsum[k : 0 .. n](x^k/factorial(k))"]},
-          related=["product", "table", "hyper_simplify"], guides=G, setup=S),
+          related=["product", "table", "summation.closed_sum", "hyper_simplify"], guides=G + ["integration"], setup=S),
 
     entry("product", [("product[k : a .. b](e)", "the product of e for k = a, ..., b."),
                       ("product[k : list](e)", "the product over the elements of a list.")],
@@ -308,7 +308,7 @@ ENTRIES = [
           examples={"Basic examples": ["%ws\nproduct[k : 1 .. 5](k)\nproduct[k : 1 .. 0](k)"],
                     "Symbolic body": ["%ws\nproduct[k : 1 .. 3](x + k)\nexpand(product[k : 1 .. 3](x + k))"],
                     "Symbolic bounds": ["%ws\nproduct[k : 1 .. n](k)\nproduct[k : 1 .. n](k + 1/2)"]},
-          related=["sum", "table"], guides=G, setup=S),
+          related=["sum", "table", "summation.closed_product"], guides=G + ["integration"], setup=S),
 
     entry("lim", [("lim[x -> a](e)", "the limit of e as x approaches a (a may be inf).")],
           module="wolfsymb.script", aliases=["Limit"],

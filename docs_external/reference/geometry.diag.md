@@ -11,6 +11,11 @@
 
 *Module:* `wolfsymb.geometry`
 
+## Details
+
+- Matrices are plain lists of rows of expressions, the form `Metric` accepts.
+- `inverse` uses Gauss–Jordan elimination with every entry brought to canonical rational form; a singular matrix raises.
+
 ## Examples
 
 ### Basic examples

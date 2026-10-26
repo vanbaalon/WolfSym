@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- Exponents are powers of (x − a), or of 1/x for an expansion at ∞; a prefactor x^α or exp(P) is not included (it multiplies every term). Only the terms below the O-term are listed; `Series.coefficient` reads one exponent.
+
 ## Examples
 
 ### Basic examples

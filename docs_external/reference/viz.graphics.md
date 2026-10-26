@@ -46,17 +46,17 @@ d = fig.spec.to_dict()
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `x` |  | `'(-1, 1)'` |  |
-| `y` |  | `'(-1, 1)'` |  |
-| `title` |  | `''` |  |
-| `xlabel` |  | `'x'` |  |
-| `ylabel` |  | `'y'` |  |
-| `width` |  | `840` |  |
-| `height` |  | `500` |  |
-| `theme` |  | `'paper'` |  |
-| `axes` |  | `True` |  |
-| `aspect` |  | `'equal'` |  |
-| `clip_to_view` |  | `True` |  |
+| `x` |  | `'(-1, 1)'` | (lo, hi) of the visible x range in data coordinates |
+| `y` |  | `'(-1, 1)'` | (lo, hi) of the visible y range in data coordinates |
+| `title` |  | `''` | figure title (LaTeX allowed; empty: no title) |
+| `xlabel` |  | `'x'` | x axis label (LaTeX allowed) |
+| `ylabel` |  | `'y'` | y axis label (LaTeX allowed) |
+| `width` |  | `840` | figure width in pixels |
+| `height` |  | `500` | figure height in pixels |
+| `theme` |  | `'paper'` | "paper", "explore", "talk" or "dark" |
+| `axes` |  | `True` | draw the axes and ticks |
+| `aspect` |  | `'equal'` | "equal" (one data unit has the same length on both axes) or "auto" (fill the plot area) |
+| `clip_to_view` |  | `True` | clip the primitives to the plot area |
 
 ## Related functions
 

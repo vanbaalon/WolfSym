@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.list_plot`: extra keyword options set the series style (`color`, `label`, `ids`, `marker_size`, ...) and the figure (`title`, `xlabel`, `ylabel`, `width`, `height`, `theme`, scales and ticks).
+
 ## Examples
 
 ### Basic examples
@@ -33,7 +37,11 @@ fig.spec.to_dict()['data_context']['sigma']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `sigma` |  | `1` |  |
+| `sigma` |  | `1` | the ellipse is the sigma contour of the sample covariance (0 < sigma <= 10); no distributional confidence is claimed |
+
+## Related functions
+
+[`viz.residual`](viz.residual.md) · [`viz.histogram2d`](viz.histogram2d.md) · [`viz.pp`](viz.pp.md) · [`viz.density_histogram`](viz.density_histogram.md) · [`viz.qq`](viz.qq.md)
 
 ## Guides
 

@@ -1,6 +1,6 @@
 # WolfSymb kernel semantics
 
-Version 0.1, 22 October 2026. This is the contract the scalar kernel is implemented and tested against. Where this document and the code disagree, the code has a bug.
+Version 0.1, 22 October 2026, updated 26 October 2026. This is the contract the scalar kernel is implemented and tested against. Where this document and the code disagree, the code has a bug.
 
 ## 1. Objects and identity
 
@@ -63,7 +63,7 @@ The constants are `pi`, `E` (= `exp(1)`), `EulerGamma` and `Catalan` (Catalan's 
 | `gradient`, `hessian`, `jacobian` | `gradient` uses reverse mode: adjoints are propagated from the root once, so the cost does not grow with the number of variables. `hessian` applies reverse mode over the gradient and is filled symmetrically. `jacobian` uses forward mode per row, sharing one traversal between the row's variables; matrices with at least 10⁵ entries run in parallel. |
 | `substitute(e, map)` | Simultaneous replacement of symbols only. |
 | `replace(e, old, new)` | Structural replacement of subtrees, without patterns. |
-| `equivalent(a, b)` | Tri-state answer. `True` when L0 or the canonical rational form proves equality (trust `exact`, uncertified until the trusted checker exists). `False` only with a rational witness point in the symbols' assumption domain where both sides are defined and differ (trust `certified`). `Unknown` otherwise; `bool(Unknown)` raises. |
+| `equivalent(a, b)` | Tri-state answer. `True` when L0, the canonical rational form (non-rational atoms as independent indeterminates) or, for trigonometric, hyperbolic and exponential functions of ℚ(i)-linear arguments, the exponential form proves equality. `False` only with a witness point in the symbols' assumption domain where both sides are defined and differ (exactly, or by a ball that excludes zero). `Unknown` otherwise; `bool(Unknown)` raises. With `evidence=True` the answer carries `trust` (`"certified"` for every decision, `None` for `Unknown`; there is no separate trusted checker yet), the witness and the deciding step. |
 | `evaluate(e, subs, backend)` | `"exact"` substitutes values; `"arb"` evaluates in ball arithmetic and raises the precision until the requested digits are reached. It is never used to decide exact equality. |
 
 Parallel kernels use `set_threads(n)` worker threads (default: min(hardware threads, 4)). Results are byte-identical for every thread count. The parallel term engine expands a sum of at least 64 terms in chunks on the worker threads (8 threads: 3.4× on a sum of 128 products) and adds the canonical parts. Operations whose work per term is small (`substitute`, `diff`) stay serial, because shared interning made them slower in parallel.
@@ -74,7 +74,7 @@ A series of f at x = a (or x → +∞) is `prefactor · Σ c_k t^(k/den) + O(t^(
 
 - **Order** n keeps the terms with exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`). With a prefactor, the order applies to the series part. `series(..., terms=k)` returns the first k nonzero terms instead.
 - **Coefficients** are exact and canonical. They may contain parameters, constants (`log(2)`, `zeta(3)`, γ_E) and `log(x)` (logarithmic terms). Exponents may be fractional (Puiseux series).
-- **Prefactors** are non-analytic factors kept outside: `x^α` for symbolic α, and `exp(P)` for a principal part P. Sums of terms with different prefactors are not supported.
+- **Prefactors** are non-analytic factors kept outside: `x^α` for symbolic α, and `exp(P)` for a principal part P. Sums of terms with different prefactors expand into a `SeriesSum` (see *Mixed prefactors* below).
 - **Laziness.** Coefficients are computed on demand. When terms cancel, more terms are computed; there is no order guessing and no restart.
 - **Fast path.** Numeric expressions at high orders (≥ 24) use FLINT's quasi-linear truncated series arithmetic. It falls back to the lazy engine outside its vocabulary.
 - **Branches.** Expansions assume t → 0⁺ along the real axis, with principal branches.
@@ -99,7 +99,7 @@ A series of f at x = a (or x → +∞) is `prefactor · Σ c_k t^(k/den) + O(t^(
 
 ### 5.3 Commutative quotient rings
 
-`solve(equations, unknowns)` returns the solutions of a zero-dimensional system with rational coefficients through a rational univariate representation: a linear form t of the unknowns (the last unknown when it generates the quotient algebra, otherwise a random combination), the squarefree polynomial m with m(t) = 0, and unknown = g(t)/m'(t). It is computed modulo primes from the degrevlex basis (multiplication matrix of t, Berlekamp–Massey, generating-series numerators) and accepted when a further prime reproduces it. `len` counts distinct solutions, `dimension` counts them with multiplicity (the multiplicity of a solution is that of its t-value as a root of the minimal polynomial of t). Exact values are rationals, square roots, or `AlgebraicNumber` (a polynomial in a numbered root of an irreducible factor of m, numbered as Mathematica's `Root`); numerical values are certified balls. Gaussian coefficients are supported (primes p ≡ 1 mod 4, both embeddings of i; certified complex roots by `acb_poly_find_roots`); for them `real()` returns the solutions whose coordinates are real to the requested accuracy, marked `certified=False`. Positive-dimensional systems raise `UnsupportedDomainError` naming the dimension and independent unknowns (see `ideal_dimension`); parameters are not supported.
+`solve(equations, unknowns)` returns the solutions of a zero-dimensional system with rational coefficients through a rational univariate representation: a linear form t of the unknowns (the last unknown when it generates the quotient algebra, otherwise a random combination), the squarefree polynomial m with m(t) = 0, and unknown = g(t)/m'(t). It is computed modulo primes from the degrevlex basis (multiplication matrix of t, Berlekamp–Massey, generating-series numerators) and accepted when a further prime reproduces it. `len` counts distinct solutions, `dimension` counts them with multiplicity (the multiplicity of a solution is that of its t-value as a root of the minimal polynomial of t). Exact values are rationals, square roots, or `AlgebraicNumber` (a polynomial in a numbered root of an irreducible factor of m, numbered as Mathematica's `Root`); numerical values are certified balls. Gaussian coefficients are supported (primes p ≡ 1 mod 4, both embeddings of i; certified complex roots by `acb_poly_find_roots`); for them `real()` returns the solutions whose coordinates are real to the requested accuracy, marked `certified=False`. Systems with parameters (symbols that are not unknowns) and positive-dimensional systems (the independent unknowns, from `ideal_dimension`, join the parameters) return `ParametricSolutions`: the generic solutions over ℚ(parameters) from a lex basis in shape position, with sufficient `conditions` (polynomials in the parameters; where none vanishes the generic solutions are exactly the solutions), `cases()` for the special values and `at(values)` for a specialisation.
 
 `quotient_ring(generators, relations, order="lex")` is K[x₁, …, xₙ]/(relations) over K = ℚ(i)(parameters). Every symbol or atom that is not a generator is a **parameter**, so dividing by g or by u + i/2 is allowed; an atom that contains a generator, such as `sin(x)` or `sqrt(x)`, is rejected.
 
@@ -165,12 +165,50 @@ A series of f at x = a (or x → +∞) is `prefactor · Σ c_k t^(k/den) + O(t^(
 
 Series print in FacetIR as terms in ascending powers of t followed by `O(t^end)`, and in Mathematica as the exact `SeriesData[x, x0, {c...}, nmin, nmax, den]`.
 
-**LibraryLink.** The library `WolfSymbLink` and the package `mathematica/WolfSymb.wl` let Mathematica call the kernel in-process.
+**Mathematica.** The package `mathematica/WolfSymb.wl` defines one `W`-function per translated Mathematica function (`WIntegrate`, `WSum`, …), evaluated by a persistent WolfSymb session (`wolfsymb mathematica-server`); see [WolfSymb in Mathematica](mathematica.md).
+
+**LibraryLink.** The library `WolfSymbLink` and the same package let Mathematica call the C++ kernel in-process, without Python.
 - `WolfSymbRun[expr]` holds `expr` unevaluated, sends its InputForm to `run`, and reads back the result.
 - The wrappers are `WSSeries`, `WSLimit`, `WSTogether`, `WSCancel`, `WSFactor`, `WSExpand` and `WSD`.
 - Symbols that are not WolfSymb identifiers (Module variables such as `x$12`, symbols in other contexts) travel under temporary names and are mapped back.
 - Errors give a `WolfSymb::err` message and `$Failed`.
 - `mathematica/TestBridge.wl` holds the bridge tests.
+
+### 5.9 Integration and summation
+
+`integrate(f, x)` and `integrate(f, x, a, b)` (the guide is [integration and summation](definite-integration.md)):
+
+- **Checked results.** An antiderivative is differentiated and compared with f before it is returned (exactly, or numerically for rewritings that hold by construction such as log B → log(B²)/2). A definite integral is compared with the numerical integral (certified Arb quadrature where it applies) at sample values of the parameters; a candidate that disagrees is discarded. `wolfsymb.definite.lastMethod()` names the method and trust of the last definite integral.
+- **No constant of integration.** Antiderivatives of real integrands are real and continuous wherever the integrand is finite: logarithms of sign-changing functions become log(B²)/2, arctangents that jump where tan(x/2) passes through ∞ are rewritten; logarithms of polynomials keep their usual form (log x for 1/x). Rational functions give real logarithms and arctangents, or a `rootSum` over the poles (Mathematica's `RootSum`) when the roots have no compact radicals.
+- **Non-elementary integrals.** With `special=True` (default) answers may contain erf, Ei, li, Si, Ci, Shi, Chi, Fresnel integrals, Li₂, 2F1 and elliptic integrals. With `special=False` an integral that the Risch algorithm proves non-elementary raises `NonElementaryError` (`E_NOT_ELEMENTARY`) with the proof in `err.data`.
+- **Elliptic integrals** use Mathematica's parameter m = k²: `ellipticF(phi, m)`, `ellipticE(phi, m)`, `ellipticPi(n, phi, m)`, `ellipticK(m)`; principal values as Mathematica. `wolfsymb.elliptic.GR` converts from Gradshteyn–Ryzhik's modulus k. Legendre forms obtained by Carlson's reduction are valid on the region of the sample point (between the roots); `assume=` states the region.
+- **Parameters.** `assume="a > b > 0"` (inequality chains, `&&`) fixes the region of the parameters; without it a region-dependent result is `piecewise(value, region, integral(...))` and a result valid only under a convergence condition is `piecewise(value, condition, divergent())`.
+- **Principal values and poles.** An integral that diverges at simple poles on the real path returns its Cauchy principal value with the message `W_PRINCIPAL`. A non-integrable singularity inside the interval is refused (`UnsupportedDomainError`); the integral is not silently given a principal value.
+- **Identification.** As a last resort a definite integral may be identified numerically: an integer relation with a basis of constants found at 50 digits and re-checked to 80 digits, reported with `W_IDENTIFIED`. Such a value is a numerical identification, not a proof.
+- **Refusals.** When no method applies, `UnsupportedDomainError` names the most specific reason (divergence first); `err.data["refusals"]` lists every route's reason.
+- **Sums.** `sum[k : a .. b](f)` in scripts and `wolfsymb.summation.closed_sum(f, k, a, b)` in Python give closed forms (polynomial, geometric, rational summands through polygamma and ζ(2j); hypergeometric terms by Gosper, Zeilberger with Hyper and the classical summation theorems; multisection with roots of unity). Infinite sums must converge, and the conditions of a summation theorem must be decided (`assume=`, or symbols declared positive); otherwise the hypergeometric head stays. Hypergeometric closed forms are checked at several values of the bound (exactly or numerically).
+
+### 5.10 Hypergeometric functions
+
+The heads `hypergeometric0F1`, `hypergeometric1F1`, `hypergeometricU`, `hypergeometric2F1`, `hypergeometricPFQ`, their `...Regularized` forms and `appellF1` … `appellF4` have Mathematica's names, argument order and principal values (the guide is [hypergeometric functions](hypergeometric.md)).
+
+- **Branch cuts.** q+1Fq (2F1, 3F2, …) has the cut z ∈ (1, ∞) and is continuous from below there (the value at z = 3 is the limit from Im z < 0, as Mathematica and the DLMF); U has the cut (−∞, 0] and is continuous from above; the Appell heads use the radial continuation with cuts approached from below. `convention="mathematica"` matters only for the Appell heads, where it reproduces Mathematica's `AppellF3` sheet in the region where its rule is known.
+- **Parameters.** The ordinary function raises `ParameterPole` (`E_PARAMETER_POLE`) at a lower parameter 0, −1, −2, … unless the series terminates first (an upper parameter −n gives a polynomial, Mathematica's convention); the regularized function is entire in the parameters and is never substituted silently.
+- **Evaluation.** `evaluate(..., backend="arb")` uses Arb's direct method: certified, but it refuses q+1Fq at |z| ≥ 1 and divergent series (`NoCertifiedMethod`). `hyper_eval` plans a route (transformations, parameter shifts, ODE transport, expansions, unit-argument and Appell routes) and returns a `HyperResult` with its trust; `certified=True` (default) never returns a heuristic value. A divergent series (p > q + 1) has no value unless a summation is stated (`summation="mb"` or `"borel"`).
+
+### 5.11 Trust vocabulary
+
+Results say how far they can be trusted, with the same words everywhere:
+
+| Word | Meaning | Where |
+|---|---|---|
+| exact | computed by exact arithmetic (L0, canonical rational forms, exact linear algebra); multi-modular steps are accepted when a further prime reproduces them (§5.3) | most symbolic operations |
+| certified | proved by exact computation or by a ball that provably contains the value or excludes zero | `equivalent(..., evidence=True)`, `Ball(certified=True)`, `tensor_reduce(..., certify=True)` |
+| verified (numerical check) | an exact candidate compared with a certified numerical value at sample points; a disagreement discards it | `integrate` (definite), `lastMethod()` |
+| symbolically_certified, numerically_enclosed | an exact value; a ball that provably contains the value | hypergeometric results |
+| numerically_crosschecked | independent numerical routes agree, without a proof | hypergeometric results |
+| identified (numerical) | found by an integer-relation search and re-checked at higher precision; a candidate, not a proof (`W_IDENTIFIED`) | `integrate`, `relations.identify` |
+| heuristic | an estimate without a bound (`W_HEURISTIC`) | mpmath fallbacks, Borel sums, the FP64 fast path before its recheck, browser plots |
 
 ### η-functions and multiple zeta values (ETA-1)
 
@@ -299,7 +337,7 @@ WolfSymb has no syntax of its own. Text is **FacetIR** ([github.com/vanbaalon/fa
 | sum, product, power | `+`, `*`, `^`; Surface printing uses `-`, `/` and `sqrt` |
 | rational p/q | `rat` atom `p/q` (Core and Object), `rat(p, q)` (Strict), `p/q` (Surface) |
 | i, π, γ_E, e | `I`, `pi`, `EulerGamma`, `exp(1)` |
-| derivative of a user function | `diff[x](f(x, y))` when the arguments are distinct symbols, else `fderiv(f, seq{n...}, args...)` |
+| derivative of a user function | `diff[x](f(x, y))` when the arguments are distinct symbols; otherwise Surface prints primes, `f'(x^2)`, and Core and Strict write `fderiv(f, seq{n...}, args...)` |
 
 - Reading applies L0 only. The one exception is `diff[...](...)`, which is evaluated, because a derivative of a general expression has no unevaluated form in the kernel.
 - FacetIR heads outside this vocabulary (binders, sets, `rule`, `@`-attributes) and operation heads (`simplify`, `expand`, …) raise `UnsupportedInterchangeError` and are never guessed.
@@ -328,15 +366,14 @@ Deterministic CBOR with schema version 1. Nodes are listed in post-order (childr
 
 ## 8. Errors
 
-Every error derives from `WolfSymbError` and carries a stable code:
-
-`E_PARSE`, `E_DESERIALIZATION`, `E_ARITY`, `E_DECLARATION_CONFLICT`, `E_ASSUMPTION`, `E_CONTEXT_MISMATCH`, `E_EXACTNESS`, `E_DIVISION_BY_ZERO`, `E_UNSUPPORTED_DOMAIN`, `E_UNSUPPORTED_INTERCHANGE`, `E_CONVENTION_REQUIRED`, `E_NUMERICAL_PRECISION`, `E_BUDGET_EXPANSION`, `E_BUDGET_TIME`.
+Every error derives from `WolfSymbError` and carries a stable code (`E_PARSE`, `E_ARITY`, `E_UNSUPPORTED_DOMAIN`, `E_NOT_ELEMENTARY`, `E_PARAMETER_POLE`, `E_BUDGET_TIME`, …) and a payload, `err.to_dict()`: code, class, message, where (function, argument, file, line, column), hint, did-you-mean suggestions, the error page and data. Messages (warnings) have codes of their own (`W_PRINCIPAL`, `W_IDENTIFIED`, `W_HEURISTIC`, …) and can be silenced or collected (`wolfsymb.messages`). The full list, one page per code, is [errors/index.md](errors/index.md); the guide is [help, errors and messages](help-and-errors.md).
 
 Codes are part of the versioned API.
 
 ## 9. Known limitations of v0.1
 
-- Characteristic p: the polynomial layer reduces modulo p (through `modulus=p` or a context of characteristic p), but expression constructors stay exact over ℚ(i). Indexed tensors are not supported (planned for v2).
+- Characteristic p: the polynomial layer reduces modulo p (through `modulus=p` or a context of characteristic p), but expression constructors stay exact over ℚ(i).
 - Quotient rings with parameters use Buchberger's algorithm over ℚ(i)(parameters); large parametric bases are slow (F4 on the block order generators ≫ parameters is available as engine "f4" but can explode). Confluence checks for indexed families are bounded by a label window.
-- Atoms are treated as algebraically independent in canonical rational forms, so identities among them (`sin^2 + cos^2 = 1`, `exp(2x) = exp(x)^2`) give `Unknown`, never a wrong `False`.
-- Budgets limit term counts and time (`time_limit`, `budget(seconds=...)`); `Budget.nodes` is declared but not yet enforced.
+- Atoms are treated as algebraically independent in canonical rational forms (`together`, `cancel`), so `together(sin(x)^2 + cos(x)^2)` stays as it is. `equivalent` and `simplify` decide trigonometric and exponential identities through exponential forms; identities among other atoms (Γ(x + 1) = x Γ(x)) give `Unknown`, never a wrong `False`.
+- Budgets limit term counts, time and result size (`time_limit`, `budget(terms=..., seconds=..., nodes=...)`; a result over `nodes` raises `NodeBudgetExceeded`).
+- Browser plots evaluate in float64 and cover elementary functions; special functions are plotted through Arb samples (`viz.sample_plot`) or certified enclosures (`viz.enclosure_plot`).

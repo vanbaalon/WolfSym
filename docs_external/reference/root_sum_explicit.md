@@ -44,7 +44,7 @@ root_sum_explicit(root_sum(t**4 + 1, t*log(x - t), t), max_leaves=40)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `max_leaves` | int | `600` |  |
+| `max_leaves` | int | `600` | largest leaf count of an explicit form that replaces a rootSum term (default 600); a longer explicit form is not used and the rootSum stays. |
 
 ## Returns
 
@@ -56,4 +56,4 @@ An expression; rootSum terms without a compact explicit form are kept.
 
 ## Guides
 
-[Integration, differential equations and variational calculus](guide-derivations.md) · [Integration and elliptic integrals](guide-integration.md)
+[Integration, differential equations and variational calculus](guide-derivations.md) · [Integration, summation and elliptic integrals](guide-integration.md)

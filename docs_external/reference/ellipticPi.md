@@ -74,4 +74,4 @@ N(ellipticPi(1/3, 1/2), 10)
 
 ## Guides
 
-[Integration and elliptic integrals](guide-integration.md)
+[Integration, summation and elliptic integrals](guide-integration.md)

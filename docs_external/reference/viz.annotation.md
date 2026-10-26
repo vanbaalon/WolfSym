@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Place a label and its arrow together, keeping the arrow aimed at target.
+- Coordinates use the containing frame; offset and arrow dimensions are pixels. An omitted position starts near target. Automatic layout may change the label position and arrow direction, but never the target.
+
 ## Examples
 
 ### Basic examples
@@ -31,13 +36,17 @@ n = viz.graphics([p]).spec.to_dict()['scene'][0]
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `position` |  | `None` |  |
-| `offset` |  | `None` |  |
-| `math` |  | `True` |  |
-| `anchor` |  | `'middle'` |  |
-| `placement` |  | `'auto'` |  |
-| `head_size` |  | `10` |  |
-| `target_gap` |  | `8` |  |
+| `position` |  | `None` | position of the label in the containing frame (default: the target, displaced by `offset`) |
+| `offset` |  | `None` | displacement of the label in pixels (default (64, -48) when no position is given, else (0, 0)) |
+| `math` |  | `True` | typeset the text as LaTeX math (False: plain text) |
+| `anchor` |  | `'middle'` | horizontal anchor of the text at its position: "start", "middle" or "end" |
+| `placement` |  | `'auto'` | "auto" (default) lets the layout move the label and turn the arrow (never the target); "fixed" keeps the label where it is |
+| `head_size` |  | `10` | arrow head size in pixels (1 to 100) |
+| `target_gap` |  | `8` | gap in pixels between the arrow tip and the target (0 to 100) |
+
+## Related functions
+
+[`viz.text`](viz.text.md) · [`viz.image`](viz.image.md) · [`viz.bezier`](viz.bezier.md) · [`viz.group`](viz.group.md) · [`viz.path`](viz.path.md)
 
 ## Guides
 

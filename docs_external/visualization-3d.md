@@ -1,11 +1,12 @@
 # Core 3D graphics
 
-Stage 5 adds native-expression surfaces, parametric surfaces and curves, indexed
+The 3D layer (Stage 5) provides native-expression surfaces, parametric surfaces and curves, indexed
 meshes, supplied point clouds and 3D drawing primitives. Figures retain their
 symbolic sources and run offline after export. Three.js 0.186.1, its camera
 controls and ray caster are bundled with the renderer; mathematical labels use
 the bundled MathJax SVG glyphs. No kernel, server, CDN, font download or TeX
 installation is required in the browser.
+Every function named here has a reference page with its options and executed examples: see the [plotting reference](reference/guide-visualization.md).
 
 ![Interactive native-expression surface](images/stage5-surface.png)
 

@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Points are (x, y, z); `name`, `label`, `color`, `opacity`, `size`, `metadata` and `transform` style the point cloud, the other options go to `viz.graphics3d`.
+
 ## Examples
 
 ### Basic examples
@@ -31,7 +35,7 @@ fig.spec.to_dict()['three']['nodes'][0]['ids']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `ids` |  | `None` |  |
+| `ids` |  | `None` | point identities, one per point (default "0", "1", ...) |
 
 ## Related functions
 

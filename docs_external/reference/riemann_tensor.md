@@ -45,6 +45,18 @@ tensor_reduce(covariant_derivative(ric(a, -b, c), -a) - covariant_derivative(Rm(
 = 0
 ```
 
+### Scripts
+
+```ws
+L := indexSpace("L", 4)
+indices(L, a, b, c, d)
+R := riemannTensor(L)
+tensorReduce(R(a, b, c, d) + R(a, c, d, b) + R(a, d, b, c))
+```
+```text
+0
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

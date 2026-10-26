@@ -10,38 +10,60 @@ A pending abort offers **Force stop**. Force stop terminates the process group a
 
 ## Script command
 
-```text
+<!-- doc-example: skip (abort() stops the run on purpose; the Python block below runs the same script and catches the stop) -->
+```ws
 kept := 7
 before := 11
 abort()
 kept := 999
 ```
 
-The last assignment is not executed. In the same interpreter a later `result := kept + before` gives 18. Every `Interpreter.run` creates a fresh abort scope, so this also works outside a notebook. `keep_going=True` does not swallow abort.
+The last assignment is not executed. In the same interpreter a later `result := kept + before` gives 18. Every
+`Interpreter.run` creates a fresh abort scope, so this also works outside a notebook. `keep_going=True` does not
+swallow abort.
 
-Completed assignments and side effects are retained. The assignment whose right hand side is interrupted is not committed, but mutable containers, files, external processes or callbacks are not transactionally rolled back. No unfinished result is exported as a successful notebook artifact.
+```python
+import io
+import wolfsymb as w
+from wolfsymb.script import Interpreter
+
+out = io.StringIO()
+session = Interpreter(out, echo=True)
+try:
+    session.run("kept := 7\nbefore := 11\nabort()\nkept := 999\n", "<cell 1>")
+except w.errors.OperationAborted as stop:
+    print(stop.code)                                   # E_ABORTED
+session.run("result := kept + before\nresult\n", "<cell 2>")
+print(out.getvalue().strip().splitlines()[-1].strip())  # 18
+```
+
+Completed assignments and side effects are retained. The assignment whose right hand side is interrupted is not
+committed, but mutable containers, files, external processes or callbacks are not transactionally rolled back.
+No unfinished result is exported as a successful notebook artifact.
 
 ## Python API
 
 ```python
+import threading
 import wolfsymb as w
 
+x, y, z = w.symbols("x y z")
 handle = w.AbortController()
+threading.Timer(0.2, handle.abort).start()   # a control/UI thread requests the stop (or: w.abort(handle))
 try:
     with w.abort_scope(handle):
         result = w.expand((1 + x + y + z)**80 * (1 + x - y)**50)
-except w.errors.OperationAborted:
-    pass
+except w.errors.OperationAborted as stop:
+    print("aborted:", stop.code, handle.requested)   # aborted: E_ABORTED True
 
-# From a different control/UI thread while the scope is executing:
-# handle.abort()                 # or w.abort(handle)
 # Existing expressions and declarations are still usable after the scope ends.
 next_result = w.diff(x**3, x)
+print(next_result)                                    # 3 * x^2
 ```
 
 A handle is one-shot. It is never reset while a worker could still hold it. Use a new handle for the next request. A request sent before a calculation enters its scope is observed when it begins; the same aborted handle cannot be reused to run another calculation. Nested scopes inherit outer cancellation and restore the previous scope on exit. `check_abort()` is a checkpoint for Python algorithms. `abort()` without a handle aborts the current innermost scope; outside a scope it returns False and never interrupts unrelated work.
 
-`OperationAborted` has code `E_ABORTED` and derives from `KeyboardInterrupt`, deliberately bypassing ordinary `except Exception` algorithm fallback handlers. Catch it explicitly at an evaluation boundary. It is distinct from deadline errors (`TimeBudgetExceeded`, `E_BUDGET_TIME`) and the legacy process-wide `interrupt_all()`.
+`OperationAborted` has code `E_ABORTED` and derives from `KeyboardInterrupt`, deliberately bypassing ordinary `except Exception` algorithm fallback handlers. Catch it explicitly at an evaluation boundary. It is distinct from deadline errors (`TimeBudgetExceeded`, `E_BUDGET_TIME`, from `time_limit` or `Budget(seconds=...)`) and the legacy process-wide `interrupt_all()`. The reference page [abort](reference/abort.md) lists every form with examples.
 
 ## Native C++ API
 
@@ -55,6 +77,11 @@ Cancellation is cooperative. A single FLINT/Arb call, foreign callback or other 
 
 Aborted means stopped, not paused. You can continue research with the retained context, inspect completed script state or rerun a changed expression. Resuming a long factorization or integration from its exact internal step needs algorithm-specific checkpoints; this release does not save a native call stack or serialize internal algorithm state.
 
-## Evidence
+## Tests
 
-The complete native test suite passes (83 cases), including four targeted tests with 17 assertions for one-shot behavior, nested scopes, independent threads, parallel cancellation and pool reuse. Focused Python tests cover immutable expression/CBOR/context preservation, external abort of expansion and a script loop, retained bindings/functions and repeated execution. WFolio tests verify the same PID/session survives, old artifacts stay readable, late request fencing and explicit force-stop loss of state. The browser workflow aborts a real expansion and evaluates a function using earlier bindings in the same session.
+The native tests (`tests/cpp/test_abort.cpp`) cover one-shot behaviour, nested scopes, independent threads,
+parallel cancellation and pool reuse. The Python tests (`tests/unit/test_abort.py`) cover the preservation of
+immutable expressions, CBOR data and contexts, external abort of an expansion and of a script loop, retained
+bindings and functions, and repeated execution. WFolio's own tests verify that the worker process and session
+survive a Stop, that old artifacts stay readable, that late requests are fenced, and that Force stop loses the
+state explicitly.

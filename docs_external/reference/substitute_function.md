@@ -7,7 +7,7 @@
 
 ## Details
 
-- `replace` only replaces the subtree y(x); substitute_function also replaces diff[x](y(x)) and higher derivatives by the derivatives of g.
+- `replace` only replaces the subtree y(x); substitute_function also replaces `diff[x](y(x))` and higher derivatives by the derivatives of g.
 
 ## Examples
 

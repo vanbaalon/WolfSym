@@ -405,3 +405,176 @@ for _e in ENTRIES:
         _e.aliases = sorted(set(_e.aliases) | {_al})
         _e.examples.setdefault("Scripts", []).append("%ws\n" + _ws)
 del _e, _al, _ws
+
+# ---- option texts (per option; the docstrings state several in one paragraph)
+_TOL = "relative tolerance of the fast path's error estimate; points above it are recomputed by Arb (default 1e-10)"
+_THREADS = "worker threads of the fast path (None: automatic for large batches)"
+_TITLE = "the figure title (None: generated from F)"
+_W = "the figure width in pixels"
+_H = "the figure height in pixels"
+_XR = "the real-part range (min, max) of the sampled rectangle"
+_YR = "the imaginary-part range (min, max) of the sampled rectangle"
+_RES = "grid points per axis"
+_BASE = "the exact base point of the loops (default: 1/2 for the points 0 and 1)"
+OPTION_TEXT = {
+    "hypergeom.fast.hyper_fast": {
+        "regularized": "True: the regularized form pFq / prod Gamma(b_j) (not for U)",
+        "tol": "relative tolerance of the error estimate; points above it go to the fallback (default 1e-12)",
+        "fallback": "'arb' (default: recompute failing points by Arb at 64, 128, ... bits), 'flag' (only mark them "
+                    "inexact) or 'reference' (Arb for every point)",
+        "threads": _THREADS,
+        "p": "number of upper parameters (kind 'pfq')",
+        "q": "number of lower parameters (kind 'pfq')",
+        "max_prec": "the largest Arb precision in bits tried by the fallback before a point is flagged (default 2048)",
+        "method": "force one 2F1 route (one of FAST_METHODS; for testing)",
+        "certified_limit": "q+1Fq points beyond the disk that the fast routes do not resolve are recomputed by the "
+                           "certified planner when there are at most this many (default 64; fallback='arb' only), "
+                           "else they stay inexact"},
+    "hypergeom.fast.fast_evaluate_batch": {
+        "digits": "requested digits, at most 15 (sets tol = 10^-digits unless tol is given; above 15 the function "
+                  "returns None)",
+        "tol": "relative tolerance of the error estimate (overrides digits)",
+        "threads": _THREADS,
+        "fallback": "'arb' (default), 'flag' or 'reference', as in hyper_fast"},
+    "hypergeom.fast.FastPlanCache": {"maxsize": "the number of parsed heads kept (oldest dropped first; default 4096)"},
+    "viz.hyper_complex_plot": {"x": _XR, "y": _YR, "resolution": _RES, "threads": _THREADS, "title": _TITLE,
+                               "width": _W, "height": _H},
+    "viz.hyper_plot": {
+        "x": "the real interval (min, max)", "samples": "number of sample points (default 400)",
+        "components": "the lines drawn: any of 're', 'im', 'abs', 'arg' (default ('re', 'im'))",
+        "tol": _TOL, "threads": _THREADS, "title": _TITLE, "width": _W, "height": _H,
+        "metadata": "a dict of extra entries for the figure's data_context"},
+    "viz.hyper_path": {"samples": "FP64 RK4 points per segment of the dense curve between the certified knots "
+                                  "(default 10)"},
+    "viz.hyper_plane": {
+        "x": _XR + " (default: around the path and the singular points)",
+        "y": _YR + " (default: around the path and the singular points)",
+        "resolution": _RES, "component": "'phase' (domain coloring, default), 'abs', 'logabs', 're', 'im' or 'arg'",
+        "digits": "target digits of the certified knots; segments are green at >= digits, amber at >= 60% of them, "
+                  "red below",
+        "samples": "FP64 points per path segment", "tol": _TOL, "threads": _THREADS, "title": _TITLE,
+        "hp": "a precomputed HyperPath (viz.hyper_path) to draw instead of computing one"},
+    "viz.hyper_path_values": {"title": _TITLE, "width": _W, "height": _H},
+    "viz.hyper_certainty": {"title": _TITLE, "width": _W, "height": _H},
+    "viz.hyper_monodromy_figure": {"basepoint": _BASE, "title": _TITLE},
+    "viz.hyper_sheets": {"basepoint": _BASE, "loops": "loops k = -loops..loops are drawn (default 2)",
+                         "title": _TITLE},
+    "viz.hyper_riemann": {
+        "around": "the singular point the sheets wind around (default: the branch point)",
+        "sheets": "number of sheets (1-5 for method 'lab'; default 3)",
+        "component": "the height of the 3D sheets: 're', 'im' (default) or 'abs'",
+        "x": _XR, "y": _YR, "resolution": _RES,
+        "path": "a continuation path (complex points) lifted onto its sheets",
+        "basepoint": _BASE,
+        "method": "'lab' (viz.complex_lab with riemann=True on F's elementary closed form), 'transport' (3D sheets "
+                  "from the certified monodromy and FP64 transport) or 'auto' (default: the laboratory when "
+                  "hyper_simplify finds a closed form)",
+        "clip": "the height range (min, max) kept in the 3D view (default: the central range plus a margin)",
+        "title": _TITLE},
+    "viz.hyper_explorer": {
+        "around": "the singular point for the sheets and monodromy panels (default: the branch point)",
+        "loops": "loops k = -loops..loops in the sheets panel (default 2)",
+        "x": _XR + " of the plane panel", "y": _YR + " of the plane panel", "resolution": _RES,
+        "samples": "FP64 points per path segment", "riemann": "True adds the Riemann-sheet panel",
+        "title": _TITLE, "width": _W},
+    "viz.appell_f1_slice": {
+        "x": "the x range of the real slice", "y": "the y range of the real slice",
+        "y0": "the fixed y of the complex x-plane panel (|y0| < 1)",
+        "resolution": _RES, "component": "the real-slice value shown: 're' (default), 'im' or 'abs'",
+        "complex_x": "the real-part range of the complex x-plane", "complex_y": "the imaginary-part range of the "
+                                                                                "complex x-plane",
+        "tol": _TOL, "threads": _THREADS, "title": _TITLE, "width": _W},
+}
+for _e in ENTRIES:
+    for _k, _v in OPTION_TEXT.get(_e.name, {}).items():
+        _o = _e.options.get(_k)
+        _e.options[_k] = dict(_o, doc=_v) if isinstance(_o, dict) else _v
+del _e
+
+# ---- details for the short records, and the result object of the fast path
+_FASTD = ("A thin wrapper of hyper_fast with the kind fixed; options (`regularized`, `tol`, `fallback`, `threads`, "
+          "`max_prec`, ...) are passed through. Returns a FastResult; branches as the heads.")
+_FIG = "Returns a Figure (`save('name.html')`, `show()`, `to_svg()`, `spec.to_dict()`)."
+_MORE_DETAILS = {
+    "hypergeom.fast.hyp2f1_fast": [_FASTD, "2F1: cut (1, ∞), continuous from below (as Mathematica)."],
+    "hypergeom.fast.hyp1f1_fast": [_FASTD, "1F1 is entire in z; large |z| by DLMF 13.7.2, Re z < 0 by Kummer's "
+                                           "transformation."],
+    "hypergeom.fast.hypu_fast": [_FASTD, "U: cut (−∞, 0], continuous from above."],
+    "hypergeom.fast.hyp0f1_fast": [_FASTD, "0F1 is entire in z; large |z| by the Hankel expansion of I_(b−1)(2√z)."],
+    "hypergeom.fast.hyppfq_fast": [_FASTD, "(p, q) = (0, 1), (1, 1), (2, 1) go to the dedicated kinds; q+1Fq beyond "
+                                           "|z| = 0.75 by the expansion at infinity or ODE transport; p > q + 1 "
+                                           "non-terminating is `unsupported`."],
+    "hypergeom.fast.fast_reference": ["hyper_fast with fallback='reference': every point by Arb at a relative "
+                                      "radius ≤ 10^−digits, midpoints rounded to double (status `arb`). Used as "
+                                      "the oracle of the fast-path benchmarks."],
+    "hypergeom.fast.fast_head": ["Parameters must be numeric (exact or closed numeric expressions); the argument "
+                                 "may be symbolic. Parameters are returned as complex doubles."],
+    "hypergeom.fast.hyper_fast_eval": ["With `z_values` the head's argument must be a symbol; with z_values=None "
+                                       "the argument must be numeric. Other options are passed to hyper_fast. "
+                                       "Script name `hyperFast`."],
+    "hypergeom.fast.hyper_fast_function": ["The callable has the attribute `kind` and accepts arrays; it is the "
+                                           "sampling hook of viz.hyper_complex_plot and viz.hyper_plot."],
+    "hypergeom.fast.FastPlanCache": ["`plan(expr)` parses a head once (counted in `hits`/`misses`); "
+                                     "`evaluate(exprs, **options)` groups heads with numeric arguments by (kind, "
+                                     "p, q, regularized) and makes one vectorised hyper_fast call per group."],
+    "viz.hyper_plot": ["Points that fail (pole, no method) are gaps. `viz.plot` of a single hypergeometric head "
+                       "delegates here.", _FIG],
+    "viz.hyper_plane": ["Without `path` the default loop around the branch point is drawn (as viz.hyper_path).",
+                        _FIG],
+    "viz.hyper_path_values": ["Returns the pair (values figure, argument figure); the argument is unwrapped "
+                              "(continuous along the path)."],
+    "viz.hyper_certainty": ["The ball radii come from the certified transport at the knots of a HyperPath "
+                            "(viz.hyper_path).", _FIG],
+    "viz.hyper_monodromy_figure": ["Entries are shown as midpoints, recognized as rationals or rational multiples "
+                                   "of 2πi (to 1e−9) where they are; the radii are in the metadata. `basis`: "
+                                   "'local' (Frobenius basis at the point) or 'jets' (at the base point).", _FIG],
+    "viz.hyper_sheets": ["The values F after k loops come from certified transport along the k-fold lasso; the "
+                         "constant step between neighbouring sheets is labelled when it is recognized.", _FIG],
+    "viz.hyper_riemann": ["method 'lab' needs an elementary closed form (hyper_simplify); 'transport' works for "
+                          "any germ: F_k = e₀ Φ(b → z) T^k Y(b) over the plane slit along rays from the singular "
+                          "points.", _FIG],
+    "viz.hyper_explorer": ["Panels: plane with path, values, argument, certainty, sheets and monodromy (when F has "
+                           "a branch point), Riemann sheets with riemann=True. One linked offline HTML document "
+                           "(`save('germ.html')`)."],
+}
+for _e in ENTRIES:
+    _e.details = list(_e.details) + _MORE_DETAILS.get(_e.name, [])
+del _e
+
+ENTRIES += [
+    entry("hypergeom.fast.FastResult",
+          [("FastResult", "the result of the fast path: values, error estimates, statuses and routes per point "
+                          "(numpy arrays of the broadcast shape of z).")],
+          module=MF, impl=f"{MF}.FastResult", aliases=["FastResult", "FAST_STATUS", "FAST_METHODS"],
+          summary="Per-point values, error estimates, statuses and routes of a fast hypergeometric evaluation.",
+          details=["`values` (complex128), `error` (absolute estimate; for Arb points the ball radius plus the rounding "
+                   "of the midpoint), `status` (indices into FAST_STATUS = fast, arb, inexact, nonfinite, "
+                   "unsupported), `method` (indices into FAST_METHODS: exact, direct, pfaff, one_minus_z, inv_z, "
+                   "inv_one_minus_z, one_minus_inv_z, ode, asymptotic, kummer, connection, terminating, arb, none, "
+                   "planner).",
+                   "`ok`: the value meets `tol` (fast or Arb); `certified`: it came from Arb (a certified ball); "
+                   "`masked()`: values with NaN where not ok; `counts()`, `method_counts()`, `method_names()`; "
+                   "`seconds`, `throughput`.",
+                   "Fast points are estimates, not proofs: the estimate covers rounding, truncation and "
+                   "cancellation, and the validation corpus never found an actual error above 1.5 times it "
+                   "(where above 1e−14)."],
+          setup=SETUP,
+          examples={"Basic examples": ["r = hyper_fast('2f1', (1/3, 1/2, 5/4), np.array([0.5, 2.0, 1.0]))\n"
+                                       "r.ok, r.certified, [FAST_STATUS[s] for s in r.status]",
+                                       "list(r.method_names()), r.masked()"]},
+          related=["hypergeom.fast.hyper_fast", "hypergeom.fast.fast_evaluate_batch"], guides=G,
+          trust="fast points: estimated error <= tol; Arb points: certified"),
+]
+
+GUIDE["sections"] = [(h, list(n) + (["hypergeom.fast.FastResult"] if h == "Fast evaluation" else []))
+                     for h, n in GUIDE["sections"]]
+
+for _e in ENTRIES:
+    if _e.name == "hypergeom.fast.FastResult":
+        _e.options = {"kind": "the function evaluated ('2f1', '1f1', 'u', '0f1', 'pfq')",
+                      "seconds": "wall time of the evaluation", "params": "the parameters as given"}
+        _e.examples["Options"] = ["# filled by hyper_fast; dataclasses.replace makes a modified copy\n"
+                                  "import dataclasses\n"
+                                  "r2 = dataclasses.replace(r, kind=r.kind, seconds=0.0, params=r.params)\n"
+                                  "r2.kind, r2.params"]
+del _e

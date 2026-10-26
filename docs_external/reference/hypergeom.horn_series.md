@@ -81,9 +81,9 @@ horn_series([m, n], [x, y], {m: (a + m)/(c + m), n: (a + n)/((c + n)*(n + 1))})
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `base_coefficient` |  | `1` |  |
-| `parameters` |  | `None` |  |
-| `name` |  | `''` | the display name of the result |
+| `base_coefficient` |  | `1` | c_0, the coefficient of z^0 (default 1) |
+| `parameters` |  | `None` | the symbols that are parameters (default: every free symbol of the ratios other than the indices) |
+| `name` |  | `''` | a display name |
 
 ## Errors
 

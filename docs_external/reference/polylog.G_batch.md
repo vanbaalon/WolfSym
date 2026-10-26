@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.polylog`
 
+## Details
+
+- The words are lists of letters, all at the same argument y; letters are identified by exact value, so common letters and suffixes are evaluated once.
+- Options as in `polylog.G` (`digits`, `side`, `output`).
+
 ## Examples
 
 ### Basic examples

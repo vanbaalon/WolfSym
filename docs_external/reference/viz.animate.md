@@ -33,8 +33,8 @@ viz.animate(a, seconds=2, loop=False)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `seconds` |  | `4` |  |
-| `loop` |  | `True` |  |
+| `seconds` |  | `4` | duration of one sweep of the parameter range, in seconds |
+| `loop` |  | `True` | restart the sweep at the end (False: stop) |
 
 ## Related functions
 

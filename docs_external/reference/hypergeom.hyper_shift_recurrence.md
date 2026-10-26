@@ -33,7 +33,7 @@ hyper_shift_recurrence(F, (0, 0, 1), n=symbols('k')[0])
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `n` |  | `None` |  |
+| `n` |  | `None` | the index symbol of the recurrence (default: the symbol n) |
 
 ## Related functions
 

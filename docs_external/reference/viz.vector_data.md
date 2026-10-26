@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Sampled vector grids retain two scalar grids and their explicit node coordinates.
+
 ## Examples
 
 ### Basic examples
@@ -32,7 +36,11 @@ fig.spec.to_dict()['plots'][0]['mode']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `mode` |  | `'vector'` |  |
+| `mode` |  | `'vector'` | "vector" (arrows, default), "stream", "stream-density" or "lic" (line-integral convolution) |
+
+## Related functions
+
+[`viz.phase_portrait`](viz.phase_portrait.md) · [`viz.lic`](viz.lic.md) · [`viz.stream_density`](viz.stream_density.md) · [`viz.stream`](viz.stream.md) · [`viz.vector`](viz.vector.md)
 
 ## Guides
 

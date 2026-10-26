@@ -2,6 +2,11 @@
 
 Status: complete, with the documented numerical and specialist limits. Updated 24 October 2026.
 
+This page is the acceptance record of Stage 3. Stages 4–10 have since been completed (see the
+[roadmap](visualization-roadmap.md)); sentences below about work that "remains" for a later stage describe
+the state when Stage 3 closed. For current usage read the [scientific 2D guide](visualization-2d.md) and the
+[plotting reference](reference/guide-visualization.md).
+
 This expands Stage 3 of the ten-stage graphics roadmap. Stages 1 and 2 provide
 the scene foundation, annotations and composition. Stage 3 adds the following
 plot families. Similar views should share a small set of typed layers and

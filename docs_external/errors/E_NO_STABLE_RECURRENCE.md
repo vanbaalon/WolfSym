@@ -6,11 +6,13 @@ No numerically stable direction for the parameter recurrence was found.
 
 ## Causes
 
-- The wanted solution is dominant in both directions' analysis, or the analysis is inconclusive.
+- Forward recurrence would lose too many digits and no minimal solution is decided.
+- The requested solution is dominant but forward recurrence is ill-conditioned, or Olver's algorithm did not reach the accuracy.
+- A degenerate recurrence (a leading or trailing coefficient vanishes).
 
 ## Fixes
 
-- Use method='auto' or 'flint'; the planner falls back to direct evaluation or continuation.
+- Compute independent anchors near the target, or evaluate the target directly (`hyper_eval`, whose planner chooses another route); `solution="minimal"` when the minimal solution is meant.
 
 ## Payload
 

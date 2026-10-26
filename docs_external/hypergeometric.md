@@ -4,12 +4,31 @@ WolfSymb treats a hypergeometric function as a branch-aware, parameter-dependent
 that has many representations: a series, a transformed series, an ODE germ transported along a path, an expansion
 at a singular point, a contiguity relation to a better-conditioned anchor, a Mellin–Barnes integral. The engine
 picks a representation for each request, says which one and why (`plan.explain()`), and labels every number with
-what is known about it. This guide shows what the engine does and how to use it; the reference pages
-(`help("hyper_eval")`, the guides `hypergeometric`, `hypergeometric-symbolic`, `hypergeometric-continuation`,
-`hypergeometric-multivariate`, `hypergeometric-visual`) list every function and option.
+what is known about it. This guide shows what the engine does and how to use it. Every function and option has a
+reference page, grouped by five reference guides:
 
-All examples below run as shown (Python, `from wolfsymb import *`, `from fractions import Fraction as R`,
-`a, b, c, z, x, y, e = symbols("a b c z x y e")`); outputs are abridged.
+- [Hypergeometric functions](reference/guide-hypergeometric.md): the heads, `hyper`, `hyper_eval`, `hyper_plan`,
+  `hyper_simplify`, the Appell heads, results and plans;
+- [Shifts, poles and limits](reference/guide-hypergeometric-symbolic.md): declarations, contiguity, stable
+  recurrences, poles, resonant limits, unit argument, Mellin–Barnes, divergent series, ε-expansions;
+- [Continuation, monodromy and asymptotics](reference/guide-hypergeometric-continuation.md): germs, paths,
+  connection and monodromy matrices, the 2F1 transformation graph, asymptotic expansions;
+- [Multivariate functions](reference/guide-hypergeometric-multivariate.md): Horn series, Appell F1–F4,
+  Lauricella F_D, Pfaffian systems, sheets;
+- [Fast batches, plots and visual analysis](reference/guide-hypergeometric-visual.md): the FP64 fast path and the
+  `viz.hyper_*` figures (guide: [hypergeometric-visual.md](hypergeometric-visual.md)).
+
+At run time `help("hyper_eval")`, `help("Hypergeometric2F1")` (Mathematica names work) and
+`guide("hypergeometric")` show the same records.
+
+The examples below run in order as one session (outputs in the comments are abridged). They start with:
+
+```python
+from wolfsymb import *
+from wolfsymb.hypergeom import *          # the engine's functions that are not top-level exports
+from fractions import Fraction as R
+a, b, c, z, x, y, e = symbols("a b c z x y e")
+```
 
 ## 1. The heads
 
@@ -33,6 +52,20 @@ diff(appellF1(a, b, c, R(5, 4), x, y), x) # 4 * a * b * appellF1(a + 1, b + 1, c
 evaluate(hypergeometric2F1(R(1, 3), R(1, 2), R(1, 5), 3), backend="arb", digits=30)
 # -0.732757968130532859488002091513 + -0.675166690322385102319061462218*I
 ```
+
+### Conventions at a glance
+
+| question | WolfSymb's answer |
+|---|---|
+| argument order, names | Mathematica's (`hypergeometric2F1(a, b, c, z)` = `Hypergeometric2F1[a, b, c, z]`); Python, scripts and FacetIR use the same camelCase head names |
+| branch cuts | the principal branch: q+1Fq (2F1, 3F2, …) has the cut z ∈ (1, ∞), **continuous from below** (the value at z = 3 is the limit from Im z < 0, as Mathematica and DLMF); U has the cut (−∞, 0], continuous from above; Appell heads: the radial continuation, cuts approached from below (§8) |
+| regularized vs ordinary | `...Regularized` divides by ∏Γ(b_j) and is entire in the parameters; the ordinary function raises `ParameterPole` (E_PARAMETER_POLE) at a lower parameter 0, −1, −2, … unless the series terminates first, and is never replaced silently by the regularized one (§3) |
+| terminating series | an upper parameter −n gives a polynomial, also when a lower parameter −m with m ≥ n would be a pole (Mathematica's convention) |
+| `z = 1` | Gauss's sum only when Re(c − a − b) > 0 is decided; q+1Fq at 1 through `hyper_eval` (connection value) when Re(Σb − Σa) > 0 |
+| `evaluate` vs `hyper_eval` | `evaluate(..., backend="arb")` is Arb's direct method: certified, but it refuses q+1Fq at \|z\| ≥ 1 and divergent series (`NoCertifiedMethod`); `hyper_eval` plans a route (transport, expansion at ∞, shifts, …) and covers those cases |
+| divergent p > q + 1 | no value unless a summation is stated: `summation="mb"` or `"borel"` (§6) |
+| `convention=` | `"principal"` (default) everywhere; `"mathematica"` only for Appell heads, where it reproduces Mathematica's `AppellF3` sheet in the region where its rule is known (§8); univariate heads already follow Mathematica's branches |
+| trust | every number says how it was obtained: `symbolically_certified`, `numerically_enclosed`, `numerically_crosschecked` or `heuristic` (§5) |
 
 ## 2. Principal values and germs
 
@@ -62,7 +95,10 @@ finite there. The engine never silently replaces one by the other:
 
 ```python
 hyper_poles(hypergeometric2F1(a, b, c, z), c)        # PoleFamily(c = 0, -1, -2, ..., order 1)
-evaluate(hypergeometric2F1(1, 1, 0, R(1, 2)), backend="arb")              # raises ParameterPole
+try:
+    evaluate(hypergeometric2F1(1, 1, 0, R(1, 2)), backend="arb")
+except errors.ParameterPole as err:
+    print(err.code)                                                      # E_PARAMETER_POLE
 evaluate(hypergeometric2F1Regularized(1, 1, 0, R(1, 2)), backend="arb")   # 2.0000000000000000000
 hyper_parameter_limit(hypergeometric2F1Regularized(a, b, c, z), {c: 0})
 # ParameterLimit(Regular: a * b * z * hypergeometric2F1Regularized(a + 1, b + 1, 2, z))
@@ -193,13 +229,20 @@ A pFq with p > q + 1 has no value without a summation prescription, and the engi
 
 ```python
 G = hyper([R(1, 3), R(1, 2)], [], R(-1, 2))
-hyper_eval(G)                                  # raises NoCertifiedMethod (the plan says: pass summation=...)
+try:
+    hyper_eval(G)
+except errors.NoCertifiedMethod as err:             # no summation prescription: no value
+    print(err.code)                            # E_NO_CERTIFIED_METHOD
 hyper_eval(G, summation="mb", digits=20).value # 0.94002236639152328747...   (MB integral = (-1/z)^a U(a, 1+a-b, -1/z))
 ```
 
 On the Stokes line z > 0 the MB value needs `direction="above"` or `"below"`. `hypergeom.hyper_mb_representation`
-gives the Mellin–Barnes integral with its pole families (colliding poles and residues tracked exactly), and
-`hyper_mb_deform` moves the contour.
+gives the Mellin–Barnes integral with its pole families (colliding poles and residues tracked exactly),
+`hyper_mb_deform` moves the contour (every crossed residue is added), `hyper_mb_residues` lists the exact residues,
+`hyper_mb_value` sums the residue series that converges at z (a cross-check with an estimated tail), and
+`hyper_formal_series` gives the divergent series itself (coefficients, optimal truncation, Stokes lines).
+`hyper_divergent(F, summation=...)` is the same request as `hyper_eval(F, summation=...)` with the sector of validity
+in the result.
 
 ## 7. ε-expansions
 
@@ -405,7 +448,7 @@ Scripts use camelCase names: `hyper`, `hyperEval`, `hyperSimplify`, `hyperPlan`,
 `hyperFast`, `hyperPlot`, `hyperPlane`, `hyperPathPlot`, `hyperSheets`, `hyperMonodromyPlot`, `hyperRiemann`,
 `hyperExplorer`, `appellF1Slice`:
 
-```
+```ws
 hyperPlan(hypergeometricPFQ({1/3, 1/2, 1/4}, {3/2, 7/4}, 999/1000), 20)
 hyperContinue(hypergeometric2F1(1, 1, 2, z), {1/2, 1 + I, 2}, 15)     # 1.5707963267948966... I
 N(appellF1(1/3, 1/2, 2/7, 5/4, -2, -3/2), 20)                         # 0.79205923395561415479

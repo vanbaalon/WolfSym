@@ -2,6 +2,9 @@
 
 > `hypergeom.pfq_derivative_node(mu, nu, a_list, b_list, z)`  
 > ∂^μ1/∂a1^μ1 ⋯ ∂^νq/∂bq^νq pFq(a; b; z) as the derivative node hypergeometricPFQDerivative (the fixed heads' derivative heads for 0F1, 1F1, 2F1).
+>
+> `hypergeom.derivative_target(e)`  
+> (a list, b list, z, mu orders, nu orders, z order) of a parameter-derivative node, or None.
 
 *Module:* `wolfsymb.hypergeom`
 
@@ -43,6 +46,14 @@ hyper_eval(pfq_derivative_node([1, 0, 0], [0, 0], [R(1, 3), R(1, 2), R(1, 4)], [
 ```
 ```text
 = parameter_derivative
+```
+
+```python
+from wolfsymb.hypergeom import derivative_target
+derivative_target(diff(hypergeometric2F1(a, R(1, 2), R(3, 4), z), a))
+```
+```text
+= ([a, 1/2], [3/4], z, [1, 0], [0], 0)
 ```
 
 ### Scripts

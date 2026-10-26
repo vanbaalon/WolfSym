@@ -188,14 +188,14 @@ void evaluate(acb_t res, const CallNode& c, const std::function<const acb_struct
     }
     if (p > q + 1)
         throw NoCertifiedMethod(name + ": p > q + 1 and the series does not terminate; a divergent series has no value "
-                                "without a stated summation (HG4)");
+                                "without a stated summation (use wolfsymb.hypergeom.hyper_divergent with summation=\"mb\" or \"borel\")");
     if (p == q + 1) {
         Tmp m, one;
         acb_abs(acb_realref(m.v), z, prec);
         acb_one(one.v);
         if (!arb_lt(acb_realref(m.v), acb_realref(one.v)))
-            throw NoCertifiedMethod(name + ": |z| >= 1 for a q+1Fq series needs analytic continuation (not available "
-                                    "yet: HG3/HG4)");
+            throw NoCertifiedMethod(name + ": |z| >= 1 for a q+1Fq series needs analytic continuation: "
+                                    "use hyper_eval (the planner continues it: transport, expansion at infinity, unit argument)");
     }
     // Regularized with lower poles: the series starts at k = K = max m_j + 1,
     //   pFq~ = z^K prod (a)_K / (K! prod Gamma(b + K)) (p+1)F(q+1)(a + K, 1; b + K, K + 1; z).

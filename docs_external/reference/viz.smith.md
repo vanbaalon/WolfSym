@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.list_plot`: extra keyword options set the series style (`color`, `label`, `ids`, `marker_size`, ...) and the figure (`title`, `xlabel`, `ylabel`, `width`, `height`, `theme`, scales and ticks).
+
 ## Examples
 
 ### Basic examples
@@ -32,8 +36,12 @@ d = fig.spec.to_dict()
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `reference` |  | `1` |  |
-| `joined` |  | `True` |  |
+| `reference` |  | `1` | reference impedance Z0 > 0; impedances z are drawn at Gamma = (z/Z0 - 1)/(z/Z0 + 1) |
+| `joined` |  | `True` | join the points by a line in input order (False: markers only) |
+
+## Related functions
+
+[`viz.parallel`](viz.parallel.md) · [`viz.graph`](viz.graph.md) · [`viz.radar`](viz.radar.md) · [`viz.tree`](viz.tree.md) · [`viz.ternary`](viz.ternary.md)
 
 ## Guides
 

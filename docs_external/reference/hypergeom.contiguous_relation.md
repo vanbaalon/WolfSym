@@ -57,9 +57,9 @@ hypergeometric2F1(a, b, c, z) * (a * z - b * z - 2 * a + c) + hypergeometric2F1(
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `shifts` |  | `None` | The linear relation with polynomial coefficients among r + 1 contiguous functions F(params + s), s in ``shifts`` (default for rank 2: a-1, a, a+1 — DLMF 15.5.11 for 2F1). |
-| `values` |  | `None` |  |
-| `certify` | bool | `True` |  |
+| `shifts` |  | `None` | the r + 1 shift vectors (upper then lower parameters; default for rank 2: a - 1, a, a + 1) |
+| `values` |  | `None` | parameter values {symbol: number} at which the lattice path must avoid singular steps (default: the family's own numerical parameters) |
+| `certify` | bool | `True` | True (default) attaches the exact series certificate of the relation; False skips it |
 
 ## Algorithms and credits
 

@@ -33,8 +33,8 @@ viz.selector([1, 2, 4], labels=['one', 'two', 'four'], value=2)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `labels` |  | `None` |  |
-| `value` |  | `None` |  |
+| `labels` |  | `None` | display labels of the choices, one per value (default: the values) |
+| `value` |  | `None` | initially selected value (default: the first value) |
 
 ## Related functions
 

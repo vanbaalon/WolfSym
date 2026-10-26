@@ -351,3 +351,84 @@ for _e in ENTRIES:
         if _ws:
             _e.examples.setdefault("Scripts", []).append("%ws\n" + _ws)
 del _e, _al, _ws
+
+# ---- option texts (several options share one docstring paragraph; these are the per-option texts)
+OPTION_TEXT = {
+    "hypergeom.hyper_germ": {
+        "at": "the exact point z0 (default: F's own argument when it is a number)",
+        "path": "continue the principal germ at path.start along this ContinuationPath (as hyper_continue)",
+        "branch": "only 'principal' without a path: the value continuous from below on the cut of q+1Fq (from above "
+                  "for U); other sheets need a path"},
+    "hypergeom.hyper_continue": {
+        "digits": "correct digits of the jet at the end (default: the germ's digits)",
+        "precision_bits": "the same target in bits (used when digits is not given)"},
+    "hypergeom.ContinuationPath": {
+        "waypoints": "intermediate vertices when the path is given as ContinuationPath(start, waypoints=..., end=...)",
+        "end": "the last vertex in the start/waypoints/end form"},
+    "hypergeom.hyper_connection_matrix": {
+        "from_": "the source: a singular point (0, 1, 'infinity': its Frobenius basis) or an ordinary point (the jets)",
+        "to": "the target point, as from_",
+        "path": "an exact polygon from from_ to to (default: the segment; to or from infinity along the negative real "
+                "axis); Infinity(direction) marks the end at infinity"},
+    "hypergeom.hyper_monodromy": {
+        "around": "the singular point encircled: 0, 1 or 'infinity'",
+        "basepoint": "the exact base point of the lasso (default 1/2 for 0 and 1, 2i for infinity)",
+        "basis": "'jets' (default): the transition matrix of the jets at the base point; 'local': in the Frobenius "
+                 "basis at the point",
+        "loop": "a closed ContinuationPath used instead of the default lasso",
+        "orientation": "'ccw' (default, positive) or 'cw'"},
+    "hypergeom.LinearODE": {
+        "variable": "the variable when the coefficients are given as polynomial expressions instead of coefficient lists",
+        "singular": "the finite singular points, exactly (otherwise isolated numerically from the leading coefficient)",
+        "name": "a display name"},
+    "hypergeom.connection_matrix": {
+        "src": "the LocalBasis at the start (None: the jets there)",
+        "dst": "the LocalBasis at the end (None: the jets there)"},
+    "hypergeom.monodromy_matrix": {"basis": "a LocalBasis to express the monodromy in (None: the jets at the base "
+                                            "point)"},
+    "hypergeom.hyper_transform": {"to": "the edge: 'euler', 'pfaff', '1-z', '1/z', '1/(1-z)' or '1-1/z'"},
+    "hypergeom.hyper_asymptotic": {
+        "variable": "the variable that tends to the limit (default: the head's symbolic argument)",
+        "limit": "'infinity' (or oo; default) or 1 (q+1Fq only)",
+        "direction": "the ray ph z = direction (radians) along which the limit is taken (default 0)",
+        "terms": "number of terms of the formal series (default 8)",
+        "parameters": "only 'fixed' parameters are implemented (large-parameter asymptotics raise)",
+        "branch": "only None (the principal branch); continued sheets go through hyper_continue",
+        "require_remainder_bound": "True refuses an expansion whose remainder bound is only heuristic "
+                                   "(NoCertifiedMethod)",
+        "digits": "digits of the numerical connection constants and of evaluate()"},
+}
+for _e in ENTRIES:
+    for _k, _v in OPTION_TEXT.get(_e.name, {}).items():
+        _o = _e.options.get(_k)
+        _e.options[_k] = dict(_o, doc=_v) if isinstance(_o, dict) else _v
+del _e
+
+# ---- details for the general-ODE records
+_MORE_DETAILS = {
+    "hypergeom.transition_matrix": [
+        "T maps the jet (f, f', ..., f^(r−1)) at path[0] to the jet at path[−1] for every solution; the path must "
+        "avoid the singular points (UnsupportedDomainError otherwise). Entries are certified complex balls "
+        "(a BallMatrix: `[i, j]`, `@`, `to_lists()`, `max_radius()`, `contains_identity()`).",
+        "Works for any LinearODE with polynomial coefficients, not only hypergeometric equations."],
+    "hypergeom.connection_matrix": [
+        "Columns: the source basis elements expressed in the target basis. A LocalBasis at a regular singular "
+        "point may be an end of the path (the path starts or ends at the singular point); jets are used at "
+        "ordinary points."],
+    "hypergeom.monodromy_matrix": [
+        "Right action: continuing the basis around the loop gives basis · M. With a LocalBasis at the encircled "
+        "point the matrix is diagonal e^(2πiλ) blocks times the unipotent logarithmic part."],
+    "hypergeom.hyper_transformations": [
+        "Each item is a transformation edge (`name`, `dlmf`, `region`, `terms` with the Gamma coefficients, `branch_action`); edges that would "
+        "need Γ at a pole (resonant parameters) are omitted - hyper_parameter_limit handles those cases."],
+}
+_SUMMARIES = {
+    "hypergeom.transition_matrix": "Certified transition matrix of a linear ODE along a path of ordinary points "
+                                   "(NumGfun-style Taylor transport).",
+    "hypergeom.hyper_transformations": "The edges of the 2F1 transformation graph that apply to a given 2F1 "
+                                       "(non-resonant ones).",
+}
+for _e in ENTRIES:
+    _e.details = list(_e.details) + _MORE_DETAILS.get(_e.name, [])
+    _e.summary = _SUMMARIES.get(_e.name, _e.summary)
+del _e

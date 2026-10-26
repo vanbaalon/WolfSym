@@ -6,11 +6,12 @@ Parameters on a resonant locus: separate connection terms diverge, only their co
 
 ## Causes
 
-- c - a - b or a - b an integer in a connection formula.
+- c - a - b or a - b an integer in a connection formula of 2F1.
+- A Horn system whose rank drops at these parameters.
 
 ## Fixes
 
-- hyper_parameter_limit computes the combined Laurent limit (logarithmic terms).
+- `hypergeom.hyper_parameter_limit(F, at=1)` computes the combined limit (with its logarithmic terms); evaluation by `hyper_eval` chooses such routes itself.
 
 ## Payload
 

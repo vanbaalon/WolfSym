@@ -49,8 +49,8 @@ pochhammer(3/2, n)
 
 ## Related functions
 
-[`sum`](sum.md) · [`table`](table.md)
+[`sum`](sum.md) · [`table`](table.md) · [`summation.closed_product`](summation.closed_product.md)
 
 ## Guides
 
-[Scripts: the language](guide-script-language.md)
+[Scripts: the language](guide-script-language.md) · [Integration, summation and elliptic integrals](guide-integration.md)

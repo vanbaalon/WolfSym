@@ -5,6 +5,12 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- An exact name or alias (including Mathematica names) ranks first. The rest is ranked by BM25 over names, summaries, usage forms, guide sections, details and option texts, with word stems (plurals, -ing, -ed), a few synonyms (`ode` → dsolve, `logarithm` → log, `antiderivative` → integrate, `taylor` → series) and typo-tolerant matching of single words.
+- Results that cover all query words rank higher; module-qualified helpers and classes come after the plain functions.
+- The same ranking answers the REPL's `?? words`, `wolfsymb help --search WORDS` and the MCP server's `search` tool.
+
 ## Examples
 
 ### Basic examples
@@ -23,6 +29,29 @@ search('elliptic integral third kind', 3)
 = [('ellipticPi', 'The elliptic integral of the third kind Π(n; φ|m).'), ('ellipticK', 'the complete elliptic integral of the first kind, parameter m.'), ('ellipticF', 'The incomplete elliptic integrals F(φ|m) and E(φ|m), parameter m = k².')]
 ```
 
+### Scope
+
+```python
+search('Integrate', 1)  # a Mathematica name
+```
+```text
+= [('integrate', 'Antiderivative or definite integral of f in x; every result is checked before it is returned.')]
+```
+
+```python
+search('taylor', 2)
+```
+```text
+= [('taylorCoefficient', 'the coefficient of (x - a)^n in the Taylor series of e at x = a.'), ('seriesCoefficient', 'the coefficient of (x - a)^n in the Taylor expansion of e about x = a.')]
+```
+
+```python
+search('besel', 2)  # a typo
+```
+```text
+= [('besselJ', 'Bessel functions of the first and second kind.')]
+```
+
 ### Options
 
 ```python
@@ -38,18 +67,18 @@ search('bessel', limit=1)
 search("bessel")
 ```
 ```text
-{besselJ: Bessel functions of the first and second kind., airyAi: the Airy functions (entire)., erf: the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire)., expIntegralEi: the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt., help: Prints help on a function, a glob of names, or (for other objects) Python's help., samplePlot: sample f with the core evaluator (257 points, Arb) into an offline plot., ellipticK: the complete elliptic integral of the first kind, parameter m., hypergeometric0F1: the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!)., hyper_simplify: Special cases of hypergeometric functions with checked preconditions., dsolve: the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).}
+{besselJ: Bessel functions of the first and second kind., telescoping.holonomicODE: The parameter ODE of a definite integral of a holonomic integrand (Bessel, Airy, K, E, pFq kernels)., airyAi: the Airy functions (entire)., erf: the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire)., expIntegralEi: the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt., samplePlot: sample f with the core evaluator (257 points, Arb) into an offline plot., help: Prints help on a function, a glob of names, or (for other objects) Python's help., ellipticK: the complete elliptic integral of the first kind, parameter m., names: Function names matching a glob pattern., telescoping.holonomicSystem: The Pfaffian system of a holonomic integrand (hyperexponential factor times special functions).}
 ```
 
 ## Options
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `limit` | int | `10` |  |
+| `limit` | int | `10` | Maximum number of (name, summary) pairs returned, best first (default 10). |
 
 ## Related functions
 
-[`help`](help.md) · [`names`](names.md)
+[`help`](help.md) · [`names`](names.md) · [`info`](info.md)
 
 ## Guides
 

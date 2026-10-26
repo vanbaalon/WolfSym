@@ -45,7 +45,7 @@ hp.end_value, hp.knot_relative.max()
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `digits` |  | `20` | correct significant digits of numerical results |
-| `samples` |  | `10` | Continue F along ``path`` (a ContinuationPath or a list of exact points; default: a loop around the branch point) and return a HyperPath: the principal germ at the first point is carried vertex by vertex by the engine's certified Taylor transport (one transition per segment, the jet as a column of Arb balls), and a dense FP64 RK4 curve with ``samples`` points per segment starts from each knot's midpoint jet. |
+| `samples` |  | `10` | FP64 RK4 points per segment of the dense curve between the certified knots (default 10) |
 
 ## Algorithms and credits
 

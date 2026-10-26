@@ -61,6 +61,9 @@ ENTRIES = [
     entry("geometry.diag", [("diag(a, b, ...)", "a diagonal matrix (list of rows)."), ("matrix(row1, row2, ...)", "a matrix from rows."),
                             ("inverse(m)", "the inverse matrix (Gauss-Jordan, entries in canonical rational form).")],
           module="wolfsymb.geometry",
+          details=["Matrices are plain lists of rows of expressions, the form `Metric` accepts.",
+                   "`inverse` uses Gauss–Jordan elimination with every entry brought to canonical rational form; a "
+                   "singular matrix raises."],
           setup=SETUP,
           examples={"Basic examples": ["diag(1, r**2)", "inverse(matrix([1, r], [r, 2]))"]},
           related=["Metric"], guides=G),

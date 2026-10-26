@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.tensor`
 
+## Details
+
+- Slots are zero-based positions among the n slots of a tensor head; the generators (transpositions of neighbouring slots) are passed as the `symmetry` of `tensor_head`.
+- `canonicalize_indices` then sorts the symmetric slots.
+
 ## Examples
 
 ### Basic examples

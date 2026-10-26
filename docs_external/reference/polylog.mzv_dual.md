@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.polylog`
 
+## Details
+
+- Duality ζ(s) = ζ(dual s) holds for positive indices with s1 ≥ 2: the 0/1 word of s is reversed and 0 ↔ 1 exchanged.
+- Useful for checks and for choosing the cheaper of the two words.
+
 ## Examples
 
 ### Basic examples

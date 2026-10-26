@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Cell values are category names; order and palette are retained explicitly.
+
 ## Examples
 
 ### Basic examples
@@ -33,8 +37,12 @@ p['color_scale']['colors']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `categories` |  | `None` |  |
-| `colors` |  | `None` |  |
+| `categories` |  | `None` | category names in display order, 1 to 32 distinct strings (default: in order of appearance) |
+| `colors` |  | `None` | one color per category (default: the categorical palette) |
+
+## Related functions
+
+[`viz.sparsity`](viz.sparsity.md) · [`viz.list_contour`](viz.list_contour.md) · [`viz.matrix_plot`](viz.matrix_plot.md) · [`viz.list_contourf`](viz.list_contourf.md) · [`viz.heatmap`](viz.heatmap.md)
 
 ## Guides
 

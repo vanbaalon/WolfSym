@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- Both arguments must belong to the same algebra; the result is reduced by its rewriting rules like any product.
+- Script name `anticomm` (on algebra elements); `commutator` gives a·b − b·a.
+
 ## Examples
 
 ### Basic examples

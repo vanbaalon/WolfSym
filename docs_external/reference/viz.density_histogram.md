@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- `viz.histogram2d(..., normalization="density")`. Built on `viz.heatmap`: extra keyword options such as `norm`, `levels`, `show_colorbar`, `label`, `mask` and the figure options (`title`, `width`, `height`, `theme`, ...) apply.
+
 ## Examples
 
 ### Basic examples
@@ -17,6 +21,10 @@ d = fig.spec.to_dict()
 ```text
 = [('field', 'density')]
 ```
+
+## Related functions
+
+[`viz.histogram2d`](viz.histogram2d.md) · [`viz.hexbin`](viz.hexbin.md) · [`viz.covariance_ellipse`](viz.covariance_ellipse.md) · [`viz.kde2d`](viz.kde2d.md) · [`viz.residual`](viz.residual.md)
 
 ## Guides
 

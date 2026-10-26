@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.polylog`
 
+## Details
+
+- Returns {word: multiplicity}: G(a; y) G(b; y) = Σ n G(w; y) over the shuffles of the two letter words.
+- Together with `polylog.stuffle` it gives the double-shuffle relations between MZVs.
+
 ## Examples
 
 ### Basic examples

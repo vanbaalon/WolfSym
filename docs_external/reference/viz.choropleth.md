@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- `viz.spatial` with a color scale: give `values` (feature id -> number) or `value_key` (a feature property); the options of `viz.spatial` apply.
+
 ## Examples
 
 ### Options
@@ -31,8 +35,12 @@ fig.spec.to_dict()['data_context']['values']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `values` |  | `None` |  |
-| `value_key` |  | `None` |  |
+| `values` |  | `None` | mapping feature id -> number for the color scale (give this or value_key) |
+| `value_key` |  | `None` | property of each feature read as its value when `values` is not given |
+
+## Related functions
+
+[`viz.spatial`](viz.spatial.md) · [`viz.project`](viz.project.md) · [`viz.chord`](viz.chord.md) · [`viz.sankey`](viz.sankey.md) · [`viz.dendrogram`](viz.dendrogram.md)
 
 ## Guides
 

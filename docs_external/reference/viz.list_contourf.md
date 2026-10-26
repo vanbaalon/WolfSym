@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Built on `viz.heatmap`: extra keyword options such as `norm`, `levels`, `show_colorbar`, `label`, `mask` and the figure options (`title`, `width`, `height`, `theme`, ...) apply.
+
 ## Examples
 
 ### Basic examples
@@ -17,6 +21,10 @@ d = fig.spec.to_dict()
 ```text
 = [('field', 'contourf')]
 ```
+
+## Related functions
+
+[`viz.list_contour`](viz.list_contour.md) · [`viz.triangulation`](viz.triangulation.md) · [`viz.categorical_heatmap`](viz.categorical_heatmap.md) · [`viz.tripcolor`](viz.tripcolor.md) · [`viz.sparsity`](viz.sparsity.md)
 
 ## Guides
 

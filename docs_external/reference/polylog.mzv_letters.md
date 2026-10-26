@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb.polylog`
 
+## Details
+
+- The iterated-integral form: ζ(s1, …, sk) = (−1)ᵏ G(a; 1) with letters 0 and ±1 (signs of alternating indices become letters −1).
+- Pair it with `polylog.shuffle` to multiply MZVs as iterated integrals.
+
 ## Examples
 
 ### Basic examples

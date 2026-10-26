@@ -2335,7 +2335,8 @@ def _build_rn(f: Expr, x: Expr):
 def risch_integrate(f, x, deadline: float | None = None):
     """The transcendental Risch algorithm on f (exp and log towers over Q(i)(x); trigonometric functions
     through exp(i w)): ("elementary", F), ("nonelementary", proof), or ("undecided", reason). F may be
-    complex (see _realify) and is not simplified."""
+    complex (see _realify) and is not simplified. deadline: an absolute time.monotonic() value after which the
+    answer is ("undecided", "time limit"); None means 30 seconds from now."""
     f, x = _as(f), _as(x)
     deadline = deadline or time.monotonic() + 30
     try:
@@ -2366,7 +2367,8 @@ def risch_integrate(f, x, deadline: float | None = None):
 
 def risch_norman(f, x, special: bool = False, deadline: float | None = None, max_unknowns: int = 360):
     """The Risch-Norman ansatz (with special-function kernels when ``special``): an antiderivative in T or
-    None (unverified)."""
+    None (unverified). deadline: an absolute time.monotonic() value (None: 30 seconds from now); max_unknowns caps
+    the number of unknown coefficients of the ansatz."""
     f, x = _as(f), _as(x)
     deadline = deadline or time.monotonic() + 30
     try:

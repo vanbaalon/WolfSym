@@ -76,17 +76,17 @@ p = fig.spec.to_dict()['plots'][0]
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `x` |  | `None` |  |
-| `y` |  | `None` |  |
-| `mode` |  | `'density'` |  |
+| `x` |  | `None` | cell edges along x, or (lo, hi) for evenly spaced cells (default: 0 to the number of columns) |
+| `y` |  | `None` | cell edges along y, or (lo, hi) for evenly spaced cells (default: 0 to the number of rows) |
+| `mode` |  | `'density'` | "density" (default), "contour" or "contourf" |
 | `colors` | str | `'viridis'` | a palette name ("viridis", "diverging", ...) or a list of colors |
 | `color_range` | (lo, hi) | `None` | fixed color range for comparable panels (default: estimated from a 9 x 9 grid at creation) |
 | `norm` | str | `'linear'` | "linear", "log", "symlog" or "cyclic" |
 | `levels` | int \| list | `9` | a count of automatic levels or an explicit list (up to 32) |
 | `resolution` | int | `64` | cells per axis (at most 128 for scalar grids) |
 | `show_colorbar` | bool | `True` | draw the colorbar (at most two per leaf) |
-| `label` |  | `'\\text{Values}'` |  |
-| `interpolation` |  | `None` |  |
+| `label` |  | `'\\text{Values}'` | colorbar label (LaTeX allowed) |
+| `interpolation` |  | `None` | "nearest" (cells; default for density) or "linear" (default for the contour modes) |
 | `labels` | bool | `False` | label the isolines |
 | `mask` | matrix of bool | `None` | True for cells to leave out (same shape as values) |
 

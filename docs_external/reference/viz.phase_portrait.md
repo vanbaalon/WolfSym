@@ -26,7 +26,7 @@ d = fig.spec.to_dict()
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `initial_conditions` |  | `'()'` |  |
+| `initial_conditions` |  | `'()'` | seed points (x, y) from which trajectories are drawn |
 
 ## Related functions
 

@@ -5,6 +5,10 @@
 
 *Module:* `wolfsymb.viz`
 
+## Details
+
+- Points are (x, y, value). `triangles` (index triples) default to a Delaunay triangulation of the (x, y) points; the options of `viz.triangulation` (`levels`, `colors`, `color_range`, `show_colorbar`) apply.
+
 ## Examples
 
 ### Basic examples
@@ -35,12 +39,16 @@ p = fig.spec.to_dict()['plots'][0]
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `triangles` |  | `None` |  |
-| `mode` |  | `'tripcolor'` |  |
-| `levels` |  | `9` |  |
-| `colors` |  | `'viridis'` |  |
-| `color_range` |  | `None` |  |
-| `show_colorbar` |  | `True` |  |
+| `triangles` |  | `None` | triangles as triples of point indices (default: a Delaunay triangulation of the points) |
+| `mode` |  | `'tripcolor'` | "tripcolor" (default), "tricontour" or "tricontourf" |
+| `levels` |  | `9` | number of contour levels or an explicit list of levels |
+| `colors` |  | `'viridis'` | a palette name ("viridis", "diverging", "gray", "heat", "phase") or a list of colors |
+| `color_range` |  | `None` | (lo, hi) of the color scale (default: the range of the values) |
+| `show_colorbar` |  | `True` | draw the colorbar |
+
+## Related functions
+
+[`viz.list_contourf`](viz.list_contourf.md) · [`viz.tripcolor`](viz.tripcolor.md) · [`viz.list_contour`](viz.list_contour.md) · [`viz.tricontour`](viz.tricontour.md) · [`viz.categorical_heatmap`](viz.categorical_heatmap.md)
 
 ## Guides
 

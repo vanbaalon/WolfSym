@@ -54,8 +54,8 @@ multi_monodromy(F, lp, digits=20, values=vals, germ=g0).after
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `digits` | int | `30` | correct significant digits of numerical results |
-| `values` |  | `None` |  |
-| `germ` | MultiGerm \| None | `None` | The monodromy of the closed exact polygon ``loop``: M = T(loop) and, with the principal germ at the base point (or ``germ``), F before and after the loop. |
+| `values` |  | `None` | parameter values {name or symbol: number} that override those stored in H (symbolic parameters must get values for the numerics) |
+| `germ` | MultiGerm \| None | `None` | the germ at the base point to carry around the loop (default: the principal germ there), for `before` and `after` |
 
 ## Errors
 

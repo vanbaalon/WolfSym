@@ -47,11 +47,11 @@ d = fig.spec.to_dict()['data_context']
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `bins` |  | `16` |  |
-| `weights` |  | `None` |  |
-| `normalization` |  | `'count'` |  |
-| `range` |  | `None` |  |
-| `color` |  | `'#3067c9'` |  |
+| `bins` |  | `16` | number of equal bins (1 to 128) or a list of 2 to 129 increasing edges |
+| `weights` |  | `None` | nonnegative weights of the observations, one per value (default: 1 each; the total must be positive) |
+| `normalization` |  | `'count'` | "count" (default), "probability" (heights sum to 1) or "density" (areas sum to 1) |
+| `range` |  | `None` | (lo, hi) of the bins (default: the data range); observations outside are reported as excluded weight |
+| `color` |  | `'#3067c9'` | fill color of the bars |
 
 ## Related functions
 

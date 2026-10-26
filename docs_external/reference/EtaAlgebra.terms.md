@@ -5,6 +5,11 @@
 
 *Module:* `wolfsymb`
 
+## Details
+
+- The data view of the canonical form: each term is (coefficient, [(shift, word), …]) with the word as a tuple of signed indices; the empty list stands for the rational part.
+- Use it to iterate over a large result instead of printing it.
+
 ## Examples
 
 ### Basic examples

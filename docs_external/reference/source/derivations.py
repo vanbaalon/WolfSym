@@ -46,19 +46,47 @@ ENTRIES = [
                         ("integrate(f, x, special=False)", "an elementary antiderivative only; NonElementaryError with "
                                                            "a proof when none exists.")],
           module="wolfsymb",
-          summary="Antiderivative or definite integral of f in x, every result checked.",
+          summary="Antiderivative or definite integral of f in x; every result is checked before it is returned.",
+          aliases=["Integrate"],
+          options={
+              "backend": "\"exact\" (default): a closed form, checked; \"arb\": the numerical value of a definite "
+                         "integral as a `Ball` (`integration.integrate_numeric`: certified by Arb's integrator where it "
+                         "applies, else a double-exponential estimate whose `.certified` is False). \"arb\" needs both "
+                         "limits; any other value raises UnsupportedDomainError.",
+              "digits": "correct significant digits of the Ball returned with backend=\"arb\" (default 30); ignored by "
+                        "the exact backend.",
+              "assume": "region of the parameters, as a string of inequality chains (\"a > b > u > c\", "
+                        "\"0 < k < 1 && p > 0\") or comparison expressions. Sample values inside it orient the "
+                        "factors of elliptic integrals, decide convergence conditions and the half plane of "
+                        "parameter-dependent poles; the result holds on that region. None (default): the result is "
+                        "piecewise(value, region, integral(...)) on the region of default sample values.",
+              "special": "True (default): special-function answers (Ei, li, erf, erfi, Si, Ci, Shi, Chi, Fresnel, "
+                         "Li₂, hypergeometric) are allowed when no elementary antiderivative exists; False: elementary "
+                         "answers only, and an integral that the Risch algorithm proves non-elementary raises "
+                         "NonElementaryError (E_NOT_ELEMENTARY) with the proof in `err.data[\"proof\"]`."},
           returns="An expression. Without `assume`, a definite integral whose value depends on the region of its "
                   "parameters is `piecewise(value, region, integral(f, x, a, b))`; a result valid under a convergence "
-                  "condition is `piecewise(value, condition, divergent())`.",
-          conventions=["elliptic integrals in Mathematica's parameter m = k^2 (ellipticF(phi, m))",
+                  "condition is `piecewise(value, condition, divergent())`. With backend=\"arb\" a `Ball`.",
+          conventions=["elliptic integrals in Mathematica's parameter m = k^2 (ellipticF(phi, m)); Gradshteyn-Ryzhik's "
+                       "modulus k is converted by `elliptic.GR`",
                        "principal branches; an antiderivative holds on the interval around the sample point it was "
-                       "built at (between singularities and branch points of the integrand)"],
-          errors={"E_UNSUPPORTED_DOMAIN": "no antiderivative found, or a result that disagrees with the numerical integral",
+                       "built at (between singularities and branch points of the integrand); real integrands get real "
+                       "antiderivatives, continuous wherever the integrand is finite, except log x for 1/x and logarithms "
+                       "of polynomials",
+                       "no integration constant; the antiderivative of a rational function is the one Hermite and "
+                       "Lazard-Rioboo-Trager give (Mathematica's form up to a constant)",
+                       "a divergent integral with simple real poles is returned as its Cauchy principal value with the "
+                       "message W_PRINCIPAL; a numerically identified value carries W_IDENTIFIED"],
+          errors={"E_UNSUPPORTED_DOMAIN": "no method applies (the message names the most specific refusal: a divergence, a "
+                                          "pole inside the interval, a failed condition; all refusals in "
+                                          "`err.data[\"refusals\"]`), or a candidate disagrees with the numerical integral",
                   "E_NOT_ELEMENTARY": "the transcendental Risch algorithm proves that the indefinite integral is not "
-                                      "elementary (and no special-function answer was found or allowed)",
+                                      "elementary (and no special-function answer was found, or special=False)",
                   "E_BUDGET_TIME": "a time budget ran out"},
-          trust="every antiderivative is differentiated or compared with certified quadrature; every definite result "
-                "is compared with the numerical integral at sample values",
+          trust="exact antiderivatives are differentiated and compared with f (exactly, or numerically for identities "
+                "that hold by construction); every definite result is compared with the numerical integral (certified "
+                "Arb quadrature where it applies, mpmath for oscillatory tails) at sample values of the parameters. "
+                "Values found by integer-relation search (W_IDENTIFIED) are numerical identifications, not proofs.",
           details=["Rational functions with rational coefficients: Hermite reduction and the Lazard-Rioboo-Trager "
                    "algorithm (C++ on FLINT). The logarithmic part is written with real logarithms and arctangents of "
                    "polynomials (Rioboo's algorithm: no spurious jumps on the real line, ∫(x² + 1)/(x⁴ − x² + 1) = "
@@ -93,7 +121,9 @@ ENTRIES = [
                    "holds for generic values. Then special-function answers (an extended Liouville ansatz): Ei, li, erf, "
                    "erfi, Si, Ci, Shi, Chi, Fresnel S and C, Li₂: ∫eˣ/x = Ei(x), ∫1/log x = li(x), ∫sin(x)/x = Si(x), "
                    "∫log(x)/(1 − x) = Li₂(1 − x), ∫exp(eˣ) = Ei(eˣ). `special=False` allows only elementary answers. "
-                   "Algebraic integrands outside the elementary tower (asin and acosh by parts aside) are not decided.",
+                   "Algebraic integrands are outside this stage (asin and acosh by parts aside); R(x, √P) with deg P ≤ 4 is "
+                   "decided by the torsion test of `algint.pseudoelliptic` (\"not elementary\" there means an elliptic "
+                   "integral remains, returned in Legendre form).",
                    "Definite integrals use the antiderivative and limits at the endpoints (termwise when the whole limit "
                    "is not decided; rootSum terms at ±∞ by their finite parts, log(x − t) taking the branch "
                    "iπ (1 − 2[Im t > 0]) at −∞, so ∫_{−∞}^{∞} 1/(x⁴ + x + 1) = −rootSum(t⁴ + t + 1, −iπ sign(Im t)/(4t³ + 1), t)); "
@@ -136,10 +166,16 @@ ENTRIES = [
                    "formula is refused (the integral diverges there), never used silently.",
                    "An integral that exists only as a Cauchy principal value (simple poles on the real line) is returned "
                    "as that value with the message W_PRINCIPAL. A parameter-free integral that no method closes is "
-                   "computed to 80+ digits and matched by an integer relation (PSLQ at 50 digits over π, log 2, ζ(3), "
-                   "G, γ, √2, √3, Γ(1/4), …), accepted only when it agrees to 80 digits; it carries the message "
-                   "W_IDENTIFIED (trust \"identified (numerical)\", not a proof). `definite.lastMethod()` names the "
-                   "method of the last such result. Catalan's constant is the constant `Catalan`."],
+                   "computed to about 100 digits and matched by an integer relation (PSLQ at 50 digits over small bases "
+                   "of π, log 2, ζ(3), ζ(5), G, γ, log π, √2, √3, log(1 + √2), Γ(1/4)²/√π; `definite.identifyIntegral`), "
+                   "accepted only when it agrees to 80 digits; it carries the message W_IDENTIFIED (trust \"identified "
+                   "(numerical)\", not a proof). `definite.lastMethod()` names the method and trust of the last result of "
+                   "these routes. Catalan's constant is the constant `Catalan`.",
+                   "Order of the definite routes: Gaussian moments and the elliptic route (Carlson), then residues, moments "
+                   "of K and E and hyperlogarithms (parameter-free), then the antiderivative and its limits, then "
+                   "hyperlogarithms with parameters, creative telescoping, differentiation under the integral sign, Euler "
+                   "(Γ, Beta, hypergeometric) integrals, and last the numerical identification. The guide "
+                   "[Integration and summation](../definite-integration.md) shows each with examples."],
           setup=SETUP,
           examples={"Basic examples": ["integrate(x * sin(3*x), x)", "integrate((2*x + 3)/(x**2 + 2*x + 5), x)",
                                        "integrate(x**2 * exp(-x), x, 0, oo)"],
@@ -189,7 +225,10 @@ ENTRIES = [
                                         "integrate(log(sin(x)), x, 0, pi/2)",
                                         "# a divergent integral: the reason of the method that showed it\n"
                                         "try:\n    integrate(exp(-x)/x, x, 0, oo)\nexcept Exception as err:\n    print(err)"]},
-          related=["dsolve", "diff", "limit", "integration.integrate_numeric", "elliptic.definite", "root_sum"],
+          related=["dsolve", "diff", "limit", "integration.integrate_numeric", "elliptic.definite", "root_sum",
+                   "algint.pseudoelliptic", "risch.decide", "residues.residueIntegral", "hyperint.hyperlogIntegrate",
+                   "telescoping.holonomicODE", "definite.identifyIntegral", "definite.lastMethod",
+                   "summation.closed_sum"],
           guides=G + ["integration"]),
     entry("root_sum", [("root_sum(p, form, t)", "the sum of form over the roots t of the polynomial p, with multiplicity "
                                                  "(t is bound).")],
@@ -228,6 +267,8 @@ ENTRIES = [
           module="wolfsymb",
           summary="rootSum terms as explicit logarithms and arctangents (real form) or root values.",
           returns="An expression; rootSum terms without a compact explicit form are kept.",
+          options={"max_leaves": "largest leaf count of an explicit form that replaces a rootSum term (default 600); a "
+                                 "longer explicit form is not used and the rootSum stays."},
           details=["Factors of p over Q of degree 1 are replaced by their root (exactly equal).",
                    "A form c(t) log(S(t, x)) is converted with Rioboo's algorithm to real logarithms and arctangents of "
                    "polynomials, continuous on the real line, when the roots have radicals (degree ≤ 2, pure cubics, "
@@ -240,6 +281,7 @@ ENTRIES = [
           related=["root_sum", "integrate"], guides=G + ["integration"]),
     entry("dsolve", [("dsolve(eq, y(x))", "the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).")],
           module="wolfsymb",
+          summary="Solves an ordinary differential equation (ODE) for y(x): the general solution, with constants C1, C2, ….",
           details=["First order: y' = G(x) (integration), linear (integrating factor), separable; the implicit relation is "
                    "solved for y when it is polynomial in y (factors of degree ≤ 2), a power of a function of y, or a "
                    "combination of logarithms (the constant becomes multiplicative).",
@@ -297,7 +339,7 @@ ENTRIES = [
           related=["substitute_function", "dsolve"], guides=G),
     entry("substitute_function", [("substitute_function(e, y(x), g)", "e with the function y replaced by g (an expression in x, or a Python callable), derivatives included.")],
           module="wolfsymb",
-          details=["`replace` only replaces the subtree y(x); substitute_function also replaces diff[x](y(x)) and higher "
+          details=["`replace` only replaces the subtree y(x); substitute_function also replaces `diff[x](y(x))` and higher "
                    "derivatives by the derivatives of g."],
           setup=SETUP,
           examples={"Basic examples": ["substitute_function(A(r)**2 * diff(A(r), r, 2), A(r), 1 - 2*M/r)",
