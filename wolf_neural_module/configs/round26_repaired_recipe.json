@@ -1,0 +1,50 @@
+{
+  "schema": "stable-diagnostic-fitting-recipe/1",
+  "status": "bounded_coverage_repair_fitting_gate_passed_before_fresh_confirmation",
+  "source_config": {
+    "path": "configs/round26_coverage_repair.json",
+    "sha256": "333816e0edcb31cc9a5955fb32ed7937d98f15baad08761e1073f0564eff4cad"
+  },
+  "source_amendment": {
+    "path": "configs/round26_assertion_amendment.json",
+    "sha256": "711131314891c71903ae6ca5189a4c8f80f4147c9a2ce2964c154ceb93af1505"
+  },
+  "fitting_result": {
+    "path": "local/round26-coverage-repair-v3/report.json",
+    "sha256": "31d5101f8d2eeea93a868e216a8addb4f9c999ef34783b43991d9887108d887d"
+  },
+  "qualification": {
+    "path": "local/round26-coverage-repair-v3/qualification.json",
+    "sha256": "a5d27581ca6b390b6e4ff604560de000115c0878da3aaca76da7cbb588fac7d1"
+  },
+  "checkpoints": [
+    {
+      "seed": 0,
+      "path": "local/round26-coverage-repair-v3/visible/seed-0/checkpoint.json",
+      "sha256": "dc61b6e095e0b3303e9cabd0a566e4f49b8182850535aa0c1111d8352e9fff0e"
+    },
+    {
+      "seed": 1,
+      "path": "local/round26-coverage-repair-v3/visible/seed-1/checkpoint.json",
+      "sha256": "a26da46176a11b5df6c70b2098908759b88fc881ea66170c2c0b4160d49d7e68"
+    },
+    {
+      "seed": 2,
+      "path": "local/round26-coverage-repair-v3/visible/seed-2/checkpoint.json",
+      "sha256": "a087270fa33144dbfed5df4d95275f41b7f7ec43d5fa7a0c53ee84b48649c03a"
+    }
+  ],
+  "architecture": "conditional width-zero v3 controller, 9150 parameters",
+  "benefit_initialization": "zero",
+  "sampler": "uniform without replacement per epoch",
+  "epochs": 20,
+  "batch_size": 8,
+  "updates": 320,
+  "fitting_tensor_frames": 123,
+  "new_resolved_returns": 199,
+  "checkpoint_selection": "all three final seeds; no winning seed or epoch selection",
+  "usage": "diagnostic only; one fresh confirmation follows, search policy guards unchanged",
+  "local_fitting_gate_passed": true,
+  "original_curriculum_gate_passed": false,
+  "production_promoted": false
+}

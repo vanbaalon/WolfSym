@@ -1,0 +1,99 @@
+{
+  "schema": "frozen-fresh-ranking/1/config",
+  "status": "frozen_after_bounded_repair_before_fresh_confirmation_outcomes",
+  "inputs": {
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "staging": {
+      "path": "local/round4-owned-staging-v2/staging.sqlite",
+      "sha256": "12695afe65611c2127941b9e74c59658af78f27c87d507dfb63f5867cb091e5f"
+    },
+    "registry": {
+      "path": "local/round20-prefix-supervision-v2/registry.json.gz",
+      "sha256": "6e11163601875bdfdc9e22ba1a20ab9a213ad69eb1b2164dba029ea55db9bb0b"
+    },
+    "historical_dataset": {
+      "path": "local/round7-data-controls-v1/views/failure/dataset.json",
+      "sha256": "2edffb7f0f33c150fa061cd922f558ec651b94b3f183a8b87dd5c25b764a8b98"
+    },
+    "view": {
+      "path": "local/round26-coverage-repair-v3/views/visible/dataset.json",
+      "sha256": "a6272853c0e500465b932a5985b1bec6c4002ff8ef7b0a1a185cd43584661e3f"
+    },
+    "recipe": {
+      "path": "configs/round26_repaired_recipe.json",
+      "sha256": "9b0d654171760b2058ce26ae0903819ca97cf16883717a7e4f88aa7803b5822c"
+    },
+    "retired_round19": {
+      "path": "local/round19-bridge-transfer-v1/fresh-confirmation-v3/cohort.json",
+      "sha256": "ac162850a317d79604d4a505bc8ed3c9f9f8fdbc9ff43c876760ab0b98dc9268"
+    },
+    "retired_round21": {
+      "path": "local/round21-contrast-coverage-v5/fresh-cohort.json",
+      "sha256": "7571eca957b6e3b44e2327492aced9d4b714fc529d5dd8f4ce74d923d734ed76"
+    },
+    "retired_round25": {
+      "path": "local/round25-fresh-ranking-v1/cohort.json",
+      "sha256": "bf24204a78dd0822db0f90c624da8dc9a63fd06769f0d7ec81b5db27902551f6"
+    },
+    "fitting_result": {
+      "path": "local/round26-coverage-repair-v3/report.json",
+      "sha256": "31d5101f8d2eeea93a868e216a8addb4f9c999ef34783b43991d9887108d887d"
+    },
+    "model_qualification": {
+      "path": "local/round26-coverage-repair-v3/qualification.json",
+      "sha256": "a5d27581ca6b390b6e4ff604560de000115c0878da3aaca76da7cbb588fac7d1"
+    }
+  },
+  "historical_garden_metadata_sha256": "31d9966a391dc6717b17ce3a53193913ccb0562afc14771005274159aa34f654",
+  "protected_corpora": [
+    "local/benchmark-candidate-v3",
+    "local/benchmark-coverage-v2-r2"
+  ],
+  "retired_cohorts": [
+    "retired_round19",
+    "retired_round21",
+    "retired_round25"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "teacher_budget": {
+    "seconds": 2,
+    "catalogue": "v3",
+    "max_depth": 8,
+    "max_actions": 512,
+    "max_states": 128,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "panel_size": 12,
+  "maximum_states_per_root": 192,
+  "workers": 4,
+  "minimum_primary_roots": 12,
+  "minimum_primary_components": 4,
+  "selection": "two metadata-only small/large waves through existing frozen fit groups, up to 48 roots; no post-outcome replacements",
+  "panel": "root factor/num(factor)/den(factor); largest eligible proper rational and polynomial targets with matched factoring controls; fill by typed role diversity then hash; no outcomes or model scores",
+  "baselines": [
+    "constant quantized scores with action-ID ties",
+    "operation mean from frozen fitting view resolved NS2 returns only, global mean fallback",
+    "native local catalogue order, no outcome-dependent heuristic"
+  ],
+  "primary": "live-choice NS2 regret advantage versus each predefined baseline on trained-mechanism fresh instances; average three seeds within each root then roots within frozen ancestry component; exploratory 4000-draw component bootstrap seed25",
+  "gate": "at least 12 complete primary roots in four ancestry components; every seed positive mean and lower component-clustered 95% CI >0 versus every baseline; any unknown live pair or missing tensor root blocks advancement",
+  "scope": "single fresh confirmation after bounded fitting-only repair; original prospective ranking protocol and baselines unchanged; no further recipe expansion after a failed confirmation",
+  "retirement": "all cohort inputs become evaluation-only after inspection; no optimizer updates or choice of winning model",
+  "resources": {
+    "job_seconds_max": 900,
+    "workers": 4,
+    "flint_threads": 1,
+    "mlx_working_set_gib": 24
+  },
+  "production_promoted": false,
+  "historical_garden": "local/round4-owned-teachers-v1/garden/garden.sqlite"
+}

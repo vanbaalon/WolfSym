@@ -91,3 +91,39 @@ amendment, rejecting changes to data, protocol, teacher or trainer. Completed
 teachers are read without rerunning them or changing their timed observations.
 Regression checks cover inherited-floor preservation and explicit source-only
 resume. This is an engineering correction, not another fitting recipe.
+
+## Fitting result and frozen confirmation
+
+All three visible final models pass the unchanged fitting/retention gate.
+Their new-panel known-action regret is 0.006884 for each seed; old-view regrets
+are 0.006109 / 0.005628 / 0.005013. Paired hidden controls score
+0.165583 / 0.180718 / 0.180718 on the new panels. Both arms use 320 updates per
+model, matching sampler RNG and the same 123 tensor-bearing fitting frames.
+Twenty of 22 new panels have tensors; seventeen have resolved returns. Missing
+and masked records remain in the teacher manifest, with no replacements.
+
+New resolved supervision includes thirteen proper Horner and eighteen proper
+together returns. Only one root Horner resolves, so that coverage remains
+limited. This is fitting adequacy, not evidence of generalization or a better
+complete solver. All six checkpoints remain diagnostic.
+
+All 8,856 NumPy/MLX/native prediction rows pass float32 tolerances and all 738
+panel rankings agree. Frozen heads, completed-control hashes and the original
+teacher manifest remain unchanged. Full module checks pass 773 ON / 617 OFF,
+with 156 optional OFF skips, on the isolated runtime.
+
+[The repaired recipe](../configs/round26_repaired_recipe.json) freezes all three
+visible final checkpoints before further validation. The
+[single fresh confirmation](../configs/round26_repaired_confirmation.json)
+uses the original round-25 panel, metric, baseline and gate definitions, with
+all earlier cohorts excluded. Metadata preflight selects 44 unused roots:
+25 / 9 / 10 in the three size strata. Twenty-eight match trained mechanisms,
+covering eight components and thirteen signatures, with primary sizes
+14 / 6 / 8; sixteen are unseen-mechanism challenges. This remains within familiar
+ancestry, not independent template transfer. No hyperparameter or seed selection
+follows its outcomes; another failed confirmation stops this recipe's expansion.
+
+Use `wolfsymb_neural.learning.fresh_ranking` with
+`configs/round26_repaired_confirmation.json`, output
+`local/round26-repaired-confirmation-v1`, the same isolated environment and
+`--seconds 900`. Its metadata plan was frozen before teacher/model outcomes.
