@@ -1,8 +1,34 @@
-# Neural simplifier status — 25 October 2026
+# Neural simplifier status — 26 October 2026
 
 **A v3 model now guides native search. No neural advantage is established and no
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
+
+**Broader coverage improves fresh-instance rankings, but fails the overall gate.**
+[Receipt](round21_contrast_coverage.json): 24 fitting-only contrast queries add
+54 resolved returns across eighteen typed combinations. Six matched scratch
+fits use the same 78 fitting panels and exclude all old held tensors. Final
+models are frozen before opening 23 fresh inputs across twelve familiar fitting
+ancestry groups and three sizes. Twenty-one panels / 83 actions resolve.
+
+Mean fresh best-known NS2 ranking regret improves **0.10937 → 0.03401** in every
+paired seed (68.9% average reduction), but constant scores still win at
+**0.02978**. Both component-clustered intervals include zero. The predeclared
+local ranking gate fails; no solver-speed or independent-template advantage is
+claimed. Three canonical-duplicate training panels, masked returns and the
+wronskian one-input shortage remain reported.
+
+Annuity and discrete-correlation errors are repaired. Two Cayley–Bézout inputs
+cause **80.3%** of remaining regret and require opposite factoring choices; that
+fitting family has no resolved numerator-factoring example. Next prioritize
+family-specific paired contrasts and opposite ranking directions, with a
+held-free fitting probe before a new evaluation cohort. Keep these 23 inputs
+evaluation-only; normal training loaders now explicitly reject them.
+
+All **26,960 edge replays / 1,359 sampled modular checks / 7,272 prediction
+parity rows** pass. Tests: **737 ON / 591 OFF**, 146 optional skips. All six
+checkpoints are diagnostic-only, with unchanged runtime policy and original
+failed gates. [Protocol and diagnosis](../docs/PERFORMANCE_ROUND_19.md).
 
 **A focused coverage repair improves the inspected learning diagnostic.**
 [Receipt](round20_typed_coverage.json): three fitting-only contrast panels on two

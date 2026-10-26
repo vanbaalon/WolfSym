@@ -648,3 +648,30 @@ its own equal-wall-time native B2/hybrid comparison. All 1,598 new edges, 68
 sampled modular checks and 5,688 prediction rows pass; tests pass 733 ON / 588
 OFF, with 145 skips. Diagnostic checkpoints remain ineligible for search, the
 selected runtime model is unchanged and original failed gates remain failed.
+
+### Systematic coverage and prospective instance check — 26 October 2026
+
+The [new receipt](../reports/round21_contrast_coverage.json) tests the coverage
+hypothesis beyond the inspected HMM panel. Twenty-four fitting-only queries
+produce 54 new resolved returns across eighteen typed combinations. Six matched
+scratch fits exclude old held tensors and pin final models before opening a
+prospective 23-input cohort from twelve familiar fitting ancestry groups.
+Twenty-one panels / 83 actions resolve; shortages and censoring remain visible.
+
+Visible labels reduce mean fresh ranking regret **0.10937 to 0.03401** in every
+paired seed, but constant scores remain better at 0.02978. The declared local
+gate fails and component-clustered confidence intervals include zero. This
+supports a useful data intervention without establishing a general learning,
+template-transfer or solver advantage. Annuity and discrete-correlation errors
+are repaired; two Cayley–Bézout inputs account for 80.3% of remaining regret.
+They require opposite root/numerator-factoring choices, and the fitting family
+has no resolved numerator-factoring point example.
+
+Next balance **family-specific action pairs and ranking reversals**, not only
+globally rare typed operations. Require a successful held-free fitting probe
+before another fresh cohort. The new cohort stays permanently evaluation-only,
+with default training-loader rejection; normal training still requires
+independent validation and diagnostic checkpoints cannot enter search. All
+26,960 graph replays, 1,359 sampled modular checks and 7,272 prediction rows
+pass. Tests: 737 ON / 591 OFF, 146 skips. No runtime checkpoint change,
+production promotion or reinterpretation of earlier failed gates.

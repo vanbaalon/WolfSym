@@ -1036,3 +1036,87 @@ and action-resolution coverage, including shortages and censoring. This is a
 fresh-instance check within familiar ancestry, not a template-transfer or solver
 timing claim. The original closed transfer groups, frozen test set and failed
 curriculum gate remain unchanged.
+
+## Systematic coverage: fresh-instance result — 26 October 2026
+
+[Receipt](../reports/round21_contrast_coverage.json) pins the protocol, six final
+models and fresh-instance comparison at `local/round21-contrast-coverage-v5`.
+Twenty-four nominated fitting contrasts produce 21 tensor panels; three
+canonical duplicates are retained in metadata without duplicate tensors. Of 63
+candidate slots, 54 resolve across eighteen typed operation combinations; nine
+remain masked, with verified feasible bounds retained where available. This
+raises fitting resolved point returns from 30 to 84. Both arms contain the same
+78 fitting panels and run 200 updates per seed, 1,200 updates total.
+
+The old inspected held cases are excluded before tensor loading. The immutable
+old root-role registry remains in place. Final models are pinned before decoding
+any fresh input. All 23 selected inputs pass isolation rescreening and receive
+four fixed candidate actions. Twenty-one panels / 83 of 92 actions resolve;
+two entirely unresolved panels remain in the report. Only three of the five
+largest-stratum panels resolve. Wronskian's one-input shortage is retained.
+Every fresh record remains evaluation-only and the normal training loader
+rejects the dataset. No held answer or fresh input enters fitting.
+
+| Frozen fresh-instance comparison | Mean best-known NS2 regret |
+|---|---:|
+| Constant scores, deterministic action-ID tie-break | 0.02978 |
+| Fitting-only operation means, visible-label arm | 0.02863 |
+| Matched added inputs, new labels hidden | 0.10937 |
+| Matched added inputs, new labels visible | 0.03401 |
+
+Visible labels reduce paired average regret by **68.9%**, with improvement in
+every seed. Individual visible-label regrets are 0.02854, 0.02854 and 0.04493.
+The average still loses to constant scores, so the predeclared local ranking
+gate **fails**. The component-clustered 95% bootstrap interval for control minus
+labels is [-0.01256, 0.24037]; constant minus labels is
+[-0.01811, 0.00481]. Twelve familiar ancestry clusters and this sparse resolution
+do not establish an overall learning advantage. These are conditional rankings
+among resolved bounded action returns, not native B2 solver timings or optima.
+All six models choose an unresolved action on the same two unresolved panels;
+those outcomes are not replaced with better known choices.
+
+The outcome narrows the data strategy further:
+
+| Familiar ancestry | Control regret | Visible-label regret | Finding |
+|---|---:|---:|---|
+| Annuity sums | 0.18000 | 0.00000 | All seeds repair the continuation |
+| Discrete correlation | 0.76551 | 0.00000 | Large errors removed |
+| HMM posterior | 0.01201 | 0.00500 | Smaller residual |
+| Cayley–Bézout quotient | 0.22020 | 0.28660 | Remaining substantive failure |
+
+Two Cayley–Bézout inputs account for 80.3% of visible-label regret. On one,
+whole-expression factoring has checked return 0.4360 while the other three
+alternatives return -0.0044; all seeds choose an inferior alternative. On the
+other, numerator factoring and subset merging return 0.1626, while root
+factoring returns -0.2358; seed two wrongly chooses root factoring. A global
+factoring preference cannot solve this reversal. The fitting family has nine
+resolved actions but **no numerator-factoring point label**, despite broader
+global operation coverage. This is a concrete remaining coverage gap, not proof
+that enlarging the encoder will help. Other families show smaller regressions,
+and confidence intervals retain that uncertainty.
+
+Both new graphs pass fresh replay: 11,637 fitting edges and 15,323 evaluation
+edges, with all 582 + 777 selected modular checks passing and no quarantines or
+unchecked edges. Independent endpoints are rechecked. All 7,272 NumPy/MLX/native
+prediction rows, paired sampler/RNG states and frozen-head checks pass. All
+checkpoints reject search loading, and a repeated invocation reuses the final
+report without further updates. Tests pass **737 ON / 591 OFF**, 146 optional
+skips. Native sources and the runtime checkpoint are unchanged.
+
+Implementation qualification corrected JSON tuple/list normalization in frozen
+plans and enabled fitting-only **diagnostic** training without a validation
+partition. Normal training still requires independent validation; diagnostic
+checkpoints remain ineligible for search. No model updates occurred before the
+guard fix. Revision five reuses the immutable revision-four teacher observations
+rather than collecting replacement timing results.
+
+Next prioritize **family-specific paired contrasts and opposite ranking
+directions**, rather than global typed-action scarcity alone. On fitting-only
+Cayley–Bézout states, compare root factoring, numerator factoring and meaningful
+denominator operations under equal budgets. Require enough resolved examples
+of both useful and inferior choices, and a successful held-free fitting probe,
+before spending a new evaluation cohort. Keep this cohort permanently
+evaluation-only; do not tune a replacement model against these 23 inputs.
+Architecture changes need a separate fitting diagnosis. Production and
+equal-wall-time solver comparisons remain gated; the original curriculum and
+closed transfer/test assignments are unchanged.
