@@ -810,6 +810,11 @@ def _routes():
              ("hyperlogarithms", hyper_early)]
     late = [("hyperlogarithms", hyper_late), ("creative telescoping", telescoping.route),
             ("Euler integrals", residues.eulerroute)]
+    try:                                  # HG-11: Euler / Laplace / G&R 3.197 integrals with 2F1, 1F1, U
+        from .hypergeom.recognize import definite_route as hypergeometric_route
+        late.append(("hypergeometric (Euler, Laplace)", hypergeometric_route))
+    except ImportError:
+        pass
     return early, late
 
 

@@ -10,6 +10,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Integration, differential equations and variational calculus](guide-derivations.md) — The calculus used in derivations: antiderivatives and definite integrals, ordinary differential equations
 - [Metrics in components](guide-geometry.md) — Riemannian and Lorentzian geometry from a metric given as a matrix of expressions in coordinates: inverse,
 - [Hypergeometric continuation, monodromy and asymptotics](guide-hypergeometric-continuation.md) — The branch of a hypergeometric value is part of the value. A germ is (ODE, point, certified jet, path class):
+- [Multivariate hypergeometric functions (Appell, Lauricella, Horn)](guide-hypergeometric-multivariate.md) — A Horn series sum c_n z^n is given by its rational coefficient ratios c_{n+e_i}/c_n. From them WolfSymb builds
 - [Hypergeometric shifts, poles and limits](guide-hypergeometric-symbolic.md) — The exact layer under the hypergeometric heads: one declaration of a family (its term ratio) generates the
 - [Hypergeometric functions](guide-hypergeometric.md) — The hypergeometric heads 0F1, 1F1 (Kummer M), U (Tricomi), 2F1 (Gauss) with their regularized forms and the
 - [Integration and elliptic integrals](guide-integration.md) — Antiderivatives and definite integrals, exact where possible and always checked: an antiderivative is
@@ -236,27 +237,52 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hyper_simplify`](hyper_simplify.md) — expr with hypergeometric heads replaced by closed forms where a special case applies and its precondition is decided.
 - [`hypergeom.analyse_recurrence`](hypergeom.analyse_recurrence.md) — the Poincaré-Perron characteristic data: y(n+1)/y(n) ~ t n^κ (1 + μ/n) per solution class, and which class is minimal.
 - [`hypergeom.annihilator`](hypergeom.annihilator.md) — the θ-operator L (θ = z d/dz) with L F = 0: θ ∏(θ + b_j − 1) − z ∏(θ + a_i) for pFq.
+- [`hypergeom.appell_f1`](hypergeom.appell_f1.md) — Appell F1(a; b1, b2; c; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n as a Horn series (parameters left out stay symbolic).
+- [`hypergeom.appell_f2`](hypergeom.appell_f2.md) — Appell F2(a; b1, b2; c1, c2; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c1)_m(c2)_n m! n!) x^m y^n.
+- [`hypergeom.appell_f3`](hypergeom.appell_f3.md) — Appell F3(a1, a2; b1, b2; c; x, y) = Σ (a1)_m(a2)_n(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n.
+- [`hypergeom.appell_f4`](hypergeom.appell_f4.md) — Appell F4(a, b; c1, c2; x, y) = Σ (a)_{m+n}(b)_{m+n}/((c1)_m(c2)_n m! n!) x^m y^n.
 - [`hypergeom.connection_matrix`](hypergeom.connection_matrix.md) — Φ_dst⁻¹ T(path) Φ_src for local bases src/dst (or jets at the ends).
 - [`hypergeom.contiguous_relation`](hypergeom.contiguous_relation.md) — the linear relation with polynomial coefficients among r + 1 contiguous functions (default a − 1, a, a + 1), certified.
 - [`hypergeom.ContinuationPath`](hypergeom.ContinuationPath.md) — an exact polygonal path (Gaussian rational waypoints).
 - [`hypergeom.Germ`](hypergeom.Germ.md) — a certified germ: spec, system, point, jet, value, path, sheet, digits, trust, explain(), as_result(), continue_along(path).
+- [`hypergeom.horn_pfaffian_system`](hypergeom.horn_pfaffian_system.md) — the Pfaffian system dY/dz_i = A_i Y of the Horn series H for Y = (θ^s F) over the standard monomials.
+- [`hypergeom.horn_series`](hypergeom.horn_series.md) — the Horn series Σ c_n z^n with c_0 = base_coefficient and c_{n+e_i}/c_n = coefficient_ratio[n_i].
+- [`hypergeom.HornSeries`](hypergeom.HornSeries.md) — the Horn series object (see horn_series); holds the operators, Gröbner basis and Pfaffian system.
 - [`hypergeom.hyper_asymptotic`](hypergeom.hyper_asymptotic.md) — the expansion of F as z → limit along ph z = direction: formal series, leading term, sector, connection constants, Stokes lines and a remainder bound (certified or heuristic).
 - [`hypergeom.hyper_connection_matrix`](hypergeom.hyper_connection_matrix.md) — the certified matrix expressing the local basis at from_ in the local basis at to (Frobenius bases at singular points, jets at ordinary points).
 - [`hypergeom.hyper_continue`](hypergeom.hyper_continue.md) — the germ continued along an exact ContinuationPath starting at its point; the sheet records the path class (germs at the same point with non-homotopic paths are unequal).
+- [`hypergeom.hyper_divergent`](hypergeom.hyper_divergent.md) — the value of a divergent pFq (p > q + 1) under the Mellin–Barnes prescription (principal (−z)^s).
+- [`hypergeom.hyper_epsilon_expand`](hypergeom.hyper_epsilon_expand.md) — the Laurent expansion in eps of pFq with parameters a_i0 + α_i eps, b_j0 + β_j eps: HPL coefficients (MZVs at z = 1) for integer base points, else a holonomic answer with certified numerics.
 - [`hypergeom.hyper_family`](hypergeom.hyper_family.md) — the declaration of pFq(upper; lower; z): a `Family` that generates the series, recurrence, θ-ODE, local exponents, rank and divisors.
 - [`hypergeom.hyper_germ`](hypergeom.hyper_germ.md) — the principal germ of the hypergeometric function F at the exact point z0: the certified jet (F, F', …), its path from the root and its sheet.
 - [`hypergeom.hyper_laurent`](hypergeom.hyper_laurent.md) — the Laurent jet of F in ε = parameter − around: coefficients (functions of z) with closed forms where known, exact series and numerical values.
+- [`hypergeom.hyper_mb_deform`](hypergeom.hyper_mb_deform.md) — moves the contour to Re s = c and returns the moved integral plus the crossed residues (value = moved integral + Σ weight · residue).
+- [`hypergeom.hyper_mb_representation`](hypergeom.hyper_mb_representation.md) — the Mellin–Barnes integral of a pFq (or U) head with its pole families, strip, convergence and residue bookkeeping (an MBRepresentation).
 - [`hypergeom.hyper_monodromy`](hypergeom.hyper_monodromy.md) — the monodromy matrix of a loop around 0, 1 or 'infinity' (positive orientation), in jets at the base point or in the local Frobenius basis (basis='local').
+- [`hypergeom.hyper_parameter_derivative`](hypergeom.hyper_parameter_derivative.md) — ∂^order F/∂(parameter)^order as the derivative node hypergeometricPFQDerivative (fixed heads: their derivative heads); `diff(F, a)` gives the same node.
 - [`hypergeom.hyper_parameter_limit`](hypergeom.hyper_parameter_limit.md) — the limit at a parameter point: the value, the cancelled series (removable) or the closed form of a regularized family at a lower pole; ParameterPole for an ordinary function at a pole.
+- [`hypergeom.hyper_plan`](hypergeom.hyper_plan.md) — the evaluation plan of one hypergeometric head: the chosen route, its nodes and the rejected alternatives.
 - [`hypergeom.hyper_poles`](hypergeom.hyper_poles.md) — the pole families of F in the parameter c; `.at(c0)` classifies a point as Regular, Removable, Pole(order) or Unknown.
 - [`hypergeom.hyper_shift_evaluate`](hypergeom.hyper_shift_evaluate.md) — F(params + N·direction) by the stable recurrence, with anchors from mpmath.
 - [`hypergeom.hyper_shift_recurrence`](hypergeom.hyper_shift_recurrence.md) — the three-term recurrence A(n) y(n+1) + B(n) y(n) + C(n) y(n−1) = 0 of y(n) = F(params + n·direction).
 - [`hypergeom.hyper_shift_reduce`](hypergeom.hyper_shift_reduce.md) — F(params + shift) = Σ r_k θ^k F with rational coefficients r_k, the lattice path, its singular divisor and an exact certificate.
 - [`hypergeom.hyper_transform`](hypergeom.hyper_transform.md) — 2F1 rewritten by an edge of the transformation graph: 'euler', 'pfaff', '1-z', '1/z', '1/(1-z)', '1-1/z', with Gamma coefficients and principal branch factors.
 - [`hypergeom.hyper_transformations`](hypergeom.hyper_transformations.md) — the edges of the 2F1 graph that apply to F (non-resonant).
+- [`hypergeom.hyper_unit_argument`](hypergeom.hyper_unit_argument.md) — the behaviour of q+1Fq at z = 1: s, the case (generic / zero-balanced / integer-balanced), the exact leading term, F(1) and the certified connection constants with closed forms.
+- [`hypergeom.lauricella_fd`](hypergeom.lauricella_fd.md) — Lauricella F_D^(d)(a; b_1..b_d; c; z_1..z_d) = Σ (a)_{|n|} Π(b_i)_{n_i}/((c)_{|n|} Π n_i!) z^n (b a list of d parameters).
 - [`hypergeom.LinearODE`](hypergeom.LinearODE.md) — the operator Σ p_k(z) D^k with exact polynomial coefficients (coefficient lists or polynomials with variable=).
 - [`hypergeom.LocalBasis`](hypergeom.LocalBasis.md) — the canonical Frobenius basis at a regular singular point: elements t^(λ+n) log^k(t)/k! + …, coordinate t = σ(z − s) or σ/z, principal branch where the basis meets a path.
 - [`hypergeom.monodromy_matrix`](hypergeom.monodromy_matrix.md) — the monodromy of a closed path, in jets at its base point or in a local basis.
+- [`hypergeom.multi_continue`](hypergeom.multi_continue.md) — the germ continued along the exact polygon path (path[0] = germ.point); the value is recomputed along the whole path from the series point.
+- [`hypergeom.multi_eval`](hypergeom.multi_eval.md) — the certified value of the Horn function H at the exact point (principal sheet: radial continuation), as a HyperResult.
+- [`hypergeom.multi_germ`](hypergeom.multi_germ.md) — the principal germ (MultiGerm) of H at the point.
+- [`hypergeom.multi_loop`](hypergeom.multi_loop.md) — a lasso in one coordinate (the others fixed at base): to the circle around ``around``, once around (counterclockwise), and back.
+- [`hypergeom.multi_monodromy`](hypergeom.multi_monodromy.md) — the transport matrix M of the closed exact polygon loop (Y(end) = M Y(start)), its winding numbers, and F before and after the loop.
+- [`hypergeom.multi_path`](hypergeom.multi_path.md) — an exact polygon (list of points of exact Gaussian rationals).
+- [`hypergeom.multi_transport`](hypergeom.multi_transport.md) — the certified transport matrix T(path) of the Pfaffian system of H (Y(end) = T Y(start)).
+- [`hypergeom.MultiGerm`](hypergeom.MultiGerm.md) — a certified germ: point, Y = (θ^s F) balls, value, path, winding numbers.
+- [`hypergeom.PfaffianSystem`](hypergeom.PfaffianSystem.md) — a Pfaffian system from explicit matrices A_i (dY/dz_i = A_i Y), for systems not built from ratios.
+- [`hypergeom.pfq_near_one`](hypergeom.pfq_near_one.md) — a certified ball for q+1Fq(a; b; z) on, near and across |z| = 1, including z = 1 itself when Re(Σb − Σa) > 0 (principal branch, continuous from below on z > 1).
 - [`hypergeom.propagate_recurrence`](hypergeom.propagate_recurrence.md) — y(target) from anchor values in the stable direction: forward for dominant or neutral solutions (precision raised by the estimated loss), Olver's backward algorithm (checked by Miller) for the minimal solution.
 - [`hypergeom.transition_matrix`](hypergeom.transition_matrix.md) — the certified transition matrix of the jets (f, …, f^(r−1)) along a path of ordinary points.
 - [`hypergeometric0F1`](hypergeometric0F1.md) — the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!).

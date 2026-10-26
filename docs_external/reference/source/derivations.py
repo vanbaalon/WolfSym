@@ -100,6 +100,16 @@ ENTRIES = [
                    "Catalan's G and dilogarithm values). After the antiderivative route: parametric integrals by "
                    "creative telescoping (an ODE in the parameter, solved with initial values: ∫₀^∞ e^(−x²) cos(tx) dx), "
                    "differentiation under the integral sign, Γ-function and shifted Gaussian integrals.",
+                   "Hypergeometric answers (HG-11, `wolfsymb.hypergeom.recognize`): when the elementary and special-function "
+                   "stages find nothing, x^α(A + B x^β)^γ is integrated as the incomplete Beta function "
+                   "x^(α+1)/(α+1) 2F1(−γ, s; s + 1; −B x^β/A), s = (α + 1)/β, and (a + bx)^p (c + dx)^q through u = a + bx "
+                   "(checked by differentiation; R(x, √P) with deg P ≤ 4 stays with the algebraic route). Definite integrals "
+                   "after the antiderivative route: Euler integrals ∫ₗᵘ (x − l)^p (u − x)^q (e + fx)^r = Beta·2F1 and, with "
+                   "exp(λx) for the linear factor, Beta·1F1; over (0, ∞) x^(ν−1)(β + x)^(−μ)(γ + x)^(−ρ) (G&R 3.197.1, "
+                   "Beta·2F1), x^(s−1) e^(−px)(e + cx)^r = Γ(s) U (Laplace type), and the incomplete Beta at the end points. "
+                   "Convergence conditions (Re p > −1, Re q > −1, Re ν > 0, …) and the positivity of the linear factors are "
+                   "decided at the sample point and returned as the region of a piecewise result; outside the strip the "
+                   "formula is refused (the integral diverges there), never used silently.",
                    "An integral that exists only as a Cauchy principal value (simple poles on the real line) is returned "
                    "as that value with the message W_PRINCIPAL. A parameter-free integral that no method closes is "
                    "computed to 80+ digits and matched by an integer relation (PSLQ at 50 digits over π, log 2, ζ(3), "
@@ -130,6 +140,14 @@ ENTRIES = [
                         "integrate(log(x)**2, x)", "integrate(1/cos(x)**3, x)", "integrate(exp(x)/(1 + exp(2*x)), x)",
                         "integrate(log(log(x))/x, x)", "integrate(exp(x)/x, x)", "integrate(sin(x)/x, x)",
                         "integrate(log(x)/(1 - x), x)", "integrate(exp(exp(x)), x)"],
+                    "Hypergeometric answers": [
+                        "integrate(x**Fraction(1, 3) * (1 + x**2)**Fraction(1, 2), x)",
+                        "a, b = symbols('a b')\nintegrate(x**a * (1 + x**2)**b, x)",
+                        "b, c, z = symbols('b c z')\n"
+                        "integrate(x**(b - 1) * (1 - x)**(c - b - 1) * (1 - z*x)**(-a), x, 0, 1, assume='0 < b < c && z < 1')",
+                        "# without assumptions the strip of convergence is the region of a piecewise result\n"
+                        "integrate(x**(b - 1) * (1 - x)**(c - b - 1) / sqrt(1 - x/3), x, 0, 1)",
+                        "integrate(sqrt(x) * exp(-2*x) * (1 + x)**Fraction(1, 3), x, 0, oo)"],
                     "Possible issues": ["# an integral proved not elementary raises NonElementaryError with the proof\n"
                                         "from wolfsymb.errors import NonElementaryError\n"
                                         "try:\n    integrate(x**x, x)\nexcept NonElementaryError as err:\n"
@@ -191,6 +209,16 @@ ENTRIES = [
                    "Second order: y missing (a first-order equation for y'), linear with constant coefficients or of "
                    "Euler-Cauchy type (complex roots give real cos/sin forms, double roots x or log x factors), with a "
                    "right-hand side by variation of parameters.",
+                   "Hypergeometric equations (HG-11, `wolfsymb.hypergeom.recognize`): Gauss's x(1 − x)y'' + [c − (a + b + 1)x]y' − "
+                   "ab y = 0, Kummer's x y'' + (b − x)y' − a y = 0, the 0F1 equation and the generalized θ-form of pFq of any "
+                   "order (θ = x d/dx), also after affine and Möbius changes of x (three regular singular points: Riemann's "
+                   "P-equation), x → κ x^m, and gauges x^ρ(1 − x)^σ, exp(λx). The answer is a basis in the heads "
+                   "hypergeometric2F1, hypergeometric1F1, hypergeometricU, hypergeometric0F1, hypergeometricPFQ (simplified "
+                   "where `hyperSimplify` has a closed form). In degenerate cases the second solution is Frobenius-correct: "
+                   "the local basis at 1 or ∞, or the solution holomorphic at 1 (it carries the logarithm at 0: "
+                   "K(x), K(1 − x) for a = b = 1/2, c = 1), U(a, b, x) for Kummer's equation with integer b, Bessel K or Y "
+                   "for 0F1 with integer b. Solutions with heads are checked numerically at points inside |x| < 1; "
+                   "conditions at a regular point fix the constants exactly (values of the heads there).",
                    "Integration constants are C1, C2, … (names already in the equation are skipped). Several branches "
                    "are returned as a list. Each solution is substituted into the equation and checked."],
           setup=SETUP,
@@ -198,8 +226,16 @@ ENTRIES = [
                     "Scope": ["# Schwarzschild's G_tt = 0 is separable:\ndsolve(diff(y(r), r) - y(r)*(1 - y(r))/r, y(r))",
                               "dsolve(x**2*diff(y(x), x, 2) + x*diff(y(x), x) + y(x), y(x))",
                               "# resonance: the particular solution grows like x sin(x)\ndsolve(diff(y(x), x, 2) + y(x) - cos(x), y(x))",
-                              "dsolve(diff(y(t), t) - sqrt(k/y(t)), y(t))"]},
-          related=["integrate", "power_recurrence", "substitute_function"], guides=G),
+                              "dsolve(diff(y(t), t) - sqrt(k/y(t)), y(t))"],
+                    "Hypergeometric equations": [
+                        "a, b, c = symbols('a b c')\ndsolve(x*(1 - x)*diff(y(x), x, 2) + (c - (a + b + 1)*x)*diff(y(x), x) - a*b*y(x), y(x))",
+                        "# Kummer's equation with integer b: the second solution is Tricomi's U\n"
+                        "dsolve(x*diff(y(x), x, 2) + (2 - x)*diff(y(x), x) - y(x)/3, y(x))",
+                        "# logarithmic case a = b = 1/2, c = 1\ndsolve(x*(1 - x)*diff(y(x), x, 2) + (1 - 2*x)*diff(y(x), x) - y(x)/4, y(x))",
+                        "# Legendre's equation of non-integer degree: 2F1 in x^2\n"
+                        "dsolve((1 - x**2)*diff(y(x), x, 2) - 2*x*diff(y(x), x) + Fraction(4, 9)*y(x), y(x))",
+                        "# third order: 0F2 in x^4/64\ndsolve(diff(y(x), x, 3) - x*y(x), y(x))"]},
+          related=["integrate", "power_recurrence", "substitute_function", "hyper_simplify"], guides=G),
     entry("power_recurrence", [("power_recurrence(eq, y(x))", "{j: c_j(m)} with L[x^m] = Σ_j c_j(m) x^(m+j) for the linear operator L of the equation.")],
           module="wolfsymb",
           details=["For a linear ODE with Laurent-polynomial coefficients. For y = Σ a_k x^(k+s), the lowest shift gives the "

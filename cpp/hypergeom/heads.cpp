@@ -2,6 +2,8 @@
 // the reserved variadic hypergeometricPFQ registered with the expression core (expr/traits.hpp).
 #include "hypergeom/heads.hpp"
 
+#include "hypergeom/derivative.hpp"
+
 #include <string>
 
 #include "core/error.hpp"
@@ -64,9 +66,8 @@ Expr pfq_l0(Context* ctx, const Head* head, const std::vector<Expr>& args) {
 }
 
 Expr pfq_partial(const CallNode& c, size_t k, Context* ctx) {
-    if (k + 1 != c.args.size())
-        throw UnsupportedDomainError("diff: derivatives of '" + c.head->name +
-                                     "' in its parameters are not available yet (HG4: parameter jets)");
+    // parameters: hypergeometricPFQDerivative nodes (HG4, hypergeom/derivative.cpp)
+    if (k + 1 != c.args.size()) return pfq_parameter_partial(c, k, ctx);
     return z_derivative(c, ctx);
 }
 
@@ -212,6 +213,7 @@ namespace wolfsymb {
 void register_hypergeom_head_traits() {
     register_head_traits(Special::PFQ, HeadTraits{hypergeom::pfq_l0, hypergeom::pfq_partial});
     register_head_traits(Special::PFQRegularized, HeadTraits{hypergeom::pfq_l0, hypergeom::pfq_partial});
+    hypergeom::register_pfq_derivative_traits();  // HG4: hypergeometricPFQDerivative
 }
 
 }  // namespace wolfsymb

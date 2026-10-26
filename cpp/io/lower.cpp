@@ -540,7 +540,8 @@ std::string mma_symbol(const std::string& s) {
 std::string mma_derivative(const std::string& f, const std::vector<std::string>& orders, const std::string& args) {
     std::string o;
     for (size_t i = 0; i < orders.size(); ++i) o += (i ? ", " : "") + orders[i];
-    return "Derivative[" + o + "][" + f + "][" + args + "]";
+    const char* name = mma_builtin(f);  // Derivative[1, 0, 0, 0][Hypergeometric2F1], not the native name (HG4)
+    return "Derivative[" + o + "][" + (name ? std::string(name) : f) + "][" + args + "]";
 }
 
 std::string mma_input(const F::Ref& r) {
@@ -627,6 +628,20 @@ std::string mma_input(const F::Ref& r) {
             };
             return std::string(h == "hypergeometricPFQ" ? "HypergeometricPFQ" : "HypergeometricPFQRegularized") + "[" +
                    list(2, p) + ", " + list(2 + p, q) + ", " + mma_input(a.back()) + "]";
+        }
+    }
+    // hypergeometricPFQDerivative(p, q, m..., n..., a..., b..., z) ->
+    //   Derivative[{m...}, {n...}, 0][HypergeometricPFQ][{a...}, {b...}, z] (HG4)
+    if (h == "hypergeometricPFQDerivative" && a.size() >= 3 && a[0]->tag == F::Tag::Int && a[1]->tag == F::Tag::Int) {
+        size_t p = std::stoul(a[0]->text), q = std::stoul(a[1]->text);
+        if (a.size() == 2 * p + 2 * q + 3) {
+            auto list = [&](size_t from, size_t n) {
+                std::string out;
+                for (size_t i = 0; i < n; ++i) out += (i ? ", " : "") + mma_input(a[from + i]);
+                return "{" + out + "}";
+            };
+            return "Derivative[" + list(2, p) + ", " + list(2 + p, q) + ", 0][HypergeometricPFQ][" +
+                   list(2 + p + q, p) + ", " + list(2 + 2 * p + q, q) + ", " + mma_input(a.back()) + "]";
         }
     }
     if (h.rfind("weierstrass", 0) == 0 && a.size() == 3)
@@ -716,6 +731,18 @@ std::string full_form(const Expr& e) {
                     std::vector<std::string> lo(args.begin() + 2 + (long)p, args.end() - 1);
                     return std::string(c.head->special == Special::PFQ ? "HypergeometricPFQ" : "HypergeometricPFQRegularized") +
                            "[List[" + join(up) + "], List[" + join(lo) + "], " + args.back() + "]";
+                }
+            }
+            if (c.head->special == Special::PFQDerivative && args.size() >= 3 && is_integer_number(c.args[0]) &&
+                is_integer_number(c.args[1])) {  // HG4
+                size_t p = (size_t)num_of(c.args[0]).get_si(), q = (size_t)num_of(c.args[1]).get_si();
+                if (args.size() == 2 * p + 2 * q + 3) {
+                    auto part = [&](size_t from, size_t n) {
+                        return std::vector<std::string>(args.begin() + (long)from, args.begin() + (long)(from + n));
+                    };
+                    return "Derivative[List[" + join(part(2, p)) + "], List[" + join(part(2 + p, q)) +
+                           "], 0][HypergeometricPFQ][List[" + join(part(2 + p + q, p)) + "], List[" +
+                           join(part(2 + 2 * p + q, q)) + "], " + args.back() + "]";
                 }
             }
             if (c.head->builtin == Builtin::RootSum && args.size() == 3)

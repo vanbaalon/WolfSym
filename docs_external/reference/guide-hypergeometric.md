@@ -28,6 +28,7 @@ Mathematica 15 to at least 45 digits, including the points on the cuts.
 
 - [`hyper`](hyper.md) — the hypergeometric function pFq(a; b; z) as a head (0F1, 1F1, 2F1 or hypergeometricPFQ).
 - [`hyper_eval`](hyper_eval.md) — a HyperResult: the value (a certified ball, or the exact number), its trust label, the plan.
+- [`hypergeom.hyper_plan`](hypergeom.hyper_plan.md) — the evaluation plan of one hypergeometric head: the chosen route, its nodes and the rejected alternatives.
 - [`hyper_simplify`](hyper_simplify.md) — expr with hypergeometric heads replaced by closed forms where a special case applies and its precondition is decided.
 
 ## Tutorial

@@ -23,7 +23,7 @@ Mathematica 15 to at least 45 digits, including the points on the cuts.
                    "hypergeometricPFQ"]),
         ("Regularized forms", ["hypergeometric0F1Regularized", "hypergeometric1F1Regularized",
                                "hypergeometric2F1Regularized", "hypergeometricPFQRegularized"]),
-        ("The engine", ["hyper", "hyper_eval", "hyper_simplify"]),
+        ("The engine", ["hyper", "hyper_eval", "hypergeom.hyper_plan", "hyper_simplify"]),
     ],
     tutorial="""
 ```python
@@ -47,6 +47,16 @@ ARB = """
 - Conventions and identities: NIST DLMF chapters 13 (Kummer), 15 (Gauss), 16 (generalized), 10 (Bessel),
   [dlmf.nist.gov](https://dlmf.nist.gov); Mathematica's documentation of Hypergeometric2F1 etc.
 - Oracle: Mathematica 15.0.1 (tests/fixtures/hypergeom/reference.json, 341 points, 50 digits).
+"""
+
+PLANNER_ALG = """
+- Planner (HG-07): representation graph and cost model after HGE-1 §10; Arb first where it applies (F. Johansson,
+  ACM TOMS 45 (2019)); stable recurrence directions by Poincare-Perron analysis, Olver's algorithm
+  (F. W. J. Olver, *Numerical solution of second-order linear difference equations*, J. Res. NBS 71B (1967)) and
+  Miller's backward recurrence (W. Gautschi, *Computational aspects of three-term recurrence relations*, SIAM Rev. 9
+  (1967)); certification by interval transfer matrices (exact coefficients, outward rounding).
+- Transport and expansions: M. Mezzarobba, NumGfun (ISSAC 2010) design (cpp/holonomic); Olver's bound for Kummer U
+  (DLMF 13.7.5); resonant limits as whole-combination Laurent expansions (DLMF 15.8.8, 15.8.10).
 """
 
 COMMON = ("Values: certified balls by Arb (`evaluate(..., backend='arb')`, `evaluate_batch`), precision escalated "
@@ -214,32 +224,166 @@ ENTRIES = [
           related=["hyper_eval", "hyper_simplify", "hypergeometricPFQ"], guides=G,
           algorithms=ARB),
     entry("hyper_eval", [("hyper_eval(expr, z=None, digits=30, substitutions=None)",
-                          "a HyperResult: the value (a certified ball, or the exact number), its trust label, the plan.")],
+                          "a HyperResult: the value (a certified ball, or the exact number), its trust label, the plan."),
+                         ("hyper_eval(expr, digits=..., method=..., goal=..., allow=[...], path=..., certified=...)",
+                          "the same through an explicit representation plan (hyper_plan).")],
           module="wolfsymb", impl="wolfsymb.hypergeom.hyper_eval",
-          summary="Certified evaluation of hypergeometric expressions with a trust label and an explainable plan.",
-          returns="HyperResult(value, trust, plan, digits, sheet='principal', warnings); plan.explain() is readable; "
-                  "equals_exact(v) tests an exact value.",
-          details=["Trust: `symbolically_certified` when the expression folds to an exact number (e.g. a regularized "
-                   "function at z = 0), `numerically_enclosed` for an Arb ball (`heuristic` only for an estimated tail).",
-                   "The plan names the method per head: the Arb routine and its integer-difference flags, an exact "
-                   "polynomial sum for a terminating series, Gauss's sum at z = 1, the shifted series of a regularized "
-                   "function at a pole, or why there is no certified method (HG3/HG4 continuation).",
-                   "Initial version (HG-01): the principal sheet only; continuation paths and the stable shift planner "
-                   "come with HG3/HG2."],
+          summary="Certified evaluation of hypergeometric expressions through an explainable representation planner.",
+          returns="HyperResult(value, trust, plan, digits, sheet, path, warnings, enclosure, relation, method, "
+                  "crosscheck); plan.explain() lists the chosen route and why every alternative was not taken; "
+                  "equals_exact(v), agrees_with(other, digits), overlaps(other).",
+          details=["Every head with numerical parameters is planned (hypergeom.hyper_plan): Arb directly (the default "
+                   "wherever Arb has a certified method), a special-case closed form, a 2F1 transformation edge, "
+                   "parameter shifts from an anchor (Euler-integral strip or a convergent anchor) with exact contiguity "
+                   "coefficients and a stable recurrence direction, the ODE germ (certified Taylor transport), "
+                   "asymptotic or convergent expansions (Kummer U with Olver's bound; q+1Fq at infinity), the "
+                   "combined resonant limit (2F1 near z = 1 or infinity with integer exponent differences), the value "
+                   "of q+1Fq at z = 1 by a connection matrix. q+1Fq outside |z| < 1, which the heads cannot do, is "
+                   "transported or expanded at infinity.",
+                   "Trust: `symbolically_certified` when the expression folds to an exact number, "
+                   "`numerically_enclosed` for a certified ball (`enclosure` is the exact ball), `heuristic` only with "
+                   "certified=False (warning W_HEURISTIC). Certified mode never returns an unenclosed value: no route "
+                   "raises NoCertifiedMethod; a genuine lower-parameter pole raises ParameterPole.",
+                   "A path (ContinuationPath or exact points ending at z) continues the principal germ along it: the "
+                   "result's `sheet` names the homotopy class. W_NEAR_SINGULAR flags a point or parameter close to a "
+                   "singular locus (the precision is raised). A route that fails at run time falls back to the next "
+                   "best one (plan.failures).",
+                   "Linear combinations of heads are evaluated head by head and combined in ball arithmetic (one Arb "
+                   "call when every head goes to Arb). `hypergeom.hyper_eval_batch` reuses cached plans (H-B17)."],
           options={"z": {"type": "number | None", "default": None, "doc": "the value of the heads' argument"},
                    "digits": {"type": "int", "default": 30, "doc": "significant digits of the ball"},
-                   "substitutions": {"type": "Mapping | None", "default": None, "doc": "values of symbols, substituted first"}},
-          errors={"E_PARAMETER_POLE": "a pole of the ordinary function", "E_NO_CERTIFIED_METHOD": "no certified method yet"},
+                   "substitutions": {"type": "Mapping | None", "default": None, "doc": "values of symbols, substituted first"},
+                   "certified": {"type": "bool", "default": True, "doc": "False admits heuristic values (mpmath, "
+                                                                         "uncertified expansions)"},
+                   "path": {"type": "ContinuationPath | list | None", "default": None,
+                            "doc": "continue along this path: the value on its sheet"},
+                   "method": {"type": "str", "default": "auto", "doc": "force a route: arb_direct ('flint'), "
+                              "special_case, transformation, parameter_shifts, transport ('ode'), asymptotic, "
+                              "resonant_limit, connection_value, mpmath"},
+                   "goal": {"type": "str", "default": "certified", "doc": "certified, fast_float, continuation, "
+                                                                          "symbolic_relation"},
+                   "allow": {"type": "list | None", "default": None, "doc": "restrict the routes"},
+                   "anchor": {"type": "str | tuple | dict", "default": "auto", "doc": "parameter shifts: "
+                              "'euler_integral', 'convergent', or an explicit anchor shift"},
+                   "plan": {"type": "Plan | None", "default": None, "doc": "replay a recorded plan"},
+                   "cache": {"type": "bool", "default": False, "doc": "reuse the method of a cached plan with the "
+                                                                      "same signature"},
+                   "crosscheck": {"type": "bool", "default": False, "doc": "independent checks (Euler quadrature of "
+                                  "an anchor, the symbolic certificate, the resonant formula)"}},
+          errors={"E_PARAMETER_POLE": "a pole of the ordinary function",
+                  "E_NO_CERTIFIED_METHOD": "no route delivers an enclosure (or every route failed)"},
           setup=SETUP,
-          examples={"Basic examples": ["res = hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(1, 5), x), z=3)\nres.value, res.trust",
+          examples={"Basic examples": ["res = hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(1, 5), x), z=3)\nres.value, res.trust, res.method",
                                        "print(hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(4, 3), Fraction(1, 5), Fraction(1, 2))).plan.explain())"],
+                    "Scope": ["# 3F2 outside the unit disk: the heads have no certified method, the planner transports the ODE germ\n"
+                              "r = hyper_eval(hyper([Fraction(11, 6), Fraction(-5, 2), Fraction(1, 2)], [3, Fraction(2, 5)], Fraction(-1, 3) + I))\n"
+                              "r.value, r.method",
+                              "hyper_eval(hyper([Fraction(1, 3), Fraction(1, 2), Fraction(1, 4)], [Fraction(3, 2), Fraction(7, 4)], 1), digits=40).method",
+                              "# HGE §5.3: outside the Euler strip, from an Euler anchor by exact contiguity relations\n"
+                              "F = hypergeometric2F1(Fraction(1, 3), Fraction(-7, 3), Fraction(-1, 4), Fraction(1, 3))\n"
+                              "hyper_eval(F, method='parameter_shifts', anchor='euler_integral', digits=80).agrees_with(hyper_eval(F, method='flint', digits=100), 78)",
+                              "# another sheet: one loop around z = 1\n"
+                              "loop = [Fraction(1, 2), Fraction(1, 2) + I, 2 + I, Fraction(5, 2), 2 - I, Fraction(1, 2) - I, Fraction(1, 2)]\n"
+                              "r = hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), Fraction(1, 2)), path=loop)\n"
+                              "r.value, r.sheet"],
                     "Options": ["hyper_eval(hyper([1, 1], [0], x, regularized=True), z=0, digits=80).equals_exact(0)",
-                                "hyper_eval(hyper([a, 1], [2], x), substitutions={a: 1, x: Fraction(1, 2)}, digits=20).value"],
+                                "hyper_eval(hyper([a, 1], [2], x), substitutions={a: 1, x: Fraction(1, 2)}, digits=20).value",
+                                "r = hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), 3 + I), goal='symbolic_relation')\n"
+                                "r.method, r.relation",
+                                "r = hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), Fraction(1, 2)), method='mpmath', certified=False)\n"
+                                "r.trust, r.warnings",
+                                "F = hypergeometric2F1(Fraction(1, 3), Fraction(-7, 3), Fraction(-1, 4), Fraction(1, 3))\n"
+                                "r = hyper_eval(F, method='parameter_shifts', anchor=(0, 3, 2), digits=40, crosscheck=True)\n"
+                                "r.crosscheck",
+                                "hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), 3 + I), allow=['transformation', 'transport']).method",
+                                "from wolfsymb.hypergeom import hyper_plan\n"
+                                "p = hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), 3 + I), digits=25)\n"
+                                "hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), 3 + I), plan=p).method",
+                                "[hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), 3 + Fraction(k, 10)), cache=True).plan.cached for k in range(3)]"],
                     "Possible issues": ["# raises: the ordinary function at a pole raises; the regularized one is finite\n"
-                                        "hyper_eval(hypergeometric2F1(1, 1, 0, x), z=Fraction(1, 2))"],
+                                        "hyper_eval(hypergeometric2F1(1, 1, 0, x), z=Fraction(1, 2))",
+                                        "# raises: a divergent 2F0 has no value without a summation prescription (NoCertifiedMethod)\n"
+                                        "hyper_eval(hyper([Fraction(1, 3), Fraction(1, 2)], [], Fraction(1, 10)))"],
                     "Scripts": ["%ws\nhyperEval(hyper({1/2, 1/2}, {1}, 1/3), 20)"]},
-          aliases=["hyperEval"], related=["hyper", "evaluate", "hyper_simplify"], guides=G, algorithms=ARB,
-          trust="numerically_enclosed: Arb balls; symbolically_certified: exact L0 values"),
+          aliases=["hyperEval"], related=["hyper", "evaluate", "hyper_simplify", "hypergeom.hyper_plan"], guides=G,
+          algorithms=ARB + PLANNER_ALG,
+          trust="numerically_enclosed: certified balls (every route); symbolically_certified: exact L0 values; "
+                "heuristic only with certified=False; 341 Mathematica points agree to >= 48 digits through method='auto'"),
+    entry("hypergeom.hyper_plan",
+          [("hyper_plan(F, digits=30, method='auto', goal='certified', allow=None, certified=True, path=None, anchor='auto')",
+            "the evaluation plan of one hypergeometric head: the chosen route, its nodes and the rejected alternatives.")],
+          module="wolfsymb.hypergeom",
+          summary="The representation planner (HGE §10): an explicit graph of legal representations with costs, trust "
+                  "and reasons.",
+          returns="Plan: method, nodes, edges, estimated_cost (us), predicted_condition, trust, status, anchor, "
+                  "anchor_shift, direction, avoids_parameter_poles, no_unhandled_singular_step, anchor_satisfies(cond), "
+                  "explain(), execute(digits), replay(), to_dict(), candidates (with status and reason).",
+          details=["Edges: arb_direct, special_case, transformation (2F1, DLMF 15.8), parameter_shifts (an anchor in the "
+                   "Euler-integral strip Re(c) > Re(b) > 0 - Re(a) > 0 for U - or a convergent/explicit anchor; exact "
+                   "rational contiguity coefficients along a lattice path avoiding the singular divisors; long shifts "
+                   "in one direction by the three-term recurrence with a Poincare-Perron stability analysis: forward, "
+                   "or Olver/Miller for a minimal solution), transport (certified ODE germ along the principal or the "
+                   "given path), asymptotic (U: DLMF 13.7.3 with Olver's bound; q+1Fq: the convergent expansion at "
+                   "infinity), resonant_limit, connection_value (q+1Fq at z = 1), mpmath (heuristic).",
+                   "Each candidate carries its identity, assumptions, branch action, predicted cost (a deterministic "
+                   "model in microseconds, calibrated against measurements) and digits lost, and the trust it delivers. "
+                   "Score = cost x trust penalty x (1 + digits lost / digits) x goal factor; candidates whose cheap lower "
+                   "bound exceeds the best score are not refined (status 'pruned'). Plan decision 2 (Arb first) is a "
+                   "consequence of the costs, not a special case.",
+                   "Certified propagation: anchors are Arb balls; exact reductions multiply them by exact rational "
+                   "coefficients; the three-term recurrence runs as an interval transfer-matrix product (integer "
+                   "fixed point for real data) at a precision raised by the predicted loss; the Olver value must lie "
+                   "in that enclosure. `direction` is one of forward, backward_miller, olver, boundary_value, fallback.",
+                   "The principal germ of Kummer U at large |z| is Arb's value: transport of the recessive solution is "
+                   "rejected with the predicted loss in explain(). Plans are deterministic functions of the input and "
+                   "the options; cache=True reuses the method of a plan with the same signature (region, integer-"
+                   "difference flags, options)."],
+          options={"digits": {"type": "int", "default": 30, "doc": "target digits"},
+                   "method": {"type": "str", "default": "auto", "doc": "force one edge (aliases: flint/arb, ode, "
+                                                                       "contiguous, limit, ...)"},
+                   "goal": {"type": "str", "default": "certified", "doc": "certified | fast_float | continuation | "
+                                                                          "symbolic_relation"},
+                   "allow": {"type": "list | None", "default": None, "doc": "restrict the edges"},
+                   "certified": {"type": "bool", "default": True, "doc": "False admits heuristic edges"},
+                   "path": {"type": "ContinuationPath | None", "default": None, "doc": "the sheet (transport only)"},
+                   "anchor": {"type": "str | tuple | dict | RecurrenceCase", "default": "auto",
+                              "doc": "parameter-shift anchor: 'euler_integral', 'convergent', a shift vector/dict"},
+                   "cache": {"type": "bool", "default": False, "doc": "reuse cached plans"}},
+          errors={"E_PARAMETER_POLE": "a genuine lower-parameter pole of the ordinary function"},
+          setup=SETUP + "from wolfsymb.hypergeom import hyper_plan, recurrent_hypergeom_case, hyper_eval_batch\n"
+                        "from wolfsymb.hypergeom.planner import parameter_ladder\n",
+          examples={"Basic examples": ["print(hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), 3 + I)).explain())",
+                                       "p = hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(-7, 3), Fraction(-1, 4), Fraction(1, 3)),\n"
+                                       "               method='parameter_shifts', anchor='euler_integral', digits=80)\n"
+                                       "p.anchor, p.anchor_satisfies('Re(c) > Re(b) > 0'), p.avoids_parameter_poles, p.direction"],
+                    "Scope": ["# HGE §12.5: a minimal solution needs a backward method\n"
+                              "p = hyper_plan(recurrent_hypergeom_case('minimal_solution'), method='parameter_shifts', digits=50)\n"
+                              "p.direction, p.predicted_condition > 1e100, p.execute().value",
+                              "# U at large |z|: Arb, with the reason transport is rejected\n"
+                              "p = hyper_plan(hypergeometricU(Fraction(1, 3), Fraction(1, 2), 200))\n"
+                              "p.method, next(c for c in p.candidates if c.method == 'transport').reason.split(': ', 1)[1][:105]",
+                              "# 3F2 at large |z|: the convergent expansion at infinity is cheaper than transport\n"
+                              "hyper_plan(hyper([Fraction(11, 6), Fraction(-5, 2), Fraction(1, 2)], [3, Fraction(2, 5)], 50 + 50 * I)).method",
+                              "# where a recurrence beats Arb: a whole parameter ladder in one interval pass\n"
+                              "L = parameter_ladder(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), Fraction(1, 2)), (1, 0, 0), 200, digits=40)\n"
+                              "L['method'], len(L['values'])"],
+                    "Options": ["hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(17, 6), Fraction(99, 100)),\n"
+                                "           allow=['transformation', 'resonant_limit', 'transport']).method",
+                                "hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), 3 + I), goal='symbolic_relation').method",
+                                "hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), x), z=Fraction(1, 2), certified=False, method='mpmath').method",
+                                "hyper_plan(hypergeometric2F1(a, Fraction(1, 2), Fraction(3, 4), x), substitutions={a: Fraction(1, 3), x: 2 + I}).method",
+                                "loop = [Fraction(1, 2), Fraction(1, 2) + I, 2 + I, Fraction(5, 2), 2 - I, Fraction(1, 2) - I, Fraction(1, 2)]\n"
+                                "hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), Fraction(1, 2)), path=loop).method",
+                                "[hyper_plan(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), 3 + Fraction(k, 10)), cache=True).cached for k in range(3)]",
+                                "rs = hyper_eval_batch([hypergeometric2F1(Fraction(1, 3) + Fraction(k, 100), Fraction(1, 2), Fraction(3, 4), 3) for k in range(20)])\n"
+                                "sum(r.plan.cached for r in rs)"],
+                    "Possible issues": ["# raises: a genuine pole is not planned around\n"
+                                        "hyper_plan(hypergeometric2F1(1, 1, 0, Fraction(1, 2)))"]},
+          related=["hyper_eval", "hypergeom.hyper_shift_reduce", "hypergeom.propagate_recurrence", "hypergeom.hyper_germ",
+                   "hypergeom.hyper_asymptotic", "hypergeom.hyper_parameter_limit"], guides=G,
+          algorithms=PLANNER_ALG,
+          trust="every route returns a certified enclosure (or raises); routes cross-checked on the 341-point "
+                "Mathematica corpus (transport, transformation, asymptotic, resonant limits each >= 48 digits)"),
     entry("hyper_simplify", [("hyper_simplify(expr)", "expr with hypergeometric heads replaced by closed forms where a "
                                                       "special case applies and its precondition is decided."),
                              ("hyper_simplify(expr, explain=True)", "(expr, [(head, rules), ...]).")],

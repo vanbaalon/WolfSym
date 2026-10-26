@@ -1247,6 +1247,34 @@ private:
                        "}\\left(" + list(first, p) + "; " + list(first + p, q) + "; " + print(a.back()) + "\\right)";
             }
             if (n.text == "hypergeometricU" && a.size() == 3) return "U" + paren(args(a));
+            // HG4: hypergeometricPFQDerivative(p, q, m..., n..., a..., b..., z) as
+            // \frac{\partial^{K}}{\partial a_1^{m_1} ...} {}_pF_q(a; b; z)
+            if (n.text == "hypergeometricPFQDerivative" && a.size() >= 3 && a[0]->tag == Tag::Int &&
+                a[1]->tag == Tag::Int) {
+                size_t dp = std::stoul(a[0]->text), dq = std::stoul(a[1]->text);
+                if (a.size() == 2 * dp + 2 * dq + 3) {
+                    long K = 0;
+                    std::string den;
+                    for (size_t i = 0; i < dp + dq; ++i) {
+                        if (a[2 + i]->tag != Tag::Int) { K = -1; break; }
+                        long m = std::stol(a[2 + i]->text);
+                        if (m == 0) continue;
+                        K += m;
+                        den += "\\partial " + print(a[2 + dp + dq + i]) + (m > 1 ? "^{" + std::to_string(m) + "}" : "") + " ";
+                    }
+                    if (K > 0) {
+                        auto list = [&](size_t from, size_t k) {
+                            std::string out;
+                            for (size_t i = 0; i < k; ++i) out += (i ? ", " : "") + print(a[from + i]);
+                            return out;
+                        };
+                        size_t f = 2 + dp + dq;
+                        return "\\frac{\\partial" + (K > 1 ? "^{" + std::to_string(K) + "}" : std::string()) + "}{" + den +
+                               "}{}_{" + std::to_string(dp) + "}F_{" + std::to_string(dq) + "}\\left(" + list(f, dp) + "; " +
+                               list(f + dp, dq) + "; " + print(a.back()) + "\\right)";
+                    }
+                }
+            }
         }
         if (n.text == "ellipticF" && a.size() == 2) return "F\\left(" + print(a[0]) + " \\middle| " + print(a[1]) + "\\right)";
         if (n.text == "ellipticE" && a.size() == 2) return "E\\left(" + print(a[0]) + " \\middle| " + print(a[1]) + "\\right)";

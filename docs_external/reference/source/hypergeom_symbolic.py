@@ -284,3 +284,182 @@ ENTRIES = [
                   "E_RESONANCE": "poles.connection_formula at a resonant point (use the resonant limit)"},
           algorithms=POLES_ALG, related=["hypergeom.hyper_poles", "hypergeom.hyper_laurent"], guides=G),
 ]
+
+
+# ---------------------------------------------------------------- HG4: unit argument, Mellin–Barnes, eps-expansions
+
+HG4_SETUP = ("from wolfsymb.hypergeom import *\n"
+             "from fractions import Fraction\n"
+             "a, b, c, z, e = symbols('a b c z e')\n"
+             "r = rational\n")
+
+UNIT_ALG = """
+- W. Bühring, "The behavior at unit argument of the hypergeometric function 3F2", SIAM J. Math. Anal. 18 (1987)
+  1227-1234; "Generalized hypergeometric functions at unit argument", Proc. AMS 114 (1992) 145-153; W. Bühring
+  and H. M. Srivastava, arXiv:math/0102032 (eqs. 2.9-2.16: Nørlund's coefficients and the continuation formula,
+  3.1: g_0(s) = Γ(−s), 3.15: 3F2 constants through a 3F2 at unit argument, 4.1-4.5: the zero-balanced case).
+- N. E. Nørlund, "Hypergeometric functions", Acta Math. 94 (1955) 289-349; DLMF 16.4, 16.11.
+- Certified values: the HG3 path transport (canonical Frobenius basis at z = 1, Mezzarobba's design); the closed
+  forms are checked against those balls; Bühring's series (Levin's u-transform) and mpmath are independent
+  cross-checks.
+"""
+
+MB_ALG = """
+- DLMF 16.5.1 (the Barnes integral of pFq), 13.4.18 (U); contour moves: I_old = I_new + Σ_P ([P left of old] −
+  [P left of new]) Res P; residues as the δ^(−1) coefficient of the Laurent series of the whole integrand
+  (WolfSymb's series engine: Γ at its poles, X^δ = exp(δ log X)), so colliding families give log X and ψ terms.
+- R. B. Paris and D. Kaminski, "Asymptotics and Mellin-Barnes Integrals", CUP 2001; HGE-1 §8.4.
+- Quadrature: Arb's certified Gauss-Legendre integrator (Johansson, "Numerical integration in arbitrary-precision
+  ball arithmetic", 2018) on |Im s| ≤ T, tails estimated from the exponential decay (not certified).
+- Divergent pFq: Borel–Laplace with the Borel transform pF(q+1)(a; b, 1; zu); lateral sums on the Stokes line.
+"""
+
+EPS_ALG = """
+- S. Moch, P. Uwer and S. Weinzierl, "Nested sums, expansion of transcendental functions and multiscale multiloop
+  integrals", J. Math. Phys. 43 (2002) 3363 (integer-shifted parameters give multiple polylogarithms).
+- T. Huber and D. Maître, "HypExp", Comput. Phys. Commun. 175 (2006) 122; 178 (2008) 755; M. Yu. Kalmykov, B. A.
+  Kniehl et al. (MultiHypExp, differential reduction).
+- E. Remiddi and J. Vermaseren, "Harmonic polylogarithms", Int. J. Mod. Phys. A15 (2000) 725.
+- Method: exact Laurent coefficients of the series terms in eps; an ansatz Σ r(z) H(w; z) (letters 0, 1, words
+  not ending in 0, r ∈ {z^m, (1 − z)^(−j)}) solved exactly (modular elimination + rational reconstruction,
+  verified on every equation); certification by the eps-hierarchy of the hypergeometric operator (exact
+  rational-function identities per HPL word) plus the initial data; at z = 1 the regularized HPL values (MZVs).
+- Parameter derivatives: Arb power series in the parameters (polarization for mixed orders); outside |z| < 1 the
+  path transport of R_k = R_(k−1)(shifted)[θ − 1] ∘ L.
+"""
+
+ENTRIES += [
+    entry("hypergeom.pfq_near_one",
+          [("hypergeom.pfq_near_one(a, b, z, digits=30)",
+            "a certified ball for q+1Fq(a; b; z) on, near and across |z| = 1, including z = 1 itself when "
+            "Re(Σb − Σa) > 0 (principal branch, continuous from below on z > 1).")],
+          module=M,
+          summary="q+1Fq at and near unit argument (HG4, H-B09): the route for the planner where Arb's series stops.",
+          details=["z = 1: the coefficient of the analytic element t^0 of the Frobenius basis at 1 in the certified "
+                   "connection of the series at 0; |1 − z| < 1/2: the Frobenius elements at 1 transported to z; "
+                   "elsewhere the principal germ (Taylor transport from 0).",
+                   "`crosscheck=True` also computes the value by an independent route (Bühring's formula or mpmath "
+                   "at z = 1, the other transport route elsewhere) and raises NoCertifiedMethod on disagreement.",
+                   "Re s ≤ 0 at z = 1: UndefinedValueError (a pole-like power, −log(1 − z), or no limit)."],
+          setup=HG4_SETUP,
+          examples={"Basic examples": ["pfq_near_one([r(1, 3), r(1, 2), r(1, 5)], [r(3, 2), r(7, 4)], 1)",
+                                       "pfq_near_one([r(1, 3), r(1, 2), r(1, 5)], [r(3, 2), r(7, 4)], r(11, 10))"],
+                    "Scope": ["pfq_near_one([r(1, 3), r(1, 2), r(1, 5), r(2, 3)], [r(3, 2), r(7, 4), r(5, 4)], "
+                              "r(3, 5) + I * r(4, 5), digits=20)"],
+                    "Options": ["pfq_near_one([r(1, 3), r(1, 2), r(1, 5)], [r(3, 2), r(7, 4)], 1, digits=20, crosscheck=True)"],
+                    "Possible issues": ["try:\n    pfq_near_one([r(1, 3), r(1, 2), r(2, 3)], [1, r(1, 2)], 1)\n"
+                                        "except Exception as exc:\n    print(type(exc).__name__)"]},
+          errors={"E_UNDEFINED": "z = 1 with Re(Σb − Σa) ≤ 0", "E_PARAMETER_POLE": "a lower parameter in ℤ≤0"},
+          algorithms=UNIT_ALG, related=["hypergeom.hyper_unit_argument", "hypergeom.hyper_asymptotic"], guides=G),
+    entry("hypergeom.hyper_unit_argument",
+          [("hypergeom.hyper_unit_argument((a_list, b_list))",
+            "the behaviour of q+1Fq at z = 1: s, the case (generic / zero-balanced / integer-balanced), the exact "
+            "leading term, F(1) and the certified connection constants with closed forms.")],
+          module=M,
+          summary="Generic, zero-balanced (logarithmic) and integer-balanced q+1Fq at unit argument (Bühring/Nørlund).",
+          details=["Closed forms: Γ(−s) ∏Γ(b)/∏Γ(a) for the element (1 − z)^s; −∏Γ(b)/∏Γ(a) for log(1 − z) when s = 0; "
+                   "(−1)^(m+1)/m! ∏Γ(b)/∏Γ(a) for (1 − z)^m log(1 − z) when s = m; for 3F2 the analytic constants "
+                   "through a 3F2 at unit argument and the zero-balanced constant through a 4F3 at unit argument.",
+                   "`buhring_coefficients` gives g_n(0), g_n(s) of the continuation formula (mpmath)."],
+          setup=HG4_SETUP,
+          examples={"Basic examples": ["U = hyper_unit_argument(([r(1, 3), r(1, 2), r(2, 3)], [1, r(1, 2)]))\n"
+                                       "U.case, U.leading",
+                                       "U.constants['C2']['exact']"],
+                    "Scope": ["hyper_unit_argument(([r(1, 3), r(1, 2), r(2, 3)], [r(3, 2), 1])).leading"],
+                    "Options": ["x = symbol('x')\nhyper_unit_argument([r(1, 3), r(1, 2), r(2, 3)], b=[r(3, 2), 1], "
+                                "variable=x, digits=15).leading"]},
+          algorithms=UNIT_ALG, related=["hypergeom.pfq_near_one"], guides=G),
+    entry("hypergeom.hyper_mb_representation",
+          [("hypergeom.hyper_mb_representation(F)",
+            "the Mellin–Barnes integral of a pFq (or U) head with its pole families, strip, convergence and residue "
+            "bookkeeping (an MBRepresentation).")],
+          module=M,
+          summary="Mellin–Barnes representations with pole families and residue bookkeeping (HG4, H-B12).",
+          details=["`poles(side, k)` merges coincident poles (colliding families: higher order), `pinches()`, "
+                   "`strip()`, `residue(pole)` (exact), `residue_series`, `deform(c)` (adds every crossed residue), "
+                   "`integrate(digits)` (Arb quadrature on a vertical line, estimated tails), `white_zone(z)`.",
+                   "`MBRepresentation(num, den, X, prefactor)` builds any Gamma-ratio integrand (Barnes' lemmas)."],
+          setup=HG4_SETUP,
+          examples={"Basic examples": ["rep = hyper_mb_representation(hypergeometric2F1(r(1, 3), r(1, 3), r(1, 2), z))\n"
+                                       "rep.poles('left', 2)",
+                                       "rep.residue(rep.poles('left', 1)[0]).value"],
+                    "Scope": ["hyper_mb_value(hypergeometric2F1(r(1, 3), r(1, 3), r(1, 2), -3), digits=20)",
+                              "B = MBRepresentation([(r(1, 3), 1), (r(1, 3), 1), (r(1, 4), -1), (r(1, 4), -1)], [], 1)\n"
+                              "B.deform(r(-5, 2)).value(15)[0]"],
+                    "Options": ["hyper_mb_representation(hypergeometric2F1(r(1, 3), r(1, 3), r(1, 2), z), z=-3).X"]},
+          algorithms=MB_ALG, related=["hypergeom.hyper_mb_deform", "hypergeom.hyper_divergent"], guides=G),
+    entry("hypergeom.hyper_mb_deform",
+          [("hypergeom.hyper_mb_deform(F, c)",
+            "moves the contour to Re s = c and returns the moved integral plus the crossed residues "
+            "(value = moved integral + Σ weight · residue).")],
+          module=M,
+          summary="Contour moves with residue bookkeeping: a move never drops a crossed pole.",
+          setup=HG4_SETUP,
+          examples={"Basic examples": ["D = hyper_mb_deform(hypergeometric2F1(r(1, 3), r(1, 3), r(1, 2), -3), -2)\n"
+                                       "print(D.explain())"],
+                    "Options": ["len(hyper_mb_deform(hypergeometric2F1(r(1, 3), r(1, 3), r(1, 2), z), -2, z=-3, "
+                                "kmax=10).residues)"]},
+          algorithms=MB_ALG, related=["hypergeom.hyper_mb_representation"], guides=G),
+    entry("hypergeom.hyper_divergent",
+          [("hypergeom.hyper_divergent(F, summation='mb')",
+            "the value of a divergent pFq (p > q + 1) under the Mellin–Barnes prescription (principal (−z)^s)."),
+           ("hypergeom.hyper_divergent(F, summation='borel', direction=theta)",
+            "Borel–Laplace summation along the ray ph u = theta (p = q + 2; heuristic).")],
+          module=M,
+          summary="Divergent p > q + 1 series: never a canonical value, only a stated summation (HGE-1 §1, §12.7).",
+          details=["2F0(a, b; ; z) = (−1/z)^a U(a, 1 + a − b, −1/z) (Arb, certified); 3F1 and other p = q + 2 by the "
+                   "convergent left residue series; on the Stokes line z > 0 give direction='above' / 'below'.",
+                   "`hyper_formal_series(F)` is the formal series object (coefficients, optimal truncation)."],
+          setup=HG4_SETUP,
+          examples={"Basic examples": ["F = hypergeometricPFQ([r(1, 3), r(1, 2)], [], r(-1, 5))\n"
+                                       "hyper_divergent(F, summation='mb')",
+                                       "hyper_divergent(F, summation='borel')"],
+                    "Scope": ["F3 = hypergeometricPFQ([r(1, 3), r(1, 2)], [], r(1, 5))\n"
+                              "hyper_divergent(F3, summation='mb', direction='above')"],
+                    "Options": ["hyper_divergent(hypergeometricPFQ([r(1, 3), r(1, 2)], [], z), z=r(-1, 2), "
+                                "summation='mb', digits=15)"],
+                    "Possible issues": ["try:\n    hyper_divergent(hypergeometricPFQ([r(1, 3), r(1, 2)], [], r(-1, 5)))\n"
+                                        "except Exception as exc:\n    print(type(exc).__name__)"]},
+          errors={"E_NO_CERTIFIED_METHOD": "no summation prescription given",
+                  "E_BRANCH_REQUIRED": "z on the Stokes line without a side"},
+          algorithms=MB_ALG, related=["hypergeom.hyper_mb_representation"], guides=G),
+    entry("hypergeom.hyper_parameter_derivative",
+          [("hypergeom.hyper_parameter_derivative(F, wrt, order=1)",
+            "∂^order F/∂(parameter)^order as the derivative node hypergeometricPFQDerivative (fixed heads: their "
+            "derivative heads); `diff(F, a)` gives the same node."),
+           ("hypergeom.pfq_parameter_derivative(a, b, z, wrt, order)",
+            "a certified value, also outside the disk of convergence (path transport).")],
+          module=M,
+          summary="Parameter derivatives of pFq (HG4): exact nodes, certified numerics, Mathematica Derivative[...] form.",
+          details=["Mathematica: Derivative[{m..}, {n..}, 0][HypergeometricPFQ][{a..}, {b..}, z].",
+                   "Arb power series in the parameters inside |z| < 1 (q+1Fq) or everywhere (p ≤ q); outside, the "
+                   "annihilator R_k of the k-th derivative is transported along the principal path."],
+          setup=HG4_SETUP,
+          examples={"Basic examples": ["D = diff(hypergeometricPFQ([a, b, c], [2, 3], z), c)\nto_mathematica(D)",
+                                       "evaluate(substitute(D, {a: r(1, 3), b: r(1, 2), c: r(2, 3), z: r(1, 2)}), "
+                                       "backend='arb', digits=20)"],
+                    "Scope": ["pfq_parameter_derivative([r(1, 3), r(1, 2), r(1, 5)], [r(3, 2), r(7, 4)], r(3, 2), "
+                              "('a', 0), digits=20)"]},
+          errors={"E_NO_CERTIFIED_METHOD": "evaluate of a q+1Fq derivative node at |z| ≥ 1 (use pfq_parameter_derivative)"},
+          algorithms=EPS_ALG, related=["hypergeom.hyper_epsilon_expand"], guides=G),
+    entry("hypergeom.hyper_epsilon_expand",
+          [("hypergeom.hyper_epsilon_expand(F, eps, order)",
+            "the Laurent expansion in eps of pFq with parameters a_i0 + α_i eps, b_j0 + β_j eps: HPL coefficients "
+            "(MZVs at z = 1) for integer base points, else a holonomic answer with certified numerics.")],
+          module=M,
+          summary="eps-expansions of pFq into HPLs, MPLs and MZVs (HG4, H-B16).",
+          details=["Trust: symbolically_certified when the eps-hierarchy identity is proved (numeric directions, or "
+                   "symbolic ones on a sufficient grid), numerically_crosschecked otherwise, holonomic without "
+                   "closed forms.",
+                   "`evaluate(z)` gives certified coefficients (Arb power series in eps); `check(z, digits)` compares."],
+          setup=HG4_SETUP,
+          examples={"Basic examples": ["hyper_epsilon_expand(hypergeometric2F1(1, e, 1 + e, z), e, 3).coefficients",
+                                       "hyper_epsilon_expand(hypergeometric2F1(a*e, b*e, 1 + c*e, z), e, 3).coefficients[3]"],
+                    "Scope": ["hyper_epsilon_expand(hypergeometricPFQ([e, e, e], [1, 1], 1), e, 4).coefficients",
+                              "hyper_epsilon_expand(hypergeometric2F1(1, 1 + e, e, z), e, 1).coefficients"],
+                    "Options": ["x = symbol('x')\nE = hyper_epsilon_expand(hypergeometric2F1(1, e, 1 + e, x), e, 2, "
+                                "variable=x, max_weight=3, certify=False)\nE.trust, E.coefficients[2]"],
+                    "Possible issues": ["E = hyper_epsilon_expand(hypergeometric2F1(r(1, 2) + e, 1, r(3, 2), z), e, 1)\n"
+                                        "E.trust, E.evaluate(r(1, 4), digits=15)[0]"]},
+          algorithms=EPS_ALG, related=["hypergeom.hyper_parameter_derivative", "zeta_reduce", "hpl"], guides=G),
+]

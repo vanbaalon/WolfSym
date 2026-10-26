@@ -2731,11 +2731,15 @@
   },
   {
    "name": "hyperEval",
-   "summary": "Certified evaluation of hypergeometric expressions with a trust label and an explainable plan.",
+   "summary": "Certified evaluation of hypergeometric expressions through an explainable representation planner.",
    "usage": [
     [
      "hyper_eval(expr, z=None, digits=30, substitutions=None)",
      "a HyperResult: the value (a certified ball, or the exact number), its trust label, the plan."
+    ],
+    [
+     "hyper_eval(expr, digits=..., method=..., goal=..., allow=[...], path=..., certified=...)",
+     "the same through an explicit representation plan (hyper_plan)."
     ]
    ],
    "example": "# raises: the ordinary function at a pole raises; the regularized one is finite\nhyper_eval(hypergeometric2F1(1, 1, 0, x), z=Fraction(1, 2))",

@@ -1617,8 +1617,16 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
             basis = _basis(_solve_for(m * (m - 1) + beta * m + gamma, m), x, euler=True)
     if basis is None:
         basis = _special_second_order(b1, c1, x)
+    poly_error = None
     if basis is None:
-        basis = _polynomial_basis(b1, c1, x)
+        try:
+            basis = _polynomial_basis(b1, c1, x)
+        except UnsupportedDomainError as err:
+            poly_error = err
+    if basis is None:
+        basis = _hypergeometric_basis([c1, b1, number(1)], x)
+    if basis is None and poly_error is not None:
+        raise poly_error
     if basis is None:
         raise UnsupportedDomainError("dsolve: second-order linear equation with non-constant coefficients "
                                      "(try frobenius for series solutions)")
@@ -1634,7 +1642,39 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
 
 
 _SPECIAL_HEADS = ("besselJ", "besselY", "besselI", "besselK", "airyAi", "airyBi", "airyAiPrime", "airyBiPrime",
-                  "erf", "erfc", "expIntegralEi", "expIntegralE")
+                  "erf", "erfc", "expIntegralEi", "expIntegralE", "hypergeometric0F1", "hypergeometric1F1",
+                  "hypergeometricU", "hypergeometric2F1", "hypergeometricPFQ")
+
+
+def _hypergeometric_basis(coeffs, x):
+    """HG-11 (wolfsymb.hypergeom.recognize.ode_basis): independent solutions of sum_i coeffs[i] y^(i) = 0 in the
+    hypergeometric heads (Gauss, Kummer, 0F1 and generalized θ-form equations, also after affine, Möbius and
+    power changes of x and gauges x^rho (1 - x)^sigma, exp(lambda x)), checked by substitution; None otherwise."""
+    try:
+        from .hypergeom.recognize import ode_basis
+    except ImportError:
+        return None
+    return ode_basis(coeffs, x)
+
+
+def _has_hypergeometric(e) -> bool:
+    return "hypergeometric" in _core.to_text(e, "surface")
+
+
+def _linear_higher_order(ej, syms, x, order, avoid):
+    """sum_i c_i y^(i) = 0 of order >= 3 with a hypergeometric basis: (C1 y1 + ... + Cr yr, [C1, ..., Cr])."""
+    ys = [syms.get(i, symbol(f"wsY{i}")) for i in range(order + 1)]
+    lin = [together(diff(ej, s)) for s in ys]
+    if any(_depends(l, s) for l in lin for s in ys):
+        raise UnsupportedDomainError("dsolve: nonlinear equation of order > 2")
+    if together(substitute(ej, {s: 0 for s in ys})) != 0:
+        raise UnsupportedDomainError("dsolve: an inhomogeneous linear equation of order > 2")
+    basis = _hypergeometric_basis(lin, x)
+    if basis is None:
+        raise UnsupportedDomainError("dsolve: only first- and second-order equations and linear equations of "
+                                     "hypergeometric type are supported")
+    consts = _constants(order, avoid)
+    return sum((c * y for c, y in zip(consts, basis)), number(0)), consts
 
 
 def _special_second_order(b1: Expr, c1: Expr, x: Expr):
@@ -1691,6 +1731,8 @@ def _polynomial_basis(b1: Expr, c1: Expr, x: Expr):
         y1 = x ** n + sum((p * x ** k for k, p in enumerate(ps)), number(0))
         res = expand(A * diff(y1, x, 2) + B * diff(y1, x) + C * y1)
         eqs = [v for v in coefficients(res, x).values() if v != 0]
+        if not ps and eqs:
+            continue                    # the constant y1 = 1 is not a solution (HG-11 fix: it was accepted unchecked)
         try:
             sol = solve_linear(eqs, ps) if ps else {}
         except UnsupportedDomainError:
@@ -1835,18 +1877,23 @@ def dsolve(eq, func, *conditions):
             rhs = together(-substitute(ej, {y0: 0, y1s: 0, y2: 0}))
             sols = [_linear_second_order(a, b, c, rhs, x, C1, C2)]
     else:
-        raise UnsupportedDomainError("dsolve: only first- and second-order equations are supported")
+        sol, consts = _linear_higher_order(ej, syms, x, order, free_symbols(expr))
+        sols = [sol]
     out = []
     for s in sols:
         s = simplify_full(s)
         residual = substitute_function(expr, func, s)
-        if not is_zero(residual, positive=True):
+        if _has_hypergeometric(s):                  # HG-11: numerical check at points inside |x| < 1
+            from .hypergeom.recognize import residual_zero
+            if not residual_zero(residual, x):
+                raise UnsupportedDomainError(f"dsolve: the solution {s} could not be verified")
+        elif not is_zero(residual, positive=True):
             special = any(h in _core.to_text(s, "surface") for h in _SPECIAL_HEADS)
             if not (special and _numeric_zero(residual)):
                 raise UnsupportedDomainError(f"dsolve: the solution {s} could not be verified")
         out.append(s)
     if conditions:
-        out = [_impose(s, func, conditions, [C1, C2]) for s in out]
+        out = [_impose(s, func, conditions, consts if order > 2 else [C1, C2]) for s in out]
     return out[0] if len(out) == 1 else out
 
 

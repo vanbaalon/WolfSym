@@ -381,6 +381,7 @@ Special special_from_name(const std::string& name) {
     if (name == "max") return Special::Max;
     if (name == "hypergeometricPFQ") return Special::PFQ;
     if (name == "hypergeometricPFQRegularized") return Special::PFQRegularized;
+    if (name == "hypergeometricPFQDerivative") return Special::PFQDerivative;
     return Special::None;
 }
 

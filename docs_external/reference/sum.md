@@ -11,6 +11,7 @@
 ## Details
 
 - Mathematica: `Sum[e, {k, a, b}]`. With numeric bounds the terms are added exactly. Symbolic or infinite bounds give closed forms for: polynomial summands (`sum[k : 1 .. n](k^2)`); geometric terms and a polynomial times a geometric term (`sum[k : 1 .. n](k 2^k)`); alternating sums (`sum[k : 0 .. inf]((-1)^k/(2 k + 1))` is pi/4); and rational summands, by partial fractions and polygamma (`sum[k : 1 .. n](1/(k (k + 1)))` is n/(n + 1), `sum[k : 1 .. inf](1/k^2)` is pi^2/6, `sum[k : 1 .. inf](1/k^3)` is zeta(3)).
+- Hypergeometric terms (the ratio t(k + 1)/t(k) is rational in k: factorials, binomials, pochhammer, Gamma, c^k): the sum from k0 is c pFq(a; b; X) after normalising the start, closed by a summation theorem whose preconditions are decided (Chu-Vandermonde, Gauss with Re(c - a - b) > 0, Kummer, Pfaff-Saalschütz, Dixon, Dougall's 5F4 and 7F6), then the special cases of `hyperSimplify` (Bessel, exp, sin, ...); otherwise the answer is the head (`hypergeometric2F1(a, b, c, z)`, `hypergeometricPFQ(...)`). An infinite sum must converge (p <= q, |X| < 1, or the parameter excess decided at |X| = 1). Finite sums with a symbolic bound also use Gosper's algorithm (`sum[k : 0 .. n](k factorial(k))` is factorial(n + 1) - 1) and, for definite sums sum_k F(n, k), Zeilberger's creative telescoping with boundary terms and Petkovšek's Hyper (`sum[k : 0 .. 2 n]((-1)^k binomial(2 n, k)^3)` is (-1)^n (3n)!/(n!)^3, Dixon); a partial sum of a convergent series without a closed form is the series minus its tail. Every such closed form is checked: exactly at six values of the bound, or numerically against mpmath.
 - A divergent sum, a pole inside the range or a summand without a closed form is an error that says why (the sum diverges; a pole at k = ...; the denominator does not split into linear factors).
 - The variable is local. Sums nest, and also appear in index expressions (`sum[j : 0 .. 2](A[i, j] v[j])`).
 
@@ -70,9 +71,37 @@ pi / 4
 -log(2)
 ```
 
+### Hypergeometric terms
+
+```ws
+sum[k : 0 .. n](binomial(n, k)^2)
+sum[k : 0 .. n]((-1)^k binomial(n, k)/(k + 1))
+sum[k : 0 .. 2 n]((-1)^k binomial(2 n, k)^3)
+sum[k : 0 .. n](binomial(n + k, k)/2^k)
+```
+```text
+factorial(2 * n) / factorial(n)^2
+1 / (n + 1)
+(-1)^n * factorial(3 * n) / factorial(n)^3
+2^n
+```
+
+```ws
+sum[k : 0 .. inf](1/(factorial(k) factorial(k + 1)))
+sum[k : 0 .. inf](pochhammer(a, k) pochhammer(b, k)/(pochhammer(c, k) factorial(k)) z^k)
+sum[k : 0 .. inf]((-1)^k/factorial(2 k + 1))
+sum[k : 0 .. n](x^k/factorial(k))
+```
+```text
+besselI(1, 2)
+hypergeometric2F1(a, b, c, z)
+sin(1)
+exp(x) - x^(n + 1) * hypergeometric1F1(1, n + 2, x) / factorial(n + 1)
+```
+
 ## Related functions
 
-[`product`](product.md) · [`table`](table.md)
+[`product`](product.md) · [`table`](table.md) · [`hyper_simplify`](hyper_simplify.md)
 
 ## Guides
 

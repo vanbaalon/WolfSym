@@ -6,6 +6,11 @@ product, Mathematica's Sum and Product):
 - a rational summand: partial fractions in k over Q, sum_k 1/(k + r)^m written with polygamma,
   then polygamma at integers and half-integers in closed form (zeta at even integers through
   Bernoulli numbers, harmonic sums) and shifts by integers merged (1/(k (k + 1)) gives 1 - 1/(n + 1));
+- a hypergeometric term (t(k + 1)/t(k) rational in k: factorials, binomials, pochhammer, Gamma, c^k):
+  c pFq(a; b; X) after normalising the start, closed by Chu-Vandermonde, Gauss, Kummer, Saalschütz, Dixon or
+  Dougall when their preconditions are decided, else the pFq head; finite sums by Gosper's algorithm and
+  (definite sums with natural boundaries) Zeilberger's algorithm with Petkovšek's Hyper
+  (wolfsymb.hypergeom.recognize, HG-11); every such closed form is checked exactly or numerically;
 - a product of a rational term whose numerator and denominator split into linear factors over Q:
   lc^(b - a + 1) prod pochhammer(a + r, b - a + 1), factorial(...) when a + r is a positive integer.
 
@@ -67,13 +72,25 @@ def closed_sum(f, k, a, b):
         hit = _polynomial_geometric(f, k, a, b, r)
         if hit is not None:
             return hit
+        hit = _hypergeometric(f, k, a, b)
+        if hit is not None:
+            return hit
         raise UnsupportedDomainError(f"no closed form for this sum: the summand is not rational in {k}, "
-                                     "geometric, or a polynomial times a geometric term")
+                                     "geometric, a polynomial times a geometric term, or a hypergeometric term "
+                                     "with a closed form or a pFq value")
     if _free(den, k):
         if _is_inf(b):
             raise UnsupportedDomainError("the sum diverges (a polynomial summand)")
         return _polynomial_sum(f, k, a, b)
     return _rational_sum(f, k, a, b)
+
+
+def _hypergeometric(f, k, a, b):
+    """HG-11 (wolfsymb.hypergeom.recognize): a hypergeometric term (t(k + 1)/t(k) rational in k) as
+    c pFq(a; b; X) with the classical summation theorems, Gosper's and Zeilberger's algorithms; None when it
+    does not apply. A decided divergence raises."""
+    from .hypergeom.recognize import hypergeometric_sum
+    return hypergeometric_sum(f, k, a, b)
 
 
 def _polynomial(e, k) -> bool:

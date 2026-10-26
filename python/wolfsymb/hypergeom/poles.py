@@ -907,6 +907,15 @@ def _gnorm(expr, K=None):
     for e in calls:
         arg = e.args[-1] if e.kind == "call" else e.args[1]
         if is_numeric(arg):
+            # numerical rational arguments: Gamma(-7/6) and Gamma(-1/6) are in the same class (the
+            # resonant limit at oo with numerical parameters needs Gamma(-1/6) = -7/6 Gamma(-7/6) for the
+            # negative delta-orders to cancel); integers and other numbers are left alone
+            f = as_fraction(arg)
+            if e.kind == "pow" or f is None or f.denominator == 1:
+                continue
+            fl = f.numerator // f.denominator
+            base, off = api.rational((f - fl).numerator, (f - fl).denominator), int(fl)
+            classes.setdefault((False, "#" + str(base)), [base, set()])[1].add(off)
             continue
         base, off = _split_int(arg)
         classes.setdefault((e.kind == "pow", str(base)), [base, set()])[1].add(off)

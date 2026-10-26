@@ -24,6 +24,7 @@ eta-zeta: η-functions, zeta values and polylogarithms
 geometry: Metrics in components
 hypergeometric: Hypergeometric functions
 hypergeometric-continuation: Hypergeometric continuation, monodromy and asymptotics
+hypergeometric-multivariate: Multivariate hypergeometric functions (Appell, Lauricella, Horn)
 hypergeometric-symbolic: Hypergeometric shifts, poles and limits
 integration: Integration and elliptic integrals
 polynomials: Polynomials, rational functions, linear systems and code generation

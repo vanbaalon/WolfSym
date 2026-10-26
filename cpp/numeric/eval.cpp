@@ -25,6 +25,7 @@
 #include "polylog/polylog.hpp"
 #include "polylog/rules.hpp"
 #include "hypergeom/heads.hpp"
+#include "hypergeom/derivative.hpp"
 
 namespace wolfsymb {
 
@@ -758,6 +759,12 @@ private:
                 }
                 if (hypergeom::is_hyper_head(c.head)) {  // hypergeom/numeric.cpp
                     hypergeom::evaluate(r, c, [this](const Expr& v) { return at(v); }, prec_);
+                    return;
+                }
+                if (hypergeom::is_pfq_derivative_head(c.head) ||
+                    (c.head->is_derivative() && hypergeom::is_hyper_head(c.head->base) &&
+                     c.head->base->builtin != Builtin::HypergeometricU)) {  // HG4: parameter derivatives
+                    hypergeom::evaluate_derivative(r, c, [this](const Expr& v) { return at(v); }, prec_);
                     return;
                 }
                 if (c.head->is_derivative() || c.head->builtin == Builtin::None)

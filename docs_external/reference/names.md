@@ -29,7 +29,7 @@ names('*sqrt*')
 names(pattern='*Series*')
 ```
 ```text
-= ['GradedSeries', 'inverse_series', 'QuotientRing.series', 'series', 'Series', 'Series.coefficient', 'Series.diff', 'Series.inverse', 'Series.map_coefficients', 'Series.terms', 'Series.to_text', 'Series.truncate', 'series_weighted', 'seriesCoefficient', 'SeriesSum', 'viz.time_series']
+= ['GradedSeries', 'hypergeom.horn_series', 'hypergeom.HornSeries', 'inverse_series', 'QuotientRing.series', 'Series', 'series', 'Series.coefficient', 'Series.diff', 'Series.inverse', 'Series.map_coefficients', 'Series.terms', 'Series.to_text', 'Series.truncate', 'series_weighted', 'seriesCoefficient', 'SeriesSum', 'viz.time_series']
 ```
 
 ### Scripts
@@ -38,7 +38,7 @@ names(pattern='*Series*')
 names("series")
 ```
 ```text
-{series, Series}
+{Series, series}
 ```
 
 ## Options

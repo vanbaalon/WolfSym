@@ -57,3 +57,39 @@ from .asymptotics import hyper_asymptotic
 __all__ += ["ContinuationPath", "LinearODE", "LocalBasis", "transition_matrix", "connection_matrix",
             "monodromy_matrix", "hyper_connection_matrix", "hyper_monodromy", "Germ", "hyper_germ", "hyper_continue",
             "hyper_transform", "hyper_transformations", "hyper_asymptotic"]
+
+# ---- HG-07: the representation planner behind hyper_eval (planner.py): explicit graph of legal representations,
+# cost + trust model, goals, explain(), replayable plans, plan cache for batches.
+from .planner import Plan, hyper_plan, recurrent_hypergeom_case, RecurrenceCase
+from .numeric import hyper_eval_batch
+
+__all__ += ["Plan", "hyper_plan", "recurrent_hypergeom_case", "RecurrenceCase", "hyper_eval_batch"]
+
+# ---- HG5 (research release): multivariate Horn series (Appell F1-F4, Lauricella F_D): annihilators, Groebner
+# bases in the theta-algebra, Pfaffian systems with the integrability check, singular loci, convergence regions,
+# resonance diagnostics (horn.py); certified series data, Pfaffian path transport (cpp/holonomic/pfaffian),
+# germs with winding classes, monodromy (multi.py).
+from .horn import (HornSeries, PfaffianSystem, horn_series, horn_pfaffian_system, appell_f1, appell_f2, appell_f3,
+                   appell_f4, lauricella_fd)
+from .multi import (MultiGerm, multi_eval, multi_germ, multi_continue, multi_monodromy, multi_transport, multi_loop,
+                    multi_path)
+
+__all__ += ["HornSeries", "PfaffianSystem", "horn_series", "horn_pfaffian_system", "appell_f1", "appell_f2",
+            "appell_f3", "appell_f4", "lauricella_fd", "MultiGerm", "multi_eval", "multi_germ", "multi_continue",
+            "multi_monodromy", "multi_transport", "multi_loop", "multi_path"]
+
+# ---- HG4: q+1Fq at and near z = 1 (Buhring/Norlund, asymptotics.py), Mellin-Barnes representations with pole families
+# and residue bookkeeping, divergent p > q + 1 only under a stated summation (mb.py), parameter derivatives and
+# eps-expansions into HPLs/MZVs (epsilon.py; C++ head hypergeometricPFQDerivative, cpp/hypergeom/derivative.cpp).
+from .asymptotics import (UnitArgument, hyper_unit_argument, pfq_near_one, buhring_coefficients,
+                          buhring_value_at_one)
+from .mb import (MBRepresentation, MBDeformation, hyper_mb_representation, hyper_mb_residues, hyper_mb_deform,
+                 hyper_mb_value, hyper_divergent, hyper_formal_series, FormalSeries, DivergentValue)
+from .epsilon import (EpsilonExpansion, hyper_epsilon_expand, hyper_parameter_derivative, pfq_parameter_derivative,
+                      hyper_parameter_series)
+
+__all__ += ["UnitArgument", "hyper_unit_argument", "pfq_near_one", "buhring_coefficients", "buhring_value_at_one",
+            "MBRepresentation", "MBDeformation", "hyper_mb_representation", "hyper_mb_residues", "hyper_mb_deform",
+            "hyper_mb_value", "hyper_divergent", "hyper_formal_series", "FormalSeries", "DivergentValue",
+            "EpsilonExpansion", "hyper_epsilon_expand", "hyper_parameter_derivative", "pfq_parameter_derivative",
+            "hyper_parameter_series"]

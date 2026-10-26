@@ -129,7 +129,10 @@ enum class Builtin : uint8_t {
 // rules (L0, derivatives) live in the domain modules and are found through expr/traits.hpp.
 // PFQ, PFQRegularized: hypergeometricPFQ(p, q, a1..ap, b1..bq, z) and its regularized form (HG-01; the layout
 // p, q, a..., b..., z is version 1 of the head in CBOR and FacetIR).
-enum class Special : uint8_t { None = 0, NCMul, Eta, MZV, HPL, MPL, And, Or, Piecewise, Min, Max, PFQ, PFQRegularized };
+// PFQDerivative: hypergeometricPFQDerivative(p, q, m1..mp, n1..nq, a1..ap, b1..bq, z), parameter derivatives of pFq
+// (HG4, hypergeom/derivative.hpp).
+enum class Special : uint8_t { None = 0, NCMul, Eta, MZV, HPL, MPL, And, Or, Piecewise, Min, Max, PFQ, PFQRegularized,
+                               PFQDerivative };
 
 // A declared function head. Heads are declarations: owned by their context,
 // never freed, and identified by (name, arity) or by (base head, orders) for

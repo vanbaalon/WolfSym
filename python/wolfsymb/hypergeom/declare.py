@@ -307,6 +307,54 @@ class Family:
         return cls(expand(P), expand(Q), n, z, X, t0=t0, upper=upper, lower=lower,
                    parameters=parameters, name=name, _user=(ratio, T(t0)))
 
+    # -- Kummer U: a gauged 2F0 family (HG-07 follow-up)
+    gauge = None              # "kummer_u": F = const * z^(-a) * 2F0(a, a - b + 1; ; -1/z) with t0 = const * z^(-a)
+    _uz = None                # the argument z of U (an expression in the variable, or a number)
+    _uconst = None
+    _um = 1                   # z = kappa * var^m
+
+    @classmethod
+    def kummer_u(cls, a, b, z, *, const=1, n=None):
+        """Tricomi's U(a, b, z) as a family: U = z^(-a) 2F0(a, a - b + 1; ; -1/z) (DLMF 13.7.3; the divergent
+        2F0 is Borel summable and Borel summation commutes with differentiation and products by rational
+        functions, so the contiguity relations of the formal series hold for U). The prefactor t0 = const *
+        z^(-a) is a gauge that follows the first upper parameter (shifted() keeps U's normalisation), and the
+        operators are those of U itself: annihilator() is Kummer's theta(theta + b - 1) - z (theta + a) and the
+        contiguity steps are conjugated by the gauge, so reductions are in U's own jet basis [U, theta U]. Shifts:
+        a -> a + 1 is the upper vector (1, 1), b -> b + 1 is (0, -1) (kummer_shift). ``z`` is kappa * var^m or a
+        number."""
+        z = E(z)
+        var = z if z.kind == "symbol" else _variable_of(z)
+        m = 1
+        if var in free(z):
+            mono = _monomial(z, var)
+            if mono is None:
+                raise UnsupportedDomainError("Kummer U families need an argument kappa * z^m (or a number)")
+            m = mono[1]
+        a, b = T(a), T(b)
+        F = cls.pfq([a, T(a - b + 1)], [], var, argument=T(-1 / z), t0=T(E(const) * z ** (-a)), n=n, name="U")
+        F.gauge, F._uz, F._uconst, F._um = "kummer_u", z, T(E(const)), m
+        return F
+
+    def kummer_parameters(self):
+        """(a, b) of a Kummer-U family."""
+        a1, a2 = self.upper
+        return a1, T(a1 - a2 + 1)
+
+    @staticmethod
+    def kummer_shift(da: int = 0, db: int = 0) -> tuple:
+        """The upper-parameter shift vector of U(a + da, b + db, z): (da, da - db)."""
+        return (int(da), int(da) - int(db))
+
+    def gauge_step(self, index: int):
+        """(c, ratio) for the raising step of upper parameter ``index`` of a gauged family: the step is
+        ratio * (theta_X + a_index + c) / a_index applied to F itself (t0 theta_X t0^(-1) = theta_X + c,
+        c = -a_1; the prefactor ratio t0'/t0 is 1/z for index 0 and 1 for index 1). For U: index 0 is
+        U(a, b) -> U(a + 1, b + 1) = -U'/a (DLMF 13.3.22), index 1 is U(a, b) -> U(a, b - 1)."""
+        c = T(-self.upper[0])
+        ratio = T(1 / self._uz) if index == 0 else number(1)
+        return c, ratio
+
     # -- basic properties
     @property
     def is_pfq(self) -> bool:
@@ -326,6 +374,13 @@ class Family:
         return self.annihilator().order
 
     def with_parameters(self, upper=None, lower=None, regularized=None, t0=None) -> "Family":
+        if self.gauge is not None:
+            up = list(self.upper if upper is None else upper)
+            const = self._uconst if t0 is None else T(E(t0) / self._uz ** (-up[0]))
+            G = Family.pfq(up, list(self.lower if lower is None else lower), self.z, argument=self.argument,
+                           t0=T(const * self._uz ** (-up[0])), n=self.n, name=self.name)
+            G.gauge, G._uz, G._uconst, G._um = self.gauge, self._uz, const, self._um
+            return G
         return Family.pfq(self.upper if upper is None else upper, self.lower if lower is None else lower,
                           self.z, argument=self.argument,
                           regularized=self.regularized if regularized is None else regularized,
@@ -345,6 +400,10 @@ class Family:
     def substitute(self, values) -> "Family":
         """The family with parameter values substituted."""
         vals = {k: E(v) for k, v in values.items()}
+        if self.gauge is not None:
+            a, b = self.kummer_parameters()
+            return Family.kummer_u(substitute(a, vals), substitute(b, vals), substitute(self._uz, vals),
+                                   const=substitute(self._uconst, vals), n=self.n)
         if self.is_pfq:
             return Family.pfq([substitute(a, vals) for a in self.upper],
                               [substitute(b, vals) for b in self.lower], self.z,
@@ -379,6 +438,10 @@ class Family:
                 tuple(str(a) for a in self.upper or ()), tuple(str(b) for b in self.lower or ()))
 
     def __repr__(self):
+        if self.gauge is not None:
+            a, b = self.kummer_parameters()
+            pre = "" if self._uconst == 1 else f"{api.to_text(self._uconst)} * "
+            return f"{pre}U({api.to_text(a)}, {api.to_text(b)}; {api.to_text(self._uz)})"
         if self.is_pfq:
             pre = "" if self.t0 == 1 else f"{api.to_text(self.t0)} * "
             reg = "~" if self.regularized else ""
@@ -393,6 +456,9 @@ class Family:
         heads are not available."""
         if not self.is_pfq:
             return None
+        if self.gauge is not None:
+            a, b = self.kummer_parameters()
+            return self._uconst * api.hypergeometricU(a, b, self._uz)
         import wolfsymb
         reg = "Regularized" if self.regularized else ""
         name = f"hypergeometric{self.p}F{self.q}{reg}"
@@ -519,7 +585,18 @@ class Family:
                 L = L + ThetaOperator([T(substitute(e, {Xs: X}))], z) * Dk
         if not is_zero(substitute(self.Q, {n: -1})):
             L = ThetaOperator.theta(z) * L
-        return L.primitive() if mono is None else L
+        L = L.primitive() if mono is None else L
+        if self.gauge is not None and z == self.z:
+            # F = t0 G with t0 = const kappa^(-a) z^(-a m): t0 theta^k t0^(-1) = (theta + a m)^k
+            shift = ThetaOperator([T(self.upper[0] * self._um), number(1)], z)
+            out, P = ThetaOperator([], z), ThetaOperator([number(1)], z)
+            for k, c in enumerate(L.coeffs):
+                if k:
+                    P = shift * P
+                if c != 0:
+                    out = out + ThetaOperator([c], z) * P
+            L = out.primitive()
+        return L
 
     def system(self) -> HolonomicSystem:
         """The HolonomicSystem: operator, singular points and local exponents (in the argument X),
@@ -607,6 +684,14 @@ class Family:
         digits (regularized families at lower poles through DLMF 16.2.5-type limits)."""
         import mpmath as mp
         F = self.substitute(values) if values else self
+        if F.gauge is not None:
+            zz = F._uz if argument is None else T(-1 / E(argument))
+            if F.z in free(zz):
+                raise ValueError("give a value for the variable (values={z: ...})")
+            a, b = F.kummer_parameters()
+            with mp.workdps(dps + 10):
+                v = mp.hyperu(to_mp(a), to_mp(b), to_mp(zz)) * to_mp(F._uconst)
+            return +v
         X = F.argument if argument is None else E(argument)
         if F.z in free(X) and argument is None:
             raise ValueError("give a value for the variable (values={z: ...})")
@@ -805,8 +890,9 @@ def hyper_family(upper, lower, z, regularized: bool = False, argument=None) -> F
 
 
 def as_family(F, z=None) -> Family:
-    """A Family from a Family, a head expression (hypergeometric0F1/1F1/2F1/PFQ, plain or Regularized,
-    possibly times a factor free of the argument) or a tuple (upper, lower, z)."""
+    """A Family from a Family, a head expression (hypergeometric0F1/1F1/2F1/PFQ, plain or Regularized, and
+    hypergeometricU as the gauged Kummer-U family; possibly times a factor free of the argument) or a tuple
+    (upper, lower, z)."""
     if isinstance(F, Family):
         return F
     if isinstance(F, tuple) and len(F) in (3, 4):
@@ -815,7 +901,8 @@ def as_family(F, z=None) -> Family:
         pre = number(1)
         core = F
         if F.kind == "mul":
-            heads = [f for f in F.args if f.kind == "call" and (f.name in _HEADS or f.name.startswith("hypergeometricPFQ"))]
+            heads = [f for f in F.args if f.kind == "call" and (f.name in _HEADS or f.name == "hypergeometricU" or
+                                                                f.name.startswith("hypergeometricPFQ"))]
             if len(heads) == 1:
                 core = heads[0]
                 pre = T(F / core)
@@ -827,6 +914,8 @@ def as_family(F, z=None) -> Family:
                 X = args[-1]
                 var = z if z is not None else _variable_of(X)
                 return Family.pfq(args[:p], args[p:p + q], var, argument=X, regularized=reg, t0=pre)
+            if name == "hypergeometricU":
+                return Family.kummer_u(args[0], args[1], args[2], const=pre)
             if name in ("hypergeometricPFQ", "hypergeometricPFQRegularized"):
                 reg = name.endswith("Regularized")
                 if args and args[0].kind == "list":

@@ -2538,6 +2538,16 @@ _SPECIAL_HEADS = {"erf", "erfc", "erfi", "expIntegralEi", "expIntegralE", "logIn
                   "cosIntegral", "sinhIntegral", "coshIntegral", "fresnelS", "fresnelC", "polyLog", "hpl", "mpl"}
 
 
+def _hypergeometric_answer(f, x):
+    """HG-11 (wolfsymb.hypergeom.recognize.integrate_hypergeometric): x^a (A + B x^b)^c and (a + b x)^p (c + d x)^q
+    integrands answered with 2F1 (checked by differentiation); None otherwise."""
+    try:
+        from .hypergeom.recognize import integrate_hypergeometric
+    except ImportError:
+        return None
+    return integrate_hypergeometric(f, x)
+
+
 def has_special(F) -> bool:
     """True when F contains a special function (erf, Ei, li, Si, Ci, Li2, ...)."""
     return any(n.kind == "call" and n.name in _SPECIAL_HEADS for n in _nodes(_as(F)))
@@ -2559,6 +2569,10 @@ def decide(f, x, special: bool | None = None):
     F, proof = _cached(f, x, special, DECIDE_BUDGET)
     if F is not None:
         return F
+    if special:                         # HG-11 special stage: incomplete Beta / Euler-type answers in 2F1
+        H = _hypergeometric_answer(f, x)
+        if H is not None:
+            return H
     if proof:
         raise NonElementaryError(f"integrate: the integral of {f} is not elementary (proof: {proof})",
                                  data={"proof": proof})

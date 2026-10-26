@@ -6,8 +6,8 @@
 namespace wolfsymb {
 
 namespace {
-// Indexed by Special (every value must fit: PFQRegularized is the last one).
-constexpr size_t kSlots = (size_t)Special::PFQRegularized + 1;
+// Indexed by Special (every value must fit: PFQDerivative is the last one).
+constexpr size_t kSlots = (size_t)Special::PFQDerivative + 1;
 std::array<HeadTraits, kSlots> g_traits{};
 std::array<bool, kSlots> g_set{};
 }  // namespace

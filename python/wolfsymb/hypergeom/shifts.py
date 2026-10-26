@@ -186,7 +186,12 @@ def contiguity_operator(F, kind: str, index: int = 0) -> ThetaOperator:
     th = _theta_x(F)
     if kind == "raise_upper":
         a = F.upper[index]
-        return (th + a) * ThetaOperator([T(1 / a)], F.z) if a != 0 else _singular(F, kind, index, a)
+        if a == 0:
+            _singular(F, kind, index, a)
+        if F.gauge is not None:          # Kummer U: steps of U itself (declare.Family.gauge_step)
+            c, ratio = F.gauge_step(index)
+            return ThetaOperator([ratio], F.z) * (th + (a + c)) * ThetaOperator([T(1 / a)], F.z)
+        return (th + a) * ThetaOperator([T(1 / a)], F.z)
     if kind == "lower_lower":
         b = F.lower[index]
         if F.regularized:
@@ -265,13 +270,16 @@ _GENERIC: dict = {}
 
 
 def _generic_divisors(F: Family):
-    key = (F.p, F.q, F.regularized)
+    key = (F.p, F.q, F.regularized, F.gauge)
     if key in _GENERIC:
         return _GENERIC[key]
     A = [api.symbol(f"hgA{i + 1}") for i in range(F.p)]
     B = [api.symbol(f"hgB{j + 1}") for j in range(F.q)]
     z = api.symbol("hgz")
-    G = Family.pfq(A, B, z, regularized=F.regularized)
+    if F.gauge is not None:
+        G = Family.kummer_u(A[0], A[0] - A[1] + 1, z)
+    else:
+        G = Family.pfq(A, B, z, regularized=F.regularized)
     out = {}
     cache = {}
     zero = tuple([0] * (F.p + F.q))
@@ -431,6 +439,9 @@ def _shift_vector(F: Family, shift) -> list:
                 raise ValueError(f"{shift} is not an integer shift of {F}")
             out.append(k)
         return out
+    if isinstance(shift, dict) and F.gauge is not None and set(map(str, shift)) <= {"a", "b"}:
+        sh = {str(k): v for k, v in shift.items()}
+        return list(Family.kummer_shift(sh.get("a", 0), sh.get("b", 0)))
     if isinstance(shift, dict):
         out = [0] * dim
         params = list(F.upper) + list(F.lower)
@@ -563,6 +574,10 @@ def _theta_head(F: Family, k: int):
     from .declare import _monomial
     if k == 0:
         return F.head()
+    if F.gauge is not None and F.z not in free(F._uz):
+        zs = api.symbol("hgzeta")
+        a_, b_ = F.kummer_parameters()
+        return T(substitute(_theta_head(Family.kummer_u(a_, b_, zs, const=F._uconst), k), {zs: F._uz}))
     X = F.argument
     mono = _monomial(X, F.z) if F.z in free(X) else (number(1), 1)
     if mono is None:
@@ -606,7 +621,13 @@ def _basis_values(red: ShiftReduction, F: Family, zz, dps):
 
 
 def _mp_to_expr(v):
-    return api.number(str(v))
+    """An exact number for an mpmath value (its decimal string as a rational)."""
+    import mpmath as mp
+    from fractions import Fraction
+    v = mp.mpmathify(v)
+    if isinstance(v, mp.mpc):
+        return E(Fraction(str(v.real))) + E(Fraction(str(v.imag))) * api.I
+    return E(Fraction(str(v)))
 
 
 def _theta_pfq(F: Family, X, k: int, dps: int):
@@ -691,6 +712,18 @@ def hyper_shift_reduce(F, shift, basis="jet", goal: str = "size", values=None, a
 
 def _shift_reduce(F, shift, basis, goal, values, avoid, z, certify, pad, _zsub=None) -> ShiftReduction:
     F = as_family(F)
+    if F.gauge is not None and F.z not in free(F.argument):
+        # a gauged family (Kummer U) at a numerical argument: reduce in a symbolic variable, then substitute
+        zs = api.symbol("hgzeta")
+        a_, b_ = F.kummer_parameters()
+        red = _shift_reduce(Family.kummer_u(a_, b_, zs, const=F._uconst), shift, basis, goal, values, avoid, None,
+                            certify, pad)
+        try:
+            red.coefficients = [T(substitute(c, {zs: F._uz})) for c in red.coefficients]
+        except ZeroDivisionError:
+            raise SingularShiftOperator(f"the reduction coefficients have a pole at z = {F._uz}") from None
+        red.family, red.target = F, F.shifted(red.shift)
+        return red
     if F.z not in free(F.argument):
         # a numerical argument: reduce in a symbolic variable, then substitute
         zs = api.symbol("hgzeta")
@@ -725,7 +758,7 @@ def _shift_reduce(F, shift, basis, goal, values, avoid, z, certify, pad, _zsub=N
         raise
     except ZeroDivisionError as ex:
         raise SingularShiftOperator(f"a contiguity step divides by zero: {ex}") from None
-    if target.t0 != F.t0:
+    if target.t0 != F.t0 and F.gauge is None:        # (gauged steps carry the prefactor themselves)
         ratio = T(target.t0 / F.t0)
         M = [[T(ratio * e) for e in row] for row in M]
     row = M[0]
@@ -770,7 +803,8 @@ def _shift_reduce(F, shift, basis, goal, values, avoid, z, certify, pad, _zsub=N
     red = ShiftReduction(F, target, vec, bnames, coeffs, steps, pdiv, rdiv, goal=goal, matrix=M)
     if certify:
         red.certificate = _certify_reduction(F, red)
-        if all(not st.inverse for st in steps) and (basis == "jet" or basis is None) and target.t0 == F.t0:
+        if all(not st.inverse for st in steps) and (basis == "jet" or basis is None) and \
+                (target.t0 == F.t0 or F.gauge is not None):
             red.operator_certificate = _operator_certificate(F, steps, coeffs)
     return red
 

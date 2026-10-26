@@ -245,11 +245,19 @@ def test_derivatives_in_z():
     assert w.diff(w.hypergeometricU(a, b, x), x) == -a * w.hypergeometricU(a + 1, b + 1, x)
     assert w.diff(hyper([1, a, 2], [b, 3], x), x) == 2 * a / (3 * b) * hyper([2, a + 1, 3], [b + 1, 4], x)
     assert w.diff(hyper([1, a, 2], [b, 3], x, regularized=True), x) == 2 * a * hyper([2, a + 1, 3], [b + 1, 4], x, regularized=True)
-    # parameters: an unevaluated derivative head (fixed heads); the variadic head raises (HG4)
+    # parameters: an unevaluated derivative head (fixed heads); the variadic head gives the reserved head
+    # hypergeometricPFQDerivative (HG4, docs/hypergeom-contract.md decisions log)
     d = w.diff(w.hypergeometric2F1(a, b, c, x), a)
     assert d.kind == "call" and d.head.orders == [1, 0, 0, 0]
-    with pytest.raises(errors.UnsupportedDomainError):
-        w.diff(hyper([1, a, 2], [b, 3], x), a)
+    d = w.diff(hyper([1, a, 2], [b, 3], x), a)
+    assert d.kind == "call" and d.name == "hypergeometricPFQDerivative"
+    # numerically: d/da 3F2(1, a, 2; b, 3; x) at a = 1/3, b = 3/2, x = 1/2 (Arb parameter series) vs mpmath
+    import mpmath
+    val = w.evaluate(w.substitute(d, {a: w.rational(1, 3), b: w.rational(3, 2), x: w.rational(1, 2)}), backend="arb",
+                     digits=25)
+    with mpmath.workdps(40):
+        ref = mpmath.diff(lambda t: mpmath.hyp3f2(1, t, 2, mpmath.mpf(3) / 2, 3, mpmath.mpf(1) / 2), mpmath.mpf(1) / 3)
+    assert abs(complex(val) - complex(ref)) < 1e-14 * abs(complex(ref))
     # the regularized function at a pole, HGE §12.2: d/dz 2F1~(1, 1; 0; z) at 0 is 1
     reg = hyper([1, 1], [0], x, regularized=True)
     assert w.substitute(w.diff(reg, x), {x: 0}) == 1
@@ -396,8 +404,9 @@ def test_hyper_eval():
     assert "terminating" in res.plan.explain()
     with pytest.raises(errors.ParameterPole):
         hyper_eval(w.hypergeometric2F1(1, 1, 0, x), z=r(1, 2))
-    with pytest.raises(errors.NoCertifiedMethod):
-        hyper_eval(hyper([1, 2, 3], [4, 5], 2))
+    with pytest.raises(errors.NoCertifiedMethod):          # the heads (Arb) have no 3F2 continuation ...
+        hyper_eval(hyper([1, 2, 3], [4, 5], 2), method="flint")
+    assert hyper_eval(hyper([1, 2, 3], [4, 5], 2)).method in ("transport", "asymptotic")   # ... the planner (HG-07)
 
 
 def test_series_agree_with_mathematica():

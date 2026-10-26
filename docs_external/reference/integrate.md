@@ -26,6 +26,7 @@
 - The antiderivative is differentiated and compared with f before it is used; otherwise UnsupportedDomainError is raised.
 - Algebraic integrands R(x, √P), deg P ≤ 4, and algebraic functions of sin and cos go through `algint` (elliptic integrals in Legendre form: ∫dx/√(1 − k² sin²x) = F(x|k²)); definite integrals of R(x)/√(cubic or quartic) through Carlson's reduction (`elliptic.definite`); see the integration guide.
 - Definite integrals beyond antiderivatives (module `wolfsymb.definite`, tried before the antiderivative route): contour integration — rational functions over the real line, rational functions times cos(kx), sin(kx), exp(ikx) (Jordan's lemma; ∫sin(x)/x, ∫sin²x/x² through indented contours), rational functions of sin and cos over a period (z = e^{iθ}), the keyhole contour for x^(a−1) R(x) and R(x) logⁿx over (0, ∞); moments of the complete elliptic integrals (∫₀¹ K(k²) dk = 2G); hyperlogarithms for rational functions times logarithms and polylogarithms over [0, 1], [a, b] or [0, ∞) (`hyperint`: results in multiple zeta values reduced to the Data Mine basis, alternating sums, Catalan's G and dilogarithm values). After the antiderivative route: parametric integrals by creative telescoping (an ODE in the parameter, solved with initial values: ∫₀^∞ e^(−x²) cos(tx) dx), differentiation under the integral sign, Γ-function and shifted Gaussian integrals.
+- Hypergeometric answers (HG-11, `wolfsymb.hypergeom.recognize`): when the elementary and special-function stages find nothing, x^α(A + B x^β)^γ is integrated as the incomplete Beta function x^(α+1)/(α+1) 2F1(−γ, s; s + 1; −B x^β/A), s = (α + 1)/β, and (a + bx)^p (c + dx)^q through u = a + bx (checked by differentiation; R(x, √P) with deg P ≤ 4 stays with the algebraic route). Definite integrals after the antiderivative route: Euler integrals ∫ₗᵘ (x − l)^p (u − x)^q (e + fx)^r = Beta·2F1 and, with exp(λx) for the linear factor, Beta·1F1; over (0, ∞) x^(ν−1)(β + x)^(−μ)(γ + x)^(−ρ) (G&R 3.197.1, Beta·2F1), x^(s−1) e^(−px)(e + cx)^r = Γ(s) U (Laplace type), and the incomplete Beta at the end points. Convergence conditions (Re p > −1, Re q > −1, Re ν > 0, …) and the positivity of the linear factors are decided at the sample point and returned as the region of a piecewise result; outside the strip the formula is refused (the integral diverges there), never used silently.
 - An integral that exists only as a Cauchy principal value (simple poles on the real line) is returned as that value with the message W_PRINCIPAL. A parameter-free integral that no method closes is computed to 80+ digits and matched by an integer relation (PSLQ at 50 digits over π, log 2, ζ(3), G, γ, √2, √3, Γ(1/4), …), accepted only when it agrees to 80 digits; it carries the message W_IDENTIFIED (trust "identified (numerical)", not a proof). `definite.lastMethod()` names the method of the last such result. Catalan's constant appears as (ψ′(1/4) − π²)/8 (`definite.catalan()`).
 
 ## Examples
@@ -299,6 +300,46 @@ integrate(exp(exp(x)), x)
 ```
 ```text
 = expIntegralEi(exp(x))
+```
+
+### Hypergeometric answers
+
+```python
+integrate(x**Fraction(1, 3) * (1 + x**2)**Fraction(1, 2), x)
+```
+```text
+= 3 * x^(4/3) * hypergeometric2F1(-1/2, 2/3, 5/3, -x^2) / 4
+```
+
+```python
+a, b = symbols('a b')
+integrate(x**a * (1 + x**2)**b, x)
+```
+```text
+= x^(a + 1) * hypergeometric2F1(-b, (a + 1) / 2, (a + 3) / 2, -x^2) / (a + 1)
+```
+
+```python
+b, c, z = symbols('b c z')
+integrate(x**(b - 1) * (1 - x)**(c - b - 1) * (1 - z*x)**(-a), x, 0, 1, assume='0 < b < c && z < 1')
+```
+```text
+= Gamma(b) * Gamma(c - b) * hypergeometric2F1(a, b, c, z) / Gamma(c)
+```
+
+```python
+# without assumptions the strip of convergence is the region of a piecewise result
+integrate(x**(b - 1) * (1 - x)**(c - b - 1) / sqrt(1 - x/3), x, 0, 1)
+```
+```text
+= piecewise(Gamma(b) * Gamma(c - b) * hypergeometric2F1(1/2, b, c, 1/3) / Gamma(c), 0 < b && 0 < c - b, integral(x^(b - 1) * (1 - x)^(c - b - 1) / sqrt(1 - x / 3), x, 0, 1))
+```
+
+```python
+integrate(sqrt(x) * exp(-2*x) * (1 + x)**Fraction(1, 3), x, 0, oo)
+```
+```text
+= sqrt(pi) * hypergeometricU(3/2, 17/6, 2) / 2
 ```
 
 ### Scripts

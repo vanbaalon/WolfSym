@@ -62,7 +62,8 @@ def test_dsolve_classes_are_verified():
     assert "C2" in str(sol)
     assert "airyAi(x)" in str(dsolve(diff(y(x), x, 2) - x * y(x), y(x)))    # Airy (special-function forms)
     with pytest.raises(UnsupportedDomainError):
-        dsolve(diff(y(x), x, 3) - x * y(x), y(x))   # third order: not supported
+        dsolve(diff(y(x), x, 3) - exp(x) * y(x), y(x))   # third order, not of hypergeometric type: unsupported
+    assert "hypergeometricPFQ" in str(dsolve(diff(y(x), x, 3) - x * y(x), y(x)))   # HG-11: 0F2 in x^4/64
 
 
 def test_substitute_function_and_euler_lagrange():

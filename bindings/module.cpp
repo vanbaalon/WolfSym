@@ -35,6 +35,8 @@
 #include "poly/poly.hpp"
 #include "integrate/rational.hpp"
 #include "holonomic/sources.hpp"  // HG3 holonomic continuation
+#include "holonomic/pfaffian.hpp"  // HG5 Pfaffian transport, Horn sums
+#include "hypergeom/derivative.hpp"  // HG4 parameter series
 
 namespace nb = nanobind;
 using namespace wolfsymb;
@@ -1051,10 +1053,139 @@ NB_MODULE(_core, m) {
             for (auto row : terms) t.push_back(srcs_of(row));
             return H::eval_2f1_terms(t, digits);
         });
+        // HG4: Taylor/Laurent coefficients in t of pFq(a0 + alpha t; b0 + beta t; z0 + gamma t) (hypergeom/derivative.hpp);
+        // returns (valuation, [ball dumps]).
+        m.def(
+            "hyp_parameter_series",
+            [=](nb::handle a0, nb::handle alpha, nb::handle b0, nb::handle beta, nb::handle z0, nb::handle gz,
+                const std::vector<long>& poles, long nterms, long len, long digits, bool regularized) {
+                long val = 0;
+                std::vector<std::string> out;
+                {
+                    InterruptScope guard;
+                    out = wolfsymb::hypergeom::parameter_series(srcs_of(a0), srcs_of(alpha), srcs_of(b0), srcs_of(beta),
+                                                                src_of(z0), src_of(gz), poles, nterms, len, digits,
+                                                                regularized, val);
+                }
+                return nb::make_tuple(val, out);
+            },
+            nb::arg("a0"), nb::arg("alpha"), nb::arg("b0"), nb::arg("beta"), nb::arg("z0"), nb::arg("gz"),
+            nb::arg("poles"), nb::arg("nterms"), nb::arg("len"), nb::arg("digits"), nb::arg("regularized") = false);
         m.def("holo_matrix_op", [=](const std::string& op, long n1, long m1, const std::vector<std::string>& a, long n2,
                                     long m2, const std::vector<std::string>& b, long digits) {
             return mat_dict(H::matrix_op(op, n1, m1, a, n2, m2, b, digits));
         });
+    }
+
+    // ---------------------------------------------------------------- HG5: Pfaffian systems and Horn sums
+    // (cpp/holonomic/pfaffian.hpp; Python: wolfsymb.hypergeom.horn). A system crosses as a dict
+    // {"nvars", "rank", "den": [(exps, coef)], "num": [[[(exps, coef)] per entry] per variable]}; numbers are
+    // sources (Expr / Python number / ball dump string) as in the HG3 block.
+    {
+        namespace H = wolfsymb::holo;
+        auto src_of = [](nb::handle h) -> H::Source {
+            if (nb::isinstance<nb::str>(h)) return H::ball_source(nb::cast<std::string>(h));
+            return H::expr_source(need(h, default_ctx()));
+        };
+        auto srcs_of = [src_of](nb::handle h) {
+            std::vector<H::Source> v;
+            for (auto x : h) v.push_back(src_of(x));
+            return v;
+        };
+        auto mpoly_of = [src_of](nb::handle h) {
+            H::MPoly p;
+            for (auto term : h) {
+                nb::tuple t = nb::cast<nb::tuple>(term);
+                p.exps.push_back(nb::cast<std::vector<int>>(t[0]));
+                p.coef.push_back(src_of(t[1]));
+            }
+            return p;
+        };
+        auto system_of = [mpoly_of](nb::handle h) {
+            nb::dict d = nb::cast<nb::dict>(h);
+            H::PfaffianSystem s;
+            s.nvars = nb::cast<int>(d["nvars"]);
+            s.rank = nb::cast<int>(d["rank"]);
+            s.den = mpoly_of(d["den"]);
+            for (auto mat : d["num"]) {
+                s.num.emplace_back();
+                for (auto entry : mat) s.num.back().push_back(mpoly_of(entry));
+            }
+            return s;
+        };
+        auto factors_of = [src_of](nb::handle h) {
+            std::vector<H::HornFactor> v;
+            for (auto f : h) {
+                nb::tuple t = nb::cast<nb::tuple>(f);
+                v.push_back(H::HornFactor{src_of(t[0]), nb::cast<std::vector<int>>(t[1])});
+            }
+            return v;
+        };
+        m.def(
+            "holo_pfaffian_transport",
+            [=](nb::handle system, nb::handle path, nb::handle right, long digits, long max_prec, double safety) {
+                H::PfaffianSystem s = system_of(system);
+                std::vector<std::vector<H::Source>> pts;
+                for (auto p : path) pts.push_back(srcs_of(p));
+                std::optional<std::vector<std::vector<H::Source>>> rt;
+                if (!right.is_none()) {
+                    rt.emplace();
+                    for (auto row : right) rt->push_back(srcs_of(row));
+                }
+                H::ConnectOptions opt;
+                opt.digits = digits;
+                opt.max_prec = max_prec;
+                opt.safety = safety;
+                H::TransportResult R;
+                {
+                    InterruptScope guard;
+                    R = H::pfaffian_transport(s, pts, rt ? &*rt : nullptr, opt);
+                }
+                nb::dict d;
+                d["rows"] = R.matrix.rows;
+                d["cols"] = R.matrix.cols;
+                d["dump"] = R.matrix.dump;
+                d["display"] = R.matrix.display;
+                d["prec"] = R.matrix.prec;
+                d["steps"] = R.matrix.steps;
+                d["terms"] = R.matrix.terms;
+                d["min_distance"] = R.min_distance;
+                return d;
+            },
+            nb::arg("system"), nb::arg("path"), nb::arg("right").none(), nb::arg("digits") = 30,
+            nb::arg("max_prec") = 1 << 16, nb::arg("safety") = 0.5);
+        m.def(
+            "holo_pfaffian_segment_singularities",
+            [=](nb::handle system, nb::handle P, nb::handle Q, long digits) {
+                return H::pfaffian_segment_singularities(system_of(system), srcs_of(P), srcs_of(Q), digits);
+            },
+            nb::arg("system"), nb::arg("P"), nb::arg("Q"), nb::arg("digits") = 30);
+        m.def(
+            "holo_horn_sum",
+            [=](int nvars, nb::handle num, nb::handle den, nb::handle scale, nb::handle z,
+                const std::vector<std::vector<int>>& thetas, long digits, long max_prec) {
+                H::HornSum hs;
+                hs.nvars = nvars;
+                hs.num = factors_of(num);
+                hs.den = factors_of(den);
+                hs.scale = src_of(scale);
+                std::vector<H::Source> zz = srcs_of(z);
+                H::HornSumResult R;
+                {
+                    InterruptScope guard;
+                    R = H::horn_sum(hs, zz, thetas, digits, max_prec);
+                }
+                nb::dict d;
+                d["dump"] = R.dump;
+                d["display"] = R.display;
+                d["terms"] = R.terms;
+                d["prec"] = R.prec;
+                d["tail"] = R.tail;
+                d["ratio"] = R.ratio;
+                return d;
+            },
+            nb::arg("nvars"), nb::arg("num"), nb::arg("den"), nb::arg("scale"), nb::arg("z"), nb::arg("thetas"),
+            nb::arg("digits") = 30, nb::arg("max_prec") = 1 << 16);
     }
 
 #ifdef WOLFSYMB_WITH_NEURAL
