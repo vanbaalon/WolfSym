@@ -87,7 +87,7 @@ def fitting_queries(view,registry,budget,maximum,per_component):
             root_counts[item['source_root']]+=1;group_counts[component]+=1;counts[item['signature']]+=1;changed=True
             if len(selected)==maximum:break
         if not changed:break
-    return selected,[{'signature':list(k),'resolved':v} for k,v in sorted(original_counts.items())]
+    return [{**item,'signature':list(item['signature'])} for item in selected],[{'signature':list(k),'resolved':v} for k,v in sorted(original_counts.items())]
 
 
 def fresh_cohort(module,config,partition,registry):

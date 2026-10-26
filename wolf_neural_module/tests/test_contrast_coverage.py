@@ -68,3 +68,5 @@ def test_queries_filter_held_before_decoding_and_select_unobserved_real_operands
     role=selected[0]['signature'][-1]
     assert a['operation'] not in ('num','den') or role.endswith('rational')
     assert selected==C.fitting_queries(view,[{'row':row},{'row':held}],b,10,3)[0]
+    from wolfsymb_neural.learning.failure_coverage import _pin
+    _pin(tmp_path/'plan.json',selected);_pin(tmp_path/'plan.json',selected)
