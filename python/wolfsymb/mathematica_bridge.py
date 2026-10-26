@@ -51,6 +51,18 @@ def to_mathematica_text(v, figure_dir=None) -> str:
         re = f"{v.real}`{digits}"
         return re if v._im == 0 else f"({re} + {v.imag}`{digits}*I)"
     kind = type(v).__name__
+    if kind == "PackedMatrix":
+        return to_mathematica_text(v.normal(), figure_dir)
+    if kind == "SparseArray":
+        rules = ["{" + ", ".join(str(i+1) for i in k) + "} -> " + to_mathematica_text(x)
+                 for k, x in sorted(v.entries.items())]
+        return "SparseArray[{" + ", ".join(rules) + "}, {" + ", ".join(map(str, v.shape)) + "}, 0]"
+    if kind == "LinearSolveFunction":
+        body = f"Dot[{to_mathematica_text(v._inverse)}, Slot[1]]"
+        conditions = v.conditions + v.assumptions
+        if conditions:
+            body = f"ConditionalExpression[{body}, " + " && ".join(to_mathematica_text(c) for c in conditions) + "]"
+        return f"Function[{body}]"
     if kind == "Series":
         return _series(v)
     if kind == "Figure":
@@ -83,21 +95,23 @@ class Session:
 
     def eval(self, text: str) -> dict:
         from . import messages
-        from .convert import Untranslatable, convert_text
-        from .errors import error_payload
+        from .convert import Untranslatable, convert_report
+        from .errors import error_payload, CompatibilityError
         self.out.seek(0)
         self.out.truncate()
+        self.it.compatibility_domains = []
+        self.it.compatibility_assumptions = []
         try:
-            ws = convert_text(text).strip()
+            compatibility = convert_report(text, source="<mathematica>")
+            if not compatibility["executable"]:
+                issue = next(d for d in compatibility["diagnostics"] if d["status"] == "unsupported")
+                error = CompatibilityError(issue["message"], where=issue["where"], data={"diagnostics": compatibility["diagnostics"]})
+                return {"ok": False, "error": error_payload(error), "compatibility": compatibility,
+                        "printed": ""}
+            ws = compatibility["script"].strip()
         except Exception as ex:  # noqa: BLE001 - reported as a payload
             return {"ok": False, "error": error_payload(ex)}
         lines = [ln for ln in ws.splitlines() if ln.strip() and not ln.startswith("# Converted")]
-        untranslated = [ln for ln in lines if ln.startswith("# not converted")]
-        if untranslated:
-            return {"ok": False, "error": {"code": "E_UNSUPPORTED_DOMAIN", "class": "Untranslatable",
-                                           "message": untranslated[0][2:], "where": {}, "hint": None,
-                                           "did_you_mean": [], "doc": "docs_external/errors/E_UNSUPPORTED_DOMAIN.md",
-                                           "data": {}}}
         self.it.env["previousResult"] = _NOTHING
         before = len(self.it.warning_payloads)
         import contextlib
@@ -115,7 +129,9 @@ class Session:
         if value is not _NOTHING:     # the echo of the value itself is not "printed" output
             printed = "\n".join(printed.splitlines()[:-1])
         return {"ok": True, "output": output, "messages": self._messages(before, seen), "printed": printed,
-                "script": "\n".join(lines)}
+                "script": "\n".join(lines), "compatibility": {"status": compatibility["status"],
+                "executed": True, "validated": False, "diagnostics": compatibility["diagnostics"],
+                "domains": self.it.compatibility_domains, "assumptions": self.it.compatibility_assumptions}}
 
     def _messages(self, before, seen):
         """Messages of this request: the interpreter's per-statement ones and any raised outside it."""
@@ -151,7 +167,7 @@ _NOT_WRAPPED = {"Plus", "Times", "Power", "Divide", "List", "Equal", "Unequal", 
                 "While", "For", "Do", "AddTo", "SubtractFrom", "TimesBy", "DivideBy", "AppendTo", "PrependTo",
                 "Increment", "PreIncrement", "Decrement", "PreDecrement", "Apply", "Part", "Silent", "Subscript",
                 "Clear", "ClearAll", "Remove", "Unset", "Complex", "Out", "Condition", "MessageName", "Pattern",
-                "Blank", "BlankSequence", "BlankNullSequence", "Return", "MapApply", "ParallelMap",
+                "Blank", "BlankSequence", "BlankNullSequence", "Return", "MapApply", "ParallelMap", "Assuming",
                 "ParallelTable", "ParallelSum", "ParallelDo", "Not", "Print", "Echo", "Map", "Select", "Table"}
 
 
@@ -175,6 +191,7 @@ def wfunctions() -> list:
     spec = {"head": "List", "args": [x, {"atom": "int", "value": "0"}, {"atom": "int", "value": "1"}]}
     shapes = [[x, y], [x], [x, spec], [x, spec, {"head": "List", "args": [y] + spec["args"][1:]}],
               [x, {"head": "Rule", "args": [x, {"atom": "int", "value": "0"}]}], [{"head": "Equal", "args": [x, y]}, x, y]]
+    shapes.append([{"head": "List", "args": []}, {"head": "List", "args": [{"atom": "int", "value": "2"}]*2}])
     out = []
     for m in sorted(candidates - _NOT_WRAPPED):
         if not m.isidentifier() or "_" in m:
@@ -185,11 +202,11 @@ def wfunctions() -> list:
             except Exception:  # noqa: BLE001
                 continue
             head = tree.get("head")
-            if head == "assuming":
+            if head in ("assuming", "withDomain") and len(tree["args"]) == 2:
                 head = tree["args"][1].get("head")
-            if head in targets:
+            if head in targets and head != "mmaUnsupported" and not m.startswith("Mma"):
                 out.append((m, head))
-            break
+                break
     return out
 
 

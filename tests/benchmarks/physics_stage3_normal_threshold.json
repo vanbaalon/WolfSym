@@ -1,0 +1,76 @@
+{
+  "seed": 612,
+  "extension_sha256": "1817f7e809e70b90cab63250f3a22b75dbc11156d30e7c85d86ee40bee6c381e",
+  "runner_sha256": "3c9fe0309d6e37731bb4fe86a86b4f89f5c21a352c9a13dceed38eb7716379fd",
+  "protocol": "7 warm batches of 30 calls; packing and product included; exact Expr inputs; shared CPU load",
+  "threshold_entries": 256,
+  "reason": "retain readable small outputs; compact is faster well before this conservative display threshold",
+  "results": [
+    {
+      "n": 2,
+      "output_entries": 4,
+      "list_ms": 0.0010916652778784435,
+      "compact_one_shot_ms": 0.0008541663798193138
+    },
+    {
+      "n": 4,
+      "output_entries": 16,
+      "list_ms": 0.0024722345794240632,
+      "compact_one_shot_ms": 0.0009791692718863487
+    },
+    {
+      "n": 8,
+      "output_entries": 64,
+      "list_ms": 0.008043029811233282,
+      "compact_one_shot_ms": 0.001401399883131186
+    },
+    {
+      "n": 12,
+      "output_entries": 144,
+      "list_ms": 0.01677083394800623,
+      "compact_one_shot_ms": 0.002187498224278291
+    },
+    {
+      "n": 16,
+      "output_entries": 256,
+      "list_ms": 0.03207363188266754,
+      "compact_one_shot_ms": 0.004004167082409064
+    },
+    {
+      "n": 24,
+      "output_entries": 576,
+      "list_ms": 0.07226806677257021,
+      "compact_one_shot_ms": 0.00766110218440493
+    },
+    {
+      "n": 32,
+      "output_entries": 1024,
+      "list_ms": 0.12057776718089977,
+      "compact_one_shot_ms": 0.009733333718031645
+    },
+    {
+      "n": 48,
+      "output_entries": 2304,
+      "list_ms": 0.2684361340167622,
+      "compact_one_shot_ms": 0.018451401653389137
+    },
+    {
+      "n": 64,
+      "output_entries": 4096,
+      "list_ms": 0.4704610987876853,
+      "compact_one_shot_ms": 0.03074583364650607
+    },
+    {
+      "n": 96,
+      "output_entries": 9216,
+      "list_ms": 1.1073860999507208,
+      "compact_one_shot_ms": 0.06561946744720142
+    },
+    {
+      "n": 128,
+      "output_entries": 16384,
+      "list_ms": 1.9157680333591998,
+      "compact_one_shot_ms": 0.11721943349887928
+    }
+  ]
+}

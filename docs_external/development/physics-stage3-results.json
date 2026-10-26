@@ -1,0 +1,3699 @@
+{
+  "schema": "wolfsymb-compatibility-run/1",
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "platform": "darwin",
+  "extension": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/.venv/lib/python3.14/site-packages/wolfsymb/_core.cpython-314-darwin.so",
+  "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+  "source_sha256": {
+    "python/wolfsymb/convert.py": "70b3961bd7d97147df0eb77e89605de560a74058a8fcf1539062446f7d9f90b2",
+    "python/wolfsymb/mathematica.py": "2c0f23c40a3eed05c96fa04fca9d06a1c6f3ed8a5a46c93dde1f90706d8b7a3a",
+    "python/wolfsymb/mathematica_compat.py": "6e1acdc049017eb75e3878e7492f37177078d3558f6443b09d2f8c171a89f956",
+    "python/wolfsymb/patterns.py": "f8bc2530298fe0cadfc9995e8e01738332a5bb1eab2a19aed7c3f3b5320b8fb2",
+    "python/wolfsymb/script.py": "14fc6f0c5aead42276fb926178f59dc85b5ecd4728a7370db37dab4e3650208f",
+    "python/wolfsymb/mathematica_bridge.py": "37cec84a6bb19e18a3db2c4d50e9e89b769e78e04f9fbc1968f1975112aa2a21",
+    "python/wolfsymb/_mathematica_system_symbols.json": "03b49a9c44fc823a54fabad33505aa4bd52fd81333c7eaec613dc65a70e3ec7f",
+    "python/wolfsymb/errors.py": "b7df7363f99e9442e0118f13d0491e87b71a9679d9abffdef5c983e2c05f541c",
+    "python/wolfsymb/diagnostics.py": "03e0c3d8ba65bd36c1ed97c193a8293e770c73815e72a69b538ad0b3460dcc1d",
+    "python/wolfsymb/assumptions.py": "74fbd5ebd76672a8672c2cc8f206a55ee15965e9e2e2b2a30b352f90a8fa9da5",
+    "python/wolfsymb/api.py": "c03ca33bdd494e07a15fabb34bbe758dd88e6d4be05e25af7230f81c31a274eb",
+    "python/wolfsymb/calculus.py": "3b3ab4f285141a798153ec6786947104bb815ac94f68029dc6e25f9b0fbfd636",
+    "python/wolfsymb/solve.py": "7804711d9e6c79fe17a42af098ef7dd8ebcfcffbb6cd300bc794be4eb3cc3d54",
+    "python/wolfsymb/definite.py": "b7ba9a3b2267d4d707a90dd773dcbe074006a35f4952f2822dbebe4dbffa5815",
+    "python/wolfsymb/risch.py": "4090c50010f4594528f8c4140b32d62f4c9762b36b8549c763b0315dbb9b4a9e",
+    "python/wolfsymb/matrices.py": "74ec6c770834b35172df6bb09335f31ed4e754731b41dedc0e9094c55b2db406"
+  },
+  "native_source_sha256": {
+    "cpp/linear/solve.cpp": "199de89f5d7a1f944c0f581c691f4a98679c8eb4cc736616ff30611d4779d1e7",
+    "cpp/linear/solve.hpp": "f3fc224cb2f3f868b360196f78ee185a953aa7cb6fd5c1ede82c1832ad091281",
+    "cpp/numeric/relation.cpp": "6669f7b1b1e50d92c29c35da629a3b81267caca6e5bc4290580f6fb2645d8de4",
+    "cpp/numeric/relation.hpp": "b20bac0ea701b127955e5ac93c38f6a4410fcfa8a5a3ddd2a6bf85bff4f5374e",
+    "bindings/algebra.cpp": "05a25a8cb374ac83253e8479e69f0724371ad6c9d2e6d0a148769a7483d31985"
+  },
+  "manifest": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/tests/fixtures/compatibility/cases-stage3.json",
+  "manifest_sha256": "ef65e5820400d6afe510aa4e7135766efb5d37cc9bc10a0399b0d62bd80a1914",
+  "runner_sha256": "1757854a7eed477e1477a34182935d8f8ff880fe96f25ffa9b63d79bc8f4f645",
+  "provenance_sha256": "4477a551f46bc77ba29c22d6ee148d39f76c3f252a6cc7957b4365c603a0843b",
+  "budgets": {
+    "wall_seconds": 15,
+    "cpu_seconds": 10,
+    "memory_mb": 1024
+  },
+  "budget_enforcement": "wall timeout, CPU rlimit, RSS sampled every 0.1s and checked at exit; Linux also RLIMIT_AS",
+  "summary": {
+    "total": 17,
+    "expectations_met": 17,
+    "binary_consistent": true,
+    "mathematical_validation": {
+      "passed": 11,
+      "not_applicable": 6
+    },
+    "expectations": {
+      "computed": 11,
+      "rejected": 6
+    }
+  },
+  "results": [
+    {
+      "id": "multiple-rhs",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "multiple-rhs",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "multiple-rhs",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "aa={{3,2,1},{1,4,2},{0,1,3}};bb={{1,0},{0,1},{3,-2}};xx=LinearSolve[aa,bb];Total[Flatten[aa.xx-bb]^2]",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "aa"
+                    },
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "3"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "2"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "1"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "1"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "4"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "2"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "0"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "1"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "aa := {{3, 2, 1}, {1, 4, 2}, {0, 1, 3}}",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "multiple-rhs",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 2
+            },
+            "source_text": "aa={{3,2,1},{1,4,2},{0,1,3}};bb={{1,0},{0,1},{3,-2}};xx=LinearSolve[aa,bb];Total[Flatten[aa.xx-bb]^2]",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "bb"
+                    },
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "1"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "0"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "1"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "3"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "-2"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "bb := {{1, 0}, {0, 1}, {3, -2}}",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "multiple-rhs",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 3
+            },
+            "source_text": "aa={{3,2,1},{1,4,2},{0,1,3}};bb={{1,0},{0,1},{3,-2}};xx=LinearSolve[aa,bb];Total[Flatten[aa.xx-bb]^2]",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "xx"
+                    },
+                    {
+                      "head": "LinearSolve",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "aa"
+                        },
+                        {
+                          "atom": "sym",
+                          "value": "bb"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "xx := linearSolve(aa, bb)",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "multiple-rhs",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 4
+            },
+            "source_text": "aa={{3,2,1},{1,4,2},{0,1,3}};bb={{1,0},{0,1},{3,-2}};xx=LinearSolve[aa,bb];Total[Flatten[aa.xx-bb]^2]",
+            "input_tree": {
+              "head": "Total",
+              "args": [
+                {
+                  "head": "Power",
+                  "args": [
+                    {
+                      "head": "Flatten",
+                      "args": [
+                        {
+                          "head": "Plus",
+                          "args": [
+                            {
+                              "head": "Dot",
+                              "args": [
+                                {
+                                  "atom": "sym",
+                                  "value": "aa"
+                                },
+                                {
+                                  "atom": "sym",
+                                  "value": "xx"
+                                }
+                              ]
+                            },
+                            {
+                              "head": "Times",
+                              "args": [
+                                {
+                                  "atom": "int",
+                                  "value": "-1"
+                                },
+                                {
+                                  "atom": "sym",
+                                  "value": "bb"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "atom": "int",
+                      "value": "2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "total(flatten(dot(aa, xx) - bb)^2)",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from multiple-rhs by wolfsymb.convert (Mathematica InputForm -> .ws).\naa := {{3, 2, 1}, {1, 4, 2}, {0, 1, 3}}\nbb := {{1, 0}, {0, 1}, {3, -2}}\nxx := linearSolve(aa, bb)\ntotal(flatten(dot(aa, xx) - bb)^2)\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "0",
+        "messages": [],
+        "printed": "",
+        "script": "aa := {{3, 2, 1}, {1, 4, 2}, {0, 1, 3}}\nbb := {{1, 0}, {0, 1}, {3, -2}}\nxx := linearSolve(aa, bb)\ntotal(flatten(dot(aa, xx) - bb)^2)",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.421875,
+      "cpu_seconds": 0.15626999999999996,
+      "wall_seconds": 0.1799957089824602
+    },
+    {
+      "id": "rectangular-nullspace",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "rectangular-nullspace",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "rectangular-nullspace",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "aa={{1,2,3},{2,4,6}};nn=NullSpace[aa];{MatrixRank[aa],Length[nn],aa.Transpose[nn]}",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "aa"
+                    },
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "1"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "2"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "3"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "2"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "4"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "6"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "aa := {{1, 2, 3}, {2, 4, 6}}",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "rectangular-nullspace",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 2
+            },
+            "source_text": "aa={{1,2,3},{2,4,6}};nn=NullSpace[aa];{MatrixRank[aa],Length[nn],aa.Transpose[nn]}",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "nn"
+                    },
+                    {
+                      "head": "NullSpace",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "aa"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "nn := nullSpace(aa)",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "rectangular-nullspace",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 3
+            },
+            "source_text": "aa={{1,2,3},{2,4,6}};nn=NullSpace[aa];{MatrixRank[aa],Length[nn],aa.Transpose[nn]}",
+            "input_tree": {
+              "head": "List",
+              "args": [
+                {
+                  "head": "MatrixRank",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "aa"
+                    }
+                  ]
+                },
+                {
+                  "head": "Length",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "nn"
+                    }
+                  ]
+                },
+                {
+                  "head": "Dot",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "aa"
+                    },
+                    {
+                      "head": "Transpose",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "nn"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "{matrixRank(aa), length(nn), dot(aa, transpose(nn))}",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from rectangular-nullspace by wolfsymb.convert (Mathematica InputForm -> .ws).\naa := {{1, 2, 3}, {2, 4, 6}}\nnn := nullSpace(aa)\n{matrixRank(aa), length(nn), dot(aa, transpose(nn))}\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "{1, 2, {{0, 0}, {0, 0}}}",
+        "messages": [],
+        "printed": "",
+        "script": "aa := {{1, 2, 3}, {2, 4, 6}}\nnn := nullSpace(aa)\n{matrixRank(aa), length(nn), dot(aa, transpose(nn))}",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.421875,
+      "cpu_seconds": 0.151934,
+      "wall_seconds": 0.1738070419523865
+    },
+    {
+      "id": "rref",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "rref",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "rref",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "RowReduce[{{1,2,3},{2,4,6}}]",
+            "input_tree": {
+              "head": "RowReduce",
+              "args": [
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "2"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "2"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "4"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "6"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "rowReduce({{1, 2, 3}, {2, 4, 6}})",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from rref by wolfsymb.convert (Mathematica InputForm -> .ws).\nrowReduce({{1, 2, 3}, {2, 4, 6}})\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "{{1, 2, 3}, {0, 0, 0}}",
+        "messages": [],
+        "printed": "",
+        "script": "rowReduce({{1, 2, 3}, {2, 4, 6}})",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.375,
+      "cpu_seconds": 0.159565,
+      "wall_seconds": 0.18579300004057586
+    },
+    {
+      "id": "rank-specialization",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "rank-specialization",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "rank-specialization",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "{MatrixRank[{{a,0},{0,1}}],Assuming[a==0,MatrixRank[{{a,0},{0,1}}]]}",
+            "input_tree": {
+              "head": "List",
+              "args": [
+                {
+                  "head": "MatrixRank",
+                  "args": [
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "a"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "0"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "1"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "head": "Assuming",
+                  "args": [
+                    {
+                      "head": "Equal",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "a"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "head": "MatrixRank",
+                      "args": [
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "head": "List",
+                              "args": [
+                                {
+                                  "atom": "sym",
+                                  "value": "a"
+                                },
+                                {
+                                  "atom": "int",
+                                  "value": "0"
+                                }
+                              ]
+                            },
+                            {
+                              "head": "List",
+                              "args": [
+                                {
+                                  "atom": "int",
+                                  "value": "0"
+                                },
+                                {
+                                  "atom": "int",
+                                  "value": "1"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "{matrixRank({{a, 0}, {0, 1}}), assuming(a = 0, matrixRank({{a, 0}, {0, 1}}))}",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from rank-specialization by wolfsymb.convert (Mathematica InputForm -> .ws).\n{matrixRank({{a, 0}, {0, 1}}), assuming(a = 0, matrixRank({{a, 0}, {0, 1}}))}\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "{2, 1}",
+        "messages": [
+          {
+            "code": "W_REGION",
+            "message": "generic matrix result requires 0 != a",
+            "where": {},
+            "data": {
+              "conditions": [
+                "0 != a"
+              ]
+            }
+          }
+        ],
+        "printed": "",
+        "script": "{matrixRank({{a, 0}, {0, 1}}), assuming(a = 0, matrixRank({{a, 0}, {0, 1}}))}",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": [
+            {
+              "predicates": [
+                "eq(0, a)"
+              ],
+              "residual": [],
+              "fingerprint": [
+                "cfad7b6e43bc2373a23f5324db33e0a4f39bbe08f0ea8fa88aac41306b557a92"
+              ]
+            }
+          ]
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.265625,
+      "cpu_seconds": 0.152258,
+      "wall_seconds": 0.17513637500815094
+    },
+    {
+      "id": "tensor-reconstruction",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "tensor-reconstruction",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "tensor-reconstruction",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "pp=(x+y)^3+2*x*y+a;cc=CoefficientArrays[pp,{x,y}];Expand[cc[[1]]+cc[[2]].{x,y}+cc[[3]].{x,y}.{x,y}+cc[[4]].{x,y}.{x,y}.{x,y}-pp]",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "pp"
+                    },
+                    {
+                      "head": "Plus",
+                      "args": [
+                        {
+                          "head": "Power",
+                          "args": [
+                            {
+                              "head": "Plus",
+                              "args": [
+                                {
+                                  "atom": "sym",
+                                  "value": "x"
+                                },
+                                {
+                                  "atom": "sym",
+                                  "value": "y"
+                                }
+                              ]
+                            },
+                            {
+                              "atom": "int",
+                              "value": "3"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "Times",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "2"
+                            },
+                            {
+                              "atom": "sym",
+                              "value": "x"
+                            },
+                            {
+                              "atom": "sym",
+                              "value": "y"
+                            }
+                          ]
+                        },
+                        {
+                          "atom": "sym",
+                          "value": "a"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "pp := (x + y)^3 + 2 * x * y + a",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "tensor-reconstruction",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 2
+            },
+            "source_text": "pp=(x+y)^3+2*x*y+a;cc=CoefficientArrays[pp,{x,y}];Expand[cc[[1]]+cc[[2]].{x,y}+cc[[3]].{x,y}.{x,y}+cc[[4]].{x,y}.{x,y}.{x,y}-pp]",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "cc"
+                    },
+                    {
+                      "head": "CoefficientArrays",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "pp"
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "x"
+                            },
+                            {
+                              "atom": "sym",
+                              "value": "y"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "cc := coefficientArrays(pp, {x, y})",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "tensor-reconstruction",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 3
+            },
+            "source_text": "pp=(x+y)^3+2*x*y+a;cc=CoefficientArrays[pp,{x,y}];Expand[cc[[1]]+cc[[2]].{x,y}+cc[[3]].{x,y}.{x,y}+cc[[4]].{x,y}.{x,y}.{x,y}-pp]",
+            "input_tree": {
+              "head": "Expand",
+              "args": [
+                {
+                  "head": "Plus",
+                  "args": [
+                    {
+                      "head": "Part",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "cc"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "head": "Dot",
+                      "args": [
+                        {
+                          "head": "Part",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "cc"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "2"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "x"
+                            },
+                            {
+                              "atom": "sym",
+                              "value": "y"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "head": "Dot",
+                      "args": [
+                        {
+                          "head": "Part",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "cc"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "3"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "x"
+                            },
+                            {
+                              "atom": "sym",
+                              "value": "y"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "x"
+                            },
+                            {
+                              "atom": "sym",
+                              "value": "y"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "head": "Dot",
+                      "args": [
+                        {
+                          "head": "Part",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "cc"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "4"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "x"
+                            },
+                            {
+                              "atom": "sym",
+                              "value": "y"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "x"
+                            },
+                            {
+                              "atom": "sym",
+                              "value": "y"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "x"
+                            },
+                            {
+                              "atom": "sym",
+                              "value": "y"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "head": "Times",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "-1"
+                        },
+                        {
+                          "atom": "sym",
+                          "value": "pp"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "expand(part(cc, 1) + dot(part(cc, 2), {x, y}) + dot(part(cc, 3), {x, y}, {x, y}) + dot(part(cc, 4), {x, y}, {x, y}, {x, y}) - pp)",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from tensor-reconstruction by wolfsymb.convert (Mathematica InputForm -> .ws).\npp := (x + y)^3 + 2 * x * y + a\ncc := coefficientArrays(pp, {x, y})\nexpand(part(cc, 1) + dot(part(cc, 2), {x, y}) + dot(part(cc, 3), {x, y}, {x, y}) + dot(part(cc, 4), {x, y}, {x, y}, {x, y}) - pp)\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "0",
+        "messages": [],
+        "printed": "",
+        "script": "pp := (x + y)^3 + 2 * x * y + a\ncc := coefficientArrays(pp, {x, y})\nexpand(part(cc, 1) + dot(part(cc, 2), {x, y}) + dot(part(cc, 3), {x, y}, {x, y}) + dot(part(cc, 4), {x, y}, {x, y}, {x, y}) - pp)",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.53125,
+      "cpu_seconds": 0.15204,
+      "wall_seconds": 0.1758267090190202
+    },
+    {
+      "id": "sparse-composition",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "sparse-composition",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "sparse-composition",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "ss=SparseArray[{{1,2}->3,{1,2}->9},{2,3}];{Dimensions[ss],Normal[ss.{x,y,z}]}",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "ss"
+                    },
+                    {
+                      "head": "SparseArray",
+                      "args": [
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "head": "Rule",
+                              "args": [
+                                {
+                                  "head": "List",
+                                  "args": [
+                                    {
+                                      "atom": "int",
+                                      "value": "1"
+                                    },
+                                    {
+                                      "atom": "int",
+                                      "value": "2"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "atom": "int",
+                                  "value": "3"
+                                }
+                              ]
+                            },
+                            {
+                              "head": "Rule",
+                              "args": [
+                                {
+                                  "head": "List",
+                                  "args": [
+                                    {
+                                      "atom": "int",
+                                      "value": "1"
+                                    },
+                                    {
+                                      "atom": "int",
+                                      "value": "2"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "atom": "int",
+                                  "value": "9"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "2"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "ss := sparseArray({mmaRule({1, 2}, 3), mmaRule({1, 2}, 9)}, {2, 3})",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "sparse-composition",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 2
+            },
+            "source_text": "ss=SparseArray[{{1,2}->3,{1,2}->9},{2,3}];{Dimensions[ss],Normal[ss.{x,y,z}]}",
+            "input_tree": {
+              "head": "List",
+              "args": [
+                {
+                  "head": "Dimensions",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "ss"
+                    }
+                  ]
+                },
+                {
+                  "head": "Normal",
+                  "args": [
+                    {
+                      "head": "Dot",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "ss"
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "x"
+                            },
+                            {
+                              "atom": "sym",
+                              "value": "y"
+                            },
+                            {
+                              "atom": "sym",
+                              "value": "z"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "{dimensions(ss), normal(dot(ss, {x, y, z}))}",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from sparse-composition by wolfsymb.convert (Mathematica InputForm -> .ws).\nss := sparseArray({mmaRule({1, 2}, 3), mmaRule({1, 2}, 9)}, {2, 3})\n{dimensions(ss), normal(dot(ss, {x, y, z}))}\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "{{2, 3}, {3*y, 0}}",
+        "messages": [],
+        "printed": "",
+        "script": "ss := sparseArray({mmaRule({1, 2}, 3), mmaRule({1, 2}, 9)}, {2, 3})\n{dimensions(ss), normal(dot(ss, {x, y, z}))}",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.765625,
+      "cpu_seconds": 0.155737,
+      "wall_seconds": 0.1840001669479534
+    },
+    {
+      "id": "inverse-power",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "inverse-power",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "inverse-power",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "MatrixPower[{{1,1},{0,1}},-5]",
+            "input_tree": {
+              "head": "MatrixPower",
+              "args": [
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "atom": "int",
+                  "value": "-5"
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "matrixPower({{1, 1}, {0, 1}}, -5)",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from inverse-power by wolfsymb.convert (Mathematica InputForm -> .ws).\nmatrixPower({{1, 1}, {0, 1}}, -5)\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "{{1, -5}, {0, 1}}",
+        "messages": [],
+        "printed": "",
+        "script": "matrixPower({{1, 1}, {0, 1}}, -5)",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.3125,
+      "cpu_seconds": 0.150236,
+      "wall_seconds": 0.17253529198933393
+    },
+    {
+      "id": "reusable-solve",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "partial",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "partial",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "reusable-solve",
+        "diagnostics": [
+          {
+            "status": "partial",
+            "kind": "user_function",
+            "head": "ff",
+            "message": "user-defined or unknown function; computation depends on its definition",
+            "input_tree": {
+              "head": "ff",
+              "args": [
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "atom": "int",
+                      "value": "1"
+                    },
+                    {
+                      "atom": "int",
+                      "value": "0"
+                    }
+                  ]
+                }
+              ]
+            },
+            "where": {
+              "source": "reusable-solve",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 2
+            }
+          },
+          {
+            "status": "partial",
+            "kind": "user_function",
+            "head": "ff",
+            "message": "user-defined or unknown function; computation depends on its definition",
+            "input_tree": {
+              "head": "ff",
+              "args": [
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "atom": "int",
+                      "value": "0"
+                    },
+                    {
+                      "atom": "int",
+                      "value": "1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "where": {
+              "source": "reusable-solve",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 2
+            }
+          }
+        ],
+        "statements": [
+          {
+            "where": {
+              "source": "reusable-solve",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "ff=LinearSolve[{{2,1},{1,2}}];{ff[{1,0}],ff[{0,1}]}",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "ff"
+                    },
+                    {
+                      "head": "LinearSolve",
+                      "args": [
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "head": "List",
+                              "args": [
+                                {
+                                  "atom": "int",
+                                  "value": "2"
+                                },
+                                {
+                                  "atom": "int",
+                                  "value": "1"
+                                }
+                              ]
+                            },
+                            {
+                              "head": "List",
+                              "args": [
+                                {
+                                  "atom": "int",
+                                  "value": "1"
+                                },
+                                {
+                                  "atom": "int",
+                                  "value": "2"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "ff := linearSolve({{2, 1}, {1, 2}})",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "reusable-solve",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 2
+            },
+            "source_text": "ff=LinearSolve[{{2,1},{1,2}}];{ff[{1,0}],ff[{0,1}]}",
+            "input_tree": {
+              "head": "List",
+              "args": [
+                {
+                  "head": "ff",
+                  "args": [
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "head": "ff",
+                  "args": [
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "partial",
+            "converted": "{ff({1, 0}), ff({0, 1})}",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from reusable-solve by wolfsymb.convert (Mathematica InputForm -> .ws).\nff := linearSolve({{2, 1}, {1, 2}})\n{ff({1, 0}), ff({0, 1})}\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "{{2/3, -1/3}, {-1/3, 2/3}}",
+        "messages": [],
+        "printed": "",
+        "script": "ff := linearSolve({{2, 1}, {1, 2}})\n{ff({1, 0}), ff({0, 1})}",
+        "compatibility": {
+          "status": "partial",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [
+            {
+              "status": "partial",
+              "kind": "user_function",
+              "head": "ff",
+              "message": "user-defined or unknown function; computation depends on its definition",
+              "input_tree": {
+                "head": "ff",
+                "args": [
+                  {
+                    "head": "List",
+                    "args": [
+                      {
+                        "atom": "int",
+                        "value": "1"
+                      },
+                      {
+                        "atom": "int",
+                        "value": "0"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "where": {
+                "source": "<mathematica>",
+                "cell": 1,
+                "line_start": 1,
+                "line_end": 1,
+                "resolution": "cell",
+                "line_basis": "source_text",
+                "statement": 2
+              }
+            },
+            {
+              "status": "partial",
+              "kind": "user_function",
+              "head": "ff",
+              "message": "user-defined or unknown function; computation depends on its definition",
+              "input_tree": {
+                "head": "ff",
+                "args": [
+                  {
+                    "head": "List",
+                    "args": [
+                      {
+                        "atom": "int",
+                        "value": "0"
+                      },
+                      {
+                        "atom": "int",
+                        "value": "1"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "where": {
+                "source": "<mathematica>",
+                "cell": 1,
+                "line_start": 1,
+                "line_end": 1,
+                "resolution": "cell",
+                "line_basis": "source_text",
+                "statement": 2
+              }
+            }
+          ],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.546875,
+      "cpu_seconds": 0.150165,
+      "wall_seconds": 0.1735775830456987
+    },
+    {
+      "id": "lattice-covolume",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "lattice-covolume",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "lattice-covolume",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "Abs[Det[LatticeReduce[{{1,1},{1,-1}}]]]",
+            "input_tree": {
+              "head": "Abs",
+              "args": [
+                {
+                  "head": "Det",
+                  "args": [
+                    {
+                      "head": "LatticeReduce",
+                      "args": [
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "head": "List",
+                              "args": [
+                                {
+                                  "atom": "int",
+                                  "value": "1"
+                                },
+                                {
+                                  "atom": "int",
+                                  "value": "1"
+                                }
+                              ]
+                            },
+                            {
+                              "head": "List",
+                              "args": [
+                                {
+                                  "atom": "int",
+                                  "value": "1"
+                                },
+                                {
+                                  "atom": "int",
+                                  "value": "-1"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "abs(det(latticeReduce({{1, 1}, {1, -1}})))",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from lattice-covolume by wolfsymb.convert (Mathematica InputForm -> .ws).\nabs(det(latticeReduce({{1, 1}, {1, -1}})))\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "2",
+        "messages": [],
+        "printed": "",
+        "script": "abs(det(latticeReduce({{1, 1}, {1, -1}})))",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.453125,
+      "cpu_seconds": 0.15323,
+      "wall_seconds": 0.17789495899342
+    },
+    {
+      "id": "physics-ibp-coefficients",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "physics-ibp-coefficients",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "physics-ibp-coefficients",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "cc=CoefficientArrays[{(d-2)*u+v-master,u+(d-3)*v-2*master},{u,v}];rr=LinearSolve[cc[[2]],-cc[[1]]];Normal[rr]",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "cc"
+                    },
+                    {
+                      "head": "CoefficientArrays",
+                      "args": [
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "head": "Plus",
+                              "args": [
+                                {
+                                  "head": "Times",
+                                  "args": [
+                                    {
+                                      "head": "Plus",
+                                      "args": [
+                                        {
+                                          "atom": "sym",
+                                          "value": "d"
+                                        },
+                                        {
+                                          "atom": "int",
+                                          "value": "-2"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "atom": "sym",
+                                      "value": "u"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "atom": "sym",
+                                  "value": "v"
+                                },
+                                {
+                                  "head": "Times",
+                                  "args": [
+                                    {
+                                      "atom": "int",
+                                      "value": "-1"
+                                    },
+                                    {
+                                      "atom": "sym",
+                                      "value": "master"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "head": "Plus",
+                              "args": [
+                                {
+                                  "atom": "sym",
+                                  "value": "u"
+                                },
+                                {
+                                  "head": "Times",
+                                  "args": [
+                                    {
+                                      "head": "Plus",
+                                      "args": [
+                                        {
+                                          "atom": "sym",
+                                          "value": "d"
+                                        },
+                                        {
+                                          "atom": "int",
+                                          "value": "-3"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "atom": "sym",
+                                      "value": "v"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "head": "Times",
+                                  "args": [
+                                    {
+                                      "atom": "int",
+                                      "value": "-1"
+                                    },
+                                    {
+                                      "head": "Times",
+                                      "args": [
+                                        {
+                                          "atom": "int",
+                                          "value": "2"
+                                        },
+                                        {
+                                          "atom": "sym",
+                                          "value": "master"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "u"
+                            },
+                            {
+                              "atom": "sym",
+                              "value": "v"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "cc := coefficientArrays({(d - 2) * u + v - master, u + (d - 3) * v - 2 * master}, {u, v})",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "physics-ibp-coefficients",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 2
+            },
+            "source_text": "cc=CoefficientArrays[{(d-2)*u+v-master,u+(d-3)*v-2*master},{u,v}];rr=LinearSolve[cc[[2]],-cc[[1]]];Normal[rr]",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "rr"
+                    },
+                    {
+                      "head": "LinearSolve",
+                      "args": [
+                        {
+                          "head": "Part",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "cc"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "2"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "Times",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "-1"
+                            },
+                            {
+                              "head": "Part",
+                              "args": [
+                                {
+                                  "atom": "sym",
+                                  "value": "cc"
+                                },
+                                {
+                                  "atom": "int",
+                                  "value": "1"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "rr := linearSolve(part(cc, 2), -1 * part(cc, 1))",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "physics-ibp-coefficients",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 3
+            },
+            "source_text": "cc=CoefficientArrays[{(d-2)*u+v-master,u+(d-3)*v-2*master},{u,v}];rr=LinearSolve[cc[[2]],-cc[[1]]];Normal[rr]",
+            "input_tree": {
+              "head": "Normal",
+              "args": [
+                {
+                  "atom": "sym",
+                  "value": "rr"
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "normal(rr)",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from physics-ibp-coefficients by wolfsymb.convert (Mathematica InputForm -> .ws).\ncc := coefficientArrays({(d - 2) * u + v - master, u + (d - 3) * v - 2 * master}, {u, v})\nrr := linearSolve(part(cc, 2), -1 * part(cc, 1))\nnormal(rr)\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "{(d*master - 5*master)/(d^2 - 5*d + 5), (2*d*master - 5*master)/(d^2 - 5*d + 5)}",
+        "messages": [
+          {
+            "code": "W_REGION",
+            "message": "generic matrix result requires 0 != 5 * d - d^2 - 5",
+            "where": {},
+            "data": {
+              "conditions": [
+                "0 != 5 * d - d^2 - 5"
+              ]
+            }
+          }
+        ],
+        "printed": "",
+        "script": "cc := coefficientArrays({(d - 2) * u + v - master, u + (d - 3) * v - 2 * master}, {u, v})\nrr := linearSolve(part(cc, 2), -1 * part(cc, 1))\nnormal(rr)",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "residual": {
+        "ok": true,
+        "output": "0",
+        "messages": [],
+        "printed": "",
+        "script": "total(normal(dot(part(cc, 2), rr) + part(cc, 1))^2)",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "independent_points": [
+        {
+          "input": "Normal[rr]/.{d->4,master->1}",
+          "expected": "{-1, 3}",
+          "actual": "{-1, 3}",
+          "passed": true
+        },
+        {
+          "input": "Normal[rr]/.{d->5,master->1}",
+          "expected": "{0, 1}",
+          "actual": "{0, 1}",
+          "passed": true
+        },
+        {
+          "input": "Normal[rr]/.{d->7,master->1}",
+          "expected": "{2/19, 9/19}",
+          "actual": "{2/19, 9/19}",
+          "passed": true
+        }
+      ],
+      "validation_checks": {
+        "zero_residual": true,
+        "independent_points": true
+      },
+      "peak_rss_mb": 71.515625,
+      "cpu_seconds": 0.156943,
+      "wall_seconds": 0.17964483296964318
+    },
+    {
+      "id": "physics-symmetry-sector",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "physics-symmetry-sector",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "physics-symmetry-sector",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "ss={{0,1,0},{1,0,0},{0,0,1}};nn=NullSpace[ss-IdentityMatrix[3]];{Length[nn],ss.Transpose[nn]-Transpose[nn]}",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "ss"
+                    },
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "0"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "1"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "1"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "0"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "int",
+                              "value": "0"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "0"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "1"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "ss := {{0, 1, 0}, {1, 0, 0}, {0, 0, 1}}",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "physics-symmetry-sector",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 2
+            },
+            "source_text": "ss={{0,1,0},{1,0,0},{0,0,1}};nn=NullSpace[ss-IdentityMatrix[3]];{Length[nn],ss.Transpose[nn]-Transpose[nn]}",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "nn"
+                    },
+                    {
+                      "head": "NullSpace",
+                      "args": [
+                        {
+                          "head": "Plus",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "ss"
+                            },
+                            {
+                              "head": "Times",
+                              "args": [
+                                {
+                                  "atom": "int",
+                                  "value": "-1"
+                                },
+                                {
+                                  "head": "IdentityMatrix",
+                                  "args": [
+                                    {
+                                      "atom": "int",
+                                      "value": "3"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "nn := nullSpace(ss - identity(3))",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "physics-symmetry-sector",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 3
+            },
+            "source_text": "ss={{0,1,0},{1,0,0},{0,0,1}};nn=NullSpace[ss-IdentityMatrix[3]];{Length[nn],ss.Transpose[nn]-Transpose[nn]}",
+            "input_tree": {
+              "head": "List",
+              "args": [
+                {
+                  "head": "Length",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "nn"
+                    }
+                  ]
+                },
+                {
+                  "head": "Plus",
+                  "args": [
+                    {
+                      "head": "Dot",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "ss"
+                        },
+                        {
+                          "head": "Transpose",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "nn"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "head": "Times",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "-1"
+                        },
+                        {
+                          "head": "Transpose",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "nn"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "{length(nn), dot(ss, transpose(nn)) - transpose(nn)}",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from physics-symmetry-sector by wolfsymb.convert (Mathematica InputForm -> .ws).\nss := {{0, 1, 0}, {1, 0, 0}, {0, 0, 1}}\nnn := nullSpace(ss - identity(3))\n{length(nn), dot(ss, transpose(nn)) - transpose(nn)}\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "{2, {{0, 0}, {0, 0}, {0, 0}}}",
+        "messages": [],
+        "printed": "",
+        "script": "ss := {{0, 1, 0}, {1, 0, 0}, {0, 0, 1}}\nnn := nullSpace(ss - identity(3))\n{length(nn), dot(ss, transpose(nn)) - transpose(nn)}",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.625,
+      "cpu_seconds": 0.15763,
+      "wall_seconds": 0.18190362502355129
+    },
+    {
+      "id": "cubic-spectrum-boundary",
+      "expectation": "rejected",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "failed",
+      "mathematical_validation": "not_applicable",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "cubic-spectrum-boundary",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "cubic-spectrum-boundary",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "Eigenvalues[{{0,0,2},{1,0,0},{0,1,0}}]",
+            "input_tree": {
+              "head": "Eigenvalues",
+              "args": [
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "eigenvalues({{0, 0, 2}, {1, 0, 0}, {0, 1, 0}})",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from cubic-spectrum-boundary by wolfsymb.convert (Mathematica InputForm -> .ws).\neigenvalues({{0, 0, 2}, {1, 0, 0}, {0, 1, 0}})\n"
+      },
+      "reply": {
+        "ok": false,
+        "error": {
+          "code": "E_UNSUPPORTED_DOMAIN",
+          "class": "ScriptError",
+          "message": "UnsupportedDomainError: Eigenvalues: characteristic factor eig0^3 - 2 has degree 3; only linear and quadratic factors are supported",
+          "where": {
+            "file": "<mathematica>",
+            "line": 1,
+            "statement": "eigenvalues({{0, 0, 2}, {1, 0, 0}, {0, 1, 0}})"
+          },
+          "hint": null,
+          "did_you_mean": [],
+          "doc": "docs_external/errors/E_UNSUPPORTED_DOMAIN.md",
+          "data": {}
+        },
+        "messages": [],
+        "printed": "",
+        "script": "eigenvalues({{0, 0, 2}, {1, 0, 0}, {0, 1, 0}})"
+      },
+      "peak_rss_mb": 71.671875,
+      "cpu_seconds": 0.16027599999999997,
+      "wall_seconds": 0.18361495796125382
+    },
+    {
+      "id": "inconsistent-system",
+      "expectation": "rejected",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "failed",
+      "mathematical_validation": "not_applicable",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "inconsistent-system",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "inconsistent-system",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "LinearSolve[{{1},{1}},{1,2}]",
+            "input_tree": {
+              "head": "LinearSolve",
+              "args": [
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "atom": "int",
+                      "value": "1"
+                    },
+                    {
+                      "atom": "int",
+                      "value": "2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "linearSolve({{1}, {1}}, {1, 2})",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from inconsistent-system by wolfsymb.convert (Mathematica InputForm -> .ws).\nlinearSolve({{1}, {1}}, {1, 2})\n"
+      },
+      "reply": {
+        "ok": false,
+        "error": {
+          "code": "E_UNSUPPORTED_DOMAIN",
+          "class": "ScriptError",
+          "message": "UnsupportedDomainError: LinearSolve: inconsistent system on the generic coefficient domain",
+          "where": {
+            "file": "<mathematica>",
+            "line": 1,
+            "statement": "linearSolve({{1}, {1}}, {1, 2})"
+          },
+          "hint": null,
+          "did_you_mean": [],
+          "doc": "docs_external/errors/E_UNSUPPORTED_DOMAIN.md",
+          "data": {}
+        },
+        "messages": [],
+        "printed": "",
+        "script": "linearSolve({{1}, {1}}, {1, 2})"
+      },
+      "peak_rss_mb": 71.5625,
+      "cpu_seconds": 0.15686199999999997,
+      "wall_seconds": 0.1802321249851957
+    },
+    {
+      "id": "singular-inverse",
+      "expectation": "rejected",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "failed",
+      "mathematical_validation": "not_applicable",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "singular-inverse",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "singular-inverse",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "Inverse[{{1,0},{0,0}}]",
+            "input_tree": {
+              "head": "Inverse",
+              "args": [
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "inverse({{1, 0}, {0, 0}})",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from singular-inverse by wolfsymb.convert (Mathematica InputForm -> .ws).\ninverse({{1, 0}, {0, 0}})\n"
+      },
+      "reply": {
+        "ok": false,
+        "error": {
+          "code": "E_UNSUPPORTED_DOMAIN",
+          "class": "ScriptError",
+          "message": "UnsupportedDomainError: Inverse: singular matrix",
+          "where": {
+            "file": "<mathematica>",
+            "line": 1,
+            "statement": "inverse({{1, 0}, {0, 0}})"
+          },
+          "hint": null,
+          "did_you_mean": [],
+          "doc": "docs_external/errors/E_UNSUPPORTED_DOMAIN.md",
+          "data": {}
+        },
+        "messages": [],
+        "printed": "",
+        "script": "inverse({{1, 0}, {0, 0}})"
+      },
+      "peak_rss_mb": 71.359375,
+      "cpu_seconds": 0.154748,
+      "wall_seconds": 0.1799083329970017
+    },
+    {
+      "id": "unsupported-tolerance",
+      "expectation": "rejected",
+      "parsing": "passed",
+      "conversion": "unsupported",
+      "execution": "rejected_before_execution",
+      "mathematical_validation": "not_applicable",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "unsupported",
+        "executable": false,
+        "executed": false,
+        "validated": false,
+        "source": "unsupported-tolerance",
+        "diagnostics": [
+          {
+            "status": "unsupported",
+            "kind": "option",
+            "head": "MatrixRank",
+            "message": "option Tolerance is retained but unsupported for MatrixRank",
+            "input_tree": {
+              "head": "MatrixRank",
+              "args": [
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "a"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "head": "Rule",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "Tolerance"
+                    },
+                    {
+                      "atom": "real",
+                      "value": "0.1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "where": {
+              "source": "unsupported-tolerance",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            }
+          }
+        ],
+        "statements": [
+          {
+            "where": {
+              "source": "unsupported-tolerance",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "MatrixRank[{{a}},Tolerance->0.1]",
+            "input_tree": {
+              "head": "MatrixRank",
+              "args": [
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "a"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "head": "Rule",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "Tolerance"
+                    },
+                    {
+                      "atom": "real",
+                      "value": "0.1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "unsupported",
+            "converted": "mmaUnsupported(\"MatrixRank\", \"{\\\"status\\\": \\\"unsupported\\\", \\\"kind\\\": \\\"option\\\", \\\"head\\\": \\\"MatrixRank\\\", \\\"message\\\": \\\"option Tolerance is retained but unsupported for MatrixRank\\\", \\\"input_tree\\\": {\\\"head\\\": \\\"MatrixRank\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"a\\\"}]}]}, {\\\"head\\\": \\\"Rule\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"Tolerance\\\"}, {\\\"atom\\\": \\\"real\\\", \\\"value\\\": \\\"0.1\\\"}]}]}, \\\"where\\\": {\\\"source\\\": \\\"unsupported-tolerance\\\", \\\"cell\\\": 1, \\\"line_start\\\": 1, \\\"line_end\\\": 1, \\\"resolution\\\": \\\"cell\\\", \\\"line_basis\\\": \\\"source_text\\\", \\\"statement\\\": 1}}\")",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from unsupported-tolerance by wolfsymb.convert (Mathematica InputForm -> .ws).\nmmaUnsupported(\"conversion\", \"{\\\"mode\\\": \\\"strict\\\", \\\"diagnostics\\\": [{\\\"status\\\": \\\"unsupported\\\", \\\"kind\\\": \\\"option\\\", \\\"head\\\": \\\"MatrixRank\\\", \\\"message\\\": \\\"option Tolerance is retained but unsupported for MatrixRank\\\", \\\"input_tree\\\": {\\\"head\\\": \\\"MatrixRank\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"a\\\"}]}]}, {\\\"head\\\": \\\"Rule\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"Tolerance\\\"}, {\\\"atom\\\": \\\"real\\\", \\\"value\\\": \\\"0.1\\\"}]}]}, \\\"where\\\": {\\\"source\\\": \\\"unsupported-tolerance\\\", \\\"cell\\\": 1, \\\"line_start\\\": 1, \\\"line_end\\\": 1, \\\"resolution\\\": \\\"cell\\\", \\\"line_basis\\\": \\\"source_text\\\", \\\"statement\\\": 1}}], \\\"reason\\\": \\\"unsupported source semantics\\\"}\")\n# Original source retained in convert_report(); conversion is not executable.\n"
+      },
+      "reply": {
+        "ok": false,
+        "error": {
+          "code": "E_MMA_COMPAT",
+          "class": "CompatibilityError",
+          "message": "option Tolerance is retained but unsupported for MatrixRank",
+          "where": {
+            "source": "<mathematica>",
+            "cell": 1,
+            "line_start": 1,
+            "line_end": 1,
+            "resolution": "cell",
+            "line_basis": "source_text",
+            "statement": 1
+          },
+          "hint": null,
+          "did_you_mean": [],
+          "doc": "docs_external/errors/E_MMA_COMPAT.md",
+          "data": {
+            "diagnostics": [
+              {
+                "status": "unsupported",
+                "kind": "option",
+                "head": "MatrixRank",
+                "message": "option Tolerance is retained but unsupported for MatrixRank",
+                "input_tree": {
+                  "head": "MatrixRank",
+                  "args": [
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "a"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "head": "Rule",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "Tolerance"
+                        },
+                        {
+                          "atom": "real",
+                          "value": "0.1"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "where": {
+                  "source": "<mathematica>",
+                  "cell": 1,
+                  "line_start": 1,
+                  "line_end": 1,
+                  "resolution": "cell",
+                  "line_basis": "source_text",
+                  "statement": 1
+                }
+              }
+            ]
+          }
+        },
+        "compatibility": {
+          "schema": "wolfsymb-mathematica-compatibility/1",
+          "mode": "strict",
+          "status": "unsupported",
+          "executable": false,
+          "executed": false,
+          "validated": false,
+          "source": "<mathematica>",
+          "diagnostics": [
+            {
+              "status": "unsupported",
+              "kind": "option",
+              "head": "MatrixRank",
+              "message": "option Tolerance is retained but unsupported for MatrixRank",
+              "input_tree": {
+                "head": "MatrixRank",
+                "args": [
+                  {
+                    "head": "List",
+                    "args": [
+                      {
+                        "head": "List",
+                        "args": [
+                          {
+                            "atom": "sym",
+                            "value": "a"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "head": "Rule",
+                    "args": [
+                      {
+                        "atom": "sym",
+                        "value": "Tolerance"
+                      },
+                      {
+                        "atom": "real",
+                        "value": "0.1"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "where": {
+                "source": "<mathematica>",
+                "cell": 1,
+                "line_start": 1,
+                "line_end": 1,
+                "resolution": "cell",
+                "line_basis": "source_text",
+                "statement": 1
+              }
+            }
+          ],
+          "statements": [
+            {
+              "where": {
+                "source": "<mathematica>",
+                "cell": 1,
+                "line_start": 1,
+                "line_end": 1,
+                "resolution": "cell",
+                "line_basis": "source_text",
+                "statement": 1
+              },
+              "source_text": "MatrixRank[{{a}},Tolerance->0.1]",
+              "input_tree": {
+                "head": "MatrixRank",
+                "args": [
+                  {
+                    "head": "List",
+                    "args": [
+                      {
+                        "head": "List",
+                        "args": [
+                          {
+                            "atom": "sym",
+                            "value": "a"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "head": "Rule",
+                    "args": [
+                      {
+                        "atom": "sym",
+                        "value": "Tolerance"
+                      },
+                      {
+                        "atom": "real",
+                        "value": "0.1"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "parsed": true,
+              "status": "unsupported",
+              "converted": "mmaUnsupported(\"MatrixRank\", \"{\\\"status\\\": \\\"unsupported\\\", \\\"kind\\\": \\\"option\\\", \\\"head\\\": \\\"MatrixRank\\\", \\\"message\\\": \\\"option Tolerance is retained but unsupported for MatrixRank\\\", \\\"input_tree\\\": {\\\"head\\\": \\\"MatrixRank\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"a\\\"}]}]}, {\\\"head\\\": \\\"Rule\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"Tolerance\\\"}, {\\\"atom\\\": \\\"real\\\", \\\"value\\\": \\\"0.1\\\"}]}]}, \\\"where\\\": {\\\"source\\\": \\\"<mathematica>\\\", \\\"cell\\\": 1, \\\"line_start\\\": 1, \\\"line_end\\\": 1, \\\"resolution\\\": \\\"cell\\\", \\\"line_basis\\\": \\\"source_text\\\", \\\"statement\\\": 1}}\")",
+              "source_conditions": []
+            }
+          ],
+          "script": "# Converted from <mathematica> by wolfsymb.convert (Mathematica InputForm -> .ws).\nmmaUnsupported(\"conversion\", \"{\\\"mode\\\": \\\"strict\\\", \\\"diagnostics\\\": [{\\\"status\\\": \\\"unsupported\\\", \\\"kind\\\": \\\"option\\\", \\\"head\\\": \\\"MatrixRank\\\", \\\"message\\\": \\\"option Tolerance is retained but unsupported for MatrixRank\\\", \\\"input_tree\\\": {\\\"head\\\": \\\"MatrixRank\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"a\\\"}]}]}, {\\\"head\\\": \\\"Rule\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"Tolerance\\\"}, {\\\"atom\\\": \\\"real\\\", \\\"value\\\": \\\"0.1\\\"}]}]}, \\\"where\\\": {\\\"source\\\": \\\"<mathematica>\\\", \\\"cell\\\": 1, \\\"line_start\\\": 1, \\\"line_end\\\": 1, \\\"resolution\\\": \\\"cell\\\", \\\"line_basis\\\": \\\"source_text\\\", \\\"statement\\\": 1}}], \\\"reason\\\": \\\"unsupported source semantics\\\"}\")\n# Original source retained in convert_report(); conversion is not executable.\n"
+        },
+        "printed": ""
+      },
+      "peak_rss_mb": 71.375,
+      "cpu_seconds": 0.149703,
+      "wall_seconds": 0.1728690000018105
+    },
+    {
+      "id": "sparse-dense-budget",
+      "expectation": "rejected",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "failed",
+      "mathematical_validation": "not_applicable",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "sparse-dense-budget",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "sparse-dense-budget",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "Normal[SparseArray[{}, {100000,100000}]]",
+            "input_tree": {
+              "head": "Normal",
+              "args": [
+                {
+                  "head": "SparseArray",
+                  "args": [
+                    {
+                      "head": "List",
+                      "args": []
+                    },
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "100000"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "100000"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "normal(sparseArray({}, {100000, 100000}))",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from sparse-dense-budget by wolfsymb.convert (Mathematica InputForm -> .ws).\nnormal(sparseArray({}, {100000, 100000}))\n"
+      },
+      "reply": {
+        "ok": false,
+        "error": {
+          "code": "E_UNSUPPORTED_DOMAIN",
+          "class": "ScriptError",
+          "message": "UnsupportedDomainError: dense array exceeds max_elements; keep it sparse",
+          "where": {
+            "file": "<mathematica>",
+            "line": 1,
+            "statement": "normal(sparseArray({}, {100000, 100000}))"
+          },
+          "hint": null,
+          "did_you_mean": [],
+          "doc": "docs_external/errors/E_UNSUPPORTED_DOMAIN.md",
+          "data": {}
+        },
+        "messages": [],
+        "printed": "",
+        "script": "normal(sparseArray({}, {100000, 100000}))"
+      },
+      "peak_rss_mb": 71.25,
+      "cpu_seconds": 0.15140499999999998,
+      "wall_seconds": 0.1758484160527587
+    },
+    {
+      "id": "sparse-pattern-boundary",
+      "expectation": "rejected",
+      "parsing": "passed",
+      "conversion": "unsupported",
+      "execution": "rejected_before_execution",
+      "mathematical_validation": "not_applicable",
+      "expectation_met": true,
+      "extension_sha256": "f3b2d48eb3e38470f2af1751b4669681f4c5e607419debea1ec63dd8f3e959e7",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "unsupported",
+        "executable": false,
+        "executed": false,
+        "validated": false,
+        "source": "sparse-pattern-boundary",
+        "diagnostics": [
+          {
+            "status": "unsupported",
+            "kind": "evaluation",
+            "head": "SparseArray",
+            "message": "only explicit integer indices are supported; patterns and delayed rules are unsupported",
+            "input_tree": {
+              "head": "SparseArray",
+              "args": [
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "head": "Rule",
+                      "args": [
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "head": "Pattern",
+                              "args": [
+                                {
+                                  "atom": "sym",
+                                  "value": "i"
+                                },
+                                {
+                                  "head": "Blank",
+                                  "args": []
+                                }
+                              ]
+                            },
+                            {
+                              "head": "Pattern",
+                              "args": [
+                                {
+                                  "atom": "sym",
+                                  "value": "i"
+                                },
+                                {
+                                  "head": "Blank",
+                                  "args": []
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "atom": "int",
+                      "value": "2"
+                    },
+                    {
+                      "atom": "int",
+                      "value": "2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "where": {
+              "source": "sparse-pattern-boundary",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            }
+          }
+        ],
+        "statements": [
+          {
+            "where": {
+              "source": "sparse-pattern-boundary",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "SparseArray[{{i_,i_}->1},{2,2}]",
+            "input_tree": {
+              "head": "SparseArray",
+              "args": [
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "head": "Rule",
+                      "args": [
+                        {
+                          "head": "List",
+                          "args": [
+                            {
+                              "head": "Pattern",
+                              "args": [
+                                {
+                                  "atom": "sym",
+                                  "value": "i"
+                                },
+                                {
+                                  "head": "Blank",
+                                  "args": []
+                                }
+                              ]
+                            },
+                            {
+                              "head": "Pattern",
+                              "args": [
+                                {
+                                  "atom": "sym",
+                                  "value": "i"
+                                },
+                                {
+                                  "head": "Blank",
+                                  "args": []
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "atom": "int",
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "atom": "int",
+                      "value": "2"
+                    },
+                    {
+                      "atom": "int",
+                      "value": "2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "unsupported",
+            "converted": "mmaUnsupported(\"SparseArray\", \"{\\\"status\\\": \\\"unsupported\\\", \\\"kind\\\": \\\"evaluation\\\", \\\"head\\\": \\\"SparseArray\\\", \\\"message\\\": \\\"only explicit integer indices are supported; patterns and delayed rules are unsupported\\\", \\\"input_tree\\\": {\\\"head\\\": \\\"SparseArray\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"head\\\": \\\"Rule\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"head\\\": \\\"Pattern\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"i\\\"}, {\\\"head\\\": \\\"Blank\\\", \\\"args\\\": []}]}, {\\\"head\\\": \\\"Pattern\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"i\\\"}, {\\\"head\\\": \\\"Blank\\\", \\\"args\\\": []}]}]}, {\\\"atom\\\": \\\"int\\\", \\\"value\\\": \\\"1\\\"}]}]}, {\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"atom\\\": \\\"int\\\", \\\"value\\\": \\\"2\\\"}, {\\\"atom\\\": \\\"int\\\", \\\"value\\\": \\\"2\\\"}]}]}, \\\"where\\\": {\\\"source\\\": \\\"sparse-pattern-boundary\\\", \\\"cell\\\": 1, \\\"line_start\\\": 1, \\\"line_end\\\": 1, \\\"resolution\\\": \\\"cell\\\", \\\"line_basis\\\": \\\"source_text\\\", \\\"statement\\\": 1}}\")",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from sparse-pattern-boundary by wolfsymb.convert (Mathematica InputForm -> .ws).\nmmaUnsupported(\"conversion\", \"{\\\"mode\\\": \\\"strict\\\", \\\"diagnostics\\\": [{\\\"status\\\": \\\"unsupported\\\", \\\"kind\\\": \\\"evaluation\\\", \\\"head\\\": \\\"SparseArray\\\", \\\"message\\\": \\\"only explicit integer indices are supported; patterns and delayed rules are unsupported\\\", \\\"input_tree\\\": {\\\"head\\\": \\\"SparseArray\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"head\\\": \\\"Rule\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"head\\\": \\\"Pattern\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"i\\\"}, {\\\"head\\\": \\\"Blank\\\", \\\"args\\\": []}]}, {\\\"head\\\": \\\"Pattern\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"i\\\"}, {\\\"head\\\": \\\"Blank\\\", \\\"args\\\": []}]}]}, {\\\"atom\\\": \\\"int\\\", \\\"value\\\": \\\"1\\\"}]}]}, {\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"atom\\\": \\\"int\\\", \\\"value\\\": \\\"2\\\"}, {\\\"atom\\\": \\\"int\\\", \\\"value\\\": \\\"2\\\"}]}]}, \\\"where\\\": {\\\"source\\\": \\\"sparse-pattern-boundary\\\", \\\"cell\\\": 1, \\\"line_start\\\": 1, \\\"line_end\\\": 1, \\\"resolution\\\": \\\"cell\\\", \\\"line_basis\\\": \\\"source_text\\\", \\\"statement\\\": 1}}], \\\"reason\\\": \\\"unsupported source semantics\\\"}\")\n# Original source retained in convert_report(); conversion is not executable.\n"
+      },
+      "reply": {
+        "ok": false,
+        "error": {
+          "code": "E_MMA_COMPAT",
+          "class": "CompatibilityError",
+          "message": "only explicit integer indices are supported; patterns and delayed rules are unsupported",
+          "where": {
+            "source": "<mathematica>",
+            "cell": 1,
+            "line_start": 1,
+            "line_end": 1,
+            "resolution": "cell",
+            "line_basis": "source_text",
+            "statement": 1
+          },
+          "hint": null,
+          "did_you_mean": [],
+          "doc": "docs_external/errors/E_MMA_COMPAT.md",
+          "data": {
+            "diagnostics": [
+              {
+                "status": "unsupported",
+                "kind": "evaluation",
+                "head": "SparseArray",
+                "message": "only explicit integer indices are supported; patterns and delayed rules are unsupported",
+                "input_tree": {
+                  "head": "SparseArray",
+                  "args": [
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "head": "Rule",
+                          "args": [
+                            {
+                              "head": "List",
+                              "args": [
+                                {
+                                  "head": "Pattern",
+                                  "args": [
+                                    {
+                                      "atom": "sym",
+                                      "value": "i"
+                                    },
+                                    {
+                                      "head": "Blank",
+                                      "args": []
+                                    }
+                                  ]
+                                },
+                                {
+                                  "head": "Pattern",
+                                  "args": [
+                                    {
+                                      "atom": "sym",
+                                      "value": "i"
+                                    },
+                                    {
+                                      "head": "Blank",
+                                      "args": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "atom": "int",
+                              "value": "1"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "head": "List",
+                      "args": [
+                        {
+                          "atom": "int",
+                          "value": "2"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "where": {
+                  "source": "<mathematica>",
+                  "cell": 1,
+                  "line_start": 1,
+                  "line_end": 1,
+                  "resolution": "cell",
+                  "line_basis": "source_text",
+                  "statement": 1
+                }
+              }
+            ]
+          }
+        },
+        "compatibility": {
+          "schema": "wolfsymb-mathematica-compatibility/1",
+          "mode": "strict",
+          "status": "unsupported",
+          "executable": false,
+          "executed": false,
+          "validated": false,
+          "source": "<mathematica>",
+          "diagnostics": [
+            {
+              "status": "unsupported",
+              "kind": "evaluation",
+              "head": "SparseArray",
+              "message": "only explicit integer indices are supported; patterns and delayed rules are unsupported",
+              "input_tree": {
+                "head": "SparseArray",
+                "args": [
+                  {
+                    "head": "List",
+                    "args": [
+                      {
+                        "head": "Rule",
+                        "args": [
+                          {
+                            "head": "List",
+                            "args": [
+                              {
+                                "head": "Pattern",
+                                "args": [
+                                  {
+                                    "atom": "sym",
+                                    "value": "i"
+                                  },
+                                  {
+                                    "head": "Blank",
+                                    "args": []
+                                  }
+                                ]
+                              },
+                              {
+                                "head": "Pattern",
+                                "args": [
+                                  {
+                                    "atom": "sym",
+                                    "value": "i"
+                                  },
+                                  {
+                                    "head": "Blank",
+                                    "args": []
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "atom": "int",
+                            "value": "1"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "head": "List",
+                    "args": [
+                      {
+                        "atom": "int",
+                        "value": "2"
+                      },
+                      {
+                        "atom": "int",
+                        "value": "2"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "where": {
+                "source": "<mathematica>",
+                "cell": 1,
+                "line_start": 1,
+                "line_end": 1,
+                "resolution": "cell",
+                "line_basis": "source_text",
+                "statement": 1
+              }
+            }
+          ],
+          "statements": [
+            {
+              "where": {
+                "source": "<mathematica>",
+                "cell": 1,
+                "line_start": 1,
+                "line_end": 1,
+                "resolution": "cell",
+                "line_basis": "source_text",
+                "statement": 1
+              },
+              "source_text": "SparseArray[{{i_,i_}->1},{2,2}]",
+              "input_tree": {
+                "head": "SparseArray",
+                "args": [
+                  {
+                    "head": "List",
+                    "args": [
+                      {
+                        "head": "Rule",
+                        "args": [
+                          {
+                            "head": "List",
+                            "args": [
+                              {
+                                "head": "Pattern",
+                                "args": [
+                                  {
+                                    "atom": "sym",
+                                    "value": "i"
+                                  },
+                                  {
+                                    "head": "Blank",
+                                    "args": []
+                                  }
+                                ]
+                              },
+                              {
+                                "head": "Pattern",
+                                "args": [
+                                  {
+                                    "atom": "sym",
+                                    "value": "i"
+                                  },
+                                  {
+                                    "head": "Blank",
+                                    "args": []
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "atom": "int",
+                            "value": "1"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "head": "List",
+                    "args": [
+                      {
+                        "atom": "int",
+                        "value": "2"
+                      },
+                      {
+                        "atom": "int",
+                        "value": "2"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "parsed": true,
+              "status": "unsupported",
+              "converted": "mmaUnsupported(\"SparseArray\", \"{\\\"status\\\": \\\"unsupported\\\", \\\"kind\\\": \\\"evaluation\\\", \\\"head\\\": \\\"SparseArray\\\", \\\"message\\\": \\\"only explicit integer indices are supported; patterns and delayed rules are unsupported\\\", \\\"input_tree\\\": {\\\"head\\\": \\\"SparseArray\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"head\\\": \\\"Rule\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"head\\\": \\\"Pattern\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"i\\\"}, {\\\"head\\\": \\\"Blank\\\", \\\"args\\\": []}]}, {\\\"head\\\": \\\"Pattern\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"i\\\"}, {\\\"head\\\": \\\"Blank\\\", \\\"args\\\": []}]}]}, {\\\"atom\\\": \\\"int\\\", \\\"value\\\": \\\"1\\\"}]}]}, {\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"atom\\\": \\\"int\\\", \\\"value\\\": \\\"2\\\"}, {\\\"atom\\\": \\\"int\\\", \\\"value\\\": \\\"2\\\"}]}]}, \\\"where\\\": {\\\"source\\\": \\\"<mathematica>\\\", \\\"cell\\\": 1, \\\"line_start\\\": 1, \\\"line_end\\\": 1, \\\"resolution\\\": \\\"cell\\\", \\\"line_basis\\\": \\\"source_text\\\", \\\"statement\\\": 1}}\")",
+              "source_conditions": []
+            }
+          ],
+          "script": "# Converted from <mathematica> by wolfsymb.convert (Mathematica InputForm -> .ws).\nmmaUnsupported(\"conversion\", \"{\\\"mode\\\": \\\"strict\\\", \\\"diagnostics\\\": [{\\\"status\\\": \\\"unsupported\\\", \\\"kind\\\": \\\"evaluation\\\", \\\"head\\\": \\\"SparseArray\\\", \\\"message\\\": \\\"only explicit integer indices are supported; patterns and delayed rules are unsupported\\\", \\\"input_tree\\\": {\\\"head\\\": \\\"SparseArray\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"head\\\": \\\"Rule\\\", \\\"args\\\": [{\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"head\\\": \\\"Pattern\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"i\\\"}, {\\\"head\\\": \\\"Blank\\\", \\\"args\\\": []}]}, {\\\"head\\\": \\\"Pattern\\\", \\\"args\\\": [{\\\"atom\\\": \\\"sym\\\", \\\"value\\\": \\\"i\\\"}, {\\\"head\\\": \\\"Blank\\\", \\\"args\\\": []}]}]}, {\\\"atom\\\": \\\"int\\\", \\\"value\\\": \\\"1\\\"}]}]}, {\\\"head\\\": \\\"List\\\", \\\"args\\\": [{\\\"atom\\\": \\\"int\\\", \\\"value\\\": \\\"2\\\"}, {\\\"atom\\\": \\\"int\\\", \\\"value\\\": \\\"2\\\"}]}]}, \\\"where\\\": {\\\"source\\\": \\\"<mathematica>\\\", \\\"cell\\\": 1, \\\"line_start\\\": 1, \\\"line_end\\\": 1, \\\"resolution\\\": \\\"cell\\\", \\\"line_basis\\\": \\\"source_text\\\", \\\"statement\\\": 1}}], \\\"reason\\\": \\\"unsupported source semantics\\\"}\")\n# Original source retained in convert_report(); conversion is not executable.\n"
+        },
+        "printed": ""
+      },
+      "peak_rss_mb": 71.46875,
+      "cpu_seconds": 0.152081,
+      "wall_seconds": 0.17450979095883667
+    }
+  ]
+}

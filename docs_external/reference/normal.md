@@ -1,13 +1,13 @@
 # normal
 
 > `normal(s)`  
-> the polynomial part of a series object, as an ordinary expression.
+> materializes packed matrices and sparse arrays, or removes a series O term.
 
-*Module:* `wolfsymb.script`
+*Module:* `wolfsymb`
 
 ## Details
 
-- Mathematica: `Normal[series]`. Turns the result of `series[x -> a](e)` into a plain expression without the O term; any other value (not a series) is returned unchanged.
+- Mathematica: `Normal[series]`. Turns the result of `series[x -> a](e)` into a plain expression without the O term. PackedMatrix and SparseArray become ordinary nested lists. Lists are processed recursively; values without a normal conversion are unchanged.
 
 ## Examples
 

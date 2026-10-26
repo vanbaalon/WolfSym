@@ -1,0 +1,159 @@
+{
+  "schema": "wolfsymb-compatibility-fixtures/1",
+  "stage": 2,
+  "provenance_file": "physics_stage2_source.json",
+  "budgets": {
+    "wall_seconds": 15,
+    "cpu_seconds": 10,
+    "memory_mb": 1024
+  },
+  "cases": [
+    {
+      "id": "negative-root",
+      "source": "FullSimplify[Sqrt[x^2],x<0]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "-x"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "real-root",
+      "source": "Refine[Sqrt[x^2],Element[x,Reals]]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "Abs[x]"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "nonnegative-zero",
+      "source": "Assuming[x>=0,Solve[x^2==0,x]]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "{{x -> 0}}"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "negative-solve",
+      "source": "Solve[x^2==1,x,Assumptions->x<0]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "{{x -> -1}}"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "complex-default",
+      "source": "ComplexExpand[Re[(x+I y)^2]]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "x^2 - y^2"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "explicit-complex",
+      "source": "ComplexExpand[Re[z^2],{z}]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "Re[z]^2 - Im[z]^2"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "mass-integral",
+      "source": "Integrate[Sqrt[m^2],x,Assumptions->m>=0]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "m*x"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "retained-exclusion",
+      "source": "Simplify[(x^2-1)/(x-1)]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "x + 1",
+        "retained_domain": true
+      },
+      "dependencies": []
+    },
+    {
+      "id": "log-guard",
+      "source": "Refine[Log[x*y],x<0 && y<0]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "Log[x*y]"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "unconsumed-fact",
+      "source": "Simplify[Sqrt[x^2],Sin[x]>0]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "Sqrt[x^2]"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "threshold-mass",
+      "source": "threshold=FullSimplify[Sqrt[(s-4m^2)^2],m>0 && s>4m^2];threshold",
+      "classification": "authored_physics_analogue",
+      "expectation": "computed",
+      "expect": {
+        "output": "s - 4*m^2",
+        "residual": "Simplify[threshold-s+4m^2]",
+        "points": [
+          {
+            "input": "threshold /. {m->1,s->5}",
+            "output": "1"
+          },
+          {
+            "input": "threshold /. {m->3/2,s->10}",
+            "output": "1"
+          },
+          {
+            "input": "threshold /. {m->2,s->81/5}",
+            "output": "1/5"
+          }
+        ]
+      },
+      "dependencies": [],
+      "provenance": "physics_stage2_source.json"
+    },
+    {
+      "id": "contradiction",
+      "source": "Assuming[x>0,Assuming[x<=0,1]]",
+      "classification": "authored_semantics",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_ASSUMPTION"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "excluded-point",
+      "source": "Assuming[x==1,Simplify[(x^2-1)/(x-1)]]",
+      "classification": "authored_semantics",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_UNSUPPORTED_DOMAIN"
+      },
+      "dependencies": []
+    }
+  ]
+}

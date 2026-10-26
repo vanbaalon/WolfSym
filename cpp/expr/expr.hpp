@@ -18,6 +18,7 @@
 
 #include "core/error.hpp"
 #include "num/num.hpp"
+#include "expr/integer_table.hpp"
 
 namespace wolfsymb {
 
@@ -260,8 +261,12 @@ public:
 
     // Interning: returns the canonical node equal to `cand`, consuming it.
     Expr intern(std::unique_ptr<Node> cand);
+    Expr intern_number(Num value);  // stack lookup; allocate only on a miss
     void dispose(const Node* n);  // called when a node's refcount reaches zero
     size_t live_nodes() const;
+    struct InternStats { size_t nodes=0, buckets=0, used=0, max_chain=0;
+        size_t integer_nodes=0, integer_slots=0, integer_max_probe=0; };
+    InternStats interning_stats() const;  // read-only profiling, outside timed work
 
     // Declarations.
     const Head* function(const std::string& name, int arity);  // idempotent
@@ -289,6 +294,7 @@ private:
     struct Shard {
         std::mutex mu;
         std::unordered_set<const Node*, NodePtrHash, NodeShallowEq> table;
+        IntegerInternTable integers;
     };
 
     ContextSettings settings_;

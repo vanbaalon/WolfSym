@@ -1,0 +1,796 @@
+{
+  "schema": "wolfsymb-dot-benchmark/1",
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "threads": 4,
+  "input_sha256": "820c60d578a888591ce4b4060a43ffcd34f684282df7416886742430c72b8550",
+  "extension_sha256": "478c26a3d00e8b85fe47286be406abe572cfdcd61ee2e6ba489f0e64b2936c61",
+  "runner_sha256": "14a213f01f7706afc040f113bca22ec9a20bf12841b58e2896f69dbfe6d85ce9",
+  "source_sha256": {
+    "bindings/matrices.hpp": "8a9cbab55da1aff8495302470240e4a83bd0069f18cd3b77b10eba2f49524c19",
+    "bindings/packed_matrix.hpp": "ef593951a783f8e07929fa250896de54276492ddf59feea1e20f26ef72b33e84",
+    "bindings/residue_product.hpp": "34727dd5900e0b5a0f29da63f63b0b187f78a3d75a95b81e40431d38597154fa",
+    "bindings/polynomial_matrix.hpp": "b4671944f461f9f46459d400f652519be5b7bc03c85c9b4db9147744e6d18427",
+    "bindings/algebra.cpp": "4d20e00930d111b9b3a4310632a83c50089748a2169ca4ce64000c146a061c1e",
+    "CMakeLists.txt": "5e96306f275bb86b117b50b0c66929888218c0b15d473d3052e080e63e5e275b",
+    "python/wolfsymb/matrices.py": "0ba620d9fd30e9a5ec54f05219697fc8f4a5840f068ae15ecbff4781a2f8273f"
+  },
+  "results": [
+    {
+      "id": "dot-48",
+      "list_api": {
+        "first_seconds": 0.0005248330999165773,
+        "median_seconds": 0.0003327295905910432,
+        "samples_seconds": [
+          0.0003327295905910432,
+          0.0003305479197297245,
+          0.00033147874986752865,
+          0.0003390370903071016,
+          0.0003434566699434072
+        ],
+        "batch_repetitions": 100,
+        "valid": true,
+        "signature_sha256": "df7cb4aee27d955451c47187734dab819433802c8ee3c51594e89288a55cd7ab",
+        "signature_count": 2304
+      },
+      "packed_api": {
+        "first_seconds": 8.707982487976551e-06,
+        "median_seconds": 4.002919886261225e-06,
+        "samples_seconds": [
+          4.002919886261225e-06,
+          4.384999629110098e-06,
+          4.377500154078007e-06,
+          3.797089448198676e-06,
+          3.151659620925784e-06
+        ],
+        "batch_repetitions": 100,
+        "valid": true,
+        "signature_sha256": "df7cb4aee27d955451c47187734dab819433802c8ee3c51594e89288a55cd7ab",
+        "signature_count": 2304,
+        "packing_setup_seconds": 8.216698188334703e-05,
+        "backend": "bounded_integer_gemm"
+      },
+      "packed_with_normal": {
+        "first_seconds": 0.00022166594862937927,
+        "median_seconds": 0.00027994834003038706,
+        "samples_seconds": [
+          0.0002674754208419472,
+          0.0002783254208043218,
+          0.00028218875057064,
+          0.00027994834003038706,
+          0.00028660750016570093
+        ],
+        "batch_repetitions": 100
+      },
+      "list_phases": [
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 6.2625e-05,
+          "arithmetic_seconds": 3.1333e-05,
+          "materialize_seconds": 0.000299792
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 4.8167e-05,
+          "arithmetic_seconds": 2.2542e-05,
+          "materialize_seconds": 0.0002065
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 4.3417e-05,
+          "arithmetic_seconds": 1.8416e-05,
+          "materialize_seconds": 0.000198959
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 4.375e-05,
+          "arithmetic_seconds": 1.8875e-05,
+          "materialize_seconds": 0.000285959
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 4.6541e-05,
+          "arithmetic_seconds": 2.0084e-05,
+          "materialize_seconds": 0.000194541
+        }
+      ]
+    },
+    {
+      "id": "parameter-solve-4",
+      "list_api": {
+        "first_seconds": 0.00011058291420340538,
+        "median_seconds": 4.2634170968085526e-05,
+        "samples_seconds": [
+          4.005957976914942e-05,
+          3.764166031032801e-05,
+          4.2634170968085526e-05,
+          4.4211660278961065e-05,
+          4.3727910378947856e-05
+        ],
+        "batch_repetitions": 100,
+        "valid": true,
+        "signature_sha256": "58cb9070dbcb36514a37f275de5b544d76fa04aa586a5709ae2c1d75de09070c",
+        "signature_count": 4
+      }
+    },
+    {
+      "id": "dot-128",
+      "list_api": {
+        "first_seconds": 0.004226832999847829,
+        "median_seconds": 0.0033239036274608225,
+        "samples_seconds": [
+          0.003415239625610411,
+          0.00339450262254104,
+          0.0032184322553803213,
+          0.0032489609366166405,
+          0.0033239036274608225
+        ],
+        "batch_repetitions": 16,
+        "valid": true,
+        "signature_sha256": "9e2416d061d7137c89aff848dc83816a23e8708b3567c04da2e13fb627971edd",
+        "signature_count": 16384
+      },
+      "packed_api": {
+        "first_seconds": 4.850002005696297e-05,
+        "median_seconds": 3.762915963307023e-05,
+        "samples_seconds": [
+          3.006667015142739e-05,
+          3.762915963307023e-05,
+          4.0687089785933495e-05,
+          3.767457907088101e-05,
+          3.410249948501587e-05
+        ],
+        "batch_repetitions": 100,
+        "valid": true,
+        "signature_sha256": "9e2416d061d7137c89aff848dc83816a23e8708b3567c04da2e13fb627971edd",
+        "signature_count": 16384,
+        "packing_setup_seconds": 0.00041337497532367706,
+        "backend": "bounded_integer_gemm"
+      },
+      "packed_with_normal": {
+        "first_seconds": 0.0022406670032069087,
+        "median_seconds": 0.0025821692797762807,
+        "samples_seconds": [
+          0.0025821692797762807,
+          0.002589066407381324,
+          0.0024040898424573243,
+          0.0025871927209664136,
+          0.0022547773442056496
+        ],
+        "batch_repetitions": 32
+      },
+      "list_phases": [
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.000383208,
+          "arithmetic_seconds": 0.000151458,
+          "materialize_seconds": 0.001562125
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.000326916,
+          "arithmetic_seconds": 0.000146834,
+          "materialize_seconds": 0.0020555
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.000365458,
+          "arithmetic_seconds": 0.000143208,
+          "materialize_seconds": 0.002317792
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.000313084,
+          "arithmetic_seconds": 0.000170208,
+          "materialize_seconds": 0.002053958
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.000363417,
+          "arithmetic_seconds": 0.000139083,
+          "materialize_seconds": 0.001737042
+        }
+      ]
+    },
+    {
+      "id": "dot-256",
+      "list_api": {
+        "first_seconds": 0.017046542023308575,
+        "median_seconds": 0.01572005223715678,
+        "samples_seconds": [
+          0.013103218749165535,
+          0.0177068957418669,
+          0.016114291502162814,
+          0.01451334374723956,
+          0.01572005223715678
+        ],
+        "batch_repetitions": 4,
+        "valid": true,
+        "signature_sha256": "5248adc2625d1473b0af95bf5d2d92f41c1b45525379c3688c89b6f61aff75a2",
+        "signature_count": 65536
+      },
+      "packed_api": {
+        "first_seconds": 0.0001752919051796198,
+        "median_seconds": 0.0002143304201308638,
+        "samples_seconds": [
+          0.0002143304201308638,
+          0.00020285625010728835,
+          0.00025905124959535897,
+          0.00020280709024518727,
+          0.00025520000024698675
+        ],
+        "batch_repetitions": 100,
+        "valid": true,
+        "signature_sha256": "5248adc2625d1473b0af95bf5d2d92f41c1b45525379c3688c89b6f61aff75a2",
+        "signature_count": 65536,
+        "packing_setup_seconds": 0.0016995840705931187,
+        "backend": "bounded_integer_gemm"
+      },
+      "packed_with_normal": {
+        "first_seconds": 0.011662292061373591,
+        "median_seconds": 0.011844083259347826,
+        "samples_seconds": [
+          0.010651968768797815,
+          0.010985499975504354,
+          0.014553458255250007,
+          0.012394052231684327,
+          0.011844083259347826
+        ],
+        "batch_repetitions": 4
+      },
+      "list_phases": [
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.001340917,
+          "arithmetic_seconds": 0.000740375,
+          "materialize_seconds": 0.010940041
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.001382334,
+          "arithmetic_seconds": 0.000805958,
+          "materialize_seconds": 0.011672208
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.001459041,
+          "arithmetic_seconds": 0.000692625,
+          "materialize_seconds": 0.011650542
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.001534,
+          "arithmetic_seconds": 0.000651708,
+          "materialize_seconds": 0.008071542
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.001347375,
+          "arithmetic_seconds": 0.000747417,
+          "materialize_seconds": 0.009138833
+        }
+      ]
+    },
+    {
+      "id": "dot-512",
+      "list_api": {
+        "first_seconds": 0.07560049998573959,
+        "median_seconds": 0.0816760000307113,
+        "samples_seconds": [
+          0.08096262498293072,
+          0.08047420892398804,
+          0.08702058298513293,
+          0.08748450002167374,
+          0.0816760000307113
+        ],
+        "batch_repetitions": 1,
+        "valid": true,
+        "signature_sha256": "bcdfd18f977e7d08bac1500aa6654548c1f1fa27372aad59581479cbb546d80b",
+        "signature_count": 262144
+      },
+      "packed_api": {
+        "first_seconds": 0.0010855000000447035,
+        "median_seconds": 0.0012150768452556804,
+        "samples_seconds": [
+          0.0015243398411257658,
+          0.0016125573129102122,
+          0.0012150768452556804,
+          0.0011531848722370341,
+          0.0011947109378525056
+        ],
+        "batch_repetitions": 32,
+        "valid": true,
+        "signature_sha256": "bcdfd18f977e7d08bac1500aa6654548c1f1fa27372aad59581479cbb546d80b",
+        "signature_count": 262144,
+        "packing_setup_seconds": 0.00754616700578481,
+        "backend": "bounded_integer_gemm"
+      },
+      "packed_with_normal": {
+        "first_seconds": 0.05846537498291582,
+        "median_seconds": 0.07321270799729973,
+        "samples_seconds": [
+          0.07321270799729973,
+          0.08673020894639194,
+          0.0716121660079807,
+          0.06365666596684605,
+          0.0747322499519214
+        ],
+        "batch_repetitions": 1
+      },
+      "list_phases": [
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.004759583,
+          "arithmetic_seconds": 0.00404925,
+          "materialize_seconds": 0.067005792
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.004894125,
+          "arithmetic_seconds": 0.002694042,
+          "materialize_seconds": 0.065820125
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.00538125,
+          "arithmetic_seconds": 0.003589666,
+          "materialize_seconds": 0.072759792
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.005137833,
+          "arithmetic_seconds": 0.003001792,
+          "materialize_seconds": 0.063564708
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.004810417,
+          "arithmetic_seconds": 0.003825125,
+          "materialize_seconds": 0.07019425
+        }
+      ]
+    },
+    {
+      "id": "dot-1024",
+      "list_api": {
+        "first_seconds": 0.5118085419526324,
+        "median_seconds": 0.47127875010482967,
+        "samples_seconds": [
+          0.5130503750406206,
+          0.5412857499904931,
+          0.47127875010482967,
+          0.4274907079525292,
+          0.41150383302010596
+        ],
+        "batch_repetitions": 1,
+        "valid": true,
+        "signature_sha256": "7c006d1ec6cb21768a439c3a226f6cf0476522ff27dfa1914f3111d6db073789",
+        "signature_count": 1048576
+      },
+      "packed_api": {
+        "first_seconds": 0.01425062504131347,
+        "median_seconds": 0.013264541747048497,
+        "samples_seconds": [
+          0.01297267698100768,
+          0.016493479255586863,
+          0.014925531257176772,
+          0.011849843751406297,
+          0.013264541747048497
+        ],
+        "batch_repetitions": 4,
+        "valid": true,
+        "signature_sha256": "7c006d1ec6cb21768a439c3a226f6cf0476522ff27dfa1914f3111d6db073789",
+        "signature_count": 1048576,
+        "packing_setup_seconds": 0.02637324994429946,
+        "backend": "bounded_integer_gemm"
+      },
+      "packed_with_normal": {
+        "first_seconds": 0.3081810000585392,
+        "median_seconds": 0.3532465829048306,
+        "samples_seconds": [
+          0.3532465829048306,
+          0.3390125419246033,
+          0.34075849992223084,
+          0.36091691604815423,
+          0.3592427079565823
+        ],
+        "batch_repetitions": 1
+      },
+      "list_phases": [
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.020948625,
+          "arithmetic_seconds": 0.023910541,
+          "materialize_seconds": 0.327045042
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.019969917,
+          "arithmetic_seconds": 0.018785083,
+          "materialize_seconds": 0.299358875
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.020584459,
+          "arithmetic_seconds": 0.018145541,
+          "materialize_seconds": 0.3199085
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.019902917,
+          "arithmetic_seconds": 0.022294333,
+          "materialize_seconds": 0.3291865
+        },
+        {
+          "backend": "bounded_integer_gemm",
+          "packing_seconds": 0.020175958,
+          "arithmetic_seconds": 0.019099958,
+          "materialize_seconds": 0.277385125
+        }
+      ]
+    },
+    {
+      "id": "dot-128-40bit",
+      "list_api": {
+        "first_seconds": 0.004976166062988341,
+        "median_seconds": 0.004533247374638449,
+        "samples_seconds": [
+          0.004941812498145737,
+          0.004602877561410423,
+          0.004375713564513717,
+          0.004398067685542628,
+          0.004533247374638449
+        ],
+        "batch_repetitions": 16,
+        "valid": true,
+        "signature_sha256": "9c3580d9ec7a9ac94480f815c6a7b2cd03b3636b3c7408b404731a25d7fa5b03",
+        "signature_count": 16384
+      },
+      "packed_api": {
+        "first_seconds": 0.0011542499996721745,
+        "median_seconds": 0.0008191745798103511,
+        "samples_seconds": [
+          0.0008117704093456268,
+          0.0008191745798103511,
+          0.0008565933397039771,
+          0.0008569695800542831,
+          0.0007920024998020381
+        ],
+        "batch_repetitions": 100,
+        "valid": true,
+        "signature_sha256": "9c3580d9ec7a9ac94480f815c6a7b2cd03b3636b3c7408b404731a25d7fa5b03",
+        "signature_count": 16384,
+        "packing_setup_seconds": 0.0004491250729188323,
+        "backend": "fixed_prime_crt_gemm"
+      },
+      "packed_with_normal": {
+        "first_seconds": 0.00423895800486207,
+        "median_seconds": 0.004023643254186027,
+        "samples_seconds": [
+          0.004100153630133718,
+          0.003996294253738597,
+          0.004368192749097943,
+          0.004023643254186027,
+          0.003532789065502584
+        ],
+        "batch_repetitions": 16
+      },
+      "list_phases": [
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 0.000341542,
+          "arithmetic_seconds": 0.001054375,
+          "materialize_seconds": 0.003155083
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 0.000337542,
+          "arithmetic_seconds": 0.0011745,
+          "materialize_seconds": 0.001942292
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 0.000287042,
+          "arithmetic_seconds": 0.004071625,
+          "materialize_seconds": 0.00334075
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 0.000321542,
+          "arithmetic_seconds": 0.001053625,
+          "materialize_seconds": 0.002797583
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 0.000304,
+          "arithmetic_seconds": 0.00096225,
+          "materialize_seconds": 0.002952959
+        }
+      ]
+    },
+    {
+      "id": "dot-256-40bit",
+      "list_api": {
+        "first_seconds": 0.03018133295699954,
+        "median_seconds": 0.026981041999533772,
+        "samples_seconds": [
+          0.026981041999533772,
+          0.025397166493348777,
+          0.026781853986904025,
+          0.02749400003813207,
+          0.02770752098876983
+        ],
+        "batch_repetitions": 2,
+        "valid": true,
+        "signature_sha256": "a91c0625fba307fce17d61eb26a098ba8bc18f8421a2c3d389d15ac5f870e374",
+        "signature_count": 65536
+      },
+      "packed_api": {
+        "first_seconds": 0.0044970420422032475,
+        "median_seconds": 0.003972499995143153,
+        "samples_seconds": [
+          0.004029648436699063,
+          0.003972499995143153,
+          0.003787281246331986,
+          0.0037583801822620444,
+          0.0041630260602687486
+        ],
+        "batch_repetitions": 16,
+        "valid": true,
+        "signature_sha256": "a91c0625fba307fce17d61eb26a098ba8bc18f8421a2c3d389d15ac5f870e374",
+        "signature_count": 65536,
+        "packing_setup_seconds": 0.001926666940562427,
+        "backend": "fixed_prime_crt_gemm"
+      },
+      "packed_with_normal": {
+        "first_seconds": 0.022359374910593033,
+        "median_seconds": 0.02155051048612222,
+        "samples_seconds": [
+          0.020184739492833614,
+          0.02085101025295444,
+          0.02155051048612222,
+          0.026914906251477078,
+          0.026436927262693644
+        ],
+        "batch_repetitions": 4
+      },
+      "list_phases": [
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 0.001263792,
+          "arithmetic_seconds": 0.004711166,
+          "materialize_seconds": 0.022532042
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 0.001367625,
+          "arithmetic_seconds": 0.005189625,
+          "materialize_seconds": 0.022944833
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 0.001410083,
+          "arithmetic_seconds": 0.005351875,
+          "materialize_seconds": 0.021047375
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 0.00124675,
+          "arithmetic_seconds": 0.004931708,
+          "materialize_seconds": 0.018170833
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 0.001305833,
+          "arithmetic_seconds": 0.004800209,
+          "materialize_seconds": 0.017753541
+        }
+      ]
+    },
+    {
+      "id": "dot-32-170bit",
+      "list_api": {
+        "first_seconds": 0.0008821249939501286,
+        "median_seconds": 0.000477790420409292,
+        "samples_seconds": [
+          0.0005187099997419864,
+          0.00047552290954627096,
+          0.000477790420409292,
+          0.00044142958009615543,
+          0.0005023295793216676
+        ],
+        "batch_repetitions": 100,
+        "valid": true,
+        "signature_sha256": "a83637b22ae6ec1610b9dc927635c1a4d19701b68d87bbc2bc6b13b924cdc4a3",
+        "signature_count": 1024
+      },
+      "packed_api": {
+        "first_seconds": 0.000504208030179143,
+        "median_seconds": 0.00027921208995394407,
+        "samples_seconds": [
+          0.000286071669543162,
+          0.0002824683301150799,
+          0.0002756249997764826,
+          0.00027921208995394407,
+          0.00026605207938700914
+        ],
+        "batch_repetitions": 100,
+        "valid": true,
+        "signature_sha256": "a83637b22ae6ec1610b9dc927635c1a4d19701b68d87bbc2bc6b13b924cdc4a3",
+        "signature_count": 1024,
+        "packing_setup_seconds": 4.1500083170831203e-05,
+        "backend": "flint_rational"
+      },
+      "packed_with_normal": {
+        "first_seconds": 0.00047145807184278965,
+        "median_seconds": 0.00048812666907906534,
+        "samples_seconds": [
+          0.00046537082991562786,
+          0.00048812666907906534,
+          0.000505802920088172,
+          0.0004600495903287083,
+          0.0004970137495547533
+        ],
+        "batch_repetitions": 100
+      },
+      "list_phases": [
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 4.1666e-05,
+          "arithmetic_seconds": 0.000290459,
+          "materialize_seconds": 0.000152541
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 3.0459e-05,
+          "arithmetic_seconds": 0.000262833,
+          "materialize_seconds": 0.000139292
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 3.2208e-05,
+          "arithmetic_seconds": 0.000216,
+          "materialize_seconds": 0.000124083
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 2.8875e-05,
+          "arithmetic_seconds": 0.000211,
+          "materialize_seconds": 0.00012
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 2.8583e-05,
+          "arithmetic_seconds": 0.000221,
+          "materialize_seconds": 0.00012075
+        }
+      ]
+    },
+    {
+      "id": "dot-32-rational",
+      "list_api": {
+        "first_seconds": 0.00028366607148200274,
+        "median_seconds": 0.0002309179201256484,
+        "samples_seconds": [
+          0.0002309179201256484,
+          0.0002347287500742823,
+          0.00023216625093482434,
+          0.00020771415904164315,
+          0.00021068125031888484
+        ],
+        "batch_repetitions": 100,
+        "valid": true,
+        "signature_sha256": "a8d4ba136173d7fc949c27d1edc707beb3b8213960de4e5c2572e700eec963cd",
+        "signature_count": 1024
+      },
+      "packed_api": {
+        "first_seconds": 0.00011095800437033176,
+        "median_seconds": 7.835416006855666e-05,
+        "samples_seconds": [
+          8.001625072211027e-05,
+          7.716999971307814e-05,
+          7.718167034909129e-05,
+          7.835416006855666e-05,
+          8.023291942663491e-05
+        ],
+        "batch_repetitions": 100,
+        "valid": true,
+        "signature_sha256": "a8d4ba136173d7fc949c27d1edc707beb3b8213960de4e5c2572e700eec963cd",
+        "signature_count": 1024,
+        "packing_setup_seconds": 3.887503407895565e-05,
+        "backend": "flint_rational"
+      },
+      "packed_with_normal": {
+        "first_seconds": 0.00019266607705503702,
+        "median_seconds": 0.00023513166001066566,
+        "samples_seconds": [
+          0.00019668833003379403,
+          0.0002213262498844415,
+          0.00026868000044487415,
+          0.000273951250128448,
+          0.00023513166001066566
+        ],
+        "batch_repetitions": 100
+      },
+      "list_phases": [
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 2.7333e-05,
+          "arithmetic_seconds": 7.3459e-05,
+          "materialize_seconds": 0.000104916
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 2.2208e-05,
+          "arithmetic_seconds": 7.225e-05,
+          "materialize_seconds": 0.00010225
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 2.1875e-05,
+          "arithmetic_seconds": 8.5375e-05,
+          "materialize_seconds": 0.000156375
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 2.5041e-05,
+          "arithmetic_seconds": 7.2417e-05,
+          "materialize_seconds": 0.000101208
+        },
+        {
+          "backend": "flint_rational",
+          "packing_seconds": 2.1416e-05,
+          "arithmetic_seconds": 7.1792e-05,
+          "materialize_seconds": 0.000101
+        }
+      ]
+    },
+    {
+      "id": "chain-128",
+      "list_api": {
+        "first_seconds": 0.012814291985705495,
+        "median_seconds": 0.010550187493208796,
+        "samples_seconds": [
+          0.011029177127056755,
+          0.010242749995086342,
+          0.010985614630044438,
+          0.010550187493208796,
+          0.010051354125607759
+        ],
+        "batch_repetitions": 8,
+        "valid": true,
+        "signature_sha256": "613e53c3910151831f576bd5b2a82ece56ebdfb3657b3df8bad84a5bcb11987d",
+        "signature_count": 16384
+      },
+      "packed_api": {
+        "first_seconds": 0.00010441697668284178,
+        "median_seconds": 8.403999963775277e-05,
+        "samples_seconds": [
+          7.178542087785899e-05,
+          9.253207943402231e-05,
+          7.367457961663603e-05,
+          8.403999963775277e-05,
+          8.814999950118363e-05
+        ],
+        "batch_repetitions": 100,
+        "valid": true,
+        "signature_sha256": "613e53c3910151831f576bd5b2a82ece56ebdfb3657b3df8bad84a5bcb11987d",
+        "signature_count": 16384,
+        "packing_setup_seconds": 0.0004685409367084503,
+        "backend": "bounded_integer_gemm"
+      },
+      "packed_with_normal": {
+        "first_seconds": 0.0033071250654757023,
+        "median_seconds": 0.0029101887812430505,
+        "samples_seconds": [
+          0.0028563945306814276,
+          0.0028319960911176167,
+          0.002942363280453719,
+          0.0029101887812430505,
+          0.0030667994687973987
+        ],
+        "batch_repetitions": 32
+      }
+    }
+  ]
+}

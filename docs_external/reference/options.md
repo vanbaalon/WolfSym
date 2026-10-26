@@ -39,7 +39,7 @@ integrate(x, x, asume='x > 0')
 ```
 ```text
 ! UsageError: integrate: unknown option 'asume'; did you mean assume?
-  hint: integrate accepts: f, x, a, b, backend, digits, assume, special
+  hint: integrate accepts: f, x, a, b, backend, digits, assume, special, real, rational_forms, assumptions, report
 ```
 
 ### Scripts

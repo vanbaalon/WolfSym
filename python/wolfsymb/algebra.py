@@ -458,6 +458,7 @@ class LinearSolution(dict):
         self.free = list(raw["free"])
         self.rank = raw["rank"]
         self.method = raw["method"]
+        self.nonzero_pivots = list(raw.get("nonzero_pivots", ()))
         if self.consistent:
             free = set(self.free)
             for u, v in zip(raw["unknowns"], raw["values"]):

@@ -1,0 +1,1755 @@
+{
+  "schema": "wolfsymb-compatibility-run/1",
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "platform": "darwin",
+  "extension": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/.venv/lib/python3.14/site-packages/wolfsymb/_core.cpython-314-darwin.so",
+  "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+  "source_sha256": {
+    "python/wolfsymb/convert.py": "0cf48b57a59d208906af7c7e800c0acae6a9ba521ed7499cfc31bf9b40948b56",
+    "python/wolfsymb/mathematica.py": "2c0f23c40a3eed05c96fa04fca9d06a1c6f3ed8a5a46c93dde1f90706d8b7a3a",
+    "python/wolfsymb/mathematica_compat.py": "6e1acdc049017eb75e3878e7492f37177078d3558f6443b09d2f8c171a89f956",
+    "python/wolfsymb/patterns.py": "f8bc2530298fe0cadfc9995e8e01738332a5bb1eab2a19aed7c3f3b5320b8fb2",
+    "python/wolfsymb/script.py": "6282f3d147c5f08326a0b9e15012e81cfeebc88a1a2801c61217595a603b9292",
+    "python/wolfsymb/mathematica_bridge.py": "252e0fe7c0774f2fc4b8e4b18e52803e9e5b960d40c74a9812c63eb59c7f6712",
+    "python/wolfsymb/_mathematica_system_symbols.json": "03b49a9c44fc823a54fabad33505aa4bd52fd81333c7eaec613dc65a70e3ec7f",
+    "python/wolfsymb/errors.py": "b7df7363f99e9442e0118f13d0491e87b71a9679d9abffdef5c983e2c05f541c",
+    "python/wolfsymb/diagnostics.py": "03e0c3d8ba65bd36c1ed97c193a8293e770c73815e72a69b538ad0b3460dcc1d",
+    "python/wolfsymb/assumptions.py": "74fbd5ebd76672a8672c2cc8f206a55ee15965e9e2e2b2a30b352f90a8fa9da5",
+    "python/wolfsymb/api.py": "c79e6a1094d2080e338c062d1d5b66494970899c5c7e8967d7861d45a44ba07f",
+    "python/wolfsymb/calculus.py": "3b3ab4f285141a798153ec6786947104bb815ac94f68029dc6e25f9b0fbfd636",
+    "python/wolfsymb/solve.py": "7804711d9e6c79fe17a42af098ef7dd8ebcfcffbb6cd300bc794be4eb3cc3d54",
+    "python/wolfsymb/definite.py": "97298248b2953ffe9b6a482cac6cb93105a120c0eb6983220e963ae0227edd35",
+    "python/wolfsymb/risch.py": "4090c50010f4594528f8c4140b32d62f4c9762b36b8549c763b0315dbb9b4a9e"
+  },
+  "manifest": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/tests/fixtures/compatibility/cases-stage2.json",
+  "manifest_sha256": "f593eb25e0af211ce2bc1423be1e9f8bd4885425fe93685392ba58b6c898b350",
+  "runner_sha256": "7b052ffed120c5833d4ed65c6db7f64d28da121f52d7d4a46daada4a9ae5ba82",
+  "provenance_sha256": "af8fd56c863f299bed12863b7b45e91a40be53491fccc73e7f6b29ce7ffbd400",
+  "budgets": {
+    "wall_seconds": 15,
+    "cpu_seconds": 10,
+    "memory_mb": 1024
+  },
+  "budget_enforcement": "wall timeout, CPU rlimit, RSS sampled every 0.1s and checked at exit; Linux also RLIMIT_AS",
+  "summary": {
+    "total": 13,
+    "expectations_met": 13,
+    "binary_consistent": true,
+    "mathematical_validation": {
+      "passed": 11,
+      "not_applicable": 2
+    },
+    "expectations": {
+      "computed": 11,
+      "rejected": 2
+    }
+  },
+  "results": [
+    {
+      "id": "negative-root",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "negative-root",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "negative-root",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "FullSimplify[Sqrt[x^2],x<0]",
+            "input_tree": {
+              "head": "FullSimplify",
+              "args": [
+                {
+                  "head": "Sqrt",
+                  "args": [
+                    {
+                      "head": "Power",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "x"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "head": "Less",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "x"
+                    },
+                    {
+                      "atom": "int",
+                      "value": "0"
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "assuming(x < 0, fullSimplify(sqrt(x^2)))",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from negative-root by wolfsymb.convert (Mathematica InputForm -> .ws).\nassuming(x < 0, fullSimplify(sqrt(x^2)))\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "-x",
+        "messages": [],
+        "printed": "",
+        "script": "assuming(x < 0, fullSimplify(sqrt(x^2)))",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": [
+            {
+              "predicates": [
+                "x < 0"
+              ],
+              "residual": [],
+              "fingerprint": [
+                "89a103f88dd47226daa87ed934b32da5ca5dbf31cf09c921abbaccb10c148d16"
+              ]
+            }
+          ]
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 70.9375,
+      "cpu_seconds": 0.156796,
+      "wall_seconds": 0.18169837503228337
+    },
+    {
+      "id": "real-root",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "real-root",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "real-root",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "Refine[Sqrt[x^2],Element[x,Reals]]",
+            "input_tree": {
+              "head": "Refine",
+              "args": [
+                {
+                  "head": "Sqrt",
+                  "args": [
+                    {
+                      "head": "Power",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "x"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "head": "Element",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "x"
+                    },
+                    {
+                      "atom": "sym",
+                      "value": "Reals"
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "assuming(element(x, Reals), refine(sqrt(x^2)))",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from real-root by wolfsymb.convert (Mathematica InputForm -> .ws).\nassuming(element(x, Reals), refine(sqrt(x^2)))\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "Abs[x]",
+        "messages": [],
+        "printed": "",
+        "script": "assuming(element(x, Reals), refine(sqrt(x^2)))",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": [
+            {
+              "predicates": [
+                "element(x, reals)"
+              ],
+              "residual": [],
+              "fingerprint": [
+                "41e90f68fabe88633b10e0cfb952032c8e22edc8ce0fa22de3d8dc534c60fb1e"
+              ]
+            }
+          ]
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.0625,
+      "cpu_seconds": 0.16053499999999998,
+      "wall_seconds": 0.19041754095815122
+    },
+    {
+      "id": "nonnegative-zero",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "nonnegative-zero",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "nonnegative-zero",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "Assuming[x>=0,Solve[x^2==0,x]]",
+            "input_tree": {
+              "head": "Assuming",
+              "args": [
+                {
+                  "head": "GreaterEqual",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "x"
+                    },
+                    {
+                      "atom": "int",
+                      "value": "0"
+                    }
+                  ]
+                },
+                {
+                  "head": "Solve",
+                  "args": [
+                    {
+                      "head": "Equal",
+                      "args": [
+                        {
+                          "head": "Power",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "x"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "2"
+                            }
+                          ]
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "atom": "sym",
+                      "value": "x"
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "assuming(x >= 0, solve(x^2 = 0, x))",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from nonnegative-zero by wolfsymb.convert (Mathematica InputForm -> .ws).\nassuming(x >= 0, solve(x^2 = 0, x))\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "{{x -> 0}}",
+        "messages": [],
+        "printed": "",
+        "script": "assuming(x >= 0, solve(x^2 = 0, x))",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": [
+            {
+              "predicates": [
+                "0 <= x"
+              ],
+              "residual": [],
+              "fingerprint": [
+                "1561cdabf77071424573e397efccba4f50cd1aa56aa2a542528e38b2fb55a400"
+              ]
+            }
+          ]
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 70.96875,
+      "cpu_seconds": 0.16295700000000002,
+      "wall_seconds": 0.1886191670782864
+    },
+    {
+      "id": "negative-solve",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "negative-solve",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "negative-solve",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "Solve[x^2==1,x,Assumptions->x<0]",
+            "input_tree": {
+              "head": "Solve",
+              "args": [
+                {
+                  "head": "Equal",
+                  "args": [
+                    {
+                      "head": "Power",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "x"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "atom": "int",
+                      "value": "1"
+                    }
+                  ]
+                },
+                {
+                  "atom": "sym",
+                  "value": "x"
+                },
+                {
+                  "head": "Rule",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "Assumptions"
+                    },
+                    {
+                      "head": "Less",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "x"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "assuming(x < 0, solve(x^2 = 1, x))",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from negative-solve by wolfsymb.convert (Mathematica InputForm -> .ws).\nassuming(x < 0, solve(x^2 = 1, x))\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "{{x -> -1}}",
+        "messages": [],
+        "printed": "",
+        "script": "assuming(x < 0, solve(x^2 = 1, x))",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": [
+            {
+              "predicates": [
+                "x < 0"
+              ],
+              "residual": [],
+              "fingerprint": [
+                "89a103f88dd47226daa87ed934b32da5ca5dbf31cf09c921abbaccb10c148d16"
+              ]
+            }
+          ]
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.234375,
+      "cpu_seconds": 0.1734,
+      "wall_seconds": 0.20273858308792114
+    },
+    {
+      "id": "complex-default",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "complex-default",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "complex-default",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "ComplexExpand[Re[(x+I y)^2]]",
+            "input_tree": {
+              "head": "ComplexExpand",
+              "args": [
+                {
+                  "head": "Re",
+                  "args": [
+                    {
+                      "head": "Power",
+                      "args": [
+                        {
+                          "head": "Plus",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "x"
+                            },
+                            {
+                              "head": "Times",
+                              "args": [
+                                {
+                                  "atom": "sym",
+                                  "value": "I"
+                                },
+                                {
+                                  "atom": "sym",
+                                  "value": "y"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "atom": "int",
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "complexExpand(mmaRe((x + I * y)^2))",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from complex-default by wolfsymb.convert (Mathematica InputForm -> .ws).\ncomplexExpand(mmaRe((x + I * y)^2))\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "x^2 - y^2",
+        "messages": [],
+        "printed": "",
+        "script": "complexExpand(mmaRe((x + I * y)^2))",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.140625,
+      "cpu_seconds": 0.15878599999999998,
+      "wall_seconds": 0.1838854169473052
+    },
+    {
+      "id": "explicit-complex",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "explicit-complex",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "explicit-complex",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "ComplexExpand[Re[z^2],{z}]",
+            "input_tree": {
+              "head": "ComplexExpand",
+              "args": [
+                {
+                  "head": "Re",
+                  "args": [
+                    {
+                      "head": "Power",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "z"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "head": "List",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "z"
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "complexExpand(mmaRe(z^2), {z})",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from explicit-complex by wolfsymb.convert (Mathematica InputForm -> .ws).\ncomplexExpand(mmaRe(z^2), {z})\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "Re[z]^2 - Im[z]^2",
+        "messages": [],
+        "printed": "",
+        "script": "complexExpand(mmaRe(z^2), {z})",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.0625,
+      "cpu_seconds": 0.15706499999999998,
+      "wall_seconds": 0.1809954170603305
+    },
+    {
+      "id": "mass-integral",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "mass-integral",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "mass-integral",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "Integrate[Sqrt[m^2],x,Assumptions->m>=0]",
+            "input_tree": {
+              "head": "Integrate",
+              "args": [
+                {
+                  "head": "Sqrt",
+                  "args": [
+                    {
+                      "head": "Power",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "m"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "atom": "sym",
+                  "value": "x"
+                },
+                {
+                  "head": "Rule",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "Assumptions"
+                    },
+                    {
+                      "head": "GreaterEqual",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "m"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "assuming(m >= 0, integrate(sqrt(m^2), x))",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from mass-integral by wolfsymb.convert (Mathematica InputForm -> .ws).\nassuming(m >= 0, integrate(sqrt(m^2), x))\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "m*x",
+        "messages": [],
+        "printed": "",
+        "script": "assuming(m >= 0, integrate(sqrt(m^2), x))",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": [
+            {
+              "predicates": [
+                "0 <= m"
+              ],
+              "residual": [],
+              "fingerprint": [
+                "5ec6ca5a5a6c1d0820e447b3335e07890b5dd9badb29e9695eb3508ca0e12312"
+              ]
+            }
+          ]
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 70.796875,
+      "cpu_seconds": 0.15219499999999997,
+      "wall_seconds": 0.17539729201234877
+    },
+    {
+      "id": "retained-exclusion",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "retained-exclusion",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "retained-exclusion",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "Simplify[(x^2-1)/(x-1)]",
+            "input_tree": {
+              "head": "Simplify",
+              "args": [
+                {
+                  "head": "Divide",
+                  "args": [
+                    {
+                      "head": "Plus",
+                      "args": [
+                        {
+                          "head": "Power",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "x"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "2"
+                            }
+                          ]
+                        },
+                        {
+                          "atom": "int",
+                          "value": "-1"
+                        }
+                      ]
+                    },
+                    {
+                      "head": "Plus",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "x"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "-1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "withDomain({x - 1 != 0}, simplify((x^2 - 1) / (x - 1)))",
+            "source_conditions": [
+              {
+                "head": "Unequal",
+                "args": [
+                  {
+                    "head": "Plus",
+                    "args": [
+                      {
+                        "atom": "sym",
+                        "value": "x"
+                      },
+                      {
+                        "atom": "int",
+                        "value": "-1"
+                      }
+                    ]
+                  },
+                  {
+                    "atom": "int",
+                    "value": "0"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "script": "# Converted from retained-exclusion by wolfsymb.convert (Mathematica InputForm -> .ws).\nwithDomain({x - 1 != 0}, simplify((x^2 - 1) / (x - 1)))\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "x + 1",
+        "messages": [
+          {
+            "code": "W_REGION",
+            "message": "source-domain conditions retained: 0 != x - 1",
+            "where": {
+              "file": "<mathematica>",
+              "line": 1
+            },
+            "data": {}
+          }
+        ],
+        "printed": "",
+        "script": "withDomain({x - 1 != 0}, simplify((x^2 - 1) / (x - 1)))",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [
+            {
+              "condition": "0 != x - 1",
+              "discharged": false,
+              "provenance": "source"
+            }
+          ],
+          "assumptions": []
+        }
+      },
+      "validation_checks": {
+        "output": true,
+        "retained_domain": true
+      },
+      "peak_rss_mb": 70.96875,
+      "cpu_seconds": 0.15745699999999999,
+      "wall_seconds": 0.1815868749981746
+    },
+    {
+      "id": "log-guard",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "log-guard",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "log-guard",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "Refine[Log[x*y],x<0 && y<0]",
+            "input_tree": {
+              "head": "Refine",
+              "args": [
+                {
+                  "head": "Log",
+                  "args": [
+                    {
+                      "head": "Times",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "x"
+                        },
+                        {
+                          "atom": "sym",
+                          "value": "y"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "head": "And",
+                  "args": [
+                    {
+                      "head": "Less",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "x"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "head": "Less",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "y"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "assuming(x < 0 && y < 0, withDomain({x * y != 0}, refine(log(x * y))))",
+            "source_conditions": [
+              {
+                "head": "Unequal",
+                "args": [
+                  {
+                    "head": "Times",
+                    "args": [
+                      {
+                        "atom": "sym",
+                        "value": "x"
+                      },
+                      {
+                        "atom": "sym",
+                        "value": "y"
+                      }
+                    ]
+                  },
+                  {
+                    "atom": "int",
+                    "value": "0"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "script": "# Converted from log-guard by wolfsymb.convert (Mathematica InputForm -> .ws).\nassuming(x < 0 && y < 0, withDomain({x * y != 0}, refine(log(x * y))))\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "Log[x*y]",
+        "messages": [],
+        "printed": "",
+        "script": "assuming(x < 0 && y < 0, withDomain({x * y != 0}, refine(log(x * y))))",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [
+            {
+              "condition": "0 != x * y",
+              "discharged": true,
+              "provenance": "source"
+            }
+          ],
+          "assumptions": [
+            {
+              "predicates": [
+                "x < 0",
+                "y < 0"
+              ],
+              "residual": [],
+              "fingerprint": [
+                "89a103f88dd47226daa87ed934b32da5ca5dbf31cf09c921abbaccb10c148d16",
+                "f50a985d1d23be42cccf3514f442e9af371c7efef523920b5d5787fa2bb21358"
+              ]
+            }
+          ]
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 71.046875,
+      "cpu_seconds": 0.150638,
+      "wall_seconds": 0.1721293340669945
+    },
+    {
+      "id": "unconsumed-fact",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "unconsumed-fact",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "unconsumed-fact",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "Simplify[Sqrt[x^2],Sin[x]>0]",
+            "input_tree": {
+              "head": "Simplify",
+              "args": [
+                {
+                  "head": "Sqrt",
+                  "args": [
+                    {
+                      "head": "Power",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "x"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "head": "Greater",
+                  "args": [
+                    {
+                      "head": "Sin",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "x"
+                        }
+                      ]
+                    },
+                    {
+                      "atom": "int",
+                      "value": "0"
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "assuming(sin(x) > 0, simplify(sqrt(x^2)))",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from unconsumed-fact by wolfsymb.convert (Mathematica InputForm -> .ws).\nassuming(sin(x) > 0, simplify(sqrt(x^2)))\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "Sqrt[x^2]",
+        "messages": [
+          {
+            "code": "W_REGION",
+            "message": "assumptions retained outside interval inference: 0 < sin(x)",
+            "where": {
+              "file": "<mathematica>",
+              "line": 1
+            },
+            "data": {}
+          }
+        ],
+        "printed": "",
+        "script": "assuming(sin(x) > 0, simplify(sqrt(x^2)))",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": [
+            {
+              "predicates": [
+                "0 < sin(x)"
+              ],
+              "residual": [
+                "0 < sin(x)"
+              ],
+              "fingerprint": [
+                "13c578f2604085405bb66016a8a4dd8aabf45670aa566a111483f851b260284d"
+              ]
+            }
+          ]
+        }
+      },
+      "validation_checks": {
+        "output": true
+      },
+      "peak_rss_mb": 70.9375,
+      "cpu_seconds": 0.15103499999999997,
+      "wall_seconds": 0.17525904206559062
+    },
+    {
+      "id": "threshold-mass",
+      "expectation": "computed",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "succeeded",
+      "mathematical_validation": "passed",
+      "expectation_met": true,
+      "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "threshold-mass",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "threshold-mass",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "threshold=FullSimplify[Sqrt[(s-4m^2)^2],m>0 && s>4m^2];threshold",
+            "input_tree": {
+              "head": "Silent",
+              "args": [
+                {
+                  "head": "Set",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "threshold"
+                    },
+                    {
+                      "head": "FullSimplify",
+                      "args": [
+                        {
+                          "head": "Sqrt",
+                          "args": [
+                            {
+                              "head": "Power",
+                              "args": [
+                                {
+                                  "head": "Plus",
+                                  "args": [
+                                    {
+                                      "atom": "sym",
+                                      "value": "s"
+                                    },
+                                    {
+                                      "head": "Times",
+                                      "args": [
+                                        {
+                                          "atom": "int",
+                                          "value": "-1"
+                                        },
+                                        {
+                                          "head": "Times",
+                                          "args": [
+                                            {
+                                              "atom": "int",
+                                              "value": "4"
+                                            },
+                                            {
+                                              "head": "Power",
+                                              "args": [
+                                                {
+                                                  "atom": "sym",
+                                                  "value": "m"
+                                                },
+                                                {
+                                                  "atom": "int",
+                                                  "value": "2"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "atom": "int",
+                                  "value": "2"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "head": "And",
+                          "args": [
+                            {
+                              "head": "Greater",
+                              "args": [
+                                {
+                                  "atom": "sym",
+                                  "value": "m"
+                                },
+                                {
+                                  "atom": "int",
+                                  "value": "0"
+                                }
+                              ]
+                            },
+                            {
+                              "head": "Greater",
+                              "args": [
+                                {
+                                  "atom": "sym",
+                                  "value": "s"
+                                },
+                                {
+                                  "head": "Times",
+                                  "args": [
+                                    {
+                                      "atom": "int",
+                                      "value": "4"
+                                    },
+                                    {
+                                      "head": "Power",
+                                      "args": [
+                                        {
+                                          "atom": "sym",
+                                          "value": "m"
+                                        },
+                                        {
+                                          "atom": "int",
+                                          "value": "2"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "threshold := assuming(m > 0 && s > 4 * m^2, fullSimplify(sqrt((s - 4 * m^2)^2)))",
+            "source_conditions": []
+          },
+          {
+            "where": {
+              "source": "threshold-mass",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 2
+            },
+            "source_text": "threshold=FullSimplify[Sqrt[(s-4m^2)^2],m>0 && s>4m^2];threshold",
+            "input_tree": {
+              "atom": "sym",
+              "value": "threshold"
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "threshold",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from threshold-mass by wolfsymb.convert (Mathematica InputForm -> .ws).\nthreshold := assuming(m > 0 && s > 4 * m^2, fullSimplify(sqrt((s - 4 * m^2)^2)))\nthreshold\n"
+      },
+      "reply": {
+        "ok": true,
+        "output": "s - 4*m^2",
+        "messages": [
+          {
+            "code": "W_REGION",
+            "message": "assumptions retained outside interval inference: 4 * m^2 < s",
+            "where": {
+              "file": "<mathematica>",
+              "line": 1
+            },
+            "data": {}
+          }
+        ],
+        "printed": "",
+        "script": "threshold := assuming(m > 0 && s > 4 * m^2, fullSimplify(sqrt((s - 4 * m^2)^2)))\nthreshold",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": [
+            {
+              "predicates": [
+                "0 < m",
+                "4 * m^2 < s"
+              ],
+              "residual": [
+                "4 * m^2 < s"
+              ],
+              "fingerprint": [
+                "202994c3a9d2945f255b6815d1a0144c969f6747487615cf721652adbc1abcab",
+                "e2c6d1394fe0c977e4bab4e22b0f123249942ae26175a4043e438a83158eb830"
+              ]
+            }
+          ]
+        }
+      },
+      "residual": {
+        "ok": true,
+        "output": "0",
+        "messages": [],
+        "printed": "",
+        "script": "simplify(threshold - s + 4 * m^2)",
+        "compatibility": {
+          "status": "supported",
+          "executed": true,
+          "validated": false,
+          "diagnostics": [],
+          "domains": [],
+          "assumptions": []
+        }
+      },
+      "independent_points": [
+        {
+          "input": "threshold /. {m->1,s->5}",
+          "expected": "1",
+          "actual": "1",
+          "passed": true
+        },
+        {
+          "input": "threshold /. {m->3/2,s->10}",
+          "expected": "1",
+          "actual": "1",
+          "passed": true
+        },
+        {
+          "input": "threshold /. {m->2,s->81/5}",
+          "expected": "1/5",
+          "actual": "1/5",
+          "passed": true
+        }
+      ],
+      "validation_checks": {
+        "output": true,
+        "zero_residual": true,
+        "independent_points": true
+      },
+      "peak_rss_mb": 70.84375,
+      "cpu_seconds": 0.155686,
+      "wall_seconds": 0.1809512919280678
+    },
+    {
+      "id": "contradiction",
+      "expectation": "rejected",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "failed",
+      "mathematical_validation": "not_applicable",
+      "expectation_met": true,
+      "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "contradiction",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "contradiction",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "Assuming[x>0,Assuming[x<=0,1]]",
+            "input_tree": {
+              "head": "Assuming",
+              "args": [
+                {
+                  "head": "Greater",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "x"
+                    },
+                    {
+                      "atom": "int",
+                      "value": "0"
+                    }
+                  ]
+                },
+                {
+                  "head": "Assuming",
+                  "args": [
+                    {
+                      "head": "LessEqual",
+                      "args": [
+                        {
+                          "atom": "sym",
+                          "value": "x"
+                        },
+                        {
+                          "atom": "int",
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "atom": "int",
+                      "value": "1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "assuming(x > 0, assuming(x <= 0, 1))",
+            "source_conditions": []
+          }
+        ],
+        "script": "# Converted from contradiction by wolfsymb.convert (Mathematica InputForm -> .ws).\nassuming(x > 0, assuming(x <= 0, 1))\n"
+      },
+      "reply": {
+        "ok": false,
+        "error": {
+          "code": "E_ASSUMPTION",
+          "class": "ScriptError",
+          "message": "AssumptionError: inconsistent assumptions for x",
+          "where": {
+            "file": "<mathematica>",
+            "line": 1,
+            "statement": "assuming(x > 0, assuming(x <= 0, 1))"
+          },
+          "hint": null,
+          "did_you_mean": [],
+          "doc": "docs_external/errors/E_ASSUMPTION.md",
+          "data": {}
+        },
+        "messages": [],
+        "printed": "",
+        "script": "assuming(x > 0, assuming(x <= 0, 1))"
+      },
+      "peak_rss_mb": 70.9375,
+      "cpu_seconds": 0.153652,
+      "wall_seconds": 0.17807616700883955
+    },
+    {
+      "id": "excluded-point",
+      "expectation": "rejected",
+      "parsing": "passed",
+      "conversion": "supported",
+      "execution": "failed",
+      "mathematical_validation": "not_applicable",
+      "expectation_met": true,
+      "extension_sha256": "8cc18a948690aadc7ab4f93c8687f853661a3ec6e5e8cc37c9aa0d6fc0bd319c",
+      "compatibility": {
+        "schema": "wolfsymb-mathematica-compatibility/1",
+        "mode": "strict",
+        "status": "supported",
+        "executable": true,
+        "executed": false,
+        "validated": false,
+        "source": "excluded-point",
+        "diagnostics": [],
+        "statements": [
+          {
+            "where": {
+              "source": "excluded-point",
+              "cell": 1,
+              "line_start": 1,
+              "line_end": 1,
+              "resolution": "cell",
+              "line_basis": "source_text",
+              "statement": 1
+            },
+            "source_text": "Assuming[x==1,Simplify[(x^2-1)/(x-1)]]",
+            "input_tree": {
+              "head": "Assuming",
+              "args": [
+                {
+                  "head": "Equal",
+                  "args": [
+                    {
+                      "atom": "sym",
+                      "value": "x"
+                    },
+                    {
+                      "atom": "int",
+                      "value": "1"
+                    }
+                  ]
+                },
+                {
+                  "head": "Simplify",
+                  "args": [
+                    {
+                      "head": "Divide",
+                      "args": [
+                        {
+                          "head": "Plus",
+                          "args": [
+                            {
+                              "head": "Power",
+                              "args": [
+                                {
+                                  "atom": "sym",
+                                  "value": "x"
+                                },
+                                {
+                                  "atom": "int",
+                                  "value": "2"
+                                }
+                              ]
+                            },
+                            {
+                              "atom": "int",
+                              "value": "-1"
+                            }
+                          ]
+                        },
+                        {
+                          "head": "Plus",
+                          "args": [
+                            {
+                              "atom": "sym",
+                              "value": "x"
+                            },
+                            {
+                              "atom": "int",
+                              "value": "-1"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "parsed": true,
+            "status": "supported",
+            "converted": "assuming(x = 1, withDomain({x - 1 != 0}, simplify((x^2 - 1) / (x - 1))))",
+            "source_conditions": [
+              {
+                "head": "Unequal",
+                "args": [
+                  {
+                    "head": "Plus",
+                    "args": [
+                      {
+                        "atom": "sym",
+                        "value": "x"
+                      },
+                      {
+                        "atom": "int",
+                        "value": "-1"
+                      }
+                    ]
+                  },
+                  {
+                    "atom": "int",
+                    "value": "0"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "script": "# Converted from excluded-point by wolfsymb.convert (Mathematica InputForm -> .ws).\nassuming(x = 1, withDomain({x - 1 != 0}, simplify((x^2 - 1) / (x - 1))))\n"
+      },
+      "reply": {
+        "ok": false,
+        "error": {
+          "code": "E_UNSUPPORTED_DOMAIN",
+          "class": "ScriptError",
+          "message": "UnsupportedDomainError: source expression is undefined on the assumed domain",
+          "where": {
+            "file": "<mathematica>",
+            "line": 1,
+            "statement": "assuming(x = 1, withDomain({x - 1 != 0}, simplify((x^2 - 1) / (x - 1))))"
+          },
+          "hint": null,
+          "did_you_mean": [],
+          "doc": "docs_external/errors/E_UNSUPPORTED_DOMAIN.md",
+          "data": {
+            "conditions": [
+              "0 != x - 1"
+            ]
+          }
+        },
+        "messages": [],
+        "printed": "",
+        "script": "assuming(x = 1, withDomain({x - 1 != 0}, simplify((x^2 - 1) / (x - 1))))"
+      },
+      "peak_rss_mb": 70.921875,
+      "cpu_seconds": 0.15387199999999998,
+      "wall_seconds": 0.17742362502031028
+    }
+  ]
+}

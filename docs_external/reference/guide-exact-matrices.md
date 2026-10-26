@@ -1,0 +1,29 @@
+# Exact matrices and sparse coefficient systems
+
+Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operations and the existing modular, Dixon, interpolation and elimination engines. Generic results retain sufficient domain conditions; no numerical rank or spectral approximations.
+
+## Storage and coefficients
+
+- [`PackedMatrix`](PackedMatrix.md) — copies an exact rational matrix into immutable reusable native storage.
+- [`SparseArray`](SparseArray.md) — an immutable zero-default exact sparse array.
+- [`coefficient_arrays`](coefficient_arrays.md) — sparse coefficient tensors ordered by total polynomial degree.
+
+## Linear systems
+
+- [`linear_solve`](linear_solve.md) — solves A X=B over the exact coefficient field.
+- [`LinearSolveFunction`](LinearSolveFunction.md) — a bounded reusable exact inverse operator.
+- [`row_reduce`](row_reduce.md) — exact reduced row-echelon form with generic domain information.
+- [`matrix_rank`](matrix_rank.md) — exact generic rank, with sufficient exceptional-parameter exclusions.
+- [`null_space`](null_space.md) — rows forming a deterministic exact right-nullspace basis.
+
+## Operations
+
+- [`matrix_dot`](matrix_dot.md) — exact last/first-axis contraction of arrays.
+- [`matrix_transpose`](matrix_transpose.md) — transposes a rank-two exact matrix, retaining sparse storage.
+- [`matrix_det`](matrix_det.md) — an exact square determinant.
+- [`matrix_inverse`](matrix_inverse.md) — an exact square inverse with singularity and generic-domain checks.
+- [`matrix_power`](matrix_power.md) — exact integer powers by repeated squaring.
+
+## Integer lattices
+
+- [`lattice_reduce`](lattice_reduce.md) — FLINT LLL reduction of an integer row lattice.

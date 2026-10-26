@@ -1,0 +1,46 @@
+{
+  "schema": "wolfsymb-physics-fixture-source/1",
+  "classification": "authored_physics_analogue",
+  "original_notebook_replayed": false,
+  "dependencies": [],
+  "tasks": [
+    {
+      "name": "IBP-style coefficient system",
+      "inputs": [
+        "(d-2)*u+v-master=0",
+        "u+(d-3)*v-2*master=0"
+      ],
+      "domain": "generic d; determinant (d-2)*(d-3)-1 != 0; solver may retain additional sufficient pivot exclusions",
+      "expected": [
+        "u=(d-5)*master/((d-2)*(d-3)-1)",
+        "v=(2*d-5)*master/((d-2)*(d-3)-1)"
+      ],
+      "oracle": "independent two-by-two Cramer formulas and exact rational checks at d=4,5,7 with master=1",
+      "limitation": "Authored linear relations shaped like an IBP reduction; not derived from a physical integral or external reduction package."
+    },
+    {
+      "name": "Exact exchange-symmetry sector",
+      "matrix": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "eigenvalue": 1,
+      "expected": "span{(1,1,0),(0,0,1)}, dimension 2",
+      "oracle": "exchange the first two coordinates; fixed vectors have equal first and second coordinates",
+      "limitation": "Exact symmetry eigenspace via NullSpace, not a general numerical eigensystem."
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+[
+  {
+    "id": "dot-48",
+    "mathematica_ms": 0.059890000000000006,
+    "list_api": {
+      "valid": true,
+      "ms": 0.5053199990652502,
+      "speedup": 0.1185189585030982
+    },
+    "auto_api": {
+      "valid": true,
+      "ms": 0.031950409756973386,
+      "speedup": 1.8744673528616835
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 0.0047391606494784355,
+      "speedup": 12.637258879711357
+    }
+  },
+  {
+    "id": "parameter-solve-4",
+    "mathematica_ms": 0.10791,
+    "list_api": {
+      "valid": true,
+      "ms": 0.04589208052493632,
+      "speedup": 2.3513860946305343
+    }
+  },
+  {
+    "id": "dot-128",
+    "mathematica_ms": 1.2720624999999999,
+    "list_api": {
+      "valid": true,
+      "ms": 4.174276058620308,
+      "speedup": 0.30473847012898453
+    },
+    "auto_api": {
+      "valid": true,
+      "ms": 0.3129225003067404,
+      "speedup": 4.06510397543503
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 0.0701158307492733,
+      "speedup": 18.142300909886657
+    }
+  },
+  {
+    "id": "dot-256",
+    "mathematica_ms": 4.8809375,
+    "list_api": {
+      "valid": true,
+      "ms": 20.551853987853974,
+      "speedup": 0.23749378050683922
+    },
+    "auto_api": {
+      "valid": true,
+      "ms": 1.1296900920569897,
+      "speedup": 4.32059866180872
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 0.3367041703313589,
+      "speedup": 14.496219322726382
+    }
+  },
+  {
+    "id": "dot-512",
+    "mathematica_ms": 12.87625,
+    "list_api": {
+      "valid": true,
+      "ms": 128.976917010732,
+      "speedup": 0.09983375551555931
+    },
+    "auto_api": {
+      "valid": true,
+      "ms": 5.656046872900333,
+      "speedup": 2.2765458436516206
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 2.2093749976193067,
+      "speedup": 5.828005663988546
+    }
+  },
+  {
+    "id": "dot-1024",
+    "mathematica_ms": 68.0465,
+    "list_api": {
+      "valid": true,
+      "ms": 611.8875409010798,
+      "speedup": 0.11120752663110797
+    },
+    "auto_api": {
+      "valid": true,
+      "ms": 37.18116652453318,
+      "speedup": 1.830133542343299
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 26.717791974078864,
+      "speedup": 2.5468609107375912
+    }
+  },
+  {
+    "id": "dot-128-40bit",
+    "mathematica_ms": 8.56725,
+    "list_api": {
+      "valid": true,
+      "ms": 6.201216187037062,
+      "speedup": 1.3815435136592824
+    },
+    "auto_api": {
+      "valid": true,
+      "ms": 2.1456276226672344,
+      "speedup": 3.9928876331998526
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 1.311969406742719,
+      "speedup": 6.530068426877627
+    }
+  },
+  {
+    "id": "dot-256-40bit",
+    "mathematica_ms": 59.3065,
+    "list_api": {
+      "valid": true,
+      "ms": 30.1904579391703,
+      "speedup": 1.9644120708435293
+    },
+    "auto_api": {
+      "valid": true,
+      "ms": 8.944890621933155,
+      "speedup": 6.630209636614067
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 6.120981815911364,
+      "speedup": 9.689050185680015
+    }
+  },
+  {
+    "id": "dot-32-170bit",
+    "mathematica_ms": 0.55833,
+    "list_api": {
+      "valid": true,
+      "ms": 0.8499348914483562,
+      "speedup": 0.6569091416503229
+    },
+    "auto_api": {
+      "valid": true,
+      "ms": 0.5560204200446606,
+      "speedup": 1.004153768228789
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 0.5927012499887496,
+      "speedup": 0.9420091488091142
+    }
+  },
+  {
+    "id": "dot-32-rational",
+    "mathematica_ms": 1.1534375,
+    "list_api": {
+      "valid": true,
+      "ms": 0.30659500043839216,
+      "speedup": 3.7620884174586338
+    },
+    "auto_api": {
+      "valid": true,
+      "ms": 0.13405250036157668,
+      "speedup": 8.604371398436134
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 0.10559292044490576,
+      "speedup": 10.923435919189473
+    }
+  },
+  {
+    "id": "chain-128",
+    "mathematica_ms": 1.57502,
+    "list_api": {
+      "valid": true,
+      "ms": 10.765369748696685,
+      "speedup": 0.1463043106522821
+    },
+    "auto_api": {
+      "valid": true,
+      "ms": 0.4399495804682374,
+      "speedup": 3.5800011408664365
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 0.10943457949906588,
+      "speedup": 14.392342961517427
+    }
+  }
+]

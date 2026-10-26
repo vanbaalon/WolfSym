@@ -1,0 +1,290 @@
+"""Stage 3 contracts: exact residuals, generic domains, sparse bounds and lattices."""
+from fractions import Fraction
+import random
+
+import pytest
+
+import wolfsymb as w
+from wolfsymb.errors import UnsupportedDomainError
+from wolfsymb.mathematica_bridge import Session, to_mathematica_text
+
+x, y, a, b = w.symbols("x y a b")
+
+
+def canonical(value):
+    if isinstance(value, w.SparseArray):
+        value = value.normal()
+    return [canonical(v) for v in value] if isinstance(value, list) else w.together(value)
+
+
+def assert_equal(left, right):
+    assert canonical(left) == canonical(right)
+
+
+def test_sparse_contract_serialization_and_duplicates():
+    s = w.SparseArray([((0, 1), 0), ((0, 1), 7), ((1, 2), x)], (2, 3))
+    assert s.normal() == [[0, 0, 0], [0, 0, x]]
+    assert s[1][2] == x
+    restored = w.SparseArray.from_json(s.to_json())
+    assert restored.shape == s.shape and restored.entries == s.entries
+    with pytest.raises(AttributeError):
+        s.shape = (2, 2)
+    with pytest.raises(TypeError):
+        s.entries[0, 0] = 2
+    huge = w.SparseArray({(99999, 99999): 1}, (100000, 100000))
+    assert len(huge.entries) == 1
+    with pytest.raises(UnsupportedDomainError, match="dense array"):
+        huge.normal()
+
+
+@pytest.mark.parametrize("entries,shape", [([((2, 0), 1)], (2, 2)), ([((0,), 1)], (2, 2)),
+                                         ([], (-1, 2)), ([], (100001,)), ([], ())])
+def test_invalid_sparse(entries, shape):
+    with pytest.raises(UnsupportedDomainError):
+        w.SparseArray(entries, shape)
+
+
+@pytest.mark.parametrize("matrix", [[[1], [2, 3]], [[1.2]], [[True]], [[w.sin(x)]], [[w.sqrt(2)]]])
+def test_matrix_domain_rejections(matrix):
+    with pytest.raises(UnsupportedDomainError):
+        w.matrix_rank(matrix)
+
+
+@pytest.mark.parametrize("method", ["auto", "elimination", "modular", "dixon"])
+def test_exact_multiple_rhs(method):
+    A = [[3, 2, 1], [1, 4, 2], [0, 1, 3]]
+    B = [[1, 0], [0, 1], [3, -2]]
+    r = w.linear_solve(A, B, method=method, report=True)
+    assert_equal(w.matrix_dot(A, r["value"]), B)
+    assert r["rank"] == 3 and not r["conditions"]
+
+
+def test_rectangular_singular_and_inconsistent():
+    A = [[1, 2, 3], [2, 4, 6]]
+    sol = w.linear_solve(A, [7, 14])
+    assert sol == [7, 0, 0]
+    with pytest.raises(UnsupportedDomainError, match="inconsistent"):
+        w.linear_solve(A, [7, 15])
+    assert_equal(w.matrix_dot([[1, 0], [0, 1], [1, 1]], w.linear_solve([[1, 0], [0, 1], [1, 1]], [2, 3, 5])), [2, 3, 5])
+    with pytest.raises(UnsupportedDomainError):
+        w.linear_solve(A, [1])
+    with pytest.raises(UnsupportedDomainError, match="singular"):
+        w.matrix_inverse([[1, 2], [2, 4]])
+
+
+def test_reusable_inverse_and_captured_conditions():
+    f = w.linear_solve([[2, 1], [1, 2]])
+    for rhs in ([1, 0], [4, -3], [[1, 2], [3, 4]]):
+        assert_equal(w.matrix_dot([[2, 1], [1, 2]], f(rhs)), rhs)
+    assert f([1, 0], report=True)["method"] == "cached_inverse"
+    with pytest.raises(UnsupportedDomainError, match="nonsingular"):
+        w.linear_solve([[1, 1], [2, 2]])
+    f = w.linear_solve([[a]], assumptions="a>0")
+    with w.assuming("a<0"), pytest.raises(UnsupportedDomainError):
+        f([1])
+    assert "ConditionalExpression" in to_mathematica_text(f)
+
+
+def test_rank_nullity_rref_residuals_random_rectangular():
+    rng = random.Random(31)
+    for m, n in [(1, 4), (4, 1), (4, 6), (6, 4), (5, 5)]:
+        A = [[rng.randrange(-4, 5) for _ in range(n)] for _ in range(m)]
+        A[-1] = A[0][:]
+        r = w.row_reduce(A, report=True)
+        N = w.null_space(A)
+        assert r["rank"] == w.matrix_rank(A)
+        assert len(N) + r["rank"] == n
+        assert_equal(w.row_reduce(r["value"]), r["value"])
+        for v in N:
+            assert_equal(w.matrix_dot(A, v), [0]*m)
+        for i, j in enumerate(r["pivots"]):
+            assert [row[j] for row in r["value"]] == [int(k == i) for k in range(m)]
+
+
+def test_symbolic_pivots_include_rank_changes_without_solution_denominators():
+    r = w.matrix_rank([[a, 0], [0, 1]], report=True)
+    assert r["value"] == 2 and r["conditions"] == [w.ne(a, 0)]
+    assert w.matrix_rank([[a, 0], [0, 1]], assumptions="a=0") == 1
+    assert w.null_space([[a, 0], [0, 1]], assumptions="a=0") == [[1, 0]]
+    assert not w.matrix_rank([[a]], assumptions="a<0", report=True)["conditions"]
+    r = w.row_reduce([[a, b], [0, 0]], report=True)
+    assert_equal(r["value"], [[1, b/a], [0, 0]])
+    assert r["conditions"]
+    r = w.linear_solve([[a, 1], [1, a]], [1, 2], report=True, method="interpolation")
+    assert_equal(w.matrix_dot([[a, 1], [1, a]], r["value"]), [1, 2])
+    assert r["conditions"]
+    with pytest.raises(UnsupportedDomainError, match="undefined"):
+        w.matrix_rank([[1/a]], assumptions="a=0")
+
+
+def test_unknown_symbol_capture_and_gaussian_coefficients():
+    collision = w.symbol("matrixUnknown0")
+    r = w.linear_solve([[1, collision], [0, 1]], [1, 2], report=True)
+    assert_equal(r["value"], [1-2*collision, 2])
+    A = [[1, w.I], [w.I, 1]]
+    assert_equal(w.matrix_dot(A, w.linear_solve(A, [1, 0])), [1, 0])
+
+
+def test_sparse_algorithms_never_call_normal_for_sparse_results(monkeypatch):
+    n = 300
+    A = w.SparseArray({(i, i): 2 for i in range(n)}, (n, n+1))
+    B = w.SparseArray({(i,): i for i in range(n)}, (n,))
+    def forbidden(*args, **kwargs):
+        raise AssertionError("unexpected densification")
+    monkeypatch.setattr(w.SparseArray, "normal", forbidden)
+    assert w.matrix_rank(A) == n
+    R, N, X = w.row_reduce(A), w.null_space(A), w.linear_solve(A, B)
+    assert len(R.entries) == n and N.shape == (1, n+1) and N[0, n] == 1
+    assert w.matrix_dot(A, X).entries == B.entries
+    assert w.matrix_transpose(A).shape == (n+1, n)
+
+
+def test_empty_explicit_shapes():
+    A = w.SparseArray({}, (0, 3))
+    assert w.matrix_rank(A) == 0
+    assert w.null_space(A).normal() == [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    assert w.linear_solve(A, []) == [0, 0, 0]
+    A = w.SparseArray({}, (3, 0))
+    assert w.matrix_rank(A) == 0 and w.linear_solve(A, [0, 0, 0]) == []
+    assert w.matrix_det(w.SparseArray({}, (0, 0))) == 1
+    assert w.matrix_power(w.SparseArray({}, (0, 0)), 0).shape == (0, 0)
+    assert w.matrix_inverse(w.SparseArray({}, (0,0))).shape == (0,0)
+    assert w.linear_solve(w.SparseArray({}, (0,0)))([]) == []
+    assert w.linear_solve([[1,0],[0,1]], [[],[]], report=True)["rank"] == 2
+    with pytest.raises(UnsupportedDomainError, match="dense array"):
+        w.SparseArray({}, (1000,1000,0)).normal()
+
+
+def test_coefficient_tensors_reconstruct_and_slots():
+    polys = [a + 2*x - 3*y + 7*x*y + y**3, (x+y)**4, 0]
+    arrays = w.coefficient_arrays(polys, [x, y])
+    assert arrays[2][0, 0, 1] == 7 and arrays[2][0, 1, 0] == 0
+    assert arrays[4].shape == (3, 2, 2, 2, 2)
+    result = arrays[0]
+    for d, tensor in enumerate(arrays[1:], 1):
+        for _ in range(d):
+            tensor = w.matrix_dot(tensor, [x, y])
+        result = result + tensor
+    assert_equal(result, [w.expand(p) for p in polys])
+    assert w.coefficient_arrays(x*y+1, [x,y])[0] == 1
+    assert w.coefficient_arrays([], [x])[0].shape == (0,)
+    assert w.coefficient_arrays([a], [])[0].normal() == [a]
+    assert w.coefficient_arrays([w.sin(a)*x], [x])[1][0,0] == w.sin(a)
+
+
+@pytest.mark.parametrize("p,vs", [(1/x, [x]), (w.sin(x), [x]), (x, [x,x]), (x**31, [x])])
+def test_coefficient_rejections(p, vs):
+    with pytest.raises(UnsupportedDomainError):
+        w.coefficient_arrays(p, vs)
+
+
+def test_powers_determinants_and_inverse():
+    A = [[1, 1], [0, 1]]
+    assert w.matrix_power(A, 123) == [[1, 123], [0, 1]]
+    assert w.matrix_power(A, -5) == [[1, -5], [0, 1]]
+    assert w.matrix_power(A, 0) == [[1, 0], [0, 1]]
+    assert w.matrix_det([[0, 2, 1], [3, 0, 4], [1, 1, 2]]) == -1
+    assert_equal(w.matrix_det([[a, 1], [1, a]]), a*a-1)
+    assert_equal(w.matrix_dot([[a, 1], [1, a]], w.matrix_inverse([[a, 1], [1, a]], report=True)["value"]), [[1,0],[0,1]])
+    for exponent in (Fraction(1,2), 1.5, 1000001):
+        with pytest.raises(UnsupportedDomainError):
+            w.matrix_power(A, exponent)
+    with pytest.raises(UnsupportedDomainError):
+        w.matrix_dot([[1,2]], [1])
+    with pytest.raises(UnsupportedDomainError):
+        w.matrix_power([[1,2,3]], 2)
+
+
+def test_lattice_exact_certificate_and_reduction_quality():
+    A = [[1,1,1], [-1,0,2], [3,5,6]]
+    B, U = w.lattice_reduce(A, transformation=True)
+    assert_equal(w.matrix_dot(U, A), B)
+    assert abs(int(w.matrix_det(U).to_python())) == 1
+    # Independent exact Gram-Schmidt: size reduction and Lovasz (FLINT defaults).
+    star, norms = [], []
+    for i, row in enumerate(B):
+        v = [Fraction(c.to_python()) for c in row]
+        mu = []
+        for j, s in enumerate(star):
+            c = sum(Fraction(row[k].to_python()) * s[k] for k in range(len(row))) / norms[j]
+            mu.append(c)
+            assert abs(c) <= Fraction(51,100)
+            v = [u - c*t for u,t in zip(v,s)]
+        norm = sum(t*t for t in v)
+        if i:
+            assert norm >= (Fraction(99,100)-mu[-1]**2)*norms[-1]
+        star.append(v); norms.append(norm)
+    B, U = w.lattice_reduce([[1,2], [2,4], [0,0]], transformation=True)
+    assert_equal(w.matrix_dot(U, [[1,2], [2,4], [0,0]]), B)
+    assert abs(int(w.matrix_det(U).to_python())) == 1
+
+
+@pytest.mark.parametrize("A", [[[Fraction(1,2)]], [[x]], [[1<<4097]], [[0]*129], [[0]]*65])
+def test_lattice_boundaries(A):
+    with pytest.raises(UnsupportedDomainError):
+        w.lattice_reduce(A)
+
+
+@pytest.mark.parametrize("code,output", [
+    ("LinearSolve[{{2,1},{1,2}},{1,0}]", "{2/3, -1/3}"),
+    ("RowReduce[{{1,2},{2,4}}]", "{{1, 2}, {0, 0}}"),
+    ("NullSpace[{{1,1},{2,2}}]", "{{-1, 1}}"),
+    ("Assuming[a==0,MatrixRank[{{a,0},{0,1}}]]", "1"),
+    ("Normal[SparseArray[{{1,2}->3,{1,2}->9},{2,3}]]", "{{0, 3, 0}, {0, 0, 0}}"),
+    ("Dimensions[SparseArray[{}, {10,100}]]", "{10, 100}"),
+    ("Length[NullSpace[SparseArray[{{1,1}->1},{2,3}]]]", "2"),
+    ("Normal[Transpose[SparseArray[{{1,2}->3},{2,3}]]]", "{{0, 0}, {3, 0}, {0, 0}}"),
+    ("Normal[CoefficientArrays[{x+2*y==1},{x,y}]]", "{{-1}, {{1, 2}}}"),
+    ("ca=CoefficientArrays[x*y^2+1,{x,y}]; ca[[1]]+ca[[4]].{x,y}.{x,y}.{x,y}", "x*y^2 + 1"),
+    ("f=LinearSolve[{{2,1},{1,2}}]; f[{1,0}]", "{2/3, -1/3}"),
+    ("MatrixPower[{{1,1},{0,1}},-2]", "{{1, -2}, {0, 1}}"),
+    ("Normal[-SparseArray[{{1}->2},{2}]]", "{-2, 0}"),
+])
+def test_compatibility_matrix_composition(code, output):
+    r = Session().eval(code)
+    assert r["ok"], r
+    assert r["output"] == output
+
+
+@pytest.mark.parametrize("code,error", [
+    ("Eigenvalues[{{0,0,2},{1,0,0},{0,1,0}}]", "E_UNSUPPORTED_DOMAIN"),
+    ("LinearSolve[{{1},{1}},{1,2}]", "E_UNSUPPORTED_DOMAIN"),
+    ("Inverse[{{1,0},{0,0}}]", "E_UNSUPPORTED_DOMAIN"),
+    ("SparseArray[{{i_,i_}->1},{2,2}]", "E_MMA_COMPAT"),
+    ("SparseArray[{}, {2,2}, 1]", "E_UNSUPPORTED_DOMAIN"),
+    ("MatrixRank[{{a}},Tolerance->0.1]", "E_MMA_COMPAT"),
+    ("CoefficientArrays[{x^2},{x},\"Symmetric\"->True]", "E_MMA_COMPAT"),
+    ("LinearSolve[{{1}}, {1}, Method->\"Krylov\"]", "E_MMA_COMPAT"),
+])
+def test_typed_compatibility_rejections(code, error):
+    r = Session().eval(code)
+    assert not r["ok"] and r["error"]["code"] == error, r
+
+
+def test_bridge_conditions_and_raw_source_exclusion():
+    r = Session().eval("MatrixRank[{{a}}]")
+    assert r["ok"] and any(m["code"] == "W_REGION" and m["data"].get("conditions") for m in r["messages"])
+    r = Session().eval("MatrixRank[{{(a^2-1)/(a-1)}}]")
+    assert r["ok"] and r["compatibility"]["domains"]
+    r = Session().eval("Assuming[a==1,MatrixRank[{{(a^2-1)/(a-1)}}]]")
+    assert r["error"]["code"] == "E_UNSUPPORTED_DOMAIN"
+
+
+def test_physics_ibp_coefficient_system_and_symmetry_sector():
+    # Authored IBP-style relations among three integral labels, with one master.
+    d, i1, i2, master = w.symbols("d i1 i2 master")
+    polys = [(d-2)*i1 + i2 - master, i1 + (d-3)*i2 - 2*master]
+    c, A = w.coefficient_arrays(polys, [i1, i2])
+    r = w.linear_solve(A, -c, report=True)
+    for p in polys:
+        assert w.together(w.substitute(p, {i1:r["value"][0], i2:r["value"][1]})) == 0
+    for D in (4,5,7):
+        values = [w.substitute(v, {d:D, master:1}) for v in r["value"].normal()]
+        det = Fraction((D-2)*(D-3)-1)
+        assert values == [w.number(Fraction(D-5)/det), w.number(Fraction(2*D-5)/det)]
+    swap = [[0,1,0], [1,0,0], [0,0,1]]
+    sector = [[swap[i][j]-int(i==j) for j in range(3)] for i in range(3)]
+    basis = w.null_space(sector)
+    assert len(basis) == 2
+    for v in basis:
+        assert_equal(w.matrix_dot(swap, v), v)

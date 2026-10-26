@@ -1,0 +1,33 @@
+{
+  "schema": "wolfsymb-notebook-fixture-source/1",
+  "source": {
+    "file": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/arxiv-hep-th-notebooks/2312.00641/A2Zdbox.nb",
+    "sha256": "b7bee93700d8a03ccdbaa0167529f139b03d82d8ec6ff32241067bb868b7b71e",
+    "bytes": 4146824,
+    "origin": "disk"
+  },
+  "reader": "Wolfbook immutable notebook reader; no evaluation",
+  "cells": [
+    {
+      "number": 400,
+      "id": "vcell_b7bee93700d8a03c_400",
+      "source": "l2f={j[wg1,a1_,a2_,a3_,a4_,a5_,a6_,a7_] :> G[1,{a1,a2,a3,a4,a5,a6,a7}]};\nf2l={G[1,{a1_,a2_,a3_,a4_,a5_,a6_,a7_}] :> j[wg1,a1,a2,a3,a4,a5,a6,a7]};"
+    },
+    {
+      "number": 405,
+      "id": "vcell_b7bee93700d8a03c_405",
+      "source": "misnl=mis//.f2l"
+    }
+  ],
+  "classification": "reduced_input",
+  "adaptation": "Flatten G[1,{indices}] to G[1,indices] for the current scalar-expression DAG; supply two authored master-integral symbols. Test basis-label replacement only, not FIRE/LiteRed reduction.",
+  "dependencies": {
+    "original_notebook": [
+      "FIRE6",
+      "LiteRed",
+      "external integral/rule tables and definitions"
+    ],
+    "selected_reduced_task": []
+  },
+  "original_notebook_replayed": false
+}

@@ -98,27 +98,29 @@ ENTRIES = [
                   "%ws\n(x^2 + y) @ subst(x -> 3, y -> 1)\nx^2 + y @ subst(x -> 3)\nm := 3\nT(v) := m v^2 / 2 @ uses(m)\nm := 100\nT(2)"]},
           related=["subst", "lam", "cond", "solve", "class", "module", "replace", "simplify"], guides=G, setup=S),
 
-    entry("assume", [("assume(r > 0, M > 0)", "makes the names positive symbols for the rest of the script.")],
+    entry("assume", [("assume(r > 0, M > 0)", "adds persistent facts to this interpreter.")],
           module="wolfsymb.script",
-          details=["Each argument is a condition on a name: `x > 0` or `x >= 0` (positive), `x < 0` or `x <= 0` (negative), the "
-                   "mirrored forms `0 < x`, `element(x, reals)` or `element(x, integers)`. Several conditions are separated by commas "
+          details=["Each argument is a condition: `x > 0` (positive), `x >= 0` (nonnegative), `x < 0` (negative), `x <= 0` (nonpositive), the "
+                   "mirrored forms, rational intervals, exclusions, or `element(x, reals | integers | complexes)`. Several conditions are separated by commas "
                    "or `&&`. Afterwards `simplify`, `sqrt` identities and `integrate` use the assumption: "
                    "`simplify(sqrt(r^2))` is `r`, and `simplify(sqrt(x^2))` is `-x` after `assume(x < 0)`.",
                    "Mathematica: `$Assumptions = r > 0`; the scoped version is `assuming`. The attribute `@ assume(...)` works on any expression "
                    "and follows a function's parameter: after `R(r) := simplify(sqrt(r^2)) @ assume(r > 0)`, `R(q)` is `q` for any argument q.",
-                   "The conditions are on bare names (no `x + y > 0`); anything else raises an error that lists the accepted forms."],
+                   "Composite constraints are retained as residual conditions; only conservative algebraic/interval consequences are inferred. Supported contradictions raise E_ASSUMPTION."],
           examples={"Basic examples": ["%ws\nsimplify(sqrt(r^2))\nassume(r > 0)\nsimplify(sqrt(r^2))\nsimplify(sqrt(s^2))"],
                     "Several names": ["%ws\nassume(M > 0, b > 0)\nsimplify(sqrt(M^2 b^2))"],
                     "Other conditions": ["%ws\nassume(x < 0 && element(n, integers))\nsimplify(sqrt(x^2))"],
                     "As an attribute": ["%ws\nR(r) := simplify(sqrt(r^2)) @ assume(r > 0)\nR(q)\nsimplify(sqrt(q^2))"]},
           related=["assuming", "simplify"], guides=G, setup=S),
 
-    entry("assuming", [("assuming(conditions, body)", "the value of body, simplified once more with the conditions' names positive when body ends in `simplify(...)`.")],
-          module="wolfsymb.script", aliases=["Assuming"],
-          details=["Mathematica: `Assuming[x > 0, Simplify[...]]`. The conditions `x > 0` (joined with `&&`) make the "
-                   "names positive for this one result only; other kinds of conditions are accepted and only documentation.",
-                   "If body is not a call of `simplify`, its value is returned unchanged."],
-          examples={"Basic examples": ["%ws\nassuming(x > 0, simplify(sqrt(x^2)))\nsimplify(sqrt(x^2))"],
+    entry("assuming", [("assuming(conditions, body)", "script form: evaluate and refine the body under scoped facts."),
+                       ("with assuming(*conditions): ...", "Python context manager: scoped facts for refinement, simplification, solve and integrate.")],
+          module="wolfsymb.assumptions", aliases=["Assuming"],
+          details=["Facts are active before the body evaluates. Nested scopes intersect; contradictions raise E_ASSUMPTION and exceptions restore the outer scope.",
+                   "Native symbol flags and immutable fact fingerprints separate cache entries. Scopes do not declare global symbols or leak into another interpreter/thread.",
+                   "Unknown conditions remain residual constraints; they are not silently ignored or treated as a general satisfiability proof."],
+          examples={"Basic examples": ["%ws\nassuming(x > 0, simplify(sqrt(x^2)))\nsimplify(sqrt(x^2))",
+                                       "from wolfsymb import assuming, refine, sqrt, symbol\nx = symbol('x')\nwith assuming('x<0'):\n    result = refine(sqrt(x*x))\nresult"],
                     "Several names": ["%ws\nassuming(a > 0 && b > 0, simplify(sqrt(a^2 b^2)))"]},
           related=["assume", "simplify"], guides=G, setup=S),
 

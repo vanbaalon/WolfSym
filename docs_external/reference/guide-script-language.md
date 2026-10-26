@@ -10,8 +10,8 @@ Binder variables (`k` in `table[k : ...]`, `x` in `lim[x -> a]`) are always loca
 ## Definitions and operators
 
 - [`operators`](operators.md) — binds a value (immutable; a rebinding replaces the name).
-- [`assume`](assume.md) — makes the names positive symbols for the rest of the script.
-- [`assuming`](assuming.md) — the value of body, simplified once more with the conditions' names positive when body ends in `simplify(...)`.
+- [`assume`](assume.md) — adds persistent facts to this interpreter.
+- [`assuming`](assuming.md) — script form: evaluate and refine the body under scoped facts.
 - [`setCase`](setCase.md) — defines f at the evaluated arguments (a, b) to be value.
 - [`setPart`](setPart.md) — m with part i replaced by v, assigned back to m.
 - [`clear`](clear.md) — the names lose their values and definitions and are plain symbols again.

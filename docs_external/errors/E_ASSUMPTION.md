@@ -2,16 +2,19 @@
 
 **Class:** `AssumptionError` (`WolfSymbError`, `ValueError`, `Exception`)
 
-An unknown or unsupported assumption on a symbol.
+An invalid symbol declaration or inconsistent scoped assumption set.
 
 ## Causes
 
 - A misspelt assumption keyword.
-- A negated assumption (`positive=False`).
+- A negated declaration (`positive=False`).
+- Contradictory sign, rational-interval, integer or exclusion facts in a nested scope.
 
 ## Fixes
 
-- Known: positive, negative, nonnegative, nonzero, real, integer (the message lists them).
+- Native flags: positive, negative, nonnegative, nonzero, real, integer.
+- Check interval endpoints: x>=0 includes zero; x>0 excludes it. Nested scopes intersect rather than override.
+- Use Assumptions.ask for three-valued inference; residual constraints do not imply general satisfiability.
 
 ## Example
 

@@ -19,6 +19,17 @@ __all__ = ["ERRORS", "suggest", "usage_hint", "option_hint", "check_call", "enri
 # code -> meaning, causes, fixes, example (Python with `w` = wolfsymb, or %ws script; None: not triggered
 # by ordinary input). Every class in wolfsymb.errors has an entry (tests/unit/test_errors.py).
 ERRORS = {
+    "E_MMA_COMPAT": dict(
+        meaning="A Mathematica calculation requests unsupported semantics; it was not silently approximated.",
+        causes=["An unsupported System function, option, held construct or package dependency."],
+        fixes=["Inspect convert_report() for source locations and the retained input tree.",
+               "Use a supported form or keep the conversion inert until the dependency is implemented."],
+        example='%ws\nmmaUnsupported("NIntegrate", "not implemented")'),
+    "E_REPLACE_LIMIT": dict(
+        meaning="ReplaceRepeated reached a cycle or exhausted its iteration budget.",
+        causes=["Rules cycle between expressions or continue to grow the expression."],
+        fixes=["Check rule orientation and termination; set an explicit finite MaxIterations."],
+        example='%ws\nreplaceRepeated(x, {x -> y, y -> x})'),
     "E_UNKNOWN": dict(
         meaning="The base code of WolfSymbError; not raised directly.",
         causes=["Code catching `WolfSymbError` sees the specific code of the subclass instead."],
@@ -65,9 +76,12 @@ ERRORS = {
         fixes=["Use letters and digits (`ab`, `a1`); declare a function once."],
         example='w.symbol("a_b")'),
     "E_ASSUMPTION": dict(
-        meaning="An unknown or unsupported assumption on a symbol.",
-        causes=["A misspelt assumption keyword.", "A negated assumption (`positive=False`)."],
-        fixes=["Known: positive, negative, nonnegative, nonzero, real, integer (the message lists them)."],
+        meaning="An invalid symbol declaration or inconsistent scoped assumption set.",
+        causes=["A misspelt assumption keyword.", "A negated declaration (`positive=False`).",
+                "Contradictory sign, rational-interval, integer or exclusion facts in a nested scope."],
+        fixes=["Native flags: positive, negative, nonnegative, nonzero, real, integer.",
+               "Check interval endpoints: x>=0 includes zero; x>0 excludes it. Nested scopes intersect rather than override.",
+               "Use Assumptions.ask for three-valued inference; residual constraints do not imply general satisfiability."],
         example='w.symbol("x", happy=True)'),
     "E_CONTEXT_MISMATCH": dict(
         meaning="Expressions from different contexts (characteristic, conventions) were combined.",

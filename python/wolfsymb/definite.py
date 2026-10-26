@@ -828,7 +828,8 @@ class Problem:
 def integrate_definite(f, x, a, b, assume=None):
     """The definite integral of f over (a, b) by contour integration, hyperlogarithms, parametric methods
     or (last) numerical identification; None when no method applies (the caller continues)."""
-    key = (f, x, str(a), str(b), str(assume))
+    from .assumptions import current_assumptions
+    key = (f, x, str(a), str(b), str(assume), current_assumptions().fingerprint)
     active = _ACTIVE.get()
     if key in active:
         return None

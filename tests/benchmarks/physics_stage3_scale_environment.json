@@ -1,0 +1,12 @@
+{
+  "date": "2026-10-26",
+  "hardware": "Apple M5 Max, 18 CPU cores, 40 GPU cores, 128 GiB RAM",
+  "cpu_contention_observed": true,
+  "unrelated_python_cpu_percent_observed": [
+    759.0,
+    767.1
+  ],
+  "unrelated_process_modified": false,
+  "thermal_warning_reported": false,
+  "notes": "Final CPU/GPU and Mathematica repeat timings were collected with a separate multi-core Python workload present. First-pass timings are retained; no timing adjustment or cross-run best-of selection was used."
+}

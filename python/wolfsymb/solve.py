@@ -585,8 +585,83 @@ def _dedupe(cs):
     return out
 
 
+class AssumedSolutions:
+    """Exact candidate solutions with residual conditions aligned with exact().
+
+    Proved-false candidates are removed. Unknown conditions remain explicit;
+    numerical/spectral methods are intentionally not delegated to an unfiltered
+    underlying result. Use the original solver without assumptions for those.
+    """
+    def __init__(self, rows, conditions, facts):
+        self._rows = rows
+        self.conditions = tuple(conditions)
+        self.assumptions = facts
+
+    def exact(self):
+        """Return exact candidates; conditions[k] applies to candidate k."""
+        return [dict(row) for row in self._rows]
+
+    def __len__(self):
+        return len(self._rows)
+
+
 @_accepts_budget
-def solve(equations, unknowns):
+def solve(equations, unknowns, *, assumptions=None, report=False):
+    """Solve polynomial equations, optionally filtering under scoped assumptions.
+
+    With facts, returns AssumedSolutions with exact candidates and residual
+    conditions. Without facts, the existing Solutions/ParametricSolutions API is
+    unchanged. report=True retains input restrictions and per-candidate conditions.
+    """
+    from . import api
+    from .assumptions import Assumptions, current_assumptions, filter_solutions
+    from .domain import domain_info
+    facts = Assumptions(current_assumptions(), assumptions)
+    equations = list(equations)
+    unknowns = list(unknowns)
+    required = []
+    if facts.predicates or report:
+        for e in equations:
+            parts = e if isinstance(e, tuple) else [e]
+            for p in parts:
+                if isinstance(p, str):
+                    parts_ = p.split("==")
+                    required += [c for part in parts_ for c in domain_info(parse(part)).conditions()]
+                else:
+                    required += domain_info(p).conditions()
+            if len(unknowns) == 1:
+                u = symbol(unknowns[0]) if isinstance(unknowns[0], str) else unknowns[0]
+                if isinstance(e, str):
+                    pair = e.split("==")
+                    form = parse(pair[0]) - parse(pair[1]) if len(pair) == 2 else parse(e)
+                elif isinstance(e, tuple):
+                    form = _as_expr(e[0]) - _as_expr(e[1])
+                else:
+                    form = _as_expr(e)
+                try:
+                    cs = api.coefficients(api.numerator(api.together(form)), u)
+                    leading = cs[max(cs)] if cs else number(0)
+                    if api.free_symbols(leading):
+                        required.append(api.ne(leading, 0))
+                except UnsupportedDomainError:
+                    pass
+        if any(facts.ask(p) is False for p in required):
+            raise UnsupportedDomainError("assumptions select an excluded or nongeneric solve domain; specialize the equations first")
+    result = _solve_unscoped(equations, unknowns)
+    if not facts.predicates and not report:
+        return result
+    if isinstance(result, ParametricSolutions):
+        generic = [api.ne(c, 0) for c in result.conditions]
+        if any(facts.ask(p) is False for p in generic):
+            raise UnsupportedDomainError("assumptions select a nongeneric parameter locus; specialize the equations or use cases()")
+        required += generic
+    rows, residuals = filter_solutions(result.exact(), facts, required)
+    value = AssumedSolutions(rows, residuals, facts)
+    return {"value": value, "assumptions": list(facts.predicates), "residual_assumptions": list(facts.residual),
+            "required_conditions": required, "solution_conditions": residuals} if report else value
+
+
+def _solve_unscoped(equations, unknowns):
     """Solutions of a polynomial system with rational coefficients (equations are
     expressions equal to zero, or (lhs, rhs) pairs).
 

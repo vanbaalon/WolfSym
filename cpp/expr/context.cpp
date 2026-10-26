@@ -289,6 +289,11 @@ Context* Context::default_context() {
 }
 
 Expr Context::intern(std::unique_ptr<Node> cand) {
+    if(cand->kind==Kind::Number) {
+        auto& value=static_cast<NumberNode&>(*cand).value;
+        if(value.is_integer() && !COEFF_IS_MPZ(*fmpq_numref(value.re())))
+            return intern_number(std::move(value));
+    }
     cand->ctx = this;
     cand->hash = compute_hash(*cand);
     Shard& s = shards_[cand->hash % kShards];
@@ -339,8 +344,13 @@ void Context::really_dispose(const Node* n) {
     {
         std::lock_guard<std::mutex> lock(s.mu);
         if (n->rc.load(std::memory_order_acquire) != 0) return;
-        auto it = s.table.find(n);
-        if (it != s.table.end() && *it == n) s.table.erase(it);
+        if(n->kind==Kind::Number && static_cast<const NumberNode*>(n)->value.is_integer() &&
+           !COEFF_IS_MPZ(*fmpq_numref(static_cast<const NumberNode*>(n)->value.re()))) {
+            s.integers.erase(*fmpq_numref(static_cast<const NumberNode*>(n)->value.re()),n);
+        } else {
+            auto it = s.table.find(n);
+            if (it != s.table.end() && *it == n) s.table.erase(it);
+        }
     }
     delete n;
 }
@@ -349,7 +359,7 @@ size_t Context::live_nodes() const {
     size_t total = 0;
     for (size_t i = 0; i < kShards; ++i) {
         std::lock_guard<std::mutex> lock(shards_[i].mu);
-        total += shards_[i].table.size();
+        total += shards_[i].table.size() + shards_[i].integers.size();
     }
     return total;
 }

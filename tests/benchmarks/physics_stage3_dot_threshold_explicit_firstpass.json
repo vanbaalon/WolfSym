@@ -1,0 +1,72 @@
+{
+  "protocol": "7 batches of 30 calls; first warmup; exact Expr inputs; compact includes packing both inputs and product; shared CPU load",
+  "seed": 612,
+  "results": [
+    {
+      "n": 2,
+      "output_entries": 4,
+      "list_ms": 0.0014847338510056336,
+      "compact_one_shot_ms": 0.0015597324818372726
+    },
+    {
+      "n": 4,
+      "output_entries": 16,
+      "list_ms": 0.003954166701684396,
+      "compact_one_shot_ms": 0.0019750014568368597
+    },
+    {
+      "n": 8,
+      "output_entries": 64,
+      "list_ms": 0.013040301079551378,
+      "compact_one_shot_ms": 0.003595832580079635
+    },
+    {
+      "n": 12,
+      "output_entries": 144,
+      "list_ms": 0.03234999797617395,
+      "compact_one_shot_ms": 0.006947231789429983
+    },
+    {
+      "n": 16,
+      "output_entries": 256,
+      "list_ms": 0.05278613340730469,
+      "compact_one_shot_ms": 0.009672235076626142
+    },
+    {
+      "n": 24,
+      "output_entries": 576,
+      "list_ms": 0.14465556402380267,
+      "compact_one_shot_ms": 0.024068064521998167
+    },
+    {
+      "n": 32,
+      "output_entries": 1024,
+      "list_ms": 0.22297359925384322,
+      "compact_one_shot_ms": 0.04029859943936268
+    },
+    {
+      "n": 48,
+      "output_entries": 2304,
+      "list_ms": 0.49245556583628053,
+      "compact_one_shot_ms": 0.06970553270851572
+    },
+    {
+      "n": 64,
+      "output_entries": 4096,
+      "list_ms": 0.8790402673184872,
+      "compact_one_shot_ms": 0.12848613550886512
+    },
+    {
+      "n": 96,
+      "output_entries": 9216,
+      "list_ms": 2.109670833063622,
+      "compact_one_shot_ms": 0.2899222347574929
+    },
+    {
+      "n": 128,
+      "output_entries": 16384,
+      "list_ms": 3.7566763698123395,
+      "compact_one_shot_ms": 0.5085375004758437
+    }
+  ]
+}

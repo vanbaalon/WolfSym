@@ -7,8 +7,9 @@ FacetIR Surface syntax for the .ws interpreter: assignments and pattern definiti
 (f[x_] := ... becomes f(x) := ..., memoised definitions f[n_] := f[n] = ... become plain ones since
 script functions are memoised), Module/Block/With as block(local(...), ...), Table/Sum/Product/Do
 as binder forms, Part with 1-based part(...), pure functions as lambdas, decimals as exact
-fractions, Greek letters spelled out. Graphics are dropped (as comments); functions without a
-WolfSymb counterpart are kept by name, so running the script reports them.
+fractions, Greek letters spelled out. Unsupported recognized built-ins and mathematical options
+reject execution; convert_report retains their original syntax and source diagnostics. Arbitrary
+user functions remain symbolic and are reported as partial, not mathematically validated.
 """
 
 from __future__ import annotations
@@ -17,12 +18,37 @@ import json
 import re
 import sys
 import unicodedata
+from contextvars import ContextVar
+from pathlib import Path
 from fractions import Fraction
 
 from . import _core
 from .mathematica import parse_program
 
-__all__ = ["convert_text", "convert_notebook", "convert_tree", "main"]
+__all__ = ["convert_text", "convert_notebook", "convert_tree", "convert_report", "main"]
+
+_REPORT = ContextVar("mathematica_conversion_report", default=None)
+_SYSTEM = set(json.loads(Path(__file__).with_name("_mathematica_system_symbols.json").read_text())["symbols"])
+_SYSTEM.update("NDSolveValue ParametricNDSolve DiracDelta FourierTransform InverseFourierTransform "
+               "LaplaceTransform InverseLaplaceTransform HeunG MeijerG GegenbauerC DedekindEta".split())
+
+
+def _string(value):
+    return {"atom": "str", "value": value}
+
+
+def _note(status, kind, head, message, tree):
+    state = _REPORT.get()
+    issue = {"status": status, "kind": kind, "head": head, "message": message, "input_tree": tree}
+    if state is not None:
+        issue["where"] = dict(state["where"])
+        state["diagnostics"].append(issue)
+    return issue
+
+
+def _unsupported(head, tree, message, kind="function"):
+    issue = _note("unsupported", kind, head, message, tree)
+    return C("mmaUnsupported", _string(head), _string(json.dumps(issue, ensure_ascii=False)))
 
 
 def S(name):
@@ -48,8 +74,9 @@ class Untranslatable(Exception):
 _SAME = {
     "Plus": "+", "Times": "*", "Power": "^", "Divide": "/", "List": "list", "Equal": "=", "Unequal": "!=",
     "Less": "<", "Greater": ">", "LessEqual": "<=", "GreaterEqual": ">=", "And": "&&", "Or": "||",
-    "Rule": "->", "RuleDelayed": "->", "ReplaceAll": "/.", "ReplaceRepeated": "/.", "SameQ": "=",
-    "Simplify": "simplify", "FullSimplify": "simplify", "Expand": "expand", "ExpandAll": "expand",
+    "Rule": "mmaRule", "RuleDelayed": "mmaRuleDelayed", "ReplaceAll": "mmaReplaceAll", "ReplaceRepeated": "replaceRepeated", "SameQ": "=",
+    "Simplify": "simplify", "FullSimplify": "fullSimplify", "Refine": "refine", "ComplexExpand": "complexExpand",
+    "Element": "element", "Expand": "expand", "ExpandAll": "expand",
     "Factor": "factor", "Together": "together", "Apart": "apart", "Cancel": "cancel", "Collect": "collect",
     "Coefficient": "coefficient", "CoefficientList": "coefficientList", "PowerExpand": "powerExpand",
     "Numerator": "numerator", "Denominator": "denominator", "Variables": "variables",
@@ -63,7 +90,7 @@ _SAME = {
     "Factorial": "factorial", "Gamma": "gamma", "Zeta": "zeta", "PolyGamma": "polygamma",
     "Pochhammer": "pochhammer", "Sqrt": "sqrt", "Exp": "exp", "Log": "log", "Sin": "sin", "Cos": "cos",
     "Tan": "tan", "Sinh": "sinh", "Cosh": "cosh", "Tanh": "tanh", "ArcSin": "asin", "ArcCos": "acos",
-    "ArcSinh": "asinh", "ArcCosh": "acosh", "ArcTanh": "atanh", "Abs": "abs", "Re": "re", "Im": "im", "Conjugate": "conjugate", "Arg": "arg", "Piecewise": "piecewise", "Max": "max",
+    "ArcSinh": "asinh", "ArcCosh": "acosh", "ArcTanh": "atanh", "Abs": "abs", "Re": "mmaRe", "Im": "mmaIm", "Conjugate": "mmaConjugate", "Arg": "arg", "Piecewise": "piecewise", "Max": "max",
     "Min": "min", "Mod": "mod", "EvenQ": "evenQ", "OddQ": "oddQ", "N": "N", "Print": "show",
     "Chop": "chop", "Rationalize": "rationalize", "Count": "count", "MemberQ": "memberQ",
     "FreeQ": "freeQ", "DeleteDuplicates": "deleteDuplicates", "Union": "union", "Complement": "complement",
@@ -103,16 +130,34 @@ _SAME = {
 _FUNCTION_ARGS = {"Map": [0], "ParallelMap": [0], "MapAt": [0], "Select": [1], "Fold": [0], "FoldList": [0], "Nest": [0],
                   "NestList": [0], "Array": [0], "Outer": [0], "Scan": [0], "SortBy": [1], "Composition": None,
                   "MapThread": [0], "Sort": [1], "Count": [], "MapIndexed": [0], "FixedPoint": [0]}
-# options of built-in functions that do not change an exact result (Assumptions become assuming(...))
-_OPTIONS = {"Assumptions", "GenerateConditions", "Method", "WorkingPrecision", "PrecisionGoal", "AccuracyGoal",
-            "MaxIterations", "MaxRecursion", "TimeConstraint", "ComplexityFunction", "VerifySolutions",
-            "Analytic", "PrincipalValue", "MaxSteps", "StepMonitor", "EvaluationMonitor", "Heads",
-            "ImageSize", "PlotRange", "PlotStyle", "AxesLabel", "PlotLegends", "Frame", "Background"}
+_SAME.update({"LinearSolve": "linearSolve", "NullSpace": "nullSpace", "MatrixRank": "matrixRank",
+              "RowReduce": "rowReduce", "CoefficientArrays": "coefficientArrays", "SparseArray": "sparseArray",
+              "MatrixPower": "matrixPower", "LatticeReduce": "latticeReduce"})
+# Options are recognized only at option positions of the named operation. Rule
+# data in ReplaceAll, lists and user functions must never be mistaken for options.
+_OPTION_START = {h: 1 for h in ("Simplify", "FullSimplify", "Refine", "FunctionExpand", "ComplexExpand", "N")}
+_OPTION_START.update({h: 2 for h in ("Integrate", "Sum", "Product", "Solve", "NSolve", "Reduce",
+    "FindRoot", "Series", "Limit", "DSolve", "NDSolve", "NIntegrate", "GroebnerBasis", "Eliminate",
+    "FindMinimum", "NMinimize", "ReplaceRepeated")})
+_OPTION_START.update({h: 1 for h in ("LinearSolve", "NullSpace", "MatrixRank", "RowReduce", "LatticeReduce")})
+_OPTION_START.update({"CoefficientArrays": 2, "MatrixPower": 2, "SparseArray": 2})
+_OPTION_CONTRACTS = {"Simplify": {"Assumptions": "scoped_assumptions"},
+                     "FullSimplify": {"Assumptions": "scoped_assumptions"},
+                     "Refine": {"Assumptions": "scoped_assumptions"},
+                     "Solve": {"Assumptions": "scoped_assumptions"},
+                     "Integrate": {"Assumptions": "scoped_assumptions"},
+                     "ReplaceRepeated": {"MaxIterations": "iteration_limit"}}
+_DISPLAY_OPTIONS = set("ImageSize PlotRange PlotStyle AxesLabel PlotLegends Frame Background PlotLabel "
+                       "FrameLabel LabelStyle AxesStyle FrameStyle ImagePadding AspectRatio".split())
 # wrappers that are the identity for a script (display, timing, messages)
 _IDENTITY = {"MatrixForm", "TableForm", "Short", "Shallow", "Quiet", "Timing", "AbsoluteTiming", "Monitor",
              "Echo", "EchoFunction", "Evaluate", "Hold", "HoldForm", "Unevaluated", "TraditionalForm",
              "StandardForm", "InputForm", "FullForm", "Grid", "Column", "Row", "Style", "Framed", "Panel",
              "Labeled", "Tooltip", "Defer", "Activate", "Inactivate"}
+_HELD = {"Hold", "HoldForm", "HoldComplete", "Unevaluated", "Evaluate", "Defer", "Activate", "Inactivate",
+         "Inactive", "SetAttributes", "SetOptions", "OptionsPattern", "OptionValue", "UpSet", "UpSetDelayed",
+         "Timing", "AbsoluteTiming", "Monitor", "EchoFunction"}
+_IDENTITY -= _HELD
 # statements a script does not need (session management)
 _SKIP = {"Needs", "Get", "SetDirectory", "Off", "On", "SetAttributes",
          "Protect", "Unprotect", "SetOptions", "ParallelNeeds", "LaunchKernels", "DistributeDefinitions",
@@ -201,6 +246,8 @@ def conv(t, ctx=None):
     if "atom" in t:
         kind, v = t["atom"], t["value"]
         if kind == "sym":
+            if v.startswith("System`"):
+                v = v[7:]
             if v in _CONSTANTS:
                 return _CONSTANTS[v]
             if v == "Null":
@@ -210,9 +257,20 @@ def conv(t, ctx=None):
             return _real(v)
         return dict(t)
     head, args = t["head"], t["args"]
+    explicit_system = head.startswith("System`")
+    if explicit_system:
+        head = head[7:]
+        t = {**t, "head": head}
+    if head in _HELD:
+        return _unsupported(head, t, "held/evaluation-sensitive semantics are not implemented", "evaluation")
+    if head in ("Get", "Needs", "ParallelNeeds"):
+        return _unsupported(head, t, "package definitions are unavailable to WolfSymb", "dependency")
+    if head == "Assuming" and len(args) != 2:
+        return _unsupported(head, t, "Assuming requires conditions and a body", "evaluation")
     if head == "Call":
         return conv_apply(args[0], args[1:])
     if head in _IDENTITY:
+        _note("partial", "presentation", head, "presentation/timing wrapper is not reproduced", t)
         return conv(args[0]) if args else C("void")
     if head in ("Plus", "Times") and len(args) == 1 and args[0].get("atom") == "sym" and _sequence_names \
             and args[0]["value"] in _sequence_names[-1]:
@@ -222,21 +280,47 @@ def conv(t, ctx=None):
         return plus(args)
     if head == "Power" and args[0] == S("E"):
         return C("exp", conv(args[1]))
-    if head in _SAME or head in _SPECIAL:
-        assumptions = None
-        kept = []
-        for a in args:
-            if a.get("head") in ("Rule", "RuleDelayed") and a["args"][0].get("atom") == "sym" \
-                    and a["args"][0]["value"] in _OPTIONS:
-                if a["args"][0]["value"] == "Assumptions":
-                    assumptions = a["args"][1]
-                continue      # options for display or numerics: the scripts are exact
-            kept.append(a)
-        if head in ("Simplify", "FullSimplify", "Refine", "FunctionExpand") and len(kept) == 2:
-            assumptions, kept = kept[1], kept[:1]       # Simplify[e, assumptions]
-        if assumptions is not None:
-            return C("assuming", conv(assumptions), conv({"head": head, "args": kept}))
+    if head in _OPTION_START:
+        kept, opts = [], []
+        for i, a in enumerate(args):
+            option_head = a.get("head", "").removeprefix("System`")
+            if i >= _OPTION_START[head] and option_head in ("Rule", "RuleDelayed"):
+                opts.append({**a, "head": option_head})
+            else:
+                kept.append(a)
+        if head in ("Simplify", "FullSimplify", "Refine") and len(kept) == 2:
+            opts.append(C("Rule", S("Assumptions"), kept.pop()))
+        if opts:
+            names = [a["args"][0].get("value", "<computed>").removeprefix("System`") for a in opts]
+            if len(set(names)) != len(names):
+                return _unsupported(head, t, "duplicate options are not supported", "option")
+            for a, name in zip(opts, names):
+                if a["head"] == "RuleDelayed" or name not in _OPTION_CONTRACTS.get(head, {}):
+                    return _unsupported(head, t, f"option {name} is retained but unsupported for {head}", "option")
+            for a, name in zip(opts, names):
+                action = _OPTION_CONTRACTS.get(head, {}).get(name)
+                value = a["args"][1]
+                if action == "scoped_assumptions":
+                    return C("assuming", conv(value), conv({"head": head, "args": kept}))
+                if action == "iteration_limit":
+                    if value.get("atom") != "int" or not 0 <= int(value["value"]) <= 1000000:
+                        return _unsupported(head, t, "MaxIterations requires an integer from 0 to 1000000", "option")
+                    return C("replaceRepeated", *[conv(a) for a in kept], conv(value))
         args = kept
+    if head == "ComplexExpand" and len(args) == 2:
+        if args[1].get("head") != "List" or any(a.get("atom") != "sym" for a in args[1].get("args", [])):
+            return _unsupported(head, t, "complex variables must be an explicit symbol list; patterns are unsupported", "evaluation")
+    if head == "SparseArray":
+        if len(args) not in (2, 3) or args[0].get("head") != "List" or args[1].get("head") != "List":
+            return _unsupported(head, t, "requires explicit index-list rules and explicit dimensions", "evaluation")
+        for rule in args[0]["args"]:
+            if rule.get("head") != "Rule" or rule["args"][0].get("head") != "List" or any(
+                    i.get("atom") != "int" for i in rule["args"][0]["args"]):
+                return _unsupported(head, t, "only explicit integer indices are supported; patterns and delayed rules are unsupported", "evaluation")
+    if head in {"LinearSolve", "NullSpace", "MatrixRank", "RowReduce", "CoefficientArrays", "MatrixPower", "LatticeReduce"}:
+        arities = {"LinearSolve": (1, 2), "CoefficientArrays": (2,), "MatrixPower": (2,)}
+        if len(args) not in arities.get(head, (1,)):
+            return _unsupported(head, t, "unsupported matrix operation signature", "evaluation")
     if head in _FUNCTION_ARGS:
         positions = _FUNCTION_ARGS[head]
         args = [function_value(a) if positions is None or k in positions else a for k, a in enumerate(args)]
@@ -244,15 +328,58 @@ def conv(t, ctx=None):
             return composition(args)
         args = [a if isinstance(a, _Converted) else a for a in args]
     if head in _SAME:
-        return C(_SAME[head], *[_conv_arg(a) for a in args])
+        return _with_source_domain(head, args, C(_SAME[head], *[_conv_arg(a) for a in args]))
     fn = _SPECIAL.get(head)
     if fn is not None:
-        return fn(args)
+        return _with_source_domain(head, args, fn(args))
     if head in _PLOTS:
         return plot_call(head, args)
     if head in _GRAPHICS:
         raise Untranslatable(f"graphics: {head}")
+    if head in _SYSTEM or explicit_system:
+        return _unsupported(head, t, "recognized System function has no computational converter implementation")
+    _note("partial", "user_function", head, "user-defined or unknown function; computation depends on its definition", t)
     return C(ident(head), *[conv(a) for a in args])
+
+
+def _source_restrictions(t):
+    """Restrictions from source syntax before exact arithmetic cancels factors."""
+    h, a = t.get("head", "").removeprefix("System`"), t.get("args", [])
+    result = []
+    if h == "Divide" and len(a) == 2:
+        result.append(C("Unequal", a[1], I_(0)))
+    if h == "Power" and len(a) == 2:
+        def rational(t):
+            if t.get("atom") == "int":
+                return Fraction(t["value"])
+            if t.get("head") == "Divide":
+                left, right = (rational(x) for x in t["args"])
+                return left / right if left is not None and right else None
+            return None
+        power = rational(a[1])
+        if power is not None and power < 0:
+            result.append(C("Unequal", a[0], I_(0)))
+    if h == "Log" and len(a) == 1:
+        result.append(C("Unequal", a[0], I_(0)))
+    for x in a:
+        result.extend(_source_restrictions(x))
+    return list({json.dumps(x, sort_keys=True): x for x in result}.values())
+
+
+def _with_source_domain(head, args, translated):
+    if head not in ("Simplify", "FullSimplify", "Refine", "Solve", "Integrate", "LinearSolve", "NullSpace",
+                    "MatrixRank", "RowReduce", "MatrixPower", "Inverse", "Det") or not args:
+        return translated
+    operand = C("List", *args[:2]) if head == "LinearSolve" else args[0]
+    restrictions = _source_restrictions(operand)
+    def changes_scope(t):
+        h = t.get("head", "").removeprefix("System`")
+        return h in {"Set", "SetDelayed", "AddTo", "SubtractFrom", "TimesBy", "DivideBy", "Increment",
+                     "Decrement", "PreIncrement", "PreDecrement", "Module", "With", "Block", "Function",
+                     "Table", "Sum", "Product", "Integrate"} or any(changes_scope(a) for a in t.get("args", []))
+    if restrictions and changes_scope(operand):
+        return _unsupported(head, C(head, *args), "source-domain capture requires a pointwise expression without nested bindings or side effects", "domain")
+    return C("withDomain", C("list", *[conv(c) for c in restrictions]), translated) if restrictions else translated
 
 
 # plots with a script counterpart: same iterator form {x, a, b}; options mapped to the script's names
@@ -264,11 +391,14 @@ _PLOT_OPTIONS = {"PlotLabel": "title", "PlotPoints": "samples", "ImageSize": "wi
 
 def plot_call(head, args):
     """Plot[f, {x, a, b}, opts] -> plot(f, list(x, a, b), "title" -> ...); options without a script
-    counterpart are dropped; Show[p, q] -> overlayPlot(list(p, q)); GraphicsGrid[{{p, q}}] -> gridPlot."""
+    counterpart are reported as partial; unsupported calculation options reject conversion.
+    Show[p, q] -> overlayPlot(list(p, q)); GraphicsGrid[{{p, q}}] -> gridPlot."""
     kept, opts = [], []
     for a in args:
-        if a.get("head") in ("Rule", "RuleDelayed") and a["args"][0].get("atom") == "sym":
-            name = a["args"][0]["value"]
+        if a.get("head", "").removeprefix("System`") in ("Rule", "RuleDelayed") and a["args"][0].get("atom") == "sym":
+            if a["head"].removeprefix("System`") == "RuleDelayed":
+                return _unsupported(head, C(head, *args), "delayed plot options are unsupported", "option")
+            name = a["args"][0]["value"].removeprefix("System`")
             if name == "AxesLabel" and a["args"][1].get("head") == "List" and len(a["args"][1]["args"]) == 2:
                 opts += [C("->", {"atom": "str", "value": k}, _label(v))
                          for k, v in zip(("xlabel", "ylabel"), a["args"][1]["args"])]
@@ -280,6 +410,10 @@ def plot_call(head, args):
                     else _PLOT_OPTIONS[name]
                 opts.append(C("->", {"atom": "str", "value": key},
                               _label(a["args"][1]) if key == "title" else conv(a["args"][1])))
+            elif name in _DISPLAY_OPTIONS:
+                _note("partial", "presentation", head, f"display option {name} is not reproduced", a)
+            else:
+                return _unsupported(head, C(head, *args), f"plot option {name} is unsupported", "option")
             continue
         kept.append(a)
     target = _PLOTS[head]
@@ -333,8 +467,9 @@ def _conv_arg(a):
 
 def function_value(a):
     """A function argument: a built-in name (Total, First) becomes s1 |-> total(s1)."""
-    if a.get("atom") == "sym" and (a["value"] in _SAME or a["value"] in _SPECIAL):
-        body = conv({"head": a["value"], "args": [S("s1")]})
+    name = a.get("value", "")
+    if a.get("atom") == "sym" and (name in _SAME or name in _SPECIAL or name in _SYSTEM or name.startswith("System`")):
+        body = conv({"head": name, "args": [S("s1")]})
         return _Converted(C("lam", C("binder", S("s1"), S("_")), body))
     return a
 
@@ -721,6 +856,17 @@ def increment(op):
     return f
 
 
+def post_increment(op):
+    def f(args):
+        x = conv(args[0])
+        if x.get("atom") != "sym":
+            return _unsupported("Increment" if op == "+" else "Decrement", args[0],
+                                "post-increment currently requires a symbol target", "evaluation")
+        old = S("mmaPostValue1" if x["value"] == "mmaPostValue" else "mmaPostValue")
+        return C("block", C("local", C(":=", old, x)), C(":=", x, C(op, x, I_(1))), old)
+    return f
+
+
 def apply_(args):
     """f @@ list: the elements become the arguments (Plus @@ v is total(v))."""
     f, lst = args
@@ -820,7 +966,7 @@ _SPECIAL = {
     "DivideBy": increment("/"),
     "AppendTo": lambda a: C(":=", conv(a[0]), C("append", conv(a[0]), conv(a[1]))),
     "PrependTo": lambda a: C(":=", conv(a[0]), C("prepend", conv(a[0]), conv(a[1]))),
-    "Increment": increment("+"), "PreIncrement": increment("+"), "Decrement": increment("-"),
+    "Increment": post_increment("+"), "PreIncrement": increment("+"), "Decrement": post_increment("-"),
     "PreDecrement": increment("-"), "Apply": apply_, "Part": part, "Silent": silent, "Subscript": subscript,
     "Clear": lambda a: clear(a), "ClearAll": lambda a: clear(a), "Remove": lambda a: clear(a),
     "Unset": lambda a: clear(a), "Assuming": lambda a: C("assuming", *[conv(x) for x in a]),
@@ -837,9 +983,8 @@ _SPECIAL = {
 def convert_tree(t) -> str:
     """One statement as script text (raises Untranslatable)."""
     inner = t["args"][0] if t.get("head") == "Silent" else t
-    if inner.get("head") in ("Get", "Needs") and inner["args"] and inner["args"][0].get("atom") == "str":
-        return f"# needs the package {inner['args'][0]['value']} (not available to WolfSymb scripts)"
-    if inner.get("head") in _SKIP:
+    if inner.get("head") in _SKIP - _HELD - {"Get", "Needs", "ParallelNeeds", "Import", "Export"}:
+        _note("partial", "session", inner["head"], "session/display operation is omitted", inner)
         return ""
     if "head" in inner and inner["head"] in _GRAPHICS and inner["head"] not in _PLOTS:
         raise Untranslatable(f"graphics: {inner['head']}")
@@ -849,7 +994,7 @@ def convert_tree(t) -> str:
     return _core.facet_convert(json.dumps(tree), "object", "surface")
 
 
-def convert_notebook(path: str, isolate: bool = False) -> str:
+def convert_notebook(path: str, isolate: bool = False, *, mode: str = "strict", report: bool = False):
     """A .nb notebook (read directly, see wolfsymb.notebook) as a script (isolate: see convert_text)."""
     from .notebook import notebook_cells
     cells = []
@@ -858,29 +1003,65 @@ def convert_notebook(path: str, isolate: bool = False) -> str:
             cells.append(text)     # one cell, blank lines inside it included
         else:
             cells.append(f"(* {kind if kind in ('Title', 'Subtitle', 'Chapter', 'Section', 'Subsection', 'Subsubsection') else 'Text'}: {text} *)")
-    return _convert_cells(cells, path, isolate)
+    result = _convert_cells_report(cells, path, isolate, mode)
+    return result if report else result["script"]
 
 
-def convert_text(text: str, source: str = "", isolate: bool = False) -> str:
+def convert_text(text: str, source: str = "", isolate: bool = False, *, mode: str = "strict") -> str:
     """InputForm program text (cells separated by blank lines; '(* ... *)' text cells become
     narration) as a script. With isolate, definitions declare what they read (@ uses(...) or
     @ isolated) where that keeps the meaning: every name they read is defined before them and not
     changed afterwards; the others stay late-binding with a comment saying why."""
-    cells, pending = [], None
-    for cell in re.split(r"\n\s*\n", text):
-        if pending is not None:
-            pending += "\n\n" + cell
-            if "*)" in cell:
-                cells.append(pending)
-                pending = None
+    return convert_report(text, source, isolate, mode=mode)["script"]
+
+
+def convert_report(text: str, source: str = "", isolate: bool = False, *, mode: str = "strict") -> dict:
+    """Convert without evaluation, retaining source cells/trees and compatibility diagnostics.
+
+    Strict scripts with unsupported input contain a single rejecting operation;
+    no supported prefix is executed. Inert scripts always reject execution.
+    Source locations identify the complete cell range and statement ordinal,
+    rather than claiming an exact token offset after notebook box conversion.
+    """
+    # Blank lines separate top-level cells, never nested expressions or comments.
+    cells, start, i, depth, comment, quoted = [], 0, 0, 0, 0, False
+    while i < len(text):
+        pair = text[i:i + 2]
+        if quoted:
+            if text[i] == "\\":
+                i += 2
+                continue
+            if text[i] == '"':
+                quoted = False
+        elif comment:
+            if pair == "(*":
+                comment += 1
+                i += 2
+                continue
+            if pair == "*)":
+                comment -= 1
+                i += 2
+                continue
+        elif pair == "(*":
+            comment = 1
+            i += 2
             continue
-        if cell.lstrip().startswith("(*") and cell.count("(*") > cell.count("*)"):
-            pending = cell
-            continue
-        cells.append(cell)
-    if pending is not None:
-        cells.append(pending)
-    return _convert_cells(cells, source, isolate)
+        elif text[i] == '"':
+            quoted = True
+        elif text[i] in "[{(":
+            depth += 1
+        elif text[i] in "]})":
+            depth -= 1
+        elif text[i] == "\n" and depth == 0:
+            separator = re.match(r"\n[ \t\r]*\n(?:[ \t\r]*\n)*", text[i:])
+            if separator:
+                cells.append((text[start:i], text.count("\n", 0, start) + 1))
+                i += separator.end()
+                start = i
+                continue
+        i += 1
+    cells.append((text[start:], text.count("\n", 0, start) + 1))
+    return _convert_cells_report(cells, source, isolate, mode)
 
 
 def _isolate(lines):
@@ -998,9 +1179,32 @@ def _isolate(lines):
 
 
 def _convert_cells(cells, source: str = "", isolate: bool = False) -> str:
+    return _convert_cells_report(cells, source, isolate, "strict")["script"]
+
+
+def _convert_cells_report(cells, source="", isolate=False, mode="strict"):
+    if mode not in ("strict", "inert"):
+        raise ValueError("conversion mode must be 'strict' or 'inert'")
+    state = {"diagnostics": [], "where": {}}
+    token = _REPORT.set(state)
+    try:
+        return _convert_cells_active(cells, source, isolate, mode, state)
+    finally:
+        _REPORT.reset(token)
+
+
+def _convert_cells_active(cells, source, isolate, mode, state):
     lines = [f"# Converted from {source} by wolfsymb.convert (Mathematica InputForm -> .ws)." if source else
              "# Converted by wolfsymb.convert (Mathematica InputForm -> .ws)."]
-    for cell in cells:
+    records, first_line = [], 1
+    for cell_number, cell in enumerate(cells, 1):
+        if isinstance(cell, tuple):
+            cell, first_line = cell
+        where = {"source": source, "cell": cell_number, "line_start": first_line,
+                 "line_end": first_line + cell.count("\n"), "resolution": "cell",
+                 "line_basis": "extracted_cells" if source.endswith(".nb") else "source_text"}
+        first_line += cell.count("\n") + 2
+        original_cell = cell
         cell = cell.strip()
         if not cell or cell == "Null":
             continue
@@ -1013,22 +1217,47 @@ def _convert_cells(cells, source: str = "", isolate: bool = False) -> str:
         try:
             stmts = parse_program(cell)
         except Exception as ex:
+            state["where"] = where
+            _note("unsupported", "syntax", "parse", str(ex), {"source_text": original_cell})
+            records.append({"where": where, "source_text": original_cell, "parsed": False,
+                            "status": "unsupported", "converted": None})
             lines.append(f"# not converted (syntax): {_one_line(cell)}  [{ex}]")
             continue
-        for st in [x for t in stmts for x in _split_statements(t)]:
+        for ordinal, st in enumerate([x for t in stmts for x in _split_statements(t)], 1):
+            state["where"] = {**where, "statement": ordinal}
+            before = len(state["diagnostics"])
+            out = None
             try:
                 out = convert_tree(st)
             except Untranslatable as ex:
+                _note("unsupported", "conversion", st.get("head", "atom"), str(ex), st)
                 lines.append(f"# not converted ({ex}): {_one_line(_show(st))}")
-                continue
             except Exception as ex:  # noqa: BLE001 - recorded in the output
+                _note("unsupported", "conversion", st.get("head", "atom"), f"{type(ex).__name__}: {ex}", st)
                 lines.append(f"# not converted ({type(ex).__name__}: {ex}): {_one_line(_show(st))}")
-                continue
+            issues = state["diagnostics"][before:]
+            status = "unsupported" if any(i["status"] == "unsupported" for i in issues) else "partial" if issues else "supported"
+            records.append({"where": dict(state["where"]), "source_text": original_cell,
+                            "input_tree": st, "parsed": True, "status": status, "converted": out})
+            records[-1]["source_conditions"] = _source_restrictions(st)
             if out:
                 lines.append(out)
     if isolate:
         lines = _isolate(lines)
-    return "\n".join(lines) + "\n"
+    problems = [d for d in state["diagnostics"] if d["status"] == "unsupported"]
+    status = "unsupported" if problems else "partial" if state["diagnostics"] else "supported"
+    executable = not problems and mode == "strict"
+    if not executable:
+        reason = {"mode": mode, "diagnostics": problems,
+                  "reason": "inert conversion" if mode == "inert" else "unsupported source semantics"}
+        guard = _core.facet_convert(json.dumps(C("mmaUnsupported", _string("conversion"),
+                                                _string(json.dumps(reason, ensure_ascii=False)))), "object", "surface")
+        # Nothing after a rejected statement can execute even with --keep-going.
+        lines = [lines[0], guard, "# Original source retained in convert_report(); conversion is not executable."]
+    return {"schema": "wolfsymb-mathematica-compatibility/1", "mode": mode, "status": status,
+            "executable": executable, "executed": False, "validated": False,
+            "source": source, "diagnostics": state["diagnostics"], "statements": records,
+            "script": "\n".join(lines) + "\n"}
 
 
 _STATEMENT_HEADS = {"Set", "SetDelayed", "CompoundExpression", "Silent", "Clear", "ClearAll", "Print",
@@ -1082,14 +1311,19 @@ def _one_line(s, limit=160):
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     isolate = "--isolate" in argv
-    argv = [a for a in argv if a != "--isolate"]
+    report = "--report" in argv
+    mode = "inert" if "--inert" in argv else "strict"
+    argv = [a for a in argv if a not in ("--isolate", "--report", "--inert")]
     if not argv:
-        print("usage: wolfsymb convert [--isolate] file.m [> file.ws]", file=sys.stderr)
+        print("usage: wolfsymb convert [--isolate] [--report] [--inert] file.m", file=sys.stderr)
         return 2
+    unsupported = False
     for path in argv:
         if path.endswith(".nb"):
-            sys.stdout.write(convert_notebook(path, isolate))
-            continue
-        with open(path, encoding="utf-8") as fh:
-            sys.stdout.write(convert_text(fh.read(), path, isolate))
-    return 0
+            result = convert_notebook(path, isolate, mode=mode, report=True)
+        else:
+            with open(path, encoding="utf-8") as fh:
+                result = convert_report(fh.read(), path, isolate, mode=mode)
+        sys.stdout.write(json.dumps(result, ensure_ascii=False) + "\n" if report else result["script"])
+        unsupported |= result["status"] == "unsupported"
+    return 1 if unsupported else 0

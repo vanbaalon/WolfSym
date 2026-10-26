@@ -255,10 +255,10 @@ ENTRIES = [
                     "Scope": [ws("expandNumerator({(x + 1)^2/y, (a - b)^2})")]},
           related=["expand", "numerator", "denominator", "together"], guides=G),
 
-    entry("normal", [("normal(s)", "the polynomial part of a series object, as an ordinary expression.")],
-          module="wolfsymb.script", aliases=["Normal"],
+    entry("normal", [("normal(s)", "materializes packed matrices and sparse arrays, or removes a series O term.")],
+          module="wolfsymb", aliases=["Normal"],
           details=["Mathematica: `Normal[series]`. Turns the result of `series[x -> a](e)` into a plain expression "
-                   "without the O term; any other value (not a series) is returned unchanged."],
+                   "without the O term. PackedMatrix and SparseArray become ordinary nested lists. Lists are processed recursively; values without a normal conversion are unchanged."],
           examples={"Basic examples": [ws("s := series[x -> 0](exp(x))", "normal(s)")],
                     "Scope": [ws("normal(series[x -> 0](1/(1 - x)))", "normal(x + 1)")]},
           related=["series", "seriesCoefficient", "taylorCoefficient"], guides=G),
@@ -424,11 +424,12 @@ ENTRIES = [
           module="wolfsymb.script", aliases=["Eigenvalues"],
           details=["Mathematica: `Eigenvalues[m]`. The roots of the characteristic polynomial factored over the "
                    "rationals (entries may contain parameters); linear and quadratic factors give exact values, "
-                   "repeated factors repeat their roots. An irreducible cubic or higher factor is an error that names it.",
+                   "repeated factors repeat their roots. An irreducible cubic or higher factor raises E_UNSUPPORTED_DOMAIN and names the factor. Matrix arguments are not retried element by element after that failure.",
                    "Order: factor by factor as the factorisation lists them, not sorted by absolute value as in Mathematica."],
           examples={"Basic examples": [ws("eigenvalues({{2, 1}, {1, 2}})", "eigenvalues({{0, 1}, {-1, 0}})")],
                     "Scope": [ws("eigenvalues({{1, 1}, {0, 1}})", "eigenvalues({{a, b}, {b, a}})")]},
-          related=["matrixExp", "det"], guides=G),
+          errors={"E_UNSUPPORTED_DOMAIN": "non-square matrix, unsupported coefficient field, or characteristic factor above degree two"},
+          related=["matrixExp", "det", "null_space"], guides=G),
 
     entry("eliminate", [("eliminate(eqs, vars)", "the equations implied by eqs that do not contain the variables vars.")],
           module="wolfsymb.script", aliases=["Eliminate"],

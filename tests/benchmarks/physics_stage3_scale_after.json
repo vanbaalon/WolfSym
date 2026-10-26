@@ -1,0 +1,208 @@
+{
+  "schema": "wolfsymb-physics-matrix-benchmark/2",
+  "system": "WolfSymb",
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "threads": 4,
+  "input_sha256": "eafca344dc055d392447cdaeeff4b80029ef9c124498cf4ff06679b924a2be3b",
+  "extension_sha256": "81c9390f1cc75efd8ff728f78bd4588fb6aa7548bf3e2a3b524f45b6576d3139",
+  "runner_sha256": "4fa910bf347931e460520dcb2a7e370556080f5682f199c3c3cd2a82045af414",
+  "source_sha256": {
+    "python/wolfsymb/matrices.py": "366235d15c59eaa8db668ae4e543ee40ad99aa1b2729cbcd9060f1b9e074b42e",
+    "python/wolfsymb/assumptions.py": "88ee88000c154c1c9c02b50857dd62c6a3cac9ad79ace87baa7c57db1b24c054",
+    "python/wolfsymb/algebra.py": "ac541cf88271df5f387ac6c816aa2662e36a1ece6f765fe33bcba5c3d5e1a1d3",
+    "bindings/matrices.hpp": "4efe06fd75968a9c333e3d1724e6492f71e9b2f0bcfc7c397747e1436dce631d",
+    "bindings/coefficient_tensors.hpp": "faf1495e543c9c87bbab6bf2b7ea589adee146db9a1b769fcfc9ddcfdab3b0f5",
+    "bindings/algebra.cpp": "91eb7fce4fea3ca50c9a7ff67d7b2bbcda2fcf7619b34f9a4100506ef8bb5fd4",
+    "cpp/linear/solve.cpp": "199de89f5d7a1f944c0f581c691f4a98679c8eb4cc736616ff30611d4779d1e7"
+  },
+  "results": [
+    {
+      "id": "dot-128",
+      "first_seconds": 0.003452374949119985,
+      "operator_setup_seconds": 0,
+      "samples_seconds": [
+        0.003798289064434357,
+        0.0038986145591479726,
+        0.0037905416247667745,
+        0.0038720520606148057,
+        0.0038378645622287877
+      ],
+      "median_seconds": 0.0038378645622287877,
+      "batch_repetitions": 16,
+      "valid": true,
+      "signature_count": 16384,
+      "signature_sha256": "9e2416d061d7137c89aff848dc83816a23e8708b3567c04da2e13fb627971edd"
+    },
+    {
+      "id": "dot-256",
+      "first_seconds": 0.016542541910894215,
+      "operator_setup_seconds": 0,
+      "samples_seconds": [
+        0.015152156265685335,
+        0.016829906235216185,
+        0.017981385259190574,
+        0.019856416765833274,
+        0.017526135256048292
+      ],
+      "median_seconds": 0.017526135256048292,
+      "batch_repetitions": 4,
+      "valid": true,
+      "signature_count": 65536,
+      "signature_sha256": "5248adc2625d1473b0af95bf5d2d92f41c1b45525379c3688c89b6f61aff75a2"
+    },
+    {
+      "id": "dot-512",
+      "first_seconds": 0.08420841698534787,
+      "operator_setup_seconds": 0,
+      "samples_seconds": [
+        0.09940912504680455,
+        0.10067700000945479,
+        0.12133062502834946,
+        0.1254209999460727,
+        0.11600687494501472
+      ],
+      "median_seconds": 0.11600687494501472,
+      "batch_repetitions": 1,
+      "valid": true,
+      "signature_count": 262144,
+      "signature_sha256": "bcdfd18f977e7d08bac1500aa6654548c1f1fa27372aad59581479cbb546d80b"
+    },
+    {
+      "id": "solve-128x1",
+      "first_seconds": 0.00737583392765373,
+      "operator_setup_seconds": 0,
+      "samples_seconds": [
+        0.006702369879349135,
+        0.007125651012756862,
+        0.00726720824604854,
+        0.007358426999417134,
+        0.007254895754158497
+      ],
+      "median_seconds": 0.007254895754158497,
+      "batch_repetitions": 8,
+      "valid": true,
+      "signature_count": 128,
+      "signature_sha256": "ea2396d103a2a392557ac8bc10ac70d91b1aae2eb4041380a1bfa49a74fa4ffc"
+    },
+    {
+      "id": "solve-256x4",
+      "first_seconds": 0.07553675002418458,
+      "operator_setup_seconds": 0,
+      "samples_seconds": [
+        0.07309712504502386,
+        0.07275729207322001,
+        0.07390587497502565,
+        0.07279066601768136,
+        0.07330045895650983
+      ],
+      "median_seconds": 0.07309712504502386,
+      "batch_repetitions": 1,
+      "valid": true,
+      "signature_count": 1024,
+      "signature_sha256": "ea4471085d9e66693840d80519201373b33b428f93957a8920db36d5adc17d3c"
+    },
+    {
+      "id": "rank-512x640",
+      "first_seconds": 0.02027883310802281,
+      "operator_setup_seconds": 0,
+      "samples_seconds": [
+        0.02059038550942205,
+        0.020391728990944102,
+        0.020512104267254472,
+        0.020729114505229518,
+        0.02040300000226125
+      ],
+      "median_seconds": 0.020512104267254472,
+      "batch_repetitions": 4,
+      "valid": true,
+      "signature_count": 1,
+      "signature_sha256": "240269e94afb4bbc4c643851e366bf4f0d870ff0753d250b854f748cf3516285"
+    },
+    {
+      "id": "null-128x160",
+      "first_seconds": 0.08213745802640915,
+      "operator_setup_seconds": 0,
+      "samples_seconds": [
+        0.07832208299078047,
+        0.07818841701373458,
+        0.08004041702952236,
+        0.07840524998027831,
+        0.0801505419658497
+      ],
+      "median_seconds": 0.07840524998027831,
+      "batch_repetitions": 1,
+      "valid": true,
+      "signature_count": 1,
+      "signature_sha256": "2115cdb6bfcfb008eb2bab2bb79347cb064a48e4e7c4115ccbe4469c787bb6c4"
+    },
+    {
+      "id": "rref-128x160",
+      "first_seconds": 0.08188787498511374,
+      "operator_setup_seconds": 0,
+      "samples_seconds": [
+        0.08108891709707677,
+        0.08084291603881866,
+        0.08409620798192918,
+        0.08451537496875972,
+        0.0837897079763934
+      ],
+      "median_seconds": 0.0837897079763934,
+      "batch_repetitions": 1,
+      "valid": true,
+      "signature_count": 20480,
+      "signature_sha256": "f1476760cd31c7e5aa9d0fc42c2ef7375c772171556c1718b6c4efab8d7537d4"
+    },
+    {
+      "id": "det-256",
+      "first_seconds": 0.023215499939396977,
+      "operator_setup_seconds": 0,
+      "samples_seconds": [
+        0.02353021875023842,
+        0.022925145749468356,
+        0.02288658352335915,
+        0.023163093748735264,
+        0.023036135244183242
+      ],
+      "median_seconds": 0.023036135244183242,
+      "batch_repetitions": 4,
+      "valid": true,
+      "signature_count": 1,
+      "signature_sha256": "c6dd3f1cf3ddf2b8521c82290abb0c197e655c6664050dd4adb6084fd0434c13"
+    },
+    {
+      "id": "sparse-tridiagonal-1024",
+      "first_seconds": 0.04515424999408424,
+      "operator_setup_seconds": 0,
+      "samples_seconds": [
+        0.04372260451782495,
+        0.04398585401941091,
+        0.04467941645998508,
+        0.04459531250176951,
+        0.04428533301688731
+      ],
+      "median_seconds": 0.04428533301688731,
+      "batch_repetitions": 2,
+      "valid": true,
+      "signature_count": 1024,
+      "signature_sha256": "b89ead51cc5b745031d94d57db32e610f192382251e0a64c56c376392ffcf3f1"
+    },
+    {
+      "id": "sparse-tridiagonal-4096",
+      "first_seconds": 0.17708616703748703,
+      "operator_setup_seconds": 0,
+      "samples_seconds": [
+        0.17548025003634393,
+        0.16795758297666907,
+        0.1593187500257045,
+        0.16446958296000957,
+        0.1626933750230819
+      ],
+      "median_seconds": 0.16446958296000957,
+      "batch_repetitions": 1,
+      "valid": true,
+      "signature_count": 4096,
+      "signature_sha256": "81d05f52891cd354c1bbd2184397d741eb1025b82e1c49ff5d47c81531ab2f3d"
+    }
+  ]
+}

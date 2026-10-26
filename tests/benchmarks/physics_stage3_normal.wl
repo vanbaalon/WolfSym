@@ -1,0 +1,29 @@
+(* Evaluate through Wolfbook. Same frozen inputs, explicitly unpacked outputs. *)
+Module[{path=DirectoryName[$InputFileName],data,measure,run,rows,result},
+ data=Import[FileNameJoin[{path,"physics_stage3_dot_inputs.json"}],"RawJSON"];
+ measure[fn_]:=Module[{first,v,dt,reps=1,times},
+   {first,v}=AbsoluteTiming[fn[]];
+   While[True,dt=First[AbsoluteTiming[Do[fn[],{reps}]]];If[dt>=0.05||reps>=100,Break[]];reps=Min[100,2*reps]];
+   times=Table[First[AbsoluteTiming[Do[fn[],{reps}]]]/reps,{5}];
+   <|"first_seconds"->first,"median_seconds"->Median[times],"samples_seconds"->times,"batch_repetitions"->reps,"value"->v|>
+ ];
+ run[c_]:=Module[{convert,a,b,d,u,n,v,unpacked,signature,file,hash,packed},
+   convert[z_String]:=ToExpression[z,InputForm];convert[z_List]:=convert/@z;convert[z_]:=z;
+   a=convert[c["A"]];b=convert[c["B"]];
+   d=measure[Function[Null,a.b]];v=d["value"];packed=Developer`PackedArrayQ[v];
+   u=measure[Function[Null,Developer`FromPackedArray[a.b]]];unpacked=u["value"];
+   n=If[packed,KeyDrop[measure[Function[Null,Developer`FromPackedArray[v]]],"value"],Null];
+   signature=ToString[#,InputForm]&/@Flatten[unpacked];
+   file=FileNameJoin[{path,"physics_stage3_normal_signature.tmp"}];
+   Export[file,StringRiffle[signature,"\n"]<>"\n","Text",CharacterEncoding->"UTF8"];
+   hash=FileHash[file,"SHA256","HexString"];DeleteFile[file];
+   <|"id"->c["id"],"dot_default"->KeyDrop[d,"value"],"dot_unpacked"->KeyDrop[u,"value"],"unpack_existing"->n,
+     "input_packed"->Developer`PackedArrayQ[a],"default_packed"->packed,"normal_packed"->Developer`PackedArrayQ[Normal[v]],
+     "unpacked_packed"->Developer`PackedArrayQ[unpacked],"default_bytes"->ByteCount[v],"unpacked_bytes"->ByteCount[unpacked],
+     "valid"->(v===unpacked&&!Developer`PackedArrayQ[unpacked]),"signature_sha256"->hash,"signature_count"->Length[signature]|>
+ ];
+ rows=Table[TimeConstrained[run[c],180,<|"id"->c["id"],"timeout"->True|>],{c,Select[data["cases"],#["op"]=="dot"&]}];
+ result=<|"schema"->"wolfsymb-normal-benchmark/1","version"->$Version,"input_sha256"->FileHash[FileNameJoin[{path,"physics_stage3_dot_inputs.json"}],"SHA256","HexString"],"results"->rows|>;
+ Export[FileNameJoin[{path,"physics_stage3_normal_mathematica.json"}],result,"RawJSON"];
+ Grid[Prepend[({#["id"],#["dot_default"]["median_seconds"],#["dot_unpacked"]["median_seconds"],#["default_packed"],#["valid"]}&/@rows),{"Case","Dot seconds","Dot + explicit unpack seconds","Default packed","Checked"}],Frame->All]
+]

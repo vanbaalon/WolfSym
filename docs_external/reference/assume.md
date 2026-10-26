@@ -1,15 +1,15 @@
 # assume
 
 > `assume(r > 0, M > 0)`  
-> makes the names positive symbols for the rest of the script.
+> adds persistent facts to this interpreter.
 
 *Module:* `wolfsymb.script`
 
 ## Details
 
-- Each argument is a condition on a name: `x > 0` or `x >= 0` (positive), `x < 0` or `x <= 0` (negative), the mirrored forms `0 < x`, `element(x, reals)` or `element(x, integers)`. Several conditions are separated by commas or `&&`. Afterwards `simplify`, `sqrt` identities and `integrate` use the assumption: `simplify(sqrt(r^2))` is `r`, and `simplify(sqrt(x^2))` is `-x` after `assume(x < 0)`.
+- Each argument is a condition: `x > 0` (positive), `x >= 0` (nonnegative), `x < 0` (negative), `x <= 0` (nonpositive), the mirrored forms, rational intervals, exclusions, or `element(x, reals | integers | complexes)`. Several conditions are separated by commas or `&&`. Afterwards `simplify`, `sqrt` identities and `integrate` use the assumption: `simplify(sqrt(r^2))` is `r`, and `simplify(sqrt(x^2))` is `-x` after `assume(x < 0)`.
 - Mathematica: `$Assumptions = r > 0`; the scoped version is `assuming`. The attribute `@ assume(...)` works on any expression and follows a function's parameter: after `R(r) := simplify(sqrt(r^2)) @ assume(r > 0)`, `R(q)` is `q` for any argument q.
-- The conditions are on bare names (no `x + y > 0`); anything else raises an error that lists the accepted forms.
+- Composite constraints are retained as residual conditions; only conservative algebraic/interval consequences are inferred. Supported contradictions raise E_ASSUMPTION.
 
 ## Examples
 

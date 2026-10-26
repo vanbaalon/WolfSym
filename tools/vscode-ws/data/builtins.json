@@ -1091,11 +1091,11 @@
   },
   {
    "name": "assume",
-   "summary": "makes the names positive symbols for the rest of the script.",
+   "summary": "adds persistent facts to this interpreter.",
    "usage": [
     [
      "assume(r > 0, M > 0)",
-     "makes the names positive symbols for the rest of the script."
+     "adds persistent facts to this interpreter."
     ]
    ],
    "example": "R(r) := simplify(sqrt(r^2)) @ assume(r > 0)\nR(q)\nsimplify(sqrt(q^2))",
@@ -1103,11 +1103,15 @@
   },
   {
    "name": "assuming",
-   "summary": "the value of body, simplified once more with the conditions' names positive when body ends in `simplify(...)`.",
+   "summary": "script form: evaluate and refine the body under scoped facts.",
    "usage": [
     [
      "assuming(conditions, body)",
-     "the value of body, simplified once more with the conditions' names positive when body ends in `simplify(...)`."
+     "script form: evaluate and refine the body under scoped facts."
+    ],
+    [
+     "with assuming(*conditions): ...",
+     "Python context manager: scoped facts for refinement, simplification, solve and integrate."
     ]
    ],
    "example": "assuming(x > 0, simplify(sqrt(x^2)))\nsimplify(sqrt(x^2))",
@@ -1630,6 +1634,18 @@
    "page": "coefficient.md"
   },
   {
+   "name": "coefficientArrays",
+   "summary": "sparse coefficient tensors ordered by total polynomial degree.",
+   "usage": [
+    [
+     "coefficient_arrays(polynomials, variables)",
+     "sparse coefficient tensors ordered by total polynomial degree."
+    ]
+   ],
+   "example": "normal(coefficientArrays({a+x+2*y,x*y+y^3}, {x,y}))",
+   "page": "coefficient_arrays.md"
+  },
+  {
    "name": "coefficientList",
    "summary": "the list {c0, c1, ..., cn} of coefficients of x^0 ... x^n in e.",
    "usage": [
@@ -1684,6 +1700,18 @@
    ],
    "example": "complement({1, 2, 3, 4, 5}, {2, 4})\ncomplement({1, 2, 3, 4, 5}, {2}, {5})",
    "page": "complement.md"
+  },
+  {
+   "name": "complexExpand",
+   "summary": "expands with real defaults and explicit complex-variable exceptions.",
+   "usage": [
+    [
+     "complex_expand(expr, complex_variables=(), report=False)",
+     "expands with real defaults and explicit complex-variable exceptions."
+    ]
+   ],
+   "example": "complexExpand(re(z^2), {z})",
+   "page": "complex_expand.md"
   },
   {
    "name": "components",
@@ -2742,6 +2770,18 @@
    "page": "frobenius.md"
   },
   {
+   "name": "fullSimplify",
+   "summary": "refines, then searches with the full 400/96/100 profile.",
+   "usage": [
+    [
+     "full_simplify(expr, assumptions=None, report=False, budget=None)",
+     "refines, then searches with the full 400/96/100 profile."
+    ]
+   ],
+   "example": "fullSimplify(sqrt(x^2))\nassuming(x < 0, fullSimplify(sqrt(x^2)))",
+   "page": "full_simplify.md"
+  },
+  {
    "name": "gamma",
    "summary": "Euler's Gamma function Γ(z) (FacetIR head `Gamma`).",
    "usage": [
@@ -3662,6 +3702,22 @@
    "page": "last.md"
   },
   {
+   "name": "latticeReduce",
+   "summary": "FLINT LLL reduction of an integer row lattice.",
+   "usage": [
+    [
+     "lattice_reduce(matrix, transformation=False)",
+     "FLINT LLL reduction of an integer row lattice."
+    ],
+    [
+     "B,U = lattice_reduce(A, transformation=True)",
+     "returns B=U.A with an exact unimodular transformation."
+    ]
+   ],
+   "example": "latticeReduce({{1,1},{1,-1}})",
+   "page": "lattice_reduce.md"
+  },
+  {
    "name": "lcm",
    "summary": "the least common multiple of integers or rationals.",
    "usage": [
@@ -3672,6 +3728,46 @@
    ],
    "example": "lcm(4, 6)\nlcm(4, 6, 10)",
    "page": "lcm.md"
+  },
+  {
+   "name": "legendreP",
+   "summary": "The Legendre functions of the first kind P_n(x), P_n^m(x), Mathematica's LegendreP.",
+   "usage": [
+    [
+     "legendreP(n, x)",
+     "the Legendre function of the first kind P_n(x)."
+    ],
+    [
+     "legendreP(n, m, x)",
+     "the associated Legendre function P_n^m(x) (Ferrers form)."
+    ],
+    [
+     "legendreP(n, m, type, x)",
+     "P_n^m(x) of type 1, 2 or 3."
+    ]
+   ],
+   "example": "",
+   "page": "legendreP.md"
+  },
+  {
+   "name": "legendreQ",
+   "summary": "The Legendre functions of the second kind Q_n(x), Q_n^m(x), Mathematica's LegendreQ.",
+   "usage": [
+    [
+     "legendreQ(n, x)",
+     "the Legendre function of the second kind Q_n(x)."
+    ],
+    [
+     "legendreQ(n, m, x)",
+     "the associated function Q_n^m(x)."
+    ],
+    [
+     "legendreQ(n, m, type, x)",
+     "Q_n^m(x) of type 1, 2 or 3."
+    ]
+   ],
+   "example": "",
+   "page": "legendreQ.md"
   },
   {
    "name": "length",
@@ -3752,6 +3848,22 @@
    ],
    "example": "limit(sin(x) / x, x, 0)",
    "page": "limit.md"
+  },
+  {
+   "name": "linearSolve",
+   "summary": "solves A X=B over the exact coefficient field.",
+   "usage": [
+    [
+     "linear_solve(matrix, rhs=None, assumptions=None, report=False, method='auto')",
+     "solves A X=B over the exact coefficient field."
+    ],
+    [
+     "linear_solve(matrix)",
+     "builds a reusable square inverse operator."
+    ]
+   ],
+   "example": "linearSolve({{2,1},{1,2}}, {1,0})\nf := linearSolve({{2,1},{1,2}})\nf({0,1})",
+   "page": "linear_solve.md"
   },
   {
    "name": "listPlot",
@@ -3950,6 +4062,30 @@
    "page": "matrixExp.md"
   },
   {
+   "name": "matrixPower",
+   "summary": "exact integer powers by repeated squaring.",
+   "usage": [
+    [
+     "matrix_power(matrix, exponent, assumptions=None, report=False)",
+     "exact integer powers by repeated squaring."
+    ]
+   ],
+   "example": "matrixPower({{1,1},{0,1}}, 7)",
+   "page": "matrix_power.md"
+  },
+  {
+   "name": "matrixRank",
+   "summary": "exact generic rank, with sufficient exceptional-parameter exclusions.",
+   "usage": [
+    [
+     "matrix_rank(matrix, assumptions=None, report=False, method='auto')",
+     "exact generic rank, with sufficient exceptional-parameter exclusions."
+    ]
+   ],
+   "example": "matrixRank({{a,0},{0,1}})\nassuming(a=0, matrixRank({{a,0},{0,1}}))",
+   "page": "matrix_rank.md"
+  },
+  {
    "name": "max",
    "summary": "the least of real values.",
    "usage": [
@@ -4070,6 +4206,174 @@
    "page": "mixed.md"
   },
   {
+   "name": "mmaConjugate",
+   "summary": "creates an immediate converted rule.",
+   "usage": [
+    [
+     "mmaRule(lhs, rhs)",
+     "creates an immediate converted rule."
+    ],
+    [
+     "mmaRuleDelayed(lhs, rhs)",
+     "creates a converted rule with a delayed RHS."
+    ],
+    [
+     "mmaReplaceAll(expr, rules)",
+     "performs one replacement pass."
+    ],
+    [
+     "mmaUnsupported(operation, detail)",
+     "raises E_MMA_COMPAT before evaluating unsupported source syntax."
+    ]
+   ],
+   "example": "a := 2\nr := mmaRule(f(?x), a*x)\na := 3\nmmaReplaceAll(f(4), r)",
+   "page": "mathematicaCompatibility.md"
+  },
+  {
+   "name": "mmaIm",
+   "summary": "creates an immediate converted rule.",
+   "usage": [
+    [
+     "mmaRule(lhs, rhs)",
+     "creates an immediate converted rule."
+    ],
+    [
+     "mmaRuleDelayed(lhs, rhs)",
+     "creates a converted rule with a delayed RHS."
+    ],
+    [
+     "mmaReplaceAll(expr, rules)",
+     "performs one replacement pass."
+    ],
+    [
+     "mmaUnsupported(operation, detail)",
+     "raises E_MMA_COMPAT before evaluating unsupported source syntax."
+    ]
+   ],
+   "example": "a := 2\nr := mmaRule(f(?x), a*x)\na := 3\nmmaReplaceAll(f(4), r)",
+   "page": "mathematicaCompatibility.md"
+  },
+  {
+   "name": "mmaRe",
+   "summary": "creates an immediate converted rule.",
+   "usage": [
+    [
+     "mmaRule(lhs, rhs)",
+     "creates an immediate converted rule."
+    ],
+    [
+     "mmaRuleDelayed(lhs, rhs)",
+     "creates a converted rule with a delayed RHS."
+    ],
+    [
+     "mmaReplaceAll(expr, rules)",
+     "performs one replacement pass."
+    ],
+    [
+     "mmaUnsupported(operation, detail)",
+     "raises E_MMA_COMPAT before evaluating unsupported source syntax."
+    ]
+   ],
+   "example": "a := 2\nr := mmaRule(f(?x), a*x)\na := 3\nmmaReplaceAll(f(4), r)",
+   "page": "mathematicaCompatibility.md"
+  },
+  {
+   "name": "mmaReplaceAll",
+   "summary": "creates an immediate converted rule.",
+   "usage": [
+    [
+     "mmaRule(lhs, rhs)",
+     "creates an immediate converted rule."
+    ],
+    [
+     "mmaRuleDelayed(lhs, rhs)",
+     "creates a converted rule with a delayed RHS."
+    ],
+    [
+     "mmaReplaceAll(expr, rules)",
+     "performs one replacement pass."
+    ],
+    [
+     "mmaUnsupported(operation, detail)",
+     "raises E_MMA_COMPAT before evaluating unsupported source syntax."
+    ]
+   ],
+   "example": "a := 2\nr := mmaRule(f(?x), a*x)\na := 3\nmmaReplaceAll(f(4), r)",
+   "page": "mathematicaCompatibility.md"
+  },
+  {
+   "name": "mmaRule",
+   "summary": "creates an immediate converted rule.",
+   "usage": [
+    [
+     "mmaRule(lhs, rhs)",
+     "creates an immediate converted rule."
+    ],
+    [
+     "mmaRuleDelayed(lhs, rhs)",
+     "creates a converted rule with a delayed RHS."
+    ],
+    [
+     "mmaReplaceAll(expr, rules)",
+     "performs one replacement pass."
+    ],
+    [
+     "mmaUnsupported(operation, detail)",
+     "raises E_MMA_COMPAT before evaluating unsupported source syntax."
+    ]
+   ],
+   "example": "a := 2\nr := mmaRule(f(?x), a*x)\na := 3\nmmaReplaceAll(f(4), r)",
+   "page": "mathematicaCompatibility.md"
+  },
+  {
+   "name": "mmaRuleDelayed",
+   "summary": "creates an immediate converted rule.",
+   "usage": [
+    [
+     "mmaRule(lhs, rhs)",
+     "creates an immediate converted rule."
+    ],
+    [
+     "mmaRuleDelayed(lhs, rhs)",
+     "creates a converted rule with a delayed RHS."
+    ],
+    [
+     "mmaReplaceAll(expr, rules)",
+     "performs one replacement pass."
+    ],
+    [
+     "mmaUnsupported(operation, detail)",
+     "raises E_MMA_COMPAT before evaluating unsupported source syntax."
+    ]
+   ],
+   "example": "a := 2\nr := mmaRule(f(?x), a*x)\na := 3\nmmaReplaceAll(f(4), r)",
+   "page": "mathematicaCompatibility.md"
+  },
+  {
+   "name": "mmaUnsupported",
+   "summary": "creates an immediate converted rule.",
+   "usage": [
+    [
+     "mmaRule(lhs, rhs)",
+     "creates an immediate converted rule."
+    ],
+    [
+     "mmaRuleDelayed(lhs, rhs)",
+     "creates a converted rule with a delayed RHS."
+    ],
+    [
+     "mmaReplaceAll(expr, rules)",
+     "performs one replacement pass."
+    ],
+    [
+     "mmaUnsupported(operation, detail)",
+     "raises E_MMA_COMPAT before evaluating unsupported source syntax."
+    ]
+   ],
+   "example": "a := 2\nr := mmaRule(f(?x), a*x)\na := 3\nmmaReplaceAll(f(4), r)",
+   "page": "mathematicaCompatibility.md"
+  },
+  {
    "name": "mod",
    "summary": "a modulo b for integers or rationals, with the sign of b (floor convention).",
    "usage": [
@@ -4187,11 +4491,11 @@
   },
   {
    "name": "normal",
-   "summary": "the polynomial part of a series object, as an ordinary expression.",
+   "summary": "materializes packed matrices and sparse arrays, or removes a series O term.",
    "usage": [
     [
      "normal(s)",
-     "the polynomial part of a series object, as an ordinary expression."
+     "materializes packed matrices and sparse arrays, or removes a series O term."
     ]
    ],
    "example": "s := series[x -> 0](exp(x))\nnormal(s)",
@@ -4220,6 +4524,18 @@
    ],
    "example": "nsolve(x^2 = 2, x)\nnsolve({x + y = 1, x - y = 1/3}, {x, y})",
    "page": "nsolve.md"
+  },
+  {
+   "name": "nullSpace",
+   "summary": "rows forming a deterministic exact right-nullspace basis.",
+   "usage": [
+    [
+     "null_space(matrix, assumptions=None, report=False, method='auto')",
+     "rows forming a deterministic exact right-nullspace basis."
+    ]
+   ],
+   "example": "nullSpace({{1,1},{2,2}})",
+   "page": "null_space.md"
   },
   {
    "name": "numberQ",
@@ -4312,6 +4628,30 @@
    ],
    "example": "a := plot(sin(x), {x, 0, 6})\nb := plot(cos(x), {x, 0, 6})\noverlayPlot({a, b})",
    "page": "overlayPlot.md"
+  },
+  {
+   "name": "packedMatrix",
+   "summary": "copies an exact rational matrix into immutable reusable native storage.",
+   "usage": [
+    [
+     "packed_matrix(rows)",
+     "copies an exact rational matrix into immutable reusable native storage."
+    ],
+    [
+     "PackedMatrix(rows)",
+     "the equivalent constructor."
+    ],
+    [
+     "matrix_dot(a, b); a @ b",
+     "returns a packed product when either operand is packed."
+    ],
+    [
+     "normal(a); a.normal(max_elements=1100000)",
+     "materializes nested Expr lists explicitly."
+    ]
+   ],
+   "example": "p := packedMatrix({{2,1},{1,2}})\nnormal(dot(p,p))\ndimensions(p)",
+   "page": "PackedMatrix.md"
   },
   {
    "name": "padLeft",
@@ -4734,6 +5074,30 @@
    "page": "reap.md"
   },
   {
+   "name": "refine",
+   "summary": "applies domain-proved identities without requiring a shorter result.",
+   "usage": [
+    [
+     "refine(expr, assumptions=None, report=False)",
+     "applies domain-proved identities without requiring a shorter result."
+    ]
+   ],
+   "example": "refine(sqrt(x^2), element(x,reals))",
+   "page": "refine.md"
+  },
+  {
+   "name": "replaceRepeated",
+   "summary": "applies replacements until structurally unchanged; default limit is 65536.",
+   "usage": [
+    [
+     "replaceRepeated(expr, rules, limit)",
+     "applies replacements until structurally unchanged; default limit is 65536."
+    ]
+   ],
+   "example": "replaceRepeated(x, {x -> y, y -> z}, 10)",
+   "page": "replaceRepeated.md"
+  },
+  {
    "name": "residue",
    "summary": "the residue of f at x = x0: the coefficient of (x - x0)^-1 in its Laurent series.",
    "usage": [
@@ -4892,6 +5256,18 @@
    ],
    "example": "floor(7/2)\nceil(7/2)\nceiling(7/2)\nround(7/2)\ntruncate(-7/2)\nfractionalPart(7/2)",
    "page": "floor.md"
+  },
+  {
+   "name": "rowReduce",
+   "summary": "exact reduced row-echelon form with generic domain information.",
+   "usage": [
+    [
+     "row_reduce(matrix, assumptions=None, report=False, method='auto')",
+     "exact reduced row-echelon form with generic domain information."
+    ]
+   ],
+   "example": "rowReduce({{1,2,3},{2,4,6}})",
+   "page": "row_reduce.md"
   },
   {
    "name": "samplePlot",
@@ -5284,6 +5660,26 @@
    ],
    "example": "part({a, b, c, d, e}, span(2, 4))\npart({a, b, c, d, e}, span(2, -1))",
    "page": "span.md"
+  },
+  {
+   "name": "sparseArray",
+   "summary": "an immutable zero-default exact sparse array.",
+   "usage": [
+    [
+     "SparseArray(entries, shape)",
+     "an immutable zero-default exact sparse array."
+    ],
+    [
+     "s.normal(max_elements=100000)",
+     "bounded conversion to nested lists."
+    ],
+    [
+     "s.to_json(); SparseArray.from_json(data)",
+     "versioned lossless exact sparse serialization."
+    ]
+   ],
+   "example": "s := sparseArray({{1,2}->3, {1,2}->9}, {2,3})\nnormal(s)\ndimensions(s)\npart(s,1,2)",
+   "page": "SparseArray.md"
   },
   {
    "name": "sqrt",
@@ -5920,6 +6316,30 @@
    ],
    "example": "Pair := class(\"Two numbers.\", fields(a, b := 1), ratio := a / b, scaled(k) := k ratio)\np := Pair(a := 3, b := 4)\nq := p with (b := 5)\nq::ratio\np::ratio",
    "page": "with.md"
+  },
+  {
+   "name": "withDomain",
+   "summary": "creates an immediate converted rule.",
+   "usage": [
+    [
+     "mmaRule(lhs, rhs)",
+     "creates an immediate converted rule."
+    ],
+    [
+     "mmaRuleDelayed(lhs, rhs)",
+     "creates a converted rule with a delayed RHS."
+    ],
+    [
+     "mmaReplaceAll(expr, rules)",
+     "performs one replacement pass."
+    ],
+    [
+     "mmaUnsupported(operation, detail)",
+     "raises E_MMA_COMPAT before evaluating unsupported source syntax."
+    ]
+   ],
+   "example": "a := 2\nr := mmaRule(f(?x), a*x)\na := 3\nmmaReplaceAll(f(4), r)",
+   "page": "mathematicaCompatibility.md"
   },
   {
    "name": "zeroForm",

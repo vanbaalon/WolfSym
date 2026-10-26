@@ -34,11 +34,15 @@ from .algebra import (
     weyl_algebra,
 )
 from ._core import Context, Expr, FunctionHead
-from .solve import AlgebraicFunction, AlgebraicNumber, ParametricSolutions, Solutions, solve
+from .solve import AlgebraicFunction, AlgebraicNumber, ParametricSolutions, Solutions, AssumedSolutions, solve
 from .trig import exp_to_trig, trig_expand, trig_identity, trig_reduce, trig_simplify, trig_to_exp
 from .calculus import dsolve, euler_lagrange, integrate, power_expand, power_recurrence, substitute_function
 from .rootsum import root_sum, root_sum_explicit   # integration plan P4
 from .geometry import Metric
+from .assumptions import Assumptions, assuming, refine, complex_expand, full_simplify
+from .matrices import (PackedMatrix, packed_matrix, normal, SparseArray, linear_solve, LinearSolveFunction, row_reduce, matrix_rank,
+                       null_space, coefficient_arrays, matrix_power, matrix_dot, matrix_transpose,
+                       matrix_det, matrix_inverse, lattice_reduce)
 from .script import run_script
 from .api import (
     add,

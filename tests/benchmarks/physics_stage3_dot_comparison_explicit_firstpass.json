@@ -1,0 +1,151 @@
+[
+  {
+    "id": "dot-48",
+    "mathematica_ms": 0.05374,
+    "list_api": {
+      "valid": true,
+      "ms": 0.33272959059104323,
+      "speedup": 0.1615125360643131
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 0.004002919886261225,
+      "speedup": 13.425199985751853
+    }
+  },
+  {
+    "id": "parameter-solve-4",
+    "mathematica_ms": 0.08417,
+    "list_api": {
+      "valid": true,
+      "ms": 0.04263417096808553,
+      "speedup": 1.9742379900621676
+    }
+  },
+  {
+    "id": "dot-128",
+    "mathematica_ms": 0.41984,
+    "list_api": {
+      "valid": true,
+      "ms": 3.3239036274608225,
+      "speedup": 0.12630931791506897
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 0.03762915963307023,
+      "speedup": 11.15730470980344
+    }
+  },
+  {
+    "id": "dot-256",
+    "mathematica_ms": 2.42340625,
+    "list_api": {
+      "valid": true,
+      "ms": 15.720052237156779,
+      "speedup": 0.15416019065584935
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 0.21433042013086379,
+      "speedup": 11.306870245111918
+    }
+  },
+  {
+    "id": "dot-512",
+    "mathematica_ms": 7.351500000000001,
+    "list_api": {
+      "valid": true,
+      "ms": 81.6760000307113,
+      "speedup": 0.09000808067529918
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 1.2150768452556804,
+      "speedup": 6.050234624011022
+    }
+  },
+  {
+    "id": "dot-1024",
+    "mathematica_ms": 31.1585,
+    "list_api": {
+      "valid": true,
+      "ms": 471.27875010482967,
+      "speedup": 0.06611479934766676
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 13.264541747048497,
+      "speedup": 2.349006893278699
+    }
+  },
+  {
+    "id": "dot-128-40bit",
+    "mathematica_ms": 7.1910625,
+    "list_api": {
+      "valid": true,
+      "ms": 4.533247374638449,
+      "speedup": 1.5862938652390497
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 0.8191745798103511,
+      "speedup": 8.778424864776467
+    }
+  },
+  {
+    "id": "dot-256-40bit",
+    "mathematica_ms": 41.5815,
+    "list_api": {
+      "valid": true,
+      "ms": 26.981041999533772,
+      "speedup": 1.5411376625379598
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 3.9724999951431528,
+      "speedup": 10.467337961192765
+    }
+  },
+  {
+    "id": "dot-32-170bit",
+    "mathematica_ms": 0.49167000000000005,
+    "list_api": {
+      "valid": true,
+      "ms": 0.477790420409292,
+      "speedup": 1.0290495141757308
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 0.2792120899539441,
+      "speedup": 1.7609194504475105
+    }
+  },
+  {
+    "id": "dot-32-rational",
+    "mathematica_ms": 1.4361875,
+    "list_api": {
+      "valid": true,
+      "ms": 0.23091792012564838,
+      "speedup": 6.219471833188751
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 0.07835416006855667,
+      "speedup": 18.329435204759964
+    }
+  },
+  {
+    "id": "chain-128",
+    "mathematica_ms": 0.5786100000000001,
+    "list_api": {
+      "valid": true,
+      "ms": 10.550187493208796,
+      "speedup": 0.05484357509024877
+    },
+    "packed_api": {
+      "valid": true,
+      "ms": 0.08403999963775277,
+      "speedup": 6.884935774560316
+    }
+  }
+]

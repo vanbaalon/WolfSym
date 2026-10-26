@@ -31,6 +31,5 @@ ALIASES = {
     "weierstrassP": ["weierstrassPPrime", "weierstrassZeta", "weierstrassSigma"],
     "root_sum": ["rootSum", "RootSum"],
     "gamma": ["Gamma"],                       # the FacetIR head of gamma (catalogue name)
-    "simplify": ["FullSimplify"],             # the converter maps both Simplify and FullSimplify to simplify
     "expand": ["ExpandAll"],                  # the converter maps ExpandAll to expand
 }

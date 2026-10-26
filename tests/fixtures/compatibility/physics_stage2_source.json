@@ -1,0 +1,12 @@
+{
+  "schema": "wolfsymb-physics-fixture-source/1",
+  "classification": "authored_physics_analogue",
+  "task": "Principal-root branch above the equal-mass two-particle threshold",
+  "source": "sqrt((s - 4*m^2)^2)",
+  "domain": "m > 0 && s > 4*m^2",
+  "expected": "s - 4*m^2",
+  "interpretation": "m is the mass; s is the center-of-mass invariant. Tests the threshold factor, not a full phase-space integral.",
+  "independent_check": "At (m,s)=(1,5),(3/2,10),(2,81/5), direct rational arithmetic gives positive differences 1,1,1/5. The real principal square root of their squares is their absolute value.",
+  "dependencies": [],
+  "original_notebook_replayed": false
+}

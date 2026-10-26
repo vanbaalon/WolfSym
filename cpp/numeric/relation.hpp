@@ -25,4 +25,7 @@ struct IntegerRelation {
 
 IntegerRelation find_integer_relation(const std::vector<Expr>& values, long digits, const Expr& max_coeff);
 
+// Bounded integer row lattice, returning {reduced basis, unimodular transformation}.
+std::vector<std::vector<std::vector<Expr>>> lattice_reduce(const std::vector<std::vector<Expr>>& rows);
+
 }  // namespace wolfsymb

@@ -138,7 +138,7 @@ bool rational_in_half_open_unit(const Expr& a) {  // a in (-1, 1]
 
 // ---------------------------------------------------------------- atoms
 
-Expr number(Context* ctx, Num v) { return ctx->intern(std::make_unique<NumberNode>(std::move(v))); }
+Expr number(Context* ctx, Num v) { return ctx->intern_number(std::move(v)); }
 Expr integer(Context* ctx, long v) { return number(ctx, Num(v)); }
 Expr imaginary_unit(Context* ctx) { return number(ctx, Num::imaginary_unit()); }
 // The constant e is represented as exp(1) (FacetIR has no `E` constant). A

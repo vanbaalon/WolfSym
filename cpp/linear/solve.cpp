@@ -1008,6 +1008,7 @@ LinearSolution solve_elimination(const System& S, const std::vector<Expr>& unkno
     };
     std::vector<uint32_t> pivots;
     std::vector<Row> prow;
+    std::vector<Expr> nonzero_pivots;
     std::vector<char> used(rows.size(), 0);
     bool consistent = true;
     for (uint32_t c = 0; c < n; ++c) {
@@ -1026,6 +1027,10 @@ LinearSolution solve_elimination(const System& S, const std::vector<Expr>& unkno
         if (best < 0) continue;
         used[best] = 1;
         Row pr = rows[best];
+        if (!S.params.empty()) {
+            nonzero_pivots.push_back(sp.to_expr(pr.at(c).n));
+            nonzero_pivots.push_back(sp.to_expr(pr.at(c).d));
+        }
         RF pinv = inv(pr.at(c));
         for (auto& [col, v] : pr) v = K.times(v, pinv);
         for (size_t i = 0; i < rows.size(); ++i) {
@@ -1064,7 +1069,9 @@ LinearSolution solve_elimination(const System& S, const std::vector<Expr>& unkno
         auto it = prow[i].find(n);
         if (it != prow[i].end()) coef[i][frees.size()] = it->second;
     }
-    return finish(S, unknowns, pivots, frees, coef, true, "elimination");
+    auto out = finish(S, unknowns, pivots, frees, coef, true, "elimination");
+    out.nonzero_pivots = std::move(nonzero_pivots);
+    return out;
 }
 
 // ---------------------------------------------------------------- one parameter: evaluation and interpolation

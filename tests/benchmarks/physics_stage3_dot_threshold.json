@@ -1,0 +1,74 @@
+{
+  "seed": 612,
+  "protocol": "7 warm batches of 30 calls; packing and product included; exact Expr inputs; shared CPU load",
+  "threshold_entries": 256,
+  "reason": "retain readable small outputs; compact is faster well before this conservative display threshold",
+  "results": [
+    {
+      "n": 2,
+      "output_entries": 4,
+      "list_ms": 0.0019027657496432464,
+      "compact_one_shot_ms": 0.0013930335020025573
+    },
+    {
+      "n": 4,
+      "output_entries": 16,
+      "list_ms": 0.004509735542039077,
+      "compact_one_shot_ms": 0.0015750022915502389
+    },
+    {
+      "n": 8,
+      "output_entries": 64,
+      "list_ms": 0.014388898853212595,
+      "compact_one_shot_ms": 0.002177765903373559
+    },
+    {
+      "n": 12,
+      "output_entries": 144,
+      "list_ms": 0.030468066688627005,
+      "compact_one_shot_ms": 0.0032291670019427934
+    },
+    {
+      "n": 16,
+      "output_entries": 256,
+      "list_ms": 0.055262496850142874,
+      "compact_one_shot_ms": 0.0054999991940955315
+    },
+    {
+      "n": 24,
+      "output_entries": 576,
+      "list_ms": 0.1346055689888696,
+      "compact_one_shot_ms": 0.0087319640442729
+    },
+    {
+      "n": 32,
+      "output_entries": 1024,
+      "list_ms": 0.22762359973664084,
+      "compact_one_shot_ms": 0.014556932728737593
+    },
+    {
+      "n": 48,
+      "output_entries": 2304,
+      "list_ms": 0.5591305360818902,
+      "compact_one_shot_ms": 0.028799998108297586
+    },
+    {
+      "n": 64,
+      "output_entries": 4096,
+      "list_ms": 1.1244069319218397,
+      "compact_one_shot_ms": 0.05386249783138434
+    },
+    {
+      "n": 96,
+      "output_entries": 9216,
+      "list_ms": 2.2813333314843476,
+      "compact_one_shot_ms": 0.15028890144700804
+    },
+    {
+      "n": 128,
+      "output_entries": 16384,
+      "list_ms": 4.458363901358098,
+      "compact_one_shot_ms": 0.21486113546416163
+    }
+  ]
+}

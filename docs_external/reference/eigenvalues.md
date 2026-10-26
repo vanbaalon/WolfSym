@@ -7,7 +7,7 @@
 
 ## Details
 
-- Mathematica: `Eigenvalues[m]`. The roots of the characteristic polynomial factored over the rationals (entries may contain parameters); linear and quadratic factors give exact values, repeated factors repeat their roots. An irreducible cubic or higher factor is an error that names it.
+- Mathematica: `Eigenvalues[m]`. The roots of the characteristic polynomial factored over the rationals (entries may contain parameters); linear and quadratic factors give exact values, repeated factors repeat their roots. An irreducible cubic or higher factor raises E_UNSUPPORTED_DOMAIN and names the factor. Matrix arguments are not retried element by element after that failure.
 - Order: factor by factor as the factorisation lists them, not sorted by absolute value as in Mathematica.
 
 ## Examples
@@ -34,9 +34,13 @@ eigenvalues({{a, b}, {b, a}})
 {a - b, a + b}
 ```
 
+## Errors
+
+- `E_UNSUPPORTED_DOMAIN`: non-square matrix, unsupported coefficient field, or characteristic factor above degree two
+
 ## Related functions
 
-[`matrixExp`](matrixExp.md) · [`det`](det.md)
+[`matrixExp`](matrixExp.md) · [`det`](det.md) · [`null_space`](null_space.md)
 
 ## Guides
 

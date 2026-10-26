@@ -35,7 +35,7 @@ def test_payload_fields():
     with pytest.raises(errors.UsageError) as info:
         w.integrate(x, x, asume=None)
     d = info.value.to_dict()
-    assert d["code"] == "E_USAGE" and d["did_you_mean"] == ["assume"] and d["where"]["function"] == "integrate"
+    assert d["code"] == "E_USAGE" and d["did_you_mean"] == ["assume", "assumptions"] and d["where"]["function"] == "integrate"
     assert "assume" in d["hint"] and d["doc"] == "docs_external/errors/E_USAGE.md"
     assert "did you mean assume" in str(info.value) and "hint:" in str(info.value)
     json.dumps(d)                                                     # serialisable

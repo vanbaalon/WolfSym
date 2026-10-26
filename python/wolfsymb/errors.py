@@ -83,6 +83,18 @@ class UnknownFunctionError(ScriptError):
     code = "E_UNKNOWN_FUNCTION"
 
 
+class CompatibilityError(WolfSymbError):
+    """A recognized Mathematica request has unsupported calculation semantics."""
+
+    code = "E_MMA_COMPAT"
+
+
+class ReplacementLimitError(WolfSymbError):
+    """Repeated replacement did not reach a structural fixed point within its budget."""
+
+    code = "E_REPLACE_LIMIT"
+
+
 class DeclarationConflictError(WolfSymbError, ValueError):
     code = "E_DECLARATION_CONFLICT"
 

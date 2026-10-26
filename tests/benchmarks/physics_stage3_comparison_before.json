@@ -1,0 +1,93 @@
+[
+  {
+    "id": "dense-solve-64",
+    "valid": true,
+    "wolfsymb_ms": 35.628416982945055,
+    "mathematica_ms": 1.0907499999999999,
+    "speedup": 0.030614607450062413
+  },
+  {
+    "id": "multiple-rhs-48x8",
+    "valid": true,
+    "wolfsymb_ms": 33.22577098151669,
+    "mathematica_ms": 2.5536875,
+    "speedup": 0.07685863787541912
+  },
+  {
+    "id": "sparse-tridiagonal-256",
+    "valid": true,
+    "wolfsymb_ms": 8.97699486813508,
+    "mathematica_ms": 13.606,
+    "speedup": 1.5156519748380528
+  },
+  {
+    "id": "rank-48x64",
+    "valid": true,
+    "wolfsymb_ms": 36.82837501401082,
+    "mathematica_ms": 0.17904,
+    "speedup": 0.0048614689062954
+  },
+  {
+    "id": "nullspace-48x64",
+    "valid": true,
+    "wolfsymb_ms": 53.29945799894631,
+    "mathematica_ms": 3.9983125,
+    "speedup": 0.07501600673085726
+  },
+  {
+    "id": "rref-48x64",
+    "valid": true,
+    "wolfsymb_ms": 55.43462501373142,
+    "mathematica_ms": 5.153124999999999,
+    "speedup": 0.09295859760435912
+  },
+  {
+    "id": "determinant-48",
+    "valid": true,
+    "wolfsymb_ms": 70.805958006531,
+    "mathematica_ms": 0.5666800000000001,
+    "speedup": 0.008003281305052474
+  },
+  {
+    "id": "dot-48",
+    "valid": true,
+    "wolfsymb_ms": 55.850000004284084,
+    "mathematica_ms": 0.04221,
+    "speedup": 0.000755774395644802
+  },
+  {
+    "id": "power-12",
+    "valid": true,
+    "wolfsymb_ms": 3.892869812261779,
+    "mathematica_ms": 0.07677,
+    "speedup": 0.019720669763522405
+  },
+  {
+    "id": "parameter-solve-4",
+    "valid": true,
+    "wolfsymb_ms": 0.4795033298432827,
+    "mathematica_ms": 0.06406,
+    "speedup": 0.13359656964412928
+  },
+  {
+    "id": "coefficient-tensors",
+    "valid": true,
+    "wolfsymb_ms": 1.488768892158987,
+    "mathematica_ms": 0.18852000000000002,
+    "speedup": 0.12662811601780016
+  },
+  {
+    "id": "lattice-16x20",
+    "valid": true,
+    "wolfsymb_ms": 0.7860123587306589,
+    "mathematica_ms": 0.3647,
+    "speedup": 0.46398761539698763
+  },
+  {
+    "id": "reusable-apply-32x4",
+    "valid": true,
+    "wolfsymb_ms": 6.250744758290239,
+    "mathematica_ms": 5.0341875,
+    "speedup": 0.8053740305622392
+  }
+]

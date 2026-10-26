@@ -1,0 +1,20 @@
+{
+  "date": "2026-10-26",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "cpu": "Apple M5 Max",
+  "logical_cpus": "18",
+  "process_snapshot": [
+    "  PID  %CPU COMM",
+    "32605 767.4 /opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+    "44243 198.7 /opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+    "44497 170.0 /opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+    "40528 141.0 /opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+    "32900 104.9 /Library/SystemExtensions/ABEB7914-5732-4E97-BBCB-10C41EC69C7F/com.jamf.protect.security-extension.systemextension/Contents/MacOS/com.jamf.protect.security-extension",
+    "36513  96.6 /opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+    "36636  15.2 /Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)",
+    "90595  14.6 /Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)",
+    "44975  11.5 /opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+    "33475   5.0 /Applications/Telegram.app/Contents/MacOS/Telegram"
+  ],
+  "qualification": "Concurrent unrelated CPU load; no processes altered. FLINT 4 threads; Accelerate and Mathematica default thread policies. No GPU backend enabled."
+}

@@ -37,7 +37,7 @@ import json
 import sys
 import time
 
-from . import _core, api, calculus, geometry, modules, objects, tensor, trig
+from . import _core, api, calculus, geometry, modules, objects, tensor, trig, matrices
 from ._core import Expr, FunctionHead
 from .algebra import Algebra, NCElement, anticommutator, commutator
 from .calculus import Equation, is_zero, simplify_full
@@ -249,6 +249,18 @@ def _num(v):
 
 
 def _broadcast(op, a, b):
+    if isinstance(a, matrices.SparseArray) or isinstance(b, matrices.SparseArray):
+        if op == "+":
+            return matrices._array(a) + b
+        if op == "-":
+            return matrices._array(a) - b
+        if op == "*" and not isinstance(a, (list, matrices.SparseArray)):
+            return b * a
+        if op == "*" and not isinstance(b, (list, matrices.SparseArray)):
+            return a * b
+        if op == "/" and isinstance(a, matrices.SparseArray) and not isinstance(b, (list, matrices.SparseArray)):
+            return a * (1 / _num(b))
+        raise UnsupportedDomainError("unsupported sparse arithmetic; use dot for contraction or normal for bounded dense form")
     if isinstance(a, list) and isinstance(b, list):
         if len(a) != len(b):
             raise ScriptError("lists of different lengths")
@@ -1173,6 +1185,14 @@ class Interpreter:
         return api.symbol(name)
 
     def eval(self, t, env):
+        from .assumptions import current_assumptions, assuming, refine_value
+        facts = getattr(self, "assumption_facts", None)
+        if facts is not None and not set(facts.fingerprint) <= set(current_assumptions().fingerprint):
+            with assuming(facts):
+                return refine_value(self._eval(t, env))
+        return self._eval(t, env)
+
+    def _eval(self, t, env):
         if hasattr(_core, "check_abort"):
             api.check_abort()
         if "atom" in t:
@@ -1249,22 +1269,12 @@ class Interpreter:
                       "W_SPELL")
 
     def eval_assuming(self, t, env):
-        """e @ assume(cond): e evaluated with the variables of cond (or the symbols bound to them, a
-        function's arguments) replaced by symbols with those assumptions, then mapped back."""
+        """Evaluate an attributed expression under scoped facts resolved in its lexical environment."""
         cond = t["attrs"]["assume"]
         inner = {**t, "attrs": {k: v for k, v in t["attrs"].items() if k != "assume"}}
         if not inner["attrs"]:
             inner.pop("attrs")
-        bindings, back = {}, {}
-        for name, kind in _assumption_kinds(cond):
-            value = self.value_of(name, env) if (_bound(env, name) or _global(self, env, name)) else api.symbol(name)
-            if not (isinstance(value, Expr) and value.kind == "symbol"):
-                continue                       # a number or an expression: nothing to assume
-            assumed = api.symbol(value.name, **kind)
-            bindings[name] = assumed
-            back[assumed] = api.symbol(value.name)
-        value = self.eval(inner, Scope(env, bindings) if bindings else env)
-        return _deep(lambda e: api.substitute(e, back), value) if back else value
+        return _sp_assuming(self, [cond, inner], env, {})
 
     def apply(self, f, vals, name="function"):
         if isinstance(f, UserFunction):
@@ -1284,7 +1294,8 @@ class Interpreter:
             key = None
             if f.env is self.env:
                 try:
-                    key = tuple(vals)
+                    from .assumptions import current_assumptions
+                    key = (current_assumptions().fingerprint, tuple(vals))
                     hash(key)
                 except TypeError:
                     key = None
@@ -1801,35 +1812,15 @@ def _sp_show(it, args, env, attrs):
 
 def _sp_assume(it, args, env, attrs):
     """assume(r > 0, x < 0, element(n, integers)): the names become symbols with those assumptions."""
-    for a in args:
-        for name, kind in _assumption_kinds(a):
-            it.assumed[name] = api.symbol(name, **kind)
-            it.env.pop(name, None)
+    from .assumptions import Assumptions, condition_from_tree
+    facts = Assumptions(getattr(it, "assumption_facts", None),
+                        [condition_from_tree(a) for a in args])
+    it.assumption_facts = facts
+    for s in facts.facts:
+        it.assumed[s.name] = s
+        it.env.pop(s.name, None)
+    it.generation += 1
     return None
-
-
-_ELEMENT_KINDS = {"reals": {"real": True}, "integers": {"integer": True}}
-
-
-def _assumption_kinds(cond):
-    """[(name, symbol assumptions)] of a condition: x > 0 and x >= 0 (positive), x < 0 and x <= 0
-    (negative), 0 < x and the like, element(x, reals | integers), conjunctions with &&."""
-    if cond.get("head") == "&&":
-        return [p for a in cond["args"] for p in _assumption_kinds(a)]
-    head, args = cond.get("head"), cond.get("args", [])
-    zero = lambda t: t.get("atom") == "int" and t.get("value") == "0"
-    sym = lambda t: t.get("atom") == "sym"
-    if head in (">", ">=", "<", "<=") and len(args) == 2:
-        if sym(args[0]) and zero(args[1]):
-            return [(args[0]["value"], {"positive": True} if head in (">", ">=") else {"negative": True})]
-        if zero(args[0]) and sym(args[1]):
-            return [(args[1]["value"], {"positive": True} if head in ("<", "<=") else {"negative": True})]
-    if head == "element" and len(args) == 2 and args[1].get("atom") == "sym" and args[1]["value"] in _ELEMENT_KINDS:
-        names = args[0]["args"] if args[0].get("head") == "list" else [args[0]]
-        if all(sym(n) for n in names):
-            return [(n["value"], _ELEMENT_KINDS[args[1]["value"]]) for n in names]
-    raise ScriptError("assume takes x > 0, x >= 0, x < 0, x <= 0 or element(x, reals | integers), "
-                      "joined with && or commas")
 
 
 def _sp_algebra(it, args, env, attrs):
@@ -2039,6 +2030,8 @@ def _assign(it, name, value, env):
 _NOT_LISTABLE = {"solve", "solveFor", "dsolve", "eliminate", "groebner",
                  # structural: a list argument is the object itself, and an error must not be threaded
                  "part", "first", "last", "flatten", "map", "apply", "get", "det", "dot", "inverse", "matrix",
+                 "eigenvalues", "matrixExp", "linearSolve", "matrixRank", "rowReduce", "nullSpace",
+                 "coefficientArrays", "sparseArray", "matrixPower", "latticeReduce",
                  "transpose", "trace", "diag", "metric", "components", "listPlot", "gridPlot", "overlayPlot",
                  "savePlot", "publishPlot", "expressionGraph", "tensorNetwork"}
 _FIRST_LISTABLE = {"seriesCoefficient", "coefficient", "coefficientList", "exponent", "taylorCoefficient"}
@@ -2081,30 +2074,18 @@ def _listable(head, vals):
         return [_listable(head, [v[j] if isinstance(v, list) else v for v in vals]) for j in range(k)]
 
 
-def _positive_names(cond):
-    """The names x with x > 0 or x >= 0 in a condition (conjunctions with && searched)."""
-    if cond.get("head") == "&&":
-        return [n for a in cond["args"] for n in _positive_names(a)]
-    if cond.get("head") in (">", ">=") and cond["args"][0].get("atom") == "sym" \
-            and cond["args"][1].get("atom") == "int" and cond["args"][1]["value"] == "0":
-        return [cond["args"][0]["value"]]
-    if cond.get("head") in ("<", "<=") and cond["args"][1].get("atom") == "sym" \
-            and cond["args"][0].get("atom") == "int" and cond["args"][0]["value"] == "0":
-        return [cond["args"][1]["value"]]
-    return []
-
-
 def _sp_assuming(it, args, env, attrs):
-    """assuming(conditions, body): the body; when it ends in simplify(...) and the conditions make
-    names positive (x > 0), the result is simplified once more with those names positive (other
-    conditions are for the reader)."""
-    value = it.eval(args[-1], env)
-    names = _positive_names(args[0])
-    if names and args[-1].get("head") == "simplify" and isinstance(value, Expr):
-        plain = {api.symbol(n): api.symbol(n, positive=True) for n in names}
-        back = {v: k for k, v in plain.items()}
-        value = api.substitute(calculus.simplify_full(api.substitute(value, plain)), back)
-    return value
+    """Evaluate under intersected scoped facts, then refine; always restore the parent scope."""
+    from .assumptions import assuming, condition_from_tree, refine_value
+    if len(args) != 2:
+        raise ScriptError("assuming requires conditions and a body")
+    cond = condition_from_tree(args[0], lambda n: it.value_of(n, env))
+    with assuming(cond) as facts:
+        if hasattr(it, "compatibility_assumptions"):
+            it.compatibility_assumptions.append(facts.to_json())
+        if facts.residual:
+            it.warn("assumptions retained outside interval inference: " + " && ".join(map(str, facts.residual)), "W_REGION")
+        return refine_value(it.eval(args[1], env))
 
 
 def _sp_set_part(it, args, env, attrs):
@@ -2326,8 +2307,11 @@ from .viz.script_api import (
     compose as _viz_compose, diagram as _viz_diagram, list_plot as _viz_list_plot,
     plotting, publish_plot as _publish_plot, save_plot as _save_plot, slider as _viz_slider,
 )
+from .mathematica_compat import SPECIAL as _MMA_SPECIAL
+from .assumptions import script_refine as _sp_refine, script_complex_expand as _sp_complex_expand, script_domain as _sp_domain
 
 SPECIAL = {
+    **_MMA_SPECIAL,
     **{name: plotting(name) for name in ("plot", "plot3d", "densityPlot", "contourPlot", "parametricPlot", "samplePlot", "enclosurePlot")},
     "/.": _sp_replace_all, "//": _sp_pipe, "&&": _sp_and, "||": _sp_or,
     "+": _sp_arith("+"), "-": _sp_arith("-"), "*": _sp_arith("*"), "/": _sp_arith("/"), "^": _sp_arith("^"),
@@ -2339,6 +2323,8 @@ SPECIAL = {
     "cond": lambda it, args, env, attrs: PatternValue({"head": "cond", "args": args}, env), "block": _sp_block, "local": _sp_local, "do": _sp_do,
     "while": _sp_while, "void": _sp_void, "clear": _sp_clear, "setPart": _sp_set_part, "deps": _sp_deps,
     "assuming": _sp_assuming,
+    "refine": _sp_refine, "complexExpand": _sp_complex_expand,
+    "withDomain": _sp_domain,
     "<": _compare("<"), ">": _compare(">"), "<=": _compare("<="), ">=": _compare(">="), "!=": _compare("!="),
 }
 
@@ -2363,6 +2349,37 @@ def _rhs(eq):
 
 
 def _solve(eqs, unknowns):
+    from .assumptions import current_assumptions, filter_solutions
+    from .domain import domain_info
+    facts = current_assumptions()
+    required = []
+    equations = eqs if isinstance(eqs, list) else [eqs]
+    variables = unknowns if isinstance(unknowns, list) else [unknowns]
+    for equation in equations:
+        form = calculus._as_zero_form(equation)
+        required.extend(domain_info(form).conditions())
+        if len(variables) == 1 and variables[0].kind == "symbol":
+            try:
+                cs = api.coefficients(api.numerator(api.together(form)), variables[0])
+                leading = cs[max(cs)] if cs else api.number(0)
+                if api.free_symbols(leading):
+                    required.append(api.ne(leading, 0))
+            except UnsupportedDomainError:
+                pass  # nonpolynomial solver paths keep their existing contract
+    if any(facts.ask(p) is False for p in required):
+        raise UnsupportedDomainError("assumptions select an excluded or nongeneric solve domain; specialize the equations first")
+    result = _solve_unconditional(eqs, unknowns)
+    rows, conditions = filter_solutions([dict(row) for row in result], facts, required)
+    if _CURRENT is not None and hasattr(_CURRENT, "compatibility_domains"):
+        _CURRENT.compatibility_domains.extend({"condition": str(p), "discharged": False,
+                                               "provenance": "solution", "branch": k}
+                                              for k, ps in enumerate(conditions) for p in ps)
+    if _CURRENT is not None and any(conditions):
+        _CURRENT.warn("solution candidates retain conditions: " + "; ".join(" && ".join(map(str, ps)) for ps in conditions if ps), "W_REGION")
+    return [[Rule((s, v)) for s, v in row.items()] for row in rows]
+
+
+def _solve_unconditional(eqs, unknowns):
     """Solutions as a list of lists of rules (one list per solution)."""
     eqs = eqs if isinstance(eqs, list) else [eqs]
     unknowns = unknowns if isinstance(unknowns, list) else [unknowns]
@@ -2485,6 +2502,18 @@ def _part(v, idx):
     terms or factors in Mathematica's canonical order (1 + x + x^2: x is part 2)."""
     if not idx:
         return v
+    if isinstance(v, matrices.PackedMatrix):
+        return _part(v.normal(), idx)
+    if isinstance(v, matrices.SparseArray):
+        if len(idx) > len(v.shape):
+            raise UnsupportedDomainError("Part has too many sparse indices")
+        indices = []
+        for i, n in zip(idx, v.shape):
+            k = _int(i)
+            if not k or abs(k) > n:
+                raise UnsupportedDomainError("Part sparse index outside shape")
+            indices.append(k-1 if k > 0 else n+k)
+        return v[tuple(indices)]
     i, rest = idx[0], idx[1:]
     if isinstance(v, Expr):
         v = _mma_args(v) if v.args else v
@@ -2743,6 +2772,8 @@ def _free_q(e, x):
 
 
 def _dimensions(v):
+    if isinstance(v, (matrices.SparseArray, matrices.PackedMatrix)):
+        return [api.number(n) for n in v.shape]
     out = []
     while isinstance(v, list):
         out.append(api.number(len(v)))
@@ -3341,10 +3372,13 @@ def _matrix_exp(m):
 def _eigenvalues(m):
     """The eigenvalues of m with multiplicity, grouped (equal ones adjacent), from the factored
     characteristic polynomial; factors of degree above 2 are unsupported."""
+    m = matrices._matrix(m).normal()
     n = len(m)
+    if any(len(row) != n for row in m):
+        raise UnsupportedDomainError("Eigenvalues requires a square matrix")
     used = {str(v) for row in m for x in row for v in api.free_symbols(x)}
     t = api.symbol(next(f"eig{k}" for k in range(n + 1) if f"eig{k}" not in used))
-    cp = api.expand(geometry._det([[(t if i == j else 0) - m[i][j] for j in range(n)] for i in range(n)]))
+    cp = api.expand(matrices.matrix_det([[(t if i == j else 0) - m[i][j] for j in range(n)] for i in range(n)])) if n else api.number(1)
     f = api.factor(cp)
     factors = f.args if f.kind == "mul" else [f]
     lam = []
@@ -3369,8 +3403,8 @@ def _eigenvalues(m):
                 r = api.I * api.sqrt(-disc) if _looks_negative(disc) else api.sqrt(disc)
             roots = [api.together((-c[1] - r) / (2 * c[2])), api.together((-c[1] + r) / (2 * c[2]))]
         else:
-            raise ScriptError(f"matrixExp: the characteristic polynomial has the factor {base} of degree {d} "
-                              "(only linear and quadratic factors are supported)")
+            raise UnsupportedDomainError(f"Eigenvalues: characteristic factor {base} has degree {d}; "
+                                         "only linear and quadratic factors are supported")
         for r in roots:
             lam += [r] * e
     return lam
@@ -3509,7 +3543,7 @@ LIBRARY = {
     "rationalize": lambda x, dx=None: _rationalize(x, dx),
     "seriesCoefficient": lambda e, spec: _taylor_coefficient(e, spec[0], spec[1], spec[2]),
     "collect": _collect3, "N": lambda e, d=20: _numeric_or_symbolic(e, d),
-    "length": lambda v: api.number(len(v) if isinstance(v, list) else len(v.args) if isinstance(v, Expr) else 0),
+    "length": lambda v: api.number(len(v) if isinstance(v, (list, matrices.SparseArray)) else len(v.args) if isinstance(v, Expr) else 0),
     "previousResult": None,
     "fields": objects.fields_of, "members": objects.members_of, "cached": objects.cached_of,
     "help": lambda *a: _script_help(*a), "save": objects.save,
@@ -3703,6 +3737,11 @@ def _map(f, xs):
 
 
 def _dot_many(ms):
+    if all(isinstance(m, (list, matrices.SparseArray, matrices.PackedMatrix)) for m in ms):
+        out = ms[0]
+        for m in ms[1:]:
+            out = matrices.matrix_dot(out, m)
+        return out
     if not all(isinstance(m, list) for m in ms):
         return api.function("dot", len(ms))(*[_num(m) for m in ms]) if all(isinstance(m, (Expr, int)) for m in ms) \
             else _scalar_dot(ms)
@@ -3743,6 +3782,23 @@ def _rows(m):
     return m.g if isinstance(m, geometry.Metric) else m
 
 
+def _exact_inverse(m):
+    m = _rows(m)
+    a = matrices._array(m)
+    if all(matrices._field(v) for v in a.entries.values()):
+        return matrices.matrix_inverse(m)
+    return geometry.inverse(a.normal())
+
+
+def _exact_det(m):
+    if isinstance(m, geometry.Metric):
+        return m.det()
+    a = matrices._array(m)
+    if all(matrices._field(v) for v in a.entries.values()):
+        return matrices.matrix_det(m)
+    return geometry._det(a.normal())
+
+
 def _matrix(*rows):
     """matrix(row1, row2, ...) or matrix({row1, row2, ...})."""
     if len(rows) == 1 and isinstance(rows[0], list) and rows[0] and all(isinstance(r, list) for r in rows[0]):
@@ -3767,7 +3823,9 @@ def _taylor_coefficient(e, x, a, n):
 
 
 def _normal(s):
-    return s.normal() if hasattr(s, "normal") else s
+    if isinstance(s, list):
+        return [_normal(v) for v in s]
+    return matrices.normal(s)
 
 
 def _hg():
@@ -3922,13 +3980,21 @@ BUILTINS = {
     # algebra
     "expand": lambda e, *a: _deep(lambda x: api.expand(x, *a), e), "together": lambda e, *a: _deep(lambda x: api.together(x, *a), e), "cancel": lambda e, *a: _deep(lambda x: api.cancel(x, *a), e),
     "factor": lambda e, *a: _deep(lambda x: api.factor(x, *a), e), "apart": lambda e, x=None: api.apart(_num(e), x) if x is not None else api.apart(_num(e)),
-    "simplify": lambda e: _deep(simplify_full, e),
+    "simplify": lambda e: _deep(api.simplify, e),
+    "fullSimplify": lambda e: _deep(__import__("wolfsymb.assumptions", fromlist=["full_simplify"]).full_simplify, e),
+    "mmaRe": lambda e: _deep(api.re, e), "mmaIm": lambda e: _deep(api.im, e),
+    "mmaConjugate": lambda e: _deep(api.conjugate, e),
     "numerator": _builtin("numerator"), "denominator": _builtin("denominator"),
     "coefficient": _coefficient,
     "groebnerBasis": lambda ps, xs, order="degrevlex": _groebner_basis()(
         [_num(calculus._as_zero_form(p)) if isinstance(p, Equation) else _num(p) for p in _seq(ps)],
         [_num(v) for v in _seq(xs)], order=order),
-    "eliminate": _eliminate, "eigenvalues": lambda m: _eigenvalues([[_num(x) for x in r] for r in _rows(m)]),
+    "eliminate": _eliminate, "eigenvalues": lambda m: _eigenvalues(_rows(m)),
+    "linearSolve": matrices.linear_solve, "matrixRank": matrices.matrix_rank,
+    "rowReduce": matrices.row_reduce, "nullSpace": matrices.null_space,
+    "coefficientArrays": matrices.coefficient_arrays, "sparseArray": matrices.script_sparse,
+    "packedMatrix": matrices.packed_matrix,
+    "matrixPower": matrices.matrix_power, "latticeReduce": matrices.lattice_reduce,
     "residue": _residue, "nsolve": lambda eqs, xs: [[Rule((r[0], _numeric_or_symbolic(r[1]))) for r in sol] for sol in _solve(eqs, xs)],
     "solve": _solve, "solveFor": _solve_for, "lhs": _lhs, "rhs": _rhs, "zeroForm": lambda eq: calculus._as_zero_form(eq),
     # calculus
@@ -3947,8 +4013,8 @@ BUILTINS = {
     "trigSimplify": lambda e: trig.trig_simplify(_num(e)), "trigToExp": lambda e: trig.trig_to_exp(_num(e)),
     "expToTrig": lambda e: trig.exp_to_trig(_num(e)),
     # metrics in components
-    "metric": _metric, "diag": geometry.diag, "matrix": _matrix, "inverse": lambda m: geometry.inverse(_rows(m)),
-    "det": lambda m: geometry._det(m) if isinstance(m, list) else m.det(),
+    "metric": _metric, "diag": geometry.diag, "matrix": _matrix, "inverse": _exact_inverse,
+    "det": _exact_det,
     "christoffel": lambda g: g.christoffel(), "riemann": lambda g: g.riemann(), "ricci": lambda g: g.ricci(),
     "ricciScalar": lambda g: g.ricci_scalar(), "einstein": lambda g: g.einstein(),
     "kretschmann": lambda g: g.kretschmann(), "laplacian": lambda g, f: g.laplacian(f),
@@ -3973,7 +4039,7 @@ BUILTINS = {
     "leviCivita": lambda L, s: tensor.levi_civita(L, _int(s)),
     "tensorBasis": lambda heads, **kw: tensor.tensor_basis(heads),
     # matrices (lists of rows)
-    "dot": lambda *ms: _dot_many(ms), "transpose": lambda m: [list(r) for r in zip(*_rows(m))],
+    "dot": lambda *ms: _dot_many(ms), "transpose": lambda m: matrices.matrix_transpose(m) if isinstance(m, matrices.SparseArray) else [list(r) for r in zip(*_rows(m))],
     "trace": lambda m: api.add(*[_rows(m)[i][i] for i in range(len(_rows(m)))]) if _rows(m) else api.number(0),
     "identity": lambda n: geometry.diag(*([1] * _int(n))),
     # lists
@@ -3981,7 +4047,6 @@ BUILTINS = {
     "map": lambda f, xs: _map(f, xs), "get": _at_key, "first": lambda v: _nonempty(v, "first")[0],
     "last": lambda v: _nonempty(v, "last")[-1], "flatten": lambda v, n=None: _flatten(v, n),
 }
-
 CONSTANTS = {"I": lambda: api.I, "pi": lambda: api.pi, "inf": lambda: api.oo, "EulerGamma": lambda: api.EulerGamma,
              "Catalan": lambda: api.Catalan,
              "All": lambda: api.symbol("All"),

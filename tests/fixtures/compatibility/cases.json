@@ -1,0 +1,311 @@
+{
+  "schema": "wolfsymb-compatibility-fixtures/1",
+  "budgets": {
+    "wall_seconds": 15,
+    "cpu_seconds": 10,
+    "memory_mb": 1024
+  },
+  "cases": [
+    {
+      "id": "audit-01",
+      "source": "FullSimplify[Sqrt[x^2],x<0]",
+      "classification": "supported_subset",
+      "expectation": "computed",
+      "expect": {
+        "output": "-x"
+      },
+      "followup_stage": 2,
+      "dependencies": [],
+      "implemented_stage": 2
+    },
+    {
+      "id": "audit-02",
+      "source": "Simplify[Sqrt[x^2],x>0]",
+      "classification": "supported_subset",
+      "expectation": "computed",
+      "expect": {
+        "output": "x"
+      },
+      "followup_stage": 1,
+      "dependencies": []
+    },
+    {
+      "id": "audit-03",
+      "source": "x //. {x->y,y->z}",
+      "classification": "supported_subset",
+      "expectation": "computed",
+      "expect": {
+        "output": "z"
+      },
+      "followup_stage": 1,
+      "dependencies": []
+    },
+    {
+      "id": "audit-04",
+      "source": "Eigenvalues[{{2,1},{1,2}}]",
+      "classification": "supported_subset",
+      "expectation": "computed",
+      "expect": {
+        "output": "{3, 1}"
+      },
+      "followup_stage": 1,
+      "dependencies": []
+    },
+    {
+      "id": "audit-05",
+      "source": "Eigenvalues[{{0,0,2},{1,0,0},{0,1,0}}]",
+      "classification": "explicit_degree_limit",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_UNSUPPORTED_DOMAIN",
+        "message_contains": "only linear and quadratic factors"
+      },
+      "followup_stage": 6,
+      "dependencies": []
+    },
+    {
+      "id": "audit-06",
+      "source": "Eigensystem[{{2,1},{1,2}}]",
+      "classification": "unsupported",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_MMA_COMPAT"
+      },
+      "followup_stage": 3,
+      "dependencies": []
+    },
+    {
+      "id": "audit-07",
+      "source": "LinearSolve[{{2,1},{1,2}},{1,0}]",
+      "classification": "supported_subset",
+      "expectation": "computed",
+      "expect": {
+        "output": "{2/3, -1/3}"
+      },
+      "followup_stage": 3,
+      "dependencies": []
+    },
+    {
+      "id": "audit-08",
+      "source": "NullSpace[{{1,1},{2,2}}]",
+      "classification": "supported_subset",
+      "expectation": "computed",
+      "expect": {
+        "output": "{{-1, 1}}"
+      },
+      "followup_stage": 3,
+      "dependencies": []
+    },
+    {
+      "id": "audit-09",
+      "source": "CoefficientArrays[{x+2 y-1,3 x+4 y},{x,y}]",
+      "classification": "supported_subset",
+      "expectation": "computed",
+      "expect": {
+        "contains": "SparseArray[",
+        "residual": "Total[Flatten[Normal[CoefficientArrays[{x+2*y-1,3*x+4*y},{x,y}]][[2]]-{{1,2},{3,4}}]^2]+Total[(Normal[CoefficientArrays[{x+2*y-1,3*x+4*y},{x,y}]][[1]]-{-1,0})^2]"
+      },
+      "followup_stage": 3,
+      "dependencies": []
+    },
+    {
+      "id": "audit-10",
+      "source": "NIntegrate[Exp[-x^2],{x,0,1}]",
+      "classification": "unsupported",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_MMA_COMPAT"
+      },
+      "followup_stage": 8,
+      "dependencies": []
+    },
+    {
+      "id": "audit-11",
+      "source": "NDSolve[{y'[x]==-y[x],y[0]==1},y,{x,0,1}]",
+      "classification": "unsupported",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_MMA_COMPAT"
+      },
+      "followup_stage": 7,
+      "dependencies": []
+    },
+    {
+      "id": "audit-12",
+      "source": "HarmonicNumber[5]",
+      "classification": "unsupported",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_MMA_COMPAT"
+      },
+      "followup_stage": 4,
+      "dependencies": []
+    },
+    {
+      "id": "audit-13",
+      "source": "HurwitzZeta[2,3]",
+      "classification": "unsupported",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_MMA_COMPAT"
+      },
+      "followup_stage": 4,
+      "dependencies": []
+    },
+    {
+      "id": "audit-14",
+      "source": "BarnesG[5]",
+      "classification": "unsupported",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_MMA_COMPAT"
+      },
+      "followup_stage": 4,
+      "dependencies": []
+    },
+    {
+      "id": "audit-15",
+      "source": "EllipticTheta[3,0,1/10]",
+      "classification": "unsupported",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_MMA_COMPAT"
+      },
+      "followup_stage": 4,
+      "dependencies": []
+    },
+    {
+      "id": "audit-16",
+      "source": "FunctionExpand[Gamma[z+1]/Gamma[z]]",
+      "classification": "unsupported",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_MMA_COMPAT"
+      },
+      "followup_stage": 4,
+      "dependencies": []
+    },
+    {
+      "id": "audit-17",
+      "source": "Refine[Sqrt[x^2],x<0]",
+      "classification": "supported_subset",
+      "expectation": "computed",
+      "expect": {
+        "output": "-x"
+      },
+      "followup_stage": 2,
+      "dependencies": [],
+      "implemented_stage": 2
+    },
+    {
+      "id": "audit-18",
+      "source": "ComplexExpand[Re[(x+I y)^2]]",
+      "classification": "supported_subset",
+      "expectation": "computed",
+      "expect": {
+        "output": "x^2 - y^2"
+      },
+      "followup_stage": 2,
+      "dependencies": [],
+      "implemented_stage": 2
+    },
+    {
+      "id": "audit-19",
+      "source": "FindRoot[Cos[x]==x,{x,1}]",
+      "classification": "unsupported",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_MMA_COMPAT"
+      },
+      "followup_stage": 5,
+      "dependencies": []
+    },
+    {
+      "id": "audit-20",
+      "source": "NSolve[x^2==2,x,WorkingPrecision->50]",
+      "classification": "unsupported",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_MMA_COMPAT"
+      },
+      "followup_stage": 5,
+      "dependencies": []
+    },
+    {
+      "id": "audit-21",
+      "source": "Integrate[1/x,{x,-1,1},PrincipalValue->True]",
+      "classification": "unsupported",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_MMA_COMPAT"
+      },
+      "followup_stage": 8,
+      "dependencies": []
+    },
+    {
+      "id": "cycle",
+      "source": "x //. {x->y,y->x}",
+      "classification": "authored_semantics",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_REPLACE_LIMIT",
+        "reason": "cycle"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "growth-budget",
+      "source": "ReplaceRepeated[x,x->f[x],MaxIterations->4]",
+      "classification": "authored_semantics",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_REPLACE_LIMIT",
+        "reason": "iteration_limit"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "immediate-pattern",
+      "source": "a=2;r=f[x_]->a*x;a=3;f[4]/.r",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "8"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "delayed-pattern",
+      "source": "a=2;r=f[x_]:>a*x;a=3;f[4]/.r",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "12"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "precision-50",
+      "source": "N[Pi,50]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "prefix": "3.1415926535897932384626433832795028841971693993751",
+        "contains": "`50"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "physics-basis-conversion",
+      "source": "f2l={G[1,a1_,a2_,a3_,a4_,a5_,a6_,a7_] :> j[wg1,a1,a2,a3,a4,a5,a6,a7]};mis=G[1,1,0,1,1,0,1,0]+2G[1,2,0,1,1,0,1,0];misnl=mis//.f2l;misnl",
+      "classification": "reduced_notebook_task",
+      "expectation": "computed",
+      "expect": {
+        "residual": "Simplify[misnl-j[wg1,1,0,1,1,0,1,0]-2j[wg1,2,0,1,1,0,1,0]]",
+        "output": "j[wg1, 1, 0, 1, 1, 0, 1, 0] + 2*j[wg1, 2, 0, 1, 1, 0, 1, 0]"
+      },
+      "dependencies": [],
+      "provenance": "physics_source.json"
+    }
+  ]
+}

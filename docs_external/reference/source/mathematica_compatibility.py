@@ -1,0 +1,45 @@
+"""Reference sources for explicit Mathematica conversion contracts."""
+from build_reference import entry
+
+GUIDE = dict(name="mathematica-compatibility", title="Mathematica compatibility",
+             summary="Convert reviewed InputForm tasks with explicit semantic diagnostics. Conversion, execution and mathematical validation are separate outcomes.",
+             sections=[("Conversion and replacement", ["convert_report", "replaceRepeated", "mathematicaCompatibility"])])
+G = ["mathematica-compatibility"]
+
+ENTRIES = [
+    entry("convert_report", [("convert_report(text, source='', isolate=False, mode='strict')",
+                              "converts without evaluation and returns a structured compatibility report.")],
+          module="wolfsymb.convert", guides=G, status="partial",
+          details=["Retains original source, input trees, cell ranges, statement ordinals and diagnostics.",
+                   "Supported means a conversion contract exists, not that the result was computed or validated.",
+                   "Strict conversion rejects unsupported recognized System heads and mathematical options. Inert conversion always refuses execution.",
+                   "The System inventory covers the downloaded corpus plus explicitly identified heads; it is not an exhaustive Wolfram symbol database.",
+                   "CLI: wolfsymb convert --report [--inert] file.m; unsupported input exits 1."],
+          examples={"Basic examples": ['from wolfsymb.convert import convert_report\nr = convert_report("x //. {x->y,y->z}", source="example.m", isolate=False, mode="strict")\n(r["status"], r["executed"], r["validated"])'],
+                    "Possible issues": ['r = convert_report("Integrate[1/x,{x,-1,1},PrincipalValue->True]", mode="inert")\n(r["status"], r["executable"])']},
+          related=["replaceRepeated", "mathematicaCompatibility"]),
+    entry("replaceRepeated", [("replaceRepeated(expr, rules, limit)", "applies replacements until structurally unchanged; default limit is 65536.")],
+          module="wolfsymb.script", aliases=["ReplaceRepeated"], guides=G,
+          details=["The optional limit is an integer from 0 to 1000000. Exhaustion raises E_REPLACE_LIMIT instead of returning an unfinished answer.",
+                   "Plain-rule cycles are diagnosed early; pattern/delayed rules use the iteration budget because external state may change.",
+                   "Lists of rule lists are independent fixed-point calculations. Native -> rules retain their existing delayed pattern semantics.",
+                   "Converted Rule and RuleDelayed use dedicated compatibility forms; Mathematica MaxIterations is translated to limit."],
+          errors={"E_REPLACE_LIMIT": "cycle or exhausted iteration limit", "E_MMA_COMPAT": "invalid replacement contract"},
+          examples={"Basic examples": ["%ws\nreplaceRepeated(x, {x -> y, y -> z}, 10)"]},
+          related=["convert_report", "mathematicaCompatibility"]),
+    entry("mathematicaCompatibility", [("mmaRule(lhs, rhs)", "creates an immediate converted rule."),
+                                       ("mmaRuleDelayed(lhs, rhs)", "creates a converted rule with a delayed RHS."),
+                                       ("mmaReplaceAll(expr, rules)", "performs one replacement pass."),
+                                       ("mmaUnsupported(operation, detail)", "raises E_MMA_COMPAT before evaluating unsupported source syntax.")],
+          module="wolfsymb.script", guides=G, status="partial",
+          aliases=["mmaRule", "mmaRuleDelayed", "mmaReplaceAll", "mmaUnsupported", "mmaRe", "mmaIm", "mmaConjugate", "withDomain"],
+          details=["These are converter implementation forms, not a complete Wolfram evaluation engine.",
+                   "mmaRe/mmaIm/mmaConjugate retain general complex semantics independently of the native script real-variable convention.",
+                   "withDomain(conditions, body) checks and retains source exclusions before evaluation. Unknown exclusions appear in bridge metadata and W_REGION messages; false exclusions reject the request.",
+                   "Pattern variables shadow enclosing values. Immediate RHS values freeze when a rule is made; delayed RHS values are evaluated per match.",
+                   "Unsupported immediate RHS value types are rejected. General Hold attributes and package loading remain unsupported."],
+          examples={"Basic examples": ["%ws\na := 2\nr := mmaRule(f(?x), a*x)\na := 3\nmmaReplaceAll(f(4), r)",
+                                       "%ws\nr := mmaRuleDelayed(f(?x), a*x)\na := 4\nmmaReplaceAll(f(4), r)"]},
+          errors={"E_MMA_COMPAT": "unsupported conversion or rule value type"},
+          related=["convert_report", "replaceRepeated"]),
+]

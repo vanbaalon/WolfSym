@@ -2208,6 +2208,36 @@ def _has_trig(e) -> bool:
 
 def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
              budget: Budget | None = None, max_states: int = 200, max_candidates: int = 64,
+             patience: int = 50, report: bool = False, assumptions=None):
+    """Refine under scoped assumptions, then run bounded exact simplification search.
+
+    Assumptions accepts native predicates, strings or Assumptions. report=True
+    includes required_conditions and residual_assumptions alongside the existing
+    search report; conditions retains the legacy cancelled-denominator factors.
+    """
+    from .assumptions import Assumptions, current_assumptions, _refine, _report, symbol_substitutions
+    original = _as_expr(expr)
+    facts = Assumptions(current_assumptions(), assumptions)
+    e = _refine(original, facts)
+    forward = symbol_substitutions(e, facts)
+    back = {v: k for k, v in forward.items()}
+    r = _simplify_search(substitute(e, forward) if forward else e, propose, estimate, measure,
+                         budget, max_states, max_candidates, patience, report=True)
+    r["value"] = _refine(substitute(r["value"], back) if back else r["value"], facts)
+    if not report:
+        return r["value"]
+    if back:
+        r["conditions"] = [substitute(p, back) for p in r["conditions"]]
+        r["trace"] = [{**step, "result": substitute(step["result"], back)} for step in r["trace"]]
+    result = {**r, **_report(r["value"], original, facts, "simplify")}
+    result["required_conditions"] += [ne(p, 0) for p in r["conditions"] if facts.ask(ne(p, 0)) is not True]
+    result["required_conditions"] = sorted(set(result["required_conditions"]), key=str)
+    result["profile"] = f"search:{max_states}/{max_candidates}/{patience}"
+    return result
+
+
+def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_count",
+             budget: Budget | None = None, max_states: int = 200, max_candidates: int = 64,
              patience: int = 50, report: bool = False):
     """The simplest equal form found by a best-first search over exact moves (an Expr).
 
@@ -2277,6 +2307,9 @@ _CAPABILITIES = (
     "equivalent", "evaluate", "evaluate_mod", "leaf_count", "stats", "subexpr", "replace_at", "rebuild",
     "is_expanded", "is_together", "is_factored", "is_collected", "is_apart", "time_limit",
     "interrupt_all", "run", "set_threads", "simplify", "default_actions", "apply_action", "measure",
+    "Assumptions", "assuming", "refine", "complex_expand", "full_simplify",
+    "PackedMatrix", "packed_matrix", "normal", "SparseArray", "linear_solve", "row_reduce", "matrix_rank", "null_space", "coefficient_arrays",
+    "matrix_power", "matrix_dot", "matrix_transpose", "matrix_det", "matrix_inverse", "lattice_reduce",
     "AbortController", "abort_scope", "abort", "check_abort",
     "quotient_ring", "algebra", "commutator", "anticommutator", "weyl_algebra", "lie_algebra",
     "clifford_algebra", "grassmann_algebra", "q_commuting_algebra", "q_oscillator", "shift_algebra",

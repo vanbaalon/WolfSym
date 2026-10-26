@@ -1,0 +1,534 @@
+{
+  "schema": "wolfsymb-normal-benchmark/1",
+  "input_sha256": "820c60d578a888591ce4b4060a43ffcd34f684282df7416886742430c72b8550",
+  "runner_sha256": "bebb007c4710b1b3ab75bd679b578c6587c0c57729ab47a1a8e4004366ca4857",
+  "extension_sha256": "d44b40165f1275e25326bf326632485b8929090065d9e4ea955d9cb5e4acac77",
+  "threads": 4,
+  "source_sha256": {
+    "cpp/expr/number.cpp": "6e1060b4c140278b10354a2e1c5f166bea01cd640b17ed376271f2cc82cb5643",
+    "cpp/expr/integer_table.hpp": "3e78905aeb186bc0f35384a5c1cadfdb91ef3b050080e32fe0510459a09d733c",
+    "cpp/expr/context.cpp": "424750fb299e6df3d0008efd0b972d9578e8febf68303958e43a56fa2fc05cf3",
+    "cpp/expr/build.cpp": "2cc367a4336345e794e48c18ecd783d6a43914bbd34e80a8e8d8fbf37c866bfd",
+    "cpp/expr/expr.hpp": "e48ef4371106e40c2ae5398344eb13ebf4dfc2707691def19e965a4f8700a417",
+    "bindings/matrices.hpp": "3fdb38b409a4d4d5bbb01657a70df827807e7c397af303288e78b90657556af4",
+    "bindings/packed_matrix.hpp": "e00bf36cdf4c1b11fbc09ec2527372b1160405b34a6afd0963fed9d1aed8a23b",
+    "bindings/residue_product.hpp": "34727dd5900e0b5a0f29da63f63b0b187f78a3d75a95b81e40431d38597154fa",
+    "bindings/algebra.cpp": "be006c79af1c2f8bb2ed1820365b2253201330734dc6f7490669fcdcb6894b9e",
+    "python/wolfsymb/matrices.py": "d3460e902c729b90740b3ba1a8e6ac88a34de907b9c9402c633bf4cce93d1cf0"
+  },
+  "results": [
+    {
+      "id": "dot-48",
+      "list_dot": {
+        "first_seconds": 0.0002599590225145221,
+        "median_seconds": 0.000209562499076128,
+        "samples_seconds": [
+          0.00021161625045351684,
+          0.00020160124986432493,
+          0.000209562499076128,
+          0.00021169000072404742,
+          0.00020325500052422284
+        ],
+        "batch_repetitions": 100
+      },
+      "normal_with_retained_output": {
+        "first_seconds": 0.00014879193622618914,
+        "median_seconds": 0.0001535191689617932,
+        "samples_seconds": [
+          0.00016004333971068264,
+          0.00015199874993413688,
+          0.0001530804205685854,
+          0.0001535191689617932,
+          0.00015599334030412138
+        ],
+        "batch_repetitions": 100
+      },
+      "normal_without_retained_output": {
+        "first_seconds": 0.00035387498792260885,
+        "samples_seconds": [
+          0.00021424750098958612,
+          0.00022536624921485783,
+          0.00025152791989967226,
+          0.00023106166976504027,
+          0.0002347220794763416
+        ],
+        "median_seconds": 0.00023106166976504027,
+        "batch_repetitions": 100
+      },
+      "valid": true,
+      "signature_sha256": "df7cb4aee27d955451c47187734dab819433802c8ee3c51594e89288a55cd7ab",
+      "signature_count": 2304,
+      "storage": {
+        "entries": 2304,
+        "unique_values": 2180,
+        "python_wrappers": 2188,
+        "wrapper_shallow_bytes": 32,
+        "interning": {
+          "nodes": 2393,
+          "buckets": 365,
+          "used_buckets": 160,
+          "max_chain": 4,
+          "integer_nodes": 2194,
+          "integer_slots": 4096,
+          "integer_max_probe": 18
+        }
+      }
+    },
+    {
+      "id": "dot-128",
+      "list_dot": {
+        "first_seconds": 0.001370833022519946,
+        "median_seconds": 0.0014193665301718283,
+        "samples_seconds": [
+          0.0014193665301718283,
+          0.0014065683590160916,
+          0.0014222141871869098,
+          0.0014181393289618427,
+          0.0014504889368254226
+        ],
+        "batch_repetitions": 64
+      },
+      "normal_with_retained_output": {
+        "first_seconds": 0.0009965830249711871,
+        "median_seconds": 0.001215798172779614,
+        "samples_seconds": [
+          0.0012393899687594967,
+          0.0011902936093974859,
+          0.001215798172779614,
+          0.0012316901102167321,
+          0.0011265735774941277
+        ],
+        "batch_repetitions": 64
+      },
+      "normal_without_retained_output": {
+        "first_seconds": 0.002610708004795015,
+        "samples_seconds": [
+          0.001626567704079207,
+          0.0015664348902646452,
+          0.0017004928431560984,
+          0.001863677734945668,
+          0.0017093450478569139
+        ],
+        "median_seconds": 0.0017004928431560984,
+        "batch_repetitions": 64
+      },
+      "valid": true,
+      "signature_sha256": "9e2416d061d7137c89aff848dc83816a23e8708b3567c04da2e13fb627971edd",
+      "signature_count": 16384,
+      "storage": {
+        "entries": 16384,
+        "unique_values": 13159,
+        "python_wrappers": 13526,
+        "wrapper_shallow_bytes": 32,
+        "interning": {
+          "nodes": 13365,
+          "buckets": 365,
+          "used_buckets": 160,
+          "max_chain": 4,
+          "integer_nodes": 13166,
+          "integer_slots": 29184,
+          "integer_max_probe": 47
+        }
+      }
+    },
+    {
+      "id": "dot-256",
+      "list_dot": {
+        "first_seconds": 0.005239167017862201,
+        "median_seconds": 0.006414140632841736,
+        "samples_seconds": [
+          0.006291593745118007,
+          0.006432557260268368,
+          0.006497166628832929,
+          0.006414140632841736,
+          0.006385901011526585
+        ],
+        "batch_repetitions": 8
+      },
+      "normal_with_retained_output": {
+        "first_seconds": 0.0035104589769616723,
+        "median_seconds": 0.0044159426834085025,
+        "samples_seconds": [
+          0.0044159426834085025,
+          0.004479869814531412,
+          0.0043902526231249794,
+          0.004330627627496142,
+          0.004469338564376812
+        ],
+        "batch_repetitions": 16
+      },
+      "normal_without_retained_output": {
+        "first_seconds": 0.00855291704647243,
+        "samples_seconds": [
+          0.005992867190798279,
+          0.005948854188318364,
+          0.005663757809088565,
+          0.005628648439596873,
+          0.005832708309753798
+        ],
+        "median_seconds": 0.005832708309753798,
+        "batch_repetitions": 16
+      },
+      "valid": true,
+      "signature_sha256": "5248adc2625d1473b0af95bf5d2d92f41c1b45525379c3688c89b6f61aff75a2",
+      "signature_count": 65536,
+      "storage": {
+        "entries": 65536,
+        "unique_values": 38201,
+        "python_wrappers": 42944,
+        "wrapper_shallow_bytes": 32,
+        "interning": {
+          "nodes": 38400,
+          "buckets": 365,
+          "used_buckets": 160,
+          "max_chain": 4,
+          "integer_nodes": 38201,
+          "integer_slots": 65536,
+          "integer_max_probe": 40
+        }
+      }
+    },
+    {
+      "id": "dot-512",
+      "list_dot": {
+        "first_seconds": 0.023711125017143786,
+        "median_seconds": 0.029764229024294764,
+        "samples_seconds": [
+          0.029732041992247105,
+          0.02917002100730315,
+          0.029764229024294764,
+          0.029862417024560273,
+          0.029910729033872485
+        ],
+        "batch_repetitions": 2
+      },
+      "normal_with_retained_output": {
+        "first_seconds": 0.0157289159251377,
+        "median_seconds": 0.019926739507354796,
+        "samples_seconds": [
+          0.02025527073419653,
+          0.019637218734715134,
+          0.02059686474967748,
+          0.019620666484115645,
+          0.019926739507354796
+        ],
+        "batch_repetitions": 4
+      },
+      "normal_without_retained_output": {
+        "first_seconds": 0.0314495840575546,
+        "samples_seconds": [
+          0.024836937489453703,
+          0.02701481251278892,
+          0.02468130222405307,
+          0.0247808437270578,
+          0.02645205199951306
+        ],
+        "median_seconds": 0.024836937489453703,
+        "batch_repetitions": 4
+      },
+      "valid": true,
+      "signature_sha256": "bcdfd18f977e7d08bac1500aa6654548c1f1fa27372aad59581479cbb546d80b",
+      "signature_count": 262144,
+      "storage": {
+        "entries": 262144,
+        "unique_values": 86665,
+        "python_wrappers": 144885,
+        "wrapper_shallow_bytes": 32,
+        "interning": {
+          "nodes": 86864,
+          "buckets": 365,
+          "used_buckets": 160,
+          "max_chain": 4,
+          "integer_nodes": 86665,
+          "integer_slots": 131072,
+          "integer_max_probe": 59
+        }
+      }
+    },
+    {
+      "id": "dot-1024",
+      "list_dot": {
+        "first_seconds": 0.2119647089857608,
+        "median_seconds": 0.22617708297912031,
+        "samples_seconds": [
+          0.22690212493762374,
+          0.22062908404041082,
+          0.22066537500359118,
+          0.22800395905505866,
+          0.22617708297912031
+        ],
+        "batch_repetitions": 1
+      },
+      "normal_with_retained_output": {
+        "first_seconds": 0.16991333407349885,
+        "median_seconds": 0.22333212499506772,
+        "samples_seconds": [
+          0.22333974996581674,
+          0.2320310000795871,
+          0.22333212499506772,
+          0.22108620801009238,
+          0.21739008405711502
+        ],
+        "batch_repetitions": 1
+      },
+      "normal_without_retained_output": {
+        "first_seconds": 0.3003465000074357,
+        "samples_seconds": [
+          0.2999266249826178,
+          0.28074524994008243,
+          0.2913382080150768,
+          0.28051374992355704,
+          0.2850039169425145
+        ],
+        "median_seconds": 0.2850039169425145,
+        "batch_repetitions": 1
+      },
+      "valid": true,
+      "signature_sha256": "7c006d1ec6cb21768a439c3a226f6cf0476522ff27dfa1914f3111d6db073789",
+      "signature_count": 1048576,
+      "storage": {
+        "entries": 1048576,
+        "unique_values": 1034987,
+        "python_wrappers": 1046913,
+        "wrapper_shallow_bytes": 32,
+        "interning": {
+          "nodes": 1037159,
+          "buckets": 365,
+          "used_buckets": 160,
+          "max_chain": 4,
+          "integer_nodes": 1036960,
+          "integer_slots": 2097152,
+          "integer_max_probe": 43
+        }
+      }
+    },
+    {
+      "id": "dot-128-40bit",
+      "list_dot": {
+        "first_seconds": 0.0026569999754428864,
+        "median_seconds": 0.0026474479054741096,
+        "samples_seconds": [
+          0.002543785154557554,
+          0.002703455749724526,
+          0.002812148439261364,
+          0.0026474479054741096,
+          0.002578682280727662
+        ],
+        "batch_repetitions": 32
+      },
+      "normal_with_retained_output": {
+        "first_seconds": 0.0014305840013548732,
+        "median_seconds": 0.0015748789082863368,
+        "samples_seconds": [
+          0.0016109635653265286,
+          0.0016367916578019504,
+          0.0015710963452875149,
+          0.0015748789082863368,
+          0.0015744948141218629
+        ],
+        "batch_repetitions": 32
+      },
+      "normal_without_retained_output": {
+        "first_seconds": 0.0032995420042425394,
+        "samples_seconds": [
+          0.0023734309688734356,
+          0.002405789062322583,
+          0.0021881263128307182,
+          0.0022484335931949317,
+          0.00221747918476467
+        ],
+        "median_seconds": 0.0022484335931949317,
+        "batch_repetitions": 32
+      },
+      "valid": true,
+      "signature_sha256": "9c3580d9ec7a9ac94480f815c6a7b2cd03b3636b3c7408b404731a25d7fa5b03",
+      "signature_count": 16384,
+      "storage": {
+        "entries": 16384,
+        "unique_values": 16384,
+        "python_wrappers": 16384,
+        "wrapper_shallow_bytes": 32,
+        "interning": {
+          "nodes": 49357,
+          "buckets": 25408,
+          "used_buckets": 12170,
+          "max_chain": 6,
+          "integer_nodes": 32775,
+          "integer_slots": 65536,
+          "integer_max_probe": 24
+        }
+      }
+    },
+    {
+      "id": "dot-256-40bit",
+      "list_dot": {
+        "first_seconds": 0.011492624995298684,
+        "median_seconds": 0.012388885486871004,
+        "samples_seconds": [
+          0.012388885486871004,
+          0.012115359379095025,
+          0.01226410423987545,
+          0.012623661503312178,
+          0.01496950512228068
+        ],
+        "batch_repetitions": 8
+      },
+      "normal_with_retained_output": {
+        "first_seconds": 0.006767457933165133,
+        "median_seconds": 0.007326390623347834,
+        "samples_seconds": [
+          0.007540911508840509,
+          0.0072816353786038235,
+          0.007336323003983125,
+          0.007326390623347834,
+          0.007146604257286526
+        ],
+        "batch_repetitions": 8
+      },
+      "normal_without_retained_output": {
+        "first_seconds": 0.016612457926385105,
+        "samples_seconds": [
+          0.010732078124419786,
+          0.011201333370991051,
+          0.011379104238585569,
+          0.010718020872445777,
+          0.010872968749026768
+        ],
+        "median_seconds": 0.010872968749026768,
+        "batch_repetitions": 8
+      },
+      "valid": true,
+      "signature_sha256": "a91c0625fba307fce17d61eb26a098ba8bc18f8421a2c3d389d15ac5f870e374",
+      "signature_count": 65536,
+      "storage": {
+        "entries": 65536,
+        "unique_values": 65536,
+        "python_wrappers": 65536,
+        "wrapper_shallow_bytes": 32,
+        "interning": {
+          "nodes": 196813,
+          "buckets": 102208,
+          "used_buckets": 48559,
+          "max_chain": 6,
+          "integer_nodes": 131078,
+          "integer_slots": 262144,
+          "integer_max_probe": 33
+        }
+      }
+    },
+    {
+      "id": "dot-32-170bit",
+      "list_dot": {
+        "first_seconds": 0.0006158750038594007,
+        "median_seconds": 0.0003757325001060963,
+        "samples_seconds": [
+          0.0004819733300246298,
+          0.0003811454202514142,
+          0.0003757325001060963,
+          0.00035872041014954446,
+          0.0003584629099350423
+        ],
+        "batch_repetitions": 100
+      },
+      "normal_with_retained_output": {
+        "first_seconds": 0.00011499994434416294,
+        "median_seconds": 0.00010915625025518239,
+        "samples_seconds": [
+          0.00010674000019207597,
+          0.00010915625025518239,
+          0.00010738792014308273,
+          0.00011348458006978035,
+          0.00010933540994301439
+        ],
+        "batch_repetitions": 100
+      },
+      "normal_without_retained_output": {
+        "first_seconds": 0.0002812918974086642,
+        "samples_seconds": [
+          0.0001636429107747972,
+          0.00016168582951650023,
+          0.00016481708036735653,
+          0.00016642750008031727,
+          0.00016970874974504114
+        ],
+        "median_seconds": 0.00016481708036735653,
+        "batch_repetitions": 100
+      },
+      "valid": true,
+      "signature_sha256": "a83637b22ae6ec1610b9dc927635c1a4d19701b68d87bbc2bc6b13b924cdc4a3",
+      "signature_count": 1024,
+      "storage": {
+        "entries": 1024,
+        "unique_values": 1024,
+        "python_wrappers": 1024,
+        "wrapper_shallow_bytes": 32,
+        "interning": {
+          "nodes": 3277,
+          "buckets": 5358,
+          "used_buckets": 2450,
+          "max_chain": 6,
+          "integer_nodes": 6,
+          "integer_slots": 320,
+          "integer_max_probe": 1
+        }
+      }
+    },
+    {
+      "id": "dot-32-rational",
+      "list_dot": {
+        "first_seconds": 0.00017187499906867743,
+        "median_seconds": 0.00013640332967042922,
+        "samples_seconds": [
+          0.00013618916971608997,
+          0.0001364412496332079,
+          0.00013590665999799968,
+          0.00013640332967042922,
+          0.00013662165962159635
+        ],
+        "batch_repetitions": 100
+      },
+      "normal_with_retained_output": {
+        "first_seconds": 7.604190614074469e-05,
+        "median_seconds": 6.944624939933419e-05,
+        "samples_seconds": [
+          6.944624939933419e-05,
+          6.936916965059936e-05,
+          6.963167106732726e-05,
+          6.969542009755969e-05,
+          6.943708984181286e-05
+        ],
+        "batch_repetitions": 100
+      },
+      "normal_without_retained_output": {
+        "first_seconds": 0.00015970796812325716,
+        "samples_seconds": [
+          0.00012243249919265508,
+          0.00012056499952450394,
+          0.00012172625050880015,
+          0.00012715124990791082,
+          0.00012449332978576422
+        ],
+        "median_seconds": 0.00012243249919265508,
+        "batch_repetitions": 100
+      },
+      "valid": true,
+      "signature_sha256": "a8d4ba136173d7fc949c27d1edc707beb3b8213960de4e5c2572e700eec963cd",
+      "signature_count": 1024,
+      "storage": {
+        "entries": 1024,
+        "unique_values": 1024,
+        "python_wrappers": 1024,
+        "wrapper_shallow_bytes": 32,
+        "interning": {
+          "nodes": 2080,
+          "buckets": 2864,
+          "used_buckets": 1446,
+          "max_chain": 5,
+          "integer_nodes": 79,
+          "integer_slots": 512,
+          "integer_max_probe": 2
+        }
+      }
+    }
+  ]
+}

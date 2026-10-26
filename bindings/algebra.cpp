@@ -42,7 +42,7 @@ Num order_num(const Expr& e) {
     return num_of(e);
 }
 
-nb::object fraction(const Num& n) {
+nb::object python_fraction(const Num& n) {
     nb::object Fr = nb::module_::import_("fractions").attr("Fraction");
     return Fr(nb::str(n.to_string().c_str()));
 }
@@ -112,7 +112,21 @@ struct EtaElem {
     EtaAlgebra::Element f;
 };
 
+#include "matrices.hpp"
+#include "coefficient_tensors.hpp"
+#include "polynomial_matrix.hpp"
+
 void bind_algebra(nb::module_& m) {
+    m.def("interning_stats", [](Context* ctx) {
+        auto s=ctx->interning_stats();nb::dict out;out["nodes"]=s.nodes;out["buckets"]=s.buckets;
+        out["used_buckets"]=s.used;out["max_chain"]=s.max_chain;
+        out["integer_nodes"]=s.integer_nodes;out["integer_slots"]=s.integer_slots;
+        out["integer_max_probe"]=s.integer_max_probe;return out;
+    });
+    rational_matrices::bind_packed(m);
+    m.def("polynomial_matrix_solve", &polynomial_matrices::solve);
+    m.def("coefficient_tensors", &coefficient_tensors);
+    m.def("rational_matrix", &rational_matrices::dispatch, nb::arg("op"), nb::arg("left"), nb::arg("right").none(), nb::arg("exponent"), nb::arg("compact_threshold") = 0);
     // ---------------------------------------------------------------- quotient rings
     // ---------------------------------------------------------------- native polynomials (A6)
     nb::class_<PolyRing>(m, "PolyRing");
@@ -318,6 +332,7 @@ void bind_algebra(nb::module_& m) {
               d["free"] = r.free;
               d["rank"] = r.rank;
               d["method"] = r.method;
+              d["nonzero_pivots"] = r.nonzero_pivots;
               return d;
           });
 
@@ -353,9 +368,14 @@ void bind_algebra(nb::module_& m) {
               d["free"] = r.free;
               d["rank"] = r.rank;
               d["method"] = r.method;
+              d["nonzero_pivots"] = r.nonzero_pivots;
               return d;
           },
           nb::arg("equations"), nb::arg("unknowns"), nb::arg("method") = "auto");
+
+    m.def("linear_pivot_conditions", [](const std::vector<Expr>& eqs, const std::vector<Expr>& unknowns) {
+        return solve_linear(eqs, unknowns, "elimination").nonzero_pivots;
+    }, Release());
 
     // ---------------------------------------------------------------- weighted series
     m.def("series_weighted",
@@ -370,8 +390,8 @@ void bind_algebra(nb::module_& m) {
                   g = series_weighted(e, v, n);
               }
               nb::list parts;
-              for (const auto& [w, x] : g.parts) parts.append(nb::make_tuple(fraction(w), x));
-              return nb::make_tuple(parts, fraction(g.order), g.truncate());
+              for (const auto& [w, x] : g.parts) parts.append(nb::make_tuple(python_fraction(w), x));
+              return nb::make_tuple(parts, python_fraction(g.order), g.truncate());
           });
 
     // ---------------------------------------------------------------- noncommutative algebras
@@ -666,6 +686,7 @@ void bind_algebra(nb::module_& m) {
     m.def("zeta_dimension", &zeta_dimension);
 
     // ---------------------------------------------------------------- integer relations
+    m.def("lattice_reduce", &lattice_reduce, Release());
     m.def("find_integer_relation", [](const std::vector<Expr>& values, long digits, const Expr& max_coeff) {
         IntegerRelation r;
         {

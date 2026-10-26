@@ -27,6 +27,7 @@ struct LinearSolution {
     std::vector<Expr> free;       // unknowns left undetermined
     long rank = 0;
     std::string method;           // "modular", "interpolation" or "elimination"
+    std::vector<Expr> nonzero_pivots;  // sufficient generic-domain certificate (exact elimination)
 };
 
 // method: "auto" (default), "modular" (numeric coefficients), "interpolation"

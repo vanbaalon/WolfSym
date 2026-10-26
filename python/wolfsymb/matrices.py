@@ -1,0 +1,707 @@
+"""Exact matrix adapters over the existing Q(i)(parameters) linear engine.
+
+SparseArray uses zero-based tuple indices in Python, first entry wins. Script
+and Mathematica rules are one-based. Generic pivot conditions are sufficient,
+not an exhaustive stratification of parameter space.
+"""
+from __future__ import annotations
+
+from fractions import Fraction
+from types import MappingProxyType
+
+from . import api
+from .algebra import solve_linear
+from .assumptions import Assumptions, current_assumptions, assuming, _SOURCE_DOMAIN
+from .errors import UnsupportedDomainError
+
+__all__ = ["PackedMatrix", "packed_matrix", "normal", "SparseArray", "linear_solve", "LinearSolveFunction", "row_reduce", "matrix_rank",
+           "null_space", "coefficient_arrays", "matrix_power", "matrix_dot", "matrix_transpose",
+           "matrix_det", "matrix_inverse", "lattice_reduce"]
+
+MAX_DENSE = 100000
+MAX_AXIS = 100000
+MAX_NNZ = 200000
+# Timing crossover is smaller; retain explicit, readable outputs below 16x16.
+COMPACT_MATRIX_ENTRIES = 256
+
+
+def _integer(x):
+    if isinstance(x, bool):
+        raise UnsupportedDomainError("expected an exact integer")
+    if isinstance(x, int):
+        return x
+    if isinstance(x, Fraction) and x.denominator == 1:
+        return int(x)
+    if isinstance(x, api.Expr) and x.kind == "number":
+        q = x.to_python()
+        if hasattr(q, "denominator") and q.denominator == 1:
+            return int(q)
+    raise UnsupportedDomainError("expected an exact integer")
+
+
+def _scalar(x):
+    if isinstance(x, (float, complex, bool, api.Ball)):
+        raise UnsupportedDomainError("exact arrays require exact scalar entries")
+    e = api._as_expr(x)
+    if e.context.characteristic:
+        raise UnsupportedDomainError("matrix adapters currently require characteristic zero")
+    return e
+
+
+def _field(e):
+    if e.kind in ("number", "symbol") or e == api.I:
+        return True
+    if e.kind in ("add", "mul"):
+        return all(_field(a) for a in e.args)
+    if e.kind == "pow":
+        try:
+            _integer(e.args[1])
+            return _field(e.args[0])
+        except UnsupportedDomainError:
+            pass
+    return False
+
+
+class PackedMatrix:
+    """Immutable resident exact rational matrix for repeated dense products.
+
+    Packing copies the input. Products of packed matrices stay packed; ``normal``
+    explicitly materializes Expr lists. Bounded integer products use exact GEMM
+    when available; all other rational products use FLINT.
+    """
+    __slots__ = ("_native",)
+
+    def __init__(self, rows):
+        object.__setattr__(self, "_native", api._core.packed_matrix(rows))
+
+    def __setattr__(self, name, value):
+        raise AttributeError("PackedMatrix is immutable")
+
+    @property
+    def shape(self):
+        return self._native.shape
+
+    @property
+    def backend(self):
+        return self._native.backend
+
+    def normal(self, max_elements=1100000):
+        return self._native.normal(_integer(max_elements))
+
+    def __matmul__(self, other):
+        other = other if isinstance(other, PackedMatrix) else PackedMatrix(other)
+        result = object.__new__(PackedMatrix)
+        object.__setattr__(result, "_native", self._native.dot(other._native))
+        return result
+
+    def __getitem__(self, key):
+        if isinstance(key, tuple):
+            if len(key) != 2:
+                raise IndexError("packed matrix requires two indices")
+            return self._native.item(_integer(key[0]), _integer(key[1]))
+        if isinstance(key, slice):
+            return [self[i] for i in range(*key.indices(len(self)))]
+        i = _integer(key)
+        if i < -len(self) or i >= len(self):
+            raise IndexError("packed index outside shape")
+        return [self._native.item(i,j) for j in range(self.shape[1])]
+
+    def __iter__(self):
+        return (self[i] for i in range(len(self)))
+
+    def __eq__(self, other):
+        if isinstance(other, PackedMatrix):
+            return self._native.equal(other._native)
+        if isinstance(other, (list, tuple)):
+            return self.normal() == list(other)
+        return NotImplemented
+
+    def __len__(self):
+        return self.shape[0]
+
+    def __repr__(self):
+        return f"PackedMatrix(shape={self.shape}, backend={self.backend!r})"
+
+
+def packed_matrix(rows):
+    """Copy an exact rational matrix into reusable native storage."""
+    return rows if isinstance(rows, PackedMatrix) else PackedMatrix(rows)
+
+
+def normal(value):
+    """Materialize compact matrices/sparse arrays/series; recurse through lists."""
+    if isinstance(value, list):
+        return [normal(v) for v in value]
+    return value.normal() if hasattr(value, "normal") else value
+
+
+class SparseArray:
+    """Immutable zero-default exact array with explicit shape and sparse entries.
+
+    ``SparseArray(entries, shape)`` accepts a mapping or ordered (index, value)
+    pairs, using zero-based index tuples. First duplicate wins, including zeros.
+    ``normal(max_elements=100000)`` explicitly bounds dense allocation.
+    """
+    __slots__ = ("shape", "entries")
+
+    def __setattr__(self, key, value):
+        if hasattr(self, key):
+            raise AttributeError("SparseArray is immutable")
+        object.__setattr__(self, key, value)
+
+    def __init__(self, entries, shape):
+        self.shape = tuple(_integer(n) for n in shape)
+        if not self.shape or len(self.shape) > 32 or any(n < 0 or n > MAX_AXIS for n in self.shape):
+            raise UnsupportedDomainError("sparse shape requires 1..32 axes, each 0..100000")
+        data, seen = {}, set()
+        for k, v in (entries.items() if hasattr(entries, "items") else entries):
+            k = tuple(_integer(i) for i in k)
+            if len(k) != len(self.shape) or any(i < 0 or i >= n for i, n in zip(k, self.shape)):
+                raise UnsupportedDomainError("sparse index is outside its shape")
+            if k in seen:
+                continue
+            seen.add(k)
+            if len(seen) > MAX_NNZ:
+                raise UnsupportedDomainError("sparse entry budget exceeded")
+            e = _scalar(v)
+            if e != 0:
+                data[k] = e
+        contexts = {e.context.id for e in data.values()}
+        if len(contexts) > 1:
+            raise UnsupportedDomainError("array entries must share one context")
+        self.entries = MappingProxyType(data)
+
+    def __getitem__(self, key):
+        key = (key,) if isinstance(key, int) else tuple(key)
+        if len(key) > len(self.shape) or any(i < 0 or i >= n for i, n in zip(key, self.shape)):
+            raise IndexError("sparse index outside shape")
+        if len(key) == len(self.shape):
+            return self.entries.get(key, api.number(0))
+        return SparseArray(((k[len(key):], v) for k, v in self.entries.items() if k[:len(key)] == key),
+                           self.shape[len(key):])
+
+    def __len__(self):
+        return self.shape[0]
+
+    def normal(self, max_elements=MAX_DENSE):
+        """Convert explicitly to nested lists, refusing allocations over the limit."""
+        size = 0
+        prefix_size = 1
+        for n in self.shape:
+            prefix_size *= n
+            size += prefix_size
+        if size > _integer(max_elements):
+            raise UnsupportedDomainError("dense array exceeds max_elements; keep it sparse")
+        def build(prefix):
+            return self[prefix] if len(prefix) == len(self.shape) else [build(prefix + (i,)) for i in range(self.shape[len(prefix)])]
+        return build(())
+
+    def to_json(self):
+        """Versioned JSON-compatible shape and serialized exact entries; no densification."""
+        return {"schema": "wolfsymb-sparse/1", "shape": list(self.shape), "entries":
+                [[list(k), api.serialize(v).hex()] for k, v in sorted(self.entries.items())]}
+
+    @classmethod
+    def from_json(cls, data):
+        """Restore the versioned sparse description, validating dimensions and entries."""
+        if data.get("schema") != "wolfsymb-sparse/1":
+            raise UnsupportedDomainError("unknown sparse serialization schema")
+        return cls(((k, api.deserialize(bytes.fromhex(v))) for k, v in data["entries"]), data["shape"])
+
+    def __neg__(self):
+        return SparseArray(((k, -v) for k, v in self.entries.items()), self.shape)
+
+    def __mul__(self, scalar):
+        scalar = _scalar(scalar)
+        return SparseArray(((k, v * scalar) for k, v in self.entries.items()), self.shape)
+
+    __rmul__ = __mul__
+
+    def __add__(self, other):
+        other = _array(other)
+        if self.shape != other.shape:
+            raise UnsupportedDomainError("array addition requires equal shapes")
+        d = dict(self.entries)
+        for k, v in other.entries.items():
+            d[k] = d.get(k, 0) + v
+        return SparseArray(d, self.shape)
+
+    def __sub__(self, other):
+        return self + (-_array(other))
+
+    def __repr__(self):
+        return f"SparseArray(shape={self.shape}, nnz={len(self.entries)})"
+
+
+def _array(value):
+    if isinstance(value, PackedMatrix):
+        value = value.normal()
+    if isinstance(value, SparseArray):
+        return value
+    entries = {}
+    def visit(v, prefix):
+        if not isinstance(v, (list, tuple)):
+            e = _scalar(v)
+            if e != 0:
+                entries[prefix] = e
+            return ()
+        shapes = [visit(x, prefix + (i,)) for i, x in enumerate(v)]
+        if shapes and any(s != shapes[0] for s in shapes):
+            raise UnsupportedDomainError("ragged arrays are not matrices")
+        return (len(v),) + (shapes[0] if shapes else ())
+    shape = visit(value, ())
+    return SparseArray(entries, shape)
+
+
+def _matrix(value):
+    a = _array(value)
+    if len(a.shape) != 2:
+        raise UnsupportedDomainError("expected a rank-two matrix (use SparseArray for empty shapes)")
+    if any(not _field(v) for v in a.entries.values()):
+        raise UnsupportedDomainError("exact matrices support Q(i)(parameters); specialize other coefficient domains")
+    return a
+
+
+def _prepare(value, assumptions):
+    a = _matrix(value)
+    facts = Assumptions(current_assumptions(), assumptions)
+    substitutions = {s: api.number(f.lo, s.context) for s, f in facts.facts.items()
+                     if f.lo == f.hi and f.lo_closed and f.hi_closed}
+    conditions = list(_SOURCE_DOMAIN.get())
+    from .domain import domain_info
+    for v in a.entries.values():
+        if v.kind != "number":
+            conditions.extend(domain_info(v).conditions())
+    # Check source restrictions before replacing parameters or cancelling entries.
+    for p in conditions:
+        if facts.ask(p) is False:
+            raise UnsupportedDomainError("matrix is undefined under the assumptions", data={"condition": str(p)})
+    if any(v.kind != "number" for v in a.entries.values()):
+        a = SparseArray(((k, v if v.kind == "number" else api.together(api.substitute(v, substitutions) if substitutions else v))
+                         for k, v in a.entries.items()), a.shape)
+    return a, facts, conditions
+
+
+def _finish(value, facts, conditions, report, *, _unknown_conditions=(), **metadata):
+    conditions = list(dict.fromkeys(conditions))
+    answers = [(p, None if p in _unknown_conditions else facts.ask(p)) for p in conditions]
+    if any(answer is False for _, answer in answers):
+        raise UnsupportedDomainError("generic matrix pivot domain excludes these assumptions; specialize the matrix")
+    required = [p for p, answer in answers if answer is not True]
+    result = {"value": value, "conditions": required, "assumptions": list(facts.predicates),
+              "domain": "Q(i)(parameters)", **metadata}
+    if not report and required:
+        from .messages import message
+        message("W_REGION", "generic matrix result requires " + " && ".join(map(str, required)),
+                conditions=[str(p) for p in required])
+    return result if report else value
+
+
+def _rational(op, matrix, rhs=None, exponent=0, *, assumptions=None, report=False, compact_threshold=0):
+    """Pack dense rational inputs once, preserving assumption/source contracts."""
+    if isinstance(matrix, PackedMatrix):
+        matrix = matrix.normal()
+    if isinstance(rhs, PackedMatrix):
+        rhs = rhs.normal()
+    if not isinstance(matrix, (list, tuple)):
+        return None
+    native = api._core.rational_matrix(op, matrix, rhs, exponent, compact_threshold)
+    if native is None:
+        return None
+    value = native.pop("value")
+    if isinstance(value, api._core.PackedRationalMatrix):
+        packed = object.__new__(PackedMatrix)
+        object.__setattr__(packed, "_native", value)
+        value = packed
+    if op == "dot":
+        return {"result": value}
+    facts = Assumptions(current_assumptions(), assumptions)
+    conditions = list(_SOURCE_DOMAIN.get())
+    if op == "solve":
+        native["methods"] = [native.pop("method")] * (1 if not rhs or not isinstance(rhs[0], (list, tuple)) else len(rhs[0]))
+    return {"result": _finish(value, facts, conditions, report, **native)}
+
+
+def _unknowns(a, extra=()):
+    symbols = {s for v in list(a.entries.values()) + list(extra) for s in api.free_symbols(v)}
+    names = {s.name for s in symbols}
+    ctx = next(iter(a.entries.values()), api.number(0)).context
+    result = []
+    for j in range(a.shape[1]):
+        name = f"matrixUnknown{j}"
+        while name in names:
+            name += "X"
+        names.add(name)
+        result.append(api.symbol(name, ctx))
+    return result
+
+
+def _equations(a, unknowns):
+    rows = [[] for _ in range(a.shape[0])]
+    for (i, j), v in a.entries.items():
+        rows[i].append(v * unknowns[j])
+    return [api.add(*r) for r in rows]
+
+
+def _homogeneous(a, method, conditions):
+    xs = _unknowns(a)
+    if not xs:
+        return xs, {}, [], 0, "empty"
+    eqs = _equations(a, xs)
+    sol = solve_linear(eqs, xs, method=method)
+    if any(api.free_symbols(v) for v in a.entries.values()):
+        pivots = sol.nonzero_pivots if sol.method == "elimination" else api._core.linear_pivot_conditions(eqs, xs)
+        conditions.extend(api.ne(p, 0) for p in pivots)
+    return xs, sol, sol.free, sol.rank, sol.method
+
+
+def row_reduce(matrix, *, assumptions=None, report=False, method="auto"):
+    """Exact RREF over Q(i)(parameters), preserving sparse output for sparse input."""
+    fast = _rational("rref", matrix, assumptions=assumptions, report=report) if method == "auto" else None
+    if fast is not None:
+        return fast["result"]
+    a, facts, conditions = _prepare(matrix, assumptions)
+    xs, sol, free, rank, used = _homogeneous(a, method, conditions)
+    entries = {}
+    pivots = [j for j, x in enumerate(xs) if x not in free]
+    columns = {x: j for j, x in enumerate(xs)}
+    free_set = set(free)
+    for i, j in enumerate(pivots):
+        entries[i, j] = api.number(1)
+        for x in set(api.free_symbols(sol[xs[j]])) & free_set:
+            entries[i, columns[x]] = -api.coeff(sol[xs[j]], x, 1)
+        if len(entries) > MAX_NNZ:
+            raise UnsupportedDomainError("RowReduce sparse fill budget exceeded")
+    value = SparseArray(entries, a.shape)
+    return _finish(value if isinstance(matrix, SparseArray) else value.normal(), facts, conditions, report,
+                   rank=rank, pivots=pivots, method=used)
+
+
+def matrix_rank(matrix, *, assumptions=None, report=False, method="auto"):
+    """Exact generic rank with optional sufficient pivot and input-domain conditions."""
+    fast = _rational("rank", matrix, assumptions=assumptions, report=report) if method == "auto" else None
+    if fast is not None:
+        return fast["result"]
+    a, facts, conditions = _prepare(matrix, assumptions)
+    _, _, _, rank, used = _homogeneous(a, method, conditions)
+    return _finish(rank, facts, conditions, report, method=used)
+
+
+def null_space(matrix, *, assumptions=None, report=False, method="auto"):
+    """Rows forming a deterministic right-nullspace basis; A times each row vector is zero."""
+    fast = _rational("null", matrix, assumptions=assumptions, report=report) if method == "auto" else None
+    if fast is not None:
+        return fast["result"]
+    a, facts, conditions = _prepare(matrix, assumptions)
+    xs, sol, free, rank, used = _homogeneous(a, method, conditions)
+    columns, free_rows = {x: j for j, x in enumerate(xs)}, {f: i for i, f in enumerate(free)}
+    entries = {(i, columns[f]): api.number(1) for f, i in free_rows.items()}
+    for x, value in sol.items():
+        for f in set(api.free_symbols(value)) & set(free_rows):
+            entries[free_rows[f], columns[x]] = api.coeff(value, f, 1)
+        if len(entries) > MAX_NNZ:
+            raise UnsupportedDomainError("NullSpace sparse fill budget exceeded")
+    value = SparseArray(entries, (len(free), a.shape[1]))
+    return _finish(value if isinstance(matrix, SparseArray) else value.normal(), facts, conditions, report,
+                   rank=rank, nullity=len(free), method=used)
+
+
+def linear_solve(matrix, rhs=None, *, assumptions=None, report=False, method="auto"):
+    """Solve A X=B exactly, choosing zero free coordinates; vector or multiple RHS.
+
+    Inconsistent systems raise E_UNSUPPORTED_DOMAIN. With no RHS, build a bounded
+    reusable exact inverse operator for a nonsingular square matrix.
+    """
+    if rhs is None:
+        return LinearSolveFunction(matrix, assumptions=assumptions, method=method)
+    fast = _rational("solve", matrix, rhs, assumptions=assumptions, report=report) if method == "auto" else None
+    if fast is not None:
+        return fast["result"]
+    # Polynomial source entries have no denominator restrictions. Active user
+    # assumptions retain the generic specialization path, including singular strata.
+    active = current_assumptions()
+    if method == "auto" and assumptions is None and not active.predicates:
+        native = api._core.polynomial_matrix_solve(matrix, rhs)
+        if native is not None:
+            value = native["value"]
+            condition = api.ne(native["determinant"], 0)
+            conditions = list(_SOURCE_DOMAIN.get()) + [condition]
+            count = 1 if not isinstance(rhs[0], (list, tuple)) else len(rhs[0])
+            return _finish(value, active, conditions, report, rank=native["rank"],
+                           methods=["polynomial_fflu"] * count,
+                           _unknown_conditions=(condition,) if native["unconstrained_polynomial"] else ())
+    a, facts, conditions = _prepare(matrix, assumptions)
+    b = _array(rhs)
+    if len(b.shape) not in (1, 2) or b.shape[0] != a.shape[0]:
+        raise UnsupportedDomainError("LinearSolve RHS shape does not match matrix rows")
+    if any(not _field(v) for v in b.entries.values()):
+        raise UnsupportedDomainError("LinearSolve RHS must be in Q(i)(parameters)")
+    # Apply the same domain checks and parameter specialization to the RHS.
+    bm = b if len(b.shape) == 2 else SparseArray((((i, 0), v) for (i,), v in b.entries.items()), (b.shape[0], 1))
+    bm, _, bc = _prepare(bm, assumptions)
+    conditions.extend(bc)
+    xs = _unknowns(a, bm.entries.values())
+    eqs = _equations(a, xs)
+    if not xs:
+        if bm.entries:
+            raise UnsupportedDomainError("inconsistent zero-column system")
+        shape = (0,) if len(b.shape) == 1 else (0, bm.shape[1])
+        value = SparseArray({}, shape)
+        if not isinstance(rhs, SparseArray):
+            value = value.normal()
+        return _finish(value, facts, conditions, report, rank=0, method="empty")
+    symbolic = any(api.free_symbols(v) for v in a.entries.values())
+    output, used, rank = {}, [], None
+    if bm.shape[1] == 0:
+        empty_sol = solve_linear(eqs, xs, method=method)
+        rank = empty_sol.rank
+        if symbolic:
+            pivots = empty_sol.nonzero_pivots if empty_sol.method == "elimination" else api._core.linear_pivot_conditions(eqs, xs)
+            conditions.extend(api.ne(p, 0) for p in pivots)
+    for k in range(bm.shape[1]):
+        api.check_abort()
+        sol = solve_linear([e - bm[i, k] for i, e in enumerate(eqs)], xs, method=method)
+        if not sol.consistent:
+            raise UnsupportedDomainError("LinearSolve: inconsistent system on the generic coefficient domain")
+        if symbolic and k == 0:
+            pivots = sol.nonzero_pivots if sol.method == "elimination" else api._core.linear_pivot_conditions(eqs, xs)
+            conditions.extend(api.ne(p, 0) for p in pivots)
+        rank = sol.rank
+        used.append(sol.method)
+        zeros = {x: api.number(0) for x in sol.free}
+        for j, x in enumerate(xs):
+            output[(j,) if len(b.shape) == 1 else (j, k)] = api.substitute(sol.get(x, api.number(0)), zeros)
+    shape = (len(xs),) if len(b.shape) == 1 else (len(xs), bm.shape[1])
+    value = SparseArray(output, shape)
+    sparse = isinstance(rhs, SparseArray)
+    return _finish(value if sparse else value.normal(), facts, conditions, report, rank=rank, methods=used)
+
+
+class LinearSolveFunction:
+    """Reusable exact inverse operator for square matrices up to 64 by 64.
+
+    Construction solves for the inverse with the existing engine; subsequent
+    calls multiply it by the RHS. This is not a numerical LU factorization.
+    """
+    def __init__(self, matrix, *, assumptions=None, method="auto"):
+        a = _matrix(matrix)
+        n, m = a.shape
+        if n != m or n > 64:
+            raise UnsupportedDomainError("reusable LinearSolve requires a square matrix of order <=64")
+        direct = _rational("inverse", matrix, assumptions=assumptions, report=True) if method == "auto" else None
+        if direct is not None:
+            r = solved = direct["result"]
+        else:
+            with assuming(assumptions):
+                r = matrix_rank(a, report=True)
+                if r["value"] != n:
+                    raise UnsupportedDomainError("reusable LinearSolve requires a nonsingular matrix")
+                solved = linear_solve(a, _identity(n), report=True, method=method)
+        self._inverse = _array(solved["value"])
+        self._dense_inverse = self._inverse.normal() if isinstance(self._inverse, SparseArray) else self._inverse
+        self.conditions = tuple(dict.fromkeys(r["conditions"] + solved["conditions"]))
+        self.assumptions = tuple(solved["assumptions"])
+        self.shape = a.shape
+
+    def __repr__(self):
+        return f"LinearSolveFunction(shape={self.shape}, conditions={self.conditions + self.assumptions})"
+
+    def __call__(self, rhs, *, report=False):
+        """Apply the cached exact inverse, checking its captured domain under current facts."""
+        facts = Assumptions(current_assumptions())
+        value = matrix_dot(self._inverse if isinstance(rhs, SparseArray) or self.shape[0] == 0 else self._dense_inverse, rhs)
+        if not isinstance(rhs, SparseArray) and isinstance(value, SparseArray):
+            value = value.normal()
+        return _finish(value, facts, self.conditions + self.assumptions, report, method="cached_inverse")
+
+
+def coefficient_arrays(polynomials, variables):
+    """Sparse coefficient tensors in total-degree order, with sorted variable slots.
+
+    For a polynomial list, degree d has shape (len(polys), len(vars), ... d
+    times). Contract its last d slots against vars to reconstruct that part.
+    A scalar input omits the polynomial axis and has a scalar constant term.
+    """
+    from .calculus import Equation
+    vs = [_scalar(x) for x in variables]
+    if any(x.kind != "symbol" for x in vs) or len(set(vs)) != len(vs):
+        raise UnsupportedDomainError("CoefficientArrays variables must be distinct explicit symbols")
+    multiple = isinstance(polynomials, (list, tuple))
+    polys = list(polynomials) if multiple else [polynomials]
+    polys = [p.lhs - p.rhs if isinstance(p, Equation) else _scalar(p) for p in polys]
+    records = api._core.coefficient_tensors(polys, vs, multiple)
+    result = []
+    for record in records:
+        if isinstance(record, api.Expr):
+            result.append(record)
+        else:
+            # Only the native extractor creates these fresh dictionaries: it
+            # checks shape, degree, index, context and entry budgets before return.
+            shape, entries = record
+            value = object.__new__(SparseArray)
+            value.shape = tuple(shape)
+            value.entries = MappingProxyType(entries)
+            result.append(value)
+    return result
+
+
+def matrix_dot(left, right, *, compact=None):
+    """Exact contraction. Large dense rational matrices stay compact by default.
+
+    ``normal(result)`` materializes lists; ``compact=False`` forces list output.
+    ``compact=True`` requests packed storage for any eligible rank-two result.
+    """
+    if compact not in (None, True, False):
+        raise UnsupportedDomainError("compact must be None, True or False")
+    if isinstance(left, PackedMatrix) or isinstance(right, PackedMatrix):
+        if isinstance(right, (list, tuple)) and right and not isinstance(right[0], (list, tuple)):
+            return matrix_dot(normal(left), right, compact=False)
+        value = packed_matrix(left) @ packed_matrix(right)
+        return value.normal() if compact is False else value
+    threshold = 0 if compact is False else 1 if compact is True else COMPACT_MATRIX_ENTRIES
+    fast = _rational("dot", left, right, compact_threshold=threshold)
+    if fast is not None:
+        return fast["result"]
+    a, b = _array(left), _array(right)
+    if a.shape[-1] != b.shape[0]:
+        raise UnsupportedDomainError("Dot: incompatible contracted dimensions")
+    groups = {}
+    for k, v in b.entries.items():
+        groups.setdefault(k[0], []).append((k[1:], v))
+    data = {}
+    operations = 0
+    for k, v in a.entries.items():
+        api.check_abort()
+        for tail, w in groups.get(k[-1], ()):
+            index = k[:-1] + tail
+            data[index] = data.get(index, 0) + v*w
+            operations += 1
+            if len(data) > MAX_NNZ or operations > 2000000:
+                raise UnsupportedDomainError("Dot sparse fill/operation budget exceeded")
+    shape = a.shape[:-1] + b.shape[1:]
+    data = {k: api.together(v) if _field(v) else api.expand(v) for k, v in data.items()}
+    if not shape:
+        return data.get((), api.number(0))
+    value = SparseArray(data, shape)
+    return value if isinstance(left, SparseArray) or isinstance(right, SparseArray) else value.normal()
+
+
+def matrix_transpose(matrix):
+    """Transpose a rank-two exact matrix, preserving sparse storage."""
+    a = _matrix(matrix)
+    value = SparseArray((((j, i), v) for (i, j), v in a.entries.items()), a.shape[::-1])
+    return value if isinstance(matrix, SparseArray) else value.normal()
+
+
+def _identity(n):
+    return SparseArray({(i, i): 1 for i in range(n)}, (n, n))
+
+
+def matrix_inverse(matrix, *, assumptions=None, report=False):
+    """Exact square inverse, rejecting singular matrices and retaining generic conditions."""
+    fast = _rational("inverse", matrix, assumptions=assumptions, report=report)
+    if fast is not None:
+        return fast["result"]
+    a, facts, conditions = _prepare(matrix, assumptions)
+    if a.shape[0] != a.shape[1]:
+        raise UnsupportedDomainError("Inverse requires a square matrix")
+    r = matrix_rank(a, assumptions=assumptions, report=True)
+    if r["value"] != a.shape[0]:
+        raise UnsupportedDomainError("Inverse: singular matrix")
+    r = linear_solve(a, _identity(a.shape[0]), assumptions=assumptions, report=True)
+    value = r["value"] if isinstance(matrix, SparseArray) else r["value"].normal()
+    return _finish(value, facts, conditions + r["conditions"], report, method="linear_solve")
+
+
+def matrix_power(matrix, exponent, *, assumptions=None, report=False):
+    """Exact integer matrix power by squaring; negative powers require an inverse."""
+    n = _integer(exponent)
+    if abs(n) > 1000000:
+        raise UnsupportedDomainError("MatrixPower exponent exceeds 1000000")
+    fast = _rational("power", matrix, exponent=n, assumptions=assumptions, report=report)
+    if fast is not None:
+        return fast["result"]
+    a, facts, conditions = _prepare(matrix, assumptions)
+    if a.shape[0] != a.shape[1]:
+        raise UnsupportedDomainError("MatrixPower requires a square matrix")
+    if n < 0:
+        r = matrix_inverse(a, assumptions=assumptions, report=True)
+        a, n = r["value"], -n
+        conditions.extend(r["conditions"])
+    result = _identity(a.shape[0])
+    while n:
+        if n & 1:
+            result = matrix_dot(result, a)
+        n //= 2
+        if n:
+            a = matrix_dot(a, a)
+    return _finish(result if isinstance(matrix, SparseArray) else result.normal(), facts, conditions, report)
+
+
+def matrix_det(matrix, *, assumptions=None, report=False):
+    """Exact determinant by fraction-free elimination, including the empty determinant 1."""
+    fast = _rational("det", matrix, assumptions=assumptions, report=report)
+    if fast is not None:
+        return fast["result"]
+    a, facts, conditions = _prepare(matrix, assumptions)
+    n, m = a.shape
+    if n != m:
+        raise UnsupportedDomainError("Det requires a square matrix")
+    # Sparse Bareiss; unlike cofactor expansion this does not grow factorially.
+    rows = [dict() for _ in range(n)]
+    for (i, j), v in a.entries.items():
+        rows[i][j] = api.together(v)
+    previous, sign = api.number(1), 1
+    for k in range(n - 1):
+        api.check_abort()
+        pivot = next((i for i in range(k, n) if rows[i].get(k, 0) != 0), None)
+        if pivot is None:
+            return _finish(api.number(0), facts, conditions, report)
+        if pivot != k:
+            rows[k], rows[pivot] = rows[pivot], rows[k]
+            sign = -sign
+        p = rows[k][k]
+        for i in range(k + 1, n):
+            q = rows[i].get(k, 0)
+            cols = set(rows[i]) | (set(rows[k]) if q != 0 else set())
+            rows[i] = {j: api.together((p*rows[i].get(j, 0) - q*rows[k].get(j, 0))/previous)
+                       for j in cols if j > k}
+        previous = p
+        if sum(map(len, rows)) > MAX_NNZ:
+            raise UnsupportedDomainError("Det sparse fill budget exceeded")
+    value = api.together(sign * rows[-1].get(n-1, 0)) if n else api.number(1)
+    return _finish(value, facts, conditions, report)
+
+
+def lattice_reduce(matrix, *, transformation=False):
+    """FLINT LLL of an integer row lattice; optionally return (basis, U), basis=U*A.
+
+    At most 64 rows, 128 columns and 4096 bits per entry. Exact verification checks
+    U*A and det(U)=+-1. A foreign FLINT call is not cooperatively interruptible.
+    """
+    # Native LLL already validates shape, integer domain, bit limits and its
+    # exact lattice certificate. Dense inputs need no sparse round trip.
+    if isinstance(matrix, (list, tuple)) and all(isinstance(row, (list, tuple)) for row in matrix):
+        rows = [[v if isinstance(v, api.Expr) else _scalar(v) for v in row] for row in matrix]
+        if len({v.context.id for row in rows for v in row if v != 0}) > 1:
+            raise UnsupportedDomainError("array entries must share one context")
+        basis, u = api._core.lattice_reduce(rows)
+        return (basis, u) if transformation else basis
+    a = _matrix(matrix)
+    if not 0 < a.shape[0] <= 64 or not 0 < a.shape[1] <= 128:
+        raise UnsupportedDomainError("LatticeReduce supports 1..64 rows and 1..128 columns")
+    for x in a.entries.values():
+        if abs(_integer(x)).bit_length() > 4096:
+            raise UnsupportedDomainError("LatticeReduce entry exceeds 4096 bits")
+    basis, u = api._core.lattice_reduce(a.normal())
+    return (basis, u) if transformation else basis
+
+
+def script_sparse(entries, shape, default=0):
+    """One-based explicit rules, with a zero default only."""
+    from .script import Rule
+    if _scalar(default) != 0:
+        raise UnsupportedDomainError("SparseArray currently requires default zero")
+    if not isinstance(entries, list) or any(not isinstance(r, Rule) or not isinstance(r[0], list) for r in entries):
+        raise UnsupportedDomainError("SparseArray requires explicit index-list rules and dimensions")
+    return SparseArray(((tuple(_integer(i)-1 for i in r[0]), r[1]) for r in entries), shape)

@@ -56,7 +56,7 @@ Plot[Sin[x], {x, 0, 1}]
     lines = [l for l in ws.splitlines() if not l.startswith("# Converted")]
     assert lines == [
         "f(x) := x^2 + 3 * x", "g(n) := n * g(n - 1)", "setCase(g(0), 1)", "t := table[i : 1..4](f(i))",
-        "block(local(a := 1, b), b := a + 1, b^2)", "diff[x, x](sin(x)^2) /. x -> pi / 4",
+        "block(local(a := 1, b), b := a + 1, b^2)", "mmaReplaceAll(diff[x, x](sin(x)^2), mmaRule(x, pi / 4))",
         "diff[t, t](y(t)) + y(t) = 0", "c(n, x) := n * x^2",
         "plot(sin(x), {x, 0, 1})", "5/4 * x - 2 * y"]
 
@@ -135,7 +135,7 @@ def test_notebook_files_are_read_without_mathematica(tmp_path):
     assert [k for k, _ in cells] == ["Title", "Text", "code", "code"]
     assert cells[2][1] == "f[x_]:=(x)^(2)+3 x;\nt=Table[f[i],{i,1,3}]"
     ws = convert_notebook(nb)
-    assert '"== Sample derivation"' in ws and "t := table[i : 1..3](f(i))" in ws and "r := a + b /. {a -> 1 / 2}" in ws
+    assert '"== Sample derivation"' in ws and "t := table[i : 1..3](f(i))" in ws and "r := mmaReplaceAll(a + b, {mmaRule(a, 1 / 2)})" in ws
     out = io.StringIO()
     it = run_text(ws + "check(t = list(4, 10, 18))\ncheck(r = b + 1/2)\n", out=out)
     assert it.failed == [] and it.passed == 2, out.getvalue()
@@ -208,7 +208,7 @@ w = f[3]
 def test_listable_assuming_previous_result_and_appends():
     ws = convert_text("""b = Together[{1/x + 1/y, 1/x - 1}]
 c = Map[f, a1 + a2]
-e = Assuming[eps > 0, Integrate[r, {r, eps, 1}]]
+e = Integrate[r, {r, eps, 1}]
 x1 = 7
 y1 = % + 1
 l = {}; AppendTo[l, 1]; AppendTo[l, 2]; PrependTo[l, 0]
@@ -263,10 +263,10 @@ check(pt = list(1, 4, 9))
 
 
 def test_re_im_stay_unevaluated_unless_decided():
-    ws = convert_text("""a = Im[x + 2 I y]
+    ws = convert_text("""a = ComplexExpand[Im[x + 2 I y]]
 b = Im[Gamma[1/3 + I b0]]
 c = b /. b0 -> 1
-d = Re[Exp[I t]]
+d = ComplexExpand[Re[Exp[I t]]]
 l = PolyLog[2, 1/2] + Cot[x] + ArcSinh[y]
 """)
     assert "polyLog(2, 1 / 2)" in ws and "cot(x)" in ws        # Cot is a head of its own (gap 6)
@@ -280,21 +280,26 @@ show(N(c, 10))
     assert "im(" in out.getvalue() and "-0.49486889" in out.getvalue(), out.getvalue()
 
 
-def test_options_dropped_and_assumptions_used():
-    ws = convert_text("""a = Simplify[Sqrt[r^2] + Sqrt[s^2], r > 0 && r < 1]
+def test_supported_assumptions_used_and_other_options_rejected():
+    ws = convert_text("""a = Simplify[Sqrt[r^2] + Sqrt[s^2], r > 0]
 b = Simplify[Sqrt[x^2], Assumptions -> x > 0]
-c = Integrate[x, {x, 0, 1}, Assumptions -> q > 0, GenerateConditions -> False]
+c = Integrate[x, {x, 0, 1}]
 """)
-    assert "assuming(q > 0, integrate[x : 0..1](x))" in ws
     out = io.StringIO()
     it = run_text(ws + "check(a = r + sqrt(s^2))\ncheck(b = x)\ncheck(c = 1/2)\n", out=out)
     assert it.failed == [] and it.passed == 3, out.getvalue()
+    from wolfsymb.convert import convert_report
+    report = convert_report('Integrate[x,{x,0,1},Assumptions->q>0,GenerateConditions->False]')
+    assert not report['executable'] and report['diagnostics'][0]['kind'] == 'option'
 
 
 def test_cells_with_blank_lines_continuations_and_packages(tmp_path):
     from wolfsymb.convert import _convert_cells
-    ws = _convert_cells(["<<xAct`xTensor`", "MIs={(* level 3 *)\n\nG[1],\n\nG[2]}", "x = 0.25\\\n0 + 1"])
-    assert "# needs the package xAct`xTensor`" in ws and "MIs := {G(1), G(2)}" in ws
+    from wolfsymb.convert import convert_report
+    report = convert_report('<<xAct`xTensor`')
+    assert not report['executable'] and report['diagnostics'][0]['kind'] == 'dependency'
+    ws = _convert_cells(["MIs={(* level 3 *)\n\nG[1],\n\nG[2]}", "x = 0.25\\\n0 + 1"])
+    assert "MIs := {G(1), G(2)}" in ws
     out = io.StringIO()
     it = run_text(ws + "check(x = 5/4)\n", out=out)
     assert it.failed == [] and it.passed == 1, out.getvalue()

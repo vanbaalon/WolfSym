@@ -351,7 +351,7 @@ class _Parser:
         if kind == "out":
             return call("Out", INT(-len(text)) if text.strip("%") == "" else INT(text.strip("%")))
         if kind == "name":
-            return sym(text.split("`")[-1])
+            return sym(text)  # context is needed to distinguish System heads from user symbols
         if kind == "op" and text == "(":
             self.depth += 1
             e = self.expr(0)

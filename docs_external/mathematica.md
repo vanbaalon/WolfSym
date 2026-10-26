@@ -44,8 +44,8 @@ WolfSymbHelp["Integrate"]                          (* the WolfSymb usage card *)
   (no help record for that name).
 - WolfSymb messages (warnings such as `W_PRINCIPAL` or `W_IDENTIFIED`) print as `WolfSymb::msg` with
   their code and the result is returned.
-- A Mathematica construct the converter cannot translate is reported as `E_UNSUPPORTED_DOMAIN` with
-  the untranslated statement; nothing is evaluated.
+- Unsupported Mathematica semantics are reported as `E_MMA_COMPAT` with source diagnostics;
+  the request is rejected before evaluation. See [compatibility contracts](mathematica-compatibility.md).
 
 ## Figures and the kernel library
 
@@ -105,10 +105,12 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Chop` | `WChop` | `chop` |  | x with numerically tiny real and imaginary parts replaced by 0. |
 | `Clip` | `WClip` | `clip` |  | x limited to the interval [lo, hi] (Mathematica's argument layout). |
 | `Coefficient` | `WCoefficient` | `coefficient` |  | the coefficient of x^n in the expanded e (a polynomial in x). |
+| `CoefficientArrays` | `WCoefficientArrays` | `coefficientArrays` | `coefficient_arrays` | sparse coefficient tensors ordered by total polynomial degree. |
 | `CoefficientList` | `WCoefficientList` | `coefficientList` |  | the list {c0, c1, ..., cn} of coefficients of x^0 ... x^n in e. |
 | `Collect` | `WCollect` | `collect` | `collect` | groups the expanded expression by powers of v, like Mathematica's `Collect[e, v]`. |
 | `Complement` | `WComplement` | `complement` |  | the sorted distinct elements of `all` that occur in none of the other lists. |
-| `Conjugate` | `WConjugate` | `conjugate` | `conjugate` | the complex conjugate of z. |
+| `ComplexExpand` | `WComplexExpand` | `complexExpand` | `complex_expand` | expands with real defaults and explicit complex-variable exceptions. |
+| `Conjugate` | `WConjugate` | `mmaConjugate` |  | creates an immediate converted rule. |
 | `ConstantArray` | `WConstantArray` | `constantArray` |  | the list of n copies of c. |
 | `ContourPlot` | `WContourPlot` | `contourPlot` |  | contour lines of f(x, y) over the rectangle (nine levels). |
 | `Cos` | `WCos` | `cos` | `cos` | the cosine function. |
@@ -161,7 +163,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `FreeQ` | `WFreeQ` | `freeQ` |  | true when no part of expr, at any level, matches p (a symbol, a value or a pattern). |
 | `FresnelC` | `WFresnelC` | `fresnelC` | `fresnelC` | C(z) = ∫₀ᶻ cos(πt²/2) dt. |
 | `FresnelS` | `WFresnelS` | `fresnelS` | `fresnelS` | the Fresnel integral S(z) = ∫₀ᶻ sin(πt²/2) dt (entire). |
-| `FullSimplify` | `WFullSimplify` | `simplify` | `simplify` | the simplest equal form found by a deterministic best-first search over exact moves at any subexpression. |
+| `FullSimplify` | `WFullSimplify` | `fullSimplify` | `full_simplify` | refines, then searches with the full 400/96/100 profile. |
 | `GCD` | `WGCD` | `gcd` |  | the greatest common divisor of integers or rationals. |
 | `Gamma` | `WGamma` | `gamma` | `gamma` | Euler's Gamma function Γ(z) (FacetIR head `Gamma`). |
 | `GraphicsGrid` | `WGraphicsGrid` | `gridPlot` |  | a grid of figures, two columns by default. |
@@ -176,7 +178,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `HypergeometricPFQRegularized` | `WHypergeometricPFQRegularized` | `hypergeometricPFQRegularized` | `hypergeometricPFQRegularized` | ₚF_q(a; b; z)/∏Γ(bⱼ), finite at the lower-parameter poles. |
 | `HypergeometricU` | `WHypergeometricU` | `hypergeometricU` | `hypergeometricU` | Tricomi's confluent hypergeometric function U(a, b, z), the solution of Kummer's ODE with U ~ z^(−a) at infinity. |
 | `IdentityMatrix` | `WIdentityMatrix` | `identity` |  | the n x n identity matrix as a list of rows. |
-| `Im` | `WIm` | `im` | `im` | the imaginary part of z. |
+| `Im` | `WIm` | `mmaIm` |  | creates an immediate converted rule. |
 | `IntegerPart` | `WIntegerPart` | `truncate` | `truncate` | x rounded towards 0 (Mathematica `IntegerPart`). |
 | `IntegerPartitions` | `WIntegerPartitions` | `integerPartitions` |  | all partitions of n into positive parts, each in decreasing order. |
 | `Integrate` | `WIntegrate` | `integrate` | `integrate` | an antiderivative of f in x (no constant). |
@@ -190,8 +192,10 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `KroneckerDelta` | `WKroneckerDelta` | `delta` |  | the Kronecker delta of two integers: 1 if equal, else 0. |
 | `LCM` | `WLCM` | `lcm` |  | the least common multiple of integers or rationals. |
 | `Last` | `WLast` | `last` |  | the last element of list (or the last term or factor of a sum or product). |
+| `LatticeReduce` | `WLatticeReduce` | `latticeReduce` | `lattice_reduce` | FLINT LLL reduction of an integer row lattice. |
 | `Length` | `WLength` | `length` |  | the number of elements of a list, or of arguments of an expression (0 for an atom). |
 | `Limit` | `WLimit` | `lim` |  | the limit of f as x approaches a, by `lim[x -> a](f)`. |
+| `LinearSolve` | `WLinearSolve` | `linearSolve` | `linear_solve` | solves A X=B over the exact coefficient field. |
 | `ListLinePlot` | `WListLinePlot` | `listPlot` |  | the points, drawn by `listPlot`. |
 | `ListPlot` | `WListPlot` | `listPlot` |  | scatter plot of the points. |
 | `Log` | `WLog` | `log` | `log` | the natural logarithm (principal branch, cut along (−∞, 0]). |
@@ -200,6 +204,9 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `MapThread` | `WMapThread` | `mapThread` |  | the list {f(l1[1], l2[1], ...), f(l1[2], l2[2], ...), ...}. |
 | `MatchQ` | `WMatchQ` | `matchQ` |  | true when expr matches pattern. |
 | `MatrixExp` | `WMatrixExp` | `matrixExp` |  | the exact matrix exponential of a square matrix whose characteristic polynomial factors into linear and quadratic factors. |
+| `MatrixForm` | `WMatrixForm` | `=` |  | binds a value (immutable; a rebinding replaces the name). |
+| `MatrixPower` | `WMatrixPower` | `matrixPower` | `matrix_power` | exact integer powers by repeated squaring. |
+| `MatrixRank` | `WMatrixRank` | `matrixRank` | `matrix_rank` | exact generic rank, with sufficient exceptional-parameter exclusions. |
 | `Max` | `WMax` | `max` | `max` | the greatest. |
 | `MemberQ` | `WMemberQ` | `memberQ` |  | true when x equals one of the elements of list. |
 | `Min` | `WMin` | `min` | `min` | the least of real values. |
@@ -209,7 +216,8 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `NSolve` | `WNSolve` | `nsolve` |  | the solutions of solve(eqs, vars) with numerical values (20 digits). |
 | `Nest` | `WNest` | `nest` |  | f applied n times to x. |
 | `NestList` | `WNestList` | `nestList` |  | the list {x, f(x), f(f(x)), ..., f^n(x)} of n + 1 iterates. |
-| `Normal` | `WNormal` | `normal` |  | the polynomial part of a series object, as an ordinary expression. |
+| `Normal` | `WNormal` | `normal` | `normal` | materializes packed matrices and sparse arrays, or removes a series O term. |
+| `NullSpace` | `WNullSpace` | `nullSpace` | `null_space` | rows forming a deterministic exact right-nullspace basis. |
 | `Numerator` | `WNumerator` | `numerator` | `numerator` | the numerator of the canonical rational form, with integer coefficients. |
 | `OddQ` | `WOddQ` | `oddQ` |  | true if n is an odd integer; false for any non-number. |
 | `Outer` | `WOuter` | `outer` |  | the matrix {{f(a, b) for b in l2} for a in l1}. |
@@ -231,13 +239,15 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Quotient` | `WQuotient` | `quotient` |  | the floor of a/b for integers or rationals. |
 | `Range` | `WRange` | `range` |  | the list {1, 2, ..., n}. |
 | `Rationalize` | `WRationalize` | `rationalize` |  | a rational p/q with \|x - p/q\| < 10^-4/q^2 if one exists, else x unchanged. |
-| `Re` | `WRe` | `re` | `re` | the real part of z. |
+| `Re` | `WRe` | `mmaRe` |  | creates an immediate converted rule. |
 | `Reap` | `WReap` | `reap` |  | list(value of e, list(list(sown values))), the values passed to sow(x) while e ran. |
+| `Refine` | `WRefine` | `refine` | `refine` | applies domain-proved identities without requiring a shorter result. |
 | `Residue` | `WResidue` | `residue` |  | the residue of f at x = x0: the coefficient of (x - x0)^-1 in its Laurent series. |
 | `Rest` | `WRest` | `rest` |  | list without its first element. |
 | `Reverse` | `WReverse` | `reverse` |  | list in reverse order. |
 | `Riffle` | `WRiffle` | `riffle` |  | list with x inserted between consecutive elements. |
 | `Round` | `WRound` | `round` | `round` | the nearest integer, ties to even: round(5/2) = 2 (as Mathematica's `Round`). |
+| `RowReduce` | `WRowReduce` | `rowReduce` | `row_reduce` | exact reduced row-echelon form with generic domain information. |
 | `Sec` | `WSec` | `sec` | `sec` | the secant 1/cos(z). |
 | `Sech` | `WSech` | `sech` | `sech` | the hyperbolic secant 1/cosh(z). |
 | `Series` | `WSeries` | `series` | `series` | the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`). |
@@ -253,6 +263,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Solve` | `WSolve` | `solve` | `solve` | the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object. |
 | `Sort` | `WSort` | `sort` |  | list in canonical order: numbers by value, then everything else by printed form. |
 | `Sow` | `WSow` | `sow` |  | records x in the innermost enclosing `reap` and returns x. |
+| `SparseArray` | `WSparseArray` | `sparseArray` |  | an immutable zero-default exact sparse array. |
 | `Sqrt` | `WSqrt` | `sqrt` | `sqrt` | the principal square root z^(1/2) (a power, not a function head). |
 | `StringJoin` | `WStringJoin` | `stringJoin` |  | the concatenation of its arguments written as text. |
 | `StringReplace` | `WStringReplace` | `stringReplace` |  | s with every occurrence of the text a replaced by b. |

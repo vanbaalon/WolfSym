@@ -1,0 +1,8 @@
+{
+  "nodes": 65540,
+  "buckets": 102208,
+  "used_buckets": 48404,
+  "max_chain": 7,
+  "used_fraction": 0.4735832811521603,
+  "expr_header_sha256": "1230fa669b90dc237f8a6b24c06e46072adbb13b6df744afc1e522955ad8a180"
+}

@@ -1526,7 +1526,28 @@ def _at(F: Expr, x: Expr, point, side: str, conditions=None):
 
 
 def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, assume=None, special: bool = True,
-              real: bool = False, rational_forms: str = "auto"):
+              real: bool = False, rational_forms: str = "auto", *, assumptions=None, report: bool = False):
+    """Integrate with scoped refinement and optional domain/assumption metadata.
+
+    assumptions is the conservative Stage 2 fact context; assume retains the
+    existing integration-region API. report=True returns value, assumptions,
+    residual_assumptions and required_conditions. Other options are unchanged.
+    """
+    from .assumptions import assuming, current_assumptions, refine, _report
+    if assumptions is None and not current_assumptions().predicates and not report:
+        return _integrate_unscoped(f, x, a, b, backend, digits, assume, special, real, rational_forms)
+    original = _as_expr(f)
+    with assuming(assumptions) as facts:
+        if (a is not None or b is not None) and any(_as_expr(x) in _core.free_symbols(p) for p in facts.predicates):
+            raise UnsupportedDomainError("scoped assumptions on a definite integration variable require an interval proof; express its domain through the bounds")
+        value = _integrate_unscoped(refine(original), x, a, b, backend, digits, assume, special, real, rational_forms)
+        if isinstance(value, Expr):
+            value = refine(value)
+        return _report(value, original, facts, "integrate") if report else value
+
+
+def _integrate_unscoped(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, assume=None, special: bool = True,
+                        real: bool = False, rational_forms: str = "auto"):
     """The antiderivative of f in x (no constant), or the definite integral from a to b
     (a, b may be -oo, oo). Rules: powers and polynomials, rational functions (Hermite reduction
     and Lazard-Rioboo-Trager in C++: real logarithms and Rioboo's arctangents of polynomials, or

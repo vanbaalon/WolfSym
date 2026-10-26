@@ -1,5 +1,6 @@
 #include "numeric/relation.hpp"
 #include "core/scope_exit.hpp"
+#include "core/deadline.hpp"
 
 #include <cmath>
 
@@ -110,6 +111,53 @@ IntegerRelation find_integer_relation(const std::vector<Expr>& values, long digi
     if (out.status.empty()) {
         double dmax = (double)fmpz_sizeinbase(bound, 10);
         out.status = digits < (long)(n * dmax) ? "insufficient_precision" : "not_found";
+    }
+    return out;
+}
+
+std::vector<std::vector<std::vector<Expr>>> lattice_reduce(const std::vector<std::vector<Expr>>& rows) {
+    const slong m = rows.size(), n = m ? rows[0].size() : 0;
+    if (!m || !n || m > 64 || n > 128)
+        throw UnsupportedDomainError("lattice_reduce: requires 1..64 rows and 1..128 columns");
+    Context* ctx = rows[0][0].ctx();
+    for (const auto& row : rows) {
+        if ((slong)row.size() != n) throw UnsupportedDomainError("lattice_reduce: ragged matrix");
+        for (const auto& x : row) {
+            if (!is_integer_number(x) || x.ctx()->settings().characteristic != 0)
+                throw UnsupportedDomainError("lattice_reduce: entries must be characteristic-zero integers");
+            if (fmpz_bits(fmpq_numref(num_of(x).re())) > 4096)
+                throw UnsupportedDomainError("lattice_reduce: entry exceeds 4096 bits");
+        }
+    }
+    check_deadline();
+    fmpz_mat_t A, B, U, product;
+    fmpz_mat_init(A, m, n); fmpz_mat_init(B, m, n);
+    fmpz_mat_init(U, m, m); fmpz_mat_init(product, m, n);
+    auto cleanup = scope_exit([&] {
+        fmpz_mat_clear(A); fmpz_mat_clear(B); fmpz_mat_clear(U); fmpz_mat_clear(product);
+    });
+    for (slong i = 0; i < m; ++i)
+        for (slong j = 0; j < n; ++j) fmpz_set(fmpz_mat_entry(A, i, j), fmpq_numref(num_of(rows[i][j]).re()));
+    fmpz_mat_set(B, A); fmpz_mat_one(U);
+    fmpz_lll_t fl;
+    fmpz_lll_context_init_default(fl);
+    fmpz_lll(B, U, fl);
+    check_deadline();
+    fmpz_mat_mul(product, U, A);
+    fmpz_t determinant;
+    fmpz_init(determinant);
+    auto clear_det = scope_exit([&] { fmpz_clear(determinant); });
+    fmpz_mat_det(determinant, U);
+    if (!fmpz_mat_equal(product, B) || !fmpz_is_pm1(determinant))
+        throw UnsupportedDomainError("lattice_reduce: exact lattice certificate failed");
+    std::vector<std::vector<std::vector<Expr>>> out(2);
+    for (int k = 0; k < 2; ++k) {
+        const auto* M = k == 0 ? B : U;
+        for (slong i = 0; i < m; ++i) {
+            std::vector<Expr> row;
+            for (slong j = 0; j < (k == 0 ? n : m); ++j) row.push_back(number(ctx, Num(fmpz_mat_entry(M, i, j))));
+            out[k].push_back(std::move(row));
+        }
     }
     return out;
 }

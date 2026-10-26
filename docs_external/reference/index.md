@@ -5,6 +5,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 ## Guides
 
 - [Commutative quotients and noncommutative algebras](guide-algebras.md) — Algebras with relations: commutative quotient rings over ℚ(i)(parameters) with canonical normal
+- [Assumptions and conditional calculation](guide-assumptions.md) — Conservative real/complex, sign, integer and rational-interval facts. Unknown inference stays unknown; unsupported conditions are retained. No general quantifier elimination.
 - [Calculus, series, limits and numerics](guide-calculus.md) — Exact differentiation on the shared expression graph (forward mode, all orders at once by Leibniz'
 - [Expressions, syntax and contexts](guide-core.md) — The scalar kernel: immutable, hash-consed expressions over exact numbers in Q(i), built through
 - [Integration, differential equations and variational calculus](guide-derivations.md) — The calculus used in derivations: antiderivatives and definite integrals, ordinary differential equations
@@ -15,6 +16,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Hypergeometric functions: fast batches, plots and visual analysis](guide-hypergeometric-visual.md) — Two layers on top of the certified engine. **The fast path** evaluates 2F1, 1F1, U, 0F1 and pFq (q+1Fq on the whole
 - [Hypergeometric functions](guide-hypergeometric.md) — The hypergeometric heads 0F1, 1F1 (Kummer M), U (Tricomi), 2F1 (Gauss) with their regularized forms and the
 - [Integration, summation and elliptic integrals](guide-integration.md) — Antiderivatives, definite integrals and sums in closed form, exact where possible and always checked: an
+- [Legendre functions](guide-legendre.md) — The Legendre functions of the first and second kind P and Q, plain and associated, as heads with
+- [Mathematica compatibility](guide-mathematica-compatibility.md) — Convert reviewed InputForm tasks with explicit semantic diagnostics. Conversion, execution and mathematical validation are separate outcomes.
+- [Exact matrices and sparse coefficient systems](guide-exact-matrices.md) — Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operations and the existing modular, Dixon, interpolation and elimination engines. Generic results retain sufficient domain conditions; no numerical rank or spectral approximations.
 - [Polynomials, rational functions, linear systems and code generation](guide-polynomials.md) — Exact algebra on polynomials and rational functions with coefficients in Q(i): expansion, the canonical
 - [Scripts: the language](guide-script-language.md) — The forms of the .ws script language, one page each. A form is an ordinary call in the FacetIR Surface
 - [Scripts: lists and structure](guide-script-lists.md) — The list and structure library of `.ws` scripts: the Mathematica-style functions for building, selecting,
@@ -65,14 +69,18 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`arrayFlatten`](arrayFlatten.md) — the matrix assembled from a list of rows of matrix blocks.
 - [`asin`](asin.md) — the inverse sine (principal branch).
 - [`asinh`](asinh.md) — the inverse hyperbolic sine.
-- [`assume`](assume.md) — makes the names positive symbols for the rest of the script.
-- [`assuming`](assuming.md) — the value of body, simplified once more with the conditions' names positive when body ends in `simplify(...)`.
+- [`assume`](assume.md) — adds persistent facts to this interpreter.
+- [`AssumedSolutions`](AssumedSolutions.md) — returns exact candidates and aligned residual conditions.
+- [`assuming`](assuming.md) — script form: evaluate and refine the body under scoped facts.
+- [`Assumptions`](Assumptions.md) — an immutable conjunction of predicates, native strings or other fact sets.
 - [`asymptotic`](asymptotic.md) — the leading term of f as x → +∞ (an expression).
 - [`at`](at.md) — element i of a list (indices from 0).
 - [`atan`](atan.md) — the inverse tangent (principal branch).
 - [`atan2`](atan2.md) — the angle of the point (x, y) in (−π, π], for real x, y; y first, as C's atan2.
 - [`atanh`](atanh.md) — the inverse hyperbolic tangent.
 - [`Ball`](Ball.md) — a numerical value in ball arithmetic returned by `evaluate(..., backend="arb")`: decimal midpoints and a radius.
+- [`besselint.holonomicAntiderivative`](besselint.holonomicAntiderivative.md) — an antiderivative of P(x) g(x) in the module of the special factor g and its derivative, or None.
+- [`besselint.mellinIntegral`](besselint.mellinIntegral.md) — ∫₀^∞ f dx for c x^s B(a x), B = K, J, Y, or a product of two equal-argument K or J, by the Mellin table.
 - [`besselJ`](besselJ.md) — Bessel functions of the first and second kind.
 - [`binomial`](binomial.md) — the binomial coefficient n choose k (n any expression; k an integer, or symbolic and left unevaluated).
 - [`block`](block.md) — evaluates the statements in a new local scope; the value of the last.
@@ -98,6 +106,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`codegen.compile`](codegen.compile.md) — the compiler behind `compile_expressions`: C code generation, system compiler, cached shared library.
 - [`coeff`](coeff.md) — the coefficient of the monomial m (coefficient 1) in the expanded form of e.
 - [`coefficient`](coefficient.md) — the coefficient of x^n in the expanded e (a polynomial in x).
+- [`coefficient_arrays`](coefficient_arrays.md) — sparse coefficient tensors ordered by total polynomial degree.
 - [`coefficientList`](coefficientList.md) — the list {c0, c1, ..., cn} of coefficients of x^0 ... x^n in e.
 - [`coefficients`](coefficients.md) — {n: coefficient of v^n} of a Laurent polynomial in v.
 - [`collect`](collect.md) — groups the expanded expression by powers of v, like Mathematica's `Collect[e, v]`.
@@ -106,6 +115,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`compile_expressions`](compile_expressions.md) — compiles expressions with the system C compiler into a `CompiledFunction` for fast batch evaluation in double precision.
 - [`CompiledFunction`](CompiledFunction.md) — evaluates a compiled function on an array of shape (n, nin) (or one point); returns shape (n, nout), plus the (n, nout, nin) Jacobian when compiled with `jacobian=True`.
 - [`complement`](complement.md) — the sorted distinct elements of `all` that occur in none of the other lists.
+- [`complex_expand`](complex_expand.md) — expands with real defaults and explicit complex-variable exceptions.
 - [`components`](components.md) — the matrix of components g_ab of a metric (a list of rows).
 - [`cond`](cond.md) — a definition of f that applies only when the guard holds.
 - [`conjugate`](conjugate.md) — the complex conjugate of z.
@@ -113,6 +123,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`Context`](Context-class.md) — the class of contexts: immutable settings that every expression belongs to.
 - [`context`](context.md) — the immutable context with these conventions (characteristic 0).
 - [`contourPlot`](contourPlot.md) — contour lines of f(x, y) over the rectangle (nine levels).
+- [`convert_report`](convert_report.md) — converts without evaluation and returns a structured compatibility report.
 - [`cos`](cos.md) — the cosine function.
 - [`cosh`](cosh.md) — the hyperbolic cosine.
 - [`count`](count.md) — the number of elements of list equal to x.
@@ -221,6 +232,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`from_form`](from_form.md) — the expression in FORM output `F = expression;` (or a bare expression).
 - [`from_mathematica`](from_mathematica.md) — the expression written in Mathematica syntax (InputForm or FullForm).
 - [`from_sympy`](from_sympy.md) — a SymPy expression (or a string SymPy can sympify) as a WolfSymb expression.
+- [`full_simplify`](full_simplify.md) — refines, then searches with the full 400/96/100 profile.
 - [`function`](function.md) — the user function head `name` taking `arity` arguments (default context).
 - [`function_catalogue`](function_catalogue.md) — for every typed function head: identity, arity, domain, branch convention and the evaluators that implement it.
 - [`FunctionHead`](FunctionHead.md) — the class of function heads returned by `function`; calling one builds a call.
@@ -246,6 +258,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hyper`](hyper.md) — the hypergeometric function pFq(a; b; z) as a head (0F1, 1F1, 2F1 or hypergeometricPFQ).
 - [`hyper_eval`](hyper_eval.md) — a HyperResult: the value (a certified ball, or the exact number), its trust label, the plan.
 - [`hyper_simplify`](hyper_simplify.md) — expr with hypergeometric heads replaced by closed forms where a special case applies and its precondition is decided.
+- [`hyperelliptic.numeric_value`](hyperelliptic.numeric_value.md) — (value, radius): F with `integral` nodes at a real point.
+- [`hyperelliptic.reduce`](hyperelliptic.reduce.md) — (G, B, extras): R/√s = d(G√s) + Σ B[i] x^i/√s + Σ A_j/q_j/√s, deg s ≥ 5.
 - [`hypergeom.analyse_recurrence`](hypergeom.analyse_recurrence.md) — the Poincaré-Perron characteristic data: y(n+1)/y(n) ~ t n^κ (1 + μ/n) per solution class, and which class is minimal.
 - [`hypergeom.annihilator`](hypergeom.annihilator.md) — the θ-operator L (θ = z d/dz) with L F = 0: θ ∏(θ + b_j − 1) − z ∏(θ + a_i) for pFq.
 - [`hypergeom.appell_f1`](hypergeom.appell_f1.md) — Appell F1(a; b1, b2; c; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n as a Horn series (parameters left out stay symbolic).
@@ -301,6 +315,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hypergeom.hyper_unit_argument`](hypergeom.hyper_unit_argument.md) — the behaviour of q+1Fq at z = 1: s, the case (generic / zero-balanced / integer-balanced), the exact leading term, F(1) and the certified connection constants with closed forms.
 - [`hypergeom.HyperResult`](hypergeom.HyperResult.md) — the result of hyper_eval: value, trust, plan, digits, sheet, path, warnings, enclosure, relation, method, crosscheck.
 - [`hypergeom.lauricella_fd`](hypergeom.lauricella_fd.md) — Lauricella F_D^(d)(a; b_1..b_d; c; z_1..z_d) = Σ (a)_{|n|} Π(b_i)_{n_i}/((c)_{|n|} Π n_i!) z^n (b a list of d parameters).
+- [`hypergeom.legendre_to_hyper`](hypergeom.legendre_to_hyper.md) — every legendreP / legendreQ head of expr written with hypergeometric heads.
 - [`hypergeom.LinearODE`](hypergeom.LinearODE.md) — the operator Σ p_k(z) D^k with exact polynomial coefficients (coefficient lists or polynomials with variable=).
 - [`hypergeom.LocalBasis`](hypergeom.LocalBasis.md) — the canonical Frobenius basis at a regular singular point: elements t^(λ+n) log^k(t)/k! + …, coordinate t = σ(z − s) or σ/z, principal branch where the basis meets a path.
 - [`hypergeom.monodromy_matrix`](hypergeom.monodromy_matrix.md) — the monodromy of a closed path, in jets at its base point or in a local basis.
@@ -370,8 +385,11 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`laplacian`](laplacian.md) — the Laplace-Beltrami operator of g applied to the scalar function f.
 - [`last`](last.md) — the last element of list (or the last term or factor of a sum or product).
 - [`latex`](latex.md) — LaTeX source for `e` (output only).
+- [`lattice_reduce`](lattice_reduce.md) — FLINT LLL reduction of an integer row lattice.
 - [`lcm`](lcm.md) — the least common multiple of integers or rationals.
 - [`leaf_count`](leaf_count.md) — Mathematica's LeafCount of `e`.
+- [`legendreP`](legendreP.md) — the Legendre function of the first kind P_n(x).
+- [`legendreQ`](legendreQ.md) — the Legendre function of the second kind Q_n(x).
 - [`length`](length.md) — the number of elements of a list, or of arguments of an expression (0 for an atom).
 - [`levi_civita`](levi_civita.md) — the Levi-Civita tensor of a space with an integer dimension and a metric.
 - [`lhs`](lhs.md) — the left-hand side of an equation or rule; any other expression is returned unchanged.
@@ -379,6 +397,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`lieAlgebra`](lieAlgebra.md) — the universal enveloping algebra (PBW order) of the Lie algebra with [g_i, g_j] = bracket(i, j).
 - [`lim`](lim.md) — the limit of e as x approaches a (a may be inf).
 - [`limit`](limit.md) — the two-sided limit of f as x → a.
+- [`linear_solve`](linear_solve.md) — solves A X=B over the exact coefficient field.
+- [`LinearSolveFunction`](LinearSolveFunction.md) — a bounded reusable exact inverse operator.
 - [`listPlot`](listPlot.md) — scatter plot of the points.
 - [`listQ`](listQ.md) — true when e is a list.
 - [`load`](load.md) — restores an object saved with save.
@@ -392,7 +412,14 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`mapAt`](mapAt.md) — list with f applied to its k-th element (negative k counts from the end).
 - [`mapThread`](mapThread.md) — the list {f(l1[1], l2[1], ...), f(l1[2], l2[2], ...), ...}.
 - [`matchQ`](matchQ.md) — true when expr matches pattern.
+- [`mathematicaCompatibility`](mathematicaCompatibility.md) — creates an immediate converted rule.
 - [`matrix`](matrix.md) — a matrix from rows given as separate list arguments.
+- [`matrix_det`](matrix_det.md) — an exact square determinant.
+- [`matrix_dot`](matrix_dot.md) — exact last/first-axis contraction of arrays.
+- [`matrix_inverse`](matrix_inverse.md) — an exact square inverse with singularity and generic-domain checks.
+- [`matrix_power`](matrix_power.md) — exact integer powers by repeated squaring.
+- [`matrix_rank`](matrix_rank.md) — exact generic rank, with sufficient exceptional-parameter exclusions.
+- [`matrix_transpose`](matrix_transpose.md) — transposes a rank-two exact matrix, retaining sparse storage.
 - [`matrixExp`](matrixExp.md) — the exact matrix exponential of a square matrix whose characteristic polynomial factors into linear and quadratic factors.
 - [`measure`](measure.md) — a complexity measure of e: `"leaf_count"` (default), `"tree_size"`, `"dag_size"`, `"term_count"` or `"depth"`.
 - [`memberQ`](memberQ.md) — true when x equals one of the elements of list.
@@ -418,9 +445,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`ncmul`](ncmul.md) — the noncommutative product a·b·… (FacetIR head; Mathematica `a ** b`).
 - [`nest`](nest.md) — f applied n times to x.
 - [`nestList`](nestList.md) — the list {x, f(x), f(f(x)), ..., f^n(x)} of n + 1 iterates.
-- [`normal`](normal.md) — the polynomial part of a series object, as an ordinary expression.
+- [`normal`](normal.md) — materializes packed matrices and sparse arrays, or removes a series O term.
 - [`not_`](not_.md) — negation of a predicate.
 - [`nsolve`](nsolve.md) — the solutions of solve(eqs, vars) with numerical values (20 digits).
+- [`null_space`](null_space.md) — rows forming a deterministic exact right-nullspace basis.
 - [`number`](number.md) — the exact integer `n`.
 - [`numberQ`](numberQ.md) — true when e is an exact number or a numerical enclosure.
 - [`numerator`](numerator.md) — the numerator of the canonical rational form, with integer coefficients.
@@ -431,6 +459,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`options`](options.md) — the options of a function: {name: {"type", "default", "doc"}}.
 - [`outer`](outer.md) — the matrix {{f(a, b) for b in l2} for a in l1}.
 - [`overlayPlot`](overlayPlot.md) — one figure with the curves of all in a single coordinate system.
+- [`PackedMatrix`](PackedMatrix.md) — copies an exact rational matrix into immutable reusable native storage.
 - [`padLeft`](padLeft.md) — list padded with 0 on the left (or cut, keeping the last n elements) to length n.
 - [`padRight`](padRight.md) — list padded with 0 on the right (or cut, keeping the first n elements) to length n.
 - [`parametricPlot`](parametricPlot.md) — the plane curve (fx(t), fy(t)).
@@ -497,12 +526,14 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`realform.real_continuous`](realform.real_continuous.md) — the antiderivative F of a real integrand f, made real and continuous where f is.
 - [`reap`](reap.md) — list(value of e, list(list(sown values))), the values passed to sow(x) while e ran.
 - [`rebuild`](rebuild.md) — a node of the same kind (and head) as `like` built from a new argument list.
+- [`refine`](refine.md) — applies domain-proved identities without requiring a shorter result.
 - [`relations.check_relation`](relations.check_relation.md) — "rejected" if the ball of Σ aᵢxᵢ excludes zero (a proof the relation is false), else "consistent".
 - [`relations.find_integer_relation`](relations.find_integer_relation.md) — a candidate integer relation Σ aᵢxᵢ = 0 among numerical constants (LLL).
 - [`relations.identify`](relations.identify.md) — x as a rational combination of the basis: (expression, relation, proof).
 - [`relations.prove_relation`](relations.prove_relation.md) — tries to prove Σ aᵢxᵢ = 0 exactly (zeta_reduce, then exact expansion): "proved" or "unproved".
 - [`replace`](replace.md) — replaces every occurrence of the subtree `old` in `e` by `new`.
 - [`replace_at`](replace_at.md) — replaces only the subexpression at `path` by `value`.
+- [`replaceRepeated`](replaceRepeated.md) — applies replacements until structurally unchanged; default limit is 65536.
 - [`residue`](residue.md) — the residue of f at x = x0: the coefficient of (x - x0)^-1 in its Laurent series.
 - [`residues.fourierParts`](residues.fourierParts.md) — {k: R_k} with f = Σ R_k(x) e^{ikx} (R_k rational in x, k free of x), or None.
 - [`residues.residueIntegral`](residues.residueIntegral.md) — the value of ∫_a^b f dx by contour integration, or None when the method does not apply.
@@ -521,6 +552,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`risch.risch_norman`](risch.risch_norman.md) — an antiderivative from the Risch-Norman ansatz, or None (unverified).
 - [`root_sum`](root_sum.md) — the sum of form over the roots t of the polynomial p, with multiplicity (t is bound).
 - [`root_sum_explicit`](root_sum_explicit.md) — expr with its rootSum terms written explicitly where possible.
+- [`row_reduce`](row_reduce.md) — exact reduced row-echelon form with generic domain information.
 - [`run`](run.md) — evaluates text containing operations (series, limits, expand, factor, N, ...) in FacetIR surface syntax.
 - [`run_script`](run_script.md) — runs a .ws file and returns the interpreter (`passed`, `failed`, `env`).
 - [`sample_plot`](sample_plot.md) — sample f with the core evaluator into an offline plot.
@@ -564,6 +596,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`sort`](sort.md) — list in canonical order: numbers by value, then everything else by printed form.
 - [`sow`](sow.md) — records x in the innermost enclosing `reap` and returns x.
 - [`span`](span.md) — the parts i through j, for use as an index in `part`.
+- [`SparseArray`](SparseArray.md) — an immutable zero-default exact sparse array.
 - [`sqrt`](sqrt.md) — the principal square root z^(1/2) (a power, not a function head).
 - [`sqrtDet`](sqrtDet.md) — sqrt(|det g|), the volume element of the metric g, with the perfect squares taken out.
 - [`stats`](stats.md) — structural statistics of `e` from one traversal, without rendering it.

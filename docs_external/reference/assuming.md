@@ -1,14 +1,18 @@
 # assuming
 
 > `assuming(conditions, body)`  
-> the value of body, simplified once more with the conditions' names positive when body ends in `simplify(...)`.
+> script form: evaluate and refine the body under scoped facts.
+>
+> `with assuming(*conditions): ...`  
+> Python context manager: scoped facts for refinement, simplification, solve and integrate.
 
-*Module:* `wolfsymb.script`
+*Module:* `wolfsymb.assumptions`
 
 ## Details
 
-- Mathematica: `Assuming[x > 0, Simplify[...]]`. The conditions `x > 0` (joined with `&&`) make the names positive for this one result only; other kinds of conditions are accepted and only documentation.
-- If body is not a call of `simplify`, its value is returned unchanged.
+- Facts are active before the body evaluates. Nested scopes intersect; contradictions raise E_ASSUMPTION and exceptions restore the outer scope.
+- Native symbol flags and immutable fact fingerprints separate cache entries. Scopes do not declare global symbols or leak into another interpreter/thread.
+- Unknown conditions remain residual constraints; they are not silently ignored or treated as a general satisfiability proof.
 
 ## Examples
 
@@ -21,6 +25,17 @@ simplify(sqrt(x^2))
 ```text
 x
 sqrt(x^2)
+```
+
+```python
+from wolfsymb import assuming, refine, sqrt, symbol
+x = symbol('x')
+with assuming('x<0'):
+    result = refine(sqrt(x*x))
+result
+```
+```text
+= -x
 ```
 
 ### Several names

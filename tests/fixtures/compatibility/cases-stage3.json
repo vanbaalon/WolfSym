@@ -1,0 +1,196 @@
+{
+  "schema": "wolfsymb-compatibility-fixtures/1",
+  "stage": 3,
+  "provenance_file": "physics_stage3_source.json",
+  "budgets": {
+    "wall_seconds": 15,
+    "cpu_seconds": 10,
+    "memory_mb": 1024
+  },
+  "cases": [
+    {
+      "id": "multiple-rhs",
+      "source": "aa={{3,2,1},{1,4,2},{0,1,3}};bb={{1,0},{0,1},{3,-2}};xx=LinearSolve[aa,bb];Total[Flatten[aa.xx-bb]^2]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "0"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "rectangular-nullspace",
+      "source": "aa={{1,2,3},{2,4,6}};nn=NullSpace[aa];{MatrixRank[aa],Length[nn],aa.Transpose[nn]}",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "{1, 2, {{0, 0}, {0, 0}}}"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "rref",
+      "source": "RowReduce[{{1,2,3},{2,4,6}}]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "{{1, 2, 3}, {0, 0, 0}}"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "rank-specialization",
+      "source": "{MatrixRank[{{a,0},{0,1}}],Assuming[a==0,MatrixRank[{{a,0},{0,1}}]]}",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "{2, 1}"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "tensor-reconstruction",
+      "source": "pp=(x+y)^3+2*x*y+a;cc=CoefficientArrays[pp,{x,y}];Expand[cc[[1]]+cc[[2]].{x,y}+cc[[3]].{x,y}.{x,y}+cc[[4]].{x,y}.{x,y}.{x,y}-pp]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "0"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "sparse-composition",
+      "source": "ss=SparseArray[{{1,2}->3,{1,2}->9},{2,3}];{Dimensions[ss],Normal[ss.{x,y,z}]}",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "{{2, 3}, {3*y, 0}}"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "inverse-power",
+      "source": "MatrixPower[{{1,1},{0,1}},-5]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "{{1, -5}, {0, 1}}"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "reusable-solve",
+      "source": "ff=LinearSolve[{{2,1},{1,2}}];{ff[{1,0}],ff[{0,1}]}",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "{{2/3, -1/3}, {-1/3, 2/3}}"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "lattice-covolume",
+      "source": "Abs[Det[LatticeReduce[{{1,1},{1,-1}}]]]",
+      "classification": "authored_semantics",
+      "expectation": "computed",
+      "expect": {
+        "output": "2"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "physics-ibp-coefficients",
+      "source": "cc=CoefficientArrays[{(d-2)*u+v-master,u+(d-3)*v-2*master},{u,v}];rr=LinearSolve[cc[[2]],-cc[[1]]];Normal[rr]",
+      "classification": "authored_physics_analogue",
+      "expectation": "computed",
+      "expect": {
+        "residual": "Total[Normal[cc[[2]].rr+cc[[1]]]^2]",
+        "points": [
+          {
+            "input": "Normal[rr]/.{d->4,master->1}",
+            "output": "{-1, 3}"
+          },
+          {
+            "input": "Normal[rr]/.{d->5,master->1}",
+            "output": "{0, 1}"
+          },
+          {
+            "input": "Normal[rr]/.{d->7,master->1}",
+            "output": "{2/19, 9/19}"
+          }
+        ]
+      },
+      "dependencies": []
+    },
+    {
+      "id": "physics-symmetry-sector",
+      "source": "ss={{0,1,0},{1,0,0},{0,0,1}};nn=NullSpace[ss-IdentityMatrix[3]];{Length[nn],ss.Transpose[nn]-Transpose[nn]}",
+      "classification": "authored_physics_analogue",
+      "expectation": "computed",
+      "expect": {
+        "output": "{2, {{0, 0}, {0, 0}, {0, 0}}}"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "cubic-spectrum-boundary",
+      "source": "Eigenvalues[{{0,0,2},{1,0,0},{0,1,0}}]",
+      "classification": "documented_boundary",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_UNSUPPORTED_DOMAIN"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "inconsistent-system",
+      "source": "LinearSolve[{{1},{1}},{1,2}]",
+      "classification": "documented_boundary",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_UNSUPPORTED_DOMAIN"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "singular-inverse",
+      "source": "Inverse[{{1,0},{0,0}}]",
+      "classification": "documented_boundary",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_UNSUPPORTED_DOMAIN"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "unsupported-tolerance",
+      "source": "MatrixRank[{{a}},Tolerance->0.1]",
+      "classification": "documented_boundary",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_MMA_COMPAT"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "sparse-dense-budget",
+      "source": "Normal[SparseArray[{}, {100000,100000}]]",
+      "classification": "documented_boundary",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_UNSUPPORTED_DOMAIN"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "sparse-pattern-boundary",
+      "source": "SparseArray[{{i_,i_}->1},{2,2}]",
+      "classification": "documented_boundary",
+      "expectation": "rejected",
+      "expect": {
+        "error": "E_MMA_COMPAT"
+      },
+      "dependencies": []
+    }
+  ]
+}

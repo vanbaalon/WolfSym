@@ -1,0 +1,22 @@
+{
+  "before_extension_sha256": "a1d9336e06ba73316edb3c34e0afc5458cdb655a6c3a96e370f1e398bd9d78c9",
+  "after_extension_sha256": "a1d9336e06ba73316edb3c34e0afc5458cdb655a6c3a96e370f1e398bd9d78c9",
+  "exit_code": 0,
+  "tests": [
+    "packed_matrices",
+    "matrices",
+    "matrix_rational_fastpath",
+    "linear",
+    "assumptions",
+    "domain_info",
+    "mathematica_bridge",
+    "mathematica_compat",
+    "compatibility_fixtures",
+    "physics_scripts",
+    "script",
+    "core",
+    "poly",
+    "algebra",
+    "numbertheory"
+  ]
+}
