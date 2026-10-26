@@ -1413,3 +1413,26 @@ paired random control. Report initial calibration, gradient clipping and live
 unknown choices as diagnostics. No winning-seed/epoch selection, new data,
 evaluation expressions or new search-eligible checkpoint is permitted by this
 ablation. Success would establish fitting stability only.
+
+### Sampling follow-up after initialization alone falls short
+
+The first ablation reproduces the three R23 random controls exactly. Their
+new-panel regrets remain 0.01118 / 0 / 0.09975. Zero benefit initialization
+changes those to 0.05746 / 0 / 0: two seeds fit the observed table, one still
+misses the frozen tolerance and is worse than its paired random control.
+Retention passes; the all-seed gate fails. Keep this result without choosing
+either successful seed or changing the tolerance.
+
+Before new outcomes, `configs/round24_sampling_probe.json` freezes a second
+matched ablation with zero benefit initialization in both arms. Compare
+mechanism-uniform draws with replacement against a uniform random permutation
+of all 103 cases per epoch. Both still run twenty epochs and 260 updates with
+the same data, loss and batch size. The new arm gives every fitting case exactly
+twenty visits; the reference preserves its previous stochastic sampling.
+Fresh reference models must reproduce the preceding zero-arm weights exactly.
+Use all three seeds and the unchanged 0.01 fitting/retention tolerances.
+
+This comparison changes sampling weights as well as replacement; it cannot
+attribute a result to replacement alone. It tests a concrete fixed-budget
+fitting recipe, with no new data, held observations, epoch selection or model
+promotion. Default training settings remain unchanged.

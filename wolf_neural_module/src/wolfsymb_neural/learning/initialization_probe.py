@@ -11,16 +11,16 @@ from .performance import save
 VERSION='benefit-initialization-probe/1'
 
 
-def gate(fits,seeds,maximum_regret,retention_allowance):
-    expected={(arm,seed) for arm in ('random','zero') for seed in seeds}
+def gate(fits,seeds,maximum_regret,retention_allowance,reference_arm='random',candidate_arm='zero'):
+    expected={(arm,seed) for arm in (reference_arm,candidate_arm) for seed in seeds}
     if len(fits)!=len(expected) or {(f['arm'],f['seed']) for f in fits}!=expected:
         raise ValueError('incomplete or duplicate paired initialization fits')
-    pairs={seed:{arm:next(f for f in fits if f['arm']==arm and f['seed']==seed) for arm in ('random','zero')} for seed in seeds}
-    accuracy=all(p['zero']['final_new']['mean_best_known_regret']<=maximum_regret for p in pairs.values())
-    retention=all(p['zero']['final_old']['mean_best_known_regret']<=p['random']['final_old']['mean_best_known_regret']+retention_allowance for p in pairs.values())
-    reproduction=all(p['random']['prior_random_weights_identical'] for p in pairs.values())
+    pairs={seed:{arm:next(f for f in fits if f['arm']==arm and f['seed']==seed) for arm in (reference_arm,candidate_arm)} for seed in seeds}
+    accuracy=all(p[candidate_arm]['final_new']['mean_best_known_regret']<=maximum_regret for p in pairs.values())
+    retention=all(p[candidate_arm]['final_old']['mean_best_known_regret']<=p[reference_arm]['final_old']['mean_best_known_regret']+retention_allowance for p in pairs.values())
+    reproduction=all(p[reference_arm].get('prior_reference_weights_identical',p[reference_arm].get('prior_random_weights_identical')) for p in pairs.values())
     return {'all_seed_new_fitting_regret':accuracy,'old_fitting_retention':retention,
-        'prior_random_weights_reproduced':reproduction,'passed':accuracy and retention and reproduction}
+        'prior_reference_weights_reproduced':reproduction,'passed':accuracy and retention and reproduction}
 
 
 def run(module,directory,config_path,seconds=900,prepare=False):
@@ -38,7 +38,7 @@ def run(module,directory,config_path,seconds=900,prepare=False):
     identity={'schema':VERSION,'config':config,'source_sha256':sha(__file__),'trainer_sha256':sha(T.__file__),
         'loader_sha256':sha(D.__file__),'model_sha256':sha(M.__file__)}
     _pin(directory/'identity.json',identity)
-    if prepare:print({'arms':['random','zero'],'seeds':config['seeds'],
+    if prepare:print({'arms':config['arms'],'seeds':config['seeds'],
         'fitting_panels':sum('tensors' in c for c in metadata['view']['cases']),'new_data_generated':False},flush=True);return
     if (directory/'report.json').exists():
         report=load_json(directory/'report.json')
@@ -53,14 +53,15 @@ def run(module,directory,config_path,seconds=900,prepare=False):
         batches[key]=data['train'];cases[key]=[c for c in manifest['cases'] if 'tensors' in c]
     fits=[]
     for arm in config['arms']:
+        recipe=config.get('recipes',{}).get(arm,{'initialization':arm,'sampler':'mechanism_uniform'})
         for seed in config['seeds']:
             remaining=seconds-(time.monotonic()-started)
             if remaining<35:return
-            path=directory/arm/f'seed-{seed}';initial=T.initial_parameters(seed,0,True,'v3',arm)
+            path=directory/arm/f'seed-{seed}';initial=T.initial_parameters(seed,0,True,'v3',recipe['initialization'])
             trained=T.train(sources['view'],path,seed=seed,width=0,epochs=20,batch_size=8,seconds=remaining,
-                sampler='mechanism_uniform',mode='pairwise',objective='ns2',semantic_weight=0,
+                sampler=recipe['sampler'],mode='pairwise',objective='ns2',semantic_weight=0,
                 conditional=True,diagnostic=True,require_clean_teacher=True,benefit_only=True,
-                witness_floor_weight=1,benefit_initialization=arm)
+                witness_floor_weight=1,benefit_initialization=recipe['initialization'])
             if trained.get('status')=='checkpointed':return
             parameters,checkpoint=M.load(path)
             for key,value in parameters.items():
@@ -69,11 +70,11 @@ def run(module,directory,config_path,seconds=900,prepare=False):
                 if key.startswith('policy.'):frozen.fill(False)
                 np.testing.assert_array_equal(value[frozen],initial[key][frozen])
             identical=None
-            if arm=='random':
+            if arm==config.get('reference_arm','random'):
                 prior=(module/config['inputs']['prior_seed_'+str(seed)]['path']).parent
                 reference,_=M.load(prior)
                 identical=all(np.array_equal(value,reference[key]) for key,value in parameters.items())
-                if not identical:raise ValueError('random control did not reproduce prior weights; paired comparison blocked')
+                if not identical:raise ValueError('reference control did not reproduce prior weights; paired comparison blocked')
             try:M.ControllerPolicy(path)
             except ValueError as error:
                 if 'diagnostic fitting' not in str(error):raise
@@ -81,7 +82,8 @@ def run(module,directory,config_path,seconds=900,prepare=False):
             updates=checkpoint['training']['updates']
             fits.append({'arm':arm,'seed':seed,'path':str(path.relative_to(directory)),
                 'checkpoint_sha256':sha(path/'checkpoint.json'),'steps':checkpoint['training']['step'],
-                'prior_random_weights_identical':identical,'frozen_heads_unchanged':True,'search_use_rejected':True,
+                'prior_reference_weights_identical':identical,'initialization':recipe['initialization'],'sampler':recipe['sampler'],
+                'frozen_heads_unchanged':True,'search_use_rejected':True,
                 'initial_new':F.evaluate(initial,batches['new_panels'],cases['new_panels']),
                 'final_new':F.evaluate(parameters,batches['new_panels'],cases['new_panels']),
                 'final_old':F.evaluate(parameters,batches['old_view'],cases['old_view']),
@@ -89,11 +91,12 @@ def run(module,directory,config_path,seconds=900,prepare=False):
                 'median_gradient_norm':float(np.median([u['gradient_norm'] for u in updates]))})
             print({'arm':arm,'seed':seed,'steps':fits[-1]['steps'],
                 'new_fitting_regret':fits[-1]['final_new']['mean_best_known_regret']},flush=True)
-    decision=gate(fits,config['seeds'],config['maximum_probe_regret'],config['maximum_retention_regret_increase'])
+    decision=gate(fits,config['seeds'],config['maximum_probe_regret'],config['maximum_retention_regret_increase'],
+        config.get('reference_arm','random'),config.get('candidate_arm','zero'))
     save(directory/'report.json',{'identity':identity,'fits':fits,'gate':decision,
-        'fitting_panels':len(batches['view']['x']),'sampler':'mechanism_uniform','new_data_generated':False,
+        'fitting_panels':len(batches['view']['x']),'new_data_generated':False,
         'evaluation_expressions_opened':False,'production_promoted':False,
-        'scope':'fitting-only initialization ablation; final epochs and all seeds, not a solver or generalization comparison'})
+        'scope':'fitting-only training recipe ablation; final epochs and all seeds, not a solver or generalization comparison'})
     print({'completed':True,'gate':decision},flush=True)
 
 

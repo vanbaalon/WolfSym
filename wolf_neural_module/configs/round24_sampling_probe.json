@@ -1,0 +1,82 @@
+{
+  "schema": "benefit-initialization-probe/1/config",
+  "status": "frozen_before_new_optimizer_outcomes",
+  "inputs": {
+    "view": {
+      "path": "local/round23-target-scope-v1/labels/view/dataset.json",
+      "sha256": "0af0c46b1b652bd0b513eeb38b7a44c68f504d94cdd887a074bfad854ee5d20f"
+    },
+    "old_view": {
+      "path": "local/round21-contrast-coverage-v5/labels/fit-view/dataset.json",
+      "sha256": "b7584d96308f0d7fa7c4144225e6175aea4c5ca9178af2d3441e755e9a8fc97a"
+    },
+    "new_panels": {
+      "path": "local/round23-target-scope-v1/teachers/dataset.json",
+      "sha256": "6b27f50dade9506203e1295612fac115c033d323fbc436479ff3973f50c5a2cb"
+    },
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "prior_receipt": {
+      "path": "reports/round23_mechanism_training.json",
+      "sha256": "e9dd614f86c4655fc9cf9a7a3c4fdcbf92c3b3111a8b03723b0cad3ee0c003ee"
+    },
+    "prior_seed_0": {
+      "path": "local/round24-initialization-probe-v1/zero/seed-0/checkpoint.json",
+      "sha256": "37f40ed60fbbba210b83b1ebfce6c6d28e8e5a7e5e87b1a954b51a76bbdf138c"
+    },
+    "prior_seed_1": {
+      "path": "local/round24-initialization-probe-v1/zero/seed-1/checkpoint.json",
+      "sha256": "691ad3b96fda1812c661e66f0db39a9afebeb835241cc4b08c580c66f806f098"
+    },
+    "prior_seed_2": {
+      "path": "local/round24-initialization-probe-v1/zero/seed-2/checkpoint.json",
+      "sha256": "15f2b250c40c1739084324c526d231793351c432ef397fd4a6a2a61ebe98ab5f"
+    },
+    "initialization_ablation": {
+      "path": "local/round24-initialization-probe-v1/report.json",
+      "sha256": "74783cd0b895c49b980f74b0c494fa3c79bad597ef45d0febbd978276c9ba4c8"
+    }
+  },
+  "arms": [
+    "zero_mechanism",
+    "zero_uniform"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "training": "same zero benefit initialization, data, loss, twenty epochs, batch eight and 260 updates; compare mechanism-uniform sampling with replacement against uniform per-epoch permutations",
+  "intervention": "sampling rule only; uniformly permuted arm visits each of 103 fitting cases exactly once each epoch; source-head initialization unchanged",
+  "control": "fresh zero/mechanism controls must reproduce all three first-ablation zero parameter arrays bit-for-bit",
+  "maximum_probe_regret": 0.01,
+  "maximum_retention_regret_increase": 0.01,
+  "gate": "every uniform-permutation seed fitting regret <= .01 and old-fitting regret <= paired zero/mechanism control + .01; exact control reproduction required",
+  "evaluation": "final epoch, all three seeds; fitting-only known-action regret, raw live unknown choices reported, no best-seed or epoch selection",
+  "resources": {
+    "job_seconds_max": 900,
+    "flint_threads": 1,
+    "mlx_working_set_gib": 24
+  },
+  "new_data_generated": false,
+  "evaluation_expressions_opened": false,
+  "production_promoted": false,
+  "reference_arm": "zero_mechanism",
+  "candidate_arm": "zero_uniform",
+  "recipes": {
+    "zero_mechanism": {
+      "initialization": "zero",
+      "sampler": "mechanism_uniform"
+    },
+    "zero_uniform": {
+      "initialization": "zero",
+      "sampler": "uniform"
+    }
+  },
+  "limits": [
+    "This changes sampling weights as well as replacement; no isolated causal claim about replacement alone.",
+    "Fitting-only check; no model promotion or evaluation cohort access."
+  ]
+}

@@ -35,3 +35,7 @@ def test_gate_requires_every_seed_retention_and_reproduced_control():
     fits[-1]['final_old']['mean_best_known_regret']=.02;fits[0]['prior_random_weights_identical']=False
     assert not gate(fits,[0,1,2],.01,.01)['passed']
     with pytest.raises(ValueError,match='incomplete'):gate(fits[:-1],[0,1,2],.01,.01)
+    fits[0]['prior_random_weights_identical']=True
+    renamed=[{**f,'arm':'reference' if f['arm']=='random' else 'candidate',
+        'prior_reference_weights_identical':True} for f in fits]
+    assert gate(renamed,[0,1,2],.01,.01,'reference','candidate')['passed']
