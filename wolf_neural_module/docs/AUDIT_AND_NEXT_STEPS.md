@@ -14,7 +14,19 @@ requires:
 increment. Approved execution decisions are recorded in `ROADMAP_EXECUTION.md`;
 current evidence and open gates are in `../reports/STATUS.md`.
 
-## Current resolution — 24 October 2026
+## Consolidated position — 26 October 2026
+
+The checked scalar-rational search platform, graph data engine, MLX training
+and native small-controller inference are implemented. The latest controller
+passes its three-seed fitting/retention tolerance; its fresh-instance and
+complete-solver benefit remain unproved. No model is production-promoted.
+The [current assessment](../reports/STATUS.md) separates implemented capability
+from experimental benefit. The [active plan](SIMPLIFIER_TRAINING_SPRINT.md)
+replaces historical next-step lists with two decisions: fresh ranking first,
+then an equal-time native B2 comparison only if ranking succeeds. NS-2 gates
+and the original measurements below remain unchanged.
+
+## Historical resolution — 24 October 2026
 
 The verdict and measurements below are retained from the original audit.
 They must not be read as the current implementation inventory. See
@@ -36,7 +48,7 @@ ranking stability and harder multi-step cases. More corpus bookkeeping or
 model scaling does not by itself address the failed benefit gate. The
 [dated campaign](SIMPLIFIER_TRAINING_SPRINT.md) retains the open acceptance gates.
 
-The [next-round experiment plan](SIMPLIFIER_TRAINING_SPRINT.md#next-round-learn-useful-decisions-and-control-exploration)
+The [historical next-round experiment plan](archive/SIMPLIFIER_TRAINING_SPRINT_through_round24.md#next-round-learn-useful-decisions-and-control-exploration)
 now specifies R0–R5: reproduce the failure diagnostics, demonstrate fitting on
 informative decisions, test control of exploration, generate independent
 reversible families with horizon labels, and run matched three-seed comparisons.

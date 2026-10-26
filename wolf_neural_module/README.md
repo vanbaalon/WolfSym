@@ -2,9 +2,13 @@
 
 NS-2 v2.1 governs scope and gates; NS-AUDIT-1 supplies the delivery roadmap and
 ProofGarden supplies the scalar graph data engine. See
-[execution status](reports/STATUS.md) for completed work and open gates.
-Three-seed engineering runs and fine-tunes are available. No model has been
-promoted; the latest equal-time pilot has no advantage over deterministic B2.
+[consolidated status](reports/STATUS.md) for capabilities, limitations and
+evidence, and the [active plan](docs/SIMPLIFIER_TRAINING_SPRINT.md) for next
+decisions. Checked deterministic search, a full ns-s research prototype and a
+separate small native controller exist. The newest controller fits its targeted
+examples reliably across three seeds; fresh-instance and complete-solver
+benefit remain unproved. No model has been promoted. Historical experiments
+and commands below are retained with their original receipts.
 
 ## Search
 
@@ -14,7 +18,7 @@ Python 3.12+ and WolfSymb 0.1.x are required. From the parent directory:
 uv pip install --python .venv/bin/python --no-deps -e ./wolf_neural_module
 # Optional native integration; default parent builds keep it OFF.
 uv pip install --python .venv/bin/python --no-deps -e . \
-  -C cmake.define.WOLFSYMB_WITH_NEURAL=ON -C build-dir=build-neural-editable
+  -C cmake.define.WOLFSYMB_WITH_NEURAL=ON -C build-dir=.build/native/neural-editable
 .venv/bin/wsn simplify '(x^2-1)/(x-1)' --backend native --json
 .venv/bin/python -m pytest -q wolf_neural_module/tests
 ```
@@ -198,8 +202,9 @@ result = simplify(kernel.parse('(x^2-1)/(x-1)'), strategy='neural',
 ```
 
 The CLI exposes `--catalogue v2 --max-candidates 2 --max-subsets 8 --max-depth 12`
-for this configuration. [The campaign plan](docs/SIMPLIFIER_TRAINING_SPRINT.md)
-contains regeneration/training commands and the 2–4 week evaluation sequence.
+for this historical configuration. The [archived campaign](docs/archive/SIMPLIFIER_TRAINING_SPRINT_through_round24.md)
+contains its regeneration/training commands. The [active plan](docs/SIMPLIFIER_TRAINING_SPRINT.md)
+sets the current fresh-ranking and equal-time-search decisions.
 The [checkpoint receipt](reports/neural_campaign_checkpoint.json) binds code,
 binaries, ON/OFF regressions, sanitizers, resume and source hashes.
 
@@ -226,7 +231,8 @@ to action ranking. `--search-control value_frontier/1` explicitly opts into the
 experimental learned frontier; its initial validation comparison regressed.
 Candidate panels reuse one state encoding. Older checkpoints retain
 their action-ranking behavior. Any incompatible/non-finite prediction falls
-back within the remaining allowance. Native neural inference remains pending.
+back within the remaining allowance. Native inference for the full ns-s graph
+model remains pending; the separate small arithmetic controller has native inference.
 
 ```sh
 python -m wolfsymb_neural.learning.multistep \
@@ -471,9 +477,10 @@ MLX remains optional. `wsn system check --mlx --json` performs GPU/gradient/NumP
 and safetensors smoke checks; it is not network validation. Default imports do
 not import MLX. oMLX is a separate application with its own bundled environment.
 
-`strategy='neural'` requires a compatible checkpoint. NumPy checkpoint inference
-and MLX ns-s training are implemented as research tools; Accelerate inference
-and the frozen expert-iteration experiments remain pending. Their defaults and
+`strategy='neural'` requires a compatible checkpoint. NumPy checkpoint inference,
+MLX ns-s training and native small-controller inference are implemented as
+research tools. Full ns-s native/Accelerate inference and the frozen
+expert-iteration experiments remain pending. Their defaults and
 promotion gates remain specified by NS-2 v2.1; there is no automatic learned-policy
 dispatch or neural-benefit claim.
 
