@@ -1,0 +1,62 @@
+{
+  "schema": "benefit-initialization-probe/1/config",
+  "status": "frozen_before_new_optimizer_outcomes",
+  "inputs": {
+    "view": {
+      "path": "local/round23-target-scope-v1/labels/view/dataset.json",
+      "sha256": "0af0c46b1b652bd0b513eeb38b7a44c68f504d94cdd887a074bfad854ee5d20f"
+    },
+    "old_view": {
+      "path": "local/round21-contrast-coverage-v5/labels/fit-view/dataset.json",
+      "sha256": "b7584d96308f0d7fa7c4144225e6175aea4c5ca9178af2d3441e755e9a8fc97a"
+    },
+    "new_panels": {
+      "path": "local/round23-target-scope-v1/teachers/dataset.json",
+      "sha256": "6b27f50dade9506203e1295612fac115c033d323fbc436479ff3973f50c5a2cb"
+    },
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "prior_receipt": {
+      "path": "reports/round23_mechanism_training.json",
+      "sha256": "e9dd614f86c4655fc9cf9a7a3c4fdcbf92c3b3111a8b03723b0cad3ee0c003ee"
+    },
+    "prior_seed_0": {
+      "path": "local/round23-target-scope-v1/labels/fits/seed-0/checkpoint.json",
+      "sha256": "2910ec1e2c834f0ac7851248f7c976b6b6af8ab2cadd4a1d482068462c1229d4"
+    },
+    "prior_seed_1": {
+      "path": "local/round23-target-scope-v1/labels/fits/seed-1/checkpoint.json",
+      "sha256": "4979d70beb3a49e6049ab3bc4f4d1d721b36fc78c6817b895a4b5257565ae01b"
+    },
+    "prior_seed_2": {
+      "path": "local/round23-target-scope-v1/labels/fits/seed-2/checkpoint.json",
+      "sha256": "ad90ec18ffa3babb4d1edcdcc4ca0ea4786c1ef6f68fa0838719d950f10af435"
+    }
+  },
+  "arms": [
+    "random",
+    "zero"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "training": "identical fitting view, mechanism-uniform sampler/order, twenty epochs, batch eight, 260 updates, AdamW 3e-4 wd .01, floor weight one and benefit-only heads",
+  "intervention": "zero only input benefit projection/bias and conditional policy matrices; cost/stop/semantic initialization and parameters unchanged; default random initialization preserved",
+  "control": "fresh random arm must reproduce all three R23 visible-label parameter arrays bit-for-bit before paired result is accepted",
+  "maximum_probe_regret": 0.01,
+  "maximum_retention_regret_increase": 0.01,
+  "gate": "every zero-init seed new resolved-action fitting regret <= .01 and old-fitting regret <= paired random + .01; random-control reproduction required",
+  "evaluation": "final epoch, all three seeds; fitting-only known-action regret, raw live unknown choices reported, no best-seed or epoch selection",
+  "resources": {
+    "job_seconds_max": 900,
+    "flint_threads": 1,
+    "mlx_working_set_gib": 24
+  },
+  "new_data_generated": false,
+  "evaluation_expressions_opened": false,
+  "production_promoted": false
+}

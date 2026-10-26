@@ -56,12 +56,26 @@ def sampling_probabilities(cases,sampler):
     return owners,probabilities
 
 
+def initial_parameters(seed,width,conditional,catalogue,benefit_initialization='random'):
+    if benefit_initialization not in ('random','zero'):raise ValueError('unknown benefit initialization')
+    parameters=M.initialize(seed,width,conditional=conditional,catalogue=catalogue)
+    if benefit_initialization=='zero':
+        if width!=0:raise ValueError('zero benefit initialization requires the linear controller')
+        parameters['input.w'][:,0]=0;parameters['input.b'][0]=0
+        for key in parameters:
+            if key.startswith('policy.'):parameters[key].fill(0)
+    return parameters
+
+
 def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=3500,max_steps=None,
           mode='pairwise',objective='terminal',semantic_weight=.05,representation='full',sampler='ancestry_uniform',
           components='full',selection_metric=None,fit_case_ids=None,diagnostic=False,conditional=False,witness_floor_weight=0,
-          root_holdout=False,require_clean_teacher=False,benefit_only=False):
+          root_holdout=False,require_clean_teacher=False,benefit_only=False,benefit_initialization='random'):
     if not 0<seconds<=3600 or not 1<=epochs<=20 or not 1<=batch_size<=256 or not 0<=semantic_weight<=1:raise ValueError('training resource bound')
     if type(witness_floor_weight) not in (int,float) or not np.isfinite(witness_floor_weight) or not 0<=witness_floor_weight<=10:raise ValueError('invalid witness floor weight')
+    if benefit_initialization not in ('random','zero'):raise ValueError('unknown benefit initialization')
+    if benefit_initialization=='zero' and (not diagnostic or not benefit_only or width!=0):
+        raise ValueError('zero benefit initialization requires diagnostic benefit-only linear fitting')
     import mlx.core as mx
     mx.set_memory_limit(24<<30)
     if sampler not in ('uniform','ancestry_uniform','mechanism_uniform'):raise ValueError('unknown sampler')
@@ -108,7 +122,7 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
             'root_holdout':source['root_holdout']['id'] if root_holdout else None,'require_clean_teacher':require_clean_teacher,
             'root_holdout_sha256':sha(Path(__file__).with_name('root_holdout.py')) if root_holdout else None,
             'teacher_lineage_sha256':sha(Path(__file__).with_name('teacher_lineage.py')) if require_clean_teacher else None,
-            'benefit_only':benefit_only,
+            'benefit_only':benefit_only,'benefit_initialization':benefit_initialization,
             'loader_sha256':sha(Path(__file__).with_name('controller_data.py')),'reference_convention':'first-root-factor/1','model_sha256':sha(Path(M.__file__)),'training_sha256':sha(Path(__file__))}
     owners,probabilities=sampling_probabilities(cases['train'],sampler)
     if sampler=='mechanism_uniform':
@@ -124,12 +138,12 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
         m={k:mx.array(values['m.'+k]) for k in weights};v={k:mx.array(values['v.'+k]) for k in weights}
         rng.bit_generator.state=state['rng']
     else:
-        weights=M.initialize(seed,width,conditional=conditional,catalogue=catalogue)
+        weights=initial_parameters(seed,width,conditional,catalogue,benefit_initialization)
         weights['input.w'][disabled]=0
         m={k:mx.zeros_like(mx.array(v)) for k,v in weights.items()};v={k:mx.zeros_like(mx.array(v)) for k,v in weights.items()}
         state={'configuration':config,'epoch':0,'position':0,'order':None,'step':0,'unimproved':0,
                'history':[],'updates':[],'best_validation':None,'initial_validation':None if diagnostic else CM.evaluate(weights,data['validation'],action_ids['validation'],objective=objective)}
-    initial_weights=M.initialize(seed,width,conditional=conditional,catalogue=catalogue)
+    initial_weights=initial_parameters(seed,width,conditional,catalogue,benefit_initialization)
     initial_weights['input.w'][disabled]=0
     p={k:mx.array(v) for k,v in weights.items()};start=time.monotonic();last=start;jobs=0
     masks={k:np.ones_like(value) for k,value in weights.items()}

@@ -59,7 +59,8 @@ def test_root_folds_keep_prefixes_and_global_roles_and_reject_crossings():
 
 @pytest.mark.skipif(not available('v3'),reason='native data teachers optional')
 @pytest.mark.parametrize('sampler',['ancestry_uniform','mechanism_uniform'])
-def test_benefit_only_diagnostic_resume_preserves_frozen_heads_and_cannot_guide_search(tmp_path,sampler):
+@pytest.mark.parametrize('benefit_initialization',['random','zero'])
+def test_benefit_only_diagnostic_resume_preserves_frozen_heads_and_cannot_guide_search(tmp_path,sampler,benefit_initialization):
     if os.environ.get('MLX_ENABLE_TF32')!='0':pytest.skip('float32 preflight required')
     pytest.importorskip('mlx.core')
     from wolfsymb_neural.learning.controller_training import train
@@ -71,12 +72,14 @@ def test_benefit_only_diagnostic_resume_preserves_frozen_heads_and_cannot_guide_
         budget=replace(D.DEFAULT,catalogue='v3',seconds=2,max_actions=4,max_candidates=2,max_subsets=2),
         panel_size=3,maximum=8,workers=1)
     options=dict(seed=3,width=0,epochs=2,batch_size=1,seconds=30,diagnostic=True,benefit_only=True,
-                 conditional=True,semantic_weight=0,objective='ns2',sampler=sampler)
+                 conditional=True,semantic_weight=0,objective='ns2',sampler=sampler,benefit_initialization=benefit_initialization)
     train(dataset,tmp_path/'full',**options)
     assert train(dataset,tmp_path/'resume',max_steps=1,**options)['status']=='checkpointed'
     train(dataset,tmp_path/'resume',**options)
     full,_=M.load(tmp_path/'full');resumed,_=M.load(tmp_path/'resume');initial=M.initialize(3,0,True,'v3')
     for key in full:np.testing.assert_array_equal(full[key],resumed[key])
+    with pytest.raises(ValueError,match='configuration differs'):
+        train(dataset,tmp_path/'resume',**{**options,'benefit_initialization':'zero' if benefit_initialization=='random' else 'random'})
     np.testing.assert_array_equal(full['input.w'][:,1:],initial['input.w'][:,1:])
     np.testing.assert_array_equal(full['input.b'][1:],initial['input.b'][1:])
     np.testing.assert_array_equal(full['semantic.w'],initial['semantic.w'])

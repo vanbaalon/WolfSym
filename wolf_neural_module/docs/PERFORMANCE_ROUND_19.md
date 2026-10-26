@@ -1389,3 +1389,27 @@ retention checks and masks. Do not pick the zero-regret seed for deployment or
 spend another evaluation cohort before training is reliable. Retain the failed
 root-only and all-seed fitting gates; constructor coverage and action-location
 coverage were distinct gaps and both must remain visible in future reports.
+
+## Staged benefit-head initialization ablation — 26 October 2026
+
+`configs/round24_initialization_probe.json` freezes six fitting-only models on
+the unchanged R23 visible-label dataset: seeds zero/one/two with random or zero
+benefit initialization. Zero initialization affects only the linear benefit
+projection/bias and conditional policy matrices; starting cost/stop/semantic
+parameters remain identical to their seed's reference and stay frozen. The
+normal initializer and training defaults are unchanged. The zero option requires
+diagnostic, benefit-only linear fitting; checkpoints remain rejected by search.
+
+Both arms use the same 103-panel inputs, mechanism-uniform sampler order,
+twenty epochs, batches of eight, 260 optimizer updates, AdamW/floor loss and
+final-epoch reporting. Fresh random controls must reproduce all three prior
+R23 visible-label weight arrays bit-for-bit, otherwise the comparison stops.
+Resume state binds initialization, and exact interruption/resume tests cover
+both initialization modes and both relevant samplers.
+
+Keep the frozen gate: every zero-initialized seed must attain new resolved-action
+fitting regret at most 0.01, with old-fitting regret no more than 0.01 above its
+paired random control. Report initial calibration, gradient clipping and live
+unknown choices as diagnostics. No winning-seed/epoch selection, new data,
+evaluation expressions or new search-eligible checkpoint is permitted by this
+ablation. Success would establish fitting stability only.
