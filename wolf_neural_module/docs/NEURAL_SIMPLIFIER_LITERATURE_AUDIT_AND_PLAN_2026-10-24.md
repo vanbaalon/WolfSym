@@ -726,3 +726,26 @@ cohort. All 22,857 graph replays, 1,108 sampled modular checks, 136 native featu
 rows and 9,216 prediction rows pass. Tests: 753 ON / 601 OFF, 152 skips. All
 checkpoints remain diagnostic-only, the runtime policy is unchanged and earlier
 failed gates stay failed.
+
+### Local fitting stability before new validation — 26 October 2026
+
+[Two controlled fitting ablations](../reports/round24_training_stability.json)
+now pass the previously frozen all-seed mean-regret and retention tolerance
+with zero benefit-head initialization and uniformly permuted complete epochs.
+The final regrets are 0.00250 / 0.00367 / 0.00367. Initialization alone fails at
+0.05746 / 0 / 0 and remains reported. Both studies use the same 103-panel
+fitting data, loss, architecture, twenty epochs and 260 updates per model;
+fresh references reproduce their prior weights exactly.
+
+Each final case receives twenty visits, versus 6–76 under the weighted
+replacement reference. This changes weighting and replacement together;
+their individual effects are not isolated. The sequential fitting-driven
+recipe is not an independent validation result. Residual mistakes and unknown
+live choices remain. The original curriculum, transfer and production gates
+are unchanged.
+
+Freeze all three final diagnostic checkpoints and the recipe before unused-root
+validation, reporting mechanism/size coverage and paired baselines. Do not
+deploy a winning seed or reopen retired cohorts. All 18,432 prediction parity
+rows, sampler/RNG and exact resume checks pass. Tests: 760 ON / 604 OFF,
+156 skips. Runtime policy and training defaults remain unchanged.

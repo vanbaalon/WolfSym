@@ -1436,3 +1436,59 @@ This comparison changes sampling weights as well as replacement; it cannot
 attribute a result to replacement alone. It tests a concrete fixed-budget
 fitting recipe, with no new data, held observations, epoch selection or model
 promotion. Default training settings remain unchanged.
+
+## Fitting stability achieved within the frozen tolerance — 26 October 2026
+
+[Receipt](../reports/round24_training_stability.json) records both ablations and
+their failed/successful gates. All data, teacher labels, architecture and loss
+are unchanged. Every model runs twenty epochs and 260 updates; both studies
+use all three seeds and final checkpoints. The fresh reference arms reproduce
+the corresponding prior parameter arrays bit-for-bit.
+
+| Fixed fitting recipe | Seed 0 regret | Seed 1 regret | Seed 2 regret | Mean | Local fitting gate |
+|---|---:|---:|---:|---:|---|
+| Random benefit head, mechanism sampling | 0.01118 | 0.00000 | 0.09975 | 0.03698 | Fail |
+| Zero benefit head, mechanism sampling | 0.05746 | 0.00000 | 0.00000 | 0.01915 | Fail |
+| Zero benefit head, full-case epoch permutations | 0.00250 | 0.00367 | 0.00367 | 0.00328 | **Pass** |
+
+Initialization alone improves the paired mean by 48.2% but worsens seed zero.
+The sampling follow-up improves the paired mean by 82.9%; seeds one/two become
+slightly worse than their zero-regret references, while seed zero's large error
+is removed. The final recipe is 91.1% lower in mean fitting regret than the
+original random/mechanism recipe. This is sequential fitting-driven recipe
+development, not an independent validation result or a full factorial ablation.
+In particular, random initialization with epoch permutations is not tested.
+
+The reference sampler visits about 60–62 distinct cases per epoch, and each
+case receives 6–76 visits across training. Full-case permutations visit all 103
+cases each epoch and every case exactly twenty times. Sampling weights also
+change, so the improvement cannot be attributed to replacement alone. All
+three final seeds satisfy new mean-regret at most 0.01 and old-fitting regret
+within 0.01 of their paired reference. Their old-fitting regrets are
+0.00711 / 0.00857 / 0.00527. This is the previously frozen **local fitting and
+retention gate**, not the original curriculum, transfer or production gate.
+
+Residual known-action errors remain: maximum per-case regret is 0.02, mostly
+one- or two-action-cost differences on nested-elimination panels. The final
+models each choose an unresolved action on two of 25 panels. Those choices
+remain explicitly unknown, with no successful or bad outcome imputed. Scores
+above condition on resolved actions. No new expressions, labels, teacher runs
+or held observations are generated or opened in these ablations.
+
+All **18,432 NumPy/MLX/native prediction rows** pass; math and feature
+qualification is inherited from the unchanged, checksummed R23 data. Sampler
+orders, per-case exposure counts, final RNG states, frozen heads and diagnostic
+policy rejection pass. Exact interrupted resume covers both benefit
+initializations and both relevant weighted samplers; completed runs reuse their
+reports without further updates. Tests pass **760 ON / 604 OFF**, with 156
+optional skips. Source snapshots preserve the first ablation when the driver is
+generalized for the second. Native code and training defaults are unchanged.
+
+`configs/round24_stable_fitting_recipe.json` freezes the zero/permutation recipe
+and all three final checkpoints **before fresh validation**. Checkpoints remain
+diagnostic-only and rejected by the normal search loader; the runtime model is
+unchanged. Next validate this fixed recipe on unused mathematical roots,
+reporting mechanism coverage and sizes before outcomes, known/unknown action
+coverage and paired baselines. Do not retune on retired cohorts or select one
+successful seed for deployment. Actual solver benefit still requires a separate
+equal-wall-time checked comparison.

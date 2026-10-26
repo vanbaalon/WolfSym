@@ -1,0 +1,38 @@
+{
+  "schema": "stable-diagnostic-fitting-recipe/1",
+  "status": "frozen_after_fitting_gate_before_new_validation",
+  "source_config": {
+    "path": "configs/round24_sampling_probe.json",
+    "sha256": "cc7361893672181defe29faa97d36f3eb78ce9e5b0db7497396301bd8d7aa912"
+  },
+  "checkpoints": [
+    {
+      "seed": 0,
+      "path": "local/round24-sampling-probe-v1/zero_uniform/seed-0/checkpoint.json",
+      "sha256": "219566d266b97c3a378f0b0dac86363953f0dea2937f56ffb65a572c8638b678"
+    },
+    {
+      "seed": 1,
+      "path": "local/round24-sampling-probe-v1/zero_uniform/seed-1/checkpoint.json",
+      "sha256": "05f200aedf5980477bb353ba0139fc363e9216ea69f21dd7c704b1a5dbcd4227"
+    },
+    {
+      "seed": 2,
+      "path": "local/round24-sampling-probe-v1/zero_uniform/seed-2/checkpoint.json",
+      "sha256": "60f6810de89f5b6b779cc066a91e73e06b60ae795e282a6a88a546f92fff76fe"
+    }
+  ],
+  "checkpoint_selection": "all three seeds, final epochs; no winning-seed selection",
+  "architecture": "conditional width-zero v3 controller, 9150 parameters",
+  "benefit_initialization": "zero",
+  "sampler": "uniform without replacement per epoch",
+  "epochs": 20,
+  "batch_size": 8,
+  "updates": 260,
+  "loss": "unchanged NS2 policy/value plus positive feasible floors",
+  "usage": "diagnostic only; fitting adequate, validation pending, search loader rejects checkpoints",
+  "local_fitting_gate_passed": true,
+  "original_curriculum_gate_passed": false,
+  "production_promoted": false,
+  "evaluation_expressions_opened": false
+}

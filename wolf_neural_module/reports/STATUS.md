@@ -4,6 +4,32 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+**All three seeds now pass the frozen local fitting and retention gate.**
+[Receipt](round24_training_stability.json): zero benefit-head initialization
+plus uniform full-case epoch permutations achieves new fitting regrets
+**0.00250 / 0.00367 / 0.00367**, with old-fitting retention in every seed.
+Data, loss, architecture, twenty epochs and 260 updates per model are unchanged.
+Both reference arms reproduce prior weights exactly.
+
+Initialization alone still fails at 0.05746 / 0 / 0; the sampling follow-up
+removes that remaining large seed-dependent error. Its mean regret is 82.9%
+below the paired zero/mechanism reference. Sampling weights change as well as
+replacement, so this does not isolate replacement alone. Every case receives
+exactly twenty visits under the final recipe, versus 6–76 in the reference.
+Residual mistakes and two unresolved live choices per final model remain;
+these scores are known-only fitting evidence, not generalization or solver benefit.
+
+[The recipe and all three final checkpoints are frozen](../configs/round24_stable_fitting_recipe.json)
+before new validation. Next evaluate unused mathematical roots with declared
+mechanism/size coverage and paired baselines. No retired cohort is retuned.
+All checkpoints remain diagnostic-only and rejected by the search loader;
+the runtime model and original failed curriculum gates remain unchanged.
+
+All **18,432 NumPy/MLX/native prediction rows**, sampler exposure/RNG checks,
+frozen heads and exact resume checks pass. Tests: **760 ON / 604 OFF**, with
+156 optional skips. Mathematical/feature evidence comes from unchanged R23
+data. [Results and limits](../docs/PERFORMANCE_ROUND_19.md).
+
 **Twelve constructor roots are admitted; proper-target traces supply both directions.**
 [Receipt](round23_mechanism_training.json): six nested-elimination and six
 coordinate-pullback inputs pass current-runtime isolation and ancestry checks.
