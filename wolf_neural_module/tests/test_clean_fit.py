@@ -58,7 +58,7 @@ def test_root_folds_keep_prefixes_and_global_roles_and_reject_crossings():
 
 
 @pytest.mark.skipif(not available('v3'),reason='native data teachers optional')
-@pytest.mark.parametrize('sampler',['ancestry_uniform','mechanism_uniform'])
+@pytest.mark.parametrize('sampler',['ancestry_uniform','mechanism_uniform','uniform'])
 @pytest.mark.parametrize('benefit_initialization',['random','zero'])
 def test_benefit_only_diagnostic_resume_preserves_frozen_heads_and_cannot_guide_search(tmp_path,sampler,benefit_initialization):
     if os.environ.get('MLX_ENABLE_TF32')!='0':pytest.skip('float32 preflight required')
