@@ -38,6 +38,8 @@ MESSAGES = {
     "W_PRINCIPAL": ("An integral diverges at simple poles on the path; the result is its Cauchy principal value.",
                     ("Integrate::idiv",)),
     "W_PRECISION": ("A numerical value lost precision; fewer correct digits than requested.", ("N::meprec",)),
+    "W_HEURISTIC": ("A numerical value without a certified enclosure (estimate only).", ()),
+    "W_NEAR_SINGULAR": ("A path or parameter lies close to a singular locus; precision was raised.", ()),
     "W_SCRIPT": ("Another interpreter diagnostic.", ()),
 }
 

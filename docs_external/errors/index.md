@@ -28,6 +28,13 @@ Every WolfSymb error has a stable `.code` and a payload (`err.to_dict()`; `wolfs
 | [E_BUDGET_EXPANSION](E_BUDGET_EXPANSION.md) | An expansion would exceed its term budget; it stops before allocating. |
 | [E_BUDGET_TIME](E_BUDGET_TIME.md) | A computation ran out of its time budget (cooperative checkpoints). |
 | [E_BUDGET_NODES](E_BUDGET_NODES.md) | A result has more distinct DAG nodes than `Budget.nodes` (checked on the result). |
+| [E_BRANCH_REQUIRED](E_BRANCH_REQUIRED.md) | A value off the principal sheet was asked for without a continuation path. |
+| [E_PARAMETER_POLE](E_PARAMETER_POLE.md) | The function has a pole at these parameter values (e.g. 2F1 with c = 0, -1, -2, ...). |
+| [E_RESONANCE](E_RESONANCE.md) | Parameters on a resonant locus: separate connection terms diverge, only their combined limit exists. |
+| [E_SINGULAR_SHIFT](E_SINGULAR_SHIFT.md) | A parameter-shift step crosses a singular divisor of the contiguity operators. |
+| [E_NO_STABLE_RECURRENCE](E_NO_STABLE_RECURRENCE.md) | No numerically stable direction for the parameter recurrence was found. |
+| [E_NO_CERTIFIED_METHOD](E_NO_CERTIFIED_METHOD.md) | No method certifies an enclosure here. |
+| [E_BOUNDARY_DATA](E_BOUNDARY_DATA.md) | Too few anchor values for the order of the recurrence or ODE. |
 | [E_INTERNAL](E_INTERNAL.md) | An internal invariant failed: a bug in WolfSymb. |
 | [E_ABORTED](E_ABORTED.md) | The calculation was aborted on purpose (an AbortController, `abort()` in a script, a host's stop button). A KeyboardInterrupt, not an Exception. |
 | [E_PYTHON](E_PYTHON.md) | A Python exception that is not a WolfSymb error (reported with its class). |
@@ -52,4 +59,6 @@ Suppress with `messages.off(code)` or `with messages.quiet(code):`; Mathematica 
 | W_IDENTIFIED | A closed form was identified numerically (integer relation found at 50 digits, re-checked to 80); it is a candidate, not a proof. |  |
 | W_PRINCIPAL | An integral diverges at simple poles on the path; the result is its Cauchy principal value. | Integrate::idiv |
 | W_PRECISION | A numerical value lost precision; fewer correct digits than requested. | N::meprec |
+| W_HEURISTIC | A numerical value without a certified enclosure (estimate only). |  |
+| W_NEAR_SINGULAR | A path or parameter lies close to a singular locus; precision was raised. |  |
 | W_SCRIPT | Another interpreter diagnostic. |  |

@@ -153,6 +153,50 @@ class NodeBudgetExceeded(BudgetExceeded):
     code = "E_BUDGET_NODES"
 
 
+# ---- hypergeometric engine (docs/hypergeom-contract.md §4)
+
+class BranchRequired(UnsupportedDomainError):
+    """A value off the principal sheet needs a continuation path (or germ); none was given."""
+
+    code = "E_BRANCH_REQUIRED"
+
+
+class ParameterPole(WolfSymbError, ArithmeticError):
+    """The function has a pole at these parameter values; the regularized form or a Laurent jet is finite."""
+
+    code = "E_PARAMETER_POLE"
+
+
+class ResonanceNeedsLimit(UnsupportedDomainError):
+    """Parameters on a resonant locus (an integer difference): the value is a combined limit, not a formula."""
+
+    code = "E_RESONANCE"
+
+
+class SingularShiftOperator(UnsupportedDomainError):
+    """A parameter-shift step crosses a singular divisor of the contiguity operators."""
+
+    code = "E_SINGULAR_SHIFT"
+
+
+class NoStableRecurrence(UnsupportedDomainError):
+    """No numerically stable direction was found for the requested parameter recurrence."""
+
+    code = "E_NO_STABLE_RECURRENCE"
+
+
+class NoCertifiedMethod(UnsupportedDomainError):
+    """No method can certify an enclosure here; a heuristic value is available only on request."""
+
+    code = "E_NO_CERTIFIED_METHOD"
+
+
+class InsufficientBoundaryData(UnsupportedDomainError):
+    """A recurrence or ODE of order r needs r independent anchor values; fewer were given."""
+
+    code = "E_BOUNDARY_DATA"
+
+
 class InternalError(WolfSymbError):
     code = "E_INTERNAL"
 
