@@ -1,0 +1,73 @@
+# Round 26: one bounded fitting-only action-coverage repair
+
+26 October 2026. This consumes the single bounded repair allowed after
+[round 25](PERFORMANCE_ROUND_25.md). It does not start another model/loss sweep.
+All inspected validation cohorts, including all 44 round-25 roots, remain
+evaluation-only. No future confirmation expression or outcome is opened here.
+
+## Frozen protocol
+
+[Configuration](../configs/round26_coverage_repair.json) pins the original
+103-frame fitting view, screened owned roots, frozen parent models, ancestry
+partition and retired-cohort metadata. Selection takes at most twelve existing
+fitting roots, round robin through frozen fit components, then by hashed IDs.
+Each supplies its original constructor and at most one distinct stored checked
+prefix. Prefixes retain their remaining depth/action limits; these are local
+source decisions, not resumed timed searches from the original root.
+
+Preflight yields **twelve roots in nine fitting components, 22 panels and 264
+proposed actions**. Original constructors are rescreened; prefixes use the
+existing read-only graph archive and bounded content-addressed blob reader.
+Source identities, guards, checked ancestry and retired-equivalence keys are
+validated. No new mathematical roots or independent ancestry are claimed.
+
+Keep round-25 root/proper factoring controls. A nomination-only audit found
+that the original hashed fill missed available root Horner, so before any new
+teacher/model outcomes we reserved remaining slots for available root Horner,
+largest proper Horner and largest proper together. All are live catalogue
+actions; no unsupported action is inserted. The final nomination contains two
+root Horner, eighteen proper Horner and 24 proper together comparisons. Fill
+remaining slots from the original outcome-independent nomination. The separate
+fresh-confirmation protocol is unchanged.
+
+Checked sibling teachers retain two seconds per selected-plus-continuation
+branch, depth at most eight, 512 actions and at most 192 states per panel.
+Four workers use one FLINT thread each. Unknown/timing-limited operations stay
+masked; every admitted edge and endpoint keeps its required separate checks.
+
+Before fitting, require twelve resolved panels in six components, 36 resolved
+non-factoring returns and eight non-factoring operation/wrapper/root-role
+signatures with at least two observations each. Report shortages and stop if
+this fails; do not keep extending the batch.
+
+Build matched hidden-new-label and visible-label views. Both receive identical
+feature rows and original feasible floors; only new resolved return masks and
+targets differ. Preserve all original tensors. Train all three scratch seeds
+with the frozen small controller, zero benefit initialization, complete shuffled
+epochs, twenty epochs, batch eight, original NS2 loss and positive-floor weight.
+Only benefit/policy weights train; cost, stop and semantic heads stay fixed.
+The combined view determines the same number of updates in both arms. Use
+final checkpoints, never best epochs/seeds. Check identical sampler RNG state.
+
+Every visible seed must have new known-action fitting regret at most 0.01.
+Old-view regret must stay within 0.01 of **both** its paired hidden control and
+same-seed frozen parent. Unknown live choices are reported separately. Adequate
+fitting/retention permits one genuinely fresh confirmation; it establishes no
+search or generalization benefit. Failure stops expansion of this recipe.
+
+## Reproduction
+
+Run from the parent repository, using the isolated native runtime 0.3.10:
+
+```sh
+MLX_ENABLE_TF32=0 \
+PYTHONPATH='.build/packages/round19/on:wolf_neural_module/src:.build/legacy/build-neural-priorities-dependencies' \
+wolf_neural_module/local/venv/bin/python -m wolfsymb_neural.learning.coverage_repair \
+  --config wolf_neural_module/configs/round26_coverage_repair.json \
+  --output wolf_neural_module/local/round26-coverage-repair-v3 \
+  --seconds 900
+```
+
+`--preflight` prepares checked sources and nominations without executing new
+teacher actions or training. The same bounded job resumes with immutable pins.
+Checkpoints remain diagnostic and rejected by normal search policy loading.

@@ -1,0 +1,100 @@
+{
+  "schema": "bounded-fitting-coverage-repair/1/config",
+  "status": "frozen_before_new_teacher_or_optimizer_outcomes",
+  "inputs": {
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "staging": {
+      "path": "local/round4-owned-staging-v2/staging.sqlite",
+      "sha256": "12695afe65611c2127941b9e74c59658af78f27c87d507dfb63f5867cb091e5f"
+    },
+    "view": {
+      "path": "local/round23-target-scope-v1/labels/view/dataset.json",
+      "sha256": "0af0c46b1b652bd0b513eeb38b7a44c68f504d94cdd887a074bfad854ee5d20f"
+    },
+    "recipe": {
+      "path": "configs/round24_stable_fitting_recipe.json",
+      "sha256": "3028a7ce79785aa693b1ac4416889e64a70ad2850c10c7f5900ec56e27b1de27"
+    },
+    "retired_round19": {
+      "path": "local/round19-bridge-transfer-v1/fresh-confirmation-v3/cohort.json",
+      "sha256": "ac162850a317d79604d4a505bc8ed3c9f9f8fdbc9ff43c876760ab0b98dc9268"
+    },
+    "retired_round21": {
+      "path": "local/round21-contrast-coverage-v5/fresh-cohort.json",
+      "sha256": "7571eca957b6e3b44e2327492aced9d4b714fc529d5dd8f4ce74d923d734ed76"
+    },
+    "retired_round25": {
+      "path": "local/round25-fresh-ranking-v1/cohort.json",
+      "sha256": "bf24204a78dd0822db0f90c624da8dc9a63fd06769f0d7ec81b5db27902551f6"
+    },
+    "prior_receipt": {
+      "path": "reports/round25_fresh_ranking.json",
+      "sha256": "1df781cccd56fe3c254626b18adf9ce91d381fd6ad6670463f011dd1a685e7db"
+    }
+  },
+  "retired_cohorts": [
+    "retired_round19",
+    "retired_round21",
+    "retired_round25"
+  ],
+  "selection": "up to twelve existing fitting roots, frozen fit-component round robin, then hashed root and checked stored-prefix IDs; at most one original and one distinct prefix decision per root; no teacher returns or evaluation expressions",
+  "teacher_budget": {
+    "seconds": 2,
+    "catalogue": "v3",
+    "max_depth": 8,
+    "max_actions": 512,
+    "max_states": 128,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "panel_size": 12,
+  "maximum_states_per_panel": 192,
+  "workers": 4,
+  "minimum_components": 6,
+  "minimum_resolved_panels": 12,
+  "minimum_nonfactoring_returns": 36,
+  "minimum_repeated_nonfactoring_signatures": 8,
+  "maximum_new_regret": 0.01,
+  "retention_allowance": 0.01,
+  "arms": [
+    "hidden",
+    "visible"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "training": {
+    "epochs": 20,
+    "batch_size": 8,
+    "benefit_initialization": "zero",
+    "sampler": "uniform",
+    "width": 0,
+    "conditional": true,
+    "objective": "ns2",
+    "benefit_only": true,
+    "witness_floor_weight": 1,
+    "semantic_weight": 0,
+    "lr": 0.0003,
+    "weight_decay": 0.01
+  },
+  "work_matching": "same combined feature rows, original feasible floors, final twenty complete epochs and same seed RNG in both arms; only new resolved return masks/targets hidden in control; update count determined from frozen combined view before fitting",
+  "gate": "at least twelve resolved panels, six components, 36 non-factoring returns and eight repeated non-factoring op/wrapper/target signatures before fitting; every visible final seed new known-only regret <=.01 and original-view regret <=min(paired hidden control,frozen same-seed parent)+.01; equal work/RNG required",
+  "unknowns": "masked; live winner resolution reported separately; no new labels inferred for unsupported or timing-censored operations",
+  "one_repair_only": true,
+  "evaluation_expressions_opened": false,
+  "production_promoted": false,
+  "resources": {
+    "job_seconds_max": 900,
+    "workers": 4,
+    "flint_threads": 1,
+    "mlx_working_set_gib": 24
+  },
+  "panel": "round25 factoring controls preserved; reserve three remaining slots for available root Horner, largest proper Horner and largest proper together, with action-ID ties; fill from original outcome-independent panel; no unsupported action insertion",
+  "preflight_correction": "unscored v2 nomination included zero root Horner actions despite four live opportunities; corrected before any new teacher or optimizer outcome"
+}
