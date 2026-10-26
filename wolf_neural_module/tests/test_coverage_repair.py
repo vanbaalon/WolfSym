@@ -6,7 +6,7 @@ import pytest
 
 from wolfsymb_neural.learning import coverage_repair as R, controller_data as D, inner_partition as P
 from wolfsymb_neural.learning import teacher_lineage as L
-from wolfsymb_neural.learning.checkpoint import sha
+from wolfsymb_neural.learning.checkpoint import sha, write_tensors
 from wolfsymb_neural.learning.performance import save
 from wolfsymb_neural.serialization import digest_json
 from test_fresh_confirmation import inputs
@@ -82,7 +82,12 @@ def test_hidden_control_preserves_features_floors_and_original_artifacts(tmp_pat
     line = L.make(partition['id'], [{'kind': 'deterministic_b2', 'checkpoint': None,
                                    'path': 'unit-test', 'sha256': 'a' * 64}])
     for name, ident in (('base', 'b' * 64), ('new', 'c' * 64)):
-        c, _ = store(tmp_path / name, ident)
+        c, arrays = store(tmp_path / name, ident)
+        if name == 'new':
+            arrays['mask'][2] = 0
+            c['observations'] = [{'status': 'checked'}, {'status': 'checked'}, {'status': 'timing_censored'}]
+            path = tmp_path / name / 'cases' / (ident + '.safetensors')
+            write_tensors(path, arrays); c['tensors']['sha256'] = sha(path)
         c.update(component=original['component'], provenance={**original['provenance'], 'teacher_lineage': line})
         m = {'schema': D.VERSION, 'identity': {'features': 'arithmetic-relations/5',
              'budget': {'catalogue': 'v3'}}, 'cases': [c]}; m['id'] = digest_json(m)
@@ -94,9 +99,11 @@ def test_hidden_control_preserves_features_floors_and_original_artifacts(tmp_pat
         R.fitting_view(tmp_path / 'base', tmp_path / 'new', out, partition, hidden)
         batches[hidden], _ = D.load(out, require_clean_teacher=True)
     np.testing.assert_array_equal(batches[True]['train']['x'], batches[False]['train']['x'])
-    np.testing.assert_array_equal(batches[True]['train']['witness_floor_mask'], batches[False]['train']['witness_floor_mask'])
+    R.matched_views(batches[True]['train'], batches[False]['train'], 1)
     assert batches[True]['train']['mask'][1].sum() == 0
-    assert batches[False]['train']['mask'][1].sum() == 3
+    assert batches[False]['train']['mask'][1].sum() == 2
+    assert batches[True]['train']['witness_floor_mask'][1].sum() == 0
+    assert batches[False]['train']['witness_floor_mask'][1].sum() == 1
     assert sha(tensor) == before
     manifest = D._manifest(tmp_path / 'new/dataset.json')
     manifest['cases'][0]['provenance']['evaluation_only'] = True
@@ -109,6 +116,32 @@ def fits():
     return [{'arm': a, 'seed': s, 'new': {'mean_best_known_regret': .005},
              'old': {'mean_best_known_regret': .005}, 'parent_old': {'mean_best_known_regret': .005},
              'steps': 320, 'rng': {'state': s}} for a in ('hidden', 'visible') for s in (0, 1, 2)]
+
+
+def test_matched_view_guard_preserves_inherited_floors_and_every_feature():
+    hidden = {k: np.zeros((2, 3), np.float32) for k in ('x', 'witness_floor_mask', 'witness_ns2_benefit', 'mask', 'ns2_benefit')}
+    visible = deepcopy(hidden); visible['witness_floor_mask'][1, 1] = 1
+    R.matched_views(hidden, visible, 1)
+    visible['witness_floor_mask'][0, 1] = 1
+    with pytest.raises(AssertionError): R.matched_views(hidden, visible, 1)
+    visible = deepcopy(hidden); visible['x'][1, 1] = 1
+    with pytest.raises(AssertionError): R.matched_views(hidden, visible, 1)
+
+
+def test_explicit_source_amendment_preserves_original_pin_and_rejects_protocol_changes(tmp_path):
+    previous = {'source_sha256': 'old', 'config': {'epochs': 20}, 'teacher_sha256': 'teacher'}
+    save(tmp_path / 'identity.json', previous)
+    current = {**previous, 'source_sha256': 'new'}
+    with pytest.raises(ValueError, match='explicit pinned'): R.pin_execution(tmp_path, current)
+    amendment = {'previous_identity_sha256': sha(tmp_path / 'identity.json'),
+                 'old_source_sha256': 'old', 'new_source_sha256': 'new', 'completed_controls': [],
+                 'frozen_teacher': {'path': 'identity.json', 'sha256': sha(tmp_path / 'identity.json')}}
+    path = tmp_path / 'amendment.json'; save(path, amendment)
+    R.pin_execution(tmp_path, current, path)
+    assert D._manifest(tmp_path / 'identity.json') == previous
+    assert D._manifest(tmp_path / 'execution-amendment.json') == amendment
+    with pytest.raises(ValueError, match='cannot change data, protocol'):
+        R.pin_execution(tmp_path, {**current, 'config': {'epochs': 21}}, path)
 
 
 def test_fitting_gate_requires_all_final_seeds_and_both_retention_controls():

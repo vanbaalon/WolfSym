@@ -1,0 +1,28 @@
+{
+  "schema": "round26-source-assertion-amendment/1",
+  "previous_identity_sha256": "47bf77e891ef99acff751c94403ea536dbb52468289dcb66931ce9d6944ed25f",
+  "old_source_sha256": "7a851b1f919f4fc406488581f4bd0394dced770a86b690b8bed2a116aea02940",
+  "new_source_sha256": "118c0ea85f04154baf7f6118539b1e2ebe3aad2a9eefa18dc0f052b5f69e0aaf",
+  "reason": "Compare inherited witness floors only; newly collected timing-censored feasible bounds are new supervision, intentionally hidden with the other new returns. Original assertion stopped after three hidden fits and before any visible fit. Dataset, labels, training settings, sampler, gates and source selection are unchanged. Explicit source-only resume preserves old identity and completed controls.",
+  "completed_controls": [
+    {
+      "path": "hidden/seed-0/checkpoint.json",
+      "sha256": "29812033631158ec0c5fd6f268f57824db20ab6cd65e89f4a5e04b6ce10f0e27"
+    },
+    {
+      "path": "hidden/seed-1/checkpoint.json",
+      "sha256": "e039a6d814f1157c18fc34c99271b12b68887aa56390854125a62819f0be8ab1"
+    },
+    {
+      "path": "hidden/seed-2/checkpoint.json",
+      "sha256": "6fd5c492d98257ed63d4bb79318cb1ff1f90c2aadaaee5640e4e5fb7effb98e1"
+    }
+  ],
+  "new_teacher_runs": 0,
+  "new_optimizer_settings": false,
+  "visible_models_seen_before_correction": 0,
+  "frozen_teacher": {
+    "path": "teachers/dataset.json",
+    "sha256": "063d88b1711679fff315580eab3ac67dc2ab7f5c860e5b2865cef214ecadfb23"
+  }
+}

@@ -41,8 +41,8 @@ signatures with at least two observations each. Report shortages and stop if
 this fails; do not keep extending the batch.
 
 Build matched hidden-new-label and visible-label views. Both receive identical
-feature rows and original feasible floors; only new resolved return masks and
-targets differ. Preserve all original tensors. Train all three scratch seeds
+feature rows and original feasible floors; new resolved returns and new
+timing-censored feasible bounds are hidden in the control. Preserve all original tensors. Train all three scratch seeds
 with the frozen small controller, zero benefit initialization, complete shuffled
 epochs, twenty epochs, batch eight, original NS2 loss and positive-floor weight.
 Only benefit/policy weights train; cost, stop and semantic heads stay fixed.
@@ -65,9 +65,29 @@ PYTHONPATH='.build/packages/round19/on:wolf_neural_module/src:.build/legacy/buil
 wolf_neural_module/local/venv/bin/python -m wolfsymb_neural.learning.coverage_repair \
   --config wolf_neural_module/configs/round26_coverage_repair.json \
   --output wolf_neural_module/local/round26-coverage-repair-v3 \
+  --source-amendment wolf_neural_module/configs/round26_assertion_amendment.json \
   --seconds 900
 ```
 
 `--preflight` prepares checked sources and nominations without executing new
 teacher actions or training. The same bounded job resumes with immutable pins.
 Checkpoints remain diagnostic and rejected by normal search policy loading.
+
+## Explicit assertion correction before visible-model fitting
+
+The teacher batch clears its frozen coverage gate: seventeen resolved panels
+in eight components, 199 resolved returns, seventy non-factoring returns and
+thirteen repeated non-factoring signatures. No teacher allowance or selection
+was extended. Three hidden controls completed before an overbroad assertion
+stopped the driver, before any visible fit. It compared new witness floors as
+well as inherited ones, although new timing-censored witnesses are new labels
+and are deliberately hidden in the control.
+
+The [source-only amendment](../configs/round26_assertion_amendment.json) corrects
+that assertion and preserves the completed teacher manifest and all three
+control hashes. Inputs, labels, training settings, gate and seeds are unchanged.
+It preserves the original execution identity and adds a separately pinned
+amendment, rejecting changes to data, protocol, teacher or trainer. Completed
+teachers are read without rerunning them or changing their timed observations.
+Regression checks cover inherited-floor preservation and explicit source-only
+resume. This is an engineering correction, not another fitting recipe.

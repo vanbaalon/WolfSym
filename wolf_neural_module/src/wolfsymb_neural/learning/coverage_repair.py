@@ -201,6 +201,30 @@ def fit_gate(fits, config):
             'matched_work_and_sampler_rng': matched, 'passed': adequate and retention and matched}
 
 
+def matched_views(hidden, visible, old_count):
+    np.testing.assert_array_equal(hidden['x'], visible['x'])
+    # New timing-censored witnesses are new supervision too. Only inherited
+    # floors must match; the control intentionally hides every new return.
+    for key in ('witness_floor_mask', 'witness_ns2_benefit', 'mask', 'ns2_benefit'):
+        np.testing.assert_array_equal(hidden[key][:old_count], visible[key][:old_count])
+
+
+def pin_execution(directory, identity, amendment_path=None):
+    path = directory / 'identity.json'
+    if not path.exists() or load_json(path) == identity:
+        _pin(path, identity); return
+    if amendment_path is None: raise ValueError('repair execution changed; explicit pinned source amendment required')
+    previous = load_json(path); amendment = load_json(amendment_path)
+    if (amendment['previous_identity_sha256'] != sha(path)
+            or amendment['old_source_sha256'] != previous['source_sha256']
+            or amendment['new_source_sha256'] != identity['source_sha256']
+            or {**previous, 'source_sha256': identity['source_sha256']} != identity):
+        raise ValueError('amendment cannot change data, protocol, teacher or trainer')
+    for ref in [*amendment['completed_controls'], amendment['frozen_teacher']]:
+        if sha(directory / ref['path']) != ref['sha256']: raise ValueError('completed control or teacher changed')
+    _pin(directory / 'execution-amendment.json', amendment)
+
+
 def train(module, directory, config, partition, new_batch, new_cases, remaining):
     base = (module / config['inputs']['view']['path']).parent
     old_batch, old_meta = D.load(base, require_clean_teacher=True)
@@ -213,8 +237,7 @@ def train(module, directory, config, partition, new_batch, new_cases, remaining)
         fitting_view(base, directory / 'teachers', view, partition, arm == 'hidden')
         data[arm], _ = D.load(view, require_clean_teacher=True)
         if arm == 'visible':
-            for key in ('x', 'witness_floor_mask', 'witness_ns2_benefit'):
-                np.testing.assert_array_equal(data['hidden']['train'][key], data['visible']['train'][key])
+            matched_views(data['hidden']['train'], data['visible']['train'], len(old_cases))
         for seed in (0, 1, 2):
             if remaining() < 35: return None
             path = directory / arm / f'seed-{seed}'
@@ -249,7 +272,7 @@ def train(module, directory, config, partition, new_batch, new_cases, remaining)
     return fits
 
 
-def run(module, directory, config_path, seconds=900, prepare=False):
+def run(module, directory, config_path, seconds=900, prepare=False, amendment_path=None):
     started = time.monotonic(); kernel.ws.set_threads(1); config = load_json(config_path)
     for ref in config['inputs'].values():
         if sha(module / ref['path']) != ref['sha256']: raise ValueError('repair input changed: ' + ref['path'])
@@ -269,7 +292,7 @@ def run(module, directory, config_path, seconds=900, prepare=False):
     identity = {'schema': VERSION, 'config': config, 'source_sha256': sha(__file__),
                 'teacher_sha256': sha(D.__file__), 'trainer_sha256': sha(T.__file__),
                 'panel_sha256': sha(R.__file__), 'kernel': kernel.provenance()}
-    _pin(directory / 'identity.json', identity); _pin(directory / 'selection.json', selected)
+    pin_execution(directory, identity, amendment_path); _pin(directory / 'selection.json', selected)
     remaining = lambda: max(0., min(3600., seconds - (time.monotonic() - started)))
     if (directory / 'report.json').exists():
         report = load_json(directory / 'report.json')
@@ -286,9 +309,18 @@ def run(module, directory, config_path, seconds=900, prepare=False):
            'panels': len(rows), 'proposed_actions': sum(len(r['required_panel_actions']) for r in rows)}, flush=True)
     if prepare: return
     if remaining() < 50: return
-    result = D.prepare(rows, directory / 'teachers', budget=Budget(**config['teacher_budget']),
-        panel_size=config['panel_size'], maximum=config['maximum_states_per_panel'],
-        workers=config['workers'], seconds=remaining())
+    teacher_manifest = directory / 'teachers/dataset.json'
+    if teacher_manifest.exists():
+        # Preserve the completed timed observations and their manifest identity.
+        result = D._manifest(teacher_manifest)
+        if (result['identity'] != load_json(directory / 'teachers/identity.json')
+                or result['identity']['inputs'] != digest_json(rows)
+                or result['identity']['source_sha256'] != sha(D.__file__)):
+            raise ValueError('completed teacher inputs or implementation changed')
+    else:
+        result = D.prepare(rows, directory / 'teachers', budget=Budget(**config['teacher_budget']),
+            panel_size=config['panel_size'], maximum=config['maximum_states_per_panel'],
+            workers=config['workers'], seconds=remaining())
     if result.get('status') == 'checkpointed': return
     batch, teachers = D.load(directory / 'teachers', require_clean_teacher=True)
     new = batch['train']; new_cases = [c for c in teachers['cases'] if 'tensors' in c]
@@ -309,6 +341,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, required=True); parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--seconds', type=float, default=900); parser.add_argument('--preflight', action='store_true')
+    parser.add_argument('--source-amendment', type=Path)
     args = parser.parse_args()
     if not 0 < args.seconds <= 3600: parser.error('one-hour job bound')
-    run(Path(__file__).resolve().parents[3], args.output.resolve(), args.config, args.seconds, args.preflight)
+    run(Path(__file__).resolve().parents[3], args.output.resolve(), args.config, args.seconds,
+        args.preflight, args.source_amendment)
