@@ -1120,3 +1120,34 @@ evaluation-only; do not tune a replacement model against these 23 inputs.
 Architecture changes need a separate fitting diagnosis. Production and
 equal-wall-time solver comparisons remain gated; the original curriculum and
 closed transfer/test assignments are unchanged.
+
+## Staged paired-factoring fitting probe — 26 October 2026
+
+`configs/round22_factoring_probe.json` freezes a held-free adequacy check before
+new algebra outcomes or fitting. Start with all five eligible Cayley–Bézout
+prefix states from two existing fitting roots. At each, nominate whole-root
+`factor`, `num(factor)` and `den(factor)` together. Automatically generate their
+checked one-step descendants and nominate the same action trio there, retaining
+increasing and decreasing LeafCount moves without a cost/return filter. Log
+identity moves and limits, merge identical local contexts and cap at twenty
+panels. Descendants retain original root ownership, guards, checked construction
+traces and deterministic teacher lineage. Creation consumes one local depth and
+action unit. Each construction edge receives exact replay, eight independent
+guarded checks and the deterministic sampled modular check; disagreement blocks
+the probe through a quarantine record.
+
+Compare new labels hidden/visible with the same prior fitting view and all
+three scratch seeds, twenty epochs, batches of eight and the existing floor
+term. Keep cost/stop/semantic heads frozen and checkpoints diagnostic-only.
+Evaluate fitting adequacy and retention only; do not open either previous
+evaluation cohort, old held tensors, transfer groups or frozen test expressions.
+All bounded teacher outcomes remain best-known returns, and censored choices
+retain masks.
+
+Before another evaluation cohort, require at least two resolved examples of
+each root-versus-numerator factoring direction (return difference above 0.01),
+visible-label new-panel regret at most 0.01 in **each** seed, and old-fitting
+regret no more than 0.01 above its matched control in each seed. Missing opposite
+directions is a data failure; inability to fit observed reversals is a fitting
+or representation failure. Neither can be repaired by reporting a better seed.
+Passing establishes fitting adequacy only, not generalization or solver benefit.
