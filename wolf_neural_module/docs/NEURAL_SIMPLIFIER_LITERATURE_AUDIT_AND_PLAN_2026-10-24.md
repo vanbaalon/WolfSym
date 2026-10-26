@@ -675,3 +675,28 @@ independent validation and diagnostic checkpoints cannot enter search. All
 26,960 graph replays, 1,359 sampled modular checks and 7,272 prediction rows
 pass. Tests: 737 ON / 591 OFF, 146 skips. No runtime checkpoint change,
 production promotion or reinterpretation of earlier failed gates.
+
+### Fitting reversals and mechanism coverage — 26 October 2026
+
+[Two held-free probes](../reports/round22_factoring_probes.json) now generate
+forty checked factoring/representation moves from five states of two existing
+Cayley–Bézout roots. Both eight-panel admitted sets have four root-factor wins,
+four near ties and no numerator-factor win on the score grid. First-pass
+models and matched controls already fit at 0.005 regret; the representation
+pass skips training on its direction-coverage failure. Neither data gate passes.
+These probes do not justify a larger encoder or establish model improvement.
+
+The new metadata-only mechanism audit exposes a missing distinction: both
+fitting roots are non-nested linear elimination, while the retired failing
+inputs are nested elimination and coordinate pullback. Only 17/23 previous
+cohort records have a component observed in actual fitting and 11/23 a matching
+declared mechanism, despite membership in the frozen inner-fit ancestry set.
+No old score or partition is changed, and no evaluation expression is reopened.
+
+Prioritize mathematical-constructor diversity before more equivalent forms of
+the same roots. Twelve unused owned candidate instances are staged, six per
+missing mechanism, pending protected-key rescreening and fitting admission.
+Require opposite useful action directions and held-free fitting adequacy before
+another evaluation cohort. All 6,934 graph replays, forty construction replays,
+355 selected modular checks and 6,768 prediction rows pass. Tests pass 745 ON /
+595 OFF, with 150 skips. Runtime policy and previous failed gates remain unchanged.

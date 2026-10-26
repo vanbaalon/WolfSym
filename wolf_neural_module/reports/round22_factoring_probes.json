@@ -1,0 +1,385 @@
+{
+  "schema": "round22-paired-factoring-receipt/1",
+  "date": "2026-10-26",
+  "implementation_commits": [
+    "d3f0a80",
+    "4585941",
+    "41c0387"
+  ],
+  "configs": {
+    "factoring": {
+      "path": "configs/round22_factoring_probe.json",
+      "sha256": "31e6455d6da005a8b465dea2344dfc9f62a8396632a4533c738160c8cd245c7b"
+    },
+    "representation": {
+      "path": "configs/round22_representation_probe.json",
+      "sha256": "cf90ebbc396f0093ebfdf801a96edea4be6c5492163d447e328cfc760e0a7e6d"
+    }
+  },
+  "artifacts": {
+    "factoring/identity.json": {
+      "path": "local/round22-factoring-probe-v1/identity.json",
+      "sha256": "3ad03d20937de48f1db785145878ad79f579bb3f384251291d9d5340d12a5129"
+    },
+    "factoring/teacher-rows.json": {
+      "path": "local/round22-factoring-probe-v1/teacher-rows.json",
+      "sha256": "19355fdaa671a079b0424a6b699e7b4dbe038aaab728de4996b0627eb9f5bd55"
+    },
+    "factoring/fanout-attempts.json": {
+      "path": "local/round22-factoring-probe-v1/fanout-attempts.json",
+      "sha256": "fc44b880c3ebde606f9a0b0083566d92bbd2321090af51bfe6cb58aa3cee9f9b"
+    },
+    "factoring/teachers/dataset.json": {
+      "path": "local/round22-factoring-probe-v1/teachers/dataset.json",
+      "sha256": "15108425e6fa6ebef8bfd75576cb9f6fed441c8132d4013d738144a191ae6d72"
+    },
+    "factoring/directions.json": {
+      "path": "local/round22-factoring-probe-v1/directions.json",
+      "sha256": "5bdd725c18f0f5da64326f67b9b314d93b1411ac12f8c650aa233107e8787675"
+    },
+    "factoring/quantized-directions.json": {
+      "path": "local/round22-factoring-probe-v1/quantized-directions.json",
+      "sha256": "0dd0bd8fe107d06dc1ece3d8a113986d1215bd98ac1da197e08e223bac9684a8"
+    },
+    "factoring/report.json": {
+      "path": "local/round22-factoring-probe-v1/report.json",
+      "sha256": "08dfa571cd86cb720462f16a3790267b4070c4f1fd6b7aef7e69055b626d54ad"
+    },
+    "factoring/fanout-audit.json": {
+      "path": "local/round22-factoring-probe-v1/fanout-audit.json",
+      "sha256": "d30373f7ce772db2d4b8440aea62df01c8fe2245d017f629e2a643cf6cce2d29"
+    },
+    "factoring/audit.json": {
+      "path": "local/round22-factoring-probe-v1/audit.json",
+      "sha256": "4918461f8d152bbea1ddba3921a5d886c78435289ec4c686681fa110ea772b86"
+    },
+    "factoring/parity.json": {
+      "path": "local/round22-factoring-probe-v1/parity.json",
+      "sha256": "7e90c3401b545976cba4aa82ccf1573a60fbb137d7f446be7cb7da9ffee1ff26"
+    },
+    "factoring/sampler.json": {
+      "path": "local/round22-factoring-probe-v1/sampler.json",
+      "sha256": "f28b661f3ecfbe5636eacae62c8cf6d8ef7c6aebf98fc1228be84ca769472a10"
+    },
+    "factoring/source-snapshots.json": {
+      "path": "local/round22-factoring-probe-v1/source-snapshots.json",
+      "sha256": "0beee715a59396aabd5d1501036efa280e5738a9afbb501a3cab5edf9ecdbffe"
+    },
+    "factoring/qualify.py": {
+      "path": "local/round22-factoring-probe-v1/qualify.py",
+      "sha256": "ef52fedac423746b649d7d74cc1ad07402b988458cbea4f55e77b6d3e5d2a070"
+    },
+    "factoring/qualification.log": {
+      "path": "local/round22-factoring-probe-v1/qualification.log",
+      "sha256": "621205d8dacdb25eadb7db4863e19565a751201919f793e5b5ff637badb6bb56"
+    },
+    "factoring/reuse.log": {
+      "path": "local/round22-factoring-probe-v1/reuse.log",
+      "sha256": "56d5773ddda1eb4445985b66b4eba64164f6e376327eeb35a7c77b3a870da566"
+    },
+    "representation/identity.json": {
+      "path": "local/round22-representation-probe-v1/identity.json",
+      "sha256": "77697704f8c4a99e9049129a2ee9c219eb769c2f309a6bf19678695edda1bc43"
+    },
+    "representation/teacher-rows.json": {
+      "path": "local/round22-representation-probe-v1/teacher-rows.json",
+      "sha256": "4202c3f49862e9851d2a37db0fd036e8ebc2b1b92ff42a4973a5031a63898abb"
+    },
+    "representation/fanout-attempts.json": {
+      "path": "local/round22-representation-probe-v1/fanout-attempts.json",
+      "sha256": "2358467fe760c3c81c3cb1a94f8b58b7bf9cdb56db697c62380ea470fc63d75a"
+    },
+    "representation/teachers/dataset.json": {
+      "path": "local/round22-representation-probe-v1/teachers/dataset.json",
+      "sha256": "f033b64142c549a7a23737768bea37f9a9a6cd454b6c5d16e7b5786ab79b9d0b"
+    },
+    "representation/directions.json": {
+      "path": "local/round22-representation-probe-v1/directions.json",
+      "sha256": "9e877938ff64d385cc7e7572b31a772abb09a196bd192380993e000890004ef0"
+    },
+    "representation/quantized-directions.json": {
+      "path": "local/round22-representation-probe-v1/quantized-directions.json",
+      "sha256": "ed852af45a4000e48a7992f6279c381f625f41f81798af62be8b46e43b634692"
+    },
+    "representation/report.json": {
+      "path": "local/round22-representation-probe-v1/report.json",
+      "sha256": "2cddedf994f7803dc8afe73772cb7a2dc3c99c528b2bcca7d7e1c4ac22e3a310"
+    },
+    "representation/fanout-audit.json": {
+      "path": "local/round22-representation-probe-v1/fanout-audit.json",
+      "sha256": "f21d3f626223cff6b16b4010e577b0e4ce893467c601f30ed66227105c3692bc"
+    },
+    "representation/audit.json": {
+      "path": "local/round22-representation-probe-v1/audit.json",
+      "sha256": "064a54a512b7ceaff5b2afa03cc22f77d148d64da0e8f9a62eb60cc25598c74b"
+    },
+    "representation/parity.json": {
+      "path": "local/round22-representation-probe-v1/parity.json",
+      "sha256": "3caaf3bfcd41d40975636a042c857adb72776daef44797f7497ddb260ce0b0d9"
+    },
+    "representation/sampler.json": {
+      "path": "local/round22-representation-probe-v1/sampler.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    "representation/source-snapshots.json": {
+      "path": "local/round22-representation-probe-v1/source-snapshots.json",
+      "sha256": "b5992c5695c6f0dedfda73c2b7f781cf179154dcb65a6b900001ce1310744924"
+    },
+    "representation/qualify.py": {
+      "path": "local/round22-representation-probe-v1/qualify.py",
+      "sha256": "ef52fedac423746b649d7d74cc1ad07402b988458cbea4f55e77b6d3e5d2a070"
+    },
+    "representation/qualification.log": {
+      "path": "local/round22-representation-probe-v1/qualification.log",
+      "sha256": "69f219b86a267c690f59b7d5772d37eaef604abc794f2c97ca541c2a7fec8ff1"
+    },
+    "representation/reuse.log": {
+      "path": "local/round22-representation-probe-v1/reuse.log",
+      "sha256": "56d5773ddda1eb4445985b66b4eba64164f6e376327eeb35a7c77b3a870da566"
+    },
+    "mechanism-coverage-v2.json": {
+      "path": "local/round22-representation-probe-v1/mechanism-coverage-v2.json",
+      "sha256": "62451a5d4b112f3755342cc7bc6a793bef2ff8dbc833bb4c2fe57f91c4a7a5ac"
+    },
+    "nominate_roots.py": {
+      "path": "local/round22-representation-probe-v1/nominate_roots.py",
+      "sha256": "a04bd77bf5bd3f48f7ffd6af1b39dabaeeccad44df38dd8e633697126592fe0e"
+    },
+    "next-fit-candidates.json": {
+      "path": "local/round22-representation-probe-v1/next-fit-candidates.json",
+      "sha256": "2743a7bbf219926329fd3a9501b07d52cf84c4ffdff8d3b90e6dc8ffc5a72b46"
+    },
+    "qualification-final-on.log": {
+      "path": "local/round22-representation-probe-v1/qualification-final-on.log",
+      "sha256": "05cd5e5b9ec5dfd92000a1dc74dc77d2205c485730100d23279fb25e6b956d2f"
+    },
+    "qualification-final-off.log": {
+      "path": "local/round22-representation-probe-v1/qualification-final-off.log",
+      "sha256": "7ee086ce4b35a66c099cc13e4a23219294727bc48119273e3354e4d8a78423e2"
+    }
+  },
+  "fits": [
+    {
+      "arm": "control",
+      "seed": 0,
+      "steps": 220,
+      "checkpoint": {
+        "path": "local/round22-factoring-probe-v1/control/fits/seed-0/checkpoint.json",
+        "sha256": "122431869f57bdcc698b2a0a9018375ea07ef4e1226004307a23850b829d773b"
+      },
+      "weights": {
+        "path": "local/round22-factoring-probe-v1/control/fits/seed-0/97bf169fa8fc1ee59e906f873cfba833f1cfb7b80e867d7d76a390ab7be10261.safetensors",
+        "sha256": "97bf169fa8fc1ee59e906f873cfba833f1cfb7b80e867d7d76a390ab7be10261"
+      },
+      "new_panel_regret": 0.004999999888241291,
+      "old_fit_regret": 0.00656268357436472
+    },
+    {
+      "arm": "control",
+      "seed": 1,
+      "steps": 220,
+      "checkpoint": {
+        "path": "local/round22-factoring-probe-v1/control/fits/seed-1/checkpoint.json",
+        "sha256": "6bd188e57bb53ee44ab4ec959148042c34756142deb66e80e506268272d4a16e"
+      },
+      "weights": {
+        "path": "local/round22-factoring-probe-v1/control/fits/seed-1/f6631c94b5a975e22e6c7f7b911ea3f9c9060f8cafcdb8262025b44c0466d60b.safetensors",
+        "sha256": "f6631c94b5a975e22e6c7f7b911ea3f9c9060f8cafcdb8262025b44c0466d60b"
+      },
+      "new_panel_regret": 0.004999999888241291,
+      "old_fit_regret": 0.007467900353991094
+    },
+    {
+      "arm": "control",
+      "seed": 2,
+      "steps": 220,
+      "checkpoint": {
+        "path": "local/round22-factoring-probe-v1/control/fits/seed-2/checkpoint.json",
+        "sha256": "65d80dd8b7d171ca9a921bf114a9ec4c8a87c95b0d6400ce50cadf636a1ca5fe"
+      },
+      "weights": {
+        "path": "local/round22-factoring-probe-v1/control/fits/seed-2/31e264080d8652c7d88f024f3a371595ae8ca9385c99b3e20f78d263503b46af.safetensors",
+        "sha256": "31e264080d8652c7d88f024f3a371595ae8ca9385c99b3e20f78d263503b46af"
+      },
+      "new_panel_regret": 0.004999999888241291,
+      "old_fit_regret": 0.008462523142432994
+    },
+    {
+      "arm": "labels",
+      "seed": 0,
+      "steps": 220,
+      "checkpoint": {
+        "path": "local/round22-factoring-probe-v1/labels/fits/seed-0/checkpoint.json",
+        "sha256": "6522ddde7ab82bc93ee7ced364faf14ecf72d996bb435c5a50db1f177e04d64f"
+      },
+      "weights": {
+        "path": "local/round22-factoring-probe-v1/labels/fits/seed-0/ba60f2d385b5f373bcb00945462594d6e0a5bda1053420ade80ab7a73950c1a8.safetensors",
+        "sha256": "ba60f2d385b5f373bcb00945462594d6e0a5bda1053420ade80ab7a73950c1a8"
+      },
+      "new_panel_regret": 0.004999999888241291,
+      "old_fit_regret": 0.006562683908019348
+    },
+    {
+      "arm": "labels",
+      "seed": 1,
+      "steps": 220,
+      "checkpoint": {
+        "path": "local/round22-factoring-probe-v1/labels/fits/seed-1/checkpoint.json",
+        "sha256": "ad07f06cadc894b68ead25b4153521745216f7ac2b3d521bf586e28904513445"
+      },
+      "weights": {
+        "path": "local/round22-factoring-probe-v1/labels/fits/seed-1/7c1bafd634d78f8fa3ec0d511d7a4d98847734fa1989825ffd31fd2a715b1df4.safetensors",
+        "sha256": "7c1bafd634d78f8fa3ec0d511d7a4d98847734fa1989825ffd31fd2a715b1df4"
+      },
+      "new_panel_regret": 0.004999999888241291,
+      "old_fit_regret": 0.008565783728304919
+    },
+    {
+      "arm": "labels",
+      "seed": 2,
+      "steps": 220,
+      "checkpoint": {
+        "path": "local/round22-factoring-probe-v1/labels/fits/seed-2/checkpoint.json",
+        "sha256": "3ed05355fd358690222427fe207843b54f3a108c24a68138a1cff8fa8fdc4671"
+      },
+      "weights": {
+        "path": "local/round22-factoring-probe-v1/labels/fits/seed-2/43cc91e2fd667c94382bc77fcddacd7e93c3bcbc7116742d46f980e68159bb05.safetensors",
+        "sha256": "43cc91e2fd667c94382bc77fcddacd7e93c3bcbc7116742d46f980e68159bb05"
+      },
+      "new_panel_regret": 0.004999999888241291,
+      "old_fit_regret": 0.006266755947893087
+    }
+  ],
+  "scope": {
+    "existing_source_states": 5,
+    "original_mathematical_roots": 2,
+    "component": "legacy/cayley_bezout_quotient",
+    "first_checked_construction_moves": 15,
+    "representation_checked_construction_moves": 25,
+    "first_nominated_panels": 11,
+    "representation_nominated_panels": 13,
+    "tensor_panels_per_pass": 8,
+    "new_point_returns_per_pass": 24,
+    "first_fit_panels": 86,
+    "first_updates_per_seed": 220,
+    "first_total_optimizer_updates": 1320,
+    "second_optimizer_updates": 0,
+    "old_held_expressions_opened": false,
+    "retired_evaluation_expressions_opened": false,
+    "inner_transfer_expressions_opened": false,
+    "frozen_test_expressions_opened": false,
+    "retired_cohort_metadata_used_for_coverage_audit_only": true,
+    "trust": "Exact checked operations and rebuilding; independent guarded evaluations; sampled modular agreement is a bug detector, not certification."
+  },
+  "probe_results": {
+    "factoring": {
+      "nominated_panels": 11,
+      "tensor_panels": 8,
+      "archived_direction_counts": {
+        "root_factor": 5,
+        "near_tie": 3
+      },
+      "quantized_direction_counts": {
+        "near_tie": 4,
+        "root_factor": 4
+      },
+      "fitting_gate": {
+        "direction_coverage": false,
+        "all_seed_probe_regret": true,
+        "old_fit_retention": true,
+        "passed": false
+      },
+      "training_skipped": null
+    },
+    "representation": {
+      "nominated_panels": 13,
+      "tensor_panels": 8,
+      "archived_direction_counts": {
+        "near_tie": 4,
+        "root_factor": 4
+      },
+      "quantized_direction_counts": {
+        "near_tie": 4,
+        "root_factor": 4
+      },
+      "fitting_gate": {
+        "direction_coverage": false,
+        "all_seed_probe_regret": null,
+        "old_fit_retention": null,
+        "passed": false
+      },
+      "training_skipped": "opposite direction coverage absent"
+    }
+  },
+  "numerics": "The first raw F32 report counted one exactly-.01 difference above .01. The versioned .001 difference grid yields four root wins/four ties/zero numerator wins in both passes. Primary data-coverage failure is unchanged; original report and source remain immutable.",
+  "finding": "Both matched arms already fit the one-direction panels at .005 regret. Equivalent representations of two flat elimination roots do not supply numerator-factoring reversals or the missing constructor mechanisms.",
+  "mechanism_audit": {
+    "prior_metadata_records": 23,
+    "component_seen_in_actual_fit_view": 17,
+    "mechanism_seen_in_actual_fit_view": 11,
+    "current_cayley_fit_mechanism": "linear_elimination, nested=False, degrees seven and eleven",
+    "missing_mechanisms_of_retired_failures": [
+      "linear_elimination, nested=True",
+      "coordinate_pullback/1"
+    ],
+    "interpretation": "The previous twelve-group inner-fit ancestry allocation is broader than the mechanisms or components actually observed by the scratch model. No score or partition is changed.",
+    "limits": "Boolean flags and declared recipes distinguish known mechanisms; numeric size coverage and undeclared structural differences require separate checks."
+  },
+  "qualification": {
+    "python_on": {
+      "passed": 745,
+      "log": {
+        "path": "local/round22-representation-probe-v1/qualification-final-on.log",
+        "sha256": "05cd5e5b9ec5dfd92000a1dc74dc77d2205c485730100d23279fb25e6b956d2f"
+      }
+    },
+    "python_off": {
+      "passed": 595,
+      "skipped": 150,
+      "log": {
+        "path": "local/round22-representation-probe-v1/qualification-final-off.log",
+        "sha256": "7ee086ce4b35a66c099cc13e4a23219294727bc48119273e3354e4d8a78423e2"
+      }
+    },
+    "graph_edges_replayed": 6934,
+    "graph_modular_checks_passed": 352,
+    "construction_edges_replayed_and_independently_checked": 40,
+    "construction_modular_checks_passed": 3,
+    "independent_points_per_construction_edge": 8,
+    "quarantined": 0,
+    "unchecked_edges": 0,
+    "numpy_mlx_native_prediction_rows": 6768,
+    "atol": 1e-05,
+    "rtol": 0.0001,
+    "paired_sampler_and_rng_match": true,
+    "frozen_heads_unchanged": true,
+    "all_six_models_rejected_by_search_loader": true,
+    "completed_runs_reused_without_updates": true,
+    "first_run_reused_with_frozen_source_snapshot": true,
+    "native_sources_changed": false
+  },
+  "next_root_plan": {
+    "nominated_candidates": 12,
+    "per_mechanism": {
+      "coordinate_pullback": 6,
+      "nested_elimination": 6
+    },
+    "size_counts": {
+      "100_299": 6,
+      "300_999": 6
+    },
+    "metadata_selection_only": true,
+    "training_admitted": false,
+    "required_next": "Rescreen unused constructor instances against current runtime and protected retired/global keys, explicitly admit fitting ancestry, then collect paired action returns with both directions before any new fitting or evaluation."
+  },
+  "decision": {
+    "factoring_direction_gate_passed": false,
+    "representation_direction_gate_passed": false,
+    "encoder_capacity_issue_established": false,
+    "model_or_solver_improvement_established": false,
+    "original_curriculum_gate_passed": false,
+    "production_promoted": false,
+    "selected_runtime_checkpoint_changed": false,
+    "next": "Diversify mathematical constructors before further representation fanout or network enlargement; enforce mechanism coverage and opposite-direction fitting adequacy."
+  }
+}

@@ -4,6 +4,34 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+**The remaining factoring gap is a constructor-coverage problem to test.**
+[Receipt](round22_factoring_probes.json): two held-free probes generate forty
+checked construction moves from five states of two existing Cayley–Bézout roots.
+Both admitted eight-panel sets have four root-factoring wins, four near ties,
+and **zero numerator-factoring wins** on the score grid. First-pass models and
+controls already fit at 0.005 regret; the second pass skips training because
+opposite-direction coverage is absent. Both data gates fail. There is no basis
+yet for enlarging the network from these one-direction probes.
+
+The new metadata-only mechanism audit explains a hidden distribution shift:
+both fitting roots are **flat linear elimination**; retired failures are
+**nested elimination** and **coordinate pullback**. Only **17/23** prior cohort
+records have a component represented in the actual scratch-fitting view and
+**11/23** a matching declared mechanism. The broader inner-fit ancestry
+allocation does not imply actual supervision for each recipe. Previous scores
+and partitions remain unchanged.
+
+Twelve unused owned-constructor candidates are staged—six nested-elimination,
+six coordinate-pullback—with protected evaluation/global keys excluded. They
+remain unadmitted pending current-runtime rescreening and explicit fitting
+ancestry admission. Collect opposite-direction action pairs there before more
+training or a new evaluation cohort. No retired evaluation expression was read.
+
+All **6,934 graph edges / 40 construction moves / 6,768 prediction rows** pass
+fresh qualification; all **355 selected modular checks** pass. Tests:
+**745 ON / 595 OFF**, 150 optional skips. Runtime model and original failed
+gates are unchanged. [Protocol and mechanism diagnosis](../docs/PERFORMANCE_ROUND_19.md).
+
 **Broader coverage improves fresh-instance rankings, but fails the overall gate.**
 [Receipt](round21_contrast_coverage.json): 24 fitting-only contrast queries add
 54 resolved returns across eighteen typed combinations. Six matched scratch

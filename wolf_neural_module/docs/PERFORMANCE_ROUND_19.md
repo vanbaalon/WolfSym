@@ -1205,3 +1205,45 @@ training. Preserve original recipe ancestry and report numeric size coverage
 separately. Require opposite-direction data and the held-free fitting test
 before another evaluation cohort. Do not enlarge the network based on the
 current one-direction probes.
+
+## Paired fitting probes: qualified outcome — 26 October 2026
+
+[Receipt](../reports/round22_factoring_probes.json) preserves both local studies,
+their source snapshots, checked construction moves and final diagnostics. The
+factoring pass generates fifteen checked moves and eleven distinct local panels;
+eight panels are admitted, with three canonical duplicates kept as metadata.
+Six scratch fits use identical 86-panel inputs and 220 updates each. Every
+visible-label seed attains 0.005 mean new-panel regret and passes old-fitting
+retention. The paired controls also attain 0.005: this one-direction probe is
+already easy for the existing recipe and establishes no added-label advantage.
+
+The representation pass generates twenty-five checked moves and thirteen local
+panels; again eight are admitted. Root factoring wins above the quantized
+margin in four, four are near ties, and **none favors numerator factoring**.
+Its data gate therefore skips all optimizer updates. The first pass has the same
+four/four/zero counts under the corrected score-grid comparison; its archived
+unquantized five/three/zero report is retained. Both declared fitting gates fail
+on missing opposite-direction coverage. Increasing representations of the same
+two mathematical roots did not create the missing constructor mechanisms.
+
+All forty construction moves pass fresh exact replay and eight independent
+guarded evaluations, with three selected modular checks passing. Teacher graph
+audits replay **6,934 edges**, with all **352** sampled modular checks passing,
+zero quarantines and zero unchecked edges. All **6,768 NumPy/MLX/native
+predictions**, paired samplers, frozen heads and diagnostic search rejection
+checks pass. Completed runs reuse their reports; the original run uses its
+frozen source snapshot after the score-boundary correction. Final module tests
+pass **745 ON / 595 OFF**, with 150 optional skips. Native code and the runtime
+policy remain unchanged. No old held, transfer, test or evaluation expression
+is decoded in these studies; the mechanism audit uses retired cohort metadata
+only and does not rescore models.
+
+The next data pass is concrete: `next-fit-candidates.json` reserves six unused
+nested-elimination and six coordinate-pullback constructor instances, selected
+by metadata hashes with protected global/retired equivalence, renaming and
+structural keys excluded. They remain **unadmitted** until current-runtime
+rescreening and explicit fitting ancestry admission. Use new mathematical
+instances of these mechanisms, not the retired evaluation inputs; run the paired
+action teacher and require both useful factoring directions before retraining.
+Report mechanism coverage before spending another evaluation cohort. This
+changes data acquisition; it does not claim model or solver improvement.
