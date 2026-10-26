@@ -6,9 +6,9 @@ ProofGarden supplies the scalar graph data engine. See
 evidence, and the [active plan](docs/SIMPLIFIER_TRAINING_SPRINT.md) for next
 decisions. Checked deterministic search, a full ns-s research prototype and a
 separate small native controller exist. The newest controller fits its targeted
-examples reliably across three seeds. Its [fresh-ranking check](docs/PERFORMANCE_ROUND_25.md)
-does not pass against the strongest cheap controls; complete-solver benefit
-remains unproved. No model has been promoted. Historical experiments
+examples reliably across three seeds. Its [fresh confirmation after one bounded repair](docs/PERFORMANCE_ROUND_26.md)
+does not pass against the strongest cheap controls; expansion of this recipe
+is stopped. Complete-solver benefit remains unproved. No model has been promoted. Historical experiments
 and commands below are retained with their original receipts.
 
 ## Search

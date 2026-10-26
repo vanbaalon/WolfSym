@@ -3,48 +3,48 @@
 The near-term goal is a useful, checked simplifier for **scalar rational
 functions over Q**, with an optional learned ranking policy only where it
 adds measured value. We have implemented substantial search/data infrastructure
-and a reproducibly trainable small controller. The first prospective ranking
-check has not established generalization; complete-solver benefit remains open.
+and a reproducibly trainable small controller. Prospective ranking has not
+established generalization, including after the one bounded coverage repair;
+complete-solver benefit remains open.
 
 This revision replaces the active task queue and date-driven campaign schedule,
 not NS-2 v2.1's scope, trust or acceptance gates. Earlier plans and their
 commands are preserved in the [historical campaign archive](archive/SIMPLIFIER_TRAINING_SPRINT_through_round24.md).
 Use [current status](../reports/STATUS.md) for capabilities and
 [the experiment ledger](PERFORMANCE_ROUND_19.md) for historical results.
-The [round-25 ranking check](PERFORMANCE_ROUND_25.md) is now complete. Its frozen
-gate did not pass; no whole-solver comparison or new training followed.
+The [bounded repair and single fresh confirmation](PERFORMANCE_ROUND_26.md)
+are complete. Fitting passes; the fresh-ranking gate does not.
 
-## Current decision after round 25
+## Current decision after round 26: stop this recipe's expansion
 
-The fixed models fail to establish an advantage over deterministic catalogue
-order on trained mechanisms; fitting-only operation priors are stronger on
-unseen mechanisms. One primary live action remains unresolved. Keep this
-cohort evaluation-only and retain every negative/inconclusive observation.
+The one bounded repair has been consumed. It adds 199 resolved returns on
+existing fitting roots and passes all three new-fitting/old-retention checks.
+Its prospective confirmation uses 44 unused roots, including 28 matching
+trained mechanisms. Every model has higher known-only regret than the
+fitting-only operation prior on those primary inputs; clustered intervals
+include zero and selected outcomes remain unresolved. No full-solver run starts.
+[Receipt](../reports/round26_coverage_repair.json).
 
-Use the **one bounded fitting-only repair** allowed below to test the named
-coverage limitation: most resolved labels teach factoring, while alternative
-operation/target combinations often have only one or two observations.
-Prepare at most 24 broader action panels on at most twelve existing fitting
-roots across at least six frozen fit components, nominated by fitting-only
-coverage and deterministic ordering. Reuse the round-25 panel nomination rule
-and checked sibling teacher; record all attempted/harmful/unknown alternatives.
-No round-25 root, expression, tensor or label enters this data or optimizer.
+All round-25 and round-26 confirmation inputs remain evaluation-only. Retain
+all final seeds, controls, masks, source amendments and failed gates. Do not
+start another collection batch, initialization/sampling/loss sweep or larger
+model under this recipe. Checkpoint guards and ordinary deterministic dispatch
+stay intact. Low fitting error has twice failed to establish generalization.
 
-Freeze a matched hidden-new-label control and visible-label arm, all three
-seeds and final epochs, before new outcomes. Keep the existing small model,
-initializer, sampler and loss; explicitly match work between arms, check old
-fitting retention and report new-panel coverage before fitting. Do not start
-another recipe/hyperparameter sweep. Inadequate checked coverage is a shortage,
-not a reason to label alternatives bad or repeatedly expand the batch.
+The practical product priority is the checked deterministic solver: converge
+parent/module search semantics, profile costly actions and qualify current-parent
+ON/OFF/no-model behavior before integration. Do not describe a deterministic
+improvement as a neural win. Keep the optional build and explicit model choice.
 
-A metadata-only availability check after retiring round 25 still finds 28
-unused trained-mechanism roots across eight components in the existing store;
-no future expressions or scores were inspected. Freeze the eventual confirmation
-separately after the bounded repair. If fitting/retention is inadequate, or the
-subsequent genuinely fresh check fails again, stop expanding this recipe.
+A future neural proposal requires a separate bounded design and evidence:
+first distinguish limited independent-root coverage, feature/target aliases,
+teacher censoring and absence of useful timed headroom on actual search decisions. It must compete with the
+strong operation-prior control as well as B2 and preserve independent ancestry.
+This plan does not automatically authorize another training/scaling campaign.
+Antiderivatives remain a separate later capability.
 
-The original prospective protocol below remains the standard for that next
-confirmation; it does not authorize reusing round 25 as fresh evidence.
+The remaining sections preserve the completed experiment's prospective
+standards and formal gates. They are not an active instruction to repeat it.
 
 ## Baseline and candidate to freeze
 

@@ -2,7 +2,7 @@
 
 We have a checked scalar-rational search platform and a small controller that
 now fits its targeted examples reliably. **Its prospective fresh-ranking check
-does not pass; complete-solver benefit over B2 remains unestablished.**
+does not pass after the one bounded repair; this recipe's expansion is stopped.**
 No neural model is production-promoted. Deterministic search remains the
 ordinary path; learned policies require explicit selection.
 
@@ -10,7 +10,7 @@ This is the current snapshot, not a chronological task queue. The
 [active plan](../docs/SIMPLIFIER_TRAINING_SPRINT.md) sets the next decisions.
 [Round-by-round evidence](../docs/PERFORMANCE_ROUND_19.md) and
 [immutable receipts](history.jsonl) retain earlier positive and negative results.
-The [latest prospective check](../docs/PERFORMANCE_ROUND_25.md) is round 25.
+The [latest repair and prospective check](../docs/PERFORMANCE_ROUND_26.md) is round 26.
 NS-2 v2.1 still governs scope and acceptance; local fitting success does not
 complete its data, ablation, transfer, Mathematica or production gates.
 
@@ -32,10 +32,10 @@ native runtime 0.3.10, not a certification of the moving parent tree.
 
 ## What the latest result actually establishes
 
-The frozen fitting view contains **103 decision frames from 27 mathematical
+The repaired fitting view contains **123 tensor decision frames from 27 mathematical
 roots, nine ancestry components and fourteen declared mechanism groups**.
-It provides **173 resolved action returns on 52 frames**, plus proof-backed
-feasible bounds. Multiple frames and actions share roots; these are not 103
+It provides **372 resolved return observations on 69 frames**, plus proof-backed
+feasible bounds. Multiple frames and actions share roots; these are not 123
 independent problem families.
 
 The latest controller has **9,150 total parameters** and is a conditional
@@ -43,27 +43,29 @@ linear ranker on 413 arithmetic/structural features. It is distinct from the
 older full ns-s graph network. In this experiment only benefit/policy
 parameters train; cost, stop and semantic parameters remain frozen.
 
-Zero benefit initialization plus complete shuffled epochs passes the frozen
-mean-regret/old-fitting-retention tolerance in all three seeds:
-**0.00250 / 0.00367 / 0.00367**. Residual per-case regret reaches 0.02 and each
-model selects an unresolved action on two of 25 targeted panels. These are
-known-only **fitting scores**, not expression-size or speed improvements.
-The [recipe and all three checkpoints](../configs/round24_stable_fitting_recipe.json)
-were frozen before round-25 validation and remain unchanged.
-[Fitting evidence](round24_training_stability.json).
+The bounded repair adds 199 resolved returns from 22 nominated panels, of
+which twenty have tensors and seventeen have resolved returns. All three
+models pass new mean-regret and original-fitting retention tolerances:
+new known-action regret is **0.006884** for each seed; old-view regrets are
+0.006109 / 0.005628 / 0.005013. Each arm uses 320 updates per seed. New-panel
+live choices remain unresolved on 3 / 4 / 4 panels. These are **fitting scores**,
+not expression-size or speed improvements. The
+[repaired recipe and all three checkpoints](../configs/round26_repaired_recipe.json)
+were frozen before confirmation. [Evidence](round26_coverage_repair.json).
 
 ## What has failed or remains unproved
 
-- **Fresh ranking of the new recipe does not pass.** Round 25 freezes 44 unused
-  roots, with 17 matching trained mechanisms. Their three known-only model
-  regrets are 0.04124 / 0.07416 / 0.03366, versus 0.03711 for catalogue order
-  (lower is better). The primary component-clustered advantage over catalogue
-  order is -0.00583, interval [-0.05548, 0.04701], on 16 complete roots; one
-  selected model action remains unresolved. The other 27 inputs challenge unseen
-  mechanisms, where fitting-only operation priors outperform all three models.
-  This is ranking evidence, not a complete-solver comparison.
-  [Latest receipt](round25_fresh_ranking.json). The
-  [older fresh check](round21_contrast_coverage.json) also failed its gate.
+- **Fresh ranking after the repair does not pass.** Round 26 freezes 44 unused
+  roots, with 28 matching trained mechanisms. Their three known-only model
+  regrets are 0.04816 / 0.03416 / 0.11097, versus **0.03092 for operation priors**
+  (lower is better). The primary component-clustered advantage over those priors
+  is -0.05172, interval [-0.15272, 0.00306], on 23 complete paired roots.
+  Primary model choices remain unresolved on 4 / 5 / 5 inputs. Catalogue-order
+  advantage also lacks positive interval support; one model seed has negative
+  mean advantage. On sixteen unseen-mechanism challenges, operation priors again
+  have lower known-only regret than every model. This is ranking evidence, not
+  a complete-solver comparison. [Latest receipt](round26_coverage_repair.json).
+  The [preceding fresh check](round25_fresh_ranking.json) also failed its gate.
 - **Overall solver advantage is unproved.** An older model's high-ceiling
   confirmation gained about 2.09% at 0.1 s and 1.04% at 1 s, but both clustered
   intervals included zero. These are not results for the new candidate.
@@ -94,17 +96,15 @@ or equivalent forms of the same roots would not have repaired those gaps.
 Automatic checked transformation graphs are a useful teacher source. They give
 feasible continuations and preferences, not globally shortest paths or global
 minimum LeafCount. Unexecuted alternatives remain unknown. The current model
-can fit the informative table; a larger encoder is not the next justified step.
+can fit the informative table; that does not establish generalization.
 
-The new fitting-only support audit supplies a concrete diagnosis to test:
-124 of 173 resolved returns concern root/local factoring or proper numerator/
-denominator factoring. Root and proper Horner each have only one resolved
-example; proper together also has one. Fresh failures include selecting those
-poorly supervised moves instead of a successful root factor. This suggests
-insufficient competing-action coverage, without proving a single causal cause.
-Most repeated primary choices match catalogue order's endpoint size, but 15
-are larger, three smaller and one unresolved. These are 51 repeated model
-choices across 17 roots, not independent families or online solver outputs.
+Round 25's support audit found that 124 of 173 resolved returns concerned
+factoring and named alternatives had only one example each. The bounded repair
+adds thirteen proper Horner and eighteen proper together returns, with only
+one new root Horner resolved. Fitting improves substantially, but confirmation
+still fails. Competing-action coverage was a real fitting limitation; it was
+not a sufficient explanation or remedy for transfer. More parameter variants
+or a larger network are not justified by the fitting result alone.
 
 ## Realistic prospects
 
@@ -123,15 +123,14 @@ own domain semantics, transformations and evaluation beyond this scalar pilot.
 
 ## Immediate decision sequence
 
-1. **Fresh check completed; no whole-solver run starts.** All 44 round-25 roots
-   are retired to evaluation-only status. Preserve the frozen failed gate.
-2. **One bounded fitting-only coverage repair remains available.** Reuse existing
-   fitting roots to teach broader competing-action panels, including harmful
-   moves and proper targets. Freeze a matched three-seed control before new
-   labels; avoid a new architecture, loss sweep or bulk collection.
-3. **Confirm or stop.** Only adequate fitting/retention permits genuinely fresh
-   confirmation. Only convincing fresh ranking permits an equal-time B2 search
-   comparison. A second confirmation failure stops this recipe's expansion.
+1. **Stop this recipe's expansion.** The repair and its single confirmation are
+   complete. Preserve all controls and failures; retire the latest 44 inputs
+   alongside earlier inspected cohorts. No whole-solver comparison starts.
+2. **Prioritize the checked deterministic product.** Consolidate parent/module
+   search, profile real bottlenecks and qualify current-parent integration.
+3. **Require a separate neural design before more training.** Diagnose feature
+   aliases, independent-root coverage, teacher limits and timed decision headroom; include the strong
+   operation-prior control. Do not automatically expand the corpus or model.
 
 Pause large-model training, bulk collection and new corpus frameworks until
 these questions are answered. Preserve existing data, checkpoints and receipts.
@@ -142,11 +141,12 @@ commitment.
 
 ## Qualification and source of truth
 
-Latest module checks: **765 native-enabled / 609 native-disabled tests pass**,
-with 156 optional skips. Round 25 records 31,152 exact edge checks, 1,331
-independent node checks, 1,505 sampled modular agreements and no quarantines.
-The preceding **18,432 NumPy/MLX/native prediction rows** agree; exact resume
-covers the selected sampler and initializer. These establish
+Latest module checks: **773 native-enabled / 617 native-disabled tests pass**,
+with 156 optional skips. Round 26 records 41,390 exact edge checks across fitting
+and confirmation stores, 1,688 independent node checks, 2,141 sampled modular
+agreements and no quarantines. All **8,856 NumPy/MLX/native prediction rows**
+and 738 panel rankings agree; inherited heads and original completed controls
+remain unchanged. Exact resume covers the sampler and initializer. These establish
 engineering reliability, not learning benefit. See the
-[stability receipt](round24_training_stability.json) and the
+[repair/confirmation receipt](round26_coverage_repair.json) and the
 [governing acceptance criteria](../docs/NEURAL_SIMPLIFIER_PLAN_V2.md#11-targets-and-gates).

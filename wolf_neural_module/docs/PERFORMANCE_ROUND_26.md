@@ -127,3 +127,44 @@ Use `wolfsymb_neural.learning.fresh_ranking` with
 `configs/round26_repaired_confirmation.json`, output
 `local/round26-repaired-confirmation-v1`, the same isolated environment and
 `--seconds 900`. Its metadata plan was frozen before teacher/model outcomes.
+
+## Fresh confirmation completed: gate not passed, recipe expansion stopped
+
+[Final receipt](../reports/round26_coverage_repair.json) records both phases.
+All 44 confirmation roots yield tensors, with 473 of 528 candidate returns
+resolved. On the 28 trained-mechanism instances, known-only NS2 regrets are:
+
+| Ranker | Regret, lower is better |
+|---|---:|
+| Fitting-only operation prior | **0.030919** |
+| Constant scores | 0.050690 |
+| Deterministic catalogue order | 0.079650 |
+| Frozen repaired model seed 0 | 0.048158 |
+| Frozen repaired model seed 1 | 0.034164 |
+| Frozen repaired model seed 2 | 0.110969 |
+
+These are descriptive known-only means, not actual solver quality. Primary
+live choices remain unresolved on 4 / 5 / 5 inputs for the three models;
+23 roots have complete three-model pairings. The ancestry-clustered mean
+advantage over operation priors is -0.05172, interval [-0.15272, +0.00306].
+Against catalogue order it is +0.04966, interval [-0.05048, +0.21937]; seed two
+has negative mean advantage. Every primary control interval includes zero.
+Unknown choices independently block the frozen gate. On sixteen unseen-
+mechanism challenges, operation priors again have lower known-only regret
+than every model. No winning seed or favorable cohort is selected.
+
+The repair demonstrates that broader checked supervision improves fitting
+without establishing transfer. It consumes the one allowed repair. **Stop
+expanding this recipe:** no additional data batch, loss/initialization sweep,
+larger model or complete-solver comparison follows under this plan. Preserve
+all final models as diagnostics and retire all 44 confirmation roots to
+evaluation-only status alongside earlier cohorts. The ordinary deterministic
+path and diagnostic policy guards remain unchanged.
+
+Fitting and confirmation together record 41,390 exact edge checks, 1,688
+independent node checks and 2,141 sampled modular agreements, with zero
+unchecked edges or quarantines. These checks support the admitted mathematics;
+they do not turn a failed learning gate into a success. Future neural work
+needs a separately scoped representation/decision diagnosis and strong cheap
+controls. Current product priorities are in the
+[consolidated plan](SIMPLIFIER_TRAINING_SPRINT.md#current-decision-after-round-26-stop-this-recipes-expansion).
