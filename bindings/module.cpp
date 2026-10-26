@@ -790,9 +790,16 @@ NB_MODULE(_core, m) {
     m.def("collect", &collect, nb::arg("expr"), nb::arg("vars"), nb::arg("coeff_op") = "", Release());
     m.def("apart", &apart, Release());
     // integration of rational functions (integration plan P4, integrate/rational.hpp)
-    m.def("integrate_rational", [](const Expr& f, const Expr& x, const Expr& t, long max_leaves) {
-        return ratint::integrate_rational_expr(f, x, t, max_leaves);
-    }, nb::arg("f"), nb::arg("x"), nb::arg("t"), nb::arg("max_leaves") = 600, Release());
+    auto rational_forms = [](const std::string& mode) {
+        if (mode == "auto") return ratint::Forms::Auto;
+        if (mode == "radicals") return ratint::Forms::Radicals;
+        if (mode == "rootsum") return ratint::Forms::RootSum;
+        throw std::invalid_argument("rational_forms must be 'auto', 'radicals' or 'rootsum'");
+    };
+    m.def("integrate_rational", [rational_forms](const Expr& f, const Expr& x, const Expr& t, long max_leaves,
+                                                 const std::string& mode) {
+        return ratint::integrate_rational_expr(f, x, t, max_leaves, rational_forms(mode));
+    }, nb::arg("f"), nb::arg("x"), nb::arg("t"), nb::arg("max_leaves") = 600, nb::arg("mode") = "auto", Release());
     m.def("integrate_rational_parts", [](const Expr& f, const Expr& x, const Expr& t)
               -> std::optional<std::tuple<Expr, Expr, std::vector<std::tuple<Expr, Expr, Expr, Expr>>>> {
         auto r = ratint::integrate_rational(f, x, t);
@@ -801,10 +808,34 @@ NB_MODULE(_core, m) {
         for (auto& p : r->logs) logs.emplace_back(p.R, p.C, p.S, ratint::log_part_root_sum(p, t));
         return std::make_tuple(r->polynomial, r->rational, logs);
     }, nb::arg("f"), nb::arg("x"), nb::arg("t"), Release());
+    // per logarithmic part: (the part as rootSum, its explicit form under the policy or None, uses a cubic)
+    m.def("integrate_rational_terms", [rational_forms](const Expr& f, const Expr& x, const Expr& t,
+                                                       const std::string& mode, long max_leaves)
+              -> std::optional<std::tuple<Expr, Expr, std::vector<std::tuple<Expr, std::optional<Expr>, bool>>>> {
+        auto forms = rational_forms(mode);
+        auto r = ratint::integrate_rational(f, x, t);
+        if (!r) return std::nullopt;
+        std::vector<std::tuple<Expr, std::optional<Expr>, bool>> logs;
+        for (auto& p : r->logs) {
+            bool cubic = false;
+            auto e = ratint::log_part_explicit_mode(p, x, t, forms, max_leaves, &cubic);
+            logs.emplace_back(ratint::log_part_root_sum(p, t), e, cubic);
+        }
+        return std::make_tuple(r->polynomial, r->rational, logs);
+    }, nb::arg("f"), nb::arg("x"), nb::arg("t"), nb::arg("mode") = "auto", nb::arg("max_leaves") = 600, Release());
     m.def("root_sum_explicit", &ratint::root_sum_explicit, nb::arg("expr"), nb::arg("max_leaves") = 600, Release());
     m.def("log_part_explicit", [](const Expr& R, const Expr& C, const Expr& S, const Expr& x, const Expr& t,
                                   long max_leaves) { return ratint::log_part_explicit({R, C, S, Expr(), Expr()}, x, t, max_leaves); },
           nb::arg("R"), nb::arg("C"), nb::arg("S"), nb::arg("x"), nb::arg("t"), nb::arg("max_leaves") = 600, Release());
+    m.def("log_part_explicit_mode", [rational_forms](const Expr& R, const Expr& C, const Expr& S, const Expr& x,
+                                                     const Expr& t, const std::string& mode, long max_leaves)
+              -> std::optional<std::tuple<Expr, bool>> {
+        bool cubic = false;
+        auto e = ratint::log_part_explicit_mode({R, C, S, Expr(), Expr()}, x, t, rational_forms(mode), max_leaves, &cubic);
+        if (!e) return std::nullopt;
+        return std::make_tuple(*e, cubic);
+    }, nb::arg("R"), nb::arg("C"), nb::arg("S"), nb::arg("x"), nb::arg("t"), nb::arg("mode") = "auto",
+       nb::arg("max_leaves") = 600, Release());
     m.def(
         "merge_terms",
         [](const Expr& e, const std::vector<int>& idx, const std::string& op, std::optional<Expr> var) {

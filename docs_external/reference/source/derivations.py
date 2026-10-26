@@ -44,7 +44,11 @@ ENTRIES = [
                         ("integrate(f, x, a, b, assume=\"a > b > u > c\")", "a definite integral with parameters, valid in the stated region."),
                         ("integrate(f, x, a, b, backend=\"arb\", digits=30)", "the numerical value as a certified `Ball`."),
                         ("integrate(f, x, special=False)", "an elementary antiderivative only; NonElementaryError with "
-                                                           "a proof when none exists.")],
+                                                           "a proof when none exists."),
+                        ("integrate(f, x, rational_forms=\"radicals\")", "logarithmic parts of rational integrals as "
+                                                                        "explicit real forms whatever their size."),
+                        ("integrate(f, x, real=True)", "logarithms of real functions that change sign written as "
+                                                       "log(u²)/2 (= log|u|): integrate(1/x, x, real=True) = log(x²)/2.")],
           module="wolfsymb",
           summary="Antiderivative or definite integral of f in x; every result is checked before it is returned.",
           aliases=["Integrate"],
@@ -60,6 +64,18 @@ ENTRIES = [
                         "factors of elliptic integrals, decide convergence conditions and the half plane of "
                         "parameter-dependent poles; the result holds on that region. None (default): the result is "
                         "piecewise(value, region, integral(...)) on the region of default sample values.",
+              "rational_forms": "how logarithmic parts of rational integrals are written. \"auto\" (default): real "
+                                "logarithms and arctangents of polynomials (Rioboo; radicals, real radical towers "
+                                "Q(sqrt a, sqrt b, ...) or cos/sin of rational multiples of pi) when that form is verified "
+                                "and has at most max(600, 3 x the rootSum's) leaves, and forms needing a non-pure cubic "
+                                "(Cardano, cosine form) only when not longer than the rootSum; otherwise rootSum. "
+                                "\"radicals\": the shortest verified explicit form, up to 20000 leaves. \"rootsum\": "
+                                "rootSum for every part whose residue polynomial has degree >= 3.",
+              "real": "False (default): the antiderivative keeps Mathematica's convention, integrate(1/x, x) = log(x) "
+                      "(complex by the constant iπ for x < 0); logarithms of transcendental or algebraic functions that "
+                      "change sign are always made real by `realform`. True: every log(u) of a real u that is negative "
+                      "somewhere on the real domain of f becomes log(u²)/2 (same derivative u'/u, real on both sides); "
+                      "checked numerically, and left alone when the check fails.",
               "special": "True (default): special-function answers (Ei, li, erf, erfi, Si, Ci, Shi, Chi, Fresnel, "
                          "Li₂, hypergeometric) are allowed when no elementary antiderivative exists; False: elementary "
                          "answers only, and an integral that the Risch algorithm proves non-elementary raises "
@@ -206,7 +222,16 @@ ENTRIES = [
                     "Elementary and special-function answers": [
                         "integrate(log(x)**2, x)", "integrate(1/cos(x)**3, x)", "integrate(exp(x)/(1 + exp(2*x)), x)",
                         "integrate(log(log(x))/x, x)", "integrate(exp(x)/x, x)", "integrate(sin(x)/x, x)",
-                        "integrate(log(x)/(1 - x), x)", "integrate(exp(exp(x)), x)"],
+                        "integrate(log(x)/(1 - x), x)", "integrate(exp(exp(x)), x)",
+                        "# Ei of complex arguments, in the conjugate pair that is real for real x\n"
+                        "integrate(exp(x)*sin(x)/x, x)",
+                        "# polylogarithms of higher weight\n"
+                        "integrate(log(x)**2/(1 - x), x)", "integrate(log(1 + x)**2/x, x)",
+                        "integrate(polyLog(2, x)/x, x)",
+                        "# trigonometric functions of inverse functions are rewritten algebraically\n"
+                        "integrate(sin(atan(x)), x)", "integrate(log(exp(x**2)), x)",
+                        "# real=True: log|u| forms\n"
+                        "integrate(1/x, x, real=True)"],
                     "Hypergeometric answers": [
                         "integrate(x**Fraction(1, 3) * (1 + x**2)**Fraction(1, 2), x)",
                         "a, b = symbols('a b')\nintegrate(x**a * (1 + x**2)**b, x)",

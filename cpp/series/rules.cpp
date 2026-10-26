@@ -131,6 +131,68 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                                      r.from_expr(mul(ctx->half(), wolfsymb::constant(ctx, ConstantId::Pi))));
                 return result;
             }
+            case Builtin::SinIntegral: case Builtin::SinhIntegral: case Builtin::CosIntegral:
+            case Builtin::CoshIntegral: case Builtin::ExpIntegralEi: case Builtin::LogIntegral: {
+                // Exponential-type integrals. At 0: Si, Shi = sum_k (+-1)^((k-1)/2) a^k / (k k!) (k odd);
+                // Ci, Chi = gamma + log a + sum_(k even >= 2) (+-1)^(k/2) a^k / (k k!); Ei = gamma + log a +
+                // sum_(k >= 1) a^k / (k k!). At infinity Ei(a) = e^a sum_k k! / a^(k+1) (the exponential becomes
+                // the prefactor), Shi, Chi = (Ei(a) -+ Ei(-a))/2 (Chi for a leading coefficient > 0), li(a) =
+                // li at 1 through Ei(log a) (log terms). Elsewhere the Taylor series of the
+                // generic rule below. The limits of Si, Ci at infinity: limits.cpp.
+                Builtin b = h->builtin;
+                NodeP a = build(cn.args[0]);
+                Context* c = ctx;
+                if (b == Builtin::LogIntegral) {
+                    if (infinite(a))
+                        throw UnsupportedDomainError("series: logIntegral at infinity is an expansion in 1/log x (use limit)");
+                    if (a->pre != ctx->one()) break;
+                    Expr a0 = r.to_expr(regular_constant(a, "logIntegral"));
+                    if (is_zero(a0))
+                        throw UnsupportedDomainError("series: logIntegral at 0 is an expansion in 1/log x (use limit)");
+                    if (is_one(a0))
+                        return build(call(B(Builtin::ExpIntegralEi), {call(B(Builtin::Log), {cn.args[0]}, ctx)}, ctx));
+                    break;
+                }
+                if (infinite(a) || (b == Builtin::ExpIntegralEi && log_singular_constant(a))) {
+                    if (b == Builtin::ExpIntegralEi) {
+                        NodeP w = inverse(a);
+                        NodeP asy = compose(w, [c](long k) -> Expr { return k <= 0 ? c->zero() : number(c, factorial(k - 1)); });
+                        return times(exp_of(a), asy);
+                    }
+                    if (b == Builtin::SinhIntegral || b == Builtin::CoshIntegral) {
+                        long va = a->valuation();
+                        Expr lead = r.to_expr(a->at(va));
+                        bool pos = is_number(lead) && num_of(lead).is_real() && num_of(lead).is_positive_real();
+                        bool neg_ = is_number(lead) && num_of(lead).is_real() && num_of(lead).is_negative_real();
+                        if (b == Builtin::CoshIntegral && !pos)
+                            throw UnsupportedDomainError("series: coshIntegral at -infinity is complex (not supported)");
+                        if (!pos && !neg_)
+                            throw UnsupportedDomainError("series: sinhIntegral at infinity with a leading term of unknown sign");
+                        if (neg_)       // Shi is odd
+                            return build(neg(call(B(Builtin::SinhIntegral), {neg(cn.args[0])}, ctx)));
+                        // a -> +oo: the e^(-a) part is beyond all orders
+                        return scaled(build(call(B(Builtin::ExpIntegralEi), {cn.args[0]}, ctx)), r.from_num(Num(1, 2)));
+                    }
+                    throw UnsupportedDomainError("series: '" + h->name + "' at infinity oscillates (see limit)");
+                }
+                if (a->pre != ctx->one()) break;
+                Expr a0 = r.to_expr(regular_constant(a, "an exponential integral"));
+                if (!is_zero(a0)) break;
+                bool odd_kind = b == Builtin::SinIntegral || b == Builtin::SinhIntegral;
+                bool alt = b == Builtin::SinIntegral || b == Builtin::CosIntegral;
+                NodeP ser = compose(a, [c, odd_kind, alt, b](long k) -> Expr {
+                    if (k <= 0) return c->zero();
+                    if (b == Builtin::ExpIntegralEi) return number(c, Num(1) / (Num(k) * factorial(k)));
+                    if ((k % 2 == 1) != odd_kind) return c->zero();
+                    Num v = Num(1) / (Num(k) * factorial(k));
+                    if (alt && ((odd_kind ? (k - 1) / 2 : k / 2) % 2 == 1)) v = -v;
+                    return number(c, v);
+                });
+                if (odd_kind) return ser;
+                Expr gam = wolfsymb::constant(ctx, ConstantId::EulerGamma);
+                return make<SumNode<R>>(std::vector<std::pair<NodeP, T>>{{log_of(a), r.one()}, {ser, r.one()}},
+                                        r.from_expr(gam));
+            }
             case Builtin::Gamma: return gamma_of(build(cn.args[0]));
             case Builtin::EllipticK: case Builtin::EllipticE: {
                 // At m = 0 (where the derivative formulas divide by m): K = pi/2 sum c_k m^k,

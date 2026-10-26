@@ -1,22 +1,22 @@
 {
  "summary": {
   "n": 220,
-  "solved": 216,
-  "solved_share": 0.9818181818181818,
-  "risch_alone_solved": 212,
-  "risch_alone_share": 0.9636363636363636,
-  "time_median": 0.00947881257161498,
-  "time_max": 39.27412183303386,
-  "time_total": 128.35485795687418,
-  "risch_time_median": 0.010851188038941473,
+  "solved": 220,
+  "solved_share": 1.0,
+  "risch_alone_solved": 213,
+  "risch_alone_share": 0.9681818181818181,
+  "time_median": 0.005299416545312852,
+  "time_max": 31.840855499962345,
+  "time_total": 72.79897166928276,
+  "risch_time_median": 0.007417603977955878,
   "leaf_ratio_median": 1.0,
-  "leaf_ratio_mean": 1.5560621161314974,
-  "leaf_ratio_max": 57.666666666666664,
+  "leaf_ratio_mean": 1.4701056041520888,
+  "leaf_ratio_max": 45.32,
   "wrong_nonelementary": 0,
   "nonelementary_n": 42,
   "nonelementary_decided": 41,
   "nonelementary_answered": 0,
-  "nonelementary_special_answers": 27
+  "nonelementary_special_answers": 28
  },
  "rows": [
   {
@@ -27,10 +27,10 @@
    "integrate": "3 * x * (x + 1) * (log(2) + log(cos(3 * x + 2)))",
    "leaves_R": 16,
    "solved": true,
-   "time": 0.14974154205992818,
+   "time": 0.12674041604623199,
    "risch_solved": true,
    "risch_leaves": 16,
-   "risch_time": 0.049082209006883204
+   "risch_time": 0.0397626660997048
   },
   {
    "i": 1,
@@ -40,10 +40,10 @@
    "integrate": "2 * (x^2 / 2 - x)",
    "leaves_R": 13,
    "solved": true,
-   "time": 0.00017212505917996168,
+   "time": 0.0001278748968616128,
    "risch_solved": true,
    "risch_leaves": 5,
-   "risch_time": 0.0004037079634144902
+   "risch_time": 0.00027891702484339476
   },
   {
    "i": 2,
@@ -53,23 +53,23 @@
    "integrate": "3 * x^3 * log(x) + tan(x)",
    "leaves_R": 10,
    "solved": true,
-   "time": 0.006436958909034729,
+   "time": 0.0038203330477699637,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.00738070800434798
+   "risch_time": 0.005238124984316528
   },
   {
    "i": 3,
    "F": "sin(atan(x - 1)) * (x - 1) / 2 + sin(3 * x + 2)",
    "f": "cos(atan(x - 1)) * (x - 1) / (2 * ((x - 1)^2 + 1)) + 3 * cos(3 * x + 2) + sin(atan(x - 1)) / 2",
    "leaves_F": 19,
-   "integrate": "(tan(atan(x - 1) / 2) * (tan(3 * x / 2 + 1)^2 + 1) * (x - 1) + 2 * tan(3 * x / 2 + 1) * (tan(atan(x - 1) / 2)^2 + 1)) / ((tan(atan(x - 1) / 2)^2 + 1) * (tan((3 * x + 2) / 2)^2 + 1))",
-   "leaves_R": 81,
+   "integrate": "sin(3 * x + 2) + sqrt((x - 1)^2 + 1) / 2 - 1 / (2 * sqrt((x - 1)^2 + 1))",
+   "leaves_R": 37,
    "solved": true,
-   "time": 0.3276271669892594,
+   "time": 0.009690916980616748,
    "risch_solved": true,
-   "risch_leaves": 81,
-   "risch_time": 0.14022249996196479
+   "risch_leaves": 402,
+   "risch_time": 0.07042066694702953
   },
   {
    "i": 4,
@@ -79,23 +79,23 @@
    "integrate": "-2 * x^4 - x^3",
    "leaves_R": 11,
    "solved": true,
-   "time": 0.00016816600691527128,
+   "time": 0.00018824997823685408,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.0005149580538272858
+   "risch_time": 0.00046670797746628523
   },
   {
    "i": 5,
    "F": "3 * log(cos(2 * x)) * (3 * x + 2)",
    "f": "9 * log(cos(2 * x)) - 6 * sin(2 * x) * (3 * x + 2) / cos(2 * x)",
    "leaves_F": 12,
-   "integrate": "3 * log(cos(2 * x)) * (3 * x + 2)",
-   "leaves_R": 12,
+   "integrate": "9 * x * log(cos(2 * x)) + 3 * log(cos(4 * x) + 1)",
+   "leaves_R": 18,
    "solved": true,
-   "time": 0.025416415999643505,
+   "time": 0.02441054198425263,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 0.0038974169874563813
+   "risch_time": 0.004380959086120129
   },
   {
    "i": 6,
@@ -105,10 +105,10 @@
    "integrate": "2 * atan(tan(2 * x^2)) + atan(x^2) / (2 * x^2)",
    "leaves_R": 21,
    "solved": true,
-   "time": 0.03556500002741814,
+   "time": 0.033317708992399275,
    "risch_solved": true,
    "risch_leaves": 17,
-   "risch_time": 0.011770083103328943
+   "risch_time": 0.009114040993154049
   },
   {
    "i": 7,
@@ -118,10 +118,10 @@
    "integrate": "x^2 + 2 * x",
    "leaves_R": 7,
    "solved": true,
-   "time": 0.00010466598905622959,
+   "time": 9.562494233250618e-05,
    "risch_solved": true,
    "risch_leaves": 5,
-   "risch_time": 0.00043808401096612215
+   "risch_time": 0.0002652079565450549
   },
   {
    "i": 8,
@@ -131,10 +131,10 @@
    "integrate": "x^6 / 2 + 2 * x^2 + 2 * x",
    "leaves_R": 16,
    "solved": true,
-   "time": 0.00010320800356566906,
+   "time": 0.00011429097503423691,
    "risch_solved": true,
    "risch_leaves": 13,
-   "risch_time": 0.0029774580616503954
+   "risch_time": 0.0023406670661643147
   },
   {
    "i": 9,
@@ -144,10 +144,10 @@
    "integrate": "-tan(sin(2 * (x - 1))) / (x - 1)",
    "leaves_R": 14,
    "solved": true,
-   "time": 0.13093350001145154,
+   "time": 0.10061883297748864,
    "risch_solved": true,
    "risch_leaves": 14,
-   "risch_time": 0.03217166708782315
+   "risch_time": 0.024348250008188188
   },
   {
    "i": 10,
@@ -157,10 +157,10 @@
    "integrate": "x^3 * cos(x^2) + 3 * sin(3 * x + 2) * (x + 1)",
    "leaves_R": 20,
    "solved": true,
-   "time": 0.22566608397755772,
+   "time": 0.17685995798092335,
    "risch_solved": true,
    "risch_leaves": 20,
-   "risch_time": 0.18431974994018674
+   "risch_time": 0.15270633297041059
   },
   {
    "i": 11,
@@ -170,10 +170,10 @@
    "integrate": "3 * x * exp(x + 1) * (x + 1) - exp(x^2 + 1)",
    "leaves_R": 21,
    "solved": true,
-   "time": 0.0014624580508098006,
+   "time": 0.0015966669889166951,
    "risch_solved": true,
    "risch_leaves": 21,
-   "risch_time": 0.001759166014380753
+   "risch_time": 0.0018150419928133488
   },
   {
    "i": 12,
@@ -183,23 +183,23 @@
    "integrate": "3 * x + (2 * x + 2) / (x^2 + 1)",
    "leaves_R": 17,
    "solved": true,
-   "time": 0.00039729196578264236,
+   "time": 0.0003768329042941332,
    "risch_solved": true,
    "risch_leaves": 16,
-   "risch_time": 0.007400040980428457
+   "risch_time": 0.006310916971415281
   },
   {
    "i": 13,
    "F": "3 * x + atan(x^3) / (2 * (3 * x + 2))",
    "f": "3 * x^2 / (2 * (x^6 + 1) * (3 * x + 2)) - 3 * atan(x^3) / (2 * (3 * x + 2)^2) + 3",
    "leaves_F": 19,
-   "integrate": "(6 * (3 * x + 2) * (793 * x - 54 * log((3 * x + 2) / 3) + 54 * log(3 * x + 2)) + 793 * atan(x^3)) / (1586 * (3 * x + 2))",
-   "leaves_R": 49,
+   "integrate": "3 * x + atan(x^3) / (2 * (3 * x + 2))",
+   "leaves_R": 19,
    "solved": true,
-   "time": 0.1656479579396546,
+   "time": 0.13610395800787956,
    "risch_solved": true,
    "risch_leaves": 19,
-   "risch_time": 0.04338775004725903
+   "risch_time": 0.03564999997615814
   },
   {
    "i": 14,
@@ -209,10 +209,10 @@
    "integrate": "(2 * x * tan(x) * (x + 1) - log(log(x - 1))^2 * (x^2 * (x + 1)^2 + 1)) / (x^2 * (x + 1)^2 + 1)",
    "leaves_R": 43,
    "solved": true,
-   "time": 1.836108957999386,
+   "time": 1.39580933295656,
    "risch_solved": true,
    "risch_leaves": 29,
-   "risch_time": 0.9354586249683052
+   "risch_time": 0.7041078750044107
   },
   {
    "i": 15,
@@ -222,10 +222,10 @@
    "integrate": "-cos(2 * x + 1)",
    "leaves_R": 8,
    "solved": true,
-   "time": 0.000785500044003129,
+   "time": 0.000838667037896812,
    "risch_solved": true,
    "risch_leaves": 8,
-   "risch_time": 0.004422875004820526
+   "risch_time": 0.0034860000014305115
   },
   {
    "i": 16,
@@ -235,10 +235,10 @@
    "integrate": "(4 * (2 * x * (x^2 + 1) + atan(2 * x + 1)) * (x + 1) + log(2 * x * (x + 1) + 1) - log(4 * x * (x + 1) + 2)) / 4",
    "leaves_R": 45,
    "solved": true,
-   "time": 0.056332292035222054,
+   "time": 0.044160583056509495,
    "risch_solved": true,
    "risch_leaves": 19,
-   "risch_time": 0.06783929199445993
+   "risch_time": 0.05199129192624241
   },
   {
    "i": 17,
@@ -248,10 +248,10 @@
    "integrate": "tan(tan(x^2 + x)) * (3 * x + 2) - log(x) - log(x + 1)",
    "leaves_R": 24,
    "solved": true,
-   "time": 0.18328420794568956,
+   "time": 0.1534946250030771,
    "risch_solved": true,
    "risch_leaves": 24,
-   "risch_time": 0.10918270808178931
+   "risch_time": 0.08822145906742662
   },
   {
    "i": 18,
@@ -261,10 +261,10 @@
    "integrate": "3 * atan(2 * x) + cos(4 * sin(x)) / 2",
    "leaves_R": 16,
    "solved": true,
-   "time": 0.002273333026096225,
+   "time": 0.002141374978236854,
    "risch_solved": true,
    "risch_leaves": 16,
-   "risch_time": 0.04448529100045562
+   "risch_time": 0.035040208022110164
   },
   {
    "i": 19,
@@ -274,10 +274,10 @@
    "integrate": "cos(exp(3 * x + 2) + sin(x + 1)) - cos(exp(3 * x + 2) - sin(x + 1))",
    "leaves_R": 31,
    "solved": true,
-   "time": 1.0359479580074549,
+   "time": 0.8370032500242814,
    "risch_solved": true,
    "risch_leaves": 31,
-   "risch_time": 0.41512625000905246
+   "risch_time": 0.323180416948162
   },
   {
    "i": 20,
@@ -287,23 +287,23 @@
    "integrate": "x - 2 / (3 * (3 * x + 2))",
    "leaves_R": 13,
    "solved": true,
-   "time": 0.0003261250676587224,
+   "time": 0.0003772500203922391,
    "risch_solved": true,
    "risch_leaves": 13,
-   "risch_time": 0.0054209158988669515
+   "risch_time": 0.004152584006078541
   },
   {
    "i": 21,
    "F": "x^3 * cos(atan(x - 1)) / 2",
    "f": "3 * x^2 * cos(atan(x - 1)) / 2 - x^3 * sin(atan(x - 1)) / (2 * ((x - 1)^2 + 1))",
    "leaves_F": 12,
-   "integrate": "-x^3 * (tan(atan(x - 1) / 2)^2 - 1) / (2 * (tan(atan(x - 1) / 2)^2 + 1))",
-   "leaves_R": 35,
+   "integrate": "x^3 / (2 * sqrt(x^2 - 2 * x + 2))",
+   "leaves_R": 19,
    "solved": true,
-   "time": 0.08026112499646842,
+   "time": 0.007161500048823655,
    "risch_solved": true,
    "risch_leaves": 35,
-   "risch_time": 0.013570124981924891
+   "risch_time": 0.011256540892645717
   },
   {
    "i": 22,
@@ -313,10 +313,10 @@
    "integrate": "sin(3 * x + 2) * (x^2 + 1)",
    "leaves_R": 12,
    "solved": true,
-   "time": 0.001850042026489973,
+   "time": 0.0015859169652685523,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 0.009114334010519087
+   "risch_time": 0.007240082952193916
   },
   {
    "i": 23,
@@ -326,10 +326,10 @@
    "integrate": "exp(x - 1)",
    "leaves_R": 5,
    "solved": true,
-   "time": 0.0003370000049471855,
+   "time": 0.00026662496384233236,
    "risch_solved": true,
    "risch_leaves": 5,
-   "risch_time": 0.00051249994430691
+   "risch_time": 0.00026770797558128834
   },
   {
    "i": 24,
@@ -339,10 +339,10 @@
    "integrate": "6 * x^4 + 4 * x^3 + x * sin(x - 1) / cos(x - 1)",
    "leaves_R": 23,
    "solved": true,
-   "time": 0.017664749990217388,
+   "time": 0.014410417061299086,
    "risch_solved": true,
    "risch_leaves": 17,
-   "risch_time": 0.014935125014744699
+   "risch_time": 0.012945582973770797
   },
   {
    "i": 25,
@@ -352,10 +352,10 @@
    "integrate": "log(x^2 + 1) / 2",
    "leaves_R": 10,
    "solved": true,
-   "time": 0.00021049997303634882,
+   "time": 0.00025758391711860895,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.0006349169416353106
+   "risch_time": 0.0005749170668423176
   },
   {
    "i": 26,
@@ -365,10 +365,10 @@
    "integrate": "x^2 / 2 + tan(x^3) * (tan(x / 2)^2 - 1) / (tan(x / 2)^2 + 1)",
    "leaves_R": 35,
    "solved": true,
-   "time": 0.2819991670548916,
+   "time": 0.2363088330021128,
    "risch_solved": true,
    "risch_leaves": 35,
-   "risch_time": 0.18007174995727837
+   "risch_time": 0.14758612494915724
   },
   {
    "i": 27,
@@ -378,10 +378,10 @@
    "integrate": "x^3 / 2",
    "leaves_R": 7,
    "solved": true,
-   "time": 8.220796007663012e-05,
+   "time": 0.00011395895853638649,
    "risch_solved": true,
    "risch_leaves": 7,
-   "risch_time": 0.0002377079799771309
+   "risch_time": 0.0001941670197993517
   },
   {
    "i": 28,
@@ -391,10 +391,10 @@
    "integrate": "2 * x * log(x^2) * (x + 1) + 3 * exp(2 * x - 2)",
    "leaves_R": 20,
    "solved": true,
-   "time": 0.003049583057872951,
+   "time": 0.002761624986305833,
    "risch_solved": true,
    "risch_leaves": 20,
-   "risch_time": 0.002617125050164759
+   "risch_time": 0.002256207983009517
   },
   {
    "i": 29,
@@ -404,10 +404,10 @@
    "integrate": "4 * x * sin(x^2 + x)",
    "leaves_R": 9,
    "solved": true,
-   "time": 0.06900912499986589,
+   "time": 0.05377495801076293,
    "risch_solved": true,
    "risch_leaves": 9,
-   "risch_time": 0.009658292052336037
+   "risch_time": 0.007033832953311503
   },
   {
    "i": 30,
@@ -417,10 +417,10 @@
    "integrate": "3 * sin(x^3) / cos(x^3)",
    "leaves_R": 12,
    "solved": true,
-   "time": 0.0034338339464738965,
+   "time": 0.0031306250020861626,
    "risch_solved": true,
    "risch_leaves": 6,
-   "risch_time": 0.004315541009418666
+   "risch_time": 0.0030292910523712635
   },
   {
    "i": 31,
@@ -430,21 +430,22 @@
    "integrate": "(sin(x + 1) * (x + 1) + 4 * atan(x^3)) / 2",
    "leaves_R": 19,
    "solved": true,
-   "time": 0.004198499955236912,
+   "time": 0.0032196249812841415,
    "risch_solved": true,
    "risch_leaves": 19,
-   "risch_time": 0.01648908294737339
+   "risch_time": 0.01216549996752292
   },
   {
    "i": 32,
    "F": "-x^3 * log(exp(x + 1)) - tan(3 * x + 2) * (x^2 + 1) / 2",
    "f": "-x^3 - 3 * x^2 * log(exp(x + 1)) - x * tan(3 * x + 2) - 3 * (x^2 + 1) / (2 * cos(3 * x + 2)^2)",
    "leaves_F": 27,
-   "solved": false,
-   "error": "UnsupportedDomainError: integrate: no antiderivative found for -x^3 - 3 * x^2 * log(exp(x + 1)) - x * tan(3 * x + 2) - 3 * (x^2 + 1) / (2 * cos(3 * x + 2)^2)",
-   "time": 0.1302925409981981,
+   "integrate": "-(2 * x^3 * (x + 1) + tan(3 * x + 2) * (x^2 + 1)) / 2",
+   "leaves_R": 25,
+   "solved": true,
+   "time": 0.056490042014047503,
    "risch_solved": false,
-   "risch_time": 0.11626162496395409
+   "risch_time": 0.08825429098214954
   },
   {
    "i": 33,
@@ -454,10 +455,10 @@
    "integrate": "9 * x^2 / 2 - atan(x^2 + x) * (x - 1) + 6 * x",
    "leaves_R": 22,
    "solved": true,
-   "time": 0.1063517089933157,
+   "time": 0.08258087502326816,
    "risch_solved": true,
    "risch_leaves": 22,
-   "risch_time": 0.05981512495782226
+   "risch_time": 0.04832766600884497
   },
   {
    "i": 34,
@@ -467,10 +468,10 @@
    "integrate": "27 * x^2 + 36 * x + 2 * exp(x^3)",
    "leaves_R": 16,
    "solved": true,
-   "time": 0.0011171670630574226,
+   "time": 0.0009663749951869249,
    "risch_solved": true,
    "risch_leaves": 16,
-   "risch_time": 0.0015207079704850912
+   "risch_time": 0.0009850830538198352
   },
   {
    "i": 35,
@@ -480,21 +481,23 @@
    "integrate": "4 * x * (x + 1) + 3 * cos(2 * x)",
    "leaves_R": 13,
    "solved": true,
-   "time": 0.001264624996110797,
+   "time": 0.001222750055603683,
    "risch_solved": true,
    "risch_leaves": 13,
-   "risch_time": 0.03988516598474234
+   "risch_time": 0.030358875053934753
   },
   {
    "i": 36,
    "F": "2 * x * sin(2 * x) + 2 * cos(tan(3 * x + 2)) * tan(exp(x^2 + x))",
    "f": "4 * x * cos(2 * x) + 2 * cos(tan(3 * x + 2)) * exp(x^2 + x) * (2 * x + 1) / cos(exp(x^2 + x))^2 + 2 * sin(2 * x) - 6 * sin(tan(3 * x + 2)) * tan(exp(x^2 + x)) / cos(3 * x + 2)^2",
    "leaves_F": 25,
-   "solved": false,
-   "error": "UnsupportedDomainError: integrate: no antiderivative found for 4 * x * cos(2 * x) + 2 * cos(tan(3 * x + 2)) * exp(x^2 + x) * (2 * x + 1) / cos(exp(x^2 + x))^2 + 2 * sin(2 * x) - 6 * si",
-   "time": 30.35758525005076,
-   "risch_solved": false,
-   "risch_time": 30.217075541964732
+   "integrate": "(x * cos(tan(3 * x + 2)) * sin(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) + x * cos(tan(3 * x + 2)) * sin(2 * x + tan(3 * x + 2)) - x * cos(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) * sin(tan(3 * x + 2)) + x * cos(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) * sin(4 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) + x * cos(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) * sin(4 * x + tan(3 * x + 2)) - x * cos(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) * sin(2 * exp(x^2 + x) + tan(3 * x + 2)) - x * cos(2 * x + tan(3 * x + 2)) * sin(tan(3 * x + 2)) + x * cos(2 * x + tan(3 * x + 2)) * sin(4 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) + x * cos(2 * x + tan(3 * x + 2)) * sin(4 * x + tan(3 * x + 2)) - x * cos(2 * x + tan(3 * x + 2)) * sin(2 * exp(x^2 + x) + tan(3 * x + 2)) - x * cos(4 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) * sin(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) - x * cos(4 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) * sin(2 * x + tan(3 * x + 2)) - x * cos(4 * x + tan(3 * x + 2)) * sin(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) - x * cos(4 * x + tan(3 * x + 2)) * sin(2 * x + tan(3 * x + 2)) + x * cos(2 * exp(x^2 + x) + tan(3 * x + 2)) * sin(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) + x * cos(2 * exp(x^2 + x) + tan(3 * x + 2)) * sin(2 * x + tan(3 * x + 2)) + cos(2 * x) * sin(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) + cos(2 * x) * sin(2 * x + tan(3 * x + 2)) - cos(2 * x + 2 * exp(x^2 + x)) * sin(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) - cos(2 * x + 2 * exp(x^2 + x)) * sin(2 * x + tan(3 * x + 2)) - cos(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) * sin(2 * x) + cos(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) * sin(2 * x + 2 * exp(x^2 + x)) + cos(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) * sin(2 * x + 2 * exp(x^2 + x) + 2 * tan(3 * x + 2)) - cos(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) * sin(2 * x + 2 * tan(3 * x + 2)) - cos(2 * x + 2 * exp(x^2 + x) + 2 * tan(3 * x + 2)) * sin(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) - cos(2 * x + 2 * exp(x^2 + x) + 2 * tan(3 * x + 2)) * sin(2 * x + tan(3 * x + 2)) - cos(2 * x + tan(3 * x + 2)) * sin(2 * x) + cos(2 * x + tan(3 * x + 2)) * sin(2 * x + 2 * exp(x^2 + x)) + cos(2 * x + tan(3 * x + 2)) * sin(2 * x + 2 * exp(x^2 + x) + 2 * tan(3 * x + 2)) - cos(2 * x + tan(3 * x + 2)) * sin(2 * x + 2 * tan(3 * x + 2)) + cos(2 * x + 2 * tan(3 * x + 2)) * sin(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) + cos(2 * x + 2 * tan(3 * x + 2)) * sin(2 * x + tan(3 * x + 2))) / (cos(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2))^2 + 2 * cos(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) * cos(2 * x + tan(3 * x + 2)) + cos(2 * x + tan(3 * x + 2))^2 + sin(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2))^2 + 2 * sin(2 * x + 2 * exp(x^2 + x) + tan(3 * x + 2)) * sin(2 * x + tan(3 * x + 2)) + sin(2 * x + tan(3 * x + 2))^2)",
+   "leaves_R": 1133,
+   "solved": true,
+   "time": 5.809817166998982,
+   "risch_solved": true,
+   "risch_leaves": 1133,
+   "risch_time": 4.114835166954435
   },
   {
    "i": 37,
@@ -504,23 +507,23 @@
    "integrate": "x * sin(x)",
    "leaves_R": 4,
    "solved": true,
-   "time": 0.0009287080029025674,
+   "time": 0.0009547920199111104,
    "risch_solved": true,
    "risch_leaves": 4,
-   "risch_time": 0.004278625012375414
+   "risch_time": 0.0033821669640019536
   },
   {
    "i": 38,
    "F": "3 * x / 2 + 2 * log(cos(x)) + 3/2",
    "f": "3/2 - 2 * sin(x) / cos(x)",
    "leaves_F": 14,
-   "integrate": "3 * x / 2 + 2 * log(cos(x))",
+   "integrate": "3 * x / 2 + log(cos(x)^2)",
    "leaves_R": 11,
    "solved": true,
-   "time": 0.0011225410271435976,
+   "time": 0.003993374994024634,
    "risch_solved": true,
    "risch_leaves": 11,
-   "risch_time": 0.0037730829790234566
+   "risch_time": 0.0030717499321326613
   },
   {
    "i": 39,
@@ -530,10 +533,10 @@
    "integrate": "x^3 * tan(tan(x^2 + x))",
    "leaves_R": 11,
    "solved": true,
-   "time": 0.2240365840261802,
+   "time": 0.1699226659256965,
    "risch_solved": true,
    "risch_leaves": 11,
-   "risch_time": 0.0517956669209525
+   "risch_time": 0.037822874961420894
   },
   {
    "i": 40,
@@ -543,10 +546,10 @@
    "integrate": "6 * x^2 - 2 * x^3 + 11 * x",
    "leaves_R": 14,
    "solved": true,
-   "time": 0.00024070905055850744,
+   "time": 0.0001925000688061118,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.002327666967175901
+   "risch_time": 0.001629415899515152
   },
   {
    "i": 41,
@@ -556,10 +559,10 @@
    "integrate": "-atan(tan(x^2 + x)) / (x + 1) - 2",
    "leaves_R": 16,
    "solved": true,
-   "time": 0.12506312504410744,
+   "time": 0.09893420897424221,
    "risch_solved": true,
    "risch_leaves": 14,
-   "risch_time": 0.0065962920198217034
+   "risch_time": 0.004356416990049183
   },
   {
    "i": 42,
@@ -569,10 +572,10 @@
    "integrate": "2 * cos(2 * x + 1)",
    "leaves_R": 8,
    "solved": true,
-   "time": 0.0008549169870093465,
+   "time": 0.0008207500213757157,
    "risch_solved": true,
    "risch_leaves": 8,
-   "risch_time": 0.00444366701412946
+   "risch_time": 0.003560250042937696
   },
   {
    "i": 43,
@@ -582,10 +585,10 @@
    "integrate": "cos(x^3)^2 / 2",
    "leaves_R": 10,
    "solved": true,
-   "time": 0.0009687499841675162,
+   "time": 0.001024666940793395,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.0059574589831754565
+   "risch_time": 0.004047292051836848
   },
   {
    "i": 44,
@@ -595,10 +598,10 @@
    "integrate": "-atan(log(x - 1)) / 2",
    "leaves_R": 9,
    "solved": true,
-   "time": 0.0009738339576870203,
+   "time": 0.0007036670576781034,
    "risch_solved": true,
    "risch_leaves": 9,
-   "risch_time": 0.003568541957065463
+   "risch_time": 0.0014259170275181532
   },
   {
    "i": 45,
@@ -608,10 +611,10 @@
    "integrate": "3 * x^2 - atan(3 * x + 2) * cos(x - 1)",
    "leaves_R": 18,
    "solved": true,
-   "time": 0.09043395798653364,
+   "time": 0.0647909170947969,
    "risch_solved": true,
    "risch_leaves": 18,
-   "risch_time": 0.034633500035852194
+   "risch_time": 0.025235624983906746
   },
   {
    "i": 46,
@@ -621,10 +624,10 @@
    "integrate": "2 * atan(cos(3 * x + 2)) * atan(x^3)",
    "leaves_R": 13,
    "solved": true,
-   "time": 0.1558683750918135,
+   "time": 0.10980679094791412,
    "risch_solved": true,
    "risch_leaves": 13,
-   "risch_time": 0.0801832500146702
+   "risch_time": 0.05662804201710969
   },
   {
    "i": 47,
@@ -634,10 +637,10 @@
    "integrate": "x^2 - tan(x + 1) * (x^2 + 1) + 3 * x / 2",
    "leaves_R": 20,
    "solved": true,
-   "time": 0.08439550001639873,
+   "time": 0.06194241705816239,
    "risch_solved": true,
    "risch_leaves": 20,
-   "risch_time": 0.05667774996254593
+   "risch_time": 0.04145895806141198
   },
   {
    "i": 48,
@@ -647,10 +650,10 @@
    "integrate": "exp(x^3) * (3 * x + 2) / 2",
    "leaves_R": 14,
    "solved": true,
-   "time": 0.01092250004876405,
+   "time": 0.007878458010964096,
    "risch_solved": true,
    "risch_leaves": 14,
-   "risch_time": 0.0010570420417934656
+   "risch_time": 0.0006959589663892984
   },
   {
    "i": 49,
@@ -660,10 +663,10 @@
    "integrate": "x^4 + x^2 + 3 * cos(sin(3 * x + 2)) * (3 * x + 2)",
    "leaves_R": 21,
    "solved": true,
-   "time": 0.5335363750346005,
+   "time": 0.39527166599873453,
    "risch_solved": true,
    "risch_leaves": 21,
-   "risch_time": 0.14545883296523243
+   "risch_time": 0.11172637506388128
   },
   {
    "i": 50,
@@ -673,10 +676,10 @@
    "integrate": "(3 * tan(3 * x + 2) * (tan(sin(x^2 + x) / 2)^2 + 1)^2 - 4 * x * tan(sin(x^2 + x) / 2)^2 * (x + 1)) / (x * (tan(sin(x^2 + x) / 2)^2 + 1)^2 * (x + 1))",
    "leaves_R": 71,
    "solved": true,
-   "time": 6.655068916967139,
+   "time": 1.866122541949153,
    "risch_solved": true,
    "risch_leaves": 48,
-   "risch_time": 5.586161541985348
+   "risch_time": 1.1116865000221878
   },
   {
    "i": 51,
@@ -686,10 +689,10 @@
    "integrate": "x * sin(x) / 2",
    "leaves_R": 7,
    "solved": true,
-   "time": 0.0007010410772636533,
+   "time": 0.0008270420366898179,
    "risch_solved": true,
    "risch_leaves": 7,
-   "risch_time": 0.004087917041033506
+   "risch_time": 0.003450667019933462
   },
   {
    "i": 52,
@@ -699,10 +702,10 @@
    "integrate": "3 * x * cos(2 * exp(x^2 + x))",
    "leaves_R": 13,
    "solved": true,
-   "time": 0.16829270799644291,
+   "time": 0.12267333304043859,
    "risch_solved": true,
    "risch_leaves": 13,
-   "risch_time": 0.03937545802909881
+   "risch_time": 0.029584874981082976
   },
   {
    "i": 53,
@@ -712,10 +715,10 @@
    "integrate": "sin(x + 1) / 2",
    "leaves_R": 8,
    "solved": true,
-   "time": 0.000713458051905036,
+   "time": 0.0007552499882876873,
    "risch_solved": true,
    "risch_leaves": 8,
-   "risch_time": 0.00488870800472796
+   "risch_time": 0.003498416976071894
   },
   {
    "i": 54,
@@ -725,10 +728,10 @@
    "integrate": "x * (3 * x + 2) - cos(tan(x + 1/2))",
    "leaves_R": 17,
    "solved": true,
-   "time": 0.003032541018910706,
+   "time": 0.002572790952399373,
    "risch_solved": true,
    "risch_leaves": 17,
-   "risch_time": 0.13818204100243747
+   "risch_time": 0.09888387494720519
   },
   {
    "i": 55,
@@ -738,10 +741,10 @@
    "integrate": "2 * x^2 + 2 * x",
    "leaves_R": 9,
    "solved": true,
-   "time": 0.0001585420686751604,
+   "time": 0.00011720904149115086,
    "risch_solved": true,
    "risch_leaves": 6,
-   "risch_time": 0.0005043330602347851
+   "risch_time": 0.00030229100957512856
   },
   {
    "i": 56,
@@ -751,10 +754,10 @@
    "integrate": "(8 - 6 * x * (tan(atan(x^3) / 2)^2 - 1)) / (tan(atan(x^3) / 2)^2 + 1)",
    "leaves_R": 34,
    "solved": true,
-   "time": 0.21175554092042148,
+   "time": 0.15274062496609986,
    "risch_solved": true,
    "risch_leaves": 34,
-   "risch_time": 0.030023000086657703
+   "risch_time": 0.022031459026038647
   },
   {
    "i": 57,
@@ -764,23 +767,23 @@
    "integrate": "atan(x^3) * (3 * x + 2) - x^2 + x",
    "leaves_R": 17,
    "solved": true,
-   "time": 0.019436375005170703,
+   "time": 0.015104082995094359,
    "risch_solved": true,
    "risch_leaves": 17,
-   "risch_time": 0.01925124996341765
+   "risch_time": 0.014345083036459982
   },
   {
    "i": 58,
    "F": "3 * log(atan(x - 1))",
    "f": "3 / (atan(x - 1) * ((x - 1)^2 + 1))",
    "leaves_F": 7,
-   "integrate": "3 * log(atan(x - 1))",
-   "leaves_R": 7,
+   "integrate": "3 * log(atan(x - 1)^2) / 2",
+   "leaves_R": 11,
    "solved": true,
-   "time": 0.00048575003165751696,
+   "time": 0.0035238340497016907,
    "risch_solved": true,
    "risch_leaves": 7,
-   "risch_time": 0.003352375002577901
+   "risch_time": 0.0023247499484568834
   },
   {
    "i": 59,
@@ -790,10 +793,10 @@
    "integrate": "-log(2 * tan(4 * x + 2)) * sin(x - 1)",
    "leaves_R": 15,
    "solved": true,
-   "time": 10.922992249950767,
+   "time": 8.988308624946512,
    "risch_solved": true,
    "risch_leaves": 15,
-   "risch_time": 4.008321916102432
+   "risch_time": 4.004577166982926
   },
   {
    "i": 60,
@@ -803,10 +806,10 @@
    "integrate": "-atan(x^2) * sin(exp(3 * x + 2)) / 2",
    "leaves_R": 16,
    "solved": true,
-   "time": 0.13853595906402916,
+   "time": 0.10496987495571375,
    "risch_solved": true,
    "risch_leaves": 16,
-   "risch_time": 0.05081283301115036
+   "risch_time": 0.03834158298559487
   },
   {
    "i": 61,
@@ -816,10 +819,10 @@
    "integrate": "3 * atan(x^2) - 2 / x",
    "leaves_R": 12,
    "solved": true,
-   "time": 0.000303708016872406,
+   "time": 0.0008211249951273203,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 0.002366290893405676
+   "risch_time": 0.0018953329417854548
   },
   {
    "i": 62,
@@ -829,10 +832,10 @@
    "integrate": "4 * x^2 + 6 * x",
    "leaves_R": 9,
    "solved": true,
-   "time": 0.00013183406554162502,
+   "time": 0.00011212495155632496,
    "risch_solved": true,
    "risch_leaves": 8,
-   "risch_time": 0.00043408304918557405
+   "risch_time": 0.0003434580285102129
   },
   {
    "i": 63,
@@ -842,10 +845,10 @@
    "integrate": "3 * sin(x^2 + 1) / x",
    "leaves_R": 11,
    "solved": true,
-   "time": 0.021725624916143715,
+   "time": 0.01707158307544887,
    "risch_solved": true,
    "risch_leaves": 11,
-   "risch_time": 0.009445458999834955
+   "risch_time": 0.007188708055764437
   },
   {
    "i": 64,
@@ -855,10 +858,10 @@
    "integrate": "sin(x^2 + x)",
    "leaves_R": 6,
    "solved": true,
-   "time": 0.001108083059079945,
+   "time": 0.0009243329986929893,
    "risch_solved": true,
    "risch_leaves": 6,
-   "risch_time": 0.00798804103396833
+   "risch_time": 0.006111500086262822
   },
   {
    "i": 65,
@@ -868,10 +871,10 @@
    "integrate": "(atan(2 * (x - 1)) * (4 * x^2 + 4 * x - 7) + 8 * atan(exp(3 * x + 2)) + 7 * atan(2 * x - 2) + 3 * log(4 * x^2 - 8 * x + 5) - 3 * log(4 * (x - 1)^2 + 1) + 2) / 8",
    "leaves_R": 66,
    "solved": true,
-   "time": 0.03333358303643763,
+   "time": 0.02520179096609354,
    "risch_solved": true,
    "risch_leaves": 23,
-   "risch_time": 0.05090254102833569
+   "risch_time": 0.040172041044570506
   },
   {
    "i": 66,
@@ -881,10 +884,10 @@
    "integrate": "sin(3 * x + 2) / (2 * cos(3 * x + 2))",
    "leaves_R": 18,
    "solved": true,
-   "time": 0.003253165981732309,
+   "time": 0.003218166995793581,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.005614166962914169
+   "risch_time": 0.0033760409569367766
   },
   {
    "i": 67,
@@ -894,10 +897,10 @@
    "integrate": "cos(x) / 2 + sin(2 * x + 1)",
    "leaves_R": 13,
    "solved": true,
-   "time": 0.0016279160045087337,
+   "time": 0.0012136250734329224,
    "risch_solved": true,
    "risch_leaves": 13,
-   "risch_time": 0.08721479203086346
+   "risch_time": 0.06591145892161876
   },
   {
    "i": 68,
@@ -907,10 +910,10 @@
    "integrate": "cos(2 * x^3)^2",
    "leaves_R": 8,
    "solved": true,
-   "time": 0.0012240420328453183,
+   "time": 0.0016449999529868364,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.005614000023342669
+   "risch_time": 0.004220957984216511
   },
   {
    "i": 69,
@@ -920,10 +923,10 @@
    "integrate": "2 * x^2 + x",
    "leaves_R": 7,
    "solved": true,
-   "time": 8.179200813174248e-05,
+   "time": 9.458302520215511e-05,
    "risch_solved": true,
    "risch_leaves": 7,
-   "risch_time": 0.0003214169992133975
+   "risch_time": 0.0002670829417183995
   },
   {
    "i": 70,
@@ -933,10 +936,10 @@
    "integrate": "x^2 / 2 + 3 * atan(4 * x)",
    "leaves_R": 14,
    "solved": true,
-   "time": 0.00023779203183948994,
+   "time": 0.00048820790834724903,
    "risch_solved": true,
    "risch_leaves": 14,
-   "risch_time": 0.0014192089438438416
+   "risch_time": 0.0012284170370548964
   },
   {
    "i": 71,
@@ -946,9 +949,9 @@
    "integrate": "2 * x * log((x^2 + 1) / 2) + 3 * log(x^2 + 1)^2",
    "leaves_R": 24,
    "solved": true,
-   "time": 0.0025953330332413316,
+   "time": 0.0016717499820515513,
    "risch_solved": false,
-   "risch_time": 0.0037323329597711563
+   "risch_time": 0.0028594169998541474
   },
   {
    "i": 72,
@@ -958,10 +961,10 @@
    "integrate": "3 * atan(atan(2 * x)) * exp(x^2)",
    "leaves_R": 12,
    "solved": true,
-   "time": 0.06721599993761629,
+   "time": 0.046231084037572145,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 0.029801291995681822
+   "risch_time": 0.02001874998677522
   },
   {
    "i": 73,
@@ -971,23 +974,23 @@
    "integrate": "-2 * x",
    "leaves_R": 3,
    "solved": true,
-   "time": 4.8625050112605095e-05,
+   "time": 5.7541998103260994e-05,
    "risch_solved": true,
    "risch_leaves": 3,
-   "risch_time": 0.00010758405551314354
+   "risch_time": 8.737493772059679e-05
   },
   {
    "i": 74,
    "F": "2 * log(sin(2 * x + 1)) * (x + 1) + 2 * log(2 * x)^2",
    "f": "4 * cos(2 * x + 1) * (x + 1) / sin(2 * x + 1) + 2 * log(sin(2 * x + 1)) + 4 * log(2 * x) / x",
    "leaves_F": 21,
-   "integrate": "2 * (log(sin(2 * x + 1)) * (x + 1) + log(2 * x)^2)",
-   "leaves_R": 20,
+   "integrate": "2 * x * log(sin(2 * x + 1)) + 2 * log(2 * x)^2 + log(sin(2 * x + 1)^2)",
+   "leaves_R": 28,
    "solved": true,
-   "time": 0.043918458046391606,
+   "time": 0.03609225002583116,
    "risch_solved": true,
    "risch_leaves": 20,
-   "risch_time": 0.020483665983192623
+   "risch_time": 0.014171959017403424
   },
   {
    "i": 75,
@@ -997,10 +1000,10 @@
    "integrate": "-3 * x^3 - 5 * x^2 - 3 * x - 2 / (x - 1)",
    "leaves_R": 21,
    "solved": true,
-   "time": 0.00046725000720471144,
+   "time": 0.0004682919243350625,
    "risch_solved": true,
    "risch_leaves": 20,
-   "risch_time": 0.08104958292096853
+   "risch_time": 0.04874125006608665
   },
   {
    "i": 76,
@@ -1010,10 +1013,10 @@
    "integrate": "atan(exp(-2 * x)) / 2",
    "leaves_R": 10,
    "solved": true,
-   "time": 0.003968207980506122,
+   "time": 0.0026173749938607216,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.0017419159412384033
+   "risch_time": 0.0012568749953061342
   },
   {
    "i": 77,
@@ -1023,10 +1026,10 @@
    "integrate": "-(-2 * (log(2 * x + 1) - 2 * (x + 1) * (log(x + 1) - log(2 * x + 2))) * (2 * x + 1) - 3 * x - 3) / (2 * (x * (2 * x + 3) + 1))",
    "leaves_R": 52,
    "solved": true,
-   "time": 0.16504849994089454,
+   "time": 0.12066220899578184,
    "risch_solved": true,
    "risch_leaves": 24,
-   "risch_time": 0.06013983301818371
+   "risch_time": 0.0441932090325281
   },
   {
    "i": 78,
@@ -1036,10 +1039,10 @@
    "integrate": "atan(2 * x^3)",
    "leaves_R": 6,
    "solved": true,
-   "time": 0.00031049991957843304,
+   "time": 0.000801792019046843,
    "risch_solved": true,
    "risch_leaves": 6,
-   "risch_time": 0.002155583002604544
+   "risch_time": 0.0013799170264974236
   },
   {
    "i": 79,
@@ -1049,10 +1052,10 @@
    "integrate": "3 * tan(x - 1) / (x^2 + x)",
    "leaves_R": 13,
    "solved": true,
-   "time": 0.2855680419597775,
+   "time": 0.19639775005634874,
    "risch_solved": true,
    "risch_leaves": 13,
-   "risch_time": 0.011481915949843824
+   "risch_time": 0.00793345901183784
   },
   {
    "i": 80,
@@ -1062,10 +1065,10 @@
    "integrate": "3 * x^3",
    "leaves_R": 5,
    "solved": true,
-   "time": 0.0001226658932864666,
+   "time": 9.220896754413843e-05,
    "risch_solved": true,
    "risch_leaves": 5,
-   "risch_time": 0.0003045409685000777
+   "risch_time": 0.0001563329715281725
   },
   {
    "i": 81,
@@ -1075,10 +1078,10 @@
    "integrate": "x^2 / 2 + x",
    "leaves_R": 9,
    "solved": true,
-   "time": 9.733298793435097e-05,
+   "time": 8.887506555765867e-05,
    "risch_solved": true,
    "risch_leaves": 8,
-   "risch_time": 0.0005230419337749481
+   "risch_time": 0.0002436250215396285
   },
   {
    "i": 82,
@@ -1088,23 +1091,23 @@
    "integrate": "2 * (atan((sin(4) - sin(2 * x + 2)) / (cos(4) - cos(2 * x + 2))) - atan((sin(4) + sin(2 * x + 2)) / (cos(4) + cos(2 * x + 2))) + log(tan(x - 1)) * sin(2 * sin(x + 1)) / cos(2 * sin(x + 1)))",
    "leaves_R": 75,
    "solved": true,
-   "time": 4.509603708982468,
+   "time": 4.392227291944437,
    "risch_solved": true,
    "risch_leaves": 75,
-   "risch_time": 4.068598833982833
+   "risch_time": 4.050298290909268
   },
   {
    "i": 83,
    "F": "3 * atan(x^2 + x) / (2 * x + 1)",
    "f": "3 / ((x^2 + x)^2 + 1) - 6 * atan(x^2 + x) / (2 * x + 1)^2",
    "leaves_F": 15,
-   "integrate": "-3 * (2 * sqrt(17) * x * atan((2 * x + 1) * (sqrt(17) / 272 + 1/16) * sqrt(34 * sqrt(17) - 34) - sqrt(17) / 4 - 1/4) * sqrt(34 * sqrt(17) - 34) + 2 * sqrt(17) * x * atan((2 * x + 1) * (sqrt(17) / 272 + 1/16) * sqrt(34 * sqrt(17) - 34) + sqrt(17) / 4 + 1/4) * sqrt(34 * sqrt(17) - 34) + 2 * x * atan((2 * x + 1) * (sqrt(17) / 272 + 1/16) * sqrt(34 * sqrt(17) - 34) - sqrt(17) / 4 - 1/4) * sqrt(34 * sqrt(17) - 34) + 2 * x * atan((2 * x + 1) * (sqrt(17) / 272 + 1/16) * sqrt(34 * sqrt(17) - 34) + sqrt(17) / 4 + 1/4) * sqrt(34 * sqrt(17) - 34) - 4 * x * log((2 * x + 1) * (-sqrt(17) / 68 - 1/4) * sqrt(34 * sqrt(17) - 34) + (2 * x + 1)^2 + sqrt(17)) * sqrt(34 * sqrt(17) - 34) + 4 * x * log((2 * x + 1) * (sqrt(17) / 68 + 1/4) * sqrt(34 * sqrt(17) - 34) + (2 * x + 1)^2 + sqrt(17)) * sqrt(34 * sqrt(17) - 34) + sqrt(17) * atan((2 * x + 1) * (sqrt(17) / 272 + 1/16) * sqrt(34 * sqrt(17) - 34) - sqrt(17) / 4 - 1/4) * sqrt(34 * sqrt(17) - 34) + sqrt(17) * atan((2 * x + 1) * (sqrt(17) / 272 + 1/16) * sqrt(34 * sqrt(17) - 34) + sqrt(17) / 4 + 1/4) * sqrt(34 * sqrt(17) - 34) - 272 * x * rootSum(t^4 + 2 * t^3 + t^2 + 1, log(x - t) / (4 * t^3 + 6 * t^2 + 2 * t), t) + atan((2 * x + 1) * (sqrt(17) / 272 + 1/16) * sqrt(34 * sqrt(17) - 34) - sqrt(17) / 4 - 1/4) * sqrt(34 * sqrt(17) - 34) + atan((2 * x + 1) * (sqrt(17) / 272 + 1/16) * sqrt(34 * sqrt(17) - 34) + sqrt(17) / 4 + 1/4) * sqrt(34 * sqrt(17) - 34) - 2 * log((2 * x + 1) * (-sqrt(17) / 68 - 1/4) * sqrt(34 * sqrt(17) - 34) + (2 * x + 1)^2 + sqrt(17)) * sqrt(34 * sqrt(17) - 34) + 2 * log((2 * x + 1) * (sqrt(17) / 68 + 1/4) * sqrt(34 * sqrt(17) - 34) + (2 * x + 1)^2 + sqrt(17)) * sqrt(34 * sqrt(17) - 34) - 136 * atan((2 * x + 1)^2 / 4 - 1/4) - 136 * rootSum(t^4 + 2 * t^3 + t^2 + 1, log(x - t) / (4 * t^3 + 6 * t^2 + 2 * t), t)) / (136 * (2 * x + 1))",
-   "leaves_R": 865,
+   "integrate": "3 * atan(x^2 + x) / (2 * x + 1)",
+   "leaves_R": 15,
    "solved": true,
-   "time": 0.2036212079692632,
+   "time": 0.10466812504455447,
    "risch_solved": true,
    "risch_leaves": 15,
-   "risch_time": 0.008199624950066209
+   "risch_time": 0.005775457946583629
   },
   {
    "i": 84,
@@ -1114,10 +1117,10 @@
    "integrate": "x^3 * cos(2 * x + 1) / 2 + 3 * exp(-2 * x)",
    "leaves_R": 21,
    "solved": true,
-   "time": 0.002079542027786374,
+   "time": 0.0018783339764922857,
    "risch_solved": true,
    "risch_leaves": 21,
-   "risch_time": 0.09142304200213403
+   "risch_time": 0.07111625000834465
   },
   {
    "i": 85,
@@ -1127,10 +1130,10 @@
    "integrate": "cos(x^2 + x) * (x - 1)",
    "leaves_R": 10,
    "solved": true,
-   "time": 0.08983675006311387,
+   "time": 0.06604470801539719,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.037641750066541135
+   "risch_time": 0.02918275003321469
   },
   {
    "i": 86,
@@ -1140,10 +1143,10 @@
    "integrate": "x",
    "leaves_R": 1,
    "solved": true,
-   "time": 6.0458085499703884e-05,
+   "time": 6.17089681327343e-05,
    "risch_solved": true,
    "risch_leaves": 1,
-   "risch_time": 0.00010075001046061516
+   "risch_time": 7.516704499721527e-05
   },
   {
    "i": 87,
@@ -1153,10 +1156,10 @@
    "integrate": "2 * atan(2 * x) - x * atan(cos(3 * x + 2)) * (x + 1)",
    "leaves_R": 20,
    "solved": true,
-   "time": 4.09770683303941,
+   "time": 1.5694145830348134,
    "risch_solved": true,
    "risch_leaves": 20,
-   "risch_time": 4.034576292033307
+   "risch_time": 1.5246720840223134
   },
   {
    "i": 88,
@@ -1166,10 +1169,10 @@
    "integrate": "log(x^2) * (tan(x) + 2) / 2",
    "leaves_R": 12,
    "solved": true,
-   "time": 0.017043165978975594,
+   "time": 0.013330749934539199,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 0.008738582953810692
+   "risch_time": 0.006999333971180022
   },
   {
    "i": 89,
@@ -1179,10 +1182,10 @@
    "integrate": "3 * tan(x^3) / (x - 1) - exp(2 * x)",
    "leaves_R": 19,
    "solved": true,
-   "time": 0.16699804097879678,
+   "time": 0.12480470899026841,
    "risch_solved": true,
    "risch_leaves": 19,
-   "risch_time": 0.11278512503486127
+   "risch_time": 0.08481699996627867
   },
   {
    "i": 90,
@@ -1192,10 +1195,10 @@
    "integrate": "3 * (4 * x * atan(2 * x + 1) + log(2 * x * (x + 1) + 1) - log(4 * x * (x + 1) + 2)) / 4",
    "leaves_R": 34,
    "solved": true,
-   "time": 0.014620999922044575,
+   "time": 0.010859000030905008,
    "risch_solved": true,
    "risch_leaves": 9,
-   "risch_time": 0.0030921249417588115
+   "risch_time": 0.0023076250217854977
   },
   {
    "i": 91,
@@ -1205,10 +1208,10 @@
    "integrate": "3 * sin((x^2 + 1) / 2) * tan(exp(x^2))",
    "leaves_R": 18,
    "solved": true,
-   "time": 0.3310896250186488,
+   "time": 0.11751600005663931,
    "risch_solved": true,
    "risch_leaves": 18,
-   "risch_time": 0.21446375001687557
+   "risch_time": 0.032329542096704245
   },
   {
    "i": 92,
@@ -1218,10 +1221,10 @@
    "integrate": "(log(2 * x + 1) * (tan(atan(x^3) / 2)^2 + 1) * (3 * x + 2) + 2 * tan(atan(x^3) / 2) * (x^2 + 1)) / (tan(atan(x^3) / 2)^2 + 1)",
    "leaves_R": 58,
    "solved": true,
-   "time": 0.3097068330971524,
+   "time": 0.22761900001205504,
    "risch_solved": true,
    "risch_leaves": 58,
-   "risch_time": 0.10361133399419487
+   "risch_time": 0.07733749994076788
   },
   {
    "i": 93,
@@ -1231,10 +1234,10 @@
    "integrate": "(atan(sin(4 * x + 2)) * (sin(1/2) * tan((2 * x + 1) / 4)^2 + 2 * cos(1/2) * tan((2 * x + 1) / 4) - sin(1/2)) * (cos(x + 1/2) + 1) + 8 * atan(exp(x))) / 4",
    "leaves_R": 67,
    "solved": true,
-   "time": 39.27412183303386,
+   "time": 31.840855499962345,
    "risch_solved": true,
    "risch_leaves": 66,
-   "risch_time": 9.130516625009477
+   "risch_time": 1.7690674170153216
   },
   {
    "i": 94,
@@ -1244,23 +1247,23 @@
    "integrate": "cos(2 * x) / 2",
    "leaves_R": 8,
    "solved": true,
-   "time": 0.0006862080190330744,
+   "time": 0.0007392499828711152,
    "risch_solved": true,
    "risch_leaves": 8,
-   "risch_time": 0.0036187079967930913
+   "risch_time": 0.0028542079962790012
   },
   {
    "i": 95,
    "F": "2 * log(2 * cos(3 * x + 2)) - x - 1",
    "f": "-6 * sin(3 * x + 2) / cos(3 * x + 2) - 1",
    "leaves_F": 16,
-   "integrate": "2 * log(cos(3 * x + 2)) - x",
+   "integrate": "log(cos(6 * x + 4) + 1) - x",
    "leaves_R": 13,
    "solved": true,
-   "time": 0.0018360420363023877,
+   "time": 0.005006083054468036,
    "risch_solved": true,
    "risch_leaves": 13,
-   "risch_time": 0.005838209064677358
+   "risch_time": 0.003760209074243903
   },
   {
    "i": 96,
@@ -1270,10 +1273,10 @@
    "integrate": "x^3 / 2 - log(cos(x^2 + 1)) / (3 * x + 2)",
    "leaves_R": 24,
    "solved": true,
-   "time": 0.059880707995034754,
+   "time": 0.04139233403839171,
    "risch_solved": true,
    "risch_leaves": 24,
-   "risch_time": 0.01345966593362391
+   "risch_time": 0.00759512500371784
   },
   {
    "i": 97,
@@ -1283,10 +1286,10 @@
    "integrate": "3 * log(x)",
    "leaves_R": 4,
    "solved": true,
-   "time": 0.0001111660385504365,
+   "time": 0.00011674989946186543,
    "risch_solved": true,
    "risch_leaves": 4,
-   "risch_time": 0.0004496671026572585
+   "risch_time": 0.0003203330561518669
   },
   {
    "i": 98,
@@ -1296,10 +1299,10 @@
    "integrate": "x * exp(x) + exp(x) / 2",
    "leaves_R": 13,
    "solved": true,
-   "time": 0.000582332955673337,
+   "time": 0.0005401670932769775,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 0.0007611250039190054
+   "risch_time": 0.0005952919600531459
   },
   {
    "i": 99,
@@ -1309,10 +1312,10 @@
    "integrate": "x^2 * atan(cos(x^2)) / 2 + exp(-3 * x - 2) / (x^2 + 1)",
    "leaves_R": 28,
    "solved": true,
-   "time": 4.222460375051014,
+   "time": 1.6605020000133663,
    "risch_solved": true,
    "risch_leaves": 28,
-   "risch_time": 4.1337506249547005
+   "risch_time": 1.5949696670286357
   },
   {
    "i": 100,
@@ -1322,10 +1325,10 @@
    "integrate": "3 * exp(x) * (x - 1)",
    "leaves_R": 8,
    "solved": true,
-   "time": 0.000570832984521985,
+   "time": 0.0005774579476565123,
    "risch_solved": true,
    "risch_leaves": 8,
-   "risch_time": 0.001008374965749681
+   "risch_time": 0.000634959083981812
   },
   {
    "i": 101,
@@ -1335,10 +1338,10 @@
    "integrate": "x - exp(2 * x) * (x^2 + 1)",
    "leaves_R": 14,
    "solved": true,
-   "time": 0.0027009580517187715,
+   "time": 0.0020239580189809203,
    "risch_solved": true,
    "risch_leaves": 14,
-   "risch_time": 0.002761041047051549
+   "risch_time": 0.002108957967720926
   },
   {
    "i": 102,
@@ -1348,10 +1351,10 @@
    "integrate": "4 * x",
    "leaves_R": 3,
    "solved": true,
-   "time": 4.850002005696297e-05,
+   "time": 5.370797589421272e-05,
    "risch_solved": true,
    "risch_leaves": 3,
-   "risch_time": 0.00011216592974960804
+   "risch_time": 7.841701153665781e-05
   },
   {
    "i": 103,
@@ -1361,10 +1364,10 @@
    "integrate": "(x + sin(2 * (x^2 + 1)) / cos(2 * (x^2 + 1))) / 2",
    "leaves_R": 25,
    "solved": true,
-   "time": 0.030044582905247808,
+   "time": 0.022335708956234157,
    "risch_solved": true,
    "risch_leaves": 14,
-   "risch_time": 0.03322945802938193
+   "risch_time": 0.023938999976962805
   },
   {
    "i": 104,
@@ -1374,10 +1377,10 @@
    "integrate": "2 * cos(x)",
    "leaves_R": 4,
    "solved": true,
-   "time": 0.00044791691470891237,
+   "time": 0.0006056249840185046,
    "risch_solved": true,
    "risch_leaves": 4,
-   "risch_time": 0.003056374960578978
+   "risch_time": 0.0023411669535562396
   },
   {
    "i": 105,
@@ -1387,10 +1390,10 @@
    "integrate": "2 * sin(3 * x / 2 + 1) * (2 * x + 1) / cos(3 * x / 2 + 1)",
    "leaves_R": 25,
    "solved": true,
-   "time": 0.03907537495251745,
+   "time": 0.028138583060353994,
    "risch_solved": true,
    "risch_leaves": 15,
-   "risch_time": 0.0370761250378564
+   "risch_time": 0.026725040981546044
   },
   {
    "i": 106,
@@ -1400,10 +1403,10 @@
    "integrate": "x^2 * log(4 * x + 2)",
    "leaves_R": 10,
    "solved": true,
-   "time": 0.0011724591022357345,
+   "time": 0.0008609589422121644,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.0012019580462947488
+   "risch_time": 0.0006815829547122121
   },
   {
    "i": 107,
@@ -1413,10 +1416,10 @@
    "integrate": "exp(2 * x) * sin(x^2 + x)",
    "leaves_R": 12,
    "solved": true,
-   "time": 0.14968508400488645,
+   "time": 0.10638441704213619,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 0.014053334016352892
+   "risch_time": 0.009927042061462998
   },
   {
    "i": 108,
@@ -1426,10 +1429,10 @@
    "integrate": "(cos(2 * cos(2 * x^3)) * (24 * x^3 * sin(6 * x + 2 * cos(2 * x^3) + 4) + 1) - cos(6 * x + 2 * cos(2 * x^3) + 4) * (24 * x^3 * sin(2 * cos(2 * x^3)) - 1) + (cos(2 * cos(2 * x^3)) + cos(6 * x + 2 * cos(2 * x^3) + 4)) * (cos(4 * cos(2 * x^3)) + cos(6 * x + 4) + cos(6 * x + 4 * cos(2 * x^3) + 4)) + (sin(2 * cos(2 * x^3)) + sin(6 * x + 2 * cos(2 * x^3) + 4)) * (sin(4 * cos(2 * x^3)) + sin(6 * x + 4) + sin(6 * x + 4 * cos(2 * x^3) + 4))) / (4 * ((cos(2 * cos(2 * x^3)) + cos(6 * x + 2 * cos(2 * x^3) + 4))^2 + (sin(2 * cos(2 * x^3)) + sin(6 * x + 2 * cos(2 * x^3) + 4))^2))",
    "leaves_R": 233,
    "solved": true,
-   "time": 1.2388615839881822,
+   "time": 0.45062183297704905,
    "risch_solved": true,
-   "risch_leaves": 233,
-   "risch_time": 0.6279442500090227
+   "risch_leaves": 498,
+   "risch_time": 0.02265033300500363
   },
   {
    "i": 109,
@@ -1439,10 +1442,10 @@
    "integrate": "x^6 / 2",
    "leaves_R": 7,
    "solved": true,
-   "time": 7.574993651360273e-05,
+   "time": 0.0001152500044554472,
    "risch_solved": true,
    "risch_leaves": 7,
-   "risch_time": 0.00027541606687009335
+   "risch_time": 0.0001894170418381691
   },
   {
    "i": 110,
@@ -1452,10 +1455,10 @@
    "integrate": "12 * x^2 + 3 * exp(cos(x^3)) * (2 * x + 1)",
    "leaves_R": 19,
    "solved": true,
-   "time": 0.09982295800000429,
+   "time": 0.0756982919992879,
    "risch_solved": true,
    "risch_leaves": 19,
-   "risch_time": 0.014545958023518324
+   "risch_time": 0.010797875002026558
   },
   {
    "i": 111,
@@ -1465,10 +1468,10 @@
    "integrate": "exp(3 * x + 2) * (x^2 + 1) + cos(x - 1) / 2",
    "leaves_R": 22,
    "solved": true,
-   "time": 0.0037257500225678086,
+   "time": 0.002676374977454543,
    "risch_solved": true,
    "risch_leaves": 22,
-   "risch_time": 0.01802325004246086
+   "risch_time": 0.012005083030089736
   },
   {
    "i": 112,
@@ -1478,10 +1481,10 @@
    "integrate": "2 * x * (x + 1) - log(tan(2 * x + 1)) * log(x^3)",
    "leaves_R": 20,
    "solved": true,
-   "time": 0.040489292005077004,
+   "time": 0.028758374974131584,
    "risch_solved": true,
    "risch_leaves": 20,
-   "risch_time": 0.014580708928406239
+   "risch_time": 0.01061537500936538
   },
   {
    "i": 113,
@@ -1491,10 +1494,10 @@
    "integrate": "3 * log(-(x^2 + 1)) * (2 * x + 1) + 2 * tan(x^2 + 1) * (x - 1)",
    "leaves_R": 27,
    "solved": true,
-   "time": 0.09049650002270937,
+   "time": 0.06680708297062665,
    "risch_solved": true,
    "risch_leaves": 27,
-   "risch_time": 0.06737437495030463
+   "risch_time": 0.04837341699749231
   },
   {
    "i": 114,
@@ -1504,10 +1507,10 @@
    "integrate": "(18 * x^4 + 12 * x^3 + sin(x^2 + 1) * (x + 1)) / 2",
    "leaves_R": 25,
    "solved": true,
-   "time": 0.08778850000817329,
+   "time": 0.06468079192563891,
    "risch_solved": true,
    "risch_leaves": 25,
-   "risch_time": 0.02740958402864635
+   "risch_time": 0.018969291006214917
   },
   {
    "i": 115,
@@ -1517,10 +1520,10 @@
    "integrate": "cos(x^2) * sin(x^2) * (cos(1) * cos(x) - sin(1) * sin(x))",
    "leaves_R": 21,
    "solved": true,
-   "time": 0.3113975840387866,
+   "time": 0.22375545802060515,
    "risch_solved": true,
    "risch_leaves": 21,
-   "risch_time": 0.12044629105366766
+   "risch_time": 0.08480249997228384
   },
   {
    "i": 116,
@@ -1530,10 +1533,10 @@
    "integrate": "x^2",
    "leaves_R": 3,
    "solved": true,
-   "time": 0.0001054159365594387,
+   "time": 0.00011249992530792952,
    "risch_solved": true,
    "risch_leaves": 3,
-   "risch_time": 0.00020154204685240984
+   "risch_time": 0.00015170907136052847
   },
   {
    "i": 117,
@@ -1543,10 +1546,10 @@
    "integrate": "2 * atan(tan(x^2 + 1))",
    "leaves_R": 9,
    "solved": true,
-   "time": 0.0015006659086793661,
+   "time": 0.0017862500390037894,
    "risch_solved": true,
    "risch_leaves": 5,
-   "risch_time": 0.003154417034238577
+   "risch_time": 0.0017330830451101065
   },
   {
    "i": 118,
@@ -1556,10 +1559,10 @@
    "integrate": "(exp(x^2 + 1) * (x - 1) - 2 * sin(x^3) / (x + 1)) / 2",
    "leaves_R": 27,
    "solved": true,
-   "time": 0.28494216699618846,
+   "time": 0.19914345804136246,
    "risch_solved": true,
    "risch_leaves": 27,
-   "risch_time": 0.15729899995494634
+   "risch_time": 0.11097212496679276
   },
   {
    "i": 119,
@@ -1569,10 +1572,10 @@
    "integrate": "-x * atan(atan(x)) * (x + 1) - cos(3 * x + 2) * log(2 * x * (x + 1))",
    "leaves_R": 25,
    "solved": true,
-   "time": 0.33443362498655915,
+   "time": 0.2380674999440089,
    "risch_solved": true,
    "risch_leaves": 25,
-   "risch_time": 0.29830445791594684
+   "risch_time": 0.23465458396822214
   },
   {
    "i": 120,
@@ -1582,10 +1585,10 @@
    "integrate": "4 * x^2",
    "leaves_R": 5,
    "solved": true,
-   "time": 0.00012275006156414747,
+   "time": 0.00010983296670019627,
    "risch_solved": true,
    "risch_leaves": 5,
-   "risch_time": 0.0003582919016480446
+   "risch_time": 0.0001828750828281045
   },
   {
    "i": 121,
@@ -1595,10 +1598,10 @@
    "integrate": "3 * exp(2 * exp(x^2 + 1))",
    "leaves_R": 13,
    "solved": true,
-   "time": 0.0008212079992517829,
+   "time": 0.0007893750444054604,
    "risch_solved": true,
    "risch_leaves": 13,
-   "risch_time": 0.0014784580562263727
+   "risch_time": 0.0009144170908257365
   },
   {
    "i": 122,
@@ -1608,10 +1611,10 @@
    "integrate": "exp(2 * x + 1) / 2",
    "leaves_R": 11,
    "solved": true,
-   "time": 0.0003160829655826092,
+   "time": 0.0003304160200059414,
    "risch_solved": true,
    "risch_leaves": 11,
-   "risch_time": 0.0004069580463692546
+   "risch_time": 0.00034379097633063793
   },
   {
    "i": 123,
@@ -1621,10 +1624,10 @@
    "integrate": "-atan(x^3)",
    "leaves_R": 6,
    "solved": true,
-   "time": 0.0002345420653000474,
+   "time": 0.0007042090874165297,
    "risch_solved": true,
    "risch_leaves": 6,
-   "risch_time": 0.0018366669537499547
+   "risch_time": 0.0013233749195933342
   },
   {
    "i": 124,
@@ -1634,10 +1637,10 @@
    "integrate": "2 * exp(4 * x + 2) - atan(x) * sin(x - 1)",
    "leaves_R": 18,
    "solved": true,
-   "time": 0.12091162498109043,
+   "time": 0.07717345794662833,
    "risch_solved": true,
    "risch_leaves": 18,
-   "risch_time": 0.03453537495806813
+   "risch_time": 0.028479250031523407
   },
   {
    "i": 125,
@@ -1647,10 +1650,10 @@
    "integrate": "x^2 * atan(2 * log(x^2 + x))",
    "leaves_R": 13,
    "solved": true,
-   "time": 0.02141845808364451,
+   "time": 0.015320708975195885,
    "risch_solved": true,
    "risch_leaves": 13,
-   "risch_time": 0.009523125016130507
+   "risch_time": 0.007739916909486055
   },
   {
    "i": 126,
@@ -1660,21 +1663,22 @@
    "integrate": "-x * log(x^2)",
    "leaves_R": 7,
    "solved": true,
-   "time": 0.000279792002402246,
+   "time": 0.00030645797960460186,
    "risch_solved": true,
    "risch_leaves": 7,
-   "risch_time": 0.00041079195216298103
+   "risch_time": 0.0003385420423001051
   },
   {
    "i": 127,
    "F": "sin(x + 1) / (3 * x + 2) - x * tan(atan(x^2))",
    "f": "cos(x + 1) / (3 * x + 2) - tan(atan(x^2)) - 2 * x^2 / (cos(atan(x^2))^2 * (x^4 + 1)) - 3 * sin(x + 1) / (3 * x + 2)^2",
    "leaves_F": 21,
-   "solved": false,
-   "error": "UnsupportedDomainError: integrate: no antiderivative found for cos(x + 1) / (3 * x + 2) - tan(atan(x^2)) - 2 * x^2 / (cos(atan(x^2))^2 * (x^4 + 1)) - 3 * sin(x + 1) / (3 * x + 2)^2",
-   "time": 1.663897707941942,
+   "integrate": "sin(x + 1) / (3 * x + 2) - x^3",
+   "leaves_R": 18,
+   "solved": true,
+   "time": 0.1596838750410825,
    "risch_solved": false,
-   "risch_time": 1.6491177079733461
+   "risch_time": 1.1957641249755397
   },
   {
    "i": 128,
@@ -1684,10 +1688,10 @@
    "integrate": "2 * x^4 + x^3 - 3 * cos(x^3)^2",
    "leaves_R": 17,
    "solved": true,
-   "time": 0.0025040420005097985,
+   "time": 0.002295584068633616,
    "risch_solved": true,
    "risch_leaves": 19,
-   "risch_time": 0.04213549999985844
+   "risch_time": 0.03170874994248152
   },
   {
    "i": 129,
@@ -1697,10 +1701,10 @@
    "integrate": "-x^3 * tan(2 * x + 1)",
    "leaves_R": 11,
    "solved": true,
-   "time": 0.026172750047408044,
+   "time": 0.019017832935787737,
    "risch_solved": true,
    "risch_leaves": 11,
-   "risch_time": 0.00618070806376636
+   "risch_time": 0.004972374998033047
   },
   {
    "i": 130,
@@ -1710,10 +1714,10 @@
    "integrate": "tan(x^2 + x) * (x - 1) + exp(2 * x + 1) / x",
    "leaves_R": 22,
    "solved": true,
-   "time": 0.15854374994523823,
+   "time": 0.12278158299159259,
    "risch_solved": true,
    "risch_leaves": 22,
-   "risch_time": 0.11629587493371218
+   "risch_time": 0.08742016705218703
   },
   {
    "i": 131,
@@ -1723,10 +1727,10 @@
    "integrate": "3 * x^3 + 3 * x^2 + 13 * x / 4 + 5 / (8 * (2 * x + 1))",
    "leaves_R": 27,
    "solved": true,
-   "time": 0.00040545803494751453,
+   "time": 0.0005328330444172025,
    "risch_solved": true,
    "risch_leaves": 25,
-   "risch_time": 0.04611291701439768
+   "risch_time": 0.03797887498512864
   },
   {
    "i": 132,
@@ -1736,10 +1740,10 @@
    "integrate": "-tan(x^3)^2",
    "leaves_R": 8,
    "solved": true,
-   "time": 0.00097287492826581,
+   "time": 0.0010826659854501486,
    "risch_solved": true,
    "risch_leaves": 8,
-   "risch_time": 0.005743833025917411
+   "risch_time": 0.00431916699744761
   },
   {
    "i": 133,
@@ -1749,10 +1753,10 @@
    "integrate": "sin(x + 1)",
    "leaves_R": 4,
    "solved": true,
-   "time": 0.0005936669185757637,
+   "time": 0.0006184169324114919,
    "risch_solved": true,
    "risch_leaves": 4,
-   "risch_time": 0.003838457982055843
+   "risch_time": 0.003704290953464806
   },
   {
    "i": 134,
@@ -1762,10 +1766,10 @@
    "integrate": "x / 2 + 3 * cos(x^2)",
    "leaves_R": 12,
    "solved": true,
-   "time": 0.0009774579666554928,
+   "time": 0.0010140839731320739,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 0.004159957985393703
+   "risch_time": 0.0035240420838817954
   },
   {
    "i": 135,
@@ -1775,10 +1779,10 @@
    "integrate": "2 * x^2 * sin(2 * x) / cos(2 * x) + atan(x^2) / 2",
    "leaves_R": 24,
    "solved": true,
-   "time": 0.021385708008892834,
+   "time": 0.018506666063331068,
    "risch_solved": true,
    "risch_leaves": 24,
-   "risch_time": 0.011066167033277452
+   "risch_time": 0.009267417015507817
   },
   {
    "i": 136,
@@ -1788,10 +1792,10 @@
    "integrate": "2 * sin(x^3) / x^3",
    "leaves_R": 9,
    "solved": true,
-   "time": 0.042451541987247765,
+   "time": 0.029492874979041517,
    "risch_solved": true,
    "risch_leaves": 9,
-   "risch_time": 0.009117541019804776
+   "risch_time": 0.0058470830554142594
   },
   {
    "i": 137,
@@ -1801,10 +1805,10 @@
    "integrate": "x * log(log(x + 1)) + cos(2 * x + 2)",
    "leaves_R": 14,
    "solved": true,
-   "time": 0.023368417052552104,
+   "time": 0.018493957933969796,
    "risch_solved": true,
    "risch_leaves": 14,
-   "risch_time": 0.02637220802716911
+   "risch_time": 0.021765958983451128
   },
   {
    "i": 138,
@@ -1814,10 +1818,10 @@
    "integrate": "(sin(x^3 / 2 + 4 * cos(x + 1)) * (2 * x * cos(x^3 / 2) - 3 * cos(x^3) + 3 * cos(4 * cos(x + 1)) - 3 * cos(x^3 + 4 * cos(x + 1)) + 3) - sin(x^3 / 2) * (2 * x * cos(x^3 / 2 + 4 * cos(x + 1)) + 3 * cos(x^3) - 3 * cos(4 * cos(x + 1)) + 3 * cos(x^3 + 4 * cos(x + 1)) - 3) + 3 * (cos(x^3 / 2) + cos(x^3 / 2 + 4 * cos(x + 1))) * (sin(x^3) - sin(4 * cos(x + 1)) + sin(x^3 + 4 * cos(x + 1)))) / (2 * x * ((cos(x^3 / 2) + cos(x^3 / 2 + 4 * cos(x + 1)))^2 + (sin(x^3 / 2) + sin(x^3 / 2 + 4 * cos(x + 1)))^2))",
    "leaves_R": 229,
    "solved": true,
-   "time": 0.6871460829861462,
+   "time": 0.26988625002559274,
    "risch_solved": true,
-   "risch_leaves": 229,
-   "risch_time": 0.3553919999394566
+   "risch_leaves": 475,
+   "risch_time": 0.023187584010884166
   },
   {
    "i": 139,
@@ -1827,10 +1831,10 @@
    "integrate": "2 * x",
    "leaves_R": 3,
    "solved": true,
-   "time": 5.358399357646704e-05,
+   "time": 7.954193279147148e-05,
    "risch_solved": true,
    "risch_leaves": 3,
-   "risch_time": 0.00012800004333257675
+   "risch_time": 0.00011604209430515766
   },
   {
    "i": 140,
@@ -1840,10 +1844,10 @@
    "integrate": "2 * exp(-2 * x - 1)",
    "leaves_R": 9,
    "solved": true,
-   "time": 0.0012722500832751393,
+   "time": 0.0010391250252723694,
    "risch_solved": true,
    "risch_leaves": 9,
-   "risch_time": 0.0007887920364737511
+   "risch_time": 0.0005071250488981605
   },
   {
    "i": 141,
@@ -1853,10 +1857,10 @@
    "integrate": "x^3 * cos(x^2 + x) + 2 * cos(3 * x + 2) / (3 * x + 2)",
    "leaves_R": 26,
    "solved": true,
-   "time": 0.6749432920478284,
+   "time": 0.47644237498752773,
    "risch_solved": true,
    "risch_leaves": 26,
-   "risch_time": 0.5518058340530843
+   "risch_time": 0.389266167068854
   },
   {
    "i": 142,
@@ -1866,10 +1870,10 @@
    "integrate": "sin(x - 1) * (x + 1)",
    "leaves_R": 8,
    "solved": true,
-   "time": 0.0013964580139145255,
+   "time": 0.0012420830316841602,
    "risch_solved": true,
    "risch_leaves": 8,
-   "risch_time": 0.008932791999541223
+   "risch_time": 0.0061956660356372595
   },
   {
    "i": 143,
@@ -1879,10 +1883,10 @@
    "integrate": "9 * x^4 + 6 * x^3",
    "leaves_R": 11,
    "solved": true,
-   "time": 0.00011966598685830832,
+   "time": 0.0001580830430611968,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.0004919169005006552
+   "risch_time": 0.0004747080383822322
   },
   {
    "i": 144,
@@ -1892,10 +1896,10 @@
    "integrate": "-6 * x * atan(sin(x^2 / 2))",
    "leaves_R": 12,
    "solved": true,
-   "time": 3.1223206659778953,
+   "time": 1.5406400409992784,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 3.212970709078945
+   "risch_time": 1.5118505000136793
   },
   {
    "i": 145,
@@ -1905,10 +1909,10 @@
    "integrate": "x * (x - 2) + 3 * sin(cos(x)) * (x^2 + 1) / cos(cos(x))",
    "leaves_R": 21,
    "solved": true,
-   "time": 0.08388475002720952,
+   "time": 0.06099666701629758,
    "risch_solved": true,
    "risch_leaves": 21,
-   "risch_time": 0.041353749926202
+   "risch_time": 0.03145504207350314
   },
   {
    "i": 146,
@@ -1918,10 +1922,10 @@
    "integrate": "(4 * x * tan(atan(x^3) / 2)^2 + tan(2 * x + 1) * (x^2 + 1) * (tan(atan(x^3) / 2)^2 + 1) - 4 * x - 4) / (2 * (tan(atan(x^3) / 2)^2 + 1))",
    "leaves_R": 63,
    "solved": true,
-   "time": 0.3885249170707539,
+   "time": 0.2777885829564184,
    "risch_solved": true,
    "risch_leaves": 63,
-   "risch_time": 0.14840566704515368
+   "risch_time": 0.10938666702713817
   },
   {
    "i": 147,
@@ -1931,10 +1935,10 @@
    "integrate": "x^2 * (2 * x * log(x^2 + 1) - sin(exp(2 * x)))",
    "leaves_R": 22,
    "solved": true,
-   "time": 0.11022324999794364,
+   "time": 0.08214537508320063,
    "risch_solved": true,
    "risch_leaves": 22,
-   "risch_time": 0.06871262495405972
+   "risch_time": 0.04920391703490168
   },
   {
    "i": 148,
@@ -1944,10 +1948,10 @@
    "integrate": "-sin(x + 1) / cos(x + 1)",
    "leaves_R": 12,
    "solved": true,
-   "time": 0.003907582955434918,
+   "time": 0.0028915000148117542,
    "risch_solved": true,
    "risch_leaves": 6,
-   "risch_time": 0.00419137510471046
+   "risch_time": 0.0030331250745803118
   },
   {
    "i": 149,
@@ -1957,10 +1961,10 @@
    "integrate": "exp(cos(2 * (x^2 + 1)))",
    "leaves_R": 10,
    "solved": true,
-   "time": 0.001113541075028479,
+   "time": 0.0010252080392092466,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.006275499938055873
+   "risch_time": 0.004659958998672664
   },
   {
    "i": 150,
@@ -1970,10 +1974,10 @@
    "integrate": "4 * x * sin(x^3 / 2)",
    "leaves_R": 11,
    "solved": true,
-   "time": 0.03249608294572681,
+   "time": 0.022547125001437962,
    "risch_solved": true,
    "risch_leaves": 11,
-   "risch_time": 0.005652416963130236
+   "risch_time": 0.004105458036065102
   },
   {
    "i": 151,
@@ -1983,10 +1987,10 @@
    "integrate": "(cos(x) * (3 * x^2 - cos(1) - 3) + sin(1) * sin(x)) / (x - 1)",
    "leaves_R": 26,
    "solved": true,
-   "time": 0.3118781669763848,
+   "time": 0.24147112504579127,
    "risch_solved": true,
    "risch_leaves": 26,
-   "risch_time": 0.19011820806190372
+   "risch_time": 0.14476362499408424
   },
   {
    "i": 152,
@@ -1996,10 +2000,10 @@
    "integrate": "-2 * cos(x^3)^2",
    "leaves_R": 8,
    "solved": true,
-   "time": 0.0009889999637380242,
+   "time": 0.0011178329586982727,
    "risch_solved": true,
    "risch_leaves": 8,
-   "risch_time": 0.0053215420339256525
+   "risch_time": 0.004894166020676494
   },
   {
    "i": 153,
@@ -2009,10 +2013,10 @@
    "integrate": "(atan(x) * cos(2) * (sin(2) * (sin(2 * x) + sin(4 * x)) - cos(2) * (cos(2 * x) + cos(4 * x))) - 2 * sin(3 * x)) / (cos(3 * x) + cos(3 * x + 4))",
    "leaves_R": 52,
    "solved": true,
-   "time": 3.0151304999599233,
+   "time": 1.9988516250159591,
    "risch_solved": true,
    "risch_leaves": 52,
-   "risch_time": 2.7740892919246107
+   "risch_time": 1.898963457904756
   },
   {
    "i": 154,
@@ -2022,23 +2026,23 @@
    "integrate": "2 * x^4 + 4 * x^2 - tan(x - 1) / (x^2 + 1) - 4",
    "leaves_R": 25,
    "solved": true,
-   "time": 0.23558120790403336,
+   "time": 0.16559095797128975,
    "risch_solved": true,
    "risch_leaves": 25,
-   "risch_time": 0.10491866699885577
+   "risch_time": 0.08185016608331352
   },
   {
    "i": 155,
    "F": "2 * exp(x^2 + x) + log(log(x^2) / 2) / 2",
    "f": "2 * exp(x^2 + x) * (2 * x + 1) + 1 / (x * log(x^2))",
    "leaves_F": 23,
-   "integrate": "2 * exp(x^2 + x) + log(log(x^2)) / 2",
-   "leaves_R": 19,
+   "integrate": "2 * exp(x^2 + x) + log(log(x^2)^2) / 4",
+   "leaves_R": 21,
    "solved": true,
-   "time": 0.0019909170223399997,
+   "time": 0.0047518330393359065,
    "risch_solved": true,
    "risch_leaves": 19,
-   "risch_time": 0.00218487496022135
+   "risch_time": 0.0018252079607918859
   },
   {
    "i": 156,
@@ -2048,10 +2052,10 @@
    "integrate": "atan(cos(2 * x + 1)) * (2 * x + 1) + 2 * log(3 * x + 2) * (x^2 + 1)",
    "leaves_R": 27,
    "solved": true,
-   "time": 0.08459041698370129,
+   "time": 0.06278537504840642,
    "risch_solved": true,
    "risch_leaves": 27,
-   "risch_time": 0.047070333966985345
+   "risch_time": 0.03416104207281023
   },
   {
    "i": 157,
@@ -2061,10 +2065,10 @@
    "integrate": "x + log(x)",
    "leaves_R": 4,
    "solved": true,
-   "time": 0.0002227920340374112,
+   "time": 0.00023083295673131943,
    "risch_solved": true,
    "risch_leaves": 4,
-   "risch_time": 0.0007685410091653466
+   "risch_time": 0.00037895794957876205
   },
   {
    "i": 158,
@@ -2074,10 +2078,10 @@
    "integrate": "2 * x * (x + 1) + sin(x) * (3 * x + 2)",
    "leaves_R": 15,
    "solved": true,
-   "time": 0.003324875026009977,
+   "time": 0.002964541083201766,
    "risch_solved": true,
    "risch_leaves": 15,
-   "risch_time": 0.011775542050600052
+   "risch_time": 0.009212292032316327
   },
   {
    "i": 159,
@@ -2087,10 +2091,10 @@
    "integrate": "-3 * x * sin(x - 1)",
    "leaves_R": 7,
    "solved": true,
-   "time": 0.0010130420560017228,
+   "time": 0.0009028339991346002,
    "risch_solved": true,
    "risch_leaves": 7,
-   "risch_time": 0.006914125056937337
+   "risch_time": 0.004323333036154509
   },
   {
    "i": 160,
@@ -2100,10 +2104,10 @@
    "integrate": "x^2 / 2 + x / 2 + 2 * log(x - 1)",
    "leaves_R": 19,
    "solved": true,
-   "time": 0.000250832992605865,
+   "time": 0.00028212496545165777,
    "risch_solved": true,
    "risch_leaves": 15,
-   "risch_time": 0.0013312500668689609
+   "risch_time": 0.00101666699629277
   },
   {
    "i": 161,
@@ -2113,10 +2117,10 @@
    "integrate": "(cos(x^2 + x) * ((3 * x + 2) * (log((3 * x + 2) / 3) - log(3 * x + 2)) + 2 * log(x)) + 2 * sin(x^2 + x) * (3 * x + 2)) / (4 * cos(x * (x + 1)) * (3 * x + 2))",
    "leaves_R": 70,
    "solved": true,
-   "time": 0.1769739999435842,
+   "time": 0.12024075002409518,
    "risch_solved": true,
    "risch_leaves": 21,
-   "risch_time": 0.07299187500029802
+   "risch_time": 0.055626625078730285
   },
   {
    "i": 162,
@@ -2126,10 +2130,10 @@
    "integrate": "x * (tan(tan(x^2 + 1) / 2)^2 - 1) / (tan(tan(x^2 + 1) / 2)^2 + 1) - tan(exp(-2 * x - 1))",
    "leaves_R": 45,
    "solved": true,
-   "time": 1.4132089579943568,
+   "time": 0.8761984999291599,
    "risch_solved": true,
    "risch_leaves": 45,
-   "risch_time": 0.5130337500013411
+   "risch_time": 0.23759516701102257
   },
   {
    "i": 163,
@@ -2139,10 +2143,10 @@
    "integrate": "2 * atan(x^2 + x)^2",
    "leaves_R": 10,
    "solved": true,
-   "time": 0.0005634999834001064,
+   "time": 0.0005787919508293271,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.005774082965217531
+   "risch_time": 0.004575042054057121
   },
   {
    "i": 164,
@@ -2152,10 +2156,10 @@
    "integrate": "x * exp(cos(x^3))",
    "leaves_R": 8,
    "solved": true,
-   "time": 0.0519269589567557,
+   "time": 0.03768554201815277,
    "risch_solved": true,
    "risch_leaves": 8,
-   "risch_time": 0.010636209044605494
+   "risch_time": 0.006683874991722405
   },
   {
    "i": 165,
@@ -2165,10 +2169,10 @@
    "integrate": "6 * x^2 - 6 * x",
    "leaves_R": 9,
    "solved": true,
-   "time": 0.00010070810094475746,
+   "time": 0.0001010410487651825,
    "risch_solved": true,
    "risch_leaves": 6,
-   "risch_time": 0.0005968339974060655
+   "risch_time": 0.00029570807237178087
   },
   {
    "i": 166,
@@ -2178,10 +2182,10 @@
    "integrate": "-sin(x / 2) * (x + 1)",
    "leaves_R": 11,
    "solved": true,
-   "time": 0.001189374946989119,
+   "time": 0.0011077920207753778,
    "risch_solved": true,
    "risch_leaves": 11,
-   "risch_time": 0.0063475839560851455
+   "risch_time": 0.004515749984420836
   },
   {
    "i": 167,
@@ -2191,10 +2195,10 @@
    "integrate": "(4 * x * log(tan(x / 2)) * (x + 1) + atan(exp(x^2)) * (2 * x + 1)) / 2",
    "leaves_R": 30,
    "solved": true,
-   "time": 0.13845670910086483,
+   "time": 0.09657645795959979,
    "risch_solved": true,
    "risch_leaves": 30,
-   "risch_time": 0.08463908301200718
+   "risch_time": 0.059723541024141014
   },
   {
    "i": 168,
@@ -2204,10 +2208,10 @@
    "integrate": "exp(2 * x + 1) * (x + 1)",
    "leaves_R": 11,
    "solved": true,
-   "time": 0.0007823749911040068,
+   "time": 0.0007248340407386422,
    "risch_solved": true,
    "risch_leaves": 11,
-   "risch_time": 0.001125000067986548
+   "risch_time": 0.0007617499213665724
   },
   {
    "i": 169,
@@ -2217,10 +2221,10 @@
    "integrate": "2 * sin((x^2 + 1) / 2) * (3 * x + 2)",
    "leaves_R": 17,
    "solved": true,
-   "time": 0.08002112503163517,
+   "time": 0.054585249978117645,
    "risch_solved": true,
    "risch_leaves": 17,
-   "risch_time": 0.01683395798318088
+   "risch_time": 0.014639207976870239
   },
   {
    "i": 170,
@@ -2230,10 +2234,10 @@
    "integrate": "(x / 2 + 1/2) / x^2",
    "leaves_R": 13,
    "solved": true,
-   "time": 0.00023329199757426977,
+   "time": 0.0002583330497145653,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.00131995789706707
+   "risch_time": 0.0008421669481322169
   },
   {
    "i": 171,
@@ -2243,10 +2247,10 @@
    "integrate": "-(3 * x^2 * (9 * x^2 + 21 * x + 16) * (tan(atan(x) / 4)^2 + 1) - 11 * tan(atan(x) / 4)^2 - 5) / (3 * (tan(atan(x) / 4)^2 + 1) * (3 * x + 2))",
    "leaves_R": 63,
    "solved": true,
-   "time": 0.3717430419055745,
+   "time": 0.26638879207894206,
    "risch_solved": true,
    "risch_leaves": 63,
-   "risch_time": 0.10930250003002584
+   "risch_time": 0.06587725004646927
   },
   {
    "i": 172,
@@ -2256,10 +2260,10 @@
    "integrate": "2 * sin(2 * x) - cos(x + 1) * (x + 1)",
    "leaves_R": 16,
    "solved": true,
-   "time": 0.0029715410200878978,
+   "time": 0.0024070829385891557,
    "risch_solved": true,
    "risch_leaves": 16,
-   "risch_time": 0.20067770907189697
+   "risch_time": 0.14808845799416304
   },
   {
    "i": 173,
@@ -2269,10 +2273,10 @@
    "integrate": "-(4 * atan(2 * x + 1) * (x + 1) - 12 * x + log(2 * x * (x + 1) + 1) - log(4 * x * (x + 1) + 2)) / 4",
    "leaves_R": 39,
    "solved": true,
-   "time": 0.045355708920396864,
+   "time": 0.03489087498746812,
    "risch_solved": true,
    "risch_leaves": 15,
-   "risch_time": 0.009740834007970989
+   "risch_time": 0.007093499996699393
   },
   {
    "i": 174,
@@ -2282,10 +2286,10 @@
    "integrate": "3 * atan(3 * x + 2) * tan(x)",
    "leaves_R": 10,
    "solved": true,
-   "time": 0.07747187500353903,
+   "time": 0.057137500029057264,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.057263666996732354
+   "risch_time": 0.04311095899902284
   },
   {
    "i": 175,
@@ -2295,10 +2299,10 @@
    "integrate": "4 * x * sin(2 * x + 1) - sin(x) / 2 - sin(3 * x) / 2",
    "leaves_R": 24,
    "solved": true,
-   "time": 0.002491957973688841,
+   "time": 0.002391542075201869,
    "risch_solved": true,
    "risch_leaves": 24,
-   "risch_time": 0.6670193339232355
+   "risch_time": 0.4409414998954162
   },
   {
    "i": 176,
@@ -2308,10 +2312,10 @@
    "integrate": "exp(sin(x^3)) * (3 * x + 2)",
    "leaves_R": 12,
    "solved": true,
-   "time": 0.10056391707621515,
+   "time": 0.0686638749903068,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 0.011225542053580284
+   "risch_time": 0.008557041990570724
   },
   {
    "i": 177,
@@ -2321,10 +2325,10 @@
    "integrate": "atan(x^2 + x) * log(x^2 + x) + 4 / (tan(x + 1/2)^2 + 1)",
    "leaves_R": 28,
    "solved": true,
-   "time": 0.2536564590409398,
+   "time": 0.18287512508686632,
    "risch_solved": true,
    "risch_leaves": 28,
-   "risch_time": 0.17048958304803818
+   "risch_time": 0.12499379203654826
   },
   {
    "i": 178,
@@ -2334,10 +2338,10 @@
    "integrate": "-(log(-(3 * x + 2)) * (3 * x + 2) + (10 * x^2 - 3 * log(3 - 3 * x) + 3 * log(x - 1) - 3 * log(3 * x + 2)) * (x - 1)) / (5 * (x - 1))",
    "leaves_R": 56,
    "solved": true,
-   "time": 0.16258404101245105,
+   "time": 0.11925191699992865,
    "risch_solved": true,
    "risch_leaves": 19,
-   "risch_time": 0.012978415936231613
+   "risch_time": 0.009120458038523793
   },
   {
    "i": 179,
@@ -2347,10 +2351,10 @@
    "integrate": "2 * x * log(atan(x^2 + 1)) * (x + 1) + 3 * sin(x)",
    "leaves_R": 18,
    "solved": true,
-   "time": 0.10203691700007766,
+   "time": 0.0747574589913711,
    "risch_solved": true,
    "risch_leaves": 18,
-   "risch_time": 0.07220041600521654
+   "risch_time": 0.05331624997779727
   },
   {
    "i": 180,
@@ -2360,10 +2364,10 @@
    "integrate": "4 * x^3 + 4 * x + sin(2 * x) / cos(2 * x)",
    "leaves_R": 20,
    "solved": true,
-   "time": 0.0064605840016156435,
+   "time": 0.005097791086882353,
    "risch_solved": true,
    "risch_leaves": 13,
-   "risch_time": 0.008328457945026457
+   "risch_time": 0.006301915971562266
   },
   {
    "i": 181,
@@ -2373,10 +2377,10 @@
    "integrate": "-3 * (atan(x) * exp(2 * x + 1) + x)",
    "leaves_R": 14,
    "solved": true,
-   "time": 0.025125500047579408,
+   "time": 0.017314457916654646,
    "risch_solved": true,
    "risch_leaves": 14,
-   "risch_time": 0.006852791993878782
+   "risch_time": 0.0048281250055879354
   },
   {
    "i": 182,
@@ -2386,22 +2390,22 @@
    "integrate": "x * exp(4 * x) / 2 + atan(2 * x^2) * (x^2 + 1)",
    "leaves_R": 23,
    "solved": true,
-   "time": 0.006552500068210065,
+   "time": 0.005150167038664222,
    "risch_solved": true,
    "risch_leaves": 23,
-   "risch_time": 0.01654650003183633
+   "risch_time": 0.010954916942864656
   },
   {
    "i": 183,
    "F": "3 * x * log(exp(x^2))",
    "f": "6 * x^2 + 3 * log(exp(x^2))",
    "leaves_F": 9,
-   "integrate": "3 * x * log(exp(x^2))",
-   "leaves_R": 9,
+   "integrate": "3 * x^3",
+   "leaves_R": 5,
    "solved": true,
-   "time": 0.0005250420654192567,
+   "time": 0.0001240420388057828,
    "risch_solved": false,
-   "risch_time": 0.0039959169225767255
+   "risch_time": 0.003277249983511865
   },
   {
    "i": 184,
@@ -2411,10 +2415,10 @@
    "integrate": "x^3 + x * sin(3 * x + 2) + sin(3 * x + 2) / 2",
    "leaves_R": 22,
    "solved": true,
-   "time": 0.0034623329993337393,
+   "time": 0.002674582996405661,
    "risch_solved": true,
    "risch_leaves": 22,
-   "risch_time": 0.015462249983102083
+   "risch_time": 0.010917083942331374
   },
   {
    "i": 185,
@@ -2424,10 +2428,10 @@
    "integrate": "2 * x * log(x - 1)",
    "leaves_R": 7,
    "solved": true,
-   "time": 0.0006210410501807928,
+   "time": 0.0006677500205114484,
    "risch_solved": true,
    "risch_leaves": 7,
-   "risch_time": 0.0006601660279557109
+   "risch_time": 0.000465374905616045
   },
   {
    "i": 186,
@@ -2437,10 +2441,10 @@
    "integrate": "log(x - 1) / 2",
    "leaves_R": 8,
    "solved": true,
-   "time": 0.00018016702961176634,
+   "time": 0.00017191702499985695,
    "risch_solved": true,
    "risch_leaves": 8,
-   "risch_time": 0.0005184159381315112
+   "risch_time": 0.00039983296301215887
   },
   {
    "i": 187,
@@ -2450,22 +2454,22 @@
    "integrate": "x^2 / 2 + atan(3 * x + 2)^2 + x / 2",
    "leaves_R": 21,
    "solved": true,
-   "time": 0.008035125094465911,
+   "time": 0.005448666051961482,
    "risch_solved": true,
    "risch_leaves": 19,
-   "risch_time": 0.009119750000536442
+   "risch_time": 0.006955000106245279
   },
   {
    "i": 188,
    "F": "tan(atan(x^2 + x))^2 + (x^2 + 1) * (2 * x + 1) / 2",
    "f": "x^2 + x * (2 * x + 1) + 2 * tan(atan(x^2 + x)) * (2 * x + 1) / (cos(atan(x^2 + x))^2 * ((x^2 + x)^2 + 1)) + 1",
    "leaves_F": 24,
-   "integrate": "x^3 + x^2 / 2 + tan(atan(x^2 + x))^2 + x",
-   "leaves_R": 21,
+   "integrate": "x^4 + 3 * x^3 + 3 * x^2 / 2 + x",
+   "leaves_R": 17,
    "solved": true,
-   "time": 0.12175358296371996,
+   "time": 0.0002908750902861357,
    "risch_solved": false,
-   "risch_time": 0.24812612507957965
+   "risch_time": 0.17015895794611424
   },
   {
    "i": 189,
@@ -2475,10 +2479,10 @@
    "integrate": "x / 2",
    "leaves_R": 5,
    "solved": true,
-   "time": 0.00017799995839595795,
+   "time": 0.00010008295066654682,
    "risch_solved": true,
    "risch_leaves": 5,
-   "risch_time": 0.00031154195312410593
+   "risch_time": 0.00011416594497859478
   },
   {
    "i": 190,
@@ -2488,21 +2492,22 @@
    "integrate": "x^2 / 2 + cos(2 * x + 2)",
    "leaves_R": 14,
    "solved": true,
-   "time": 0.002550999983213842,
+   "time": 0.0016474169678986073,
    "risch_solved": true,
    "risch_leaves": 14,
-   "risch_time": 0.012406500056385994
+   "risch_time": 0.010414665914140642
   },
   {
    "i": 191,
    "F": "tan(atan(2 * x + 1)) * (x^2 + 1) - log(2 * x) / x^2",
    "f": "2 * x * tan(atan(2 * x + 1)) + 2 * log(2 * x) / x^3 + 2 * (x^2 + 1) / (cos(atan(2 * x + 1))^2 * ((2 * x + 1)^2 + 1)) - 1 / x^3",
    "leaves_F": 23,
-   "solved": false,
-   "error": "UnsupportedDomainError: integrate: no antiderivative found for 2 * x * tan(atan(2 * x + 1)) + 2 * log(2 * x) / x^3 + 2 * (x^2 + 1) / (cos(atan(2 * x + 1))^2 * ((2 * x + 1)^2 + 1)) - 1 ",
-   "time": 0.7592237089993432,
+   "integrate": "2 * x^3 + x * (x + 2) - log(2 * x) / x^2",
+   "leaves_R": 20,
+   "solved": true,
+   "time": 0.01095645793247968,
    "risch_solved": false,
-   "risch_time": 0.7418512500589713
+   "risch_time": 0.4917739169904962
   },
   {
    "i": 192,
@@ -2512,10 +2517,10 @@
    "integrate": "2 * cos(2 * x) - x^3",
    "leaves_R": 12,
    "solved": true,
-   "time": 0.0010959169594570994,
+   "time": 0.0011353750014677644,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 0.017248749965801835
+   "risch_time": 0.009224792011082172
   },
   {
    "i": 193,
@@ -2525,10 +2530,10 @@
    "integrate": "3 * x^3 + exp(x + 1) * log(2 * x + 1) / 2",
    "leaves_R": 21,
    "solved": true,
-   "time": 0.03198874997906387,
+   "time": 0.016326584038324654,
    "risch_solved": true,
    "risch_leaves": 21,
-   "risch_time": 0.0019157089991495013
+   "risch_time": 0.001595166977494955
   },
   {
    "i": 194,
@@ -2538,10 +2543,10 @@
    "integrate": "3 * log(x) + (x - x * tan(atan(x) / 4)^2 + 2) / (tan(atan(x) / 4)^2 + 1)",
    "leaves_R": 34,
    "solved": true,
-   "time": 0.23705866700038314,
+   "time": 0.13741600001230836,
    "risch_solved": true,
    "risch_leaves": 34,
-   "risch_time": 0.07923320797272027
+   "risch_time": 0.035900750081054866
   },
   {
    "i": 195,
@@ -2551,10 +2556,10 @@
    "integrate": "-cos(2 * x + 2) / 2",
    "leaves_R": 10,
    "solved": true,
-   "time": 0.0013766249176114798,
+   "time": 0.00114266702439636,
    "risch_solved": true,
    "risch_leaves": 10,
-   "risch_time": 0.006522165960632265
+   "risch_time": 0.0036928330082446337
   },
   {
    "i": 196,
@@ -2564,10 +2569,10 @@
    "integrate": "cos(2 * x + 1) / 2 - exp(x^3)",
    "leaves_R": 18,
    "solved": true,
-   "time": 0.0028382090386003256,
+   "time": 0.0016130839940160513,
    "risch_solved": true,
    "risch_leaves": 18,
-   "risch_time": 0.07599758403375745
+   "risch_time": 0.047888083034195006
   },
   {
    "i": 197,
@@ -2577,10 +2582,10 @@
    "integrate": "-2 * sin(x^2)",
    "leaves_R": 6,
    "solved": true,
-   "time": 0.0010132919996976852,
+   "time": 0.0007231659255921841,
    "risch_solved": true,
    "risch_leaves": 6,
-   "risch_time": 0.0054253749549388885
+   "risch_time": 0.0029811670538038015
   },
   {
    "i": 198,
@@ -2590,10 +2595,10 @@
    "integrate": "1 / x^3 - exp(2 * x) * (3 * x + 2) - 1 / x^2",
    "leaves_R": 21,
    "solved": true,
-   "time": 0.03517337504308671,
+   "time": 0.023610041942447424,
    "risch_solved": true,
    "risch_leaves": 21,
-   "risch_time": 0.03687974996864796
+   "risch_time": 0.023395083961077034
   },
   {
    "i": 199,
@@ -2603,10 +2608,10 @@
    "integrate": "-x - atan(x^3 / 2)",
    "leaves_R": 14,
    "solved": true,
-   "time": 0.00046570796985179186,
+   "time": 0.0007979159709066153,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 0.0026108339661732316
+   "risch_time": 0.0016499999910593033
   },
   {
    "i": 200,
@@ -2616,10 +2621,10 @@
    "integrate": "3 * x * log(sin(x^3 / 2)) - log(x^2 + x) / (x - 1)",
    "leaves_R": 26,
    "solved": true,
-   "time": 0.1720147499581799,
+   "time": 0.1275540409842506,
    "risch_solved": true,
    "risch_leaves": 26,
-   "risch_time": 0.15386666601989418
+   "risch_time": 0.10781275003682822
   },
   {
    "i": 201,
@@ -2629,10 +2634,10 @@
    "integrate": "4 * x * atan(x^2) + cos(x^2 + 1)^2",
    "leaves_R": 16,
    "solved": true,
-   "time": 0.02965145802590996,
+   "time": 0.01761383400298655,
    "risch_solved": true,
    "risch_leaves": 20,
-   "risch_time": 0.02548591699451208
+   "risch_time": 0.019889416988007724
   },
   {
    "i": 202,
@@ -2642,10 +2647,10 @@
    "integrate": "x^4 + 3 * tan(sin(x^3)) / x^3",
    "leaves_R": 14,
    "solved": true,
-   "time": 0.11267287493683398,
+   "time": 0.07421908294782043,
    "risch_solved": true,
    "risch_leaves": 14,
-   "risch_time": 0.028348457999527454
+   "risch_time": 0.022309083957225084
   },
   {
    "i": 203,
@@ -2655,10 +2660,10 @@
    "integrate": "2 / (x - 1)",
    "leaves_R": 7,
    "solved": true,
-   "time": 0.0002832920290529728,
+   "time": 0.0003279580269008875,
    "risch_solved": true,
    "risch_leaves": 7,
-   "risch_time": 0.0007703748997300863
+   "risch_time": 0.0006139170145615935
   },
   {
    "i": 204,
@@ -2668,10 +2673,10 @@
    "integrate": "cos(tan(x + 1/2) / 2) * (2 * x + 1)",
    "leaves_R": 17,
    "solved": true,
-   "time": 0.6766465000109747,
+   "time": 0.39784833299927413,
    "risch_solved": true,
    "risch_leaves": 17,
-   "risch_time": 0.403719958034344
+   "risch_time": 0.2514261669712141
   },
   {
    "i": 205,
@@ -2681,10 +2686,10 @@
    "integrate": "-sin(x^2 + 1) * (2 * x + 1) - 2 * x",
    "leaves_R": 17,
    "solved": true,
-   "time": 0.21498966705985367,
+   "time": 0.05169179197400808,
    "risch_solved": true,
    "risch_leaves": 17,
-   "risch_time": 0.02736470801755786
+   "risch_time": 0.012647624942474067
   },
   {
    "i": 206,
@@ -2694,10 +2699,10 @@
    "integrate": "3 * atan(2 * tan(2 * x + 1)) * exp(x - 1)",
    "leaves_R": 16,
    "solved": true,
-   "time": 0.10960612492635846,
+   "time": 0.06887979106977582,
    "risch_solved": true,
    "risch_leaves": 16,
-   "risch_time": 0.011068542022258043
+   "risch_time": 0.006881208042614162
   },
   {
    "i": 207,
@@ -2707,10 +2712,10 @@
    "integrate": "x / 2 + sin(2 * x) / (x - 1)",
    "leaves_R": 16,
    "solved": true,
-   "time": 0.1814660420641303,
+   "time": 0.11582945799455047,
    "risch_solved": true,
    "risch_leaves": 16,
-   "risch_time": 0.08526800002437085
+   "risch_time": 0.05669870809651911
   },
   {
    "i": 208,
@@ -2720,10 +2725,10 @@
    "integrate": "x * (tan(exp(3 * x + 2)) + 2)",
    "leaves_R": 12,
    "solved": true,
-   "time": 0.020594750065356493,
+   "time": 0.014291958999820054,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 0.008407709072344005
+   "risch_time": 0.006531500024721026
   },
   {
    "i": 209,
@@ -2733,10 +2738,10 @@
    "integrate": "sin(2 * x) / cos(2 * x)",
    "leaves_R": 11,
    "solved": true,
-   "time": 0.002744582947343588,
+   "time": 0.002855541999451816,
    "risch_solved": true,
    "risch_leaves": 4,
-   "risch_time": 0.0032152499770745635
+   "risch_time": 0.002861957997083664
   },
   {
    "i": 210,
@@ -2746,10 +2751,10 @@
    "integrate": "-sin(x^2)",
    "leaves_R": 6,
    "solved": true,
-   "time": 0.0008785000536590815,
+   "time": 0.0006875830003991723,
    "risch_solved": true,
    "risch_leaves": 6,
-   "risch_time": 0.004933458985760808
+   "risch_time": 0.0028446660144254565
   },
   {
    "i": 211,
@@ -2759,10 +2764,10 @@
    "integrate": "2 * sin(cos(x - 1)) / (x^2 + 1)",
    "leaves_R": 14,
    "solved": true,
-   "time": 0.013986374950036407,
+   "time": 0.01009179197717458,
    "risch_solved": true,
    "risch_leaves": 14,
-   "risch_time": 0.008201707969419658
+   "risch_time": 0.004663166939280927
   },
   {
    "i": 212,
@@ -2772,10 +2777,10 @@
    "integrate": "2 * x * cos(x^3 / 2) * (x + 1)",
    "leaves_R": 14,
    "solved": true,
-   "time": 0.10944058396853507,
+   "time": 0.08114291704259813,
    "risch_solved": true,
    "risch_leaves": 14,
-   "risch_time": 0.0571586670121178
+   "risch_time": 0.04253999993670732
   },
   {
    "i": 213,
@@ -2785,10 +2790,10 @@
    "integrate": "3 * log(x^2) / (x + 1)",
    "leaves_R": 11,
    "solved": true,
-   "time": 0.041911124950274825,
+   "time": 0.03202499996405095,
    "risch_solved": true,
    "risch_leaves": 11,
-   "risch_time": 0.0013076659524813294
+   "risch_time": 0.0010208749445155263
   },
   {
    "i": 214,
@@ -2798,10 +2803,10 @@
    "integrate": "-x * cos(3 * x + 2) * (x + 1)",
    "leaves_R": 12,
    "solved": true,
-   "time": 0.001709874952211976,
+   "time": 0.0016985840629786253,
    "risch_solved": true,
    "risch_leaves": 12,
-   "risch_time": 0.039068292011506855
+   "risch_time": 0.028926792088896036
   },
   {
    "i": 215,
@@ -2811,10 +2816,10 @@
    "integrate": "-1 / (6 * (3 * x + 2))",
    "leaves_R": 11,
    "solved": true,
-   "time": 0.00037933303974568844,
+   "time": 0.00028495804872363806,
    "risch_solved": true,
    "risch_leaves": 11,
-   "risch_time": 0.0010929170530289412
+   "risch_time": 0.0006383749423548579
   },
   {
    "i": 216,
@@ -2824,23 +2829,23 @@
    "integrate": "-2 * tan(x) * (3 * x^3 + tan(x)^2 * (2 * x + 1) - 2 * x - 1) / (tan(x)^2 - 1)",
    "leaves_R": 32,
    "solved": true,
-   "time": 0.17657141701783985,
+   "time": 0.12208429200109094,
    "risch_solved": true,
    "risch_leaves": 32,
-   "risch_time": 0.1302145830122754
+   "risch_time": 0.08205395797267556
   },
   {
    "i": 217,
    "F": "cos(x + 1) / (2 * x^2) - atan(tan(2 * x + 1)) * (x - 1) / 2",
    "f": "-atan(tan(2 * x + 1)) / 2 - sin(x + 1) / (2 * x^2) - cos(x + 1) / x^3 - (x - 1) / (cos(2 * x + 1)^2 * (tan(2 * x + 1)^2 + 1))",
    "leaves_F": 26,
-   "integrate": "-(atan(tan(2 * x + 1)) * (x - 1) - cos(x + 1) / x^2) / 2",
-   "leaves_R": 25,
+   "integrate": "x - x^2 / 2 - atan(tan(2 * x + 1))^2 / 8 + cos(x + 1) / (2 * x^2)",
+   "leaves_R": 33,
    "solved": true,
-   "time": 0.16764012502972037,
+   "time": 0.12348491710145026,
    "risch_solved": true,
    "risch_leaves": 35,
-   "risch_time": 0.09673500002827495
+   "risch_time": 0.07548591704107821
   },
   {
    "i": 218,
@@ -2850,10 +2855,10 @@
    "integrate": "-x^3",
    "leaves_R": 5,
    "solved": true,
-   "time": 9.67920059338212e-05,
+   "time": 0.00010733306407928467,
    "risch_solved": true,
    "risch_leaves": 5,
-   "risch_time": 0.00026637502014636993
+   "risch_time": 0.00019325001630932093
   },
   {
    "i": 219,
@@ -2863,9 +2868,9 @@
    "integrate": "3 * sqrt(2) * sqrt(x)",
    "leaves_R": 12,
    "solved": true,
-   "time": 0.0002637080615386367,
+   "time": 0.0002763340016826987,
    "risch_solved": false,
-   "risch_time": 9.595893789082766e-05
+   "risch_time": 0.00014091702178120613
   }
  ],
  "nonelementary": [
@@ -2873,294 +2878,294 @@
    "f": "exp(x^2)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x^2)^1 needs y in Q(i)(x) with y' + (2 * x) y = 1, and there is none",
-   "time": 0.0011479170061647892,
+   "time": 0.000733792083337903,
    "special": "sqrt(pi) * erfi(x) / 2"
   },
   {
    "f": "exp(-x^2)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(-x^2)^1 needs y in Q(i)(x) with y' + (-2 * x) y = 1, and there is none",
-   "time": 0.0011462499387562275,
+   "time": 0.0006931249517947435,
    "special": "sqrt(pi) * erf(x) / 2"
   },
   {
    "f": "exp(x)/x",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x)^1 needs y in Q(i)(x) with y' + (1) y = 1 / x, and there is none",
-   "time": 0.0009174590231850743,
+   "time": 0.0008387919515371323,
    "special": "expIntegralEi(x)"
   },
   {
    "f": "exp(-x)/x",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(-x)^1 needs y in Q(i)(x) with y' + (-1) y = 1 / x, and there is none",
-   "time": 0.0008853330509737134,
+   "time": 0.0008495419751852751,
    "special": "expIntegralEi(-x)"
   },
   {
    "f": "1/log(x)",
    "status": "decided",
    "proof": "residue criterion: the part 1 / log(x) has residues at the roots of z - x = 0 (in z), which are not constant, so its integral is not elementary over Q(i)(x, log(x))",
-   "time": 0.0004019590560346842,
+   "time": 0.0003581671044230461,
    "special": "logIntegral(x)"
   },
   {
    "f": "sin(x)/x",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(I * x)^-1 needs y in Q(i)(x) with y' + (-I) y = 1/2 * I / x, and there is none",
-   "time": 0.00048633397091180086,
+   "time": 0.0004502080846577883,
    "special": "sinIntegral(x)"
   },
   {
    "f": "cos(x)/x",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(I * x)^-1 needs y in Q(i)(x) with y' + (-I) y = 1 / (2 * x), and there is none",
-   "time": 0.0007223749998956919,
+   "time": 0.0005012500332668424,
    "special": "cosIntegral(x)"
   },
   {
    "f": "sinh(x)/x",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x)^-1 needs y in Q(i)(x) with y' + (-1) y = -1 / (2 * x), and there is none",
-   "time": 0.0006826659664511681,
+   "time": 0.00047466589603573084,
    "special": "sinhIntegral(x)"
   },
   {
    "f": "cosh(x)/x",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x)^-1 needs y in Q(i)(x) with y' + (-1) y = 1 / (2 * x), and there is none",
-   "time": 0.0005248329835012555,
+   "time": 0.0004408330423757434,
    "special": "coshIntegral(x)"
   },
   {
    "f": "sin(x^2)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(I * x^2)^-1 needs y in Q(i)(x) with y' + (-2 * I * x) y = 1/2 * I, and there is none",
-   "time": 0.0006919590523466468,
+   "time": 0.0005179999861866236,
    "special": "sqrt(2) * sqrt(pi) * fresnelS(sqrt(2) * x / sqrt(pi)) / 2"
   },
   {
    "f": "cos(x^2)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(I * x^2)^-1 needs y in Q(i)(x) with y' + (-2 * I * x) y = 1/2, and there is none",
-   "time": 0.0006912500830367208,
+   "time": 0.0004985419800505042,
    "special": "sqrt(2) * sqrt(pi) * fresnelC(sqrt(2) * x / sqrt(pi)) / 2"
   },
   {
    "f": "exp(exp(x))",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(exp(x))^1 needs y in Q(i)(x, exp(x)) with y' + (exp(x)) y = 1, and there is none",
-   "time": 0.0003821250284090638,
+   "time": 0.0003427090123295784,
    "special": "expIntegralEi(exp(x))"
   },
   {
    "f": "x^x",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x * log(x))^1 needs y in Q(i)(x, log(x)) with y' + (log(x) + 1) y = 1, and there is none",
-   "time": 0.0004990419838577509,
+   "time": 0.0004002919886261225,
    "special": "NonElementaryError"
   },
   {
    "f": "log(x)/(1-x)",
    "status": "decided",
    "proof": "Liouville (primitive case): the coefficient -1 / (x - 1) of log(x)^1 has no antiderivative b + c log(x) with b in Q(i)(x) and c constant (the integral of -1 / (x - 1) needs the new logarithm(s) log(x - 1))",
-   "time": 0.004103959072381258,
+   "time": 0.003380332957021892,
    "special": "polyLog(2, 1 - x)"
   },
   {
    "f": "log(1+x)/x",
    "status": "decided",
    "proof": "Liouville (primitive case): the coefficient 1 / x of log(x + 1)^1 has no antiderivative b + c log(x + 1) with b in Q(i)(x) and c constant (the integral of 1 / x needs the new logarithm(s) log(x))",
-   "time": 0.003766958019696176,
+   "time": 0.0029017910128459334,
    "special": "-polyLog(2, -x)"
   },
   {
    "f": "log(x)/(x+1)",
    "status": "decided",
    "proof": "Liouville (primitive case): the coefficient 1 / (x + 1) of log(x)^1 has no antiderivative b + c log(x) with b in Q(i)(x) and c constant (the integral of 1 / (x + 1) needs the new logarithm(s) log(x + 1))",
-   "time": 0.003928042016923428,
+   "time": 0.0029441670048981905,
    "special": "log(x) * log(x + 1) + polyLog(2, -x)"
   },
   {
    "f": "exp(x)*log(x)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x)^1 needs y in Q(i)(x) with y' + (1) y = -1 / x, and there is none",
-   "time": 0.0008200000738725066,
+   "time": 0.0005310000851750374,
    "special": "exp(x) * log(x) - expIntegralEi(x)"
   },
   {
    "f": "exp(x)/x^2",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x)^1 needs y in Q(i)(x) with y' + (1) y = 1 / x^2, and there is none",
-   "time": 0.001434040954336524,
+   "time": 0.0013042500941082835,
    "special": "expIntegralEi(x) - exp(x) / x"
   },
   {
    "f": "exp(x^3)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x^3)^1 needs y in Q(i)(x) with y' + (3 * x^2) y = 1, and there is none",
-   "time": 0.00035383307840675116,
+   "time": 0.00032175006344914436,
    "special": "NonElementaryError"
   },
   {
    "f": "exp(1/x)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(1 / x)^1 needs y in Q(i)(x) with y' + (-1 / x^2) y = 1, and there is none",
-   "time": 0.0013866251101717353,
+   "time": 0.0010751249501481652,
    "special": "x * exp(1 / x) - expIntegralEi(1 / x)"
   },
   {
    "f": "log(log(x))",
    "status": "decided",
    "proof": "residue criterion: the part -1 / log(x) has residues at the roots of z + x = 0 (in z), which are not constant, so its integral is not elementary over Q(i)(x, log(x))",
-   "time": 0.0006710829911753535,
+   "time": 0.0005816249176859856,
    "special": "x * log(log(x)) - logIntegral(x)"
   },
   {
    "f": "1/log(x)^2",
    "status": "decided",
    "proof": "residue criterion: the part 1 / log(x) has residues at the roots of z - x = 0 (in z), which are not constant, so its integral is not elementary over Q(i)(x, log(x))",
-   "time": 0.0009885840117931366,
+   "time": 0.000504166935570538,
    "special": "logIntegral(x) - x / log(x)"
   },
   {
    "f": "x/log(x)",
    "status": "decided",
    "proof": "residue criterion: the part x / log(x) has residues at the roots of z - x^2 = 0 (in z), which are not constant, so its integral is not elementary over Q(i)(x, log(x))",
-   "time": 0.0005262090126052499,
+   "time": 0.0003831669455394149,
    "special": "expIntegralEi(2 * log(x))"
   },
   {
    "f": "log(x)/(x^2+1)",
    "status": "not solved",
    "error": "UnsupportedDomainError: integrate: no antiderivative found for log(x) / (x^2 + 1)",
-   "time": 0.005540624959394336,
+   "time": 0.004310084041208029,
    "special": "UnsupportedDomainError"
   },
   {
    "f": "atan(x)/x",
    "status": "decided",
    "proof": "Liouville (primitive case): the coefficient -1/2 * I / x of log(I * x + 1)^1 has no antiderivative b + c log(I * x + 1) with b in Q(i)(x, log(1 - I * x)) and c constant (the integral of -1/2 * I / x needs the new logarithm(s) log(x))",
-   "time": 0.0018746668938547373,
+   "time": 0.0007675830274820328,
    "special": "NonElementaryError"
   },
   {
    "f": "exp(x)*tan(x)",
    "status": "decided",
    "proof": "residue criterion: the part 2 * I * exp(x) / (exp(2 * I * x) + 1) has residues at the roots of z^2 + 2 * z * exp(x) + exp(2 * x) = 0 (in z), which are not constant, so its integral is not elementary over Q(i)(x, exp(x), exp(I * x))",
-   "time": 0.0008852090686559677,
+   "time": 0.0008702909108251333,
    "special": "NonElementaryError"
   },
   {
    "f": "exp(sin(x))",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(sin(x))^1 needs y in Q(i)(x, exp(I * x)) with y' + (exp(-I * x) * (exp(2 * I * x) / 2 + 1/2)) y = 1, and there is none",
-   "time": 0.0012102079344913363,
+   "time": 0.0015932500828057528,
    "special": "NonElementaryError"
   },
   {
    "f": "sin(x)/x^2",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(I * x)^-1 needs y in Q(i)(x) with y' + (-I) y = 1/2 * I / x^2, and there is none",
-   "time": 0.0011016250355169177,
+   "time": 0.0006511249812319875,
    "special": "cosIntegral(x) - sin(x) / x"
   },
   {
    "f": "exp(x)/(x+1)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x)^1 needs y in Q(i)(x) with y' + (1) y = 1 / (x + 1), and there is none",
-   "time": 0.001413041027262807,
+   "time": 0.0011063750134781003,
    "special": "exp(-1) * expIntegralEi(x + 1)"
   },
   {
    "f": "x^2*exp(x^2)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x^2)^1 needs y in Q(i)(x) with y' + (2 * x) y = x^2, and there is none",
-   "time": 0.001606083009392023,
+   "time": 0.0013260410632938147,
    "special": "x * exp(x^2) / 2 - sqrt(pi) * erfi(x) / 4"
   },
   {
    "f": "tan(x)/x",
    "status": "decided",
    "proof": "residue criterion: the part 2 * I / (x * exp(2 * I * x) + x) has residues at the roots of (z^2 * x^2 + 2 * z * x + 1) / x^2 = 0 (in z), which are not constant, so its integral is not elementary over Q(i)(x, exp(I * x))",
-   "time": 0.0009921659948304296,
+   "time": 0.0008020419627428055,
    "special": "NonElementaryError"
   },
   {
    "f": "log(sin(x))",
    "status": "decided",
    "proof": "residue criterion: the part -2 * I * x / (exp(2 * I * x) - 1) has residues at the roots of z^2 + 2 * z * x + x^2 = 0 (in z), which are not constant, so its integral is not elementary over Q(i)(x, exp(I * x))",
-   "time": 0.0024333749897778034,
+   "time": 0.0019216249929741025,
    "special": "NonElementaryError"
   },
   {
    "f": "x*tan(x)",
    "status": "decided",
    "proof": "residue criterion: the part 2 * I * x / (exp(2 * I * x) + 1) has residues at the roots of z^2 + 2 * z * x + x^2 = 0 (in z), which are not constant, so its integral is not elementary over Q(i)(x, exp(I * x))",
-   "time": 0.0009284170810133219,
+   "time": 0.0007265841122716665,
    "special": "NonElementaryError"
   },
   {
    "f": "1/(exp(x)+x)",
    "status": "decided",
    "proof": "residue criterion: the part 1 / (x + exp(x)) has residues at the roots of (z * x - z + 1) / (x - 1) = 0 (in z), which are not constant, so its integral is not elementary over Q(i)(x, exp(x))",
-   "time": 0.0007282079895958304,
+   "time": 0.0005718340398743749,
    "special": "NonElementaryError"
   },
   {
    "f": "exp(x)/(x^2+1)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x)^1 needs y in Q(i)(x) with y' + (1) y = 1 / (x^2 + 1), and there is none",
-   "time": 0.0006474170368164778,
+   "time": 0.0005164999747648835,
    "special": "NonElementaryError"
   },
   {
    "f": "x^2*exp(x^4)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x^4)^1 needs y in Q(i)(x) with y' + (4 * x^3) y = x^2, and there is none",
-   "time": 0.0005218749865889549,
+   "time": 0.0004274160601198673,
    "special": "NonElementaryError"
   },
   {
    "f": "exp(-x)*log(x)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(-x)^1 needs y in Q(i)(x) with y' + (-1) y = 1 / x, and there is none",
-   "time": 0.00345874996855855,
+   "time": 0.002710249973461032,
    "special": "expIntegralEi(-x) - exp(-x) * log(x)"
   },
   {
    "f": "log(x)^2/(1+x)",
    "status": "decided",
    "proof": "Liouville (primitive case): the coefficient 1 / (x + 1) of log(x)^2 has no antiderivative b + c log(x) with b in Q(i)(x) and c constant (the integral of 1 / (x + 1) needs the new logarithm(s) log(x + 1))",
-   "time": 0.004230124992318451,
-   "special": "NonElementaryError"
+   "time": 0.003145458991639316,
+   "special": "log(x)^2 * log(x + 1) + 2 * log(x) * polyLog(2, -x) - 2 * polyLog(3, -x)"
   },
   {
    "f": "exp(x)*log(x)^2",
    "status": "decided",
    "proof": "Liouville (primitive case): the coefficient -2 * exp(x) / x of log(x)^1 has no antiderivative b + c log(x) with b in Q(i)(x, exp(x)) and c constant (Risch differential equation: the coefficient of exp(x)^1 needs y in Q(i)(x) with y' + (1) y = -2 / x, and there is none)",
-   "time": 0.0008207499049603939,
+   "time": 0.0006356249796226621,
    "special": "NonElementaryError"
   },
   {
    "f": "log(x)*sin(x)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(I * x)^-1 needs y in Q(i)(x, log(x)) with y' + (-I) y = 1/2 * I * log(x), and there is none",
-   "time": 0.0009874170646071434,
+   "time": 0.0007380000315606594,
    "special": "cosIntegral(x) - cos(x) * log(x)"
   },
   {
    "f": "exp(x^2+x)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x^2 + x)^1 needs y in Q(i)(x) with y' + (2 * x + 1) y = 1, and there is none",
-   "time": 0.0009755420032888651,
+   "time": 0.0008332089055329561,
    "special": "sqrt(pi) * erfi(x + 1/2) * exp(-1/4) / 2"
   },
   {
    "f": "x^(x^2)",
    "status": "decided",
    "proof": "Risch differential equation: the coefficient of exp(x^2 * log(x))^1 needs y in Q(i)(x, log(x)) with y' + (2 * x * log(x) + x) y = 1, and there is none",
-   "time": 0.000623915926553309,
+   "time": 0.0004699169658124447,
    "special": "NonElementaryError"
   }
  ]

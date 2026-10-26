@@ -2,6 +2,7 @@
 expressions (exp/log/trig towers of depth <= 2, deterministic seeds), plus known non-elementary integrands.
 
     .venv/bin/python tests/benchmarks/risch_corpus.py [--n 220] [--seed 20261025] [--out risch_corpus.json]
+    .venv/bin/python tests/benchmarks/risch_corpus.py --soundness 300     # the Risch core on 3 x 300 derivatives
 
 For each generated F the integrand f = F' is integrated by ``integrate`` (all rules, then wolfsymb.risch)
 and by ``wolfsymb.risch.decide`` alone. A result counts as solved when it is returned (integrate checks it
@@ -182,12 +183,44 @@ def run(n: int, seed: int, budget: float = 30.0):
     return {"summary": summary, "rows": rows, "nonelementary": nonel}
 
 
+def soundness(n: int, seeds=(1, 2, 3), budget: float = 20.0):
+    """The Risch core alone (risch.risch_integrate) on n derivatives per seed: a "nonelementary" outcome is a
+    wrong decision (every f is a derivative); reported with the undecided reasons."""
+    from collections import Counter
+    out = {"n": 0, "elementary": 0, "nonelementary_wrong": [], "undecided": 0, "reasons": Counter(), "time": 0.0}
+    for seed in seeds:
+        for F, f in generate(n, seed):
+            t0 = time.monotonic()
+            try:
+                st, val = risch.risch_integrate(f, x, time.monotonic() + budget)
+            except Exception as ex:  # noqa: BLE001
+                st, val = "undecided", f"exception {type(ex).__name__}"
+            out["time"] += time.monotonic() - t0
+            out["n"] += 1
+            if st == "elementary":
+                out["elementary"] += 1
+            elif st == "nonelementary":
+                out["nonelementary_wrong"].append((str(f), val[:200]))
+                print(f"WRONG: {f}: {val[:120]}", file=sys.stderr)
+            else:
+                out["undecided"] += 1
+                reason = str(val).split(" (")[0].split(":")[0][:60]
+                out["reasons"][reason] += 1
+    out["reasons"] = dict(out["reasons"].most_common())
+    out["wrong"] = len(out["nonelementary_wrong"])
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=220)
     ap.add_argument("--seed", type=int, default=20261025)
     ap.add_argument("--out", default="tests/benchmarks/risch_corpus.json")
+    ap.add_argument("--soundness", type=int, default=0, help="run the Risch core on N derivatives for seeds 1, 2, 3")
     a = ap.parse_args()
+    if a.soundness:
+        print(json.dumps(soundness(a.soundness), indent=1))
+        return
     res = run(a.n, a.seed)
     with open(a.out, "w") as fh:
         json.dump(res, fh, indent=1)

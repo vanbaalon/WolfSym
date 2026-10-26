@@ -546,37 +546,117 @@ def _int_polynomial(e: Expr, x: Expr):
     return total
 
 
+import contextvars as _cv_rational
+
+# integrate(..., rational_forms=...): how logarithmic parts of rational integrals are written
+RATIONAL_FORMS = _cv_rational.ContextVar("wolfsymb_rational_forms", default="auto")
+_RATIONAL_FORM_NAMES = ("auto", "radicals", "rootsum")
+# antiderivatives proved by _int_rational_lrt (exact derivative checks), with their integrands: integrate does
+# not repeat the (slower, sometimes undecided) zero test on them
+_CERTIFIED: dict = {}
+
+
+def _certify(F: Expr, e: Expr) -> None:
+    if len(_CERTIFIED) > 256:
+        _CERTIFIED.clear()
+    _CERTIFIED[F] = e
+
+
+def _rational_certified(F: Expr, f: Expr, x: Expr) -> bool:
+    """F is a certified antiderivative of f: F (or F/c for a constant c) was produced and proved by
+    _int_rational_lrt for an integrand equal to f (or f/c)."""
+    g = _CERTIFIED.get(F)
+    if g is not None:
+        return together(g - f) == 0
+    if F.kind == "mul":
+        for k, c in enumerate(F.args):
+            if c.is_number():
+                rest = F.args[:k] + F.args[k + 1:]
+                Fr = rest[0] if len(rest) == 1 else _mul_all(rest)
+                g = _CERTIFIED.get(Fr)
+                if g is not None:
+                    return together(c * g - f) == 0
+    return False
+
+
+def _mul_all(fs):
+    out = number(1)
+    for v in fs:
+        out = out * v
+    return out
+
+
+def _numeric_derivative_check(E: Expr, g: Expr, x: Expr) -> bool:
+    """E' = g at three rational points (Arb, 30 digits): for closed forms that are exact by construction."""
+    from .api import evaluate, rational
+    dE = diff(E, x)
+    for at in (rational(3, 7), rational(-11, 5), rational(29, 13)):
+        try:
+            a = complex(evaluate(substitute(dE, {x: at}), backend="arb", digits=30))
+            b = complex(evaluate(substitute(g, {x: at}), backend="arb", digits=30))
+        except Exception:  # noqa: BLE001 - a pole at the sample, or no value
+            return False
+        if abs(a - b) > 1e-22 * max(1.0, abs(b)):
+            return False
+    return True
+
+
 def _int_rational_lrt(e: Expr, x: Expr):
     """Integration plan P4: rational functions with rational coefficients by Hermite reduction and
-    Lazard-Rioboo-Trager in C++ (cpp/integrate/rational.cpp). The logarithmic part is written with real
-    logarithms and Rioboo's arctangents of polynomials (continuous on the real line) when its roots have
-    compact radicals, else as rootSum(R, t log S, t). None for other coefficients (parameters, radicals)."""
+    Lazard-Rioboo-Trager in C++ (cpp/integrate/rational.cpp). Each logarithmic part is written with real
+    logarithms and Rioboo's arctangents of polynomials (continuous on the real line) when its roots have a
+    verified explicit form allowed by the policy (RATIONAL_FORMS, integrate(..., rational_forms=...)), else as
+    rootSum. Explicit forms: radicals for residue or pole polynomials of degree <= 4 (Ferrari), real radical
+    towers from blocks of conjugates for degrees 2^a 3^b up to 16 (C++, proved there by differentiation in the
+    tower), and cos(q pi), sin(q pi) forms for poles on circles (binomials, cyclotomic polynomials: as
+    Mathematica writes 1/(x^8 + 1)). The polynomial, rational and rootSum parts are checked by differentiation
+    (canonical zero test of a rational function). None for other coefficients (parameters, radicals)."""
     syms = free_symbols(e)
     if syms - {x}:
         return None
     names = {str(s) for s in syms}
     t = next(symbol(n, x.context) for n in ("t", "s", "u", "v", "w") + tuple(f"t{k}" for k in range(1, 99))
              if n not in names)
+    mode = RATIONAL_FORMS.get()
     try:
-        F = _core.integrate_rational(e, x, t)
-        if F is not None and "rootSum" in _names(F):
-            F = _rootsum_over_poles(F, x, t)
-            # roots on circles (binomials, cyclotomic polynomials: 1/(x^8 + 1)): real logs and arctangents with
-            # cos(q pi), sin(q pi), as Mathematica writes them; kept when verified
-            from .rootsum import explicit_circles
-            G = explicit_circles(expand(F), x)
-            if G is not F and is_zero(diff(G, x) - e):
-                return G
-        if F is None or is_zero(diff(F, x) - e):
-            return F
-        # an explicit part with nested radicals the zero test cannot decide: such parts stay rootSum
-        poly, rat, logs = _core.integrate_rational_parts(e, x, t)
+        parts = _core.integrate_rational_terms(e, x, t, mode, 600)
+        if parts is None:
+            return None
+        poly, rat, logs = parts
+        exact = poly + rat           # every logarithmic part as rootSum: the antiderivative to check
         total = poly + rat
-        for R, C, S, rs in logs:
-            E = _core.log_part_explicit(R, C, S, x, t)
-            total = total + (E if E is not None and is_zero(diff(E, x) - diff(rs, x)) else rs)
+        cap = 20000 if mode == "radicals" else 600
+        for rs, E, _cubic in logs:
+            if E is None:
+                rs = _rootsum_over_poles(rs, x, t)
+            exact = exact + rs
+            if mode != "rootsum":
+                # roots on circles: cos(q pi), sin(q pi) forms, preferred when they exist (Mathematica's shape)
+                C = _circle_candidate(rs, x)
+                if C is not None and (E is None or _core.leaf_count(C) < _core.leaf_count(E)) \
+                        and _core.leaf_count(C) <= max(cap, 3 * _core.leaf_count(rs)) \
+                        and _numeric_derivative_check(C, diff(rs, x), x):
+                    E = C
+            total = total + (rs if E is None else E)
+        if not is_zero(together(diff(exact, x) - e)):
+            return None
+        _certify(total, e)
         return total
     except Exception:      # noqa: BLE001 - the partial-fraction rules below remain
+        return None
+
+
+def _circle_candidate(rs: Expr, x: Expr):
+    """The cos/sin real form of a rootSum part whose poles lie on a circle (rootsum.circle_form), or None."""
+    from .rootsum import _pole_form, circle_form
+    if rs.kind != "call" or rs.name != "rootSum":
+        return None
+    try:
+        E = circle_form(rs, x)
+        if E is None:
+            E = circle_form(_pole_form(rs, x), x)
+        return E
+    except Exception:  # noqa: BLE001
         return None
 
 
@@ -1403,6 +1483,9 @@ def _singular_value(v: Expr) -> bool:
         seen.add(e)
         if e.kind == "call" and e.head.name == "log" and e.args and e.args[0] == 0:
             return True
+        if e.kind == "call" and e.args and ((e.head.name in ("expIntegralEi", "cosIntegral", "coshIntegral")
+                                             and e.args[0] == 0) or (e.head.name == "logIntegral" and e.args[0] == 1)):
+            return True                         # Ei(0), Ci(0), Chi(0), li(1): logarithmic singularities
         stack.extend(e.args)
     return False
 
@@ -1435,7 +1518,8 @@ def _at(F: Expr, x: Expr, point, side: str, conditions=None):
     return v
 
 
-def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, assume=None, special: bool = True):
+def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, assume=None, special: bool = True,
+              real: bool = False, rational_forms: str = "auto"):
     """The antiderivative of f in x (no constant), or the definite integral from a to b
     (a, b may be -oo, oo). Rules: powers and polynomials, rational functions (Hermite reduction
     and Lazard-Rioboo-Trager in C++: real logarithms and Rioboo's arctangents of polynomials, or
@@ -1459,9 +1543,39 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, as
 
     After the rules (plan P7, wolfsymb.risch): Risch-Norman, the transcendental Risch algorithm for exp/log
     towers (trigonometric functions through exp(i x)) and special-function answers (Ei, li, erf, erfi, Si,
-    Ci, Shi, Chi, Fresnel, Li2). An indefinite integral proved not elementary raises NonElementaryError
-    with the proof; special=False allows elementary answers only."""
+    Ci, Shi, Chi, Fresnel, Li_n, also Ei and Li2 of complex arguments in conjugate pairs, real for real x).
+    An indefinite integral proved not elementary raises NonElementaryError with the proof; special=False allows
+    elementary answers only. Trigonometric and hyperbolic functions of inverse functions are first written
+    algebraically (sin(atan u) = u/sqrt(1 + u^2), tan(acos u) = sqrt(1 - u^2)/u, log(exp(u)) = u for real u).
+
+    Logarithms (plan P7 policy): by default the antiderivative keeps Mathematica's convention, integrate(1/x) =
+    log(x) (complex by the constant i pi for x < 0); logarithms of sign-changing transcendental or algebraic
+    functions are always made real (wolfsymb.realform). real=True also writes log(u) of a real u that is
+    negative somewhere on the real domain of f as log(u^2)/2 (= log|u|): integrate(1/x, x, real=True) =
+    log(x^2)/2.
+
+    rational_forms (logarithmic parts of rational integrals, also inside other methods): "auto" (default) writes
+    a part explicitly (real logarithms and arctangents of polynomials, with radicals, real radical towers or
+    cos/sin of rational multiples of pi) when that form is verified and has at most max(600, 3 x the rootSum's)
+    leaves, and forms that need a non-pure cubic (Cardano or the cosine form) only when not longer than the
+    rootSum; "radicals" forces the shortest explicit form whatever its size (Cardano and cosine forms for
+    cubics: integrate(1/(x^3 + x + 1), x, rational_forms="radicals")); "rootsum" keeps rootSum for every part
+    whose residue polynomial has degree >= 3."""
     f, x = _as_expr(f), _as_expr(x)
+    if rational_forms != "auto":
+        if rational_forms not in _RATIONAL_FORM_NAMES:
+            raise UnsupportedDomainError(f"integrate: rational_forms must be one of {_RATIONAL_FORM_NAMES}")
+        token = RATIONAL_FORMS.set(rational_forms)
+        try:
+            return integrate(f, x, a, b, backend, digits, assume, special, real)
+        finally:
+            RATIONAL_FORMS.reset(token)
+    if real:
+        r = integrate(f, x, a, b, backend, digits, assume, special)
+        if a is None and isinstance(r, Expr):
+            from .realform import real_log_form
+            r = real_log_form(r, f, x)
+        return r
     if _has_reciprocal_trig(f):
         # sec, csc, cot (and sech, csch, coth) are integrated through sin and cos; the answer is written with
         # the reciprocal heads again where that is not longer
@@ -1479,6 +1593,16 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, as
             return integrate(f, x, a, b, backend, digits, assume)
         finally:
             SPECIAL.reset(token)
+    if backend != "arb":
+        from .risch import algebraic_rewrite
+        g = algebraic_rewrite(f, x)
+        if g != f:                  # an identity: the result is verified against g; f itself when g gets nowhere
+            try:
+                return integrate(g, x, a, b, backend, digits, assume, special)
+            except UnsupportedDomainError as err:
+                if type(err).__name__ == "NonElementaryError":
+                    raise
+
     if backend == "arb":
         if a is None or b is None:
             raise UnsupportedDomainError("integrate(..., backend='arb') needs limits a and b")
@@ -1510,11 +1634,11 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, as
             return F
     if F is None:
         raise UnsupportedDomainError(f"integrate: no antiderivative found for {f}")
-    if not is_zero(diff(F, x) - f, positive=True):
+    if not (_rational_certified(F, f, x) or is_zero(diff(F, x) - f, positive=True)):
         F = _elementary_route(f, x, None) if a is None else None
         if F is None:
             raise UnsupportedDomainError(f"integrate: the antiderivative of {f} could not be verified")
-    if not (free_symbols(f) <= {x} and _is_rational(f, x)):
+    if not (free_symbols(f) <= {x} and _is_rational(f, x)) and _core.leaf_count(F) <= 500:
         F = simplify_full(F)       # rational functions keep the Lazard-Rioboo-Trager form (plan P4)
     if not _has_I(f) and not _is_rational(f, x) and (_has_trig(F) or not {"exp", "log", "atan"}.isdisjoint(_names(F))):
         # real and continuous where f is: log|u| forms and arctangents without jumps (wolfsymb.realform)

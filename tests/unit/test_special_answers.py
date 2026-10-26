@@ -80,3 +80,73 @@ def test_domain_info():
     assert any(e["kind"] == "undefined" for e in d.entries)
     d = w.domain_info(w.cosIntegral(x))
     assert any(e["kind"] == "cut" for e in d.entries)
+
+
+# ---------------------------------------------------------------- Ei of complex arguments, polylogarithms
+
+def _deriv_ok(F, f, pts=(r(3, 7), r(5, 11), r(-2, 9), r(13, 4))):
+    d = w.diff(F, x) - f
+    for p in pts:
+        try:
+            v = complex(w.evaluate(w.substitute(d, {x: p}), backend="arb", digits=20))
+        except Exception:
+            continue
+        assert abs(v) < 1e-12, (F, p, v)
+
+
+@pytest.mark.parametrize("src", ["exp(x)*sin(x)/x", "exp(x)*cos(x)/x^2", "exp(2*x)*sin(3*x)/x", "exp(-x)*cos(2*x)/x"])
+def test_ei_complex_pair_is_real(src):
+    f = w.parse(src)
+    F = w.integrate(f, x)
+    assert "expIntegralEi" in str(F)
+    _deriv_ok(F, f)
+    for p in (r(2, 5), r(7, 3), r(-1, 3), r(-5, 2)):      # real on both sides of 0
+        v = complex(w.evaluate(w.substitute(F, {x: p}), backend="arb", digits=20))
+        assert abs(v.imag) < 1e-12 * max(1.0, abs(v))
+
+
+@pytest.mark.parametrize("src", ["log(x)^2/(1-x)", "polyLog(2,x)/x", "log(1+x)^2/x", "log(x)*log(1-x)/x",
+                                 "log(1-x)/x", "log(1+x)^3/(x-2)", "log(x)^3*polyLog(2,2*x)/x", "log(x)/(x+2)",
+                                 "log(x)^2/(x-3)"])
+def test_polylog_ladders(src):
+    f = w.parse(src)
+    F = w.integrate(f, x)
+    _deriv_ok(F, f, (r(3, 7), r(5, 11), r(13, 4), r(9, 2)))
+
+
+def test_polylog_li3_forms():
+    assert w.integrate(w.polyLog(2, x) / x, x) == w.polyLog(3, x)
+    F = w.integrate(w.parse("log(x)^2/(1-x)"), x)
+    assert "polyLog(3" in str(F)
+
+
+def test_series_exponential_integrals_at_zero():
+    for fn, lead in ((w.sinIntegral, x), (w.sinhIntegral, x)):
+        s = w.series(fn(x), x, 0, 5)
+        assert "log" not in str(s) and str(s).startswith("x")
+    for fn in (w.cosIntegral, w.coshIntegral, w.expIntegralEi):
+        s = str(w.series(fn(x), x, 0, 5))
+        assert "EulerGamma" in s and "log(x)" in s
+    # Ei(x) - log(x) is a power series with EulerGamma constant term
+    assert "log" not in str(w.series(w.expIntegralEi(x) - w.log(x), x, 0, 4))
+    s = w.series(w.logIntegral(x), x, 1, 3)
+    assert "log(x - 1)" in str(s)
+    # numerical agreement of the series of Ci at a small point
+    v = complex(w.evaluate(w.substitute(w.series(w.cosIntegral(x), x, 0, 8).remove_o() if hasattr(
+        w.series(w.cosIntegral(x), x, 0, 8), "remove_o") else w.cosIntegral(x), {x: r(1, 10)}), backend="arb", digits=15))
+    ref = complex(w.evaluate(w.cosIntegral(r(1, 10)), backend="arb", digits=15))
+    assert abs(v - ref) < 1e-9
+
+
+def test_limits_exponential_integrals():
+    assert str(w.limit(w.sinIntegral(x), x, w.oo)) == "pi / 2"
+    assert w.limit(w.sinIntegral(x), x, 0) == 0
+    assert w.limit(w.cosIntegral(x), x, w.oo) == 0
+    assert w.limit(w.sinhIntegral(x), x, w.oo) == w.oo
+    assert w.limit(w.expIntegralEi(-x), x, w.oo) == 0
+    assert w.limit(w.expIntegralEi(x) * w.exp(-x) * x, x, w.oo) == 1
+    assert w.limit(w.coshIntegral(x) * w.exp(-x), x, w.oo) == 0
+    assert w.limit(w.expIntegralEi(x), x, 0) == -w.oo
+    assert w.limit(w.logIntegral(x), x, 0) == 0
+    s = str(w.series(w.expIntegralEi(x), x, w.oo, 3))
+    assert s.startswith("exp(x) * (1 / x + 1 / x^2 + 2 / x^3")

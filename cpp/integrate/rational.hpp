@@ -28,6 +28,10 @@ struct LogPart {
     // form = A(t)/D'(t) log(x - t) (residue times log). Null otherwise.
     Expr G;
     Expr form;
+    // With G: the residue at the pole t as a polynomial in t of degree < deg G (form = Cpole(t) log(x - t)
+    // at the roots of G). The explicit form is then also built over the poles (their tower is usually
+    // simpler than the tower of the residues).
+    Expr Cpole;
 };
 
 struct RationalIntegral {
@@ -41,19 +45,40 @@ struct RationalIntegral {
 // for the roots in the logarithmic parts.
 std::optional<RationalIntegral> integrate_rational(const Expr& f, const Expr& x, const Expr& t);
 
+// How logarithmic parts are written (integrate(..., rational_forms=...)):
+//   Auto      explicit real form when it is verified and has at most max(max_leaves, 3 leaf_count(rootSum))
+//             leaves; forms that need a non-pure cubic (cosine form or Cardano) only when not longer than the
+//             rootSum;
+//   Radicals  the shortest verified explicit form, whatever its size (up to kRadicalsMaxLeaves leaves),
+//             including cosine forms (three real roots) and Cardano's formula for cubics;
+//   RootSum   rootSum for every part whose residue polynomial has degree >= 3.
+enum class Forms { Auto = 0, Radicals = 1, RootSum = 2 };
+constexpr long kRadicalsMaxLeaves = 20000;
+
 // The logarithmic part as explicit real logarithms and arctangents (Rioboo): real roots give
 // C(a) log S(a, x), complex pairs a = u +- i v give Re C log(A^2 + B^2) + Im C LogToAtan(A, B)
 // with S(a, x) = A + i B, a sum of arctangents of polynomials. The roots are written in
 // radicals for deg R <= 2, pure cubics and quartics that split over a real quadratic field;
 // nullopt otherwise or when the result has more than max_leaves leaves.
+//
+// Roots: radicals for deg R <= 2, pure cubics and quartics with a rational or real-quadratic root of Ferrari's
+// resolvent; otherwise, for deg R = 2^a (3^b with cubic steps) up to 16, a real radical tower built from
+// FLINT's exact algebraic numbers by descent along blocks of conjugates (quadratic towers, cubic steps). Every
+// candidate is verified exactly in its tower: the roots satisfy R, are deg R distinct numbers, and the
+// arctangents differentiate to Rioboo's (A' B - A B')/(A^2 + B^2). The shortest candidate is returned.
 std::optional<Expr> log_part_explicit(const LogPart& part, const Expr& x, const Expr& t, long max_leaves);
+
+// The same under a policy (see Forms); uses_cubic, when given, tells whether the form has a non-pure cubic.
+std::optional<Expr> log_part_explicit_mode(const LogPart& part, const Expr& x, const Expr& t, Forms mode,
+                                           long max_leaves = 600, bool* uses_cubic = nullptr);
 
 // The part as rootSum: over the poles (G, form) when available, else rootSum(R, C log S, t).
 Expr log_part_root_sum(const LogPart& part, const Expr& t);
 
 // The whole integral: polynomial + rational part + explicit logarithmic parts (rootSum
 // where the explicit form is not available or larger than max_leaves leaves).
-std::optional<Expr> integrate_rational_expr(const Expr& f, const Expr& x, const Expr& t, long max_leaves = 600);
+std::optional<Expr> integrate_rational_expr(const Expr& f, const Expr& x, const Expr& t, long max_leaves = 600,
+                                            Forms mode = Forms::Auto);
 
 // ---------------------------------------------------------------- rootSum(p, form, t)
 

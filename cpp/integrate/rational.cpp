@@ -2,6 +2,7 @@
 #include "integrate/rational.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <utility>
 
 #include <flint/arb.h>
@@ -10,6 +11,7 @@
 #include <flint/fmpz_factor.h>
 #include <flint/fmpz_poly.h>
 #include <flint/fmpz_poly_factor.h>
+#include <flint/qqbar.h>
 
 #include "core/deadline.hpp"
 #include "core/error.hpp"
@@ -598,6 +600,11 @@ std::vector<LogPart> lrt(const QP& A, const QP& D, const Expr& x, const Expr& t)
                     Expr coef = div(qp_expr(num, t), qp_expr(den, t));
                     part.G = int_poly_expr(g, t);
                     part.form = mul(coef, call(ctx->builtin(Builtin::Log), {sub(x, t)}, ctx));
+                    try {
+                        NF Kg{g};
+                        part.Cpole = qp_expr(Kg.mul(num, Kg.inv(den)), t);
+                    } catch (const Fail&) {
+                    }
                 }
             }
             out.push_back(part);
@@ -617,7 +624,14 @@ struct FE {
 
 struct Step {
     int d;  // 2 or 3
-    FE a;   // the radicand (level j - 1), positive for d = 2
+    FE a;   // the radicand (level j - 1), positive for d = 2; for a general cubic step: P
+    // A general cubic step (d = 3): y is a real root of the depressed cubic y^3 + P y + Q (P = a, Q = b, both of
+    // level j - 1), written 2 sqrt(-P/3) cos(acos(3 Q/(2 P) sqrt(-3/P))/3 - 2 pi branch/3) when the three roots
+    // are real (casus irreducibilis), by Cardano's real formula when only one is.
+    bool cubic = false;
+    FE b;
+    int branch = 0;
+    bool three_real = false;
 };
 
 class Tower;
@@ -744,9 +758,16 @@ public:
             for (int j = 0; j < dd; ++j)
                 if (!is_zero(b.c[j], lev - 1)) tmp[i + j] = add(tmp[i + j], mul(a.c[i], b.c[j], lev - 1), lev - 1);
         }
-        for (int k = 2 * dd - 2; k >= dd; --k)
-            if (!is_zero(tmp[k], lev - 1))
-                tmp[k - dd] = add(tmp[k - dd], mul(tmp[k], steps[lev - 1].a, lev - 1), lev - 1);
+        const Step& st = steps[lev - 1];
+        for (int k = 2 * dd - 2; k >= dd; --k) {
+            if (is_zero(tmp[k], lev - 1)) continue;
+            if (!st.cubic) {
+                tmp[k - dd] = add(tmp[k - dd], mul(tmp[k], st.a, lev - 1), lev - 1);
+            } else {  // y^3 = -P y - Q
+                tmp[k - 3] = sub(tmp[k - 3], mul(tmp[k], st.b, lev - 1), lev - 1);
+                tmp[k - 2] = sub(tmp[k - 2], mul(tmp[k], st.a, lev - 1), lev - 1);
+            }
+        }
         FE r;
         r.c.assign(tmp.begin(), tmp.begin() + dd);
         return r;
@@ -759,7 +780,12 @@ public:
         LevelField F{this, lev - 1};
         int dd = d(lev);
         Pol<LevelField> e(a.c.begin(), a.c.end()), m(dd + 1, zero(lev - 1));
-        m[0] = neg(steps[lev - 1].a, lev - 1);
+        if (steps[lev - 1].cubic) {
+            m[0] = steps[lev - 1].b;
+            m[1] = steps[lev - 1].a;
+        } else {
+            m[0] = neg(steps[lev - 1].a, lev - 1);
+        }
         m[dd] = rat(Num(1), lev - 1);
         trim(F, e);
         if (e.empty()) throw Fail{};
@@ -795,6 +821,10 @@ public:
     }
     void radical_value(arb_t out, int lev, slong prec) const {
         const Step& s = steps[lev - 1];
+        if (s.cubic) {
+            cubic_value(out, lev, prec);
+            return;
+        }
         arb_t a;
         arb_init(a);
         value(a, s.a, lev - 1, prec);
@@ -804,6 +834,57 @@ public:
         else arb_root_ui(out, a, (ulong)s.d, prec);
         if (negative) arb_neg(out, out);  // odd degree: the real root
         arb_clear(a);
+    }
+    // the real root of the cubic step at level lev (see Step)
+    void cubic_value(arb_t out, int lev, slong prec) const {
+        const Step& s = steps[lev - 1];
+        arb_t P, Q, r, w, pi3;
+        for (auto* v : {P, Q, r, w, pi3}) arb_init(v);
+        value(P, s.a, lev - 1, prec);
+        value(Q, s.b, lev - 1, prec);
+        if (s.three_real) {
+            // r = 2 sqrt(-P/3), w = acos(3 Q/(2 P) sqrt(-3/P)), y = r cos(w/3 - 2 pi branch/3)
+            arb_neg(r, P);
+            arb_div_ui(r, r, 3, prec);
+            arb_sqrt(r, r, prec);
+            arb_inv(w, r, prec);           // 1/sqrt(-P/3) = sqrt(-3/P)
+            arb_mul(w, w, Q, prec);
+            arb_mul_ui(w, w, 3, prec);
+            arb_div(w, w, P, prec);
+            arb_mul_2exp_si(w, w, -1);
+            arb_acos(w, w, prec);
+            arb_const_pi(pi3, prec);
+            arb_mul_si(pi3, pi3, -2 * s.branch, prec);
+            arb_add(w, w, pi3, prec);
+            arb_div_ui(w, w, 3, prec);
+            arb_cos(w, w, prec);
+            arb_mul(out, r, w, prec);
+            arb_mul_2exp_si(out, out, 1);
+        } else {
+            // D = Q^2/4 + P^3/27, y = cbrt(-Q/2 + sqrt D) + cbrt(-Q/2 - sqrt D)
+            arb_mul(r, Q, Q, prec);
+            arb_mul_2exp_si(r, r, -2);
+            arb_pow_ui(w, P, 3, prec);
+            arb_div_ui(w, w, 27, prec);
+            arb_add(r, r, w, prec);
+            arb_sqrt(r, r, prec);
+            arb_mul_2exp_si(w, Q, -1);
+            arb_neg(w, w);                // -Q/2
+            arb_zero(out);
+            for (int sg : {1, -1}) {
+                arb_t c;
+                arb_init(c);
+                if (sg > 0) arb_add(c, w, r, prec);
+                else arb_sub(c, w, r, prec);
+                bool negative = arb_is_negative(c);
+                if (negative) arb_neg(c, c);
+                arb_root_ui(c, c, 3, prec);
+                if (negative) arb_neg(c, c);
+                arb_add(out, out, c, prec);
+                arb_clear(c);
+            }
+        }
+        for (auto* v : {P, Q, r, w, pi3}) arb_clear(v);
     }
     int sign(const FE& a, int lev) const {
         if (is_zero(a, lev)) return 0;
@@ -830,10 +911,116 @@ public:
     }
     Expr radical_expr(int lev, Context* ctx) const {
         const Step& s = steps[lev - 1];
+        if (s.cubic) return cubic_expr(lev, ctx);
         Expr a = to_expr(s.a, lev - 1, ctx);
         Expr e = number(ctx, Num(1, (unsigned long)s.d));
         if (s.d != 2 && sign(s.a, lev - 1) < 0) return ::wolfsymb::neg(pow(::wolfsymb::neg(a), e));
         return pow(a, e);
+    }
+
+    Expr cubic_expr(int lev, Context* ctx) const {
+        const Step& s = steps[lev - 1];
+        Expr P = to_expr(s.a, lev - 1, ctx), Q = to_expr(s.b, lev - 1, ctx);
+        Expr half = number(ctx, Num(1, 2)), third = number(ctx, Num(1, 3));
+        if (s.three_real) {
+            Expr r = ::wolfsymb::mul(integer(ctx, 2), pow(::wolfsymb::mul(number(ctx, Num(-1, 3)), P), half));
+            Expr c = ::wolfsymb::mul(ctx, {number(ctx, Num(3, 2)), Q, pow(P, integer(ctx, -1)),
+                                           pow(::wolfsymb::mul(integer(ctx, -3), pow(P, integer(ctx, -1))), half)});
+            Expr w = ::wolfsymb::mul(third, call(ctx->builtin(Builtin::ACos), {c}, ctx));
+            if (s.branch)
+                w = ::wolfsymb::add(w, ::wolfsymb::mul(number(ctx, Num(-2 * s.branch, 3)), constant(ctx, ConstantId::Pi)));
+            return ::wolfsymb::mul(r, call(ctx->builtin(Builtin::Cos), {w}, ctx));
+        }
+        // Cardano: the real cube roots of -Q/2 +- sqrt(D), D = Q^2/4 + P^3/27 > 0
+        int L = lev - 1;
+        FE D = add(mul(mul(s.b, s.b, L), rat(Num(1, 4), L), L), mul(mul(mul(s.a, s.a, L), s.a, L), rat(Num(1, 27), L), L), L);
+        Expr sd = pow(to_expr(D, L, ctx), half);
+        Expr mq = ::wolfsymb::mul(number(ctx, Num(-1, 2)), Q);
+        std::vector<Expr> terms;
+        arb_t c, dv, qv;
+        arb_init(c);
+        arb_init(dv);
+        arb_init(qv);
+        for (int sg : {1, -1}) {
+            Expr base = sg > 0 ? ::wolfsymb::add(mq, sd) : ::wolfsymb::sub(mq, sd);
+            int sgn = 0;
+            for (slong prec = 128; prec <= 8192 && !sgn; prec *= 2) {
+                value(dv, D, L, prec);
+                arb_sqrt(dv, dv, prec);
+                value(qv, s.b, L, prec);
+                arb_mul_2exp_si(qv, qv, -1);
+                arb_neg(qv, qv);
+                if (sg > 0) arb_add(c, qv, dv, prec);
+                else arb_sub(c, qv, dv, prec);
+                if (arb_is_positive(c)) sgn = 1;
+                else if (arb_is_negative(c)) sgn = -1;
+            }
+            if (!sgn) {
+                arb_clear(c);
+                arb_clear(dv);
+                arb_clear(qv);
+                throw Fail{};
+            }
+            terms.push_back(sgn > 0 ? pow(base, third) : ::wolfsymb::neg(pow(::wolfsymb::neg(base), third)));
+        }
+        arb_clear(c);
+        arb_clear(dv);
+        arb_clear(qv);
+        return ::wolfsymb::add(ctx, terms);
+    }
+
+    bool has_cubic() const {
+        for (auto& s : steps)
+            if (s.cubic) return true;
+        return false;
+    }
+
+    // y with y^3 + P y + Q = 0 (P, Q at the top level) and value close to the real number target: a new level
+    // (pure cube root when P = 0). Throws Fail when no real root of the cubic matches the target.
+    FE adjoin_cubic_root(const FE& P, const FE& Q, const arb_t target) {
+        int L = top();
+        if (is_zero(P, L)) {
+            Num q;
+            FE r;
+            if (as_rational(Q, L, q)) {
+                r = adjoin_cbrt(-q);
+            } else {
+                steps.push_back({3, neg(Q, L)});
+                r = gen(L + 1);
+            }
+            check_close(r, target);
+            return r;
+        }
+        // three real roots when 4 P^3 + 27 Q^2 < 0
+        FE disc = add(mul(rat(Num(4), L), mul(mul(P, P, L), P, L), L), mul(rat(Num(27), L), mul(Q, Q, L), L), L);
+        int sd = sign(disc, L);
+        if (sd == 0) throw Fail{};
+        Step st{3, P};
+        st.cubic = true;
+        st.b = Q;
+        st.three_real = sd < 0;
+        for (int br = 0; br < (st.three_real ? 3 : 1); ++br) {
+            st.branch = br;
+            steps.push_back(st);
+            FE r = gen(L + 1);
+            try {
+                check_close(r, target);
+                return r;
+            } catch (const Fail&) {
+                steps.pop_back();
+            }
+        }
+        throw Fail{};
+    }
+
+    // Fail unless the value of a (top level) is within a tight distance of target (both certified enclosures)
+    void check_close(const FE& a, const arb_t target) const {
+        arb_t v;
+        arb_init(v);
+        value(v, a, top(), 256);
+        bool ok = arb_overlaps(v, target);
+        arb_clear(v);
+        if (!ok) throw Fail{};
     }
 
     // a square root of e inside the field (any sign), or nullopt
@@ -1129,6 +1316,356 @@ std::vector<std::vector<RootSet>> root_candidates(const std::vector<Num>& c) {
     return out;
 }
 
+// ---------------------------------------------------------------- real towers from exact algebraic numbers
+
+// Roots of factors of degree > 4 (and non-pure cubics on request) through FLINT's exact algebraic numbers
+// (qqbar). A real algebraic number a whose Galois closure is a {2, 3}-group is put into a real radical tower
+// by descent along blocks of conjugates: a block {a, b} of real conjugates (L = Q(a) has the subfield
+// L1 = Q(a + b, a b) of index 2) gives a = (s + sqrt(s^2 - 4 p))/2 over a tower for L1; a block {a, b, c}
+// gives a root of a cubic over the tower for L1 = Q(e1, e2, e3) (a general cubic step: cosine form or
+// Cardano). Every element of the tower is then exact (Q(y1, ..., yk)); membership in a field (Q(g)) uses
+// qqbar_express_in_field, checked exactly with qqbar_equal_fmpq_poly_val.
+
+struct QQ {
+    qqbar_t v;
+    QQ() { qqbar_init(v); }
+    QQ(const QQ& o) { qqbar_init(v); qqbar_set(v, o.v); }
+    QQ& operator=(const QQ& o) {
+        if (this != &o) qqbar_set(v, o.v);
+        return *this;
+    }
+    ~QQ() { qqbar_clear(v); }
+    long deg() const { return qqbar_degree(v); }
+    bool real() const { return qqbar_is_real(v); }
+};
+QQ qq_add(const QQ& a, const QQ& b) { QQ r; qqbar_add(r.v, a.v, b.v); return r; }
+QQ qq_sub(const QQ& a, const QQ& b) { QQ r; qqbar_sub(r.v, a.v, b.v); return r; }
+QQ qq_mul(const QQ& a, const QQ& b) { QQ r; qqbar_mul(r.v, a.v, b.v); return r; }
+QQ qq_mul_si(const QQ& a, long k) { QQ r; qqbar_mul_si(r.v, a.v, k); return r; }
+
+constexpr long kMaxFieldDegree = 16;
+
+FE eval_q_at(const Tower& T, const QP& c, const FE& at) {  // c(at), at at the top level
+    int L = T.top();
+    FE r = T.zero(L);
+    for (long k = c.deg(); k >= 0; --k) r = T.add(T.mul(r, at, L), T.rat(coeff(c, k), L), L);
+    return r;
+}
+
+struct Budget {
+    std::chrono::steady_clock::time_point end;
+    void check() const {
+        check_deadline();
+        if (std::chrono::steady_clock::now() > end) throw Fail{};
+    }
+};
+
+// x as a polynomial in g (x in Q(g)), or nullopt
+std::optional<QP> express(const QQ& g, const QQ& x) {
+    if (x.deg() == 1) {
+        fmpq_t c;
+        fmpq_init(c);
+        qqbar_get_fmpq(c, x.v);
+        Num v = num_from(c);
+        fmpq_clear(c);
+        return qconst(v);
+    }
+    if (g.deg() % x.deg() != 0 || g.deg() > kMaxFieldDegree) return std::nullopt;
+    QP r;
+    for (slong bits : {256, 1024}) {
+        if (qqbar_express_in_field(r.p, g.v, x.v, bits, 0, 2 * bits) && qqbar_equal_fmpq_poly_val(x.v, r.p, g.v))
+            return r;
+    }
+    return std::nullopt;
+}
+
+Num qq_rational(const QQ& a) {
+    fmpq_t c;
+    fmpq_init(c);
+    qqbar_get_fmpq(c, a.v);
+    Num v = num_from(c);
+    fmpq_clear(c);
+    return v;
+}
+
+struct Built {
+    Tower T;
+    FE a;  // at T's top level
+};
+
+// a generator g of Q(xs) among small integer combinations, with each x as a polynomial in g
+std::optional<std::pair<QQ, std::vector<QP>>> common_generator(const std::vector<QQ>& xs, long target_deg,
+                                                               const Budget& budget) {
+    std::vector<std::vector<long>> combos;
+    size_t m = xs.size();
+    for (size_t i = 0; i < m; ++i) {
+        std::vector<long> c(m, 0);
+        c[i] = 1;
+        combos.push_back(c);
+    }
+    for (long k : {1, -1, 2, -2, 3}) {
+        std::vector<long> c(m, 1);
+        for (size_t i = 1; i < m; ++i) c[i] = k * (long)i;
+        combos.push_back(c);
+    }
+    for (auto& c : combos) {
+        budget.check();
+        QQ g;
+        bool first = true;
+        for (size_t i = 0; i < m; ++i) {
+            if (!c[i]) continue;
+            QQ term = c[i] == 1 ? xs[i] : qq_mul_si(xs[i], c[i]);
+            g = first ? term : qq_add(g, term);
+            first = false;
+        }
+        if (g.deg() > kMaxFieldDegree || (target_deg > 0 && g.deg() != target_deg)) continue;
+        std::vector<QP> ps;
+        for (auto& x : xs) {
+            auto p = express(g, x);
+            if (!p) break;
+            ps.push_back(*p);
+        }
+        if (ps.size() == m) return std::make_pair(g, ps);
+    }
+    return std::nullopt;
+}
+
+std::optional<Built> build_real(const QQ& a, bool allow_cubic, const Budget& budget, int depth = 0) {
+    budget.check();
+    long e = a.deg();
+    if (!a.real() || e > kMaxFieldDegree || depth > 8) return std::nullopt;
+    arb_t av;
+    arb_init(av);
+    qqbar_get_arb(av, a.v, 256);
+    struct Clear {
+        arb_ptr p;
+        ~Clear() { arb_clear(p); }
+    } clear_av{av};
+    if (e == 1) {
+        Built b;
+        b.a = b.T.rat(qq_rational(a), 0);
+        return b;
+    }
+    if (e == 2) {
+        const fmpz* c = QQBAR_COEFFS(a.v);
+        Num c0(c + 0), c1(c + 1), c2(c + 2);
+        Built b;
+        FE w = b.T.adjoin_sqrt(b.T.rat(c1 * c1 - Num(4) * c0 * c2, 0));
+        int L = b.T.top();
+        for (int sg : {1, -1}) {
+            FE r = b.T.mul(b.T.rat(Num(1) / (Num(2) * c2), L), b.T.add(b.T.rat(-c1, L), sg > 0 ? w : b.T.neg(w, L), L), L);
+            try {
+                b.T.check_close(r, av);
+                b.a = r;
+                return b;
+            } catch (const Fail&) {
+            }
+        }
+        return std::nullopt;
+    }
+    std::vector<QQ> conj(e);
+    {
+        qqbar_ptr cs = _qqbar_vec_init(e);
+        qqbar_conjugates(cs, a.v);
+        for (long i = 0; i < e; ++i) qqbar_set(conj[i].v, cs + i);
+        _qqbar_vec_clear(cs, e);
+    }
+    long self = -1;
+    for (long i = 0; i < e; ++i)
+        if (qqbar_equal(conj[i].v, a.v)) self = i;
+    if (self < 0) return std::nullopt;
+    // blocks of size 2: real partners, those with (a - b)^2 of small degree first (rational radicands)
+    if (e % 2 == 0) {
+        std::vector<std::pair<long, long>> partners;  // (deg (a - b)^2, index)
+        for (long i = 0; i < e; ++i) {
+            if (i == self || !conj[i].real()) continue;
+            budget.check();
+            QQ d = qq_sub(a, conj[i]);
+            partners.push_back({qq_mul(d, d).deg(), i});
+        }
+        std::sort(partners.begin(), partners.end());
+        for (auto& [dd, i] : partners) {
+            if (dd > e / 2) continue;
+            QQ s = qq_add(a, conj[i]), p = qq_mul(a, conj[i]);
+            auto gen = common_generator({s, p}, e / 2, budget);
+            if (!gen) continue;
+            auto sub = build_real(gen->first, allow_cubic, budget, depth + 1);
+            if (!sub) continue;
+            try {
+                Tower T = std::move(sub->T);
+                int L = T.top();
+                FE st = eval_q_at(T, gen->second[0], sub->a), pt = eval_q_at(T, gen->second[1], sub->a);
+                FE w = T.adjoin_sqrt(T.sub(T.mul(st, st, L), T.mul(T.rat(Num(4), L), pt, L), L));
+                int L2 = T.top();
+                st = T.lift(st, L, L2);
+                FE half = T.rat(Num(1, 2), L2);
+                for (int sg : {1, -1}) {
+                    FE r = T.mul(half, sg > 0 ? T.add(st, w, L2) : T.sub(st, w, L2), L2);
+                    try {
+                        T.check_close(r, av);
+                        return Built{std::move(T), r};
+                    } catch (const Fail&) {
+                    }
+                }
+            } catch (const Fail&) {
+            }
+        }
+    }
+    // blocks of size 3: a root of a cubic over the tower of Q(e1, e2, e3)
+    if (allow_cubic && e % 3 == 0) {
+        for (long i = 0; i < e; ++i) {
+            if (i == self) continue;
+            for (long j = i + 1; j < e; ++j) {
+                if (j == self) continue;
+                bool ok = conj[i].real() && conj[j].real();
+                if (!ok) {
+                    QQ cc;
+                    qqbar_conj(cc.v, conj[i].v);
+                    ok = qqbar_equal(cc.v, conj[j].v);
+                }
+                if (!ok) continue;
+                budget.check();
+                QQ e1 = qq_add(qq_add(a, conj[i]), conj[j]);
+                QQ e2 = qq_add(qq_add(qq_mul(a, conj[i]), qq_mul(a, conj[j])), qq_mul(conj[i], conj[j]));
+                QQ e3 = qq_mul(qq_mul(a, conj[i]), conj[j]);
+                if (e1.deg() > e / 3 || e2.deg() > e / 3 || e3.deg() > e / 3) continue;
+                auto gen = common_generator({e1, e2, e3}, e / 3, budget);
+                if (!gen) continue;
+                auto sub = build_real(gen->first, allow_cubic, budget, depth + 1);
+                if (!sub) continue;
+                try {
+                    Tower T = std::move(sub->T);
+                    int L = T.top();
+                    FE E1 = eval_q_at(T, gen->second[0], sub->a), E2 = eval_q_at(T, gen->second[1], sub->a),
+                       E3 = eval_q_at(T, gen->second[2], sub->a);
+                    // Y^3 - E1 Y^2 + E2 Y - E3, Y = z + E1/3: z^3 + P z + Q
+                    FE sh = T.mul(E1, T.rat(Num(1, 3), L), L);
+                    FE P = T.sub(E2, T.mul(E1, sh, L), L);
+                    FE Q = T.add(T.sub(T.mul(T.rat(Num(-2), L), T.mul(T.mul(sh, sh, L), sh, L), L), E3, L),
+                                 T.mul(sh, E2, L), L);
+                    arb_t target, shv;
+                    arb_init(target);
+                    arb_init(shv);
+                    T.value(shv, sh, L, 256);
+                    arb_sub(target, av, shv, 256);
+                    FE z;
+                    try {
+                        z = T.adjoin_cubic_root(P, Q, target);
+                    } catch (const Fail&) {
+                        arb_clear(target);
+                        arb_clear(shv);
+                        throw;
+                    }
+                    arb_clear(target);
+                    arb_clear(shv);
+                    int L2 = T.top();
+                    FE r = T.add(z, T.lift(sh, L, L2), L2);
+                    T.check_close(r, av);
+                    return Built{std::move(T), r};
+                } catch (const Fail&) {
+                }
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+// all roots of q (monic, irreducible over Q, degree n <= 16) in real towers: real roots and pairs u +- i v.
+// Items whose data lie in the field of an earlier tower share it.
+std::vector<RootSet> general_roots(const QP& q, bool allow_cubic, double seconds, bool share = false) {
+    long n = q.deg();
+    if (n < 2 || n > kMaxFieldDegree) throw Fail{};
+    Budget budget{std::chrono::steady_clock::now() + std::chrono::microseconds((long)(seconds * 1e6))};
+    fmpz_poly_t z;
+    fmpz_poly_init(z);
+    to_fmpz(z, q);
+    std::vector<QQ> roots(n);
+    {
+        qqbar_ptr rs = _qqbar_vec_init(n);
+        qqbar_roots_fmpz_poly(rs, z, QQBAR_ROOTS_IRREDUCIBLE);
+        for (long i = 0; i < n; ++i) qqbar_set(roots[i].v, rs + i);
+        _qqbar_vec_clear(rs, n);
+    }
+    fmpz_poly_clear(z);
+    struct Item {
+        std::vector<QQ> data;  // (r) or (u, N)
+        bool pair;
+    };
+    std::vector<Item> items;
+    for (auto& r : roots) {
+        int si = qqbar_sgn_im(r.v);
+        if (si == 0) {
+            items.push_back({{r}, false});
+        } else if (si > 0) {
+            QQ u, N;
+            qqbar_re(u.v, r.v);
+            qqbar_abs2(N.v, r.v);
+            if (u.deg() > kMaxFieldDegree || N.deg() > kMaxFieldDegree) throw Fail{};
+            items.push_back({{u, N}, true});
+        }
+    }
+    struct Builder {
+        Tower T;
+        QQ gen;
+        FE g;
+        int glev;
+        std::vector<std::pair<FE, int>> real;
+        std::vector<std::tuple<FE, FE, int>> pairs;
+    };
+    std::vector<Builder> bs;
+    auto place = [&](Builder& b, const Item& it, const std::vector<QP>& ps) {
+        int L = b.T.top();
+        FE g = b.T.lift(b.g, b.glev, L);
+        if (!it.pair) {
+            b.real.push_back({eval_q_at(b.T, ps[0], g), L});
+            return;
+        }
+        FE u = eval_q_at(b.T, ps[0], g), N = eval_q_at(b.T, ps[1], g);
+        FE v = b.T.adjoin_sqrt(b.T.sub(N, b.T.mul(u, u, L), L));
+        int L2 = b.T.top();
+        b.pairs.push_back({b.T.lift(u, L, L2), v, L2});
+    };
+    for (auto& it : items) {
+        budget.check();
+        bool placed = false;
+        // each item gets its own tower (the real roots of a cubic as cosines of their own angles; sharing a
+        // tower writes the other roots as polynomials in the first one)
+        for (auto& b : bs) {
+            if (!share) break;
+            std::vector<QP> ps;
+            for (auto& d : it.data) {
+                auto p = express(b.gen, d);
+                if (!p) break;
+                ps.push_back(*p);
+            }
+            if (ps.size() == it.data.size()) {
+                place(b, it, ps);
+                placed = true;
+                break;
+            }
+        }
+        if (placed) continue;
+        auto gen = common_generator(it.data, 0, budget);
+        if (!gen) throw Fail{};
+        auto built = build_real(gen->first, allow_cubic, budget);
+        if (!built) throw Fail{};
+        Builder b{std::move(built->T), gen->first, built->a, 0, {}, {}};
+        b.glev = b.T.top();
+        place(b, it, gen->second);
+        bs.push_back(std::move(b));
+    }
+    std::vector<RootSet> out;
+    for (auto& b : bs) {
+        RootSet rs;
+        int L = b.T.top();
+        for (auto& [r, l] : b.real) rs.real.push_back(b.T.lift(r, l, L));
+        for (auto& [u, v, l] : b.pairs) rs.pairs.push_back({b.T.lift(u, l, L), b.T.lift(v, l, L)});
+        rs.T = std::move(b.T);
+        out.push_back(std::move(rs));
+    }
+    return out;
+}
+
 // ---------------------------------------------------------------- LogToAtan (Rioboo)
 
 // pairs (P, G): the sum of 2 atan(P/G) has the derivative of i log((A + i B)/(A - i B))
@@ -1228,6 +1765,82 @@ Expr radical_quotient(const Tower& T, const Pol<LevelField>& P, const FE& g, con
     return div(tpoly_expr(T, Q, x, L - 1), mul(number(ctx, lam), T.radical_expr(L, ctx)));
 }
 
+template <class F>
+Pol<F> pderiv(const F& f, const Pol<F>& a, const Tower& T, int L) {
+    Pol<F> r;
+    for (size_t k = 1; k < a.size(); ++k) r.push_back(f.mul(a[k], T.rat(Num((long)k), L)));
+    trim(f, r);
+    return r;
+}
+
+// The check by differentiation of Rioboo's conversion, exactly in the tower: the arctangents (P_j, G_j) satisfy
+// sum (P_j' G_j - P_j G_j')/(P_j^2 + G_j^2) = (A' B - A B')/(A^2 + B^2). Throws Fail otherwise.
+void verify_log_to_atan(const Tower& T, const Pol<LevelField>& A, const Pol<LevelField>& B,
+                        const std::vector<std::pair<Pol<LevelField>, Pol<LevelField>>>& atans) {
+    int L = T.top();
+    LevelField F{&T, L};
+    Pol<LevelField> num, den{F.one()};
+    for (auto& [P, G] : atans) {
+        Pol<LevelField> n1 = psub(F, pmul(F, pderiv(F, P, T, L), G), pmul(F, P, pderiv(F, G, T, L)));
+        Pol<LevelField> d1 = padd(F, pmul(F, P, P), pmul(F, G, G));
+        num = padd(F, pmul(F, num, d1), pmul(F, n1, den));
+        den = pmul(F, den, d1);
+    }
+    Pol<LevelField> rn = psub(F, pmul(F, pderiv(F, A, T, L), B), pmul(F, A, pderiv(F, B, T, L)));
+    Pol<LevelField> rd = padd(F, pmul(F, A, A), pmul(F, B, B));
+    if (!psub(F, pmul(F, num, rd), pmul(F, rn, den)).empty()) throw Fail{};
+}
+
+// The roots of a candidate are exact roots of q (monic, degree n) in their towers, and n distinct ones.
+void verify_roots(const std::vector<RootSet>& cand, const QP& q) {
+    long n = q.deg();
+    long count = 0;
+    for (auto& rs : cand) count += (long)rs.real.size() + 2 * (long)rs.pairs.size();
+    if (count != n) throw Fail{};
+    for (auto& rs : cand) {
+        const Tower& T = rs.T;
+        int L = T.top();
+        for (auto& r : rs.real)
+            if (!T.is_zero(eval_q_at(T, q, r), L)) throw Fail{};
+        for (auto& [u, v] : rs.pairs) {
+            // q(u + i v) by Horner on real and imaginary parts
+            FE re = T.zero(L), im = T.zero(L);
+            for (long k = n; k >= 0; --k) {
+                FE nr = T.sub(T.mul(re, u, L), T.mul(im, v, L), L);
+                FE ni = T.add(T.mul(re, v, L), T.mul(im, u, L), L);
+                re = T.add(nr, T.rat(coeff(q, k), L), L);
+                im = ni;
+            }
+            if (!T.is_zero(re, L) || !T.is_zero(im, L)) throw Fail{};
+        }
+    }
+    // distinct values (certified enclosures)
+    for (slong prec = 128;; prec *= 4) {
+        std::vector<acb_struct> vals(n);
+        for (auto& v : vals) acb_init(&v);
+        long k = 0;
+        for (auto& rs : cand) {
+            int L = rs.T.top();
+            for (auto& r : rs.real) rs.T.value(acb_realref(&vals[k++]), r, L, prec);
+            for (auto& [u, v] : rs.pairs) {
+                for (int sg : {1, -1}) {
+                    rs.T.value(acb_realref(&vals[k]), u, L, prec);
+                    rs.T.value(acb_imagref(&vals[k]), v, L, prec);
+                    if (sg < 0) arb_neg(acb_imagref(&vals[k]), acb_imagref(&vals[k]));
+                    ++k;
+                }
+            }
+        }
+        bool separated = true;
+        for (long i = 0; i < n && separated; ++i)
+            for (long j = i + 1; j < n && separated; ++j)
+                if (acb_overlaps(&vals[i], &vals[j])) separated = false;
+        for (auto& v : vals) acb_clear(&v);
+        if (separated) return;
+        if (prec > 4096) throw Fail{};
+    }
+}
+
 Expr root_set_terms(const RootSet& rs, long n, const QP& C, const QP2& S, const Expr& x) {
     const Tower& T = rs.T;
     int L = T.top();
@@ -1280,6 +1893,7 @@ Expr root_set_terms(const RootSet& rs, long n, const QP& C, const QP2& S, const 
         if (!T.is_zero(ci, L) && !B.empty()) {
             std::vector<std::pair<Pol<LevelField>, Pol<LevelField>>> atans;
             log_to_atan(F, A, B, atans);
+            verify_log_to_atan(T, A, B, atans);
             Expr cie = T.to_expr(ci, L, ctx);
             for (auto& [P, G] : atans) {
                 Expr arg;
@@ -1359,41 +1973,108 @@ std::optional<RationalIntegral> integrate_rational(const Expr& f, const Expr& x,
     }
 }
 
-std::optional<Expr> log_part_explicit(const LogPart& part, const Expr& x, const Expr& t, long max_leaves) {
+namespace {
+
+struct Explicit {
+    Expr e;
+    long leaves;
+    bool cubic;  // uses a non-pure cubic (cosine form or Cardano)
+};
+
+// the verified explicit forms of a part (roots exact in their towers, n distinct roots, Rioboo's arctangents
+// checked by differentiation in the tower)
+void explicit_candidates_of(const Expr& Re, const Expr& Ce, const Expr& Se, const Expr& x, const Expr& t, bool cubic,
+                            double seconds, bool general, std::vector<Explicit>& out);
+
+std::vector<Explicit> explicit_candidates(const LogPart& part, const Expr& x, const Expr& t, bool cubic,
+                                          double seconds) {
+    std::vector<Explicit> out;
     auto q = to_qp(part.R, t);
-    auto C = to_qp(part.C, t);
-    auto S = to_qp2(part.S, x, t);
-    if (!q || !C || !S || q->deg() < 1) return std::nullopt;
+    if (!q) return out;
+    // over the poles (S = x - t, residues Cpole) and over the residues (R, C = t, S); the tower of the poles
+    // first: the residues of a pole field Q(a) generate the same field with more complicated towers
+    bool poles = part.G && part.Cpole;
+    if (poles) explicit_candidates_of(part.G, part.Cpole, sub(x, t), x, t, cubic, seconds, true, out);
+    if (!poles || q->deg() <= 4 || out.empty())
+        explicit_candidates_of(part.R, part.C, part.S, x, t, cubic, seconds, !poles || out.empty(), out);
+    return out;
+}
+
+void explicit_candidates_of(const Expr& Re, const Expr& Ce, const Expr& Se, const Expr& x, const Expr& t, bool cubic,
+                            double seconds, bool general, std::vector<Explicit>& out) {
+    auto q = to_qp(Re, t);
+    auto C = to_qp(Ce, t);
+    auto S = to_qp2(Se, x, t);
+    if (!q || !C || !S || q->deg() < 1) return;
     long n = q->deg();
-    if (n > 4) return std::nullopt;
+    if (n > kMaxFieldDegree) return;
     QP qm = qmonic(*q);
     std::vector<Num> c;
     for (long k = 0; k <= n; ++k) c.push_back(coeff(qm, k));
-    // C and S reduced modulo q
     QP Cr = qrem(*C, qm);
     QP2 Sr;
     for (auto& s : *S) Sr.push_back(qrem(s, qm));
-    std::optional<Expr> best;
-    long best_leaves = 0;
-    try {
-        for (auto& cand : root_candidates(c)) {
-            try {
-                std::vector<Expr> terms;
-                for (auto& rs : cand) terms.push_back(root_set_terms(rs, n, Cr, Sr, x));
-                Expr e = add(x.ctx(), terms);
-                long lc = leaf_count(e);
-                if (!best || lc < best_leaves) {
-                    best = e;
-                    best_leaves = lc;
-                }
-            } catch (const Fail&) {
+    auto take = [&](const std::vector<RootSet>& cand) {
+        try {
+            verify_roots(cand, qm);
+            std::vector<Expr> terms;
+            bool cub = false;
+            for (auto& rs : cand) {
+                terms.push_back(root_set_terms(rs, n, Cr, Sr, x));
+                cub = cub || rs.T.has_cubic();
             }
+            Expr e = add(x.ctx(), terms);
+            out.push_back({e, leaf_count(e), cub});
+        } catch (const Fail&) {
         }
+    };
+    size_t before = out.size();
+    try {
+        if (n <= 4)
+            for (auto& cand : root_candidates(c)) take(cand);
     } catch (const Fail&) {
-        return std::nullopt;
     }
-    if (!best || best_leaves > max_leaves) return std::nullopt;
-    return best;
+    // n = 2^a 3^b: towers from blocks of conjugates (degree <= 4 only when the formulas above found nothing)
+    long m = n;
+    while (m % 2 == 0) m /= 2;
+    while (cubic && m % 3 == 0) m /= 3;
+    if (general && out.size() == before && m == 1 && n >= 3) {
+        try {
+            take(general_roots(qm, cubic, seconds));
+        } catch (const Fail&) {
+        }
+    }
+}
+
+}  // namespace
+
+std::optional<Expr> log_part_explicit_mode(const LogPart& part, const Expr& x, const Expr& t, Forms mode,
+                                           long max_leaves, bool* uses_cubic) {
+    auto q = to_qp(part.R, t);
+    if (!q) return std::nullopt;
+    if (mode == Forms::RootSum && q->deg() >= 3) return std::nullopt;
+    long rs_leaves = leaf_count(log_part_root_sum(part, t));
+    auto cands = explicit_candidates(part, x, t, true, mode == Forms::Radicals ? 10.0 : 1.0);
+    const Explicit* best = nullptr;
+    for (auto& c : cands) {
+        bool ok;
+        if (mode == Forms::Radicals) ok = c.leaves <= kRadicalsMaxLeaves;
+        else if (c.cubic) ok = c.leaves <= rs_leaves;
+        else ok = c.leaves <= std::max(max_leaves, 3 * rs_leaves);
+        if (ok && (!best || c.leaves < best->leaves)) best = &c;
+    }
+    if (!best) return std::nullopt;
+    if (uses_cubic) *uses_cubic = best->cubic;
+    return best->e;
+}
+
+std::optional<Expr> log_part_explicit(const LogPart& part, const Expr& x, const Expr& t, long max_leaves) {
+    const Explicit* best = nullptr;
+    auto cands = explicit_candidates(part, x, t, false, 1.0);
+    for (auto& c : cands)
+        if (c.leaves <= max_leaves && (!best || c.leaves < best->leaves)) best = &c;
+    if (!best) return std::nullopt;
+    return best->e;
 }
 
 Expr log_part_root_sum(const LogPart& part, const Expr& t) {
@@ -1403,13 +2084,13 @@ Expr log_part_root_sum(const LogPart& part, const Expr& t) {
     return call(ctx->builtin(Builtin::RootSum), {part.R, form, t}, ctx);
 }
 
-std::optional<Expr> integrate_rational_expr(const Expr& f, const Expr& x, const Expr& t, long max_leaves) {
+std::optional<Expr> integrate_rational_expr(const Expr& f, const Expr& x, const Expr& t, long max_leaves, Forms mode) {
     auto r = integrate_rational(f, x, t);
     if (!r) return std::nullopt;
     Context* ctx = x.ctx();
     std::vector<Expr> terms{r->polynomial, r->rational};
     for (auto& part : r->logs) {
-        auto e = log_part_explicit(part, x, t, max_leaves);
+        auto e = log_part_explicit_mode(part, x, t, mode, max_leaves);
         terms.push_back(e ? *e : log_part_root_sum(part, t));
     }
     return add(ctx, terms);

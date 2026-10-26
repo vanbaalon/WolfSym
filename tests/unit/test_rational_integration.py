@@ -55,7 +55,9 @@ def test_rioboo_polynomial_arctangents():
 
 def test_x5_plus_1_in_radicals():
     F = integrate(1 / (x**5 + 1), x)
-    assert "rootSum" not in str(F) and "sqrt(10 - 2 * sqrt(5))" in str(F)
+    # the shortest verified form wins: cos/sin of multiples of pi/10 here, radicals sqrt(10 - 2 sqrt(5)) with
+    # rational_forms="radicals" elsewhere in the tower
+    assert "rootSum" not in str(F) and ("sqrt(10 - 2 * sqrt(5))" in str(F) or "cos(pi / 5)" in str(F))
     assert _count(F, "log") == 3 and _count(F, "atan") == 2
 
 
@@ -297,3 +299,70 @@ def _bench_one(CORPUS):  # pragma: no cover
 
 if __name__ == "__main__":  # pragma: no cover
     _bench()
+
+
+# ---------------------------------------------------------------- number-field splitting (rational_forms)
+
+TOWER_EXAMPLES = [1 / (x**6 + x**3 + 1), 1 / (x**8 + x**4 + 1), (x**2 + 2) / (x**4 + 4 * x**2 + 2),
+                  1 / ((x**2 + x + 1) * (x**4 + x**2 + 3))]
+
+
+@pytest.mark.parametrize("f", TOWER_EXAMPLES)
+def test_number_field_examples_forms(f):
+    leaves = ws._core.leaf_count
+    Fa = integrate(f, x)
+    Fr = integrate(f, x, rational_forms="rootsum")
+    Fx = integrate(f, x, rational_forms="radicals")
+    assert "rootSum" not in str(Fa) and "I" not in str(Fa)
+    assert is_zero(diff(Fa, x) - f) or _residual(Fa, f, ws.rational(2, 5)) < 1e-15
+    assert leaves(Fa) <= max(600, 3 * leaves(Fr))
+    assert leaves(Fx) <= leaves(Fa) or leaves(Fx) <= 20000
+    assert _continuous(Fa, f, _real_poles(f))
+
+
+def test_rational_forms_option():
+    f = 1 / (x**3 + x + 1)
+    assert "rootSum" in str(integrate(f, x))
+    assert "rootSum" not in str(integrate(f, x, rational_forms="radicals"))
+    assert "rootSum" in str(integrate(1 / (x**4 + 4 * x**2 + 2), x, rational_forms="rootsum"))
+    with pytest.raises(UnsupportedDomainError):
+        integrate(f, x, rational_forms="nope")
+
+
+def tower_corpus(n=108, seed=20261026):
+    """Deterministic rational functions whose log part splits over a quadratic tower: denominators of
+    x^4 + b x^2 + c (biquadratics, Q(sqrt) or Q(sqrt, sqrt) towers), x^8 + b x^4 + c and products with a
+    quadratic, with small integer numerators."""
+    rng = random.Random(seed)
+    out = []
+    while len(out) < n:
+        b, c = rng.randint(-6, 6), rng.randint(1, 9)
+        base = rng.choice([x**4 + b * x**2 + c, x**8 + b * x**4 + c, (x**2 + rng.randint(1, 4) * x + rng.randint(2, 5))
+                           * (x**4 + b * x**2 + c)])
+        if not _is_irreducible(base) and base.kind != "mul":
+            continue
+        N = sum((rng.randint(-4, 4) * x**k for k in range(rng.randint(0, 3))), ws.number(0)) + rng.randint(1, 3)
+        out.append(ws.together(N / base))
+    return out
+
+
+TOWER = tower_corpus()
+
+
+def test_tower_corpus_real_continuous_and_sized():
+    assert len(TOWER) >= 100
+    leaves = ws._core.leaf_count
+    explicit = shorter = 0
+    t0 = time.time()
+    for f in TOWER:
+        Fa = integrate(f, x)                    # verified by differentiation inside integrate
+        assert "I" not in str(Fa)
+        Fr = integrate(f, x, rational_forms="rootsum")
+        if "rootSum" not in str(Fa):
+            explicit += 1
+            assert leaves(Fa) <= max(600, 3 * leaves(Fr))
+            shorter += leaves(Fa) <= leaves(Fr)
+        assert _continuous(Fa, f, _real_poles(f))
+    print(f"tower corpus: {len(TOWER)} integrands, {explicit} explicit, {shorter} not longer than rootSum, "
+          f"{time.time() - t0:.1f} s")
+    assert explicit >= len(TOWER) // 2

@@ -1136,8 +1136,10 @@ class _Risch:
             return self.log_deriv_base(beta, ws)
         t = T.t(lev)
         kind = self.kind(lev)
-        if kind not in ("exp", "log") or any(T.level(w) >= lev for w in ws):
+        if kind not in ("exp", "log"):
             raise _Undecided("parametric logarithmic derivative")
+        if any(T.level(w) >= lev for w in ws):
+            return self._log_deriv_high(beta, lev, ws)
         num, den = fraction(beta)
         sp, dn = self.split(den, lev)
         if sp != ONE:
@@ -1177,6 +1179,98 @@ class _Risch:
         z = together(z0 * z1 * (t ** int(ms[-1]) if kind == "exp" else ONE))
         return ms[:len(ws)], z
 
+    def _log_deriv_high(self, beta: Expr, lev: int, ws):
+        """log_deriv when some w_i involve the top monomial t of K_lev: the integers of those w_i from the
+        necessary conditions on beta - sum m_i w_i = Dz/z in K_lev (t an exp or log monomial): its Hermite part
+        D(g) vanishes, its reduced part has no t^k (k != 0), and the residue at each irreducible normal factor q
+        of the denominator is one integer k_q (theta^j coefficients vanish, the constant term equals k_q
+        identically). These are linear equations over the constants in the m_i and k_q (coefficients of all
+        monomials of the tower). When they fix the m_i of the high w_i, the problem returns to log_deriv with
+        the lower w_i; inconsistent or non-integral: None; free integers left: undecided."""
+        T = self.T
+        t = T.t(lev)
+        und = _Undecided("parametric logarithmic derivative (logarithmic derivatives over the top kernel)")
+        hi = [i for i, w in enumerate(ws) if T.level(w) >= lev]
+        lo = [i for i in range(len(ws)) if i not in hi]
+        us = [symbol(f"wsRischM{i}") for i in range(len(hi))]
+        parts = [self.hermite(beta, lev)] + [self.hermite(ws[i], lev) for i in hi]
+
+        def comb(j):
+            return together(parts[0][j] - add(*[u * p[j] for u, p in zip(us, parts[1:])]))
+        G, H, Rr = comb(0), comb(1), comb(2)
+        conds = [G]
+        rc = _laurent(Rr, t) if Rr != ZERO else {}
+        conds += [v for k, v in rc.items() if k != 0]
+        ks = []
+        if H != ZERO:
+            Dn = _lcm_den([parts[0][1]] + [p[1] for p in parts[1:]])
+            Dn = _monic(together(Dn), t)
+            if _deg(Dn, t) > 0:
+                A = together(H * Dn)
+                dD = T.D(Dn)
+                _, facs = _factor_list(Dn, gaussian=True)
+                for q, _e in facs:
+                    if _deg(q, t) <= 0:
+                        continue
+                    inv, g = _xgcd(_prem(dD, q, t), q, t)
+                    if _deg(g, t) > 0:
+                        raise und
+                    rho = _cl(_prem(together(A * inv), q, t), t)
+                    kq = symbol(f"wsRischQ{len(ks)}")
+                    ks.append(kq)
+                    for j, c in enumerate(rho):
+                        conds.append(together(c - kq) if j == 0 else c)
+                    if not rho:
+                        conds.append(-kq)
+        unknowns = us + ks
+        eqs = []
+        for c in conds:
+            c = together(c)
+            if c == ZERO:
+                continue
+            num = fraction(c)[0]
+            if _fs(num) - set(unknowns) - T.symset:
+                raise und                           # parameters: not decided here
+            syms = [v for v in T.syms if v in _fs(num)]
+            for q in (coefficients(num, syms).values() if syms else [num]):
+                q = expand(q)
+                for v in (_split_ri(q) if _has_i(q) else (q,)):
+                    v = together(v)
+                    if v != ZERO:
+                        eqs.append(v)
+        from .algebra import solve_linear
+        if eqs:
+            try:
+                sol = solve_linear(eqs, unknowns)
+            except WolfSymbError:
+                raise und from None
+            if not sol.consistent:
+                return None
+            free = set(sol.free)
+        else:
+            sol, free = {}, set(unknowns)
+        if any(u in free for u in us):
+            raise und
+        ms_hi = []
+        for u in us:
+            v = _num_value(together(sol[u]))
+            if v is None:
+                raise und
+            if v.denominator != 1:
+                return None
+            ms_hi.append(number(int(v)))
+        rest = together(beta - add(*[m * ws[i] for m, i in zip(ms_hi, hi)]))
+        sub = self.log_deriv(rest, lev, [ws[i] for i in lo])
+        if sub is None:
+            return None
+        ms_lo, z = sub
+        ms = [ZERO] * len(ws)
+        for m, i in zip(ms_hi, hi):
+            ms[i] = m
+        for m, i in zip(ms_lo, lo):
+            ms[i] = m
+        return ms, z
+
     def _nu(self, f: Expr):
         """The part of f that no logarithmic derivative has: polynomial part plus D(Hermite part)."""
         g, h, r = self.hermite(f, 0)
@@ -1192,6 +1286,14 @@ class _Risch:
             e = together(nb - add(*[u * nw for u, nw in zip(us, nws)]))
             num = fraction(e)[0]
             eqs = [q for q in (coefficients(num, [x]).values() if x in _fs(num) else [num]) if q != ZERO]
+            # the m_i are integers (real): an equation with Gaussian coefficients is two real equations
+            split = []
+            for q in eqs:
+                if _has_i(q):
+                    split += [v for v in _split_ri(expand(q)) if v != ZERO]
+                else:
+                    split.append(q)
+            eqs = split
             if eqs:
                 from .algebra import solve_linear
                 sol = solve_linear(eqs, us)
@@ -1214,15 +1316,86 @@ class _Risch:
             if any(m is None for m in ms):
                 trial = [ZERO if m is None else m for m in ms]
                 z = self._simple_log_deriv(together(beta - add(*[m * w for m, w in zip(trial, ws)])))
-                if z is None:
-                    raise _Undecided("parametric logarithmic derivative (simple parameter)")
-                return trial, z
+                if z is not None:
+                    return trial, z
+                return self._log_deriv_lattice(beta, ws, eqs, us)
         elif nb != ZERO:
             return None
         s = together(beta - add(*[m * w for m, w in zip(ms, ws)])) if ws else beta
         z = self._simple_log_deriv(s)
         if z is None:
             return None
+        return ms, z
+
+    def _log_deriv_lattice(self, beta: Expr, ws, eqs, us):
+        """The parametric logarithmic derivative with several free integers (Bronstein 7.3 over Q(i)(x)):
+        integers m with beta - sum m_i w_i = z'/z. With the polynomial and Hermite parts matched (eqs), the rest
+        h(m) = h_beta - sum m_i h_i has simple poles; z exists iff at every irreducible factor q of the common
+        denominator D (over Q(i)) the residue A(m)(theta)/D'(theta) is one rational integer (residues at conjugate
+        roots of q are conjugate, and integers are fixed): its theta^j coefficients (j >= 1) vanish and its
+        constant term is an integer. Together with eqs: a linear system over Z (Hermite normal form). Numbers
+        only (parameters: undecided)."""
+        x = self.T.x
+        und = _Undecided("parametric logarithmic derivative (several free integers)")
+        hs = []
+        for f in [beta] + list(ws):
+            g, h, r = self.hermite(f, 0)
+            hs.append(together(h))
+        if any(_fs(h) - {x} for h in hs) or any(_fs(q) - set(us) for q in eqs):
+            raise und
+        D = _lcm_den(hs)
+        D = _monic(together(D), x) if _fs(D) else ONE
+        rows = []                                   # (coefficients over us, constant): sum c_i u_i + c0
+        integral = []
+
+        def lin(e):
+            e = together(e)
+            cs = coefficients(e, us) if _fs(e) & set(us) else {tuple(0 for _ in us): e}
+            row, c0 = [Fraction(0)] * len(us), Fraction(0)
+            for key, v in cs.items():
+                fv = _num_value(together(v))
+                if fv is None or sum(key) > 1:
+                    raise und
+                if sum(key) == 0:
+                    c0 = fv
+                else:
+                    row[key.index(1)] = fv
+            return row, c0
+        for q in eqs:
+            rows.append(lin(q))
+        if _deg(D, x) > 0:
+            gauss = any(_has_i(h) for h in hs)
+            A = [together(h * D) for h in hs]
+            if any(fraction(a)[1] != ONE and _fs(fraction(a)[1]) for a in A):
+                raise und
+            dD = diff(D, x)
+            _, facs = _factor_list(D, gaussian=gauss)
+            for q, _e in facs:
+                if _deg(q, x) <= 0:
+                    continue
+                inv, g = _xgcd(_prem(dD, q, x), q, x)
+                if _deg(g, x) > 0:
+                    raise und
+                res = [_cl(_prem(together(a * inv), q, x), x) for a in A]
+                n = _deg(q, x)
+                for j in range(n):
+                    expr = add(*[(res[0][j] if j < len(res[0]) else ZERO)] +
+                               [-u * (r_[j] if j < len(r_) else ZERO) for u, r_ in zip(us, res[1:])])
+                    re_, im_ = _split_ri(expand(expr))
+                    if im_ != ZERO:
+                        rows.append(lin(im_))
+                    if j >= 1:
+                        if re_ != ZERO:
+                            rows.append(lin(re_))
+                    else:
+                        integral.append(lin(re_))
+        sol = _integer_solution(rows, integral, len(us))
+        if sol is None:
+            return None
+        ms = [number(v) for v in sol]
+        z = self._simple_log_deriv(together(beta - add(*[m * w for m, w in zip(ms, ws)])))
+        if z is None:
+            raise und                               # cannot happen when the reduction is right
         return ms, z
 
     def _simple_log_deriv(self, s: Expr):
@@ -1575,6 +1748,78 @@ class _Risch:
             return together(p) * log(together(A ** 2 + B ** 2)) + qv * _log_to_atan(A, B, t)
         r = sqrt(disc) / (2 * c2)
         return (p + r) * log(S0 + (p + r) * S1) + (p - r) * log(S0 + (p - r) * S1)
+
+
+def _integer_solution(rows, integral, n):
+    """Integers m_1..m_n with sum_i c_i m_i + c0 = 0 for (c, c0) in rows and sum_i c_i m_i + c0 in Z for
+    (c, c0) in integral (rational coefficients), or None when there is none. The integral forms get integer
+    unknowns k_j (sum c_i m_i - k_j = -c0); the system A z = b over Z is solved through a column Hermite form
+    A U = H (U unimodular)."""
+    from math import lcm
+    eqs = [(list(c), c0) for c, c0 in rows]
+    p = len(integral)
+    full = []
+    for c, c0 in eqs:
+        full.append((list(c) + [Fraction(0)] * p, -c0))
+    for j, (c, c0) in enumerate(integral):
+        full.append((list(c) + [Fraction(-1) if k == j else Fraction(0) for k in range(p)], -c0))
+    N = n + p
+    A, b = [], []
+    for c, rhs in full:
+        L = 1
+        for v in c + [rhs]:
+            L = lcm(L, v.denominator)
+        A.append([int(v * L) for v in c])
+        b.append(int(rhs * L))
+    U = [[1 if i == j else 0 for j in range(N)] for i in range(N)]
+
+    def colop(dst, src, q):                       # column dst -= q * column src
+        for row in A:
+            row[dst] -= q * row[src]
+        for row in U:
+            row[dst] -= q * row[src]
+
+    def swap(c1, c2):
+        for row in A:
+            row[c1], row[c2] = row[c2], row[c1]
+        for row in U:
+            row[c1], row[c2] = row[c2], row[c1]
+    piv = []                                       # (row, column)
+    col = 0
+    for i in range(len(A)):
+        if col >= N:
+            break
+        while True:
+            nz = [c for c in range(col, N) if A[i][c] != 0]
+            if not nz:
+                break
+            c = min(nz, key=lambda c: abs(A[i][c]))
+            if c != col:
+                swap(c, col)
+            done = True
+            for c in range(col + 1, N):
+                if A[i][c] != 0:
+                    colop(c, col, A[i][c] // A[i][col])
+                    if A[i][c] != 0:
+                        done = False
+            if done:
+                break
+        if A[i][col] != 0:
+            piv.append((i, col))
+            col += 1
+    y = [0] * N
+    pivrow = dict(piv)
+    for i in range(len(A)):
+        s = b[i] - sum(A[i][c] * y[c] for c in range(N) if c not in (pivrow.get(i),))
+        if i in pivrow:
+            c = pivrow[i]
+            if s % A[i][c] != 0:
+                return None
+            y[c] = s // A[i][c]
+        elif s != 0:
+            return None
+    z = [sum(U[r][c] * y[c] for c in range(N)) for r in range(N)]
+    return z[:n]
 
 
 def _take_group(rest, group, T):
@@ -1992,6 +2237,13 @@ def _realify(F: Expr) -> Expr:
     return add(*out)
 
 
+def _realify_limited(F: Expr, seconds: float = 4.0) -> Expr:
+    """_realify under a time limit (multi-angle forms can make the trigonometric simplification slow); F
+    itself (complex, then not accepted for a real integrand) when it runs out."""
+    r = _limited_time(lambda: _realify(F), seconds)
+    return F if r is None else r
+
+
 def _balanced_trig(e: Expr):
     """A real expression in exp(i r v) (one angle v, rational r) written as products of cos/sin polynomials:
     every irreducible factor p(Z) of degree d in Z = exp(i q v) as p(Z) Z^(-d/2) (real up to a constant)."""
@@ -2149,13 +2401,19 @@ def _real_simplify(e: Expr) -> Expr:
         if not _has_i(r):
             return r
     e = _to_trig(e)
-    try:
-        s = trig_simplify(e)
-        if _core.leaf_count(s) <= _core.leaf_count(e):
-            e = s
-    except Exception:  # noqa: BLE001
-        pass
+    if _core.leaf_count(e) > 300:           # trig_simplify is one uninterruptible kernel call on large forms
+        return e
+    s = _safe_any(lambda: _limited_time(lambda: trig_simplify(e), 1.5))
+    if s is not None and _core.leaf_count(s) <= _core.leaf_count(e):
+        e = s
     return e
+
+
+def _safe_any(fn):
+    try:
+        return fn()
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def _tidy(F: Expr, x: Expr) -> Expr:
@@ -2166,6 +2424,8 @@ def _tidy(F: Expr, x: Expr) -> Expr:
         F = add(*[t for t in F.args if x in _fs(t)])
     F = _merge_logs(_inverse_cleanup(F), x)
     cands = [F]
+    if _core.leaf_count(F) > 400:            # simplify and trig_simplify are single kernel calls: no time limit
+        return F
     for fn in (together, simplify):
         try:
             cands.append(fn(F))
@@ -2211,6 +2471,58 @@ def _inverse_cleanup(F: Expr) -> Expr:
         if n.kind == "call" and n.name == "tan" and n.args[0].kind == "call" and n.args[0].name == "atan":
             F = replace(F, n, n.args[0].args[0])
     return F
+
+
+def _algebraic_table(outer: str, inner: str, u: Expr):
+    """outer(inner(u)) as an algebraic function of u (principal branches; valid for all complex u where both
+    sides are defined), or None."""
+    s1, s2 = sqrt(1 - u ** 2), sqrt(1 + u ** 2)
+    t = {
+        ("sin", "asin"): u, ("cos", "acos"): u, ("tan", "atan"): u,
+        ("sin", "acos"): s1, ("cos", "asin"): s1,
+        ("sin", "atan"): u / s2, ("cos", "atan"): 1 / s2,
+        ("tan", "asin"): u / s1, ("tan", "acos"): s1 / u,
+        ("sinh", "asinh"): u, ("cosh", "acosh"): u, ("tanh", "atanh"): u,
+        ("cosh", "asinh"): s2, ("tanh", "asinh"): u / s2,
+        ("sinh", "acosh"): sqrt(u - 1) * sqrt(u + 1), ("tanh", "acosh"): sqrt(u - 1) * sqrt(u + 1) / u,
+        ("sinh", "atanh"): u / s1, ("cosh", "atanh"): 1 / s1,
+    }
+    rec = {"sec": "cos", "csc": "sin", "cot": "tan", "sech": "cosh", "csch": "sinh", "coth": "tanh"}
+    if outer in rec:
+        v = t.get((rec[outer], inner))
+        return None if v is None else 1 / v
+    return t.get((outer, inner))
+
+
+def algebraic_rewrite(f, x):
+    """f with trigonometric and hyperbolic functions of inverse functions written algebraically (sin(atan u) =
+    u/sqrt(1 + u^2), cos(asin u) = sqrt(1 - u^2), tan(acos u) = sqrt(1 - u^2)/u, tan(atan u) = u, ...; identities
+    of the principal branches) and log(exp(u)) = u for u real on the real line (u free of i and of symbols other
+    than x, the real integration variable). exp(c log u) = u^c is done by the kernel. f itself when nothing
+    applies."""
+    f, x = _as(f), _as(x)
+    memo = {}
+
+    def walk(n):
+        if n in memo:
+            return memo[n]
+        r = n
+        if n.args and x in _fs(n):
+            new = [walk(a) for a in n.args]
+            r = _rebuild(n, new) if any(u is not v for u, v in zip(new, n.args)) else n
+            if r.kind == "call" and len(r.args) == 1 and r.args[0].kind == "call" and len(r.args[0].args) == 1:
+                inner = r.args[0]
+                if r.name == "log" and inner.name == "exp":
+                    u = inner.args[0]
+                    if _fs(u) <= {x} and not _has_i(u):
+                        r = u
+                else:
+                    v = _algebraic_table(r.name, inner.name, inner.args[0])
+                    if v is not None:
+                        r = v
+        memo[n] = r
+        return r
+    return walk(f)
 
 
 def _nodes(e: Expr):
@@ -2425,6 +2737,292 @@ def _by_parts_inverse(g: Expr, x: Expr):
     return Q * h - rest
 
 
+# ---------------------------------------------------------------- complex Ei and polylog answers (special stage)
+
+def _to_exp_form(g: Expr, x: Expr):
+    """g with sin, cos, sinh, cosh of x-dependent arguments written with exp; None when another x-dependent
+    function than exp, a power or a symbol remains."""
+    memo = {}
+
+    def walk(n):
+        if n in memo:
+            return memo[n]
+        if not n.args or x not in _fs(n):
+            r = n
+        else:
+            new = [walk(a) for a in n.args]
+            if any(a is None for a in new):
+                memo[n] = None
+                return None
+            r = _rebuild(n, new) if any(u is not v for u, v in zip(new, n.args)) else n
+            if r.kind == "call":
+                u = r.args[0]
+                if r.name == "sin":
+                    r = (exp(I * u) - exp(-I * u)) / (2 * I)
+                elif r.name == "cos":
+                    r = (exp(I * u) + exp(-I * u)) / 2
+                elif r.name == "sinh":
+                    r = (exp(u) - exp(-u)) / 2
+                elif r.name == "cosh":
+                    r = (exp(u) + exp(-u)) / 2
+                elif r.name != "exp":
+                    r = None
+        memo[n] = r
+        return r
+    return walk(g)
+
+
+def _exp_terms(g: Expr, x: Expr):
+    """{lam: Laurent polynomial in x} with g = sum_lam exp(lam x) P_lam(x, 1/x); lam free of x. None otherwise."""
+    h = _to_exp_form(g, x)
+    if h is None:
+        return None
+    terms = {}
+    for t in (expand(h).args if expand(h).kind == "add" else [expand(h)]):
+        lam, delta, c, m = ZERO, ZERO, ONE, 0
+        for f in (t.args if t.kind == "mul" else [t]):
+            if x not in _fs(f):
+                c = c * f
+            elif f.kind == "call" and f.name == "exp":
+                cs = _laurent(f.args[0], x)
+                if not set(cs) <= {0, 1}:
+                    return None
+                lam = lam + cs.get(1, ZERO)
+                delta = delta + cs.get(0, ZERO)
+            elif f.kind == "pow" and f.args[0].kind == "call" and f.args[0].name == "exp" and \
+                    f.args[1].kind == "number" and x not in _fs(f.args[1]):
+                cs = _laurent(f.args[0].args[0], x)
+                if not set(cs) <= {0, 1}:
+                    return None
+                lam = lam + f.args[1] * cs.get(1, ZERO)
+                delta = delta + f.args[1] * cs.get(0, ZERO)
+            elif f == x:
+                m += 1
+            elif f.kind == "pow" and f.args[0] == x and f.args[1].kind == "number" and \
+                    _num_value(f.args[1]) is not None and _num_value(f.args[1]).denominator == 1:
+                m += int(_num_value(f.args[1]))
+            else:
+                return None
+        lam = together(lam)
+        c = c * exp(together(delta)) if delta != ZERO else c
+        d = terms.setdefault(lam, {})
+        d[m] = d.get(m, ZERO) + c
+    return terms
+
+
+def _ei_complex_answer(g: Expr, x: Expr):
+    """int sum_j exp(lam_j x) x^m (m an integer, lam_j constants, also complex: sin, cos, sinh, cosh of linear
+    arguments through exp) by repeated integration by parts: x^m exp(lam x), m >= 0, in closed form, x^-1
+    exp(lam x) = Ei(lam x), x^-k by the reduction -exp(lam x)/((k-1) x^(k-1)) + lam/(k-1) int x^(1-k) exp(lam x).
+    For a real integrand the conjugate lam's come in pairs and the result is real: exp(i w) written with cos and
+    sin; Ei((1+i) x) and Ei((1-i) x) stay paired with conjugate coefficients."""
+    from .api import expIntegralEi
+    if _fs(g) - {x}:
+        return None
+    terms = _exp_terms(g, x)
+    if not terms:
+        return None
+    out = []
+    ei = 0
+    for lam, ms in terms.items():
+        if any(c != ZERO and not _fs(c) <= set() for c in ms.values()):
+            return None
+        for m, c in sorted(ms.items()):
+            if c == ZERO:
+                continue
+            if lam == ZERO:
+                out.append(c * (log(x) if m == -1 else x ** (m + 1) / (m + 1)))
+                continue
+            E = exp(lam * x)
+            if m >= 0:
+                s = ZERO
+                fac = ONE
+                for j in range(m + 1):
+                    s = s + (-1) ** j * fac * x ** (m - j) / lam ** (j + 1)
+                    fac = fac * (m - j)
+                out.append(c * E * s)
+            else:
+                k = -m
+                # int x^-k E = -E/((k-1) x^(k-1)) + lam/(k-1) int x^(1-k) E
+                coef = ONE
+                for kk in range(k, 1, -1):
+                    out.append(-c * coef * E / ((kk - 1) * x ** (kk - 1)))
+                    coef = coef * lam / (kk - 1)
+                out.append(c * coef * expIntegralEi(lam * x))
+                ei += 1
+    if not ei:
+        return None
+    F = add(*out)
+    if _has_i(F) and not _has_i(g):
+        F = _exp_i_to_trig_expr(F)
+    return F
+
+
+def _exp_i_to_trig_expr(F: Expr) -> Expr:
+    """exp(i w) -> cos w + i sin w and the parts re-collected, Ei terms untouched; real for real x when F is."""
+    F = expand(_exp_i_to_trig(F))
+    terms = F.args if F.kind == "add" else [F]
+    ei = [t for t in terms if any(n.kind == "call" and n.name == "expIntegralEi" for n in _nodes(t))]
+    rest = [t for t in terms if t not in ei]
+    R = add(*rest) if rest else ZERO
+    if _has_i(R):
+        R = _real_simplify(together((R + _conj(R)) / 2))
+    else:
+        R = together(R)
+    return R + add(*ei) if ei else R
+
+
+def _li(p: int, z: Expr) -> Expr:
+    from .api import polyLog
+    if p == 0:
+        return together(z / (1 - z))
+    return polyLog(p, z)
+
+
+def _phi(m: int, p: int, z: Expr, t: Expr, inverted: bool) -> Expr:
+    """int log(t)^m Li_p(z)/t dt where z is t times a constant (direct) or a constant over t (inverted)."""
+    terms = []
+    fac = 1
+    for j in range(m + 1):
+        s = fac * log(t) ** (m - j) * _li(p + 1 + j, z) if m - j else fac * _li(p + 1 + j, z)
+        terms.append(-s if inverted else (s if j % 2 == 0 else -s))
+        fac *= (m - j)
+    return add(*terms)
+
+
+def _log_over_linear(n: int, t: Expr, c: Expr, inverted: bool) -> Expr:
+    """int log(t)^n/(t - c) dt (c a nonzero constant) as polylogarithms of t/c (inverted: of c/t). Exact
+    derivative identities on the principal branches."""
+    if not inverted:
+        return log(t) ** n * log(1 - t / c) + n * _phi(n - 1, 1, t / c, t, False)
+    return log(t) ** (n + 1) / (n + 1) + _phi(n, 0, c / t, t, True)
+
+
+def _linear_parts(L: Expr, x: Expr):
+    """(a, b) with L = a x + b, a != 0 constants, or None."""
+    try:
+        cs = _laurent(L, x)
+    except ValueError:
+        return None
+    if set(cs) - {0, 1} or 1 not in cs or _fs(L) - {x}:
+        return None
+    return cs[1], cs.get(0, ZERO)
+
+
+def _polylog_term(t: Expr, x: Expr, inverted: bool):
+    """The antiderivative of one product term in polylogarithms, or None. Shapes: kappa log(L)^n/(x - p)
+    (L linear in x), kappa log(l x)^m Li_k(lam x)/x and kappa log(l x)^m log(1 - lam x)/x."""
+    def intval(e):
+        v = _num_value(e) if isinstance(e, Expr) and e.kind == "number" else None
+        return int(v) if v is not None and v.denominator == 1 else None
+    logs, pls, rest = [], [], ONE
+    for f in (t.args if t.kind == "mul" else [t]):
+        if x not in _fs(f):
+            rest = rest * f
+            continue
+        base, e = f, 1
+        if f.kind == "pow" and intval(f.args[1]) and intval(f.args[1]) > 0 and \
+                f.args[0].kind == "call" and f.args[0].name in ("log", "polyLog"):
+            base, e = f.args[0], intval(f.args[1])
+        if base.kind == "call" and base.name == "log":
+            logs.append((base.args[0], e))
+        elif base.kind == "call" and base.name == "polyLog" and e == 1:
+            pls.append(base)
+        else:
+            rest = rest * f
+    if not logs and not pls:
+        return None
+    Nm, Dn = fraction(together(rest))
+    if x in _fs(Nm) or x not in _fs(Dn):
+        return None
+    lin = _linear_parts(Dn, x)
+    if lin is None:
+        return None
+    kappa = together(Nm / lin[0])                    # rest = kappa / (x - p)
+    p = together(-lin[1] / lin[0])
+    one_log = len(logs) == 1 and not pls and logs[0][1] == 1 and _linear_parts(logs[0][0], x) is not None and \
+        together(_linear_parts(logs[0][0], x)[1] - ONE) == ZERO
+    if p == ZERO and (pls or len(logs) >= 2 or one_log):
+        ls = [lg for lg in logs if (_linear_parts(lg[0], x) or (0, 1))[1] == ZERO]
+        others = [lg for lg in logs if lg not in ls]
+        if len(ls) > 1 or len(pls) + len(others) != 1:
+            return None
+        if pls:
+            k, z = intval(pls[0].args[0]), pls[0].args[1]
+            lp = _linear_parts(z, x)
+            if k is None or k < 1 or lp is None or lp[1] != ZERO:
+                return None
+        else:
+            o, e = others[0]
+            lp = _linear_parts(o, x)
+            if e != 1 or lp is None or together(lp[1] - ONE) != ZERO:
+                return None
+            z, k, kappa = together(1 - o), 1, -kappa          # log(1 - z) = -Li_1(z)
+        t0, m = (ls[0][0], ls[0][1]) if ls else (x, 0)
+        return kappa * _phi(m, k, z, t0, False)
+    if len(logs) == 1 and not pls:
+        L, n = logs[0]
+        lp = _linear_parts(L, x)
+        if lp is None:
+            return None
+        c = together(lp[0] * p + lp[1])
+        if c == ZERO:
+            return kappa * log(L) ** (n + 1) / (n + 1)
+        if _fs(c):
+            return None
+        return kappa * _log_over_linear(n, L, c, inverted)
+    return None
+
+
+def _real_fraction(F: Expr, f: Expr, x: Expr) -> int:
+    """How many sample points of the real domain of f give a real value of F."""
+    from .api import evaluate
+    n = 0
+    for p, q in ((-9, 10), (-2, 5), (1, 5), (7, 10), (13, 10), (5, 2), (19, 4)):
+        pt = rational(p, q)
+        try:
+            fv = complex(evaluate(substitute(f, {x: pt}), backend="arb", digits=15))
+            if fv.imag != 0:
+                continue
+            v = complex(evaluate(substitute(F, {x: pt}), backend="arb", digits=15))
+        except Exception:  # noqa: BLE001
+            continue
+        if abs(v.imag) <= 1e-9 * max(1.0, abs(v)):
+            n += 1
+    return n
+
+
+def _polylog_answer(g: Expr, x: Expr):
+    """(F, rest): F the antiderivative of the polylogarithmic part of g (iterated integrals with one pole:
+    log(L)^n/(x - p) with L linear, Li_k(l x)/x with powers of log(l x), log(l x)^m log(1 - lam x)/x), rest the
+    other terms of g (unintegrated). int log(x)^2/(1 - x) = -log(x)^2 log(1 - x) - 2 log(x) Li2(x) + 2 Li3(x),
+    int Li2(x)/x = Li3(x). For L(p) > 0 two forms exist (polylogarithms of L/L(p) and of L(p)/L); the one real
+    on more sample points wins. None when no term is of these shapes."""
+    if _fs(g) - {x}:
+        return None
+    ge = expand(g)
+    terms = ge.args if ge.kind == "add" else [ge]
+    cands = []
+    for inverted in (False, True):
+        out, rest = [], []
+        for t in terms:
+            r = _polylog_term(t, x, inverted)
+            if r is None:
+                rest.append(t)
+            else:
+                out.append(r)
+        if not out:
+            return None
+        cands.append((add(*out), add(*rest) if rest else ZERO))
+        if inverted is False and not any(_polylog_term(t, x, True) != _polylog_term(t, x, False) for t in terms):
+            break
+    if len(cands) == 1:
+        return cands[0]
+    scored = [(_real_fraction(F, g - R, x), -k, F, R) for k, (F, R) in enumerate(cands)]
+    best = max(scored, key=lambda s: s[:2])
+    return best[2], best[3]
+
+
 _CACHE: dict = {}
 _BUSY: set = set()
 
@@ -2438,13 +3036,15 @@ def _run(g: Expr, x: Expr, special: bool, budget: float = 20.0, light: bool = Fa
         status, val = risch_integrate(g, x, deadline)
         if status == "elementary":
             try:
-                Fr = _realify(val) if _has_i(val) and not _has_i(g) else val
+                Fr = _realify_limited(val) if _has_i(val) and not _has_i(g) else val
             except (WolfSymbError, ValueError, ZeroDivisionError):
                 Fr = val
             if (_has_i(g) or not _has_i(Fr)) and _check(Fr, g, x):
                 return _tidy(Fr, x), None
         return None, (val if status == "nonelementary" else None)
     heads = {n.name for n in _nodes(g) if n.kind == "call" and x in _fs(n)}
+    if special and "polyLog" in heads:
+        return _special_fallback(g, x, deadline), None
     if not heads <= (_SUPPORTED | _INVERSE):
         return None, None
     if heads & _INVERSE:
@@ -2456,7 +3056,7 @@ def _run(g: Expr, x: Expr, special: bool, budget: float = 20.0, light: bool = Fa
     proof = None
     if status == "elementary":
         try:
-            Fr = _realify(val) if _has_i(val) and not _has_i(g) else val
+            Fr = _realify_limited(val) if _has_i(val) and not _has_i(g) else val
         except (WolfSymbError, ValueError, ZeroDivisionError):
             Fr = val
         for cand in ((Fr,) if not _has_i(g) and not _has_i(Fr) else ()) + ((val,) if _has_i(g) else ()):
@@ -2485,7 +3085,37 @@ def _run(g: Expr, x: Expr, special: bool, budget: float = 20.0, light: bool = Fa
                           deadline - time.monotonic())
         if F is not None and _check(F, g, x):
             return _tidy(F, x), proof
+        F = _special_fallback(g, x, deadline)
+        if F is not None:
+            return F, proof
     return None, proof
+
+
+def _special_fallback(g: Expr, x: Expr, deadline: float):
+    """The special stage beyond the Risch-Norman ansatz: polylogarithm ladders (Li_n of one pole) and Ei of
+    complex arguments (exp(lam x) with complex lam: e^x sin(x)/x); checked by differentiation."""
+    for fn in (_polylog_special, _ei_special):
+        F = _safe(lambda: _limited_time(lambda: fn(g, x), max(0.1, min(4.0, deadline - time.monotonic()))))
+        if F is not None and _check(F, g, x, 3.0):
+            return F
+    return None
+
+
+def _polylog_special(g, x):
+    r = _polylog_answer(g, x)
+    if r is None:
+        return None
+    F, rest = r
+    if rest != ZERO:
+        S = _cached(together(rest), x, False, 4.0, True)[0]
+        if S is None:
+            return None
+        F = F + S
+    return F
+
+
+def _ei_special(g, x):
+    return _ei_complex_answer(g, x)
 
 
 def _safe(fn):

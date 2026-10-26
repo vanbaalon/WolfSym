@@ -264,6 +264,48 @@ Behaviour behaviour(const Expr& e, const Expr& var, const Expr& point, bool inf,
                 case Builtin::Sin: case Builtin::Cos:
                     if (to_inf || a.kind == Behaviour::Oscillating) return oscillating(true);
                     return b;
+                case Builtin::SinIntegral:
+                    // Si(+-oo) = +-pi/2, Ci(+oo) = 0; li(x) -> 0 as x -> 0
+                    if (to_inf) {
+                        Behaviour o;
+                        o.kind = Behaviour::Limit;
+                        o.limit.kind = LimitKind::Finite;
+                        Expr hp = mul(var.ctx()->half(), wolfsymb::constant(var.ctx(), ConstantId::Pi));
+                        o.limit.value = a.limit.kind == LimitKind::PlusInfinity ? hp : neg(hp);
+                        o.bounded = true;
+                        return o;
+                    }
+                    return b;
+                case Builtin::LogIntegral:
+                    // li(x) -> 0 as x -> 0, li(x) -> +oo as x -> +oo
+                    if (a.kind == Behaviour::Limit && a.limit.kind == LimitKind::Finite) {
+                        auto z = is_rational_zero(a.limit.value);
+                        if (z && *z) {
+                            Behaviour o;
+                            o.kind = Behaviour::Limit;
+                            o.limit.kind = LimitKind::Finite;
+                            o.limit.value = var.ctx()->zero();
+                            o.bounded = true;
+                            return o;
+                        }
+                    }
+                    if (a.kind == Behaviour::Limit && a.limit.kind == LimitKind::PlusInfinity) {
+                        Behaviour o;
+                        o.kind = Behaviour::Limit;
+                        o.limit.kind = LimitKind::PlusInfinity;
+                        return o;
+                    }
+                    return b;
+                case Builtin::CosIntegral:
+                    if (a.kind == Behaviour::Limit && a.limit.kind == LimitKind::PlusInfinity) {
+                        Behaviour o;
+                        o.kind = Behaviour::Limit;
+                        o.limit.kind = LimitKind::Finite;
+                        o.limit.value = var.ctx()->zero();
+                        o.bounded = true;
+                        return o;
+                    }
+                    return b;
                 case Builtin::Sec: case Builtin::Csc: case Builtin::Cot:
                     if (to_inf || a.kind == Behaviour::Oscillating) return oscillating(false);
                     return b;

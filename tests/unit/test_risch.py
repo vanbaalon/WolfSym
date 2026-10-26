@@ -200,3 +200,44 @@ def test_small_generated_corpus():
             continue
         solved += rc.numeric_constant_difference(Rr, F)
     assert solved >= 9
+
+
+# ---------------------------------------------------------------- algebraic rewrites, real=True, lattice log-derivatives
+
+@pytest.mark.parametrize("src,expect", [
+    ("sin(atan(x))", "x/sqrt(1+x^2)"), ("cos(atan(x))", "1/sqrt(1+x^2)"), ("cos(asin(x))", "sqrt(1-x^2)"),
+    ("sin(acos(x))", "sqrt(1-x^2)"), ("tan(acos(x))", "sqrt(1-x^2)/x"), ("tan(atan(x^2))", "x^2"),
+    ("log(exp(x^2+1))", "x^2+1"), ("sinh(asinh(x))", "x"), ("cosh(asinh(x))", "sqrt(1+x^2)")])
+def test_algebraic_rewrite(src, expect):
+    g = risch.algebraic_rewrite(P(src), x)
+    d = w.diff(g, x) - w.diff(P(expect), x)
+    for p in (R(1, 3), R(3, 2), R(2, 7)):
+        assert abs(complex(w.evaluate(w.substitute(d, {x: p}), backend="arb", digits=15))) < 1e-12
+    assert risch.algebraic_rewrite(P("log(exp(a*x))"), x) == P("log(exp(a*x))")     # a is not known real
+
+
+def test_integrate_through_rewrites():
+    for src in ("sin(atan(x))", "x*cos(asin(x))", "log(exp(x^2))", "tan(atan(x^2)) + 1/(x^2+1)", "tan(acos(x))*x"):
+        f = P(src)
+        F = w.integrate(f, x)
+        d = w.diff(F, x) - f
+        for p in (R(1, 3), R(3, 2), R(2, 7)):
+            assert abs(complex(w.evaluate(w.substitute(d, {x: p}), backend="arb", digits=15))) < 1e-12, F
+
+
+def test_real_log_policy():
+    assert w.integrate(1 / x, x) == w.log(x)
+    F = w.integrate(1 / x, x, real=True)
+    assert F == w.log(x ** 2) / 2
+    for p in (R(-3, 2), R(2, 3)):
+        assert abs(complex(w.evaluate(w.substitute(F, {x: p}), backend="arb", digits=15)).imag) < 1e-14
+    G = w.integrate(1 / (x - 1), x, real=True)
+    assert_antiderivative(G, 1 / (x - 1))
+    assert w.integrate(x ** 2, x, real=True) == x ** 3 / 3        # nothing to change
+
+
+def test_risch_parametric_log_derivative_lattice_sound():
+    # several free integers: (exp(x)^2 ... ) derivatives of products of powers are recognised, never refused
+    from tests.benchmarks import risch_corpus as rc
+    res = rc.soundness(40, seeds=(7, 8))
+    assert res["wrong"] == 0 and res["elementary"] >= res["n"] * 0.9

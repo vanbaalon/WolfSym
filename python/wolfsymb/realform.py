@@ -692,6 +692,59 @@ def real_continuous(F: Expr, f: Expr, x: Expr) -> Expr:
     return F
 
 
+def real_log_form(F: Expr, f: Expr, x: Expr) -> Expr:
+    """``integrate(..., real=True)``: every log(u) of F with u real-valued (no i) that is negative at a real point
+    where the integrand f is real and finite is written log(u^2)/2 (= log|u|, the same derivative u'/u): so
+    integrate(1/x, x, real=True) = log(x^2)/2, real on both sides of 0. By default (real=False) integrate keeps
+    log(x), Mathematica's convention (complex for x < 0 by a constant i pi). The new form is checked numerically
+    (derivative equal to f where it was changed); F itself when nothing changes or the check fails."""
+    try:
+        if _core.has_imaginary(f):
+            return F
+        pts = [p for p in _samples(n=31) + [rational(-1, 3), rational(-5, 2), rational(1, 3), rational(5, 2)]]
+        good = []
+        for p in pts:
+            fv = _num(f, x, p)
+            if fv is None or abs(fv) > 1e8 or abs(fv.imag) > 1e-12 * max(1.0, abs(fv)):
+                continue
+            good.append(p)
+        if not good:
+            return F
+        memo = {}
+        changed = []
+
+        def visit(n):
+            if n in memo:
+                return memo[n]
+            out = n
+            if n.args and _depends(n, x):
+                new = [visit(a) for a in n.args]
+                if any(a is not b for a, b in zip(new, n.args)):
+                    out = _rebuild(n, new)
+                if out.kind == "call" and out.name == "log" and len(out.args) == 1:
+                    u = out.args[0]
+                    if not _core.has_imaginary(u) and _depends(u, x):
+                        for p in good:
+                            v = _num(u, x, p)
+                            if v is not None and abs(v.imag) <= 1e-12 * max(1.0, abs(v)) and v.real < 0:
+                                out = log(u ** 2) / 2
+                                changed.append(p)
+                                break
+            memo[n] = out
+            return out
+        G = visit(F)
+        if not changed:
+            return F
+        d = diff(G, x) - f
+        for p in changed[:3] + good[:2]:
+            v, fv = _num(d, x, p), _num(f, x, p)
+            if v is None or fv is None or abs(v) > 1e-8 * max(1.0, abs(fv)):
+                return F
+        return G
+    except Exception:  # noqa: BLE001 - an optional presentation
+        return F
+
+
 def _tidy(G: Expr, x: Expr) -> Expr:
     """Drop additive constants."""
     if G.kind == "add":
