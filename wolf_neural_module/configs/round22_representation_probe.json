@@ -1,0 +1,76 @@
+{
+  "schema": "paired-factoring-probe/1/config",
+  "status": "frozen_before_new_fanout_or_teacher_or_model_outcomes",
+  "inputs": {
+    "view": {
+      "path": "local/round21-contrast-coverage-v5/labels/fit-view/dataset.json",
+      "sha256": "b7584d96308f0d7fa7c4144225e6175aea4c5ca9178af2d3441e755e9a8fc97a"
+    },
+    "registry": {
+      "path": "local/round20-prefix-supervision-v2/registry.json.gz",
+      "sha256": "6e11163601875bdfdc9e22ba1a20ab9a213ad69eb1b2164dba029ea55db9bb0b"
+    },
+    "partition": {
+      "path": "local/round19-bridge-transfer-v1/inner-partition-v1/partition.json",
+      "sha256": "18dd3e6ed00dab40ce4dcc29890328194672e1a3bf2c355aad91dcddb2ff0e01"
+    },
+    "prior_receipt": {
+      "path": "reports/round21_contrast_coverage.json",
+      "sha256": "d40b4feb876d2f7a1d48193cd785a3899b3b449a24b068e7b57e0d3d0e5a4f80"
+    },
+    "first_fitting_probe": {
+      "path": "local/round22-factoring-probe-v1/report.json",
+      "sha256": "08dfa571cd86cb720462f16a3790267b4070c4f1fd6b7aef7e69055b626d54ad"
+    }
+  },
+  "component": "legacy/cayley_bezout_quotient",
+  "source_cases": [
+    "11c114ca0fa3c6757fc729e356af3269b304083bd300f35640cec86effe495df",
+    "2114dbc229e2c8a95f96dd45ac75fc90a3fe32b71385cdd584a550c39e2c7d37",
+    "22543009efae5c18c147227cf6befe83039050cb4f3236617a538e1ff11af368",
+    "826bf26cd96abf7f0c4603f6636d64906e49d251c7e842eeab0442e37380e1ea",
+    "db194c8d885050f8d3179944ffadc9dd6a15a10b025ee0f4cd2ab5cb82d82594"
+  ],
+  "teacher_budget": {
+    "seconds": 2,
+    "catalogue": "v3",
+    "max_depth": 8,
+    "max_actions": 512,
+    "max_states": 128,
+    "max_candidates": 8,
+    "max_subsets": 8,
+    "max_terms": 20000
+  },
+  "maximum_panels": 30,
+  "fanout": "all five fitting prefix states plus checked one-step expand, apart (at most two variables, action-ID ordered), num(expand), den(expand) children; exact context deduplication, no cost/return filtering",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "training": "scratch matched new labels hidden/visible; prior fitting view retained; twenty epochs, batch eight, conditional width-zero v3, floor weight one; frozen cost/stop/semantic heads",
+  "direction_margin": 0.01,
+  "minimum_direction_panels": 2,
+  "maximum_probe_regret": 0.01,
+  "maximum_retention_regret_increase": 0.01,
+  "gate": "data direction coverage is required before any model update; then same frozen all-seed probe/retention tests as the first fit-only probe",
+  "new_evaluation_expressions_opened": false,
+  "prior_evaluation_expressions_opened": false,
+  "inner_transfer_expression_access": false,
+  "frozen_test_expression_access": false,
+  "resources": {
+    "workers": 1,
+    "flint_threads": 1,
+    "mlx_working_set_gib": 24,
+    "job_seconds_max": 900
+  },
+  "production_promoted": false,
+  "fanout_operations": [
+    "expand",
+    "apart",
+    "num_expand",
+    "den_expand"
+  ],
+  "require_direction_coverage_before_training": true,
+  "direction_numeric_contract": "quantized return differences on existing .001 grid; require strict difference above .01"
+}

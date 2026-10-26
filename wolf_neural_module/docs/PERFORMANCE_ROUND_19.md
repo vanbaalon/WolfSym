@@ -1151,3 +1151,27 @@ regret no more than 0.01 above its matched control in each seed. Missing opposit
 directions is a data failure; inability to fit observed reversals is a fitting
 or representation failure. Neither can be repaired by reporting a better seed.
 Passing establishes fitting adequacy only, not generalization or solver benefit.
+
+### Representation expansion after the first direction-coverage failure
+
+The first paired-factoring probe produces eleven nominated/eight admitted
+panels from five old states and fifteen checked construction moves. It has no
+numerator-factoring-preferred example. All three visible-label seeds already
+meet new-panel regret (0.005) and old-fitting retention bounds. The gate fails
+on data direction coverage. A float32 boundary around exactly 0.01 affects one
+root-preferred classification; it does not affect the missing-direction verdict.
+
+Before new outcomes, `configs/round22_representation_probe.json` stages a second
+fitting-only pass on the **same five states**, generating checked root expansion,
+partial fractions for at most two variables, numerator expansion and denominator
+expansion. Retain all supported children without LeafCount/return filtering,
+deduplicate local contexts and cap at thirty comparisons. No new mathematical
+roots or evaluation expressions are admitted. The existing 0.001 score grid
+now resolves direction-margin comparisons, so F32 noise does not make an exact
+0.01 difference exceed the declared margin.
+
+This pass **does not train at all unless both direction counts reach the
+already-declared minimum**. If they do, run the same paired three-seed
+scratch-fitting and retention protocol. The change tests representation
+diversity as a cheap automatic data source before adding model capacity or
+spending more held inputs. Preserve the first failed probe and all masks.

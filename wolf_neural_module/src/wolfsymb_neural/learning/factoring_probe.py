@@ -52,13 +52,23 @@ def panel(row,origin):
             'factoring_source_case':row['id'],'nomination_rule':'all three root factor/num(factor)/den(factor); no return filtering'}}
 
 
-def make_fanout(row,budget,evidence):
+def fanout_actions(context,operations=None):
+    if operations is None:return root_actions(context)
+    selected=[]
+    for name in operations:
+        op,inner=('num','expand') if name=='num_expand' else ('den','expand') if name=='den_expand' else (name,'')
+        matches=[a for a in context['actions'] if a['source']==a['target'] and a['operation']==op and a['arguments']['inner_op']==inner]
+        selected.extend(sorted(matches,key=lambda a:(a['arguments']['variable'],a['id']))[:2 if op=='apart' else 1])
+    return selected
+
+
+def make_fanout(row,budget,evidence,operations=None):
     """Nominate every supported checked child, without using its LeafCount."""
     expr=kernel.decode(row['expression_cbor']);guards=row['conditions'];outputs=[];attempts=[]
     local=replace(budget,max_depth=min(budget.max_depth,row['path_context']['remaining_depth']),
         max_actions=min(budget.max_actions,row['path_context']['remaining_actions']))
     X.enumerate_panel(row,local)
-    for raw in root_actions(row['path_context']):
+    for raw in fanout_actions(row['path_context'],operations):
         action=Action.from_dict(raw);started=time.monotonic()
         try:
             with kernel.ws.time_limit(30):
@@ -99,7 +109,10 @@ def directions(manifest,batch,margin):
         i=ordinal;ordinal+=1
         if not (batch['mask'][i,0] and batch['mask'][i,1]):continue
         delta=float(batch['ns2_benefit'][i,0]-batch['ns2_benefit'][i,1])
-        label='root_factor' if delta>margin else 'numerator_factor' if delta< -margin else 'near_tie'
+        # Use the runtime's versioned score grid; F32 noise around .01 is not
+        # evidence of exceeding the declared .01 direction margin.
+        ticks=int(np.rint(delta/M.QUANTIZATION));threshold=int(np.rint(margin/M.QUANTIZATION))
+        label='root_factor' if ticks>threshold else 'numerator_factor' if ticks< -threshold else 'near_tie'
         counts[label]+=1;details.append({'case':case['id'],'direction':label,'root_minus_num_return':delta,
             'original_root':case['provenance']['source_root_id'],'origin':case['provenance']['factoring_origin']})
     return dict(counts),details
@@ -122,7 +135,8 @@ def run(module,directory,config_path,seconds=900,prepare=False):
     _pin(directory/'identity.json',identity)
     if (directory/'QUARANTINED.json').exists():raise VerificationError('fanout quarantine blocks probe')
     if prepare:print({'source_states':len(rows),'original_roots':len({r['provenance']['source_root_id'] for r in rows}),
-        'nomination':'all base states and checked factor/num-factor/den-factor children; no cost filtering'},flush=True);return
+        'fanout_operations':config.get('fanout_operations',['factor','num_factor','den_factor']),
+        'nomination':'all base states and checked children; no cost filtering'},flush=True);return
     if (directory/'report.json').exists():
         report=load_json(directory/'report.json')
         if report['identity']!=identity:raise ValueError('factoring report identity changed')
@@ -139,7 +153,7 @@ def run(module,directory,config_path,seconds=900,prepare=False):
         if path.exists():record=D._manifest(path)
         else:
             if remaining()<125:return
-            try:record=make_fanout(row,budget,evidence)
+            try:record=make_fanout(row,budget,evidence,config.get('fanout_operations'))
             except VerificationError as error:
                 save(directory/'QUARANTINED.json',{'source':row['id'],'original_root':row['provenance']['source_root_id'],'reason':str(error)})
                 raise
@@ -160,6 +174,14 @@ def run(module,directory,config_path,seconds=900,prepare=False):
     if teachers.get('status')=='checkpointed':return
     new,tm=D.load(directory/'teachers',require_clean_teacher=True);new_batch=new['train'];new_cases=[c for c in tm['cases'] if 'tensors' in c]
     counts,details=directions(tm,new_batch,config['direction_margin']);_pin(directory/'directions.json',{'counts':counts,'cases':details})
+    coverage=all(counts.get(k,0)>=config['minimum_direction_panels'] for k in ('root_factor','numerator_factor'))
+    if config.get('require_direction_coverage_before_training') and not coverage:
+        save(directory/'report.json',{'identity':identity,'nominated_panels':len(selected),'tensor_panels':len(new_cases),
+            'direction_counts':counts,'fits':[],'fitting_gate':{'direction_coverage':False,'all_seed_probe_regret':None,
+                'old_fit_retention':None,'passed':False},'training_skipped':'opposite direction coverage absent',
+            'evaluation_expressions_opened':False,'old_held_expressions_opened':False,'production_promoted':False,
+            'scope':'fitting-only data adequacy; no model update or evaluation'})
+        print({'completed':True,'directions':counts,'training_skipped':True},flush=True);return
     base=(module/config['inputs']['view']['path']).parent;fits=[];parts={};by_arm={}
     old_batch,old_manifest=D.load(base,require_clean_teacher=True);old_data,old_cases=H.apply(old_batch,old_manifest)
     for arm,hidden in (('control',True),('labels',False)):
@@ -179,7 +201,6 @@ def run(module,directory,config_path,seconds=900,prepare=False):
                 'old_fit_metrics':F.evaluate(parameters,old_data['train'],old_cases['train'])})
         print({'fitted':arm,'panels':len(parts[arm]['train']['x'])},flush=True)
     np.testing.assert_array_equal(parts['control']['train']['x'],parts['labels']['train']['x'])
-    coverage=all(counts.get(k,0)>=config['minimum_direction_panels'] for k in ('root_factor','numerator_factor'))
     regret=all(f['new_panel_metrics']['mean_best_known_regret']<=config['maximum_probe_regret'] for f in fits if f['arm']=='labels')
     retention=all(next(f for f in fits if f['arm']=='labels' and f['seed']==seed)['old_fit_metrics']['mean_best_known_regret']<=
         next(f for f in fits if f['arm']=='control' and f['seed']==seed)['old_fit_metrics']['mean_best_known_regret']+config['maximum_retention_regret_increase'] for seed in config['seeds'])

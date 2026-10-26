@@ -11,12 +11,12 @@ from test_typed_coverage import lineage
 
 
 def test_pair_directions_require_both_observed_actions_and_retain_ties():
-    cases=[{'id':str(i),'tensors':{},'provenance':{'source_root_id':'root','factoring_origin':'fixture'}} for i in range(4)]
-    batch={'mask':np.array([[1,1,1],[1,1,1],[1,0,1],[1,1,1]],np.float32),
-        'ns2_benefit':np.array([[.4,.1,.2],[.1,.4,.2],[.9,.1,.3],[.2,.2,.3]],np.float32)}
+    cases=[{'id':str(i),'tensors':{},'provenance':{'source_root_id':'root','factoring_origin':'fixture'}} for i in range(5)]
+    batch={'mask':np.array([[1,1,1],[1,1,1],[1,0,1],[1,1,1],[1,1,1]],np.float32),
+        'ns2_benefit':np.array([[.4,.1,.2],[.1,.4,.2],[.9,.1,.3],[.2,.2,.3],[.31,.3,.3]],np.float32)}
     counts,details=F.directions({'cases':cases},batch,.01)
-    assert counts=={'root_factor':1,'numerator_factor':1,'near_tie':1}
-    assert {d['case'] for d in details}=={'0','1','3'}
+    assert counts=={'root_factor':1,'numerator_factor':1,'near_tie':2}
+    assert {d['case'] for d in details}=={'0','1','3','4'}
 
 
 @pytest.fixture
@@ -61,3 +61,10 @@ def test_disagreement_is_not_a_censored_negative_and_limits_are_censored(frame,m
     monkeypatch.setattr(F,'execute',limited)
     result=F.make_fanout(row,b,evidence)
     assert not result['rows'] and all(a['status']=='censored' for a in result['attempts'])
+
+
+def test_representation_fanout_is_root_only_and_variable_bounded(frame):
+    row,_,_=frame;selected=F.fanout_actions(row['path_context'],['expand','apart','num_expand','den_expand'])
+    assert selected and all(a['source']==a['target'] for a in selected)
+    assert len([a for a in selected if a['operation']=='apart'])<=2
+    assert all(a['id'] in {b['id'] for b in row['path_context']['actions']} for a in selected)
