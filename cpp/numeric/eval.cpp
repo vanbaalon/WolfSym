@@ -524,6 +524,27 @@ private:
         return !outside;
     }
 
+    // Legendre heads: the type (1 default, 2 Ferrers, 3 Hobson) of a call with 2, 3 or 4 arguments.
+    static long legendre_type(const CallNode& c) {
+        if (c.args.size() == 4 && is_integer_number(c.args[2])) return num_of(c.args[2]).get_si();
+        return 1;
+    }
+    static bool real_in_unit(const acb_struct* z) {      // z real with -1 < z < 1
+        if (!arb_is_zero(acb_imagref(z))) return false;
+        arb_t t;
+        arb_init(t);
+        arb_abs(t, acb_realref(z));
+        arb_sub_ui(t, t, 1, 64);
+        bool r = arb_is_negative(t);
+        arb_clear(t);
+        return r;
+    }
+    void acb_hypgeom_legendre_p_or_q(bool isP, acb_t r, const acb_struct* n, const acb_struct* m, const acb_struct* z,
+                                     int type) {
+        if (isP) acb_hypgeom_legendre_p(r, n, m, z, type, prec_);
+        else acb_hypgeom_legendre_q(r, n, m, z, type, prec_);
+    }
+
     // Functions real on real arguments (Jacobi, Weierstrass): drop an imaginary part that only encloses 0.
     void real_for_real(acb_t r, const CallNode& c) {
         for (const Expr& v : c.args)
@@ -609,6 +630,18 @@ private:
             case Builtin::BesselY: case Builtin::BesselK: return touches_real(at(c.args[1]), -INFINITY, 0);
             case Builtin::BesselJ: case Builtin::BesselI:
                 return !integer_order() && touches_real(at(c.args[1]), -INFINITY, 0);
+            case Builtin::LegendreP: case Builtin::LegendreP3: case Builtin::LegendreP4:
+            case Builtin::LegendreQ: case Builtin::LegendreQ3: case Builtin::LegendreQ4: {
+                bool isP = c.head->builtin == Builtin::LegendreP || c.head->builtin == Builtin::LegendreP3 ||
+                           c.head->builtin == Builtin::LegendreP4;
+                const acb_struct* z = at(c.args.back());
+                long type = legendre_type(c);
+                bool even_m = c.args.size() < 3 || (is_integer_number(c.args[1]) && c.args[1].kind() == Kind::Number &&
+                                                    fmpz_is_even(fmpq_numref(num_of(c.args[1]).re())));
+                if (isP && integer_order() && even_m) return false;             // a polynomial times (1 - z^2)^integer
+                if (type == 3 || (!isP && type == 1)) return touches_real(z, -INFINITY, 1);
+                return touches_real(z, -INFINITY, -1) || touches_real(z, 1, INFINITY);
+            }
             case Builtin::EllipticK: case Builtin::EllipticE: return touches_real(x, 1, INFINITY);
             case Builtin::ExpIntegralEi: return touches_real(x, -INFINITY, 0);
             case Builtin::CosIntegral: case Builtin::CoshIntegral: case Builtin::LogIntegral:
@@ -882,6 +915,22 @@ private:
                     case Builtin::AiryAiPrime: acb_hypgeom_airy(nullptr, r, nullptr, nullptr, x, prec_); return;
                     case Builtin::AiryBi: acb_hypgeom_airy(nullptr, nullptr, r, nullptr, x, prec_); return;
                     case Builtin::AiryBiPrime: acb_hypgeom_airy(nullptr, nullptr, nullptr, r, x, prec_); return;
+                    case Builtin::LegendreP: case Builtin::LegendreP3: case Builtin::LegendreP4:
+                    case Builtin::LegendreQ: case Builtin::LegendreQ3: case Builtin::LegendreQ4: {
+                        bool isP = c.head->builtin == Builtin::LegendreP || c.head->builtin == Builtin::LegendreP3 ||
+                                   c.head->builtin == Builtin::LegendreP4;
+                        const acb_struct* z = at(c.args.back());
+                        long type = legendre_type(c);
+                        int arb_type = type == 3 ? 1 : 0;           // Arb: 0 = Ferrers form, 1 = Hobson form
+                        if (!isP && type == 1) arb_type = (arb_is_zero(acb_imagref(z)) && real_in_unit(z)) ? 0 : 1;
+                        acb_t m0;
+                        acb_init(m0);
+                        const acb_struct* mp = c.args.size() >= 3 ? at(c.args[1]) : m0;
+                        acb_hypgeom_legendre_p_or_q(isP, r, x, mp, z, arb_type);
+                        acb_clear(m0);
+                        real_for_real(r, c);
+                        return;
+                    }
                     case Builtin::EllipticK: acb_elliptic_k(r, x, prec_); return;
                     case Builtin::EllipticE: acb_elliptic_e(r, x, prec_); return;
                     case Builtin::ExpIntegralEi: acb_hypgeom_ei(r, x, prec_); return;

@@ -1218,12 +1218,17 @@ def _lcm(polys, k):
     return api.expand(out)
 
 
-def zeilberger(F, n, k, max_order=2):
+def zeilberger(F, n, k, max_order=2, budget=None):
     """Creative telescoping (Zeilberger): ([s_0(n), ..., s_J(n)], R(n, k)) with
-    sum_j s_j(n) F(n + j, k) = G(n, k + 1) - G(n, k), G = R F, for the smallest order J <= max_order, or None."""
+    sum_j s_j(n) F(n + j, k) = G(n, k + 1) - G(n, k), G = R F, for the smallest order J <= max_order, or None.
+    budget (seconds): orders >= 3 are not tried once the lower orders have used a third of it."""
+    import time as _time
+    t0 = _time.perf_counter()
     rn = _n_ratio(F, n)
     rk = term_ratio(F, k)
     for J in range(1, max_order + 1):
+        if J >= 3 and budget is not None and _time.perf_counter() - t0 > budget / 3:
+            break
         rs = [api.number(1)]
         for j in range(1, J + 1):
             rs.append(T(rs[-1] * api.substitute(rn, {n: n + j - 1})))
@@ -1317,8 +1322,25 @@ def _poly_solution(Ps, n, max_degree=30):
     """A nonzero polynomial C with sum_j Ps[j](n) C(n + j) = 0 (degree by the standard bound), or None."""
     from ..algebra import solve_linear
     J = len(Ps) - 1
-    # degree bound: try 0..max_degree with the lowest that solves (small cases)
-    for d in range(0, max_degree + 1):
+    # degree bound from the two leading orders: sum_j P_j(n) C(n + j) with deg C = d has the coefficient of
+    # n^(D + d) sum_j c_(j,D), and of n^(D + d - 1) sum_j c_(j,D-1) + d sum_j j c_(j,D)
+    degrees = range(0, max_degree + 1)
+    try:
+        D = max(poly_degree(P, n) for P in Ps)
+        lead = [poly_coeffs(P, n) for P in Ps]
+        s0 = T(sum((c.get(D, api.number(0)) for c in lead), api.number(0)))
+        s1 = T(sum((j * c.get(D, api.number(0)) for j, c in enumerate(lead)), api.number(0)))
+        t0 = T(sum((c.get(D - 1, api.number(0)) for c in lead), api.number(0)))
+        if s0 != 0 and not free(s0):
+            return None
+        if s0 == 0 and s1 != 0 and not free(s1) and not free(t0):
+            dv = integer_value(T(-t0 / s1))
+            if dv is None or dv < 0 or dv > max_degree:
+                return None
+            degrees = [dv]
+    except (WolfSymbError, ArithmeticError, ZeroDivisionError, ValueError, TypeError):
+        pass
+    for d in degrees:
         cs = [api.symbol(f"hgc{i}") for i in range(d + 1)]
         C = sum((c * n ** i for i, c in enumerate(cs)), api.number(0))
         res = api.expand(sum((P * api.substitute(C, {n: n + j}) for j, P in enumerate(Ps)), api.number(0)))
@@ -1334,6 +1356,313 @@ def _poly_solution(Ps, n, max_degree=30):
         if d >= 8 and J >= 2:
             break
     return None
+
+
+# ============================================================================================== similar terms
+
+def _gamma_split(t, k):
+    """(rational part, {Gamma argument: exponent}, {base: exponent}) with t = rational * prod Gamma(u)^e *
+    prod base^(exponent) (exponents of the bases linear in k), or None when t has another factor."""
+    rat, gam, pows = api.number(1), {}, {}
+
+    def add_gamma(u, e):
+        u = T(u)
+        gam[u] = gam.get(u, 0) + e
+
+    def walk(f, e):
+        if not depends(f, k) or (_rational_in(f, k) and f.kind != "pow"):
+            return ("rat", f ** e)
+        kd = f.kind
+        if kd == "mul":
+            out = api.number(1)
+            for a in f.args:
+                r = walk(a, e)
+                if r is None:
+                    return None
+                out = out * r[1]
+            return ("rat", out)
+        if kd == "pow":
+            base, ex = f.args
+            n = integer_value(ex)
+            if n is not None:
+                return walk(base, e * n)
+            if not depends(base, k) and depends(ex, k):
+                pows[base] = T(pows.get(base, api.number(0)) + e * ex)
+                return ("rat", api.number(1))
+            if _rational_in(base, k) and not depends(ex, k):
+                return None
+            return None
+        if kd == "call" and not f.head.orders:
+            name, args = f.name, list(f.args)
+            if name == "Gamma":
+                add_gamma(args[0], e)
+            elif name == _FACT:
+                add_gamma(args[0] + 1, e)
+            elif name == _BINOM:
+                u, v = args
+                add_gamma(u + 1, e)
+                add_gamma(v + 1, -e)
+                add_gamma(u - v + 1, -e)
+            elif name == _POCH:
+                u, v = args
+                add_gamma(u + v, e)
+                add_gamma(u, -e)
+            elif name == "exp":
+                pows[api.exp(api.number(1))] = T(pows.get(api.exp(api.number(1)), api.number(0)) + e * args[0])
+            else:
+                return None
+            return ("rat", api.number(1))
+        if _rational_in(f, k):
+            return ("rat", f ** e)
+        return None
+
+    r = walk(E(t), 1)
+    if r is None:
+        return None
+    rat = r[1]
+    return rat, {u: e for u, e in gam.items() if e}, {b: x for b, x in pows.items() if T(x) != 0}
+
+
+def similar_quotient(t, t1, k):
+    """The rational function q(k) with t = q t1 when t / t1 is rational in k (Gamma functions whose arguments
+    differ by integers cancel to Pochhammer symbols), else None."""
+    from .declare import poch
+    s, s1 = _gamma_split(t, k), _gamma_split(t1, k)
+    if s is None or s1 is None:
+        return None
+    rat = T(s[0] / s1[0])
+    gam = dict(s[1])
+    for u, e in s1[1].items():
+        gam[u] = gam.get(u, 0) - e
+    pw = dict(s[2])
+    for b, x in s1[2].items():
+        pw[b] = T(pw.get(b, api.number(0)) - x)
+    for b, x in pw.items():
+        if T(x) == 0:
+            continue
+        if depends(x, k):
+            return None
+        rat = rat * b ** x
+    classes = []                                 # [(u0, [(shift, exponent)])]
+    for u, e in gam.items():
+        if e == 0:
+            continue
+        for u0, items in classes:
+            d = integer_value(T(u - u0))
+            if d is not None:
+                items.append((d, e))
+                break
+        else:
+            classes.append((u, [(0, e)]))
+    for u0, items in classes:
+        if sum(e for _, e in items) != 0:
+            if not depends(u0, k) and all(not depends(T(u0 + d), k) for d, _ in items):
+                for d, e in items:
+                    rat = rat * api.gamma(T(u0 + d)) ** e
+                continue
+            return None
+        for d, e in items:
+            if d:
+                rat = rat * poch(u0, d) ** e
+    q = T(rat)
+    return q if _rational_in(q, k) else None
+
+
+def combine_similar(e, k):
+    """e = sum_i q_i(k) t_i(k) with the hypergeometric terms grouped: [(t_i, q_i)] where every pair of terms in a
+    group has a rational quotient (so each group is the single term q_i t_i); None when a term is not a product
+    of Gamma-like factors."""
+    e = E(e)
+    terms = list(e.args) if e.kind == "add" else [e]
+    groups = []                                  # [rep, q, members]
+    for t in terms:
+        if not depends(t, k):
+            for g in groups:
+                if not depends(g[0], k):
+                    g[1] = T(g[1] + t / g[0])
+                    break
+            else:
+                groups.append([t, api.number(1), [t]])
+            continue
+        for g in groups:
+            if not depends(g[0], k):
+                continue
+            r = similar_quotient(t, g[0], k)
+            if r is not None:
+                g[1] = T(g[1] + r)
+                g[2].append(t)
+                break
+        else:
+            if _gamma_split(t, k) is None:
+                return None
+            groups.append([t, api.number(1), [t]])
+    out = []
+    for rep, q, members in groups:
+        if T(q) == 0:
+            continue
+        best = (rep, q)
+        if len(members) > 1 or depends(rep, k):
+            key = None
+            cands = [_strip_number(t) for t in members]
+            canon = _canonical_term(rep, k)
+            if canon is not None:
+                cands.append(canon)
+            for tt in cands:
+                r = similar_quotient(rep, tt, k)
+                if r is None:
+                    continue
+                qq = T(q * r)
+                kk = (_small_poles(T(qq * tt), k), api.leaf_count(qq) + api.leaf_count(tt))
+                if key is None or kk < key:
+                    key, best = kk, (tt, qq)
+        out.append(best)
+    return out
+
+
+def _canonical_term(t, k):
+    """The Gamma-product of t with every Gamma argument shifted by an integer to constant part in (0, 1] and
+    the constant parts of the exponents dropped (a representative of the similarity class of t), or None."""
+    sp = _gamma_split(t, k)
+    if sp is None:
+        return None
+    _, gam, pows = sp
+    out = api.number(1)
+    for u, e in gam.items():
+        uu = T(u)
+        terms = list(uu.args) if uu.kind == "add" else [uu]
+        q = Fraction(0)
+        for x in terms:
+            v = _frac(x)
+            if v is not None:
+                q += v
+        from math import ceil
+        shift = q - ceil(q) + 1
+        out = out * api.gamma(T(uu - _num(q) + _num(shift))) ** e
+    for b_, x in pows.items():
+        xx = T(x)
+        c = api.number(0)
+        for y in (xx.args if xx.kind == "add" else [xx]):
+            if not depends(y, k):
+                c = c + y
+        out = out * b_ ** T(xx - c)
+    return T(out)
+
+
+def _strip_number(t):
+    """t without its numerical factor."""
+    if t.kind == "mul":
+        rest = [a for a in t.args if not a.is_number()]
+        if len(rest) != len(t.args):
+            return T(api.number(1) * _mul(rest))
+    return t
+
+
+def _mul(xs):
+    out = api.number(1)
+    for x in xs:
+        out = out * x
+    return out
+
+
+def _small_poles(e, k) -> int:
+    """The number of integers 0..5 where the term e(k) cannot be evaluated as written (0/0, poles)."""
+    cnt = 0
+    for v in range(6):
+        try:
+            r = str(T(fold(api.substitute(e, {k: v}))))
+            if "zoo" in r or "Indeterminate" in r or "oo" in r:
+                cnt += 1
+        except (ArithmeticError, ZeroDivisionError, WolfSymbError):
+            cnt += 1
+    return cnt
+
+
+# ============================================================================================== rational solutions
+
+def _universal_denominator(qs, n):
+    """Abramov's universal denominator U(n) for the rational solutions of sum_j qs[j](n) y(n + j) = r(n)
+    (polynomial qs): every rational solution is p(n)/U(n) with a polynomial p."""
+    J = len(qs) - 1
+    A = api.expand(api.substitute(qs[J], {n: n - J}))
+    B = api.expand(qs[0])
+    _, fa = _poly_factors(A, n)
+    _, fb = _poly_factors(B, n)
+    H = set()
+    for pa in fa:
+        for pb in fb:
+            h = _dispersion(pb, pa, n)              # pb(n) = pa(n + h): gcd(A(n), B(n + h)) != 1
+            if h is not None:
+                H.add(h)
+    U = api.number(1)
+    for h in sorted(H, reverse=True):
+        d = api.gcd_poly(A, api.expand(api.substitute(B, {n: n + h})))
+        if not depends(d, n):
+            continue
+        A = api.expand(T(A / d))
+        B = api.expand(T(B / api.substitute(d, {n: n - h})))
+        for i in range(h + 1):
+            U = U * api.substitute(d, {n: n - i})
+    return api.expand(U)
+
+
+def rational_solution(qs, rhs, n, max_degree: int = 16):
+    """A rational y(n) with sum_j qs[j](n) y(n + j) = rhs(n) (qs, rhs polynomials in n), or None (Abramov's
+    universal denominator, then a polynomial numerator by undetermined coefficients)."""
+    from ..algebra import solve_linear
+    qs = [api.expand(q) for q in qs]
+    U = _universal_denominator(qs, n)
+    Us = [api.expand(api.substitute(U, {n: n + j})) for j in range(len(qs))]
+    L = _lcm([u for u in Us if depends(u, n)] or [api.number(1)], n)
+    ws = [api.expand(T(q * L / u)) for q, u in zip(qs, Us)]
+    rl = api.expand(T(rhs * L))
+    for d in range(0, max_degree + 1):
+        cs = [api.symbol(f"hgr{i}") for i in range(d + 1)]
+        p = sum((c * n ** i for i, c in enumerate(cs)), api.number(0))
+        res = api.expand(sum((w * api.substitute(p, {n: n + j}) for j, w in enumerate(ws)), api.number(0)) - rl)
+        eqs = [v for v in poly_coeffs(res, n).values() if v != 0]
+        if not eqs:
+            continue
+        try:
+            sol = solve_linear(eqs, cs)
+        except (WolfSymbError, ZeroDivisionError):
+            continue
+        if sol.consistent:
+            zero = {u: api.number(0) for u in sol.free}
+            pv = T(api.substitute(api.substitute(p, dict(sol)), zero))
+            return T(pv / U)
+    return None
+
+
+def particular_solution(coeffs, h, n):
+    """A particular solution of sum_j coeffs[j](n) y(n + j) = h(n) (rational coeffs) as a sum of rational
+    multiples of the hypergeometric terms of h (one rational solution per group of similar terms), or None."""
+    groups = combine_similar(h, n)
+    if groups is None:
+        return None
+    total = api.number(0)
+    for rep, q in groups:
+        t = rep
+        try:
+            r = term_ratio(t, n) if depends(t, n) else api.number(1)
+        except NotHypergeometric:
+            return None
+        # y = R t: sum_j c_j(n) R(n + j) prod_{i < j} r(n + i) = q(n)
+        prods, acc = [], api.number(1)
+        for j in range(len(coeffs)):
+            prods.append(acc)
+            acc = T(acc * api.substitute(r, {n: n + j}))
+        rows = [T(c * p) for c, p in zip(coeffs, prods)]
+        den = api.number(1)
+        for x in rows + [T(q)]:
+            d = api.fraction(x)[1]
+            if depends(d, n):
+                den = _lcm([den, d], n)
+        qs = [api.expand(T(x * den)) for x in rows]
+        R = rational_solution(qs, api.expand(T(q * den)), n)
+        if R is None:
+            return None
+        total = total + R * t
+    return T(total)
 
 
 # ============================================================================================== products
@@ -1686,6 +2015,10 @@ def _finite(f, k, a, b, ratio):
                 return val
         val = _parity_split(f, k, a, b, s, lo, up)
         if val is not None:
+            if definite:                        # the recurrence may give a shorter form (Binet's for Fibonacci)
+                alt = _zeilberger_sum(f, s, k, a, b, facts)
+                if alt is not None and api.leaf_count(alt) < api.leaf_count(val):
+                    return alt
             return val
     # 1. a terminating series that ends inside the range: the whole pFq, closed form by a summation theorem
     if natural:
@@ -1829,11 +2162,22 @@ def _parity_split(f, k, a, b, s, lo, up):
 
 
 def _zeilberger_sum(f, n, k, a, b, facts):
-    """sum_{k = a}^{b(n)} F(n, k) by creative telescoping: the recurrence sum_j s_j(n) S(n + j) = h(n) (h the
-    boundary terms, checked on direct values), a hypergeometric solution (order 1, or Hyper for order 2 when
-    h = 0) and for order 1 with h != 0 the particular solution P(n) sum h(m)/P(m + 1) (Gosper)."""
+    """sum_{k = a}^{b(n)} F(n, k) by creative telescoping: the recurrence sum_j s_j(n) S(n + j) = h(n) (order
+    <= 3; h the boundary terms, checked on direct values) is solved in closed form:
+
+    - order 1 with h != 0: S = P(n) (S(n0) + sum_m h(m)/P(m + 1)) (P the product of the term ratio, the inner sum
+      by closed_sum);
+    - otherwise S = y_p + sum_i c_i P_i: the hypergeometric solutions P_i of the homogeneous recurrence
+      (Petkovšek's Hyper), a particular solution y_p = sum R_j h_j with rational R_j (Abramov's universal
+      denominator) for the hypergeometric terms h_j of h, the constants c_i from the initial values;
+    - m-fold hypergeometric solutions (m = 2: S(2t + rho) hypergeometric in t, as for sum (-1)^k binomial(n, k)^2),
+      guessed from the values on each residue class, written with cos(pi n/2), sin(pi n/2) or (1 +- (-1)^n)/2.
+
+    Every closed form is checked against direct sums."""
+    import time as _time
+    t_start = _time.perf_counter()
     try:
-        z = zeilberger(f, n, k)
+        z = zeilberger(f, n, k, max_order=3, budget=1.5)
     except (NotHypergeometric, WolfSymbError, ArithmeticError, ZeroDivisionError):
         return None
     if z is None:
@@ -1842,7 +2186,7 @@ def _zeilberger_sum(f, n, k, a, b, facts):
     J = len(coeffs) - 1
     lo = facts[n]
     vals = {}
-    for nv in range(lo, lo + J + 9):
+    for nv in range(lo, lo + J + 12):
         v = _direct(f, k, a, b, n, nv)
         if v is None:
             return None
@@ -1854,66 +2198,289 @@ def _zeilberger_sum(f, n, k, a, b, facts):
         except (ArithmeticError, ZeroDivisionError, WolfSymbError):
             return None
 
-    res = [residual(nv) for nv in range(lo, lo + 8)]
+    res = [residual(nv) for nv in range(lo, lo + 10)]
     homogeneous = all(r is not None and r == 0 for r in res[2:])
+    h = None
+    if not homogeneous:
+        h = _boundary_terms(f, R, coeffs, n, k, a, b)
+        if h is None:
+            return None
+        hs = _simplify_similar(h, n)
+        checked = 0
+        for nv, r in zip(range(lo, lo + 10), res):
+            if r is None:
+                continue
+            try:
+                hv = T(fold(api.substitute(hs, {n: nv})))
+            except (ArithmeticError, ZeroDivisionError, WolfSymbError):
+                continue
+            if "zoo" in str(hv) or "Indeterminate" in str(hv):
+                continue
+            if T(hv - r) != 0:
+                return None
+            checked += 1
+        if checked < 4:
+            return None
+        h = hs
+    while len(coeffs) > 1 and T(coeffs[0]) == 0:   # sum_{j >= 1}: a recurrence for S(n + 1)
+        coeffs = [T(api.substitute(c, {n: n - 1})) for c in coeffs[1:]]
+        if h is not None:
+            h = _simplify_similar(api.substitute(h, {n: n - 1}), n)
+        lo += 1
+        J -= 1
+    if J == 0:
+        if h is None:
+            return None
+        val = pretty(_simplify_similar(T(h / coeffs[0]), n), facts)
+        return _accept(val, f, k, a, b, n, facts[n], lo, facts)
     den = api.number(1)
     for c in coeffs:
         den = den * api.fraction(T(c))[1]
     poly = [api.expand(T(c * den)) for c in coeffs]
-    if homogeneous:
+    try:
         rhos = hyper_solutions(poly, n)
-    elif J == 1:
-        rhos = [T(-coeffs[0])]
-    else:
-        return None
+    except (WolfSymbError, ArithmeticError, ZeroDivisionError, NotHypergeometric):
+        rhos = []
+    # 1. order 1, inhomogeneous: the summation formula
+    if J == 1 and not homogeneous:
+        val = _first_order_inhomogeneous(f, n, k, a, b, facts, coeffs, h, vals, lo)
+        if val is not None:
+            return val
+    # 2. hypergeometric basis plus a particular solution, constants from the initial values
+    val = _fit_solution(f, n, k, a, b, facts, coeffs, h, rhos, vals, lo)
+    if val is not None:
+        return val
+    # 3. 2-fold hypergeometric solutions (homogeneous recurrences)
+    if homogeneous and J >= 2 and _time.perf_counter() - t_start < 3:
+        val = _two_fold(f, n, k, a, b, facts, lo)
+        if val is not None:
+            return val
+    return None
+
+
+def _simplify_similar(e, n):
+    """e with its similar hypergeometric terms (rational quotients) merged into one term each."""
+    try:
+        groups = combine_similar(api.expand(E(e)), n)
+    except (WolfSymbError, ArithmeticError, ZeroDivisionError, NotHypergeometric):
+        groups = None
+    if not groups:
+        return T(e)
+    parts = []
+    for rep, q in groups:
+        try:
+            qf = api.factor(T(q))
+        except (WolfSymbError, ArithmeticError):
+            qf = T(q)
+        parts.append(qf * rep)
+    new = parts[0] if len(parts) == 1 else api.add(*parts)
+    old = T(e)
+    return new if api.leaf_count(new) < api.leaf_count(old) else old
+
+
+def _start_index(rhos, n, lo):
+    """The smallest n0 >= lo beyond the integer roots of the numerators and denominators of the ratios."""
+    n0 = lo
     for rho in rhos:
         num, dn = api.fraction(T(rho))
-        n0 = lo
-        roots = []
         try:
+            roots = []
             for p in (num, dn):
                 roots += _linear_factors(p, n)[1]
         except NotHypergeometric:
-            continue
+            return None
         for al in roots:
             q = _frac(al)
             if q is not None and q.denominator == 1:
                 n0 = max(n0, int(-q) + 1)
-        if n0 > lo + 3 or n0 not in vals:
-            continue
+    return n0
+
+
+def _accept(val, f, k, a, b, n, lo, n0, facts):
+    """val when it reproduces the direct sums from lo on (or from n0 on: piecewise), else None."""
+    if _check_finite(val, f, k, a, b, n, lo):
+        return val
+    if n0 > lo and _check_finite(val, f, k, a, b, n, n0):
+        return api.piecewise([(val, api.ge(n, n0))], default=api.function("sum", 4)(f, k, a, b))
+    return None
+
+
+def _first_order_inhomogeneous(f, n, k, a, b, facts, coeffs, h, vals, lo):
+    rho = T(-coeffs[0])
+    n0 = _start_index([rho], n, lo)
+    if n0 is None or n0 > lo + 3 or n0 not in vals:
+        return None
+    try:
+        P = _product_closed(rho, n, n0, facts)
+    except NotHypergeometric:
+        return None
+    m = _fresh("hgm", f, h, P)
+    Pm1 = api.substitute(P, {n: m + 1})
+    from ..summation import closed_sum
+    try:
+        inner = closed_sum(T(api.substitute(h, {n: m}) / Pm1), m, api.number(n0), n - 1)
+    except (WolfSymbError, ArithmeticError, ZeroDivisionError):
+        return None
+    val = pretty(_simplify_similar(T(P * (vals[n0] + inner)), n), facts)
+    return _accept(val, f, k, a, b, n, lo, n0, facts)
+
+
+def _fit_solution(f, n, k, a, b, facts, coeffs, h, rhos, vals, lo):
+    """S = y_p + sum_i c_i P_i fitted to the initial values (see _zeilberger_sum)."""
+    from ..algebra import solve_linear
+    yp = api.number(0)
+    if h is not None and T(h) != 0:
+        try:
+            yp = particular_solution(coeffs, h, n)
+        except (WolfSymbError, ArithmeticError, ZeroDivisionError, NotHypergeometric):
+            yp = None
+        if yp is None:
+            return None
+    n0 = _start_index(rhos, n, lo)
+    if n0 is None or n0 > lo + 4:
+        return None
+    Ps, pvals = [], []
+    top = max(vals)
+    for rho in rhos:
         try:
             P = _product_closed(rho, n, n0, facts)
-        except NotHypergeometric:
+            seq, cur = {n0: api.number(1)}, api.number(1)
+            for nv in range(n0, top):           # exact values P(n0) = 1, P(n + 1) = rho(n) P(n)
+                cur = T(cur * api.substitute(rho, {n: nv}))
+                seq[nv + 1] = cur
+        except (NotHypergeometric, ArithmeticError, ZeroDivisionError, WolfSymbError):
             continue
-        S0 = vals[n0]
-        if homogeneous:
-            val = pretty(T(S0) * P, facts)
-        else:
-            h = _boundary_terms(f, R, coeffs, n, k, a, b)
-            if h is None:
-                return None
-            # h must reproduce the residuals
-            try:
-                ok = all(T(fold(api.substitute(h, {n: nv})) - r) == 0
-                         for nv, r in zip(range(lo, lo + 8), res) if nv >= n0 and r is not None)
-            except (ArithmeticError, ZeroDivisionError, WolfSymbError):
-                ok = False
-            if not ok:
-                return None
-            m = _fresh("hgm", f, h, P)
-            Pm1 = api.substitute(P, {n: m + 1})
-            from ..summation import closed_sum
-            try:
-                inner = closed_sum(T(api.substitute(h, {n: m}) / Pm1), m, api.number(n0), n - 1)
-            except (WolfSymbError, ArithmeticError, ZeroDivisionError):
-                return None
-            val = pretty(T(P * (S0 + inner)), facts)
-        if _check_finite(val, f, k, a, b, n, lo):
-            return val
-        if n0 > lo and _check_finite(val, f, k, a, b, n, n0):
-            from ..api import and_, piecewise
-            return piecewise([(val, api.ge(n, n0))], default=api.function("sum", 4)(f, k, a, b))
+        Ps.append(P)
+        pvals.append(seq)
+    if not Ps and T(yp) == 0:
+        return None
+    cs = [api.symbol(f"hgfit{i}") for i in range(len(Ps))]
+    eqs, used = [], 0
+    for nv in sorted(vals):
+        if nv < n0:
+            continue
+        try:
+            row = [sq[nv] for sq in pvals]
+            ypv = T(fold(api.substitute(yp, {n: nv})))
+        except (ArithmeticError, ZeroDivisionError, WolfSymbError):
+            continue
+        if any("zoo" in str(x) or "Indeterminate" in str(x) for x in row + [ypv]):
+            continue
+        eqs.append(T(sum((c * x for c, x in zip(cs, row)), api.number(0)) + ypv - vals[nv]))
+        used += 1
+    if used < len(cs) + 2:
+        return None
+    if cs:
+        try:
+            sol = solve_linear(eqs, cs)
+        except (WolfSymbError, ZeroDivisionError):
+            return None
+        if not sol.consistent:
+            return None
+        zero = {u: api.number(0) for u in sol.free}
+        cv = [T(api.substitute(sol.get(c, c), zero)) for c in cs]
+    else:
+        if any(T(e) != 0 for e in eqs):
+            return None
+        cv = []
+    val = T(yp + sum((c * P for c, P in zip(cv, Ps)), api.number(0)))
+    val = pretty(_simplify_similar(val, n), facts)
+    return _accept(val, f, k, a, b, n, lo, n0, facts)
+
+
+def _guess_ratio(seq, t, max_degree=4):
+    """A rational r(t) with seq[i + 1] = r(t0 + i) seq[i] for the exact values seq (t0 = 0), fitted with numerator
+    and denominator of degree <= max_degree and confirmed on the remaining values; None otherwise."""
+    from ..algebra import solve_linear
+    rs = [(i, T(seq[i + 1] / seq[i])) for i in range(len(seq) - 1) if seq[i] != 0]
+    if len(rs) != len(seq) - 1:
+        return None
+    for d in range(0, max_degree + 1):
+        need = 2 * d + 2
+        if len(rs) < need + 2:
+            break
+        ps = [api.symbol(f"hgp{i}") for i in range(d + 1)]
+        qs = [api.symbol(f"hgq{i}") for i in range(d + 1)]
+        P = sum((c * t ** i for i, c in enumerate(ps)), api.number(0))
+        Q = sum((c * t ** i for i, c in enumerate(qs)), api.number(0))
+        eqs = [T(api.substitute(P, {t: i}) - r * api.substitute(Q, {t: i})) for i, r in rs[:need]]
+        eqs.append(qs[-1] - 1)
+        try:
+            sol = solve_linear(eqs, ps + qs)
+        except (WolfSymbError, ZeroDivisionError):
+            continue
+        if not sol.consistent:
+            continue
+        zero = {u: api.number(0) for u in sol.free}
+        Pv = T(api.substitute(api.substitute(P, dict(sol)), zero))
+        Qv = T(api.substitute(api.substitute(Q, dict(sol)), zero))
+        if Qv == 0:
+            continue
+        r = T(Pv / Qv)
+        try:
+            if all(T(api.substitute(r, {t: i}) - ri) == 0 for i, ri in rs):
+                return r
+        except (ArithmeticError, ZeroDivisionError, WolfSymbError):
+            continue
     return None
+
+
+def _two_fold(f, n, k, a, b, facts, lo, m=2):
+    """S(n) with S(m t + rho) hypergeometric in t for each residue rho (guessed from direct values, checked)."""
+    t_ = _fresh("hgtf", f, b)
+    parts = []
+    L = 13
+    for rho in range(m):
+        t0 = -((rho - lo) // m)                  # the smallest t with m t + rho >= lo
+        seq = []
+        for i in range(L):
+            v = _direct(f, k, a, b, n, m * (t0 + i) + rho)
+            if v is None:
+                return None
+            seq.append(v)
+        if all(v == 0 for v in seq):
+            parts.append(None)
+            continue
+        if any(v == 0 for v in seq):
+            return None
+        r = _guess_ratio(seq, t_)
+        if r is None:
+            return None
+        r = T(api.substitute(r, {t_: t_ - t0}))
+        try:
+            Y = T(seq[0] * _product_closed(r, t_, t0, {t_: t0}))
+        except NotHypergeometric:
+            return None
+        parts.append(T(api.substitute(Y, {t_: (n - rho) / m})))
+    if m != 2:
+        return None
+    even, odd = parts
+    sgn = api.number(-1) ** n
+    half = lambda e: T(e / 2)
+
+    def signed(Y, shift, trig):
+        """Y with a factor (-1)^((n - shift)/2): (factor-free part, True) to write with cos/sin."""
+        if Y is None:
+            return None
+        for fac in (Y.args if Y.kind == "mul" else [Y]):
+            if fac.kind == "pow" and T(fac.args[1] - (n - shift) / 2) == 0:
+                c = _frac(fac.args[0])
+                if c is not None and c < 0:          # c^((n - s)/2) = (-1)^((n - s)/2) |c|^((n - s)/2)
+                    rest = T(Y / fac)
+                    if c != -1:
+                        rest = rest * _num(-c) ** fac.args[1]
+                    return T(rest) * trig
+        return None
+
+    terms = []
+    if even is not None:
+        alt = signed(even, 0, api.cos(api.pi * n / 2))
+        terms.append(alt if alt is not None else half(1 + sgn) * even)
+    if odd is not None:
+        alt = signed(odd, 1, api.sin(api.pi * n / 2))
+        terms.append(alt if alt is not None else half(1 - sgn) * odd)
+    val = pretty(T(sum(terms, api.number(0))), facts)
+    return _accept(val, f, k, a, b, n, lo, lo + 2, facts)
 
 
 def _boundary_terms(f, R, coeffs, n, k, a, b):
@@ -1956,6 +2523,9 @@ def hypergeometric_sum(f, k, a, b):
     infinite sum (decided)."""
     f = E(f)
     if f.kind == "add":
+        hit = _sum_similar_groups(f, k, a, b)
+        if hit is not None:
+            return hit
         parts = []
         for t in f.args:
             r = hypergeometric_sum(t, k, a, b) if depends(t, k) else _constant_sum(t, a, b)
@@ -1973,6 +2543,34 @@ def hypergeometric_sum(f, k, a, b):
         return _finite(f, k, a, b, ratio)
     except NotHypergeometric:
         return None
+
+
+def _sum_similar_groups(f, k, a, b):
+    """A sum of hypergeometric terms that are rational multiples of each other, summed as one term R(k) t(k)
+    per group (Gosper on the combined term: sum (n - 2k) binomial(n, k) telescopes, its two parts do not);
+    None when nothing merges or a group has no closed form without hypergeometric heads."""
+    try:
+        groups = combine_similar(f, k)
+    except (WolfSymbError, ArithmeticError, ZeroDivisionError, NotHypergeometric):
+        return None
+    if not groups or len(groups) >= len(f.args):
+        return None
+    out = []
+    for rep, q in groups:
+        t = T(q * rep)
+        if t.kind == "add" and depends(t, k):
+            num, den = api.fraction(t)
+            t = api.mul(api.factor(num), 1 / den) if num.kind == "add" else t
+            if t.kind == "add":
+                return None
+        try:
+            r = hypergeometric_sum(t, k, a, b) if depends(t, k) else _constant_sum(t, a, b)
+        except UnsupportedDomainError:
+            return None
+        if r is None or _has_head(r):
+            return None
+        out.append(r)
+    return T(sum(out, api.number(0)))
 
 
 def _constant_sum(t, a, b):

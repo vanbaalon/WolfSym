@@ -527,6 +527,31 @@ weierstrassZeta = _arity_builtin("weierstrassZeta", "The Weierstrass zeta functi
 weierstrassSigma = _arity_builtin("weierstrassSigma", "The Weierstrass sigma function, sigma'/sigma = zeta.")
 
 
+# Legendre functions, Mathematica's LegendreP/LegendreQ: (n, x), (n, m, x), (n, m, type, x); type 1 (default),
+# 2 (Ferrers: cuts (-inf, -1), (1, inf)), 3 (Hobson: cut (-inf, 1)). Arb's acb_hypgeom_legendre_p/q.
+def _legendre(name: str, doc: str):
+    def f(n, *rest, type=None):
+        xs = list(rest)
+        if type is not None:
+            if len(xs) == 1:
+                xs = [0] + xs
+            if len(xs) != 2:
+                raise TypeError(f"{name}: 'type' goes with (n, x) or (n, m, x), not with the 4-argument form")
+            xs = [xs[0], type, xs[1]]
+        args = [n] + xs
+        ctx = next((a.context for a in args if isinstance(a, Expr)), None)
+        es = [_as_expr(a, ctx) for a in args]
+        return _core.builtin_function(name, es[0].context, len(es))(*es)
+    f.__name__, f.__doc__ = name, doc
+    return f
+
+
+legendreP = _legendre("legendreP", "The Legendre function of the first kind P_n(x), the associated P_n^m(x) and "
+                                   "legendreP(n, m, type, x) (Mathematica LegendreP; type 1 default, 2 Ferrers, 3 Hobson).")
+legendreQ = _legendre("legendreQ", "The Legendre function of the second kind Q_n(x), the associated Q_n^m(x) and "
+                                   "legendreQ(n, m, type, x) (Mathematica LegendreQ; type 1 default, 2 Ferrers, 3 Hobson).")
+
+
 def _order_builtin(name: str, doc: str):
     def f(nu, z):
         z = _as_expr(z) if isinstance(z, Expr) or not isinstance(nu, Expr) else _as_expr(z, nu.context)

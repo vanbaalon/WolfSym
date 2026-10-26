@@ -97,6 +97,8 @@ CASES = [
     (hyper([r(7, 3), r(-2, 5)], [1 + r(7, 3) + r(2, 5)], -1), "kummer", {}),
     (hyper([a, b], [(a + b + 1) / 2], r(1, 2)), "gauss2", {a: r(1, 3), b: r(2, 7)}),
     (hyper([a, 1 - a], [c], r(1, 2)), "bailey", {a: r(1, 3), c: r(9, 7)}),
+    (hyper([a, 1 - a], [1], x), "legendre", {a: r(2, 7), x: z1}),           # = P_(-a)(1 - 2x)
+    (hyper([a, 1 - a], [1], x), "legendre", {a: r(-5, 3), x: r(4)}),        # on the cut z > 1, as Arb's Legendre P
     (hyper([1, 1], [0], x, regularized=True), "regularizedShift", {x: z1}),
     (hyper([r(1, 3), 1], [-1], x, regularized=True), "regularizedShift", {x: z2}),
 ]

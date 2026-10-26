@@ -131,6 +131,9 @@ enum class Builtin : uint8_t {
     // Reciprocal trigonometric and hyperbolic functions (Mathematica Sec, Csc, Cot, Sech, Csch, Coth): real heads
     // with their own derivatives and numerics; sec(x) is not rewritten to 1/cos(x) at L0 (integrate does it).
     Sec, Csc, Cot, Sech, Csch, Coth,
+    // Legendre functions, Mathematica's LegendreP/LegendreQ: (n, z), (n, m, z) and (n, m, type, z), type 1 (default),
+    // 2 (Ferrers, cuts (-inf, -1) and (1, inf)) or 3 (Hobson, cut (-inf, 1)). Arb's acb_hypgeom_legendre_p/q.
+    LegendreP, LegendreP3, LegendreP4, LegendreQ, LegendreQ3, LegendreQ4,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their

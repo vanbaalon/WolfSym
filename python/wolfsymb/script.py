@@ -3874,6 +3874,7 @@ BUILTINS = {
                     "hypergeometric0F1", "hypergeometric0F1Regularized", "hypergeometric1F1",
                     "hypergeometric1F1Regularized", "hypergeometricU", "hypergeometric2F1",
                     "hypergeometric2F1Regularized", "appellF1", "appellF2", "appellF3", "appellF4")},
+    **{name: (lambda f: lambda *a: f(*[_num(v) for v in a]))(getattr(api, name)) for name in ("legendreP", "legendreQ")},
     "hypergeometricPFQ": lambda a, b, z: api.hypergeometricPFQ([_num(v) for v in a], [_num(v) for v in b], _num(z)),
     "hypergeometricPFQRegularized": lambda a, b, z: api.hypergeometricPFQRegularized(
         [_num(v) for v in a], [_num(v) for v in b], _num(z)),

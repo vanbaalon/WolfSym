@@ -37,7 +37,9 @@ def hyper_simplify(expr, max_degree: int = 200, explain: bool = False):
     return out, log1 + log2
 
 
-__all__ += ["hyper", "hyper_eval", "hyper_simplify", "HyperResult", "EvalPlan"]
+from .special import legendre_to_hyper
+
+__all__ += ["hyper", "hyper_eval", "hyper_simplify", "HyperResult", "EvalPlan", "legendre_to_hyper"]
 
 # ---- HG-04..HG-06 (HG2 symbolic core): declarations and θ-annihilators, contiguity operators and the
 # reduction of integer parameter shifts to the jet basis with divisors and certificates, stable parameter

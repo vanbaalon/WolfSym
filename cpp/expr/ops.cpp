@@ -377,6 +377,19 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
         case Builtin::AppellF1: case Builtin::AppellF2: case Builtin::AppellF3: case Builtin::AppellF4:
             if (Expr d = hypergeom::appell_partial(c, k, ctx)) return d;  // x, y; parameters: a derivative head
             break;
+        case Builtin::LegendreP: case Builtin::LegendreP3: case Builtin::LegendreP4: case Builtin::LegendreQ:
+        case Builtin::LegendreQ3: case Builtin::LegendreQ4: {
+            // (x^2 - 1) dF/dx = nu x F_nu - (nu + mu) F_(nu-1) for P and Q of every type (DLMF 14.10.4-5);
+            // the degree, order and type: derivative heads / constants.
+            if (k + 1 != c.args.size()) break;
+            std::vector<Expr> lower = c.args;
+            lower[0] = sub(c.args[0], one);
+            Expr mu = c.args.size() >= 3 ? c.args[1] : ctx->zero();
+            const Expr& z = c.args.back();
+            Expr num = sub(mul(ctx, {c.args[0], z, call(c.head, c.args, ctx)}),
+                           mul(add(c.args[0], mu), call(c.head, lower, ctx)));
+            return mul(num, pow(sub(pow_si(z, 2), one), ctx->minus_one()));
+        }
         case Builtin::ExpIntegralE:  // d/dz E_n(z) = -E_{n-1}(z)
             if (k == 1) return neg(call(c.head, {sub(x, one), c.args[1]}, ctx));
             break;

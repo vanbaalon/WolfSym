@@ -130,6 +130,9 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::Sec, "sec", "Sec", 1},       {Builtin::Csc, "csc", "Csc", 1},
     {Builtin::Cot, "cot", "Cot", 1},       {Builtin::Sech, "sech", "Sech", 1},
     {Builtin::Csch, "csch", "Csch", 1},    {Builtin::Coth, "coth", "Coth", 1},
+    {Builtin::LegendreP, "legendreP", "LegendreP", 2}, {Builtin::LegendreP3, "legendreP", "LegendreP", 3},
+    {Builtin::LegendreP4, "legendreP", "LegendreP", 4}, {Builtin::LegendreQ, "legendreQ", "LegendreQ", 2},
+    {Builtin::LegendreQ3, "legendreQ", "LegendreQ", 3}, {Builtin::LegendreQ4, "legendreQ", "LegendreQ", 4},
 };
 const BuiltinInfo* info(Builtin b) {
     for (const auto& i : kBuiltins)

@@ -39,7 +39,8 @@ modulus k. The guide docs_external/definite-integration.md walks through all rou
                                                               "hyperint.toHyperlogs", "hyperint.hyperlogValue"]),
         ("Definite integrals: parametric methods", ["telescoping.creativeTelescoping", "telescoping.parametricODE",
                                                     "telescoping.holonomicSystem", "telescoping.holonomicTelescoping",
-                                                    "telescoping.holonomicODE", "telescoping.ellipticMoment"]),
+                                                    "telescoping.holonomicODE", "telescoping.ellipticMoment",
+                                                    "besselint.holonomicAntiderivative", "besselint.mellinIntegral"]),
         ("Identification and diagnostics", ["definite.identifyIntegral", "definite.lastMethod",
                                             "definite.dirichletBeta"]),
         ("Sums and products", ["sum", "product", "summation.closed_sum", "summation.closed_product"]),
@@ -296,6 +297,9 @@ ENTRIES += [
                    "over a period: z = e^{it}, residues inside the unit circle.",
                    "Roots must be expressible in radicals (factors over Q(i) of degree ≤ 2, binomials, biquadratics). A root "
                    "that depends on parameters is placed in its half plane at the sample point from `assume`.",
+                   "Finite intervals: rational × cos/sin/exp(ikx) is split into partial fractions; each pole gives Ei(ik(x − c)) or "
+                   "−E₁(−ik(x − c)) of complex arguments, the branch chosen by the half plane of the pole so that the "
+                   "antiderivative is continuous on [a, b] (a pole inside is refused).",
                    "Usually called through `integrate(f, x, a, b)`; the value returned here is not yet verified."],
           options={"assume": "region of the parameters (as for `integrate`): its sample point decides on which side of "
                              "the contour a parameter-dependent pole lies"},
@@ -304,6 +308,8 @@ ENTRIES += [
           examples={"Basic examples": ["residueIntegral(1/(x**4 + 1), x, -oo, oo)",
                                        "residueIntegral(x**Fraction(-1, 2)/(1 + x), x, 0, oo)",
                                        "residueIntegral(1/(2 + cos(t)), t, 0, 2*pi)"],
+                    "Scope": ["residueIntegral(cos(x)/(1 + x**2), x, 0, 1)  # finite interval: Ei of complex arguments",
+                              "residueIntegral(x*sin(x)/(x**2 + x + 1), x, -1, 2)"],
                     "Options": ["residueIntegral(cos(a*x)/(1 + x**2), x, -oo, oo, assume='a > 0')"],
                     "Properties and relations": ["# integrate uses it and verifies the value; lastMethod names the route\n"
                                                  "from wolfsymb.definite import lastMethod\n"
@@ -429,8 +435,8 @@ ENTRIES += [
                                            "(F, A, B): a vector F with F[0] = f, ∂ₓF = A F, ∂ₜF = B F, or None.")],
           module="wolfsymb.telescoping",
           summary="The Pfaffian system of a holonomic integrand (hyperexponential factor times special functions).",
-          details=["Accepted: a hyperexponential factor times Bessel J, Y, I, K, Airy, complete elliptic K, E or 0F1, 1F1, "
-                   "2F1 functions of rational arguments (integer powers up to 3). Each special factor contributes the "
+          details=["Accepted: a hyperexponential factor times Bessel J, Y, I, K, Airy, complete elliptic K, E, legendreP, "
+                   "legendreQ, sin, cos, sinh, cosh or 0F1, 1F1, 2F1 functions of rational arguments (integer powers up to 3). Each special factor contributes the "
                    "vector (g(u), g′(u)) of its second-order ODE; products are Kronecker sums. The matrices A, B have "
                    "entries rational in x, t and the parameters."],
           setup=SETUP + "from wolfsymb.telescoping import holonomicSystem\n",
@@ -485,6 +491,42 @@ ENTRIES += [
                     "Properties and relations": ["integrate(ellipticK(x**2), x, 0, 1)"]},
           related=["ellipticK", "Catalan", "integrate"], guides=G),
 
+    entry("besselint.mellinIntegral", [("besselint.mellinIntegral(f, x, assume=None)",
+                                         "∫₀^∞ f dx for c x^s B(a x), B = K, J, Y, or a product of two equal-argument K or J, by the Mellin table.")],
+          module="wolfsymb.besselint",
+          summary="Mellin transforms of Bessel functions over (0, ∞) with their convergence conditions.",
+          details=["∫₀^∞ x^(μ−1) K_ν(ax) dx = 2^(μ−2) a^(−μ) Γ((μ−ν)/2) Γ((μ+ν)/2) (Re μ > |Re ν|); J_ν: 2^(μ−1) a^(−μ) "
+                   "Γ((ν+μ)/2)/Γ((ν−μ)/2 + 1) (−Re ν < Re μ < 3/2); Y_ν; products K_μ K_ν (G&R 6.576.4) and J_μ J_ν "
+                   "(G&R 6.574.2) with equal arguments. The conditions are recorded (the result of `integrate` is piecewise "
+                   "in them unless an assumption was given) and the value is checked against numerical quadrature.",
+                   "`integrate` calls this route before the antiderivative route; the value returned here is not yet verified."],
+          options={"assume": "region of the parameters, as for `integrate`"},
+          trust=TRUST_DEF,
+          setup=SETUP + "from wolfsymb.besselint import mellinIntegral\n",
+          examples={"Basic examples": ["mellinIntegral(besselK(0, x), x)", "mellinIntegral(x**3*besselK(0, x), x)"],
+                    "Options": ["mellinIntegral(x**a*besselK(0, b*x), x, assume='a > 0 && b > 0')"],
+                    "Properties and relations": ["integrate(x**Fraction(1, 2)*besselK(0, x), x, 0, oo)",
+                                                 "integrate(besselK(0, x)**2, x, 0, oo)  # pi^2/4"]},
+          related=["integrate", "telescoping.holonomicODE", "besselJ"], guides=G),
+    entry("besselint.holonomicAntiderivative", [("besselint.holonomicAntiderivative(f, x, maxdegree=8)",
+                                                 "an antiderivative of P(x) g(x) in the module of the special factor g and its derivative, or None.")],
+          module="wolfsymb.besselint",
+          summary="Antiderivatives of Bessel, Airy, elliptic K/E, Legendre and pFq kernels that stay in their own module.",
+          details=["For f = Σ P(x) g(x) (g a product of hyperexponential and second-order special factors, the Pfaffian "
+                   "system of `telescoping.holonomicSystem`) an ansatz q′ + q A = P e₀ with q rational (denominator from A, "
+                   "numerator degree increasing) is solved by exact linear algebra; the result is checked numerically against f "
+                   "at three points. ∫K(m) dm = 2(E(m) − (1 − m)K(m)), ∫x J₀(x) dx = x J₁(x), ∫x K₀(x) dx = −x K₁(x), "
+                   "∫P_ν = (x P_ν − P_(ν−1))/(ν + 1); None when there is none (∫J₀, ∫K₀ need Struve functions).",
+                   "`integrate` uses it as the last antiderivative route; endpoint limits of K_n, Y_n at 0 use their "
+                   "Frobenius series (`besselint.bessel_limit`), never a Taylor expansion."],
+          options={"maxdegree": "largest degree of the numerator ansatz added to the degree of P (default 8)"},
+          setup=SETUP + "from wolfsymb.besselint import holonomicAntiderivative\n",
+          examples={"Basic examples": ["holonomicAntiderivative(ellipticK(x), x)", "holonomicAntiderivative(x*besselJ(0, x), x)"],
+                    "Options": ["holonomicAntiderivative(x**3*besselK(0, x), x, maxdegree=4)"],
+                    "Properties and relations": ["integrate(ellipticK(t*x), x, 0, 1, assume='0 < t < 1')",
+                                                 "holonomicAntiderivative(besselJ(0, x), x)  # None: needs Struve"]},
+          related=["integrate", "telescoping.holonomicSystem", "besselint.mellinIntegral"], guides=G),
+
     entry("definite.identifyIntegral", [("definite.identifyIntegral(f, x, a, b, digits=50, check_digits=80)",
                                          "a closed form of a parameter-free definite integral found by an integer relation, "
                                          "or None.")],
@@ -495,14 +537,20 @@ ENTRIES += [
                    "Catalan's G, γ, log π, √2, √3, log(1 + √2), log 3, Γ(1/4)²/√π; a candidate is returned only when it "
                    "agrees with the integral to check_digits digits.",
                    "`integrate` uses it as the last resort for parameter-free integrals and then emits the message "
-                   "W_IDENTIFIED (trust \"identified (numerical)\"): the value is a candidate, not a theorem."],
+                   "W_IDENTIFIED (trust \"identified (numerical)\"): the value is a candidate, not a theorem.",
+                   "Logarithmic endpoint singularities (K(x²) at x = 1), where Arb does not converge, use mpmath's tanh-sinh "
+                   "at the working precision, repeated at 15 digits more: ∫₀¹ K(k²)/(1 + k) dk = π²/8 and "
+                   "∫₀¹ K(k²)/(1 + k)² dk = (π² + 4)/16 come out this way. Constants of hyperlogarithms with letters that are "
+                   "roots of unity of order 3, 4, 6 are searched over graded bases of their level and certified to 160 digits, "
+                   "within 2.5 s (else the hyperlogarithm form is kept)."],
           options={"digits": "digits at which the integer relation is searched (default 50)",
                    "check_digits": "digits to which the candidate must agree with the integral (default 80)"},
           trust="identified (numerical): an integer relation found at `digits` digits and re-checked to `check_digits`; "
                 "not a proof",
           setup=SETUP + "from wolfsymb.definite import identifyIntegral\n",
           examples={"Basic examples": ["identifyIntegral(log(sin(x)), x, 0, pi/2)",
-                                       "identifyIntegral(exp(-x)*log(x), x, 0, oo)"],
+                                       "identifyIntegral(exp(-x)*log(x), x, 0, oo)",
+                                       "identifyIntegral(ellipticK(x**2)/(1 + x), x, 0, 1)"],
                     "Options": ["identifyIntegral(log(sin(x)), x, 0, pi/2, digits=50, check_digits=80)"],
                     "Possible issues": ["# through integrate the result carries the message W_IDENTIFIED\n"
                                         "from wolfsymb import messages\n"

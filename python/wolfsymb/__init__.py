@@ -314,6 +314,7 @@ def max(*args, **kwargs):
     return _builtins.max(*args, **kwargs)
 
 
+from .api import legendreP, legendreQ   # Legendre heads (Mathematica LegendreP/LegendreQ conventions)
 import inspect as _inspect
 from . import messages   # coded warnings: messages.off("W_SPELL"), messages.quiet(...) (plan H3)
 from .reference import show_help as help, info, names, search, options, guide, explain   # plan H2

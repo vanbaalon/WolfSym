@@ -938,6 +938,98 @@ Expr minmax_call(const Head* head, const std::vector<Expr>& args, Context* ctx) 
 
 }  // namespace
 
+
+// ---------------------------------------------------------------- Legendre functions
+
+namespace {
+// Coefficients (in x^j, j = 0..n) of d^m/dx^m P_n(x), exactly: P_n = 2^-n sum_k (-1)^k C(n,k) C(2n-2k,n) x^(n-2k).
+std::vector<Num> legendre_poly_coeffs(long n, long m) {
+    std::vector<Num> out((size_t)(n - m + 1), Num(0));
+    for (long k = 0; 2 * k <= n; ++k) {
+        long j = n - 2 * k;
+        if (j < m) continue;
+        fmpz_t a, b, c;
+        fmpz_init(a);
+        fmpz_init(b);
+        fmpz_init(c);
+        fmpz_bin_uiui(a, (ulong)n, (ulong)k);
+        fmpz_bin_uiui(b, (ulong)(2 * n - 2 * k), (ulong)n);
+        fmpz_mul(a, a, b);
+        fmpz_fac_ui(b, (ulong)j);
+        fmpz_fac_ui(c, (ulong)(j - m));
+        fmpz_mul(a, a, b);                                   // C C j!/(j-m)!
+        fmpz_one(b);
+        fmpz_mul_2exp(b, b, (ulong)n);
+        fmpz_mul(c, c, b);
+        if (k % 2) fmpz_neg(a, a);
+        out[(size_t)(j - m)] = Num::rational(a, c);
+        fmpz_clear(a);
+        fmpz_clear(b);
+        fmpz_clear(c);
+    }
+    return out;
+}
+}  // namespace
+
+// Rules of legendreP/legendreQ at construction (Mathematica's LegendreP conventions): the 4-argument form with
+// type 1 is the 3-argument form; m = 0 is the 2-argument form for P; P_n(1), P_n(-1); and for integer n >= 0 (or
+// -n - 1) and integer m the closed form: polynomial for m = 0, otherwise (-1)^m (1 - x^2)^(m/2) d^m P_n/dx^m
+// (types 1 and 2, Ferrers) or (x^2 - 1)^(m/2) d^m P_n/dx^m (type 3, Hobson); P_n^m = 0 for |m| > n.
+static Expr legendre_l0(Context* ctx, const Head* head, const std::vector<Expr>& args) {
+    Builtin b = head->builtin;
+    bool isP = b == Builtin::LegendreP || b == Builtin::LegendreP3 || b == Builtin::LegendreP4;
+    const Expr& nn = args[0];
+    const Expr& x = args.back();
+    Expr mm = args.size() >= 3 ? args[1] : ctx->zero();
+    long type = 1;
+    if (args.size() == 4) {
+        if (!is_integer_number(args[2]) || !num_of(args[2]).fits_si()) return Expr();
+        type = num_of(args[2]).get_si();
+        if (type < 1 || type > 3) return Expr();
+    }
+    auto P = [&](Builtin bb, const std::vector<Expr>& a) { return call(ctx->builtin(bb), a, ctx); };
+    if (args.size() == 4 && type == 1) return P(isP ? Builtin::LegendreP3 : Builtin::LegendreQ3, {nn, mm, x});
+    if (isP && args.size() >= 3 && is_zero(mm)) return P(Builtin::LegendreP, {nn, x});
+    if (!isP && args.size() == 3 && is_zero(mm)) return P(Builtin::LegendreQ, {nn, x});
+    if (isP && args.size() == 2 && is_number(x) && num_of(x) == Num(1)) return ctx->one();   // P_nu(1) = 1 for every degree
+    if (!isP) return Expr();
+    if (!is_integer_number(nn) || !num_of(nn).fits_si()) return Expr();
+    long n = num_of(nn).get_si();
+    if (n < 0) n = -n - 1;
+    bool int_m = is_integer_number(mm) && num_of(mm).fits_si();
+    if (args.size() == 2) {
+        if (is_number(x) && num_of(x) == Num(1)) return ctx->one();
+        if (is_number(x) && num_of(x) == Num(-1)) return integer(ctx, n % 2 ? -1 : 1);
+    }
+    if (!int_m || n > 60) return Expr();
+    long m = num_of(mm).get_si();
+    long am = m < 0 ? -m : m;
+    if (am > n) return ctx->zero();
+    auto cs = legendre_poly_coeffs(n, am);
+    std::vector<Expr> terms;
+    for (size_t j = 0; j < cs.size(); ++j)
+        if (!cs[j].is_zero()) terms.push_back(mul(number(ctx, cs[j]), pow(x, integer(ctx, (long)j))));
+    Expr poly = add(ctx, terms);
+    if (am == 0) return poly;
+    // (-1)^m (1 - x^2)^(m/2) [Ferrers] or (x^2 - 1)^(m/2) [Hobson], and the factor for a negative order
+    Expr base = type == 3 ? sub(pow_si(x, 2), ctx->one()) : sub(ctx->one(), pow_si(x, 2));
+    Expr fac = pow(base, number(ctx, Num(am, 2)));
+    if (type != 3 && am % 2) fac = neg(fac);
+    Expr r = mul(fac, poly);
+    if (m < 0) {                                    // P^-m = (-1)^m (n - m)!/(n + m)! P^m (Ferrers), without (-1)^m (Hobson)
+        fmpz_t a, c;
+        fmpz_init(a);
+        fmpz_init(c);
+        fmpz_fac_ui(a, (ulong)(n - am));
+        fmpz_fac_ui(c, (ulong)(n + am));
+        if (type != 3 && am % 2) fmpz_neg(a, a);
+        r = mul(number(ctx, Num::rational(a, c)), r);
+        fmpz_clear(a);
+        fmpz_clear(c);
+    }
+    return r;
+}
+
 Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
     if (head->arity >= 0 && (int)args.size() != head->arity)
         throw ArityError("'" + head->name + "' takes " + std::to_string(head->arity) + " argument(s), got " +
@@ -996,6 +1088,13 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
     if (hypergeom::is_appell_head(head)) {  // hypergeom/appell.cpp: x = y = 0, a vanishing upper parameter
         if (Expr v = hypergeom::appell_l0(ctx, head, args)) return v;
         return raw_call(ctx, head, args);
+    }
+    switch (head->builtin) {
+        case Builtin::LegendreP: case Builtin::LegendreP3: case Builtin::LegendreP4: case Builtin::LegendreQ:
+        case Builtin::LegendreQ3: case Builtin::LegendreQ4:
+            if (Expr v = legendre_l0(ctx, head, args)) return v;
+            return raw_call(ctx, head, args);
+        default: break;
     }
     if (head->builtin == Builtin::ATan2) {
         if (is_number(args[0]) && is_number(args[1]) && num_of(args[0]).is_real() && num_of(args[1]).is_real())
@@ -1177,7 +1276,16 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
         case Builtin::EllipticPi:  // Pi(0|m) = K(m)
             if (at(0)) return call(ctx->builtin(Builtin::EllipticK), {args[1]}, ctx);
             break;
+        case Builtin::BesselK:  // K_(-nu) = K_nu (a real negative order)
+            if (is_number(x) && num_of(x).is_negative_real())
+                return call(head, {number(ctx, Num(-1) * num_of(x)), args[1]}, ctx);
+            break;
         case Builtin::BesselJ: case Builtin::BesselI:  // J_n(0) = I_n(0) = [n = 0] for integer n
+            if (is_integer_number(x) && num_of(x).is_negative_real() && num_of(x).fits_si()) {  // J_-n = (-1)^n J_n, I_-n = I_n
+                long nn = -num_of(x).get_si();
+                Expr v = call(head, {integer(ctx, nn), args[1]}, ctx);
+                return (head->builtin == Builtin::BesselJ && nn % 2) ? neg(v) : v;
+            }
             if (is_zero(args[1]) && is_integer_number(x)) return is_zero(x) ? ctx->one() : ctx->zero();
             break;
         case Builtin::Gamma:

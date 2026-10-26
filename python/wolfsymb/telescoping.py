@@ -201,9 +201,13 @@ def _value_at(prob, f, t, t0, order):
     """[F(t0), F'(t0), ...] (order values), computed by the integrator; None when one fails."""
     vals = []
     g = f
+    from .besselint import has_singular_node
     for j in range(order):
         try:
-            v = prob.recurse(substitute(g, {t: t0}), prob.x, prob.a, prob.b)
+            gt = substitute(g, {t: t0})
+            if has_singular_node(gt):
+                return None                           # the integrand is infinite at t0
+            v = prob.recurse(gt, prob.x, prob.a, prob.b)
         except (WolfSymbError, ValueError, ZeroDivisionError):
             return None
         smp = getattr(prob, "sample", None) or getattr(getattr(prob, "prob", None), "sample", None) or {}
@@ -222,10 +226,12 @@ def _growth_conditions(prob, sol, t, consts):
     if not _region_ok(prob, t, number(40), True):
         return []
     eqs = []
+    smp = getattr(prob, "sample", None) or {}
+    others = {k: v for k, v in smp.items() if k != t}
     for c in consts:
         phi = diff(sol, c)
         try:
-            v4, v40 = abs(numval(phi, {t: number(4)})), abs(numval(phi, {t: number(40)}))
+            v4, v40 = abs(numval(phi, {**others, t: number(4)})), abs(numval(phi, {**others, t: number(40)}))
         except Exception:  # noqa: BLE001
             continue
         if v40 > 1e8 * max(v4, 1e-300):
@@ -261,6 +267,121 @@ def _fix_constants(prob, sol, t, f, order):
         if not ls.consistent or ls.free:
             continue
         return substitute(sol, {c: ls[c] for c in consts})
+    for fix in (lambda: _fix_by_laplace(prob, sol, t, f, consts), lambda: _fix_by_infinity(prob, sol, t, consts),
+                lambda: _fix_by_numeric(prob, sol, t, f, consts)):
+        r = fix()
+        if r is not None:
+            return r
+    return None
+
+
+def _fix_by_laplace(prob, sol, t, f, consts):
+    """Integrals int_a^oo exp(-t x) g(x) dx (a finite, g regular at a): F ~ exp(-t a) g(a)/t as t -> oo (Laplace).
+    Constants of basis functions that grow exponentially are 0; the last one follows from the leading
+    asymptotics of sol (K_nu(z) ~ sqrt(pi/(2 z)) exp(-z), I_nu(z) ~ exp(z)/sqrt(2 pi z))."""
+    x = prob.x
+    if isinf(prob.a) or not (isinf(prob.b) and str(prob.b) == "oo") or depends(prob.a, t):
+        return None
+    g = simp(f * api.exp(t * x))
+    if depends(g, t):
+        return None
+    try:
+        ga = simp(substitute(g, {x: prob.a}))
+    except WolfSymbError:
+        return None
+    if "zoo" in str(ga) or "Indeterminate" in str(ga) or ga == 0 or "oo" in str(ga):
+        return None
+    zero = [c for c in _growth_conditions(prob, sol, t, consts)]
+    sol0 = substitute(sol, {c: number(0) for c in zero})
+    rest = [c for c in consts if c not in zero]
+    if len(rest) != 1:
+        return None
+    c = rest[0]
+    from .definite import rewrite
+
+    def lead(n):
+        if n.kind == "call" and n.name == "besselK" and len(n.args) == 2:
+            return sqrt(api.pi / (2 * n.args[1])) * api.exp(-n.args[1])
+        if n.kind == "call" and n.name == "besselI" and len(n.args) == 2:
+            return api.exp(n.args[1]) / sqrt(2 * api.pi * n.args[1])
+        return n
+    scale = t * api.exp(t * prob.a)
+    try:
+        lh = api.limit(simp(rewrite(together(diff(sol0, c) * scale), lead)), t, api.oo)
+        lp = api.limit(simp(rewrite(together(substitute(sol0, {c: number(0)}) * scale), lead)), t, api.oo)
+    except (WolfSymbError, ValueError, ZeroDivisionError):
+        return None
+    for v in (lh, lp):
+        if not isinstance(v, api.Expr) or any(w in str(v) for w in ("oo", "Unknown", "Indeterminate", "zoo")):
+            return None
+    if lh == 0:
+        return None
+    return substitute(sol0, {c: simp((ga - lp) / lh)})
+
+
+def _fix_by_infinity(prob, sol, t, consts):
+    """One constant: sol = C phi + psi with lim_(t -> oo) = 0 (the integrand tends to 0 pointwise, as K_0(t x));
+    C = -lim psi / lim phi when both limits are finite and the first is not 0. The caller's numerical comparison
+    with the integral guards the choice."""
+    if len(consts) != 1 or not _region_ok(prob, t, number(40), True):
+        return None
+    c = consts[0]
+    phi = together(diff(sol, c))
+    psi = substitute(sol, {c: number(0)})
+    try:
+        lp, lh = api.limit(psi, t, api.oo), api.limit(phi, t, api.oo)
+    except (WolfSymbError, ValueError, ZeroDivisionError):
+        return None
+    for v in (lp, lh):
+        if not isinstance(v, api.Expr) or any(w in str(v) for w in ("oo", "Unknown", "Indeterminate", "zoo")):
+            return None
+    if lh == 0:
+        return None
+    return substitute(sol, {c: simp(-lp / lh)})
+
+
+def _fix_by_numeric(prob, sol, t, f, consts):
+    """One constant C of sol = C phi + psi, from the numerical integral at three parameter points: C is read at
+    the first point, recognised as a rational multiple of 1, pi, sqrt(pi), log 2 or 1/pi (the last resort when no
+    exact value of the integral is available) and must reproduce the other two points to 15 digits."""
+    if len(consts) != 1:
+        return None
+    import math
+    from fractions import Fraction
+    from .definite import numeric
+    c = consts[0]
+    phi, psi = together(diff(sol, c)), substitute(sol, {c: number(0)})
+    smp = getattr(prob, "sample", None) or {}
+    others = {k: v for k, v in smp.items() if k != t}
+    pts = [p for p in (rational(3, 2), number(2), rational(5, 2), rational(7, 4), number(3), rational(1, 2), rational(1, 3))
+           if _region_ok(prob, t, p, True)]
+    rows = []
+    for p in pts:
+        try:
+            fv = substitute(f, {**others, t: p})
+            num, tol, _ = numeric(fv, prob.x, prob.a, prob.b, 20)
+            ph = complex(api.evaluate(substitute(phi, {**others, t: p}), backend="arb", digits=25))
+            ps = complex(api.evaluate(substitute(psi, {**others, t: p}), backend="arb", digits=25))
+        except Exception:  # noqa: BLE001
+            continue
+        if abs(ph) < 1e-12:
+            continue
+        rows.append(((num - ps) / ph, tol / abs(ph)))
+        if len(rows) == 3:
+            break
+    if len(rows) < 3:
+        return None
+    cvals = [r[0] for r in rows]
+    if max(abs(v - cvals[0]) for v in cvals) > 10 * max(r[1] for r in rows) + 1e-12:
+        return None
+    c0 = cvals[0]
+    if abs(c0.imag) > 1e-9:
+        return None
+    for name, base, expr in (("1", 1.0, number(1)), ("pi", math.pi, api.pi), ("sqrt(pi)", math.sqrt(math.pi), api.sqrt(api.pi)),
+                             ("log 2", math.log(2), api.log(2)), ("1/pi", 1 / math.pi, 1 / api.pi)):
+        q = Fraction(c0.real / base).limit_denominator(1000)
+        if abs(c0.real / base - float(q)) < 1e-9 * max(1.0, abs(c0.real / base)):
+            return substitute(sol, {c: rational(q.numerator, q.denominator) * expr})
     return None
 
 
@@ -535,6 +656,17 @@ def _second_order(name, args, u):
     if name in ("airyAi", "airyBi"):
         g = getattr(api, name)(u)
         return number(0), u, diff(g, u)
+    if name in ("legendreP", "legendreQ"):
+        # (1 - u^2) g'' - 2 u g' + (n (n + 1) - m^2/(1 - u^2)) g = 0, every type (Ferrers and Hobson alike)
+        n = args[0]
+        m = args[1] if len(args) >= 2 else number(0)
+        g = getattr(api, name)(*args, u)
+        d = 1 - u * u
+        return together(2 * u / d), together((m ** 2 / d - n * (n + 1)) / d), diff(g, u)
+    if name in ("sin", "cos"):                      # g'' = -g
+        return number(0), number(-1), diff(getattr(api, name)(u), u)
+    if name in ("sinh", "cosh"):                    # g'' = g
+        return number(0), number(1), diff(getattr(api, name)(u), u)
     if name == "ellipticK":
         # m (1 - m) K'' + (1 - 2 m) K' - K/4 = 0
         g = api.ellipticK(u)
@@ -559,7 +691,8 @@ def _second_order(name, args, u):
 
 
 _HOLONOMIC_HEADS = ("besselJ", "besselY", "besselI", "besselK", "airyAi", "airyBi", "ellipticK", "ellipticE",
-                    "hypergeometric2F1", "hypergeometric1F1", "hypergeometric0F1")
+                    "hypergeometric2F1", "hypergeometric1F1", "hypergeometric0F1", "legendreP", "legendreQ")
+_HOLONOMIC_FACTORS = _HOLONOMIC_HEADS + ("sin", "cos", "sinh", "cosh")      # factors of the Pfaffian systems
 
 
 def _kron(A, B):
@@ -586,7 +719,7 @@ def holonomicSystem(f, x, t):
     hyper, specials = number(1), []
     for fac in factors(f):
         base, k = (fac.args[0], fac.args[1]) if fac.kind == "pow" else (fac, number(1))
-        if base.kind == "call" and base.name in _HOLONOMIC_HEADS and (depends(base, x) or depends(base, t)):
+        if base.kind == "call" and base.name in _HOLONOMIC_FACTORS and (depends(base, x) or depends(base, t)):
             from .definite import intvalue
             m = intvalue(k)
             if m is None or not 1 <= m <= 3:

@@ -40,6 +40,7 @@ euler_lagrange(diff(y(x), x)**2/2 - k*y(x)**2/2, y(x))   # -k y - y''
 
 ENTRIES = [
     entry("integrate", [("integrate(f, x)", "an antiderivative of f in x (no constant)."),
+                        ("integrate(f, x, assumptions=conditions, report=True)", "scoped refinement plus retained input-domain and residual-assumption metadata."),
                         ("integrate(f, x, a, b)", "the definite integral from a to b (a, b may be -oo, oo)."),
                         ("integrate(f, x, a, b, assume=\"a > b > u > c\")", "a definite integral with parameters, valid in the stated region."),
                         ("integrate(f, x, a, b, backend=\"arb\", digits=30)", "the numerical value as a certified `Ball`."),
@@ -53,6 +54,8 @@ ENTRIES = [
           summary="Antiderivative or definite integral of f in x; every result is checked before it is returned.",
           aliases=["Integrate"],
           options={
+              "assumptions": "Stage 2 scoped predicates or Assumptions; distinct from the legacy assume region-selection option. Unsupported facts remain residual constraints. For definite integration these may constrain parameters, but assumptions on the integration variable are rejected until interval-wide validity can be proved; use the bounds for its domain.",
+              "report": "False: the existing expression/Ball return. True: value, assumptions, residual_assumptions and required_conditions from the retained input domain.",
               "backend": "\"exact\" (default): a closed form, checked; \"arb\": the numerical value of a definite "
                          "integral as a `Ball` (`integration.integrate_numeric`: certified by Arb's integrator where it "
                          "applies, else a double-exponential estimate whose `.certified` is False). \"arb\" needs both "
@@ -82,7 +85,8 @@ ENTRIES = [
                          "NonElementaryError (E_NOT_ELEMENTARY) with the proof in `err.data[\"proof\"]`."},
           returns="An expression. Without `assume`, a definite integral whose value depends on the region of its "
                   "parameters is `piecewise(value, region, integral(f, x, a, b))`; a result valid under a convergence "
-                  "condition is `piecewise(value, condition, divergent())`. With backend=\"arb\" a `Ball`.",
+                  "condition is `piecewise(value, condition, divergent())`. With backend=\"arb\" a `Ball`. "
+                  "With report=True, a dictionary containing the value and scoped/domain metadata.",
           conventions=["elliptic integrals in Mathematica's parameter m = k^2 (ellipticF(phi, m)); Gradshteyn-Ryzhik's "
                        "modulus k is converted by `elliptic.GR`",
                        "principal branches; an antiderivative holds on the interval around the sample point it was "
@@ -193,7 +197,8 @@ ENTRIES = [
                    "(Γ, Beta, hypergeometric) integrals, and last the numerical identification. The guide "
                    "[Integration and summation](../definite-integration.md) shows each with examples."],
           setup=SETUP,
-          examples={"Basic examples": ["integrate(x * sin(3*x), x)", "integrate((2*x + 3)/(x**2 + 2*x + 5), x)",
+          examples={"Basic examples": ["integrate(sqrt(k*k), x, assumptions='k>=0', report=True)['value']",
+                                       "integrate(x * sin(3*x), x)", "integrate((2*x + 3)/(x**2 + 2*x + 5), x)",
                                        "integrate(x**2 * exp(-x), x, 0, oo)"],
                     "Scope": ["integrate(1/(x**4 + 1), x)", "integrate((x**2 + 1)/(x**4 - x**2 + 1), x)",
                               "integrate(1/(x**3 + x + 1), x)",
@@ -398,7 +403,8 @@ for _e in ENTRIES:
 # One explicit call for every documented option (tests/unit/test_reference_examples_coverage.py).
 OPTION_EXAMPLES = {
     'euler_lagrange': ["X, Y = symbols('X Y')\nuf = function('uf', 2)\neuler_lagrange(diff(uf(X, Y), X)**2 + diff(uf(X, Y), Y)**2, uf(X, Y), variables=[X, Y])"],
-    'integrate': ["a, b, c, u = symbols('a b c u')\nintegrate(1/sqrt((a - x)*(b - x)*(x - c)), x, c, u, assume='a > b > u > c')",
+    'integrate': ["integrate(1/(x**3 + x + 1), x, rational_forms='rootsum')", "integrate(1/(x**4 + 1), x, rational_forms='radicals')",
+                  "a, b, c, u = symbols('a b c u')\nintegrate(1/sqrt((a - x)*(b - x)*(x - c)), x, c, u, assume='a > b > u > c')",
                   "from wolfsymb.errors import NonElementaryError\ntry:\n    integrate(exp(x**2), x, special=False)\n"
                   "except NonElementaryError as err:\n    print(err.code)"],
     'power_recurrence': ['power_recurrence(diff(y(x), x, 2) + y(x), y(x), m=k)'],

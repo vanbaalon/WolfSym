@@ -168,6 +168,7 @@ integrate(besselK(0, x), x, 0, oo, backend="arb", digits=20)
 | c x^p/(xⁿ + b) on (0, ∞), b > 0 | b^((p+1)/n − 1) π/(n sin((p+1)π/n)) directly (G&R 3.241.2) | ∫₀^∞ dx/(x⁸ + 1) = π/(8 sin(π/8)) |
 | R(x) logⁿx on (0, ∞) | residues of R(z) log(−z)ⁿ⁺¹ | ∫₀^∞ log²x/(1 + x²) = π³/8 |
 | rational in sin t, cos t over a period | z = e^{it}, residues inside the unit circle | ∫₀^{2π} dt/(a + b cos t) = 2π/√(a² − b²) |
+| R(x) cos(kx), sin(kx), e^{ikx} on a finite [a, b] | partial fractions; Ei(ik(x − c)) or −E₁(−ik(x − c)) of complex arguments, chosen by the half plane of the pole c so that the antiderivative is continuous on [a, b]; a pole inside [a, b] is refused | ∫₀¹ cos x/(1 + x²) dx = (i/4)(e⁻¹(Ei(1 − i) − Ei(1 + i)) + …) |
 
 Roots must be expressible in radicals: factors over Q(i) of degree ≤ 2, binomials and biquadratics. When a
 root depends on parameters, its half plane (or its side of the unit circle) is decided at the sample point.
@@ -177,6 +178,7 @@ integrate(cos(x)/(1 + x**2), x, -oo, oo)
 integrate(sin(x)**2/x**2, x, -oo, oo)
 integrate(x**Fraction(-1, 2)/(1 + x), x, 0, oo)
 integrate(1/(2 + cos(t)), t, 0, 2*pi)
+integrate(cos(x)/(1 + x**2), x, 0, 1)             # finite interval: Ei of complex arguments
 ```
 
 ### Principal values
@@ -229,6 +231,20 @@ iteratedIntegral(1/(1 - x*y*z), [(z, 0, 1), (y, 0, 1), (x, 0, 1)])   # zeta(3)
   is the first component of a vector with a Pfaffian system (`telescoping.holonomicSystem`); a telescoper and
   a certificate are found by exact linear algebra over Q(t, parameters), and the constants of the ODE come from
   values of the integral at a point or from limits there. `telescoping.holonomicODE` returns the equation.
+  sin, cos, sinh, cosh (as second-order factors with g″ = ∓g), legendreP and legendreQ (Legendre's equation, any
+  type) are accepted as factors too. For K_n and Y_n at 0 the endpoint limits use the Frobenius series with
+  log(x/2) (`besselint.bessel_limit`), never a Taylor expansion; constants of the ODE solution come from values of
+  the integral, the Frobenius series at a singular basis function, the leading Laplace asymptotics
+  F ~ e^(−pa) g(a)/p of ∫ₐ^∞ e^(−px) g(x) dx (with K_ν(z) ~ √(π/2z) e^(−z)) or, last, the numerical integral at
+  three parameter values (the constant must be a simple multiple of 1, π, √π, log 2 or 1/π and reproduce all three).
+  G&R 7.141.5: ∫₁^∞ e^(−px) P_ν(x) dx = √(2/(πp)) K_(ν+½)(p); ∫₀^∞ K₀(ax) cos(tx) dx = π/(2√(a² + t²));
+  ∫₀^∞ K₀(x) sin(tx) dx = asinh(t)/√(1 + t²); ∫₀^∞ x K₀(x) J₀(tx) dx = 1/(1 + t²).
+- **Mellin transforms of Bessel functions** (`besselint.mellinIntegral`, before the antiderivative route):
+  ∫₀^∞ x^s K_ν(ax) dx = 2^(s−1) a^(−s−1) Γ((s+1+ν)/2) Γ((s+1−ν)/2) for s + 1 > |ν| (the condition is recorded),
+  the J and Y analogues and the products K_μ K_ν, J_μ J_ν of equal arguments; ∫₀^∞ x^s K₀(x) dx = 2^(s−1) Γ((s+1)/2)².
+- **Holonomic antiderivatives** (`besselint.holonomicAntiderivative`): P(x) g(x) with an antiderivative in the module
+  of g and g′ (∫K(m) dm = 2(E − (1 − m)K), ∫x J₀(x) dx = x J₁(x), ∫P_ν dx = (x P_ν − P_(ν−1))/(ν + 1)), so that
+  ∫₀¹ K(tx) dx = 2(E(t) − (1 − t)K(t))/t; ∫J₀ and ∫K₀ need Struve functions and are not found.
 - **Differentiation under the integral sign**: F′(t) = ∫ ∂ₜf dx, then F = ∫F′ dt + F(t₀).
 - **Moments of K and E** (G&R 6.14x, `telescoping.ellipticMoment`): ∫₀¹ K(k²) dk = 2G, ∫₀¹ k K(k²) dk = 1,
   ∫₀¹ E(k²) dk = 1/2 + G.
@@ -241,6 +257,9 @@ iteratedIntegral(1/(1 - x*y*z), [(z, 0, 1), (y, 0, 1), (x, 0, 1)])   # zeta(3)
 integrate(exp(-x**2)*cos(t*x), x, 0, oo)          # sqrt(pi) exp(-t^2/4)/2
 integrate(exp(-a*x)*besselJ(0, b*x), x, 0, oo, assume="a > 0 && b > 0")   # 1/sqrt(a^2 + b^2)
 integrate(ellipticK(x**2), x, 0, 1)               # 2 Catalan
+integrate(besselK(0, x)*x**s, x, 0, oo, assume="s > 0")        # 2^(s-1) Gamma((s+1)/2)^2
+integrate(ellipticK(t*x), x, 0, 1, assume="0 < t < 1")        # 2 (E(t) - (1 - t) K(t))/t
+integrate(besselK(0, x)*cos(t*x), x, 0, oo, assume="t > 0")    # pi/(2 sqrt(1 + t^2))
 from wolfsymb.telescoping import parametricODE
 parametricODE(exp(-t*x**2), x, 0, oo, t)["equation"]
 ```
@@ -251,7 +270,14 @@ This step runs only for a parameter-free integral that no other method closes. T
 about 100 digits. PSLQ then looks, at 50 digits, for an integer relation over small bases built from π,
 log 2, ζ(3), ζ(5), G, γ, log π, √2, √3, log 3, log(1 + √2) and Γ(1/4)²/√π (`definite.identifyIntegral`). The
 candidate is kept only if it agrees with the integral to 80 digits. The result carries `W_IDENTIFIED`, and its
-trust is "identified (numerical)": it is not a proof.
+trust is "identified (numerical)": it is not a proof. Integrands with logarithmic endpoint singularities (K(x²)
+at x = 1) are integrated by mpmath's tanh-sinh when Arb's integrator does not converge: ∫₀¹ K(k²)/(1 + k) dk = π²/8,
+∫₀¹ K(k²)/(1 + k)² dk = (π² + 4)/16 and ∫₀¹ E(k²)/(1 + k)² dk = (π² − 4)/8 are found this way (weights with other
+poles, such as 1/(1 + k²), have no relation over these bases). Constants of weight ≥ 3 of hyperlogarithms with
+letters that are roots of unity of order 4 (and 3, 6) are searched over graded bases of the level (π, log 2 | G |
+ζ(3), Im Li₃((1 + i)/2) | Li₄(1/2), β(4), Re/Im Li₄((1 + i)/2); for levels 3 and 6 π, log 2, log 3 | ψ′(1/3) | ζ(3),
+Li₃(1/3), each also times √3) and certified to 160 digits (trust "identified (numerical, checked to 160 digits)");
+the search stops after 2.5 s and the exact hyperlogarithm form stays.
 
 ```python
 from wolfsymb import messages
@@ -288,7 +314,7 @@ with `parse("binomial(n, k)")` or written with `gamma`.
 | geometric c rᵏ, polynomial × rᵏ | closed formula | Σ k 2ᵏ = (n − 1) 2ⁿ⁺¹ + 2 |
 | rational | partial fractions and polygamma; ζ(2j) by Bernoulli numbers | Σ 1/k² = π²/6, Σ (−1)ᵏ/(2k + 1)² = G |
 | hypergeometric term | pFq, closed by Chu–Vandermonde, Gauss, Kummer, Pfaff–Saalschütz, Dixon, Dougall when their conditions are decided | Σ binomial(n, k)² = (2n)!/(n!)² |
-| finite, symbolic bound | Gosper's algorithm; Zeilberger with Petkovšek's Hyper for definite sums | Σ k·k! = (n + 1)! − 1 |
+| finite, symbolic bound | Gosper's algorithm; Zeilberger (orders up to 3, budgeted) with Petkovšek's Hyper: homogeneous recurrences of order ≤ 3, inhomogeneous ones through a particular solution Σ R_j(n) h_j(n) (Abramov's universal denominator, one rational solution per group of similar terms), 2-fold hypergeometric solutions (Σ (−1)ᵏ binomial(n, k)² with cos(πn/2)) | Σ k·k! = (n + 1)! − 1; Σ binomial(n − k, k) (Binet's form); Σ binomial(n, k) binomial(n + k, k) xᵏ = P_n(1 + 2x) |
 | binomial(n, m k) | multisection with roots of unity, real polar form | Σ binomial(n, 3k) = (2ⁿ + 2 cos(nπ/3))/3 |
 
 Infinite sums must converge: a rational summand needs deg(den) ≥ deg(num) + 2 (or residues summing to 0), a

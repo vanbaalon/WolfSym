@@ -575,6 +575,21 @@ def _frequencies(f, x):
     return out
 
 
+def _bessel_frequencies(f, x):
+    """The k > 0 of the factors J_nu(k x + c), Y_nu(k x + c) (numbers): their zeros are about pi/k apart."""
+    out = []
+    for c in calls(f, ("besselJ", "besselY")):
+        if len(c.args) != 2 or not depends(c.args[1], x):
+            continue
+        try:
+            k = together(diff(c.args[1], x))
+            if not depends(k, x) and abs(numval(k).real) > 0:
+                out.append(abs(numval(k).real))
+        except Exception:  # noqa: BLE001
+            continue
+    return out
+
+
 def mpintegral(f, x, a, b, dps: int = 20):
     """A non-certified numerical integral (mpmath tanh-sinh; quadosc for oscillatory infinite tails)."""
     import mpmath as mp
@@ -690,7 +705,9 @@ def _oscillatory(f, x, lo, hi, dps):
 
 
 def _damped(f, x) -> bool:
-    """f has an exponential factor exp(c x + ...) with Re c != 0 (Arb handles such tails)."""
+    """f has an exponential factor exp(c x + ...) with Re c != 0 or a K_nu(k x) (Arb handles such tails)."""
+    if any(depends(c, x) for c in calls(f, ("besselK",))):
+        return True
     for c in calls(f, ("exp",)):
         arg = c.args[0]
         if not depends(arg, x):
@@ -710,6 +727,17 @@ def numeric(f, x, a, b, digits: int = 20):
     """(value, tolerance, certified) of the numerical integral: Arb first, mpmath when Arb fails."""
     from .integration import integrate_numeric
     f = evaluable(f)
+    if isinf(b) and str(b) == "oo" and not isinf(a) and not _damped(f, x):
+        bf = _bessel_frequencies(f, x)
+        if bf:                                  # J_nu(k x), Y_nu(k x): mpmath's quadosc on the half line
+            try:
+                import mpmath as mp
+                with mp.workdps(max(15, digits - 5)):
+                    v = complex(mp.quadosc(mpcallable(f, x), [mp.mpf(numval(a).real), mp.inf], omega=min(bf)))
+                if v == v:
+                    return v, 1e-6 * max(1.0, abs(v)), False        # slowly decaying Bessel tails: quadosc to ~7 digits
+            except Exception:  # noqa: BLE001
+                pass
     if (isinf(a) or isinf(b)) and _frequencies(f, x) and not _damped(f, x):
         try:
             import mpmath as mp
@@ -823,8 +851,9 @@ def _routes():
     def hyper_late(prob):
         return hyperint.route(prob) if prob.params else None
 
+    from . import besselint
     early = [("residues", residues.route), ("elliptic moments", telescoping.ellipticroute),
-             ("hyperlogarithms", hyper_early)]
+             ("Mellin transforms (Bessel)", besselint.mellinroute), ("hyperlogarithms", hyper_early)]
     late = [("hyperlogarithms", hyper_late), ("creative telescoping", telescoping.route),
             ("Euler integrals", residues.eulerroute)]
     try:                                  # HG-11: Euler / Laplace / G&R 3.197 integrals with 2F1, 1F1, U
@@ -913,8 +942,9 @@ def _integrate(f, x, a, b, assume):
             raise _reason(prob, err)
         if (isinf(a) or isinf(b)) and _frequencies(f, x) and not _damped(f, x):
             raise _reason(prob, err)               # no certified value for undamped oscillatory tails
-        if any(sp >= 3 for sp, _, _ in prob.refusals):
-            raise _reason(prob, err)               # divergent: nothing to identify
+        if any(sp >= 3 or (sp >= 2 and ("pole" in why or "diverge" in why)) for sp, _, why in prob.refusals) \
+                or "diverges" in str(err) or "pole" in str(err):
+            raise _reason(prob, err)               # divergent (a pole inside the interval): nothing to identify
         r = _identified(prob)
         if r is None:
             raise _reason(prob, err)
@@ -973,10 +1003,11 @@ def _present(prob, value):
     if cand is None:
         return value
     from .messages import message
-    prob.trust = "identified (numerical); exact form in the message data"
+    checked = _ID_INFO.get("digits", 80)
+    prob.trust = f"identified (numerical, checked to {checked} digits); exact form in the message data"
     message("W_IDENTIFIED", f"integrate: the exact value {value} (hyperlogarithms) equals {cand} numerically "
-            "(integer relation at 50 digits, checked to 80 digits); the simpler form is not proved",
-            trust="identified (numerical)", exact=str(value))
+            f"(integer relation by PSLQ, checked to {checked} digits); the simpler form is not proved",
+            trust="identified (numerical)", exact=str(value), digits=checked)
     return cand
 
 
@@ -992,12 +1023,18 @@ def identifyConstant(c, digits: int = 50, check_digits: int = 80):
     if abs(vc.imag) > 1e-40 * max(1.0, abs(vc)) or abs(vc) < 1e-40:
         return None
     val = api.parse(_decimal(v.real))
+    _ID_INFO.clear()
     for basis in _bases():
         rel = find_integer_relation([val] + basis, digits=digits, max_coeff=10 ** 5, method="pslq")
         if rel.status != "candidate" or rel.coefficients[0] == 0 or rel.check_digits < check_digits:
             continue
         a0 = rel.coefficients[0]
+        _ID_INFO["digits"] = rel.check_digits
         return simp(sum((rational(-k, a0) * bb for k, bb in zip(rel.coefficients[1:], basis) if k), number(0)))
+    hit = _identify_cyclotomic(c, vc)           # level-3/4/6 constants: graded bases, certified to 160 digits
+    if hit is not None:
+        _ID_INFO["digits"] = hit[1]
+        return hit[0]
     return None
 
 
@@ -1048,14 +1085,19 @@ def identifyIntegral(f, x, a, b, digits: int = 50, check_digits: int = 80):
     work = check_digits + 20                       # the relation search re-checks at digits + 30
     try:
         v = integrate_numeric(f, x, a, b, work)
+        vc = complex(v)
+        if abs(vc.imag) > 1e-30 * max(1.0, abs(vc)) or v.radius > 10.0 ** (-check_digits - 5):
+            return None
+        val = api.parse(_decimal(v.real))
     except WolfSymbError:
-        return None
-    vc = complex(v)
-    if abs(vc.imag) > 1e-30 * max(1.0, abs(vc)) or v.radius > 10.0 ** (-check_digits - 5):
-        return None
+        hp = _hp_integral(f, x, a, b, work)          # endpoint singularities Arb's integrator does not converge on
+        if hp is None:
+            return None
+        import mpmath as mp
+        vc = complex(hp)
+        val = api.parse(_decimal(mp.nstr(hp, work, strip_zeros=False)))
     if abs(vc) < 1e-40:
         return None
-    val = api.parse(_decimal(v.real))
     for basis in _bases():
         rel = find_integer_relation([val] + basis, digits=digits, max_coeff=10 ** 5, method="pslq")
         if rel.status != "candidate" or rel.coefficients[0] == 0 or rel.check_digits < check_digits:
@@ -1072,6 +1114,27 @@ def identifyIntegral(f, x, a, b, digits: int = 50, check_digits: int = 80):
     return None
 
 
+def _hp_integral(f, x, a, b, dps: int):
+    """A real mpmath value of the integral to about dps digits (tanh-sinh, which converges at logarithmic endpoint
+    singularities), checked against a second run at a higher precision; None when they disagree."""
+    import mpmath as mp
+    try:
+        vals = []
+        for d in (dps, dps + 15):
+            with mp.workdps(d + 10):
+                fn = mpcallable(evaluable(f), x)
+                lo, hi = (mp.mpmathify(numval(v, None, d + 10).real) for v in (a, b))
+                vals.append(mp.quad(fn, [lo, hi]))
+        with mp.workdps(dps):
+            if abs(vals[0] - vals[1]) > mp.mpf(10) ** (-(dps - 10)) * max(1, abs(vals[1])):
+                return None
+            if isinstance(vals[1], mp.mpc) and abs(vals[1].imag) > mp.mpf(10) ** (-(dps - 10)):
+                return None
+            return mp.mpf(vals[1].real if isinstance(vals[1], mp.mpc) else vals[1])
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _decimal(s) -> str:
     """A decimal string as an exact rational expression text."""
     s = str(s).strip()
@@ -1081,3 +1144,116 @@ def _decimal(s) -> str:
     else:
         q = Fraction(s)
     return f"({q.numerator})/({q.denominator})"
+
+
+# ---------------------------------------------------------------------------------------------- cyclotomic constants
+#
+# Constants of hyperlogarithms with letters that are roots of unity of order 4 (I) or 3, 6 (sqrt(3) I): what the
+# exact reductions of wolfsymb.hyperint leave (depth >= 2, weight >= 3) is identified over the products of
+# primitive real constants of the level, graded by weight (level 4: pi, log 2 | Catalan | zeta(3),
+# Im Li3((1 + I)/2) | Li4(1/2), beta(4), Re and Im Li4((1 + I)/2); levels 3 and 6: pi, log 2, log 3 |
+# polygamma(1, 1/3) (Clausen) | zeta(3), Li3(1/3) | ..., each also times sqrt(3)). A relation is searched by PSLQ
+# and kept only when the candidate agrees with the exact form to _CERTIFY_DIGITS digits (Arb).
+
+_CERTIFY_DIGITS = 160
+_CYCLOTOMIC_MAX_BASIS = 24      # PSLQ size limit (seconds grow like the cube of it)
+_CYCLOTOMIC_SECONDS = 2.5      # no new search after this long
+_ID_INFO: dict = {}
+
+
+def _weight_of(c) -> int:
+    """The largest weight of the polylogarithmic constants in c (mpl and hpl words, polyLog, zeta, polygamma)."""
+    w = 1
+    for n in calls(c):
+        if n.name in ("mpl", "hpl"):
+            w = max(w, len(n.args) - 1)
+        elif n.name in ("polyLog", "PolyLog", "zeta") and intvalue(n.args[0]) is not None:
+            w = max(w, intvalue(n.args[0]))
+        elif n.name == "polygamma" and intvalue(n.args[0]) is not None:
+            w = max(w, intvalue(n.args[0]) + 1)
+        elif n.name == "mzv":
+            w = max(w, sum(abs(intvalue(a) or 0) for a in n.args))
+    return w
+
+
+def _level_of(c):
+    """3 (letters in Q(sqrt(3), I): levels 3 and 6), 4 (letters in Q(I)), else None."""
+    words = calls(c, ("mpl",))
+    if not words:
+        return None
+    s3 = False
+    for n in words:
+        for a in n.args[1:]:
+            if any(m.kind == "pow" and m.args[0] == 3 for m in nodes(a)):
+                s3 = True
+    if s3:
+        return 3
+    return 4 if any(api._core.has_imaginary(a) for n in words for a in n.args[1:]) else None
+
+
+def _primitives(level: int):
+    """{weight: [real constants]} of the level (see above)."""
+    from .api import log, polyLog, zeta
+    if level == 4:
+        h = (1 + I) / 2
+        return {1: [pi, log(2)], 2: [catalan()], 3: [zeta(3), api.im(polyLog(3, h))],
+                4: [polyLog(4, rational(1, 2)), dirichletBeta(4), api.re(polyLog(4, h)), api.im(polyLog(4, h))]}
+    return {1: [pi, log(2), log(3)], 2: [api.polygamma(1, rational(1, 3))],
+            3: [zeta(3), polyLog(3, rational(1, 3))], 4: [polyLog(4, rational(1, 3)), api.polygamma(3, rational(1, 3)),
+                                                         polyLog(4, rational(1, 2))]}
+
+
+def _monomials(prims, w: int):
+    """The products of primitives of total weight exactly w (each product once)."""
+    items = [(k, p) for k in sorted(prims) for p in prims[k]]
+    out = []
+
+    def go(i, rest, acc):
+        if rest == 0:
+            out.append(acc)
+            return
+        for j in range(i, len(items)):
+            k, p = items[j]
+            if k <= rest:
+                go(j, rest - k, acc * p)
+    go(0, w, number(1))
+    return out
+
+
+def _identify_cyclotomic(c, vc):
+    """(candidate, certified digits) for a real constant c with level-3/4/6 hyperlogarithm constants, or None."""
+    from .relations import find_integer_relation
+    level = _level_of(c)
+    if level is None:
+        return None
+    w = _weight_of(c)
+    if w > 4:
+        return None
+    prims = _primitives(level)
+    import time as _time
+    t_start = _time.perf_counter()
+    tries = [_monomials(prims, w)]
+    tries.append([m for k in range(0, w + 1) for m in _monomials(prims, k)])
+    for basis in tries:
+        if level == 3:
+            basis = basis + [sqrt(3) * m for m in basis]
+        if len(basis) > _CYCLOTOMIC_MAX_BASIS or _time.perf_counter() - t_start > _CYCLOTOMIC_SECONDS:
+            continue                    # PSLQ cost grows steeply with the basis: give up, the exact form stays
+        digits = max(60, 5 * len(basis) + 30)
+        try:
+            v = evaluate(c, backend="arb", digits=digits + max(30, digits // 2) + 20)   # the relation is re-checked there
+            val = api.parse(_decimal(v.real))
+            rel = find_integer_relation([val] + basis, digits=digits, max_coeff=10 ** 6, method="pslq")
+        except (WolfSymbError, ValueError, ZeroDivisionError):
+            continue
+        if rel.status != "candidate" or rel.coefficients[0] == 0:
+            continue
+        a0 = rel.coefficients[0]
+        cand = simp(sum((rational(-k, a0) * bb for k, bb in zip(rel.coefficients[1:], basis) if k), number(0)))
+        try:
+            d = evaluate(cand - c, backend="arb", digits=_CERTIFY_DIGITS + 20)
+        except WolfSymbError:
+            continue
+        if abs(complex(d)) < 10.0 ** (-_CERTIFY_DIGITS) * max(1.0, abs(vc)):
+            return cand, _CERTIFY_DIGITS
+    return None

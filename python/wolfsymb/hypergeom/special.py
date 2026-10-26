@@ -29,7 +29,7 @@ from fractions import Fraction
 
 from .. import api
 
-__all__ = ["simplify", "describe", "RULES"]
+__all__ = ["simplify", "describe", "RULES", "legendre_to_hyper"]
 
 _FIXED = {
     "hypergeometric0F1": (0, False), "hypergeometric0F1Regularized": (0, True),
@@ -57,6 +57,7 @@ RULES = {
     "gammaInc": "1F1(a; a + 1; -z) = a z^(-a) (Gamma(a) - Gamma(a, z)), Gamma(a, z) = z^a E_{1-a}(z); a not 0, -1, ...",
     "ellipticK": "2F1(1/2, 1/2; 1; m) = 2 K(m)/pi (parameter m)",
     "ellipticE": "2F1(-1/2, 1/2; 1; m) = 2 E(m)/pi (parameter m)",
+    "legendre": "2F1(a, 1 - a; 1; z) = P_{-a}(1 - 2 z) (legendreP, Ferrers form, principal sheet; a not a non-positive integer)",
     "gauss": "2F1(a, b; c; 1) = Gamma(c) Gamma(c-a-b) / (Gamma(c-a) Gamma(c-b)) when Re(c - a - b) > 0",
     "kummer": "2F1(a, b; 1 + a - b; -1) = Gamma(1+a-b) Gamma(1+a/2) / (Gamma(1+a) Gamma(1+a/2-b))",
     "gauss2": "2F1(a, b; (a+b+1)/2; 1/2) = sqrt(pi) Gamma((a+b+1)/2) / (Gamma((a+1)/2) Gamma((b+1)/2))",
@@ -274,6 +275,8 @@ def _ordinary(upper, lower, z, max_degree):
         if cv == 1 and (Fraction(-1, 2), Fraction(1, 2)) in pair:
             return 2 * api.ellipticE(z) / api.pi, "ellipticE"
         a, b = upper
+        if cv == 1 and a + b == 1 and _nonpos_int(a) is None and _nonpos_int(b) is None:
+            return api.legendreP(-a, 1 - 2 * z), "legendre"
         if _is(z, 1) and _positive_real_part(c - a - b):
             return _gamma(c) * _gamma(c - a - b) / (_gamma(c - a) * _gamma(c - b)), "gauss"
         if _is(z, -1):
@@ -435,3 +438,54 @@ def simplify(expr, max_degree: int = 200, explain: bool = False):
 
     out = walk(expr)
     return (out, log) if explain else out
+
+
+def legendre_to_hyper(expr, regularized: bool = True):
+    """Every legendreP / legendreQ head of ``expr`` written with hypergeometric heads (the inverse of the
+    ``legendre`` rule of ``simplify``): P_n^m(x) of type 1 and 2 as (1 + x)^(m/2) (1 - x)^(-m/2) 2F1~(-n, n + 1; 1 - m;
+    (1 - x)/2) (the powers taken separately, as Arb), type 3 with (x + 1)^(m/2) (x - 1)^(-m/2); Q_n^m(x) of type 3 (|x| > 1, Re x > 0) as
+    exp(I m pi) sqrt(pi) Gamma(n + m + 1) (x^2 - 1)^(m/2) / (2^(n + 1) x^(n + m + 1)) 2F1~((n + m + 2)/2,
+    (n + m + 1)/2; n + 3/2; 1/x^2); the Q of type 1 and 2 are left (they have no single hypergeometric form on
+    (-1, 1)). ``hyper_simplify(legendre_to_hyper(e))`` returns to elementary forms where they exist."""
+    expr = api._as_expr(expr)
+    ctx = expr.context
+    memo = {}
+
+    def one(e):
+        n, x = e.args[0], e.args[-1]
+        m = e.args[1] if len(e.args) >= 3 else api.number(0, ctx)
+        typ = e.args[2] if len(e.args) == 4 else api.number(1, ctx)
+        if typ.kind != "number" or typ not in (1, 2, 3):
+            return e
+        t = int(typ.to_python())
+        if e.name == "legendreP":
+            half = api.rational(1, 2, ctx)
+            if m == 0:
+                return api.hypergeometricPFQ([-n, n + 1], [api.number(1, ctx)], (1 - x) / 2)
+            fn = api.hypergeometricPFQRegularized if regularized else api.hypergeometricPFQ
+            pref = ((x + 1) ** (m * half) * (x - 1) ** (-m * half) if t == 3
+                    else (1 + x) ** (m * half) * (1 - x) ** (-m * half))
+            if regularized:
+                return pref * fn([-n, n + 1], [1 - m], (1 - x) / 2)
+            return pref * fn([-n, n + 1], [1 - m], (1 - x) / 2) / api.gamma(1 - m)
+        if t != 3:
+            return e
+        half = api.rational(1, 2, ctx)
+        F = api.hypergeometricPFQRegularized([(n + m + 2) / 2, (n + m + 1) / 2], [n + api.rational(3, 2, ctx)], 1 / x ** 2)
+        return (api.exp(api.I * m * api.pi) * api.sqrt(api.pi) * api.gamma(n + m + 1) * (x ** 2 - 1) ** (m * half)
+                / (2 ** (n + 1) * x ** (n + m + 1)) * F)
+
+    def walk(e):
+        if e in memo:
+            return memo[e]
+        args = list(e.args) if e.kind in ("call", "add", "mul", "pow") else []
+        if args:
+            new = [walk(a) for a in args]
+            if any(x is not y and not (x == y) for x, y in zip(new, args)):
+                e = api.rebuild(e, new)
+        if e.kind == "call" and e.name in ("legendreP", "legendreQ") and not e.head.orders:
+            e = one(e)
+        memo[e] = e
+        return e
+
+    return walk(expr)

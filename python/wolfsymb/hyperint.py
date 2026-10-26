@@ -323,10 +323,250 @@ def li2exact(c):
     return _li2key(g, 4)
 
 
+# ---------------------------------------------------------------------------------------------- roots of unity
+#
+# Letters that are roots of unity of order N = 3, 4, 6 (denominators x^2 + x + 1, x^2 - x + 1, x^2 + 1, x^3 + 1, ...)
+# give polylogarithms at roots of unity. Li_n(exp(2 pi I k/N)) = N^-n sum_j exp(2 pi I j k/N) zeta(n, j/N) with the
+# Hurwitz values reduced to zeta(n) and one constant per level, zeta(n, 1/3) (N = 3, 6) or zeta(n, 1/4) (N = 4):
+# for odd n those reduce too (the reflection formula), for even n they are polygamma(n - 1, 1/3) or
+# polygamma(n - 1, 1/4) (Clausen values: Cl2(2 pi/3) = sqrt(3) (polygamma(1, 1/3) - 2 pi^2/3)/9; polygamma(1, 1/4) =
+# pi^2 + 8 Catalan). Dilogarithms at points whose orbit under z -> 1 - z, 1/z, z/(z - 1) meets a root of unity
+# (omega/(omega - 1), 1 - omega, ...) follow from the functional equations.
+
+_UNITY_LEVELS = (1, 2, 3, 4, 6)
+
+
+def _root_of_unity(z):
+    """(k, N) with z = exp(2 pi I k/N) exactly (N in 1, 2, 3, 4, 6; 0 <= k < N), else None."""
+    if not isinstance(z, Expr) or api.free_symbols(z):
+        return None
+    try:
+        v = complex(api.evaluate(z, backend="arb", digits=30))
+    except Exception:  # noqa: BLE001
+        return None
+    if abs(abs(v) - 1) > 1e-12:
+        return None
+    th = cmath.phase(v) / (2 * math.pi)
+    for N in _UNITY_LEVELS:
+        k = round(th * N)
+        if abs(th * N - k) < 1e-12:
+            try:
+                zz = api.expand(_cnorm(z))
+                ok = together(api.expand(zz ** N) - 1) == 0 or api.simplify(api.expand(zz ** N) - 1) == 0
+            except Exception:  # noqa: BLE001
+                ok = False
+            return (k % N, N) if ok else None
+    return None
+
+
+def _cs12(r: int):
+    """(cos, sin) of 2 pi r/12, exactly."""
+    s3 = api.sqrt(3)
+    cos = [number(1), s3 / 2, rational(1, 2), _ZERO, rational(-1, 2), -s3 / 2, number(-1), -s3 / 2, rational(-1, 2),
+           _ZERO, rational(1, 2), s3 / 2]
+    return cos[r % 12], cos[(r - 3) % 12]
+
+
+def _zeta_n(n: int):
+    from .definite import _zeta_even
+    return _zeta_even(n) if n % 2 == 0 else api.zeta(n)
+
+
+def _cot_derivative(m: int, cval):
+    """(d/dq)^m cot(pi q) at the point where cot(pi q) = cval."""
+    c = api.symbol("hlogcot")
+    P = c
+    for _ in range(m):
+        P = api.expand(-pi * (1 + c ** 2) * diff(P, c))
+    return api.expand(substitute(P, {c: cval}))
+
+
+@lru_cache(maxsize=None)
+def _hurwitz_basic(n: int, b: int):
+    """zeta(n, 1/b) for b = 3, 4: polygamma(n - 1, 1/b)/(n - 1)! for even n; for odd n reduced to zeta(n) and
+    pi^n (zeta(n, 1/b) + zeta(n, 1 - 1/b) is a multiple of zeta(n); their difference follows from the reflection
+    formula zeta(n, 1 - q) - zeta(n, q) = -pi (d/dq)^(n - 1) cot(pi q)/(n - 1)!)."""
+    if n % 2 == 0:
+        return api.polygamma(n - 1, rational(1, b)) * rational(1, math.factorial(n - 1))
+    S = (3 ** n - 1) * _zeta_n(n) if b == 3 else (4 ** n - 2 ** n) * _zeta_n(n)
+    cval = 1 / api.sqrt(3) if b == 3 else number(1)
+    D = pi * _cot_derivative(n - 1, cval) * rational(1, math.factorial(n - 1))
+    return api.expand((S + D) / 2)
+
+
+def _hurwitz(n: int, q: Fraction):
+    """zeta(n, q) for q in {1/6, 1/4, 1/3, 1/2, 2/3, 3/4, 5/6, 1} in the basis above."""
+    Z = _zeta_n(n)
+    if q == 1:
+        return Z
+    if q == Fraction(1, 2):
+        return (2 ** n - 1) * Z
+    if q.denominator == 4:
+        h = _hurwitz_basic(n, 4)
+        return h if q.numerator == 1 else (4 ** n - 2 ** n) * Z - h
+    h13 = _hurwitz_basic(n, 3)
+    h23 = (3 ** n - 1) * Z - h13
+    if q == Fraction(1, 3):
+        return h13
+    if q == Fraction(2, 3):
+        return h23
+    if q == Fraction(1, 6):                          # duplication: zeta(n, 1/6) + zeta(n, 2/3) = 2^n zeta(n, 1/3)
+        return 2 ** n * h13 - h23
+    if q == Fraction(5, 6):
+        return 2 ** n * h23 - h13
+    raise ValueError(q)
+
+
+@lru_cache(maxsize=None)
+def _li_unity(n: int, k: int, N: int):
+    """Li_n(exp(2 pi I k/N)) for n >= 2, N in 1, 2, 3, 4, 6, exactly."""
+    total = _ZERO
+    for j in range(1, N + 1):
+        cs, sn = _cs12((12 // N) * j * k)
+        total = total + (cs + I * sn) * _hurwitz(n, Fraction(j, N))
+    return api.expand(total * rational(1, N ** n))
+
+
+def _cnorm(e):
+    """A complex algebraic constant with a real denominator (rationalised)."""
+    from .definite import radsimp
+    from .risch import _conj
+    try:
+        e = together(e)
+        n_, d_ = fraction(e)
+        if api._core.has_imaginary(d_):
+            c = _conj(d_)
+            n_, d_ = api.expand(n_ * c), api.expand(d_ * c)
+        return radsimp(together(n_ / d_))
+    except Exception:  # noqa: BLE001
+        return e
+
+
+def _li2_direct(z):
+    """Li2(z) from the tables: Gaussian rationals on the known orbit, roots of unity; else None."""
+    if z == 0:
+        return _ZERO
+    if _gauss(z) is not None:
+        return li2exact(z)
+    ru = _root_of_unity(z)
+    if ru is not None:
+        k, N = ru
+        if N == 4:
+            return _li_const(2, I if k == 1 else -I)
+        return _li_unity(2, k, N)
+    return None
+
+
+def _li2_ref(z):
+    import mpmath as mp
+    try:
+        v = complex(api.evaluate(z, backend="arb", digits=40))
+    except Exception:  # noqa: BLE001
+        return None
+    with mp.workdps(40):
+        return complex(mp.polylog(2, mp.mpc(v.real, v.imag)))
+
+
+def li2alg(z, depth: int = 2):
+    """Li2(z) for an algebraic constant z whose orbit under z -> 1 - z, 1/z, z/(z - 1) (depth <= 2) reaches a
+    tabulated value (li2exact or a root of unity of order 3, 4, 6), checked numerically; else None."""
+    z = _cnorm(z)
+    val = _li2_direct(z)
+    if val is not None or depth == 0:
+        return val
+    ref = _li2_ref(z)
+    if ref is None:
+        return None
+    one = number(1)
+    maps = []
+    if z != 0 and z != 1:
+        maps.append((one - z, lambda L: pi ** 2 / 6 - _logc(z) * _logc(_cnorm(one - z)) - L))
+        maps.append((1 / z, lambda L: -pi ** 2 / 6 - _logc(_cnorm(-z)) ** 2 / 2 - L))
+        maps.append((z / (z - 1), lambda L: -_logc(_cnorm(one - z)) ** 2 / 2 - L))
+    for w, fn in maps:
+        w = _cnorm(w)
+        L = li2alg(w, depth - 1)
+        if L is None:
+            continue
+        try:
+            val = fn(L)
+            got = numval(val, None, 30)
+        except Exception:  # noqa: BLE001
+            continue
+        if abs(got - ref) < 1e-12 * max(1.0, abs(ref)):     # identities hold exactly; this picks the branch
+            return val
+    return None
+
+
+def _clausen2(q: Fraction):
+    """Cl2(2 pi q) = Im Li2(exp(2 pi I q)) for a rational q with denominator 1, 2, 3, 4 or 6 (Hurwitz values),
+    else None."""
+    q = q - math.floor(q)
+    N = q.denominator
+    if N not in _UNITY_LEVELS:
+        return None
+    k = q.numerator
+    total = _ZERO
+    for j in range(1, N + 1):
+        _, sn = _cs12((12 // N) * j * k)
+        if sn != 0:
+            total = total + sn * _hurwitz(2, Fraction(j, N))
+    return api.expand(total * rational(1, N ** 2))
+
+
+def _rational_angle(v: float):
+    """v/pi as a Fraction with denominator dividing 12, else None."""
+    t = v / math.pi * 12
+    k = round(t)
+    return Fraction(k, 12) if abs(t - k) < 1e-12 else None
+
+
+def _li2_kummer(z):
+    """Li2(z) for z = r exp(I theta) with r^2 rational and theta, omega = arg(1/(1 - z)) rational multiples of pi
+    (denominators dividing 12): Im Li2(z) = omega log r + (Cl2(2 theta) + Cl2(2 omega) - Cl2(2 theta + 2 omega))/2
+    (Kummer, Lewin 5.2) exactly, Re Li2(z) kept as (Li2(z) + Li2(conj z))/2 (the same expression for z and conj z,
+    so it cancels in real combinations); None when the angles are not of that kind."""
+    from .risch import _conj
+    try:
+        v = complex(api.evaluate(z, backend="arb", digits=30))
+        r2 = _cnorm(api.expand(z * _conj(z)))
+    except Exception:  # noqa: BLE001
+        return None
+    if abs(v.imag) < 1e-14 or ratvalue(r2) is None:
+        return None
+    th = _rational_angle(cmath.phase(v))
+    om = _rational_angle(cmath.phase(1 / (1 - v)))
+    if th is None or om is None:
+        return None
+    parts = [_clausen2(th), _clausen2(om), _clausen2(th + om)]
+    if any(p_ is None for p_ in parts):
+        return None
+    im_part = pi * _q(om) * log(r2) / 2 + (parts[0] + parts[1] - parts[2]) / 2
+    zc = api.expand(_cnorm(_conj(z)))
+    re_part = (api.polyLog(2, api.expand(z)) + api.polyLog(2, zc)) / 2
+    return re_part + I * api.expand(im_part)
+
+
+def _li2any(c):
+    v = li2exact(c) if _gauss(c) is not None else None
+    if v is None:
+        v = li2alg(c)
+    if v is None:
+        v = _li2_kummer(_cnorm(c))
+        if v is not None:
+            ref = _li2_ref(c)
+            try:
+                if ref is None or abs(numval(v, None, 30) - ref) > 1e-12 * max(1.0, abs(ref)):
+                    v = None
+            except Exception:  # noqa: BLE001
+                v = None
+    return v
+
+
 def _depth2(a, b):
     """G(a, b; 1) for nonzero constants a != b: Li2(a/(a - b)) - Li2((a - 1)/(a - b)) + log(1 - a/b) log(1 - 1/a),
     checked numerically; None when a dilogarithm is not known in closed form or the branches disagree."""
-    A, B = li2exact(together(a / (a - b))), li2exact(together((a - 1) / (a - b)))
+    A, B = _li2any(together(a / (a - b))), _li2any(together((a - 1) / (a - b)))
     if A is None or B is None:
         return None
     try:
@@ -377,9 +617,12 @@ def _li_const(n, z):
         if n == 3:
             return rational(7, 8) * api.zeta(3) - pi ** 2 * L2 / 12 + L2 ** 3 / 6
     if n == 1:
-        return -_logc(together(1 - z))
+        return -_logc(_cnorm(1 - z))
+    ru = _root_of_unity(z)
+    if ru is not None and ru[1] in (3, 6):
+        return _li_unity(n, ru[0], ru[1])
     if n == 2:
-        return li2exact(z)
+        return _li2any(z)
     return None
 
 

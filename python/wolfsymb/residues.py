@@ -456,8 +456,74 @@ def route(prob):
         return _period(prob, f, a, b)
     if width == pi and a == 0 and _even(f, x, prob):        # [0, pi], f even: half of [-pi, pi]
         v = _period(prob, f, -pi, b)
-        return v / 2 if v is not None else None
-    return None
+        v = v / 2 if v is not None else None
+        if v is not None:
+            return v
+    return _finite_fourier(prob, f)
+
+
+def _ei_like(z, upper: bool):
+    """An antiderivative-in-z of exp(z)/z analytic along the path: Ei(z) (cut z < 0) when the path may cross the
+    positive real axis, -E1(-z) (cut z > 0) when it may cross the negative one."""
+    return api.expIntegralEi(z) if upper else -api.expIntegralE(1, -z)
+
+
+def _exp_pole_antiderivative(k, c, m, x, sign_ci):
+    """An antiderivative of exp(I k x)/(x - c)^m (k real, nonzero): m = 1 is exp(I k c) G(I k (x - c)) with G = Ei or
+    -E1(-.) chosen by the sign of k Im(c) (the vertical line z = I k (x - c) meets the real axis at k Im c);
+    higher orders by parts."""
+    ik = I * k
+    G = lambda z: _ei_like(z, sign_ci >= 0)
+    cur = exp(ik * c) * G(ik * (x - c))
+    for j in range(2, m + 1):
+        cur = (-exp(ik * x) * (x - c) ** (1 - j) + ik * cur) / (j - 1)
+    return cur
+
+
+def _exp_poly_antiderivative(k, j, x):
+    """An antiderivative of x^j exp(I k x)."""
+    ik = I * k
+    return exp(ik * x) * sum(((-1) ** l * math.factorial(j) // math.factorial(j - l) * x ** (j - l) / ik ** (l + 1)
+                              for l in range(j + 1)), number(0))
+
+
+def _finite_fourier(prob, f):
+    """int_a^b R(x) exp(I k x) dx over a finite interval (also with cos, sin) for rational R: partial fractions,
+    antiderivatives with Ei / E1 of complex arguments continuous along the path (the branch is chosen by which
+    half plane the pole lies in), polynomial parts by integration by parts. Poles inside [a, b] are refused."""
+    from .definite import apartfull, Refused
+    x, a, b = prob.x, prob.a, prob.b
+    parts = fourierParts(f, x)
+    if not parts or all(k == 0 for k in parts):
+        return None
+    total = number(0)
+    for k, R in parts.items():
+        if depends(k, x):
+            return None
+        if k == 0:
+            total = total + prob.recurse(R, x, a, b)
+            continue
+        sk = prob.sign(k)
+        if sk == 0:
+            return None
+        ap = apartfull(R, x)
+        if ap is None:
+            return None
+        poly, poles = ap
+        F = number(0)
+        for j, cj in poly.items():
+            F = F + cj * _exp_poly_antiderivative(k, j, x)
+        for c, ks in poles.items():
+            cv = numval(c, prob.sample)
+            ci = cv.imag
+            lo, hi = numval(a, prob.sample).real, numval(b, prob.sample).real
+            if abs(ci) < 1e-13 * max(1.0, abs(cv)) and lo - 1e-12 <= cv.real <= hi + 1e-12:
+                raise Refused(f"the integrand has a pole at {c} inside [{a}, {b}]")
+            side = 1 if sk * ci > 0 else -1
+            for m, cm in ks.items():
+                F = F + cm * _exp_pole_antiderivative(k, c, m, x, side)
+        total = total + substitute(F, {x: b}) - substitute(F, {x: a})
+    return total
 
 
 def residueIntegral(f, x, a, b, assume=None):

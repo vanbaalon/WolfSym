@@ -578,6 +578,23 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
     std::vector<Expr> args0 = cn.args;
     args0[dep_arg] = a0;
     Context* c = ctx;
+    if (!h->is_derivative()) {  // Taylor expansion at a singular point of the head would be wrong, not just undecided
+        bool zero = a0.kind() == Kind::Number && num_of(a0).is_zero();
+        switch (h->builtin) {
+            case Builtin::BesselK: case Builtin::BesselY: case Builtin::ExpIntegralEi: case Builtin::CosIntegral:
+            case Builtin::CoshIntegral:
+                if (zero) throw UnsupportedDomainError("series: '" + h->name + "' is singular at the expansion point");
+                break;
+            case Builtin::BesselJ: case Builtin::BesselI:
+                if (zero && !(cn.args[0].kind() == Kind::Number && num_of(cn.args[0]).is_integer()))
+                    throw UnsupportedDomainError("series: '" + h->name + "' of a non-integer order is singular at 0");
+                break;
+            case Builtin::ExpIntegralE:
+                if (zero) throw UnsupportedDomainError("series: 'expIntegralE' is singular at the expansion point");
+                break;
+            default: break;
+        }
+    }
     if (!h->is_derivative() && h->builtin != Builtin::None) {
         // A built-in without a rule of its own (erf, Bessel, Airy, elliptic, exponential integrals):
         // f^(k)(a0)/k! from its closed-form derivatives in a fresh variable (derivative heads only where

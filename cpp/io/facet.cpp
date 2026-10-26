@@ -1311,6 +1311,14 @@ private:
         if (auto ws = weierstrass.find(n.text); ws != weierstrass.end() && a.size() == 3)
             return ws->second + "\\left(" + print(a[0]) + "; " + print(a[1]) + ", " + print(a[2]) + "\\right)";
         if (n.text.rfind("carlsonR", 0) == 0 && n.text.size() == 9) return "R_{" + n.text.substr(8) + "}" + paren(args(a));
+        if ((n.text == "legendreP" || n.text == "legendreQ") && a.size() >= 2 && a.size() <= 4) {
+            // P_n(x), P_n^m(x); type 2 (Ferrers) in sans serif \mathsf{P}, type 3 (Hobson) as \mathrm{P}
+            std::string L = n.text == "legendreP" ? "P" : "Q";
+            if (a.size() == 4 && a[2]->tag == Tag::Int && a[2]->text == "2") L = "\\mathsf{" + L + "}";
+            if (a.size() == 4 && a[2]->tag == Tag::Int && a[2]->text == "3") L = "\\mathrm{" + L + "}";
+            std::string sup = a.size() >= 3 ? "^{" + print(a[1]) + "}" : "";
+            return L + "_{" + print(a[0]) + "}" + sup + paren(print(a.back()));
+        }
         if (auto ix = indexed.find(n.text); ix != indexed.end() && a.size() == 2)
             return ix->second + "_{" + print(a[0]) + "}" + paren(print(a[1]));
         if (n.text == "floor" && a.size() == 1) return "\\left\\lfloor " + print(a[0]) + " \\right\\rfloor";

@@ -1499,6 +1499,13 @@ def _at(F: Expr, x: Expr, point, side: str, conditions=None):
         if v is None:
             raise UnsupportedDomainError(f"integrate: the limit at {point} is not decided")
         return v
+    if "besselK" in _names(F) or "besselY" in _names(F):
+        from .besselint import bessel_limit, singular_at
+        if singular_at(F, x, point):               # K_n(c x) at 0: a pole or a logarithm, not a number
+            v = bessel_limit(F, x, point, side)
+            if v is None:
+                raise UnsupportedDomainError(f"integrate: the limit at {point} is not decided")
+            return v
     try:
         v = substitute(F, {x: point})
         if conditions is not None:
@@ -1632,9 +1639,17 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, as
                 from .realform import real_continuous
                 F = real_continuous(F, f, x)     # logarithms of sign-changing algebraic functions made real
             return F
+    holonomic = False
+    if F is None and _has_holonomic_special(f, x):
+        from .besselint import holonomicAntiderivative
+        try:
+            F = holonomicAntiderivative(f, x)        # checked against f numerically there
+        except (WolfSymbError, ZeroDivisionError, ValueError, TypeError, KeyError):
+            F = None
+        holonomic = F is not None
     if F is None:
         raise UnsupportedDomainError(f"integrate: no antiderivative found for {f}")
-    if not (_rational_certified(F, f, x) or is_zero(diff(F, x) - f, positive=True)):
+    if not (holonomic or _rational_certified(F, f, x) or is_zero(diff(F, x) - f, positive=True)):
         F = _elementary_route(f, x, None) if a is None else None
         if F is None:
             raise UnsupportedDomainError(f"integrate: the antiderivative of {f} could not be verified")
@@ -1656,6 +1671,26 @@ def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, as
         from .api import and_, function, piecewise
         return piecewise([(value, and_(*conditions))], default=function("divergent", 0)())
     return value
+
+
+def _has_holonomic_special(f: Expr, x: Expr) -> bool:
+    """f contains a Bessel, Airy, elliptic K/E or hypergeometric factor in x (antiderivatives in the module of the
+    factor and its derivative: wolfsymb.besselint)."""
+    heads = ("besselJ", "besselY", "besselI", "besselK", "airyAi", "airyBi", "ellipticK", "ellipticE",
+             "hypergeometric2F1", "hypergeometric1F1", "hypergeometric0F1", "legendreP", "legendreQ")
+    return any(n.kind == "call" and n.name in heads and x in free_symbols(n) for n in _core_nodes(f))
+
+
+def _core_nodes(e):
+    seen, stack, out = set(), [e], []
+    while stack:
+        n = stack.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        out.append(n)
+        stack.extend(n.args)
+    return out
 
 
 def _interior_poles(f: Expr, x: Expr, a, b):
@@ -2100,18 +2135,26 @@ def _special_second_order(b1: Expr, c1: Expr, x: Expr):
     or I_nu, K_nu of sqrt(-A) x for negative A) or Airy type (b1 = 0, c1 = -(k x + m): Ai, Bi of
     k^(1/3) (x + m/k)); None otherwise."""
     from .api import (airyAi, airyBi, besselI, besselJ, besselK, besselY, coefficients, degree)
-    if together(x * b1 - 1) == 0:
+    xb = together(x * b1)
+    if not _depends(xb, x):
+        # y = x^a Z_nu(sqrt(A) x): b1 = (1 - 2a)/x, x^2 c1 = A x^2 + a^2 - nu^2 (the Bessel equation after the gauge x^a)
+        a_ = together((1 - xb) / 2)
         q = expand(together(x ** 2 * c1))
         if _is_polynomial(q, x) and degree(q, x) == 2:
             cs = coefficients(q, x)
             if cs.get(1, number(0)) == 0:
                 A, B = cs[2], cs.get(0, number(0))
-                nu = power_expand(sqrt(-B))
+                nu2 = factor(expand(a_ ** 2 - B))
+                if nu2.kind == "pow" and nu2.args[1] == 2:
+                    nu = nu2.args[0]
+                else:
+                    nu = power_expand(sqrt(nu2))
+                gauge = x ** a_ if a_ != 0 else number(1)
                 if A.is_number() and A.to_python() < 0:
                     z = power_expand(sqrt(-A)) * x
-                    return [besselI(nu, z), besselK(nu, z)]
+                    return [gauge * besselI(nu, z), gauge * besselK(nu, z)]
                 z = power_expand(sqrt(A)) * x
-                return [besselJ(nu, z), besselY(nu, z)]
+                return [gauge * besselJ(nu, z), gauge * besselY(nu, z)]
     if b1 == 0:
         lin = _linear(c1, x)
         if lin is not None and lin[0] != 0:
