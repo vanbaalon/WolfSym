@@ -1,0 +1,556 @@
+{
+  "schema": "round25-fresh-ranking-receipt/1",
+  "date": "2026-10-26",
+  "status": "complete_ranking_gate_not_passed",
+  "protocol_commit": "eab6d7f",
+  "config": {
+    "path": "configs/round25_fresh_ranking.json",
+    "sha256": "3407d7230aadd21e7c11edcce144749476e79c45db783cf992620d17c99afd1e"
+  },
+  "recipe": {
+    "path": "configs/round24_stable_fitting_recipe.json",
+    "sha256": "3028a7ce79785aa693b1ac4416889e64a70ad2850c10c7f5900ec56e27b1de27"
+  },
+  "artifacts": {
+    "identity": {
+      "path": "local/round25-fresh-ranking-v1/identity.json",
+      "sha256": "5107c48049e8ed234aba6ef459bf96b0a6ccf9a61bf70a924943442776dd4ac6"
+    },
+    "cohort": {
+      "path": "local/round25-fresh-ranking-v1/cohort.json",
+      "sha256": "bf24204a78dd0822db0f90c624da8dc9a63fd06769f0d7ec81b5db27902551f6"
+    },
+    "coverage": {
+      "path": "local/round25-fresh-ranking-v1/coverage.json",
+      "sha256": "a346e9fa4d450e56f25bca0db43acf2661415409d892bae27c3a0c1202b483c3"
+    },
+    "evaluation-rows": {
+      "path": "local/round25-fresh-ranking-v1/evaluation-rows.json",
+      "sha256": "70f261b123b288ed4cbd46336059c43883f8515905e34243684b818682d39623"
+    },
+    "report": {
+      "path": "local/round25-fresh-ranking-v1/report.json",
+      "sha256": "52408e0633cc859d3f254364dd535f7764b936c05a8e26e55250eff1ed65533d"
+    },
+    "failure-analysis": {
+      "path": "local/round25-fresh-ranking-v1/failure-analysis.json",
+      "sha256": "f0dd645b42af688c23ba9a0a7dbde4bc66f15d606f0368306415b7124df4c93d"
+    },
+    "fitting-support": {
+      "path": "local/round25-fresh-ranking-v1/fitting-support.json",
+      "sha256": "30a29c6181beea5b032138372b98381f9b00ac58198ae347f8b527c80fa796aa"
+    }
+  },
+  "evaluation_manifest": {
+    "path": "local/round25-fresh-ranking-v1/evaluation/dataset.json",
+    "sha256": "a627f407cdbbc71f3543c7634ee3d5ea6f5f474c9e4608a013e3784ee88aa9ab"
+  },
+  "native_runtime": "0.3.10",
+  "kernel": {
+    "version": "0.1.0",
+    "api_sha256": "740d492d81a328ae19e7d271e4f951eb90cd9c35e8ff436b2d39ec1244eeec58",
+    "binary_sha256": "c4ca40dbb70db3d9433054cc6be0a80d75db591b85a377ac4acb4b3782729e54"
+  },
+  "checkpoints": [
+    {
+      "seed": 0,
+      "path": "local/round24-sampling-probe-v1/zero_uniform/seed-0/checkpoint.json",
+      "sha256": "219566d266b97c3a378f0b0dac86363953f0dea2937f56ffb65a572c8638b678"
+    },
+    {
+      "seed": 1,
+      "path": "local/round24-sampling-probe-v1/zero_uniform/seed-1/checkpoint.json",
+      "sha256": "05f200aedf5980477bb353ba0139fc363e9216ea69f21dd7c704b1a5dbcd4227"
+    },
+    {
+      "seed": 2,
+      "path": "local/round24-sampling-probe-v1/zero_uniform/seed-2/checkpoint.json",
+      "sha256": "60f6810de89f5b6b779cc066a91e73e06b60ae795e282a6a88a546f92fff76fe"
+    }
+  ],
+  "selection": {
+    "planned": 48,
+    "eligible_roots": 44,
+    "strata": {
+      "100_299": 26,
+      "300_999": 10,
+      "1000_10000": 8
+    },
+    "trained_mechanism_roots": 17,
+    "trained_mechanism_components": 8,
+    "trained_mechanism_signatures": 9,
+    "unseen_mechanism_challenges": 27,
+    "shortages": [
+      {
+        "legacy/wronskian": 2
+      },
+      {
+        "legacy/wronskian": 2
+      }
+    ],
+    "fresh_test_scope": "unused instances in frozen fit ancestry, not independent template transfer"
+  },
+  "results": {
+    "tensor_panels": 44,
+    "available_actions": 528,
+    "resolved_actions": 474,
+    "missing_tensor_roots": [],
+    "primary": {
+      "scope": "fresh instances of trained mechanisms; benefit-head panels, not complete search",
+      "comparisons": {
+        "constant": {
+          "mean_regret_advantage": 0.043024927707544215,
+          "component_clustered_95_ci": [
+            -0.001520561675230662,
+            0.11320373526541515
+          ],
+          "complete_roots": 16,
+          "components": 8,
+          "paired_seed_choices": 51,
+          "unresolved_paired_choices": 1,
+          "by_seed": {
+            "0": 0.07792678812984377,
+            "1": 0.03983346613890985,
+            "2": 0.08033784402205664
+          },
+          "supported": false
+        },
+        "operation_mean": {
+          "mean_regret_advantage": 0.031996800248937994,
+          "component_clustered_95_ci": [
+            -0.0030411233504613238,
+            0.0954678632794336
+          ],
+          "complete_roots": 16,
+          "components": 8,
+          "paired_seed_choices": 51,
+          "unresolved_paired_choices": 1,
+          "by_seed": {
+            "0": 0.0594901082731667,
+            "1": 0.02306953159517006,
+            "2": 0.06357390947831686
+          },
+          "supported": false
+        },
+        "catalogue_order": {
+          "mean_regret_advantage": -0.005828809303541976,
+          "component_clustered_95_ci": [
+            -0.05547847707445422,
+            0.04701260741179188
+          ],
+          "complete_roots": 16,
+          "components": 8,
+          "paired_seed_choices": 51,
+          "unresolved_paired_choices": 1,
+          "by_seed": {
+            "0": -0.0037623486714437604,
+            "1": -0.03705042732112548,
+            "2": 0.0034539505620213118
+          },
+          "supported": false
+        }
+      },
+      "passed": false,
+      "unknown_choices_block_gate": true
+    },
+    "all_panels": {
+      "constant": {
+        "panels": 44,
+        "mean_best_known_regret": 0.2237870627141092,
+        "live_known_mean_regret": 0.2237870627141092,
+        "live_choice_unknown": 4,
+        "informative_panels": 40
+      },
+      "operation_mean": {
+        "panels": 44,
+        "mean_best_known_regret": 0.06513292922463734,
+        "live_known_mean_regret": 0.06513292922463734,
+        "live_choice_unknown": 4,
+        "informative_panels": 40
+      },
+      "catalogue_order": {
+        "panels": 44,
+        "mean_best_known_regret": 0.5513552771415562,
+        "live_known_mean_regret": 0.5513552771415562,
+        "live_choice_unknown": 4,
+        "informative_panels": 40
+      },
+      "seed-0": {
+        "panels": 44,
+        "mean_best_known_regret": 0.14444136799429544,
+        "live_known_mean_regret": 0.15096618372971485,
+        "live_choice_unknown": 6,
+        "informative_panels": 40
+      },
+      "seed-1": {
+        "panels": 44,
+        "mean_best_known_regret": 0.15643286018748767,
+        "live_known_mean_regret": 0.15643286018748767,
+        "live_choice_unknown": 4,
+        "informative_panels": 40
+      },
+      "seed-2": {
+        "panels": 44,
+        "mean_best_known_regret": 0.20352312147733756,
+        "live_known_mean_regret": 0.20352312147733756,
+        "live_choice_unknown": 4,
+        "informative_panels": 40
+      }
+    },
+    "trained_mechanisms": {
+      "constant": {
+        "panels": 17,
+        "mean_best_known_regret": 0.1139944635112496,
+        "live_known_mean_regret": 0.1139944635112496,
+        "live_choice_unknown": 0,
+        "informative_panels": 17
+      },
+      "operation_mean": {
+        "panels": 17,
+        "mean_best_known_regret": 0.09723052896750982,
+        "live_known_mean_regret": 0.09723052896750982,
+        "live_choice_unknown": 0,
+        "informative_panels": 17
+      },
+      "catalogue_order": {
+        "panels": 17,
+        "mean_best_known_regret": 0.03711057005121427,
+        "live_known_mean_regret": 0.03711057005121427,
+        "live_choice_unknown": 0,
+        "informative_panels": 17
+      },
+      "seed-0": {
+        "panels": 17,
+        "mean_best_known_regret": 0.0412398388280588,
+        "live_known_mean_regret": 0.042970551643520594,
+        "live_choice_unknown": 1,
+        "informative_panels": 17
+      },
+      "seed-1": {
+        "panels": 17,
+        "mean_best_known_regret": 0.07416099737233975,
+        "live_known_mean_regret": 0.07416099737233975,
+        "live_choice_unknown": 0,
+        "informative_panels": 17
+      },
+      "seed-2": {
+        "panels": 17,
+        "mean_best_known_regret": 0.03365661948919296,
+        "live_known_mean_regret": 0.03365661948919296,
+        "live_choice_unknown": 0,
+        "informative_panels": 17
+      }
+    },
+    "unseen_mechanism_challenges": {
+      "constant": {
+        "panels": 27,
+        "mean_best_known_regret": 0.3049381142988315,
+        "live_known_mean_regret": 0.3049381142988315,
+        "live_choice_unknown": 4,
+        "informative_panels": 23
+      },
+      "operation_mean": {
+        "panels": 27,
+        "mean_best_known_regret": 0.04140861637120986,
+        "live_known_mean_regret": 0.04140861637120986,
+        "live_choice_unknown": 4,
+        "informative_panels": 23
+      },
+      "catalogue_order": {
+        "panels": 27,
+        "mean_best_known_regret": 0.9314491910778958,
+        "live_known_mean_regret": 0.9314491910778958,
+        "live_choice_unknown": 4,
+        "informative_panels": 23
+      },
+      "seed-0": {
+        "panels": 27,
+        "mean_best_known_regret": 0.220720759117166,
+        "live_known_mean_regret": 0.22950846161058341,
+        "live_choice_unknown": 5,
+        "informative_panels": 23
+      },
+      "seed-1": {
+        "panels": 27,
+        "mean_best_known_regret": 0.2172424979204231,
+        "live_known_mean_regret": 0.2172424979204231,
+        "live_choice_unknown": 4,
+        "informative_panels": 23
+      },
+      "seed-2": {
+        "panels": 27,
+        "mean_best_known_regret": 0.3290766229468357,
+        "live_known_mean_regret": 0.3290766229468357,
+        "live_choice_unknown": 4,
+        "informative_panels": 23
+      }
+    }
+  },
+  "checks": [
+    {
+      "kind": "exact_kernel",
+      "status": "passed",
+      "count": 31152
+    },
+    {
+      "kind": "independent_endpoint",
+      "status": "passed",
+      "count": 1331
+    },
+    {
+      "kind": "independent_modular",
+      "status": "not_sampled",
+      "count": 29647
+    },
+    {
+      "kind": "independent_modular",
+      "status": "passed",
+      "count": 1505
+    }
+  ],
+  "teacher_graph": {
+    "families": 44,
+    "nodes": 1331,
+    "edges": 31152,
+    "queries": 0,
+    "labels": 0,
+    "attempts": 245982,
+    "splits": {
+      "train": 44
+    },
+    "quarantined": 0,
+    "unchecked_edges": 0
+  },
+  "fitting_only_diagnosis": {
+    "evaluation_expressions_or_scores_used": false,
+    "fitting_panel_widths": {
+      "12": 46,
+      "3": 32,
+      "4": 25
+    },
+    "resolved_action_support": [
+      {
+        "operation": "apart",
+        "inner": "",
+        "target": "proper",
+        "count": 2
+      },
+      {
+        "operation": "apart",
+        "inner": "",
+        "target": "root",
+        "count": 1
+      },
+      {
+        "operation": "cancel",
+        "inner": "",
+        "target": "proper",
+        "count": 3
+      },
+      {
+        "operation": "cancel",
+        "inner": "",
+        "target": "root",
+        "count": 1
+      },
+      {
+        "operation": "collect",
+        "inner": "",
+        "target": "proper",
+        "count": 8
+      },
+      {
+        "operation": "den",
+        "inner": "expand",
+        "target": "proper",
+        "count": 5
+      },
+      {
+        "operation": "den",
+        "inner": "factor",
+        "target": "proper",
+        "count": 25
+      },
+      {
+        "operation": "den",
+        "inner": "factor",
+        "target": "root",
+        "count": 1
+      },
+      {
+        "operation": "den",
+        "inner": "factor_content",
+        "target": "proper",
+        "count": 1
+      },
+      {
+        "operation": "den",
+        "inner": "factor_content",
+        "target": "root",
+        "count": 1
+      },
+      {
+        "operation": "den",
+        "inner": "together",
+        "target": "proper",
+        "count": 2
+      },
+      {
+        "operation": "den",
+        "inner": "together",
+        "target": "root",
+        "count": 1
+      },
+      {
+        "operation": "expand",
+        "inner": "",
+        "target": "proper",
+        "count": 3
+      },
+      {
+        "operation": "expand",
+        "inner": "",
+        "target": "root",
+        "count": 1
+      },
+      {
+        "operation": "factor",
+        "inner": "",
+        "target": "proper",
+        "count": 25
+      },
+      {
+        "operation": "factor",
+        "inner": "",
+        "target": "root",
+        "count": 48
+      },
+      {
+        "operation": "factor_content",
+        "inner": "",
+        "target": "proper",
+        "count": 2
+      },
+      {
+        "operation": "factor_content",
+        "inner": "",
+        "target": "root",
+        "count": 1
+      },
+      {
+        "operation": "horner",
+        "inner": "",
+        "target": "proper",
+        "count": 1
+      },
+      {
+        "operation": "horner",
+        "inner": "",
+        "target": "root",
+        "count": 1
+      },
+      {
+        "operation": "merge_terms",
+        "inner": "together",
+        "target": "proper",
+        "count": 1
+      },
+      {
+        "operation": "merge_terms",
+        "inner": "together",
+        "target": "root",
+        "count": 3
+      },
+      {
+        "operation": "num",
+        "inner": "expand",
+        "target": "proper",
+        "count": 5
+      },
+      {
+        "operation": "num",
+        "inner": "expand",
+        "target": "root",
+        "count": 1
+      },
+      {
+        "operation": "num",
+        "inner": "factor",
+        "target": "proper",
+        "count": 26
+      },
+      {
+        "operation": "num",
+        "inner": "factor",
+        "target": "root",
+        "count": 1
+      },
+      {
+        "operation": "num",
+        "inner": "factor_content",
+        "target": "proper",
+        "count": 1
+      },
+      {
+        "operation": "num",
+        "inner": "together",
+        "target": "proper",
+        "count": 1
+      },
+      {
+        "operation": "together",
+        "inner": "",
+        "target": "proper",
+        "count": 1
+      }
+    ],
+    "remaining_metadata_confirmation": {
+      "roots": 44,
+      "trained_mechanism_roots": 28,
+      "trained_mechanism_components": 8
+    }
+  },
+  "posthoc_failure_observations": {
+    "scope": "descriptive inspected evaluation results; no tuning, new primary endpoint or optimization",
+    "trained_mechanism_ns2_choices_vs_catalogue": {
+      "wins": 3,
+      "ties": 9,
+      "losses": 38,
+      "unknown": 1
+    },
+    "trained_mechanism_endpoint_leaf_choices_vs_catalogue": {
+      "smaller": 3,
+      "same_size": 32,
+      "larger": 15,
+      "unknown": 1
+    },
+    "counts_are_repeated_model_choices_not_independent_families": true,
+    "examples": [
+      "Mason gain cases choose proper Horner/collection or denominator rewrites while root factoring has a better checked continuation.",
+      "One coordinate-pullback seed chooses proper together while other seeds correctly choose root factor.",
+      "All models choose an expensive root Horner continuation on one unseen annuity case."
+    ],
+    "caution": "A poor forced-action continuation is not evidence that an anytime solver returns a larger expression; it can retain its incumbent."
+  },
+  "qualification": {
+    "python_on_passed": 765,
+    "python_off_passed": 609,
+    "python_off_skipped": 156,
+    "off_log": {
+      "path": "local/round25-fresh-ranking-v1/qualification-off.log",
+      "sha256": "80e06943fdff3ea660ef529fddba74c3d312895961a770712217f9bc068c9b97"
+    },
+    "on_evidence": "full-suite tool output, 765 passed in 15.64s; 18 targeted checks passed before scoring",
+    "scope": "isolated frozen runtime; no current-parent qualification",
+    "frozen_checkpoint_hashes_unchanged": true
+  },
+  "decision": {
+    "ranking_gate_passed": false,
+    "complete_solver_comparison_started": false,
+    "production_promoted": false,
+    "optimizer_updates": 0,
+    "evaluation_training_admitted": false,
+    "all_44_roots_retired_to_evaluation_only": true,
+    "next": "At most one fitting-only repair: improve checked coverage of under-supervised operation/target competitions on existing fitting roots, then genuinely fresh confirmation; no model/corpus expansion by default."
+  }
+}

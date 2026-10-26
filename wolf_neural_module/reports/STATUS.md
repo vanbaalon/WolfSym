@@ -1,8 +1,8 @@
 # Neural simplifier: consolidated status — 26 October 2026
 
 We have a checked scalar-rational search platform and a small controller that
-now fits its targeted examples reliably. **We have not established that the
-latest controller generalizes or makes the complete solver better than B2.**
+now fits its targeted examples reliably. **Its prospective fresh-ranking check
+does not pass; complete-solver benefit over B2 remains unestablished.**
 No neural model is production-promoted. Deterministic search remains the
 ordinary path; learned policies require explicit selection.
 
@@ -10,6 +10,7 @@ This is the current snapshot, not a chronological task queue. The
 [active plan](../docs/SIMPLIFIER_TRAINING_SPRINT.md) sets the next decisions.
 [Round-by-round evidence](../docs/PERFORMANCE_ROUND_19.md) and
 [immutable receipts](history.jsonl) retain earlier positive and negative results.
+The [latest prospective check](../docs/PERFORMANCE_ROUND_25.md) is round 25.
 NS-2 v2.1 still governs scope and acceptance; local fitting success does not
 complete its data, ablation, transfer, Mathematica or production gates.
 
@@ -48,14 +49,21 @@ mean-regret/old-fitting-retention tolerance in all three seeds:
 model selects an unresolved action on two of 25 targeted panels. These are
 known-only **fitting scores**, not expression-size or speed improvements.
 The [recipe and all three checkpoints](../configs/round24_stable_fitting_recipe.json)
-are frozen before new validation. [Evidence](round24_training_stability.json).
+were frozen before round-25 validation and remain unchanged.
+[Fitting evidence](round24_training_stability.json).
 
 ## What has failed or remains unproved
 
-- **Generalization of the new recipe is untested.** An earlier fresh-instance
-  ranker scored 0.03401 regret versus 0.02978 for constant scores; its gate failed.
-  That result concerns older models and is not overturned by the new fitting
-  result. [Fresh ranking evidence](round21_contrast_coverage.json).
+- **Fresh ranking of the new recipe does not pass.** Round 25 freezes 44 unused
+  roots, with 17 matching trained mechanisms. Their three known-only model
+  regrets are 0.04124 / 0.07416 / 0.03366, versus 0.03711 for catalogue order
+  (lower is better). The primary component-clustered advantage over catalogue
+  order is -0.00583, interval [-0.05548, 0.04701], on 16 complete roots; one
+  selected model action remains unresolved. The other 27 inputs challenge unseen
+  mechanisms, where fitting-only operation priors outperform all three models.
+  This is ranking evidence, not a complete-solver comparison.
+  [Latest receipt](round25_fresh_ranking.json). The
+  [older fresh check](round21_contrast_coverage.json) also failed its gate.
 - **Overall solver advantage is unproved.** An older model's high-ceiling
   confirmation gained about 2.09% at 0.1 s and 1.04% at 1 s, but both clustered
   intervals included zero. These are not results for the new candidate.
@@ -88,6 +96,16 @@ feasible continuations and preferences, not globally shortest paths or global
 minimum LeafCount. Unexecuted alternatives remain unknown. The current model
 can fit the informative table; a larger encoder is not the next justified step.
 
+The new fitting-only support audit supplies a concrete diagnosis to test:
+124 of 173 resolved returns concern root/local factoring or proper numerator/
+denominator factoring. Root and proper Horner each have only one resolved
+example; proper together also has one. Fresh failures include selecting those
+poorly supervised moves instead of a successful root factor. This suggests
+insufficient competing-action coverage, without proving a single causal cause.
+Most repeated primary choices match catalogue order's endpoint size, but 15
+are larger, three smaller and one unresolved. These are 51 repeated model
+choices across 17 roots, not independent families or online solver outputs.
+
 ## Realistic prospects
 
 The strongest near-term neural hypothesis is cheap selection of a useful
@@ -105,15 +123,15 @@ own domain semantics, transformations and evaluation beyond this scalar pilot.
 
 ## Immediate decision sequence
 
-1. **One fresh-instance validation round**, with the recipe and all three
-   checkpoints fixed. Declare mechanism/size coverage before outcomes; compare
-   strong cheap baselines and report unknown actions. Retired cohorts stay closed.
-2. **Only if that succeeds, one complete-solver comparison against native B2**
-   with identical actions, shared wall-time accounting, checked endpoints,
-   loading/inference overhead and per-mechanism/size results.
-3. **Decide.** Promote nothing from fitting alone. Allow at most one explicitly
-   budgeted fitting-only repair before another genuinely fresh confirmation;
-   otherwise keep the deterministic solver and stop this model's expansion.
+1. **Fresh check completed; no whole-solver run starts.** All 44 round-25 roots
+   are retired to evaluation-only status. Preserve the frozen failed gate.
+2. **One bounded fitting-only coverage repair remains available.** Reuse existing
+   fitting roots to teach broader competing-action panels, including harmful
+   moves and proper targets. Freeze a matched three-seed control before new
+   labels; avoid a new architecture, loss sweep or bulk collection.
+3. **Confirm or stop.** Only adequate fitting/retention permits genuinely fresh
+   confirmation. Only convincing fresh ranking permits an equal-time B2 search
+   comparison. A second confirmation failure stops this recipe's expansion.
 
 Pause large-model training, bulk collection and new corpus frameworks until
 these questions are answered. Preserve existing data, checkpoints and receipts.
@@ -124,9 +142,11 @@ commitment.
 
 ## Qualification and source of truth
 
-Latest module checks: **760 native-enabled / 604 native-disabled tests pass**,
-with 156 optional skips; **18,432 NumPy/MLX/native prediction rows** agree.
-Exact resume covers the selected sampler and initializer. These establish
+Latest module checks: **765 native-enabled / 609 native-disabled tests pass**,
+with 156 optional skips. Round 25 records 31,152 exact edge checks, 1,331
+independent node checks, 1,505 sampled modular agreements and no quarantines.
+The preceding **18,432 NumPy/MLX/native prediction rows** agree; exact resume
+covers the selected sampler and initializer. These establish
 engineering reliability, not learning benefit. See the
 [stability receipt](round24_training_stability.json) and the
 [governing acceptance criteria](../docs/NEURAL_SIMPLIFIER_PLAN_V2.md#11-targets-and-gates).

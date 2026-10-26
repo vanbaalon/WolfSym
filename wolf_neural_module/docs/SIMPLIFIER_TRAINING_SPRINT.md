@@ -3,15 +3,48 @@
 The near-term goal is a useful, checked simplifier for **scalar rational
 functions over Q**, with an optional learned ranking policy only where it
 adds measured value. We have implemented substantial search/data infrastructure
-and a reproducibly trainable small controller. Generalization and complete-
-solver benefit remain the two unanswered questions.
+and a reproducibly trainable small controller. The first prospective ranking
+check has not established generalization; complete-solver benefit remains open.
 
 This revision replaces the active task queue and date-driven campaign schedule,
 not NS-2 v2.1's scope, trust or acceptance gates. Earlier plans and their
 commands are preserved in the [historical campaign archive](archive/SIMPLIFIER_TRAINING_SPRINT_through_round24.md).
 Use [current status](../reports/STATUS.md) for capabilities and
 [the experiment ledger](PERFORMANCE_ROUND_19.md) for historical results.
-No training, collection or evaluation job is launched by this consolidation.
+The [round-25 ranking check](PERFORMANCE_ROUND_25.md) is now complete. Its frozen
+gate did not pass; no whole-solver comparison or new training followed.
+
+## Current decision after round 25
+
+The fixed models fail to establish an advantage over deterministic catalogue
+order on trained mechanisms; fitting-only operation priors are stronger on
+unseen mechanisms. One primary live action remains unresolved. Keep this
+cohort evaluation-only and retain every negative/inconclusive observation.
+
+Use the **one bounded fitting-only repair** allowed below to test the named
+coverage limitation: most resolved labels teach factoring, while alternative
+operation/target combinations often have only one or two observations.
+Prepare at most 24 broader action panels on at most twelve existing fitting
+roots across at least six frozen fit components, nominated by fitting-only
+coverage and deterministic ordering. Reuse the round-25 panel nomination rule
+and checked sibling teacher; record all attempted/harmful/unknown alternatives.
+No round-25 root, expression, tensor or label enters this data or optimizer.
+
+Freeze a matched hidden-new-label control and visible-label arm, all three
+seeds and final epochs, before new outcomes. Keep the existing small model,
+initializer, sampler and loss; explicitly match work between arms, check old
+fitting retention and report new-panel coverage before fitting. Do not start
+another recipe/hyperparameter sweep. Inadequate checked coverage is a shortage,
+not a reason to label alternatives bad or repeatedly expand the batch.
+
+A metadata-only availability check after retiring round 25 still finds 28
+unused trained-mechanism roots across eight components in the existing store;
+no future expressions or scores were inspected. Freeze the eventual confirmation
+separately after the bounded repair. If fitting/retention is inadequate, or the
+subsequent genuinely fresh check fails again, stop expanding this recipe.
+
+The original prospective protocol below remains the standard for that next
+confirmation; it does not authorize reusing round 25 as fresh evidence.
 
 ## Baseline and candidate to freeze
 

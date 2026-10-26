@@ -18,12 +18,14 @@ current evidence and open gates are in `../reports/STATUS.md`.
 
 The checked scalar-rational search platform, graph data engine, MLX training
 and native small-controller inference are implemented. The latest controller
-passes its three-seed fitting/retention tolerance; its fresh-instance and
-complete-solver benefit remain unproved. No model is production-promoted.
+passes its three-seed fitting/retention tolerance, but the
+[round-25 fresh-ranking gate](PERFORMANCE_ROUND_25.md) does not pass.
+Complete-solver benefit remains unproved. No model is production-promoted.
 The [current assessment](../reports/STATUS.md) separates implemented capability
 from experimental benefit. The [active plan](SIMPLIFIER_TRAINING_SPRINT.md)
-replaces historical next-step lists with two decisions: fresh ranking first,
-then an equal-time native B2 comparison only if ranking succeeds. NS-2 gates
+replaces historical next-step lists with a bounded fitting-only coverage repair,
+genuinely fresh confirmation, and an equal-time native B2 comparison only if
+ranking succeeds. NS-2 gates
 and the original measurements below remain unchanged.
 
 ## Historical resolution — 24 October 2026

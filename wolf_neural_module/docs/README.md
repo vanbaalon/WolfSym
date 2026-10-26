@@ -9,6 +9,8 @@ for the next work. The [experiment ledger](PERFORMANCE_ROUND_19.md) and
 [archived campaign](archive/SIMPLIFIER_TRAINING_SPRINT_through_round24.md)
 preserve historical results and commands; their old next steps are not the
 active queue. Local fitting success does not complete NS-2's acceptance gates.
+The [latest prospective ranking result](PERFORMANCE_ROUND_25.md) records a
+failed advancement gate and the one remaining bounded repair.
 
 The native build is optional and defaults off. Original module code remains
 under this directory. The parent maintainer established the baseline commit;
