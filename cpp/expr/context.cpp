@@ -125,6 +125,8 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::HypergeometricU, "hypergeometricU", "HypergeometricU", 3},
     {Builtin::Hypergeometric2F1, "hypergeometric2F1", "Hypergeometric2F1", 4},
     {Builtin::Hypergeometric2F1Regularized, "hypergeometric2F1Regularized", "Hypergeometric2F1Regularized", 4},
+    {Builtin::AppellF1, "appellF1", "AppellF1", 6}, {Builtin::AppellF2, "appellF2", "AppellF2", 7},
+    {Builtin::AppellF3, "appellF3", "AppellF3", 7}, {Builtin::AppellF4, "appellF4", "AppellF4", 6},
 };
 const BuiltinInfo* info(Builtin b) {
     for (const auto& i : kBuiltins)

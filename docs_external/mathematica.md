@@ -41,6 +41,10 @@ column names the `wolfsymb` function when there is one with that name.
 | `AiryBi` | `WAiryBi` | `airyBi` | `airyBi` | the Airy functions (entire). |
 | `AiryBiPrime` | `WAiryBiPrime` | `airyBiPrime` | `airyBiPrime` | the Airy functions (entire). |
 | `Apart` | `WApart` | `apart` | `apart` | the partial-fraction decomposition of e in the variable v over Q; other symbols are coefficients. |
+| `AppellF1` | `WAppellF1` | `appellF1` | `appellF1` | Appell's F1(a; b1, b2; c; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n (Mathematica AppellF1). |
+| `AppellF2` | `WAppellF2` | `appellF2` | `appellF2` | Appell's F2(a; b1, b2; c1, c2; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c1)_m (c2)_n m! n!) x^m y^n (Mathematica AppellF2). |
+| `AppellF3` | `WAppellF3` | `appellF3` | `appellF3` | Appell's F3(a1, a2; b1, b2; c; x, y) = Σ (a1)_m(a2)_n(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n (Mathematica AppellF3). |
+| `AppellF4` | `WAppellF4` | `appellF4` | `appellF4` | Appell's F4(a, b; c1, c2; x, y) = Σ (a)_{m+n}(b)_{m+n}/((c1)_m (c2)_n m! n!) x^m y^n (Mathematica AppellF4). |
 | `Append` | `WAppend` | `append` |  | list with x added as a last element. |
 | `ArcCos` | `WArcCos` | `acos` | `acos` | the inverse cosine (principal branch). |
 | `ArcCosh` | `WArcCosh` | `acosh` | `acosh` | the inverse hyperbolic cosine. |

@@ -1247,6 +1247,23 @@ private:
                        "}\\left(" + list(first, p) + "; " + list(first + p, q) + "; " + print(a.back()) + "\\right)";
             }
             if (n.text == "hypergeometricU" && a.size() == 3) return "U" + paren(args(a));
+            // Appell F1..F4 with Mathematica's TraditionalForm grouping, e.g. F_1(a; b_1, b_2; c; x, y)
+            if (n.text.size() == 8 && n.text.compare(0, 7, "appellF") == 0 && n.text[7] >= '1' && n.text[7] <= '4') {
+                static const std::map<char, std::vector<int>> groups = {
+                    {'1', {1, 2, 1, 2}}, {'2', {1, 2, 2, 2}}, {'3', {2, 2, 1, 2}}, {'4', {2, 2, 2}}};
+                const auto& g = groups.at(n.text[7]);
+                size_t total = 0;
+                for (int k : g) total += (size_t)k;
+                if (a.size() == total) {
+                    std::string out = std::string("F_{") + n.text[7] + "}\\left(";
+                    size_t i = 0;
+                    for (size_t j = 0; j < g.size(); ++j) {
+                        for (int k = 0; k < g[j]; ++k, ++i) out += (k ? ", " : "") + print(a[i]);
+                        if (j + 1 < g.size()) out += "; ";
+                    }
+                    return out + "\\right)";
+                }
+            }
             // HG4: hypergeometricPFQDerivative(p, q, m..., n..., a..., b..., z) as
             // \frac{\partial^{K}}{\partial a_1^{m_1} ...} {}_pF_q(a; b; z)
             if (n.text == "hypergeometricPFQDerivative" && a.size() >= 3 && a[0]->tag == Tag::Int &&

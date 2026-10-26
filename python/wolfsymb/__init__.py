@@ -168,6 +168,10 @@ from .api import (
     hypergeometric2F1Regularized,
     hypergeometricPFQ,
     hypergeometricPFQRegularized,
+    appellF1,
+    appellF2,
+    appellF3,
+    appellF4,
     floor,
     ceil,
     truncate,
@@ -252,7 +256,10 @@ from .eta import EtaAlgebra
 from .api import eta  # the function, not the submodule wolfsymb.eta
 from . import viz  # portable browser graphics; no renderer process at import time
 from . import polylog  # numerics: wolfsymb.polylog.mzv, hpl, G, ...
-from .hypergeom import hyper, hyper_eval, hyper_simplify  # the hypergeometric engine (HG-01..HG-03)
+# the hypergeometric engine: the user-facing surface (the rest stays under wolfsymb.hypergeom)
+from .hypergeom import (hyper, hyper_eval, hyper_simplify, hyper_plan, hyper_germ, hyper_continue, hyper_monodromy,
+                        hyper_asymptotic, hyper_epsilon_expand, hyper_parameter_limit, hyper_poles, hyper_laurent,
+                        contiguous_relation, hyper_shift_reduce, annihilator, ContinuationPath)
 
 try:  # single source: the version in pyproject.toml, through the installed metadata
     from importlib.metadata import version as _version

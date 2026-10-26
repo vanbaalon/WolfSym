@@ -83,6 +83,15 @@ except Exception as e:
 NoCertifiedMethod
 ```
 
+### Scripts
+
+```ws
+hyperAsymptotic(hypergeometricU(a, b, x), x, "infinity", 3)
+```
+```text
+x^(-a) * ((a^2 - 2 * a * b + b^2 + 3 * a - 3 * b + 2) * (a^2 + a) / (2 * x^2) - a * (a - b + 1) / x + 1)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

@@ -363,3 +363,11 @@ __all__ += ['with_numeric_backend']
 
 from .publication import wolfbook_adapter
 __all__ += ['wolfbook_adapter']
+
+# HG6: visual analysis of hypergeometric germs (fast-path sampling, cuts, paths, sheets, monodromy).
+from .hypergeometric import (hyper_complex_plot, hyper_plot, hyper_path, hyper_plane, hyper_path_values,
+                             hyper_certainty, hyper_monodromy_figure, hyper_sheets, hyper_riemann, hyper_explorer,
+                             appell_f1_slice)
+__all__ += ['hyper_complex_plot', 'hyper_plot', 'hyper_path', 'hyper_plane', 'hyper_path_values',
+            'hyper_certainty', 'hyper_monodromy_figure', 'hyper_sheets', 'hyper_riemann', 'hyper_explorer',
+            'appell_f1_slice']

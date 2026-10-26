@@ -25,6 +25,7 @@
 #include "polylog/polylog.hpp"
 #include "polylog/rules.hpp"
 #include "hypergeom/heads.hpp"
+#include "hypergeom/appell.hpp"
 #include "hypergeom/derivative.hpp"
 
 namespace wolfsymb {
@@ -575,6 +576,8 @@ private:
         if (c.head->special == Special::MPL) return true;                   // conservative
         if (c.head->special == Special::HPL)
             return touches_real(at(c.args[0]), -INFINITY, 0) || touches_real(at(c.args[0]), 1, INFINITY);
+        if (hypergeom::is_appell_head(c.head))  // holomorphic inside the series region; conservative outside
+            return !hypergeom::appell_in_series_region(c, [this](const Expr& v) { return at(v); });
         if (hypergeom::is_hyper_head(c.head)) {  // cuts in z: (1, inf) for q+1Fq, (-inf, 0] for U
             auto h = hypergeom::describe(c);
             switch (hypergeom::cut_kind(*h)) {
@@ -755,6 +758,10 @@ private:
                         if (is_min) arb_min(acb_realref(r), acb_realref(r), acb_realref(a), prec_);
                         else arb_max(acb_realref(r), acb_realref(r), acb_realref(a), prec_);
                     }
+                    return;
+                }
+                if (hypergeom::is_appell_head(c.head)) {  // hypergeom/appell.cpp (series or the Python hook)
+                    hypergeom::appell_evaluate(r, c, [this](const Expr& v) { return at(v); }, prec_);
                     return;
                 }
                 if (hypergeom::is_hyper_head(c.head)) {  // hypergeom/numeric.cpp

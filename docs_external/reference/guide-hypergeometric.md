@@ -31,6 +31,17 @@ Mathematica 15 to at least 45 digits, including the points on the cuts.
 - [`hypergeom.hyper_plan`](hypergeom.hyper_plan.md) — the evaluation plan of one hypergeometric head: the chosen route, its nodes and the rejected alternatives.
 - [`hyper_simplify`](hyper_simplify.md) — expr with hypergeometric heads replaced by closed forms where a special case applies and its precondition is decided.
 
+## Appell functions
+
+- [`appellF1`](appellF1.md) — Appell's F1(a; b1, b2; c; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n (Mathematica AppellF1).
+- [`appellF2`](appellF2.md) — Appell's F2(a; b1, b2; c1, c2; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c1)_m (c2)_n m! n!) x^m y^n (Mathematica AppellF2).
+- [`appellF3`](appellF3.md) — Appell's F3(a1, a2; b1, b2; c; x, y) = Σ (a1)_m(a2)_n(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n (Mathematica AppellF3).
+- [`appellF4`](appellF4.md) — Appell's F4(a, b; c1, c2; x, y) = Σ (a)_{m+n}(b)_{m+n}/((c1)_m (c2)_n m! n!) x^m y^n (Mathematica AppellF4).
+
+## Parameter derivatives
+
+- [`hypergeom.pfq_derivative_node`](hypergeom.pfq_derivative_node.md) — ∂^μ1/∂a1^μ1 ⋯ ∂^νq/∂bq^νq pFq(a; b; z) as the derivative node hypergeometricPFQDerivative (the fixed heads' derivative heads for 0F1, 1F1, 2F1).
+
 ## Tutorial
 
 ```python

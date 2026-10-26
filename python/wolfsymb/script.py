@@ -3768,6 +3768,79 @@ def _normal(s):
     return s.normal() if hasattr(s, "normal") else s
 
 
+def _hg():
+    """The hypergeometric engine (imported on first use)."""
+    import wolfsymb.hypergeom as hg
+    return hg
+
+
+def _hg_ball(cball, digits):
+    from wolfsymb.hypergeom.planner import cball_to_ball
+    return cball_to_ball(cball, digits)
+
+
+def _hg_matrix(M, digits):
+    return [[_hg_ball(M[i, j], digits) for j in range(M.cols)] for i in range(M.rows)]
+
+
+def _hg_viz():
+    from wolfsymb.viz import hypergeometric as hv
+    return hv
+
+
+def _hg_path(path):
+    return None if path is None else _hg().ContinuationPath([_num(p) for p in _seq(path)])
+
+
+def _hg_around(around):
+    if around is None or isinstance(around, str):
+        return around
+    return _num(around)
+
+
+def _hg_xy(rng):
+    """hyperPlot(F, {x1, x2}, {y1, y2}): the rectangle."""
+    out = {}
+    for key, r in zip(("x", "y"), rng):
+        lo, hi = _seq(r)
+        out[key] = (_cplx(lo).real, _cplx(hi).real)
+    return out
+
+
+def _cplx(v) -> complex:
+    from wolfsymb.hypergeom.continuation import qqi
+    q = qqi(_num(v))
+    if q is not None:
+        return complex(q)
+    b = api.evaluate(_num(v), backend="arb", digits=17)
+    return complex(float(b.real), float(b.imag) if b.imag not in ("", "0") else 0.0)
+
+
+def _hg_fast(e, zs=None):
+    """hyperFast(F) at its numeric argument, hyperFast(F, {z1, z2, ...}) at the points (FP64 values, the error
+    estimates in the FastResult; Arb where the estimate is too large)."""
+    from wolfsymb.hypergeom.fast import hyper_fast_eval
+    if zs is None:
+        r = hyper_fast_eval(_num(e))
+        import numpy as np
+        v = complex(np.asarray(r.values).reshape(-1)[0])
+        return v.real if v.imag == 0 else v
+    if not isinstance(zs, list):            # one point (lists may arrive threaded, point by point)
+        r = hyper_fast_eval(_num(e), [_cplx(zs)])
+        import numpy as np
+        v = complex(np.asarray(r.values).reshape(-1)[0])
+        return v.real if v.imag == 0 else v
+    vals = [_cplx(z) for z in _seq(zs)]
+    r = hyper_fast_eval(_num(e), vals)
+    import numpy as np
+    return [(complex(v).real if complex(v).imag == 0 else complex(v)) for v in np.asarray(r.values).reshape(-1)]
+
+
+def _rules_dict(rules):
+    items = [rules] if isinstance(rules, Rule) else list(_seq(rules))
+    return {r[0]: _num(r[1]) for r in items}
+
+
 def _tensor_head(name, slots, symmetry=None):
     return tensor.tensor_head(name, slots, symmetry)
 
@@ -3797,7 +3870,7 @@ BUILTINS = {
                     "coshIntegral", "logIntegral", "erfi", "fresnelS", "fresnelC", "polyLog",
                     "hypergeometric0F1", "hypergeometric0F1Regularized", "hypergeometric1F1",
                     "hypergeometric1F1Regularized", "hypergeometricU", "hypergeometric2F1",
-                    "hypergeometric2F1Regularized")},
+                    "hypergeometric2F1Regularized", "appellF1", "appellF2", "appellF3", "appellF4")},
     "hypergeometricPFQ": lambda a, b, z: api.hypergeometricPFQ([_num(v) for v in a], [_num(v) for v in b], _num(z)),
     "hypergeometricPFQRegularized": lambda a, b, z: api.hypergeometricPFQRegularized(
         [_num(v) for v in a], [_num(v) for v in b], _num(z)),
@@ -3807,6 +3880,40 @@ BUILTINS = {
     "hyperSimplify": lambda e, *a: __import__("wolfsymb.hypergeom", fromlist=["hyper_simplify"]).hyper_simplify(_num(e), *a),
     "hyperEval": lambda e, digits=30: __import__("wolfsymb.hypergeom", fromlist=["hyper_eval"]).hyper_eval(
         _num(e), digits=int(digits)).value,
+    "hypergeometricPFQDerivative": lambda mu, nu, a, b, z: _hg().pfq_derivative_node(
+        [_int(m) for m in _seq(mu)], [_int(n) for n in _seq(nu)], [_num(v) for v in _seq(a)],
+        [_num(v) for v in _seq(b)], _num(z)),
+    "hyperPlan": lambda e, digits=30, method="auto": _hg().hyper_plan(_num(e), digits=int(digits),
+                                                                       method=str(method)).explain(),
+    "hyperGerm": lambda e, at=None, digits=30: _hg_ball(_hg().hyper_germ(
+        _num(e), at=None if at is None else _num(at), digits=int(digits)).value, int(digits)),
+    "hyperContinue": lambda e, path, digits=30: _hg_ball(_hg().hyper_continue(
+        _num(e), _hg().ContinuationPath([_num(p) for p in _seq(path)]), digits=int(digits)).value, int(digits)),
+    "hyperMonodromy": lambda e, around=1, digits=30: _hg_matrix(_hg().hyper_monodromy(
+        _num(e), around=around if isinstance(around, str) else _num(around), digits=int(digits)).matrix, int(digits)),
+    "hyperAsymptotic": lambda e, x, limit="infinity", terms=8: _hg().hyper_asymptotic(
+        _num(e), x, limit=limit if isinstance(limit, str) else _num(limit), terms=_int(terms)).formal_series,
+    "hyperEpsilonExpand": lambda e, eps, order=2: _hg().hyper_epsilon_expand(_num(e), eps, _int(order)).series(),
+    "hyperParameterLimit": lambda e, rules: _hg().hyper_parameter_limit(_num(e), _rules_dict(rules)).value,
+    "hyperPoles": lambda e, wrt: repr(_hg().hyper_poles(_num(e), wrt)),
+    "hyperLaurent": lambda e, parameter, around, order=2: _hg().hyper_laurent(
+        _num(e), parameter, _num(around), _int(order)).truncate(),
+    "contiguousRelation": lambda e: _hg().contiguous_relation(_num(e)).expr(),
+    "hyperShiftReduce": lambda e, shift: _hg().hyper_shift_reduce(_num(e), tuple(_int(k) for k in _seq(shift))).expr(),
+    "annihilator": lambda e: _hg().annihilator(_num(e)).to_expr(),
+    # HG6: the fast FP64 path and the visual analysis of germs (wolfsymb.hypergeom.fast, wolfsymb.viz.hypergeometric)
+    "hyperFast": lambda e, zs=None: _hg_fast(e, zs),
+    "hyperPlot": lambda e, *rng: _hg_viz().hyper_complex_plot(_num(e), **_hg_xy(rng)),
+    "hyperPlane": lambda e, path=None: _hg_viz().hyper_plane(_num(e), _hg_path(path)),
+    "hyperPathPlot": lambda e, path=None: list(_hg_viz().hyper_path_values(_hg_viz().hyper_path(_num(e),
+                                                                                               _hg_path(path)))),
+    "hyperSheets": lambda e, around=None: _hg_viz().hyper_sheets(_num(e), around=_hg_around(around)),
+    "hyperMonodromyPlot": lambda e, around=None: _hg_viz().hyper_monodromy_figure(_num(e), around=_hg_around(around)),
+    "hyperRiemann": lambda e, around=None: _hg_viz().hyper_riemann(_num(e), around=_hg_around(around)),
+    "hyperExplorer": lambda e, path=None: _hg_viz().hyper_explorer(_num(e), _hg_path(path)),
+    "appellF1Slice": lambda a, b1, b2, c, y0=None: _hg_viz().appell_f1_slice(
+        *[_cplx(v) if _cplx(v).imag else _cplx(v).real for v in (a, b1, b2, c)],
+        **({} if y0 is None else {"y0": _cplx(y0).real})),
     "rootSum": lambda p, form, t: __import__("wolfsymb.rootsum", fromlist=["root_sum"]).root_sum(_num(p), _num(form), t),
     # algebra
     "expand": lambda e, *a: _deep(lambda x: api.expand(x, *a), e), "together": lambda e, *a: _deep(lambda x: api.together(x, *a), e), "cancel": lambda e, *a: _deep(lambda x: api.cancel(x, *a), e),

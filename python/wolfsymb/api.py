@@ -591,6 +591,27 @@ def hypergeometricPFQRegularized(a_list, b_list, z):
     return _pfq("hypergeometricPFQRegularized", a_list, b_list, z)
 
 
+# Appell's double hypergeometric functions (Mathematica AppellF1..AppellF4, argument order as Mathematica). Values:
+# the double series with a certified tail bound near the origin, elsewhere the certified Pfaffian continuation of
+# wolfsymb.hypergeom (radial path from the origin: the principal sheet).
+appellF1 = _arity_builtin("appellF1", "Appell F1(a; b1, b2; c; x, y) = sum (a)_{m+n} (b1)_m (b2)_n / ((c)_{m+n} m! n!) "
+                                      "x^m y^n (Mathematica AppellF1[a, b1, b2, c, x, y]); cuts x, y in (1, inf).")
+appellF2 = _arity_builtin("appellF2", "Appell F2(a; b1, b2; c1, c2; x, y) = sum (a)_{m+n} (b1)_m (b2)_n / ((c1)_m (c2)_n "
+                                      "m! n!) x^m y^n (Mathematica AppellF2[a, b1, b2, c1, c2, x, y]).")
+appellF3 = _arity_builtin("appellF3", "Appell F3(a1, a2; b1, b2; c; x, y) = sum (a1)_m (a2)_n (b1)_m (b2)_n / ((c)_{m+n} "
+                                      "m! n!) x^m y^n (Mathematica AppellF3[a1, a2, b1, b2, c, x, y]).")
+appellF4 = _arity_builtin("appellF4", "Appell F4(a, b; c1, c2; x, y) = sum (a)_{m+n} (b)_{m+n} / ((c1)_m (c2)_n m! n!) "
+                                      "x^m y^n (Mathematica AppellF4[a, b, c1, c2, x, y]).")
+
+
+def _appell_hook(kind, args, digits):
+    from .hypergeom.appell import numeric_hook
+    return numeric_hook(kind, args, digits)
+
+
+_core.set_appell_hook(_appell_hook)
+
+
 def sqrt(x):
     x = _as_expr(x)
     return x ** _core.rational(1, 2, x.context)
@@ -955,7 +976,8 @@ class BatchResult:
         return f"BatchResult({self.shape[0]} points x {self.shape[1]} outputs, {c})"
 
 
-def evaluate_batch(outputs, inputs, points, digits: int = 30, time_limit: float | None = None) -> BatchResult:
+def evaluate_batch(outputs, inputs, points, digits: int = 30, time_limit: float | None = None,
+                   backend: str = "arb") -> BatchResult:
     """Certified ball values of ``outputs`` at many ``points`` (rows of values for ``inputs``), with a
     status per point and output (see BatchResult): one pole or undefined value does not discard the
     batch. The semantics are those of ``evaluate(..., backend="arb")``; at each point the outputs share
@@ -966,7 +988,19 @@ def evaluate_batch(outputs, inputs, points, digits: int = 30, time_limit: float 
     exact binary values. Cancellation is cooperative: ``time_limit`` (seconds) or ``interrupt_all()``
     stop the batch between points and inside the evaluation of a point, and the entries not reached
     are ``cancelled`` (no exception). Inside one evaluation a single Arb call (one polylog or eta sum)
-    is not interrupted."""
+    is not interrupted.
+
+    ``backend="fast"`` (opt-in, ``digits`` <= 15): outputs that are hypergeometric heads with numeric parameters go
+    through the FP64 fast path (wolfsymb.hypergeom.fast.fast_evaluate_batch): fast points are ``finite`` with
+    ``certified=False`` and the error estimate as radius, points whose estimate is too large are recomputed by
+    Arb (certified); any other output, or digits > 15, uses the certified evaluator as with ``backend="arb"``."""
+    if backend not in ("arb", "fast"):
+        raise UnsupportedDomainError(f"evaluate_batch: unknown backend '{backend}' ('arb' or 'fast')")
+    if backend == "fast" and digits <= 15:
+        from .hypergeom.fast import fast_evaluate_batch
+        r = fast_evaluate_batch(outputs, inputs, points, digits=digits)
+        if r is not None:
+            return r
     outputs = [outputs] if isinstance(outputs, Expr) else [_as_expr(o) for o in outputs]
     ctx = outputs[0].context if outputs else None
     inputs = [_as_expr(v, ctx) for v in inputs]

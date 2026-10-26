@@ -67,14 +67,22 @@ __all__ = ["Plan", "PlanNode", "Candidate", "hyper_plan", "recurrent_hypergeom_c
            "parameter_ladder", "DIRECTIONS"]
 
 GOALS = ("certified", "fast_float", "continuation", "symbolic_relation")
-METHODS = ("arb_direct", "special_case", "transformation", "connection_value", "resonant_limit", "asymptotic",
-           "transport", "parameter_shifts", "mpmath")
+METHODS = ("arb_direct", "special_case", "transformation", "connection_value", "unit_argument", "resonant_limit",
+           "asymptotic", "transport", "parameter_shifts", "divergent_summation", "parameter_derivative",
+           "appell_series", "pfaffian_transport", "mpmath")
+# the edges of a univariate head (parameter derivatives and Appell heads have their own graphs)
+_UNIVARIATE = ("arb_direct", "special_case", "transformation", "connection_value", "unit_argument", "resonant_limit",
+               "asymptotic", "transport", "parameter_shifts", "divergent_summation", "mpmath")
 _ALIASES = {"flint": "arb_direct", "arb": "arb_direct", "direct": "arb_direct", "heads": "arb_direct",
             "special": "special_case", "closed_form": "special_case", "transform": "transformation",
             "transformations": "transformation", "contiguous": "parameter_shifts", "shifts": "parameter_shifts",
             "recurrence": "parameter_shifts", "ode": "transport", "germ": "transport", "taylor": "transport",
             "continuation": "transport", "asymptotics": "asymptotic", "limit": "resonant_limit",
-            "resonant": "resonant_limit", "connection": "connection_value", "heuristic": "mpmath"}
+            "resonant": "resonant_limit", "connection": "connection_value", "heuristic": "mpmath",
+            "near_one": "unit_argument", "pfq_near_one": "unit_argument", "buhring": "unit_argument",
+            "divergent": "divergent_summation", "summation": "divergent_summation", "borel": "divergent_summation",
+            "mb": "divergent_summation", "derivative": "parameter_derivative", "series": "appell_series",
+            "double_series": "appell_series", "pfaffian": "pfaffian_transport", "multi": "pfaffian_transport"}
 ENCLOSED = ("symbolically_certified", "numerically_enclosed")
 _TRUST_PENALTY = {"symbolically_certified": 1.0, "numerically_enclosed": 1.0, "numerically_crosschecked": 3.0,
                   "heuristic": 20.0}
@@ -149,15 +157,15 @@ def cball_to_ball(c: CBall, digits: int):
     """An api.Ball that still encloses the CBall: midpoints printed with enough digits that their rounding is
     small, and the rounding added to the radius."""
     import mpmath as mp
-    acc = c.accuracy_digits()
+    acc = _acc(c)
     D = int(max(digits, min(acc, 4 * digits) if math.isfinite(acc) else digits)) + 8
     with mp.workdps(D + 10):
         re = mp.mpf(c.re.numerator) / c.re.denominator
         im = mp.mpf(c.im.numerator) / c.im.denominator
         rs, ims = mp.nstr(re, D, min_fixed=-5, max_fixed=5), mp.nstr(im, D, min_fixed=-5, max_fixed=5)
     err = max(abs(c.re - Fraction(rs)), abs(c.im - Fraction(ims)))
-    rad = float(max(c.re_rad, c.im_rad) + err) * (1 + 1e-15) if (c.re_rad or c.im_rad or err) else 0.0
-    return api.Ball(rs, ims if c.im != 0 or c.im_rad else "0", rad, float(c.re), float(c.im), True)
+    rad = _fsafe(max(c.re_rad, c.im_rad) + err) * (1 + 1e-15) if (c.re_rad or c.im_rad or err) else 0.0
+    return api.Ball(rs, ims if c.im != 0 or c.im_rad else "0", rad, _fsafe(c.re), _fsafe(c.im), True)
 
 
 def _generic_head(d) -> bool:
@@ -212,9 +220,30 @@ def _round(c: CBall, bits: int) -> CBall:
     return CBall(re, im, _up(c.re_rad + e1), _up(c.im_rad + e2))
 
 
+def _fsafe(x) -> float:
+    """float(x) without OverflowError (values beyond 1e308 become +-inf; only display fields use it)."""
+    try:
+        return float(x)
+    except OverflowError:
+        return math.inf if x > 0 else -math.inf
+
+
+def _log10(x: Fraction) -> float:
+    return math.log10(x.numerator) - math.log10(x.denominator)
+
+
 def _acc(c: CBall) -> float:
-    """Relative accuracy in digits (inf when exact)."""
-    return c.accuracy_digits()
+    """Relative accuracy in digits (inf when exact); also for values beyond the double range."""
+    try:
+        return c.accuracy_digits()
+    except OverflowError:
+        rad = max(c.re_rad, c.im_rad)
+        mag = max(abs(c.re), abs(c.im))
+        if rad == 0:
+            return math.inf
+        if mag == 0:
+            return -math.inf
+        return _log10(Fraction(mag)) - _log10(Fraction(rad))
 
 
 # ============================================================================================== data
@@ -612,7 +641,7 @@ def _signature(T: _Target, ctx) -> tuple:
     lowpole = tuple(_int(x) is not None and _int(x) <= 0 for x in T.b)
     return (T.kind, T.p, T.q, T.reg, _region(T), res, lowpole, -(-ctx.digits // 10), ctx.goal, ctx.method,
             tuple(sorted(ctx.allow)) if ctx.allow else None, ctx.certified, ctx.path is not None,
-            str(ctx.anchor) if not isinstance(ctx.anchor, str) else ctx.anchor)
+            str(ctx.anchor) if not isinstance(ctx.anchor, str) else ctx.anchor, ctx.summation, str(ctx.direction))
 
 
 # ============================================================================================== context
@@ -629,6 +658,8 @@ class _Ctx:
     anchor: object
     crosscheck: bool = False
     hint: dict | None = None
+    summation: str | None = None
+    direction: object = None
 
     def allowed(self, m: str) -> bool:
         if self.method != "auto" and m != self.method:
@@ -1525,7 +1556,9 @@ def plan_cache_info() -> dict:
     return dict(_CACHE_STATS, size=len(_PLAN_CACHE))
 
 
-_BUILDERS = {"arb_direct": _cand_arb, "special_case": _cand_special, "transformation": _cand_transformation,
+_BUILDERS = {"unit_argument": lambda T, ctx, budget: _cand_unit(T, ctx, budget),
+             "divergent_summation": lambda T, ctx, budget: _cand_divergent(T, ctx, budget),
+             "arb_direct": _cand_arb, "special_case": _cand_special, "transformation": _cand_transformation,
              "connection_value": _cand_connection, "resonant_limit": _cand_resonant, "asymptotic": _cand_asymptotic,
              "transport": _cand_transport, "parameter_shifts": _cand_shifts, "mpmath": _cand_mpmath}
 
@@ -1562,8 +1595,11 @@ def _plan_target(T: _Target, ctx) -> Plan:
     _pole_check(T)
     warnings = _near_singular(T, ctx.path)
     sig = _signature(T, ctx)
-    order = list(METHODS)
+    order = list(_UNIVARIATE)
     if ctx.method != "auto":
+        if ctx.method not in order:
+            raise UnsupportedDomainError(f"method {ctx.method!r} does not apply to {T.name()} (edges: "
+                                         f"{', '.join(_UNIVARIATE)})")
         order = [ctx.method] + [m for m in order if m != ctx.method]
     # cached plan: build only the cached method with its hint
     if ctx.hint is None and getattr(ctx, "_use_cache", False) and sig in _PLAN_CACHE:
@@ -1639,13 +1675,18 @@ def _cheap_view(T: _Target, ctx, m: str) -> Candidate:
             return _cand_resonant(T, ctx, math.inf)
         if m == "asymptotic":
             return _cand_asymptotic(T, ctx, math.inf)
+        if m == "unit_argument":
+            return _cand_unit(T, ctx, math.inf)
+        if m == "divergent_summation":
+            return _cand_divergent(T, ctx, math.inf)
     except Exception as exc:  # noqa: BLE001
         return Candidate(m, "not_applicable", str(exc))
     return Candidate(m, "applicable", "", lower_bound=True)
 
 
 def hyper_plan(F, z=None, *, digits: int = 30, method: str = "auto", goal: str = "certified", allow=None,
-               certified: bool = True, path=None, anchor="auto", substitutions=None, cache: bool = False) -> Plan:
+               certified: bool = True, path=None, anchor="auto", substitutions=None, cache: bool = False,
+               summation: str | None = None, direction=None) -> Plan:
     """The evaluation plan of one hypergeometric head with numerical parameters (HGE §10).
 
     ``method``: "auto" or one of METHODS (aliases: "flint"/"arb" -> arb_direct, "ode" -> transport, "contiguous"
@@ -1669,6 +1710,17 @@ def hyper_plan(F, z=None, *, digits: int = 30, method: str = "auto", goal: str =
     e = api._as_expr(F) if not isinstance(F, tuple) else hyper_spec(F).head(F[2])
     if substitutions:
         e = api.substitute(e, substitutions)
+    from .appell import is_appell, plan_appell
+    if is_appell(e):          # Appell F1..F4: their own representation graph (appell.py)
+        if z is not None:
+            raise UnsupportedDomainError("z= is for univariate heads; substitute x and y")
+        return plan_appell(e, digits=int(digits), method=m or "auto", goal=goal, allow=allow, certified=certified,
+                           path=path)
+    if derivative_target(e) is not None:       # parameter derivatives (HG4)
+        if z is not None:
+            e = api.rebuild(e, list(e.args[:-1]) + [api._as_expr(z)])
+        ctx = _Ctx(int(digits), goal, m, allow, bool(certified), path, anchor)
+        return _plan_derivative(e, ctx)
     if z is not None:
         e = api.rebuild(e, list(e.args[:-1]) + [api._as_expr(z)]) if e.kind == "call" else e
     if path is not None and not isinstance(path, ContinuationPath):
@@ -1678,7 +1730,7 @@ def hyper_plan(F, z=None, *, digits: int = 30, method: str = "auto", goal: str =
     T = _analyse(e)
     if path is not None and T.zq is not None and path.end != T.zq:
         raise UnsupportedDomainError(f"the path ends at {path.end}, the argument is {T.zq}")
-    ctx = _Ctx(int(digits), goal, m, allow, bool(certified), path, anchor)
+    ctx = _Ctx(int(digits), goal, m, allow, bool(certified), path, anchor, summation=summation, direction=direction)
     ctx._use_cache = bool(cache)
     return _plan_target(T, ctx)
 
@@ -1706,13 +1758,15 @@ def _execute(plan: Plan, digits: int, crosscheck: bool = False):
         raise NoCertifiedMethod(f"no route for {api.to_text(plan.target)} delivers the requested evidence: {reasons}",
                                 data={"target": api.to_text(plan.target)},
                                 hint="certified=False admits heuristic values; see hyper_plan(...).explain()")
-    T = _analyse(plan.target)
+    runner = getattr(plan, "runner", None)       # Appell heads and parameter derivatives: their own graphs
+    T = _analyse(plan.target) if runner is None else None
     c = plan.chosen
     others = sorted([x for x in plan.candidates if x.status == "applicable" and x is not c], key=lambda x: x.score)
     failures = []
     for cand in [c] + others:
         try:
-            out = _RUNNERS[cand.method](T, cand, digits, plan, crosscheck)
+            out = (runner(plan, cand, digits, crosscheck) if runner is not None else
+                   _RUNNERS[cand.method](T, cand, digits, plan, crosscheck))
             break
         except ParameterPole:
             raise
@@ -1744,6 +1798,9 @@ def _execute(plan: Plan, digits: int, crosscheck: bool = False):
     acc = _acc(out.ball)
     if acc < digits - 0.5 and not out.ball.contains_zero():
         warnings.append("W_NEAR_SINGULAR")
+    elif out.ball.contains_zero() and max(out.ball.re_rad, out.ball.im_rad) > 0:
+        # an enclosure of a value too small to resolve: 0 +- radius is correct but carries no relative digits
+        warnings.append("W_PRECISION")
     return HyperResult(value=cball_to_ball(out.ball, digits), trust=out.trust, plan=plan, digits=digits,
                        sheet=out.sheet,
                        path=out.path, warnings=sorted(set(warnings)), enclosure=out.ball, relation=out.relation,
@@ -2215,6 +2272,233 @@ def parameter_ladder(F, direction, N: int, digits: int = 30) -> dict:
                 reason="the forward recurrence loses too many digits (a minimal solution): Arb at each point")
 
 
+# ============================================================================================== unit argument (HG4)
+
+
+def _cand_unit(T: _Target, ctx, budget) -> Candidate:
+    """q+1Fq (p >= 3) near z = 1: the Frobenius basis at 1 with certified connection constants (pfq_near_one)."""
+    if not (T.kind == "pfq" and T.p == T.q + 1 and T.p >= 3):
+        return Candidate("unit_argument", "not_applicable", "q+1Fq with p >= 3 near z = 1 (2F1: Arb and the "
+                                                            "transformation graph)")
+    if ctx.path is not None:
+        return Candidate("unit_argument", "not_applicable", _SHEET_MSG)
+    if T.zq is None:
+        return Candidate("unit_argument", "not_applicable", "needs an exact (Gaussian) rational argument")
+    if T.term is not None:
+        return Candidate("unit_argument", "not_applicable", "terminating series (arb_direct sums it)")
+    if T.zq == QQi(1):
+        return Candidate("unit_argument", "not_applicable", "z = 1 itself: connection_value")
+    if any(_int(x) is not None and _int(x) <= 0 for x in T.b):
+        return Candidate("unit_argument", "not_applicable", "a lower parameter at a pole")
+    if any(qqi(x) is None for x in (*T.a, *T.b)):
+        return Candidate("unit_argument", "not_applicable", "needs exact rational parameters")
+    d1 = abs(1 - T.zc)
+    if not d1 < 0.5:
+        return Candidate("unit_argument", "not_applicable", f"|1 - z| = {d1:.3g} >= 1/2: pfq_near_one would use the "
+                                                            "principal germ (transport) here")
+    cost = 6000 + 250 * ctx.digits * (1 + 0.2 * (T.p - 3))
+    s = sum(T.b, number(0)) - sum(T.a, number(0))
+    node1 = PlanNode("connection", "the column C of the series at 0 in the Frobenius basis at z = 1 (certified "
+                                   "connection matrix 0 -> 1, cached per parameter set)",
+                     identity="F = sum_j C_j y_j(1 - z) near 1 (exponents 0, 1, ..., q - 1 and s = sum b - sum a; "
+                              "logarithms when s is an integer)",
+                     assumptions=(f"s = {api.to_text(api.expand(s))}",), cost=cost * 0.8)
+    node2 = PlanNode("transport", f"the Frobenius elements at 1 transported 1 -> z (|1 - z| = {d1:.3g} < 1/2)",
+                     identity="asymptotics.pfq_near_one (Buhring/Norlund structure, certified by cpp/holonomic)",
+                     branch="principal: cut z in (1, oo), continuous from below", cost=cost * 0.2)
+    return Candidate("unit_argument", cost=cost, trust="numerically_enclosed", nodes=[node1, node2],
+                     reason="near the singular point z = 1 the local Frobenius expansion converges fast; transport "
+                            "from 0 needs many small steps there")
+
+
+def _run_unit(T, c, digits, plan, crosscheck) -> _Out:
+    from .asymptotics import pfq_near_one
+
+    def f(dd):
+        v = pfq_near_one(T.a, T.b, T.zq, digits=dd, crosscheck=crosscheck and dd == digits + 5)
+        if T.reg:
+            inv = number(1)
+            for bj in T.b:
+                inv = inv / api.gamma(bj)
+            v = v * _ball(inv, dd + 5)
+        return v
+    ball, _ = _escalate(f, digits)
+    out = _Out(ball, [n.text for n in c.nodes])
+    if crosscheck:
+        out.crosscheck["unit_argument"] = "the transport from 0 overlaps the Frobenius value at 1 (pfq_near_one)"
+    return out
+
+
+# ============================================================================================== divergent pFq (HG4)
+
+
+def _cand_divergent(T: _Target, ctx, budget) -> Candidate:
+    """p > q + 1: a value only under the summation stated with hyper_plan(..., summation=...)."""
+    if not (T.kind == "pfq" and T.p > T.q + 1 and T.term is None):
+        return Candidate("divergent_summation", "not_applicable", "only for divergent series (p > q + 1)")
+    if ctx.summation is None:
+        return Candidate("divergent_summation", "not_applicable",
+                         "a divergent series has no value without a stated summation: pass summation='mb' (Mellin-"
+                         "Barnes, certified for p = q + 2) or summation='borel' (heuristic) - HGE §12.7")
+    if T.zq is None:
+        return Candidate("divergent_summation", "not_applicable", "needs an exact (Gaussian) rational argument")
+    on_stokes = T.zq.im == 0 and T.zq.re > 0
+    if ctx.summation == "mb":
+        if T.p != T.q + 2:
+            return Candidate("divergent_summation", "not_applicable", "the MB value is implemented for p = q + 2")
+        if on_stokes and ctx.direction not in ("above", "below"):
+            return Candidate("divergent_summation", "not_applicable",
+                             "z > 0 is on the Stokes line of the MB value: give direction='above' or 'below'")
+        trust = "numerically_enclosed"
+        ident = "Mellin-Barnes integral DLMF 16.5.1 with principal (-z)^s = its convergent left residue series"
+    elif ctx.summation == "borel":
+        trust = "heuristic"
+        ident = "Borel-Laplace along the ray ph u = direction (mpmath quadrature, no error bound)"
+    else:
+        return Candidate("divergent_summation", "not_applicable", f"unknown summation {ctx.summation!r} ('mb', "
+                                                                  "'borel')")
+    cost = 2000 + 50 * ctx.digits
+    node = PlanNode("summation", f"{T.name()} under summation={ctx.summation!r}" +
+                    (f", direction={ctx.direction!r}" if ctx.direction is not None else ""), identity=ident,
+                    assumptions=("a prescription, not a canonical value",),
+                    branch="|ph(-z)| < pi (continued); lateral sums on the Stokes line", cost=cost)
+    c = Candidate("divergent_summation", cost=cost, trust=trust, nodes=[node],
+                  params={"summation": ctx.summation, "direction": ctx.direction},
+                  reason="the summation explicitly requested (hyper_divergent)")
+    return c
+
+
+def _run_divergent(T, c, digits, plan, crosscheck) -> _Out:
+    from .mb import hyper_divergent
+    dv = hyper_divergent(T.head, summation=c.params["summation"], direction=c.params["direction"], digits=digits + 5)
+    out = _Out(dv.value, [n.text for n in c.nodes] + [dv.how], trust=dv.trust)
+    out.sheet = f"summation={dv.summation} ({dv.sector})"
+    return out
+
+
+# ============================================================================================== parameter derivatives
+
+
+_FIXED_PARAMS = {"hypergeometric0F1": (0, 1), "hypergeometric1F1": (1, 1), "hypergeometric2F1": (2, 1)}
+
+
+def derivative_target(e):
+    """(a list, b list, z, mu orders, nu orders, z order) of a parameter-derivative node (hypergeometricPFQDerivative
+    or a derivative head of hypergeometric0F1/1F1/2F1), or None."""
+    if not (isinstance(e, Expr) and e.kind == "call"):
+        return None
+    args = list(e.args)
+    if e.head.name == "hypergeometricPFQDerivative" and not e.head.orders:
+        p, q = _int(args[0]), _int(args[1])
+        if p is None or q is None or len(args) != 2 * p + 2 * q + 3:
+            return None
+        mu = [_int(x) for x in args[2:2 + p]]
+        nu = [_int(x) for x in args[2 + p:2 + p + q]]
+        if any(v is None for v in mu + nu):
+            return None
+        a = args[2 + p + q:2 + 2 * p + q]
+        b = args[2 + 2 * p + q:2 + 2 * p + 2 * q]
+        return a, b, args[-1], mu, nu, 0
+    if e.head.orders and e.head.name in _FIXED_PARAMS:
+        p, q = _FIXED_PARAMS[e.head.name]
+        o = list(e.head.orders)
+        return args[:p], args[p:p + q], args[-1], o[:p], o[p:p + q], o[-1]
+    return None
+
+
+def _plan_derivative(e, ctx) -> Plan:
+    a, b, z, mu, nu, kz = derivative_target(e)
+    for x in (*a, *b, z):
+        if api.free_symbols(x):
+            raise UnsupportedDomainError(f"hyper_plan needs numerical parameters and argument: {api.to_text(e)}")
+    zq = qqi(z)
+    zc = _cx(z)
+    p, q = len(a), len(b)
+    K = sum(mu) + sum(nu)
+    nonzero = [(i, m) for i, m in enumerate(mu + nu) if m]
+    cands = []
+    # Arb: polarization over Arb's parameter power series (cpp/hypergeom/derivative.cpp)
+    inside = p <= q or abs(zc) < 1
+    if ctx.path is not None:
+        cands.append(Candidate("arb_direct", "not_applicable", _SHEET_MSG))
+    elif p > q + 1:
+        cands.append(Candidate("arb_direct", "not_applicable", "divergent pFq (p > q + 1)"))
+    elif not inside:
+        cands.append(Candidate("arb_direct", "not_applicable", f"|z| = {abs(zc):.3g} >= 1: Arb's parameter series "
+                                                               "of q+1Fq needs |z| < 1"))
+    else:
+        cost = (200 + 8 * ctx.digits) * (K + 1) ** max(1, len(nonzero))
+        cands.append(Candidate("arb_direct", cost=cost, trust="numerically_enclosed",
+                               nodes=[PlanNode("evaluate", f"d^{K} pFq by polarization over Arb's parameter power "
+                                                           "series (acb_hypgeom_pfq_series_direct)",
+                                               identity="d^alpha F = sum_v (-1)^(K-|v|) prod binom(alpha, v) "
+                                                        "[t^K] F(x + v t)",
+                                               branch="|z| < 1 or p <= q (the defining series)", cost=cost)],
+                               reason="Arb's certified parameter series"))
+    # transport of the annihilator R_k (epsilon.pfq_parameter_derivative)
+    if p != q + 1:
+        cands.append(Candidate("parameter_derivative", "not_applicable", "path transport of the derivative's "
+                                                                         "annihilator: q+1Fq only"))
+    elif len(nonzero) != 1 or kz:
+        cands.append(Candidate("parameter_derivative", "not_applicable", "one parameter at a time (mixed "
+                                                                         "derivatives: not implemented)"))
+    elif zq is None or any(qqi(x) is None for x in (*a, *b)):
+        cands.append(Candidate("parameter_derivative", "not_applicable", "needs exact rational parameters and a "
+                                                                         "Gaussian rational z"))
+    elif zq == QQi(1):
+        cands.append(Candidate("parameter_derivative", "not_applicable", "z = 1 is a singular point"))
+    elif ctx.path is not None:
+        cands.append(Candidate("parameter_derivative", "not_applicable", "the principal branch only"))
+    else:
+        i, m = nonzero[0]
+        wrt = ("a", i) if i < p else ("b", i - p)
+        T0 = _Target(api.hypergeometricPFQ(a, b, z), hyper_spec((list(a), list(b), z)), "pfq", p, q, False, list(a),
+                     list(b), z, zq, zc, None)
+        cost = 4000 + _transport_cost(T0, ctx.digits) * (m + 1) ** 2
+        cands.append(Candidate("parameter_derivative", cost=cost, trust="numerically_enclosed",
+                               nodes=[PlanNode("operator", f"the annihilator R_{m} of d^{m}F/d{wrt[0]}{wrt[1] + 1}^{m} "
+                                                           "(R_k = R_(k-1)(shifted)[theta - 1] o L)",
+                                               identity="epsilon.pfq_parameter_derivative"),
+                                      PlanNode("transport", "certified transport of its local Frobenius data from 0 "
+                                                            "along the principal path",
+                                               branch="principal: cut z in (1, oo), continuous from below", cost=cost)],
+                               params={"wrt": wrt, "order": m},
+                               reason="parameter derivatives beyond Arb's disk by ODE transport (HG4)"))
+    best = None
+    for c in cands:
+        if not c.ok:
+            continue
+        if not ctx.allowed(c.method):
+            c.status, c.reason = "rejected", ctx.excluded_reason(c.method) + f" ({c.reason})"
+            continue
+        c.score = c.cost
+        if best is None or c.score < best.score:
+            best = c
+    for c in cands:
+        if c is best:
+            c.status = "chosen"
+        elif c.status == "applicable" and best is not None:
+            c.reason = f"costlier than {best.method}: {c.reason}"
+    plan = Plan(e, None, ctx.digits, ctx.goal, ctx.method, ctx.allow, ctx.certified, ctx.path, ctx.anchor, cands,
+                best, [], signature=("derivative", p, q))
+    plan.runner = _run_derivative
+    return plan
+
+
+def _run_derivative(plan, c, digits, crosscheck=False) -> _Out:
+    e = plan.target
+    steps = [n.text for n in c.nodes]
+    if c.method == "arb_direct":
+        b, _ = _escalate(lambda dd: ball_to_cball(api.evaluate(e, backend="arb", digits=dd)), digits, tries=2)
+        return _Out(b, steps)
+    from .epsilon import pfq_parameter_derivative
+    a, b, z, mu, nu, kz = derivative_target(e)
+    ball, _ = _escalate(lambda dd: pfq_parameter_derivative(a, b, z, c.params["wrt"], c.params["order"], digits=dd),
+                        digits, tries=3)
+    return _Out(ball, steps)
+
+
 _RUNNERS = {"arb_direct": _run_arb, "special_case": _run_special, "transformation": _run_transformation,
             "connection_value": _run_connection, "resonant_limit": _run_resonant, "asymptotic": _run_asymptotic,
-            "transport": _run_transport, "parameter_shifts": _run_shifts, "mpmath": _run_mpmath}
+            "transport": _run_transport, "parameter_shifts": _run_shifts, "mpmath": _run_mpmath,
+            "unit_argument": _run_unit, "divergent_summation": _run_divergent}

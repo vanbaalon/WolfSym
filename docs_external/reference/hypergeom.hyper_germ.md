@@ -106,6 +106,15 @@ except Exception as e:
 UnsupportedDomainError
 ```
 
+### Scripts
+
+```ws
+hyperGerm(hypergeometric2F1(1/3, 1/2, 1/5, z), 1/2, 20)
+```
+```text
+1.732780755293904267292662922808043338611
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

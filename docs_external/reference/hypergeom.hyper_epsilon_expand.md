@@ -65,6 +65,15 @@ E.trust, E.evaluate(r(1, 4), digits=15)[0]
 = ('holonomic', CBall([1.0986122886681096913952452 +/- 6.97e-26]))
 ```
 
+### Scripts
+
+```ws
+hyperEpsilonExpand(hypergeometric2F1(1, e, 1 + e, z), e, 2)
+```
+```text
+1 - e^2 * hpl(z, 0, 1) - e * log(1 - z)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

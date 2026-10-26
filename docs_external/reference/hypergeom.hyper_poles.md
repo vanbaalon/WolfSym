@@ -58,6 +58,15 @@ hyper_poles(hyper_family([c, b], [c], z), wrt=c).at(-1)
 = Removable, unless ['b ∈ ℤ≤0']
 ```
 
+### Scripts
+
+```ws
+hyperPoles(hypergeometric2F1(a, b, c, z), c)
+```
+```text
+HyperPoles(2F1([a, b]; [c]; z) in c: [PoleFamily(c = 0, -1, -2, ..., order 1)])
+```
+
 ## Algorithms and credits
 
 - Regularized families: DLMF 15.2.2, 15.2.3_5 (2F1~ at c = −m), 16.2.5; poles counted from the zeros of the

@@ -189,6 +189,12 @@ def _prepare(expr, z, substitutions):
         e = api.substitute(e, substitutions)
     heads = _heads(e)
     if z is not None:
+        if any(describe(h) is None for h in heads):
+            from .planner import derivative_target
+            if not (len(heads) == 1 and e == heads[0] and derivative_target(e) is not None):
+                raise NoCertifiedMethod("hyper_eval: z= applies to univariate heads (substitute the Appell "
+                                        "arguments instead)")
+            return api.rebuild(e, list(e.args[:-1]) + [api._as_expr(z, e.context)])
         args = {describe(h)[2] for h in heads}
         if len(args) == 1 and next(iter(args)).kind == "symbol":
             e = api.substitute(e, {next(iter(args)): api._as_expr(z, e.context)})
@@ -201,7 +207,8 @@ def _prepare(expr, z, substitutions):
 
 def hyper_eval(expr, z=None, digits: int = 30, substitutions=None, *, certified: bool = True, path=None,
                method: str = "auto", goal: str = "certified", allow=None, anchor="auto", plan=None,
-               cache: bool = False, crosscheck: bool = False) -> HyperResult:
+               cache: bool = False, crosscheck: bool = False, summation: str | None = None,
+               direction=None) -> HyperResult:
     """Evaluate a hypergeometric expression through the representation planner (hypergeom.planner).
 
     Returns a HyperResult: ``value`` (a certified Ball, or the exact number when the expression folds),
@@ -212,6 +219,9 @@ def hyper_eval(expr, z=None, digits: int = 30, substitutions=None, *, certified:
     ``z`` sets the heads' argument; ``substitutions`` maps symbols to values first; ``method``, ``goal``,
     ``allow``, ``anchor``, ``cache``: see hyper_plan; ``plan`` replays a recorded Plan; ``crosscheck=True`` adds
     independent checks (Euler quadrature of a shift anchor, the symbolic certificate, the resonant formula).
+    ``summation`` ("mb" or "borel") and ``direction``: the only way to a value of a divergent pFq (p > q + 1).
+    Appell heads (appellF1..F4) and parameter-derivative nodes (hypergeometricPFQDerivative, derivative heads of
+    0F1/1F1/2F1) are planned by their own graphs (hyper_plan).
     ``certified=True`` (default) never returns an unenclosed value: NoCertifiedMethod is raised when no certified
     route exists; ``certified=False`` admits a heuristic value (trust "heuristic", warning W_HEURISTIC).
     Raises errors.ParameterPole at a pole of the ordinary function."""
@@ -228,6 +238,8 @@ def hyper_eval(expr, z=None, digits: int = 30, substitutions=None, *, certified:
     heads = _heads(e)
     opts = dict(digits=digits, method=method, goal=goal, allow=allow, certified=certified, path=path, anchor=anchor,
                 cache=cache)
+    if summation is not None or direction is not None:
+        opts.update(summation=summation, direction=direction)
     if not heads:
         ep = EvalPlan(steps=["no hypergeometric head: Arb evaluation of the expression"], precision_digits=digits)
         ball = api.evaluate(e, backend="arb", digits=digits)
@@ -298,8 +310,17 @@ def _heads(e) -> list:
         if n in seen:
             continue
         seen.add(n)
-        if n.kind == "call" and describe(n) is not None:
+        if n.kind == "call" and (describe(n) is not None or _other_head(n)):
             out.append(n)
+            if _other_head(n):
+                continue
         if n.kind in ("call", "add", "mul", "pow"):
             stack.extend(n.args)
     return out
+
+
+def _other_head(n) -> bool:
+    """Appell heads and parameter-derivative nodes: planned as units (hyper_plan), not descended into."""
+    from .appell import is_appell
+    from .planner import derivative_target
+    return is_appell(n) or derivative_target(n) is not None

@@ -9,6 +9,7 @@
 #include "expr/traits.hpp"
 #include "integrate/rational.hpp"
 #include "hypergeom/heads.hpp"
+#include "hypergeom/appell.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -366,6 +367,9 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
         case Builtin::Hypergeometric1F1Regularized: case Builtin::HypergeometricU: case Builtin::Hypergeometric2F1:
         case Builtin::Hypergeometric2F1Regularized:  // d/dz (hypergeom/heads.cpp); parameters: a derivative head
             if (k + 1 == c.args.size()) return hypergeom::z_derivative(c, ctx);
+            break;
+        case Builtin::AppellF1: case Builtin::AppellF2: case Builtin::AppellF3: case Builtin::AppellF4:
+            if (Expr d = hypergeom::appell_partial(c, k, ctx)) return d;  // x, y; parameters: a derivative head
             break;
         case Builtin::ExpIntegralE:  // d/dz E_n(z) = -E_{n-1}(z)
             if (k == 1) return neg(call(c.head, {sub(x, one), c.args[1]}, ctx));

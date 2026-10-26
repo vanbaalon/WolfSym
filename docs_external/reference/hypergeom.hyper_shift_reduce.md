@@ -100,6 +100,15 @@ except Exception as e:
 SingularShiftOperator
 ```
 
+### Scripts
+
+```ws
+hyperShiftReduce(hypergeometric2F1(a, b, c, z), {1, 0, 0})
+```
+```text
+b * z * hypergeometric2F1(a + 1, b + 1, c + 1, z) / c + hypergeometric2F1(a, b, c, z)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

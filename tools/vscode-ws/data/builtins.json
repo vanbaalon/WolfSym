@@ -870,6 +870,18 @@
    "page": "algebra.md"
   },
   {
+   "name": "annihilator",
+   "summary": "The annihilating θ-operator of a hypergeometric family (HGE §5.1).",
+   "usage": [
+    [
+     "hypergeom.annihilator(F, variable=None)",
+     "the θ-operator L (θ = z d/dz) with L F = 0: θ ∏(θ + b_j − 1) − z ∏(θ + a_i) for pFq."
+    ]
+   ],
+   "example": "annihilator(F)",
+   "page": "hypergeom.annihilator.md"
+  },
+  {
    "name": "anticomm",
    "summary": "the anticommutator a b + b a of algebra elements or operators; symbolic for plain expressions.",
    "usage": [
@@ -904,6 +916,66 @@
    ],
    "example": "is_apart(apart(e, x), x)",
    "page": "apart.md"
+  },
+  {
+   "name": "appellF1",
+   "summary": "Appell's F1(a; b1, b2; c; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n (Mathematica AppellF1).",
+   "usage": [
+    [
+     "appellF1(a, b1, b2, c, x, y)",
+     "Appell's F1(a; b1, b2; c; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n (Mathematica AppellF1)."
+    ]
+   ],
+   "example": "appellF1(a, b1, b2, c, 0, 0)",
+   "page": "appellF1.md"
+  },
+  {
+   "name": "appellF1Slice",
+   "summary": "Appell F1 slice views (HG5 + HG6).",
+   "usage": [
+    [
+     "viz.appell_f1_slice(a, b1, b2, c)",
+     "Appell F1 on a real (x, y) slice with the singular locus and the convergence square, and the complex x-plane at fixed y0."
+    ]
+   ],
+   "example": "w = appellF1Slice(1/3, 1/2, 2/7, 5/4)",
+   "page": "viz.appell_f1_slice.md"
+  },
+  {
+   "name": "appellF2",
+   "summary": "Appell's F2(a; b1, b2; c1, c2; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c1)_m (c2)_n m! n!) x^m y^n (Mathematica AppellF2).",
+   "usage": [
+    [
+     "appellF2(a, b1, b2, c1, c2, x, y)",
+     "Appell's F2(a; b1, b2; c1, c2; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c1)_m (c2)_n m! n!) x^m y^n (Mathematica AppellF2)."
+    ]
+   ],
+   "example": "diff(appellF2(a, b1, b2, c1, c2, x, y), y)",
+   "page": "appellF2.md"
+  },
+  {
+   "name": "appellF3",
+   "summary": "Appell's F3(a1, a2; b1, b2; c; x, y) = Σ (a1)_m(a2)_n(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n (Mathematica AppellF3).",
+   "usage": [
+    [
+     "appellF3(a1, a2, b1, b2, c, x, y)",
+     "Appell's F3(a1, a2; b1, b2; c; x, y) = Σ (a1)_m(a2)_n(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n (Mathematica AppellF3)."
+    ]
+   ],
+   "example": "diff(appellF3(a, b, b1, b2, c, x, y), x)",
+   "page": "appellF3.md"
+  },
+  {
+   "name": "appellF4",
+   "summary": "Appell's F4(a, b; c1, c2; x, y) = Σ (a)_{m+n}(b)_{m+n}/((c1)_m (c2)_n m! n!) x^m y^n (Mathematica AppellF4).",
+   "usage": [
+    [
+     "appellF4(a, b, c1, c2, x, y)",
+     "Appell's F4(a, b; c1, c2; x, y) = Σ (a)_{m+n}(b)_{m+n}/((c1)_m (c2)_n m! n!) x^m y^n (Mathematica AppellF4)."
+    ]
+   ],
+   "example": "hyper_simplify(appellF4(R(1, 3), R(2, 5), R(3, 4), R(59, 60), R(-1, 2), R(1, 5)))",
+   "page": "appellF4.md"
   },
   {
    "name": "append",
@@ -1652,6 +1724,18 @@
    ],
    "example": "constantArray(0, 3)\nconstantArray(a, {2, 3})",
    "page": "constantArray.md"
+  },
+  {
+   "name": "contiguousRelation",
+   "summary": "Contiguous relations of a family (DLMF 15.5, 16.3), with an exact certificate.",
+   "usage": [
+    [
+     "hypergeom.contiguous_relation(F, shifts=None)",
+     "the linear relation with polynomial coefficients among r + 1 contiguous functions (default a − 1, a, a + 1), certified."
+    ]
+   ],
+   "example": "contiguous_relation(F)",
+   "page": "hypergeom.contiguous_relation.md"
   },
   {
    "name": "contourPlot",
@@ -2730,6 +2814,46 @@
    "page": "hyper.md"
   },
   {
+   "name": "hyperAsymptotic",
+   "summary": "Asymptotic expansions with sectors (HGE §7, §12.3).",
+   "usage": [
+    [
+     "hypergeom.hyper_asymptotic(F, z, limit='infinity', direction=0, terms=8)",
+     "the expansion of F as z → limit along ph z = direction: formal series, leading term, sector, connection constants, Stokes lines and a remainder bound (certified or heuristic)."
+    ]
+   ],
+   "example": "hyperAsymptotic(hypergeometricU(a, b, x), x, \"infinity\", 3)",
+   "page": "hypergeom.hyper_asymptotic.md"
+  },
+  {
+   "name": "hyperContinue",
+   "summary": "Analytic continuation along a path, with the sheet recorded (HGE §8.2-8.3, §12.4).",
+   "usage": [
+    [
+     "hypergeom.hyper_continue(germ, path, digits=None)",
+     "the germ continued along an exact ContinuationPath starting at its point; the sheet records the path class (germs at the same point with non-homotopic paths are unequal)."
+    ],
+    [
+     "hypergeom.hyper_continue(F, path)",
+     "the principal germ of F at path.start, continued."
+    ]
+   ],
+   "example": "hyperContinue(hypergeometric2F1(1, 1, 2, z), {1/2, 1 + I, 2}, 20)\nhyperContinue(hypergeometric2F1(1, 1, 2, z), {1/2, 1 - I, 2}, 20)",
+   "page": "hypergeom.hyper_continue.md"
+  },
+  {
+   "name": "hyperEpsilonExpand",
+   "summary": "eps-expansions of pFq into HPLs, MPLs and MZVs (HG4, H-B16).",
+   "usage": [
+    [
+     "hypergeom.hyper_epsilon_expand(F, eps, order)",
+     "the Laurent expansion in eps of pFq with parameters a_i0 + α_i eps, b_j0 + β_j eps: HPL coefficients (MZVs at z = 1) for integer base points, else a holonomic answer with certified numerics."
+    ]
+   ],
+   "example": "hyperEpsilonExpand(hypergeometric2F1(1, e, 1 + e, z), e, 2)",
+   "page": "hypergeom.hyper_epsilon_expand.md"
+  },
+  {
    "name": "hyperEval",
    "summary": "Certified evaluation of hypergeometric expressions through an explainable representation planner.",
    "usage": [
@@ -2744,6 +2868,30 @@
    ],
    "example": "# raises: the ordinary function at a pole raises; the regularized one is finite\nhyper_eval(hypergeometric2F1(1, 1, 0, x), z=Fraction(1, 2))",
    "page": "hyper_eval.md"
+  },
+  {
+   "name": "hyperExplorer",
+   "summary": "All views of a hypergeometric germ (HGE §15 item 10).",
+   "usage": [
+    [
+     "viz.hyper_explorer(F, path)",
+     "one linked document: plane with path, values, argument, certainty, sheets after loops and the monodromy matrix (and optionally Riemann sheets)."
+    ]
+   ],
+   "example": "v = hyperExplorer(hypergeometric2F1(1/3, 1/2, 5/4, z))",
+   "page": "viz.hyper_explorer.md"
+  },
+  {
+   "name": "hyperFast",
+   "summary": "Fast values of a head expression.",
+   "usage": [
+    [
+     "hyper_fast_eval(expr, z_values)",
+     "the fast path for a head with numeric parameters at the points z_values (the head's argument a symbol)."
+    ]
+   ],
+   "example": "hyperFast(hypergeometric2F1(1/3, 1/2, 5/4, 1/2))\nhyperFast(hypergeometric2F1(1/3, 1/2, 5/4, z), {1/2, 2 + I, -3})",
+   "page": "hypergeom.fast.hyper_fast_eval.md"
   },
   {
    "name": "hypergeometric0F1",
@@ -2830,6 +2978,18 @@
    "page": "hypergeometricPFQ.md"
   },
   {
+   "name": "hypergeometricPFQDerivative",
+   "summary": "Parameter derivatives of pFq as a node (HG4 head, Mathematica Derivative[{μ..}, {ν..}, 0][HypergeometricPFQ]).",
+   "usage": [
+    [
+     "hypergeom.pfq_derivative_node(mu, nu, a_list, b_list, z)",
+     "∂^μ1/∂a1^μ1 ⋯ ∂^νq/∂bq^νq pFq(a; b; z) as the derivative node hypergeometricPFQDerivative (the fixed heads' derivative heads for 0F1, 1F1, 2F1)."
+    ]
+   ],
+   "example": "to_mathematica(D)",
+   "page": "hypergeom.pfq_derivative_node.md"
+  },
+  {
    "name": "hypergeometricPFQRegularized",
    "summary": "ₚF_q(a; b; z)/∏Γ(bⱼ), finite at the lower-parameter poles.",
    "usage": [
@@ -2852,6 +3012,178 @@
    ],
    "example": "diff(hypergeometricU(a, b, x), x)",
    "page": "hypergeometricU.md"
+  },
+  {
+   "name": "hyperGerm",
+   "summary": "Germs of hypergeometric functions on the principal sheet (HGE §4.3, §8.3).",
+   "usage": [
+    [
+     "hypergeom.hyper_germ(F, at=z0, digits=30)",
+     "the principal germ of the hypergeometric function F at the exact point z0: the certified jet (F, F', …), its path from the root and its sheet."
+    ],
+    [
+     "hypergeom.hyper_germ(F, path=P)",
+     "the principal germ at P.start continued along P."
+    ]
+   ],
+   "example": "hyperGerm(hypergeometric2F1(1/3, 1/2, 1/5, z), 1/2, 20)",
+   "page": "hypergeom.hyper_germ.md"
+  },
+  {
+   "name": "hyperLaurent",
+   "summary": "Parameter Laurent jets (HGE §6.1, §6.3).",
+   "usage": [
+    [
+     "hypergeom.hyper_laurent(F, parameter, around, order=2)",
+     "the Laurent jet of F in ε = parameter − around: coefficients (functions of z) with closed forms where known, exact series and numerical values."
+    ]
+   ],
+   "example": "hyperLaurent(hypergeometric2F1(a, b, c, z), c, 0, -1)",
+   "page": "hypergeom.hyper_laurent.md"
+  },
+  {
+   "name": "hyperMonodromy",
+   "summary": "Monodromy matrices (HGE §8.3, H-B11).",
+   "usage": [
+    [
+     "hypergeom.hyper_monodromy(F, around=1, basepoint=None, basis='jets', digits=30)",
+     "the monodromy matrix of a loop around 0, 1 or 'infinity' (positive orientation), in jets at the base point or in the local Frobenius basis (basis='local')."
+    ]
+   ],
+   "example": "hyperMonodromy(hypergeometric2F1(1, 1, 2, z), 1, 15)",
+   "page": "hypergeom.hyper_monodromy.md"
+  },
+  {
+   "name": "hyperMonodromyPlot",
+   "summary": "Monodromy matrix display.",
+   "usage": [
+    [
+     "viz.hyper_monodromy_figure(F, around)",
+     "the certified monodromy matrix around a singular point, entries recognized where they are exact, radii in the metadata."
+    ]
+   ],
+   "example": "t = hyperMonodromyPlot(hypergeometric2F1(1/3, 1/2, 5/4, z), 1)",
+   "page": "viz.hyper_monodromy_figure.md"
+  },
+  {
+   "name": "hyperParameterLimit",
+   "summary": "Parameter limits, regularization and resonant limits (HGE §6.1-6.2, §12.2).",
+   "usage": [
+    [
+     "hypergeom.hyper_parameter_limit(F, {c: c0})",
+     "the limit at a parameter point: the value, the cancelled series (removable) or the closed form of a regularized family at a lower pole; ParameterPole for an ordinary function at a pole."
+    ],
+    [
+     "hypergeom.hyper_parameter_limit(F, constraint=c - a - b, value=m)",
+     "2F1 near z = 1 at the resonance c − a − b = m, the connection formula expanded as a whole (logarithms); `constraint=b - a` for z = ∞."
+    ]
+   ],
+   "example": "hyperParameterLimit(hypergeometric2F1Regularized(a, b, c, z), c -> 0)",
+   "page": "hypergeom.hyper_parameter_limit.md"
+  },
+  {
+   "name": "hyperPathPlot",
+   "summary": "Values along a continuation path.",
+   "usage": [
+    [
+     "viz.hyper_path_values(hp)",
+     "two figures: Re F, Im F, |F| along the path with the certified knots, and the continuous arg F."
+    ]
+   ],
+   "example": "r = hyperPathPlot(hypergeometric2F1(1/3, 1/2, 5/4, z), {0, 1/2 + I/2, 2})",
+   "page": "viz.hyper_path_values.md"
+  },
+  {
+   "name": "hyperPlan",
+   "summary": "The representation planner (HGE §10): an explicit graph of legal representations with costs, trust and reasons.",
+   "usage": [
+    [
+     "hyper_plan(F, digits=30, method='auto', goal='certified', allow=None, certified=True, path=None, anchor='auto')",
+     "the evaluation plan of one hypergeometric head: the chosen route, its nodes and the rejected alternatives."
+    ],
+    [
+     "hyper_plan(F, ..., summation=None, direction=None)",
+     "a divergent pFq is planned only under an explicit summation"
+    ]
+   ],
+   "example": "# raises: a genuine pole is not planned around\nhyper_plan(hypergeometric2F1(1, 1, 0, Fraction(1, 2)))",
+   "page": "hypergeom.hyper_plan.md"
+  },
+  {
+   "name": "hyperPlane",
+   "summary": "Complex plane with a continuation path (HG6).",
+   "usage": [
+    [
+     "viz.hyper_plane(F, path)",
+     "the complex plane of a germ: principal branch, singular points, cuts and the path with its winding word, segments colored by the certified radius."
+    ]
+   ],
+   "example": "q = hyperPlane(hypergeometric2F1(1/3, 1/2, 5/4, z))",
+   "page": "viz.hyper_plane.md"
+  },
+  {
+   "name": "hyperPlot",
+   "summary": "Complex plot of a hypergeometric head by the fast path (HG6).",
+   "usage": [
+    [
+     "viz.hyper_complex_plot(F, x=(-2.5, 2.5), y=(-2, 2))",
+     "the principal branch of a hypergeometric head over a rectangle (domain coloring by default), sampled by the fast path, with the singular points and the principal cuts."
+    ]
+   ],
+   "example": "p = hyperPlot(hypergeometric2F1(1/3, 1/2, 5/4, z), {-2, 2}, {-1, 1})",
+   "page": "viz.hyper_complex_plot.md"
+  },
+  {
+   "name": "hyperPoles",
+   "summary": "Poles of a hypergeometric family in a parameter (HGE §6.1).",
+   "usage": [
+    [
+     "hypergeom.hyper_poles(F, wrt=c)",
+     "the pole families of F in the parameter c; `.at(c0)` classifies a point as Regular, Removable, Pole(order) or Unknown."
+    ]
+   ],
+   "example": "hyper_poles(F, wrt=c)",
+   "page": "hypergeom.hyper_poles.md"
+  },
+  {
+   "name": "hyperRiemann",
+   "summary": "Riemann sheets of a hypergeometric function.",
+   "usage": [
+    [
+     "viz.hyper_riemann(F, sheets=3)",
+     "a Riemann-sheet view: the complex laboratory (viz.complex_lab with riemann=True) for an elementary closed form, else 3D sheets from the certified monodromy and FP64 transport."
+    ]
+   ],
+   "example": "u = hyperRiemann(hypergeometric2F1(1/3, 1/2, 5/4, z), 1)",
+   "page": "viz.hyper_riemann.md"
+  },
+  {
+   "name": "hyperSheets",
+   "summary": "Sheets reached by loops.",
+   "usage": [
+    [
+     "viz.hyper_sheets(F, around, loops=2)",
+     "the values at a base point after k = -loops..loops loops around a singular point, in the value plane."
+    ]
+   ],
+   "example": "s = hyperSheets(hypergeometric2F1(1/3, 1/2, 5/4, z), 1)",
+   "page": "viz.hyper_sheets.md"
+  },
+  {
+   "name": "hyperShiftReduce",
+   "summary": "Reduce an integer parameter shift to the jet basis [F, θF] (HG-05, HGE §5.2).",
+   "usage": [
+    [
+     "hypergeom.hyper_shift_reduce(F, shift)",
+     "F(params + shift) = Σ r_k θ^k F with rational coefficients r_k, the lattice path, its singular divisor and an exact certificate."
+    ],
+    [
+     "hypergeom.hyper_shift_reduce(F, shift, basis=[s1, s2])",
+     "the same in the basis of two shifted functions."
+    ]
+   ],
+   "example": "hyperShiftReduce(hypergeometric2F1(a, b, c, z), {1, 0, 0})",
+   "page": "hypergeom.hyper_shift_reduce.md"
   },
   {
    "name": "hyperSimplify",

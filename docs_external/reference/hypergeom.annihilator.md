@@ -51,6 +51,15 @@ annihilator(hyper_family([1, 1], [2], z)).apply(-log(1 - z)/z)
 = 0
 ```
 
+### Scripts
+
+```ws
+annihilator(hypergeometric2F1(a, b, c, z))
+```
+```text
+theta^2 * (1 - z) - a * b * z + theta * (c - a * z - b * z - 1)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

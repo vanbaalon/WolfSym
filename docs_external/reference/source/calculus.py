@@ -963,7 +963,10 @@ ENTRIES += [
 
     entry("evaluate_batch", [("evaluate_batch(outputs, inputs, points, digits=30, time_limit=None)",
                               "ball values of the outputs at each point (a row of values for the input symbols), with a status "
-                              "per point and output: a `BatchResult`.")],
+                              "per point and output: a `BatchResult`."),
+                             ("evaluate_batch(outputs, inputs, points, digits=12, backend='fast')",
+                              "hypergeometric heads with numeric parameters by the FP64 fast path (digits <= 15): estimated, "
+                              "not certified, with Arb for the points whose estimate is too large.")],
           details=["The semantics of `evaluate(..., backend=\"arb\")`. At each point the outputs share one evaluation of their common "
                    "subexpressions, and the precision is raised only for the outputs not yet accurate.",
                    "Statuses (`BATCH_STATUS`): `finite`; `domainInvalid` (undefined or outside the domain: arg(0), a real-only function "
@@ -977,12 +980,19 @@ ENTRIES += [
                    "values (0.1 is 3602879701896397/2^55).",
                    "Cancellation is cooperative: `time_limit` (seconds) or `interrupt_all()` stop the batch between points and inside "
                    "the evaluation of a point, and the entries not reached are `cancelled` (no exception). A single Arb call (one "
-                   "polylogarithm or η sum) is not interrupted."],
+                   "polylogarithm or η sum) is not interrupted.",
+                   "`backend='fast'` (opt-in, digits ≤ 15; wolfsymb.hypergeom.fast.fast_evaluate_batch): when every output is a "
+                   "hypergeometric head with numeric parameters, the FP64 polyalgorithm evaluates the points; fast points are "
+                   "`finite` with `certified=False` and the error estimate as radius, points whose estimate exceeds 10^-digits are "
+                   "recomputed by Arb (`certified=True`). Other outputs (or digits > 15) use the certified evaluator."],
           setup=SETUP,
           examples={"Basic examples": ["res = evaluate_batch([1 / (x - y), arg(x + I*y)], [x, y], [[1, 1], [0, 0], [-1, 0], [Fraction(1, 2), 2]])\nres",
                                        "res.status.tolist()", "res.message(1, 1)", "str(res.ball(2, 1))"],
                     "Scope": ["evaluate_batch([exp(x), floor(x)], [x], [[1 + 2j], [pi / 3]], digits=15).values",
-                              "evaluate_batch([hpl(x, 0, 1) * exp(x)], [x], [[Fraction(k, 7)] for k in range(1, 5000)], time_limit=0.05).counts()['cancelled'] > 0"]},
+                              "evaluate_batch([hpl(x, 0, 1) * exp(x)], [x], [[Fraction(k, 7)] for k in range(1, 5000)], time_limit=0.05).counts()['cancelled'] > 0"],
+                    "Options": ["r = evaluate_batch([hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(5, 4), x)], [x],\n"
+                                "                   [[0.5], [2.5], [-3]], digits=12, backend='fast')\n"
+                                "r.values.ravel(), r.certified.ravel()"]},
           algorithms=ARB_CREDITS,
           related=["evaluate", "Ball", "codegen.compile"], guides=G),
 ]

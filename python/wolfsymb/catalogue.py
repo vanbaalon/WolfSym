@@ -57,6 +57,9 @@ _HYP = dict(codegen_real=False, codegen_complex=False, diff="derivative head")
 _HYP_TRUST = ("certified by Arb (acb_hypgeom_0f1/1f1/u/2f1/pfq; 2F1 with the exact-integer-difference flags); "
               "terminating series summed exactly; the claims concern z: d/dz is a closed form, d/d(parameter) a "
               "derivative head; series in z at 0 from the coefficients, elsewhere from d/dz")
+_APPELL_TRUST = ("certified: the double series with a rigorous tail bound near the origin (cpp/holonomic horn_sum), "
+                 "elsewhere certified Pfaffian transport (wolfsymb.hypergeom, HG5); d/dx, d/dy closed forms, "
+                 "d/d(parameter) a derivative head; exact rational arguments outside the series region")
 _HYP_POLE = "; the ordinary function raises ParameterPole at a lower parameter 0, -1, -2, ... (unless the series terminates first)"
 _HYPERGEOMETRIC = [
     ("hypergeometric0F1", "Hypergeometric0F1", 2, "(b, z): entire in z" + _HYP_POLE, ""),
@@ -74,6 +77,15 @@ _HYPERGEOMETRIC = [
      "p = q + 1: cut z in (1, inf); p > q + 1 only terminating (NoCertifiedMethod otherwise)"),
     ("hypergeometricPFQRegularized", "HypergeometricPFQRegularized", -1, "pFq / prod Gamma(b_j), same layout",
      "p = q + 1: cut z in (1, inf)"),
+    # Appell's double hypergeometric functions: parameters first, the arguments x, y last
+    ("appellF1", "AppellF1", 6, "(a, b1, b2, c, x, y): Appell F1" + _HYP_POLE.replace("ordinary function", "function"),
+     "principal: radial continuation from the origin; cuts x, y in (1, inf), continuous from below, as Mathematica"),
+    ("appellF2", "AppellF2", 7, "(a, b1, b2, c1, c2, x, y): Appell F2", "principal: radial continuation; on a cut the "
+     "limit from below; singular locus x y (x - 1)(y - 1)(x + y - 1) = 0"),
+    ("appellF3", "AppellF3", 7, "(a1, a2, b1, b2, c, x, y): Appell F3", "principal: radial continuation; on a cut the "
+     "limit from below; Mathematica's AppellF3 is on other sheets outside max(|x|, |y|) < 1 (docs)"),
+    ("appellF4", "AppellF4", 6, "(a, b, c1, c2, x, y): Appell F4", "principal: radial continuation; real x, y > 0 with "
+     "sqrt(x) + sqrt(y) > 1 raise BranchRequired (the conic (1 - x - y)^2 = 4 x y)"),
 ]
 _SPECIAL = {
     "Gamma": _entry("Gamma", 1, "special", "C minus non-positive integers -> C",
@@ -154,7 +166,8 @@ _SPECIAL_008 = {
     "polyLog": _entry("PolyLog", 2, "special", "order s, argument z: C x C -> C", "principal: cut z in (1, inf)",
                       _ARB + " (acb_polylog); d/ds is a derivative head", **_NO_C),
     # hypergeometric functions (HG-01, docs/hypergeom-contract.md): parameters first, the argument z last
-    **{name: _entry(mma, arity, "special", domain, branch, _HYP_TRUST, **_HYP)
+    **{name: _entry(mma, arity, "special", domain, branch,
+                    _APPELL_TRUST if name.startswith("appell") else _HYP_TRUST, **_HYP)
        for name, mma, arity, domain, branch in _HYPERGEOMETRIC},
 }
 _PROJ_NOTE = "not holomorphic"

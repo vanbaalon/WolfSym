@@ -298,3 +298,21 @@ continuation or certification claim is made.
 
 The machine-readable validation record is
 [`visualization-stage7-acceptance.json`](visualization-stage7-acceptance.json).
+
+## Hypergeometric germs
+
+The browser evaluator has no hypergeometric heads (`viz.complex_plot(hypergeometric2F1(...))` refuses them), so
+hypergeometric functions get data-sampled views built on the fast double-precision path
+(`wolfsymb.hypergeom.fast`, Arb fallback, an error estimate and a status per point) and on the engine's certified
+continuation: `viz.hyper_complex_plot` (principal branch, singular points with local exponents, principal cuts),
+`viz.hyper_plane` / `viz.hyper_path` (a `ContinuationPath` with its winding word, segments colored by the certified
+ball radius), `viz.hyper_path_values`, `viz.hyper_certainty`, `viz.hyper_sheets` (values after k loops),
+`viz.hyper_monodromy_figure`, `viz.hyper_riemann` (this laboratory's Riemann view when the function has an
+elementary closed form such as 2F1(1,1;2;z) = −log(1−z)/z, else transported 3D sheets), `viz.hyper_explorer` (all
+of them in one document) and `viz.appell_f1_slice`. See [hypergeometric-visual.md](hypergeometric-visual.md).
+
+```python
+from wolfsymb import symbol, hypergeometric2F1, viz
+z = symbol("z")
+viz.hyper_explorer(hypergeometric2F1(1, 1, 2, z)).save("germ.html")
+```

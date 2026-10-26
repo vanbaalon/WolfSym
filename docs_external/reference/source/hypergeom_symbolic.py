@@ -463,3 +463,25 @@ ENTRIES += [
                                         "E.trust, E.evaluate(r(1, 4), digits=15)[0]"]},
           algorithms=EPS_ALG, related=["hypergeom.hyper_parameter_derivative", "zeta_reduce", "hpl"], guides=G),
 ]
+
+# top-level names (wolfsymb.annihilator, ...) and script names of the engine's symbolic functions
+_TOP = {
+    "hypergeom.annihilator": (["annihilator"], "annihilator(hypergeometric2F1(a, b, c, z))"),
+    "hypergeom.contiguous_relation": (["contiguous_relation", "contiguousRelation"],
+                                      "contiguousRelation(hypergeometric2F1(a, b, c, z))"),
+    "hypergeom.hyper_shift_reduce": (["hyper_shift_reduce", "hyperShiftReduce"],
+                                     "hyperShiftReduce(hypergeometric2F1(a, b, c, z), {1, 0, 0})"),
+    "hypergeom.hyper_poles": (["hyper_poles", "hyperPoles"], "hyperPoles(hypergeometric2F1(a, b, c, z), c)"),
+    "hypergeom.hyper_laurent": (["hyper_laurent", "hyperLaurent"],
+                                "hyperLaurent(hypergeometric2F1(a, b, c, z), c, 0, -1)"),
+    "hypergeom.hyper_parameter_limit": (["hyper_parameter_limit", "hyperParameterLimit"],
+                                        "hyperParameterLimit(hypergeometric2F1Regularized(a, b, c, z), c -> 0)"),
+    "hypergeom.hyper_epsilon_expand": (["hyper_epsilon_expand", "hyperEpsilonExpand"],
+                                       "hyperEpsilonExpand(hypergeometric2F1(1, e, 1 + e, z), e, 2)"),
+}
+for _e in ENTRIES:
+    if _e.name in _TOP:
+        _al, _ws = _TOP[_e.name]
+        _e.aliases = sorted(set(_e.aliases) | set(_al))
+        _e.examples.setdefault("Scripts", []).append("%ws\n" + _ws)
+del _e, _al, _ws

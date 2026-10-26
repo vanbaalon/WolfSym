@@ -452,6 +452,24 @@ private:
             const Head* base = function_head(n.args[0]->text, nargs);
             std::vector<Expr> args;
             for (size_t i = 2; i < n.args.size(); ++i) args.push_back(lower(n.args[i]));
+            // a built-in head at distinct symbols: differentiate, so closed forms (d/dz of 2F1, d/dx of AppellF1)
+            // come out as diff(...) would give them; parameters stay derivative heads
+            if (base->builtin != Builtin::None && orders.size() == args.size()) {
+                // every differentiated slot holds a symbol that no other argument depends on
+                bool distinct = true;
+                for (size_t i = 0; i < args.size() && distinct; ++i) {
+                    if (!orders[i]) continue;
+                    distinct = args[i].kind() == Kind::Symbol;
+                    for (size_t j = 0; j < args.size() && distinct; ++j)
+                        if (j != i && depends_on(args[j], args[i])) distinct = false;
+                }
+                if (distinct) {
+                    Expr body = call(base, args, ctx_);
+                    for (size_t i = 0; i < args.size(); ++i)
+                        for (int k = 0; k < orders[i]; ++k) body = diff(body, args[i]);
+                    return body;
+                }
+            }
             return call(ctx_->derivative(base, orders), args, ctx_);
         }
         if (o_.operation && operation_heads().count(h)) return o_.operation(n);
@@ -717,7 +735,8 @@ std::string full_form(const Expr& e) {
             if (c.head->is_derivative()) {
                 std::vector<std::string> o;
                 for (int k : c.head->orders) o.push_back(std::to_string(k));
-                return "Derivative[" + join(o) + "][" + c.head->name + "][" + join(args) + "]";
+                const char* bn = mma_builtin(c.head->name);  // Derivative[1, 0, 0, 0][Hypergeometric2F1]
+                return "Derivative[" + join(o) + "][" + (bn ? std::string(bn) : c.head->name) + "][" + join(args) + "]";
             }
             if (c.head->special == Special::HPL || c.head->special == Special::MPL) {
                 std::vector<std::string> word(args.begin() + 1, args.end());
@@ -1007,6 +1026,34 @@ private:
                 if (f.size() != 1 || f[0]->tag != F::Tag::Sym) fail("Derivative applies to a function name");
                 if (!op("[")) fail("Derivative[n][f] must be applied to arguments");
                 std::vector<F::Ref> args = bracket_args();
+                // Derivative[{m..}, {n..}, k][HypergeometricPFQ][{a..}, {b..}, z] -> hypergeometricPFQDerivative
+                // (p, q, m.., n.., a.., b.., z), differentiated k times in a symbol z (HG4 layout).
+                if (f[0]->text == "HypergeometricPFQ" && a.size() == 3 && args.size() == 3 && a[0]->is("seq") &&
+                    a[1]->is("seq") && args[0]->is("seq") && args[1]->is("seq")) {
+                    size_t p = args[0]->args.size(), q = args[1]->args.size();
+                    if (a[0]->args.size() != p || a[1]->args.size() != q)
+                        fail("Derivative[{m..}, {n..}, k][HypergeometricPFQ]: one order per parameter");
+                    std::vector<F::Ref> d{F::integer(std::to_string(p)), F::integer(std::to_string(q))};
+                    for (auto& o : a[0]->args) d.push_back(o);
+                    for (auto& o : a[1]->args) d.push_back(o);
+                    for (auto& o : d)
+                        if (o->tag != F::Tag::Int) fail("Derivative orders must be integers");
+                    d.insert(d.end(), args[0]->args.begin(), args[0]->args.end());
+                    d.insert(d.end(), args[1]->args.begin(), args[1]->args.end());
+                    d.push_back(args[2]);
+                    F::Ref r = F::compound("hypergeometricPFQDerivative", d);
+                    if (a[2]->tag != F::Tag::Int) fail("Derivative orders must be integers");
+                    long k = std::stol(a[2]->text);
+                    if (k < 0 || k > 10000) fail("derivative order out of range");
+                    if (k == 0) return r;
+                    if (args[2]->tag != F::Tag::Sym) fail("a z-derivative of HypergeometricPFQ at a point: write it with /.");
+                    std::vector<F::Ref> dd{r};
+                    for (long j = 0; j < k; ++j) dd.push_back(args[2]);
+                    return F::compound("diff", dd);
+                }
+                // Mathematica's built-in names (Hypergeometric2F1, AppellF1, ...) differentiate the native heads
+                if (Builtin fb = builtin_from_mathematica(f[0]->text); fb != Builtin::None)
+                    f[0] = F::sym(builtin_native_name(fb));
                 std::vector<F::Ref> d{f[0], F::compound("seq", a)};
                 d.insert(d.end(), args.begin(), args.end());
                 return F::compound("fderiv", d);

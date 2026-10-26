@@ -110,7 +110,7 @@ F.resonant_locus()['conditions']
 
 ## Related functions
 
-[`hypergeom.appell_f2`](hypergeom.appell_f2.md) · [`hypergeom.multi_eval`](hypergeom.multi_eval.md) · [`hypergeometric2F1`](hypergeometric2F1.md)
+[`appellF1`](appellF1.md) · [`hypergeom.appell_f2`](hypergeom.appell_f2.md) · [`hypergeom.multi_eval`](hypergeom.multi_eval.md) · [`hypergeometric2F1`](hypergeometric2F1.md)
 
 ## Guides
 

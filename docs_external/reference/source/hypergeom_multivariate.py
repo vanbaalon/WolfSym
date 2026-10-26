@@ -25,7 +25,9 @@ Values are certified: the multiple series near the origin with a rigorous tail b
 Pfaffian system along a polygon that avoids the singular locus (majorant bounds, as for univariate holonomic
 continuation). The principal value is the continuation along the radial path (the Mittag-Leffler star); a germ
 records its path and the winding numbers around every component, so loops give monodromy and non-homotopic
-paths give different sheets. Research release (HGE-1 §16): two and three variables, rank ≤ 5.
+paths give different sheets. Research release (HGE-1 §16): two and three variables, rank ≤ 5. The heads
+appellF1..appellF4 (Mathematica AppellF1..AppellF4) use this layer for their values outside the double series'
+region (evaluate, hyper_eval), with the cuts approached from below as in Mathematica.
 Gates: F1(x, 0) and F1(x, x) equal 2F1 to 60 digits inside and outside the unit polydisk; special-parameter
 reductions of F1, F2, F3, F4 to 2F1 at generic points outside the series regions agree with Arb to 58 digits;
 the published F2 values of HyperPrecision (2026) and the four F3 sheets of Bezuglov et al. (2026) are reproduced.
@@ -115,7 +117,7 @@ ENTRIES = [
           [("hypergeom.appell_f1(a, b1, b2, c)",
             "Appell F1(a; b1, b2; c; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n as a Horn series "
             "(parameters left out stay symbolic).")],
-          module=M, aliases=["AppellF1"],
+          module=M,
           summary="Appell's F1 (DLMF 16.13.1): rank 3, singular locus xy(x−1)(y−1)(x−y) = 0.",
           details=["Convergence max(|x|, |y|) < 1; the principal sheet is (C ∖ [1, ∞))² (the Euler-integral domain).",
                    "Reductions used as oracles: F1(x, 0) = 2F1(a, b1; c; x), F1(x, x) = 2F1(a, b1 + b2; c; x), "
@@ -132,11 +134,11 @@ ENTRIES = [
                               "1.25, -4), 25)"],
                     "Properties and relations": ["F.local_exponents()", "F.resonant_locus()['conditions']"]},
           trust="numerically_enclosed values; exact symbolic data", algorithms=ALG, status="experimental",
-          related=["hypergeom.appell_f2", "hypergeom.multi_eval", "hypergeometric2F1"], guides=G),
+          related=["appellF1", "hypergeom.appell_f2", "hypergeom.multi_eval", "hypergeometric2F1"], guides=G),
     entry("hypergeom.appell_f2",
           [("hypergeom.appell_f2(a, b1, b2, c1, c2)",
             "Appell F2(a; b1, b2; c1, c2; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/((c1)_m(c2)_n m! n!) x^m y^n.")],
-          module=M, aliases=["AppellF2"],
+          module=M,
           summary="Appell's F2 (DLMF 16.13.2): rank 4, convergence |x| + |y| < 1.",
           details=["Singular locus xy(x−1)(y−1)(x+y−1) = 0; principal sheet: 1 outside the parallelogram spanned by "
                    "0, x, y (for real points max(0, x) + max(0, y) < 1).",
@@ -152,7 +154,7 @@ ENTRIES = [
     entry("hypergeom.appell_f3",
           [("hypergeom.appell_f3(a1, a2, b1, b2, c)",
             "Appell F3(a1, a2; b1, b2; c; x, y) = Σ (a1)_m(a2)_n(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n.")],
-          module=M, aliases=["AppellF3"],
+          module=M,
           summary="Appell's F3 (DLMF 16.13.3): rank 4, singular locus xy(x−1)(y−1)(xy−x−y) = 0.",
           details=["The radial (principal) continuation can differ from Mathematica's AppellF3 off the real axis: at "
                    "(2 − i, 3 + i) the radial path gives Maple's value −1.8122092 + 0.3425970 i, Mathematica's "
@@ -167,7 +169,7 @@ ENTRIES = [
     entry("hypergeom.appell_f4",
           [("hypergeom.appell_f4(a, b, c1, c2)",
             "Appell F4(a, b; c1, c2; x, y) = Σ (a)_{m+n}(b)_{m+n}/((c1)_m(c2)_n m! n!) x^m y^n.")],
-          module=M, aliases=["AppellF4"],
+          module=M,
           summary="Appell's F4 (DLMF 16.13.4): rank 4, convergence √|x| + √|y| < 1.",
           details=["Singular locus xy((1 − x − y)² − 4xy) = 0; the radial path meets the conic for real x, y > 0 "
                    "with √x + √y > 1 (BranchRequired there).",

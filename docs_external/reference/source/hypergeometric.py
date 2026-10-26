@@ -24,6 +24,8 @@ Mathematica 15 to at least 45 digits, including the points on the cuts.
         ("Regularized forms", ["hypergeometric0F1Regularized", "hypergeometric1F1Regularized",
                                "hypergeometric2F1Regularized", "hypergeometricPFQRegularized"]),
         ("The engine", ["hyper", "hyper_eval", "hypergeom.hyper_plan", "hyper_simplify"]),
+        ("Appell functions", ["appellF1", "appellF2", "appellF3", "appellF4"]),
+        ("Parameter derivatives", ["hypergeom.pfq_derivative_node"]),
     ],
     tutorial="""
 ```python
@@ -420,3 +422,162 @@ ENTRIES = [
           aliases=["hyperSimplify"], related=["hyper", "hyper_eval", "simplify"], guides=G, algorithms=ARB,
           trust="exact rewriting with decided preconditions; each rule cross-checked numerically in the tests"),
 ]
+
+# ---------------------------------------------------------------------------------------------- Appell heads
+APPELL_SETUP = SETUP + "y, b1, b2, c1, c2 = symbols('y b1 b2 c1 c2')\nR = Fraction\n"
+APPELL_ALG = """
+- Values: the double series with a rigorous tail bound (cpp/holonomic/pfaffian.hpp horn_sum) near the origin;
+  elsewhere the HG5 Pfaffian continuation (wolfsymb.hypergeom.multi: Gröbner basis in the θ-algebra, exact
+  integrability check, certified Taylor transport with majorant bounds; M. Mezzarobba's NumGfun design) along the
+  radial path, called by the C++ evaluator through the numeric hook of wolfsymb.hypergeom.appell.
+- Identities: DLMF 16.13 (definitions, derivatives), 16.16 (reductions; Bailey's F4 product 16.16.6).
+- Oracle: Mathematica 15.0.1 (tests/fixtures/hypergeom/appell.json: 47/53/47/50 agreeing points for F1/F2/F3/F4 at
+  >= 28 digits; the disagreements are documented: Mathematica inaccurate (F1, 5 points, 9-26 digits), Mathematica's
+  AppellF3 on another sheet outside the unit bidisk (15 real points; Euler-integral quadratures confirm WolfSymb),
+  Mathematica unevaluated (F4 outside its series region)).
+"""
+APPELL_COMMON = [
+    "Principal value: the continuation of the double series along the radial path s (x, y), 0 < s <= 1 (the "
+    "Mittag-Leffler star of the origin). On a cut (a real point whose radial path meets the singular locus) the "
+    "value is the limit from below (Im x, Im y -> 0-), as Mathematica's AppellF1 and Hypergeometric2F1; a non-real "
+    "point whose radial path meets the locus raises BranchRequired (give a path to hyper_eval).",
+    "evaluate(..., backend='arb'): the double series (certified tail) when G max(|x|, |y|) <= 3/4 (G = 1 for F1, "
+    "F3; 2 for F2; 4 for F4), otherwise the certified Pfaffian continuation (exact Gaussian-rational arguments); "
+    "hyper_eval/hyper_plan explain the route (special_case, appell_series, pfaffian_transport, mpmath).",
+    "d/dx, d/dy are the Appell derivative formulas (a parameter raised by one); derivatives in the parameters are "
+    "derivative heads. hyper_simplify reduces to 2F1 where an identity holds on the whole principal sheet "
+    "(hypergeom.appell.RULES). Mathematica `AppellFk[...]` both ways, LaTeX F_k(...), FacetIR/CBOR/scripts "
+    "use the native name."]
+
+
+def appell(name, usage, details, basic, scope=(), props=(), issues=(), ws="", tex=""):
+    ex = {"Basic examples": list(basic)}
+    if scope:
+        ex["Scope"] = list(scope)
+    if props:
+        ex["Properties and relations"] = list(props)
+    if issues:
+        ex["Possible issues"] = list(issues)
+    if ws:
+        ex["Scripts"] = ["%ws\n" + ws]
+    return entry(name, usage, module="wolfsymb", details=list(details) + APPELL_COMMON, setup=APPELL_SETUP,
+                 examples=ex, algorithms=APPELL_ALG,
+                 errors={"E_BRANCH_REQUIRED": "a non-real point whose radial path meets the singular locus",
+                         "E_PARAMETER_POLE": "a lower parameter at a non-positive integer",
+                         "E_NO_CERTIFIED_METHOD": "symbolic or non-rational arguments outside the series region, a "
+                                                  "point on a singular component not through the origin"},
+                 related=["hyper_eval", "hyper_simplify", "hypergeom.multi_eval", "hypergeometric2F1"],
+                 guides=G + ["hypergeometric-multivariate"],
+                 trust="certified balls (double series or Pfaffian transport); Mathematica 15 comparison at >= 40 "
+                       "points per head")
+
+
+ENTRIES += [
+    appell("appellF1", [("appellF1(a, b1, b2, c, x, y)", "Appell's F1(a; b1, b2; c; x, y) = Σ (a)_{m+n}(b1)_m(b2)_n/"
+                                                          "((c)_{m+n} m! n!) x^m y^n (Mathematica AppellF1).")],
+           ["Singular locus x y (x − 1)(y − 1)(x − y) = 0; the principal sheet is (C ∖ [1, ∞))² with the cuts "
+            "approached from below. Reductions: F1(x, 0) = 2F1(a, b1; c; x), F1(x, x) = 2F1(a, b1 + b2; c; x), "
+            "F1(a; b1, b2; a; x, y) = (1 − x)^(−b1) (1 − y)^(−b2)."],
+           ["appellF1(a, b1, b2, c, 0, 0)", "diff(appellF1(a, b1, b2, c, x, y), x)",
+            "evaluate(appellF1(R(1, 3), R(1, 2), R(2, 7), R(5, 4), R(1, 10), R(1, 20)), backend='arb', digits=30)",
+            "evaluate(appellF1(R(1, 3), R(1, 2), R(2, 7), R(5, 4), -2, R(-3, 2)), backend='arb', digits=30)"],
+           scope=["# on the cut x > 1: the limit from below, as Mathematica\n"
+                  "evaluate(appellF1(R(1, 3), R(1, 2), R(2, 7), R(5, 4), 2, R(1, 2)), backend='arb', digits=20)",
+                  "print(hyper_eval(appellF1(R(1, 3), R(1, 2), R(2, 7), R(5, 4), -2, R(-3, 2)), digits=20).explain())",
+                  "to_mathematica(appellF1(a, b1, b2, c, x, y)), latex(appellF1(a, b1, b2, c, x, y))",
+                  "from_mathematica('Derivative[0, 0, 0, 0, 1, 0][AppellF1][a, b1, b2, c, x, y]')"],
+           props=["hyper_simplify(appellF1(a, b1, b2, c, x, x))", "hyper_simplify(appellF1(a, b1, b2, a, x, y))",
+                  "diff(appellF1(a, b1, b2, c, x, y), a)"],
+           issues=["# raises: c = -1 is a pole of the double series\n"
+                   "evaluate(appellF1(R(1, 3), R(1, 2), R(2, 7), -1, R(1, 3), R(1, 4)), backend='arb')"],
+           ws="appellF1(a, b1, b2, c, x, 0)\nhyperSimplify(appellF1(a, b1, b2, c, x, 0))\n"
+              "N(appellF1(1/3, 1/2, 2/7, 5/4, -2, -3/2), 20)", tex="F_1"),
+    appell("appellF2", [("appellF2(a, b1, b2, c1, c2, x, y)", "Appell's F2(a; b1, b2; c1, c2; x, y) = Σ (a)_{m+n}(b1)_m"
+                                                              "(b2)_n/((c1)_m (c2)_n m! n!) x^m y^n (Mathematica AppellF2).")],
+           ["Convergence |x| + |y| < 1; singular locus x y (x − 1)(y − 1)(x + y − 1) = 0. Reduction "
+            "F2(a; b1, b2; b1, c2; x, y) = (1 − x)^(−a) 2F1(a, b2; c2; y/(1 − x)) (y/(1 − x) avoids [1, ∞) on the "
+            "principal sheet)."],
+           ["diff(appellF2(a, b1, b2, c1, c2, x, y), y)",
+            "evaluate(appellF2(R(6, 5), R(7, 6), R(3, 2), R(-1, 2), R(-2, 7), R(-9, 4), R(-11, 6)), backend='arb', digits=20)"],
+           scope=["hyper_simplify(appellF2(a, b1, b2, b1, c2, x, y))",
+                  "# a real point on the cut x + y > 1: the limit from below\n"
+                  "evaluate(appellF2(R(1, 3), R(1, 2), R(2, 7), R(5, 4), R(3, 5), R(3, 4), R(1, 2)), backend='arb', digits=20)"],
+           issues=["# raises: a non-real point whose radial path meets x + y = 1 (BranchRequired)\n"
+                   "evaluate(appellF2(R(6, 5), R(7, 6), R(3, 2), R(-1, 2), R(-2, 7), 2 - I, 3 + I), backend='arb')"],
+           ws="N(appellF2(6/5, 7/6, 3/2, -1/2, -2/7, -9/4, -11/6), 15)", tex="F_2"),
+    appell("appellF3", [("appellF3(a1, a2, b1, b2, c, x, y)", "Appell's F3(a1, a2; b1, b2; c; x, y) = Σ (a1)_m(a2)_n"
+                                                              "(b1)_m(b2)_n/((c)_{m+n} m! n!) x^m y^n (Mathematica AppellF3).")],
+           ["Singular locus x y (x − 1)(y − 1)(x y − x − y) = 0. Mathematica's AppellF3 outside max(|x|, |y|) < 1 is "
+            "often another sheet: at (2 − i, 3 + i) the radial value is Maple's −1.8122092 + 0.3425970 i, Mathematica "
+            "prints −3.7786647 + 3.9434886 i (one more loop around y = 1; Bezuglov et al. 2026); on 15 of 16 real "
+            "comparison points outside the unit bidisk Mathematica disagrees with both lateral limits of the radial "
+            "continuation, which Euler-type integrals confirm."],
+           ["evaluate(appellF3(1, R(1, 2), R(1, 3), R(1, 4), R(1, 5), 2 - I, 3 + I), backend='arb', digits=15)",
+            "diff(appellF3(a, b, b1, b2, c, x, y), x)", "hyper_simplify(appellF3(a, b, b1, b2, c, 0, y))"],
+           ws="N(appellF3(1, 1/2, 1/3, 1/4, 1/5, 1/3, -1/4), 15)", tex="F_3"),
+    appell("appellF4", [("appellF4(a, b, c1, c2, x, y)", "Appell's F4(a, b; c1, c2; x, y) = Σ (a)_{m+n}(b)_{m+n}/"
+                                                          "((c1)_m (c2)_n m! n!) x^m y^n (Mathematica AppellF4).")],
+           ["Convergence √|x| + √|y| < 1; singular locus x y ((1 − x − y)² − 4 x y) = 0; real x, y > 0 with "
+            "√x + √y > 1 raise BranchRequired (the radial path meets the conic). Bailey's reduction "
+            "F4(a, b; c, a + b − c + 1; X(1 − Y), Y(1 − X)) = 2F1(a, b; c; X) 2F1(a, b; a + b − c + 1; Y) is applied by "
+            "hyper_simplify for real rational x, y on the principal sheet."],
+           ["evaluate(appellF4(R(1, 3), R(2, 5), R(3, 4), R(5, 6), R(1, 10), R(1, 20)), backend='arb', digits=25)",
+            "evaluate(appellF4(R(1, 3), R(2, 5), R(3, 4), R(5, 6), -3, -2), backend='arb', digits=20)",
+            "hyper_simplify(appellF4(R(1, 3), R(2, 5), R(3, 4), R(59, 60), R(-1, 2), R(1, 5)))"],
+           ws="N(appellF4(1/3, 2/5, 3/4, 5/6, -3, -2), 15)", tex="F_4"),
+    entry("hypergeom.pfq_derivative_node",
+          [("hypergeom.pfq_derivative_node(mu, nu, a_list, b_list, z)",
+            "∂^μ1/∂a1^μ1 ⋯ ∂^νq/∂bq^νq pFq(a; b; z) as the derivative node hypergeometricPFQDerivative (the fixed "
+            "heads' derivative heads for 0F1, 1F1, 2F1).")],
+          module="wolfsymb.hypergeom", aliases=["hypergeometricPFQDerivative"],
+          summary="Parameter derivatives of pFq as a node (HG4 head, Mathematica Derivative[{μ..}, {ν..}, 0][HypergeometricPFQ]).",
+          details=["Layout hypergeometricPFQDerivative(p, q, μ1..μp, ν1..νq, a1..ap, b1..bq, z) (version 1 of the head). "
+                   "Values: Arb's parameter power series inside the disk (or p ≤ q); for q+1Fq with |z| ≥ 1 the planner's "
+                   "parameter_derivative route (path transport of the derivative's annihilator, one parameter at a time).",
+                   "Mathematica round trip: to_mathematica prints Derivative[{μ..}, {ν..}, 0][HypergeometricPFQ][{a..}, "
+                   "{b..}, z]; from_mathematica reads it back (a z-order k > 0 becomes diff(node, z, k))."],
+          setup=SETUP + "from wolfsymb.hypergeom import pfq_derivative_node, hyper_eval\nR = Fraction\n",
+          examples={"Basic examples": ["D = pfq_derivative_node([1, 0, 0], [0, 0], [a, R(1, 2), R(1, 4)], [R(3, 2), R(7, 4)], z)\nD",
+                                       "to_mathematica(D)", "from_mathematica(to_mathematica(D)) == D"],
+                    "Scope": ["hyper_eval(pfq_derivative_node([1, 0, 0], [0, 0], [R(1, 3), R(1, 2), R(1, 4)], [R(3, 2), R(7, 4)], 2), digits=20).method"],
+                    "Scripts": ["%ws\nhypergeometricPFQDerivative({1, 0, 0}, {0, 0}, {a, 1/2, 1/4}, {3/2, 7/4}, z)"]},
+          related=["hypergeom.hyper_parameter_derivative", "hyper_eval"],
+          guides=G, trust="exact construction; values certified (Arb or transport)"),
+]
+
+# the integration's options, aliases and script examples on the engine records
+for _e in ENTRIES:
+    if _e.name == "hyper_eval":
+        _e.options = dict(_e.options or {})
+        _e.options["summation"] = {"type": "str | None", "default": None,
+                                   "doc": "'mb' or 'borel': the only door to a divergent pFq (p > q + 1)"}
+        _e.options["direction"] = {"type": "str | float | None", "default": None,
+                                   "doc": "'above'/'below' on the Stokes line (MB), the ray angle (Borel)"}
+        _e.examples.setdefault("Options", []).append(
+            "hyper_eval(hyper([Fraction(1, 3), Fraction(1, 2)], [], Fraction(1, 2)), summation='mb', direction='below').method")
+    if _e.name == "hypergeom.hyper_plan":
+        _e.aliases = sorted(set(_e.aliases) | {"hyper_plan", "hyperPlan"})
+        _e.usage = list(_e.usage) + [("hyper_plan(F, ..., summation=None, direction=None)",
+                                      "a divergent pFq is planned only under an explicit summation")]
+        _e.details = list(_e.details) + [
+            "Edges added by the integration: unit_argument (q+1Fq, p >= 3, with 0 < |1 - z| < 1/2: the Frobenius basis "
+            "at 1 with certified connection constants, asymptotics.pfq_near_one - faster than transport there), "
+            "divergent_summation (p > q + 1 only with summation='mb' (certified for p = q + 2) or 'borel' "
+            "(heuristic)), parameter_derivative (hypergeometricPFQDerivative and derivative heads of 0F1/1F1/2F1 at "
+            "|z| >= 1: path transport of the derivative's annihilator), and the Appell graph (special_case, "
+            "appell_series, pfaffian_transport, mpmath) for appellF1..F4."]
+        _e.options = dict(_e.options or {})
+        _e.options["summation"] = {"type": "str | None", "default": None, "doc": "'mb' or 'borel' (divergent pFq)"}
+        _e.options["direction"] = {"type": "str | float | None", "default": None,
+                                   "doc": "the side of the Stokes line (MB) or the Borel ray"}
+        _e.examples.setdefault("Options", []).append(
+            "hyper_plan(hyper([Fraction(1, 3), Fraction(1, 2)], [], Fraction(1, 2)), summation='mb', direction='above').method")
+        _e.examples.setdefault("Scope", []).extend([
+            "# q+1Fq next to z = 1: the Frobenius basis at 1 (unit_argument)\n"
+            "hyper_plan(hyper([Fraction(1, 3), Fraction(1, 2), Fraction(1, 4)], [Fraction(3, 2), Fraction(7, 4)], Fraction(999, 1000))).method",
+            "# a parameter derivative beyond the disk\n"
+            "hyper_plan(substitute(diff(hyper([a, Fraction(1, 2), Fraction(1, 4)], [Fraction(3, 2), Fraction(7, 4)], 2), a), {a: Fraction(1, 3)})).method",
+            "# Appell heads: their own graph\n"
+            "hyper_plan(appellF4(Fraction(1, 3), Fraction(2, 5), Fraction(3, 4), Fraction(5, 6), -3, -2)).method"])
+        _e.examples["Scripts"] = ["%ws\nhyperPlan(hypergeometricPFQ({1/3, 1/2, 1/4}, {3/2, 7/4}, 999/1000), 20)"]
+del _e

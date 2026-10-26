@@ -123,6 +123,10 @@ enum class Builtin : uint8_t {
     // The variadic pFq is the reserved head hypergeometricPFQ (Special::PFQ). Rules in hypergeom/heads.cpp.
     Hypergeometric0F1, Hypergeometric0F1Regularized, Hypergeometric1F1, Hypergeometric1F1Regularized, HypergeometricU,
     Hypergeometric2F1, Hypergeometric2F1Regularized,
+    // Appell's double hypergeometric functions (Mathematica AppellF1..AppellF4, argument order as Mathematica):
+    // F1(a, b1, b2, c, x, y), F2(a, b1, b2, c1, c2, x, y), F3(a1, a2, b1, b2, c, x, y), F4(a, b, c1, c2, x, y).
+    // Rules in hypergeom/appell.cpp.
+    AppellF1, AppellF2, AppellF3, AppellF4,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their

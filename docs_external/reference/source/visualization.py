@@ -829,6 +829,9 @@ HAND = [
 
 # Names documented elsewhere in this file (Python exports and combined script pages)
 SPECIAL_VIZ = {"plot", "explore", "slider", "sample_plot", "enclosure_plot"}
+# HG6 hypergeometric visual analysis: documented in hypergeom_visual.py
+SPECIAL_VIZ |= {"hyper_complex_plot", "hyper_plot", "hyper_path", "hyper_plane", "hyper_path_values", "hyper_certainty",
+                "hyper_monodromy_figure", "hyper_sheets", "hyper_riemann", "hyper_explorer", "appell_f1_slice"}
 
 HAND.append(V(
     "Figure",

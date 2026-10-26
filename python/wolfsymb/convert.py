@@ -86,6 +86,7 @@ _SAME = {
     "HypergeometricU": "hypergeometricU", "Hypergeometric2F1": "hypergeometric2F1",
     "Hypergeometric2F1Regularized": "hypergeometric2F1Regularized", "HypergeometricPFQ": "hypergeometricPFQ",
     "HypergeometricPFQRegularized": "hypergeometricPFQRegularized",
+    "AppellF1": "appellF1", "AppellF2": "appellF2", "AppellF3": "appellF3", "AppellF4": "appellF4",
     "StringJoin": "stringJoin", "ToString": "toString", "Not": "not", "Outer": "outer",
     "ConstantArray": "constantArray", "Array": "array", "Fold": "fold", "Nest": "nest",
     "NestList": "nestList", "Accumulate": "accumulate", "Differences": "differences", "Riffle": "riffle",
@@ -351,10 +352,25 @@ def composition(fs):
 def conv_apply(h, args):
     """f[a][b] and derivatives: Derivative[n][f][x] -> diff(f(x), x, n)."""
     if h.get("head") == "Call" and h["args"][0].get("head") == "Derivative":
-        orders = [int(o["value"]) for o in h["args"][0]["args"]]
         f = h["args"][1]
+        dargs = h["args"][0]["args"]
+        if f == S("HypergeometricPFQ") and len(dargs) == 3 and len(args) == 3 and \
+                all(d.get("head") == "List" for d in dargs[:2]) and all(a.get("head") == "List" for a in args[:2]):
+            # Derivative[{m..}, {n..}, k][HypergeometricPFQ][{a..}, {b..}, z] (HG4 parameter derivatives)
+            node = C("hypergeometricPFQDerivative", conv(dargs[0]), conv(dargs[1]), conv(args[0]), conv(args[1]),
+                     conv(args[2]))
+            k = int(dargs[2]["value"]) if dargs[2].get("atom") == "int" else None
+            if k is None:
+                raise Untranslatable("Derivative orders must be integers")
+            if k == 0:
+                return node
+            if args[2].get("atom") != "sym":
+                raise Untranslatable("a derivative at a point: write it with /.")
+            return C("diff", node, *[conv(args[2])] * k)
+        orders = [int(o["value"]) for o in dargs]
         if f.get("atom") == "sym" and len(args) == len(orders):
-            call = C(ident(f["value"]), *[conv(a) for a in args])
+            name = _SAME.get(f["value"], ident(f["value"]))     # Hypergeometric2F1, AppellF1: the native heads
+            call = C(name, *[conv(a) for a in args])
             plan = []
             for a, k in zip(args, orders):
                 if k:

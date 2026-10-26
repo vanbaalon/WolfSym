@@ -331,3 +331,23 @@ ENTRIES = [
                   "E_BRANCH_REQUIRED": "a non-principal branch (continue the germ instead)"},
           algorithms=ASY_ALG, related=["hypergeom.hyper_connection_matrix", "hypergeom.hyper_germ"], guides=G),
 ]
+
+# top-level names (wolfsymb.hyper_germ, ...) and script names of the engine's continuation functions
+_TOP = {
+    "hypergeom.hyper_germ": (["hyper_germ", "hyperGerm"], "hyperGerm(hypergeometric2F1(1/3, 1/2, 1/5, z), 1/2, 20)"),
+    "hypergeom.hyper_continue": (["hyper_continue", "hyperContinue"],
+                                 "hyperContinue(hypergeometric2F1(1, 1, 2, z), {1/2, 1 + I, 2}, 20)\n"
+                                 "hyperContinue(hypergeometric2F1(1, 1, 2, z), {1/2, 1 - I, 2}, 20)"),
+    "hypergeom.hyper_monodromy": (["hyper_monodromy", "hyperMonodromy"],
+                                  "hyperMonodromy(hypergeometric2F1(1, 1, 2, z), 1, 15)"),
+    "hypergeom.hyper_asymptotic": (["hyper_asymptotic", "hyperAsymptotic"],
+                                   "hyperAsymptotic(hypergeometricU(a, b, x), x, \"infinity\", 3)"),
+    "hypergeom.ContinuationPath": (["ContinuationPath"], None),
+}
+for _e in ENTRIES:
+    if _e.name in _TOP:
+        _al, _ws = _TOP[_e.name]
+        _e.aliases = sorted(set(_e.aliases) | set(_al))
+        if _ws:
+            _e.examples.setdefault("Scripts", []).append("%ws\n" + _ws)
+del _e, _al, _ws

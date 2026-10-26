@@ -69,6 +69,15 @@ except Exception as e:
 ParameterPole
 ```
 
+### Scripts
+
+```ws
+hyperParameterLimit(hypergeometric2F1Regularized(a, b, c, z), c -> 0)
+```
+```text
+a * b * z * hypergeometric2F1Regularized(a + 1, b + 1, 2, z)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

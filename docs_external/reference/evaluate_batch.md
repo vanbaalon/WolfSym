@@ -2,6 +2,9 @@
 
 > `evaluate_batch(outputs, inputs, points, digits=30, time_limit=None)`  
 > ball values of the outputs at each point (a row of values for the input symbols), with a status per point and output: a `BatchResult`.
+>
+> `evaluate_batch(outputs, inputs, points, digits=12, backend='fast')`  
+> hypergeometric heads with numeric parameters by the FP64 fast path (digits <= 15): estimated, not certified, with Arb for the points whose estimate is too large.
 
 *Module:* `wolfsymb`
 
@@ -12,6 +15,7 @@
 - `BatchResult`: numpy arrays `values` (complex midpoints, NaN unless finite or precisionExhausted), `radius`, `status`, `certified` (False where an η tail was only estimated), of shape (points, outputs); `ball(i, j)`, `status_name(i, j)`, `message(i, j)`, `counts()`.
 - Point values: exact numbers or closed expressions (π/3); Python and numpy floats are taken as their exact binary values (0.1 is 3602879701896397/2^55).
 - Cancellation is cooperative: `time_limit` (seconds) or `interrupt_all()` stop the batch between points and inside the evaluation of a point, and the entries not reached are `cancelled` (no exception). A single Arb call (one polylogarithm or η sum) is not interrupted.
+- `backend='fast'` (opt-in, digits ≤ 15; wolfsymb.hypergeom.fast.fast_evaluate_batch): when every output is a hypergeometric head with numeric parameters, the FP64 polyalgorithm evaluates the points; fast points are `finite` with `certified=False` and the error estimate as radius, points whose estimate exceeds 10^-digits are recomputed by Arb (`certified=True`). Other outputs (or digits > 15) use the certified evaluator.
 
 ## Examples
 
@@ -63,12 +67,25 @@ evaluate_batch([hpl(x, 0, 1) * exp(x)], [x], [[Fraction(k, 7)] for k in range(1,
 = True
 ```
 
+### Options
+
+```python
+r = evaluate_batch([hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(5, 4), x)], [x],
+                   [[0.5], [2.5], [-3]], digits=12, backend='fast')
+r.values.ravel(), r.certified.ravel()
+```
+```text
+= (array([1.08837484+0.j        , 1.00947586-0.50343207j,
+       0.80558898+0.j        ]), array([False, False, False]))
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `digits` | int | `30` | correct significant digits of numerical results |
+| `digits` | int | `30` | ``backend="fast"`` (opt-in, ``digits`` <= 15): outputs that are hypergeometric heads with numeric parameters go through the FP64 fast path (wolfsymb.hypergeom.fast.fast_evaluate_batch): fast points are ``finite`` with ``certified=False`` and the error estimate as radius, points whose estimate is too large are recomputed by Arb (certified); any other output, or digits > 15, uses the certified evaluator as with ``backend="arb"``. |
 | `time_limit` | float \| None | `None` | Cancellation is cooperative: ``time_limit`` (seconds) or ``interrupt_all()`` stop the batch between points and inside the evaluation of a point, and the entries not reached are ``cancelled`` (no exception). |
+| `backend` | str | `'arb'` | The semantics are those of ``evaluate(..., backend="arb")``; at each point the outputs share one evaluation of their common subexpressions and the precision is raised only for those not yet accurate. Values are exact numbers or closed expressions (pi/3); Python and numpy floats are taken as their exact binary values. |
 
 ## Algorithms and credits
 

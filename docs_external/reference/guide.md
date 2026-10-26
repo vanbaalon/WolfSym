@@ -26,6 +26,7 @@ hypergeometric: Hypergeometric functions
 hypergeometric-continuation: Hypergeometric continuation, monodromy and asymptotics
 hypergeometric-multivariate: Multivariate hypergeometric functions (Appell, Lauricella, Horn)
 hypergeometric-symbolic: Hypergeometric shifts, poles and limits
+hypergeometric-visual: Hypergeometric functions: fast batches, plots and visual analysis
 integration: Integration and elliptic integrals
 polynomials: Polynomials, rational functions, linear systems and code generation
 script-language: Scripts: the language

@@ -220,6 +220,23 @@ Divergent values such as `polylog.hpl([1], 1)` or `zeta(1, 2)` raise
 alternating sign in that slot. `zeta(s)` with one argument is still the Riemann
 zeta function. Benchmarks: `python tests/benchmarks/bench_polylog.py`.
 
+## Hypergeometric functions
+
+The heads 0F1, 1F1, U, 2F1, pFq (with their regularized forms) and Appell F1–F4 have Mathematica's names and
+principal values; `hyper_eval` plans each evaluation (Arb, transformations, parameter shifts, ODE transport,
+expansions, unit-argument and Appell routes) and labels the result with its trust; germs, continuation paths,
+monodromy, ε-expansions and Mellin–Barnes representations are part of the engine. See
+[hypergeometric.md](hypergeometric.md) (user guide with the H-B01…H-B18 benchmark table) and
+[hypergeometric-visual.md](hypergeometric-visual.md) (fast FP64 path and plots).
+
+```python
+from fractions import Fraction as R
+from wolfsymb import hyper, hyper_eval, hyper_plan, appellF1, symbols
+z = symbols("z")
+hyper_eval(hyper([R(1, 3), R(1, 2), R(1, 4)], [R(3, 2), R(7, 4)], R(999, 1000)), digits=20).method   # 'unit_argument'
+hyper_plan(appellF1(R(1, 3), R(1, 2), R(2, 7), R(5, 4), -2, R(-3, 2))).method                     # 'pfaffian_transport'
+```
+
 ## Numerics and code generation
 
 ```python

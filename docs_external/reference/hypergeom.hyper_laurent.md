@@ -59,6 +59,15 @@ except Exception as e:
 ParameterPole
 ```
 
+### Scripts
+
+```ws
+hyperLaurent(hypergeometric2F1(a, b, c, z), c, 0, -1)
+```
+```text
+a * b * z * hypergeometric2F1(a + 1, b + 1, 2, z) / eps
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

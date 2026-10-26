@@ -25,8 +25,16 @@ def hyper_simplify(expr, max_degree: int = 200, explain: bool = False):
     """Rewrite hypergeometric heads by special cases with checked preconditions: terminating series as
     polynomials (degree <= max_degree), elementary, Bessel, error-function, incomplete-gamma and elliptic closed
     forms, Gauss's sum at z = 1 (Re(c - a - b) > 0), Kummer's theorem at z = -1, the z = 1/2 theorems.
-    ``explain=True`` returns (expr, [(head, rules), ...]); the rules are listed in hypergeom.special.RULES."""
-    return _special.simplify(expr, max_degree=max_degree, explain=explain)
+    Appell heads first reduce to 2F1 where an exact identity holds on the principal sheet (F(x, 0), F1 on the
+    diagonal x = y, F1 with a = c, F2 with b_i = c_i, Bailey's F4 product; hypergeom.appell.RULES).
+    ``explain=True`` returns (expr, [(head, rules), ...]); the rules are listed in hypergeom.special.RULES and
+    hypergeom.appell.RULES."""
+    from .appell import simplify_appell
+    e, log1 = simplify_appell(expr, explain=True)
+    if not explain:
+        return _special.simplify(e, max_degree=max_degree)
+    out, log2 = _special.simplify(e, max_degree=max_degree, explain=True)
+    return out, log1 + log2
 
 
 __all__ += ["hyper", "hyper_eval", "hyper_simplify", "HyperResult", "EvalPlan"]
@@ -93,3 +101,36 @@ __all__ += ["UnitArgument", "hyper_unit_argument", "pfq_near_one", "buhring_coef
             "hyper_mb_value", "hyper_divergent", "hyper_formal_series", "FormalSeries", "DivergentValue",
             "EpsilonExpansion", "hyper_epsilon_expand", "hyper_parameter_derivative", "pfq_parameter_derivative",
             "hyper_parameter_series"]
+
+# ---- integration: Appell heads appellF1..appellF4 in the core (C++ heads; values: double series or the HG5 Pfaffian
+# continuation through the evaluator's numeric hook), their reductions in hyper_simplify and their planner graph
+# (appell.py); parameter-derivative nodes and divergent summations in the planner (planner.py).
+from .appell import APPELL_HEADS, describe_appell, appell_series, plan_appell
+from .planner import derivative_target
+
+
+def pfq_derivative_node(mu, nu, a_list, b_list, z):
+    """d^mu1/da1^mu1 ... d^nuq/dbq^nuq pFq(a; b; z) as the derivative node (hypergeometricPFQDerivative; the fixed
+    heads' derivative heads for (p, q) in {(0, 1), (1, 1), (2, 1)}); Mathematica
+    Derivative[{mu..}, {nu..}, 0][HypergeometricPFQ][{a..}, {b..}, z]."""
+    from .epsilon import _derivative_node
+    from .continuation import hyper_spec
+    a_list, b_list = list(a_list), list(b_list)
+    if len(mu) != len(a_list) or len(nu) != len(b_list):
+        from ..errors import UnsupportedDomainError
+        raise UnsupportedDomainError("pfq_derivative_node: one order per parameter")
+    return _derivative_node(hyper_spec((a_list, b_list)), [int(m) for m in mu], [int(n) for n in nu], z)
+
+
+__all__ += ["APPELL_HEADS", "describe_appell", "appell_series", "plan_appell", "derivative_target",
+            "pfq_derivative_node"]
+
+# ---- HG6: the fast FP64 path (fast.py, cpp/hypergeom/fast.cpp): conformal/transformation polyalgorithm with error
+# estimates and Arb fallback, vectorised over arrays, batch evaluation with cached plans; plots in viz.hypergeometric.
+from .fast import (hyper_fast, hyp2f1_fast, hyp1f1_fast, hypu_fast, hyp0f1_fast, hyppfq_fast, fast_reference, fast_head,
+                   hyper_fast_eval, hyper_fast_function, fast_evaluate_batch, FastResult, FastPlanCache, FAST_STATUS,
+                   FAST_METHODS)
+
+__all__ += ["hyper_fast", "hyp2f1_fast", "hyp1f1_fast", "hypu_fast", "hyp0f1_fast", "hyppfq_fast", "fast_reference",
+            "fast_head", "hyper_fast_eval", "hyper_fast_function", "fast_evaluate_batch", "FastResult", "FastPlanCache",
+            "FAST_STATUS", "FAST_METHODS"]

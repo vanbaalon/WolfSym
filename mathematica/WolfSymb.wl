@@ -51,6 +51,7 @@ Begin["`Private`"];
 (* BEGIN GENERATED W-FUNCTIONS (tools/make_mathematica_package.py) *)
 $wfunctions = {{"Abs", "abs"}, {"Accumulate", "accumulate"}, {"AiryAi", "airyAi"},
   {"AiryAiPrime", "airyAiPrime"}, {"AiryBi", "airyBi"}, {"AiryBiPrime", "airyBiPrime"}, {"Apart", "apart"},
+  {"AppellF1", "appellF1"}, {"AppellF2", "appellF2"}, {"AppellF3", "appellF3"}, {"AppellF4", "appellF4"},
   {"Append", "append"}, {"ArcCos", "acos"}, {"ArcCosh", "acosh"}, {"ArcCot", "atan"}, {"ArcSin", "asin"},
   {"ArcSinh", "asinh"}, {"ArcTan", "atan2"}, {"ArcTanh", "atanh"}, {"Arg", "arg"}, {"Array", "array"},
   {"ArrayFlatten", "arrayFlatten"}, {"BesselI", "besselI"}, {"BesselJ", "besselJ"}, {"BesselK", "besselK"},

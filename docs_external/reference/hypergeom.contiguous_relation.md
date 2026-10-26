@@ -44,6 +44,15 @@ contiguous_relation(F, values={a: 1, b: 2, c: 3}).certificate
 = SeriesCertificate(proved: E(N) = 0 for N >= 1, 5 coefficients checked directly)
 ```
 
+### Scripts
+
+```ws
+contiguousRelation(hypergeometric2F1(a, b, c, z))
+```
+```text
+hypergeometric2F1(a, b, c, z) * (a * z - b * z - 2 * a + c) + hypergeometric2F1(a - 1, b, c, z) * (a - c) + hypergeometric2F1(a + 1, b, c, z) * (a - a * z)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

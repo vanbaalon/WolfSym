@@ -42,10 +42,12 @@ alternatives:
   - special_case: pruned, cost 280 us (lower bound): hyper_simplify costs more than the best route (not tried)
   - transformation: pruned, cost 141 us (lower bound): the transformed series cost at least as much as the best route (Arb's own 2F1 already picks a transformation internally)
   - connection_value: not_applicable: only for q+1Fq exactly at z = 1
+  - unit_argument: not_applicable: q+1Fq with p >= 3 near z = 1 (2F1: Arb and the transformation graph)
   - resonant_limit: not_applicable: z is not in the convergence region of the resonant expansion (|1 - z| < 0.8 at 1, |z| > 1.25 at infinity)
   - asymptotic: not_applicable: |z| = 0.5 < 2: the expansion at infinity converges too slowly here
   - transport: applicable, cost 1.4 ms: costlier than arb_direct: certified ODE continuation (germ); score 1.39e+03 vs 30.7
   - parameter_shifts: pruned, cost 961 us (lower bound): two anchor values plus the reduction cost more than the best route; the target needs no shift for Arb
+  - divergent_summation: not_applicable: only for divergent series (p > q + 1)
   - mpmath: rejected, cost 490 us: no enclosure (trust heuristic): needs certified=False
 ```
 
@@ -150,6 +152,13 @@ hyper_eval(hypergeometric2F1(Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), 3 +
 = [False, True, True]
 ```
 
+```python
+hyper_eval(hyper([Fraction(1, 3), Fraction(1, 2)], [], Fraction(1, 2)), summation='mb', direction='below').method
+```
+```text
+= divergent_summation
+```
+
 ### Possible issues
 
 ```python
@@ -166,7 +175,7 @@ hyper_eval(hypergeometric2F1(1, 1, 0, x), z=Fraction(1, 2))
 hyper_eval(hyper([Fraction(1, 3), Fraction(1, 2)], [], Fraction(1, 10)))
 ```
 ```text
-! NoCertifiedMethod: no route for hypergeometricPFQ(2, 0, 1/3, 1/2, 1/10) delivers the requested evidence: arb_direct: 2F0 with p > q + 1 diverges (no value without a summation prescription, HG4); special_case: no special-case rule applies (hyper_simplify leaves a hypergeometric head); transformation: the transformation graph is for 2F1; connection_value: only for q+1Fq exactly at z = 1; resonant_limit: resonant limits are implemented for the ordinary 2F1; asymptotic: expansions at infinity: q+1Fq and Kummer U; transport: divergent pFq (p > q + 1): the ODE has an irregular singularity at 0, no analytic germ; parameter_shifts: every anchor has the same argument z, where Arb has no certified method either (shifts do not move z); mpmath: a divergent series has no value without a stated summation (HGE §12.7)
+! NoCertifiedMethod: no route for hypergeometricPFQ(2, 0, 1/3, 1/2, 1/10) delivers the requested evidence: arb_direct: 2F0 with p > q + 1 diverges (no value without a summation prescription, HG4); special_case: no special-case rule applies (hyper_simplify leaves a hypergeometric head); transformation: the transformation graph is for 2F1; connection_value: only for q+1Fq exactly at z = 1; unit_argument: q+1Fq with p >= 3 near z = 1 (2F1: Arb and the transformation graph); resonant_limit: resonant limits are implemented for the ordinary 2F1; asymptotic: expansions at infinity: q+1Fq and Kummer U; transport: divergent pFq (p > q + 1): the ODE has an irregular singularity at 0, no analytic germ; parameter_shifts: every anchor has the same argument z, where Arb has no certified method either (shifts do not move z); divergent_summation: a divergent series has no value without a stated summation: pass summation='mb' (Mellin-Barnes, certified for p = q + 2) or summation='borel' (heuristic) - HGE §12.7; mpmath: a divergent series has no value without a stated summation (HGE §12.7)
   hint: certified=False admits heuristic values; see hyper_plan(...).explain()
 ```
 
@@ -195,6 +204,8 @@ hyperEval(hyper({1/2, 1/2}, {1}, 1/3), 20)
 | `plan` | Plan \| None | `None` | replay a recorded plan |
 | `cache` | bool | `False` | reuse the method of a cached plan with the same signature |
 | `crosscheck` | bool | `False` | independent checks (Euler quadrature of an anchor, the symbolic certificate, the resonant formula) |
+| `summation` | str \| None | `None` | 'mb' or 'borel': the only door to a divergent pFq (p > q + 1) |
+| `direction` | str \| float \| None | `None` | 'above'/'below' on the Stokes line (MB), the ray angle (Borel) |
 
 ## Returns
 

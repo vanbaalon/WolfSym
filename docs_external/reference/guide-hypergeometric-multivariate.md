@@ -9,7 +9,9 @@ Values are certified: the multiple series near the origin with a rigorous tail b
 Pfaffian system along a polygon that avoids the singular locus (majorant bounds, as for univariate holonomic
 continuation). The principal value is the continuation along the radial path (the Mittag-Leffler star); a germ
 records its path and the winding numbers around every component, so loops give monodromy and non-homotopic
-paths give different sheets. Research release (HGE-1 §16): two and three variables, rank ≤ 5.
+paths give different sheets. Research release (HGE-1 §16): two and three variables, rank ≤ 5. The heads
+appellF1..appellF4 (Mathematica AppellF1..AppellF4) use this layer for their values outside the double series'
+region (evaluate, hyper_eval), with the cuts approached from below as in Mathematica.
 Gates: F1(x, 0) and F1(x, x) equal 2F1 to 60 digits inside and outside the unit polydisk; special-parameter
 reductions of F1, F2, F3, F4 to 2F1 at generic points outside the series regions agree with Arb to 58 digits;
 the published F2 values of HyperPrecision (2026) and the four F3 sheets of Bezuglov et al. (2026) are reproduced.

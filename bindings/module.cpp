@@ -37,6 +37,9 @@
 #include "holonomic/sources.hpp"  // HG3 holonomic continuation
 #include "holonomic/pfaffian.hpp"  // HG5 Pfaffian transport, Horn sums
 #include "hypergeom/derivative.hpp"  // HG4 parameter series
+#include "hypergeom/appell.hpp"  // Appell heads: the numeric hook
+#include "hypergeom/fast.hpp"  // HG6 fast double-precision path
+#include <nanobind/ndarray.h>
 
 namespace nb = nanobind;
 using namespace wolfsymb;
@@ -1186,6 +1189,76 @@ NB_MODULE(_core, m) {
             },
             nb::arg("nvars"), nb::arg("num"), nb::arg("den"), nb::arg("scale"), nb::arg("z"), nb::arg("thetas"),
             nb::arg("digits") = 30, nb::arg("max_prec") = 1 << 16);
+    }
+
+    // ---------------------------------------------------------------- Appell heads: the numeric hook
+    // (cpp/hypergeom/appell.hpp): outside the region of the double series, evaluate() calls
+    // fn(kind, args, digits) -> ball dump (wolfsymb.hypergeom.appell, Pfaffian transport). Python errors become
+    // the kernel's typed errors (WolfSymbError subclasses keep their class name and code).
+    m.def("set_appell_hook", [](nb::object fn) {
+        if (fn.is_none()) {
+            wolfsymb::hypergeom::set_appell_hook(nullptr);
+            return;
+        }
+        auto* keep = new nb::object(fn);  // never released: the hook may outlive the module's teardown order
+        wolfsymb::hypergeom::set_appell_hook([keep](int kind, const std::vector<Expr>& args, long digits) {
+            nb::gil_scoped_acquire gil;
+            try {
+                nb::list py;
+                for (const Expr& e : args) py.append(nb::cast(e));
+                return nb::cast<std::string>((*keep)(kind, py, digits));
+            } catch (nb::python_error& e) {
+                nb::handle v = e.value();
+                std::string cls = nb::cast<std::string>(nb::handle(v.type()).attr("__name__"));
+                std::string msg = nb::cast<std::string>(nb::str(v));
+                if (nb::hasattr(v, "code")) {
+                    nb::object code = v.attr("code");
+                    if (nb::isinstance<nb::str>(code)) throw Error(cls, nb::cast<std::string>(code), msg);
+                }
+                throw UnsupportedDomainError(cls + ": " + msg);
+            }
+        });
+    });
+
+    // ---------------------------------------------------------------- HG6: fast double-precision path
+    // (cpp/hypergeom/fast.hpp; Python: wolfsymb.hypergeom.fast). Complex arrays cross as contiguous float64 views
+    // of complex128 data: params (rows, 2 (p + q)) with rows 1 (broadcast) or n, z (n, 2); the outputs are
+    // written into caller-allocated arrays (values (n, 2), err (n), status (n), method (n), int8).
+    {
+        using DArr = nb::ndarray<const double, nb::c_contig, nb::device::cpu>;
+        using DOut = nb::ndarray<double, nb::c_contig, nb::device::cpu>;
+        using IOut = nb::ndarray<int8_t, nb::c_contig, nb::device::cpu>;
+        m.def(
+            "hyp_fast_eval",
+            [](const std::string& kind, int p, int q, DArr params, DArr z, bool regularized, double tol, int fallback,
+               int threads, long max_prec, int force_method, DOut values, DOut err, IOut status, IOut method) {
+                namespace F = wolfsymb::hypergeom::fast;
+                if (p < 0 || q < 0) throw std::invalid_argument("hyp_fast_eval: negative parameter count");
+                size_t n = z.size() / 2, npar = (size_t)(p + q);
+                size_t rows = npar ? params.size() / (2 * npar) : 1;
+                if (npar && rows * 2 * npar != params.size()) throw std::invalid_argument("hyp_fast_eval: params shape");
+                if (values.size() != 2 * n || err.size() != n || status.size() != n || method.size() != n)
+                    throw std::invalid_argument("hyp_fast_eval: output shapes");
+                F::Options opt;
+                opt.tol = tol;
+                opt.fallback = fallback;
+                opt.regularized = regularized;
+                opt.threads = threads;
+                opt.max_prec = max_prec;
+                opt.force_method = force_method;
+                F::Kind k = F::kind_from_name(kind);
+                static const F::cd kNoParams[1] = {F::cd(0.0)};
+                const F::cd* pp = npar ? reinterpret_cast<const F::cd*>(params.data()) : kNoParams;
+                {
+                    InterruptScope guard;
+                    nb::gil_scoped_release release;
+                    F::eval_batch(k, p, q, pp, rows, reinterpret_cast<const F::cd*>(z.data()), n, opt,
+                                  reinterpret_cast<F::cd*>(values.data()), err.data(), status.data(), method.data());
+                }
+            },
+            nb::arg("kind"), nb::arg("p"), nb::arg("q"), nb::arg("params"), nb::arg("z"), nb::arg("regularized"),
+            nb::arg("tol"), nb::arg("fallback"), nb::arg("threads"), nb::arg("max_prec"), nb::arg("force_method"),
+            nb::arg("values"), nb::arg("err"), nb::arg("status"), nb::arg("method"));
     }
 
 #ifdef WOLFSYMB_WITH_NEURAL
