@@ -1314,3 +1314,78 @@ small sampling allowance with every other recipe in a broad component. The
 default sampler remains unchanged. Pin sampler owners and mechanism source;
 test exact interrupted resume. Preserve all old assignments and diagnostic
 model restrictions. No retired evaluation expression or feature is reopened.
+
+## Admitted mechanisms and useful local traces — 26 October 2026
+
+[Receipt](../reports/round23_mechanism_training.json) pins twelve rescreened,
+explicitly admitted roots: six nested-elimination and six coordinate-pullback
+instances. Eleven IDs are new to the original source registry; one was already
+registered, but all twelve are new to the clean fitting view. They retain their
+own mathematical identities and same-constructor ancestry anchors. Original
+partition/root-holdout assignments and both retired evaluation cohorts remain
+unchanged. No evaluation expression or feature is reopened.
+
+The archived root-only study resolves thirty of 36 candidate returns and ten
+root/numerator pairs: four root wins, six near ties, zero numerator wins. It
+does not train. The action-location correction then yields **25 four-way local
+panels / 89 resolved returns of 100 / twenty resolved root/numerator pairs**:
+
+| Preferred bounded continuation | Panels | Distinct mathematical roots |
+|---|---:|---:|
+| Numerator factoring at a proper target | 8 | 4 nested-elimination roots |
+| Whole-expression factoring | 8 | 4 coordinate-pullback roots |
+| Near tie | 4 | 2 roots |
+
+Twenty-four nominated targets are rational and one polynomial; all twenty
+resolved direction pairs have rational proper targets. Twenty-four panels have
+some resolved return. The one wholly unresolved panel and all partial masks
+remain present. Local factoring and denominator factoring share the nominated
+target, providing operation/location controls. Ten repeated context/action
+targets have identical known returns; no shared-target inconsistency is found.
+Root-only labels are kept separate because three- and four-sibling graphs have
+different per-branch state caps.
+
+Direction coverage now passes and six matched models train on identical
+103-panel fitting views. Both arms use mechanism-uniform sampling across
+fourteen component/recipe signatures, twenty epochs and 260 updates per seed
+(1,560 updates total). The default training sampler remains unchanged.
+
+| Seed | Hidden new labels: fitting regret | Visible new labels: fitting regret |
+|---|---:|---:|
+| 0 | 0.14292 | 0.01118 |
+| 1 | 0.13425 | 0.00000 |
+| 2 | 0.13425 | 0.09975 |
+| Mean | 0.13714 | 0.03698 |
+
+New labels improve paired mean regret by **73.0%**, with improvement in every
+seed. Old-fitting retention passes all three comparisons. However, two
+visible-label seeds miss the frozen 0.01 new-panel tolerance, so the **full
+fitting gate fails**. These are known-only fitting rankings. Live choices are
+unknown on 2/2/2 control panels and 3/2/4 visible-label panels; those choices are
+not silently treated as successful or mathematically bad. No confidence,
+generalization, solver-speed or promotion claim follows from these in-fit scores.
+
+The twenty observed pair constraints have rank eighteen in the exact linear
+benefit design, with maximum fitting residual 2.14e-9. One actual trained seed
+also ranks all resolved new choices correctly. This supplies a reason to test
+initialization/optimization stability before enlarging the encoder. Seed two's
+remaining errors choose whole-expression factoring on nested-elimination
+panels; seed zero has smaller local-operation errors. The diagnostic does not
+establish ability to generalize to new mathematical roots.
+
+Both studies pass fresh audits of **22,857 edges** and all **1,108 selected
+modular checks**, with zero unchecked edges or quarantines. All **136
+Python/native feature rows** and **9,216 NumPy/MLX/native predictions** pass.
+Source rescreen hashes, explicit admissions, paired sampler orders/RNG states,
+frozen heads and diagnostic policy rejection pass. Interrupted mechanism-sampler
+training resumes exactly. Completed invocations reuse their reports without
+updates; the original root-only run uses frozen admission/trainer sources after
+the location correction. Full tests pass **753 ON / 601 OFF**, with 152 optional
+skips. Native code and the selected runtime checkpoint are unchanged.
+
+Next freeze a fitting-only comparison of benefit-head initialization and
+optimization using these now-informative traces, keeping all three seeds,
+retention checks and masks. Do not pick the zero-regret seed for deployment or
+spend another evaluation cohort before training is reliable. Retain the failed
+root-only and all-seed fitting gates; constructor coverage and action-location
+coverage were distinct gaps and both must remain visible in future reports.

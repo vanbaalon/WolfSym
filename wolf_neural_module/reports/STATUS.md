@@ -4,6 +4,33 @@
 model is production-promoted.** NS-2 v2.1 remains the governing specification.
 Frozen tests remain closed; extracted research expressions remain evaluation-only.
 
+**Twelve constructor roots are admitted; proper-target traces supply both directions.**
+[Receipt](round23_mechanism_training.json): six nested-elimination and six
+coordinate-pullback inputs pass current-runtime isolation and ancestry checks.
+Own root IDs and frozen assignments remain unchanged. Root-only comparisons
+still lack numerator wins; the useful archived action targeted a proper
+subexpression. The corrected pass supplies **25 local panels / 89 resolved
+returns**, including **eight numerator-factoring wins and eight root-factoring
+wins**, each direction spanning four mathematical roots.
+
+Six matched scratch fits use identical 103-panel inputs and mechanism-uniform
+sampling. Visible labels reduce known-only fitting regret **0.13714 → 0.03698**
+(73.0%, every seed improves). Visible-label seeds score **0.01118 / 0 / 0.09975**.
+Retention passes, but two seeds miss the frozen 0.01 tolerance, so the full
+fitting gate fails. Unknown live choices remain reported. This establishes
+informative fitting data, not generalization or solver advantage.
+
+One seed fits the resolved choice table perfectly, and the exact linear pair
+diagnostic fits twenty observed pair differences to 2.14e-9 residual. Next test
+benefit-head initialization and optimization stability using fitting data only;
+do not choose the winning seed for deployment or spend another evaluation cohort.
+
+All **22,857 edge replays / 1,108 sampled modular checks / 136 feature rows /
+9,216 prediction rows** pass. Mechanism-balanced training resumes exactly and
+keeps frozen heads unchanged. Tests: **753 ON / 601 OFF**, 152 optional skips.
+No held/evaluation expression or feature was reopened. Runtime checkpoint and
+original failed gates remain unchanged. [Results](../docs/PERFORMANCE_ROUND_19.md).
+
 **The remaining factoring gap is a constructor-coverage problem to test.**
 [Receipt](round22_factoring_probes.json): two held-free probes generate forty
 checked construction moves from five states of two existing Cayley–Bézout roots.

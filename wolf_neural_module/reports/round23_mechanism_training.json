@@ -1,0 +1,456 @@
+{
+  "schema": "round23-mechanism-training-receipt/1",
+  "date": "2026-10-26",
+  "implementation_commits": [
+    "06519ac",
+    "3a1f253"
+  ],
+  "configs": {
+    "root_only": {
+      "path": "configs/round23_mechanism_admission.json",
+      "sha256": "35028308a0a5e2e849ef14b4ee3640c4b9e456a37ecea6739b58e99bf8ae0a42"
+    },
+    "proper_targets": {
+      "path": "configs/round23_target_scope.json",
+      "sha256": "fa4548de03247a7f8fa3b3073dce9a1aec6bba6854a69a339af80e69a3face2d"
+    }
+  },
+  "artifacts": {
+    "root_only/identity.json": {
+      "path": "local/round23-mechanism-admission-v1/identity.json",
+      "sha256": "370735cac8c4b327a4705f6f0d7333434297f0c23a2ef88be427664e29b7c21c"
+    },
+    "root_only/selection.json": {
+      "path": "local/round23-mechanism-admission-v1/selection.json",
+      "sha256": "613ffb4b20fe18a4e5e17652f5d757e26939648a65a5e76372720679e3529f39"
+    },
+    "root_only/admission.json": {
+      "path": "local/round23-mechanism-admission-v1/admission.json",
+      "sha256": "2ed9cf3745e283439c2404f4de3c181bd7e67aafb76b62e4b6b58fbaea3a84bd"
+    },
+    "root_only/teacher-rows.json": {
+      "path": "local/round23-mechanism-admission-v1/teacher-rows.json",
+      "sha256": "4cf641a1c3738c4d92c192d2f7d619385a71f4cb07f06dc1efdf6aac08af8031"
+    },
+    "root_only/teachers/dataset.json": {
+      "path": "local/round23-mechanism-admission-v1/teachers/dataset.json",
+      "sha256": "56c6a6c9235ebb3ad6fe8c19fbaa04d57160d8018c3d2eccbe5bffbd336f88fa"
+    },
+    "root_only/directions.json": {
+      "path": "local/round23-mechanism-admission-v1/directions.json",
+      "sha256": "7e29420e1d22e8d7e839926cb118b48d8b42d56fba804d911e4c7b579c01abc4"
+    },
+    "root_only/capacity.json": {
+      "path": "local/round23-mechanism-admission-v1/capacity.json",
+      "sha256": "7fa8cc29a3805244860afc7d8f54599882d9f3e399609d94d2072dfd6fd85a88"
+    },
+    "root_only/report.json": {
+      "path": "local/round23-mechanism-admission-v1/report.json",
+      "sha256": "faa5295fb2de932ce4350255c22c5ae89c56252faefcd799989263c3ec20508a"
+    },
+    "root_only/feature-parity.json": {
+      "path": "local/round23-mechanism-admission-v1/feature-parity.json",
+      "sha256": "146edb9e467a2e205152ae85a54c6e6ad692e20d0591c82e09f705e130e6802e"
+    },
+    "root_only/audit.json": {
+      "path": "local/round23-mechanism-admission-v1/audit.json",
+      "sha256": "c355da36d5299242c881e5a0ff4925e5051dd7ecad1b662fe87782bba1277b59"
+    },
+    "root_only/parity.json": {
+      "path": "local/round23-mechanism-admission-v1/parity.json",
+      "sha256": "3caaf3bfcd41d40975636a042c857adb72776daef44797f7497ddb260ce0b0d9"
+    },
+    "root_only/sampler.json": {
+      "path": "local/round23-mechanism-admission-v1/sampler.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    "root_only/source-snapshots.json": {
+      "path": "local/round23-mechanism-admission-v1/source-snapshots.json",
+      "sha256": "6f749b3cebbadfc18485b114c58b4d70858de2f7488bebffb1949e4565f6ab6d"
+    },
+    "root_only/qualify.py": {
+      "path": "local/round23-mechanism-admission-v1/qualify.py",
+      "sha256": "a76c4f348e8b62aea88731f768c3c24e4ad4275aa369e4915130257fc5438a85"
+    },
+    "root_only/qualification.log": {
+      "path": "local/round23-mechanism-admission-v1/qualification.log",
+      "sha256": "83b0b628aa7c43e4620edfe3d72725c4640b16131c33b39c83640050c3e33253"
+    },
+    "root_only/reuse.log": {
+      "path": "local/round23-mechanism-admission-v1/reuse.log",
+      "sha256": "56d5773ddda1eb4445985b66b4eba64164f6e376327eeb35a7c77b3a870da566"
+    },
+    "proper_targets/identity.json": {
+      "path": "local/round23-target-scope-v1/identity.json",
+      "sha256": "9f2de9a2f37aa68913ba3c48782e03b9677e552dff502bd22f1d200504409165"
+    },
+    "proper_targets/selection.json": {
+      "path": "local/round23-target-scope-v1/selection.json",
+      "sha256": "613ffb4b20fe18a4e5e17652f5d757e26939648a65a5e76372720679e3529f39"
+    },
+    "proper_targets/admission.json": {
+      "path": "local/round23-target-scope-v1/admission.json",
+      "sha256": "ca141b7298ed1ee3d9d580428263b9194f654b9743418af4f4a4fd43a4e756b6"
+    },
+    "proper_targets/teacher-rows.json": {
+      "path": "local/round23-target-scope-v1/teacher-rows.json",
+      "sha256": "8d1b96d47b4ddbe10819c41a0e84fd39bb6448b496b1f87534339c422fc2e5ea"
+    },
+    "proper_targets/teachers/dataset.json": {
+      "path": "local/round23-target-scope-v1/teachers/dataset.json",
+      "sha256": "6b27f50dade9506203e1295612fac115c033d323fbc436479ff3973f50c5a2cb"
+    },
+    "proper_targets/directions.json": {
+      "path": "local/round23-target-scope-v1/directions.json",
+      "sha256": "05af5b4f7012a9896389de39375baa01d84bcf112cba68540314f418d37829e3"
+    },
+    "proper_targets/capacity.json": {
+      "path": "local/round23-target-scope-v1/capacity.json",
+      "sha256": "b3238af6918a4677b3ba5e8504c2fea19cf6cdf8249d2e8b6622f08976c4f166"
+    },
+    "proper_targets/report.json": {
+      "path": "local/round23-target-scope-v1/report.json",
+      "sha256": "6cb95a622940bd1c5d0a29829cde9f671045770cf3746db800fad7a93c603270"
+    },
+    "proper_targets/feature-parity.json": {
+      "path": "local/round23-target-scope-v1/feature-parity.json",
+      "sha256": "af40b481d39025a6fde1863a1b748eaca59c885061fc8ce27398e9cec4208916"
+    },
+    "proper_targets/audit.json": {
+      "path": "local/round23-target-scope-v1/audit.json",
+      "sha256": "651c3c004c77994864ec702fb7c8924b2340b1976a5bc173f230327d72eba9af"
+    },
+    "proper_targets/parity.json": {
+      "path": "local/round23-target-scope-v1/parity.json",
+      "sha256": "cf52fae1c91bce0bfbf0dddd2e846fe9529b4ee0a640ecf7ea5b88bf9782fd68"
+    },
+    "proper_targets/sampler.json": {
+      "path": "local/round23-target-scope-v1/sampler.json",
+      "sha256": "39d6a565ada34f33e0282fe6b9d2024975d4d2f74047c46a17d222e99078a01e"
+    },
+    "proper_targets/source-snapshots.json": {
+      "path": "local/round23-target-scope-v1/source-snapshots.json",
+      "sha256": "7a6f8275d128655797544de47ebcb69544147d614560845fa63e481217c0f6c9"
+    },
+    "proper_targets/qualify.py": {
+      "path": "local/round23-target-scope-v1/qualify.py",
+      "sha256": "a76c4f348e8b62aea88731f768c3c24e4ad4275aa369e4915130257fc5438a85"
+    },
+    "proper_targets/qualification.log": {
+      "path": "local/round23-target-scope-v1/qualification.log",
+      "sha256": "4ba12ce8f9500a4326fbaea690f8685589af2fc1e49dccfa3c2a67b66b8c53c0"
+    },
+    "proper_targets/reuse.log": {
+      "path": "local/round23-target-scope-v1/reuse.log",
+      "sha256": "56d5773ddda1eb4445985b66b4eba64164f6e376327eeb35a7c77b3a870da566"
+    },
+    "summary.json": {
+      "path": "local/round23-target-scope-v1/summary.json",
+      "sha256": "a0fe86ab9bd97273235234ccdf1e04e2332a63005afc73ef41d5a4cd68511b3f"
+    },
+    "per-case.json": {
+      "path": "local/round23-target-scope-v1/per-case.json",
+      "sha256": "f5f508362a0912a44cd79384be67f5fe18790ed0864982600d5f7a8e4c560c5b"
+    },
+    "target-consistency.json": {
+      "path": "local/round23-target-scope-v1/target-consistency.json",
+      "sha256": "db51880e38889d3940e3371c561fa8a692c2509bbabfec1c368fb3d27af2b685"
+    },
+    "mechanism-coverage.json": {
+      "path": "local/round23-target-scope-v1/mechanism-coverage.json",
+      "sha256": "43b6a9c4a2684f414e5647b7d2906b238f358bdbd805e934193eacf70391554c"
+    },
+    "qualification-on.log": {
+      "path": "local/round23-target-scope-v1/qualification-on.log",
+      "sha256": "e3e8cab8974f9c62911de39aa9e73213aa685877c96bf3cc4619f30f0185711a"
+    },
+    "qualification-off.log": {
+      "path": "local/round23-target-scope-v1/qualification-off.log",
+      "sha256": "fca31dc9c6c78cebdff23020087f1f977cd0923b556e2d52ce9ae1f4ac54844f"
+    },
+    "control/view/dataset.json": {
+      "path": "local/round23-target-scope-v1/control/view/dataset.json",
+      "sha256": "afadbf1187f584c1cd46b5ed2a74895b3a35f4e282bb0561ac7805a53e11828f"
+    },
+    "labels/view/dataset.json": {
+      "path": "local/round23-target-scope-v1/labels/view/dataset.json",
+      "sha256": "0af0c46b1b652bd0b513eeb38b7a44c68f504d94cdd887a074bfad854ee5d20f"
+    }
+  },
+  "fits": [
+    {
+      "arm": "control",
+      "seed": 0,
+      "steps": 260,
+      "checkpoint": {
+        "path": "local/round23-target-scope-v1/control/fits/seed-0/checkpoint.json",
+        "sha256": "5152aac7a67e416c6037c72f08485d50860dede93a1a889ce68337faa7a93efa"
+      },
+      "weights": {
+        "path": "local/round23-target-scope-v1/control/fits/seed-0/697066fe9be281cadaa71f5348c82bb955cadd8ea245d68a30e7903c6543cc4a.safetensors",
+        "sha256": "697066fe9be281cadaa71f5348c82bb955cadd8ea245d68a30e7903c6543cc4a"
+      },
+      "new_fitting_regret": 0.14292487125688544,
+      "old_fitting_regret": 0.011814669558329374,
+      "live_known_choices": 23,
+      "live_unknown_choices": 2,
+      "live_known_regret": 0.14870421390008667
+    },
+    {
+      "arm": "control",
+      "seed": 1,
+      "steps": 260,
+      "checkpoint": {
+        "path": "local/round23-target-scope-v1/control/fits/seed-1/checkpoint.json",
+        "sha256": "45180dcef6ea9c041da0476ea56d66f4dbc74e9b1dee7f9cf65fab4469187661"
+      },
+      "weights": {
+        "path": "local/round23-target-scope-v1/control/fits/seed-1/ca7427464a4104a36535502289da7ae89b7984640a80d759fc0356254d29b989.safetensors",
+        "sha256": "ca7427464a4104a36535502289da7ae89b7984640a80d759fc0356254d29b989"
+      },
+      "new_fitting_regret": 0.13424718810711056,
+      "old_fitting_regret": 0.004123900117909736,
+      "live_known_choices": 23,
+      "live_unknown_choices": 2,
+      "live_known_regret": 0.14008402237263712
+    },
+    {
+      "arm": "control",
+      "seed": 2,
+      "steps": 260,
+      "checkpoint": {
+        "path": "local/round23-target-scope-v1/control/fits/seed-2/checkpoint.json",
+        "sha256": "d385a8701b9b5c4d429a400701abd5dcb1d0e0d95e250ceba579b9e38f1e6897"
+      },
+      "weights": {
+        "path": "local/round23-target-scope-v1/control/fits/seed-2/bd5d4dbc0261e84363782cda3499c5d10611b981705f3a266fa6212cdffbf831.safetensors",
+        "sha256": "bd5d4dbc0261e84363782cda3499c5d10611b981705f3a266fa6212cdffbf831"
+      },
+      "new_fitting_regret": 0.13424718810711056,
+      "old_fitting_regret": 0.0037667554715881124,
+      "live_known_choices": 23,
+      "live_unknown_choices": 2,
+      "live_known_regret": 0.14008402237263712
+    },
+    {
+      "arm": "labels",
+      "seed": 0,
+      "steps": 260,
+      "checkpoint": {
+        "path": "local/round23-target-scope-v1/labels/fits/seed-0/checkpoint.json",
+        "sha256": "2910ec1e2c834f0ac7851248f7c976b6b6af8ab2cadd4a1d482068462c1229d4"
+      },
+      "weights": {
+        "path": "local/round23-target-scope-v1/labels/fits/seed-0/ed43a697df06382990ed5be9738b26598a7f34e72e71705ff1dd3d6cc205c438.safetensors",
+        "sha256": "ed43a697df06382990ed5be9738b26598a7f34e72e71705ff1dd3d6cc205c438"
+      },
+      "new_fitting_regret": 0.011177683249115944,
+      "old_fitting_regret": 0.011112712888072045,
+      "live_known_choices": 22,
+      "live_unknown_choices": 3,
+      "live_known_regret": 0.011739291250705719
+    },
+    {
+      "arm": "labels",
+      "seed": 1,
+      "steps": 260,
+      "checkpoint": {
+        "path": "local/round23-target-scope-v1/labels/fits/seed-1/checkpoint.json",
+        "sha256": "4979d70beb3a49e6049ab3bc4f4d1d721b36fc78c6817b895a4b5257565ae01b"
+      },
+      "weights": {
+        "path": "local/round23-target-scope-v1/labels/fits/seed-1/0356480938a23e993deb71b27fba2a0348d2034cbb7694b60c7270e1f6da778d.safetensors",
+        "sha256": "0356480938a23e993deb71b27fba2a0348d2034cbb7694b60c7270e1f6da778d"
+      },
+      "new_fitting_regret": 0.0,
+      "old_fitting_regret": 0.0041820797643075435,
+      "live_known_choices": 23,
+      "live_unknown_choices": 2,
+      "live_known_regret": 0.0
+    },
+    {
+      "arm": "labels",
+      "seed": 2,
+      "steps": 260,
+      "checkpoint": {
+        "path": "local/round23-target-scope-v1/labels/fits/seed-2/checkpoint.json",
+        "sha256": "ad90ec18ffa3babb4d1edcdcc4ca0ea4786c1ef6f68fa0838719d950f10af435"
+      },
+      "weights": {
+        "path": "local/round23-target-scope-v1/labels/fits/seed-2/896ba36be97be15d92692b9b435da282fc4e5ca184d5a0430fa2d872c01f677c.safetensors",
+        "sha256": "896ba36be97be15d92692b9b435da282fc4e5ca184d5a0430fa2d872c01f677c"
+      },
+      "new_fitting_regret": 0.09975473086039226,
+      "old_fitting_regret": 0.0065577622735872865,
+      "live_known_choices": 21,
+      "live_unknown_choices": 4,
+      "live_known_regret": 0.11400540669759114
+    }
+  ],
+  "admission": {
+    "rescreened_and_admitted_roots": 12,
+    "mechanisms": {
+      "coordinate_pullback": 6,
+      "nested_elimination": 6
+    },
+    "new_to_clean_fitting_view": 12,
+    "ids_already_registered_in_original_partition": 1,
+    "ids_not_in_original_registry": 11,
+    "root_identity_preserved": true,
+    "same_constructor_registered_anchors_checked": true,
+    "anchor_relation": "same constructor ancestry, not algebraic derivation; explicit admission supplement",
+    "original_ancestry_partition_changed": false,
+    "original_root_holdout_changed": false,
+    "previous_evaluation_and_global_keys_excluded": true,
+    "raw_screen_artifacts_reused_in_followup": true,
+    "new_admission_receipt": {
+      "path": "local/round23-target-scope-v1/admission.json",
+      "sha256": "ca141b7298ed1ee3d9d580428263b9194f654b9743418af4f4a4fd43a4e756b6"
+    }
+  },
+  "root_only_study": {
+    "nominated_panels": 12,
+    "resolved_returns": 30,
+    "candidate_slots": 36,
+    "resolved_pairs": 10,
+    "direction_counts": {
+      "root_factor": 4,
+      "near_tie": 6
+    },
+    "optimizer_updates": 0,
+    "model_fitting_gate_evaluated": false,
+    "data_gate_passed": false,
+    "limitation": "Root-only numerator actions did not match the proper-target role described by archived trace metadata; preserve failed study."
+  },
+  "proper_target_study": {
+    "panels": 25,
+    "proper_rational_targets": 24,
+    "proper_polynomial_targets": 1,
+    "resolved_returns": 89,
+    "candidate_slots": 100,
+    "panels_with_any_resolved_return": 24,
+    "resolved_root_num_pairs": 20,
+    "direction_counts": {
+      "numerator_factor": 8,
+      "root_factor": 8,
+      "near_tie": 4
+    },
+    "unique_numerator_win_roots": 4,
+    "unique_root_win_roots": 4,
+    "numerator_wins_mechanism": "nested_elimination",
+    "root_wins_mechanism": "coordinate_pullback",
+    "controls": "root factor; target num(factor); factor at same target; target den(factor)",
+    "nomination": "up to two largest live add/mul targets per syntactic role, at least ten leaves; no output-cost or teacher-return filtering",
+    "same_context_shared_targets": 10,
+    "inconsistent_shared_returns": 0,
+    "root_only_returns_mixed_into_followup": false
+  },
+  "training": {
+    "fits": 6,
+    "fitting_panels_per_arm": 103,
+    "steps_per_model": 260,
+    "optimizer_updates_total": 1560,
+    "epochs": 20,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "parameters_per_model": 9150,
+    "sampler": "mechanism_uniform",
+    "sampler_groups": 14,
+    "sampler_owner_and_source_hash_pinned": true,
+    "mutable_heads": "benefit projection/bias and typed policy interactions; cost/stop/semantic frozen",
+    "checkpoint_selection": "final epoch for every seed; no held evaluation or best-seed selection"
+  },
+  "summary": {
+    "control": {
+      "mean_best_known_regret": 0.13713974915703553,
+      "prediction_mse": 0.6711681535772208,
+      "mean_floor_shortfall": 0.0
+    },
+    "labels": {
+      "mean_best_known_regret": 0.03697747136983607,
+      "prediction_mse": 0.35386132455649993,
+      "mean_floor_shortfall": 0.0
+    },
+    "relative_regret_reduction": 0.7303664940534926,
+    "paired_regret_reductions": {
+      "0": 0.1317471880077695,
+      "1": 0.13424718810711056,
+      "2": 0.0344924572467183
+    },
+    "gate": {
+      "direction_coverage": true,
+      "all_seed_probe_regret": false,
+      "old_fit_retention": true,
+      "passed": false
+    },
+    "scope": "known-only fitting rankings, not held or solver performance; live unknown choices reported separately"
+  },
+  "capacity_diagnostic": {
+    "schema": "linear-benefit-capacity/1",
+    "resolved_pairs": 20,
+    "feature_columns": 8274,
+    "rank": 18,
+    "max_pair_return_residual": 2.1352626333737135e-09,
+    "scope": "all observed fitting pairs used; diagnostic linear capacity only; no optimizer or generalization evidence",
+    "not_for_search": true
+  },
+  "qualification": {
+    "python_on": {
+      "passed": 753,
+      "log": {
+        "path": "local/round23-target-scope-v1/qualification-on.log",
+        "sha256": "e3e8cab8974f9c62911de39aa9e73213aa685877c96bf3cc4619f30f0185711a"
+      }
+    },
+    "python_off": {
+      "passed": 601,
+      "skipped": 152,
+      "log": {
+        "path": "local/round23-target-scope-v1/qualification-off.log",
+        "sha256": "fca31dc9c6c78cebdff23020087f1f977cd0923b556e2d52ce9ae1f4ac54844f"
+      }
+    },
+    "exact_graph_edges_replayed": 22857,
+    "modular_checks_passed": 1108,
+    "unchecked_edges": 0,
+    "quarantines": 0,
+    "source_and_endpoints_independently_rechecked": true,
+    "python_native_feature_rows": 136,
+    "numpy_mlx_native_prediction_rows": 9216,
+    "atol": 1e-05,
+    "rtol": 0.0001,
+    "paired_inputs_sampler_and_rng_match": true,
+    "frozen_heads_unchanged": true,
+    "all_diagnostic_checkpoints_rejected_by_search_loader": true,
+    "mechanism_sampler_interrupted_resume_exact": true,
+    "completed_runs_reused_without_updates": true,
+    "root_only_repeat_uses_frozen_admission_and_trainer_sources": true,
+    "native_sources_changed": false
+  },
+  "scope": {
+    "old_held_expressions_opened": false,
+    "retired_evaluation_expressions_or_features_opened": false,
+    "archived_action_metadata_used_to_identify_target_role": true,
+    "inner_transfer_expressions_opened": false,
+    "frozen_test_expressions_opened": false,
+    "limits": [
+      "Fitting rankings condition on resolved bounded teacher returns; unknown live choices remain reported and unadmitted as negative labels.",
+      "Twenty resolved direction pairs share twelve mathematical roots; not twenty independent families.",
+      "Both matched arms use mechanism-balanced sampling, so this measures added-label effect under that recipe, not a sampler ablation.",
+      "One zero-regret seed proves ability to fit the observed choice table, not generalization or solver advantage."
+    ]
+  },
+  "decision": {
+    "direction_coverage_gate_passed": true,
+    "all_seed_fitting_gate_passed": false,
+    "old_fitting_retention_gate_passed": true,
+    "generalization_or_solver_advantage_established": false,
+    "original_curriculum_gate_passed": false,
+    "production_promoted": false,
+    "selected_runtime_checkpoint_changed": false,
+    "next": "Freeze fitting-only benefit-head initialization/optimization comparison on the informative local traces. Keep all three seeds and retention masks; do not deploy the winning seed or open another evaluation cohort until fitting is reliable."
+  }
+}

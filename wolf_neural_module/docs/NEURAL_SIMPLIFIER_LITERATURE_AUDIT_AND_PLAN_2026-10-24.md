@@ -700,3 +700,29 @@ Require opposite useful action directions and held-free fitting adequacy before
 another evaluation cohort. All 6,934 graph replays, forty construction replays,
 355 selected modular checks and 6,768 prediction rows pass. Tests pass 745 ON /
 595 OFF, with 150 skips. Runtime policy and previous failed gates remain unchanged.
+
+### Admitted mechanisms and action-location correction — 26 October 2026
+
+[Twelve roots](../reports/round23_mechanism_training.json) now pass current-runtime
+rescreening and explicit same-constructor fitting admission without changing
+original assignments. The root-only probe still lacks numerator wins. Archived
+action metadata reveals the probe's additional limitation: the useful numerator
+action targeted a proper subexpression. Keep the failed root-only result rather
+than inferring that the missing mechanisms contain no useful numerator action.
+
+The corrected, frozen local-target pass supplies 25 panels / 89 resolved returns
+with eight numerator wins and eight root wins, each direction spanning four
+mathematical roots. Root factoring and three matched local-operation controls
+separate action choice from location. Six scratch fits use the same inputs and
+mechanism-uniform sampler. Added labels improve known-only fitting regret
+0.13714 to 0.03698 (73.0%), but the visible-label seeds score 0.01118 / 0 / 0.09975:
+the all-seed fitting gate fails while retention passes. Unknown choices remain
+reported, and no held generalization or solver comparison is run.
+
+One actual seed fits the observed ranking table; the exact linear pair design
+also fits the twenty pair constraints to 2.14e-9 residual. Test initialization
+and optimization stability next, before a larger encoder or another evaluation
+cohort. All 22,857 graph replays, 1,108 sampled modular checks, 136 native feature
+rows and 9,216 prediction rows pass. Tests: 753 ON / 601 OFF, 152 skips. All
+checkpoints remain diagnostic-only, the runtime policy is unchanged and earlier
+failed gates stay failed.
