@@ -428,7 +428,7 @@ def analyse(s, alphas, extras):
     for psi in factors:
         if id(psi) in covered:
             continue
-        if len(psi) - 1 > 4:
+        if len(psi) - 1 > 12:
             raise Undecided("residue field of degree > 4")
         C = _Class(psi)
         F, P = C.F, C.P
@@ -491,28 +491,58 @@ def _even(psi):
 
 
 def _check_independent(classes):
-    """The class representatives (all conjugates, up to sign) must be Q-linearly independent, else the
-    class-wise test is only sufficient: Undecided. Checked for pairs (rational ratios)."""
-    vals = []
+    """The class representatives (all conjugates, up to sign) must be Q-linearly independent: the class-wise test
+    (every class divisor torsion) is exact only then. Two representatives with a rational ratio, or any integer
+    relation among all of them (PSLQ at 60 digits; psi of zero trace has sum of its roots = 0), makes the test
+    Undecided: with a relation, elementary needs only that differences of conjugate divisors are torsion."""
+    reps = []
     for C in classes:
-        roots = _roots(C.psi)
-        reps = []
-        for r in roots:
-            if not any(abs(r + o) < 1e-9 * max(1, abs(r)) or abs(r - o) < 1e-9 * max(1, abs(r)) for o in reps):
+        for r in _roots_hp(C.psi):
+            if not any(abs(r + o) < 1e-12 * max(1, abs(r)) or abs(r - o) < 1e-12 * max(1, abs(r)) for o in reps):
                 reps.append(r)
-        vals.extend(reps)
-    if len(vals) < 2:
+    if len(reps) < 2:
         return
-    # exact check of the simple case: two representatives with a rational ratio
-    for i in range(len(vals)):
-        for j in range(i + 1, len(vals)):
-            if abs(vals[j]) < 1e-300:
+    for i in range(len(reps)):
+        for j in range(i + 1, len(reps)):
+            if abs(reps[j]) < 1e-300:
                 continue
-            ratio = vals[i] / vals[j]
+            ratio = reps[i] / reps[j]
             if abs(ratio.imag) < 1e-10 * max(1, abs(ratio)):
-                kq = Q(ratio.real).limit_denominator(1000)
+                kq = Q(float(ratio.real)).limit_denominator(1000)
                 if abs(float(kq) - ratio.real) < 1e-10 * max(1, abs(ratio.real)):
                     raise Undecided("Q-dependent residues in different classes")
+    if _has_relation(reps):
+        raise Undecided("Q-linear relation between the residues")
+
+
+def _roots_hp(psi, dps=60):
+    """The roots of psi (Fractions, low -> high) as mpmath complex numbers at 60 digits (python complex if mpmath is
+    missing)."""
+    try:
+        import mpmath
+    except ImportError:  # pragma: no cover
+        return _roots(psi)
+    with mpmath.workdps(dps):
+        co = [mpmath.mpf(c.numerator) / c.denominator for c in reversed(psi)]
+        return [complex(r) if False else r for r in mpmath.polyroots(co, maxsteps=500, extraprec=4 * dps)]
+
+
+def _has_relation(vals, dps=60):
+    """Whether integer relations sum m_i v_i = 0 (|m_i| <= 10^3, not all zero) exist among the complex numbers
+    (real and imaginary parts together, by the weight pi: a + pi b = 0 for algebraic a, b forces a = b = 0)."""
+    try:
+        import mpmath
+    except ImportError:  # pragma: no cover
+        return False
+    with mpmath.workdps(dps):
+        w = [mpmath.mpf(v.real) + mpmath.pi * mpmath.mpf(v.imag) for v in vals]
+        if any(abs(v) < mpmath.mpf(10) ** (-dps // 2) for v in w):
+            return False
+        try:
+            rel = mpmath.pslq(w, tol=mpmath.mpf(10) ** (-(dps - 15)), maxcoeff=1000, maxsteps=20000)
+        except Exception:  # noqa: BLE001
+            return False
+        return rel is not None
 
 
 # ---------------------------------------------------------------- orders modulo p
@@ -866,3 +896,75 @@ def log_derivative(C, n, scale, a, b, s, qall):
         raise Undecided("the logarithmic derivative has unexpected poles")
     half = Q(1, 2) if _even(C.psi) else Q(1)
     return _qtrim([half * F.trace(c) for c in quo])
+
+
+# ---------------------------------------------------------------- reconstruction in a parameter
+
+def rational_fit(ts, vs, extra=2):
+    """The rational function p/q of least total degree with p(t_i) = v_i q(t_i) at all the points (Fractions), the
+    system having at least `extra` more equations than unknowns so the fit is verified: (p, q) as coefficient
+    lists low -> high with gcd 1 and q normalised to q(t_0) > 0 integer coefficients... (Fractions); None when
+    no fit of total degree <= len(ts) - extra - 2 exists."""
+    n = len(ts)
+    ts = [Q(t) for t in ts]
+    vs = [Q(v) for v in vs]
+    if all(v == vs[0] for v in vs):
+        return [vs[0]], [Q(1)]
+    for tot in range(0, n - extra - 1):
+        for dq in range(0, tot + 1):
+            dp = tot - dq
+            nun = dp + dq + 2
+            if nun > n - extra:
+                continue
+            rows = []
+            for t, v in zip(ts, vs):
+                rows.append([t ** j for j in range(dp + 1)] + [-v * t ** j for j in range(dq + 1)])
+            ns = _qnullspace(rows, nun)
+            if len(ns) != 1:
+                continue
+            vec = ns[0]
+            p, q = _qtrim(list(vec[:dp + 1])), _qtrim(list(vec[dp + 1:]))
+            if q == [0]:
+                continue
+            g = _qgcd(p, q)
+            if len(g) > 1:
+                p, q = _qdivmod(p, g)[0], _qdivmod(q, g)[0]
+            lead = q[-1]
+            return [c / lead for c in p], [c / lead for c in q]
+    return None
+
+
+def _qgcd(a, b):
+    a, b = _qtrim(list(a)), _qtrim(list(b))
+    while not (len(b) == 1 and b[0] == 0):
+        a, b = b, _qdivmod(a, b)[1]
+    return [c / a[-1] for c in a]
+
+
+def _qnullspace(rows, ncols):
+    """A basis of the rational nullspace of a matrix (rows of Fractions)."""
+    rows = [list(r) for r in rows]
+    piv, r = [], 0
+    for c in range(ncols):
+        pr = next((i for i in range(r, len(rows)) if rows[i][c] != 0), None)
+        if pr is None:
+            continue
+        rows[r], rows[pr] = rows[pr], rows[r]
+        il = 1 / rows[r][c]
+        rows[r] = [il * v for v in rows[r]]
+        for i in range(len(rows)):
+            if i != r and rows[i][c] != 0:
+                f = rows[i][c]
+                rows[i] = [a - f * b for a, b in zip(rows[i], rows[r])]
+        piv.append(c)
+        r += 1
+        if r == len(rows):
+            break
+    out = []
+    for fc in [c for c in range(ncols) if c not in piv]:
+        vec = [Q(0)] * ncols
+        vec[fc] = Q(1)
+        for i, pc in enumerate(piv):
+            vec[pc] = -rows[i][fc]
+        out.append(vec)
+    return out

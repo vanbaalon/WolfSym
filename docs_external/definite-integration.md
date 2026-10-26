@@ -100,10 +100,22 @@ integrate(1/(2 + cos(x)), x)                      # continuous on the whole real
 ### Algebraic integrands and elliptic integrals
 
 Integrands R(x, √P) with deg P ≤ 4, and algebraic functions of sin and cos, go through `algint`. Quadratic
-radicands give elementary answers; cubic and quartic ones give elliptic integrals in Legendre form, valid on
-the interval around the sample point (between the roots). Pseudo-elliptic integrals are decided by the
-torsion test (`algint.pseudoelliptic`): when the residue divisor is torsion on the elliptic curve y² = P the
-answer is a logarithm of an algebraic function, otherwise an elliptic integral remains.
+radicands give elementary answers; cubic and quartic ones give elliptic integrals in Legendre form. A quartic
+without real roots gives an antiderivative that is real and continuous on the whole real line, third kind (Π)
+included: `integrate(1/((x - 2)*sqrt(x**4 + 1)), x)` is a combination of F, Π(n, φ|1/2) and logarithms with the
+continuous amplitude φ = acos(…) ∈ (0, π); a pole on the real loop uses Cauchy's principal value written without
+complex Π. When the radicand and the poles split the line into several intervals, the answer is a `piecewise`
+function with one formula per interval (an interval without a closed form gets an unevaluated `integral` from its
+sample point). Pseudo-elliptic integrals are decided by the torsion test (`algint.pseudoelliptic`): when the
+residue divisor is torsion on the elliptic curve y² = P the answer is a logarithm of an algebraic function,
+otherwise an elliptic integral remains. The test also decides for one parameter (Euler's family
+(x² − 1)/((x² + 1)√(x⁴ + a x² + 1)) is elementary for every a; Kubert's torsion families give the parameter values
+at which dx/(x y) plus a holomorphic part becomes elementary) and for residue fields of degree up to 12.
+
+Radicands of degree ≥ 5 (genus ≥ 2): Hermite reduction in the hyperelliptic function field
+(`hyperelliptic.reduce`). The elementary part is explicit — ∫ d(y·r(x)) is returned in closed form — and so are
+logarithms of Pell-Abel units; the remaining holomorphic and second-kind classes x^i/√P stay as unevaluated
+`integral(f(t), t, x0, x)` nodes, evaluated with certified quadrature by `hyperelliptic.numeric_value`.
 
 Conventions: WolfSymb, like Mathematica, uses the parameter m = k²: `ellipticF(phi, m)`, `ellipticE(phi, m)`,
 `ellipticPi(n, phi, m)`, `ellipticK(m)`. Gradshteyn–Ryzhik write the modulus k; `wolfsymb.elliptic.GR`
@@ -116,6 +128,8 @@ integrate(sqrt(x**2 + x + 1), x)                  # elementary
 integrate(x/sqrt(x**4 + 10*x**2 - 96*x - 71), x)  # Chebyshev's pseudo-elliptic integral: one logarithm
 from wolfsymb.algint import pseudoelliptic
 pseudoelliptic(x**2/sqrt(x**4 + x + 1), x)["elementary"]
+integrate(1/((x - 2)*sqrt(x**4 + 1)), x)           # real and continuous on the line (Π in Legendre's form)
+integrate(diff(sqrt(x**5 + x + 1)/(x**2 + 1), x), x)   # genus 2: sqrt(x^5 + x + 1)/(x^2 + 1)
 ```
 
 ## Definite integrals

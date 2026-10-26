@@ -1425,9 +1425,57 @@ def _sign_fixed(g, sample=None):
                     ok = _value(disc, sample).real < 0
             except Exception:  # noqa: BLE001
                 ok = False
+        if not ok and len(r.vars) == 1 and sample is not None:
+            ok = _no_root_in_region(g, r, sample)
         if not ok:
             return False
     return True
+
+
+def _real_roots(g, v, sample):
+    """The real roots (floats) of the polynomial g in v at the sample's parameter values; None when g is not a
+    polynomial of degree <= 8 there."""
+    import numpy as np
+    co = api.coefficients(api.expand(g), v)
+    if not co or max(co) > 8:
+        return None
+    vals = [_value(co.get(k, api._as_expr(0)), sample) for k in range(max(co) + 1)]
+    if any(abs(c.imag) > 1e-20 * max(1.0, abs(c.real)) for c in vals):
+        return None
+    c = [c.real for c in vals][::-1]
+    while c and c[0] == 0:
+        c.pop(0)
+    if len(c) < 2:
+        return []
+    r = np.roots(c)
+    return [z.real for z in r if abs(z.imag) <= 1e-9 * max(1.0, abs(z))]
+
+
+def _no_root_in_region(g, r, sample):
+    """g (a polynomial in the region's variable) has no real root in the region: the interval of the variable around
+    the sample point between the nearest real roots of the registered factors (the sample's parameter values)."""
+    (v,) = r.vars
+    try:
+        if v not in sample:
+            return False
+        xv = _value(sample[v], sample).real
+        lo, hi = float("-inf"), float("inf")
+        for f in r.factors:
+            rts = _real_roots(f, v, sample)
+            if rts is None:
+                return False
+            for z in rts:
+                if z <= xv + 1e-12:
+                    lo = max(lo, z)
+                if z >= xv - 1e-12:
+                    hi = min(hi, z)
+        rts = _real_roots(g, v, sample)
+        if rts is None:
+            return False
+        tol = 1e-9
+        return all(z <= lo + tol or z >= hi - tol for z in rts)
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _sign_fixed_all(e, sample):
@@ -1774,7 +1822,8 @@ def _third_kind(C, F4, sample, c, x, s, lo, hi, mid):
     complex_case = abs(cv.imag) > 1e-30 or any(abs(_value(a, sample).imag) > 1e-30 for a, _ in F4)
     orient = [1, -1] if complex_case else [1 if _value(mid - c, sample).real > 0 else -1]
     target = None
-    for o in orient:
+    cands = []                       # (rank, Ie): inside an antiderivative's region, a choice of al whose R_J has a fourth
+    for o in orient:                 # argument of fixed positive sign (convertible to Legendre's Pi) is preferred
         a5, b5 = -c * o, api._as_expr(o)
         for al in range(4):
             try:
@@ -1789,7 +1838,16 @@ def _third_kind(C, F4, sample, c, x, s, lo, hi, mid):
                 if not _evaluable(Ie, sample):             # U_al5^2 = 0 or another singular choice
                     continue
                 if not complex_case:
-                    return Ie
+                    if not _REGION:
+                        return Ie
+                    rj = [n for n in _calls(Ie) if n.name == "carlsonRJ"]
+                    # a sign test costs a rational-function cancel per factor: only for fourth arguments of moderate size
+                    fixed = all(api.leaf_count(n.args[3]) <= 120 and _value(n.args[3], sample).real > 0
+                                and _sign_fixed_all(n.args[3], sample) for n in rj)
+                    if fixed:
+                        return Ie
+                    cands.append((1, api.leaf_count(Ie), Ie))
+                    continue
                 if target is None:
                     sub = lambda e: api.substitute(e, sample) if sample else e
                     # the candidates differ by multiples of the periods: a few digits decide
@@ -1802,6 +1860,8 @@ def _third_kind(C, F4, sample, c, x, s, lo, hi, mid):
                 raise
             except Exception:  # noqa: BLE001 - a singular choice: the next one
                 continue
+    if cands:
+        return min(cands, key=lambda r: (r[0], r[1]))[2]
     raise _NotElliptic()
 
 

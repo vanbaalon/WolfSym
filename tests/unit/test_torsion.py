@@ -110,10 +110,12 @@ def test_torsion_replaces_third_kind_by_a_logarithm():
     quad_check(F, f, q(1, 2), q(3, 2))
 
 
-def test_parameters_are_not_decided():
+def test_generic_parameter_not_elementary():
+    # a divisor of infinite order at two specialisations of k: not elementary for generic k (specialisation
+    # preserves torsion), the residue class has infinite order
     k = w.symbol("k")
     r = pseudoelliptic(1 / ((x - 2) * w.sqrt((1 - x ** 2) * (1 - k ** 2 * x ** 2))), x, {x: q(1, 3), k: q(1, 2)})
-    assert r["elementary"] is None
+    assert r["elementary"] is False
 
 
 # ---------------------------------------------------------------- the torsion machinery
@@ -254,3 +256,120 @@ def test_no_endless_recursion():
     assert v is not None and time.perf_counter() - t0 < 30
     n = complex(integrate_numeric(f, x, q(1, 2), w.oo, 20))
     assert abs(complex(w.evaluate(v, backend="arb", digits=20)) - n) < 1e-14
+
+
+# ---------------------------------------------------------------- parameters, residue fields of degree > 4, Q-relations
+
+t = w.symbol("t")
+a_ = w.symbol("a")
+
+
+def tate(b, c):
+    """Tate's normal form y^2 + (1 - c) x y - b y = x^3 - b x^2 completed to a square: Y^2 = s(x), the point
+    (0, -b/2) of order N (Kubert's families)."""
+    return w.expand(x ** 3 + ((1 - c) ** 2 / 4 - b) * x ** 2 - b * (1 - c) / 2 * x + b ** 2 / 4)
+
+
+KUBERT = {  # N: (b, c, order of the class of dx/(x y) = 2 P, special parameter polynomial)
+    5: (t, t, 5, t - 3),
+    7: (t ** 3 - t ** 2, t ** 2 - t, 7, t ** 2 - 3 * t - 3),
+}
+
+
+@pytest.mark.parametrize("N", [5, 7])
+def test_kubert_families_generic_parameter(N):
+    b, c, order, special = KUBERT[N]
+    s = tate(b, c)
+    r = pseudoelliptic(1 / (x * w.sqrt(s)), x, {x: q(5), t: q(31, 7)})
+    # the residue divisor is torsion of order N for all t, but dx/(x y) has a holomorphic remainder: not elementary,
+    # and the remainder vanishes exactly on the roots of the special polynomial
+    assert r["elementary"] is False and r["orders"] == [order]
+    assert any(is_zero(w.expand(sp - special)) or is_zero(w.expand(sp + special)) for sp in r["special"])
+    assert r["conditions"] and all(t in w.free_symbols(c_) for c_ in r["conditions"])
+
+
+def test_kubert_pseudo_elliptic_member():
+    # N = 5: the integrand with the holomorphic part removed is elementary for every t: one logarithm
+    s = tate(t, t)
+    f = (1 / x - (3 - t) / (5 * t)) / w.sqrt(s)
+    r = pseudoelliptic(f, x, {x: q(5), t: q(31, 7)})
+    assert r["elementary"] is True and r["orders"] == [5]
+    F = r["antiderivative"]
+    assert not heads(F) & {"ellipticF", "ellipticE", "ellipticPi", "carlsonRJ"}
+    for tv in (q(31, 7), q(2), q(-5, 3)):
+        for xv in (q(5), q(11, 2), q(7)):
+            d = complex(w.evaluate(w.substitute(w.diff(F, x) - f, {t: tv, x: xv}), backend="arb", digits=25))
+            assert abs(d) < 1e-18
+
+
+def test_euler_family_with_parameter():
+    # int (x^2 - 1)/((x^2 + 1) sqrt(x^4 + a x^2 + 1)) dx = -atan(x (2 - a)/(sqrt(2 - a) sqrt(x^4 + a x^2 + 1)))/sqrt(2 - a)
+    f = (x ** 2 - 1) / ((x ** 2 + 1) * w.sqrt(x ** 4 + a_ * x ** 2 + 1))
+    F = integrate(f, x)
+    assert w.leaf_count(F) < 60 and "atan" in heads(F)
+    for av in (q(1, 2), q(-3), q(7, 5)):
+        for xv in (q(1, 3), q(2), q(-5, 2)):
+            d = complex(w.evaluate(w.substitute(w.diff(F, x) - f, {a_: av, x: xv}), backend="arb", digits=25))
+            assert abs(d) < 1e-18
+    r = pseudoelliptic(f, x, {x: q(1, 3), a_: q(1, 2)})
+    assert r["elementary"] is True and r["orders"] == [1]
+
+
+def test_residue_field_of_degree_six():
+    # y^2 = x^3 + 1, poles at x^3 + 4 = 0 (the 3-torsion points x = cbrt(-4), y = +-sqrt(-3)): residues in a field of
+    # degree 6; the integrand with the first-kind part removed is elementary (order 3), and the unreduced one is not
+    h = (x ** 2 + 2) / (x ** 3 + 4)
+    r = pseudoelliptic(h / w.sqrt(x ** 3 + 1), x, {x: q(2)})
+    assert r["elementary"] is False and r["orders"] == [3]
+    f = (h - q(1, 3)) / w.sqrt(x ** 3 + 1)
+    r = pseudoelliptic(f, x, {x: q(2)})
+    assert r["elementary"] is True and r["orders"] == [3]
+    F = r["antiderivative"]
+    assert "rootSum" in heads(F)
+    for xv in (q(1), q(3, 2), q(5, 2)):
+        d = complex(w.evaluate(w.substitute(w.diff(F, x) - f, {x: xv}), backend="arb", digits=25))
+        assert abs(d) < 1e-18
+
+
+def test_residue_field_of_degree_six_not_torsion():
+    r = pseudoelliptic(1 / ((x ** 3 + x + 1) * w.sqrt(x ** 3 + 1)), x, {x: q(2)})
+    assert r["elementary"] is False
+
+
+def test_q_linear_relations_between_residues_are_not_decided():
+    import mpmath
+    mpmath.mp.dps = 60
+    r2, r3, r5 = mpmath.sqrt(2), mpmath.sqrt(3), mpmath.sqrt(5)
+    assert T._has_relation([mpmath.mpc(r2), mpmath.mpc(r3), mpmath.mpc(r2 + r3)])
+    assert not T._has_relation([mpmath.mpc(r2), mpmath.mpc(r3), mpmath.mpc(r5)])
+    assert not T._has_relation([mpmath.mpc(0, r2), mpmath.mpc(r3), mpmath.mpc(r5)])
+
+
+def test_rational_fit():
+    ts = [Fr(k, 3) for k in range(1, 12)]
+    p, qq = T.rational_fit(ts, [(tt ** 2 + 1) / (2 * tt - 1) for tt in ts])
+    assert p == [Fr(1, 2), 0, Fr(1, 2)] and qq == [Fr(-1, 2), 1]
+
+
+def test_three_torsion_family_with_parameter():
+    # y^2 = x^3 + b: (0, sqrt b) has order 3 for every b, int dx/(x y) = one logarithm
+    b_ = w.symbol("b")
+    f = 1 / (x * w.sqrt(x ** 3 + b_))
+    r = pseudoelliptic(f, x, {x: q(5, 2), b_: q(2)})
+    assert r["elementary"] is True and r["orders"] == [3]
+    F = r["antiderivative"]
+    assert w.leaf_count(F) < 80 and not heads(F) & {"ellipticF", "ellipticPi", "carlsonRJ"}
+    for bv in (q(2), q(7, 3), q(1, 5)):
+        for xv in (q(1, 2), q(3), q(7, 2)):
+            d = complex(w.evaluate(w.substitute(w.diff(F, x) - f, {b_: bv, x: xv}), backend="arb", digits=25))
+            assert abs(d) < 1e-18
+
+
+def test_parameter_specialisation_does_not_claim_infinite_order_for_radical_coefficients():
+    # radicals in the coefficients are not a rational-function family: undecided, and quickly
+    p = w.symbol("p")
+    f = (x - 1) ** 2 / (((x - 1) ** 2 - 4 * w.sqrt(3) * p ** 2 * (x - 1)) * w.sqrt(x ** 3 - 1))
+    import time
+    t0 = time.time()
+    r = pseudoelliptic(f, x, {x: q(3), p: q(1, 2)})
+    assert r["elementary"] is None and time.time() - t0 < 20

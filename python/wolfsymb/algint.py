@@ -70,6 +70,137 @@ def _integrate_algebraic_top(f, x, sample):
     return F
 
 
+def piecewise_antiderivative(f, x, sample, F0):
+    """The antiderivative of f = R(x, sqrt(P)) (no parameters) on every interval of its real domain, as a piecewise
+    function of x: F0 (computed at the sample) holds on the interval of the sample only, so the intervals between
+    the real roots of the radicands and the poles are each integrated at their own sample point (the formulas
+    differ: Legendre's amplitude and the orientation of the radicals depend on the interval). The boundaries are
+    the real roots of the irreducible factors (rational, or of degree 2 as surds). None when f has parameters,
+    a factor of degree >= 3 has a real root (no exact boundary), there is a single interval, an interval fails, or
+    the results coincide (then F0 stands for all of them)."""
+    from .calculus import _walk
+    if len(api.free_symbols(f) - {x}) or sample is None or x not in sample:
+        return None
+    polys = {}
+    terms = api.expand(f) if f.kind == "add" else f
+    try:
+        for t in (terms.args if terms.kind == "add" else [terms]):
+            R, bases = E._split(t, x)
+            cands = list(bases) + [api.denominator(api.together(R))]
+            for b in cands:
+                if x not in api.free_symbols(b):
+                    continue
+                fb = api.factor(api.together(b))
+                for g in (fb.args if fb.kind == "mul" else [fb]):
+                    if g.kind == "pow" and g.args[1].is_number():
+                        g = g.args[0]
+                    if x in api.free_symbols(g):
+                        polys[str(_monic(g, x))] = _monic(g, x)
+    except (_NotElliptic, ZeroDivisionError):
+        return None
+    roots = []                                           # (float, expr)
+    zero = api._as_expr(0)
+    for g in polys.values():
+        co = api.coefficients(api.expand(g), x)
+        deg = max(co)
+        if any(not (v.is_number() and _is_rational(v)) for v in co.values()):
+            return None
+        if deg == 1:
+            r = api.cancel(-co.get(0, zero))
+            roots.append((float(_value(r, {}).real), r))
+        elif deg == 2:
+            b1, c0 = co.get(1, zero), co.get(0, zero)
+            disc = b1 ** 2 - 4 * c0
+            if _value(disc, {}).real > 0:
+                sd = api.sqrt(disc)
+                for sg in (1, -1):
+                    r = (-b1 + sg * sd) / 2
+                    roots.append((float(_value(r, {}).real), r))
+        elif deg >= 3:
+            import numpy as np
+            rts = np.roots([float(_value(co.get(k, zero), {}).real) for k in range(deg, -1, -1)])
+            if any(abs(z.imag) < 1e-9 * max(1, abs(z)) for z in rts):
+                return None
+    roots.sort(key=lambda r: r[0])
+    uniq = []
+    for fl, r in roots:
+        if not uniq or fl - uniq[-1][0] > 1e-9:
+            uniq.append((fl, r))
+    if not uniq:
+        return None
+    bounds = [(float("-inf"), None)] + uniq + [(float("inf"), None)]
+    pieces = []
+    from fractions import Fraction
+    for (lo, lo_e), (hi, hi_e) in zip(bounds[:-1], bounds[1:]):
+        if lo == float("-inf") and hi == float("inf"):
+            return None
+        if lo == float("-inf"):
+            cands = [hi - 1, hi - 0.5, hi - 3]
+        elif hi == float("inf"):
+            cands = [lo + 1, lo + 0.5, lo + 3]
+        else:
+            m = (lo + hi) / 2
+            cands = [m, lo + (hi - lo) / 3, lo + 2 * (hi - lo) / 3]
+        sx = None
+        for cnd in cands:
+            fr = Fraction(cnd).limit_denominator(1 << 12)
+            if not lo < float(fr) < hi:
+                continue
+            xr = api.rational(fr.numerator, fr.denominator)
+            try:
+                v = complex(api.evaluate(api.substitute(f, {x: xr}), backend="arb", digits=15))
+            except Exception:  # noqa: BLE001
+                continue
+            if abs(v.imag) < 1e-12 and abs(v) < 1e12:
+                sx = xr
+                break
+        if sx is None:
+            continue                                     # f not real (radicand negative) on this interval
+        pieces.append((lo_e, hi_e, lo, hi, sx))
+    if len(pieces) < 2:
+        return None
+    xs0 = float(_value(sample[x], sample).real)
+    out = []
+    saved = list(_DECISIONS)
+    _DECISIONS.clear()                                   # the pieces' torsion decisions repeat the sample's
+    try:
+        out = _pieces(f, x, F0, pieces, xs0)
+    finally:
+        _DECISIONS.extend(saved)
+    if out is None:
+        return None
+    if len({str(Fi) for Fi, c in out}) == 1:
+        return None
+    return api.piecewise(out, default=api.function("outsideDomain", 0)())
+
+
+def _pieces(f, x, F0, pieces, xs0):
+    out = []
+    for lo_e, hi_e, lo, hi, sx in pieces:
+        if lo < xs0 < hi and _holds_on_region(F0, f, x, x, (lo, hi), xs0, {}):
+            Fi = F0
+        elif lo < xs0 < hi:                              # F0 holds near the sample only (a complex-argument Carlson form)
+            tt = api.symbol("t" if "t" not in {str(v) for v in api.free_symbols(f)} else "wsHypT")
+            Fi = api.function("integral", 4)(api.substitute(f, {x: tt}), tt, sx, x)
+        elif _holds_on_region(F0, f, x, x, (lo, hi), float(sx.to_python()), {}):
+            Fi = F0                                      # the formula of the sample holds there too
+        else:
+            try:
+                Fi = integrate_algebraic(f, x, {x: sx})
+            except Exception:  # noqa: BLE001
+                Fi = None
+            if Fi is None:                               # no closed form there: the certified integral from the sample
+                tt = api.symbol("t" if "t" not in {str(v) for v in api.free_symbols(f)} else "wsHypT")
+                Fi = api.function("integral", 4)(api.substitute(f, {x: tt}), tt, sx, x)
+        conds = []
+        if lo_e is not None:
+            conds.append(api.lt(lo_e, x))
+        if hi_e is not None:
+            conds.append(api.lt(x, hi_e))
+        out.append((Fi, api.and_(*conds) if len(conds) > 1 else conds[0]))
+    return out
+
+
 def _quartic_over_field(g, x):
     """For an irreducible quartic g in x with rational coefficients: (d, F1, F2) with g = lc F1 F2, F1, F2 monic
     quadratics with coefficients in Q(sqrt d) written with r = sqrt(d) as (polynomials in x and the symbol
@@ -309,7 +440,38 @@ def _integrate_part(f, x, sample):
         P = None
     if P is not None:
         return P
-    R, s, const, factors, quads = _normalize(f, x, sample)
+    try:
+        P = _third_kind_one_root(f, x, sample)
+    except (T.Undecided, _NotElliptic, ZeroDivisionError):
+        P = None
+    if P is not None:
+        return P
+    try:
+        data = _radicand(f, x, sample)
+    except (_NotElliptic, ZeroDivisionError):
+        data = None
+    if data is not None and api.degree(data[1], x) >= 5:   # genus >= 2: Hermite reduction, basis integrals left
+        from . import hyperelliptic as H
+        R0, s0, c0 = data
+        if E._even(s0, x):                             # R = even + odd part: the odd part (u = x^2) has half the degree
+            Rm = api.substitute(R0, {x: -x})
+            Re, Ro = api.cancel((R0 + Rm) / 2), api.cancel((R0 - Rm) / 2)
+            if Ro != 0 and Re != 0:
+                Go = _odd_reduce(c0 * Ro / api.sqrt(s0), x, sample)
+                if Go is not None:
+                    He = H.antiderivative(Re, s0, c0, x, sample)
+                    return None if He is None else Go + He
+        return H.antiderivative(R0, s0, c0, x, sample)
+    try:
+        R, s, const, factors, quads = _normalize(f, x, sample)
+    except _NotElliptic:                             # an irreducible cubic or quartic factor: the one-root loop
+        try:
+            F = _third_kind_one_root(f, x, sample, require_third=False)
+        except (T.Undecided, ZeroDivisionError):
+            F = None
+        if F is None:
+            raise
+        return F
     h = api.degree(s, x)
     if h == 1:
         (a, b), = factors                              # s = a + b x, u = sqrt(s), x = (u^2 - a)/b
@@ -324,7 +486,18 @@ def _integrate_part(f, x, sample):
             G = _odd_reduce(f, x, sample)
             if G is not None:
                 return G
-        return _elliptic(f, x, sample, factors)
+        try:
+            F = _elliptic(f, x, sample, factors)
+        except _NotElliptic:
+            F = None
+        if F is None:                                # irrational real root (no Carlson base point): the one-root loop
+            try:
+                F = _third_kind_one_root(f, x, sample, require_third=False)
+            except (T.Undecided, ZeroDivisionError):
+                F = None
+        if F is None:
+            raise _NotElliptic()
+        return F
     raise _NotElliptic()
 
 
@@ -516,7 +689,20 @@ def _elliptic(f, x, sample, factors):
                     best = v
         except Exception:  # noqa: BLE001
             pass
-    if best is None and not any(p[2] for p in points):
+    if best is None and (region[1] == float("inf") or region[0] == float("-inf")):
+        # the nearest root lies beyond a pole: the unbounded end of the region as the base point (Carlson's forms for
+        # an infinite limit are real and continuous on the whole region)
+        for lo, hi, sgn in ((x, api.oo, -1), (-api.oo, x, 1)):
+            if (lo is x and region[1] != float("inf")) or (hi is x and region[0] != float("-inf")):
+                continue
+            try:
+                v = E.definite(g, t, lo, hi, smp)
+            except Exception:  # noqa: BLE001
+                v = None
+            if v is not None and _holds_on_region(sgn * v, g, t, x, region, xv, smp):
+                best = sgn * v
+                break
+    if best is None:
         # no real root (complex roots only): from a rational point below the sample (above the real poles
         # below it); valid above it
         import math
@@ -530,6 +716,41 @@ def _elliptic(f, x, sample, factors):
     if best is None:
         return None
     return alg + const * best
+
+
+def _holds_on_region(F, g, t, x, region, xv, smp, tol=1e-9):
+    """F (an antiderivative in x of g(t)) agrees with certified quadrature of g between points of the region
+    (lo, hi): complex-argument Carlson forms can hold near the base point only. A coarse grid, geometric towards
+    unbounded ends; the poles of g are not on the open region."""
+    from fractions import Fraction
+    from .integration import integrate_numeric
+    lo, hi = region
+    fin = lambda v: v not in (float("inf"), float("-inf"))
+    if fin(lo) and fin(hi):
+        pts = [lo + (hi - lo) * f for f in (0.05, 0.25, 0.5, 0.75, 0.95)]
+    elif fin(lo):
+        pts = [lo + 0.05 * (xv - lo) if xv > lo else lo + 0.5] + [xv, xv + 1, xv + 4, xv + 20, xv + 100]
+    elif fin(hi):
+        pts = [xv - 100, xv - 20, xv - 4, xv - 1, xv, hi - 0.05 * (hi - xv) if hi > xv else hi - 0.5]
+    else:
+        pts = [xv - 50, xv - 5, xv - 1, xv, xv + 1, xv + 5, xv + 50]
+    pts = sorted({Fraction(p).limit_denominator(1 << 10) for p in pts if (not fin(lo) or p > lo) and (not fin(hi) or p < hi)})
+    if len(pts) < 3:
+        return True
+    par = {k: v for k, v in smp.items() if k != x}
+    try:
+        vals = [complex(api.evaluate(api.substitute(F, {**par, x: api.rational(p.numerator, p.denominator)}),
+                                     backend="arb", digits=15)) for p in pts]
+        gp = api.substitute(g, par) if par else g
+        for k in range(len(pts) - 1):
+            a, b = pts[k], pts[k + 1]
+            q = complex(integrate_numeric(gp, t, api.rational(a.numerator, a.denominator),
+                                          api.rational(b.numerator, b.denominator), 15))
+            if abs(vals[k + 1] - vals[k] - q) > tol * max(1.0, abs(q)):
+                return False
+    except Exception:  # noqa: BLE001
+        return False
+    return True
 
 
 def _amplitudes_ok(v, x, region, sample, N=64):
@@ -661,6 +882,8 @@ def _odd(f, x):
 
 def _drop_constants(F, x):
     """An antiderivative without its additive terms free of x."""
+    if F.kind == "add" and all(x in api.free_symbols(t) for t in F.args):
+        return F                                       # nothing to drop: no expansion of the products
     F = api.expand(F) if F.kind == "add" else F
     if F.kind != "add":
         return F
@@ -699,12 +922,15 @@ def pseudoelliptic(f, x, sample=None):
     else:
         elementary = None
     orders = [n for d in decisions for n in d.get("orders", [])]
-    return {"elementary": elementary, "orders": orders, "antiderivative": F}
+    return {"elementary": elementary, "orders": orders, "antiderivative": F,
+            "conditions": [c for d in decisions for c in d.get("conditions", [])],
+            "special": [c for d in decisions for c in d.get("special", [])]}
 
 
-def _decide(s, x, elementary, orders=()):
+def _decide(s, x, elementary, orders=(), conditions=(), special=()):
     for rec in _DECISIONS:
-        rec.append({"radicand": s, "degree": api.degree(s, x), "elementary": elementary, "orders": list(orders)})
+        rec.append({"radicand": s, "degree": api.degree(s, x), "elementary": elementary, "orders": list(orders),
+                    "conditions": list(conditions), "special": list(special)})
 
 
 def _rational_radicand(f, x, sample):
@@ -776,7 +1002,7 @@ def _pseudo_elliptic(f, x, sample):
     the test does not apply or finds no logarithmic part."""
     data = _rational_radicand(f, x, sample)
     if data is None:
-        return None
+        return _pseudo_elliptic_param(f, x, sample)
     R, s, const = data
     h = api.degree(s, x)
     if h not in (3, 4):
@@ -840,6 +1066,212 @@ def _pseudo_elliptic(f, x, sample):
     return alg + const * logs + const * rest
 
 
+def _spec_parts(R, s, x, t, tv, h):
+    """The torsion data of R dx / sqrt(s) at the parameter value t = tv: ("tors", parts) | ("nontors",) |
+    ("undecided",) | None (a bad specialisation: degree drop, s not squarefree, a pole at a root, ...)."""
+    from fractions import Fraction
+    try:
+        Ri = api.cancel(api.together(api.substitute(R, {t: tv})))
+        si = api.expand(api.substitute(s, {t: tv}))
+        if api.degree(si, x) != h or api.discriminant(si, x) == 0:
+            return None
+        if x in api.free_symbols(api.denominator(Ri)) and api.resultant(api.denominator(Ri), si, x) == 0:
+            return None
+        B, G = E._reduce(Ri, si, x, h)
+        sl = _qlist(si, x)
+        alphas, extras = {}, []
+        for kind, coef in B.items():
+            if kind in ("one", "x", "x2"):
+                alphas[{"one": 0, "x": 1, "x2": 2}[kind]] = Fraction(coef.to_python())
+            else:
+                extras.append((_qlist(coef, x), _qlist(kind[1], x)))
+        parts = T.logarithmic_part(sl, alphas, extras)
+    except T.NotTorsion:
+        return ("nontors",)
+    except T.Undecided:
+        return ("undecided",)
+    except (_NotElliptic, ZeroDivisionError, ValueError, TypeError, AttributeError):
+        return None
+    return ("tors", parts, bool(B))
+
+
+def _ratexpr(pq, t):
+    p, q = pq
+    num = sum((api.rational(c.numerator, c.denominator) * t ** k for k, c in enumerate(p) if c), api._as_expr(0))
+    den = sum((api.rational(c.numerator, c.denominator) * t ** k for k, c in enumerate(q) if c), api._as_expr(0))
+    return num / den if len(q) > 1 or q[0] != 1 else num
+
+
+def _pseudo_elliptic_param(f, x, sample, nspec=16):
+    """The torsion test for generic values of one parameter t (f = const R(x, t) / sqrt(s(x, t)), deg s = 3, 4, one
+    residue class of degree <= 2 in the residue field): the test is run at rational values of t, the class
+    (theta, the order n, the function f = a + b y with b monic) is fitted as rational functions of t from the
+    values, and the antiderivative is certified exactly over Q(t) (the remainder after the logarithms must reduce
+    to d(G y)). A divisor of infinite order at two specialisations proves the integral not elementary for generic t
+    (specialisation preserves torsion). None when undecided; conditions on t (the discriminant and the
+    denominators of the fits must not vanish) are recorded with the decision."""
+    from fractions import Fraction
+    syms = api.free_symbols(f) - {x}
+    if len(syms) != 1:
+        return None
+    (t,) = syms
+    try:
+        data = _radicand(f, x, sample)
+    except (_NotElliptic, ZeroDivisionError):
+        return None
+    if data is None:
+        return None
+    R, s, const = data
+    h = api.degree(s, x)
+    if h not in (3, 4) or api.free_symbols(R) - {x, t} or api.free_symbols(s) - {x, t}:
+        return None
+    if any(n.kind == "pow" and not (n.args[1].is_number() and api.denominator(n.args[1]) == 1)
+           for e in (R, s) for n in E._pows(e)):
+        return None                                       # radicals in the coefficients: not a rational-function family
+    try:
+        t0 = Fraction(str(_value(sample[t], sample).real).rstrip("0")) if False else Fraction(sample[t].to_python())
+    except Exception:  # noqa: BLE001
+        t0 = Fraction(1, 2)
+    ts, results, tries, nontors = [], [], 0, 0
+    k = 0
+    while len(ts) < nspec and tries < 3 * nspec:
+        tries += 1
+        tv = t0 + Fraction(k, 7) if k % 2 == 0 else t0 - Fraction(k + 1, 11)
+        k += 1
+        r = _spec_parts(R, s, x, t, api.rational(tv.numerator, tv.denominator), h)
+        if r is None:
+            if not results and tries >= 6:
+                return None                               # no usable specialisation: not of this kind
+            continue
+        if r[0] == "undecided":
+            return None
+        if r[0] == "nontors":
+            nontors += 1
+            if nontors >= 2:
+                _decide(s, x, False)
+                return None
+            continue
+        ts.append(tv)
+        results.append(r)
+    if len(ts) < nspec // 2:
+        return None
+    if any(not r[1] for r in results):                  # no residues: nothing logarithmic to find
+        return None
+    if any(len(r[1]) != 1 for r in results):
+        return None
+    if len({r[2] for r in results}) != 1:
+        return None
+    parts = [r[1][0] for r in results]
+    from collections import Counter
+    shape = Counter((p[0].F.d, p[1]) for p in parts).most_common(1)[0][0]      # (degree of theta, order): the generic one
+    parts_i = [i for i, p in enumerate(parts) if (p[0].F.d, p[1]) == shape]
+    ts = [ts[i] for i in parts_i]
+    parts = [parts[i] for i in parts_i]
+    La, Lb = max(len(p[3]) for p in parts), max(len(p[4]) for p in parts)
+    keep = [i for i, p in enumerate(parts) if len(p[3]) == La and len(p[4]) == Lb]    # special values drop a degree
+    ts = [ts[i] for i in keep]
+    parts = [parts[i] for i in keep]
+    if len(ts) < nspec // 2:
+        return None
+    ns = {p[1] for p in parts}
+    ds = {p[0].F.d for p in parts}
+    if len(ns) != 1 or len(ds) != 1 or ds.pop() not in (1, 2):
+        return None
+    n = ns.pop()
+    d = parts[0][0].F.d
+    if d == 2 and any(p[0].psi[1] != 0 for p in parts):
+        return None
+    feats = []
+    for C, nn, scale, a, b in parts:
+        F, P = C.F, C.P
+        inv = F.inv(b[-1])
+        a2, b2 = P.scale(inv, a), P.scale(inv, b)
+        row = {("kappa",): -C.psi[0] / (scale * n) if d == 1 else Fraction(1) / (scale * n)}
+        if d == 2:
+            row[("tau",)] = -C.psi[0]
+        row[("la",)] = len(a2)
+        row[("lb",)] = len(b2)
+        for j, c in enumerate(a2):
+            for i in range(d):
+                row[("a", j, i)] = c[i]
+        for j, c in enumerate(b2):
+            for i in range(d):
+                row[("b", j, i)] = c[i]
+        feats.append(row)
+    if len({(r[("la",)], r[("lb",)]) for r in feats}) != 1:
+        return None
+    fit = {}
+    for key in feats[0]:
+        if key in (("la",), ("lb",)):
+            continue
+        pq = T.rational_fit(ts, [r[key] for r in feats])
+        if pq is None:
+            return None
+        fit[key] = _ratexpr(pq, t), pq
+    la, lb = feats[0][("la",)], feats[0][("lb",)]
+    zero = api._as_expr(0)
+    kappa = fit[("kappa",)][0]
+    y = api.sqrt(s)
+    coeffs = lambda name, L, i: sum((fit[(name, j, i)][0] * x ** j for j in range(L)), zero)
+    if d == 1:
+        A, Bp = coeffs("a", la, 0), coeffs("b", lb, 0)
+        N = lambda A, Bp: api.together(((A * api.diff(Bp, x) - api.diff(A, x) * Bp) * s + A * Bp * api.diff(s, x) / 2)
+                                       / (A ** 2 - Bp ** 2 * s))
+        Rc = kappa * N(A, Bp)
+    else:
+        tau = fit[("tau",)][0]
+        th = api.symbol("wsThetaSq")
+        A = coeffs("a", la, 0) + th * coeffs("a", la, 1)
+        Bp = coeffs("b", lb, 0) + th * coeffs("b", lb, 1)
+        num = (A * api.diff(Bp, x) - api.diff(A, x) * Bp) * s + A * Bp * api.diff(s, x) / 2
+        den = A ** 2 - Bp ** 2 * s
+        n0, n1 = _vreduce(api.expand(num), th, x, tau)                  # th^2 = tau: n0 + n1 th
+        d0, d1 = _vreduce(api.expand(den), th, x, tau)
+        # kappa * even part of th * (n0 + n1 th) / (d0 + d1 th) = kappa tau (n1 d0 - n0 d1) / (d0^2 - tau d1^2)
+        Rc = kappa * tau * (n1 * d0 - n0 * d1) / (d0 ** 2 - tau * d1 ** 2)
+    rem = api.cancel(api.together(R - Rc))
+    try:
+        Brem, Grem = E._reduce(rem, s, x, h) if rem != 0 else ({}, zero)
+    except _NotElliptic:
+        return None
+    if Brem:
+        # the logarithms remove the residues, a first/second-kind part remains for generic t: not elementary; the
+        # values of t where it vanishes (the numerators of its coefficients) give the pseudo-elliptic members
+        special = [api.numerator(api.together(v)) for v in Brem.values()]
+        _decide(s, x, False, [n], [api.discriminant(s, x)], special)
+        return None
+    # the real form of the logarithm
+    if d == 1:
+        logs = kappa * _real_log(A, Bp, y, x, sample)
+    else:
+        tv0 = _value(tau, sample).real
+        A0, A1, B0, B1 = (coeffs(nm, L, i) for nm, L in (("a", la), ("b", lb)) for i in (0, 1))
+        A0, A1 = coeffs("a", la, 0), coeffs("a", la, 1)
+        B0, B1 = coeffs("b", lb, 0), coeffs("b", lb, 1)
+        if tv0 > 0:
+            thv = api.sqrt(tau)
+            logs = kappa * thv * _real_log(A0 + thv * A1, B0 + thv * B1, y, x, sample)
+        else:
+            beta = api.sqrt(-tau)
+            Pp, Qp = A0 + B0 * y, beta * (A1 + B1 * y)
+            par = {k: v for k, v in sample.items() if k != x}
+            den = api.denominator(api.together(api.substitute(R, par)))
+            qs = [_qlist(den, x)] if x in api.free_symbols(den) else []
+            region = _region_bounds(api.substitute(s, par), qs, x, sample)
+            arg = _continuous_arg(Pp, Qp, x, sample, region)
+            if arg is None:
+                return None
+            logs = -kappa * beta * arg
+    conds, seen = [], set()
+    for c in [api.discriminant(s, x)] + [api.denominator(api.together(v[0])) for v in fit.values()]:
+        c = api.factor(api.expand(c))
+        if t in api.free_symbols(c) and str(c) not in seen:
+            seen.add(str(c))
+            conds.append(c)
+    _decide(s, x, True, [n], conds)
+    return const * (Grem * y + logs)
+
+
 # ---------------------------------------------------------------- quartics without real roots: continuous forms
 
 def _complex_quartic(f, x, sample):
@@ -864,15 +1296,17 @@ def _complex_quartic(f, x, sample):
     if any(abs(r.imag) < 1e-12 * max(1, abs(r)) for r in T._roots(num)):
         return None
     B, G = E._reduce(R, s, x, 4)
-    if any(kind not in ("one", "x", "x2") for kind in B):
-        return None
-    a0, a1, a2 = (B.get(k, zero) for k in ("one", "x", "x2"))
     a4, a3 = co[4], co.get(3, zero)
-    I = _even_complex_quartic(a0, a1, a2, s, co, x, sample)
-    if I is not None:
-        return const * (G * api.sqrt(s) + I)
-    if abs(_value(a1 - a2 * a3 / (2 * a4), sample)) > 1e-25 * max(1.0, abs(_value(a1, sample))):
-        return None                                    # a residue at infinity: third kind
+    third = any(kind not in ("one", "x", "x2") for kind in B)
+    if not third:
+        a0, a1, a2 = (B.get(k, zero) for k in ("one", "x", "x2"))
+        I = _even_complex_quartic(a0, a1, a2, s, co, x, sample)
+        if I is not None:
+            return const * (G * api.sqrt(s) + I)
+        third = abs(_value(a1 - a2 * a3 / (2 * a4), sample)) > 1e-25 * max(1.0, abs(_value(a1, sample)))
+    if third:                                          # poles or a residue at infinity: Pi in the Weierstrass model
+        I = _weierstrass_third(R, s, co, x, sample)
+        return None if I is None else const * I
     cands = []
     try:
         I = _weierstrass_quartic(a0, a1, a2, s, x, sample)
@@ -995,6 +1429,434 @@ def _weierstrass_quartic(a0, a1, a2, s, x, sample):
     if api.leaf_count(alt) < api.leaf_count(alg):
         alg = alt
     return 2 / lam * (out + alg)
+
+
+def _real_logs_on_loop(L, Z, e1, sample):
+    """L (an antiderivative in Z of a rational function) with each log(u(Z)), u real, written log(u^2)/2 = log|u|
+    unless u keeps a positive sign on the real loop Z >= e1: the logarithms are then real on the whole line."""
+    from .calculus import _walk
+    import numpy as np
+
+    def positive_on_loop(u):
+        try:
+            co = api.coefficients(api.expand(u), Z)
+            vals = [complex(_value(co.get(k, api._as_expr(0)), sample)) for k in range(max(co) + 1)]
+        except Exception:  # noqa: BLE001
+            return False
+        if any(abs(c.imag) > 1e-12 * max(1.0, abs(c)) for c in vals):
+            return False
+        c = [v.real for v in vals][::-1]
+        if np.polyval(c, e1 + 1.0) <= 0 or np.polyval(c, e1) < -1e-12:
+            return False
+        rts = np.roots(c) if len(c) > 1 else []
+        return all(abs(r.imag) > 1e-9 or r.real < e1 - 1e-9 for r in rts)
+
+    def visit(n, new):
+        n = api.rebuild(n, new) if new else n
+        if n.kind == "call" and n.name == "log" and Z in api.free_symbols(n.args[0]) and not positive_on_loop(n.args[0]):
+            try:
+                if abs(complex(_value(api.substitute(n.args[0], {Z: api.rational(int(e1) + 3, 1)}), sample)).imag) > 1e-12:
+                    return n                                  # complex u: left to the caller
+            except Exception:  # noqa: BLE001
+                return n
+            return api.log(n.args[0] ** 2) / 2
+        return n
+    return _walk(L, visit, {})
+
+
+def _vreduce(poly, V, Z, C):
+    """poly(Z, V) modulo V^2 = C(Z): (p0, p1) with poly = p0 + p1 V."""
+    if V not in api.free_symbols(poly):
+        return poly, api._as_expr(0)
+    co = api.coefficients(api.expand(poly), V)
+    p0 = p1 = api._as_expr(0)
+    for k, v in co.items():
+        if k % 2:
+            p1 = p1 + v * C ** ((k - 1) // 2)
+        else:
+            p0 = p0 + v * C ** (k // 2)
+    return p0, p1
+
+
+def _weierstrass_third(R, s, co, x, sample):
+    """int R(x)/sqrt(s) dx for a quartic s without real roots (rational coefficients, leading coefficient lam^2 with
+    lam rational), R rational with real poles: through the Weierstrass model of _weierstrass_quartic, in which
+        R(x) dx / sqrt(s) = (2/lam) (a(Z)/V + b(Z)) dZ   (a, b rational in Z by V^2 = C(Z)),
+    b integrates by logarithms, a/V by Hermite reduction on the cubic (an algebraic part G V, F, E and, for each
+    simple real pole Z0 of the reduced part, int dZ/((Z - Z0) V) = (Pi(n, phi | m) - F(phi | m)) / ((Z0 - e3) k)
+    with n = (Z0 - e3)/(e1 - e3), k = sqrt(2 (e1 - e3)), the real part for n > 1 (Cauchy principal value, the pole
+    on the real loop)). phi = pi/2 + atan(V/sqrt(8 (e1 - e3)(Z - e2)(Z - e3))) is continuous on the real line, so
+    the antiderivative is real and continuous on every interval between the poles of R. None unless the
+    cubic has three real roots and the poles have real Z0."""
+    from .calculus import _int_rational
+    zero = api._as_expr(0)
+    if any(api.free_symbols(v) for v in co.values()) or api.free_symbols(R) - {x}:
+        return None
+    a4 = co[4]
+    lam = E._psqrt(a4, sample)
+    if False:
+        return None
+    b, c, d, e = (co.get(k, zero) / a4 for k in (3, 2, 1, 0))
+    beta = c / 2 - b ** 2 / 8
+    r1, r0 = d - b * beta, e - beta ** 2
+    Zs, Vs = api.symbol("wsWeZ"), api.symbol("wsWeV")
+    c2, c1, c0 = b ** 2 - 16 * beta, 2 * b * r1 - 8 * r0, r1 ** 2
+    roots = _cubic_real_roots([c0 / 8, c1 / 8, c2 / 8], sample, diffs=True)
+    Cz = api.expand(8 * Zs ** 3 + c2 * Zs ** 2 + c1 * Zs + c0)
+    Rz = api.together(api.substitute(R, {x: (Vs - b * Zs - r1) / (4 * Zs)}))
+    n0, n1 = _vreduce(api.numerator(Rz), Vs, Zs, Cz)
+    d0, d1 = _vreduce(api.denominator(Rz), Vs, Zs, Cz)
+    Delta = api.expand(d0 ** 2 - d1 ** 2 * Cz)
+    if Delta == 0:
+        return None
+    a = api.cancel((n0 * d0 - n1 * d1 * Cz) / Delta)
+    bb = api.cancel((n1 * d0 - n0 * d1) / Delta)
+    if roots is None:                                   # one real root (a quartic with two real roots)
+        Zx = api.sqrt(s) / lam + x ** 2 + b * x / 2 + beta
+        Vx = api.expand((4 * x + b) * Zx + r1)
+        total = _one_root_loop(a, bb, Cz, 8, Zs, Zx, Vx, sample)
+        return None if total is None else 2 / lam * total
+    (e1, e2, e3), dif = roots
+    D13 = dif(0, 2)
+    m = dif(1, 2) / D13
+    k = api.sqrt(2 * D13)
+    Zx = api.sqrt(s) / lam + x ** 2 + b * x / 2 + beta
+    Vx = api.expand((4 * x + b) * Zx + r1)
+    phi = api.acos(-Vx / ((Zx - e3) * api.sqrt(8 * (Zx - e2))))
+    F, Ee = api.ellipticF(phi, m), api.ellipticE(phi, m)
+    cF = cE = zero
+    alg = zero
+    pis = zero
+    G = zero
+    if a != 0:
+        B, Gz = E._reduce(api.together(a), Cz, Zs, 3)
+        G = Gz
+        b0, b1 = B.get("one", zero), B.get("x", zero)
+        cF = cF + (b0 + b1 * e1) / k
+        cE = cE - b1 * D13 / k
+        alg = alg + b1 * Vx / (4 * (Zx - e3))
+        for kind, A in B.items():
+            if kind in ("one", "x"):
+                continue
+            if kind[0] != "extra" or api.degree(api.expand(kind[1]), Zs) > 2:
+                return None
+            smp = {**sample, Zs: zero}
+            for Z0, beta_j in E._partial_roots(A, kind[1], Zs, smp):
+                if abs(_value(Z0, sample).imag) > 1e-30:
+                    return None
+                n = E._simp((Z0 - e3) / D13)
+                cj = beta_j / ((Z0 - e3) * k)
+                if _value(n, sample).real > 1:
+                    # the pole on the real loop: Cauchy's principal value by DLMF 19.7.9,
+                    # Pi(n) = F - Pi(m/n) + log|(D cos + p sin)/(D cos - p sin)|/(2 p), p = sqrt((n - 1)(1 - m/n)),
+                    # with sin^2 = (e1 - e3)/(Z - e3), cos = -V/((Z - e3) sqrt(8 (Z - e2))), D^2 = (Z - e2)/(Z - e3):
+                    # the logarithm is log(((V - kap (Z - e3))/(V + kap (Z - e3)))^2)/(4 p), kap = 2 p k
+                    pn = api.sqrt((n - 1) * (1 - m / n))
+                    kap = 2 * pn * k
+                    pis = pis - cj * api.ellipticPi(E._simp(m / n), phi, m)
+                    alg = alg + cj * api.log(((Vx - kap * (Zx - e3)) / (Vx + kap * (Zx - e3))) ** 2) / (4 * pn)
+                else:
+                    pis = pis + cj * api.ellipticPi(n, phi, m)
+                    cF = cF - cj
+    out = cF * F + cE * Ee + alg + pis
+    total = out + api.substitute(G, {Zs: Zx}) * Vx
+    if bb != 0:
+        L = _int_rational(api.together(bb), Zs)
+        if L is None:
+            return None
+        total = total + api.substitute(_real_logs_on_loop(L, Zs, _value(e1, sample).real, sample), {Zs: Zx})
+    return 2 / lam * total
+
+
+def _single_real_root(c2, c1, c0, sample):
+    """The real root of the monic cubic Z^3 + c2 Z^2 + c1 Z + c0 (rational coefficients) when it is the only one: a
+    rational root exactly, else the hyperbolic form of Cardano's formula (real, no cube roots of negative numbers);
+    None with three real roots."""
+    z = api.symbol("wsRootZ")
+    poly = z ** 3 + c2 * z ** 2 + c1 * z + c0
+    t = api.factor(poly)
+    for g in (t.args if t.kind == "mul" else [t]):
+        if g.kind == "pow" and g.args[1].is_number():
+            g = g.args[0]
+        if z in api.free_symbols(g) and api.degree(api.expand(g), z) == 1:
+            cc = api.coefficients(api.expand(g), z)
+            return api.cancel(-cc.get(0, api._as_expr(0)) / cc[1])
+    sh = c2 / 3
+    P = api.cancel(c1 - c2 ** 2 / 3)
+    Q = api.cancel(2 * c2 ** 3 / 27 - c2 * c1 / 3 + c0)
+    disc = _value(Q ** 2 / 4 + P ** 3 / 27, sample).real
+    if disc <= 0:
+        return None
+    Pv, Qv = _value(P, sample).real, _value(Q, sample).real
+    if Pv < 0:
+        sg = 1 if Qv > 0 else -1
+        aq = api.sqrt(-3 / P) * 3 * (Q if sg > 0 else -Q) / (-2 * P)
+        t0 = -2 * sg * api.sqrt(-P / 3) * api.cosh(api.acosh(aq) / 3)
+    elif Pv > 0:
+        t0 = -2 * api.sqrt(P / 3) * api.sinh(api.asinh(3 * Q / (2 * P) * api.sqrt(3 / P)) / 3)
+    else:
+        return None
+    return t0 - sh
+
+
+def _one_root_loop(a, bb, Cz, kap0, Zs, Zx, Vx, sample):
+    """int (a(Z)/V + bb(Z)) dZ on the real loop of V^2 = Cz(Z) = kap0 (Z - e1)((Z - p)^2 + q^2) (one real root e1),
+    as a function of x through Z = Zx, V = Vx. With u = Z - e1, d = e1 - p, A^2 = d^2 + q^2 = C'(e1)/kap0 and
+    tan(phi/2) = V/sqrt(kap0 A g), g = u^2 + 2 d u + A^2 (phi in (-pi, pi), continuous in x):
+        int dZ/V = F(phi|m)/K,   m = (A - d)/(2 A),   K = sqrt(kap0 A);
+        int u dZ/V = (A F - 2 A E)/K + 2 V/(kap0 (A + u));
+        int dZ/((Z - Z0) V) = (-F/alpha + (1 + alpha)/alpha J)/(K (A - u0)),  u0 = Z0 - e1, alpha = (A + u0)/(A - u0),
+        J = Pi(n|phi, m)/(1 - alpha^2) + (alpha/a_) * (atan(mu w)/mu or log((1 + lam w)^2/(1 - lam w)^2)/(4 lam)),
+        n = alpha^2/(alpha^2 - 1), a_ = 1 - alpha^2, c_ = m + alpha^2 (1 - m), w = 2 sqrt(A) V/(sqrt(kap0) g)
+    (the pole on the loop, n > 1: Cauchy's principal value by DLMF 19.7.9). Reduction by Hermite on the cubic
+    (an algebraic part G V). None for poles with complex Z0 or of order > 1 after the reduction."""
+    from .calculus import _int_rational
+    zero = api._as_expr(0)
+    co3 = api.coefficients(api.expand(Cz), Zs)
+    c2, c1, c0 = (co3.get(k, zero) / kap0 for k in (2, 1, 0))
+    e1 = _single_real_root(c2, c1, c0, sample)
+    if e1 is None:
+        return None
+    Aq = E._simp(3 * e1 ** 2 + 2 * c2 * e1 + c1)
+    if _value(Aq, sample).real <= 0:
+        return None
+    A = api.sqrt(Aq)
+    d = (3 * e1 + c2) / 2
+    m = (A - d) / (2 * A)
+    K = api.sqrt(kap0 * A)
+    u = Zx - e1
+    g = u ** 2 + 2 * d * u + Aq
+    phi = 2 * api.atan(Vx / api.sqrt(kap0 * A * g))
+    F, Ee = api.ellipticF(phi, m), api.ellipticE(phi, m)
+    cF = cE = zero
+    alg = zero
+    pis = zero
+    G = zero
+    if a != 0:
+        B, Gz = E._reduce(api.together(a), Cz, Zs, 3)
+        G = Gz
+        b0, b1 = B.get("one", zero), B.get("x", zero)
+        cF = cF + (b0 + b1 * e1 + b1 * A) / K
+        cE = cE - 2 * b1 * A / K
+        alg = alg + 2 * b1 * Vx / (kap0 * (A + u))
+        w = 2 * api.sqrt(A) * Vx / (api.sqrt(kap0) * g)
+        for kind, Anum in B.items():
+            if kind in ("one", "x"):
+                continue
+            if kind[0] != "extra" or api.degree(api.expand(kind[1]), Zs) > 2:
+                return None
+            smp = {**sample, Zs: zero}
+            for Z0, beta_j in E._partial_roots(Anum, kind[1], Zs, smp):
+                cplx = abs(_value(Z0, sample).imag) > 1e-30       # a pole outside the real domain: conjugate pair
+                u0 = Z0 - e1
+                if abs(_value(A - u0, sample)) < 1e-12 or abs(_value(u0, sample)) < 1e-12:
+                    return None
+                al = (A + u0) / (A - u0) if cplx else E._simp((A + u0) / (A - u0))
+                al2 = al ** 2
+                aa = 1 - al2
+                cc = m + al2 * (1 - m)
+                n = al2 / (al2 - 1)
+                cj = beta_j / (K * (A - u0))
+                # J = Pi(n)/(1 - al^2) + Jodd
+                if cplx:
+                    mu = api.sqrt(cc / aa)
+                    PiExpr = api.ellipticPi(n, phi, m)
+                    pv_alg = zero
+                    Jodd = al / (aa * mu) * api.atan(mu * w)
+                    f1 = (1 + al) / al / aa
+                    pis = pis + cj * f1 * PiExpr
+                    alg = alg + cj * (1 + al) / al * Jodd
+                    cF = cF - cj / al
+                    continue
+                if _value(al2, sample).real > 1:
+                    pn = api.sqrt((n - 1) * (1 - m / n))
+                    sn = 2 * api.sqrt(A) * Vx / ((A + u) * api.sqrt(kap0 * g))
+                    num = g * (A - u) + 2 * pn * api.sqrt(A) * (A + u) * Vx / api.sqrt(kap0)
+                    den = g * (A - u) - 2 * pn * api.sqrt(A) * (A + u) * Vx / api.sqrt(kap0)
+                    PiExpr = F - api.ellipticPi(E._simp(m / n), phi, m)
+                    pv_alg = api.log(num ** 2 / den ** 2) / (4 * pn)
+                else:
+                    PiExpr = api.ellipticPi(n, phi, m)
+                    pv_alg = zero
+                ac = _value(aa * cc, sample).real
+                if ac > 0:
+                    mu = api.sqrt(E._simp(cc / aa))
+                    Jodd = al / (aa * mu) * api.atan(mu * w)
+                elif ac < 0:
+                    lam_ = api.sqrt(E._simp(-cc / aa))
+                    Jodd = al / (aa * lam_) * api.log(((1 + lam_ * w) / (1 - lam_ * w)) ** 2) / 4
+                else:
+                    return None
+                # (1 + al)/al * (Pi/(1 - al^2) + pv_alg/(1 - al^2) + Jodd) - F/al
+                f1 = (1 + al) / al / aa
+                pis = pis + cj * f1 * PiExpr
+                alg = alg + cj * (f1 * pv_alg + (1 + al) / al * Jodd)
+                cF = cF - cj / al
+    out = cF * F + cE * Ee + alg + pis
+    total = out + api.substitute(G, {Zs: Zx}) * Vx
+    if bb != 0:
+        L = _int_rational(api.together(bb), Zs)
+        if L is None:
+            return None
+        total = total + api.substitute(_real_logs_on_loop(L, Zs, _value(e1, sample).real, sample), {Zs: Zx})
+    return total
+
+
+def _third_kind_one_root(f, x, sample, require_third=True):
+    """A third-kind integral R(x)/sqrt(s) (real poles, or a residue at infinity of a quartic) whose real curve has one
+    real component with a complex pair of roots (a cubic with one real root, a quartic with two real roots): the
+    Weierstrass loop with one real root, real and continuous on the whole domain (the Carlson forms with complex
+    arguments of the generic route hold near their base point only). None when not of this kind."""
+    import numpy as np
+    data = _radicand(f, x, sample)
+    if data is None:
+        return None
+    R, s, const = data
+    h = api.degree(s, x)
+    if h not in (3, 4) or api.free_symbols(R) - {x} or api.free_symbols(s) - {x}:
+        return None
+    co = api.coefficients(s, x)
+    zero = api._as_expr(0)
+    try:
+        num = [float(_value(co.get(k, zero), sample).real) for k in range(h, -1, -1)]
+    except Exception:  # noqa: BLE001
+        return None
+    nreal = sum(1 for r in np.roots(num) if abs(r.imag) < 1e-9 * max(1.0, abs(r)))
+    if (h == 3 and nreal != 1) or (h == 4 and nreal != 2):
+        return None
+    B, G = E._reduce(R, s, x, h)
+    third = any(kind not in ("one", "x", "x2") for kind in B)
+    if h == 4 and not third:
+        a4, a3 = co[4], co.get(3, zero)
+        third = abs(_value(B.get("x", zero) - B.get("x2", zero) * a3 / (2 * a4), sample)) > 1e-25
+    if not third and require_third:
+        return None
+    if h == 3:
+        I = _third_cubic(R, s, co, x, sample)
+    else:
+        I = _quartic_via_root(R, s, x, sample)
+        if I is None and _value(co[4], sample).real > 0:
+            I = _weierstrass_third(R, s, co, x, sample)
+    if I is None:
+        return None
+    I = const * I
+    if not _verified_on_domain(f, I, x, s, R, sample):
+        return None
+    return I
+
+
+def _verified_on_domain(f, F, x, s, R, sample, tol=1e-9):
+    """F is an antiderivative of f on every interval of the real domain (s > 0, between the real roots of s and the
+    real poles of R): certified quadrature between grid points of each interval, F real. The closed forms with
+    complex parameters (a pole outside the domain) are accepted only when this holds."""
+    import numpy as np
+    from fractions import Fraction
+    from .integration import integrate_numeric
+    zero = api._as_expr(0)
+    par = {k: v for k, v in sample.items() if k != x}
+    if par:
+        return True
+    try:
+        co = api.coefficients(api.expand(s), x)
+        rts = [r.real for r in np.roots([float(_value(co.get(k, zero), sample).real) for k in range(max(co), -1, -1)])
+               if abs(r.imag) < 1e-9 * max(1.0, abs(r))]
+        den = api.denominator(api.together(R))
+        if x in api.free_symbols(den):
+            dc = api.coefficients(api.expand(den), x)
+            rts += [r.real for r in np.roots([float(_value(dc.get(k, zero), sample).real) for k in range(max(dc), -1, -1)])
+                    if abs(r.imag) < 1e-9 * max(1.0, abs(r))]
+        pts = sorted(set(rts))
+        bounds = [-np.inf] + pts + [np.inf]
+        sv = lambda t: float(_value(api.substitute(s, {x: api.rational(*_float_fraction(t))}), {}).real)
+        nchecked = 0
+        for lo, hi in zip(bounds[:-1], bounds[1:]):
+            if np.isinf(lo) and np.isinf(hi):
+                cand = [-30.0, -6.0, -1.5, 0.0, 1.5, 6.0, 30.0]
+            elif np.isinf(lo):
+                cand = [hi - 30.0, hi - 6.0, hi - 2.0, hi - 0.6, hi - 0.05]
+            elif np.isinf(hi):
+                cand = [lo + 0.05, lo + 0.6, lo + 2.0, lo + 6.0, lo + 30.0]
+            else:
+                cand = [lo + (hi - lo) * f_ for f_ in (0.05, 0.3, 0.5, 0.7, 0.95)]
+            mid = cand[len(cand) // 2]
+            if sv(mid) <= 0:
+                continue
+            cand = sorted({Fraction(c).limit_denominator(1 << 12) + Fraction(1, 1009) for c in cand})
+            cand = [c for c in cand if (lo < float(c) < hi)]          # off the integers: removable singularities of F
+            if len(cand) < 2:
+                continue
+            vals = [complex(api.evaluate(api.substitute(F, {x: api.rational(c.numerator, c.denominator)}),
+                                         backend="arb", digits=15)) for c in cand]
+            if any(abs(v.imag) > 1e-8 * max(1.0, abs(v)) for v in vals):
+                return False
+            for k in range(len(cand) - 1):
+                a_, b_ = cand[k], cand[k + 1]
+                q = complex(integrate_numeric(f, x, api.rational(a_.numerator, a_.denominator),
+                                              api.rational(b_.numerator, b_.denominator), 15))
+                if abs(vals[k + 1] - vals[k] - q) > tol * max(1.0, abs(q)):
+                    return False
+                nchecked += 1
+        return nchecked > 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _quartic_via_root(R, s, x, sample):
+    """A quartic with a rational real root r: u = 1/(x - r) makes sqrt(s(x)) = sqrt(s~(u))/u^2 with s~(u) = u^4 s(r + 1/u) a
+    cubic, and R(x) dx/sqrt(s) = -R(r + 1/u) du/sqrt(s~): the cubic route (a negative leading coefficient of the
+    quartic included). The base point u = 1/(x - r) maps the domain next to r onto the cubic's [e1, oo)."""
+    zero = api._as_expr(0)
+    fl = api.factor(s)
+    roots = []
+    for g in (fl.args if fl.kind == "mul" else [fl]):
+        if g.kind == "pow" and g.args[1].is_number():
+            g = g.args[0]
+        if x in api.free_symbols(g) and api.degree(api.expand(g), x) == 1:
+            cc = api.coefficients(api.expand(g), x)
+            roots.append(api.cancel(-cc.get(0, zero) / cc[1]))
+    xv = _value(sample[x], sample).real
+    for r in roots:
+        rv = _value(r, sample).real
+        if abs(xv - rv) < 1e-12:
+            continue
+        u = api.symbol("wsRootU")
+        st = api.expand(api.cancel(api.substitute(s, {x: r + 1 / u}) * u ** 4))
+        if api.degree(st, u) != 3:
+            continue
+        Rt = api.cancel(api.together(-api.substitute(R, {x: r + 1 / u})))
+        smp = {**{k: v for k, v in sample.items() if k != x}, u: 1 / (sample[x] - r)}
+        if _value(st, smp).real <= 0:
+            continue
+        G = _third_cubic(Rt, st, api.coefficients(st, u), u, smp)
+        if G is not None:
+            return api.substitute(G, {u: 1 / (x - r)})
+    return None
+
+
+def _third_cubic(R, s, co, x, sample):
+    """int R(x)/sqrt(s) dx for a cubic with one real root (rational coefficients), R rational with real poles: Z = a3 x,
+    V = a3 sqrt(s) on V^2 = Z^3 + b Z^2 + a3 c Z + a3^2 d, R(x) dx/sqrt(s) = R(Z/a3) dZ/V; the loop Z >= e1 (the
+    domain x >= r) with the continuous amplitude of _one_root_loop. A negative leading coefficient by x -> -x."""
+    zero = api._as_expr(0)
+    if any(api.free_symbols(v) for v in co.values()) or api.free_symbols(R) - {x}:
+        return None
+    a3 = co[3]
+    if _value(a3, sample).real < 0:
+        t = api.symbol("wsCubT")
+        s2 = api.expand(api.substitute(s, {x: -t}))
+        G = _third_cubic(api.substitute(R, {x: -t}), s2, api.coefficients(s2, t), t,
+                         {**{k: v for k, v in sample.items() if k != x}, t: -sample[x]})
+        return None if G is None else -api.substitute(G, {t: -x})
+    if _value(a3, sample).real <= 0:
+        return None
+    b, c, d = co.get(2, zero), co.get(1, zero), co.get(0, zero)
+    Zs = api.symbol("wsWeZ")
+    Cz = api.expand(Zs ** 3 + b * Zs ** 2 + a3 * c * Zs + a3 ** 2 * d)
+    if _cubic_real_roots([a3 ** 2 * d, a3 * c, b], sample) is not None:
+        return None                                      # three real roots: the Carlson route
+    a = api.cancel(api.together(api.substitute(R, {x: Zs / a3})))
+    Zx, Vx = a3 * x, a3 * api.sqrt(s)
+    return _one_root_loop(a, zero, Cz, 1, Zs, Zx, Vx, sample)
 
 
 def _cubic_real_roots(c, sample, diffs=False):
@@ -1377,8 +2239,8 @@ def _log_terms(C, n, scale, a, b, sl, s, x, sample, region):
         th = api.rational(F.gen()[0].numerator, F.gen()[0].denominator)
         A, Bp = _kpoly(F, a, api._as_expr(0), x), _kpoly(F, b, api._as_expr(0), x)
         return th / (scale * n) * _real_log(A, Bp, y, x, sample)
-    if not T._even(C.psi):
-        return None
+    if not T._even(C.psi) or len(C.psi) > 5:
+        return _log_rootsum(C, n, scale, a, b, s, x)
     # theta^2 = tau, tau a root of phi(Z) = psi(sqrt(Z)) (degree 1 or 2)
     phi = [C.psi[k] for k in range(0, len(C.psi), 2)]
     taus = []
@@ -1412,6 +2274,23 @@ def _log_terms(C, n, scale, a, b, sl, s, x, sample, region):
                 return None
             out = out - beta / (scale * n) * arg
     return out
+
+
+def _log_rootsum(C, n, scale, a, b, s, x):
+    """The logarithmic part of a class whose residue field is beyond the real forms of _log_terms (psi not even, or
+    of degree > 4): rootSum(psi(t), (t / (2 scale n)) h log((a_t + b_t y)/(a_t - b_t y)), t) with a_t, b_t the
+    polynomials of the class function with the generator replaced by t and h = 1/2 for an even psi (its roots come
+    in pairs +-theta with the same term). Exact derivative (the roots move with nothing: x-free polynomial), valid on
+    the interval around the sample where no logarithm of the sum crosses its branch cut."""
+    from .rootsum import root_sum
+    t = api.symbol("wsRsT")
+    F = C.F
+    y = api.sqrt(s)
+    A, Bp = _kpoly(F, a, t, x), _kpoly(F, b, t, x)
+    half = api.rational(1, 2) if T._even(C.psi) else 1
+    poly = sum((api.rational(c.numerator, c.denominator) * t ** k for k, c in enumerate(C.psi) if c), api._as_expr(0))
+    form = t * half / (2 * api.rational(scale.numerator, scale.denominator) * n) * api.log((A + Bp * y) / (A - Bp * y))
+    return root_sum(poly, form, t)
 
 
 def _real_log(A, Bp, y, x, sample):

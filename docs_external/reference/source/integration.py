@@ -16,8 +16,13 @@ Lazard-Rioboo-Trager (real logarithms and arctangents, or `rootSum`); elementary
 Risch-Norman and the transcendental Risch algorithm, which proves "not elementary" (NonElementaryError) where no
 special-function answer (Ei, li, erf, Si, Ci, Fresnel, Li₂, 2F1) exists. Integrands R(x, sqrt(P)) with P of degree 3
 or 4 are reduced by Carlson's method to R_F, R_D, R_J and written in Legendre's F, E, Pi; trigonometric forms such
-as 1/sqrt(1 - k^2 sin^2 x) give G&R's F(x, k), E(x, k), Pi(x, n, k). Pseudo-elliptic integrals are decided by the
-torsion test (`algint.pseudoelliptic`). Definite integrals also use residues, hyperlogarithms (MZVs), creative
+as 1/sqrt(1 - k^2 sin^2 x) give G&R's F(x, k), E(x, k), Pi(x, n, k); the antiderivative of a quartic without real
+roots is real and continuous on the whole line, third kind included, and a radicand with several real intervals gives
+a piecewise function. Pseudo-elliptic integrals are decided by the torsion test (`algint.pseudoelliptic`: parameters,
+residue fields to degree 12, Q-relations detected). R(x, sqrt(P)) with deg P >= 5 (genus >= 2) is reduced in the
+hyperelliptic function field (`hyperelliptic.reduce`): the algebraic part and logarithms of Pell-Abel units come out
+explicitly, the remaining basis integrals stay unevaluated `integral` nodes with certified numerics.
+Definite integrals also use residues, hyperlogarithms (MZVs), creative
 telescoping (hyperexponential and holonomic integrands) and, last, numerical identification by PSLQ (message
 W_IDENTIFIED: not a proof). On Gradshteyn-Ryzhik 3.13-3.18 (583 definite entries) and 2.58-2.62 (298 indefinite
 entries) all are solved and correct. Sums with symbolic or infinite bounds: polynomial, geometric, rational
@@ -33,7 +38,7 @@ modulus k. The guide docs_external/definite-integration.md walks through all rou
         ("Elliptic functions", ["jacobiSN", "weierstrassP"]),
         ("Reduction and conversion", ["elliptic.definite", "elliptic.to_carlson", "elliptic.GR",
                                       "algint.integrate_algebraic", "algint.integrate_trig",
-                                      "algint.pseudoelliptic"]),
+                                      "algint.pseudoelliptic", "hyperelliptic.reduce", "hyperelliptic.numeric_value"]),
         ("Definite integrals: residues and hyperlogarithms", ["residues.residueIntegral", "residues.fourierParts",
                                                               "hyperint.hyperlogIntegrate", "hyperint.iteratedIntegral",
                                                               "hyperint.toHyperlogs", "hyperint.hyperlogValue"]),
@@ -212,10 +217,25 @@ ENTRIES = [
                    "root (a boundary of the region, so the antiderivative holds on all of it).",
                    "Third-kind parts with rational coefficients go through the torsion test (`algint.pseudoelliptic`): "
                    "a torsion residue divisor gives logarithms (or arctangents) of algebraic functions instead of Π.",
-                   "Quartics without real roots: forms continuous on the whole real line when there is no third-kind "
-                   "part (Legendre's substitution through the common harmonic pair of the two root pairs; "
-                   "F(2 atan(x/b)|m), E(2 atan(x/b)|m) for even quartics, G&R 3.165); with a third-kind part the "
-                   "antiderivative holds above a base point below the sample.",
+                   "Quartics without real roots: forms continuous on the whole real line (Legendre's substitution "
+                   "through the common harmonic pair of the two root pairs; F(2 atan(x/b)|m), E(2 atan(x/b)|m) for "
+                   "even quartics, G&R 3.165). With a third-kind part (real poles or a residue at infinity: "
+                   "1/((x − 2)√(x⁴ + 1)), x/√(x⁴ + x³ + x² + x + 1)) the Weierstrass model of the curve is used: "
+                   "Z = √s/λ + q(x), V = (4x + b) Z + r₁, dx/√s = (2/λ) dZ/V, a Hermite reduction on V² = 8(Z−e₁)(Z−e₂)(Z−e₃), "
+                   "and ∫dZ/((Z − Z₀)V) = (Π(n, φ|m) − F(φ|m))/((Z₀ − e₃)k) with the amplitude "
+                   "φ = acos(−V/((Z − e₃)√(8(Z − e₂)))) ∈ (0, π), continuous in x. A pole on the real loop (n > 1) "
+                   "uses Cauchy's principal value by DLMF 19.7.9 (Π(m/n) and a logarithm, no complex Π); the "
+                   "elementary part is written with log|u|. The result is real and continuous on every interval "
+                   "between the poles.",
+                   "Several real intervals (the radicand's real roots and the poles split the line): the formula of "
+                   "the sample holds on its own interval; the other intervals are tried with it (certified "
+                   "quadrature on a grid) and integrated at their own sample points when it fails, giving a "
+                   "`piecewise` function (an interval without a closed form gets the unevaluated `integral` from "
+                   "its sample point). Boundaries: rational roots and surds (factors of degree ≥ 3 with real roots "
+                   "keep the single interval of the sample).",
+                   "Degree ≥ 5 (genus ≥ 2): the Hermite reduction of `hyperelliptic.reduce`; the elementary part G√P "
+                   "and logarithms of Pell-Abel units are explicit, the remaining classes (x^i dx/√P, simple poles) are "
+                   "`integral(f(t), t, x0, x)` nodes from the sample point, evaluated with `hyperelliptic.numeric_value`.",
                    "Odd integrands with even radicands by u = x² (pseudo-elliptic cases become elementary); even ones "
                    "from 0 as odd functions (F(asin x|m), E(asin x|m), x·R_F(...)), valid on both sides of 0.",
                    "`sample`: a value of x (and of the parameters) inside the interval wanted. Used by `integrate(f, x)` "
@@ -253,8 +273,20 @@ ENTRIES = [
                    "group law); different orders prove infinite order. With an order n, f = (a + b√P)/∏uᵢ^(n|eᵢ|) "
                    "with div f = nD is found by linear algebra over Q(θ) (none: not torsion), and the answer is "
                    "(θ/n) log f, written as a real log or arctangent.",
-                   "Returns {\"elementary\": True | False | None, \"orders\": [...], \"antiderivative\": F}; None "
-                   "means not decided (parameters, residue fields of degree > 4).",
+                   "Returns {\"elementary\": True | False | None, \"orders\": [...], \"antiderivative\": F, "
+                   "\"conditions\": [...], \"special\": [...]}; None means not decided (more than one parameter, "
+                   "several residue classes with a parameter, residue fields beyond degree 12, a Q-linear relation "
+                   "between the residues of different classes or among the conjugates of one, detected by PSLQ).",
+                   "One parameter t (Euler's (x² − 1)/((x² + 1)√(x⁴ + a x² + 1)), Kubert's torsion families "
+                   "in Tate's normal form): the test runs at 16 rational values of t, θ, the order n and the function "
+                   "a + b y (b monic) are fitted as rational functions of t from the values, and the antiderivative "
+                   "is certified exactly over Q(t) (the remainder after the logarithms must reduce to d(G y)). A "
+                   "divisor of infinite order at two specialisations proves \"not elementary for generic t\" "
+                   "(specialisation preserves torsion). `conditions`: polynomials in t that must not vanish; "
+                   "`special`: when a first-kind remainder is left for generic t, its numerators: the roots in t "
+                   "are the pseudo-elliptic members (Kubert N = 5: dx/(x y) is elementary exactly at t = 3).",
+                   "Residue fields of degree > 2 (up to 12) give a `rootSum` over the roots of the residue polynomial, "
+                   "valid on the interval around the sample where no logarithm crosses its cut.",
                    "`sample`: a value of x (and of the parameters) for the region of the antiderivative; by default "
                    "the one `integrate` picks."],
           options={"sample": {"type": "dict | None", "default": None,
@@ -272,6 +304,36 @@ ENTRIES = [
 - Torsion of reductions: J. H. Silverman, The Arithmetic of Elliptic Curves, VII.3.
 """,
           related=["algint.integrate_algebraic", "integrate"], guides=G),
+    entry("hyperelliptic.reduce", [("hyperelliptic.reduce(R, s, x)",
+                                    "(G, B, extras): R/√s = d(G√s) + Σ B[i] x^i/√s + Σ A_j/q_j/√s, deg s ≥ 5.")],
+          module="wolfsymb.hyperelliptic",
+          summary="Hermite reduction in the hyperelliptic function field y² = s(x) (genus ≥ 2) over Q(parameters).",
+          details=["The unknowns are the coefficients of G (denominators the poles of R, one order lower), of the basis "
+                   "x^i, i < deg s − 1 (i < g holomorphic, g ≤ i < 2g second kind, i = 2g the third kind at the two "
+                   "points at infinity for even degree) and of the numerators of the simple poles prime to s; "
+                   "exact linear algebra, the identity is checked. G√s is therefore always a correct closed-form part; "
+                   "`integrate` returns it with the remaining classes as unevaluated "
+                   "`integral(f, t, x0, x)` nodes (x0 the sample point), except when the class is a multiple of the "
+                   "logarithmic differential d log(A + B√s) of a Pell-Abel unit (A² − B²s constant, found by the "
+                   "continued fraction of √s in Q((1/x))), which is returned as a logarithm.",
+                   "Odd parts of an even radicand are integrated through u = x² (genus 1 for deg 6)."],
+          setup=SETUP + "from wolfsymb import hyperelliptic\n",
+          examples={"Basic examples": ["hyperelliptic.reduce(x**9, x**6 + x + 1, x)",
+                                       "integrate(diff(sqrt(x**5 + x + 1)/(x**2 + 1), x), x)",
+                                       "integrate((8*x**2 + 4)/sqrt((x**2 + 1)*(x**4 + x**2 + 2)), x)  # 2 log(A + x √s)"],
+                    "Scope": ["integrate(1/sqrt(x**5 + x + 1), x)"]},
+          related=["integrate", "algint.integrate_algebraic", "hyperelliptic.numeric_value"], guides=G),
+    entry("hyperelliptic.numeric_value", [("hyperelliptic.numeric_value(F, x, point, digits=20, params=None)",
+                                           "(value, radius): F with `integral` nodes at a real point.")],
+          module="wolfsymb.hyperelliptic",
+          summary="The value of an antiderivative with unevaluated `integral` nodes, by certified quadrature.",
+          details=["Each node is a certified quadrature (`integration.integrate_numeric`), replaced by an exact decimal "
+                   "midpoint; the rest is evaluated with Arb and the quadrature radii are carried through the "
+                   "coefficients, so `radius` bounds the error of `value`."],
+          setup=SETUP + "from wolfsymb import hyperelliptic\nF = integrate(1/sqrt(x**5 + x + 1), x)\n",
+          examples={"Basic examples": ["hyperelliptic.numeric_value(F, x, Fraction(3, 2))"],
+                    "Options": ["hyperelliptic.numeric_value(F, x, Fraction(3, 2), digits=30, params={})"]},
+          related=["hyperelliptic.reduce", "integrate"], guides=G),
 ]
 
 

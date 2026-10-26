@@ -1841,9 +1841,12 @@ def _algebraic_antiderivative(f, x, assume):
                     rational(11, 2), rational(-7, 2), rational(19, 2), rational(-19, 2), rational(41, 2), rational(-41, 2)]):
             try:
                 v = complex(evaluate(substitute(f, {**sample, x: xv}), backend="arb", digits=15))
+                # the check interval x +- 1/50 must lie in the real domain too (a sample next to a root of a radicand)
+                vs = [complex(evaluate(substitute(f, {**sample, x: xv + dx}), backend="arb", digits=15))
+                      for dx in (rational(-1, 50), rational(1, 50))]
             except Exception:  # noqa: BLE001
                 continue
-            if abs(v.imag) < 1e-12:
+            if abs(v.imag) < 1e-12 and all(abs(u.imag) < 1e-12 for u in vs):
                 sample[x] = xv
                 break
         else:
@@ -1863,13 +1866,28 @@ def _algebraic_antiderivative(f, x, assume):
     par = {k: v for k, v in sample.items() if k != x}
     x0, x1 = sample[x] - rational(1, 50), sample[x] + rational(1, 50)
     try:
-        d = complex(evaluate(substitute(F, {**par, x: x1}) - substitute(F, {**par, x: x0}), backend="arb", digits=20))
+        if "integral" in _names(F):                  # genus >= 2: unevaluated basis integrals (algint, hyperelliptic)
+            from .hyperelliptic import numeric_value
+            v1, r1 = numeric_value(F, x, x1, 20, par)
+            v0, r0 = numeric_value(F, x, x0, 20, par)
+            d, tol = v1 - v0, r1 + r0
+        else:
+            d = complex(evaluate(substitute(F, {**par, x: x1}) - substitute(F, {**par, x: x0}), backend="arb", digits=20))
+            tol = 0.0
         q = complex(integrate_numeric(substitute(f, par) if par else f, x, x0, x1, 20))
     except Exception:  # noqa: BLE001
         return None
-    if abs(d - q) > 1e-12 * max(1.0, abs(q)):
+    if abs(d - q) > 1e-12 * max(1.0, abs(q)) + tol:
         raise UnsupportedDomainError(f"integrate: the antiderivative {F} disagrees with the numerical integral "
                                      "(internal error; please report)")
+    if assume is None and not trig and not par and "integral" not in _names(F):
+        from .algint import piecewise_antiderivative
+        try:
+            P = piecewise_antiderivative(f, x, sample, F)
+        except Exception:  # noqa: BLE001 - an optional extension: F holds on the interval of the sample
+            P = None
+        if P is not None:
+            return P
     return F
 
 
