@@ -83,7 +83,11 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
             part['x'][:,:,disabled]=0
             root_disabled=[i for i in disabled if i<96]
             part['semantic_left'][:,root_disabled]=0;part['semantic_right'][:,root_disabled]=0
-    if set(data)!= {'train','validation'} or any(not np.any(part['mask']) for part in data.values()):raise ValueError('independent validation partition required')
+    if 'train' not in data or not np.any(data['train']['mask']):raise ValueError('resolved fitting labels required')
+    # Diagnostic runs select only on fitting observations and produce models
+    # rejected by the search loader. A held partition may deliberately be absent.
+    if not diagnostic and (set(data)!= {'train','validation'} or not np.any(data['validation']['mask'])):
+        raise ValueError('independent validation partition required')
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
     config={'dataset_id':source['id'],'seed':seed,'width':width,'epochs':epochs,'batch_size':batch_size,
             'sampler':sampler,'selection_metric':selection_metric,'mode':mode,'objective':objective,'semantic_weight':semantic_weight,'representation':representation,'lr':3e-4,'weight_decay':.01,

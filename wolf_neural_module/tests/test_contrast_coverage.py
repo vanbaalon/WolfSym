@@ -41,6 +41,15 @@ def test_fitting_view_skips_old_held_files_and_preserves_bounds_and_new_masks(tm
         assert parts['train']['mask'][1].sum()==(0 if hidden else 3)
         assert parts['train']['witness_floor_mask'][1].sum()==0
     assert sha(new/'cases'/('e'*64+'.safetensors'))==extra['tensors']['sha256']
+    pytest.importorskip('mlx.core')
+    from wolfsymb_neural.learning import controller_training as T,controller as M
+    out=tmp_path/'False'
+    report=T.train(out/'fit-view',tmp_path/'fit',seed=0,width=0,epochs=1,batch_size=8,seconds=20,
+        diagnostic=True,root_holdout=True,require_clean_teacher=True,benefit_only=True,conditional=True)
+    assert report['executed_steps']==1 and report['selected_on']=='train'
+    with pytest.raises(ValueError,match='diagnostic fitting'):M.ControllerPolicy(tmp_path/'fit')
+    with pytest.raises(ValueError,match='independent validation'):
+        T.train(out/'fit-view',tmp_path/'normal',width=0,epochs=1,seconds=20)
 
 
 def test_fresh_shortages_remain_excluded_without_relaxing_default_gate():
