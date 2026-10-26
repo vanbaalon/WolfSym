@@ -80,3 +80,32 @@ def test_capacity_diagnostic_detects_opposite_labels_on_aliased_features():
     assert r['rank']==1 and r['max_pair_return_residual']>.39 and r['not_for_search']
     b['ns2_benefit'][1]=b['ns2_benefit'][0]
     assert A.capacity_probe(b)['max_pair_return_residual']<1e-8
+
+
+def test_mechanism_sampler_balances_recipes_inside_the_same_ancestry():
+    from wolfsymb_neural.learning.controller_training import sampling_probabilities
+    rows=[{'component':'group','provenance':{'descriptor':{'schema':'owned/1','component':'group','kind':'legacy',
+        'family':'linear_elimination','key':'nested='+str(flag)}}} for flag in (False,False,True)]
+    _,old=sampling_probabilities(rows,'ancestry_uniform');owners,new=sampling_probabilities(rows,'mechanism_uniform')
+    np.testing.assert_allclose(old,[1/3]*3);np.testing.assert_allclose(new,[.25,.25,.5])
+    assert owners[0]==owners[1] and owners[0]!=owners[2]
+    rows[2]['provenance']['descriptor']['component']='different'
+    with pytest.raises(ValueError,match='component'):sampling_probabilities(rows,'mechanism_uniform')
+
+
+def test_target_comparisons_include_proper_operand_and_locality_controls():
+    from wolfsymb_neural import kernel,Budget
+    from wolfsymb_neural.learning import path_context as X
+    from wolfsymb_neural.search.native import available
+    if not available('v3'):pytest.skip('native catalogue optional')
+    b=Budget(catalogue='v3',max_candidates=8,max_subsets=8,max_terms=20000)
+    expr=kernel.parse('(x^3+2*x^2+3*x+4)/(x+1)+(y^3+3*y^2+5*y+1)/(y+2)');guards=kernel.conditions(expr,b)
+    row={'id':'a'*64,'expression_cbor':kernel.encode(expr),'conditions':guards,'provenance':{},
+        'path_context':X.capture(expr,None,guards,b,{})}
+    rows=A.target_panels(row,b,['proper_rational','proper_polynomial'])
+    assert rows and {r['provenance']['probe_target_role'] for r in rows}=={'proper_rational','proper_polynomial'}
+    for r in rows:
+        root,num,local,den=r['required_panel_actions']
+        assert root['target']==root['source'] and num['target']!=num['source']
+        assert num['target']==local['target']==den['target'] and r['panel_action_limit']==4
+        assert (num['operation'],local['operation'],den['operation'])==('num','factor','den')

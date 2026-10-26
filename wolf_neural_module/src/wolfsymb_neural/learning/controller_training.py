@@ -44,6 +44,18 @@ def ranking_metrics(p,b,action_ids):
         'informative_accuracy':float((regrets[informative]<=.001).mean()) if informative.any() else None}
 
 
+def sampling_probabilities(cases,sampler):
+    from collections import Counter
+    owners=[r['component'] for r in cases]
+    if sampler=='mechanism_uniform':
+        from .mechanism_coverage import mechanism
+        if any(r['provenance']['descriptor']['component']!=r['component'] for r in cases):
+            raise ValueError('sampler descriptor component differs')
+        owners=[r['component']+':'+mechanism(r['provenance']['descriptor'])['id'] for r in cases]
+    sizes=Counter(owners);probabilities=np.array([1/sizes[g] for g in owners],np.float64);probabilities/=probabilities.sum()
+    return owners,probabilities
+
+
 def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=3500,max_steps=None,
           mode='pairwise',objective='terminal',semantic_weight=.05,representation='full',sampler='ancestry_uniform',
           components='full',selection_metric=None,fit_case_ids=None,diagnostic=False,conditional=False,witness_floor_weight=0,
@@ -52,7 +64,7 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
     if type(witness_floor_weight) not in (int,float) or not np.isfinite(witness_floor_weight) or not 0<=witness_floor_weight<=10:raise ValueError('invalid witness floor weight')
     import mlx.core as mx
     mx.set_memory_limit(24<<30)
-    if sampler not in ('uniform','ancestry_uniform'):raise ValueError('unknown sampler')
+    if sampler not in ('uniform','ancestry_uniform','mechanism_uniform'):raise ValueError('unknown sampler')
     if representation not in ('full','without_numbers','without_relations'):raise ValueError('unknown feature ablation')
     if any(type(v) is not bool for v in (root_holdout,require_clean_teacher,benefit_only)):
         raise ValueError('invalid diagnostic training option')
@@ -98,9 +110,10 @@ def train(dataset,directory,*,seed=0,width=32,epochs=20,batch_size=32,seconds=35
             'teacher_lineage_sha256':sha(Path(__file__).with_name('teacher_lineage.py')) if require_clean_teacher else None,
             'benefit_only':benefit_only,
             'loader_sha256':sha(Path(__file__).with_name('controller_data.py')),'reference_convention':'first-root-factor/1','model_sha256':sha(Path(M.__file__)),'training_sha256':sha(Path(__file__))}
-    from collections import Counter
-    owners=[r['component'] for r in cases['train']]
-    sizes=Counter(owners);probabilities=np.array([1/sizes[g] for g in owners],np.float64);probabilities/=probabilities.sum()
+    owners,probabilities=sampling_probabilities(cases['train'],sampler)
+    if sampler=='mechanism_uniform':
+        config['sampler_mechanism_sha256']=sha(Path(__file__).with_name('mechanism_coverage.py'))
+    config['sampler_owner_digest']=digest_json(owners)
     rng=np.random.default_rng(seed)
     if (directory/'checkpoint.json').exists():
         weights,manifest=M.load(directory);state=manifest['training']

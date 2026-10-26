@@ -117,6 +117,33 @@ def capacity_probe(batch):
         'not_for_search':True}
 
 
+def target_panels(row,budget,roles,per_role=1):
+    """Bind every comparison to a deterministic root or proper target."""
+    if roles==['root']:return [Q.panel(row,'new_owned_mechanism_root')]
+    expr=kernel.decode(row['expression_cbor']);nodes={kernel.digest(n):n for n in kernel.validate(expr,budget)}
+    from .contrast_coverage import operand_roles
+    kinds=operand_roles(expr,budget);live=row['path_context']['actions'];root=Q.root_actions(row['path_context'])
+    if not root:return []
+    panels=[]
+    for role in roles:
+        candidates=[]
+        for action in live:
+            if action['operation']!='num' or action['arguments']['inner_op']!='factor':continue
+            node=nodes[action['target']]
+            if kinds[action['target']]!=role or node.kind not in ('add','mul') or kernel.ws.leaf_count(node)<10:continue
+            factor=next((a for a in live if a['target']==action['target'] and a['operation']=='factor'),None)
+            den=next((a for a in live if a['target']==action['target'] and a['operation']=='den' and a['arguments']['inner_op']=='factor'),None)
+            if factor and den:candidates.append((action,factor,den))
+        if not candidates:continue
+        for num,factor,den in sorted(candidates,key=lambda p:(-kernel.ws.leaf_count(nodes[p[0]['target']]),p[0]['id']))[:per_role]:
+            ident=digest_json([VERSION,'target-panel',row['id'],role,num['target']])
+            panels.append({**row,'id':ident,'required_panel_actions':[root[0],num,factor,den],'panel_action_limit':4,
+                'provenance':{**row['provenance'],'factoring_origin':'admitted_proper_target',
+                    'factoring_source_case':row['id'],'probe_target_role':role,'probe_target_digest':num['target'],
+                    'nomination_rule':'size-ordered proper add/mul operand in declared role; matched local factor and denominator controls; no return filtering'}})
+    return panels
+
+
 def run(module,directory,config_path,seconds=900,prepare=False):
     module,directory=Path(module).resolve(),Path(directory).resolve();config=load_json(config_path);started=time.monotonic()
     kernel.ws.set_threads(1)
@@ -188,8 +215,7 @@ def run(module,directory,config_path,seconds=900,prepare=False):
             'teacher_lineage':lineage,'mechanism_class':case['mechanism_class'],'prefix_index':0,'training_admitted':True}}
         verify_admission(row,admission,partition)
         expr=kernel.decode(row['expression_cbor']);row['path_context']=X.capture(expr,None,row['conditions'],budget,{'admission':admission['id']})
-        nominated=Q.panel(row,'new_owned_mechanism_root')
-        if nominated:rows.append(nominated)
+        rows.extend(p for p in target_panels(row,budget,config.get('target_roles',['root']),config.get('targets_per_role',1)) if p is not None)
     _pin(directory/'teacher-rows.json',rows)
     if remaining()<35:return
     result=D.prepare(rows,directory/'teachers',budget=budget,panel_size=12,maximum=192,workers=1,seconds=remaining())
@@ -209,7 +235,7 @@ def run(module,directory,config_path,seconds=900,prepare=False):
                 path=directory/arm/'fits'/f'seed-{seed}'
                 trained=T.train(directory/arm/'view',path,seed=seed,width=0,epochs=20,batch_size=8,seconds=remaining(),
                     mode='pairwise',objective='ns2',semantic_weight=0,conditional=True,diagnostic=True,
-                    require_clean_teacher=True,benefit_only=True,witness_floor_weight=1)
+                    require_clean_teacher=True,benefit_only=True,witness_floor_weight=1,sampler=config.get('sampler','ancestry_uniform'))
                 if trained.get('status')=='checkpointed':return
                 parameters,checkpoint=M.load(path)
                 fits.append({'arm':arm,'seed':seed,'path':str(path.relative_to(directory)),'steps':checkpoint['training']['step'],

@@ -1281,3 +1281,36 @@ feature design on the new fitting pairs. It can expose aliased opposite labels
 or demonstrate linear fitting capacity when the mixed optimizer fails. It is
 not a search checkpoint, training recipe or held result. No previous evaluation
 expression, reserved transfer expression or frozen test expression is reopened.
+
+### Correcting action-location coverage before further fitting
+
+All twelve staged roots pass the frozen current-runtime and ancestry admission
+checks. The initial root-only teacher provides four root-factor wins, six near
+ties and no numerator-factor win among resolved pairs, so it does not train.
+Its ten observed pair differences have full linear rank in the fitting-capacity
+diagnostic, but this does not test ability to learn opposite directions.
+
+The first probe was too narrow in an additional way: archived **action
+metadata** shows the useful retired numerator-factoring action targeted a
+proper subexpression, whereas these probes required `target == source`.
+Keep those failed root-only results. Do not infer that the newly admitted
+mechanisms lack useful numerator actions from a root-only comparison.
+
+Before new outcomes, `configs/round23_target_scope.json` freezes a distinct
+location-aware pass on the same twelve admitted roots. Nominate up to two
+largest proper additive/multiplicative targets in each syntactic rational and
+polynomial role, with at least ten leaves, using only the live catalogue and
+structure. For each compare whole-root factoring, numerator factoring at that
+target, factoring at the same target, and denominator factoring there. The
+local factoring control separates operation choice from location choice.
+All four continuations receive equal allowances; four siblings have a different
+per-branch state cap than the earlier three-way probe, so comparisons are
+within this new pass. Reuse frozen raw screens; do not recollect replacements.
+
+If both ranking directions meet the unchanged gate, fit both matched arms with
+the same **mechanism-uniform** sampler: equal weight per ancestry component plus
+declared mechanism signature. This prevents a new recipe from sharing one
+small sampling allowance with every other recipe in a broad component. The
+default sampler remains unchanged. Pin sampler owners and mechanism source;
+test exact interrupted resume. Preserve all old assignments and diagnostic
+model restrictions. No retired evaluation expression or feature is reopened.

@@ -58,16 +58,20 @@ def test_root_folds_keep_prefixes_and_global_roles_and_reject_crossings():
 
 
 @pytest.mark.skipif(not available('v3'),reason='native data teachers optional')
-def test_benefit_only_diagnostic_resume_preserves_frozen_heads_and_cannot_guide_search(tmp_path):
+@pytest.mark.parametrize('sampler',['ancestry_uniform','mechanism_uniform'])
+def test_benefit_only_diagnostic_resume_preserves_frozen_heads_and_cannot_guide_search(tmp_path,sampler):
     if os.environ.get('MLX_ENABLE_TF32')!='0':pytest.skip('float32 preflight required')
     pytest.importorskip('mlx.core')
     from wolfsymb_neural.learning.controller_training import train
     rows=list(D.contrast_seeds(3));held={**rows[-1],'id':'b'*64,'component':'held','split':'validation'}
+    for row in [*rows,held]:
+        row['provenance']={**row['provenance'],'descriptor':{'schema':'test-constructor/1','kind':'legacy',
+            'family':'contrast','component':row['component']}}
     dataset=tmp_path/'data';D.prepare([*rows[:2],held],dataset,
         budget=replace(D.DEFAULT,catalogue='v3',seconds=2,max_actions=4,max_candidates=2,max_subsets=2),
         panel_size=3,maximum=8,workers=1)
     options=dict(seed=3,width=0,epochs=2,batch_size=1,seconds=30,diagnostic=True,benefit_only=True,
-                 conditional=True,semantic_weight=0,objective='ns2')
+                 conditional=True,semantic_weight=0,objective='ns2',sampler=sampler)
     train(dataset,tmp_path/'full',**options)
     assert train(dataset,tmp_path/'resume',max_steps=1,**options)['status']=='checkpointed'
     train(dataset,tmp_path/'resume',**options)
