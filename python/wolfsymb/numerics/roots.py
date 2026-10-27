@@ -39,11 +39,37 @@ def find_root(function, variables=None, initial=None, *, bracket=None, options=N
     """
     opts=options or NumericOptions(digits,atol,rtol,residual_atol,residual_rtol,max_iterations,max_evaluations)
     requested_method=method
-    if method not in ('auto','newton','itp','bisect','brent','toms748'):raise ValueError('unknown local root method')
-    if bracket is None and method not in ('auto','newton'):raise ValueError('this method requires a bracket')
+    if method not in ('auto','newton','halley','itp','bisect','brent','toms748'):raise ValueError('unknown local root method')
+    if bracket is None and method not in ('auto','newton','halley'):raise ValueError('this method requires a bracket')
+    if bracket is not None and method=='halley':raise UnsupportedDomainError('Halley currently requires an unbracketed real scalar expression')
     if method in ('brent','toms748') and opts.digits>15:raise UnsupportedDomainError('SciPy bracket methods support machine precision only')
     if complex_mode not in ('auto','holomorphic','split'):raise ValueError('complex_mode must be auto, holomorphic or split')
     fn=numeric_function(function,variables)
+    if bracket is None and requested_method in ('auto','newton','halley') and complex_mode!='split' and fn.domain is None:
+        from .native import real_program
+        from .interpolation import _native_argument
+        program=real_program(fn,opts.digits)
+        if program is not None and initial is not None:
+            guess=initial
+            if isinstance(guess,(list,tuple)):
+                if len(guess)!=1:raise ValueError('provide one initial value per variable')
+                guess=guess[0]
+            native_ctx=context(opts.digits+20,shared=True)
+            try:point=_native_argument(guess,native_ctx)
+            except UnsupportedDomainError:
+                if requested_method=='halley':raise
+            else:
+                default='1e-'+str(max(1,opts.digits-3))
+                args=[point]+[default if v is None else _native_argument(v,native_ctx) for v in (opts.atol,opts.rtol,opts.residual_atol,opts.residual_rtol)]
+                api.check_abort()
+                local_method='halley' if requested_method=='halley' else 'newton'
+                root,step,residual,reason,iteration,count=program.local(args,opts.max_iterations,opts.max_evaluations,local_method)
+                api.check_abort()
+                return RootResult(NumericValue(root,digits=opts.digits,source='local root estimate; accuracy unproved'),
+                                  reason=='residual_and_step',reason,residual,step,iteration,count,None,
+                                  'native Taylor '+local_method,opts.digits)
+    if requested_method=='halley':
+        raise UnsupportedDomainError('Halley requires a supported native real scalar expression, an initial point, and no explicit domain or complex split')
     if bracket is not None and complex_mode!='split' and fn.domain is None and (requested_method in ('itp','bisect') or requested_method=='auto'):
         from .native import real_program
         from .interpolation import _native_argument

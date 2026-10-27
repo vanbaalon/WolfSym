@@ -125,3 +125,42 @@ ITP substantially improves the old multiprecision loop but does not beat
 Mathematica on every function. Remaining overhead includes conversion/reporting
 and extra iterations near a flat or nearly rounded zero. Higher-order iteration
 is the next experiment; no root-result cache or reduced accuracy target is used.
+
+## Part 3: fused Taylor-mode Newton and safeguarded Halley
+
+Added `find_root(expr, x, initial, method='halley', digits=...)` for the native real
+scalar operation set. A single DAG pass propagates the value, first derivative and
+second derivative. This applies the scalar Taylor-mode approach discussed by
+[Tan et al. (2025)](https://arxiv.org/abs/2501.16895); it does not implement their
+full multivariate solver or construct a Hessian. Native Newton propagates only
+first derivatives, providing a fair lower-order control. The automatic scalar
+path now uses native Newton when eligible, retaining existing callbacks,
+complex/system handling and unsupported-head fallbacks.
+
+Halley rejects a zero denominator or a step more than twice the Newton step. Both
+methods backtrack for strict residual decrease, and an unsuccessful Halley search
+tries Newton before reporting stagnation. Domain failures during trials backtrack;
+precision, work budgets, cancellation, residual/step stopping and serialized-point
+checks remain enforced. Halley currently requires a real unbracketed initial
+point, no explicit user domain, and supported native operations; unsupported use
+is rejected rather than silently changing methods.
+
+Ten new tests independently compare the Taylor derivatives with mpmath derivatives
+for products, powers, exp/log and trigonometric/hyperbolic functions at 15/50/80
+digits, then check roots, safeguards, budgets and output rounding. The broader
+selected set now passes 267 tests, plus 27 frozen Stage-5 checks.
+
+The fresh six-function benchmark includes a scalar backward-Euler stiff step,
+`1001 u - 1 - u^2/10 = 0`. All 36 native Newton/Halley cases pass independent root
+and residual checks. Both methods have lower observed medians than Mathematica's
+automatic FindRoot in all 18 matched cases. Halley ranges from about 2.0x to 8.0x
+faster than that Mathematica baseline. These are prepared native programs versus
+warm FindRoot calls, with construction excluded from Python timings, not a claim
+about one-off compilation or arbitrary functions.
+
+At 80 digits, native Newton/Halley take 32.2/29.5 µs for cosine (Mathematica 159.1),
+23.5/24.0 µs for the cubic (166.9), and 28.8/25.1 µs for logarithm (167.5).
+Halley uses fewer iterations in every benchmark case, but can still cost slightly
+more than Newton on a cheap polynomial. Consequently automatic local solving
+keeps native Newton; Halley is explicit. Exact timings and work counts are in
+`physics_acceleration_halley_results.json`.
