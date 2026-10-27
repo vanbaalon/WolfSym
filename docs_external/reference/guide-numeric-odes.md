@@ -1,6 +1,6 @@
 # Numerical ODEs, events and shooting
 
-Reusable dense IVP solutions, explicit precision contracts, events, breakpoints and boundary-value shooting.
+Reusable dense IVP solutions, endpoint or interior initial data, nonsingular coupled highest derivatives, explicit algebraic outputs, precision contracts, events and boundary-value shooting.
 
 ## Initial-value systems
 

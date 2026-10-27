@@ -1,7 +1,7 @@
 # Next numerical round: notebook workflows, missing capabilities and performance
 
-27 October 2026. Planning baseline: **`30dc40e`**. Status: **review and plan only;
-R1–R10 below are not implemented**. This follows the original ten stages and their
+27 October 2026. Planning baseline: **`30dc40e`**. Status: **R1 implemented and validated; R2–R10 remain planned**.
+See the [R1 implementation and measurements](physics-round2-r1-ode-formulations.md). This follows the original ten stages and their
 performance follow-ups. It does not reopen already completed root, interpolation,
 ODE, quadrature or spectral engines as if they were absent.
 
@@ -75,6 +75,8 @@ complete merely because its API name exists. Sizes below are proposed benchmark
 fixtures and budgets, not new performance results or delivery-time estimates.
 
 ### R1 — Make source ODE formulations usable
+
+**Implemented, 27 October 2026.** See the [R1 report](physics-round2-r1-ode-formulations.md) for the tested subset, limits and raw benchmarks.
 
 **Priority P0; medium scope; first implementation.** Work in ode_equations,
 ode_script and the existing solution adapters.
@@ -321,9 +323,9 @@ are recorded.
 
 ## Immediate next unit
 
-Implement **R1**, beginning with interior initial conditions and derivative-output
-normalization, then the small nonsingular coupled-derivative systems. Follow with
-**R2's linear fitting and numerical-observable adapter**. These unblock concrete
-cosmology calculations with less risk than adding a new global optimizer or
-universal AD/JIT backend. Keep R8 profiling as a bounded performance task between
+Implement **R2**, starting with linear-in-parameter fitting and the numerical
+observable optimization adapter. R1 now provides interior IVPs, derivative aliases,
+explicit algebraic outputs and checked nonsingular mass matrices. The short
+cosmology fixture passes at 15/30/50 digits; its full trajectory and fitting remain
+separate workflow claims. Keep R8 profiling as a bounded performance task between
 functional units, with ordinary expression output still in the benchmark set.

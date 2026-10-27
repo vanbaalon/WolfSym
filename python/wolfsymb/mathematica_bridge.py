@@ -75,6 +75,9 @@ def to_mathematica_text(v, figure_dir=None) -> str:
         # Display metadata only; live interpolation remains in the bridge session.
         sol=v.solution
         domain=to_mathematica_text(list(sol.domain),figure_dir)
+        if v.expression is not None or v.order:
+            label=str(v.expression) if v.expression is not None else 'state derivative'
+            return f'WolfSymb`ODEOutputData[{domain}, {json.dumps(label)}, {v.order}, {sol.working_digits}, {json.dumps(sol.backend)}]'
         return f'WolfSymb`ODESolutionData[{domain}, {v.index+1}, {sol.working_digits}, {json.dumps(sol.backend)}]'
     if kind == "NumericArray":
         values=iter(v.values)

@@ -22,14 +22,17 @@ class ODEExpression:
             if p is not None and p<digits:raise UnsupportedDomainError('insufficient argument precision')
         expr=self.expr;temps=[];points=[]
         for node in list(_nodes(expr)):
-            if node.kind!='call' or node.name not in self.components:continue
+            if node.kind!='call' or not any(key[0]==node.name for key in self.components):continue
             if len(node.args)!=1:raise UnsupportedDomainError('ODE functions have one argument')
             arg=node.args[0];free=sorted(api.free_symbols(arg),key=str)
             if set(free)-set(bindings):raise ValueError('unbound ODE argument')
             x=NumericFunction(arg,free)._values([scalar(bindings[v],c) for v in free],c,digits)[0] if free else scalar(arg,c)
             order=sum(node.head.orders)
-            if order>1:raise UnsupportedDomainError('converted ODE derivatives support order 0 or 1')
-            component=self.components[node.name];value=component.solution._values(scalar(x,component.solution._c),order)[component.index]
+            key=(node.name,order)
+            if key in self.components:component=self.components[key];order=0
+            elif (node.name,0) in self.components:component=self.components[(node.name,0)]
+            else:raise UnsupportedDomainError('no rule for this ODE derivative')
+            value=component._value(x,order)
             temp=api.symbol(f'odeResult{len(temps)}')
             while temp in api.free_symbols(expr):temp=api.symbol(str(temp)+'x')
             expr=api.replace(expr,node,temp);temps.append(temp);points.append(value)
@@ -60,7 +63,7 @@ def substitute_ode(expr,rules):
     components={}
     for lhs,rhs in rules:
         if not isinstance(rhs,ODEComponent):raise UnsupportedDomainError('mixed ODE/non-ODE rules are unsupported')
-        components[lhs.name if lhs.kind=='call' else str(lhs)]=rhs
+        components[(lhs.name,sum(lhs.head.orders)) if lhs.kind=='call' else (str(lhs),0)]=rhs
     result=ODEExpression(api._as_expr(expr),components)
     return result if result.variables else result()
 
@@ -87,9 +90,9 @@ def script_ndsolve(equations,functions,interval,*opts,value=False):
         options[key]=v
     sol=ndsolve(eqs,fs,interval,events=events,**options)
     if not sol.complete:raise NumericalPrecisionError('NDSolve: '+sol.reason)
-    components=[sol.component(sol.function_indices[f.name]) for f in fs]
+    components=list(sol.outputs)
     if value:return components if isinstance(functions,list) else components[0]
-    return [[Rule((api.symbol(f.name),component)) for f,component in zip(fs,components)]]
+    return [[Rule((f if any(f.head.orders) else api.symbol(f.name),component)) for f,component in zip(fs,components)]]
 
 
 SCRIPT_FUNCTIONS={

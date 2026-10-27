@@ -41,6 +41,18 @@ class TaylorProgram:
         self.outputs=[visit(e) for e in system.rhs]
 
     def coefficients(self,t,y,degree):
+        return next(self.coefficient_orders(t,y,[degree]))
+
+    def coefficient_orders(self,t,y,degrees):
+        """Extend one local jet through increasing orders; never cache trajectories.
+
+        Returned prefixes are independent snapshots. Dropping the iterator frees
+        all scratch arrays; a different step/state/context starts a fresh jet.
+        """
+        degrees=list(degrees)
+        if not degrees or any(not isinstance(d,int) or d<1 for d in degrees) or degrees!=sorted(set(degrees)):
+            raise ValueError('Taylor trial orders must be positive and strictly increasing')
+        degree=degrees[-1];wanted=iter(degrees);next_order=next(wanted)
         c=self.c;data=[[c.zero]*(degree+1) for _ in self.nodes];aux={}
         states=[[v]+[c.zero]*degree for v in y]
         for k in range(degree):
@@ -72,4 +84,6 @@ class TaylorProgram:
                 elif op in ('conjugate','re','im'):row[k]=getattr(c,'conj' if op=='conjugate' else op)(data[args][k])
                 if not c.isfinite(row[k]):raise UnsupportedDomainError('nonfinite Taylor coefficient; branch/singular point')
             for i,j in enumerate(self.outputs):states[i][k+1]=data[j][k]/(k+1)
-        return states
+            if k+1==next_order:
+                yield [row[:next_order+1] for row in states]
+                next_order=next(wanted,None)

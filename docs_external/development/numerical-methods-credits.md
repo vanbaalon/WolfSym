@@ -418,3 +418,33 @@ revisions, affected files, applicable license/NOTICE text and local validation i
 the same commit as the implementation; citing a paper alone is not a license to
 copy its accompanying software. Read-only notebook receipts identify corpus
 provenance without redistributing the original notebook bodies.
+
+
+## Round-two R1: ODE formulations and Taylor prefix reuse (27 October 2026)
+
+Implemented in `numerics/ode_equations.py`, `ode.py`, `ode_script.py` and
+`ode_taylor.py`; validation, limitations and measured results are in the
+[R1 report](physics-round2-r1-ode-formulations.md).
+
+- David Andriot, *Phantom matters*, [arXiv:2505.10410v2](https://arxiv.org/abs/2505.10410v2)
+  (2025), ancillary `Solutions.nb`, virtual reader cell 3: mathematical equations
+  and parameter values for the authored short-interval cosmology fixture in
+  `tests/benchmarks/physics_round2_r1.py` and `.wl`. The notebook program, plots and
+  fit code were not copied or executed; the archive remains read-only. This is a
+  validation fixture, not a full reproduction of the paper's trajectory.
+- Partial-pivot LU, row equilibration, inverse-norm conditioning and backward
+  residual checks are established numerical linear algebra. See E. Anderson
+  et al., *LAPACK Users' Guide*, third edition (1999),
+  [linear-equation factorizations](https://netlib.org/lapack/lug/node38.html).
+  The small context-generic implementation is original Python; it does not copy
+  or call LAPACK code. Inverse columns are triangular solves used only to measure
+  conditioning; the RHS is solved with LU, never multiplied by a formed inverse.
+- Existing SciPy DOP853/Radau/BDF, mpmath Taylor fallback and WolfSymb's exact
+  linear solver/formal Taylor recurrence retain their earlier credits in this
+  ledger. The new local Taylor iterator extends a computed coefficient prefix
+  instead of recomputing it at a higher trial order. This is an implementation
+  optimization, not a claim of a new Taylor integration algorithm.
+- No new package was added or third-party implementation code copied. Modern
+  algorithms/projects in the [round-two literature ledger](physics-numerics-round2-literature.md)
+  remain proposals unless separately marked implemented; this unit does not
+  implement Rosenbrock/W, sensitivities, sparse coloring or GPU acceleration.

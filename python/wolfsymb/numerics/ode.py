@@ -243,14 +243,43 @@ class ODESolution:
 
 
 class ODEComponent:
-    def __init__(self,solution,index):self.solution=solution;self.index=index
-    def __repr__(self):return f'ODEComponent(index={self.index}, solution={self.solution!r})'
-    def __call__(self,t,*,digits=None):return self.solution(t,digits=digits).values[self.index]
-    def derivative(self,t,*,digits=None):return self.solution.derivative(t,digits=digits).values[self.index]
+    def __init__(self,solution,index,*,jet_indices=None,expression=None,parameters=None,order=0):
+        self.solution=solution;self.index=index;self.order=order
+        self.jet_indices=tuple(jet_indices or (index,));self.expression=expression
+        self.parameters=dict(parameters or {});self._observable=None
+        if expression is not None:
+            self._observable=NumericFunction(expression,(solution.system.time,*solution.system.states,*self.parameters))
+    def __repr__(self):return f'ODEComponent(index={self.index}, order={self.order}, solution={self.solution!r})'
+    def select(self,order):
+        if not isinstance(order,int) or order<0 or order>(1 if self.expression is not None else len(self.jet_indices)):
+            raise UnsupportedDomainError('requested derivative exceeds the available ODE state/dense derivative order')
+        return ODEComponent(self.solution,self.index,jet_indices=self.jet_indices,expression=self.expression,parameters=self.parameters,order=order)
+    def _value(self,t,order=0):
+        s=self.solution;order+=self.order;t=scalar(t,s._c)
+        if self.expression is None:
+            if order<len(self.jet_indices):return s._values(t)[self.jet_indices[order]]
+            if order==len(self.jet_indices):return s._values(t,1)[self.jet_indices[-1]]
+            raise UnsupportedDomainError('higher dense derivatives are unavailable')
+        if order not in (0,1):raise UnsupportedDomainError('observable derivatives support order 0 or 1')
+        params=[scalar(v,s._c) for v in self.parameters.values()]
+        x=[t,*s._values(t),*params]
+        if not order:return self._observable._values(x,s._c,s.working_digits)[0]
+        jac=self._observable._jacobian(x,s._c,s.working_digits).values[0]
+        return jac[0]+sum(a*b for a,b in zip(jac[1:1+s.system.dimension],s._values(t,1)))
+    def __call__(self,t,*,digits=None):return self._evaluate(t,0,digits)
+    def derivative(self,t,*,digits=None):return self._evaluate(t,1,digits)
+    def _evaluate(self,t,order,digits):
+        s=self.solution;digits=s.working_digits if digits is None else digits
+        if not isinstance(digits,int) or not 2<=digits<=s.working_digits:raise UnsupportedDomainError('cannot promote ODE solution precision')
+        _precision([t,*self.parameters.values()],digits)
+        return from_point(self._value(t,order),digits,s._c,source='ODE output; global error unproved')
     def as_numeric_function(self):
         s=self.solution
-        return NumericFunction(lambda t:s._values(scalar(t,s._c))[self.index],precision=s.working_digits,
-                               jacobian=lambda t:[[s._values(scalar(t,s._c),1)[self.index]]],domain=(s.domain,))
+        return NumericFunction(lambda t:self._value(t),precision=s.working_digits,
+                               jacobian=lambda t:[[self._value(t,1)]],domain=(s.domain,))
+
+
+class _MassMatrixError(NumericalPrecisionError):pass
 
 
 class _WorkLimit(Exception):pass
@@ -401,8 +430,8 @@ def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None,
                         if program is not None:
                             # Try a modest order first: slowly varying RG systems
                             # often cover the whole interval without 65 coefficients.
-                            for trial_degree in sorted(set((min(20,degree),degree))):
-                                coeff=program.coefficients(t,y,trial_degree)
+                            trials=sorted(set((min(20,degree),degree)))
+                            for trial_degree,coeff in zip(trials,program.coefficient_orders(t,y,trials)):
                                 edge=c.one
                                 for row in coeff:
                                     scale=at+rt*abs(row[0])
@@ -429,4 +458,5 @@ def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None,
             t=stop
         result.complete=True;result.reason='end_of_interval'
     except _WorkLimit as exc:result.reason=str(exc)
+    except _MassMatrixError as exc:result.reason="mass_matrix_failure: "+str(exc)
     return result

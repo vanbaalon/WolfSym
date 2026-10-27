@@ -7,14 +7,31 @@
 
 ## Details
 
-- Python unknowns are applied functions f(t); interval is (t,start,end). Equations/conditions are Equation objects or (lhs,rhs) tuples. Each function has differential order 1..8 and exactly one condition per lower derivative. Conditions may be mixed into the equation list. All initial conditions must be at one endpoint; the upper endpoint selects reverse integration.
-- Highest derivatives must enter linearly, one highest derivative isolated per equation. Coupled RHS expressions are supported; coupled derivative mass matrices, DAEs, delays, PDEs and singular initial points are rejected. Missing/duplicate conditions and unbound parameters are errors. The state includes lower derivatives; function_indices maps original function names to state components.
-- Python returns ODESolution. Script/converted NDSolve returns {{f -> component,...}}, while NDSolveValue returns one component or a list. y(t)/.first(s) produces a reusable ODEExpression; replace its remaining time symbol or call it to evaluate. Closed combinations and first derivatives of solution functions are supported. General symbolic manipulation of numerical solution objects is outside the subset. The Mathematica bridge exports ODESolutionData display metadata, not a native InterpolatingFunction; reuse and sample the live object inside the WolfSymb session.
+- Python outputs are applied functions f(t) or derivatives at t; interval is (t,lo,hi) with lo < hi. Each differential unknown has order 1..8 and exactly one condition per lower derivative. All conditions share one point in the closed interval. Endpoint starts preserve forward/reverse behavior; an interior start integrates independently to both endpoints.
+- Interior solutions expose branches["left"] and branches["right"], initial_time and sorted actual domain. Events and termination reasons remain on each branch; the combined events are sorted by time and preserve both initial-root records. Event direction follows integration order separately on each branch. Work limits apply per branch; combined counters are sums. Breakpoints are partitioned at the initial point. restart requires branch="left" or "right".
+- Highest derivatives may form a nonsingular linear mass matrix of at most 16 functions. Row-equilibrated partial-pivot LU checks scaled conditioning and the original residual at RHS evaluations. Unit/permutation systems retain the direct symbolic path. Singularity at the initial point raises; a later detected mass failure returns an incomplete solution on its accepted domain. General DAEs, nonlinear highest derivatives, delays and PDEs are unsupported. Sampled checks cannot certify nonsingularity between evaluations.
+- Explicit acyclic definitions such as V(t)=f(t)^2 are algebraic outputs, not differential states. They may use time, bound parameters, unknown functions and stored lower derivatives; implicit constraints, algebraic cycles and highest derivatives in these definitions are rejected. Their first derivatives use the chain rule and the dense state derivative.
+- Python returns ODESolution. Calling it retains the full first-order state vector; function_indices maps base names to that vector. outputs is a tuple of scalar components in requested order, including derivative aliases and algebraic outputs. function_components maps names to base/observable components. Stored derivative states are selected directly; the highest available derivative uses the dense derivative of the last state. No extrapolation or precision promotion is allowed.
+- Script/converted NDSolve returns rule lists; NDSolveValue returns scalar components in requested order. Derivative rules are distinguished from base-function rules. y(t)/.first(s) produces a reusable ODEExpression. Substitute its remaining time symbol or call it to evaluate. The bridge exports ODESolutionData or ODEOutputData display metadata, not native InterpolatingFunction objects. General symbolic manipulation of numerical solutions remains outside the subset.
 - Converted options: integer WorkingPrecision/AccuracyGoal/PrecisionGoal/MaxSteps, MaxStepSize, and documented Method strings. Machine or precision-tagged literals cannot be promoted into arbitrary precision. WhenEvent[g==0,"StopIntegration",Direction->1] is supported. The downloaded RG notebook's Boolean EventLocator/Throw actions produce a diagnostic instead of silently dropping events.
 
 ## Examples
 
 ### Basic examples
+
+```python
+s=ndsolve([(diff(f(t),t),-f(t)),(f(0),1)],[f(t),diff(f(t),t)],(t,-1,1),digits=30); len(s.outputs),s.complete
+```
+```text
+= (2, True)
+```
+
+```python
+g=function("g",1); s=ndsolve([(diff(f(t),t),-f(t)),(g(t),f(t)**2),(f(0),1)],[f(t),g(t)],(t,-1,1)); float(s.outputs[1](0))
+```
+```text
+= 1.0
+```
 
 ```python
 s=ndsolve([(diff(f(t),t,2),-f(t)),(f(0),1),(substitute(diff(f(t),t),{t:0}),0)],f(t),(t,0,1),digits=30); s.complete
@@ -52,7 +69,7 @@ y(1) /. first(s)
 
 ## Algorithms and credits
 
-See the [Stage 7 report](../development/physics-stage7-report.md) and [numerical-method credits](../development/numerical-methods-credits.md). Machine adaptive integration calls SciPy DOP853/Radau/BDF. Arbitrary precision uses formal power-series recurrence on the expression DAG, mpmath Taylor fallback, or a verified finite polynomial closure with a matrix exponential. No infinite Carleman series is truncated.
+See the [Stage 7 report](../development/physics-stage7-report.md) and [numerical-method credits](../development/numerical-methods-credits.md). Machine adaptive integration calls SciPy DOP853/Radau/BDF. Arbitrary precision uses formal power-series recurrence on the expression DAG, mpmath Taylor fallback, or a verified finite polynomial closure with a matrix exponential. No infinite Carleman series is truncated. The [R1 formulation report](../development/physics-round2-r1-ode-formulations.md) documents checked mass-matrix lowering, branch joins and source-fixture attribution.
 
 ## Related functions
 

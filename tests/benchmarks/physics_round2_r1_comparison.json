@@ -1,0 +1,345 @@
+{
+  "cpu": "Apple M5 Max",
+  "comparison_order": [
+    "Python A1",
+    "Mathematica B1",
+    "Mathematica B2",
+    "Python A2"
+  ],
+  "warm_policy": "drop first sample in each block; eight remaining samples per case/engine",
+  "warning": "Shared development machine, variable background load; timings are observations, not universal speed guarantees",
+  "rows": [
+    {
+      "case": "oscillator",
+      "digits": 15,
+      "python_ms": 0.21072966046631336,
+      "mathematica_ms": 0.4745,
+      "python_range_ms": [
+        0.19645807333290577,
+        0.289292074739933
+      ],
+      "mathematica_range_ms": [
+        0.32,
+        0.708
+      ],
+      "ratio": 2.251700111650169,
+      "python_error": "4.9335e-16",
+      "mathematica_error": "7.2614e-12",
+      "python_first_ms": [
+        79.33416613377631,
+        79.21795803122222
+      ]
+    },
+    {
+      "case": "oscillator",
+      "digits": 30,
+      "python_ms": 1.6944380477070808,
+      "mathematica_ms": 52.6665,
+      "python_range_ms": [
+        1.5128750819712877,
+        2.7428329922258854
+      ],
+      "mathematica_range_ms": [
+        43.071,
+        96.046
+      ],
+      "ratio": 31.081986190801416,
+      "python_error": "2.99e-31",
+      "mathematica_error": "7.4976e-32",
+      "python_first_ms": [
+        1.9603329710662365,
+        1.9564591348171234
+      ]
+    },
+    {
+      "case": "oscillator",
+      "digits": 50,
+      "python_ms": 1.5371455810964108,
+      "mathematica_ms": 177.399,
+      "python_range_ms": [
+        1.50245800614357,
+        1.7084579449146986
+      ],
+      "mathematica_range_ms": [
+        149.734,
+        254.203
+      ],
+      "ratio": 115.40806686212854,
+      "python_error": "2.2277e-51",
+      "mathematica_error": "1.31e-50",
+      "python_first_ms": [
+        1.5412080101668835,
+        1.5335839707404375
+      ]
+    },
+    {
+      "case": "cosmology_short",
+      "digits": 15,
+      "python_ms": 3.4126666141673923,
+      "mathematica_ms": 8.1145,
+      "python_range_ms": [
+        3.018666058778763,
+        3.991917008534074
+      ],
+      "mathematica_range_ms": [
+        6.097,
+        11.555
+      ],
+      "ratio": 2.3777593645723702,
+      "python_error": "3.1617e-14",
+      "mathematica_error": "1.2442e-11",
+      "python_first_ms": [
+        108.59141615219414,
+        105.72412493638694
+      ]
+    },
+    {
+      "case": "cosmology_short",
+      "digits": 30,
+      "python_ms": 81.68502047192305,
+      "mathematica_ms": 129.8045,
+      "python_range_ms": [
+        81.17620809935033,
+        82.72100007161498
+      ],
+      "mathematica_range_ms": [
+        109.999,
+        193.812
+      ],
+      "ratio": 1.5890857252660746,
+      "python_error": "2.0911e-30",
+      "mathematica_error": "9.2473e-31",
+      "python_first_ms": [
+        83.16049980930984,
+        82.01195788569748
+      ]
+    },
+    {
+      "case": "cosmology_short",
+      "digits": 50,
+      "python_ms": 226.4328539604321,
+      "mathematica_ms": 412.641,
+      "python_range_ms": [
+        222.09049994125962,
+        241.6958750691265
+      ],
+      "mathematica_range_ms": [
+        357.10999999999996,
+        740.79
+      ],
+      "ratio": 1.8223548075409002,
+      "python_error": "2.2625e-50",
+      "mathematica_error": "1.4492e-49",
+      "python_first_ms": [
+        227.0906250923872,
+        225.17200000584126
+      ]
+    }
+  ],
+  "controls": {
+    "parent": [
+      {
+        "case": "oscillator",
+        "digits": 15,
+        "variant": "parent",
+        "median_ms": 0.1310210209339857,
+        "range_ms": [
+          0.1207499299198389,
+          0.2521248534321785
+        ]
+      },
+      {
+        "case": "oscillator",
+        "digits": 50,
+        "variant": "parent",
+        "median_ms": 0.7602504920214415,
+        "range_ms": [
+          0.6393329240381718,
+          1.0650001931935549
+        ]
+      },
+      {
+        "case": "nonlinear",
+        "digits": 15,
+        "variant": "parent",
+        "median_ms": 0.5687505472451448,
+        "range_ms": [
+          0.5574999377131462,
+          0.6721660029143095
+        ]
+      },
+      {
+        "case": "nonlinear",
+        "digits": 50,
+        "variant": "parent",
+        "median_ms": 6.852791993878782,
+        "range_ms": [
+          6.714500021189451,
+          7.033166941255331
+        ]
+      },
+      {
+        "case": "oscillator",
+        "digits": 15,
+        "variant": "new",
+        "median_ms": 0.1461665378883481,
+        "range_ms": [
+          0.13458309695124626,
+          0.2868331503123045
+        ]
+      },
+      {
+        "case": "oscillator",
+        "digits": 50,
+        "variant": "new",
+        "median_ms": 0.8759164484217763,
+        "range_ms": [
+          0.7787090726196766,
+          1.0008751414716244
+        ]
+      },
+      {
+        "case": "nonlinear",
+        "digits": 15,
+        "variant": "new",
+        "median_ms": 0.5809789290651679,
+        "range_ms": [
+          0.5614578258246183,
+          0.6622918881475925
+        ]
+      },
+      {
+        "case": "nonlinear",
+        "digits": 50,
+        "variant": "new",
+        "median_ms": 6.449978915043175,
+        "range_ms": [
+          6.361499894410372,
+          6.644624983891845
+        ]
+      }
+    ],
+    "prefix": [
+      {
+        "case": "oscillator",
+        "digits": 15,
+        "variant": "False",
+        "median_ms": 0.24056306574493647,
+        "range_ms": [
+          0.20241597667336464,
+          0.29437500052154064
+        ]
+      },
+      {
+        "case": "oscillator",
+        "digits": 30,
+        "variant": "False",
+        "median_ms": 1.5967920189723372,
+        "range_ms": [
+          1.5117079019546509,
+          3.1155829783529043
+        ]
+      },
+      {
+        "case": "oscillator",
+        "digits": 50,
+        "variant": "False",
+        "median_ms": 1.7889169976115227,
+        "range_ms": [
+          1.4853749889880419,
+          3.0677500180900097
+        ]
+      },
+      {
+        "case": "cosmology_short",
+        "digits": 15,
+        "variant": "False",
+        "median_ms": 3.1807085033506155,
+        "range_ms": [
+          2.9555410146713257,
+          3.4934161230921745
+        ]
+      },
+      {
+        "case": "cosmology_short",
+        "digits": 30,
+        "variant": "False",
+        "median_ms": 102.02470794320107,
+        "range_ms": [
+          101.4792500063777,
+          111.89445806667209
+        ]
+      },
+      {
+        "case": "cosmology_short",
+        "digits": 50,
+        "variant": "False",
+        "median_ms": 251.25195842701942,
+        "range_ms": [
+          246.9309999141842,
+          262.7779580652714
+        ]
+      },
+      {
+        "case": "oscillator",
+        "digits": 15,
+        "variant": "True",
+        "median_ms": 0.21204189397394657,
+        "range_ms": [
+          0.19783293828368187,
+          0.2945421729236841
+        ]
+      },
+      {
+        "case": "oscillator",
+        "digits": 30,
+        "variant": "True",
+        "median_ms": 1.5278749633580446,
+        "range_ms": [
+          1.470291055738926,
+          2.951208967715502
+        ]
+      },
+      {
+        "case": "oscillator",
+        "digits": 50,
+        "variant": "True",
+        "median_ms": 1.5596664743497968,
+        "range_ms": [
+          1.497708959504962,
+          1.7101250123232603
+        ]
+      },
+      {
+        "case": "cosmology_short",
+        "digits": 15,
+        "variant": "True",
+        "median_ms": 3.0291039729490876,
+        "range_ms": [
+          2.978541189804673,
+          3.2367908861488104
+        ]
+      },
+      {
+        "case": "cosmology_short",
+        "digits": 30,
+        "variant": "True",
+        "median_ms": 82.58695795666426,
+        "range_ms": [
+          81.32829191163182,
+          87.68612495623529
+        ]
+      },
+      {
+        "case": "cosmology_short",
+        "digits": 50,
+        "variant": "True",
+        "median_ms": 224.38433300703764,
+        "range_ms": [
+          221.40712500549853,
+          229.86062499694526
+        ]
+      }
+    ]
+  }
+}

@@ -112,3 +112,16 @@ local correctness and benchmark artifacts; and explicit unsupported regimes.
 Update [numerical-method credits](numerical-methods-credits.md) **in the same
 commit as the implementation**, with source comments at nontrivial adapted code.
 A bibliography entry must never describe a proposed algorithm as implemented.
+
+
+## R1 implementation disposition — 27 October 2026
+
+R1 uses established small partial-pivot LU with row equilibration, numerical
+conditioning/residual checks and existing integration engines. It introduces
+interior branch joins, output normalization, explicit observables and local
+Taylor coefficient-prefix reuse. No newly reviewed dependency or source code
+was imported. The authored cosmology equations/parameters credit David Andriot,
+*Phantom matters*, [arXiv:2505.10410v2](https://arxiv.org/abs/2505.10410v2),
+ancillary `Solutions.nb`, reader cell 3. See the
+[implementation report](physics-round2-r1-ode-formulations.md) and
+[method credits](numerical-methods-credits.md) for affected files and validation.

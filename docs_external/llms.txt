@@ -767,3 +767,11 @@ Get more detail on demand:
 - solveFor(eq, u) — the solution of the equation…
 - zeroForm(eq) — the expression lhs - rhs of a…
 - frobenius(eq, y(
+
+Round-two R1 ODE formulations (2026-10-27): ndsolve accepts a common interior
+initial point, derivative output selections and explicit acyclic algebraic
+observables. Small nonsingular linear highest-derivative mass matrices are
+checked numerically; general DAEs remain unsupported. Interior solutions retain
+left/right branch metadata and actual domains. Python solution.outputs follows
+requested order; solution(t) preserves the first-order state vector. See
+reference/ndsolve.md and development/physics-round2-r1-ode-formulations.md.
