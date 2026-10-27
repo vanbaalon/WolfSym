@@ -1,5 +1,7 @@
 # Physics notebook gap analysis — 26 October 2026
 
+**Next numerical round (27 October 2026):** [body-based gap review and R1–R10 plan](physics-numerics-round2-plan.md), with 100 hash-verified notebooks, 137 reviewed code cells across 33 numerical-workflow notebooks, 13 authored API probes, and a [primary-source algorithm/package and credit ledger](physics-numerics-round2-literature.md). First priorities are ODE formulation/composition and fitting; these are planned work, not completed capabilities.
+
 WolfSymb's most valuable next work is calculation semantics, matrix interfaces, and a numerical solver layer. The corpus does not justify rebuilding the polynomial, series, integration, tensor or polylogarithm engines: substantial implementations already exist. It does justify making those engines usable in complete physics workflows and filling several small but consequential special-function gaps.
 
 This is an implementation audit and prioritization, not an end-to-end notebook success benchmark. No downloaded calculation was executed and no implementation was changed.

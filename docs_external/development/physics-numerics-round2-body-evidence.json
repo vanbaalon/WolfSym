@@ -1,0 +1,2179 @@
+{
+  "schema": "wolfsymb-numerical-body-review/1",
+  "date": "2026-10-27",
+  "method": "Read-only Wolfbook source searches; full returned matching cells inspected, no notebook execution. Only code cells retained. code_symbols excludes strings, comments and other context prefixes (NDSolve`FiniteDifferenceDerivative is not NDSolve). Conversion warnings retained. Targeted review, not an uncapped full-corpus census.",
+  "queries": [
+    {
+      "file": "2507.18304/RG-flow-Integration_v2.nb",
+      "query": "NDSolve",
+      "notebook_sha256": "9c760e30815493122e8db4e694bc9ff7d41f3dc44c35a7e3db554be8ce530886",
+      "cell_count": 84,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 41,
+          "plainOutputs": 40,
+          "unknownBoxes": 4,
+          "graphicsOutputs": 2,
+          "parseRecoveries": 4,
+          "unknownHeadList": [
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 2
+      },
+      "cells": [
+        {
+          "cell": 57,
+          "virtual_cell_id": "vcell_9c760e3081549312_57",
+          "code_symbols": [
+            "NDSolve",
+            "WorkingPrecision"
+          ],
+          "source_sha256": "7ee02fd4b6f4089a24f4e0188cd0a27210b4d6c86aadf929c0e6fc75847aeba1",
+          "source_chars": 1357
+        },
+        {
+          "cell": 64,
+          "virtual_cell_id": "vcell_9c760e3081549312_64",
+          "code_symbols": [
+            "NDSolve",
+            "WorkingPrecision"
+          ],
+          "source_sha256": "b7d5fc0a7af1eddf18b2423bcc2bdf540d9291cbc21fddead12bd134706b9a7c",
+          "source_chars": 573
+        }
+      ]
+    },
+    {
+      "file": "2505.10410/Solutions.nb",
+      "query": "FindFit",
+      "notebook_sha256": "38c96ff005f7a38e75b73d7e228daabdd23f45a422b665dff1501741d653dbb2",
+      "cell_count": 9,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "unknownBoxes": 31,
+          "approxCells": 1,
+          "latexUnavailable": 114,
+          "plainOutputs": 114,
+          "graphicsOutputs": 51,
+          "dynamicOutputs": 32,
+          "parseRecoveries": 1548,
+          "unknownHeadList": [
+            "TemplateBox",
+            "Cell"
+          ]
+        },
+        "unrendered_graphics": 51
+      },
+      "cells": [
+        {
+          "cell": 3,
+          "virtual_cell_id": "vcell_38c96ff005f7a38e_3",
+          "code_symbols": [
+            "NDSolve",
+            "FindMinimum",
+            "FindMaximum",
+            "FindFit",
+            "WorkingPrecision"
+          ],
+          "source_sha256": "c13f5ef1ef924873e437ee914a96a9d857f09a8648de464d07841b93e21312bc",
+          "source_chars": 8399
+        },
+        {
+          "cell": 7,
+          "virtual_cell_id": "vcell_38c96ff005f7a38e_7",
+          "code_symbols": [
+            "NDSolve",
+            "FindMinimum",
+            "FindMaximum",
+            "FindFit",
+            "WorkingPrecision"
+          ],
+          "source_sha256": "ac0b0a9c61f9e48b2a80d53cb2269a0f56762e3e243bfc14309e0e0af3cd9128",
+          "source_chars": 8066
+        },
+        {
+          "cell": 8,
+          "virtual_cell_id": "vcell_38c96ff005f7a38e_8",
+          "code_symbols": [
+            "NDSolve",
+            "FindMinimum",
+            "FindMaximum",
+            "FindFit",
+            "WorkingPrecision"
+          ],
+          "source_sha256": "9ce485d457a3beea1e231a8b5dbb8c46453ff95255e989adf329189bf5ebd687",
+          "source_chars": 8067
+        }
+      ]
+    },
+    {
+      "file": "2410.17182/QuintFiguresPaper.nb",
+      "query": "NDSolve",
+      "notebook_sha256": "c8be1ac295310d770c90d74147342f7853589f132cc046b45840f05ae60642e3",
+      "cell_count": 18,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 68,
+          "plainOutputs": 68,
+          "graphicsOutputs": 64,
+          "parseRecoveries": 213
+        },
+        "unrendered_graphics": 64
+      },
+      "cells": [
+        {
+          "cell": 2,
+          "virtual_cell_id": "vcell_c8be1ac295310d77_2",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "5659c07d0e2f12e1e80a11144c5ba8282979f85d2a07d7cf826c56820b40abf1",
+          "source_chars": 643
+        },
+        {
+          "cell": 5,
+          "virtual_cell_id": "vcell_c8be1ac295310d77_5",
+          "code_symbols": [
+            "NDSolve",
+            "WorkingPrecision"
+          ],
+          "source_sha256": "c45950305e1df546930e070a28920dac1b4b2a87180694a043124c0bafc55eca",
+          "source_chars": 2529
+        },
+        {
+          "cell": 7,
+          "virtual_cell_id": "vcell_c8be1ac295310d77_7",
+          "code_symbols": [
+            "NDSolve",
+            "FindMinimum",
+            "FindMaximum",
+            "FindFit",
+            "WorkingPrecision"
+          ],
+          "source_sha256": "c6505b0c6b743080746ba7c191eb19cc77d4b44dc6406bbe308cbafe7eb8a9b5",
+          "source_chars": 15001
+        },
+        {
+          "cell": 12,
+          "virtual_cell_id": "vcell_c8be1ac295310d77_12",
+          "code_symbols": [
+            "NDSolve",
+            "FindMinimum",
+            "FindMaximum",
+            "FindFit",
+            "WorkingPrecision"
+          ],
+          "source_sha256": "684cdd38f5a45ba13aacbc84c0717aba3c65ef66ec227ef407e5a42169e854d1",
+          "source_chars": 7190
+        },
+        {
+          "cell": 16,
+          "virtual_cell_id": "vcell_c8be1ac295310d77_16",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "1edbac6287e6c50ae842831e181bb6434342458be12fa20ded8d1844ed04919c",
+          "source_chars": 1406
+        }
+      ]
+    },
+    {
+      "file": "2503.21030/Calculating_ns_and_r_nonmin_chaotic.nb",
+      "query": "NDSolve",
+      "notebook_sha256": "8239c8f7c0318ac9e942865cae57c70ca137cb9d2bd3ae1f8bb7f9f8257d799d",
+      "cell_count": 8,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "dynamicOutputs": 6,
+          "latexUnavailable": 5,
+          "plainOutputs": 5,
+          "parseRecoveries": 162
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 8,
+          "virtual_cell_id": "vcell_8239c8f7c0318ac9_8",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "821b7616f373ee570ed1c0121afc94fd95849d246c673f2e42992cd1da38288e",
+          "source_chars": 1351
+        }
+      ]
+    },
+    {
+      "file": "2412.09487/FSE_IVP_supp.nb",
+      "query": "FindRoot",
+      "notebook_sha256": "aa76b64e75d552ce6614dd5fd3a4dac0aebe465d8f9d24c914c08339d7f6fcc5",
+      "cell_count": 26,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 13,
+          "plainOutputs": 12,
+          "skippedCells": 16,
+          "dynamicOutputs": 2,
+          "parseRecoveries": 120
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 8,
+          "virtual_cell_id": "vcell_aa76b64e75d552ce_8",
+          "code_symbols": [
+            "FindRoot",
+            "WorkingPrecision"
+          ],
+          "source_sha256": "99593aecf9c43c2a802aa44ebd16bd36f2bcb96c0cd83175bb2498fc6ff15232",
+          "source_chars": 13184
+        },
+        {
+          "cell": 11,
+          "virtual_cell_id": "vcell_aa76b64e75d552ce_11",
+          "code_symbols": [
+            "FindRoot",
+            "WorkingPrecision"
+          ],
+          "source_sha256": "72fe7f27f91388d1d56bdcfff654503ca5a0b7ffc5b45cb2bb48888bccda17e4",
+          "source_chars": 2392
+        },
+        {
+          "cell": 20,
+          "virtual_cell_id": "vcell_aa76b64e75d552ce_20",
+          "code_symbols": [
+            "FindRoot",
+            "WorkingPrecision"
+          ],
+          "source_sha256": "ab46695c2a37c6812a00aa7a7490d21e4cc8836669c86bd4efd82e7dd1636c17",
+          "source_chars": 9025
+        },
+        {
+          "cell": 22,
+          "virtual_cell_id": "vcell_aa76b64e75d552ce_22",
+          "code_symbols": [
+            "FindRoot",
+            "WorkingPrecision"
+          ],
+          "source_sha256": "cd732e99f140aadfeedcbf73b159f34635b10340e53fa8908a72fad36bac492e",
+          "source_chars": 1918
+        }
+      ]
+    },
+    {
+      "file": "2509.18273/Kruskal_coord.nb",
+      "query": "NIntegrate",
+      "notebook_sha256": "5c746150c91c62aaaedb0cc84ce7ac89a059275a94cfa2794fb6c5207bb47e52",
+      "cell_count": 3,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "unknownBoxes": 12,
+          "approxCells": 1,
+          "latexUnavailable": 10,
+          "plainOutputs": 10,
+          "dynamicOutputs": 2,
+          "parseRecoveries": 295,
+          "unknownHeadList": [
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 1,
+          "virtual_cell_id": "vcell_5c746150c91c62aa_1",
+          "code_symbols": [
+            "FindRoot",
+            "NIntegrate"
+          ],
+          "source_sha256": "eccac93de7fdd94d67b443a872fab065fe13ca5eda2be9f7cf8ea15a635fdd40",
+          "source_chars": 1061
+        }
+      ]
+    },
+    {
+      "file": "2211.03203/Curvature.nb",
+      "query": "NIntegrate",
+      "notebook_sha256": "c5301860b84d930e5c4804a222b0b7a7a2a5bcc4a710080b15cac5a68a3a8812",
+      "cell_count": 3,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 3,
+          "plainOutputs": 3
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 1,
+          "virtual_cell_id": "vcell_c5301860b84d930e_1",
+          "code_symbols": [],
+          "source_sha256": "971d3ac55eac4aa0ffae7fda39d5ec4a51166c836d60bd1bb5fe6b8da43f7863",
+          "source_chars": 660
+        },
+        {
+          "cell": 2,
+          "virtual_cell_id": "vcell_c5301860b84d930e_2",
+          "code_symbols": [
+            "NIntegrate",
+            "WorkingPrecision"
+          ],
+          "source_sha256": "7573ca8ba16f4bafc7bed6192114dc4480a1db3eecc38118e49e918f5b78499e",
+          "source_chars": 2319
+        }
+      ]
+    },
+    {
+      "file": "2302.06625/2Dstringcosmo_code_arxiv.nb",
+      "query": "NIntegrate",
+      "notebook_sha256": "b7c74c171159b64bfe8d46887e7ca907e1ced3541c65b3a3fb150a530a3e09a9",
+      "cell_count": 69,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 21,
+          "plainOutputs": 20,
+          "skippedCells": 1,
+          "unknownBoxes": 2,
+          "graphicsOutputs": 6,
+          "parseRecoveries": 3,
+          "unknownHeadList": [
+            "GridBox"
+          ]
+        },
+        "unrendered_graphics": 6
+      },
+      "cells": [
+        {
+          "cell": 11,
+          "virtual_cell_id": "vcell_b7c74c171159b64b_11",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "00e5da346c992a858e27a335b8a19234b4f78621013a9c5e57786a2d06341ec0",
+          "source_chars": 643
+        },
+        {
+          "cell": 31,
+          "virtual_cell_id": "vcell_b7c74c171159b64b_31",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "786ee4197b8bd7d3ccd041c5becab1fc17be88e42534a85b5cbfb51e96961990",
+          "source_chars": 1408
+        },
+        {
+          "cell": 32,
+          "virtual_cell_id": "vcell_b7c74c171159b64b_32",
+          "code_symbols": [
+            "NIntegrate",
+            "WorkingPrecision",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "939b51d1c3cc0db66a899464b21afa14c8b201acbc662857e14338ea36ea0107",
+          "source_chars": 5978
+        },
+        {
+          "cell": 35,
+          "virtual_cell_id": "vcell_b7c74c171159b64b_35",
+          "code_symbols": [
+            "NIntegrate",
+            "WorkingPrecision",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "588690038561418ade5a6e46cf169a0165a4469915fc5ba27e052dce8238c660",
+          "source_chars": 4763
+        },
+        {
+          "cell": 37,
+          "virtual_cell_id": "vcell_b7c74c171159b64b_37",
+          "code_symbols": [
+            "NIntegrate",
+            "Interpolation",
+            "WorkingPrecision",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "72c249656c4705bb53129658447415a0d44d0dc05c281703ac5b060daa440c61",
+          "source_chars": 1691
+        }
+      ]
+    },
+    {
+      "file": "2403.07051/LorentzianContours.nb",
+      "query": "NIntegrate",
+      "notebook_sha256": "101f8d95525e884f40e69e0e993eea5fb177babcace2016ad9e1f5f6d8fec6c6",
+      "cell_count": 41,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "skippedCells": 10,
+          "latexUnavailable": 10,
+          "plainOutputs": 10
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 20,
+          "virtual_cell_id": "vcell_101f8d95525e884f_20",
+          "code_symbols": [
+            "NIntegrate",
+            "WorkingPrecision",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "a00088de014b9790d98508801a5583fb781c352e1028984447209b1eddfa9a4e",
+          "source_chars": 3814
+        }
+      ]
+    },
+    {
+      "file": "2607.14646/MCVreductions.nb",
+      "query": "NIntegrate",
+      "notebook_sha256": "e20634d80f91550f6f2a833453bc411f1877228e03e0ccf78fbbbcb532828351",
+      "cell_count": 478,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 400,
+          "plainOutputs": 320,
+          "skippedCells": 8,
+          "parseRecoveries": 54
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 255,
+          "virtual_cell_id": "vcell_e20634d80f91550f_255",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "87fa441334935a9482cca5e6bc0fd9f65660b687eee07cc8d6d4627e89ca0a5e",
+          "source_chars": 53
+        },
+        {
+          "cell": 259,
+          "virtual_cell_id": "vcell_e20634d80f91550f_259",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "82caf4b4b393a0db320c0939eaa43ad9f5d38e6fc732c765b1be303963c6c944",
+          "source_chars": 53
+        },
+        {
+          "cell": 262,
+          "virtual_cell_id": "vcell_e20634d80f91550f_262",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "9e244f104a89924e2563d8742246dd2a4988baf71bf9d86c77936d6cceeb9239",
+          "source_chars": 53
+        },
+        {
+          "cell": 285,
+          "virtual_cell_id": "vcell_e20634d80f91550f_285",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "afe6e7e03b24973fc20ef112468f69cf86be38782e33690c949dacf22d3960bb",
+          "source_chars": 21
+        },
+        {
+          "cell": 290,
+          "virtual_cell_id": "vcell_e20634d80f91550f_290",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "afe6e7e03b24973fc20ef112468f69cf86be38782e33690c949dacf22d3960bb",
+          "source_chars": 21
+        },
+        {
+          "cell": 291,
+          "virtual_cell_id": "vcell_e20634d80f91550f_291",
+          "code_symbols": [
+            "NIntegrate",
+            "WorkingPrecision",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "ebfbd9d92438cf86f0988c5cc175da6eddd2a561aa5068d0df354512cff97f5b",
+          "source_chars": 62
+        },
+        {
+          "cell": 305,
+          "virtual_cell_id": "vcell_e20634d80f91550f_305",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "afe6e7e03b24973fc20ef112468f69cf86be38782e33690c949dacf22d3960bb",
+          "source_chars": 21
+        },
+        {
+          "cell": 311,
+          "virtual_cell_id": "vcell_e20634d80f91550f_311",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "afe6e7e03b24973fc20ef112468f69cf86be38782e33690c949dacf22d3960bb",
+          "source_chars": 21
+        },
+        {
+          "cell": 317,
+          "virtual_cell_id": "vcell_e20634d80f91550f_317",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "afe6e7e03b24973fc20ef112468f69cf86be38782e33690c949dacf22d3960bb",
+          "source_chars": 21
+        },
+        {
+          "cell": 324,
+          "virtual_cell_id": "vcell_e20634d80f91550f_324",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "afe6e7e03b24973fc20ef112468f69cf86be38782e33690c949dacf22d3960bb",
+          "source_chars": 21
+        },
+        {
+          "cell": 330,
+          "virtual_cell_id": "vcell_e20634d80f91550f_330",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "afe6e7e03b24973fc20ef112468f69cf86be38782e33690c949dacf22d3960bb",
+          "source_chars": 21
+        },
+        {
+          "cell": 336,
+          "virtual_cell_id": "vcell_e20634d80f91550f_336",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "afe6e7e03b24973fc20ef112468f69cf86be38782e33690c949dacf22d3960bb",
+          "source_chars": 21
+        },
+        {
+          "cell": 343,
+          "virtual_cell_id": "vcell_e20634d80f91550f_343",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "afe6e7e03b24973fc20ef112468f69cf86be38782e33690c949dacf22d3960bb",
+          "source_chars": 21
+        },
+        {
+          "cell": 349,
+          "virtual_cell_id": "vcell_e20634d80f91550f_349",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "afe6e7e03b24973fc20ef112468f69cf86be38782e33690c949dacf22d3960bb",
+          "source_chars": 21
+        }
+      ]
+    },
+    {
+      "file": "2501.17231/rotating_qBTZ_QNMs_Public.nb",
+      "query": "Eigenvalues",
+      "notebook_sha256": "ca988d4dca5e4871397343fbb0e817d54aeb0dc903b5fc7d8fd95e9dcc7b0db8",
+      "cell_count": 343,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 173,
+          "plainOutputs": 143,
+          "unknownBoxes": 34,
+          "approxCells": 4,
+          "graphicsOutputs": 13,
+          "skippedCells": 3,
+          "parseRecoveries": 2203,
+          "unknownHeadList": [
+            "GridBox",
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 13
+      },
+      "cells": [
+        {
+          "cell": 325,
+          "virtual_cell_id": "vcell_ca988d4dca5e4871_325",
+          "code_symbols": [
+            "Eigenvalues"
+          ],
+          "source_sha256": "27922e584a7e143a3cc971d6ccbc570b699c6dc97097c85be713fac373c4cb87",
+          "source_chars": 952
+        },
+        {
+          "cell": 335,
+          "virtual_cell_id": "vcell_ca988d4dca5e4871_335",
+          "code_symbols": [],
+          "source_sha256": "4bced3cf620ece417f1e33dc5dadb794355910cc195409a39d8c5daf78e1a54a",
+          "source_chars": 63
+        },
+        {
+          "cell": 341,
+          "virtual_cell_id": "vcell_ca988d4dca5e4871_341",
+          "code_symbols": [
+            "Eigenvalues"
+          ],
+          "source_sha256": "4f502dff247fb3abd7a1bc663767a4bafa13dff70f6589e2832e8daa4bda8ec5",
+          "source_chars": 962
+        }
+      ]
+    },
+    {
+      "file": "2501.17231/rotating_qBTZ_QNMs_Public.nb",
+      "query": "Interpolation",
+      "notebook_sha256": "ca988d4dca5e4871397343fbb0e817d54aeb0dc903b5fc7d8fd95e9dcc7b0db8",
+      "cell_count": 343,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 173,
+          "plainOutputs": 143,
+          "unknownBoxes": 34,
+          "approxCells": 4,
+          "graphicsOutputs": 13,
+          "skippedCells": 3,
+          "parseRecoveries": 2203,
+          "unknownHeadList": [
+            "GridBox",
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 13
+      },
+      "cells": [
+        {
+          "cell": 216,
+          "virtual_cell_id": "vcell_ca988d4dca5e4871_216",
+          "code_symbols": [
+            "Interpolation"
+          ],
+          "source_sha256": "09d26306ffeb7703bd06c0faab74709ae78054a77eb8cf16934961e44f2199fc",
+          "source_chars": 90
+        },
+        {
+          "cell": 229,
+          "virtual_cell_id": "vcell_ca988d4dca5e4871_229",
+          "code_symbols": [
+            "Interpolation"
+          ],
+          "source_sha256": "09d26306ffeb7703bd06c0faab74709ae78054a77eb8cf16934961e44f2199fc",
+          "source_chars": 90
+        }
+      ]
+    },
+    {
+      "file": "2412.02741/HigherMagnonChecks.nb",
+      "query": "Eigensystem",
+      "notebook_sha256": "520a8a564081b29e7a20fd54e7ade211d8b9b9000d87e5e6cc8b690be8f76670",
+      "cell_count": 34,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 17,
+          "plainOutputs": 14,
+          "skippedCells": 3,
+          "dynamicOutputs": 10,
+          "parseRecoveries": 264
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 10,
+          "virtual_cell_id": "vcell_520a8a564081b29e_10",
+          "code_symbols": [
+            "Eigensystem"
+          ],
+          "source_sha256": "92b226234410fb079d04ba021395b7691d5484f14d8b4a1071aa51baff6bdb85",
+          "source_chars": 135
+        },
+        {
+          "cell": 20,
+          "virtual_cell_id": "vcell_520a8a564081b29e_20",
+          "code_symbols": [
+            "Eigensystem"
+          ],
+          "source_sha256": "92b226234410fb079d04ba021395b7691d5484f14d8b4a1071aa51baff6bdb85",
+          "source_chars": 135
+        },
+        {
+          "cell": 32,
+          "virtual_cell_id": "vcell_520a8a564081b29e_32",
+          "code_symbols": [
+            "Eigensystem"
+          ],
+          "source_sha256": "d102b1e46e597ba4e27663633e408124ea61a6097e986bda0f4004a7c51c0f82",
+          "source_chars": 142
+        }
+      ]
+    },
+    {
+      "file": "2403.07065/MSSS_classicality_check_-_sol_14.nb",
+      "query": "FindMinimum",
+      "notebook_sha256": "cd156a6938b4fadcc46736eb3c9c0c9bcce968d831727164ff25b34a3fb63b9b",
+      "cell_count": 66,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 34,
+          "plainOutputs": 34,
+          "unknownBoxes": 7,
+          "parseRecoveries": 5,
+          "unknownHeadList": [
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 58,
+          "virtual_cell_id": "vcell_cd156a6938b4fadc_58",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "99bece3ba2ec871aae086c8a0905185482008d26440ac458467c6b794027f863",
+          "source_chars": 239
+        },
+        {
+          "cell": 59,
+          "virtual_cell_id": "vcell_cd156a6938b4fadc_59",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "1c35639b67d8a4f841669b98d80e92c4e04dfc72bab9834d2dc7f103e20bcdb1",
+          "source_chars": 220
+        },
+        {
+          "cell": 60,
+          "virtual_cell_id": "vcell_cd156a6938b4fadc_60",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "4d105bbddaacc929eb31ecdc4611cdbff4877522b6d0b3d74f2e5823ffee8f04",
+          "source_chars": 694
+        },
+        {
+          "cell": 62,
+          "virtual_cell_id": "vcell_cd156a6938b4fadc_62",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "99bece3ba2ec871aae086c8a0905185482008d26440ac458467c6b794027f863",
+          "source_chars": 239
+        },
+        {
+          "cell": 63,
+          "virtual_cell_id": "vcell_cd156a6938b4fadc_63",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "41312c162b1aee866a4cf40de50c1fb9a2e8742dc639f9d19e47bdb0348a99fc",
+          "source_chars": 417
+        },
+        {
+          "cell": 65,
+          "virtual_cell_id": "vcell_cd156a6938b4fadc_65",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "99bece3ba2ec871aae086c8a0905185482008d26440ac458467c6b794027f863",
+          "source_chars": 239
+        },
+        {
+          "cell": 66,
+          "virtual_cell_id": "vcell_cd156a6938b4fadc_66",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "1c35639b67d8a4f841669b98d80e92c4e04dfc72bab9834d2dc7f103e20bcdb1",
+          "source_chars": 220
+        }
+      ]
+    },
+    {
+      "file": "2510.24248/3CharactersHMB.nb",
+      "query": "NMinimize",
+      "notebook_sha256": "e493c8887cffcebcce1308e0f3bd73a7a74937e97b82636a665b0abf3e4a1088",
+      "cell_count": 54,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 249,
+          "graphicsOutputs": 21,
+          "unknownBoxes": 413,
+          "approxCells": 7,
+          "plainOutputs": 238,
+          "dynamicOutputs": 6,
+          "parseRecoveries": 307,
+          "unknownHeadList": [
+            "TemplateBox",
+            "GridBox"
+          ]
+        },
+        "unrendered_graphics": 21
+      },
+      "cells": [
+        {
+          "cell": 22,
+          "virtual_cell_id": "vcell_e493c8887cffcebc_22",
+          "code_symbols": [
+            "NMinimize"
+          ],
+          "source_sha256": "1637eda6d8d0468d8d6e2cac786651450349f4126f040630684464151943c429",
+          "source_chars": 245
+        }
+      ]
+    },
+    {
+      "file": "2510.12879/periods_and_potentials.nb",
+      "query": "MatrixExp",
+      "notebook_sha256": "9587d084e74b31776a50c0262702ca101a2ffa3c7ea2d653ebb2fb5e72e00a13",
+      "cell_count": 683,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 340,
+          "plainOutputs": 251,
+          "unknownBoxes": 88,
+          "parseRecoveries": 29,
+          "unknownHeadList": [
+            "GridBox",
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 86,
+          "virtual_cell_id": "vcell_9587d084e74b3177_86",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "ef5630fe8025e7e630e6d41a1d1b8b2a0a26688b538849a253f2ce2132368002",
+          "source_chars": 160
+        },
+        {
+          "cell": 103,
+          "virtual_cell_id": "vcell_9587d084e74b3177_103",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "33b2107b48a1cab92c56fd19f428b45fa80c2365d777f39cce770cda7219975b",
+          "source_chars": 58
+        },
+        {
+          "cell": 132,
+          "virtual_cell_id": "vcell_9587d084e74b3177_132",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "3821b6298dfa4582f6da8aa86309ff8337af615ac0ac434e5a773938f5711eae",
+          "source_chars": 202
+        },
+        {
+          "cell": 134,
+          "virtual_cell_id": "vcell_9587d084e74b3177_134",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "84038a9586ff17ddb43daddcd3da2232f6fcfb5a8bbe24cfff45fdf20902c21f",
+          "source_chars": 229
+        },
+        {
+          "cell": 197,
+          "virtual_cell_id": "vcell_9587d084e74b3177_197",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "ef5630fe8025e7e630e6d41a1d1b8b2a0a26688b538849a253f2ce2132368002",
+          "source_chars": 160
+        },
+        {
+          "cell": 212,
+          "virtual_cell_id": "vcell_9587d084e74b3177_212",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "33b2107b48a1cab92c56fd19f428b45fa80c2365d777f39cce770cda7219975b",
+          "source_chars": 58
+        },
+        {
+          "cell": 239,
+          "virtual_cell_id": "vcell_9587d084e74b3177_239",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "3821b6298dfa4582f6da8aa86309ff8337af615ac0ac434e5a773938f5711eae",
+          "source_chars": 202
+        },
+        {
+          "cell": 241,
+          "virtual_cell_id": "vcell_9587d084e74b3177_241",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "84038a9586ff17ddb43daddcd3da2232f6fcfb5a8bbe24cfff45fdf20902c21f",
+          "source_chars": 229
+        },
+        {
+          "cell": 254,
+          "virtual_cell_id": "vcell_9587d084e74b3177_254",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "374cb05759eaa429fbeab532c88f0ecb7b16e2ee112f624edbcf84c2345e1d90",
+          "source_chars": 26
+        },
+        {
+          "cell": 325,
+          "virtual_cell_id": "vcell_9587d084e74b3177_325",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "ef5630fe8025e7e630e6d41a1d1b8b2a0a26688b538849a253f2ce2132368002",
+          "source_chars": 160
+        },
+        {
+          "cell": 342,
+          "virtual_cell_id": "vcell_9587d084e74b3177_342",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "617ae3f3fdaff377666b53be7ccbdf343fb92c7f50fcde74a84e5033ef1e6809",
+          "source_chars": 58
+        },
+        {
+          "cell": 368,
+          "virtual_cell_id": "vcell_9587d084e74b3177_368",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "3821b6298dfa4582f6da8aa86309ff8337af615ac0ac434e5a773938f5711eae",
+          "source_chars": 202
+        },
+        {
+          "cell": 370,
+          "virtual_cell_id": "vcell_9587d084e74b3177_370",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "84038a9586ff17ddb43daddcd3da2232f6fcfb5a8bbe24cfff45fdf20902c21f",
+          "source_chars": 229
+        },
+        {
+          "cell": 383,
+          "virtual_cell_id": "vcell_9587d084e74b3177_383",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "374cb05759eaa429fbeab532c88f0ecb7b16e2ee112f624edbcf84c2345e1d90",
+          "source_chars": 26
+        },
+        {
+          "cell": 455,
+          "virtual_cell_id": "vcell_9587d084e74b3177_455",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "ef5630fe8025e7e630e6d41a1d1b8b2a0a26688b538849a253f2ce2132368002",
+          "source_chars": 160
+        },
+        {
+          "cell": 476,
+          "virtual_cell_id": "vcell_9587d084e74b3177_476",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "54bf8d6735b0cffa4a99983215708a3c75d2c00cb4895c07ea155d50f37994ad",
+          "source_chars": 77
+        },
+        {
+          "cell": 485,
+          "virtual_cell_id": "vcell_9587d084e74b3177_485",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "e8fd51b2209535ea50cf64ff1e7a2c0a0d2a2d809ecd79123aff8e8745c449cc",
+          "source_chars": 26
+        },
+        {
+          "cell": 509,
+          "virtual_cell_id": "vcell_9587d084e74b3177_509",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "3821b6298dfa4582f6da8aa86309ff8337af615ac0ac434e5a773938f5711eae",
+          "source_chars": 202
+        },
+        {
+          "cell": 511,
+          "virtual_cell_id": "vcell_9587d084e74b3177_511",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "84038a9586ff17ddb43daddcd3da2232f6fcfb5a8bbe24cfff45fdf20902c21f",
+          "source_chars": 229
+        },
+        {
+          "cell": 526,
+          "virtual_cell_id": "vcell_9587d084e74b3177_526",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "374cb05759eaa429fbeab532c88f0ecb7b16e2ee112f624edbcf84c2345e1d90",
+          "source_chars": 26
+        },
+        {
+          "cell": 599,
+          "virtual_cell_id": "vcell_9587d084e74b3177_599",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "ef5630fe8025e7e630e6d41a1d1b8b2a0a26688b538849a253f2ce2132368002",
+          "source_chars": 160
+        },
+        {
+          "cell": 614,
+          "virtual_cell_id": "vcell_9587d084e74b3177_614",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "2cde143fadb6aace5e28e04cc5e16016bd25b6b0b06deecf1c8f347f20381d10",
+          "source_chars": 70
+        },
+        {
+          "cell": 617,
+          "virtual_cell_id": "vcell_9587d084e74b3177_617",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "4cb360e475356fdb3340a55c8f349ca29adc900d27ba24904c32dcd301178880",
+          "source_chars": 38
+        },
+        {
+          "cell": 619,
+          "virtual_cell_id": "vcell_9587d084e74b3177_619",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "118da849423a2840d5f684c8c8ce91919a5e09c82cd5f8ee4e9cf75274d46768",
+          "source_chars": 102
+        },
+        {
+          "cell": 631,
+          "virtual_cell_id": "vcell_9587d084e74b3177_631",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "d57a1c49adc3303558e168e21f1a26bc5c690213c28d8b96679e8d15b4a89fbf",
+          "source_chars": 112
+        },
+        {
+          "cell": 645,
+          "virtual_cell_id": "vcell_9587d084e74b3177_645",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "03c0b56713f0a5de02f19aed6eb14a00598282be951fa06fec1ae7974e650367",
+          "source_chars": 134
+        },
+        {
+          "cell": 647,
+          "virtual_cell_id": "vcell_9587d084e74b3177_647",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "4483096cb33c191c0cf30bb0d4c5aa7ed7337abed982b84e25bd752353981a8b",
+          "source_chars": 155
+        },
+        {
+          "cell": 651,
+          "virtual_cell_id": "vcell_9587d084e74b3177_651",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "ab580ee6b7f8baba5bd65acfbe6114b102004c206f8862c632d1d91da5b8e576",
+          "source_chars": 144
+        },
+        {
+          "cell": 668,
+          "virtual_cell_id": "vcell_9587d084e74b3177_668",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "374cb05759eaa429fbeab532c88f0ecb7b16e2ee112f624edbcf84c2345e1d90",
+          "source_chars": 26
+        }
+      ]
+    },
+    {
+      "file": "2503.21030/Nonminimal_chaotic_vs_Starobinsky_Potential.nb",
+      "query": "NDSolve",
+      "notebook_sha256": "c3f0228865c2569758fa334522a780f99ba8d22bf20bf3cc6d60455de2dd8dcb",
+      "cell_count": 16,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 3,
+          "plainOutputs": 3,
+          "dynamicOutputs": 6,
+          "parseRecoveries": 120
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 9,
+          "virtual_cell_id": "vcell_c3f0228865c25697_9",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "0bd07e27883396211b427691063d2a081036f9a1ff9ddb4dbdb9bb0a65722f89",
+          "source_chars": 72
+        },
+        {
+          "cell": 12,
+          "virtual_cell_id": "vcell_c3f0228865c25697_12",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "92cada9450388b9203493555afb6df7dc4330c50a8ccdbdacf48214d1fa13a68",
+          "source_chars": 102
+        }
+      ]
+    },
+    {
+      "file": "2204.03669/Companion_notebook_results_v2.nb",
+      "query": "NDSolve",
+      "notebook_sha256": "0b86836aeb7b598feab63e4bfdeac721bdf0d9aa7065c43e64048ed7bfec62db",
+      "cell_count": 50,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "graphicsOutputs": 8,
+          "latexUnavailable": 14,
+          "plainOutputs": 12,
+          "unknownBoxes": 6,
+          "parseRecoveries": 2,
+          "unknownHeadList": [
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 8
+      },
+      "cells": [
+        {
+          "cell": 12,
+          "virtual_cell_id": "vcell_0b86836aeb7b598f_12",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "4c0201799cfc12865612831de4dfdea884608e70a952b755123ad06dc3f0b969",
+          "source_chars": 4327
+        },
+        {
+          "cell": 15,
+          "virtual_cell_id": "vcell_0b86836aeb7b598f_15",
+          "code_symbols": [
+            "NDSolve",
+            "Interpolation"
+          ],
+          "source_sha256": "207622f8adc855a4c4d672269d1721f0767836bf344b2097bd32139b4678d2fe",
+          "source_chars": 4225
+        },
+        {
+          "cell": 20,
+          "virtual_cell_id": "vcell_0b86836aeb7b598f_20",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "a79c34ca4cd921a926833a4d844a541f48fde88824c6f8dc06a08fd21ed61e87",
+          "source_chars": 3585
+        },
+        {
+          "cell": 25,
+          "virtual_cell_id": "vcell_0b86836aeb7b598f_25",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "78dfed1a72ea9ed97dabe4d24b81ded75a60f799e5c817d76d03564d4b0cb17f",
+          "source_chars": 3582
+        },
+        {
+          "cell": 30,
+          "virtual_cell_id": "vcell_0b86836aeb7b598f_30",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "11292341e30c47fa71cea2192fd24cdf66c543786191911d93840998f407142b",
+          "source_chars": 3611
+        }
+      ]
+    },
+    {
+      "file": "2309.03938/Figures.nb",
+      "query": "NDSolve",
+      "notebook_sha256": "5c5775310dea4726d9fdcea22d1f41069cf71fc5ce7781b61eb1dc7d614aeb47",
+      "cell_count": 15,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "graphicsOutputs": 14,
+          "latexUnavailable": 3,
+          "plainOutputs": 1
+        },
+        "unrendered_graphics": 14
+      },
+      "cells": [
+        {
+          "cell": 10,
+          "virtual_cell_id": "vcell_5c5775310dea4726_10",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "8e928af8fd72c80765bdaa08072e2303c1ab9874362ff0f1fa17835c1a87fb1c",
+          "source_chars": 3226
+        },
+        {
+          "cell": 11,
+          "virtual_cell_id": "vcell_5c5775310dea4726_11",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "e300ba185d0efa4b8c9e787f94731eb3f3ff63107d9bdbd1e9f384f4fdc25312",
+          "source_chars": 3974
+        },
+        {
+          "cell": 12,
+          "virtual_cell_id": "vcell_5c5775310dea4726_12",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "6e52e5fea712524b95ffe38f9f65f583a0c210321615e2c9f835e42922b097be",
+          "source_chars": 3673
+        },
+        {
+          "cell": 13,
+          "virtual_cell_id": "vcell_5c5775310dea4726_13",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "9f4a28a428911fd6de4c1d64764e0b1944bdf2c7a077a7023ebdd3e477788041",
+          "source_chars": 5479
+        },
+        {
+          "cell": 14,
+          "virtual_cell_id": "vcell_5c5775310dea4726_14",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "24f6ad596bd2000b42f1f1c3083b6ff84c528e3ddec632971794c2580799355f",
+          "source_chars": 4063
+        },
+        {
+          "cell": 15,
+          "virtual_cell_id": "vcell_5c5775310dea4726_15",
+          "code_symbols": [
+            "NDSolve"
+          ],
+          "source_sha256": "66ab3ded71ff2438b47aae5db99ff146fa1447cdc634934bd6553c6c9bdd0b01",
+          "source_chars": 4059
+        }
+      ]
+    },
+    {
+      "file": "2409.03006/singresBH.nb",
+      "query": "NIntegrate",
+      "notebook_sha256": "5cefb1669c6110cabce94f5cc4aee1218775f09637f79077cfc9023c7793e29f",
+      "cell_count": 44,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 276,
+          "plainOutputs": 276,
+          "unknownBoxes": 36,
+          "graphicsOutputs": 7,
+          "unknownHeadList": [
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 7
+      },
+      "cells": [
+        {
+          "cell": 9,
+          "virtual_cell_id": "vcell_5cefb1669c6110ca_9",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "7876d67f54fe39b8b8aa5ac4f91231a159be2cd554d1e32094fef14c8d58d5d5",
+          "source_chars": 118
+        },
+        {
+          "cell": 11,
+          "virtual_cell_id": "vcell_5cefb1669c6110ca_11",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "0065c373a96f2515ad9cfc4b1935c9f91027c010b1994c9043a2e2f59f6b90ac",
+          "source_chars": 145
+        },
+        {
+          "cell": 17,
+          "virtual_cell_id": "vcell_5cefb1669c6110ca_17",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "306bef4ab61d573f9167763c411d30d90ddca0343caf306ccae7ca85c83d2cd5",
+          "source_chars": 1849
+        },
+        {
+          "cell": 25,
+          "virtual_cell_id": "vcell_5cefb1669c6110ca_25",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "828ebfaded0c3b93a626e3dc2a664f1c199e344595edd5cd6c57564dc311085d",
+          "source_chars": 898
+        },
+        {
+          "cell": 33,
+          "virtual_cell_id": "vcell_5cefb1669c6110ca_33",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "68904c70fdd05e605e5154bc7dae52ff73805d3dd361fe097c8d8e9208fb8356",
+          "source_chars": 120
+        },
+        {
+          "cell": 34,
+          "virtual_cell_id": "vcell_5cefb1669c6110ca_34",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "0c2a376878ee0fcd97ea76f25456f1d052503d177c20c2394652a7d7340c96f2",
+          "source_chars": 148
+        },
+        {
+          "cell": 37,
+          "virtual_cell_id": "vcell_5cefb1669c6110ca_37",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "d50407303628e3b4708e42dd9247a190285986cad90e818968880ad5df239a91",
+          "source_chars": 1859
+        },
+        {
+          "cell": 38,
+          "virtual_cell_id": "vcell_5cefb1669c6110ca_38",
+          "code_symbols": [
+            "NIntegrate"
+          ],
+          "source_sha256": "0afe6f062b40026368e8b2f87eee8101b9f8fddd39418164c8d32821c3985cb2",
+          "source_chars": 908
+        }
+      ]
+    },
+    {
+      "file": "2304.13043/2Dcosmo_torus1pt_arxiv.nb",
+      "query": "NIntegrate",
+      "notebook_sha256": "e31cd8376e311be357707bafb1413d85c7e2b1f47f90c198c9dcb58d464b523b",
+      "cell_count": 20,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "graphicsOutputs": 1,
+          "latexUnavailable": 1,
+          "plainOutputs": 1,
+          "unknownBoxes": 101,
+          "parseRecoveries": 1,
+          "unknownHeadList": [
+            "GridBox"
+          ]
+        },
+        "unrendered_graphics": 1
+      },
+      "cells": [
+        {
+          "cell": 9,
+          "virtual_cell_id": "vcell_e31cd8376e311be3_9",
+          "code_symbols": [
+            "NIntegrate",
+            "WorkingPrecision",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "7ea39067fc046ed8c47f186cc394b160f3ad84a4af67798368f0633be05e55ed",
+          "source_chars": 720
+        },
+        {
+          "cell": 12,
+          "virtual_cell_id": "vcell_e31cd8376e311be3_12",
+          "code_symbols": [
+            "NIntegrate",
+            "WorkingPrecision",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "9559d34958982b65fa190cd3c5873ba41c615a2bd1765b443e0b1729323a9030",
+          "source_chars": 502
+        },
+        {
+          "cell": 13,
+          "virtual_cell_id": "vcell_e31cd8376e311be3_13",
+          "code_symbols": [
+            "NIntegrate",
+            "WorkingPrecision",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "6654d827b4316b80207ae5539047db10162f121ecaa493c79fe2294256d59227",
+          "source_chars": 518
+        }
+      ]
+    },
+    {
+      "file": "2403.07065/MSSS_classicality_check_-_sol_29.nb",
+      "query": "FindMinimum",
+      "notebook_sha256": "667c4c06c1b02fb17c4786fcab93e39fb095668edff571918a04195b2a3abab2",
+      "cell_count": 74,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 50,
+          "plainOutputs": 50,
+          "unknownBoxes": 12,
+          "parseRecoveries": 5,
+          "unknownHeadList": [
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 58,
+          "virtual_cell_id": "vcell_667c4c06c1b02fb1_58",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "99bece3ba2ec871aae086c8a0905185482008d26440ac458467c6b794027f863",
+          "source_chars": 239
+        },
+        {
+          "cell": 59,
+          "virtual_cell_id": "vcell_667c4c06c1b02fb1_59",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "1c35639b67d8a4f841669b98d80e92c4e04dfc72bab9834d2dc7f103e20bcdb1",
+          "source_chars": 220
+        },
+        {
+          "cell": 60,
+          "virtual_cell_id": "vcell_667c4c06c1b02fb1_60",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "4d105bbddaacc929eb31ecdc4611cdbff4877522b6d0b3d74f2e5823ffee8f04",
+          "source_chars": 694
+        },
+        {
+          "cell": 62,
+          "virtual_cell_id": "vcell_667c4c06c1b02fb1_62",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "99bece3ba2ec871aae086c8a0905185482008d26440ac458467c6b794027f863",
+          "source_chars": 239
+        },
+        {
+          "cell": 63,
+          "virtual_cell_id": "vcell_667c4c06c1b02fb1_63",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "1c35639b67d8a4f841669b98d80e92c4e04dfc72bab9834d2dc7f103e20bcdb1",
+          "source_chars": 220
+        },
+        {
+          "cell": 64,
+          "virtual_cell_id": "vcell_667c4c06c1b02fb1_64",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "2b2bdfd7335ff87437432ceb6461c006962224e069a8a5026dd26a4372419b84",
+          "source_chars": 420
+        },
+        {
+          "cell": 66,
+          "virtual_cell_id": "vcell_667c4c06c1b02fb1_66",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "99bece3ba2ec871aae086c8a0905185482008d26440ac458467c6b794027f863",
+          "source_chars": 239
+        },
+        {
+          "cell": 67,
+          "virtual_cell_id": "vcell_667c4c06c1b02fb1_67",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "f931fd014855940c518caaf8d328778294cffc135aca87735ef5998e163baaff",
+          "source_chars": 457
+        },
+        {
+          "cell": 69,
+          "virtual_cell_id": "vcell_667c4c06c1b02fb1_69",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "99bece3ba2ec871aae086c8a0905185482008d26440ac458467c6b794027f863",
+          "source_chars": 239
+        },
+        {
+          "cell": 70,
+          "virtual_cell_id": "vcell_667c4c06c1b02fb1_70",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "41312c162b1aee866a4cf40de50c1fb9a2e8742dc639f9d19e47bdb0348a99fc",
+          "source_chars": 417
+        },
+        {
+          "cell": 72,
+          "virtual_cell_id": "vcell_667c4c06c1b02fb1_72",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "99bece3ba2ec871aae086c8a0905185482008d26440ac458467c6b794027f863",
+          "source_chars": 239
+        },
+        {
+          "cell": 74,
+          "virtual_cell_id": "vcell_667c4c06c1b02fb1_74",
+          "code_symbols": [
+            "FindMinimum",
+            "AccuracyGoal",
+            "PrecisionGoal"
+          ],
+          "source_sha256": "99bece3ba2ec871aae086c8a0905185482008d26440ac458467c6b794027f863",
+          "source_chars": 239
+        }
+      ]
+    },
+    {
+      "file": "2404.12422/ExactVacuaCY3.nb",
+      "query": "Eigensystem",
+      "notebook_sha256": "dd6994bd9e9d01228cbe81ccbfb019fef00da7812d2d5b6cf1df1e0fa136994a",
+      "cell_count": 220,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 134,
+          "plainOutputs": 127,
+          "unknownBoxes": 1,
+          "parseRecoveries": 3,
+          "unknownHeadList": [
+            "GridBox"
+          ]
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 192,
+          "virtual_cell_id": "vcell_dd6994bd9e9d0122_192",
+          "code_symbols": [
+            "Eigensystem"
+          ],
+          "source_sha256": "7e5d263d04c8ee73c5afd3afe27b70d32eee46a415904fc5107d823be35f0c94",
+          "source_chars": 106
+        }
+      ]
+    },
+    {
+      "file": "2404.12422/ExactVacuaCY4.nb",
+      "query": "Eigensystem",
+      "notebook_sha256": "251faa00dbcd22eae23bfa41584d941aa5fd6a23ed574e7884ceda839f12de2a",
+      "cell_count": 222,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 120,
+          "plainOutputs": 117,
+          "unknownBoxes": 31,
+          "graphicsOutputs": 4,
+          "parseRecoveries": 19,
+          "unknownHeadList": [
+            "GridBox",
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 4
+      },
+      "cells": [
+        {
+          "cell": 149,
+          "virtual_cell_id": "vcell_251faa00dbcd22ea_149",
+          "code_symbols": [
+            "Eigensystem"
+          ],
+          "source_sha256": "04ade53b488ee21c3453dc798ba456b875549d358b2bb0480e0ca3ed834aade8",
+          "source_chars": 180
+        }
+      ]
+    },
+    {
+      "file": "2503.16599/dS1_9vfinal.nb",
+      "query": "Eigensystem",
+      "notebook_sha256": "06834aeaf657c4b778cfc861961a41b3b68cf421cf5652b4264ce026f2346298",
+      "cell_count": 123,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "dynamicOutputs": 2,
+          "graphicsOutputs": 1,
+          "latexUnavailable": 90,
+          "plainOutputs": 89,
+          "unknownBoxes": 1,
+          "parseRecoveries": 53,
+          "unknownHeadList": [
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 1
+      },
+      "cells": [
+        {
+          "cell": 33,
+          "virtual_cell_id": "vcell_06834aeaf657c4b7_33",
+          "code_symbols": [
+            "Eigensystem"
+          ],
+          "source_sha256": "d0ebf77922191e1f208cca2d220d04f173d791db12c900806cce0da4fae45b12",
+          "source_chars": 302
+        }
+      ]
+    },
+    {
+      "file": "2307.14429/state-sums.nb",
+      "query": "LinearSolve",
+      "notebook_sha256": "8a52ee1c818db88d43c5baa75319add72cf0ce097b30df1bb3b078289876da48",
+      "cell_count": 230,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "graphicsOutputs": 28,
+          "latexUnavailable": 16,
+          "plainOutputs": 16,
+          "unknownBoxes": 1,
+          "parseRecoveries": 3,
+          "unknownHeadList": [
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 28
+      },
+      "cells": [
+        {
+          "cell": 42,
+          "virtual_cell_id": "vcell_8a52ee1c818db88d_42",
+          "code_symbols": [
+            "LinearSolve"
+          ],
+          "source_sha256": "199ab7f9ad1c466d11b9945fc9cbc2209a4eb8b6776ab88885ffb79eb72d0af1",
+          "source_chars": 234
+        }
+      ]
+    },
+    {
+      "file": "2312.17745/walkthrough_and_demonstrations.nb",
+      "query": "LinearSolve",
+      "notebook_sha256": "d185ec9948ad708e0bd86dbb8aed72882f5adfb8867edc8db23639eb9f153ed0",
+      "cell_count": 749,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "graphicsOutputs": 1,
+          "latexUnavailable": 51,
+          "plainOutputs": 7,
+          "unknownBoxes": 200,
+          "skippedCells": 1,
+          "parseRecoveries": 19,
+          "unknownHeadList": [
+            "GridBox",
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 1
+      },
+      "cells": [
+        {
+          "cell": 704,
+          "virtual_cell_id": "vcell_d185ec9948ad708e_704",
+          "code_symbols": [
+            "LinearSolve"
+          ],
+          "source_sha256": "4c2f39431b27cb1c996cb2ac0f975728d77397dac3f1197de20a8cc294abd926",
+          "source_chars": 100
+        },
+        {
+          "cell": 705,
+          "virtual_cell_id": "vcell_d185ec9948ad708e_705",
+          "code_symbols": [
+            "LinearSolve"
+          ],
+          "source_sha256": "ef87ece2a46383085c7a079016dd5e53fe699a8ab32941de91636dc283b84e2b",
+          "source_chars": 180
+        }
+      ]
+    },
+    {
+      "file": "2402.13835/Solver.nb",
+      "query": "LinearSolve",
+      "notebook_sha256": "849573b2913a9da62d6e4343aeecfddf0452358a31b1b9de8d414a13b4c1c1dd",
+      "cell_count": 47,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 14,
+          "unknownBoxes": 1,
+          "approxCells": 1,
+          "parseRecoveries": 2,
+          "unknownHeadList": [
+            "GridBox"
+          ]
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 9,
+          "virtual_cell_id": "vcell_849573b2913a9da6_9",
+          "code_symbols": [
+            "LinearSolve"
+          ],
+          "source_sha256": "f1154a25df5e6f84baba846e7988dbdd535efdc7f6ca1a2950cd5d2df9143cec",
+          "source_chars": 3374
+        }
+      ]
+    },
+    {
+      "file": "2201.05621/N1crecursionsNS_Liouvilleb1.nb",
+      "query": "Interpolation",
+      "notebook_sha256": "8f12aba4590ad9c0173322bfb4077ee2ec935f9fea92f0117c79d966364476a6",
+      "cell_count": 20,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 21,
+          "plainOutputs": 21,
+          "skippedCells": 1,
+          "graphicsOutputs": 2,
+          "unknownBoxes": 2,
+          "approxCells": 1,
+          "parseRecoveries": 1,
+          "unknownHeadList": [
+            "GridBox"
+          ]
+        },
+        "unrendered_graphics": 2
+      },
+      "cells": [
+        {
+          "cell": 16,
+          "virtual_cell_id": "vcell_8f12aba4590ad9c0_16",
+          "code_symbols": [
+            "Interpolation"
+          ],
+          "source_sha256": "9786cf5ade418937a2d9d02c339f8232d75d7d3d58209c66ed8ab67026921b39",
+          "source_chars": 352
+        }
+      ]
+    },
+    {
+      "file": "2503.16599/dS2_6vfinal.nb",
+      "query": "Eigenvalues",
+      "notebook_sha256": "f2270beb2c0f41fd138ac7f9406522556b412516fd37151283c644a1cab5e393",
+      "cell_count": 149,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 127,
+          "plainOutputs": 126,
+          "unknownBoxes": 76,
+          "dynamicOutputs": 3,
+          "parseRecoveries": 85,
+          "unknownHeadList": [
+            "TemplateBox",
+            "GridBox"
+          ]
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 63,
+          "virtual_cell_id": "vcell_f2270beb2c0f41fd_63",
+          "code_symbols": [
+            "Eigenvalues"
+          ],
+          "source_sha256": "00dac737bb2d6a6aa14ce19eac936e4c1deea012bbb18d3f793bbe8fe1ee9518",
+          "source_chars": 91
+        }
+      ]
+    },
+    {
+      "file": "2404.03456/CY4_construction.nb",
+      "query": "Eigenvalues",
+      "notebook_sha256": "6c9bfa7f1c5ca5e36c0f2e3dcfaf8e66de4154179658afce76f561b1a1d5f1d1",
+      "cell_count": 126,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 84,
+          "plainOutputs": 79,
+          "unknownBoxes": 76,
+          "parseRecoveries": 5,
+          "unknownHeadList": [
+            "GridBox"
+          ]
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 82,
+          "virtual_cell_id": "vcell_6c9bfa7f1c5ca5e3_82",
+          "code_symbols": [
+            "Eigenvalues"
+          ],
+          "source_sha256": "29da4b38879d12905a7fd5dec17244813a21db2208a6c75386992a0a2d1f3741",
+          "source_chars": 111
+        }
+      ]
+    },
+    {
+      "file": "2608.26825/Supplementary.nb",
+      "query": "Eigenvalues",
+      "notebook_sha256": "bae3111f0058c5a6149fb8bde3d394ab46d12a12ea53a9a382d578a759d71e07",
+      "cell_count": 165,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 68,
+          "dynamicOutputs": 45,
+          "plainOutputs": 2,
+          "unknownBoxes": 18,
+          "parseRecoveries": 1950,
+          "unknownHeadList": [
+            "GraphicsBox"
+          ]
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 7,
+          "virtual_cell_id": "vcell_bae3111f0058c5a6_7",
+          "code_symbols": [
+            "Eigenvalues"
+          ],
+          "source_sha256": "671b38d8d8da05cf1579143fb21a48026e0c38a6f1d3173e4d5d8af8eca3ed34",
+          "source_chars": 146
+        },
+        {
+          "cell": 41,
+          "virtual_cell_id": "vcell_bae3111f0058c5a6_41",
+          "code_symbols": [
+            "Eigenvalues"
+          ],
+          "source_sha256": "7a2b17562dce74fa6bfa17a0eae6df0afa8649755b32730df5a5ec5e7c966ee0",
+          "source_chars": 143
+        },
+        {
+          "cell": 83,
+          "virtual_cell_id": "vcell_bae3111f0058c5a6_83",
+          "code_symbols": [
+            "Eigenvalues"
+          ],
+          "source_sha256": "91bb2bd89206ac8dcd7808c0e4e43bce10f822e93acadf1cab07e85e61307767",
+          "source_chars": 238
+        },
+        {
+          "cell": 117,
+          "virtual_cell_id": "vcell_bae3111f0058c5a6_117",
+          "code_symbols": [
+            "Eigenvalues"
+          ],
+          "source_sha256": "5c3ce4ea70e880e331eb30eebec35969a5f8115fe9954a797254be0d0f1bd978",
+          "source_chars": 147
+        }
+      ]
+    },
+    {
+      "file": "2609.13365/demonstrating_colour_tensor_tools.nb",
+      "query": "Eigenvalues",
+      "notebook_sha256": "ce84290993151eaeb115308a12bc7b231d896b662263ee01ecfb21a560722d83",
+      "cell_count": 513,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "graphicsOutputs": 1,
+          "latexUnavailable": 23,
+          "parseRecoveries": 4
+        },
+        "unrendered_graphics": 1
+      },
+      "cells": [
+        {
+          "cell": 375,
+          "virtual_cell_id": "vcell_ce84290993151eae_375",
+          "code_symbols": [
+            "Eigenvalues"
+          ],
+          "source_sha256": "b5589f5f9e254c663f76505be09af0a318978cd78ad8361d1bf43f1a6e1bc6b2",
+          "source_chars": 167
+        }
+      ]
+    },
+    {
+      "file": "2404.03456/CY3_periods.nb",
+      "query": "MatrixExp",
+      "notebook_sha256": "87cb57de7ec38196b1e5baa97cfb7ca84b02ca5742e96902d1728b7b35d186bd",
+      "cell_count": 142,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 63,
+          "plainOutputs": 51,
+          "unknownBoxes": 26,
+          "approxCells": 2,
+          "parseRecoveries": 8,
+          "unknownHeadList": [
+            "GridBox",
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cell": 75,
+          "virtual_cell_id": "vcell_87cb57de7ec38196_75",
+          "code_symbols": [
+            "MatrixExp"
+          ],
+          "source_sha256": "9b28b4931aeeef34b543b4305eebe1d408e85321cfbe72fde139e08e247caef6",
+          "source_chars": 231
+        }
+      ]
+    },
+    {
+      "file": "2501.17231/rotating_qBTZ_QNMs_Public.nb",
+      "query": "LinearSolve",
+      "notebook_sha256": "ca988d4dca5e4871397343fbb0e817d54aeb0dc903b5fc7d8fd95e9dcc7b0db8",
+      "cell_count": 343,
+      "next_startCell": null,
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 173,
+          "plainOutputs": 143,
+          "unknownBoxes": 34,
+          "approxCells": 4,
+          "graphicsOutputs": 13,
+          "skippedCells": 3,
+          "parseRecoveries": 2203,
+          "unknownHeadList": [
+            "GridBox",
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 13
+      },
+      "cells": [
+        {
+          "cell": 162,
+          "virtual_cell_id": "vcell_ca988d4dca5e4871_162",
+          "code_symbols": [
+            "LinearSolve"
+          ],
+          "source_sha256": "1783dd600aab600e584cb9c9a93e560926a3975c68d4906ada3846dc05c5317c",
+          "source_chars": 496
+        },
+        {
+          "cell": 164,
+          "virtual_cell_id": "vcell_ca988d4dca5e4871_164",
+          "code_symbols": [
+            "LinearSolve"
+          ],
+          "source_sha256": "22bdef557bdd822a98d10848add388e55bcb806716f00e9eecbbd6c59e09c988",
+          "source_chars": 369
+        }
+      ]
+    }
+  ]
+}

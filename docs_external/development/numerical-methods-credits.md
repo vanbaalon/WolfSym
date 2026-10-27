@@ -396,3 +396,25 @@ crossover, cache accounting, portable exceptional/complex/precision fallback and
 Mathematica workflow differences. No external source implementation was copied;
 modern compiler AD, sparse coloring, HVP and GPU/WolfNum acceleration remain
 separate proposals rather than claims for this change.
+
+## Numerical round-two research and prospective attribution
+
+The [body-based plan](physics-numerics-round2-plan.md) and [source/license ledger](physics-numerics-round2-literature.md)
+credit Iserles–Maierhofer and Chen–Serkh–Bremer–Aubry for recent Levin methods;
+Montoison–Dalle–Gebremedhin for sparse coloring/bicoloring; SciML/OrdinaryDiffEq and
+BoundaryValueDiffEq contributors for stiff integration/collocation references;
+Biscani–Izzo/heyoka for Taylor and event methods; Heinrich–Jones–Kerner–Magerya–Olsson–Schlenk/pySecDec
+for distributed integration and median lattice QMC; PRIMME contributors for
+preconditioned partial spectra; Veltz/BifurcationKit for continuation; and the
+SciPy, HiGHS, RipQP and Ipopt projects for their distinct numerical capabilities.
+The ledger also credits Al-Mohy–Higham matrix-function actions,
+Nakatsukasa–Sète–Trefethen AAA approximation and the deferred Weigel–Riemer–Stoll
+2026 tensor-train exponential-integrator research.
+
+**Status: proposals/reference review only.** No new external implementation or
+runtime dependency is introduced by this documentation unit. Existing implemented
+backend credits remain unchanged. Future adaptations must add exact source
+revisions, affected files, applicable license/NOTICE text and local validation in
+the same commit as the implementation; citing a paper alone is not a license to
+copy its accompanying software. Read-only notebook receipts identify corpus
+provenance without redistributing the original notebook bodies.
