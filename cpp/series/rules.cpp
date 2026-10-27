@@ -4,6 +4,7 @@
 #include "series/engine.hpp"
 #include "hypergeom/heads.hpp"
 #include "numeric/eval.hpp"
+#include "physics/series.hpp"
 
 namespace wolfsymb::series_detail {
 
@@ -12,6 +13,7 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
     auto& cn = as<CallNode>(e);
     const Head* h = cn.head;
     auto B = [&](Builtin b) { return ctx->builtin(b); };
+    if (NodeP special = physics_series(*this, e)) return special;
     if (NodeP special = build_c6(e)) return special;
     if (h->builtin != Builtin::None && !h->is_derivative()) {
         switch (h->builtin) {

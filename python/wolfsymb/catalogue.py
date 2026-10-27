@@ -100,8 +100,8 @@ _SPECIAL = {
                    codegen_real=False, codegen_complex=False, diff="derivative head"),
     "polygamma": _entry("PolyGamma", 2, "special", "order: non-negative integer; argument: C minus poles",
                         trust="series in the order is unsupported", codegen_real=False, codegen_complex=False),
-    "stieltjesGamma": _entry("StieltjesGamma", 1, "special", "non-negative integer n -> R",
-                             arb_complex=False, codegen_real=False, codegen_complex=False, series=False,
+    "stieltjesGamma": _entry("StieltjesGamma", 1, "special", "(n) or (n,a): non-negative integer index, complex nonsingular shift",
+                             arb_complex=True, codegen_real=False, codegen_complex=False, series=False,
                              diff=False),
 }
 _ARB = "certified by Arb (acb_hypgeom / acb_elliptic)"
@@ -253,7 +253,18 @@ _VAR = {
                     series=False),
 }
 
-_CATALOGUE = {**_ELEM, **_SPECIAL, **_SPECIAL_008, **_PROJ, **_PRED, **_SCALAR, **_VAR}
+_PHYSICS = {
+    "harmonicNumber": _entry("HarmonicNumber", 1, "special", "(n) or (n,r): harmonic continuation; finite sums for integer n>=0",
+        "principal shifted-zeta branch; r=1 evaluated without subtracting poles", "certified by Arb; order derivatives remain symbolic", **_NO_C),
+    "hurwitzZeta": _entry("HurwitzZeta", 2, "special", "complex s,a; s!=1, shift off singular points",
+        "principal in a; pole at s=1", "certified by Arb; d/da closed, d/ds symbolic; Laurent at s=1", **_NO_C),
+    "barnesG": _entry("BarnesG", 1, "special", "C -> C (entire)", "G(1)=1; G(z+1)=Gamma(z)G(z)",
+        "certified by Arb; logarithms use the separate principal log convention", **_NO_C),
+    "ellipticTheta": _entry("EllipticTheta", 3, "special", "j=1..4; (j,q) or (j,z,q); abs(q)<1",
+        "q=exp(i*pi*tau); classical z; principal q^(1/4)", "Arb theta jet with z/pi and Log(q)/(i*pi); z derivatives <=64", **_NO_C),
+}
+
+_CATALOGUE = {**_ELEM, **_SPECIAL, **_SPECIAL_008, **_PHYSICS, **_PROJ, **_PRED, **_SCALAR, **_VAR}
 
 
 def function_catalogue() -> dict:

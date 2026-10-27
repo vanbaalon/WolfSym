@@ -1545,13 +1545,14 @@ ENTRIES += [
     entry("stieltjesGamma", [("stieltjesGamma(n)", "the Stieltjes constant γ_n, the coefficients of the Laurent "
                                                    "series ζ(s) = 1/(s − 1) + Σ (−1)^n γ_n (s − 1)^n / n!.")],
           summary="The Stieltjes constants γ_n (Laurent coefficients of ζ at s = 1); γ_0 is Euler's constant.",
-          details=["A built-in head without a Python constructor: write it as `parse(\"stieltjesGamma(n)\")`, in "
-                   "scripts as `stieltjesGamma(n)`; Mathematica: `StieltjesGamma[n]`.",
+          details=["Python: `stieltjes_gamma(n, a=None)`; scripts: `stieltjesGamma(n)` or `stieltjesGamma(n,a)`; Mathematica: `StieltjesGamma[n,a]`.",
+                   "The generalized constant gamma_n(a) is the regular Laurent coefficient of Hurwitz zeta. The index is a nonnegative integer; the shift follows the principal Hurwitz-zeta branch. gamma_0(a)=-polygamma(0,a). General parameter derivatives remain formal.",
                    "`stieltjesGamma(0)` is `EulerGamma` at L0; other values stay symbolic. Numerical values (real, "
-                   "certified) come from Arb.",
+                   "certified; complex for a complex shift) come from Arb.",
                    "It appears in the series of `zeta` at s = 1."],
           examples={"Basic examples": ["parse('stieltjesGamma(0)'), parse('stieltjesGamma(1)')",
-                                       "evaluate(parse('stieltjesGamma(1)'), backend='arb', digits=20)"],
+                                       "evaluate(parse('stieltjesGamma(1)'), backend='arb', digits=20)",
+                                       "stieltjes_gamma(0,3), evaluate(stieltjes_gamma(1,3),backend='arb',digits=30)"],
                     "Applications": ["s = symbol('s')\nseries(zeta(s), s, 1, 2)"],
                     "Properties and relations": ["from_mathematica('StieltjesGamma[2]'), to_mathematica(parse('stieltjesGamma(2)'))"]},
           algorithms="Numerical values: Arb's `acb_dirichlet_stieltjes` (F. Johansson, I. V. Blagouchine, "

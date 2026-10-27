@@ -130,6 +130,10 @@ _SAME = {
 _FUNCTION_ARGS = {"Map": [0], "ParallelMap": [0], "MapAt": [0], "Select": [1], "Fold": [0], "FoldList": [0], "Nest": [0],
                   "NestList": [0], "Array": [0], "Outer": [0], "Scan": [0], "SortBy": [1], "Composition": None,
                   "MapThread": [0], "Sort": [1], "Count": [], "MapIndexed": [0], "FixedPoint": [0]}
+_SAME.update({"HarmonicNumber": "harmonicNumber", "HurwitzZeta": "hurwitzZeta", "BarnesG": "barnesG",
+              "EllipticTheta": "ellipticTheta", "StieltjesGamma": "stieltjesGamma",
+              "WhittakerW": "whittakerW", "ChebyshevT": "chebyshevT", "ChebyshevU": "chebyshevU",
+              "GegenbauerC": "gegenbauerC", "FunctionExpand": "functionExpand"})
 _SAME.update({"LinearSolve": "linearSolve", "NullSpace": "nullSpace", "MatrixRank": "matrixRank",
               "RowReduce": "rowReduce", "CoefficientArrays": "coefficientArrays", "SparseArray": "sparseArray",
               "MatrixPower": "matrixPower", "LatticeReduce": "latticeReduce"})
@@ -141,7 +145,7 @@ _OPTION_START.update({h: 2 for h in ("Integrate", "Sum", "Product", "Solve", "NS
     "FindMinimum", "NMinimize", "ReplaceRepeated")})
 _OPTION_START.update({h: 1 for h in ("LinearSolve", "NullSpace", "MatrixRank", "RowReduce", "LatticeReduce")})
 _OPTION_START.update({"CoefficientArrays": 2, "MatrixPower": 2, "SparseArray": 2})
-_OPTION_CONTRACTS = {"Simplify": {"Assumptions": "scoped_assumptions"},
+_OPTION_CONTRACTS = {"FunctionExpand": {"Assumptions": "scoped_assumptions"}, "Simplify": {"Assumptions": "scoped_assumptions"},
                      "FullSimplify": {"Assumptions": "scoped_assumptions"},
                      "Refine": {"Assumptions": "scoped_assumptions"},
                      "Solve": {"Assumptions": "scoped_assumptions"},

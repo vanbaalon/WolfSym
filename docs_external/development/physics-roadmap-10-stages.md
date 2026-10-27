@@ -251,6 +251,8 @@ matrix entries require explicit domains. Avoid converting sparse matrices to den
 
 ## Stage 4 — physics special functions and conditional identities
 
+**Status (2026-10-27): implemented and validated within the bounds below.** Native harmonic/Hurwitz/Barnes/theta heads, generalized Stieltjes coefficients, FunctionExpand integration, Whittaker/polynomial wrappers and all public surfaces are covered by the [Stage 4 report](physics-stage4-report.md). The report records 50/80-digit checks, source-cell physics ingredients, fresh and cached Mathematica timings, and explicit unsupported derivatives/domains.
+
 **Outcome:** the most useful missing scalar functions compute values and participate in the symbolic
 operations needed by the selected notebooks.
 

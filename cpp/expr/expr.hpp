@@ -135,6 +135,7 @@ enum class Builtin : uint8_t {
     // Legendre functions, Mathematica's LegendreP/LegendreQ: (n, z), (n, m, z) and (n, m, type, z), type 1 (default),
     // 2 (Ferrers, cuts (-inf, -1) and (1, inf)) or 3 (Hobson, cut (-inf, 1)). Arb's acb_hypgeom_legendre_p/q.
     LegendreP, LegendreP3, LegendreP4, LegendreQ, LegendreQ3, LegendreQ4,
+    HarmonicNumber, HarmonicNumber2, HurwitzZeta, BarnesG, EllipticTheta2, EllipticTheta, StieltjesGamma2,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their

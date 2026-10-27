@@ -1,0 +1,149 @@
+{
+  "method": "Read-only Wolfbook extraction; source not executed. Formula ingredients reimplemented in authored tests.",
+  "notebooks": [
+    {
+      "virtual_notebook_id": "virtual_nb_ddee79d0caaf5fc814cd44c09ef2133d",
+      "read_only": true,
+      "source": {
+        "file": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/arxiv-hep-th-notebooks/2607.12151/Computing_PN_Tails.nb",
+        "sha256": "84c96d26016b7ea1e9412ef00692e67cdf013367c929df83b175cfbb9280a5e1",
+        "bytes": 741386,
+        "origin": "disk"
+      },
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 1,
+          "unknownBoxes": 2,
+          "skippedCells": 1,
+          "approxCells": 1,
+          "dynamicOutputs": 1,
+          "parseRecoveries": 1265,
+          "unknownHeadList": [
+            "TemplateBox",
+            "DynamicModuleBox"
+          ]
+        },
+        "unrendered_graphics": 0
+      },
+      "cell_count": 25,
+      "view": "search",
+      "startCell": 1,
+      "next_startCell": null,
+      "returned_cells": 1,
+      "cells": [
+        {
+          "kind": 2,
+          "value": "Integrateσ[expr_]:=Module[{aux,repls},\nrepls[0]=ⅇ^(-t σ) σ^n_:>t^(-1-n) n!;\nrepls[1]=ⅇ^(-t σ)σ^n_Log[σ]:>-t^(-1-n) n! (EulerGamma-HarmonicNumber[n]+Log[t]);\nrepls[2]=ⅇ^(-t σ)σ^n_Log[σ]^2:>t^(-1-n) n! ((EulerGamma-HarmonicNumber[n]+Log[t])^2+PolyGamma[1,1+n]);\nrepls[3]=ⅇ^(-t σ)σ^n_Log[σ]^3:>t^(-1-n) n! (-(EulerGamma-HarmonicNumber[n]+Log[t])^3+3 (-Log[t]+PolyGamma[0,1+n]) PolyGamma[1,1+n]+PolyGamma[2,1+n]);\nrepls[4]=ⅇ^(-t σ)σ^n_Log[σ]^4:>t^(-1-n) n! (Log[t]^4-4 Log[t] PolyGamma[0,1+n]^3+PolyGamma[0,1+n]^4+6 PolyGamma[0,1+n]^2 (Log[t]^2+PolyGamma[1,1+n])+3 PolyGamma[1,1+n] (2 Log[t]^2+PolyGamma[1,1+n])-4 PolyGamma[0,1+n] (Log[t]^3+3 Log[t] PolyGamma[1,1+n]-PolyGamma[2,1+n])-4 Log[t] PolyGamma[2,1+n]+PolyGamma[3,1+n]);\nrepls[5]=ⅇ^(-σ t)σ^n_Log[σ]^5:>t^(-1-n) n! (-Log[t]^5-5 Log[t] PolyGamma[0,1+n]^4+PolyGamma[0,1+n]^5+10 PolyGamma[0,1+n]^3 (Log[t]^2+PolyGamma[1,1+n])-10 PolyGamma[0,1+n]^2 (Log[t]^3+3 Log[t] PolyGamma[1,1+n]-PolyGamma[2,1+n])+5 PolyGamma[0,1+n] (Log[t]^4+3 PolyGamma[1,1+n] (2 Log[t]^2+PolyGamma[1,1+n])-4 Log[t] PolyGamma[2,1+n]+PolyGamma[3,1+n])-5 (3 Log[t] PolyGamma[1,1+n]^2+2 PolyGamma[1,1+n] (Log[t]^3-PolyGamma[2,1+n])+Log[t] (-2 Log[t] PolyGamma[2,1+n]+PolyGamma[3,1+n]))+PolyGamma[4,1+n]);\naux=expr/.repls[5]/.repls[4]/.repls[3]/.repls[2]/.repls[1]/.repls[0];\naux\n]",
+          "languageId": "wolfram",
+          "outputs": [],
+          "metadata": {
+            "virtualCellId": "vcell_84c96d26016b7ea1_18"
+          },
+          "cellNumber": 18,
+          "cellId": "vcell_84c96d26016b7ea1_18"
+        }
+      ]
+    },
+    {
+      "virtual_notebook_id": "virtual_nb_cc702d34e0617b21dd3f0e827c074979",
+      "read_only": true,
+      "source": {
+        "file": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/arxiv-hep-th-notebooks/2402.13835/Solver.nb",
+        "sha256": "849573b2913a9da62d6e4343aeecfddf0452358a31b1b9de8d414a13b4c1c1dd",
+        "bytes": 157678,
+        "origin": "disk"
+      },
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 14,
+          "unknownBoxes": 1,
+          "approxCells": 1,
+          "parseRecoveries": 2,
+          "unknownHeadList": [
+            "GridBox"
+          ]
+        },
+        "unrendered_graphics": 0
+      },
+      "cell_count": 47,
+      "view": "search",
+      "startCell": 1,
+      "next_startCell": null,
+      "returned_cells": 2,
+      "cells": [
+        {
+          "kind": 2,
+          "value": "If[cutoffN2>=1 && cutoffλ>=2,{\n\ntmp=Series[Overscript[W, ~][2π,\"\\<sol\\>\"]/.{Overscript[T, ~][n_]:>If[n==2,1,0]},{λ,0,2}]//Normal;\n\n(tmp/.{γ^((n_))[0]:>Simplify[Normal[Series[-2(-1)^(nn/2)nn!(2 Zeta[nn-1]-HurwitzZeta[nn-1,1-ⅈ M]-HurwitzZeta[nn-1,1+ⅈ M]-ⅈ M (HurwitzZeta[nn,1-ⅈ M]-HurwitzZeta[nn,1+ⅈ M])),{nn,n,0}]]]})-(tmp/.{γ->Function[{x}, 2]})==((λ^2(1-(1)/(N2)))/(32π^2)(1)/(2)(PolyGamma[1-ⅈ M]+PolyGamma[1+ⅈ M]-ⅈ M PolyGamma'[1-ⅈ M]+ⅈ M PolyGamma'[1+ⅈ M]+2 EulerGamma))//FullSimplify\n}]\n\nPrint[\"\\<(\\!\\(\\*OverscriptBox[\\(W\\), \\(~\\)]\\)[2π] in 𝒩=\\!\\(\\*SuperscriptBox[\\(2\\), \\(*\\)]\\) SYM) - (\\!\\(\\*OverscriptBox[\\(W\\), \\(~\\)]\\)[2π] in 𝒩=4 SYM)\\>\"]\ntmp=Series[Overscript[W, ~][2π,\"\\<sol\\>\"]/.{Overscript[T, ~][n_]:>If[n==2,1,0]},{λ,0,cutoffλ}];\ntmp-(tmp/.{γ->Function[{x}, 2]})//Simplify//Normal\n\nClear[tmp]",
+          "languageId": "wolfram",
+          "outputs": [],
+          "metadata": {
+            "virtualCellId": "vcell_849573b2913a9da6_42"
+          },
+          "cellNumber": 42,
+          "cellId": "vcell_849573b2913a9da6_42"
+        },
+        {
+          "kind": 2,
+          "value": "γExpl[n_]:=Switch[n,0,2,2,4 (2 EulerGamma-ⅈ M (HurwitzZeta[2,1-ⅈ M]-HurwitzZeta[2,1+ⅈ M])+PolyGamma[0,1-ⅈ M]+PolyGamma[0,1+ⅈ M]),_,If[EvenQ[n],-2(-1)^(n/2)n! (2 Zeta[n-1]-HurwitzZeta[n-1,1-ⅈ M]-HurwitzZeta[n-1,1+ⅈ M]-ⅈ M (HurwitzZeta[n,1-ⅈ M]-HurwitzZeta[n,1+ⅈ M])),0]];\n\nSeries[Overscript[W, ~][2π,\"\\<sol\\>\"]/.{Overscript[T, ~][n_]:>If[n==2,1,0]},{N2,∞,0},{λ,0,cutoffλ}]//Normal;\ntmp=Series[%/.{γ^((n_))[0]:>γExpl[n]},{M,0,2}]//Normal;\n\ntmp2=Series[(2)/(Sqrt[λ])BesselI[1,Sqrt[λ]],{λ,0,cutoffλ}]//Normal;\nSeries[2π M^2(1)/((ω^2+π^2)Sinh[ω]^2)ω BesselJ[1,(Sqrt[λ]ω)/(π)](π BesselI[0,Sqrt[λ]]BesselJ[1,(Sqrt[λ]ω)/(π)]-ω BesselI[1,Sqrt[λ]]BesselJ[0,(Sqrt[λ]ω)/(π)]),{λ,0,cutoffλ},Assumptions->λ>0]//Normal;\nω^(ϵ)Sinh[ω]^2%//Simplify//ExpandAll;\ntmp3=%/.{ω^n_:>If[n-ϵ>=2//Simplify,( (n-ϵ)! Zeta[n-ϵ])/(2^(n-ϵ-1)),unk[n]]};\n\nCollect[tmp-tmp2-tmp3,λ,Simplify]==0//FullSimplify\n\nClear[γExpl,tmp,tmp2,tmp3]",
+          "languageId": "wolfram",
+          "outputs": [],
+          "metadata": {
+            "virtualCellId": "vcell_849573b2913a9da6_44"
+          },
+          "cellNumber": 44,
+          "cellId": "vcell_849573b2913a9da6_44"
+        }
+      ]
+    },
+    {
+      "virtual_notebook_id": "virtual_nb_bac87caae49ff5b584e5882483e9a848",
+      "read_only": true,
+      "source": {
+        "file": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/arxiv-hep-th-notebooks/2304.13043/2Dcosmo_torus1pt_arxiv.nb",
+        "sha256": "e31cd8376e311be357707bafb1413d85c7e2b1f47f90c198c9dcb58d464b523b",
+        "bytes": 311290,
+        "origin": "disk"
+      },
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "graphicsOutputs": 1,
+          "latexUnavailable": 1,
+          "plainOutputs": 1,
+          "unknownBoxes": 101,
+          "parseRecoveries": 1,
+          "unknownHeadList": [
+            "GridBox"
+          ]
+        },
+        "unrendered_graphics": 1
+      },
+      "cell_count": 20,
+      "view": "search",
+      "startCell": 1,
+      "next_startCell": null,
+      "returned_cells": 1,
+      "cells": [
+        {
+          "kind": 2,
+          "value": "(* Liouville at c=1, following Ribault's '15 paper *)\nmyGamma1[z_]:=(2*π)^(z/2)/BarnesG[z]/Sqrt[2π];\nmyUpsilon1[z_]:=(1)/(myGamma1[z]*myGamma1[2-z]);\nmyCleq1[P1_,P2_,P3_]:=myUpsilon1[1+P1+P2+P3]*((myUpsilon1[1-P1+P2+P3])/(myUpsilon1[1+2*P1])*(myUpsilon1[1+P1-P2+P3])/(myUpsilon1[1+2*P2])*(myUpsilon1[1+P1+P2-P3])/(myUpsilon1[1+2*P3]));\n(* \"\\<reflection phase\\>\" is equal to 1, for β=1 *)\nmyDOZZ[P1_,P2_,P3_]:=(1)/(myUpsilon1[1+I*(P1+P2+P3)])((2*P1*myUpsilon1[1+2*I*P1])/(myUpsilon1[1+I*(P2+P3-P1)])*(2*P2*myUpsilon1[1+2*I*P2])/(myUpsilon1[1+I*(P3+P1-P2)])*(2*P3*myUpsilon1[1+2*I*P3])/(myUpsilon1[1+I*(P1+P2-P3)]));",
+          "languageId": "wolfram",
+          "outputs": [],
+          "metadata": {
+            "virtualCellId": "vcell_e31cd8376e311be3_5"
+          },
+          "cellNumber": 5,
+          "cellId": "vcell_e31cd8376e311be3_5"
+        }
+      ]
+    }
+  ]
+}

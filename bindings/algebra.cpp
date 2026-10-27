@@ -115,8 +115,13 @@ struct EtaElem {
 #include "matrices.hpp"
 #include "coefficient_tensors.hpp"
 #include "polynomial_matrix.hpp"
+#include "physics/special.hpp"
 
 void bind_algebra(nb::module_& m) {
+    m.def("harmonic_finite", [](const Expr& n, const Expr& r) -> nb::object {
+        Expr v = physics::harmonic_finite(n.ctx(), n, r);
+        return v ? nb::cast(v) : nb::none();
+    });
     m.def("interning_stats", [](Context* ctx) {
         auto s=ctx->interning_stats();nb::dict out;out["nodes"]=s.nodes;out["buckets"]=s.buckets;
         out["used_buckets"]=s.used;out["max_chain"]=s.max_chain;

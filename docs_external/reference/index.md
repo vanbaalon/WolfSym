@@ -22,6 +22,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Mathematica compatibility](guide-mathematica-compatibility.md) — Convert reviewed InputForm tasks with explicit semantic diagnostics. Conversion, execution and mathematical validation are separate outcomes.
 - [Exact matrices and sparse coefficient systems](guide-exact-matrices.md) — Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operations and the existing modular, Dixon, interpolation and elimination engines. Generic results retain sufficient domain conditions; no numerical rank or spectral approximations.
 - [Integers and number theory](guide-number-theory.md) — Exact integer functions on FLINT: factorisation, primality, arithmetic functions, Jacobi and Kronecker symbols, modular arithmetic, digits and continued fractions. Integers of any size; symbolic input stays unevaluated, invalid input raises a coded error.
+- [Physics special functions](guide-physics-special-functions.md) — Harmonic sums, shifted zeta, Barnes G, Jacobi theta and bounded special-function identities.
 - [Polynomials, rational functions, linear systems and code generation](guide-polynomials.md) — Exact algebra on polynomials and rational functions with coefficients in Q(i): expansion, the canonical
 - [Polynomial toolkit: division, gcd, subresultants, square-free parts, decomposition, root isolation](guide-polytools.md) — The polynomial operations of a computer algebra system beyond expansion and factorisation: quotient and remainder,
 - [Rules and rewriting](guide-rewriting.md) — Rewriting with pattern rules, run by a C++ engine on the hash-consed expression DAG. `rewrite(e, rules)`
@@ -87,6 +88,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`atan2`](atan2.md) — the angle of the point (x, y) in (−π, π], for real x, y; y first, as C's atan2.
 - [`atanh`](atanh.md) — the inverse hyperbolic tangent.
 - [`Ball`](Ball.md) — a numerical value in ball arithmetic returned by `evaluate(..., backend="arb")`: decimal midpoints and a radius.
+- [`barnes_g`](barnes_g.md) — Entire Barnes G, G(1)=1 and G(z+1)=Gamma(z)G(z).
 - [`besselint.holonomicAntiderivative`](besselint.holonomicAntiderivative.md) — an antiderivative of P(x) g(x) in the module of the special factor g and its derivative, or None.
 - [`besselint.mellinIntegral`](besselint.mellinIntegral.md) — ∫₀^∞ f dx for c x^s B(a x), B = K, J, Y, or a product of two equal-argument K or J, by the Mellin table.
 - [`besselJ`](besselJ.md) — Bessel functions of the first and second kind.
@@ -103,6 +105,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`cases`](cases.md) — the elements of list that match pattern.
 - [`Catalan`](Catalan.md) — Catalan's constant G = β(2) = Σ (−1)^k/(2k + 1)² = 0.9159655941…
 - [`changeCoordinates`](changeCoordinates.md) — the metric g in new coordinates y, given the old coordinates as functions of the new.
+- [`chebyshev_t`](chebyshev_t.md) — Exact Chebyshev polynomial T_n(x).
+- [`chebyshev_u`](chebyshev_u.md) — Exact Chebyshev polynomial U_n(x).
 - [`check_certificate`](check_certificate.md) — True when expr − value is the certified combination of identity instances.
 - [`chinese_remainder`](chinese_remainder.md) — the smallest non-negative solution of the congruences.
 - [`chop`](chop.md) — x with numerically tiny real and imaginary parts replaced by 0.
@@ -185,6 +189,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`elliptic.definite`](elliptic.definite.md) — ∫_lo^hi f dx for f = R(x)/√(cubic or quartic), in Carlson or Legendre form, or None.
 - [`elliptic.GR`](elliptic.GR.md) — Gradshteyn-Ryzhik's elliptic integrals (modulus k) as WolfSymb expressions (parameter k²).
 - [`elliptic.to_carlson`](elliptic.to_carlson.md) — e with K, E, Π and F, E, Π written in R_F, R_D, R_J.
+- [`elliptic_theta`](elliptic_theta.md) — Jacobi theta_j(z,q); the two-argument form sets z=0.
 - [`ellipticF`](ellipticF.md) — the incomplete elliptic integral of the first kind ∫₀^φ dθ/√(1 − m sin²θ).
 - [`ellipticK`](ellipticK.md) — the complete elliptic integral of the first kind, parameter m.
 - [`ellipticPi`](ellipticPi.md) — the complete elliptic integral of the third kind Π(n|m).
@@ -256,11 +261,13 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`full_simplify`](full_simplify.md) — refines, then searches with the full 400/96/100 profile.
 - [`function`](function.md) — the user function head `name` taking `arity` arguments (default context).
 - [`function_catalogue`](function_catalogue.md) — for every typed function head: identity, arity, domain, branch convention and the evaluators that implement it.
+- [`function_expand`](function_expand.md) — Apply bounded, branch-aware special-function identities.
 - [`FunctionHead`](FunctionHead.md) — the class of function heads returned by `function`; calling one builds a call.
 - [`gamma`](gamma.md) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`).
 - [`gamma_simplify`](gamma_simplify.md) — reduce ratios and products of Gamma, factorial, binomial, pochhammer and beta.
 - [`gcd`](gcd.md) — the greatest common divisor of integers or rationals.
 - [`gcd_poly`](gcd_poly.md) — the monic greatest common divisor of two polynomials over Q, or over Q(i) when a coefficient is non-real.
+- [`gegenbauer_c`](gegenbauer_c.md) — Gegenbauer C_n^lambda(x), or the renormalized two-argument form.
 - [`generate_code`](generate_code.md) — C source of a batch evaluator `void ws_eval(const double* in, double* out, long n)`.
 - [`generating_function`](generating_function.md) — the sum of a(n) x^n over n >= 0 in closed form.
 - [`geodesics`](geodesics.md) — the geodesic equations as a list of expressions, each equal to zero.
@@ -274,10 +281,12 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`gridPlot`](gridPlot.md) — a grid of figures, two columns by default.
 - [`groebner_basis`](groebner_basis.md) — the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial.
 - [`guide`](guide.md) — the list of guides.
+- [`harmonic_number`](harmonic_number.md) — H_n or generalized H_n^(r).
 - [`headQ`](headQ.md) — true when the head of expr is the named head (a string).
 - [`help`](help.md) — prints the usage card: the call forms, the main options, one example.
 - [`hessian`](hessian.md) — the symmetric matrix of second derivatives ∂²f/∂xᵢ∂xⱼ.
 - [`hpl`](hpl.md) — the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).
+- [`hurwitz_zeta`](hurwitz_zeta.md) — Shifted zeta with Mathematica argument order.
 - [`hyper`](hyper.md) — the hypergeometric function pFq(a; b; z) as a head (0F1, 1F1, 2F1 or hypergeometricPFQ).
 - [`hyper_eval`](hyper_eval.md) — a HyperResult: the value (a certified ball, or the exact number), its trust label, the plan.
 - [`hyper_simplify`](hyper_simplify.md) — expr with hypergeometric heads replaced by closed forms where a special case applies and its precondition is decided.
@@ -908,6 +917,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`weierstrassP`](weierstrassP.md) — Weierstrass's ℘(u; g2, g3).
 - [`weyl_algebra`](weyl_algebra.md) — the oscillator (Weyl) algebra with [a, ad] = 1; normal ordering puts ad before a.
 - [`while`](while.md) — evaluates body repeatedly while c is true.
+- [`whittaker_w`](whittaker_w.md) — Principal Whittaker W via exp(-z/2)*z^(m+1/2)*U(m-k+1/2,1+2*m,z).
 - [`with`](with.md) — a copy of the object with fields replaced.
 - [`zeroForm`](zeroForm.md) — the expression lhs - rhs of an equation (an expression is returned as is).
 - [`zeta`](zeta.md) — the Riemann zeta function ζ(s).

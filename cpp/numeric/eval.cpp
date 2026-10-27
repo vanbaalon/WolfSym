@@ -1,5 +1,6 @@
 #include "core/deadline.hpp"
 #include "numeric/eval.hpp"
+#include "physics/special.hpp"
 
 #include <flint/acb.h>
 #include <flint/acb_dirichlet.h>
@@ -592,6 +593,15 @@ private:
 
     // On the current balls, may this call fail to be holomorphic (a cut, a non-holomorphic function)?
     bool maybe_not_holomorphic(const CallNode& c) {
+        if (physics::is_special(c.head)) {
+            const Head* h = c.head->base ? c.head->base : c.head;
+            if (h->builtin == Builtin::BarnesG) return false;
+            if (h->builtin == Builtin::EllipticTheta)
+                return touches_real(at(c.args[2]), -INFINITY, 0);
+            if (h->builtin == Builtin::HurwitzZeta || h->builtin == Builtin::StieltjesGamma2)
+                return touches_real(at(c.args[1]), -INFINITY, 0);
+            return touches_real(at(c.args[0]), -INFINITY, -1);
+        }
         if (c.head->is_derivative()) return false;
         if (c.head->special == Special::Min || c.head->special == Special::Max) return true;
         if (c.head->special == Special::MPL) return true;                   // conservative
@@ -806,6 +816,10 @@ private:
                     (c.head->is_derivative() && hypergeom::is_hyper_head(c.head->base) &&
                      c.head->base->builtin != Builtin::HypergeometricU)) {  // HG4: parameter derivatives
                     hypergeom::evaluate_derivative(r, c, [this](const Expr& v) { return at(v); }, prec_);
+                    return;
+                }
+                if (physics::is_special(c.head)) {
+                    physics::evaluate(r, c, [this](const Expr& v) { return at(v); }, prec_);
                     return;
                 }
                 if (c.head->is_derivative() || c.head->builtin == Builtin::None)
@@ -1163,6 +1177,7 @@ std::string unsupported_reason(const Expr& out, const ExprSet& inputs) {
     for (const Expr& n : postorder(out)) {
         if (n.kind() != Kind::Call) continue;
         const Head* h = as<CallNode>(n).head;
+        if (physics::numeric_derivative(h)) continue;
         if (h->is_derivative()) return "no numerical value for the derivative of '" + h->name + "'";
         if (h->special == Special::NCMul) return "no numerical value for a noncommutative product";
         if (h->builtin == Builtin::None && h->special == Special::None)

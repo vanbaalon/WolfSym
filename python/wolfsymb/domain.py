@@ -219,6 +219,26 @@ def domain_info(expr, real: bool = False) -> DomainInfo:
                      and_(eq(im(z), 0), le(re(z), 0), eq(api.fractionalPart(re(z)), 0)))
             add("pole", n, "known", "poles at the non-positive integers", set_=poles)
             add("pole", n, "known", "not a non-positive integer", api.not_(poles))
+        elif name == "barnesG":
+            pass  # entire; log(barnesG(z)) has its own logarithmic restrictions
+        elif name == "harmonicNumber":
+            z=args[0]+1
+            poles=and_(eq(im(z),0),le(re(z),0),eq(api.fractionalPart(re(z)),0))
+            add("pole",n,"known" if len(args)==1 else "candidate","harmonic continuation may be singular at negative integer n",api.not_(poles))
+            if len(args)>1:
+                add("cut",n,"candidate","noninteger order: shifted Hurwitz-zeta principal cut",set_=real_axis_below(z,0))
+        elif name in ("hurwitzZeta","stieltjesGamma") and len(args)==2:
+            z=args[1]
+            poles=and_(eq(im(z),0),le(re(z),0),eq(api.fractionalPart(re(z)),0))
+            certain = name=="stieltjesGamma" or api.truth(lt(0,re(args[0]))) is True
+            add("pole",n,"known" if certain else "candidate","potential singular non-positive integer shift",api.not_(poles))
+            if name=="hurwitzZeta":add("pole",n,"known","simple pole at s=1",ne(args[0],1))
+            add("cut",n,"known","principal cut of the shift",set_=real_axis_below(z,0))
+        elif name == "ellipticTheta":
+            q=args[-1]
+            add("undefined",n,"known","nome requires abs(q)<1",lt(api.modulus(q),1))
+            if args[0] in (api.number(1),api.number(2)):
+                add("cut",n,"known","principal fourth root of q",set_=real_axis_below(q,0))
         elif name == "zeta" and len(args) == 1:
             add("pole", n, "known", "a pole at s = 1", ne(f, 1))
         elif name == "arg":

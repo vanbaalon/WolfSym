@@ -4101,6 +4101,9 @@ from .rewrite import script_builtins as _rewrite_script   # core plan C9
 LIBRARY.update(_rewrite_script())   # library functions take their lists whole (no listable threading)
 BUILTINS.update(_rewrite_script())
 
+from .physics_special import SCRIPT_FUNCTIONS as _PHYSICS_SPECIAL
+BUILTINS.update(_PHYSICS_SPECIAL)
+
 CONSTANTS = {"I": lambda: api.I, "pi": lambda: api.pi, "inf": lambda: api.oo, "EulerGamma": lambda: api.EulerGamma,
              "Catalan": lambda: api.Catalan,
              "All": lambda: api.symbol("All"),

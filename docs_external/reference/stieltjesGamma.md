@@ -7,8 +7,9 @@
 
 ## Details
 
-- A built-in head without a Python constructor: write it as `parse("stieltjesGamma(n)")`, in scripts as `stieltjesGamma(n)`; Mathematica: `StieltjesGamma[n]`.
-- `stieltjesGamma(0)` is `EulerGamma` at L0; other values stay symbolic. Numerical values (real, certified) come from Arb.
+- Python: `stieltjes_gamma(n, a=None)`; scripts: `stieltjesGamma(n)` or `stieltjesGamma(n,a)`; Mathematica: `StieltjesGamma[n,a]`.
+- The generalized constant gamma_n(a) is the regular Laurent coefficient of Hurwitz zeta. The index is a nonnegative integer; the shift follows the principal Hurwitz-zeta branch. gamma_0(a)=-polygamma(0,a). General parameter derivatives remain formal.
+- `stieltjesGamma(0)` is `EulerGamma` at L0; other values stay symbolic. Numerical values (real, certified; complex for a complex shift) come from Arb.
 - It appears in the series of `zeta` at s = 1.
 
 ## Examples
@@ -27,6 +28,13 @@ evaluate(parse('stieltjesGamma(1)'), backend='arb', digits=20)
 ```
 ```text
 = -0.072815845483676724861
+```
+
+```python
+stieltjes_gamma(0,3), evaluate(stieltjes_gamma(1,3),backend='arb',digits=30)
+```
+```text
+= (-polygamma(0, 3), Ball(real='-0.419389435763649379569202436604', imag='0', radius=2.16e-42, certified=True))
 ```
 
 ### Applications

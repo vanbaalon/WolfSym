@@ -89,6 +89,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Arg` | `WArg` | `arg` | `arg` | the principal argument of z, in (−π, π]. |
 | `Array` | `WArray` | `array` |  | the list {f(1), ..., f(n)}. |
 | `ArrayFlatten` | `WArrayFlatten` | `arrayFlatten` |  | the matrix assembled from a list of rows of matrix blocks. |
+| `BarnesG` | `WBarnesG` | `barnesG` | `barnes_g` | Entire Barnes G, G(1)=1 and G(z+1)=Gamma(z)G(z). |
 | `BesselI` | `WBesselI` | `besselI` | `besselI` | modified Bessel functions. |
 | `BesselJ` | `WBesselJ` | `besselJ` | `besselJ` | Bessel functions of the first and second kind. |
 | `BesselK` | `WBesselK` | `besselK` | `besselK` | modified Bessel functions. |
@@ -102,6 +103,8 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `CarlsonRJ` | `WCarlsonRJ` | `carlsonRJ` | `carlsonRJ` | R_J = (3/2)∫₀^∞ dt/((t+p)√((t+x)(t+y)(t+z))). |
 | `Cases` | `WCases` | `cases` |  | the elements of list that match pattern. |
 | `Ceiling` | `WCeiling` | `ceiling` |  | the least integer ≥ x. |
+| `ChebyshevT` | `WChebyshevT` | `chebyshevT` | `chebyshev_t` | Exact Chebyshev polynomial T_n(x). |
+| `ChebyshevU` | `WChebyshevU` | `chebyshevU` | `chebyshev_u` | Exact Chebyshev polynomial U_n(x). |
 | `Chop` | `WChop` | `chop` |  | x with numerically tiny real and imaginary parts replaced by 0. |
 | `Clip` | `WClip` | `clip` |  | x limited to the interval [lo, hi] (Mathematica's argument layout). |
 | `Coefficient` | `WCoefficient` | `coefficient` |  | the coefficient of x^n in the expanded e (a polynomial in x). |
@@ -141,6 +144,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `EllipticF` | `WEllipticF` | `ellipticF` | `ellipticF` | the incomplete elliptic integral of the first kind ∫₀^φ dθ/√(1 − m sin²θ). |
 | `EllipticK` | `WEllipticK` | `ellipticK` | `ellipticK` | the complete elliptic integral of the first kind, parameter m. |
 | `EllipticPi` | `WEllipticPi` | `ellipticPi` | `ellipticPi` | the complete elliptic integral of the third kind Π(n\|m). |
+| `EllipticTheta` | `WEllipticTheta` | `ellipticTheta` | `elliptic_theta` | Jacobi theta_j(z,q); the two-argument form sets z=0. |
 | `Erf` | `WErf` | `erf` | `erf` | the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire). |
 | `Erfc` | `WErfc` | `erfc` | `erfc` | 1 − erf(z). |
 | `Erfi` | `WErfi` | `erfi` | `erfi` | the imaginary error function erfi(z) = −i erf(iz) = 2/√π ∫₀ᶻ e^(t²) dt (entire). |
@@ -164,10 +168,14 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `FresnelC` | `WFresnelC` | `fresnelC` | `fresnelC` | C(z) = ∫₀ᶻ cos(πt²/2) dt. |
 | `FresnelS` | `WFresnelS` | `fresnelS` | `fresnelS` | the Fresnel integral S(z) = ∫₀ᶻ sin(πt²/2) dt (entire). |
 | `FullSimplify` | `WFullSimplify` | `fullSimplify` | `full_simplify` | refines, then searches with the full 400/96/100 profile. |
+| `FunctionExpand` | `WFunctionExpand` | `functionExpand` | `function_expand` | Apply bounded, branch-aware special-function identities. |
 | `GCD` | `WGCD` | `gcd` |  | the greatest common divisor of integers or rationals. |
 | `Gamma` | `WGamma` | `gamma` | `gamma` | Euler's Gamma function Γ(z) (FacetIR head `Gamma`). |
+| `GegenbauerC` | `WGegenbauerC` | `gegenbauerC` | `gegenbauer_c` | Gegenbauer C_n^lambda(x), or the renormalized two-argument form. |
 | `GraphicsGrid` | `WGraphicsGrid` | `gridPlot` |  | a grid of figures, two columns by default. |
 | `GroebnerBasis` | `WGroebnerBasis` | `groebnerBasis` | `groebner_basis` | the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial. |
+| `HarmonicNumber` | `WHarmonicNumber` | `harmonicNumber` | `harmonic_number` | H_n or generalized H_n^(r). |
+| `HurwitzZeta` | `WHurwitzZeta` | `hurwitzZeta` | `hurwitz_zeta` | Shifted zeta with Mathematica argument order. |
 | `Hypergeometric0F1` | `WHypergeometric0F1` | `hypergeometric0F1` | `hypergeometric0F1` | the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!). |
 | `Hypergeometric0F1Regularized` | `WHypergeometric0F1Regularized` | `hypergeometric0F1Regularized` | `hypergeometric0F1Regularized` | ₀F₁(; b; z)/Γ(b), entire in b and z. |
 | `Hypergeometric1F1` | `WHypergeometric1F1` | `hypergeometric1F1` | `hypergeometric1F1` | Kummer's confluent hypergeometric function M(a, b, z) = ₁F₁(a; b; z). |
@@ -265,6 +273,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Sow` | `WSow` | `sow` |  | records x in the innermost enclosing `reap` and returns x. |
 | `SparseArray` | `WSparseArray` | `sparseArray` |  | an immutable zero-default exact sparse array. |
 | `Sqrt` | `WSqrt` | `sqrt` | `sqrt` | the principal square root z^(1/2) (a power, not a function head). |
+| `StieltjesGamma` | `WStieltjesGamma` | `stieltjesGamma` | `stieltjes_gamma` | the Stieltjes constant γ_n, the coefficients of the Laurent series ζ(s) = 1/(s − 1) + Σ (−1)^n γ_n (s − 1)^n / n!. |
 | `StringJoin` | `WStringJoin` | `stringJoin` |  | the concatenation of its arguments written as text. |
 | `StringReplace` | `WStringReplace` | `stringReplace` |  | s with every occurrence of the text a replaced by b. |
 | `StringRiffle` | `WStringRiffle` | `stringRiffle` |  | the elements of list joined with a space. |
@@ -286,4 +295,5 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Union` | `WUnion` | `union` |  | the sorted list of the distinct elements occurring in any of the lists. |
 | `UnitStep` | `WUnitStep` | `unitStep` | `unitStep` | 0 for x < 0 and 1 for x ≥ 0 (unitStep(0) = 1, as Mathematica's `UnitStep`). |
 | `Variables` | `WVariables` | `variables` |  | the list of free symbols of e, sorted by name. |
+| `WhittakerW` | `WWhittakerW` | `whittakerW` | `whittaker_w` | Principal Whittaker W via exp(-z/2)*z^(m+1/2)*U(m-k+1/2,1+2*m,z). |
 | `Zeta` | `WZeta` | `zeta` | `zeta` | the Riemann zeta function ζ(s). |

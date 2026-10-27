@@ -1170,6 +1170,18 @@
    "page": "atanh.md"
   },
   {
+   "name": "barnesG",
+   "summary": "Entire Barnes G, G(1)=1 and G(z+1)=Gamma(z)G(z).",
+   "usage": [
+    [
+     "barnes_g(z)",
+     "Entire Barnes G, G(1)=1 and G(z+1)=Gamma(z)G(z)."
+    ]
+   ],
+   "example": "barnesG(5)",
+   "page": "barnes_g.md"
+  },
+  {
    "name": "besselI",
    "summary": "Bessel functions of the first and second kind.",
    "usage": [
@@ -1530,11 +1542,40 @@
    "page": "changeCoordinates.md"
   },
   {
+   "name": "chebyshevT",
+   "summary": "Exact Chebyshev polynomial T_n(x).",
+   "usage": [
+    [
+     "chebyshev_t(n,x)",
+     "Exact Chebyshev polynomial T_n(x)."
+    ]
+   ],
+   "example": "chebyshevT(4,x)",
+   "page": "chebyshev_t.md"
+  },
+  {
+   "name": "chebyshevU",
+   "summary": "Exact Chebyshev polynomial U_n(x).",
+   "usage": [
+    [
+     "chebyshev_u(n,x)",
+     "Exact Chebyshev polynomial U_n(x)."
+    ]
+   ],
+   "example": "chebyshevU(4,x)",
+   "page": "chebyshev_u.md"
+  },
+  {
    "name": "chineseRemainder",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the smallest non-negative solution of the congruences.",
+   "usage": [
+    [
+     "chinese_remainder(remainders, moduli)",
+     "the smallest non-negative solution of the congruences."
+    ]
+   ],
+   "example": "chineseRemainder({2,3,2},{3,5,7})",
+   "page": "chinese_remainder.md"
   },
   {
    "name": "chop",
@@ -1786,10 +1827,15 @@
   },
   {
    "name": "continuedFraction",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the continued fraction terms of x.",
+   "usage": [
+    [
+     "continued_fraction(x, n=None)",
+     "the continued fraction terms of x."
+    ]
+   ],
+   "example": "continued_fraction(Fraction(415, 93))",
+   "page": "continued_fraction.md"
   },
   {
    "name": "contourPlot",
@@ -1809,10 +1855,15 @@
   },
   {
    "name": "convergents",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the convergents of a continued fraction, rational or quadratic irrational.",
+   "usage": [
+    [
+     "convergents(x, n=None)",
+     "the convergents of a continued fraction, rational or quadratic irrational."
+    ]
+   ],
+   "example": "convergents(sqrt(2), 5)",
+   "page": "convergents.md"
   },
   {
    "name": "cos",
@@ -1984,10 +2035,15 @@
   },
   {
    "name": "decompose",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "The complete functional decomposition of a polynomial over Q.",
+   "usage": [
+    [
+     "decompose(f, x)",
+     "the complete functional decomposition [g1, ..., gk] with f = g1(g2(...gk(x)))."
+    ]
+   ],
+   "example": "decompose(x^4 + x^2 + 1, x)",
+   "page": "decompose.md"
   },
   {
    "name": "delete",
@@ -2047,10 +2103,15 @@
   },
   {
    "name": "denest",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "replace nested square and cube roots of numeric algebraic numbers by denested forms.",
+   "usage": [
+    [
+     "denest_radicals(expr)",
+     "replace nested square and cube roots of numeric algebraic numbers by denested forms."
+    ]
+   ],
+   "example": "denest(sqrt(5 + 2*sqrt(6)))",
+   "page": "denest_radicals.md"
   },
   {
    "name": "denominator",
@@ -2185,22 +2246,32 @@
      "the discriminant of a polynomial with respect to x."
     ]
    ],
-   "example": "",
+   "example": "discriminant(a x^2 + b x + c, x)",
    "page": "discriminant.md"
   },
   {
    "name": "divisors",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the positive divisors of |n| in increasing order.",
+   "usage": [
+    [
+     "divisors(n)",
+     "the positive divisors of |n| in increasing order."
+    ]
+   ],
+   "example": "divisors(12)",
+   "page": "divisors.md"
   },
   {
    "name": "divisorSigma",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the sum of the k-th powers of the divisors of |n|.",
+   "usage": [
+    [
+     "divisor_sigma(k, n)",
+     "the sum of the k-th powers of the divisors of |n|."
+    ]
+   ],
+   "example": "divisor_sigma(1, 12)",
+   "page": "divisor_sigma.md"
   },
   {
    "name": "do",
@@ -2375,6 +2446,18 @@
    "page": "ellipticPi.md"
   },
   {
+   "name": "ellipticTheta",
+   "summary": "Jacobi theta_j(z,q); the two-argument form sets z=0.",
+   "usage": [
+    [
+     "elliptic_theta(j,z,q=None)",
+     "Jacobi theta_j(z,q); the two-argument form sets z=0."
+    ]
+   ],
+   "example": "ellipticTheta(3,0,1/5)",
+   "page": "elliptic_theta.md"
+  },
+  {
    "name": "enclosurePlot",
    "summary": "certified real enclosures of f on 32 fixed boxes of [a, b].",
    "usage": [
@@ -2464,10 +2547,15 @@
   },
   {
    "name": "eulerPhi",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "Euler's totient of |n|.",
+   "usage": [
+    [
+     "euler_phi(n)",
+     "Euler's totient of |n|."
+    ]
+   ],
+   "example": "euler_phi(36)",
+   "page": "euler_phi.md"
   },
   {
    "name": "evenQ",
@@ -2627,10 +2715,15 @@
   },
   {
    "name": "extendedGCD",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "(g, coefficients) with g = gcd = sum of coefficient*argument.",
+   "usage": [
+    [
+     "extended_gcd(a, b, ...)",
+     "(g, coefficients) with g = gcd = sum of coefficient*argument."
+    ]
+   ],
+   "example": "extendedGCD(12, 18)",
+   "page": "extended_gcd.md"
   },
   {
    "name": "factor",
@@ -2666,17 +2759,35 @@
   },
   {
    "name": "factorInteger",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "list of (prime, exponent) pairs of an integer or rational.",
+   "usage": [
+    [
+     "factor_integer(n)",
+     "list of (prime, exponent) pairs of an integer or rational."
+    ]
+   ],
+   "example": "factor_integer(360)",
+   "page": "factor_integer.md"
   },
   {
    "name": "factorSquareFree",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "The square-free factorisation of a polynomial.",
+   "usage": [
+    [
+     "factor_square_free(f)",
+     "f as a constant times pairwise coprime square-free factors raised to their multiplicities."
+    ],
+    [
+     "factor_square_free(f, as_list=True)",
+     "the pair (constant, [(factor, multiplicity), ...])."
+    ],
+    [
+     "factor_square_free(f, modulus=p)",
+     "over F_p."
+    ]
+   ],
+   "example": "factorSquareFree(x^5 + x^4 - x - 1)",
+   "page": "factor_square_free.md"
   },
   {
    "name": "fderiv",
@@ -2860,10 +2971,15 @@
   },
   {
    "name": "fromContinuedFraction",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the exact value of a (periodic) continued fraction.",
+   "usage": [
+    [
+     "from_continued_fraction(terms)",
+     "the exact value of a (periodic) continued fraction."
+    ]
+   ],
+   "example": "fromContinuedFraction({1,{2}})",
+   "page": "from_continued_fraction.md"
   },
   {
    "name": "fullSimplify",
@@ -2876,6 +2992,18 @@
    ],
    "example": "fullSimplify(sqrt(x^2))\nassuming(x < 0, fullSimplify(sqrt(x^2)))",
    "page": "full_simplify.md"
+  },
+  {
+   "name": "functionExpand",
+   "summary": "Apply bounded, branch-aware special-function identities.",
+   "usage": [
+    [
+     "function_expand(expr, assumptions=None, report=False)",
+     "Apply bounded, branch-aware special-function identities."
+    ]
+   ],
+   "example": "functionExpand(hurwitzZeta(2,3))",
+   "page": "function_expand.md"
   },
   {
    "name": "gamma",
@@ -2891,10 +3019,15 @@
   },
   {
    "name": "gammaSimplify",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "reduce ratios and products of Gamma, factorial, binomial, pochhammer and beta.",
+   "usage": [
+    [
+     "gamma_simplify(expr, report=False, beta=False)",
+     "reduce ratios and products of Gamma, factorial, binomial, pochhammer and beta."
+    ]
+   ],
+   "example": "gamma_simplify(gamma(x + n)/gamma(x))",
+   "page": "gamma_simplify.md"
   },
   {
    "name": "gcd",
@@ -2909,11 +3042,28 @@
    "page": "gcd.md"
   },
   {
+   "name": "gegenbauerC",
+   "summary": "Gegenbauer C_n^lambda(x), or the renormalized two-argument form.",
+   "usage": [
+    [
+     "gegenbauer_c(n,lam,x=None)",
+     "Gegenbauer C_n^lambda(x), or the renormalized two-argument form."
+    ]
+   ],
+   "example": "gegenbauerC(3,3/4,x)",
+   "page": "gegenbauer_c.md"
+  },
+  {
    "name": "generatingFunction",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the sum of a(n) x^n over n >= 0 in closed form.",
+   "usage": [
+    [
+     "generating_function(a, n, x)",
+     "the sum of a(n) x^n over n >= 0 in closed form."
+    ]
+   ],
+   "example": "generating_function(1/gamma(n + 1), n, x)",
+   "page": "generating_function.md"
   },
   {
    "name": "geodesics",
@@ -3000,6 +3150,18 @@
    "page": "guide.md"
   },
   {
+   "name": "harmonicNumber",
+   "summary": "H_n or generalized H_n^(r).",
+   "usage": [
+    [
+     "harmonic_number(n, r=None)",
+     "H_n or generalized H_n^(r)."
+    ]
+   ],
+   "example": "harmonicNumber(5)",
+   "page": "harmonic_number.md"
+  },
+  {
    "name": "headQ",
    "summary": "true when the head of expr is the named head (a string).",
    "usage": [
@@ -3042,6 +3204,18 @@
    ],
    "example": "hpl(x, 0, 1)",
    "page": "hpl.md"
+  },
+  {
+   "name": "hurwitzZeta",
+   "summary": "Shifted zeta with Mathematica argument order.",
+   "usage": [
+    [
+     "hurwitz_zeta(s,a)",
+     "Shifted zeta with Mathematica argument order."
+    ]
+   ],
+   "example": "functionExpand(hurwitzZeta(2,3))",
+   "page": "hurwitz_zeta.md"
   },
   {
    "name": "hyper",
@@ -3565,10 +3739,15 @@
   },
   {
    "name": "integerDigits",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the digits of |n|, most significant first.",
+   "usage": [
+    [
+     "integer_digits(n, base=10, length=None)",
+     "the digits of |n|, most significant first."
+    ]
+   ],
+   "example": "integer_digits(255, 2)",
+   "page": "integer_digits.md"
   },
   {
    "name": "integerPartitions",
@@ -3615,6 +3794,10 @@
      "an antiderivative of f in x (no constant)."
     ],
     [
+     "integrate(f, x, assumptions=conditions, report=True)",
+     "scoped refinement plus retained input-domain and residual-assumption metadata."
+    ],
+    [
      "integrate(f, x, a, b)",
      "the definite integral from a to b (a, b may be -oo, oo)."
     ],
@@ -3629,6 +3812,14 @@
     [
      "integrate(f, x, special=False)",
      "an elementary antiderivative only; NonElementaryError with a proof when none exists."
+    ],
+    [
+     "integrate(f, x, rational_forms=\"radicals\")",
+     "logarithmic parts of rational integrals as explicit real forms whatever their size."
+    ],
+    [
+     "integrate(f, x, real=True)",
+     "logarithms of real functions that change sign written as log(u²)/2 (= log|u|): integrate(1/x, x, real=True) = log(x²)/2."
     ]
    ],
    "example": "integrate(1/(2 + cos(x)), x, 0, 2*pi)",
@@ -3636,10 +3827,19 @@
   },
   {
    "name": "interpolatingPolynomial",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "The polynomial of lowest degree through given points.",
+   "usage": [
+    [
+     "interpolating_polynomial(values, x)",
+     "the polynomial of degree below n through the values at x = 1, ..., n."
+    ],
+    [
+     "interpolating_polynomial([(x1, y1), ...], x)",
+     "the polynomial through the given points."
+    ]
+   ],
+   "example": "interpolatingPolynomial({{0, 1}, {1, 3}, {3, 2}}, x)",
+   "page": "interpolating_polynomial.md"
   },
   {
    "name": "intersection",
@@ -3763,10 +3963,15 @@
   },
   {
    "name": "jacobiSymbol",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the Jacobi symbol (n/m), m odd and positive.",
+   "usage": [
+    [
+     "jacobi_symbol(n, m)",
+     "the Jacobi symbol (n/m), m odd and positive."
+    ]
+   ],
+   "example": "jacobi_symbol(2, 15)",
+   "page": "jacobi_symbol.md"
   },
   {
    "name": "join",
@@ -3794,10 +3999,15 @@
   },
   {
    "name": "kroneckerSymbol",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the Kronecker symbol (n/m) for any integers.",
+   "usage": [
+    [
+     "kronecker_symbol(n, m)",
+     "the Kronecker symbol (n/m) for any integers."
+    ]
+   ],
+   "example": "kronecker_symbol(3, 8)",
+   "page": "kronecker_symbol.md"
   },
   {
    "name": "lam",
@@ -3884,7 +4094,7 @@
      "P_n^m(x) of type 1, 2 or 3."
     ]
    ],
-   "example": "",
+   "example": "legendreP(3, x)",
    "page": "legendreP.md"
   },
   {
@@ -3904,7 +4114,7 @@
      "Q_n^m(x) of type 1, 2 or 3."
     ]
    ],
-   "example": "",
+   "example": "diff(legendreQ(n, x), x)",
    "page": "legendreQ.md"
   },
   {
@@ -4333,10 +4543,15 @@
   },
   {
    "name": "minimalPolynomial",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the minimal polynomial over the rationals of an algebraic number, in x.",
+   "usage": [
+    [
+     "minimal_polynomial(expr, x)",
+     "the minimal polynomial over the rationals of an algebraic number, in x."
+    ]
+   ],
+   "example": "minimalPolynomial(sqrt(2) + sqrt(3), x)",
+   "page": "minimal_polynomial.md"
   },
   {
    "name": "mixed",
@@ -4544,10 +4759,15 @@
   },
   {
    "name": "moebiusMu",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the Moebius function of |n|.",
+   "usage": [
+    [
+     "moebius_mu(n)",
+     "the Moebius function of |n|."
+    ]
+   ],
+   "example": "moebius_mu(30)",
+   "page": "moebius_mu.md"
   },
   {
    "name": "most",
@@ -4643,10 +4863,15 @@
   },
   {
    "name": "nextPrime",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the k-th prime above n (below for negative k).",
+   "usage": [
+    [
+     "next_prime(n, k=1, proof=False)",
+     "the k-th prime above n (below for negative k)."
+    ]
+   ],
+   "example": "next_prime(100)",
+   "page": "next_prime.md"
   },
   {
    "name": "normal",
@@ -5038,45 +5263,111 @@
   },
   {
    "name": "polynomialGCD",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "The monic greatest common divisor of polynomials.",
+   "usage": [
+    [
+     "polynomial_gcd(f, g)",
+     "the monic gcd of two polynomials over Q (multivariate)."
+    ],
+    [
+     "polynomial_gcd(f, g, h, ...)",
+     "the gcd of several polynomials."
+    ],
+    [
+     "polynomial_gcd(f, g, modulus=p)",
+     "the gcd over F_p."
+    ]
+   ],
+   "example": "polynomialGCD(x^2 - 1, x^2 + 2 x + 1)\npolynomialGCD(x^2 - 1, x^2 - 3 x + 2, modulus -> 5)",
+   "page": "polynomial_gcd.md"
   },
   {
    "name": "polynomialLCM",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "The monic least common multiple of polynomials.",
+   "usage": [
+    [
+     "polynomial_lcm(f, g)",
+     "the monic least common multiple of two polynomials over Q (multivariate)."
+    ],
+    [
+     "polynomial_lcm(f, g, h, ...)",
+     "the lcm of several polynomials."
+    ],
+    [
+     "polynomial_lcm(f, g, modulus=p)",
+     "the lcm over F_p."
+    ]
+   ],
+   "example": "polynomial_lcm(x*y, y*z)",
+   "page": "polynomial_lcm.md"
   },
   {
    "name": "polynomialQuotient",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "The quotient of the division of two polynomials in one variable.",
+   "usage": [
+    [
+     "polynomial_quotient(p, q, x)",
+     "the quotient of the division of p by q in x."
+    ],
+    [
+     "polynomial_quotient(p, q, x, modulus=p)",
+     "the quotient over F_p."
+    ]
+   ],
+   "example": "polynomialQuotient(x^3 + 2 x + 1, x^2 - 1, x)",
+   "page": "polynomial_quotient.md"
   },
   {
    "name": "polynomialQuotientRemainder",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "Quotient and remainder of the division of two polynomials in one variable.",
+   "usage": [
+    [
+     "polynomial_quotient_remainder(p, q, x)",
+     "the pair (quotient, remainder) of the division of p by q in x."
+    ],
+    [
+     "polynomial_quotient_remainder(p, q, x, modulus=p)",
+     "the division over F_p."
+    ]
+   ],
+   "example": "# raises: division by the zero polynomial\npolynomial_quotient_remainder(x, 0, x)",
+   "page": "polynomial_quotient_remainder.md"
   },
   {
    "name": "polynomialReduce",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "Reduction of a polynomial by a list of polynomials in a monomial order.",
+   "usage": [
+    [
+     "polynomial_reduce(f, polys, gens)",
+     "(quotients, remainder) of the division of f by the list polys, in lex order."
+    ],
+    [
+     "polynomial_reduce(f, polys, gens, order='degrevlex')",
+     "in the monomial order \"lex\", \"deglex\" or \"degrevlex\"."
+    ],
+    [
+     "polynomial_reduce(f, polys, gens, groebner=True)",
+     "divides by the reduced Gröbner basis of polys (a unique normal form); the basis is returned as a third item."
+    ]
+   ],
+   "example": "polynomialReduce(x^2 y + x y^2 + y^2, {x y - 1, y^2 - 1}, {x, y}, order -> \"degrevlex\")",
+   "page": "polynomial_reduce.md"
   },
   {
    "name": "polynomialRemainder",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "The remainder of the division of two polynomials in one variable.",
+   "usage": [
+    [
+     "polynomial_remainder(p, q, x)",
+     "the remainder of the division of p by q in x."
+    ],
+    [
+     "polynomial_remainder(p, q, x, modulus=p)",
+     "the remainder over F_p."
+    ]
+   ],
+   "example": "polynomialRemainder(x^3 + 2 x + 1, x^2 - 1, x)",
+   "page": "polynomial_remainder.md"
   },
   {
    "name": "position",
@@ -5104,10 +5395,15 @@
   },
   {
    "name": "powerMod",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "a^b mod m, m positive; negative b uses the inverse.",
+   "usage": [
+    [
+     "power_mod(a, b, m)",
+     "a^b mod m, m positive; negative b uses the inverse."
+    ]
+   ],
+   "example": "power_mod(3, -1, 7)",
+   "page": "power_mod.md"
   },
   {
    "name": "powerRecurrence",
@@ -5135,24 +5431,39 @@
   },
   {
    "name": "prime",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the n-th prime, 1-based.",
+   "usage": [
+    [
+     "prime(n)",
+     "the n-th prime, 1-based."
+    ]
+   ],
+   "example": "prime(10)",
+   "page": "prime.md"
   },
   {
    "name": "primePi",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the number of primes at most x.",
+   "usage": [
+    [
+     "prime_pi(x)",
+     "the number of primes at most x."
+    ]
+   ],
+   "example": "prime_pi(1000)",
+   "page": "prime_pi.md"
   },
   {
    "name": "primeQ",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "True when |n| is prime.",
+   "usage": [
+    [
+     "prime_q(n, proof=False, details=False)",
+     "True when |n| is prime."
+    ]
+   ],
+   "example": "prime_q(561)",
+   "page": "prime_q.md"
   },
   {
    "name": "print",
@@ -5184,10 +5495,19 @@
   },
   {
    "name": "productLog",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the principal Lambert W function W_0(z).",
+   "usage": [
+    [
+     "product_log(z)",
+     "the principal Lambert W function W_0(z)."
+    ],
+    [
+     "product_log(k, z)",
+     "the branch k."
+    ]
+   ],
+   "example": "product_log(1)",
+   "page": "product_log.md"
   },
   {
    "name": "publishPlot",
@@ -5287,10 +5607,15 @@
   },
   {
    "name": "rationalizeDenominator",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "write numeric algebraic denominators over a rational denominator.",
+   "usage": [
+    [
+     "rationalize_denominator(expr, symbolic=False, report=False)",
+     "write numeric algebraic denominators over a rational denominator."
+    ]
+   ],
+   "example": "rationalizeDenominator(1/(1 + 2^(1/3)))",
+   "page": "rationalize_denominator.md"
   },
   {
    "name": "re",
@@ -5373,7 +5698,7 @@
      "the resultant of two polynomials with respect to x."
     ]
    ],
-   "example": "",
+   "example": "resultant(x^2 - a, x - b, x)",
    "page": "resultant.md"
   },
   {
@@ -5390,17 +5715,35 @@
   },
   {
    "name": "rewrite",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "e with the rule applied once, outermost first.",
+   "usage": [
+    [
+     "rewrite(e, rule)",
+     "e with the rule applied once, outermost first."
+    ],
+    [
+     "rewrite(e, {rule1, rule2, ...})",
+     "the first rule that matches at a node fires; a replaced node is not searched again."
+    ]
+   ],
+   "example": "rewrite(sin(x)^2 + sin(y)^2, sin(?t)^2 -> 1 - cos(t)^2)",
+   "page": "rewrite.md"
   },
   {
    "name": "rewriteFixpoint",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "e rewritten until it no longer changes.",
+   "usage": [
+    [
+     "rewriteFixpoint(e, rule)",
+     "e rewritten until it no longer changes."
+    ],
+    [
+     "rewriteFixpoint(e, {rules}, maxSteps)",
+     "with a budget of maxSteps passes (default 65536)."
+    ]
+   ],
+   "example": "rewriteFixpoint(f(1, 2, 3, 4), f(?a, ?b, ?r...?) -> f(a + b, r))",
+   "page": "rewriteFixpoint.md"
   },
   {
    "name": "rhs",
@@ -5488,31 +5831,55 @@
   },
   {
    "name": "root",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the k-th root of the polynomial poly (rational coefficients, one variable), as an exact algebraic number.",
+   "usage": [
+    [
+     "root(poly, k)",
+     "the k-th root of the polynomial poly (rational coefficients, one variable), as an exact algebraic number."
+    ]
+   ],
+   "example": "to_facet(r)",
+   "page": "root.md"
   },
   {
    "name": "rootIntervals",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "Exact real-root isolation of a univariate polynomial by rational intervals.",
+   "usage": [
+    [
+     "root_intervals(p, x)",
+     "the real roots of p as disjoint rational isolating intervals with multiplicities, increasing."
+    ],
+    [
+     "root_intervals(p, x, width=w)",
+     "with every interval of width at most w."
+    ]
+   ],
+   "example": "# raises: the zero polynomial\nroot_intervals(0*x, x)",
+   "page": "root_intervals.md"
   },
   {
    "name": "rootReduce",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "expr with each algebraic subexpression replaced by one exact number.",
+   "usage": [
+    [
+     "root_reduce(expr)",
+     "expr with each algebraic subexpression replaced by one exact number."
+    ]
+   ],
+   "example": "rootReduce(root(x^2 - 2, 2) - sqrt(2))",
+   "page": "root_reduce.md"
   },
   {
    "name": "roots",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "all roots of the polynomial p in x with multiplicities, exact, in root order.",
+   "usage": [
+    [
+     "roots(p, x, radicals=True)",
+     "all roots of the polynomial p in x with multiplicities, exact, in root order."
+    ]
+   ],
+   "example": "solve(x^5 - x + 1 = 0, x)",
+   "page": "roots.md"
   },
   {
    "name": "rootSum",
@@ -5568,10 +5935,15 @@
   },
   {
    "name": "rsolve",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the closed form of f(n) for a recurrence and optional initial values f(k) = v (Mathematica's RSolve).",
+   "usage": [
+    [
+     "rsolve(eqs, f(n), n, partial=False)",
+     "the closed form of f(n) for a recurrence and optional initial values f(k) = v (Mathematica's RSolve)."
+    ]
+   ],
+   "example": "rsolve({f(n+2) = f(n+1) + f(n), f(0) = 0, f(1) = 1}, f(n), n)",
+   "page": "rsolve.md"
   },
   {
    "name": "samplePlot",
@@ -5987,10 +6359,15 @@
   },
   {
    "name": "specialValues",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "Rewrites every subexpression with a tabulated exact value (zeta, polylog, Bessel, Gamma, elliptic, trig).",
+   "usage": [
+    [
+     "special_values(expr, report=False)",
+     "expr with every subexpression of known special value replaced by its exact value."
+    ]
+   ],
+   "example": "special_values(zeta(2) + zeta(-1))",
+   "page": "special_values.md"
   },
   {
    "name": "sqrt",
@@ -6015,6 +6392,18 @@
    ],
    "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nsqrtDet(g)",
    "page": "sqrtDet.md"
+  },
+  {
+   "name": "stieltjesGamma",
+   "summary": "The Stieltjes constants γ_n (Laurent coefficients of ζ at s = 1); γ_0 is Euler's constant.",
+   "usage": [
+    [
+     "stieltjesGamma(n)",
+     "the Stieltjes constant γ_n, the coefficients of the Laurent series ζ(s) = 1/(s − 1) + Σ (−1)^n γ_n (s − 1)^n / n!."
+    ]
+   ],
+   "example": "",
+   "page": "stieltjesGamma.md"
   },
   {
    "name": "stringJoin",
@@ -6062,10 +6451,23 @@
   },
   {
    "name": "subresultants",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "Principal subresultant coefficients (or the polynomials) of two polynomials.",
+   "usage": [
+    [
+     "subresultants(f, g, x)",
+     "the principal subresultant coefficients [psc_0, ..., psc_(n-1)], n = min(deg f, deg g); psc_0 is the resultant."
+    ],
+    [
+     "subresultants(f, g, x, polynomials=True)",
+     "the subresultant polynomials S_0, ..., S_(n-1)."
+    ],
+    [
+     "subresultants(f, g, x, modulus=p)",
+     "over F_p."
+    ]
+   ],
+   "example": "subresultants(expand((x - 1)*(x + 2)), expand((x - 1)*(x - 5)), x)",
+   "page": "subresultants.md"
   },
   {
    "name": "subsets",
@@ -6622,6 +7024,18 @@
    ],
    "example": "n := 10\nwhile(n > 1, n := n/2)\nn",
    "page": "while.md"
+  },
+  {
+   "name": "whittakerW",
+   "summary": "Principal Whittaker W via exp(-z/2)*z^(m+1/2)*U(m-k+1/2,1+2*m,z).",
+   "usage": [
+    [
+     "whittaker_w(k,m,z)",
+     "Principal Whittaker W via exp(-z/2)*z^(m+1/2)*U(m-k+1/2,1+2*m,z)."
+    ]
+   ],
+   "example": "whittakerW(0,1/2,z)",
+   "page": "whittaker_w.md"
   },
   {
    "name": "with",

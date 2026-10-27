@@ -1,0 +1,192 @@
+[
+  {
+    "name": "harmonic-real",
+    "python": "w.harmonic_number(r(1,3))",
+    "mathematica": "HarmonicNumber[1/3]"
+  },
+  {
+    "name": "harmonic-complex",
+    "python": "w.harmonic_number(r(1,3)+w.I/7)",
+    "mathematica": "HarmonicNumber[1/3+I/7]"
+  },
+  {
+    "name": "harmonic-order-near-one",
+    "python": "w.harmonic_number(r(2,3),1+r(1,10**40))",
+    "mathematica": "HarmonicNumber[2/3,1+10^-40]"
+  },
+  {
+    "name": "harmonic-general",
+    "python": "w.harmonic_number(r(2,3)+w.I/5,r(3,2)+w.I/7)",
+    "mathematica": "HarmonicNumber[2/3+I/5,3/2+I/7]"
+  },
+  {
+    "name": "hurwitz-real",
+    "python": "w.hurwitz_zeta(r(3,2),r(2,3))",
+    "mathematica": "HurwitzZeta[3/2,2/3]"
+  },
+  {
+    "name": "hurwitz-complex",
+    "python": "w.hurwitz_zeta(r(3,2)+w.I/9,r(2,3)+w.I/5)",
+    "mathematica": "HurwitzZeta[3/2+I/9,2/3+I/5]"
+  },
+  {
+    "name": "hurwitz-near-pole",
+    "python": "w.hurwitz_zeta(1+r(1,10**20),r(2,3))",
+    "mathematica": "HurwitzZeta[1+10^-20,2/3]"
+  },
+  {
+    "name": "stieltjes-real",
+    "python": "w.stieltjes_gamma(1,3)",
+    "mathematica": "StieltjesGamma[1,3]"
+  },
+  {
+    "name": "stieltjes-complex",
+    "python": "w.stieltjes_gamma(2,r(2,3)+w.I/5)",
+    "mathematica": "StieltjesGamma[2,2/3+I/5]"
+  },
+  {
+    "name": "barnes-real",
+    "python": "w.barnes_g(r(2,3))",
+    "mathematica": "BarnesG[2/3]"
+  },
+  {
+    "name": "barnes-complex",
+    "python": "w.barnes_g(r(-2,3)+w.I/5)",
+    "mathematica": "BarnesG[-2/3+I/5]"
+  },
+  {
+    "name": "barnes-near-zero",
+    "python": "w.barnes_g(-2+r(1,10**20))",
+    "mathematica": "BarnesG[-2+10^-20]"
+  },
+  {
+    "name": "barnes-principal-log",
+    "python": "w.log(w.barnes_g(r(-2,3)+w.I/5))",
+    "mathematica": "Log[BarnesG[-2/3+I/5]]"
+  },
+  {
+    "name": "whittaker",
+    "python": "w.whittaker_w(r(1,3),r(2,5),r(3,2)+w.I/4)",
+    "mathematica": "WhittakerW[1/3,2/5,3/2+I/4]"
+  },
+  {
+    "name": "tail-log-coefficient",
+    "python": "120*(w.harmonic_number(5)-w.EulerGamma-w.log(2))/64",
+    "mathematica": "120 (HarmonicNumber[5]-EulerGamma-Log[2])/64"
+  },
+  {
+    "name": "tail-log-squared",
+    "python": "120*((w.EulerGamma-w.harmonic_number(5)+w.log(2))**2+w.polygamma(1,6))/64",
+    "mathematica": "120 ((EulerGamma-HarmonicNumber[5]+Log[2])^2+PolyGamma[1,6])/64"
+  },
+  {
+    "name": "weak-coupling-n4",
+    "python": "-48*(2*w.zeta(3)-w.hurwitz_zeta(3,1-w.I/3)-w.hurwitz_zeta(3,1+w.I/3)-w.I/3*(w.hurwitz_zeta(4,1-w.I/3)-w.hurwitz_zeta(4,1+w.I/3)))",
+    "mathematica": "-48 (2 Zeta[3]-HurwitzZeta[3,1-I/3]-HurwitzZeta[3,1+I/3]-I/3 (HurwitzZeta[4,1-I/3]-HurwitzZeta[4,1+I/3]))"
+  },
+  {
+    "name": "liouville-upsilon",
+    "python": "w.barnes_g(r(2,3)+w.I/5)*w.barnes_g(r(4,3)-w.I/5)",
+    "mathematica": "BarnesG[2/3+I/5] BarnesG[4/3-I/5]"
+  },
+  {
+    "name": "theta1-real",
+    "python": "w.elliptic_theta(1,r(1,3),r(1,5))",
+    "mathematica": "EllipticTheta[1,1/3,1/5]"
+  },
+  {
+    "name": "theta1-negative",
+    "python": "w.elliptic_theta(1,r(1,3),-r(1,5))",
+    "mathematica": "EllipticTheta[1,1/3,-1/5]"
+  },
+  {
+    "name": "theta1-near-unit",
+    "python": "w.elliptic_theta(1,r(1,3),r(999,1000))",
+    "mathematica": "EllipticTheta[1,1/3,999/1000]"
+  },
+  {
+    "name": "theta1-cut-above",
+    "python": "w.elliptic_theta(1,r(1,3),-r(1,5)+w.I/10**12)",
+    "mathematica": "EllipticTheta[1,1/3,-1/5+I/10^12]"
+  },
+  {
+    "name": "theta1-cut-below",
+    "python": "w.elliptic_theta(1,r(1,3),-r(1,5)-w.I/10**12)",
+    "mathematica": "EllipticTheta[1,1/3,-1/5-I/10^12]"
+  },
+  {
+    "name": "theta2-real",
+    "python": "w.elliptic_theta(2,r(1,3),r(1,5))",
+    "mathematica": "EllipticTheta[2,1/3,1/5]"
+  },
+  {
+    "name": "theta2-negative",
+    "python": "w.elliptic_theta(2,r(1,3),-r(1,5))",
+    "mathematica": "EllipticTheta[2,1/3,-1/5]"
+  },
+  {
+    "name": "theta2-near-unit",
+    "python": "w.elliptic_theta(2,r(1,3),r(999,1000))",
+    "mathematica": "EllipticTheta[2,1/3,999/1000]"
+  },
+  {
+    "name": "theta2-cut-above",
+    "python": "w.elliptic_theta(2,r(1,3),-r(1,5)+w.I/10**12)",
+    "mathematica": "EllipticTheta[2,1/3,-1/5+I/10^12]"
+  },
+  {
+    "name": "theta2-cut-below",
+    "python": "w.elliptic_theta(2,r(1,3),-r(1,5)-w.I/10**12)",
+    "mathematica": "EllipticTheta[2,1/3,-1/5-I/10^12]"
+  },
+  {
+    "name": "theta3-real",
+    "python": "w.elliptic_theta(3,r(1,3),r(1,5))",
+    "mathematica": "EllipticTheta[3,1/3,1/5]"
+  },
+  {
+    "name": "theta3-negative",
+    "python": "w.elliptic_theta(3,r(1,3),-r(1,5))",
+    "mathematica": "EllipticTheta[3,1/3,-1/5]"
+  },
+  {
+    "name": "theta3-near-unit",
+    "python": "w.elliptic_theta(3,r(1,3),r(999,1000))",
+    "mathematica": "EllipticTheta[3,1/3,999/1000]"
+  },
+  {
+    "name": "theta3-cut-above",
+    "python": "w.elliptic_theta(3,r(1,3),-r(1,5)+w.I/10**12)",
+    "mathematica": "EllipticTheta[3,1/3,-1/5+I/10^12]"
+  },
+  {
+    "name": "theta3-cut-below",
+    "python": "w.elliptic_theta(3,r(1,3),-r(1,5)-w.I/10**12)",
+    "mathematica": "EllipticTheta[3,1/3,-1/5-I/10^12]"
+  },
+  {
+    "name": "theta4-real",
+    "python": "w.elliptic_theta(4,r(1,3),r(1,5))",
+    "mathematica": "EllipticTheta[4,1/3,1/5]"
+  },
+  {
+    "name": "theta4-negative",
+    "python": "w.elliptic_theta(4,r(1,3),-r(1,5))",
+    "mathematica": "EllipticTheta[4,1/3,-1/5]"
+  },
+  {
+    "name": "theta4-near-unit",
+    "python": "w.elliptic_theta(4,r(1,3),r(999,1000))",
+    "mathematica": "EllipticTheta[4,1/3,999/1000]"
+  },
+  {
+    "name": "theta4-cut-above",
+    "python": "w.elliptic_theta(4,r(1,3),-r(1,5)+w.I/10**12)",
+    "mathematica": "EllipticTheta[4,1/3,-1/5+I/10^12]"
+  },
+  {
+    "name": "theta4-cut-below",
+    "python": "w.elliptic_theta(4,r(1,3),-r(1,5)-w.I/10**12)",
+    "mathematica": "EllipticTheta[4,1/3,-1/5-I/10^12]"
+  }
+]

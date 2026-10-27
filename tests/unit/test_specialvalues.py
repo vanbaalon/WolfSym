@@ -28,7 +28,9 @@ def _expr(rule, sample):
         for f in sample:
             out = out * f
         return out
-    fn = {"Gamma": gamma, "polyLog": api.polyLog}.get(rule.head) or getattr(api, rule.head)
+    fn = {"Gamma": gamma, "polyLog": api.polyLog}.get(rule.head) or getattr(api, rule.head, None)
+    if fn is None:
+        fn = api._core.builtin_function(rule.head, sample[0].context, len(sample))
     return fn(*sample)
 
 
@@ -44,7 +46,8 @@ def _num(b):
     return mp.mpc(mp.mpf(b.real), mp.mpf(b.imag))
 
 
-_MP = {"zeta": lambda s: mp.zeta(s), "polyLog": lambda s, z: mp.polylog(s, z),
+_MP = {"zeta": lambda s: mp.zeta(s), "hurwitzZeta": lambda s, a: mp.zeta(s,a),
+       "polyLog": lambda s, z: mp.polylog(s, z),
        "besselJ": lambda n, z: mp.besselj(n, z), "besselY": lambda n, z: mp.bessely(n, z),
        "besselI": lambda n, z: mp.besseli(n, z), "besselK": lambda n, z: mp.besselk(n, z),
        "Gamma": lambda z: mp.gamma(z), "ellipticK": lambda m: mp.ellipk(m),

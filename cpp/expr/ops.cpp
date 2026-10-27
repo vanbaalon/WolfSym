@@ -1,6 +1,7 @@
 #include "core/deadline.hpp"
 #include "core/pool.hpp"
 #include "expr/ops.hpp"
+#include "physics/special.hpp"
 
 #include <exception>
 #include <thread>
@@ -282,6 +283,7 @@ Expr jacobi_partial(const CallNode& c, size_t k, Context* ctx) {
 }
 
 Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
+    if (physics::is_special(c.head)) if (Expr v = physics::partial(c, k, ctx)) return v;
     const Expr& x = c.args[0];
     auto B = [&](Builtin b, const Expr& a) { return call(ctx->builtin(b), {a}, ctx); };
     auto one = ctx->one();
