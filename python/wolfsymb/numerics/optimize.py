@@ -3,7 +3,7 @@
 Machine calculations use SciPy SLSQP; the bounded high-precision path uses
 projected damped Newton. Multistart reports candidates, never global certificates.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import random
 from functools import lru_cache
 from .. import api
@@ -25,6 +25,10 @@ class StabilityResult:
     constraint_rank: int
     working_digits: int
     certified: bool = False
+    derivative_method: str = "symbolic"
+    curvature_method: str = "symbolic"
+    derivative_error: object = None
+    curvature_error: object = None
 
 
 @dataclass(frozen=True)
@@ -40,6 +44,7 @@ class MinimumResult:
     method: str
     working_digits: int
     global_certified: bool = False
+    source_error_info: object = None
 
     @property
     def rules(self): return dict(zip(self.variables, self.point))
@@ -301,7 +306,14 @@ class _Problem:
         self.variables = (variables,) if isinstance(variables,api.Expr) else tuple(variables)
         self.n = len(self.variables)
         if not self.n or len(set(self.variables))!=self.n or any(v.kind!='symbol' for v in self.variables): raise ValueError('distinct symbolic variables required')
-        if not isinstance(objective,api.Expr): objective = api._as_expr(objective)
+        numeric=isinstance(objective,NumericFunction) or callable(objective) or hasattr(objective,'as_numeric_function')
+        source_info=getattr(objective,'error_info',None)
+        if numeric:
+            from .observable_optimize import adapt
+            objective=adapt(objective,self.n)
+            source_info=source_info if source_info is not None else getattr(objective,"error_info",None)
+        elif not isinstance(objective,api.Expr):objective=api._as_expr(objective)
+        self.source_error_info=source_info
         # Symbolic DAG parameters are exact; approximate public boundary data keep their precision.
         def real(v, locating=False):
             precision = input_precision(v)
@@ -315,6 +327,11 @@ class _Problem:
         bounds = bounds if bounds is not None else [(None,None)]*self.n
         if len(bounds)!=self.n or any(len(b)!=2 for b in bounds): raise ValueError('one bound pair per variable required')
         self.bounds = tuple(tuple(real(x) if x is not None else None for x in b) for b in bounds)
+        if numeric and objective.domain is not None:
+            domain=[tuple(real(v) if v is not None else None for v in pair) for pair in objective.domain]
+            self.bounds=tuple((max(v for v in (lo,a) if v is not None) if lo is not None or a is not None else None,
+                               min(v for v in (hi,b) if v is not None) if hi is not None or b is not None else None)
+                              for (lo,hi),(a,b) in zip(self.bounds,domain))
         if any(lo is not None and hi is not None and lo>=hi for lo,hi in self.bounds): raise ValueError('bounds must have positive width; use an equality constraint for fixed variables')
         if any(lo is not None and x<lo or hi is not None and x>hi for x,(lo,hi) in zip(self.x0,self.bounds)): raise ValueError('initial point outside bounds')
         if variable_scale is None:
@@ -325,7 +342,14 @@ class _Problem:
         if any(s<=0 for s in self.scale): raise ValueError('scales must be positive')
         self.relations = _relations(constraints)
         if digits>15 and self.relations: raise UnsupportedDomainError('multiprecision local optimization currently supports unconstrained or box-constrained objectives')
-        self.gexpr,self.hexpr,self.quadratic,self.f,self.g,self.h = _prepared_derivatives(objective,self.variables,c)
+        self.observable=None
+        if numeric:
+            from .observable_optimize import ObservableDerivatives,PreparedObservable,ObservableHessian
+            if objective.precision_limit is not None and objective.precision_limit<digits:raise UnsupportedDomainError('objective source precision is below requested precision')
+            self.observable=ObservableDerivatives(objective,self.bounds,digits)
+            self.gexpr=self.hexpr=None;self.quadratic=False
+            self.f=PreparedObservable(self.observable,'value');self.g=PreparedObservable(self.observable,'gradient');self.h=ObservableHessian(self.observable,self.n)
+        else:self.gexpr,self.hexpr,self.quadratic,self.f,self.g,self.h = _prepared_derivatives(objective,self.variables,c)
         derivatives=[_prepared_derivatives(e,self.variables,c) for _,e in self.relations]
         self.cf=[d[3] for d in derivatives]
         self.cg=[d[4] for d in derivatives]
@@ -390,6 +414,7 @@ def _stability(p,x,tol,curvature_tol):
         rank=len(rows)
         eigenvalues=list(c.eigsy(c.matrix([[H[i][j] for j in free] for i in free]),eigvals_only=True)) if free else []
     threshold=curvature_tol*max([c.mpf(1),*(abs(e) for e in eigenvalues)])
+    if p.observable is not None:threshold=max(threshold,p.observable.hessian_error*p.n*max(p.scale)**2*4)
     weak=any(kind=='ineq' and m<=tol for kind,m in zip(kinds,multipliers))
     if scaled_violation>tol: label='infeasible'
     elif residual>tol: label='nonstationary'
@@ -399,7 +424,13 @@ def _stability(p,x,tol,curvature_tol):
     elif eigenvalues and min(eigenvalues)<-threshold:
         label='saddle' if max(eigenvalues)>threshold else 'negative_tangent_curvature'
     else: label='strict_local_minimum'
-    return StabilityResult(label,c.nstr(residual,p.digits),c.nstr(violation,p.digits),c.nstr(scaled_violation,p.digits),tuple(c.nstr(e,p.digits) for e in eigenvalues),tuple(c.nstr(m,p.digits) for m in multipliers),tuple(ids),rank,p.digits)
+    derivative_method='symbolic';curvature_method='symbolic';error=None
+    if p.observable is not None:
+        derivative_method=p.observable.derivative_method;curvature_method=p.observable.curvature_method
+        error=c.nstr(p.observable.gradient_error,p.digits)
+        if p.observable.gradient_error*max(p.scale)>tol:label='unresolved_derivatives'
+        elif label=='strict_local_minimum':label='estimated_local_minimum'
+    return StabilityResult(label,c.nstr(residual,p.digits),c.nstr(violation,p.digits),c.nstr(scaled_violation,p.digits),tuple(c.nstr(e,p.digits) for e in eigenvalues),tuple(c.nstr(m,p.digits) for m in multipliers),tuple(ids),rank,p.digits,derivative_method=derivative_method,curvature_method=curvature_method,derivative_error=error,curvature_error=(c.nstr(p.observable.hessian_error,p.digits) if p.observable is not None else None))
 
 
 def _tolerances(p,tol,curvature_tol):
@@ -529,10 +560,10 @@ def find_minimum(objective, variables, initial, *, constraints=(), bounds=None, 
             else: reason='line_search_stagnation'; break
         x=p.physical(y)
     stability=_stability(p,x,tol,curvature_tol)
-    good=stability.classification in ('strict_local_minimum','unresolved_zero_modes','unresolved_critical_cone','unresolved_constraint_rank')
+    good=stability.classification in ('estimated_local_minimum','strict_local_minimum','unresolved_zero_modes','unresolved_critical_cone','unresolved_constraint_rank')
     if not good: reason+='; independent validation: '+stability.classification
     value=from_point(p.eval(p.f,x)[0],digits,c)
-    return MinimumResult(value,tuple(from_point(v,digits,c) for v in x),p.variables,good,reason,iterations,p.evaluations,stability,method,digits)
+    return MinimumResult(value,tuple(from_point(v,digits,c) for v in x),p.variables,good,reason,iterations,p.evaluations,stability,method,digits,source_error_info=p.source_error_info)
 
 
 def multistart_minimum(objective, variables, *, bounds, starts, seed, **options):
@@ -549,3 +580,33 @@ def multistart_minimum(objective, variables, *, bounds, starts, seed, **options)
     valid=[r for r in candidates if r.converged]
     best=min(valid,key=lambda r: scalar(r.value,context(max(30,r.working_digits)))) if valid else None
     return MultistartResult(best,tuple(candidates),seed,starts,tuple(tuple(b) for b in bounds))
+
+
+@dataclass(frozen=True)
+class MaximumResult(MinimumResult):
+    """Maximum candidate; signed curvature/multipliers refer to the original objective."""
+
+
+def find_maximum(objective,variables,initial,**options):
+    """Maximize by a sign transform, returning original-objective curvature."""
+    if isinstance(objective,api.Expr):negative=-objective
+    elif callable(objective) or isinstance(objective,NumericFunction) or hasattr(objective,'as_numeric_function'):
+        from .observable_optimize import adapt
+        n=1 if isinstance(variables,api.Expr) else len(variables);f=adapt(objective,n)
+        def fun(*xs,ctx):return -f._values(list(xs),ctx,min(ctx.dps,f.precision_limit or ctx.dps))[0]
+        def jac(*xs,ctx):return [[-v for v in f._jacobian(list(xs),ctx,min(ctx.dps,f.precision_limit or ctx.dps)).values[0]]]
+        supplied=f.derivative_method in ('symbolic','supplied')
+        if f.precision_limit is None:negative=NumericFunction(fun,dimension=n,precision='arbitrary',jacobian=jac if supplied else None,domain=f.domain)
+        else:
+            c=context(f.precision_limit)
+            negative=NumericFunction(lambda *xs:fun(*xs,ctx=c),dimension=n,precision=f.precision_limit,
+                jacobian=(lambda *xs:jac(*xs,ctx=c)) if supplied else None,domain=f.domain)
+        negative.error_info=getattr(objective,'error_info',getattr(f,'error_info',None))
+    else:negative=-api._as_expr(objective)
+    r=find_minimum(negative,variables,initial,**options);c=context(r.working_digits)
+    labels={'strict_local_minimum':'strict_local_maximum','estimated_local_minimum':'estimated_local_maximum','negative_tangent_curvature':'positive_tangent_curvature'}
+    stability=replace(r.stability,classification=labels.get(r.stability.classification,r.stability.classification),
+        tangent_eigenvalues=tuple(c.nstr(-c.mpf(v),r.working_digits) for v in reversed(r.stability.tangent_eigenvalues)),
+        multipliers=tuple(c.nstr(-c.mpf(v),r.working_digits) for v in r.stability.multipliers))
+    data=dict(r.__dict__);data.update(value=from_point(-scalar(r.value,c),r.working_digits,c),stability=stability,method='maximum/'+r.method)
+    return MaximumResult(**data)

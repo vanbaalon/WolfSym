@@ -1,6 +1,6 @@
 # Next numerical round: notebook workflows, missing capabilities and performance
 
-27 October 2026. Planning baseline: **`30dc40e`**. Status: **R1 implemented and validated; R2–R10 remain planned**.
+27 October 2026. Planning baseline: **`30dc40e`**. Status: **R1–R2 implemented and validated; R3–R10 remain planned**.
 See the [R1 implementation and measurements](physics-round2-r1-ode-formulations.md). This follows the original ten stages and their
 performance follow-ups. It does not reopen already completed root, interpolation,
 ODE, quadrature or spectral engines as if they were absent.
@@ -101,6 +101,8 @@ and independent left/right reference runs before timing. The source's full
 trajectory remains a separate validated-workflow claim.
 
 ### R2 — Numerical observables, interpolation and fitting
+
+**Implemented, 27 October 2026.** See the [R2 report](physics-round2-r2-observables.md) for fitting, estimated-curvature contracts, interpolation conventions, workflow validation and the remaining Mathematica performance gap.
 
 **Priority P0; medium scope; depends on R1 for cosmology fixture.** Extend the
 NumericFunction/ODEExpression protocol, optimization adapters and interpolation.
@@ -323,9 +325,11 @@ are recorded.
 
 ## Immediate next unit
 
-Implement **R2**, starting with linear-in-parameter fitting and the numerical
-observable optimization adapter. R1 now provides interior IVPs, derivative aliases,
-explicit algebraic outputs and checked nonsingular mass matrices. The short
-cosmology fixture passes at 15/30/50 digits; its full trajectory and fitting remain
-separate workflow claims. Keep R8 profiling as a bounded performance task between
-functional units, with ordinary expression output still in the benchmark set.
+Implement **R3**: compare a general multiprecision implicit stiff method against
+existing machine Radau/BDF and the supported Taylor/exponential routes, then
+strengthen event detection within its declared mathematical scope. R2 now closes
+the short cosmology solve → observable → bounded maximum/linear fit composition,
+with source refinement and explicit uncertainty limits. Its new fitting and
+interpolation APIs still trail Mathematica on the measured scaling fixtures;
+batched design evaluation, cheaper result packing and a native MP thin-factor
+backend are measured follow-up candidates, not completed speed claims.

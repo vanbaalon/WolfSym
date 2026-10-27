@@ -1,13 +1,13 @@
 # MinimumResult
 
-> `MinimumResult`  
+> `MinimumResult`
 > A local numerical candidate and independent diagnostics.
 
 *Module:* `wolfsymb`
 
 ## Details
 
-- Fields: value, point, variables, converged, reason, iterations, evaluations, stability, method, working_digits, global_certified=False. rules maps variables to NumericValue points. evaluations counts objective/derivative batches, including validation, rather than scalar arithmetic.
+- Fields: value, point, variables, converged, reason, iterations, evaluations, stability, method, working_digits, global_certified=False, source_error_info. rules maps variables to NumericValue points. evaluations counts objective/derivative batches, including validation, rather than scalar arithmetic.
 
 ## Examples
 
@@ -25,6 +25,7 @@ find_minimum((x-1)**2,x,0).global_certified
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `global_certified` | bool | `False` |  |
+| `source_error_info` | object | `None` |  |
 
 ## Errors
 

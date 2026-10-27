@@ -10,6 +10,7 @@ from .values import scalar,from_point,context,input_precision
 class ODEExpression:
     def __init__(self,expr,components,bindings=None):
         self.expr=expr;self.components=components;self.bindings=dict(bindings or {})
+        self.error_info={"source_error":None,"interpolation_error":None,"global_ode_error":"unproved"}
         self.variables=tuple(sorted(api.free_symbols(expr)-set(self.bindings),key=str))
         self.digits=min(v.solution.working_digits for v in components.values())
     def __call__(self,*values,digits=None):
@@ -51,7 +52,29 @@ class ODEExpression:
         return out if out.variables else out()
     def as_numeric_function(self):
         if len(self.variables)!=1:raise UnsupportedDomainError('ODE expression adaptation needs one remaining variable')
-        return NumericFunction(lambda x:self(x),precision=self.digits)
+        variable=self.variables[0]
+        nodes=[node for node in _nodes(self.expr) if node.kind=='call' and any(key[0]==node.name for key in self.components)]
+        domain=None
+        if all(list(node.args)==[variable] for node in nodes):
+            domains=[component.solution.domain for component in self.components.values()]
+            c=context(self.digits)
+            domain=((max((d[0] for d in domains),key=lambda v:scalar(v,c)),min((d[1] for d in domains),key=lambda v:scalar(v,c))),)
+        def argument(x):return from_point(x,self.digits,context(self.digits),source='optimizer/function evaluation point')
+        derivative=None
+        try:
+            expr=ODEExpression(api.diff(self.expr,variable),self.components,self.bindings)
+            available=True
+            for node in _nodes(expr.expr):
+                if node.kind!='call':continue
+                matches=[(k,comp) for k,comp in self.components.items() if k[0]==node.name and k[1]<=sum(node.head.orders)]
+                if matches:
+                    key,comp=max(matches,key=lambda pair:pair[0][1]);order=sum(node.head.orders)-key[1]+comp.order
+                    if order>(1 if comp.expression is not None else len(comp.jet_indices)):available=False
+            if available:derivative=lambda x:[[expr(argument(x)) if expr.variables else expr()]]
+        except UnsupportedDomainError:pass
+        f=NumericFunction(lambda x:self(argument(x)),precision=self.digits,jacobian=derivative,domain=domain)
+        f.error_info={'source_error':None,'interpolation_error':None,'global_ode_error':'unproved'}
+        return f
 
 
 def substitute_ode(expr,rules):

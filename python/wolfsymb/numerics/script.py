@@ -47,17 +47,18 @@ def script_find_root(expr,specs,*opts,report=False):
 
 
 def script_interpolation(data,*opts):
-    order=1
+    order=3
+    if len(opts)>1:raise UnsupportedDomainError('duplicate or unsupported Interpolation option')
     for opt in opts:
         if not isinstance(opt,tuple) or len(opt)!=2 or str(opt[0])!='InterpolationOrder':
-            raise UnsupportedDomainError('Interpolation supports explicit InterpolationOrder->1, or value/derivative rows for Hermite')
+            raise UnsupportedDomainError('Interpolation supports InterpolationOrder->1 or 3 and supplied-slope Hermite rows')
         order=_integer(opt[1])
     if not data:raise ValueError('empty interpolation data')
     if all(isinstance(row,list) and len(row)==3 for row in data):
         if opts and order!=3:raise UnsupportedDomainError('Hermite rows require InterpolationOrder->3')
         return interpolation([r[0] for r in data],[r[1] for r in data],derivatives=[r[2] for r in data])
-    if order!=1:raise UnsupportedDomainError('sample-only interpolation currently supports order 1; supply derivatives for cubic Hermite')
-    return interpolation(data)
+    if order not in (1,3):raise UnsupportedDomainError('sample interpolation supports orders 1 and 3')
+    return interpolation(data,method='linear' if order==1 else 'local-cubic')
 
 
 def script_bracket_root(expr,spec,*opts):
@@ -70,6 +71,7 @@ SCRIPT_FUNCTIONS={
  'bracketRoot':script_bracket_root,'interpolation':script_interpolation,
  'numericFunction':lambda e,xs:numeric_function(e,xs if isinstance(xs,list) else [xs]),
  'numericEvaluate':lambda f,x,d=15:f(*x,digits=_integer(d)) if isinstance(x,list) else f(x,digits=_integer(d)),
+ 'interpolationIntegral':lambda f,a,b,d=15:f.integrate(a,b,digits=_integer(d)),
  'interpolationDerivative':lambda f,x,d=15:f.derivative(x,digits=_integer(d)),
  'approx':lambda x,d=None:approx(x,digits=None if d is None else _integer(d)),
  'machineNumber':lambda x:approx(complex(api.evaluate(x,backend='arb',digits=17)) if api.im(x)!=0 else float(api.evaluate(x,backend='arb',digits=17))),

@@ -125,3 +125,16 @@ was imported. The authored cosmology equations/parameters credit David Andriot,
 ancillary `Solutions.nb`, reader cell 3. See the
 [implementation report](physics-round2-r1-ode-formulations.md) and
 [method credits](numerical-methods-credits.md) for affected files and validation.
+
+## R2 implementation disposition — 27 October 2026
+
+The fitting/interpolation references are now used: SciPy 1.18.1 GELSD and dense
+trust-region reflective least squares; mpmath 1.3.0 SVD; an original implementation
+of Fritsch–Butland/Moler PCHIP slopes; local Lagrange and Hermite polynomials and
+analytic piece integration. Callback curvature is explicitly estimated using
+bounded finite differences. Reusing the exact linear design eliminates a repeated
+model-evaluation pass. No new dependency or copied upstream source is introduced.
+See [R2 implementation and performance](physics-round2-r2-observables.md) and
+[authors, software versions and affected files](numerical-methods-credits.md).
+These are established baseline algorithms; the newer methods reviewed for
+R3–R10 are not claimed implemented by R2.

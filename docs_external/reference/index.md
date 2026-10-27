@@ -1004,3 +1004,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`zeta_expr`](zeta_expr.md) — exp(2 pi i/n) in nested radicals of rational numbers.
 - [`zeta_reduce`](zeta_reduce.md) — rewrites every multiple zeta value in e (expression or series) in the Data Mine basis.
 - [`zoo`](zoo.md) — complex infinity: |f| → ∞ with no known direction (a limit value).
+
+[New: numerical fitting and least squares](guide-numeric-fitting.md), with
+[local numerical maxima](find_maximum.md) and
+[declared interpolation methods](interpolation.md).

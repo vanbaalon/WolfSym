@@ -775,3 +775,14 @@ checked numerically; general DAEs remain unsupported. Interior solutions retain
 left/right branch metadata and actual domains. Python solution.outputs follows
 requested order; solution(t) preserves the first-order state vector. See
 reference/ndsolve.md and development/physics-round2-r1-ode-formulations.md.
+
+R2 numerical observables: find_minimum/find_maximum accept scalar NumericFunction,
+callbacks, interpolants and ODE observables; estimated curvature retains provenance
+and source error metadata. find_fit uses SVD for unbounded linear-in-parameter
+models at 15..200 digits; nonlinear/bounded fitting and least_squares are machine
+only. Reports retain residuals/rank/conditioning, without confidence intervals.
+interpolation keeps Python's linear default and adds cubic, local-cubic, supplied
+Hermite and real PCHIP; integrate analytically integrates pieces. Converted
+Interpolation defaults to local-cubic in the tested one-dimensional subset.
+See docs_external/development/physics-round2-r2-observables.md and
+reference/find_fit.md, least_squares.md, find_maximum.md, interpolation.md.

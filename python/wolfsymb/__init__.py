@@ -47,11 +47,12 @@ from .polytools import (RootInterval, decompose, factor_square_free, interpolati
                         polynomial_remainder, root_intervals, subresultants)   # core plan C2
 from .geometry import Metric
 from .constraints import reduce_real, find_instance, RealSet, RealInterval, WitnessResult
-from .numerics.optimize import (find_minimum, multistart_minimum, classify_extremum,
+from .numerics.fitting import find_fit, least_squares, FitResult, LeastSquaresResult
+from .numerics.optimize import (find_maximum, MaximumResult, find_minimum, multistart_minimum, classify_extremum,
                                 MinimumResult, MultistartResult, StabilityResult)
 from .numerics import (NumericValue, NumericArray, approx, numeric_array, NumericOptions,
                        NumericFunction, JacobianEstimate, numeric_function, RootResult, find_root,
-                       InterpolatingFunction, interpolation, eigensystem, eigenvalues, eigenvectors,
+                       InterpolatingFunction, InterpolationIntegral, interpolation, eigensystem, eigenvalues, eigenvectors,
                        numerical_matrix_exp, numerical_rank, SpectrumResult, HomogeneousEigenvalue, NumericalRankResult,
                        ODESystem, ODESolution, ODEEvent, solve_ivp, ndsolve, ShootingResult, shooting_solve,
                        nintegrate, QuadratureResult, Contour)

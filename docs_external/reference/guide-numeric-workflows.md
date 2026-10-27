@@ -11,7 +11,7 @@ Explicit approximate data, precision contracts, local nonlinear solves and one-d
 ## Function objects
 
 - [`numeric_function`](numeric_function.md) — Adapt exact expressions, compiled functions, callbacks or interpolants.
-- [`interpolation`](interpolation.md) — Construct a one-dimensional linear or cubic Hermite interpolant.
+- [`interpolation`](interpolation.md) — Construct a one-dimensional interpolant with a declared polynomial method.
 
 ## Local nonlinear roots
 

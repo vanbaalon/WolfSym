@@ -3,10 +3,10 @@ from .values import NumericValue, NumericArray, approx, numeric_array
 from .options import NumericOptions
 from .functions import NumericFunction, JacobianEstimate, numeric_function
 from .roots import RootResult, find_root
-from .interpolation import InterpolatingFunction, interpolation
+from .interpolation import InterpolatingFunction, InterpolationIntegral, interpolation
 
 __all__=['NumericValue','NumericArray','approx','numeric_array','NumericOptions','NumericFunction',
-         'JacobianEstimate','numeric_function','RootResult','find_root','InterpolatingFunction','interpolation']
+         'JacobianEstimate','numeric_function','RootResult','find_root','InterpolatingFunction','InterpolationIntegral','interpolation']
 
 from .spectra import (eigensystem, eigenvalues, eigenvectors, numerical_matrix_exp, numerical_rank,
                       SpectrumResult, HomogeneousEigenvalue, NumericalRankResult)
@@ -22,3 +22,6 @@ __all__ += ['ShootingResult','shooting_solve']
 
 from .quadrature import nintegrate, QuadratureResult, Contour
 __all__ += ['nintegrate','QuadratureResult','Contour']
+
+from .fitting import find_fit, least_squares, FitResult, LeastSquaresResult
+__all__ += ['find_fit','least_squares','FitResult','LeastSquaresResult']

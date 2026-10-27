@@ -448,3 +448,47 @@ Implemented in `numerics/ode_equations.py`, `ode.py`, `ode_script.py` and
   algorithms/projects in the [round-two literature ledger](physics-numerics-round2-literature.md)
   remain proposals unless separately marked implemented; this unit does not
   implement Rosenbrock/W, sensitivities, sparse coloring or GPU acceleration.
+
+## Round-two R2: numerical observables, fitting and interpolation (27 October 2026)
+
+Implemented in `numerics/fitting.py`, `observable_optimize.py`, `interpolation.py`,
+`optimize.py` and the ODE/script adapters. See the
+[R2 report](physics-round2-r2-observables.md) for checks, timings and limitations.
+
+- Linear least squares uses **SciPy 1.18.1** `linalg.lstsq(lapack_driver="gelsd")`
+  and **mpmath 1.3.0** SVD, existing optional dependencies. Credit the SciPy,
+  LAPACK and mpmath contributors; see [GELSD adapter documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.lstsq.html).
+  Singular values, rank and conditioning are retained. Reusing the evaluated
+  linear design for final residuals is a local implementation optimization,
+  not a new factorization method. Normal equations are not used.
+- Bounded nonlinear least squares calls SciPy's trust-region reflective backend.
+  Credit M. A. Branch, T. F. Coleman and Y. Li, *A Subspace, Interior, and Conjugate
+  Gradient Method for Large-Scale Bound-Constrained Minimization Problems*,
+  SIAM J. Sci. Comput. 21(1), 1–23 (1999), and the implementation contributors;
+  [SciPy's method notes and references](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html).
+  This unit uses the dense machine route, not a new sparse or MP TRF implementation.
+- Shape-preserving interpolation independently implements the published weighted
+  harmonic slopes of F. N. Fritsch and J. Butland, *A method for constructing
+  local monotone piecewise cubic interpolants*, SIAM J. Sci. Comput. 5(2),
+  300–304 (1984), [doi:10.1137/0905021](https://doi.org/10.1137/0905021),
+  and the endpoint convention described by C. Moler, *Numerical Computing with
+  MATLAB* (2004). The [SciPy PCHIP method description](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.PchipInterpolator.html)
+  supplied the formula/reference trail and an independent machine control.
+  No SciPy source code was copied. Complex PCHIP is rejected.
+- Local Newton/Lagrange polynomials, cubic Hermite pieces, analytic integration
+  of power polynomials, and bounded finite-difference stencils are established
+  methods implemented locally. Two-step discrepancies and Hessian skew are
+  estimates, never certified derivative bounds. Wolfram's
+  [Interpolation documentation](https://reference.wolfram.com/language/ref/Interpolation.html)
+  and authored Wolfbook comparisons guide the limited conversion conventions;
+  no proprietary implementation is reproduced or claimed known.
+- The short cosmology EOS/fit/maximum control extends the R1 mathematical fixture
+  credited to David Andriot, [arXiv:2505.10410v2](https://arxiv.org/abs/2505.10410v2).
+  It samples 16 points in e-fold time on [-1/4,1/4] and fits against exp(time).
+  This authored composition is not the notebook's full trajectory, original
+  sampling grid or published best-fit result.
+
+No new package or third-party source port is included. Existing SciPy BSD-3-Clause,
+mpmath BSD and bundled LAPACK notices continue to apply to their distributed
+packages; dependency use is distinct from copying code into WolfSymb. Modern
+R3–R10 candidates in the literature ledger remain proposals, including GPU work.

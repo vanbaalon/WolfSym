@@ -245,6 +245,7 @@ class ODESolution:
 class ODEComponent:
     def __init__(self,solution,index,*,jet_indices=None,expression=None,parameters=None,order=0):
         self.solution=solution;self.index=index;self.order=order
+        self.error_info={"source_error":None,"interpolation_error":None,"global_ode_error":"unproved"}
         self.jet_indices=tuple(jet_indices or (index,));self.expression=expression
         self.parameters=dict(parameters or {});self._observable=None
         if expression is not None:
@@ -275,8 +276,10 @@ class ODEComponent:
         return from_point(self._value(t,order),digits,s._c,source='ODE output; global error unproved')
     def as_numeric_function(self):
         s=self.solution
-        return NumericFunction(lambda t:self._value(t),precision=s.working_digits,
-                               jacobian=lambda t:[[self._value(t,1)]],domain=(s.domain,))
+        out=NumericFunction(lambda t:self._value(t),precision=s.working_digits,
+                            jacobian=lambda t:[[self._value(t,1)]],domain=(s.domain,))
+        out.error_info=dict(self.error_info)
+        return out
 
 
 class _MassMatrixError(NumericalPrecisionError):pass

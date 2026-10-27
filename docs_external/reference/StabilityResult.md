@@ -1,13 +1,13 @@
 # StabilityResult
 
-> `StabilityResult`  
+> `StabilityResult`
 > Separate numerical feasibility, KKT and tangent curvature evidence.
 
 *Module:* `wolfsymb`
 
 ## Details
 
-- Fields: classification, stationarity, constraint_violation, scaled_violation, tangent_eigenvalues, multipliers, active_constraints, constraint_rank, working_digits, certified=False. Working precision is not an error bound.
+- Fields: classification, stationarity, constraint_violation, scaled_violation, tangent_eigenvalues, multipliers, active_constraints, constraint_rank, working_digits, certified=False, derivative_method, curvature_method, derivative_error and curvature_error (entrywise estimates, not bounds). Working precision is not an error bound.
 
 ## Examples
 
@@ -25,6 +25,10 @@ classify_extremum(x**4,x,0).classification
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `certified` | bool | `False` |  |
+| `derivative_method` | str | `'symbolic'` |  |
+| `curvature_method` | str | `'symbolic'` |  |
+| `derivative_error` | object | `None` |  |
+| `curvature_error` | object | `None` |  |
 
 ## Errors
 

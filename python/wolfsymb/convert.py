@@ -145,10 +145,11 @@ _SAME.update({'LinearSystemValue':'linearSystemValue','LinearSystemSeries':'line
 _OPTION_START = {h: 1 for h in ("Simplify", "FullSimplify", "Refine", "FunctionExpand", "ComplexExpand", "N")}
 _OPTION_START.update({h: 2 for h in ("Integrate", "Sum", "Product", "Solve", "NSolve", "Reduce",
     "FindRoot", "Series", "Limit", "DSolve", "NDSolve", "NIntegrate", "GroebnerBasis", "Eliminate",
-    "FindMinimum", "NMinimize", "ReplaceRepeated")})
+    "FindMinimum", "FindMaximum", "NMinimize", "ReplaceRepeated")})
 _OPTION_START.update({h: 1 for h in ("LinearSolve", "NullSpace", "MatrixRank", "RowReduce", "LatticeReduce")})
 _OPTION_START.update({"CoefficientArrays": 2, "MatrixPower": 2, "SparseArray": 2})
 _OPTION_START['Interpolation']=1
+_OPTION_START['FindFit']=4
 _OPTION_CONTRACTS = {"FunctionExpand": {"Assumptions": "scoped_assumptions"}, "Simplify": {"Assumptions": "scoped_assumptions"},
                      "FullSimplify": {"Assumptions": "scoped_assumptions"},
                      "Refine": {"Assumptions": "scoped_assumptions"},
@@ -311,9 +312,27 @@ def conv(t, ctx=None):
         if head=='Reduce': call=C('reduceReal',conv(args[0]),conv(args[1]))
         else: call=C('findInstance',conv(args[0]),conv(args[1]),{'atom':'str','value':domain.lower()},*[conv(a) for a in args[3:]])
         return _with_source_domain(head,args,call)
+    if head=='FindFit':
+        if len(args)<4 or args[2].get('head')!='List' or args[3].get('atom')!='sym':
+            return _unsupported(head,t,'FindFit requires data, model, parameter list and one independent symbol','evaluation')
+        options=[];seen=set();wp=15
+        for opt in args[4:]:
+            if opt.get('head')!='Rule' or opt['args'][0].get('value') not in ('WorkingPrecision','MaxIterations','AccuracyGoal') or opt['args'][1].get('atom')!='int':
+                return _unsupported(head,t,'unsupported FindFit option','option')
+            name=opt['args'][0]['value']
+            if name in seen:return _unsupported(head,t,'duplicate FindFit option','option')
+            seen.add(name);options.append(C('->',{'atom':'str','value':name},conv(opt['args'][1])))
+            if name=='WorkingPrecision':wp=int(opt['args'][1]['value'])
+        def contains_real(node):return node.get('atom')=='real' or any(contains_real(x) for x in node.get('args',[]))
+        if wp>15 and contains_real(args[1]):return _unsupported(head,t,'high precision fit requires exact model parameters','precision')
+        def numeric_data(node):
+            if node.get('atom')=='real':return C('machineNumber',_real(node['value']))
+            if node.get('head')=='List':return C('list',*[numeric_data(x) for x in node['args']])
+            return conv(node)
+        return _with_source_domain(head,args,C('findFit',numeric_data(args[0]),*[conv(x) for x in args[1:4]],*options))
     if head=='NMinimize':
         return _unsupported(head,t,'global optimization is unsupported; use multistartMinimum with explicit bounds, starts and seed for labeled local candidates','evaluation')
-    if head=='FindMinimum':
+    if head in ('FindMinimum','FindMaximum'):
         if len(args)<2:return _unsupported(head,t,'starting points required','evaluation')
         specs=[];options=[];seen=set()
         for a in args[1:]:
@@ -328,7 +347,7 @@ def conv(t, ctx=None):
         def has_real(node):return node.get('atom')=='real' or any(has_real(a) for a in node.get('args',[]))
         wp=next((int(a['args'][1]['value']) for a in args[1:] if a.get('head')=='Rule' and a['args'][0].get('value')=='WorkingPrecision'),15)
         if wp>15 and (has_real(args[0]) or any(a.get('head')=='List' and len(a['args'])==4 and any(has_real(b) for b in a['args'][2:]) for a in args[1:])):return _unsupported(head,t,'high precision requires exact objective and constraint parameters','precision')
-        return _with_source_domain(head,args,C('findMinimum',conv(args[0]),*specs,*options))
+        return _with_source_domain(head,args,C('findMaximum' if head=='FindMaximum' else 'findMinimum',conv(args[0]),*specs,*options))
     if head == 'NIntegrate':
         return nintegrate_(args)
     if head in ('NDSolve','NDSolveValue'):
@@ -378,21 +397,21 @@ def conv(t, ctx=None):
                 if node.get('head')=='List':return C('list',*[numeric_data(a) for a in node['args']])
                 return conv(node)
             if head=='Interpolation':
-                order=options.get('InterpolationOrder')
+                order=options.get('InterpolationOrder',3)
                 if order not in (1,3):
-                    return _unsupported(head,t,'Interpolation requires explicit order 1 for samples or order 3 with supplied derivatives','option')
+                    return _unsupported(head,t,'Interpolation supports orders 1 and 3','option')
                 if len(kept)!=1 or kept[0].get('head')!='List':
                     return _unsupported(head,t,'Interpolation requires explicit one-dimensional data rows','evaluation')
                 rows=[]
                 for row in kept[0]['args']:
                     fields=row.get('args',[]) if row.get('head')=='List' else []
-                    if len(fields)!=(2 if order==1 else 3):
+                    if len(fields) not in ((2,) if order==1 else (2,3)):
                         return _unsupported(head,t,'unsupported interpolation data shape','evaluation')
                     knot=fields[0]
                     if knot.get('head')=='List':
                         if len(knot['args'])!=1:return _unsupported(head,t,'only one-dimensional interpolation is supported','evaluation')
                         knot=knot['args'][0]
-                    elif order==3:
+                    elif len(fields)==3:
                         return _unsupported(head,t,'Hermite derivative data require singleton coordinate lists','evaluation')
                     rows.append(C('list',numeric_data(knot),*[numeric_data(a) for a in fields[1:]]))
                 args_out=[C('list',*rows)]
@@ -476,9 +495,9 @@ def _source_restrictions(t):
 
 def _with_source_domain(head, args, translated):
     if head not in ("Simplify", "FullSimplify", "Refine", "Solve", "Integrate", "LinearSolve", "NullSpace",
-                    "MatrixRank", "RowReduce", "MatrixPower", "Inverse", "Det", "Reduce", "FindInstance", "FindMinimum") or not args:
+                    "MatrixRank", "RowReduce", "MatrixPower", "Inverse", "Det", "Reduce", "FindInstance", "FindMinimum", "FindMaximum", "FindFit") or not args:
         return translated
-    operand = C("List", *args[:2]) if head == "LinearSolve" else args[0]
+    operand = C("List", *args[:2]) if head == "LinearSolve" else args[1] if head == "FindFit" else args[0]
     restrictions = _source_restrictions(operand)
     def changes_scope(t):
         h = t.get("head", "").removeprefix("System`")

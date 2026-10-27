@@ -1,5 +1,6 @@
-"""One-dimensional sampled linear / supplied-slope cubic Hermite interpolation."""
-from bisect import bisect_right
+"""One-dimensional sampled polynomial interpolation with explicit methods."""
+from bisect import bisect_right, bisect_left
+from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
 from .. import api
@@ -9,8 +10,12 @@ from .functions import NumericFunction
 
 
 class InterpolatingFunction:
-    """Prepared one-dimensional linear/Hermite interpolant with explicit data precision."""
-    def __init__(self,knots,values,*,derivatives=None,extrapolation='error',source_error=None,interpolation_error=None):
+    """Prepared one-dimensional interpolant with explicit method and data precision."""
+    def __init__(self,knots,values,*,derivatives=None,method=None,extrapolation='error',source_error=None,interpolation_error=None):
+        method=('hermite' if derivatives is not None else 'linear') if method is None else method
+        if method not in ('linear','hermite','cubic','local-cubic','pchip'):raise ValueError('method must be linear, hermite, cubic, local-cubic or pchip')
+        if (method=='hermite')!=(derivatives is not None):raise ValueError('only hermite requires/accepts supplied derivatives')
+        self.method=method
         if extrapolation not in ('error','polynomial'):raise ValueError('extrapolation must be error or polynomial')
         self.knots=tuple(knots);self.data=tuple(values)
         if len(self.knots)<2 or len(self.knots)!=len(self.data):raise ValueError('need at least two knots and one value per knot')
@@ -32,7 +37,7 @@ class InterpolatingFunction:
         self.domain=(self.knots[0],self.knots[-1]);self.extrapolation=extrapolation
         self.error_info={'source_error':source_error,'interpolation_error':interpolation_error,'certified':False}
         for error in (source_error,interpolation_error):
-            if error is not None and (not check.isfinite(scalar(error,check)) or scalar(error,check)<0):raise ValueError('error estimates must be nonnegative and finite')
+            if error is not None and (not check.isfinite(scalar(error,check)) or check.im(scalar(error,check)) or scalar(error,check)<0):raise ValueError('error estimates must be nonnegative and finite')
         self._prepared={};self._native={}
 
     def _prepare(self,ctx,digits,order):
@@ -44,13 +49,14 @@ class InterpolatingFunction:
             xs=[scalar(v,ctx) for v in self.knots];ys=[[scalar(v,ctx) for v in row] for row in self._rows]
             if any(a>=b for a,b in zip(xs,xs[1:])):raise UnsupportedDomainError('knots collapse at working precision')
             ds=None if self.slopes is None else [[scalar(v,ctx) for v in row] for row in self.slopes]
+            if self.method in ('cubic','pchip'):ds=_estimated_slopes(xs,ys,ctx,self.method)
             coeffs=[]
             for i,h in enumerate(b-a for a,b in zip(xs,xs[1:])):
-                row=[]
+                api.check_abort();row=[]
                 for k,y in enumerate(ys[i]):
                     delta=(ys[i+1][k]-y)/h
                     row.append((y,delta,0,0) if ds is None else (y,ds[i][k],(3*delta-2*ds[i][k]-ds[i+1][k])/h,(ds[i][k]+ds[i+1][k]-2*delta)/(h*h)))
-                coeffs.append(row)
+                coeffs.append(_local_piece(xs,ys,i,ctx) if self.method=='local-cubic' else row)
             self._prepared[key]=(xs,coeffs)
         return self._prepared[key]
 
@@ -58,7 +64,7 @@ class InterpolatingFunction:
         xs,coeffs=self._prepare(ctx,digits,order)
         if ctx.im(x) or not ctx.isfinite(x):raise UnsupportedDomainError('interpolation argument must be finite and real')
         if self.extrapolation=='error' and (x<xs[0] or x>xs[-1]):raise UnsupportedDomainError('interpolation point outside domain')
-        i=min(max(bisect_right(xs,x)-1,0),len(xs)-2);t=x-xs[i];values=[]
+        i=min(max((bisect_left if self.method=='local-cubic' else bisect_right)(xs,x)-1,0),len(xs)-2);t=x-xs[i];values=[]
         for a,b,c,d in coeffs[i]:
             values.append(((d*t+c)*t+b)*t+a if order==0 else (3*d*t+2*c)*t+b if order==1 else 6*d*t+2*c if order==2 else 6*d)
         return values
@@ -93,14 +99,14 @@ class InterpolatingFunction:
         if self.precision_limit is not None and digits>self.precision_limit:raise UnsupportedDomainError('interpolation cannot promote source-data precision')
         if order not in (0,1,2,3):raise ValueError('supported derivative orders are 0..3')
         native=hasattr(api._core,'DoubleInterpolant') if digits<=15 else digits<=1200 and hasattr(api._core,'NFloatInterpolant')
-        native=native and bool(self._rows[0])
+        native=native and bool(self._rows[0]) and not (self.method=='local-cubic' and order)
         source='interpolant; data and interpolation errors separate'
         if native:
             if key not in self._native:
                 xs,coeffs=self._prepare(ctx,digits,order)
                 if len(self._native)>=8:self._native.clear()
                 complex_=any(ctx.im(v) for row in coeffs for c in row for v in c)
-                degree=max(0,(1 if self.slopes is None else 3)-order)
+                degree=max(0,(1 if self.method=='linear' else 3)-order)
                 packed=[]
                 for row in coeffs:
                     for a,b,c,d in row:
@@ -133,13 +139,110 @@ class InterpolatingFunction:
             return v[0] if not self.shape else v
         def j(x,*,ctx):return [[v] for v in self._values(x,ctx,ctx.dps,1)]
         if self.precision_limit is None:
-            return NumericFunction(f,shape=self.shape,precision='arbitrary',jacobian=j,
+            out=NumericFunction(f,shape=self.shape,precision='arbitrary',jacobian=j,
                                    domain=(self.domain,) if self.extrapolation=='error' else None)
-        ctx=context(self.precision_limit)
-        return NumericFunction(lambda x:f(x,ctx=ctx),shape=self.shape,precision=self.precision_limit,
-                               jacobian=lambda x:j(x,ctx=ctx),domain=(self.domain,) if self.extrapolation=='error' else None)
+        else:
+            ctx=context(self.precision_limit)
+            out=NumericFunction(lambda x:f(x,ctx=ctx),shape=self.shape,precision=self.precision_limit,
+                                jacobian=lambda x:j(x,ctx=ctx),domain=(self.domain,) if self.extrapolation=='error' else None)
+        out.error_info=dict(self.error_info)
+        return out
 
-    def __repr__(self):return f'InterpolatingFunction({"cubic Hermite" if self.slopes is not None else "linear"}, {len(self.knots)} knots, shape={self.shape}, domain={self.domain})'
+    def integrate(self,a,b,*,digits=15,report=False):
+        """Integrate the stored polynomial pieces; source/model errors remain separate."""
+        if not isinstance(digits,int) or isinstance(digits,bool) or not 2<=digits<=10000:raise ValueError('digits must be 2..10000')
+        for v in (a,b):
+            precision=input_precision(v)
+            if precision is not None and precision<digits:raise UnsupportedDomainError('integration bound has insufficient source precision')
+        c=context(digits if digits<=15 else digits+20,shared=True);xs,polys=self._prepare(c,digits,0)
+        a,b=scalar(a,c),scalar(b,c)
+        if any(c.im(v) or not c.isfinite(v) for v in (a,b)):raise ValueError('finite real integration bounds required')
+        sign=1 if b>=a else -1;lo,hi=sorted((a,b))
+        if self.extrapolation=='error' and (lo<xs[0] or hi>xs[-1]):raise UnsupportedDomainError('integration outside interpolation domain')
+        cuts=[lo,*[x for x in xs if lo<x<hi],hi];terms=[[] for _ in self._rows[0]]
+        for left,right in zip(cuts,cuts[1:]):
+            api.check_abort();i=min(max(bisect_right(xs,left)-1,0),len(xs)-2);u=left-xs[i];h=right-left
+            for out,(aa,bb,cc,dd) in zip(terms,polys[i]):
+                out.append(h*(aa+bb*(u+h/2)+cc*(u*u+u*h+h*h/3)+dd*(u**3+3*u*u*h/2+u*h*h+h**3/4)))
+        values=tuple(from_point(sign*c.fsum(row),digits,c,source='integral of interpolant; source/model errors separate') for row in terms)
+        value=NumericArray(self.shape,values) if self.shape else values[0]
+        return InterpolationIntegral(value,dict(self.error_info),digits) if report else value
+
+    def __repr__(self):return f'InterpolatingFunction({self.method}, {len(self.knots)} knots, shape={self.shape}, domain={self.domain})'
+
+
+@dataclass(frozen=True)
+class InterpolationIntegral:
+    value: object
+    error_info: dict
+    working_digits: int
+    quadrature_error: int = 0
+    roundoff_error: object = None
+    certified: bool = False
+
+
+def _local_piece(xs,ys,i,c):
+    """Local degree <=3 Lagrange polynomial, in powers of x-xs[i]."""
+    # Pick the nearest knots to the interval midpoint, always retaining both
+    # endpoints. Prefer a centered window on exact distance ties. This matches the tested 1D
+    # Mathematica default on nonuniform grids; uniform grids use centered pieces.
+    start=i;end=i+1;mid_sum=xs[i]+xs[i+1]
+    for _ in range(min(4,len(xs))-2):
+        left=mid_sum-2*xs[start-1] if start>0 else None
+        right=2*xs[end+1]-mid_sum if end+1<len(xs) else None
+        if left is not None and (right is None or left<right or left==right and start==i):start-=1
+        else:end+=1
+    ids=list(range(start,end+1))
+    rows=[]
+    for k in range(len(ys[0])):
+        divided=[ys[j][k] for j in ids];coeff=[divided[0]]
+        for order in range(1,len(ids)):
+            divided=[(divided[j+1]-divided[j])/(xs[ids[j+order]]-xs[ids[j]]) for j in range(len(divided)-1)]
+            coeff.append(divided[0])
+        poly=[coeff[-1]]
+        for j in range(len(ids)-2,-1,-1):
+            offset=xs[ids[j]]-xs[i];out=[c.zero]*(len(poly)+1)
+            for power,value in enumerate(poly):out[power]-=offset*value;out[power+1]+=value
+            out[0]+=coeff[j];poly=out
+        poly[0]=ys[i][k];rows.append(tuple(poly+[c.zero]*(4-len(poly))))
+    return rows
+
+
+def _estimated_slopes(xs,ys,c,method):
+    """Original implementation of local polynomial slopes / Fritsch–Butland PCHIP."""
+    n=len(xs);width=len(ys[0]);out=[[c.zero]*width for _ in xs]
+    if method=='cubic':
+        # Differentiate the local interpolating polynomial at each knot. Four
+        # knots reproduce a cubic; small tables reduce to quadratic/linear.
+        for i,x in enumerate(xs):
+            api.check_abort();start=min(max(i-1,0),max(0,n-4));ids=list(range(start,min(start+4,n)))
+            weights=[]
+            for j in ids:
+                if j==i:weight=sum(1/(x-xs[k]) for k in ids if k!=i)
+                else:
+                    weight=1/(xs[j]-x)
+                    for k in ids:
+                        if k not in (i,j):weight*=(x-xs[k])/(xs[j]-xs[k])
+                weights.append(weight)
+            out[i]=[sum(weight*ys[j][k] for j,weight in zip(ids,weights)) for k in range(width)]
+        return out
+    if any(c.im(v) for row in ys for v in row):raise UnsupportedDomainError('PCHIP requires real data; use cubic or Hermite for complex values')
+    hs=[b-a for a,b in zip(xs,xs[1:])]
+    for k in range(width):
+        delta=[(ys[i+1][k]-ys[i][k])/hs[i] for i in range(n-1)]
+        if n==2:out[0][k]=out[1][k]=delta[0];continue
+        for i in range(1,n-1):
+            api.check_abort();a,b=delta[i-1:i+1]
+            if a*b<=0:out[i][k]=c.zero
+            else:
+                w1=2*hs[i]+hs[i-1];w2=hs[i]+2*hs[i-1]
+                out[i][k]=(w1+w2)/(w1/a+w2/b)
+        for i,h0,h1,m0,m1 in [(0,hs[0],hs[1],delta[0],delta[1]),(n-1,hs[-1],hs[-2],delta[-1],delta[-2])]:
+            slope=((2*h0+h1)*m0-h0*m1)/(h0+h1)
+            if slope*m0<=0:slope=c.zero
+            elif m0*m1<=0 and abs(slope)>3*abs(m0):slope=3*m0
+            out[i][k]=slope
+    return out
 
 
 def interpolation(knots,values=None,**kwargs):

@@ -272,3 +272,12 @@ coverage, six older option-example gaps, and an undefined `s` in the definite
 integration guide. Numerical result classes now resolve to their documented
 factory/reference pages; result-only linear diagnostics are explicitly exempt
 from constructor-option examples, following the existing Ball metadata rule.
+
+
+## Round-two numerical compositions
+
+[R2 observables, fitting and interpolation](physics-round2-r2-observables.md) adds
+SVD fitting, bounded machine residual minimization, numerical-observable extrema
+and declared interpolant methods/integration. It measures linear-design residual
+reuse on 16/256/4096 samples and reports the remaining Mathematica gap explicitly.
+No GPU backend or new native dependency is introduced.

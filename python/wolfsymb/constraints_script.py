@@ -76,7 +76,7 @@ def held_instance(it,args,env,attrs):
     return [[Rule((v,x)) for v,x in row.items()] for row in result.witnesses]
 
 
-def held_minimum(it,args,env,attrs):
+def held_minimum(it,args,env,attrs,*,maximum=False):
     variables=[];specs=[];opts=[]
     for a in args[1:]:
         if a.get('head')=='list' and not opts:
@@ -101,8 +101,9 @@ def held_minimum(it,args,env,attrs):
             if not 1<=value<=200:raise ValueError('AccuracyGoal must be 1..200')
             value='1e-'+str(value)
         options[names[name]]=value
-    r=find_minimum(objective,variables,initial,constraints=constraints,bounds=bounds,**options)
-    if not r.converged or r.stability.classification!='strict_local_minimum':
+    from .numerics.optimize import find_maximum
+    r=(find_maximum if maximum else find_minimum)(objective,variables,initial,constraints=constraints,bounds=bounds,**options)
+    if not r.converged or r.stability.classification not in (('strict_local_maximum','estimated_local_maximum') if maximum else ('strict_local_minimum','estimated_local_minimum')):
         raise NumericalPrecisionError('FindMinimum: '+r.reason+'; '+r.stability.classification+'; use the Python report to inspect unresolved candidates')
     from .script import Rule
     return [r.value,[Rule((v,x)) for v,x in r.rules.items()]]
@@ -112,5 +113,31 @@ def script_multistart(objective,variables,bounds,starts,seed):
     return multistart_minimum(objective,variables,bounds=bounds,starts=int(str(starts)),seed=int(str(seed)))
 
 
-SPECIAL_FUNCTIONS={'reduceReal':held_reduce,'findInstance':held_instance,'findMinimum':held_minimum}
+def held_fit(it,args,env,attrs):
+    from .numerics.fitting import find_fit
+    from .assumptions import _SOURCE_DOMAIN
+    if _SOURCE_DOMAIN.get():raise UnsupportedDomainError('FindFit source exclusions require an explicit domain reformulation')
+    from .script import Rule
+    if len(args)<4 or args[2].get('head')!='list':raise ValueError('findFit(data,model,{parameters},variable) required')
+    parameters=[];initial=[];located=False
+    for item in args[2]['args']:
+        if item.get('head')=='list':
+            if len(item['args'])!=2:raise UnsupportedDomainError('fit parameter specification is {p,initial}')
+            name,guess=item['args'];initial.append(it.eval(guess,env));located=True
+        else:name=item;initial.append(1)
+        parameters.extend(_vars(name))
+    independent=_vars(args[3])
+    if len(independent)!=1:raise UnsupportedDomainError('findFit supports one independent variable')
+    local=_scope(it,env,[*parameters,*independent]);options={}
+    for item in args[4:]:
+        rule=it.eval(item,env);name=str(rule[0]);value=int(str(rule[1]))
+        names={'WorkingPrecision':'digits','MaxIterations':'max_evaluations','AccuracyGoal':'tol'}
+        if name not in names or names[name] in options:raise UnsupportedDomainError('unsupported or duplicate FindFit option')
+        options[names[name]]='1e-'+str(value) if name=='AccuracyGoal' else value
+    result=find_fit(it.eval(args[0],env),it.eval(args[1],local),parameters,independent[0],initial=initial if located else None,**options)
+    if not result.converged:raise NumericalPrecisionError('FindFit: '+result.reason)
+    return [Rule((p,x)) for p,x in result.rules.items()]
+
+
+SPECIAL_FUNCTIONS={'reduceReal':held_reduce,'findInstance':held_instance,'findFit':held_fit,'findMinimum':held_minimum,'findMaximum':lambda it,a,e,attrs:held_minimum(it,a,e,attrs,maximum=True)}
 SCRIPT_FUNCTIONS={'multistartMinimum':script_multistart}
