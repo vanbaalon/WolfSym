@@ -1,5 +1,6 @@
 """JSON control declarations and validation, shared by parent and worker."""
 from fractions import Fraction
+from dataclasses import dataclass
 import re
 import math
 from types import MappingProxyType
@@ -74,11 +75,24 @@ def declaration(kind, value, *, label, policy, minimum=None, maximum=None, step=
     return spec
 
 
+@dataclass(frozen=True)
 class ControlState:
     """Immutable values applied at one explicit checkpoint, not requested edits."""
+    values: object
+    revision: int
+    _changed: object
+    _presses: object
+
     def __init__(self, values, revision, changed, presses):
-        self.values=MappingProxyType(dict(values));self.revision=revision
-        self._changed=frozenset(changed);self._presses=MappingProxyType(dict(presses))
+        object.__setattr__(self, 'values', MappingProxyType(dict(values)))
+        object.__setattr__(self, 'revision', revision)
+        object.__setattr__(self, '_changed', frozenset(changed))
+        object.__setattr__(self, '_presses', MappingProxyType(dict(presses)))
     def __getitem__(self,key):return self.values[key]
     def changed(self,key):return key in self._changed
     def pressed(self,key):return self._presses.get(key,0)
+
+
+class Stopped(BaseException):
+    """Cooperative cancellation, optionally carrying a bounded partial result."""
+    partial = None

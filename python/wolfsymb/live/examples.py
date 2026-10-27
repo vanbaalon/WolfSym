@@ -23,3 +23,29 @@ def driven_oscillator(steps=1000,delay=.005,*,canvas):
             canvas.progress((i+1)/steps);canvas.flush()
         if delay:time.sleep(delay)
     return {'t':steps*dt,'x':x,'v':v,'steps':steps,'marks':marks}
+
+
+def adaptive_oscillator(end=100., max_step=.01, *, canvas):
+    """Static harmonic IVP, retaining the adaptive state through pause/resume."""
+    from ..numerics.steppers import ODEStepper
+    from .jobs import run_ode
+    canvas.text('method', 'DOP853 harmonic oscillator; controls act between accepted steps')
+    stepper = ODEStepper(lambda t, y: [y[1], -y[0]], (0., end), [1., 0.],
+                         max_step=max_step)
+    return run_ode(stepper, canvas=canvas)
+
+
+def oscillator_scan(points=None, *, canvas):
+    """Each frequency is a fresh IVP; duration edits affect the next point only."""
+    from ..numerics.steppers import ODEStepper
+    from .jobs import parameter_scan
+    if points is None:points = [i/20 for i in range(1, 101)]
+    canvas.number('duration', value=10., minimum=1., maximum=100.,
+                  policy='algorithm', label='Duration for the next frequency')
+    def observable(frequency, controls):
+        solver = ODEStepper(lambda t, y: [y[1], -frequency*frequency*y[0]],
+                            (0., controls['duration']), [1., 0.])
+        while solver.status == 'running':solver.step()
+        if solver.status != 'completed':raise RuntimeError(solver.message)
+        return solver.state.y[0]
+    return parameter_scan(observable, points, canvas=canvas)

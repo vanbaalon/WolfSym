@@ -706,3 +706,22 @@ VS Code APIs and a test-owned DOM driver; it adds no production eval/test comman
 and installs no extension. A separately selected Python environment supplies the
 N2 workers. No Microsoft/Wolfbook source was copied. Native smoke coverage is
 macOS ARM64 / VS Code 1.142.0; it does not qualify a Wolfbook or WolfSymb release.
+
+
+## N3a accepted-step numerical jobs (27 October 2026)
+
+- [SciPy DOP853 public solver API](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.DOP853.html)
+  and [RK45 API](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.RK45.html)
+  supply the actual step implementations through the installed SciPy dependency
+  (BSD-3-Clause). We call public `step()` and diagnostic attributes; no code or
+  coefficients were copied or vendored. SciPy DOP853 credits E. Hairer, S. P.
+  Nørsett and G. Wanner, *Solving Ordinary Differential Equations I: Nonstiff
+  Problems*, and Hairer's original DOP853 implementation.
+- RK45 uses the Dormand–Prince embedded pair: J. R. Dormand and P. J. Prince,
+  “A family of embedded Runge-Kutta formulae”, JCAM 6 (1980), 19–26, as cited
+  in SciPy's primary documentation. This packet is lifecycle/observation work,
+  not a new integrator or implementation of a recently proposed algorithm.
+- The authored wrapper adds immutable accepted states, bounded traces,
+  checkpointed job control, revision-labelled scans and explicit partial results.
+  The [delivery report](physics-n3-steppable-jobs.md) states unsupported features,
+  measured overhead and the remaining Mathematica performance gap.

@@ -1,0 +1,135 @@
+{
+  "python": "3.14.6",
+  "scipy": "1.18.1",
+  "numpy": "2.5.4",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "timing_scope": "warm in-process endpoint; live includes actual command-file reads and coalesced snapshot writes, excludes process launch and browser",
+  "cases": [
+    {
+      "end": 10.0,
+      "max_step": 0.02,
+      "rtol": 1e-09,
+      "atol": 1e-12,
+      "results": {
+        "scipy_public_step": {
+          "seconds": [
+            0.00960170803591609,
+            0.009515375131741166,
+            0.009627458872273564,
+            0.009664834011346102,
+            0.009377208072692156
+          ],
+          "median_seconds": 0.00960170803591609,
+          "endpoint": [
+            -0.8390715290764527,
+            0.5440211108893703
+          ],
+          "max_absolute_error": 5.551115123125783e-16
+        },
+        "stepper": {
+          "seconds": [
+            0.01475416705943644,
+            0.014515249989926815,
+            0.014600540976971388,
+            0.014327750075608492,
+            0.014517333125695586
+          ],
+          "median_seconds": 0.014517333125695586,
+          "endpoint": [
+            -0.8390715290764527,
+            0.5440211108893703
+          ],
+          "max_absolute_error": 5.551115123125783e-16
+        },
+        "live_checkpoint_file": {
+          "seconds": [
+            0.02730974997393787,
+            0.027215583017095923,
+            0.026708540972322226,
+            0.02651970903389156,
+            0.027095041936263442
+          ],
+          "median_seconds": 0.027095041936263442,
+          "endpoint": [
+            -0.8390715290764527,
+            0.5440211108893703
+          ],
+          "max_absolute_error": 5.551115123125783e-16
+        }
+      }
+    },
+    {
+      "end": 100.0,
+      "max_step": 0.02,
+      "rtol": 1e-09,
+      "atol": 1e-12,
+      "results": {
+        "scipy_public_step": {
+          "seconds": [
+            0.09620074997656047,
+            0.09572462481446564,
+            0.09524004091508687,
+            0.09642579196952283,
+            0.09662004187703133
+          ],
+          "median_seconds": 0.09620074997656047,
+          "endpoint": [
+            0.8623188722876852,
+            0.5063656411097527
+          ],
+          "max_absolute_error": 6.106226635438361e-15
+        },
+        "stepper": {
+          "seconds": [
+            0.14604658307507634,
+            0.1465391661040485,
+            0.1496967920102179,
+            0.14778612507507205,
+            0.1453210839536041
+          ],
+          "median_seconds": 0.1465391661040485,
+          "endpoint": [
+            0.8623188722876852,
+            0.5063656411097527
+          ],
+          "max_absolute_error": 6.106226635438361e-15
+        },
+        "live_checkpoint_file": {
+          "seconds": [
+            0.2667293339036405,
+            0.2672787078190595,
+            0.26761891692876816,
+            0.2691614171490073,
+            0.26647662511095405
+          ],
+          "median_seconds": 0.2672787078190595,
+          "endpoint": [
+            0.8623188722876852,
+            0.5063656411097527
+          ],
+          "max_absolute_error": 6.106226635438361e-15
+        }
+      }
+    }
+  ],
+  "storage": [
+    {
+      "accepted_steps": 1001,
+      "retained_points": 64,
+      "traced_current_bytes": 26336,
+      "traced_peak_bytes": 27650
+    },
+    {
+      "accepted_steps": 10000,
+      "retained_points": 64,
+      "traced_current_bytes": 26368,
+      "traced_peak_bytes": 27682
+    }
+  ],
+  "sha256": {
+    "tests/benchmarks/physics_n3_jobs.py": "95c0a0a0b34f4aa9c6487dbb6b01d45c8fcc6b58a30ff8e785c11a9c9f87f250",
+    "python/wolfsymb/numerics/steppers.py": "d13b28af1d51e68023351119be8479193e631afecd53fe51fe75d23714d0b803",
+    "python/wolfsymb/live/jobs.py": "c412ced644c6f865d3daecd6ae171e4e543ad20032ff710a0155e5de3b7bc772",
+    "python/wolfsymb/live/worker.py": "e3f5d7e2089ec050a740b431f389ab2848191f338fe75102d5caa23c017f298c"
+  }
+}

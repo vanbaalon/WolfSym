@@ -1,0 +1,31 @@
+{
+  "vscode": "1.142.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "checks": [
+    "isolated trusted host; no Wolfbook extension loaded",
+    "real webview resource/CSP/message path; pause/edit/resume; stable control DOM",
+    "closing one of two real panels preserves run",
+    "last-view cancellation isolates the other run",
+    "twelve real panel disposal cycles",
+    "idempotent closeAll detaches and disposes native panels"
+  ],
+  "backend": "actual separately started N2 workers",
+  "ui_driver": "test-owned nonce script clicking production controls; real VS Code message API",
+  "cleanup": {
+    "workers_reaped": true,
+    "host_closed": true,
+    "editor_exited": true
+  },
+  "scope": "Updated N3 runtime with existing driven-oscillator fixture; compatibility regression, not native N3 numerical UI or Wolfbook qualification",
+  "sha256": {
+    "python/wolfsymb/live/worker.py": "4ee33619cdda0d109c677574c1c2eaa46da3d5dc469109b59576fe8675f57c0f",
+    "python/wolfsymb/live/runtime.py": "22257f85687a419aebcf220d36a6449a4a3dc9888e38ad66e49c4651277a98ce",
+    "python/wolfsymb/live/controls.py": "d9c4f5a4cd871a8f8f0edc94d27e9656589d732ed1b638bb8f78d40fb9f06e6f",
+    "tools/live-run-adapter-lab/extension.cjs": "a848279675b5ca0704317d5c4455036d267491e9a6ffa14e0dca07a2aabd69c7",
+    "tools/live-run-adapter-lab/transport.cjs": "6a3913a07bf911d7647d7dae0f15f256f896a03f99bcfe49ce9635691f0ccf57",
+    "tools/live-run-adapter-lab/test/native-suite.cjs": "76fdaff4f0b3633409b13cba8096b14365ee65c6f4913139ee6eb8f52b8ca41f",
+    "tools/live-run-adapter-lab/test/native-backend.py": "f7cfd44cddf45c0d23658d49194e55df3ba6f2246330ff7f27651176a30628b7",
+    "tools/live-run-adapter-lab/test/run-native.cjs": "55ea05c55cfbbbd0f72e69983f5344afa3cb3737c6b0e15fbf90485a7d3fed22"
+  }
+}

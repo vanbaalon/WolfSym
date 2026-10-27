@@ -20,9 +20,11 @@ renderer code. It uses the versioned snapshot/command contract through a local
 capability retained only by the extension host. Packaging and publishing scripts
 are deliberately blocked; no VSIX was built or installed.
 
-Nine Node tests pass, plus a Chromium test against an actual N2 backend for
+Eleven Node tests pass, plus a Chromium test against an actual N2 backend for
 attach, pause, an atomic edit, resume and stop. The VS Code message API is
-simulated in that original browser harness. A separate native suite now passes
+simulated in that original browser harness. The N3a failure suite additionally
+checks malformed/truncated/oversized replies, freezing on disconnect and command
+abort during disposal. A separate native suite now passes
 in VS Code 1.142.0 on macOS ARM64, using real webviews and N2 workers in a private
 profile ([receipt](../../tools/live-run-adapter-lab/test/native-receipt.json)).
 It checks shared panels, run isolation and disposal, and verifies worker/host/editor

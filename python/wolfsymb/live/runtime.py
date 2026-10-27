@@ -50,7 +50,7 @@ class LiveRun:
         initial=LiveCanvas(title=title,max_bytes=max_bytes).snapshot()
         self.id=initial['run_id'];self.session=session;self._lock=threading.RLock()
         self._sequence=0;self._revision=0;self._commands=[];self._by_id={};self._stop=None
-        self._state='created';self._error=None;self._result=None;self._has_result=False
+        self._state='created';self._error=None;self._result=None;self._has_result=False;self._partial=None;self._has_partial=False
         self._frame=dict(canvas=initial,controls={},revision=0,phase='running',receipts=[],history=[])
         self._mtime=None;self._closed=False;self._views={};self._ever_view=False
         self._last_view=time.monotonic();self._deadline=time.monotonic()+wall_seconds
@@ -107,6 +107,10 @@ class LiveRun:
         if self._state=='completed' and p.exists():
             if p.stat().st_size>self._max_result+32:raise ValueError('result budget exceeded')
             self._result=json.loads(p.read_text())['value'];self._has_result=True
+        p=self.folder/'partial.json'
+        if self._state=='cancelled' and p.exists():
+            if p.stat().st_size>self._max_result+32:raise ValueError('partial result budget exceeded')
+            self._partial=json.loads(p.read_text())['value'];self._has_partial=True
         p=self.folder/'error.json'
         if p.exists() and p.stat().st_size<=32768:self._error=json.loads(p.read_text())['error']
         self._sequence+=1
@@ -208,7 +212,7 @@ class LiveRun:
                 state=self._state,requested_revision=self._revision,applied_revision=self._frame['revision'],
                 controls=self._frame['controls'],canvas=self._frame['canvas'],history=self._frame['history'],
                 provenance={**self._provenance,**self._frame.get('provenance',{})},
-                commands=list(self._by_id.values()),stop=self._stop,error=self._error,result_available=self._has_result),
+                commands=list(self._by_id.values()),stop=self._stop,error=self._error,result_available=self._has_result,partial_result_available=self._has_partial),
                 self._max_bytes+1024*1024)
 
     def wait(self,timeout=None):
@@ -220,6 +224,16 @@ class LiveRun:
         self.wait(timeout)
         if not self._has_result:raise RuntimeError(self._error or 'run has no completed result')
         return copy.deepcopy(self._result)
+
+    def partial_result(self,timeout=None):
+        """Return cooperative-stop data explicitly; never masquerade as completion.
+
+        No partial result is promised after a crash, hard kill or worker deadline.
+        The bounded result remains available after close(), like result().
+        """
+        self.wait(timeout)
+        if not self._has_partial:raise RuntimeError(self._error or 'run has no cooperative partial result')
+        return copy.deepcopy(self._partial)
 
     def attach(self,view_id):
         if not isinstance(view_id,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',view_id):raise ValueError('invalid view ID')

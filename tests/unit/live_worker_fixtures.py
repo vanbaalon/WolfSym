@@ -19,3 +19,19 @@ def precision(*,canvas):
         canvas.metric('value',values['mp']);canvas.flush()
         time.sleep(.01)
     return values['mp']
+
+
+def slow_scan(*, canvas):
+    from wolfsymb.live.jobs import parameter_scan
+    canvas.number('scale', value=1., minimum=0., maximum=10., policy='algorithm')
+    def value(point, controls):
+        time.sleep(.02)
+        return point*controls['scale']
+    return parameter_scan(value, list(range(40)), canvas=canvas)
+
+
+def oversized_partial(*, canvas):
+    from wolfsymb.live.controls import Stopped
+    error = Stopped()
+    error.partial = 'x'*10000
+    raise error

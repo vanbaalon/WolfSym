@@ -10,10 +10,7 @@ import time
 import traceback
 
 from . import LiveCanvas, SnapshotFileSink, _json, _label
-from .controls import ControlState, declaration, validate_value
-
-
-class Stopped(BaseException):pass
+from .controls import ControlState, declaration, validate_value, Stopped
 
 
 class WorkerCanvas(LiveCanvas):
@@ -25,6 +22,7 @@ class WorkerCanvas(LiveCanvas):
         self.sink=self
         self._output=SnapshotFileSink(folder/'state.json')
         self._parent=config['parent_pid']
+        self._command_stamp=None;self._quiet_state=None
 
     def write(self,snapshot):
         self._output.write(dict(canvas=snapshot,controls=self.controls,revision=self.revision,
@@ -55,7 +53,15 @@ class WorkerCanvas(LiveCanvas):
         self._declared=True;changed=set();presses={}
         while True:
             if os.getppid()!=self._parent:raise Stopped()
-            commands=json.loads((self.folder/'commands.json').read_text())
+            mailbox=self.folder/'commands.json'
+            stat=mailbox.stat();stamp=(stat.st_ino,stat.st_mtime_ns,stat.st_size)
+            # Parent atomically replaces the mailbox. Unchanged files need neither
+            # JSON parsing nor replay of the bounded command history at every step.
+            if stamp==self._command_stamp and self.phase=='running' and self._quiet_state is not None:
+                self.flush()
+                return self._quiet_state
+            commands=json.loads(mailbox.read_text())
+            self._command_stamp=stamp
             if commands['run_id']!=self.run_id:raise RuntimeError('wrong run mailbox')
             if commands['stop']:
                 self.phase='cancelled';raise Stopped()
@@ -83,7 +89,9 @@ class WorkerCanvas(LiveCanvas):
             self._first=False
             if self.phase!='paused':break
             time.sleep(.02)
-        return ControlState({k:v['value'] for k,v in self.controls.items()},self.revision,changed,presses)
+        values={k:v['value'] for k,v in self.controls.items()}
+        self._quiet_state=ControlState(values,self.revision,(),{})
+        return ControlState(values,self.revision,changed,presses)
 
     def flush(self,*,force=False):
         # Control/status acknowledgements need a fresh frame even with no plot changes.
@@ -115,7 +123,14 @@ def main(folder):
         if len(encoded)>config['max_result_bytes']:raise ValueError('result exceeds JSON transfer budget')
         SnapshotFileSink(folder/'result.json').write({'value':result})
         c.phase='completed';c.finish()
-    except Stopped:
+    except Stopped as stopped:
+        if stopped.partial is not None:
+            try:
+                encoded=_json(stopped.partial)
+                if len(encoded)>config['max_result_bytes']:raise ValueError('partial result exceeds JSON transfer budget')
+                SnapshotFileSink(folder/'partial.json').write({'value':stopped.partial})
+            except Exception as error:
+                SnapshotFileSink(folder/'error.json').write({'error':f'Partial result unavailable: {str(error)[:1000]}'})
         c.phase='cancelled';c.finish(status='cancelled')
     except BaseException as error:
         # Bound error text; do not retain an unbounded traceback or stdout stream.

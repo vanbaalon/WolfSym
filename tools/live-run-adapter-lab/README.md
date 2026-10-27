@@ -146,3 +146,11 @@ rather than retaining every disposed panel; repeat close calls await the same
 in-flight detach attempt. Unit tests exercise 30 disposal cycles, trust/capacity
 checks and rejection after deactivation. These are regression tests, not a
 long-duration memory qualification. Packaging/publishing remain blocked.
+
+
+Additional N3a failure checks: run
+`node --test tools/live-run-adapter-lab/test/*.test.cjs` from the repository root.
+The 11 tests cover malformed, oversized and truncated transport replies, retaining
+a frozen last snapshot after failure, and aborting a command during disposal.
+These are Node transport tests; they do not extend the native receipt to Wolfbook
+compatibility or complete the long-duration lifecycle/release matrix.

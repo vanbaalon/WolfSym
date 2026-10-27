@@ -1,0 +1,41 @@
+{
+	"version":"15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+	"system":"MacOSX-ARM64",
+	"scope":"warm NDSolveValue endpoint, no UI; dense solution internally retained; automatic method",
+	"cases":[
+		{
+			"end":1.0e1,
+			"max_step":2.0e-2,
+			"seconds":[
+				7.38e-4,
+				6.2e-4,
+				5.59e-4,
+				5.14e-4,
+				5.05e-4
+			],
+			"median_seconds":5.59e-4,
+			"endpoint":[
+				-0.8390715294354968,
+				0.5440211118548803
+			],
+			"max_absolute_error":9.655105603911807e-10
+		},
+		{
+			"end":1.0e2,
+			"max_step":2.0e-2,
+			"seconds":[
+				2.931e-3,
+				2.838e-3,
+				2.649e-3,
+				2.572e-3,
+				2.478e-3
+			],
+			"median_seconds":2.649e-3,
+			"endpoint":[
+				0.8623188733122701,
+				0.5063656409986469
+			],
+			"max_absolute_error":1.0245861936653e-9
+		}
+	]
+}

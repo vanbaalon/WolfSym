@@ -17,7 +17,8 @@ Completing this list does not automatically authorize publication.
 - [ ] Full multi-view lifecycle matrix (native two-run/peer-close/basic disposal
       cases pass); remaining hidden/suspended views,
       lost heartbeat, reconnect races, commands during shutdown and resource caps.
-- [ ] Malformed/oversized/truncated responses, repeated IDs, protocol/version
+- [ ] Full failure matrix (Node malformed/oversized/truncated/frozen-view and
+      command-abort checks pass); repeated IDs, protocol/version
       incompatibility, rejected edits, backend crash and rollback to a frozen view.
 - [ ] Long-duration memory/worker-count soak and idle CPU/polling measurements.
 - [ ] Keyboard/screen-reader/high-contrast/zoom tests in actual VS Code themes.

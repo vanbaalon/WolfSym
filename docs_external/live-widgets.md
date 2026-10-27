@@ -84,8 +84,8 @@ Declare controls before the first checkpoint. Supported kinds are `slider`,
 readable `label` and an explicit mathematical policy: `observation`, `algorithm`
 or `driven`. These labels do not automatically modify a solver, invalidate its
 caches or restart a static problem; the function must implement the stated
-semantics. For a new static problem, start a new run. N3 will add numerical
-stepper adapters.
+semantics. For a new static problem, start a new run. [N3a](development/physics-n3-steppable-jobs.md) now provides machine ODE
+stepping and next-point parameter scans.
 
 `checkpoint(at=...)` is an explicit safe point. It returns immutable applied
 values, `revision`, `changed(key)` and the new button count `pressed(key)`.
@@ -168,6 +168,24 @@ hash. It also distinguishes an available final result from partial display data.
 `run.to_html()` is an offline frozen export with current control values, canvas
 and embedded run metadata. It has no live controls, transport token or automatic
 reconnect. Notebook/widget comm support is not inferred from HTML display.
+
+## Numerical jobs and partial results
+
+Run `python examples/live_numerical_job.py ode` (or `scan`) for an initially
+paused adaptive trajectory or frequency scan. The example prints a local URL;
+attach and Resume before its deadline. ODE pause/resume retains the same adaptive
+state. Scan edits apply to the next point and are recorded per point.
+
+After `run.stop()` and `run.wait()`, check `snapshot["partial_result_available"]`.
+When true, `run.partial_result()` returns a bounded numerical endpoint/scan record
+with its actual computed interval or completed points. `run.result()` still
+requires a completed result. A crash or hard kill does not promise partial data.
+Check the returned numerical `status`, separately from worker lifecycle status:
+a finished budget-limited job may not have reached the requested final time.
+
+See the [N3a contracts and measurements](development/physics-n3-steppable-jobs.md).
+The new endpoint record is not an interpolating ODESolution. Existing ordinary
+solver return types and the independent Wolfbook distribution boundary are unchanged.
 
 ## Scripts
 

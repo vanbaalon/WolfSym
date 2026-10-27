@@ -1,0 +1,137 @@
+{
+  "python": "3.14.6",
+  "scipy": "1.18.1",
+  "numpy": "2.5.4",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "timing_scope": "warm in-process endpoint; live includes actual command-file reads and coalesced snapshot writes, excludes process launch and browser",
+  "cases": [
+    {
+      "end": 10.0,
+      "max_step": 0.02,
+      "rtol": 1e-09,
+      "atol": 1e-12,
+      "results": {
+        "scipy_public_step": {
+          "seconds": [
+            0.00960862496867776,
+            0.009345208061859012,
+            0.009548375150188804,
+            0.009654916822910309,
+            0.009628708008676767
+          ],
+          "median_seconds": 0.00960862496867776,
+          "endpoint": [
+            -0.8390715290764527,
+            0.5440211108893703
+          ],
+          "max_absolute_error": 5.551115123125783e-16
+        },
+        "stepper": {
+          "seconds": [
+            0.014696542173624039,
+            0.014437375124543905,
+            0.014525833074003458,
+            0.014581332914531231,
+            0.014741874998435378
+          ],
+          "median_seconds": 0.014581332914531231,
+          "endpoint": [
+            -0.8390715290764527,
+            0.5440211108893703
+          ],
+          "max_absolute_error": 5.551115123125783e-16
+        },
+        "live_checkpoint_file": {
+          "seconds": [
+            0.018982334062457085,
+            0.01890995795838535,
+            0.018479624995961785,
+            0.01875462499447167,
+            0.018418292049318552
+          ],
+          "median_seconds": 0.01875462499447167,
+          "endpoint": [
+            -0.8390715290764527,
+            0.5440211108893703
+          ],
+          "max_absolute_error": 5.551115123125783e-16
+        }
+      }
+    },
+    {
+      "end": 100.0,
+      "max_step": 0.02,
+      "rtol": 1e-09,
+      "atol": 1e-12,
+      "results": {
+        "scipy_public_step": {
+          "seconds": [
+            0.09903458296321332,
+            0.09871116699650884,
+            0.09711687499657273,
+            0.10515820886939764,
+            0.09820866701193154
+          ],
+          "median_seconds": 0.09871116699650884,
+          "endpoint": [
+            0.8623188722876852,
+            0.5063656411097527
+          ],
+          "max_absolute_error": 6.106226635438361e-15
+        },
+        "stepper": {
+          "seconds": [
+            0.14641270809806883,
+            0.14692516694776714,
+            0.14493700000457466,
+            0.1477861248422414,
+            0.1440297090448439
+          ],
+          "median_seconds": 0.14641270809806883,
+          "endpoint": [
+            0.8623188722876852,
+            0.5063656411097527
+          ],
+          "max_absolute_error": 6.106226635438361e-15
+        },
+        "live_checkpoint_file": {
+          "seconds": [
+            0.17869891715236008,
+            0.19239420909434557,
+            0.1789103748742491,
+            0.17971354210749269,
+            0.180566499941051
+          ],
+          "median_seconds": 0.17971354210749269,
+          "endpoint": [
+            0.8623188722876852,
+            0.5063656411097527
+          ],
+          "max_absolute_error": 6.106226635438361e-15
+        }
+      }
+    }
+  ],
+  "storage": [
+    {
+      "accepted_steps": 1001,
+      "retained_points": 64,
+      "traced_current_bytes": 26336,
+      "traced_peak_bytes": 27650
+    },
+    {
+      "accepted_steps": 10000,
+      "retained_points": 64,
+      "traced_current_bytes": 26368,
+      "traced_peak_bytes": 27682
+    }
+  ],
+  "sha256": {
+    "tests/benchmarks/physics_n3_jobs.py": "2fb95c8f24c6bdcdb8f79645273b5021041fb37db7c5bc2eaeffd8ebcda24dc9",
+    "python/wolfsymb/numerics/steppers.py": "d13b28af1d51e68023351119be8479193e631afecd53fe51fe75d23714d0b803",
+    "python/wolfsymb/live/jobs.py": "47263061f272f075f292e88c8019c1e43966d55ca55cfaba7d4a816b142c1fdd",
+    "python/wolfsymb/live/worker.py": "4ee33619cdda0d109c677574c1c2eaa46da3d5dc469109b59576fe8675f57c0f",
+    "python/wolfsymb/live/controls.py": "d9c4f5a4cd871a8f8f0edc94d27e9656589d732ed1b638bb8f78d40fb9f06e6f",
+    "python/wolfsymb/live/runtime.py": "22257f85687a419aebcf220d36a6449a4a3dc9888e38ad66e49c4651277a98ce"
+  }
+}
